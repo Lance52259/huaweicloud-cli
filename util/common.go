@@ -1,0 +1,245 @@
+package util
+
+import (
+	"../metaRepo"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"github.com/aymerick/raymond"
+	x2j "github.com/basgys/goxml2json"
+	"io/ioutil"
+	"log"
+	"os"
+	"os/user"
+	"runtime"
+	"strings"
+	"unicode"
+)
+
+func GetHomePath() string {
+	usr, err := user.Current()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	return usr.HomeDir
+}
+
+func IsWindows() bool {
+	return runtime.GOOS == "windows"
+}
+
+func IsMacOS() bool {
+	return runtime.GOOS == "darwin"
+}
+
+
+func ReadTemplate(fileName string) ([]byte, error) {
+	return metaRepo.ReadYaml("metaFile" + string(os.PathSeparator) + fileName)
+}
+
+func GetSubCommand(dir string) ([]string, error){
+	return metaRepo.GetChildMember(dir)
+}
+
+func ReadJsonFile(file string) (map[string]interface{}, error) {
+	jsonBytes, err := ioutil.ReadFile(file)
+	if err != nil {
+		return nil, err
+	}
+
+	var jsonMap map[string]interface{}
+	err = json.Unmarshal(jsonBytes, &jsonMap)
+	if err != nil {
+		return nil, err
+	}
+
+	return jsonMap, nil
+}
+
+func ConvertStrToMap(str string, strMap *map[string]interface{}) error {
+	var strData = []byte(str)
+	err := json.Unmarshal(strData, strMap)
+	if nil != err {
+		fmt.Println(err)
+	}
+
+	return err
+}
+
+func ConvertMapToJsonStr(srcMap map[string]interface{}) (string, error) {
+	jsonStr, err := json.Marshal(srcMap)
+	if err != nil {
+		fmt.Println("json marshal failed,err:", err)
+		return "", err
+	}
+
+	return string(jsonStr), nil
+}
+
+func DeepCopyObjItems(srcObj interface{}) interface{} {
+	if objMap, ok := srcObj.(map[string]interface{}); ok {
+		newMap := make(map[string]interface{})
+		for key, value := range objMap {
+			newMap[key] = DeepCopyObjItems(value)
+		}
+
+		// maybe nil
+		return newMap
+	} else if objSlice, ok := srcObj.([]interface{}); ok {
+		newSlice := make([]interface{}, len(objSlice))
+		for index, value := range objSlice {
+			newSlice[index] = DeepCopyObjItems(value)
+		}
+
+		// maybe nil
+		return newSlice
+	}
+
+	/* 普通类型 */
+	return ""
+}
+
+func isEmpty(obj interface{}) (result bool) {
+	if objMap, ok := obj.(map[string]interface{}); ok {
+		for _, v := range objMap {
+			if !isEmpty(v) {
+				return false
+			}
+		}
+
+		return true
+	} else if objSlice, ok := obj.([]interface{}); ok {
+		for _, v := range objSlice {
+			if !isEmpty(v) {
+				return false
+			}
+		}
+
+		return true
+	}
+
+	return "" == obj || nil == obj
+}
+
+func CopyValidObjItem(value interface{}) interface{} {
+	if valueMap, ok := value.(map[string]interface{}); ok {
+		newMap := make(map[string]interface{})
+		for k, v := range valueMap {
+			var tmpvar = CopyValidObjItem(v)
+			if !isEmpty(tmpvar) {
+				newMap[k] = tmpvar
+			}
+		}
+
+		return newMap
+	} else if valueSlice, ok := value.([]interface{}); ok {
+		newSlice := make([]interface{}, len(valueSlice))
+		for k, v := range valueSlice {
+			var tmpvar = CopyValidObjItem(v)
+			if !isEmpty(tmpvar) {
+				newSlice[k] = tmpvar
+			}
+		}
+
+		return newSlice
+	}
+
+	/* 普通类型 */
+	return value
+}
+
+func isDigit(char byte) bool{
+	if (char < '9') && (char > '0') {
+		return true
+	}
+
+	return false
+}
+
+func IsDigits(input string) bool {
+	for index := 0; index < len(input); index++ {
+		if !isDigit(input[index]) {
+			return false
+		}
+	}
+
+	return true
+}
+
+/*
+   将 json 格式的字符串打印为标准的json 格式
+*/
+func PrintPrettyJson(input string) {
+
+	/* no content */
+	if 0 == len(input) {
+		return
+	}
+
+	var prettyJson bytes.Buffer
+	err := json.Indent(&prettyJson, []byte(input), "", "  ")
+	if err != nil {
+		fmt.Println("JSON parse error: ", err)
+		return
+	}
+
+	fmt.Println(string(prettyJson.Bytes()))
+}
+
+/*
+obs response is xml, need to convert to json
+*/
+func ConvertXMLtoJson(xmlStr string) (string, error){
+
+	xml := strings.NewReader(xmlStr)
+	jsonStr, err := x2j.Convert(xml)
+	if err != nil {
+		return "", err
+	}
+
+	return jsonStr.String(), nil
+}
+
+/**
+ * Recursive render (limit 5 times to avoid dead loop)
+ */
+func Render(source string, context interface{}) string {
+
+	var err error
+	for i := 0; i < 5 && strings.Index(source, "{{") > -1; i++ {
+		source, err = raymond.Render(source, context)
+		if err != nil {
+			log.Fatal("Render request failed: ", err)
+		}
+	}
+
+	return source
+}
+
+/*
+hcloud --help
+hcloud ecs --help
+hcloud ecs list --help
+*/
+
+func IsHelp(commandStr []string) bool {
+	for index := 0; index < len(commandStr); index++ {
+		if strings.HasPrefix(commandStr[index], "--help") {
+			return true
+		}
+	}
+
+	return false
+}
+
+func GetChineseWordCount(str string) int{
+	var count int
+	for _, v := range str {
+		if unicode.Is(unicode.Han, v) {
+			count++
+		}
+	}
+
+	return count
+}

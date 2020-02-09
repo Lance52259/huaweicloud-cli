@@ -1,0 +1,1499 @@
+basePath: /
+consumes:
+  - application/json;charset=UTF-8
+definitions:
+  Bucket:
+    description: ''
+    properties:
+      CreationDate:
+        description: 创建桶的日期
+        format: date-time
+        type: string
+      Name:
+        description: 通名
+        type: string
+  Buckets:
+    description: 桶集合
+    properties:
+      Bucket:
+        $ref: '#/definitions/Bucket'
+        description: 桶的信息
+  CommonPrefixes:
+    description: ''
+  Contents:
+    description: ''
+    properties:
+      ETag:
+        description: ETag值
+        type: string
+      Key:
+        description: 对象名
+        type: string
+      LastModified:
+        description: 最后修改时间
+        format: date-time
+        type: string
+      Owner:
+        $ref: '#/definitions/Owner'
+        description: 对象所有者
+      Size:
+        description: 对象大小
+        type: string
+      StorageClass:
+        default: STANDARD
+        description: 存储类型
+        type: string
+  CopyObjectResult:
+    description: ''
+    properties:
+      ETag:
+        description: 新对象的ETag值。
+        type: string
+      LastModified:
+        description: 对象上次修改的时间
+        type: string
+  CreateBucketConfiguration:
+    description: ''
+    properties:
+      Location:
+        description: 创建桶时附带的位置信息
+        type: string
+    required:
+      - Location
+  ListAllMyBucketsResult:
+    properties:
+      Buckets:
+        $ref: '#/definitions/Buckets'
+        description: 桶的集合
+      Owner:
+        $ref: '#/definitions/Owner_withDisplayName'
+        description: 桶的拥有者
+  ListBucketResult:
+    description: ''
+    properties:
+      CommonPrefixes:
+        $ref: '#/definitions/CommonPrefixes'
+        description: 请求中带delimiter参数时，返回消息带CommonPrefixes分组信息。
+      Contents:
+        $ref: '#/definitions/Contents'
+        description: 对象的元数据信息。
+      Delimiter:
+        description: 请求中携带的delimiter参数。
+        type: string
+      IsTruncated:
+        description: 表明是否本次返回的ListVersionsResult结果列表被截断。“true”表示本次没有返回全部结果；“false”表示本次已经返回了全部结果。
+        type: boolean
+      Marker:
+        description: 列举对象时的起始位置。
+        type: string
+      MaxKeys:
+        description: 列举时最多返回的对象个数。
+        type: string
+      Name:
+        description: 桶名
+        type: string
+      Prefix:
+        description: 对象名的前缀，表示本次请求只列举对象名能匹配该前缀的所有对象。
+        type: string
+    required:
+      - Contents
+      - MaxKeys
+      - Name
+  Owner:
+    description: ''
+    properties:
+      ID:
+        description: 用户DomainId
+        type: string
+  Owner_withDisplayName:
+    description: ''
+    properties:
+      DisplayName:
+        description: 用户Domain DisplayName
+        type: string
+      ID:
+        description: 用户DomainId
+        type: string
+host: obs.cn-north-7.ulanqab.huawei.com
+info:
+  description: OBS REST API
+  title: obs_api
+  version: 3.0.0
+paths:
+  01 /:
+    get:
+      consumes: []
+      deprecated: false
+      description: 获取桶列表
+      operationId: GetAllMyBucket
+      parameters:
+        - description: ''
+          in: header
+          name: Authorization
+          required: true
+          type: string
+          x-order: 1
+        - description: ''
+          in: header
+          name: Date
+          required: true
+          type: string
+          x-order: 2
+      produces:
+        - application/xml
+      responses:
+        '200':
+          description: OK
+          examples:
+            application/text: 'HTTP/1.1 200 OKServer: OBSx-obs-request-id: BF260000016435D34E379ABD93320CB9x-obs-id-2: 32AAAQAAEAABAAAQAAEAABAAAQAAEAABCSXiN7GPL/yXM6OSBaYCUV1zcY5OelWpContent-Type: application/xmlDate: WED, 01 Jul 2015 02:23:30 GMTContent-Length: 586<?xml version="1.0" encoding="UTF-8" standalone="yes"?><ListBucketResult xmlns="http://obs.myhwclouds.com/doc/2015-06-30/">  <Name>examplebucket</Name>  <Prefix/>  <Marker/>  <MaxKeys>1000</MaxKeys>  <IsTruncated>false</IsTruncated>  <Contents>    <Key>object001</Key>    <LastModified>2015-07-01T00:32:16.482Z</LastModified>    <ETag>"2fa3bcaaec668adc5da177e67a122d7c"</ETag>    <Size>12041</Size>    <Owner>      <ID>b4bf1b36d9ca43d984fbcb9491b6fce9</ID>    </Owner>    <StorageClass>STANDARD</StorageClass>  </Contents></ListBucketResult>'
+          schema:
+            $ref: '#/definitions/ListAllMyBucketsResult'
+      summary: 获取桶列表
+      tags:
+        - 桶操作
+      x-constraint: ''
+      x-ctc: 'Y'
+      x-first_open_time: 2016/6/30
+      x-flow_control_group: ''
+      x-hc: 'Y'
+      x-hk: 'Y'
+      x-hybridcloud: true
+      x-in_cli: ''
+      x-is_calling: 'Y'
+      x-multi_tenant_flow_time: ''
+      x-multi_tenant_flow_value: ''
+      x-name: GetAllMyBucket
+      x-obc: 'Y'
+      x-order: 1
+      x-otc: 'Y'
+      x-request-examples-1: |-
+        GET / HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 02:28:25 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:KiyoYze4pmRNPYfmlXBfRTVxt8c=
+      x-request-examples-description-1: ''
+      x-request-examples-text-1: |-
+        GET / HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 02:28:25 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:KiyoYze4pmRNPYfmlXBfRTVxt8c=
+      x-request-examples-url-1: ''
+      x-scope: Commercial
+      x-source_url: ''
+      x-tenant_flow_time: ''
+      x-tenant_flow_value: ''
+      x-tlf: 'Y'
+      x-un_cli: ''
+  02 /:
+    head:
+      consumes: []
+      deprecated: false
+      description: 获取桶元数据
+      operationId: HeadBucket
+      parameters:
+        - description: 格式为：桶名.域名
+          in: header
+          name: Host
+          required: true
+          type: string
+          x-order: 1
+        - description: ''
+          in: header
+          name: Authorization
+          required: true
+          type: string
+          x-order: 2
+        - description: ''
+          in: header
+          name: Date
+          required: true
+          type: string
+          x-order: 3
+      produces: []
+      responses:
+        '200':
+          description: OK
+          examples:
+            application/text: 'HTTP/1.1 200 OKServer: OBSx-obs-request-id: BF260000016439C734E0788404623FA8Content-Type: application/xmlx-obs-id-2: 32AAAQAAEAABAAAQAAEAABAAAQAAEAABCSxwLpq9Hzf3OnaXr+pI/OPLKdrtiQAFDate: WED, 01 Jul 2015 02:30:25 GMTx-obs-bucket-location: cn-north-1x-obs-version: 3.0Content-Length: 0'
+          headers:
+            x-obs-bucket-location:
+              description: 桶的区域位置信息。
+              type: string
+            x-obs-storage-class:
+              description: 桶的默认存储类型。包含：STANDARD（标准存储）、WARM（低频访问存储）、COLD（归档存储）
+              type: string
+            x-obs-version:
+              description: 桶所在的OBS服务版本号。
+              type: string
+          schema:
+            type: string
+      summary: 获取桶元数据
+      tags:
+        - 桶操作
+      x-constraint: ''
+      x-ctc: 'Y'
+      x-first_open_time: 2016/6/30
+      x-flow_control_group: ''
+      x-hc: 'Y'
+      x-hk: 'Y'
+      x-hybridcloud: true
+      x-in_cli: ''
+      x-is_calling: 'Y'
+      x-multi_tenant_flow_time: ''
+      x-multi_tenant_flow_value: ''
+      x-name: HeadBucket
+      x-obc: 'Y'
+      x-order: 6
+      x-otc: 'Y'
+      x-request-examples-1: |-
+        HEAD / HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 02:30:25 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:niCQCuGIZpETKIyx1dttxHZyYlk=
+      x-request-examples-description-1: ''
+      x-request-examples-text-1: |-
+        HEAD / HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 02:30:25 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:niCQCuGIZpETKIyx1dttxHZyYlk=
+      x-request-examples-url-1: ''
+      x-scope: Commercial
+      x-source_url: ''
+      x-tenant_flow_time: ''
+      x-tenant_flow_value: ''
+      x-tlf: 'Y'
+      x-un_cli: ''
+  '03 /{bucketName}':
+    put:
+      consumes:
+        - application/xml
+      deprecated: false
+      description: 创建桶
+      operationId: CreateBucket
+      parameters:
+        - description: ''
+          in: path
+          name: bucketName
+          required: true
+          type: string
+          x-order: 2
+        - default: private
+          description: default acl for this new bucket
+          in: header
+          name: x-obs-acl
+          required: false
+          type: string
+          x-order: 3
+        - description: ''
+          in: header
+          name: x-obs-grant-full-control
+          required: false
+          type: string
+          x-order: 4
+        - description: ''
+          in: header
+          name: x-obs-grant-full-control-delivered
+          required: false
+          type: string
+          x-order: 5
+        - description: ''
+          in: header
+          name: x-obs-grant-read
+          required: false
+          type: string
+          x-order: 6
+        - description: ''
+          in: header
+          name: x-obs-grant-read-acp
+          required: false
+          type: string
+          x-order: 7
+        - description: ''
+          in: header
+          name: x-obs-grant-read-delivered
+          required: false
+          type: string
+          x-order: 8
+        - description: ''
+          in: header
+          name: x-obs-grant-write
+          required: false
+          type: string
+          x-order: 9
+        - description: ''
+          in: header
+          name: x-obs-grant-write-acp
+          required: false
+          type: string
+          x-order: 10
+        - default: STANDARD
+          description: ''
+          in: header
+          name: x-obs-storage-class
+          required: false
+          type: string
+          x-order: 11
+        - description: ''
+          in: header
+          name: Authorization
+          required: true
+          type: string
+          x-order: 12
+        - description: ''
+          in: header
+          name: Date
+          required: true
+          type: string
+          x-order: 13
+      produces: []
+      responses:
+        '200':
+          description: OK
+          examples:
+            application/text: 'HTTP/1.1 200 OKServer: OBSx-obs-request-id: BF260000016435CE298386946AE4C482Location: /examplebucketx-obs-id-2: 32AAAQAAEAABSAAgAAEAABAAAQAAEAABCT9W2tcvLmMJ+plfdopaD62S0npbaRUzDate: WED, 01 Jul 2015 02:25:06 GMTContent-Length: 0'
+          schema:
+            type: string
+      summary: 创建桶
+      tags:
+        - 桶操作
+      x-apiErrorCodes:
+        - errorCode: BucketAlreadyExists
+          errorDescription: The requested bucket name is not available. The bucket namespace is shared by all users of the system. Please select a different name and try again.
+          errorDescriptionEn: ''
+          httpStatus: '409'
+          solution: ''
+          solutionEn: ''
+        - errorCode: BucketAlreadyOwnedByYou
+          errorDescription: 'Your previous request to create the named bucket succeeded '
+          errorDescriptionEn: ''
+          httpStatus: '409'
+          solution: ''
+          solutionEn: ''
+      x-constraint: ''
+      x-ctc: 'Y'
+      x-first_open_time: 2015-10
+      x-flow_control_group: ''
+      x-hc: 'Y'
+      x-hk: 'Y'
+      x-hybridcloud: true
+      x-in_cli: ''
+      x-is_calling: 'Y'
+      x-is_registered: 'N'
+      x-multi_tenant_flow_time: ''
+      x-multi_tenant_flow_value: ''
+      x-name: CreateBucket
+      x-obc: 'Y'
+      x-order: 4
+      x-otc: 'Y'
+      x-request-examples-1: |-
+        PUT / HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 02:25:05 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:75/Y4Ng1izvzc1nTGxpMXTE6ynw=
+        Content-Length: 157
+
+        <CreateBucketConfiguration xmlns="http://obs.cn-north-1.myhwclouds.com/doc/2015-06-30/"> 
+            <Location>cn-north-1</Location> 
+        </CreateBucketConfiguration>
+      x-request-examples-description-1: ''
+      x-request-examples-text-1: |-
+        PUT / HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 02:25:05 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:75/Y4Ng1izvzc1nTGxpMXTE6ynw=
+        Content-Length: 157
+
+        <CreateBucketConfiguration xmlns="http://obs.cn-north-1.myhwclouds.com/doc/2015-06-30/"> 
+            <Location>cn-north-1</Location> 
+        </CreateBucketConfiguration>
+      x-request-examples-url-1: ''
+      x-scope: Commercial
+      x-source_url: ''
+      x-tenant_flow_time: ''
+      x-tenant_flow_value: ''
+      x-tlf: 'Y'
+      x-un_cli: ''
+  04 /:
+    delete:
+      consumes: []
+      deprecated: false
+      description: 删除桶
+      operationId: DeleteBucket
+      parameters:
+        - description: 格式为：桶名.域名
+          in: header
+          name: Host
+          required: true
+          type: string
+          x-order: 1
+        - description: ''
+          in: header
+          name: Authorization
+          required: true
+          type: string
+          x-order: 2
+        - description: ''
+          in: header
+          name: Date
+          required: true
+          type: string
+          x-order: 3
+      produces: []
+      responses:
+        '204':
+          description: No Content
+          examples:
+            application/text: 'HTTP/1.1 204 No ContentServer: OBSx-obs-request-id: BF260000016435DE6D67C35F9B969C47x-obs-id-2: 32AAAQAAEAABKAAQAAEAABAAAQAAEAABCTukraCnXLsb7lEw4ZKjzDWWhzXdgme3Date: WED, 01 Jul 2015 02:31:25 GMT'
+          schema:
+            type: string
+      summary: 删除桶
+      tags:
+        - 桶操作
+      x-constraint: ''
+      x-ctc: 'Y'
+      x-first_open_time: ''
+      x-flow_control_group: ''
+      x-hc: 'Y'
+      x-hk: 'Y'
+      x-hybridcloud: true
+      x-in_cli: ''
+      x-is_calling: 'Y'
+      x-multi_tenant_flow_time: ''
+      x-multi_tenant_flow_value: ''
+      x-name: DeleteBucket
+      x-obc: 'Y'
+      x-order: 5
+      x-otc: 'Y'
+      x-request-examples-1: |-
+        DELETE / HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 02:31:25 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:jZiAT8Vx4azWEvPRMWi0X5BpJMA=
+      x-request-examples-description-1: ''
+      x-request-examples-text-1: |-
+        DELETE / HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 02:31:25 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:jZiAT8Vx4azWEvPRMWi0X5BpJMA=
+      x-request-examples-url-1: ''
+      x-scope: Commercial
+      x-source_url: ''
+      x-tenant_flow_time: ''
+      x-tenant_flow_value: ''
+      x-tlf: 'Y'
+      x-un_cli: ''
+  05 /:
+    get:
+      consumes: []
+      deprecated: false
+      description: 列举桶内对象
+      operationId: ListBucket
+      parameters:
+        - description: 格式为：桶名.域名
+          in: header
+          name: Host
+          required: true
+          type: string
+          x-order: 1
+        - description: 用来指定将对象名按照特定字符分割的分割符。如果指定了prefix参数，按delimiter对所有对象命名进行分割，多个对象分割后prefix到一个delimiter间都相同对象会形成一条CommonPrefixes；如果没有携带prefix参数，按delimiter对所有对象命名进行分割，多个对象分割后从对象名开始到第一个delimiter之间相同的部分形成一条CommonPrefixes。
+          in: query
+          name: delimiter
+          required: false
+          type: string
+          x-order: 2
+        - description: 列举桶内对象列表时，指定一个标识符，返回的对象列表将是按照字典顺序排序后这个标识符以后的所有对象。
+          in: query
+          name: marker
+          required: false
+          type: string
+          x-order: 3
+        - description: '指定返回的最大对象数，返回的对象列表将是按照字典顺序的最多前max-keys个对象，范围是[1，1000]，超出范围时，按照默认的1000进行处理。'
+          format: int32
+          in: query
+          name: max-keys
+          required: false
+          type: integer
+          x-order: 4
+        - description: 列举以指定的字符串prefix开头的对象。
+          in: query
+          name: prefix
+          required: false
+          type: string
+          x-order: 5
+        - description: 与响应中的key-marker配合使用，返回的对象列表将是按照字典顺序排序后在该标识符以后的所有对象。如果version-id-marker不是key-marker的一个版本号，则该参数无效。
+          in: query
+          name: version-id-marker
+          required: false
+          type: string
+          x-order: 6
+        - description: ''
+          in: header
+          name: Authorization
+          required: true
+          type: string
+          x-order: 7
+        - description: ''
+          in: header
+          name: Date
+          required: true
+          type: string
+          x-order: 8
+      produces:
+        - application/xml
+      responses:
+        '200':
+          description: OK
+          examples:
+            application/text: 'HTTP/1.1 200 OKServer: OBSx-obs-request-id: BF260000016435D34E379ABD93320CB9x-obs-id-2: 32AAAQAAEAABAAAQAAEAABAAAQAAEAABCSXiN7GPL/yXM6OSBaYCUV1zcY5OelWpContent-Type: application/xmlDate: WED, 01 Jul 2015 02:23:30 GMTContent-Length: 586<?xml version="1.0" encoding="UTF-8" standalone="yes"?><ListBucketResult xmlns="http://obs.myhwclouds.com/doc/2015-06-30/">  <Name>examplebucket</Name>  <Prefix/>  <Marker/>  <MaxKeys>1000</MaxKeys>  <IsTruncated>false</IsTruncated>  <Contents>    <Key>object001</Key>    <LastModified>2015-07-01T00:32:16.482Z</LastModified>    <ETag>"2fa3bcaaec668adc5da177e67a122d7c"</ETag>    <Size>12041</Size>    <Owner>      <ID>b4bf1b36d9ca43d984fbcb9491b6fce9</ID>    </Owner>    <StorageClass>STANDARD</StorageClass>  </Contents></ListBucketResult>'
+          schema:
+            $ref: '#/definitions/ListBucketResult'
+      summary: 列举指定桶
+      tags:
+        - 桶操作
+      x-constraint: ''
+      x-ctc: 'Y'
+      x-first_open_time: 2016/6/30
+      x-flow_control_group: ''
+      x-hc: 'Y'
+      x-hk: 'Y'
+      x-hybridcloud: true
+      x-in_cli: ''
+      x-is_calling: 'Y'
+      x-multi_tenant_flow_time: ''
+      x-multi_tenant_flow_value: ''
+      x-name: ListBucket
+      x-obc: 'Y'
+      x-order: 3
+      x-otc: 'Y'
+      x-request-examples-1: |-
+        HTTP/1.1 status_code
+        Date: date
+        x-obs-bucket-location: cn-north-1
+        Content-Type: application/xml 
+        Content-Length: length
+        <Response Body>
+      x-request-examples-description-1: ''
+      x-request-examples-text-1: |-
+        HTTP/1.1 status_code
+        Date: date
+        x-obs-bucket-location: cn-north-1
+        Content-Type: application/xml 
+        Content-Length: length
+        <Response Body>
+      x-request-examples-url-1: ''
+      x-scope: Commercial
+      x-source_url: ''
+      x-tenant_flow_time: ''
+      x-tenant_flow_value: ''
+      x-tlf: 'Y'
+      x-un_cli: ''
+  '06 /{objectName}':
+    delete:
+      consumes: []
+      deprecated: false
+      description: 删除对象
+      operationId: DeleteObject
+      parameters:
+        - description: ''
+          in: path
+          name: objectName
+          required: true
+          type: string
+          x-order: 1
+        - description: 格式为：桶名.域名
+          in: header
+          name: Host
+          required: true
+          type: string
+          x-order: 2
+        - description: 待删除对象的版本号。
+          in: query
+          name: versionId
+          required: false
+          type: string
+          x-order: 3
+        - description: ''
+          in: header
+          name: Authorization
+          required: true
+          type: string
+          x-order: 4
+        - description: ''
+          in: header
+          name: Date
+          required: true
+          type: string
+          x-order: 5
+      produces: []
+      responses:
+        '204':
+          description: No Content
+          examples:
+            application/text: 'HTTP/1.1 204 No ContentServer: OBSx-obs-request-id: 8DF400000163D3F51DEA05AC9CA066F1x-obs-id-2: 32AAAUgAIAABAAAQAAEAABAAAQAAEAABCSgkM4Dij80gAeFY8pAZIwx72QhDeBZ5Date: WED, 01 Jul 2015 04:19:21 GMT'
+          headers:
+            x-obs-delete-marker:
+              default: false
+              description: 标识对象是否标记删除。如果不是，则响应中不会出现该消息头。
+              type: boolean
+            x-obs-version-id:
+              description: 对象的版本号。如果该对象无版本号，则响应中不会出现该消息头。
+              type: string
+          schema:
+            type: string
+      summary: 删除对象
+      tags:
+        - 对象操作
+      x-constraint: ''
+      x-ctc: 'Y'
+      x-first_open_time: 2016/6/30
+      x-flow_control_group: ''
+      x-hc: 'Y'
+      x-hk: 'Y'
+      x-hybridcloud: true
+      x-in_cli: ''
+      x-is_calling: 'Y'
+      x-multi_tenant_flow_time: ''
+      x-multi_tenant_flow_value: ''
+      x-name: DeleteObject
+      x-obc: 'Y'
+      x-order: 54
+      x-otc: 'Y'
+      x-request-examples-1: |-
+        DELETE /object2 HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 04:19:21 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:MfK9JCnSFHCrJmjv7iRkRrrce2s=
+      x-request-examples-description-1: ''
+      x-request-examples-text-1: |-
+        DELETE /object2 HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 04:19:21 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:MfK9JCnSFHCrJmjv7iRkRrrce2s=
+      x-request-examples-url-1: ''
+      x-scope: Commercial
+      x-source_url: ''
+      x-tenant_flow_time: ''
+      x-tenant_flow_value: ''
+      x-tlf: 'Y'
+      x-un_cli: ''
+  '07 /{objectName}':
+    put:
+      consumes: []
+      deprecated: false
+      description: 在指定的桶下上传一个对象
+      operationId: PutObject
+      parameters:
+        - description: 格式为：桶名.域名
+          in: header
+          name: Host
+          required: true
+          type: string
+          x-order: 2
+        - description: ''
+          in: path
+          name: objectName
+          required: true
+          type: string
+          x-order: 3
+        - description: 按照RFC 1864标准计算出消息体的MD5摘要字符串，即消息体128-bit MD5值经过base64编码后得到的字符串。示例：n58IG6hfM7vqI4K0vnWpog==。
+          in: header
+          name: Content-MD5
+          required: false
+          type: string
+          x-order: 1
+        - description: 此参数的值是一个URL，用于指定当此次请求操作成功响应后的重定向的地址。  如果此参数值有效且操作成功，响应码为303，Location头域由此参数以及桶名、对象名、对象的ETag组成。 如果此参数值无效，则OBS忽略此参数的作用，响应码为204，Location头域为对象地址。
+          in: header
+          name: success-action-redirect
+          required: false
+          type: string
+          x-order: 4
+        - description: 创建对象时，可以加上此消息头设置对象的权限控制策略，使用的策略为预定义的常用策略，包括：private；public-read；public-read-write
+          in: header
+          name: x-obs-acl
+          required: false
+          type: string
+          x-order: 5
+        - description: 表示上传对象的过期时间，单位是天。
+          in: header
+          name: x-obs-expires
+          required: false
+          type: string
+          x-order: 6
+        - description: 创建对象时，使用此头域授权domain下所有用户有读对象、获取对象元数据、获取对象ACL、写对象ACL的权限。
+          in: header
+          name: x-obs-grant-full-control
+          required: false
+          type: string
+          x-order: 7
+        - description: 创建对象时，使用此头域授权domain下所有用户有读对象和获取对象元数据的权限
+          in: header
+          name: x-obs-grant-read
+          required: false
+          type: string
+          x-order: 8
+        - description: 创建对象时，使用此头域授权domain下所有用户有获取对象ACL的权限。
+          in: header
+          name: x-obs-grant-read-acp
+          required: false
+          type: string
+          x-order: 9
+        - description: 创建对象时，使用此头域授权domain下所有用户有写对象ACL的权限。
+          in: header
+          name: x-obs-grant-write-acp
+          required: false
+          type: string
+          x-order: 10
+        - description: 创建对象时，可以在HTTP请求中加入以“x-obs-meta-”开头的消息头，用来加入自定义的元数据，以便对对象进行自定义管理。当用户获取此对象或查询此对象元数据时，加入的自定义元数据将会在返回消息的头中出现。HTTP请求不包含消息体，长度不能超过8KB。
+          in: header
+          name: x-obs-meta-
+          required: false
+          type: string
+          x-order: 11
+        - description: 使用该头域表示服务端加密是SSE-KMS方式。示例：x-obs-server-side-encryption：kms
+          in: header
+          name: x-obs-server-side-encryption
+          required: false
+          type: string
+          x-order: 13
+        - description: SSE-C方式下使用该头域，该头域表示加密使用的算法。 示例：x-obs-server-side-encryption-customer-algorithm：AES256  约束：需要和x-obs-server-side-encryption-customer-key， x-obs-server-side-encryption-customer-key-MD5一起使用。
+          in: header
+          name: x-obs-server-side-encryption-customer-algorithm
+          required: false
+          type: string
+          x-order: 15
+        - description: 'SSE-C方式下使用该头域，该头域表示加密使用的密钥。该密钥用于加密对象。 示例：x-obs-server-side-encryption-customer-key:K7QkYpBkM5+hcs27fsNkUnNVaobncnLht/rCB2o/9Cw=  约束：该头域由256-bit的密钥经过base64-encoded得到，需要和x-obs-server-side-encryption-customer-algorithm，x-obs-server-side-encryption-customer-key-MD5一起使用。'
+          in: header
+          name: x-obs-server-side-encryption-customer-key
+          required: false
+          type: string
+          x-order: 16
+        - description: 'SSE-C方式下使用该头域，该头域表示加密使用的密钥的MD5值。MD5值用于验证密钥传输过程中没有出错。示例：x-obs-server-side-encryption-customer-key-MD5:4XvB3tbNTN+tIEVa0/fGaQ==  约束: 该头域由密钥的128-bit MD5值经过base64-encoded得到，需要和x-obs-server-side-encryption-customer-algorithm，x-obs-server-side-encryption-customer-key一起使用。'
+          in: header
+          name: x-obs-server-side-encryption-customer-key-MD5
+          required: false
+          type: string
+          x-order: 18
+        - description: 'SSE-KMS方式下使用该头域，该头域表示主密钥，如果用户没有提供该头域，那么默认的主密钥将会被使用。示例：x-obs-server-side-encryption-kms-key-id：sichuan:domainiddomainiddomainiddoma0001:key/4f1cd4de-ab64-4807-920a-47fc42e7f0d0'
+          in: header
+          name: x-obs-server-side-encryption-kms-key-id
+          required: false
+          type: string
+          x-order: 20
+        - description: '创建对象时，可以加上此头域设置对象的存储类型。如果未设置此头域，则以桶的默认存储类型作为对象的存储类型。 说明：存储类型有3种：STANDARD（标准存储）、WARM（低频访问存储）、COLD（归档存储）。因此这里可配置的值有：STANDARD、WARM和COLD，注意大小写敏感。  示例：x-obs-storage-class: STANDARD'
+          in: header
+          name: x-obs-storage-class
+          required: false
+          type: string
+          x-order: 22
+        - description: '当桶设置了Website配置，可以将获取这个对象的请求重定向到桶内另一个对象或一个外部的URL，OBS将这个值从头域中取出，保存在对象的元数据中。  例如，重定向请求到桶内另一对象：  x-obs-website-redirect-location:/anotherPage.html  或重定向请求到一个外部URL：  x-obs-website-redirect-location:http://www.huawei.com/。约束：必须以“/”、“http://”或“https://”开头，长度不超过2K。'
+          in: header
+          name: x-obs-website-redirect-location
+          required: false
+          type: string
+          x-order: 24
+        - description: ''
+          in: header
+          name: Authorization
+          required: true
+          type: string
+          x-order: 25
+        - description: ''
+          in: header
+          name: Date
+          required: true
+          type: string
+          x-order: 26
+      produces: []
+      responses:
+        '200':
+          description: OK
+          examples:
+            application/text: 'HTTP/1.1 200 OKServer: OBSx-obs-request-id: BF2600000164364C10805D385E1E3C67ETag: "d41d8cd98f00b204e9800998ecf8427e"x-obs-storage-class: COLDx-obs-id-2: 32AAAWJAMAABAAAQAAEAABAAAQAAEAABCTzu4Jp2lquWuXsjnLyPPiT3cfGhqPoYDate: WED, 01 Jul 2015 04:11:15 GMTContent-Length: 0'
+          headers:
+            x-obs-server-side-encryption:
+              description: 如果服务端加密是SSE-KMS方式，响应包含该头域。示例：x-obs-server-side-encryption：kms
+              type: string
+            x-obs-server-side-encryption-customer-algorithm:
+              description: 如果服务端加密是SSE-C方式，响应包含该头域，该头域表示加密使用的算法。 示例：x-obs-server-side-encryption-customer-algorithm：AES256
+              type: string
+            x-obs-server-side-encryption-customer-key-MD5:
+              description: '如果服务端加密是SSE-C方式，响应包含该头域，该头域表示加密使用的密钥的MD5值。  类型：字符串  示例：x-obs-server-side-encryption-customer-key-MD5:4XvB3tbNTN+tIEVa0/fGaQ=='
+              type: string
+            x-obs-server-side-encryption-kms-key-id:
+              description: "\t 如果服务端加密是SSE-KMS方式，响应包含该头域，该头域表示主密钥。  示例：x-obs-server-side-encryption-kms-key-id：sichuan:domainiddomainiddomainiddoma0001:key/4f1cd4de-ab64-4807-920a-47fc42e7f0d0"
+              type: string
+            x-obs-storage-class:
+              description: 对象为非标准存储对象时，会返回此头域，可取值为：WARM或者COLD
+              enum:
+                - WARM
+                - COLD
+              type: string
+            x-obs-version-id:
+              description: 对象的版本号。如果桶的多版本状态为开启，则会返回对象的版本号。
+              type: string
+          schema:
+            type: string
+      summary: 上传对象
+      tags:
+        - 对象操作
+      x-constraint: ''
+      x-ctc: 'Y'
+      x-first_open_time: 2016/6/30
+      x-flow_control_group: ''
+      x-hc: 'Y'
+      x-hk: 'Y'
+      x-hybridcloud: true
+      x-in_cli: ''
+      x-is_calling: 'Y'
+      x-multi_tenant_flow_time: ''
+      x-multi_tenant_flow_value: ''
+      x-name: PutObject
+      x-obc: 'Y'
+      x-order: 53
+      x-otc: 'Y'
+      x-request-examples-1: |-
+        PUT /object01 HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 04:11:15 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:gYqplLq30dEX7GMi2qFWyjdFsyw=
+        Content-Length: 10240
+        Expect: 100-continue
+
+        [1024 Byte data content]
+      x-request-examples-description-1: ''
+      x-request-examples-text-1: |-
+        PUT /object01 HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 04:11:15 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:gYqplLq30dEX7GMi2qFWyjdFsyw=
+        Content-Length: 10240
+        Expect: 100-continue
+
+        [1024 Byte data content]
+      x-request-examples-url-1: ''
+      x-scope: Commercial
+      x-source_url: ''
+      x-tenant_flow_time: ''
+      x-tenant_flow_value: ''
+      x-tlf: 'Y'
+      x-un_cli: ''
+  '08 /{objectName}':
+    head:
+      consumes: []
+      deprecated: false
+      description: 获取对象元数据
+      operationId: HeadObject
+      parameters:
+        - description: 格式为：桶名.域名
+          in: header
+          name: Host
+          required: true
+          type: string
+          x-order: 8
+        - description: ''
+          in: path
+          name: objectName
+          required: true
+          type: string
+          x-order: 9
+        - description: 对象的版本号。
+          in: query
+          name: versionId
+          required: false
+          type: string
+          x-order: 10
+        - description: 实际请求可以带的HTTP头域，可以带多个头域。
+          in: header
+          name: Access-Control-Request-Headers
+          required: false
+          type: string
+          x-order: 6
+        - description: 预请求指定的跨域请求Origin（通常为域名）。
+          in: header
+          name: Origin
+          required: true
+          type: string
+          x-order: 7
+        - description: SSE-C方式下使用该头域，该头域表示解密使用的算法。示例：x-obs-server-side-encryption-customer-algorithm：AES256 约束：需要和x-obs-server-side-encryption-customer-key， x-obs-server-side-encryption-customer-key-MD5一起使用。
+          in: header
+          name: x-obs-server-side-encryption-customer-algorithm
+          required: false
+          type: string
+          x-order: 17
+        - description: 'SSE-C方式下使用该头域，该头域表示解密使用的密钥。 示例：x-obs-server-side-encryption-customer-key:K7QkYpBkM5+hcs27fsNkUnNVaobncnLht/rCB2o/9Cw=  约束：该头域由256-bit的密钥经过base64-encoded得到，需要和x-obs-server-side-encryption-customer-algorithm，x-obs-server-side-encryption-customer-key-MD5一起使用。'
+          in: header
+          name: x-obs-server-side-encryption-customer-key
+          required: false
+          type: string
+          x-order: 18
+        - description: 'SSE-C方式下使用该头域，该头域表示解密使用的密钥的MD5值。MD5值用于验证密钥传输过程中没有出错。示例：x-obs-server-side-encryption-customer-key-MD5:4XvB3tbNTN+tIEVa0/fGaQ==   约束：该头域由密钥的128-bit MD5值经过base64-encoded得到，需要和x-obs-server-side-encryption-customer-algorithm，x-obs-server-side-encryption-customer-key一起使用。'
+          in: header
+          name: x-obs-server-side-encryption-customer-key-MD5
+          required: false
+          type: string
+          x-order: 20
+        - description: ''
+          in: header
+          name: Authorization
+          required: true
+          type: string
+          x-order: 21
+        - description: ''
+          in: header
+          name: Date
+          required: true
+          type: string
+          x-order: 22
+      produces: []
+      responses:
+        '200':
+          description: OK
+          examples:
+            application/text: 'HTTP/1.1 200 OKServer: OBSx-obs-request-id: 8DF400000163D3E4BB5905C41B6E65B6Accept-Ranges: bytesETag: "3b46eaf02d3b6b1206078bb86a7b7013"Last-Modified: WED, 01 Jul 2015 01:19:21 GMTContent-Type: binary/octet-streamx-obs-id-2: 32AAAQAAEAABAAAQAAEAABAAAQAAEAABCSD3nAiTaBoeyt9oHp9vTYtXnLDmwV6DDate: WED, 01 Jul 2015 04:19:21 GMTContent-Length: 4572'
+          headers:
+            Access-Control-Allow-Headers:
+              description: 当桶设置了CORS配置，如果请求的headers满足服务端的CORS配置，则在响应中包含这个headers。
+              type: string
+            Access-Control-Allow-Methods:
+              description: 当桶设置了CORS配置，如果请求的Access-Control-Request-Method满足服务端的CORS配置，则在响应中包含这条rule中的Methods。有效值：GET、PUT、HEAD、POST 、DELETE
+              type: string
+            Access-Control-Allow-Origin:
+              description: 当桶设置了CORS配置，如果请求的Origin满足服务端的CORS配置，则在响应中包含这个Origin。
+              type: string
+            Access-Control-Expose-Headers:
+              description: 当桶设置了CORS配置，服务端CORS配置中的ExposeHeader。
+              type: string
+            Access-Control-Max-Age:
+              description: 当桶设置了CORS配置，服务端CORS配置中的MaxAgeSeconds。
+              format: int32
+              type: integer
+            x-obs-expiration:
+              description: 如果对象配置了过期时间，那么响应的消息中应该包含此消息头。该消息头用expiry-date和rule-id两个键值对描述了对象的详细过期信息。
+              type: string
+            x-obs-next-append-position:
+              description: 对象为Appendable对象时，会返回此头域
+              format: int32
+              type: integer
+            x-obs-object-type:
+              description: 对象为非Normal对象时，会返回此头域，可取值为：Appendable
+              type: string
+            x-obs-restore:
+              description: '对象为归档存储类型，并且处于正在取回或已经取回时，会返回此头域。表示对象的取回状态：正在取回 ongoing-request="true"；已取回 ongoing-request="false", expiry-date="Wed, 07 Nov 2012 00:00:00 GMT"。其中expiry-date表示对象取回后的失效时间。'
+              type: string
+            x-obs-server-side-encryption:
+              description: 如果服务端加密是SSE-KMS方式，响应包含该头域。示例：x-obs-server-side-encryption：kms
+              type: string
+            x-obs-server-side-encryption-customer-algorithm:
+              description: 如果服务端加密是SSE-C方式，响应包含该头域，该头域表示解密使用的算法。示例：x-obs-server-side-encryption-customer-algorithm：AES256
+              type: string
+            x-obs-server-side-encryption-customer-key-MD5:
+              description: '如果服务端加密是SSE-C方式，响应包含该头域，该头域表示解密使用的密钥的MD5值。示例：x-obs-server-side-encryption-customer-key-MD5:4XvB3tbNTN+tIEVa0/fGaQ=='
+              type: string
+            x-obs-server-side-encryption-kms-key-id:
+              description: '如果服务端加密是SSE-KMS方式，响应包含该头域，该头域表示主密钥。格式为： regionID:domainID(租户ID):key/key_id. 其中regionID是使用秘钥所属region的ID；domainID是使用秘钥所属租户的租户ID；key_id是本次加密使用的秘钥ID。  示例： x-obs-server-side-encryption-kms-key-id：cn-north-1:domainiddomainiddomainiddoma0001:key/4f1cd4de-ab64-4807-920a-47fc42e7f0d0'
+              type: string
+            x-obs-storage-class:
+              description: 对象为非标准存储对象时，会返回此头域，可取值为：WARM或者COLD
+              type: string
+            x-obs-version-id:
+              description: 对象的版本号。如果该对象无版本号，则响应中不会出现该消息头。
+              type: string
+            x-obs-website-redirect-location:
+              description: 当桶设置了Website配置，就可以设置对象元数据的这个属性，Website接入点返回301重定向响应，将请求重定向到该属性指定的桶内的另一个对象或外部的URL。
+              type: string
+          schema:
+            type: string
+      summary: 获取对象元数据
+      tags:
+        - 对象操作
+      x-constraint: ''
+      x-ctc: 'Y'
+      x-first_open_time: 2016/6/30
+      x-flow_control_group: ''
+      x-hc: 'Y'
+      x-hk: 'Y'
+      x-hybridcloud: true
+      x-in_cli: ''
+      x-is_calling: 'Y'
+      x-multi_tenant_flow_time: ''
+      x-multi_tenant_flow_value: ''
+      x-name: HeadObject
+      x-obc: 'Y'
+      x-order: 63
+      x-otc: 'Y'
+      x-request-examples-1: |-
+        HEAD /object1 HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 04:19:25 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:/cARjk81l2iExMfQqn6iT3qEZ74=
+      x-request-examples-description-1: ''
+      x-request-examples-text-1: |-
+        HEAD /object1 HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 04:19:25 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:/cARjk81l2iExMfQqn6iT3qEZ74=
+      x-request-examples-url-1: ''
+      x-scope: Commercial
+      x-source_url: ''
+      x-tenant_flow_time: ''
+      x-tenant_flow_value: ''
+      x-tlf: 'Y'
+      x-un_cli: ''
+  '09 /{objectName}':
+    put:
+      consumes: []
+      deprecated: false
+      description: 复制对象（Copy Object）特性用来为OBS上已经存在的对象创建一个副本。
+      operationId: CopyObject
+      parameters:
+        - description: 格式为：桶名.域名
+          in: header
+          name: Host
+          required: true
+          type: string
+          x-order: 2
+        - description: ''
+          in: path
+          name: objectName
+          required: true
+          type: string
+          x-order: 3
+        - description: 此参数的值是一个URL，用于指定当此次请求操作成功响应后的重定向的地址。  如果此参数值有效且操作成功，响应码为303，Location头域由此参数以及桶名、对象名、对象的ETag组成。 如果此参数值无效，则OBS忽略此参数的作用，响应码为204，Location头域为对象地址。
+          in: header
+          name: success_action_redirect
+          required: false
+          type: string
+          x-order: 4
+        - description: '复制对象时，可以加上此消息头设置对象的权限控制策略，使用的策略为预定义的常用策略，包括：private；public-read；public-read- write。示例：x-obs-acl: acl'
+          in: header
+          name: x-obs-acl
+          required: false
+          type: string
+          x-order: 5
+        - description: 'urce  用来指定复制对象操作的源桶名以及源对象名。当源对象存在多个版本时，通过versionId参数指定版本源对象。示例：x-obs-copy-source: /source_bucket/sourceObject'
+          in: header
+          name: x-obs-copy-source
+          required: true
+          type: string
+          x-order: 6
+        - description: '只有当源对象的Etag与此参数指定的值相等时才进行复制对象操作，否则返回412（前置条件不满足）。  示例：x-obs-copy-source-if-match: etag  约束条件：此参数可与x-obs-copy-source-if-unmodified-since一起使用，但不能与其它条件复制参数一起使用。'
+          in: header
+          name: x-obs-copy-source-if-match
+          required: false
+          type: string
+          x-order: 7
+        - description: '只有当源对象的Etag与此参数指定的值不相等时才进行复制对象操作，否则返回412（前置条件不满足）。 示例：x-obs-copy-source-if-none-match: etag  约束条件：此参数可与x-obs-copy-source-if-modified-since一起使用，但不能与其它条件复制参数一起使用。'
+          in: header
+          name: x-obs-copy-source-if-none-match
+          required: false
+          type: string
+          x-order: 1
+        - description: '只有当源对象在此参数指定的时间之后修改过才进行复制对象操作，否则返回412（前置条件不满足），此参数可与x-obs-copy-source-if-none-match一起使用，但不能与其它条件复制参数一起使用。 示例：x-obs-copy-source-if-modified-since: time-stamp'
+          in: header
+          name: x-obs-copy-source-if-unmodified-since
+          required: false
+          type: string
+          x-order: 8
+        - description: 创建对象时，使用此头域授权domain下所有用户有读对象、获取对象元数据、获取对象ACL、写对象ACL的权限。
+          in: header
+          name: x-obs-grant-full-control
+          required: false
+          type: string
+          x-order: 10
+        - description: ' 创建对象时，使用此头域授权domain下所有用户有读对象和获取对象元数据的权限'
+          in: header
+          name: x-obs-grant-read
+          required: false
+          type: string
+          x-order: 11
+        - description: 创建对象时，使用此头域授权domain下所有用户有获取对象ACL的权限。
+          in: header
+          name: x-obs-grant-read-acp
+          required: false
+          type: string
+          x-order: 12
+        - description: 创建对象时，使用此头域授权domain下所有用户有写对象ACL的权限。
+          in: header
+          name: x-obs-grant-write-acp
+          required: false
+          type: string
+          x-order: 13
+        - description: '此参数用来指定新对象的元数据是从源对象中复制，还是用请求中的元数据替换 。 有效取值：COPY或REPLACE。  默认值：COPY。  示例：x-obs-metadata-directive: metadata_directive  约束条件：如果此参数的值不是COPY或 REPLACE，则OBS立即返回400错误；如果用户进行修改元数据操作（源对象与目标对象相同），则此参数只能为REPLACE，否则此请求作为无效请求，服务端响应400。此参数不支持将加密的对象更改成非加密对象（源对象与目标对象相同）。如果用户使用此参数更改加密的对象，系统将返回400。'
+          in: header
+          name: x-obs-metadata-directive
+          required: false
+          type: string
+          x-order: 14
+        - description: 使用该头域表示服务端加密是SSE-KMS方式。目标对象使用SSE-KMS方式加密。示例：x-obs-server-side-encryption：kms
+          in: header
+          name: x-obs-server-side-encryption
+          required: false
+          type: string
+          x-order: 16
+        - description: SSE-C方式下使用该头域，该头域表示加密目标对象使用的算法。示例：x-obs-server-side-encryption-customer-algorithm：AES256  约束：需要和x-obs-server-side-encryption-customer-key， x-obs-server-side-encryption-customer-key-MD5一起使用。
+          in: header
+          name: x-obs-server-side-encryption-customer-algorithm
+          required: false
+          type: string
+          x-order: 18
+        - description: 'SSE-C方式下使用该头域，该头域表示加密目标对象使用的密钥。示例：x-obs-server-side-encryption-customer-key:K7QkYpBkM5+hcs27fsNkUnNVaobncnLht/rCB2o/9Cw=  约束：该头域由256-bit的密钥经过base64-encoded得到，需要和x-obs-server-side-encryption-customer-algorithm，x-obs-server-side-encryption-customer-key-MD5一起使用。'
+          in: header
+          name: x-obs-server-side-encryption-customer-key
+          required: false
+          type: string
+          x-order: 19
+        - description: 'SSE-C方式下使用该头域，该头域表示加密目标对象使用的密钥的MD5值。MD5值用于验证密钥传输过程中没有出错。示例：x-obs-server-side-encryption-customer-key-MD5:4XvB3tbNTN+tIEVa0/fGaQ==  约束：该头域由密钥的128-bit MD5值经过base64-encoded得到，需要和x-obs-server-side-encryption-customer-algorithm，x-obs-server-side-encryption-customer-key一起使用。'
+          in: header
+          name: x-obs-server-side-encryption-customer-key-MD5
+          required: false
+          type: string
+          x-order: 21
+        - description: 'SSE-KMS方式下使用该头域，该头域表示加密目标对象使用的主密钥，如果用户没有提供该头域，那么默认的主密钥将会被使用。示例：x-obs-server-side-encryption-kms-key-id：sichuan:domainiddomainiddomainiddoma0001:key/4f1cd4de-ab64-4807-920a-47fc42e7f0d0'
+          in: header
+          name: x-obs-server-side-encryption-kms-key-id
+          required: false
+          type: string
+          x-order: 23
+        - description: '复制对象时，可以加上此头域设置目的对象的存储类型。如果未设置此头域，则以目的对象所在桶的默认存储类型作为对象的存储类型。说明：存储类型有3种：STANDARD（标准存储）、WARM（低频访问存储）、COLD（归档存储）。因此这里可配置的值有：STANDARD、WARM和COLD，注意大小写敏感。  示例：x-obs-storage-class: STANDARD'
+          in: header
+          name: x-obs-storage-class
+          required: false
+          type: string
+          x-order: 25
+        - description: '当桶设置了Website配置，可以将获取这个对象的请求重定向到桶内另一个对象或一个外部的URL，OBS将这个值从头域中取出，保存在对象的元数据中。  默认值：无  约束：必须以“/”、“http://”或“https://”开头，长度不超过2K。'
+          in: header
+          name: x-obs-website-redirect-location
+          required: false
+          type: string
+          x-order: 27
+        - description: ''
+          in: header
+          name: Authorization
+          required: true
+          type: string
+          x-order: 28
+        - description: ''
+          in: header
+          name: Date
+          required: true
+          type: string
+          x-order: 29
+      produces:
+        - application/xml
+      responses:
+        '200':
+          description: OK
+          examples:
+            application/text: 'HTTP/1.1 200 OKServer: OBSx-obs-request-id: 001B21A61C6C00000134031BE8005293x-obs-id-2: MDAxQjIxQTYxQzZDMDAwMDAxMzQwMzFCRTgwMDUyOTNBQUFBQUFBQWJiYmJiYmJiDate: WED, 01 Jul 2015 04:19:21 GMTContent-Length: 249<?xml version="1.0" encoding="utf-8"?><CopyObjectResult xmlns="http://obs.cn-north-1.myhwclouds.com/doc/2015-06-30/">    <LastModified>2011-12-03T08:48:07.706Z</LastModified>    <ETag>"507e3fff69b69bf57d303e807448560b"</ETag> </CopyObjectResult>'
+          headers:
+            x-obs-copy-source-version-id:
+              description: 源对象的版本号。
+              type: string
+            x-obs-server-side-encryption:
+              description: 如果服务端加密是SSE-KMS方式，响应包含该头域。示例：x-obs-server-side-encryption：kms
+              type: string
+            x-obs-server-side-encryption-customer-algorithm:
+              description: 如果服务端加密是SSE-C方式，响应包含该头域，该头域表示加密使用的算法。示例：x-obs-server-side-encryption-customer-algorithm：AES256
+              type: string
+            x-obs-server-side-encryption-customer-key-MD5:
+              description: '如果服务端加密是SSE-C方式，响应包含该头域，该头域表示加密使用的密钥的MD5值。示例：x-obs-server-side-encryption-customer-key-MD5:4XvB3tbNTN+tIEVa0/fGaQ=='
+              type: string
+            x-obs-server-side-encryption-kms-key-id:
+              description: '如果服务端加密是SSE-KMS方式，响应包含该头域，该头域表示主密钥。示例：x-obs-server-side-encryption-kms-key-id：sichuan:domainiddomainiddomainiddoma0001:key/4f1cd4de-ab64-4807-920a-47fc42e7f0d0'
+              type: string
+            x-obs-storage-class:
+              description: 对象为非标准存储对象时，会返回此头域，可取值为：WARM或者COLD
+              type: string
+            x-obs-version-id:
+              description: 目标对象的版本号。
+              type: string
+          schema:
+            $ref: '#/definitions/CopyObjectResult'
+      summary: 复制对象
+      tags:
+        - 对象操作
+      x-constraint: ''
+      x-ctc: 'Y'
+      x-first_open_time: 2016/6/30
+      x-flow_control_group: ''
+      x-hc: 'Y'
+      x-hk: 'Y'
+      x-hybridcloud: true
+      x-in_cli: ''
+      x-is_calling: 'Y'
+      x-multi_tenant_flow_time: ''
+      x-multi_tenant_flow_value: ''
+      x-name: CopyObject
+      x-obc: 'Y'
+      x-order: 51
+      x-otc: 'Y'
+      x-request-examples-1: |-
+        PUT /destobject HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: exmaplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 04:19:21 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:2rZR+iaH8xUewvUKuicLhLHpNoU=
+        x-obs-copy-source: /bucket/srcobject
+      x-request-examples-description-1: ''
+      x-request-examples-text-1: |-
+        PUT /destobject HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: exmaplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 04:19:21 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:2rZR+iaH8xUewvUKuicLhLHpNoU=
+        x-obs-copy-source: /bucket/srcobject
+      x-request-examples-url-1: ''
+      x-scope: Commercial
+      x-source_url: ''
+      x-tenant_flow_time: ''
+      x-tenant_flow_value: ''
+      x-tlf: 'Y'
+      x-un_cli: ''
+  '10 /{objectName}':
+    get:
+      consumes: []
+      deprecated: false
+      description: 获取对象内容
+      operationId: GetObject
+      parameters:
+        - description: 格式为：桶名.域名
+          in: header
+          name: Host
+          required: true
+          type: string
+          x-order: 6
+        - description: ''
+          in: path
+          name: objectName
+          required: true
+          type: string
+          x-order: 7
+        - description: 重写响应中的Cache-Control头。
+          in: query
+          name: response-cache-control
+          required: false
+          type: string
+          x-order: 8
+        - description: 重写响应中的Content-Disposition头。
+          in: query
+          name: response-content-disposition
+          required: false
+          type: string
+          x-order: 9
+        - description: 重写响应中的Content-Encoding头。
+          in: query
+          name: response-content-encoding
+          required: false
+          type: string
+          x-order: 10
+        - description: 重写响应中的Content-Language头。
+          in: query
+          name: response-content-language
+          required: false
+          type: string
+          x-order: 11
+        - description: 重写响应中的Content-Type头。
+          in: query
+          name: response-content-type
+          required: false
+          type: string
+          x-order: 12
+        - description: 重写响应中的Expires头。
+          in: query
+          name: response-expires
+          required: false
+          type: string
+          x-order: 13
+        - description: 指定获取对象的版本号。
+          in: query
+          name: versionId
+          required: false
+          type: string
+          x-order: 14
+        - description: 图片处理服务。
+          in: query
+          name: x-image-process
+          required: false
+          type: string
+          x-order: 15
+        - description: 如果对象的ETag和请求中指定的ETag相同，则返回对象内容，否则的话返回412（precondition failed）。
+          in: header
+          name: If-Match
+          required: false
+          type: string
+          x-order: 1
+        - description: 如果对象在请求中指定的时间之后有修改，则返回对象内容；否则的话返回304（not modified）。
+          in: header
+          name: If-Modified-Since
+          required: false
+          type: string
+          x-order: 2
+        - description: 如果对象的ETag和请求中指定的ETag不相同，则返回对象内容，否则的话返回304（not modified）。
+          in: header
+          name: If-None-Match
+          required: false
+          type: string
+          x-order: 3
+        - description: 如果对象在请求中指定的时间之后没有修改，则返回对象内容；否则的话返回412（precondition failed）。
+          in: header
+          name: If-Unmodified-Since
+          required: false
+          type: string
+          x-order: 4
+        - description: 获取对象时获取在Range范围内的对象内容；如果Range不合法则忽略此字段下载整个对象;Range是一个范围，它的起始值最小为0，最大为对象长度减1。  携带Range头域后，响应消息的ETag仍是对象的ETag，而不是Range范围内对象的ETag。
+          in: header
+          name: Range
+          required: false
+          type: string
+          x-order: 5
+        - description: SSE-C方式下使用该头域，该头域表示加密使用的算法。示例：x-obs-server-side-encryption-customer-algorithm：AES256 约束：需要和x-obs-server-side-encryption-customer-key， x-obs-server-side-encryption-customer-key-MD5一起使用。
+          in: header
+          name: x-obs-server-side-encryption-customer-algorithm
+          required: false
+          type: string
+          x-order: 22
+        - description: 'SSE-C方式下使用该头域，该头域表示加密使用的密钥。该密钥用于解密对象。示例：x-obs-server-side-encryption-customer-key:K7QkYpBkM5+hcs27fsNkUnNVaobncnLht/rCB2o/9Cw=  约束：该头域由256-bit的密钥经过base64-encoded得到，需要和x-obs-server-side-encryption-customer-algorithm，x-obs-server-side-encryption-customer-key-MD5一起使用。约束：该头域由256-bit的密钥经过base64-encoded得到，需要和x-obs-server-side-encryption-customer-algorithm，x-obs-server-side-encryption-customer-key-MD5一起使用。'
+          in: header
+          name: x-obs-server-side-encryption-customer-key
+          required: false
+          type: string
+          x-order: 23
+        - description: 'SSE-C方式下使用该头域，该头域表示加密使用的密钥的MD5值。MD5值用于验证密钥传输过程中没有出错。示例：x-obs-server-side-encryption-customer-key-MD5:4XvB3tbNTN+tIEVa0/fGaQ==  约束：该头域由密钥的128-bit MD5值经过base64-encoded得到，需要和x-obs-server-side-encryption-customer-algorithm，x-obs-server-side-encryption-customer-key一起使用。'
+          in: header
+          name: x-obs-server-side-encryption-customer-key-MD5
+          required: false
+          type: string
+          x-order: 25
+        - description: ''
+          in: header
+          name: Authorization
+          required: true
+          type: string
+          x-order: 26
+        - description: ''
+          in: header
+          name: Date
+          required: true
+          type: string
+          x-order: 27
+      produces: []
+      responses:
+        '200':
+          description: OK
+          examples:
+            application/text: 'HTTP/1.1 200 OKServer: OBSx-obs-request-id: 8DF400000163D3F2A89604C49ABEE55Ex-image-process:image/resize,w_100Accept-Ranges: bytesETag: "3b46eaf02d3b6b1206078bb86a7b7013"Last-Modified: WED, 01 Jul 2015 01:20:29 GMTContent-Type: image/jpegx-obs-id-2: 32AAAQAAEAABAAAQAAEAABAAAQAAEAABCSQwxJ2I1VvxD/Xgwuw2G2RQax30gdXUDate: WED, 01 Jul 2015 04:20:51 GMTContent-Length: 49[ 49 Bytes object content]'
+          headers:
+            x-obs-delete-marker:
+              default: false
+              description: 标识对象是否是删除标记。如果不是，则响应中不会出现该消息头。
+              type: boolean
+            x-obs-expiration:
+              description: 如果对象配置了过期时间，那么响应的消息中应该包含此消息头。该消息头用expiry-date和rule-id两个键值对描述了对象的详细过期信息。
+              type: string
+            x-obs-next-append-position:
+              description: 对象为Appendable对象时，会返回此头域。
+              format: int32
+              type: integer
+            x-obs-object-type:
+              description: 对象为非Normal对象时，会返回此头域，可取值为：Appendable。
+              type: string
+            x-obs-server-side-encryption:
+              description: 如果服务端加密是SSE-KMS方式，响应包含该头域。示例：x-obs-server-side-encryption：kms
+              type: string
+            x-obs-server-side-encryption-customer-algorithm:
+              description: 如果服务端加密是SSE-C方式，响应包含该头域，该头域表示解密使用的算法。示例：x-obs-server-side-encryption-customer-algorithm：AES256
+              type: string
+            x-obs-server-side-encryption-customer-key-MD5:
+              description: '如果服务端加密是SSE-C方式，响应包含该头域，该头域表示解密使用的密钥的MD5值。示例：x-obs-server-side-encryption-customer-key-MD5:4XvB3tbNTN+tIEVa0/fGaQ=='
+              type: string
+            x-obs-server-side-encryption-kms-key-id:
+              description: '如果服务端加密是SSE-KMS方式，响应包含该头域，该头域表示主密钥。格式为： regionID:domainID(租户ID):key/key_id. 其中regionID是使用秘钥所属region的ID；domainID是使用秘钥所属租户的租户ID；key_id是本次加密使用的秘钥ID。示例： x-obs-server-side-encryption-kms-key-id：cn-north-1:domainiddomainiddomainiddoma0001:key/4f1cd4de-ab64-4807-920a-47fc42e7f0d0'
+              type: string
+            x-obs-version-id:
+              description: 对象的版本号。如果该对象无版本号，则响应中不会出现该消息头。
+              type: string
+            x-obs-website-redirect-location:
+              description: 当桶设置了Website配置，就可以设置对象元数据的这个属性，Website接入点返回301重定向响应，将请求重定向到该属性指定的桶内的另一个对象或外部的URL。
+              type: string
+          schema:
+            type: string
+      summary: 下载对象
+      tags:
+        - 对象操作
+      x-constraint: ''
+      x-ctc: 'Y'
+      x-first_open_time: 2016/6/30
+      x-flow_control_group: ''
+      x-hc: 'Y'
+      x-hk: 'Y'
+      x-hybridcloud: true
+      x-in_cli: ''
+      x-is_calling: 'Y'
+      x-multi_tenant_flow_time: ''
+      x-multi_tenant_flow_value: ''
+      x-name: GetObject
+      x-obc: 'Y'
+      x-order: 52
+      x-otc: 'Y'
+      x-request-examples-1: |-
+        GET /example.jpg?x-image-process=image/resize,w_100 HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 04:20:51 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:9Nsx45WjaVxlLnxlO9awasXn83N=
+      x-request-examples-description-1: ''
+      x-request-examples-text-1: |-
+        GET /example.jpg?x-image-process=image/resize,w_100 HTTP/1.1
+        User-Agent: curl/7.29.0
+        Host: examplebucket.obs.cn-north-1.myhwclouds.com
+        Accept: */*
+        Date: WED, 01 Jul 2015 04:20:51 GMT
+        Authorization: OBS H4IPJX0TQTHTHEBQQCEC:9Nsx45WjaVxlLnxlO9awasXn83N=
+      x-request-examples-url-1: ''
+      x-scope: Commercial
+      x-source_url: ''
+      x-tenant_flow_time: ''
+      x-tenant_flow_value: ''
+      x-tlf: 'Y'
+      x-un_cli: ''
+produces:
+  - application/json;charset=UTF-8
+schemes:
+  - https
+swagger: '2.0'
+tags:
+  - description: ''
+    name: 桶操作
+  - description: ''
+    name: 对象操作

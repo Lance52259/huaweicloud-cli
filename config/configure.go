@@ -1,0 +1,757 @@
+package config
+
+import (
+	"../util"
+	"encoding/json"
+	"fmt"
+	"io/ioutil"
+	"os"
+)
+
+const (
+	configFile     = "config.json"
+	DefaultProfile = "default"
+	SpaceStr = "  "
+	NullString = ""
+	ACCESS_KEY = "access-key"
+	SECRET_KEY = "secret-key"
+	REGION = "region"
+	OUTPUT = "output"
+	X_AUTH_TOKEN = "X-Auth-Token"
+	X_SUBJECT_TOKEN = "X-Subject-Token"
+	MODE = "mode"
+	INIT = "init"
+	LIST = "list"
+	SHOW = "show"
+	DELETE = "delete"
+	SET = "set"
+	PROFILE = "profile"
+	PROJECT = "project"
+	LOAD_CONFIGURATION_FAILED = "load configuration failed."
+	CONFIGURATION_NOT_EXIT="please use configure init to init configuration first"
+	PARAMS = "PARAMS"
+	equal = "="
+	VALUE = "<value>"
+)
+
+var (
+	CurrentProfile = DefaultProfile
+	configureCmd = []string {INIT, SET, LIST, SHOW, DELETE}
+	configureInitParam = []string {ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT}
+	configureSetParam = [] string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE}
+	configureShowParam = [] string {PROFILE}
+	configureDeleteParam = configureShowParam
+)
+
+type Configuration struct {
+	CurrentProfile string `json:"current"`
+	Profiles       []Profile `json:"profiles"`
+}
+
+func CreateConfiguration() Configuration {
+	return Configuration {
+		CurrentProfile: CurrentProfile,
+		Profiles:       []Profile {
+			CreateProfile(DefaultProfile),
+		},
+	}
+}
+
+func (conf *Configuration) getProfile(name string) (Profile, bool) {
+	for _, pf := range conf.Profiles {
+		if pf.ProfileName == name {
+			return pf, true
+		}
+	}
+
+	return Profile{}, false
+}
+
+func (conf *Configuration) getProfileIndex(name string) (idx int) {
+	for index, pf := range conf.Profiles {
+		if pf.ProfileName == name {
+			idx = index
+			return
+		}
+	}
+
+	return -1
+}
+
+func (conf *Configuration) modifyProfile(profile Profile) {
+	profileIdx := conf.getProfileIndex(profile.ProfileName)
+	if profileIdx < 0 {
+		conf.Profiles = append(conf.Profiles, profile)
+		return
+	}
+
+	conf.Profiles[profileIdx] = profile
+}
+
+func (conf *Configuration) deleteProfile(profileName string) {
+	profileIdx := conf.getProfileIndex(profileName)
+	if profileIdx < 0 {
+		return
+	}
+
+	conf.Profiles = append(conf.Profiles[:profileIdx], conf.Profiles[profileIdx + 1:]...)
+}
+
+func (conf *Configuration) listProfiles() {
+	for index := 0; index < len(conf.Profiles); index++ {
+		profile := conf.Profiles[index]
+		fmt.Println("----------------------------------------------------------")
+		profile.Show()
+		if (len(conf.Profiles) - 1) == index {
+			fmt.Println("----------------------------------------------------------")
+		}
+	}
+}
+
+func (conf *Configuration) showProfile(profileName string) {
+	profile, ok := conf.getProfile(profileName)
+	if !ok {
+		fmt.Println(profileName, "profile is not exist")
+		return
+	}
+
+	profile.Show()
+}
+
+func SetDefaultPath() {
+	if util.IsWindows() {
+		SetRootPath(util.GetHomePath() + "\\.hcloud\\")
+		SetMetadataPath(GetRootPath() + MetaDataName + "\\")
+		SetTemplateMetaPath(GetMetadataPath() + "\\" + TemplateMeta + "\\")
+		SetCustomMetaPath(GetMetadataPath() + "\\" + CustomMeta + "\\")
+	} else {
+		SetRootPath(util.GetHomePath() + "/.hcloud/")
+		SetMetadataPath(GetRootPath() + MetaDataName + "/" )
+		SetTemplateMetaPath(GetMetadataPath() + "/" + TemplateMeta + "/")
+		SetCustomMetaPath(GetMetadataPath() + "/" + CustomMeta + "/")
+	}
+}
+
+func saveConfiguration(configuration Configuration) (err error) {
+	configBytes, err := json.MarshalIndent(configuration, "", "\t")
+	if nil != err {
+		return err
+	}
+
+	path := GetRootPath() + configFile
+	err = ioutil.WriteFile(path, configBytes, 0600)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func LoadConfiguration() (Configuration, error) {
+	var configuration Configuration
+
+	configPath := GetRootPath() + configFile
+	if _, err := os.Stat(configPath); os.IsNotExist(err) {
+
+		configuration = CreateConfiguration()
+		err := saveConfiguration(configuration)
+		if err != nil {
+			return configuration, fmt.Errorf("save failed %v", err)
+		}
+
+		return configuration, nil
+	}
+
+	configBytes, err := ioutil.ReadFile(configPath)
+	if err != nil {
+		return CreateConfiguration(), fmt.Errorf("reading config %s", configPath)
+	}
+
+	err = json.Unmarshal(configBytes, &configuration)
+	if err != nil {
+		return configuration, err
+	}
+
+	return configuration, nil
+}
+
+func GetProfile(name string) (Profile, error) {
+	var profile Profile
+	configuration, err := getConfiguration()
+	if nil != err {
+		util.LogError(err.Error())
+		return profile, fmt.Errorf(CONFIGURATION_NOT_EXIT)
+	}
+
+	if NullString == name {
+		name = configuration.CurrentProfile
+	}
+
+	profile, ok := configuration.getProfile(name)
+	if !ok {
+		return profile, fmt.Errorf("unkown profile %s", name)
+	}
+
+	return profile, nil
+}
+
+func GetCurrentProfile() (Profile, error) {
+	return GetProfile(CurrentProfile)
+}
+
+func GetDefaultProfile() (Profile, error) {
+	return GetProfile(DefaultProfile)
+}
+
+func SetCurrentProfile(curName string) {
+	if 0 != len(curName) {
+		CurrentProfile = curName
+	}
+}
+
+func isValidKey(key string, param []string) bool {
+	for index := 0; index < len(param); index++ {
+		if key == param[index] {
+			return true
+		}
+	}
+
+	return false
+}
+
+func CheckConfigureParam(paramMap map[string]string, command string) error {
+	var param []string
+
+	if INIT == command {
+        param = configureInitParam
+	} else if SET == command {
+		param = configureSetParam
+	} else if SHOW == command {
+		param = configureShowParam
+	} else if DELETE == command {
+        param = configureDeleteParam
+	} else {
+		return fmt.Errorf(command + " is invalid")
+	}
+
+	for k := range paramMap {
+		if !isValidKey(k, param) {
+			return fmt.Errorf(k + " is invalid param")
+		}
+	}
+
+	return nil
+}
+
+func NormalInit(paramMap map[string]string, isHelp bool) {
+	if isHelp {
+		OperationHelp(INIT)
+		return
+	}
+
+	configuration, err := LoadConfiguration()
+	if nil != err {
+		fmt.Println(err)
+		return
+	}
+
+	profile, isProfileExist := configuration.getProfile(configuration.CurrentProfile)
+
+	/* init 按照新建处理 */
+	if !isProfileExist {
+		profile.ProfileName = configuration.CurrentProfile
+	}
+	if err := setProfileValue(paramMap, &profile, isProfileExist, INIT); nil != err {
+		fmt.Println(err)
+		return
+	}
+
+	configuration.modifyProfile(profile)
+	err = saveConfiguration(configuration)
+	if nil != err {
+		util.LogError(err.Error())
+		fmt.Print(err)
+		return
+	}
+
+	_ = util.RecordCommand(os.Args, "success")
+
+	starStr := "******************************************************"
+	fmt.Println()
+	fmt.Println(starStr)
+	fmt.Println(starStr)
+	fmt.Println("***********init configuration successfully************")
+	fmt.Println(starStr)
+	fmt.Print(starStr)
+}
+
+/* 将字符串的前len-n位字符转为*,其中len是字符串的长度 */
+func convertKey(inStr string, count int) (outStr string){
+	length := len(inStr)
+	var strByte []byte = []byte(inStr)
+	for i:=0; i<length;i++ {
+		if length < count {
+			strByte[i] = '*'
+		} else {
+			if i < length-count {
+				strByte[i] = '*'
+			}
+		}
+	}
+	outStr = string(strByte[:])
+	return outStr
+}
+
+func getConfiguration() (Configuration, error) {
+	var configuration Configuration
+	configPath := GetRootPath() + configFile
+
+	configBytes, err := ioutil.ReadFile(configPath)
+	if err != nil {
+		return configuration, fmt.Errorf("reading config %s", configPath)
+	}
+
+	err = json.Unmarshal(configBytes, &configuration)
+	if err != nil {
+		return configuration, err
+	}
+
+	return configuration, nil
+}
+
+func getAndPrintAccessKey(profile Profile) string {
+	var accessKey string
+
+	if NullString != profile.AccessKeyId {
+		accessKey = convertKey(profile.AccessKeyId, 4)
+	}
+	fmt.Printf("Access Key[%s]: ", accessKey)
+
+	return accessKey
+}
+
+func getAndPrintSecretKey(profile Profile) string {
+	var secretKey string
+
+	if NullString != profile.SecretAccessKey {
+		secretKey = convertKey(profile.SecretAccessKey, 4)
+	}
+	fmt.Printf("Secret Key[%s]: ", secretKey)
+
+	return secretKey
+}
+
+func getAndPrintProject(profile Profile) string {
+	var project string
+
+	if NullString != profile.Project {
+		project = profile.Project
+	}
+	fmt.Printf("Default Project ID[%s]: ", project)
+
+	return project
+}
+
+func getAndPrintRegion(profile Profile) string {
+	var region string
+
+	if NullString != profile.Region {
+		region = profile.Region
+	}
+	fmt.Printf("Default Region Name[%s]: ", region)
+
+	return region
+}
+
+func getAndPrintOutput(profile Profile) string {
+	var output string
+
+	if NullString != profile.OutputFormat {
+		output = profile.OutputFormat
+	} else {
+		output = "json"
+	}
+	fmt.Printf("Default Output Format[%s]: ", output)
+
+	return output
+}
+
+func getAndPrintDefaultValue (profile Profile, key string) string {
+    var value string
+
+	switch key {
+	case ACCESS_KEY:
+	    value = getAndPrintAccessKey(profile)
+	case SECRET_KEY:
+	    value = getAndPrintSecretKey(profile)
+	case PROJECT:
+	    value = getAndPrintProject(profile)
+	case REGION:
+	    value = getAndPrintRegion(profile)
+	case OUTPUT:
+	    value = getAndPrintOutput(profile)
+	default:
+	    return ""
+	}
+
+	return value
+}
+
+func dealInitInput(profile Profile, paramMap map[string]string, key string) error {
+	var inputStr string
+	var value string
+
+	value = getAndPrintDefaultValue(profile, key)
+
+	fmt.Scanln(&inputStr)
+	if NullString != inputStr {
+		paramMap[key] = inputStr
+	} else if (NullString == value) && (OUTPUT != key) {
+		return fmt.Errorf("%s must input", key)
+	} else {
+		paramMap[key] = value
+	}
+
+	return nil
+}
+
+func agreeCheck() bool {
+	fmt.Println("使用本工具需要保存您的 AK SK、token等信息，方便您使用华为云产品提供认证。")
+	fmt.Println("我们保证收集的信息只保存与本地,不会用作其他用途。使用本工具产生的一切的法律风险由您个人承担。您是否同意？")
+	fmt.Print("同意输入yes，不同意输入no: ")
+	var input string
+	_, _ = fmt.Scanln(&input)
+	if "yes" == input {
+		return true
+	}
+
+	return false
+}
+
+func InteractiveInitConfig() {
+
+	if !agreeCheck() {
+		return
+	}
+
+	paramMap := make(map[string]string, 4)
+
+
+	configuration, err := LoadConfiguration()
+	if nil != err {
+		fmt.Println(err)
+		return
+	}
+
+	profile, _ := configuration.getProfile(configuration.CurrentProfile)
+
+	key := configureInitParam
+	for index  := 0; index < len(key); index++ {
+		if err := dealInitInput(profile, paramMap, key[index]); nil != err {
+			fmt.Println(err.Error())
+			return
+		}
+	}
+
+	NormalInit(paramMap, false)
+}
+
+func IsAkskEmpty(ak string, sk string) bool {
+	return "" == ak || "" == sk
+}
+
+func IsKeyEmpty (paramMap map[string]string, key string) bool {
+	return NullString == paramMap[key]
+}
+
+/* 没有指定mode时校验参数 */
+func noAssignModeCheck(paramMap map[string]string) error {
+	_, isAkskEmpty := IsInputKeyEmpty(paramMap, []string{ACCESS_KEY, SECRET_KEY})
+	_, isTokenEmpty := IsInputKeyEmpty(paramMap, []string{"token"})
+	if isAkskEmpty && isTokenEmpty {
+		return fmt.Errorf("[access-key, secret-key] or [token], you must input")
+	}
+	return nil
+}
+
+func checkInputParam(paramMap map[string]string, operation string) error {
+	var inputParam []string
+	if  SET == operation && "token" == paramMap[MODE] {
+		inputParam = []string{"token"}
+	} else if "AKSK" == paramMap[MODE] {
+		inputParam = []string{ACCESS_KEY, SECRET_KEY}
+	} else {
+        return noAssignModeCheck(paramMap)
+	}
+
+	err, isEmpty := IsInputKeyEmpty(paramMap, inputParam)
+	if isEmpty {
+		return err
+	}
+
+	return nil
+}
+
+func IsInputKeyEmpty(paramMap map[string]string, key []string) (error, bool) {
+	for index := 0; index < len(key); index++ {
+		if IsKeyEmpty(paramMap, key[index]) {
+			return fmt.Errorf(key[index] + " must input"), true
+		}
+	}
+
+	return nil, false
+}
+
+func setValue(paramMap map[string]string, profile *Profile) {
+	if !IsAkskEmpty(paramMap[ACCESS_KEY], paramMap[SECRET_KEY]) {
+		profile.setEncryptAccessKeyId(paramMap[ACCESS_KEY])
+		profile.setEncryptSecretAccessKey(paramMap[SECRET_KEY])
+	}
+
+	if NullString != paramMap[REGION] {
+		profile.setRegion(paramMap[REGION])
+	}
+
+	if NullString != paramMap[MODE] {
+		profile.setAuthMode(AuthMode(paramMap[MODE]))
+	}
+
+	if NullString != paramMap[X_AUTH_TOKEN] {
+		profile.setEncryptToken(paramMap[X_AUTH_TOKEN])
+	}
+
+	if NullString != paramMap["expires_at"] {
+		profile.setExpiredTime(paramMap["expires_at"])
+	}
+
+	if NullString != paramMap[OUTPUT] {
+		profile.setOutputFormat(paramMap[OUTPUT])
+	}
+
+	if NullString != paramMap[PROJECT] {
+		profile.setProject(paramMap[PROJECT])
+	}
+}
+
+func setOldProfileValue(paramMap map[string]string, profile *Profile) error {
+	if ((NullString != paramMap[ACCESS_KEY]) && (NullString == paramMap[SECRET_KEY])) ||
+		    ((NullString == paramMap[ACCESS_KEY]) && (NullString != paramMap[SECRET_KEY])) {
+		util.LogError("access-key and secret-key must be set together")
+		return fmt.Errorf("access-key and secret-key must be set together")
+	}
+
+	setValue(paramMap, profile)
+	return nil
+}
+
+func setNewProfileValue(paramMap map[string]string, profile *Profile, operation string) error {
+	if err := checkInputParam(paramMap, operation); nil != err {
+		return err
+	}
+
+	setValue(paramMap, profile)
+	return nil
+}
+
+func setProfileValue(paramMap map[string]string, profile *Profile, isProfileExist bool, operation string) error {
+	if isProfileExist {
+		//修改
+		return setOldProfileValue(paramMap, profile)
+	} else {
+		//新建
+		return setNewProfileValue(paramMap, profile, operation)
+	}
+}
+
+func modifyConfiguration(paramMap map[string]string, operation string) error {
+	configuration, err := getConfiguration()
+	if nil != err {
+		util.LogError(LOAD_CONFIGURATION_FAILED + err.Error())
+		return fmt.Errorf(err.Error() + CONFIGURATION_NOT_EXIT)
+	}
+
+	if NullString == paramMap[PROFILE] {
+		paramMap[PROFILE] = configuration.CurrentProfile
+	}
+	profile, isProfileExist := configuration.getProfile(paramMap[PROFILE])
+	if !isProfileExist {
+		profile.ProfileName = paramMap[PROFILE]
+	}
+	if err := setProfileValue(paramMap, &profile, isProfileExist, operation); nil != err {
+		fmt.Println(err)
+		fmt.Println()
+		OperationHelp(SET)
+		return err
+	}
+
+	configuration.modifyProfile(profile)
+	err = saveConfiguration(configuration)
+	if nil != err {
+		util.LogError(err.Error())
+		return err
+	}
+
+	return nil
+}
+
+/* set分为新建和修改 */
+func Set(paramMap map[string]string, isHelp bool) error {
+	if isHelp {
+		OperationHelp(SET)
+		return nil
+	}
+
+	if err := modifyConfiguration(paramMap, SET); nil != err {
+		fmt.Println(err)
+		return err
+	}
+
+	_ = util.RecordCommand(os.Args, "success")
+
+	return nil
+}
+
+func Show(paramMap map[string]string, isHelp bool) {
+	if isHelp {
+		OperationHelp(SHOW)
+		return
+	}
+
+	configuration, err := getConfiguration()
+	if nil != err {
+		fmt.Print(CONFIGURATION_NOT_EXIT)
+		return
+	}
+
+	if NullString == paramMap[PROFILE] {
+		fmt.Print("profile must input")
+		return
+	}
+
+	configuration.showProfile(paramMap[PROFILE])
+}
+
+func List(isHelp bool) {
+	if isHelp {
+		OperationHelp(LIST)
+		return
+	}
+
+	configuration, err := getConfiguration()
+	if nil != err {
+		fmt.Print(CONFIGURATION_NOT_EXIT)
+		return
+	}
+
+	configuration.listProfiles()
+}
+
+func Delete(paramMap map[string]string, isHelp bool) {
+	if isHelp {
+		OperationHelp(DELETE)
+		return
+	}
+
+	configuration, err := getConfiguration()
+	if nil != err {
+		fmt.Print(CONFIGURATION_NOT_EXIT)
+		return
+	}
+
+	if NullString == paramMap[PROFILE] {
+		fmt.Print("please input profile")
+		return
+	}
+
+	/* 若该profile不存在，直接返回，并且输出提示信息，该profile不存在 */
+	if -1 == configuration.getProfileIndex(paramMap[PROFILE]) {
+        fmt.Printf("configuration profile %s not exist", paramMap[PROFILE])
+        return
+	}
+
+	configuration.deleteProfile(paramMap[PROFILE])
+	err = saveConfiguration(configuration)
+	if nil != err {
+		fmt.Print("delete configure failed ", err)
+		return
+	}
+
+	fmt.Print("delete configuration profile successfully")
+}
+
+func configureInitHelp() {
+	fmt.Println(SpaceStr + "首次使用hcloud cli时初始化配置")
+	fmt.Println()
+	fmt.Println(PARAMS)
+	for index := 0; index < len(configureInitParam); index++ {
+		value := "[value]"
+		if ACCESS_KEY == configureSetParam[index] || SECRET_KEY == configureSetParam[index] {
+			value = VALUE
+		}
+		fmt.Println(SpaceStr + ParamPrefix + configureSetParam[index] + equal + value)
+	}
+}
+
+func configureSetHelp() {
+	fmt.Println(SpaceStr + "修改或新建配置信息")
+	fmt.Println()
+	fmt.Println(PARAMS)
+	for index := 0; index < len(configureSetParam); index++ {
+		fmt.Println(SpaceStr + ParamPrefix + configureSetParam[index] + equal + "[value]")
+	}
+}
+
+func configureListHelp() {
+	fmt.Print(SpaceStr + "列出所有配置")
+}
+
+func configureShowHelp() {
+	fmt.Println(SpaceStr + "显示某个配置信息")
+	fmt.Println()
+	fmt.Println(PARAMS)
+	for index := 0; index < len(configureShowParam); index++ {
+		fmt.Println(SpaceStr + ParamPrefix + configureSetParam[index] + equal + VALUE)
+	}
+}
+
+func configureDeleteHelp() {
+	fmt.Println(SpaceStr + "删除某个配置")
+	fmt.Println()
+	fmt.Println(PARAMS)
+	for index := 0; index < len(configureDeleteParam); index++ {
+		fmt.Println(SpaceStr + ParamPrefix + configureDeleteParam[index] + equal + VALUE)
+	}
+}
+
+func OperationHelp(operation string) {
+	fmt.Println(GetCopyright())
+	fmt.Println()
+	fmt.Println("OPERATION")
+	fmt.Println(SpaceStr + operation)
+	fmt.Println()
+	fmt.Println("DESCRIPTION")
+
+	switch operation {
+	case INIT:
+		configureInitHelp()
+	case SET:
+		configureSetHelp()
+	case LIST:
+		configureListHelp()
+	case SHOW:
+		configureShowHelp()
+	case DELETE:
+        configureDeleteHelp()
+	}
+}
+
+func CmdHelp() {
+	fmt.Println(GetCopyright())
+	fmt.Println()
+	fmt.Println("SYSTEM COMMAND")
+	fmt.Println(SpaceStr + "configure")
+	fmt.Println()
+	fmt.Println("AVAILABLE OPERATIONS")
+	for i := 0; i < len(configureCmd); i++ {
+		fmt.Println(SpaceStr + configureCmd[i])
+	}
+}
