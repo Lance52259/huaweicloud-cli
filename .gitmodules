@@ -1,0 +1,8 @@
+[submodule "golib"]
+	path = golib
+	url = git@codehub-devcloud.rnd.huawei.com:DeveloperEcology00001/golib.git
+	branch = master
+[submodule "metaFile"]
+	path = metaFile
+	url = git@codehub-devcloud.rnd.huawei.com:DeveloperEcology00001/hwyun-openapi-metadata.git
+	branch = master
