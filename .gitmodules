@@ -1,6 +1,6 @@
 [submodule "golib"]
 	path = golib
-	url = ssh://git@git.huawei.com:2222/applicationplatform/hdn/golib.git
+	url = https://git.huawei.com/applicationplatform/hdn/golib.git
 	branch = master
 [submodule "metaFile"]
 	path = metaFile
