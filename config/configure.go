@@ -39,7 +39,8 @@ var (
 	configureCmd = []string {INIT, SET, LIST, SHOW, DELETE}
 	configureInitParam = []string {ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT}
 	configureSetParam = [] string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE}
-	configureShowParam = [] string {PROFILE}
+	configureShowParam = [] string {PROFILE, OUTPUT}
+	configureListParam = [] string {OUTPUT}
 	configureDeleteParam = configureShowParam
 )
 
@@ -97,25 +98,33 @@ func (conf *Configuration) deleteProfile(profileName string) {
 	conf.Profiles = append(conf.Profiles[:profileIdx], conf.Profiles[profileIdx + 1:]...)
 }
 
-func (conf *Configuration) listProfiles() {
+func (conf *Configuration) listProfiles(mode string) {
 	for index := 0; index < len(conf.Profiles); index++ {
 		profile := conf.Profiles[index]
 		fmt.Println("----------------------------------------------------------")
-		profile.Show()
+		if "json" == mode {
+			profile.ShowJson()
+		} else {
+			profile.ShowTable()
+		}
 		if (len(conf.Profiles) - 1) == index {
 			fmt.Println("----------------------------------------------------------")
 		}
 	}
 }
 
-func (conf *Configuration) showProfile(profileName string) {
+func (conf *Configuration) showProfile(profileName, mode string) {
 	profile, ok := conf.getProfile(profileName)
 	if !ok {
 		fmt.Println(profileName, "profile is not exist")
 		return
 	}
 
-	profile.Show()
+	if "json" == mode {
+		profile.ShowJson()
+	} else {
+		profile.ShowTable()
+	}
 }
 
 func SetDefaultPath() {
@@ -229,6 +238,8 @@ func CheckConfigureParam(paramMap map[string]string, command string) error {
 		param = configureShowParam
 	} else if DELETE == command {
         param = configureDeleteParam
+	} else if LIST == command {
+		param = configureListParam
 	} else {
 		return fmt.Errorf(command + " is invalid")
 	}
@@ -627,10 +638,10 @@ func Show(paramMap map[string]string, isHelp bool) {
 		return
 	}
 
-	configuration.showProfile(paramMap[PROFILE])
+	configuration.showProfile(paramMap[PROFILE], paramMap[OUTPUT])
 }
 
-func List(isHelp bool) {
+func List(paramMap map[string]string, isHelp bool) {
 	if isHelp {
 		OperationHelp(LIST)
 		return
@@ -642,7 +653,7 @@ func List(isHelp bool) {
 		return
 	}
 
-	configuration.listProfiles()
+	configuration.listProfiles(paramMap[OUTPUT])
 }
 
 func Delete(paramMap map[string]string, isHelp bool) {
@@ -704,6 +715,11 @@ func configureSetHelp() {
 
 func configureListHelp() {
 	fmt.Print(SpaceStr + "列出所有配置")
+	fmt.Println()
+	fmt.Println(PARAMS)
+	for index := 0; index < len(configureListParam); index++ {
+		fmt.Println(SpaceStr + ParamPrefix + configureListParam[index] + equal + "[value]")
+	}
 }
 
 func configureShowHelp() {

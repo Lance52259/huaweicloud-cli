@@ -2,6 +2,7 @@ package config
 
 import (
 	"../util"
+	"encoding/json"
 	"fmt"
 )
 
@@ -41,7 +42,7 @@ func CreateProfile (profileName string) Profile {
 	}
 }
 
-func (profile Profile) Show() {
+func (profile Profile) ShowTable() {
 	fmt.Println("name           : ", profile.ProfileName)
 	fmt.Println("mode           : ", profile.AuthMode)
 	fmt.Println("accessKeyId    : ", profile.AccessKeyId)
@@ -49,6 +50,12 @@ func (profile Profile) Show() {
 	fmt.Println("region         : ", profile.Region)
 	fmt.Println("project        : ", profile.Project)
 	fmt.Println("output         : ", profile.OutputFormat)
+}
+
+func (profile Profile) ShowJson() {
+
+	jsonByte, _ := json.Marshal(profile) //转换成JSON返回的是byte[]
+	util.PrintPrettyJson(string(jsonByte))
 }
 
 func (profile Profile) GetEncryptToken() string {

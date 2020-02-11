@@ -8,7 +8,6 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
-	"github.com/goinggo/mapstructure"
 	"gopkg.in/yaml.v2"
 	"io"
 	"io/ioutil"
@@ -445,9 +444,10 @@ func dealSetResult(isHelp bool, err error) {
 
 func getParamMapAndCheck(command string, cmdStr []string) (paramMap map[string]string, err error) {
 
-	if (config.INIT == command) || (config.SET == command) || (config.SHOW == command) || (config.DELETE == command) {
+	if (config.INIT == command) || (config.SET == command) || (config.SHOW == command) ||
+		(config.DELETE == command) || (config.LIST == command) {
 		paramMap = parseCliInputParam(cmdStr)
-		if nil == paramMap {
+		if (nil == paramMap) && (config.LIST != command) {
 			fmt.Println("cannot get valid param")
 			config.OperationHelp(command)
 			return nil, fmt.Errorf(command + " has no valid params")
@@ -495,7 +495,7 @@ func doConfigureCmd(cmdStr []string) {
 	case config.SHOW:
 		config.Show(paramMap, isHelp)
 	case config.LIST:
-		config.List(isHelp)
+		config.List(paramMap, isHelp)
 	case config.DELETE:
 		config.Delete(paramMap, isHelp)
 	case helpStr:
@@ -1402,21 +1402,6 @@ func buildRequestByJsonInput(command *Command, apiRequest *config.ApiRequest) (e
 	apiRequest.AuthMode = getAuthMode(command)
 
 	return
-}
-
-func getRequest(apiDefinition map[string]interface{}) (config.ApiRequest, error) {
-
-	var originRequest config.ApiRequest
-	for key, value := range apiDefinition {
-		if "request" == key {
-			if err := mapstructure.Decode(value, &originRequest); err != nil {
-				fmt.Println(err)
-				return originRequest, err
-			}
-		}
-	}
-
-	return originRequest, nil
 }
 
 func constructAPIRequest(command *Command) (config.ApiRequest, error) {
