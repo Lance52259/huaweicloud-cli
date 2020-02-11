@@ -4,5 +4,5 @@
 	branch = master
 [submodule "metaFile"]
 	path = metaFile
-	url = https://git.huawei.com:2222/applicationplatform/hdn/hwyun-openapi-metadata.git
+	url = https://git.huawei.com/applicationplatform/hdn/hwyun-openapi-metadata.git
 	branch = master
