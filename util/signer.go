@@ -82,7 +82,7 @@ func getFirstSubObject(query string) (firstSubObject string){
 
 func getCanonicalizeResource(URL *url.URL) (canonicalizeUrl string) {
 
-	if strings.HasSuffix(URL.Host, ".com") || strings.HasSuffix(URL.Host, ".cn")  {
+	if IsSelfDefHost(URL.Host) {
 		/* self defined host */
 		canonicalizeUrl = "/" + URL.Host + "/"
 	} else {

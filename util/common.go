@@ -243,3 +243,17 @@ func GetChineseWordCount(str string) int{
 
 	return count
 }
+
+func IsSelfDefHost(hostStr string) bool {
+
+	/* obs normal endpoint */
+	if strings.HasSuffix(hostStr, "myhuaweicloud.com") {
+		return false
+	}
+
+	if strings.HasSuffix(hostStr, ".com") || strings.HasSuffix(hostStr, ".cn") {
+		return true
+	}
+
+	return false
+}

@@ -723,8 +723,7 @@ func configureDeleteHelp() {
 }
 
 func OperationHelp(operation string) {
-	fmt.Println(GetCopyright())
-	fmt.Println()
+	ShowCliInfo()
 	fmt.Println("OPERATION")
 	fmt.Println(SpaceStr + operation)
 	fmt.Println()
@@ -745,8 +744,7 @@ func OperationHelp(operation string) {
 }
 
 func CmdHelp() {
-	fmt.Println(GetCopyright())
-	fmt.Println()
+	ShowCliInfo()
 	fmt.Println("SYSTEM COMMAND")
 	fmt.Println(SpaceStr + "configure")
 	fmt.Println()

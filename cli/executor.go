@@ -1188,7 +1188,7 @@ func buildHost(command *Command, apiRequest *config.ApiRequest) error {
 		bucket := getItemValueByName(command.headerParams, "Host")
 		if len(bucket) > 0 {
 			/* self defined host */
-			if strings.HasSuffix(bucket, ".com") || strings.HasSuffix(bucket, ".cn") {
+			if util.IsSelfDefHost(bucket) {
 				apiRequest.Host = bucket
 				return nil
 			}
