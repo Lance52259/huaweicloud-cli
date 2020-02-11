@@ -682,12 +682,13 @@ func configureInitHelp() {
 	fmt.Println(SpaceStr + "首次使用hcloud cli时初始化配置")
 	fmt.Println()
 	fmt.Println(PARAMS)
-	for index := 0; index < len(configureInitParam); index++ {
+	param := configureInitParam
+	for index := 0; index < len(param); index++ {
 		value := "[value]"
-		if ACCESS_KEY == configureSetParam[index] || SECRET_KEY == configureSetParam[index] {
+		if ACCESS_KEY == param[index] || SECRET_KEY == param[index] {
 			value = VALUE
 		}
-		fmt.Println(SpaceStr + ParamPrefix + configureSetParam[index] + equal + value)
+		fmt.Println(SpaceStr + ParamPrefix + param[index] + equal + value)
 	}
 }
 
@@ -695,8 +696,9 @@ func configureSetHelp() {
 	fmt.Println(SpaceStr + "修改或新建配置信息")
 	fmt.Println()
 	fmt.Println(PARAMS)
-	for index := 0; index < len(configureSetParam); index++ {
-		fmt.Println(SpaceStr + ParamPrefix + configureSetParam[index] + equal + "[value]")
+	param := configureSetParam
+	for index := 0; index < len(param); index++ {
+		fmt.Println(SpaceStr + ParamPrefix + param[index] + equal + "[value]")
 	}
 }
 
@@ -708,8 +710,9 @@ func configureShowHelp() {
 	fmt.Println(SpaceStr + "显示某个配置信息")
 	fmt.Println()
 	fmt.Println(PARAMS)
-	for index := 0; index < len(configureShowParam); index++ {
-		fmt.Println(SpaceStr + ParamPrefix + configureSetParam[index] + equal + VALUE)
+	param := configureShowParam
+	for index := 0; index < len(param); index++ {
+		fmt.Println(SpaceStr + ParamPrefix + param[index] + equal + VALUE)
 	}
 }
 
@@ -717,8 +720,9 @@ func configureDeleteHelp() {
 	fmt.Println(SpaceStr + "删除某个配置")
 	fmt.Println()
 	fmt.Println(PARAMS)
-	for index := 0; index < len(configureDeleteParam); index++ {
-		fmt.Println(SpaceStr + ParamPrefix + configureDeleteParam[index] + equal + VALUE)
+	param := configureDeleteParam
+	for index := 0; index < len(param); index++ {
+		fmt.Println(SpaceStr + ParamPrefix + param[index] + equal + VALUE)
 	}
 }
 
