@@ -169,7 +169,7 @@ func serviceHelp(command string){
 	fmt.Println()
 
 	fmt.Println("Usage:")
-	fmt.Println(spaceStr + "hcloud", command, "<operator> --param1=value1 --param2=value2 ...")
+	fmt.Println(spaceStr + "hcloud", command, "<operation> --param1=value1 --param2=value2 ...")
 	fmt.Println()
 
 	fmt.Println("Service:")
@@ -183,14 +183,14 @@ func serviceHelp(command string){
 		operations = getOperationFromCode(command)
 	}
 
-	fmt.Println("Available operators:")
+	fmt.Println("Available operations:")
 
 	for index := 0; index < len(operations); index++ {
 		fmt.Println(spaceStr + operations[index])
 	}
 
 	fmt.Println()
-	fmt.Println("Run hcloud ", command, "<operator> --help to get more information about the operator")
+	fmt.Println("Run hcloud ", command, "<operation> --help to get more information about the operation")
 }
 
 func getUsage(param *config.InnerParam) string {
@@ -318,9 +318,9 @@ func AssociationService(service , input string) {
 
 	if isValidInput {
 		fmt.Println()
-		fmt.Println("Run hcloud ", service, "<operator> --help to get more information about the operator")
+		fmt.Println("Run hcloud ", service, "<operation> --help to get more information about the operation")
 	} else {
-		fmt.Println(service, " do not support the operator ", input)
+		fmt.Println(service, " do not support the operation ", input)
 	}
 }
 

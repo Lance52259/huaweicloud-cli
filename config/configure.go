@@ -41,7 +41,7 @@ var (
 	configureSetParam = [] string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE}
 	configureShowParam = [] string {PROFILE, OUTPUT}
 	configureListParam = [] string {OUTPUT}
-	configureDeleteParam = configureShowParam
+	configureDeleteParam = [] string {PROFILE}
 )
 
 type Configuration struct {
@@ -763,7 +763,7 @@ func OperationHelp(operation string) {
 	}
 }
 
-func CmdHelp() {
+func ConfigureHelp() {
 	ShowCliInfo()
 	fmt.Println("SYSTEM COMMAND")
 	fmt.Println(SpaceStr + "configure")

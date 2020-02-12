@@ -96,7 +96,7 @@ func CreateCliCommand(commandType CmdType, service string, operation string) Com
 
 func printServiceUsage(service string){
 	fmt.Println("Usage:")
-	fmt.Println(config.SpaceStr + "hcloud", service, "<operator> --param1=value1 --param2=value2 ...")
+	fmt.Println(config.SpaceStr + "hcloud", service, "<operation> --param1=value1 --param2=value2 ...")
 	fmt.Println()
 }
 
@@ -115,14 +115,14 @@ func printServiceOperations(service string){
 		operations = getOperationFromCode(service)
 	}
 
-	fmt.Println("Available operators:")
+	fmt.Println("Available operations:")
 
 	for index := 0; index < len(operations); index++ {
 		fmt.Println(config.SpaceStr + operations[index])
 	}
 
 	fmt.Println()
-	fmt.Println("Run hcloud ", service, "<operator> --help to get more information about the operator")
+	fmt.Println("Run hcloud ", service, "<operation> --help to get more information about the operation")
 }
 
 func printOperationDescription(description string){

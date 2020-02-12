@@ -318,7 +318,7 @@ func initObsOperation(command *Command) {
 }
 
 /*
- do special operator according to service
+ do special operation according to service
 */
 func initProductAction(command *Command) {
 
@@ -461,32 +461,32 @@ func getParamMapAndCheck(command string, cmdStr []string) (paramMap map[string]s
 func doConfigureCmd(cmdStr []string) {
 
 	if len(cmdStr) < 3 {
-		config.CmdHelp()
+		config.ConfigureHelp()
 		return
 	}
 
-	command := cmdStr[2]
+	operation := cmdStr[2]
 	var paramMap map[string]string
 	var err error
 
-	if (config.INIT == command) && (len(cmdStr) <= 3) {
+	if (config.INIT == operation) && (len(cmdStr) <= 3) {
 		config.InteractiveInitConfig()
 		return
 	}
 
 	isHelp := IsHelp(cmdStr)
 	if !isHelp {
-		paramMap, err = getParamMapAndCheck(command, cmdStr)
+		paramMap, err = getParamMapAndCheck(operation, cmdStr)
 		if nil != err {
 			fmt.Println(err)
 			fmt.Println()
-			config.OperationHelp(command)
+			config.OperationHelp(operation)
 			util.LogError(err.Error())
 			return
 		}
 	}
 
-	switch command {
+	switch operation {
 	case config.INIT:
 		config.NormalInit(paramMap, isHelp)
 	case config.SET:
@@ -499,10 +499,10 @@ func doConfigureCmd(cmdStr []string) {
 	case config.DELETE:
 		config.Delete(paramMap, isHelp)
 	case helpStr:
-		config.CmdHelp()
+		config.ConfigureHelp()
 	default:
-		fmt.Println("invalid cmd", command)
-		config.CmdHelp()
+		fmt.Println("invalid operation", operation)
+		config.ConfigureHelp()
 	}
 
 	return
