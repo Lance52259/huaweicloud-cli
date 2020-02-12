@@ -846,7 +846,7 @@ func getCurrentProfile(command *Command) (config.Profile, error) {
 		return profile, nil
 	}
 
-	return config.GetDefaultProfile()
+	return config.GetCurrentProfile()
 }
 
 func getObjectParamValue(srcValue string) map[string]string {

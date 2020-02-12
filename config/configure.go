@@ -429,8 +429,7 @@ func dealInitInput(profile Profile, paramMap map[string]string, key string) erro
 }
 
 func agreeCheck() bool {
-	fmt.Println("使用本工具需要保存您的 AK SK、token等信息，方便您使用华为云产品提供认证。")
-	fmt.Println("我们保证收集的信息只保存与本地,不会用作其他用途。使用本工具产生的一切的法律风险由您个人承担。您是否同意？")
+	fmt.Println(Statement)
 	fmt.Print("同意输入yes，不同意输入no: ")
 	var input string
 	_, _ = fmt.Scanln(&input)
