@@ -96,24 +96,36 @@ func GetLogPath(filename string) (historyPath string) {
 	return historyPath
 }
 
+func GetCliName(cmd string) string {
+	var sep string
+
+	if IsWindows() {
+		sep = "\\"
+	} else {
+		sep = "/"
+	}
+
+	arr := strings.Split(cmd, sep)
+
+	return arr[len(arr) - 1]
+}
+
 func RecordCommand(commandStr []string, result string) (err error){
 	historyPath := GetLogPath("history.log")
 
 	fd, err := os.OpenFile(historyPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0666)
 	if nil != err {
-		//log.Println(err)
 		return err
 	}
 	defer fd.Close()
-	commandStrZeroArr := strings.Split(commandStr[0], "\\")
 	spaceStr := " "
 	str := time.Now().Format("2006-01-02 15:04:05.000")
 	str += spaceStr
-	str += commandStrZeroArr[len(commandStrZeroArr)-1] + spaceStr
-	for i:=1;i<len(commandStr);i++ {
+	str += GetCliName(commandStr[0]) + spaceStr
+	for i := 1; i < len(commandStr); i++ {
 		str += commandStr[i] + " "
 	}
-	str += spaceStr+spaceStr+spaceStr+spaceStr
+	str += spaceStr + spaceStr + spaceStr + spaceStr
 	str += result
 	str += "\n"
 

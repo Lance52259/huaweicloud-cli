@@ -419,7 +419,7 @@ func dealInitInput(profile Profile, paramMap map[string]string, key string) erro
 	fmt.Scanln(&inputStr)
 	if NullString != inputStr {
 		paramMap[key] = inputStr
-	} else if (NullString == value) && (OUTPUT != key) {
+	} else if (NullString == value) && (ACCESS_KEY == key || SECRET_KEY == key) {
 		return fmt.Errorf("%s must input", key)
 	} else {
 		paramMap[key] = value

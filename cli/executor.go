@@ -399,7 +399,7 @@ func processSingleSystemCommand(singleCmd []string) {
 	if "version" == command {
 		fmt.Print(config.GetVersion())
 	} else if "update" == command {
-		checkUpdate()
+		checkUpdate(singleCmd[0])
 	} else if "__generate__" == command {
 		clitemplate.Generate()
 	} else if "history" == command {
