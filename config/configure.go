@@ -27,8 +27,7 @@ const (
 	SET = "set"
 	PROFILE = "profile"
 	PROJECT = "project"
-	LOAD_CONFIGURATION_FAILED = "load configuration failed."
-	CONFIGURATION_NOT_EXIT="please use configure init to init configuration first"
+	CONFIGURATION_NOT_EXIT="configuration not exist, please use configure init to init configuration first"
 	PARAMS = "PARAMS"
 	equal = "="
 	VALUE = "<value>"
@@ -36,7 +35,7 @@ const (
 
 var (
 	CurrentProfile = DefaultProfile
-	configureCmd = []string {INIT, SET, LIST, SHOW, DELETE}
+	ConfigureCmd = []string {INIT, SET, LIST, SHOW, DELETE}
 	configureInitParam = []string {ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT}
 	configureSetParam = [] string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE}
 	configureShowParam = [] string {PROFILE, OUTPUT}
@@ -141,6 +140,10 @@ func SetDefaultPath() {
 	}
 }
 
+func (conf *Configuration) isEmpty() bool {
+	return 0 == len(conf.Profiles)
+}
+
 func saveConfiguration(configuration Configuration) (err error) {
 	configBytes, err := json.MarshalIndent(configuration, "", "\t")
 	if nil != err {
@@ -181,6 +184,11 @@ func LoadConfiguration() (Configuration, error) {
 	}
 
 	return configuration, nil
+}
+
+func deleteConfiguration() {
+	configPath := GetRootPath() + configFile
+	_ = os.Remove(configPath)
 }
 
 func GetProfile(name string) (Profile, error) {
@@ -231,7 +239,7 @@ func CheckConfigureParam(paramMap map[string]string, command string) error {
 	var param []string
 
 	if INIT == command {
-        param = configureInitParam
+        //init为交互式命令，参数应该为空
 	} else if SET == command {
 		param = configureSetParam
 	} else if SHOW == command {
@@ -253,12 +261,7 @@ func CheckConfigureParam(paramMap map[string]string, command string) error {
 	return nil
 }
 
-func NormalInit(paramMap map[string]string, isHelp bool) {
-	if isHelp {
-		OperationHelp(INIT)
-		return
-	}
-
+func NormalInit(paramMap map[string]string) {
 	configuration, err := LoadConfiguration()
 	if nil != err {
 		fmt.Println(err)
@@ -438,7 +441,11 @@ func agreeCheck() bool {
 	return false
 }
 
-func InteractiveInitConfig() {
+func InteractiveInitConfig(isHelp bool) {
+	if isHelp {
+		OperationHelp(INIT)
+		return
+	}
 
 	if !agreeCheck() {
 		return
@@ -463,7 +470,7 @@ func InteractiveInitConfig() {
 		}
 	}
 
-	NormalInit(paramMap, false)
+	NormalInit(paramMap)
 }
 
 func IsAkskEmpty(ak string, sk string) bool {
@@ -574,10 +581,9 @@ func setProfileValue(paramMap map[string]string, profile *Profile, isProfileExis
 }
 
 func modifyConfiguration(paramMap map[string]string, operation string) error {
-	configuration, err := getConfiguration()
+	configuration, err := LoadConfiguration()
 	if nil != err {
-		util.LogError(LOAD_CONFIGURATION_FAILED + err.Error())
-		return fmt.Errorf(err.Error() + CONFIGURATION_NOT_EXIT)
+		return err
 	}
 
 	if NullString == paramMap[PROFILE] {
@@ -589,7 +595,6 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
 	}
 	if err := setProfileValue(paramMap, &profile, isProfileExist, operation); nil != err {
 		fmt.Println(err)
-		fmt.Println()
 		OperationHelp(SET)
 		return err
 	}
@@ -680,27 +685,21 @@ func Delete(paramMap map[string]string, isHelp bool) {
 	}
 
 	configuration.deleteProfile(paramMap[PROFILE])
-	err = saveConfiguration(configuration)
-	if nil != err {
-		fmt.Print("delete configure failed ", err)
-		return
+	if configuration.isEmpty() {
+		deleteConfiguration()
+	} else {
+		err = saveConfiguration(configuration)
+		if nil != err {
+			fmt.Print("delete configure failed ", err)
+			return
+		}
 	}
 
 	fmt.Print("delete configuration profile successfully")
 }
 
 func configureInitHelp() {
-	fmt.Println(SpaceStr + "首次使用hcloud cli时初始化配置")
-	fmt.Println()
-	fmt.Println(PARAMS)
-	param := configureInitParam
-	for index := 0; index < len(param); index++ {
-		value := "[value]"
-		if ACCESS_KEY == param[index] || SECRET_KEY == param[index] {
-			value = VALUE
-		}
-		fmt.Println(SpaceStr + ParamPrefix + param[index] + equal + value)
-	}
+	fmt.Println(SpaceStr + "初始化配置")
 }
 
 func configureSetHelp() {
@@ -769,7 +768,8 @@ func ConfigureHelp() {
 	fmt.Println(SpaceStr + "configure")
 	fmt.Println()
 	fmt.Println("AVAILABLE OPERATIONS")
-	for i := 0; i < len(configureCmd); i++ {
-		fmt.Println(SpaceStr + configureCmd[i])
+	cmd := ConfigureCmd
+	for i := 0; i < len(cmd); i++ {
+		fmt.Println(SpaceStr + cmd[i])
 	}
 }

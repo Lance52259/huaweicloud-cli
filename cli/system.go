@@ -44,7 +44,7 @@ const (
 
 const (
 
-	UseLocalMeta = true /* 是否使用本地元数据，默认使用本地元数据用作调试用，版本发布将元数据打包到exe中，需要将值置为 false */
+	UseLocalMeta = false /* 是否使用本地元数据，默认使用本地元数据用作调试用，版本发布将元数据打包到exe中，需要将值置为 false */
 )
 
 var OptionsLib = []string{
@@ -70,7 +70,7 @@ func SetCliLogFormat() {
 	log.SetFlags(log.LstdFlags | log.Lshortfile)
 }
 
-func IsSingleSystemCommand(command string) bool{
+func IsSingleSystemCommand(command string) bool {
 
 	if "version" == command || "update" == command  || "__generate__" == command || "history" == command || "login" == command {
 		return true

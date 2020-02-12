@@ -91,7 +91,7 @@ func dealResponseBody(response *http.Response, jsonMap map[string]interface{}) e
 
 	if 0 == len(string(bodyByte)) {
 		fmt.Println("body is empty")
-		return fmt.Errorf("body is empt")
+		return fmt.Errorf("body is empty")
 	}
 
 	err = util.ConvertStrToMap(string(bodyByte), &jsonMap)

@@ -411,18 +411,18 @@ func processSingleSystemCommand(singleCmd []string) {
 	}
 }
 
-func parseCliInputParam(commandStr []string) (paramMap map[string]string) {
+func parseCliInputParam(commandStr []string) (paramMap map[string]string, err error) {
 	var paramSlice []string
 
 	if len(commandStr) <= 3 {
-		return nil
+		return nil, nil
 	}
 
 	/* 有参数 */
 	paramSlice = commandStr[3:]
 	for index := 0; index < len(paramSlice); index++ {
 		if ! checkParamsFormat(paramSlice[index]) {
-			return nil
+			return nil, fmt.Errorf("param format err %s", paramSlice[index])
 		}
 	}
 
@@ -433,7 +433,7 @@ func parseCliInputParam(commandStr []string) (paramMap map[string]string) {
 		paramMap[paramKey] = paramValue
 	}
 
-	return paramMap
+	return paramMap, nil
 }
 
 func dealSetResult(isHelp bool, err error) {
@@ -442,15 +442,23 @@ func dealSetResult(isHelp bool, err error) {
 	}
 }
 
+func isConfigureCmd(command string) bool {
+	configureCmd := config.ConfigureCmd
+	for index := 0; index < len(configureCmd); index++ {
+		if configureCmd[index] == command {
+			return true
+		}
+	}
+
+	return false
+}
+
 func getParamMapAndCheck(command string, cmdStr []string) (paramMap map[string]string, err error) {
 
-	if (config.INIT == command) || (config.SET == command) || (config.SHOW == command) ||
-		(config.DELETE == command) || (config.LIST == command) {
-		paramMap = parseCliInputParam(cmdStr)
-		if (nil == paramMap) && (config.LIST != command) {
-			fmt.Println("cannot get valid param")
-			config.OperationHelp(command)
-			return nil, fmt.Errorf(command + " has no valid params")
+	if isConfigureCmd(command) {
+		paramMap, err = parseCliInputParam(cmdStr)
+		if nil != err {
+			return nil, err
 		}
 		return paramMap, config.CheckConfigureParam(paramMap, command)
 	}
@@ -469,17 +477,11 @@ func doConfigureCmd(cmdStr []string) {
 	var paramMap map[string]string
 	var err error
 
-	if (config.INIT == operation) && (len(cmdStr) <= 3) {
-		config.InteractiveInitConfig()
-		return
-	}
-
 	isHelp := IsHelp(cmdStr)
 	if !isHelp {
 		paramMap, err = getParamMapAndCheck(operation, cmdStr)
 		if nil != err {
 			fmt.Println(err)
-			fmt.Println()
 			config.OperationHelp(operation)
 			util.LogError(err.Error())
 			return
@@ -488,7 +490,7 @@ func doConfigureCmd(cmdStr []string) {
 
 	switch operation {
 	case config.INIT:
-		config.NormalInit(paramMap, isHelp)
+		config.InteractiveInitConfig(isHelp)
 	case config.SET:
 		err := config.Set(paramMap, isHelp)
 		dealSetResult(isHelp, err)
