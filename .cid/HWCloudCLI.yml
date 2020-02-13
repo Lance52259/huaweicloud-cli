@@ -23,4 +23,6 @@ scripts:
 artifacts:
   package:
     - huaweicloud-cli-.*.zip
-    - huaweicloud-cli-.*.tgz
+    - huaweicloud-cli-mac-.*.tgz
+	- huaweicloud-cli-linux-.*-amd64.tgz
+	- huaweicloud-cli-linux-.*-arm.tgz
