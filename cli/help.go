@@ -113,13 +113,13 @@ func SystemHelp() {
 	fmt.Println(config.GetCopyright())
 	fmt.Println()
 	fmt.Println("Usage:")
-	fmt.Println(spaceStr + "hcloud [options] <service> <operation> [params]")
+	fmt.Println(spaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]")
 	fmt.Println()
 	optionHelp()
 	fmt.Println()
 	fmt.Println("System Command:")
 	fmt.Println(spaceStr + "configure")
-	//fmt.Println(spaceStr + "upgrade") 还没实现，暂时屏蔽
+	//fmt.Println(spaceStr + "update")
 	fmt.Println(spaceStr + "version")
 	fmt.Println(spaceStr + "history")
 	fmt.Println()
@@ -161,36 +161,6 @@ func getOperationFromCode(command string) (operation []string) {
 	}
 
 	return
-}
-
-func serviceHelp(command string){
-
-	fmt.Println(config.GetCopyright())
-	fmt.Println()
-
-	fmt.Println("Usage:")
-	fmt.Println(spaceStr + "hcloud", command, "<operation> --param1=value1 --param2=value2 ...")
-	fmt.Println()
-
-	fmt.Println("Service:")
-	service := spaceStr + strings.Title(command) + "\n"
-	fmt.Println(service)
-
-	var operations []string
-	if UseLocalMeta {
-		operations = getOperationFromLocalMeta(command)
-	} else {
-		operations = getOperationFromCode(command)
-	}
-
-	fmt.Println("Available operations:")
-
-	for index := 0; index < len(operations); index++ {
-		fmt.Println(spaceStr + operations[index])
-	}
-
-	fmt.Println()
-	fmt.Println("Run hcloud ", command, "<operation> --help to get more information about the operation")
 }
 
 func getUsage(param *config.InnerParam) string {
@@ -235,66 +205,6 @@ func isHiddenParam(name string) bool {
 	return (X_AUTH_TOKEN == name) || (AUTHORIZATION == name) || (DATE == name)
 }
 
-func serviceApiHelp(command *Command) {
-	var param []string
-
-	/* 每个api默认带上region参数 */
-	fourSpace := spaceStr + spaceStr
-	key := "region"
-	item := config.ParamPrefix + key + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + "当前可调用的地域" + getRegionOrProjectUsage(key)
-	param = append(param,item)
-	/* get param */
-	for index := 0; index < len(ParamsLib); index++ {
-
-		innerParam := ParamsLib[index]
-
-		/* 若为不需要用户输入的参数，则help命令不显示该参数 */
-		if isHiddenParam(innerParam.ParamName) {
-			continue
-		}
-
-		item = config.ParamPrefix + innerParam.Alias + "\n"
-		item += fourSpace + getRequired(&innerParam) + fourSpace + innerParam.ParamType + fourSpace + getUsage(&innerParam)
-		if (PROJECT_ID  == innerParam.ParamName) || ("project-id" == innerParam.ParamName) {
-			item += getRegionOrProjectUsage("project")
-		}
-		param = append(param,item)
-	}
-
-	fmt.Println(config.GetCopyright())
-	fmt.Println()
-
-	fmt.Println("Service: ")
-	service := spaceStr + strings.Title(command.service)
-	fmt.Println(service)
-	fmt.Println()
-
-	fmt.Println("Description:")
-	descriptionArr := strings.Split(command.definition.Description, "\n")
-	length := len(descriptionArr)
-    for i := 0; i < length; i++ {
-		fmt.Println(spaceStr + descriptionArr[i] )
-	}
-
-	fmt.Println()
-    if 0 != len(param) {
-		fmt.Println("Params:")
-	}
-	for i := 0; i < len(param); i++ {
-		fmt.Println(spaceStr + param[i])
-	}
-}
-
-func doHelpCmd(command *Command) {
-
-	if 0 == len(command.operation) {
-		serviceHelp(command.service)
-		return
-	}
-
-	serviceApiHelp(command)
-}
-
 func AssociationService(service , input string) {
 
 	var operations []string
@@ -324,12 +234,11 @@ func AssociationService(service , input string) {
 	}
 }
 
-func HistoryHelp() {
-	fmt.Println(config.GetCopyright())
+func SingleCmdHelpWithoutParam(operation string, description string) {
+	config.ShowCliInfo()
+	fmt.Println(config.OPERATION)
+	fmt.Println(config.SpaceStr + operation)
 	fmt.Println()
-	fmt.Println("Command:")
-	fmt.Println(config.SpaceStr + "history")
-	fmt.Println()
-	fmt.Println("Description: ")
-	fmt.Println(config.SpaceStr + "Show previously run commands and their result.")
+	fmt.Println(config.DESCRIPTION)
+	fmt.Println(config.SpaceStr + description)
 }

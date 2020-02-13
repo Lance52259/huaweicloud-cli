@@ -28,7 +28,9 @@ const (
 	PROFILE = "profile"
 	PROJECT = "project"
 	CONFIGURATION_NOT_EXIT="configuration not exist, please use configure init to init configuration first"
-	PARAMS = "Params"
+	OPERATION = "OPERATION"
+	DESCRIPTION = "DESCRIPTION"
+	PARAMS = "PARAMS"
 	equal = "="
 	VALUE = "<value>"
 )
@@ -429,7 +431,8 @@ func dealInitInput(profile Profile, paramMap map[string]string, key string) erro
 }
 
 func agreeCheck() bool {
-	ShowStatement()
+	fmt.Println(Statement)
+	fmt.Print("同意输入yes，不同意输入no: ")
 	var input string
 	_, _ = fmt.Scanln(&input)
 	if "yes" == input {
@@ -696,55 +699,94 @@ func Delete(paramMap map[string]string, isHelp bool) {
 	fmt.Print("delete configuration profile successfully")
 }
 
+func getConfigureParamUsage(param string) (usage string) {
+	if PROFILE == param {
+		usage = "profile name"
+	} else if ACCESS_KEY == param {
+		usage = "access key"
+	} else if SECRET_KEY == param {
+		usage = "secrete key"
+	} else if PROJECT == param {
+		usage = "project id"
+	} else if REGION == param {
+		usage = "region id"
+	} else if OUTPUT == param {
+		usage = "output format"
+	} else if MODE == param {
+		usage = "authentication mode"
+	} else {
+		usage = param
+	}
+
+	return
+}
+
 func configureInitHelp() {
-	fmt.Println(SpaceStr + "init configure")
+	fmt.Println(SpaceStr + "Init configuration and add a default profile")
 }
 
 func configureSetHelp() {
-	fmt.Println(SpaceStr + "modify or create config profile")
+	fmt.Println(SpaceStr + "Modify profile items or add a new profile.")
 	fmt.Println()
+
+	fourSpace := SpaceStr + SpaceStr
 	fmt.Println(PARAMS)
 	param := configureSetParam
 	for index := 0; index < len(param); index++ {
-		fmt.Println(SpaceStr + ParamPrefix + param[index] + equal + "[value]")
+		fmt.Println(SpaceStr + ParamPrefix + param[index] + "\n" + fourSpace + "optional" + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
 	}
 }
 
 func configureListHelp() {
-	fmt.Println(SpaceStr + "list all config profiles")
+	fmt.Println(SpaceStr + "List")
 	fmt.Println()
+
+	fourSpace := SpaceStr + SpaceStr
 	fmt.Println(PARAMS)
-	for index := 0; index < len(configureListParam); index++ {
-		fmt.Println(SpaceStr + ParamPrefix + configureListParam[index] + equal + "[value]")
+	param := configureListParam
+	for index := 0; index < len(param); index++ {
+		fmt.Println(SpaceStr + ParamPrefix + param[index] + "\n" + fourSpace + "optional" + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
 	}
 }
 
 func configureShowHelp() {
-	fmt.Println(SpaceStr + "show config profile")
+	fmt.Println(SpaceStr + "Show a profile specified.")
 	fmt.Println()
+
+	fourSpace := SpaceStr + SpaceStr
 	fmt.Println(PARAMS)
 	param := configureShowParam
 	for index := 0; index < len(param); index++ {
-		fmt.Println(SpaceStr + ParamPrefix + param[index] + equal + VALUE)
+		required := "optional"
+		if PROFILE == param[index] {
+			required = "required"
+		}
+		fmt.Println(SpaceStr + ParamPrefix + param[index] + "\n" + fourSpace + required + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
 	}
 }
 
 func configureDeleteHelp() {
-	fmt.Println(SpaceStr + "delete config profile")
+	fmt.Println(SpaceStr + "Delete a profile specified.")
 	fmt.Println()
+
+	fourSpace := SpaceStr + SpaceStr
 	fmt.Println(PARAMS)
 	param := configureDeleteParam
 	for index := 0; index < len(param); index++ {
-		fmt.Println(SpaceStr + ParamPrefix + param[index] + equal + VALUE)
+		required := "optional"
+		if PROFILE == param[index] {
+			required = "required"
+		}
+		fmt.Println(SpaceStr + ParamPrefix + param[index] + "\n" + fourSpace + required + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
 	}
 }
 
 func OperationHelp(operation string) {
 	ShowCliInfo()
-	fmt.Println("Operation")
+	fmt.Println(OPERATION)
 	fmt.Println(SpaceStr + operation)
 	fmt.Println()
-	fmt.Println("Description")
+	fmt.Println(DESCRIPTION)
 
 	switch operation {
 	case INIT:
@@ -762,10 +804,10 @@ func OperationHelp(operation string) {
 
 func ConfigureHelp() {
 	ShowCliInfo()
-	fmt.Println("System Command")
+	fmt.Println("System Command:")
 	fmt.Println(SpaceStr + "configure")
 	fmt.Println()
-	fmt.Println("Available Operations")
+	fmt.Println("Available Operations:")
 	cmd := ConfigureCmd
 	for i := 0; i < len(cmd); i++ {
 		fmt.Println(SpaceStr + cmd[i])

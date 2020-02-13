@@ -25,22 +25,32 @@ func isTokenExpired(s string) bool {
 }
 
 func loginHelp(operation string) {
-	fmt.Println(config.GetCopyright())
-	fmt.Println()
-	fmt.Println("OPERATION")
+	config.ShowCliInfo()
+	fmt.Println(config.OPERATION)
 	fmt.Println(config.SpaceStr + operation)
 	fmt.Println()
-	fmt.Println("DESCRIPTION")
 
-	params := "PARAMS"
-	fmt.Println(config.SpaceStr + "用户登录")
+	fmt.Println(config.DESCRIPTION)
+	fmt.Println(config.SpaceStr + "Use for user login.")
 	fmt.Println()
-	fmt.Println(params)
-	fmt.Println(config.SpaceStr + "--username=<value>")
-	fmt.Println(config.SpaceStr + "--password=<value>")
-	fmt.Println(config.SpaceStr + "--domain=<value>")
-	fmt.Println(config.SpaceStr + "--region=<value>")
-	fmt.Println(config.SpaceStr + "--project-id=[value]")
+
+	var params []string
+	fourSpace := config.SpaceStr + config.SpaceStr
+	paramInfo := config.ParamPrefix + "username" + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + "user name"
+	params = append(params, paramInfo)
+	paramInfo = config.ParamPrefix + "password" + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + "user password"
+	params = append(params, paramInfo)
+	paramInfo = config.ParamPrefix + "domain" + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + "domain id"
+	params = append(params, paramInfo)
+	paramInfo = config.ParamPrefix + "region" + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + "region id"
+	params = append(params, paramInfo)
+	paramInfo = config.ParamPrefix + "project" + "\n" + fourSpace + "optional" + fourSpace + "string" + fourSpace + "project id"
+	params = append(params, paramInfo)
+
+	fmt.Println(config.PARAMS)
+	for i := 0; i < len(params); i++ {
+		fmt.Println(config.SpaceStr + params[i])
+	}
 }
 
 func isContainProject(command []string) bool {

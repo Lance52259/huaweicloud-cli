@@ -3,19 +3,14 @@ package cli
 import (
 	"../config"
 	"../util"
-	"archive/tar"
 	"archive/zip"
 	"compress/gzip"
 	"fmt"
-	"io"
+	"github.com/inconshreveable/go-update"
 	"io/ioutil"
 	"os"
 	"runtime"
 	"strings"
-)
-
-const (
-	OLD = "old."
 )
 
 func getUpdateParam() (systemStr string, typeStr string, contentType string) {
@@ -35,40 +30,24 @@ func getUpdateParam() (systemStr string, typeStr string, contentType string) {
 	return
 }
 
-func updateRollBack(oldFile string, file string) {
-	_ = os.Rename(oldFile, file)
-}
-
-func getNewCliFileFromZip (reader *zip.ReadCloser, oldFile string, file string, fileMode os.FileMode) error {
+func getNewCliFileFromZip (reader *zip.ReadCloser, file string, fileMode os.FileMode) error {
 	for _, rf := range reader.File {
 		r, err := rf.Open()
 		if nil != err {
-			updateRollBack(oldFile, file)
 			return err
 		}
 		defer r.Close()
+		
+		var opt update.Options
+		opt.TargetPath = file
+		opt.TargetMode = fileMode
 
-		w, err := os.Create(file)
+		err = update.Apply(r, opt)
 		if nil != err {
-			updateRollBack(oldFile, file)
-			return err
-		}
-		defer w.Close()
-
-		_, err = io.Copy(w, r)
-		if nil != err {
-			updateRollBack(oldFile, file)
 			return err
 		}
 
-		w.Chmod(fileMode)
-		w.Close()
 		r.Close()
-
-		err = os.Remove(oldFile)
-		if nil != err {
-			//window下删除不掉，后面尝试隐藏
-		}
 	}
 
 	return nil
@@ -91,13 +70,7 @@ func decompressZipFile(fileName string, file string) error {
 	}
 	defer reader.Close()
 
-	oldFile := OLD + file
-	err = os.Rename(file, oldFile)
-	if nil != err {
-		return err
-	}
-
-	err = getNewCliFileFromZip(reader, oldFile, file, fileMode)
+	err = getNewCliFileFromZip(reader, file, fileMode)
 	if nil != err {
 		return err
 	}
@@ -106,30 +79,14 @@ func decompressZipFile(fileName string, file string) error {
 	return nil
 }
 
-func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode) error {
-	tr := tar.NewReader(gr)
-	for {
-		hdr, err := tr.Next()
-		if nil != err {
-			if io.EOF == err {
-				break
-			} else {
-				return err
-			}
-		}
+func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode, file string) error {
+	var opt update.Options
+	opt.TargetPath = file
+	opt.TargetMode = fileMode
 
-		f, err := os.Create(hdr.Name)
-		if nil != err {
-			return err
-		}
-		defer f.Close()
-
-		_, err = io.Copy(f, tr)
-		if nil != err {
-			return err
-		}
-		f.Chmod(fileMode)
-		f.Close()
+	err := update.Apply(gr, opt)
+	if nil != err {
+		return err
 	}
 
 	return nil
@@ -137,11 +94,6 @@ func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode) error {
 
 func decompressGzipFile(fileName string, file string) error {
 	fileMode := getFileMode(file)
-	oldFile := OLD + file
-	err := os.Rename(file, oldFile)
-	if nil != err {
-		return err
-	}
 
 	srcFile, err := os.Open(fileName)
 	if nil != err {
@@ -155,19 +107,18 @@ func decompressGzipFile(fileName string, file string) error {
 	}
 	defer gr.Close()
 
-	err = getNewCliFileFromGzip(gr, fileMode)
+	err = getNewCliFileFromGzip(gr, fileMode, file)
 	if nil != err {
 		return err
 	}
 
 	gr.Close()
 	srcFile.Close()
-	_ = os.Remove(oldFile)
 
 	return nil
 }
 
-func update(newVersion string, cliName string) {
+func upgrade(newVersion string, cliName string) {
 	/* 这里使用的是奥丁上的cli桶，发布时这里需要修改为现网申请的桶 */
 	bucketName := "cli"
 	region := "br-iaas-odin1"
@@ -262,7 +213,21 @@ func getRemoteVersion() (version string, err error) {
 	return
 }
 
-func checkUpdate(cmd string) {
+func checkUpdate(cmd []string) {
+	operation := cmd[1]
+	description := "Update cli to the latest version."
+
+	if util.IsHelp(cmd) {
+		SingleCmdHelpWithoutParam(operation, description)
+		return
+	}
+
+	if len(cmd) != 2 {
+		fmt.Println("input error")
+		SingleCmdHelpWithoutParam(operation, description)
+		return
+	}
+
 	remoteMaxVersion, err := getRemoteVersion()
 	if nil != err {
 		fmt.Println(err.Error())
@@ -275,30 +240,10 @@ func checkUpdate(cmd string) {
 		fmt.Printf("your current version is %s\nyou will upgrade to version %s\nDo you want to continue (Y/N)\n", currentVersion, remoteMaxVersion)
 		fmt.Scanln(&inputStr)
 		if "Y" == inputStr {
-			update(remoteMaxVersion, util.GetCliName(cmd))
+			upgrade(remoteMaxVersion, util.GetCliName(cmd[0]))
 		}
 	} else {
 		fmt.Println("this is the latest version, no need update")
 	}
 	return
-}
-
-func RemoveOldFile(cmd []string) {
-	var sep string
-
-	dir, err := os.Getwd()
-	if nil !=  err {
-		util.LogError(err.Error())
-		return
-	}
-
-	cliName := util.GetCliName(cmd[0])
-	if util.IsWindows() {
-		sep = "\\"
-	} else {
-		sep = "/"
-	}
-
-	fileName := dir + sep + OLD + cliName
-	_ = os.Remove(fileName)
 }

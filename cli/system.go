@@ -129,14 +129,16 @@ func restInvokeApi(url string, method string, contentType string) (*http.Respons
 
 
 func GetHistoryCommand(singleCmd []string) {
+	operation := singleCmd[1]
+	description := "Show previously executed commands and their results."
 	if IsHelp(singleCmd) {
-		HistoryHelp()
+		SingleCmdHelpWithoutParam(operation, description)
 		return
 	}
 
 	if 2 != len(singleCmd) {
 		fmt.Println("input error")
-		HistoryHelp()
+		SingleCmdHelpWithoutParam(operation, description)
 		return
 	}
 	historyCmdPath := util.GetLogPath("history.log")

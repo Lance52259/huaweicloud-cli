@@ -16,7 +16,6 @@ func init() {
 	if nil != err {
 		panic(err)
 	}
-	cli.RemoveOldFile(os.Args)
 }
 
 func exit() {
