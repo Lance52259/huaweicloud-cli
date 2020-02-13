@@ -3,15 +3,17 @@ SERVICE_NAME=${SERVICE_NAME} # 自定义服务名称供构建打包使用，此�
 SERVICE_VERSION=${SERVICE_VERSION} # 自定义构建包版本号
 
 export GO111MODULE=off
+echo ${GO_PATH}
+echo ${GOPATH}
 mkdir -p $GOPATH/src
 cp -rf golib/* $GOPATH/src
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
 ls -l
-echo ${WORKSPACE}
+echo ${WORK_SPACE}
 mkdir -p bin
-#cd ${WORKSPACE}/golib/github.com/jteeuwen/go-bindata
-#GOOS=linux GOARCH=amd64 go build -o ${WORKSPACE}/go-bindata
-#cd ${WORKSPACE}
+#cd ${WORK_SPACE}/golib/github.com/jteeuwen/go-bindata
+#GOOS=linux GOARCH=amd64 go build -o ${WORK_SPACE}/go-bindata
+#cd ${WORK_SPACE}
 chmod 777 ./go-bindata
 
 
