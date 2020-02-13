@@ -28,7 +28,7 @@ const (
 	PROFILE = "profile"
 	PROJECT = "project"
 	CONFIGURATION_NOT_EXIT="configuration not exist, please use configure init to init configuration first"
-	PARAMS = "PARAMS"
+	PARAMS = "Params"
 	equal = "="
 	VALUE = "<value>"
 )
@@ -429,8 +429,7 @@ func dealInitInput(profile Profile, paramMap map[string]string, key string) erro
 }
 
 func agreeCheck() bool {
-	fmt.Println(Statement)
-	fmt.Print("同意输入yes，不同意输入no: ")
+	ShowStatement()
 	var input string
 	_, _ = fmt.Scanln(&input)
 	if "yes" == input {
@@ -698,11 +697,11 @@ func Delete(paramMap map[string]string, isHelp bool) {
 }
 
 func configureInitHelp() {
-	fmt.Println(SpaceStr + "初始化配置")
+	fmt.Println(SpaceStr + "init configure")
 }
 
 func configureSetHelp() {
-	fmt.Println(SpaceStr + "修改或新建配置信息")
+	fmt.Println(SpaceStr + "modify or create config profile")
 	fmt.Println()
 	fmt.Println(PARAMS)
 	param := configureSetParam
@@ -712,7 +711,7 @@ func configureSetHelp() {
 }
 
 func configureListHelp() {
-	fmt.Print(SpaceStr + "列出所有配置")
+	fmt.Println(SpaceStr + "list all config profiles")
 	fmt.Println()
 	fmt.Println(PARAMS)
 	for index := 0; index < len(configureListParam); index++ {
@@ -721,7 +720,7 @@ func configureListHelp() {
 }
 
 func configureShowHelp() {
-	fmt.Println(SpaceStr + "显示某个配置信息")
+	fmt.Println(SpaceStr + "show config profile")
 	fmt.Println()
 	fmt.Println(PARAMS)
 	param := configureShowParam
@@ -731,7 +730,7 @@ func configureShowHelp() {
 }
 
 func configureDeleteHelp() {
-	fmt.Println(SpaceStr + "删除某个配置")
+	fmt.Println(SpaceStr + "delete config profile")
 	fmt.Println()
 	fmt.Println(PARAMS)
 	param := configureDeleteParam
@@ -742,10 +741,10 @@ func configureDeleteHelp() {
 
 func OperationHelp(operation string) {
 	ShowCliInfo()
-	fmt.Println("OPERATION")
+	fmt.Println("Operation")
 	fmt.Println(SpaceStr + operation)
 	fmt.Println()
-	fmt.Println("DESCRIPTION")
+	fmt.Println("Description")
 
 	switch operation {
 	case INIT:
@@ -763,10 +762,10 @@ func OperationHelp(operation string) {
 
 func ConfigureHelp() {
 	ShowCliInfo()
-	fmt.Println("SYSTEM COMMAND")
+	fmt.Println("System Command")
 	fmt.Println(SpaceStr + "configure")
 	fmt.Println()
-	fmt.Println("AVAILABLE OPERATIONS")
+	fmt.Println("Available Operations")
 	cmd := ConfigureCmd
 	for i := 0; i < len(cmd); i++ {
 		fmt.Println(SpaceStr + cmd[i])
