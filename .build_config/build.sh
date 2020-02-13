@@ -3,10 +3,9 @@ SERVICE_NAME=${SERVICE_NAME} # 自定义服务名称供构建打包使用，此�
 SERVICE_VERSION=${SERVICE_VERSION} # 自定义构建包版本号
 
 export GO111MODULE=off
-echo ${GO_PATH}
-echo ${GOPATH}
-mkdir -p $GOPATH/src
-cp -rf golib/* $GOPATH/src
+mkdir -p $GOROOT/src
+echo ${GOROOT}
+cp -rf golib/* $GOROOT/src
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
 ls -l
 echo ${WORK_SPACE}
