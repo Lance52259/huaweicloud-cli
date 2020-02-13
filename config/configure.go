@@ -431,8 +431,7 @@ func dealInitInput(profile Profile, paramMap map[string]string, key string) erro
 }
 
 func agreeCheck() bool {
-	fmt.Println(Statement)
-	fmt.Print("同意输入yes，不同意输入no: ")
+	ShowStatement()
 	var input string
 	_, _ = fmt.Scanln(&input)
 	if "yes" == input {
@@ -804,10 +803,10 @@ func OperationHelp(operation string) {
 
 func ConfigureHelp() {
 	ShowCliInfo()
-	fmt.Println("System Command:")
+	fmt.Println("SYSTEM COMMAND")
 	fmt.Println(SpaceStr + "configure")
 	fmt.Println()
-	fmt.Println("Available Operations:")
+	fmt.Println("AVAILABLE OPERATIONS")
 	cmd := ConfigureCmd
 	for i := 0; i < len(cmd); i++ {
 		fmt.Println(SpaceStr + cmd[i])
