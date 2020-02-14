@@ -2,7 +2,7 @@
 
 ## 简介
 
-华为云命令行工具提供了4个系统级命令：配置管理、历史命令查询、查询命令行工具版本、帮助命令。下面将分别介绍。
+华为云命令行工具提供了6个系统级命令：配置管理、登录、自动更新、历史命令查询、查询命令行工具版本、帮助命令。下面将分别介绍。
 
 ## 使用华为云命令行
 
@@ -71,43 +71,112 @@ AK 和SK 必须一起修改
 
 ### 配置项列表查询
 
-华为云命令行支持多配置文件，通过list命令列出所有配置文件
+华为云命令行支持多配置文件，通过list命令列出所有配置文件，支持table格式和json格式输出，默认为table格式
     
     $ hcloud configure list
      ----------------------------------------------------------
      name           :  default
      mode           :  AKSK
-     accessKeyId    :  JCM2BO******VNISIWM
-     secretAccessKey:  FAHkrX****************************CkeqRI
+     accessKeyId    :  rMKx8nd9xNWKFNp********YG0jJRvKxA4jcdxrkfWQ=
+     secretAccessKey:  X1AQrfhFa3ah+********i1G0BlOanYqXmk7wARfHEO7Pb2kBfkDxivP7Egk
      region         :  ap-southeast-1
      project        :  068119467**********dc01f0af89d2e
      output         :  json
      ----------------------------------------------------------
      name           :  aoding
      mode           :  AKSK
-     accessKeyId    :  H9NNF*******G65MXW
-     secretAccessKey:  Mls73E****************************TZOe58
-     region         :  br-iaas-odin1
+     accessKeyId    :  vFsEuxMOeoxt7mP4g********s9S/4YR8BwaEJO81aY=
+     secretAccessKey:  jNC0NlpV0CH3L1ibB+********4htRtdJNDnslDU4egnDITod+6p/496kxjc9xp
+     region         :  cn-north-1
      project        :  0605768**********0134588f135
      output         :  json
      ----------------------------------------------------------
 
+json 格式 需要指定 --output参数
+
+    $ hcloud configure list --output=json
+     ----------------------------------------------------------
+     {
+       "name": "default",
+       "mode": "AKSK",
+       "accessKeyId": "rMKx8nd9xNWKFNp********YG0jJRvKxA4jcdxrkfWQ=",
+       "secretAccessKey": "X1AQrfhFa3ah+********i1G0BlOanYqXmk7wARfHEO7Pb2kBfkDxivP7Egk",
+       "xDomainToken": "",
+       "xAuthToken": "",
+       "expiresAt": "",
+       "region": "ap-southeast-1",
+       "project": "068119467e002********c01f0af89d2e",
+       "language": "cn",
+       "output": "json"
+     }
+     ----------------------------------------------------------
+     {
+       "name": "aoding",
+       "mode": "AKSK",
+       "accessKeyId": "vFsEuxMOeoxt7mP4g********s9S/4YR8BwaEJO81aY=",
+       "secretAccessKey": "jNC0NlpV0CH3L1ibB+********4htRtdJNDnslDU4egnDITod+6p/496kxjc9xp",
+       "xDomainToken": "",
+       "xAuthToken": "",
+       "expiresAt": "",
+       "region": "cn-north-1",
+       "project": "060576828680********0c0134588f135",
+       "language": "cn",
+       "output": "json"
+     }
+     ----------------------------------------------------------
+
 ### 配置项查看
 
-查看单个配置文件， 通过--profile选项指定想查看的配置项名称
+查看单个配置文件， 通过--profile选项指定想查看的配置项名称,支持table格式和json格式输出，默认为table格式
     
     $ hcloud configure show --profile=aoding
       name           :  aoding
       mode           :  AKSK
       accessKeyId    :  H9NNF*******G65MXW
       secretAccessKey:  Mls73E****************************TZOe58
-      region         :  br-iaas-odin1
+      region         :  cn-north-1
       project        :  0605768**********0134588f135
       output         :  json
+
+json 格式 需要指定 --output 参数
+
+    $ hcloud configure show --profile=aoding --output=json
+    {
+      "name": "aoding",
+      "mode": "AKSK",
+      "accessKeyId": "vFsEuxMOeoxt7mP4g********s9S/4YR8BwaEJO81aY=",
+      "secretAccessKey": "jNC0NlpV0CH3L1ibB+********4htRtdJNDnslDU4egnDITod+6p/496kxjc9xp",
+      "xDomainToken": "",
+      "xAuthToken": "",
+      "expiresAt": "",
+      "region": "cn-north-1",
+      "project": "0605768**********0134588f135",
+      "language": "cn",
+      "output": "json"
+    }
 
 ### 配置项删除
 
     $ hcloud configure delete --profile=test
+
+
+## 登录
+
+华为云命令行也支持用户名密码初始化， 系统会获取相应的token保存在配置文件中。命令需要指定IAM用户名，密码，租户id 和 区域。具体如下
+
+    $ hcloud login --username=user1 --password=user1passwd --domain=domainId --region=cn-north-1
+
+默认情况下会获取d租户范围内的token。除此之外 还可以指定具体的项目id，获取可以访问具体项目资源的token
+
+    $ hcloud login --username=user1 --password=user1passwd --domain=domainId --region=cn-north-1 --project-id=068119467**********dc01f0af89d2e
+
+
+## 自动更新
+
+华为云命令行支持本地自动更新， 运行更新命令可以获取最新的cli版本，自动升级。 升级命令如下：
+ 
+    $ hcloud update
+
 
 ## 历史命令查询
 
@@ -133,7 +202,7 @@ AK 和SK 必须一起修改
  
  系统帮助命令提供了华为云命令行的使用方法以及支持的服务。运行以下命令可查看系统帮助
  
-*       $ hcloud help: 获取华为云支持的服务列表、使用方式
+*       $ hcloud --help: 获取华为云支持的服务列表、使用方式
 *       $hcloud service --help: 获取指定服务的API信息
     例如 获取 ecs服务的API信息 hcloud ecs --help
 *       $ hcloud service operator --help 获取指定服务API的信息
