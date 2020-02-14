@@ -3,10 +3,12 @@ package cli
 import (
 	"../config"
 	"../util"
+	"archive/tar"
 	"archive/zip"
 	"compress/gzip"
 	"fmt"
 	"github.com/inconshreveable/go-update"
+	"io"
 	"io/ioutil"
 	"os"
 	"runtime"
@@ -84,9 +86,19 @@ func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode, file string) e
 	opt.TargetPath = file
 	opt.TargetMode = fileMode
 
-	err := update.Apply(gr, opt)
-	if nil != err {
-		return err
+	tr := tar.NewReader(gr)
+	for {
+		_, err := tr.Next()
+		if nil != err && io.EOF == err {
+			break
+		} else if nil != err {
+			return err
+		}
+
+		err = update.Apply(tr, opt)
+		if nil != err {
+			return err
+		}
 	}
 
 	return nil
