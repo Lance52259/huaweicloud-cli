@@ -2,6 +2,7 @@ package cli
 
 import (
 	"../config"
+	"../util"
 	"fmt"
 	"net/http"
 	"strings"
@@ -60,30 +61,17 @@ type apiDefinition struct {
 }
 
 type Command struct {
-	commandType  CmdType                 /* 命令类型 系统命令 业务命令 */
-	service      string                  /* 服务名称 */
-	operation    string                  /* 具体操作 */
-	paramSlice   []string                /* 参数列表字符串 */
-	innerParams  []string                /* 内部参数列表字符串 */
-	options      []string                /* 选项列表字符串 */
-	pathParams   []string                /* 在path中的参数字符串 */
-	bodyParams   []string                /* 在body中的参数字符串 */
-	queryParams  []string                /* 在query中的参数字符串 */
-	headerParams []string                /* 在header中的参数字符串 */
-	formData     []string                /* 在formdata中的参数字符串 */
-	definition   *apiDefinition          /* 命令模板 */
-	defFile      string                  /* 定义模板文件 */
-	profile     *config.Profile          /* 当前配置 */
-	region      string                   /* 命令当前region */
-	projectId   string                   /* 操作的projectId */
-
-	jsonInput  map[string]interface{}    /* 添加json 输入 */
-	isHelp     bool                      /* 是否是 帮助命令 */
+	commandType CmdType        /* 命令类型 系统命令 业务命令 */
+	service     string         /* 服务名称 */
+	operation   string         /* 具体操作 */
+	definition  *apiDefinition /* 命令模板 */
+	defFile     string         /* 定义模板文件 */
+	isHelp      bool           /* 是否是 帮助命令 */
 
 	// Event Handles
-	HandleBeforeRequest      func(*Command, *config.ApiRequest) // Invoke after Context parsed, and before RESTful invoking
-	HandleAfterRequest func(*http.Response, *Command)
-	execute func(*Command)
+	HandleBeforeRequest func(*Context, *config.ApiRequest) // Invoke after Context parsed, and before RESTful invoking
+	HandleAfterRequest  func(*http.Response, *Context)
+	execute             func(*Context)
 }
 
 func CreateCliCommand(commandType CmdType, service string, operation string) Command {
@@ -196,4 +184,31 @@ func (c *Command) help() {
 		printOperationDescription(c.definition.Description)
 		printOperationParams()
 	}
+}
+
+/*
+ do special operation according to service
+*/
+
+func (c *Command) setServiceCustomOperation() {
+
+	switch c.service {
+	case IAM_SERVER:
+		initIamOperation(c)
+	case OBS_SERVER:
+		initObsOperation(c)
+	}
+}
+
+func (c *Command) processCustomInfo() error {
+
+	customDefFile := getDefFileName(c.service, c.operation)
+	customInfo, err := getProductCustom(customDefFile)
+	if nil == err {
+		return replaceCustomInfo(customInfo, c)
+	}
+
+	/* 这里指的是没有定制元数据，因此不返错 */
+	util.LogError(err.Error())
+	return nil
 }

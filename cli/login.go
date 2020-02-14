@@ -96,8 +96,8 @@ func dealLoginInput(command []string) []string {
 	paramSlice = append(paramSlice, "CreateUserToken")
 	str := config.ParamPrefix + "auth.identity.methods" + equation + "password"
 	paramSlice = append(paramSlice, str)
-	str = config.ParamPrefix + "Content-Type" + equation + "application/json"
-	paramSlice = append(paramSlice, str)
+	//str = config.ParamPrefix + "Content-Type" + equation + "application/json"
+	//paramSlice = append(paramSlice, str)
 
 	inputSlice = command[2:]
 	buildLoginKeyMap(paramMap)
@@ -117,9 +117,9 @@ func dealLoginInput(command []string) []string {
 	return paramSlice
 }
 
-func makeLoginRequest(command *Command) (*http.Request, string, error) {
+func makeLoginRequest(ctx *Context) (*http.Request, string, error) {
 	/* construct api request */
-	apiRequest, err := constructAPIRequest(command)
+	apiRequest, err := constructCLIRequest(ctx)
 	if nil != err {
 		fmt.Println(err)
 		return nil, "",  err
@@ -150,36 +150,36 @@ func makeLoginRequest(command *Command) (*http.Request, string, error) {
 	return request, url, nil
 }
 
-func getLoginParam(commandStr []string, command *Command) (err error) {
+func getLoginParam(commandStr []string) (command Command, err error) {
 	/* construct command */
 	command.service = commandStr[1]
 	command.operation = commandStr[2]
-	command.paramSlice = commandStr[3:]
 	command.defFile = getDefFileName(command.service, command.operation)
 	if command.definition, err = getProductTemplate(command.defFile); nil != err {
-		return err
+		return
 	}
 
 	/* get params lib from template */
 	ParamsLib = getParamsLib(command.definition)
 
-	/* parse params and options if has params  */
-	err = getInnerParamsAndOptions(command)
-	if nil != err {
-		fmt.Print(err)
-		return err
-	}
-
-	return nil
+	return
 }
 
-func dealLoginCommand(commandStr []string, command *Command) (response *http.Response, err error) {
+func dealLoginCommand(commandStr []string, ctx *Context) (response *http.Response, err error) {
     var configuration config.Configuration
     var profile config.Profile
     var request *http.Request
     var url string
+	var command Command
 
-	if err = getLoginParam(commandStr, command); nil != err {
+	if command, err = getLoginParam(commandStr); nil != err {
+		return
+	}
+
+	ctx.command = &command
+	err = ctx.transformInputParams(commandStr[3:])
+	if nil != err {
+		ctx.command.help()
 		return
 	}
 
@@ -190,9 +190,9 @@ func dealLoginCommand(commandStr []string, command *Command) (response *http.Res
 	if profile, err = config.GetProfile(configuration.CurrentProfile); nil != err {
 		return
 	}
-	command.profile = &profile
+	ctx.profile = &profile
 
-    request, url, err = makeLoginRequest(command)
+    request, url, err = makeLoginRequest(ctx)
     if nil != err {
     	return
 	}
@@ -205,27 +205,27 @@ func dealLoginCommand(commandStr []string, command *Command) (response *http.Res
 	return response, nil
 }
 
-func login(command []string) {
-	if IsHelp(command) {
-		loginHelp(command[1])
+func login(loginParams []string) {
+	if IsHelp(loginParams) {
+		loginHelp(loginParams[1])
 		return
 	}
 
-	paramSlice := dealLoginInput(command)
+	paramSlice := dealLoginInput(loginParams)
 	if nil == paramSlice {
 		return
 	}
 
-	var cli Command
-	response, err := dealLoginCommand(paramSlice, &cli)
+	var ctx = &Context{}
+	response, err := dealLoginCommand(paramSlice, ctx)
 	if nil != err {
 		fmt.Println(err)
 		return
 	}
 
-	cli.commandType = SYSTEM
+	ctx.command.commandType = SYSTEM
 	if isSuccess(response.StatusCode) {
-		iamSaveToken(response, &cli)
+		iamSaveToken(response, ctx)
 	}
 
 	return

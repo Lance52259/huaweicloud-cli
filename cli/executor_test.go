@@ -15,3 +15,36 @@ func TestPreProcessCommand(t *testing.T) {
 	preProcessCommand(inputCommandStr2)
 	assert.Equal(t, inputCommandStr2, []string{"hcloud", "ecs", "ShowServer", "--region=XXX", "--output=XXX", "--server_id=XXXX"})
 }
+
+func TestCheckParamFormat(t *testing.T) {
+
+	var param string
+	var result bool
+	param = "--region=cn-north-1"
+	result = checkParamFormat(param)
+	assert.Equal(t, result, true)
+
+	param = "--help"
+	result = checkParamFormat(param)
+	assert.Equal(t, result, true)
+
+	param = "--region="
+	result = checkParamFormat(param)
+	assert.Equal(t, result, false)
+
+	param = "--region"
+	result = checkParamFormat(param)
+	assert.Equal(t, result, false)
+
+	param = "region"
+	result = checkParamFormat(param)
+	assert.Equal(t, result, false)
+
+	param = "--=cn-north-1"
+	result = checkParamFormat(param)
+	assert.Equal(t, result, false)
+
+	param = "--  ="
+	result = checkParamFormat(param)
+	assert.Equal(t, result, false)
+}

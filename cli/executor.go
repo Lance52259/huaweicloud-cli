@@ -112,7 +112,7 @@ region
 --  =
 
 */
-func checkParamsFormat(param string) bool {
+func checkParamFormat(param string) bool {
 
 	if helpStr == param {
 		return true
@@ -132,6 +132,17 @@ func checkParamsFormat(param string) bool {
 	return false
 }
 
+func checkParamsFormat(params []string) error {
+
+	for index := 0; index < len(params); index++ {
+		if !checkParamFormat(params[index]) {
+			return fmt.Errorf("param format err %s", params[index])
+		}
+	}
+
+	return nil
+}
+
 /* 参数格式 --param */
 func isParam(input string) bool {
 	return strings.HasPrefix(input, config.ParamPrefix)
@@ -139,6 +150,23 @@ func isParam(input string) bool {
 
 func isHelpParam(input string) bool {
 	return "--help" == input
+}
+
+/*
+   check command input params or not
+*/
+func isCommandInputParams(input []string) bool {
+
+	product := input[1]
+	if IsSingleSystemCommand(product) && (len(input) > 2) {
+		return true
+	}
+
+	if len(input) > 3 {
+		return true
+	}
+
+	return false
 }
 
 func getParamDetail(param string) (paramKey, paramValue string) {
@@ -186,18 +214,18 @@ func getTokenExpireTime (response *http.Response, paramMap map[string]string) er
 }
 
 /* 当前只有get token的命令，在执行完请求后需要额外处理 */
-func iamSaveToken(response *http.Response, command *Command) {
+func iamSaveToken(response *http.Response, cliContext *Context) {
 	if response.Header[config.X_SUBJECT_TOKEN] != nil {
 		paramMap := make(map[string]string)
-		profileName := getItemValueByName(command.options, config.PROFILE)
+		profileName := getItemValueByName(cliContext.options, config.PROFILE)
 		if profileName == config.NullString {
-			profileName = command.profile.ProfileName
+			profileName = cliContext.profile.ProfileName
 		}
 		paramMap[config.PROFILE] = profileName
 		paramMap[config.X_AUTH_TOKEN] = response.Header[config.X_SUBJECT_TOKEN][0]
 		getTokenExpireTime(response, paramMap)
 
-		if config.IsAkskEmpty(command.profile.AccessKeyId, command.profile.SecretAccessKey) {
+		if config.IsAkskEmpty(cliContext.profile.AccessKeyId, cliContext.profile.SecretAccessKey) {
 			paramMap[config.MODE] = string(config.XAuthToken)
 		}
 		err := config.Set(paramMap, false)
@@ -206,7 +234,7 @@ func iamSaveToken(response *http.Response, command *Command) {
 			return
 		}
 
-		if SYSTEM == command.commandType {
+		if SYSTEM == cliContext.command.commandType {
 			fmt.Println("login successfully")
 		}
 	}
@@ -252,19 +280,6 @@ func checkServiceCommand(commandStr []string) (err error) {
 	return nil
 }
 
-func processCustomInfo(command *Command) error {
-
-	customDefFile := getDefFileName(command.service, command.operation)
-	customInfo, err := getProductCustom(customDefFile)
-	if nil == err {
-		return replaceCustomInfo(customInfo, command)
-	}
-
-	/* 这里指的是没有定制元数据，因此不返错 */
-	util.LogError(err.Error())
-	return nil
-}
-
 func initIamOperation(command *Command) {
 
 	if "CreateUserToken" == command.operation || "CreateAgencyToken" == command.operation {
@@ -288,7 +303,7 @@ func initIamOperation(command *Command) {
 //	apiRequest.Body = jsonBytes
 //}
 
-func obsSaveFile(response *http.Response, command *Command) {
+func obsSaveFile(response *http.Response, cliContext *Context) {
 
 	bodyByte, err := ioutil.ReadAll(response.Body)
 	if err != nil {
@@ -298,7 +313,7 @@ func obsSaveFile(response *http.Response, command *Command) {
 	/* get file path  */
 	var filePath string
 	filePath, _ = os.Getwd()
-	_, objectName := getParamDetail(command.pathParams[0])
+	_, objectName := getParamDetail(cliContext.pathParams[0])
 
 	/* save file */
 	err = ioutil.WriteFile(filePath + string(os.PathSeparator) + objectName, bodyByte, 0600)
@@ -316,21 +331,6 @@ func initObsOperation(command *Command) {
 	}
 
 	return
-}
-
-/*
- do special operation according to service
-*/
-func initProductAction(command *Command) {
-
-	service := command.service
-
-	switch service {
-	case IAM_SERVER:
-		initIamOperation(command)
-	case OBS_SERVER:
-		initObsOperation(command)
-	}
 }
 
 func constructCommand(commandStr []string) (command Command, err error) {
@@ -368,25 +368,14 @@ func constructCommand(commandStr []string) (command Command, err error) {
 		}
 	}
 
-	/* 有参数 */
-	if len(commandStr) > 3 {
-		command.paramSlice = commandStr[3:]
-		for index := 0; index < len(command.paramSlice); index++ {
-			if !checkParamsFormat(command.paramSlice[index]) {
-				err = fmt.Errorf("param format err %s", command.paramSlice[index])
-				return
-			}
-		}
-	}
-
 	/* custom service action */
-	initProductAction(&command)
+	command.setServiceCustomOperation()
 
 	/* get params lib from template */
 	ParamsLib = getParamsLib(command.definition)
 
 	/* process custom info */
-	err = processCustomInfo(&command)
+	err = command.processCustomInfo()
 	if nil != err {
 		return
 	}
@@ -421,10 +410,9 @@ func parseCliInputParam(commandStr []string) (paramMap map[string]string, err er
 
 	/* 有参数 */
 	paramSlice = commandStr[3:]
-	for index := 0; index < len(paramSlice); index++ {
-		if ! checkParamsFormat(paramSlice[index]) {
-			return nil, fmt.Errorf("param format err %s", paramSlice[index])
-		}
+	err = checkParamsFormat(paramSlice)
+	if nil != err {
+		return
 	}
 
 	paramMap = make(map[string]string)
@@ -529,19 +517,6 @@ func getParamsLib(serverDefinition *apiDefinition) []config.InnerParam {
 	return serverDefinition.Params
 }
 
-/* 获取API的描述信息 */
-func getDescriptions(serverDefinition map[string]interface{}) interface{} {
-
-	var paramsLib interface{}
-	for key, value := range serverDefinition {
-		if clitemplate.DescriptionStr == key {
-			paramsLib = value.(interface{})
-		}
-	}
-
-	return paramsLib
-}
-
 func getRequiredParams() ([]config.InnerParam, error) {
 	var requiredParams []config.InnerParam
 	for index := 0; index < len(ParamsLib); index++ {
@@ -620,19 +595,19 @@ func checkRequiredParam(inputParams []string) error {
 	return nil
 }
 
-func getOutputFormat(command *Command) string {
+func getOutputFormat(cliContext *Context) string {
 
 	var format = "raw"
-	for index := 0; index < len(command.options); index++ {
-		key, value := getParamDetail(command.options[index])
+	for index := 0; index < len(cliContext.options); index++ {
+		key, value := getParamDetail(cliContext.options[index])
 		if "output" == key {
 			format = value
 			return format
 		}
 	}
 
-	if len(command.profile.OutputFormat) > 0 {
-		format = command.profile.OutputFormat
+	if len(cliContext.profile.OutputFormat) > 0 {
+		format = cliContext.profile.OutputFormat
 	}
 
 	return format
@@ -790,53 +765,9 @@ func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
 	return jsonInputMap, nil
 }
 
-func getInnerParamsAndOptions(command *Command) (err error) {
+func getCurrentProfile(options []string) (config.Profile, error) {
 
-	if err := checkRequiredParam(command.paramSlice); nil != err {
-		return err
-	}
-
-	/* parse params and options */
-	for index := 0; index < len(command.paramSlice); index++ {
-		item, paramPosition, err := transformParam(command.paramSlice[index], ParamsLib, OptionsLib)
-		if nil != err {
-			return err
-		}
-
-		switch paramPosition {
-		case BODY:
-			command.bodyParams = append(command.bodyParams, item)
-		case OPTION:
-			command.options = append(command.options, item)
-		case PATH:
-			command.pathParams = append(command.pathParams, item)
-		case QUERY:
-			command.queryParams = append(command.queryParams, item)
-		case HEADER:
-			command.headerParams = append(command.headerParams, item)
-		case FORM_DATA:
-			command.formData = append(command.formData, item)
-		default:
-			return fmt.Errorf("invalid positon %s", item)
-		}
-	}
-
-	/* sort body params */
-	sort.Strings(command.bodyParams)
-
-	jsonInputMap, err := getInputJsonFile(command.paramSlice)
-	if nil != err {
-		return err
-	}
-
-	command.jsonInput = jsonInputMap
-
-	return
-}
-
-func getCurrentProfile(command *Command) (config.Profile, error) {
-
-	profileName := getItemValueByName(command.options, "profile")
+	profileName := getItemValueByName(options, "profile")
 	if len(profileName) > 0 {
 		profile, err := config.GetProfile(profileName)
 		if nil != err {
@@ -1077,11 +1008,11 @@ func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[st
 	return targetBody, nil
 }
 
-func buildRequestBody(command *Command, apiRequest *config.ApiRequest) (err error) {
+func buildRequestBody(cliContext *Context, apiRequest *config.ApiRequest) (err error) {
 
-	requestBody, err := getRequestTemplateBody(command.definition)
+	requestBody, err := getRequestTemplateBody(cliContext.command.definition)
 	if nil != err {
-		fmt.Println("get template body failed", command.service, command.operation)
+		fmt.Println("get template body failed", cliContext.command.service, cliContext.command.operation)
 		return err
 	}
 
@@ -1090,7 +1021,7 @@ func buildRequestBody(command *Command, apiRequest *config.ApiRequest) (err erro
 		return
 	}
 
-	apiRequest.Bodymap, err = buildBody(command.bodyParams, requestBody)
+	apiRequest.Bodymap, err = buildBody(cliContext.bodyParams, requestBody)
 	if nil != err {
 		fmt.Println("build body failed", err)
 		return
@@ -1135,13 +1066,13 @@ func isSpecialGlobalService(service string) bool {
 	return false
 }
 
-func getRegion(command *Command) (string, error) {
+func getRegion(cliContext *Context) (string, error) {
 
 	var region string
 
 	/* find option */
-	for index := 0; index < len(command.options); index++ {
-		option := command.options[index]
+	for index := 0; index < len(cliContext.options); index++ {
+		option := cliContext.options[index]
 		optionKey, optionValue := getParamDetail(option)
 		if "region" == optionKey {
 			region = optionValue
@@ -1150,16 +1081,16 @@ func getRegion(command *Command) (string, error) {
 	}
 
 	/* only support global endpoint */
-	if isNormalGlobalService(command.service) {
+	if isNormalGlobalService(cliContext.command.service) {
 		region = config.GlobalRegion
 	}
 
 	/* find profile */
 	if 0 == len(region) {
-		region = command.profile.Region
+		region = cliContext.profile.Region
 		if 0 == len(region) {
 			/* support global endpoint */
-			if isSpecialGlobalService(command.service) {
+			if isSpecialGlobalService(cliContext.command.service) {
 				region = config.GlobalRegion
 			} else {
 				return "", fmt.Errorf("please input valid region")
@@ -1170,25 +1101,25 @@ func getRegion(command *Command) (string, error) {
 	return region, nil
 }
 
-func buildHost(command *Command, apiRequest *config.ApiRequest) error {
+func buildHost(cliContext *Context, apiRequest *config.ApiRequest) error {
 
-	region, err := getRegion(command)
+	region, err := getRegion(cliContext)
 	if nil != err {
 		return err
 	}
-	command.region = region
+	cliContext.region = region
 
-	endpoint, err := GetEndPoint(command.service, region)
+	endpoint, err := GetEndPoint(cliContext.command.service, region)
 	if nil != err {
 		return err
 	}
 
 	if 0 == len(endpoint) {
-		return fmt.Errorf("%s do not support the region %s", command.service, region)
+		return fmt.Errorf("%s do not support the region %s", cliContext.command.service, region)
 	}
 
-	if OBS_SERVER == command.service {
-		bucket := getItemValueByName(command.headerParams, "Host")
+	if OBS_SERVER == cliContext.command.service {
+		bucket := getItemValueByName(cliContext.headerParams, "Host")
 		if len(bucket) > 0 {
 			/* self defined host */
 			if util.IsSelfDefHost(bucket) {
@@ -1206,7 +1137,7 @@ func buildHost(command *Command, apiRequest *config.ApiRequest) error {
 }
 
 /* build path filed */
-func buildPath(command *Command, apiRequest *config.ApiRequest) error {
+func buildPath(cliContext *Context, apiRequest *config.ApiRequest) error {
 
 	/* nothing to do */
 	if !strings.Contains(apiRequest.Path, "{{") {
@@ -1216,15 +1147,15 @@ func buildPath(command *Command, apiRequest *config.ApiRequest) error {
 	/* find path */
 	var project string
 	templateCtx := make(map[string]string, 10)
-	for index := 0; index < len(command.pathParams); index++ {
-		param := command.pathParams[index]
+	for index := 0; index < len(cliContext.pathParams); index++ {
+		param := cliContext.pathParams[index]
 		paramKey, paramValue := getParamDetail(param)
 		templateCtx[paramKey] = paramValue
 	}
 
 	/* find profile */
 	if strings.Contains(apiRequest.Path, "{{project_id}}") && (0 == len(templateCtx[PROJECT_ID])) {
-		project = command.profile.Project
+		project = cliContext.profile.Project
 		templateCtx[PROJECT_ID] = project
 		if 0 == len(project) {
 			return fmt.Errorf("invalid project")
@@ -1232,9 +1163,9 @@ func buildPath(command *Command, apiRequest *config.ApiRequest) error {
 	}
 
 	/* fill other filed */
-	command.projectId = project
-	if nil != command.jsonInput {
-		apiRequest.Path = util.Render(apiRequest.Path, command.jsonInput["path"])
+	cliContext.projectId = project
+	if nil != cliContext.jsonInput {
+		apiRequest.Path = util.Render(apiRequest.Path, cliContext.jsonInput["path"])
 	} else {
 		apiRequest.Path = util.Render(apiRequest.Path, templateCtx)
 	}
@@ -1243,11 +1174,11 @@ func buildPath(command *Command, apiRequest *config.ApiRequest) error {
 }
 
 /* build query filed */
-func buildQuery(command *Command, apiRequest *config.ApiRequest) {
+func buildQuery(cliContext *Context, apiRequest *config.ApiRequest) {
 
 	var queryStr string
-	for index := 0; index < len(command.queryParams); index++ {
-		param := command.queryParams[index]
+	for index := 0; index < len(cliContext.queryParams); index++ {
+		param := cliContext.queryParams[index]
 		paramKey, paramValue := getParamDetail(param)
 		queryStr += "&" + paramKey + "=" + paramValue
 	}
@@ -1260,18 +1191,18 @@ func buildQuery(command *Command, apiRequest *config.ApiRequest) {
 	apiRequest.Query = "?" + queryStr[1:]
 }
 
-func buildFormData(command *Command, apiRequest *config.ApiRequest) (err error) {
+func buildFormData(cliContext *Context, apiRequest *config.ApiRequest) (err error) {
 
-	if 0 == len(command.formData) {
+	if 0 == len(cliContext.formData) {
 		return
 	}
 
 	formDataBuff :=&bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
 
-	for index := 0; index < len(command.formData); index++ {
+	for index := 0; index < len(cliContext.formData); index++ {
 
-		param := command.formData[index]
+		param := cliContext.formData[index]
 		paramKey, paramValue := getParamDetail(param)
 		innerParam, err := getInnerParam(param)
 		if nil != err {
@@ -1308,31 +1239,31 @@ func buildFormData(command *Command, apiRequest *config.ApiRequest) (err error) 
 	return
 }
 
-func buildRequest(command *Command, apiRequest *config.ApiRequest) (err error) {
+func buildRequest(cliContext *Context, apiRequest *config.ApiRequest) (err error) {
 
 	/* build host */
-	err = buildHost(command, apiRequest)
+	err = buildHost(cliContext, apiRequest)
 	if nil != err {
 		return
 	}
 
 	/* build path */
-	err = buildPath(command, apiRequest)
+	err = buildPath(cliContext, apiRequest)
 	if nil != err {
 		return
 	}
 
 	/* build query */
-	buildQuery(command, apiRequest)
+	buildQuery(cliContext, apiRequest)
 
 	/* build body */
-	err = buildRequestBody(command, apiRequest)
+	err = buildRequestBody(cliContext, apiRequest)
 	if nil != err {
 		return
 	}
 
 	/* build formData */
-	err = buildFormData(command, apiRequest)
+	err = buildFormData(cliContext, apiRequest)
 	if nil != err {
 		return
 	}
@@ -1341,18 +1272,18 @@ func buildRequest(command *Command, apiRequest *config.ApiRequest) (err error) {
 	apiRequest.Scheme = "https"
 
 	/* build header */
-	apiRequest.Headers = command.headerParams
+	apiRequest.Headers = cliContext.headerParams
 
 	/* get auth mode */
-	apiRequest.AuthMode = getAuthMode(command)
+	apiRequest.AuthMode = getAuthMode(cliContext)
 
 	return
 }
 
-func buildQueryByJsonInput(command *Command, apiRequest *config.ApiRequest) {
+func buildQueryByJsonInput(cliContext *Context, apiRequest *config.ApiRequest) {
 
 	var queryStr string
-	queryInput := command.jsonInput["query"]
+	queryInput := cliContext.jsonInput["query"]
 	if nil != queryInput {
 		queryParam := queryInput.(map[string]interface{})
 		for queryKey, queryValue := range queryParam {
@@ -1369,25 +1300,25 @@ func buildQueryByJsonInput(command *Command, apiRequest *config.ApiRequest) {
 	apiRequest.Query = "?" + queryStr[1:]
 }
 
-func buildRequestByJsonInput(command *Command, apiRequest *config.ApiRequest) (err error) {
+func buildRequestByJsonInput(cliContext *Context, apiRequest *config.ApiRequest) (err error) {
 
 	/* build host */
-	err = buildHost(command, apiRequest)
+	err = buildHost(cliContext, apiRequest)
 	if nil != err {
 		return
 	}
 
 	/* build path */
-	err = buildPath(command, apiRequest)
+	err = buildPath(cliContext, apiRequest)
 	if nil != err {
 		return
 	}
 
 	/* build query */
-	buildQueryByJsonInput(command, apiRequest)
+	buildQueryByJsonInput(cliContext, apiRequest)
 
 
-	if jsonBody, ok := command.jsonInput["body"].(map[string]interface{}); ok {
+	if jsonBody, ok := cliContext.jsonInput["body"].(map[string]interface{}); ok {
 		apiRequest.Body, err = util.ConvertMapToJsonStr(jsonBody)
 		if err != nil {
 			fmt.Println("get body failed", err)
@@ -1399,24 +1330,24 @@ func buildRequestByJsonInput(command *Command, apiRequest *config.ApiRequest) (e
 	apiRequest.Scheme = "https"
 
 	/* build header */
-	apiRequest.Headers = command.headerParams
+	apiRequest.Headers = cliContext.headerParams
 
 	/* get auth mode */
-	apiRequest.AuthMode = getAuthMode(command)
+	apiRequest.AuthMode = getAuthMode(cliContext)
 
 	return
 }
 
-func constructAPIRequest(command *Command) (config.ApiRequest, error) {
+func constructCLIRequest(cliContext *Context) (config.ApiRequest, error) {
 
 	var apiRequest config.ApiRequest
 	var err error
-	apiRequest = command.definition.Request
+	apiRequest = cliContext.command.definition.Request
 
-	if nil != command.jsonInput {
-		err = buildRequestByJsonInput(command, &apiRequest)
+	if nil != cliContext.jsonInput {
+		err = buildRequestByJsonInput(cliContext, &apiRequest)
 	} else {
-		err = buildRequest(command, &apiRequest)
+		err = buildRequest(cliContext, &apiRequest)
 	}
 
 	return apiRequest, err
@@ -1426,16 +1357,16 @@ func constructUrl(scheme, host, path, query string) string {
 	return scheme + "://" + host + path + query
 }
 
-func getAuthMode(command *Command) config.AuthMode {
+func getAuthMode(cliContext *Context) config.AuthMode {
 
 	/* obs is special, only support ak/sk mode */
-	if OBS_SERVER == command.service {
+	if OBS_SERVER == cliContext.command.service {
 		return config.OBS_AKSK
 	}
 
 	/* input first */
-	for index := 0; index < len(command.options); index++ {
-		option := command.options[index]
+	for index := 0; index < len(cliContext.options); index++ {
+		option := cliContext.options[index]
 		optionKey, optionValue := getParamDetail(option)
 		if "mode" == optionKey {
 			return config.AuthMode(optionValue)
@@ -1443,7 +1374,7 @@ func getAuthMode(command *Command) config.AuthMode {
 	}
 
 	/* profile next */
-	return command.profile.AuthMode
+	return cliContext.profile.AuthMode
 }
 
 func getCredential(request *http.Request, authMode config.AuthMode) (err error) {
@@ -1651,21 +1582,21 @@ func getContentType(response *http.Response) string {
 	return ""
 }
 
-func doOutput(result string, response *http.Response, command *Command) {
+func doOutput(result string, response *http.Response, cliContext *Context) {
 
-	if !needPrintBody(command.service, command.operation) {
+	if !needPrintBody(cliContext.command.service, cliContext.command.operation) {
 		result = ""
 	}
 
-	format := getOutputFormat(command)
-	processOutput(result, format, command.definition)
+	format := getOutputFormat(cliContext)
+	processOutput(result, format, cliContext.command.definition)
 
-	if nil != command.HandleAfterRequest {
-		command.HandleAfterRequest(response, command)
+	if nil != cliContext.command.HandleAfterRequest {
+		cliContext.command.HandleAfterRequest(response, cliContext)
 	}
 }
 
-func processResponse(response *http.Response, command *Command) {
+func processResponse(response *http.Response, cliContext *Context) {
 
 	bodyByte, err := ioutil.ReadAll(response.Body)
 	if err != nil {
@@ -1694,7 +1625,7 @@ func processResponse(response *http.Response, command *Command) {
 	}
 
 	if isSuccess(response.StatusCode) {
-		doOutput(bodyStr, response, command)
+		doOutput(bodyStr, response, cliContext)
 		commandResult = "success"
 	} else if isServerError(response.StatusCode) {
 		fmt.Println(response.Status)
@@ -1710,21 +1641,21 @@ func processResponse(response *http.Response, command *Command) {
 	_ = util.RecordCommand(os.Args, commandResult)
 }
 
-func buildWaitContext(command *Command, response *http.Response) (*WaitContext, error) {
+func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContext, error) {
 
 	waitCtx := new(WaitContext)
-	waitCtx.region = command.region
-	waitCtx.project = command.projectId
+	waitCtx.region = cliContext.region
+	waitCtx.project = cliContext.projectId
 
 	bodyBytes, err := ioutil.ReadAll(response.Body)
 	if err != nil {
-		return waitCtx, fmt.Errorf("Waiting for the %s to complete failed", command.operation)
+		return waitCtx, fmt.Errorf("Waiting for the %s to complete failed", cliContext.command.operation)
 	}
 
 	var bodyMap = make(map[string]interface{})
 	err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
 	if nil != err {
-		return waitCtx, fmt.Errorf("Waiting for the %s to complete failed", command.operation)
+		return waitCtx, fmt.Errorf("Waiting for the %s to complete failed", cliContext.command.operation)
 	}
 
 	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
@@ -1742,16 +1673,6 @@ func replaceParamAlias(customParams []config.InnerParam, paramName string, outPa
 			 return
 		 }
 	 }
-}
-
-func replaceOutput(customInfo *apiDefinition, command *Command) {
-
-	command.definition.Output = customInfo.Output
-}
-
-func replaceWait(customInfo *apiDefinition, command *Command) {
-
-	command.definition.Wait = customInfo.Wait
 }
 
 func getCustomAlias(customParams []config.InnerParam) (str []string) {
@@ -1799,6 +1720,8 @@ func replaceCustomInfo(customInfo *apiDefinition, command *Command) error {
 
 func processServiceCommand(serviceCmd []string) {
 
+	var inputParams []string
+
 	/* construct command */
 	command, err := constructCommand(serviceCmd)
 	if nil != err {
@@ -1811,8 +1734,27 @@ func processServiceCommand(serviceCmd []string) {
 		return
 	}
 
-	/* parse params and options if has params  */
-	err = getInnerParamsAndOptions(&command)
+	/* command has param */
+	if isCommandInputParams(serviceCmd) {
+		inputParams = serviceCmd[3:]
+		err = checkParamsFormat(inputParams)
+		if nil != err{
+			fmt.Println(err)
+			return
+		}
+	}
+
+	if err := checkRequiredParam(inputParams); nil != err {
+		fmt.Println(err)
+		command.help()
+		return
+	}
+
+	cliContext := &Context{
+		command: &command,
+	}
+
+	err = cliContext.transformInputParams(inputParams)
 	if nil != err {
 		fmt.Println(err)
 		command.help()
@@ -1820,15 +1762,16 @@ func processServiceCommand(serviceCmd []string) {
 	}
 
 	/* load current profile according to input */
-	profile, err := getCurrentProfile(&command)
+	profile, err := getCurrentProfile(cliContext.options)
 	if nil != err {
 		fmt.Print(err)
 		return
 	}
-	command.profile = &profile
+
+	cliContext.profile = &profile
 
 	/* construct api request */
-	apiRequest, err := constructAPIRequest(&command)
+	cliRequest, err := constructCLIRequest(cliContext)
 	if nil != err {
 		fmt.Println(err)
 		return
@@ -1836,11 +1779,11 @@ func processServiceCommand(serviceCmd []string) {
 
 	/* something need to do before invoke */
 	if nil != command.HandleBeforeRequest {
-		command.HandleBeforeRequest(&command, &apiRequest)
+		command.HandleBeforeRequest(cliContext, &cliRequest)
 	}
 
 	/* invoke restful api */
-	response, err := restInvoke(&apiRequest)
+	response, err := restInvoke(&cliRequest)
 	if err != nil {
 		fmt.Println(err)
 		return
@@ -1849,26 +1792,26 @@ func processServiceCommand(serviceCmd []string) {
 	/* check wait */
 	waitOpera := command.definition.Wait
 	if nil != waitOpera && isSuccess(response.StatusCode) {
-		waitCtx, err := buildWaitContext(&command, response)
+		waitCtx, err := buildWaitContext(cliContext, response)
 		if nil != err {
 			fmt.Println(err, " please check the command status by job id")
 			/* process response */
-			processResponse(response, &command)
+			processResponse(response, cliContext)
 			return
 		}
 
 		waitCtx.waitOpera = waitOpera
-		waitCtx.waitRequest.Host = apiRequest.Host
+		waitCtx.waitRequest.Host = cliRequest.Host
 		doWait(waitCtx)
 		if nil != waitCtx.response {
 			_ = response.Body.Close()
-			processResponse(waitCtx.response, &command)
+			processResponse(waitCtx.response, cliContext)
 			return
 		}
 	}
 
 	/* process response */
-	processResponse(response, &command)
+	processResponse(response, cliContext)
 }
 
 func preProcessCommand(commandStr []string) {
@@ -1900,5 +1843,4 @@ func ProcessCommand(commandStr []string) {
 	} else {
 		processServiceCommand(commandStr)
 	}
-
 }
