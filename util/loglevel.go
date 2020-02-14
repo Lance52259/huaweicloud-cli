@@ -79,9 +79,9 @@ func getLogFd() *os.File {
 	return GlobalLogFd
 }
 
-func GetLogPath(filename string) (historyPath string) {
+func GetLogPath() (logPath string) {
 	if IsWindows() {
-		historyPath = GetHomePath() + "\\.hcloud\\" + filename
+		logPath = GetHomePath() + "\\.hcloud\\"
 	} else {
 		/* linux下不存在该目录时，需要新建目录 */
 		dir := GetHomePath() + "/.hcloud/"
@@ -91,9 +91,9 @@ func GetLogPath(filename string) (historyPath string) {
 				panic(err)
 			}
 		}
-		historyPath = dir + filename
+		logPath = dir
 	}
-	return historyPath
+	return logPath
 }
 
 func GetCliName(cmd string) string {
@@ -111,7 +111,7 @@ func GetCliName(cmd string) string {
 }
 
 func RecordCommand(commandStr []string, result string) (err error){
-	historyPath := GetLogPath("history.log")
+	historyPath := GetLogPath() + "history.log"
 
 	fd, err := os.OpenFile(historyPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0666)
 	if nil != err {
@@ -136,10 +136,29 @@ func RecordCommand(commandStr []string, result string) (err error){
 	return nil
 }
 
-func OpenCliLogFile() error {
-	logPath := GetLogPath("hcloud.log")
+func isNeedSplit(logPath string) bool {
+	fileInfo, err := os.Stat(logPath)
+	if nil != err {
+		/* 日志文件可能不存在 */
+		return false
+	}
 
-	fd, err := os.OpenFile(logPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0666)
+	/* 日志以天分割或者日志文件大小大于10G时分割。由于cli系统日志较少，当前仅在日志文件大于10G时分割 */
+	return fileInfo.Size() > (10 * 1024 * 1024 * 1024)
+}
+
+func OpenCliLogFile() error {
+	fileName := "hcloud.log"
+	logPath := GetLogPath()
+	logFile := logPath + fileName
+
+	if isNeedSplit(logFile) {
+		t := time.Now().Format("2006_01_02_15_04_05")
+		oldFileName := fileName + fmt.Sprintf(".%s", t)
+		_ = os.Rename(logFile, logPath + oldFileName)
+	}
+
+	fd, err := os.OpenFile(logFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0666)
 	if nil != err {
 		return err
 	}

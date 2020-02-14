@@ -141,7 +141,7 @@ func GetHistoryCommand(singleCmd []string) {
 		SingleCmdHelpWithoutParam(operation, description)
 		return
 	}
-	historyCmdPath := util.GetLogPath("history.log")
+	historyCmdPath := util.GetLogPath() + "history.log"
 	historyCmdBytes, _ := ioutil.ReadFile(historyCmdPath)
 	/*文件不存在，认为是没有记录*/
 	fmt.Print(string(historyCmdBytes[:]))

@@ -35,7 +35,7 @@ func cleanSessionData() {
 func checkMetadata(version util.JsonObject) (existed bool) {
 	// check the metadata
 	existed = false
-	s = version["upgraded_at"]
+	s := version["upgraded_at"]
 	if s != nil {
 		current, err := time.Parse(time.RFC3339, s.(string))
 		// Every three days, check the new version
