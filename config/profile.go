@@ -21,7 +21,7 @@ type Profile struct {
 	AuthMode        AuthMode           `json:"mode"`
 	AccessKeyId     string             `json:"accessKeyId"`
 	SecretAccessKey string             `json:"secretAccessKey"`
-	XDomainToken    string             `json:"xDomainToken"`
+	StsToken        string             `json:"stsToken"`
 	XAuthToken      string             `json:"xAuthToken"`
 	ExpiresAt       string             `json:"expiresAt"`
 	Region          string             `json:"region"`

@@ -24,6 +24,7 @@ const (
 	HEADER_AUTH = "Authorization"
 	HEADER_PREFIX_OBS = "x-obs-"
 	HEADER_PREFIX_META_OBS = "x-obs-meta-"
+	HEADER_STS_TOKEN_OBS   = "x-obs-security-token"
 )
 
 var obsNecessaryHeader = []string{"content-md5", "content-type", "date"}
@@ -208,22 +209,26 @@ func doSignature(secretKey, method, canonicalizeHeader, canonicalizedUrl string)
 }
 
 /* OBS AK/SK mode */
-func GetCredentialOBSAKSK(request *http.Request, AccessKey string, SecretKey string) error{
+func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, stsTToken string) error{
 
-	if 0 == len(AccessKey) || 0 ==len(SecretKey) {
-		fmt.Println("AK/SK cannot be empty, check your profile", AccessKey, SecretKey)
+	if 0 == len(accessKey) || 0 ==len(secretKey) {
+		fmt.Println("AK/SK cannot be empty, check your profile", accessKey, secretKey)
 		return fmt.Errorf("invalid AK/SK, check your profile")
 	}
 
 	Date := FormatUtcToRfc1123(time.Now().UTC())
 	request.Header.Add(HEADER_DATE, Date)
 	request.Header.Add(HEADER_HOST, request.Host)
+	if len(stsTToken) > 0 {
+		/* temp ak/sk + securityToken auth */
+		request.Header.Add(HEADER_STS_TOKEN_OBS, stsTToken)
+	}
 
-	canonicalizeHeader := getCanonicalizeHeader(request.Header)
+		canonicalizeHeader := getCanonicalizeHeader(request.Header)
 	CanonicalizeResource := getCanonicalizeResource(request.URL)
 
-	Signature := doSignature(SecretKey, request.Method, canonicalizeHeader, CanonicalizeResource)
-	authorization := fmt.Sprintf("%s %s:%s", OBS_AUTH_PREFIX, AccessKey, Signature)
+	Signature := doSignature(secretKey, request.Method, canonicalizeHeader, CanonicalizeResource)
+	authorization := fmt.Sprintf("%s %s:%s", OBS_AUTH_PREFIX, accessKey, Signature)
 	request.Header.Add(HEADER_AUTH, authorization)
 
 	return nil

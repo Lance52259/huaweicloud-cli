@@ -132,13 +132,13 @@ func SetDefaultPath() {
 	if util.IsWindows() {
 		SetRootPath(util.GetHomePath() + "\\.hcloud\\")
 		SetMetadataPath(GetRootPath() + MetaDataName + "\\")
-		SetTemplateMetaPath(GetMetadataPath() + "\\" + TemplateMeta + "\\")
-		SetCustomMetaPath(GetMetadataPath() + "\\" + CustomMeta + "\\")
+		SetTemplateMetaPath(GetMetadataPath() + TemplateMeta + "\\")
+		SetCustomMetaPath(GetMetadataPath() + CustomMeta + "\\")
 	} else {
 		SetRootPath(util.GetHomePath() + "/.hcloud/")
 		SetMetadataPath(GetRootPath() + MetaDataName + "/" )
-		SetTemplateMetaPath(GetMetadataPath() + "/" + TemplateMeta + "/")
-		SetCustomMetaPath(GetMetadataPath() + "/" + CustomMeta + "/")
+		SetTemplateMetaPath(GetMetadataPath() + TemplateMeta + "/")
+		SetCustomMetaPath(GetMetadataPath() + CustomMeta + "/")
 	}
 }
 

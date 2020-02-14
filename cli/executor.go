@@ -36,6 +36,7 @@ const (
 	X_AUTH_TOKEN   = "X-Auth-Token"
 	AUTHORIZATION  = "Authorization"
 	DATE           = "Date"
+	CONTENT_TYPE   = "Content-Type"
 )
 
 var NormalGlobalService = []string{CDN_SERVER}
@@ -558,7 +559,7 @@ func getRequiredParams() ([]config.InnerParam, error) {
 */
 func isInParamWhitelist(param string) bool {
 	if (PROJECT_ID == param) || (X_AUTH_TOKEN == param) ||
-		(AUTHORIZATION == param) || (DATE == param) {
+		(AUTHORIZATION == param) || (DATE == param) || (CONTENT_TYPE == param) {
 		return true
 	}
 
@@ -1464,7 +1465,7 @@ func getCredential(request *http.Request, authMode config.AuthMode) (err error) 
 		}
 		request.Header.Add("X-Auth-Token", token)
 	case config.OBS_AKSK:
-		err = util.GetCredentialOBSAKSK(request, currentProfile.GetEncryptAccessKeyId(), currentProfile.GetEncryptSecretAccessKey())
+		err = util.GetCredentialOBSAKSK(request, currentProfile.GetEncryptAccessKeyId(), currentProfile.GetEncryptSecretAccessKey(), currentProfile.StsToken)
 	case config.AKSK:
 		fallthrough
 	default:
