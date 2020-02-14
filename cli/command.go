@@ -8,8 +8,22 @@ import (
 	"strings"
 )
 
+type CLIRequest struct {
+	Scheme string      `yaml:"scheme"` /* 传输协议 HTTP HTTPS */
+	Host   string      `yaml:"host"`   /* api 的终端节点 主机 */
+	Path   string      `yaml:"path"`   /* api 资源路径 */
+	Method string      `yaml:"method"` /* 请求方法 */
+	Query  string      `yaml:"query"`  /* 查询参数 */
+	Body   interface{} `yaml:"body"`   /* body 体 */
+
+	AuthMode    config.AuthMode
+	Headers     []string
+	ContentType string                 /* 内容格式 默认application/json */
+	Bodymap     map[string]interface{} /* body体的json map 格式 */
+}
+
 type WaitContext struct {
-	waitRequest config.ApiRequest
+	waitRequest CLIRequest
 	region string
 	project string
 	jobId string
@@ -55,9 +69,9 @@ type outputDefinition struct {
 type apiDefinition struct {
 	Params []config.InnerParam `yaml:"params"`
 	Description string         `yaml:"description"`
-	Request config.ApiRequest  `yaml:"request"`
-	Wait *waitDefinition        `yaml:"wait"`
-	Output *outputDefinition    `yaml:"output"`
+	Request CLIRequest         `yaml:"request"`
+	Wait *waitDefinition       `yaml:"wait"`
+	Output *outputDefinition   `yaml:"output"`
 }
 
 type Command struct {
@@ -69,9 +83,9 @@ type Command struct {
 	isHelp      bool           /* 是否是 帮助命令 */
 
 	// Event Handles
-	HandleBeforeRequest func(*Context, *config.ApiRequest) // Invoke after Context parsed, and before RESTful invoking
+	HandleBeforeRequest func(*Context, *CLIRequest) // Invoke after Context parsed, and before RESTful invoking
 	HandleAfterRequest  func(*http.Response, *Context)
-	execute             func(*Context)
+	//execute             func(*Context)
 }
 
 func CreateCliCommand(commandType CmdType, service string, operation string) Command {
@@ -211,4 +225,50 @@ func (c *Command) processCustomInfo() error {
 	/* 这里指的是没有定制元数据，因此不返错 */
 	util.LogError(err.Error())
 	return nil
+}
+
+func (c *Command) execute(cliContext *Context) {
+
+	/* construct api request */
+	cliRequest, err := constructCLIRequest(cliContext)
+	if nil != err {
+		fmt.Println(err)
+		return
+	}
+
+	/* something need to do before invoke */
+	if nil != c.HandleBeforeRequest {
+		c.HandleBeforeRequest(cliContext, &cliRequest)
+	}
+
+	/* invoke restful api */
+	response, err := restInvoke(&cliRequest)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	/* check wait */
+	waitOpera := c.definition.Wait
+	if nil != waitOpera && isSuccess(response.StatusCode) {
+		waitCtx, err := buildWaitContext(cliContext, response)
+		if nil != err {
+			fmt.Println(err, " please check the command status by job id")
+			/* process response */
+			processResponse(response, cliContext)
+			return
+		}
+
+		waitCtx.waitOpera = waitOpera
+		waitCtx.waitRequest.Host = cliRequest.Host
+		doWait(waitCtx)
+		if nil != waitCtx.response {
+			_ = response.Body.Close()
+			processResponse(waitCtx.response, cliContext)
+			return
+		}
+	}
+
+	/* process response */
+	processResponse(response, cliContext)
 }

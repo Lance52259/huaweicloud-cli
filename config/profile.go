@@ -6,15 +6,6 @@ import (
 	"fmt"
 )
 
-type AuthMode string
-
-const (
-	AKSK       AuthMode = "AKSK"
-	XAuthToken AuthMode = "token"
-	OBS_AKSK   AuthMode = "OBS_AKSK"
-//	RsaKeyPair
-)
-
 
 type Profile struct {
 	ProfileName     string             `json:"name"`

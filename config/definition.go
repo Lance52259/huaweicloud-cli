@@ -10,6 +10,14 @@ const (
 	GlobalRegion = "Global"
 )
 
+type AuthMode string
+
+const (
+	AKSK       AuthMode = "AKSK"
+	XAuthToken AuthMode = "token"
+	OBS_AKSK   AuthMode = "OBS_AKSK"
+	//	RsaKeyPair
+)
 var (
 	RootPath     = ""
 	MetadataPath = ""
@@ -35,20 +43,6 @@ type InnerParam struct {
 	Minimum   float64       `yaml:"minimum"`   /* integer 类型 整型最小数值 */
 	Maximum   float64       `yaml:"maximum"`   /* integer 类型 整型最大数值 */
 	Usage string            `yaml:"usage"`     /* 使用说明 */
-}
-
-type ApiRequest struct {
-	Scheme string      `yaml:"scheme"` /* 传输协议 HTTP HTTPS */
-	Host   string      `yaml:"host"`   /* api 的终端节点 主机 */
-	Path   string      `yaml:"path"`   /* api 资源路径 */
-	Method string      `yaml:"method"` /* 请求方法 */
-	Query  string      `yaml:"query"`  /* 查询参数 */
-	Body   interface{} `yaml:"body"`   /* body 体 */
-
-	AuthMode    AuthMode
-	Headers     []string
-	ContentType string                 /* 内容格式 默认application/json */
-	Bodymap     map[string]interface{} /* body体的json map 格式 */
 }
 
 func SetRootPath(rootPath string) {

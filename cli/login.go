@@ -118,31 +118,32 @@ func dealLoginInput(command []string) []string {
 }
 
 func makeLoginRequest(ctx *Context) (*http.Request, string, error) {
+
 	/* construct api request */
-	apiRequest, err := constructCLIRequest(ctx)
+	cliRequest, err := constructCLIRequest(ctx)
 	if nil != err {
 		fmt.Println(err)
 		return nil, "",  err
 	}
 
-	body, err := formatRequestData(apiRequest.Body)
+	body, err := formatRequestData(cliRequest.Body)
 	if nil != err {
 		return nil, "", err
 	}
 
-	url := constructUrl(apiRequest.Scheme, apiRequest.Host, apiRequest.Path, apiRequest.Query)
-	request, err := http.NewRequest(strings.ToUpper(apiRequest.Method), url, body)
+	url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, cliRequest.Query)
+	request, err := http.NewRequest(strings.ToUpper(cliRequest.Method), url, body)
 	if nil != err {
 		return nil, "", err
 	}
 
 	request.Header.Add("User-Agent", fmt.Sprintf("HCloud/1.0 ( %s, %s )", runtime.GOOS, runtime.GOARCH))
-	if 0 == len(apiRequest.ContentType) {
+	if 0 == len(cliRequest.ContentType) {
 		request.Header.Add("content-type", "application/json")
 	} else {
-		request.Header.Add("content-type", apiRequest.ContentType)
+		request.Header.Add("content-type", cliRequest.ContentType)
 	}
-	buildHeader(apiRequest.Headers, func(headerParam string) {
+	buildHeader(cliRequest.Headers, func(headerParam string) {
 		itemKey, itemValue := getParamDetail(headerParam)
 		request.Header.Add(itemKey, itemValue)
 	})

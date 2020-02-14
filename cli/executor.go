@@ -268,7 +268,6 @@ func checkServiceCommand(commandStr []string) (err error) {
 		}
 
 		helpCmd.help()
-
 		return fmt.Errorf("")
 	}
 
@@ -289,18 +288,18 @@ func initIamOperation(command *Command) {
 	return
 }
 
-//func obsReadFile(command *Command, apiRequest *config.ApiRequest) {
+//func obsReadFile(command *Command, cliRequest *config.CLIRequest) {
 //
 //	/* get content type */
 //	filename := "test.png"
 //	suffix := filename[strings.LastIndex(filename, ".")+1:]
-//	apiRequest.ContentType= config.ContentType[strings.ToLower(suffix)]
+//	cliRequest.ContentType= config.ContentType[strings.ToLower(suffix)]
 //
 //	filePath, _ := os.Getwd()
 //
 //	/* read file */
 //	jsonBytes, _ := ioutil.ReadFile(filePath + string(os.PathSeparator) + filename)
-//	apiRequest.Body = jsonBytes
+//	cliRequest.Body = jsonBytes
 //}
 
 func obsSaveFile(response *http.Response, cliContext *Context) {
@@ -334,10 +333,6 @@ func initObsOperation(command *Command) {
 }
 
 func constructCommand(commandStr []string) (command Command, err error) {
-
-	if err := checkServiceCommand(commandStr); nil != err {
-		return command, err
-	}
 
 	command.service = commandStr[1]
 
@@ -1008,7 +1003,7 @@ func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[st
 	return targetBody, nil
 }
 
-func buildRequestBody(cliContext *Context, apiRequest *config.ApiRequest) (err error) {
+func buildRequestBody(cliContext *Context, cliRequest *CLIRequest) (err error) {
 
 	requestBody, err := getRequestTemplateBody(cliContext.command.definition)
 	if nil != err {
@@ -1021,13 +1016,13 @@ func buildRequestBody(cliContext *Context, apiRequest *config.ApiRequest) (err e
 		return
 	}
 
-	apiRequest.Bodymap, err = buildBody(cliContext.bodyParams, requestBody)
+	cliRequest.Bodymap, err = buildBody(cliContext.bodyParams, requestBody)
 	if nil != err {
 		fmt.Println("build body failed", err)
 		return
 	}
 
-	apiRequest.Body, err = util.ConvertMapToJsonStr(apiRequest.Bodymap["body"].(map[string]interface{}))
+	cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.Bodymap["body"].(map[string]interface{}))
 	if err != nil {
 		fmt.Println("get body failed", err)
 		return
@@ -1035,7 +1030,7 @@ func buildRequestBody(cliContext *Context, apiRequest *config.ApiRequest) (err e
 
 	/*
 	fmt.Println("---------------------------debug info begin-----------------------------------")
-	util.PrintPrettyJson(apiRequest.Body.(string))
+	util.PrintPrettyJson(cliRequest.Body.(string))
 	fmt.Println("---------------------------debug info end-----------------------------------")
 	*/
 
@@ -1101,7 +1096,7 @@ func getRegion(cliContext *Context) (string, error) {
 	return region, nil
 }
 
-func buildHost(cliContext *Context, apiRequest *config.ApiRequest) error {
+func buildHost(cliContext *Context, cliRequest *CLIRequest) error {
 
 	region, err := getRegion(cliContext)
 	if nil != err {
@@ -1123,24 +1118,24 @@ func buildHost(cliContext *Context, apiRequest *config.ApiRequest) error {
 		if len(bucket) > 0 {
 			/* self defined host */
 			if util.IsSelfDefHost(bucket) {
-				apiRequest.Host = bucket
+				cliRequest.Host = bucket
 				return nil
 			}
 
-			apiRequest.Host = bucket + "."
+			cliRequest.Host = bucket + "."
 		}
 	}
 
-	apiRequest.Host += endpoint
+	cliRequest.Host += endpoint
 
 	return nil
 }
 
 /* build path filed */
-func buildPath(cliContext *Context, apiRequest *config.ApiRequest) error {
+func buildPath(cliContext *Context, cliRequest *CLIRequest) error {
 
 	/* nothing to do */
-	if !strings.Contains(apiRequest.Path, "{{") {
+	if !strings.Contains(cliRequest.Path, "{{") {
 		return nil
 	}
 
@@ -1154,7 +1149,7 @@ func buildPath(cliContext *Context, apiRequest *config.ApiRequest) error {
 	}
 
 	/* find profile */
-	if strings.Contains(apiRequest.Path, "{{project_id}}") && (0 == len(templateCtx[PROJECT_ID])) {
+	if strings.Contains(cliRequest.Path, "{{project_id}}") && (0 == len(templateCtx[PROJECT_ID])) {
 		project = cliContext.profile.Project
 		templateCtx[PROJECT_ID] = project
 		if 0 == len(project) {
@@ -1165,16 +1160,16 @@ func buildPath(cliContext *Context, apiRequest *config.ApiRequest) error {
 	/* fill other filed */
 	cliContext.projectId = project
 	if nil != cliContext.jsonInput {
-		apiRequest.Path = util.Render(apiRequest.Path, cliContext.jsonInput["path"])
+		cliRequest.Path = util.Render(cliRequest.Path, cliContext.jsonInput["path"])
 	} else {
-		apiRequest.Path = util.Render(apiRequest.Path, templateCtx)
+		cliRequest.Path = util.Render(cliRequest.Path, templateCtx)
 	}
 
 	return nil
 }
 
 /* build query filed */
-func buildQuery(cliContext *Context, apiRequest *config.ApiRequest) {
+func buildQuery(cliContext *Context, cliRequest *CLIRequest) {
 
 	var queryStr string
 	for index := 0; index < len(cliContext.queryParams); index++ {
@@ -1188,10 +1183,10 @@ func buildQuery(cliContext *Context, apiRequest *config.ApiRequest) {
 		return
 	}
 
-	apiRequest.Query = "?" + queryStr[1:]
+	cliRequest.Query = "?" + queryStr[1:]
 }
 
-func buildFormData(cliContext *Context, apiRequest *config.ApiRequest) (err error) {
+func buildFormData(cliContext *Context, cliRequest *CLIRequest) (err error) {
 
 	if 0 == len(cliContext.formData) {
 		return
@@ -1233,54 +1228,54 @@ func buildFormData(cliContext *Context, apiRequest *config.ApiRequest) (err erro
 
 	//Close writer
 	_ = mpWriter.Close()
-	apiRequest.ContentType = mpWriter.FormDataContentType()
-	apiRequest.Body = formDataBuff
+	cliRequest.ContentType = mpWriter.FormDataContentType()
+	cliRequest.Body = formDataBuff
 
 	return
 }
 
-func buildRequest(cliContext *Context, apiRequest *config.ApiRequest) (err error) {
+func buildRequest(cliContext *Context, cliRequest *CLIRequest) (err error) {
 
 	/* build host */
-	err = buildHost(cliContext, apiRequest)
+	err = buildHost(cliContext, cliRequest)
 	if nil != err {
 		return
 	}
 
 	/* build path */
-	err = buildPath(cliContext, apiRequest)
+	err = buildPath(cliContext, cliRequest)
 	if nil != err {
 		return
 	}
 
 	/* build query */
-	buildQuery(cliContext, apiRequest)
+	buildQuery(cliContext, cliRequest)
 
 	/* build body */
-	err = buildRequestBody(cliContext, apiRequest)
+	err = buildRequestBody(cliContext, cliRequest)
 	if nil != err {
 		return
 	}
 
 	/* build formData */
-	err = buildFormData(cliContext, apiRequest)
+	err = buildFormData(cliContext, cliRequest)
 	if nil != err {
 		return
 	}
 
 	/* set default scheme */
-	apiRequest.Scheme = "https"
+	cliRequest.Scheme = "https"
 
 	/* build header */
-	apiRequest.Headers = cliContext.headerParams
+	cliRequest.Headers = cliContext.headerParams
 
 	/* get auth mode */
-	apiRequest.AuthMode = getAuthMode(cliContext)
+	cliRequest.AuthMode = getAuthMode(cliContext)
 
 	return
 }
 
-func buildQueryByJsonInput(cliContext *Context, apiRequest *config.ApiRequest) {
+func buildQueryByJsonInput(cliContext *Context, cliRequest *CLIRequest) {
 
 	var queryStr string
 	queryInput := cliContext.jsonInput["query"]
@@ -1297,29 +1292,29 @@ func buildQueryByJsonInput(cliContext *Context, apiRequest *config.ApiRequest) {
 		return
 	}
 
-	apiRequest.Query = "?" + queryStr[1:]
+	cliRequest.Query = "?" + queryStr[1:]
 }
 
-func buildRequestByJsonInput(cliContext *Context, apiRequest *config.ApiRequest) (err error) {
+func buildRequestByJsonInput(cliContext *Context, cliRequest *CLIRequest) (err error) {
 
 	/* build host */
-	err = buildHost(cliContext, apiRequest)
+	err = buildHost(cliContext, cliRequest)
 	if nil != err {
 		return
 	}
 
 	/* build path */
-	err = buildPath(cliContext, apiRequest)
+	err = buildPath(cliContext, cliRequest)
 	if nil != err {
 		return
 	}
 
 	/* build query */
-	buildQueryByJsonInput(cliContext, apiRequest)
+	buildQueryByJsonInput(cliContext, cliRequest)
 
 
 	if jsonBody, ok := cliContext.jsonInput["body"].(map[string]interface{}); ok {
-		apiRequest.Body, err = util.ConvertMapToJsonStr(jsonBody)
+		cliRequest.Body, err = util.ConvertMapToJsonStr(jsonBody)
 		if err != nil {
 			fmt.Println("get body failed", err)
 			return
@@ -1327,30 +1322,30 @@ func buildRequestByJsonInput(cliContext *Context, apiRequest *config.ApiRequest)
 	}
 
     /* set default scheme */
-	apiRequest.Scheme = "https"
+	cliRequest.Scheme = "https"
 
 	/* build header */
-	apiRequest.Headers = cliContext.headerParams
+	cliRequest.Headers = cliContext.headerParams
 
 	/* get auth mode */
-	apiRequest.AuthMode = getAuthMode(cliContext)
+	cliRequest.AuthMode = getAuthMode(cliContext)
 
 	return
 }
 
-func constructCLIRequest(cliContext *Context) (config.ApiRequest, error) {
+func constructCLIRequest(cliContext *Context) (CLIRequest, error) {
 
-	var apiRequest config.ApiRequest
+	var cliRequest CLIRequest
 	var err error
-	apiRequest = cliContext.command.definition.Request
+	cliRequest = cliContext.command.definition.Request
 
 	if nil != cliContext.jsonInput {
-		err = buildRequestByJsonInput(cliContext, &apiRequest)
+		err = buildRequestByJsonInput(cliContext, &cliRequest)
 	} else {
-		err = buildRequest(cliContext, &apiRequest)
+		err = buildRequest(cliContext, &cliRequest)
 	}
 
-	return apiRequest, err
+	return cliRequest, err
 }
 
 func constructUrl(scheme, host, path, query string) string {
@@ -1443,7 +1438,7 @@ func sendRequest(url string, request *http.Request) (*http.Response, error) {
 	return client.Do(request)
 }
 
-func restInvoke(preRequest *config.ApiRequest) (*http.Response, error) {
+func restInvoke(preRequest *CLIRequest) (*http.Response, error) {
 
 	url := constructUrl(preRequest.Scheme, preRequest.Host, preRequest.Path, preRequest.Query)
 
@@ -1722,15 +1717,9 @@ func processServiceCommand(serviceCmd []string) {
 
 	var inputParams []string
 
-	/* construct command */
-	command, err := constructCommand(serviceCmd)
+	err := checkServiceCommand(serviceCmd)
 	if nil != err {
 		fmt.Print(err)
-		return
-	}
-
-	if command.isHelp {
-		command.help()
 		return
 	}
 
@@ -1742,6 +1731,18 @@ func processServiceCommand(serviceCmd []string) {
 			fmt.Println(err)
 			return
 		}
+	}
+
+	/* construct command */
+	command, err := constructCommand(serviceCmd)
+	if nil != err {
+		fmt.Print(err)
+		return
+	}
+
+	if command.isHelp {
+		command.help()
+		return
 	}
 
 	if err := checkRequiredParam(inputParams); nil != err {
@@ -1770,48 +1771,7 @@ func processServiceCommand(serviceCmd []string) {
 
 	cliContext.profile = &profile
 
-	/* construct api request */
-	cliRequest, err := constructCLIRequest(cliContext)
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
-
-	/* something need to do before invoke */
-	if nil != command.HandleBeforeRequest {
-		command.HandleBeforeRequest(cliContext, &cliRequest)
-	}
-
-	/* invoke restful api */
-	response, err := restInvoke(&cliRequest)
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-
-	/* check wait */
-	waitOpera := command.definition.Wait
-	if nil != waitOpera && isSuccess(response.StatusCode) {
-		waitCtx, err := buildWaitContext(cliContext, response)
-		if nil != err {
-			fmt.Println(err, " please check the command status by job id")
-			/* process response */
-			processResponse(response, cliContext)
-			return
-		}
-
-		waitCtx.waitOpera = waitOpera
-		waitCtx.waitRequest.Host = cliRequest.Host
-		doWait(waitCtx)
-		if nil != waitCtx.response {
-			_ = response.Body.Close()
-			processResponse(waitCtx.response, cliContext)
-			return
-		}
-	}
-
-	/* process response */
-	processResponse(response, cliContext)
+	command.execute(cliContext)
 }
 
 func preProcessCommand(commandStr []string) {
