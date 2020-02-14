@@ -32,7 +32,7 @@ func IsHelp(commandStr []string) bool {
 
 func optionHelp() {
 	nextSpaceStr := spaceStr + spaceStr
-	fmt.Println("Options:")
+	fmt.Println("OPTIONS")
 	fmt.Println(spaceStr + "--profile")
 	fmt.Println(nextSpaceStr + "specifies a profile to use")
 	fmt.Println(spaceStr + "--output")
@@ -102,7 +102,7 @@ func getAllService() (service []string) {
 
 func serviceSupport() {
 
-	fmt.Println("Available Service:")
+	fmt.Println("AVAILABLE SERVICE")
 	services := getAllService()
 	for index := 0; index < len(services); index++ {
 		fmt.Println(spaceStr + services[index])
@@ -112,12 +112,12 @@ func serviceSupport() {
 func SystemHelp() {
 	fmt.Println(config.GetCopyright())
 	fmt.Println()
-	fmt.Println("Usage:")
+	fmt.Println("USAGE")
 	fmt.Println(spaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]")
 	fmt.Println()
 	optionHelp()
 	fmt.Println()
-	fmt.Println("System Command:")
+	fmt.Println("SYSTEM COMMAND")
 	fmt.Println(spaceStr + "configure")
 	//fmt.Println(spaceStr + "update")
 	fmt.Println(spaceStr + "version")
