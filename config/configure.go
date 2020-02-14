@@ -519,8 +519,31 @@ func IsInputKeyEmpty(paramMap map[string]string, key []string) (error, bool) {
 	return nil, false
 }
 
-func setValue(paramMap map[string]string, profile *Profile) {
+func checkOldAksk(profile *Profile) error {
+	if 0 != len(profile.AccessKeyId) {
+		var accessKey string
+		var secretKey string
+		fmt.Printf("Old Access Key: ")
+		fmt.Scanln(&accessKey)
+		if profile.GetEncryptAccessKeyId() != accessKey {
+			return fmt.Errorf("verify old access key failed")
+		}
+
+		fmt.Printf("Old Secret Key: ")
+		fmt.Scanln(&secretKey)
+		if profile.GetEncryptSecretAccessKey() != secretKey {
+			return fmt.Errorf("verify old secret key failed")
+		}
+	}
+
+	return nil
+}
+
+func setValue(paramMap map[string]string, profile *Profile) error {
 	if !IsAkskEmpty(paramMap[ACCESS_KEY], paramMap[SECRET_KEY]) {
+		if err := checkOldAksk(profile); nil != err {
+			return err
+		}
 		profile.setEncryptAccessKeyId(paramMap[ACCESS_KEY])
 		profile.setEncryptSecretAccessKey(paramMap[SECRET_KEY])
 	}
@@ -548,6 +571,8 @@ func setValue(paramMap map[string]string, profile *Profile) {
 	if NullString != paramMap[PROJECT] {
 		profile.setProject(paramMap[PROJECT])
 	}
+
+	return nil
 }
 
 func setOldProfileValue(paramMap map[string]string, profile *Profile) error {
@@ -557,8 +582,8 @@ func setOldProfileValue(paramMap map[string]string, profile *Profile) error {
 		return fmt.Errorf("access-key and secret-key must be set together")
 	}
 
-	setValue(paramMap, profile)
-	return nil
+
+	return setValue(paramMap, profile)
 }
 
 func setNewProfileValue(paramMap map[string]string, profile *Profile, operation string) error {
@@ -566,8 +591,7 @@ func setNewProfileValue(paramMap map[string]string, profile *Profile, operation 
 		return err
 	}
 
-	setValue(paramMap, profile)
-	return nil
+	return setValue(paramMap, profile)
 }
 
 func setProfileValue(paramMap map[string]string, profile *Profile, isProfileExist bool, operation string) error {
@@ -603,6 +627,7 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
 	err = saveConfiguration(configuration)
 	if nil != err {
 		util.LogError(err.Error())
+		fmt.Println(err)
 		return err
 	}
 
@@ -617,7 +642,6 @@ func Set(paramMap map[string]string, isHelp bool) error {
 	}
 
 	if err := modifyConfiguration(paramMap, SET); nil != err {
-		fmt.Println(err)
 		return err
 	}
 
