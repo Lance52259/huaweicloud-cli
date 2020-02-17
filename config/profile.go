@@ -81,6 +81,18 @@ func (profile *Profile) setOutputFormat(output string) {
 	profile.OutputFormat = output
 }
 
+func (profile *Profile) setEncryptStsToken(stsToken string) {
+
+	cryptData, _:= util.AesEncrypt([]byte(stsToken), util.CBC)
+	profile.StsToken = util.Base64Encode(cryptData)
+}
+
+func (profile Profile) GetEncryptStsToken() string {
+
+	plainText, _:= util.AesDecrypt(util.Base64Decode(profile.StsToken), util.CBC)
+	return string(plainText)
+}
+
 func (profile Profile) GetEncryptAccessKeyId() string {
 
 	plainText, _:= util.AesDecrypt(util.Base64Decode(profile.AccessKeyId), util.CBC)

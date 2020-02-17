@@ -31,6 +31,7 @@ const (
 	OPERATION = "OPERATION"
 	DESCRIPTION = "DESCRIPTION"
 	PARAMS = "PARAMS"
+	STSTOKEN = "stsToken"
 	equal = "="
 	VALUE = "<value>"
 )
@@ -39,7 +40,7 @@ var (
 	CurrentProfile = DefaultProfile
 	ConfigureCmd = []string {INIT, SET, LIST, SHOW, DELETE}
 	configureInitParam = []string {ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT}
-	configureSetParam = [] string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE}
+	configureSetParam = [] string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN}
 	configureShowParam = [] string {PROFILE, OUTPUT}
 	configureListParam = [] string {OUTPUT}
 	configureDeleteParam = [] string {PROFILE}
@@ -215,6 +216,25 @@ func GetProfile(name string) (Profile, error) {
 
 func GetCurrentProfile() (Profile, error) {
 	return GetProfile(CurrentProfile)
+}
+
+func LoadCurrentProfile() (Profile, error) {
+
+	var profile Profile
+	configuration, err := getConfiguration()
+	if nil != err {
+		util.LogError(err.Error())
+		return profile, fmt.Errorf(CONFIGURATION_NOT_EXIT)
+	}
+
+	profile, ok := configuration.getProfile(configuration.CurrentProfile)
+	if !ok {
+		panic("current profile is not set")
+	}
+
+	SetCurrentProfile(configuration.CurrentProfile)
+
+	return profile, nil
 }
 
 func GetDefaultProfile() (Profile, error) {
@@ -572,6 +592,10 @@ func setValue(paramMap map[string]string, profile *Profile) error {
 		profile.setProject(paramMap[PROJECT])
 	}
 
+	if NullString != paramMap[STSTOKEN] {
+		profile.setEncryptStsToken(paramMap[STSTOKEN])
+	}
+
 	return nil
 }
 
@@ -712,6 +736,8 @@ func Delete(paramMap map[string]string, isHelp bool) {
 	if configuration.isEmpty() {
 		deleteConfiguration()
 	} else {
+		/* set first profile as current file */
+		configuration.CurrentProfile = configuration.Profiles[0].ProfileName
 		err = saveConfiguration(configuration)
 		if nil != err {
 			fmt.Print("delete configure failed ", err)

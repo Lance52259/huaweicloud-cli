@@ -773,7 +773,7 @@ func getCurrentProfile(options []string) (config.Profile, error) {
 		return profile, nil
 	}
 
-	return config.GetCurrentProfile()
+	return config.LoadCurrentProfile()
 }
 
 func getObjectParamValue(srcValue string) map[string]string {
@@ -1391,7 +1391,7 @@ func getCredential(request *http.Request, authMode config.AuthMode) (err error) 
 		}
 		request.Header.Add("X-Auth-Token", token)
 	case config.OBS_AKSK:
-		err = util.GetCredentialOBSAKSK(request, currentProfile.GetEncryptAccessKeyId(), currentProfile.GetEncryptSecretAccessKey(), currentProfile.StsToken)
+		err = util.GetCredentialOBSAKSK(request, currentProfile.GetEncryptAccessKeyId(), currentProfile.GetEncryptSecretAccessKey(), currentProfile.GetEncryptStsToken())
 	case config.AKSK:
 		fallthrough
 	default:
