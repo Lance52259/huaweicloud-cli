@@ -28,9 +28,9 @@ const (
 	PROFILE = "profile"
 	PROJECT = "project"
 	CONFIGURATION_NOT_EXIT="configuration not exist, please use configure init to init configuration first"
-	OPERATION = "OPERATION"
-	DESCRIPTION = "DESCRIPTION"
-	PARAMS = "PARAMS"
+	OPERATION = "Operation"
+	DESCRIPTION = "Description"
+	PARAMS = "Params"
 	STSTOKEN = "stsToken"
 	equal = "="
 	VALUE = "<value>"
@@ -853,10 +853,10 @@ func OperationHelp(operation string) {
 
 func ConfigureHelp() {
 	ShowCliInfo()
-	fmt.Println("SYSTEM COMMAND")
+	fmt.Println("System Command:")
 	fmt.Println(SpaceStr + "configure")
 	fmt.Println()
-	fmt.Println("AVAILABLE OPERATIONS")
+	fmt.Println("Available Operations:")
 	cmd := ConfigureCmd
 	for i := 0; i < len(cmd); i++ {
 		fmt.Println(SpaceStr + cmd[i])

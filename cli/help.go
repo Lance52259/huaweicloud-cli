@@ -32,7 +32,7 @@ func IsHelp(commandStr []string) bool {
 
 func optionHelp() {
 	nextSpaceStr := spaceStr + spaceStr
-	fmt.Println("OPTIONS")
+	fmt.Println("Options:")
 	fmt.Println(spaceStr + "--profile")
 	fmt.Println(nextSpaceStr + "specifies a profile to use")
 	fmt.Println(spaceStr + "--output")
@@ -102,7 +102,7 @@ func getAllService() (service []string) {
 
 func serviceSupport() {
 
-	fmt.Println("AVAILABLE SERVICE")
+	fmt.Println("Available Services:")
 	services := getAllService()
 	for index := 0; index < len(services); index++ {
 		fmt.Println(spaceStr + services[index])
@@ -112,12 +112,12 @@ func serviceSupport() {
 func SystemHelp() {
 	fmt.Println(config.GetCopyright())
 	fmt.Println()
-	fmt.Println("USAGE")
+	fmt.Println("Usage:")
 	fmt.Println(spaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]")
 	fmt.Println()
 	optionHelp()
 	fmt.Println()
-	fmt.Println("SYSTEM COMMAND")
+	fmt.Println("System command:")
 	fmt.Println(spaceStr + "configure")
 	//fmt.Println(spaceStr + "update")
 	fmt.Println(spaceStr + "version")
@@ -236,7 +236,7 @@ func AssociationService(service , input string) {
 
 func SingleCmdHelpWithoutParam(operation string, description string) {
 	config.ShowCliInfo()
-	fmt.Println(config.OPERATION)
+	fmt.Println(config.OPERATION,":")
 	fmt.Println(config.SpaceStr + operation)
 	fmt.Println()
 	fmt.Println(config.DESCRIPTION)
