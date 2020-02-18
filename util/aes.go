@@ -12,7 +12,7 @@ type AES_MODE string
 const (
 	CBC AES_MODE = "cbc"
 	GCM AES_MODE = "gcm"
-	CryptKey     = "8u2w2v1l2g2n4e0f"
+	CryptKey     = "8u2w2v1l2g2n4e0f8u2w2v1l2g2n4e0f"
 	Nonce        = "8u2w2v1l2g2n"
 )
 

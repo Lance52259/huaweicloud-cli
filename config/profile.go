@@ -51,13 +51,13 @@ func (profile Profile) ShowJson() {
 
 func (profile Profile) GetEncryptToken() string {
 
-	plainText, _:= util.AesDecrypt(util.Base64Decode(profile.XAuthToken), util.CBC)
+	plainText, _:= util.AesDecrypt(util.Base64Decode(profile.XAuthToken), util.GCM)
 	return string(plainText)
 }
 
 func (profile *Profile) setEncryptToken(token string) {
 
-	cryptData, _:= util.AesEncrypt([]byte(token), util.CBC)
+	cryptData, _:= util.AesEncrypt([]byte(token), util.GCM)
 	profile.XAuthToken = util.Base64Encode(cryptData)
 }
 
@@ -83,35 +83,35 @@ func (profile *Profile) setOutputFormat(output string) {
 
 func (profile *Profile) setEncryptStsToken(stsToken string) {
 
-	cryptData, _:= util.AesEncrypt([]byte(stsToken), util.CBC)
+	cryptData, _:= util.AesEncrypt([]byte(stsToken), util.GCM)
 	profile.StsToken = util.Base64Encode(cryptData)
 }
 
 func (profile Profile) GetEncryptStsToken() string {
 
-	plainText, _:= util.AesDecrypt(util.Base64Decode(profile.StsToken), util.CBC)
+	plainText, _:= util.AesDecrypt(util.Base64Decode(profile.StsToken), util.GCM)
 	return string(plainText)
 }
 
 func (profile Profile) GetEncryptAccessKeyId() string {
 
-	plainText, _:= util.AesDecrypt(util.Base64Decode(profile.AccessKeyId), util.CBC)
+	plainText, _:= util.AesDecrypt(util.Base64Decode(profile.AccessKeyId), util.GCM)
 	return string(plainText)
 }
 
 func (profile *Profile) setEncryptAccessKeyId(AccessKeyId string) {
 
-	cryptData, _:= util.AesEncrypt([]byte(AccessKeyId), util.CBC)
+	cryptData, _:= util.AesEncrypt([]byte(AccessKeyId), util.GCM)
 	profile.AccessKeyId = util.Base64Encode(cryptData)
 }
 
 func (profile Profile) GetEncryptSecretAccessKey() string {
 
-	plainText, _:= util.AesDecrypt(util.Base64Decode(profile.SecretAccessKey), util.CBC)
+	plainText, _:= util.AesDecrypt(util.Base64Decode(profile.SecretAccessKey), util.GCM)
 	return string(plainText)
 }
 
 func (profile *Profile) setEncryptSecretAccessKey(SecretAccessKey string) {
-	cryptData, _:= util.AesEncrypt([]byte(SecretAccessKey), util.CBC)
+	cryptData, _:= util.AesEncrypt([]byte(SecretAccessKey), util.GCM)
 	profile.SecretAccessKey = util.Base64Encode(cryptData)
 }
