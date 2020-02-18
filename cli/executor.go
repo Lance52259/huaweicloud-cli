@@ -26,17 +26,17 @@ import (
 const MAX_WAIT_LOOP = 60 // 5 * 60,  300 seconds, almost 5 minutes.
 
 const (
-	helpStr = "--help"
+	helpParam = "--help"
 	OBS_SERVER = "obs"
 	IAM_SERVER = "iam"
 	CDN_SERVER = "cdn"
 	REGION_ODINL = "br-iaas-odin1"
 
 	PROJECT_ID     = "project_id"
-	X_AUTH_TOKEN   = "X-Auth-Token"
-	AUTHORIZATION  = "Authorization"
-	DATE           = "Date"
-	CONTENT_TYPE   = "Content-Type"
+	X_AUTH_TOKEN   = "x-auth-token"
+	AUTHORIZATION  = "authorization"
+	DATE           = "date"
+	CONTENT_TYPE   = "content-type"
 )
 
 var NormalGlobalService = []string{CDN_SERVER}
@@ -114,7 +114,7 @@ region
 */
 func checkParamFormat(param string) bool {
 
-	if helpStr == param {
+	if isHelpParam(param) {
 		return true
 	}
 
@@ -136,7 +136,7 @@ func checkParamsFormat(params []string) error {
 
 	for index := 0; index < len(params); index++ {
 		if !checkParamFormat(params[index]) {
-			return fmt.Errorf("param format err %s", params[index])
+			return fmt.Errorf("bad format %s, correct farmat is --param=value", params[index])
 		}
 	}
 
@@ -272,7 +272,7 @@ func checkServiceCommand(commandStr []string) (err error) {
 	}
 
 	operation := commandStr[2]
-	if isParam(operation) && helpStr != operation {
+	if isParam(operation) && !isHelpParam(operation) {
 		return fmt.Errorf("please input operation name")
 	}
 
@@ -484,7 +484,7 @@ func doConfigureCmd(cmdStr []string) {
 		config.List(paramMap, isHelp)
 	case config.DELETE:
 		config.Delete(paramMap, isHelp)
-	case helpStr:
+	case helpParam:
 		config.ConfigureHelp()
 	default:
 		fmt.Println("invalid operation", operation)
@@ -528,8 +528,8 @@ func getRequiredParams() ([]config.InnerParam, error) {
   params in white list do not have to check
 */
 func isInParamWhitelist(param string) bool {
-	if (PROJECT_ID == param) || (X_AUTH_TOKEN == param) ||
-		(AUTHORIZATION == param) || (DATE == param) || (CONTENT_TYPE == param) {
+	if (PROJECT_ID == strings.ToLower(param)) || (X_AUTH_TOKEN == strings.ToLower(param)) ||
+		(AUTHORIZATION == strings.ToLower(param)) || (DATE == strings.ToLower(param)) || (CONTENT_TYPE == strings.ToLower(param)) {
 		return true
 	}
 
@@ -1644,13 +1644,13 @@ func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContex
 
 	bodyBytes, err := ioutil.ReadAll(response.Body)
 	if err != nil {
-		return waitCtx, fmt.Errorf("Waiting for the %s to complete failed", cliContext.command.operation)
+		return waitCtx, fmt.Errorf("waiting for the %s to complete failed", cliContext.command.operation)
 	}
 
 	var bodyMap = make(map[string]interface{})
 	err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
 	if nil != err {
-		return waitCtx, fmt.Errorf("Waiting for the %s to complete failed", cliContext.command.operation)
+		return waitCtx, fmt.Errorf("waiting for the %s to complete failed", cliContext.command.operation)
 	}
 
 	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))

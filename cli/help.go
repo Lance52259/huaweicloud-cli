@@ -202,7 +202,8 @@ func getRegionOrProjectUsage(key string) string {
 }
 
 func isHiddenParam(name string) bool {
-	return (X_AUTH_TOKEN == name) || (AUTHORIZATION == name) || (DATE == name) || (CONTENT_TYPE == name)
+	return (X_AUTH_TOKEN == strings.ToLower(name)) || (AUTHORIZATION == strings.ToLower(name))||
+		(DATE == strings.ToLower(name)) || (CONTENT_TYPE == strings.ToLower(name))
 }
 
 func AssociationService(service , input string) {
