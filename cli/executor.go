@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"../clitemplate"
 	"../config"
 	"../util"
 	"bytes"
@@ -385,8 +384,6 @@ func processSingleSystemCommand(singleCmd []string) {
 		fmt.Print(config.GetVersion())
 	} else if "update" == command {
 		checkUpdate(singleCmd)
-	} else if "__generate__" == command {
-		clitemplate.Generate()
 	} else if "history" == command {
 		GetHistoryCommand(singleCmd)
 	} else if "login" == command {

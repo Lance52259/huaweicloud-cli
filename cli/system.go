@@ -72,7 +72,7 @@ func SetCliLogFormat() {
 
 func IsSingleSystemCommand(command string) bool {
 
-	if "version" == command || "update" == command  || "__generate__" == command || "history" == command || "login" == command {
+	if "version" == command || "update" == command || "history" == command || "login" == command {
 		return true
 	}
 
