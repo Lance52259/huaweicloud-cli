@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"../config"
 	"../util"
 	"fmt"
 	"io/ioutil"
@@ -59,12 +58,8 @@ var OptionsLib = []string{
 	"jsonInput",
 }
 
-var ParamsLib = make([]config.InnerParam, 100)
+var ParamsLib = make([]InnerParam, 100)
 
-func version() bool {
-	fmt.Println(config.GetVersion())
-	return true
-}
 
 func SetCliLogFormat() {
 	log.SetFlags(log.LstdFlags | log.Lshortfile)

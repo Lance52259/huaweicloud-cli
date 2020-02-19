@@ -163,7 +163,7 @@ func getOperationFromCode(command string) (operation []string) {
 	return
 }
 
-func getUsage(param *config.InnerParam) string {
+func getUsage(param *InnerParam) string {
 	tmpArr := strings.Split(param.Usage, "\n")
 	/* 枚举值不为空的，则把所有的描述信息都打印出来；枚举值为空的，默认只打印第一句描述信息，防止描述信息太长，凌乱 */
 	if nil != param.EnumValue {
@@ -186,7 +186,7 @@ func getUsage(param *config.InnerParam) string {
 	return str
 }
 
-func getRequired(param *config.InnerParam) (paramValue string) {
+func getRequired(param *InnerParam) (paramValue string) {
 
 	if param.Required {
 		paramValue = "required"

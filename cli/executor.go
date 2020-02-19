@@ -22,26 +22,6 @@ import (
 	"time"
 )
 
-const MAX_WAIT_LOOP = 60 // 5 * 60,  300 seconds, almost 5 minutes.
-
-const (
-	helpParam = "--help"
-	OBS_SERVER = "obs"
-	IAM_SERVER = "iam"
-	CDN_SERVER = "cdn"
-	REGION_ODINL = "br-iaas-odin1"
-
-	PROJECT_ID     = "project_id"
-	X_AUTH_TOKEN   = "x-auth-token"
-	AUTHORIZATION  = "authorization"
-	DATE           = "date"
-	CONTENT_TYPE   = "content-type"
-)
-
-var NormalGlobalService = []string{CDN_SERVER}
-
-var SpecialGlobalService = []string{IAM_SERVER}
-
 func getProductTemplate(fileName string) (*apiDefinition, error) {
 
 	var apiDef apiDefinition
@@ -504,13 +484,13 @@ func processMultiLevelSystemCommand(multiLevelCmd []string) {
 /*
 获取API所有命令参数集合，部分API可能没有参数
 */
-func getParamsLib(serverDefinition *apiDefinition) []config.InnerParam {
+func getParamsLib(serverDefinition *apiDefinition) []InnerParam {
 
 	return serverDefinition.Params
 }
 
-func getRequiredParams() ([]config.InnerParam, error) {
-	var requiredParams []config.InnerParam
+func getRequiredParams() ([]InnerParam, error) {
+	var requiredParams []InnerParam
 	for index := 0; index < len(ParamsLib); index++ {
 		innerParam := ParamsLib[index]
 		if innerParam.Required {
@@ -703,7 +683,7 @@ param为注入参数
 paramsLib 内存param集合
 optionLib 内部option集合
 */
-func transformParam(param string, paramsLib []config.InnerParam, optionsLib []string) (objParam string, paramPosition ParamPosition, err error) {
+func transformParam(param string, paramsLib []InnerParam, optionsLib []string) (objParam string, paramPosition ParamPosition, err error) {
 
 	/* get param key and value */
 	paramKey, paramValue := getParamDetail(param)
@@ -792,7 +772,7 @@ func getObjectParamValue(srcValue string) map[string]string {
 	return valueMap
 }
 
-func IsStringValueValid(paramStruct *config.InnerParam, paramValue string) bool {
+func IsStringValueValid(paramStruct *InnerParam, paramValue string) bool {
 
 	for index := 0; index < len(paramStruct.EnumValue); index++ {
 		if paramValue == paramStruct.EnumValue[index].(string) {
@@ -817,7 +797,7 @@ func IsStringValueValid(paramStruct *config.InnerParam, paramValue string) bool 
 	return false
 }
 
-func IsIntegerValueValid(paramStruct *config.InnerParam, paramValue string) bool {
+func IsIntegerValueValid(paramStruct *InnerParam, paramValue string) bool {
 
 	value, err := strconv.Atoi(paramValue)
 	if nil != err {
@@ -841,7 +821,7 @@ func IsIntegerValueValid(paramStruct *config.InnerParam, paramValue string) bool
 	return true
 }
 
-func IsArrayValueValid(paramStruct *config.InnerParam, paramValue []string) bool {
+func IsArrayValueValid(paramStruct *InnerParam, paramValue []string) bool {
 
 	if 0 == paramStruct.MinItems || 0 == paramStruct.MaxItems {
 		return true
@@ -856,7 +836,7 @@ func IsArrayValueValid(paramStruct *config.InnerParam, paramValue []string) bool
 	return false
 }
 
-func checkAndSetParamValue(upItem map[string]interface{}, paramKey, paramValue string, innerParam config.InnerParam) error {
+func checkAndSetParamValue(upItem map[string]interface{}, paramKey, paramValue string, innerParam InnerParam) error {
 
 	switch innerParam.ParamType {
 	case string(STRING), string(FILE):
@@ -895,7 +875,7 @@ func checkAndSetParamValue(upItem map[string]interface{}, paramKey, paramValue s
 }
 
 /* set body value by input param */
-func setParamValue(param string, bodyMap map[string]interface{}, innerParam config.InnerParam) (err error) {
+func setParamValue(param string, bodyMap map[string]interface{}, innerParam InnerParam) (err error) {
 
 	var item, upItem interface{}
 	paramKey, paramValue := getParamDetail(param)
@@ -941,7 +921,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam conf
 	return checkAndSetParamValue(upItem.(map[string]interface{}), keys[len(keys)-1], paramValue, innerParam)
 }
 
-func getInnerParam(param string) (config.InnerParam, error) {
+func getInnerParam(param string) (InnerParam, error) {
 
 	/* get param key and value */
 	paramKey, _ := getParamDetail(param)
@@ -958,7 +938,7 @@ func getInnerParam(param string) (config.InnerParam, error) {
 		}
 	}
 
-	return config.InnerParam{}, fmt.Errorf("get param fialed")
+	return InnerParam{}, fmt.Errorf("get param fialed")
 }
 
 /* 使用原始的body体， 通过cli层级关系 填充json，然后删除空白的参数 */
@@ -1657,7 +1637,7 @@ func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContex
 	return waitCtx, nil
 }
 
-func replaceParamAlias(customParams []config.InnerParam, paramName string, outParamMap *config.InnerParam) {
+func replaceParamAlias(customParams []InnerParam, paramName string, outParamMap *InnerParam) {
      for index := 0; index < len(customParams); index ++ {
 		 paramMap := customParams[index]
 		 if paramName == paramMap.ParamName {
@@ -1667,7 +1647,7 @@ func replaceParamAlias(customParams []config.InnerParam, paramName string, outPa
 	 }
 }
 
-func getCustomAlias(customParams []config.InnerParam) (str []string) {
+func getCustomAlias(customParams []InnerParam) (str []string) {
 	for index := 0; index < len(customParams); index++ {
 		param := customParams[index]
 		str = append(str, param.Alias)
@@ -1675,7 +1655,7 @@ func getCustomAlias(customParams []config.InnerParam) (str []string) {
 	return
 }
 
-func isAliasRepeat(customParams []config.InnerParam) bool {
+func isAliasRepeat(customParams []InnerParam) bool {
 	str := getCustomAlias(customParams)
 
 	sort.Strings(str)
