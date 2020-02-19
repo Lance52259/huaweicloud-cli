@@ -40,7 +40,7 @@ var (
 	CurrentProfile = DefaultProfile
 	ConfigureCmd = []string {INIT, SET, LIST, SHOW, DELETE}
 	configureInitParam = []string {ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT}
-	configureSetParam = [] string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN}
+	configureSetParam = [] string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}
 	configureShowParam = [] string {PROFILE, OUTPUT}
 	configureListParam = [] string {OUTPUT}
 	configureDeleteParam = [] string {PROFILE}
@@ -501,24 +501,36 @@ func IsKeyEmpty (paramMap map[string]string, key string) bool {
 	return NullString == paramMap[key]
 }
 
+func getMode(isTokenEmpty bool) string {
+	if !isTokenEmpty {
+		return string(XAuthToken)
+	}
+
+	return string(AKSK)
+}
+
 /* 没有指定mode时校验参数 */
-func noAssignModeCheck(paramMap map[string]string) error {
+func noAssignModeCheck(paramMap map[string]string, profile *Profile) error {
 	_, isAkskEmpty := IsInputKeyEmpty(paramMap, []string{ACCESS_KEY, SECRET_KEY})
-	_, isTokenEmpty := IsInputKeyEmpty(paramMap, []string{"token"})
+	_, isTokenEmpty := IsInputKeyEmpty(paramMap, []string{X_AUTH_TOKEN})
 	if isAkskEmpty && isTokenEmpty {
-		return fmt.Errorf("[access-key, secret-key] or [token], you must input")
+		return fmt.Errorf("[access-key, secret-key] or [X-Auth-Token], you must input")
+	}
+
+	if "" == profile.AuthMode {
+		paramMap[MODE] = getMode(isTokenEmpty)
 	}
 	return nil
 }
 
-func checkInputParam(paramMap map[string]string, operation string) error {
+func checkInputParam(paramMap map[string]string, operation string, profile *Profile) error {
 	var inputParam []string
 	if  SET == operation && "token" == paramMap[MODE] {
-		inputParam = []string{"token"}
+		inputParam = []string{X_AUTH_TOKEN}
 	} else if "AKSK" == paramMap[MODE] {
 		inputParam = []string{ACCESS_KEY, SECRET_KEY}
 	} else {
-        return noAssignModeCheck(paramMap)
+        return noAssignModeCheck(paramMap, profile)
 	}
 
 	err, isEmpty := IsInputKeyEmpty(paramMap, inputParam)
@@ -599,7 +611,23 @@ func setValue(paramMap map[string]string, profile *Profile) error {
 	return nil
 }
 
+func hasModifiedParam(paramMap map[string]string) bool {
+	param := [] string {ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}
+	for index := 0; index < len(param); index++ {
+		key := param[index]
+		if 0 != len(paramMap[key]) {
+			return true
+		}
+	}
+
+	return false
+}
+
 func setOldProfileValue(paramMap map[string]string, profile *Profile) error {
+	if !hasModifiedParam(paramMap) {
+		return fmt.Errorf("no parameters need to be modified")
+	}
+
 	if ((NullString != paramMap[ACCESS_KEY]) && (NullString == paramMap[SECRET_KEY])) ||
 		    ((NullString == paramMap[ACCESS_KEY]) && (NullString != paramMap[SECRET_KEY])) {
 		util.LogError("access-key and secret-key must be set together")
@@ -610,10 +638,18 @@ func setOldProfileValue(paramMap map[string]string, profile *Profile) error {
 	return setValue(paramMap, profile)
 }
 
+func setDefaultValue(paramMap map[string]string) {
+    if 0 == len(paramMap[OUTPUT]) {
+    	paramMap[OUTPUT] = "json"
+	}
+}
+
 func setNewProfileValue(paramMap map[string]string, profile *Profile, operation string) error {
-	if err := checkInputParam(paramMap, operation); nil != err {
+	if err := checkInputParam(paramMap, operation, profile); nil != err {
 		return err
 	}
+
+    setDefaultValue(paramMap)
 
 	return setValue(paramMap, profile)
 }
@@ -663,6 +699,12 @@ func Set(paramMap map[string]string, isHelp bool) error {
 	if isHelp {
 		OperationHelp(SET)
 		return nil
+	}
+
+	if nil == paramMap {
+		fmt.Println("param is null")
+		OperationHelp(SET)
+		return fmt.Errorf("param is null")
 	}
 
 	if err := modifyConfiguration(paramMap, SET); nil != err {
