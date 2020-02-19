@@ -33,85 +33,127 @@ func CreateProfile (profileName string) Profile {
 	}
 }
 
-func (profile Profile) ShowTable() {
-	fmt.Println("name           : ", profile.ProfileName)
-	fmt.Println("mode           : ", profile.AuthMode)
-	fmt.Println("accessKeyId    : ", profile.AccessKeyId)
-	fmt.Println("secretAccessKey: ", profile.SecretAccessKey)
-	fmt.Println("region         : ", profile.Region)
-	fmt.Println("project        : ", profile.Project)
-	fmt.Println("output         : ", profile.OutputFormat)
+func (p Profile) ShowTable() {
+	fmt.Println("name           : ", p.ProfileName)
+	fmt.Println("mode           : ", p.AuthMode)
+	fmt.Println("accessKeyId    : ", p.AccessKeyId)
+	fmt.Println("secretAccessKey: ", p.SecretAccessKey)
+	fmt.Println("region         : ", p.Region)
+	fmt.Println("project        : ", p.Project)
+	fmt.Println("output         : ", p.OutputFormat)
 }
 
-func (profile Profile) ShowJson() {
+func (p Profile) ShowJson() {
 
-	jsonByte, _ := json.Marshal(profile) //转换成JSON返回的是byte[]
+	jsonByte, _ := json.Marshal(p) //转换成JSON返回的是byte[]
 	util.PrintPrettyJson(string(jsonByte))
 }
 
-func (profile Profile) GetEncryptToken() string {
+func (p Profile) GetEncryptToken() string {
 
-	plainText, _:= util.AesDecrypt(util.Base64Decode(profile.XAuthToken), util.GCM)
+	plainText, _:= util.AesDecrypt(util.Base64Decode(p.XAuthToken), util.GCM)
 	return string(plainText)
 }
 
-func (profile *Profile) setEncryptToken(token string) {
+func (p *Profile) setEncryptToken(token string) {
 
 	cryptData, _:= util.AesEncrypt([]byte(token), util.GCM)
-	profile.XAuthToken = util.Base64Encode(cryptData)
+	p.XAuthToken = util.Base64Encode(cryptData)
 }
 
-func (profile *Profile) setExpiredTime(expiredTime string) {
-	profile.ExpiresAt = expiredTime
+func (p *Profile) setExpiredTime(expiredTime string) {
+	p.ExpiresAt = expiredTime
 }
 
-func (profile *Profile) setProject(projectId string) {
-	profile.Project = projectId
+func (p *Profile) setProject(projectId string) {
+	p.Project = projectId
 }
 
-func (profile *Profile) setAuthMode(authMode AuthMode) {
-	profile.AuthMode = authMode
+func (p *Profile) setAuthMode(authMode AuthMode) {
+	p.AuthMode = authMode
 }
 
-func (profile *Profile) setRegion(regionId string) {
-	profile.Region = regionId
+func (p *Profile) setRegion(regionId string) {
+	p.Region = regionId
 }
 
-func (profile *Profile) setOutputFormat(output string) {
-	profile.OutputFormat = output
+func (p *Profile) setOutputFormat(output string) {
+	p.OutputFormat = output
 }
 
-func (profile *Profile) setEncryptStsToken(stsToken string) {
+func (p *Profile) setEncryptStsToken(stsToken string) {
 
 	cryptData, _:= util.AesEncrypt([]byte(stsToken), util.GCM)
-	profile.StsToken = util.Base64Encode(cryptData)
+	p.StsToken = util.Base64Encode(cryptData)
 }
 
-func (profile Profile) GetEncryptStsToken() string {
+func (p Profile) GetEncryptStsToken() string {
 
-	plainText, _:= util.AesDecrypt(util.Base64Decode(profile.StsToken), util.GCM)
+	plainText, _:= util.AesDecrypt(util.Base64Decode(p.StsToken), util.GCM)
 	return string(plainText)
 }
 
-func (profile Profile) GetEncryptAccessKeyId() string {
+func (p Profile) GetEncryptAccessKeyId() string {
 
-	plainText, _:= util.AesDecrypt(util.Base64Decode(profile.AccessKeyId), util.GCM)
+	plainText, _:= util.AesDecrypt(util.Base64Decode(p.AccessKeyId), util.GCM)
 	return string(plainText)
 }
 
-func (profile *Profile) setEncryptAccessKeyId(AccessKeyId string) {
+func (p *Profile) setEncryptAccessKeyId(AccessKeyId string) {
 
 	cryptData, _:= util.AesEncrypt([]byte(AccessKeyId), util.GCM)
-	profile.AccessKeyId = util.Base64Encode(cryptData)
+	p.AccessKeyId = util.Base64Encode(cryptData)
 }
 
-func (profile Profile) GetEncryptSecretAccessKey() string {
+func (p Profile) GetEncryptSecretAccessKey() string {
 
-	plainText, _:= util.AesDecrypt(util.Base64Decode(profile.SecretAccessKey), util.GCM)
+	plainText, _:= util.AesDecrypt(util.Base64Decode(p.SecretAccessKey), util.GCM)
 	return string(plainText)
 }
 
-func (profile *Profile) setEncryptSecretAccessKey(SecretAccessKey string) {
+func (p *Profile) setEncryptSecretAccessKey(SecretAccessKey string) {
 	cryptData, _:= util.AesEncrypt([]byte(SecretAccessKey), util.GCM)
-	profile.SecretAccessKey = util.Base64Encode(cryptData)
+	p.SecretAccessKey = util.Base64Encode(cryptData)
+}
+
+func (p Profile) isAKSKValid() bool {
+	if 0 == len(p.AccessKeyId) || 0 == len(p.SecretAccessKey) {
+		return false
+	}
+
+	return true
+}
+
+func (p Profile) IsValid() error {
+
+	if 0 == len(p.Region) {
+		return fmt.Errorf("region can't be empty")
+	}
+
+	if 0 == len(p.AuthMode) {
+		return fmt.Errorf("profile %s is invalid, run `hcloud configure show --profile=%s` check it", p.ProfileName, p.ProfileName)
+	}
+
+	switch p.AuthMode {
+	case AKSK:
+		if !p.isAKSKValid() {
+			return fmt.Errorf("aksk can't be empty")
+		}
+	case XAuthToken:
+		if 0 == len(p.XAuthToken) {
+			return fmt.Errorf("token can't be empty")
+		}
+	case STS_TOKEN:
+		if !p.isAKSKValid() {
+			return fmt.Errorf("aksk can't be empty")
+		}
+
+		if 0 == len(p.StsToken) {
+			return fmt.Errorf("stsToken can't be empty")
+		}
+	default:
+		return fmt.Errorf("invalid auth mode")
+	}
+
+	return nil
 }

@@ -16,7 +16,7 @@ const (
 	AKSK       AuthMode = "AKSK"
 	XAuthToken AuthMode = "token"
 	OBS_AKSK   AuthMode = "OBS_AKSK"
-	//	RsaKeyPair
+	STS_TOKEN  AuthMode = "stsToken"
 )
 var (
 	RootPath     = ""

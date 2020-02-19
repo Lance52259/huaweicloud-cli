@@ -27,5 +27,4 @@ func TestGetChineseWordCount(t *testing.T) {
 	str5 := ""
 	count = GetChineseWordCount(str5)
 	assert.Equal(t, count, 0)
-
 }

@@ -1766,6 +1766,12 @@ func processServiceCommand(serviceCmd []string) {
 		return
 	}
 
+	err = profile.IsValid()
+	if nil != err {
+		fmt.Println(err)
+		return
+	}
+
 	cliContext.profile = &profile
 
 	command.execute(cliContext)
