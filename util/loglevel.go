@@ -110,6 +110,32 @@ func GetCliName(cmd string) string {
 	return arr[len(arr) - 1]
 }
 
+func isContainSensitiveWords(key string) bool {
+	sensitiveWords := []string {"access-key", "secret-key", "X-Auth-Token", "password"}
+	for index := 0; index < len(sensitiveWords); index++ {
+		if strings.Contains(key, sensitiveWords[index]) {
+			return true
+		}
+	}
+
+	return false
+}
+
+func sensitiveWordsAnonymization(commandStr string) string {
+
+	if strings.HasPrefix(commandStr, "--") {
+		idx := strings.Index(commandStr, "=")
+		if (idx > 2) && (idx < len(commandStr) - 1) {
+			key := commandStr[2:idx]
+			if isContainSensitiveWords(key) {
+				return key + "=" + "****"
+			}
+		}
+	}
+
+	return commandStr
+}
+
 func RecordCommand(commandStr []string, result string) (err error){
 	historyPath := GetLogPath() + "history.log"
 
@@ -123,7 +149,7 @@ func RecordCommand(commandStr []string, result string) (err error){
 	str += spaceStr
 	str += GetCliName(commandStr[0]) + spaceStr
 	for i := 1; i < len(commandStr); i++ {
-		str += commandStr[i] + " "
+		str += sensitiveWordsAnonymization(commandStr[i]) + " "
 	}
 	str += spaceStr + spaceStr + spaceStr + spaceStr
 	str += result
