@@ -787,6 +787,8 @@ func Delete(paramMap map[string]string, isHelp bool) {
 		}
 	}
 
+	_ = util.RecordCommand(os.Args, "success")
+
 	fmt.Print("delete configuration profile successfully")
 }
 
