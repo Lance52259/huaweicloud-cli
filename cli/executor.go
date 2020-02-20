@@ -204,7 +204,7 @@ func iamSaveToken(response *http.Response, cliContext *Context) {
 		paramMap[config.X_AUTH_TOKEN] = response.Header[config.X_SUBJECT_TOKEN][0]
 		getTokenExpireTime(response, paramMap)
 
-		if config.IsAkskEmpty(cliContext.profile.AccessKeyId, cliContext.profile.SecretAccessKey) {
+		if cliContext.profile.IsAKSKValid() {
 			paramMap[config.MODE] = string(config.XAuthToken)
 		}
 		err := config.Set(paramMap, false)
@@ -867,7 +867,6 @@ func checkAndSetParamValue(upItem map[string]interface{}, paramKey, paramValue s
 	case string(OBJECT):
 		upItem[paramKey] = getObjectParamValue(paramValue)
 	default:
-		fmt.Println("unknown param type")
 		return fmt.Errorf("unknown param type %s, param : %s", innerParam.ParamType, paramKey)
 	}
 
@@ -982,27 +981,34 @@ func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[st
 
 func buildRequestBody(cliContext *Context, cliRequest *CLIRequest) (err error) {
 
+	if nil != cliContext.jsonInput {
+		if jsonBody, ok := cliContext.jsonInput["body"].(map[string]interface{}); ok {
+			cliRequest.Body, err = util.ConvertMapToJsonStr(jsonBody)
+			if err != nil {
+				return fmt.Errorf("parse json input failed, check your file")
+			}
+		}
+
+		return
+	}
+
 	requestBody, err := getRequestTemplateBody(cliContext.command.definition)
 	if nil != err {
-		fmt.Println("get template body failed", cliContext.command.service, cliContext.command.operation)
-		return err
+		return fmt.Errorf("parse body template failed")
 	}
 
 	if nil == requestBody {
-		//fmt.Println("command has no body", command.product, command.operation)
 		return
 	}
 
 	cliRequest.Bodymap, err = buildBody(cliContext.bodyParams, requestBody)
 	if nil != err {
-		fmt.Println("build body failed", err)
-		return
+		return err
 	}
 
 	cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.Bodymap["body"].(map[string]interface{}))
 	if err != nil {
-		fmt.Println("get body failed", err)
-		return
+		return fmt.Errorf("parse body str failed")
 	}
 
 	/*
@@ -1149,10 +1155,20 @@ func buildPath(cliContext *Context, cliRequest *CLIRequest) error {
 func buildQuery(cliContext *Context, cliRequest *CLIRequest) {
 
 	var queryStr string
-	for index := 0; index < len(cliContext.queryParams); index++ {
-		param := cliContext.queryParams[index]
-		paramKey, paramValue := getParamDetail(param)
-		queryStr += "&" + paramKey + "=" + paramValue
+	if nil != cliContext.jsonInput {
+		queryInput := cliContext.jsonInput["query"]
+		if nil != queryInput {
+			queryParam := queryInput.(map[string]interface{})
+			for queryKey, queryValue := range queryParam {
+				queryStr += "&" + queryKey + "=" + queryValue.(string)
+			}
+		}
+	} else {
+		for index := 0; index < len(cliContext.queryParams); index++ {
+			param := cliContext.queryParams[index]
+			paramKey, paramValue := getParamDetail(param)
+			queryStr += "&" + paramKey + "=" + paramValue
+		}
 	}
 
 	if 0 == len(queryStr) {
@@ -1211,100 +1227,50 @@ func buildFormData(cliContext *Context, cliRequest *CLIRequest) (err error) {
 	return
 }
 
+func getRequestHeader(cliContext *Context, cliRequest *CLIRequest) {
+
+	if nil != cliContext.jsonInput {
+		headerInput := cliContext.jsonInput["header"]
+		if nil != headerInput {
+			headerParam := headerInput.(map[string]interface{})
+			for headerKey, headerValue := range headerParam {
+				//transformParam
+				cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix + headerKey + "=" + headerValue.(string))
+			}
+		}
+	} else {
+		cliRequest.Headers = cliContext.headerParams
+	}
+}
+
 func buildRequest(cliContext *Context, cliRequest *CLIRequest) (err error) {
 
-	/* build host */
 	err = buildHost(cliContext, cliRequest)
 	if nil != err {
 		return
 	}
 
-	/* build path */
 	err = buildPath(cliContext, cliRequest)
 	if nil != err {
 		return
 	}
 
-	/* build query */
 	buildQuery(cliContext, cliRequest)
 
-	/* build body */
 	err = buildRequestBody(cliContext, cliRequest)
 	if nil != err {
 		return
 	}
 
-	/* build formData */
 	err = buildFormData(cliContext, cliRequest)
 	if nil != err {
 		return
 	}
 
-	/* set default scheme */
+	getRequestHeader(cliContext, cliRequest)
+
 	cliRequest.Scheme = "https"
 
-	/* build header */
-	cliRequest.Headers = cliContext.headerParams
-
-	/* get auth mode */
-	cliRequest.AuthMode = getAuthMode(cliContext)
-
-	return
-}
-
-func buildQueryByJsonInput(cliContext *Context, cliRequest *CLIRequest) {
-
-	var queryStr string
-	queryInput := cliContext.jsonInput["query"]
-	if nil != queryInput {
-		queryParam := queryInput.(map[string]interface{})
-		for queryKey, queryValue := range queryParam {
-
-			queryStr += "&" + queryKey + "=" + queryValue.(string)
-		}
-	}
-
-	if 0 == len(queryStr) {
-		//fmt.Println("query is empty")
-		return
-	}
-
-	cliRequest.Query = "?" + queryStr[1:]
-}
-
-func buildRequestByJsonInput(cliContext *Context, cliRequest *CLIRequest) (err error) {
-
-	/* build host */
-	err = buildHost(cliContext, cliRequest)
-	if nil != err {
-		return
-	}
-
-	/* build path */
-	err = buildPath(cliContext, cliRequest)
-	if nil != err {
-		return
-	}
-
-	/* build query */
-	buildQueryByJsonInput(cliContext, cliRequest)
-
-
-	if jsonBody, ok := cliContext.jsonInput["body"].(map[string]interface{}); ok {
-		cliRequest.Body, err = util.ConvertMapToJsonStr(jsonBody)
-		if err != nil {
-			fmt.Println("get body failed", err)
-			return
-		}
-	}
-
-    /* set default scheme */
-	cliRequest.Scheme = "https"
-
-	/* build header */
-	cliRequest.Headers = cliContext.headerParams
-
-	/* get auth mode */
 	cliRequest.AuthMode = getAuthMode(cliContext)
 
 	return
@@ -1316,11 +1282,7 @@ func constructCLIRequest(cliContext *Context) (CLIRequest, error) {
 	var err error
 	cliRequest = cliContext.command.definition.Request
 
-	if nil != cliContext.jsonInput {
-		err = buildRequestByJsonInput(cliContext, &cliRequest)
-	} else {
-		err = buildRequest(cliContext, &cliRequest)
-	}
+	err = buildRequest(cliContext, &cliRequest)
 
 	return cliRequest, err
 }

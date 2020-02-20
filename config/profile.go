@@ -116,7 +116,7 @@ func (p *Profile) setEncryptSecretAccessKey(SecretAccessKey string) {
 	p.SecretAccessKey = util.Base64Encode(cryptData)
 }
 
-func (p Profile) isAKSKValid() bool {
+func (p Profile) IsAKSKValid() bool {
 	if 0 == len(p.AccessKeyId) || 0 == len(p.SecretAccessKey) {
 		return false
 	}
@@ -136,7 +136,7 @@ func (p Profile) IsValid() error {
 
 	switch p.AuthMode {
 	case AKSK:
-		if !p.isAKSKValid() {
+		if !p.IsAKSKValid() {
 			return fmt.Errorf("aksk can't be empty")
 		}
 	case XAuthToken:
@@ -144,7 +144,7 @@ func (p Profile) IsValid() error {
 			return fmt.Errorf("token can't be empty")
 		}
 	case STS_TOKEN:
-		if !p.isAKSKValid() {
+		if !p.IsAKSKValid() {
 			return fmt.Errorf("aksk can't be empty")
 		}
 

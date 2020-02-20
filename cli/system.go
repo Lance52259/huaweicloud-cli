@@ -10,57 +10,6 @@ import (
 	"strings"
 )
 
-type CmdType string
-
-const (
-	SYSTEM CmdType = "SYSTEM"
-	SERVICE CmdType = "SERVICE"
-)
-
-
-type ParamPosition string
-
-const (
-	PATH      ParamPosition = "path"
-	QUERY     ParamPosition = "query"
-	BODY      ParamPosition = "body"
-	HEADER    ParamPosition = "header"
-	OPTION    ParamPosition = "option"
-	FORM_DATA ParamPosition = "formData"
-	OTHER     ParamPosition = "OTHER"
-)
-
-type ParamType string
-
-const (
-	STRING  ParamType  = "string"
-	INTEGER ParamType  = "integer"
-	BOOLEAN ParamType  = "boolean"
-	ARRAY   ParamType  = "array"
-	OBJECT  ParamType  = "object"
-	FILE    ParamType  = "file"
-)
-
-const (
-
-	UseLocalMeta = false /* 是否使用本地元数据，默认使用本地元数据用作调试用，版本发布将元数据打包到exe中，需要将值置为 false */
-)
-
-var OptionsLib = []string{
-	"region",
-	"project",
-	"user",
-	"debug",
-	"output",
-	"profile",
-	"help",
-	"mode",
-	"jsonInput",
-}
-
-var ParamsLib = make([]InnerParam, 100)
-
-
 func SetCliLogFormat() {
 	log.SetFlags(log.LstdFlags | log.Lshortfile)
 }

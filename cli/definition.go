@@ -88,8 +88,6 @@ type apiDefinition struct {
 	Output *outputDefinition   `yaml:"output"`
 }
 
-const MAX_WAIT_LOOP = 60 // 5 * 60,  300 seconds, almost 5 minutes.
-
 const (
 	helpParam = "--help"
 	OBS_SERVER = "obs"
@@ -102,8 +100,53 @@ const (
 	AUTHORIZATION  = "authorization"
 	DATE           = "date"
 	CONTENT_TYPE   = "content-type"
+
+	MAX_WAIT_LOOP = 60   /* 5 * 60,  300 seconds, almost 5 minutes */
+	UseLocalMeta = true /* 是否使用本地元数据，默认使用本地元数据用作调试用，版本发布将元数据打包到exe中，需要将值置为 false */
 )
 
-var NormalGlobalService = []string{CDN_SERVER}
+type CmdType string
+const (
+	SYSTEM CmdType = "SYSTEM"
+	SERVICE CmdType = "SERVICE"
+)
 
-var SpecialGlobalService = []string{IAM_SERVER}
+
+type ParamPosition string
+const (
+	PATH      ParamPosition = "path"
+	QUERY     ParamPosition = "query"
+	BODY      ParamPosition = "body"
+	HEADER    ParamPosition = "header"
+	OPTION    ParamPosition = "option"
+	FORM_DATA ParamPosition = "formData"
+	OTHER     ParamPosition = "OTHER"
+)
+
+type ParamType string
+const (
+	STRING  ParamType  = "string"
+	INTEGER ParamType  = "integer"
+	BOOLEAN ParamType  = "boolean"
+	ARRAY   ParamType  = "array"
+	OBJECT  ParamType  = "object"
+	FILE    ParamType  = "file"
+)
+
+var OptionsLib = []string{
+	"region",
+	"project",
+	"user",
+	"debug",
+	"output",
+	"profile",
+	"help",
+	"mode",
+	"jsonInput",
+}
+
+var (
+	ParamsLib = make([]InnerParam, 100)
+	NormalGlobalService = []string{CDN_SERVER}
+	SpecialGlobalService = []string{IAM_SERVER}
+)
