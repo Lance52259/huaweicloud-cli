@@ -184,7 +184,7 @@ func PrintPrettyJson(input string) {
 		return
 	}
 
-	fmt.Println(string(prettyJson.Bytes()))
+	fmt.Println(prettyJson.String())
 }
 
 /*
@@ -207,7 +207,7 @@ func ConvertXMLtoJson(xmlStr string) (string, error){
 func Render(source string, context interface{}) string {
 
 	var err error
-	for i := 0; i < 5 && strings.Index(source, "{{") > -1; i++ {
+	for i := 0; i < 5 && strings.Contains(source, "{{"); i++ {
 		source, err = raymond.Render(source, context)
 		if err != nil {
 			log.Fatal("Render request failed: ", err)

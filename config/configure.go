@@ -32,8 +32,6 @@ const (
 	DESCRIPTION = "Description"
 	PARAMS = "Params"
 	STSTOKEN = "stsToken"
-	equal = "="
-	VALUE = "<value>"
 )
 
 var (
@@ -434,9 +432,8 @@ func getAndPrintDefaultValue (profile Profile, key string) string {
 
 func dealInitInput(profile Profile, paramMap map[string]string, key string) error {
 	var inputStr string
-	var value string
 
-	value = getAndPrintDefaultValue(profile, key)
+	value := getAndPrintDefaultValue(profile, key)
 
 	fmt.Scanln(&inputStr)
 	if NullString != inputStr {
@@ -454,11 +451,7 @@ func agreeCheck() bool {
 	ShowStatement()
 	var input string
 	_, _ = fmt.Scanln(&input)
-	if "yes" == input {
-		return true
-	}
-
-	return false
+	return "yes" == input
 }
 
 func InteractiveInitConfig(isHelp bool) {

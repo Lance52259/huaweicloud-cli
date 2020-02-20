@@ -156,12 +156,14 @@ func upgrade(newVersion string, cliName string) {
 	}()
 
 	err = ioutil.WriteFile(fileName, body, 0644)
-	if "zip" == typeStr {
-		err = decompressZipFile(fileName, cliName)
-	} else if "tgz" == typeStr {
-		err = decompressGzipFile(fileName, cliName)
-	} else {
-		err = fmt.Errorf("unsupport format")
+	if nil == err {
+		if "zip" == typeStr {
+			err = decompressZipFile(fileName, cliName)
+		} else if "tgz" == typeStr {
+			err = decompressGzipFile(fileName, cliName)
+		} else {
+			err = fmt.Errorf("unsupport format")
+		}
 	}
 
 	/* 删除压缩包 */
@@ -257,5 +259,5 @@ func checkUpdate(cmd []string) {
 	} else {
 		fmt.Println("this is the latest version, no need update")
 	}
-	return
+
 }

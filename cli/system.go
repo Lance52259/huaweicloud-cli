@@ -25,11 +25,7 @@ func IsSingleSystemCommand(command string) bool {
 
 func  IsMultiLevelSystemCommand(command string) bool {
 
-	if "configure" == command {
-		return true
-	}
-
-	return false
+	return "configure" == command
 }
 
 func IsSystemCommand(command string) bool {

@@ -44,7 +44,7 @@ func loginHelp(operation string) {
 	params = append(params, paramInfo)
 	paramInfo = config.ParamPrefix + "region" + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + "region id"
 	params = append(params, paramInfo)
-	paramInfo = config.ParamPrefix + "project" + "\n" + fourSpace + "optional" + fourSpace + "string" + fourSpace + "project id"
+	paramInfo = config.ParamPrefix + config.PROJECT + "\n" + fourSpace + "optional" + fourSpace + "string" + fourSpace + "project id"
 	params = append(params, paramInfo)
 
 	fmt.Println(config.PARAMS)
@@ -54,11 +54,11 @@ func loginHelp(operation string) {
 }
 
 func isContainProject(command []string) bool {
-    var inputSlice []string
+    inputSlice := command[3:]
 
-    inputSlice = command[3:]
     for index := 0; index < len(inputSlice); index++ {
-    	if strings.Contains(inputSlice[index], "--project-id=") {
+    	project := config.ParamPrefix + config.PROJECT + "="
+    	if strings.Contains(inputSlice[index], project) {
     		return true
 		}
 	}
@@ -77,7 +77,7 @@ func buildLoginKeyMap(paramMap map[string]string) {
 	paramMap["domain"] = "auth.identity.password.user.domain.name"
 	paramMap[SCOPE_DOMAIN] = "auth.scope.domain.name"
 	paramMap["region"] = "region"
-	paramMap["project-id"] = "auth.scope.project.id"
+	paramMap[config.PROJECT] = "auth.scope.project.id"
 }
 
 func isDomainToken(isProject bool, key string, paramMap map[string]string) bool {
@@ -85,8 +85,32 @@ func isDomainToken(isProject bool, key string, paramMap map[string]string) bool 
 	return !isProject && "domain" == key  && config.IsKeyEmpty(paramMap, SCOPE_DOMAIN)
 }
 
+func checkLoginParam(key string, paramMap map[string]string) error {
+	if 0 == len(key) {
+		return fmt.Errorf("param error")
+	}
+
+	loginParam := []string {"username", "password", "domain", "region", config.PROJECT}
+	isValidKey := false
+	for index := 0; index < len(loginParam); index++ {
+		if key == loginParam[index] {
+			isValidKey = true
+			break
+		}
+	}
+
+	if !isValidKey {
+		return fmt.Errorf(key + " is invalid param")
+	}
+
+	if config.IsKeyEmpty(paramMap, key) {
+		return fmt.Errorf(key + " must input")
+	}
+
+	return nil
+}
+
 func dealLoginInput(command []string) []string {
-	var inputSlice []string
 	var paramSlice []string
 	paramMap := make(map[string]string)
 	equation := "="
@@ -98,16 +122,17 @@ func dealLoginInput(command []string) []string {
 	paramSlice = append(paramSlice, str)
 	//str = config.ParamPrefix + "Content-Type" + equation + "application/json"
 	//paramSlice = append(paramSlice, str)
-
-	inputSlice = command[2:]
+	inputSlice := command[2:]
 	buildLoginKeyMap(paramMap)
 	isProject := isContainProject(command)
 	for index := 0; index < len(inputSlice); index++ {
 		key, value := getParamDetail(inputSlice[index])
-		if config.IsKeyEmpty(paramMap, key) {
-			fmt.Println(key + "must input")
-			return nil
+        err := checkLoginParam(key, paramMap)
+        if nil != err {
+        	fmt.Println(err)
+        	return nil
 		}
+
 		paramSlice = append(paramSlice, buildLoginParamSlice(paramMap[key],value))
 		if isDomainToken(isProject, key, paramMap) {
 			paramSlice = append(paramSlice, buildLoginParamSlice(paramMap[SCOPE_DOMAIN],value))
@@ -207,7 +232,7 @@ func dealLoginCommand(commandStr []string, ctx *Context) (response *http.Respons
 }
 
 func login(loginParams []string) {
-	if IsHelp(loginParams) {
+	if IsHelp(loginParams) || 3 > len(loginParams) {
 		loginHelp(loginParams[1])
 		return
 	}
@@ -228,6 +253,4 @@ func login(loginParams []string) {
 	if isSuccess(response.StatusCode) {
 		iamSaveToken(response, ctx)
 	}
-
-	return
 }

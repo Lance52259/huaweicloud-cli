@@ -186,7 +186,9 @@ func getTokenExpireTime (response *http.Response, paramMap map[string]string) er
 	}
 
 	if token, ok := bodyMap["token"].(map[string]interface{}); ok {
-		paramMap["expires_at"] = token["expires_at"].(string)
+		if expireTime, isExist := token["expires_at"].(string); isExist {
+			paramMap["expires_at"] = expireTime
+		}
 	}
 
 	return nil
@@ -202,12 +204,17 @@ func iamSaveToken(response *http.Response, cliContext *Context) {
 		}
 		paramMap[config.PROFILE] = profileName
 		paramMap[config.X_AUTH_TOKEN] = response.Header[config.X_SUBJECT_TOKEN][0]
-		getTokenExpireTime(response, paramMap)
+		err := getTokenExpireTime(response, paramMap)
+		if nil != err {
+			fmt.Println(err)
+			return
+		}
 
 		if cliContext.profile.IsAKSKValid() {
 			paramMap[config.MODE] = string(config.XAuthToken)
 		}
-		err := config.Set(paramMap, false)
+
+		err = config.Set(paramMap, false)
 		if nil != err {
 			fmt.Println(err)
 			return
@@ -219,7 +226,7 @@ func iamSaveToken(response *http.Response, cliContext *Context) {
 	}
 }
 
-func checkServiceCommand(commandStr []string) (err error) {
+func checkServiceCommand(commandStr []string) error {
 
 	service := commandStr[1]
 	if isParam(service) {
@@ -264,7 +271,6 @@ func initIamOperation(command *Command) {
 		command.HandleAfterRequest = iamSaveToken
 	}
 
-	return
 }
 
 //func obsReadFile(command *Command, cliRequest *config.CLIRequest) {
@@ -307,8 +313,6 @@ func initObsOperation(command *Command) {
 	} else if "PutObject" == command.operation {
 		//command.HandleBeforeRequest = obsReadFile
 	}
-
-	return
 }
 
 func constructCommand(commandStr []string) (command Command, err error) {
@@ -468,7 +472,6 @@ func doConfigureCmd(cmdStr []string) {
 		config.ConfigureHelp()
 	}
 
-	return
 }
 
 func processMultiLevelSystemCommand(multiLevelCmd []string) {
@@ -545,7 +548,6 @@ func checkRequiredParam(inputParams []string) error {
 
 		/* project id in profile */
 		if isInParamWhitelist(requireParam.ParamName) {
-			isMissRequire = false
 			continue
 		}
 
