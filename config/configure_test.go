@@ -1,0 +1,188 @@
+package config
+
+import (
+	"github.com/stretchr/testify/assert"
+	"testing"
+)
+
+func TestCreateConfiguration(t *testing.T) {
+	profileName := "default"
+	configuration := Configuration {
+		CurrentProfile: profileName,
+		Profiles:      []Profile {
+			CreateProfile(profileName),
+		},
+	}
+
+	config := CreateConfiguration()
+	assert.Equal(t, config, configuration)
+
+
+	deleteConfiguration()
+}
+
+func Test_getConfiguration(t *testing.T) {
+	config, err := getConfiguration()
+	assert.NotNilf(t, err, "error message %s", err)
+	assert.Equal(t, config, Configuration{})
+}
+
+func TestConfiguration_getProfile(t *testing.T) {
+	profileName := "default"
+
+	defaultProfile := Profile {
+		ProfileName:     profileName,
+	}
+
+	configuration := &Configuration{
+		CurrentProfile: profileName,
+		Profiles:      []Profile {
+			defaultProfile,
+		},
+	}
+
+	p, bool := configuration.getProfile(profileName)
+	assert.Equal(t, bool, true)
+	assert.Equal(t, p, defaultProfile)
+
+	p, bool = configuration.getProfile("test")
+	assert.Equal(t, bool, false)
+	assert.Equal(t, p, Profile{})
+}
+
+func getProfileAndParamMap(profileName string, accessKey string, secretKey string) (Profile, map[string]string) {
+	paramMap := make(map[string]string)
+	paramMap["profile"] = profileName
+	paramMap["access-key"] = accessKey
+	paramMap["secret-key"] = secretKey
+
+	p := Profile {
+		ProfileName:     profileName,
+		AuthMode:        "AKSK",
+		AccessKeyId:     accessKey,
+		SecretAccessKey: secretKey,
+		StsToken:        "",
+		XAuthToken:      "",
+		ExpiresAt:       "",
+		Region:          "",
+		Project:         "",
+		Language:        "",
+		OutputFormat:    "json",
+		config:          nil,
+	}
+
+	p.setEncryptAccessKeyId(p.AccessKeyId)
+	p.setEncryptSecretAccessKey(p.SecretAccessKey)
+
+	return p, paramMap
+}
+
+func TestNormalInit(t *testing.T) {
+	profileName := "default"
+	accessKey := "1"
+	secretKey := "2"
+	defaultProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
+	defaultProfile.Region = "cn-north-1"
+	defaultProfile.Language = "cn"
+
+	configuration := Configuration {
+		CurrentProfile: profileName,
+		Profiles:      []Profile {
+			defaultProfile,
+		},
+	}
+
+
+	/* 初始化一个含有default profile的configuration */
+	NormalInit(paramMap)
+
+	config, err := getConfiguration()
+	assert.Equal(t, err, nil)
+	assert.Equal(t, config, configuration)
+
+	p, bool := configuration.getProfile(profileName)
+	assert.Equal(t, bool, true)
+	assert.Equal(t, p, defaultProfile)
+
+
+	deleteConfiguration()
+}
+
+func TestSet(t *testing.T) {
+	profileName := "default"
+	accessKey := "1"
+	secretKey := "2"
+	defaultProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
+	defaultProfile.Region = "cn-north-1"
+	defaultProfile.Language = "cn"
+
+	configuration := Configuration {
+		CurrentProfile: profileName,
+		Profiles:      []Profile {
+			defaultProfile,
+		},
+	}
+
+	/* 创建一个含有default profile的configuration */
+	Set(paramMap, false)
+	config, err := getConfiguration()
+	assert.Equal(t, err, nil)
+	assert.Equal(t, config, configuration)
+
+
+	/* 新增一个test profile */
+	profileName = "test"
+	testProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
+	configuration = Configuration {
+		CurrentProfile: "default",
+		Profiles:      []Profile {
+			defaultProfile,
+			testProfile,
+		},
+	}
+
+	Set(paramMap, false)
+	config, err = getConfiguration()
+	assert.Equal(t, err, nil)
+	assert.Equal(t, config, configuration)
+
+
+	deleteConfiguration()
+}
+
+func TestDelete(t *testing.T) {
+	profileName := "default"
+	accessKey := "1"
+	secretKey := "2"
+	defaultProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
+	defaultProfile.Region = "cn-north-1"
+	defaultProfile.Language = "cn"
+
+
+	/* 创建只有一个default profile的configuration，然后删除default profile,再判断configuration是否删除 */
+	Set(paramMap, false)
+	deleteMap := make(map[string]string)
+	deleteMap[PROFILE] = profileName
+	Delete(deleteMap, false)
+	config, err := getConfiguration()
+	assert.NotNilf(t, err, "error message %s", err)
+	assert.Equal(t, config, Configuration{})
+
+
+	/* 创建一个包含default profile的configuration, 然后新增一个test profile, 删除default profile，判断configuration是否存在test profile,并且CurrentProfile修改为test */
+	Set(paramMap, false)
+	testProfile, paramMap := getProfileAndParamMap("test", accessKey, secretKey)
+	Set(paramMap, false)
+	Delete(deleteMap, false)
+	config, err = getConfiguration()
+	assert.Equal(t, err, nil)
+	configuration := Configuration {
+		CurrentProfile: "test",
+		Profiles:      []Profile {
+			testProfile,
+		},
+	}
+	assert.Equal(t, config, configuration)
+
+	deleteConfiguration()
+}

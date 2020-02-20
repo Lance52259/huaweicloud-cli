@@ -343,7 +343,7 @@ func getConfiguration() (Configuration, error) {
 
 	configBytes, err := ioutil.ReadFile(configPath)
 	if err != nil {
-		return configuration, fmt.Errorf("reading config %s", configPath)
+		return configuration, err
 	}
 
 	err = json.Unmarshal(configBytes, &configuration)
