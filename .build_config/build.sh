@@ -5,8 +5,9 @@ export GO111MODULE=off
 echo "GOROOT======"$GOROOT
 echo "WORK_SPACE======"$WORK_SPACE
 echo "GOPATH======"$GOPATH
-mkdir -p $GOROOT/src
-cp -rf golib/* $GOROOT/src
+mkdir -p gopath/src
+export GOPATH=gopath/src
+cp -rf golib/* $GOPATH/src
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
 ls -l
 echo ${WORK_SPACE}
