@@ -70,14 +70,19 @@ func decompressZipFile(fileName string, file string) error {
 	if nil != err {
 		return err
 	}
-	defer reader.Close()
+
+	defer func() {
+		err := reader.Close()
+		if nil != err{
+			fmt.Println(err.Error())
+		}
+	}()
 
 	err = getNewCliFileFromZip(reader, file, fileMode)
 	if nil != err {
 		return err
 	}
 
-	reader.Close()
 	return nil
 }
 

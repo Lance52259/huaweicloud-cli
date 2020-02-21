@@ -214,7 +214,7 @@ func iamSaveToken(response *http.Response, cliContext *Context) {
 			paramMap[config.MODE] = string(config.XAuthToken)
 		}
 
-		err = config.Set(paramMap, false)
+		err = config.Set(paramMap)
 		if nil != err {
 			fmt.Println(err)
 			return
