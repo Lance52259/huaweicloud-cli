@@ -138,22 +138,11 @@ func upgrade(newVersion string, cliName string) {
 	fileName := "huaweicloud-cli-" + systemStr + "-" + "latest" + "-" + runtime.GOARCH + config.Separator + typeStr
 	url := "https://" + bucketName + config.Separator + "obs" + config.Separator + region + config.Separator + "myhuaweicloud.com/" + fileName
 
-	response, err := restInvokeApi(url, "GET", contentType)
+	body, err := sendUpdateRequest(url, contentType)
 	if nil != err {
 		fmt.Println(err.Error())
 		return
 	}
-
-	body, err := ioutil.ReadAll(response.Body)
-	if err != nil {
-		panic("read response err")
-	}
-
-	defer func() {
-		if nil != response {
-			_ = response.Body.Close()
-		}
-	}()
 
 	err = ioutil.WriteFile(fileName, body, 0644)
 	if nil == err {
@@ -188,23 +177,17 @@ func isNeedUpdate(currentVersion string, remoteVersion string) bool {
 	return false
 }
 
-func getRemoteVersion() (version string, err error) {
-	/* 这里使用的是奥丁上的cli桶，发布时这里需要修改为现网申请的桶 */
-	bucketName := "cli"
-	region := "br-iaas-odin1"
-	fileName := "version.txt"
-	url := "https://" + bucketName + config.Separator + "obs" + config.Separator + region + config.Separator + "myhuaweicloud.com/" + fileName
-	method := "GET"
-	contentType := "application/text"
-	response, err := restInvokeApi(url, method, contentType)
+func sendUpdateRequest(url string, contentType string) ([]byte, error) {
+	response, err := restInvokeApi(url, "GET", contentType)
 	if nil != err {
 		fmt.Println(err.Error())
-		return
+		return nil, err
 	}
 
 	body, err := ioutil.ReadAll(response.Body)
 	if err != nil {
 		panic("read response err")
+		return nil, err
 	}
 
 	defer func() {
@@ -214,9 +197,25 @@ func getRemoteVersion() (version string, err error) {
 	}()
 
 	if !isSuccess(response.StatusCode) {
-                util.LogError(string(body))
+		util.LogError(string(body))
 		fmt.Println(response.StatusCode)
-		return
+		return nil, fmt.Errorf("send update request failed")
+	}
+
+    return body, nil
+}
+
+func getRemoteVersion() (version string, err error) {
+	/* 这里使用的是奥丁上的cli桶，发布时这里需要修改为现网申请的桶 */
+	bucketName := "cli"
+	region := "br-iaas-odin1"
+	fileName := "version.txt"
+	url := "https://" + bucketName + config.Separator + "obs" + config.Separator + region + config.Separator + "myhuaweicloud.com/" + fileName
+	contentType := "application/text"
+
+	body, err := sendUpdateRequest(url, contentType)
+	if nil != err {
+		return "", err
 	}
 
 	resultArr := strings.Split(string(body), "\n")

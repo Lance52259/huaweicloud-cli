@@ -77,20 +77,29 @@ func getProfileAndParamMap(profileName string, accessKey string, secretKey strin
 	return p, paramMap
 }
 
-func TestNormalInit(t *testing.T) {
-	profileName := "default"
-	accessKey := "1"
-	secretKey := "2"
+func getProfileWithParam(profileName string, accessKey string, secretKey string) (Profile, map[string]string) {
 	defaultProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
 	defaultProfile.Region = "cn-north-1"
 	defaultProfile.Language = "cn"
 
-	configuration := Configuration {
+	return defaultProfile, paramMap
+}
+
+func getConfigurationWithProfile(profileName string, p Profile) Configuration {
+	return Configuration {
 		CurrentProfile: profileName,
 		Profiles:      []Profile {
-			defaultProfile,
+			p,
 		},
 	}
+}
+
+func TestNormalInit(t *testing.T) {
+	profileName := "default"
+	accessKey := "1"
+	secretKey := "2"
+	defaultProfile, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
+	configuration := getConfigurationWithProfile(profileName, defaultProfile)
 
 
 	/* 初始化一个含有default profile的configuration */
@@ -112,16 +121,8 @@ func TestSet(t *testing.T) {
 	profileName := "default"
 	accessKey := "1"
 	secretKey := "2"
-	defaultProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
-	defaultProfile.Region = "cn-north-1"
-	defaultProfile.Language = "cn"
-
-	configuration := Configuration {
-		CurrentProfile: profileName,
-		Profiles:      []Profile {
-			defaultProfile,
-		},
-	}
+	defaultProfile, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
+	configuration := getConfigurationWithProfile(profileName, defaultProfile)
 
 	/* 创建一个含有default profile的configuration */
 	err := Set(paramMap, false)
