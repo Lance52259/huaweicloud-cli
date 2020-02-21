@@ -13,6 +13,14 @@ const (
 	SCOPE_DOMAIN = "scope_domain"
 )
 
+var loginParam = []InnerParam {
+	{ParamName: "username", Required: true, ParamType: "string", Usage: "user name"},
+    {ParamName: "password", Required: true, ParamType: "string", Usage: "user password"},
+    {ParamName: "domain", Required: true, ParamType: "string", Usage: "domain id"},
+    {ParamName: "region", Required: true, ParamType: "string", Usage: "region id"},
+    {ParamName: config.PROJECT, Required: false, ParamType: "string", Usage: "project id"},
+}
+
 func isTokenExpired(s string) bool {
 	if 0 != len(s) {
 		t, err := time.Parse(time.RFC3339, s)
@@ -34,22 +42,10 @@ func loginHelp(operation string) {
 	fmt.Println(config.SpaceStr + "Use for user login.")
 	fmt.Println()
 
-	var params []string
-	fourSpace := config.SpaceStr + config.SpaceStr
-	paramInfo := config.ParamPrefix + "username" + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + "user name"
-	params = append(params, paramInfo)
-	paramInfo = config.ParamPrefix + "password" + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + "user password"
-	params = append(params, paramInfo)
-	paramInfo = config.ParamPrefix + "domain" + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + "domain id"
-	params = append(params, paramInfo)
-	paramInfo = config.ParamPrefix + "region" + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + "region id"
-	params = append(params, paramInfo)
-	paramInfo = config.ParamPrefix + config.PROJECT + "\n" + fourSpace + "optional" + fourSpace + "string" + fourSpace + "project id"
-	params = append(params, paramInfo)
-
 	fmt.Println(config.PARAMS)
-	for i := 0; i < len(params); i++ {
-		fmt.Println(config.SpaceStr + params[i])
+	param := loginParam
+	for index :=0; index < len(param); index ++ {
+		fmt.Println(config.SpaceStr + getParamHelpInfo(param[index]))
 	}
 }
 
@@ -66,7 +62,7 @@ func isContainProject(command []string) bool {
 	return false
 }
 
-func buildLoginParamSlice(key string, value string) string {
+func getParamByFormat(key string, value string) string {
 	return config.ParamPrefix + key + "=" + value
 }
 
@@ -82,7 +78,7 @@ func buildLoginKeyMap(paramMap map[string]string) {
 
 func isDomainToken(isProject bool, key string, paramMap map[string]string) bool {
 
-	return !isProject && "domain" == key  && config.IsKeyEmpty(paramMap, SCOPE_DOMAIN)
+	return !isProject && "domain" == key && config.IsKeyEmpty(paramMap, SCOPE_DOMAIN)
 }
 
 func checkLoginParam(key string, paramMap map[string]string) error {
@@ -90,10 +86,10 @@ func checkLoginParam(key string, paramMap map[string]string) error {
 		return fmt.Errorf("param error")
 	}
 
-	loginParam := []string {"username", "password", "domain", "region", config.PROJECT}
+	param := loginParam
 	isValidKey := false
-	for index := 0; index < len(loginParam); index++ {
-		if key == loginParam[index] {
+	for index := 0; index < len(param); index++ {
+		if key == param[index].ParamName {
 			isValidKey = true
 			break
 		}
@@ -110,33 +106,42 @@ func checkLoginParam(key string, paramMap map[string]string) error {
 	return nil
 }
 
-func dealLoginInput(command []string) []string {
-	var paramSlice []string
+func replaceParam(input []string, paramSlice []string) ([]string, error){
 	paramMap := make(map[string]string)
+	inputSlice := input[2:]
+
+
+	buildLoginKeyMap(paramMap)
+	isProject := isContainProject(input)
+	for index := 0; index < len(inputSlice); index++ {
+		key, value := getParamDetail(inputSlice[index])
+		err := checkLoginParam(key, paramMap)
+		if nil != err {
+			return nil, err
+		}
+
+		paramSlice = append(paramSlice, getParamByFormat(paramMap[key],value))
+		if isDomainToken(isProject, key, paramMap) {
+			paramSlice = append(paramSlice, getParamByFormat(paramMap[SCOPE_DOMAIN],value))
+		}
+	}
+
+	return paramSlice, nil
+}
+
+func buildLoginParam(input []string) []string {
+	var paramSlice []string
+	var err error
 	equation := "="
 
-	paramSlice = append(paramSlice, command[0])
+	paramSlice = append(paramSlice, input[0])
 	paramSlice = append(paramSlice, "iam")
 	paramSlice = append(paramSlice, "CreateUserToken")
 	str := config.ParamPrefix + "auth.identity.methods" + equation + "password"
 	paramSlice = append(paramSlice, str)
-	//str = config.ParamPrefix + "Content-Type" + equation + "application/json"
-	//paramSlice = append(paramSlice, str)
-	inputSlice := command[2:]
-	buildLoginKeyMap(paramMap)
-	isProject := isContainProject(command)
-	for index := 0; index < len(inputSlice); index++ {
-		key, value := getParamDetail(inputSlice[index])
-        err := checkLoginParam(key, paramMap)
-        if nil != err {
-        	fmt.Println(err)
-        	return nil
-		}
-
-		paramSlice = append(paramSlice, buildLoginParamSlice(paramMap[key],value))
-		if isDomainToken(isProject, key, paramMap) {
-			paramSlice = append(paramSlice, buildLoginParamSlice(paramMap[SCOPE_DOMAIN],value))
-		}
+	paramSlice, err = replaceParam(input, paramSlice)
+	if nil != err {
+		return nil
 	}
 
 	return paramSlice
@@ -176,7 +181,7 @@ func makeLoginRequest(ctx *Context) (*http.Request, string, error) {
 	return request, url, nil
 }
 
-func getLoginParam(commandStr []string) (command Command, err error) {
+func getLoginTemplate(commandStr []string) (command Command, err error) {
 	/* construct command */
 	command.service = commandStr[1]
 	command.operation = commandStr[2]
@@ -191,66 +196,70 @@ func getLoginParam(commandStr []string) (command Command, err error) {
 	return
 }
 
-func dealLoginCommand(commandStr []string, ctx *Context) (response *http.Response, err error) {
-    var configuration config.Configuration
-    var profile config.Profile
-    var request *http.Request
-    var url string
-	var command Command
+func processLogin(commandStr []string, ctx *Context) (*http.Response, error) {
 
-	if command, err = getLoginParam(commandStr); nil != err {
-		return
+	command, err := getLoginTemplate(commandStr)
+	if nil != err {
+		return nil, err
 	}
 
 	ctx.command = &command
 	err = ctx.transformInputParams(commandStr[3:])
 	if nil != err {
 		ctx.command.help()
-		return
+		return nil, err
 	}
 
-	if configuration, err = config.LoadConfiguration(); nil != err {
-		return
+	configuration, err := config.LoadConfiguration()
+	if nil != err {
+		return nil, err
 	}
 
-	if profile, err = config.GetProfile(configuration.CurrentProfile); nil != err {
-		return
+	profile, err := config.GetProfile(configuration.CurrentProfile)
+	if nil != err {
+		return nil, err
 	}
 	ctx.profile = &profile
 
-    request, url, err = makeLoginRequest(ctx)
+    request, url, err := makeLoginRequest(ctx)
     if nil != err {
-    	return
+    	return nil, err
 	}
 
 	/* invoke restful api */
-	if response, err = sendRequest(url, request); err != nil {
-		return
+	response, err := sendRequest(url, request)
+	if err != nil {
+		return nil, err
 	}
 
 	return response, nil
 }
 
-func login(loginParams []string) {
-	if IsHelp(loginParams) || 3 > len(loginParams) {
-		loginHelp(loginParams[1])
+func login(singleCmd []string) {
+	if IsHelp(singleCmd) || 3 > len(singleCmd) {
+		loginHelp(singleCmd[1])
 		return
 	}
 
-	paramSlice := dealLoginInput(loginParams)
+	paramSlice := buildLoginParam(singleCmd)
 	if nil == paramSlice {
 		return
 	}
 
 	var ctx = &Context{}
-	response, err := dealLoginCommand(paramSlice, ctx)
+	response, err := processLogin(paramSlice, ctx)
 	if nil != err {
 		fmt.Println(err)
 		return
 	}
 
-	ctx.command.commandType = SYSTEM
 	if isSuccess(response.StatusCode) {
+		ctx.command.commandType = SYSTEM
 		iamSaveToken(response, ctx)
+		return
+	} else {
+		fmt.Println("login failed")
+		fmt.Println(response)
+		return
 	}
 }

@@ -23,6 +23,7 @@ const (
 var (
 	verbosity = checkVerbosity()
 	GlobalLogFd *os.File
+	HistroyLogFile = "history.log"
 )
 
 /**
@@ -137,7 +138,7 @@ func sensitiveWordsAnonymization(commandStr string) string {
 }
 
 func RecordCommand(commandStr []string, result string) (err error){
-	historyPath := GetLogPath() + "history.log"
+	historyPath := GetLogPath() + HistroyLogFile
 
 	fd, err := os.OpenFile(historyPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0666)
 	if nil != err {
@@ -198,7 +199,7 @@ func CloseCliLogFile() {
 	fd.Close()
 }
 
-func shortName(file string, separator byte) (short string){
+func getShortName(file string, separator byte) (short string){
 	short = file
 	for i := len(file) - 1; i > 0; i-- {
 		if file[i] == separator {
@@ -214,7 +215,7 @@ func logPrint(inStr string, logLevel string) {
 	outStr := "[" + time.Now().Format("2006-01-02 15:04:05.000") + "]"
 	outStr += logLevel
 	if pc, file, line, ok := runtime.Caller(2); ok {
-        outStr += "[" + shortName(file, '/') + "," + strconv.FormatInt(int64(line), 10) + "," + shortName(runtime.FuncForPC(pc).Name(), '.') + "]"
+        outStr += "[" + getShortName(file, '/') + "," + strconv.FormatInt(int64(line), 10) + "," + getShortName(runtime.FuncForPC(pc).Name(), '.') + "]"
 	}
 	outStr += inStr
 	outStr += "\n"

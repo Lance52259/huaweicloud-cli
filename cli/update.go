@@ -226,16 +226,16 @@ func getRemoteVersion() (version string, err error) {
 	return
 }
 
-func checkUpdate(cmd []string) {
-	operation := cmd[1]
+func checkUpdate(singleCmd []string) {
+	operation := singleCmd[1]
 	description := "Update cli to the latest version."
 
-	if util.IsHelp(cmd) {
+	if util.IsHelp(singleCmd) {
 		SingleCmdHelpWithoutParam(operation, description)
 		return
 	}
 
-	if len(cmd) != 2 {
+	if len(singleCmd) != 2 {
 		fmt.Println("input error")
 		SingleCmdHelpWithoutParam(operation, description)
 		return
@@ -253,7 +253,7 @@ func checkUpdate(cmd []string) {
 		fmt.Printf("your current version is %s\nyou will upgrade to version %s\nDo you want to continue (Y/N)\n", currentVersion, remoteMaxVersion)
 		fmt.Scanln(&inputStr)
 		if "Y" == inputStr {
-			upgrade(remoteMaxVersion, util.GetCliName(cmd[0]))
+			upgrade(remoteMaxVersion, util.GetCliName(singleCmd[0]))
 		}
 	} else {
 		fmt.Println("this is the latest version, no need update")

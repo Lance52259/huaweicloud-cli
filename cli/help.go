@@ -197,6 +197,19 @@ func getRequired(param *InnerParam) (paramValue string) {
 	return paramValue
 }
 
+func getParamHelpInfo(param InnerParam) string {
+	var str string
+	fourSpace := config.SpaceStr + config.SpaceStr
+
+	str += config.ParamPrefix
+	str += param.ParamName + "\n"
+	str += fourSpace + getRequired(&param)
+	str += fourSpace + param.ParamType
+	str += fourSpace + param.Usage
+
+	return str
+}
+
 func getRegionOrProjectUsage(key string) string {
 	return "。若之前在配置里添加过"+ key + ", 则这里可以不输入，也可以输入特定" + key + "; 若之前在配置中没有添加过的，这里必须输入。"
 }
