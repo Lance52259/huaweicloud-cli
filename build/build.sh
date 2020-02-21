@@ -1,6 +1,7 @@
 VERSION=1.0.0
-FULLVERSION="$VERSION-`date -u +%Y%m%d.%H%M%S`"
+FULLVERSION="$VERSION"
 
+PROJECT="hwcloudcli"
 LOCAL_PATH="$(readlink -e "$(dirname "$0")")"
 PRJ_PATH="$(readlink -e "${LOCAL_PATH}/..")"
 BIN_PATH="${PRJ_PATH}/bin/"
@@ -39,7 +40,7 @@ function buildLinux() {
 
     cd $SRC_PATH
     echo "building project ..."
-    GOOS=linux GOARCH=${arch} go build  -ldflags "-X huawei.com/hcloud/config.version=$FULLVERSION" -o bin/hcloud
+    GOOS=linux GOARCH=${arch} go build  -ldflags "-X $PROJECT/config.version=$FULLVERSION" -o bin/hcloud
     tar zcvf bin/huaweicloud-cli-linux-${VERSION}-${arch}.tgz -C bin hcloud
     echo "build project successful"
     cd -
@@ -59,7 +60,7 @@ function buildWindows() {
 
     cd $SRC_PATH
     echo "building project ..."
-    GOOS=windows GOARCH=$arch go build  -ldflags "-X huawei.com/hcloud/config.version=$FULLVERSION" -o hcloud.exe
+    GOOS=windows GOARCH=$arch go build  -ldflags "-X $PROJECT/config.version=$FULLVERSION" -o hcloud.exe
     zip huaweicloud-cli-windows-${VERSION}-${arch}.zip hcloud.exe
     cp huaweicloud-cli-windows-${VERSION}-${arch}.zip bin
     rm hcloud.exe
@@ -82,7 +83,7 @@ function buildMac() {
 
     cd $SRC_PATH
     echo "building project ..."
-    GOOS=darwin GOARCH=$arch go build  -ldflags "-X huawei.com/hcloud/config.version=$FULLVERSION" -o bin/hcloud
+    GOOS=darwin GOARCH=$arch go build  -ldflags "-X $PROJECT/config.version=$FULLVERSION" -o bin/hcloud
     tar zcvf bin/huaweicloud-cli-mac-${VERSION}-${arch}.tgz -C bin hcloud
     echo "build project successful"
     cd -

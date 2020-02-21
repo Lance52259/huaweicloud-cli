@@ -1,13 +1,13 @@
 package cli
 
 import (
-	"../config"
-	"../util"
 	"bytes"
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"gopkg.in/yaml.v2"
+	"hwcloudcli/config"
+	"hwcloudcli/util"
 	"io"
 	"io/ioutil"
 	"log"

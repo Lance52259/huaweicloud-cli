@@ -1,7 +1,7 @@
 package cli
 
 import (
-	"../config"
+	"hwcloudcli/config"
 	"net/http"
 )
 

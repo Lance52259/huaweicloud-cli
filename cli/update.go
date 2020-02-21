@@ -1,13 +1,13 @@
 package cli
 
 import (
-	"../config"
-	"../util"
 	"archive/tar"
 	"archive/zip"
 	"compress/gzip"
 	"fmt"
 	"github.com/inconshreveable/go-update"
+	"hwcloudcli/config"
+	"hwcloudcli/util"
 	"io"
 	"io/ioutil"
 	"os"

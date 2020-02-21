@@ -1,9 +1,9 @@
 package config
 
 import (
-	"../util"
 	"encoding/json"
 	"fmt"
+	"hwcloudcli/util"
 	"io/ioutil"
 	"os"
 )

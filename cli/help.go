@@ -1,9 +1,9 @@
 package cli
 
 import (
-	"../config"
-	"../util"
 	"fmt"
+	"hwcloudcli/config"
+	"hwcloudcli/util"
 	"io/ioutil"
 	"os"
 	"sort"

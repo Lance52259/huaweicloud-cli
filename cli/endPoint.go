@@ -1,10 +1,10 @@
 package cli
 
 import (
-	"../config"
-	"../util"
 	"encoding/json"
 	"fmt"
+	"hwcloudcli/config"
+	"hwcloudcli/util"
 	"io/ioutil"
 )
 

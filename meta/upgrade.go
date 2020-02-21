@@ -1,11 +1,11 @@
 package meta
 
 import (
-	"../cli"
-	"../config"
-	"../util"
 	"archive/zip"
 	"fmt"
+	"hwcloudcli/cli"
+	"hwcloudcli/config"
+	"hwcloudcli/util"
 	"io"
 	"io/ioutil"
 	"log"

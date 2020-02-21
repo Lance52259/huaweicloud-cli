@@ -1,10 +1,10 @@
 package main
 
 import (
-	"./cli"
-	"./config"
-	"./util"
 	"fmt"
+	"hwcloudcli/cli"
+	"hwcloudcli/config"
+	"hwcloudcli/util"
 	"os"
 )
 

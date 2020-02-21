@@ -1,8 +1,8 @@
 package cli
 
 import (
-	"../config"
 	"fmt"
+	"hwcloudcli/config"
 	"net/http"
 	"runtime"
 	"strings"

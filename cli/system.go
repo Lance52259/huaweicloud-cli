@@ -1,8 +1,8 @@
 package cli
 
 import (
-	"../util"
 	"fmt"
+	"hwcloudcli/util"
 	"io/ioutil"
 	"log"
 	"net/http"

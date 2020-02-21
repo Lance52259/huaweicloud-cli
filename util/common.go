@@ -1,12 +1,12 @@
 package util
 
 import (
-	"../metaRepo"
 	"bytes"
 	"encoding/json"
 	"fmt"
 	"github.com/aymerick/raymond"
 	x2j "github.com/basgys/goxml2json"
+	"hwcloudcli/metaRepo"
 	"io/ioutil"
 	"log"
 	"os"

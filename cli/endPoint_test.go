@@ -1,8 +1,8 @@
 package cli
 
 import (
-	"../config"
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/config"
 	"testing"
 )
 

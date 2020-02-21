@@ -1,10 +1,10 @@
 package cli
 
 import (
-	"../util"
 	"container/list"
 	"fmt"
 	"github.com/aymerick/raymond"
+	"hwcloudcli/util"
 	"reflect"
 	"strconv"
 	"strings"
