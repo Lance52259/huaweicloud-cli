@@ -401,16 +401,16 @@ func parseCliInputParam(commandStr []string) (paramMap map[string]string, err er
 	return paramMap, nil
 }
 
-func dealSetResult(isHelp bool, err error) {
-	if !isHelp && nil == err {
+func processSetResult(err error) {
+	if nil == err {
 		fmt.Print("set configuration profile successfully")
 	}
 }
 
-func isConfigureCmd(command string) bool {
-	configureCmd := config.ConfigureCmd
-	for index := 0; index < len(configureCmd); index++ {
-		if configureCmd[index] == command {
+func isConfigureOperation(command string) bool {
+	configureOperation := config.ConfigureCmd
+	for index := 0; index < len(configureOperation); index++ {
+		if configureOperation[index] == command {
 			return true
 		}
 	}
@@ -418,60 +418,68 @@ func isConfigureCmd(command string) bool {
 	return false
 }
 
-func getParamMapAndCheck(command string, cmdStr []string) (paramMap map[string]string, err error) {
-
-	if isConfigureCmd(command) {
-		paramMap, err = parseCliInputParam(cmdStr)
-		if nil != err {
-			return nil, err
-		}
-		return paramMap, config.CheckConfigureParam(paramMap, command)
+func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, error) {
+	paramMap, err := parseCliInputParam(cmdStr)
+	if nil != err {
+		return nil, err
 	}
 
-	return nil, nil
+	return paramMap, config.CheckConfigureParam(paramMap, operation)
 }
 
-func doConfigureCmd(cmdStr []string) {
+func checkConfigureInput(multiLevelCmd []string) error {
+	if len(multiLevelCmd) < 3 {
+		return fmt.Errorf("operation must input")
+	}
 
-	if len(cmdStr) < 3 {
+	operation := multiLevelCmd[2]
+	isValidOperation := isConfigureOperation(operation)
+	if !isValidOperation {
+		return fmt.Errorf(operation + " is not a valid configure operation")
+	}
+
+	return nil
+
+}
+
+func doConfigureCmd(multiLevelCmd []string) {
+	err := checkConfigureInput(multiLevelCmd)
+	if nil != err {
+		fmt.Println(err)
 		config.ConfigureHelp()
 		return
 	}
 
-	operation := cmdStr[2]
-	var paramMap map[string]string
-	var err error
+	operation := multiLevelCmd[2]
+	if IsHelp(multiLevelCmd) {
+        config.OperationHelp(operation)
+        return
+	}
 
-	isHelp := IsHelp(cmdStr)
-	if !isHelp {
-		paramMap, err = getParamMapAndCheck(operation, cmdStr)
-		if nil != err {
-			fmt.Println(err)
-			config.OperationHelp(operation)
-			util.LogError(err.Error())
-			return
-		}
+	paramMap, err := getParamMapAndCheck(operation, multiLevelCmd)
+	if nil != err {
+		fmt.Println(err)
+		config.OperationHelp(operation)
+		util.LogError(err.Error())
+		return
 	}
 
 	switch operation {
 	case config.INIT:
-		config.InteractiveInitConfig(isHelp)
+		config.InteractiveInitConfig()
 	case config.SET:
-		err := config.Set(paramMap, isHelp)
-		dealSetResult(isHelp, err)
+		err := config.Set(paramMap)
+		processSetResult(err)
 	case config.SHOW:
-		config.Show(paramMap, isHelp)
+		config.Show(paramMap)
 	case config.LIST:
-		config.List(paramMap, isHelp)
+		config.List(paramMap)
 	case config.DELETE:
-		config.Delete(paramMap, isHelp)
-	case helpParam:
-		config.ConfigureHelp()
+		config.Delete(paramMap)
 	default:
 		fmt.Println("invalid operation", operation)
 		config.ConfigureHelp()
 	}
-
 }
 
 func processMultiLevelSystemCommand(multiLevelCmd []string) {

@@ -255,21 +255,21 @@ func isValidKey(key string, param []string) bool {
 	return false
 }
 
-func CheckConfigureParam(paramMap map[string]string, command string) error {
+func CheckConfigureParam(paramMap map[string]string, operation string) error {
 	var param []string
 
-	if INIT == command {
+	if INIT == operation {
         //init为交互式命令，参数应该为空
-	} else if SET == command {
+	} else if SET == operation {
 		param = configureSetParam
-	} else if SHOW == command {
+	} else if SHOW == operation {
 		param = configureShowParam
-	} else if DELETE == command {
+	} else if DELETE == operation {
         param = configureDeleteParam
-	} else if LIST == command {
+	} else if LIST == operation {
 		param = configureListParam
 	} else {
-		return fmt.Errorf(command + " is invalid")
+		return fmt.Errorf(operation + " is invalid")
 	}
 
 	for k := range paramMap {
@@ -430,7 +430,7 @@ func getAndPrintDefaultValue (profile Profile, key string) string {
 	return value
 }
 
-func dealInitInput(profile Profile, paramMap map[string]string, key string) error {
+func getInitParam(profile Profile, paramMap map[string]string, key string) error {
 	var inputStr string
 
 	value := getAndPrintDefaultValue(profile, key)
@@ -454,12 +454,7 @@ func agreeCheck() bool {
 	return "yes" == input
 }
 
-func InteractiveInitConfig(isHelp bool) {
-	if isHelp {
-		OperationHelp(INIT)
-		return
-	}
-
+func InteractiveInitConfig() {
 	if !agreeCheck() {
 		return
 	}
@@ -477,7 +472,7 @@ func InteractiveInitConfig(isHelp bool) {
 
 	key := configureInitParam
 	for index  := 0; index < len(key); index++ {
-		if err := dealInitInput(profile, paramMap, key[index]); nil != err {
+		if err := getInitParam(profile, paramMap, key[index]); nil != err {
 			fmt.Println(err.Error())
 			return
 		}
@@ -688,12 +683,7 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
 }
 
 /* set分为新建和修改 */
-func Set(paramMap map[string]string, isHelp bool) error {
-	if isHelp {
-		OperationHelp(SET)
-		return nil
-	}
-
+func Set(paramMap map[string]string) error {
 	if nil == paramMap {
 		fmt.Println("param is null")
 		OperationHelp(SET)
@@ -709,12 +699,7 @@ func Set(paramMap map[string]string, isHelp bool) error {
 	return nil
 }
 
-func Show(paramMap map[string]string, isHelp bool) {
-	if isHelp {
-		OperationHelp(SHOW)
-		return
-	}
-
+func Show(paramMap map[string]string) {
 	configuration, err := getConfiguration()
 	if nil != err {
 		fmt.Print(CONFIGURATION_NOT_EXIT)
@@ -729,12 +714,7 @@ func Show(paramMap map[string]string, isHelp bool) {
 	configuration.showProfile(paramMap[PROFILE], paramMap[OUTPUT])
 }
 
-func List(paramMap map[string]string, isHelp bool) {
-	if isHelp {
-		OperationHelp(LIST)
-		return
-	}
-
+func List(paramMap map[string]string) {
 	configuration, err := getConfiguration()
 	if nil != err {
 		fmt.Print(CONFIGURATION_NOT_EXIT)
@@ -744,12 +724,7 @@ func List(paramMap map[string]string, isHelp bool) {
 	configuration.listProfiles(paramMap[OUTPUT])
 }
 
-func Delete(paramMap map[string]string, isHelp bool) {
-	if isHelp {
-		OperationHelp(DELETE)
-		return
-	}
-
+func Delete(paramMap map[string]string) {
 	configuration, err := getConfiguration()
 	if nil != err {
 		fmt.Print(CONFIGURATION_NOT_EXIT)
