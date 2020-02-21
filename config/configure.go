@@ -435,7 +435,11 @@ func getInitParam(profile Profile, paramMap map[string]string, key string) error
 
 	value := getAndPrintDefaultValue(profile, key)
 
-	fmt.Scanln(&inputStr)
+	_, err:= fmt.Scanln(&inputStr)
+	if nil != err {
+		return err
+	}
+
 	if NullString != inputStr {
 		paramMap[key] = inputStr
 	} else if (NullString == value) && (ACCESS_KEY == key || SECRET_KEY == key) {
@@ -499,9 +503,9 @@ func getMode(isTokenEmpty bool) string {
 
 /* 没有指定mode时校验参数 */
 func noAssignModeCheck(paramMap map[string]string, profile *Profile) error {
-	_, isAkskEmpty := IsInputKeyEmpty(paramMap, []string{ACCESS_KEY, SECRET_KEY})
-	_, isTokenEmpty := IsInputKeyEmpty(paramMap, []string{X_AUTH_TOKEN})
-	if isAkskEmpty && isTokenEmpty {
+	akskError, _ := IsInputKeyEmpty(paramMap, []string{ACCESS_KEY, SECRET_KEY})
+	tokenError, isTokenEmpty := IsInputKeyEmpty(paramMap, []string{X_AUTH_TOKEN})
+	if nil != akskError && nil != tokenError {
 		return fmt.Errorf("[access-key, secret-key] or [X-Auth-Token], you must input")
 	}
 
@@ -544,13 +548,20 @@ func checkOldAksk(profile *Profile) error {
 		var accessKey string
 		var secretKey string
 		fmt.Printf("Old Access Key: ")
-		fmt.Scanln(&accessKey)
+		_, err := fmt.Scanln(&accessKey)
+		if nil != err {
+			return err
+		}
+
 		if profile.GetEncryptAccessKeyId() != accessKey {
 			return fmt.Errorf("verify old access key failed")
 		}
 
 		fmt.Printf("Old Secret Key: ")
-		fmt.Scanln(&secretKey)
+		_, err = fmt.Scanln(&secretKey)
+		if nil != err {
+			return err
+		}
 		if profile.GetEncryptSecretAccessKey() != secretKey {
 			return fmt.Errorf("verify old secret key failed")
 		}

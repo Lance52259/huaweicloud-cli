@@ -82,7 +82,10 @@ func GetHistoryCommand(singleCmd []string) {
 		return
 	}
 	historyCmdPath := util.GetLogPath() + util.HistroyLogFile
-	historyCmdBytes, _ := ioutil.ReadFile(historyCmdPath)
+	historyCmdBytes, err := ioutil.ReadFile(historyCmdPath)
+	if nil != err {
+		return
+	}
 	/*文件不存在，认为是没有记录*/
 	fmt.Print(string(historyCmdBytes[:]))
 }

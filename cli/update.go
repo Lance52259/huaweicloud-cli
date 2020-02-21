@@ -38,18 +38,16 @@ func getNewCliFileFromZip (reader *zip.ReadCloser, file string, fileMode os.File
 		if nil != err {
 			return err
 		}
-		defer r.Close()
-		
+
 		var opt update.Options
 		opt.TargetPath = file
 		opt.TargetMode = fileMode
 
 		err = update.Apply(r, opt)
-		if nil != err {
+		e := r.Close()
+		if nil != err || nil != e {
 			return err
 		}
-
-		r.Close()
 	}
 
 	return nil
@@ -73,8 +71,8 @@ func decompressZipFile(fileName string, file string) error {
 
 	defer func() {
 		err := reader.Close()
-		if nil != err{
-			fmt.Println(err.Error())
+		if nil != err {
+			fmt.Println(err)
 		}
 	}()
 
@@ -116,21 +114,26 @@ func decompressGzipFile(fileName string, file string) error {
 	if nil != err {
 		return err
 	}
-	defer srcFile.Close()
+	defer func() {
+		if err := srcFile.Close(); nil != err {
+			fmt.Println(err)
+		}
+	}()
 
 	gr, err := gzip.NewReader(srcFile)
 	if nil != err {
 		return err
 	}
-	defer gr.Close()
+	defer func() {
+		if err := gr.Close(); nil != err {
+			fmt.Println(err)
+		}
+	}()
 
 	err = getNewCliFileFromGzip(gr, fileMode, file)
 	if nil != err {
 		return err
 	}
-
-	gr.Close()
-	srcFile.Close()
 
 	return nil
 }
@@ -248,20 +251,26 @@ func checkUpdate(singleCmd []string) {
 
 	remoteMaxVersion, err := getRemoteVersion()
 	if nil != err {
-		fmt.Println(err.Error())
+		fmt.Println(err)
 		return
 	}
 
 	currentVersion := config.GetVersion()
-	if isNeedUpdate(currentVersion, remoteMaxVersion) {
-		var inputStr string
-		fmt.Printf("your current version is %s\nyou will upgrade to version %s\nDo you want to continue (Y/N)\n", currentVersion, remoteMaxVersion)
-		fmt.Scanln(&inputStr)
-		if "Y" == inputStr {
-			upgrade(remoteMaxVersion, util.GetCliName(singleCmd[0]))
-		}
-	} else {
+	if !isNeedUpdate(currentVersion, remoteMaxVersion) {
 		fmt.Println("this is the latest version, no need update")
+		return
+	}
+
+	var inputStr string
+	fmt.Printf("your current version is %s\nyou will upgrade to version %s\nDo you want to continue (Y/N)\n", currentVersion, remoteMaxVersion)
+	_, err = fmt.Scanln(&inputStr)
+	if nil != err {
+		fmt.Println(err)
+		return
+	}
+
+	if "Y" == inputStr {
+		upgrade(remoteMaxVersion, util.GetCliName(singleCmd[0]))
 	}
 
 }

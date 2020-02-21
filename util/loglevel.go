@@ -182,7 +182,10 @@ func OpenCliLogFile() error {
 	if isNeedSplit(logFile) {
 		t := time.Now().Format("2006_01_02_15_04_05")
 		oldFileName := fileName + fmt.Sprintf(".%s", t)
-		_ = os.Rename(logFile, logPath + oldFileName)
+		err := os.Rename(logFile, logPath + oldFileName)
+		if nil != err {
+			return err
+		}
 	}
 
 	fd, err := os.OpenFile(logFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0666)
@@ -196,7 +199,10 @@ func OpenCliLogFile() error {
 
 func CloseCliLogFile() {
 	fd := getLogFd()
-	fd.Close()
+	err := fd.Close()
+	if nil != err {
+		fmt.Println(err)
+	}
 }
 
 func getShortName(file string, separator byte) (short string){
