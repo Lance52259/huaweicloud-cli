@@ -6,6 +6,7 @@ import (
 	"hwcloudcli/util"
 	"io/ioutil"
 	"os"
+	"strings"
 )
 
 const (
@@ -309,11 +310,11 @@ func NormalInit(paramMap map[string]string) {
 
 	_ = util.RecordCommand(os.Args, "success")
 
-	starStr := "******************************************************"
+	starStr := strings.Repeat("*", 54)
 	fmt.Println()
 	fmt.Println(starStr)
 	fmt.Println(starStr)
-	fmt.Println("***********init configuration successfully************")
+	fmt.Println(strings.Repeat("*", 11) + "init configuration successfully" + strings.Repeat("*",12))
 	fmt.Println(starStr)
 	fmt.Print(starStr)
 }
@@ -321,18 +322,12 @@ func NormalInit(paramMap map[string]string) {
 /* 将字符串的前len-n位字符转为*,其中len是字符串的长度 */
 func convertKey(inStr string, count int) (outStr string){
 	length := len(inStr)
-	var strByte []byte = []byte(inStr)
-	for i:=0; i<length;i++ {
-		if length < count {
-			strByte[i] = '*'
-		} else {
-			if i < length-count {
-				strByte[i] = '*'
-			}
-		}
+
+	if length < count {
+		return strings.Repeat("*", length)
+	} else {
+		return inStr[0:length-count] + strings.Repeat("*", count)
 	}
-	outStr = string(strByte[:])
-	return outStr
 }
 
 func getConfiguration() (Configuration, error) {
@@ -356,7 +351,7 @@ func getAndPrintAccessKey(profile Profile) string {
 	var accessKey string
 
 	if NullString != profile.AccessKeyId {
-		accessKey = convertKey(profile.AccessKeyId, 4)
+		accessKey = convertKey(profile.GetEncryptAccessKeyId(), 4)
 	}
 	fmt.Printf("Access Key[%s]: ", accessKey)
 
@@ -367,7 +362,7 @@ func getAndPrintSecretKey(profile Profile) string {
 	var secretKey string
 
 	if NullString != profile.SecretAccessKey {
-		secretKey = convertKey(profile.SecretAccessKey, 4)
+		secretKey = convertKey(profile.GetEncryptSecretAccessKey(), 4)
 	}
 	fmt.Printf("Secret Key[%s]: ", secretKey)
 
@@ -435,9 +430,10 @@ func getInitParam(profile Profile, paramMap map[string]string, key string) error
 
 	value := getAndPrintDefaultValue(profile, key)
 
-	_, err:= fmt.Scanln(&inputStr)
+	/* configure init时可能存在不需要输入的场景 */
+	_, err := fmt.Scanln(&inputStr)
 	if nil != err {
-		return err
+		util.LogError(err.Error())
 	}
 
 	if NullString != inputStr {
@@ -543,8 +539,12 @@ func IsInputKeyEmpty(paramMap map[string]string, key []string) (error, bool) {
 	return nil, false
 }
 
-func checkOldAksk(profile *Profile) error {
+func checkOldAksk(paramMap map[string]string, profile *Profile) error {
 	if 0 != len(profile.AccessKeyId) {
+		if profile.GetEncryptAccessKeyId() == paramMap[ACCESS_KEY] && profile.GetEncryptSecretAccessKey() == paramMap[SECRET_KEY] {
+			return nil
+		}
+
 		var accessKey string
 		var secretKey string
 		fmt.Printf("Old Access Key: ")
@@ -572,7 +572,7 @@ func checkOldAksk(profile *Profile) error {
 
 func setValue(paramMap map[string]string, profile *Profile) error {
 	if !IsAkskEmpty(paramMap[ACCESS_KEY], paramMap[SECRET_KEY]) {
-		if err := checkOldAksk(profile); nil != err {
+		if err := checkOldAksk(paramMap, profile); nil != err {
 			return err
 		}
 		profile.setEncryptAccessKeyId(paramMap[ACCESS_KEY])

@@ -125,7 +125,7 @@ func TestSet(t *testing.T) {
 	configuration := getConfigurationWithProfile(profileName, defaultProfile)
 
 	/* 创建一个含有default profile的configuration */
-	err := Set(paramMap, false)
+	err := Set(paramMap)
 	assert.Equal(t, err, nil)
 	config, err := getConfiguration()
 	assert.Equal(t, err, nil)
@@ -143,7 +143,7 @@ func TestSet(t *testing.T) {
 		},
 	}
 
-	err = Set(paramMap, false)
+	err = Set(paramMap)
 	assert.Equal(t, err, nil)
 	config, err = getConfiguration()
 	assert.Equal(t, err, nil)
@@ -163,23 +163,23 @@ func TestDelete(t *testing.T) {
 
 
 	/* 创建只有一个default profile的configuration，然后删除default profile,再判断configuration是否删除 */
-	err := Set(paramMap, false)
+	err := Set(paramMap)
 	assert.Equal(t, err, nil)
 	deleteMap := make(map[string]string)
 	deleteMap[PROFILE] = profileName
-	Delete(deleteMap, false)
+	Delete(deleteMap)
 	config, err := getConfiguration()
 	assert.NotNilf(t, err, "error message %s", err)
 	assert.Equal(t, config, Configuration{})
 
 
 	/* 创建一个包含default profile的configuration, 然后新增一个test profile, 删除default profile，判断configuration是否存在test profile,并且CurrentProfile修改为test */
-	err = Set(paramMap, false)
+	err = Set(paramMap)
 	assert.Equal(t, err, nil)
 	testProfile, paramMap := getProfileAndParamMap("test", accessKey, secretKey)
-	err = Set(paramMap, false)
+	err = Set(paramMap)
 	assert.Equal(t, err, nil)
-	Delete(deleteMap, false)
+	Delete(deleteMap)
 	config, err = getConfiguration()
 	assert.Equal(t, err, nil)
 	configuration := Configuration {
