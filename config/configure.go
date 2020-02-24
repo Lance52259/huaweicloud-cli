@@ -349,11 +349,10 @@ func getConfiguration() (Configuration, error) {
 
 func getAndPrintAccessKey(profile Profile) string {
 	var accessKey string
-
 	if NullString != profile.AccessKeyId {
-		accessKey = convertKey(profile.GetEncryptAccessKeyId(), 4)
+	    accessKey = profile.GetEncryptAccessKeyId()
 	}
-	fmt.Printf("Access Key[%s]: ", accessKey)
+	fmt.Printf("Access Key[%s]: ", convertKey(accessKey, 4))
 
 	return accessKey
 }
@@ -362,9 +361,9 @@ func getAndPrintSecretKey(profile Profile) string {
 	var secretKey string
 
 	if NullString != profile.SecretAccessKey {
-		secretKey = convertKey(profile.GetEncryptSecretAccessKey(), 4)
+	    secretKey = profile.GetEncryptSecretAccessKey()
 	}
-	fmt.Printf("Secret Key[%s]: ", secretKey)
+	fmt.Printf("Secret Key[%s]: ", convertKey(secretKey, 4))
 
 	return secretKey
 }
