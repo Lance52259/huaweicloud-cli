@@ -296,7 +296,10 @@ func obsSaveFile(response *http.Response, cliContext *Context) {
 
 	/* get file path  */
 	var filePath string
-	filePath, _ = os.Getwd()
+	filePath, err = os.Getwd()
+	if nil != err {
+		panic("save file error")
+	}
 	_, objectName := getParamDetail(cliContext.pathParams[0])
 
 	/* save file */
@@ -600,22 +603,25 @@ func getOutputFormat(cliContext *Context) string {
 */
 func getRequestTemplateBody(apiDefinition *apiDefinition) (map[string]interface{}, error) {
 
-	var bodyStr string
 	var templateBody = make(map[string]interface{})
+	var err error
 
-	if nil != apiDefinition.Request.Body {
-		bodyStr = apiDefinition.Request.Body.(string)
-	}
-
-	/* body is empty */
-	if "" == bodyStr {
-		//fmt.Println("request has no body")
+	if nil == apiDefinition.Request.Body {
 		return nil, nil
 	}
 
-	var body = make(map[string]interface{})
-	err := util.ConvertStrToMap(bodyStr, &body)
-	templateBody["body"] = body
+	if bodyStr, ok := apiDefinition.Request.Body.(string);ok {
+
+		if "" == bodyStr {
+			return nil, nil
+		}
+
+		var body = make(map[string]interface{})
+		err = util.ConvertStrToMap(bodyStr, &body)
+		if nil == err {
+			templateBody["body"] = body
+	    }
+	}
 
 	return templateBody, err
 }
@@ -736,7 +742,10 @@ func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
 	if filepath.IsAbs(InputFilePath) {
 		jsonInputFile = InputFilePath
 	} else {
-		currentPath, _ :=  os.Getwd()
+		currentPath, err :=  os.Getwd()
+		if nil != err {
+			panic("get json path failed")
+		}
 		jsonInputFile = currentPath + string(os.PathSeparator) + InputFilePath
 	}
 	jsonInputMap, err := util.ReadJsonFile(jsonInputFile)
@@ -908,7 +917,10 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam Inne
 			return fmt.Errorf("param %s is not array", param)
 		}
 		arrayLen := len(itemSlice)
-		arrayIdx, _ := strconv.Atoi(keys[i])
+		arrayIdx, err := strconv.Atoi(keys[i])
+		if nil != err {
+			return fmt.Errorf("param %s format error ", param)
+		}
 
 		if arrayIdx <= arrayLen {
 			/* array has been build */
@@ -1167,8 +1179,7 @@ func buildQuery(cliContext *Context, cliRequest *CLIRequest) {
 	var queryStr string
 	if nil != cliContext.jsonInput {
 		queryInput := cliContext.jsonInput["query"]
-		if nil != queryInput {
-			queryParam := queryInput.(map[string]interface{})
+		if queryParam, ok := queryInput.(map[string]interface{}); ok {
 			for queryKey, queryValue := range queryParam {
 				queryStr += "&" + queryKey + "=" + queryValue.(string)
 			}
@@ -1208,7 +1219,10 @@ func buildFormData(cliContext *Context, cliRequest *CLIRequest) (err error) {
 		}
 
 		if string(FILE) != innerParam.ParamType {
-			_ = mpWriter.WriteField(paramKey, paramValue)
+			err = mpWriter.WriteField(paramKey, paramValue)
+			if nil != err {
+				return err
+			}
 			continue
 		}
 
@@ -1241,8 +1255,7 @@ func getRequestHeader(cliContext *Context, cliRequest *CLIRequest) {
 
 	if nil != cliContext.jsonInput {
 		headerInput := cliContext.jsonInput["header"]
-		if nil != headerInput {
-			headerParam := headerInput.(map[string]interface{})
+		if headerParam, ok := headerInput.(map[string]interface{}); ok {
 			for headerKey, headerValue := range headerParam {
 				//transformParam
 				cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix + headerKey + "=" + headerValue.(string))
@@ -1498,7 +1511,10 @@ func doWait(waitCtx *WaitContext) {
 			return
 		}
 
-		_ = response.Body.Close()
+		err = response.Body.Close()
+		if nil != err {
+			fmt.Println(err)
+		}
 	}
 
 	if leftLoopCount > 0 {
@@ -1549,7 +1565,7 @@ func processResponse(response *http.Response, cliContext *Context) {
 
 	defer func() {
 		if nil != response {
-			_ = response.Body.Close()
+			err = response.Body.Close()
 		}
 	}()
 

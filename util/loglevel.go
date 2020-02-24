@@ -23,7 +23,7 @@ const (
 var (
 	verbosity = checkVerbosity()
 	GlobalLogFd *os.File
-	HistroyLogFile = "history.log"
+	HistoryLogFile = "history.log"
 )
 
 /**
@@ -138,7 +138,7 @@ func sensitiveWordsAnonymization(commandStr string) string {
 }
 
 func RecordCommand(commandStr []string, result string) (err error){
-	historyPath := GetLogPath() + HistroyLogFile
+	historyPath := GetLogPath() + HistoryLogFile
 
 	fd, err := os.OpenFile(historyPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0666)
 	if nil != err {

@@ -187,8 +187,8 @@ func (c *Command) execute(cliContext *Context) {
 	if nil != waitOpera && isSuccess(response.StatusCode) {
 		waitCtx, err := buildWaitContext(cliContext, response)
 		if nil != err {
+
 			fmt.Println(err, " please check the command status by job id")
-			/* process response */
 			processResponse(response, cliContext)
 			return
 		}

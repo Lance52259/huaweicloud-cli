@@ -449,7 +449,11 @@ func getInitParam(profile Profile, paramMap map[string]string, key string) error
 func agreeCheck() bool {
 	ShowStatement()
 	var input string
-	_, _ = fmt.Scanln(&input)
+	_, err := fmt.Scanln(&input)
+	if nil != err {
+		return false
+	}
+
 	return "yes" == input
 }
 
