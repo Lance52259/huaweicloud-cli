@@ -3,13 +3,13 @@ Package_NAME=${Package_NAME} # 自定义服务名称供构建打包使用，此�
 Release_Version=${Release_Version} # 自定义构建包版本号
 export GO111MODULE=off
 mkdir -p gopath/src
-export GOPATH=$WORK_SPACE/gopath/src
+export GOPATH=$WORK_SPACE/gopath
 cp -rf golib/* $GOPATH/src
 echo "GOROOT======"$GOROOT
 echo "WORK_SPACE======"$WORK_SPACE
 echo "GOPATH======"$GOPATH
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
-ls -l
+ls -l $GOPATH/src
 echo ${WORK_SPACE}
 mkdir -p bin
 #cd ${WORK_SPACE}/golib/github.com/jteeuwen/go-bindata
