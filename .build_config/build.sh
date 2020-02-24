@@ -2,15 +2,20 @@ WORK_SPACE=$(cd $(dirname $0)/..; pwd)
 Package_NAME=${Package_NAME} # 自定义服务名称供构建打包使用，此处均为小写。
 Release_Version=${Release_Version} # 自定义构建包版本号
 export GO111MODULE=off
+mkdir -p /tmp/hwcloudcli
+cp -rf * /tmp/hwcloudcli/
 mkdir -p gopath/src
+cp -rf  /tmp/hwcloudcli gopath/src/
 export GOPATH=$WORK_SPACE/gopath
-cp -rf golib/* $GOPATH/src
+
+cp -rf /tmp/hwcloudcli/golib/* $GOPATH/src
 echo "GOROOT======"$GOROOT
 echo "WORK_SPACE======"$WORK_SPACE
 echo "GOPATH======"$GOPATH
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
 ls -l $GOPATH/src
-echo ${WORK_SPACE}
+cd $GOPATH/src/hwcloudcli/
+ls -l
 mkdir -p bin
 #cd ${WORK_SPACE}/golib/github.com/jteeuwen/go-bindata
 #GOOS=linux GOARCH=amd64 go build -o ${WORK_SPACE}/go-bindata
