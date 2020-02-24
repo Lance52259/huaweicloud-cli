@@ -45,7 +45,10 @@ func (p Profile) ShowTable() {
 
 func (p Profile) ShowJson() {
 
-	jsonByte, _ := json.Marshal(p) //转换成JSON返回的是byte[]
+	jsonByte, err := json.Marshal(p) //转换成JSON返回的是byte[]
+	if nil != err {
+		return
+	}
 	util.PrintPrettyJson(string(jsonByte))
 }
 

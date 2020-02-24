@@ -81,7 +81,7 @@ func GetHistoryCommand(singleCmd []string) {
 		SingleCmdHelpWithoutParam(operation, description)
 		return
 	}
-	historyCmdPath := util.GetLogPath() + util.HistroyLogFile
+	historyCmdPath := util.GetLogPath() + util.HistoryLogFile
 	historyCmdBytes, err := ioutil.ReadFile(historyCmdPath)
 	if nil != err {
 		return

@@ -239,6 +239,10 @@ func Base64Encode(input []byte) string {
 }
 
 func Base64Decode(input string) []byte {
-	output, _ := base64.StdEncoding.DecodeString(input)
+	output, err := base64.StdEncoding.DecodeString(input)
+	if nil != err {
+		fmt.Println(err)
+	}
+
 	return output
 }

@@ -177,7 +177,10 @@ func getMapValue(jsonMap map[string]interface{}, key string) (interface{}, error
 func getSliceValue(obj interface{}, key string) (interface{}, error) {
 	res := []interface{}{}
 	for i := 0; i < reflect.ValueOf(obj).Len(); i++ {
-		tmp, _ := getByIdx(obj, i)
+		tmp, err := getByIdx(obj, i)
+		if nil != err {
+			return res, nil
+		}
 		if v, err := getByKey(tmp, key); err == nil {
 			res = append(res, v)
 		}
