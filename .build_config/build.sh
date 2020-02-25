@@ -25,17 +25,17 @@ rm -f ./hcloud.exe
 
 echo "building project mac ..."
 CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o hcloud
-tar zcvf ${Package_NAME}-mac-${Release_Version}-amd64.tgz -C bin hcloud
+tar zcvf ${Package_NAME}-mac-${Release_Version}-amd64.tgz hcloud
 rm -f ./hcloud
 
 echo "building project linux ..."
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o hcloud
-tar zcvf ${Package_NAME}-linux-${Release_Version}-amd64.tgz -C bin hcloud
+tar zcvf ${Package_NAME}-linux-${Release_Version}-amd64.tgz hcloud
 rm -f ./hcloud
 
 echo "building project arm ..."
 CGO_ENABLED=0 GOOS=linux GOARCH=arm go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o hcloud
-tar zcvf ${Package_NAME}-linux-${Release_Version}-arm.tgz -C bin hcloud
+tar zcvf ${Package_NAME}-linux-${Release_Version}-arm.tgz hcloud
 rm -f ./hcloud
 rm -f ./go-bindata
 echo "build project successful"
