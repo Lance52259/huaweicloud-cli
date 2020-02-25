@@ -2,19 +2,19 @@ WORK_SPACE=$(cd $(dirname $0)/..; pwd)
 Package_NAME=${Package_NAME} # 自定义服务名称供构建打包使用，此处均为小写。
 Release_Version=${Release_Version} # 自定义构建包版本号
 export GO111MODULE=off
+export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
 mkdir -p /tmp/hwcloudcli
 cp -rf * /tmp/hwcloudcli/
 mkdir -p gopath/src
-cp -rf  /tmp/hwcloudcli gopath/src/
 export GOPATH=$WORK_SPACE/gopath
-
 cp -rf /tmp/hwcloudcli/golib/* $GOPATH/src
-export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
+rm -rf /tmp/hwcloudcli/golib
+cp -rf  /tmp/hwcloudcli gopath/src/
+
+cd $GOPATH/src/github.com/jteeuwen/go-bindata/go-bindata
+go build -o $GOPATH/src/hwcloudcli/go-bindata
 cd $GOPATH/src/hwcloudcli/
-cp -rf /tmp/hwcloudcli/golib/go-bindata ./go-bindata
-#cd ${WORK_SPACE}/golib/github.com/jteeuwen/go-bindata
-#GOOS=linux GOARCH=amd64 go build -o ${WORK_SPACE}/go-bindata
-#cd ${WORK_SPACE}
+
 chmod 777 ./go-bindata
 ./go-bindata -o metaRepo/metaRepo.go -pkg metaRepo metaFile/...
 
