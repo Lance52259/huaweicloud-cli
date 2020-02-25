@@ -15,8 +15,6 @@ machine:
   standard:
     centos7:
       - default
-    arm_euler2.8_for_task:
-      - default
 #  定义构建的命令行，通过定义的构建命令行可以构建出artifacts中定义的构建产物。
 scripts:
   - sh -x .build_config/build.sh  #  请修改成业务使用的构建脚本文件相对路径
