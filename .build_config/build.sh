@@ -20,22 +20,22 @@ chmod 777 ./go-bindata
 ./go-bindata -o metaRepo/metaRepo.go -pkg metaRepo metaFile/...
 
 echo "building project windows ..."
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build  -ldflags "-X huawei.com/hcloud/config.version=${Release_Version}" -o ./bin/hcloud.exe
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o ./bin/hcloud.exe
 zip ./bin/${Package_NAME}-windows-${Release_Version}-amd64.zip ./bin/hcloud.exe
 rm -f ./bin/hcloud.exe
 
 echo "building project mac ..."
-CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build  -ldflags "-X huawei.com/hcloud/config.version=${Release_Version}" -o bin/hcloud
+CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o bin/hcloud
 tar zcvf bin/${Package_NAME}-mac-${Release_Version}-amd64.tgz -C bin hcloud
 rm -f ./bin/hcloud
 
 echo "building project linux ..."
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build  -ldflags "-X huawei.com/hcloud/config.version=${Release_Version}" -o bin/hcloud
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o bin/hcloud
 tar zcvf bin/${Package_NAME}-linux-${Release_Version}-amd64.tgz -C bin hcloud
 rm -f ./bin/hcloud
 
 echo "building project arm ..."
-CGO_ENABLED=0 GOOS=linux GOARCH=arm go build  -ldflags "-X huawei.com/hcloud/config.version=${Release_Version}" -o bin/hcloud
+CGO_ENABLED=0 GOOS=linux GOARCH=arm go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o bin/hcloud
 tar zcvf bin/${Package_NAME}-linux-${Release_Version}-arm.tgz -C bin hcloud
 rm -f ./bin/hcloud
 rm -f ./go-bindata
