@@ -102,7 +102,7 @@ const (
 	CONTENT_TYPE   = "content-type"
 
 	MAX_WAIT_LOOP = 60   /* 5 * 60,  300 seconds, almost 5 minutes */
-	UseLocalMeta = true /* 是否使用本地元数据，默认使用本地元数据用作调试用，版本发布将元数据打包到exe中，需要将值置为 false */
+	UseLocalMeta = false /* 是否使用本地元数据，默认使用本地元数据用作调试用，版本发布将元数据打包到exe中，需要将值置为 false */
 )
 
 type CmdType string
