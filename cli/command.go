@@ -3,7 +3,6 @@ package cli
 import (
 	"fmt"
 	"hwcloudcli/config"
-	"hwcloudcli/util"
 	"net/http"
 	"strings"
 )
