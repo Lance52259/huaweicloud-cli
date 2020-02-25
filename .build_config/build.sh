@@ -12,7 +12,6 @@ cp -rf /tmp/hwcloudcli/golib/* $GOPATH/src
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
 cd $GOPATH/src/hwcloudcli/
 cp -rf /tmp/hwcloudcli/golib/go-bindata ./go-bindata
-mkdir -p bin
 #cd ${WORK_SPACE}/golib/github.com/jteeuwen/go-bindata
 #GOOS=linux GOARCH=amd64 go build -o ${WORK_SPACE}/go-bindata
 #cd ${WORK_SPACE}
@@ -20,24 +19,24 @@ chmod 777 ./go-bindata
 ./go-bindata -o metaRepo/metaRepo.go -pkg metaRepo metaFile/...
 
 echo "building project windows ..."
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o ./bin/hcloud.exe
-zip ./bin/${Package_NAME}-windows-${Release_Version}-amd64.zip ./bin/hcloud.exe
-rm -f ./bin/hcloud.exe
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o hcloud.exe
+zip ${Package_NAME}-windows-${Release_Version}-amd64.zip hcloud.exe
+rm -f ./hcloud.exe
 
 echo "building project mac ..."
-CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o bin/hcloud
-tar zcvf bin/${Package_NAME}-mac-${Release_Version}-amd64.tgz -C bin hcloud
-rm -f ./bin/hcloud
+CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o hcloud
+tar zcvf ${Package_NAME}-mac-${Release_Version}-amd64.tgz -C bin hcloud
+rm -f ./hcloud
 
 echo "building project linux ..."
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o bin/hcloud
-tar zcvf bin/${Package_NAME}-linux-${Release_Version}-amd64.tgz -C bin hcloud
-rm -f ./bin/hcloud
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o hcloud
+tar zcvf ${Package_NAME}-linux-${Release_Version}-amd64.tgz -C bin hcloud
+rm -f ./hcloud
 
 echo "building project arm ..."
 CGO_ENABLED=0 GOOS=linux GOARCH=arm go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o bin/hcloud
-tar zcvf bin/${Package_NAME}-linux-${Release_Version}-arm.tgz -C bin hcloud
-rm -f ./bin/hcloud
+tar zcvf ${Package_NAME}-linux-${Release_Version}-arm.tgz -C bin hcloud
+rm -f ./hcloud
 rm -f ./go-bindata
 echo "build project successful"
 ##从GOPATH/bin（GOPATH/pkg)拷贝出生成的构建结果，上传软件包使用
