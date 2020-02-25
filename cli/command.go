@@ -156,8 +156,6 @@ func (c *Command) processCustomInfo() error {
 		return replaceCustomInfo(customInfo, c)
 	}
 
-	/* 这里指的是没有定制元数据，因此不返错 */
-	util.LogError(err.Error())
 	return nil
 }
 

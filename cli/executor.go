@@ -368,7 +368,7 @@ func processSingleSystemCommand(singleCmd []string) {
 	var command = singleCmd[1]
 
 	if "version" == command {
-		fmt.Print(config.GetVersion())
+		fmt.Println(config.GetVersion())
 	} else if "update" == command {
 		checkUpdate(singleCmd)
 	} else if "history" == command {
@@ -992,9 +992,11 @@ func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[st
 	targetBody := make(map[string]interface{}, 1)
 	var err error
 	for key, value := range bodyTemplate {
-		targetBody[key], err = buildBodyInner(bodyParams, value.(map[string]interface{}))
-		if nil != err {
-			return nil, err
+		if valueMap, ok := value.(map[string]interface{});ok {
+			targetBody[key], err = buildBodyInner(bodyParams, valueMap)
+			if nil != err {
+				return nil, err
+			}
 		}
 	}
 

@@ -147,7 +147,10 @@ func doPrintStandardTable(cols  *list.List, values  *list.List) {
 	/* print table cols values */
 	value := values.Front()
 	for value != nil {
-		row := value.Value.([]string)
+		row, ok := value.Value.([]string)
+		if !ok {
+			continue
+		}
 		ss := frameLines[4].String()
 		frameLines[1].Reset()
 		frameLines[2].Reset()
@@ -187,7 +190,10 @@ func doPrintTableExt(mode TableMode, cols  *list.List, values  *list.List) {
 	/* print table cols values */
 	value := values.Front()
 	for value != nil {
-		row := value.Value.([]string)
+		row, ok := value.Value.([]string)
+		if !ok {
+			continue
+		}
 		ss := frameLines[4].String()
 		frameLines[1].Reset()
 		frameLines[2].Reset()
@@ -248,7 +254,11 @@ func getRowLineValue(value interface{}, index, columnNum int, cols  *list.List) 
 	i := 0
 	for ; col != nil; {
 
-		cur := col.Value.(*Column)
+		cur, ok := col.Value.(*Column)
+		if !ok {
+			continue
+		}
+
 		row[i] = getRowValue(cur.ColPath, index, value)
 
 		l := len(row[i])
