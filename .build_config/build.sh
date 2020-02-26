@@ -14,7 +14,6 @@ cp -rf  /tmp/hwcloudcli gopath/src/
 cd $GOPATH/src/github.com/jteeuwen/go-bindata/go-bindata
 go build -o $GOPATH/src/hwcloudcli/go-bindata
 cd $GOPATH/src/hwcloudcli/
-
 chmod 777 ./go-bindata
 ./go-bindata -o metaRepo/metaRepo.go -pkg metaRepo metaFile/...
 
@@ -34,7 +33,8 @@ tar zcvf ${Package_NAME}-linux-${Release_Version}-amd64.tgz hcloud
 rm -f ./hcloud
 
 echo "building project arm ..."
-CGO_ENABLED=0 GOOS=linux GOARCH=arm go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o hcloud
+rm -rf hcloud.syso
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o hcloud
 tar zcvf ${Package_NAME}-linux-${Release_Version}-arm.tgz hcloud
 rm -f ./hcloud
 rm -f ./go-bindata
