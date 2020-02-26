@@ -14,7 +14,7 @@ cp -rf  /tmp/hwcloudcli gopath/src/
 cd $GOPATH/src/github.com/jteeuwen/go-bindata/go-bindata
 go build -o $GOPATH/src/hwcloudcli/go-bindata
 cd $GOPATH/src/hwcloudcli/
-
+go tool dist list
 chmod 777 ./go-bindata
 ./go-bindata -o metaRepo/metaRepo.go -pkg metaRepo metaFile/...
 
