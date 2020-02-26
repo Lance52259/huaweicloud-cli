@@ -11,11 +11,11 @@ num=0
 
 
 #用例执行失败时，直接退出，不会继续往下执行
-#用例1 测试configure init命令
+#用例1 测试configure set命令
 num=`expr $num + 1`
 echo region=$5
 
-cmd=" configure init --access-key=$AK --secret-key=$SK --output=json --region=$region"
+cmd=" configure set --access-key=$AK --secret-key=$SK --output=json --region=$region"
 output=`$project_path$cmd`
 echo $output
 result=$(echo $output | grep "successfully")

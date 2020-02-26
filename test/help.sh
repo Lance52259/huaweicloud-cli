@@ -46,7 +46,7 @@ num=`expr $num + 1`
 cmd=" --help"
 output=`$project_path$cmd`
 echo $output
-result=$(echo $output | grep "HCloud (Huawei Cloud CLI) Version 0.1 Copyright(C) 2019 www.huaweicloud.com")
+result=$(echo $output | grep "HCloud (Huawei Cloud CLI) Version" | grep "Copyright(C)" | grep "www.huaweicloud.com")
 if [[ ! -n "$output" ]] || [[ ! -n "$result" ]]; then
   echo $cmd "failed"
   exit 1

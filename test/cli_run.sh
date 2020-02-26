@@ -15,15 +15,6 @@ echo $curent_path
 project_path=$current_path"/hcloud.exe"
 
 
-doGenerateCmd()
-{
-	sh generate.sh $project_path
-	if [ "$?" -ne "0" ]; then
-	  echo "doGenerateCmd failed"
-	  exit 1
-	fi
-}
-
 doHelpCmd()
 {
 	sh help.sh $project_path $metadata_path
@@ -52,30 +43,24 @@ doEcsCommand()
 }
 
 case "$1" in
-    generate)
-	    doGenerateCmd
+	cmdHelp)
+		doHelpCmd
 		;;
-		
-    cmdHelp)
-	    doHelpCmd
-		;;
-		
+
 	configure)
 	     doConfigureCmd
 		 ;;
-		 
+
 	all)
-		doGenerateCmd
-	    #doHelpCmd
+		doHelpCmd
 		doConfigureCmd
 		doEcsCommand
 		;;
-		
+
 	*)
-		echo " generate: do generate command"
-		echo "  cmdhelp: do help command"
+		echo "  cmdHelp: do help command"
 		echo "configure: do configure command"
-		echo "      all: do generate command, help command, configure command and service command"
+		echo "      all: do help command, configure command and service command"
 		exit 1
 		;;
 	
