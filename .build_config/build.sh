@@ -34,7 +34,7 @@ tar zcvf ${Package_NAME}-linux-${Release_Version}-amd64.tgz hcloud
 rm -f ./hcloud
 
 echo "building project arm ..."
-CGO_ENABLED=0 GOOS=linux GOARCH=arm go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o hcloud
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o hcloud
 tar zcvf ${Package_NAME}-linux-${Release_Version}-arm.tgz hcloud
 rm -f ./hcloud
 rm -f ./go-bindata
