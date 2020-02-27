@@ -136,7 +136,7 @@ func TestSet(t *testing.T) {
 	profileName = "test"
 	testProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
 	configuration = Configuration {
-		CurrentProfile: "default",
+		CurrentProfile: "test",
 		Profiles:      []Profile {
 			defaultProfile,
 			testProfile,
