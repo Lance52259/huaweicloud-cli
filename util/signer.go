@@ -71,16 +71,6 @@ func getBucketName(host string) (bucketName string){
 	return
 }
 
-func getFirstSubObject(query string) (firstSubObject string){
-
-	subObjectSlice := strings.Split(query, "&")
-	if 0 != len(subObjectSlice) {
-		firstSubObject = subObjectSlice[0]
-	}
-
-	return
-}
-
 func getCanonicalizeResource(URL *url.URL) (canonicalizeUrl string) {
 
 	if IsSelfDefHost(URL.Host) {
@@ -108,8 +98,7 @@ func getCanonicalizeResource(URL *url.URL) (canonicalizeUrl string) {
 		return
 	}
 
-	firstSubObject := getFirstSubObject(URL.RawQuery)
-	canonicalizeUrl += "?" + firstSubObject
+	canonicalizeUrl += "?" + URL.RawQuery
 
 	return
 }
@@ -224,7 +213,7 @@ func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, stsTToken
 		request.Header.Add(HEADER_STS_TOKEN_OBS, stsTToken)
 	}
 
-		canonicalizeHeader := getCanonicalizeHeader(request.Header)
+	canonicalizeHeader := getCanonicalizeHeader(request.Header)
 	CanonicalizeResource := getCanonicalizeResource(request.URL)
 
 	Signature := doSignature(secretKey, request.Method, canonicalizeHeader, CanonicalizeResource)

@@ -686,6 +686,7 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
 	}
 
 	configuration.modifyProfile(profile)
+	configuration.CurrentProfile = profile.ProfileName
 	err = saveConfiguration(configuration)
 	if nil != err {
 		util.LogError(err.Error())

@@ -13,9 +13,9 @@ GOOS_MAC="mac"
 
 GOARCH_X86="386"
 GOARCH_X64="amd64"
-GOARCH_ARM="arm"
+GOARCH_ARM="arm64"
 
-buildHelp="build format: sh build.sh <GOOS> {linux | windows | mac}  <GOARCH> {386 | amd64 | arm}"
+buildHelp="build format: sh build.sh <GOOS> {linux | windows | mac}  <GOARCH> {386 | amd64 | arm64}"
 
 function genMeta() {
 
@@ -31,7 +31,7 @@ function buildLinux() {
 
     arch=$1
     if [[ $GOARCH_X86 != $arch && $GOARCH_X64 != $arch && $GOARCH_ARM != $arch ]]; then
-        echo "linux support arch: 386, amd64, arm"
+        echo "linux support arch: 386, amd64, arm64"
         echo $buildHelp
         exit
     fi
@@ -40,7 +40,7 @@ function buildLinux() {
 
     cd $SRC_PATH
     echo "building project ..."
-    GOOS=linux GOARCH=${arch} go build  -ldflags "-X $PROJECT/config.version=$FULLVERSION" -o bin/hcloud
+    CGO_ENABLED=0 GOOS=linux GOARCH=${arch} go build  -ldflags "-X $PROJECT/config.version=$FULLVERSION" -o bin/hcloud
     tar zcvf bin/huaweicloud-cli-linux-${VERSION}-${arch}.tgz -C bin hcloud
     echo "build project successful"
     cd -
@@ -60,7 +60,7 @@ function buildWindows() {
 
     cd $SRC_PATH
     echo "building project ..."
-    GOOS=windows GOARCH=$arch go build  -ldflags "-X $PROJECT/config.version=$FULLVERSION" -o hcloud.exe
+    CGO_ENABLED=0 GOOS=windows GOARCH=$arch go build  -ldflags "-X $PROJECT/config.version=$FULLVERSION" -o hcloud.exe
     zip huaweicloud-cli-windows-${VERSION}-${arch}.zip hcloud.exe
     cp huaweicloud-cli-windows-${VERSION}-${arch}.zip bin
     rm hcloud.exe
@@ -83,7 +83,7 @@ function buildMac() {
 
     cd $SRC_PATH
     echo "building project ..."
-    GOOS=darwin GOARCH=$arch go build  -ldflags "-X $PROJECT/config.version=$FULLVERSION" -o bin/hcloud
+    CGO_ENABLED=0 GOOS=darwin GOARCH=$arch go build  -ldflags "-X $PROJECT/config.version=$FULLVERSION" -o bin/hcloud
     tar zcvf bin/huaweicloud-cli-mac-${VERSION}-${arch}.tgz -C bin hcloud
     echo "build project successful"
     cd -

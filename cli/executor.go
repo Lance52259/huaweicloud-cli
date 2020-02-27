@@ -1645,27 +1645,24 @@ func getCustomAlias(customParams []InnerParam) (str []string) {
 	return
 }
 
-func isAliasRepeat(customParams []InnerParam) bool {
-	str := getCustomAlias(customParams)
+func isAliasRepeat(customParams []InnerParam) error {
+	paramAlias := getCustomAlias(customParams)
 
-	sort.Strings(str)
-	for index := 0; index < len(customParams)-1; index++ {
-		if str[index] == str[index+1] {
-			return true
+	sort.Strings(paramAlias)
+	for index := 0; index < len(paramAlias)-1; index++ {
+		if paramAlias[index] == paramAlias[index+1] {
+			return fmt.Errorf("duplicate param alias %s", paramAlias[index])
 		}
 	}
 
-	return false
+	return nil
 }
 
 func replaceCustomInfo(customInfo *apiDefinition, command *Command) error {
-	customParams := getParamsLib(customInfo)
 
-	/* 判断别名是否有重复 */
-	if isAliasRepeat(customParams) {
-		errStr := "alias repeat"
-		util.LogError(errStr)
-		return fmt.Errorf(errStr)
+	customParams := getParamsLib(customInfo)
+	if err := isAliasRepeat(customParams); nil != err {
+		return err
 	}
 
 	for index := 0; index < len(ParamsLib); index++ {
@@ -1676,6 +1673,20 @@ func replaceCustomInfo(customInfo *apiDefinition, command *Command) error {
 
 	command.definition.Wait = customInfo.Wait
 	command.definition.Output = customInfo.Output
+
+	return nil
+}
+
+func hasDuplicateParam(inputParams []string) error {
+
+	sort.Strings(inputParams)
+	for index := 0; index < len(inputParams) - 1; index++ {
+		paramKeyCur, _ := getParamDetail(inputParams[index])
+		paramKeyPost, _ := getParamDetail(inputParams[index + 1])
+		if paramKeyCur == paramKeyPost {
+			return fmt.Errorf("duplicate param %s", paramKeyCur)
+		}
+	}
 
 	return nil
 }
@@ -1695,6 +1706,11 @@ func processServiceCommand(serviceCmd []string) {
 		inputParams = serviceCmd[3:]
 		err = checkParamsFormat(inputParams)
 		if nil != err{
+			fmt.Println(err)
+			return
+		}
+
+		if err := hasDuplicateParam(inputParams); nil != err{
 			fmt.Println(err)
 			return
 		}

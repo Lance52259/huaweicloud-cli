@@ -48,3 +48,14 @@ func TestCheckParamFormat(t *testing.T) {
 	result = checkParamFormat(param)
 	assert.Equal(t, result, false)
 }
+
+func TestHasDuplicateParam(t *testing.T) {
+
+	params := []string {"--region=XXX", "--project=XXX"}
+	err := hasDuplicateParam(params)
+	assert.Nil(t, err)
+
+	params = []string {"--region=region1", "--project=project", "--region=region2"}
+	err = hasDuplicateParam(params)
+	assert.NotNil(t, err)
+}
