@@ -59,3 +59,30 @@ func TestHasDuplicateParam(t *testing.T) {
 	err = hasDuplicateParam(params)
 	assert.NotNil(t, err)
 }
+
+func TestGetCommandParams(t *testing.T) {
+
+	inputParams := []string{"hcloud", "update"}
+	commandParams := getCommandParams(inputParams)
+	assert.Equal(t, 0, len(commandParams))
+
+	inputParams = []string{"hcloud", "update", "--help"}
+	commandParams = getCommandParams(inputParams)
+	assert.Equal(t, []string{ "--help"}, commandParams)
+
+	inputParams = []string{"hcloud", "configure", "set"}
+	commandParams = getCommandParams(inputParams)
+	assert.Equal(t, 0, len(commandParams))
+
+	inputParams = []string{"hcloud", "configure", "set", "--profile=test", "--output=table"}
+	commandParams = getCommandParams(inputParams)
+	assert.Equal(t, []string{"--profile=test", "--output=table"}, commandParams)
+
+	inputParams = []string{"hcloud", "ecs", "ListServersDetails", "--page=2", "--profile=test", "--output=table"}
+	commandParams = getCommandParams(inputParams)
+	assert.Equal(t, []string{"--page=2", "--profile=test", "--output=table"}, commandParams)
+
+	inputParams = []string{"hcloud", "ecs", "NovaListAvailabilityZone"}
+	commandParams = getCommandParams(inputParams)
+	assert.Equal(t, 0, len(commandParams))
+}

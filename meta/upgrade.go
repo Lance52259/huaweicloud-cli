@@ -3,8 +3,6 @@ package meta
 import (
 	"archive/zip"
 	"fmt"
-	"hwcloudcli/cli"
-	"hwcloudcli/config"
 	"hwcloudcli/util"
 	"io"
 	"io/ioutil"
@@ -25,11 +23,8 @@ var (
 )
 
 func cleanSessionData() {
-	// clean the session data
-	for k := range config.Session {
-		delete(config.Session, k)
-	}
-	cli.Logout(true)
+	/* next iter */
+	fmt.Println("clean")
 }
 
 func checkMetadata(version util.JsonObject) (existed bool) {
@@ -39,7 +34,7 @@ func checkMetadata(version util.JsonObject) (existed bool) {
 	if s != nil {
 		current, err := time.Parse(time.RFC3339, s.(string))
 		// Every three days, check the new version
-		if err == nil && current.After(time.Now().Add(-72 * time.Hour)) {
+		if err == nil && current.After(time.Now().Add(-72*time.Hour)) {
 			existed = true
 		}
 	}
@@ -48,25 +43,16 @@ func checkMetadata(version util.JsonObject) (existed bool) {
 }
 
 func isExpired() (expired bool) {
-	expired = true
-	config.Init()
-	s := config.Session["expire_at"]
-	if s != nil {
-		t, err := time.Parse(time.RFC3339, s.(string))
-		if err == nil && t.After(time.Now()) {
-			expired = false
-		}
-	}
 
-	return
+	return true
 }
 
 func CheckUpgrade() {
 	existed := false
 	current := baseVersion
-	config.SessionFile = config.GetRootPath() + ".session.json"
+	//SessionFile := GetRootPath() + ".session.json"
 
-	version := util.LoadJson(config.GetRootPath() + ".version.json")
+	version := util.LoadJson(GetRootPath() + ".version.json")
 	if version != nil {
 		_, ok := version["resourceName"]
 		if ok {
@@ -76,7 +62,7 @@ func CheckUpgrade() {
 
 	expired := true
 	if existed {
-        expired = isExpired()
+		expired = isExpired()
 		if expired {
 			cleanSessionData()
 			existed = checkMetadata(version)
@@ -177,32 +163,27 @@ func unzip(src string, dest string) ([]string, error) {
 
 func updateLocal() {
 	v := make(util.JsonObject)
-	v["MetaDataName"] = config.MetaDataName
+	v["MetaDataName"] = MetaDataName
 	v["updated_at"] = time.Now().Format(time.RFC3339)
-	_ = os.MkdirAll(config.GetRootPath(), os.ModePerm)
-	_ = ioutil.WriteFile(config.GetRootPath()+".version.json", []byte(util.EncodePretty(v)), 0600)
-
-	//Reload the config files.
-	config.Global = nil
-	config.Init()
+	/* next iter */
+	fmt.Println(v)
 }
 
 func downloadAndUnzip(fileName string) error {
 	// Download Latest Version
-	err := downloadFile(config.GetRootPath() + fileName + ".zip", updateServerHost + fileName + ".zip")
+	err := downloadFile(GetRootPath()+fileName+".zip", updateServerHost+fileName+".zip")
 	if err != nil {
-		if config.IsDebug() {
-			log.Println("Get Latest version resource failed, ", err)
-		}
+		log.Println("Get Latest version resource failed, ", err)
+
 		return err
 	}
 
-	targetFolder := config.GetRootPath() + fileName + string(os.PathSeparator)
-	_, err = unzip(config.GetRootPath() + fileName +".zip", targetFolder)
+	targetFolder := GetRootPath() + fileName + string(os.PathSeparator)
+	_, err = unzip(GetRootPath()+fileName+".zip", targetFolder)
 	if err != nil {
-		if config.IsDebug() {
-			log.Println("Get Latest version resource , unzip failed, ", err)
-		}
+
+		log.Println("Get Latest version resource , unzip failed, ", err)
+
 		return err
 	}
 
@@ -216,7 +197,7 @@ func upgrade(current time.Time) (upgraded bool) {
 	// docker run -dit -p 8080:80 -v "$PWD":/usr/local/apache2/htdocs/ httpd:2.4
 	resp, err := http.Get(updateServerHost + "version.json")
 	if err != nil || resp.StatusCode > 300 {
-		if err != nil && config.IsDebug() {
+		if err != nil {
 			log.Println("Get Latest version failed, ", err)
 		}
 
@@ -240,9 +221,8 @@ func upgrade(current time.Time) (upgraded bool) {
 	// Check Local Version Number
 	version, err := util.ByteToObject(data)
 	if err != nil {
-		if config.IsDebug() {
-			log.Println("Get Latest version failed, ", "bad version information from server:", err.Error())
-		}
+		log.Println("Get Latest version failed, ", "bad version information from server:", err.Error())
+
 		return
 	}
 	s, _ := version["updated_at"]
@@ -260,8 +240,8 @@ func upgrade(current time.Time) (upgraded bool) {
 	}
 
 	// Upgrade local (Save Version into .version.json file
-	config.MetaDataName = fileName
-	config.SetMetadataPath(config.GetRootPath() + fileName + string(os.PathSeparator))
+	MetaDataName = fileName
+	SetMetadataPath(GetRootPath() + fileName + string(os.PathSeparator))
 
 	upgraded = true
 	updateLocal()

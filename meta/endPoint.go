@@ -1,9 +1,8 @@
-package cli
+package meta
 
 import (
 	"encoding/json"
 	"fmt"
-	"hwcloudcli/config"
 	"hwcloudcli/util"
 	"io/ioutil"
 )
@@ -40,7 +39,7 @@ func getServiceInfo() (servicesInfo *ServiceEndpoint, err error) {
 
 	var jsonBytes []byte
 	if UseLocalMeta {
-		jsonBytes, err = ioutil.ReadFile(config.GetRootPath() + "endpoint.json")
+		jsonBytes, err = ioutil.ReadFile(GetRootPath() + "endpoint.json")
 	} else {
 		jsonBytes, err = util.ReadTemplate("endpoint.json")
 	}
@@ -58,7 +57,7 @@ func getServiceInfo() (servicesInfo *ServiceEndpoint, err error) {
 
 func matchGlobalRegion(product, region string, serviceInfo ServiceInfo) (string, error){
 
-	if region == config.GlobalRegion {
+	if region == GlobalRegion {
 		if serviceInfo.SupportGlobal {
 			return serviceInfo.GlobalEndPoint, nil
 		} else {

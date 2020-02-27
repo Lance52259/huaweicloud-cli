@@ -3,46 +3,11 @@ package config
 import (
 	"encoding/json"
 	"fmt"
+	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io/ioutil"
 	"os"
 	"strings"
-)
-
-const (
-	configFile     = "config.json"
-	DefaultProfile = "default"
-	SpaceStr = "  "
-	NullString = ""
-	ACCESS_KEY = "access-key"
-	SECRET_KEY = "secret-key"
-	REGION = "region"
-	OUTPUT = "output"
-	X_AUTH_TOKEN = "X-Auth-Token"
-	X_SUBJECT_TOKEN = "X-Subject-Token"
-	MODE = "mode"
-	INIT = "init"
-	LIST = "list"
-	SHOW = "show"
-	DELETE = "delete"
-	SET = "set"
-	PROFILE = "profile"
-	PROJECT = "project"
-	CONFIGURATION_NOT_EXIT="configuration not exist, please use configure init to init configuration first"
-	OPERATION = "Operation"
-	DESCRIPTION = "Description"
-	PARAMS = "Params"
-	STSTOKEN = "stsToken"
-)
-
-var (
-	CurrentProfile = DefaultProfile
-	ConfigureCmd = []string {INIT, SET, LIST, SHOW, DELETE}
-	configureInitParam = []string {ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT}
-	configureSetParam = [] string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}
-	configureShowParam = [] string {PROFILE, OUTPUT}
-	configureListParam = [] string {OUTPUT}
-	configureDeleteParam = [] string {PROFILE}
 )
 
 type Configuration struct {
@@ -128,19 +93,6 @@ func (conf *Configuration) showProfile(profileName, mode string) {
 	}
 }
 
-func SetDefaultPath() {
-	if util.IsWindows() {
-		SetRootPath(util.GetHomePath() + "\\.hcloud\\")
-		SetMetadataPath(GetRootPath() + MetaDataName + "\\")
-		SetTemplateMetaPath(GetMetadataPath() + TemplateMeta + "\\")
-		SetCustomMetaPath(GetMetadataPath() + CustomMeta + "\\")
-	} else {
-		SetRootPath(util.GetHomePath() + "/.hcloud/")
-		SetMetadataPath(GetRootPath() + MetaDataName + "/" )
-		SetTemplateMetaPath(GetMetadataPath() + TemplateMeta + "/")
-		SetCustomMetaPath(GetMetadataPath() + CustomMeta + "/")
-	}
-}
 
 func (conf *Configuration) isEmpty() bool {
 	return 0 == len(conf.Profiles)
@@ -152,7 +104,7 @@ func saveConfiguration(configuration Configuration) (err error) {
 		return err
 	}
 
-	path := GetRootPath() + configFile
+	path := meta.GetRootPath() + configFile
 	err = ioutil.WriteFile(path, configBytes, 0600)
 	if err != nil {
 		return err
@@ -163,7 +115,7 @@ func saveConfiguration(configuration Configuration) (err error) {
 func LoadConfiguration() (Configuration, error) {
 	var configuration Configuration
 
-	configPath := GetRootPath() + configFile
+	configPath := meta.GetRootPath() + configFile
 	if _, err := os.Stat(configPath); os.IsNotExist(err) {
 
 		configuration = CreateConfiguration()
@@ -189,7 +141,7 @@ func LoadConfiguration() (Configuration, error) {
 }
 
 func deleteConfiguration() {
-	configPath := GetRootPath() + configFile
+	configPath := meta.GetRootPath() + configFile
 	_ = os.Remove(configPath)
 }
 
@@ -332,7 +284,7 @@ func convertKey(inStr string, count int) (outStr string){
 
 func getConfiguration() (Configuration, error) {
 	var configuration Configuration
-	configPath := GetRootPath() + configFile
+	configPath := meta.GetRootPath() + configFile
 
 	configBytes, err := ioutil.ReadFile(configPath)
 	if err != nil {
@@ -494,10 +446,10 @@ func IsKeyEmpty (paramMap map[string]string, key string) bool {
 
 func getMode(isTokenEmpty bool) string {
 	if !isTokenEmpty {
-		return string(XAuthToken)
+		return string(meta.XAuthToken)
 	}
 
-	return string(AKSK)
+	return string(meta.AKSK)
 }
 
 /* 没有指定mode时校验参数 */
@@ -587,7 +539,7 @@ func setValue(paramMap map[string]string, profile *Profile) error {
 	}
 
 	if NullString != paramMap[MODE] {
-		profile.setAuthMode(AuthMode(paramMap[MODE]))
+		profile.setAuthMode(meta.AuthMode(paramMap[MODE]))
 	}
 
 	if NullString != paramMap[X_AUTH_TOKEN] {

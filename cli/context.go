@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"hwcloudcli/config"
+	"hwcloudcli/meta"
 	"net/http"
 	"sort"
 )
@@ -20,7 +21,7 @@ type Context struct {
 
 	jsonInput    map[string]interface{}   /* 添加json 输入 */
 	profile      *config.Profile          /* 当前配置 */
-	cliRequest   *CLIRequest              /* cli 构造的 request */
+	cliRequest   *meta.CLIRequest              /* cli 构造的 request */
 	cliResponse  *http.Response           /* cli 请求的response */
 
 	region      string                    /* 命令当前region */

@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"hwcloudcli/config"
+	"hwcloudcli/meta"
 	"net/http"
 	"sort"
 	"strings"
@@ -12,12 +13,12 @@ type Command struct {
 	commandType CmdType        /* 命令类型 系统命令 业务命令 */
 	service     string         /* 服务名称 */
 	operation   string         /* 具体操作 */
-	definition  *apiDefinition /* 命令模板 */
+	definition  *meta.ApiDefinition /* 命令模板 */
 	defFile     string         /* 定义模板文件 */
 	isHelp      bool           /* 是否是 帮助命令 */
 
 	// Event Handles
-	HandleBeforeRequest func(*Context, *CLIRequest) // Invoke after Context parsed, and before RESTful invoking
+	HandleBeforeRequest func(*Context, *meta.CLIRequest) // Invoke after Context parsed, and before RESTful invoking
 	HandleAfterRequest  func(*http.Response, *Context)
 	//execute             func(*Context)
 }
@@ -45,7 +46,7 @@ func printServiceInfo(service string){
 func printServiceOperations(service string){
 
 	var operations []string
-	if UseLocalMeta {
+	if meta.UseLocalMeta {
 		operations = getOperationFromLocalMeta(service)
 	} else {
 		operations = getOperationFromCode(service)
@@ -194,12 +195,12 @@ func (c *Command) execute(cliContext *Context) {
 			return
 		}
 
-		waitCtx.waitOpera = waitOpera
-		waitCtx.waitRequest.Host = cliRequest.Host
+		waitCtx.WaitOpera = waitOpera
+		waitCtx.WaitRequest.Host = cliRequest.Host
 		doWait(waitCtx)
-		if nil != waitCtx.response {
+		if nil != waitCtx.Response {
 			_ = response.Body.Close()
-			processResponse(waitCtx.response, cliContext)
+			processResponse(waitCtx.Response, cliContext)
 			return
 		}
 	}

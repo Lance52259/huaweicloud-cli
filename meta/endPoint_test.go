@@ -1,14 +1,13 @@
-package cli
+package meta
 
 import (
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/config"
 	"testing"
 )
 
 func TestGetEndPoint(t *testing.T) {
 
-	config.SetDefaultPath()
+	SetDefaultPath()
 	var service, region, endpoint string
 
 	service = "iam"

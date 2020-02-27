@@ -1,92 +1,42 @@
 package config
 
-import (
-	"os"
-)
-
 const (
 	Separator    = "."
 	ParamPrefix  = "--"
-	GlobalRegion = "Global"
-)
-
-type AuthMode string
-const (
-	AKSK       AuthMode = "AKSK"
-	XAuthToken AuthMode = "token"
-	OBS_AKSK   AuthMode = "OBS_AKSK"
-	STS_TOKEN  AuthMode = "stsToken"
+	configFile     = "config.json"
+	DefaultProfile = "default"
+	SpaceStr = "  "
+	NullString = ""
+	ACCESS_KEY = "access-key"
+	SECRET_KEY = "secret-key"
+	REGION = "region"
+	OUTPUT = "output"
+	X_AUTH_TOKEN = "X-Auth-Token"
+	X_SUBJECT_TOKEN = "X-Subject-Token"
+	MODE = "mode"
+	INIT = "init"
+	LIST = "list"
+	SHOW = "show"
+	DELETE = "delete"
+	SET = "set"
+	PROFILE = "profile"
+	PROJECT = "project"
+	CONFIGURATION_NOT_EXIT="configuration not exist, please use configure init to init configuration first"
+	OPERATION = "Operation"
+	DESCRIPTION = "Description"
+	PARAMS = "Params"
+	STSTOKEN = "stsToken"
 )
 
 var (
-	RootPath     = ""
-	MetadataPath = ""
-	TemplatePath = ""
-	CustomPath   = ""
-	MetaDataName = "metaRepo"
-	TemplateMeta = "template"
-	CustomMeta   = "custom"
+	CurrentProfile = DefaultProfile
+	ConfigureCmd = []string {INIT, SET, LIST, SHOW, DELETE}
+	configureInitParam = []string {ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT}
+	configureSetParam = [] string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}
+	configureShowParam = [] string {PROFILE, OUTPUT}
+	configureListParam = [] string {OUTPUT}
+	configureDeleteParam = [] string {PROFILE}
 )
-
-func SetRootPath(rootPath string) {
-	if _, err := os.Stat(rootPath); os.IsNotExist(err) {
-		err = os.MkdirAll(rootPath, 0755)
-		if err != nil {
-			panic(err)
-		}
-	}
-
-	RootPath = rootPath
-}
-
-func GetRootPath() string {
-	return RootPath
-}
-
-func SetMetadataPath(metadataPath string) {
-	if _, err := os.Stat(metadataPath); os.IsNotExist(err) {
-		err = os.MkdirAll(metadataPath, 0755)
-		if err != nil {
-			panic(err)
-		}
-	}
-
-	MetadataPath = metadataPath
-}
-
-func GetMetadataPath() string {
-	return MetadataPath
-}
-
-func SetTemplateMetaPath(templatePath string) {
-	if _, err := os.Stat(templatePath); os.IsNotExist(err) {
-		err = os.MkdirAll(templatePath, 0755)
-		if err != nil {
-			panic(err)
-		}
-	}
-
-	TemplatePath = templatePath
-}
-
-func GetTemplateMetaPath() string {
-	return TemplatePath
-}
-
-func SetCustomMetaPath(customPath string) {
-	if _, err := os.Stat(customPath); os.IsNotExist(err) {
-		err = os.MkdirAll(customPath, 0755)
-		if err != nil {
-			panic(err)
-		}
-	}
-
-	CustomPath = customPath
-}
-
-func GetCustomMetaPath() string {
-	return CustomPath
-}
 
 var (
 	FileTypes = map[string]string{

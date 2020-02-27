@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"hwcloudcli/config"
+	"hwcloudcli/meta"
 	"net/http"
 	"runtime"
 	"strings"
@@ -13,7 +14,7 @@ const (
 	SCOPE_DOMAIN = "scope_domain"
 )
 
-var loginParam = []InnerParam {
+var loginParam = []meta.InnerParam {
 	{ParamName: "username", Required: true, ParamType: "string", Usage: "user name"},
     {ParamName: "password", Required: true, ParamType: "string", Usage: "user password"},
     {ParamName: "domain", Required: true, ParamType: "string", Usage: "domain id"},

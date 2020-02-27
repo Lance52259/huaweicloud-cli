@@ -3,13 +3,14 @@ package config
 import (
 	"encoding/json"
 	"fmt"
+	"hwcloudcli/meta"
 	"hwcloudcli/util"
 )
 
 
 type Profile struct {
 	ProfileName     string             `json:"name"`
-	AuthMode        AuthMode           `json:"mode"`
+	AuthMode        meta.AuthMode           `json:"mode"`
 	AccessKeyId     string             `json:"accessKeyId"`
 	SecretAccessKey string             `json:"secretAccessKey"`
 	StsToken        string             `json:"stsToken"`
@@ -26,7 +27,7 @@ type Profile struct {
 func CreateProfile (profileName string) Profile {
 	return Profile {
 		ProfileName:  profileName,
-		AuthMode:     AKSK,
+		AuthMode:     meta.AKSK,
 		Language:     "cn",
 		Region:       "cn-north-1",
 		OutputFormat: "json",
@@ -72,7 +73,7 @@ func (p *Profile) setProject(projectId string) {
 	p.Project = projectId
 }
 
-func (p *Profile) setAuthMode(authMode AuthMode) {
+func (p *Profile) setAuthMode(authMode meta.AuthMode) {
 	p.AuthMode = authMode
 }
 
@@ -138,15 +139,15 @@ func (p Profile) IsValid() error {
 	}
 
 	switch p.AuthMode {
-	case AKSK:
+	case meta.AKSK:
 		if !p.IsAKSKValid() {
 			return fmt.Errorf("aksk can't be empty")
 		}
-	case XAuthToken:
+	case meta.XAuthToken:
 		if 0 == len(p.XAuthToken) {
 			return fmt.Errorf("token can't be empty")
 		}
-	case STS_TOKEN:
+	case meta.STS_TOKEN:
 		if !p.IsAKSKValid() {
 			return fmt.Errorf("aksk can't be empty")
 		}
