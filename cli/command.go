@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"hwcloudcli/config"
 	"net/http"
+	"sort"
 	"strings"
 )
 
@@ -81,10 +82,13 @@ func printOperationParams(){
 	paramInfo := config.ParamPrefix + defaultParamName + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + "当前可调用的地域" + getRegionOrProjectUsage(defaultParamName)
 	params = append(params, paramInfo)
 
-	/* get params */
-	for index := 0; index < len(ParamsLib); index++ {
+	paramsLib := ParamsLib
+	sort.Sort(ParamSlice(paramsLib))
 
-		param := ParamsLib[index]
+	/* get params */
+	for index := 0; index < len(paramsLib); index++ {
+
+		param := paramsLib[index]
 
 		/* 若为不需要用户输入的参数，则help命令不显示该参数 */
 		if isHiddenParam(param.ParamName) {

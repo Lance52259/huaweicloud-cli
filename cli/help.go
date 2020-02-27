@@ -257,3 +257,29 @@ func SingleCmdHelpWithoutParam(operation string, description string) {
 	fmt.Println(config.DESCRIPTION)
 	fmt.Println(config.SpaceStr + description)
 }
+
+type ParamSlice []InnerParam
+
+func (p ParamSlice) Len() int {
+	return len(p)
+}
+
+func (p ParamSlice) Swap(i, j int) {
+	p[i], p[j] = p[j], p[i]
+}
+
+func (p ParamSlice) Less(i, j int) bool {
+	if p[i].Required && p[j].Required {
+       return p[i].ParamName < p[j].ParamName
+	}
+
+	if p[i].Required {
+		return true
+	}
+
+	if p[j].Required {
+		return false
+	}
+
+	return p[i].ParamName < p[j].ParamName
+}
