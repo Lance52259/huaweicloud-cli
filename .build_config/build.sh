@@ -4,7 +4,7 @@ Release_Version=${Release_Version} # 自定义构建包版本号
 ##export GO111MODULE=off
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
 
-#go get github.com/jteeuwen/go-bindata
+go get github.com/jteeuwen/go-bindata
 
 #cd $GOPATH/src/github.com/jteeuwen/go-bindata/go-bindata
 #go build -o $WORK_SPACE/go-bindata
