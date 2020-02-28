@@ -3,9 +3,8 @@ Package_NAME=${Package_NAME} # 自定义服务名称供构建打包使用，此�
 Release_Version=${Release_Version} # 自定义构建包版本号
 ##export GO111MODULE=off
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
-echo "ls 111111111---------------"
-bm --action download --name go-bindata --version 3.0.7 --release 105781 --output .
 
+bm --action download --name go-bindata --version 3.0.7 --release 105781 --output ./go-bindata
 chmod 777 ./go-bindata
 ./go-bindata -o metaRepo/metaRepo.go -pkg metaRepo metaFile/...
 
