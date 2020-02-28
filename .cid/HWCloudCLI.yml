@@ -8,6 +8,7 @@ language:
 dependencies:
   base:
     go:  1.13.3
+    bm:  1.0.0
     
 
 #  编译机类型
