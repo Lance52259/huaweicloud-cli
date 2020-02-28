@@ -2,6 +2,7 @@ package config
 
 import (
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/meta"
 	"testing"
 )
 
@@ -9,7 +10,7 @@ func TestProfile_IsValid(t *testing.T) {
 
 	p := &Profile{
 		ProfileName: "test",
-		AuthMode: AKSK,
+		AuthMode: meta.AKSK,
 		AccessKeyId: "AccessKeyId",
 		SecretAccessKey: "SecretAccessKey",
 		Region: "cn-north-1",
@@ -20,7 +21,7 @@ func TestProfile_IsValid(t *testing.T) {
 
 	p = &Profile{
 		ProfileName: "test",
-		AuthMode: XAuthToken,
+		AuthMode: meta.XAuthToken,
 		XAuthToken: "XAuthToken",
 		Region: "cn-north-1",
 	}
@@ -30,7 +31,7 @@ func TestProfile_IsValid(t *testing.T) {
 
 	p = &Profile{
 		ProfileName: "test",
-		AuthMode: XAuthToken,
+		AuthMode: meta.XAuthToken,
 		XAuthToken: "",
 		Region: "cn-north-1",
 	}
@@ -40,7 +41,7 @@ func TestProfile_IsValid(t *testing.T) {
 
 	p = &Profile{
 		ProfileName: "test",
-		AuthMode: AKSK,
+		AuthMode: meta.AKSK,
 		AccessKeyId: "",
 		SecretAccessKey: "SecretAccessKey",
 		Region: "cn-north-1",
@@ -51,7 +52,7 @@ func TestProfile_IsValid(t *testing.T) {
 
 	p = &Profile{
 		ProfileName: "test",
-		AuthMode: AKSK,
+		AuthMode: meta.AKSK,
 		AccessKeyId: "AccessKeyId",
 		SecretAccessKey: "",
 		Region: "cn-north-1",
@@ -62,7 +63,7 @@ func TestProfile_IsValid(t *testing.T) {
 
 	p = &Profile{
 		ProfileName: "test",
-		AuthMode: AKSK,
+		AuthMode: meta.AKSK,
 		AccessKeyId: "AccessKeyId",
 		SecretAccessKey: "SecretAccessKey",
 		Region: "",

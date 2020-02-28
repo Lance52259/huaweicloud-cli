@@ -1,7 +1,3 @@
-[submodule "golib"]
-	path = golib
-	url = https://git.huawei.com/applicationplatform/hdn/golib.git
-	branch = master
 [submodule "metaFile"]
 	path = metaFile
 	url = https://git.huawei.com/applicationplatform/hdn/hwyun-openapi-metadata.git

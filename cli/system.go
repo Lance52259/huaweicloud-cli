@@ -4,15 +4,10 @@ import (
 	"fmt"
 	"hwcloudcli/util"
 	"io/ioutil"
-	"log"
 	"net/http"
 	"runtime"
 	"strings"
 )
-
-func SetCliLogFormat() {
-	log.SetFlags(log.LstdFlags | log.Lshortfile)
-}
 
 func IsSingleSystemCommand(command string) bool {
 

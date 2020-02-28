@@ -3,15 +3,14 @@ package main
 import (
 	"fmt"
 	"hwcloudcli/cli"
-	"hwcloudcli/config"
+	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"os"
 )
 
 
 func init() {
-	config.SetDefaultPath()
-	cli.SetCliLogFormat()
+	meta.SetDefaultPath()
 	err := util.OpenCliLogFile()
 	if nil != err {
 		panic(err)

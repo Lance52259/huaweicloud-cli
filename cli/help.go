@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"hwcloudcli/config"
+	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io/ioutil"
 	"os"
@@ -54,7 +55,7 @@ func optionHelp() {
 */
 func getServiceFromLocalMeta() []string {
 
-	dir := config.GetTemplateMetaPath()
+	dir := meta.GetTemplateMetaPath()
 	pathname, err := ioutil.ReadDir(dir)
 	if nil != err {
 		panic(err.Error())
@@ -75,7 +76,7 @@ func getServiceFromLocalMeta() []string {
 */
 func getServiceFromCode() []string {
 
-	children, err:= util.GetSubCommand("metaFile" + string(os.PathSeparator) + config.TemplateMeta)
+	children, err:= util.GetSubCommand("metaFile" + string(os.PathSeparator) + meta.TemplateMeta)
 	if nil != err {
 		panic(err.Error())
 	}
@@ -93,7 +94,7 @@ func getServiceFromCode() []string {
 
 func getAllService() (service []string) {
 
-	if UseLocalMeta {
+	if meta.UseLocalMeta {
 		return getServiceFromLocalMeta()
 	}
 
@@ -129,7 +130,7 @@ func SystemHelp() {
 
 func getOperationFromLocalMeta(command string) (operation []string) {
 
-	dir := config.GetTemplateMetaPath() + command
+	dir := meta.GetTemplateMetaPath() + command
 	pathname, err := ioutil.ReadDir(dir)
 	if nil != err {
 		panic(err.Error())
@@ -147,7 +148,7 @@ func getOperationFromLocalMeta(command string) (operation []string) {
 
 func getOperationFromCode(command string) (operation []string) {
 
-	dir := "metaFile" + string(os.PathSeparator) + config.TemplateMeta + string(os.PathSeparator) + command
+	dir := "metaFile" + string(os.PathSeparator) + meta.TemplateMeta + string(os.PathSeparator) + command
 	children, err:= util.GetSubCommand(dir)
 	if nil != err {
 		fmt.Println(err)
@@ -164,7 +165,7 @@ func getOperationFromCode(command string) (operation []string) {
 	return
 }
 
-func getUsage(param *InnerParam) string {
+func getUsage(param *meta.InnerParam) string {
 	tmpArr := strings.Split(param.Usage, "\n")
 	/* 枚举值不为空的，则把所有的描述信息都打印出来；枚举值为空的，默认只打印第一句描述信息，防止描述信息太长，凌乱 */
 	if nil != param.EnumValue {
@@ -187,7 +188,7 @@ func getUsage(param *InnerParam) string {
 	return str
 }
 
-func getRequired(param *InnerParam) (paramValue string) {
+func getRequired(param *meta.InnerParam) (paramValue string) {
 
 	if param.Required {
 		paramValue = "required"
@@ -198,7 +199,7 @@ func getRequired(param *InnerParam) (paramValue string) {
 	return paramValue
 }
 
-func getParamHelpInfo(param InnerParam) string {
+func getParamHelpInfo(param meta.InnerParam) string {
 	var str string
 	fourSpace := config.SpaceStr + config.SpaceStr
 
@@ -223,7 +224,7 @@ func isHiddenParam(name string) bool {
 func AssociationService(service , input string) {
 
 	var operations []string
-	if UseLocalMeta {
+	if meta.UseLocalMeta {
 		operations = getOperationFromLocalMeta(service)
 	} else {
 		operations = getOperationFromCode(service)
@@ -258,7 +259,7 @@ func SingleCmdHelpWithoutParam(operation string, description string) {
 	fmt.Println(config.SpaceStr + description)
 }
 
-type ParamSlice []InnerParam
+type ParamSlice []meta.InnerParam
 
 func (p ParamSlice) Len() int {
 	return len(p)

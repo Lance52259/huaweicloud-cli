@@ -4,18 +4,11 @@ import (
 	"container/list"
 	"fmt"
 	"github.com/aymerick/raymond"
+	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"reflect"
 	"strconv"
 	"strings"
-)
-
-type AlignMode int
-
-const (
-	ALIGN_LEFT AlignMode = iota
-	ALIGN_CENTRE
-	ALIGN_RIGHT
 )
 
 type TableMode int
@@ -25,14 +18,14 @@ const (
 	VALUE
 )
 
-func getItemAlignMode(align string) (alignMode AlignMode) {
+func getItemAlignMode(align string) (alignMode meta.AlignMode) {
 
-	alignMode = ALIGN_LEFT
+	alignMode = meta.ALIGN_LEFT
 	switch strings.ToUpper(align) {
 	case "CENTER", "CENTRE", "CENTRAL", "1":
-		alignMode = ALIGN_CENTRE
+		alignMode = meta.ALIGN_CENTRE
 	case "RIGHT", "2":
-		alignMode = ALIGN_RIGHT
+		alignMode = meta.ALIGN_RIGHT
 	}
 
 	return
@@ -89,7 +82,7 @@ func getStandardTableFrameLines(cols  *list.List) (frameLines [5]strings.Builder
 
 	var x = 0
 	for e := cols.Front(); e != nil; {
-		for i := 0; i < e.Value.(*Column).Width; i++ {
+		for i := 0; i < e.Value.(*meta.Column).Width; i++ {
 			frameLines[0].WriteRune('─')
 			frameLines[2].WriteRune('─')
 			frameLines[3].WriteRune('─')
@@ -101,7 +94,7 @@ func getStandardTableFrameLines(cols  *list.List) (frameLines [5]strings.Builder
 			x++
 		}
 
-		frameLines[1].WriteString(alignCell(e.Value.(*Column).Label, ALIGN_CENTRE, e.Value.(*Column).Width))
+		frameLines[1].WriteString(alignCell(e.Value.(*meta.Column).Label, meta.ALIGN_CENTRE, e.Value.(*meta.Column).Width))
 		frameLines[1].WriteRune('│')
 
 		e = e.Next()
@@ -126,7 +119,7 @@ func getStandardTableFrameLines(cols  *list.List) (frameLines [5]strings.Builder
 func getTableExtFrameLines(cols  *list.List) (frameLines [5]strings.Builder) {
 
 	for e := cols.Front(); e != nil; {
-		frameLines[1].WriteString(e.Value.(*Column).Label)
+		frameLines[1].WriteString(e.Value.(*meta.Column).Label)
 		e = e.Next()
 		if e != nil {
 			frameLines[1].WriteRune(',')
@@ -157,7 +150,7 @@ func doPrintStandardTable(cols  *list.List, values  *list.List) {
 		frameLines[1].WriteRune('│')
 		i := 0
 		for e := cols.Front(); e != nil; {
-			frameLines[1].WriteString(alignCell(row[i], e.Value.(*Column).Align, e.Value.(*Column).Width))
+			frameLines[1].WriteString(alignCell(row[i], e.Value.(*meta.Column).Align, e.Value.(*meta.Column).Width))
 			frameLines[1].WriteRune('│')
 			frameLines[2].WriteString(row[i])
 
@@ -200,7 +193,7 @@ func doPrintTableExt(mode TableMode, cols  *list.List, values  *list.List) {
 		frameLines[1].WriteRune('│')
 		i := 0
 		for e := cols.Front(); e != nil; {
-			frameLines[1].WriteString(alignCell(row[i], e.Value.(*Column).Align, e.Value.(*Column).Width))
+			frameLines[1].WriteString(alignCell(row[i], e.Value.(*meta.Column).Align, e.Value.(*meta.Column).Width))
 			frameLines[1].WriteRune('│')
 			frameLines[2].WriteString(row[i])
 
@@ -254,7 +247,7 @@ func getRowLineValue(value interface{}, index, columnNum int, cols  *list.List) 
 	i := 0
 	for ; col != nil; {
 
-		cur, ok := col.Value.(*Column)
+		cur, ok := col.Value.(*meta.Column)
 		if !ok {
 			continue
 		}
@@ -312,7 +305,7 @@ func getColValues(cols *list.List, outputCtx map[string]interface{}, tablePath s
 │a44e57e8-a37c-4bcc-b388-a98ab0a51867│abchow-docker    │SHUTOFF│
 └────────────────────────────────────┴─────────────────┴───────┘
 */
-func doTableOutput(outputCtx map[string]interface{}, outputDef *tablePrintInfo, format string) {
+func doTableOutput(outputCtx map[string]interface{}, outputDef *meta.TablePrintInfo, format string) {
 
 	/* get output detail info */
 	mode, outputItems := getTableFormat(format)
@@ -362,7 +355,7 @@ func sliceIndex(fcs []string, s string) int {
 	return -1
 }
 
-func alignCell(s string, mode AlignMode, width int) (result string) {
+func alignCell(s string, mode meta.AlignMode, width int) (result string) {
 	if width < 3 {
 		width = 3
 	}
@@ -372,11 +365,11 @@ func alignCell(s string, mode AlignMode, width int) (result string) {
 	case l < width:
 		var padding int
 		switch mode {
-		case ALIGN_LEFT:
+		case meta.ALIGN_LEFT:
 			padding = 0
-		case ALIGN_CENTRE:
+		case meta.ALIGN_CENTRE:
 			padding = (width - l) / 2
-		case ALIGN_RIGHT:
+		case meta.ALIGN_RIGHT:
 			fallthrough
 		default:
 			padding = width - l
@@ -402,7 +395,7 @@ func duplicate(r rune, len int) string {
 	return sb.String()
 }
 
-func jsonOutput(body string, outputDef *outputDefinition) {
+func jsonOutput(body string, outputDef *meta.OutputDefinition) {
 	if nil != outputDef {
 		var bodyMap = make(map[string]interface{})
 		err := util.ConvertStrToMap(body, &bodyMap)
@@ -424,7 +417,7 @@ func jsonOutput(body string, outputDef *outputDefinition) {
 	util.PrintPrettyJson(body)
 }
 
-func tableOutput(body string, outputDef *outputDefinition, format string) {
+func tableOutput(body string, outputDef *meta.OutputDefinition, format string) {
 	if nil != outputDef {
 		var bodyMap = make(map[string]interface{})
 		err := util.ConvertStrToMap(body, &bodyMap)
@@ -452,7 +445,7 @@ func tableOutput(body string, outputDef *outputDefinition, format string) {
  *   value: similar with table, but just one column and no title.  --output="value(projectId)")
 			value is very useful for bash script
 */
-func processOutput(body string, format string, apiDef *apiDefinition) {
+func processOutput(body string, format string, apiDef *meta.ApiDefinition) {
 
 	if 0 == len(body) {
 		return

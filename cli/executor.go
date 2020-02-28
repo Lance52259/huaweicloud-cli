@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"gopkg.in/yaml.v2"
 	"hwcloudcli/config"
+	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io"
 	"io/ioutil"
@@ -22,15 +23,15 @@ import (
 	"time"
 )
 
-func getProductTemplate(fileName string) (*apiDefinition, error) {
+func getProductTemplate(fileName string) (*meta.ApiDefinition, error) {
 
-	var apiDef apiDefinition
+	var apiDef meta.ApiDefinition
 	var err error
 	var serverData []byte
-	if UseLocalMeta {
-		serverData, err = ioutil.ReadFile(config.GetTemplateMetaPath() + fileName)
+	if meta.UseLocalMeta {
+		serverData, err = ioutil.ReadFile(meta.GetTemplateMetaPath() + fileName)
 	} else {
-		serverData, err = util.ReadTemplate(config.TemplateMeta + string(os.PathSeparator) + fileName)
+		serverData, err = util.ReadTemplate(meta.TemplateMeta + string(os.PathSeparator) + fileName)
 	}
 	if err != nil {
 		return nil, err
@@ -43,15 +44,15 @@ func getProductTemplate(fileName string) (*apiDefinition, error) {
 	return &apiDef, nil
 }
 
-func getProductCustom(fileName string) (*apiDefinition, error) {
+func getProductCustom(fileName string) (*meta.ApiDefinition, error) {
 
-	var apiDef apiDefinition
+	var apiDef meta.ApiDefinition
 	var err error
 	var serverData []byte
-	if UseLocalMeta {
-		serverData, err = ioutil.ReadFile(config.GetCustomMetaPath() + fileName)
+	if meta.UseLocalMeta {
+		serverData, err = ioutil.ReadFile(meta.GetCustomMetaPath() + fileName)
 	} else {
-		serverData, err = util.ReadTemplate(config.CustomMeta + string(os.PathSeparator) + fileName)
+		serverData, err = util.ReadTemplate(meta.CustomMeta + string(os.PathSeparator) + fileName)
 	}
 	if err != nil {
 		return nil, err
@@ -148,6 +149,21 @@ func isCommandInputParams(input []string) bool {
 	return false
 }
 
+
+func getCommandParams(input []string) []string {
+
+	product := input[1]
+	if IsSingleSystemCommand(product) && (len(input) > 2) {
+		return input[2:]
+	}
+
+	if len(input) > 3 {
+		return input[3:]
+	}
+
+	return nil
+}
+
 func getParamDetail(param string) (paramKey, paramValue string) {
 
 	if strings.HasPrefix(param, config.ParamPrefix) {
@@ -211,7 +227,7 @@ func iamSaveToken(response *http.Response, cliContext *Context) {
 		}
 
 		if cliContext.profile.IsAKSKValid() {
-			paramMap[config.MODE] = string(config.XAuthToken)
+			paramMap[config.MODE] = string(meta.XAuthToken)
 		}
 
 		err = config.Set(paramMap)
@@ -498,13 +514,13 @@ func processMultiLevelSystemCommand(multiLevelCmd []string) {
 /*
 获取API所有命令参数集合，部分API可能没有参数
 */
-func getParamsLib(serverDefinition *apiDefinition) []InnerParam {
+func getParamsLib(serverDefinition *meta.ApiDefinition) []meta.InnerParam {
 
 	return serverDefinition.Params
 }
 
-func getRequiredParams() ([]InnerParam, error) {
-	var requiredParams []InnerParam
+func getRequiredParams() ([]meta.InnerParam, error) {
+	var requiredParams []meta.InnerParam
 	for index := 0; index < len(ParamsLib); index++ {
 		innerParam := ParamsLib[index]
 		if innerParam.Required {
@@ -601,7 +617,7 @@ func getOutputFormat(cliContext *Context) string {
 /*
 获取API请求的模板body体， 部分API可能没有body体
 */
-func getRequestTemplateBody(apiDefinition *apiDefinition) (map[string]interface{}, error) {
+func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]interface{}, error) {
 
 	var templateBody = make(map[string]interface{})
 	var err error
@@ -699,7 +715,7 @@ param为注入参数
 paramsLib 内存param集合
 optionLib 内部option集合
 */
-func transformParam(param string, paramsLib []InnerParam, optionsLib []string) (objParam string, paramPosition ParamPosition, err error) {
+func transformParam(param string, paramsLib []meta.InnerParam, optionsLib []string) (objParam string, paramPosition ParamPosition, err error) {
 
 	/* get param key and value */
 	paramKey, paramValue := getParamDetail(param)
@@ -791,7 +807,7 @@ func getObjectParamValue(srcValue string) map[string]string {
 	return valueMap
 }
 
-func IsStringValueValid(paramStruct *InnerParam, paramValue string) bool {
+func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
 
 	for index := 0; index < len(paramStruct.EnumValue); index++ {
 		if paramValue == paramStruct.EnumValue[index].(string) {
@@ -816,7 +832,7 @@ func IsStringValueValid(paramStruct *InnerParam, paramValue string) bool {
 	return false
 }
 
-func IsIntegerValueValid(paramStruct *InnerParam, paramValue string) bool {
+func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
 
 	value, err := strconv.Atoi(paramValue)
 	if nil != err {
@@ -840,7 +856,7 @@ func IsIntegerValueValid(paramStruct *InnerParam, paramValue string) bool {
 	return true
 }
 
-func IsArrayValueValid(paramStruct *InnerParam, paramValue []string) bool {
+func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []string) bool {
 
 	if 0 == paramStruct.MinItems || 0 == paramStruct.MaxItems {
 		return true
@@ -855,7 +871,7 @@ func IsArrayValueValid(paramStruct *InnerParam, paramValue []string) bool {
 	return false
 }
 
-func checkAndSetParamValue(upItem map[string]interface{}, paramKey, paramValue string, innerParam InnerParam) error {
+func checkAndSetParamValue(upItem map[string]interface{}, paramKey, paramValue string, innerParam meta.InnerParam) error {
 
 	switch innerParam.ParamType {
 	case string(STRING), string(FILE):
@@ -893,7 +909,7 @@ func checkAndSetParamValue(upItem map[string]interface{}, paramKey, paramValue s
 }
 
 /* set body value by input param */
-func setParamValue(param string, bodyMap map[string]interface{}, innerParam InnerParam) (err error) {
+func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta.InnerParam) (err error) {
 
 	var item, upItem interface{}
 	paramKey, paramValue := getParamDetail(param)
@@ -942,7 +958,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam Inne
 	return checkAndSetParamValue(upItem.(map[string]interface{}), keys[len(keys)-1], paramValue, innerParam)
 }
 
-func getInnerParam(param string) (InnerParam, error) {
+func getInnerParam(param string) (meta.InnerParam, error) {
 
 	/* get param key and value */
 	paramKey, _ := getParamDetail(param)
@@ -959,7 +975,7 @@ func getInnerParam(param string) (InnerParam, error) {
 		}
 	}
 
-	return InnerParam{}, fmt.Errorf("get param fialed")
+	return meta.InnerParam{}, fmt.Errorf("get param fialed")
 }
 
 /* 使用原始的body体， 通过cli层级关系 填充json，然后删除空白的参数 */
@@ -1003,7 +1019,7 @@ func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[st
 	return targetBody, nil
 }
 
-func buildRequestBody(cliContext *Context, cliRequest *CLIRequest) (err error) {
+func buildRequestBody(cliContext *Context, cliRequest *meta.CLIRequest) (err error) {
 
 	if nil != cliContext.jsonInput {
 		if jsonBody, ok := cliContext.jsonInput["body"].(map[string]interface{}); ok {
@@ -1084,7 +1100,7 @@ func getRegion(cliContext *Context) (string, error) {
 
 	/* only support global endpoint */
 	if isNormalGlobalService(cliContext.command.service) {
-		region = config.GlobalRegion
+		region = meta.GlobalRegion
 	}
 
 	/* find profile */
@@ -1093,7 +1109,7 @@ func getRegion(cliContext *Context) (string, error) {
 		if 0 == len(region) {
 			/* support global endpoint */
 			if isSpecialGlobalService(cliContext.command.service) {
-				region = config.GlobalRegion
+				region = meta.GlobalRegion
 			} else {
 				return "", fmt.Errorf("please input valid region")
 			}
@@ -1103,7 +1119,7 @@ func getRegion(cliContext *Context) (string, error) {
 	return region, nil
 }
 
-func buildHost(cliContext *Context, cliRequest *CLIRequest) error {
+func buildHost(cliContext *Context, cliRequest *meta.CLIRequest) error {
 
 	region, err := getRegion(cliContext)
 	if nil != err {
@@ -1111,7 +1127,7 @@ func buildHost(cliContext *Context, cliRequest *CLIRequest) error {
 	}
 	cliContext.region = region
 
-	endpoint, err := GetEndPoint(cliContext.command.service, region)
+	endpoint, err := meta.GetEndPoint(cliContext.command.service, region)
 	if nil != err {
 		return err
 	}
@@ -1139,7 +1155,7 @@ func buildHost(cliContext *Context, cliRequest *CLIRequest) error {
 }
 
 /* build path filed */
-func buildPath(cliContext *Context, cliRequest *CLIRequest) error {
+func buildPath(cliContext *Context, cliRequest *meta.CLIRequest) error {
 
 	/* nothing to do */
 	if !strings.Contains(cliRequest.Path, "{{") {
@@ -1176,7 +1192,7 @@ func buildPath(cliContext *Context, cliRequest *CLIRequest) error {
 }
 
 /* build query filed */
-func buildQuery(cliContext *Context, cliRequest *CLIRequest) {
+func buildQuery(cliContext *Context, cliRequest *meta.CLIRequest) {
 
 	var queryStr string
 	if nil != cliContext.jsonInput {
@@ -1202,7 +1218,7 @@ func buildQuery(cliContext *Context, cliRequest *CLIRequest) {
 	cliRequest.Query = "?" + queryStr[1:]
 }
 
-func buildFormData(cliContext *Context, cliRequest *CLIRequest) (err error) {
+func buildFormData(cliContext *Context, cliRequest *meta.CLIRequest) (err error) {
 
 	if 0 == len(cliContext.formData) {
 		return
@@ -1253,7 +1269,7 @@ func buildFormData(cliContext *Context, cliRequest *CLIRequest) (err error) {
 	return
 }
 
-func getRequestHeader(cliContext *Context, cliRequest *CLIRequest) {
+func getRequestHeader(cliContext *Context, cliRequest *meta.CLIRequest) {
 
 	if nil != cliContext.jsonInput {
 		headerInput := cliContext.jsonInput["header"]
@@ -1268,7 +1284,7 @@ func getRequestHeader(cliContext *Context, cliRequest *CLIRequest) {
 	}
 }
 
-func buildRequest(cliContext *Context, cliRequest *CLIRequest) (err error) {
+func buildRequest(cliContext *Context, cliRequest *meta.CLIRequest) (err error) {
 
 	err = buildHost(cliContext, cliRequest)
 	if nil != err {
@@ -1301,9 +1317,9 @@ func buildRequest(cliContext *Context, cliRequest *CLIRequest) (err error) {
 	return
 }
 
-func constructCLIRequest(cliContext *Context) (CLIRequest, error) {
+func constructCLIRequest(cliContext *Context) (meta.CLIRequest, error) {
 
-	var cliRequest CLIRequest
+	var cliRequest meta.CLIRequest
 	var err error
 	cliRequest = cliContext.command.definition.Request
 
@@ -1316,11 +1332,11 @@ func constructUrl(scheme, host, path, query string) string {
 	return scheme + "://" + host + path + query
 }
 
-func getAuthMode(cliContext *Context) config.AuthMode {
+func getAuthMode(cliContext *Context) meta.AuthMode {
 
 	/* obs is special, only support ak/sk mode */
 	if OBS_SERVER == cliContext.command.service {
-		return config.OBS_AKSK
+		return meta.OBS_AKSK
 	}
 
 	/* input first */
@@ -1328,7 +1344,7 @@ func getAuthMode(cliContext *Context) config.AuthMode {
 		option := cliContext.options[index]
 		optionKey, optionValue := getParamDetail(option)
 		if "mode" == optionKey {
-			return config.AuthMode(optionValue)
+			return meta.AuthMode(optionValue)
 		}
 	}
 
@@ -1336,7 +1352,7 @@ func getAuthMode(cliContext *Context) config.AuthMode {
 	return cliContext.profile.AuthMode
 }
 
-func getCredential(request *http.Request, authMode config.AuthMode) (err error) {
+func getCredential(request *http.Request, authMode meta.AuthMode) (err error) {
 
 	currentProfile, err := config.GetCurrentProfile()
 	if nil != err {
@@ -1344,7 +1360,7 @@ func getCredential(request *http.Request, authMode config.AuthMode) (err error) 
 	}
 
 	switch authMode {
-	case config.XAuthToken:
+	case meta.XAuthToken:
 		token := currentProfile.GetEncryptToken()
 		if 0 == len(token) {
 			return fmt.Errorf("invalid token")
@@ -1354,9 +1370,9 @@ func getCredential(request *http.Request, authMode config.AuthMode) (err error) 
 			return fmt.Errorf(config.GetCopyright() + "\nUnauthorized user, please login at first (hcloud iam login --username=<value> --password=<value> --domain=<value> --project-id=[value]).\n\n")
 		}
 		request.Header.Add("X-Auth-Token", token)
-	case config.OBS_AKSK:
+	case meta.OBS_AKSK:
 		err = util.GetCredentialOBSAKSK(request, currentProfile.GetEncryptAccessKeyId(), currentProfile.GetEncryptSecretAccessKey(), currentProfile.GetEncryptStsToken())
-	case config.AKSK:
+	case meta.AKSK:
 		fallthrough
 	default:
 		err = util.GetCredentialAKSK(request, currentProfile.GetEncryptAccessKeyId(), currentProfile.GetEncryptSecretAccessKey())
@@ -1402,7 +1418,7 @@ func sendRequest(url string, request *http.Request) (*http.Response, error) {
 	return client.Do(request)
 }
 
-func restInvoke(preRequest *CLIRequest) (*http.Response, error) {
+func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
 
 	url := constructUrl(preRequest.Scheme, preRequest.Host, preRequest.Path, preRequest.Query)
 
@@ -1456,7 +1472,7 @@ func isServerError(statusCode int) bool {
 	return false
 }
 
-func isJobFinish(statusMap map[string]interface{}, waitOpera *waitDefinition) bool {
+func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinition) bool {
 
 	for index := 0; index < len(waitOpera.Status); index++ {
 		if statusMap["status"] == waitOpera.Status[index] {
@@ -1467,23 +1483,23 @@ func isJobFinish(statusMap map[string]interface{}, waitOpera *waitDefinition) bo
 	return true
 }
 
-func doWait(waitCtx *WaitContext) {
+func doWait(waitCtx *meta.WaitContext) {
 
 	// build request
 	waitMap := make(map[string]string)
-	waitMap["region"] = waitCtx.region
-	waitMap["project_id"] = waitCtx.project
-	waitMap["job_id"] = waitCtx.jobId
-	waitCtx.waitRequest.Path = util.Render(waitCtx.waitOpera.Path, waitMap)
-	waitCtx.waitRequest.Scheme = waitCtx.waitOpera.Scheme
-	waitCtx.waitRequest.Method = waitCtx.waitOpera.Method
+	waitMap["region"] = waitCtx.Region
+	waitMap["project_id"] = waitCtx.Project
+	waitMap["job_id"] = waitCtx.JobId
+	waitCtx.WaitRequest.Path = util.Render(waitCtx.WaitOpera.Path, waitMap)
+	waitCtx.WaitRequest.Scheme = waitCtx.WaitOpera.Scheme
+	waitCtx.WaitRequest.Method = waitCtx.WaitOpera.Method
 
 	var leftLoopCount = MAX_WAIT_LOOP
 	for ; leftLoopCount > 0; leftLoopCount-- {
 		/* wait 5s */
 		time.Sleep(5 * time.Second)
 
-		response, err := restInvoke(&waitCtx.waitRequest)
+		response, err := restInvoke(&waitCtx.WaitRequest)
 		if err != nil {
 			fmt.Println(err)
 			break
@@ -1506,10 +1522,10 @@ func doWait(waitCtx *WaitContext) {
 			break
 		}
 
-		if isJobFinish(bodyMap, waitCtx.waitOpera) {
+		if isJobFinish(bodyMap, waitCtx.WaitOpera) {
 			/* Restore the io.ReadCloser to its original state */
 			response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
-			waitCtx.response = response
+			waitCtx.Response = response
 			return
 		}
 
@@ -1603,11 +1619,11 @@ func processResponse(response *http.Response, cliContext *Context) {
 	_ = util.RecordCommand(os.Args, commandResult)
 }
 
-func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContext, error) {
+func buildWaitContext(cliContext *Context, response *http.Response) (*meta.WaitContext, error) {
 
-	waitCtx := new(WaitContext)
-	waitCtx.region = cliContext.region
-	waitCtx.project = cliContext.projectId
+	waitCtx := new(meta.WaitContext)
+	waitCtx.Region = cliContext.region
+	waitCtx.Project = cliContext.projectId
 
 	bodyBytes, err := ioutil.ReadAll(response.Body)
 	if err != nil {
@@ -1622,12 +1638,12 @@ func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContex
 
 	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
 
-	waitCtx.jobId = util.GetString(bodyMap, "job_id")
+	waitCtx.JobId = util.GetString(bodyMap, "job_id")
 
 	return waitCtx, nil
 }
 
-func replaceParamAlias(customParams []InnerParam, paramName string, outParamMap *InnerParam) {
+func replaceParamAlias(customParams []meta.InnerParam, paramName string, outParamMap *meta.InnerParam) {
      for index := 0; index < len(customParams); index ++ {
 		 paramMap := customParams[index]
 		 if paramName == paramMap.ParamName {
@@ -1637,7 +1653,7 @@ func replaceParamAlias(customParams []InnerParam, paramName string, outParamMap 
 	 }
 }
 
-func getCustomAlias(customParams []InnerParam) (str []string) {
+func getCustomAlias(customParams []meta.InnerParam) (str []string) {
 	for index := 0; index < len(customParams); index++ {
 		param := customParams[index]
 		str = append(str, param.Alias)
@@ -1645,7 +1661,7 @@ func getCustomAlias(customParams []InnerParam) (str []string) {
 	return
 }
 
-func isAliasRepeat(customParams []InnerParam) error {
+func isAliasRepeat(customParams []meta.InnerParam) error {
 	paramAlias := getCustomAlias(customParams)
 
 	sort.Strings(paramAlias)
@@ -1658,7 +1674,7 @@ func isAliasRepeat(customParams []InnerParam) error {
 	return nil
 }
 
-func replaceCustomInfo(customInfo *apiDefinition, command *Command) error {
+func replaceCustomInfo(customInfo *meta.ApiDefinition, command *Command) error {
 
 	customParams := getParamsLib(customInfo)
 	if err := isAliasRepeat(customParams); nil != err {
@@ -1691,6 +1707,24 @@ func hasDuplicateParam(inputParams []string) error {
 	return nil
 }
 
+func checkInputParams(inputParams []string) error {
+
+	if 0 == len(inputParams) {
+		return nil
+	}
+
+	err := checkParamsFormat(inputParams)
+	if nil != err {
+		return err
+	}
+
+	if err := hasDuplicateParam(inputParams); nil != err{
+		return err
+	}
+
+	return nil
+}
+
 func processServiceCommand(serviceCmd []string) {
 
 	var inputParams []string
@@ -1701,19 +1735,11 @@ func processServiceCommand(serviceCmd []string) {
 		return
 	}
 
-	/* command has param */
-	if isCommandInputParams(serviceCmd) {
-		inputParams = serviceCmd[3:]
-		err = checkParamsFormat(inputParams)
-		if nil != err{
-			fmt.Println(err)
-			return
-		}
-
-		if err := hasDuplicateParam(inputParams); nil != err{
-			fmt.Println(err)
-			return
-		}
+	inputParams = getCommandParams(serviceCmd)
+	err = checkInputParams(inputParams)
+	if nil != err {
+		fmt.Print(err)
+		return
 	}
 
 	/* construct command */
@@ -1759,7 +1785,6 @@ func processServiceCommand(serviceCmd []string) {
 	}
 
 	cliContext.profile = &profile
-
 	command.execute(cliContext)
 }
 
