@@ -21,7 +21,7 @@ function genMeta() {
 
     cd $PRJ_PATH
     echo "generating meta ..."
-    go-bindata -o metaRepo/metaRepo.go -pkg metaRepo metaFile/...
+    go-bindata -o resource/resource.go -pkg resource metaFile/...
     echo "generate meta successful"
     cd -
 }

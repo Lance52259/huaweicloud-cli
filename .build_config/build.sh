@@ -6,7 +6,7 @@ export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
 ##arm64
 bm --action download --name go-bindata --version 3.0.7 --release 105781 --output $WORK_SPACE/
 chmod 777 ./go-bindata.arm64
-./go-bindata.arm64 -o metaRepo/metaRepo.go -pkg metaRepo metaFile/...
+./go-bindata.arm64 -o resource/resource.go -pkg resource metaFile/...
 
 echo "building project windows ..."
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o hcloud.exe

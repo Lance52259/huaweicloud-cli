@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"github.com/aymerick/raymond"
 	x2j "github.com/basgys/goxml2json"
-	"hwcloudcli/metaRepo"
+	"hwcloudcli/resource"
 	"io/ioutil"
 	"log"
 	"os"
@@ -35,11 +35,11 @@ func IsMacOS() bool {
 
 
 func ReadTemplate(fileName string) ([]byte, error) {
-	return metaRepo.ReadYaml("metaFile" + string(os.PathSeparator) + fileName)
+	return resource.ReadYaml("metaFile" + string(os.PathSeparator) + fileName)
 }
 
 func GetSubCommand(dir string) ([]string, error){
-	return metaRepo.GetChildMember(dir)
+	return resource.GetChildMember(dir)
 }
 
 func ReadJsonFile(file string) (map[string]interface{}, error) {

@@ -1,12 +1,12 @@
 /*
 用 go-bindata 将元数据打包到exe中 命令如下
-go-bindata -o metaRepo/metaRepo.go -pkg metaRepo metaFile/...
+go-bindata -o resource/resource.go -pkg resource metaFile/...
 
 -o 指定输出文件路径和文件名  -pkg 指定包  最后是元数据的存放目录 ...表示一路打包 包括子目录
 
 */
 
-package metaRepo
+package resource
 
 import (
 	"fmt"
