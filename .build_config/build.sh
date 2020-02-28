@@ -1,25 +1,15 @@
-pwd
 WORK_SPACE=$(cd $(dirname $0)/..; pwd)
 Package_NAME=${Package_NAME} # 自定义服务名称供构建打包使用，此处均为小写。
 Release_Version=${Release_Version} # 自定义构建包版本号
 ##export GO111MODULE=off
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
-export GOPATH=$WORK_SPACE
-cd ..
-pwd
-ls
-echo "11111"
 
-echo "ls WORK_SPACE==="
-ls 
-#go get github.com/jteeuwen/go-bindata
-echo "ls GOPATH==="
-ls $GOPATH/src
-#cd $GOPATH/src/github.com/jteeuwen/go-bindata/go-bindata
-#go build -o $WORK_SPACE/go-bindata
-#cd $WORK_SPACE
-#chmod 777 ./go-bindata
-#./go-bindata -o metaRepo/metaRepo.go -pkg metaRepo metaFile/...
+go get github.com/jteeuwen/go-bindata
+cd $GOPATH/pkg/mod/github.com/jteeuwen/go-bindata/go-bindata
+go build -o $WORK_SPACE/go-bindata
+cd $WORK_SPACE
+chmod 777 ./go-bindata
+./go-bindata -o metaRepo/metaRepo.go -pkg metaRepo metaFile/...
 
 echo "building project windows ..."
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o hcloud.exe
@@ -42,7 +32,6 @@ CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build  -ldflags "-X hwcloudcli/config.v
 tar zcvf ${Package_NAME}-linux-${Release_Version}-arm.tgz hcloud
 rm -f ./hcloud
 rm -f ./go-bindata
-ls $GOPATH/bin
 echo "build project successful"
 ##从GOPATH/bin（GOPATH/pkg)拷贝出生成的构建结果，上传软件包使用
 
