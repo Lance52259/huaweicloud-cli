@@ -4,6 +4,11 @@ Release_Version=${Release_Version} # 自定义构建包版本号
 export GO111MODULE=off
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
 export GOPATH=$WORK_SPACE
+cd ..
+pwd
+ls
+echo "11111"
+
 echo "ls WORK_SPACE==="
 ls 
 #go get github.com/jteeuwen/go-bindata
