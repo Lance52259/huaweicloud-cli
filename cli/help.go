@@ -34,20 +34,32 @@ func IsHelp(commandStr []string) bool {
 func optionHelp() {
 	nextSpaceStr := spaceStr + spaceStr
 	fmt.Println("Options:")
-	fmt.Println(spaceStr + "--profile")
-	fmt.Println(nextSpaceStr + "specifies a profile to use")
-	fmt.Println(spaceStr + "--output")
-	fmt.Println(nextSpaceStr + "specifies output format. Json, table, and so on")
-	fmt.Println(spaceStr + "--mode")
-	fmt.Println(nextSpaceStr + "specifies authentication mode")
-	fmt.Println(spaceStr + "--debug")
-	fmt.Println(nextSpaceStr + "turn on debug logging")
-	fmt.Println(spaceStr + "--region")
-	fmt.Println(nextSpaceStr + "specifies region")
-	fmt.Println(spaceStr + "--project")
-	fmt.Println(nextSpaceStr + "specifies project")
-	fmt.Println(spaceStr + "--help")
-	fmt.Println(nextSpaceStr + "print help")
+
+	params := OptionsLib
+	for index := 0; index < len(params); index++ {
+		param := params[index]
+		fmt.Println(spaceStr + config.ParamPrefix + param)
+		switch param {
+		case config.PROFILE:
+			fmt.Println(nextSpaceStr + "specifies a profile to use")
+		case config.OUTPUT:
+			fmt.Println(nextSpaceStr + "specifies output format. Json, table, and so on")
+		case config.MODE:
+			fmt.Println(nextSpaceStr + "specifies authentication mode")
+		case "debug":
+			fmt.Println(nextSpaceStr + "turn on debug logging")
+		case config.REGION:
+			fmt.Println(nextSpaceStr + "specifies region")
+		case config.PROJECT:
+			fmt.Println(nextSpaceStr + "specifies project")
+		case "help":
+			fmt.Println(nextSpaceStr + "print help")
+		case "jsonInput":
+			fmt.Println(nextSpaceStr + "input parameters using json file")
+		default:
+			fmt.Println(nextSpaceStr + param)
+		}
+	}
 }
 
 /*

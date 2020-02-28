@@ -51,7 +51,6 @@ const (
 var OptionsLib = []string{
 	"region",
 	"project",
-	"user",
 	"debug",
 	"output",
 	"profile",
