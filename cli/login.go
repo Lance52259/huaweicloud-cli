@@ -116,6 +116,10 @@ func replaceParam(input []string, paramSlice []string) ([]string, error){
 	isProject := isContainProject(input)
 	for index := 0; index < len(inputSlice); index++ {
 		key, value := getParamDetail(inputSlice[index])
+		if config.PROFILE == key {
+			paramSlice = append(paramSlice, inputSlice[index])
+			continue
+		}
 		err := checkLoginParam(key, paramMap)
 		if nil != err {
 			return nil, err
@@ -142,6 +146,7 @@ func buildLoginParam(input []string) []string {
 	paramSlice = append(paramSlice, str)
 	paramSlice, err = replaceParam(input, paramSlice)
 	if nil != err {
+		fmt.Println(err)
 		return nil
 	}
 
