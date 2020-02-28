@@ -4,7 +4,7 @@ Release_Version=${Release_Version} # 自定义构建包版本号
 ##export GO111MODULE=off
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
 echo "ls 111111111---------------"
-ls $GOPATH/pkg/mod/github.com/jteeuwen/go-bindata/go-bindata
+ls $GOROOT/src/github.com/jteeuwen/go-bindata/go-bindata
 #go build -o $WORK_SPACE/go-bindata
 #cd $WORK_SPACE
 #chmod 777 ./go-bindata
@@ -15,7 +15,7 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build  -ldflags "-X hwcloudcli/config
 zip ${Package_NAME}-windows-${Release_Version}-amd64.zip hcloud.exe
 rm -f ./hcloud.exe
 echo "ls 22222222---------------"
-ls $GOPATH/pkg/mod/github.com/jteeuwen/go-bindata/go-bindata
+ls $GOROOT/src/github.com/jteeuwen/go-bindata/go-bindata
 echo "building project mac ..."
 CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o hcloud
 tar zcvf ${Package_NAME}-mac-${Release_Version}-amd64.tgz hcloud
