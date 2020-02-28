@@ -1,20 +1,11 @@
-pwd
 WORK_SPACE=$(cd $(dirname $0)/..; pwd)
 Package_NAME=${Package_NAME} # 自定义服务名称供构建打包使用，此处均为小写。
 Release_Version=${Release_Version} # 自定义构建包版本号
 ##export GO111MODULE=off
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
-echo "GOPATH==$GOPATH"
-cd ..
-pwd
-ls
-echo "11111"
 
-echo "ls WORK_SPACE==="
-ls 
 #go get github.com/jteeuwen/go-bindata
-echo "ls GOPATH==="
-ls $GOPATH/src
+
 #cd $GOPATH/src/github.com/jteeuwen/go-bindata/go-bindata
 #go build -o $WORK_SPACE/go-bindata
 #cd $WORK_SPACE
