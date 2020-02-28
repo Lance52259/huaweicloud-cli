@@ -276,6 +276,28 @@ table 格式输出：
 
     $ hcloud ecs GetFlavors --profile=aoding
     
+*   --debug 选项
+
+华为云cli 支持 debug 模式，在debug模式下会打印API调用关键信息，例如
+
+    $ hcloud ecs GetFlavors --debug
+    [debug info] 2020/02/28 18:44:42 endpoint: vpc.ap-southeast-1.myhwclouds.com
+    [debug info] 2020/02/28 18:44:42 url: https://vpc.ap-southeast-1.myhwclouds.com/v1/068119467eXXXX22f2dc01f0af89d2e/vpcs
+    {
+      "vpcs": [
+        {
+          "id": "9cfd83fc-XXXX-4937-b943-ba8bdf910c0f",
+          "name": "vpc-4720",
+          "description": "",
+          "cidr": "192.168.0.0/16",
+          "status": "OK",
+          "routes": [],
+          "enterprise_project_id": "0"
+        }
+      ]
+    }
+
+
 *   --jsonInput 选项
 华为云命令行除了支持参数输入，也可以支持json的输入，如果输入参数过多，可选择以文件的形式输入参数
 

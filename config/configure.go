@@ -149,7 +149,6 @@ func GetProfile(name string) (Profile, error) {
 	var profile Profile
 	configuration, err := getConfiguration()
 	if nil != err {
-		util.LogError(err.Error())
 		return profile, fmt.Errorf(CONFIGURATION_NOT_EXIT)
 	}
 
@@ -174,7 +173,6 @@ func LoadCurrentProfile() (Profile, error) {
 	var profile Profile
 	configuration, err := getConfiguration()
 	if nil != err {
-		util.LogError(err.Error())
 		return profile, fmt.Errorf(CONFIGURATION_NOT_EXIT)
 	}
 
@@ -255,7 +253,6 @@ func NormalInit(paramMap map[string]string) {
 	configuration.modifyProfile(profile)
 	err = saveConfiguration(configuration)
 	if nil != err {
-		util.LogError(err.Error())
 		fmt.Print(err)
 		return
 	}
@@ -384,7 +381,7 @@ func getInitParam(profile Profile, paramMap map[string]string, key string) error
 	/* configure init时可能存在不需要输入的场景 */
 	_, err := fmt.Scanln(&inputStr)
 	if nil != err {
-		util.LogError(err.Error())
+		return err
 	}
 
 	if NullString != inputStr {
@@ -584,7 +581,6 @@ func setOldProfileValue(paramMap map[string]string, profile *Profile) error {
 
 	if ((NullString != paramMap[ACCESS_KEY]) && (NullString == paramMap[SECRET_KEY])) ||
 		    ((NullString == paramMap[ACCESS_KEY]) && (NullString != paramMap[SECRET_KEY])) {
-		util.LogError("access-key and secret-key must be set together")
 		return fmt.Errorf("access-key and secret-key must be set together")
 	}
 
@@ -641,7 +637,6 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
 	configuration.CurrentProfile = profile.ProfileName
 	err = saveConfiguration(configuration)
 	if nil != err {
-		util.LogError(err.Error())
 		fmt.Println(err)
 		return err
 	}

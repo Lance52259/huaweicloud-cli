@@ -45,7 +45,6 @@ func PreCheckInput(input []string) bool {
 func restInvokeApi(url string, method string, contentType string) (*http.Response, error) {
 	request, err := http.NewRequest(strings.ToUpper(method), url, nil)
 	if nil != err {
-		util.LogError(err.Error())
 		return nil, err
 	}
 
@@ -55,7 +54,6 @@ func restInvokeApi(url string, method string, contentType string) (*http.Respons
 
 	response, err := sendRequest(url, request)
 	if nil != err {
-		util.LogError(err.Error())
 		return nil, err
 	}
 

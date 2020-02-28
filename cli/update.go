@@ -205,7 +205,6 @@ func sendUpdateRequest(url string, contentType string) ([]byte, error) {
 	}()
 
 	if !isSuccess(response.StatusCode) {
-		util.LogError(string(body))
 		fmt.Println(response.StatusCode)
 		return nil, fmt.Errorf("send update request failed")
 	}

@@ -11,21 +11,13 @@ import (
 
 func init() {
 	meta.SetDefaultPath()
-	err := util.OpenCliLogFile()
-	if nil != err {
-		panic(err)
-	}
-}
-
-func exit() {
-	util.CloseCliLogFile()
+	util.SetCLIWorkMode()
 }
 
 func main() {
 
 	//Catch all exceptions, and provide friendly information
 	defer func() {
-		exit()
 		if r := recover(); r != nil {
 			fmt.Println("ERROR: ", r)
 		}

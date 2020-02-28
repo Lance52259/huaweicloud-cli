@@ -94,7 +94,7 @@ region
 */
 func checkParamFormat(param string) bool {
 
-	if isHelpParam(param) {
+	if isNoValueParam(param) {
 		return true
 	}
 
@@ -130,6 +130,10 @@ func isParam(input string) bool {
 
 func isHelpParam(input string) bool {
 	return "--help" == input
+}
+
+func isNoValueParam(input string) bool {
+	return "--help" == input || "--debug" == input
 }
 
 /*
@@ -479,7 +483,6 @@ func doConfigureCmd(multiLevelCmd []string) {
 	if nil != err {
 		fmt.Println(err)
 		config.OperationHelp(operation)
-		util.LogError(err.Error())
 		return
 	}
 
@@ -1051,11 +1054,11 @@ func buildRequestBody(cliContext *Context, cliRequest *meta.CLIRequest) (err err
 		return fmt.Errorf("parse body str failed")
 	}
 
-	/*
-	fmt.Println("---------------------------debug info begin-----------------------------------")
-	util.PrintPrettyJson(cliRequest.Body.(string))
-	fmt.Println("---------------------------debug info end-----------------------------------")
-	*/
+	if util.IsDebug() {
+		fmt.Println("---------------------------debug info begin-----------------------------------")
+		util.PrintPrettyJson(cliRequest.Body.(string))
+		fmt.Println("---------------------------debug info end-----------------------------------")
+	}
 
 	return
 }
@@ -1150,6 +1153,7 @@ func buildHost(cliContext *Context, cliRequest *meta.CLIRequest) error {
 	}
 
 	cliRequest.Host += endpoint
+	util.CLIDebug("endpoint: " + endpoint)
 
 	return nil
 }
@@ -1421,6 +1425,7 @@ func sendRequest(url string, request *http.Request) (*http.Response, error) {
 func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
 
 	url := constructUrl(preRequest.Scheme, preRequest.Host, preRequest.Path, preRequest.Query)
+	util.CLIDebug("url: " + url)
 
 	body, err := formatRequestData(preRequest.Body)
 	if nil != err {

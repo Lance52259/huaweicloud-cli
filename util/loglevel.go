@@ -1,83 +1,28 @@
 package util
 
 import (
-	"fmt"
+	"log"
 	"os"
-	"runtime"
-	"strconv"
 	"strings"
 	"time"
 )
 
-type Verbosity int
-
-const (
-	Debug    Verbosity = iota // 0
-	Info                      // 1
-	Warning                   // 2
-	Error                     // 3
-	Critical                  // 4
-	None                      // 5
-)
-
 var (
-	verbosity = checkVerbosity()
-	GlobalLogFd *os.File
+	debugMode = false
+	debugLog *log.Logger
 	HistoryLogFile = "history.log"
 )
 
-/**
- * convert verbosity level to int
- *   debug, info, warning, error, critical, none
- */
-func checkVerbosity() (f func() Verbosity) {
-	parsed := false
-	level := Info
-	f = func() Verbosity {
-		if parsed {
-			return level
-		}
+func SetCLIWorkMode() {
 
-		debug := "info"
-		for _, s := range os.Args {
-			if strings.HasPrefix(s, "--debug") {
-				debug = s[8:]
-				break
-			}
+	for _, s := range os.Args {
+		if strings.HasPrefix(s, "--debug") {
+			debugMode = true
+			break
 		}
-		if len(debug) > 0 {
-			switch debug {
-			case "debug":
-				level = Debug
-			case "info":
-				level = Info
-			case "warning":
-				level = Warning
-			case "error":
-				level = Error
-			case "critical":
-				level = Critical
-			case "none":
-				level = None
-			}
-		}
-		parsed = true
-		return level
 	}
-	return
-}
 
-func IsDebug() bool {
-	level := verbosity()
-	return level == Debug
-}
-
-func setLogFd(fd *os.File)  {
-	GlobalLogFd = fd
-}
-
-func getLogFd() *os.File {
-	return GlobalLogFd
+	debugLog = log.New(os.Stdout, "[debug info] ", log.LstdFlags)
 }
 
 func GetLogPath() (logPath string) {
@@ -163,101 +108,12 @@ func RecordCommand(commandStr []string, result string) (err error){
 	return nil
 }
 
-func isNeedSplit(logPath string) bool {
-	fileInfo, err := os.Stat(logPath)
-	if nil != err {
-		/* 日志文件可能不存在 */
-		return false
-	}
-
-	/* 日志以天分割或者日志文件大小大于10G时分割。由于cli系统日志较少，当前仅在日志文件大于10G时分割 */
-	return fileInfo.Size() > (10 * 1024 * 1024 * 1024)
+func IsDebug() bool {
+	return debugMode
 }
 
-func OpenCliLogFile() error {
-	fileName := "hcloud.log"
-	logPath := GetLogPath()
-	logFile := logPath + fileName
-
-	if isNeedSplit(logFile) {
-		t := time.Now().Format("2006_01_02_15_04_05")
-		oldFileName := fileName + fmt.Sprintf(".%s", t)
-		err := os.Rename(logFile, logPath + oldFileName)
-		if nil != err {
-			return err
-		}
-	}
-
-	fd, err := os.OpenFile(logFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0666)
-	if nil != err {
-		return err
-	}
-
-	setLogFd(fd)
-	return nil
-}
-
-func CloseCliLogFile() {
-	fd := getLogFd()
-	err := fd.Close()
-	if nil != err {
-		fmt.Println(err)
-	}
-}
-
-func getShortName(file string, separator byte) (short string){
-	short = file
-	for i := len(file) - 1; i > 0; i-- {
-		if file[i] == separator {
-			short = file[i+1:]
-			break
-		}
-	}
-	return short
-}
-
-func logPrint(inStr string, logLevel string) {
-	fd := getLogFd()
-	outStr := "[" + time.Now().Format("2006-01-02 15:04:05.000") + "]"
-	outStr += logLevel
-	if pc, file, line, ok := runtime.Caller(2); ok {
-        outStr += "[" + getShortName(file, '/') + "," + strconv.FormatInt(int64(line), 10) + "," + getShortName(runtime.FuncForPC(pc).Name(), '.') + "]"
-	}
-	outStr += inStr
-	outStr += "\n"
-	_, err := fd.Write([]byte(outStr))
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
-}
-
-func LogDebug(str string) {
-	if verbosity() <= Debug {
-		logPrint(str, "[DEBUG]")
-	}
-}
-
-func LogInfo(str string) {
-	if verbosity() <= Info {
-		logPrint(str, "[INFO]")
-	}
-}
-
-func LogWarning(str string) {
-	if verbosity() <= Warning {
-		logPrint(str, "[WARNING]")
-	}
-}
-
-func LogError(str string) {
-	if verbosity() <= Error {
-		logPrint(str, "[ERROR]")
-	}
-}
-
-func LogCritical(str string) {
-	if verbosity() <= Critical {
-		logPrint(str, "[CRITICAL]")
+func CLIDebug(str string) {
+	if IsDebug()  {
+		debugLog.Println(str)
 	}
 }

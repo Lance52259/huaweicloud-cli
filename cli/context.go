@@ -36,6 +36,11 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 
 	/* parse params and options */
 	for index := 0; index < len(inputParams); index++ {
+
+		if isNoValueParam(inputParams[index]) {
+			continue
+		}
+
 		item, paramPosition, err := transformParam(inputParams[index], ParamsLib, OptionsLib)
 		if nil != err {
 			return err
