@@ -4,7 +4,7 @@ Package_NAME=${Package_NAME} # 自定义服务名称供构建打包使用，此�
 Release_Version=${Release_Version} # 自定义构建包版本号
 ##export GO111MODULE=off
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
-export GOPATH=$WORK_SPACE
+echo "GOPATH==$GOPATH"
 cd ..
 pwd
 ls
