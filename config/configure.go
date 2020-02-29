@@ -1,6 +1,7 @@
 package config
 
 import (
+	"bufio"
 	"encoding/json"
 	"fmt"
 	"hwcloudcli/meta"
@@ -378,12 +379,13 @@ func getInitParam(profile Profile, paramMap map[string]string, key string) error
 
 	value := getAndPrintDefaultValue(profile, key)
 
-	/* configure init时可能存在不需要输入的场景 */
-	_, err := fmt.Scanln(&inputStr)
+	reader := bufio.NewReader(os.Stdin)
+	input, _, err := reader.ReadLine()
 	if nil != err {
 		return err
 	}
 
+	inputStr = string(input)
 	if NullString != inputStr {
 		paramMap[key] = inputStr
 	} else if (NullString == value) && (ACCESS_KEY == key || SECRET_KEY == key) {
@@ -500,17 +502,20 @@ func checkOldAksk(paramMap map[string]string, profile *Profile) error {
 		var accessKey string
 		var secretKey string
 		fmt.Printf("Old Access Key: ")
-		_, err := fmt.Scanln(&accessKey)
+		reader := bufio.NewReader(os.Stdin)
+		input, _, err := reader.ReadLine()
 		if nil != err {
 			return err
 		}
 
+		accessKey = string(input)
 		if profile.GetEncryptAccessKeyId() != accessKey {
 			return fmt.Errorf("verify old access key failed")
 		}
 
 		fmt.Printf("Old Secret Key: ")
-		_, err = fmt.Scanln(&secretKey)
+		input, _, err = reader.ReadLine()
+		secretKey = string(input)
 		if nil != err {
 			return err
 		}
