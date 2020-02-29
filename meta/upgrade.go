@@ -50,7 +50,6 @@ func isExpired() (expired bool) {
 func CheckUpgrade() {
 	existed := false
 	current := baseVersion
-	//SessionFile := GetRootPath() + ".session.json"
 
 	version := util.LoadJson(GetRootPath() + ".version.json")
 	if version != nil {
@@ -217,7 +216,7 @@ func upgrade(current time.Time) (upgraded bool) {
 	        "version":   "1.0.1"
 		}
 	*/
-	// log.Println(string(data))
+
 	// Check Local Version Number
 	version, err := util.ByteToObject(data)
 	if err != nil {

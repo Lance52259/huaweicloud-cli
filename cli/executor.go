@@ -65,33 +65,12 @@ func getProductCustom(fileName string) (*meta.ApiDefinition, error) {
 	return &apiDef, nil
 }
 
-func transformProductFormat(input string) string {
-	var output string
-	items := strings.Split(input, "-")
-	for index := 0; index < len(items); index++ {
-		item := items[index]
-		output += strings.Title(item)
-	}
-
-	return output
-}
-
 func getDefFileName(product, operation string) (fileName string) {
 
-	//fileName = product + string(os.PathSeparator) + transformProductFormat(operation) + ".yaml"
 	fileName = product + string(os.PathSeparator) + operation + ".yaml"
 	return fileName
 }
 
-/*
---region=cn-north-1
---region=
---region
-region
---=cn-north-1
---  =
-
-*/
 func checkParamFormat(param string) bool {
 
 	if isNoValueParam(param) {
@@ -293,20 +272,6 @@ func initIamOperation(command *Command) {
 
 }
 
-//func obsReadFile(command *Command, cliRequest *config.CLIRequest) {
-//
-//	/* get content type */
-//	filename := "test.png"
-//	suffix := filename[strings.LastIndex(filename, ".")+1:]
-//	cliRequest.ContentType= config.ContentType[strings.ToLower(suffix)]
-//
-//	filePath, _ := os.Getwd()
-//
-//	/* read file */
-//	jsonBytes, _ := ioutil.ReadFile(filePath + string(os.PathSeparator) + filename)
-//	cliRequest.Body = jsonBytes
-//}
-
 func obsSaveFile(response *http.Response, cliContext *Context) {
 
 	bodyByte, err := ioutil.ReadAll(response.Body)
@@ -333,8 +298,6 @@ func initObsOperation(command *Command) {
 
 	if "GetObject" == command.operation {
 		command.HandleAfterRequest = obsSaveFile
-	} else if "PutObject" == command.operation {
-		//command.HandleBeforeRequest = obsReadFile
 	}
 }
 
@@ -1215,7 +1178,6 @@ func buildQuery(cliContext *Context, cliRequest *meta.CLIRequest) {
 	}
 
 	if 0 == len(queryStr) {
-		//fmt.Println("query is empty")
 		return
 	}
 

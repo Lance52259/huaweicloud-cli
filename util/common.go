@@ -150,7 +150,7 @@ func CopyValidObjItem(value interface{}) interface{} {
 }
 
 func isDigit(char byte) bool{
-	if (char < '9') && (char > '0') {
+	if (char <= '9') && (char > '0') {
 		return true
 	}
 

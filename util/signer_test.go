@@ -6,22 +6,6 @@ import (
 	"testing"
 )
 
-func TestAesEncrypt(t *testing.T) {
-
-	plainText := "helloWord"
-	cryptData, err := AesEncrypt([]byte(plainText), GCM)
-	assert.Nil(t, err)
-	assert.Equal(t, "lq22/ZQOAZA0TQa6kPEGxhxZz6lP+DUcAw==", Base64Encode(cryptData))
-}
-
-func TestAesDecrypt(t *testing.T) {
-
-	cryptData := "lq22/ZQOAZA0TQa6kPEGxhxZz6lP+DUcAw=="
-	plainText, err := AesDecrypt(Base64Decode(cryptData), GCM)
-	assert.Nil(t, err)
-	assert.Equal(t, "helloWord", string(plainText))
-}
-
 func TestGetCanonicalizeHeader(t *testing.T) {
 
 	inputHeaders := make(map[string][]string)

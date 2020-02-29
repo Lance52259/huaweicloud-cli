@@ -18,19 +18,6 @@ const (
 	VALUE
 )
 
-func getItemAlignMode(align string) (alignMode meta.AlignMode) {
-
-	alignMode = meta.ALIGN_LEFT
-	switch strings.ToUpper(align) {
-	case "CENTER", "CENTRE", "CENTRAL", "1":
-		alignMode = meta.ALIGN_CENTRE
-	case "RIGHT", "2":
-		alignMode = meta.ALIGN_RIGHT
-	}
-
-	return
-}
-
 func getTableFormat(format string) (mode TableMode, outputItems []string){
 
 	mode = TABLE
@@ -320,8 +307,6 @@ func doTableOutput(outputCtx map[string]interface{}, outputDef *meta.TablePrintI
 			column.Max = 0
 		}
 
-		//column.Align = getItemAlignMode(column.Align)
-
 		if 0 == len(column.ColPath) {
 			column.ColPath = "{{this." + column.Name + "}}"
 		}
@@ -413,7 +398,6 @@ func jsonOutput(body string, outputDef *meta.OutputDefinition) {
 		}
 	}
 
-	//fmt.Println("do not support json format yet")
 	util.PrintPrettyJson(body)
 }
 
@@ -434,7 +418,6 @@ func tableOutput(body string, outputDef *meta.OutputDefinition, format string) {
 	}
 
 	util.PrintPrettyJson(body)
-	//fmt.Println("do not support table format yet")
 }
 
 /**

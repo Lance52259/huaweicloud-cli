@@ -20,13 +20,11 @@ var ErrGetFromNullObj = errors.New("get attribute from null object")
 func LoadJson(filename string) JsonObject {
 	data, e2 := ioutil.ReadFile(filename)
 	if e2 != nil {
-		//log.Println("Missed file: " + e2.Error())
 		return nil
 	}
 
 	r, err := ByteToObject(data)
 	if err != nil {
-		//log.Println("Failed to convert JSONObject: " + err.Error())
 		r = nil
 	}
 
@@ -88,7 +86,6 @@ func GetObject(json JsonData, path string) interface{} {
 	if idx := strings.IndexByte(path, '.'); idx > 0 {
 		current = path[0:idx]
 	}
-	//log.Print("Current path:", current)
 
 	var result interface{}
 	if strings.HasSuffix(current, "]") {
@@ -207,7 +204,6 @@ func getByKey(obj interface{}, key string) (interface{}, error) {
 			}
 		}
 
-		//log.Print(key, " is ", reflect.ValueOf(obj).Type())
 		return nil, fmt.Errorf("key error: %s not found in object", key)
 	case reflect.Slice:
 		// slice we should get from all objects in it.
