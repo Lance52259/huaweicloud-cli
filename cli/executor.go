@@ -718,7 +718,7 @@ param为注入参数
 paramsLib 内存param集合
 optionLib 内部option集合
 */
-func transformParam(param string, paramsLib []meta.InnerParam, optionsLib []string) (objParam string, paramPosition ParamPosition, err error) {
+func transformParam(param string) (objParam string, paramPosition ParamPosition, err error) {
 
 	/* get param key and value */
 	paramKey, paramValue := getParamDetail(param)
@@ -727,9 +727,9 @@ func transformParam(param string, paramsLib []meta.InnerParam, optionsLib []stri
 	aliasParamKey := replaceDigits(paramKey)
 
 	/* get param */
-	for index := 0; index < len(paramsLib); index++ {
+	for index := 0; index < len(ParamsLib); index++ {
 
-		innerParam := paramsLib[index]
+		innerParam := ParamsLib[index]
 		if aliasParamKey == innerParam.Alias {
 			tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
 			objParam = config.ParamPrefix + tmpParamKey + "=" + paramValue
@@ -739,8 +739,8 @@ func transformParam(param string, paramsLib []meta.InnerParam, optionsLib []stri
 	}
 
 	/* get options */
-	for index := 0; index < len(optionsLib); index++ {
-		if paramKey == optionsLib[index] {
+	for index := 0; index < len(OptionsLib); index++ {
+		if paramKey == OptionsLib[index] {
 			return param, OPTION, nil
 		}
 	}
@@ -1315,7 +1315,6 @@ func buildRequest(cliContext *Context, cliRequest *meta.CLIRequest) (err error) 
 	getRequestHeader(cliContext, cliRequest)
 
 	cliRequest.Scheme = "https"
-
 	cliRequest.AuthMode = getAuthMode(cliContext)
 
 	return

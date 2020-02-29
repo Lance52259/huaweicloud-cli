@@ -10,12 +10,12 @@ import (
 )
 
 type Command struct {
-	commandType CmdType        /* 命令类型 系统命令 业务命令 */
-	service     string         /* 服务名称 */
-	operation   string         /* 具体操作 */
+	commandType CmdType             /* 命令类型 系统命令 业务命令 */
+	service     string              /* 服务名称 */
+	operation   string              /* 具体操作 */
 	definition  *meta.ApiDefinition /* 命令模板 */
-	defFile     string         /* 定义模板文件 */
-	isHelp      bool           /* 是否是 帮助命令 */
+	defFile     string              /* 定义模板文件 */
+	isHelp      bool                /* 是否是 帮助命令 */
 
 	// Event Handles
 	HandleBeforeRequest func(*Context, *meta.CLIRequest) // Invoke after Context parsed, and before RESTful invoking
@@ -98,7 +98,7 @@ func printOperationParams(){
 
 		paramInfo = config.ParamPrefix + param.Alias + "\n"
 		paramInfo += fourSpace + getRequired(&param) + fourSpace + param.ParamType + fourSpace + getUsage(&param)
-		if (PROJECT_ID  == param.ParamName) || (config.PROJECT == param.ParamName) {
+		if (PROJECT_ID == param.ParamName) || (config.PROJECT == param.ParamName) {
 			paramInfo += getRegionOrProjectUsage("project")
 		}
 		params = append(params, paramInfo)

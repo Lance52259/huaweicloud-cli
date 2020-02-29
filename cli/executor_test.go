@@ -2,6 +2,8 @@ package cli
 
 import (
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/meta"
+	"os"
 	"testing"
 )
 
@@ -85,4 +87,149 @@ func TestGetCommandParams(t *testing.T) {
 	inputParams = []string{"hcloud", "ecs", "NovaListAvailabilityZone"}
 	commandParams = getCommandParams(inputParams)
 	assert.Equal(t, 0, len(commandParams))
+}
+
+func TestCheckServiceCommand(t *testing.T) {
+
+	serviceCmd := []string{"hcloud", "--profile"}
+	err := checkServiceCommand(serviceCmd)
+	assert.NotNil(t, err)
+
+	serviceCmd = []string{"hcloud", "asdf"}
+	err = checkServiceCommand(serviceCmd)
+	assert.NotNil(t, err)
+
+	serviceCmd = []string{"hcloud", "ecs"}
+	err = checkServiceCommand(serviceCmd)
+	assert.NotNil(t, err)
+
+	serviceCmd = []string{"hcloud", "ecs", "--help"}
+	err = checkServiceCommand(serviceCmd)
+	assert.Nil(t, err)
+
+	serviceCmd = []string{"hcloud", "ecs", "BindServerVirtualIp"}
+	err = checkServiceCommand(serviceCmd)
+	assert.Nil(t, err)
+
+	serviceCmd = []string{"hcloud", "ecs", "--output=json"}
+	err = checkServiceCommand(serviceCmd)
+	assert.NotNil(t, err)
+
+}
+
+func TestConstructCommand(t *testing.T) {
+
+	meta.SetDefaultPath()
+	serviceCmd := []string{
+		"hcloud",
+		"ecs",
+		"CreateServers",
+		"--server.availability_zone=br-iaas-odin1a",
+		"--server.flavorRef=c3.small.1",
+		"--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
+		"--server.name=hcloudTest6",
+		"--server.vpcid=e142a9da-c2db-4cba-9a15-ab425748c2ff",
+		"--server.nics.1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
+		"--server.root_volume.volumetype=SATA",
+	}
+
+	command, err := constructCommand(serviceCmd)
+	assert.Nil(t, err)
+	assert.Equal(t, "ecs", command.service)
+	assert.Equal(t, "CreateServers", command.operation)
+	assert.Equal(t, "ecs" + string(os.PathSeparator) + "CreateServers.yaml", command.defFile)
+	assert.Equal(t, SERVICE, command.commandType)
+	assert.Equal(t, false, command.isHelp)
+}
+
+func TestCheckRequiredParam(t *testing.T) {
+
+	meta.SetDefaultPath()
+	serviceCmd := []string{
+		"hcloud",
+		"ecs",
+		"ListServersDetails",
+		"--page=2",
+		"--limit=5",
+	}
+
+	_, err := constructCommand(serviceCmd)
+	assert.Nil(t, err)
+	inputParams := getCommandParams(serviceCmd)
+	err = checkRequiredParam(inputParams)
+	assert.Nil(t, err)
+
+	serviceCmd = []string{
+		"hcloud",
+		"ecs",
+		"ListServersDetails",
+		"--limit=5",
+	}
+
+	_, err = constructCommand(serviceCmd)
+	assert.Nil(t, err)
+	inputParams = getCommandParams(serviceCmd)
+	err = checkRequiredParam(inputParams)
+	assert.Equal(t, "require page", err.Error())
+
+	serviceCmd = []string{
+		"hcloud",
+		"ecs",
+		"CreateServers",
+		"--server.availability_zone=br-iaas-odin1a",
+		"--server.flavorRef=c3.small.1",
+		"--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
+		"--server.name=hcloudTest6",
+		"--server.nics.s1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
+		"--server.vpcid=e142a9da-c2db-4cba-9a15-ab425748c2ff",
+		"--server.root_volume.volumetype=SATA",
+	}
+
+	_, err = constructCommand(serviceCmd)
+	assert.Nil(t, err)
+	inputParams = getCommandParams(serviceCmd)
+	err = checkRequiredParam(inputParams)
+	assert.Equal(t, "require server.nics.N.subnet_id", err.Error())
+}
+
+func TestReplaceDigits(t *testing.T) {
+
+	srcParam := "server.nics.2.subnet_id"
+	dstParam := replaceDigits(srcParam)
+	assert.Equal(t, "server.nics.N.subnet_id", dstParam)
+
+	srcParam = "servers.nics.1.grouip.2.id"
+	dstParam = replaceDigits(srcParam)
+	assert.Equal(t, "servers.nics.N.grouip.N.id", dstParam)
+
+	srcParam = "server.root_volume.extendparam.resourceSpecCode"
+	dstParam = replaceDigits(srcParam)
+	assert.Equal(t, "server.root_volume.extendparam.resourceSpecCode", dstParam)
+}
+
+func TestResumeDigits(t *testing.T) {
+
+	srcParam := "server.root_volume.extendparam.resourceSpecCode"
+	dstParam := resumeDigits(srcParam, "server.root_volume.extendparam.resourceSpecCode")
+	assert.Equal(t, "server.root_volume.extendparam.resourceSpecCode", dstParam)
+
+	srcParam = "server.rootVolume.extendparam.resourceSpecCode"
+	dstParam = resumeDigits(srcParam, "server.root_volume.extendparam.resourceSpecCode")
+	assert.Equal(t, "server.root_volume.extendparam.resourceSpecCode", dstParam)
+
+	srcParam = "servers.nics.1.grouip.2.id"
+	dstParam = resumeDigits(srcParam, "servers.nics.N.grouip.N.id")
+	assert.Equal(t, "servers.nics.1.grouip.2.id", dstParam)
+
+	srcParam = "alias.alias.1.alias.2.alias"
+	dstParam = resumeDigits(srcParam, "servers.nics.N.grouip.N.id")
+	assert.Equal(t, "servers.nics.1.grouip.2.id", dstParam)
+
+	srcParam = "alias.alias.1.alias"
+	dstParam = resumeDigits(srcParam, "servers.nics.N.grouip.N.id")
+	assert.Equal(t, "", dstParam)
+
+	srcParam = "alias"
+	dstParam = resumeDigits(srcParam, "paramName")
+	assert.Equal(t, "paramName", dstParam)
 }

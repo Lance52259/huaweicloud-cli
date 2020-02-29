@@ -41,7 +41,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 			continue
 		}
 
-		item, paramPosition, err := transformParam(inputParams[index], ParamsLib, OptionsLib)
+		item, paramPosition, err := transformParam(inputParams[index])
 		if nil != err {
 			return err
 		}
@@ -69,7 +69,6 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 		return err
 	}
 
-	/* sort body params */
 	sort.Strings(ctx.bodyParams)
 	ctx.jsonInput = jsonInputMap
 	ctx.inputParams = inputParams
