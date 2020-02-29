@@ -276,7 +276,7 @@ func convertKey(inStr string, count int) (outStr string){
 	if length < count {
 		return strings.Repeat("*", length)
 	} else {
-		return inStr[0:length-count] + strings.Repeat("*", count)
+		return strings.Repeat("*", length-count) + inStr[length-count:]
 	}
 }
 
