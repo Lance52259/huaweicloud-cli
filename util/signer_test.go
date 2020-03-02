@@ -15,7 +15,7 @@ func TestGetCanonicalizeHeader(t *testing.T) {
 
 	inputHeaders[HEADER_DATE_OBS] = []string{"Tue, 15 Oct 2015 07:20:09 GMT"}
 	inputHeaders[HEADER_STS_TOKEN_OBS] = []string{"YwkaRTbdY8g7q"}
-	inputHeaders["Host"] = []string{"bucket.obs.cn-north-4.myhuaweicloud.com"}
+	inputHeaders[HEADER_HOST] = []string{"bucket.obs.cn-north-4.myhuaweicloud.com"}
 	inputHeaders["x-obs-meta-name"] = []string{"name1", "name2"}
 	//inputHeaders["x-obs-meta-name"] = []string{"name2"}
 
@@ -62,4 +62,17 @@ func TestGetCanonicalizeResource(t *testing.T) {
 	assert.Nil(t, err)
 	dstUrl = getCanonicalizeResource(request.URL)
 	assert.Equal(t, "/obs.ccc.com/object.txt", dstUrl)
+}
+
+func TestGetCredentialOBSAKSK(t *testing.T) {
+
+	url := "https://cli-test2.obs.cn-north-1.myhuaweicloud.com/"
+	request, err := http.NewRequest("GET", url, nil)
+	assert.Nil(t, err)
+
+	err = GetCredentialOBSAKSK(request, "accessKey", "secretKey", "")
+	assert.Nil(t, err)
+
+	err = GetCredentialOBSAKSK(request, "accessKey", "", "")
+	assert.NotNil(t, err)
 }
