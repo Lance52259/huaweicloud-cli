@@ -124,13 +124,13 @@ func TestConstructCommand(t *testing.T) {
 		"hcloud",
 		"ecs",
 		"CreateServers",
-		"--server.availability_zone=br-iaas-odin1a",
-		"--server.flavorRef=c3.small.1",
-		"--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
-		"--server.name=hcloudTest6",
-		"--server.vpcid=e142a9da-c2db-4cba-9a15-ab425748c2ff",
-		"--server.nics.1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
-		"--server.root_volume.volumetype=SATA",
+		"--availability_zone=br-iaas-odin1a",
+		"--flavor-ref=c3.small.1",
+		"--image-ref=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
+		"--name=hcloudTest6",
+		"--vpc-id=e142a9da-c2db-4cba-9a15-ab425748c2ff",
+		"--nics.1.subnet-id=423ef46d-6eac-4cfa-9c78-cea28204a108",
+		"--root_volume.volumetype=SATA",
 	}
 
 	command, err := constructCommand(serviceCmd)
@@ -176,20 +176,20 @@ func TestCheckRequiredParam(t *testing.T) {
 		"hcloud",
 		"ecs",
 		"CreateServers",
-		"--server.availability_zone=br-iaas-odin1a",
-		"--server.flavorRef=c3.small.1",
-		"--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
-		"--server.name=hcloudTest6",
-		"--server.nics.s1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
-		"--server.vpcid=e142a9da-c2db-4cba-9a15-ab425748c2ff",
-		"--server.root_volume.volumetype=SATA",
+		"--availability_zone=br-iaas-odin1a",
+		"--flavor-ref=c3.small.1",
+		"--image-ref=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
+		"--name=hcloudTest6",
+		"--nics.s1.subnet-id=423ef46d-6eac-4cfa-9c78-cea28204a108",
+		"--vpc-id=e142a9da-c2db-4cba-9a15-ab425748c2ff",
+		"--root_volume.volumetype=SATA",
 	}
 
 	_, err = constructCommand(serviceCmd)
 	assert.Nil(t, err)
 	inputParams = getCommandParams(serviceCmd)
 	err = checkRequiredParam(inputParams)
-	assert.Equal(t, "require server.nics.N.subnet_id", err.Error())
+	assert.Equal(t, "require nics.N.subnet-id", err.Error())
 }
 
 func TestReplaceDigits(t *testing.T) {
