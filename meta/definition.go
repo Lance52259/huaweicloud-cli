@@ -1,9 +1,5 @@
 package meta
 
-import (
-	"net/http"
-)
-
 type CLIRequest struct {
 	Scheme string      `yaml:"scheme"` /* 传输协议 HTTP HTTPS */
 	Host   string      `yaml:"host"`   /* api 的终端节点 主机 */
@@ -16,15 +12,6 @@ type CLIRequest struct {
 	Headers     []string
 	ContentType string                 /* 内容格式 默认application/json */
 	Bodymap     map[string]interface{} /* body体的json map 格式 */
-}
-
-type WaitContext struct {
-	WaitRequest CLIRequest
-	Region string
-	Project string
-	JobId string
-	Response *http.Response
-	WaitOpera *WaitDefinition
 }
 
 /*

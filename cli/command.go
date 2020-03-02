@@ -165,7 +165,7 @@ func (c *Command) processCustomInfo() error {
 func (c *Command) execute(cliContext *Context) {
 
 	/* construct api request */
-	cliRequest, err := constructCLIRequest(cliContext)
+	cliRequest, err := cliContext.constructCLIRequest()
 	if nil != err {
 		fmt.Println(err)
 		return
@@ -196,7 +196,7 @@ func (c *Command) execute(cliContext *Context) {
 
 		waitCtx.WaitOpera = waitOpera
 		waitCtx.WaitRequest.Host = cliRequest.Host
-		doWait(waitCtx)
+		waitCtx.doWait()
 		if nil != waitCtx.Response {
 			_ = response.Body.Close()
 			processResponse(waitCtx.Response, cliContext)

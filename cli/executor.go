@@ -11,8 +11,6 @@ import (
 	"hwcloudcli/util"
 	"io"
 	"io/ioutil"
-	"log"
-	"mime/multipart"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -20,7 +18,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"time"
 )
 
 func getProductTemplate(fileName string) (*meta.ApiDefinition, error) {
@@ -985,47 +982,6 @@ func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[st
 	return targetBody, nil
 }
 
-func buildRequestBody(cliContext *Context, cliRequest *meta.CLIRequest) (err error) {
-
-	if nil != cliContext.jsonInput {
-		if jsonBody, ok := cliContext.jsonInput["body"].(map[string]interface{}); ok {
-			cliRequest.Body, err = util.ConvertMapToJsonStr(jsonBody)
-			if err != nil {
-				return fmt.Errorf("parse json input failed, check your file")
-			}
-		}
-
-		return
-	}
-
-	requestBody, err := getRequestTemplateBody(cliContext.command.definition)
-	if nil != err {
-		return fmt.Errorf("parse body template failed")
-	}
-
-	if nil == requestBody {
-		return
-	}
-
-	cliRequest.Bodymap, err = buildBody(cliContext.bodyParams, requestBody)
-	if nil != err {
-		return err
-	}
-
-	cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.Bodymap["body"].(map[string]interface{}))
-	if err != nil {
-		return fmt.Errorf("parse body str failed")
-	}
-
-	if util.IsDebug() {
-		fmt.Println("---------------------------debug info begin-----------------------------------")
-		util.PrintPrettyJson(cliRequest.Body.(string))
-		fmt.Println("---------------------------debug info end-----------------------------------")
-	}
-
-	return
-}
-
 /* cdn only support global endpoint */
 func isNormalGlobalService(service string) bool {
 
@@ -1050,271 +1006,11 @@ func isSpecialGlobalService(service string) bool {
 	return false
 }
 
-func getRegion(cliContext *Context) (string, error) {
 
-	var region string
 
-	/* find option */
-	for index := 0; index < len(cliContext.options); index++ {
-		option := cliContext.options[index]
-		optionKey, optionValue := getParamDetail(option)
-		if "region" == optionKey {
-			region = optionValue
-			break
-		}
-	}
-
-	/* only support global endpoint */
-	if isNormalGlobalService(cliContext.command.service) {
-		region = meta.GlobalRegion
-	}
-
-	/* find profile */
-	if 0 == len(region) {
-		region = cliContext.profile.Region
-		if 0 == len(region) {
-			/* support global endpoint */
-			if isSpecialGlobalService(cliContext.command.service) {
-				region = meta.GlobalRegion
-			} else {
-				return "", fmt.Errorf("please input valid region")
-			}
-		}
-	}
-
-	return region, nil
-}
-
-func buildHost(cliContext *Context, cliRequest *meta.CLIRequest) error {
-
-	region, err := getRegion(cliContext)
-	if nil != err {
-		return err
-	}
-	cliContext.region = region
-
-	endpoint, err := meta.GetEndPoint(cliContext.command.service, region)
-	if nil != err {
-		return err
-	}
-
-	if 0 == len(endpoint) {
-		return fmt.Errorf("%s do not support the region %s", cliContext.command.service, region)
-	}
-
-	if OBS_SERVER == cliContext.command.service {
-		bucket := getItemValueByName(cliContext.headerParams, "Host")
-		if len(bucket) > 0 {
-			/* self defined host */
-			if util.IsSelfDefHost(bucket) {
-				cliRequest.Host = bucket
-				return nil
-			}
-
-			cliRequest.Host = bucket + "."
-		}
-	}
-
-	cliRequest.Host += endpoint
-	util.CLIDebug("endpoint: " + endpoint)
-
-	return nil
-}
-
-/* build path filed */
-func buildPath(cliContext *Context, cliRequest *meta.CLIRequest) error {
-
-	/* nothing to do */
-	if !strings.Contains(cliRequest.Path, "{{") {
-		return nil
-	}
-
-	/* find path */
-	var project string
-	templateCtx := make(map[string]string, 10)
-	for index := 0; index < len(cliContext.pathParams); index++ {
-		param := cliContext.pathParams[index]
-		paramKey, paramValue := getParamDetail(param)
-		templateCtx[paramKey] = paramValue
-	}
-
-	/* find profile */
-	if strings.Contains(cliRequest.Path, "{{project_id}}") && (0 == len(templateCtx[PROJECT_ID])) {
-		project = cliContext.profile.Project
-		templateCtx[PROJECT_ID] = project
-		if 0 == len(project) {
-			return fmt.Errorf("invalid project")
-		}
-	}
-
-	/* fill other filed */
-	cliContext.projectId = project
-	if nil != cliContext.jsonInput {
-		cliRequest.Path = util.Render(cliRequest.Path, cliContext.jsonInput["path"])
-	} else {
-		cliRequest.Path = util.Render(cliRequest.Path, templateCtx)
-	}
-
-	return nil
-}
-
-/* build query filed */
-func buildQuery(cliContext *Context, cliRequest *meta.CLIRequest) {
-
-	var queryStr string
-	if nil != cliContext.jsonInput {
-		queryInput := cliContext.jsonInput["query"]
-		if queryParam, ok := queryInput.(map[string]interface{}); ok {
-			for queryKey, queryValue := range queryParam {
-				queryStr += "&" + queryKey + "=" + queryValue.(string)
-			}
-		}
-	} else {
-		for index := 0; index < len(cliContext.queryParams); index++ {
-			param := cliContext.queryParams[index]
-			paramKey, paramValue := getParamDetail(param)
-			queryStr += "&" + paramKey + "=" + paramValue
-		}
-	}
-
-	if 0 == len(queryStr) {
-		return
-	}
-
-	cliRequest.Query = "?" + queryStr[1:]
-}
-
-func buildFormData(cliContext *Context, cliRequest *meta.CLIRequest) (err error) {
-
-	if 0 == len(cliContext.formData) {
-		return
-	}
-
-	formDataBuff :=&bytes.Buffer{}
-	mpWriter := multipart.NewWriter(formDataBuff)
-
-	for index := 0; index < len(cliContext.formData); index++ {
-
-		param := cliContext.formData[index]
-		paramKey, paramValue := getParamDetail(param)
-		innerParam, err := getInnerParam(param)
-		if nil != err {
-			return err
-		}
-
-		if string(FILE) != innerParam.ParamType {
-			err = mpWriter.WriteField(paramKey, paramValue)
-			if nil != err {
-				return err
-			}
-			continue
-		}
-
-		formFile, formFileErr := mpWriter.CreateFormFile(paramKey, paramValue)
-		if nil != formFileErr {
-			return formFileErr
-		}
-
-		file, fileErr := os.Open(paramValue)
-		if nil != fileErr {
-			return fileErr
-		}
-
-		_, fileCopyErr := io.Copy(formFile, file)
-		if nil != fileCopyErr {
-			return fileCopyErr
-		}
-		_ = file.Close()
-	}
-
-	//Close writer
-	_ = mpWriter.Close()
-	cliRequest.ContentType = mpWriter.FormDataContentType()
-	cliRequest.Body = formDataBuff
-
-	return
-}
-
-func getRequestHeader(cliContext *Context, cliRequest *meta.CLIRequest) {
-
-	if nil != cliContext.jsonInput {
-		headerInput := cliContext.jsonInput["header"]
-		if headerParam, ok := headerInput.(map[string]interface{}); ok {
-			for headerKey, headerValue := range headerParam {
-				//transformParam
-				cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix + headerKey + "=" + headerValue.(string))
-			}
-		}
-	} else {
-		cliRequest.Headers = cliContext.headerParams
-	}
-}
-
-func buildRequest(cliContext *Context, cliRequest *meta.CLIRequest) (err error) {
-
-	err = buildHost(cliContext, cliRequest)
-	if nil != err {
-		return
-	}
-
-	err = buildPath(cliContext, cliRequest)
-	if nil != err {
-		return
-	}
-
-	buildQuery(cliContext, cliRequest)
-
-	err = buildRequestBody(cliContext, cliRequest)
-	if nil != err {
-		return
-	}
-
-	err = buildFormData(cliContext, cliRequest)
-	if nil != err {
-		return
-	}
-
-	getRequestHeader(cliContext, cliRequest)
-
-	cliRequest.Scheme = "https"
-	cliRequest.AuthMode = getAuthMode(cliContext)
-
-	return
-}
-
-func constructCLIRequest(cliContext *Context) (meta.CLIRequest, error) {
-
-	var cliRequest meta.CLIRequest
-	var err error
-	cliRequest = cliContext.command.definition.Request
-
-	err = buildRequest(cliContext, &cliRequest)
-
-	return cliRequest, err
-}
 
 func constructUrl(scheme, host, path, query string) string {
 	return scheme + "://" + host + path + query
-}
-
-func getAuthMode(cliContext *Context) meta.AuthMode {
-
-	/* obs is special, only support ak/sk mode */
-	if OBS_SERVER == cliContext.command.service {
-		return meta.OBS_AKSK
-	}
-
-	/* input first */
-	for index := 0; index < len(cliContext.options); index++ {
-		option := cliContext.options[index]
-		optionKey, optionValue := getParamDetail(option)
-		if "mode" == optionKey {
-			return meta.AuthMode(optionValue)
-		}
-	}
-
-	/* profile next */
-	return cliContext.profile.AuthMode
 }
 
 func getCredential(request *http.Request, authMode meta.AuthMode) (err error) {
@@ -1449,65 +1145,6 @@ func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinitio
 	return true
 }
 
-func doWait(waitCtx *meta.WaitContext) {
-
-	// build request
-	waitMap := make(map[string]string)
-	waitMap["region"] = waitCtx.Region
-	waitMap["project_id"] = waitCtx.Project
-	waitMap["job_id"] = waitCtx.JobId
-	waitCtx.WaitRequest.Path = util.Render(waitCtx.WaitOpera.Path, waitMap)
-	waitCtx.WaitRequest.Scheme = waitCtx.WaitOpera.Scheme
-	waitCtx.WaitRequest.Method = waitCtx.WaitOpera.Method
-
-	var leftLoopCount = MAX_WAIT_LOOP
-	for ; leftLoopCount > 0; leftLoopCount-- {
-		/* wait 5s */
-		time.Sleep(5 * time.Second)
-
-		response, err := restInvoke(&waitCtx.WaitRequest)
-		if err != nil {
-			fmt.Println(err)
-			break
-		}
-
-		if !isSuccess(response.StatusCode) {
-			log.Println(response.Status)
-			break
-		}
-
-		bodyBytes, err := ioutil.ReadAll(response.Body)
-		if err != nil {
-			break
-		}
-
-		var bodyMap = make(map[string]interface{})
-		err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
-		if nil != err {
-			fmt.Println(err)
-			break
-		}
-
-		if isJobFinish(bodyMap, waitCtx.WaitOpera) {
-			/* Restore the io.ReadCloser to its original state */
-			response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
-			waitCtx.Response = response
-			return
-		}
-
-		err = response.Body.Close()
-		if nil != err {
-			fmt.Println(err)
-		}
-	}
-
-	if leftLoopCount > 0 {
-		fmt.Println("wait command complete timeout")
-	}
-
-	fmt.Println("please check the command status by job id")
-}
-
 func needPrintBody(product, operation string) bool {
 
 	if OBS_SERVER == product && "GetObject" == operation {
@@ -1585,9 +1222,9 @@ func processResponse(response *http.Response, cliContext *Context) {
 	_ = util.RecordCommand(os.Args, commandResult)
 }
 
-func buildWaitContext(cliContext *Context, response *http.Response) (*meta.WaitContext, error) {
+func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContext, error) {
 
-	waitCtx := new(meta.WaitContext)
+	waitCtx := new(WaitContext)
 	waitCtx.Region = cliContext.region
 	waitCtx.Project = cliContext.projectId
 
@@ -1603,7 +1240,6 @@ func buildWaitContext(cliContext *Context, response *http.Response) (*meta.WaitC
 	}
 
 	response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
-
 	waitCtx.JobId = util.GetString(bodyMap, "job_id")
 
 	return waitCtx, nil

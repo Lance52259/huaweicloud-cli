@@ -1,11 +1,17 @@
 package cli
 
 import (
+	"bytes"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/util"
+	"io"
+	"mime/multipart"
 	"net/http"
+	"os"
 	"sort"
+	"strings"
 )
 
 type Context struct {
@@ -74,4 +80,320 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 	ctx.inputParams = inputParams
 
 	return
+}
+
+func (ctx *Context)getRegion() (string, error) {
+
+	var region string
+
+	/* find option */
+	for index := 0; index < len(ctx.options); index++ {
+		option := ctx.options[index]
+		optionKey, optionValue := getParamDetail(option)
+		if "region" == optionKey {
+			region = optionValue
+			break
+		}
+	}
+
+	/* only support global endpoint */
+	if isNormalGlobalService(ctx.command.service) {
+		region = meta.GlobalRegion
+	}
+
+	/* find profile */
+	if 0 == len(region) {
+		region = ctx.profile.Region
+		if 0 == len(region) {
+			/* support global endpoint */
+			if isSpecialGlobalService(ctx.command.service) {
+				region = meta.GlobalRegion
+			} else {
+				return "", fmt.Errorf("please input valid region")
+			}
+		}
+	}
+
+	return region, nil
+}
+
+func (ctx *Context)buildHost(cliRequest *meta.CLIRequest) error {
+
+	region, err := ctx.getRegion()
+	if nil != err {
+		return err
+	}
+	ctx.region = region
+
+	endpoint, err := meta.GetEndPoint(ctx.command.service, region)
+	if nil != err {
+		return err
+	}
+
+	if 0 == len(endpoint) {
+		return fmt.Errorf("%s do not support the region %s", ctx.command.service, region)
+	}
+
+	if OBS_SERVER == ctx.command.service {
+		bucket := getItemValueByName(ctx.headerParams, "Host")
+		if len(bucket) > 0 {
+			/* self defined host */
+			if util.IsSelfDefHost(bucket) {
+				cliRequest.Host = bucket
+				return nil
+			}
+
+			cliRequest.Host = bucket + "."
+		}
+	}
+
+	cliRequest.Host += endpoint
+	util.CLIDebug("endpoint: " + endpoint)
+
+	return nil
+}
+
+/* build path filed */
+func (ctx *Context)buildPath(cliRequest *meta.CLIRequest) error {
+
+	/* nothing to do */
+	if !strings.Contains(cliRequest.Path, "{{") {
+		return nil
+	}
+
+	/* find path */
+	var project string
+	templateCtx := make(map[string]string, 10)
+	for index := 0; index < len(ctx.pathParams); index++ {
+		param := ctx.pathParams[index]
+		paramKey, paramValue := getParamDetail(param)
+		templateCtx[paramKey] = paramValue
+	}
+
+	/* find profile */
+	if strings.Contains(cliRequest.Path, "{{project_id}}") && (0 == len(templateCtx[PROJECT_ID])) {
+		project = ctx.profile.Project
+		templateCtx[PROJECT_ID] = project
+		if 0 == len(project) {
+			return fmt.Errorf("invalid project")
+		}
+	}
+
+	/* fill other filed */
+	ctx.projectId = project
+	if nil != ctx.jsonInput {
+		cliRequest.Path = util.Render(cliRequest.Path, ctx.jsonInput["path"])
+	} else {
+		cliRequest.Path = util.Render(cliRequest.Path, templateCtx)
+	}
+
+	return nil
+}
+
+/* build query filed */
+func (ctx *Context)buildQuery(cliRequest *meta.CLIRequest) {
+
+	var queryStr string
+	if nil != ctx.jsonInput {
+		queryInput := ctx.jsonInput["query"]
+		if queryParam, ok := queryInput.(map[string]interface{}); ok {
+			for queryKey, queryValue := range queryParam {
+				queryStr += "&" + queryKey + "=" + queryValue.(string)
+			}
+		}
+	} else {
+		for index := 0; index < len(ctx.queryParams); index++ {
+			param := ctx.queryParams[index]
+			paramKey, paramValue := getParamDetail(param)
+			queryStr += "&" + paramKey + "=" + paramValue
+		}
+	}
+
+	if 0 == len(queryStr) {
+		return
+	}
+
+	cliRequest.Query = "?" + queryStr[1:]
+}
+
+func (ctx *Context)buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
+
+	if nil != ctx.jsonInput {
+		if jsonBody, ok := ctx.jsonInput["body"].(map[string]interface{}); ok {
+			cliRequest.Body, err = util.ConvertMapToJsonStr(jsonBody)
+			if err != nil {
+				return fmt.Errorf("parse json input failed, check your file")
+			}
+		}
+
+		return
+	}
+
+	requestBody, err := getRequestTemplateBody(ctx.command.definition)
+	if nil != err {
+		return fmt.Errorf("parse body template failed")
+	}
+
+	if nil == requestBody {
+		return
+	}
+
+	cliRequest.Bodymap, err = buildBody(ctx.bodyParams, requestBody)
+	if nil != err {
+		return err
+	}
+
+	cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.Bodymap["body"].(map[string]interface{}))
+	if err != nil {
+		return fmt.Errorf("parse body str failed")
+	}
+
+	if util.IsDebug() {
+		fmt.Println("---------------------------debug info begin-----------------------------------")
+		util.PrintPrettyJson(cliRequest.Body.(string))
+		fmt.Println("---------------------------debug info end-----------------------------------")
+	}
+
+	return
+}
+
+func (ctx *Context)buildFormData(cliRequest *meta.CLIRequest) (err error) {
+
+	/*
+		if nil != cliContext.jsonInput {
+			formDataInput := cliContext.jsonInput["formData"]
+			if formDataParam, ok := formDataInput.(map[string]interface{});ok {
+				for formDataKey, formDataValue := range formDataParam {
+					cliContext.formData = append(cliContext.formData, config.ParamPrefix + formDataKey + "=" + formDataValue.(string))
+				}
+			}
+			return
+		}
+	*/
+
+	if 0 == len(ctx.formData) {
+		return
+	}
+
+	formDataBuff :=&bytes.Buffer{}
+	mpWriter := multipart.NewWriter(formDataBuff)
+
+	for index := 0; index < len(ctx.formData); index++ {
+
+		param := ctx.formData[index]
+		paramKey, paramValue := getParamDetail(param)
+		innerParam, err := getInnerParam(param)
+		if nil != err {
+			return err
+		}
+
+		if string(FILE) != innerParam.ParamType {
+			err = mpWriter.WriteField(paramKey, paramValue)
+			if nil != err {
+				return err
+			}
+			continue
+		}
+
+		formFile, formFileErr := mpWriter.CreateFormFile(paramKey, paramValue)
+		if nil != formFileErr {
+			return formFileErr
+		}
+
+		file, fileErr := os.Open(paramValue)
+		if nil != fileErr {
+			return fileErr
+		}
+
+		_, fileCopyErr := io.Copy(formFile, file)
+		if nil != fileCopyErr {
+			return fileCopyErr
+		}
+		_ = file.Close()
+	}
+
+	//Close writer
+	_ = mpWriter.Close()
+	cliRequest.ContentType = mpWriter.FormDataContentType()
+	cliRequest.Body = formDataBuff
+
+	return
+}
+
+func (ctx *Context)getRequestHeader(cliRequest *meta.CLIRequest) {
+
+	if nil != ctx.jsonInput {
+		headerInput := ctx.jsonInput["header"]
+		if headerParam, ok := headerInput.(map[string]interface{}); ok {
+			for headerKey, headerValue := range headerParam {
+				//transformParam
+				cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix + headerKey + "=" + headerValue.(string))
+			}
+		}
+	} else {
+		cliRequest.Headers = ctx.headerParams
+	}
+}
+
+func (ctx *Context)getAuthMode() meta.AuthMode {
+
+	/* obs is special, only support ak/sk mode */
+	if OBS_SERVER == ctx.command.service {
+		return meta.OBS_AKSK
+	}
+
+	/* input first */
+	for index := 0; index < len(ctx.options); index++ {
+		option := ctx.options[index]
+		optionKey, optionValue := getParamDetail(option)
+		if "mode" == optionKey {
+			return meta.AuthMode(optionValue)
+		}
+	}
+
+	/* profile next */
+	return ctx.profile.AuthMode
+}
+
+func (ctx *Context)buildRequest(cliRequest *meta.CLIRequest) (err error) {
+
+	err = ctx.buildHost(cliRequest)
+	if nil != err {
+		return
+	}
+
+	err = ctx.buildPath(cliRequest)
+	if nil != err {
+		return
+	}
+
+	ctx.buildQuery(cliRequest)
+
+	err = ctx.buildRequestBody(cliRequest)
+	if nil != err {
+		return
+	}
+
+	err = ctx.buildFormData(cliRequest)
+	if nil != err {
+		return
+	}
+
+	ctx.getRequestHeader(cliRequest)
+
+	cliRequest.Scheme = "https"
+	cliRequest.AuthMode = ctx.getAuthMode()
+
+	return
+}
+
+func (ctx *Context)constructCLIRequest() (meta.CLIRequest, error) {
+
+	var cliRequest meta.CLIRequest
+	var err error
+	cliRequest = ctx.command.definition.Request
+
+	err = ctx.buildRequest(&cliRequest)
+
+	return cliRequest, err
 }

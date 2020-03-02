@@ -156,7 +156,7 @@ func buildLoginParam(input []string) []string {
 func makeLoginRequest(ctx *Context) (*http.Request, string, error) {
 
 	/* construct api request */
-	cliRequest, err := constructCLIRequest(ctx)
+	cliRequest, err := ctx.constructCLIRequest()
 	if nil != err {
 		fmt.Println(err)
 		return nil, "",  err
