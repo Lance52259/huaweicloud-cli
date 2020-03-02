@@ -20,7 +20,7 @@ type WaitContext struct {
 	WaitOpera *meta.WaitDefinition
 }
 
-func (wCtx *WaitContext)setdWaitRequest() {
+func (wCtx *WaitContext)setWaitRequest() {
 
 	waitMap := make(map[string]string)
 	waitMap["region"] = wCtx.Region
@@ -33,7 +33,7 @@ func (wCtx *WaitContext)setdWaitRequest() {
 
 func (wCtx *WaitContext)doWait() {
 
-	wCtx.setdWaitRequest()
+	wCtx.setWaitRequest()
 
 	var leftLoopCount = MAX_WAIT_LOOP
 	for ; leftLoopCount > 0; leftLoopCount-- {

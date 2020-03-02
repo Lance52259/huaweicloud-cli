@@ -321,8 +321,8 @@ func getAndPrintSecretKey(profile Profile) string {
 func getAndPrintProject(profile Profile) string {
 	var project string
 
-	if NullString != profile.Project {
-		project = profile.Project
+	if NullString != profile.GetProject() {
+		project = profile.GetProject()
 	}
 	fmt.Printf("Default Project ID[%s]: ", project)
 
@@ -557,7 +557,7 @@ func setValue(paramMap map[string]string, profile *Profile) error {
 	}
 
 	if NullString != paramMap[PROJECT] {
-		profile.setProject(paramMap[PROJECT])
+		profile.SetProject(paramMap[PROJECT])
 	}
 
 	if NullString != paramMap[STSTOKEN] {

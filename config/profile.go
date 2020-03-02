@@ -69,8 +69,14 @@ func (p *Profile) setExpiredTime(expiredTime string) {
 	p.ExpiresAt = expiredTime
 }
 
-func (p *Profile) setProject(projectId string) {
-	p.Project = projectId
+func (p *Profile) SetProject(projectId string) {
+	cryptData, _:= util.AesEncrypt([]byte(projectId), util.GCM)
+	p.Project = util.Base64Encode(cryptData)
+}
+
+func (p *Profile) GetProject() string {
+	plainText, _:= util.AesDecrypt(util.Base64Decode(p.Project), util.GCM)
+	return string(plainText)
 }
 
 func (p *Profile) setAuthMode(authMode meta.AuthMode) {
