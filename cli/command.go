@@ -20,7 +20,6 @@ type Command struct {
 	// Event Handles
 	HandleBeforeRequest func(*Context, *meta.CLIRequest) // Invoke after Context parsed, and before RESTful invoking
 	HandleAfterRequest  func(*http.Response, *Context)
-	//execute             func(*Context)
 }
 
 func CreateCliCommand(commandType CmdType, service string, operation string) Command {

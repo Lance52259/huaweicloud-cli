@@ -117,7 +117,6 @@ func GetObject(json JsonData, path string) interface{} {
 		var err error
 		result, err = getByKey(json, current)
 		if err != nil {
-			//log.Print(err)
 			return nil
 		}
 	}

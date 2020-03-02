@@ -14,16 +14,16 @@ func TestTransformInputParams(t *testing.T) {
 		"hcloud",
 		"ecs",
 		"CreateServers",
-		"--server.availability_zone=br-iaas-odin1a",
-		"--server.flavorRef=c3.small.1",
-		"--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
-		"--server.name=hcloudTest6",
-		"--server.vpcid=e142a9da-c2db-4cba-9a15-ab425748c2ff",
-		"--server.nics.1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
-		"--server.root_volume.volumetype=SATA",
+		"--availability-zone=br-iaas-odin1a",
+		"--flavor-ref=c3.small.1",
+		"--image-ref=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
+		"--name=hcloudTest6",
+		"--vpc-id=e142a9da-c2db-4cba-9a15-ab425748c2ff",
+		"--nics.1.subnet-id=423ef46d-6eac-4cfa-9c78-cea28204a108",
+		"--root-volume-volumetype=SATA",
 		"--debug",
 		"--mode=AKSK",
-		"--project_id=asdf",
+		"--project-id=asdf",
 	}
 
 	inputParams := getCommandParams(serviceCmd)
@@ -36,7 +36,8 @@ func TestTransformInputParams(t *testing.T) {
 	err = ctx.transformInputParams(inputParams)
 	assert.Nil(t, err)
 
-	bodyParam := []string{"--server.availability_zone=br-iaas-odin1a",
+	bodyParam := []string{
+		"--server.availability_zone=br-iaas-odin1a",
 		"--server.flavorRef=c3.small.1",
 		"--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
 		"--server.name=hcloudTest6",

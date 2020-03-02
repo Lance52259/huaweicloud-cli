@@ -28,3 +28,74 @@ func TestGetChineseWordCount(t *testing.T) {
 	count = GetChineseWordCount(str5)
 	assert.Equal(t, count, 0)
 }
+
+func TestRender(t *testing.T) {
+
+	srcTemplate := "my name is {{name}}, form {{city}}"
+	ctx := make(map[string]string, 2)
+	ctx["name"] = "kangkang"
+	ctx["city"] = "beijing"
+	dstSrc := Render(srcTemplate, ctx)
+	assert.Equal(t, "my name is kangkang, form beijing", dstSrc)
+}
+
+var jsonStr = `{
+"Address": {"City":"New York", "Street":"Carlton Rd"},
+"Citizenship": ["China","USA","Canada"],
+"Name":"Barron Trump",
+"Age":12,
+"Parents":[{"first":"Melania", "last":"Trump"},{"Fist":"Donald","Last":"Trump"}]
+}`
+
+var jsonEmptyStr = `{
+"Address": {"City":"New York", "Street":"Carlton Rd"},
+"Citizenship": ["China","USA","Canada"],
+"Name":"Barron Trump",
+"Age": "",
+"Parents":[{"first":"Melania", "last":"Trump"},{"Fist":"Donald","Last":"Trump"}]
+}`
+
+var jsonFullStr = `{
+"Address": {"City":"New York", "Street":"Carlton Rd"},
+"Citizenship": ["China","USA","Canada"],
+"Name":"Barron Trump",
+"Parents":[{"first":"Melania", "last":"Trump"},{"Fist":"Donald","Last":"Trump"}]
+}`
+
+func TestJsonOperator(t *testing.T) {
+
+	jsonMap := make(map[string]interface{})
+	err := ConvertStrToMap(jsonStr, &jsonMap)
+	assert.Nil(t, err)
+
+	mapStr, err := ConvertMapToJsonStr(jsonMap)
+	assert.Nil(t, err)
+
+	PrintPrettyJson(mapStr)
+
+	emptyMap := DeepCopyObjItems(jsonMap)
+	assert.Equal(t, true, isEmpty(emptyMap))
+
+	jsonHasEmptyMap := make(map[string]interface{})
+	err = ConvertStrToMap(jsonEmptyStr, &jsonHasEmptyMap)
+	assert.Nil(t, err)
+
+	jsonFullMap := make(map[string]interface{})
+	err = ConvertStrToMap(jsonFullStr, &jsonFullMap)
+	assert.Nil(t, err)
+
+	validMap := CopyValidObjItem(jsonHasEmptyMap)
+	assert.Equal(t, jsonFullMap, validMap)
+}
+
+func TestIsDigits(t *testing.T) {
+
+	input := "123"
+	assert.Equal(t, true, IsDigits(input))
+
+	input = "s123"
+	assert.Equal(t, false, IsDigits(input))
+
+	input = "test"
+	assert.Equal(t, false, IsDigits(input))
+}

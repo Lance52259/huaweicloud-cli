@@ -201,7 +201,6 @@ func doSignature(secretKey, method, canonicalizeHeader, canonicalizedUrl string)
 func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, stsTToken string) error{
 
 	if 0 == len(accessKey) || 0 ==len(secretKey) {
-		fmt.Println("AK/SK cannot be empty, check your profile", accessKey, secretKey)
 		return fmt.Errorf("invalid AK/SK, check your profile")
 	}
 
