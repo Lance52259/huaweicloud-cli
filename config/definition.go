@@ -29,7 +29,7 @@ const (
 )
 
 var (
-	CurrentProfile = DefaultProfile
+	CurrentProfile = Profile{}
 	ConfigureCmd = []string {INIT, SET, LIST, SHOW, DELETE}
 	configureInitParam = []string {ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT}
 	configureSetParam = [] string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}

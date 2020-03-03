@@ -2,6 +2,7 @@ package cli
 
 import (
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"sort"
 	"testing"
@@ -24,6 +25,8 @@ func TestTransformInputParams(t *testing.T) {
 		"--debug",
 		"--mode=AKSK",
 		"--project-id=asdf",
+		"--access-key=123",
+		"--secret-key=456",
 	}
 
 	inputParams := getCommandParams(serviceCmd)
@@ -53,4 +56,56 @@ func TestTransformInputParams(t *testing.T) {
 
 	pathParam := []string{"--project_id=asdf"}
 	assert.Equal(t, pathParam, ctx.pathParams)
+
+	authParam := []string{"--access-key=123", "--secret-key=456"}
+	assert.Equal(t, authParam, ctx.authParams)
+	assert.Equal(t, true, ctx.useAnonymousProfile())
+}
+
+func TestGetRegion(t *testing.T) {
+
+	meta.SetDefaultPath()
+	serviceCmd := []string{
+		"hcloud",
+		"ecs",
+		"NovaListAvailabilityZone",
+	}
+
+	inputParams := getCommandParams(serviceCmd)
+	command, err := constructCommand(serviceCmd)
+	assert.Nil(t, err)
+
+	ctx := &Context{
+		command: &command,
+	}
+	err = ctx.transformInputParams(inputParams)
+	assert.Nil(t, err)
+
+	ctx.profile = &config.Profile{
+		Region: "cn-north-1",
+	}
+
+	region, err := ctx.getRegion()
+	assert.Nil(t, err)
+	assert.Equal(t, "cn-north-1", region)
+
+	ctx.profile.Region = ""
+	region, err = ctx.getRegion()
+	assert.NotNil(t, err)
+
+	ctx.command.service = "iam"
+	region, err = ctx.getRegion()
+	assert.Nil(t, err)
+	assert.Equal(t, meta.GlobalRegion, region)
+
+	ctx.profile.Region = "cn-north-1"
+	region, err = ctx.getRegion()
+	assert.Nil(t, err)
+	assert.Equal(t, "cn-north-1", region)
+
+	ctx.command.service = "cdn"
+	region, err = ctx.getRegion()
+	assert.Nil(t, err)
+	assert.Equal(t, meta.GlobalRegion, region)
+
 }
