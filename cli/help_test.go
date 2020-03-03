@@ -97,3 +97,11 @@ func TestGetUsage(t *testing.T) {
 func TestAssociationService(t *testing.T) {
 	AssociationService("ecs", "List")
 }
+
+func TestAssociationServiceIsValidInput(t *testing.T) {
+	AssociationService("ecss", "help")
+}
+
+func TestSingleCmdHelpWithoutParam(t *testing.T) {
+	SingleCmdHelpWithoutParam("ecss", "help")
+}
