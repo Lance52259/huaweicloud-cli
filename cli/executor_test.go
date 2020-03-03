@@ -233,3 +233,56 @@ func TestResumeDigits(t *testing.T) {
 	dstParam = resumeDigits(srcParam, "paramName")
 	assert.Equal(t, "paramName", dstParam)
 }
+
+func TestAnonymousProfile(t *testing.T) {
+
+	meta.SetDefaultPath()
+	serviceCmd := []string{
+		"hcloud",
+		"ecs",
+		"ListServersDetails",
+		"--access-key=H9NNF",
+		"--secret-key=Mls73",
+		"--region=br-iaas-odin1",
+		"--project_id=060576828680d5762f20c0134588f135",
+		"--page=2",
+		"--limit=5",
+	}
+
+	command, err := constructCommand(serviceCmd)
+	assert.Nil(t, err)
+
+	inputParams := getCommandParams(serviceCmd)
+	err = checkRequiredParam(inputParams)
+	assert.Nil(t, err)
+
+	ctx, err := NewCLIContext(&command, inputParams)
+	assert.Nil(t, err)
+
+	assert.Equal(t, "H9NNF", ctx.profile.GetEncryptAccessKeyId())
+	assert.Equal(t, "Mls73", ctx.profile.GetEncryptSecretAccessKey())
+
+	serviceCmd = []string{
+		"hcloud",
+		"ecs",
+		"ListServersDetails",
+		"--access-key=H9NNF",
+		"--secret-key=Mls73",
+		"--region=br-iaas-odin1",
+		"--project_id=060576828680d5762f20c0134588f135",
+		"--page=2",
+		"--limit=5",
+		"--profile=aoding",
+	}
+
+	command, err = constructCommand(serviceCmd)
+	assert.Nil(t, err)
+
+	inputParams = getCommandParams(serviceCmd)
+	err = checkRequiredParam(inputParams)
+	assert.Nil(t, err)
+
+	ctx, err = NewCLIContext(&command, inputParams)
+	assert.NotNil(t, err)
+
+}

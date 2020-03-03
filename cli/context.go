@@ -24,10 +24,11 @@ type Context struct {
 	queryParams  []string                /* 在query中的参数字符串 */
 	headerParams []string                /* 在header中的参数字符串 */
 	formData     []string                /* 在formdata中的参数字符串 */
+	authParams   []string                 /* use Anonymous profile */
 
 	jsonInput    map[string]interface{}   /* 添加json 输入 */
 	profile      *config.Profile          /* 当前配置 */
-	cliRequest   *meta.CLIRequest              /* cli 构造的 request */
+	cliRequest   *meta.CLIRequest         /* cli 构造的 request */
 	cliResponse  *http.Response           /* cli 请求的response */
 
 	region      string                    /* 命令当前region */
@@ -47,7 +48,13 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 			continue
 		}
 
-		item, paramPosition, err := transformParam(inputParams[index])
+		paramKey, paramValue := getParamDetail(inputParams[index])
+		if isAuthParam(paramKey) {
+			ctx.authParams = append(ctx.authParams, inputParams[index])
+			continue
+		}
+
+		item, paramPosition, err := transformParam(paramKey, paramValue)
 		if nil != err {
 			return err
 		}
@@ -80,6 +87,39 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 	ctx.inputParams = inputParams
 
 	return
+}
+
+func (ctx *Context)useAnonymousProfile() bool {
+
+	for index := 0; index < len(ctx.authParams); index++ {
+		authParam := ctx.authParams[index]
+		paramKey, _ := getParamDetail(authParam)
+		if config.ACCESS_KEY == paramKey || config.SECRET_KEY == paramKey{
+			return true
+		}
+	}
+
+	return false
+}
+
+func (ctx *Context)getAnonymousAKSK() (string, string) {
+
+	var accessKey, secretKey string
+	for index := 0; index < len(ctx.authParams); index++ {
+		authParam := ctx.authParams[index]
+		paramKey, paramValue := getParamDetail(authParam)
+		if config.ACCESS_KEY == paramKey{
+			accessKey = paramValue
+			continue
+		}
+
+		if config.SECRET_KEY == paramKey{
+			secretKey = paramValue
+			continue
+		}
+	}
+
+	return accessKey, secretKey
 }
 
 func (ctx *Context)getRegion() (string, error) {
@@ -153,7 +193,6 @@ func (ctx *Context)buildHost(cliRequest *meta.CLIRequest) error {
 	return nil
 }
 
-/* build path filed */
 func (ctx *Context)buildPath(cliRequest *meta.CLIRequest) error {
 
 	/* nothing to do */
@@ -175,7 +214,7 @@ func (ctx *Context)buildPath(cliRequest *meta.CLIRequest) error {
 		project = ctx.profile.GetProject()
 		templateCtx[PROJECT_ID] = project
 		if 0 == len(project) {
-			return fmt.Errorf("invalid project")
+			return fmt.Errorf("invalid project_id")
 		}
 	}
 
@@ -190,7 +229,6 @@ func (ctx *Context)buildPath(cliRequest *meta.CLIRequest) error {
 	return nil
 }
 
-/* build query filed */
 func (ctx *Context)buildQuery(cliRequest *meta.CLIRequest) {
 
 	var queryStr string
@@ -299,7 +337,6 @@ func (ctx *Context)buildFormData(cliRequest *meta.CLIRequest) (err error) {
 		_ = file.Close()
 	}
 
-	//Close writer
 	_ = mpWriter.Close()
 	cliRequest.ContentType = mpWriter.FormDataContentType()
 	cliRequest.Body = formDataBuff

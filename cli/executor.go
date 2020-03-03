@@ -112,6 +112,10 @@ func isNoValueParam(input string) bool {
 	return "--help" == input || "--debug" == input
 }
 
+func isAuthParam(input string) bool {
+	return "access-key" == input || "secret-key" == input
+}
+
 /*
    check command input params or not
 */
@@ -678,10 +682,7 @@ param为注入参数
 paramsLib 内存param集合
 optionLib 内部option集合
 */
-func transformParam(param string) (objParam string, paramPosition ParamPosition, err error) {
-
-	/* get param key and value */
-	paramKey, paramValue := getParamDetail(param)
+func transformParam(paramKey, paramValue string) (objParam string, paramPosition ParamPosition, err error) {
 
 	/* get alias template name */
 	aliasParamKey := replaceDigits(paramKey)
@@ -701,11 +702,12 @@ func transformParam(param string) (objParam string, paramPosition ParamPosition,
 	/* get options */
 	for index := 0; index < len(OptionsLib); index++ {
 		if paramKey == OptionsLib[index] {
-			return param, OPTION, nil
+			objParam = config.ParamPrefix + paramKey + "=" + paramValue
+			return objParam, OPTION, nil
 		}
 	}
 
-	err = fmt.Errorf("invalid param %s", param)
+	err = fmt.Errorf("invalid param %s", paramKey)
 	//help
 	return
 }
@@ -744,7 +746,7 @@ func getCurrentProfile(options []string) (config.Profile, error) {
 			return profile, err
 		}
 
-		config.SetCurrentProfile(profileName)
+		config.SetCurrentProfile(profile)
 		return profile, nil
 	}
 
@@ -1015,10 +1017,7 @@ func constructUrl(scheme, host, path, query string) string {
 
 func getCredential(request *http.Request, authMode meta.AuthMode) (err error) {
 
-	currentProfile, err := config.GetCurrentProfile()
-	if nil != err {
-		return err
-	}
+	currentProfile := config.GetCurrentProfile()
 
 	switch authMode {
 	case meta.XAuthToken:
@@ -1327,6 +1326,56 @@ func checkInputParams(inputParams []string) error {
 	return nil
 }
 
+func NewCLIContext(command *Command, inputParams[]string) (*Context, error) {
+
+	cliContext := &Context{}
+	cliContext.command = command
+
+	err := cliContext.transformInputParams(inputParams)
+	if nil != err {
+		command.help()
+		return nil, err
+	}
+
+	/* AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used */
+	if cliContext.useAnonymousProfile() {
+
+		inputProfile := getItemValueByName(cliContext.options, "profile")
+		if len(inputProfile) > 0 {
+			return  nil, fmt.Errorf("--profile cannot be used, when input ak/sk ")
+		}
+
+			anonymousProfile := config.Profile{
+			AuthMode:     meta.AKSK,
+			Language:     "cn",
+			OutputFormat: "raw",
+		}
+
+		ak, sk := cliContext.getAnonymousAKSK()
+		anonymousProfile.SetEncryptAccessKeyId(ak)
+		anonymousProfile.SetEncryptSecretAccessKey(sk)
+		cliContext.profile = &anonymousProfile
+		config.SetCurrentProfile(anonymousProfile)
+
+		return cliContext, nil
+	}
+
+	/* load current profile according to input */
+	profile, err := getCurrentProfile(cliContext.options)
+	if nil != err {
+		return nil, err
+	}
+
+	err = profile.IsValid()
+	if nil != err {
+		return nil, err
+	}
+
+	cliContext.profile = &profile
+
+	return cliContext, nil
+}
+
 func processServiceCommand(serviceCmd []string) {
 
 	var inputParams []string
@@ -1362,31 +1411,12 @@ func processServiceCommand(serviceCmd []string) {
 		return
 	}
 
-	cliContext := &Context{
-		command: &command,
-	}
-
-	err = cliContext.transformInputParams(inputParams)
-	if nil != err {
-		fmt.Println(err)
-		command.help()
-		return
-	}
-
-	/* load current profile according to input */
-	profile, err := getCurrentProfile(cliContext.options)
-	if nil != err {
-		fmt.Print(err)
-		return
-	}
-
-	err = profile.IsValid()
-	if nil != err {
+	cliContext, err := NewCLIContext(&command, inputParams)
+	if nil != err{
 		fmt.Println(err)
 		return
 	}
 
-	cliContext.profile = &profile
 	command.execute(cliContext)
 }
 

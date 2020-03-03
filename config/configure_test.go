@@ -71,8 +71,8 @@ func getProfileAndParamMap(profileName string, accessKey string, secretKey strin
 		config:          nil,
 	}
 
-	p.setEncryptAccessKeyId(p.AccessKeyId)
-	p.setEncryptSecretAccessKey(p.SecretAccessKey)
+	p.SetEncryptAccessKeyId(p.AccessKeyId)
+	p.SetEncryptSecretAccessKey(p.SecretAccessKey)
 
 	return p, paramMap
 }

@@ -18,7 +18,7 @@ type Configuration struct {
 
 func CreateConfiguration() Configuration {
 	return Configuration {
-		CurrentProfile: CurrentProfile,
+		CurrentProfile: DefaultProfile,
 		Profiles:       []Profile {
 			CreateProfile(DefaultProfile),
 		},
@@ -165,8 +165,8 @@ func GetProfile(name string) (Profile, error) {
 	return profile, nil
 }
 
-func GetCurrentProfile() (Profile, error) {
-	return GetProfile(CurrentProfile)
+func GetCurrentProfile() Profile {
+	return CurrentProfile
 }
 
 func LoadCurrentProfile() (Profile, error) {
@@ -182,19 +182,13 @@ func LoadCurrentProfile() (Profile, error) {
 		panic("current profile is not set")
 	}
 
-	SetCurrentProfile(configuration.CurrentProfile)
+	SetCurrentProfile(profile)
 
 	return profile, nil
 }
 
-func GetDefaultProfile() (Profile, error) {
-	return GetProfile(DefaultProfile)
-}
-
-func SetCurrentProfile(curName string) {
-	if 0 != len(curName) {
-		CurrentProfile = curName
-	}
+func SetCurrentProfile(profile Profile) {
+	CurrentProfile = profile
 }
 
 func isValidKey(key string, param []string) bool {
@@ -532,8 +526,8 @@ func setValue(paramMap map[string]string, profile *Profile) error {
 		if err := checkOldAksk(paramMap, profile); nil != err {
 			return err
 		}
-		profile.setEncryptAccessKeyId(paramMap[ACCESS_KEY])
-		profile.setEncryptSecretAccessKey(paramMap[SECRET_KEY])
+		profile.SetEncryptAccessKeyId(paramMap[ACCESS_KEY])
+		profile.SetEncryptSecretAccessKey(paramMap[SECRET_KEY])
 	}
 
 	if NullString != paramMap[REGION] {

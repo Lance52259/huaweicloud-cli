@@ -10,7 +10,7 @@ import (
 
 type Profile struct {
 	ProfileName     string             `json:"name"`
-	AuthMode        meta.AuthMode           `json:"mode"`
+	AuthMode        meta.AuthMode      `json:"mode"`
 	AccessKeyId     string             `json:"accessKeyId"`
 	SecretAccessKey string             `json:"secretAccessKey"`
 	StsToken        string             `json:"stsToken"`
@@ -109,7 +109,7 @@ func (p Profile) GetEncryptAccessKeyId() string {
 	return string(plainText)
 }
 
-func (p *Profile) setEncryptAccessKeyId(AccessKeyId string) {
+func (p *Profile) SetEncryptAccessKeyId(AccessKeyId string) {
 
 	cryptData, _:= util.AesEncrypt([]byte(AccessKeyId), util.GCM)
 	p.AccessKeyId = util.Base64Encode(cryptData)
@@ -121,7 +121,7 @@ func (p Profile) GetEncryptSecretAccessKey() string {
 	return string(plainText)
 }
 
-func (p *Profile) setEncryptSecretAccessKey(SecretAccessKey string) {
+func (p *Profile) SetEncryptSecretAccessKey(SecretAccessKey string) {
 	cryptData, _:= util.AesEncrypt([]byte(SecretAccessKey), util.GCM)
 	p.SecretAccessKey = util.Base64Encode(cryptData)
 }
