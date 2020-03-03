@@ -2,85 +2,46 @@ package meta
 
 import (
 	"archive/zip"
+	"crypto/tls"
+	"encoding/json"
 	"fmt"
 	"hwcloudcli/util"
 	"io"
 	"io/ioutil"
-	"log"
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
+	"sort"
 	"strings"
 	"time"
 )
 
 const (
-	updateServerHost = "http://mds.inhuawei.com:8080/"
+	updateServerHost = "https://climetarepository.obs.br-iaas-odin1.myhuaweicloud.com/"
 )
 
 var (
 	baseVersion = time.Unix(1, 1) //it should be a const, but golang DOES NOT support struct const.
 )
 
-func cleanSessionData() {
-	/* next iter */
-	fmt.Println("clean")
-}
-
-func checkMetadata(version util.JsonObject) (existed bool) {
-	// check the metadata
-	existed = false
-	s := version["upgraded_at"]
-	if s != nil {
-		current, err := time.Parse(time.RFC3339, s.(string))
-		// Every three days, check the new version
-		if err == nil && current.After(time.Now().Add(-72*time.Hour)) {
-			existed = true
-		}
-	}
-
-	return
-}
-
-func isExpired() (expired bool) {
-
-	return true
-}
-
-func CheckUpgrade() {
-	existed := false
-	current := baseVersion
-
-	version := util.LoadJson(GetRootPath() + ".version.json")
-	if version != nil {
-		_, ok := version["resourceName"]
+func PrintMetaVersion() {
+	versionMap := util.LoadJson(GetRootPath() + ".version.json")
+	if versionMap != nil {
+		version, ok := versionMap["version"].(string)
 		if ok {
-			existed = true
+			fmt.Println("huaweicloud cli metadata version", version)
 		}
-	}
-
-	expired := true
-	if existed {
-		expired = isExpired()
-		if expired {
-			cleanSessionData()
-			existed = checkMetadata(version)
-		}
-	}
-
-	//the first time or
-	if !existed {
-		upgrade(current)
 	}
 }
 
-func downloadFile(filepath string, url string) error {
-
+func download(filepath string, url string) error {
 	// Get the data
-	resp, err := http.Get(url)
-	if err != nil {
+	resp, err := sendHttpRequest(url)
+	if nil != err {
 		return err
 	}
+
 	defer func() { _ = resp.Body.Close() }()
 
 	// Create the file
@@ -93,6 +54,50 @@ func downloadFile(filepath string, url string) error {
 	// Write the body to file
 	_, err = io.Copy(out, resp.Body)
 	return err
+}
+
+func RemoveDownloadFile(versions []string) {
+	for index := 0; index < len(versions); index++ {
+		version := versions[index]
+
+		fileName := "huaweicloud-cli-metadata-" + version[1:]
+		_ = os.Remove(GetRootPath() + fileName + ".zip")
+	}
+}
+
+func DownloadFile(versions []string) error {
+	for index := 0; index < len(versions); index++ {
+		version := versions[index]
+
+		fileName := "huaweicloud-cli-metadata-" + version[1:]
+		err := download(GetRootPath() + fileName + ".zip", updateServerHost + fileName +".zip")
+		if nil != err {
+			RemoveDownloadFile(versions[:index])
+			return err
+		}
+	}
+
+	return nil
+}
+
+func sendHttpRequest(url string) (*http.Response, error) {
+
+	request, err := http.NewRequest(strings.ToUpper("GET"), url, nil)
+	if nil != err {
+		return nil, err
+	}
+
+	request.URL.Scheme = "https"
+	request.Header.Add("User-Agent", fmt.Sprintf("HCloud/1.0 ( %s, %s )", runtime.GOOS, runtime.GOARCH))
+	request.Header.Add("content-type", "application/text")
+
+	client := &http.Client{
+		Transport: &http.Transport{
+			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+		},
+	}
+
+	return client.Do(request)
 }
 
 func makeFile(f *zip.File, fpath string, rc io.ReadCloser) (err error) {
@@ -125,7 +130,7 @@ func makeFile(f *zip.File, fpath string, rc io.ReadCloser) (err error) {
 	return nil
 }
 
-func unzip(src string, dest string) ([]string, error) {
+func Unzip(src string, dest string) ([]string, error) {
 
 	var filenames []string
 
@@ -160,90 +165,111 @@ func unzip(src string, dest string) ([]string, error) {
 	return filenames, nil
 }
 
-func updateLocal() {
+func updateLocalMetaVersion(version string) error {
 	v := make(util.JsonObject)
-	v["MetaDataName"] = MetaDataName
-	v["updated_at"] = time.Now().Format(time.RFC3339)
-	/* next iter */
-	fmt.Println(v)
-}
+	v["upgraded_at"] = time.Now().Format(time.RFC3339)
+	v["version"] = version
 
-func downloadAndUnzip(fileName string) error {
-	// Download Latest Version
-	err := downloadFile(GetRootPath()+fileName+".zip", updateServerHost+fileName+".zip")
-	if err != nil {
-		log.Println("Get Latest version resource failed, ", err)
-
+	_ = os.MkdirAll(GetRootPath(), os.ModePerm)
+	vBytes, err := json.MarshalIndent(v, "", "\t")
+	if nil != err {
 		return err
 	}
 
-	targetFolder := GetRootPath() + fileName + string(os.PathSeparator)
-	_, err = unzip(GetRootPath()+fileName+".zip", targetFolder)
-	if err != nil {
+	_ = ioutil.WriteFile(GetRootPath()+".version.json", vBytes, 0600)
 
-		log.Println("Get Latest version resource , unzip failed, ", err)
+	return nil
+}
 
+func UnzipMetaFiles(versions []string) error {
+	sort.Strings(versions)
+	err := updateLocalMetaVersion(versions[len(versions)-1][1:])
+	if nil != err {
+		RemoveDownloadFile(versions)
 		return err
+	}
+
+	for index := 0; index < len(versions); index++ {
+		fileName := "huaweicloud-cli-metadata-" + versions[index][1:]
+		_, err := Unzip(GetRootPath()+ fileName +".zip", GetMetadataPath())
+		if err != nil {
+			//removeAllUnzipFiles(versions[:index])
+			return err
+		}
+
+		_ = os.Remove(GetRootPath()+ fileName +".zip")
 	}
 
 	return nil
 }
 
-func upgrade(current time.Time) (upgraded bool) {
-	upgraded = false
+func GetRemoteVersions() (metaVersions []string, err error) {
+	url := updateServerHost + "version.txt"
 
-	// HTTP Get current Version Number
-	// docker run -dit -p 8080:80 -v "$PWD":/usr/local/apache2/htdocs/ httpd:2.4
-	resp, err := http.Get(updateServerHost + "version.json")
-	if err != nil || resp.StatusCode > 300 {
-		if err != nil {
-			log.Println("Get Latest version failed, ", err)
-		}
 
-		if current == baseVersion {
-			//the first time failed, should set default value
-			updateLocal()
-		}
-		return
+	response, err := sendHttpRequest(url)
+	if nil != err {
+		return nil , err
 	}
-	defer func() { _ = resp.Body.Close() }()
 
-	data, _ := ioutil.ReadAll(resp.Body)
-
-	/*  the template of version.json
-		{
-	        "updated_at": "1985-04-12T23:20:50.52Z",
-	        "version":   "1.0.1"
-		}
-	*/
-
-	// Check Local Version Number
-	version, err := util.ByteToObject(data)
+	data, err := ioutil.ReadAll(response.Body)
 	if err != nil {
-		log.Println("Get Latest version failed, ", "bad version information from server:", err.Error())
-
-		return
+		return nil, err
 	}
-	s, _ := version["updated_at"]
-	if s != nil {
-		t, _ := time.Parse(time.RFC3339, s.(string))
-		if t.Before(current) {
-			updateLocal()
-			return
-		}
+	defer func() { _ = response.Body.Close() }()
+
+	tmpVersions := strings.Split(string(data), "\n")
+	for index := 0; index < len(tmpVersions); index++ {
+		version := strings.Split(tmpVersions[index], "\r")[0]
+		metaVersions = append(metaVersions, version)
 	}
-
-	fileName := version["MetaDataName"].(string)
-	if err = downloadAndUnzip(fileName); nil != err {
-		return
-	}
-
-	// Upgrade local (Save Version into .version.json file
-	MetaDataName = fileName
-	SetMetadataPath(GetRootPath() + fileName + string(os.PathSeparator))
-
-	upgraded = true
-	updateLocal()
 
 	return
+}
+
+func GetCurrentVersion() (version string, err error) {
+	versionMap := util.LoadJson(GetRootPath() + ".version.json")
+	if versionMap != nil {
+		version, ok := versionMap["version"].(string)
+		if ok {
+           return version, nil
+		}
+	}
+
+	return "" , nil
+}
+
+func IsLargerVersionNum(newVersion, oldVersion string) bool {
+	sep := "."
+	newVersionArr := strings.Split(newVersion, sep)
+	oldVersionArr := strings.Split(oldVersion, sep)
+
+	length := len(oldVersionArr)
+	if length > len(newVersionArr) {
+		length = len(newVersionArr)
+	}
+
+	for index := 0; index < length; index++ {
+		 if newVersionArr[index] > oldVersionArr[index] {
+		 	return true
+		 } else if newVersionArr[index] == oldVersionArr[index] {
+		 	continue
+		 } else {
+		 	return false
+		 }
+	}
+
+	return false
+}
+
+func GetUpgradeVersions(currentVersion string, allVersions []string) []string {
+	sort.Strings(allVersions)
+	for index := 0; index < len(allVersions); index++ {
+		 tmpVersion := strings.Split(allVersions[index], "v")
+		 if IsLargerVersionNum(tmpVersion[1], currentVersion) {
+		 	return allVersions[index:]
+		 }
+	}
+
+	return nil
 }
