@@ -258,19 +258,6 @@ func (ctx *Context)buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 }
 
 func (ctx *Context)buildFormData(cliRequest *meta.CLIRequest) (err error) {
-
-	/*
-		if nil != cliContext.jsonInput {
-			formDataInput := cliContext.jsonInput["formData"]
-			if formDataParam, ok := formDataInput.(map[string]interface{});ok {
-				for formDataKey, formDataValue := range formDataParam {
-					cliContext.formData = append(cliContext.formData, config.ParamPrefix + formDataKey + "=" + formDataValue.(string))
-				}
-			}
-			return
-		}
-	*/
-
 	if 0 == len(ctx.formData) {
 		return
 	}
