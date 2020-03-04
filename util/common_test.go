@@ -112,7 +112,7 @@ type Movie struct {
 
 func TestReadJsonFile(t *testing.T) {
 	var movies = Movie{Title: "Casabanca", Year: 1942, Color: false,
-			Actors: []string{"Humphrey Bogart", "Ingrid Bergman"}}
+		Actors: []string{"Humphrey Bogart", "Ingrid Bergman"}}
 
 	configBytes, err := json.MarshalIndent(movies, "", "\t")
 
@@ -131,4 +131,27 @@ func TestReadJsonFile(t *testing.T) {
 	}
 
 	ioutil.ReadFile(path)
+}
+func TestIsDigit(t *testing.T) {
+	var test1 byte
+	bool := isDigit(test1)
+	assert.False(t, bool)
+	test1 = 'a'
+	bool = isDigit(test1)
+	assert.False(t, bool)
+	test1 = '1'
+	bool = isDigit(test1)
+	assert.True(t, bool)
+
+	var test2 string
+	bool = IsDigits(test2)
+	assert.True(t, bool)
+	test2 = "1234"
+	bool = IsDigits(test2)
+	assert.True(t, bool)
+
+	test2 = "123a4"
+	bool = IsDigits(test2)
+	assert.False(t, bool)
+
 }
