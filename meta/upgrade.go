@@ -193,7 +193,6 @@ func UnzipMetaFiles(versions []string) error {
 		fileName := "huaweicloud-cli-metadata-" + versions[index][1:]
 		_, err := Unzip(GetRootPath()+ fileName +".zip", GetMetadataPath())
 		if err != nil {
-			//removeAllUnzipFiles(versions[:index])
 			return err
 		}
 
