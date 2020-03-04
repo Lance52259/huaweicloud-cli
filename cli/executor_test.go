@@ -116,7 +116,6 @@ func TestCheckServiceCommand(t *testing.T) {
 	serviceCmd = []string{"hcloud", "ecs", "--output=json"}
 	err = checkServiceCommand(serviceCmd)
 	assert.NotNil(t, err)
-
 }
 
 func TestConstructCommand(t *testing.T) {

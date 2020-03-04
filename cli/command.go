@@ -164,19 +164,16 @@ func (c *Command) processCustomInfo() error {
 
 func (c *Command) execute(cliContext *Context) {
 
-	/* construct api request */
 	cliRequest, err := cliContext.constructCLIRequest()
 	if nil != err {
 		fmt.Println(err)
 		return
 	}
 
-	/* something need to do before invoke */
 	if nil != c.HandleBeforeRequest {
 		c.HandleBeforeRequest(cliContext, &cliRequest)
 	}
 
-	/* invoke restful api */
 	response, err := restInvoke(&cliRequest)
 	if err != nil {
 		fmt.Println(err)
@@ -204,6 +201,5 @@ func (c *Command) execute(cliContext *Context) {
 		}
 	}
 
-	/* process response */
 	processResponse(response, cliContext)
 }

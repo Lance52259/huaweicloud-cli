@@ -280,7 +280,6 @@ func obsSaveFile(response *http.Response, cliContext *Context) {
 		panic("read response err")
 	}
 
-	/* get file path  */
 	var filePath string
 	filePath, err = os.Getwd()
 	if nil != err {
@@ -288,7 +287,6 @@ func obsSaveFile(response *http.Response, cliContext *Context) {
 	}
 	_, objectName := getParamDetail(cliContext.pathParams[0])
 
-	/* save file */
 	err = ioutil.WriteFile(filePath + string(os.PathSeparator) + objectName, bodyByte, 0600)
 	if nil != err {
 		panic("save file error")
@@ -333,13 +331,8 @@ func constructCommand(commandStr []string) (command Command, err error) {
 		}
 	}
 
-	/* custom service action */
 	command.setServiceCustomOperation()
-
-	/* get params lib from template */
 	ParamsLib = getParamsLib(command.definition)
-
-	/* process custom info */
 	err = command.processCustomInfo()
 	if nil != err {
 		return
@@ -371,7 +364,6 @@ func parseCliInputParam(commandStr []string) (paramMap map[string]string, err er
 		return nil, nil
 	}
 
-	/* 有参数 */
 	paramSlice = commandStr[3:]
 	err = checkParamsFormat(paramSlice)
 	if nil != err {
@@ -379,7 +371,6 @@ func parseCliInputParam(commandStr []string) (paramMap map[string]string, err er
 	}
 
 	paramMap = make(map[string]string)
-	/* get param key and value */
 	for index := 0; index < len(paramSlice); index++ {
 		paramKey, paramValue := getParamDetail(paramSlice[index])
 		paramMap[paramKey] = paramValue
@@ -708,7 +699,6 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
 	}
 
 	err = fmt.Errorf("invalid param %s", paramKey)
-	//help
 	return
 }
 
@@ -903,6 +893,10 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
 			return fmt.Errorf("param %s format error ", param)
 		}
 
+		if 0 == arrayIdx {
+			return fmt.Errorf("param %s can not be 0 ", param)
+		}
+
 		if arrayIdx <= arrayLen {
 			/* array has been build */
 			item = itemSlice[arrayIdx-1]
@@ -1007,9 +1001,6 @@ func isSpecialGlobalService(service string) bool {
 
 	return false
 }
-
-
-
 
 func constructUrl(scheme, host, path, query string) string {
 	return scheme + "://" + host + path + query
@@ -1217,7 +1208,6 @@ func processResponse(response *http.Response, cliContext *Context) {
 		}
 	}
 
-	/* 保存操作 记录 */
 	_ = util.RecordCommand(os.Args, commandResult)
 }
 

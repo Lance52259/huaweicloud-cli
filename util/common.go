@@ -150,7 +150,7 @@ func CopyValidObjItem(value interface{}) interface{} {
 }
 
 func isDigit(char byte) bool{
-	if (char <= '9') && (char > '0') {
+	if (char <= '9') && (char >= '0') {
 		return true
 	}
 
@@ -167,9 +167,6 @@ func IsDigits(input string) bool {
 	return true
 }
 
-/*
-   将 json 格式的字符串打印为标准的json 格式
-*/
 func PrintPrettyJson(input string) {
 
 	/* no content */
@@ -216,12 +213,6 @@ func Render(source string, context interface{}) string {
 
 	return source
 }
-
-/*
-hcloud --help
-hcloud ecs --help
-hcloud ecs list --help
-*/
 
 func IsHelp(commandStr []string) bool {
 	for index := 0; index < len(commandStr); index++ {
