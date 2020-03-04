@@ -22,7 +22,7 @@ const (
 )
 
 var (
-	baseVersion = time.Unix(1, 1) //it should be a const, but golang DOES NOT support struct const.
+	baseVersion = "1.0.0.0"
 )
 
 func PrintMetaVersion() {
@@ -235,7 +235,7 @@ func GetCurrentVersion() (version string, err error) {
 		}
 	}
 
-	return "" , nil
+	return baseVersion , nil
 }
 
 func IsLargerVersionNum(newVersion, oldVersion string) bool {

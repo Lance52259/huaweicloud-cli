@@ -5,7 +5,6 @@ import (
 )
 
 const (
-	helpParam = "--help"
 	OBS_SERVER = "obs"
 	IAM_SERVER = "iam"
 	CDN_SERVER = "cdn"
