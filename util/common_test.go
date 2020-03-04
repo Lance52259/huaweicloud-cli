@@ -1,7 +1,10 @@
 package util
 
 import (
+	"encoding/json"
+	"fmt"
 	"github.com/stretchr/testify/assert"
+	"io/ioutil"
 	"testing"
 )
 
@@ -98,4 +101,34 @@ func TestIsDigits(t *testing.T) {
 
 	input = "test"
 	assert.Equal(t, false, IsDigits(input))
+}
+
+type Movie struct {
+	Title  string
+	Year   int  `json:"released"`
+	Color  bool `json:"color, omitempty"`
+	Actors []string
+}
+
+func TestReadJsonFile(t *testing.T) {
+	var movies = Movie{Title: "Casabanca", Year: 1942, Color: false,
+			Actors: []string{"Humphrey Bogart", "Ingrid Bergman"}}
+
+	configBytes, err := json.MarshalIndent(movies, "", "\t")
+
+	assert.Nil(t, err)
+
+	path := "test.json"
+	err = ioutil.WriteFile(path, configBytes, 0600)
+	assert.Nil(t, err)
+
+	jsonMap, err := ReadJsonFile(path)
+	assert.Nil(t, err)
+	assert.NotNil(t, jsonMap)
+
+	for k, v := range jsonMap {
+		fmt.Printf("%s -> %s\n", k, v)
+	}
+
+	ioutil.ReadFile(path)
 }
