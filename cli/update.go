@@ -316,7 +316,7 @@ func parseAndGetLatestVersion(versions []string) (latestVersion string) {
 
 func isNeedUpdate(currentMetaVer string, latestMetaVer string, currentCliVer string, latestCliVer string) bool {
 
-	return meta.IsLargerVersionNum(latestCliVer, currentCliVer) || meta.IsLargerVersionNum(latestMetaVer, currentMetaVer)
+	return strings.Compare(latestCliVer, currentCliVer) > 0 || strings.Compare(latestMetaVer, currentMetaVer) > 0
 }
 
 func getUpgradeVersion(currentVersion, latestVersion string) string {

@@ -238,34 +238,11 @@ func GetCurrentVersion() (version string, err error) {
 	return baseVersion , nil
 }
 
-func IsLargerVersionNum(newVersion, oldVersion string) bool {
-	sep := "."
-	newVersionArr := strings.Split(newVersion, sep)
-	oldVersionArr := strings.Split(oldVersion, sep)
-
-	length := len(oldVersionArr)
-	if length > len(newVersionArr) {
-		length = len(newVersionArr)
-	}
-
-	for index := 0; index < length; index++ {
-		 if newVersionArr[index] > oldVersionArr[index] {
-		 	return true
-		 } else if newVersionArr[index] == oldVersionArr[index] {
-		 	continue
-		 } else {
-		 	return false
-		 }
-	}
-
-	return false
-}
-
 func GetUpgradeVersions(currentVersion string, allVersions []string) []string {
 	sort.Strings(allVersions)
 	for index := 0; index < len(allVersions); index++ {
 		 tmpVersion := strings.Split(allVersions[index], "v")
-		 if IsLargerVersionNum(tmpVersion[1], currentVersion) {
+		 if strings.Compare(tmpVersion[1], currentVersion) > 0 {
 		 	return allVersions[index:]
 		 }
 	}
