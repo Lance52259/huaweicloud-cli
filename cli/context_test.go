@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func TestTransformInputParams(t *testing.T) {
+func TestBuildContext(t *testing.T) {
 
 	meta.SetDefaultPath()
 	serviceCmd := []string{
@@ -23,7 +23,7 @@ func TestTransformInputParams(t *testing.T) {
 		"--nics.1.subnet-id=423ef46d-6eac-4cfa-9c78-cea28204a108",
 		"--root-volume-volumetype=SATA",
 		"--debug",
-		"--mode=AKSK",
+		"--region=cn-north-1",
 		"--project-id=asdf",
 		"--access-key=123",
 		"--secret-key=456",
@@ -33,10 +33,7 @@ func TestTransformInputParams(t *testing.T) {
 	command, err := constructCommand(serviceCmd)
 	assert.Nil(t, err)
 
-	ctx := &Context{
-		command: &command,
-	}
-	err = ctx.transformInputParams(inputParams)
+	ctx, err := NewCLIContext(&command, inputParams)
 	assert.Nil(t, err)
 
 	bodyParam := []string{
@@ -51,7 +48,7 @@ func TestTransformInputParams(t *testing.T) {
 	sort.Strings(bodyParam)
 	assert.Equal(t, bodyParam, ctx.bodyParams)
 
-	optionParam := []string{"--mode=AKSK"}
+	optionParam := []string{"--region=cn-north-1"}
 	assert.Equal(t, optionParam, ctx.options)
 
 	pathParam := []string{"--project_id=asdf"}
@@ -60,6 +57,10 @@ func TestTransformInputParams(t *testing.T) {
 	authParam := []string{"--access-key=123", "--secret-key=456"}
 	assert.Equal(t, authParam, ctx.authParams)
 	assert.Equal(t, true, ctx.useAnonymousProfile())
+
+	cliRequest, err := ctx.constructCLIRequest()
+	assert.Nil(t, err)
+	assert.Equal(t, "ecs.cn-north-1.myhuaweicloud.com", cliRequest.Host)
 }
 
 func TestGetRegion(t *testing.T) {
@@ -107,5 +108,4 @@ func TestGetRegion(t *testing.T) {
 	region, err = ctx.getRegion()
 	assert.Nil(t, err)
 	assert.Equal(t, meta.GlobalRegion, region)
-
 }
