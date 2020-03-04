@@ -51,7 +51,7 @@ func loginHelp(operation string) {
 }
 
 func isContainProject(command []string) bool {
-    inputSlice := command[3:]
+    inputSlice := command[2:]
 
     for index := 0; index < len(inputSlice); index++ {
     	project := config.ParamPrefix + config.PROJECT + "="
@@ -79,7 +79,7 @@ func buildLoginKeyMap(paramMap map[string]string) {
 
 func isDomainToken(isProject bool, key string, paramMap map[string]string) bool {
 
-	return !isProject && "domain" == key && config.IsKeyEmpty(paramMap, SCOPE_DOMAIN)
+	return !isProject && "domain" == key && !config.IsKeyEmpty(paramMap, SCOPE_DOMAIN)
 }
 
 func checkLoginParam(key string, paramMap map[string]string) error {

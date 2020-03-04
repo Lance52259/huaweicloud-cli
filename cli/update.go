@@ -61,6 +61,13 @@ func getDestFromCmd(cmd string) string {
 	return dest
 }
 
+func rollback(oldpath, newpath string) {
+	err := os.Rename(oldpath, newpath)
+	if nil != err {
+		return
+	}
+}
+
 func decompressZipFile(fileName string, cmd string) error {
 	file := util.GetCliName(cmd)
 
@@ -75,7 +82,7 @@ func decompressZipFile(fileName string, cmd string) error {
 
 	_, err = meta.Unzip(fileName, dest)
 	if nil != err {
-        os.Rename(oldFile, file)
+		rollback(oldFile, file)
 		return err
 	}
 
@@ -178,13 +185,13 @@ func replaceCli(cmd string) (err error) {
 func sendUpdateRequest(url string, contentType string) ([]byte, error) {
 	response, err := restInvokeApi(url, "GET", contentType)
 	if nil != err {
-		fmt.Println(err.Error())
+		fmt.Println(err)
 		return nil, err
 	}
 
 	body, err := ioutil.ReadAll(response.Body)
 	if err != nil {
-		panic("read response err")
+		fmt.Println(err)
 		return nil, err
 	}
 
@@ -309,7 +316,7 @@ func parseAndGetLatestVersion(versions []string) (latestVersion string) {
 
 func isNeedUpdate(currentMetaVer string, latestMetaVer string, currentCliVer string, latestCliVer string) bool {
 
-	return meta.IsLargerVersionNum(latestCliVer, currentCliVer) || meta.IsLargerVersionNum(latestMetaVer, currentMetaVer)
+	return strings.Compare(latestCliVer, currentCliVer) > 0 || strings.Compare(latestMetaVer, currentMetaVer) > 0
 }
 
 func getUpgradeVersion(currentVersion, latestVersion string) string {

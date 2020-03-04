@@ -348,27 +348,11 @@ func constructCommand(commandStr []string) (command Command, err error) {
 	return
 }
 
-func printCliVersion() {
-	fmt.Println("huaweicloud cli version", config.GetVersion())
-}
-
-func printVersion(singleCmd []string) {
-	operation := singleCmd[0]
-	description := "Print cli and meta version."
-
-	if IsHelp(singleCmd) || 2 != len(singleCmd) {
-		SingleCmdHelpWithoutParam(operation, description)
-	}
-
-	printCliVersion()
-	meta.PrintMetaVersion()
-}
-
 func processSingleSystemCommand(singleCmd []string) {
 	var command = singleCmd[1]
 
 	if "version" == command {
-		printVersion(singleCmd)
+		config.PrintVersion(singleCmd)
 	} else if "update" == command {
 		checkUpgrade(singleCmd)
 	} else if "history" == command {

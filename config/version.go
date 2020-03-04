@@ -1,6 +1,9 @@
 package config
 
-import "fmt"
+import (
+	"fmt"
+	"hwcloudcli/meta"
+)
 
 var (
 	version = "0.1"
@@ -19,3 +22,13 @@ func ShowCliInfo() {
 	fmt.Println(GetCopyright())
 	fmt.Println()
 }
+
+func printCliVersion() {
+	fmt.Println("huaweicloud cli version", GetVersion())
+}
+
+func PrintVersion(singleCmd []string) {
+	printCliVersion()
+	meta.PrintMetaVersion()
+}
+
