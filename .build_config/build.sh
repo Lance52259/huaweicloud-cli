@@ -26,7 +26,7 @@ rm -f ./hcloud
 echo "building project arm ..."
 rm -rf hcloud.syso
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build  -ldflags "-X hwcloudcli/config.version=${Release_Version}" -o hcloud
-tar zcvf ${Package_NAME}-linux-arm.tar.gz hcloud
+tar zcvf ${Package_NAME}-linux-arm64.tar.gz hcloud
 rm -f ./hcloud
 echo "build project successful"
 ##从GOPATH/bin（GOPATH/pkg)拷贝出生成的构建结果，上传软件包使用
