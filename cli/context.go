@@ -337,7 +337,10 @@ func (ctx *Context)buildFormData(cliRequest *meta.CLIRequest) (err error) {
 		_ = file.Close()
 	}
 
-	_ = mpWriter.Close()
+	err = mpWriter.Close()
+	if nil != err {
+		return
+	}
 	cliRequest.ContentType = mpWriter.FormDataContentType()
 	cliRequest.Body = formDataBuff
 
