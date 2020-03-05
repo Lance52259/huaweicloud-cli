@@ -7,4 +7,6 @@ import (
 func TestSetDefaultPath(t *testing.T) {
 
 	SetDefaultPath()
+	GetCustomMetaPath()
+	GetTemplateMetaPath()
 }
