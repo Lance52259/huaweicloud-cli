@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/stretchr/testify/assert"
 	"io/ioutil"
+	"os"
 	"testing"
 )
 
@@ -130,7 +131,7 @@ func TestReadJsonFile(t *testing.T) {
 		fmt.Printf("%s -> %s\n", k, v)
 	}
 
-	ioutil.ReadFile(path)
+	os.Remove(path)
 }
 func TestIsDigit(t *testing.T) {
 	var test1 byte
