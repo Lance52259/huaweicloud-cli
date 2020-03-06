@@ -57,9 +57,9 @@ func ReadJsonFile(file string) (map[string]interface{}, error) {
 	return jsonMap, nil
 }
 
-func ConvertStrToMap(str string, strMap *map[string]interface{}) error {
+func ConvertStrToMap(str string, v interface{}) error {
 	var strData = []byte(str)
-	err := json.Unmarshal(strData, strMap)
+	err := json.Unmarshal(strData, v)
 	if nil != err {
 		fmt.Println(err)
 	}
@@ -67,7 +67,11 @@ func ConvertStrToMap(str string, strMap *map[string]interface{}) error {
 	return err
 }
 
-func ConvertMapToJsonStr(srcMap map[string]interface{}) (string, error) {
+func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
+	if nil == srcMap {
+		return "{}", nil
+	}
+
 	jsonStr, err := json.Marshal(srcMap)
 	if err != nil {
 		fmt.Println("json marshal failed,err:", err)

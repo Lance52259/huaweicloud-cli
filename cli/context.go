@@ -281,7 +281,7 @@ func (ctx *Context)buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 		return err
 	}
 
-	cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.Bodymap["body"].(map[string]interface{}))
+	cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.Bodymap["body"])
 	if err != nil {
 		return fmt.Errorf("parse body str failed")
 	}

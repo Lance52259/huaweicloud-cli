@@ -590,7 +590,7 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
 			return nil, nil
 		}
 
-		var body = make(map[string]interface{})
+		var body interface{}
 		err = util.ConvertStrToMap(bodyStr, &body)
 		if nil == err {
 			templateBody["body"] = body
@@ -908,9 +908,16 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
 
 			/* build new array */
 			var newItem = util.DeepCopyObjItems(itemSlice[0])
-			itemSlice = append(itemSlice, newItem)
-			upItem.(map[string]interface{})[keys[i-1 ]] = itemSlice
-			item = itemSlice[arrayIdx-1]
+			if _, ok := upItem.(map[string]interface{}); ok {
+				itemSlice = append(itemSlice, newItem)
+				upItem.(map[string]interface{})[keys[i-1 ]] = itemSlice
+				item = itemSlice[arrayIdx-1]
+			} else {
+				if util.IsDebug() {
+					fmt.Println(bodyMap)
+				}
+				return fmt.Errorf("Unrecognized body struct")
+			}
 		}
 	}
 
@@ -929,7 +936,7 @@ func getInnerParam(param string) (meta.InnerParam, error) {
 	for index := 0; index < len(ParamsLib); index++ {
 
 		innerParam := ParamsLib[index]
-		if paramName == innerParam.ParamName {
+		if paramName == addBodyPrefix(innerParam.ParamName) {
 			return innerParam, nil
 		}
 	}
@@ -962,20 +969,24 @@ func buildBodyInner(bodyParams []string, bodyMap map[string]interface{}) (interf
 	return validBody, nil
 }
 
+func addBodyPrefix(inParam string) string {
+	return "body." + inParam
+}
+
 func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[string]interface{}, error) {
 
-	targetBody := make(map[string]interface{}, 1)
-	var err error
-	for key, value := range bodyTemplate {
-		if valueMap, ok := value.(map[string]interface{});ok {
-			targetBody[key], err = buildBodyInner(bodyParams, valueMap)
-			if nil != err {
-				return nil, err
-			}
-		}
+	var tempParams []string
+	for index := 0; index < len(bodyParams); index ++ {
+		tempParam := config.ParamPrefix + addBodyPrefix(bodyParams[index][2:])
+		tempParams = append(tempParams, tempParam)
 	}
 
-	return targetBody, nil
+	targetBody, err := buildBodyInner(tempParams, bodyTemplate)
+	if nil != err {
+		return nil, err
+	}
+
+	return targetBody.(map[string]interface{}), nil
 }
 
 /* cdn only support global endpoint */
