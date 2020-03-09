@@ -262,15 +262,6 @@ func AssociationService(service , input string) {
 	}
 }
 
-func SingleCmdHelpWithoutParam(operation string, description string) {
-	config.ShowCliInfo()
-	fmt.Println(config.OPERATION,":")
-	fmt.Println(config.SpaceStr + operation)
-	fmt.Println()
-	fmt.Println(config.DESCRIPTION)
-	fmt.Println(config.SpaceStr + description)
-}
-
 type ParamSlice []meta.InnerParam
 
 func (p ParamSlice) Len() int {

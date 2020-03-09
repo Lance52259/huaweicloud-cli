@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"hwcloudcli/config"
 	"hwcloudcli/util"
 	"io/ioutil"
 	"net/http"
@@ -65,13 +66,13 @@ func GetHistoryCommand(singleCmd []string) {
 	operation := singleCmd[1]
 	description := "Show previously executed commands and their results."
 	if IsHelp(singleCmd) {
-		SingleCmdHelpWithoutParam(operation, description)
+		config.SingleCmdHelpWithoutParam(operation, description)
 		return
 	}
 
 	if 2 != len(singleCmd) {
 		fmt.Println("input error")
-		SingleCmdHelpWithoutParam(operation, description)
+		config.SingleCmdHelpWithoutParam(operation, description)
 		return
 	}
 	historyCmdPath := util.GetLogPath() + util.HistoryLogFile

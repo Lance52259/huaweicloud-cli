@@ -2,11 +2,11 @@ package cli
 
 import (
 	"archive/tar"
+	"archive/zip"
 	"compress/gzip"
 	"fmt"
 	"github.com/inconshreveable/go-update"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io"
 	"io/ioutil"
@@ -61,28 +61,43 @@ func getDestFromCmd(cmd string) string {
 	return dest
 }
 
-func rollback(oldpath, newpath string) {
-	err := os.Rename(oldpath, newpath)
-	if nil != err {
-		return
+func getNewCliFileFromZip (reader *zip.ReadCloser, file string, fileMode os.FileMode) error {
+	for _, rf := range reader.File {
+		r, err := rf.Open()
+		if nil != err {
+			return err
+		}
+
+		var opt update.Options
+		opt.TargetPath = file
+		opt.TargetMode = fileMode
+
+		err = update.Apply(r, opt)
+		e := r.Close()
+		if nil != err || nil != e {
+			return err
+		}
 	}
+
+	return nil
 }
 
-func decompressZipFile(fileName string, cmd string) error {
-	file := util.GetCliName(cmd)
-
-	oldFile := "." + file + ".old"
-	_ = os.Remove(oldFile)
-	err := os.Rename(file, oldFile)
+func decompressZipFile(zipFileName string, file string) error {
+	fileMode := getFileMode(file)
+	reader, err := zip.OpenReader(zipFileName)
 	if nil != err {
 		return err
 	}
 
-	dest := getDestFromCmd(cmd)
+	defer func() {
+		err := reader.Close()
+		if nil != err {
+			fmt.Println(err)
+		}
+	}()
 
-	_, err = meta.Unzip(fileName, dest)
+	err = getNewCliFileFromZip(reader, file, fileMode)
 	if nil != err {
-		rollback(oldFile, file)
 		return err
 	}
 
@@ -144,44 +159,6 @@ func decompressGzipFile(fileName string, cmd string) error {
 	return nil
 }
 
-func downloadCli() error {
-	/* 这里使用的是奥丁上的cli桶，发布时这里需要修改为现网申请的桶 */
-	bucketName := "cli"
-	region := "br-iaas-odin1"
-	systemType, fileType, contentType := getUpdateParam()
-	fileName := "huaweicloud-cli-" + systemType + "-" + "latest" + "-" + runtime.GOARCH + config.Separator + fileType
-	url := "https://" + bucketName + config.Separator + "obs" + config.Separator + region + config.Separator + "myhuaweicloud.com/" + fileName
-
-	body, err := sendUpdateRequest(url, contentType)
-	if nil != err {
-		return err
-	}
-
-	return ioutil.WriteFile(fileName, body, 0644)
-
-}
-
-func replaceCli(cmd string) (err error) {
-	systemType, fileType, _ := getUpdateParam()
-	fileName := "huaweicloud-cli-" + systemType + "-" + "latest" + "-" + runtime.GOARCH + config.Separator + fileType
-
-	if "zip" == fileType {
-		err = decompressZipFile(fileName, cmd)
-	} else if "tgz" == fileType {
-		err = decompressGzipFile(fileName, cmd)
-	} else {
-		err = fmt.Errorf("unsupport format")
-	}
-
-	/* 删除压缩包 */
-	_ = os.Remove(fileName)
-	if nil != err {
-		return err
-	} else {
-		return nil
-	}
-}
-
 func sendUpdateRequest(url string, contentType string) ([]byte, error) {
 	response, err := restInvokeApi(url, "GET", contentType)
 	if nil != err {
@@ -209,7 +186,7 @@ func sendUpdateRequest(url string, contentType string) ([]byte, error) {
     return body, nil
 }
 
-func getCliRemoteVersions() (versions []string, err error) {
+func getCliRemoteVersions() (version string, err error) {
 	/* 这里使用的是奥丁上的cli桶，发布时这里需要修改为现网申请的桶 */
 	bucketName := "cli"
 	region := "br-iaas-odin1"
@@ -219,137 +196,81 @@ func getCliRemoteVersions() (versions []string, err error) {
 
 	body, err := sendUpdateRequest(url, contentType)
 	if nil != err {
-		return nil, err
+		return "", err
 	}
 
-	versions = strings.Split(string(body), "\n")
-	return versions, nil
-}
-
-func getRemoteVersions() (metaVersions []string, cliVersions []string, err error) {
-	metaVersions, err = meta.GetRemoteVersions()
-	if nil != err {
-		return
-	}
-
-	cliVersions, err = getCliRemoteVersions()
-	if nil != err {
-		return
-	}
-
-	return metaVersions, cliVersions, nil
-}
-
-func download(cliVersion string, metaVersions []string) error {
-	if 0 != len(metaVersions) {
-		err := meta.DownloadFile(metaVersions)
-		if nil != err {
-			return err
-		}
-	}
-
-	if 0 != len(cliVersion) {
-		err := downloadCli()
-		if nil != err {
-			meta.RemoveDownloadFile(metaVersions)
-			return err
-		}
-	}
-
-	return nil
-}
-
-func unzipAndReplace(cmd string, cliVersion string, metaVersions []string) error {
-
-	if 0 != len(cliVersion) {
-		err := replaceCli(cmd)
-		if nil != err {
-			return err
-		}
-	}
-
-	if 0 != len(metaVersions) {
-		err := meta.UnzipMetaFiles(metaVersions)
-		if nil != err {
-			return err
-		}
-	}
-
-	return nil
-
-}
-
-func upgrade(cmd string, cliVersion string, metaVersions []string) error {
-	err := download(cliVersion, metaVersions)
-	if nil != err {
-		return err
-	}
-
-	err = unzipAndReplace(cmd, cliVersion, metaVersions)
-	if nil != err {
-		meta.RemoveDownloadFile(metaVersions)
-		return err
-	}
-
-	return nil
-}
-
-func getCurrentVersion() (metaVersion string, cliVersion string, err error) {
-	metaVersion, err = meta.GetCurrentVersion()
-	if nil != err {
-		return
-	}
-
-	cliVersion = config.GetVersion()
-
-	return
-}
-
-func parseAndGetLatestVersion(versions []string) (latestVersion string) {
+	versions := strings.Split(string(body), "\n")
 	sort.Strings(versions)
 
 	tmpVersion := versions[len(versions)-1]
-	latestVersion = strings.Split(tmpVersion, "v")[1]
-
-	return latestVersion
+	return strings.Split(tmpVersion, "v")[1], nil
 }
 
-func isNeedUpdate(currentMetaVer string, latestMetaVer string, currentCliVer string, latestCliVer string) bool {
+func upgrade(cmd string) (err error) {
+	bucketName := "cli"
+	region := "br-iaas-odin1"
 
-	return strings.Compare(latestCliVer, currentCliVer) > 0 || strings.Compare(latestMetaVer, currentMetaVer) > 0
-}
+	systemType, fileType, contentType := getUpdateParam()
+	fileName := "huaweicloud-cli-" + systemType + "-" + "latest" + "-" + runtime.GOARCH + config.Separator + fileType
+	url := "https://" + bucketName + config.Separator + "obs" + config.Separator + region + config.Separator + "myhuaweicloud.com/" + fileName
 
-func getUpgradeVersion(currentVersion, latestVersion string) string {
-	upgradeVersion := latestVersion
-	if latestVersion == currentVersion {
-		upgradeVersion = ""
+	body, err := sendUpdateRequest(url, contentType)
+	if nil != err {
+		fmt.Println(err.Error())
+		return
 	}
 
-	return upgradeVersion
+	err = ioutil.WriteFile(fileName, body, 0644)
+	if nil != err {
+		return err
+	}
+
+	if "zip" == fileType {
+		err = decompressZipFile(fileName, cmd)
+	} else if "tgz" == fileType {
+		err = decompressGzipFile(fileName, cmd)
+	} else {
+		err = fmt.Errorf("unsupport format")
+	}
+
+	/* 删除压缩包 */
+	_ = os.Remove(fileName)
+	if nil != err {
+		return err
+	} else {
+		return nil
+	}
+
+	return nil
+}
+
+func isNeedUpdate(currentCliVer string, latestCliVer string) bool {
+
+	return strings.Compare(latestCliVer, currentCliVer) > 0
 }
 
 func checkUpgradeParam(singleCmd []string) error {
 	operation := singleCmd[1]
-	description := "Update cli and metadata to the latest version."
+	description := "Update cli to the latest version."
 
 	if util.IsHelp(singleCmd) {
-		SingleCmdHelpWithoutParam(operation, description)
+		config.SingleCmdHelpWithoutParam(operation, description)
 		return fmt.Errorf("this is help")
 	}
 
 	if len(singleCmd) != 2 {
 		fmt.Println("input error")
-		SingleCmdHelpWithoutParam(operation, description)
+		config.SingleCmdHelpWithoutParam(operation, description)
 		return fmt.Errorf("param error")
 	}
 
 	return nil
 }
 
-func upgradeStatement(currentMetaVer, currentCliVer, latestMetaVer, latestCliVer string) error {
+func upgradeStatement(currentCliVersion, latestCliVersion string) error {
 	var inputStr string
-	fmt.Printf("your current metadata version is %s, cli version is %s\nyou will upgrade to metadata version %s, cli version %s\nDo you want to continue (Y/N)\n",
-		currentMetaVer, currentCliVer, latestMetaVer, latestCliVer)
+	fmt.Printf("your current cli version is %s, you will upgrade to version %s, Do you want to continue (Y/N)\n",
+		currentCliVersion, latestCliVersion)
 	_, err := fmt.Scanln(&inputStr)
 	if nil != err {
 		fmt.Println(err)
@@ -370,39 +291,28 @@ func checkUpgrade(singleCmd []string) {
 		return
 	}
 
-	metaVersions, cliVersions, err := getRemoteVersions()
+	latestCliVersion, err := getCliRemoteVersions()
 	if nil != err {
 		fmt.Println(err)
 		return
 	}
 
-	currentMetaVer, currentCliVer, err := getCurrentVersion()
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
-
-	latestMetaVer := parseAndGetLatestVersion(metaVersions)
-	latestCliVer := parseAndGetLatestVersion(cliVersions)
-
-	if !isNeedUpdate(currentMetaVer, latestMetaVer, currentCliVer, latestCliVer) {
+	currentCliVersion := config.GetVersion()
+	if !isNeedUpdate(currentCliVersion, latestCliVersion) {
 		fmt.Println("this is the latest version, no need update")
 		return
 	}
 
-	err = upgradeStatement(currentMetaVer, currentCliVer, latestMetaVer, latestCliVer)
+	err = upgradeStatement(currentCliVersion, latestCliVersion)
 	if nil != err {
 		return
 	}
 
-	metaUpgradeVersions := meta.GetUpgradeVersions(currentMetaVer, metaVersions)
-	cliUpgradeVersion := getUpgradeVersion(currentCliVer, latestCliVer)
-
-	err = upgrade(singleCmd[0], cliUpgradeVersion, metaUpgradeVersions)
+	err = upgrade(singleCmd[0])
 	if nil != err {
-		fmt.Println(err)
+		fmt.Println("upgrade cli failed", err.Error())
 		return
 	}
 
-	fmt.Printf("upgrade successfully, metadata version is %s, cli version is %s\n", latestMetaVer, latestCliVer)
+	fmt.Printf("upgrade successfully, cli version is %s\n", latestCliVersion)
 }

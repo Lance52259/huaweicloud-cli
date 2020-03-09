@@ -33,57 +33,27 @@ func Test_getDestFromCmd(t *testing.T) {
     assert.Equal(t, expect, dest)
 }
 
-func Test_parseAndGetLatestVersion(t *testing.T) {
-    versions := []string {"v1.0.0.0", "v1.0.2.0", "v2.0.0.1"}
-
-    latestVersion := parseAndGetLatestVersion(versions)
-    assert.Equal(t, latestVersion, "2.0.0.1")
-}
-
 func Test_isNeedUpdate(t *testing.T) {
-	currentMetaVer := "1.0.1.0"
-	latestMetaVer := "2.0.0.0"
 
 	currentCliVer := "1.0.1"
 	latestCliVer := "2.0.0"
-	isUpdate := isNeedUpdate(currentMetaVer, latestMetaVer, currentCliVer, latestCliVer)
+	isUpdate := isNeedUpdate(currentCliVer, latestCliVer)
 	assert.Equal(t, true, isUpdate)
-
-	currentMetaVer = "1.0.1.0"
-	latestMetaVer = "1.0.1.0"
 
 	currentCliVer = "1.0.1"
 	latestCliVer = "2.0.1"
-	isUpdate = isNeedUpdate(currentMetaVer, latestMetaVer, currentCliVer, latestCliVer)
+	isUpdate = isNeedUpdate(currentCliVer, latestCliVer)
 	assert.Equal(t, true, isUpdate)
 
-	currentMetaVer = "1.0.1.0"
-	latestMetaVer = "2.0.1.0"
-
 	currentCliVer = "1.0.1"
 	latestCliVer = "1.0.1"
-	isUpdate = isNeedUpdate(currentMetaVer, latestMetaVer, currentCliVer, latestCliVer)
+	isUpdate = isNeedUpdate(currentCliVer, latestCliVer)
 	assert.Equal(t,true, isUpdate)
 
-	currentMetaVer = "1.0.1.0"
-	latestMetaVer = "1.0.1.0"
-
 	currentCliVer = "1.0.1"
 	latestCliVer = "1.0.1"
-	isUpdate = isNeedUpdate(currentMetaVer, latestMetaVer, currentCliVer, latestCliVer)
+	isUpdate = isNeedUpdate(currentCliVer, latestCliVer)
 	assert.Equal(t,false, isUpdate)
-}
-
-func Test_getUpgradeVersion(t *testing.T) {
-	currentVersion := "1.0.0"
-	latestVersion := "2.0.1"
-
-	upgradeVersion := getUpgradeVersion(currentVersion, latestVersion)
-	assert.Equal(t, "2.0.1", upgradeVersion)
-
-	latestVersion = "1.0.0"
-	upgradeVersion = getUpgradeVersion(currentVersion, latestVersion)
-	assert.Equal(t,"", upgradeVersion)
 }
 
 func Test_checkUpgradeParam(t *testing.T) {

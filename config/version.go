@@ -2,7 +2,7 @@ package config
 
 import (
 	"fmt"
-	"hwcloudcli/meta"
+	"hwcloudcli/util"
 )
 
 var (
@@ -23,12 +23,29 @@ func ShowCliInfo() {
 	fmt.Println()
 }
 
-func printCliVersion() {
-	fmt.Println("huaweicloud cli version", GetVersion())
-}
-
 func PrintVersion(singleCmd []string) {
-	printCliVersion()
-	meta.PrintMetaVersion()
+	operation := singleCmd[1]
+	description := "Print cli version."
+
+	if 2 != len(singleCmd) {
+		fmt.Println("input error")
+		SingleCmdHelpWithoutParam(operation, description)
+		return
+	}
+
+	if util.IsHelp(singleCmd) {
+		SingleCmdHelpWithoutParam(operation, description)
+		return
+	}
+
+	fmt.Println(GetVersion())
 }
 
+func SingleCmdHelpWithoutParam(operation string, description string) {
+	ShowCliInfo()
+	fmt.Println(OPERATION,":")
+	fmt.Println(SpaceStr + operation)
+	fmt.Println()
+	fmt.Println(DESCRIPTION)
+	fmt.Println(SpaceStr + description)
+}
