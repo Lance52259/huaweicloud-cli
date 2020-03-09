@@ -192,3 +192,20 @@ func TestDelete(t *testing.T) {
 
 	deleteConfiguration()
 }
+
+func Test_configureInitHelp(t *testing.T) {
+	configureInitHelp()
+}
+func Test_printCliVersion(t *testing.T) {
+	printCliVersion()
+}
+
+func Test_PrintVersion(t *testing.T) {
+	inputCommandStr := []string{"hcloud", " version"}
+	PrintVersion(inputCommandStr)
+}
+
+func Test_GetCurrentProfile(t *testing.T){
+	p :=GetCurrentProfile()
+	assert.NotNil(t, p)
+}
