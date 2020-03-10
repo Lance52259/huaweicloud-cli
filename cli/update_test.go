@@ -48,7 +48,7 @@ func Test_isNeedUpdate(t *testing.T) {
 	currentCliVer = "1.0.1"
 	latestCliVer = "1.0.1"
 	isUpdate = isNeedUpdate(currentCliVer, latestCliVer)
-	assert.Equal(t,true, isUpdate)
+	assert.Equal(t,false, isUpdate)
 
 	currentCliVer = "1.0.1"
 	latestCliVer = "1.0.1"

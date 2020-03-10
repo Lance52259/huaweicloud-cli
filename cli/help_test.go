@@ -101,7 +101,3 @@ func TestAssociationService(t *testing.T) {
 func TestAssociationServiceIsValidInput(t *testing.T) {
 	AssociationService("ecss", "help")
 }
-
-func TestSingleCmdHelpWithoutParam(t *testing.T) {
-	SingleCmdHelpWithoutParam("ecss", "help")
-}
