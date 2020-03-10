@@ -196,9 +196,6 @@ func TestDelete(t *testing.T) {
 func Test_configureInitHelp(t *testing.T) {
 	configureInitHelp()
 }
-func Test_printCliVersion(t *testing.T) {
-	printCliVersion()
-}
 
 func Test_PrintVersion(t *testing.T) {
 	inputCommandStr := []string{"hcloud", " version"}
