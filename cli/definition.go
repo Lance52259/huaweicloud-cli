@@ -9,6 +9,7 @@ const (
 	IAM_SERVER = "iam"
 	CDN_SERVER = "cdn"
 	REGION_ODINL = "br-iaas-odin1"
+	CN_NORTH_SIX = "cn-north-6"
 
 	PROJECT_ID     = "project_id"
 	X_AUTH_TOKEN   = "x-auth-token"

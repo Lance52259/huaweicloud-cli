@@ -1069,7 +1069,7 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
 
 func sendRequest(url string, request *http.Request) (*http.Response, error) {
 	client := http.DefaultClient
-	if strings.Contains(url, REGION_ODINL) {
+	if strings.Contains(url, REGION_ODINL) || strings.Contains(url, CN_NORTH_SIX) {
 		client = &http.Client{
 			Transport: &http.Transport{
 				TLSClientConfig: &tls.Config{InsecureSkipVerify: true},

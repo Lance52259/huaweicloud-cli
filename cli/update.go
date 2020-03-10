@@ -4,6 +4,8 @@ import (
 	"archive/tar"
 	"archive/zip"
 	"compress/gzip"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"github.com/inconshreveable/go-update"
 	"hwcloudcli/config"
@@ -14,6 +16,10 @@ import (
 	"runtime"
 	"sort"
 	"strings"
+)
+
+const (
+	updateServerHost = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
 )
 
 func getUpdateParam() (systemType string, fileType string, contentType string) {
@@ -187,13 +193,9 @@ func sendUpdateRequest(url string, contentType string) ([]byte, error) {
 }
 
 func getCliRemoteVersions() (version string, err error) {
-	/* 这里使用的是奥丁上的cli桶，发布时这里需要修改为现网申请的桶 */
-	bucketName := "cli"
-	region := "br-iaas-odin1"
-	fileName := "version.txt"
-	url := "https://" + bucketName + config.Separator + "obs" + config.Separator + region + config.Separator + "myhuaweicloud.com/" + fileName
 	contentType := "application/text"
 
+	url := updateServerHost + "version.txt"
 	body, err := sendUpdateRequest(url, contentType)
 	if nil != err {
 		return "", err
@@ -206,18 +208,58 @@ func getCliRemoteVersions() (version string, err error) {
 	return strings.Split(tmpVersion, "v")[1], nil
 }
 
-func upgrade(cmd string) (err error) {
-	bucketName := "cli"
-	region := "br-iaas-odin1"
+func getShaValue(url, contentType string) (string, error) {
+	body, err := sendUpdateRequest(url, contentType)
+	if nil != err {
+		return "", err
+	}
 
+	return strings.Split(string(body), " ")[0], nil
+}
+
+func calShaValue(body []byte) (string, error) {
+	h := sha256.New()
+	_, err := h.Write(body)
+	if nil != err {
+		return "", err
+	}
+	calValue := hex.EncodeToString(h.Sum(nil))
+
+	return calValue, nil
+}
+
+func checkShaValue(body []byte, url string) error {
+	shaValue, err := getShaValue(url, "application/json")
+	if nil != err {
+		return err
+	}
+
+	calValue, err := calShaValue(body)
+	if nil != err {
+		return err
+	}
+
+	if calValue != shaValue {
+		return fmt.Errorf("sha256 verification failed")
+	}
+
+    return nil
+}
+
+func upgrade(cmd string) (err error) {
 	systemType, fileType, contentType := getUpdateParam()
-	fileName := "huaweicloud-cli-" + systemType + "-" + "latest" + "-" + runtime.GOARCH + config.Separator + fileType
-	url := "https://" + bucketName + config.Separator + "obs" + config.Separator + region + config.Separator + "myhuaweicloud.com/" + fileName
+	fileName := "huaweicloud-cli-" + systemType + "-" + runtime.GOARCH + config.Separator + fileType
+	url := updateServerHost + "latest/" + fileName
 
 	body, err := sendUpdateRequest(url, contentType)
 	if nil != err {
 		fmt.Println(err.Error())
 		return
+	}
+
+	err = checkShaValue(body, url + ".sha256")
+	if nil != err {
+		return err
 	}
 
 	err = ioutil.WriteFile(fileName, body, 0644)
