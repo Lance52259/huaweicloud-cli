@@ -206,3 +206,54 @@ func TestGetCurrentProfile(t *testing.T){
 	p :=GetCurrentProfile()
 	assert.NotNil(t, p)
 }
+
+func TestCheckOldAksk(t *testing.T) {
+	paramMap := make(map[string]string)
+	var p Profile
+
+    err := checkOldAksk(paramMap, &p)
+    assert.Nil(t, err)
+
+    p.AccessKeyId = "z7/vK9Pb5i4WlBjhUERi6qM="
+    p.SecretAccessKey = "zK5wtib5NS0nIMKZnSE/Pz0="
+    paramMap["access-key"] = "1"
+    paramMap["secret-key"] = "2"
+
+	err = checkOldAksk(paramMap, &p)
+	assert.Nil(t, err)
+}
+
+func TestGetConfigureParamUsage(t *testing.T) {
+	params := []string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}
+	expect := []string {"profile name", "access key", "secrete key", "project id", "region id", "output format", "authentication mode", STSTOKEN, X_AUTH_TOKEN}
+	for index := 0; index < len(params); index++ {
+		result := getConfigureParamUsage(params[index])
+		assert.Equal(t, expect[index], result)
+	}
+}
+
+func TestCheckConfigureParam(t *testing.T) {
+	paramMap := make(map[string]string)
+	operation := "show"
+	paramMap["profile"] = "test"
+
+    err := CheckConfigureParam(paramMap, operation)
+    assert.Nil(t, err)
+
+    paramMap["region"] = "xxx"
+    err = CheckConfigureParam(paramMap, operation)
+    assert.NotNil(t, err)
+}
+
+func TestGetAndPrintDefaultValue(t *testing.T) {
+	output := "raw"
+	region := "cn-south-1"
+	p := Profile{AccessKeyId:"z7/vK9Pb5i4WlBjhUERi6qM=", SecretAccessKey:"zK5wtib5NS0nIMKZnSE/Pz0=", OutputFormat:output, Region:region, Project:"z7/vK9Pb5i4WlBjhUERi6qM="}
+	params := []string {ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, "test"}
+	expect := []string {"1", "2", "1", region, output, ""}
+
+	for index := 0; index < len(params); index++ {
+		result := getAndPrintDefaultValue(p, params[index])
+		assert.Equal(t, expect[index], result)
+	}
+}

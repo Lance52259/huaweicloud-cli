@@ -512,8 +512,12 @@ func TestDoConfigureCmd(t *testing.T) {
 	cmd := []string{"hcloud", "configure", "set", "--profile=test", "--access-key=1", "--secret-key=2"}
 	doConfigureCmd(cmd)
 
+	profile, err := getCurrentProfile(nil)
+	assert.Nil(t, err)
+	assert.Equal(t, targetProfile, profile)
+
 	param := []string{"--profile=test"}
-	profile, err := getCurrentProfile(param)
+	profile, err = getCurrentProfile(param)
 	assert.Nil(t, err)
 	assert.Equal(t, targetProfile, profile)
 
@@ -539,6 +543,20 @@ func TestDoConfigureCmd(t *testing.T) {
 	assert.Equal(t, "unkown profile test", err.Error())
 	assert.Equal(t, config.Profile{}, profile)
 
+	cmd = []string{"hcloud", "configure", "init", "--help"}
+	doConfigureCmd(cmd)
+
+	cmd = []string{"hcloud", "configure", "set", "--help"}
+	doConfigureCmd(cmd)
+
+	cmd = []string{"hcloud", "configure", "list", "--help"}
+	doConfigureCmd(cmd)
+
+	cmd = []string{"hcloud", "configure", "show", "--help"}
+	doConfigureCmd(cmd)
+
+	cmd = []string{"hcloud", "configure", "delete", "--help"}
+	doConfigureCmd(cmd)
 }
 
 func TestParseCliInputParam(t *testing.T) {
@@ -584,6 +602,9 @@ func TestGetParamMapAndCheck(t *testing.T) {
 
 func TestProcessSingleSystemCommand(t *testing.T) {
 	cmd := []string{"hcloud", "history"}
+	processSingleSystemCommand(cmd)
+
+	cmd = []string{"hcloud", "history", "--help"}
 	processSingleSystemCommand(cmd)
 
 	cmd = []string{"hcloud", "update", "--help"}

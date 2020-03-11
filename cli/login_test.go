@@ -82,3 +82,9 @@ func TestBuildLoginParam(t *testing.T) {
 	sort.Strings(expect)
 	assert.Equal(t, expect, paramSlice)
 }
+
+func TestIsTokenExpired(t *testing.T) {
+    result := isTokenExpired("2020-03-06T00:44:07.008000Z")
+
+    assert.Equal(t, true, result)
+}

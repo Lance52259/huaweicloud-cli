@@ -488,34 +488,36 @@ func IsInputKeyEmpty(paramMap map[string]string, key []string) (error, bool) {
 }
 
 func checkOldAksk(paramMap map[string]string, profile *Profile) error {
-	if 0 != len(profile.AccessKeyId) {
-		if profile.GetEncryptAccessKeyId() == paramMap[ACCESS_KEY] && profile.GetEncryptSecretAccessKey() == paramMap[SECRET_KEY] {
-			return nil
-		}
+	if 0 == len(profile.AccessKeyId) {
+		return nil
+	}
 
-		var accessKey string
-		var secretKey string
-		fmt.Printf("Old Access Key: ")
-		reader := bufio.NewReader(os.Stdin)
-		input, _, err := reader.ReadLine()
-		if nil != err {
-			return err
-		}
+	if profile.GetEncryptAccessKeyId() == paramMap[ACCESS_KEY] && profile.GetEncryptSecretAccessKey() == paramMap[SECRET_KEY] {
+		return nil
+	}
 
-		accessKey = string(input)
-		if profile.GetEncryptAccessKeyId() != accessKey {
-			return fmt.Errorf("verify old access key failed")
-		}
+	var accessKey string
+	var secretKey string
+	fmt.Printf("Old Access Key: ")
+	reader := bufio.NewReader(os.Stdin)
+	input, _, err := reader.ReadLine()
+	if nil != err {
+		return err
+	}
 
-		fmt.Printf("Old Secret Key: ")
-		input, _, err = reader.ReadLine()
-		secretKey = string(input)
-		if nil != err {
-			return err
-		}
-		if profile.GetEncryptSecretAccessKey() != secretKey {
-			return fmt.Errorf("verify old secret key failed")
-		}
+	accessKey = string(input)
+	if profile.GetEncryptAccessKeyId() != accessKey {
+		return fmt.Errorf("verify old access key failed")
+	}
+
+	fmt.Printf("Old Secret Key: ")
+	input, _, err = reader.ReadLine()
+	secretKey = string(input)
+	if nil != err {
+		return err
+	}
+	if profile.GetEncryptSecretAccessKey() != secretKey {
+		return fmt.Errorf("verify old secret key failed")
 	}
 
 	return nil
