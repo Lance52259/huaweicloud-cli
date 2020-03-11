@@ -2,7 +2,6 @@ package cli
 
 import (
 	"github.com/stretchr/testify/assert"
-	"os"
 	"runtime"
 	"testing"
 )
@@ -23,14 +22,6 @@ func Test_getUpdateParam(t *testing.T) {
 		assert.Equal(t,"tgz", fileType)
 		assert.Equal(t,"application/gzip", contentType)
 	}
-}
-
-func Test_getDestFromCmd(t *testing.T) {
-	cmd := string(os.PathSeparator) + "D" + string(os.PathSeparator) + "hcloud.exe"
-    dest := getDestFromCmd(cmd)
-
-    expect := string(os.PathSeparator) + "D" + string(os.PathSeparator)
-    assert.Equal(t, expect, dest)
 }
 
 func Test_isNeedUpdate(t *testing.T) {

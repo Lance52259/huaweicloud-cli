@@ -48,25 +48,6 @@ func getFileMode(file string) os.FileMode {
 	return fileInfo.Mode()
 }
 
-func getDestFromCmd(cmd string) string {
-	var sep string
-	var dest string
-
-	if util.IsWindows() {
-		sep = "\\"
-	} else {
-		sep = "/"
-	}
-
-	tmpArr := strings.Split(cmd, sep)
-
-	for index := 0; index < len(tmpArr)-1; index++ {
-		dest += tmpArr[index] + sep
-	}
-
-	return dest
-}
-
 func getNewCliFileFromZip (reader *zip.ReadCloser, file string, fileMode os.FileMode) error {
 	for _, rf := range reader.File {
 		r, err := rf.Open()
@@ -282,8 +263,6 @@ func upgrade(cmd string) (err error) {
 	} else {
 		return nil
 	}
-
-	return nil
 }
 
 func isNeedUpdate(currentCliVer string, latestCliVer string) bool {
