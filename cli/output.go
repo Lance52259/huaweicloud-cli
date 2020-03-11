@@ -12,13 +12,14 @@ import (
 )
 
 type TableMode int
+
 const (
 	TABLE TableMode = iota
 	CSV
 	VALUE
 )
 
-func getTableFormat(format string) (mode TableMode, outputItems []string){
+func getTableFormat(format string) (mode TableMode, outputItems []string) {
 
 	mode = TABLE
 	switch {
@@ -59,43 +60,40 @@ frameLines[5] : "├ ─ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─
 
 */
 
-func getStandardTableFrameLines(cols  *list.List) (frameLines [5]strings.Builder) {
-
-	frameLines[0].WriteRune('┌')
-	frameLines[1].WriteRune('│')
-	frameLines[2].WriteRune('├')
-	frameLines[3].WriteRune('└')
-	frameLines[4].WriteRune('├')
+func getStandardTableFrameLines(cols *list.List) (frameLines [5]strings.Builder) {
+	writeRune(&frameLines[0], '┌')
+	writeRune(&frameLines[1], '│')
+	writeRune(&frameLines[2], '├')
+	writeRune(&frameLines[3], '└')
+	writeRune(&frameLines[4], '├')
 
 	var x = 0
 	for e := cols.Front(); e != nil; {
 		for i := 0; i < e.Value.(*meta.Column).Width; i++ {
-			frameLines[0].WriteRune('─')
-			frameLines[2].WriteRune('─')
-			frameLines[3].WriteRune('─')
-			if 0 == x % 2 {
-				frameLines[4].WriteRune(' ')
+			writeRune(&frameLines[0], '─')
+			writeRune(&frameLines[2], '─')
+			writeRune(&frameLines[3], '─')
+			if 0 == x%2 {
+				writeRune(&frameLines[4], ' ')
 			} else {
-				frameLines[4].WriteRune('─')
+				writeRune(&frameLines[4], '─')
 			}
 			x++
 		}
-
-		frameLines[1].WriteString(alignCell(e.Value.(*meta.Column).Label, meta.ALIGN_CENTRE, e.Value.(*meta.Column).Width))
-		frameLines[1].WriteRune('│')
-
+		writeString(&frameLines[1], alignCell(e.Value.(*meta.Column).Label, meta.ALIGN_CENTRE, e.Value.(*meta.Column).Width))
+		writeRune(&frameLines[1], '│')
 		e = e.Next()
 		if e == nil {
-			frameLines[0].WriteRune('┐')
-			frameLines[2].WriteRune('┤')
-			frameLines[3].WriteRune('┘')
-			frameLines[4].WriteRune('┤')
+			writeRune(&frameLines[0], '┐')
+			writeRune(&frameLines[2], '┤')
+			writeRune(&frameLines[3], '┘')
+			writeRune(&frameLines[4], '┤')
 			x++
 		} else {
-			frameLines[0].WriteRune('┬')
-			frameLines[2].WriteRune('┼')
-			frameLines[3].WriteRune('┴')
-			frameLines[4].WriteRune('┼')
+			writeRune(&frameLines[0], '┬')
+			writeRune(&frameLines[2], '┼')
+			writeRune(&frameLines[3], '┴')
+			writeRune(&frameLines[4], '┼')
 			x++
 		}
 	}
@@ -103,20 +101,20 @@ func getStandardTableFrameLines(cols  *list.List) (frameLines [5]strings.Builder
 	return
 }
 
-func getTableExtFrameLines(cols  *list.List) (frameLines [5]strings.Builder) {
+func getTableExtFrameLines(cols *list.List) (frameLines [5]strings.Builder) {
 
 	for e := cols.Front(); e != nil; {
-		frameLines[1].WriteString(e.Value.(*meta.Column).Label)
+		writeString(&frameLines[1], e.Value.(*meta.Column).Label)
 		e = e.Next()
 		if e != nil {
-			frameLines[1].WriteRune(',')
+			writeRune(&frameLines[1], ',')
 		}
 	}
 
 	return
 }
 
-func doPrintStandardTable(cols  *list.List, values  *list.List) {
+func doPrintStandardTable(cols *list.List, values *list.List) {
 
 	/* print table frame */
 	frameLines := getStandardTableFrameLines(cols)
@@ -134,16 +132,15 @@ func doPrintStandardTable(cols  *list.List, values  *list.List) {
 		ss := frameLines[4].String()
 		frameLines[1].Reset()
 		frameLines[2].Reset()
-		frameLines[1].WriteRune('│')
+		writeRune(&frameLines[1], '│')
 		i := 0
 		for e := cols.Front(); e != nil; {
-			frameLines[1].WriteString(alignCell(row[i], e.Value.(*meta.Column).Align, e.Value.(*meta.Column).Width))
-			frameLines[1].WriteRune('│')
-			frameLines[2].WriteString(row[i])
-
+			writeString(&frameLines[1], alignCell(row[i], e.Value.(*meta.Column).Align, e.Value.(*meta.Column).Width))
+			writeRune(&frameLines[1], '│')
+			writeString(&frameLines[2], row[i])
 			e = e.Next()
 			if e != nil {
-				frameLines[2].WriteRune(',')
+				writeRune(&frameLines[2], ',')
 			}
 			i++
 		}
@@ -159,7 +156,7 @@ func doPrintStandardTable(cols  *list.List, values  *list.List) {
 	fmt.Println(frameLines[3].String())
 }
 
-func doPrintTableExt(mode TableMode, cols  *list.List, values  *list.List) {
+func doPrintTableExt(mode TableMode, cols *list.List, values *list.List) {
 
 	/* print table frame */
 	frameLines := getTableExtFrameLines(cols)
@@ -177,16 +174,16 @@ func doPrintTableExt(mode TableMode, cols  *list.List, values  *list.List) {
 		ss := frameLines[4].String()
 		frameLines[1].Reset()
 		frameLines[2].Reset()
-		frameLines[1].WriteRune('│')
+		writeRune(&frameLines[1], '│')
 		i := 0
 		for e := cols.Front(); e != nil; {
-			frameLines[1].WriteString(alignCell(row[i], e.Value.(*meta.Column).Align, e.Value.(*meta.Column).Width))
-			frameLines[1].WriteRune('│')
-			frameLines[2].WriteString(row[i])
+			writeString(&frameLines[1], alignCell(row[i], e.Value.(*meta.Column).Align, e.Value.(*meta.Column).Width))
+			writeRune(&frameLines[1], '│')
+			writeString(&frameLines[2], row[i])
 
 			e = e.Next()
 			if e != nil {
-				frameLines[2].WriteRune(';')
+				writeRune(&frameLines[2], ';')
 			}
 			i++
 		}
@@ -200,7 +197,7 @@ func doPrintTableExt(mode TableMode, cols  *list.List, values  *list.List) {
 	}
 }
 
-func doPrintTable(mode TableMode, cols  *list.List, values  *list.List) {
+func doPrintTable(mode TableMode, cols *list.List, values *list.List) {
 
 	if mode == TABLE {
 		doPrintStandardTable(cols, values)
@@ -209,8 +206,7 @@ func doPrintTable(mode TableMode, cols  *list.List, values  *list.List) {
 	}
 }
 
-
-func getRowValue(colPath string, index int, value interface{}) (row string){
+func getRowValue(colPath string, index int, value interface{}) (row string) {
 
 	if colPath == "@index" {
 		row = strconv.Itoa(index)
@@ -226,7 +222,7 @@ func getRowValue(colPath string, index int, value interface{}) (row string){
 	return
 }
 
-func getRowLineValue(value interface{}, index, columnNum int, cols  *list.List) []string {
+func getRowLineValue(value interface{}, index, columnNum int, cols *list.List) []string {
 
 	row := make([]string, columnNum)
 	var lineLen int
@@ -258,7 +254,7 @@ func getRowLineValue(value interface{}, index, columnNum int, cols  *list.List) 
 	return row
 }
 
-func getColValues(cols *list.List, outputCtx map[string]interface{}, tablePath string) (values *list.List){
+func getColValues(cols *list.List, outputCtx map[string]interface{}, tablePath string) (values *list.List) {
 
 	columnNum := cols.Len()
 	values = list.New()
@@ -266,13 +262,13 @@ func getColValues(cols *list.List, outputCtx map[string]interface{}, tablePath s
 	colValues := util.GetObject(outputCtx, tablePath)
 	colValueKind := reflect.TypeOf(colValues).Kind()
 	if colValueKind != reflect.Slice && colValueKind != reflect.Array {
-		row:= getRowLineValue(colValues, 0, columnNum,cols)
+		row := getRowLineValue(colValues, 0, columnNum, cols)
 		values.PushBack(row)
 	} else {
 		count := reflect.ValueOf(colValues).Len()
 		for index := 0; index < count; index++ {
 			colValue := reflect.ValueOf(colValues).Index(index)
-			row:= getRowLineValue(colValue.Interface(), index, columnNum,cols)
+			row := getRowLineValue(colValue.Interface(), index, columnNum, cols)
 			values.PushBack(row)
 		}
 	}
@@ -375,7 +371,7 @@ func alignCell(s string, mode meta.AlignMode, width int) (result string) {
 func duplicate(r rune, len int) string {
 	var sb strings.Builder
 	for i := 0; i < len; i++ {
-		sb.WriteRune(r)
+		writeRune(&sb, r)
 	}
 	return sb.String()
 }
@@ -443,5 +439,19 @@ func processOutput(body string, format string, apiDef *meta.ApiDefinition) {
 		fallthrough
 	default:
 		util.PrintPrettyJson(body)
+	}
+}
+
+func writeString(b *strings.Builder, s string) {
+	_, err := b.WriteString(s)
+	if err != nil {
+		fmt.Println(err)
+	}
+}
+
+func writeRune(b *strings.Builder, r rune) {
+	_, err := b.WriteRune(r)
+	if err != nil {
+		fmt.Println(err)
 	}
 }

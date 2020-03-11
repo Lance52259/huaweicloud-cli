@@ -851,6 +851,9 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
 	var item, upItem interface{}
 	paramKey, paramValue := getParamDetail(param)
 	keys := strings.Split(paramKey, config.Separator)
+	if nil == bodyMap {
+		return fmt.Errorf("RequestBody is nil")
+	}
 	item = bodyMap
 	upItem = bodyMap
 	for i := 0; i < len(keys); i++ {
