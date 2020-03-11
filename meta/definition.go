@@ -72,6 +72,15 @@ type ApiDefinition struct {
 	Request CLIRequest         `yaml:"request"`
 	Wait *WaitDefinition       `yaml:"wait"`
 	Output *OutputDefinition   `yaml:"output"`
+	UpdateTime uint64          `yaml:"updateTime"`
+}
+
+
+/* service, operation cache */
+type ItemList struct {
+	Description string `json:"description"`
+	UpdateTime  int64  `json:"updateTime"`
+	Items []string     `json:"items"`
 }
 
 var (

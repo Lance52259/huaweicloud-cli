@@ -252,3 +252,47 @@ func IsSelfDefHost(hostStr string) bool {
 
 	return false
 }
+
+func ReadFileWithLock(filename string) ([]byte, error) {
+
+	fd, err := os.Open(filename)
+	if err != nil {
+		return nil, err
+	}
+	defer fd.Close()
+
+	err = GetFileLock(fd)
+	if nil != err {
+		panic(err)
+	}
+	defer ReleaseFileLock(fd)
+
+	fileByte, err := ioutil.ReadAll(fd)
+	if nil != err {
+		return nil, fmt.Errorf("read file failed")
+	}
+
+	return fileByte, nil
+}
+
+func WriteFileWithLock(filename string, data []byte) error {
+
+	fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
+	if err != nil {
+		return err
+	}
+	defer fd.Close()
+
+	err = GetFileLock(fd)
+	if nil != err {
+		panic(err)
+	}
+	defer ReleaseFileLock(fd)
+
+	n, err := fd.Write(data)
+	if err == nil && n < len(data) {
+		err = fmt.Errorf("write failed")
+	}
+
+	return err
+}

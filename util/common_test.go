@@ -156,3 +156,33 @@ func TestIsDigit(t *testing.T) {
 	assert.False(t, bool)
 
 }
+
+func TestReadFileWithLock(t *testing.T) {
+	text := "hello world"
+
+	path := "test.txt"
+	err := ioutil.WriteFile(path, []byte(text), 0600)
+	assert.Nil(t, err)
+
+	textByte, err := ReadFileWithLock(path)
+	assert.Nil(t, err)
+	assert.Equal(t, "hello world", string(textByte))
+
+	os.Remove(path)
+}
+
+func TestWriteFileWithLock(t *testing.T) {
+	text := "hello world"
+	path := "test.txt"
+	err := ioutil.WriteFile(path, []byte(text), 0600)
+	assert.Nil(t, err)
+
+	err = WriteFileWithLock(path, []byte("hello cli"))
+	assert.Nil(t, err)
+
+	textByte, err := ioutil.ReadFile(path)
+	assert.Nil(t, err)
+	assert.Equal(t, "hello cli", string(textByte))
+
+	os.Remove(path)
+}
