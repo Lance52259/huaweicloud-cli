@@ -2,6 +2,7 @@ package cli
 
 import (
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"os"
@@ -504,4 +505,131 @@ func TestBuildBody(t *testing.T) {
 	targetBody = strings.Replace(targetBody, "\n", "", -1)
 	targetBody = strings.Replace(targetBody, " ", "", -1)
 	assert.Equal(t, targetBody, objBodyStr)
+}
+
+func TestDoConfigureCmd(t *testing.T) {
+	targetProfile := config.Profile{ProfileName:"test", AuthMode:"AKSK", AccessKeyId:"z7/vK9Pb5i4WlBjhUERi6qM=", SecretAccessKey:"zK5wtib5NS0nIMKZnSE/Pz0=", OutputFormat: "json"}
+	cmd := []string{"hcloud", "configure", "set", "--profile=test", "--access-key=1", "--secret-key=2"}
+	doConfigureCmd(cmd)
+
+	param := []string{"--profile=test"}
+	profile, err := getCurrentProfile(param)
+	assert.Nil(t, err)
+	assert.Equal(t, targetProfile, profile)
+
+	cmd = []string{"hcloud", "configure", "delete", "--profile=test"}
+	doConfigureCmd(cmd)
+	profile, err = getCurrentProfile(param)
+	assert.Equal(t, "unkown profile test", err.Error())
+	assert.Equal(t, config.Profile{}, profile)
+
+
+	targetProfile = config.Profile{ProfileName:"test", AuthMode:"token", XAuthToken:"z7/vK9Pb5i4WlBjhUERi6qM=", OutputFormat: "json"}
+	cmd = []string{"hcloud", "configure", "set", "--profile=test", "--X-Auth-Token=1"}
+	doConfigureCmd(cmd)
+
+	param = []string{"--profile=test"}
+	profile, err = getCurrentProfile(param)
+	assert.Nil(t, err)
+	assert.Equal(t, targetProfile, profile)
+
+	cmd = []string{"hcloud", "configure", "delete", "--profile=test"}
+	doConfigureCmd(cmd)
+	profile, err = getCurrentProfile(param)
+	assert.Equal(t, "unkown profile test", err.Error())
+	assert.Equal(t, config.Profile{}, profile)
+
+}
+
+func TestParseCliInputParam(t *testing.T) {
+	cmd := []string{"hcloud", "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1"}
+    targetMap := make(map[string]string)
+	targetMap["X-Auth-Token"] = "1"
+	targetMap["mode"] = "token"
+	targetMap["profile"] = "test"
+
+
+	paramMap, err := parseCliInputParam(cmd)
+	assert.Equal(t, nil, err)
+	assert.Equal(t, targetMap, paramMap)
+
+	cmd = []string{"hcloud", "configure", "set", "--profile=", "--mode=token", "--X-Auth-Token=1"}
+	paramMap, err = parseCliInputParam(cmd)
+	assert.NotNil(t, err)
+	assert.Nil(t, paramMap)
+
+}
+
+func TestGetParamMapAndCheck(t *testing.T) {
+	cmd := []string{"hcloud", "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1"}
+	operation := "set"
+	targetMap := make(map[string]string)
+	targetMap["X-Auth-Token"] = "1"
+	targetMap["mode"] = "token"
+	targetMap["profile"] = "test"
+
+	paramMap, err := getParamMapAndCheck(operation, cmd)
+	assert.Nil(t, err)
+	assert.Equal(t, targetMap, paramMap)
+
+	cmd = []string{"hcloud", "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1", "--region"}
+	paramMap, err = getParamMapAndCheck(operation, cmd)
+	assert.NotNil(t, err)
+	assert.Nil(t, paramMap)
+
+	cmd = []string{"hcloud", "configure"}
+	paramMap, err = getParamMapAndCheck(operation, cmd)
+	assert.Nil(t, paramMap)
+}
+
+func TestProcessSingleSystemCommand(t *testing.T) {
+	cmd := []string{"hcloud", "history"}
+	processSingleSystemCommand(cmd)
+
+	cmd = []string{"hcloud", "update", "--help"}
+	processSingleSystemCommand(cmd)
+
+	cmd = []string{"hcloud", "login", "--username=xxx", "--password=xxx", "--domain=xxx", "--region=xxx"}
+	processSingleSystemCommand(cmd)
+
+	cmd = []string{"hcloud", "login", "--help"}
+	processSingleSystemCommand(cmd)
+}
+
+func TestCheckInputParams(t *testing.T) {
+    err := checkInputParams(nil)
+    assert.Nil(t, err)
+
+    err = checkInputParams([]string{"--region"})
+    assert.NotNil(t, err)
+
+	err = checkInputParams([]string{"--region=cn-north-1", "--region=cn-north-1"})
+	assert.NotNil(t, err)
+
+    err = checkInputParams([]string{"--region=cn-north-1"})
+    assert.Nil(t, err)
+}
+
+func TestCheckConfigureInput(t *testing.T) {
+	cmd := []string{"hcloud", "configure"}
+    err := checkConfigureInput(cmd)
+    assert.NotNil(t, err)
+
+	cmd = []string{"hcloud", "configure", "set"}
+	err = checkConfigureInput(cmd)
+	assert.Nil(t, err)
+
+	cmd = []string{"hcloud", "configure", "create"}
+	err = checkConfigureInput(cmd)
+	assert.NotNil(t, err)
+}
+
+func TestIsConfigureOperation(t *testing.T) {
+	operation := "set"
+	result := isConfigureOperation(operation)
+	assert.Equal(t, true, result)
+
+	operation = "create"
+	result = isConfigureOperation(operation)
+	assert.Equal(t, false, result)
 }

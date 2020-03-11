@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func Test_isContainProject(t *testing.T) {
+func TestIsContainProject(t *testing.T) {
      cmd := []string {"hcloud", "login", "--project=xxx"}
      result := isContainProject(cmd)
      assert.Equal(t, true, result)
@@ -16,12 +16,12 @@ func Test_isContainProject(t *testing.T) {
 	assert.Equal(t, false, result)
 }
 
-func Test_getParamByFormat(t *testing.T) {
+func TestGetParamByFormat(t *testing.T) {
 	result := getParamByFormat("region", "xxx")
 	assert.Equal(t, "--region=xxx", result)
 }
 
-func Test_isDomainToken(t *testing.T) {
+func TestIsDomainToken(t *testing.T) {
 	paramMap := make(map[string]string)
 	paramMap["scope_domain"] = "xxx"
     result := isDomainToken(true, "domain", paramMap)
@@ -41,7 +41,7 @@ func Test_isDomainToken(t *testing.T) {
 	assert.Equal(t, false, result)
 }
 
-func Test_checkLoginParam(t *testing.T) {
+func TestCheckLoginParam(t *testing.T) {
     err := checkLoginParam("", nil)
     assert.Equal(t, "param error", err.Error())
 
@@ -57,7 +57,7 @@ func Test_checkLoginParam(t *testing.T) {
 	assert.Equal(t, nil, err)
 }
 
-func Test_replaceParam(t *testing.T) {
+func TestReplaceParam(t *testing.T) {
 	var paramSlice []string
 	input := []string{"hcloud", "login", "--username=xxx", "--password=xxx", "--domain=xxx", "--region=xxx"}
 
@@ -71,7 +71,7 @@ func Test_replaceParam(t *testing.T) {
 	assert.Equal(t, expect, paramSlice)
 }
 
-func Test_buildLoginParam(t *testing.T) {
+func TestBuildLoginParam(t *testing.T) {
 	input := []string{"hcloud", "login", "--username=xxx", "--password=xxx", "--domain=xxx", "--region=xxx"}
 
 	paramSlice := buildLoginParam(input)

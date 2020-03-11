@@ -21,7 +21,7 @@ func TestCreateConfiguration(t *testing.T) {
 	deleteConfiguration()
 }
 
-func Test_getConfiguration(t *testing.T) {
+func TestGetConfiguration(t *testing.T) {
 	config, err := getConfiguration()
 	assert.NotNilf(t, err, "error message %s", err)
 	assert.Equal(t, config, Configuration{})
@@ -193,16 +193,16 @@ func TestDelete(t *testing.T) {
 	deleteConfiguration()
 }
 
-func Test_configureInitHelp(t *testing.T) {
+func TestConfigureInitHelp(t *testing.T) {
 	configureInitHelp()
 }
 
-func Test_PrintVersion(t *testing.T) {
+func TestPrintVersion(t *testing.T) {
 	inputCommandStr := []string{"hcloud", " version"}
 	PrintVersion(inputCommandStr)
 }
 
-func Test_GetCurrentProfile(t *testing.T){
+func TestGetCurrentProfile(t *testing.T){
 	p :=GetCurrentProfile()
 	assert.NotNil(t, p)
 }

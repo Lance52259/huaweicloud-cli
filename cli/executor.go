@@ -116,24 +116,6 @@ func isAuthParam(input string) bool {
 	return "access-key" == input || "secret-key" == input
 }
 
-/*
-   check command input params or not
-*/
-func isCommandInputParams(input []string) bool {
-
-	product := input[1]
-	if IsSingleSystemCommand(product) && (len(input) > 2) {
-		return true
-	}
-
-	if len(input) > 3 {
-		return true
-	}
-
-	return false
-}
-
-
 func getCommandParams(input []string) []string {
 
 	product := input[1]
@@ -385,10 +367,10 @@ func processSetResult(err error) {
 	}
 }
 
-func isConfigureOperation(command string) bool {
+func isConfigureOperation(operation string) bool {
 	configureOperation := config.ConfigureCmd
 	for index := 0; index < len(configureOperation); index++ {
-		if configureOperation[index] == command {
+		if configureOperation[index] == operation {
 			return true
 		}
 	}

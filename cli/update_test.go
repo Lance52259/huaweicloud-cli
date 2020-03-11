@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func Test_getUpdateParam(t *testing.T) {
+func TestGetUpdateParam(t *testing.T) {
 	systemType, fileType, contentType := getUpdateParam()
 
 	if "windows" == runtime.GOOS {
@@ -24,7 +24,7 @@ func Test_getUpdateParam(t *testing.T) {
 	}
 }
 
-func Test_isNeedUpdate(t *testing.T) {
+func TestIsNeedUpdate(t *testing.T) {
 
 	currentCliVer := "1.0.1"
 	latestCliVer := "2.0.0"
@@ -47,7 +47,7 @@ func Test_isNeedUpdate(t *testing.T) {
 	assert.Equal(t,false, isUpdate)
 }
 
-func Test_checkUpgradeParam(t *testing.T) {
+func TestCheckUpgradeParam(t *testing.T) {
 	cmd := []string {"hcloud", "update", "--help"}
 	err := checkUpgradeParam(cmd)
     assert.Equal(t,  "this is help", err.Error())
