@@ -28,13 +28,13 @@ type ServiceInfo struct {
 	SupportGlobal  bool         `json:"supportGlobal"`  /* 是否支持全局endpoint */
 	GlobalEndPoint string       `json:"globalEndPoint"` /* 全局endPoint */
 	EndPoint       endPointInfo `json:"endPointInfo"`   /* 服务各region的endpoint信息 */
+	UpdateTime     int64        `json:"updateTime"`
 }
 
 type ServiceEndpoint struct {
 	ServiceInfo []ServiceInfo `json:"serviceInfo"`
 	UpdateTime  int64         `json:"updateTime"`
 }
-
 
 func getServiceInfo() (servicesInfo *ServiceEndpoint, err error) {
 
@@ -56,7 +56,7 @@ func getServiceInfo() (servicesInfo *ServiceEndpoint, err error) {
 	return
 }
 
-func matchGlobalRegion(product, region string, serviceInfo ServiceInfo) (string, error){
+func matchGlobalRegion(product, region string, serviceInfo *ServiceInfo) (string, error) {
 
 	if region == GlobalRegion {
 		if serviceInfo.SupportGlobal {
@@ -97,39 +97,50 @@ func matchSpecialRegion(region string, specialRegions []specialEndpoint) (endpoi
 	return
 }
 
-func GetEndPoint(product, region string) (endpoint string, err error) {
+
+func getServiceEndpoint(service string) (*ServiceInfo, error) {
 
 	servicesInfo, err := getServiceInfo()
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 
 	for _, serviceInfo := range servicesInfo.ServiceInfo {
-		if product != serviceInfo.Service {
-			continue
+		if service == serviceInfo.Service {
+			return &serviceInfo, nil
 		}
+	}
 
-		/* global region endPoint */
-		endpoint, err = matchGlobalRegion(product, region, serviceInfo)
-		if nil != err {
-			return "", err
-		}
+	return nil, fmt.Errorf("do not support %s servie ", service)
+}
 
-		if len(endpoint) > 0 {
-			return
-		}
+func GetEndPoint(product, region string) (endpoint string, err error) {
 
-		/* normal region endPoint */
-		endpoint = matchNormalRegion(product, region, serviceInfo.EndPoint.Normal.Endpoint, serviceInfo.EndPoint.Normal.Region)
-		if len(endpoint) > 0 {
-			return
-		}
+	serviceInfo, err := getServiceEndpoint(product)
+	if nil != err {
+		return "", err
+	}
 
-		/* special region endPoint */
-		endpoint = matchSpecialRegion(region, serviceInfo.EndPoint.Special)
+	/* global region endPoint */
+	endpoint, err = matchGlobalRegion(product, region, serviceInfo)
+	if nil != err {
+		return "", err
+	}
 
+	if len(endpoint) > 0 {
 		return
 	}
+
+	/* normal region endPoint */
+	endpoint = matchNormalRegion(product, region, serviceInfo.EndPoint.Normal.Endpoint, serviceInfo.EndPoint.Normal.Region)
+	if len(endpoint) > 0 {
+		return
+	}
+
+	/* special region endPoint */
+	endpoint = matchSpecialRegion(region, serviceInfo.EndPoint.Special)
+
+	return
 
 	/* do not support the region */
 	return "", nil

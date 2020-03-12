@@ -10,3 +10,9 @@ func TestSetDefaultPath(t *testing.T) {
 	GetCustomMetaPath()
 	GetTemplateMetaPath()
 }
+
+func TestClearMeta(t *testing.T) {
+
+	SetDefaultPath()
+	ClearMeta()
+}

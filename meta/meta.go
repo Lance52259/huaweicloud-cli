@@ -1,8 +1,11 @@
 package meta
 
 import (
+	"fmt"
 	"hwcloudcli/util"
+	"io/ioutil"
 	"os"
+	"strings"
 )
 
 func SetRootPath(rootPath string) {
@@ -79,3 +82,58 @@ func SetDefaultPath() {
 	}
 }
 
+func removeTemplate() {
+
+	/* remove api template, api list, endpoint cache file */
+	templatePath, err := ioutil.ReadDir(GetTemplateMetaPath())
+	if nil != err {
+		fmt.Println("clear mata cache phrase1 failed, continue")
+		return
+	}
+
+	for _, serviceDir := range templatePath {
+		servicePath, err := ioutil.ReadDir(GetTemplateMetaPath() + serviceDir.Name())
+		if nil != err {
+			continue
+		}
+
+		apiPath := GetTemplateMetaPath() + serviceDir.Name() + string(os.PathSeparator)
+		for _, apiFile := range servicePath {
+			if !apiFile.IsDir() && strings.HasSuffix(apiFile.Name(), ".yaml") {
+				_ = os.Remove(apiPath + apiFile.Name())
+			}
+
+			if !apiFile.IsDir() && ApiListFile == apiFile.Name() {
+				_ = os.Remove(apiPath + ApiListFile)
+			}
+
+			if !apiFile.IsDir() && EndpointFile == apiFile.Name() {
+				_ = os.Remove(apiPath + EndpointFile)
+			}
+		}
+	}
+
+	return
+}
+
+func ClearMeta()  {
+
+	removeTemplate()
+
+	/* remove service list cache file */
+	metaPath, err := ioutil.ReadDir(GetMetadataPath())
+	if nil != err {
+		fmt.Println("clear mata cache phrase2 failed, continue")
+		return
+	}
+
+	for _, subMeta := range metaPath {
+		if !subMeta.IsDir() && ServiceListFile == subMeta.Name() {
+			_ = os.Remove(GetMetadataPath() + ServiceListFile)
+		}
+	}
+
+	fmt.Println("clear meta cache finish")
+
+	return
+}
