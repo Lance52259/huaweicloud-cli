@@ -144,8 +144,6 @@ func (c *Command) help() {
 func (c *Command) setServiceCustomOperation() {
 
 	switch c.service {
-	case IAM_SERVER:
-		initIamOperation(c)
 	case OBS_SERVER:
 		initObsOperation(c)
 	}
