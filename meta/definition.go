@@ -40,12 +40,12 @@ type Column struct {
   table 打印格式
 */
 type TablePrintInfo struct {
-	TablePath string  `yaml:"tablePath"`     /* 数据源 */
-	Columns []Column `yaml:"columns"`  /* 展示在表格中的属性 */
+	TablePath string   `yaml:"tablePath"` /* 数据源 */
+	Columns   []Column `yaml:"columns"`   /* 展示在表格中的属性 */
 }
 
 type OutputDefinition struct {
-	PrettyJson string           `yaml:"prettyJson"`  /* 简化json打印 */
+	PrettyJson  string          `yaml:"prettyJson"`  /* 简化json打印 */
 	TableFormat *TablePrintInfo `yaml:"tableFormat"` /* 表格打印 */
 }
 
@@ -63,24 +63,23 @@ type InnerParam struct {
 	MaxItems  float64       `yaml:"maxItems"`  /* array 类型 数组成员的最大个数 */
 	Minimum   float64       `yaml:"minimum"`   /* integer 类型 整型最小数值 */
 	Maximum   float64       `yaml:"maximum"`   /* integer 类型 整型最大数值 */
-	Usage string            `yaml:"usage"`     /* 使用说明 */
+	Usage     string        `yaml:"usage"`     /* 使用说明 */
 }
 
 type ApiDefinition struct {
-	Params []InnerParam        `yaml:"params"`
-	Description string         `yaml:"description"`
-	Request CLIRequest         `yaml:"request"`
-	Wait *WaitDefinition       `yaml:"wait"`
-	Output *OutputDefinition   `yaml:"output"`
-	UpdateTime uint64          `yaml:"updateTime"`
+	Params      []InnerParam      `yaml:"params"`
+	Description string            `yaml:"description"`
+	Request     CLIRequest        `yaml:"request"`
+	Wait        *WaitDefinition   `yaml:"wait"`
+	Output      *OutputDefinition `yaml:"output"`
+	UpdateTime  int64             `yaml:"updateTime"`
 }
-
 
 /* service, operation cache */
 type ItemList struct {
-	Description string `json:"description"`
-	UpdateTime  int64  `json:"updateTime"`
-	Items []string     `json:"items"`
+	Description string   `json:"description"`
+	UpdateTime  int64    `json:"updateTime"`
+	Items       []string `json:"items"`
 }
 
 var (
@@ -94,11 +93,16 @@ var (
 )
 
 const (
-	UseLocalMeta = false /* 是否使用本地元数据，默认使用本地元数据用作调试用，版本发布将元数据打包到exe中，需要将值置为 false */
-	GlobalRegion = "Global"
+	UseLocalMeta           = false /* 是否使用本地元数据，默认使用本地元数据用作调试用，版本发布将元数据打包到exe中，需要将值置为 false */
+	GlobalRegion           = "Global"
+	HelpInfoListExpireTime = 1 * 24 * 3600  /* 1 days */
+	TemplateExpireTime     = 3 * 24 * 3600  /* 3 days */
+	EndpointExpireTime     = 30 * 24 * 3600 /* 30 days */
+
 )
 
 type AuthMode string
+
 const (
 	AKSK       AuthMode = "AKSK"
 	XAuthToken AuthMode = "token"
@@ -107,6 +111,7 @@ const (
 )
 
 type AlignMode int
+
 const (
 	ALIGN_LEFT AlignMode = iota
 	ALIGN_CENTRE
