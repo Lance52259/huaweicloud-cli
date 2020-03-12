@@ -247,14 +247,6 @@ func checkServiceCommand(commandStr []string) error {
 	return nil
 }
 
-func initIamOperation(command *Command) {
-
-	if "CreateUserToken" == command.operation || "CreateAgencyToken" == command.operation {
-		command.HandleAfterRequest = iamSaveToken
-	}
-
-}
-
 func obsSaveFile(response *http.Response, cliContext *Context) {
 
 	bodyByte, err := ioutil.ReadAll(response.Body)
@@ -1149,6 +1141,14 @@ func getContentType(response *http.Response) string {
 	return ""
 }
 
+func needPrintHeader(product, operation string) bool {
+    if (product == IAM_SERVER) && ("CreateUserToken" == operation || "CreateAgencyToken" == operation) {
+    	return true
+	}
+
+	return false
+}
+
 func doOutput(result string, response *http.Response, cliContext *Context) {
 
 	if !needPrintBody(cliContext.command.service, cliContext.command.operation) {
@@ -1156,6 +1156,15 @@ func doOutput(result string, response *http.Response, cliContext *Context) {
 	}
 
 	format := getOutputFormat(cliContext)
+	if needPrintHeader(cliContext.command.service, cliContext.command.operation) {
+		headerByte, err := json.Marshal(response.Header)
+		if err != nil {
+			fmt.Println("read response err", err)
+		}
+
+		processOutput(string(headerByte), format, cliContext.command.definition)
+	}
+
 	processOutput(result, format, cliContext.command.definition)
 
 	if nil != cliContext.command.HandleAfterRequest {
