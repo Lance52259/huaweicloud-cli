@@ -32,6 +32,7 @@ type ServiceInfo struct {
 
 type ServiceEndpoint struct {
 	ServiceInfo []ServiceInfo `json:"serviceInfo"`
+	UpdateTime  int64         `json:"updateTime"`
 }
 
 
