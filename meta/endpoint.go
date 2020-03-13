@@ -141,7 +141,4 @@ func GetEndPoint(product, region string) (endpoint string, err error) {
 	endpoint = matchSpecialRegion(region, serviceInfo.EndPoint.Special)
 
 	return
-
-	/* do not support the region */
-	return "", nil
 }
