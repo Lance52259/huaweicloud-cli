@@ -23,8 +23,8 @@ HCloud CLI命令行工具，基于GO-lang开发， 基于元数据驱动+引擎�
 
 ## configure命令参数说明
 按照华为云OpenAPI使用规范，本工具在OpenAPI的认证鉴权时采用AK/SK或Token的方式进行。当你基于配置进行api调用时以下个人信息需要保存到配置文件~/.cloud/config.json中
-* 1、profile：配置文件标记，工具支持多份配置数据
-* 2、mode：华为云支持token和AK/SK两种认证模式，默认推荐使用AK/SK。
+* 1、profile：配置标记，工具支持多份配置数据
+* 2、mode：华为云支持token和AK/SK两种认证模式，推荐使用AK/SK。
 * 3、access-key：访问密钥ID（AK）
 * 4、secret-key：对应访问密钥ID的秘密访问密钥
 * 5、project：项目ID
