@@ -56,26 +56,26 @@ func getServiceInfo() (servicesInfo *ServiceEndpoint, err error) {
 	return
 }
 
-func matchGlobalRegion(product, region string, serviceInfo *ServiceInfo) (string, error) {
+func matchGlobalRegion(service, region string, serviceInfo *ServiceInfo) (string, error) {
 
 	if region == GlobalRegion {
 		if serviceInfo.SupportGlobal {
 			return serviceInfo.GlobalEndPoint, nil
 		} else {
-			return "", fmt.Errorf("%s do not support Global host", product)
+			return "", fmt.Errorf("%s do not support Global host", service)
 		}
 	}
 
 	return "", nil
 }
 
-func matchNormalRegion(product, region, endPointSuffix string, normalRegions []string) (endpoint string) {
+func matchNormalRegion(service, region, endPointSuffix string, normalRegions []string) (endpoint string) {
 
 	/* match normal region */
 	if len(normalRegions) > 0 {
 		for _, normalRegion := range normalRegions {
 			if region == normalRegion {
-				return product + "." + region + "." + endPointSuffix
+				return service + "." + region + "." + endPointSuffix
 			}
 		}
 	}
@@ -114,15 +114,15 @@ func getServiceEndpoint(service string) (*ServiceInfo, error) {
 	return nil, fmt.Errorf("do not support %s servie ", service)
 }
 
-func GetEndPoint(product, region string) (endpoint string, err error) {
+func GetEndPoint(service, region string) (endpoint string, err error) {
 
-	serviceInfo, err := getServiceEndpoint(product)
+	serviceInfo, err := getServiceEndpoint(service)
 	if nil != err {
 		return "", err
 	}
 
 	/* global region endPoint */
-	endpoint, err = matchGlobalRegion(product, region, serviceInfo)
+	endpoint, err = matchGlobalRegion(service, region, serviceInfo)
 	if nil != err {
 		return "", err
 	}
@@ -132,7 +132,7 @@ func GetEndPoint(product, region string) (endpoint string, err error) {
 	}
 
 	/* normal region endPoint */
-	endpoint = matchNormalRegion(product, region, serviceInfo.EndPoint.Normal.Endpoint, serviceInfo.EndPoint.Normal.Region)
+	endpoint = matchNormalRegion(service, region, serviceInfo.EndPoint.Normal.Endpoint, serviceInfo.EndPoint.Normal.Region)
 	if len(endpoint) > 0 {
 		return
 	}

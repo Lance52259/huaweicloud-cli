@@ -95,7 +95,6 @@ var (
 /*
 hcloud meta --clear
 hcloud meta --help
-hcloud meta --update
 */
 
 var MetaOption = []string{

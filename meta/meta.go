@@ -116,9 +116,7 @@ func removeTemplate() {
 	return
 }
 
-func ClearMeta()  {
-
-	removeTemplate()
+func removeSystemCache() {
 
 	/* remove service list cache file */
 	metaPath, err := ioutil.ReadDir(GetMetadataPath())
@@ -132,6 +130,12 @@ func ClearMeta()  {
 			_ = os.Remove(GetMetadataPath() + ServiceListFile)
 		}
 	}
+}
+
+func ClearMeta() {
+
+	removeTemplate()
+	removeSystemCache()
 
 	fmt.Println("clear meta cache finish")
 

@@ -171,7 +171,7 @@ func (ctx *Context)buildHost(cliRequest *meta.CLIRequest) error {
 	}
 
 	if 0 == len(endpoint) {
-		return fmt.Errorf("%s do not support the region %s", ctx.command.service, region)
+		return fmt.Errorf("%s doesn't support the region %s", ctx.command.service, region)
 	}
 
 	if OBS_SERVER == ctx.command.service {
