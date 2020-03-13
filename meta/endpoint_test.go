@@ -29,4 +29,9 @@ func TestGetEndPoint(t *testing.T) {
 	region = "Global"
 	endpoint, _ = GetEndPoint(service, region)
 	assert.Equal(t, endpoint, "cdn.myhuaweicloud.com")
+
+	service = "ecs"
+	region = "ddddd"
+	endpoint, _ = GetEndPoint(service, region)
+	assert.Equal(t, "", endpoint)
 }

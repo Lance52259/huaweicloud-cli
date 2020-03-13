@@ -287,3 +287,17 @@ func (p ParamSlice) Less(i, j int) bool {
 
 	return p[i].ParamName < p[j].ParamName
 }
+
+func MetaCmdHelp() {
+	nextSpaceStr := config.SpaceStr + config.SpaceStr
+	config.ShowCliInfo()
+	fmt.Println("Usage:")
+	fmt.Println(config.SpaceStr + "hcloud meta <option>")
+	fmt.Println(config.DESCRIPTION + ":")
+	fmt.Println(config.SpaceStr + meta.MetaCommandDesc)
+	fmt.Println("Options:")
+	for index := 0; index < len(meta.MetaOption); index ++ {
+		fmt.Println(config.SpaceStr + meta.MetaOption[index])
+		fmt.Println(nextSpaceStr + meta.MetaOptionDesc[index])
+	}
+}

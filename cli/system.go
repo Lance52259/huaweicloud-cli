@@ -12,7 +12,8 @@ import (
 
 func IsSingleSystemCommand(command string) bool {
 
-	if "version" == command || "update" == command || "history" == command || "login" == command {
+	if "version" == command || "update" == command || "history" == command ||
+		"login" == command || "meta" == command {
 		return true
 	}
 
