@@ -58,7 +58,7 @@ func (p Profile) GetEncryptToken() string {
 	return string(plainText)
 }
 
-func (p *Profile) setEncryptToken(token string) {
+func (p *Profile) SetEncryptToken(token string) {
 
 	cryptData, _ := util.AesEncrypt([]byte(token), util.GCM, p.config.Nonce)
 	p.XAuthToken = util.Base64Encode(cryptData)
@@ -134,10 +134,6 @@ func (p Profile) IsAKSKValid() bool {
 }
 
 func (p Profile) IsValid() error {
-
-	if 0 == len(p.Region) {
-		return fmt.Errorf("region can't be empty")
-	}
 
 	if 0 == len(p.AuthMode) {
 		return fmt.Errorf("profile %s is invalid, run `hcloud configure show --profile=%s` check it", p.ProfileName, p.ProfileName)

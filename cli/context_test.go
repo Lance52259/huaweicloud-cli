@@ -56,7 +56,7 @@ func TestBuildContext(t *testing.T) {
 
 	authParam := []string{"--access-key=123", "--secret-key=456"}
 	assert.Equal(t, authParam, ctx.authParams)
-	assert.Equal(t, true, ctx.useAnonymousProfile())
+	assert.Equal(t, true, ctx.useAnonymousProfile(ctx.authParams, []string{"access-key", "secret-key"}))
 
 	cliRequest, err := ctx.constructCLIRequest()
 	assert.Nil(t, err)
@@ -108,4 +108,11 @@ func TestGetRegion(t *testing.T) {
 	region, err = ctx.getRegion()
 	assert.Nil(t, err)
 	assert.Equal(t, meta.GlobalRegion, region)
+}
+
+func TestGetValueFromOptions(t *testing.T) {
+	options := []string{"--region=xxx", "--output=json"}
+	key := "output"
+	value := getValueFromOptions(key, options)
+	assert.Equal(t, "json", value)
 }

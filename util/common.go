@@ -296,3 +296,13 @@ func WriteFileWithLock(filename string, data []byte) error {
 
 	return err
 }
+
+func IsContainParam(key string, param []string) bool {
+	for index := 0; index < len(param); index++ {
+		if param[index] == key {
+			return true
+		}
+	}
+
+	return false
+}

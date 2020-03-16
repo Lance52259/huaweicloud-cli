@@ -74,7 +74,7 @@ func checkParamFormat(param string) bool {
 		return true
 	}
 
-	if strings.HasPrefix(param, config.ParamPrefix) {
+	if isParam(param) {
 		idx := strings.Index(param, "=")
 		if (idx > 2) && (idx < len(param)-1) {
 			key := param[2:idx]
@@ -109,11 +109,12 @@ func isHelpParam(input string) bool {
 }
 
 func isNoValueParam(input string) bool {
-	return "--help" == input || "--debug" == input
+	return isHelpParam(input) || "--debug" == input
 }
 
 func isAuthParam(input string) bool {
-	return "access-key" == input || "secret-key" == input
+	authParam := []string{"access-key", "secret-key"}
+	return util.IsContainParam(input, authParam)
 }
 
 func getCommandParams(input []string) []string {
@@ -132,7 +133,7 @@ func getCommandParams(input []string) []string {
 
 func getParamDetail(param string) (paramKey, paramValue string) {
 
-	if strings.HasPrefix(param, config.ParamPrefix) {
+	if isParam(param) {
 		idx := strings.Index(param, "=")
 		if (idx > 2) && (idx < len(param)-1) {
 			paramKey = param[2:idx]
@@ -155,59 +156,6 @@ func getItemValueByName(inputs []string, target string) string {
 	return ""
 }
 
-func getTokenExpireTime (response *http.Response, paramMap map[string]string) error {
-
-	body, err := ioutil.ReadAll(response.Body)
-	if nil != err {
-		return err
-	}
-
-	var bodyMap = make(map[string]interface{})
-	if err = json.Unmarshal(body, &bodyMap); nil != err {
-		return err
-	}
-
-	if token, ok := bodyMap["token"].(map[string]interface{}); ok {
-		if expireTime, isExist := token["expires_at"].(string); isExist {
-			paramMap["expires_at"] = expireTime
-		}
-	}
-
-	return nil
-}
-
-/* 当前只有get token的命令，在执行完请求后需要额外处理 */
-func iamSaveToken(response *http.Response, cliContext *Context) {
-	if response.Header[config.X_SUBJECT_TOKEN] != nil {
-		paramMap := make(map[string]string)
-		profileName := getItemValueByName(cliContext.options, config.PROFILE)
-		if profileName == config.NullString {
-			profileName = cliContext.profile.ProfileName
-		}
-		paramMap[config.PROFILE] = profileName
-		paramMap[config.X_AUTH_TOKEN] = response.Header[config.X_SUBJECT_TOKEN][0]
-		err := getTokenExpireTime(response, paramMap)
-		if nil != err {
-			fmt.Println(err)
-			return
-		}
-
-		if cliContext.profile.IsAKSKValid() {
-			paramMap[config.MODE] = string(meta.XAuthToken)
-		}
-
-		err = config.Set(paramMap)
-		if nil != err {
-			fmt.Println(err)
-			return
-		}
-
-		if SYSTEM == cliContext.command.commandType {
-			fmt.Println("login successfully")
-		}
-	}
-}
-
 func checkServiceCommand(commandStr []string) error {
 
 	service := commandStr[1]
@@ -216,15 +164,8 @@ func checkServiceCommand(commandStr []string) error {
 	}
 
 	services := getAllService()
-	isValidService := false
-	for index := 0; index < len(services); index++ {
-		if service == services[index] {
-			isValidService = true
-			break
-		}
-	}
 
-	if !isValidService {
+	if !util.IsContainParam(service, services) {
 		return fmt.Errorf("service is invalid")
 	}
 
@@ -354,8 +295,6 @@ func processSingleSystemCommand(singleCmd []string) {
 		checkUpgrade(singleCmd)
 	} else if "history" == command {
 		GetHistoryCommand(singleCmd)
-	} else if "login" == command {
-		login(singleCmd)
 	} else if "meta" == command {
 		operatorMeta(singleCmd)
 	} else {
@@ -391,17 +330,6 @@ func processSetResult(err error) {
 	}
 }
 
-func isConfigureOperation(operation string) bool {
-	configureOperation := config.ConfigureCmd
-	for index := 0; index < len(configureOperation); index++ {
-		if configureOperation[index] == operation {
-			return true
-		}
-	}
-
-	return false
-}
-
 func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, error) {
 	paramMap, err := parseCliInputParam(cmdStr)
 	if nil != err {
@@ -417,8 +345,7 @@ func checkConfigureInput(multiLevelCmd []string) error {
 	}
 
 	operation := multiLevelCmd[2]
-	isValidOperation := isConfigureOperation(operation)
-	if !isValidOperation {
+	if !util.IsContainParam(operation, config.ConfigureCmd) {
 		return fmt.Errorf(operation + " is not a valid configure operation")
 	}
 
@@ -470,7 +397,7 @@ func processMultiLevelSystemCommand(multiLevelCmd []string) {
 	if "configure" == command {
 		doConfigureCmd(multiLevelCmd)
 	} else {
-		fmt.Print("unknown cmd ", command)
+		fmt.Println("unknown cmd ", command)
 		SystemHelp()
 	}
 }
@@ -499,8 +426,8 @@ func getRequiredParams() ([]meta.InnerParam, error) {
   params in white list do not have to check
 */
 func isInParamWhitelist(param string) bool {
-	if (PROJECT_ID == strings.ToLower(param)) || (X_AUTH_TOKEN == strings.ToLower(param)) ||
-		(AUTHORIZATION == strings.ToLower(param)) || (DATE == strings.ToLower(param)) || (CONTENT_TYPE == strings.ToLower(param)) {
+	whiteList := []string {PROJECT_ID, X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
+	if util.IsContainParam(strings.ToLower(param), whiteList) {
 		return true
 	}
 
@@ -562,20 +489,16 @@ func checkRequiredParam(inputParams []string) error {
 
 func getOutputFormat(cliContext *Context) string {
 
-	var format = "raw"
-	for index := 0; index < len(cliContext.options); index++ {
-		key, value := getParamDetail(cliContext.options[index])
-		if "output" == key {
-			format = value
-			return format
-		}
+	value := getValueFromOptions(config.OUTPUT, cliContext.options)
+	if 0 != len(value) {
+		return value
 	}
 
 	if len(cliContext.profile.OutputFormat) > 0 {
-		format = cliContext.profile.OutputFormat
+		return cliContext.profile.OutputFormat
 	}
 
-	return format
+	return "raw"
 }
 
 /*
@@ -697,8 +620,9 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
 	}
 
 	/* get options */
-	for index := 0; index < len(OptionsLib); index++ {
-		if paramKey == OptionsLib[index] {
+	param := append(OptionsLib, UserAuthentication...)
+	for index := 0; index < len(param); index++ {
+		if paramKey == param[index] {
 			objParam = config.ParamPrefix + paramKey + "=" + paramValue
 			return objParam, OPTION, nil
 		}
@@ -950,7 +874,7 @@ func getInnerParam(param string) (meta.InnerParam, error) {
 		}
 	}
 
-	return meta.InnerParam{}, fmt.Errorf("get param fialed")
+	return meta.InnerParam{}, fmt.Errorf("get param failed")
 }
 
 /* 使用原始的body体， 通过cli层级关系 填充json，然后删除空白的参数 */
@@ -1037,9 +961,6 @@ func getCredential(request *http.Request, authMode meta.AuthMode) (err error) {
 			return fmt.Errorf("invalid token")
 		}
 
-		if isTokenExpired(currentProfile.ExpiresAt) {
-			return fmt.Errorf(config.GetCopyright() + "\nUnauthorized user, please login at first (hcloud iam login --username=<value> --password=<value> --domain=<value> --project-id=[value]).\n\n")
-		}
 		request.Header.Add("X-Auth-Token", token)
 	case meta.OBS_AKSK:
 		err = util.GetCredentialOBSAKSK(request, currentProfile.GetEncryptAccessKeyId(), currentProfile.GetEncryptSecretAccessKey(), currentProfile.GetEncryptStsToken())
@@ -1353,6 +1274,47 @@ func checkInputParams(inputParams []string) error {
 	return nil
 }
 
+func createAnonymousProfile(cliContext *Context) error {
+	inputProfile := getItemValueByName(cliContext.options, "profile")
+	if len(inputProfile) > 0 {
+		return  fmt.Errorf("--profile cannot be used, when input ak/sk ")
+	}
+
+	anonymousProfile := config.Profile{
+		AuthMode:     meta.AKSK,
+		Language:     "cn",
+		OutputFormat: "raw",
+	}
+
+	ak, sk := cliContext.getAnonymousAKSK()
+	anonymousProfile.SetEncryptAccessKeyId(ak)
+	anonymousProfile.SetEncryptSecretAccessKey(sk)
+	cliContext.profile = &anonymousProfile
+	config.SetCurrentProfile(anonymousProfile)
+
+	return nil
+}
+
+func createUserProfile(cliContext *Context) error {
+	anonymousProfile := config.Profile{
+		AuthMode:     meta.XAuthToken,
+		Language:     "cn",
+		OutputFormat: "raw",
+	}
+
+	paramLib := ParamsLib
+	token, err := getIamToken(cliContext.inputParams)
+	if nil != err {
+		return err
+	}
+
+	ParamsLib = paramLib
+	anonymousProfile.SetEncryptToken(token)
+	cliContext.profile = &anonymousProfile
+	config.SetCurrentProfile(anonymousProfile)
+	return nil
+}
+
 func NewCLIContext(command *Command, inputParams[]string) (*Context, error) {
 
 	cliContext := &Context{}
@@ -1364,27 +1326,20 @@ func NewCLIContext(command *Command, inputParams[]string) (*Context, error) {
 		return nil, err
 	}
 
+
 	/* AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used */
-	if cliContext.useAnonymousProfile() {
+	anonymousParams := []string {config.ACCESS_KEY, config.PROFILE}
+	if cliContext.useAnonymousProfile(cliContext.authParams, anonymousParams) {
 
-		inputProfile := getItemValueByName(cliContext.options, "profile")
-		if len(inputProfile) > 0 {
-			return  nil, fmt.Errorf("--profile cannot be used, when input ak/sk ")
-		}
+		err = createAnonymousProfile(cliContext)
+		return cliContext, err
+	}
 
-			anonymousProfile := config.Profile{
-			AuthMode:     meta.AKSK,
-			Language:     "cn",
-			OutputFormat: "raw",
-		}
+	anonymousParams = UserAuthentication
+	if cliContext.useAnonymousProfile(cliContext.options, anonymousParams) {
 
-		ak, sk := cliContext.getAnonymousAKSK()
-		anonymousProfile.SetEncryptAccessKeyId(ak)
-		anonymousProfile.SetEncryptSecretAccessKey(sk)
-		cliContext.profile = &anonymousProfile
-		config.SetCurrentProfile(anonymousProfile)
-
-		return cliContext, nil
+		err = createUserProfile(cliContext)
+		return cliContext, err
 	}
 
 	/* load current profile according to input */

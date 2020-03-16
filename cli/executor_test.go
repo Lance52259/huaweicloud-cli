@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -648,12 +649,48 @@ func TestCheckConfigureInput(t *testing.T) {
 	assert.NotNil(t, err)
 }
 
-func TestIsConfigureOperation(t *testing.T) {
-	operation := "set"
-	result := isConfigureOperation(operation)
-	assert.Equal(t, true, result)
+func TestTransformParam(t *testing.T) {
+	key := "username"
+	value := "xxxx"
 
-	operation = "create"
-	result = isConfigureOperation(operation)
-	assert.Equal(t, false, result)
+	objParam, paramPosition, err := transformParam(key, value)
+	assert.Nil(t, err)
+	expectParam := "--" + key + "=" + value
+	assert.Equal(t, expectParam, objParam)
+	assert.Equal(t, OPTION, paramPosition)
+}
+
+func TestCreateAnonymousProfile(t *testing.T) {
+	cliContext := &Context{}
+    option := []string{"--profile=test"}
+    authParam := []string{"--access-key=x", "--secret-key=xxx"}
+    cliContext.options = option
+    cliContext.authParams = authParam
+
+
+    err := createAnonymousProfile(cliContext)
+    assert.NotNil(t, err)
+
+    expectProfile := &config.Profile{
+		AuthMode:     meta.AKSK,
+		Language:     "cn",
+		OutputFormat: "raw",
+	}
+	expectProfile.SetEncryptAccessKeyId("x")
+    expectProfile.SetEncryptSecretAccessKey("xxx")
+
+    cliContext.options = []string{}
+    err = createAnonymousProfile(cliContext)
+    assert.Nil(t, err)
+    assert.Equal(t, expectProfile, cliContext.profile)
+}
+
+func TestCreateUserProfile(t *testing.T) {
+	cliContext := &Context{}
+	intputParam := []string{"hcloud", "ecs", "--offset=1", "--domain=xxx", "--username=x", "--password=xx", "--region=x", "--project=xxx"}
+	cliContext.inputParams = intputParam
+
+	err := createUserProfile(cliContext)
+	fmt.Println(err)
+	assert.NotNil(t, err)
 }
