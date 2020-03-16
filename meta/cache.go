@@ -60,8 +60,8 @@ func (fc *FileCache) load() error {
 
 		fc.data = tempApi
 		fc.expireTime = tempApi.UpdateTime
-	} else if FC_HOST == fc.fcType {
-		tempHost := ServiceEndpoint{}
+	} else if FC_HOST == fc.FcType {
+		tempHost := ServiceInfo{}
 		err := json.Unmarshal(dataByte, &tempHost)
 		if nil != err {
 			return fmt.Errorf("load endpoint cache failed")
@@ -80,7 +80,7 @@ func (fc *FileCache) load() error {
 
 func (fc *FileCache) updateTime() error {
 
-	var jsonByte []byte
+	var dataByte []byte
 	var err error
 
 	if !fc.loadFlag {
@@ -90,7 +90,7 @@ func (fc *FileCache) updateTime() error {
 	if FC_HELP == fc.fcType {
 		if tempItem, ok := fc.data.(ItemList); ok {
 			tempItem.UpdateTime = time.Now().Unix()
-			jsonByte, err = json.MarshalIndent(&tempItem, "", "\t")
+			dataByte, err = json.MarshalIndent(&tempItem, "", "\t")
 			if nil != err {
 				return fmt.Errorf("udpate help cache time failed")
 			}
@@ -98,22 +98,22 @@ func (fc *FileCache) updateTime() error {
 	} else if FC_API == fc.fcType {
 		if tempAPI, ok := fc.data.(ApiDefinition); ok {
 			tempAPI.UpdateTime = time.Now().Unix()
-			jsonByte, err = yaml.Marshal(&tempAPI)
+			dataByte, err = yaml.Marshal(&tempAPI)
 			if nil != err {
 				return fmt.Errorf("udpate template cache time failed")
 			}
 		}
-	} else if FC_HOST == fc.fcType {
-		if tempHost, ok := fc.data.(ServiceEndpoint); ok {
+	} else if FC_HOST == fc.FcType {
+		if tempHost, ok := fc.data.(ServiceInfo); ok {
 			tempHost.UpdateTime = time.Now().Unix()
-			jsonByte, err = json.MarshalIndent(&tempHost, "", "\t")
+			dataByte, err = json.MarshalIndent(&tempHost, "", "\t")
 			if nil != err {
 				return fmt.Errorf("udpate endpoint cache time failed")
 			}
 		}
 	}
 
-	err = util.WriteFileWithLock(fc.filename, jsonByte)
+	err = util.WriteFileWithLock(fc.filename, dataByte)
 	if nil != err {
 		return fmt.Errorf("udpate cache time failed")
 	}

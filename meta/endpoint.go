@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"hwcloudcli/util"
 	"io/ioutil"
+	"os"
 )
 
 type normalEndpoint struct {
@@ -36,7 +37,7 @@ type ServiceEndpoint struct {
 	UpdateTime  int64         `json:"updateTime"`
 }
 
-func getServiceInfo() (servicesInfo *ServiceEndpoint, err error) {
+func GetServiceInfo() (servicesInfo *ServiceEndpoint, err error) {
 
 	var jsonBytes []byte
 	if UseLocalMeta {
@@ -56,11 +57,11 @@ func getServiceInfo() (servicesInfo *ServiceEndpoint, err error) {
 	return
 }
 
-func matchGlobalRegion(service, region string, serviceInfo *ServiceInfo) (string, error) {
+func (s ServiceInfo) MatchGlobalRegion(service, region string) (string, error) {
 
 	if region == GlobalRegion {
-		if serviceInfo.SupportGlobal {
-			return serviceInfo.GlobalEndPoint, nil
+		if s.SupportGlobal {
+			return s.GlobalEndPoint, nil
 		} else {
 			return "", fmt.Errorf("%s do not support Global host", service)
 		}
@@ -69,13 +70,14 @@ func matchGlobalRegion(service, region string, serviceInfo *ServiceInfo) (string
 	return "", nil
 }
 
-func matchNormalRegion(service, region, endPointSuffix string, normalRegions []string) (endpoint string) {
+func (s ServiceInfo) MatchNormalRegion(service, region string) (endpoint string) {
 
+	normalRegions := s.EndPoint.Normal.Region
 	/* match normal region */
 	if len(normalRegions) > 0 {
 		for _, normalRegion := range normalRegions {
 			if region == normalRegion {
-				return service + "." + region + "." + endPointSuffix
+				return service + "." + region + "." + s.EndPoint.Normal.Endpoint
 			}
 		}
 	}
@@ -83,8 +85,9 @@ func matchNormalRegion(service, region, endPointSuffix string, normalRegions []s
 	return
 }
 
-func matchSpecialRegion(region string, specialRegions []specialEndpoint) (endpoint string) {
+func (s ServiceInfo) MatchSpecialRegion(region string) (endpoint string) {
 
+	specialRegions := s.EndPoint.Special
 	/* match special region */
 	if len(specialRegions) > 0 {
 		for _, specialRegion := range specialRegions {
@@ -97,48 +100,14 @@ func matchSpecialRegion(region string, specialRegions []specialEndpoint) (endpoi
 	return
 }
 
+func GetEndpointCache(service string) (*FileCache, error) {
 
-func getServiceEndpoint(service string) (*ServiceInfo, error) {
-
-	servicesInfo, err := getServiceInfo()
-	if err != nil {
+	endpointPath := GetTemplateMetaPath() + service + string(os.PathSeparator) + EndpointFile
+	endpointCache := NewFileCache(FC_HOST, endpointPath)
+	err := endpointCache.load()
+	if nil != err {
 		return nil, err
 	}
 
-	for _, serviceInfo := range servicesInfo.ServiceInfo {
-		if service == serviceInfo.Service {
-			return &serviceInfo, nil
-		}
-	}
-
-	return nil, fmt.Errorf("do not support %s servie ", service)
-}
-
-func GetEndPoint(service, region string) (endpoint string, err error) {
-
-	serviceInfo, err := getServiceEndpoint(service)
-	if nil != err {
-		return "", err
-	}
-
-	/* global region endPoint */
-	endpoint, err = matchGlobalRegion(service, region, serviceInfo)
-	if nil != err {
-		return "", err
-	}
-
-	if len(endpoint) > 0 {
-		return
-	}
-
-	/* normal region endPoint */
-	endpoint = matchNormalRegion(service, region, serviceInfo.EndPoint.Normal.Endpoint, serviceInfo.EndPoint.Normal.Region)
-	if len(endpoint) > 0 {
-		return
-	}
-
-	/* special region endPoint */
-	endpoint = matchSpecialRegion(region, serviceInfo.EndPoint.Special)
-
-	return
+	return endpointCache, nil
 }
