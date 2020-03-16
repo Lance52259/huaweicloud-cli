@@ -18,10 +18,6 @@ import (
 	"strings"
 )
 
-const (
-	updateServerHost = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
-)
-
 func getUpdateParam() (systemType string, fileType string, contentType string) {
 	if util.IsWindows() {
 		systemType = "windows"
@@ -48,7 +44,7 @@ func getFileMode(file string) os.FileMode {
 	return fileInfo.Mode()
 }
 
-func getNewCliFileFromZip (reader *zip.ReadCloser, file string, fileMode os.FileMode) error {
+func getNewCliFileFromZip(reader *zip.ReadCloser, file string, fileMode os.FileMode) error {
 	for _, rf := range reader.File {
 		r, err := rf.Open()
 		if nil != err {
@@ -170,13 +166,13 @@ func sendUpdateRequest(url string, contentType string) ([]byte, error) {
 		return nil, fmt.Errorf("send update request failed")
 	}
 
-    return body, nil
+	return body, nil
 }
 
 func getCliRemoteVersions() (version string, err error) {
 	contentType := "application/text"
 
-	url := updateServerHost + "version.txt"
+	url := config.DepositoryUrl + "version.txt"
 	body, err := sendUpdateRequest(url, contentType)
 	if nil != err {
 		return "", err
@@ -224,13 +220,13 @@ func checkShaValue(body []byte, url string) error {
 		return fmt.Errorf("sha256 verification failed")
 	}
 
-    return nil
+	return nil
 }
 
 func upgrade(cmd string) (err error) {
 	systemType, fileType, contentType := getUpdateParam()
 	fileName := "huaweicloud-cli-" + systemType + "-" + runtime.GOARCH + config.Separator + fileType
-	url := updateServerHost + "latest/" + fileName
+	url := config.DepositoryUrl + "latest/" + fileName
 
 	body, err := sendUpdateRequest(url, contentType)
 	if nil != err {
@@ -238,7 +234,7 @@ func upgrade(cmd string) (err error) {
 		return
 	}
 
-	err = checkShaValue(body, url + ".sha256")
+	err = checkShaValue(body, url+".sha256")
 	if nil != err {
 		return err
 	}
