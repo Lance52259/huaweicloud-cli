@@ -32,47 +32,48 @@ const (
 )
 
 var (
-	CurrentProfile = Profile{}
-	ConfigureCmd = []string {INIT, SET, LIST, SHOW, DELETE}
-	configureInitParam = []string {ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT}
-	configureSetParam = [] string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}
-	configureShowParam = [] string {PROFILE, OUTPUT}
-	configureListParam = [] string {OUTPUT}
-	configureDeleteParam = [] string {PROFILE}
+	DepositoryUrl        = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
+	CurrentProfile       = Profile{}
+	ConfigureCmd         = []string{INIT, SET, LIST, SHOW, DELETE}
+	configureInitParam   = []string{ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT}
+	configureSetParam    = []string{PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}
+	configureShowParam   = []string{PROFILE, OUTPUT}
+	configureListParam   = []string{OUTPUT}
+	configureDeleteParam = []string{PROFILE}
 )
 
 var (
 	FileTypes = map[string]string{
-		"text/asp":          ".asp",
-		"video/avi":         ".avi",
-		"text/css":          ".css",
-		"text/csv":          ".csv",
-		"image/gif":         ".gif",
-		"text/html":         ".html",
-		"image/jpeg":        ".jpeg",
-		"application/json":  ".json",
-		"mp3":               ".audio/mp3",
-		"image/png":         ".png",
-		"text/xml":          ".xml",
-		"text/yaml":         ".yaml",
-		"application/zip":   ".zip",
-		"application/gzip":  ".gz",
+		"text/asp":         ".asp",
+		"video/avi":        ".avi",
+		"text/css":         ".css",
+		"text/csv":         ".csv",
+		"image/gif":        ".gif",
+		"text/html":        ".html",
+		"image/jpeg":       ".jpeg",
+		"application/json": ".json",
+		"mp3":              ".audio/mp3",
+		"image/png":        ".png",
+		"text/xml":         ".xml",
+		"text/yaml":        ".yaml",
+		"application/zip":  ".zip",
+		"application/gzip": ".gz",
 	}
 
 	ContentType = map[string]string{
-		"asp": "text/asp",
-		"avi": "video/avi",
-		"css": "text/css",
-		"csv": "text/csv",
-		"gif": "image/gif",
+		"asp":  "text/asp",
+		"avi":  "video/avi",
+		"css":  "text/css",
+		"csv":  "text/csv",
+		"gif":  "image/gif",
 		"html": "text/html",
 		"jpeg": "image/jpeg",
 		"json": "application/json",
 		"mp3":  "audio/mp3",
 		"png":  "image/png",
 		"xml":  "text/xml",
-		"yaml":  "text/yaml",
+		"yaml": "text/yaml",
 		"zip":  "application/zip",
-		"gz":      "application/gzip",
+		"gz":   "application/gzip",
 	}
 )

@@ -7,13 +7,11 @@ import (
 	"fmt"
 )
 
-type AES_MODE string
+type AesMode string
 
 const (
-	CBC AES_MODE = "cbc"
-	GCM AES_MODE = "gcm"
-	CryptKey     = "8u2w2v1l2g2n4e0f8u2w2v1l2g2n4e0f"
-	Nonce        = "8u2w2v1l2g2n"
+	GCM      AesMode = "gcm"
+	CryptKey         = "8u2w2v1l2g2n4e0f8u2w2v1l2g2n4e0f"
 )
 
 /*
@@ -22,7 +20,7 @@ const (
 
 /* 加密： 填充明文， 长度为分组长度的整数倍，填充内容为需要填充数据的大小 */
 func PKCS7Padding(plainText []byte, blockSize int) []byte {
-	paddingSize := blockSize - len(plainText) % blockSize
+	paddingSize := blockSize - len(plainText)%blockSize
 	paddingData := bytes.Repeat([]byte{byte(paddingSize)}, paddingSize)
 	return append(plainText, paddingData...)
 }
@@ -33,47 +31,6 @@ func PKCS7UnPadding(paddingData []byte) []byte {
 	paddingSize := int(paddingData[dataLength-1])
 	return paddingData[:(dataLength - paddingSize)]
 }
-
-/* 加密过程，传入明文和秘钥 */
-func AesCbcEncrypt(plainText, key []byte) ([]byte, error) {
-
-	if 0 == len(plainText) {
-		return nil, fmt.Errorf("empty plainText")
-	}
-
-	block, err := aes.NewCipher(key)
-	if err != nil {
-		return nil, err
-	}
-
-	blockSize := block.BlockSize()
-	paddingText := PKCS7Padding(plainText, blockSize)
-	blockMode := cipher.NewCBCEncrypter(block, key[:blockSize])
-	cryptData := make([]byte, len(paddingText))
-	blockMode.CryptBlocks(cryptData, paddingText)
-	return cryptData, nil
-}
-
-/* 解密过程，传入密文和秘钥 */
-func AesCbcDecrypt(cryptData, key []byte) ([]byte, error) {
-
-	if 0 == len(cryptData) {
-		return nil, fmt.Errorf("empty cryptData")
-	}
-
-	block, err := aes.NewCipher(key)
-	if err != nil {
-		return nil, err
-	}
-
-	blockSize := block.BlockSize()
-	blockMode := cipher.NewCBCDecrypter(block, key[:blockSize])
-	paddingText := make([]byte, len(cryptData))
-	blockMode.CryptBlocks(paddingText, cryptData)
-	plainText := PKCS7UnPadding(paddingText)
-	return plainText, nil
-}
-
 func AesGcmEncrypt(plainText, key, nonce []byte) ([]byte, error) {
 
 	if 0 == len(plainText) {
@@ -119,11 +76,9 @@ func AesGcmDecrypt(cryptData, key, nonce []byte) ([]byte, error) {
 	return plainText, nil
 }
 
-func AesEncrypt(plainText []byte, mode AES_MODE) ([]byte, error){
+func AesEncrypt(plainText []byte, mode AesMode, Nonce string) ([]byte, error) {
 
-	switch mode{
-	case CBC:
-		return AesCbcEncrypt(plainText, []byte(CryptKey))
+	switch mode {
 	case GCM:
 		return AesGcmEncrypt(plainText, []byte(CryptKey), []byte(Nonce))
 	default:
@@ -131,12 +86,10 @@ func AesEncrypt(plainText []byte, mode AES_MODE) ([]byte, error){
 	}
 }
 
-func AesDecrypt(cryptData []byte, mode AES_MODE) ([]byte, error){
-	switch mode{
-	case CBC:
-		return AesCbcDecrypt(cryptData, []byte(CryptKey))
+func AesDecrypt(cryptData []byte, mode AesMode, nonce string) ([]byte, error) {
+	switch mode {
 	case GCM:
-		return AesGcmDecrypt(cryptData, []byte(CryptKey), []byte(Nonce))
+		return AesGcmDecrypt(cryptData, []byte(CryptKey), []byte(nonce))
 	default:
 		return cryptData, nil
 	}
