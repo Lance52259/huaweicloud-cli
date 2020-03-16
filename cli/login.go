@@ -11,6 +11,9 @@ import (
 
 const (
 	SCOPE_DOMAIN = "scope_domain"
+	USERNAME = "username"
+	PASSWORD = "password"
+	DOMAIN_NAME = "domain"
 )
 
 func isContainProject(command []string) bool {
@@ -32,17 +35,17 @@ func getParamByFormat(key string, value string) string {
 
 func buildUserAuthMap(paramMap map[string]string) {
 
-	paramMap["username"] = "auth.identity.password.user.name"
-	paramMap["password"] = "auth.identity.password.user.password"
-	paramMap["domain"] = "auth.identity.password.user.domain.name"
+	paramMap[USERNAME] = "auth.identity.password.user.name"
+	paramMap[PASSWORD] = "auth.identity.password.user.password"
+	paramMap[DOMAIN_NAME] = "auth.identity.password.user.domain.name"
 	paramMap[SCOPE_DOMAIN] = "auth.scope.domain.name"
-	paramMap["region"] = "region"
+	paramMap[config.REGION] = config.REGION
 	paramMap[config.PROJECT] = "auth.scope.project.id"
 }
 
 func isDomainToken(isProject bool, key string, paramMap map[string]string) bool {
 
-	return !isProject && "domain" == key && !config.IsKeyEmpty(paramMap, SCOPE_DOMAIN)
+	return !isProject && DOMAIN_NAME == key && !config.IsKeyEmpty(paramMap, SCOPE_DOMAIN)
 }
 
 func replaceParam(inputSlice []string, paramSlice []string) ([]string, error){
@@ -77,7 +80,7 @@ func getUserAuthParam(input []string) []string {
 	paramSlice = append(paramSlice, "hcloud")
 	paramSlice = append(paramSlice, "iam")
 	paramSlice = append(paramSlice, "CreateUserToken")
-	str := config.ParamPrefix + "auth.identity.methods" + equation + "password"
+	str := config.ParamPrefix + "auth.identity.methods" + equation + PASSWORD
 	paramSlice = append(paramSlice, str)
 	paramSlice, err = replaceParam(input, paramSlice)
 	if nil != err {

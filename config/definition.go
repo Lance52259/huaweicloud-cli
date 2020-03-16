@@ -26,6 +26,9 @@ const (
 	DESCRIPTION = "Description"
 	PARAMS = "Params"
 	STSTOKEN = "stsToken"
+	DEBUG = "debug"
+	HELP = "help"
+    JSON_INPUT = "jsonInput"
 )
 
 var (

@@ -1329,14 +1329,14 @@ func NewCLIContext(command *Command, inputParams[]string) (*Context, error) {
 
 	/* AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used */
 	anonymousParams := []string {config.ACCESS_KEY, config.PROFILE}
-	if cliContext.useAnonymousProfile(cliContext.authParams, anonymousParams) {
+	if useAnonymousProfile(cliContext.authParams, anonymousParams) {
 
 		err = createAnonymousProfile(cliContext)
 		return cliContext, err
 	}
 
 	anonymousParams = UserAuthentication
-	if cliContext.useAnonymousProfile(cliContext.options, anonymousParams) {
+	if useAnonymousProfile(cliContext.options, anonymousParams) {
 
 		err = createUserProfile(cliContext)
 		return cliContext, err
