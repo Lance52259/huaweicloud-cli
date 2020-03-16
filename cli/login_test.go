@@ -2,6 +2,9 @@ package cli
 
 import (
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/config"
+	"hwcloudcli/meta"
+	"net/http"
 	"sort"
 	"testing"
 )
@@ -41,20 +44,18 @@ func TestIsDomainToken(t *testing.T) {
 	assert.Equal(t, false, result)
 }
 
-func TestCheckLoginParam(t *testing.T) {
-    err := checkLoginParam("", nil)
-    assert.Equal(t, "param error", err.Error())
+func TestBuildUserAuthMap(t *testing.T) {
+	expectParamMap := make(map[string]string)
+	expectParamMap["username"] = "auth.identity.password.user.name"
+	expectParamMap["password"] = "auth.identity.password.user.password"
+	expectParamMap["domain"] = "auth.identity.password.user.domain.name"
+	expectParamMap[SCOPE_DOMAIN] = "auth.scope.domain.name"
+	expectParamMap["region"] = "region"
+	expectParamMap[config.PROJECT] = "auth.scope.project.id"
 
-    paramMap := make(map[string]string)
-    paramMap["region"] = "xxx"
-	err = checkLoginParam("test", paramMap)
-	assert.Equal(t, "test is invalid param", err.Error())
-
-	err = checkLoginParam("domain", paramMap)
-	assert.Equal(t, "domain must input", err.Error())
-
-	err = checkLoginParam("region", paramMap)
-	assert.Equal(t, nil, err)
+	targetParamMap := make(map[string]string)
+	buildUserAuthMap(targetParamMap)
+	assert.Equal(t, expectParamMap, targetParamMap)
 }
 
 func TestReplaceParam(t *testing.T) {
@@ -71,10 +72,10 @@ func TestReplaceParam(t *testing.T) {
 	assert.Equal(t, expect, paramSlice)
 }
 
-func TestBuildLoginParam(t *testing.T) {
-	input := []string{"hcloud", "login", "--username=xxx", "--password=xxx", "--domain=xxx", "--region=xxx"}
+func TestGetUserAuthParam(t *testing.T) {
+	input := []string{"hcloud", "ecs", "ListServersDetails", "--offset=1", "--username=xxx", "--password=xxx", "--domain=xxx", "--region=xxx"}
 
-	paramSlice := buildLoginParam(input)
+	paramSlice := getUserAuthParam(input)
 	expect := []string{"hcloud", "iam", "CreateUserToken", "--auth.identity.methods=password", "--auth.identity.password.user.name=xxx",
 		"--auth.identity.password.user.password=xxx", "--auth.identity.password.user.domain.name=xxx", "--auth.scope.domain.name=xxx", "--region=xxx"}
 
@@ -83,8 +84,32 @@ func TestBuildLoginParam(t *testing.T) {
 	assert.Equal(t, expect, paramSlice)
 }
 
-func TestIsTokenExpired(t *testing.T) {
-    result := isTokenExpired("2020-03-06T00:44:07.008000Z")
+func TestGetToken(t *testing.T) {
+    resp := &http.Response{}
+    resp.StatusCode = 401
 
-    assert.Equal(t, true, result)
+    token, err := getToken(resp)
+    assert.NotNil(t, err)
+    assert.Equal(t, "", token)
+}
+
+func TestProcessUserAuth(t *testing.T) {
+	ctx := &Context{}
+	cmd := &Command{}
+	def := &meta.ApiDefinition{}
+
+	cmd.definition = def
+	ctx.command = cmd
+	ctx.inputParams = []string{"hcloud", "ecs", "ListServersDetails", "--offset=1", "--username=xxx", "--password=xxx", "--domain=xxx", "--region=xxx"}
+    result, err := processUserAuth(ctx)
+    assert.NotNil(t, err)
+    assert.Equal(t, "", result)
+}
+
+func TestParseUserAuthCommand(t *testing.T) {
+	ctx := &Context{}
+	commandStr := []string{"hcloud", "iam", "CreateUserToken", "--auth.identity.methods=password", "--auth.identity.password.user.name=xxx",
+		"--auth.identity.password.user.password=xxx", "--auth.identity.password.user.domain.name=xxx", "--auth.scope.domain.name=xxx", "--region=xxx"}
+	err := parseUserAuthCommand(ctx, commandStr)
+	assert.Nil(t, err)
 }
