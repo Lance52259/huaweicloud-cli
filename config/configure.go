@@ -7,32 +7,45 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io/ioutil"
+	"math/rand"
 	"os"
 	"strings"
 )
 
 type Configuration struct {
-	CurrentProfile string `json:"current"`
+	Nonce          string    `json:"nonce"`
+	CurrentProfile string    `json:"current"`
 	Profiles       []Profile `json:"profiles"`
 }
 
 func CreateConfiguration() Configuration {
-	return Configuration {
+	return Configuration{
+		Nonce:          generateNonce(),
 		CurrentProfile: DefaultProfile,
-		Profiles:       []Profile {
+		Profiles: []Profile{
 			CreateProfile(DefaultProfile),
 		},
 	}
 }
 
+//生成随机盐值
+func generateNonce() string {
+	var letters = []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
+	b := make([]rune, 12)
+	for i := range b {
+		b[i] = letters[rand.Intn(len(letters))]
+	}
+	return string(b)
+}
 func (conf *Configuration) getProfile(name string) (Profile, bool) {
 	for _, pf := range conf.Profiles {
 		if pf.ProfileName == name {
+			pf.config = conf
 			return pf, true
 		}
 	}
 
-	return Profile{}, false
+	return Profile{config: conf}, false
 }
 
 func (conf *Configuration) getProfileIndex(name string) (idx int) {
@@ -62,7 +75,7 @@ func (conf *Configuration) deleteProfile(profileName string) {
 		return
 	}
 
-	conf.Profiles = append(conf.Profiles[:profileIdx], conf.Profiles[profileIdx + 1:]...)
+	conf.Profiles = append(conf.Profiles[:profileIdx], conf.Profiles[profileIdx+1:]...)
 }
 
 func (conf *Configuration) listProfiles(mode string) {
@@ -93,7 +106,6 @@ func (conf *Configuration) showProfile(profileName, mode string) {
 		profile.ShowTable()
 	}
 }
-
 
 func (conf *Configuration) isEmpty() bool {
 	return 0 == len(conf.Profiles)
@@ -205,13 +217,13 @@ func CheckConfigureParam(paramMap map[string]string, operation string) error {
 	var param []string
 
 	if INIT == operation {
-        //init为交互式命令，参数应该为空
+		//init为交互式命令，参数应该为空
 	} else if SET == operation {
 		param = configureSetParam
 	} else if SHOW == operation {
 		param = configureShowParam
 	} else if DELETE == operation {
-        param = configureDeleteParam
+		param = configureDeleteParam
 	} else if LIST == operation {
 		param = configureListParam
 	} else {
@@ -258,13 +270,13 @@ func NormalInit(paramMap map[string]string) {
 	fmt.Println()
 	fmt.Println(starStr)
 	fmt.Println(starStr)
-	fmt.Println(strings.Repeat("*", 11) + "init configuration successfully" + strings.Repeat("*",12))
+	fmt.Println(strings.Repeat("*", 11) + "init configuration successfully" + strings.Repeat("*", 12))
 	fmt.Println(starStr)
 	fmt.Print(starStr)
 }
 
 /* 将字符串的前len-n位字符转为*,其中len是字符串的长度 */
-func convertKey(inStr string, count int) (outStr string){
+func convertKey(inStr string, count int) (outStr string) {
 	length := len(inStr)
 
 	if length < count {
@@ -294,7 +306,7 @@ func getConfiguration() (Configuration, error) {
 func getAndPrintAccessKey(profile Profile) string {
 	var accessKey string
 	if NullString != profile.AccessKeyId {
-	    accessKey = profile.GetEncryptAccessKeyId()
+		accessKey = profile.GetEncryptAccessKeyId()
 	}
 	fmt.Printf("Access Key[%s]: ", convertKey(accessKey, 4))
 
@@ -305,7 +317,7 @@ func getAndPrintSecretKey(profile Profile) string {
 	var secretKey string
 
 	if NullString != profile.SecretAccessKey {
-	    secretKey = profile.GetEncryptSecretAccessKey()
+		secretKey = profile.GetEncryptSecretAccessKey()
 	}
 	fmt.Printf("Secret Key[%s]: ", convertKey(secretKey, 4))
 
@@ -347,22 +359,22 @@ func getAndPrintOutput(profile Profile) string {
 	return output
 }
 
-func getAndPrintDefaultValue (profile Profile, key string) string {
-    var value string
+func getAndPrintDefaultValue(profile Profile, key string) string {
+	var value string
 
 	switch key {
 	case ACCESS_KEY:
-	    value = getAndPrintAccessKey(profile)
+		value = getAndPrintAccessKey(profile)
 	case SECRET_KEY:
-	    value = getAndPrintSecretKey(profile)
+		value = getAndPrintSecretKey(profile)
 	case PROJECT:
-	    value = getAndPrintProject(profile)
+		value = getAndPrintProject(profile)
 	case REGION:
-	    value = getAndPrintRegion(profile)
+		value = getAndPrintRegion(profile)
 	case OUTPUT:
-	    value = getAndPrintOutput(profile)
+		value = getAndPrintOutput(profile)
 	default:
-	    return ""
+		return ""
 	}
 
 	return value
@@ -391,25 +403,8 @@ func getInitParam(profile Profile, paramMap map[string]string, key string) error
 	return nil
 }
 
-func agreeCheck() bool {
-	ShowStatement()
-	var input string
-	_, err := fmt.Scanln(&input)
-	if nil != err {
-		return false
-	}
-
-	return "yes" == input
-}
-
 func InteractiveInitConfig() {
-	if !agreeCheck() {
-		return
-	}
-
 	paramMap := make(map[string]string, 4)
-
-
 	configuration, err := LoadConfiguration()
 	if nil != err {
 		fmt.Println(err)
@@ -417,9 +412,8 @@ func InteractiveInitConfig() {
 	}
 
 	profile, _ := configuration.getProfile(configuration.CurrentProfile)
-
 	key := configureInitParam
-	for index  := 0; index < len(key); index++ {
+	for index := 0; index < len(key); index++ {
 		if err := getInitParam(profile, paramMap, key[index]); nil != err {
 			fmt.Println(err.Error())
 			return
@@ -433,7 +427,7 @@ func IsAkskEmpty(ak string, sk string) bool {
 	return "" == ak || "" == sk
 }
 
-func IsKeyEmpty (paramMap map[string]string, key string) bool {
+func IsKeyEmpty(paramMap map[string]string, key string) bool {
 	return NullString == paramMap[key]
 }
 
@@ -461,12 +455,12 @@ func noAssignModeCheck(paramMap map[string]string, profile *Profile) error {
 
 func checkInputParam(paramMap map[string]string, operation string, profile *Profile) error {
 	var inputParam []string
-	if  SET == operation && "token" == paramMap[MODE] {
+	if SET == operation && "token" == paramMap[MODE] {
 		inputParam = []string{X_AUTH_TOKEN}
 	} else if "AKSK" == paramMap[MODE] {
 		inputParam = []string{ACCESS_KEY, SECRET_KEY}
 	} else {
-        return noAssignModeCheck(paramMap, profile)
+		return noAssignModeCheck(paramMap, profile)
 	}
 
 	err, isEmpty := IsInputKeyEmpty(paramMap, inputParam)
@@ -564,7 +558,7 @@ func setValue(paramMap map[string]string, profile *Profile) error {
 }
 
 func hasModifiedParam(paramMap map[string]string) bool {
-	param := [] string {ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}
+	param := [] string{ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}
 	for index := 0; index < len(param); index++ {
 		key := param[index]
 		if 0 != len(paramMap[key]) {
@@ -581,17 +575,16 @@ func setOldProfileValue(paramMap map[string]string, profile *Profile) error {
 	}
 
 	if ((NullString != paramMap[ACCESS_KEY]) && (NullString == paramMap[SECRET_KEY])) ||
-		    ((NullString == paramMap[ACCESS_KEY]) && (NullString != paramMap[SECRET_KEY])) {
+		((NullString == paramMap[ACCESS_KEY]) && (NullString != paramMap[SECRET_KEY])) {
 		return fmt.Errorf("access-key and secret-key must be set together")
 	}
-
 
 	return setValue(paramMap, profile)
 }
 
 func setDefaultValue(paramMap map[string]string) {
-    if 0 == len(paramMap[OUTPUT]) {
-    	paramMap[OUTPUT] = "json"
+	if 0 == len(paramMap[OUTPUT]) {
+		paramMap[OUTPUT] = "json"
 	}
 }
 
@@ -600,7 +593,7 @@ func setNewProfileValue(paramMap map[string]string, profile *Profile, operation 
 		return err
 	}
 
-    setDefaultValue(paramMap)
+	setDefaultValue(paramMap)
 
 	return setValue(paramMap, profile)
 }
@@ -701,8 +694,8 @@ func Delete(paramMap map[string]string) {
 
 	/* 若该profile不存在，直接返回，并且输出提示信息，该profile不存在 */
 	if -1 == configuration.getProfileIndex(paramMap[PROFILE]) {
-        fmt.Printf("configuration profile %s not exist", paramMap[PROFILE])
-        return
+		fmt.Printf("configuration profile %s not exist", paramMap[PROFILE])
+		return
 	}
 
 	configuration.deleteProfile(paramMap[PROFILE])
@@ -822,7 +815,7 @@ func OperationHelp(operation string) {
 	case SHOW:
 		configureShowHelp()
 	case DELETE:
-        configureDeleteHelp()
+		configureDeleteHelp()
 	}
 }
 
