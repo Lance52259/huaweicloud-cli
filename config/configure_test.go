@@ -257,3 +257,7 @@ func TestGetAndPrintDefaultValue(t *testing.T) {
 		assert.Equal(t, expect[index], result)
 	}
 }
+
+func TestGenerateNonce(t *testing.T) {
+	assert.NotNil(t, generateNonce())
+}
