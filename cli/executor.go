@@ -1315,6 +1315,40 @@ func createUserProfile(cliContext *Context) error {
 	return nil
 }
 
+func setContextProfileFromConfig(cliContext *Context) error {
+	/* load current profile according to input */
+	profile, err := getCurrentProfile(cliContext.options)
+	if nil != err {
+		return err
+	}
+
+	err = profile.IsValid()
+	if nil != err {
+		return err
+	}
+
+	cliContext.profile = &profile
+
+	return nil
+}
+
+/* there are three authentication ways.one is AK/SK input directly, the other is username/password, and the third is configuration profile */
+func (ctx *Context)setProfile() error {
+	var err error
+
+	/* AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used */
+	anonymousParams := []string {config.ACCESS_KEY, config.PROFILE}
+	if useAnonymousProfile(ctx.authParams, anonymousParams) {
+		err = createAnonymousProfile(ctx)
+	} else if useAnonymousProfile(ctx.options, UserAuthentication) {
+		err = createUserProfile(ctx)
+	} else {
+		err = setContextProfileFromConfig(ctx)
+	}
+
+	return err
+}
+
 func NewCLIContext(command *Command, inputParams[]string) (*Context, error) {
 
 	cliContext := &Context{}
@@ -1326,34 +1360,11 @@ func NewCLIContext(command *Command, inputParams[]string) (*Context, error) {
 		return nil, err
 	}
 
-
-	/* AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used */
-	anonymousParams := []string {config.ACCESS_KEY, config.PROFILE}
-	if useAnonymousProfile(cliContext.authParams, anonymousParams) {
-
-		err = createAnonymousProfile(cliContext)
-		return cliContext, err
-	}
-
-	anonymousParams = UserAuthentication
-	if useAnonymousProfile(cliContext.options, anonymousParams) {
-
-		err = createUserProfile(cliContext)
-		return cliContext, err
-	}
-
-	/* load current profile according to input */
-	profile, err := getCurrentProfile(cliContext.options)
+	err = cliContext.setProfile()
 	if nil != err {
+		command.help()
 		return nil, err
 	}
-
-	err = profile.IsValid()
-	if nil != err {
-		return nil, err
-	}
-
-	cliContext.profile = &profile
 
 	return cliContext, nil
 }
