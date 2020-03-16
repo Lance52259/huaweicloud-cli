@@ -133,7 +133,6 @@ func SystemHelp() {
 	fmt.Println("System command:")
 	fmt.Println(spaceStr + "configure")
 	fmt.Println(spaceStr + "update")
-	fmt.Println(spaceStr + "login")
 	fmt.Println(spaceStr + "version")
 	fmt.Println(spaceStr + "history")
 	fmt.Println()
@@ -211,26 +210,13 @@ func getRequired(param *meta.InnerParam) (paramValue string) {
 	return paramValue
 }
 
-func getParamHelpInfo(param meta.InnerParam) string {
-	var str string
-	fourSpace := config.SpaceStr + config.SpaceStr
-
-	str += config.ParamPrefix
-	str += param.ParamName + "\n"
-	str += fourSpace + getRequired(&param)
-	str += fourSpace + param.ParamType
-	str += fourSpace + param.Usage
-
-	return str
-}
-
 func getRegionOrProjectUsage(key string) string {
 	return "。若之前在配置里添加过"+ key + ", 则这里可以不输入，也可以输入特定" + key + "; 若之前在配置中没有添加过的，这里必须输入。"
 }
 
 func isHiddenParam(name string) bool {
-	return (X_AUTH_TOKEN == strings.ToLower(name)) || (AUTHORIZATION == strings.ToLower(name))||
-		(DATE == strings.ToLower(name)) || (CONTENT_TYPE == strings.ToLower(name))
+	hiddenParams := []string {X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
+	return util.IsContainParam(strings.ToLower(name), hiddenParams)
 }
 
 func AssociationService(service , input string) {

@@ -15,16 +15,16 @@ func TestBuildContext(t *testing.T) {
 		"hcloud",
 		"ecs",
 		"CreateServers",
-		"--availability-zone=br-iaas-odin1a",
-		"--flavor-ref=c3.small.1",
-		"--image-ref=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
-		"--name=hcloudTest6",
-		"--vpc-id=e142a9da-c2db-4cba-9a15-ab425748c2ff",
-		"--nics.1.subnet-id=423ef46d-6eac-4cfa-9c78-cea28204a108",
-		"--root-volume-volumetype=SATA",
+		"--server.availability_zone=br-iaas-odin1a",
+		"--server.flavorRef=c3.small.1",
+		"--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
+		"--server.name=hcloudTest6",
+		"--server.vpcid=e142a9da-c2db-4cba-9a15-ab425748c2ff",
+		"--server.nics.1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
+		"--server.root_volume.volumetype=SATA",
 		"--debug",
 		"--region=cn-north-1",
-		"--project-id=asdf",
+		"--project_id=asdf",
 		"--access-key=123",
 		"--secret-key=456",
 	}
@@ -56,7 +56,7 @@ func TestBuildContext(t *testing.T) {
 
 	authParam := []string{"--access-key=123", "--secret-key=456"}
 	assert.Equal(t, authParam, ctx.authParams)
-	assert.Equal(t, true, ctx.useAnonymousProfile())
+	assert.Equal(t, true, ctx.useAnonymousProfile(ctx.authParams, []string{"access-key", "secret-key"}))
 
 	cliRequest, err := ctx.constructCLIRequest()
 	assert.Nil(t, err)
@@ -108,4 +108,11 @@ func TestGetRegion(t *testing.T) {
 	region, err = ctx.getRegion()
 	assert.Nil(t, err)
 	assert.Equal(t, meta.GlobalRegion, region)
+}
+
+func TestGetValueFromOptions(t *testing.T) {
+	options := []string{"--region=xxx", "--output=json"}
+	key := "output"
+	value := getValueFromOptions(key, options)
+	assert.Equal(t, "json", value)
 }

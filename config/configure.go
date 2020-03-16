@@ -191,16 +191,6 @@ func SetCurrentProfile(profile Profile) {
 	CurrentProfile = profile
 }
 
-func isValidKey(key string, param []string) bool {
-	for index := 0; index < len(param); index++ {
-		if key == param[index] {
-			return true
-		}
-	}
-
-	return false
-}
-
 func CheckConfigureParam(paramMap map[string]string, operation string) error {
 	var param []string
 
@@ -219,7 +209,7 @@ func CheckConfigureParam(paramMap map[string]string, operation string) error {
 	}
 
 	for k := range paramMap {
-		if !isValidKey(k, param) {
+		if !util.IsContainParam(k, param) {
 			return fmt.Errorf(k + " is invalid param")
 		}
 	}
@@ -260,7 +250,7 @@ func NormalInit(paramMap map[string]string) {
 	fmt.Println(starStr)
 	fmt.Println(strings.Repeat("*", 11) + "init configuration successfully" + strings.Repeat("*",12))
 	fmt.Println(starStr)
-	fmt.Print(starStr)
+	fmt.Println(starStr)
 }
 
 /* 将字符串的前len-n位字符转为*,其中len是字符串的长度 */
@@ -382,7 +372,7 @@ func getInitParam(profile Profile, paramMap map[string]string, key string) error
 	inputStr = string(input)
 	if NullString != inputStr {
 		paramMap[key] = inputStr
-	} else if (NullString == value) && (ACCESS_KEY == key || SECRET_KEY == key) {
+	} else if (NullString == value) && util.IsContainParam(value, []string {ACCESS_KEY, SECRET_KEY}) {
 		return fmt.Errorf("%s must input", key)
 	} else {
 		paramMap[key] = value
@@ -407,9 +397,6 @@ func InteractiveInitConfig() {
 		return
 	}
 
-	paramMap := make(map[string]string, 4)
-
-
 	configuration, err := LoadConfiguration()
 	if nil != err {
 		fmt.Println(err)
@@ -419,7 +406,9 @@ func InteractiveInitConfig() {
 	profile, _ := configuration.getProfile(configuration.CurrentProfile)
 
 	key := configureInitParam
-	for index  := 0; index < len(key); index++ {
+	length := len(key)
+	paramMap := make(map[string]string, length)
+	for index  := 0; index < length; index++ {
 		if err := getInitParam(profile, paramMap, key[index]); nil != err {
 			fmt.Println(err.Error())
 			return
@@ -541,7 +530,7 @@ func setValue(paramMap map[string]string, profile *Profile) error {
 	}
 
 	if NullString != paramMap[X_AUTH_TOKEN] {
-		profile.setEncryptToken(paramMap[X_AUTH_TOKEN])
+		profile.SetEncryptToken(paramMap[X_AUTH_TOKEN])
 	}
 
 	if NullString != paramMap["expires_at"] {
