@@ -1274,7 +1274,7 @@ func checkInputParams(inputParams []string) error {
 	return nil
 }
 
-func createAnonymousProfile(cliContext *Context) error {
+func createAndSetAnonymousProfile(cliContext *Context) error {
 	inputProfile := getItemValueByName(cliContext.options, "profile")
 	if len(inputProfile) > 0 {
 		return  fmt.Errorf("--profile cannot be used, when input ak/sk ")
@@ -1284,6 +1284,7 @@ func createAnonymousProfile(cliContext *Context) error {
 		AuthMode:     meta.AKSK,
 		Language:     "cn",
 		OutputFormat: "raw",
+		Config:       &config.Configuration{Nonce: config.GenerateNonce()},
 	}
 
 	ak, sk := cliContext.getAnonymousAKSK()
@@ -1295,27 +1296,38 @@ func createAnonymousProfile(cliContext *Context) error {
 	return nil
 }
 
-func createUserProfile(cliContext *Context) error {
+func createAndSetUserProfile(cliContext *Context) error {
+	inputProfile := getItemValueByName(cliContext.options, "profile")
+	if len(inputProfile) > 0 {
+		return  fmt.Errorf("--profile cannot be used, when input ak/sk ")
+	}
+
+	conf := &config.Configuration{Nonce: config.GenerateNonce()}
 	anonymousProfile := config.Profile{
 		AuthMode:     meta.XAuthToken,
 		Language:     "cn",
 		OutputFormat: "raw",
+		Config:       conf,
 	}
 
-	paramLib := ParamsLib
+	/*
+	ParamsLib is a global variable and it will be changed when doing getIamToken. then, it is needed to restore ParamsLib after doing getIamToken.
+	So use temporary variable apiParamsLib to store the value of paramsLib before doing getIamToken.
+	*/
+	apiParamsLib := ParamsLib
 	token, err := getIamToken(cliContext.inputParams)
 	if nil != err {
 		return err
 	}
 
-	ParamsLib = paramLib
+	ParamsLib = apiParamsLib
 	anonymousProfile.SetEncryptToken(token)
 	cliContext.profile = &anonymousProfile
 	config.SetCurrentProfile(anonymousProfile)
 	return nil
 }
 
-func setContextProfileFromConfig(cliContext *Context) error {
+func setProfileFromConfig(cliContext *Context) error {
 	/* load current profile according to input */
 	profile, err := getCurrentProfile(cliContext.options)
 	if nil != err {
@@ -1339,11 +1351,11 @@ func (ctx *Context)setProfile() error {
 	/* AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used */
 	anonymousParams := []string {config.ACCESS_KEY, config.PROFILE}
 	if useAnonymousProfile(ctx.authParams, anonymousParams) {
-		err = createAnonymousProfile(ctx)
+		err = createAndSetAnonymousProfile(ctx)
 	} else if useAnonymousProfile(ctx.options, UserAuthentication) {
-		err = createUserProfile(ctx)
+		err = createAndSetUserProfile(ctx)
 	} else {
-		err = setContextProfileFromConfig(ctx)
+		err = setProfileFromConfig(ctx)
 	}
 
 	return err

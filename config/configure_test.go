@@ -68,7 +68,7 @@ func getProfileAndParamMap(profileName string, accessKey string, secretKey strin
 		Project:         "",
 		Language:        "",
 		OutputFormat:    "json",
-		config:          nil,
+		Config:          nil,
 	}
 
 	p.SetEncryptAccessKeyId(p.AccessKeyId)
