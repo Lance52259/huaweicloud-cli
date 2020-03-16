@@ -49,7 +49,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 		}
 
 		paramKey, paramValue := getParamDetail(inputParams[index])
-		if isAuthParam(paramKey) {
+		if isAuthParam(paramKey) || util.IsContainParam(paramKey, UserAuthentication){
 			ctx.authParams = append(ctx.authParams, inputParams[index])
 			continue
 		}

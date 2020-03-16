@@ -1344,15 +1344,17 @@ func setProfileFromConfig(cliContext *Context) error {
 	return nil
 }
 
-/* there are three authentication ways.one is AK/SK input directly, the other is username/password, and the third is configuration profile */
+/*
+  there are three authentication ways.one is AK/SK input directly, the other is username/password,
+  and the third is configuration profile
+*/
 func (ctx *Context)setProfile() error {
 	var err error
 
 	/* AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used */
-	anonymousParams := []string {config.ACCESS_KEY, config.PROFILE}
-	if useAnonymousProfile(ctx.authParams, anonymousParams) {
+	if useAnonymousProfile(ctx.authParams, []string {config.ACCESS_KEY, config.SECRET_KEY}) {
 		err = createAndSetAnonymousProfile(ctx)
-	} else if useAnonymousProfile(ctx.options, UserAuthentication) {
+	} else if useAnonymousProfile(ctx.authParams, UserAuthentication) {
 		err = createAndSetUserProfile(ctx)
 	} else {
 		err = setProfileFromConfig(ctx)
