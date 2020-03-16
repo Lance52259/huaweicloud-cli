@@ -256,6 +256,36 @@ func constructCommand(commandStr []string) (command Command, err error) {
 	return
 }
 
+func isMetaCmdValid(metaCommand []string) bool {
+
+	if meta.MetaCommandArgc != len(metaCommand) {
+		return false
+	}
+
+	option := metaCommand[2]
+	for index := 0; index < len(meta.MetaOption); index++ {
+		if meta.MetaOption[index] == option {
+			return true
+		}
+	}
+
+	return false
+}
+
+func operatorMeta(metaCommand []string)  {
+
+	if !isMetaCmdValid(metaCommand) || util.IsHelp(metaCommand) {
+		MetaCmdHelp()
+		return
+	}
+
+	if "--clear" == metaCommand[2] {
+		meta.ClearMeta()
+	}
+
+	return
+}
+
 func processSingleSystemCommand(singleCmd []string) {
 	var command = singleCmd[1]
 
@@ -265,6 +295,8 @@ func processSingleSystemCommand(singleCmd []string) {
 		checkUpgrade(singleCmd)
 	} else if "history" == command {
 		GetHistoryCommand(singleCmd)
+	} else if "meta" == command {
+		operatorMeta(singleCmd)
 	} else {
 		SystemHelp()
 	}

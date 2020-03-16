@@ -616,6 +616,9 @@ func TestProcessSingleSystemCommand(t *testing.T) {
 
 	cmd = []string{"hcloud", "login", "--help"}
 	processSingleSystemCommand(cmd)
+
+	cmd = []string{"hcloud", "meta", "--help"}
+	processSingleSystemCommand(cmd)
 }
 
 func TestCheckInputParams(t *testing.T) {
