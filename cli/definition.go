@@ -52,18 +52,18 @@ const (
 var OptionsLib = []string{
 	config.REGION,
 	config.PROJECT,
-	"debug",
+	config.DEBUG,
 	config.OUTPUT,
 	config.PROFILE,
-	"help",
+	config.HELP,
 	config.MODE,
-	"jsonInput",
+	config.JSON_INPUT,
 }
 
 var UserAuthentication = []string {
-    "username",
-    "password",
-    "domain",
+    USERNAME,
+    PASSWORD,
+    DOMAIN_NAME,
 }
 
 var (

@@ -20,7 +20,7 @@ type Configuration struct {
 
 func CreateConfiguration() Configuration {
 	return Configuration{
-		Nonce:          generateNonce(),
+		Nonce:          GenerateNonce(),
 		CurrentProfile: DefaultProfile,
 		Profiles: []Profile{
 			CreateProfile(DefaultProfile),
@@ -29,7 +29,7 @@ func CreateConfiguration() Configuration {
 }
 
 //生成随机盐值
-func generateNonce() string {
+func GenerateNonce() string {
 	var letters = []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
 	b := make([]rune, 12)
 	for i := range b {
@@ -40,12 +40,12 @@ func generateNonce() string {
 func (conf *Configuration) getProfile(name string) (Profile, bool) {
 	for _, pf := range conf.Profiles {
 		if pf.ProfileName == name {
-			pf.config = conf
+			pf.Config = conf
 			return pf, true
 		}
 	}
 
-	return Profile{config: conf}, false
+	return Profile{Config: conf}, false
 }
 
 func (conf *Configuration) getProfileIndex(name string) (idx int) {
