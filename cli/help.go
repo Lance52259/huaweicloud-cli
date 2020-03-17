@@ -133,6 +133,7 @@ func SystemHelp() {
 	fmt.Println("System command:")
 	fmt.Println(spaceStr + "configure")
 	fmt.Println(spaceStr + "update")
+	fmt.Println(spaceStr + "meta")
 	fmt.Println(spaceStr + "version")
 	fmt.Println(spaceStr + "history")
 	fmt.Println()
