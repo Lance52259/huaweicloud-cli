@@ -55,6 +55,64 @@ func TestLoadFCache(t *testing.T) {
 	_ = os.Remove(filePath)
 }
 
+func TestLoadEndpointCache(t *testing.T) {
+
+	iamHost := ServiceInfo{
+		Service:        "iam",
+		SupportGlobal:  true,
+		GlobalEndPoint: "iam.myhuaweicloud.com",
+		EndPoint:       endPointInfo{
+			Normal:  normalEndpoint{
+				Region:   []string{"cn-northeast-1"},
+				Endpoint: "myhuaweicloud.com",
+			},
+			Special: []specialEndpoint{
+				{
+					Region:   "ap-southeast-1",
+					Scheme:   "HTTPS",
+					Endpoint: "iam.ap-southeast-1.myhwclouds.com",
+				},
+			},
+		},
+		UpdateTime:     0,
+	}
+
+	hostBytes, err := json.MarshalIndent(iamHost, "", "\t")
+	assert.Nil(t, err)
+
+	filePath := "host.json"
+	err = ioutil.WriteFile(filePath, hostBytes, 0600)
+	assert.Nil(t, err)
+
+	fcType := FC_HOST
+	fCache := NewFileCache(fcType, filePath)
+
+	err = fCache.load()
+	assert.Nil(t, err)
+
+	HostInfo := fCache.data.(ServiceInfo)
+	assert.Equal(t, "iam", HostInfo.Service)
+	assert.Equal(t, true, fCache.isExpired())
+
+	err = fCache.updateTime()
+	assert.Nil(t, err)
+	err = fCache.load()
+	assert.Nil(t, err)
+
+	newHostInfo := fCache.data.(ServiceInfo)
+	assert.Equal(t, "iam", newHostInfo.Service)
+	assert.Equal(t, false, fCache.isExpired())
+
+	_ = os.Remove(filePath)
+}
+
+func TestGetEndpointCache(t *testing.T) {
+
+	SetDefaultPath()
+	_, err := GetEndpointCache("test")
+	assert.NotNil(t, err)
+}
+
 func TestGetServicesOrOperationsFromLocal(t *testing.T) {
 	fileName := "ecs/apis.json"
 

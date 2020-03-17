@@ -5,33 +5,42 @@ import (
 	"testing"
 )
 
-func TestGetEndPoint(t *testing.T) {
+func TestEndpoint(t *testing.T) {
 
-	SetDefaultPath()
-	var service, region, endpoint string
+	serviceInfo := ServiceInfo{
+		Service:        "iam",
+		SupportGlobal:  true,
+		GlobalEndPoint: "iam.myhuaweicloud.com",
+		EndPoint:       endPointInfo{
+			Normal:  normalEndpoint{
+				Region:   []string{"cn-northeast-1"},
+				Endpoint: "myhuaweicloud.com",
+			},
+			Special: []specialEndpoint{
+				{
+					Region:   "ap-southeast-1",
+					Scheme:   "HTTPS",
+					Endpoint: "iam.ap-southeast-1.myhwclouds.com",
+				},
+			},
+		},
+		UpdateTime:     0,
+	}
 
-	service = "iam"
-	region = "cn-south-1"
-	endpoint, _ = GetEndPoint(service, region)
-	assert.Equal(t, endpoint, "iam.cn-south-1.myhuaweicloud.com")
+	ep1, err := serviceInfo.MatchGlobalRegion("iam", GlobalRegion)
+	assert.Nil(t, err)
+	assert.Equal(t, "iam.myhuaweicloud.com", ep1)
 
-	service = "iam"
-	region = "ap-southeast-1"
-	endpoint, _ = GetEndPoint(service, region)
-	assert.Equal(t, endpoint, "iam.ap-southeast-1.myhwclouds.com")
+	ep2 := serviceInfo.MatchNormalRegion("iam", "cn-northeast-1")
+	assert.Equal(t, "iam.cn-northeast-1.myhuaweicloud.com", ep2)
 
-	service = "iam"
-	region = "Global"
-	endpoint, _ = GetEndPoint(service, region)
-	assert.Equal(t, endpoint, "iam.myhuaweicloud.com")
+	ep3 := serviceInfo.MatchSpecialRegion("ap-southeast-1")
+	assert.Equal(t, "iam.ap-southeast-1.myhwclouds.com", ep3)
+}
 
-	service = "cdn"
-	region = "Global"
-	endpoint, _ = GetEndPoint(service, region)
-	assert.Equal(t, endpoint, "cdn.myhuaweicloud.com")
+func TestGetServiceInfo(t *testing.T) {
 
-	service = "ecs"
-	region = "ddddd"
-	endpoint, _ = GetEndPoint(service, region)
-	assert.Equal(t, "", endpoint)
+	_, err := GetServiceInfo()
+	assert.Nil(t, err)
+
 }

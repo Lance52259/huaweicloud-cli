@@ -153,7 +153,7 @@ func (ctx *Context)buildHost(cliRequest *meta.CLIRequest) error {
 	}
 	ctx.region = region
 
-	endpoint, err := meta.GetEndPoint(ctx.command.service, region)
+	endpoint, err := GetEndPoint(ctx.command.service, region)
 	if nil != err {
 		return err
 	}
@@ -423,4 +423,49 @@ func (ctx *Context)constructCLIRequest() (meta.CLIRequest, error) {
 	err = ctx.buildRequest(&cliRequest)
 
 	return cliRequest, err
+}
+
+func GetEndPoint(service, region string) (endpoint string, err error) {
+
+	serviceInfo, err := getServiceEndpoint(service)
+	if nil != err {
+		return "", err
+	}
+
+	/* global region endPoint */
+	endpoint, err = serviceInfo.MatchGlobalRegion(service, region)
+	if nil != err {
+		return "", err
+	}
+
+	if len(endpoint) > 0 {
+		return
+	}
+
+	/* normal region endPoint */
+	endpoint = serviceInfo.MatchNormalRegion(service, region)
+	if len(endpoint) > 0 {
+		return
+	}
+
+	/* special region endPoint */
+	endpoint = serviceInfo.MatchSpecialRegion(region)
+
+	return
+}
+
+func getServiceEndpoint(service string) (meta.ServiceInfo, error) {
+
+	servicesInfo, err := meta.GetServiceInfo()
+	if err != nil {
+		return meta.ServiceInfo{}, err
+	}
+
+	for _, serviceInfo := range servicesInfo.ServiceInfo {
+		if service == serviceInfo.Service {
+			return serviceInfo, nil
+		}
+	}
+
+	return meta.ServiceInfo{}, fmt.Errorf("doesn't support %s servie ", service)
 }

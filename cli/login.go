@@ -110,7 +110,7 @@ func processUserAuth(ctx *Context) (string, error) {
 		return "", fmt.Errorf("no region in param")
 	}
 
-	host, err := meta.GetEndPoint(ctx.command.service, region)
+	host, err := GetEndPoint(ctx.command.service, region)
 	if nil != err {
 		return "", err
 	}
