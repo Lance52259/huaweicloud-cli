@@ -68,7 +68,7 @@ func getProfileAndParamMap(profileName string, accessKey string, secretKey strin
 		Project:         "",
 		Language:        "",
 		OutputFormat:    "json",
-		config:          nil,
+		Config:          nil,
 	}
 
 	p.SetEncryptAccessKeyId(p.AccessKeyId)
@@ -256,4 +256,8 @@ func TestGetAndPrintDefaultValue(t *testing.T) {
 		result := getAndPrintDefaultValue(p, params[index])
 		assert.Equal(t, expect[index], result)
 	}
+}
+
+func TestGenerateNonce(t *testing.T) {
+	assert.NotNil(t, generateNonce())
 }

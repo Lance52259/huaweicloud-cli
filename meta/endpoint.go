@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"hwcloudcli/util"
 	"io/ioutil"
-	"os"
 )
 
 type normalEndpoint struct {
@@ -98,16 +97,4 @@ func (s ServiceInfo) MatchSpecialRegion(region string) (endpoint string) {
 	}
 
 	return
-}
-
-func GetEndpointCache(service string) (*FileCache, error) {
-
-	endpointPath := GetTemplateMetaPath() + service + string(os.PathSeparator) + EndpointFile
-	endpointCache := NewFileCache(FC_HOST, endpointPath)
-	err := endpointCache.load()
-	if nil != err {
-		return nil, err
-	}
-
-	return endpointCache, nil
 }

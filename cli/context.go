@@ -49,7 +49,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 		}
 
 		paramKey, paramValue := getParamDetail(inputParams[index])
-		if isAuthParam(paramKey) {
+		if isAuthParam(paramKey) || util.IsContainParam(paramKey, UserAuthentication){
 			ctx.authParams = append(ctx.authParams, inputParams[index])
 			continue
 		}
@@ -89,12 +89,11 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 	return
 }
 
-func (ctx *Context)useAnonymousProfile() bool {
+func useAnonymousProfile(inputParam, targetParam []string) bool {
 
-	for index := 0; index < len(ctx.authParams); index++ {
-		authParam := ctx.authParams[index]
-		paramKey, _ := getParamDetail(authParam)
-		if config.ACCESS_KEY == paramKey || config.SECRET_KEY == paramKey{
+	for index := 0; index < len(inputParam); index++ {
+		paramKey, _ := getParamDetail(inputParam[index])
+		if util.IsContainParam(paramKey, targetParam) {
 			return true
 		}
 	}
@@ -124,17 +123,7 @@ func (ctx *Context)getAnonymousAKSK() (string, string) {
 
 func (ctx *Context)getRegion() (string, error) {
 
-	var region string
-
-	/* find option */
-	for index := 0; index < len(ctx.options); index++ {
-		option := ctx.options[index]
-		optionKey, optionValue := getParamDetail(option)
-		if "region" == optionKey {
-			region = optionValue
-			break
-		}
-	}
+	region := getValueFromOptions(config.REGION, ctx.options)
 
 	/* only support global endpoint */
 	if isNormalGlobalService(ctx.command.service) {
@@ -193,6 +182,16 @@ func (ctx *Context)buildHost(cliRequest *meta.CLIRequest) error {
 	return nil
 }
 
+func getValueFromOptions(targetKey string, options []string) string {
+	for index := 0; index < len(options); index++ {
+		key, value := getParamDetail(options[index])
+		if key == targetKey {
+			return value
+		}
+	}
+	return ""
+}
+
 func (ctx *Context)buildPath(cliRequest *meta.CLIRequest) error {
 
 	/* nothing to do */
@@ -211,10 +210,15 @@ func (ctx *Context)buildPath(cliRequest *meta.CLIRequest) error {
 
 	/* find profile */
 	if strings.Contains(cliRequest.Path, "{{project_id}}") && (0 == len(templateCtx[PROJECT_ID])) {
-		project = ctx.profile.GetProject()
-		templateCtx[PROJECT_ID] = project
-		if 0 == len(project) {
-			return fmt.Errorf("invalid project_id")
+		project = getValueFromOptions(config.PROJECT, ctx.options)
+		if 0 != len(project) {
+			templateCtx[PROJECT_ID] = project
+		} else {
+			project = ctx.profile.GetProject()
+			templateCtx[PROJECT_ID] = project
+			if 0 == len(project) {
+				return fmt.Errorf("invalid project_id")
+			}
 		}
 	}
 
@@ -370,12 +374,9 @@ func (ctx *Context)getAuthMode() meta.AuthMode {
 	}
 
 	/* input first */
-	for index := 0; index < len(ctx.options); index++ {
-		option := ctx.options[index]
-		optionKey, optionValue := getParamDetail(option)
-		if "mode" == optionKey {
-			return meta.AuthMode(optionValue)
-		}
+	optionValue := getValueFromOptions(config.MODE, ctx.options)
+	if 0 != len(optionValue) {
+		return meta.AuthMode(optionValue)
 	}
 
 	/* profile next */

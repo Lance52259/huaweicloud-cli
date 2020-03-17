@@ -7,25 +7,24 @@ import (
 	"hwcloudcli/util"
 )
 
-
 type Profile struct {
-	ProfileName     string             `json:"name"`
-	AuthMode        meta.AuthMode      `json:"mode"`
-	AccessKeyId     string             `json:"accessKeyId"`
-	SecretAccessKey string             `json:"secretAccessKey"`
-	StsToken        string             `json:"stsToken"`
-	XAuthToken      string             `json:"xAuthToken"`
-	ExpiresAt       string             `json:"expiresAt"`
-	Region          string             `json:"region"`
-	Project         string             `json:"project"`
-	Language        string             `json:"language"`
-	OutputFormat    string             `json:"output"`
+	ProfileName     string        `json:"name"`
+	AuthMode        meta.AuthMode `json:"mode"`
+	AccessKeyId     string        `json:"accessKeyId"`
+	SecretAccessKey string        `json:"secretAccessKey"`
+	StsToken        string        `json:"stsToken"`
+	XAuthToken      string        `json:"xAuthToken"`
+	ExpiresAt       string        `json:"expiresAt"`
+	Region          string        `json:"region"`
+	Project         string        `json:"project"`
+	Language        string        `json:"language"`
+	OutputFormat    string        `json:"output"`
 
-	config          *Configuration      /* all profile set */
+	Config *Configuration /* all profile set */
 }
 
-func CreateProfile (profileName string) Profile {
-	return Profile {
+func CreateProfile(profileName string) Profile {
+	return Profile{
 		ProfileName:  profileName,
 		AuthMode:     meta.AKSK,
 		Language:     "cn",
@@ -55,13 +54,13 @@ func (p Profile) ShowJson() {
 
 func (p Profile) GetEncryptToken() string {
 
-	plainText, _:= util.AesDecrypt(util.Base64Decode(p.XAuthToken), util.GCM)
+	plainText, _ := util.AesDecrypt(util.Base64Decode(p.XAuthToken), util.GCM, p.Config.Nonce)
 	return string(plainText)
 }
 
-func (p *Profile) setEncryptToken(token string) {
+func (p *Profile) SetEncryptToken(token string) {
 
-	cryptData, _:= util.AesEncrypt([]byte(token), util.GCM)
+	cryptData, _ := util.AesEncrypt([]byte(token), util.GCM, p.Config.Nonce)
 	p.XAuthToken = util.Base64Encode(cryptData)
 }
 
@@ -70,12 +69,12 @@ func (p *Profile) setExpiredTime(expiredTime string) {
 }
 
 func (p *Profile) SetProject(projectId string) {
-	cryptData, _:= util.AesEncrypt([]byte(projectId), util.GCM)
+	cryptData, _ := util.AesEncrypt([]byte(projectId), util.GCM, p.Config.Nonce)
 	p.Project = util.Base64Encode(cryptData)
 }
 
 func (p *Profile) GetProject() string {
-	plainText, _:= util.AesDecrypt(util.Base64Decode(p.Project), util.GCM)
+	plainText, _ := util.AesDecrypt(util.Base64Decode(p.Project), util.GCM, p.Config.Nonce)
 	return string(plainText)
 }
 
@@ -93,36 +92,36 @@ func (p *Profile) setOutputFormat(output string) {
 
 func (p *Profile) setEncryptStsToken(stsToken string) {
 
-	cryptData, _:= util.AesEncrypt([]byte(stsToken), util.GCM)
+	cryptData, _ := util.AesEncrypt([]byte(stsToken), util.GCM, p.Config.Nonce)
 	p.StsToken = util.Base64Encode(cryptData)
 }
 
 func (p Profile) GetEncryptStsToken() string {
 
-	plainText, _:= util.AesDecrypt(util.Base64Decode(p.StsToken), util.GCM)
+	plainText, _ := util.AesDecrypt(util.Base64Decode(p.StsToken), util.GCM, p.Config.Nonce)
 	return string(plainText)
 }
 
 func (p Profile) GetEncryptAccessKeyId() string {
 
-	plainText, _:= util.AesDecrypt(util.Base64Decode(p.AccessKeyId), util.GCM)
+	plainText, _ := util.AesDecrypt(util.Base64Decode(p.AccessKeyId), util.GCM, p.Config.Nonce)
 	return string(plainText)
 }
 
 func (p *Profile) SetEncryptAccessKeyId(AccessKeyId string) {
 
-	cryptData, _:= util.AesEncrypt([]byte(AccessKeyId), util.GCM)
+	cryptData, _ := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.Config.Nonce)
 	p.AccessKeyId = util.Base64Encode(cryptData)
 }
 
-func (p Profile) GetEncryptSecretAccessKey() string {
+func (p *Profile) GetEncryptSecretAccessKey() string {
 
-	plainText, _:= util.AesDecrypt(util.Base64Decode(p.SecretAccessKey), util.GCM)
+	plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecretAccessKey), util.GCM, p.Config.Nonce)
 	return string(plainText)
 }
 
 func (p *Profile) SetEncryptSecretAccessKey(SecretAccessKey string) {
-	cryptData, _:= util.AesEncrypt([]byte(SecretAccessKey), util.GCM)
+	cryptData, _ := util.AesEncrypt([]byte(SecretAccessKey), util.GCM, p.Config.Nonce)
 	p.SecretAccessKey = util.Base64Encode(cryptData)
 }
 
@@ -135,10 +134,6 @@ func (p Profile) IsAKSKValid() bool {
 }
 
 func (p Profile) IsValid() error {
-
-	if 0 == len(p.Region) {
-		return fmt.Errorf("region can't be empty")
-	}
 
 	if 0 == len(p.AuthMode) {
 		return fmt.Errorf("profile %s is invalid, run `hcloud configure show --profile=%s` check it", p.ProfileName, p.ProfileName)

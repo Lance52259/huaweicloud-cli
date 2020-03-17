@@ -186,3 +186,14 @@ func TestWriteFileWithLock(t *testing.T) {
 
 	os.Remove(path)
 }
+
+func TestIsContainParam(t *testing.T) {
+	operation := "region"
+	param := []string {"region", "project"}
+	result := IsContainParam(operation, param)
+	assert.Equal(t, true, result)
+
+	operation = "create"
+	result = IsContainParam(operation, param)
+	assert.Equal(t, false, result)
+}

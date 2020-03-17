@@ -4,51 +4,17 @@ import (
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
+	"hwcloudcli/util"
 	"net/http"
-	"runtime"
 	"strings"
-	"time"
 )
 
 const (
 	SCOPE_DOMAIN = "scope_domain"
+	USERNAME = "username"
+	PASSWORD = "password"
+	DOMAIN_NAME = "domain"
 )
-
-var loginParam = []meta.InnerParam {
-	{ParamName: "username", Required: true, ParamType: "string", Usage: "user name"},
-    {ParamName: "password", Required: true, ParamType: "string", Usage: "user password"},
-    {ParamName: "domain", Required: true, ParamType: "string", Usage: "domain id"},
-    {ParamName: "region", Required: true, ParamType: "string", Usage: "region id"},
-    {ParamName: config.PROJECT, Required: false, ParamType: "string", Usage: "project id"},
-}
-
-func isTokenExpired(s string) bool {
-	if 0 != len(s) {
-		t, err := time.Parse(time.RFC3339, s)
-		if err == nil && t.After(time.Now()) {
-			return false
-		}
-	}
-
-	return true
-}
-
-func loginHelp(operation string) {
-	config.ShowCliInfo()
-	fmt.Println(config.OPERATION)
-	fmt.Println(config.SpaceStr + operation)
-	fmt.Println()
-
-	fmt.Println(config.DESCRIPTION)
-	fmt.Println(config.SpaceStr + "Use for user login.")
-	fmt.Println()
-
-	fmt.Println(config.PARAMS)
-	param := loginParam
-	for index :=0; index < len(param); index ++ {
-		fmt.Println(config.SpaceStr + getParamHelpInfo(param[index]))
-	}
-}
 
 func isContainProject(command []string) bool {
     inputSlice := command[2:]
@@ -67,62 +33,34 @@ func getParamByFormat(key string, value string) string {
 	return config.ParamPrefix + key + "=" + value
 }
 
-func buildLoginKeyMap(paramMap map[string]string) {
+func buildUserAuthMap(paramMap map[string]string) {
 
-	paramMap["username"] = "auth.identity.password.user.name"
-	paramMap["password"] = "auth.identity.password.user.password"
-	paramMap["domain"] = "auth.identity.password.user.domain.name"
+	paramMap[USERNAME] = "auth.identity.password.user.name"
+	paramMap[PASSWORD] = "auth.identity.password.user.password"
+	paramMap[DOMAIN_NAME] = "auth.identity.password.user.domain.name"
 	paramMap[SCOPE_DOMAIN] = "auth.scope.domain.name"
-	paramMap["region"] = "region"
+	paramMap[config.REGION] = config.REGION
 	paramMap[config.PROJECT] = "auth.scope.project.id"
 }
 
 func isDomainToken(isProject bool, key string, paramMap map[string]string) bool {
 
-	return !isProject && "domain" == key && !config.IsKeyEmpty(paramMap, SCOPE_DOMAIN)
+	return !isProject && DOMAIN_NAME == key && !config.IsKeyEmpty(paramMap, SCOPE_DOMAIN)
 }
 
-func checkLoginParam(key string, paramMap map[string]string) error {
-	if 0 == len(key) {
-		return fmt.Errorf("param error")
-	}
-
-	param := loginParam
-	isValidKey := false
-	for index := 0; index < len(param); index++ {
-		if key == param[index].ParamName {
-			isValidKey = true
-			break
-		}
-	}
-
-	if !isValidKey {
-		return fmt.Errorf(key + " is invalid param")
-	}
-
-	if config.IsKeyEmpty(paramMap, key) {
-		return fmt.Errorf(key + " must input")
-	}
-
-	return nil
-}
-
-func replaceParam(input []string, paramSlice []string) ([]string, error){
+func replaceParam(inputSlice []string, paramSlice []string) ([]string, error){
 	paramMap := make(map[string]string)
-	inputSlice := input[2:]
 
+	buildUserAuthMap(paramMap)
+	isProject := isContainProject(inputSlice)
 
-	buildLoginKeyMap(paramMap)
-	isProject := isContainProject(input)
+	userAuthParam := append(UserAuthentication, config.REGION)
+	userAuthParam = append(userAuthParam, config.PROJECT)
 	for index := 0; index < len(inputSlice); index++ {
 		key, value := getParamDetail(inputSlice[index])
-		if config.PROFILE == key {
-			paramSlice = append(paramSlice, inputSlice[index])
+
+		if !util.IsContainParam(key, userAuthParam) {
 			continue
-		}
-		err := checkLoginParam(key, paramMap)
-		if nil != err {
-			return nil, err
 		}
 
 		paramSlice = append(paramSlice, getParamByFormat(paramMap[key],value))
@@ -134,15 +72,15 @@ func replaceParam(input []string, paramSlice []string) ([]string, error){
 	return paramSlice, nil
 }
 
-func buildLoginParam(input []string) []string {
+func getUserAuthParam(input []string) []string {
 	var paramSlice []string
 	var err error
 	equation := "="
 
-	paramSlice = append(paramSlice, input[0])
+	paramSlice = append(paramSlice, "hcloud")
 	paramSlice = append(paramSlice, "iam")
 	paramSlice = append(paramSlice, "CreateUserToken")
-	str := config.ParamPrefix + "auth.identity.methods" + equation + "password"
+	str := config.ParamPrefix + "auth.identity.methods" + equation + PASSWORD
 	paramSlice = append(paramSlice, str)
 	paramSlice, err = replaceParam(input, paramSlice)
 	if nil != err {
@@ -153,119 +91,90 @@ func buildLoginParam(input []string) []string {
 	return paramSlice
 }
 
-func makeLoginRequest(ctx *Context) (*http.Request, string, error) {
+func getToken(response *http.Response) (string, error) {
+	if isSuccess(response.StatusCode) && response.Header[config.X_SUBJECT_TOKEN] != nil {
+		return response.Header[config.X_SUBJECT_TOKEN][0], nil
+	}
 
+	return "", fmt.Errorf("do user Authentication failed")
+}
+
+func processUserAuth(ctx *Context) (string, error) {
 	/* construct api request */
-	cliRequest, err := ctx.constructCLIRequest()
+	var cliRequest meta.CLIRequest
+
+	cliRequest = ctx.command.definition.Request
+
+	region := getValueFromOptions(config.REGION, ctx.inputParams)
+	if 0 == len(region) {
+		return "", fmt.Errorf("no region in param")
+	}
+
+	host, err := GetEndPoint(ctx.command.service, region)
 	if nil != err {
-		fmt.Println(err)
-		return nil, "",  err
+		return "", err
+	}
+	cliRequest.Host = host
+
+	err = ctx.buildPath(&cliRequest)
+	if nil != err {
+		return "", err
+	}
+
+	err = ctx.buildRequestBody(&cliRequest)
+	if nil != err {
+		return "", err
 	}
 
 	body, err := formatRequestData(cliRequest.Body)
 	if nil != err {
-		return nil, "", err
+		return "", err
 	}
 
-	url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, cliRequest.Query)
-	request, err := http.NewRequest(strings.ToUpper(cliRequest.Method), url, body)
+	url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, "")
+	response, err := http.Post(url, "application/json", body)
 	if nil != err {
-		return nil, "", err
+		return "", err
 	}
 
-	request.Header.Add("User-Agent", fmt.Sprintf("HCloud/1.0 ( %s, %s )", runtime.GOOS, runtime.GOARCH))
-	if 0 == len(cliRequest.ContentType) {
-		request.Header.Add("content-type", "application/json")
-	} else {
-		request.Header.Add("content-type", cliRequest.ContentType)
-	}
-	buildHeader(cliRequest.Headers, func(headerParam string) {
-		itemKey, itemValue := getParamDetail(headerParam)
-		request.Header.Add(itemKey, itemValue)
-	})
-
-	return request, url, nil
+	return getToken(response)
 }
 
-func getLoginTemplate(commandStr []string) (command Command, err error) {
-	/* construct command */
+func parseUserAuthCommand(ctx *Context, commandStr []string) (err error) {
+	var command Command
 	command.service = commandStr[1]
 	command.operation = commandStr[2]
+
 	command.defFile = getDefFileName(command.service, command.operation)
-	if command.definition, err = getProductTemplate(command.defFile); nil != err {
-		return
+	command.definition, err = getProductTemplate(command.defFile)
+	if nil != err {
+		return err
 	}
 
-	/* get params lib from template */
 	ParamsLib = getParamsLib(command.definition)
-
-	return
-}
-
-func processLogin(commandStr []string, ctx *Context) (*http.Response, error) {
-
-	command, err := getLoginTemplate(commandStr)
-	if nil != err {
-		return nil, err
-	}
-
 	ctx.command = &command
-	err = ctx.transformInputParams(commandStr[3:])
-	if nil != err {
-		ctx.command.help()
-		return nil, err
-	}
+	ctx.inputParams = commandStr[3:]
 
-	configuration, err := config.LoadConfiguration()
-	if nil != err {
-		return nil, err
-	}
-
-	profile, err := config.GetProfile(configuration.CurrentProfile)
-	if nil != err {
-		return nil, err
-	}
-	ctx.profile = &profile
-
-    request, url, err := makeLoginRequest(ctx)
-    if nil != err {
-    	return nil, err
-	}
-
-	/* invoke restful api */
-	response, err := sendRequest(url, request)
-	if err != nil {
-		return nil, err
-	}
-
-	return response, nil
+	return ctx.transformInputParams(ctx.inputParams)
 }
 
-func login(singleCmd []string) {
-	if IsHelp(singleCmd) || 3 > len(singleCmd) {
-		loginHelp(singleCmd[1])
-		return
-	}
+func getIamToken(singleCmd []string) (string, error) {
 
-	paramSlice := buildLoginParam(singleCmd)
+	paramSlice := getUserAuthParam(singleCmd)
 	if nil == paramSlice {
-		return
+		return "", fmt.Errorf("")
 	}
 
 	var ctx = &Context{}
-	response, err := processLogin(paramSlice, ctx)
+	err := parseUserAuthCommand(ctx, paramSlice)
 	if nil != err {
-		fmt.Println(err)
-		return
+		return "", err
 	}
 
-	if isSuccess(response.StatusCode) {
-		ctx.command.commandType = SYSTEM
-		iamSaveToken(response, ctx)
-		return
-	} else {
-		fmt.Println("login failed")
-		fmt.Println(response)
-		return
+	token, err := processUserAuth(ctx)
+	if nil != err {
+		return "", err
 	}
+
+	return token, nil
 }

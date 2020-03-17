@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"hwcloudcli/config"
 	"hwcloudcli/meta"
 )
 
@@ -49,14 +50,20 @@ const (
 )
 
 var OptionsLib = []string{
-	"region",
-	"project",
-	"debug",
-	"output",
-	"profile",
-	"help",
-	"mode",
-	"jsonInput",
+	config.REGION,
+	config.PROJECT,
+	config.DEBUG,
+	config.OUTPUT,
+	config.PROFILE,
+	config.HELP,
+	config.MODE,
+	config.JSON_INPUT,
+}
+
+var UserAuthentication = []string {
+    USERNAME,
+    PASSWORD,
+    DOMAIN_NAME,
 }
 
 var (

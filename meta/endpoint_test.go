@@ -37,10 +37,3 @@ func TestEndpoint(t *testing.T) {
 	ep3 := serviceInfo.MatchSpecialRegion("ap-southeast-1")
 	assert.Equal(t, "iam.ap-southeast-1.myhwclouds.com", ep3)
 }
-
-func TestGetEndpointCache(t *testing.T) {
-
-	SetDefaultPath()
-	_, err := GetEndpointCache("test")
-	assert.NotNil(t, err)
-}

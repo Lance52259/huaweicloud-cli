@@ -54,3 +54,10 @@ func TestLoadFCache(t *testing.T) {
 
 	_ = os.Remove(filePath)
 }
+
+func TestGetEndpointCache(t *testing.T) {
+
+	SetDefaultPath()
+	_, err := GetEndpointCache("test")
+	assert.NotNil(t, err)
+}

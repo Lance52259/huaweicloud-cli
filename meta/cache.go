@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"gopkg.in/yaml.v2"
 	"hwcloudcli/util"
+	"os"
 	"time"
 )
 
@@ -60,7 +61,7 @@ func (fc *FileCache) load() error {
 
 		fc.data = tempApi
 		fc.expireTime = tempApi.UpdateTime
-	} else if FC_HOST == fc.FcType {
+	} else if FC_HOST == fc.fcType {
 		tempHost := ServiceInfo{}
 		err := json.Unmarshal(dataByte, &tempHost)
 		if nil != err {
@@ -103,7 +104,7 @@ func (fc *FileCache) updateTime() error {
 				return fmt.Errorf("udpate template cache time failed")
 			}
 		}
-	} else if FC_HOST == fc.FcType {
+	} else if FC_HOST == fc.fcType {
 		if tempHost, ok := fc.data.(ServiceInfo); ok {
 			tempHost.UpdateTime = time.Now().Unix()
 			dataByte, err = json.MarshalIndent(&tempHost, "", "\t")
@@ -140,4 +141,16 @@ func (fc *FileCache) isExpired() bool {
 	}
 
 	return true
+}
+
+func GetEndpointCache(service string) (*FileCache, error) {
+
+	endpointPath := GetTemplateMetaPath() + service + string(os.PathSeparator) + EndpointFile
+	endpointCache := NewFileCache(FC_HOST, endpointPath)
+	err := endpointCache.load()
+	if nil != err {
+		return nil, err
+	}
+
+	return endpointCache, nil
 }
