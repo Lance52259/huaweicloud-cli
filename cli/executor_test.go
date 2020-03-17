@@ -109,11 +109,11 @@ func TestCheckServiceCommand(t *testing.T) {
 
 	serviceCmd = []string{"hcloud", "ecs", "--help"}
 	err = checkServiceCommand(serviceCmd)
-	assert.Nil(t, err)
+	assert.NotNil(t, err)
 
 	serviceCmd = []string{"hcloud", "ecs", "BindServerVirtualIp"}
 	err = checkServiceCommand(serviceCmd)
-	assert.Nil(t, err)
+	assert.NotNil(t, err)
 
 	serviceCmd = []string{"hcloud", "ecs", "--output=json"}
 	err = checkServiceCommand(serviceCmd)
@@ -509,39 +509,58 @@ func TestBuildBody(t *testing.T) {
 }
 
 func TestDoConfigureCmd(t *testing.T) {
-	targetProfile := config.Profile{ProfileName:"test", AuthMode:"AKSK", AccessKeyId:"z7/vK9Pb5i4WlBjhUERi6qM=", SecretAccessKey:"zK5wtib5NS0nIMKZnSE/Pz0=", OutputFormat: "json"}
+	targetProfile := config.Profile{ProfileName:"test", AuthMode:"AKSK", AccessKeyId:"1", SecretAccessKey:"2", OutputFormat: "json"}
 	cmd := []string{"hcloud", "configure", "set", "--profile=test", "--access-key=1", "--secret-key=2"}
 	doConfigureCmd(cmd)
 
 	profile, err := getCurrentProfile(nil)
 	assert.Nil(t, err)
+
+	conf, err := config.LoadConfiguration()
+	assert.Nil(t, err)
+
+	targetProfile.SetConfiguration(&conf)
+	targetProfile.SetEncryptAccessKeyId(targetProfile.AccessKeyId)
+	targetProfile.SetEncryptSecretAccessKey(targetProfile.SecretAccessKey)
+	targetProfile.SetConfiguration(nil)
+	profile.SetConfiguration(nil)
 	assert.Equal(t, targetProfile, profile)
 
 	param := []string{"--profile=test"}
 	profile, err = getCurrentProfile(param)
 	assert.Nil(t, err)
+	profile.SetConfiguration(nil)
 	assert.Equal(t, targetProfile, profile)
 
 	cmd = []string{"hcloud", "configure", "delete", "--profile=test"}
 	doConfigureCmd(cmd)
 	profile, err = getCurrentProfile(param)
 	assert.Equal(t, "unkown profile test", err.Error())
+
+	profile.SetConfiguration(nil)
 	assert.Equal(t, config.Profile{}, profile)
 
 
-	targetProfile = config.Profile{ProfileName:"test", AuthMode:"token", XAuthToken:"z7/vK9Pb5i4WlBjhUERi6qM=", OutputFormat: "json"}
+	targetProfile = config.Profile{ProfileName:"test", AuthMode:"token", XAuthToken:"1", OutputFormat: "json"}
 	cmd = []string{"hcloud", "configure", "set", "--profile=test", "--X-Auth-Token=1"}
 	doConfigureCmd(cmd)
 
 	param = []string{"--profile=test"}
 	profile, err = getCurrentProfile(param)
 	assert.Nil(t, err)
+	targetProfile.SetConfiguration(&conf)
+    targetProfile.SetEncryptToken(targetProfile.XAuthToken)
+	targetProfile.SetConfiguration(nil)
+	profile.SetConfiguration(nil)
 	assert.Equal(t, targetProfile, profile)
 
 	cmd = []string{"hcloud", "configure", "delete", "--profile=test"}
 	doConfigureCmd(cmd)
 	profile, err = getCurrentProfile(param)
 	assert.Equal(t, "unkown profile test", err.Error())
+	profile.SetConfiguration(nil)
+	fmt.Println("haha")
+	fmt.Println(profile)
 	assert.Equal(t, config.Profile{}, profile)
 
 	cmd = []string{"hcloud", "configure", "init", "--help"}
@@ -668,21 +687,24 @@ func TestCreateAnonymousProfile(t *testing.T) {
     cliContext.authParams = authParam
 
 
-    err := createAnonymousProfile(cliContext)
+    err := createAndSetAnonymousProfile(cliContext)
     assert.NotNil(t, err)
 
     expectProfile := &config.Profile{
 		AuthMode:     meta.AKSK,
 		Language:     "cn",
 		OutputFormat: "raw",
+		AccessKeyId: "x",
+		SecretAccessKey: "xxx",
 	}
-	expectProfile.SetEncryptAccessKeyId("x")
-    expectProfile.SetEncryptSecretAccessKey("xxx")
+
 
     cliContext.options = []string{}
-    err = createAnonymousProfile(cliContext)
+    err = createAndSetAnonymousProfile(cliContext)
     assert.Nil(t, err)
-    assert.Equal(t, expectProfile, cliContext.profile)
+    assert.Equal(t, expectProfile.AuthMode, cliContext.profile.AuthMode)
+	assert.Equal(t, expectProfile.Language, cliContext.profile.Language)
+	assert.Equal(t, expectProfile.OutputFormat, cliContext.profile.OutputFormat)
 }
 
 func TestCreateUserProfile(t *testing.T) {
@@ -690,7 +712,6 @@ func TestCreateUserProfile(t *testing.T) {
 	intputParam := []string{"hcloud", "ecs", "--offset=1", "--domain=xxx", "--username=x", "--password=xx", "--region=x", "--project=xxx"}
 	cliContext.inputParams = intputParam
 
-	err := createUserProfile(cliContext)
-	fmt.Println(err)
+	err := createAndSetUserProfile(cliContext)
 	assert.NotNil(t, err)
 }

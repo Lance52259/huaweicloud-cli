@@ -137,12 +137,15 @@ func getOperationsFromRemote(fileName string, service string) ([]string, error) 
 }
 
 func parseServices(resultMap map[string]interface{}, services []string) []string {
-	if services, ok := resultMap["products"].([]interface{}); ok {
-		for index := 0; index < len(services); index++ {
-			if serviceMap, ok := services[index].(map[string]interface{}); ok {
-				if serviceName, ok := serviceMap["productshort"].(string); ok {
-					services = append(services, strings.ToLower(serviceName))
-				}
+	serviceArr, ok := resultMap["products"].([]interface{})
+	if !ok {
+		return nil
+	}
+
+	for index := 0; index < len(serviceArr); index++ {
+		if serviceMap, ok := serviceArr[index].(map[string]interface{}); ok {
+			if serviceName, isExist := serviceMap["productshort"].(string); isExist {
+				services = append(services, strings.ToLower(serviceName))
 			}
 		}
 	}

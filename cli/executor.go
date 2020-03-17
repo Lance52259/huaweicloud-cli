@@ -114,6 +114,7 @@ func isNoValueParam(input string) bool {
 
 func isAuthParam(input string) bool {
 	authParam := []string{"access-key", "secret-key"}
+	authParam = append(authParam, UserAuthentication...)
 	return util.IsContainParam(input, authParam)
 }
 
@@ -1276,8 +1277,8 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
 		AuthMode:     meta.AKSK,
 		Language:     "cn",
 		OutputFormat: "raw",
-		Config:       &config.Configuration{Nonce: config.GenerateNonce()},
 	}
+	anonymousProfile.SetConfiguration(&config.Configuration{Nonce: config.GenerateNonce()})
 
 	ak, sk := cliContext.getAnonymousAKSK()
 	anonymousProfile.SetEncryptAccessKeyId(ak)
@@ -1294,13 +1295,12 @@ func createAndSetUserProfile(cliContext *Context) error {
 		return  fmt.Errorf("--profile cannot be used, when input ak/sk ")
 	}
 
-	conf := &config.Configuration{Nonce: config.GenerateNonce()}
 	anonymousProfile := config.Profile{
 		AuthMode:     meta.XAuthToken,
 		Language:     "cn",
 		OutputFormat: "raw",
-		Config:       conf,
 	}
+	anonymousProfile.SetConfiguration(&config.Configuration{Nonce: config.GenerateNonce()})
 
 	/*
 	ParamsLib is a global variable and it will be changed when doing getIamToken. then, it is needed to restore ParamsLib after doing getIamToken.
@@ -1344,9 +1344,9 @@ func (ctx *Context)setProfile() error {
 	var err error
 
 	/* AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used */
-	if useAnonymousProfile(ctx.authParams, []string {config.ACCESS_KEY, config.SECRET_KEY}) {
+	if ctx.useAnonymousProfile([]string {config.ACCESS_KEY, config.SECRET_KEY}) {
 		err = createAndSetAnonymousProfile(ctx)
-	} else if useAnonymousProfile(ctx.authParams, UserAuthentication) {
+	} else if ctx.useAnonymousProfile(UserAuthentication) {
 		err = createAndSetUserProfile(ctx)
 	} else {
 		err = setProfileFromConfig(ctx)

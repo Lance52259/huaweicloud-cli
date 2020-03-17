@@ -2,6 +2,7 @@ package config
 
 import (
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/util"
 	"testing"
 )
 
@@ -15,6 +16,7 @@ func TestCreateConfiguration(t *testing.T) {
 	}
 
 	config := CreateConfiguration()
+	configuration.Nonce = config.Nonce
 	assert.Equal(t, config, configuration)
 
 
@@ -24,7 +26,7 @@ func TestCreateConfiguration(t *testing.T) {
 func TestGetConfiguration(t *testing.T) {
 	config, err := getConfiguration()
 	assert.NotNilf(t, err, "error message %s", err)
-	assert.Equal(t, config, Configuration{})
+	assert.Equal(t, Configuration{}, config)
 }
 
 func TestConfiguration_getProfile(t *testing.T) {
@@ -41,13 +43,14 @@ func TestConfiguration_getProfile(t *testing.T) {
 		},
 	}
 
+	defaultProfile.config = configuration
 	p, bool := configuration.getProfile(profileName)
-	assert.Equal(t, bool, true)
-	assert.Equal(t, p, defaultProfile)
+	assert.True(t, bool)
+	assert.Equal(t, defaultProfile, p)
 
 	p, bool = configuration.getProfile("test")
-	assert.Equal(t, bool, false)
-	assert.Equal(t, p, Profile{})
+	assert.False(t, bool)
+	assert.Equal(t, p, Profile{config:configuration})
 }
 
 func getProfileAndParamMap(profileName string, accessKey string, secretKey string) (Profile, map[string]string) {
@@ -61,18 +64,8 @@ func getProfileAndParamMap(profileName string, accessKey string, secretKey strin
 		AuthMode:        "AKSK",
 		AccessKeyId:     accessKey,
 		SecretAccessKey: secretKey,
-		StsToken:        "",
-		XAuthToken:      "",
-		ExpiresAt:       "",
-		Region:          "",
-		Project:         "",
-		Language:        "",
 		OutputFormat:    "json",
-		Config:          nil,
 	}
-
-	p.SetEncryptAccessKeyId(p.AccessKeyId)
-	p.SetEncryptSecretAccessKey(p.SecretAccessKey)
 
 	return p, paramMap
 }
@@ -98,20 +91,27 @@ func TestNormalInit(t *testing.T) {
 	profileName := "default"
 	accessKey := "1"
 	secretKey := "2"
-	defaultProfile, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
-	configuration := getConfigurationWithProfile(profileName, defaultProfile)
+	p, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
+	configuration := getConfigurationWithProfile(profileName, p)
 
 
 	/* 初始化一个含有default profile的configuration */
 	NormalInit(paramMap)
 
 	config, err := getConfiguration()
-	assert.Equal(t, err, nil)
-	assert.Equal(t, config, configuration)
+	assert.Nil(t, err)
+	configuration.Nonce = config.Nonce
+	cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.Nonce)
+	p.AccessKeyId = util.Base64Encode(cryptData)
+	cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.Nonce)
+	p.SecretAccessKey = util.Base64Encode(cryptData)
+	configuration.modifyProfile(p)
+	assert.Equal(t, configuration, config)
 
-	p, bool := configuration.getProfile(profileName)
-	assert.Equal(t, bool, true)
-	assert.Equal(t, p, defaultProfile)
+	pf, bool := config.getProfile(profileName)
+	assert.True(t, bool)
+	pf.SetConfiguration(nil)
+	assert.Equal(t, p, pf)
 
 
 	deleteConfiguration()
@@ -121,15 +121,21 @@ func TestSet(t *testing.T) {
 	profileName := "default"
 	accessKey := "1"
 	secretKey := "2"
-	defaultProfile, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
-	configuration := getConfigurationWithProfile(profileName, defaultProfile)
+	p, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
+	configuration := getConfigurationWithProfile(profileName, p)
 
 	/* 创建一个含有default profile的configuration */
 	err := Set(paramMap)
-	assert.Equal(t, err, nil)
+	assert.Nil(t, err)
 	config, err := getConfiguration()
-	assert.Equal(t, err, nil)
-	assert.Equal(t, config, configuration)
+	assert.Nil(t, err)
+	configuration.Nonce = config.Nonce
+	cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.Nonce)
+	p.AccessKeyId = util.Base64Encode(cryptData)
+	cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.Nonce)
+	p.SecretAccessKey = util.Base64Encode(cryptData)
+	configuration.modifyProfile(p)
+	assert.Equal(t, configuration, config)
 
 
 	/* 新增一个test profile */
@@ -138,16 +144,22 @@ func TestSet(t *testing.T) {
 	configuration = Configuration {
 		CurrentProfile: "test",
 		Profiles:      []Profile {
-			defaultProfile,
+			p,
 			testProfile,
 		},
 	}
 
 	err = Set(paramMap)
-	assert.Equal(t, err, nil)
+	assert.Nil(t, err)
 	config, err = getConfiguration()
-	assert.Equal(t, err, nil)
-	assert.Equal(t, config, configuration)
+	assert.Nil(t, err)
+	configuration.Nonce = config.Nonce
+	cryptData, _ = util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.Nonce)
+	testProfile.AccessKeyId = util.Base64Encode(cryptData)
+	cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Nonce)
+	testProfile.SecretAccessKey = util.Base64Encode(cryptData)
+	configuration.modifyProfile(testProfile)
+	assert.Equal(t, configuration, config)
 
 
 	deleteConfiguration()
@@ -188,6 +200,13 @@ func TestDelete(t *testing.T) {
 			testProfile,
 		},
 	}
+	configuration.Nonce = config.Nonce
+	cryptData, _ := util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.Nonce)
+	testProfile.AccessKeyId = util.Base64Encode(cryptData)
+	cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Nonce)
+	testProfile.SecretAccessKey = util.Base64Encode(cryptData)
+	configuration.modifyProfile(testProfile)
+
 	assert.Equal(t, config, configuration)
 
 	deleteConfiguration()
@@ -209,13 +228,19 @@ func TestGetCurrentProfile(t *testing.T){
 
 func TestCheckOldAksk(t *testing.T) {
 	paramMap := make(map[string]string)
-	var p Profile
+	configuration := Configuration {
+		Nonce: GenerateNonce(),
+	}
+
+	p := Profile {
+		config: &configuration,
+	}
 
     err := checkOldAksk(paramMap, &p)
     assert.Nil(t, err)
 
-    p.AccessKeyId = "z7/vK9Pb5i4WlBjhUERi6qM="
-    p.SecretAccessKey = "zK5wtib5NS0nIMKZnSE/Pz0="
+    p.SetEncryptSecretAccessKey("1")
+    p.SetEncryptSecretAccessKey("2")
     paramMap["access-key"] = "1"
     paramMap["secret-key"] = "2"
 
@@ -248,7 +273,11 @@ func TestCheckConfigureParam(t *testing.T) {
 func TestGetAndPrintDefaultValue(t *testing.T) {
 	output := "raw"
 	region := "cn-south-1"
-	p := Profile{AccessKeyId:"z7/vK9Pb5i4WlBjhUERi6qM=", SecretAccessKey:"zK5wtib5NS0nIMKZnSE/Pz0=", OutputFormat:output, Region:region, Project:"z7/vK9Pb5i4WlBjhUERi6qM="}
+	configuration := Configuration{Nonce: GenerateNonce()}
+	p := Profile{OutputFormat:output, Region:region, config:&configuration}
+	p.SetEncryptAccessKeyId("1")
+	p.SetEncryptSecretAccessKey("2")
+	p.SetProject("1")
 	params := []string {ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, "test"}
 	expect := []string {"1", "2", "1", region, output, ""}
 
@@ -259,5 +288,5 @@ func TestGetAndPrintDefaultValue(t *testing.T) {
 }
 
 func TestGenerateNonce(t *testing.T) {
-	assert.NotNil(t, generateNonce())
+	assert.NotNil(t, GenerateNonce())
 }
