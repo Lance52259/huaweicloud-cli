@@ -37,3 +37,10 @@ func TestEndpoint(t *testing.T) {
 	ep3 := serviceInfo.MatchSpecialRegion("ap-southeast-1")
 	assert.Equal(t, "iam.ap-southeast-1.myhwclouds.com", ep3)
 }
+
+func TestGetServiceInfo(t *testing.T) {
+
+	_, err := GetServiceInfo()
+	assert.Nil(t, err)
+
+}
