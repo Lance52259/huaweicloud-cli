@@ -1,17 +1,9 @@
-package meta
+package cli
 
 import (
     "github.com/stretchr/testify/assert"
     "testing"
 )
-
-func TestIsSuccess(t *testing.T) {
-    statusCode := 401
-    assert.False(t, IsSuccess(statusCode))
-
-    statusCode = 201
-    assert.True(t, IsSuccess(statusCode))
-}
 
 func TestGetServiceName(t *testing.T) {
 	serviceName := "ECS"

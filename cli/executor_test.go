@@ -715,3 +715,11 @@ func TestCreateUserProfile(t *testing.T) {
 	err := createAndSetUserProfile(cliContext)
 	assert.NotNil(t, err)
 }
+
+func TestIsSuccess(t *testing.T) {
+	statusCode := 401
+	assert.False(t, isSuccess(statusCode))
+
+	statusCode = 201
+	assert.True(t, isSuccess(statusCode))
+}

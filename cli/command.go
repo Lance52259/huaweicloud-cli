@@ -44,7 +44,7 @@ func printServiceInfo(service string){
 
 func printServiceOperations(service string) {
 
-	operations := meta.GetServiceOperations(service)
+	operations := getServiceOperations(service)
 
 	fmt.Println("Available Operations:")
 
@@ -175,7 +175,7 @@ func (c *Command) execute(cliContext *Context) {
 
 	/* check wait */
 	waitOpera := c.definition.Wait
-	if nil != waitOpera && meta.IsSuccess(response.StatusCode) {
+	if nil != waitOpera && isSuccess(response.StatusCode) {
 		waitCtx, err := buildWaitContext(cliContext, response)
 		if nil != err {
 

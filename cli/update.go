@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"github.com/inconshreveable/go-update"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io"
 	"io/ioutil"
@@ -162,7 +161,7 @@ func sendUpdateRequest(url string, contentType string) ([]byte, error) {
 		}
 	}()
 
-	if !meta.IsSuccess(response.StatusCode) {
+	if !isSuccess(response.StatusCode) {
 		fmt.Println(response.StatusCode)
 		return nil, fmt.Errorf("send update request failed")
 	}

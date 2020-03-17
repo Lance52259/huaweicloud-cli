@@ -164,7 +164,7 @@ func checkServiceCommand(commandStr []string) error {
 		return fmt.Errorf("please input service name")
 	}
 
-	services := meta.GetAllService()
+	services := getAllService()
 
 	if !util.IsContainParam(service, services) {
 		return fmt.Errorf("service is invalid")
@@ -1050,6 +1050,14 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
 	return response, err
 }
 
+func isSuccess(statusCode int) bool {
+	if statusCode >= 200 && statusCode < 300 {
+		return true
+	}
+
+	return false
+}
+
 func isServerError(statusCode int) bool {
 	if statusCode >= 500 && statusCode < 600 {
 		return true
@@ -1146,7 +1154,7 @@ func processResponse(response *http.Response, cliContext *Context) {
 		}
 	}
 
-	if meta.IsSuccess(response.StatusCode) {
+	if isSuccess(response.StatusCode) {
 		doOutput(bodyStr, response, cliContext)
 		commandResult = "success"
 	} else if isServerError(response.StatusCode) {

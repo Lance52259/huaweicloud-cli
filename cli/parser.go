@@ -1,7 +1,8 @@
-package meta
+package cli
 
 import (
 	"fmt"
+	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io/ioutil"
 	"net/http"
@@ -10,16 +11,8 @@ import (
 	"time"
 )
 
-func IsSuccess(statusCode int) bool {
-	if statusCode >= 200 && statusCode < 300 {
-		return true
-	}
-
-	return false
-}
-
 func parseResponseBody(response *http.Response, jsonMap map[string]interface{}) error {
-	if  !IsSuccess(response.StatusCode) {
+	if  !isSuccess(response.StatusCode) {
 		fmt.Println(response)
 		return fmt.Errorf("do http request failed")
 	}
@@ -128,10 +121,10 @@ func getOperationsFromRemote(fileName string, service string) ([]string, error) 
 		pageNum++
 	}
 
-	serviceList := ItemList{}
+	serviceList := meta.ItemList{}
 	serviceList.UpdateTime = time.Now().Unix()
 	serviceList.Items = operations
-	writeLocalCache(fileName, serviceList)
+	meta.WriteLocalCache(fileName, serviceList)
 
 	return operations, nil
 }

@@ -183,14 +183,20 @@ func UpdateExpiredTime(fileName string, fileType CacheType) {
 		filename: fileName,
 	}
 
-	err := fc.updateTime()
+	err := fc.load()
+	if nil != err {
+		fmt.Println(err)
+		return
+	}
+
+	err = fc.updateTime()
 	if nil != err {
 		fmt.Println(err)
 	}
 	return
 }
 
-func writeLocalCache(fileName string, item ItemList) {
+func WriteLocalCache(fileName string, item ItemList) {
 	jsonByte, err := json.MarshalIndent(&item, "", "\t")
 	if nil != err {
 		fmt.Println(err)
