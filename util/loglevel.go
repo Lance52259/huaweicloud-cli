@@ -46,21 +46,8 @@ func GetLogPath() (logPath string) {
 	return logPath
 }
 
-func GetSeparator() string {
-	var sep string
-
-	if IsWindows() {
-		sep = "\\"
-	} else {
-		sep = "/"
-	}
-
-	return sep
-}
-
 func GetCliName(cmd string) string {
-	sep := GetSeparator()
-	arr := strings.Split(cmd, sep)
+	arr := strings.Split(cmd, string(os.PathSeparator))
 
 	return arr[len(arr) - 1]
 }

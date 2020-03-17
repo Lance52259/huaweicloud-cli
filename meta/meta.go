@@ -123,8 +123,7 @@ func ClearMeta() {
 
 func GetServiceOperations(service string) []string {
 
-	sep := util.GetSeparator()
-	servicePath := GetTemplateMetaPath() + service + sep
+	servicePath := GetTemplateMetaPath() + service + string(os.PathSeparator)
 	fileName := servicePath + "apis.json"
 
 	localOperations, isExpired, err := GetServicesOrOperationsFromLocal(fileName)
