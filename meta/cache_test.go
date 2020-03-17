@@ -54,3 +54,12 @@ func TestLoadFCache(t *testing.T) {
 
 	_ = os.Remove(filePath)
 }
+
+func TestGetServicesOrOperationsFromLocal(t *testing.T) {
+	fileName := "ecs/apis.json"
+
+	result, isExpired, err := GetServicesOrOperationsFromLocal(fileName)
+	assert.NotNil(t, err)
+	assert.Nil(t, result)
+	assert.False(t, isExpired)
+}

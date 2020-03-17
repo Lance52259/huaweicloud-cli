@@ -4,18 +4,14 @@ import (
 	"fmt"
 	"hwcloudcli/util"
 	"io/ioutil"
+	"net/http"
 	"os"
 	"strings"
+	"time"
 )
 
 func SetRootPath(rootPath string) {
-	if _, err := os.Stat(rootPath); os.IsNotExist(err) {
-		err = os.MkdirAll(rootPath, 0755)
-		if err != nil {
-			panic(err)
-		}
-	}
-
+	util.MakeDirIfNotExist(rootPath)
 	RootPath = rootPath
 }
 
@@ -24,13 +20,7 @@ func GetRootPath() string {
 }
 
 func SetMetadataPath(metadataPath string) {
-	if _, err := os.Stat(metadataPath); os.IsNotExist(err) {
-		err = os.MkdirAll(metadataPath, 0755)
-		if err != nil {
-			panic(err)
-		}
-	}
-
+	util.MakeDirIfNotExist(metadataPath)
 	MetadataPath = metadataPath
 }
 
@@ -39,12 +29,7 @@ func GetMetadataPath() string {
 }
 
 func SetTemplateMetaPath(templatePath string) {
-	if _, err := os.Stat(templatePath); os.IsNotExist(err) {
-		err = os.MkdirAll(templatePath, 0755)
-		if err != nil {
-			panic(err)
-		}
-	}
+	util.MakeDirIfNotExist(templatePath)
 
 	TemplatePath = templatePath
 }
@@ -54,13 +39,7 @@ func GetTemplateMetaPath() string {
 }
 
 func SetCustomMetaPath(customPath string) {
-	if _, err := os.Stat(customPath); os.IsNotExist(err) {
-		err = os.MkdirAll(customPath, 0755)
-		if err != nil {
-			panic(err)
-		}
-	}
-
+	util.MakeDirIfNotExist(customPath)
 	CustomPath = customPath
 }
 
@@ -140,4 +119,93 @@ func ClearMeta() {
 	fmt.Println("clear meta cache finish")
 
 	return
+}
+
+func GetServiceOperations(service string) []string {
+
+	sep := util.GetSeparator()
+	servicePath := GetTemplateMetaPath() + service + sep
+	fileName := servicePath + "apis.json"
+
+	localOperations, isExpired, err := GetServicesOrOperationsFromLocal(fileName)
+	if nil == err && !isExpired {
+		return localOperations
+	}
+
+    util.MakeDirIfNotExist(servicePath)
+
+	remoteOperations, err := getOperationsFromRemote(fileName, service)
+	if nil == err {
+		return remoteOperations
+	}
+
+	if isExpired {
+		UpdateExpiredTime(service, FC_HELP)
+		return localOperations
+	}
+
+	return nil
+}
+
+func getServicesFromRemote(fileName string) ([]string, error) {
+
+	url := "https://apiexplorer.developer.huaweicloud.com/v1/product"
+	response, err := http.Get(url)
+	if nil != err {
+		return nil, err
+	}
+
+	var services []string
+	var jsonMap = make(map[string]interface{})
+	err = parseResponseBody(response, jsonMap)
+	if nil != err {
+		return nil, err
+	}
+
+	if resultArr, ok := jsonMap["result"].([]interface{}); ok {
+		for i := 0; i < len(resultArr); i++ {
+			if resultMap, ok := resultArr[i].(map[string]interface{}); ok {
+				services = parseServices(resultMap, services)
+			}
+		}
+	}
+
+	serviceList := ItemList{}
+	serviceList.UpdateTime = time.Now().Unix()
+	serviceList.Items = services
+	writeLocalCache(fileName, serviceList)
+	return services, nil
+}
+
+func GetAllService() (services []string) {
+	fileName := GetMetadataPath() + "services.json"
+	isExpired := false
+	fc := &FileCache {
+		fcType : FC_HELP,
+		filename: fileName,
+	}
+
+	err := fc.load()
+	if nil == err {
+		if itemList, ok := fc.data.(ItemList); ok {
+			services = itemList.Items
+		}
+
+		isExpired = fc.isExpired()
+		if nil == err && !isExpired {
+			return services
+		}
+	}
+
+	remoteServices, err := getServicesFromRemote(fileName)
+	if nil == err {
+		return remoteServices
+	}
+
+	if isExpired {
+		_ = fc.updateTime()
+		return services
+	}
+
+	return nil
 }

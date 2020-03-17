@@ -104,21 +104,11 @@ func getServiceFromCode() []string {
 	return services
 }
 
-func getAllService() (service []string) {
-
-	if meta.UseLocalMeta {
-		return getServiceFromLocalMeta()
-	}
-
-	return getServiceFromCode()
-}
-
 func serviceSupport() {
-
 	fmt.Println("Available Services:")
-	services := getAllService()
+	services := meta.GetAllService()
 	for index := 0; index < len(services); index++ {
-		fmt.Println(spaceStr + services[index])
+		fmt.Println(spaceStr + strings.ToUpper(services[index]))
 	}
 }
 

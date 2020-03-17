@@ -92,7 +92,7 @@ func getUserAuthParam(input []string) []string {
 }
 
 func getToken(response *http.Response) (string, error) {
-	if isSuccess(response.StatusCode) && response.Header[config.X_SUBJECT_TOKEN] != nil {
+	if meta.IsSuccess(response.StatusCode) && response.Header[config.X_SUBJECT_TOKEN] != nil {
 		return response.Header[config.X_SUBJECT_TOKEN][0], nil
 	}
 

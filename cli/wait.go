@@ -46,7 +46,7 @@ func (wCtx *WaitContext)doWait() {
 			break
 		}
 
-		if !isSuccess(response.StatusCode) {
+		if !meta.IsSuccess(response.StatusCode) {
 			log.Println(response.Status)
 			break
 		}
