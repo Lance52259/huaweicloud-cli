@@ -147,3 +147,10 @@ func TestGetEndPoint(t *testing.T) {
 	endpoint, _ = GetEndPoint(service, region)
 	assert.Equal(t, "", endpoint)
 }
+
+func TestTryGetServiceEndpoint(t *testing.T) {
+
+	service := "ecs"
+	_, _ = tryGetServiceEndpoint(service)
+
+}

@@ -13,7 +13,7 @@ func TestNewFileCache(t *testing.T) {
 	filePath := "service.json"
 	fcType := FC_HELP
 	fCache := NewFileCache(fcType, filePath)
-	assert.Equal(t, FC_HELP, fCache.fcType)
+	assert.Equal(t, FC_HELP, fCache.FcType)
 	assert.Equal(t, filePath, fCache.filename)
 }
 
@@ -38,19 +38,19 @@ func TestLoadFCache(t *testing.T) {
 	err = fCache.load()
 	assert.Nil(t, err)
 
-	helpInfo := fCache.data.(ItemList)
+	helpInfo := fCache.Data.(ItemList)
 	assert.Equal(t, "aom", helpInfo.Items[0])
-	assert.Equal(t, true, fCache.isExpired())
+	assert.Equal(t, true, fCache.IsExpired())
 
-	err = fCache.updateTime()
+	err = fCache.UpdateTime()
 	assert.Nil(t, err)
 
 	err = fCache.load()
 	assert.Nil(t, err)
 
-	newHelpInfo := fCache.data.(ItemList)
+	newHelpInfo := fCache.Data.(ItemList)
 	assert.Equal(t, "aom", newHelpInfo.Items[0])
-	assert.Equal(t, false, fCache.isExpired())
+	assert.Equal(t, false, fCache.IsExpired())
 
 	_ = os.Remove(filePath)
 }
@@ -90,18 +90,18 @@ func TestLoadEndpointCache(t *testing.T) {
 	err = fCache.load()
 	assert.Nil(t, err)
 
-	HostInfo := fCache.data.(ServiceInfo)
+	HostInfo := fCache.Data.(ServiceInfo)
 	assert.Equal(t, "iam", HostInfo.Service)
-	assert.Equal(t, true, fCache.isExpired())
+	assert.Equal(t, true, fCache.IsExpired())
 
-	err = fCache.updateTime()
+	err = fCache.UpdateTime()
 	assert.Nil(t, err)
 	err = fCache.load()
 	assert.Nil(t, err)
 
-	newHostInfo := fCache.data.(ServiceInfo)
+	newHostInfo := fCache.Data.(ServiceInfo)
 	assert.Equal(t, "iam", newHostInfo.Service)
-	assert.Equal(t, false, fCache.isExpired())
+	assert.Equal(t, false, fCache.IsExpired())
 
 	_ = os.Remove(filePath)
 }
@@ -110,6 +110,13 @@ func TestGetEndpointCache(t *testing.T) {
 
 	SetDefaultPath()
 	_, err := GetEndpointCache("test")
+	assert.NotNil(t, err)
+}
+
+func TestGetTemplateCache(t *testing.T) {
+
+	SetDefaultPath()
+	_, err := GetTemplateCache("ecs", "CreateServers")
 	assert.NotNil(t, err)
 }
 

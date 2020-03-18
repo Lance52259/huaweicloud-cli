@@ -315,7 +315,12 @@ func getServicesFromRemote(fileName string) ([]string, error) {
 
 	var services []string
 	var jsonMap = make(map[string]interface{})
-	err = parseResponseBody(response, jsonMap)
+	bodyByte, err := parseResponseBody(response)
+	if nil != err {
+		return nil, err
+	}
+
+	err = util.ConvertStrToMap(string(bodyByte), &jsonMap)
 	if nil != err {
 		return nil, err
 	}
