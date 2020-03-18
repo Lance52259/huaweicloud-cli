@@ -192,21 +192,20 @@ func UpdateExpiredTime(fileName string, fileType CacheType) {
 	err = fc.updateTime()
 	if nil != err {
 		fmt.Println(err)
+		return
 	}
-	return
 }
 
 func WriteLocalCache(fileName string, item ItemList) {
-	jsonByte, err := json.MarshalIndent(&item, "", "\t")
+	dataByte, err := json.MarshalIndent(&item, "", "\t")
 	if nil != err {
 		fmt.Println(err)
 		return
 	}
 
-	err = util.WriteFileWithLock(fileName, jsonByte)
+	err = util.WriteFileWithLock(fileName, dataByte)
 	if nil != err {
 		fmt.Println(err)
+		return
 	}
-
-	return
 }

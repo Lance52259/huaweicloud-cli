@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -559,8 +558,6 @@ func TestDoConfigureCmd(t *testing.T) {
 	profile, err = getCurrentProfile(param)
 	assert.Equal(t, "unkown profile test", err.Error())
 	profile.SetConfiguration(nil)
-	fmt.Println("haha")
-	fmt.Println(profile)
 	assert.Equal(t, config.Profile{}, profile)
 
 	cmd = []string{"hcloud", "configure", "init", "--help"}
