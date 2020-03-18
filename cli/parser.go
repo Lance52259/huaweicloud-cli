@@ -106,7 +106,7 @@ func getOperationsFromRemote(fileName string, service string) ([]string, error) 
 		url := "https://apiexplorer.developer.huaweicloud.com/v1/apis?productshort=" + getServiceName(service) + "&pageno=" + strconv.FormatFloat(pageNum, 'f', -1, 64) + "&pagesize=100"
 		response, err := http.Get(url)
 		if nil != err {
-			return nil, err
+			return nil, fmt.Errorf("Get operations failed, please access https://support.huaweicloud.com/cli/" + service + ".html for more information")
 		}
 
 		apis, apiCount, err := parseOperations(response)

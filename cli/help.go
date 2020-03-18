@@ -108,7 +108,13 @@ func getServiceFromCode() []string {
 
 func serviceSupport() {
 	fmt.Println("Available Services:")
-	services := getAllService()
+	services, err := getAllService()
+	if nil != err {
+		fmt.Println()
+		fmt.Println(err)
+		return
+	}
+
 	for index := 0; index < len(services); index++ {
 		fmt.Println(spaceStr + strings.ToUpper(services[index]))
 	}
@@ -281,27 +287,27 @@ func MetaCmdHelp() {
 	}
 }
 
-func getServiceOperations(service string) []string {
+func getServiceOperations(service string) ([]string, error) {
 	servicePath := meta.GetTemplateMetaPath() + service + string(os.PathSeparator)
-	fileName := servicePath + "apis.json"
+	fileName := servicePath + meta.ApiListFile
 
 	util.MakeDirIfNotExist(servicePath)
 	localOperations, isExpired, err := meta.GetServicesOrOperationsFromLocal(fileName)
 	if nil == err && !isExpired {
-		return localOperations
+		return localOperations, nil
 	}
 
 	remoteOperations, err := getOperationsFromRemote(fileName, service)
 	if nil == err {
-		return remoteOperations
+		return remoteOperations, nil
 	}
 
 	if isExpired {
 		meta.UpdateExpiredTime(fileName, meta.FC_HELP)
-		return localOperations
+		return localOperations, nil
 	}
 
-	return nil
+	return nil, err
 }
 
 
@@ -310,7 +316,7 @@ func getServicesFromRemote(fileName string) ([]string, error) {
 	url := "https://apiexplorer.developer.huaweicloud.com/v1/product"
 	response, err := http.Get(url)
 	if nil != err {
-		return nil, err
+		return nil, fmt.Errorf("get services failed, please access https://support.huaweicloud.com/cli/index.html for more information")
 	}
 
 	var services []string
@@ -336,23 +342,23 @@ func getServicesFromRemote(fileName string) ([]string, error) {
 }
 
 
-func getAllService() (services []string) {
-	fileName := meta.GetMetadataPath() + "services.json"
+func getAllService() ([]string, error) {
+	fileName := meta.GetMetadataPath() + meta.ServiceListFile
 
 	localServices, isExpired, err := meta.GetServicesOrOperationsFromLocal(fileName)
 	if nil == err && !isExpired {
-		return localServices
+		return localServices, nil
 	}
 
 	remoteServices, err := getServicesFromRemote(fileName)
 	if nil == err {
-		return remoteServices
+		return remoteServices, nil
 	}
 
 	if isExpired {
 		meta.UpdateExpiredTime(fileName, meta.FC_HELP)
-		return localServices
+		return localServices, nil
 	}
 
-	return nil
+	return nil, err
 }
