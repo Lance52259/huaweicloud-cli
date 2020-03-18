@@ -30,12 +30,12 @@ func CreateConfiguration() Configuration {
 func (conf *Configuration) getProfile(name string) (Profile, bool) {
 	for _, pf := range conf.Profiles {
 		if pf.ProfileName == name {
-			pf.Config = conf
+			pf.config = conf
 			return pf, true
 		}
 	}
 
-	return Profile{Config: conf}, false
+	return Profile{config: conf}, false
 }
 
 func (conf *Configuration) getProfileIndex(name string) (idx int) {

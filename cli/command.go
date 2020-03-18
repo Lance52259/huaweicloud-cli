@@ -42,14 +42,9 @@ func printServiceInfo(service string){
 	fmt.Println(Service)
 }
 
-func printServiceOperations(service string){
+func printServiceOperations(service string) {
 
-	var operations []string
-	if meta.UseLocalMeta {
-		operations = getOperationFromLocalMeta(service)
-	} else {
-		operations = getOperationFromCode(service)
-	}
+	operations := getServiceOperations(service)
 
 	fmt.Println("Available Operations:")
 

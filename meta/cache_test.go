@@ -112,3 +112,13 @@ func TestGetEndpointCache(t *testing.T) {
 	_, err := GetEndpointCache("test")
 	assert.NotNil(t, err)
 }
+
+func TestGetServicesOrOperationsFromLocal(t *testing.T) {
+	SetDefaultPath()
+	fileName := GetTemplateMetaPath() + "ecs" + string(os.PathSeparator) + "apis.json"
+
+	result, isExpired, err := GetServicesOrOperationsFromLocal(fileName)
+	assert.NotNil(t, err)
+	assert.Nil(t, result)
+	assert.False(t, isExpired)
+}

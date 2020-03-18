@@ -9,13 +9,7 @@ import (
 )
 
 func SetRootPath(rootPath string) {
-	if _, err := os.Stat(rootPath); os.IsNotExist(err) {
-		err = os.MkdirAll(rootPath, 0755)
-		if err != nil {
-			panic(err)
-		}
-	}
-
+	util.MakeDirIfNotExist(rootPath)
 	RootPath = rootPath
 }
 
@@ -24,13 +18,7 @@ func GetRootPath() string {
 }
 
 func SetMetadataPath(metadataPath string) {
-	if _, err := os.Stat(metadataPath); os.IsNotExist(err) {
-		err = os.MkdirAll(metadataPath, 0755)
-		if err != nil {
-			panic(err)
-		}
-	}
-
+	util.MakeDirIfNotExist(metadataPath)
 	MetadataPath = metadataPath
 }
 
@@ -39,12 +27,7 @@ func GetMetadataPath() string {
 }
 
 func SetTemplateMetaPath(templatePath string) {
-	if _, err := os.Stat(templatePath); os.IsNotExist(err) {
-		err = os.MkdirAll(templatePath, 0755)
-		if err != nil {
-			panic(err)
-		}
-	}
+	util.MakeDirIfNotExist(templatePath)
 
 	TemplatePath = templatePath
 }
@@ -54,13 +37,7 @@ func GetTemplateMetaPath() string {
 }
 
 func SetCustomMetaPath(customPath string) {
-	if _, err := os.Stat(customPath); os.IsNotExist(err) {
-		err = os.MkdirAll(customPath, 0755)
-		if err != nil {
-			panic(err)
-		}
-	}
-
+	util.MakeDirIfNotExist(customPath)
 	CustomPath = customPath
 }
 

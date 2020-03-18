@@ -20,7 +20,7 @@ type Profile struct {
 	Language        string        `json:"language"`
 	OutputFormat    string        `json:"output"`
 
-	Config *Configuration /* all profile set */
+	config *Configuration /* all profile set */
 }
 
 func CreateProfile(profileName string) Profile {
@@ -54,13 +54,13 @@ func (p Profile) ShowJson() {
 
 func (p Profile) GetEncryptToken() string {
 
-	plainText, _ := util.AesDecrypt(util.Base64Decode(p.XAuthToken), util.GCM, p.Config.CryptKey)
+	plainText, _ := util.AesDecrypt(util.Base64Decode(p.XAuthToken), util.GCM, p.config.CryptKey)
 	return string(plainText)
 }
 
 func (p *Profile) SetEncryptToken(token string) {
 
-	cryptData, _ := util.AesEncrypt([]byte(token), util.GCM, p.Config.CryptKey)
+	cryptData, _ := util.AesEncrypt([]byte(token), util.GCM, p.config.CryptKey)
 	p.XAuthToken = util.Base64Encode(cryptData)
 }
 
@@ -69,12 +69,12 @@ func (p *Profile) setExpiredTime(expiredTime string) {
 }
 
 func (p *Profile) SetProject(projectId string) {
-	cryptData, _ := util.AesEncrypt([]byte(projectId), util.GCM, p.Config.CryptKey)
+	cryptData, _ := util.AesEncrypt([]byte(projectId), util.GCM, p.config.CryptKey)
 	p.Project = util.Base64Encode(cryptData)
 }
 
 func (p *Profile) GetProject() string {
-	plainText, _ := util.AesDecrypt(util.Base64Decode(p.Project), util.GCM, p.Config.CryptKey)
+	plainText, _ := util.AesDecrypt(util.Base64Decode(p.Project), util.GCM, p.config.CryptKey)
 	return string(plainText)
 }
 
@@ -92,37 +92,41 @@ func (p *Profile) setOutputFormat(output string) {
 
 func (p *Profile) setEncryptStsToken(stsToken string) {
 
-	cryptData, _ := util.AesEncrypt([]byte(stsToken), util.GCM, p.Config.CryptKey)
+	cryptData, _ := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.CryptKey)
 	p.StsToken = util.Base64Encode(cryptData)
 }
 
 func (p Profile) GetEncryptStsToken() string {
 
-	plainText, _ := util.AesDecrypt(util.Base64Decode(p.StsToken), util.GCM, p.Config.CryptKey)
+	plainText, _ := util.AesDecrypt(util.Base64Decode(p.StsToken), util.GCM, p.config.CryptKey)
 	return string(plainText)
 }
 
 func (p Profile) GetEncryptAccessKeyId() string {
 
-	plainText, _ := util.AesDecrypt(util.Base64Decode(p.AccessKeyId), util.GCM, p.Config.CryptKey)
+	plainText, _ := util.AesDecrypt(util.Base64Decode(p.AccessKeyId), util.GCM, p.config.CryptKey)
 	return string(plainText)
 }
 
 func (p *Profile) SetEncryptAccessKeyId(AccessKeyId string) {
 
-	cryptData, _ := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.Config.CryptKey)
+	cryptData, _ := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.config.CryptKey)
 	p.AccessKeyId = util.Base64Encode(cryptData)
 }
 
 func (p *Profile) GetEncryptSecretAccessKey() string {
 
-	plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecretAccessKey), util.GCM, p.Config.CryptKey)
+	plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecretAccessKey), util.GCM, p.config.CryptKey)
 	return string(plainText)
 }
 
 func (p *Profile) SetEncryptSecretAccessKey(SecretAccessKey string) {
-	cryptData, _ := util.AesEncrypt([]byte(SecretAccessKey), util.GCM, p.Config.CryptKey)
+	cryptData, _ := util.AesEncrypt([]byte(SecretAccessKey), util.GCM, p.config.CryptKey)
 	p.SecretAccessKey = util.Base64Encode(cryptData)
+}
+
+func (p *Profile) SetConfiguration(conf *Configuration) {
+	p.config = conf
 }
 
 func (p Profile) IsAKSKValid() bool {

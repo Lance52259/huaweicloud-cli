@@ -49,7 +49,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 		}
 
 		paramKey, paramValue := getParamDetail(inputParams[index])
-		if isAuthParam(paramKey) || util.IsContainParam(paramKey, UserAuthentication){
+		if isAuthParam(paramKey) {
 			ctx.authParams = append(ctx.authParams, inputParams[index])
 			continue
 		}
@@ -89,10 +89,9 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 	return
 }
 
-func useAnonymousProfile(inputParam, targetParam []string) bool {
-
-	for index := 0; index < len(inputParam); index++ {
-		paramKey, _ := getParamDetail(inputParam[index])
+func (ctx *Context)useAnonymousProfile(targetParam []string) bool {
+	for index := 0; index < len(ctx.authParams); index++ {
+		paramKey, _ := getParamDetail(ctx.authParams[index])
 		if util.IsContainParam(paramKey, targetParam) {
 			return true
 		}

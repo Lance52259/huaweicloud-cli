@@ -16,3 +16,7 @@ func TestAesEncrypt(t *testing.T) {
 	assert.Equal(t, plainText, string(decryptData))
 	fmt.Println(decryptData)
 }
+
+func TestGenerateCryptKey(t *testing.T) {
+	assert.NotNil(t, GenerateCryptKey())
+}
