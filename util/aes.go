@@ -5,13 +5,14 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"fmt"
+	"math/rand"
 )
 
 type AesMode string
 
 const (
-	GCM      AesMode = "gcm"
-	CryptKey         = "8u2w2v1l2g2n4e0f8u2w2v1l2g2n4e0f"
+	GCM   AesMode = "gcm"
+	Nonce         = "8u2w2v1l2g2n"
 )
 
 /*
@@ -76,7 +77,7 @@ func AesGcmDecrypt(cryptData, key, nonce []byte) ([]byte, error) {
 	return plainText, nil
 }
 
-func AesEncrypt(plainText []byte, mode AesMode, Nonce string) ([]byte, error) {
+func AesEncrypt(plainText []byte, mode AesMode, CryptKey string) ([]byte, error) {
 
 	switch mode {
 	case GCM:
@@ -86,11 +87,21 @@ func AesEncrypt(plainText []byte, mode AesMode, Nonce string) ([]byte, error) {
 	}
 }
 
-func AesDecrypt(cryptData []byte, mode AesMode, nonce string) ([]byte, error) {
+func AesDecrypt(cryptData []byte, mode AesMode, CryptKey string) ([]byte, error) {
 	switch mode {
 	case GCM:
-		return AesGcmDecrypt(cryptData, []byte(CryptKey), []byte(nonce))
+		return AesGcmDecrypt(cryptData, []byte(CryptKey), []byte(Nonce))
 	default:
 		return cryptData, nil
 	}
+}
+
+//生成随机密钥
+func GenerateCryptKey() string {
+	var letters = []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890")
+	b := make([]rune, 32)
+	for i := range b {
+		b[i] = letters[rand.Intn(len(letters))]
+	}
+	return string(b)
 }
