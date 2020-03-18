@@ -90,6 +90,8 @@ var (
 	MetaDataName = "metaRepo"
 	TemplateMeta = "template"
 	CustomMeta   = "custom"
+	EndPointHost = "https://apiexplorer.developer.huaweicloud.com/"
+	EndPointPath = "v3/endpoint/"
 )
 
 /*
@@ -108,7 +110,7 @@ var MetaOptionDesc = []string{
 }
 
 const (
-	EndPointHost           = "https://apiexplorer.developer.huaweicloud.com/v1/endpoint/"
+
 	UseLocalMeta           = false /* 是否使用本地元数据，默认使用本地元数据用作调试用，版本发布将元数据打包到exe中，需要将值置为 false */
 	GlobalRegion           = "Global"
 	HelpInfoListExpireTime = 1 * 24 * 3600  /* 1 days */

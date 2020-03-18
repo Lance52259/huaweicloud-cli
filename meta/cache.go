@@ -143,6 +143,15 @@ func (fc *FileCache) IsExpired() bool {
 	return true
 }
 
+func (fc *FileCache) SetCacheData(data interface{}) bool {
+
+	fc.Data = data
+	fc.LoadFlag = true
+
+	return true
+}
+
+
 func GetEndpointCache(service string) (*FileCache, error) {
 
 	endpointPath := GetTemplateMetaPath() + service + string(os.PathSeparator) + EndpointFile

@@ -483,8 +483,7 @@ func tryGetServiceEndpoint(service string) (meta.ServiceInfo, error) {
 		/* save file */
 		filename := meta.GetTemplateMetaPath() + service + string(os.PathSeparator) + meta.EndpointFile
 		newCache := meta.NewFileCache(meta.FC_HOST, filename)
-		newCache.Data = remoteEndpoint
-		newCache.LoadFlag = true
+		newCache.SetCacheData(remoteEndpoint)
 		_ = newCache.UpdateTime()
 		return remoteEndpoint , nil
 	}
@@ -504,7 +503,7 @@ func tryGetServiceEndpoint(service string) (meta.ServiceInfo, error) {
 
 func getRemoteEndpoint(service string) (meta.ServiceInfo, error) {
 
-	endpointUrl := meta.EndPointHost + service //todo
+	endpointUrl := meta.EndPointHost + meta.EndPointPath + service //todo
 	request, err := http.NewRequest("GET", endpointUrl, bytes.NewBuffer([]byte("")))
 	if nil != err {
 		return meta.ServiceInfo{}, err
