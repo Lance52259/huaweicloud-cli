@@ -56,7 +56,7 @@ func TestBuildContext(t *testing.T) {
 
 	authParam := []string{"--access-key=123", "--secret-key=456"}
 	assert.Equal(t, authParam, ctx.authParams)
-	assert.Equal(t, true, ctx.useAnonymousProfile(ctx.authParams, []string{"access-key", "secret-key"}))
+	assert.Equal(t, true, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
 
 	cliRequest, err := ctx.constructCLIRequest()
 	assert.Nil(t, err)

@@ -101,3 +101,14 @@ func TestAssociationService(t *testing.T) {
 func TestAssociationServiceIsValidInput(t *testing.T) {
 	AssociationService("ecss", "help")
 }
+
+func TestGetAllService(t *testing.T) {
+	services := getAllService()
+	assert.Nil(t, services)
+}
+
+func TestGetServiceOperations(t *testing.T) {
+	service := "ECS"
+	result := getServiceOperations(service)
+	assert.Nil(t, result)
+}

@@ -6,9 +6,11 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io/ioutil"
+	"net/http"
 	"os"
 	"sort"
 	"strings"
+	"time"
 )
 
 var (
@@ -104,21 +106,11 @@ func getServiceFromCode() []string {
 	return services
 }
 
-func getAllService() (service []string) {
-
-	if meta.UseLocalMeta {
-		return getServiceFromLocalMeta()
-	}
-
-	return getServiceFromCode()
-}
-
 func serviceSupport() {
-
 	fmt.Println("Available Services:")
 	services := getAllService()
 	for index := 0; index < len(services); index++ {
-		fmt.Println(spaceStr + services[index])
+		fmt.Println(spaceStr + strings.ToUpper(services[index]))
 	}
 }
 
@@ -287,4 +279,80 @@ func MetaCmdHelp() {
 		fmt.Println(config.SpaceStr + meta.MetaOption[index])
 		fmt.Println(nextSpaceStr + meta.MetaOptionDesc[index])
 	}
+}
+
+func getServiceOperations(service string) []string {
+	servicePath := meta.GetTemplateMetaPath() + service + string(os.PathSeparator)
+	fileName := servicePath + "apis.json"
+
+	util.MakeDirIfNotExist(servicePath)
+	localOperations, isExpired, err := meta.GetServicesOrOperationsFromLocal(fileName)
+	if nil == err && !isExpired {
+		return localOperations
+	}
+
+	remoteOperations, err := getOperationsFromRemote(fileName, service)
+	if nil == err {
+		return remoteOperations
+	}
+
+	if isExpired {
+		meta.UpdateExpiredTime(fileName, meta.FC_HELP)
+		return localOperations
+	}
+
+	return nil
+}
+
+
+func getServicesFromRemote(fileName string) ([]string, error) {
+
+	url := "https://apiexplorer.developer.huaweicloud.com/v1/product"
+	response, err := http.Get(url)
+	if nil != err {
+		return nil, err
+	}
+
+	var services []string
+	var jsonMap = make(map[string]interface{})
+	err = parseResponseBody(response, jsonMap)
+	if nil != err {
+		return nil, err
+	}
+
+	if resultArr, ok := jsonMap["result"].([]interface{}); ok {
+		for i := 0; i < len(resultArr); i++ {
+			if resultMap, ok := resultArr[i].(map[string]interface{}); ok {
+				services = parseServices(resultMap, services)
+			}
+		}
+	}
+
+	serviceList := meta.ItemList{}
+	serviceList.UpdateTime = time.Now().Unix()
+	serviceList.Items = services
+	meta.WriteLocalCache(fileName, serviceList)
+	return services, nil
+}
+
+
+func getAllService() (services []string) {
+	fileName := meta.GetMetadataPath() + "services.json"
+
+	localServices, isExpired, err := meta.GetServicesOrOperationsFromLocal(fileName)
+	if nil == err && !isExpired {
+		return localServices
+	}
+
+	remoteServices, err := getServicesFromRemote(fileName)
+	if nil == err {
+		return remoteServices
+	}
+
+	if isExpired {
+		meta.UpdateExpiredTime(fileName, meta.FC_HELP)
+		return localServices
+	}
+
+	return nil
 }

@@ -25,33 +25,29 @@ func SetCLIWorkMode() {
 	debugLog = log.New(os.Stdout, "[debug info] ", log.LstdFlags)
 }
 
+func MakeDirIfNotExist(dir string) {
+	if _, err := os.Stat(dir); os.IsNotExist(err) {
+		err = os.MkdirAll(dir, 0755)
+		if err != nil {
+			panic(err)
+		}
+	}
+}
+
 func GetLogPath() (logPath string) {
 	if IsWindows() {
 		logPath = GetHomePath() + "\\.hcloud\\"
 	} else {
 		/* linux下不存在该目录时，需要新建目录 */
 		dir := GetHomePath() + "/.hcloud/"
-		if _, err := os.Stat(dir); os.IsNotExist(err) {
-			err = os.MkdirAll(dir, 0755)
-			if err != nil {
-				panic(err)
-			}
-		}
+		MakeDirIfNotExist(dir)
 		logPath = dir
 	}
 	return logPath
 }
 
 func GetCliName(cmd string) string {
-	var sep string
-
-	if IsWindows() {
-		sep = "\\"
-	} else {
-		sep = "/"
-	}
-
-	arr := strings.Split(cmd, sep)
+	arr := strings.Split(cmd, string(os.PathSeparator))
 
 	return arr[len(arr) - 1]
 }

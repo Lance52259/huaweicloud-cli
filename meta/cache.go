@@ -154,3 +154,58 @@ func GetEndpointCache(service string) (*FileCache, error) {
 
 	return endpointCache, nil
 }
+
+func GetServicesOrOperationsFromLocal(fileName string) (services []string, isExpired bool, err error) {
+	isExpired = false
+	fc := &FileCache {
+		fcType : FC_HELP,
+		filename: fileName,
+	}
+
+	err = fc.load()
+	if nil != err {
+		return
+	}
+
+	if itemList, ok := fc.data.(ItemList); ok {
+		services = itemList.Items
+	}
+
+	isExpired = fc.isExpired()
+
+	return
+}
+
+func UpdateExpiredTime(fileName string, fileType CacheType) {
+
+	fc := &FileCache {
+		fcType : fileType,
+		filename: fileName,
+	}
+
+	err := fc.load()
+	if nil != err {
+		fmt.Println(err)
+		return
+	}
+
+	err = fc.updateTime()
+	if nil != err {
+		fmt.Println(err)
+		return
+	}
+}
+
+func WriteLocalCache(fileName string, item ItemList) {
+	dataByte, err := json.MarshalIndent(&item, "", "\t")
+	if nil != err {
+		fmt.Println(err)
+		return
+	}
+
+	err = util.WriteFileWithLock(fileName, dataByte)
+	if nil != err {
+		fmt.Println(err)
+		return
+	}
+}

@@ -70,7 +70,7 @@ func TestProfile_IsValid(t *testing.T) {
 	}
 
 	err = p.IsValid()
-	assert.NotNilf(t, err, "error message %s", err)
+	assert.Nil(t, err)
 
 	p.setExpiredTime("2020-12-31 23:59:59")
 	p.setRegion("br-iaas-odin1")
