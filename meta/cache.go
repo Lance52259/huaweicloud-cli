@@ -18,17 +18,17 @@ const (
 )
 
 type FileCache struct {
-	fcType      CacheType
+	FcType     CacheType
 	filename   string
 	dataByte   []byte
-	data       interface{}
-	loadFlag   bool
+	Data       interface{}
+	LoadFlag   bool
 	expireTime int64
 }
 
 func NewFileCache(fcType CacheType, filename string) *FileCache {
 	return &FileCache {
-		fcType : fcType,
+		FcType:        fcType,
 		filename     : filename,
 	}
 }
@@ -43,69 +43,69 @@ func (fc *FileCache) load() error {
 		return fmt.Errorf("load cache failed")
 	}
 
-	if FC_HELP == fc.fcType {
+	if FC_HELP == fc.FcType {
 		tempItem := ItemList{}
 		err := json.Unmarshal(dataByte, &tempItem)
 		if nil != err {
 			return fmt.Errorf("load help cache failed")
 		}
 
-		fc.data = tempItem
+		fc.Data = tempItem
 		fc.expireTime = tempItem.UpdateTime
-	} else if FC_API == fc.fcType {
+	} else if FC_API == fc.FcType {
 		tempApi := ApiDefinition{}
 		err := yaml.Unmarshal(dataByte, &tempApi)
 		if nil != err {
 			return fmt.Errorf("load template cache failed")
 		}
 
-		fc.data = tempApi
+		fc.Data = tempApi
 		fc.expireTime = tempApi.UpdateTime
-	} else if FC_HOST == fc.fcType {
+	} else if FC_HOST == fc.FcType {
 		tempHost := ServiceInfo{}
 		err := json.Unmarshal(dataByte, &tempHost)
 		if nil != err {
 			return fmt.Errorf("load endpoint cache failed")
 		}
 
-		fc.data = tempHost
+		fc.Data = tempHost
 		fc.expireTime = tempHost.UpdateTime
 	} else {
 		panic("unknown cache type")
 	}
 
 	fc.dataByte = dataByte
-	fc.loadFlag = true
+	fc.LoadFlag = true
 	return nil
 }
 
-func (fc *FileCache) updateTime() error {
+func (fc *FileCache) UpdateTime() error {
 
 	var dataByte []byte
 	var err error
 
-	if !fc.loadFlag {
+	if !fc.LoadFlag {
 		return fmt.Errorf("load cache first")
 	}
 
-	if FC_HELP == fc.fcType {
-		if tempItem, ok := fc.data.(ItemList); ok {
+	if FC_HELP == fc.FcType {
+		if tempItem, ok := fc.Data.(ItemList); ok {
 			tempItem.UpdateTime = time.Now().Unix()
 			dataByte, err = json.MarshalIndent(&tempItem, "", "\t")
 			if nil != err {
 				return fmt.Errorf("udpate help cache time failed")
 			}
 		}
-	} else if FC_API == fc.fcType {
-		if tempAPI, ok := fc.data.(ApiDefinition); ok {
+	} else if FC_API == fc.FcType {
+		if tempAPI, ok := fc.Data.(ApiDefinition); ok {
 			tempAPI.UpdateTime = time.Now().Unix()
 			dataByte, err = yaml.Marshal(&tempAPI)
 			if nil != err {
 				return fmt.Errorf("udpate template cache time failed")
 			}
 		}
-	} else if FC_HOST == fc.fcType {
-		if tempHost, ok := fc.data.(ServiceInfo); ok {
+	} else if FC_HOST == fc.FcType {
+		if tempHost, ok := fc.Data.(ServiceInfo); ok {
 			tempHost.UpdateTime = time.Now().Unix()
 			dataByte, err = json.MarshalIndent(&tempHost, "", "\t")
 			if nil != err {
@@ -122,17 +122,17 @@ func (fc *FileCache) updateTime() error {
 	return nil
 }
 
-func (fc *FileCache) isExpired() bool {
+func (fc *FileCache) IsExpired() bool {
 
-	if FC_HELP == fc.fcType {
+	if FC_HELP == fc.FcType {
 		if fc.expireTime + HelpInfoListExpireTime > time.Now().Unix() {
 			return false
 		}
-	} else if FC_API == fc.fcType {
+	} else if FC_API == fc.FcType {
 		if fc.expireTime + TemplateExpireTime > time.Now().Unix() {
 			return false
 		}
-	} else if FC_HOST == fc.fcType {
+	} else if FC_HOST == fc.FcType {
 		if fc.expireTime + EndpointExpireTime > time.Now().Unix() {
 			return false
 		}
@@ -142,6 +142,15 @@ func (fc *FileCache) isExpired() bool {
 
 	return true
 }
+
+func (fc *FileCache) SetCacheData(data interface{}) bool {
+
+	fc.Data = data
+	fc.LoadFlag = true
+
+	return true
+}
+
 
 func GetEndpointCache(service string) (*FileCache, error) {
 
@@ -155,10 +164,22 @@ func GetEndpointCache(service string) (*FileCache, error) {
 	return endpointCache, nil
 }
 
+func GetTemplateCache(service, operation string) (*FileCache, error) {
+
+	templatePath := GetTemplateMetaPath() + service + string(os.PathSeparator) + operation + ".yaml"
+	templateCache := NewFileCache(FC_API, templatePath)
+	err := templateCache.load()
+	if nil != err {
+		return nil, err
+	}
+
+	return templateCache, nil
+}
+
 func GetServicesOrOperationsFromLocal(fileName string) (services []string, isExpired bool, err error) {
 	isExpired = false
 	fc := &FileCache {
-		fcType : FC_HELP,
+		FcType : FC_HELP,
 		filename: fileName,
 	}
 
@@ -167,11 +188,11 @@ func GetServicesOrOperationsFromLocal(fileName string) (services []string, isExp
 		return
 	}
 
-	if itemList, ok := fc.data.(ItemList); ok {
+	if itemList, ok := fc.Data.(ItemList); ok {
 		services = itemList.Items
 	}
 
-	isExpired = fc.isExpired()
+	isExpired = fc.IsExpired()
 
 	return
 }
@@ -179,7 +200,7 @@ func GetServicesOrOperationsFromLocal(fileName string) (services []string, isExp
 func UpdateExpiredTime(fileName string, fileType CacheType) {
 
 	fc := &FileCache {
-		fcType : fileType,
+		FcType : fileType,
 		filename: fileName,
 	}
 
@@ -189,7 +210,7 @@ func UpdateExpiredTime(fileName string, fileType CacheType) {
 		return
 	}
 
-	err = fc.updateTime()
+	err = fc.UpdateTime()
 	if nil != err {
 		fmt.Println(err)
 		return

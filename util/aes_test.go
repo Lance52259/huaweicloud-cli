@@ -1,33 +1,22 @@
 package util
 
 import (
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"testing"
 )
 
 func TestAesEncrypt(t *testing.T) {
-    nonce := "8u2w2v1l2g2n"
-
+	cryptKey := GenerateCryptKey()
 	plainText := "helloWord"
-	cryptData, err := AesEncrypt([]byte(plainText), GCM, nonce)
+	encryptData, err := AesEncrypt([]byte(plainText), GCM, cryptKey)
 	assert.Nil(t, err)
-	assert.Equal(t, "lq22/ZQOAZA0TQa6kPEGxhxZz6lP+DUcAw==", Base64Encode(cryptData))
-
-	cryptData, err = AesEncrypt([]byte(plainText), "", nonce)
+	decryptData, err := AesDecrypt(encryptData, GCM, cryptKey)
 	assert.Nil(t, err)
-	assert.Equal(t, plainText, string(cryptData))
+	assert.Equal(t, plainText, string(decryptData))
+	fmt.Println(decryptData)
 }
 
-func TestAesDecrypt(t *testing.T) {
-	nonce := "8u2w2v1l2g2n"
-
-	cryptData := "lq22/ZQOAZA0TQa6kPEGxhxZz6lP+DUcAw=="
-	plainText, err := AesDecrypt(Base64Decode(cryptData), GCM, nonce)
-	assert.Nil(t, err)
-	assert.Equal(t, "helloWord", string(plainText))
-
-	cryptData = "helloWord"
-	plainText, err = AesDecrypt([]byte(cryptData), "", nonce)
-	assert.Nil(t, err)
-	assert.Equal(t, "helloWord", string(plainText))
+func TestGenerateCryptKey(t *testing.T) {
+	assert.NotNil(t, GenerateCryptKey())
 }

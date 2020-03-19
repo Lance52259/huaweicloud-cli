@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -468,4 +469,61 @@ func getServiceEndpoint(service string) (meta.ServiceInfo, error) {
 	}
 
 	return meta.ServiceInfo{}, fmt.Errorf("doesn't support %s servie ", service)
+}
+
+func tryGetServiceEndpoint(service string) (meta.ServiceInfo, error) {
+
+	endpointCache, cacheErr := meta.GetEndpointCache(service)
+	if nil == cacheErr && !endpointCache.IsExpired() {
+		return endpointCache.Data.(meta.ServiceInfo), nil
+	}
+
+	remoteEndpoint, remoteErr := getRemoteEndpoint(service)
+	if nil == remoteErr {
+		/* save file */
+		filename := meta.GetTemplateMetaPath() + service + string(os.PathSeparator) + meta.EndpointFile
+		newCache := meta.NewFileCache(meta.FC_HOST, filename)
+		newCache.SetCacheData(remoteEndpoint)
+		_ = newCache.UpdateTime()
+		return remoteEndpoint , nil
+	}
+
+	/* get remote endpoint failed,  we will try expired endpoint */
+	if nil == cacheErr {
+		if util.IsDebug() {
+			fmt.Println("get remote endpoint failed, try expired endpoint cache")
+		}
+
+		_ = endpointCache.UpdateTime()
+		return endpointCache.Data.(meta.ServiceInfo), nil
+	}
+
+	return meta.ServiceInfo{}, fmt.Errorf("get endpoint failed")
+}
+
+func getRemoteEndpoint(service string) (meta.ServiceInfo, error) {
+
+	endpointUrl := meta.EndPointHost + meta.EndPointPath + service //todo
+	request, err := http.NewRequest("GET", endpointUrl, bytes.NewBuffer([]byte("")))
+	if nil != err {
+		return meta.ServiceInfo{}, err
+	}
+
+	response, err := sendRequest(endpointUrl, request)
+	if nil != err {
+		return meta.ServiceInfo{}, err
+	}
+
+	bodyByte, err := parseResponseBody(response)
+	if nil != err {
+		return meta.ServiceInfo{}, err
+	}
+
+	endpointInfo := meta.ServiceInfo{}
+	err = json.Unmarshal(bodyByte, &endpointInfo)
+	if nil != err {
+		return meta.ServiceInfo{}, err
+	}
+
+	return endpointInfo, nil
 }

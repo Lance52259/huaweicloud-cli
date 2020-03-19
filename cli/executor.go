@@ -1288,7 +1288,7 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
 		Language:     "cn",
 		OutputFormat: "raw",
 	}
-	anonymousProfile.SetConfiguration(&config.Configuration{Nonce: config.GenerateNonce()})
+	anonymousProfile.SetConfiguration(&config.Configuration{CryptKey: util.GenerateCryptKey()})
 
 	ak, sk := cliContext.getAnonymousAKSK()
 	anonymousProfile.SetEncryptAccessKeyId(ak)
@@ -1310,7 +1310,7 @@ func createAndSetUserProfile(cliContext *Context) error {
 		Language:     "cn",
 		OutputFormat: "raw",
 	}
-	anonymousProfile.SetConfiguration(&config.Configuration{Nonce: config.GenerateNonce()})
+	anonymousProfile.SetConfiguration(&config.Configuration{CryptKey: util.GenerateCryptKey()})
 
 	/*
 		ParamsLib is a global variable and it will be changed when doing getIamToken. then, it is needed to restore ParamsLib after doing getIamToken.
