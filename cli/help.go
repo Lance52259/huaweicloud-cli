@@ -315,7 +315,7 @@ func getServicesFromRemote(fileName string) ([]string, error) {
 
 	response, err := http.Get(config.ServicesUrl)
 	if nil != err {
-		return nil, fmt.Errorf("get services failed, please access " + config.SupportUrl + " for more information")
+		return nil, fmt.Errorf("get services from ["+config.ServicesUrl+"] failed, please access " + config.SupportUrl + " for more information")
 	}
 
 	var services []string
