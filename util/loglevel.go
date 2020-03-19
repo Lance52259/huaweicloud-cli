@@ -27,7 +27,7 @@ func SetCLIWorkMode() {
 
 func MakeDirIfNotExist(dir string) {
 	if _, err := os.Stat(dir); os.IsNotExist(err) {
-		err = os.MkdirAll(dir, 0755)
+		err = os.MkdirAll(dir, 0744)
 		if err != nil {
 			panic(err)
 		}

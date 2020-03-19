@@ -471,11 +471,11 @@ func getServiceEndpoint(service string) (meta.ServiceInfo, error) {
 	return meta.ServiceInfo{}, fmt.Errorf("doesn't support %s servie ", service)
 }
 
-func tryGetServiceEndpoint(service string) (meta.ServiceInfo, error) {
+func tryGetServiceEndpoint(service string) (*meta.ServiceInfo, error) {
 
 	endpointCache, cacheErr := meta.GetEndpointCache(service)
 	if nil == cacheErr && !endpointCache.IsExpired() {
-		return endpointCache.Data.(meta.ServiceInfo), nil
+		return endpointCache.Data.(*meta.ServiceInfo), nil
 	}
 
 	remoteEndpoint, remoteErr := getRemoteEndpoint(service)
@@ -495,35 +495,35 @@ func tryGetServiceEndpoint(service string) (meta.ServiceInfo, error) {
 		}
 
 		_ = endpointCache.UpdateTime()
-		return endpointCache.Data.(meta.ServiceInfo), nil
+		return endpointCache.Data.(*meta.ServiceInfo), nil
 	}
 
-	return meta.ServiceInfo{}, fmt.Errorf("get endpoint failed")
+	return nil, fmt.Errorf("get endpoint failed")
 }
 
-func getRemoteEndpoint(service string) (meta.ServiceInfo, error) {
+func getRemoteEndpoint(service string) (*meta.ServiceInfo, error) {
 
 	endpointUrl := config.EndPointsUrl + service //todo
 	request, err := http.NewRequest("GET", endpointUrl, bytes.NewBuffer([]byte("")))
 	if nil != err {
-		return meta.ServiceInfo{}, err
+		return nil, err
 	}
 
 	response, err := sendRequest(endpointUrl, request)
 	if nil != err {
-		return meta.ServiceInfo{}, err
+		return nil, err
 	}
 
 	bodyByte, err := parseResponseBody(response)
 	if nil != err {
-		return meta.ServiceInfo{}, err
+		return nil, err
 	}
 
 	endpointInfo := meta.ServiceInfo{}
 	err = json.Unmarshal(bodyByte, &endpointInfo)
 	if nil != err {
-		return meta.ServiceInfo{}, err
+		return nil, err
 	}
 
-	return endpointInfo, nil
+	return &endpointInfo, nil
 }
