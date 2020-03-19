@@ -27,3 +27,7 @@ artifacts:
     - huaweicloud-cli-mac-amd64.tar.gz
     - huaweicloud-cli-linux-amd64.tar.gz
     - huaweicloud-cli-linux-arm64.tar.gz
+variables:
+  Depository: https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/
+  Api_url: https://alpha.wlcb1devapi.inhuawei.com:443/APIExplorerServer/
+  ApiVersion:v1
