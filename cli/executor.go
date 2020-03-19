@@ -847,7 +847,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
 			var newItem = util.DeepCopyObjItems(itemSlice[0])
 			if _, ok := upItem.(map[string]interface{}); ok {
 				itemSlice = append(itemSlice, newItem)
-				upItem.(map[string]interface{})[keys[i-1 ]] = itemSlice
+				upItem.(map[string]interface{})[keys[i-1]] = itemSlice
 				item = itemSlice[arrayIdx-1]
 			} else {
 				if util.IsDebug() {
@@ -1372,12 +1372,14 @@ func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
 
 	err := cliContext.transformInputParams(inputParams)
 	if nil != err {
+		fmt.Println(err)
 		command.help()
 		return nil, err
 	}
 
 	err = cliContext.setProfile()
 	if nil != err {
+		fmt.Println(err)
 		command.help()
 		return nil, err
 	}
