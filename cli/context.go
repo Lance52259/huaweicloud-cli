@@ -17,29 +17,29 @@ import (
 
 type Context struct {
 	command      *Command
-	inputParams  []string                /* 参数列表字符串 */
-	innerParams  []string                /* 内部参数列表字符串 */
-	options      []string                /* 选项列表字符串 */
-	pathParams   []string                /* 在path中的参数字符串 */
-	bodyParams   []string                /* 在body中的参数字符串 */
-	queryParams  []string                /* 在query中的参数字符串 */
-	headerParams []string                /* 在header中的参数字符串 */
-	formData     []string                /* 在formdata中的参数字符串 */
-	authParams   []string                 /* use Anonymous profile */
+	inputParams  []string /* 参数列表字符串 */
+	innerParams  []string /* 内部参数列表字符串 */
+	options      []string /* 选项列表字符串 */
+	pathParams   []string /* 在path中的参数字符串 */
+	bodyParams   []string /* 在body中的参数字符串 */
+	queryParams  []string /* 在query中的参数字符串 */
+	headerParams []string /* 在header中的参数字符串 */
+	formData     []string /* 在formdata中的参数字符串 */
+	authParams   []string /* use Anonymous profile */
 
-	jsonInput    map[string]interface{}   /* 添加json 输入 */
-	profile      *config.Profile          /* 当前配置 */
-	cliRequest   *meta.CLIRequest         /* cli 构造的 request */
-	cliResponse  *http.Response           /* cli 请求的response */
+	jsonInput   map[string]interface{} /* 添加json 输入 */
+	profile     *config.Profile        /* 当前配置 */
+	cliRequest  *meta.CLIRequest       /* cli 构造的 request */
+	cliResponse *http.Response         /* cli 请求的response */
 
-	region      string                    /* 命令当前region */
-	projectId   string                    /* 操作的projectId */
-	isHelp       bool                     /* 是否帮助 */
+	region    string /* 命令当前region */
+	projectId string /* 操作的projectId */
+	isHelp    bool   /* 是否帮助 */
 }
 
 /*
 
-*/
+ */
 func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 
 	/* parse params and options */
@@ -90,7 +90,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 	return
 }
 
-func (ctx *Context)useAnonymousProfile(targetParam []string) bool {
+func (ctx *Context) useAnonymousProfile(targetParam []string) bool {
 	for index := 0; index < len(ctx.authParams); index++ {
 		paramKey, _ := getParamDetail(ctx.authParams[index])
 		if util.IsContainParam(paramKey, targetParam) {
@@ -101,18 +101,18 @@ func (ctx *Context)useAnonymousProfile(targetParam []string) bool {
 	return false
 }
 
-func (ctx *Context)getAnonymousAKSK() (string, string) {
+func (ctx *Context) getAnonymousAKSK() (string, string) {
 
 	var accessKey, secretKey string
 	for index := 0; index < len(ctx.authParams); index++ {
 		authParam := ctx.authParams[index]
 		paramKey, paramValue := getParamDetail(authParam)
-		if config.ACCESS_KEY == paramKey{
+		if config.ACCESS_KEY == paramKey {
 			accessKey = paramValue
 			continue
 		}
 
-		if config.SECRET_KEY == paramKey{
+		if config.SECRET_KEY == paramKey {
 			secretKey = paramValue
 			continue
 		}
@@ -121,7 +121,7 @@ func (ctx *Context)getAnonymousAKSK() (string, string) {
 	return accessKey, secretKey
 }
 
-func (ctx *Context)getRegion() (string, error) {
+func (ctx *Context) getRegion() (string, error) {
 
 	region := getValueFromOptions(config.REGION, ctx.options)
 
@@ -146,7 +146,7 @@ func (ctx *Context)getRegion() (string, error) {
 	return region, nil
 }
 
-func (ctx *Context)buildHost(cliRequest *meta.CLIRequest) error {
+func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
 
 	region, err := ctx.getRegion()
 	if nil != err {
@@ -192,7 +192,7 @@ func getValueFromOptions(targetKey string, options []string) string {
 	return ""
 }
 
-func (ctx *Context)buildPath(cliRequest *meta.CLIRequest) error {
+func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
 
 	/* nothing to do */
 	if !strings.Contains(cliRequest.Path, "{{") {
@@ -233,7 +233,7 @@ func (ctx *Context)buildPath(cliRequest *meta.CLIRequest) error {
 	return nil
 }
 
-func (ctx *Context)buildQuery(cliRequest *meta.CLIRequest) {
+func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) {
 
 	var queryStr string
 	if nil != ctx.jsonInput {
@@ -258,7 +258,7 @@ func (ctx *Context)buildQuery(cliRequest *meta.CLIRequest) {
 	cliRequest.Query = "?" + queryStr[1:]
 }
 
-func (ctx *Context)buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
+func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 
 	if nil != ctx.jsonInput {
 		if jsonBody, ok := ctx.jsonInput["body"].(map[string]interface{}); ok {
@@ -299,12 +299,12 @@ func (ctx *Context)buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 	return
 }
 
-func (ctx *Context)buildFormData(cliRequest *meta.CLIRequest) (err error) {
+func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
 	if 0 == len(ctx.formData) {
 		return
 	}
 
-	formDataBuff :=&bytes.Buffer{}
+	formDataBuff := &bytes.Buffer{}
 	mpWriter := multipart.NewWriter(formDataBuff)
 
 	for index := 0; index < len(ctx.formData); index++ {
@@ -351,14 +351,14 @@ func (ctx *Context)buildFormData(cliRequest *meta.CLIRequest) (err error) {
 	return
 }
 
-func (ctx *Context)getRequestHeader(cliRequest *meta.CLIRequest) {
+func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
 
 	if nil != ctx.jsonInput {
 		headerInput := ctx.jsonInput["header"]
 		if headerParam, ok := headerInput.(map[string]interface{}); ok {
 			for headerKey, headerValue := range headerParam {
 				//transformParam
-				cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix + headerKey + "=" + headerValue.(string))
+				cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+headerKey+"="+headerValue.(string))
 			}
 		}
 	} else {
@@ -366,7 +366,7 @@ func (ctx *Context)getRequestHeader(cliRequest *meta.CLIRequest) {
 	}
 }
 
-func (ctx *Context)getAuthMode() meta.AuthMode {
+func (ctx *Context) getAuthMode() meta.AuthMode {
 
 	/* obs is special, only support ak/sk mode */
 	if OBS_SERVER == ctx.command.service {
@@ -383,7 +383,7 @@ func (ctx *Context)getAuthMode() meta.AuthMode {
 	return ctx.profile.AuthMode
 }
 
-func (ctx *Context)buildRequest(cliRequest *meta.CLIRequest) (err error) {
+func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
 
 	err = ctx.buildHost(cliRequest)
 	if nil != err {
@@ -415,7 +415,7 @@ func (ctx *Context)buildRequest(cliRequest *meta.CLIRequest) (err error) {
 	return
 }
 
-func (ctx *Context)constructCLIRequest() (meta.CLIRequest, error) {
+func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
 
 	var cliRequest meta.CLIRequest
 	var err error
@@ -485,7 +485,7 @@ func tryGetServiceEndpoint(service string) (meta.ServiceInfo, error) {
 		newCache := meta.NewFileCache(meta.FC_HOST, filename)
 		newCache.SetCacheData(remoteEndpoint)
 		_ = newCache.UpdateTime()
-		return remoteEndpoint , nil
+		return remoteEndpoint, nil
 	}
 
 	/* get remote endpoint failed,  we will try expired endpoint */
@@ -503,7 +503,7 @@ func tryGetServiceEndpoint(service string) (meta.ServiceInfo, error) {
 
 func getRemoteEndpoint(service string) (meta.ServiceInfo, error) {
 
-	endpointUrl := meta.EndPointHost + meta.EndPointPath + service //todo
+	endpointUrl := config.EndPointsUrl + service //todo
 	request, err := http.NewRequest("GET", endpointUrl, bytes.NewBuffer([]byte("")))
 	if nil != err {
 		return meta.ServiceInfo{}, err
