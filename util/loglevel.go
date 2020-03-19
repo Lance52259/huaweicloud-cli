@@ -27,7 +27,8 @@ func SetCLIWorkMode() {
 
 func MakeDirIfNotExist(dir string) {
 	if _, err := os.Stat(dir); os.IsNotExist(err) {
-		err = os.MkdirAll(dir, 0744)
+		//给当前用户读写执行权限，不给group和other任何权限
+		err = os.MkdirAll(dir, 0700)
 		if err != nil {
 			panic(err)
 		}
