@@ -1,10 +1,10 @@
 WORK_SPACE=$(cd $(dirname $0)/..; pwd)
-Package_NAME=huaweicloud-cli # 自定义服务名称供构建打包使用，此处均为小写。
+Package_NAME=${Package_NAME} # 自定义服务名称供构建打包使用，此处均为小写。
 Release_Version=${Release_Version} # 自定义构建包版本号
 Depository=${Depository}
-Api_url=${Api_url}
-ApiVersion=${ApiVersion}
-flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExporlerDomain=${Api_url} -X hwcloudcli/config.ApiExporlerVersion=${ApiVersion}"
+Api_Url=${Api_Url}
+Api_Version=${Api_Version}
+flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExporlerDomain=${Api_Url} -X hwcloudcli/config.ApiExporlerVersion=${Api_Version}"
 ##export GO111MODULE=off
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
 ##arm64
