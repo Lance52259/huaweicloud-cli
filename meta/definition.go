@@ -90,8 +90,6 @@ var (
 	MetaDataName = "metaRepo"
 	TemplateMeta = "template"
 	CustomMeta   = "custom"
-	EndPointHost = "https://apiexplorer.developer.huaweicloud.com/"
-	EndPointPath = "v3/endpoint/"
 )
 
 /*
