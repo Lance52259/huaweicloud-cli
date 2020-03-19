@@ -203,7 +203,7 @@ func obsSaveFile(response *http.Response, cliContext *Context) {
 	}
 	_, objectName := getParamDetail(cliContext.pathParams[0])
 
-	err = ioutil.WriteFile(filePath + string(os.PathSeparator) + objectName, bodyByte, 0600)
+	err = ioutil.WriteFile(filePath+string(os.PathSeparator)+objectName, bodyByte, 0600)
 	if nil != err {
 		panic("save file error")
 	}
@@ -273,7 +273,7 @@ func isMetaCmdValid(metaCommand []string) bool {
 	return false
 }
 
-func operatorMeta(metaCommand []string)  {
+func operatorMeta(metaCommand []string) {
 
 	if !isMetaCmdValid(metaCommand) || util.IsHelp(metaCommand) {
 		MetaCmdHelp()
@@ -364,8 +364,8 @@ func doConfigureCmd(multiLevelCmd []string) {
 
 	operation := multiLevelCmd[2]
 	if IsHelp(multiLevelCmd) {
-        config.OperationHelp(operation)
-        return
+		config.OperationHelp(operation)
+		return
 	}
 
 	paramMap, err := getParamMapAndCheck(operation, multiLevelCmd)
@@ -427,7 +427,7 @@ func getRequiredParams() ([]meta.InnerParam, error) {
   params in white list do not have to check
 */
 func isInParamWhitelist(param string) bool {
-	whiteList := []string {PROJECT_ID, X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
+	whiteList := []string{PROJECT_ID, X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
 	if util.IsContainParam(strings.ToLower(param), whiteList) {
 		return true
 	}
@@ -514,7 +514,7 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
 		return nil, nil
 	}
 
-	if bodyStr, ok := apiDefinition.Request.Body.(string);ok {
+	if bodyStr, ok := apiDefinition.Request.Body.(string); ok {
 
 		if "" == bodyStr {
 			return nil, nil
@@ -524,7 +524,7 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
 		err = util.ConvertStrToMap(bodyStr, &body)
 		if nil == err {
 			templateBody["body"] = body
-	    }
+		}
 	}
 
 	return templateBody, err
@@ -644,7 +644,7 @@ func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
 	if filepath.IsAbs(InputFilePath) {
 		jsonInputFile = InputFilePath
 	} else {
-		currentPath, err :=  os.Getwd()
+		currentPath, err := os.Getwd()
 		if nil != err {
 			panic("get json path failed")
 		}
@@ -910,7 +910,7 @@ func addBodyPrefix(inParam string) string {
 func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[string]interface{}, error) {
 
 	var tempParams []string
-	for index := 0; index < len(bodyParams); index ++ {
+	for index := 0; index < len(bodyParams); index++ {
 		tempParam := config.ParamPrefix + addBodyPrefix(bodyParams[index][2:])
 		tempParams = append(tempParams, tempParam)
 	}
@@ -1096,8 +1096,8 @@ func getContentType(response *http.Response) string {
 }
 
 func needPrintHeader(product, operation string) bool {
-    if (product == IAM_SERVER) && ("CreateUserToken" == operation || "CreateAgencyToken" == operation) {
-    	return true
+	if (product == IAM_SERVER) && ("CreateUserToken" == operation || "CreateAgencyToken" == operation) {
+		return true
 	}
 
 	return false
@@ -1194,13 +1194,13 @@ func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContex
 }
 
 func replaceParamAlias(customParams []meta.InnerParam, paramName string, outParamMap *meta.InnerParam) {
-     for index := 0; index < len(customParams); index ++ {
-		 paramMap := customParams[index]
-		 if paramName == paramMap.ParamName {
-			 outParamMap.Alias = paramMap.Alias
-			 return
-		 }
-	 }
+	for index := 0; index < len(customParams); index++ {
+		paramMap := customParams[index]
+		if paramName == paramMap.ParamName {
+			outParamMap.Alias = paramMap.Alias
+			return
+		}
+	}
 }
 
 func getCustomAlias(customParams []meta.InnerParam) (str []string) {
@@ -1236,7 +1236,6 @@ func replaceCustomInfo(customInfo *meta.ApiDefinition, command *Command) error {
 		replaceParamAlias(customParams, paramMap.ParamName, paramMap)
 	}
 
-
 	command.definition.Wait = customInfo.Wait
 	command.definition.Output = customInfo.Output
 
@@ -1246,9 +1245,9 @@ func replaceCustomInfo(customInfo *meta.ApiDefinition, command *Command) error {
 func hasDuplicateParam(inputParams []string) error {
 
 	sort.Strings(inputParams)
-	for index := 0; index < len(inputParams) - 1; index++ {
+	for index := 0; index < len(inputParams)-1; index++ {
 		paramKeyCur, _ := getParamDetail(inputParams[index])
-		paramKeyPost, _ := getParamDetail(inputParams[index + 1])
+		paramKeyPost, _ := getParamDetail(inputParams[index+1])
 		if paramKeyCur == paramKeyPost {
 			return fmt.Errorf("duplicate param %s", paramKeyCur)
 		}
@@ -1268,7 +1267,7 @@ func checkInputParams(inputParams []string) error {
 		return err
 	}
 
-	if err := hasDuplicateParam(inputParams); nil != err{
+	if err := hasDuplicateParam(inputParams); nil != err {
 		return err
 	}
 
@@ -1278,7 +1277,7 @@ func checkInputParams(inputParams []string) error {
 func createAndSetAnonymousProfile(cliContext *Context) error {
 	inputProfile := getItemValueByName(cliContext.options, "profile")
 	if len(inputProfile) > 0 {
-		return  fmt.Errorf("--profile cannot be used, when input ak/sk ")
+		return fmt.Errorf("--profile cannot be used, when input ak/sk ")
 	}
 
 	anonymousProfile := config.Profile{
@@ -1286,7 +1285,7 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
 		Language:     "cn",
 		OutputFormat: "raw",
 	}
-	anonymousProfile.SetConfiguration(&config.Configuration{Nonce: config.GenerateNonce()})
+	anonymousProfile.SetConfiguration(&config.Configuration{CryptKey: util.GenerateCryptKey()})
 
 	ak, sk := cliContext.getAnonymousAKSK()
 	anonymousProfile.SetEncryptAccessKeyId(ak)
@@ -1300,7 +1299,7 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
 func createAndSetUserProfile(cliContext *Context) error {
 	inputProfile := getItemValueByName(cliContext.options, "profile")
 	if len(inputProfile) > 0 {
-		return  fmt.Errorf("--profile cannot be used, when input ak/sk ")
+		return fmt.Errorf("--profile cannot be used, when input ak/sk ")
 	}
 
 	anonymousProfile := config.Profile{
@@ -1308,11 +1307,11 @@ func createAndSetUserProfile(cliContext *Context) error {
 		Language:     "cn",
 		OutputFormat: "raw",
 	}
-	anonymousProfile.SetConfiguration(&config.Configuration{Nonce: config.GenerateNonce()})
+	anonymousProfile.SetConfiguration(&config.Configuration{CryptKey: util.GenerateCryptKey()})
 
 	/*
-	ParamsLib is a global variable and it will be changed when doing getIamToken. then, it is needed to restore ParamsLib after doing getIamToken.
-	So use temporary variable apiParamsLib to store the value of paramsLib before doing getIamToken.
+		ParamsLib is a global variable and it will be changed when doing getIamToken. then, it is needed to restore ParamsLib after doing getIamToken.
+		So use temporary variable apiParamsLib to store the value of paramsLib before doing getIamToken.
 	*/
 	apiParamsLib := ParamsLib
 	token, err := getIamToken(cliContext.inputParams)
@@ -1348,11 +1347,11 @@ func setProfileFromConfig(cliContext *Context) error {
   there are three authentication ways.one is AK/SK input directly, the other is username/password,
   and the third is configuration profile
 */
-func (ctx *Context)setProfile() error {
+func (ctx *Context) setProfile() error {
 	var err error
 
 	/* AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used */
-	if ctx.useAnonymousProfile([]string {config.ACCESS_KEY, config.SECRET_KEY}) {
+	if ctx.useAnonymousProfile([]string{config.ACCESS_KEY, config.SECRET_KEY}) {
 		err = createAndSetAnonymousProfile(ctx)
 	} else if ctx.useAnonymousProfile(UserAuthentication) {
 		err = createAndSetUserProfile(ctx)
@@ -1363,7 +1362,7 @@ func (ctx *Context)setProfile() error {
 	return err
 }
 
-func NewCLIContext(command *Command, inputParams[]string) (*Context, error) {
+func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
 
 	cliContext := &Context{}
 	cliContext.command = command
@@ -1419,7 +1418,7 @@ func processServiceCommand(serviceCmd []string) {
 	}
 
 	cliContext, err := NewCLIContext(&command, inputParams)
-	if nil != err{
+	if nil != err {
 		fmt.Println(err)
 		return
 	}

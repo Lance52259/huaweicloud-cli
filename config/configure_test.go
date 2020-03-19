@@ -16,7 +16,7 @@ func TestCreateConfiguration(t *testing.T) {
 	}
 
 	config := CreateConfiguration()
-	configuration.Nonce = config.Nonce
+	configuration.CryptKey = config.CryptKey
 	assert.Equal(t, config, configuration)
 
 
@@ -100,10 +100,10 @@ func TestNormalInit(t *testing.T) {
 
 	config, err := getConfiguration()
 	assert.Nil(t, err)
-	configuration.Nonce = config.Nonce
-	cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.Nonce)
+	configuration.CryptKey = config.CryptKey
+	cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.CryptKey)
 	p.AccessKeyId = util.Base64Encode(cryptData)
-	cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.Nonce)
+	cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.CryptKey)
 	p.SecretAccessKey = util.Base64Encode(cryptData)
 	configuration.modifyProfile(p)
 	assert.Equal(t, configuration, config)
@@ -129,10 +129,10 @@ func TestSet(t *testing.T) {
 	assert.Nil(t, err)
 	config, err := getConfiguration()
 	assert.Nil(t, err)
-	configuration.Nonce = config.Nonce
-	cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.Nonce)
+	configuration.CryptKey = config.CryptKey
+	cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.CryptKey)
 	p.AccessKeyId = util.Base64Encode(cryptData)
-	cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.Nonce)
+	cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.CryptKey)
 	p.SecretAccessKey = util.Base64Encode(cryptData)
 	configuration.modifyProfile(p)
 	assert.Equal(t, configuration, config)
@@ -153,10 +153,10 @@ func TestSet(t *testing.T) {
 	assert.Nil(t, err)
 	config, err = getConfiguration()
 	assert.Nil(t, err)
-	configuration.Nonce = config.Nonce
-	cryptData, _ = util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.Nonce)
+	configuration.CryptKey = config.CryptKey
+	cryptData, _ = util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.CryptKey)
 	testProfile.AccessKeyId = util.Base64Encode(cryptData)
-	cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Nonce)
+	cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.CryptKey)
 	testProfile.SecretAccessKey = util.Base64Encode(cryptData)
 	configuration.modifyProfile(testProfile)
 	assert.Equal(t, configuration, config)
@@ -200,10 +200,10 @@ func TestDelete(t *testing.T) {
 			testProfile,
 		},
 	}
-	configuration.Nonce = config.Nonce
-	cryptData, _ := util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.Nonce)
+	configuration.CryptKey = config.CryptKey
+	cryptData, _ := util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.CryptKey)
 	testProfile.AccessKeyId = util.Base64Encode(cryptData)
-	cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Nonce)
+	cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.CryptKey)
 	testProfile.SecretAccessKey = util.Base64Encode(cryptData)
 	configuration.modifyProfile(testProfile)
 
@@ -229,7 +229,7 @@ func TestGetCurrentProfile(t *testing.T){
 func TestCheckOldAksk(t *testing.T) {
 	paramMap := make(map[string]string)
 	configuration := Configuration {
-		Nonce: GenerateNonce(),
+		CryptKey: util.GenerateCryptKey(),
 	}
 
 	p := Profile {
@@ -273,7 +273,7 @@ func TestCheckConfigureParam(t *testing.T) {
 func TestGetAndPrintDefaultValue(t *testing.T) {
 	output := "raw"
 	region := "cn-south-1"
-	configuration := Configuration{Nonce: GenerateNonce()}
+	configuration := Configuration{CryptKey: util.GenerateCryptKey()}
 	p := Profile{OutputFormat:output, Region:region, config:&configuration}
 	p.SetEncryptAccessKeyId("1")
 	p.SetEncryptSecretAccessKey("2")
@@ -285,8 +285,4 @@ func TestGetAndPrintDefaultValue(t *testing.T) {
 		result := getAndPrintDefaultValue(p, params[index])
 		assert.Equal(t, expect[index], result)
 	}
-}
-
-func TestGenerateNonce(t *testing.T) {
-	assert.NotNil(t, GenerateNonce())
 }

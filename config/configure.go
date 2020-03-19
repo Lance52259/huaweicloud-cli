@@ -7,20 +7,19 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io/ioutil"
-	"math/rand"
 	"os"
 	"strings"
 )
 
 type Configuration struct {
-	Nonce          string    `json:"nonce"`
+	CryptKey       string    `json:"cryptKey"`
 	CurrentProfile string    `json:"current"`
 	Profiles       []Profile `json:"profiles"`
 }
 
 func CreateConfiguration() Configuration {
 	return Configuration{
-		Nonce:          GenerateNonce(),
+		CryptKey:       util.GenerateCryptKey(),
 		CurrentProfile: DefaultProfile,
 		Profiles: []Profile{
 			CreateProfile(DefaultProfile),
@@ -28,15 +27,6 @@ func CreateConfiguration() Configuration {
 	}
 }
 
-//生成随机盐值
-func GenerateNonce() string {
-	var letters = []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
-	b := make([]rune, 12)
-	for i := range b {
-		b[i] = letters[rand.Intn(len(letters))]
-	}
-	return string(b)
-}
 func (conf *Configuration) getProfile(name string) (Profile, bool) {
 	for _, pf := range conf.Profiles {
 		if pf.ProfileName == name {
