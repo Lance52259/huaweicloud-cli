@@ -12,15 +12,14 @@ import (
 	"time"
 )
 
-func parseResponseBody(response *http.Response, jsonMap map[string]interface{}) error {
+func parseResponseBody(response *http.Response) ([]byte, error) {
 	if  !isSuccess(response.StatusCode) {
-		fmt.Println(response)
-		return fmt.Errorf("do http request failed")
+		return nil, fmt.Errorf("do http request failed")
 	}
 
 	bodyByte, err := ioutil.ReadAll(response.Body)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	defer func() {
@@ -30,23 +29,20 @@ func parseResponseBody(response *http.Response, jsonMap map[string]interface{}) 
 	}()
 
 	if 0 == len(string(bodyByte)) {
-		fmt.Println("body is empty")
-		return fmt.Errorf("body is empty")
+		return nil, fmt.Errorf("body is empty")
 	}
 
-	err = util.ConvertStrToMap(string(bodyByte), &jsonMap)
-	if nil != err {
-		fmt.Println()
-		fmt.Println(string(bodyByte))
-		return err
-	}
-
-	return nil
+	return bodyByte, nil
 }
 
 func parseOperations(response *http.Response) (operations []string, apiCount float64, err error) {
 	var jsonMap = make(map[string]interface{})
-	err = parseResponseBody(response, jsonMap)
+	bodyByte, err := parseResponseBody(response)
+	if nil != err {
+		return
+	}
+
+	err = util.ConvertStrToMap(string(bodyByte), &jsonMap)
 	if nil != err {
 		return
 	}
