@@ -1,7 +1,7 @@
 WORK_SPACE=$(cd $(dirname $0)/..; pwd)
 Package_NAME=${Package_NAME} # 自定义服务名称供构建打包使用，此处均为小写。
 Release_Version=${Release_Version} # 自定义构建包版本号
-Depository_url=${Depository}
+Depository=${Depository}
 Api_Url=${Api_Url}
 Api_Version=${Api_Version}
 flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExporlerDomain=${Api_Url} -X hwcloudcli/config.ApiExporlerVersion=${Api_Version}"
