@@ -12,7 +12,7 @@ import (
 )
 
 type Configuration struct {
-	CryptKey       string    `json:"CryptKey"`
+	CryptKey       string    `json:"cryptKey"`
 	CurrentProfile string    `json:"current"`
 	Profiles       []Profile `json:"profiles"`
 }
