@@ -103,12 +103,14 @@ func TestAssociationServiceIsValidInput(t *testing.T) {
 }
 
 func TestGetAllService(t *testing.T) {
-	services := getAllService()
+	services, err := getAllService()
 	assert.Nil(t, services)
+	assert.NotNil(t, err)
 }
 
 func TestGetServiceOperations(t *testing.T) {
 	service := "ECS"
-	result := getServiceOperations(service)
+	result, err := getServiceOperations(service)
 	assert.Nil(t, result)
+	assert.NotNil(t, err)
 }

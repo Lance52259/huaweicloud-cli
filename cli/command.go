@@ -44,9 +44,13 @@ func printServiceInfo(service string){
 
 func printServiceOperations(service string) {
 
-	operations := getServiceOperations(service)
-
 	fmt.Println("Available Operations:")
+	operations, err := getServiceOperations(service)
+	if nil != err {
+		fmt.Println()
+		fmt.Println(err)
+		return
+	}
 
 	for index := 0; index < len(operations); index++ {
 		fmt.Println(config.SpaceStr + operations[index])

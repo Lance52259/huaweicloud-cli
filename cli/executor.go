@@ -164,7 +164,10 @@ func checkServiceCommand(commandStr []string) error {
 		return fmt.Errorf("please input service name")
 	}
 
-	services := getAllService()
+	services, err := getAllService()
+	if nil != err {
+		return err
+	}
 
 	if !util.IsContainParam(service, services) {
 		return fmt.Errorf("service is invalid")
