@@ -313,10 +313,9 @@ func getServiceOperations(service string) ([]string, error) {
 
 func getServicesFromRemote(fileName string) ([]string, error) {
 
-	url := "https://apiexplorer.developer.huaweicloud.com/v1/product"
-	response, err := http.Get(url)
+	response, err := http.Get(config.ServicesUrl)
 	if nil != err {
-		return nil, fmt.Errorf("get services failed, please access https://support.huaweicloud.com/cli/index.html for more information")
+		return nil, fmt.Errorf("get services failed, please access " + config.SupportUrl + " for more information")
 	}
 
 	var services []string

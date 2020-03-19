@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"io/ioutil"
@@ -103,10 +104,10 @@ func getOperationsFromRemote(fileName string, service string) ([]string, error) 
 	pageNum = 1
 	/* one page 100 api info, one request one page */
 	for {
-		url := "https://apiexplorer.developer.huaweicloud.com/v1/apis?productshort=" + getServiceName(service) + "&pageno=" + strconv.FormatFloat(pageNum, 'f', -1, 64) + "&pagesize=100"
+		url := config.ApisUrl + "?productshort=" + getServiceName(service) + "&pageno=" + strconv.FormatFloat(pageNum, 'f', -1, 64) + "&pagesize=100"
 		response, err := http.Get(url)
 		if nil != err {
-			return nil, fmt.Errorf("Get operations failed, please access https://support.huaweicloud.com/cli/" + service + ".html for more information")
+			return nil, fmt.Errorf("Get operations failed, please access " + config.SupportUrl + service + ".html for more information")
 		}
 
 		apis, apiCount, err := parseOperations(response)
