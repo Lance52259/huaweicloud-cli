@@ -508,7 +508,7 @@ func TestBuildBody(t *testing.T) {
 }
 
 func TestDoConfigureCmd(t *testing.T) {
-	targetProfile := config.Profile{ProfileName:"test", AuthMode:"AKSK", AccessKeyId:"1", SecretAccessKey:"2", OutputFormat: "json"}
+	targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "1", SecretAccessKey: "2", OutputFormat: "json"}
 	cmd := []string{"hcloud", "configure", "set", "--profile=test", "--access-key=1", "--secret-key=2"}
 	doConfigureCmd(cmd)
 
@@ -539,8 +539,7 @@ func TestDoConfigureCmd(t *testing.T) {
 	profile.SetConfiguration(nil)
 	assert.Equal(t, config.Profile{}, profile)
 
-
-	targetProfile = config.Profile{ProfileName:"test", AuthMode:"token", XAuthToken:"1", OutputFormat: "json"}
+	targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", OutputFormat: "json"}
 	cmd = []string{"hcloud", "configure", "set", "--profile=test", "--X-Auth-Token=1"}
 	doConfigureCmd(cmd)
 
@@ -548,7 +547,7 @@ func TestDoConfigureCmd(t *testing.T) {
 	profile, err = getCurrentProfile(param)
 	assert.Nil(t, err)
 	targetProfile.SetConfiguration(&conf)
-    targetProfile.SetEncryptToken(targetProfile.XAuthToken)
+	targetProfile.SetEncryptToken(targetProfile.XAuthToken)
 	targetProfile.SetConfiguration(nil)
 	profile.SetConfiguration(nil)
 	assert.Equal(t, targetProfile, profile)
@@ -578,11 +577,10 @@ func TestDoConfigureCmd(t *testing.T) {
 
 func TestParseCliInputParam(t *testing.T) {
 	cmd := []string{"hcloud", "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1"}
-    targetMap := make(map[string]string)
+	targetMap := make(map[string]string)
 	targetMap["X-Auth-Token"] = "1"
 	targetMap["mode"] = "token"
 	targetMap["profile"] = "test"
-
 
 	paramMap, err := parseCliInputParam(cmd)
 	assert.Equal(t, nil, err)
@@ -613,7 +611,7 @@ func TestGetParamMapAndCheck(t *testing.T) {
 	assert.Nil(t, paramMap)
 
 	cmd = []string{"hcloud", "configure"}
-	paramMap, err = getParamMapAndCheck(operation, cmd)
+	paramMap, _ = getParamMapAndCheck(operation, cmd)
 	assert.Nil(t, paramMap)
 }
 
@@ -638,23 +636,23 @@ func TestProcessSingleSystemCommand(t *testing.T) {
 }
 
 func TestCheckInputParams(t *testing.T) {
-    err := checkInputParams(nil)
-    assert.Nil(t, err)
+	err := checkInputParams(nil)
+	assert.Nil(t, err)
 
-    err = checkInputParams([]string{"--region"})
-    assert.NotNil(t, err)
+	err = checkInputParams([]string{"--region"})
+	assert.NotNil(t, err)
 
 	err = checkInputParams([]string{"--region=cn-north-1", "--region=cn-north-1"})
 	assert.NotNil(t, err)
 
-    err = checkInputParams([]string{"--region=cn-north-1"})
-    assert.Nil(t, err)
+	err = checkInputParams([]string{"--region=cn-north-1"})
+	assert.Nil(t, err)
 }
 
 func TestCheckConfigureInput(t *testing.T) {
 	cmd := []string{"hcloud", "configure"}
-    err := checkConfigureInput(cmd)
-    assert.NotNil(t, err)
+	err := checkConfigureInput(cmd)
+	assert.NotNil(t, err)
 
 	cmd = []string{"hcloud", "configure", "set"}
 	err = checkConfigureInput(cmd)
@@ -678,28 +676,26 @@ func TestTransformParam(t *testing.T) {
 
 func TestCreateAnonymousProfile(t *testing.T) {
 	cliContext := &Context{}
-    option := []string{"--profile=test"}
-    authParam := []string{"--access-key=x", "--secret-key=xxx"}
-    cliContext.options = option
-    cliContext.authParams = authParam
+	option := []string{"--profile=test"}
+	authParam := []string{"--access-key=x", "--secret-key=xxx"}
+	cliContext.options = option
+	cliContext.authParams = authParam
 
+	err := createAndSetAnonymousProfile(cliContext)
+	assert.NotNil(t, err)
 
-    err := createAndSetAnonymousProfile(cliContext)
-    assert.NotNil(t, err)
-
-    expectProfile := &config.Profile{
-		AuthMode:     meta.AKSK,
-		Language:     "cn",
-		OutputFormat: "raw",
-		AccessKeyId: "x",
+	expectProfile := &config.Profile{
+		AuthMode:        meta.AKSK,
+		Language:        "cn",
+		OutputFormat:    "raw",
+		AccessKeyId:     "x",
 		SecretAccessKey: "xxx",
 	}
 
-
-    cliContext.options = []string{}
-    err = createAndSetAnonymousProfile(cliContext)
-    assert.Nil(t, err)
-    assert.Equal(t, expectProfile.AuthMode, cliContext.profile.AuthMode)
+	cliContext.options = []string{}
+	err = createAndSetAnonymousProfile(cliContext)
+	assert.Nil(t, err)
+	assert.Equal(t, expectProfile.AuthMode, cliContext.profile.AuthMode)
 	assert.Equal(t, expectProfile.Language, cliContext.profile.Language)
 	assert.Equal(t, expectProfile.OutputFormat, cliContext.profile.OutputFormat)
 }

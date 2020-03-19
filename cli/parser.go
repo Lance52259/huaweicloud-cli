@@ -7,13 +7,15 @@ import (
 	"hwcloudcli/util"
 	"io/ioutil"
 	"net/http"
+	"reflect"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
 )
 
 func parseResponseBody(response *http.Response) ([]byte, error) {
-	if  !isSuccess(response.StatusCode) {
+	if !isSuccess(response.StatusCode) {
 		return nil, fmt.Errorf("do http request failed")
 	}
 
@@ -81,8 +83,8 @@ func getServiceName(service string) string {
 		arr := strings.Split(service, space)
 		for i := 0; i < len(arr); i++ {
 			name += arr[i]
-			if i != len(arr) - 1 {
-				name +="%20"
+			if i != len(arr)-1 {
+				name += "%20"
 			}
 		}
 
@@ -112,7 +114,7 @@ func getOperationsFromRemote(fileName string, service string) ([]string, error) 
 		}
 
 		operations = append(operations, apis...)
-		if apiCount <= pageNum * 100 {
+		if apiCount <= pageNum*100 {
 			break
 		}
 		pageNum++
@@ -141,4 +143,677 @@ func parseServices(resultMap map[string]interface{}, services []string) []string
 	}
 
 	return services
+}
+
+func replaceReferenceProperties(paramRefTmp map[string]interface{}, jsnMap map[string]interface{}) {
+	for keyTmp := range paramRefTmp {
+		replaceReference(jsnMap, paramRefTmp[keyTmp])
+	}
+}
+
+func replaceReference(jsnMap map[string]interface{}, refValue interface{}) {
+	if refValueMap, ok := refValue.(map[string]interface{}); ok {
+		if refStr, ok := refValueMap["$ref"].(string); ok {
+			getAndReplaceReference(jsnMap, refStr, refValueMap)
+		}
+
+		if paramRefTmp, ok := refValueMap["properties"].(map[string]interface{}); ok {
+			replaceReferenceProperties(paramRefTmp, jsnMap)
+		} else if nil != refValueMap["items"] {
+			replaceReference(jsnMap, refValueMap["items"])
+		} else if nil != refValueMap["allOf"] {
+			if tmpMap, ok := refValueMap["allOf"].([]interface{}); ok {
+				for index := 0; index < len(tmpMap); index++ {
+					replaceReference(jsnMap, tmpMap[index])
+				}
+			}
+		} else if "body" == refValueMap["in"] {
+			replaceReference(refValueMap, jsnMap)
+		}
+	}
+}
+
+func getAndReplaceReference(jsnMap map[string]interface{}, refStr string, tmpMap map[string]interface{}) {
+	refTmpArr := strings.Split(refStr, "/")
+	if paramNext, ok := jsnMap[refTmpArr[1]].(map[string]interface{}); ok {
+		refValue := paramNext[refTmpArr[2]]
+		tmpMap[refTmpArr[2]] = refValue
+		replaceReference(jsnMap, refValue)
+	}
+}
+
+func replaceParameters(jsnMap map[string]interface{}, paramMapTmp map[string]interface{}) {
+	if refStr, ok := paramMapTmp["$ref"].(string); ok {
+		getAndReplaceReference(jsnMap, refStr, paramMapTmp)
+		return
+	}
+
+	if "body" == paramMapTmp["in"] {
+		if schemaTmp, ok := paramMapTmp["schema"].(map[string]interface{}); ok {
+			if refStr, isExist := schemaTmp["$ref"].(string); isExist {
+				getAndReplaceReference(jsnMap, refStr, schemaTmp)
+			} else if nil != schemaTmp["items"] {
+				replaceReference(jsnMap, schemaTmp["items"])
+			}
+		}
+	}
+}
+
+func parseParamReference(resultMap map[string]interface{}, methodValue map[string]interface{}) {
+	param := "parameters"
+	if paramTmp, ok := methodValue[param].([]interface{}); ok {
+		for i := 0; i < len(paramTmp); i++ {
+			paramMapTmp := paramTmp[i].(map[string]interface{})
+			replaceParameters(resultMap, paramMapTmp)
+		}
+	}
+}
+
+func parseReference(resultMap map[string]interface{}, methodMap map[string]interface{}) {
+	for methodKey := range methodMap {
+		methodValue, isExist := methodMap[methodKey].(map[string]interface{})
+		if !isExist {
+			continue
+		}
+		parseParamReference(resultMap, methodValue)
+	}
+}
+
+func getAndParseReference(jsnMap map[string]interface{}, refStr string, tmpMap map[string]interface{}, paramTests []ParamMap) {
+	paramIndex := 0
+
+	refTmpArr := strings.Split(refStr, "/")
+	if paramNext, ok := jsnMap[refTmpArr[1]].(map[string]interface{}); ok {
+		refValue := paramNext[refTmpArr[2]]
+		tmpMap[refTmpArr[2]] = refValue
+		tmpMap := make(map[string]interface{})
+		tmpMap[refTmpArr[2]] = refValue
+
+		if itemTmp, is := tmpMap["type"].(string); is {
+			if "array" == itemTmp {
+				firstMap := make(map[string]interface{})
+				var itemArr = make([]interface{}, 1)
+				firstMap[""] = itemArr
+				firstMap["type"] = "a"
+				itemArr[0] = tmpMap
+				paramTests[paramIndex].name = firstMap
+			} else {
+				paramTests[paramIndex].name = tmpMap
+			}
+		} else {
+			paramTests[paramIndex].name = tmpMap
+		}
+
+	}
+}
+
+func parseItemReference(jsnMap map[string]interface{}, tmpMap interface{}, paramTests []ParamMap) {
+
+	if refValueMap, ok := tmpMap.(map[string]interface{}); ok {
+		if refStr, ok := refValueMap["$ref"].(string); ok {
+			getAndParseReference(jsnMap, refStr, refValueMap, paramTests)
+		}
+	}
+}
+
+func parseParameters(jsnMap map[string]interface{}, paramMap map[string]interface{}, paramTests []ParamMap) {
+
+	if "body" == paramMap["in"] {
+		if schemaTmp, ok := paramMap["schema"].(map[string]interface{}); ok {
+			if refStr, isExist := schemaTmp["$ref"].(string); isExist {
+				getAndParseReference(jsnMap, refStr, schemaTmp, paramTests)
+			} else if nil != schemaTmp["items"] {
+				parseItemReference(jsnMap, schemaTmp["items"], paramTests)
+			}
+		}
+	}
+}
+
+func parseSwaggerParameters(jsnMap map[string]interface{}, methodValue interface{}, paramTests []ParamMap) (description string) {
+	if paramValue, ok := methodValue.(map[string]interface{}); ok {
+		if nil != paramValue["description"] {
+			description = paramValue["description"].(string)
+		}
+
+		param := "parameters"
+		if paramTmp, ok := paramValue[param].([]interface{}); ok {
+			for i := 0; i < len(paramTmp); i++ {
+				paramMapTmp := paramTmp[i].(map[string]interface{})
+				parseParameters(jsnMap, paramMapTmp, paramTests)
+			}
+		}
+	}
+
+	return
+}
+
+func setHeaderParams(paramMap map[string]interface{}, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
+
+	if refTmp, ok := paramMap["$ref"].(string); ok {
+		refTmpArr := strings.Split(refTmp, ".")
+		if nextTmp, ok := paramMap[refTmpArr[2]].(map[string]interface{}); ok {
+			return setBodyParams(nextTmp, inParam, outParamArr)
+		}
+	} else if _, ok := paramMap["properties"].(map[string]interface{}); ok {
+		return dealProperties(paramMap, inParam, outParamArr)
+	} else {
+		isHasNextParam := false
+		for key := range paramMap {
+			if tmp, ok := paramMap[key].(map[string]interface{}); ok {
+				value = setBodyParams(tmp, inParam, outParamArr)
+				isHasNextParam = true
+			}
+		}
+
+		if !isHasNextParam {
+			setMulLevelParamValue(paramMap, outParamArr, inParam, "header")
+			value = ""
+		}
+	}
+	return
+}
+
+func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[]meta.InnerParam) {
+	var paramTmpValue meta.InnerParam
+	if _, ok := paramMapTmp[inStr].(string); !ok {
+		var tmpParam meta.InnerParam
+		tmpParam.ParamName = ""
+		setHeaderParams(paramMapTmp, tmpParam, outParamArr)
+		return
+	}
+
+	paramTmpValue.Position = paramMapTmp[inStr].(string)
+	if name, ok := paramMapTmp["name"]; ok {
+		paramTmpValue.ParamName = name.(string)
+		paramTmpValue.Alias = name.(string)
+	}
+
+	if mandatory, ok := paramMapTmp[requiredStr]; ok {
+		paramTmpValue.Required = mandatory.(bool)
+	}
+
+	setParamType(paramMapTmp, &paramTmpValue)
+	setParamUsage(paramMapTmp, &paramTmpValue)
+
+	*outParamArr = append(*outParamArr, paramTmpValue)
+}
+
+func setOtherParamsByMethod(paramValue map[string]interface{}, outParamArr *[]meta.InnerParam) {
+	if paramTmp, ok := paramValue["parameters"].([]interface{}); ok {
+		for i := 0; i < len(paramTmp); i++ {
+			paramMapTmp := paramTmp[i].(map[string]interface{})
+			if "body" != paramMapTmp[inStr] {
+				setSingleLevelParamValue(paramMapTmp, outParamArr)
+			}
+		}
+	}
+}
+
+func setOtherParams(jsnMap map[string]interface{}, outParamArr *[]meta.InnerParam, path string, method string) {
+	if paths, ok := jsnMap["paths"].(map[string]interface{}); ok {
+		if methodValue, ok := paths[path].(map[string]interface{}); ok {
+			if paramValue, ok := methodValue[method].(map[string]interface{}); ok {
+				setOtherParamsByMethod(paramValue, outParamArr)
+			}
+		}
+	}
+}
+
+func sortByPosition(params []meta.InnerParam, inputParams []meta.InnerParam) []meta.InnerParam {
+
+	sort.Sort(ParamSlice(inputParams))
+	for index := 0; index < len(inputParams); index++ {
+		params = append(params, inputParams[index])
+	}
+
+	return params
+}
+
+func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
+	outputParams := make([]meta.InnerParam, 0)
+	headerParams := make([]meta.InnerParam, 0)
+	pathParams := make([]meta.InnerParam, 0)
+	queryParams := make([]meta.InnerParam, 0)
+	bodyParams := make([]meta.InnerParam, 0)
+	formParams := make([]meta.InnerParam, 0)
+
+	for index := 0; index < len(inputParams); index++ {
+		item := inputParams[index]
+		paramPosition := item.Position
+
+		switch paramPosition {
+		case "body":
+			bodyParams = append(bodyParams, item)
+		case "path":
+			pathParams = append(pathParams, item)
+		case "query":
+			queryParams = append(queryParams, item)
+		case "header":
+			headerParams = append(headerParams, item)
+		case "formData":
+			formParams = append(formParams, item)
+		default:
+			return nil, fmt.Errorf("invalid positon %s, name %s", item.Position, item.ParamName)
+		}
+	}
+
+	if 0 != len(headerParams) {
+		outputParams = sortByPosition(outputParams, headerParams)
+	}
+
+	if 0 != len(pathParams) {
+		outputParams = sortByPosition(outputParams, pathParams)
+	}
+
+	if 0 != len(queryParams) {
+		outputParams = sortByPosition(outputParams, queryParams)
+	}
+
+	if 0 != len(formParams) {
+		outputParams = sortByPosition(outputParams, formParams)
+	}
+
+	if 0 != len(bodyParams) {
+		outputParams = sortByPosition(outputParams, bodyParams)
+	}
+
+	return outputParams, nil
+}
+
+func setRefParam(paramMap map[string]interface{}, outParamArr *[]meta.InnerParam, inParam meta.InnerParam) (value interface{}) {
+	ref := "$ref"
+	if _, ok := paramMap[ref].(string); ok {
+		refTmpArr := strings.Split(paramMap[ref].(string), "/")
+		if nextTmp, ok := paramMap[refTmpArr[2]].(map[string]interface{}); ok {
+			value = setBodyParams(nextTmp, inParam, outParamArr)
+		}
+	}
+	return
+}
+
+func isParamRequired(paramRequired interface{}, key string) bool {
+	if strArr, ok := paramRequired.([]interface{}); ok {
+		for i := 0; i < len(strArr); i++ {
+			if str, isExist := strArr[i].(string); isExist && (key == str) {
+				return true
+			}
+		}
+	}
+
+	return false
+}
+
+func setParamUsage(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+	if usage, ok := nextParam["description"].(string); ok {
+		paramTmp.Usage = usage
+	}
+}
+
+func setParamItemRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+	if minItems, ok := nextParam["minItems"].(float64); ok {
+		paramTmp.MinItems = minItems
+	}
+	if maxItems, ok := nextParam["maxItems"].(float64); ok {
+		paramTmp.MaxItems = maxItems
+	}
+}
+
+func setParamLengthRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+	if minLength, ok := nextParam["minLength"].(float64); ok {
+		paramTmp.MinLength = minLength
+	}
+	if maxLength, ok := nextParam["maxLength"].(float64); ok {
+		paramTmp.MaxLength = maxLength
+	}
+}
+
+func setParamNumRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+	if minNum, ok := nextParam["minimum"].(float64); ok {
+		paramTmp.Minimum = minNum
+	}
+	if maxNum, ok := nextParam["maximum"].(float64); ok {
+		paramTmp.Maximum = maxNum
+	}
+}
+
+func setParamType(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+	if nil == nextParam[typeStr] {
+		paramTmp.ParamType = ""
+	} else if arrayStr == nextParam[typeStr] {
+		paramTmp.ParamType = nextParam[typeStr].(string)
+		setParamItemRange(nextParam, paramTmp)
+	} else {
+		paramTmp.ParamType = nextParam[typeStr].(string)
+		if "string" == nextParam[typeStr] {
+			setParamLengthRange(nextParam, paramTmp)
+		} else if "integer" == nextParam[typeStr] {
+			setParamNumRange(nextParam, paramTmp)
+		} else { //boolean
+			return
+		}
+	}
+}
+
+func convertInterfaceToString(name interface{}, isNeedSingleQuota bool) (string, error) {
+	defaultType := reflect.TypeOf(name)
+	if "string" == defaultType.Name() {
+		//枚举值字符串加上''
+		var result string
+		if isNeedSingleQuota {
+			result = "'" + name.(string) + "'"
+		} else {
+			result = name.(string)
+		}
+		return result, nil
+	} else if "float64" == defaultType.Name() {
+		return strconv.FormatFloat(name.(float64), 'f', -1, 64), nil
+	} else if "bool" == defaultType.Name() {
+		return strconv.FormatBool(name.(bool)), nil
+	} else if "integer" == defaultType.Name() {
+		return strconv.FormatInt(name.(int64), 10), nil
+	} else { //do nothing
+		return "", fmt.Errorf("unsupport type %s", defaultType)
+	}
+}
+
+func setParamDefault(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+	if defaultValue, ok := nextParam["default"].(interface{}); ok {
+		doubleQuotes := "\"\""
+		if doubleQuotes == defaultValue {
+			return
+		}
+		paramTmp.Default = defaultValue
+	}
+}
+
+func setParamEnum(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+	if enumValue, ok := nextParam["enum"]; ok {
+		paramTmp.EnumValue = append(paramTmp.EnumValue, enumValue.([]interface{})...)
+	}
+}
+
+func dealFinalParamArray(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+	if arrayStr == paramTmp.ParamType {
+		if enumItem, ok := nextParam["items"].(map[string]interface{}); ok {
+			setParamEnum(enumItem, paramTmp)
+		}
+	}
+}
+
+func setParamRequired(paramMap map[string]interface{}, paramTmp *meta.InnerParam, key string, inParam meta.InnerParam) {
+	paramTmp.Required = false
+	if (!inParam.Required) && ("" != inParam.ParamName) {
+		paramTmp.Required = false
+	} else {
+		if paramRequired, ok := paramMap[requiredStr]; ok {
+			paramTmp.Required = isParamRequired(paramRequired, key)
+		}
+	}
+}
+
+func setParamInfo(paramMap map[string]interface{}, nextParam map[string]interface{}, paramTmp *meta.InnerParam, key string, inParam meta.InnerParam) {
+	if "" == inParam.ParamName {
+		if "array" == inParam.ParamType {
+			paramTmp.ParamName = "N" + config.Separator + key
+		} else {
+			paramTmp.ParamName = inParam.ParamName + key
+		}
+		if nil != nextParam[typeStr] {
+			paramTmp.ParamType = nextParam[typeStr].(string)
+		} else {
+			paramTmp.ParamType = ""
+		}
+
+		/* 解析第一层时，需要给是否必选赋值 */
+		if paramRequired, ok := paramMap[requiredStr]; ok {
+			paramTmp.Required = isParamRequired(paramRequired, key)
+		}
+		setParamUsage(nextParam, paramTmp)
+	} else {
+		if arrayStr == inParam.ParamType {
+			paramTmp.ParamName = inParam.ParamName + config.Separator + "N" + config.Separator + key
+		} else {
+			paramTmp.ParamName = inParam.ParamName + config.Separator + key
+		}
+
+		setParamUsage(nextParam, paramTmp)
+		setParamType(nextParam, paramTmp)
+
+		/* 这里对param最后一层为数组的，进行特殊处理 */
+		dealFinalParamArray(nextParam, paramTmp)
+		setParamDefault(nextParam, paramTmp)
+		setParamEnum(nextParam, paramTmp)
+		setParamRequired(paramMap, paramTmp, key, inParam)
+	}
+}
+
+func setSingleParam(paramMap map[string]interface{}, properMap map[string]interface{}, key string, outParamArr *[]meta.InnerParam, inParam meta.InnerParam) (value interface{}) {
+	if nextParam, ok := properMap[key].(map[string]interface{}); ok {
+		var paramTmp meta.InnerParam
+		setParamInfo(paramMap, nextParam, &paramTmp, key, inParam)
+		value = setBodyParams(nextParam, paramTmp, outParamArr)
+	}
+
+	return
+}
+
+func dealProperties(paramMap map[string]interface{}, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
+	properMap := paramMap["properties"].(map[string]interface{})
+	if arrayStr == inParam.ParamType {
+		valueArr := make([]map[string]interface{}, 1)
+		value = valueArr
+		tmpValue := make(map[string]interface{})
+		valueArr[0] = tmpValue
+		for key := range properMap {
+			tmpValue[key] = setSingleParam(paramMap, properMap, key, outParamArr, inParam)
+		}
+	} else {
+		valueArr := make(map[string]interface{}, len(properMap))
+		value = valueArr
+		for key := range properMap {
+			valueArr[key] = setSingleParam(paramMap, properMap, key, outParamArr, inParam)
+		}
+	}
+	return
+}
+
+func setMulLevelParamValue(paramMap map[string]interface{}, outParamArr *[]meta.InnerParam, inParam meta.InnerParam, pos string) {
+	var paramTmp meta.InnerParam
+
+	for index := 0; index < len(*outParamArr); index++ {
+		comParam := (*outParamArr)[index]
+		if comParam.ParamName == inParam.ParamName {
+			*outParamArr = append((*outParamArr)[:index], (*outParamArr)[index+1:]...)
+			break
+		}
+	}
+
+	paramTmp.ParamName = inParam.ParamName
+	paramTmp.Alias = inParam.ParamName
+	if ("" == inParam.ParamType) && (nil != paramMap[typeStr]) {
+		paramTmp.ParamType = paramMap[typeStr].(string)
+	} else {
+		paramTmp.ParamType = inParam.ParamType
+	}
+	paramTmp.Required = inParam.Required
+	paramTmp.Default = inParam.Default
+	paramTmp.EnumValue = inParam.EnumValue
+	paramTmp.MinItems = inParam.MinItems
+	paramTmp.MaxItems = inParam.MaxItems
+	paramTmp.MinLength = inParam.MinLength
+	paramTmp.MaxLength = inParam.MaxLength
+	paramTmp.Minimum = inParam.Minimum
+	paramTmp.Maximum = inParam.Maximum
+
+	desc := "description"
+	if ("" == inParam.Usage) && (nil != paramMap[desc]) {
+		paramTmp.Usage = paramMap[desc].(string)
+	} else {
+		paramTmp.Usage = inParam.Usage
+	}
+
+	paramTmp.Position = pos
+	*outParamArr = append(*outParamArr, paramTmp)
+}
+
+func isInvalidDefaultValue(defaultValue interface{}) bool {
+	return (nil == defaultValue) || ("" == defaultValue) || ("\"\"" == defaultValue) || ("\"'" == defaultValue)
+}
+
+func getDefaultValue(param meta.InnerParam) string {
+	if !isInvalidDefaultValue(param.Default) {
+		defaultValue, err := convertInterfaceToString(param.Default, false)
+		if nil != err {
+			return ""
+		}
+
+		return defaultValue
+	}
+
+	return ""
+}
+
+func setOtherParamInBody(paramMap map[string]interface{}, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
+	isHasNextParam := false
+	for key := range paramMap {
+		if tmp, ok := paramMap[key].(map[string]interface{}); ok {
+			value = setBodyParams(tmp, inParam, outParamArr)
+			isHasNextParam = true
+		} else if tmp, ok := paramMap[key].([]interface{}); ok {
+
+			for index := 0; index < len(tmp); index++ {
+				if tmpMap, isExist := tmp[index].(map[string]interface{}); isExist {
+					if paramType, is := paramMap["type"].(string); is {
+						inParam.ParamType = paramType
+					}
+
+					tmpValue := setBodyParams(tmpMap, inParam, outParamArr)
+					if tmp, ok := tmpValue.(map[string]interface{}); ok {
+						for key := range tmp {
+							if tmpV, isExist := value.(map[string]interface{}); isExist {
+								tmpV[key] = tmp[key]
+							} else {
+								value = tmpValue
+								break
+							}
+						}
+					}
+
+					isHasNextParam = true
+				}
+			}
+		}
+	}
+
+	if "" == inParam.ParamName && nil != paramMap["name"] {
+		inParam.ParamName = paramMap["name"].(string)
+	}
+	if !isHasNextParam {
+		pos := "body"
+		if nil != paramMap["in"] {
+			pos = paramMap["in"].(string)
+		}
+		setMulLevelParamValue(paramMap, outParamArr, inParam, pos)
+
+		defaultValue := getDefaultValue(inParam)
+
+		if 0 != len(defaultValue) {
+			value = defaultValue
+		} else {
+			value = ""
+		}
+	}
+
+	return
+}
+
+func setBodyParams(paramMap map[string]interface{}, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
+	if _, ok := paramMap["$ref"]; ok {
+		return setRefParam(paramMap, outParamArr, inParam)
+	} else if _, ok := paramMap["properties"].(map[string]interface{}); ok {
+		return dealProperties(paramMap, inParam, outParamArr)
+	} else {
+		return setOtherParamInBody(paramMap, inParam, outParamArr)
+	}
+}
+
+func setParameters(jsnMap map[string]interface{}, cli *meta.ApiDefinition, paramTests []ParamMap) error {
+	var otherParams []meta.InnerParam
+	var bodyParams []meta.InnerParam
+	var err error
+	bodyTest := make(map[string]interface{})
+
+	setOtherParams(jsnMap, &otherParams, cli.Request.Path, cli.Request.Method)
+
+	params, err := sortParams(otherParams)
+	if nil != err {
+		return err
+	}
+
+	if paramTests[0].name != nil {
+		var tmpParam meta.InnerParam
+		tmpParam.ParamName = ""
+		bodyTest["body"] = setBodyParams(paramTests[0].name, tmpParam, &bodyParams)
+	}
+
+	sort.Sort(ParamSlice(bodyParams))
+	for index := 0; index < len(bodyParams); index++ {
+		params = append(params, bodyParams[index])
+	}
+
+	cli.Params = params
+	if nil != bodyTest["body"] {
+		cli.Request.Body = bodyTest["body"]
+	}
+
+	return nil
+}
+
+func makeApiCliTemplate(jsnMap map[string]interface{}, cli *meta.ApiDefinition, paramTests []ParamMap) error {
+	err := setParameters(jsnMap, cli, paramTests)
+	if nil != err {
+		return err
+	}
+
+	if "" == cli.Request.Scheme {
+		cli.Request.Scheme = "https"
+	}
+
+	return nil
+}
+
+func parseSwaggerPath(jsnMap map[string]interface{}, method map[string]interface{}, cli *meta.ApiDefinition) error {
+	for key := range method {
+		var paramTests = make([]ParamMap, 200)
+		description := parseSwaggerParameters(jsnMap, method[key], paramTests)
+		cli.Request.Method = key
+		cli.Description = description
+		err := makeApiCliTemplate(jsnMap, cli, paramTests)
+		return err
+	}
+
+	return fmt.Errorf("there is no valid data")
+}
+
+func parseAndReturnOperationDetail(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
+	var cli meta.ApiDefinition
+
+	pathsMap, ok := resultMap["paths"].(map[string]interface{})
+	if !ok {
+		return nil, fmt.Errorf("paths not exist")
+	}
+
+	for key := range pathsMap {
+		cli.Request.Path = key
+		method, ok := pathsMap[key].(map[string]interface{})
+		if !ok {
+			continue
+		}
+		parseReference(resultMap, method)
+		err := parseSwaggerPath(resultMap, method, &cli)
+
+		return &cli, err
+	}
+
+	return nil, fmt.Errorf("parse data failed")
 }

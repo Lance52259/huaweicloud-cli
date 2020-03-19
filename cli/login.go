@@ -3,7 +3,6 @@ package cli
 import (
 	"fmt"
 	"hwcloudcli/config"
-	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"net/http"
 	"strings"
@@ -11,18 +10,18 @@ import (
 
 const (
 	SCOPE_DOMAIN = "scope_domain"
-	USERNAME = "username"
-	PASSWORD = "password"
-	DOMAIN_NAME = "domain"
+	USERNAME     = "username"
+	PASSWORD     = "password"
+	DOMAIN_NAME  = "domain"
 )
 
 func isContainProject(command []string) bool {
-    inputSlice := command[2:]
+	inputSlice := command[2:]
 
-    for index := 0; index < len(inputSlice); index++ {
-    	project := config.ParamPrefix + config.PROJECT + "="
-    	if strings.Contains(inputSlice[index], project) {
-    		return true
+	for index := 0; index < len(inputSlice); index++ {
+		project := config.ParamPrefix + config.PROJECT + "="
+		if strings.Contains(inputSlice[index], project) {
+			return true
 		}
 	}
 
@@ -48,7 +47,7 @@ func isDomainToken(isProject bool, key string, paramMap map[string]string) bool 
 	return !isProject && DOMAIN_NAME == key && !config.IsKeyEmpty(paramMap, SCOPE_DOMAIN)
 }
 
-func replaceParam(inputSlice []string, paramSlice []string) ([]string, error){
+func replaceParam(inputSlice []string, paramSlice []string) ([]string, error) {
 	paramMap := make(map[string]string)
 
 	buildUserAuthMap(paramMap)
@@ -63,9 +62,9 @@ func replaceParam(inputSlice []string, paramSlice []string) ([]string, error){
 			continue
 		}
 
-		paramSlice = append(paramSlice, getParamByFormat(paramMap[key],value))
+		paramSlice = append(paramSlice, getParamByFormat(paramMap[key], value))
 		if isDomainToken(isProject, key, paramMap) {
-			paramSlice = append(paramSlice, getParamByFormat(paramMap[SCOPE_DOMAIN],value))
+			paramSlice = append(paramSlice, getParamByFormat(paramMap[SCOPE_DOMAIN], value))
 		}
 	}
 
@@ -101,9 +100,7 @@ func getToken(response *http.Response) (string, error) {
 
 func processUserAuth(ctx *Context) (string, error) {
 	/* construct api request */
-	var cliRequest meta.CLIRequest
-
-	cliRequest = ctx.command.definition.Request
+	cliRequest := ctx.command.definition.Request
 
 	region := getValueFromOptions(config.REGION, ctx.inputParams)
 	if 0 == len(region) {
@@ -146,7 +143,7 @@ func parseUserAuthCommand(ctx *Context, commandStr []string) (err error) {
 	command.operation = commandStr[2]
 
 	command.defFile = getDefFileName(command.service, command.operation)
-	command.definition, err = getProductTemplate(command.defFile)
+	command.definition, err = getProductTemplate(command.service, command.operation)
 	if nil != err {
 		return err
 	}

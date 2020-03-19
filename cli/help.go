@@ -90,7 +90,7 @@ func getServiceFromLocalMeta() []string {
 */
 func getServiceFromCode() []string {
 
-	children, err:= util.GetSubCommand("metaFile" + string(os.PathSeparator) + meta.TemplateMeta)
+	children, err := util.GetSubCommand("metaFile" + string(os.PathSeparator) + meta.TemplateMeta)
 	if nil != err {
 		panic(err.Error())
 	}
@@ -159,7 +159,7 @@ func getOperationFromLocalMeta(command string) (operation []string) {
 func getOperationFromCode(command string) (operation []string) {
 
 	dir := "metaFile" + string(os.PathSeparator) + meta.TemplateMeta + string(os.PathSeparator) + command
-	children, err:= util.GetSubCommand(dir)
+	children, err := util.GetSubCommand(dir)
 	if nil != err {
 		fmt.Println(err)
 		return
@@ -180,7 +180,7 @@ func getUsage(param *meta.InnerParam) string {
 	/* 枚举值不为空的，则把所有的描述信息都打印出来；枚举值为空的，默认只打印第一句描述信息，防止描述信息太长，凌乱 */
 	if nil != param.EnumValue {
 		var str string
-		for index := 0; index < len(tmpArr); index ++ {
+		for index := 0; index < len(tmpArr); index++ {
 			if 0 != index {
 				str += spaceStr + spaceStr
 			}
@@ -192,7 +192,7 @@ func getUsage(param *meta.InnerParam) string {
 
 	str := usageArr[0]
 	if string(OBJECT) == param.ParamType {
-        str += "。格式为=key1:value1,key2:value2,..."
+		str += "。格式为=key1:value1,key2:value2,..."
 	}
 
 	return str
@@ -210,15 +210,15 @@ func getRequired(param *meta.InnerParam) (paramValue string) {
 }
 
 func getRegionOrProjectUsage(key string) string {
-	return "。若之前在配置里添加过"+ key + ", 则这里可以不输入，也可以输入特定" + key + "; 若之前在配置中没有添加过的，这里必须输入。"
+	return "。若之前在配置里添加过" + key + ", 则这里可以不输入，也可以输入特定" + key + "; 若之前在配置中没有添加过的，这里必须输入。"
 }
 
 func isHiddenParam(name string) bool {
-	hiddenParams := []string {X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
+	hiddenParams := []string{X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
 	return util.IsContainParam(strings.ToLower(name), hiddenParams)
 }
 
-func AssociationService(service , input string) {
+func AssociationService(service, input string) {
 
 	var operations []string
 	if meta.UseLocalMeta {
@@ -231,7 +231,7 @@ func AssociationService(service , input string) {
 	fmt.Println()
 
 	isValidInput := false
-	for index := 0 ; index < len(operations); index++ {
+	for index := 0; index < len(operations); index++ {
 		lowerOperation := strings.ToLower(operations[index])
 		if strings.Contains(lowerOperation, strings.ToLower(input)) {
 			fmt.Println(spaceStr + operations[index])
@@ -259,7 +259,7 @@ func (p ParamSlice) Swap(i, j int) {
 
 func (p ParamSlice) Less(i, j int) bool {
 	if p[i].Required && p[j].Required {
-       return p[i].ParamName < p[j].ParamName
+		return p[i].ParamName < p[j].ParamName
 	}
 
 	if p[i].Required {
@@ -281,7 +281,7 @@ func MetaCmdHelp() {
 	fmt.Println(config.DESCRIPTION + ":")
 	fmt.Println(config.SpaceStr + meta.MetaCommandDesc)
 	fmt.Println("Options:")
-	for index := 0; index < len(meta.MetaOption); index ++ {
+	for index := 0; index < len(meta.MetaOption); index++ {
 		fmt.Println(config.SpaceStr + meta.MetaOption[index])
 		fmt.Println(nextSpaceStr + meta.MetaOptionDesc[index])
 	}
@@ -309,7 +309,6 @@ func getServiceOperations(service string) ([]string, error) {
 
 	return nil, err
 }
-
 
 func getServicesFromRemote(fileName string) ([]string, error) {
 
@@ -345,7 +344,6 @@ func getServicesFromRemote(fileName string) ([]string, error) {
 	return services, nil
 }
 
-
 func getAllService() ([]string, error) {
 	fileName := meta.GetMetadataPath() + meta.ServiceListFile
 
@@ -365,4 +363,39 @@ func getAllService() ([]string, error) {
 	}
 
 	return nil, err
+}
+
+func getOperationDetailFromRemote(service string, operation string) (*meta.ApiDefinition, error) {
+	response, err := http.Get("https://apiexplorer.developer.huaweicloud.com/v2/api?productshort=" + service + "&apiname=" + operation)
+	if nil != err {
+		return nil, err
+	}
+
+	bodyByte, err := parseResponseBody(response)
+	if nil != err {
+		return nil, err
+	}
+
+	var dataMap = make(map[string]interface{})
+	err = util.ConvertStrToMap(string(bodyByte), &dataMap)
+	if nil != err {
+		return nil, err
+	}
+
+	resultMap, ok := dataMap["result"].(map[string]interface{})
+	if !ok {
+		return nil, fmt.Errorf("result not exist")
+	}
+
+	cli, err := parseAndReturnOperationDetail(resultMap)
+	if nil != err {
+		return nil, err
+	}
+
+	servicePath := meta.GetTemplateMetaPath() + service + string(os.PathSeparator)
+	fileName := servicePath + operation + ".yaml"
+	util.MakeDirIfNotExist(servicePath)
+	meta.WriteApiDetail(fileName, cli)
+
+	return cli, nil
 }

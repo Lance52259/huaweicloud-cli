@@ -20,25 +20,27 @@ import (
 	"strings"
 )
 
-func getProductTemplate(fileName string) (*meta.ApiDefinition, error) {
+func getProductTemplate(service string, operation string) (*meta.ApiDefinition, error) {
 
-	var apiDef meta.ApiDefinition
-	var err error
-	var serverData []byte
-	if meta.UseLocalMeta {
-		serverData, err = ioutil.ReadFile(meta.GetTemplateMetaPath() + fileName)
-	} else {
-		serverData, err = util.ReadTemplate(meta.TemplateMeta + string(os.PathSeparator) + fileName)
-	}
-	if err != nil {
-		return nil, err
+	servicePath := meta.GetTemplateMetaPath() + service + string(os.PathSeparator)
+	fileName := servicePath + operation + ".yaml"
+
+	localApiDef, isExpired, err := meta.GetOperationDetailFromLocal(fileName, meta.FC_API)
+	if nil == err && !isExpired {
+		return localApiDef, nil
 	}
 
-	if err := yaml.Unmarshal(serverData, &apiDef); err != nil {
-		panic("Bad yaml: " + err.Error())
+	remoteApiDef, err := getOperationDetailFromRemote(service, operation)
+	if nil == err {
+		return remoteApiDef, nil
 	}
 
-	return &apiDef, nil
+	if isExpired {
+		meta.UpdateExpiredTime(fileName, meta.FC_API)
+		return remoteApiDef, nil
+	}
+
+	return nil, err
 }
 
 func getProductCustom(fileName string) (*meta.ApiDefinition, error) {
@@ -242,7 +244,7 @@ func constructCommand(commandStr []string) (command Command, err error) {
 
 	if SERVICE == command.commandType {
 		command.defFile = getDefFileName(command.service, command.operation)
-		if command.definition, err = getProductTemplate(command.defFile); nil != err {
+		if command.definition, err = getProductTemplate(command.service, command.operation); nil != err {
 			AssociationService(command.service, command.operation)
 			/* 这个错误打印不抛出 */
 			err = fmt.Errorf("")
@@ -431,11 +433,8 @@ func getRequiredParams() ([]meta.InnerParam, error) {
 */
 func isInParamWhitelist(param string) bool {
 	whiteList := []string{PROJECT_ID, X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
-	if util.IsContainParam(strings.ToLower(param), whiteList) {
-		return true
-	}
 
-	return false
+	return util.IsContainParam(strings.ToLower(param), whiteList)
 }
 
 func isJsonInput(inputParams []string) bool {
@@ -1372,15 +1371,11 @@ func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
 
 	err := cliContext.transformInputParams(inputParams)
 	if nil != err {
-		fmt.Println(err)
-		command.help()
 		return nil, err
 	}
 
 	err = cliContext.setProfile()
 	if nil != err {
-		fmt.Println(err)
-		command.help()
 		return nil, err
 	}
 
@@ -1425,6 +1420,7 @@ func processServiceCommand(serviceCmd []string) {
 	cliContext, err := NewCLIContext(&command, inputParams)
 	if nil != err {
 		fmt.Println(err)
+		command.help()
 		return
 	}
 

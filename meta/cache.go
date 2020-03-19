@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"gopkg.in/yaml.v2"
 	"hwcloudcli/util"
+	"io/ioutil"
 	"os"
 	"time"
 )
@@ -27,9 +28,9 @@ type FileCache struct {
 }
 
 func NewFileCache(fcType CacheType, filename string) *FileCache {
-	return &FileCache {
-		FcType:        fcType,
-		filename     : filename,
+	return &FileCache{
+		FcType:   fcType,
+		filename: filename,
 	}
 }
 
@@ -125,15 +126,15 @@ func (fc *FileCache) UpdateTime() error {
 func (fc *FileCache) IsExpired() bool {
 
 	if FC_HELP == fc.FcType {
-		if fc.expireTime + HelpInfoListExpireTime > time.Now().Unix() {
+		if fc.expireTime+HelpInfoListExpireTime > time.Now().Unix() {
 			return false
 		}
 	} else if FC_API == fc.FcType {
-		if fc.expireTime + TemplateExpireTime > time.Now().Unix() {
+		if fc.expireTime+TemplateExpireTime > time.Now().Unix() {
 			return false
 		}
 	} else if FC_HOST == fc.FcType {
-		if fc.expireTime + EndpointExpireTime > time.Now().Unix() {
+		if fc.expireTime+EndpointExpireTime > time.Now().Unix() {
 			return false
 		}
 	} else {
@@ -150,7 +151,6 @@ func (fc *FileCache) SetCacheData(data interface{}) bool {
 
 	return true
 }
-
 
 func GetEndpointCache(service string) (*FileCache, error) {
 
@@ -178,8 +178,8 @@ func GetTemplateCache(service, operation string) (*FileCache, error) {
 
 func GetServicesOrOperationsFromLocal(fileName string) (services []string, isExpired bool, err error) {
 	isExpired = false
-	fc := &FileCache {
-		FcType : FC_HELP,
+	fc := &FileCache{
+		FcType:   FC_HELP,
 		filename: fileName,
 	}
 
@@ -197,10 +197,31 @@ func GetServicesOrOperationsFromLocal(fileName string) (services []string, isExp
 	return
 }
 
+func GetOperationDetailFromLocal(fileName string, fcType CacheType) (apiDef *ApiDefinition, isExpired bool, err error) {
+	isExpired = false
+	fc := &FileCache{
+		FcType:   fcType,
+		filename: fileName,
+	}
+
+	err = fc.load()
+	if nil != err {
+		return
+	}
+
+	if tempApi, ok := fc.Data.(ApiDefinition); ok {
+		apiDef = &tempApi
+	}
+
+	isExpired = fc.IsExpired()
+
+	return
+}
+
 func UpdateExpiredTime(fileName string, fileType CacheType) {
 
-	fc := &FileCache {
-		FcType : fileType,
+	fc := &FileCache{
+		FcType:   fileType,
 		filename: fileName,
 	}
 
@@ -225,6 +246,20 @@ func WriteLocalCache(fileName string, item ItemList) {
 	}
 
 	err = util.WriteFileWithLock(fileName, dataByte)
+	if nil != err {
+		fmt.Println(err)
+		return
+	}
+}
+
+func WriteApiDetail(fileName string, cli *ApiDefinition) {
+	str, err := yaml.Marshal(cli)
+	if nil != err {
+		fmt.Println(err)
+		return
+	}
+
+	err = ioutil.WriteFile(fileName, str, 0644)
 	if nil != err {
 		fmt.Println(err)
 		return
