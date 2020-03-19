@@ -30,4 +30,4 @@ artifacts:
 variables:
   Depository: https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/
   Api_url: https://alpha.wlcb1devapi.inhuawei.com:443/APIExplorerServer/
-  ApiVersion:v1
+  ApiVersion: v1
