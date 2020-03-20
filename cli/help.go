@@ -220,11 +220,9 @@ func isHiddenParam(name string) bool {
 
 func AssociationService(service , input string) {
 
-	var operations []string
-	if meta.UseLocalMeta {
-		operations = getOperationFromLocalMeta(service)
-	} else {
-		operations = getOperationFromCode(service)
+	operations, err := getServiceOperations(service)
+	if nil != err {
+		return
 	}
 
 	fmt.Println("Maybe you want to do the following: ")
