@@ -673,6 +673,10 @@ func getDefaultValue(param meta.InnerParam) string {
 	return ""
 }
 
+func parseParamArray() {
+
+}
+
 func setOtherParamInBody(paramMap map[string]interface{}, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
 	isHasNextParam := false
 	for key := range paramMap {
@@ -682,25 +686,30 @@ func setOtherParamInBody(paramMap map[string]interface{}, inParam meta.InnerPara
 		} else if tmp, ok := paramMap[key].([]interface{}); ok {
 
 			for index := 0; index < len(tmp); index++ {
-				if tmpMap, isExist := tmp[index].(map[string]interface{}); isExist {
-					if paramType, is := paramMap["type"].(string); is {
-						inParam.ParamType = paramType
-					}
-
-					tmpValue := setBodyParams(tmpMap, inParam, outParamArr)
-					if tmp, ok := tmpValue.(map[string]interface{}); ok {
-						for key := range tmp {
-							if tmpV, isExist := value.(map[string]interface{}); isExist {
-								tmpV[key] = tmp[key]
-							} else {
-								value = tmpValue
-								break
-							}
-						}
-					}
-
-					isHasNextParam = true
+				tmpMap, isExist := tmp[index].(map[string]interface{})
+				if !isExist {
+					continue
 				}
+
+				if paramType, is := paramMap["type"].(string); is {
+					inParam.ParamType = paramType
+				}
+
+				tmpValue := setBodyParams(tmpMap, inParam, outParamArr)
+				tmp, ok := tmpValue.(map[string]interface{})
+				if !ok {
+					continue
+				}
+
+				for key := range tmp {
+					if tmpV, isExist := value.(map[string]interface{}); isExist {
+						tmpV[key] = tmp[key]
+					} else {
+						value = tmpValue
+						break
+					}
+				}
+				isHasNextParam = true
 			}
 		}
 	}
@@ -708,21 +717,17 @@ func setOtherParamInBody(paramMap map[string]interface{}, inParam meta.InnerPara
 	if "" == inParam.ParamName && nil != paramMap["name"] {
 		inParam.ParamName = paramMap["name"].(string)
 	}
-	if !isHasNextParam {
-		pos := "body"
-		if nil != paramMap["in"] {
-			pos = paramMap["in"].(string)
-		}
-		setMulLevelParamValue(paramMap, outParamArr, inParam, pos)
 
-		defaultValue := getDefaultValue(inParam)
-
-		if 0 != len(defaultValue) {
-			value = defaultValue
-		} else {
-			value = ""
-		}
+	if isHasNextParam {
+		return
 	}
+
+	pos := "body"
+	if nil != paramMap["in"] {
+		pos = paramMap["in"].(string)
+	}
+	setMulLevelParamValue(paramMap, outParamArr, inParam, pos)
+	value = getDefaultValue(inParam)
 
 	return
 }
