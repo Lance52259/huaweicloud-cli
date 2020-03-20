@@ -6,7 +6,6 @@ import (
 	"gopkg.in/yaml.v2"
 	"hwcloudcli/util"
 	"io/ioutil"
-	"os"
 	"time"
 )
 
@@ -154,7 +153,7 @@ func (fc *FileCache) SetCacheData(data interface{}) bool {
 
 func GetEndpointCache(service string) (*FileCache, error) {
 
-	endpointPath := GetTemplateMetaPath() + service + string(os.PathSeparator) + EndpointFile
+	endpointPath := GetServicePath(service) + EndpointFile
 	endpointCache := NewFileCache(FC_HOST, endpointPath)
 	err := endpointCache.load()
 	if nil != err {
@@ -166,7 +165,7 @@ func GetEndpointCache(service string) (*FileCache, error) {
 
 func GetTemplateCache(service, operation string) (*FileCache, error) {
 
-	templatePath := GetTemplateMetaPath() + service + string(os.PathSeparator) + operation + ".yaml"
+	templatePath := GetServicePath(service) + operation + ".yaml"
 	templateCache := NewFileCache(FC_API, templatePath)
 	err := templateCache.load()
 	if nil != err {
@@ -197,7 +196,7 @@ func GetServicesOrOperationsFromLocal(fileName string) (services []string, isExp
 	return
 }
 
-func GetOperationDetailFromLocal(fileName string, fcType CacheType) (apiDef *ApiDefinition, isExpired bool, err error) {
+func GetApiDetailFromLocal(fileName string, fcType CacheType) (apiDef *ApiDefinition, isExpired bool, err error) {
 	isExpired = false
 	fc := &FileCache{
 		FcType:   fcType,
@@ -252,8 +251,8 @@ func WriteLocalCache(fileName string, item ItemList) {
 	}
 }
 
-func WriteApiDetail(fileName string, cli *ApiDefinition) {
-	str, err := yaml.Marshal(cli)
+func WriteApiDetail(fileName string, apiDef *ApiDefinition) {
+	str, err := yaml.Marshal(apiDef)
 	if nil != err {
 		fmt.Println(err)
 		return

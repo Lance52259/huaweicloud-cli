@@ -102,7 +102,7 @@ func getOperationsFromRemote(fileName string, service string) ([]string, error) 
 	pageNum = 1
 	/* one page 100 api info, one request one page */
 	for {
-		url := config.ApisUrl + "?productshort=" + getServiceName(service) + "&pageno=" + strconv.FormatFloat(pageNum, 'f', -1, 64) + "&pagesize=100"
+		url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&pageno=" + strconv.FormatFloat(pageNum, 'f', -1, 64) + "&pagesize=100"
 		response, err := http.Get(url)
 		if nil != err {
 			return nil, fmt.Errorf("Get operations failed, please access " + config.SupportUrl + service + ".html for more information")
@@ -203,8 +203,10 @@ func parseParamReference(resultMap map[string]interface{}, methodValue map[strin
 	param := "parameters"
 	if paramTmp, ok := methodValue[param].([]interface{}); ok {
 		for i := 0; i < len(paramTmp); i++ {
-			paramMapTmp := paramTmp[i].(map[string]interface{})
-			replaceParameters(resultMap, paramMapTmp)
+			paramMapTmp, ok := paramTmp[i].(map[string]interface{})
+			if ok {
+				replaceParameters(resultMap, paramMapTmp)
+			}
 		}
 	}
 }
@@ -656,27 +658,6 @@ func setMulLevelParamValue(paramMap map[string]interface{}, outParamArr *[]meta.
 	*outParamArr = append(*outParamArr, paramTmp)
 }
 
-func isInvalidDefaultValue(defaultValue interface{}) bool {
-	return (nil == defaultValue) || ("" == defaultValue) || ("\"\"" == defaultValue) || ("\"'" == defaultValue)
-}
-
-func getDefaultValue(param meta.InnerParam) string {
-	if !isInvalidDefaultValue(param.Default) {
-		defaultValue, err := convertInterfaceToString(param.Default, false)
-		if nil != err {
-			return ""
-		}
-
-		return defaultValue
-	}
-
-	return ""
-}
-
-func parseParamArray() {
-
-}
-
 func setOtherParamInBody(paramMap map[string]interface{}, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
 	isHasNextParam := false
 	for key := range paramMap {
@@ -727,7 +708,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, inParam meta.InnerPara
 		pos = paramMap["in"].(string)
 	}
 	setMulLevelParamValue(paramMap, outParamArr, inParam, pos)
-	value = getDefaultValue(inParam)
+	value = ""
 
 	return
 }
@@ -774,14 +755,36 @@ func setParameters(jsnMap map[string]interface{}, cli *meta.ApiDefinition, param
 	return nil
 }
 
-func makeApiCliTemplate(jsnMap map[string]interface{}, cli *meta.ApiDefinition, paramTests []ParamMap) error {
-	err := setParameters(jsnMap, cli, paramTests)
+func modifyPath(cli *meta.ApiDefinition) {
+	path := cli.Request.Path
+	var pathStr [200]byte
+	pathIndex := 0
+	for i := 0; i < len(path); i++ {
+		if '{' == path[i] {
+			pathStr[pathIndex] = '{'
+			pathIndex++
+		}
+		pathStr[pathIndex] = path[i]
+		pathIndex++
+		if '}' == path[i] {
+			pathStr[pathIndex] = '}'
+			pathIndex++
+		}
+	}
+
+	cli.Request.Path = string(pathStr[:pathIndex])
+}
+
+func makeApiCliTemplate(jsnMap map[string]interface{}, apiDef *meta.ApiDefinition, paramTests []ParamMap) error {
+	err := setParameters(jsnMap, apiDef, paramTests)
 	if nil != err {
 		return err
 	}
 
-	if "" == cli.Request.Scheme {
-		cli.Request.Scheme = "https"
+	modifyPath(apiDef)
+
+	if "" == apiDef.Request.Scheme {
+		apiDef.Request.Scheme = "https"
 	}
 
 	return nil

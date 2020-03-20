@@ -22,15 +22,14 @@ import (
 
 func getProductTemplate(service string, operation string) (*meta.ApiDefinition, error) {
 
-	servicePath := meta.GetTemplateMetaPath() + service + string(os.PathSeparator)
-	fileName := servicePath + operation + ".yaml"
+	fileName := getOperationFileName(service, operation)
 
-	localApiDef, isExpired, err := meta.GetOperationDetailFromLocal(fileName, meta.FC_API)
+	localApiDef, isExpired, err := meta.GetApiDetailFromLocal(fileName, meta.FC_API)
 	if nil == err && !isExpired {
 		return localApiDef, nil
 	}
 
-	remoteApiDef, err := getOperationDetailFromRemote(service, operation)
+	remoteApiDef, err := getApiDetailFromRemote(service, operation)
 	if nil == err {
 		return remoteApiDef, nil
 	}
@@ -527,6 +526,8 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
 		if nil == err {
 			templateBody["body"] = body
 		}
+	} else if bodyMap, ok := apiDefinition.Request.Body.(map[string]interface{}); ok {
+		templateBody["body"] = bodyMap
 	}
 
 	return templateBody, err
@@ -819,7 +820,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
 		}
 
 		/* encounter digit means current item is array */
-		itemSlice, ok := item.([]interface{})
+		itemSlice, ok := item.([]map[string]interface{})
 		if !ok {
 			return fmt.Errorf("param %s is not array", param)
 		}
@@ -845,9 +846,11 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
 			/* build new array */
 			var newItem = util.DeepCopyObjItems(itemSlice[0])
 			if _, ok := upItem.(map[string]interface{}); ok {
-				itemSlice = append(itemSlice, newItem)
-				upItem.(map[string]interface{})[keys[i-1]] = itemSlice
-				item = itemSlice[arrayIdx-1]
+				if _, ok := newItem.(map[string]interface{}); ok {
+					itemSlice = append(itemSlice, newItem.(map[string]interface{}))
+					upItem.(map[string]interface{})[keys[i-1]] = itemSlice
+					item = itemSlice[arrayIdx-1]
+				}
 			} else {
 				if util.IsDebug() {
 					fmt.Println(bodyMap)

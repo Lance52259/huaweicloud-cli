@@ -85,27 +85,6 @@ func getServiceFromLocalMeta() []string {
 	return services
 }
 
-/*
-版本发布后从打包到exe中的代码获取元数据
-*/
-func getServiceFromCode() []string {
-
-	children, err := util.GetSubCommand("metaFile" + string(os.PathSeparator) + meta.TemplateMeta)
-	if nil != err {
-		panic(err.Error())
-	}
-
-	var services []string
-	sort.Strings(children)
-	for _, service := range children {
-		if !strings.Contains(service, ".") {
-			services = append(services, service)
-		}
-	}
-
-	return services
-}
-
 func serviceSupport() {
 	fmt.Println("Available Services:")
 	services, err := getAllService()
@@ -137,25 +116,6 @@ func SystemHelp() {
 	fmt.Println()
 	serviceSupport()
 }
-
-func getOperationFromLocalMeta(command string) (operation []string) {
-
-	dir := meta.GetTemplateMetaPath() + command
-	pathname, err := ioutil.ReadDir(dir)
-	if nil != err {
-		panic(err.Error())
-	}
-
-	for _, filename := range pathname {
-		if !filename.IsDir() && strings.HasSuffix(filename.Name(), ".yaml") {
-			strByte := string([]byte(filename.Name())[:len(filename.Name())-5])
-			operation = append(operation, strByte)
-		}
-	}
-
-	return
-}
-
 func getOperationFromCode(command string) (operation []string) {
 
 	dir := "metaFile" + string(os.PathSeparator) + meta.TemplateMeta + string(os.PathSeparator) + command
@@ -286,7 +246,7 @@ func MetaCmdHelp() {
 }
 
 func getServiceOperations(service string) ([]string, error) {
-	servicePath := meta.GetTemplateMetaPath() + service + string(os.PathSeparator)
+	servicePath := meta.GetServicePath(service)
 	fileName := servicePath + meta.ApiListFile
 
 	util.MakeDirIfNotExist(servicePath)
@@ -312,7 +272,7 @@ func getServicesFromRemote(fileName string) ([]string, error) {
 
 	response, err := http.Get(config.ServicesUrl)
 	if nil != err {
-		return nil, fmt.Errorf("get services from ["+config.ServicesUrl+"] failed, please access " + config.SupportUrl + " for more information")
+		return nil, fmt.Errorf("get services from [" + config.ServicesUrl + "] failed, please access " + config.SupportUrl + " for more information")
 	}
 
 	var services []string
@@ -363,8 +323,16 @@ func getAllService() ([]string, error) {
 	return nil, err
 }
 
-func getOperationDetailFromRemote(service string, operation string) (*meta.ApiDefinition, error) {
-	response, err := http.Get("https://apiexplorer.developer.huaweicloud.com/v2/api?productshort=" + service + "&apiname=" + operation)
+func getOperationFileName(service, operation string) string {
+	servicePath := meta.GetServicePath(service)
+	fileName := servicePath + operation + ".yaml"
+	util.MakeDirIfNotExist(servicePath)
+
+	return fileName
+}
+
+func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefinition, error) {
+	response, err := http.Get(config.ApiUrl + "?productshort=" + service + "&apiname=" + operation)
 	if nil != err {
 		return nil, err
 	}
@@ -385,15 +353,13 @@ func getOperationDetailFromRemote(service string, operation string) (*meta.ApiDe
 		return nil, fmt.Errorf("result not exist")
 	}
 
-	cli, err := parseAndReturnOperationDetail(resultMap)
+	apiDef, err := parseAndReturnOperationDetail(resultMap)
 	if nil != err {
 		return nil, err
 	}
 
-	servicePath := meta.GetTemplateMetaPath() + service + string(os.PathSeparator)
-	fileName := servicePath + operation + ".yaml"
-	util.MakeDirIfNotExist(servicePath)
-	meta.WriteApiDetail(fileName, cli)
+	fileName := getOperationFileName(service, operation)
+	meta.WriteApiDetail(fileName, apiDef)
 
-	return cli, nil
+	return apiDef, nil
 }
