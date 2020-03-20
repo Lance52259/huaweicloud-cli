@@ -274,7 +274,7 @@ func getAllService() ([]string, error) {
 		return remoteServices, nil
 	}
 
-	if nil != fileCache && !fileCache.IsExpired() {
+	if nil != fileCache && fileCache.IsExpired() {
 		fileCache.UpdateTime()
 		return fileCache.Data.(*meta.ItemList).Items, nil
 	}

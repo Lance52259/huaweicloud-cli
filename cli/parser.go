@@ -152,34 +152,44 @@ func replaceReferenceProperties(paramRefTmp map[string]interface{}, jsnMap map[s
 }
 
 func replaceReference(jsnMap map[string]interface{}, refValue interface{}) {
-	if refValueMap, ok := refValue.(map[string]interface{}); ok {
-		if refStr, ok := refValueMap["$ref"].(string); ok {
-			getAndReplaceReference(jsnMap, refStr, refValueMap)
+	refValueMap, ok := refValue.(map[string]interface{})
+	if !ok {
+		return
+	}
+
+	if refStr, ok := refValueMap["$ref"].(string); ok {
+		getAndReplaceReference(jsnMap, refStr, refValueMap)
+	}
+
+	if paramRefTmp, ok := refValueMap["properties"].(map[string]interface{}); ok {
+		replaceReferenceProperties(paramRefTmp, jsnMap)
+	} else if nil != refValueMap["items"] {
+		replaceReference(jsnMap, refValueMap["items"])
+	} else if nil != refValueMap["allOf"] {
+		tmpMap, ok := refValueMap["allOf"].([]interface{})
+		if !ok {
+			return
+		}
+		for index := 0; index < len(tmpMap); index++ {
+			replaceReference(jsnMap, tmpMap[index])
 		}
 
-		if paramRefTmp, ok := refValueMap["properties"].(map[string]interface{}); ok {
-			replaceReferenceProperties(paramRefTmp, jsnMap)
-		} else if nil != refValueMap["items"] {
-			replaceReference(jsnMap, refValueMap["items"])
-		} else if nil != refValueMap["allOf"] {
-			if tmpMap, ok := refValueMap["allOf"].([]interface{}); ok {
-				for index := 0; index < len(tmpMap); index++ {
-					replaceReference(jsnMap, tmpMap[index])
-				}
-			}
-		} else if "body" == refValueMap["in"] {
-			replaceReference(refValueMap, jsnMap)
-		}
+	} else if "body" == refValueMap["in"] {
+		replaceReference(refValueMap, jsnMap)
 	}
+
 }
 
 func getAndReplaceReference(jsnMap map[string]interface{}, refStr string, tmpMap map[string]interface{}) {
 	refTmpArr := strings.Split(refStr, "/")
-	if paramNext, ok := jsnMap[refTmpArr[1]].(map[string]interface{}); ok {
-		refValue := paramNext[refTmpArr[2]]
-		tmpMap[refTmpArr[2]] = refValue
-		replaceReference(jsnMap, refValue)
+	paramNext, ok := jsnMap[refTmpArr[1]].(map[string]interface{})
+	if !ok {
+		return
 	}
+
+	refValue := paramNext[refTmpArr[2]]
+	tmpMap[refTmpArr[2]] = refValue
+	replaceReference(jsnMap, refValue)
 }
 
 func replaceParameters(jsnMap map[string]interface{}, paramMapTmp map[string]interface{}) {
@@ -211,14 +221,21 @@ func parseParamReference(resultMap map[string]interface{}, methodValue map[strin
 	}
 }
 
-func parseReference(resultMap map[string]interface{}, methodMap map[string]interface{}) {
-	for methodKey := range methodMap {
-		methodValue, isExist := methodMap[methodKey].(map[string]interface{})
-		if !isExist {
-			continue
-		}
-		parseParamReference(resultMap, methodValue)
+func parseReference(resultMap map[string]interface{}, methodMap map[string]interface{}, apiDef *meta.ApiDefinition) error {
+	key, err := getKeyFromMap(methodMap)
+	if nil != err {
+		return err
 	}
+
+	apiDef.Request.Method = key
+	methodValue, isExist := methodMap[key].(map[string]interface{})
+	if !isExist {
+		return fmt.Errorf("incorrect data returned")
+	}
+
+	parseParamReference(resultMap, methodValue)
+
+	return nil
 }
 
 func getAndParseReference(jsnMap map[string]interface{}, refStr string, tmpMap map[string]interface{}, paramTests []ParamMap) {
@@ -236,7 +253,7 @@ func getAndParseReference(jsnMap map[string]interface{}, refStr string, tmpMap m
 				firstMap := make(map[string]interface{})
 				var itemArr = make([]interface{}, 1)
 				firstMap[""] = itemArr
-				firstMap["type"] = "a"
+				firstMap["type"] = arrayStr
 				itemArr[0] = tmpMap
 				paramTests[paramIndex].name = firstMap
 			} else {
@@ -251,11 +268,16 @@ func getAndParseReference(jsnMap map[string]interface{}, refStr string, tmpMap m
 
 func parseItemReference(jsnMap map[string]interface{}, tmpMap interface{}, paramTests []ParamMap) {
 
-	if refValueMap, ok := tmpMap.(map[string]interface{}); ok {
-		if refStr, ok := refValueMap["$ref"].(string); ok {
-			getAndParseReference(jsnMap, refStr, refValueMap, paramTests)
-		}
+	refValueMap, ok := tmpMap.(map[string]interface{})
+	if !ok {
+		return
 	}
+
+	refStr, ok := refValueMap["$ref"].(string)
+	if !ok {
+		return
+	}
+	getAndParseReference(jsnMap, refStr, refValueMap, paramTests)
 }
 
 func parseParameters(jsnMap map[string]interface{}, paramMap map[string]interface{}, paramTests []ParamMap) {
@@ -272,17 +294,20 @@ func parseParameters(jsnMap map[string]interface{}, paramMap map[string]interfac
 }
 
 func parseSwaggerParameters(jsnMap map[string]interface{}, methodValue interface{}, paramTests []ParamMap) (description string) {
-	if paramValue, ok := methodValue.(map[string]interface{}); ok {
-		if nil != paramValue["description"] {
-			description = paramValue["description"].(string)
-		}
+	paramValue, ok := methodValue.(map[string]interface{})
+	if !ok {
+		return
+	}
 
-		param := "parameters"
-		if paramTmp, ok := paramValue[param].([]interface{}); ok {
-			for i := 0; i < len(paramTmp); i++ {
-				paramMapTmp := paramTmp[i].(map[string]interface{})
-				parseParameters(jsnMap, paramMapTmp, paramTests)
-			}
+	if nil != paramValue["description"] {
+		description = paramValue["description"].(string)
+	}
+
+	param := "parameters"
+	if paramTmp, ok := paramValue[param].([]interface{}); ok {
+		for i := 0; i < len(paramTmp); i++ {
+			paramMapTmp := paramTmp[i].(map[string]interface{})
+			parseParameters(jsnMap, paramMapTmp, paramTests)
 		}
 	}
 
@@ -678,6 +703,22 @@ func getDefaultValue(param meta.InnerParam) string {
 	return ""
 }
 
+func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
+	pos := "body"
+	if _, ok := paramMap["in"].(string); ok {
+		pos = paramMap["in"].(string)
+	}
+
+	setMulLevelParamValue(paramMap, outParamArr, inParam, pos)
+	if isRequired {
+		value = getDefaultValue(inParam)
+	} else {
+		value = ""
+	}
+
+	return
+}
+
 func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
 	isHasNextParam := false
 	for key := range paramMap {
@@ -723,19 +764,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 		return
 	}
 
-	pos := "body"
-	if _, ok := paramMap["in"].(string); ok {
-		pos = paramMap["in"].(string)
-	}
-
-	setMulLevelParamValue(paramMap, outParamArr, inParam, pos)
-	if isRequired {
-		value = getDefaultValue(inParam)
-	} else {
-		value = ""
-	}
-
-	return
+	return setOtherParamValueInBody(paramMap, isRequired, inParam, outParamArr)
 }
 
 func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
@@ -748,13 +777,13 @@ func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam met
 	}
 }
 
-func setParameters(jsnMap map[string]interface{}, cli *meta.ApiDefinition, paramTests []ParamMap) error {
+func setParameters(jsnMap map[string]interface{}, apiDef *meta.ApiDefinition, paramTests []ParamMap) error {
 	var otherParams []meta.InnerParam
 	var bodyParams []meta.InnerParam
 	var err error
 	bodyTest := make(map[string]interface{})
 
-	setOtherParams(jsnMap, &otherParams, cli.Request.Path, cli.Request.Method)
+	setOtherParams(jsnMap, &otherParams, apiDef.Request.Path, apiDef.Request.Method)
 
 	params, err := sortParams(otherParams)
 	if nil != err {
@@ -772,32 +801,12 @@ func setParameters(jsnMap map[string]interface{}, cli *meta.ApiDefinition, param
 		params = append(params, bodyParams[index])
 	}
 
-	cli.Params = params
+	apiDef.Params = params
 	if nil != bodyTest["body"] {
-		cli.Request.Body = bodyTest["body"]
+		apiDef.Request.Body = bodyTest["body"]
 	}
 
 	return nil
-}
-
-func modifyPath(cli *meta.ApiDefinition) {
-	path := cli.Request.Path
-	var pathStr [200]byte
-	pathIndex := 0
-	for i := 0; i < len(path); i++ {
-		if '{' == path[i] {
-			pathStr[pathIndex] = '{'
-			pathIndex++
-		}
-		pathStr[pathIndex] = path[i]
-		pathIndex++
-		if '}' == path[i] {
-			pathStr[pathIndex] = '}'
-			pathIndex++
-		}
-	}
-
-	cli.Request.Path = string(pathStr[:pathIndex])
 }
 
 func makeApiCliTemplate(jsnMap map[string]interface{}, apiDef *meta.ApiDefinition, paramTests []ParamMap) error {
@@ -806,7 +815,8 @@ func makeApiCliTemplate(jsnMap map[string]interface{}, apiDef *meta.ApiDefinitio
 		return err
 	}
 
-	modifyPath(apiDef)
+	apiDef.Request.Path = strings.Replace(apiDef.Request.Path, "{", "{{", -1)
+	apiDef.Request.Path = strings.Replace(apiDef.Request.Path, "}", "}}", -1)
 
 	if "" == apiDef.Request.Scheme {
 		apiDef.Request.Scheme = "https"
@@ -815,48 +825,56 @@ func makeApiCliTemplate(jsnMap map[string]interface{}, apiDef *meta.ApiDefinitio
 	return nil
 }
 
-func parseSwaggerPath(jsnMap map[string]interface{}, method map[string]interface{}, cli *meta.ApiDefinition) error {
+func parseSwaggerPath(jsnMap map[string]interface{}, method map[string]interface{}, apiDef *meta.ApiDefinition) error {
+	var paramTests = make([]ParamMap, 200)
+	key := apiDef.Request.Method
+
+	description := parseSwaggerParameters(jsnMap, method[key], paramTests)
+	apiDef.Description = description
+
+	return makeApiCliTemplate(jsnMap, apiDef, paramTests)
+}
+
+func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {
 	var keys []string
-	for k := range method {
+	for k := range tmpMap {
 		keys = append(keys, k)
 	}
 
 	if 1 != len(keys) {
-		return fmt.Errorf("data return error")
+		return "", fmt.Errorf("incorrect data returned")
 	}
-
-	var paramTests = make([]ParamMap, 200)
-	key := keys[0]
-	description := parseSwaggerParameters(jsnMap, method[key], paramTests)
-	cli.Request.Method = key
-	cli.Description = description
-	return makeApiCliTemplate(jsnMap, cli, paramTests)
+	return keys[0], nil
 }
 
 func parseAndReturnApiDetail(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
-	var cli meta.ApiDefinition
+	var apiDef meta.ApiDefinition
 
 	pathsMap, ok := resultMap["paths"].(map[string]interface{})
 	if !ok {
 		return nil, fmt.Errorf("paths not exist")
 	}
 
-	var keys []string
-	for k := range pathsMap {
-		keys = append(keys, k)
-	}
-	if 1 != len(keys) {
-		return nil, fmt.Errorf("data return error")
+	key, err := getKeyFromMap(pathsMap)
+	if nil != err {
+		return nil, err
 	}
 
-	key := keys[0]
-	cli.Request.Path = key
+	apiDef.Request.Path = key
 	method, ok := pathsMap[key].(map[string]interface{})
 	if !ok {
 		return nil, fmt.Errorf("parse data failed")
 	}
-	parseReference(resultMap, method)
-	err := parseSwaggerPath(resultMap, method, &cli)
 
-	return &cli, err
+	err = parseReference(resultMap, method, &apiDef)
+	if nil != err {
+		return nil, err
+	}
+
+	err = parseSwaggerPath(resultMap, method, &apiDef)
+	if nil != err {
+		return nil, err
+	}
+
+	return &apiDef, nil
 }

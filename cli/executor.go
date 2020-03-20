@@ -32,7 +32,7 @@ func getProductTemplate(service string, operation string) (*meta.ApiDefinition, 
 		return remoteApiDef, nil
 	}
 
-	if nil != fileCache && !fileCache.IsExpired() {
+	if nil != fileCache && fileCache.IsExpired() {
 		fileCache.UpdateTime()
 		return fileCache.Data.(*meta.ApiDefinition), nil
 	}
