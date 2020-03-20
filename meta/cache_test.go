@@ -38,7 +38,7 @@ func TestLoadFCache(t *testing.T) {
 	err = fCache.load()
 	assert.Nil(t, err)
 
-	helpInfo := fCache.Data.(ItemList)
+	helpInfo := fCache.Data.(*ItemList)
 	assert.Equal(t, "aom", helpInfo.Items[0])
 	assert.Equal(t, true, fCache.IsExpired())
 
@@ -48,7 +48,7 @@ func TestLoadFCache(t *testing.T) {
 	err = fCache.load()
 	assert.Nil(t, err)
 
-	newHelpInfo := fCache.Data.(ItemList)
+	newHelpInfo := fCache.Data.(*ItemList)
 	assert.Equal(t, "aom", newHelpInfo.Items[0])
 	assert.Equal(t, false, fCache.IsExpired())
 
@@ -90,7 +90,7 @@ func TestLoadEndpointCache(t *testing.T) {
 	err = fCache.load()
 	assert.Nil(t, err)
 
-	HostInfo := fCache.Data.(ServiceInfo)
+	HostInfo := fCache.Data.(*ServiceInfo)
 	assert.Equal(t, "iam", HostInfo.Service)
 	assert.Equal(t, true, fCache.IsExpired())
 
@@ -99,7 +99,7 @@ func TestLoadEndpointCache(t *testing.T) {
 	err = fCache.load()
 	assert.Nil(t, err)
 
-	newHostInfo := fCache.Data.(ServiceInfo)
+	newHostInfo := fCache.Data.(*ServiceInfo)
 	assert.Equal(t, "iam", newHostInfo.Service)
 	assert.Equal(t, false, fCache.IsExpired())
 

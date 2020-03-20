@@ -220,11 +220,9 @@ func isHiddenParam(name string) bool {
 
 func AssociationService(service, input string) {
 
-	var operations []string
-	if meta.UseLocalMeta {
-		operations = getOperationFromLocalMeta(service)
-	} else {
-		operations = getOperationFromCode(service)
+	operations, err := getServiceOperations(service)
+	if nil != err {
+		return
 	}
 
 	fmt.Println("Maybe you want to do the following: ")
@@ -314,7 +312,7 @@ func getServicesFromRemote(fileName string) ([]string, error) {
 
 	response, err := http.Get(config.ServicesUrl)
 	if nil != err {
-		return nil, fmt.Errorf("get services failed, please access " + config.SupportUrl + " for more information")
+		return nil, fmt.Errorf("get services from ["+config.ServicesUrl+"] failed, please access " + config.SupportUrl + " for more information")
 	}
 
 	var services []string

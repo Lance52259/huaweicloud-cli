@@ -51,7 +51,7 @@ func (fc *FileCache) load() error {
 			return fmt.Errorf("load help cache failed")
 		}
 
-		fc.Data = tempItem
+		fc.Data = &tempItem
 		fc.expireTime = tempItem.UpdateTime
 	} else if FC_API == fc.FcType {
 		tempApi := ApiDefinition{}
@@ -60,7 +60,7 @@ func (fc *FileCache) load() error {
 			return fmt.Errorf("load template cache failed")
 		}
 
-		fc.Data = tempApi
+		fc.Data = &tempApi
 		fc.expireTime = tempApi.UpdateTime
 	} else if FC_HOST == fc.FcType {
 		tempHost := ServiceInfo{}
@@ -69,7 +69,7 @@ func (fc *FileCache) load() error {
 			return fmt.Errorf("load endpoint cache failed")
 		}
 
-		fc.Data = tempHost
+		fc.Data = &tempHost
 		fc.expireTime = tempHost.UpdateTime
 	} else {
 		panic("unknown cache type")
@@ -90,25 +90,25 @@ func (fc *FileCache) UpdateTime() error {
 	}
 
 	if FC_HELP == fc.FcType {
-		if tempItem, ok := fc.Data.(ItemList); ok {
+		if tempItem, ok := fc.Data.(*ItemList); ok {
 			tempItem.UpdateTime = time.Now().Unix()
-			dataByte, err = json.MarshalIndent(&tempItem, "", "\t")
+			dataByte, err = json.MarshalIndent(tempItem, "", "\t")
 			if nil != err {
 				return fmt.Errorf("udpate help cache time failed")
 			}
 		}
 	} else if FC_API == fc.FcType {
-		if tempAPI, ok := fc.Data.(ApiDefinition); ok {
+		if tempAPI, ok := fc.Data.(*ApiDefinition); ok {
 			tempAPI.UpdateTime = time.Now().Unix()
-			dataByte, err = yaml.Marshal(&tempAPI)
+			dataByte, err = yaml.Marshal(tempAPI)
 			if nil != err {
 				return fmt.Errorf("udpate template cache time failed")
 			}
 		}
 	} else if FC_HOST == fc.FcType {
-		if tempHost, ok := fc.Data.(ServiceInfo); ok {
+		if tempHost, ok := fc.Data.(*ServiceInfo); ok {
 			tempHost.UpdateTime = time.Now().Unix()
-			dataByte, err = json.MarshalIndent(&tempHost, "", "\t")
+			dataByte, err = json.MarshalIndent(tempHost, "", "\t")
 			if nil != err {
 				return fmt.Errorf("udpate endpoint cache time failed")
 			}
@@ -188,7 +188,7 @@ func GetServicesOrOperationsFromLocal(fileName string) (services []string, isExp
 		return
 	}
 
-	if itemList, ok := fc.Data.(ItemList); ok {
+	if itemList, ok := fc.Data.(*ItemList); ok {
 		services = itemList.Items
 	}
 
