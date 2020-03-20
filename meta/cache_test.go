@@ -116,16 +116,14 @@ func TestGetEndpointCache(t *testing.T) {
 func TestGetTemplateCache(t *testing.T) {
 
 	SetDefaultPath()
-	_, err := GetTemplateCache("ecs", "CreateServers")
+	servicePath := GetServicePath("ecs")
+	apiFile := servicePath + "CreateServers" + ".yaml"
+	_, err := GetTemplateCache(apiFile, FC_API)
 	assert.NotNil(t, err)
-}
 
-func TestGetServicesOrOperationsFromLocal(t *testing.T) {
-	SetDefaultPath()
 	fileName := GetServicePath("ecs") + "apis.json"
 
-	result, isExpired, err := GetServicesOrOperationsFromLocal(fileName)
+	fileCache, err := GetTemplateCache(fileName, FC_HELP)
 	assert.NotNil(t, err)
-	assert.Nil(t, result)
-	assert.False(t, isExpired)
+	assert.Nil(t, fileCache)
 }

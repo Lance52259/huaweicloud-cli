@@ -21,12 +21,10 @@ import (
 )
 
 func getProductTemplate(service string, operation string) (*meta.ApiDefinition, error) {
-
-	fileName := getOperationFileName(service, operation)
-
-	localApiDef, isExpired, err := meta.GetApiDetailFromLocal(fileName, meta.FC_API)
-	if nil == err && !isExpired {
-		return localApiDef, nil
+	fileName := meta.GetServicePath(service) + operation + ".yaml"
+	fileCache, err := meta.GetTemplateCache(fileName, meta.FC_API)
+	if nil == err && !fileCache.IsExpired() {
+		return fileCache.Data.(*meta.ApiDefinition), nil
 	}
 
 	remoteApiDef, err := getApiDetailFromRemote(service, operation)
@@ -34,9 +32,9 @@ func getProductTemplate(service string, operation string) (*meta.ApiDefinition, 
 		return remoteApiDef, nil
 	}
 
-	if isExpired {
-		meta.UpdateExpiredTime(fileName, meta.FC_API)
-		return remoteApiDef, nil
+	if nil != fileCache && !fileCache.IsExpired() {
+		fileCache.UpdateTime()
+		return fileCache.Data.(*meta.ApiDefinition), nil
 	}
 
 	return nil, err
@@ -503,6 +501,32 @@ func getOutputFormat(cliContext *Context) string {
 	return "raw"
 }
 
+func transformMap(mapInterface map[interface{}]interface{}) map[string]interface{} {
+	if nil == mapInterface {
+		return nil
+	}
+
+	mapString := make(map[string]interface{})
+	for key, value := range mapInterface {
+		strKey := fmt.Sprintf("%v", key)
+		if next, ok := value.(map[interface{}]interface{}); ok {
+			value = transformMap(next)
+		} else if next, ok := value.([]interface{}); ok {
+			tmpValue := make([]interface{}, 1)
+			value = tmpValue
+			for index := 0; index < len(next); index++ {
+				if nextMap, ok := next[index].(map[interface{}]interface{}); ok {
+					tmpValue[index] = transformMap(nextMap)
+				}
+			}
+		}
+
+		mapString[strKey] = value
+	}
+
+	return mapString
+}
+
 /*
 获取API请求的模板body体， 部分API可能没有body体
 */
@@ -528,6 +552,8 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
 		}
 	} else if bodyMap, ok := apiDefinition.Request.Body.(map[string]interface{}); ok {
 		templateBody["body"] = bodyMap
+	} else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
+		templateBody["body"] = transformMap(bodyMap)
 	}
 
 	return templateBody, err
@@ -820,7 +846,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
 		}
 
 		/* encounter digit means current item is array */
-		itemSlice, ok := item.([]map[string]interface{})
+		itemSlice, ok := item.([]interface{})
 		if !ok {
 			return fmt.Errorf("param %s is not array", param)
 		}
@@ -846,11 +872,9 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
 			/* build new array */
 			var newItem = util.DeepCopyObjItems(itemSlice[0])
 			if _, ok := upItem.(map[string]interface{}); ok {
-				if _, ok := newItem.(map[string]interface{}); ok {
-					itemSlice = append(itemSlice, newItem.(map[string]interface{}))
-					upItem.(map[string]interface{})[keys[i-1]] = itemSlice
-					item = itemSlice[arrayIdx-1]
-				}
+				itemSlice = append(itemSlice, newItem)
+				upItem.(map[string]interface{})[keys[i-1]] = itemSlice
+				item = itemSlice[arrayIdx-1]
 			} else {
 				if util.IsDebug() {
 					fmt.Println(bodyMap)

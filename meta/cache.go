@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"gopkg.in/yaml.v2"
 	"hwcloudcli/util"
-	"io/ioutil"
 	"time"
 )
 
@@ -163,78 +162,15 @@ func GetEndpointCache(service string) (*FileCache, error) {
 	return endpointCache, nil
 }
 
-func GetTemplateCache(service, operation string) (*FileCache, error) {
+func GetTemplateCache(templatePath string, fcType CacheType) (*FileCache, error) {
 
-	templatePath := GetServicePath(service) + operation + ".yaml"
-	templateCache := NewFileCache(FC_API, templatePath)
+	templateCache := NewFileCache(fcType, templatePath)
 	err := templateCache.load()
 	if nil != err {
 		return nil, err
 	}
 
 	return templateCache, nil
-}
-
-func GetServicesOrOperationsFromLocal(fileName string) (services []string, isExpired bool, err error) {
-	isExpired = false
-	fc := &FileCache{
-		FcType:   FC_HELP,
-		filename: fileName,
-	}
-
-	err = fc.load()
-	if nil != err {
-		return
-	}
-
-	if itemList, ok := fc.Data.(*ItemList); ok {
-		services = itemList.Items
-	}
-
-	isExpired = fc.IsExpired()
-
-	return
-}
-
-func GetApiDetailFromLocal(fileName string, fcType CacheType) (apiDef *ApiDefinition, isExpired bool, err error) {
-	isExpired = false
-	fc := &FileCache{
-		FcType:   fcType,
-		filename: fileName,
-	}
-
-	err = fc.load()
-	if nil != err {
-		return
-	}
-
-	if tempApi, ok := fc.Data.(ApiDefinition); ok {
-		apiDef = &tempApi
-	}
-
-	isExpired = fc.IsExpired()
-
-	return
-}
-
-func UpdateExpiredTime(fileName string, fileType CacheType) {
-
-	fc := &FileCache{
-		FcType:   fileType,
-		filename: fileName,
-	}
-
-	err := fc.load()
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
-
-	err = fc.UpdateTime()
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
 }
 
 func WriteLocalCache(fileName string, item ItemList) {
@@ -252,13 +188,14 @@ func WriteLocalCache(fileName string, item ItemList) {
 }
 
 func WriteApiDetail(fileName string, apiDef *ApiDefinition) {
-	str, err := yaml.Marshal(apiDef)
+	apiDef.UpdateTime = time.Now().Unix()
+	dataByte, err := yaml.Marshal(apiDef)
 	if nil != err {
 		fmt.Println(err)
 		return
 	}
 
-	err = ioutil.WriteFile(fileName, str, 0644)
+	err = util.WriteFileWithLock(fileName, dataByte)
 	if nil != err {
 		fmt.Println(err)
 		return

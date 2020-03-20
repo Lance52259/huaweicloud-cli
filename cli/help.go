@@ -5,10 +5,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
-	"io/ioutil"
 	"net/http"
-	"os"
-	"sort"
 	"strings"
 	"time"
 )
@@ -64,27 +61,6 @@ func optionHelp() {
 	}
 }
 
-/*
-方便调试，从本地读取元数据
-*/
-func getServiceFromLocalMeta() []string {
-
-	dir := meta.GetTemplateMetaPath()
-	pathname, err := ioutil.ReadDir(dir)
-	if nil != err {
-		panic(err.Error())
-	}
-
-	var services []string
-	for _, filename := range pathname {
-		if filename.IsDir() {
-			services = append(services, filename.Name())
-		}
-	}
-
-	return services
-}
-
 func serviceSupport() {
 	fmt.Println("Available Services:")
 	services, err := getAllService()
@@ -115,24 +91,6 @@ func SystemHelp() {
 	fmt.Println(spaceStr + "history")
 	fmt.Println()
 	serviceSupport()
-}
-func getOperationFromCode(command string) (operation []string) {
-
-	dir := "metaFile" + string(os.PathSeparator) + meta.TemplateMeta + string(os.PathSeparator) + command
-	children, err := util.GetSubCommand(dir)
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
-
-	sort.Strings(children)
-	for _, api := range children {
-		if strings.HasSuffix(api, ".yaml") {
-			operation = append(operation, api[:len(api)-5])
-		}
-	}
-
-	return
 }
 
 func getUsage(param *meta.InnerParam) string {
@@ -250,9 +208,10 @@ func getServiceOperations(service string) ([]string, error) {
 	fileName := servicePath + meta.ApiListFile
 
 	util.MakeDirIfNotExist(servicePath)
-	localOperations, isExpired, err := meta.GetServicesOrOperationsFromLocal(fileName)
-	if nil == err && !isExpired {
-		return localOperations, nil
+
+	fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
+	if nil == err && !fileCache.IsExpired() {
+		return fileCache.Data.(*meta.ItemList).Items, nil
 	}
 
 	remoteOperations, err := getOperationsFromRemote(fileName, service)
@@ -260,9 +219,9 @@ func getServiceOperations(service string) ([]string, error) {
 		return remoteOperations, nil
 	}
 
-	if isExpired {
-		meta.UpdateExpiredTime(fileName, meta.FC_HELP)
-		return localOperations, nil
+	if nil != fileCache && fileCache.IsExpired() {
+		fileCache.UpdateTime()
+		return fileCache.Data.(*meta.ItemList).Items, nil
 	}
 
 	return nil, err
@@ -305,9 +264,9 @@ func getServicesFromRemote(fileName string) ([]string, error) {
 func getAllService() ([]string, error) {
 	fileName := meta.GetMetadataPath() + meta.ServiceListFile
 
-	localServices, isExpired, err := meta.GetServicesOrOperationsFromLocal(fileName)
-	if nil == err && !isExpired {
-		return localServices, nil
+	fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
+	if nil == err && !fileCache.IsExpired() {
+		return fileCache.Data.(*meta.ItemList).Items, nil
 	}
 
 	remoteServices, err := getServicesFromRemote(fileName)
@@ -315,9 +274,9 @@ func getAllService() ([]string, error) {
 		return remoteServices, nil
 	}
 
-	if isExpired {
-		meta.UpdateExpiredTime(fileName, meta.FC_HELP)
-		return localServices, nil
+	if nil != fileCache && !fileCache.IsExpired() {
+		fileCache.UpdateTime()
+		return fileCache.Data.(*meta.ItemList).Items, nil
 	}
 
 	return nil, err
@@ -353,7 +312,7 @@ func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefiniti
 		return nil, fmt.Errorf("result not exist")
 	}
 
-	apiDef, err := parseAndReturnOperationDetail(resultMap)
+	apiDef, err := parseAndReturnApiDetail(resultMap)
 	if nil != err {
 		return nil, err
 	}

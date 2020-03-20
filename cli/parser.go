@@ -289,12 +289,12 @@ func parseSwaggerParameters(jsnMap map[string]interface{}, methodValue interface
 	return
 }
 
-func setHeaderParams(paramMap map[string]interface{}, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
+func setHeaderParams(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
 
 	if refTmp, ok := paramMap["$ref"].(string); ok {
 		refTmpArr := strings.Split(refTmp, ".")
 		if nextTmp, ok := paramMap[refTmpArr[2]].(map[string]interface{}); ok {
-			return setBodyParams(nextTmp, inParam, outParamArr)
+			return setBodyParams(nextTmp, isRequired, inParam, outParamArr)
 		}
 	} else if _, ok := paramMap["properties"].(map[string]interface{}); ok {
 		return dealProperties(paramMap, inParam, outParamArr)
@@ -302,7 +302,7 @@ func setHeaderParams(paramMap map[string]interface{}, inParam meta.InnerParam, o
 		isHasNextParam := false
 		for key := range paramMap {
 			if tmp, ok := paramMap[key].(map[string]interface{}); ok {
-				value = setBodyParams(tmp, inParam, outParamArr)
+				value = setBodyParams(tmp, isRequired, inParam, outParamArr)
 				isHasNextParam = true
 			}
 		}
@@ -320,7 +320,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 	if _, ok := paramMapTmp[inStr].(string); !ok {
 		var tmpParam meta.InnerParam
 		tmpParam.ParamName = ""
-		setHeaderParams(paramMapTmp, tmpParam, outParamArr)
+		setHeaderParams(paramMapTmp, tmpParam.Required, tmpParam, outParamArr)
 		return
 	}
 
@@ -343,7 +343,10 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 func setOtherParamsByMethod(paramValue map[string]interface{}, outParamArr *[]meta.InnerParam) {
 	if paramTmp, ok := paramValue["parameters"].([]interface{}); ok {
 		for i := 0; i < len(paramTmp); i++ {
-			paramMapTmp := paramTmp[i].(map[string]interface{})
+			paramMapTmp, ok := paramTmp[i].(map[string]interface{})
+			if !ok {
+				continue
+			}
 			if "body" != paramMapTmp[inStr] {
 				setSingleLevelParamValue(paramMapTmp, outParamArr)
 			}
@@ -422,12 +425,12 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
 	return outputParams, nil
 }
 
-func setRefParam(paramMap map[string]interface{}, outParamArr *[]meta.InnerParam, inParam meta.InnerParam) (value interface{}) {
+func setRefParam(paramMap map[string]interface{}, outParamArr *[]meta.InnerParam, isRequired bool, inParam meta.InnerParam) (value interface{}) {
 	ref := "$ref"
 	if _, ok := paramMap[ref].(string); ok {
 		refTmpArr := strings.Split(paramMap[ref].(string), "/")
 		if nextTmp, ok := paramMap[refTmpArr[2]].(map[string]interface{}); ok {
-			value = setBodyParams(nextTmp, inParam, outParamArr)
+			value = setBodyParams(nextTmp, isRequired, inParam, outParamArr)
 		}
 	}
 	return
@@ -593,7 +596,7 @@ func setSingleParam(paramMap map[string]interface{}, properMap map[string]interf
 	if nextParam, ok := properMap[key].(map[string]interface{}); ok {
 		var paramTmp meta.InnerParam
 		setParamInfo(paramMap, nextParam, &paramTmp, key, inParam)
-		value = setBodyParams(nextParam, paramTmp, outParamArr)
+		value = setBodyParams(nextParam, inParam.Required, paramTmp, outParamArr)
 	}
 
 	return
@@ -602,7 +605,7 @@ func setSingleParam(paramMap map[string]interface{}, properMap map[string]interf
 func dealProperties(paramMap map[string]interface{}, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
 	properMap := paramMap["properties"].(map[string]interface{})
 	if arrayStr == inParam.ParamType {
-		valueArr := make([]map[string]interface{}, 1)
+		valueArr := make([]interface{}, 1)
 		value = valueArr
 		tmpValue := make(map[string]interface{})
 		valueArr[0] = tmpValue
@@ -658,11 +661,28 @@ func setMulLevelParamValue(paramMap map[string]interface{}, outParamArr *[]meta.
 	*outParamArr = append(*outParamArr, paramTmp)
 }
 
-func setOtherParamInBody(paramMap map[string]interface{}, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
+func isInvalidDefaultValue(defaultValue interface{}) bool {
+	return (nil == defaultValue) || ("" == defaultValue) || ("\"\"" == defaultValue) || ("\"'" == defaultValue)
+}
+
+func getDefaultValue(param meta.InnerParam) string {
+	if !isInvalidDefaultValue(param.Default) {
+		defaultValue, err := convertInterfaceToString(param.Default, false)
+		if nil != err {
+			return ""
+		}
+
+		return defaultValue
+	}
+
+	return ""
+}
+
+func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
 	isHasNextParam := false
 	for key := range paramMap {
 		if tmp, ok := paramMap[key].(map[string]interface{}); ok {
-			value = setBodyParams(tmp, inParam, outParamArr)
+			value = setBodyParams(tmp, isRequired, inParam, outParamArr)
 			isHasNextParam = true
 		} else if tmp, ok := paramMap[key].([]interface{}); ok {
 
@@ -676,7 +696,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, inParam meta.InnerPara
 					inParam.ParamType = paramType
 				}
 
-				tmpValue := setBodyParams(tmpMap, inParam, outParamArr)
+				tmpValue := setBodyParams(tmpMap, isRequired, inParam, outParamArr)
 				tmp, ok := tmpValue.(map[string]interface{})
 				if !ok {
 					continue
@@ -695,7 +715,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, inParam meta.InnerPara
 		}
 	}
 
-	if "" == inParam.ParamName && nil != paramMap["name"] {
+	if _, ok := paramMap["name"].(string); ok && "" == inParam.ParamName {
 		inParam.ParamName = paramMap["name"].(string)
 	}
 
@@ -704,22 +724,27 @@ func setOtherParamInBody(paramMap map[string]interface{}, inParam meta.InnerPara
 	}
 
 	pos := "body"
-	if nil != paramMap["in"] {
+	if _, ok := paramMap["in"].(string); ok {
 		pos = paramMap["in"].(string)
 	}
+
 	setMulLevelParamValue(paramMap, outParamArr, inParam, pos)
-	value = ""
+	if isRequired {
+		value = getDefaultValue(inParam)
+	} else {
+		value = ""
+	}
 
 	return
 }
 
-func setBodyParams(paramMap map[string]interface{}, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
+func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
 	if _, ok := paramMap["$ref"]; ok {
-		return setRefParam(paramMap, outParamArr, inParam)
+		return setRefParam(paramMap, outParamArr, isRequired, inParam)
 	} else if _, ok := paramMap["properties"].(map[string]interface{}); ok {
 		return dealProperties(paramMap, inParam, outParamArr)
 	} else {
-		return setOtherParamInBody(paramMap, inParam, outParamArr)
+		return setOtherParamInBody(paramMap, isRequired, inParam, outParamArr)
 	}
 }
 
@@ -739,7 +764,7 @@ func setParameters(jsnMap map[string]interface{}, cli *meta.ApiDefinition, param
 	if paramTests[0].name != nil {
 		var tmpParam meta.InnerParam
 		tmpParam.ParamName = ""
-		bodyTest["body"] = setBodyParams(paramTests[0].name, tmpParam, &bodyParams)
+		bodyTest["body"] = setBodyParams(paramTests[0].name, tmpParam.Required, tmpParam, &bodyParams)
 	}
 
 	sort.Sort(ParamSlice(bodyParams))
@@ -791,19 +816,24 @@ func makeApiCliTemplate(jsnMap map[string]interface{}, apiDef *meta.ApiDefinitio
 }
 
 func parseSwaggerPath(jsnMap map[string]interface{}, method map[string]interface{}, cli *meta.ApiDefinition) error {
-	for key := range method {
-		var paramTests = make([]ParamMap, 200)
-		description := parseSwaggerParameters(jsnMap, method[key], paramTests)
-		cli.Request.Method = key
-		cli.Description = description
-		err := makeApiCliTemplate(jsnMap, cli, paramTests)
-		return err
+	var keys []string
+	for k := range method {
+		keys = append(keys, k)
 	}
 
-	return fmt.Errorf("there is no valid data")
+	if 1 != len(keys) {
+		return fmt.Errorf("data return error")
+	}
+
+	var paramTests = make([]ParamMap, 200)
+	key := keys[0]
+	description := parseSwaggerParameters(jsnMap, method[key], paramTests)
+	cli.Request.Method = key
+	cli.Description = description
+	return makeApiCliTemplate(jsnMap, cli, paramTests)
 }
 
-func parseAndReturnOperationDetail(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
+func parseAndReturnApiDetail(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
 	var cli meta.ApiDefinition
 
 	pathsMap, ok := resultMap["paths"].(map[string]interface{})
@@ -811,17 +841,22 @@ func parseAndReturnOperationDetail(resultMap map[string]interface{}) (*meta.ApiD
 		return nil, fmt.Errorf("paths not exist")
 	}
 
-	for key := range pathsMap {
-		cli.Request.Path = key
-		method, ok := pathsMap[key].(map[string]interface{})
-		if !ok {
-			continue
-		}
-		parseReference(resultMap, method)
-		err := parseSwaggerPath(resultMap, method, &cli)
-
-		return &cli, err
+	var keys []string
+	for k := range pathsMap {
+		keys = append(keys, k)
+	}
+	if 1 != len(keys) {
+		return nil, fmt.Errorf("data return error")
 	}
 
-	return nil, fmt.Errorf("parse data failed")
+	key := keys[0]
+	cli.Request.Path = key
+	method, ok := pathsMap[key].(map[string]interface{})
+	if !ok {
+		return nil, fmt.Errorf("parse data failed")
+	}
+	parseReference(resultMap, method)
+	err := parseSwaggerPath(resultMap, method, &cli)
+
+	return &cli, err
 }

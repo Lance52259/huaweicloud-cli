@@ -146,15 +146,6 @@ func CopyValidObjItem(value interface{}) interface{} {
 		}
 
 		return newSlice
-	} else if valueSlice, ok := value.([]map[string]interface{}); ok {
-		newSlice := make([]interface{}, len(valueSlice))
-		for k, v := range valueSlice {
-			var tmpvar = CopyValidObjItem(v)
-			if !isEmpty(tmpvar) {
-				newSlice[k] = tmpvar
-			}
-		}
-		return newSlice
 	}
 
 	/* 普通类型 */
