@@ -63,6 +63,10 @@ func GetServicePath(service string) string {
 	return GetTemplateMetaPath() + service + string(os.PathSeparator)
 }
 
+func GetFullFileName(service string, file string) string {
+	return GetServicePath(service) + file
+}
+
 func removeTemplate() {
 
 	/* remove api template, api list, endpoint cache file */

@@ -21,7 +21,7 @@ import (
 )
 
 func getProductTemplate(service string, operation string) (*meta.ApiDefinition, error) {
-	fileName := meta.GetServicePath(service) + operation + ".yaml"
+	fileName := meta.GetFullFileName(service, operation+".yaml")
 	fileCache, err := meta.GetTemplateCache(fileName, meta.FC_API)
 	if nil == err && !fileCache.IsExpired() {
 		return fileCache.Data.(*meta.ApiDefinition), nil
@@ -29,11 +29,18 @@ func getProductTemplate(service string, operation string) (*meta.ApiDefinition, 
 
 	remoteApiDef, err := getApiDetailFromRemote(service, operation)
 	if nil == err {
+		servicePath := meta.GetServicePath(service)
+		util.MakeDirIfNotExist(servicePath)
+
+		newCache := meta.NewFileCache(meta.FC_API, fileName)
+		newCache.SetCacheData(remoteApiDef)
+		_ = newCache.UpdateTime()
+
 		return remoteApiDef, nil
 	}
 
 	if nil != fileCache && fileCache.IsExpired() {
-		fileCache.UpdateTime()
+		_ = fileCache.UpdateTime()
 		return fileCache.Data.(*meta.ApiDefinition), nil
 	}
 

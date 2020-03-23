@@ -481,7 +481,7 @@ func tryGetServiceEndpoint(service string) (*meta.ServiceInfo, error) {
 	remoteEndpoint, remoteErr := getRemoteEndpoint(service)
 	if nil == remoteErr {
 		/* save file */
-		filename := meta.GetServicePath(service) + meta.EndpointFile
+		filename := meta.GetFullFileName(service, meta.EndpointFile)
 		newCache := meta.NewFileCache(meta.FC_HOST, filename)
 		newCache.SetCacheData(remoteEndpoint)
 		_ = newCache.UpdateTime()

@@ -142,17 +142,15 @@ func (fc *FileCache) IsExpired() bool {
 	return true
 }
 
-func (fc *FileCache) SetCacheData(data interface{}) bool {
+func (fc *FileCache) SetCacheData(data interface{}) {
 
 	fc.Data = data
 	fc.LoadFlag = true
-
-	return true
 }
 
 func GetEndpointCache(service string) (*FileCache, error) {
 
-	endpointPath := GetServicePath(service) + EndpointFile
+	endpointPath := GetFullFileName(service, EndpointFile)
 	endpointCache := NewFileCache(FC_HOST, endpointPath)
 	err := endpointCache.load()
 	if nil != err {
@@ -171,33 +169,4 @@ func GetTemplateCache(templatePath string, fcType CacheType) (*FileCache, error)
 	}
 
 	return templateCache, nil
-}
-
-func WriteLocalCache(fileName string, item ItemList) {
-	dataByte, err := json.MarshalIndent(&item, "", "\t")
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
-
-	err = util.WriteFileWithLock(fileName, dataByte)
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
-}
-
-func WriteApiDetail(fileName string, apiDef *ApiDefinition) {
-	apiDef.UpdateTime = time.Now().Unix()
-	dataByte, err := yaml.Marshal(apiDef)
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
-
-	err = util.WriteFileWithLock(fileName, dataByte)
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
 }

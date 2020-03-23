@@ -96,7 +96,7 @@ func SystemHelp() {
 func getUsage(param *meta.InnerParam) string {
 	tmpArr := strings.Split(param.Usage, "\n")
 	/* 枚举值不为空的，则把所有的描述信息都打印出来；枚举值为空的，默认只打印第一句描述信息，防止描述信息太长，凌乱 */
-	if nil != param.EnumValue {
+	if 0 != len(param.EnumValue) {
 		var str string
 		for index := 0; index < len(tmpArr); index++ {
 			if 0 != index {
@@ -203,24 +203,33 @@ func MetaCmdHelp() {
 	}
 }
 
-func getServiceOperations(service string) ([]string, error) {
-	servicePath := meta.GetServicePath(service)
-	fileName := servicePath + meta.ApiListFile
+func writeLocalCache(fileName string, fcType meta.CacheType, items []string) {
+	newCache := meta.NewFileCache(fcType, fileName)
+	operationList := meta.ItemList{}
+	operationList.UpdateTime = time.Now().Unix()
+	operationList.Items = items
+	newCache.SetCacheData(&operationList)
+	_ = newCache.UpdateTime()
+}
 
-	util.MakeDirIfNotExist(servicePath)
+func getServiceOperations(service string) ([]string, error) {
+	fileName := meta.GetFullFileName(service, meta.ApiListFile)
 
 	fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
 	if nil == err && !fileCache.IsExpired() {
 		return fileCache.Data.(*meta.ItemList).Items, nil
 	}
 
-	remoteOperations, err := getOperationsFromRemote(fileName, service)
+	remoteOperations, err := getOperationsFromRemote(service)
 	if nil == err {
+		servicePath := meta.GetServicePath(service)
+		util.MakeDirIfNotExist(servicePath)
+		writeLocalCache(fileName, meta.FC_HELP, remoteOperations)
 		return remoteOperations, nil
 	}
 
 	if nil != fileCache && fileCache.IsExpired() {
-		fileCache.UpdateTime()
+		_ = fileCache.UpdateTime()
 		return fileCache.Data.(*meta.ItemList).Items, nil
 	}
 
@@ -254,10 +263,6 @@ func getServicesFromRemote(fileName string) ([]string, error) {
 		}
 	}
 
-	serviceList := meta.ItemList{}
-	serviceList.UpdateTime = time.Now().Unix()
-	serviceList.Items = services
-	meta.WriteLocalCache(fileName, serviceList)
 	return services, nil
 }
 
@@ -271,6 +276,7 @@ func getAllService() ([]string, error) {
 
 	remoteServices, err := getServicesFromRemote(fileName)
 	if nil == err {
+		writeLocalCache(fileName, meta.FC_HELP, remoteServices)
 		return remoteServices, nil
 	}
 
@@ -280,14 +286,6 @@ func getAllService() ([]string, error) {
 	}
 
 	return nil, err
-}
-
-func getOperationFileName(service, operation string) string {
-	servicePath := meta.GetServicePath(service)
-	fileName := servicePath + operation + ".yaml"
-	util.MakeDirIfNotExist(servicePath)
-
-	return fileName
 }
 
 func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefinition, error) {
@@ -316,9 +314,6 @@ func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefiniti
 	if nil != err {
 		return nil, err
 	}
-
-	fileName := getOperationFileName(service, operation)
-	meta.WriteApiDetail(fileName, apiDef)
 
 	return apiDef, nil
 }

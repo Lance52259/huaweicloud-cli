@@ -11,7 +11,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"time"
 )
 
 func parseResponseBody(response *http.Response) ([]byte, error) {
@@ -95,7 +94,7 @@ func getServiceName(service string) string {
 	return name
 }
 
-func getOperationsFromRemote(fileName string, service string) ([]string, error) {
+func getOperationsFromRemote(service string) ([]string, error) {
 	var operations []string
 	var pageNum float64
 
@@ -119,11 +118,6 @@ func getOperationsFromRemote(fileName string, service string) ([]string, error) 
 		}
 		pageNum++
 	}
-
-	serviceList := meta.ItemList{}
-	serviceList.UpdateTime = time.Now().Unix()
-	serviceList.Items = operations
-	meta.WriteLocalCache(fileName, serviceList)
 
 	return operations, nil
 }
