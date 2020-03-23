@@ -236,7 +236,16 @@ func getServiceOperations(service string) ([]string, error) {
 	return nil, err
 }
 
-func getServicesFromRemote(fileName string) ([]string, error) {
+func isGetDataFromRemoteSuccess(jsonMap map[string]interface{}) bool {
+	_, ok := jsonMap["status"].(string)
+	if !ok {
+		return false
+	}
+
+	return "success" == jsonMap["status"].(string)
+}
+
+func getServicesFromRemote() ([]string, error) {
 
 	response, err := http.Get(config.ServicesUrl)
 	if nil != err {
@@ -244,22 +253,29 @@ func getServicesFromRemote(fileName string) ([]string, error) {
 	}
 
 	var services []string
-	var jsonMap = make(map[string]interface{})
+	var dataMap = make(map[string]interface{})
 	bodyByte, err := parseResponseBody(response)
 	if nil != err {
 		return nil, err
 	}
 
-	err = util.ConvertStrToMap(string(bodyByte), &jsonMap)
+	err = util.ConvertStrToMap(string(bodyByte), &dataMap)
 	if nil != err {
 		return nil, err
 	}
 
-	if resultArr, ok := jsonMap["result"].([]interface{}); ok {
-		for i := 0; i < len(resultArr); i++ {
-			if resultMap, ok := resultArr[i].(map[string]interface{}); ok {
-				services = parseServices(resultMap, services)
-			}
+	if !isGetDataFromRemoteSuccess(dataMap) {
+		return nil, fmt.Errorf("get data from remote failed")
+	}
+
+	resultArr, ok := dataMap["result"].([]interface{})
+	if !ok {
+		return nil, fmt.Errorf("there is no result")
+	}
+
+	for i := 0; i < len(resultArr); i++ {
+		if resultMap, ok := resultArr[i].(map[string]interface{}); ok {
+			services = parseServices(resultMap, services)
 		}
 	}
 
@@ -274,14 +290,14 @@ func getAllService() ([]string, error) {
 		return fileCache.Data.(*meta.ItemList).Items, nil
 	}
 
-	remoteServices, err := getServicesFromRemote(fileName)
+	remoteServices, err := getServicesFromRemote()
 	if nil == err {
 		writeLocalCache(fileName, meta.FC_HELP, remoteServices)
 		return remoteServices, nil
 	}
 
 	if nil != fileCache && fileCache.IsExpired() {
-		fileCache.UpdateTime()
+		_ = fileCache.UpdateTime()
 		return fileCache.Data.(*meta.ItemList).Items, nil
 	}
 
@@ -305,12 +321,16 @@ func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefiniti
 		return nil, err
 	}
 
+	if !isGetDataFromRemoteSuccess(dataMap) {
+		return nil, fmt.Errorf("get data from remote failed")
+	}
+
 	resultMap, ok := dataMap["result"].(map[string]interface{})
 	if !ok {
 		return nil, fmt.Errorf("result not exist")
 	}
 
-	apiDef, err := parseAndReturnApiDetail(resultMap)
+	apiDef, err := parseAndReturnApiDefinition(resultMap)
 	if nil != err {
 		return nil, err
 	}

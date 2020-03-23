@@ -56,10 +56,6 @@ const (
 	FILE    ParamType = "file"
 )
 
-type ParamMap struct {
-	name map[string]interface{}
-}
-
 var OptionsLib = []string{
 	config.REGION,
 	config.PROJECT,
