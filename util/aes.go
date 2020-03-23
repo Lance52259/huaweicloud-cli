@@ -91,7 +91,7 @@ func GenerateCryptKey() string {
     var letters = []rune("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
     b := make([]rune, 32)
     for i := range b {
-        index, err := rand.Int(rand.Reader, big.NewInt(36))
+        index, err := rand.Int(rand.Reader, big.NewInt(62))
         if err != nil {
             panic("GenerateCryptKey error: " + err.Error())
         }
