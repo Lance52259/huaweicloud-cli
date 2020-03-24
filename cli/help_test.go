@@ -52,14 +52,6 @@ func TestSystemHelp(t *testing.T) {
 	assert.True(t, true)
 }
 
-func TestGetServiceFromLocalMeta(t *testing.T) {
-	getServiceFromLocalMeta()
-}
-
-func TestGetServiceFromCode(t *testing.T) {
-	getServiceFromCode()
-}
-
 func TestServiceSupport(t *testing.T) {
 	serviceSupport()
 }

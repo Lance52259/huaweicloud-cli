@@ -20,25 +20,31 @@ import (
 	"strings"
 )
 
-func getProductTemplate(fileName string) (*meta.ApiDefinition, error) {
-
-	var apiDef meta.ApiDefinition
-	var err error
-	var serverData []byte
-	if meta.UseLocalMeta {
-		serverData, err = ioutil.ReadFile(meta.GetTemplateMetaPath() + fileName)
-	} else {
-		serverData, err = util.ReadTemplate(meta.TemplateMeta + string(os.PathSeparator) + fileName)
-	}
-	if err != nil {
-		return nil, err
+func getProductTemplate(service string, operation string) (*meta.ApiDefinition, error) {
+	fileName := meta.GetFullFileName(service, operation+".yaml")
+	fileCache, err := meta.GetTemplateCache(fileName, meta.FC_API)
+	if nil == err && !fileCache.IsExpired() {
+		return fileCache.Data.(*meta.ApiDefinition), nil
 	}
 
-	if err := yaml.Unmarshal(serverData, &apiDef); err != nil {
-		panic("Bad yaml: " + err.Error())
+	remoteApiDef, err := getApiDetailFromRemote(service, operation)
+	if nil == err {
+		servicePath := meta.GetServicePath(service)
+		util.MakeDirIfNotExist(servicePath)
+
+		newCache := meta.NewFileCache(meta.FC_API, fileName)
+		newCache.SetCacheData(remoteApiDef)
+		_ = newCache.UpdateTime()
+
+		return remoteApiDef, nil
 	}
 
-	return &apiDef, nil
+	if nil != fileCache && fileCache.IsExpired() {
+		_ = fileCache.UpdateTime()
+		return fileCache.Data.(*meta.ApiDefinition), nil
+	}
+
+	return nil, err
 }
 
 func getProductCustom(fileName string) (*meta.ApiDefinition, error) {
@@ -242,7 +248,7 @@ func constructCommand(commandStr []string) (command Command, err error) {
 
 	if SERVICE == command.commandType {
 		command.defFile = getDefFileName(command.service, command.operation)
-		if command.definition, err = getProductTemplate(command.defFile); nil != err {
+		if command.definition, err = getProductTemplate(command.service, command.operation); nil != err {
 			AssociationService(command.service, command.operation)
 			/* 这个错误打印不抛出 */
 			err = fmt.Errorf("")
@@ -431,11 +437,8 @@ func getRequiredParams() ([]meta.InnerParam, error) {
 */
 func isInParamWhitelist(param string) bool {
 	whiteList := []string{PROJECT_ID, X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
-	if util.IsContainParam(strings.ToLower(param), whiteList) {
-		return true
-	}
 
-	return false
+	return util.IsContainParam(strings.ToLower(param), whiteList)
 }
 
 func isJsonInput(inputParams []string) bool {
@@ -505,6 +508,32 @@ func getOutputFormat(cliContext *Context) string {
 	return "raw"
 }
 
+func transformMap(mapInterface map[interface{}]interface{}) map[string]interface{} {
+	if nil == mapInterface {
+		return nil
+	}
+
+	mapString := make(map[string]interface{})
+	for key, value := range mapInterface {
+		strKey := fmt.Sprintf("%v", key)
+		if next, ok := value.(map[interface{}]interface{}); ok {
+			value = transformMap(next)
+		} else if next, ok := value.([]interface{}); ok {
+			tmpValue := make([]interface{}, 1)
+			value = tmpValue
+			for index := 0; index < len(next); index++ {
+				if nextMap, ok := next[index].(map[interface{}]interface{}); ok {
+					tmpValue[index] = transformMap(nextMap)
+				}
+			}
+		}
+
+		mapString[strKey] = value
+	}
+
+	return mapString
+}
+
 /*
 获取API请求的模板body体， 部分API可能没有body体
 */
@@ -528,6 +557,10 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
 		if nil == err {
 			templateBody["body"] = body
 		}
+	} else if bodyMap, ok := apiDefinition.Request.Body.(map[string]interface{}); ok {
+		templateBody["body"] = bodyMap
+	} else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
+		templateBody["body"] = transformMap(bodyMap)
 	}
 
 	return templateBody, err
@@ -1372,15 +1405,11 @@ func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
 
 	err := cliContext.transformInputParams(inputParams)
 	if nil != err {
-		fmt.Println(err)
-		command.help()
 		return nil, err
 	}
 
 	err = cliContext.setProfile()
 	if nil != err {
-		fmt.Println(err)
-		command.help()
 		return nil, err
 	}
 
@@ -1425,6 +1454,7 @@ func processServiceCommand(serviceCmd []string) {
 	cliContext, err := NewCLIContext(&command, inputParams)
 	if nil != err {
 		fmt.Println(err)
+		command.help()
 		return
 	}
 

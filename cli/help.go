@@ -5,10 +5,7 @@ import (
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
-	"io/ioutil"
 	"net/http"
-	"os"
-	"sort"
 	"strings"
 	"time"
 )
@@ -64,48 +61,6 @@ func optionHelp() {
 	}
 }
 
-/*
-方便调试，从本地读取元数据
-*/
-func getServiceFromLocalMeta() []string {
-
-	dir := meta.GetTemplateMetaPath()
-	pathname, err := ioutil.ReadDir(dir)
-	if nil != err {
-		panic(err.Error())
-	}
-
-	var services []string
-	for _, filename := range pathname {
-		if filename.IsDir() {
-			services = append(services, filename.Name())
-		}
-	}
-
-	return services
-}
-
-/*
-版本发布后从打包到exe中的代码获取元数据
-*/
-func getServiceFromCode() []string {
-
-	children, err:= util.GetSubCommand("metaFile" + string(os.PathSeparator) + meta.TemplateMeta)
-	if nil != err {
-		panic(err.Error())
-	}
-
-	var services []string
-	sort.Strings(children)
-	for _, service := range children {
-		if !strings.Contains(service, ".") {
-			services = append(services, service)
-		}
-	}
-
-	return services
-}
-
 func serviceSupport() {
 	fmt.Println("Available Services:")
 	services, err := getAllService()
@@ -138,49 +93,12 @@ func SystemHelp() {
 	serviceSupport()
 }
 
-func getOperationFromLocalMeta(command string) (operation []string) {
-
-	dir := meta.GetTemplateMetaPath() + command
-	pathname, err := ioutil.ReadDir(dir)
-	if nil != err {
-		panic(err.Error())
-	}
-
-	for _, filename := range pathname {
-		if !filename.IsDir() && strings.HasSuffix(filename.Name(), ".yaml") {
-			strByte := string([]byte(filename.Name())[:len(filename.Name())-5])
-			operation = append(operation, strByte)
-		}
-	}
-
-	return
-}
-
-func getOperationFromCode(command string) (operation []string) {
-
-	dir := "metaFile" + string(os.PathSeparator) + meta.TemplateMeta + string(os.PathSeparator) + command
-	children, err:= util.GetSubCommand(dir)
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
-
-	sort.Strings(children)
-	for _, api := range children {
-		if strings.HasSuffix(api, ".yaml") {
-			operation = append(operation, api[:len(api)-5])
-		}
-	}
-
-	return
-}
-
 func getUsage(param *meta.InnerParam) string {
 	tmpArr := strings.Split(param.Usage, "\n")
 	/* 枚举值不为空的，则把所有的描述信息都打印出来；枚举值为空的，默认只打印第一句描述信息，防止描述信息太长，凌乱 */
-	if nil != param.EnumValue {
+	if 0 != len(param.EnumValue) {
 		var str string
-		for index := 0; index < len(tmpArr); index ++ {
+		for index := 0; index < len(tmpArr); index++ {
 			if 0 != index {
 				str += spaceStr + spaceStr
 			}
@@ -192,7 +110,7 @@ func getUsage(param *meta.InnerParam) string {
 
 	str := usageArr[0]
 	if string(OBJECT) == param.ParamType {
-        str += "。格式为=key1:value1,key2:value2,..."
+		str += "。格式为=key1:value1,key2:value2,..."
 	}
 
 	return str
@@ -210,15 +128,15 @@ func getRequired(param *meta.InnerParam) (paramValue string) {
 }
 
 func getRegionOrProjectUsage(key string) string {
-	return "。若之前在配置里添加过"+ key + ", 则这里可以不输入，也可以输入特定" + key + "; 若之前在配置中没有添加过的，这里必须输入。"
+	return "。若之前在配置里添加过" + key + ", 则这里可以不输入，也可以输入特定" + key + "; 若之前在配置中没有添加过的，这里必须输入。"
 }
 
 func isHiddenParam(name string) bool {
-	hiddenParams := []string {X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
+	hiddenParams := []string{X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
 	return util.IsContainParam(strings.ToLower(name), hiddenParams)
 }
 
-func AssociationService(service , input string) {
+func AssociationService(service, input string) {
 
 	operations, err := getServiceOperations(service)
 	if nil != err {
@@ -229,7 +147,7 @@ func AssociationService(service , input string) {
 	fmt.Println()
 
 	isValidInput := false
-	for index := 0 ; index < len(operations); index++ {
+	for index := 0; index < len(operations); index++ {
 		lowerOperation := strings.ToLower(operations[index])
 		if strings.Contains(lowerOperation, strings.ToLower(input)) {
 			fmt.Println(spaceStr + operations[index])
@@ -257,7 +175,7 @@ func (p ParamSlice) Swap(i, j int) {
 
 func (p ParamSlice) Less(i, j int) bool {
 	if p[i].Required && p[j].Required {
-       return p[i].ParamName < p[j].ParamName
+		return p[i].ParamName < p[j].ParamName
 	}
 
 	if p[i].Required {
@@ -279,88 +197,143 @@ func MetaCmdHelp() {
 	fmt.Println(config.DESCRIPTION + ":")
 	fmt.Println(config.SpaceStr + meta.MetaCommandDesc)
 	fmt.Println("Options:")
-	for index := 0; index < len(meta.MetaOption); index ++ {
+	for index := 0; index < len(meta.MetaOption); index++ {
 		fmt.Println(config.SpaceStr + meta.MetaOption[index])
 		fmt.Println(nextSpaceStr + meta.MetaOptionDesc[index])
 	}
 }
 
-func getServiceOperations(service string) ([]string, error) {
-	servicePath := meta.GetTemplateMetaPath() + service + string(os.PathSeparator)
-	fileName := servicePath + meta.ApiListFile
+func writeLocalCache(fileName string, fcType meta.CacheType, items []string) {
+	newCache := meta.NewFileCache(fcType, fileName)
+	operationList := meta.ItemList{}
+	operationList.UpdateTime = time.Now().Unix()
+	operationList.Items = items
+	newCache.SetCacheData(&operationList)
+	_ = newCache.UpdateTime()
+}
 
-	util.MakeDirIfNotExist(servicePath)
-	localOperations, isExpired, err := meta.GetServicesOrOperationsFromLocal(fileName)
-	if nil == err && !isExpired {
-		return localOperations, nil
+func getServiceOperations(service string) ([]string, error) {
+	fileName := meta.GetFullFileName(service, meta.ApiListFile)
+
+	fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
+	if nil == err && !fileCache.IsExpired() {
+		return fileCache.Data.(*meta.ItemList).Items, nil
 	}
 
-	remoteOperations, err := getOperationsFromRemote(fileName, service)
+	remoteOperations, err := getOperationsFromRemote(service)
 	if nil == err {
+		servicePath := meta.GetServicePath(service)
+		util.MakeDirIfNotExist(servicePath)
+		writeLocalCache(fileName, meta.FC_HELP, remoteOperations)
 		return remoteOperations, nil
 	}
 
-	if isExpired {
-		meta.UpdateExpiredTime(fileName, meta.FC_HELP)
-		return localOperations, nil
+	if nil != fileCache && fileCache.IsExpired() {
+		_ = fileCache.UpdateTime()
+		return fileCache.Data.(*meta.ItemList).Items, nil
 	}
 
 	return nil, err
 }
 
+func isGetDataFromRemoteSuccess(jsonMap map[string]interface{}) bool {
+	_, ok := jsonMap["status"].(string)
+	if !ok {
+		return false
+	}
 
-func getServicesFromRemote(fileName string) ([]string, error) {
+	return "success" == jsonMap["status"].(string)
+}
+
+func getServicesFromRemote() ([]string, error) {
 
 	response, err := http.Get(config.ServicesUrl)
 	if nil != err {
-		return nil, fmt.Errorf("get services from ["+config.ServicesUrl+"] failed, please access " + config.SupportUrl + " for more information")
+		return nil, fmt.Errorf("get services from [" + config.ServicesUrl + "] failed, please access " + config.SupportUrl + " for more information")
 	}
 
 	var services []string
-	var jsonMap = make(map[string]interface{})
+	var dataMap = make(map[string]interface{})
 	bodyByte, err := parseResponseBody(response)
 	if nil != err {
 		return nil, err
 	}
 
-	err = util.ConvertStrToMap(string(bodyByte), &jsonMap)
+	err = util.ConvertStrToMap(string(bodyByte), &dataMap)
 	if nil != err {
 		return nil, err
 	}
 
-	if resultArr, ok := jsonMap["result"].([]interface{}); ok {
-		for i := 0; i < len(resultArr); i++ {
-			if resultMap, ok := resultArr[i].(map[string]interface{}); ok {
-				services = parseServices(resultMap, services)
-			}
+	if !isGetDataFromRemoteSuccess(dataMap) {
+		return nil, fmt.Errorf("get data from remote failed")
+	}
+
+	resultArr, ok := dataMap["result"].([]interface{})
+	if !ok {
+		return nil, fmt.Errorf("there is no result")
+	}
+
+	for i := 0; i < len(resultArr); i++ {
+		if resultMap, ok := resultArr[i].(map[string]interface{}); ok {
+			services = parseServices(resultMap, services)
 		}
 	}
 
-	serviceList := meta.ItemList{}
-	serviceList.UpdateTime = time.Now().Unix()
-	serviceList.Items = services
-	meta.WriteLocalCache(fileName, serviceList)
 	return services, nil
 }
-
 
 func getAllService() ([]string, error) {
 	fileName := meta.GetMetadataPath() + meta.ServiceListFile
 
-	localServices, isExpired, err := meta.GetServicesOrOperationsFromLocal(fileName)
-	if nil == err && !isExpired {
-		return localServices, nil
+	fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
+	if nil == err && !fileCache.IsExpired() {
+		return fileCache.Data.(*meta.ItemList).Items, nil
 	}
 
-	remoteServices, err := getServicesFromRemote(fileName)
+	remoteServices, err := getServicesFromRemote()
 	if nil == err {
+		writeLocalCache(fileName, meta.FC_HELP, remoteServices)
 		return remoteServices, nil
 	}
 
-	if isExpired {
-		meta.UpdateExpiredTime(fileName, meta.FC_HELP)
-		return localServices, nil
+	if nil != fileCache && fileCache.IsExpired() {
+		_ = fileCache.UpdateTime()
+		return fileCache.Data.(*meta.ItemList).Items, nil
 	}
 
 	return nil, err
+}
+
+func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefinition, error) {
+	response, err := http.Get(config.ApiUrl + "?productshort=" + service + "&apiname=" + operation)
+	if nil != err {
+		return nil, err
+	}
+
+	bodyByte, err := parseResponseBody(response)
+	if nil != err {
+		return nil, err
+	}
+
+	var dataMap = make(map[string]interface{})
+	err = util.ConvertStrToMap(string(bodyByte), &dataMap)
+	if nil != err {
+		return nil, err
+	}
+
+	if !isGetDataFromRemoteSuccess(dataMap) {
+		return nil, fmt.Errorf("get data from remote failed")
+	}
+
+	resultMap, ok := dataMap["result"].(map[string]interface{})
+	if !ok {
+		return nil, fmt.Errorf("result not exist")
+	}
+
+	apiDef, err := parseAndReturnApiDefinition(resultMap)
+	if nil != err {
+		return nil, err
+	}
+
+	return apiDef, nil
 }

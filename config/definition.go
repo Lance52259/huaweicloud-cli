@@ -36,8 +36,9 @@ var (
 	ApiExporlerDomain    = "https://apiexplorer.developer.huaweicloud.com/"
 	ApiExporlerVersion   = "v1"
 	ServicesUrl          = ApiExporlerDomain + ApiExporlerVersion + "/product"
-	ApisUrl              = ApiExporlerDomain + ApiExporlerVersion + "/apis"
+	ApiListUrl           = ApiExporlerDomain + ApiExporlerVersion + "/apis"
 	EndPointsUrl         = ApiExporlerDomain + ApiExporlerVersion + "/endpoint"
+	ApiUrl               = "https://apiexplorer.developer.huaweicloud.com/v2/api"
 	SupportUrl           = "https://support.huaweicloud.com/cli/"
 	CurrentProfile       = Profile{}
 	ConfigureCmd         = []string{INIT, SET, LIST, SHOW, DELETE}

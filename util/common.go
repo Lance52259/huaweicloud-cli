@@ -33,12 +33,11 @@ func IsMacOS() bool {
 	return runtime.GOOS == "darwin"
 }
 
-
 func ReadTemplate(fileName string) ([]byte, error) {
 	return resource.ReadYaml("metaFile" + string(os.PathSeparator) + fileName)
 }
 
-func GetSubCommand(dir string) ([]string, error){
+func GetSubCommand(dir string) ([]string, error) {
 	return resource.GetChildMember(dir)
 }
 
@@ -153,7 +152,7 @@ func CopyValidObjItem(value interface{}) interface{} {
 	return value
 }
 
-func isDigit(char byte) bool{
+func isDigit(char byte) bool {
 	if (char <= '9') && (char >= '0') {
 		return true
 	}
@@ -191,7 +190,7 @@ func PrintPrettyJson(input string) {
 /*
 obs response is xml, need to convert to json
 */
-func ConvertXMLtoJson(xmlStr string) (string, error){
+func ConvertXMLtoJson(xmlStr string) (string, error) {
 
 	xml := strings.NewReader(xmlStr)
 	jsonStr, err := x2j.Convert(xml)
@@ -228,7 +227,7 @@ func IsHelp(commandStr []string) bool {
 	return false
 }
 
-func GetChineseWordCount(str string) int{
+func GetChineseWordCount(str string) int {
 	var count int
 	for _, v := range str {
 		if unicode.Is(unicode.Han, v) {

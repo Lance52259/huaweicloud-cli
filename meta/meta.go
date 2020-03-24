@@ -53,10 +53,18 @@ func SetDefaultPath() {
 		SetCustomMetaPath(GetMetadataPath() + CustomMeta + "\\")
 	} else {
 		SetRootPath(util.GetHomePath() + "/.hcloud/")
-		SetMetadataPath(GetRootPath() + MetaDataName + "/" )
+		SetMetadataPath(GetRootPath() + MetaDataName + "/")
 		SetTemplateMetaPath(GetMetadataPath() + TemplateMeta + "/")
 		SetCustomMetaPath(GetMetadataPath() + CustomMeta + "/")
 	}
+}
+
+func GetServicePath(service string) string {
+	return GetTemplateMetaPath() + service + string(os.PathSeparator)
+}
+
+func GetFullFileName(service string, file string) string {
+	return GetServicePath(service) + file
 }
 
 func removeTemplate() {
@@ -74,7 +82,7 @@ func removeTemplate() {
 			continue
 		}
 
-		apiPath := GetTemplateMetaPath() + serviceDir.Name() + string(os.PathSeparator)
+		apiPath := GetServicePath(serviceDir.Name())
 		for _, apiFile := range servicePath {
 			if !apiFile.IsDir() && strings.HasSuffix(apiFile.Name(), ".yaml") {
 				_ = os.Remove(apiPath + apiFile.Name())

@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"gopkg.in/yaml.v2"
 	"hwcloudcli/util"
-	"os"
 	"time"
 )
 
@@ -27,9 +26,9 @@ type FileCache struct {
 }
 
 func NewFileCache(fcType CacheType, filename string) *FileCache {
-	return &FileCache {
-		FcType:        fcType,
-		filename     : filename,
+	return &FileCache{
+		FcType:   fcType,
+		filename: filename,
 	}
 }
 
@@ -125,15 +124,15 @@ func (fc *FileCache) UpdateTime() error {
 func (fc *FileCache) IsExpired() bool {
 
 	if FC_HELP == fc.FcType {
-		if fc.expireTime + HelpInfoListExpireTime > time.Now().Unix() {
+		if fc.expireTime+HelpInfoListExpireTime > time.Now().Unix() {
 			return false
 		}
 	} else if FC_API == fc.FcType {
-		if fc.expireTime + TemplateExpireTime > time.Now().Unix() {
+		if fc.expireTime+TemplateExpireTime > time.Now().Unix() {
 			return false
 		}
 	} else if FC_HOST == fc.FcType {
-		if fc.expireTime + EndpointExpireTime > time.Now().Unix() {
+		if fc.expireTime+EndpointExpireTime > time.Now().Unix() {
 			return false
 		}
 	} else {
@@ -143,18 +142,15 @@ func (fc *FileCache) IsExpired() bool {
 	return true
 }
 
-func (fc *FileCache) SetCacheData(data interface{}) bool {
+func (fc *FileCache) SetCacheData(data interface{}) {
 
 	fc.Data = data
 	fc.LoadFlag = true
-
-	return true
 }
-
 
 func GetEndpointCache(service string) (*FileCache, error) {
 
-	endpointPath := GetTemplateMetaPath() + service + string(os.PathSeparator) + EndpointFile
+	endpointPath := GetFullFileName(service, EndpointFile)
 	endpointCache := NewFileCache(FC_HOST, endpointPath)
 	err := endpointCache.load()
 	if nil != err {
@@ -164,69 +160,13 @@ func GetEndpointCache(service string) (*FileCache, error) {
 	return endpointCache, nil
 }
 
-func GetTemplateCache(service, operation string) (*FileCache, error) {
+func GetTemplateCache(templatePath string, fcType CacheType) (*FileCache, error) {
 
-	templatePath := GetTemplateMetaPath() + service + string(os.PathSeparator) + operation + ".yaml"
-	templateCache := NewFileCache(FC_API, templatePath)
+	templateCache := NewFileCache(fcType, templatePath)
 	err := templateCache.load()
 	if nil != err {
 		return nil, err
 	}
 
 	return templateCache, nil
-}
-
-func GetServicesOrOperationsFromLocal(fileName string) (services []string, isExpired bool, err error) {
-	isExpired = false
-	fc := &FileCache {
-		FcType : FC_HELP,
-		filename: fileName,
-	}
-
-	err = fc.load()
-	if nil != err {
-		return
-	}
-
-	if itemList, ok := fc.Data.(*ItemList); ok {
-		services = itemList.Items
-	}
-
-	isExpired = fc.IsExpired()
-
-	return
-}
-
-func UpdateExpiredTime(fileName string, fileType CacheType) {
-
-	fc := &FileCache {
-		FcType : fileType,
-		filename: fileName,
-	}
-
-	err := fc.load()
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
-
-	err = fc.UpdateTime()
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
-}
-
-func WriteLocalCache(fileName string, item ItemList) {
-	dataByte, err := json.MarshalIndent(&item, "", "\t")
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
-
-	err = util.WriteFileWithLock(fileName, dataByte)
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
 }

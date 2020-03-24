@@ -61,8 +61,8 @@ func TestLoadEndpointCache(t *testing.T) {
 		Service:        "iam",
 		SupportGlobal:  true,
 		GlobalEndPoint: "iam.myhuaweicloud.com",
-		EndPoint:       endPointInfo{
-			Normal:  normalEndpoint{
+		EndPoint: endPointInfo{
+			Normal: normalEndpoint{
 				Region:   []string{"cn-northeast-1"},
 				Endpoint: "myhuaweicloud.com",
 			},
@@ -74,7 +74,7 @@ func TestLoadEndpointCache(t *testing.T) {
 				},
 			},
 		},
-		UpdateTime:     0,
+		UpdateTime: 0,
 	}
 
 	hostBytes, err := json.MarshalIndent(iamHost, "", "\t")
@@ -116,16 +116,13 @@ func TestGetEndpointCache(t *testing.T) {
 func TestGetTemplateCache(t *testing.T) {
 
 	SetDefaultPath()
-	_, err := GetTemplateCache("ecs", "CreateServers")
+	apiFile := GetFullFileName("ecs", "CreateServers" + ".yaml")
+	_, err := GetTemplateCache(apiFile, FC_API)
 	assert.NotNil(t, err)
-}
 
-func TestGetServicesOrOperationsFromLocal(t *testing.T) {
-	SetDefaultPath()
-	fileName := GetTemplateMetaPath() + "ecs" + string(os.PathSeparator) + "apis.json"
+	fileName := GetFullFileName("ecs",  "apis.json")
 
-	result, isExpired, err := GetServicesOrOperationsFromLocal(fileName)
+	fileCache, err := GetTemplateCache(fileName, FC_HELP)
 	assert.NotNil(t, err)
-	assert.Nil(t, result)
-	assert.False(t, isExpired)
+	assert.Nil(t, fileCache)
 }
