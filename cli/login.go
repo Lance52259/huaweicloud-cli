@@ -19,7 +19,7 @@ func isContainProject(command []string) bool {
 	inputSlice := command[2:]
 
 	for index := 0; index < len(inputSlice); index++ {
-		project := config.ParamPrefix + PROJECT_ID + "="
+		project := config.ParamPrefix + config.PROJECT_ID + "="
 		if strings.Contains(inputSlice[index], project) {
 			return true
 		}

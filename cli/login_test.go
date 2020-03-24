@@ -9,7 +9,7 @@ import (
 )
 
 func TestIsContainProject(t *testing.T) {
-     cmd := []string {"hcloud", "login", "--project_id=xxx"}
+     cmd := []string {"hcloud", "login", "--project-id=xxx"}
      result := isContainProject(cmd)
      assert.Equal(t, true, result)
 
