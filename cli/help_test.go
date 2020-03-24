@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
 	"sort"
@@ -108,7 +107,7 @@ func TestGetServiceOperations(t *testing.T) {
 	assert.Nil(t, err)
 }
 
-func Test_getApiDetailFromRemote(t *testing.T) {
+func TestGetApiDetailFromRemote(t *testing.T) {
 	meta.SetDefaultPath()
 	services, err := getAllService()
 	assert.NotNil(t, services)
@@ -121,25 +120,8 @@ func Test_getApiDetailFromRemote(t *testing.T) {
 
 		for ii := 0; ii < len(operations); ii++ {
 			apiDef, err := getProductTemplate(services[index], operations[ii])
-			fmt.Println(services[index], operations[ii])
-			if nil != err {
-				fmt.Println(err)
-				return
-			}
 			assert.NotNil(t, apiDef)
 			assert.Nil(t, err)
 		}
 	}
-}
-
-func TestGetApiDetailFromRemote(t *testing.T) {
-	meta.SetDefaultPath()
-	service := "roma"
-	operation := "VerifyingAnApp"
-
-	apiDef, err := getProductTemplate(service, operation)
-	fmt.Println(service, operation)
-	assert.NotNil(t, apiDef)
-	assert.Nil(t, err)
-
 }

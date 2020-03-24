@@ -17,12 +17,12 @@ type Configuration struct {
 	Profiles       []Profile `json:"profiles"`
 }
 
-func CreateConfiguration() Configuration {
+func CreateConfiguration(profileName string) Configuration {
 	return Configuration{
 		CryptKey:       util.GenerateCryptKey(),
-		CurrentProfile: DefaultProfile,
+		CurrentProfile: profileName,
 		Profiles: []Profile{
-			CreateProfile(DefaultProfile),
+			CreateProfile(profileName),
 		},
 	}
 }
@@ -115,13 +115,13 @@ func saveConfiguration(configuration Configuration) (err error) {
 	return nil
 }
 
-func LoadConfiguration() (Configuration, error) {
+func LoadConfiguration(profileName string) (Configuration, error) {
 	var configuration Configuration
 
 	configPath := meta.GetRootPath() + configFile
 	if _, err := os.Stat(configPath); os.IsNotExist(err) {
 
-		configuration = CreateConfiguration()
+		configuration = CreateConfiguration(profileName)
 		err := saveConfiguration(configuration)
 		if err != nil {
 			return configuration, fmt.Errorf("save failed %v", err)
@@ -132,7 +132,7 @@ func LoadConfiguration() (Configuration, error) {
 
 	configBytes, err := ioutil.ReadFile(configPath)
 	if err != nil {
-		return CreateConfiguration(), fmt.Errorf("reading config %s", configPath)
+		return configuration, fmt.Errorf("reading config %s", configPath)
 	}
 
 	err = json.Unmarshal(configBytes, &configuration)
@@ -220,7 +220,7 @@ func CheckConfigureParam(paramMap map[string]string, operation string) error {
 }
 
 func NormalInit(paramMap map[string]string) {
-	configuration, err := LoadConfiguration()
+	configuration, err := LoadConfiguration(DefaultProfile)
 	if nil != err {
 		fmt.Println(err)
 		return
@@ -384,7 +384,7 @@ func getInitParam(profile Profile, paramMap map[string]string, key string) error
 }
 
 func InteractiveInitConfig() {
-	configuration, err := LoadConfiguration()
+	configuration, err := LoadConfiguration(DefaultProfile)
 	if nil != err {
 		fmt.Println(err)
 		return
@@ -539,7 +539,7 @@ func setValue(paramMap map[string]string, profile *Profile) error {
 }
 
 func hasModifiedParam(paramMap map[string]string) bool {
-	param := [] string{ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}
+	param := []string{ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}
 	for index := 0; index < len(param); index++ {
 		key := param[index]
 		if 0 != len(paramMap[key]) {
@@ -590,14 +590,15 @@ func setProfileValue(paramMap map[string]string, profile *Profile, isProfileExis
 }
 
 func modifyConfiguration(paramMap map[string]string, operation string) error {
-	configuration, err := LoadConfiguration()
+	if NullString == paramMap[PROFILE] {
+		paramMap[PROFILE] = DefaultProfile
+	}
+
+	configuration, err := LoadConfiguration(paramMap[PROFILE])
 	if nil != err {
 		return err
 	}
 
-	if NullString == paramMap[PROFILE] {
-		paramMap[PROFILE] = configuration.CurrentProfile
-	}
 	profile, isProfileExist := configuration.getProfile(paramMap[PROFILE])
 	if !isProfileExist {
 		profile.ProfileName = paramMap[PROFILE]

@@ -108,11 +108,11 @@ func TestCheckServiceCommand(t *testing.T) {
 
 	serviceCmd = []string{"hcloud", "ecs", "--help"}
 	err = checkServiceCommand(serviceCmd)
-	assert.NotNil(t, err)
+	assert.Nil(t, err)
 
 	serviceCmd = []string{"hcloud", "ecs", "BindServerVirtualIp"}
 	err = checkServiceCommand(serviceCmd)
-	assert.NotNil(t, err)
+	assert.Nil(t, err)
 
 	serviceCmd = []string{"hcloud", "ecs", "--output=json"}
 	err = checkServiceCommand(serviceCmd)
@@ -515,7 +515,7 @@ func TestDoConfigureCmd(t *testing.T) {
 	profile, err := getCurrentProfile(nil)
 	assert.Nil(t, err)
 
-	conf, err := config.LoadConfiguration()
+	conf, err := config.LoadConfiguration("test")
 	assert.Nil(t, err)
 
 	targetProfile.SetConfiguration(&conf)

@@ -8,17 +8,16 @@ import (
 
 func TestCreateConfiguration(t *testing.T) {
 	profileName := "default"
-	configuration := Configuration {
+	configuration := Configuration{
 		CurrentProfile: profileName,
-		Profiles:      []Profile {
+		Profiles: []Profile{
 			CreateProfile(profileName),
 		},
 	}
 
-	config := CreateConfiguration()
+	config := CreateConfiguration(profileName)
 	configuration.CryptKey = config.CryptKey
 	assert.Equal(t, config, configuration)
-
 
 	deleteConfiguration()
 }
@@ -32,13 +31,13 @@ func TestGetConfiguration(t *testing.T) {
 func TestConfiguration_getProfile(t *testing.T) {
 	profileName := "default"
 
-	defaultProfile := Profile {
-		ProfileName:     profileName,
+	defaultProfile := Profile{
+		ProfileName: profileName,
 	}
 
 	configuration := &Configuration{
 		CurrentProfile: profileName,
-		Profiles:      []Profile {
+		Profiles: []Profile{
 			defaultProfile,
 		},
 	}
@@ -50,7 +49,7 @@ func TestConfiguration_getProfile(t *testing.T) {
 
 	p, bool = configuration.getProfile("test")
 	assert.False(t, bool)
-	assert.Equal(t, p, Profile{config:configuration})
+	assert.Equal(t, p, Profile{config: configuration})
 }
 
 func getProfileAndParamMap(profileName string, accessKey string, secretKey string) (Profile, map[string]string) {
@@ -59,7 +58,7 @@ func getProfileAndParamMap(profileName string, accessKey string, secretKey strin
 	paramMap["access-key"] = accessKey
 	paramMap["secret-key"] = secretKey
 
-	p := Profile {
+	p := Profile{
 		ProfileName:     profileName,
 		AuthMode:        "AKSK",
 		AccessKeyId:     accessKey,
@@ -79,9 +78,9 @@ func getProfileWithParam(profileName string, accessKey string, secretKey string)
 }
 
 func getConfigurationWithProfile(profileName string, p Profile) Configuration {
-	return Configuration {
+	return Configuration{
 		CurrentProfile: profileName,
-		Profiles:      []Profile {
+		Profiles: []Profile{
 			p,
 		},
 	}
@@ -93,7 +92,6 @@ func TestNormalInit(t *testing.T) {
 	secretKey := "2"
 	p, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
 	configuration := getConfigurationWithProfile(profileName, p)
-
 
 	/* 初始化一个含有default profile的configuration */
 	NormalInit(paramMap)
@@ -112,7 +110,6 @@ func TestNormalInit(t *testing.T) {
 	assert.True(t, bool)
 	pf.SetConfiguration(nil)
 	assert.Equal(t, p, pf)
-
 
 	deleteConfiguration()
 }
@@ -137,13 +134,12 @@ func TestSet(t *testing.T) {
 	configuration.modifyProfile(p)
 	assert.Equal(t, configuration, config)
 
-
 	/* 新增一个test profile */
 	profileName = "test"
 	testProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
-	configuration = Configuration {
+	configuration = Configuration{
 		CurrentProfile: "test",
-		Profiles:      []Profile {
+		Profiles: []Profile{
 			p,
 			testProfile,
 		},
@@ -161,7 +157,6 @@ func TestSet(t *testing.T) {
 	configuration.modifyProfile(testProfile)
 	assert.Equal(t, configuration, config)
 
-
 	deleteConfiguration()
 }
 
@@ -173,7 +168,6 @@ func TestDelete(t *testing.T) {
 	defaultProfile.Region = "cn-north-1"
 	defaultProfile.Language = "cn"
 
-
 	/* 创建只有一个default profile的configuration，然后删除default profile,再判断configuration是否删除 */
 	err := Set(paramMap)
 	assert.Equal(t, err, nil)
@@ -184,7 +178,6 @@ func TestDelete(t *testing.T) {
 	assert.NotNilf(t, err, "error message %s", err)
 	assert.Equal(t, config, Configuration{})
 
-
 	/* 创建一个包含default profile的configuration, 然后新增一个test profile, 删除default profile，判断configuration是否存在test profile,并且CurrentProfile修改为test */
 	err = Set(paramMap)
 	assert.Equal(t, err, nil)
@@ -194,9 +187,9 @@ func TestDelete(t *testing.T) {
 	Delete(deleteMap)
 	config, err = getConfiguration()
 	assert.Equal(t, err, nil)
-	configuration := Configuration {
+	configuration := Configuration{
 		CurrentProfile: "test",
-		Profiles:      []Profile {
+		Profiles: []Profile{
 			testProfile,
 		},
 	}
@@ -221,36 +214,36 @@ func TestPrintVersion(t *testing.T) {
 	PrintVersion(inputCommandStr)
 }
 
-func TestGetCurrentProfile(t *testing.T){
-	p :=GetCurrentProfile()
+func TestGetCurrentProfile(t *testing.T) {
+	p := GetCurrentProfile()
 	assert.NotNil(t, p)
 }
 
 func TestCheckOldAksk(t *testing.T) {
 	paramMap := make(map[string]string)
-	configuration := Configuration {
+	configuration := Configuration{
 		CryptKey: util.GenerateCryptKey(),
 	}
 
-	p := Profile {
+	p := Profile{
 		config: &configuration,
 	}
 
-    err := checkOldAksk(paramMap, &p)
-    assert.Nil(t, err)
+	err := checkOldAksk(paramMap, &p)
+	assert.Nil(t, err)
 
-    p.SetEncryptSecretAccessKey("1")
-    p.SetEncryptSecretAccessKey("2")
-    paramMap["access-key"] = "1"
-    paramMap["secret-key"] = "2"
+	p.SetEncryptSecretAccessKey("1")
+	p.SetEncryptSecretAccessKey("2")
+	paramMap["access-key"] = "1"
+	paramMap["secret-key"] = "2"
 
 	err = checkOldAksk(paramMap, &p)
 	assert.Nil(t, err)
 }
 
 func TestGetConfigureParamUsage(t *testing.T) {
-	params := []string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}
-	expect := []string {"profile name", "access key", "secrete key", "project id", "region id", "output format", "authentication mode", STSTOKEN, X_AUTH_TOKEN}
+	params := []string{PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}
+	expect := []string{"profile name", "access key", "secrete key", "project id", "region id", "output format", "authentication mode", STSTOKEN, X_AUTH_TOKEN}
 	for index := 0; index < len(params); index++ {
 		result := getConfigureParamUsage(params[index])
 		assert.Equal(t, expect[index], result)
@@ -262,24 +255,24 @@ func TestCheckConfigureParam(t *testing.T) {
 	operation := "show"
 	paramMap["profile"] = "test"
 
-    err := CheckConfigureParam(paramMap, operation)
-    assert.Nil(t, err)
+	err := CheckConfigureParam(paramMap, operation)
+	assert.Nil(t, err)
 
-    paramMap["region"] = "xxx"
-    err = CheckConfigureParam(paramMap, operation)
-    assert.NotNil(t, err)
+	paramMap["region"] = "xxx"
+	err = CheckConfigureParam(paramMap, operation)
+	assert.NotNil(t, err)
 }
 
 func TestGetAndPrintDefaultValue(t *testing.T) {
 	output := "raw"
 	region := "cn-south-1"
 	configuration := Configuration{CryptKey: util.GenerateCryptKey()}
-	p := Profile{OutputFormat:output, Region:region, config:&configuration}
+	p := Profile{OutputFormat: output, Region: region, config: &configuration}
 	p.SetEncryptAccessKeyId("1")
 	p.SetEncryptSecretAccessKey("2")
 	p.SetProject("1")
-	params := []string {ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, "test"}
-	expect := []string {"1", "2", "1", region, output, ""}
+	params := []string{ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, "test"}
+	expect := []string{"1", "2", "1", region, output, ""}
 
 	for index := 0; index < len(params); index++ {
 		result := getAndPrintDefaultValue(p, params[index])
