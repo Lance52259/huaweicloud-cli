@@ -115,13 +115,13 @@ func saveConfiguration(configuration Configuration) (err error) {
 	return nil
 }
 
-func LoadConfiguration(profileName string) (Configuration, error) {
+func LoadConfiguration(defaultProfile string) (Configuration, error) {
 	var configuration Configuration
 
 	configPath := meta.GetRootPath() + configFile
 	if _, err := os.Stat(configPath); os.IsNotExist(err) {
 
-		configuration = CreateConfiguration(profileName)
+		configuration = CreateConfiguration(defaultProfile)
 		err := saveConfiguration(configuration)
 		if err != nil {
 			return configuration, fmt.Errorf("save failed %v", err)
@@ -590,15 +590,19 @@ func setProfileValue(paramMap map[string]string, profile *Profile, isProfileExis
 }
 
 func modifyConfiguration(paramMap map[string]string, operation string) error {
-	if NullString == paramMap[PROFILE] {
-		paramMap[PROFILE] = DefaultProfile
+	defaultProfile := DefaultProfile
+	if NullString != paramMap[PROFILE] {
+		defaultProfile = paramMap[PROFILE]
 	}
 
-	configuration, err := LoadConfiguration(paramMap[PROFILE])
+	configuration, err := LoadConfiguration(defaultProfile)
 	if nil != err {
 		return err
 	}
 
+	if NullString == paramMap[PROFILE] {
+		paramMap[PROFILE] = configuration.CurrentProfile
+	}
 	profile, isProfileExist := configuration.getProfile(paramMap[PROFILE])
 	if !isProfileExist {
 		profile.ProfileName = paramMap[PROFILE]
