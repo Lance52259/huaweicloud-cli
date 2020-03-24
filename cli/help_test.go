@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"hwcloudcli/meta"
 	"sort"
@@ -96,13 +97,49 @@ func TestAssociationServiceIsValidInput(t *testing.T) {
 
 func TestGetAllService(t *testing.T) {
 	services, err := getAllService()
-	assert.Nil(t, services)
-	assert.NotNil(t, err)
+	assert.NotNil(t, services)
+	assert.Nil(t, err)
 }
 
 func TestGetServiceOperations(t *testing.T) {
 	service := "ECS"
 	result, err := getServiceOperations(service)
-	assert.Nil(t, result)
-	assert.NotNil(t, err)
+	assert.NotNil(t, result)
+	assert.Nil(t, err)
+}
+
+func Test_getApiDetailFromRemote(t *testing.T) {
+	meta.SetDefaultPath()
+	services, err := getAllService()
+	assert.NotNil(t, services)
+	assert.Nil(t, err)
+
+	for index := 0; index < len(services); index++ {
+		operations, err := getServiceOperations(services[index])
+		assert.NotNil(t, operations)
+		assert.Nil(t, err)
+
+		for ii := 0; ii < len(operations); ii++ {
+			apiDef, err := getProductTemplate(services[index], operations[ii])
+			fmt.Println(services[index], operations[ii])
+			if nil != err {
+				fmt.Println(err)
+				return
+			}
+			assert.NotNil(t, apiDef)
+			assert.Nil(t, err)
+		}
+	}
+}
+
+func TestGetApiDetailFromRemote(t *testing.T) {
+	meta.SetDefaultPath()
+	service := "roma"
+	operation := "VerifyingAnApp"
+
+	apiDef, err := getProductTemplate(service, operation)
+	fmt.Println(service, operation)
+	assert.NotNil(t, apiDef)
+	assert.Nil(t, err)
+
 }
