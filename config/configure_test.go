@@ -249,8 +249,8 @@ func TestCheckOldAksk(t *testing.T) {
 }
 
 func TestGetConfigureParamUsage(t *testing.T) {
-	params := []string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}
-	expect := []string {"profile name", "access key", "secrete key", "project id", "region id", "output format", "authentication mode", STSTOKEN, X_AUTH_TOKEN}
+	params := []string {PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN}
+	expect := []string {"profile name", "access key", "secrete key", "project id", "region id", "output format", "authentication mode", SECURITY_TOKEN, X_AUTH_TOKEN}
 	for index := 0; index < len(params); index++ {
 		result := getConfigureParamUsage(params[index])
 		assert.Equal(t, expect[index], result)
@@ -277,8 +277,8 @@ func TestGetAndPrintDefaultValue(t *testing.T) {
 	p := Profile{OutputFormat:output, Region:region, config:&configuration}
 	p.SetEncryptAccessKeyId("1")
 	p.SetEncryptSecretAccessKey("2")
-	p.SetProject("1")
-	params := []string {ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, "test"}
+	p.SetProjectId("1")
+	params := []string {ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, "test"}
 	expect := []string {"1", "2", "1", region, output, ""}
 
 	for index := 0; index < len(params); index++ {

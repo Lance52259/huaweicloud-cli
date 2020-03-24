@@ -2,7 +2,6 @@ package cli
 
 import (
 	"github.com/stretchr/testify/assert"
-	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"net/http"
 	"sort"
@@ -10,7 +9,7 @@ import (
 )
 
 func TestIsContainProject(t *testing.T) {
-     cmd := []string {"hcloud", "login", "--project=xxx"}
+     cmd := []string {"hcloud", "login", "--project_id=xxx"}
      result := isContainProject(cmd)
      assert.Equal(t, true, result)
 
@@ -51,7 +50,7 @@ func TestBuildUserAuthMap(t *testing.T) {
 	expectParamMap["domain"] = "auth.identity.password.user.domain.name"
 	expectParamMap[SCOPE_DOMAIN] = "auth.scope.domain.name"
 	expectParamMap["region"] = "region"
-	expectParamMap[config.PROJECT] = "auth.scope.project.id"
+	expectParamMap[PROJECT_ID] = "auth.scope.project.id"
 
 	targetParamMap := make(map[string]string)
 	buildUserAuthMap(targetParamMap)

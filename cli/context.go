@@ -209,13 +209,13 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
 	}
 
 	/* find profile */
-	if strings.Contains(cliRequest.Path, "{{project_id}}") && (0 == len(templateCtx[PROJECT_ID])) {
-		project = getValueFromOptions(config.PROJECT, ctx.options)
+	if strings.Contains(cliRequest.Path, "{{project_id}}") && (0 == len(templateCtx["project_id"])) {
+		project = getValueFromOptions(config.PROJECT_ID, ctx.options)
 		if 0 != len(project) {
-			templateCtx[PROJECT_ID] = project
+			templateCtx["project_id"] = project
 		} else {
-			project = ctx.profile.GetProject()
-			templateCtx[PROJECT_ID] = project
+			project = ctx.profile.GetProjectId()
+			templateCtx["project_id"] = project
 			if 0 == len(project) {
 				return fmt.Errorf("invalid project_id")
 			}
