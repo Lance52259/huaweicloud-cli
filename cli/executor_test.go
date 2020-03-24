@@ -515,7 +515,7 @@ func TestDoConfigureCmd(t *testing.T) {
 	profile, err := getCurrentProfile(nil)
 	assert.Nil(t, err)
 
-	conf, err := config.LoadConfiguration("test")
+	conf, err := config.LoadConfiguration()
 	assert.Nil(t, err)
 
 	targetProfile.SetConfiguration(&conf)

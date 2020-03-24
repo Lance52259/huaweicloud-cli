@@ -115,13 +115,13 @@ func saveConfiguration(configuration Configuration) (err error) {
 	return nil
 }
 
-func LoadConfiguration(defaultProfile string) (Configuration, error) {
+func LoadConfiguration() (Configuration, error) {
 	var configuration Configuration
 
 	configPath := meta.GetRootPath() + configFile
 	if _, err := os.Stat(configPath); os.IsNotExist(err) {
 
-		configuration = CreateConfiguration(defaultProfile)
+		configuration = CreateConfiguration(DefaultProfile)
 		err := saveConfiguration(configuration)
 		if err != nil {
 			return configuration, fmt.Errorf("save failed %v", err)
@@ -220,7 +220,7 @@ func CheckConfigureParam(paramMap map[string]string, operation string) error {
 }
 
 func NormalInit(paramMap map[string]string) {
-	configuration, err := LoadConfiguration(DefaultProfile)
+	configuration, err := LoadConfiguration()
 	if nil != err {
 		fmt.Println(err)
 		return
@@ -384,7 +384,7 @@ func getInitParam(profile Profile, paramMap map[string]string, key string) error
 }
 
 func InteractiveInitConfig() {
-	configuration, err := LoadConfiguration(DefaultProfile)
+	configuration, err := LoadConfiguration()
 	if nil != err {
 		fmt.Println(err)
 		return
@@ -590,12 +590,19 @@ func setProfileValue(paramMap map[string]string, profile *Profile, isProfileExis
 }
 
 func modifyConfiguration(paramMap map[string]string, operation string) error {
-	defaultProfile := DefaultProfile
-	if NullString != paramMap[PROFILE] {
-		defaultProfile = paramMap[PROFILE]
+	configPath := meta.GetRootPath() + configFile
+	if _, err := os.Stat(configPath); os.IsNotExist(err) {
+		defaultProfile := DefaultProfile
+		if NullString != paramMap[PROFILE] {
+			defaultProfile = paramMap[PROFILE]
+		}
+		configuration := CreateConfiguration(defaultProfile)
+		err := saveConfiguration(configuration)
+		if err != nil {
+			return fmt.Errorf("save failed %v", err)
+		}
 	}
-
-	configuration, err := LoadConfiguration(defaultProfile)
+	configuration, err := getConfiguration()
 	if nil != err {
 		return err
 	}
@@ -607,12 +614,12 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
 	if !isProfileExist {
 		profile.ProfileName = paramMap[PROFILE]
 	}
+
 	if err := setProfileValue(paramMap, &profile, isProfileExist, operation); nil != err {
 		fmt.Println(err)
 		OperationHelp(SET)
 		return err
 	}
-
 	configuration.modifyProfile(profile)
 	configuration.CurrentProfile = profile.ProfileName
 	err = saveConfiguration(configuration)
