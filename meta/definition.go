@@ -119,6 +119,7 @@ const (
 	ServiceListFile        = "services.json"
 	ApiListFile            = "apis.json"
 	EndpointFile           = "endpoint.json"
+	MaxRegionNum           = 50 /* max region num  is 11 now */
 )
 
 type AuthMode string

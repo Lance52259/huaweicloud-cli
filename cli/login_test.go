@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"sort"
 	"testing"
+	"hwcloudcli/config"
 )
 
 func TestIsContainProject(t *testing.T) {
@@ -50,7 +51,7 @@ func TestBuildUserAuthMap(t *testing.T) {
 	expectParamMap["domain"] = "auth.identity.password.user.domain.name"
 	expectParamMap[SCOPE_DOMAIN] = "auth.scope.domain.name"
 	expectParamMap["region"] = "region"
-	expectParamMap[PROJECT_ID] = "auth.scope.project.id"
+	expectParamMap[config.PROJECT_ID] = "auth.scope.project.id"
 
 	targetParamMap := make(map[string]string)
 	buildUserAuthMap(targetParamMap)

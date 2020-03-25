@@ -39,7 +39,7 @@ func buildUserAuthMap(paramMap map[string]string) {
 	paramMap[DOMAIN_NAME] = "auth.identity.password.user.domain.name"
 	paramMap[SCOPE_DOMAIN] = "auth.scope.domain.name"
 	paramMap[config.REGION] = config.REGION
-	paramMap[PROJECT_ID] = "auth.scope.project.id"
+	paramMap[config.PROJECT_ID] = "auth.scope.project.id"
 }
 
 func isDomainToken(isProject bool, key string, paramMap map[string]string) bool {

@@ -150,7 +150,10 @@ func TestGetEndPoint(t *testing.T) {
 
 func TestTryGetServiceEndpoint(t *testing.T) {
 
+	meta.SetDefaultPath()
 	service := "ecs"
+	region := "br-iaas-odin1"
+	setInnerRequestFlag(region)
 	_, _ = tryGetServiceEndpoint(service)
 
 }

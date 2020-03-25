@@ -36,6 +36,18 @@ type ServiceEndpoint struct {
 	UpdateTime  int64         `json:"updateTime"`
 }
 
+type ServiceGroupInfo struct {
+	Region   string `json:"region"`
+	GroupId  string `json:"groupId"`
+	Endpoint string `json:"endpoint"`
+}
+
+type ServiceEndpointInfo struct {
+	Service    string             `json:"service"`
+	GroupInfo  []ServiceGroupInfo `json:"groupInfo"`
+	UpdateTime int64              `json:"updateTime"`
+}
+
 func GetServiceInfo() (servicesInfo *ServiceEndpoint, err error) {
 
 	var jsonBytes []byte

@@ -187,7 +187,6 @@ func TestCheckRequiredParam(t *testing.T) {
 		"--nics.s1.subnet-id=423ef46d-6eac-4cfa-9c78-cea28204a108",
 		"--vpc-id=e142a9da-c2db-4cba-9a15-ab425748c2ff",
 		"--root_volume.volumetype=SATA",
-		"--availability-zone=cn-north-1",
 	}
 
 	_, err = constructCommand(serviceCmd)
