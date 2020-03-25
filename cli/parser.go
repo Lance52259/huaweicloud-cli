@@ -291,7 +291,7 @@ func setHeaderParams(paramMap map[string]interface{}, isRequired bool, inParam m
 			return setBodyParams(nextTmp, isRequired, inParam, outParamArr)
 		}
 	} else if _, ok := paramMap["properties"].(map[string]interface{}); ok {
-		return dealProperties(paramMap, inParam, outParamArr)
+		return parseProperties(paramMap, inParam, outParamArr)
 	} else {
 		isHasNextParam := false
 		for key := range paramMap {
@@ -354,9 +354,7 @@ func setOtherParams(methodValue map[string]interface{}, outParamArr *[]meta.Inne
 func sortByPosition(params []meta.InnerParam, inputParams []meta.InnerParam) []meta.InnerParam {
 
 	sort.Sort(ParamSlice(inputParams))
-	for index := 0; index < len(inputParams); index++ {
-		params = append(params, inputParams[index])
-	}
+	params = append(params, inputParams...)
 
 	return params
 }
@@ -528,20 +526,19 @@ func setParamRequired(paramMap map[string]interface{}, paramTmp *meta.InnerParam
 	paramTmp.Required = false
 	if (!inParam.Required) && ("" != inParam.ParamName) {
 		paramTmp.Required = false
-	} else {
-		if paramRequired, ok := paramMap[REQUIRED]; ok {
-			paramTmp.Required = isParamRequired(paramRequired, key)
-		}
+	} else if paramRequired, ok := paramMap[REQUIRED]; ok {
+		paramTmp.Required = isParamRequired(paramRequired, key)
 	}
 }
 
 func setParamInfo(paramMap map[string]interface{}, nextParam map[string]interface{}, paramTmp *meta.InnerParam, key string, inParam meta.InnerParam) {
 	if "" == inParam.ParamName {
-		if "array" == inParam.ParamType {
+		if string(ARRAY) == inParam.ParamType {
 			paramTmp.ParamName = "N" + config.Separator + key
 		} else {
 			paramTmp.ParamName = inParam.ParamName + key
 		}
+
 		if paramType, ok := nextParam[typeStr].(string); ok {
 			paramTmp.ParamType = paramType
 		} else {
@@ -572,16 +569,19 @@ func setParamInfo(paramMap map[string]interface{}, nextParam map[string]interfac
 }
 
 func setSingleParam(paramMap map[string]interface{}, properMap map[string]interface{}, key string, outParamArr *[]meta.InnerParam, inParam meta.InnerParam) (value interface{}) {
-	if nextParam, ok := properMap[key].(map[string]interface{}); ok {
-		var paramTmp meta.InnerParam
-		setParamInfo(paramMap, nextParam, &paramTmp, key, inParam)
-		value = setBodyParams(nextParam, inParam.Required, paramTmp, outParamArr)
+	nextParam, ok := properMap[key].(map[string]interface{})
+	if !ok {
+		return
 	}
+
+	var paramTmp meta.InnerParam
+	setParamInfo(paramMap, nextParam, &paramTmp, key, inParam)
+	value = setBodyParams(nextParam, inParam.Required, paramTmp, outParamArr)
 
 	return
 }
 
-func dealProperties(paramMap map[string]interface{}, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
+func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
 	properMap, ok := paramMap["properties"].(map[string]interface{})
 	if !ok {
 		return
@@ -728,7 +728,7 @@ func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam met
 	if _, ok := paramMap["$ref"]; ok {
 		return setRefParam(paramMap, outParamArr, isRequired, inParam)
 	} else if _, ok := paramMap["properties"].(map[string]interface{}); ok {
-		return dealProperties(paramMap, inParam, outParamArr)
+		return parseProperties(paramMap, inParam, outParamArr)
 	} else {
 		return setOtherParamInBody(paramMap, isRequired, inParam, outParamArr)
 	}

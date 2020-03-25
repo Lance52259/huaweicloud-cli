@@ -517,6 +517,9 @@ func setValue(paramMap map[string]string, profile *Profile) error {
 
     if NullString != paramMap[X_AUTH_TOKEN] {
         profile.SetEncryptToken(paramMap[X_AUTH_TOKEN])
+        if IsAkskEmpty(profile.AccessKeyId, profile.SecretAccessKey) {
+            profile.setAuthMode(meta.XAuthToken)
+        }
     }
 
     if NullString != paramMap["expires_at"] {
