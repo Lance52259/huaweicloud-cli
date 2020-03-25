@@ -17,12 +17,12 @@ type Configuration struct {
     Profiles       []Profile `json:"profiles"`
 }
 
-func CreateConfiguration() Configuration {
+func CreateConfiguration(profileName string) Configuration {
     return Configuration{
         CryptKey:       util.GenerateCryptKey(),
-        CurrentProfile: DefaultProfile,
+        CurrentProfile: profileName,
         Profiles: []Profile{
-            CreateProfile(DefaultProfile),
+            CreateProfile(profileName),
         },
     }
 }
@@ -121,7 +121,7 @@ func LoadConfiguration() (Configuration, error) {
     configPath := meta.GetRootPath() + configFile
     if _, err := os.Stat(configPath); os.IsNotExist(err) {
 
-        configuration = CreateConfiguration()
+        configuration = CreateConfiguration(DefaultProfile)
         err := saveConfiguration(configuration)
         if err != nil {
             return configuration, fmt.Errorf("save failed %v", err)
@@ -132,7 +132,7 @@ func LoadConfiguration() (Configuration, error) {
 
     configBytes, err := ioutil.ReadFile(configPath)
     if err != nil {
-        return CreateConfiguration(), fmt.Errorf("reading config %s", configPath)
+        return configuration, fmt.Errorf("reading config %s", configPath)
     }
 
     err = json.Unmarshal(configBytes, &configuration)
@@ -304,13 +304,13 @@ func getAndPrintSecretKey(profile Profile) string {
     return secretKey
 }
 
-func getAndPrintProjectId(profile Profile) string {
+func getAndPrintProject(profile Profile) string {
     var projectId string
 
     if NullString != profile.GetProjectId() {
         projectId = profile.GetProjectId()
     }
-    fmt.Printf("Default ProjectID[%s]: ", projectId)
+    fmt.Printf("Default Project ID[%s]: ", projectId)
 
     return projectId
 }
@@ -348,7 +348,7 @@ func getAndPrintDefaultValue(profile Profile, key string) string {
     case SECRET_KEY:
         value = getAndPrintSecretKey(profile)
     case PROJECT_ID:
-        value = getAndPrintProjectId(profile)
+        value = getAndPrintProject(profile)
     case REGION:
         value = getAndPrintRegion(profile)
     case OUTPUT:
@@ -539,7 +539,7 @@ func setValue(paramMap map[string]string, profile *Profile) error {
 }
 
 func hasModifiedParam(paramMap map[string]string) bool {
-    param := [] string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN}
+    param := []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN}
     for index := 0; index < len(param); index++ {
         key := param[index]
         if 0 != len(paramMap[key]) {
@@ -590,7 +590,19 @@ func setProfileValue(paramMap map[string]string, profile *Profile, isProfileExis
 }
 
 func modifyConfiguration(paramMap map[string]string, operation string) error {
-    configuration, err := LoadConfiguration()
+    configPath := meta.GetRootPath() + configFile
+    if _, err := os.Stat(configPath); os.IsNotExist(err) {
+        defaultProfile := DefaultProfile
+        if NullString != paramMap[PROFILE] {
+            defaultProfile = paramMap[PROFILE]
+        }
+        configuration := CreateConfiguration(defaultProfile)
+        err := saveConfiguration(configuration)
+        if err != nil {
+            return fmt.Errorf("save failed %v", err)
+        }
+    }
+    configuration, err := getConfiguration()
     if nil != err {
         return err
     }
@@ -602,12 +614,12 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
     if !isProfileExist {
         profile.ProfileName = paramMap[PROFILE]
     }
+
     if err := setProfileValue(paramMap, &profile, isProfileExist, operation); nil != err {
         fmt.Println(err)
         OperationHelp(SET)
         return err
     }
-
     configuration.modifyProfile(profile)
     configuration.CurrentProfile = profile.ProfileName
     err = saveConfiguration(configuration)
