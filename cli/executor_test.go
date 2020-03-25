@@ -178,7 +178,7 @@ func TestCheckRequiredParam(t *testing.T) {
 		"hcloud",
 		"ecs",
 		"CreateServers",
-		"--availability_zone=br-iaas-odin1a",
+		"--availability-zone=br-iaas-odin1a",
 		"--flavor-ref=c3.small.1",
 		"--image-ref=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
 		"--name=hcloudTest6",
@@ -508,7 +508,7 @@ func TestBuildBody(t *testing.T) {
 }
 
 func TestDoConfigureCmd(t *testing.T) {
-	targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "1", SecretAccessKey: "2", OutputFormat: "json"}
+	targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "1", SecretAccessKey: "2", OutputFormat: "json", Region: "cn-north-1", Language: "cn"}
 	cmd := []string{"hcloud", "configure", "set", "--profile=test", "--access-key=1", "--secret-key=2"}
 	doConfigureCmd(cmd)
 
@@ -534,15 +534,17 @@ func TestDoConfigureCmd(t *testing.T) {
 	cmd = []string{"hcloud", "configure", "delete", "--profile=test"}
 	doConfigureCmd(cmd)
 	profile, err = getCurrentProfile(param)
-	assert.Equal(t, "unkown profile test", err.Error())
+	assert.NotNil(t, err)
 
 	profile.SetConfiguration(nil)
 	assert.Equal(t, config.Profile{}, profile)
 
-	targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", OutputFormat: "json"}
+	targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", OutputFormat: "json", Region: "cn-north-1", Language: "cn"}
 	cmd = []string{"hcloud", "configure", "set", "--profile=test", "--X-Auth-Token=1"}
 	doConfigureCmd(cmd)
 
+	conf, err = config.LoadConfiguration()
+	assert.Nil(t, err)
 	param = []string{"--profile=test"}
 	profile, err = getCurrentProfile(param)
 	assert.Nil(t, err)
@@ -555,7 +557,7 @@ func TestDoConfigureCmd(t *testing.T) {
 	cmd = []string{"hcloud", "configure", "delete", "--profile=test"}
 	doConfigureCmd(cmd)
 	profile, err = getCurrentProfile(param)
-	assert.Equal(t, "unkown profile test", err.Error())
+	assert.NotNil(t, err)
 	profile.SetConfiguration(nil)
 	assert.Equal(t, config.Profile{}, profile)
 
