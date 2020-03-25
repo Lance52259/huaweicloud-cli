@@ -18,10 +18,9 @@ const (
 	DATE          = "date"
 	CONTENT_TYPE  = "content-type"
 
-	typeStr     = "type"
-	arrayStr    = "array"
-	requiredStr = "required"
-	inStr       = "in"
+	typeStr  = "type"
+	REQUIRED = "required"
+	inStr    = "in"
 
 	MAX_WAIT_LOOP = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
 )

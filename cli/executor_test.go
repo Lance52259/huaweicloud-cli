@@ -108,11 +108,11 @@ func TestCheckServiceCommand(t *testing.T) {
 
 	serviceCmd = []string{"hcloud", "ecs", "--help"}
 	err = checkServiceCommand(serviceCmd)
-	assert.NotNil(t, err)
+	assert.Nil(t, err)
 
 	serviceCmd = []string{"hcloud", "ecs", "BindServerVirtualIp"}
 	err = checkServiceCommand(serviceCmd)
-	assert.NotNil(t, err)
+	assert.Nil(t, err)
 
 	serviceCmd = []string{"hcloud", "ecs", "--output=json"}
 	err = checkServiceCommand(serviceCmd)
