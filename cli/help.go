@@ -49,7 +49,7 @@ func optionHelp() {
 			fmt.Println(nextSpaceStr + "turn on debug logging")
 		case config.REGION:
 			fmt.Println(nextSpaceStr + "specifies region")
-		case config.PROJECT:
+		case config.PROJECT_ID:
 			fmt.Println(nextSpaceStr + "specifies project")
 		case "help":
 			fmt.Println(nextSpaceStr + "print help")

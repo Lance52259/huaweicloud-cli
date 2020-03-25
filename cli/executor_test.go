@@ -56,11 +56,11 @@ func TestCheckParamFormat(t *testing.T) {
 
 func TestHasDuplicateParam(t *testing.T) {
 
-	params := []string{"--region=XXX", "--project=XXX"}
+	params := []string{"--region=XXX", "--project-id=XXX"}
 	err := hasDuplicateParam(params)
 	assert.Nil(t, err)
 
-	params = []string{"--region=region1", "--project=project", "--region=region2"}
+	params = []string{"--region=region1", "--project-id=project", "--region=region2"}
 	err = hasDuplicateParam(params)
 	assert.NotNil(t, err)
 }
@@ -165,6 +165,7 @@ func TestCheckRequiredParam(t *testing.T) {
 		"hcloud",
 		"ecs",
 		"ListServersDetails",
+		"--project_id=123",
 		"--limit=5",
 	}
 
@@ -178,6 +179,7 @@ func TestCheckRequiredParam(t *testing.T) {
 		"hcloud",
 		"ecs",
 		"CreateServers",
+		"--project_id=123",
 		"--availability-zone=br-iaas-odin1a",
 		"--flavor-ref=c3.small.1",
 		"--image-ref=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
@@ -185,6 +187,7 @@ func TestCheckRequiredParam(t *testing.T) {
 		"--nics.s1.subnet-id=423ef46d-6eac-4cfa-9c78-cea28204a108",
 		"--vpc-id=e142a9da-c2db-4cba-9a15-ab425748c2ff",
 		"--root_volume.volumetype=SATA",
+		"--availability-zone=cn-north-1",
 	}
 
 	_, err = constructCommand(serviceCmd)
@@ -709,7 +712,7 @@ func TestCreateAnonymousProfile(t *testing.T) {
 
 func TestCreateUserProfile(t *testing.T) {
 	cliContext := &Context{}
-	intputParam := []string{"hcloud", "ecs", "--offset=1", "--domain=xxx", "--username=x", "--password=xx", "--region=x", "--project=xxx"}
+	intputParam := []string{"hcloud", "ecs", "--offset=1", "--domain=xxx", "--username=x", "--password=xx", "--region=x", "--project_id=xxx"}
 	cliContext.inputParams = intputParam
 
 	err := createAndSetUserProfile(cliContext)

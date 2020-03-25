@@ -210,11 +210,11 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
 
 	/* find profile */
 	if strings.Contains(cliRequest.Path, "{{project_id}}") && (0 == len(templateCtx[PROJECT_ID])) {
-		project = getValueFromOptions(config.PROJECT, ctx.options)
+		project = getValueFromOptions(config.PROJECT_ID, ctx.options)
 		if 0 != len(project) {
 			templateCtx[PROJECT_ID] = project
 		} else {
-			project = ctx.profile.GetProject()
+			project = ctx.profile.GetProjectId()
 			templateCtx[PROJECT_ID] = project
 			if 0 == len(project) {
 				return fmt.Errorf("invalid project_id")

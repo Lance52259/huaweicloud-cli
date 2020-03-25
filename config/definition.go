@@ -20,12 +20,13 @@ const (
     DELETE                 = "delete"
     SET                    = "set"
     PROFILE                = "profile"
-    PROJECT                = "project"
+    //配置项中的项目id 格式和ak sk等统一  cli中定义的PROJECT_ID为参数中使用的项目ID  key
+    PROJECT_ID             = "project-id"
     CONFIGURATION_NOT_EXIT = "Configuration not exist, please use configure init to init configuration first"
     OPERATION              = "Operation"
     DESCRIPTION            = "Description"
     PARAMS                 = "Params"
-    STSTOKEN               = "stsToken"
+    SECURITY_TOKEN         = "security-token"
     DEBUG                  = "debug"
     HELP                   = "help"
     JSON_INPUT             = "jsonInput"
@@ -41,8 +42,8 @@ var (
     SupportUrl           = "https://support.huaweicloud.com/cli/"
     CurrentProfile       = Profile{}
     ConfigureCmd         = []string{INIT, SET, LIST, SHOW, DELETE}
-    configureInitParam   = []string{ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT}
-    configureSetParam    = []string{PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT, REGION, OUTPUT, MODE, STSTOKEN, X_AUTH_TOKEN}
+    configureInitParam   = []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT}
+    configureSetParam    = []string{PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN}
     configureShowParam   = []string{PROFILE, OUTPUT}
     configureListParam   = []string{OUTPUT}
     configureDeleteParam = []string{PROFILE}

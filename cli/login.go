@@ -19,7 +19,7 @@ func isContainProject(command []string) bool {
 	inputSlice := command[2:]
 
 	for index := 0; index < len(inputSlice); index++ {
-		project := config.ParamPrefix + config.PROJECT + "="
+		project := config.ParamPrefix + config.PROJECT_ID + "="
 		if strings.Contains(inputSlice[index], project) {
 			return true
 		}
@@ -39,7 +39,7 @@ func buildUserAuthMap(paramMap map[string]string) {
 	paramMap[DOMAIN_NAME] = "auth.identity.password.user.domain.name"
 	paramMap[SCOPE_DOMAIN] = "auth.scope.domain.name"
 	paramMap[config.REGION] = config.REGION
-	paramMap[config.PROJECT] = "auth.scope.project.id"
+	paramMap[PROJECT_ID] = "auth.scope.project.id"
 }
 
 func isDomainToken(isProject bool, key string, paramMap map[string]string) bool {
@@ -54,7 +54,7 @@ func replaceParam(inputSlice []string, paramSlice []string) ([]string, error) {
 	isProject := isContainProject(inputSlice)
 
 	userAuthParam := append(UserAuthentication, config.REGION)
-	userAuthParam = append(userAuthParam, config.PROJECT)
+	userAuthParam = append(userAuthParam, config.PROJECT_ID)
 	for index := 0; index < len(inputSlice); index++ {
 		key, value := getParamDetail(inputSlice[index])
 

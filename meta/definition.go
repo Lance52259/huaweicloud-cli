@@ -127,7 +127,7 @@ const (
 	AKSK       AuthMode = "AKSK"
 	XAuthToken AuthMode = "token"
 	OBS_AKSK   AuthMode = "OBS_AKSK"
-	STS_TOKEN  AuthMode = "stsToken"
+	SECURITY_TOKEN  AuthMode = "SecurityToken"
 )
 
 type AlignMode int
