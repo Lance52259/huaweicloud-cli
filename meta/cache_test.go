@@ -115,11 +115,13 @@ func TestGetEndpointCache(t *testing.T) {
 
 func TestGetTemplateCache(t *testing.T) {
 
-	apiFile := GetFullFileName("ecs", "CreateServers"+".yaml")
-	_, err := GetTemplateCache(apiFile, FC_API)
+    apiFile := GetFullFileName("ecs", "CreateServers"+".yaml")
+	templateCache, err := GetTemplateCache(apiFile, FC_API)
 	assert.NotNil(t, err)
+	fmt.Println(string(templateCache.dataByte))
 
 	fileName := GetFullFileName("ecs", ApiListFile)
-	_, err = GetTemplateCache(fileName, FC_HELP)
+	apiCache, err := GetTemplateCache(fileName, FC_HELP)
 	assert.NotNil(t, err)
+	fmt.Println(string(apiCache.dataByte))
 }
