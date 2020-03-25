@@ -508,6 +508,9 @@ func TestBuildBody(t *testing.T) {
 }
 
 func TestDoConfigureCmd(t *testing.T) {
+	configPath := meta.GetRootPath() + "config.json"
+	_ = os.Remove(configPath)
+
 	targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "1", SecretAccessKey: "2", OutputFormat: "json", Region: "cn-north-1", Language: "cn"}
 	cmd := []string{"hcloud", "configure", "set", "--profile=test", "--access-key=1", "--secret-key=2"}
 	doConfigureCmd(cmd)
@@ -575,6 +578,8 @@ func TestDoConfigureCmd(t *testing.T) {
 
 	cmd = []string{"hcloud", "configure", "delete", "--help"}
 	doConfigureCmd(cmd)
+
+	_ = os.Remove(configPath)
 }
 
 func TestParseCliInputParam(t *testing.T) {
