@@ -6,7 +6,6 @@ import (
 	"io/ioutil"
 	"os"
 	"testing"
-	"fmt"
 )
 
 func TestNewFileCache(t *testing.T) {
