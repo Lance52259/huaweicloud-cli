@@ -1062,7 +1062,7 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         return nil, err
     }
 
-    request.Header.Add("User-Agent", fmt.Sprintf("HCloud/1.0 ( %s, %s )", runtime.GOOS, runtime.GOARCH))
+    request.Header.Add("User-Agent", fmt.Sprintf("HCloud/%s ( %s, %s )", config.GetVersion(), runtime.GOOS, runtime.GOARCH))
     if 0 == len(preRequest.ContentType) {
         request.Header.Add("content-type", "application/json")
     } else {

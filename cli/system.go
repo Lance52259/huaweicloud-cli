@@ -51,7 +51,7 @@ func restInvokeApi(url string, method string, contentType string) (*http.Respons
 	}
 
 	request.URL.Scheme = "https"
-	request.Header.Add("User-Agent", fmt.Sprintf("HCloud/1.0 ( %s, %s )", runtime.GOOS, runtime.GOARCH))
+	request.Header.Add("User-Agent", fmt.Sprintf("HCloud/%s ( %s, %s )", config.GetVersion(), runtime.GOOS, runtime.GOARCH))
 	request.Header.Add("content-type", contentType)
 
 	response, err := sendRequest(request)
