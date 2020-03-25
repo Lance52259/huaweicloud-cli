@@ -11,7 +11,7 @@ const (
 	CDN_SERVER   = "cdn"
 	REGION_ODINL = "br-iaas-odin1"
 	CN_NORTH_SIX = "cn-north-6"
-
+	//参数项目id  配置中的项目id 用project-id 在config包中定义
 	PROJECT_ID    = "project_id"
 	X_AUTH_TOKEN  = "x-auth-token"
 	AUTHORIZATION = "authorization"
@@ -57,7 +57,7 @@ const (
 
 var OptionsLib = []string{
 	config.REGION,
-	config.PROJECT,
+	config.PROJECT_ID,
 	config.DEBUG,
 	config.OUTPUT,
 	config.PROFILE,

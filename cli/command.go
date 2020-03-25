@@ -1,138 +1,138 @@
 package cli
 
 import (
-	"fmt"
-	"hwcloudcli/config"
-	"hwcloudcli/meta"
-	"net/http"
-	"sort"
-	"strings"
+    "fmt"
+    "hwcloudcli/config"
+    "hwcloudcli/meta"
+    "net/http"
+    "sort"
+    "strings"
 )
 
 type Command struct {
-	commandType CmdType             /* 命令类型 系统命令 业务命令 */
-	service     string              /* 服务名称 */
-	operation   string              /* 具体操作 */
-	definition  *meta.ApiDefinition /* 命令模板 */
-	defFile     string              /* 定义模板文件 */
-	isHelp      bool                /* 是否是 帮助命令 */
+    commandType CmdType             /* 命令类型 系统命令 业务命令 */
+    service     string              /* 服务名称 */
+    operation   string              /* 具体操作 */
+    definition  *meta.ApiDefinition /* 命令模板 */
+    defFile     string              /* 定义模板文件 */
+    isHelp      bool                /* 是否是 帮助命令 */
 
-	// Event Handles
-	HandleBeforeRequest func(*Context, *meta.CLIRequest) // Invoke after Context parsed, and before RESTful invoking
-	HandleAfterRequest  func(*http.Response, *Context)
+    // Event Handles
+    HandleBeforeRequest func(*Context, *meta.CLIRequest) // Invoke after Context parsed, and before RESTful invoking
+    HandleAfterRequest  func(*http.Response, *Context)
 }
 
 func CreateCliCommand(commandType CmdType, service string, operation string) Command {
-	return Command{
-		commandType: commandType,
-		service:     service,
-		operation:   operation,
-	}
+    return Command{
+        commandType: commandType,
+        service:     service,
+        operation:   operation,
+    }
 }
 
 func printServiceUsage(service string) {
-	fmt.Println("Usage:")
-	fmt.Println(config.SpaceStr+"hcloud", service, "<operation> --param1=value1 --param2=value2 ...")
-	fmt.Println()
+    fmt.Println("Usage:")
+    fmt.Println(config.SpaceStr+"hcloud", service, "<operation> --param1=value1 --param2=value2 ...")
+    fmt.Println()
 }
 
 func printServiceInfo(service string) {
-	fmt.Println("Service:")
-	Service := config.SpaceStr + strings.Title(service) + "\n"
-	fmt.Println(Service)
+    fmt.Println("Service:")
+    Service := config.SpaceStr + strings.Title(service) + "\n"
+    fmt.Println(Service)
 }
 
 func printServiceOperations(service string) {
 
-	fmt.Println("Available Operations:")
-	operations, err := getServiceOperations(service)
-	if nil != err {
-		fmt.Println()
-		fmt.Println(err)
-		return
-	}
+    fmt.Println("Available Operations:")
+    operations, err := getServiceOperations(service)
+    if nil != err {
+        fmt.Println()
+        fmt.Println(err)
+        return
+    }
 
-	for index := 0; index < len(operations); index++ {
-		fmt.Println(config.SpaceStr + operations[index])
-	}
+    for index := 0; index < len(operations); index++ {
+        fmt.Println(config.SpaceStr + operations[index])
+    }
 
-	fmt.Println()
-	fmt.Println("Run hcloud ", service, "<operation> --help to get more information about the operation")
+    fmt.Println()
+    fmt.Println("Run hcloud ", service, "<operation> --help to get more information about the operation")
 }
 
 func printOperationDescription(description string) {
-	fmt.Println(config.DESCRIPTION + ":")
-	descriptionArr := strings.Split(description, "\n")
-	length := len(descriptionArr)
-	for i := 0; i < length; i++ {
-		fmt.Println(config.SpaceStr + descriptionArr[i])
-	}
+    fmt.Println(config.DESCRIPTION + ":")
+    descriptionArr := strings.Split(description, "\n")
+    length := len(descriptionArr)
+    for i := 0; i < length; i++ {
+        fmt.Println(config.SpaceStr + descriptionArr[i])
+    }
 
-	fmt.Println()
+    fmt.Println()
 }
 
 func printOperationParams(paramsLib []meta.InnerParam) {
 
-	var params []string
+    var params []string
 
-	/* region is default param */
-	fourSpace := config.SpaceStr + config.SpaceStr
-	defaultParamName := "region"
-	paramInfo := config.ParamPrefix + defaultParamName + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + "当前可调用的地域" + getRegionOrProjectUsage(defaultParamName)
-	params = append(params, paramInfo)
+    /* region is default param */
+    fourSpace := config.SpaceStr + config.SpaceStr
+    defaultParamName := "region"
+    paramInfo := config.ParamPrefix + defaultParamName + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + "当前可调用的地域" + getRegionOrProjectUsage(defaultParamName)
+    params = append(params, paramInfo)
 
-	sort.Sort(ParamSlice(paramsLib))
+    sort.Sort(ParamSlice(paramsLib))
 
-	/* get params */
-	for index := 0; index < len(paramsLib); index++ {
+    /* get params */
+    for index := 0; index < len(paramsLib); index++ {
 
-		param := paramsLib[index]
+        param := paramsLib[index]
 
-		/* 若为不需要用户输入的参数，则help命令不显示该参数 */
-		if isHiddenParam(param.ParamName) {
-			continue
-		}
+        /* 若为不需要用户输入的参数，则help命令不显示该参数 */
+        if isHiddenParam(param.ParamName) {
+            continue
+        }
 
-		paramInfo = config.ParamPrefix + param.Alias + "\n"
-		paramInfo += fourSpace + getRequired(&param) + fourSpace + param.ParamType + fourSpace + getUsage(&param)
-		if (PROJECT_ID == param.ParamName) || (config.PROJECT == param.ParamName) {
-			paramInfo += getRegionOrProjectUsage("project")
-		}
-		params = append(params, paramInfo)
-	}
+        paramInfo = config.ParamPrefix + param.Alias + "\n"
+        paramInfo += fourSpace + getRequired(&param) + fourSpace + param.ParamType + fourSpace + getUsage(&param)
+        if (PROJECT_ID == param.ParamName) || (config.PROJECT_ID == param.ParamName) {
+            paramInfo += getRegionOrProjectUsage(config.PROJECT_ID)
+        }
+        params = append(params, paramInfo)
+    }
 
-	if 0 != len(params) {
-		fmt.Println(config.PARAMS + ":")
-	}
+    if 0 != len(params) {
+        fmt.Println(config.PARAMS + ":")
+    }
 
-	for i := 0; i < len(params); i++ {
-		fmt.Println(config.SpaceStr + params[i])
-	}
+    for i := 0; i < len(params); i++ {
+        fmt.Println(config.SpaceStr + params[i])
+    }
 }
 
 func (c *Command) help() {
 
-	service := c.service
-	operation := c.operation
+    service := c.service
+    operation := c.operation
 
-	if 0 == len(service) {
-		config.ShowCliInfo()
-		return
-	}
+    if 0 == len(service) {
+        config.ShowCliInfo()
+        return
+    }
 
-	if 0 == len(operation) {
-		/* service help */
-		config.ShowCliInfo()
-		printServiceUsage(service)
-		printServiceInfo(service)
-		printServiceOperations(service)
-	} else {
-		/* operation help */
-		config.ShowCliInfo()
-		printServiceInfo(service)
-		printOperationDescription(c.definition.Description)
-		printOperationParams(c.definition.Params)
-	}
+    if 0 == len(operation) {
+        /* service help */
+        config.ShowCliInfo()
+        printServiceUsage(service)
+        printServiceInfo(service)
+        printServiceOperations(service)
+    } else {
+        /* operation help */
+        config.ShowCliInfo()
+        printServiceInfo(service)
+        printOperationDescription(c.definition.Description)
+        printOperationParams(c.definition.Params)
+    }
 }
 
 /*
@@ -141,61 +141,61 @@ func (c *Command) help() {
 
 func (c *Command) setServiceCustomOperation() {
 
-	switch c.service {
-	case OBS_SERVER:
-		initObsOperation(c)
-	}
+    switch c.service {
+    case OBS_SERVER:
+        initObsOperation(c)
+    }
 }
 
 func (c *Command) processCustomInfo() error {
 
-	customDefFile := getDefFileName(c.service, c.operation)
-	customInfo, err := getProductCustom(customDefFile)
-	if nil == err {
-		return replaceCustomInfo(customInfo, c)
-	}
+    customDefFile := getDefFileName(c.service, c.operation)
+    customInfo, err := getProductCustom(customDefFile)
+    if nil == err {
+        return replaceCustomInfo(customInfo, c)
+    }
 
-	return nil
+    return nil
 }
 
 func (c *Command) execute(cliContext *Context) {
 
-	cliRequest, err := cliContext.constructCLIRequest()
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
+    cliRequest, err := cliContext.constructCLIRequest()
+    if nil != err {
+        fmt.Println(err)
+        return
+    }
 
-	if nil != c.HandleBeforeRequest {
-		c.HandleBeforeRequest(cliContext, &cliRequest)
-	}
+    if nil != c.HandleBeforeRequest {
+        c.HandleBeforeRequest(cliContext, &cliRequest)
+    }
 
-	response, err := restInvoke(&cliRequest)
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
+    response, err := restInvoke(&cliRequest)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
 
-	/* check wait */
-	waitOpera := c.definition.Wait
-	if nil != waitOpera && isSuccess(response.StatusCode) {
-		waitCtx, err := buildWaitContext(cliContext, response)
-		if nil != err {
+    /* check wait */
+    waitOpera := c.definition.Wait
+    if nil != waitOpera && isSuccess(response.StatusCode) {
+        waitCtx, err := buildWaitContext(cliContext, response)
+        if nil != err {
 
-			fmt.Println(err, " please check the command status by job id")
-			processResponse(response, cliContext)
-			return
-		}
+            fmt.Println(err, " please check the command status by job id")
+            processResponse(response, cliContext)
+            return
+        }
 
-		waitCtx.WaitOpera = waitOpera
-		waitCtx.WaitRequest.Host = cliRequest.Host
-		waitCtx.doWait()
-		if nil != waitCtx.Response {
-			_ = response.Body.Close()
-			processResponse(waitCtx.Response, cliContext)
-			return
-		}
-	}
+        waitCtx.WaitOpera = waitOpera
+        waitCtx.WaitRequest.Host = cliRequest.Host
+        waitCtx.doWait()
+        if nil != waitCtx.Response {
+            _ = response.Body.Close()
+            processResponse(waitCtx.Response, cliContext)
+            return
+        }
+    }
 
-	processResponse(response, cliContext)
+    processResponse(response, cliContext)
 }
