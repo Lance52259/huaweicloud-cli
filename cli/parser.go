@@ -7,7 +7,6 @@ import (
 	"hwcloudcli/util"
 	"io/ioutil"
 	"net/http"
-	"reflect"
 	"sort"
 	"strconv"
 	"strings"
@@ -470,13 +469,9 @@ func setParamNumRange(nextParam map[string]interface{}, paramTmp *meta.InnerPara
 }
 
 func setParamType(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-	if nil == nextParam[typeStr] {
-		paramTmp.ParamType = ""
-		return
-	}
-
 	paramType, ok := nextParam[typeStr].(string)
 	if !ok {
+		paramTmp.ParamType = ""
 		return
 	}
 
@@ -492,17 +487,16 @@ func setParamType(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
 }
 
 func convertInterfaceToString(name interface{}) (string, error) {
-	defaultType := reflect.TypeOf(name)
-	if "string" == defaultType.Name() {
-		return name.(string), nil
-	} else if "float64" == defaultType.Name() {
-		return strconv.FormatFloat(name.(float64), 'f', -1, 64), nil
-	} else if "bool" == defaultType.Name() {
-		return strconv.FormatBool(name.(bool)), nil
-	} else if "integer" == defaultType.Name() {
-		return strconv.FormatInt(name.(int64), 10), nil
+	if result, ok := name.(string); ok {
+		return result, nil
+	} else if result, ok := name.(float64); ok {
+		return strconv.FormatFloat(result, 'f', -1, 64), nil
+	} else if result, ok := name.(bool); ok {
+		return strconv.FormatBool(result), nil
+	} else if result, ok := name.(int64); ok {
+		return strconv.FormatInt(result, 10), nil
 	} else { //do nothing
-		return "", fmt.Errorf("unsupport type %s", defaultType)
+		return "", fmt.Errorf("unsupport type %v", name)
 	}
 }
 
@@ -548,8 +542,8 @@ func setParamInfo(paramMap map[string]interface{}, nextParam map[string]interfac
 		} else {
 			paramTmp.ParamName = inParam.ParamName + key
 		}
-		if nil != nextParam[typeStr] {
-			paramTmp.ParamType = nextParam[typeStr].(string)
+		if paramType, ok := nextParam[typeStr].(string); ok {
+			paramTmp.ParamType = paramType
 		} else {
 			paramTmp.ParamType = ""
 		}
@@ -588,7 +582,11 @@ func setSingleParam(paramMap map[string]interface{}, properMap map[string]interf
 }
 
 func dealProperties(paramMap map[string]interface{}, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
-	properMap := paramMap["properties"].(map[string]interface{})
+	properMap, ok := paramMap["properties"].(map[string]interface{})
+	if !ok {
+		return
+	}
+
 	if string(ARRAY) == inParam.ParamType {
 		valueArr := make([]interface{}, 1)
 		value = valueArr
@@ -620,8 +618,8 @@ func setMulLevelParamValue(paramMap map[string]interface{}, outParamArr *[]meta.
 
 	paramTmp.ParamName = inParam.ParamName
 	paramTmp.Alias = inParam.ParamName
-	if ("" == inParam.ParamType) && (nil != paramMap[typeStr]) {
-		paramTmp.ParamType = paramMap[typeStr].(string)
+	if paramType, ok := paramMap[typeStr].(string); ("" == inParam.ParamType) && ok {
+		paramTmp.ParamType = paramType
 	} else {
 		paramTmp.ParamType = inParam.ParamType
 	}
@@ -635,9 +633,8 @@ func setMulLevelParamValue(paramMap map[string]interface{}, outParamArr *[]meta.
 	paramTmp.Minimum = inParam.Minimum
 	paramTmp.Maximum = inParam.Maximum
 
-	desc := "description"
-	if ("" == inParam.Usage) && (nil != paramMap[desc]) {
-		paramTmp.Usage = paramMap[desc].(string)
+	if desc, ok := paramMap["description"].(string); ("" == inParam.Usage) && ok {
+		paramTmp.Usage = desc
 	} else {
 		paramTmp.Usage = inParam.Usage
 	}
@@ -665,8 +662,8 @@ func getDefaultValue(param meta.InnerParam) string {
 
 func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
 	pos := "body"
-	if _, ok := paramMap["in"].(string); ok {
-		pos = paramMap["in"].(string)
+	if tmpPos, ok := paramMap["in"].(string); ok {
+		pos = tmpPos
 	}
 
 	setMulLevelParamValue(paramMap, outParamArr, inParam, pos)
@@ -716,8 +713,8 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 		}
 	}
 
-	if _, ok := paramMap["name"].(string); ok && "" == inParam.ParamName {
-		inParam.ParamName = paramMap["name"].(string)
+	if name, ok := paramMap["name"].(string); ok && "" == inParam.ParamName {
+		inParam.ParamName = name
 	}
 
 	if isHasNextParam {
@@ -804,8 +801,9 @@ func parseSwaggerPath(resultMap map[string]interface{}, methodValue map[string]i
 	param := "parameters"
 	if paramTmp, ok := methodValue[param].([]interface{}); ok {
 		for i := 0; i < len(paramTmp); i++ {
-			paramMapTmp := paramTmp[i].(map[string]interface{})
-			parseParameters(resultMap, paramMapTmp, outParamMap)
+			if paramMapTmp, ok := paramTmp[i].(map[string]interface{}); ok {
+				parseParameters(resultMap, paramMapTmp, outParamMap)
+			}
 		}
 	}
 
