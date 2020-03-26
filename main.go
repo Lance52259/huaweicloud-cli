@@ -11,7 +11,7 @@ import (
 
 func init() {
 	meta.SetDefaultPath()
-	util.SetCLIWorkMode()
+	util.SetCLIWorkMode(os.Args)
 }
 
 func main() {

@@ -13,9 +13,9 @@ var (
 	HistoryLogFile = "history.log"
 )
 
-func SetCLIWorkMode() {
+func SetCLIWorkMode(commandStr []string) {
 
-	for _, s := range os.Args {
+	for _, s := range commandStr {
 		if strings.HasPrefix(s, "--debug") {
 			debugMode = true
 			break
