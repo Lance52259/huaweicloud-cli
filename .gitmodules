@@ -1,4 +1,0 @@
-[submodule "metaFile"]
-	path = metaFile
-	url = https://git.huawei.com/applicationplatform/hdn/hwyun-openapi-metadata.git
-	branch = master
