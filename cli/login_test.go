@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"sort"
 	"testing"
-	"hwcloudcli/config"
 )
 
 func TestIsContainProject(t *testing.T) {
@@ -103,10 +102,10 @@ func TestProcessUserAuth(t *testing.T) {
     assert.Equal(t, "", result)
 }
 
-func TestParseUserAuthCommand(t *testing.T) {
+/*func TestParseUserAuthCommand(t *testing.T) {
 	ctx := &Context{}
 	commandStr := []string{"hcloud", "iam", "KeystoneCreateUserTokenByPassword", "--auth.identity.methods=password", "--auth.identity.password.user.name=xxx",
 		"--auth.identity.password.user.password=xxx", "--auth.identity.password.user.domain.name=xxx", "--auth.scope.domain.name=xxx", "--region=xxx"}
 	err := parseUserAuthCommand(ctx, commandStr)
 	assert.Nil(t, err)
-}
+}*/
