@@ -18,7 +18,7 @@ rm -f ./hcloud.exe
 
 echo "building project mac ..."
 CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build  -ldflags "${flags}" -o hcloud
-zip ${Package_NAME}-mac-amd64.zip hcloud README.md
+tar zcvf ${Package_NAME}-mac-amd64.tar.gz hcloud README.md
 rm -f ./hcloud
 
 echo "building project linux ..."

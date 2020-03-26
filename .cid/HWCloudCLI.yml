@@ -9,7 +9,7 @@ dependencies:
   base:
     go:  1.13.3
     bm:  1.0.0
-    
+
 
 #  编译机类型
 machine:
@@ -24,6 +24,6 @@ scripts:
 artifacts:
   package:
     - huaweicloud-cli-windows-amd64.zip
-    - huaweicloud-cli-mac-amd64.zip
+    - huaweicloud-cli-mac-amd64.tar.gz
     - huaweicloud-cli-linux-amd64.tar.gz
     - huaweicloud-cli-linux-arm64.tar.gz
