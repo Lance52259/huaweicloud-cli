@@ -161,6 +161,8 @@ func setInnerRequestFlag(region string) {
 
 	if isInnerRegion(region) {
 		InnerRequest = true
+	} else {
+		InnerRequest = false
 	}
 }
 
