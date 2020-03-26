@@ -180,13 +180,13 @@ func TestCheckRequiredParam(t *testing.T) {
 		"ecs",
 		"CreateServers",
 		"--project_id=123",
-		"--availability-zone=br-iaas-odin1a",
-		"--flavor-ref=c3.small.1",
-		"--image-ref=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
-		"--name=hcloudTest6",
-		"--nics.s1.subnet-id=423ef46d-6eac-4cfa-9c78-cea28204a108",
-		"--vpc-id=e142a9da-c2db-4cba-9a15-ab425748c2ff",
-		"--root_volume.volumetype=SATA",
+	    "--server.availability_zone=br-iaas-odin1a",
+		"--server.flavorRef=c3.small.1",
+		"--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
+		"--server.name=hcloudTest6",
+		"--server.nics.s1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
+		"--server.vpcid=e142a9da-c2db-4cba-9a15-ab425748c2ff",
+		"--server.root_volume.volumetype=SATA",
 	}
 
 	_, err = constructCommand(serviceCmd)
