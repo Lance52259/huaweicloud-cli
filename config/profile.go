@@ -39,7 +39,7 @@ func (p Profile) ShowTable() {
     fmt.Println("accessKeyId    : ", p.AccessKeyId)
     fmt.Println("secretAccessKey: ", p.SecretAccessKey)
     fmt.Println("region         : ", p.Region)
-    fmt.Println("projectId      : ", p.AccessKeyId)
+    fmt.Println("projectId      : ", p.ProjectId)
     fmt.Println("output         : ", p.OutputFormat)
 }
 

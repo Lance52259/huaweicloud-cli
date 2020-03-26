@@ -146,6 +146,26 @@ func (ctx *Context) getRegion() (string, error) {
 	return region, nil
 }
 
+func isInnerRegion(region string) bool {
+
+	for _, innerRegion := range InnerRegions {
+		if innerRegion == region {
+			return true
+		}
+	}
+
+	return false
+}
+
+func setInnerRequestFlag(region string) {
+
+	if isInnerRegion(region) {
+		InnerRequest = true
+	} else {
+		InnerRequest = false
+	}
+}
+
 func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
 
 	region, err := ctx.getRegion()
@@ -153,6 +173,8 @@ func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
 		return err
 	}
 	ctx.region = region
+
+	setInnerRequestFlag(region)
 
 	endpoint, err := GetEndPoint(ctx.command.service, region)
 	if nil != err {
@@ -484,6 +506,7 @@ func tryGetServiceEndpoint(service string) (*meta.ServiceInfo, error) {
 		filename := meta.GetFullFileName(service, meta.EndpointFile)
 		newCache := meta.NewFileCache(meta.FC_HOST, filename)
 		newCache.SetCacheData(remoteEndpoint)
+		util.MakeDirIfNotExist(meta.GetServicePath(service))
 		_ = newCache.UpdateTime()
 		return remoteEndpoint, nil
 	}
@@ -503,13 +526,15 @@ func tryGetServiceEndpoint(service string) (*meta.ServiceInfo, error) {
 
 func getRemoteEndpoint(service string) (*meta.ServiceInfo, error) {
 
-	endpointUrl := config.EndPointsUrl + service //todo
+	/* one page is enough */
+	offset := 0
+	endpointUrl := fmt.Sprintf("%s?productshort=%s&limit=%d&offset=%d", config.EndPointsUrl, getServiceName(service), meta.MaxRegionNum, offset)
 	request, err := http.NewRequest("GET", endpointUrl, bytes.NewBuffer([]byte("")))
 	if nil != err {
 		return nil, err
 	}
 
-	response, err := sendRequest(endpointUrl, request)
+	response, err := sendRequest(request)
 	if nil != err {
 		return nil, err
 	}

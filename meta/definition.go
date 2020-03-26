@@ -108,8 +108,6 @@ var MetaOptionDesc = []string{
 }
 
 const (
-
-	UseLocalMeta           = false /* 是否使用本地元数据，默认使用本地元数据用作调试用，版本发布将元数据打包到exe中，需要将值置为 false */
 	GlobalRegion           = "Global"
 	HelpInfoListExpireTime = 1 * 24 * 3600  /* 1 days */
 	TemplateExpireTime     = 3 * 24 * 3600  /* 3 days */
@@ -119,6 +117,7 @@ const (
 	ServiceListFile        = "services.json"
 	ApiListFile            = "apis.json"
 	EndpointFile           = "endpoint.json"
+	MaxRegionNum           = 50 /* max region num  is 11 now */
 )
 
 type AuthMode string
