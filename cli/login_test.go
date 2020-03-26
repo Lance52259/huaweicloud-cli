@@ -108,7 +108,7 @@ func TestProcessUserAuth(t *testing.T) {
 
 func TestParseUserAuthCommand(t *testing.T) {
 	ctx := &Context{}
-	commandStr := []string{"hcloud", "iam", "CreateUserToken", "--auth.identity.methods=password", "--auth.identity.password.user.name=xxx",
+	commandStr := []string{"hcloud", "iam", "KeystoneCreateUserTokenByPassword", "--auth.identity.methods=password", "--auth.identity.password.user.name=xxx",
 		"--auth.identity.password.user.password=xxx", "--auth.identity.password.user.domain.name=xxx", "--auth.scope.domain.name=xxx", "--region=xxx"}
 	err := parseUserAuthCommand(ctx, commandStr)
 	assert.Nil(t, err)
