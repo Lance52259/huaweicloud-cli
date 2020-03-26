@@ -157,3 +157,14 @@ func TestTryGetServiceEndpoint(t *testing.T) {
 	_, _ = tryGetServiceEndpoint(service)
 
 }
+
+func TestSetInnerRequestFlag(t *testing.T) {
+
+	region := "cn-north-1"
+	setInnerRequestFlag(region)
+	assert.Equal(t, false, InnerRequest)
+
+	region = REGION_ODINL
+	setInnerRequestFlag(region)
+	assert.Equal(t, true, InnerRequest)
+}
