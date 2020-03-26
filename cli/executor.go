@@ -48,18 +48,12 @@ func getProductTemplate(service string, operation string) (*meta.ApiDefinition, 
 }
 
 func getProductCustom(fileName string) (*meta.ApiDefinition, error) {
+	var apiDef meta.ApiDefinition
 
-    var apiDef meta.ApiDefinition
-    var err error
-    var serverData []byte
-    if meta.UseLocalMeta {
-        serverData, err = ioutil.ReadFile(meta.GetCustomMetaPath() + fileName)
-    } else {
-        serverData, err = util.ReadTemplate(meta.CustomMeta + string(os.PathSeparator) + fileName)
-    }
-    if err != nil {
-        return nil, err
-    }
+	serverData, err := ioutil.ReadFile(meta.GetCustomMetaPath() + fileName)
+	if err != nil {
+		return nil, err
+	}
 
     if err := yaml.Unmarshal(serverData, &apiDef); err != nil {
         panic("Bad yaml: " + err.Error())
