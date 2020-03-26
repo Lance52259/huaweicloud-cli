@@ -35,6 +35,32 @@ func parseResponseBody(response *http.Response) ([]byte, error) {
 	return bodyByte, nil
 }
 
+func parseEndpoint(endpointByte []byte) ([]meta.ServiceGroupInfo, error) {
+
+	endpointMap := make(map[string]interface{})
+	err := util.ConvertStrToMap(string(endpointByte), &endpointMap)
+	if nil != err {
+		return nil, err
+	}
+
+	if endpointGroupSlice, ok := endpointMap["groups"].([]interface{}); ok {
+		var endpointGroup []meta.ServiceGroupInfo
+		groupInfo := meta.ServiceGroupInfo{}
+		for _, item := range endpointGroupSlice {
+			if itemMap, ok := item.(map[string]interface{}); ok {
+				groupInfo.Region = itemMap["region_id"].(string)
+				groupInfo.GroupId = itemMap["group_id"].(string)
+				groupInfo.Endpoint = itemMap["domain_url"].(string)
+				endpointGroup = append(endpointGroup, groupInfo)
+			}
+		}
+
+		return endpointGroup, nil
+	}
+
+	return nil, fmt.Errorf("parse endponit failed")
+}
+
 func parseOperations(response *http.Response) (operations []string, apiCount float64, err error) {
 	var dataMap = make(map[string]interface{})
 	bodyByte, err := parseResponseBody(response)

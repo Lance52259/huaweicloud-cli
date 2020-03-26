@@ -121,9 +121,7 @@ func TestGetTemplateCache(t *testing.T) {
 	_, err := GetTemplateCache(apiFile, FC_API)
 	assert.NotNil(t, err)
 
-	fileName := GetFullFileName("ecs", "apis.json")
-
-	fileCache, err := GetTemplateCache(fileName, FC_HELP)
+	fileName := GetFullFileName("ecs", ApiListFile)
+	_, err = GetTemplateCache(fileName, FC_HELP)
 	assert.NotNil(t, err)
-	assert.Nil(t, fileCache)
 }

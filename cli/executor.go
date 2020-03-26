@@ -1028,9 +1028,9 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
     return body, nil
 }
 
-func sendRequest(url string, request *http.Request) (*http.Response, error) {
+func sendRequest(request *http.Request) (*http.Response, error) {
     client := http.DefaultClient
-    if strings.Contains(url, REGION_ODINL) || strings.Contains(url, CN_NORTH_SIX) {
+    if InnerRequest {
         client = &http.Client{
             Transport: &http.Transport{
                 TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
@@ -1056,7 +1056,7 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         return nil, err
     }
 
-    request.Header.Add("User-Agent", fmt.Sprintf("HCloud/1.0 ( %s, %s )", runtime.GOOS, runtime.GOARCH))
+    request.Header.Add("User-Agent", fmt.Sprintf("HCloud/%s ( %s, %s )", config.GetVersion(), runtime.GOOS, runtime.GOARCH))
     if 0 == len(preRequest.ContentType) {
         request.Header.Add("content-type", "application/json")
     } else {
@@ -1072,7 +1072,7 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         return nil, err
     }
 
-    response, err := sendRequest(url, request)
+    response, err := sendRequest(request)
     if nil != err {
         return nil, err
     }
