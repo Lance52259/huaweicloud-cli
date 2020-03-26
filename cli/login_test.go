@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"sort"
 	"testing"
-	"hwcloudcli/config"
 )
 
 func TestIsContainProject(t *testing.T) {
