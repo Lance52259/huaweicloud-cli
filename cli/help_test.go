@@ -87,20 +87,24 @@ func TestGetUsage(t *testing.T) {
 }
 
 func TestAssociationService(t *testing.T) {
+	meta.SetDefaultPath()
 	AssociationService("ecs", "List")
 }
 
 func TestAssociationServiceIsValidInput(t *testing.T) {
+	meta.SetDefaultPath()
 	AssociationService("ecss", "help")
 }
 
 func TestGetAllService(t *testing.T) {
+	meta.SetDefaultPath()
 	services, err := getAllService()
 	assert.NotNil(t, services)
 	assert.Nil(t, err)
 }
 
 func TestGetServiceOperations(t *testing.T) {
+	meta.SetDefaultPath()
 	service := "ECS"
 	result, err := getServiceOperations(service)
 	assert.NotNil(t, result)

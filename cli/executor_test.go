@@ -180,7 +180,7 @@ func TestCheckRequiredParam(t *testing.T) {
 		"ecs",
 		"CreateServers",
 		"--project_id=123",
-		"--server.availability_zone=br-iaas-odin1a",
+	        "--server.availability_zone=br-iaas-odin1a",
 		"--server.flavorRef=c3.small.1",
 		"--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
 		"--server.name=hcloudTest6",
