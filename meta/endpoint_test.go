@@ -38,9 +38,9 @@ func TestEndpoint(t *testing.T) {
 	assert.Equal(t, "iam.ap-southeast-1.myhwclouds.com", ep3)
 }
 
-func TestGetServiceInfo(t *testing.T) {
-
-	_, err := GetServiceInfo()
-	assert.Nil(t, err)
-
-}
+//func TestGetServiceInfo(t *testing.T) {
+//
+//	_, err := GetServiceInfo()
+//	assert.Nil(t, err)
+//
+//}

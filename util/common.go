@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"github.com/aymerick/raymond"
 	x2j "github.com/basgys/goxml2json"
-	"hwcloudcli/resource"
 	"io/ioutil"
 	"log"
 	"os"
@@ -31,14 +30,6 @@ func IsWindows() bool {
 
 func IsMacOS() bool {
 	return runtime.GOOS == "darwin"
-}
-
-func ReadTemplate(fileName string) ([]byte, error) {
-	return resource.ReadYaml("metaFile" + string(os.PathSeparator) + fileName)
-}
-
-func GetSubCommand(dir string) ([]string, error) {
-	return resource.GetChildMember(dir)
 }
 
 func ReadJsonFile(file string) (map[string]interface{}, error) {

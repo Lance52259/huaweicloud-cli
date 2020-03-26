@@ -3,7 +3,6 @@ package meta
 import (
 	"encoding/json"
 	"fmt"
-	"hwcloudcli/util"
 	"io/ioutil"
 )
 
@@ -50,12 +49,7 @@ type ServiceEndpointInfo struct {
 
 func GetServiceInfo() (servicesInfo *ServiceEndpoint, err error) {
 
-	var jsonBytes []byte
-	if UseLocalMeta {
-		jsonBytes, err = ioutil.ReadFile(GetRootPath() + "endpoint.json")
-	} else {
-		jsonBytes, err = util.ReadTemplate("endpoint.json")
-	}
+	jsonBytes, err := ioutil.ReadFile(GetRootPath() + "endpoint.json")
 	if err != nil {
 		return nil, err
 	}

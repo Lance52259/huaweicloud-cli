@@ -151,7 +151,7 @@ func TestCheckRequiredParam(t *testing.T) {
 		"hcloud",
 		"ecs",
 		"ListServersDetails",
-		"--page=2",
+		"--offset=2",
 		"--limit=5",
 	}
 
@@ -173,7 +173,7 @@ func TestCheckRequiredParam(t *testing.T) {
 	assert.Nil(t, err)
 	inputParams = getCommandParams(serviceCmd)
 	err = checkRequiredParam(inputParams)
-	assert.Equal(t, "require page", err.Error())
+	assert.Equal(t, "require offset", err.Error())
 
 	serviceCmd = []string{
 		"hcloud",
@@ -193,7 +193,7 @@ func TestCheckRequiredParam(t *testing.T) {
 	assert.Nil(t, err)
 	inputParams = getCommandParams(serviceCmd)
 	err = checkRequiredParam(inputParams)
-	assert.Equal(t, "require nics.N.subnet-id", err.Error())
+	assert.Equal(t, "require server.nics.N.subnet_id", err.Error())
 }
 
 func TestReplaceDigits(t *testing.T) {
@@ -249,7 +249,7 @@ func TestAnonymousProfile(t *testing.T) {
 		"--secret-key=Mls73",
 		"--region=br-iaas-odin1",
 		"--project_id=060576828680d5762f20c0134588f135",
-		"--page=2",
+		"--offset=2",
 		"--limit=5",
 	}
 
@@ -274,7 +274,7 @@ func TestAnonymousProfile(t *testing.T) {
 		"--secret-key=Mls73",
 		"--region=br-iaas-odin1",
 		"--project_id=060576828680d5762f20c0134588f135",
-		"--page=2",
+		"--offset=2",
 		"--limit=5",
 		"--profile=aoding",
 	}
