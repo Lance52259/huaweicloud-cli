@@ -135,6 +135,11 @@ func getCommandParams(input []string) []string {
 func getParamDetail(param string) (paramKey, paramValue string) {
 
     if isParam(param) {
+
+    	if isNoValueParam(param) {
+			return param[2:], ""
+		}
+
         idx := strings.Index(param, "=")
         if (idx > 2) && (idx < len(param)-1) {
             paramKey = param[2:idx]
