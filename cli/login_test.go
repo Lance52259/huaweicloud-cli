@@ -2,6 +2,7 @@ package cli
 
 import (
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/config"
 	"hwcloudcli/meta"
 	"net/http"
 	"sort"
@@ -75,13 +76,9 @@ func TestReplaceParam(t *testing.T) {
 func TestGetUserAuthParam(t *testing.T) {
 	input := []string{"hcloud", "ecs", "ListServersDetails", "--offset=1", "--username=xxx", "--password=xxx", "--domain=xxx", "--region=xxx"}
 
-	paramSlice := getUserAuthParam(input)
-	expect := []string{"hcloud", "iam", "CreateUserToken", "--auth.identity.methods=password", "--auth.identity.password.user.name=xxx",
-		"--auth.identity.password.user.password=xxx", "--auth.identity.password.user.domain.name=xxx", "--auth.scope.domain.name=xxx", "--region=xxx"}
-
-	sort.Strings(paramSlice)
-	sort.Strings(expect)
-	assert.Equal(t, expect, paramSlice)
+	var ctx = &Context{}
+	err := getUserAuthParam(input, ctx)
+	assert.Nil(t, err)
 }
 
 func TestGetToken(t *testing.T) {
@@ -106,10 +103,10 @@ func TestProcessUserAuth(t *testing.T) {
     assert.Equal(t, "", result)
 }
 
-func TestParseUserAuthCommand(t *testing.T) {
+/*func TestParseUserAuthCommand(t *testing.T) {
 	ctx := &Context{}
 	commandStr := []string{"hcloud", "iam", "KeystoneCreateUserTokenByPassword", "--auth.identity.methods=password", "--auth.identity.password.user.name=xxx",
 		"--auth.identity.password.user.password=xxx", "--auth.identity.password.user.domain.name=xxx", "--auth.scope.domain.name=xxx", "--region=xxx"}
 	err := parseUserAuthCommand(ctx, commandStr)
 	assert.Nil(t, err)
-}
+}*/

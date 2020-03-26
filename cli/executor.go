@@ -789,7 +789,7 @@ func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []string) bool {
         return false
     }
 
-    return false
+    return true
 }
 
 func checkAndSetParamValue(upItem map[string]interface{}, paramKey, paramValue string, innerParam meta.InnerParam) error {

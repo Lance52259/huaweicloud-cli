@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"hwcloudcli/config"
+	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"net/http"
 	"strings"
@@ -71,14 +72,22 @@ func replaceParam(inputSlice []string, paramSlice []string) ([]string, error) {
 	return paramSlice, nil
 }
 
-func getUserAuthParam(input []string) []string {
+func setAuthParamsByPosition(inputParams []string, ctx *Context) {
+	for index := 0; index < len(inputParams); index++ {
+		paramKey, _ := getParamDetail(inputParams[index])
+		if config.REGION == paramKey {
+			ctx.options = append(ctx.options, inputParams[index])
+		} else {
+			ctx.bodyParams = append(ctx.bodyParams, inputParams[index])
+		}
+
+	}
+}
+
+func getUserAuthParam(input []string, ctx *Context) error {
 	var paramSlice []string
 	var err error
 	equation := "="
-
-	paramSlice = append(paramSlice, "hcloud")
-	paramSlice = append(paramSlice, "iam")
-	paramSlice = append(paramSlice, "CreateUserToken")
 	str := config.ParamPrefix + "auth.identity.methods" + equation + PASSWORD
 	paramSlice = append(paramSlice, str)
 	paramSlice, err = replaceParam(input, paramSlice)
@@ -87,7 +96,19 @@ func getUserAuthParam(input []string) []string {
 		return nil
 	}
 
-	return paramSlice
+	var command Command
+	ctx.inputParams = paramSlice[:]
+
+	setAuthParamsByPosition(ctx.inputParams, ctx)
+	command.definition, err = getAuthTemplate(ctx.bodyParams)
+	if nil != err {
+		return err
+	}
+
+	command.service = "iam"
+	ctx.command = &command
+
+	return nil
 }
 
 func getToken(response *http.Response) (string, error) {
@@ -118,12 +139,11 @@ func processUserAuth(ctx *Context) (string, error) {
 		return "", err
 	}
 
-	err = ctx.buildRequestBody(&cliRequest)
+	bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
 	if nil != err {
 		return "", err
 	}
-
-	body, err := formatRequestData(cliRequest.Body)
+	body, err := formatRequestData(bodyStr)
 	if nil != err {
 		return "", err
 	}
@@ -137,33 +157,66 @@ func processUserAuth(ctx *Context) (string, error) {
 	return getToken(response)
 }
 
-func parseUserAuthCommand(ctx *Context, commandStr []string) (err error) {
-	var command Command
-	command.service = commandStr[1]
-	command.operation = commandStr[2]
+func getBodyMap(strArr []string, value string, outParamMap map[string]interface{}) {
+	if 1 == len(strArr) {
+		if "methods" == strArr[0] {
+			tmpValue := make([]interface{}, 1)
+			outParamMap[strArr[0]] = tmpValue
+			tmpValue[0] = value
+		} else {
+			outParamMap[strArr[0]] = value
+		}
+	} else {
+		key := strArr[0]
+		paramMap := outParamMap
+		if tmpMap, ok := outParamMap[key].(map[string]interface{}); ok {
+			paramMap = tmpMap
+			getBodyMap(strArr[1:], value, paramMap)
+		} else {
+			tmpKeyMap := make(map[string]interface{})
+			paramMap[key] = tmpKeyMap
+			getBodyMap(strArr[1:], value, tmpKeyMap)
+			return
+		}
+	}
+}
 
-	command.defFile = getDefFileName(command.service, command.operation)
-	command.definition, err = getProductTemplate(command.service, command.operation)
-	if nil != err {
-		return err
+func getAuthBody(params []string) map[string]interface{} {
+
+	outParamMap := make(map[string]interface{})
+	for index := 0; index < len(params); index++ {
+		paramKey, paramValue := getParamDetail(params[index])
+		strArr := strings.Split(paramKey, config.Separator)
+		getBodyMap(strArr, paramValue, outParamMap)
 	}
 
-	ParamsLib = getParamsLib(command.definition)
-	ctx.command = &command
-	ctx.inputParams = commandStr[3:]
+	return outParamMap
+}
 
-	return ctx.transformInputParams(ctx.inputParams)
+func getAuthTemplate(params []string) (*meta.ApiDefinition, error) {
+	var apiDef meta.ApiDefinition
+
+	apiDef.Request.Path = "/v3/auth/tokens"
+	apiDef.Request.Method = "POST"
+	apiDef.Request.Scheme = "https"
+
+	var tmpParam meta.InnerParam
+	var tmpParams []meta.InnerParam
+	for index := 0; index < len(params); index++ {
+		tmpParam.ParamName = params[index]
+		tmpParams = append(tmpParams, tmpParam)
+	}
+
+	apiDef.Params = tmpParams
+	apiDef.Request.Body = getAuthBody(params)
+
+	return &apiDef, nil
 }
 
 func getIamToken(singleCmd []string) (string, error) {
 
-	paramSlice := getUserAuthParam(singleCmd)
-	if nil == paramSlice {
-		return "", fmt.Errorf("")
-	}
-
 	var ctx = &Context{}
-	err := parseUserAuthCommand(ctx, paramSlice)
+	err := getUserAuthParam(singleCmd, ctx)
 	if nil != err {
 		return "", err
 	}
