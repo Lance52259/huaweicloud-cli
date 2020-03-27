@@ -16,3 +16,7 @@ func TestClearMeta(t *testing.T) {
 	SetDefaultPath()
 	ClearMeta()
 }
+
+func TestSetMetaExpireTime(t *testing.T) {
+	SetMetaExpireTime()
+}
