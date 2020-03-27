@@ -11,6 +11,7 @@ import (
 
 func init() {
 	meta.SetDefaultPath()
+	meta.SetMetaExpireTime()
 	util.SetCLIWorkMode(os.Args)
 }
 

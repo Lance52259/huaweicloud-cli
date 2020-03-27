@@ -9,6 +9,7 @@ import (
 func TestCLIDebug(t *testing.T) {
 
 	SetCLIWorkMode([]string{"hcloud", "vpc", "list", "--debug"})
+	assert.Equal(t, true, debugMode)
 	CLIDebug("print debug info")
 	debugMode = false
 }

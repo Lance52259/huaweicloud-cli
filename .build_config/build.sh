@@ -3,13 +3,10 @@ Package_NAME=${Package_NAME} # 自定义服务名称供构建打包使用，此�
 Release_Version=${Release_Version} # 自定义构建包版本号
 Depository=${Depository}
 Api_Url=${Api_Url}
-flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExporlerDomain=${Api_Url}"
+isBetaEnv=${isBetaEnv}
+flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExporlerDomain=${Api_Url} -X hwcloudcli/meta.isBetaEnv=${isBetaEnv}"
 ##export GO111MODULE=off
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
-##arm64
-bm --action download --name go-bindata --version 3.0.7 --release 105781 --output $WORK_SPACE/
-chmod 777 ./go-bindata.arm64
-./go-bindata.arm64 -o resource/resource.go -pkg resource metaFile/...
 
 echo "building project windows ..."
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build  -ldflags "${flags}" -o hcloud.exe

@@ -124,15 +124,15 @@ func (fc *FileCache) UpdateTime() error {
 func (fc *FileCache) IsExpired() bool {
 
 	if FC_HELP == fc.FcType {
-		if fc.expireTime+HelpInfoListExpireTime > time.Now().Unix() {
+		if HelpInfoListExpireTime > time.Now().Unix() - fc.expireTime {
 			return false
 		}
 	} else if FC_API == fc.FcType {
-		if fc.expireTime+TemplateExpireTime > time.Now().Unix() {
+		if TemplateExpireTime > time.Now().Unix() -  fc.expireTime {
 			return false
 		}
 	} else if FC_HOST == fc.FcType {
-		if fc.expireTime+EndpointExpireTime > time.Now().Unix() {
+		if EndpointExpireTime > time.Now().Unix() -  fc.expireTime {
 			return false
 		}
 	} else {
