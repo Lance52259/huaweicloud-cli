@@ -49,9 +49,9 @@ func parseEndpoint(endpointByte []byte) ([]meta.ServiceGroupInfo, error) {
 		groupInfo := meta.ServiceGroupInfo{}
 		for _, item := range endpointGroupSlice {
 			if itemMap, ok := item.(map[string]interface{}); ok {
-				groupInfo.Region = itemMap["region_id"].(string)
-				groupInfo.GroupId = itemMap["group_id"].(string)
-				groupInfo.Endpoint = itemMap["domain_url"].(string)
+				groupInfo.Region, _ = itemMap["region_id"].(string)
+				groupInfo.GroupId, _ = itemMap["group_id"].(string)
+				groupInfo.Endpoint, _ = itemMap["domain_url"].(string)
 				endpointGroup = append(endpointGroup, groupInfo)
 			}
 		}
