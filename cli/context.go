@@ -534,6 +534,14 @@ func tryGetServiceEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
 	return nil, fmt.Errorf("get endpoint failed")
 }
 
+func setInnerFlag(url string) {
+	if strings.Contains(url, "self.wlcb1api.inhuawei.com") ||
+		strings.Contains(url, "alpha.wlcb1devapi.inhuawei.com") ||
+		strings.Contains(url, "alpha.wlcb1api.inhuawei.com") {
+		InnerRequest = true
+	}
+}
+
 func getRemoteEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
 
 	/* one page is enough */
