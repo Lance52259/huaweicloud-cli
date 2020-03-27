@@ -1,7 +1,6 @@
 package util
 
 import (
-	"fmt"
 	"log"
 	"os"
 	"strings"
@@ -12,7 +11,7 @@ var (
 	debugMode      = false
 	debugLog       *log.Logger
 	HistoryLogFile = "history.log"
-	LogFileSize    = float64(100 * 1024 * 1024)
+	LogFileSize    = int64(100 * 1024 * 1024)
 )
 
 func SetCLIWorkMode(commandStr []string) {
@@ -87,7 +86,7 @@ func IsLogFull() bool {
 	if nil != err {
 		return false
 	}
-	return fileInfo.Size() >= int64(LogFileSize)
+	return fileInfo.Size() >= LogFileSize
 }
 
 func RecordCommand(commandStr []string, result string) (err error) {
@@ -95,12 +94,10 @@ func RecordCommand(commandStr []string, result string) (err error) {
 	historyPath := GetLogPath() + HistoryLogFile
 	fileInfo, err := os.Stat(historyPath)
 	if nil == err {
-		if fileInfo.Size() >= int64(LogFileSize) {
-			str += time.Now().Format("2006-01-02 15:04:05.000") + " log file is full\n"
-			fmt.Println(str)
-		} else if fileInfo.Size() >= int64(LogFileSize*0.8) {
-			str += time.Now().Format("2006-01-02 15:04:05.000") + " the size of log file is over than 80% of specified size\n"
-			fmt.Println(str)
+		if fileInfo.Size() >= LogFileSize {
+			str += time.Now().Format("2006-01-02 15:04:05.000") + " [WARNING] log file is full\n"
+		} else if fileInfo.Size() >= LogFileSize*80/100 {
+			str += time.Now().Format("2006-01-02 15:04:05.000") + " [WARNING] the size of log file is over than 80% of specified size\n"
 		}
 	}
 

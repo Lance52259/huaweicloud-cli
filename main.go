@@ -24,6 +24,7 @@ func main() {
 
 	if util.IsLogFull() {
 		util.RecordCommand(os.Args, "failed")
+		fmt.Println("[WARNING] log file is full, cli can not do any command.")
 		return
 	}
 
