@@ -8,7 +8,6 @@ import (
 	"os"
 )
 
-
 func init() {
 	meta.SetDefaultPath()
 	util.SetCLIWorkMode(os.Args)
@@ -22,6 +21,12 @@ func main() {
 			fmt.Println("ERROR: ", r)
 		}
 	}()
+
+	if util.IsLogFull() {
+		util.RecordCommand(os.Args, "failed")
+		fmt.Println("[WARNING] log file is full, cli can not do any command.")
+		return
+	}
 
 	if !cli.PreCheckInput(os.Args) {
 		cli.SystemHelp()
