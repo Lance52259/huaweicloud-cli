@@ -2,7 +2,6 @@ package cli
 
 import (
 	"bytes"
-	"encoding/json"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -13,6 +12,7 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"time"
 )
 
 type Context struct {
@@ -493,11 +493,21 @@ func getServiceEndpoint(service string) (meta.ServiceInfo, error) {
 	return meta.ServiceInfo{}, fmt.Errorf("doesn't support %s servie ", service)
 }
 
-func tryGetServiceEndpoint(service string) (*meta.ServiceInfo, error) {
+func tryGetEndPoint(service, region string) (endpoint string, err error) {
+
+	serviceEndpoint, err := tryGetServiceEndpoint(service)
+	if nil != err {
+		return "", err
+	}
+
+	return serviceEndpoint.MatchEndpoint(region), nil
+}
+
+func tryGetServiceEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
 
 	endpointCache, cacheErr := meta.GetEndpointCache(service)
 	if nil == cacheErr && !endpointCache.IsExpired() {
-		return endpointCache.Data.(*meta.ServiceInfo), nil
+		return endpointCache.Data.(*meta.ServiceEndpointInfo), nil
 	}
 
 	remoteEndpoint, remoteErr := getRemoteEndpoint(service)
@@ -518,13 +528,13 @@ func tryGetServiceEndpoint(service string) (*meta.ServiceInfo, error) {
 		}
 
 		_ = endpointCache.UpdateTime()
-		return endpointCache.Data.(*meta.ServiceInfo), nil
+		return endpointCache.Data.(*meta.ServiceEndpointInfo), nil
 	}
 
 	return nil, fmt.Errorf("get endpoint failed")
 }
 
-func getRemoteEndpoint(service string) (*meta.ServiceInfo, error) {
+func getRemoteEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
 
 	/* one page is enough */
 	offset := 0
@@ -544,11 +554,15 @@ func getRemoteEndpoint(service string) (*meta.ServiceInfo, error) {
 		return nil, err
 	}
 
-	endpointInfo := meta.ServiceInfo{}
-	err = json.Unmarshal(bodyByte, &endpointInfo)
+	groupInfo, err := parseEndpoint(bodyByte)
 	if nil != err {
 		return nil, err
 	}
+
+	endpointInfo := meta.ServiceEndpointInfo{}
+	endpointInfo.Service = service
+	endpointInfo.GroupInfo = groupInfo
+	endpointInfo.UpdateTime = time.Now().Unix()
 
 	return &endpointInfo, nil
 }

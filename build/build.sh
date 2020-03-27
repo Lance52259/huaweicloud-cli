@@ -17,16 +17,6 @@ GOARCH_ARM="arm64"
 
 buildHelp="build format: sh build.sh <GOOS> {linux | windows | mac}  <GOARCH> {386 | amd64 | arm64}"
 
-function genMeta() {
-
-    cd $PRJ_PATH
-    echo "generating meta ..."
-    go-bindata -o resource/resource.go -pkg resource metaFile/...
-    echo "generate meta successful"
-    cd -
-}
-
-
 function buildLinux() {
 
     arch=$1
@@ -36,8 +26,6 @@ function buildLinux() {
         exit
     fi
 
-    genMeta
-
     cd $SRC_PATH
     echo "building project ..."
     CGO_ENABLED=0 GOOS=linux GOARCH=${arch} go build  -ldflags "-X $PROJECT/config.version=$FULLVERSION" -o bin/hcloud
@@ -45,7 +33,6 @@ function buildLinux() {
     echo "build project successful"
     cd -
 }
-
 
 function buildWindows() {
 
@@ -55,8 +42,6 @@ function buildWindows() {
         echo $buildHelp
         exit
     fi
-
-    genMeta
 
     cd $SRC_PATH
     echo "building project ..."
@@ -69,7 +54,6 @@ function buildWindows() {
     cd -
 }
 
-
 function buildMac() {
 
     arch=$1
@@ -78,8 +62,6 @@ function buildMac() {
         echo $buildHelp
         exit
     fi
-
-    genMeta
 
     cd $SRC_PATH
     echo "building project ..."
