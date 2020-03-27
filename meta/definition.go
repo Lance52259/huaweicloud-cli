@@ -110,8 +110,8 @@ var MetaOptionDesc = []string{
 const (
 	GlobalRegion           = "Global"
 	HelpInfoListExpireTime = 1 * 24 * 3600  /* 1 days */
-	TemplateExpireTime     = 3 * 24 * 3600  /* 3 days */
-	EndpointExpireTime     = 30 * 24 * 3600 /* 30 days */
+	TemplateExpireTime     = 7 * 24 * 3600  /* 7 days */
+	EndpointExpireTime     = 14 * 24 * 3600 /* 14 days */
 	MetaCommandArgc        = 3
 	MetaCommandDesc        = "clear local meta cache"
 	ServiceListFile        = "services.json"

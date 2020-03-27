@@ -148,13 +148,13 @@ func TestGetValueFromOptions(t *testing.T) {
 //	assert.Equal(t, "", endpoint)
 //}
 
-func TestTryGetServiceEndpoint(t *testing.T) {
+func TestTryGetEndpoint(t *testing.T) {
 
 	meta.SetDefaultPath()
 	service := "ecs"
 	region := "br-iaas-odin1"
 	setInnerRequestFlag(region)
-	_, _ = tryGetServiceEndpoint(service)
+	_, _ = tryGetEndPoint(service, region)
 
 }
 

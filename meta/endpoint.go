@@ -104,3 +104,14 @@ func (s ServiceInfo) MatchSpecialRegion(region string) (endpoint string) {
 
 	return
 }
+
+func (se ServiceEndpointInfo) MatchEndpoint(region string) (endpoint string) {
+
+	for _, groupInfo := range se.GroupInfo {
+		if groupInfo.Region == region {
+			return groupInfo.Endpoint
+		}
+	}
+
+	return ""
+}

@@ -34,11 +34,11 @@ const (
 
 var (
     DepositoryUrl        = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
-    ApiExporlerDomain    = "https://apiexplorer.developer.huaweicloud.com"
-    ServicesUrl          = ApiExporlerDomain + "/v1/product"
-    ApiListUrl           = ApiExporlerDomain + "/v1/apis"
-    EndPointsUrl         = ApiExporlerDomain + "/v1/groups"
-    ApiUrl               = ApiExporlerDomain + "/v2/api"
+    ApiExplorerDomain    = "https://apiexplorer.developer.huaweicloud.com"
+    ServicesUrl          = ApiExplorerDomain + "/v1/product"
+    ApiListUrl           = ApiExplorerDomain + "/v1/apis"
+    EndPointsUrl         = ApiExplorerDomain + "/v1/groups"
+    ApiUrl               = ApiExplorerDomain + "/v2/api"
     SupportUrl           = "https://support.huaweicloud.com/cli/"
     CurrentProfile       = Profile{}
     ConfigureCmd         = []string{INIT, SET, LIST, SHOW, DELETE}
