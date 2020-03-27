@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -73,25 +74,18 @@ func parseOperations(response *http.Response) (operations []string, apiCount flo
 		return
 	}
 
-	if !isGetDataFromRemoteSuccess(dataMap) {
-		err = fmt.Errorf("get data from remote failed")
-		return
-	}
-
-	resultMap, ok := dataMap["result"].(map[string]interface{})
-	if !ok {
-		err = fmt.Errorf("there is no result")
-		return
-	}
-
-	count, isExist := resultMap["count"].(float64)
+	count, isExist := dataMap["count"].(float64)
 	if !isExist {
 		err = fmt.Errorf("there is no count")
 		return
 	}
+	if 0 == count {
+		err = fmt.Errorf("api count is 0")
+		return
+	}
 	apiCount = count
 
-	apiArr, ok := resultMap["apis"].([]interface{})
+	apiArr, ok := dataMap["apis"].([]interface{})
 	if !ok {
 		err = fmt.Errorf("there is no apis")
 		return
@@ -134,8 +128,14 @@ func getOperationsFromRemote(service string) ([]string, error) {
 
 	/* one page 100 api info, one request one page */
 	for {
-		url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&pageno=" + strconv.FormatFloat(pageNum, 'f', -1, 64) + "&pagesize=100"
-		response, err := http.Get(url)
+		url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&offset=" + strconv.FormatFloat(pageNum, 'f', -1, 64) + "&limit=100"
+		request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
+		if nil != err {
+			return nil, err
+		}
+		setInnerFlag(url)
+
+		response, err := sendRequest(request)
 		if nil != err {
 			return nil, fmt.Errorf("Get operations failed, please access " + config.SupportUrl + service + ".html for more information")
 		}
