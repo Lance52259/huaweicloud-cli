@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"fmt"
 	"hwcloudcli/config"
 	"hwcloudcli/meta"
@@ -236,45 +237,33 @@ func getServiceOperations(service string) ([]string, error) {
 	return nil, err
 }
 
-func isGetDataFromRemoteSuccess(jsonMap map[string]interface{}) bool {
-	_, ok := jsonMap["status"].(string)
-	if !ok {
-		return false
-	}
-
-	return "success" == jsonMap["status"].(string)
-}
-
 func getServicesFromRemote() ([]string, error) {
 
-	response, err := http.Get(config.ServicesUrl)
+	request, err := http.NewRequest("GET", config.ServicesUrl, bytes.NewBuffer([]byte("")))
+	if nil != err {
+		return nil, err
+	}
+
+	setInnerFlag(config.ServicesUrl)
+	response, err := sendRequest(request)
 	if nil != err {
 		return nil, fmt.Errorf("get services from [" + config.ServicesUrl + "] failed, please access " + config.SupportUrl + " for more information")
 	}
 
 	var services []string
-	var dataMap = make(map[string]interface{})
+	var dataArr []interface{}
 	bodyByte, err := parseResponseBody(response)
 	if nil != err {
 		return nil, err
 	}
 
-	err = util.ConvertStrToMap(string(bodyByte), &dataMap)
+	err = util.ConvertStrToMap(string(bodyByte), &dataArr)
 	if nil != err {
 		return nil, err
 	}
 
-	if !isGetDataFromRemoteSuccess(dataMap) {
-		return nil, fmt.Errorf("get data from remote failed")
-	}
-
-	resultArr, ok := dataMap["result"].([]interface{})
-	if !ok {
-		return nil, fmt.Errorf("there is no result")
-	}
-
-	for i := 0; i < len(resultArr); i++ {
-		if resultMap, ok := resultArr[i].(map[string]interface{}); ok {
+	for i := 0; i < len(dataArr); i++ {
+		if resultMap, ok := dataArr[i].(map[string]interface{}); ok {
 			services = parseServices(resultMap, services)
 		}
 	}
@@ -305,7 +294,14 @@ func getAllService() ([]string, error) {
 }
 
 func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefinition, error) {
-	response, err := http.Get(config.ApiUrl + "?productshort=" + service + "&apiname=" + operation)
+	url := config.ApiUrl + "?productshort=" + service + "&name=" + operation
+	request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
+	if nil != err {
+		return nil, err
+	}
+
+	setInnerFlag(url)
+	response, err := sendRequest(request)
 	if nil != err {
 		return nil, err
 	}
@@ -321,16 +317,7 @@ func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefiniti
 		return nil, err
 	}
 
-	if !isGetDataFromRemoteSuccess(dataMap) {
-		return nil, fmt.Errorf("get data from remote failed")
-	}
-
-	resultMap, ok := dataMap["result"].(map[string]interface{})
-	if !ok {
-		return nil, fmt.Errorf("result not exist")
-	}
-
-	apiDef, err := parseAndReturnApiDefinition(resultMap)
+	apiDef, err := parseAndReturnApiDefinition(dataMap)
 	if nil != err {
 		return nil, err
 	}
