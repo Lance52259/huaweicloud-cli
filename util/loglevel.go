@@ -1,6 +1,7 @@
 package util
 
 import (
+	"fmt"
 	"log"
 	"os"
 	"strings"
@@ -8,9 +9,10 @@ import (
 )
 
 var (
-	debugMode = false
-	debugLog *log.Logger
+	debugMode      = false
+	debugLog       *log.Logger
 	HistoryLogFile = "history.log"
+	LogFileSize    = float64(100 * 1024 * 1024)
 )
 
 func SetCLIWorkMode(commandStr []string) {
@@ -50,11 +52,11 @@ func GetLogPath() (logPath string) {
 func GetCliName(cmd string) string {
 	arr := strings.Split(cmd, string(os.PathSeparator))
 
-	return arr[len(arr) - 1]
+	return arr[len(arr)-1]
 }
 
 func isContainSensitiveWords(key string) bool {
-	sensitiveWords := []string {"access-key", "secret-key", "X-Auth-Token", "password"}
+	sensitiveWords := []string{"access-key", "secret-key", "X-Auth-Token", "password"}
 	for index := 0; index < len(sensitiveWords); index++ {
 		if strings.Contains(key, sensitiveWords[index]) {
 			return true
@@ -68,7 +70,7 @@ func sensitiveWordsAnonymization(commandStr string) string {
 
 	if strings.HasPrefix(commandStr, "--") {
 		idx := strings.Index(commandStr, "=")
-		if (idx > 2) && (idx < len(commandStr) - 1) {
+		if (idx > 2) && (idx < len(commandStr)-1) {
 			key := commandStr[2:idx]
 			if isContainSensitiveWords(key) {
 				return key + "=" + "****"
@@ -79,8 +81,28 @@ func sensitiveWordsAnonymization(commandStr string) string {
 	return commandStr
 }
 
-func RecordCommand(commandStr []string, result string) (err error){
+func IsLogFull() bool {
 	historyPath := GetLogPath() + HistoryLogFile
+	fileInfo, err := os.Stat(historyPath)
+	if nil != err {
+		return false
+	}
+	return fileInfo.Size() >= int64(LogFileSize)
+}
+
+func RecordCommand(commandStr []string, result string) (err error) {
+	var str string
+	historyPath := GetLogPath() + HistoryLogFile
+	fileInfo, err := os.Stat(historyPath)
+	if nil == err {
+		if fileInfo.Size() >= int64(LogFileSize) {
+			str += time.Now().Format("2006-01-02 15:04:05.000") + " log file is full\n"
+			fmt.Println(str)
+		} else if fileInfo.Size() >= int64(LogFileSize*0.8) {
+			str += time.Now().Format("2006-01-02 15:04:05.000") + " the size of log file is over than 80% of specified size\n"
+			fmt.Println(str)
+		}
+	}
 
 	fd, err := os.OpenFile(historyPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0666)
 	if nil != err {
@@ -88,7 +110,7 @@ func RecordCommand(commandStr []string, result string) (err error){
 	}
 	defer fd.Close()
 	spaceStr := " "
-	str := time.Now().Format("2006-01-02 15:04:05.000")
+	str += time.Now().Format("2006-01-02 15:04:05.000")
 	str += spaceStr
 	str += GetCliName(commandStr[0]) + spaceStr
 	for i := 1; i < len(commandStr); i++ {
@@ -110,7 +132,7 @@ func IsDebug() bool {
 }
 
 func CLIDebug(str string) {
-	if IsDebug()  {
+	if IsDebug() {
 		debugLog.Println(str)
 	}
 }

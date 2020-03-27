@@ -8,7 +8,6 @@ import (
 	"os"
 )
 
-
 func init() {
 	meta.SetDefaultPath()
 	meta.SetMetaExpireTime()
@@ -23,6 +22,11 @@ func main() {
 			fmt.Println("ERROR: ", r)
 		}
 	}()
+
+	if util.IsLogFull() {
+		util.RecordCommand(os.Args, "failed")
+		return
+	}
 
 	if !cli.PreCheckInput(os.Args) {
 		cli.SystemHelp()
