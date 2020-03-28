@@ -244,7 +244,7 @@ func getServicesFromRemote() ([]string, error) {
 		return nil, err
 	}
 
-	setInnerFlag(config.ServicesUrl)
+	setInnerRequestFlag(config.ServicesUrl)
 	response, err := sendRequest(request)
 	if nil != err {
 		return nil, fmt.Errorf("get services from [" + config.ServicesUrl + "] failed, please access " + config.SupportUrl + " for more information")
@@ -300,7 +300,7 @@ func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefiniti
 		return nil, err
 	}
 
-	setInnerFlag(url)
+	setInnerRequestFlag(url)
 	response, err := sendRequest(request)
 	if nil != err {
 		return nil, err
