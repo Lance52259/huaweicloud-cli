@@ -2,6 +2,7 @@ package cli
 
 import (
 	"github.com/stretchr/testify/assert"
+	"os"
 	"runtime"
 	"testing"
 )
@@ -55,4 +56,17 @@ func TestCheckUpgradeParam(t *testing.T) {
 	cmd = []string {"hcloud", "update", "--count=1"}
 	err = checkUpgradeParam(cmd)
 	assert.Equal(t, "param error", err.Error())
+}
+
+func TestCalShaValue(t *testing.T) {
+	str := "1234"
+	result, err := calShaValue([]byte(str))
+	assert.Nil(t, err)
+	expectValue := "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"
+	assert.Equal(t, expectValue, result)
+}
+
+func TestGetFileMode(t *testing.T) {
+	result := getFileMode("hcloud.exe")
+	assert.Equal(t, os.FileMode(0x1ed), result)
 }

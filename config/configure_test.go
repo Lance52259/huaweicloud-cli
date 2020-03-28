@@ -2,6 +2,7 @@ package config
 
 import (
 	"github.com/stretchr/testify/assert"
+	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"testing"
 )
@@ -278,4 +279,23 @@ func TestGetAndPrintDefaultValue(t *testing.T) {
 		result := getAndPrintDefaultValue(p, params[index])
 		assert.Equal(t, expect[index], result)
 	}
+}
+
+func TestGetProfile(t *testing.T) {
+	_, err := GetProfile("test")
+	assert.NotNil(t, err)
+}
+
+func TestLoadCurrentProfile(t *testing.T) {
+	_, err := LoadCurrentProfile()
+	assert.NotNil(t, err)
+}
+
+func TestSetCurrentProfile(t *testing.T) {
+	intputProfile := Profile{ProfileName: "test", XAuthToken: "1", AuthMode: meta.XAuthToken}
+	SetCurrentProfile(intputProfile)
+
+	outputProfile := GetCurrentProfile()
+
+	assert.Equal(t, intputProfile, outputProfile)
 }

@@ -1108,9 +1108,9 @@ func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinitio
     return true
 }
 
-func needPrintBody(product, operation string) bool {
+func needPrintBody(service, operation string) bool {
 
-    if OBS_SERVER == product && "GetObject" == operation {
+	if OBS_SERVER == service && "GetObject" == operation {
         return false
     }
 
@@ -1126,8 +1126,9 @@ func getContentType(response *http.Response) string {
     return ""
 }
 
-func needPrintHeader(product, operation string) bool {
-    if (product == IAM_SERVER) && ("CreateUserToken" == operation || "CreateAgencyToken" == operation) {
+func needPrintHeader(service, operation string) bool {
+	operations := []string{"KeystoneCreateUserTokenByPassword", "KeystoneCreateAgencyToken", "KeystoneCreateUserTokenByPasswordAndMFA"}
+	if (service == IAM_SERVER) && (util.IsContainParam(operation, operations)) {
         return true
     }
 
