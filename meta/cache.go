@@ -22,7 +22,7 @@ type FileCache struct {
 	dataByte   []byte
 	Data       interface{}
 	LoadFlag   bool
-	expireTime int64
+	updateTime int64
 }
 
 func NewFileCache(fcType CacheType, filename string) *FileCache {
@@ -50,7 +50,7 @@ func (fc *FileCache) load() error {
 		}
 
 		fc.Data = &tempItem
-		fc.expireTime = tempItem.UpdateTime
+		fc.updateTime = tempItem.UpdateTime
 	} else if FC_API == fc.FcType {
 		tempApi := ApiDefinition{}
 		err := yaml.Unmarshal(dataByte, &tempApi)
@@ -59,7 +59,7 @@ func (fc *FileCache) load() error {
 		}
 
 		fc.Data = &tempApi
-		fc.expireTime = tempApi.UpdateTime
+		fc.updateTime = tempApi.UpdateTime
 	} else if FC_HOST == fc.FcType {
 		tempHost := ServiceInfo{}
 		err := json.Unmarshal(dataByte, &tempHost)
@@ -68,7 +68,7 @@ func (fc *FileCache) load() error {
 		}
 
 		fc.Data = &tempHost
-		fc.expireTime = tempHost.UpdateTime
+		fc.updateTime = tempHost.UpdateTime
 	} else {
 		panic("unknown cache type")
 	}
@@ -124,15 +124,15 @@ func (fc *FileCache) UpdateTime() error {
 func (fc *FileCache) IsExpired() bool {
 
 	if FC_HELP == fc.FcType {
-		if fc.expireTime+HelpInfoListExpireTime > time.Now().Unix() {
+		if HelpInfoListExpireTime > time.Now().Unix() - fc.updateTime {
 			return false
 		}
 	} else if FC_API == fc.FcType {
-		if fc.expireTime+TemplateExpireTime > time.Now().Unix() {
+		if TemplateExpireTime > time.Now().Unix() -  fc.updateTime {
 			return false
 		}
 	} else if FC_HOST == fc.FcType {
-		if fc.expireTime+EndpointExpireTime > time.Now().Unix() {
+		if EndpointExpireTime > time.Now().Unix() -  fc.updateTime {
 			return false
 		}
 	} else {

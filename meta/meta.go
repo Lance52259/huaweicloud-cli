@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"hwcloudcli/util"
 	"io/ioutil"
+	"math"
 	"os"
 	"strings"
 )
@@ -125,4 +126,17 @@ func ClearMeta() {
 	fmt.Println("clear meta cache finish")
 
 	return
+}
+
+func SetMetaExpireTime() {
+
+	if isBetaEnv {
+		HelpInfoListExpireTime = 60 /* 60 seconds */
+		TemplateExpireTime     = 60
+		EndpointExpireTime     = 60
+	} else {
+		HelpInfoListExpireTime = math.MaxInt64 /* never */
+		TemplateExpireTime     = math.MaxInt64
+		EndpointExpireTime     = math.MaxInt64
+	}
 }

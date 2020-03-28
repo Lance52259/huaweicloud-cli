@@ -49,9 +49,21 @@ func parseEndpoint(endpointByte []byte) ([]meta.ServiceGroupInfo, error) {
 		groupInfo := meta.ServiceGroupInfo{}
 		for _, item := range endpointGroupSlice {
 			if itemMap, ok := item.(map[string]interface{}); ok {
-				groupInfo.Region = itemMap["region_id"].(string)
-				groupInfo.GroupId = itemMap["group_id"].(string)
-				groupInfo.Endpoint = itemMap["domain_url"].(string)
+				groupInfo.Region, ok = itemMap["region_id"].(string)
+				if !ok {
+					return nil, fmt.Errorf("parse region_id failed")
+				}
+
+				groupInfo.GroupId, ok = itemMap["group_id"].(string)
+				if !ok {
+					return nil, fmt.Errorf("parse group_id failed")
+				}
+
+				groupInfo.Endpoint, _ = itemMap["domain_url"].(string)
+				if !ok {
+					return nil, fmt.Errorf("parse domain_url failed")
+				}
+
 				endpointGroup = append(endpointGroup, groupInfo)
 			}
 		}
@@ -133,7 +145,7 @@ func getOperationsFromRemote(service string) ([]string, error) {
 		if nil != err {
 			return nil, err
 		}
-		setInnerFlag(url)
+		setInnerRequestFlag(url)
 
 		response, err := sendRequest(request)
 		if nil != err {

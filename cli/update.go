@@ -173,7 +173,7 @@ func getCliRemoteVersions() (version string, err error) {
 	contentType := "application/text"
 
 	url := config.DepositoryUrl + "version.txt"
-	setInnerRequestFlag(CN_NORTH_SIX)
+	setInnerRequestFlag(url)
 	body, err := sendUpdateRequest(url, contentType)
 	if nil != err {
 		return "", err
