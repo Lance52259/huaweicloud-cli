@@ -10,12 +10,12 @@ Huawei Cloud CLI基于GO-lang语言开发，以OpenAPI为元数据驱动命令�
 ## 使用说明
 命令行使用举例：
 
-`hcloud --help                             //系统级帮助，列出使用帮助`
-`hcloud ecs --help                         //列出ecs服务可用api列表`
-`hcloud configure help                     //配置功能帮助`
-`hcloud ecs NovaListServers --help         //列出具体API接口参数信息`
-`hcloud vpc ListVpcs --profile=default     //配置AK/SK或者token后调用api`
-`hcloud vpc ListVpcs --region=br-iaas-odin1 --project_id=xxx --access-key=xxx --secret-key=xxx //不配置AK/SK或者token时调用api`
+    $ hcloud --help                             //系统级帮助，列出使用帮助
+    $ hcloud ecs --help                         //列出ecs服务可用api列表
+    $ hcloud configure help                     //配置功能帮助
+    $ hcloud ecs NovaListServers --help         //列出具体API接口参数信息
+    $ hcloud vpc ListVpcs --profile=default     //配置AK/SK或者token后调用api
+    $ hcloud vpc ListVpcs --region=cn-north-1 --project_id=xxx --access-key=xxx --secret-key=xxx //不配置AK/SK或者token时调用api
 
 
 更多帮助请使用--help查询，在线帮助文档请参考：https://support.huaweicloud.com/hwcloudcli/hwcloudcli_04_0100.html。
@@ -28,11 +28,16 @@ Huawei Cloud CLI基于GO-lang语言开发，以OpenAPI为元数据驱动命令�
 * 4、secret-key：秘密访问密钥（SK），是您在华为云的长期身份凭证。华为云通过AK识别访问用户的身份，通过SK对请求数据进行签名验证，用于确保请求的机密性、完整性和请求者身份的正确性（https://support.huaweicloud.com/intl/zh-cn/usermanual-ca/zh-cn_topic_0046606340.html）。
 * 5、project-id：项目ID（https://support.huaweicloud.com/api-projectman/projectman_api_1005.html）。
 * 6、region：所属区域（https://support.huaweicloud.com/iam_faq/iam_01_0011.html）。
-* 7、securitytoken：用户获取的临时token，必须和临时AK/SK同时使用（https://support.huaweicloud.com/api-iam/iam_04_0002.html）。
+* 7、security-token：用户获取的临时token，必须和临时AK/SK同时使用（https://support.huaweicloud.com/api-iam/iam_04_0002.html）。
 * 8、X-Auth-Token：是系统颁发给IAM用户的访问令牌，承载用户的身份、权限等信息（https://support.huaweicloud.com/api-iam/iam_30_0000.html）。
 
 上述信息仅用于工具在OpenAPI调用时透传给华为云API网关，是进行接口鉴权的必要数据。您可通过configure命令将上述信息配置后加密保存在您计算机当前用户的家目录下的config.json文件中，默认永久保存除非用户使用configure命令删除或者直接对config.json文件清理。您也可以在调用API的命令行中直接输入相关配置而不进行本地保存。
 存储位置举例：
-    Linux系统: /home/{当前用户名}/.hcloud/config.json
-    Windows系统：C:\Users\{当前用户名}\.hcloud\config.json
-    Mac系统：/Users/{当前用户名}/.hcloud/config.json
+* Linux系统: /home/{当前用户名}/.hcloud/config.json
+
+* Windows系统：C:\Users\{当前用户名}\.hcloud\config.json
+
+* Mac系统：/Users/{当前用户名}/.hcloud/config.json
+
+##用户指南
+*   [命令行系统命令简介](docs/cli系统命令使用介绍.md)
