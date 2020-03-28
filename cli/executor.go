@@ -1077,6 +1077,7 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         return nil, err
     }
 
+    setInnerRequestFlag(url)
     response, err := sendRequest(request)
     if nil != err {
         return nil, err

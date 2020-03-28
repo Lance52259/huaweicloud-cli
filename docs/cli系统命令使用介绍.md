@@ -2,7 +2,7 @@
 
 ## 简介
 
-华为云命令行工具提供了6个系统级命令：配置管理、登录、自动更新、历史命令查询、查询命令行工具版本、帮助命令。下面将分别介绍。
+华为云命令行工具提供了6个系统级命令：配置管理、自动更新、缓存清理、历史命令查询、查询命令行工具版本、帮助命令。下面将分别介绍。
 
 ## 使用华为云命令行
 
@@ -17,7 +17,7 @@
 
 ## 配置管理
 在使用华为云命令行之前，用户需要注册华为云账号，配置管理华为云资源所需的认证信息、region等。
-系统配置命令包含系统初始化、配置文件的增删改查等，具体如下表：
+系统配置命令包含系统初始化、配置文件的增删改查等, 具体如下表：
 
 |  系统命令   | 功能简介  |
 |  ----  | ----  |
@@ -47,7 +47,7 @@
 
 华为云大部分操作都需要指定项目id，用户可以登录华为云[获取项目id](https://support.huaweicloud.com/devg-sdk/zh-cn_topic_0070637164.html)
 
-    $ hcloud configure set --profile=aoding --project=068119467**********dc01f0af89d2e
+    $ hcloud configure set --profile=aoding --project-id=068119467**********dc01f0af89d2e
 *   修改配置项认证模式
 
 
@@ -64,10 +64,10 @@
 
 AK 和SK 必须一起修改
 
-    $ hcloud configure set --profile=aoding --accessKeyId=ASDHKFI --secretAccessKey=HUIGHIGasdfhkoihsdfGHIH
+    $ hcloud configure set --profile=aoding --access-key=ASDHKFI --secret-key=HUIGHIGasdfhkoihsdfGHIH
 注：配置项可以一次修改多个，例如同时修改 project  和 region， 命令如下
 
-    $ hcloud configure set --profile=aoding --project=068119467**********dc01f0af89d2e --region=cn-north-1
+    $ hcloud configure set --profile=aoding --project-id=068119467**********dc01f0af89d2e --region=cn-north-1
 
 ### 配置项列表查询
 
@@ -80,7 +80,7 @@ AK 和SK 必须一起修改
      accessKeyId    :  rMKx8nd9xNWKFNp********YG0jJRvKxA4jcdxrkfWQ=
      secretAccessKey:  X1AQrfhFa3ah+********i1G0BlOanYqXmk7wARfHEO7Pb2kBfkDxivP7Egk
      region         :  ap-southeast-1
-     project        :  068119467**********dc01f0af89d2e
+     projectId      :  068119467**********dc01f0af89d2e
      output         :  json
      ----------------------------------------------------------
      name           :  aoding
@@ -88,7 +88,7 @@ AK 和SK 必须一起修改
      accessKeyId    :  vFsEuxMOeoxt7mP4g********s9S/4YR8BwaEJO81aY=
      secretAccessKey:  jNC0NlpV0CH3L1ibB+********4htRtdJNDnslDU4egnDITod+6p/496kxjc9xp
      region         :  cn-north-1
-     project        :  0605768**********0134588f135
+     projectId      :  0605768**********0134588f135
      output         :  json
      ----------------------------------------------------------
 
@@ -105,7 +105,7 @@ json 格式 需要指定 --output参数
        "xAuthToken": "",
        "expiresAt": "",
        "region": "ap-southeast-1",
-       "project": "068119467e002********c01f0af89d2e",
+       "projectId": "068119467e002********c01f0af89d2e",
        "language": "cn",
        "output": "json"
      }
@@ -119,7 +119,7 @@ json 格式 需要指定 --output参数
        "xAuthToken": "",
        "expiresAt": "",
        "region": "cn-north-1",
-       "project": "060576828680********0c0134588f135",
+       "projectId": "060576828680********0c0134588f135",
        "language": "cn",
        "output": "json"
      }
@@ -135,7 +135,7 @@ json 格式 需要指定 --output参数
       accessKeyId    :  H9NNF*******G65MXW
       secretAccessKey:  Mls73E****************************TZOe58
       region         :  cn-north-1
-      project        :  0605768**********0134588f135
+      projectId      :  0605768**********0134588f135
       output         :  json
 
 json 格式 需要指定 --output 参数
@@ -150,7 +150,7 @@ json 格式 需要指定 --output 参数
       "xAuthToken": "",
       "expiresAt": "",
       "region": "cn-north-1",
-      "project": "0605768**********0134588f135",
+      "projectId": "0605768**********0134588f135",
       "language": "cn",
       "output": "json"
     }
@@ -160,16 +160,12 @@ json 格式 需要指定 --output 参数
     $ hcloud configure delete --profile=test
 
 
-## 登录
+## 缓存清理
 
-华为云命令行也支持用户名密码初始化， 系统会获取相应的token保存在配置文件中。命令需要指定IAM用户名，密码，租户id 和 区域。具体如下
+华为云命令行会缓存api调用过程中产生的元数据信息，放置到当前用户的home目录中的.hcloud子目录下。
+用户可以通过如下命令进行缓存的清理:
 
-    $ hcloud login --username=user1 --password=user1passwd --domain=domainId --region=cn-north-1
-
-默认情况下会获取d租户范围内的token。除此之外 还可以指定具体的项目id，获取可以访问具体项目资源的token
-
-    $ hcloud login --username=user1 --password=user1passwd --domain=domainId --region=cn-north-1 --project-id=068119467**********dc01f0af89d2e
-
+    $ hcloud meta --clear
 
 ## 自动更新
 
@@ -223,7 +219,7 @@ json 格式 需要指定 --output 参数
 
 华为云命令行除了可以从配置文件读取project信息外，还可以显示指定操作的project信息，如：
 
-    $ hcloud ecs ShowServer --server_id=0439ce2d-2974-4e12-9699-e3a33ca9a5f7  --project=068119467e098987sdf2dc01f0af89d2e
+    $ hcloud ecs ShowServer --server_id=0439ce2d-2974-4e12-9699-e3a33ca9a5f7  --project-id=068119467e098987sdf2dc01f0af89d2e
 
 *   --output 选项
 
@@ -384,3 +380,22 @@ json文本的参数输入格式如下，根据参数在请求中的位置形成j
             }
           }
         }
+        
+ 
+## 无配置使用
+华为云命令行除了可以使用配置文件进行openAPI的远程调用之外， 同时也提供了无配置的操作方式，用户可以通过AK/SK或者用户名密码的
+方式直接进行openAPI的远程调用
+
+* AK/SK方式
+    用户可以直接输入 ak/sk 进行openAPI的远程调用
+    
+    $ hcloud ecs NovaListAvailabilityZone --region=cn-north-1 --access-key=XXX  --secret-key=XXX
+
+
+* 用户名密码方式
+    用户可以直接输入iam 用户名、密码、域账号、项目id
+    
+    $ hcloud ecs NovaListAvailabilityZone --region=cn-north-1 --username=user --password=password --domain=domain_name --project-id=123
+    
+    注： 其中项目id是非必选的， 如果调用的openAPI可以不指定项目id,可则用户可以省略--project-id参数
+    
