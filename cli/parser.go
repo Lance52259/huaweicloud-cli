@@ -59,7 +59,7 @@ func parseEndpoint(endpointByte []byte) ([]meta.ServiceGroupInfo, error) {
 					return nil, fmt.Errorf("parse group_id failed")
 				}
 
-				groupInfo.Endpoint, _ = itemMap["domain_url"].(string)
+				groupInfo.Endpoint, ok = itemMap["domain_url"].(string)
 				if !ok {
 					return nil, fmt.Errorf("parse domain_url failed")
 				}
