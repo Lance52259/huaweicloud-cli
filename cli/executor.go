@@ -11,6 +11,7 @@ import (
     "hwcloudcli/util"
     "io"
     "io/ioutil"
+	"net"
     "net/http"
     "os"
     "path/filepath"
@@ -18,6 +19,7 @@ import (
     "sort"
     "strconv"
     "strings"
+	"time"
 )
 
 func getProductTemplate(service string, operation string) (*meta.ApiDefinition, error) {
@@ -374,7 +376,7 @@ func checkConfigureInput(multiLevelCmd []string) (error, bool) {
 }
 
 func doConfigureCmd(multiLevelCmd []string) {
-	err, isHelp := checkConfigureInput(multiLevelCmd);
+	err, isHelp := checkConfigureInput(multiLevelCmd)
 	if nil != err {
 	    fmt.Println(err)
 		config.ConfigureHelp()
@@ -1050,7 +1052,23 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
 }
 
 func sendRequest(request *http.Request) (*http.Response, error) {
-    client := http.DefaultClient
+	client := &http.Client{
+		Transport: &http.Transport{
+			Proxy: http.ProxyFromEnvironment,
+			DialContext: (&net.Dialer{
+				Timeout:   30 * time.Second,
+				KeepAlive: 30 * time.Second,
+				DualStack: true,
+			}).DialContext,
+			ForceAttemptHTTP2:     true,
+			MaxIdleConns:          100,
+			IdleConnTimeout:       90 * time.Second,
+			TLSHandshakeTimeout:   10 * time.Second,
+			ExpectContinueTimeout: 1 * time.Second,
+			TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13},
+		},
+	}
+
     if InnerRequest {
         client = &http.Client{
             Transport: &http.Transport{
