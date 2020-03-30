@@ -61,7 +61,7 @@ func (fc *FileCache) load() error {
 		fc.Data = &tempApi
 		fc.updateTime = tempApi.UpdateTime
 	} else if FC_HOST == fc.FcType {
-		tempHost := ServiceInfo{}
+		tempHost := ServiceEndpointInfo{}
 		err := json.Unmarshal(dataByte, &tempHost)
 		if nil != err {
 			return fmt.Errorf("load endpoint cache failed")
@@ -104,7 +104,7 @@ func (fc *FileCache) UpdateTime() error {
 			}
 		}
 	} else if FC_HOST == fc.FcType {
-		if tempHost, ok := fc.Data.(*ServiceInfo); ok {
+		if tempHost, ok := fc.Data.(*ServiceEndpointInfo); ok {
 			tempHost.UpdateTime = time.Now().Unix()
 			dataByte, err = json.MarshalIndent(tempHost, "", "\t")
 			if nil != err {
