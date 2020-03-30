@@ -23,6 +23,8 @@ const (
 	inStr    = "in"
 
 	MAX_WAIT_LOOP = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
+
+	RECORD_COUNT = 50
 )
 
 type CmdType string
