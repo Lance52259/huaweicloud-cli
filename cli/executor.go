@@ -217,6 +217,14 @@ func obsSaveFile(response *http.Response, cliContext *Context) {
     }
 }
 
+func initIamOperation(command *Command) {
+	operations := []string{"KeystoneCreateUserTokenByPassword", "KeystoneCreateAgencyToken", "KeystoneCreateUserTokenByPasswordAndMFA"}
+	if util.IsContainParam(command.operation, operations) {
+		command.HandleAfterRequest = iamPrintToken
+	}
+}
+
+
 func initObsOperation(command *Command) {
 
     if "GetObject" == command.operation {
@@ -348,24 +356,32 @@ func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, 
     return paramMap, config.CheckConfigureParam(paramMap, operation)
 }
 
-func checkConfigureInput(multiLevelCmd []string) error {
+func checkConfigureInput(multiLevelCmd []string) (error, bool) {
     if len(multiLevelCmd) < 3 {
-        return fmt.Errorf("operation must input")
+        return fmt.Errorf("operation must input"), false
     }
 
     operation := multiLevelCmd[2]
-    if !util.IsContainParam(operation, config.ConfigureCmd) {
-        return fmt.Errorf(operation + " is not a valid configure operation")
+    if isHelpParam(operation) {
+        return nil, true
     }
 
-    return nil
+    if !util.IsContainParam(operation, config.ConfigureCmd) {
+        return fmt.Errorf(operation + " is not a valid configure operation"), false
+    }
 
+    return nil, false
 }
 
 func doConfigureCmd(multiLevelCmd []string) {
-    err := checkConfigureInput(multiLevelCmd)
-    if nil != err {
-        fmt.Println(err)
+	err, isHelp := checkConfigureInput(multiLevelCmd);
+	if nil != err {
+	    fmt.Println(err)
+		config.ConfigureHelp()
+		return
+	}
+
+	if isHelp {
         config.ConfigureHelp()
         return
     }
@@ -1113,9 +1129,9 @@ func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinitio
     return true
 }
 
-func needPrintBody(product, operation string) bool {
+func needPrintBody(service, operation string) bool {
 
-    if OBS_SERVER == product && "GetObject" == operation {
+	if OBS_SERVER == service && "GetObject" == operation {
         return false
     }
 
@@ -1131,12 +1147,14 @@ func getContentType(response *http.Response) string {
     return ""
 }
 
-func needPrintHeader(product, operation string) bool {
-    if (product == IAM_SERVER) && ("CreateUserToken" == operation || "CreateAgencyToken" == operation) {
-        return true
-    }
+func iamPrintToken(response *http.Response, cliContext *Context) {
+	headerByte, err := json.Marshal(response.Header)
+	if err != nil {
+		fmt.Println("read response err", err)
+	}
 
-    return false
+	format := getOutputFormat(cliContext)
+	processOutput(string(headerByte), format, cliContext.command.definition)
 }
 
 func doOutput(result string, response *http.Response, cliContext *Context) {
@@ -1146,15 +1164,6 @@ func doOutput(result string, response *http.Response, cliContext *Context) {
     }
 
     format := getOutputFormat(cliContext)
-    if needPrintHeader(cliContext.command.service, cliContext.command.operation) {
-        headerByte, err := json.Marshal(response.Header)
-        if err != nil {
-            fmt.Println("read response err", err)
-        }
-
-        processOutput(string(headerByte), format, cliContext.command.definition)
-    }
-
     processOutput(result, format, cliContext.command.definition)
 
     if nil != cliContext.command.HandleAfterRequest {

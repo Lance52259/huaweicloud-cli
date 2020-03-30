@@ -75,3 +75,21 @@ func TestProfile_IsValid(t *testing.T) {
 	p.setExpiredTime("2020-12-31 23:59:59")
 	p.setRegion("br-iaas-odin1")
 }
+
+func TestProfile_GetEncryptToken(t *testing.T) {
+	paramMap := make(map[string]string)
+	tokenValue := "1"
+	profileName := "test"
+	paramMap["profile"] = profileName
+	paramMap["X-Auth-Token"] = tokenValue
+	paramMap["mode"] = string(meta.XAuthToken)
+
+	err := Set(paramMap)
+	assert.Nil(t, err)
+
+	p, err := GetProfile(profileName)
+	assert.Nil(t, err)
+	assert.Equal(t, tokenValue, p.GetEncryptToken())
+
+	deleteConfiguration()
+}

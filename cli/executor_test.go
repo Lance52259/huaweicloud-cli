@@ -660,16 +660,24 @@ func TestCheckInputParams(t *testing.T) {
 
 func TestCheckConfigureInput(t *testing.T) {
 	cmd := []string{"hcloud", "configure"}
-	err := checkConfigureInput(cmd)
+	err, isHelp := checkConfigureInput(cmd)
 	assert.NotNil(t, err)
+	assert.False(t, isHelp)
 
 	cmd = []string{"hcloud", "configure", "set"}
-	err = checkConfigureInput(cmd)
+	err, isHelp = checkConfigureInput(cmd)
 	assert.Nil(t, err)
+	assert.False(t, isHelp)
 
 	cmd = []string{"hcloud", "configure", "create"}
-	err = checkConfigureInput(cmd)
+	err, isHelp = checkConfigureInput(cmd)
 	assert.NotNil(t, err)
+	assert.False(t, isHelp)
+
+	cmd = []string{"hcloud", "configure", "--help"}
+	err, isHelp = checkConfigureInput(cmd)
+	assert.Nil(t, err)
+	assert.True(t, isHelp)
 }
 
 func TestTransformParam(t *testing.T) {
@@ -724,4 +732,74 @@ func TestIsSuccess(t *testing.T) {
 
 	statusCode = 201
 	assert.True(t, isSuccess(statusCode))
+}
+
+func TestSetProfileFromConfig(t *testing.T) {
+	var ctx Context
+	err := setProfileFromConfig(&ctx)
+	assert.NotNil(t, err)
+}
+
+func TestIsAliasRepeat(t *testing.T) {
+	params := []meta.InnerParam{{ParamName: "region", Alias: "region"}, {ParamName: "availability_zone", Alias: "region"}}
+
+	err := isAliasRepeat(params)
+	assert.NotNil(t, err)
+
+	params = []meta.InnerParam{{ParamName: "region", Alias: "region"}, {ParamName: "availability_zone", Alias: "availability_zone"}}
+	err = isAliasRepeat(params)
+	assert.Nil(t, err)
+}
+
+func TestReplaceParamAlias(t *testing.T) {
+	serverName := "server.Name"
+	serverNameAlias := "name"
+	customMeta := []meta.InnerParam{{ParamName: serverName, Alias: serverNameAlias}, {ParamName: "server.availability_zone", Alias: "zone"}}
+	param := meta.InnerParam{ParamName: serverName}
+	replaceParamAlias(customMeta, serverName, &param)
+
+	assert.Equal(t, serverNameAlias, param.Alias)
+}
+
+func TestNeedPrintBody(t *testing.T) {
+	result := needPrintBody("obs", "GetObject")
+	assert.False(t, result)
+
+	result = needPrintBody("ecs", "CreateServers")
+	assert.True(t, result)
+}
+
+func TestIsServerError(t *testing.T) {
+	statusCode := 502
+	result := isServerError(statusCode)
+	assert.True(t, result)
+
+	statusCode = 201
+	result = isServerError(statusCode)
+	assert.False(t, result)
+}
+
+func TestInitObsOperation(t *testing.T) {
+	cmd := Command{operation: "GetObject"}
+	initObsOperation(&cmd)
+	assert.NotNil(t, cmd.HandleAfterRequest)
+
+	cmd = Command{operation: "PutObject"}
+	initObsOperation(&cmd)
+	assert.Nil(t, cmd.HandleAfterRequest)
+}
+
+func TestConstructUrl(t *testing.T) {
+	result := constructUrl("https", "iam.cn-north-1.myhuaweicloud.com", "/v3/auth/tokens", "")
+	assert.Equal(t, "https://iam.cn-north-1.myhuaweicloud.com/v3/auth/tokens", result)
+}
+
+func TestInitIamOperation(t *testing.T) {
+	cmd := Command{operation: "KeystoneCreateUserTokenByPassword"}
+	initIamOperation(&cmd)
+	assert.NotNil(t, cmd.HandleAfterRequest)
+
+	cmd = Command{operation: "KeystoneValidateToken"}
+	initIamOperation(&cmd)
+	assert.Nil(t, cmd.HandleAfterRequest)
 }

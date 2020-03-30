@@ -328,9 +328,11 @@ func checkUpgrade(singleCmd []string) {
 
 	err = upgrade(singleCmd[0])
 	if nil != err {
+		_ = util.RecordCommand(singleCmd, "failed")
 		fmt.Println("upgrade cli failed", err.Error())
 		return
 	}
 
+	_ = util.RecordCommand(singleCmd, "success")
 	fmt.Printf("upgrade successfully, cli version is %s\n", latestCliVersion)
 }
