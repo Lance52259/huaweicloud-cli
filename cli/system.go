@@ -93,7 +93,7 @@ func GetHistoryCommand(singleCmd []string) {
 
 	if lines > RECORD_COUNT {
 		begin := indexes[lines-RECORD_COUNT]
-		fmt.Println(string(historyCmdBytes[begin+1:]))
+		fmt.Print(string(historyCmdBytes[begin+1:]))
 	} else {
 		fmt.Print(string(historyCmdBytes[:]))
 	}
