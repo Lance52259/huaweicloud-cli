@@ -61,21 +61,18 @@ func TestLoadEndpointCache(t *testing.T) {
 
 	isBetaEnv = true
 	SetMetaExpireTime()
-	iamHost := ServiceInfo{
-		Service:        "iam",
-		SupportGlobal:  true,
-		GlobalEndPoint: "iam.myhuaweicloud.com",
-		EndPoint: endPointInfo{
-			Normal: normalEndpoint{
-				Region:   []string{"cn-northeast-1"},
-				Endpoint: "myhuaweicloud.com",
+	iamHost := ServiceEndpointInfo{
+		Service:    "iam",
+		GroupInfo:  []ServiceGroupInfo{
+			{
+				Region:   "cn-north-1",
+				GroupId:  "123",
+				Endpoint: "iam.cn-north-1.myhuaweicloud.com",
 			},
-			Special: []specialEndpoint{
-				{
-					Region:   "ap-southeast-1",
-					Scheme:   "HTTPS",
-					Endpoint: "iam.ap-southeast-1.myhwclouds.com",
-				},
+			{
+				Region:   "cn-north-2",
+				GroupId:  "456",
+				Endpoint: "iam.cn-north-2.myhuaweicloud.com",
 			},
 		},
 		UpdateTime: 0,
@@ -94,7 +91,7 @@ func TestLoadEndpointCache(t *testing.T) {
 	err = fCache.load()
 	assert.Nil(t, err)
 
-	HostInfo := fCache.Data.(*ServiceInfo)
+	HostInfo := fCache.Data.(*ServiceEndpointInfo)
 	assert.Equal(t, "iam", HostInfo.Service)
 	assert.Equal(t, true, fCache.IsExpired())
 
@@ -103,7 +100,7 @@ func TestLoadEndpointCache(t *testing.T) {
 	err = fCache.load()
 	assert.Nil(t, err)
 
-	newHostInfo := fCache.Data.(*ServiceInfo)
+	newHostInfo := fCache.Data.(*ServiceEndpointInfo)
 	assert.Equal(t, "iam", newHostInfo.Service)
 	assert.Equal(t, false, fCache.IsExpired())
 
