@@ -78,6 +78,7 @@ func GetHistoryCommand(singleCmd []string) {
 	historyCmdPath := util.GetLogPath() + util.HistoryLogFile
 	historyCmdBytes, err := ioutil.ReadFile(historyCmdPath)
 	if nil != err {
+		/*文件不存在，认为是没有记录*/
 		return
 	}
 
@@ -90,12 +91,10 @@ func GetHistoryCommand(singleCmd []string) {
 		}
 	}
 
-	recordCount := 50
-	if lines > recordCount {
-		begin := indexes[lines-recordCount]
+	if lines > RECORD_COUNT {
+		begin := indexes[lines-RECORD_COUNT]
 		fmt.Println(string(historyCmdBytes[begin+1:]))
 	} else {
-		/*文件不存在，认为是没有记录*/
 		fmt.Print(string(historyCmdBytes[:]))
 	}
 }
