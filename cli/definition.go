@@ -24,7 +24,8 @@ const (
 
 	MAX_WAIT_LOOP = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
 
-	RECORD_COUNT = 50
+	RECORD_COUNT   = 50
+	MAX_PARAMA_NUM = 100
 )
 
 type CmdType string
@@ -75,7 +76,7 @@ var UserAuthentication = []string{
 }
 
 var (
-	ParamsLib            = make([]meta.InnerParam, 100)
+	ParamsLib            = make([]meta.InnerParam, MAX_PARAMA_NUM)
 	NormalGlobalService  = []string{CDN_SERVER}
 	SpecialGlobalService = []string{IAM_SERVER}
 	InnerRegions         = []string{REGION_ODINL, CN_NORTH_SIX}

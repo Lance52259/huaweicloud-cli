@@ -126,6 +126,9 @@ func TestGetApiDetailFromRemote(t *testing.T) {
 			apiDef, err := getProductTemplate(services[index], operations[ii])
 			assert.NotNil(t, apiDef)
 			assert.Nil(t, err)
+
+			helpCmd := []string{"hcloud", services[index], operations[ii], "--help"}
+			processServiceCommand(helpCmd)
 		}
 	}
 }
