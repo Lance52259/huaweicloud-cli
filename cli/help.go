@@ -215,10 +215,12 @@ func writeLocalCache(fileName string, fcType meta.CacheType, items []string) {
 
 func getServiceOperations(service string) ([]string, bool, error) {
 	fileName := meta.GetFullFileName(service, meta.ApiListFile)
+	isLocalCache := false
 
 	fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
 	if nil == err && !fileCache.IsExpired() {
-		return fileCache.Data.(*meta.ItemList).Items, true, nil
+		isLocalCache = true
+		return fileCache.Data.(*meta.ItemList).Items, isLocalCache, nil
 	}
 
 	remoteOperations, err := getOperationsFromRemote(service)
@@ -226,15 +228,16 @@ func getServiceOperations(service string) ([]string, bool, error) {
 		servicePath := meta.GetServicePath(service)
 		util.MakeDirIfNotExist(servicePath)
 		writeLocalCache(fileName, meta.FC_HELP, remoteOperations)
-		return remoteOperations, false, nil
+		return remoteOperations, isLocalCache, nil
 	}
 
 	if nil != fileCache && fileCache.IsExpired() {
 		_ = fileCache.UpdateTime()
-		return fileCache.Data.(*meta.ItemList).Items, true, nil
+		isLocalCache = true
+		return fileCache.Data.(*meta.ItemList).Items, isLocalCache, nil
 	}
 
-	return nil, false, err
+	return nil, isLocalCache, err
 }
 
 func getServicesFromRemote() ([]string, error) {
@@ -272,25 +275,28 @@ func getServicesFromRemote() ([]string, error) {
 }
 
 func getAllService() ([]string, bool, error) {
+	isLocalCache := false
 	fileName := meta.GetMetadataPath() + meta.ServiceListFile
 
 	fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
 	if nil == err && !fileCache.IsExpired() {
-		return fileCache.Data.(*meta.ItemList).Items, true, nil
+		isLocalCache = true
+		return fileCache.Data.(*meta.ItemList).Items, isLocalCache, nil
 	}
 
 	remoteServices, err := getServicesFromRemote()
 	if nil == err {
 		writeLocalCache(fileName, meta.FC_HELP, remoteServices)
-		return remoteServices, false, nil
+		return remoteServices, isLocalCache, nil
 	}
 
 	if nil != fileCache && fileCache.IsExpired() {
 		_ = fileCache.UpdateTime()
-		return fileCache.Data.(*meta.ItemList).Items, true, nil
+		isLocalCache = true
+		return fileCache.Data.(*meta.ItemList).Items, isLocalCache, nil
 	}
 
-	return nil, false, err
+	return nil, isLocalCache, err
 }
 
 func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefinition, error) {
