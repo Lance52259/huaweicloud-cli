@@ -90,7 +90,7 @@ var (
 	MetaDataName = "metaRepo"
 	TemplateMeta = "template"
 	CustomMeta   = "custom"
-	isBetaEnv    = false
+	envType      = "product"
 	HelpInfoListExpireTime int64 = 0
 	TemplateExpireTime int64     = 0
 	EndpointExpireTime int64     = 0
@@ -112,7 +112,7 @@ var MetaOptionDesc = []string{
 }
 
 const (
-	GlobalRegion           = "Global"
+	GlobalRegion           = "cn-north-1" /* support global endpoint */
 	MetaCommandArgc        = 3
 	MetaCommandDesc        = "clear local meta cache"
 	ServiceListFile        = "services.json"

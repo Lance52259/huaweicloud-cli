@@ -19,7 +19,7 @@ func TestNewFileCache(t *testing.T) {
 
 func TestLoadFCache(t *testing.T) {
 
-	isBetaEnv = true
+	envType = "beta"
 	SetMetaExpireTime()
 	service := ItemList{
 		Description: "huawei cloud cli support open service",
@@ -59,7 +59,7 @@ func TestLoadFCache(t *testing.T) {
 
 func TestLoadEndpointCache(t *testing.T) {
 
-	isBetaEnv = true
+	envType = "beta"
 	SetMetaExpireTime()
 	iamHost := ServiceEndpointInfo{
 		Service:    "iam",
