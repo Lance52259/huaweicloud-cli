@@ -428,6 +428,11 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
 
 func GetEndPoint(service, region string) (endpoint string, err error) {
 
+	endpoint = tryGetEndpoint(service, region)
+	if len(endpoint) > 0 {
+		return
+	}
+
 	serviceEndpoint, err := GetServiceEndpoint(service)
 	if nil != err {
 		return "", err
@@ -436,12 +441,22 @@ func GetEndPoint(service, region string) (endpoint string, err error) {
 	return serviceEndpoint.MatchEndpoint(region), nil
 }
 
-func GetServiceEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
+func tryGetEndpoint(service, region string) (endpoint string) {
 
 	endpointCache, cacheErr := meta.GetEndpointCache(service)
 	if nil == cacheErr && !endpointCache.IsExpired() {
-		return endpointCache.Data.(*meta.ServiceEndpointInfo), nil
+		if serviceEndpoint, ok := endpointCache.Data.(*meta.ServiceEndpointInfo); ok {
+			endpoint = serviceEndpoint.MatchEndpoint(region)
+			if len(endpoint) > 0 {
+				return endpoint
+			}
+		}
 	}
+
+	return ""
+}
+
+func GetServiceEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
 
 	remoteEndpoint, remoteErr := getRemoteEndpoint(service)
 	if nil == remoteErr {
@@ -455,7 +470,8 @@ func GetServiceEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
 	}
 
 	/* get remote endpoint failed,  we will try expired endpoint */
-	if nil == cacheErr {
+	endpointCache, cacheErr := meta.GetEndpointCache(service)
+	if nil == cacheErr && endpointCache.IsExpired() {
 		if util.IsDebug() {
 			fmt.Println("get remote endpoint failed, try expired endpoint cache")
 		}

@@ -130,7 +130,7 @@ func ClearMeta() {
 
 func SetMetaExpireTime() {
 
-	if isBetaEnv {
+	if "beta" == envType {
 		HelpInfoListExpireTime = 60 /* 60 seconds */
 		TemplateExpireTime     = 60
 		EndpointExpireTime     = 60
