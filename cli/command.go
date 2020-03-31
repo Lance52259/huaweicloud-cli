@@ -45,7 +45,7 @@ func printServiceInfo(service string) {
 func printServiceOperations(service string) {
 
     fmt.Println("Available Operations:")
-    operations, err := getServiceOperations(service)
+	operations, _, err := getServiceOperations(service)
     if nil != err {
         fmt.Println()
         fmt.Println(err)
