@@ -164,19 +164,72 @@ func getItemValueByName(inputs []string, target string) string {
     return ""
 }
 
-func checkServiceCommand(commandStr []string) error {
+func isServiceValid(service string) bool {
+	services, isLocal, err := getAllService()
+	if nil != err {
+		return false
+	}
+
+	if util.IsContainParam(service, services) {
+		return true
+	}
+
+	if !isLocal {
+		return false
+	}
+
+	remoteServices, err := getServicesFromRemote()
+	if nil != err {
+		return false
+	}
+	fileName := meta.GetMetadataPath() + meta.ServiceListFile
+	writeLocalCache(fileName, meta.FC_HELP, remoteServices)
+
+	if util.IsContainParam(service, remoteServices) {
+		return true
+	}
+
+	return false
+}
+
+func isOperationValid(service string, operation string) bool {
+	operations, isLocal, err := getServiceOperations(service)
+	if nil != err {
+		return false
+	}
+
+	if util.IsContainParam(operation, operations) {
+		return true
+	}
+
+	if !isLocal {
+		return false
+	}
+
+	remoteOperations, err := getOperationsFromRemote(service)
+	if nil != err {
+		return false
+	}
+	fileName := meta.GetFullFileName(service, meta.ApiListFile)
+	servicePath := meta.GetServicePath(service)
+	util.MakeDirIfNotExist(servicePath)
+	writeLocalCache(fileName, meta.FC_HELP, remoteOperations)
+
+	if util.IsContainParam(operation, remoteOperations) {
+		return true
+	}
+
+	return false
+}
+
+func checkServiceAndOperation(commandStr []string) error {
 
     service := commandStr[1]
     if isParam(service) {
         return fmt.Errorf("please input service name")
     }
 
-    services, err := getAllService()
-    if nil != err {
-        return err
-    }
-
-    if !util.IsContainParam(service, services) {
+	if !isServiceValid(service) {
         return fmt.Errorf("service is invalid")
     }
 
@@ -194,7 +247,15 @@ func checkServiceCommand(commandStr []string) error {
     operation := commandStr[2]
     if isParam(operation) && !isHelpParam(operation) {
         return fmt.Errorf("please input operation name")
-    }
+	}
+
+	if isHelpParam(operation) {
+		return nil
+	}
+
+	if !isOperationValid(service, operation) {
+		return fmt.Errorf("operation is invalid")
+	}
 
     return nil
 }
@@ -1447,7 +1508,7 @@ func processServiceCommand(serviceCmd []string) {
 
     var inputParams []string
 
-    err := checkServiceCommand(serviceCmd)
+	err := checkServiceAndOperation(serviceCmd)
     if nil != err {
         fmt.Print(err)
         return

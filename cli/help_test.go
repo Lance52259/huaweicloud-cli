@@ -98,7 +98,7 @@ func TestAssociationServiceIsValidInput(t *testing.T) {
 
 func TestGetAllService(t *testing.T) {
 	meta.SetDefaultPath()
-	services, err := getAllService()
+	services, _, err := getAllService()
 	assert.NotNil(t, services)
 	assert.Nil(t, err)
 }
@@ -106,18 +106,18 @@ func TestGetAllService(t *testing.T) {
 func TestGetServiceOperations(t *testing.T) {
 	meta.SetDefaultPath()
 	service := "ECS"
-	result, err := getServiceOperations(service)
+	result, _, err := getServiceOperations(service)
 	assert.NotNil(t, result)
 	assert.Nil(t, err)
 }
 
 func TestGetApiDetailFromRemote(t *testing.T) {
 	meta.SetDefaultPath()
-	services, err := getAllService()
+	services, _, err := getAllService()
 	assert.NotNil(t, services)
 	assert.Nil(t, err)
 
-	/*for index := 0; index < len(services); index++ {
+	for index := 0; index < len(services); index++ {
 		operations, err := getServiceOperations(services[index])
 		assert.NotNil(t, operations)
 		assert.Nil(t, err)
@@ -127,5 +127,5 @@ func TestGetApiDetailFromRemote(t *testing.T) {
 			assert.NotNil(t, apiDef)
 			assert.Nil(t, err)
 		}
-	}*/
+	}
 }

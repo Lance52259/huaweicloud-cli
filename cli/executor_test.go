@@ -95,27 +95,31 @@ func TestGetCommandParams(t *testing.T) {
 func TestCheckServiceCommand(t *testing.T) {
 
 	serviceCmd := []string{"hcloud", "--profile"}
-	err := checkServiceCommand(serviceCmd)
+	err := checkServiceAndOperation(serviceCmd)
 	assert.NotNil(t, err)
 
 	serviceCmd = []string{"hcloud", "asdf"}
-	err = checkServiceCommand(serviceCmd)
+	err = checkServiceAndOperation(serviceCmd)
 	assert.NotNil(t, err)
 
 	serviceCmd = []string{"hcloud", "ecs"}
-	err = checkServiceCommand(serviceCmd)
+	err = checkServiceAndOperation(serviceCmd)
 	assert.NotNil(t, err)
 
 	serviceCmd = []string{"hcloud", "ecs", "--help"}
-	err = checkServiceCommand(serviceCmd)
+	err = checkServiceAndOperation(serviceCmd)
 	assert.Nil(t, err)
 
 	serviceCmd = []string{"hcloud", "ecs", "BindServerVirtualIp"}
-	err = checkServiceCommand(serviceCmd)
+	err = checkServiceAndOperation(serviceCmd)
+	assert.NotNil(t, err)
+
+	serviceCmd = []string{"hcloud", "ecs", "CreateServers"}
+	err = checkServiceAndOperation(serviceCmd)
 	assert.Nil(t, err)
 
 	serviceCmd = []string{"hcloud", "ecs", "--output=json"}
-	err = checkServiceCommand(serviceCmd)
+	err = checkServiceAndOperation(serviceCmd)
 	assert.NotNil(t, err)
 }
 
@@ -180,7 +184,7 @@ func TestCheckRequiredParam(t *testing.T) {
 		"ecs",
 		"CreateServers",
 		"--project_id=123",
-	        "--server.availability_zone=br-iaas-odin1a",
+		"--server.availability_zone=br-iaas-odin1a",
 		"--server.flavorRef=c3.small.1",
 		"--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
 		"--server.name=hcloudTest6",
@@ -802,4 +806,22 @@ func TestInitIamOperation(t *testing.T) {
 	cmd = Command{operation: "KeystoneValidateToken"}
 	initIamOperation(&cmd)
 	assert.Nil(t, cmd.HandleAfterRequest)
+}
+
+func TestIsServiceValid(t *testing.T) {
+	meta.SetDefaultPath()
+	result := isServiceValid("ecs")
+	assert.True(t, result)
+
+	result = isServiceValid("test")
+	assert.False(t, result)
+}
+
+func TestIsOperationValid(t *testing.T) {
+	meta.SetDefaultPath()
+	result := isOperationValid("ecs", "CreateServers")
+	assert.True(t, result)
+
+	result = isOperationValid("ecs", "test")
+	assert.False(t, result)
 }
