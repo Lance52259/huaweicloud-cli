@@ -118,7 +118,7 @@ func TestGetApiDetailFromRemote(t *testing.T) {
 	assert.Nil(t, err)
 
 	for index := 0; index < len(services); index++ {
-		operations, err := getServiceOperations(services[index])
+		operations, _, err := getServiceOperations(services[index])
 		assert.NotNil(t, operations)
 		assert.Nil(t, err)
 
