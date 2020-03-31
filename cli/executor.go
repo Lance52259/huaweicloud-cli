@@ -165,7 +165,7 @@ func getItemValueByName(inputs []string, target string) string {
 }
 
 func isServiceValid(service string) bool {
-	services, isLocal, err := getAllService()
+	services, isLocalCache, err := getAllService()
 	if nil != err {
 		return false
 	}
@@ -174,7 +174,7 @@ func isServiceValid(service string) bool {
 		return true
 	}
 
-	if !isLocal {
+	if !isLocalCache {
 		return false
 	}
 
@@ -193,7 +193,7 @@ func isServiceValid(service string) bool {
 }
 
 func isOperationValid(service string, operation string) bool {
-	operations, isLocal, err := getServiceOperations(service)
+	operations, isLocalCache, err := getServiceOperations(service)
 	if nil != err {
 		return false
 	}
@@ -202,7 +202,7 @@ func isOperationValid(service string, operation string) bool {
 		return true
 	}
 
-	if !isLocal {
+	if !isLocalCache {
 		return false
 	}
 
@@ -254,7 +254,8 @@ func checkServiceAndOperation(commandStr []string) error {
 	}
 
 	if !isOperationValid(service, operation) {
-		return fmt.Errorf("operation is invalid")
+		AssociationService(service, operation)
+		return fmt.Errorf("")
 	}
 
     return nil
