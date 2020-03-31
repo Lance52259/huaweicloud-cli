@@ -20,7 +20,7 @@ func IsSingleSystemCommand(command string) bool {
 	return false
 }
 
-func  IsMultiLevelSystemCommand(command string) bool {
+func IsMultiLevelSystemCommand(command string) bool {
 
 	return "configure" == command
 }
@@ -62,7 +62,6 @@ func restInvokeApi(url string, method string, contentType string) (*http.Respons
 	return response, err
 }
 
-
 func GetHistoryCommand(singleCmd []string) {
 	operation := singleCmd[1]
 	description := "Show previously executed commands and their results."
@@ -79,8 +78,23 @@ func GetHistoryCommand(singleCmd []string) {
 	historyCmdPath := util.GetLogPath() + util.HistoryLogFile
 	historyCmdBytes, err := ioutil.ReadFile(historyCmdPath)
 	if nil != err {
+		/*文件不存在，认为是没有记录*/
 		return
 	}
-	/*文件不存在，认为是没有记录*/
-	fmt.Print(string(historyCmdBytes[:]))
+
+	var lines int
+	indexes := make(map[int]int)
+	for i, d := range historyCmdBytes {
+		if '\n' == d {
+			lines++
+			indexes[lines] = i
+		}
+	}
+
+	if lines > RECORD_COUNT {
+		begin := indexes[lines-RECORD_COUNT]
+		fmt.Print(string(historyCmdBytes[begin+1:]))
+	} else {
+		fmt.Print(string(historyCmdBytes[:]))
+	}
 }
