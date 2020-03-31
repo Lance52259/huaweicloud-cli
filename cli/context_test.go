@@ -120,6 +120,7 @@ func TestGetValueFromOptions(t *testing.T) {
 func TestGetEndpoint(t *testing.T) {
 
 	meta.SetDefaultPath()
+	meta.SetMetaExpireTime()
 	service := "ecs"
 	region := "cn-north-1"
 	_, err := GetEndPoint(service, region)
