@@ -40,6 +40,7 @@ func (p Profile) ShowTable() {
     fmt.Println("secretAccessKey: ", p.SecretAccessKey)
     fmt.Println("region         : ", p.Region)
     fmt.Println("projectId      : ", p.ProjectId)
+    fmt.Println("language       : ", p.Language)
     fmt.Println("output         : ", p.OutputFormat)
 }
 

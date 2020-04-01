@@ -11,7 +11,7 @@ import (
     "hwcloudcli/util"
     "io"
     "io/ioutil"
-	"net"
+    "net"
     "net/http"
     "os"
     "path/filepath"
@@ -19,7 +19,7 @@ import (
     "sort"
     "strconv"
     "strings"
-	"time"
+    "time"
 )
 
 func getProductTemplate(service string, operation string) (*meta.ApiDefinition, error) {
@@ -165,7 +165,7 @@ func getItemValueByName(inputs []string, target string) string {
 }
 
 func isServiceValid(service string) bool {
-	services, isLocal, err := getAllService()
+	services, isLocalCache, err := getAllService()
 	if nil != err {
 		return false
 	}
@@ -174,7 +174,7 @@ func isServiceValid(service string) bool {
 		return true
 	}
 
-	if !isLocal {
+	if !isLocalCache {
 		return false
 	}
 
@@ -193,7 +193,7 @@ func isServiceValid(service string) bool {
 }
 
 func isOperationValid(service string, operation string) bool {
-	operations, isLocal, err := getServiceOperations(service)
+	operations, isLocalCache, err := getServiceOperations(service)
 	if nil != err {
 		return false
 	}
@@ -202,7 +202,7 @@ func isOperationValid(service string, operation string) bool {
 		return true
 	}
 
-	if !isLocal {
+	if !isLocalCache {
 		return false
 	}
 
@@ -254,7 +254,8 @@ func checkServiceAndOperation(commandStr []string) error {
 	}
 
 	if !isOperationValid(service, operation) {
-		return fmt.Errorf("operation is invalid")
+		AssociationService(service, operation)
+		return fmt.Errorf("")
 	}
 
     return nil
@@ -1114,6 +1115,7 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
 
 func sendRequest(request *http.Request) (*http.Response, error) {
 	client := &http.Client{
+        Timeout:  60 * time.Second,
 		Transport: &http.Transport{
 			Proxy: http.ProxyFromEnvironment,
 			DialContext: (&net.Dialer{
@@ -1132,11 +1134,14 @@ func sendRequest(request *http.Request) (*http.Response, error) {
 
     if InnerRequest {
         client = &http.Client{
+            Timeout: 60 * time.Second,
             Transport: &http.Transport{
                 TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
             },
         }
     }
+
+    request.Header.Add("User-Agent", fmt.Sprintf("HCloud/%s ( %s, %s )", config.GetVersion(), runtime.GOOS, runtime.GOARCH))
 
     return client.Do(request)
 }
@@ -1156,7 +1161,6 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         return nil, err
     }
 
-    request.Header.Add("User-Agent", fmt.Sprintf("HCloud/%s ( %s, %s )", config.GetVersion(), runtime.GOOS, runtime.GOARCH))
     if 0 == len(preRequest.ContentType) {
         request.Header.Add("content-type", "application/json")
     } else {
@@ -1567,6 +1571,12 @@ func preProcessCommand(commandStr []string) {
 }
 
 func ProcessCommand(commandStr []string) {
+
+    if !PreCheckInput(commandStr) {
+        SystemHelp()
+        return
+    }
+
     preProcessCommand(commandStr)
     product := commandStr[1]
 
