@@ -11,7 +11,7 @@ import (
     "hwcloudcli/util"
     "io"
     "io/ioutil"
-	"net"
+    "net"
     "net/http"
     "os"
     "path/filepath"
@@ -19,7 +19,7 @@ import (
     "sort"
     "strconv"
     "strings"
-	"time"
+    "time"
 )
 
 func getProductTemplate(service string, operation string) (*meta.ApiDefinition, error) {
