@@ -490,7 +490,8 @@ func setInnerRequestFlag(url string) {
 
 	if strings.Contains(url, "self.wlcb1api.inhuawei.com") ||
 		strings.Contains(url, "alpha.wlcb1devapi.inhuawei.com") ||
-		strings.Contains(url, "alpha.wlcb1api.inhuawei.com") {
+		strings.Contains(url, "alpha.wlcb1api.inhuawei.com")||
+		strings.Contains(url, "cn-north-7.ulanqab.huawei.com") {
 		InnerRequest = true
 	} else {
 		for _, innerRegion := range InnerRegions {
