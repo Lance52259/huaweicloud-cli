@@ -6,12 +6,22 @@ import (
 	"hwcloudcli/meta"
 	"hwcloudcli/util"
 	"os"
+	"runtime/debug"
 )
 
-func init() {
+func initCli() error {
+
 	meta.SetDefaultPath()
 	meta.SetMetaExpireTime()
 	util.SetCLIWorkMode(os.Args)
+	debug.SetTraceback("crash")
+
+	if util.IsLogFull() {
+		_ = util.RecordCommand(os.Args, "failed")
+		return fmt.Errorf("[WARNING] log file is full, cli can not do any command.")
+	}
+
+	return nil
 }
 
 func main() {
@@ -20,17 +30,13 @@ func main() {
 	defer func() {
 		if r := recover(); r != nil {
 			fmt.Println("ERROR: ", r)
+			debug.PrintStack()
 		}
 	}()
 
-	if util.IsLogFull() {
-		_ = util.RecordCommand(os.Args, "failed")
-		fmt.Println("[WARNING] log file is full, cli can not do any command.")
-		return
-	}
-
-	if !cli.PreCheckInput(os.Args) {
-		cli.SystemHelp()
+	err := initCli()
+	if nil != err {
+		fmt.Println(err)
 		return
 	}
 
