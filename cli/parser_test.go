@@ -1,18 +1,21 @@
 package cli
 
 import (
-    "github.com/stretchr/testify/assert"
-    "testing"
+	"encoding/json"
+	"github.com/stretchr/testify/assert"
+	"hwcloudcli/meta"
+	"hwcloudcli/util"
+	"testing"
 )
 
 func TestGetServiceName(t *testing.T) {
 	serviceName := "ECS"
-    result := getServiceName(serviceName)
-    assert.Equal(t, result, serviceName)
+	result := getServiceName(serviceName)
+	assert.Equal(t, result, serviceName)
 
-    serviceName = "X X"
-    result = getServiceName(serviceName)
-    assert.Equal(t, result, "X%20X")
+	serviceName = "X X"
+	result = getServiceName(serviceName)
+	assert.Equal(t, result, "X%20X")
 }
 
 var groupInfoStr = `{
@@ -36,4 +39,192 @@ func TestParseEndpoint(t *testing.T) {
 	groupInfo, err := parseEndpoint([]byte(groupInfoStr))
 	assert.Nil(t, err)
 	assert.Equal(t, "ecs.cn-north-1.myhuaweicloud.com", groupInfo[0].Endpoint)
+}
+
+func TestParseAndReturnApiDefinition(t *testing.T) {
+	resultMap := make(map[string]interface{})
+
+	_, err := parseAndReturnApiDefinition(resultMap)
+	assert.NotNil(t, err)
+
+	pathMap := make(map[string]interface{})
+	resultMap["paths"] = pathMap
+	_, err = parseAndReturnApiDefinition(resultMap)
+	assert.NotNil(t, err)
+
+	pathValue := make(map[string]interface{})
+	pathKey := "/v1.1/{project_id}/cloudservers"
+	pathMap[pathKey] = pathValue
+	_, err = parseAndReturnApiDefinition(resultMap)
+	assert.NotNil(t, err)
+
+	methodMap := make(map[string]interface{})
+	methodKey := "POST"
+	pathValue[methodKey] = methodMap
+	apiDef, err := parseAndReturnApiDefinition(resultMap)
+	assert.Nil(t, err)
+	assert.Equal(t, "/v1.1/{{project_id}}/cloudservers", apiDef.Request.Path)
+	assert.Equal(t, methodKey, apiDef.Request.Method)
+}
+
+func TestGetMethodValueFromPaths(t *testing.T) {
+	var apiDef meta.ApiDefinition
+	pathMap := make(map[string]interface{})
+
+	_, err := getMethodValueFromPaths(&apiDef, pathMap)
+	assert.NotNil(t, err)
+
+	pathValue := make(map[string]interface{})
+	pathKey := "/v1.1/{project_id}/cloudservers"
+	pathMap[pathKey] = pathValue
+	_, err = getMethodValueFromPaths(&apiDef, pathMap)
+	assert.NotNil(t, err)
+
+	methodKey := "POST"
+	pathValue[methodKey] = nil
+	_, err = getMethodValueFromPaths(&apiDef, pathMap)
+	assert.NotNil(t, err)
+	assert.Equal(t, pathKey, apiDef.Request.Path)
+
+	methodMap := make(map[string]interface{})
+	pathValue[methodKey] = methodMap
+	_, err = getMethodValueFromPaths(&apiDef, pathMap)
+	assert.Nil(t, err)
+	assert.Equal(t, pathKey, apiDef.Request.Path)
+	assert.Equal(t, methodKey, apiDef.Request.Method)
+}
+
+func TestParseReference(t *testing.T) {
+	resultMap := make(map[string]interface{})
+	pathMap := make(map[string]interface{})
+	resultMap["paths"] = pathMap
+
+	pathValue := make(map[string]interface{})
+	pathMap["/v1.1/{project_id}/cloudservers"] = pathValue
+
+	methodValue := make(map[string]interface{})
+	pathValue["POST"] = methodValue
+
+	paramArr := make([]interface{}, 1)
+	methodValue["parameters"] = paramArr
+	paramMap := make(map[string]interface{})
+	paramMap["description"] = "this is project_id description"
+	paramMap["in"] = "path"
+	paramMap["name"] = "project_id"
+	paramMap["required"] = true
+	paramMap["type"] = "string"
+	paramArr[0] = paramMap
+
+	_ = parseReference(resultMap, methodValue)
+}
+
+func TestReplaceParamReference(t *testing.T) {
+	resultMap := make(map[string]interface{})
+	pathMap := make(map[string]interface{})
+	resultMap["paths"] = pathMap
+
+	pathValue := make(map[string]interface{})
+	pathMap["/v1.1/{project_id}/cloudservers"] = pathValue
+
+	methodValue := make(map[string]interface{})
+	pathValue["POST"] = methodValue
+
+	paramArr := make([]interface{}, 2)
+	methodValue["parameters"] = paramArr
+	paramMap := make(map[string]interface{})
+	paramMap["description"] = "this is project_id description"
+	paramMap["in"] = "path"
+	paramMap["name"] = "project_id"
+	paramMap["required"] = true
+	paramMap["type"] = "string"
+	paramArr[0] = paramMap
+
+	replaceParamReference(resultMap, paramMap)
+
+	bodyParamMap := make(map[string]interface{})
+	bodyParamMap["description"] = "This is a auto create Body Object"
+	bodyParamMap["in"] = "body"
+	bodyParamMap["name"] = "CreateServersReq"
+	bodyParamMap["required"] = true
+	refMap := make(map[string]interface{})
+	refMap["$ref"] = "#/definitions/CreateServersReq"
+	bodyParamMap["schema"] = refMap
+
+	paramArr[1] = bodyParamMap
+
+	definitionsMap := make(map[string]interface{})
+	resultMap["definitions"] = definitionsMap
+	createServersReq := make(map[string]interface{})
+	definitionsMap["CreateServersReq"] = createServersReq
+	serverMap := make(map[string]interface{})
+	createServersReq["properties"] = serverMap
+	createServersReq["required"] = "servers"
+
+	serverValue := make(map[string]interface{})
+	serverMap["server"] = serverValue
+	serverValue["$ref"] = "#/definitions/CreatePrePaidServersBody"
+
+	prePaidServerBody := make(map[string]interface{})
+	definitionsMap["CreatePrePaidServersBody"] = prePaidServerBody
+	propertiesMap := make(map[string]interface{})
+	prePaidServerBody["properties"] = propertiesMap
+	prePaidServerBody["required"] = []string{"availability_zone"}
+
+	adminPassMap := make(map[string]interface{})
+	adminPassMap["description"] = "adminPass description"
+	adminPassMap["maxLength"] = 26
+	adminPassMap["minLength"] = 8
+	adminPassMap["type"] = "string"
+	propertiesMap["adminPass"] = adminPassMap
+	zoneMap := make(map[string]interface{})
+	zoneMap["description"] = "availability_zone description"
+	zoneMap["type"] = "string"
+	propertiesMap["availability_zone"] = zoneMap
+
+	jsonByte, _ := json.Marshal(resultMap)
+	util.PrintPrettyJson(string(jsonByte))
+
+	replaceParamReference(resultMap, bodyParamMap)
+
+	jsonByte, _ = json.Marshal(resultMap)
+	util.PrintPrettyJson(string(jsonByte))
+}
+
+func TestSetApiDefinitionRequest(t *testing.T) {
+	bodyMap := make(map[string]interface{})
+	var apiDef meta.ApiDefinition
+
+	apiDef.Request.Path = "/v1.1/{project_id}/cloudservers"
+	setApiDefinitionRequest(bodyMap, &apiDef)
+	assert.Equal(t, "/v1.1/{{project_id}}/cloudservers", apiDef.Request.Path)
+	assert.Equal(t, "https", apiDef.Request.Scheme)
+
+	testMap := make(map[string]interface{})
+	testMap["test"] = "testValue"
+	bodyMap["body"] = testMap
+	apiDef.Request.Path = "/v1.1/{project_id}/cloudservers"
+	setApiDefinitionRequest(bodyMap, &apiDef)
+	assert.Equal(t, "/v1.1/{{project_id}}/cloudservers", apiDef.Request.Path)
+	assert.Equal(t, "https", apiDef.Request.Scheme)
+}
+
+func TestParseServices(t *testing.T) {
+	var services []string
+	resultMap := make(map[string]interface{})
+	serviceList := make([]interface{}, 2)
+	resultMap["products"] = serviceList
+
+	ecsMap := make(map[string]interface{})
+	ecsMap["name"] = "xxx"
+	ecsMap["productshort"] = "ECS"
+	serviceList[0] = ecsMap
+
+	imsMap := make(map[string]interface{})
+	imsMap["name"] = "yyy"
+	imsMap["productshort"] = "IMS"
+	serviceList[1] = imsMap
+
+	expect := []string{"ecs", "ims"}
+	result := parseServices(resultMap, services)
+	assert.Equal(t, expect, result)
 }

@@ -73,6 +73,7 @@ func TestGetHistoryCommand(t *testing.T) {
 
 	/* the count of log record is more than RECORD_COUNT */
 	err = util.RecordCommand(commandStr, "success")
+	assert.Nil(t, err)
 	GetHistoryCommand(commandStr)
 
 	_ = os.Remove(historyCmdPath)

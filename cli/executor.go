@@ -185,11 +185,7 @@ func isServiceValid(service string) bool {
 	fileName := meta.GetMetadataPath() + meta.ServiceListFile
 	writeLocalCache(fileName, meta.FC_HELP, remoteServices)
 
-	if util.IsContainParam(service, remoteServices) {
-		return true
-	}
-
-	return false
+	return util.IsContainParam(service, remoteServices)
 }
 
 func isOperationValid(service string, operation string) bool {
@@ -215,11 +211,7 @@ func isOperationValid(service string, operation string) bool {
 	util.MakeDirIfNotExist(servicePath)
 	writeLocalCache(fileName, meta.FC_HELP, remoteOperations)
 
-	if util.IsContainParam(operation, remoteOperations) {
-		return true
-	}
-
-	return false
+	return util.IsContainParam(operation, remoteOperations)
 }
 
 func checkServiceAndOperation(commandStr []string) error {
