@@ -132,6 +132,11 @@ func processUserAuth(ctx *Context) (string, error) {
 	if nil != err {
 		return "", err
 	}
+
+	if 0 == len(host) {
+		return "",fmt.Errorf("%s doesn't support the region %s", ctx.command.service, region)
+	}
+
 	cliRequest.Host = host
 
 	err = ctx.buildPath(&cliRequest)

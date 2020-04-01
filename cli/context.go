@@ -425,7 +425,8 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
 
 	return cliRequest, err
 }
-
+//获取endopoint
+//endpoint没拿到的场景有两种，一种是返回err；一种是err为nil，但是没有匹配到region，返回的endpoint是空
 func GetEndPoint(service, region string) (endpoint string, err error) {
 
 	endpoint = tryGetEndpoint(service, region)
