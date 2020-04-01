@@ -484,22 +484,11 @@ func GetServiceEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
 	return nil, fmt.Errorf("get endpoint failed")
 }
 
-func setInnerRequestFlag(url string) {
-
-	InnerRequest = false
-
-	if strings.Contains(url, "self.wlcb1api.inhuawei.com") ||
-		strings.Contains(url, "alpha.wlcb1devapi.inhuawei.com") ||
-		strings.Contains(url, "alpha.wlcb1api.inhuawei.com")||
-		strings.Contains(url, "cn-north-7.ulanqab.huawei.com") {
+func SetInnerRequest() {
+	if "beta" == meta.EnvType {
 		InnerRequest = true
-	} else {
-		for _, innerRegion := range InnerRegions {
-			if strings.Contains(url, innerRegion) {
-				InnerRequest = true
-				break
-			}
-		}
+	}else{
+		InnerRequest = false
 	}
 }
 
@@ -512,8 +501,6 @@ func getRemoteEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
 	if nil != err {
 		return nil, err
 	}
-
-	setInnerRequestFlag(endpointUrl)
 	response, err := sendRequest(request)
 	if nil != err {
 		return nil, err

@@ -93,7 +93,7 @@ func TestGetCommandParams(t *testing.T) {
 }
 
 func TestCheckServiceCommand(t *testing.T) {
-
+	InnerRequest = true
 	serviceCmd := []string{"hcloud", "--profile"}
 	err := checkServiceAndOperation(serviceCmd)
 	assert.NotNil(t, err)
@@ -799,6 +799,7 @@ func TestConstructUrl(t *testing.T) {
 }
 
 func TestInitIamOperation(t *testing.T) {
+	InnerRequest = true
 	cmd := Command{operation: "KeystoneCreateUserTokenByPassword"}
 	initIamOperation(&cmd)
 	assert.NotNil(t, cmd.HandleAfterRequest)
@@ -809,6 +810,7 @@ func TestInitIamOperation(t *testing.T) {
 }
 
 func TestIsServiceValid(t *testing.T) {
+	InnerRequest = true
 	meta.SetDefaultPath()
 	result := isServiceValid("ecs")
 	assert.True(t, result)
@@ -818,6 +820,7 @@ func TestIsServiceValid(t *testing.T) {
 }
 
 func TestIsOperationValid(t *testing.T) {
+	InnerRequest = true
 	meta.SetDefaultPath()
 	result := isOperationValid("ecs", "CreateServers")
 	assert.True(t, result)

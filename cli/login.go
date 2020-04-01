@@ -159,7 +159,6 @@ func processUserAuth(ctx *Context) (string, error) {
 		return "", err
 	}
 
-	setInnerRequestFlag(url)
 	response, err := sendRequest(request)
 	if nil != err {
 		return "", err

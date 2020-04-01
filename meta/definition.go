@@ -90,7 +90,7 @@ var (
 	MetaDataName = "metaRepo"
 	TemplateMeta = "template"
 	CustomMeta   = "custom"
-	envType      = "product"
+	EnvType      = "beta"
 	HelpInfoListExpireTime int64 = 0
 	TemplateExpireTime int64     = 0
 	EndpointExpireTime int64     = 0

@@ -145,7 +145,6 @@ func getOperationsFromRemote(service string) ([]string, error) {
 		if nil != err {
 			return nil, err
 		}
-		setInnerRequestFlag(url)
 
 		response, err := sendRequest(request)
 		if nil != err {

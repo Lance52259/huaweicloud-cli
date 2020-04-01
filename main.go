@@ -1,44 +1,45 @@
 package main
 
 import (
-	"fmt"
-	"hwcloudcli/cli"
-	"hwcloudcli/meta"
-	"hwcloudcli/util"
-	"os"
-	"runtime/debug"
+    "fmt"
+    "hwcloudcli/cli"
+    "hwcloudcli/meta"
+    "hwcloudcli/util"
+    "os"
+    "runtime/debug"
 )
 
 func initCli() error {
 
-	meta.SetDefaultPath()
-	meta.SetMetaExpireTime()
-	util.SetCLIWorkMode(os.Args)
-	debug.SetTraceback("crash")
+    meta.SetDefaultPath()
+    meta.SetMetaExpireTime()
+    cli.SetInnerRequest()
+    util.SetCLIWorkMode(os.Args)
+    debug.SetTraceback("crash")
 
-	if util.IsLogFull() {
-		_ = util.RecordCommand(os.Args, "failed")
-		return fmt.Errorf("[WARNING] log file is full, cli can not do any command.")
-	}
+    if util.IsLogFull() {
+        _ = util.RecordCommand(os.Args, "failed")
+        return fmt.Errorf("[WARNING] log file is full, cli can not do any command.")
+    }
 
-	return nil
+    return nil
 }
 
 func main() {
 
-	//Catch all exceptions, and provide friendly information
-	defer func() {
-		if r := recover(); r != nil {
-			fmt.Println("ERROR: ", r)
-			debug.PrintStack()
-		}
-	}()
+    //Catch all exceptions, and provide friendly information
+    defer func() {
+        if r := recover(); r != nil {
+            fmt.Println("ERROR: ", r)
+            debug.PrintStack()
+        }
+    }()
 
-	err := initCli()
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
+    err := initCli()
+    if nil != err {
+        fmt.Println(err)
+        return
+    }
 
-	cli.ProcessCommand(os.Args)
+    cli.ProcessCommand(os.Args)
 }

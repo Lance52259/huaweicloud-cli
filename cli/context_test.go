@@ -118,26 +118,11 @@ func TestGetValueFromOptions(t *testing.T) {
 }
 
 func TestGetEndpoint(t *testing.T) {
-
+	InnerRequest = true
 	meta.SetDefaultPath()
 	meta.SetMetaExpireTime()
 	service := "ecs"
 	region := "cn-north-1"
 	_, err := GetEndPoint(service, region)
 	assert.Nil(t, err)
-}
-
-func TestSetInnerRequestFlag(t *testing.T) {
-
-	url := "https://ecs.cn-north-1.huweicloud.com"
-	setInnerRequestFlag(url)
-	assert.Equal(t, false, InnerRequest)
-
-	url = "https://ecs.br-iaas-odin1.huweicloud.com"
-	setInnerRequestFlag(url)
-	assert.Equal(t, true, InnerRequest)
-
-	url = "https://https://self.wlcb1api.inhuawei.com/APIExplorerServer"
-	setInnerRequestFlag(url)
-	assert.Equal(t, true, InnerRequest)
 }
