@@ -11,7 +11,7 @@ import (
     "hwcloudcli/util"
     "io"
     "io/ioutil"
-	"net"
+    "net"
     "net/http"
     "os"
     "path/filepath"
@@ -19,7 +19,7 @@ import (
     "sort"
     "strconv"
     "strings"
-	"time"
+    "time"
 )
 
 func getProductTemplate(service string, operation string) (*meta.ApiDefinition, error) {
@@ -1115,6 +1115,7 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
 
 func sendRequest(request *http.Request) (*http.Response, error) {
 	client := &http.Client{
+        Timeout:  60 * time.Second,
 		Transport: &http.Transport{
 			Proxy: http.ProxyFromEnvironment,
 			DialContext: (&net.Dialer{
@@ -1133,11 +1134,14 @@ func sendRequest(request *http.Request) (*http.Response, error) {
 
     if InnerRequest {
         client = &http.Client{
+            Timeout: 60 * time.Second,
             Transport: &http.Transport{
                 TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
             },
         }
     }
+
+    request.Header.Add("User-Agent", fmt.Sprintf("HCloud/%s ( %s, %s )", config.GetVersion(), runtime.GOOS, runtime.GOARCH))
 
     return client.Do(request)
 }
@@ -1157,7 +1161,6 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         return nil, err
     }
 
-    request.Header.Add("User-Agent", fmt.Sprintf("HCloud/%s ( %s, %s )", config.GetVersion(), runtime.GOOS, runtime.GOARCH))
     if 0 == len(preRequest.ContentType) {
         request.Header.Add("content-type", "application/json")
     } else {
@@ -1568,6 +1571,12 @@ func preProcessCommand(commandStr []string) {
 }
 
 func ProcessCommand(commandStr []string) {
+
+    if !PreCheckInput(commandStr) {
+        SystemHelp()
+        return
+    }
+
     preProcessCommand(commandStr)
     product := commandStr[1]
 
