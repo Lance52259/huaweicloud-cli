@@ -6,8 +6,10 @@ import (
 	"testing"
 )
 
-func TestCommand(t *testing.T) {
 
+
+func TestCommand(t *testing.T) {
+	InnerRequestFlag = true
 	meta.SetDefaultPath()
 	serviceCmd := []string{
 		"hcloud",

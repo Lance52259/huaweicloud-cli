@@ -1124,7 +1124,7 @@ func sendRequest(request *http.Request) (*http.Response, error) {
 		},
 	}
 
-    if InnerRequest {
+    if InnerRequestFlag {
         client = &http.Client{
             Timeout: 60 * time.Second,
             Transport: &http.Transport{
@@ -1168,7 +1168,6 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         return nil, err
     }
 
-    setInnerRequestFlag(url)
     response, err := sendRequest(request)
     if nil != err {
         return nil, err
