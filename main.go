@@ -34,8 +34,6 @@ func main() {
                         debug.PrintStack()
                 }
         }()
-        //设置命令行安装目录
-        _, cli.CliHome = util.GetCliNameAndHome(os.Args[0])
         err := initCli()
         if nil != err {
                 fmt.Println(err)

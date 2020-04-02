@@ -57,7 +57,7 @@ func getNewCliFileFromZip(reader *zip.ReadCloser, file string, fileMode os.FileM
                                 return err
                         }
                         _, err = io.Copy(w, r)
-                        e :=r.Close()
+                        e := r.Close()
                         if nil != err || nil != e {
                                 return err
                         }
@@ -78,6 +78,7 @@ func getNewCliFileFromZip(reader *zip.ReadCloser, file string, fileMode os.FileM
 }
 
 func decompressZipFile(zipFileName string, file string) error {
+        _, CliHome = util.GetCliNameAndHome(file)
         fileMode := getFileMode(file)
         reader, err := zip.OpenReader(zipFileName)
         if nil != err {
@@ -136,9 +137,9 @@ func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode, file string) e
 }
 
 func decompressGzipFile(fileName string, cmd string) error {
-        file, _ := util.GetCliNameAndHome(cmd)
+        var file = ""
+        file, CliHome = util.GetCliNameAndHome(cmd)
         fileMode := getFileMode(file)
-
         srcFile, err := os.Open(fileName)
         if nil != err {
                 return err
