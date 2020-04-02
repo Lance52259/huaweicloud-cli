@@ -228,3 +228,19 @@ func TestParseServices(t *testing.T) {
 	result := parseServices(resultMap, services)
 	assert.Equal(t, expect, result)
 }
+
+func TestGetKeyFromMap(t *testing.T) {
+	tmpMap := make(map[string]interface{})
+
+	_, err := getKeyFromMap(tmpMap)
+	assert.NotNil(t, err)
+
+	tmpMap["key1"] = "value1"
+	result, err := getKeyFromMap(tmpMap)
+	assert.Nil(t, err)
+	assert.Equal(t, "key1", result)
+
+	tmpMap["key2"] = "value2"
+	_, err = getKeyFromMap(tmpMap)
+	assert.NotNil(t, err)
+}

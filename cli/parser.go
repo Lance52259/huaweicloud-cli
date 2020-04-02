@@ -266,27 +266,22 @@ func parseReference(resultMap map[string]interface{}, methodValue map[string]int
 	return nil
 }
 
-func getAndParseReference(resultMap map[string]interface{}, refStr string, tmpMap map[string]interface{}, outParamMap map[string]interface{}) {
+func getAndParseReference(refStr string, tmpMap map[string]interface{}, outParamMap map[string]interface{}) {
 
 	refTmpArr := strings.Split(refStr, "/")
-	if paramNext, ok := resultMap[refTmpArr[1]].(map[string]interface{}); ok {
-		refValue := paramNext[refTmpArr[2]]
-		tmpMap[refTmpArr[2]] = refValue
-		outParamMap[refTmpArr[2]] = refValue
+	outParamMap[refTmpArr[2]] = tmpMap[refTmpArr[2]]
 
-		if itemTmp, is := tmpMap["type"].(string); is {
-			if string(ARRAY) == itemTmp {
-				var itemArr = make([]interface{}, 1)
-				outParamMap[""] = itemArr
-				outParamMap["type"] = string(ARRAY)
-				itemArr[0] = tmpMap
-			}
+	if itemTmp, is := tmpMap["type"].(string); is {
+		if string(ARRAY) == itemTmp {
+			var itemArr = make([]interface{}, 1)
+			outParamMap[""] = itemArr
+			outParamMap["type"] = string(ARRAY)
+			itemArr[0] = tmpMap
 		}
-
 	}
 }
 
-func parseItemReference(resultMap map[string]interface{}, tmpMap interface{}, outParamMap map[string]interface{}) {
+func parseItemReference(tmpMap interface{}, outParamMap map[string]interface{}) {
 
 	refValueMap, ok := tmpMap.(map[string]interface{})
 	if !ok {
@@ -297,10 +292,10 @@ func parseItemReference(resultMap map[string]interface{}, tmpMap interface{}, ou
 	if !ok {
 		return
 	}
-	getAndParseReference(resultMap, refStr, refValueMap, outParamMap)
+	getAndParseReference(refStr, refValueMap, outParamMap)
 }
 
-func parseParameters(resultMap map[string]interface{}, paramMapTmp map[string]interface{}, outParamMap map[string]interface{}) {
+func parseParameters(paramMapTmp map[string]interface{}, outParamMap map[string]interface{}) {
 
 	pos, ok := paramMapTmp["in"].(string)
 	if !ok {
@@ -309,9 +304,9 @@ func parseParameters(resultMap map[string]interface{}, paramMapTmp map[string]in
 
 	if schemaTmp, ok := paramMapTmp["schema"].(map[string]interface{}); ok && "body" == pos {
 		if refStr, isExist := schemaTmp["$ref"].(string); isExist {
-			getAndParseReference(resultMap, refStr, schemaTmp, outParamMap)
+			getAndParseReference(refStr, schemaTmp, outParamMap)
 		} else if nil != schemaTmp["items"] {
-			parseItemReference(resultMap, schemaTmp["items"], outParamMap)
+			parseItemReference(schemaTmp["items"], outParamMap)
 		}
 	}
 
@@ -847,13 +842,13 @@ func setApiDefinition(methodValue map[string]interface{}, paramMap map[string]in
 	return nil
 }
 
-func parseSwaggerPath(resultMap map[string]interface{}, methodValue map[string]interface{}, outParamMap map[string]interface{}) error {
+func parseAndReturnParamMap(methodValue map[string]interface{}, outParamMap map[string]interface{}) error {
 
 	param := "parameters"
 	if paramTmp, ok := methodValue[param].([]interface{}); ok {
 		for i := 0; i < len(paramTmp); i++ {
 			if paramMapTmp, ok := paramTmp[i].(map[string]interface{}); ok {
-				parseParameters(resultMap, paramMapTmp, outParamMap)
+				parseParameters(paramMapTmp, outParamMap)
 			}
 		}
 	}
@@ -917,11 +912,13 @@ func parseAndReturnApiDefinition(resultMap map[string]interface{}) (*meta.ApiDef
 		return nil, err
 	}
 
+
 	paramMap := make(map[string]interface{}, MAX_PARAMA_NUM)
-	err = parseSwaggerPath(resultMap, methodValue, paramMap)
+	err = parseAndReturnParamMap(methodValue, paramMap)
 	if nil != err {
 		return nil, err
 	}
+
 
 	err = setApiDefinition(methodValue, paramMap, &apiDef)
 	if nil != err {
