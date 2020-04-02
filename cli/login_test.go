@@ -90,6 +90,7 @@ func TestGetToken(t *testing.T) {
 }
 
 func TestProcessUserAuth(t *testing.T) {
+	InnerRequestFlag = true
 	ctx := &Context{}
 	cmd := &Command{}
 	def := &meta.ApiDefinition{}

@@ -154,11 +154,15 @@ func processUserAuth(ctx *Context) (string, error) {
 	}
 
 	url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, "")
-	response, err := http.Post(url, "application/json", body)
+	request, err := http.NewRequest("POST", url, body)
 	if nil != err {
 		return "", err
 	}
 
+	response, err := sendRequest(request)
+	if nil != err {
+		return "", err
+	}
 	return getToken(response)
 }
 
