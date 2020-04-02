@@ -79,5 +79,5 @@ var (
 	ParamsLib            = make([]meta.InnerParam, MAX_PARAMA_NUM)
 	NormalGlobalService  = []string{CDN_SERVER}
 	SpecialGlobalService = []string{IAM_SERVER}
-	InnerRequest         = false
+	InnerRequestFlag         = false
 )

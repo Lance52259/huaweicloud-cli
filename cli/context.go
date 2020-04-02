@@ -485,11 +485,11 @@ func GetServiceEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
     return nil, fmt.Errorf("get endpoint failed")
 }
 
-func SetInnerRequest() {
+func SetInnerRequestFlag() {
     if "beta" == meta.EnvType {
-        InnerRequest = true
+        InnerRequestFlag = true
     } else {
-        InnerRequest = false
+        InnerRequestFlag = false
     }
 }
 

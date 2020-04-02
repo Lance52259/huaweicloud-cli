@@ -1124,7 +1124,7 @@ func sendRequest(request *http.Request) (*http.Response, error) {
 		},
 	}
 
-    if InnerRequest {
+    if InnerRequestFlag {
         client = &http.Client{
             Timeout: 60 * time.Second,
             Transport: &http.Transport{

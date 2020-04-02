@@ -118,7 +118,7 @@ func TestGetValueFromOptions(t *testing.T) {
 }
 
 func TestGetEndpoint(t *testing.T) {
-    InnerRequest = true
+    InnerRequestFlag = true
     meta.SetDefaultPath()
     meta.SetMetaExpireTime()
     service := "ecs"

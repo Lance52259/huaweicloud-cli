@@ -53,12 +53,12 @@ func TestSystemHelp(t *testing.T) {
 }
 
 func TestServiceSupport(t *testing.T) {
-	InnerRequest = true
+	InnerRequestFlag = true
 	serviceSupport()
 }
 
 func TestGetUsage(t *testing.T) {
-	InnerRequest = true
+	InnerRequestFlag = true
 	serviceCmd := []string{
 		"hcloud",
 		"ecs",
@@ -89,19 +89,19 @@ func TestGetUsage(t *testing.T) {
 }
 
 func TestAssociationService(t *testing.T) {
-	InnerRequest = true
+	InnerRequestFlag = true
 	meta.SetDefaultPath()
 	AssociationService("ecs", "List")
 }
 
 func TestAssociationServiceIsValidInput(t *testing.T) {
-	InnerRequest = true
+	InnerRequestFlag = true
 	meta.SetDefaultPath()
 	AssociationService("ecss", "help")
 }
 
 func TestGetAllService(t *testing.T) {
-	InnerRequest = true
+	InnerRequestFlag = true
 	meta.SetDefaultPath()
 	services, _, err := getAllService()
 	assert.NotNil(t, services)
@@ -109,7 +109,7 @@ func TestGetAllService(t *testing.T) {
 }
 
 func TestGetServiceOperations(t *testing.T) {
-	InnerRequest = true
+	InnerRequestFlag = true
 	meta.SetDefaultPath()
 	service := "ECS"
 	result, _, err := getServiceOperations(service)
@@ -118,7 +118,7 @@ func TestGetServiceOperations(t *testing.T) {
 }
 
 func TestGetApiDetailFromRemote(t *testing.T) {
-	InnerRequest = true
+	InnerRequestFlag = true
 	meta.SetDefaultPath()
 	services, _, err := getAllService()
 	assert.NotNil(t, services)
