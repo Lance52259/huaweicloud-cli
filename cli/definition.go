@@ -80,4 +80,5 @@ var (
 	NormalGlobalService  = []string{CDN_SERVER}
 	SpecialGlobalService = []string{IAM_SERVER}
 	InnerRequestFlag         = false
+	CliHome =""
 )
