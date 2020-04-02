@@ -13,7 +13,7 @@ func initCli() error {
 
     meta.SetDefaultPath()
     meta.SetMetaExpireTime()
-    cli.SetInnerRequest()
+    cli.SetInnerRequestFlag()
     util.SetCLIWorkMode(os.Args)
     debug.SetTraceback("crash")
 
