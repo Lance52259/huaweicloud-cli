@@ -67,34 +67,46 @@ func TestParseAndReturnApiDefinition(t *testing.T) {
 	assert.Equal(t, methodKey, apiDef.Request.Method)
 }
 
-func TestGetMethodValueFromPaths(t *testing.T) {
+func TestGetParamArrayValue(t *testing.T) {
 	var apiDef meta.ApiDefinition
-	pathMap := make(map[string]interface{})
+	dataMap := make(map[string]interface{})
 
-	_, err := getMethodValueFromPaths(&apiDef, pathMap)
+	_, err := getParamArrayValue(dataMap, &apiDef)
 	assert.NotNil(t, err)
 
 	pathValue := make(map[string]interface{})
 	pathKey := "/v1.1/{project_id}/cloudservers"
-	pathMap[pathKey] = pathValue
-	_, err = getMethodValueFromPaths(&apiDef, pathMap)
+	dataMap[pathKey] = pathValue
+	_, err = getParamArrayValue(dataMap, &apiDef)
 	assert.NotNil(t, err)
 
 	methodKey := "POST"
 	pathValue[methodKey] = nil
-	_, err = getMethodValueFromPaths(&apiDef, pathMap)
+	_, err = getParamArrayValue(dataMap, &apiDef)
 	assert.NotNil(t, err)
 	assert.Equal(t, pathKey, apiDef.Request.Path)
 
+	/* no param array */
 	methodMap := make(map[string]interface{})
 	pathValue[methodKey] = methodMap
-	_, err = getMethodValueFromPaths(&apiDef, pathMap)
+	paramArrValue, err := getParamArrayValue(dataMap, &apiDef)
 	assert.Nil(t, err)
-	assert.Equal(t, pathKey, apiDef.Request.Path)
 	assert.Equal(t, methodKey, apiDef.Request.Method)
+	assert.Nil(t, paramArrValue)
+
+	/* param array */
+	paramArr := make([]interface{}, 1)
+	methodMap["parameters"] = paramArr
+	paramMap := make(map[string]interface{})
+	paramArr[0] = paramMap
+	paramMap["name"] = "test"
+	paramMap["in"] = "body"
+	paramArrValue, err = getParamArrayValue(dataMap, &apiDef)
+	assert.Nil(t, err)
+	assert.NotNil(t, paramArrValue)
 }
 
-func TestParseReference(t *testing.T) {
+func TestReplaceParamArrayReference(t *testing.T) {
 	resultMap := make(map[string]interface{})
 	pathMap := make(map[string]interface{})
 	resultMap["paths"] = pathMap
@@ -115,7 +127,7 @@ func TestParseReference(t *testing.T) {
 	paramMap["type"] = "string"
 	paramArr[0] = paramMap
 
-	_ = parseReference(resultMap, methodValue)
+	replaceParamArrayReference(resultMap, paramArr)
 }
 
 func TestReplaceParamReference(t *testing.T) {
