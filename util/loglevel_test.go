@@ -63,7 +63,7 @@ func TestGetCliNameAndHome(t *testing.T){
 		assert.Equal(t,"/home/abc/xxx",cliHome)
 		assert.Equal(t,"hcloud",cliName)
 
-		cliName,cliHome = GetCliNameAndHome("/home/abc/hcloud/xxx/hcloud.exe")
+		cliName,cliHome = GetCliNameAndHome("/home/abc/hcloud/xxx/hcloud")
 		assert.Equal(t,"/home/abc/hcloud/xxx",cliHome)
 		assert.Equal(t,"hcloud",cliName)
 	}
