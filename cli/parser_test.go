@@ -74,9 +74,12 @@ func TestGetParamArrayValue(t *testing.T) {
 	_, err := getParamArrayValue(dataMap, &apiDef)
 	assert.NotNil(t, err)
 
+	pathsMap := make(map[string]interface{})
+	dataMap["paths"] = pathsMap
+
 	pathValue := make(map[string]interface{})
 	pathKey := "/v1.1/{project_id}/cloudservers"
-	dataMap[pathKey] = pathValue
+	pathsMap[pathKey] = pathValue
 	_, err = getParamArrayValue(dataMap, &apiDef)
 	assert.NotNil(t, err)
 
