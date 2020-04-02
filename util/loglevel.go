@@ -51,7 +51,7 @@ func GetLogPath() (logPath string) {
 func GetCliNameAndHome(cmd string) (cliName, cliHome string) {
         arr := strings.Split(cmd, string(os.PathSeparator))
         cliName = arr[len(arr)-1]
-        cliHome = strings.ReplaceAll(cmd, cliName, "")
+        cliHome = strings.TrimSuffix(cmd,string(os.PathSeparator) + cliName)
         return
 }
 
