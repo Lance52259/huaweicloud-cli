@@ -24,11 +24,11 @@ func getUpdateParam() (systemType string, fileType string, contentType string) {
                 contentType = "application/zip"
         } else if util.IsMacOS() {
                 systemType = "mac"
-                fileType = "tgz"
+                fileType = "tar.gz"
                 contentType = "application/gzip"
         } else {
                 systemType = "linux"
-                fileType = "tgz"
+                fileType = "tar.gz"
                 contentType = "application/gzip"
         }
         return
@@ -255,7 +255,7 @@ func upgrade(cmd string) (err error) {
         }
         if "zip" == fileType {
                 err = decompressZipFile(fileName, cmd)
-        } else if "tgz" == fileType {
+        } else if "tar.gz" == fileType {
                 err = decompressGzipFile(fileName, cmd)
         } else {
                 err = fmt.Errorf("unsupport format")
