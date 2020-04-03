@@ -56,54 +56,35 @@ func GetLogPath() (logPath string) {
 func SetCliAbsPath() () {
         cmd := os.Args[0]
         //执行命令时的绝对路径
-        dir, _ := filepath.Abs(filepath.Dir(cmd))
-        if IsDebug() {
-                fmt.Printf("命令路径=%v", dir)
-                fmt.Println()
-        }
+        CliHome, _ := filepath.Abs(filepath.Dir(cmd))
         arr := strings.Split(cmd, string(os.PathSeparator))
         cliName := arr[len(arr)-1]
-        CliHome = dir + string(os.PathSeparator)
-        CliFileAbsPath = dir + string(os.PathSeparator) + cliName
+        CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
         //在cliHome下 查找文件是否存在
         _, err := os.Stat(CliFileAbsPath)
         if err == nil {
-                if IsDebug() {
-                        fmt.Printf("cliName=%v,cmdHome=%v,cliFilePath=%v", cliName, dir, CliFileAbsPath)
-                        fmt.Println()
-                }
                 return
         }
         if !os.IsNotExist(err) {
                 return
         }
         if IsDebug() {
-                fmt.Printf("Get home of %s from path", cliName)
-                fmt.Println()
+                fmt.Printf("cliName=%v,cmdHome=%v,cliFilePath=%v", cliName, CliHome, CliFileAbsPath)
+                fmt.Printf("%s not exist.",CliFileAbsPath)
         }
         //不存在则需从path中查找 windows不区分大小写，linux为大写PATH
-        path := os.Getenv("PATH")
-        pathArray := strings.Split(path, string(os.PathListSeparator))
-        for _, value := range pathArray {
-                CliHome = value
-                CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
+        pathArray := strings.Split(os.Getenv("PATH"), string(os.PathListSeparator))
+        for _, path := range pathArray {
+                CliHome = path
                 if IsDebug() {
-                        fmt.Printf("Find in path:%v", value)
-                        fmt.Println()
+                        fmt.Printf("Find %s in %s",cliName,path)
                 }
+                CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
                 _, err := os.Stat(CliFileAbsPath)
                 if err == nil {
-                        if IsDebug() {
-                                fmt.Printf("Get the file in path %v", value)
-                                fmt.Println()
-                        }
                         return
                 }
                 if !os.IsNotExist(err) {
-                        if IsDebug() {
-                                fmt.Printf("Get the file in path %v", value)
-                                fmt.Println()
-                        }
                         return
                 }
         }
