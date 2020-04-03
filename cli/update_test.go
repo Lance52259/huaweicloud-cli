@@ -25,29 +25,6 @@ func TestGetUpdateParam(t *testing.T) {
 	}
 }
 
-func TestIsNeedUpdate(t *testing.T) {
-
-	currentCliVer := "1.0.1"
-	latestCliVer := "2.0.0"
-	isUpdate := isNeedUpdate(currentCliVer, latestCliVer)
-	assert.Equal(t, true, isUpdate)
-
-	currentCliVer = "1.0.1"
-	latestCliVer = "2.0.1"
-	isUpdate = isNeedUpdate(currentCliVer, latestCliVer)
-	assert.Equal(t, true, isUpdate)
-
-	currentCliVer = "1.0.1"
-	latestCliVer = "1.0.1"
-	isUpdate = isNeedUpdate(currentCliVer, latestCliVer)
-	assert.Equal(t,false, isUpdate)
-
-	currentCliVer = "1.0.1"
-	latestCliVer = "1.0.1"
-	isUpdate = isNeedUpdate(currentCliVer, latestCliVer)
-	assert.Equal(t,false, isUpdate)
-}
-
 func TestCheckUpgradeParam(t *testing.T) {
 	cmd := []string {"hcloud", "update", "--help"}
 	err := checkUpgradeParam(cmd)

@@ -219,7 +219,7 @@ func replaceReference(resultMap map[string]interface{}, refValue interface{}) {
 }
 
 func getAndReplaceReference(resultMap map[string]interface{}, refStr string, paramMap map[string]interface{}) {
-	refTmpArr := strings.Split(refStr, "/")    /* refStr=#/definitions/xxx */
+	refTmpArr := strings.Split(refStr, "/") /* refStr=#/definitions/xxx */
 	paramNextMap, ok := resultMap[refTmpArr[1]].(map[string]interface{})
 	if !ok {
 		return
@@ -251,19 +251,14 @@ func replaceParamReference(resultMap map[string]interface{}, paramMap map[string
 
 }
 
-func parseReference(resultMap map[string]interface{}, methodValue map[string]interface{}) error {
+func replaceParamArrayReference(resultMap map[string]interface{}, paramArr []interface{}) {
 
-	param := "parameters"
-	if paramArr, ok := methodValue[param].([]interface{}); ok {
-		for i := 0; i < len(paramArr); i++ {
-			paramMap, ok := paramArr[i].(map[string]interface{})
-			if ok {
-				replaceParamReference(resultMap, paramMap)
-			}
+	for i := 0; i < len(paramArr); i++ {
+		paramMap, ok := paramArr[i].(map[string]interface{})
+		if ok {
+			replaceParamReference(resultMap, paramMap)
 		}
 	}
-
-	return nil
 }
 
 func getAndParseReference(refStr string, tmpMap map[string]interface{}, outParamMap map[string]interface{}) {
@@ -271,13 +266,11 @@ func getAndParseReference(refStr string, tmpMap map[string]interface{}, outParam
 	refTmpArr := strings.Split(refStr, "/")
 	outParamMap[refTmpArr[2]] = tmpMap[refTmpArr[2]]
 
-	if itemTmp, is := tmpMap["type"].(string); is {
-		if string(ARRAY) == itemTmp {
-			var itemArr = make([]interface{}, 1)
-			outParamMap[""] = itemArr
-			outParamMap["type"] = string(ARRAY)
-			itemArr[0] = tmpMap
-		}
+	if itemTmp, is := tmpMap["type"].(string); is && string(ARRAY) == itemTmp {
+		var itemArr = make([]interface{}, 1)
+		outParamMap[""] = itemArr
+		outParamMap["type"] = string(ARRAY)
+		itemArr[0] = tmpMap
 	}
 }
 
@@ -749,13 +742,8 @@ func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam met
 	}
 }
 
-func getOtherParam(methodValue map[string]interface{}) ([]meta.InnerParam, error) {
+func getOtherParam(paramArr []interface{}) ([]meta.InnerParam, error) {
 	var otherParams []meta.InnerParam
-
-	paramArr, ok := methodValue["parameters"].([]interface{})
-	if !ok {
-		return nil, nil
-	}
 
 	for i := 0; i < len(paramArr); i++ {
 		paramMapTmp, ok := paramArr[i].(map[string]interface{})
@@ -776,30 +764,32 @@ func getOtherParam(methodValue map[string]interface{}) ([]meta.InnerParam, error
 	return params, nil
 }
 
-func getBodyParam(paramMap map[string]interface{}, bodyMap map[string]interface{}) ([]meta.InnerParam, error) {
+func getBodyParam(paramArr []interface{}, bodyMap map[string]interface{}) ([]meta.InnerParam, error) {
 	var bodyParams []meta.InnerParam
 
-	if 0 == len(paramMap) {
+	bodyParamMap := make(map[string]interface{}, MAX_PARAMA_NUM)
+	getBodyParamMap(paramArr, bodyParamMap)
+	if 0 == len(bodyParamMap) {
 		return nil, nil
 	}
 
 	var tmpParam meta.InnerParam
 	tmpParam.ParamName = ""
-	bodyMap["body"] = setBodyParams(paramMap, tmpParam.Required, tmpParam, &bodyParams)
+	bodyMap["body"] = setBodyParams(bodyParamMap, tmpParam.Required, tmpParam, &bodyParams)
 	sort.Sort(ParamSlice(bodyParams))
 
 	return bodyParams, nil
 }
 
-func setApiDefinitionParam(methodValue map[string]interface{}, paramMap map[string]interface{}, apiDef *meta.ApiDefinition) (map[string]interface{}, error) {
+func setApiDefinitionParam(paramArr []interface{}, apiDef *meta.ApiDefinition) (map[string]interface{}, error) {
 	bodyMap := make(map[string]interface{})
 
-	otherParams, err := getOtherParam(methodValue)
+	otherParams, err := getOtherParam(paramArr)
 	if nil != err {
 		return nil, err
 	}
 
-	bodyParams, err := getBodyParam(paramMap, bodyMap)
+	bodyParams, err := getBodyParam(paramArr, bodyMap)
 	if nil != err {
 		return nil, err
 	}
@@ -829,31 +819,25 @@ func setApiDefinitionDescription(methodValue map[string]interface{}, apiDef *met
 	}
 }
 
-func setApiDefinition(methodValue map[string]interface{}, paramMap map[string]interface{}, apiDef *meta.ApiDefinition) error {
+func setApiDefinition(paramArr []interface{}, apiDef *meta.ApiDefinition) error {
 
-	bodyMap, err := setApiDefinitionParam(methodValue, paramMap, apiDef)
+	bodyMap, err := setApiDefinitionParam(paramArr, apiDef)
 	if nil != err {
 		return err
 	}
 
-	setApiDefinitionDescription(methodValue, apiDef)
 	setApiDefinitionRequest(bodyMap, apiDef)
 
 	return nil
 }
 
-func parseAndReturnParamMap(methodValue map[string]interface{}, outParamMap map[string]interface{}) error {
+func getBodyParamMap(paramArr []interface{}, outParamMap map[string]interface{}) {
 
-	param := "parameters"
-	if paramTmp, ok := methodValue[param].([]interface{}); ok {
-		for i := 0; i < len(paramTmp); i++ {
-			if paramMapTmp, ok := paramTmp[i].(map[string]interface{}); ok {
-				parseParameters(paramMapTmp, outParamMap)
-			}
+	for i := 0; i < len(paramArr); i++ {
+		if paramMapTmp, ok := paramArr[i].(map[string]interface{}); ok {
+			parseParameters(paramMapTmp, outParamMap)
 		}
 	}
-
-	return nil
 }
 
 func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {
@@ -868,7 +852,12 @@ func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {
 	return keys[0], nil
 }
 
-func getMethodValueFromPaths(apiDef *meta.ApiDefinition, pathsMap map[string]interface{}) (map[string]interface{}, error) {
+func getParamArrayValue(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
+	pathsMap, ok := resultMap["paths"].(map[string]interface{})
+	if !ok {
+		return nil, fmt.Errorf("paths not exist")
+	}
+
 	pathKey, err := getKeyFromMap(pathsMap)
 	if nil != err {
 		return nil, err
@@ -886,41 +875,33 @@ func getMethodValueFromPaths(apiDef *meta.ApiDefinition, pathsMap map[string]int
 	}
 
 	apiDef.Request.Method = strings.ToUpper(methodKey)
+
 	methodValue, isExist := pathValue[methodKey].(map[string]interface{})
 	if !isExist {
 		return nil, fmt.Errorf("incorrect data returned")
 	}
+	setApiDefinitionDescription(methodValue, apiDef)
 
-	return methodValue, nil
+	/* there can be no parameters */
+	paramArr, ok := methodValue["parameters"].([]interface{})
+	if !ok {
+		return nil, nil
+	}
+
+	return paramArr, nil
 }
 
 func parseAndReturnApiDefinition(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
 	var apiDef meta.ApiDefinition
 
-	pathsMap, ok := resultMap["paths"].(map[string]interface{})
-	if !ok {
-		return nil, fmt.Errorf("paths not exist")
-	}
-
-	methodValue, err := getMethodValueFromPaths(&apiDef, pathsMap)
+	paramArrValue, err := getParamArrayValue(resultMap, &apiDef)
 	if nil != err {
 		return nil, err
 	}
 
-	err = parseReference(resultMap, methodValue)
-	if nil != err {
-		return nil, err
-	}
+	replaceParamArrayReference(resultMap, paramArrValue)
 
-
-	paramMap := make(map[string]interface{}, MAX_PARAMA_NUM)
-	err = parseAndReturnParamMap(methodValue, paramMap)
-	if nil != err {
-		return nil, err
-	}
-
-
-	err = setApiDefinition(methodValue, paramMap, &apiDef)
+	err = setApiDefinition(paramArrValue, &apiDef)
 	if nil != err {
 		return nil, err
 	}
