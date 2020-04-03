@@ -1,338 +1,329 @@
 package cli
 
 import (
-	"archive/tar"
-	"archive/zip"
-	"compress/gzip"
-	"crypto/sha256"
-	"encoding/hex"
-	"fmt"
-	"github.com/inconshreveable/go-update"
-	"hwcloudcli/config"
-	"hwcloudcli/util"
-	"io"
-	"io/ioutil"
-	"os"
-	"runtime"
-	"sort"
-	"strings"
+        "archive/tar"
+        "archive/zip"
+        "compress/gzip"
+        "crypto/sha256"
+        "encoding/hex"
+        "fmt"
+        "github.com/inconshreveable/go-update"
+        "hwcloudcli/config"
+        "hwcloudcli/util"
+        "io"
+        "io/ioutil"
+        "os"
+        "runtime"
+        "strings"
 )
 
 func getUpdateParam() (systemType string, fileType string, contentType string) {
-	if util.IsWindows() {
-		systemType = "windows"
-		fileType = "zip"
-		contentType = "application/zip"
-	} else if util.IsMacOS() {
-		systemType = "mac"
-		fileType = "tgz"
-		contentType = "application/gzip"
-	} else {
-		systemType = "linux"
-		fileType = "tgz"
-		contentType = "application/gzip"
-	}
-	return
+        if util.IsWindows() {
+                systemType = "windows"
+                fileType = "zip"
+                contentType = "application/zip"
+        } else if util.IsMacOS() {
+                systemType = "mac"
+                fileType = "tgz"
+                contentType = "application/gzip"
+        } else {
+                systemType = "linux"
+                fileType = "tgz"
+                contentType = "application/gzip"
+        }
+        return
 }
 
 func getFileMode(file string) os.FileMode {
-	fileInfo, err := os.Stat(file)
-	if nil != err {
-		return os.FileMode(0755)
-	}
+        fileInfo, err := os.Stat(file)
+        if nil != err {
+                return os.FileMode(0755)
+        }
 
-	return fileInfo.Mode()
+        return fileInfo.Mode()
 }
 
 func getNewCliFileFromZip(reader *zip.ReadCloser, file string, fileMode os.FileMode) error {
-	for _, rf := range reader.File {
-		r, err := rf.Open()
-		if nil != err {
-			return err
-		}
+        for _, rf := range reader.File {
+                r, err := rf.Open()
+                if nil != err {
+                        return err
+                }
+                //如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
+                if strings.HasSuffix(rf.Name, ".doc") || strings.HasSuffix(rf.Name, ".md") {
+                        //保存在本地
+                        w, err := os.Create(CliHome + string(os.PathSeparator) + rf.Name)
+                        if err != nil {
+                                return err
+                        }
+                        _, err = io.Copy(w, r)
+                        e := r.Close()
+                        if nil != err || nil != e {
+                                return err
+                        }
+                } else {
+                        //二进制文件 进行升级
+                        var opt update.Options
+                        opt.TargetPath = file
+                        opt.TargetMode = fileMode
+                        err = update.Apply(r, opt)
+                        e := r.Close()
+                        if nil != err || nil != e {
+                                return err
+                        }
 
-		var opt update.Options
-		opt.TargetPath = file
-		opt.TargetMode = fileMode
-
-		err = update.Apply(r, opt)
-		e := r.Close()
-		if nil != err || nil != e {
-			return err
-		}
-	}
-
-	return nil
+                }
+        }
+        return nil
 }
 
 func decompressZipFile(zipFileName string, file string) error {
-	fileMode := getFileMode(file)
-	reader, err := zip.OpenReader(zipFileName)
-	if nil != err {
-		return err
-	}
+        _, CliHome = util.GetCliNameAndHome(file)
+        fileMode := getFileMode(file)
+        reader, err := zip.OpenReader(zipFileName)
+        if nil != err {
+                fmt.Println(err)
+                return err
+        }
 
-	defer func() {
-		err := reader.Close()
-		if nil != err {
-			fmt.Println(err)
-		}
-	}()
+        defer func() {
+                err := reader.Close()
+                if nil != err {
+                        fmt.Println(err)
+                }
+        }()
 
-	err = getNewCliFileFromZip(reader, file, fileMode)
-	if nil != err {
-		return err
-	}
+        err = getNewCliFileFromZip(reader, file, fileMode)
+        if nil != err {
+                return err
+        }
 
-	return nil
+        return nil
 }
 
 func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode, file string) error {
-	var opt update.Options
-	opt.TargetPath = file
-	opt.TargetMode = fileMode
+        tr := tar.NewReader(gr)
+        for {
+                heard, err := tr.Next()
+                if nil != err && io.EOF == err {
+                        break
+                } else if nil != err {
+                        return err
+                }
+                //如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
+                if strings.HasSuffix(heard.Name, ".doc") || strings.HasSuffix(heard.Name, ".md") {
+                        //保存在本地
+                        w, err := os.Create(CliHome + string(os.PathSeparator) + heard.Name)
+                        if err != nil {
+                                return err
+                        }
+                        _, err = io.Copy(w, tr)
+                        if nil != err {
+                                return err
+                        }
+                } else {
+                        //二进制文件 进行升级
+                        var opt update.Options
+                        opt.TargetPath = file
+                        opt.TargetMode = fileMode
+                        err = update.Apply(tr, opt)
+                        if nil != err {
+                                return err
+                        }
+                }
+        }
 
-	tr := tar.NewReader(gr)
-	for {
-		_, err := tr.Next()
-		if nil != err && io.EOF == err {
-			break
-		} else if nil != err {
-			return err
-		}
-
-		err = update.Apply(tr, opt)
-		if nil != err {
-			return err
-		}
-	}
-
-	return nil
+        return nil
 }
 
 func decompressGzipFile(fileName string, cmd string) error {
-	file := util.GetCliName(cmd)
-	fileMode := getFileMode(file)
+        var file = ""
+        file, CliHome = util.GetCliNameAndHome(cmd)
+        fileMode := getFileMode(file)
+        srcFile, err := os.Open(fileName)
+        if nil != err {
+                return err
+        }
+        defer func() {
+                if err := srcFile.Close(); nil != err {
+                        fmt.Println(err)
+                }
+        }()
 
-	srcFile, err := os.Open(fileName)
-	if nil != err {
-		return err
-	}
-	defer func() {
-		if err := srcFile.Close(); nil != err {
-			fmt.Println(err)
-		}
-	}()
+        gr, err := gzip.NewReader(srcFile)
+        if nil != err {
+                return err
+        }
+        defer func() {
+                if err := gr.Close(); nil != err {
+                        fmt.Println(err)
+                }
+        }()
 
-	gr, err := gzip.NewReader(srcFile)
-	if nil != err {
-		return err
-	}
-	defer func() {
-		if err := gr.Close(); nil != err {
-			fmt.Println(err)
-		}
-	}()
+        err = getNewCliFileFromGzip(gr, fileMode, file)
+        if nil != err {
+                return err
+        }
 
-	err = getNewCliFileFromGzip(gr, fileMode, file)
-	if nil != err {
-		return err
-	}
-
-	return nil
+        return nil
 }
 
 func sendUpdateRequest(url string, contentType string) ([]byte, error) {
-	response, err := restInvokeApi(url, "GET", contentType)
-	if nil != err {
-		fmt.Println(err)
-		return nil, err
-	}
+        response, err := restInvokeApi(url, "GET", contentType)
+        if nil != err {
+                fmt.Println(err)
+                return nil, err
+        }
 
-	body, err := ioutil.ReadAll(response.Body)
-	if err != nil {
-		fmt.Println(err)
-		return nil, err
-	}
+        body, err := ioutil.ReadAll(response.Body)
+        if err != nil {
+                fmt.Println(err)
+                return nil, err
+        }
 
-	defer func() {
-		if nil != response {
-			_ = response.Body.Close()
-		}
-	}()
+        defer func() {
+                if nil != response {
+                        _ = response.Body.Close()
+                }
+        }()
 
-	if !isSuccess(response.StatusCode) {
-		fmt.Println(response.StatusCode)
-		return nil, fmt.Errorf("send update request failed")
-	}
+        if !isSuccess(response.StatusCode) {
+                fmt.Println(response.StatusCode)
+                return nil, fmt.Errorf("send update request failed")
+        }
 
-	return body, nil
-}
-
-func getCliRemoteVersions() (version string, err error) {
-	contentType := "application/text"
-
-	url := config.DepositoryUrl + "version.txt"
-
-	body, err := sendUpdateRequest(url, contentType)
-	if nil != err {
-		return "", err
-	}
-
-	versions := strings.Split(string(body), "\n")
-	sort.Strings(versions)
-
-	tmpVersion := versions[len(versions)-1]
-	return strings.Split(tmpVersion, "v")[1], nil
+        return body, nil
 }
 
 func getShaValue(url, contentType string) (string, error) {
-	body, err := sendUpdateRequest(url, contentType)
-	if nil != err {
-		return "", err
-	}
+        body, err := sendUpdateRequest(url, contentType)
+        if nil != err {
+                return "", err
+        }
 
-	return strings.Split(string(body), " ")[0], nil
+        return strings.Split(string(body), " ")[0], nil
 }
 
 func calShaValue(body []byte) (string, error) {
-	h := sha256.New()
-	_, err := h.Write(body)
-	if nil != err {
-		return "", err
-	}
-	calValue := hex.EncodeToString(h.Sum(nil))
+        h := sha256.New()
+        _, err := h.Write(body)
+        if nil != err {
+                return "", err
+        }
+        calValue := hex.EncodeToString(h.Sum(nil))
 
-	return calValue, nil
+        return calValue, nil
 }
 
 func checkShaValue(body []byte, url string) error {
-	shaValue, err := getShaValue(url, "application/json")
-	if nil != err {
-		return err
-	}
+        shaValue, err := getShaValue(url, "application/json")
+        if nil != err {
+                return err
+        }
 
-	calValue, err := calShaValue(body)
-	if nil != err {
-		return err
-	}
+        calValue, err := calShaValue(body)
+        if nil != err {
+                return err
+        }
 
-	if calValue != shaValue {
-		return fmt.Errorf("sha256 verification failed")
-	}
+        if calValue != shaValue {
+                return fmt.Errorf("sha256 verification failed")
+        }
 
-	return nil
+        return nil
 }
 
 func upgrade(cmd string) (err error) {
-	systemType, fileType, contentType := getUpdateParam()
-	fileName := "huaweicloud-cli-" + systemType + "-" + runtime.GOARCH + config.Separator + fileType
-	url := config.DepositoryUrl + "latest/" + fileName
+        systemType, fileType, contentType := getUpdateParam()
+        fileName := "huaweicloud-cli-" + systemType + "-" + runtime.GOARCH + config.Separator + fileType
+        url := config.DepositoryUrl + "latest/" + fileName
 
-	body, err := sendUpdateRequest(url, contentType)
-	if nil != err {
-		fmt.Println(err.Error())
-		return
-	}
+        body, err := sendUpdateRequest(url, contentType)
+        if nil != err {
+                fmt.Println(err.Error())
+                return
+        }
 
-	err = checkShaValue(body, url+".sha256")
-	if nil != err {
-		return err
-	}
+        err = checkShaValue(body, url+".sha256")
+        if nil != err {
+                return err
+        }
 
-	err = ioutil.WriteFile(fileName, body, 0644)
-	if nil != err {
-		return err
-	}
+        err = ioutil.WriteFile(fileName, body, 0644)
+        if nil != err {
+                return err
+        }
 
-	if "zip" == fileType {
-		err = decompressZipFile(fileName, cmd)
-	} else if "tgz" == fileType {
-		err = decompressGzipFile(fileName, cmd)
-	} else {
-		err = fmt.Errorf("unsupport format")
-	}
+        if "zip" == fileType {
+                err = decompressZipFile(fileName, cmd)
+        } else if "tgz" == fileType {
+                err = decompressGzipFile(fileName, cmd)
+        } else {
+                err = fmt.Errorf("unsupport format")
+        }
 
-	/* 删除压缩包 */
-	_ = os.Remove(fileName)
-	if nil != err {
-		return err
-	} else {
-		return nil
-	}
-}
-
-func isNeedUpdate(currentCliVer string, latestCliVer string) bool {
-
-	return strings.Compare(latestCliVer, currentCliVer) > 0
+        /* 删除压缩包 */
+        _ = os.Remove(fileName)
+        if nil != err {
+                return err
+        } else {
+                return nil
+        }
 }
 
 func checkUpgradeParam(singleCmd []string) error {
-	operation := singleCmd[1]
-	description := "Update cli to the latest version."
+        operation := singleCmd[1]
+        description := "Update cli to the latest version."
 
-	if util.IsHelp(singleCmd) {
-		config.SingleCmdHelpWithoutParam(operation, description)
-		return fmt.Errorf("this is help")
-	}
+        if util.IsHelp(singleCmd) {
+                config.SingleCmdHelpWithoutParam(operation, description)
+                return fmt.Errorf("this is help")
+        }
 
-	if len(singleCmd) != 2 {
-		fmt.Println("input error")
-		config.SingleCmdHelpWithoutParam(operation, description)
-		return fmt.Errorf("param error")
-	}
+        if len(singleCmd) != 2 {
+                fmt.Println("input error")
+                config.SingleCmdHelpWithoutParam(operation, description)
+                return fmt.Errorf("param error")
+        }
 
-	return nil
+        return nil
 }
 
-func upgradeStatement(currentCliVersion, latestCliVersion string) error {
-	var inputStr string
-	fmt.Printf("your current cli version is %s, you will upgrade to version %s, Do you want to continue (Y/N)\n",
-		currentCliVersion, latestCliVersion)
-	_, err := fmt.Scanln(&inputStr)
-	if nil != err {
-		fmt.Println(err)
-		return err
-	}
+func upgradeStatement() error {
+        var inputStr string
+        fmt.Printf("You will upgrade to the latest version, Do you want to continue (Y/N)\n")
+        _, err := fmt.Scanln(&inputStr)
+        if nil != err {
+                fmt.Println(err)
+                return err
+        }
 
-	if "Y" == inputStr {
-		return nil
-	}
+        if "Y" == inputStr || "y" == inputStr {
+                return nil
+        }
 
-	return fmt.Errorf("user does not agree to upgrade")
+        return fmt.Errorf("user does not agree to upgrade")
 }
 
 func checkUpgrade(singleCmd []string) {
 
-	err := checkUpgradeParam(singleCmd)
-	if nil != err {
-		return
-	}
+        err := checkUpgradeParam(singleCmd)
+        if nil != err {
+                return
+        }
 
-	latestCliVersion, err := getCliRemoteVersions()
-	if nil != err {
-		fmt.Println(err)
-		return
-	}
+        err = upgradeStatement()
+        if nil != err {
+                return
+        }
 
-	currentCliVersion := config.GetVersion()
-	if !isNeedUpdate(currentCliVersion, latestCliVersion) {
-		fmt.Println("this is the latest version, no need update")
-		return
-	}
+        err = upgrade(singleCmd[0])
+        if nil != err {
+                _ = util.RecordCommand(singleCmd, "failed")
+                fmt.Println("Upgrade cli failed", err.Error())
+                return
+        }
 
-	err = upgradeStatement(currentCliVersion, latestCliVersion)
-	if nil != err {
-		return
-	}
-
-	err = upgrade(singleCmd[0])
-	if nil != err {
-		_ = util.RecordCommand(singleCmd, "failed")
-		fmt.Println("upgrade cli failed", err.Error())
-		return
-	}
-
-	_ = util.RecordCommand(singleCmd, "success")
-	fmt.Printf("upgrade successfully, cli version is %s\n", latestCliVersion)
+        _ = util.RecordCommand(singleCmd, "success")
+        fmt.Printf("Upgrade successfully")
 }

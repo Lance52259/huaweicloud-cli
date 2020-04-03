@@ -3,6 +3,7 @@ package util
 import (
 	"github.com/stretchr/testify/assert"
 	"os"
+	"runtime"
 	"testing"
 )
 
@@ -46,4 +47,28 @@ func TestRecordCommand(t *testing.T) {
 	err := RecordCommand(commandStr, "success")
 	assert.Nil(t, err)
 	_ = os.Remove(historyPath)
+}
+
+func TestGetCliNameAndHome(t *testing.T){
+	if runtime.GOOS == "windows" {
+		cliName,cliHome :=GetCliNameAndHome("D:\\code\\hwcloudcli\\hcloud.exe")
+		assert.Equal(t,"D:\\code\\hwcloudcli",cliHome)
+		assert.Equal(t,"hcloud.exe",cliName)
+
+		cliName,cliHome = GetCliNameAndHome("D:\\code\\hcloud\\hwcloudcli\\hcloud.exe")
+		assert.Equal(t,"D:\\code\\hcloud\\hwcloudcli",cliHome)
+		assert.Equal(t,"hcloud.exe",cliName)
+	}else{
+		cliName,cliHome :=GetCliNameAndHome("/home/abc/xxx/hcloud")
+		assert.Equal(t,"/home/abc/xxx",cliHome)
+		assert.Equal(t,"hcloud",cliName)
+
+		cliName,cliHome = GetCliNameAndHome("/home/abc/hcloud/xxx/hcloud")
+		assert.Equal(t,"/home/abc/hcloud/xxx",cliHome)
+		assert.Equal(t,"hcloud",cliName)
+	}
+
+
+
+
 }
