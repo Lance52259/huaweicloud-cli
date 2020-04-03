@@ -47,11 +47,12 @@ func GetLogPath() (logPath string) {
         }
         return logPath
 }
+
 //通过命令行第一个参数 命令获取cliName和cliHome(所在目录)
 func GetCliNameAndHome(cmd string) (cliName, cliHome string) {
         arr := strings.Split(cmd, string(os.PathSeparator))
         cliName = arr[len(arr)-1]
-        cliHome = strings.TrimSuffix(cmd,string(os.PathSeparator) + cliName)
+        cliHome = strings.TrimSuffix(cmd, cliName)
         return
 }
 

@@ -52,7 +52,7 @@ func getNewCliFileFromZip(reader *zip.ReadCloser, file string, fileMode os.FileM
                 //如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
                 if strings.HasSuffix(rf.Name, ".doc") || strings.HasSuffix(rf.Name, ".md") {
                         //保存在本地
-                        w, err := os.Create(CliHome + string(os.PathSeparator) + rf.Name)
+                        w, err := os.Create(CliHome + rf.Name)
                         if err != nil {
                                 return err
                         }
@@ -113,7 +113,7 @@ func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode, file string) e
                 //如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
                 if strings.HasSuffix(heard.Name, ".doc") || strings.HasSuffix(heard.Name, ".md") {
                         //保存在本地
-                        w, err := os.Create(CliHome + string(os.PathSeparator) + heard.Name)
+                        w, err := os.Create(CliHome + heard.Name)
                         if err != nil {
                                 return err
                         }
@@ -253,7 +253,6 @@ func upgrade(cmd string) (err error) {
         if nil != err {
                 return err
         }
-
         if "zip" == fileType {
                 err = decompressZipFile(fileName, cmd)
         } else if "tgz" == fileType {
