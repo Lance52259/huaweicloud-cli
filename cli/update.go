@@ -24,11 +24,11 @@ func getUpdateParam() (systemType string, fileType string, contentType string) {
                 contentType = "application/zip"
         } else if util.IsMacOS() {
                 systemType = "mac"
-                fileType = "tgz"
+                fileType = "tar.gz"
                 contentType = "application/gzip"
         } else {
                 systemType = "linux"
-                fileType = "tgz"
+                fileType = "tar.gz"
                 contentType = "application/gzip"
         }
         return
