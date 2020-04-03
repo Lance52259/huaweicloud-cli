@@ -43,7 +43,7 @@ func getFileMode(file string) os.FileMode {
         return fileInfo.Mode()
 }
 
-func getNewCliFileFromZip(reader *zip.ReadCloser, file string, fileMode os.FileMode) error {
+func getNewCliFileFromZip(reader *zip.ReadCloser, fileMode os.FileMode) error {
         for _, rf := range reader.File {
                 r, err := rf.Open()
                 if nil != err {
@@ -52,7 +52,7 @@ func getNewCliFileFromZip(reader *zip.ReadCloser, file string, fileMode os.FileM
                 //如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
                 if strings.HasSuffix(rf.Name, ".doc") || strings.HasSuffix(rf.Name, ".md") {
                         //保存在本地
-                        w, err := os.Create(CliHome + rf.Name)
+                        w, err := os.Create(util.CliHome + string(os.PathSeparator) + rf.Name)
                         if err != nil {
                                 return err
                         }
@@ -64,7 +64,7 @@ func getNewCliFileFromZip(reader *zip.ReadCloser, file string, fileMode os.FileM
                 } else {
                         //二进制文件 进行升级
                         var opt update.Options
-                        opt.TargetPath = file
+                        opt.TargetPath = util.CliFileAbsPath
                         opt.TargetMode = fileMode
                         err = update.Apply(r, opt)
                         e := r.Close()
@@ -77,9 +77,8 @@ func getNewCliFileFromZip(reader *zip.ReadCloser, file string, fileMode os.FileM
         return nil
 }
 
-func decompressZipFile(zipFileName string, file string) error {
-        _, CliHome = util.GetCliNameAndHome(file)
-        fileMode := getFileMode(file)
+func decompressZipFile(zipFileName string) error {
+        fileMode := getFileMode(util.CliFileAbsPath)
         reader, err := zip.OpenReader(zipFileName)
         if nil != err {
                 fmt.Println(err)
@@ -93,7 +92,7 @@ func decompressZipFile(zipFileName string, file string) error {
                 }
         }()
 
-        err = getNewCliFileFromZip(reader, file, fileMode)
+        err = getNewCliFileFromZip(reader, fileMode)
         if nil != err {
                 return err
         }
@@ -101,7 +100,7 @@ func decompressZipFile(zipFileName string, file string) error {
         return nil
 }
 
-func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode, file string) error {
+func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode) error {
         tr := tar.NewReader(gr)
         for {
                 heard, err := tr.Next()
@@ -113,7 +112,7 @@ func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode, file string) e
                 //如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
                 if strings.HasSuffix(heard.Name, ".doc") || strings.HasSuffix(heard.Name, ".md") {
                         //保存在本地
-                        w, err := os.Create(CliHome + heard.Name)
+                        w, err := os.Create(util.CliHome + string(os.PathSeparator) + heard.Name)
                         if err != nil {
                                 return err
                         }
@@ -124,7 +123,7 @@ func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode, file string) e
                 } else {
                         //二进制文件 进行升级
                         var opt update.Options
-                        opt.TargetPath = file
+                        opt.TargetPath = util.CliFileAbsPath
                         opt.TargetMode = fileMode
                         err = update.Apply(tr, opt)
                         if nil != err {
@@ -136,10 +135,8 @@ func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode, file string) e
         return nil
 }
 
-func decompressGzipFile(fileName string, cmd string) error {
-        var file = ""
-        file, CliHome = util.GetCliNameAndHome(cmd)
-        fileMode := getFileMode(file)
+func decompressTargzFile(fileName string) error {
+        fileMode := getFileMode(util.CliFileAbsPath)
         srcFile, err := os.Open(fileName)
         if nil != err {
                 return err
@@ -160,7 +157,7 @@ func decompressGzipFile(fileName string, cmd string) error {
                 }
         }()
 
-        err = getNewCliFileFromGzip(gr, fileMode, file)
+        err = getNewCliFileFromGzip(gr, fileMode)
         if nil != err {
                 return err
         }
@@ -254,9 +251,9 @@ func upgrade(cmd string) (err error) {
                 return err
         }
         if "zip" == fileType {
-                err = decompressZipFile(fileName, cmd)
+                err = decompressZipFile(fileName)
         } else if "tar.gz" == fileType {
-                err = decompressGzipFile(fileName, cmd)
+                err = decompressTargzFile(fileName)
         } else {
                 err = fmt.Errorf("unsupport format")
         }

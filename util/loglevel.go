@@ -1,8 +1,10 @@
 package util
 
 import (
+        "fmt"
         "log"
         "os"
+        "path/filepath"
         "strings"
         "time"
 )
@@ -12,6 +14,8 @@ var (
         debugLog       *log.Logger
         HistoryLogFile = "history.log"
         LogFileSize    = int64(100 * 1024 * 1024)
+        CliFileAbsPath = ""
+        CliHome        = ""
 )
 
 func SetCLIWorkMode(commandStr []string) {
@@ -48,12 +52,62 @@ func GetLogPath() (logPath string) {
         return logPath
 }
 
-//通过命令行第一个参数 命令获取cliName和cliHome(所在目录)
-func GetCliNameAndHome(cmd string) (cliName, cliHome string) {
+//获取cli命令文件的绝对路径
+func SetCliAbsPath() () {
+        cmd := os.Args[0]
+        //执行命令时的绝对路径
+        dir, _ := filepath.Abs(filepath.Dir(cmd))
+        if IsDebug() {
+                fmt.Printf("命令路径=%v", dir)
+                fmt.Println()
+        }
         arr := strings.Split(cmd, string(os.PathSeparator))
-        cliName = arr[len(arr)-1]
-        cliHome = strings.TrimSuffix(cmd, cliName)
-        return
+        cliName := arr[len(arr)-1]
+        CliHome = dir + string(os.PathSeparator)
+        CliFileAbsPath = dir + string(os.PathSeparator) + cliName
+        //在cliHome下 查找文件是否存在
+        _, err := os.Stat(CliFileAbsPath)
+        if err == nil {
+                if IsDebug() {
+                        fmt.Printf("cliName=%v,cmdHome=%v,cliFilePath=%v", cliName, dir, CliFileAbsPath)
+                        fmt.Println()
+                }
+                return
+        }
+        if !os.IsNotExist(err) {
+                return
+        }
+        if IsDebug() {
+                fmt.Printf("Get home of %s from path", cliName)
+                fmt.Println()
+        }
+        //不存在则需从path中查找 windows不区分大小写，linux为大写PATH
+        path := os.Getenv("PATH")
+        pathArray := strings.Split(path, string(os.PathListSeparator))
+        for _, value := range pathArray {
+                CliHome = value
+                CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
+                if IsDebug() {
+                        fmt.Printf("Find in path:%v", value)
+                        fmt.Println()
+                }
+                _, err := os.Stat(CliFileAbsPath)
+                if err == nil {
+                        if IsDebug() {
+                                fmt.Printf("Get the file in path %v", value)
+                                fmt.Println()
+                        }
+                        return
+                }
+                if !os.IsNotExist(err) {
+                        if IsDebug() {
+                                fmt.Printf("Get the file in path %v", value)
+                                fmt.Println()
+                        }
+                        return
+                }
+        }
+        panic("Can't find the cli home!")
 }
 
 func isContainSensitiveWords(key string) bool {
@@ -111,8 +165,7 @@ func RecordCommand(commandStr []string, result string) (err error) {
         spaceStr := " "
         str += time.Now().Format("2006-01-02 15:04:05.000")
         str += spaceStr
-        cliName, _ := GetCliNameAndHome(commandStr[0])
-        str += cliName + spaceStr
+        str += CliFileAbsPath + spaceStr
         for i := 1; i < len(commandStr); i++ {
                 str += sensitiveWordsAnonymization(commandStr[i]) + " "
         }
