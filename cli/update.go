@@ -255,7 +255,7 @@ func upgrade(cmd string) (err error) {
         }
         if "zip" == fileType {
                 err = decompressZipFile(fileName, cmd)
-        } else if "tgz" == fileType {
+        } else if "tar.gz" == fileType {
                 err = decompressGzipFile(fileName, cmd)
         } else {
                 err = fmt.Errorf("unsupport format")
