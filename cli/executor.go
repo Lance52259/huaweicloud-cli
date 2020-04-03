@@ -354,6 +354,7 @@ func operatorMeta(metaCommand []string) {
 
     if "--clear" == metaCommand[2] {
         meta.ClearMeta()
+        _ = util.RecordCommand(metaCommand, "")
     }
 
     return
