@@ -16,11 +16,11 @@ func TestGetUpdateParam(t *testing.T) {
 		assert.Equal(t, "application/zip", contentType)
 	} else if "darwin" == runtime.GOOS {
 		assert.Equal(t,"mac", systemType)
-		assert.Equal(t,"tgz", fileType)
+		assert.Equal(t,"tar.gz", fileType)
 		assert.Equal(t,"application/gzip", contentType)
 	} else {
 		assert.Equal(t,"linux", systemType)
-		assert.Equal(t,"tgz", fileType)
+		assert.Equal(t,"tar.gz", fileType)
 		assert.Equal(t,"application/gzip", contentType)
 	}
 }
