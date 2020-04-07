@@ -1545,7 +1545,7 @@ func processServiceCommand(serviceCmd []string) {
     command.execute(cliContext)
 }
 
-func preProcessCommand(commandStr []string) {
+func preProcessCommand(commandStr []string) []string {
 
     /* move options to the back */
     optionIdx := 0
@@ -1560,23 +1560,33 @@ func preProcessCommand(commandStr []string) {
             }
         }
     }
+
+    /* remove debug option after set debug mode */
+    for jj := 0; jj < len(commandStr); jj++ {
+        if "--debug" == commandStr[jj] {
+            commandStr = append(commandStr[:jj], commandStr[jj + 1:]...)
+            break
+        }
+    }
+
+    return commandStr
 }
 
-func ProcessCommand(commandStr []string) {
+func ProcessCommand(inputCmd []string) {
 
-    if !PreCheckInput(commandStr) {
+    if !PreCheckInput(inputCmd) {
         SystemHelp()
         return
     }
 
-    preProcessCommand(commandStr)
-    product := commandStr[1]
+    command := preProcessCommand(inputCmd)
+    product := command[1]
 
     if IsSingleSystemCommand(product) {
-        processSingleSystemCommand(commandStr)
+        processSingleSystemCommand(command)
     } else if IsMultiLevelSystemCommand(product) {
-        processMultiLevelSystemCommand(commandStr)
+        processMultiLevelSystemCommand(command)
     } else {
-        processServiceCommand(commandStr)
+        processServiceCommand(command)
     }
 }
