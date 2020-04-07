@@ -110,6 +110,7 @@ func TestGetParamArrayValue(t *testing.T) {
 }
 
 func TestReplaceParamArrayReference(t *testing.T) {
+
 	resultMap := make(map[string]interface{})
 	pathMap := make(map[string]interface{})
 	resultMap["paths"] = pathMap
@@ -119,6 +120,8 @@ func TestReplaceParamArrayReference(t *testing.T) {
 
 	methodValue := make(map[string]interface{})
 	pathValue["POST"] = methodValue
+
+	replaceParamArrayReference(resultMap, nil)
 
 	paramArr := make([]interface{}, 1)
 	methodValue["parameters"] = paramArr
