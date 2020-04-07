@@ -16,7 +16,8 @@ func initCli() error {
         cli.SetInnerRequestFlag()
         util.SetCLIWorkMode(os.Args)
         debug.SetTraceback("crash")
-
+        //设置可执行文件全路径  记录日志用全路径
+        util.SetCliAbsPath()
         if util.IsLogFull() {
                 _ = util.RecordCommand(os.Args, "failed")
                 return fmt.Errorf("[ERROR] Log file is full, cli can not do any command.")
