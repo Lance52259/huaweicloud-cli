@@ -778,7 +778,11 @@ func getOperationObject(resultMap map[string]interface{}, pathValue map[string]i
 		}
 
 		refArr := strings.Split(refStr, "/")
-		refValue := resultMap[refArr[1]].(map[string]interface{})
+		refValue, ok := resultMap[refArr[1]].(map[string]interface{})
+		if !ok {
+			return nil, fmt.Errorf("parse data failed")
+		}
+
 		methodKey = refArr[2]
 		methodValue, ok = refValue[methodKey].(map[string]interface{})
 		if !ok {
