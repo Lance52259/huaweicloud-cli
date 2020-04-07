@@ -12,13 +12,13 @@ import (
 
 func TestPreProcessCommand(t *testing.T) {
 
-        inputCommandStr1 := []string{"hcloud", "--region=XXX", "ecs", "ShowServer", "--server_id=XXXX"}
-        preProcessCommand(inputCommandStr1)
-        assert.Equal(t, inputCommandStr1, []string{"hcloud", "ecs", "ShowServer", "--region=XXX", "--server_id=XXXX"})
+        inputCommandStr1 := []string{"hcloud", "--debug", "--region=XXX", "ecs", "ShowServer", "--server_id=XXXX"}
+        commandStr1 := preProcessCommand(inputCommandStr1)
+        assert.Equal(t, commandStr1, []string{"hcloud", "ecs", "ShowServer", "--region=XXX", "--server_id=XXXX"})
 
-        inputCommandStr2 := []string{"hcloud", "--region=XXX", "--output=XXX", "ecs", "ShowServer", "--server_id=XXXX"}
-        preProcessCommand(inputCommandStr2)
-        assert.Equal(t, inputCommandStr2, []string{"hcloud", "ecs", "ShowServer", "--region=XXX", "--output=XXX", "--server_id=XXXX"})
+        inputCommandStr2 := []string{"hcloud", "--debug", "--region=XXX", "--output=XXX", "ecs", "ShowServer", "--server_id=XXXX"}
+        commandStr2 := preProcessCommand(inputCommandStr2)
+        assert.Equal(t, commandStr2, []string{"hcloud", "ecs", "ShowServer", "--output=XXX", "--region=XXX", "--server_id=XXXX"})
 }
 
 func TestCheckParamFormat(t *testing.T) {
