@@ -852,7 +852,39 @@ func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {
 	return keys[0], nil
 }
 
-func getParamArrayValue(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
+func getOperationObject(resultMap map[string]interface{}, pathValue map[string]interface{}, apiDef *meta.ApiDefinition) (methodValue map[string]interface{}, err error) {
+	methodKey, err := getKeyFromMap(pathValue)
+	if nil != err {
+		return nil, err
+	}
+
+	/* there are two type of key, one is $ref, the other is get/put/post/... */
+	if "$ref" == methodKey {
+		refStr, ok := pathValue[methodKey].(string)
+		if !ok {
+			return nil, fmt.Errorf("parse data failed")
+		}
+
+		refArr := strings.Split(refStr, "/")
+		refValue := resultMap[refArr[1]].(map[string]interface{})
+		methodKey = refArr[2]
+		methodValue, ok = refValue[methodKey].(map[string]interface{})
+		if !ok {
+			return nil, fmt.Errorf("parse data failed")
+		}
+	} else {
+		var isExist bool
+		methodValue, isExist = pathValue[methodKey].(map[string]interface{})
+		if !isExist {
+			return nil, fmt.Errorf("incorrect data returned")
+		}
+	}
+
+	apiDef.Request.Method = strings.ToUpper(methodKey)
+	return methodValue, nil
+}
+
+func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
 	pathsMap, ok := resultMap["paths"].(map[string]interface{})
 	if !ok {
 		return nil, fmt.Errorf("paths not exist")
@@ -864,22 +896,16 @@ func getParamArrayValue(resultMap map[string]interface{}, apiDef *meta.ApiDefini
 	}
 
 	apiDef.Request.Path = pathKey
-	pathValue, ok := pathsMap[pathKey].(map[string]interface{})
+	pathItemMap, ok := pathsMap[pathKey].(map[string]interface{})
 	if !ok {
 		return nil, fmt.Errorf("parse data failed")
 	}
 
-	methodKey, err := getKeyFromMap(pathValue)
+	methodValue, err := getOperationObject(resultMap, pathItemMap, apiDef)
 	if nil != err {
 		return nil, err
 	}
 
-	apiDef.Request.Method = strings.ToUpper(methodKey)
-
-	methodValue, isExist := pathValue[methodKey].(map[string]interface{})
-	if !isExist {
-		return nil, fmt.Errorf("incorrect data returned")
-	}
 	setApiDefinitionDescription(methodValue, apiDef)
 
 	/* there can be no parameters */
@@ -894,14 +920,14 @@ func getParamArrayValue(resultMap map[string]interface{}, apiDef *meta.ApiDefini
 func parseAndReturnApiDefinition(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
 	var apiDef meta.ApiDefinition
 
-	paramArrValue, err := getParamArrayValue(resultMap, &apiDef)
+	paramArr, err := getParamObject(resultMap, &apiDef)
 	if nil != err {
 		return nil, err
 	}
 
-	replaceParamArrayReference(resultMap, paramArrValue)
+	replaceParamArrayReference(resultMap, paramArr)
 
-	err = setApiDefinition(paramArrValue, &apiDef)
+	err = setApiDefinition(paramArr, &apiDef)
 	if nil != err {
 		return nil, err
 	}

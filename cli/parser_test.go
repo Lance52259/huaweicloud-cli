@@ -71,7 +71,7 @@ func TestGetParamArrayValue(t *testing.T) {
 	var apiDef meta.ApiDefinition
 	dataMap := make(map[string]interface{})
 
-	_, err := getParamArrayValue(dataMap, &apiDef)
+	_, err := getParamObject(dataMap, &apiDef)
 	assert.NotNil(t, err)
 
 	pathsMap := make(map[string]interface{})
@@ -80,19 +80,19 @@ func TestGetParamArrayValue(t *testing.T) {
 	pathValue := make(map[string]interface{})
 	pathKey := "/v1.1/{project_id}/cloudservers"
 	pathsMap[pathKey] = pathValue
-	_, err = getParamArrayValue(dataMap, &apiDef)
+	_, err = getParamObject(dataMap, &apiDef)
 	assert.NotNil(t, err)
 
 	methodKey := "POST"
 	pathValue[methodKey] = nil
-	_, err = getParamArrayValue(dataMap, &apiDef)
+	_, err = getParamObject(dataMap, &apiDef)
 	assert.NotNil(t, err)
 	assert.Equal(t, pathKey, apiDef.Request.Path)
 
 	/* no param array */
 	methodMap := make(map[string]interface{})
 	pathValue[methodKey] = methodMap
-	paramArrValue, err := getParamArrayValue(dataMap, &apiDef)
+	paramArrValue, err := getParamObject(dataMap, &apiDef)
 	assert.Nil(t, err)
 	assert.Equal(t, methodKey, apiDef.Request.Method)
 	assert.Nil(t, paramArrValue)
@@ -104,7 +104,7 @@ func TestGetParamArrayValue(t *testing.T) {
 	paramArr[0] = paramMap
 	paramMap["name"] = "test"
 	paramMap["in"] = "body"
-	paramArrValue, err = getParamArrayValue(dataMap, &apiDef)
+	paramArrValue, err = getParamObject(dataMap, &apiDef)
 	assert.Nil(t, err)
 	assert.NotNil(t, paramArrValue)
 }
@@ -258,4 +258,35 @@ func TestGetKeyFromMap(t *testing.T) {
 	tmpMap["key2"] = "value2"
 	_, err = getKeyFromMap(tmpMap)
 	assert.NotNil(t, err)
+}
+
+func TestGetOperationObject(t *testing.T) {
+
+	resultMap := make(map[string]interface{})
+	pathMap := make(map[string]interface{})
+	resultMap["paths"] = pathMap
+
+	pathValue := make(map[string]interface{})
+	pathMap["/v1.1/{project_id}/cloudservers"] = pathValue
+
+	expect := make(map[string]interface{})
+	expect["operationId"] = "CreateServers"
+	pathValue["POST"] = expect
+
+	var apiDef meta.ApiDefinition
+	methodValue, err := getOperationObject(resultMap, pathValue, &apiDef)
+	assert.Nil(t, err)
+	assert.Equal(t, expect, methodValue)
+	delete(pathValue, "POST")
+
+	definitionsMap := make(map[string]interface{})
+	resultMap["definitions"] = definitionsMap
+	expect = make(map[string]interface{})
+	expect["operationId"] = "CreateServers"
+	definitionsMap["POST"] = expect
+	pathValue["$ref"] = "#/definitions/POST"
+
+	methodValue, err = getOperationObject(resultMap, pathValue, &apiDef)
+	assert.Nil(t, err)
+	assert.Equal(t, expect, methodValue)
 }
