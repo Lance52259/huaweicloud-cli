@@ -55,13 +55,17 @@ func GetLogPath() (logPath string) {
 //获取cli命令文件的绝对路径
 func SetCliAbsPath() () {
         cmd := os.Args[0]
+        var err error
         //执行命令时的绝对路径
-        CliHome, _ = filepath.Abs(filepath.Dir(cmd))
+        CliHome, err = filepath.Abs(filepath.Dir(cmd))
+        if err != nil {
+                panic("Get cmd abs path error!")
+        }
         arr := strings.Split(cmd, string(os.PathSeparator))
         cliName := arr[len(arr)-1]
         CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
         //在cliHome下 查找文件是否存在
-        _, err := os.Stat(CliFileAbsPath)
+        _, err = os.Stat(CliFileAbsPath)
         if err == nil {
                 return
         }
@@ -70,14 +74,14 @@ func SetCliAbsPath() () {
         }
         if IsDebug() {
                 fmt.Printf("cliName=%v,cmdHome=%v,cliFilePath=%v", cliName, CliHome, CliFileAbsPath)
-                fmt.Printf("%s not exist.",CliFileAbsPath)
+                fmt.Printf("%s not exist.", CliFileAbsPath)
         }
         //不存在则需从path中查找 windows不区分大小写，linux为大写PATH
         pathArray := strings.Split(os.Getenv("PATH"), string(os.PathListSeparator))
         for _, path := range pathArray {
                 CliHome = path
                 if IsDebug() {
-                        fmt.Printf("Find %s in %s",cliName,path)
+                        fmt.Printf("Find %s in %s", cliName, path)
                 }
                 CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
                 _, err := os.Stat(CliFileAbsPath)
