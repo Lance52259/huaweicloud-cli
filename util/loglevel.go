@@ -56,7 +56,7 @@ func GetLogPath() (logPath string) {
 func SetCliAbsPath() () {
         cmd := os.Args[0]
         //执行命令时的绝对路径
-        CliHome, _ := filepath.Abs(filepath.Dir(cmd))
+        CliHome, _ = filepath.Abs(filepath.Dir(cmd))
         arr := strings.Split(cmd, string(os.PathSeparator))
         cliName := arr[len(arr)-1]
         CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
