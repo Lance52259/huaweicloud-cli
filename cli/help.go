@@ -72,7 +72,7 @@ func serviceSupport() {
 	}
 
 	for index := 0; index < len(services); index++ {
-		fmt.Println(spaceStr + strings.ToUpper(services[index]))
+		fmt.Println(spaceStr + strings.ToLower(services[index]))
 	}
 }
 
@@ -195,8 +195,10 @@ func MetaCmdHelp() {
 	config.ShowCliInfo()
 	fmt.Println("Usage:")
 	fmt.Println(config.SpaceStr + "hcloud meta <option>")
+	fmt.Println()
 	fmt.Println(config.DESCRIPTION + ":")
 	fmt.Println(config.SpaceStr + meta.MetaCommandDesc)
+	fmt.Println()
 	fmt.Println("Options:")
 	for index := 0; index < len(meta.MetaOption); index++ {
 		fmt.Println(config.SpaceStr + meta.MetaOption[index])
