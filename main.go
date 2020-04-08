@@ -28,13 +28,6 @@ func initCli() error {
 
 func main() {
 
-        //Catch all exceptions, and provide friendly information
-        defer func() {
-                if r := recover(); r != nil {
-                        fmt.Println("ERROR: ", r)
-                        debug.PrintStack()
-                }
-        }()
         err := initCli()
         if nil != err {
                 fmt.Println(err)
