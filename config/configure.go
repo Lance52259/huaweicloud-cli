@@ -654,12 +654,12 @@ func Set(paramMap map[string]string) error {
 func Show(paramMap map[string]string) {
         configuration, err := getConfiguration()
         if nil != err {
-                fmt.Print(CONFIGURATION_NOT_EXIT)
+                fmt.Println(CONFIGURATION_NOT_EXIT)
                 return
         }
 
         if NullString == paramMap[PROFILE] {
-                fmt.Print("profile must input")
+                fmt.Println("profile must input")
                 return
         }
 
@@ -669,7 +669,7 @@ func Show(paramMap map[string]string) {
 func List(paramMap map[string]string) {
         configuration, err := getConfiguration()
         if nil != err {
-                fmt.Print(CONFIGURATION_NOT_EXIT)
+                fmt.Println(CONFIGURATION_NOT_EXIT)
                 return
         }
 
@@ -709,7 +709,7 @@ func Delete(paramMap map[string]string) {
 
         _ = util.RecordCommand(os.Args, "success")
 
-        fmt.Print("delete configuration profile successfully")
+        fmt.Println("delete configuration profile successfully")
 }
 
 func getConfigureParamUsage(param string) (usage string) {
