@@ -637,9 +637,9 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
 /* set分为新建和修改 */
 func Set(paramMap map[string]string) error {
         if nil == paramMap {
-                fmt.Println("param must input")
+                fmt.Println("param is null")
                 OperationHelp(SET)
-                return fmt.Errorf("param must input.")
+                return fmt.Errorf("param is null")
         }
 
         if err := modifyConfiguration(paramMap, SET); nil != err {
@@ -659,7 +659,7 @@ func Show(paramMap map[string]string) {
         }
 
         if NullString == paramMap[PROFILE] {
-                fmt.Println("Profile must input")
+                fmt.Print("profile must input")
                 return
         }
 
@@ -679,18 +679,18 @@ func List(paramMap map[string]string) {
 func Delete(paramMap map[string]string) {
         configuration, err := getConfiguration()
         if nil != err {
-                fmt.Print(CONFIGURATION_NOT_EXIT)
+                fmt.Println(CONFIGURATION_NOT_EXIT)
                 return
         }
 
         if NullString == paramMap[PROFILE] {
-                fmt.Println("Please input profile.")
+                fmt.Println("please input profile")
                 return
         }
 
         /* 若该profile不存在，直接返回，并且输出提示信息，该profile不存在 */
         if -1 == configuration.getProfileIndex(paramMap[PROFILE]) {
-                fmt.Printf("The profile named of %s is not exist.\n", paramMap[PROFILE])
+                fmt.Printf("configuration profile %s not exist\n", paramMap[PROFILE])
                 return
         }
 
@@ -709,7 +709,7 @@ func Delete(paramMap map[string]string) {
 
         _ = util.RecordCommand(os.Args, "success")
 
-        fmt.Print("delete configuration profile successfully \n")
+        fmt.Print("delete configuration profile successfully")
 }
 
 func getConfigureParamUsage(param string) (usage string) {
