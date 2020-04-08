@@ -23,3 +23,12 @@ func TestShowCliInfo(t *testing.T) {
 	ShowCliInfo()
 	assert.True(t, true)
 }
+
+func TestShowVersion(t *testing.T) {
+
+	singleCmd := []string{"hcloud", "version", "--help"}
+	ShowVersion(singleCmd)
+
+	singleCmd = []string{"hcloud", "version", "--XXX"}
+	ShowVersion(singleCmd)
+}

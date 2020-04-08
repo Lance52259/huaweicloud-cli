@@ -23,17 +23,17 @@ func ShowCliInfo() {
 	fmt.Println()
 }
 
-func PrintVersion(singleCmd []string) {
+func ShowVersion(singleCmd []string) {
 	operation := singleCmd[1]
 	description := "Print cli version."
 
-	if 2 != len(singleCmd) {
-		fmt.Println("input error")
+	if util.IsHelp(singleCmd) {
 		SingleCmdHelpWithoutParam(operation, description)
 		return
 	}
 
-	if util.IsHelp(singleCmd) {
+	if 2 != len(singleCmd) {
+		fmt.Println("invalid param ", singleCmd[2])
 		SingleCmdHelpWithoutParam(operation, description)
 		return
 	}

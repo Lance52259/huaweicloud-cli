@@ -35,7 +35,12 @@ func PreCheckInput(input []string) bool {
 	}
 
 	/* hcloud --help */
-	if 2 == len(input) && ("--help" == input[1] || "--debug" == input[1]) {
+	if 2 == len(input) && "--help" == input[1] {
+		return false
+	}
+
+	/* hcloud --param=XXX ... or hcloud --option ... */
+	if isParam(input[1]) {
 		return false
 	}
 
