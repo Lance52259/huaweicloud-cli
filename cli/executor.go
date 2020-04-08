@@ -364,7 +364,7 @@ func processSingleSystemCommand(singleCmd []string) {
     var command = singleCmd[1]
 
     if "version" == command {
-        config.PrintVersion(singleCmd)
+        config.ShowVersion(singleCmd)
     } else if "update" == command {
         checkUpgrade(singleCmd)
     } else if "history" == command {
@@ -1574,14 +1574,13 @@ func preProcessCommand(commandStr []string) []string {
 
 func ProcessCommand(inputCmd []string) {
 
-    if !PreCheckInput(inputCmd) {
+    command := preProcessCommand(inputCmd)
+    if !PreCheckInput(command) {
         SystemHelp()
         return
     }
 
-    command := preProcessCommand(inputCmd)
     product := command[1]
-
     if IsSingleSystemCommand(product) {
         processSingleSystemCommand(command)
     } else if IsMultiLevelSystemCommand(product) {

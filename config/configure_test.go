@@ -212,7 +212,7 @@ func TestConfigureInitHelp(t *testing.T) {
 
 func TestPrintVersion(t *testing.T) {
 	inputCommandStr := []string{"hcloud", " version"}
-	PrintVersion(inputCommandStr)
+	ShowVersion(inputCommandStr)
 }
 
 func TestGetCurrentProfile(t *testing.T) {
