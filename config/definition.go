@@ -26,6 +26,7 @@ const (
 	OPERATION              = "Operation"
 	DESCRIPTION            = "Description"
 	PARAMS                 = "Params"
+	USAGE                  = "Usage"
 	SECURITY_TOKEN         = "security-token"
 	DEBUG                  = "debug"
 	HELP                   = "help"
