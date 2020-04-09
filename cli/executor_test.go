@@ -668,24 +668,20 @@ func TestCheckInputParams(t *testing.T) {
 
 func TestCheckConfigureInput(t *testing.T) {
         cmd := []string{"hcloud", "configure"}
-        err, isHelp := checkConfigureInput(cmd)
-        assert.NotNil(t, err)
-        assert.False(t, isHelp)
+        result := checkConfigureInput(cmd)
+        assert.False(t, result)
 
         cmd = []string{"hcloud", "configure", "set"}
-        err, isHelp = checkConfigureInput(cmd)
-        assert.Nil(t, err)
-        assert.False(t, isHelp)
+        result = checkConfigureInput(cmd)
+        assert.True(t, result)
 
         cmd = []string{"hcloud", "configure", "create"}
-        err, isHelp = checkConfigureInput(cmd)
-        assert.NotNil(t, err)
-        assert.False(t, isHelp)
+        result = checkConfigureInput(cmd)
+        assert.False(t, result)
 
         cmd = []string{"hcloud", "configure", "--help"}
-        err, isHelp = checkConfigureInput(cmd)
-        assert.Nil(t, err)
-        assert.True(t, isHelp)
+        result = checkConfigureInput(cmd)
+        assert.False(t, result)
 }
 
 func TestTransformParam(t *testing.T) {

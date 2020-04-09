@@ -73,7 +73,7 @@ func GetHistoryCommand(singleCmd []string) {
 	}
 
 	if 2 != len(singleCmd) {
-		fmt.Println("input error")
+		fmt.Println("invalid param ", singleCmd[2])
 		config.SingleCmdHelpWithoutParam(operation, description)
 		return
 	}
