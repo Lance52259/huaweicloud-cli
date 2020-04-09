@@ -280,6 +280,7 @@ func initIamOperation(command *Command) {
         }
 }
 
+
 func initObsOperation(command *Command) {
 
         if "GetObject" == command.operation {
@@ -432,7 +433,7 @@ func checkConfigureInput(multiLevelCmd []string) bool {
 
 func doConfigureCmd(multiLevelCmd []string) {
 
-        if !checkConfigureInput(multiLevelCmd) {
+        if !checkConfigureInput(multiLevelCmd){
                 config.ConfigureHelp()
                 return
         }
@@ -1102,7 +1103,7 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
 
 func sendRequest(request *http.Request) (*http.Response, error) {
         client := &http.Client{
-                Timeout: 60 * time.Second,
+                Timeout:  60 * time.Second,
                 Transport: &http.Transport{
                         Proxy: http.ProxyFromEnvironment,
                         DialContext: (&net.Dialer{
@@ -1558,7 +1559,7 @@ func preProcessCommand(commandStr []string) []string {
         /* remove debug option after set debug mode */
         for jj := 0; jj < len(commandStr); jj++ {
                 if "--debug" == commandStr[jj] {
-                        commandStr = append(commandStr[:jj], commandStr[jj+1:]...)
+                        commandStr = append(commandStr[:jj], commandStr[jj + 1:]...)
                         break
                 }
         }
