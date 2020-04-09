@@ -219,6 +219,53 @@ func CheckConfigureParam(paramMap map[string]string, operation string) error {
         return nil
 }
 
+//如果mode=aksk 则需要有access-key和secret-key参数 并且不能有 X-Auth-Token参数
+//如果mode=token 则需要有X-Auth-Token 并且不能有access-key和secret-key参数
+func modeAndKeyCheck(paramMap map[string]string) error {
+        var akInParam = false
+        var skInParam = false
+        var xAuTokenInParam = false
+        var mode = paramMap[MODE]
+        for key := range paramMap {
+                if key == X_AUTH_TOKEN {
+                        xAuTokenInParam = true
+                }
+                if key == ACCESS_KEY {
+                        akInParam = true
+                }
+                if key == SECRET_KEY {
+                        skInParam = true
+                }
+                if key == MODE {
+                        mode = paramMap[key]
+                }
+        }
+        //如果mode=aksk 则需要有access-key和secret-key参数 并且不能有 X-Auth-Token参数
+        if mode == string(meta.AKSK) {
+                if xAuTokenInParam {
+                        return fmt.Errorf(X_AUTH_TOKEN + " is invalid param when mode is " + mode)
+                }
+                if !(akInParam && skInParam) {
+                        return fmt.Errorf(ACCESS_KEY + " and " + SECRET_KEY + " must be input when mode is " + mode)
+
+                }
+        } else if mode == string(meta.XAuthToken) {
+                //如果mode=token 则需要有X-Auth-Token 并且不能有access-key和secret-key参数
+                if akInParam || skInParam {
+                        return fmt.Errorf(ACCESS_KEY + " or " + SECRET_KEY + " is invalid param when mode is " + mode)
+
+                }
+                if !(xAuTokenInParam) {
+                        return fmt.Errorf(X_AUTH_TOKEN + " must be input when mode is " + mode)
+
+                }
+        } else {
+                //如果mode为其它 则不支持
+                return fmt.Errorf("doesn't support the mode " + mode)
+        }
+        return nil
+}
+
 func NormalInit(paramMap map[string]string) {
         configuration, err := LoadConfiguration()
         if nil != err {
@@ -422,32 +469,42 @@ func getMode(isTokenEmpty bool) string {
 
 /* 没有指定mode时校验参数 */
 func noAssignModeCheck(paramMap map[string]string, profile *Profile) error {
-        akskError, _ := IsInputKeyEmpty(paramMap, []string{ACCESS_KEY, SECRET_KEY})
-        tokenError, isTokenEmpty := IsInputKeyEmpty(paramMap, []string{X_AUTH_TOKEN})
-        if nil != akskError && nil != tokenError {
-                return fmt.Errorf("[access-key, secret-key] or [X-Auth-Token], you must input")
+        if paramMap[MODE] == "" {
+                akskError, _ := IsInputKeyEmpty(paramMap, []string{ACCESS_KEY, SECRET_KEY})
+                tokenError, isTokenEmpty := IsInputKeyEmpty(paramMap, []string{X_AUTH_TOKEN})
+                if nil != akskError && nil != tokenError {
+                        return fmt.Errorf("[access-key, secret-key] or [X-Auth-Token], you must input")
+                }
+
+                if "" == profile.AuthMode {
+                        paramMap[MODE] = getMode(isTokenEmpty)
+                }
         }
 
-        if "" == profile.AuthMode {
-                paramMap[MODE] = getMode(isTokenEmpty)
-        }
         return nil
 }
 
 func checkInputParam(paramMap map[string]string, operation string, profile *Profile) error {
-        var inputParam []string
-        if SET == operation && "token" == paramMap[MODE] {
-                inputParam = []string{X_AUTH_TOKEN}
-        } else if "AKSK" == paramMap[MODE] {
-                inputParam = []string{ACCESS_KEY, SECRET_KEY}
-        } else {
-                return noAssignModeCheck(paramMap, profile)
-        }
-
-        err, isEmpty := IsInputKeyEmpty(paramMap, inputParam)
-        if isEmpty {
+        /*var inputParam []string
+       if SET == operation && "token" == paramMap[MODE] {
+               inputParam = []string{X_AUTH_TOKEN}
+       } else if "AKSK" == paramMap[MODE] {
+               inputParam = []string{ACCESS_KEY, SECRET_KEY}
+       } else {
+               return noAssignModeCheck(paramMap, profile)
+       }*/
+        err := noAssignModeCheck(paramMap, profile)
+        if err != nil {
                 return err
         }
+        err = modeAndKeyCheck(paramMap)
+        if err != nil {
+                return err
+        }
+        /*err, isEmpty := IsInputKeyEmpty(paramMap, inputParam)
+        if isEmpty {
+                return err
+        }*/
 
         return nil
 }
@@ -584,6 +641,10 @@ func setNewProfileValue(paramMap map[string]string, profile *Profile, operation 
 
 func setProfileValue(paramMap map[string]string, profile *Profile, isProfileExist bool, operation string) error {
         if isProfileExist {
+                //如果是 init 方式修改 将mode的值设置为AKSK  因为mode的值有可能被set 改过了
+                if operation == INIT {
+                        paramMap[MODE] = string(meta.AKSK)
+                }
                 //修改
                 return setOldProfileValue(paramMap, profile)
         } else {
@@ -607,7 +668,7 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
         }
         configuration, err := getConfiguration()
         if nil != err {
-                return err
+                return fmt.Errorf("get configuration from %s failed %v", configPath, err)
         }
 
         if NullString == paramMap[PROFILE] {

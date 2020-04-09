@@ -50,12 +50,12 @@ func getProductTemplate(service string, operation string) (*meta.ApiDefinition, 
 }
 
 func getProductCustom(fileName string) (*meta.ApiDefinition, error) {
-	var apiDef meta.ApiDefinition
+    var apiDef meta.ApiDefinition
 
-	serverData, err := ioutil.ReadFile(meta.GetCustomMetaPath() + fileName)
-	if err != nil {
-		return nil, err
-	}
+    serverData, err := ioutil.ReadFile(meta.GetCustomMetaPath() + fileName)
+    if err != nil {
+        return nil, err
+    }
 
     if err := yaml.Unmarshal(serverData, &apiDef); err != nil {
         panic("Bad yaml: " + err.Error())
@@ -138,9 +138,9 @@ func getParamDetail(param string) (paramKey, paramValue string) {
 
     if isParam(param) {
 
-    	if isNoValueParam(param) {
-			return param[2:], ""
-		}
+        if isNoValueParam(param) {
+            return param[2:], ""
+        }
 
         idx := strings.Index(param, "=")
         if (idx > 2) && (idx < len(param)-1) {
@@ -165,53 +165,53 @@ func getItemValueByName(inputs []string, target string) string {
 }
 
 func isServiceValid(service string) bool {
-	services, isLocalCache, err := getAllService()
-	if nil != err {
-		return false
-	}
+    services, isLocalCache, err := getAllService()
+    if nil != err {
+        return false
+    }
 
-	if util.IsContainParam(service, services) {
-		return true
-	}
+    if util.IsContainParam(service, services) {
+        return true
+    }
 
-	if !isLocalCache {
-		return false
-	}
+    if !isLocalCache {
+        return false
+    }
 
-	remoteServices, err := getServicesFromRemote()
-	if nil != err {
-		return false
-	}
-	fileName := meta.GetMetadataPath() + meta.ServiceListFile
-	writeLocalCache(fileName, meta.FC_HELP, remoteServices)
+    remoteServices, err := getServicesFromRemote()
+    if nil != err {
+        return false
+    }
+    fileName := meta.GetMetadataPath() + meta.ServiceListFile
+    writeLocalCache(fileName, meta.FC_HELP, remoteServices)
 
-	return util.IsContainParam(service, remoteServices)
+    return util.IsContainParam(service, remoteServices)
 }
 
 func isOperationValid(service string, operation string) bool {
-	operations, isLocalCache, err := getServiceOperations(service)
-	if nil != err {
-		return false
-	}
+    operations, isLocalCache, err := getServiceOperations(service)
+    if nil != err {
+        return false
+    }
 
-	if util.IsContainParam(operation, operations) {
-		return true
-	}
+    if util.IsContainParam(operation, operations) {
+        return true
+    }
 
-	if !isLocalCache {
-		return false
-	}
+    if !isLocalCache {
+        return false
+    }
 
-	remoteOperations, err := getOperationsFromRemote(service)
-	if nil != err {
-		return false
-	}
-	fileName := meta.GetFullFileName(service, meta.ApiListFile)
-	servicePath := meta.GetServicePath(service)
-	util.MakeDirIfNotExist(servicePath)
-	writeLocalCache(fileName, meta.FC_HELP, remoteOperations)
+    remoteOperations, err := getOperationsFromRemote(service)
+    if nil != err {
+        return false
+    }
+    fileName := meta.GetFullFileName(service, meta.ApiListFile)
+    servicePath := meta.GetServicePath(service)
+    util.MakeDirIfNotExist(servicePath)
+    writeLocalCache(fileName, meta.FC_HELP, remoteOperations)
 
-	return util.IsContainParam(operation, remoteOperations)
+    return util.IsContainParam(operation, remoteOperations)
 }
 
 func checkServiceAndOperation(commandStr []string) error {
@@ -221,7 +221,7 @@ func checkServiceAndOperation(commandStr []string) error {
         return fmt.Errorf("please input service name")
     }
 
-	if !isServiceValid(service) {
+    if !isServiceValid(service) {
         return fmt.Errorf("service is invalid")
     }
 
@@ -239,16 +239,16 @@ func checkServiceAndOperation(commandStr []string) error {
     operation := commandStr[2]
     if isParam(operation) && !isHelpParam(operation) {
         return fmt.Errorf("please input operation name")
-	}
+    }
 
-	if isHelpParam(operation) {
-		return nil
-	}
+    if isHelpParam(operation) {
+        return nil
+    }
 
-	if !isOperationValid(service, operation) {
-		AssociationService(service, operation)
-		return fmt.Errorf("")
-	}
+    if !isOperationValid(service, operation) {
+        AssociationService(service, operation)
+        return fmt.Errorf("")
+    }
 
     return nil
 }
@@ -274,10 +274,10 @@ func obsSaveFile(response *http.Response, cliContext *Context) {
 }
 
 func initIamOperation(command *Command) {
-	operations := []string{"KeystoneCreateUserTokenByPassword", "KeystoneCreateAgencyToken", "KeystoneCreateUserTokenByPasswordAndMFA"}
-	if util.IsContainParam(command.operation, operations) {
-		command.HandleAfterRequest = iamPrintToken
-	}
+    operations := []string{"KeystoneCreateUserTokenByPassword", "KeystoneCreateAgencyToken", "KeystoneCreateUserTokenByPasswordAndMFA"}
+    if util.IsContainParam(command.operation, operations) {
+        command.HandleAfterRequest = iamPrintToken
+    }
 }
 
 
@@ -400,7 +400,7 @@ func parseCliInputParam(commandStr []string) (paramMap map[string]string, err er
 
 func processSetResult(err error) {
     if nil == err {
-        fmt.Print("set configuration profile successfully")
+        fmt.Println("set configuration profile successfully")
     }
 }
 
@@ -434,9 +434,9 @@ func checkConfigureInput(multiLevelCmd []string) bool {
 func doConfigureCmd(multiLevelCmd []string) {
 
     if !checkConfigureInput(multiLevelCmd){
-		config.ConfigureHelp()
-		return
-	}
+        config.ConfigureHelp()
+        return
+    }
 
     operation := multiLevelCmd[2]
     if IsHelp(multiLevelCmd) {
@@ -1102,23 +1102,23 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
 }
 
 func sendRequest(request *http.Request) (*http.Response, error) {
-	client := &http.Client{
+    client := &http.Client{
         Timeout:  60 * time.Second,
-		Transport: &http.Transport{
-			Proxy: http.ProxyFromEnvironment,
-			DialContext: (&net.Dialer{
-				Timeout:   30 * time.Second,
-				KeepAlive: 30 * time.Second,
-				DualStack: true,
-			}).DialContext,
-			ForceAttemptHTTP2:     true,
-			MaxIdleConns:          100,
-			IdleConnTimeout:       90 * time.Second,
-			TLSHandshakeTimeout:   10 * time.Second,
-			ExpectContinueTimeout: 1 * time.Second,
-			TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13},
-		},
-	}
+        Transport: &http.Transport{
+            Proxy: http.ProxyFromEnvironment,
+            DialContext: (&net.Dialer{
+                Timeout:   30 * time.Second,
+                KeepAlive: 30 * time.Second,
+                DualStack: true,
+            }).DialContext,
+            ForceAttemptHTTP2:     true,
+            MaxIdleConns:          100,
+            IdleConnTimeout:       90 * time.Second,
+            TLSHandshakeTimeout:   10 * time.Second,
+            ExpectContinueTimeout: 1 * time.Second,
+            TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13},
+        },
+    }
 
     if InnerRequestFlag {
         client = &http.Client{
@@ -1201,7 +1201,7 @@ func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinitio
 
 func needPrintBody(service, operation string) bool {
 
-	if OBS_SERVER == service && "GetObject" == operation {
+    if OBS_SERVER == service && "GetObject" == operation {
         return false
     }
 
@@ -1218,13 +1218,13 @@ func getContentType(response *http.Response) string {
 }
 
 func iamPrintToken(response *http.Response, cliContext *Context) {
-	headerByte, err := json.Marshal(response.Header)
-	if err != nil {
-		fmt.Println("read response err", err)
-	}
+    headerByte, err := json.Marshal(response.Header)
+    if err != nil {
+        fmt.Println("read response err", err)
+    }
 
-	format := getOutputFormat(cliContext)
-	processOutput(string(headerByte), format, cliContext.command.definition)
+    format := getOutputFormat(cliContext)
+    processOutput(string(headerByte), format, cliContext.command.definition)
 }
 
 func doOutput(result string, response *http.Response, cliContext *Context) {
@@ -1499,7 +1499,7 @@ func processServiceCommand(serviceCmd []string) {
 
     var inputParams []string
 
-	err := checkServiceAndOperation(serviceCmd)
+    err := checkServiceAndOperation(serviceCmd)
     if nil != err {
         fmt.Print(err)
         return

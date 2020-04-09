@@ -72,17 +72,12 @@ func SetCliAbsPath() () {
         if !os.IsNotExist(err) {
                 return
         }
-        if IsDebug() {
-                fmt.Printf("cliName=%v,cmdHome=%v,cliFilePath=%v", cliName, CliHome, CliFileAbsPath)
-                fmt.Printf("%s not exist.", CliFileAbsPath)
-        }
+        CLIDebug(fmt.Sprintf("%s not exist.", CliFileAbsPath))
         //不存在则需从path中查找 windows不区分大小写，linux为大写PATH
         pathArray := strings.Split(os.Getenv("PATH"), string(os.PathListSeparator))
         for _, path := range pathArray {
                 CliHome = path
-                if IsDebug() {
-                        fmt.Printf("Find %s in %s", cliName, path)
-                }
+                CLIDebug(fmt.Sprintf("Find %s in %s", cliName, path))
                 CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
                 _, err := os.Stat(CliFileAbsPath)
                 if err == nil {

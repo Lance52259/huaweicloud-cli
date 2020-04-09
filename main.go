@@ -3,6 +3,7 @@ package main
 import (
         "fmt"
         "hwcloudcli/cli"
+        "hwcloudcli/config"
         "hwcloudcli/meta"
         "hwcloudcli/util"
         "os"
@@ -33,6 +34,10 @@ func main() {
                 fmt.Println(err)
                 return
         }
-
+        util.CLIDebug(fmt.Sprintf("DepositoryUrl=%v", config.DepositoryUrl))
+        util.CLIDebug(fmt.Sprintf("ApiExplorerDomain=%v", config.ApiExplorerDomain))
+        util.CLIDebug(fmt.Sprintf("envType=%v\n", meta.EnvType))
+        util.CLIDebug(fmt.Sprintf("cliHome=%v", util.CliHome))
+        util.CLIDebug(fmt.Sprintf("cliFilePath=%v", util.CliFileAbsPath))
         cli.ProcessCommand(os.Args)
 }
