@@ -1102,7 +1102,6 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
 }
 
 func sendRequest(request *http.Request) (*http.Response, error) {
-    util.CLIDebug(fmt.Sprintf("ApiExplorerDomain=%v", config.ApiExplorerDomain))
 	client := &http.Client{
         Timeout:  60 * time.Second,
 		Transport: &http.Transport{
