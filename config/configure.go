@@ -485,14 +485,6 @@ func noAssignModeCheck(paramMap map[string]string, profile *Profile) error {
 }
 
 func checkInputParam(paramMap map[string]string, operation string, profile *Profile) error {
-        /*var inputParam []string
-       if SET == operation && "token" == paramMap[MODE] {
-               inputParam = []string{X_AUTH_TOKEN}
-       } else if "AKSK" == paramMap[MODE] {
-               inputParam = []string{ACCESS_KEY, SECRET_KEY}
-       } else {
-               return noAssignModeCheck(paramMap, profile)
-       }*/
         err := noAssignModeCheck(paramMap, profile)
         if err != nil {
                 return err
@@ -501,11 +493,6 @@ func checkInputParam(paramMap map[string]string, operation string, profile *Prof
         if err != nil {
                 return err
         }
-        /*err, isEmpty := IsInputKeyEmpty(paramMap, inputParam)
-        if isEmpty {
-                return err
-        }*/
-
         return nil
 }
 
