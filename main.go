@@ -33,6 +33,5 @@ func main() {
                 fmt.Println(err)
                 return
         }
-
         cli.ProcessCommand(os.Args)
 }

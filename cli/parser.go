@@ -135,6 +135,7 @@ func getServiceName(service string) string {
 }
 
 func getOperationsFromRemote(service string) ([]string, error) {
+	util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", config.ApiListUrl))
 	var operations []string
 	pageNum := float64(1)
 

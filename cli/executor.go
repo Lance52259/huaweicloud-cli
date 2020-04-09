@@ -400,7 +400,7 @@ func parseCliInputParam(commandStr []string) (paramMap map[string]string, err er
 
 func processSetResult(err error) {
     if nil == err {
-        fmt.Print("set configuration profile successfully")
+        fmt.Println("set configuration profile successfully")
     }
 }
 
