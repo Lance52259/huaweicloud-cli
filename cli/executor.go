@@ -881,7 +881,7 @@ func checkAndSetParamValue(upItem map[string]interface{}, paramKey, paramValue s
         }
 
         upItem[paramKey] = paramValue
-    case string(ARRAY):
+	case string(ARRAY), string(ARRAY_STRING), string(ARRAY_INTERGER), string(ARRAY_OBJECT):
         values := strings.Split(paramValue, ",")
         if !IsArrayValueValid(&innerParam, values) {
             return fmt.Errorf("invalid array value, paramKey %s param value %s", paramKey, values)
