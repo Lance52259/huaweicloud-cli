@@ -497,7 +497,7 @@ func getRemoteEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
         /* one page is enough */
         offset := 0
         endpointUrl := fmt.Sprintf("%s?productshort=%s&limit=%d&offset=%d", config.EndPointsUrl, getServiceName(service), meta.MaxRegionNum, offset)
-        util.CLIDebug(fmt.Sprintf("EndPointsUrl=%v", config.EndPointsUrl))
+        util.CLIDebug(fmt.Sprintf("EndPointsUrl=%v", endpointUrl))
         request, err := http.NewRequest("GET", endpointUrl, bytes.NewBuffer([]byte("")))
         if nil != err {
                 return nil, err
