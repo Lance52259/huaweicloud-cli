@@ -299,3 +299,39 @@ func TestSetCurrentProfile(t *testing.T) {
 
 	assert.Equal(t, intputProfile, outputProfile)
 }
+
+func TestModeAndKeyCheck(t *testing.T){
+	paramMap := make(map[string]string)
+	paramMap["mode"] = "AKSK"
+	paramMap["access-key"] = "1"
+	paramMap["secret-key"] = "1"
+	paramMap["X-Auth-Token"] = "1"
+	err := modeAndKeyCheck(paramMap)
+	assert.NotNil(t, err)
+	delete(paramMap, "X-Auth-Token")
+	err = modeAndKeyCheck(paramMap)
+	assert.Nil(t, err)
+	delete(paramMap, "secret-key")
+	err = modeAndKeyCheck(paramMap)
+	assert.NotNil(t, err)
+	paramMap["secret-key"] = "1"
+	delete(paramMap, "access-key")
+	err = modeAndKeyCheck(paramMap)
+	assert.NotNil(t, err)
+	paramMap["mode"] = "token"
+	paramMap["access-key"] = "1"
+	paramMap["secret-key"] = "1"
+	paramMap["X-Auth-Token"] = "1"
+	err = modeAndKeyCheck(paramMap)
+	assert.NotNil(t, err)
+	delete(paramMap, "X-Auth-Token")
+	err = modeAndKeyCheck(paramMap)
+	assert.NotNil(t, err)
+	paramMap["X-Auth-Token"] = "1"
+	delete(paramMap, "secret-key")
+	err = modeAndKeyCheck(paramMap)
+	assert.NotNil(t, err)
+	delete(paramMap, "access-key")
+	err = modeAndKeyCheck(paramMap)
+	assert.Nil(t, err)
+}
