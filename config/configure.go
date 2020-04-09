@@ -227,7 +227,7 @@ func modeAndKeyCheck(paramMap map[string]string) error {
         _,skInParam := paramMap[SECRET_KEY]
         _,xAuTokenInParam := paramMap[X_AUTH_TOKEN]
         //如果mode=aksk 则需要有access-key和secret-key参数 并且不能有 X-Auth-Token参数
-        if paramMap[MODE] == string(meta.AKSK) {
+        if mode == string(meta.AKSK) {
                 if xAuTokenInParam {
                         return fmt.Errorf(X_AUTH_TOKEN + " is invalid param when mode is " + mode)
                 }
@@ -235,7 +235,7 @@ func modeAndKeyCheck(paramMap map[string]string) error {
                         return fmt.Errorf(ACCESS_KEY + " and " + SECRET_KEY + " must be input when mode is " + mode)
 
                 }
-        } else if paramMap[MODE] == string(meta.XAuthToken) {
+        } else if mode == string(meta.XAuthToken) {
                 //如果mode=token 则需要有X-Auth-Token 并且不能有access-key和secret-key参数
                 if akInParam || skInParam {
                         return fmt.Errorf(ACCESS_KEY + " or " + SECRET_KEY + " is invalid param when mode is " + mode)
