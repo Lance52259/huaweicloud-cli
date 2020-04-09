@@ -240,7 +240,7 @@ func NormalInit(paramMap map[string]string) {
         configuration.modifyProfile(profile)
         err = saveConfiguration(configuration)
         if nil != err {
-                fmt.Print(err)
+                fmt.Println(err)
                 return
         }
 
@@ -736,10 +736,17 @@ func getConfigureParamUsage(param string) (usage string) {
 
 func configureInitHelp() {
         fmt.Println(SpaceStr + "Init configuration and add a default profile")
+        fmt.Println()
+        fmt.Println(USAGE + ":")
+        fmt.Println(SpaceStr + "hcloud configure init")
+        fmt.Println()
 }
 
 func configureSetHelp() {
         fmt.Println(SpaceStr + "Modify profile items or add a new profile.")
+        fmt.Println()
+        fmt.Println(USAGE + ":")
+        fmt.Println(SpaceStr + "hcloud configure set --profile=profileName --param1=value1 ...")
         fmt.Println()
 
         fourSpace := SpaceStr + SpaceStr
@@ -751,7 +758,10 @@ func configureSetHelp() {
 }
 
 func configureListHelp() {
-        fmt.Println(SpaceStr + "List")
+        fmt.Println(SpaceStr + "List all profiles")
+        fmt.Println()
+        fmt.Println(USAGE + ":")
+        fmt.Println(SpaceStr + "hcloud configure list [--output={table|json}]")
         fmt.Println()
 
         fourSpace := SpaceStr + SpaceStr
@@ -764,6 +774,9 @@ func configureListHelp() {
 
 func configureShowHelp() {
         fmt.Println(SpaceStr + "Show a profile specified.")
+        fmt.Println()
+        fmt.Println(USAGE + ":")
+        fmt.Println(SpaceStr + "hcloud configure show --profile=profileName [--output={table|json}]")
         fmt.Println()
 
         fourSpace := SpaceStr + SpaceStr
@@ -781,6 +794,9 @@ func configureShowHelp() {
 func configureDeleteHelp() {
         fmt.Println(SpaceStr + "Delete a profile specified.")
         fmt.Println()
+        fmt.Println(USAGE + ":")
+        fmt.Println(SpaceStr + "hcloud configure delete --profile=profileName")
+        fmt.Println()
 
         fourSpace := SpaceStr + SpaceStr
         fmt.Println(PARAMS)
@@ -796,10 +812,7 @@ func configureDeleteHelp() {
 
 func OperationHelp(operation string) {
         ShowCliInfo()
-        fmt.Println(OPERATION)
-        fmt.Println(SpaceStr + operation)
-        fmt.Println()
-        fmt.Println(DESCRIPTION)
+        fmt.Println(DESCRIPTION + ":")
 
         switch operation {
         case INIT:
@@ -817,8 +830,11 @@ func OperationHelp(operation string) {
 
 func ConfigureHelp() {
         ShowCliInfo()
-        fmt.Println("System Command:")
-        fmt.Println(SpaceStr + "configure")
+        fmt.Println(DESCRIPTION + ":")
+        fmt.Println(SpaceStr + "configure credential and settings")
+        fmt.Println()
+        fmt.Println(USAGE + ":")
+        fmt.Println(SpaceStr + "hcloud configure <operation> --param1=value1 ...")
         fmt.Println()
         fmt.Println("Available Operations:")
         cmd := ConfigureCmd

@@ -413,35 +413,30 @@ func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, 
     return paramMap, config.CheckConfigureParam(paramMap, operation)
 }
 
-func checkConfigureInput(multiLevelCmd []string) (error, bool) {
+func checkConfigureInput(multiLevelCmd []string) bool {
     if len(multiLevelCmd) < 3 {
-        return fmt.Errorf("operation must input"), false
+        return false
     }
 
     operation := multiLevelCmd[2]
     if isHelpParam(operation) {
-        return nil, true
+        return false
     }
 
     if !util.IsContainParam(operation, config.ConfigureCmd) {
-        return fmt.Errorf(operation + " is not a valid configure operation"), false
+        fmt.Println("invalid operation ", operation)
+        return false
     }
 
-    return nil, false
+    return true
 }
 
 func doConfigureCmd(multiLevelCmd []string) {
-	err, isHelp := checkConfigureInput(multiLevelCmd)
-	if nil != err {
-	    fmt.Println(err)
+
+    if !checkConfigureInput(multiLevelCmd){
 		config.ConfigureHelp()
 		return
 	}
-
-	if isHelp {
-        config.ConfigureHelp()
-        return
-    }
 
     operation := multiLevelCmd[2]
     if IsHelp(multiLevelCmd) {

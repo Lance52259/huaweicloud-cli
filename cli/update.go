@@ -277,7 +277,7 @@ func checkUpgradeParam(singleCmd []string) error {
         }
 
         if len(singleCmd) != 2 {
-                fmt.Println("input error")
+                fmt.Println("invalid param ", singleCmd[2])
                 config.SingleCmdHelpWithoutParam(operation, description)
                 return fmt.Errorf("param error")
         }
