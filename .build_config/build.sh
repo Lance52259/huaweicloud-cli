@@ -4,7 +4,7 @@ Release_Version=${Release_Version} # 自定义构建包版本号
 Depository=${Depository}
 Api_Url=${Api_Url}
 envType=${envType}
-flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExporlerDomain=${Api_Url} -X hwcloudcli/meta.envType=${envType}"
+flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExporlerDomain=${Api_Url} -X hwcloudcli/meta.EnvType=${envType}"
 ##export GO111MODULE=off
 export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
 
