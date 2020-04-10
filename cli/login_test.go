@@ -10,13 +10,21 @@ import (
 )
 
 func TestIsContainProject(t *testing.T) {
-     cmd := []string {"hcloud", "login", "--project-id=xxx"}
-     result := isContainProject(cmd)
+     cmd := []string {"hcloud", "xx", "--project-id=xxx"}
+     _,result := isContainProject(cmd)
      assert.Equal(t, true, result)
 
-	cmd = []string {"hcloud", "login", "--region=xxx"}
-	result = isContainProject(cmd)
+	cmd = []string {"hcloud", "xxx", "--region=xxx"}
+	_,result = isContainProject(cmd)
 	assert.Equal(t, false, result)
+
+	cmd = []string {"hcloud", "xxx", "--project_id=xxx"}
+	_,result = isContainProject(cmd)
+	assert.Equal(t, true, result)
+
+	cmd = []string {"hcloud", "xxx", "--project_id=111", "--project-id=2222"}
+	_,result = isContainProject(cmd)
+	assert.Equal(t, true, result)
 }
 
 func TestGetParamByFormat(t *testing.T) {
