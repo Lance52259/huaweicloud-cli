@@ -135,6 +135,7 @@ func getServiceName(service string) string {
 }
 
 func getOperationsFromRemote(service string) ([]string, error) {
+	util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", config.ApiListUrl))
 	var operations []string
 	pageNum := float64(1)
 
@@ -257,19 +258,31 @@ func replaceParamArrayReference(resultMap map[string]interface{}, paramArr []int
 	}
 }
 
-func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[]meta.InnerParam) {
+func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[]meta.InnerParam) error {
 	var paramTmpValue meta.InnerParam
 
-	if _, ok := paramMapTmp["$ref"].(string); ok {
-		var tmpParam meta.InnerParam
-		tmpParam.ParamName = ""
-		_ = setRefParam(paramMapTmp, tmpParam.Required, tmpParam, outParamArr)
-		return
+	/* 非body参数当前认为只有一层$ref */
+	if refStr, ok := paramMapTmp["$ref"].(string); ok {
+		refTmpArr := strings.Split(refStr, "/")
+		refMap, ok := paramMapTmp[refTmpArr[2]].(map[string]interface{})
+		if !ok {
+			return fmt.Errorf("parse param failed")
+		}
+
+		return setSingleLevelParamValue(refMap, outParamArr)
 	}
 
-	if pos, ok := paramMapTmp[inStr].(string); ok {
-		paramTmpValue.Position = pos
+	pos, ok := paramMapTmp[inStr].(string)
+	if !ok {
+		return fmt.Errorf("parse param failed")
 	}
+
+	/* 此接口处理非body param */
+	if "body" == pos {
+		return nil
+	}
+
+	paramTmpValue.Position = pos
 
 	if name, ok := paramMapTmp["name"].(string); ok {
 		paramTmpValue.ParamName = name
@@ -286,6 +299,8 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 	setParamEnum(paramMapTmp, &paramTmpValue)
 
 	*outParamArr = append(*outParamArr, paramTmpValue)
+
+	return nil
 }
 
 func sortByPosition(params []meta.InnerParam, inputParams []meta.InnerParam) []meta.InnerParam {
@@ -347,12 +362,12 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
 	return outputParams, nil
 }
 
-func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
+func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
 	ref := "$ref"
 	if refStr, ok := paramMap[ref].(string); ok {
 		refTmpArr := strings.Split(refStr, "/")
 		if nextTmp, ok := paramMap[refTmpArr[2]].(map[string]interface{}); ok {
-			value = parseAndSetParams(nextTmp, isRequired, inParam, outParamArr)
+			return setBodyParams(nextTmp, isRequired, inParam, outParamArr)
 		}
 	}
 	return
@@ -466,7 +481,7 @@ func setParamRequired(paramMap map[string]interface{}, paramTmp *meta.InnerParam
 	}
 }
 
-func setSingleParam(paramMap map[string]interface{}, properMap map[string]interface{}, key string, outParamArr *[]meta.InnerParam, inParam meta.InnerParam) (value interface{}) {
+func setSingleParam(paramMap map[string]interface{}, properMap map[string]interface{}, key string, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
 	nextParam, ok := properMap[key].(map[string]interface{})
 	if !ok {
 		return
@@ -485,6 +500,7 @@ func setSingleParam(paramMap map[string]interface{}, properMap map[string]interf
 		paramTmp.ParamName = namePrefix + key
 	}
 
+	paramTmp.Alias = paramTmp.ParamName
 	setParamUsage(nextParam, &paramTmp)
 	setParamType(nextParam, &paramTmp)
 
@@ -494,12 +510,10 @@ func setSingleParam(paramMap map[string]interface{}, properMap map[string]interf
 	setParamEnum(nextParam, &paramTmp)
 	setParamRequired(paramMap, &paramTmp, key, inParam)
 
-	value = parseAndSetParams(nextParam, inParam.Required, paramTmp, outParamArr)
-
-	return
+	return setBodyParams(nextParam, inParam.Required, paramTmp, outParamArr)
 }
 
-func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, key string, outParamArr *[]meta.InnerParam) (value interface{}) {
+func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, key string, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
 	properMap, ok := paramMap[key].(map[string]interface{})
 	if !ok {
 		return
@@ -511,13 +525,19 @@ func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, k
 		tmpValue := make(map[string]interface{})
 		valueArr[0] = tmpValue
 		for key := range properMap {
-			tmpValue[key] = setSingleParam(paramMap, properMap, key, outParamArr, inParam)
+			tmpValue[key], err = setSingleParam(paramMap, properMap, key, inParam, outParamArr)
+			if nil != err {
+				return nil, err
+			}
 		}
 	} else {
 		valueArr := make(map[string]interface{}, len(properMap))
 		value = valueArr
 		for key := range properMap {
-			valueArr[key] = setSingleParam(paramMap, properMap, key, outParamArr, inParam)
+			valueArr[key], err = setSingleParam(paramMap, properMap, key, inParam, outParamArr)
+			if nil != err {
+				return nil, err
+			}
 		}
 	}
 	return
@@ -540,8 +560,23 @@ func getDefaultValue(param meta.InnerParam) string {
 	return ""
 }
 
+func setParamArrayType(paramMap map[string]interface{}, inParam *meta.InnerParam) {
+	setParamType(paramMap, inParam)
+
+	if string(STRING) == inParam.ParamType {
+		inParam.ParamType = string(ARRAY_STRING)
+	} else if string(INTEGER) == inParam.ParamType {
+		inParam.ParamType = string(ARRAY_INTERGER)
+	} else if string(OBJECT) == inParam.ParamType {
+		inParam.ParamType = string(ARRAY_OBJECT)
+	} else {
+		inParam.ParamType = string(ARRAY)
+	}
+}
+
 func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
 
+	/* 这里是为了解决$ref和properties有相同的param，需要用properties覆盖掉ref param的问题 */
 	for index := 0; index < len(*outParamArr); index++ {
 		comParam := (*outParamArr)[index]
 		if comParam.ParamName == inParam.ParamName {
@@ -550,8 +585,11 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
 		}
 	}
 
-	if paramType, ok := paramMap[typeStr].(string); ("" == inParam.ParamType) && ok {
+	paramType, ok := paramMap[typeStr].(string)
+	if ("" == inParam.ParamType) && ok {
 		inParam.ParamType = paramType
+	} else if (string(ARRAY) == inParam.ParamType) && ok {
+		setParamArrayType(paramMap, &inParam)
 	}
 
 	if desc, ok := paramMap["description"].(string); ("" == inParam.Usage) && ok {
@@ -576,14 +614,55 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
 	return
 }
 
-func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
+func setItemType(paramMap map[string]interface{}, inParam *meta.InnerParam) {
+	if _, ok := paramMap["items"].(map[string]interface{}); ok {
+		if paramType, ok := paramMap["type"].(string); ok {
+			inParam.ParamType = paramType
+		}
+	}
+}
+
+func setArrayParamValue(tmpValue interface{}, value interface{}) (interface{}, error) {
+
+	if tmpValueArr, ok := tmpValue.([]interface{}); ok { /* allOf ref的参数为array，则allOf properties的必定为array */
+		if valueArr, isExist := value.([]interface{}); isExist {
+			if tmpValueMap, ok := tmpValueArr[0].(map[string]interface{}); ok {
+				for key := range tmpValueMap {
+					if tmpV, isExist := valueArr[0].(map[string]interface{}); isExist {
+						tmpV[key] = tmpValueMap[key]
+					} else {
+						return nil, fmt.Errorf("parse param failed")
+					}
+				}
+			}
+		} else {
+			return nil, fmt.Errorf("parse param failed")
+		}
+	} else if tmpValueMap, ok := tmpValue.(map[string]interface{}); ok {
+		for key := range tmpValueMap {
+			if tmpV, isExist := value.(map[string]interface{}); isExist {
+				tmpV[key] = tmpValueMap[key]
+			} else {
+				return nil, fmt.Errorf("parse param failed")
+			}
+		}
+	}
+
+	return value, nil
+}
+
+func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
 	isHasNextParam := false
+	setItemType(paramMap, &inParam)
+
 	for key := range paramMap {
 		if tmp, ok := paramMap[key].(map[string]interface{}); ok {
-			value = parseAndSetParams(tmp, isRequired, inParam, outParamArr)
+			value, err = setBodyParams(tmp, isRequired, inParam, outParamArr)
+			if nil != err {
+				return nil, err
+			}
 			isHasNextParam = true
 		} else if tmp, ok := paramMap[key].([]interface{}); ok {
-
 			for index := 0; index < len(tmp); index++ {
 				tmpMap, isExist := tmp[index].(map[string]interface{})
 				if !isExist {
@@ -593,22 +672,20 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 				if paramType, is := paramMap["type"].(string); is {
 					inParam.ParamType = paramType
 				}
+				tmpValue, err := setBodyParams(tmpMap, isRequired, inParam, outParamArr)
+				if nil != err {
+					return nil, err
+				}
 
-				tmpValue := parseAndSetParams(tmpMap, isRequired, inParam, outParamArr)
-				tmp, ok := tmpValue.(map[string]interface{})
-				if !ok {
+				isHasNextParam = true
+				if nil == value {
+					value = tmpValue
 					continue
 				}
-
-				for key := range tmp {
-					if tmpV, isExist := value.(map[string]interface{}); isExist {
-						tmpV[key] = tmp[key]
-					} else {
-						value = tmpValue
-						break
-					}
+				value, err = setArrayParamValue(tmpValue, value)
+				if nil != err {
+					return nil, err
 				}
-				isHasNextParam = true
 			}
 		}
 	}
@@ -616,32 +693,21 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 	if name, ok := paramMap["name"].(string); ok && "" == inParam.ParamName {
 		inParam.ParamName = name
 	}
-
 	if isHasNextParam {
-		return
+		return value, nil
 	}
 
-	return setOtherParamValueInBody(paramMap, isRequired, inParam, outParamArr)
+	return setOtherParamValueInBody(paramMap, isRequired, inParam, outParamArr), nil
 }
 
-func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
+func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
 	if _, ok := paramMap["$ref"]; ok {
 		return setRefParam(paramMap, isRequired, inParam, outParamArr)
 	} else if _, ok := paramMap["properties"].(map[string]interface{}); ok {
 		return parseProperties(paramMap, inParam, "properties", outParamArr)
-	} else if _, ok := paramMap["additionalProperties"].(map[string]interface{}); ok {
-		return parseProperties(paramMap, inParam, "additionalProperties", outParamArr)
-	} else { /* items and allOf */
+	} else if _, ok := paramMap["items"].(map[string]interface{}); ok {
 		return setOtherParamInBody(paramMap, isRequired, inParam, outParamArr)
-	}
-}
-
-func parseAndSetParams(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
-	if _, ok := paramMap["$ref"]; ok {
-		return setRefParam(paramMap, isRequired, inParam, outParamArr)
-	} else if _, ok := paramMap["properties"].(map[string]interface{}); ok {
-		return parseProperties(paramMap, inParam, "properties", outParamArr)
-	} else { /* except $ref and properties */
+	} else { /* 对于additionalProperties key默认为string场景不做处理 */
 		return setOtherParamInBody(paramMap, isRequired, inParam, outParamArr)
 	}
 }
@@ -652,12 +718,10 @@ func getOtherParam(paramArr []interface{}) ([]meta.InnerParam, error) {
 	for i := 0; i < len(paramArr); i++ {
 		paramMapTmp, ok := paramArr[i].(map[string]interface{})
 		if !ok {
-			continue
+			return nil, fmt.Errorf("parse param failed")
 		}
 
-		if pos, isExist := paramMapTmp[inStr].(string); isExist && ("body" != pos) {
-			setSingleLevelParamValue(paramMapTmp, &otherParams)
-		}
+		setSingleLevelParamValue(paramMapTmp, &otherParams)
 	}
 
 	params, err := sortParams(otherParams)
@@ -671,15 +735,21 @@ func getOtherParam(paramArr []interface{}) ([]meta.InnerParam, error) {
 func getBodyParam(paramArr []interface{}, bodyMap map[string]interface{}) ([]meta.InnerParam, error) {
 	var bodyParams []meta.InnerParam
 
-	bodyParamMap := make(map[string]interface{})
-	getBodyParamMap(paramArr, bodyParamMap)
-	if 0 == len(bodyParamMap) {
+	bodyParamMap, err := getBodyParamMap(paramArr)
+	if nil != err {
+		return nil, err
+	}
+	if nil == bodyParamMap {
 		return nil, nil
 	}
 
 	var tmpParam meta.InnerParam
 	tmpParam.ParamName = ""
-	bodyMap["body"] = setBodyParams(bodyParamMap, tmpParam.Required, tmpParam, &bodyParams)
+	tmpParam.Required = true
+	bodyMap["body"], err = setBodyParams(bodyParamMap, tmpParam.Required, tmpParam, &bodyParams)
+	if nil != err {
+		return nil, err
+	}
 	sort.Sort(ParamSlice(bodyParams))
 
 	return bodyParams, nil
@@ -735,21 +805,35 @@ func setApiDefinition(paramArr []interface{}, apiDef *meta.ApiDefinition) error 
 	return nil
 }
 
-func getBodyParamMap(paramArr []interface{}, outParamMap map[string]interface{}) {
+func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
 
 	for i := 0; i < len(paramArr); i++ {
-		if paramMapTmp, ok := paramArr[i].(map[string]interface{}); ok {
-			pos, ok := paramMapTmp["in"].(string)
+		paramMapTmp, ok := paramArr[i].(map[string]interface{})
+		if !ok {
+			return nil, fmt.Errorf("param format error")
+		}
+
+		if refStr, ok := paramMapTmp["$ref"].(string); ok {
+			refTmpArr := strings.Split(refStr, "/")
+			refMap, ok := paramMapTmp[refTmpArr[2]].(map[string]interface{})
 			if !ok {
-				continue
+				return nil, fmt.Errorf("param parse failed")
 			}
 
-			if schemaTmp, ok := paramMapTmp["schema"].(map[string]interface{}); ok && "body" == pos {
-				outParamMap["schema"] = schemaTmp
-				break
-			}
+			paramMapTmp = refMap
+		}
+
+		pos, ok := paramMapTmp["in"].(string)
+		if !ok {
+			return nil, fmt.Errorf("param format error")
+		}
+
+		if schemaMap, ok := paramMapTmp["schema"].(map[string]interface{}); ok && "body" == pos {
+			return schemaMap, nil
 		}
 	}
+
+	return nil, nil
 }
 
 func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {

@@ -50,12 +50,15 @@ const (
 type ParamType string
 
 const (
-        STRING  ParamType = "string"
-        INTEGER ParamType = "integer"
-        BOOLEAN ParamType = "boolean"
-        ARRAY   ParamType = "array"
-        OBJECT  ParamType = "object"
-        FILE    ParamType = "file"
+	STRING         ParamType = "string"
+	INTEGER        ParamType = "integer"
+	BOOLEAN        ParamType = "boolean"
+	ARRAY          ParamType = "array"
+	ARRAY_STRING   ParamType = "array<string>"
+	ARRAY_INTERGER ParamType = "array<integer>"
+	ARRAY_OBJECT   ParamType = "array<object>"
+	OBJECT         ParamType = "object"
+	FILE           ParamType = "file"
 )
 
 var OptionsLib = []string{

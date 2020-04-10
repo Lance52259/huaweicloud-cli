@@ -302,7 +302,9 @@ func upgradeStatement() error {
 }
 
 func checkUpgrade(singleCmd []string) {
-
+        util.CLIDebug(fmt.Sprintf("DepositoryUrl=%v", config.DepositoryUrl))
+        util.CLIDebug(fmt.Sprintf("cliHome=%v", util.CliHome))
+        util.CLIDebug(fmt.Sprintf("cliFilePath=%v", util.CliFileAbsPath))
         err := checkUpgradeParam(singleCmd)
         if nil != err {
                 return
