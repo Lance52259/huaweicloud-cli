@@ -137,11 +137,11 @@ func getServiceName(service string) string {
 func getOperationsFromRemote(service string) ([]string, error) {
 	util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", config.ApiListUrl))
 	var operations []string
-	pageNum := float64(1)
-
+	offset := float64(0)
+	/* offset不是pgaeNum是偏移量从多少开始 */
 	/* one page 100 api info, one request one page */
 	for {
-		url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&offset=" + strconv.FormatFloat(pageNum, 'f', -1, 64) + "&limit=100"
+		url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&offset=" + strconv.FormatFloat(offset, 'f', -1, 64) + "&limit=100"
 		request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
 		if nil != err {
 			return nil, err
@@ -158,10 +158,10 @@ func getOperationsFromRemote(service string) ([]string, error) {
 		}
 
 		operations = append(operations, operationsEachTime...)
-		if apiCount <= pageNum*100 {
+		if apiCount <= offset+100 {
 			break
 		}
-		pageNum++
+		offset=offset+100
 	}
 
 	return operations, nil
