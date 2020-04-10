@@ -16,17 +16,26 @@ const (
 	DOMAIN_NAME  = "domain"
 )
 
-func isContainProject(command []string) bool {
+func isContainProject(command []string) ([]string,bool) {
 	inputSlice := command[2:]
-
+	projectIdParamValue := config.NullString
+	project := config.ParamPrefix + config.PROJECT_ID + "="
 	for index := 0; index < len(inputSlice); index++ {
-		project := config.ParamPrefix + config.PROJECT_ID + "="
-		if strings.Contains(inputSlice[index], project) {
-			return true
+		param := inputSlice[index]
+		if strings.Contains(param, project) {
+			return command,true
+		}
+		//如果存在 --project_id参数
+		if strings.Contains(param, config.ParamPrefix + PROJECT_ID + "=") {
+			_, projectIdParamValue = getParamDetail(param)
 		}
 	}
-
-	return false
+	//如果--project-id不存在  但存在--project_id参数
+	if config.NullString != projectIdParamValue {
+		command = append(command,project+projectIdParamValue)
+		return command,true
+	}
+	return command,false
 }
 
 func getParamByFormat(key string, value string) string {
@@ -52,7 +61,7 @@ func replaceParam(inputSlice []string, paramSlice []string) ([]string, error) {
 	paramMap := make(map[string]string)
 
 	buildUserAuthMap(paramMap)
-	isProject := isContainProject(inputSlice)
+	inputSlice,isProject := isContainProject(inputSlice)
 
 	userAuthParam := append(UserAuthentication, config.REGION)
 	userAuthParam = append(userAuthParam, config.PROJECT_ID)
@@ -158,7 +167,7 @@ func processUserAuth(ctx *Context) (string, error) {
 	if nil != err {
 		return "", err
 	}
-
+	util.CLIDebug("processUserAuth by url:"+url)
 	response, err := sendRequest(request)
 	if nil != err {
 		return "", err
