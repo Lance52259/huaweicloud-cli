@@ -176,7 +176,7 @@ func TestReplaceParamReference(t *testing.T) {
 	definitionsMap["CreateServersReq"] = createServersReq
 	serverMap := make(map[string]interface{})
 	createServersReq["properties"] = serverMap
-	createServersReq["required"] = "servers"
+	createServersReq["required"] = "server"
 
 	serverValue := make(map[string]interface{})
 	serverMap["server"] = serverValue
