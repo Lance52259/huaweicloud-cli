@@ -23,7 +23,6 @@ func SetCLIWorkMode(commandStr []string) {
         for i := 0; i < len(commandStr); i++ {
                 if "--debug" == commandStr[i] {
                         debugMode = true
-                        commandStr = append(commandStr[:i], commandStr[i + 1:]...)
                         break
                 }
         }
