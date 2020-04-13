@@ -20,14 +20,14 @@ func initCli() error {
         util.SetCliAbsPath()
         if util.IsLogFull() {
                 _ = util.RecordCommand(os.Args, "failed")
-                return fmt.Errorf("[ERROR] Log file is full, cli can not do any command.")
+                //EDQUOT	122	Quota exceeded	超出磁盘配额
+                os.Exit(122)
         }
 
         return nil
 }
 
 func main() {
-
         err := initCli()
         if nil != err {
                 fmt.Println(err)

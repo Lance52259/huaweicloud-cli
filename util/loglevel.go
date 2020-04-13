@@ -131,12 +131,13 @@ func RecordCommand(commandStr []string, result string) (err error) {
         fileInfo, err := os.Stat(historyPath)
         if nil == err {
                 if fileInfo.Size() >= LogFileSize {
-                        str += time.Now().Format("2006-01-02 15:04:05.000") + " [WARNING] log file is full\n"
+                        fmt.Println("[ERROR] log file is full")
+                        str += time.Now().Format("2006-01-02 15:04:05.000") + " [ERROR] log file is full\n"
                 } else if fileInfo.Size() >= LogFileSize*80/100 {
-                        str += time.Now().Format("2006-01-02 15:04:05.000") + " [WARNING] the size of log file is over than 80% of specified size\n"
+                        fmt.Println("[WARNING] the size of log file is over than 80% of the Max size[100M]")
+                        str += time.Now().Format("2006-01-02 15:04:05.000") + " [WARNING] the size of log file is over than 80% of the Max size[100M]\n"
                 }
         }
-
         fd, err := os.OpenFile(historyPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0666)
         if nil != err {
                 return err
