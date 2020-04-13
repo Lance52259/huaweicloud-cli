@@ -19,7 +19,7 @@ var (
 )
 
 func SetCLIWorkMode(commandStr []string) {
-        /* 设置debug模式 同时移除--debug选项 */
+        /* 设置debug模式*/
         for i := 0; i < len(commandStr); i++ {
                 if "--debug" == commandStr[i] {
                         debugMode = true
