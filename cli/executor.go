@@ -1555,15 +1555,6 @@ func preProcessCommand(commandStr []string) []string {
             }
         }
     }
-
-    /* remove debug option after set debug mode */
-    for jj := 0; jj < len(commandStr); jj++ {
-        if "--debug" == commandStr[jj] {
-            commandStr = append(commandStr[:jj], commandStr[jj + 1:]...)
-            break
-        }
-    }
-
     return commandStr
 }
 

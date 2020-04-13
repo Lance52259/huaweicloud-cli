@@ -19,14 +19,14 @@ var (
 )
 
 func SetCLIWorkMode(commandStr []string) {
-
-        for _, s := range commandStr {
-                if strings.HasPrefix(s, "--debug") {
+        /* 设置debug模式 同时移除--debug选项 */
+        for jj := 0; jj < len(commandStr); jj++ {
+                if "--debug" == commandStr[jj] {
                         debugMode = true
+                        commandStr = append(commandStr[:jj], commandStr[jj + 1:]...)
                         break
                 }
         }
-
         debugLog = log.New(os.Stdout, "[debug info] ", log.LstdFlags)
 }
 
@@ -134,7 +134,7 @@ func RecordCommand(commandStr []string, result string) (err error) {
                         fmt.Println("[ERROR] log file is full")
                         str += time.Now().Format("2006-01-02 15:04:05.000") + " [ERROR] log file is full\n"
                 } else if fileInfo.Size() >= LogFileSize*80/100 {
-                        fmt.Println("[WARNING] the size of log file is over than 80% of the Max size[100M]")
+                        fmt.Println("[WARNING] the size of log file is over than 80% of the Max size[100M] size")
                         str += time.Now().Format("2006-01-02 15:04:05.000") + " [WARNING] the size of log file is over than 80% of the Max size[100M]\n"
                 }
         }
