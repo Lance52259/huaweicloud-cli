@@ -12,17 +12,17 @@ import (
 
 func TestPreProcessCommand(t *testing.T) {
 
-    inputCommandStr1 := []string{"hcloud", "--debug", "--region=XXX", "ecs", "ShowServer", "--server_id=XXXX"}
-    commandStr1 := preProcessCommand(inputCommandStr1)
+        inputCommandStr1 := []string{"hcloud", "--debug", "--region=XXX", "ecs", "ShowServer", "--server_id=XXXX"}
+        commandStr1 := preProcessCommand(inputCommandStr1)
         assert.Equal(t, []string{"hcloud", "ecs", "ShowServer", "--region=XXX", "--server_id=XXXX"}, commandStr1)
 
-    inputCommandStr2 := []string{"hcloud", "--debug", "--region=XXX", "--output=XXX", "ecs", "ShowServer", "--server_id=XXXX"}
-    commandStr2 := preProcessCommand(inputCommandStr2)
+        inputCommandStr2 := []string{"hcloud", "--debug", "--region=XXX", "--output=XXX", "ecs", "ShowServer", "--server_id=XXXX"}
+        commandStr2 := preProcessCommand(inputCommandStr2)
         assert.Equal(t, []string{"hcloud", "ecs", "ShowServer", "--output=XXX", "--region=XXX", "--server_id=XXXX"}, commandStr2)
 
-    inputCommandStr3 := []string{"hcloud", "--debug", "--region=XXX", "--project-id=XXX"}
-    commandStr3 := preProcessCommand(inputCommandStr3)
-    assert.Equal(t, []string{"hcloud", "--region=XXX", "--project-id=XXX"}, commandStr3)
+        inputCommandStr3 := []string{"hcloud", "--debug", "--region=XXX", "--project-id=XXX"}
+        commandStr3 := preProcessCommand(inputCommandStr3)
+        assert.Equal(t, []string{"hcloud", "--region=XXX", "--project-id=XXX"}, commandStr3)
 }
 
 func TestCheckParamFormat(t *testing.T) {
