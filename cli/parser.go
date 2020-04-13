@@ -158,10 +158,10 @@ func getOperationsFromRemote(service string) ([]string, error) {
 		}
 
 		operations = append(operations, operationsEachTime...)
-		if apiCount <= offset+100 {
+		offset=offset+100
+		if apiCount <= offset {
 			break
 		}
-		offset=offset+100
 	}
 
 	return operations, nil
