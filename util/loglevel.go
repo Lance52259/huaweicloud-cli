@@ -20,10 +20,10 @@ var (
 
 func SetCLIWorkMode(commandStr []string) {
         /* 设置debug模式 同时移除--debug选项 */
-        for jj := 0; jj < len(commandStr); jj++ {
-                if "--debug" == commandStr[jj] {
+        for i := 0; i < len(commandStr); i++ {
+                if "--debug" == commandStr[i] {
                         debugMode = true
-                        commandStr = append(commandStr[:jj], commandStr[jj + 1:]...)
+                        commandStr = append(commandStr[:i], commandStr[i + 1:]...)
                         break
                 }
         }
