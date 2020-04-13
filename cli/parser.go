@@ -74,7 +74,7 @@ func parseEndpoint(endpointByte []byte) ([]meta.ServiceGroupInfo, error) {
 	return nil, fmt.Errorf("parse endponit failed")
 }
 
-func parseOperations(response *http.Response) (operations []string, apiCount float64, err error) {
+func parseOperations(response *http.Response) (operations []string, apiCount uint16, err error) {
 	var dataMap = make(map[string]interface{})
 	bodyByte, err := parseResponseBody(response)
 	if nil != err {
@@ -95,7 +95,7 @@ func parseOperations(response *http.Response) (operations []string, apiCount flo
 		err = fmt.Errorf("api count is 0")
 		return
 	}
-	apiCount = count
+	apiCount = uint16(count)
 
 	apiArr, ok := dataMap["apis"].([]interface{})
 	if !ok {
@@ -137,11 +137,11 @@ func getServiceName(service string) string {
 func getOperationsFromRemote(service string) ([]string, error) {
 	util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", config.ApiListUrl))
 	var operations []string
-	pageNum := float64(1)
-
+	offset := uint16(0)
+	/* offset不是pgaeNum是偏移量从多少开始 */
 	/* one page 100 api info, one request one page */
 	for {
-		url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&offset=" + strconv.FormatFloat(pageNum, 'f', -1, 64) + "&limit=100"
+		url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&offset=" + fmt.Sprintf("%v",offset) + "&limit=100"
 		request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
 		if nil != err {
 			return nil, err
@@ -158,10 +158,10 @@ func getOperationsFromRemote(service string) ([]string, error) {
 		}
 
 		operations = append(operations, operationsEachTime...)
-		if apiCount <= pageNum*100 {
+		offset=offset+100
+		if apiCount <= offset {
 			break
 		}
-		pageNum++
 	}
 
 	return operations, nil
