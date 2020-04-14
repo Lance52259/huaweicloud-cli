@@ -1556,14 +1556,13 @@ func preProcessCommand(commandStr []string) []string {
         }
     }
 
-    /* remove debug option after set debug mode */
-    for jj := 0; jj < len(commandStr); jj++ {
-        if "--debug" == commandStr[jj] {
-            commandStr = append(commandStr[:jj], commandStr[jj + 1:]...)
+    /* 设置debug模式 同时移除--debug选项 */
+    for i := 0; i < len(commandStr); i++ {
+        if "--debug" == commandStr[i] {
+            commandStr = append(commandStr[:i], commandStr[i + 1:]...)
             break
         }
     }
-
     return commandStr
 }
 
