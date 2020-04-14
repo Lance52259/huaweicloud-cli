@@ -121,7 +121,7 @@ func TestReplaceParamArrayReference(t *testing.T) {
 	methodValue := make(map[string]interface{})
 	pathValue["POST"] = methodValue
 
-	replaceParamArrayReference(resultMap, nil)
+	replaceParamArrayReference(nil)
 
 	paramArr := make([]interface{}, 1)
 	methodValue["parameters"] = paramArr
@@ -133,7 +133,7 @@ func TestReplaceParamArrayReference(t *testing.T) {
 	paramMap["type"] = "string"
 	paramArr[0] = paramMap
 
-	replaceParamArrayReference(resultMap, paramArr)
+	replaceParamArrayReference(paramArr)
 }
 
 func TestReplaceParamReference(t *testing.T) {
@@ -157,7 +157,7 @@ func TestReplaceParamReference(t *testing.T) {
 	paramMap["type"] = "string"
 	paramArr[0] = paramMap
 
-	replaceParamReference(resultMap, paramMap)
+	replaceParamReference(paramMap)
 
 	bodyParamMap := make(map[string]interface{})
 	bodyParamMap["description"] = "This is a auto create Body Object"
@@ -202,7 +202,7 @@ func TestReplaceParamReference(t *testing.T) {
 	jsonByte, _ := json.Marshal(resultMap)
 	util.PrintPrettyJson(string(jsonByte))
 
-	replaceParamReference(resultMap, bodyParamMap)
+	replaceParamReference(bodyParamMap)
 
 	jsonByte, _ = json.Marshal(resultMap)
 	util.PrintPrettyJson(string(jsonByte))

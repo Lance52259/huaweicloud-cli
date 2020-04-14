@@ -184,28 +184,26 @@ func parseServices(resultMap map[string]interface{}, services []string) []string
 	return services
 }
 
-func replaceReference(resultMap map[string]interface{}, refValue interface{}) {
+func replaceReference(refValue interface{}) {
 	refValueMap, ok := refValue.(map[string]interface{})
 	if !ok {
 		return
 	}
 
 	if refStr, ok := refValueMap["$ref"].(string); ok {
-		getAndReplaceReference(resultMap, refStr, refValueMap)
+		getAndReplaceReference(refStr, refValueMap)
 	}
 
 	if paramPropertiesMap, ok := refValueMap["properties"].(map[string]interface{}); ok {
 		for key := range paramPropertiesMap {
-			replaceReference(resultMap, paramPropertiesMap[key])
+			replaceReference(paramPropertiesMap[key])
 		}
 
 	} else if paramPropertiesMap, ok := refValueMap["additionalProperties"].(map[string]interface{}); ok {
-		for key := range paramPropertiesMap {
-			replaceReference(resultMap, paramPropertiesMap[key])
-		}
+		replaceReference(paramPropertiesMap)
 
 	} else if nil != refValueMap["items"] {
-		replaceReference(resultMap, refValueMap["items"])
+		replaceReference(refValueMap["items"])
 
 	} else if nil != refValueMap["allOf"] {
 		allOfArr, ok := refValueMap["allOf"].([]interface{})
@@ -213,27 +211,29 @@ func replaceReference(resultMap map[string]interface{}, refValue interface{}) {
 			return
 		}
 		for index := 0; index < len(allOfArr); index++ {
-			replaceReference(resultMap, allOfArr[index])
+			replaceReference(allOfArr[index])
 		}
 	}
 
 }
 
-func getAndReplaceReference(resultMap map[string]interface{}, refStr string, paramMap map[string]interface{}) {
+func getAndReplaceReference(refStr string, paramMap map[string]interface{}) {
 	refTmpArr := strings.Split(refStr, "/") /* refStr=#/definitions/xxx */
-	paramNextMap, ok := resultMap[refTmpArr[1]].(map[string]interface{})
-	if !ok {
-		return
+	var refValue interface{}
+
+	if "definitions" == refTmpArr[1] {
+		refValue = Definitions[refTmpArr[2]]
+	} else if "parameters" == refTmpArr[1] {
+		refValue = Parameters[refTmpArr[2]]
 	}
 
-	refValue := paramNextMap[refTmpArr[2]]
 	paramMap[refTmpArr[2]] = refValue
-	replaceReference(resultMap, refValue)
+	replaceReference(refValue)
 }
 
-func replaceParamReference(resultMap map[string]interface{}, paramMap map[string]interface{}) {
+func replaceParamReference(paramMap map[string]interface{}) {
 	if refStr, ok := paramMap["$ref"].(string); ok {
-		getAndReplaceReference(resultMap, refStr, paramMap)
+		getAndReplaceReference(refStr, paramMap)
 		return
 	}
 
@@ -243,17 +243,17 @@ func replaceParamReference(resultMap map[string]interface{}, paramMap map[string
 	}
 
 	if schemaMap, ok := paramMap["schema"].(map[string]interface{}); ok && "body" == pos {
-		replaceReference(resultMap, schemaMap)
+		replaceReference(schemaMap)
 	}
 
 }
 
-func replaceParamArrayReference(resultMap map[string]interface{}, paramArr []interface{}) {
+func replaceParamArrayReference(paramArr []interface{}) {
 
 	for i := 0; i < len(paramArr); i++ {
 		paramMap, ok := paramArr[i].(map[string]interface{})
 		if ok {
-			replaceParamReference(resultMap, paramMap)
+			replaceParamReference(paramMap)
 		}
 	}
 }
@@ -700,6 +700,29 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 	return setOtherParamValueInBody(paramMap, isRequired, inParam, outParamArr), nil
 }
 
+func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
+	additionalMap, ok := paramMap["additionalProperties"].(map[string]interface{})
+	if !ok {
+		return nil, fmt.Errorf("parse additionalProperties failed")
+	}
+
+	if paramType, ok := paramMap["type"].(string); ok && "object" == paramType {
+		tmpMap := make(map[string]interface{})
+		/* additionalProperties key，string type */
+		inParam.ParamName += config.Separator + "{*}"
+		value, err := setBodyParams(additionalMap, isRequired, inParam, outParamArr)
+		if nil != err {
+			return nil, err
+		}
+
+		tmpMap[""] = value
+
+		return tmpMap, nil
+	}
+
+	return setBodyParams(additionalMap, isRequired, inParam, outParamArr)
+}
+
 func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
 	if _, ok := paramMap["$ref"]; ok {
 		return setRefParam(paramMap, isRequired, inParam, outParamArr)
@@ -707,7 +730,9 @@ func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam met
 		return parseProperties(paramMap, inParam, "properties", outParamArr)
 	} else if _, ok := paramMap["items"].(map[string]interface{}); ok {
 		return setOtherParamInBody(paramMap, isRequired, inParam, outParamArr)
-	} else { /* 对于additionalProperties key默认为string场景不做处理 */
+	} else if _, ok := paramMap["additionalProperties"].(map[string]interface{}); ok {
+		return parseAdditionalProperties(paramMap, isRequired, inParam, outParamArr)
+	} else {
 		return setOtherParamInBody(paramMap, isRequired, inParam, outParamArr)
 	}
 }
@@ -917,6 +942,17 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
 	return paramArr, nil
 }
 
+func getDefinitionsAndParameters(resultMap map[string]interface{}) {
+	if definitionsMap, ok := resultMap["definitions"].(map[string]interface{}); ok {
+		Definitions = definitionsMap
+	}
+
+	if ParametersMap, ok := resultMap["parameters"].(map[string]interface{}); ok {
+		Parameters = ParametersMap
+	}
+
+}
+
 func parseAndReturnApiDefinition(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
 	var apiDef meta.ApiDefinition
 
@@ -925,7 +961,9 @@ func parseAndReturnApiDefinition(resultMap map[string]interface{}) (*meta.ApiDef
 		return nil, err
 	}
 
-	replaceParamArrayReference(resultMap, paramArr)
+	getDefinitionsAndParameters(resultMap)
+
+	replaceParamArrayReference(paramArr)
 
 	err = setApiDefinition(paramArr, &apiDef)
 	if nil != err {
