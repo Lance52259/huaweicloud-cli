@@ -296,3 +296,13 @@ func IsContainParam(key string, param []string) bool {
 
 	return false
 }
+
+func IsContainParamIgnoreCase(key string, param []string) bool {
+	for index := 0; index < len(param); index++ {
+		if strings.ToLower(param[index]) == strings.ToLower(key) {
+			return true
+		}
+	}
+
+	return false
+}
