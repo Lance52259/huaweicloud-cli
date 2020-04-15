@@ -141,7 +141,7 @@ func getOperationsFromRemote(service string) ([]string, error) {
 	/* offset不是pgaeNum是偏移量从多少开始 */
 	/* one page 100 api info, one request one page */
 	for {
-		url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&offset=" + fmt.Sprintf("%v",offset) + "&limit=100"
+		url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&offset=" + fmt.Sprintf("%v", offset) + "&limit=100"
 		request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
 		if nil != err {
 			return nil, err
@@ -158,7 +158,7 @@ func getOperationsFromRemote(service string) ([]string, error) {
 		}
 
 		operations = append(operations, operationsEachTime...)
-		offset=offset+100
+		offset = offset + 100
 		if apiCount <= offset {
 			break
 		}
@@ -746,7 +746,10 @@ func getOtherParam(paramArr []interface{}) ([]meta.InnerParam, error) {
 			return nil, fmt.Errorf("parse param failed")
 		}
 
-		setSingleLevelParamValue(paramMapTmp, &otherParams)
+		err := setSingleLevelParamValue(paramMapTmp, &otherParams)
+		if nil != err {
+			return nil, err
+		}
 	}
 
 	params, err := sortParams(otherParams)

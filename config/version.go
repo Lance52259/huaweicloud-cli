@@ -43,9 +43,9 @@ func ShowVersion(singleCmd []string) {
 
 func SingleCmdHelpWithoutParam(operation string, description string) {
 	ShowCliInfo()
-	fmt.Println(OPERATION,":")
+	fmt.Println(OPERATION + ":")
 	fmt.Println(SpaceStr + operation)
 	fmt.Println()
-	fmt.Println(DESCRIPTION)
+	fmt.Println(DESCRIPTION + ":")
 	fmt.Println(SpaceStr + description)
 }

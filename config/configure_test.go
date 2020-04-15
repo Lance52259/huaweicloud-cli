@@ -72,7 +72,6 @@ func getProfileAndParamMap(profileName string, accessKey string, secretKey strin
 
 func getProfileWithParam(profileName string, accessKey string, secretKey string) (Profile, map[string]string) {
 	defaultProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
-	defaultProfile.Region = "cn-north-1"
 	defaultProfile.Language = "cn"
 
 	return defaultProfile, paramMap
@@ -300,7 +299,7 @@ func TestSetCurrentProfile(t *testing.T) {
 	assert.Equal(t, intputProfile, outputProfile)
 }
 
-func TestModeAndKeyCheck(t *testing.T){
+func TestModeAndKeyCheck(t *testing.T) {
 	paramMap := make(map[string]string)
 	paramMap["mode"] = "AKSK"
 	paramMap["access-key"] = "1"

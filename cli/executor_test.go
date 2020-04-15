@@ -519,7 +519,7 @@ func TestDoConfigureCmd(t *testing.T) {
         configPath := meta.GetRootPath() + "config.json"
         _ = os.Remove(configPath)
 
-        targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "1", SecretAccessKey: "2", OutputFormat: "json", Region: "cn-north-1", Language: "cn"}
+	targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "1", SecretAccessKey: "2", OutputFormat: "json", Language: "cn"}
         cmd := []string{"hcloud", "configure", "set", "--profile=test", "--access-key=1", "--secret-key=2"}
         doConfigureCmd(cmd)
 
@@ -550,7 +550,7 @@ func TestDoConfigureCmd(t *testing.T) {
         profile.SetConfiguration(nil)
         assert.Equal(t, config.Profile{}, profile)
 
-        targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", OutputFormat: "json", Region: "cn-north-1", Language: "cn"}
+	targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", OutputFormat: "json", Language: "cn"}
         cmd = []string{"hcloud", "configure", "set", "--profile=test", "--X-Auth-Token=1"}
         doConfigureCmd(cmd)
 
