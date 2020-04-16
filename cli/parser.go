@@ -298,10 +298,6 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 	setParamDefault(paramMapTmp, &paramTmpValue)
 	setParamEnum(paramMapTmp, &paramTmpValue)
 
-	if "" == paramTmpValue.ParamName {
-		return fmt.Errorf("parse param name error")
-	}
-
 	if "" == paramTmpValue.ParamType {
 		return fmt.Errorf("parse param type error")
 	}
@@ -615,9 +611,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
 
 	inParam.Position = pos
 	inParam.Alias = inParam.ParamName
-	if "" == inParam.ParamName {
-		return nil, fmt.Errorf("parse param name failed")
-	}
+
 	if "" == inParam.ParamType {
 		return nil, fmt.Errorf("parse param type failed")
 	}
