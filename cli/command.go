@@ -38,7 +38,7 @@ func printServiceUsage(service string) {
 
 func printServiceInfo(service string) {
     fmt.Println("Service:")
-    Service := config.SpaceStr + strings.Title(service) + "\n"
+    Service := config.SpaceStr + service + "\n"
     fmt.Println(Service)
 }
 

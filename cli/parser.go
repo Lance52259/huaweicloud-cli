@@ -176,7 +176,7 @@ func parseServices(resultMap map[string]interface{}, services []string) []string
 	for index := 0; index < len(serviceArr); index++ {
 		if serviceMap, ok := serviceArr[index].(map[string]interface{}); ok {
 			if serviceName, isExist := serviceMap["productshort"].(string); isExist {
-				services = append(services, strings.ToLower(serviceName))
+				services = append(services, serviceName)
 			}
 		}
 	}

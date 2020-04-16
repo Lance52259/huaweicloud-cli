@@ -164,23 +164,23 @@ func getItemValueByName(inputs []string, target string) string {
     return ""
 }
 
-func isServiceValid(service string) bool {
+func isServiceValid(service string) (valid bool,standardService string) {
 	services, isLocalCache, err := getAllService()
 	if nil != err {
-		return false
+		return false,service
 	}
-
-	if util.IsContainParamIgnoreCase(service, services) {
-		return true
+    valid,standardService =util.IsContainParamIgnoreCase(service, services)
+	if valid {
+		return true,standardService
 	}
 
 	if !isLocalCache {
-		return false
+		return false,service
 	}
 
 	remoteServices, err := getServicesFromRemote()
 	if nil != err {
-		return false
+		return false,service
 	}
 	fileName := meta.GetMetadataPath() + meta.ServiceListFile
 	writeLocalCache(fileName, meta.FC_HELP, remoteServices)
@@ -188,23 +188,23 @@ func isServiceValid(service string) bool {
 	return util.IsContainParamIgnoreCase(service, remoteServices)
 }
 
-func isOperationValid(service string, operation string) bool {
+func isOperationValid(service string, operation string) (valid bool,standardOperation string) {
 	operations, isLocalCache, err := getServiceOperations(service)
 	if nil != err {
-		return false
+		return false,operation
 	}
-
-	if util.IsContainParamIgnoreCase(operation, operations) {
-		return true
+    contain,standardOperation := util.IsContainParamIgnoreCase(operation, operations)
+    if contain {
+		return true,standardOperation
 	}
 
 	if !isLocalCache {
-		return false
+		return false,operation
 	}
 
 	remoteOperations, err := getOperationsFromRemote(service)
 	if nil != err {
-		return false
+		return false,operation
 	}
 	fileName := meta.GetFullFileName(service, meta.ApiListFile)
 	servicePath := meta.GetServicePath(service)
@@ -220,16 +220,16 @@ func checkServiceAndOperation(commandStr []string) error {
     if isParam(service) {
         return fmt.Errorf("please input service name")
     }
-
-	if !isServiceValid(service) {
+    valid,standardService := isServiceValid(service)
+	if !valid {
         return fmt.Errorf("service is invalid")
     }
-
+    commandStr[1] = standardService
     /* hcloud service */
     if 2 == len(commandStr) {
 
         helpCmd := &Command{
-            service: service,
+            service: standardService,
         }
 
         helpCmd.help()
@@ -244,12 +244,12 @@ func checkServiceAndOperation(commandStr []string) error {
 	if isHelpParam(operation) {
 		return nil
 	}
-
-	if !isOperationValid(service, operation) {
-		AssociationService(service, operation)
+    operationValid,standardOperation := isOperationValid(standardService, operation)
+	if !operationValid {
+		AssociationService(standardService, operation)
 		return fmt.Errorf("")
 	}
-
+    commandStr[2] = standardOperation
     return nil
 }
 
@@ -1556,7 +1556,7 @@ func preProcessCommand(commandStr []string) []string {
         }
     }
 
-    /* 设置debug模式 同时移除--debug选项 */
+    /* 同时移除--debug选项 */
     for i := 0; i < len(commandStr); i++ {
         if "--debug" == commandStr[i] {
             commandStr = append(commandStr[:i], commandStr[i + 1:]...)
