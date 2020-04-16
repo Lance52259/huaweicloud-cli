@@ -641,7 +641,7 @@ func replaceDigits(srcString string) (dstString string) {
     keys := strings.Split(srcString, config.Separator)
     for index := 0; index < len(keys); index++ {
         if util.IsDigits(keys[index]) {
-            dstString += config.Separator + "N"
+			dstString += config.Separator + config.ParamArray
         } else {
             dstString += config.Separator + keys[index]
         }
@@ -683,7 +683,7 @@ func resumeDigits(srcString string, templateString string) (dstString string) {
     var Ncounts = 0
     var digitsIdx = 0
     for index := 0; index < len(templateKeys); index++ {
-        if "N" == templateKeys[index] {
+		if config.ParamArray == templateKeys[index] {
             Ncounts++
             if len(digits) < Ncounts {
                 fmt.Println("param mismatch", srcString, templateString)
