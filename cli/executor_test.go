@@ -199,18 +199,18 @@ func TestCheckRequiredParam(t *testing.T) {
         assert.Nil(t, err)
         inputParams = getCommandParams(serviceCmd)
         err = checkRequiredParam(inputParams)
-        assert.Equal(t, "require server.nics.N.subnet_id", err.Error())
+	assert.Equal(t, "require server.nics.[N].subnet_id", err.Error())
 }
 
 func TestReplaceDigits(t *testing.T) {
 
         srcParam := "server.nics.2.subnet_id"
         dstParam := replaceDigits(srcParam)
-        assert.Equal(t, "server.nics.N.subnet_id", dstParam)
+	assert.Equal(t, "server.nics.[N].subnet_id", dstParam)
 
         srcParam = "servers.nics.1.grouip.2.id"
         dstParam = replaceDigits(srcParam)
-        assert.Equal(t, "servers.nics.N.grouip.N.id", dstParam)
+	assert.Equal(t, "servers.nics.[N].grouip.[N].id", dstParam)
 
         srcParam = "server.root_volume.extendparam.resourceSpecCode"
         dstParam = replaceDigits(srcParam)
@@ -228,15 +228,15 @@ func TestResumeDigits(t *testing.T) {
         assert.Equal(t, "server.root_volume.extendparam.resourceSpecCode", dstParam)
 
         srcParam = "servers.nics.1.grouip.2.id"
-        dstParam = resumeDigits(srcParam, "servers.nics.N.grouip.N.id")
+	dstParam = resumeDigits(srcParam, "servers.nics.[N].grouip.[N].id")
         assert.Equal(t, "servers.nics.1.grouip.2.id", dstParam)
 
         srcParam = "alias.alias.1.alias.2.alias"
-        dstParam = resumeDigits(srcParam, "servers.nics.N.grouip.N.id")
+	dstParam = resumeDigits(srcParam, "servers.nics.[N].grouip.[N].id")
         assert.Equal(t, "servers.nics.1.grouip.2.id", dstParam)
 
         srcParam = "alias.alias.1.alias"
-        dstParam = resumeDigits(srcParam, "servers.nics.N.grouip.N.id")
+	dstParam = resumeDigits(srcParam, "servers.nics.[N].grouip.[N].id")
         assert.Equal(t, "", dstParam)
 
         srcParam = "alias"

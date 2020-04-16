@@ -3,6 +3,7 @@ package config
 const (
 	Separator       = "."
 	ParamPrefix     = "--"
+	ParamArray      = "[N]"
 	configFile      = "config.json"
 	DefaultProfile  = "default"
 	SpaceStr        = "  "
