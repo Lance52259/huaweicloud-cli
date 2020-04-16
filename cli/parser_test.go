@@ -242,7 +242,7 @@ func TestParseServices(t *testing.T) {
 	imsMap["productshort"] = "IMS"
 	serviceList[1] = imsMap
 
-	expect := []string{"ecs", "ims"}
+	expect := []string{"ECS", "IMS"}
 	result := parseServices(resultMap, services)
 	assert.Equal(t, expect, result)
 }

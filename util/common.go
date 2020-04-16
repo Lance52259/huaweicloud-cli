@@ -297,12 +297,11 @@ func IsContainParam(key string, param []string) bool {
 	return false
 }
 
-func IsContainParamIgnoreCase(key string, param []string) bool {
+func IsContainParamIgnoreCase(key string, param []string) (contain bool,value string) {
 	for index := 0; index < len(param); index++ {
 		if strings.ToLower(param[index]) == strings.ToLower(key) {
-			return true
+			return true,param[index]
 		}
 	}
-
-	return false
+	return false,key
 }

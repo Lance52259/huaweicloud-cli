@@ -810,19 +810,46 @@ func TestInitIamOperation(t *testing.T) {
 func TestIsServiceValid(t *testing.T) {
         InnerRequestFlag = true
         meta.SetDefaultPath()
-        result := isServiceValid("ecs")
+        result,stardardService := isServiceValid("ecs")
+        assert.Equal(t, "ECS",stardardService)
         assert.True(t, result)
 
-        result = isServiceValid("test")
+        result,stardardService = isServiceValid("eCs")
+        assert.Equal(t, "ECS",stardardService)
+        assert.True(t, result)
+
+        result,stardardService = isServiceValid("Ecs")
+        assert.Equal(t, "ECS",stardardService)
+        assert.True(t, result)
+
+        result,stardardService = isServiceValid("ECS")
+        assert.Equal(t, "ECS",stardardService)
+        assert.True(t, result)
+
+        result,stardardService = isServiceValid("test")
+        assert.Equal(t, "test",stardardService)
         assert.False(t, result)
 }
 
 func TestIsOperationValid(t *testing.T) {
         InnerRequestFlag = true
         meta.SetDefaultPath()
-        result := isOperationValid("ecs", "CreateServers")
+        result,stardardOperation:= isOperationValid("ECS", "CreateServers")
+        assert.Equal(t, "CreateServers",stardardOperation)
+        assert.True(t, result)
+        result,stardardOperation = isOperationValid("ECS", "createservers")
+        assert.Equal(t, "CreateServers",stardardOperation)
         assert.True(t, result)
 
-        result = isOperationValid("ecs", "test")
+        result,stardardOperation = isOperationValid("ECS", "crEateServers")
+        assert.Equal(t, "CreateServers",stardardOperation)
+        assert.True(t, result)
+
+        result,stardardOperation = isOperationValid("ECS", "CREATESERVERS")
+        assert.Equal(t, "CreateServers",stardardOperation)
+        assert.True(t, result)
+
+        result,stardardOperation = isOperationValid("ECS", "CreateServer")
+        assert.Equal(t, "CreateServer",stardardOperation)
         assert.False(t, result)
 }
