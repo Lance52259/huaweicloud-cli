@@ -11,6 +11,7 @@ import (
         "net/http"
         "os"
         "sort"
+        "strconv"
         "strings"
         "time"
 )
@@ -240,7 +241,14 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) {
                 queryInput := ctx.jsonInput["query"]
                 if queryParam, ok := queryInput.(map[string]interface{}); ok {
                         for queryKey, queryValue := range queryParam {
-                                queryStr += "&" + queryKey + "=" + queryValue.(string)
+                                //json中 数据类型有数字 字符串 布尔 Null(匹配字符串转成空字符串"")
+                                if strValue ,ok := queryValue.(string);ok{
+                                        queryStr += "&" + queryKey + "=" + strValue
+                                }else if floatValue ,ok := queryValue.(float64);ok{
+                                        queryStr += "&" + queryKey + "=" + strconv.FormatFloat(floatValue,'f', -1, 64)
+                                }else if boolValue,ok := queryValue.(bool);ok{
+                                        queryStr += "&" + queryKey + "=" + strconv.FormatBool(boolValue)
+                                }
                         }
                 }
         } else {
