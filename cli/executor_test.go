@@ -199,18 +199,18 @@ func TestCheckRequiredParam(t *testing.T) {
         assert.Nil(t, err)
         inputParams = getCommandParams(serviceCmd)
         err = checkRequiredParam(inputParams)
-        assert.Equal(t, "require server.nics.N.subnet_id", err.Error())
+	assert.Equal(t, "require server.nics.[N].subnet_id", err.Error())
 }
 
 func TestReplaceDigits(t *testing.T) {
 
         srcParam := "server.nics.2.subnet_id"
         dstParam := replaceDigits(srcParam)
-        assert.Equal(t, "server.nics.N.subnet_id", dstParam)
+	assert.Equal(t, "server.nics.[N].subnet_id", dstParam)
 
         srcParam = "servers.nics.1.grouip.2.id"
         dstParam = replaceDigits(srcParam)
-        assert.Equal(t, "servers.nics.N.grouip.N.id", dstParam)
+	assert.Equal(t, "servers.nics.[N].grouip.[N].id", dstParam)
 
         srcParam = "server.root_volume.extendparam.resourceSpecCode"
         dstParam = replaceDigits(srcParam)
@@ -228,15 +228,15 @@ func TestResumeDigits(t *testing.T) {
         assert.Equal(t, "server.root_volume.extendparam.resourceSpecCode", dstParam)
 
         srcParam = "servers.nics.1.grouip.2.id"
-        dstParam = resumeDigits(srcParam, "servers.nics.N.grouip.N.id")
+	dstParam = resumeDigits(srcParam, "servers.nics.[N].grouip.[N].id")
         assert.Equal(t, "servers.nics.1.grouip.2.id", dstParam)
 
         srcParam = "alias.alias.1.alias.2.alias"
-        dstParam = resumeDigits(srcParam, "servers.nics.N.grouip.N.id")
+	dstParam = resumeDigits(srcParam, "servers.nics.[N].grouip.[N].id")
         assert.Equal(t, "servers.nics.1.grouip.2.id", dstParam)
 
         srcParam = "alias.alias.1.alias"
-        dstParam = resumeDigits(srcParam, "servers.nics.N.grouip.N.id")
+	dstParam = resumeDigits(srcParam, "servers.nics.[N].grouip.[N].id")
         assert.Equal(t, "", dstParam)
 
         srcParam = "alias"
@@ -810,19 +810,46 @@ func TestInitIamOperation(t *testing.T) {
 func TestIsServiceValid(t *testing.T) {
         InnerRequestFlag = true
         meta.SetDefaultPath()
-        result := isServiceValid("ecs")
+        result,stardardService := isServiceValid("ecs")
+        assert.Equal(t, "ECS",stardardService)
         assert.True(t, result)
 
-        result = isServiceValid("test")
+        result,stardardService = isServiceValid("eCs")
+        assert.Equal(t, "ECS",stardardService)
+        assert.True(t, result)
+
+        result,stardardService = isServiceValid("Ecs")
+        assert.Equal(t, "ECS",stardardService)
+        assert.True(t, result)
+
+        result,stardardService = isServiceValid("ECS")
+        assert.Equal(t, "ECS",stardardService)
+        assert.True(t, result)
+
+        result,stardardService = isServiceValid("test")
+        assert.Equal(t, "test",stardardService)
         assert.False(t, result)
 }
 
 func TestIsOperationValid(t *testing.T) {
         InnerRequestFlag = true
         meta.SetDefaultPath()
-        result := isOperationValid("ecs", "CreateServers")
+        result,stardardOperation:= isOperationValid("ECS", "CreateServers")
+        assert.Equal(t, "CreateServers",stardardOperation)
+        assert.True(t, result)
+        result,stardardOperation = isOperationValid("ECS", "createservers")
+        assert.Equal(t, "CreateServers",stardardOperation)
         assert.True(t, result)
 
-        result = isOperationValid("ecs", "test")
+        result,stardardOperation = isOperationValid("ECS", "crEateServers")
+        assert.Equal(t, "CreateServers",stardardOperation)
+        assert.True(t, result)
+
+        result,stardardOperation = isOperationValid("ECS", "CREATESERVERS")
+        assert.Equal(t, "CreateServers",stardardOperation)
+        assert.True(t, result)
+
+        result,stardardOperation = isOperationValid("ECS", "CreateServer")
+        assert.Equal(t, "CreateServer",stardardOperation)
         assert.False(t, result)
 }

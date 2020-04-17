@@ -176,7 +176,7 @@ func parseServices(resultMap map[string]interface{}, services []string) []string
 	for index := 0; index < len(serviceArr); index++ {
 		if serviceMap, ok := serviceArr[index].(map[string]interface{}); ok {
 			if serviceName, isExist := serviceMap["productshort"].(string); isExist {
-				services = append(services, strings.ToLower(serviceName))
+				services = append(services, serviceName)
 			}
 		}
 	}
@@ -297,6 +297,14 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 	setParamUsage(paramMapTmp, &paramTmpValue)
 	setParamDefault(paramMapTmp, &paramTmpValue)
 	setParamEnum(paramMapTmp, &paramTmpValue)
+
+	if "" == paramTmpValue.ParamType {
+		return fmt.Errorf("parse param type error")
+	}
+
+	if "" == paramTmpValue.Position {
+		return fmt.Errorf("parse param position error")
+	}
 
 	*outParamArr = append(*outParamArr, paramTmpValue)
 
@@ -495,7 +503,7 @@ func setSingleParam(paramMap map[string]interface{}, properMap map[string]interf
 	}
 
 	if string(ARRAY) == inParam.ParamType {
-		paramTmp.ParamName = namePrefix + "N" + config.Separator + key
+		paramTmp.ParamName = namePrefix + config.ParamArray + config.Separator + key
 	} else {
 		paramTmp.ParamName = namePrefix + key
 	}
@@ -574,7 +582,7 @@ func setParamArrayType(paramMap map[string]interface{}, inParam *meta.InnerParam
 	}
 }
 
-func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}) {
+func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
 
 	/* 这里是为了解决$ref和properties有相同的param，需要用properties覆盖掉ref param的问题 */
 	for index := 0; index < len(*outParamArr); index++ {
@@ -603,15 +611,21 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
 
 	inParam.Position = pos
 	inParam.Alias = inParam.ParamName
+
+	if "" == inParam.ParamType {
+		return nil, fmt.Errorf("parse param type failed")
+	}
+
 	*outParamArr = append(*outParamArr, inParam)
 
+	var value interface{}
 	if isRequired {
 		value = getDefaultValue(inParam)
 	} else {
 		value = ""
 	}
 
-	return
+	return value, nil
 }
 
 func setItemType(paramMap map[string]interface{}, inParam *meta.InnerParam) {
@@ -697,7 +711,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 		return value, nil
 	}
 
-	return setOtherParamValueInBody(paramMap, isRequired, inParam, outParamArr), nil
+	return setOtherParamValueInBody(paramMap, isRequired, inParam, outParamArr)
 }
 
 func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
