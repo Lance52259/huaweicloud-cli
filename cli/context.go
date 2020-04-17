@@ -233,9 +233,23 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
 
         return nil
 }
+//如果单个的key对应的是数组 遍历数组拼接query字符串
+func addQueryParameters(queryKey string,values []interface{}) (queryStr string ,err error){
+        for _, item := range values {
+                if v,ok:=item.(string);ok {
+                        queryStr += "&" + queryKey + "=" + v
+                }else if v,ok:=item.(float64);ok {
+                        queryStr += "&" + queryKey + "=" + strconv.FormatFloat(v,'f', -1, 64)
+                }else if v,ok:=item.(bool);ok {
+                        queryStr += "&" + queryKey + "=" + strconv.FormatBool(v)
+                }else{
+                        return queryStr,fmt.Errorf("doesn't support the type of %v in json file" ,queryKey)
+                }
+        }
+        return queryStr,nil
+}
 
 func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error){
-
         var queryStr string
         if nil != ctx.jsonInput {
                 queryInput := ctx.jsonInput["query"]
@@ -250,18 +264,11 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error){
                                 }else if boolValue,ok := queryValue.(bool);ok{
                                         queryStr += "&" + queryKey + "=" + strconv.FormatBool(boolValue)
                                 }else if arrayValue,ok := queryValue.([]interface{});ok{
-                                        for _, item := range arrayValue {
-                                                if v,ok:=item.(string);ok {
-                                                        queryStr += "&" + queryKey + "=" + v
-                                                }else if v,ok:=item.(float64);ok {
-                                                        queryStr += "&" + queryKey + "=" + strconv.FormatFloat(v,'f', -1, 64)
-                                                }else if v,ok:=item.(bool);ok {
-                                                        queryStr += "&" + queryKey + "=" + strconv.FormatBool(v)
-                                                }else{
-                                                        return fmt.Errorf("doesn't support the type of %v in json file" ,queryKey)
-                                                }
+                                        paramStr,err :=addQueryParameters(queryKey,arrayValue)
+                                        if(err != nil){
+                                                return err
                                         }
-
+                                        queryStr+=paramStr
                                 }else{
                                         return fmt.Errorf("doesn't support the type of %v in json file" ,queryKey)
                                 }
