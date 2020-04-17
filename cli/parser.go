@@ -219,13 +219,8 @@ func replaceReference(refValue interface{}) {
 
 func getAndReplaceReference(refStr string, paramMap map[string]interface{}) {
 	refTmpArr := strings.Split(refStr, "/") /* refStr=#/definitions/xxx */
-	var refValue interface{}
 
-	if "definitions" == refTmpArr[1] {
-		refValue = Definitions[refTmpArr[2]]
-	} else if "parameters" == refTmpArr[1] {
-		refValue = Parameters[refTmpArr[2]]
-	}
+	refValue := util.GetObject(ResultMap, refTmpArr[1]+"."+refTmpArr[2])
 
 	paramMap[refTmpArr[2]] = refValue
 	replaceReference(refValue)
@@ -959,17 +954,6 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
 	return paramArr, nil
 }
 
-func getDefinitionsAndParameters(resultMap map[string]interface{}) {
-	if definitionsMap, ok := resultMap["definitions"].(map[string]interface{}); ok {
-		Definitions = definitionsMap
-	}
-
-	if ParametersMap, ok := resultMap["parameters"].(map[string]interface{}); ok {
-		Parameters = ParametersMap
-	}
-
-}
-
 func parseAndReturnApiDefinition(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
 	var apiDef meta.ApiDefinition
 
@@ -978,8 +962,7 @@ func parseAndReturnApiDefinition(resultMap map[string]interface{}) (*meta.ApiDef
 		return nil, err
 	}
 
-	getDefinitionsAndParameters(resultMap)
-
+	ResultMap = resultMap
 	replaceParamArrayReference(paramArr)
 
 	err = setApiDefinition(paramArr, &apiDef)
