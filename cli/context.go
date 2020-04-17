@@ -11,6 +11,7 @@ import (
         "net/http"
         "os"
         "sort"
+        "strconv"
         "strings"
         "time"
 )
@@ -232,15 +233,45 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
 
         return nil
 }
+//如果单个的key对应的是数组 遍历数组拼接query字符串
+func addQueryParameters(queryKey string,values []interface{}) (queryStr string ,err error){
+        for _, item := range values {
+                if v,ok:=item.(string);ok {
+                        queryStr += "&" + queryKey + "=" + v
+                }else if v,ok:=item.(float64);ok {
+                        queryStr += "&" + queryKey + "=" + strconv.FormatFloat(v,'f', -1, 64)
+                }else if v,ok:=item.(bool);ok {
+                        queryStr += "&" + queryKey + "=" + strconv.FormatBool(v)
+                }else{
+                        return queryStr,fmt.Errorf("doesn't support the type of %v in json file" ,queryKey)
+                }
+        }
+        return queryStr,nil
+}
 
-func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) {
-
+func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error){
         var queryStr string
         if nil != ctx.jsonInput {
                 queryInput := ctx.jsonInput["query"]
                 if queryParam, ok := queryInput.(map[string]interface{}); ok {
                         for queryKey, queryValue := range queryParam {
-                                queryStr += "&" + queryKey + "=" + queryValue.(string)
+                                //json中 数据类型有数字 字符串 布尔 Null(匹配字符串转成空字符串"") 数组 和 对象(json对象)
+                                //query我们这里不支持复杂对象
+                                if strValue ,ok := queryValue.(string);ok{
+                                        queryStr += "&" + queryKey + "=" + strValue
+                                }else if floatValue ,ok := queryValue.(float64);ok{
+                                        queryStr += "&" + queryKey + "=" + strconv.FormatFloat(floatValue,'f', -1, 64)
+                                }else if boolValue,ok := queryValue.(bool);ok{
+                                        queryStr += "&" + queryKey + "=" + strconv.FormatBool(boolValue)
+                                }else if arrayValue,ok := queryValue.([]interface{});ok{
+                                        paramStr,err :=addQueryParameters(queryKey,arrayValue)
+                                        if(err != nil){
+                                                return err
+                                        }
+                                        queryStr+=paramStr
+                                }else{
+                                        return fmt.Errorf("doesn't support the type of %v in json file" ,queryKey)
+                                }
                         }
                 }
         } else {
@@ -252,10 +283,11 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) {
         }
 
         if 0 == len(queryStr) {
-                return
+                return nil
         }
 
         cliRequest.Query = "?" + queryStr[1:]
+        return nil
 }
 
 func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
@@ -395,8 +427,10 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
                 return
         }
 
-        ctx.buildQuery(cliRequest)
-
+        err = ctx.buildQuery(cliRequest)
+        if nil != err {
+                return
+        }
         err = ctx.buildRequestBody(cliRequest)
         if nil != err {
                 return
