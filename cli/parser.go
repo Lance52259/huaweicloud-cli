@@ -300,8 +300,8 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 
 	setParamInfo(paramMapTmp, &paramTmpValue)
 
-	if itemMap, ok := paramMapTmp["items"].(map[string]interface{}); ok && "query" == pos {
-		return parseQueryItem(itemMap, paramTmpValue, outParamArr)
+	if _, ok := paramMapTmp["items"].(map[string]interface{}); ok && "query" == pos {
+		return parseQueryItem(paramMapTmp, paramTmpValue, outParamArr)
 	}
 
 	if !isParamValid(paramTmpValue) {
@@ -609,10 +609,16 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
 	pos := "body"
 	if tmpPos, ok := paramMap["in"].(string); ok {
 		pos = tmpPos
+<<<<<<< HEAD
 	} else if "" != inParam.Position {
+=======
+	} else if "" != inParam.Position { // 为了支持query为数组的解析
+>>>>>>> af18017... fix # BUG2020040801306 query支持数组
 		pos = inParam.Position
 	}
 
+	setParamEnum(paramMap, &inParam)
+	setParamDefault(paramMap, &inParam)
 	inParam.Position = pos
 	inParam.Alias = inParam.ParamName
 
