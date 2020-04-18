@@ -609,11 +609,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
 	pos := "body"
 	if tmpPos, ok := paramMap["in"].(string); ok {
 		pos = tmpPos
-<<<<<<< HEAD
-	} else if "" != inParam.Position {
-=======
 	} else if "" != inParam.Position { // 为了支持query为数组的解析
->>>>>>> af18017... fix # BUG2020040801306 query支持数组
 		pos = inParam.Position
 	}
 
