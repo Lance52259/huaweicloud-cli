@@ -12,6 +12,7 @@ const (
 	SECRET_KEY      = "secret-key"
 	REGION          = "region"
 	OUTPUT          = "output"
+	LANG            = "lang"
 	X_AUTH_TOKEN    = "X-Auth-Token"
 	X_SUBJECT_TOKEN = "X-Subject-Token"
 	MODE            = "mode"
@@ -43,9 +44,10 @@ var (
 	ApiUrl               = ApiExplorerDomain + "/v3/apis/detail"
 	SupportUrl           = "https://support.huaweicloud.com/cli/"
 	CurrentProfile       = Profile{}
+	Language             = "cn"
 	ConfigureCmd         = []string{INIT, SET, LIST, SHOW, DELETE}
 	configureInitParam   = []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT}
-	configureSetParam    = []string{PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN}
+	configureSetParam    = []string{PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN, LANG}
 	configureShowParam   = []string{PROFILE, OUTPUT}
 	configureListParam   = []string{OUTPUT}
 	configureDeleteParam = []string{PROFILE}

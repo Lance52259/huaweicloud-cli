@@ -13,6 +13,7 @@ import (
 
 type Configuration struct {
         CryptKey       string    `json:"cryptKey"`
+        Language       string    `json:"language"`
         CurrentProfile string    `json:"current"`
         Profiles       []Profile `json:"profiles"`
 }
@@ -21,6 +22,7 @@ func CreateConfiguration(profileName string) Configuration {
         return Configuration{
                 CryptKey:       util.GenerateCryptKey(),
                 CurrentProfile: profileName,
+                Language: "cn",
                 Profiles: []Profile{
                         CreateProfile(profileName),
                 },
@@ -99,6 +101,10 @@ func (conf *Configuration) showProfile(profileName, mode string) {
 
 func (conf *Configuration) isEmpty() bool {
         return 0 == len(conf.Profiles)
+}
+
+func (conf *Configuration) setLanguage(lang string) {
+        conf.Language = lang
 }
 
 func saveConfiguration(configuration Configuration) (err error) {
@@ -572,7 +578,7 @@ func setValue(paramMap map[string]string, profile *Profile) error {
 }
 
 func hasModifiedParam(paramMap map[string]string) bool {
-        param := []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN}
+        param := []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN, LANG}
         for index := 0; index < len(param); index++ {
                 key := param[index]
                 if 0 != len(paramMap[key]) {
@@ -657,6 +663,15 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
                 OperationHelp(SET)
                 return err
         }
+
+        if len(paramMap[LANG]) > 0 {
+                if "cn" != paramMap[LANG] && "en" != paramMap[LANG] {
+                        return fmt.Errorf("language only support ch and en yet")
+                }
+
+                configuration.setLanguage(paramMap[LANG])
+        }
+
         configuration.modifyProfile(profile)
         configuration.CurrentProfile = profile.ProfileName
         err = saveConfiguration(configuration)
@@ -875,4 +890,18 @@ func ConfigureHelp() {
         for i := 0; i < len(cmd); i++ {
                 fmt.Println(SpaceStr + cmd[i])
         }
+}
+
+func SetLanguage() error {
+
+        c, err := LoadConfiguration()
+        if nil != err {
+                return fmt.Errorf("load configure failed")
+        }
+
+        if len(c.Language) > 0 {
+                Language = c.Language
+        }
+
+        return nil
 }

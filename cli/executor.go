@@ -23,7 +23,8 @@ import (
 )
 
 func getProductTemplate(service string, operation string) (*meta.ApiDefinition, error) {
-    fileName := meta.GetFullFileName(service, operation+".yaml")
+
+    fileName := meta.GetFullFileName(service, operation + "_" + config.Language + ".yaml")
     fileCache, err := meta.GetTemplateCache(fileName, meta.FC_API)
     if nil == err && !fileCache.IsExpired() {
         return fileCache.Data.(*meta.ApiDefinition), nil
@@ -356,8 +357,6 @@ func operatorMeta(metaCommand []string) {
         meta.ClearMeta()
         _ = util.RecordCommand(metaCommand, "")
     }
-
-    return
 }
 
 func processSingleSystemCommand(singleCmd []string) {
@@ -401,6 +400,8 @@ func parseCliInputParam(commandStr []string) (paramMap map[string]string, err er
 func processSetResult(err error) {
     if nil == err {
         fmt.Println("set configuration profile successfully")
+    } else {
+        fmt.Println(err)
     }
 }
 
@@ -1397,7 +1398,6 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
 
     anonymousProfile := config.Profile{
         AuthMode:     meta.AKSK,
-        Language:     "cn",
         OutputFormat: "raw",
     }
     anonymousProfile.SetConfiguration(&config.Configuration{CryptKey: util.GenerateCryptKey()})
@@ -1419,7 +1419,6 @@ func createAndSetUserProfile(cliContext *Context) error {
 
     anonymousProfile := config.Profile{
         AuthMode:     meta.XAuthToken,
-        Language:     "cn",
         OutputFormat: "raw",
     }
     anonymousProfile.SetConfiguration(&config.Configuration{CryptKey: util.GenerateCryptKey()})
@@ -1556,13 +1555,14 @@ func preProcessCommand(commandStr []string) []string {
         }
     }
 
-    /* 同时移除--debug选项 */
+    /* 移除--debug选项 */
     for i := 0; i < len(commandStr); i++ {
         if "--debug" == commandStr[i] {
             commandStr = append(commandStr[:i], commandStr[i + 1:]...)
             break
         }
     }
+
     return commandStr
 }
 

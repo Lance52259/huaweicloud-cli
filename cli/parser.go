@@ -14,9 +14,6 @@ import (
 )
 
 func parseResponseBody(response *http.Response) ([]byte, error) {
-	if !isSuccess(response.StatusCode) {
-		return nil, fmt.Errorf("do http request failed")
-	}
 
 	bodyByte, err := ioutil.ReadAll(response.Body)
 	if err != nil {
@@ -31,6 +28,10 @@ func parseResponseBody(response *http.Response) ([]byte, error) {
 
 	if 0 == len(string(bodyByte)) {
 		return nil, fmt.Errorf("body is empty")
+	}
+
+	if !isSuccess(response.StatusCode) {
+		return nil, fmt.Errorf(string(bodyByte))
 	}
 
 	return bodyByte, nil

@@ -17,7 +17,6 @@ type Profile struct {
 	ExpiresAt       string        `json:"expiresAt"`
 	Region          string        `json:"region"`
 	ProjectId       string        `json:"projectId"`
-	Language        string        `json:"language"`
 	OutputFormat    string        `json:"output"`
 
 	config *Configuration /* all profile set */
@@ -27,7 +26,6 @@ func CreateProfile(profileName string) Profile {
 	return Profile{
 		ProfileName:  profileName,
 		AuthMode:     meta.AKSK,
-		Language:     "cn",
 		OutputFormat: "json",
 	}
 }
@@ -39,7 +37,6 @@ func (p Profile) ShowTable() {
 	fmt.Println("secretAccessKey: ", p.SecretAccessKey)
 	fmt.Println("region         : ", p.Region)
 	fmt.Println("projectId      : ", p.ProjectId)
-	fmt.Println("language       : ", p.Language)
 	fmt.Println("output         : ", p.OutputFormat)
 }
 
