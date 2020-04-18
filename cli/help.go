@@ -300,6 +300,14 @@ func getAllService() ([]string, bool, error) {
 	return nil, isLocalCache, err
 }
 
+func isOpenApiV3(resultMap map[string]interface{}) bool {
+	if version, ok := resultMap["version"].(string); ok && strings.Split(version, ".")[0] == "3" {
+		return true
+	}
+
+	return false
+}
+
 func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefinition, error) {
 	url := config.ApiUrl + "?productshort=" + service + "&name=" + operation
 	util.CLIDebug(fmt.Sprintf("ApiUrl=%v", url))
@@ -324,10 +332,9 @@ func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefiniti
 		return nil, err
 	}
 
-	apiDef, err := parseAndReturnApiDefinition(dataMap)
-	if nil != err {
-		return nil, err
+	if isOpenApiV3(dataMap) {
+		return parseAndReturnApiDefinitionV3(dataMap)
 	}
 
-	return apiDef, nil
+	return parseAndReturnApiDefinitionV2(dataMap)
 }
