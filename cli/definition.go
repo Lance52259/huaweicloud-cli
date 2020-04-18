@@ -80,8 +80,7 @@ var UserAuthentication = []string{
 
 var (
         ParamsLib            = make([]meta.InnerParam, MAX_PARAMA_NUM)
-	Definitions          = make(map[string]interface{})
-	Parameters           = make(map[string]interface{})
+	ResultMap            = make(map[string]interface{})
         NormalGlobalService  = []string{CDN_SERVER}
         SpecialGlobalService = []string{IAM_SERVER}
         InnerRequestFlag     = false

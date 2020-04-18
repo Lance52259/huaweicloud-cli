@@ -301,8 +301,8 @@ func getAllService() ([]string, bool, error) {
 }
 
 func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefinition, error) {
-	util.CLIDebug(fmt.Sprintf("ApiUrl=%v", config.ApiUrl))
 	url := config.ApiUrl + "?productshort=" + service + "&name=" + operation
+	util.CLIDebug(fmt.Sprintf("ApiUrl=%v", url))
 	request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
 	if nil != err {
 		return nil, err
