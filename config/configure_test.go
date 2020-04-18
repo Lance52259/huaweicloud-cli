@@ -140,6 +140,7 @@ func TestSet(t *testing.T) {
 	testProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
 	configuration = Configuration{
 		CurrentProfile: "test",
+		Language: "cn",
 		Profiles: []Profile{
 			p,
 			testProfile,
@@ -189,6 +190,7 @@ func TestDelete(t *testing.T) {
 	assert.Equal(t, err, nil)
 	configuration := Configuration{
 		CurrentProfile: "test",
+		Language: "cn",
 		Profiles: []Profile{
 			testProfile,
 		},
