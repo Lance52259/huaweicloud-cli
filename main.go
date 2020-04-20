@@ -3,6 +3,7 @@ package main
 import (
         "fmt"
         "hwcloudcli/cli"
+        "hwcloudcli/config"
         "hwcloudcli/meta"
         "hwcloudcli/util"
         "os"
@@ -33,5 +34,12 @@ func main() {
                 fmt.Println(err)
                 return
         }
+
+        err = config.SetLanguage()
+        if nil != err {
+                fmt.Println(err)
+                return
+        }
+
         cli.ProcessCommand(os.Args)
 }

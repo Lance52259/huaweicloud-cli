@@ -11,6 +11,7 @@ func TestCreateConfiguration(t *testing.T) {
 	profileName := "default"
 	configuration := Configuration{
 		CurrentProfile: profileName,
+		Language: "cn",
 		Profiles: []Profile{
 			CreateProfile(profileName),
 		},
@@ -72,13 +73,13 @@ func getProfileAndParamMap(profileName string, accessKey string, secretKey strin
 
 func getProfileWithParam(profileName string, accessKey string, secretKey string) (Profile, map[string]string) {
 	defaultProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
-	defaultProfile.Language = "cn"
 
 	return defaultProfile, paramMap
 }
 
 func getConfigurationWithProfile(profileName string, p Profile) Configuration {
 	return Configuration{
+		Language: "cn",
 		CurrentProfile: profileName,
 		Profiles: []Profile{
 			p,
@@ -139,6 +140,7 @@ func TestSet(t *testing.T) {
 	testProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
 	configuration = Configuration{
 		CurrentProfile: "test",
+		Language: "cn",
 		Profiles: []Profile{
 			p,
 			testProfile,
@@ -166,7 +168,6 @@ func TestDelete(t *testing.T) {
 	secretKey := "2"
 	defaultProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
 	defaultProfile.Region = "cn-north-1"
-	defaultProfile.Language = "cn"
 
 	/* 创建只有一个default profile的configuration，然后删除default profile,再判断configuration是否删除 */
 	err := Set(paramMap)
@@ -189,6 +190,7 @@ func TestDelete(t *testing.T) {
 	assert.Equal(t, err, nil)
 	configuration := Configuration{
 		CurrentProfile: "test",
+		Language: "cn",
 		Profiles: []Profile{
 			testProfile,
 		},

@@ -98,8 +98,6 @@ func removeTemplate() {
 			}
 		}
 	}
-
-	return
 }
 
 func removeSystemCache() {
@@ -124,8 +122,6 @@ func ClearMeta() {
 	removeSystemCache()
 
 	fmt.Println("clear meta cache finish")
-
-	return
 }
 
 func SetMetaExpireTime() {
