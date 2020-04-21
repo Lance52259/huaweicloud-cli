@@ -58,16 +58,17 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
 
         /* 首先从 parameters 数组中拿到非body参数 */
         paramsArr, ok := method[TAG_PARAMETERS].([]interface{})
+        if !ok {
+                paramsArr = make([]interface{},1)
+                util.CLIDebug("no parameters tag in result")
+        }
         /* 然后从requestBody里拿body参数 */
         bodyMap := getBodyParameterV3(method)
         if (bodyMap == nil) {
                 //没有body参数
                 return paramsArr, nil
         }
-        //将bodyMap放在参数数组中
-        if paramsArr != nil {
-                paramsArr = append(paramsArr, bodyMap)
-        }
+        paramsArr = append(paramsArr, bodyMap)
         return paramsArr, nil
 }
 
