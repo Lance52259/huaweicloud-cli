@@ -214,8 +214,8 @@ func replaceReference(refValue interface{}) {
 		for index := 0; index < len(allOfArr); index++ {
 			replaceReference(allOfArr[index])
 		}
-	}else if nil!= refValueMap[TAG_ONOF] {
-		oneOfArr, ok := refValueMap[TAG_ONOF].([]interface{})
+	}else if nil!= refValueMap[TAG_ONEOF] {
+		oneOfArr, ok := refValueMap[TAG_ONEOF].([]interface{})
 		if !ok {
 			return
 		}
