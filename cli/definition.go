@@ -50,15 +50,15 @@ const (
 type ParamType string
 
 const (
-	STRING         ParamType = "string"
-	INTEGER        ParamType = "integer"
-	BOOLEAN        ParamType = "boolean"
-	ARRAY          ParamType = "array"
-	ARRAY_STRING   ParamType = "array<string>"
-	ARRAY_INTERGER ParamType = "array<integer>"
-	ARRAY_OBJECT   ParamType = "array<object>"
-	OBJECT         ParamType = "object"
-	FILE           ParamType = "file"
+        STRING         ParamType = "string"
+        INTEGER        ParamType = "integer"
+        BOOLEAN        ParamType = "boolean"
+        ARRAY          ParamType = "array"
+        ARRAY_STRING   ParamType = "array<string>"
+        ARRAY_INTERGER ParamType = "array<integer>"
+        ARRAY_OBJECT   ParamType = "array<object>"
+        OBJECT         ParamType = "object"
+        FILE           ParamType = "file"
 )
 
 var OptionsLib = []string{
@@ -80,8 +80,29 @@ var UserAuthentication = []string{
 
 var (
         ParamsLib            = make([]meta.InnerParam, MAX_PARAMA_NUM)
-	ResultMap            = make(map[string]interface{})
+        ResultMap            = make(map[string]interface{})
         NormalGlobalService  = []string{CDN_SERVER}
         SpecialGlobalService = []string{IAM_SERVER}
         InnerRequestFlag     = false
+)
+
+const (
+        TAG_PATHS                = "paths"
+        TAG_PARAMETERS           = "parameters"
+        TAG_REQUESTBODY          = "requestBody"
+        TAG_CONTENT              = "content"
+        TAG_APPLICATION_JSON     = "application/json"
+        TAG_SCHEMA               = "schema"
+        TAG_REF                  = "$ref"
+        TAG_PROPERTIES           = "properties"
+        TAG_ADDITIONALPROPERTIES = "additionalProperties"
+        TAG_ITEMS                = "items"
+        TAG_IN                   = "in"
+        TAG_DESCRIPTION          = "description"
+        TAG_TYPE                 = "type"
+        TAG_REQUIRED             = "required"
+        TAG_ONEOF                = "oneOf"
+        TAG_ALLOF                = "allOf"
+        REF_PREFIX               = "#/"
+        REF_SEPARATOR            = "/"
 )
