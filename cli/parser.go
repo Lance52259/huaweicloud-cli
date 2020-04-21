@@ -191,39 +191,50 @@ func replaceReference(refValue interface{}) {
 		return
 	}
 
-	if refStr, ok := refValueMap["$ref"].(string); ok {
+	if refStr, ok := refValueMap[TAG_REF].(string); ok {
 		getAndReplaceReference(refStr, refValueMap)
 	}
 
-	if paramPropertiesMap, ok := refValueMap["properties"].(map[string]interface{}); ok {
+	if paramPropertiesMap, ok := refValueMap[TAG_PROPERTIES].(map[string]interface{}); ok {
 		for key := range paramPropertiesMap {
 			replaceReference(paramPropertiesMap[key])
 		}
 
-	} else if paramPropertiesMap, ok := refValueMap["additionalProperties"].(map[string]interface{}); ok {
+	} else if paramPropertiesMap, ok := refValueMap[TAG_ADDITIONALPROPERTIES].(map[string]interface{}); ok {
 		replaceReference(paramPropertiesMap)
 
-	} else if nil != refValueMap["items"] {
-		replaceReference(refValueMap["items"])
+	} else if nil != refValueMap[TAG_ITEMS] {
+		replaceReference(refValueMap[TAG_ITEMS])
 
-	} else if nil != refValueMap["allOf"] {
-		allOfArr, ok := refValueMap["allOf"].([]interface{})
+	} else if nil != refValueMap[TAG_ALLOF] {
+		allOfArr, ok := refValueMap[TAG_ALLOF].([]interface{})
 		if !ok {
 			return
 		}
 		for index := 0; index < len(allOfArr); index++ {
 			replaceReference(allOfArr[index])
 		}
+	}else if nil!= refValueMap[TAG_ONOF] {
+		oneOfArr, ok := refValueMap[TAG_ONOF].([]interface{})
+		if !ok {
+			return
+		}
+		for index := 0; index < len(oneOfArr); index++ {
+			replaceReference(oneOfArr[index])
+		}
 	}
 
 }
 
 func getAndReplaceReference(refStr string, paramMap map[string]interface{}) {
-	refTmpArr := strings.Split(refStr, "/") /* refStr=#/definitions/xxx */
-
-	refValue := util.GetObject(ResultMap, refTmpArr[1]+"."+refTmpArr[2])
-
-	paramMap[refTmpArr[2]] = refValue
+	refTmpArr := strings.Split(strings.ReplaceAll(refStr, REF_PREFIX, config.NullString), REF_SEPARATOR)
+	path := config.NullString
+	for _, value := range refTmpArr {
+		path += value + config.Separator
+	}
+	path = strings.Trim(path, config.Separator)
+	refValue := util.GetObject(ResultMap, path)
+	paramMap[refTmpArr[len(refTmpArr)-1]] = refValue
 	replaceReference(refValue)
 }
 
@@ -377,7 +388,7 @@ func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam meta.
 	ref := "$ref"
 	if refStr, ok := paramMap[ref].(string); ok {
 		refTmpArr := strings.Split(refStr, "/")
-		if nextTmp, ok := paramMap[refTmpArr[2]].(map[string]interface{}); ok {
+		if nextTmp, ok := paramMap[refTmpArr[len(refTmpArr)-1]].(map[string]interface{}); ok {
 			return setBodyParams(nextTmp, isRequired, inParam, outParamArr)
 		}
 	}
@@ -430,10 +441,16 @@ func setParamNumRange(nextParam map[string]interface{}, paramTmp *meta.InnerPara
 func setParamType(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
 	paramType, ok := nextParam[typeStr].(string)
 	if !ok {
-		paramTmp.ParamType = ""
+		//swagger v3处理
+		schemaMap, v3:= nextParam[TAG_SCHEMA].(map[string]interface{})
+		if (v3){
+			paramType =schemaMap[TAG_TYPE].(string)
+			nextParam=schemaMap
+		}
+	}
+	if config.NullString == string(paramType){
 		return
 	}
-
 	paramTmp.ParamType = paramType
 	if string(ARRAY) == paramType {
 		setParamItemRange(nextParam, paramTmp)
@@ -470,6 +487,7 @@ func setParamDefault(nextParam map[string]interface{}, paramTmp *meta.InnerParam
 }
 
 func setParamEnum(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+
 	if enumValue, ok := nextParam["enum"].([]interface{}); ok {
 		paramTmp.EnumValue = append(paramTmp.EnumValue, enumValue...)
 	}
@@ -1002,8 +1020,4 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
 	}
 
 	return &apiDef, nil
-}
-
-func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
-	return nil, nil
 }
