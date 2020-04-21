@@ -124,18 +124,15 @@ func TestGetApiDetailFromRemote(t *testing.T) {
 	assert.NotNil(t, services)
 	assert.Nil(t, err)
 
-	for index := 0; index < len(services); index++ {
-		operations, _, err := getServiceOperations(services[index])
-		assert.NotNil(t, operations)
-		assert.Nil(t, err)
+	operations, _, err := getServiceOperations(services[0])
+	assert.NotNil(t, operations)
+	assert.Nil(t, err)
 
-		for ii := 0; ii < len(operations); ii++ {
-			apiDef, err := getProductTemplate(services[index], operations[ii])
-			assert.NotNil(t, apiDef)
-			assert.Nil(t, err)
+	apiDef, err := getProductTemplate(services[0], operations[0])
+	assert.NotNil(t, apiDef)
+	assert.Nil(t, err)
 
-			helpCmd := []string{"hcloud", services[index], operations[ii], "--help"}
-			processServiceCommand(helpCmd)
-		}
-	}
+	helpCmd := []string{"hcloud", services[0], operations[0], "--help"}
+	processServiceCommand(helpCmd)
+
 }
