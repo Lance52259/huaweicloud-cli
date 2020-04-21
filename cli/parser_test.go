@@ -339,7 +339,7 @@ func TestSetSingleLevelParamValue(t *testing.T) {
 	var outParamsArr []meta.InnerParam
 	err := setSingleLevelParamValue(paramMap, &outParamsArr)
 	assert.Nil(t, err)
-	expect := []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: "query", Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+	expect := []meta.InnerParam{{ParamName: "job_type.[N]", Alias: "job_type.[N]", Position: "query", Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
 		ParamType: "array<string>", Usage: "this is job_type description"}}
 	assert.Equal(t, expect, outParamsArr)
 }
