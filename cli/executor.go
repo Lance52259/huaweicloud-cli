@@ -313,10 +313,13 @@ func constructCommand(commandStr []string) (command Command, err error) {
     if SERVICE == command.commandType {
         command.defFile = getDefFileName(command.service, command.operation)
         if command.definition, err = getProductTemplate(command.service, command.operation); nil != err {
-            AssociationService(command.service, command.operation)
-            /* 这个错误打印不抛出 */
-            err = fmt.Errorf("")
-            return
+            /* operation does`nt support en, try get cn again */
+            if "cn" != config.Language {
+                config.Language = "cn"
+                if command.definition, err = getProductTemplate(command.service, command.operation); nil != err {
+                    return
+                }
+            }
         }
     }
 
