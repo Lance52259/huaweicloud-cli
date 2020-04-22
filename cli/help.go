@@ -308,14 +308,38 @@ func isOpenApiV3(resultMap map[string]interface{}) bool {
 	return false
 }
 
+func setFormatLang(lang string) string {
+
+	if config.LANG_CN == lang {
+		return "zh-cn"
+	}
+
+	return "en-us"
+}
+
+/*
+最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
+最新的为 createInstance， 旧版本分别为createInstanceV2, createInstanceV1
+todo
+*/
+func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, error) {
+
+	if isOpenApiV3(apiDefMap) {
+		return parseAndReturnApiDefinitionV3(apiDefMap)
+	}
+
+	return parseAndReturnApiDefinitionV2(apiDefMap)
+}
+
 func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefinition, error) {
-	url := config.ApiUrl + "?productshort=" + service + "&name=" + operation /* + "&lang=" + config.Language */
+	url := config.ApiUrl + "?productshort=" + service + "&name=" + operation
 	util.CLIDebug(fmt.Sprintf("ApiUrl=%v", url))
 	request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
 	if nil != err {
 		return nil, err
 	}
 
+	request.Header.Add("X-language", setFormatLang(config.Language))
 	response, err := sendRequest(request)
 	if nil != err {
 		return nil, err
@@ -332,9 +356,5 @@ func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefiniti
 		return nil, err
 	}
 
-	if isOpenApiV3(dataMap) {
-		return parseAndReturnApiDefinitionV3(dataMap)
-	}
-
-	return parseAndReturnApiDefinitionV2(dataMap)
+	return getApiDefinition(dataMap)
 }
