@@ -72,7 +72,7 @@ func serviceSupport() {
 	}
 
 	for index := 0; index < len(services); index++ {
-		fmt.Println(spaceStr + strings.ToLower(services[index]))
+		fmt.Println(spaceStr + services[index])
 	}
 }
 
