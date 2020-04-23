@@ -95,6 +95,8 @@ func SystemHelp() {
 }
 
 func getUsage(param *meta.InnerParam) string {
+	param.Usage = strings.Trim(param.Usage, " ")
+	param.Usage = strings.Trim(param.Usage, "\n")
 	tmpArr := strings.Split(param.Usage, "\n")
 	/* 枚举值不为空的，则把所有的描述信息都打印出来；枚举值为空的，默认只打印第一句描述信息，防止描述信息太长，凌乱 */
 	if 0 != len(param.EnumValue) {
