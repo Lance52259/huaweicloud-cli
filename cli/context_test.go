@@ -9,7 +9,7 @@ import (
 )
 
 func TestBuildContext(t *testing.T) {
-
+        SetInnerRequestFlag()
         meta.SetDefaultPath()
         serviceCmd := []string{
                 "hcloud",

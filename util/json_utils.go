@@ -81,9 +81,17 @@ func setDirect(json JsonData, name string, value interface{}) {
 	}
 }
 
-func GetObject(json JsonData, path string) interface{} {
+func GetObject(json JsonData,args ...string) interface{}{
+	if json == nil || len(args) <1 {
+		return nil
+	}
+	path := args[0]
 	current := path
-	if idx := strings.IndexByte(path, '.'); idx > 0 {
+	pathSeparator :="."
+	if len(args) > 1{
+		pathSeparator = args[1]
+	}
+	if idx := strings.Index(path, pathSeparator); idx > 0 {
 		current = path[0:idx]
 	}
 
@@ -101,7 +109,7 @@ func GetObject(json JsonData, path string) interface{} {
 			return nil
 		}
 
-		subj := GetObject(json, current[0:start])
+		subj := GetObject(json, current[0:start],pathSeparator)
 		if subj == nil {
 			log.Print("Json array is missed. ", current, json)
 			return nil
@@ -124,9 +132,8 @@ func GetObject(json JsonData, path string) interface{} {
 	if len(current) == len(path) {
 		return result
 	} else {
-		return GetObject(result, path[len(current)+1:])
+		return GetObject(result, path[len(current)+1:],pathSeparator)
 	}
-
 }
 
 func GetString(json JsonData, path string) string {

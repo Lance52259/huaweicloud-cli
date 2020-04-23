@@ -227,13 +227,9 @@ func replaceReference(refValue interface{}) {
 }
 
 func getAndReplaceReference(refStr string, paramMap map[string]interface{}) {
-	refTmpArr := strings.Split(strings.ReplaceAll(refStr, REF_PREFIX, config.NullString), REF_SEPARATOR)
-	path := config.NullString
-	for _, value := range refTmpArr {
-		path += value + config.Separator
-	}
-	path = strings.Trim(path, config.Separator)
-	refValue := util.GetObject(ResultMap, path)
+	path :=strings.ReplaceAll(refStr, REF_PREFIX, config.NullString)
+	refTmpArr := strings.Split(path, REF_SEPARATOR)
+	refValue := util.GetObject(ResultMap, path,REF_SEPARATOR)
 	paramMap[refTmpArr[len(refTmpArr)-1]] = refValue
 	replaceReference(refValue)
 }

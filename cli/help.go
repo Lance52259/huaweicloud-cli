@@ -323,6 +323,7 @@ func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefiniti
 
 	response, err := sendRequest(request)
 	if nil != err {
+		fmt.Println(err)
 		return nil, err
 	}
 
