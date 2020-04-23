@@ -312,9 +312,23 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 
 	setParamInfo(paramMapTmp, &paramTmpValue)
 
-	if _, ok := paramMapTmp[TAG_ITEMS].(map[string]interface{}); ok && "query" == pos {
-		return parseQueryItem(paramMapTmp, paramTmpValue, outParamArr)
+	if pos == string(QUERY){
+		//swagger v2
+		if _, ok := paramMapTmp[TAG_ITEMS].(map[string]interface{}); ok{
+			return parseQueryItem(paramMapTmp, paramTmpValue, outParamArr)
+		}
+		//swagger v3 query 数组
+		v3schemaMap, ok := paramMapTmp[TAG_SCHEMA].(map[string]interface{})
+		if ok {
+			if _, ok := v3schemaMap[TAG_ITEMS].(map[string]interface{}); ok{
+				return parseQueryItem(v3schemaMap, paramTmpValue, outParamArr)
+			}
+		}
 	}
+
+
+
+
 
 	if !isParamValid(paramTmpValue) {
 		return fmt.Errorf("isParamValid parse param failed")
