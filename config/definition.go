@@ -4,6 +4,7 @@ const (
 	Separator       = "."
 	ParamPrefix     = "--"
 	ParamArray      = "[N]"
+	ParamObject     = "{*}"
 	configFile      = "config.json"
 	DefaultProfile  = "default"
 	SpaceStr        = "  "
