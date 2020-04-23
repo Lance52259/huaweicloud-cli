@@ -115,8 +115,17 @@ func getUsage(param *meta.InnerParam) string {
 
 	usageArr := strings.Split(tmpArr[0], "。")
 	str := usageArr[0]
+	var prefix string
+	if "" != str {
+		prefix = "。"
+	}
+
+	if (PROJECT_ID == param.ParamName) || (config.PROJECT_ID == param.ParamName) {
+		str += prefix + getRegionOrProjectUsage(config.PROJECT_ID)
+	}
+
 	if string(OBJECT) == param.ParamType {
-		str += "。格式为--key1=value1 --key2=value2 ..."
+		str += prefix + "格式为--key1=value1 --key2=value2 ..."
 	}
 
 	return str
@@ -134,7 +143,7 @@ func getRequired(param *meta.InnerParam) (paramValue string) {
 }
 
 func getRegionOrProjectUsage(key string) string {
-	return "。若之前在配置里添加过" + key + ", 则这里可以不输入，也可以输入特定" + key + "; 若之前在配置中没有添加过的，这里必须输入。"
+	return "若之前在配置里添加过" + key + ", 则这里可以不输入，也可以输入特定" + key + "; 若之前在配置中没有添加过的，这里必须输入。"
 }
 
 func isHiddenParam(name string) bool {

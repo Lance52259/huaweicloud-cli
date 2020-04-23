@@ -9,8 +9,8 @@ import (
 	"io/ioutil"
 	"net/http"
 	"sort"
-	"strconv"
-	"strings"
+        "strconv"
+        "strings"
 )
 
 func parseResponseBody(response *http.Response) ([]byte, error) {
@@ -214,7 +214,7 @@ func replaceReference(refValue interface{}) {
 		for index := 0; index < len(allOfArr); index++ {
 			replaceReference(allOfArr[index])
 		}
-	}else if nil!= refValueMap[TAG_ONEOF] {
+	} else if nil != refValueMap[TAG_ONEOF] {
 		oneOfArr, ok := refValueMap[TAG_ONEOF].([]interface{})
 		if !ok {
 			return
@@ -309,23 +309,19 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 
 	setParamInfo(paramMapTmp, &paramTmpValue)
 
-	if pos == string(QUERY){
+	if pos == string(QUERY) {
 		//swagger v2
-		if _, ok := paramMapTmp[TAG_ITEMS].(map[string]interface{}); ok{
+		if _, ok := paramMapTmp[TAG_ITEMS].(map[string]interface{}); ok {
 			return parseQueryItem(paramMapTmp, paramTmpValue, outParamArr)
 		}
 		//swagger v3 query 数组
 		v3schemaMap, ok := paramMapTmp[TAG_SCHEMA].(map[string]interface{})
 		if ok {
-			if _, ok := v3schemaMap[TAG_ITEMS].(map[string]interface{}); ok{
+			if _, ok := v3schemaMap[TAG_ITEMS].(map[string]interface{}); ok {
 				return parseQueryItem(v3schemaMap, paramTmpValue, outParamArr)
 			}
 		}
 	}
-
-
-
-
 
 	if !isParamValid(paramTmpValue) {
 		return fmt.Errorf("isParamValid parse param failed")
@@ -453,43 +449,42 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
 	paramType, ok := paramMap[typeStr].(string)
 	if !ok {
 		//swagger v3处理
-		schemaMap, v3:= paramMap[TAG_SCHEMA].(map[string]interface{})
-		if (v3){
-			paramType,ok=schemaMap[TAG_TYPE].(string)
-			if(!ok){
+		schemaMap, v3 := paramMap[TAG_SCHEMA].(map[string]interface{})
+		if (v3) {
+			paramType, ok = schemaMap[TAG_TYPE].(string)
+			if (!ok) {
 				paramTmp.ParamType = inParamType
 				return
 			}
-			paramMap=schemaMap
+			paramMap = schemaMap
 		}
-	}
-	if config.NullString == string(paramType){
-		paramTmp.ParamType = inParamType
-		return
-	}
+		if config.NullString == string(paramType) {
+			paramTmp.ParamType = inParamType
+			return
+		}
 
+		if "" == inParamType || string(ARRAY) == inParamType {
+			paramTmp.ParamType = paramType
+		}
 
-	if "" == inParamType || string(ARRAY) == inParamType {
-		paramTmp.ParamType = paramType
-	}
+		if string(ARRAY) == paramType && (string(ARRAY) != inParamType) { // 解决array重复添加[N]
+			paramTmp.ParamType = paramType
+			setParamArray(paramMap, paramTmp)
+		}
 
-	if string(ARRAY) == paramType && (string(ARRAY) != inParamType) { // 解决array重复添加[N]
-		paramTmp.ParamType = paramType
-		setParamArray(paramMap, paramTmp)
-	}
+		if !isLastLevel {
+			return
+		}
 
-	if !isLastLevel {
-		return
-	}
+		if string(ARRAY) == inParamType { // 最后一层才需要将array细化为array<string>、array<object>等
+			setParamArrayType(paramTmp)
+		}
 
-	if string(ARRAY) == inParamType { // 最后一层才需要将array细化为array<string>、array<object>等
-		setParamArrayType(paramTmp)
-	}
-
-	if string(STRING) == paramType {
-		setParamLengthRange(paramMap, paramTmp)
-	} else if string(INTEGER) == paramType {
-		setParamNumRange(paramMap, paramTmp)
+		if string(STRING) == paramType {
+			setParamLengthRange(paramMap, paramTmp)
+		} else if string(INTEGER) == paramType {
+			setParamNumRange(paramMap, paramTmp)
+		}
 	}
 }
 
@@ -766,7 +761,11 @@ func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool,
 	if paramType, ok := paramMap[TAG_TYPE].(string); ok && "object" == paramType {
 		tmpMap := make(map[string]interface{})
 		/* additionalProperties key，string type */
-		inParam.ParamName += config.Separator + "{*}"
+		if "" == inParam.ParamName {
+			inParam.ParamName = config.ParamObject
+		} else {
+			inParam.ParamName += config.Separator + config.ParamObject
+		}
 		inParam.ParamType = paramType
 		value, err := setBodyParams(additionalMap, isRequired, inParam, outParamArr)
 		if nil != err {

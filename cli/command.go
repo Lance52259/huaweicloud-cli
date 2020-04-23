@@ -97,9 +97,6 @@ func printOperationParams(paramsLib []meta.InnerParam) {
 
         paramInfo = config.ParamPrefix + param.Alias + "\n"
         paramInfo += fourSpace + getRequired(&param) + fourSpace + param.ParamType + fourSpace + getUsage(&param)
-        if (PROJECT_ID == param.ParamName) || (config.PROJECT_ID == param.ParamName) {
-            paramInfo += getRegionOrProjectUsage(config.PROJECT_ID)
-        }
         params = append(params, paramInfo)
     }
 
