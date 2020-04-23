@@ -347,7 +347,6 @@ func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefiniti
 	request.Header.Add("X-language", setFormatLang(config.Language))
 	response, err := sendRequest(request)
 	if nil != err {
-		fmt.Println(err)
 		return nil, err
 	}
 
