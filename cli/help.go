@@ -103,15 +103,18 @@ func getUsage(param *meta.InnerParam) string {
 			if 0 != index {
 				str += spaceStr + spaceStr
 			}
-			str += tmpArr[index] + "\n"
+			str += tmpArr[index]
+			if index != len(tmpArr)-1 {
+				str += "\n"
+			}
 		}
 		return str
 	}
-	usageArr := strings.Split(tmpArr[0], "。")
 
+	usageArr := strings.Split(tmpArr[0], "。")
 	str := usageArr[0]
 	if string(OBJECT) == param.ParamType {
-		str += "。格式为=key1:value1,key2:value2,..."
+		str += "。格式为--key1=value1 --key2=value2 ..."
 	}
 
 	return str
