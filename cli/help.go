@@ -95,6 +95,8 @@ func SystemHelp() {
 }
 
 func getUsage(param *meta.InnerParam) string {
+	param.Usage = strings.Trim(param.Usage, " ")
+	param.Usage = strings.Trim(param.Usage, "\n")
 	tmpArr := strings.Split(param.Usage, "\n")
 	/* 枚举值不为空的，则把所有的描述信息都打印出来；枚举值为空的，默认只打印第一句描述信息，防止描述信息太长，凌乱 */
 	if 0 != len(param.EnumValue) {
@@ -103,15 +105,18 @@ func getUsage(param *meta.InnerParam) string {
 			if 0 != index {
 				str += spaceStr + spaceStr
 			}
-			str += tmpArr[index] + "\n"
+			str += tmpArr[index]
+			if index != len(tmpArr)-1 {
+				str += "\n"
+			}
 		}
 		return str
 	}
-	usageArr := strings.Split(tmpArr[0], "。")
 
+	usageArr := strings.Split(tmpArr[0], "。")
 	str := usageArr[0]
 	if string(OBJECT) == param.ParamType {
-		str += "。格式为=key1:value1,key2:value2,..."
+		str += "。格式为--key1=value1 --key2=value2 ..."
 	}
 
 	return str

@@ -62,6 +62,8 @@ func printServiceOperations(service string) {
 
 func printOperationDescription(description string) {
     fmt.Println(config.DESCRIPTION + ":")
+	description = strings.Trim(description, " ")
+	description = strings.Trim(description, "\n")
     descriptionArr := strings.Split(description, "\n")
     length := len(descriptionArr)
     for i := 0; i < length; i++ {
