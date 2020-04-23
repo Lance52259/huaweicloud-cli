@@ -22,7 +22,7 @@ func CreateConfiguration(profileName string) Configuration {
         return Configuration{
                 CryptKey:       util.GenerateCryptKey(),
                 CurrentProfile: profileName,
-                Language: "cn",
+                Language: LANG_CN,
                 Profiles: []Profile{
                         CreateProfile(profileName),
                 },
@@ -665,8 +665,8 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
         }
 
         if len(paramMap[LANG]) > 0 {
-                if "cn" != paramMap[LANG] && "en" != paramMap[LANG] {
-                        return fmt.Errorf("language only support ch and en yet")
+                if LANG_CN != paramMap[LANG] && LANG_EN != paramMap[LANG] {
+                        return fmt.Errorf("language only support %s and %s yet", LANG_CN, LANG_EN)
                 }
 
                 configuration.setLanguage(paramMap[LANG])

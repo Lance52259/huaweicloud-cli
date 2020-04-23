@@ -33,6 +33,8 @@ const (
 	DEBUG                  = "debug"
 	HELP                   = "help"
 	JSON_INPUT             = "jsonInput"
+	LANG_CN                = "cn"
+	LANG_EN                = "en"
 )
 
 var (
@@ -44,7 +46,8 @@ var (
 	ApiUrl               = ApiExplorerDomain + "/v3/apis/detail"
 	SupportUrl           = "https://support.huaweicloud.com/cli/"
 	CurrentProfile       = Profile{}
-	Language             = "cn"
+	Language             = LANG_CN
+	APIVersion           = ""
 	ConfigureCmd         = []string{INIT, SET, LIST, SHOW, DELETE}
 	configureInitParam   = []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT}
 	configureSetParam    = []string{PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN, LANG}

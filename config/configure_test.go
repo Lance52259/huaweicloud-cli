@@ -11,7 +11,7 @@ func TestCreateConfiguration(t *testing.T) {
 	profileName := "default"
 	configuration := Configuration{
 		CurrentProfile: profileName,
-		Language: "cn",
+		Language: LANG_CN,
 		Profiles: []Profile{
 			CreateProfile(profileName),
 		},
@@ -79,7 +79,7 @@ func getProfileWithParam(profileName string, accessKey string, secretKey string)
 
 func getConfigurationWithProfile(profileName string, p Profile) Configuration {
 	return Configuration{
-		Language: "cn",
+		Language: LANG_CN,
 		CurrentProfile: profileName,
 		Profiles: []Profile{
 			p,
@@ -140,7 +140,7 @@ func TestSet(t *testing.T) {
 	testProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
 	configuration = Configuration{
 		CurrentProfile: "test",
-		Language: "cn",
+		Language: LANG_CN,
 		Profiles: []Profile{
 			p,
 			testProfile,
@@ -190,7 +190,7 @@ func TestDelete(t *testing.T) {
 	assert.Equal(t, err, nil)
 	configuration := Configuration{
 		CurrentProfile: "test",
-		Language: "cn",
+		Language: LANG_CN,
 		Profiles: []Profile{
 			testProfile,
 		},
