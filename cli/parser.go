@@ -288,9 +288,10 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 	/* 非body参数当前认为只有一层$ref */
 	if refStr, ok := paramMapTmp[TAG_REF].(string); ok {
 		refTmpArr := strings.Split(refStr, REF_SEPARATOR)
-		refMap, ok := paramMapTmp[refTmpArr[2]].(map[string]interface{})
+		//$ref=#/components/parameters/auth-token
+		refMap, ok := paramMapTmp[refTmpArr[len(refTmpArr)-1]].(map[string]interface{})
 		if !ok {
-			return fmt.Errorf("setSingleLevelParamValue parse param failed")
+			return fmt.Errorf("setSingleLevelParamValue get ref param failed")
 		}
 
 		return setSingleLevelParamValue(refMap, outParamArr)
@@ -298,7 +299,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 
 	pos, ok := paramMapTmp[inStr].(string)
 	if !ok {
-		return fmt.Errorf("setSingleLevelParamValue 2 parse param failed")
+		return fmt.Errorf("setSingleLevelParamValue get position failed")
 	}
 
 	/* 此接口处理非body param */
@@ -454,7 +455,11 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
 		//swagger v3处理
 		schemaMap, v3:= paramMap[TAG_SCHEMA].(map[string]interface{})
 		if (v3){
-			paramType =schemaMap[TAG_TYPE].(string)
+			paramType,ok=schemaMap[TAG_TYPE].(string)
+			if(!ok){
+				paramTmp.ParamType = inParamType
+				return
+			}
 			paramMap=schemaMap
 		}
 	}
@@ -915,9 +920,9 @@ func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
 
 		if refStr, ok := paramMapTmp["$ref"].(string); ok {
 			refTmpArr := strings.Split(refStr, "/")
-			refMap, ok := paramMapTmp[refTmpArr[2]].(map[string]interface{})
+			refMap, ok := paramMapTmp[refTmpArr[len(refTmpArr)-1]].(map[string]interface{})
 			if !ok {
-				return nil, fmt.Errorf("param parse failed")
+				return nil, fmt.Errorf("getBodyParamMap get ref param failed")
 			}
 
 			paramMapTmp = refMap
