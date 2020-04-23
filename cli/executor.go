@@ -22,9 +22,20 @@ import (
     "time"
 )
 
+func getTemplateSuffix() (suffix string) {
+    if 0 == len(config.APIVersion) {
+        suffix = "_" + config.Language
+    } else {
+        suffix = "_" + config.APIVersion + "_" + config.Language
+    }
+
+    return
+}
+
 func getProductTemplate(service string, operation string) (*meta.ApiDefinition, error) {
 
-    fileName := meta.GetFullFileName(service, operation + "_" + config.Language + ".yaml")
+    suffix := getTemplateSuffix()
+    fileName := meta.GetFullFileName(service, operation + suffix + ".yaml")
     fileCache, err := meta.GetTemplateCache(fileName, meta.FC_API)
     if nil == err && !fileCache.IsExpired() {
         return fileCache.Data.(*meta.ApiDefinition), nil
@@ -313,12 +324,15 @@ func constructCommand(commandStr []string) (command Command, err error) {
     if SERVICE == command.commandType {
         command.defFile = getDefFileName(command.service, command.operation)
         if command.definition, err = getProductTemplate(command.service, command.operation); nil != err {
+
+            if config.LANG_CN == config.Language {
+                return
+            }
+
             /* operation does`nt support en, try get cn again */
-            if "cn" != config.Language {
-                config.Language = "cn"
-                if command.definition, err = getProductTemplate(command.service, command.operation); nil != err {
-                    return
-                }
+            config.Language = config.LANG_CN
+            if command.definition, err = getProductTemplate(command.service, command.operation); nil != err {
+                return
             }
         }
     }
