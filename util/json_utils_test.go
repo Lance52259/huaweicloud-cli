@@ -80,7 +80,7 @@ func TestGetObject(t *testing.T) {
 	result = GetObject(resultMap,"components/schemas/HookCreate","/")
 	assert.NotNil(t,result)
 
-	result = GetObject(resultMap,"components.schemas.HookCreate")
+	result = GetObject(resultMap,"components.schemas.HookCreate",".")
 	assert.NotNil(t,result)
 
 	result = GetObject(resultMap,"components#schemas#HookCreate","#")

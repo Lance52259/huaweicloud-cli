@@ -259,7 +259,7 @@ func getColValues(cols *list.List, outputCtx map[string]interface{}, tablePath s
 	columnNum := cols.Len()
 	values = list.New()
 
-	colValues := util.GetObject(outputCtx, tablePath)
+	colValues := util.GetObject(outputCtx, tablePath,".")
 	colValueKind := reflect.TypeOf(colValues).Kind()
 	if colValueKind != reflect.Slice && colValueKind != reflect.Array {
 		row := getRowLineValue(colValues, 0, columnNum, cols)

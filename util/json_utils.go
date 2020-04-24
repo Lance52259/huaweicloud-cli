@@ -51,7 +51,7 @@ func Set(json JsonData, path string, value interface{}) {
 	for {
 		idx := strings.IndexByte(path, '.')
 		if idx > 0 {
-			child := GetObject(json, path[:idx])
+			child := GetObject(json, path[:idx],".")
 			if child == nil {
 				childMap := reflect.MakeMap(reflect.TypeOf(childType))
 				child = childMap.Interface()
@@ -81,16 +81,8 @@ func setDirect(json JsonData, name string, value interface{}) {
 	}
 }
 
-func GetObject(json JsonData,args ...string) interface{}{
-	if json == nil || len(args) <1 {
-		return nil
-	}
-	path := args[0]
+func GetObject(json JsonData,path ,pathSeparator string) interface{}{
 	current := path
-	pathSeparator :="."
-	if len(args) > 1{
-		pathSeparator = args[1]
-	}
 	if idx := strings.Index(path, pathSeparator); idx > 0 {
 		current = path[0:idx]
 	}
@@ -137,7 +129,7 @@ func GetObject(json JsonData,args ...string) interface{}{
 }
 
 func GetString(json JsonData, path string) string {
-	data := GetObject(json, path)
+	data := GetObject(json, path,".")
 	if data == nil {
 		return ""
 	}
@@ -151,7 +143,7 @@ func GetString(json JsonData, path string) string {
 
 func GetInt(json JsonData, path string) int {
 	log.Print("Try to get Int from: ", path)
-	data := GetObject(json, path)
+	data := GetObject(json, path,".")
 	log.Print("The data is: ", data)
 
 	if v, ok := data.(int); ok {
