@@ -2,6 +2,7 @@ package util
 
 import (
 	"encoding/json"
+	"github.com/stretchr/testify/assert"
 	"testing"
 )
 
@@ -50,4 +51,49 @@ func TestJsonArray(t *testing.T) {
 		t.Fatal("It should not be JsonObject. (It should be an JsonArray.")
 	}
 
+}
+
+func TestGetObject(t *testing.T) {
+	resultMap := make(map[string]interface{})
+	componentsMap := make(map[string]interface{})
+	resultMap["components"] = componentsMap
+	schemasMap := make(map[string]interface{})
+	componentsMap["schemas"] = schemasMap
+	hookCreateMap := make(map[string]interface{})
+	schemasMap["HookCreate"] = hookCreateMap
+	propertiesMap := make(map[string]interface{})
+	hookCreateMap["properties"]=propertiesMap
+	secretMap := make(map[string]interface{})
+	secretMap["description"] = "无法猜测的随机字符串,用于验证接收到的payloads。"
+	secretMap["type"] = "string"
+	secretMap["maxLength"] = 256
+	propertiesMap["secret"] = secretMap
+	urlMap := make(map[string]interface{})
+	propertiesMap["url"] = urlMap
+	urlMap["description"] = "hook触发时的回调URL。"
+	urlMap["type"] = "string"
+	urlMap["maxLength"] = 512
+
+	result := GetObject(resultMap,"components.schemas.HookCreate",".")
+	assert.NotNil(t,result)
+
+	result = GetObject(resultMap,"components/schemas/HookCreate","/")
+	assert.NotNil(t,result)
+
+	result = GetObject(resultMap,"components.schemas.HookCreate",".")
+	assert.NotNil(t,result)
+
+	result = GetObject(resultMap,"components#schemas#HookCreate","#")
+	assert.NotNil(t,result)
+	jsonByte, _ := json.Marshal(result)
+	PrintPrettyJson(string(jsonByte))
+
+	result = GetObject(resultMap,"components#schemas#HookCreate",".")
+	assert.Nil(t,result)
+
+	result = GetObject(resultMap,"abc#schemas#HookCreate",".")
+	assert.Nil(t,result)
+
+	result = GetObject(resultMap,"components.xxx.HookCreate",".")
+	assert.Nil(t,result)
 }

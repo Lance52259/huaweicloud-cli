@@ -97,15 +97,22 @@ func getBodyParameterV3(method map[string]interface{}) map[string]interface{} {
 
 //将参数中的$ref引用的对象放在参数对象中
 func setReference(paramMap map[string]interface{}) {
-        schemaMap, ok := paramMap[TAG_SCHEMA].(map[string]interface{})
-        if !ok {
-                util.CLIDebug("param 中不存在 schema 标签")
-                return
+        refStr,ok :=paramMap[TAG_REF].(string)
+        if(ok){
+                //parameters 中直接引用对象  productshort=servicestage&name=ActionOnInstance
+                getAndReplaceReference(refStr, paramMap)
+
+        }else{
+                schemaMap, ok := paramMap[TAG_SCHEMA].(map[string]interface{})
+                if !ok {
+                        util.CLIDebug("param 中不存在 schema 标签")
+                        return
+                }
+                refStr, ok := schemaMap[TAG_REF].(string)
+                if !ok {
+                        util.CLIDebug("schema 中不存在 $ref 标签")
+                        return
+                }
+                getAndReplaceReference(refStr, schemaMap)
         }
-        refStr, ok := schemaMap[TAG_REF].(string)
-        if !ok {
-                util.CLIDebug("schema 中不存在 $ref 标签")
-                return
-        }
-        getAndReplaceReference(refStr, schemaMap)
 }
