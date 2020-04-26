@@ -103,6 +103,7 @@ const (
         TAG_REQUIRED             = "required"
         TAG_ONEOF                = "oneOf"
         TAG_ALLOF                = "allOf"
+        TAG_NAME                 = "name"
         REF_PREFIX               = "#/"
         REF_SEPARATOR            = "/"
 )

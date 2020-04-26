@@ -67,8 +67,10 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
                 util.CLIDebug("no method parameters tag in result")
         }else{
                 if(commonParamArr != nil){
-                        for _, comPara := range commonParamArr{
-                                paramsArr = append(paramsArr, comPara)
+                        //公共参数存在
+                        paramsArr,err = mergeCommonParameters(commonParamArr,paramsArr)
+                        if(err != nil){
+                                return nil, err
                         }
                 }
 
