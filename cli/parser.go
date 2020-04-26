@@ -940,6 +940,27 @@ func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
         return nil, nil
 }
 
+func getMethodFromMap(tmpMap map[string]interface{}) (string, error) {
+        for k := range tmpMap {
+                if(strings.ToLower(k) == strings.ToLower(METHOD_DELETE)){
+                        return METHOD_DELETE,nil
+                }
+                if(strings.ToLower(k) == strings.ToLower(METHOD_GET)){
+                        return METHOD_GET,nil
+                }
+                if(strings.ToLower(k) == strings.ToLower(METHOD_POST)){
+                        return METHOD_POST,nil
+                }
+                if(strings.ToLower(k) == strings.ToLower(METHOD_PUT)){
+                        return METHOD_PUT,nil
+                }
+                if(strings.ToLower(k) == strings.ToLower(METHOD_PATCH)){
+                        return METHOD_PATCH,nil
+                }
+        }
+        return "", fmt.Errorf("incorrect data returned")
+}
+
 func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {
         var keys []string
         for k := range tmpMap {
@@ -953,7 +974,7 @@ func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {
 }
 
 func getOperationObject(resultMap map[string]interface{}, pathValue map[string]interface{}, apiDef *meta.ApiDefinition) (methodValue map[string]interface{}, err error) {
-        methodKey, err := getKeyFromMap(pathValue)
+        methodKey, err := getMethodFromMap(pathValue)
         if nil != err {
                 return nil, err
         }
@@ -1004,7 +1025,11 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
         if !ok {
                 return nil, fmt.Errorf("parse data failed")
         }
-
+        //获取公共参数
+        commonParamArr, ok := pathItemMap["parameters"].([]interface{})
+        if(!ok){
+                util.CLIDebug("No common parameters")
+        }
         methodValue, err := getOperationObject(resultMap, pathItemMap, apiDef)
         if nil != err {
                 return nil, err
@@ -1015,7 +1040,19 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
         /* there can be no parameters */
         paramArr, ok := methodValue["parameters"].([]interface{})
         if !ok {
+                if(commonParamArr != nil){
+                      return commonParamArr,nil
+                }
                 return nil, nil
+        }
+
+        if commonParamArr!=nil {
+                //公共参数存在
+                if(commonParamArr != nil){
+                        for _, comPara := range commonParamArr{
+                                paramArr = append(paramArr, comPara)
+                        }
+                }
         }
 
         return paramArr, nil
