@@ -942,20 +942,17 @@ func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
 
 func getMethodFromMap(tmpMap map[string]interface{}) (string, error) {
         for k := range tmpMap {
-                if(strings.ToLower(k) == strings.ToLower(METHOD_DELETE)){
-                        return METHOD_DELETE,nil
-                }
-                if(strings.ToLower(k) == strings.ToLower(METHOD_GET)){
-                        return METHOD_GET,nil
-                }
-                if(strings.ToLower(k) == strings.ToLower(METHOD_POST)){
-                        return METHOD_POST,nil
-                }
-                if(strings.ToLower(k) == strings.ToLower(METHOD_PUT)){
-                        return METHOD_PUT,nil
-                }
-                if(strings.ToLower(k) == strings.ToLower(METHOD_PATCH)){
-                        return METHOD_PATCH,nil
+                switch strings.ToUpper(k) {
+                case METHOD_DELETE:
+                        return k,nil
+                case METHOD_GET:
+                        return k,nil
+                case METHOD_POST:
+                        return k,nil
+                case METHOD_PUT:
+                        return k,nil
+                case METHOD_PATCH:
+                        return k,nil
                 }
         }
         return "", fmt.Errorf("incorrect data returned")
