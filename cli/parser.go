@@ -1045,10 +1045,8 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
 
         if commonParamArr!=nil {
                 //公共参数存在
-                if(commonParamArr != nil){
-                        for _, comPara := range commonParamArr{
-                                paramArr = append(paramArr, comPara)
-                        }
+                for _, comPara := range commonParamArr{
+                        paramArr = append(paramArr, comPara)
                 }
         }
 
