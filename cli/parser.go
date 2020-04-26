@@ -1063,10 +1063,14 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
         }
         return paramArr, nil
 }
-
+//合并公共参数和接口参数
+//取出公共参数的name 如果有则遍历接口参数通过name判断是否存在
+//如果没有name 则看是否有$ref 如果有则通过$ref 判断
+//如果都没有直接报错 参数不正确
 func mergeCommonParameters(commonParamArr, paramArr []interface{}) ([]interface{},error){
         for _, comPara := range commonParamArr {
                 duplicate :=false
+                var err error
                 comParaMap,ok :=comPara.(map[string]interface{})
                 if(!ok){
                         return nil, fmt.Errorf("common parameters is not correct")
@@ -1074,21 +1078,19 @@ func mergeCommonParameters(commonParamArr, paramArr []interface{}) ([]interface{
                 comName, ok := comParaMap[TAG_NAME].(string)
                 if(!ok){
                         //name不存在
-                        return nil, fmt.Errorf("common parameters is not correct")
-                }
-                for _, methodPara := range paramArr {
-                        paraMap,ok :=methodPara.(map[string]interface{})
-                        if !ok{
-                                return nil, fmt.Errorf("parameters is not correct")
+                        comRefName, ok := comParaMap[TAG_REF].(string)
+                        if (ok){
+                               //是ref引用的参数
+                                duplicate,err=checkParamExists(TAG_REF,comRefName,paramArr)
+                                if(err != nil){
+                                   return nil,err
+                                }
+                        }else{
+                                return nil, fmt.Errorf("common parameters is not correct")
                         }
-                        name, ok := paraMap[TAG_NAME].(string)
-                        if !ok{
-                                return nil, fmt.Errorf("parameters is not correct")
-                        }
-                        if name == comName {
-                                duplicate = true
-                                break
-                        }
+
+                }else{
+                        duplicate,err=checkParamExists(TAG_NAME,comName,paramArr)
                 }
                 if !duplicate{
                         paramArr = append(paramArr, comPara)
@@ -1097,6 +1099,22 @@ func mergeCommonParameters(commonParamArr, paramArr []interface{}) ([]interface{
         return paramArr,nil
 }
 
+func checkParamExists(key string,value string,paramArr []interface{}) (bool,error){
+        for _, methodPara := range paramArr {
+                paraMap,ok :=methodPara.(map[string]interface{})
+                if !ok{
+                        return false, fmt.Errorf("parameters is not correct")
+                }
+                v1, ok := paraMap[key].(string)
+                if !ok{
+                        return false, fmt.Errorf("parameters is not correct")
+                }
+                if value == v1 {
+                        return true,nil
+                }
+        }
+        return false,nil
+}
 
 func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
         var apiDef meta.ApiDefinition
