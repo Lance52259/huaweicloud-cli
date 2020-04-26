@@ -109,9 +109,12 @@ const (
 )
 
 const (
-        METHOD_GET    = "GET"
-        METHOD_POST   = "POST"
-        METHOD_PUT    = "PUT"
-        METHOD_PATCH  = "PATCH"
-        METHOD_DELETE = "DELETE"
+        METHOD_GET     = "GET"
+        METHOD_POST    = "POST"
+        METHOD_PUT     = "PUT"
+        METHOD_PATCH   = "PATCH"
+        METHOD_DELETE  = "DELETE"
+        METHOD_HEAD    = "HEAD"
+        METHOD_OPTIONS = "OPTIONS"
+        METHOD_TRACE   = "TRACE"
 )

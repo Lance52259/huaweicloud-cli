@@ -953,6 +953,12 @@ func getMethodFromMap(tmpMap map[string]interface{}) (string, error) {
                         return k, nil
                 case METHOD_PATCH:
                         return k, nil
+                case METHOD_HEAD:
+                        return k, nil
+                case METHOD_OPTIONS:
+                        return k, nil
+                case METHOD_TRACE:
+                        return k, nil
                 }
         }
         //来到这里  情况可能为$ref=#/definitions/POST
