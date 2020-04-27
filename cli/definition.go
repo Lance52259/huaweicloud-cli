@@ -103,6 +103,18 @@ const (
         TAG_REQUIRED             = "required"
         TAG_ONEOF                = "oneOf"
         TAG_ALLOF                = "allOf"
+        TAG_NAME                 = "name"
         REF_PREFIX               = "#/"
         REF_SEPARATOR            = "/"
+)
+
+const (
+        METHOD_GET     = "GET"
+        METHOD_POST    = "POST"
+        METHOD_PUT     = "PUT"
+        METHOD_PATCH   = "PATCH"
+        METHOD_DELETE  = "DELETE"
+        METHOD_HEAD    = "HEAD"
+        METHOD_OPTIONS = "OPTIONS"
+        METHOD_TRACE   = "TRACE"
 )

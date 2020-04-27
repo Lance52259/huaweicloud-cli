@@ -343,3 +343,203 @@ func TestSetSingleLevelParamValue(t *testing.T) {
 		ParamType: "array<string>", Usage: "this is job_type description"}}
 	assert.Equal(t, expect, outParamsArr)
 }
+
+
+
+func TestGetParamtersV2(t *testing.T) {
+	resultMap := make(map[string]interface{})
+	pathMap := make(map[string]interface{})
+	resultMap[TAG_PATHS] = pathMap
+	resultMap["version"] = "2.0.1"
+	pathValue := make(map[string]interface{})
+	pathMap["/v2.1/{project_id}/servers/{server_id}/action"] = pathValue
+
+	comParamArr := make([]interface{}, 2)
+	pathValue[TAG_PARAMETERS] = comParamArr
+	paramMap := make(map[string]interface{})
+	paramMap[TAG_DESCRIPTION] = "项目ID"
+	paramMap[TAG_IN] = "path"
+	paramMap["name"] = "project_id"
+	paramMap[TAG_REQUIRED] = true
+	paramMap[TAG_TYPE]="string"
+	comParamArr[0] = paramMap
+
+	paramMap = make(map[string]interface{})
+	paramMap[TAG_DESCRIPTION] = "弹性云服务器ID"
+	paramMap[TAG_IN] = "path"
+	paramMap["name"] = "server_id"
+	paramMap[TAG_REQUIRED] = true
+	paramMap[TAG_TYPE]="string"
+	comParamArr[1] = paramMap
+
+	methodValue := make(map[string]interface{})
+	pathValue["POST"] = methodValue
+
+	paramArr := make([]interface{}, 2)
+	methodValue[TAG_PARAMETERS] = paramArr
+
+	paramMap = make(map[string]interface{})
+	paramMap[TAG_DESCRIPTION] = "用户Token"
+	paramMap[TAG_IN] = "header"
+	paramMap["name"] = "X-Auth-Token"
+	paramMap[TAG_REQUIRED] = true
+	paramMap[TAG_TYPE]="string"
+	paramArr[0] = paramMap
+
+	paramMap = make(map[string]interface{})
+	paramMap[TAG_DESCRIPTION] = "This is a auto create Body Object"
+	paramMap[TAG_IN] = "body"
+	paramMap["name"] = "NovaAddSecurityGroupReq"
+	paramMap[TAG_REQUIRED] = true
+	schemaMap := make(map[string]interface{})
+	schemaMap[TAG_REF] = "#/definitions/NovaAddSecurityGroupReq"
+	paramMap[TAG_SCHEMA]=schemaMap
+	paramArr[1] = paramMap
+
+	definitionsMap := make(map[string]interface{})
+	resultMap["definitions"] = definitionsMap
+	NovaAddSecurityGroupReq := make(map[string]interface{})
+	definitionsMap["NovaAddSecurityGroupReq"] = NovaAddSecurityGroupReq
+	propertiesMap := make(map[string]interface{})
+	NovaAddSecurityGroupReq[TAG_PROPERTIES]=propertiesMap
+	paramMap = make(map[string]interface{})
+	paramMap[TAG_DESCRIPTION] = "安全组名称"
+	paramMap["name"] = "project_id"
+	paramMap[TAG_TYPE] = "string"
+	propertiesMap["name"] = paramMap
+
+	jsonByte, _ := json.Marshal(resultMap)
+	util.PrintPrettyJson(string(jsonByte))
+
+	apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
+	assert.Nil(t, err)
+	assert.NotNil(t, apiDefinition)
+	assert.Equal(t, 4,len(apiDefinition.Params))
+
+	jsonByte, _ = json.Marshal(apiDefinition)
+	util.PrintPrettyJson(string(jsonByte))
+}
+
+func TestGetParamtersNoParaV2(t *testing.T) {
+	resultMap := make(map[string]interface{})
+	pathMap := make(map[string]interface{})
+	resultMap[TAG_PATHS] = pathMap
+	resultMap["version"] = "2.0.1"
+	pathValue := make(map[string]interface{})
+	pathMap["/v2.1/{project_id}/servers/{server_id}/action"] = pathValue
+
+	comParamArr := make([]interface{}, 2)
+	pathValue[TAG_PARAMETERS] = comParamArr
+	paramMap := make(map[string]interface{})
+	paramMap[TAG_DESCRIPTION] = "项目ID"
+	paramMap[TAG_IN] = "path"
+	paramMap["name"] = "project_id"
+	paramMap[TAG_REQUIRED] = true
+	paramMap[TAG_TYPE]="string"
+	comParamArr[0] = paramMap
+
+	paramMap = make(map[string]interface{})
+	paramMap[TAG_DESCRIPTION] = "弹性云服务器ID"
+	paramMap[TAG_IN] = "path"
+	paramMap["name"] = "server_id"
+	paramMap[TAG_REQUIRED] = true
+	paramMap[TAG_TYPE]="string"
+	comParamArr[1] = paramMap
+
+	methodValue := make(map[string]interface{})
+	pathValue["POST"] = methodValue
+
+	jsonByte, _ := json.Marshal(resultMap)
+	util.PrintPrettyJson(string(jsonByte))
+
+	apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
+	assert.Nil(t, err)
+	assert.NotNil(t, apiDefinition)
+	assert.Equal(t, 2,len(apiDefinition.Params))
+
+	jsonByte, _ = json.Marshal(apiDefinition)
+	util.PrintPrettyJson(string(jsonByte))
+}
+
+func TestGetParamtersDuplicateV2(t *testing.T) {
+	resultMap := make(map[string]interface{})
+	pathMap := make(map[string]interface{})
+	resultMap[TAG_PATHS] = pathMap
+	resultMap["version"] = "2.0.1"
+	pathValue := make(map[string]interface{})
+	pathMap["/v2.1/{project_id}/servers/{server_id}/action"] = pathValue
+
+	comParamArr := make([]interface{}, 3)
+	pathValue[TAG_PARAMETERS] = comParamArr
+	paramMap := make(map[string]interface{})
+	paramMap[TAG_DESCRIPTION] = "项目ID"
+	paramMap[TAG_IN] = "path"
+	paramMap["name"] = "project_id"
+	paramMap[TAG_REQUIRED] = true
+	paramMap[TAG_TYPE]="string"
+	comParamArr[0] = paramMap
+
+	paramMap = make(map[string]interface{})
+	paramMap[TAG_DESCRIPTION] = "弹性云服务器ID"
+	paramMap[TAG_IN] = "path"
+	paramMap["name"] = "server_id"
+	paramMap[TAG_REQUIRED] = true
+	paramMap[TAG_TYPE]="string"
+	comParamArr[1] = paramMap
+
+	//重复参数
+	paramMap = make(map[string]interface{})
+	paramMap[TAG_DESCRIPTION] = "用户Token"
+	paramMap[TAG_IN] = "header"
+	paramMap["name"] = "X-Auth-Token"
+	paramMap[TAG_REQUIRED] = true
+	paramMap[TAG_TYPE]="string"
+	comParamArr[2] = paramMap
+
+	methodValue := make(map[string]interface{})
+	pathValue["POST"] = methodValue
+
+	paramArr := make([]interface{}, 2)
+	methodValue[TAG_PARAMETERS] = paramArr
+
+	paramMap = make(map[string]interface{})
+	paramMap[TAG_DESCRIPTION] = "用户Token"
+	paramMap[TAG_IN] = "header"
+	paramMap["name"] = "X-Auth-Token"
+	paramMap[TAG_REQUIRED] = true
+	paramMap[TAG_TYPE]="string"
+	paramArr[0] = paramMap
+
+	paramMap = make(map[string]interface{})
+	paramMap[TAG_DESCRIPTION] = "This is a auto create Body Object"
+	paramMap[TAG_IN] = "body"
+	paramMap["name"] = "NovaAddSecurityGroupReq"
+	paramMap[TAG_REQUIRED] = true
+	schemaMap := make(map[string]interface{})
+	schemaMap[TAG_REF] = "#/definitions/NovaAddSecurityGroupReq"
+	paramMap[TAG_SCHEMA]=schemaMap
+	paramArr[1] = paramMap
+
+	definitionsMap := make(map[string]interface{})
+	resultMap["definitions"] = definitionsMap
+	NovaAddSecurityGroupReq := make(map[string]interface{})
+	definitionsMap["NovaAddSecurityGroupReq"] = NovaAddSecurityGroupReq
+	propertiesMap := make(map[string]interface{})
+	NovaAddSecurityGroupReq[TAG_PROPERTIES]=propertiesMap
+	paramMap = make(map[string]interface{})
+	paramMap[TAG_DESCRIPTION] = "安全组名称"
+	paramMap["name"] = "project_id"
+	paramMap[TAG_TYPE] = "string"
+	propertiesMap["name"] = paramMap
+
+	jsonByte, _ := json.Marshal(resultMap)
+	util.PrintPrettyJson(string(jsonByte))
+
+	apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
+	assert.Nil(t, err)
+	assert.NotNil(t, apiDefinition)
+	assert.Equal(t, 4,len(apiDefinition.Params))
+
+	jsonByte, _ = json.Marshal(apiDefinition)
+	util.PrintPrettyJson(string(jsonByte))
+}

@@ -48,7 +48,11 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
         if !ok {
                 return nil, fmt.Errorf("parse data failed")
         }
-
+        //获取公共参数
+        commonParamArr, ok := pathMap[TAG_PARAMETERS].([]interface{})
+        if(!ok){
+                util.CLIDebug("No common parameters")
+        }
         method, err := getOperationObject(resultMap, pathMap, apiDef)
         if nil != err {
                 return nil, err
@@ -59,8 +63,17 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
         /* 首先从 parameters 数组中拿到非body参数 */
         paramsArr, ok := method[TAG_PARAMETERS].([]interface{})
         if !ok {
-                paramsArr = make([]interface{},1)
-                util.CLIDebug("no parameters tag in result")
+                paramsArr = commonParamArr
+                util.CLIDebug("no method parameters tag in result")
+        }else{
+                if(commonParamArr != nil){
+                        //公共参数存在
+                        paramsArr,err = mergeCommonParameters(commonParamArr,paramsArr)
+                        if(err != nil){
+                                return nil, err
+                        }
+                }
+
         }
         /* 然后从requestBody里拿body参数 */
         bodyMap := getBodyParameterV3(method)
