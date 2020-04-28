@@ -565,7 +565,6 @@ func checkRequiredParam(inputParams []string) error {
             inputParam := inputParams[jj]
             paramKey, _ := getParamDetail(inputParam)
             aliasParamKey := replaceDigits(paramKey)
-            //paths.{*}.{*}.operationId
             requireAlias := requireParam.Alias
             if(strings.Contains(requireAlias,config.ParamObject)){
                 if(util.IsParameterMatchAlias(aliasParamKey,requireAlias)){
