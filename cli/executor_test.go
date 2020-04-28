@@ -179,7 +179,8 @@ func TestCheckRequiredParam(t *testing.T) {
         assert.Nil(t, err)
         inputParams = getCommandParams(serviceCmd)
         err = checkRequiredParam(inputParams)
-        assert.Equal(t, "require offset", err.Error())
+	/* beta环境最新ecs ListServersDetails api中offset为非必选参数 */
+	assert.Nil(t, err)
 
         serviceCmd = []string{
                 "hcloud",
