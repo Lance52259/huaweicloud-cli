@@ -646,6 +646,8 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
         templateBody["body"] = bodyMap
     } else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
         templateBody["body"] = transformMap(bodyMap)
+    } else if bodyMap, ok := apiDefinition.Request.Body.([]interface{}); ok {
+	templateBody["body"] = bodyMap
     }
 
     return templateBody, err
@@ -680,7 +682,7 @@ func resumeDigits(srcString string, templateString string) (dstString string) {
 
     /* 没有数字，说明没有数组，不用处理 */
     if 1 == len(srcKeys) {
-        dstString = templateString
+		dstString = srcString
         return
     }
 
@@ -863,7 +865,7 @@ func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
     return true
 }
 
-func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []string) bool {
+func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}) bool {
 
     if 0 == paramStruct.MinItems || 0 == paramStruct.MaxItems {
         return true
@@ -878,7 +880,7 @@ func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []string) bool {
     return true
 }
 
-func checkAndSetParamValue(upItem map[string]interface{}, paramKey, paramValue string, innerParam meta.InnerParam) error {
+func checkAndSetParamValue(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
 
     switch innerParam.ParamType {
     case string(STRING), string(FILE):
@@ -900,12 +902,17 @@ func checkAndSetParamValue(upItem map[string]interface{}, paramKey, paramValue s
 
         upItem[paramKey] = paramValue
 	case string(ARRAY), string(ARRAY_STRING), string(ARRAY_INTERGER), string(ARRAY_OBJECT):
-        values := strings.Split(paramValue, ",")
-        if !IsArrayValueValid(&innerParam, values) {
-            return fmt.Errorf("invalid array value, paramKey %s param value %s", paramKey, values)
+	if !IsArrayValueValid(&innerParam, upItem[paramKey].([]interface{})) {
+		return fmt.Errorf("invalid array value, paramKey %s param value %s", paramKey, paramValue)
         }
 
-        upItem[paramKey] = values
+	if index == 1 {
+		tmpInterface := make([]interface{}, 1)
+		tmpInterface[0] = paramValue
+		upItem[paramKey] = tmpInterface
+	} else {
+		(upItem[paramKey].([]interface{}))[index-1] = paramValue
+	}
     case string(OBJECT):
         upItem[paramKey] = getObjectParamValue(paramValue)
     default:
@@ -915,10 +922,32 @@ func checkAndSetParamValue(upItem map[string]interface{}, paramKey, paramValue s
     return nil
 }
 
+func getKeyFromKeys(keys []string) string {
+	tempKey := keys[len(keys)-1]
+	if util.IsDigits(tempKey) {
+		tempKey = keys[len(keys)-2]
+	}
+	return tempKey
+}
+
+func getAndCheckArrayIdx(key string) (int, error) {
+	arrayIdx, err := strconv.Atoi(key)
+	if nil != err {
+		return arrayIdx, fmt.Errorf("param format error")
+	}
+
+	if 0 == arrayIdx {
+		return arrayIdx, fmt.Errorf("param can not be 0")
+	}
+
+	return arrayIdx, nil
+}
+
 /* set body value by input param */
 func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta.InnerParam) (err error) {
 
     var item, upItem interface{}
+    var index int
     paramKey, paramValue := getParamDetail(param)
     keys := strings.Split(paramKey, config.Separator)
     if nil == bodyMap {
@@ -943,13 +972,9 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
             return fmt.Errorf("param %s is not array", param)
         }
         arrayLen := len(itemSlice)
-        arrayIdx, err := strconv.Atoi(keys[i])
-        if nil != err {
-            return fmt.Errorf("param %s format error ", param)
-        }
-
-        if 0 == arrayIdx {
-            return fmt.Errorf("param %s can not be 0 ", param)
+	arrayIdx, err := getAndCheckArrayIdx(keys[i])
+	if nil != err {
+		return fmt.Errorf(err.Error(), param)
         }
 
         if arrayIdx <= arrayLen {
@@ -974,9 +999,9 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
                 return fmt.Errorf("Unrecognized body struct")
             }
         }
+	index = arrayIdx
     }
-
-    return checkAndSetParamValue(upItem.(map[string]interface{}), keys[len(keys)-1], paramValue, innerParam)
+	return checkAndSetParamValue(upItem.(map[string]interface{}), index, getKeyFromKeys(keys), paramValue, innerParam)
 }
 
 func getInnerParam(param string) (meta.InnerParam, error) {
