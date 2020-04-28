@@ -990,7 +990,6 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
                 //最后删除空字符串对应的对象
                 delete(upItem.(map[string]interface{}),"")
             }
-
             continue
         }
 
@@ -1021,9 +1020,6 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
                 upItem.(map[string]interface{})[keys[i-1]] = itemSlice
                 item = itemSlice[arrayIdx-1]
             } else {
-                if util.IsDebug() {
-                    fmt.Println(bodyMap)
-                }
                 return fmt.Errorf("Unrecognized body struct")
             }
         }
