@@ -242,7 +242,7 @@ func TestResumeDigits(t *testing.T) {
 
         srcParam = "alias"
         dstParam = resumeDigits(srcParam, "paramName")
-        assert.Equal(t, "paramName", dstParam)
+	assert.Equal(t, srcParam, dstParam)
 }
 
 func TestAnonymousProfile(t *testing.T) {
