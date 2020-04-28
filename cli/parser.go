@@ -705,6 +705,17 @@ func setArrayParamValue(tmpValue interface{}, value interface{}) (interface{}, e
         return value, nil
 }
 
+func setItemBody(paramMap map[string]interface{}, key string, value interface{}) interface{} {
+	/* 这里使用value为string类型来判断是否最后倒数第二层 */
+	if str, ok := value.(string); ok && key == TAG_ITEMS && paramMap["type"].(string) == string(ARRAY) {
+		tmpValue := make([]interface{}, 1)
+		value = tmpValue
+		tmpValue[0] = str
+	}
+
+	return value
+}
+
 func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
         isHasNextParam := false
         setItemType(paramMap, &inParam)
@@ -714,7 +725,8 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
                         value, err = setBodyParams(tmp, isRequired, inParam, outParamArr)
                         if nil != err {
                                 return nil, err
-                        }
+			}
+			value = setItemBody(paramMap, key, value)
                         isHasNextParam = true
                 } else if tmp, ok := paramMap[key].([]interface{}); ok && (key == TAG_ALLOF || key == TAG_ONEOF) {
                         for index := 0; index < len(tmp); index++ {
