@@ -432,7 +432,8 @@ func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, 
 }
 
 func checkConfigureInput(multiLevelCmd []string) bool {
-    if len(multiLevelCmd) < 3 {
+    if len(multiLevelCmd) < 3 { // hcloud configure
+        fmt.Println("operation must input")
         return false
     }
 
@@ -442,7 +443,7 @@ func checkConfigureInput(multiLevelCmd []string) bool {
     }
 
     if !util.IsContainParam(operation, config.ConfigureCmd) {
-        fmt.Println("invalid operation ", operation)
+        fmt.Printf("%s is not a invalid operation\n", operation)
         return false
     }
 
