@@ -443,7 +443,7 @@ func checkConfigureInput(multiLevelCmd []string) bool {
     }
 
     if !util.IsContainParam(operation, config.ConfigureCmd) {
-        fmt.Printf("%s is not a invalid operation\n", operation)
+        fmt.Println("invalid operation ", operation)
         return false
     }
 

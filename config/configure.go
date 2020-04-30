@@ -71,6 +71,9 @@ func (conf *Configuration) deleteProfile(profileName string) {
 }
 
 func (conf *Configuration) listProfiles(mode string) {
+
+        fmt.Println("language       : ", conf.Language)
+        fmt.Println("currentProfile : ", conf.CurrentProfile)
         for index := 0; index < len(conf.Profiles); index++ {
                 profile := conf.Profiles[index]
                 fmt.Println("----------------------------------------------------------")
