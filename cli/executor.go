@@ -814,7 +814,7 @@ func getCurrentProfile(options []string) (config.Profile, error) {
     return config.LoadCurrentProfile()
 }
 
-func getObjectParamValue(srcValue string) map[string]string {
+func __getObjectParamValue(srcValue string) map[string]string {
     var valueMap = make(map[string]string)
 
     items := strings.Split(srcValue, ",")
@@ -931,12 +931,7 @@ func checkAndSetParamValue(upItem map[string]interface{}, index int, paramKey, p
             (upItem[paramKey].([]interface{}))[index-1] = paramValue
         }
     case string(OBJECT):
-        vmap := getObjectParamValue(paramValue)
-        if len(vmap)==0{
-            upItem[paramKey]=paramValue
-        }else{
-            upItem[paramKey] = vmap
-        }
+        upItem[paramKey]=paramValue
     default:
         return fmt.Errorf("unknown param type %s, param : %s", innerParam.ParamType, paramKey)
     }
@@ -1025,7 +1020,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
             if nil == item {
                 //如果是自定义名字的对象 先通过空字符串获取到对象
                 newItem := upItem.(map[string]interface{})[""]
-                var item = util.DeepCopyObjItems(newItem)
+                item = util.DeepCopyObjItems(newItem)
                 if(item == nil){
                     return fmt.Errorf("setParam failed:%s", param)
                 }
