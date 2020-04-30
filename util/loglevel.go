@@ -63,6 +63,10 @@ func SetCliAbsPath() () {
         }
         arr := strings.Split(cmd, string(os.PathSeparator))
         cliName := arr[len(arr)-1]
+        CLIDebug(fmt.Sprintf("cliname=%s", cliName))
+        if !strings.HasSuffix(cliName,".exe") {
+              cliName=cliName+".exe"
+        }
         CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
         //在cliHome下 查找文件是否存在
         _, err = os.Stat(CliFileAbsPath)
