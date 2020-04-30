@@ -443,7 +443,7 @@ func checkConfigureInput(multiLevelCmd []string) bool {
     }
 
     if !util.IsContainParam(operation, config.ConfigureCmd) {
-        fmt.Printf("%s is not a invalid operation\n", operation)
+        fmt.Println("invalid operation ", operation)
         return false
     }
 
@@ -965,6 +965,46 @@ func getAndCheckArrayIdx(key string) (int, error) {
     return arrayIdx, nil
 }
 
+//遇到数值时 构造数组对象处理
+func handleArrayWhenSetParam(item, upItem *interface{},keys []string,idx int)(arrayIndex int,err error){
+    /* encounter digit means current item is array */
+    param :=keys[0]
+    for i := 1; i <= idx; i++ {
+        param += config.Separator+keys[i]
+    }
+    itemSlice, ok := (*item).([]interface{})
+    if !ok {
+        return 0,fmt.Errorf("param %s is not array", param)
+    }
+    arrayLen := len(itemSlice)
+    arrayIdx, err := getAndCheckArrayIdx(keys[idx])
+    if nil != err {
+        return 0,fmt.Errorf(err.Error(), param)
+    }
+
+    if arrayIdx <= arrayLen {
+        /* array has been build */
+        *item = itemSlice[arrayIdx-1]
+    } else {
+        if (arrayIdx - arrayLen) > 1 {
+            /* can not skip index */
+            return 0,fmt.Errorf("param index is not continuous %s", param)
+        }
+
+        /* build new array */
+        var newItem = util.DeepCopyObjItems(itemSlice[0])
+        if _, ok := (*upItem).(map[string]interface{}); ok {
+            itemSlice = append(itemSlice, newItem)
+            (*upItem).(map[string]interface{})[keys[idx-1]] = itemSlice
+            *item = itemSlice[arrayIdx-1]
+        } else {
+            return 0,fmt.Errorf("Unrecognized body struct")
+        }
+    }
+    return  arrayIdx,nil
+}
+
+
 /* set body value by input param */
 func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta.InnerParam) (err error) {
 
@@ -984,46 +1024,20 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
             item = item.(map[string]interface{})[keys[i]]
             if nil == item {
                 //如果是自定义名字的对象 先通过空字符串获取到对象
-                item = upItem.(map[string]interface{})[""]
+                newItem := upItem.(map[string]interface{})[""]
+                var item = util.DeepCopyObjItems(newItem)
+                if(item == nil){
+                    return fmt.Errorf("setParam failed:%s", param)
+                }
                 //然后将对应的 自定义名字设置上
                 upItem.(map[string]interface{})[keys[i]]=item
-                //最后删除空字符串对应的对象
-                delete(upItem.(map[string]interface{}),"")
             }
             continue
         }
-
-        /* encounter digit means current item is array */
-        itemSlice, ok := item.([]interface{})
-        if !ok {
-            return fmt.Errorf("param %s is not array", param)
+        index,err =handleArrayWhenSetParam(&item,&upItem,keys,i)
+        if(err !=nil){
+            return err
         }
-        arrayLen := len(itemSlice)
-        arrayIdx, err := getAndCheckArrayIdx(keys[i])
-        if nil != err {
-            return fmt.Errorf(err.Error(), param)
-        }
-
-        if arrayIdx <= arrayLen {
-            /* array has been build */
-            item = itemSlice[arrayIdx-1]
-        } else {
-            if (arrayIdx - arrayLen) > 1 {
-                /* can not skip index */
-                return fmt.Errorf("param index is not continuous %s", param)
-            }
-
-            /* build new array */
-            var newItem = util.DeepCopyObjItems(itemSlice[0])
-            if _, ok := upItem.(map[string]interface{}); ok {
-                itemSlice = append(itemSlice, newItem)
-                upItem.(map[string]interface{})[keys[i-1]] = itemSlice
-                item = itemSlice[arrayIdx-1]
-            } else {
-                return fmt.Errorf("Unrecognized body struct")
-            }
-        }
-        index = arrayIdx
     }
     return checkAndSetParamValue(upItem.(map[string]interface{}), index, getKeyFromKeys(keys), paramValue, innerParam)
 }
@@ -1044,9 +1058,10 @@ func getInnerParam(param string) (meta.InnerParam, error) {
             if(util.IsParameterMatchAlias(paramName,addBodyPrefix(innerParam.ParamName))){
                 return innerParam, nil
             }
-        }
-        if paramName == addBodyPrefix(innerParam.ParamName) {
-            return innerParam, nil
+        }else{
+            if paramName == addBodyPrefix(innerParam.ParamName) {
+                return innerParam, nil
+            }
         }
     }
 
