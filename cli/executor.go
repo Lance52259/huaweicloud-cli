@@ -62,12 +62,12 @@ func getProductTemplate(service string, operation string) (*meta.ApiDefinition, 
 }
 
 func getProductCustom(fileName string) (*meta.ApiDefinition, error) {
-	var apiDef meta.ApiDefinition
+    var apiDef meta.ApiDefinition
 
-	serverData, err := ioutil.ReadFile(meta.GetCustomMetaPath() + fileName)
-	if err != nil {
-		return nil, err
-	}
+    serverData, err := ioutil.ReadFile(meta.GetCustomMetaPath() + fileName)
+    if err != nil {
+        return nil, err
+    }
 
     if err := yaml.Unmarshal(serverData, &apiDef); err != nil {
         panic("Bad yaml: " + err.Error())
@@ -150,9 +150,9 @@ func getParamDetail(param string) (paramKey, paramValue string) {
 
     if isParam(param) {
 
-    	if isNoValueParam(param) {
-			return param[2:], ""
-		}
+        if isNoValueParam(param) {
+            return param[2:], ""
+        }
 
         idx := strings.Index(param, "=")
         if (idx > 2) && (idx < len(param)-1) {
@@ -177,53 +177,53 @@ func getItemValueByName(inputs []string, target string) string {
 }
 
 func isServiceValid(service string) (valid bool,standardService string) {
-	services, isLocalCache, err := getAllService()
-	if nil != err {
-		return false,service
-	}
+    services, isLocalCache, err := getAllService()
+    if nil != err {
+        return false,service
+    }
     valid,standardService =util.IsContainParamIgnoreCase(service, services)
-	if valid {
-		return true,standardService
-	}
+    if valid {
+        return true,standardService
+    }
 
-	if !isLocalCache {
-		return false,service
-	}
+    if !isLocalCache {
+        return false,service
+    }
 
-	remoteServices, err := getServicesFromRemote()
-	if nil != err {
-		return false,service
-	}
-	fileName := meta.GetMetadataPath() + meta.ServiceListFile
-	writeLocalCache(fileName, meta.FC_HELP, remoteServices)
+    remoteServices, err := getServicesFromRemote()
+    if nil != err {
+        return false,service
+    }
+    fileName := meta.GetMetadataPath() + meta.ServiceListFile
+    writeLocalCache(fileName, meta.FC_HELP, remoteServices)
 
-	return util.IsContainParamIgnoreCase(service, remoteServices)
+    return util.IsContainParamIgnoreCase(service, remoteServices)
 }
 
 func isOperationValid(service string, operation string) (valid bool,standardOperation string) {
-	operations, isLocalCache, err := getServiceOperations(service)
-	if nil != err {
-		return false,operation
-	}
+    operations, isLocalCache, err := getServiceOperations(service)
+    if nil != err {
+        return false,operation
+    }
     contain,standardOperation := util.IsContainParamIgnoreCase(operation, operations)
     if contain {
-		return true,standardOperation
-	}
+        return true,standardOperation
+    }
 
-	if !isLocalCache {
-		return false,operation
-	}
+    if !isLocalCache {
+        return false,operation
+    }
 
-	remoteOperations, err := getOperationsFromRemote(service)
-	if nil != err {
-		return false,operation
-	}
-	fileName := meta.GetFullFileName(service, meta.ApiListFile)
-	servicePath := meta.GetServicePath(service)
-	util.MakeDirIfNotExist(servicePath)
-	writeLocalCache(fileName, meta.FC_HELP, remoteOperations)
+    remoteOperations, err := getOperationsFromRemote(service)
+    if nil != err {
+        return false,operation
+    }
+    fileName := meta.GetFullFileName(service, meta.ApiListFile)
+    servicePath := meta.GetServicePath(service)
+    util.MakeDirIfNotExist(servicePath)
+    writeLocalCache(fileName, meta.FC_HELP, remoteOperations)
 
-	return util.IsContainParamIgnoreCase(operation, remoteOperations)
+    return util.IsContainParamIgnoreCase(operation, remoteOperations)
 }
 
 func checkServiceAndOperation(commandStr []string) error {
@@ -233,7 +233,7 @@ func checkServiceAndOperation(commandStr []string) error {
         return fmt.Errorf("please input service name")
     }
     valid,standardService := isServiceValid(service)
-	if !valid {
+    if !valid {
         return fmt.Errorf("service is invalid")
     }
     commandStr[1] = standardService
@@ -251,16 +251,16 @@ func checkServiceAndOperation(commandStr []string) error {
     operation := commandStr[2]
     if isParam(operation) && !isHelpParam(operation) {
         return fmt.Errorf("please input operation name")
-	}
+    }
 
-	if isHelpParam(operation) {
-		return nil
-	}
+    if isHelpParam(operation) {
+        return nil
+    }
     operationValid,standardOperation := isOperationValid(standardService, operation)
-	if !operationValid {
-		AssociationService(standardService, operation)
-		return fmt.Errorf("")
-	}
+    if !operationValid {
+        AssociationService(standardService, operation)
+        return fmt.Errorf("")
+    }
     commandStr[2] = standardOperation
     return nil
 }
@@ -286,10 +286,10 @@ func obsSaveFile(response *http.Response, cliContext *Context) {
 }
 
 func initIamOperation(command *Command) {
-	operations := []string{"KeystoneCreateUserTokenByPassword", "KeystoneCreateAgencyToken", "KeystoneCreateUserTokenByPasswordAndMFA"}
-	if util.IsContainParam(command.operation, operations) {
-		command.HandleAfterRequest = iamPrintToken
-	}
+    operations := []string{"KeystoneCreateUserTokenByPassword", "KeystoneCreateAgencyToken", "KeystoneCreateUserTokenByPasswordAndMFA"}
+    if util.IsContainParam(command.operation, operations) {
+        command.HandleAfterRequest = iamPrintToken
+    }
 }
 
 
@@ -453,9 +453,9 @@ func checkConfigureInput(multiLevelCmd []string) bool {
 func doConfigureCmd(multiLevelCmd []string) {
 
     if !checkConfigureInput(multiLevelCmd){
-		config.ConfigureHelp()
-		return
-	}
+        config.ConfigureHelp()
+        return
+    }
 
     operation := multiLevelCmd[2]
     if IsHelp(multiLevelCmd) {
@@ -566,9 +566,17 @@ func checkRequiredParam(inputParams []string) error {
             inputParam := inputParams[jj]
             paramKey, _ := getParamDetail(inputParam)
             aliasParamKey := replaceDigits(paramKey)
-            if aliasParamKey == requireParam.Alias {
-                isMissRequire = false
-                break
+            requireAlias := requireParam.Alias
+            if(strings.Contains(requireAlias,config.ParamObject)){
+                if(util.IsParameterMatchAlias(aliasParamKey,requireAlias)){
+                    isMissRequire = false
+                    break
+                }
+            }else{
+                if aliasParamKey == requireAlias {
+                    isMissRequire = false
+                    break
+                }
             }
         }
 
@@ -648,7 +656,7 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
     } else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
         templateBody["body"] = transformMap(bodyMap)
     } else if bodyMap, ok := apiDefinition.Request.Body.([]interface{}); ok {
-	templateBody["body"] = bodyMap
+        templateBody["body"] = bodyMap
     }
 
     return templateBody, err
@@ -662,7 +670,7 @@ func replaceDigits(srcString string) (dstString string) {
     keys := strings.Split(srcString, config.Separator)
     for index := 0; index < len(keys); index++ {
         if util.IsDigits(keys[index]) {
-			dstString += config.Separator + config.ParamArray
+            dstString += config.Separator + config.ParamArray
         } else {
             dstString += config.Separator + keys[index]
         }
@@ -683,7 +691,7 @@ func resumeDigits(srcString string, templateString string) (dstString string) {
 
     /* 没有数字，说明没有数组，不用处理 */
     if 1 == len(srcKeys) {
-		dstString = srcString
+        dstString = srcString
         return
     }
 
@@ -704,7 +712,7 @@ func resumeDigits(srcString string, templateString string) (dstString string) {
     var Ncounts = 0
     var digitsIdx = 0
     for index := 0; index < len(templateKeys); index++ {
-		if config.ParamArray == templateKeys[index] {
+        if config.ParamArray == templateKeys[index] {
             Ncounts++
             if len(digits) < Ncounts {
                 fmt.Println("param mismatch", srcString, templateString)
@@ -736,11 +744,19 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
     for index := 0; index < len(ParamsLib); index++ {
 
         innerParam := ParamsLib[index]
-        if aliasParamKey == innerParam.Alias {
-            tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
-            objParam = config.ParamPrefix + tmpParamKey + "=" + paramValue
+        requireAlias := innerParam.Alias
+        if(strings.Contains(requireAlias,config.ParamObject)){
+            if(util.IsParameterMatchAlias(aliasParamKey,requireAlias)){
+                objParam = config.ParamPrefix + paramKey + "=" + paramValue
+                return objParam, ParamPosition(innerParam.Position), nil
+            }
+        }else{
+            if aliasParamKey == requireAlias {
+                tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
+                objParam = config.ParamPrefix + tmpParamKey + "=" + paramValue
 
-            return objParam, ParamPosition(innerParam.Position), nil
+                return objParam, ParamPosition(innerParam.Position), nil
+            }
         }
     }
 
@@ -798,7 +814,7 @@ func getCurrentProfile(options []string) (config.Profile, error) {
     return config.LoadCurrentProfile()
 }
 
-func getObjectParamValue(srcValue string) map[string]string {
+func __getObjectParamValue(srcValue string) map[string]string {
     var valueMap = make(map[string]string)
 
     items := strings.Split(srcValue, ",")
@@ -902,20 +918,20 @@ func checkAndSetParamValue(upItem map[string]interface{}, index int, paramKey, p
         }
 
         upItem[paramKey] = paramValue
-	case string(ARRAY), string(ARRAY_STRING), string(ARRAY_INTERGER), string(ARRAY_OBJECT):
-	if !IsArrayValueValid(&innerParam, upItem[paramKey].([]interface{})) {
-		return fmt.Errorf("invalid array value, paramKey %s param value %s", paramKey, paramValue)
+    case string(ARRAY), string(ARRAY_STRING), string(ARRAY_INTERGER), string(ARRAY_OBJECT):
+        if !IsArrayValueValid(&innerParam, upItem[paramKey].([]interface{})) {
+            return fmt.Errorf("invalid array value, paramKey %s param value %s", paramKey, paramValue)
         }
 
-	if index == 1 {
-		tmpInterface := make([]interface{}, 1)
-		tmpInterface[0] = paramValue
-		upItem[paramKey] = tmpInterface
-	} else {
-		(upItem[paramKey].([]interface{}))[index-1] = paramValue
-	}
+        if index == 1 {
+            tmpInterface := make([]interface{}, 1)
+            tmpInterface[0] = paramValue
+            upItem[paramKey] = tmpInterface
+        } else {
+            (upItem[paramKey].([]interface{}))[index-1] = paramValue
+        }
     case string(OBJECT):
-        upItem[paramKey] = getObjectParamValue(paramValue)
+        upItem[paramKey]=paramValue
     default:
         return fmt.Errorf("unknown param type %s, param : %s", innerParam.ParamType, paramKey)
     }
@@ -924,25 +940,65 @@ func checkAndSetParamValue(upItem map[string]interface{}, index int, paramKey, p
 }
 
 func getKeyFromKeys(keys []string) string {
-	tempKey := keys[len(keys)-1]
-	if util.IsDigits(tempKey) {
-		tempKey = keys[len(keys)-2]
-	}
-	return tempKey
+    tempKey := keys[len(keys)-1]
+    if util.IsDigits(tempKey) {
+        tempKey = keys[len(keys)-2]
+    }
+    return tempKey
 }
 
 func getAndCheckArrayIdx(key string) (int, error) {
-	arrayIdx, err := strconv.Atoi(key)
-	if nil != err {
-		return arrayIdx, fmt.Errorf("param format error")
-	}
+    arrayIdx, err := strconv.Atoi(key)
+    if nil != err {
+        return arrayIdx, fmt.Errorf("param format error")
+    }
 
-	if 0 == arrayIdx {
-		return arrayIdx, fmt.Errorf("param can not be 0")
-	}
+    if 0 == arrayIdx {
+        return arrayIdx, fmt.Errorf("param can not be 0")
+    }
 
-	return arrayIdx, nil
+    return arrayIdx, nil
 }
+
+//遇到数值时 构造数组对象处理
+func handleArrayWhenSetParam(item, upItem *interface{},keys []string,idx int)(arrayIndex int,err error){
+    /* encounter digit means current item is array */
+    param :=keys[0]
+    for i := 1; i <= idx; i++ {
+        param += config.Separator+keys[i]
+    }
+    itemSlice, ok := (*item).([]interface{})
+    if !ok {
+        return 0,fmt.Errorf("param %s is not array", param)
+    }
+    arrayLen := len(itemSlice)
+    arrayIdx, err := getAndCheckArrayIdx(keys[idx])
+    if nil != err {
+        return 0,fmt.Errorf(err.Error(), param)
+    }
+
+    if arrayIdx <= arrayLen {
+        /* array has been build */
+        *item = itemSlice[arrayIdx-1]
+    } else {
+        if (arrayIdx - arrayLen) > 1 {
+            /* can not skip index */
+            return 0,fmt.Errorf("param index is not continuous %s", param)
+        }
+
+        /* build new array */
+        var newItem = util.DeepCopyObjItems(itemSlice[0])
+        if _, ok := (*upItem).(map[string]interface{}); ok {
+            itemSlice = append(itemSlice, newItem)
+            (*upItem).(map[string]interface{})[keys[idx-1]] = itemSlice
+            *item = itemSlice[arrayIdx-1]
+        } else {
+            return 0,fmt.Errorf("Unrecognized body struct")
+        }
+    }
+    return  arrayIdx,nil
+}
+
 
 /* set body value by input param */
 func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta.InnerParam) (err error) {
@@ -962,47 +1018,23 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
             upItem = item
             item = item.(map[string]interface{})[keys[i]]
             if nil == item {
-                return fmt.Errorf("invalid param %s", param)
+                //如果是自定义名字的对象 先通过空字符串获取到对象
+                newItem := upItem.(map[string]interface{})[""]
+                item = util.DeepCopyObjItems(newItem)
+                if(item == nil){
+                    return fmt.Errorf("setParam failed:%s", param)
+                }
+                //然后将对应的 自定义名字设置上
+                upItem.(map[string]interface{})[keys[i]]=item
             }
             continue
         }
-
-        /* encounter digit means current item is array */
-        itemSlice, ok := item.([]interface{})
-        if !ok {
-            return fmt.Errorf("param %s is not array", param)
+        index,err =handleArrayWhenSetParam(&item,&upItem,keys,i)
+        if(err !=nil){
+            return err
         }
-        arrayLen := len(itemSlice)
-	arrayIdx, err := getAndCheckArrayIdx(keys[i])
-	if nil != err {
-		return fmt.Errorf(err.Error(), param)
-        }
-
-        if arrayIdx <= arrayLen {
-            /* array has been build */
-            item = itemSlice[arrayIdx-1]
-        } else {
-            if (arrayIdx - arrayLen) > 1 {
-                /* can not skip index */
-                return fmt.Errorf("param index is not continuous %s", param)
-            }
-
-            /* build new array */
-            var newItem = util.DeepCopyObjItems(itemSlice[0])
-            if _, ok := upItem.(map[string]interface{}); ok {
-                itemSlice = append(itemSlice, newItem)
-                upItem.(map[string]interface{})[keys[i-1]] = itemSlice
-                item = itemSlice[arrayIdx-1]
-            } else {
-                if util.IsDebug() {
-                    fmt.Println(bodyMap)
-                }
-                return fmt.Errorf("Unrecognized body struct")
-            }
-        }
-	index = arrayIdx
     }
-	return checkAndSetParamValue(upItem.(map[string]interface{}), index, getKeyFromKeys(keys), paramValue, innerParam)
+    return checkAndSetParamValue(upItem.(map[string]interface{}), index, getKeyFromKeys(keys), paramValue, innerParam)
 }
 
 func getInnerParam(param string) (meta.InnerParam, error) {
@@ -1017,8 +1049,14 @@ func getInnerParam(param string) (meta.InnerParam, error) {
     for index := 0; index < len(ParamsLib); index++ {
 
         innerParam := ParamsLib[index]
-        if paramName == addBodyPrefix(innerParam.ParamName) {
-            return innerParam, nil
+        if(strings.Contains(innerParam.ParamName,config.ParamObject)){
+            if(util.IsParameterMatchAlias(paramName,addBodyPrefix(innerParam.ParamName))){
+                return innerParam, nil
+            }
+        }else{
+            if paramName == addBodyPrefix(innerParam.ParamName) {
+                return innerParam, nil
+            }
         }
     }
 
@@ -1146,23 +1184,23 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
 }
 
 func sendRequest(request *http.Request) (*http.Response, error) {
-	client := &http.Client{
+    client := &http.Client{
         Timeout:  60 * time.Second,
-		Transport: &http.Transport{
-			Proxy: http.ProxyFromEnvironment,
-			DialContext: (&net.Dialer{
-				Timeout:   30 * time.Second,
-				KeepAlive: 30 * time.Second,
-				DualStack: true,
-			}).DialContext,
-			ForceAttemptHTTP2:     true,
-			MaxIdleConns:          100,
-			IdleConnTimeout:       90 * time.Second,
-			TLSHandshakeTimeout:   10 * time.Second,
-			ExpectContinueTimeout: 1 * time.Second,
-			TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13},
-		},
-	}
+        Transport: &http.Transport{
+            Proxy: http.ProxyFromEnvironment,
+            DialContext: (&net.Dialer{
+                Timeout:   30 * time.Second,
+                KeepAlive: 30 * time.Second,
+                DualStack: true,
+            }).DialContext,
+            ForceAttemptHTTP2:     true,
+            MaxIdleConns:          100,
+            IdleConnTimeout:       90 * time.Second,
+            TLSHandshakeTimeout:   10 * time.Second,
+            ExpectContinueTimeout: 1 * time.Second,
+            TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13},
+        },
+    }
 
     if InnerRequestFlag {
         client = &http.Client{
@@ -1245,7 +1283,7 @@ func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinitio
 
 func needPrintBody(service, operation string) bool {
 
-	if OBS_SERVER == service && "GetObject" == operation {
+    if OBS_SERVER == service && "GetObject" == operation {
         return false
     }
 
@@ -1262,13 +1300,13 @@ func getContentType(response *http.Response) string {
 }
 
 func iamPrintToken(response *http.Response, cliContext *Context) {
-	headerByte, err := json.Marshal(response.Header)
-	if err != nil {
-		fmt.Println("read response err", err)
-	}
+    headerByte, err := json.Marshal(response.Header)
+    if err != nil {
+        fmt.Println("read response err", err)
+    }
 
-	format := getOutputFormat(cliContext)
-	processOutput(string(headerByte), format, cliContext.command.definition)
+    format := getOutputFormat(cliContext)
+    processOutput(string(headerByte), format, cliContext.command.definition)
 }
 
 func doOutput(result string, response *http.Response, cliContext *Context) {
@@ -1541,7 +1579,7 @@ func processServiceCommand(serviceCmd []string) {
 
     var inputParams []string
 
-	err := checkServiceAndOperation(serviceCmd)
+    err := checkServiceAndOperation(serviceCmd)
     if nil != err {
         fmt.Print(err)
         return

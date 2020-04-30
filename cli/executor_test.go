@@ -4,7 +4,9 @@ import (
         "github.com/stretchr/testify/assert"
         "hwcloudcli/config"
         "hwcloudcli/meta"
+        "hwcloudcli/util"
         "os"
+        "strings"
         "testing"
 )
 
@@ -298,223 +300,225 @@ func TestAnonymousProfile(t *testing.T) {
 
 }
 
-//func TestBuildBody(t *testing.T) {
-//
-//        templateStr := `{
-//      "server": {
-//        "adminPass": "",
-//        "availability_zone": "",
-//        "count": "",
-//        "data_volumes": [
-//          {
-//            "cluster_id": "",
-//            "cluster_type": "",
-//            "data_image_id": "",
-//            "extendparam": {
-//              "resourceSpecCode": "",
-//              "resourceType": "",
-//              "snapshotId": ""
-//            },
-//            "hw:passthrough": "",
-//            "metadata": {
-//              "__system__cmkid": "",
-//              "__system__encrypted": ""
-//            },
-//            "multiattach": "",
-//            "shareable": "",
-//            "size": "",
-//            "volumetype": ""
-//          }
-//        ],
-//        "description": "",
-//        "extendparam": {
-//          "chargingMode": "",
-//          "enterprise_project_id": "",
-//          "isAutoPay": "",
-//          "isAutoRenew": "",
-//          "marketType": "",
-//          "periodNum": "",
-//          "periodType": "",
-//          "regionID": "",
-//          "spotPrice": "",
-//          "support_auto_recovery": ""
-//        },
-//        "flavorRef": "",
-//        "imageRef": "",
-//        "isAutoRename": "",
-//        "key_name": "",
-//        "metadata": "",
-//        "name": "",
-//        "nics": [
-//          {
-//            "ip_address": "",
-//            "ipv6_bandwidth": "",
-//            "ipv6_enable": "",
-//            "subnet_id": ""
-//          }
-//        ],
-//        "os:scheduler_hints": {
-//          "group": ""
-//        },
-//        "publicip": {
-//          "eip": {
-//            "bandwidth": {
-//              "chargemode": "",
-//              "id": "",
-//              "sharetype": "",
-//              "size": ""
-//            },
-//            "extendparam": {
-//              "chargingMode": ""
-//            },
-//            "iptype": ""
-//          },
-//          "id": ""
-//        },
-//        "root_volume": {
-//          "extendparam": {
-//            "resourceSpecCode": "",
-//            "resourceType": "",
-//            "snapshotId": ""
-//          },
-//          "hw:passthrough": "",
-//          "size": "",
-//          "volumetype": ""
-//        },
-//        "security_groups": [
-//          {
-//            "id": ""
-//          }
-//        ],
-//        "server_tags": [
-//          {
-//            "key": "",
-//            "value": ""
-//          }
-//        ],
-//        "tags": "",
-//        "user_data": "",
-//        "vpcid": ""
-//      }
-//    }`
-//
-//        targetBody := `{
-//   "body": {
-//    "server": {
-//      "availability_zone": "br-iaas-odin1a",
-//      "data_volumes": [
-//        {
-//          "cluster_id": "1",
-//          "extendparam": {
-//            "resourceSpecCode": "002"
-//          },
-//          "size": "120",
-//          "volumetype": "SSD"
-//        },
-//        {
-//          "extendparam": {
-//            "resourceSpecCode": "003"
-//          },
-//          "size": "150",
-//          "volumetype": "SSD"
-//        }
-//      ],
-//      "flavorRef": "c3.small.123",
-//      "imageRef": "48e05eef-5029-44cc-a20b-4858eaeb3c8a",
-//      "metadata": {
-//        "testkey1": "testvalue1",
-//        "testkey2": "testvalue2"
-//      },
-//      "name": "test",
-//      "nics": [
-//        {
-//          "subnet_id": "423ef46d-6eac-4cfa-9c78-cea28204a108"
-//        },
-//        {
-//          "subnet_id": "192.168.0.1"
-//        }
-//      ],
-//      "publicip": {
-//        "eip": {
-//          "bandwidth": {
-//            "id": "10",
-//            "sharetype": "PER"
-//          }
-//        },
-//        "id": "008"
-//      },
-//      "root_volume": {
-//        "extendparam": {
-//          "resourceSpecCode": "001"
-//        },
-//        "volumetype": "SSD"
-//      },
-//      "security_groups": [
-//        {
-//          "id": "12"
-//        },
-//        {
-//          "id": "34"
-//        }
-//      ],
-//      "tags": [
-//        "test",
-//        "dev"
-//      ],
-//      "vpcid": "e142a9da-c2db-4cba-9a15-ab425748c2ff"
-//    }
-//  }
-//}`
-//
-//        params := []string{
-//                "hcloud",
-//                "ecs",
-//                "CreateServers",
-//                "--server.availability_zone=br-iaas-odin1a",
-//                "--server.flavorRef=c3.small.123",
-//                "--server.imageRef=48e05eef-5029-44cc-a20b-4858eaeb3c8a",
-//                "--server.name=test",
-//                "--server.vpcid=e142a9da-c2db-4cba-9a15-ab425748c2ff",
-//                "--server.nics.1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
-//                "--server.security_groups.1.id=12",
-//                "--server.security_groups.2.id=34",
-//                "--server.nics.2.subnet_id=192.168.0.1",
-//                "--server.root_volume.extendparam.resourceSpecCode=001",
-//                "--server.root_volume.volumetype=SSD",
-//                "--server.data_volumes.1.size=120",
-//                "--server.data_volumes.1.cluster_id=1",
-//                "--server.data_volumes.1.volumetype=SSD",
-//                "--server.data_volumes.1.extendparam.resourceSpecCode=002",
-//                "--server.data_volumes.2.size=150",
-//                "--server.data_volumes.2.volumetype=SSD",
-//                "--server.data_volumes.2.extendparam.resourceSpecCode=003",
-//                "--server.publicip.id=008",
-//                "--server.publicip.eip.bandwidth.id=10",
-//                "--server.publicip.eip.bandwidth.sharetype=PER",
-//                "--server.tags=test,dev",
-//                "--server.metadata=testkey1:testvalue1,testkey2:testvalue2",
-//        }
-//
-//        _, err := constructCommand(params)
-//        assert.Nil(t, err)
-//
-//        inputParams := getCommandParams(params)
-//        assert.Nil(t, err)
-//
-//        bodyMap := make(map[string]interface{})
-//        err = util.ConvertStrToMap(templateStr, &bodyMap)
-//        assert.Nil(t, err)
-//
-//        templateMap := make(map[string]interface{})
-//        templateMap["body"] = bodyMap
-//
-//        objMap, err := buildBody(inputParams, templateMap)
-//        objBodyStr, err := util.ConvertMapToJsonStr(objMap)
-//
-//        targetBody = strings.Replace(targetBody, "\n", "", -1)
-//        targetBody = strings.Replace(targetBody, " ", "", -1)
-//        assert.Equal(t, targetBody, objBodyStr)
-//}
+func TestBuildBody(t *testing.T) {
+        SetInnerRequestFlag()
+        templateStr := `{
+     "server": {
+       "adminPass": "",
+       "availability_zone": "",
+       "count": "",
+       "data_volumes": [
+         {
+           "cluster_id": "",
+           "cluster_type": "",
+           "data_image_id": "",
+           "extendparam": {
+             "resourceSpecCode": "",
+             "resourceType": "",
+             "snapshotId": ""
+           },
+           "hw:passthrough": "",
+           "metadata": {
+             "__system__cmkid": "",
+             "__system__encrypted": ""
+           },
+           "multiattach": "",
+           "shareable": "",
+           "size": "",
+           "volumetype": ""
+         }
+       ],
+       "description": "",
+       "extendparam": {
+         "chargingMode": "",
+         "enterprise_project_id": "",
+         "isAutoPay": "",
+         "isAutoRenew": "",
+         "marketType": "",
+         "periodNum": "",
+         "periodType": "",
+         "regionID": "",
+         "spotPrice": "",
+         "support_auto_recovery": ""
+       },
+       "flavorRef": "",
+       "imageRef": "",
+       "isAutoRename": "",
+       "key_name": "",
+       "metadata": {"":""},
+       "name": "",
+       "nics": [
+         {
+           "ip_address": "",
+           "ipv6_bandwidth": "",
+           "ipv6_enable": "",
+           "subnet_id": ""
+         }
+       ],
+       "os:scheduler_hints": {
+         "group": ""
+       },
+       "publicip": {
+         "eip": {
+           "bandwidth": {
+             "chargemode": "",
+             "id": "",
+             "sharetype": "",
+             "size": ""
+           },
+           "extendparam": {
+             "chargingMode": ""
+           },
+           "iptype": ""
+         },
+         "id": ""
+       },
+       "root_volume": {
+         "extendparam": {
+           "resourceSpecCode": "",
+           "resourceType": "",
+           "snapshotId": ""
+         },
+         "hw:passthrough": "",
+         "size": "",
+         "volumetype": ""
+       },
+       "security_groups": [
+         {
+           "id": ""
+         }
+       ],
+       "server_tags": [
+         {
+           "key": "",
+           "value": ""
+         }
+       ],
+       "tags": [""],
+       "user_data": "",
+       "vpcid": ""
+     }
+   }`
+
+        targetBody := `{
+  "body": {
+   "server": {
+     "availability_zone": "br-iaas-odin1a",
+     "data_volumes": [
+       {
+         "cluster_id": "1",
+         "extendparam": {
+           "resourceSpecCode": "002"
+         },
+         "size": "120",
+         "volumetype": "SSD"
+       },
+       {
+         "extendparam": {
+           "resourceSpecCode": "003"
+         },
+         "size": "150",
+         "volumetype": "SSD"
+       }
+     ],
+     "flavorRef": "c3.small.123",
+     "imageRef": "48e05eef-5029-44cc-a20b-4858eaeb3c8a",
+     "metadata": {
+       "testkey1": "testvalue1",
+       "testkey2": "testvalue2"
+     },
+     "name": "test",
+     "nics": [
+       {
+         "subnet_id": "423ef46d-6eac-4cfa-9c78-cea28204a108"
+       },
+       {
+         "subnet_id": "192.168.0.1"
+       }
+     ],
+     "publicip": {
+       "eip": {
+         "bandwidth": {
+           "id": "10",
+           "sharetype": "PER"
+         }
+       },
+       "id": "008"
+     },
+     "root_volume": {
+       "extendparam": {
+         "resourceSpecCode": "001"
+       },
+       "volumetype": "SSD"
+     },
+     "security_groups": [
+       {
+         "id": "12"
+       },
+       {
+         "id": "34"
+       }
+     ],
+     "tags": [
+       "test",
+       "dev"
+     ],
+     "vpcid": "e142a9da-c2db-4cba-9a15-ab425748c2ff"
+   }
+ }
+}`
+
+        params := []string{
+                "hcloud",
+                "ecs",
+                "CreateServers",
+                "--server.availability_zone=br-iaas-odin1a",
+                "--server.flavorRef=c3.small.123",
+                "--server.imageRef=48e05eef-5029-44cc-a20b-4858eaeb3c8a",
+                "--server.name=test",
+                "--server.vpcid=e142a9da-c2db-4cba-9a15-ab425748c2ff",
+                "--server.nics.1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
+                "--server.security_groups.1.id=12",
+                "--server.security_groups.2.id=34",
+                "--server.nics.2.subnet_id=192.168.0.1",
+                "--server.root_volume.extendparam.resourceSpecCode=001",
+                "--server.root_volume.volumetype=SSD",
+                "--server.data_volumes.1.size=120",
+                "--server.data_volumes.1.cluster_id=1",
+                "--server.data_volumes.1.volumetype=SSD",
+                "--server.data_volumes.1.extendparam.resourceSpecCode=002",
+                "--server.data_volumes.2.size=150",
+                "--server.data_volumes.2.volumetype=SSD",
+                "--server.data_volumes.2.extendparam.resourceSpecCode=003",
+                "--server.publicip.id=008",
+                "--server.publicip.eip.bandwidth.id=10",
+                "--server.publicip.eip.bandwidth.sharetype=PER",
+                "--server.tags.1=test",
+                "--server.tags.2=dev",
+                "--server.metadata.testkey1=testvalue1",
+                "--server.metadata.testkey2=testvalue2",
+        }
+
+        _, err := constructCommand(params)
+        assert.Nil(t, err)
+
+        inputParams := getCommandParams(params)
+        assert.Nil(t, err)
+
+        bodyMap := make(map[string]interface{})
+        err = util.ConvertStrToMap(templateStr, &bodyMap)
+        assert.Nil(t, err)
+
+        templateMap := make(map[string]interface{})
+        templateMap["body"] = bodyMap
+
+        objMap, err := buildBody(inputParams, templateMap)
+        objBodyStr, err := util.ConvertMapToJsonStr(objMap)
+
+        targetBody = strings.Replace(targetBody, "\n", "", -1)
+        targetBody = strings.Replace(targetBody, " ", "", -1)
+        assert.Equal(t, targetBody, objBodyStr)
+}
 
 func TestDoConfigureCmd(t *testing.T) {
         configPath := meta.GetRootPath() + "config.json"

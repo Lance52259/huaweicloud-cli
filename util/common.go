@@ -305,3 +305,21 @@ func IsContainParamIgnoreCase(key string, param []string) (contain bool,value st
 	}
 	return false,key
 }
+
+//用于自定义参数输入判断paths.{*}.{*}.operationId
+//param 输入参数
+//alias 包含{*}的自定义参数项
+//判断对于参数param是否满足alias描述的自定义参数要求
+func IsParameterMatchAlias(param,alias string) bool{
+	paramArr := strings.Split(param, ".")
+	aliasArr := strings.Split(alias, ".")
+	if len(paramArr) != len(aliasArr) {
+		return false
+	}
+	for index, value := range aliasArr{
+		if (value != "{*}" && value != "[N]")  && value!=paramArr[index]{
+			return false
+		}
+	}
+	return true
+}
