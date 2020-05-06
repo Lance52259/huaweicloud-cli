@@ -1592,6 +1592,12 @@ func processServiceCommand(serviceCmd []string) {
         return
     }
 
+    err = config.SetLanguage()
+    if nil != err {
+        fmt.Println(err)
+        return
+    }
+
     /* construct command */
     command, err := constructCommand(serviceCmd)
     if nil != err {
