@@ -64,7 +64,7 @@ func SetCliAbsPath() () {
         arr := strings.Split(cmd, string(os.PathSeparator))
         cliName := arr[len(arr)-1]
         CLIDebug(fmt.Sprintf("cliname=%s", cliName))
-        if !strings.HasSuffix(cliName,".exe") {
+        if !strings.HasSuffix(cliName,".exe") && IsWindows() {
               cliName=cliName+".exe"
         }
         CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
