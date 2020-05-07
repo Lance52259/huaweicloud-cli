@@ -66,14 +66,14 @@ func restInvokeApi(url string, method string, contentType string) (*http.Respons
 
 func GetHistoryCommand(singleCmd []string) {
 	operation := singleCmd[1]
-	description := "Show previously executed commands and their results."
+	description := GetMessage(MSG_HISTORY_USAGE_TIP)
 	if IsHelp(singleCmd) {
 		config.SingleCmdHelpWithoutParam(operation, description)
 		return
 	}
 
 	if 2 != len(singleCmd) {
-		fmt.Println("invalid param ", singleCmd[2])
+		fmt.Println(GetMessage1(MSG_PARAM_INVALID_ERROR, singleCmd[2]))
 		config.SingleCmdHelpWithoutParam(operation, description)
 		return
 	}

@@ -41,21 +41,21 @@ func optionHelp() {
 		fmt.Println(spaceStr + config.ParamPrefix + param)
 		switch param {
 		case config.PROFILE:
-			fmt.Println(nextSpaceStr + "specifies a profile to use")
+			fmt.Println(nextSpaceStr + GetMessage(MSG_PROFILE_USAGE_TIP))
 		case config.OUTPUT:
-			fmt.Println(nextSpaceStr + "specifies output format. Json, table, and so on")
+			fmt.Println(nextSpaceStr + GetMessage(MSG_OUTPUT_USAGE_TIP))
 		case config.MODE:
-			fmt.Println(nextSpaceStr + "specifies authentication mode")
-		case "debug":
-			fmt.Println(nextSpaceStr + "turn on debug logging")
+			fmt.Println(nextSpaceStr + GetMessage(MSG_MODE_USAGE_TIP))
+		case config.DEBUG:
+			fmt.Println(nextSpaceStr + GetMessage(MSG_DEBUG_USAGE_TIP))
 		case config.REGION:
-			fmt.Println(nextSpaceStr + "specifies region")
+			fmt.Println(nextSpaceStr + GetMessage(MSG_REGION_USAGE_TIP))
 		case config.PROJECT_ID:
-			fmt.Println(nextSpaceStr + "specifies project")
-		case "help":
-			fmt.Println(nextSpaceStr + "print help")
-		case "jsonInput":
-			fmt.Println(nextSpaceStr + "input parameters using json file")
+			fmt.Println(nextSpaceStr + GetMessage(MSG_PROJECTID_USAGE_TIP))
+		case config.HELP:
+			fmt.Println(nextSpaceStr + GetMessage(MSG_HELP_USAGE_TIP))
+		case config.JSON_INPUT:
+			fmt.Println(nextSpaceStr + GetMessage(MSG_JSONINPUT_USAGE_TIP))
 		default:
 			fmt.Println(nextSpaceStr + param)
 		}
@@ -125,7 +125,7 @@ func getUsage(param *meta.InnerParam) string {
 	}
 
 	if string(OBJECT) == param.ParamType {
-		str += prefix + "格式为--key1=value1 --key2=value2 ..."
+		str += prefix + GetMessage(MSG_PARAM_OBJECT_FORMAT_TIP)
 	}
 
 	return str
@@ -143,7 +143,7 @@ func getRequired(param *meta.InnerParam) (paramValue string) {
 }
 
 func getRegionOrProjectUsage(key string) string {
-	return "若之前在配置里添加过" + key + ", 则这里可以不输入，也可以输入特定" + key + "; 若之前在配置中没有添加过的，这里必须输入。"
+	return GetMessage2(MSG_REGION_OR_PROJECT_TIP,key,key)
 }
 
 func isHiddenParam(name string) bool {
@@ -158,7 +158,7 @@ func AssociationService(service, input string) {
 		return
 	}
 
-	fmt.Println("Maybe you want to do the following: ")
+	fmt.Println(GetMessage(MSG_ASSOCIATION_OPERATIONS_TIP))
 	fmt.Println()
 
 	isValidInput := false
@@ -172,9 +172,9 @@ func AssociationService(service, input string) {
 
 	if isValidInput {
 		fmt.Println()
-		fmt.Println("Run hcloud ", service, "<operation> --help to get more information about the operation")
+		fmt.Println(GetMessage1(MSG_OPERATION_HELP_TIP,service))
 	} else {
-		fmt.Println(service, " do not support the operation ", input)
+		fmt.Println(service, GetMessage1(MSG_OPERATION_INVALID_ERROR,input))
 	}
 }
 
@@ -265,7 +265,8 @@ func getServicesFromRemote() ([]string, error) {
 
 	response, err := sendRequest(request)
 	if nil != err {
-		return nil, fmt.Errorf("get services from [" + config.ServicesUrl + "] failed, please access " + config.SupportUrl + " for more information")
+		util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
+		return nil, fmt.Errorf(GetMessage(MSG_SERVICE_GET_FAILED_ERROR),GetMessage1(MSG_ONLINE_HELP_TIP,config.SupportUrl))
 	}
 
 	var services []string

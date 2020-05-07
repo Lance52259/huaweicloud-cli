@@ -186,7 +186,7 @@ func sendUpdateRequest(url string, contentType string) ([]byte, error) {
 
         if !isSuccess(response.StatusCode) {
                 fmt.Println(response.StatusCode)
-                return nil, fmt.Errorf("send update request failed")
+                return nil, fmt.Errorf(GetMessage(MSG_UPDATE_REQUEST_FAILED_ERROR))
         }
 
         return body, nil
@@ -224,7 +224,8 @@ func checkShaValue(body []byte, url string) error {
         }
 
         if calValue != shaValue {
-                return fmt.Errorf("sha256 verification failed")
+                util.CLIDebug("sha256 verification failed")
+                return fmt.Errorf(GetMessage(MSG_UPDATE_FAILED_ERROR))
         }
 
         return nil
@@ -255,7 +256,8 @@ func upgrade(cmd string) (err error) {
         } else if "tar.gz" == fileType {
                 err = decompressTargzFile(fileName)
         } else {
-                err = fmt.Errorf("unsupport format")
+                util.CLIDebug("unsupport format")
+                err = fmt.Errorf(GetMessage(MSG_UPDATE_FAILED_ERROR))
         }
 
         /* 删除压缩包 */
@@ -269,7 +271,7 @@ func upgrade(cmd string) (err error) {
 
 func checkUpgradeParam(singleCmd []string) error {
         operation := singleCmd[1]
-        description := "Update cli to the latest version."
+        description := GetMessage(MSG_UPDATE_USAGE_TIP)
 
         if util.IsHelp(singleCmd) {
                 config.SingleCmdHelpWithoutParam(operation, description)
@@ -277,7 +279,7 @@ func checkUpgradeParam(singleCmd []string) error {
         }
 
         if len(singleCmd) != 2 {
-                fmt.Println("invalid param ", singleCmd[2])
+                fmt.Println(GetMessage1(MSG_PARAM_INVALID_ERROR, singleCmd[2]))
                 config.SingleCmdHelpWithoutParam(operation, description)
                 return fmt.Errorf("param error")
         }
@@ -287,7 +289,7 @@ func checkUpgradeParam(singleCmd []string) error {
 
 func upgradeStatement() error {
         var inputStr string
-        fmt.Printf("You will upgrade to the latest version, Do you want to continue (Y/N)\n")
+        fmt.Println(GetMessage(MSG_UPDATE_STATEMENT))
         _, err := fmt.Scanln(&inputStr)
         if nil != err {
                 fmt.Println(err)
@@ -298,7 +300,7 @@ func upgradeStatement() error {
                 return nil
         }
 
-        return fmt.Errorf("user does not agree to upgrade")
+        return fmt.Errorf(GetMessage(MSG_UPDATE_USER_DISAGREE))
 }
 
 func checkUpgrade(singleCmd []string) {
@@ -318,10 +320,10 @@ func checkUpgrade(singleCmd []string) {
         err = upgrade(singleCmd[0])
         if nil != err {
                 _ = util.RecordCommand(singleCmd, "failed")
-                fmt.Println("Upgrade cli failed", err.Error())
+                fmt.Println(GetMessage(MSG_UPDATE_FAILED_ERROR), err.Error())
                 return
         }
 
         _ = util.RecordCommand(singleCmd, "success")
-        fmt.Printf("Upgrade successfully")
+        fmt.Printf(GetMessage(MSG_UPDATE_SUCCESS))
 }

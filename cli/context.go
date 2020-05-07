@@ -75,7 +75,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
                 case FORM_DATA:
                         ctx.formData = append(ctx.formData, item)
                 default:
-                        return fmt.Errorf("invalid positon %s", item)
+                        return fmt.Errorf(GetMessage2(MSG_PARAM_INVALID_POSITION_ERROR,item,string(paramPosition)))
                 }
         }
 
@@ -139,7 +139,7 @@ func (ctx *Context) getRegion() (string, error) {
                         if isSpecialGlobalService(ctx.command.service) {
                                 region = meta.GlobalRegion
                         } else {
-                                return "", fmt.Errorf("please input valid region")
+                                return "", fmt.Errorf(GetMessage(MSG_INPUT_VALID_REGION_TIP))
                         }
                 }
         }
@@ -161,7 +161,7 @@ func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
         }
 
         if 0 == len(endpoint) {
-                return fmt.Errorf("%s doesn't support the region %s", ctx.command.service, region)
+                return fmt.Errorf(GetMessage2(MSG_PARAM_UNSUPPORT_REGION_ERROR, ctx.command.service, region))
         }
 
         if OBS_SERVER == ctx.command.service {
@@ -218,7 +218,7 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
                         project = ctx.profile.GetProjectId()
                         templateCtx[PROJECT_ID] = project
                         if 0 == len(project) {
-                                return fmt.Errorf("invalid project_id")
+                                return fmt.Errorf(GetMessage1(MSG_PARAM_INVALID_ERROR,PROJECT_ID))
                         }
                 }
         }
@@ -243,7 +243,7 @@ func addQueryParameters(queryKey string,values []interface{}) (queryStr string ,
                 }else if v,ok:=item.(bool);ok {
                         queryStr += "&" + queryKey + "=" + strconv.FormatBool(v)
                 }else{
-                        return queryStr,fmt.Errorf("doesn't support the type of %v in json file" ,queryKey)
+                        return queryStr,fmt.Errorf(GetMessage1(MSG_PARAM_UNSUPPORT_TYPE_ERROR,queryKey))
                 }
         }
         return queryStr,nil
@@ -270,7 +270,7 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error){
                                         }
                                         queryStr+=paramStr
                                 }else{
-                                        return fmt.Errorf("doesn't support the type of %v in json file" ,queryKey)
+                                        return fmt.Errorf(GetMessage1(MSG_PARAM_UNSUPPORT_TYPE_ERROR,queryKey))
                                 }
                         }
                 }
@@ -296,7 +296,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
                 if jsonBody, ok := ctx.jsonInput["body"].(map[string]interface{}); ok {
                         cliRequest.Body, err = util.ConvertMapToJsonStr(jsonBody)
                         if err != nil {
-                                return fmt.Errorf("parse json input failed, check your file")
+                                return fmt.Errorf(GetMessage(MSG_PARAM_JSON_PARSE_FAILED_ERROR))
                         }
                 }
 
@@ -305,7 +305,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 
         requestBody, err := getRequestTemplateBody(ctx.command.definition)
         if nil != err {
-                return fmt.Errorf("parse body template failed")
+                return fmt.Errorf(GetMessage(MSG_META_BODY_PARSE_FAILED_ERROR))
         }
 
         if nil == requestBody {
@@ -509,14 +509,14 @@ func GetServiceEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
         endpointCache, cacheErr := meta.GetEndpointCache(service)
         if nil == cacheErr && endpointCache.IsExpired() {
                 if util.IsDebug() {
-                        fmt.Println("get remote endpoint failed, try expired endpoint cache")
+                        fmt.Println(GetMessage(MSG_ENDPOINT_REMOTE_FAILED_ERROR))
                 }
 
                 _ = endpointCache.UpdateTime()
                 return endpointCache.Data.(*meta.ServiceEndpointInfo), nil
         }
 
-        return nil, fmt.Errorf("get endpoint failed")
+        return nil, fmt.Errorf(GetMessage(MSG_ENDPOINT_FAILED_ERROR))
 }
 
 func SetInnerRequestFlag() {

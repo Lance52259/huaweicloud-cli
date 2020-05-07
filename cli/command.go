@@ -45,7 +45,7 @@ func printServiceInfo(service string) {
 func printServiceOperations(service string) {
 
     fmt.Println("Available Operations:")
-	operations, _, err := getServiceOperations(service)
+    operations, _, err := getServiceOperations(service)
     if nil != err {
         fmt.Println()
         fmt.Println(err)
@@ -57,13 +57,13 @@ func printServiceOperations(service string) {
     }
 
     fmt.Println()
-    fmt.Println("Run hcloud ", service, "<operation> --help to get more information about the operation")
+    fmt.Println(GetMessage1(MSG_OPERATION_HELP_TIP,service))
 }
 
 func printOperationDescription(description string) {
     fmt.Println(config.DESCRIPTION + ":")
-	description = strings.Trim(description, " ")
-	description = strings.Trim(description, "\n")
+    description = strings.Trim(description, " ")
+    description = strings.Trim(description, "\n")
     descriptionArr := strings.Split(description, "\n")
     length := len(descriptionArr)
     for i := 0; i < length; i++ {
@@ -80,7 +80,7 @@ func printOperationParams(paramsLib []meta.InnerParam) {
     /* region is default param */
     fourSpace := config.SpaceStr + config.SpaceStr
     defaultParamName := "region"
-    paramInfo := config.ParamPrefix + defaultParamName + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + "当前可调用的地域" + getRegionOrProjectUsage(defaultParamName)
+    paramInfo := config.ParamPrefix + defaultParamName + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + getRegionOrProjectUsage(defaultParamName)
     params = append(params, paramInfo)
 
     sort.Sort(ParamSlice(paramsLib))
