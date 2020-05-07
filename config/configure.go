@@ -897,7 +897,7 @@ func ConfigureHelp() {
 
 func SetLanguage() error {
 
-        c, err := LoadConfiguration()
+        c, err := getConfiguration()
         if nil != err {
                 return fmt.Errorf("load configure failed")
         }
