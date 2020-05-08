@@ -900,8 +900,7 @@ func SetLanguage() error {
         c, err := getConfiguration()
         if nil != err {
                 util.CLIDebug(fmt.Sprintf("configure.SetLanguage getConfiguration failed:%v", err))
-                configPath := meta.GetRootPath() + configFile
-                return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR,Language,configPath))
+                return nil
         }
         if len(c.Language) > 0 {
                 Language = c.Language
