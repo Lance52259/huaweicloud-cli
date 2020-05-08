@@ -137,28 +137,28 @@ func (p Profile) IsAKSKValid() bool {
 func (p Profile) IsValid() error {
 
 	if 0 == len(p.AuthMode) {
-		return fmt.Errorf("profile %s is invalid, run `hcloud configure show --profile=%s` check it", p.ProfileName, p.ProfileName)
+		return fmt.Errorf(util.GetMessage2(util.MSG_CONFIG_PROFILE_INVALID_ERROR,Language,p.ProfileName, p.ProfileName))
 	}
 
 	switch p.AuthMode {
 	case meta.AKSK:
 		if !p.IsAKSKValid() {
-			return fmt.Errorf("aksk can't be empty")
+			return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR,Language,ACCESS_KEY+","+SECRET_KEY))
 		}
 	case meta.XAuthToken:
 		if 0 == len(p.XAuthToken) {
-			return fmt.Errorf("token can't be empty")
+			return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR,Language,string(meta.XAuthToken)))
 		}
 	case meta.SECURITY_TOKEN:
 		if !p.IsAKSKValid() {
-			return fmt.Errorf("aksk can't be empty")
+			return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR,Language,ACCESS_KEY+","+SECRET_KEY))
 		}
 
 		if 0 == len(p.SecurityToken) {
-			return fmt.Errorf("securityToken can't be empty")
+			return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR,Language,SECURITY_TOKEN))
 		}
 	default:
-		return fmt.Errorf("invalid auth mode")
+		return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR,Language,string(p.AuthMode)))
 	}
 
 	return nil

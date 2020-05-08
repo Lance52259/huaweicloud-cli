@@ -27,7 +27,7 @@ func parseResponseBody(response *http.Response) ([]byte, error) {
         }()
 
         if 0 == len(string(bodyByte)) {
-                return nil, fmt.Errorf(GetMessage(MSG_APIINFO_RESPONSE_BODY_EMPTY_ERROR))
+                return nil, fmt.Errorf(util.GetMessage(util.MSG_APIINFO_RESPONSE_BODY_EMPTY_ERROR,config.Language))
         }
 
         if !isSuccess(response.StatusCode) {
@@ -52,17 +52,17 @@ func parseEndpoint(endpointByte []byte) ([]meta.ServiceGroupInfo, error) {
                         if itemMap, ok := item.(map[string]interface{}); ok {
                                 groupInfo.Region, ok = itemMap["region_id"].(string)
                                 if !ok {
-                                        return nil, fmt.Errorf(GetMessage1(MSG_RESPONSE_PARSE_FAILED_ERROR,"region_id"))
+                                        return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR,config.Language,"region_id"))
                                 }
 
                                 groupInfo.GroupId, ok = itemMap["group_id"].(string)
                                 if !ok {
-                                        return nil, fmt.Errorf(GetMessage1(MSG_RESPONSE_PARSE_FAILED_ERROR,"group_id"))
+                                        return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR,config.Language,"group_id"))
                                 }
 
                                 groupInfo.Endpoint, ok = itemMap["domain_url"].(string)
                                 if !ok {
-                                        return nil, fmt.Errorf(GetMessage1(MSG_RESPONSE_PARSE_FAILED_ERROR,"domain_url"))
+                                        return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR,config.Language,"domain_url"))
                                 }
 
                                 endpointGroup = append(endpointGroup, groupInfo)
@@ -72,7 +72,7 @@ func parseEndpoint(endpointByte []byte) ([]meta.ServiceGroupInfo, error) {
                 return endpointGroup, nil
         }
 
-        return nil, fmt.Errorf(GetMessage1(MSG_RESPONSE_PARSE_FAILED_ERROR,"endpoint"))
+        return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR,config.Language,"endpoint"))
 }
 
 func parseOperations(response *http.Response) (operations []string, apiCount uint16, err error) {
@@ -89,18 +89,18 @@ func parseOperations(response *http.Response) (operations []string, apiCount uin
 
         count, isExist := dataMap["count"].(float64)
         if !isExist {
-                err = fmt.Errorf(GetMessage1(MSG_RESPONSE_PARSE_FAILED_ERROR,"count"))
+                err = fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR,config.Language,"count"))
                 return
         }
         if 0 == count {
-                err = fmt.Errorf(GetMessage(MSG_SERVICE_NO_API_ERROR))
+                err = fmt.Errorf(util.GetMessage(util.MSG_SERVICE_NO_API_ERROR,config.Language))
                 return
         }
         apiCount = uint16(count)
 
         apiArr, ok := dataMap["apis"].([]interface{})
         if !ok {
-                err = fmt.Errorf(GetMessage(MSG_SERVICE_NO_API_ERROR))
+                err = fmt.Errorf(util.GetMessage(util.MSG_SERVICE_NO_API_ERROR,config.Language))
                 return
         }
 
@@ -150,7 +150,7 @@ func getOperationsFromRemote(service string) ([]string, error) {
 
                 response, err := sendRequest(request)
                 if nil != err {
-                        return nil, fmt.Errorf(GetMessage(MSG_APIS_GET_FAILED_ERROR))
+                        return nil, fmt.Errorf(util.GetMessage(util.MSG_APIS_GET_FAILED_ERROR,config.Language))
                 }
 
                 operationsEachTime, apiCount, err := parseOperations(response)
@@ -292,7 +292,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
                 refMap, ok := paramMapTmp[refTmpArr[len(refTmpArr)-1]].(map[string]interface{})
                 if !ok {
                         util.CLIDebug(fmt.Sprintf("parse.setSingleLevelParamValue get ref param failed:%s",refStr))
-                        return fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                        return fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                 }
                 return setSingleLevelParamValue(refMap, outParamArr)
         }
@@ -300,7 +300,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
         pos, ok := paramMapTmp[inStr].(string)
         if !ok {
                 util.CLIDebug("parse.setSingleLevelParamValue get position failed")
-                return fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                return fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
         }
 
         /* 此接口处理非body param */
@@ -325,7 +325,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
         }
 
         if !isParamValid(paramTmpValue) {
-                return fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                return fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
         }
 
         *outParamArr = append(*outParamArr, paramTmpValue)
@@ -365,7 +365,7 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
                 case "formData":
                         formParams = append(formParams, item)
                 default:
-                        return nil, fmt.Errorf(GetMessage2(MSG_PARAM_INVALID_POSITION_ERROR,item.ParamName,item.Position))
+                        return nil, fmt.Errorf(util.GetMessage2(util.MSG_PARAM_INVALID_POSITION_ERROR,config.Language,item.ParamName,item.Position))
                 }
         }
 
@@ -500,7 +500,7 @@ func convertInterfaceToString(name interface{}) (string, error) {
                 return strconv.FormatInt(result, 10), nil
         } else { //do nothing
                 util.CLIDebug(fmt.Sprintf("unsupport the type of %v", name))
-                return "", fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                return "", fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
         }
 }
 
@@ -658,7 +658,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
 
         if !isParamValid(inParam) {
                 util.CLIDebug("parse.setOtherParamValueInBody parse param failed")
-                return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
         }
 
         *outParamArr = append(*outParamArr, inParam)
@@ -689,13 +689,13 @@ func setArrayParamValue(tmpValue interface{}, value interface{}) (interface{}, e
                                                 tmpV[key] = tmpValueMap[key]
                                         } else {
                                                 util.CLIDebug("parse.setArrayParamValue parse param failed:no item in array")
-                                                return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                                                return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                                         }
                                 }
                         }
                 } else {
                         util.CLIDebug("parse.setArrayParamValue parse param failed:is not array")
-                        return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                        return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                 }
         } else if tmpValueMap, ok := tmpValue.(map[string]interface{}); ok {
                 for key := range tmpValueMap {
@@ -703,7 +703,7 @@ func setArrayParamValue(tmpValue interface{}, value interface{}) (interface{}, e
                                 tmpV[key] = tmpValueMap[key]
                         } else {
                                 util.CLIDebug(fmt.Sprintf("parse.setArrayParamValue parse param failed:%s not exist",key))
-                                return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                                return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                         }
                 }
         }
@@ -773,7 +773,7 @@ func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool,
         additionalMap, ok := paramMap[TAG_ADDITIONALPROPERTIES].(map[string]interface{})
         if !ok {
                 util.CLIDebug("parse.parseAdditionalProperties parse failed:additionalProperties not exist")
-                return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
         }
 
         if paramType, ok := paramMap[TAG_TYPE].(string); ok && "object" == paramType {
@@ -819,7 +819,7 @@ func getOtherParam(paramArr []interface{}) ([]meta.InnerParam, error) {
                 paramMapTmp, ok := paramArr[i].(map[string]interface{})
                 if !ok {
                         util.CLIDebug(fmt.Sprintf("parse.getOtherParam parse param failed:item of %v is not map[string]interface{}",i))
-                        return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                        return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                 }
 
                 err := setSingleLevelParamValue(paramMapTmp, &otherParams)
@@ -934,7 +934,7 @@ func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
                 paramMapTmp, ok := paramArr[i].(map[string]interface{})
                 if !ok {
                         util.CLIDebug("param format error")
-                        return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                        return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                 }
 
                 if refStr, ok := paramMapTmp["$ref"].(string); ok {
@@ -942,7 +942,7 @@ func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
                         refMap, ok := paramMapTmp[refTmpArr[len(refTmpArr)-1]].(map[string]interface{})
                         if !ok {
                                 util.CLIDebug(fmt.Sprintf("parse.getBodyParamMap get ref param failed:%s is not exist",refStr))
-                                return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                                return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                         }
 
                         paramMapTmp = refMap
@@ -951,7 +951,7 @@ func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
                 pos, ok := paramMapTmp["in"].(string)
                 if !ok {
                         util.CLIDebug("param format error:have no in")
-                        return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                        return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                 }
 
                 if schemaMap, ok := paramMapTmp["schema"].(map[string]interface{}); ok && "body" == pos {
@@ -989,7 +989,7 @@ func getMethodFromMap(tmpMap map[string]interface{}) (string, error) {
              return  TAG_REF,nil
         }
         util.CLIDebug("parse.getMethodFromMap failed:incorrect data returned")
-        return config.NullString, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+        return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
 }
 
 func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {
@@ -1000,7 +1000,7 @@ func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {
 
         if 1 != len(keys) {
                 util.CLIDebug("parse.getKeyFromMap failed:incorrect data returned")
-                return config.NullString, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
         }
         return keys[0], nil
 }
@@ -1016,28 +1016,28 @@ func getOperationObject(resultMap map[string]interface{}, pathValue map[string]i
                 refStr, ok := pathValue[methodKey].(string)
                 if !ok {
                         util.CLIDebug(fmt.Sprintf("parse.getOperationObject failed:%s not exit",methodKey))
-                        return nil,fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                        return nil,fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                 }
 
                 refArr := strings.Split(refStr, "/")
                 refValue, ok := resultMap[refArr[1]].(map[string]interface{})
                 if !ok {
                         util.CLIDebug(fmt.Sprintf("parse.getOperationObject failed:%s not exit",refArr[1]))
-                        return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                        return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                 }
 
                 methodKey = refArr[2]
                 methodValue, ok = refValue[methodKey].(map[string]interface{})
                 if !ok {
                         util.CLIDebug(fmt.Sprintf("parse.getOperationObject failed:%s not map[string]interface",methodKey))
-                        return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                        return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                 }
         } else {
                 var isExist bool
                 methodValue, isExist = pathValue[methodKey].(map[string]interface{})
                 if !isExist {
                         util.CLIDebug(fmt.Sprintf("parse.getOperationObject failed:%s not map[string]interface",methodKey))
-                        return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                        return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                 }
         }
 
@@ -1049,7 +1049,7 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
         pathsMap, ok := resultMap["paths"].(map[string]interface{})
         if !ok {
                 util.CLIDebug("parse.getParamObject failed:paths not exist")
-                return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
         }
 
         pathKey, err := getKeyFromMap(pathsMap)
@@ -1061,7 +1061,7 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
         pathItemMap, ok := pathsMap[pathKey].(map[string]interface{})
         if !ok {
                 util.CLIDebug(fmt.Sprintf("parse.getParamObject failed:%s not map[string]interface",pathKey))
-                return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
         }
         //获取公共参数
         commonParamArr, ok := pathItemMap["parameters"].([]interface{})
@@ -1104,7 +1104,7 @@ func mergeCommonParameters(commonParamArr, paramArr []interface{}) ([]interface{
                 comParaMap,ok :=comPara.(map[string]interface{})
                 if(!ok){
                         util.CLIDebug("parse.mergeCommonParameters failed:common parameters is not correct")
-                        return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                        return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                 }
                 comName, ok := comParaMap[TAG_NAME].(string)
                 if(!ok){
@@ -1118,7 +1118,7 @@ func mergeCommonParameters(commonParamArr, paramArr []interface{}) ([]interface{
                                 }
                         }else{
                                 util.CLIDebug("parse.mergeCommonParameters failed:ref not exist")
-                                return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                                return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                         }
 
                 }else{
@@ -1136,12 +1136,12 @@ func checkParamExists(key string,value string,paramArr []interface{}) (bool,erro
                 paraMap,ok :=methodPara.(map[string]interface{})
                 if !ok{
                         util.CLIDebug("parse.checkParamExists failed:methodPara convert failed")
-                        return false, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                        return false, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                 }
                 v1, ok := paraMap[key].(string)
                 if !ok{
                         util.CLIDebug(fmt.Sprintf("parse.checkParamExists failed:%s not exist",key))
-                        return false, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                        return false, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
                 }
                 if value == v1 {
                         return true,nil

@@ -1,11 +1,11 @@
 package meta
 
 import (
-	"encoding/json"
-	"fmt"
-	"gopkg.in/yaml.v2"
-	"hwcloudcli/util"
-	"time"
+        "encoding/json"
+        "fmt"
+        "gopkg.in/yaml.v2"
+        "hwcloudcli/util"
+        "time"
 )
 
 type CacheType string
@@ -39,14 +39,14 @@ func (fc *FileCache) load() error {
 
 	dataByte, err := util.ReadFileWithLock(fc.filename)
 	if nil != err {
-		return fmt.Errorf("load cache failed")
+		return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_READ_FAILED_ERROR,Language,fc.filename))
 	}
 
 	if FC_HELP == fc.FcType {
 		tempItem := ItemList{}
 		err := json.Unmarshal(dataByte, &tempItem)
 		if nil != err {
-			return fmt.Errorf("load help cache failed")
+			return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_LOAD_FAILED_ERROR,Language,string(FC_HELP)+" "+fc.filename))
 		}
 
 		fc.Data = &tempItem
@@ -55,7 +55,7 @@ func (fc *FileCache) load() error {
 		tempApi := ApiDefinition{}
 		err := yaml.Unmarshal(dataByte, &tempApi)
 		if nil != err {
-			return fmt.Errorf("load template cache failed")
+			return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_LOAD_FAILED_ERROR,Language,string(FC_API)+" "+fc.filename))
 		}
 
 		fc.Data = &tempApi
@@ -64,13 +64,13 @@ func (fc *FileCache) load() error {
 		tempHost := ServiceEndpointInfo{}
 		err := json.Unmarshal(dataByte, &tempHost)
 		if nil != err {
-			return fmt.Errorf("load endpoint cache failed")
+			return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_LOAD_FAILED_ERROR,Language,string(FC_HOST)+" "+fc.filename))
 		}
 
 		fc.Data = &tempHost
 		fc.updateTime = tempHost.UpdateTime
 	} else {
-		panic("unknown cache type")
+		panic(util.GetMessage1(util.MSG_CACHE_UNKNOW_TYPE_ERROR,Language,string(fc.FcType)))
 	}
 
 	fc.dataByte = dataByte
@@ -84,7 +84,7 @@ func (fc *FileCache) UpdateTime() error {
 	var err error
 
 	if !fc.LoadFlag {
-		return fmt.Errorf("load cache first")
+		return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_NOLOAD_ERROR,Language,fc.filename))
 	}
 
 	if FC_HELP == fc.FcType {
@@ -92,7 +92,8 @@ func (fc *FileCache) UpdateTime() error {
 			tempItem.UpdateTime = time.Now().Unix()
 			dataByte, err = json.MarshalIndent(tempItem, "", "\t")
 			if nil != err {
-				return fmt.Errorf("udpate help cache time failed")
+				util.CLIDebug(fmt.Sprintf("udpate help cache time failed:%v",err))
+				return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_UPDATETIME_ERROR,Language,string(FC_HELP)+" "+fc.filename))
 			}
 		}
 	} else if FC_API == fc.FcType {
@@ -100,7 +101,8 @@ func (fc *FileCache) UpdateTime() error {
 			tempAPI.UpdateTime = time.Now().Unix()
 			dataByte, err = yaml.Marshal(tempAPI)
 			if nil != err {
-				return fmt.Errorf("udpate template cache time failed")
+				util.CLIDebug(fmt.Sprintf("udpate template cache time failed:%v",err))
+				return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_UPDATETIME_ERROR,Language,string(FC_API)+" "+fc.filename))
 			}
 		}
 	} else if FC_HOST == fc.FcType {
@@ -108,14 +110,16 @@ func (fc *FileCache) UpdateTime() error {
 			tempHost.UpdateTime = time.Now().Unix()
 			dataByte, err = json.MarshalIndent(tempHost, "", "\t")
 			if nil != err {
-				return fmt.Errorf("udpate endpoint cache time failed")
+				util.CLIDebug(fmt.Sprintf("udpate endpoint cache time failed:%v",err))
+				return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_UPDATETIME_ERROR,Language,string(FC_HOST)+" "+fc.filename))
 			}
 		}
 	}
 
 	err = util.WriteFileWithLock(fc.filename, dataByte)
 	if nil != err {
-		return fmt.Errorf("udpate cache time failed")
+		util.CLIDebug(fmt.Sprintf("udpate cache time failed:%v",err))
+		return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_WRITE_FAILED_ERROR,Language,fc.filename))
 	}
 
 	return nil
@@ -136,7 +140,7 @@ func (fc *FileCache) IsExpired() bool {
 			return false
 		}
 	} else {
-		panic("unknown cache type")
+		panic(util.GetMessage1(util.MSG_CACHE_UNKNOW_TYPE_ERROR,Language,string(fc.FcType)))
 	}
 
 	return true

@@ -66,14 +66,14 @@ func restInvokeApi(url string, method string, contentType string) (*http.Respons
 
 func GetHistoryCommand(singleCmd []string) {
 	operation := singleCmd[1]
-	description := GetMessage(MSG_HISTORY_USAGE_TIP)
+	description := util.GetMessage(util.MSG_HISTORY_USAGE_TIP,config.Language)
 	if IsHelp(singleCmd) {
 		config.SingleCmdHelpWithoutParam(operation, description)
 		return
 	}
 
 	if 2 != len(singleCmd) {
-		fmt.Println(GetMessage1(MSG_PARAM_INVALID_ERROR, singleCmd[2]))
+		fmt.Println(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR,config.Language, singleCmd[2]))
 		config.SingleCmdHelpWithoutParam(operation, description)
 		return
 	}

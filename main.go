@@ -34,12 +34,11 @@ func main() {
                 fmt.Println(err)
                 return
         }
-
         err = config.SetLanguage()
         if nil != err {
                 fmt.Println(err)
                 return
         }
-
+        meta.Language=config.Language
         cli.ProcessCommand(os.Args)
 }

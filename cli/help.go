@@ -41,21 +41,21 @@ func optionHelp() {
 		fmt.Println(spaceStr + config.ParamPrefix + param)
 		switch param {
 		case config.PROFILE:
-			fmt.Println(nextSpaceStr + GetMessage(MSG_PROFILE_USAGE_TIP))
+			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_PROFILE_USAGE_TIP,config.Language))
 		case config.OUTPUT:
-			fmt.Println(nextSpaceStr + GetMessage(MSG_OUTPUT_USAGE_TIP))
+			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_OUTPUT_USAGE_TIP,config.Language))
 		case config.MODE:
-			fmt.Println(nextSpaceStr + GetMessage(MSG_MODE_USAGE_TIP))
+			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_MODE_USAGE_TIP,config.Language))
 		case config.DEBUG:
-			fmt.Println(nextSpaceStr + GetMessage(MSG_DEBUG_USAGE_TIP))
+			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_DEBUG_USAGE_TIP,config.Language))
 		case config.REGION:
-			fmt.Println(nextSpaceStr + GetMessage(MSG_REGION_USAGE_TIP))
+			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_REGION_USAGE_TIP,config.Language))
 		case config.PROJECT_ID:
-			fmt.Println(nextSpaceStr + GetMessage(MSG_PROJECTID_USAGE_TIP))
+			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_PROJECTID_USAGE_TIP,config.Language))
 		case config.HELP:
-			fmt.Println(nextSpaceStr + GetMessage(MSG_HELP_USAGE_TIP))
+			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_HELP_USAGE_TIP,config.Language))
 		case config.JSON_INPUT:
-			fmt.Println(nextSpaceStr + GetMessage(MSG_JSONINPUT_USAGE_TIP))
+			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_JSONINPUT_USAGE_TIP,config.Language))
 		default:
 			fmt.Println(nextSpaceStr + param)
 		}
@@ -125,7 +125,7 @@ func getUsage(param *meta.InnerParam) string {
 	}
 
 	if string(OBJECT) == param.ParamType {
-		str += prefix + GetMessage(MSG_PARAM_OBJECT_FORMAT_TIP)
+		str += prefix + util.GetMessage(util.MSG_PARAM_OBJECT_FORMAT_TIP,config.Language)
 	}
 
 	return str
@@ -143,7 +143,7 @@ func getRequired(param *meta.InnerParam) (paramValue string) {
 }
 
 func getRegionOrProjectUsage(key string) string {
-	return GetMessage2(MSG_REGION_OR_PROJECT_TIP,key,key)
+	return util.GetMessage2(util.MSG_REGION_OR_PROJECT_TIP,config.Language,key,key)
 }
 
 func isHiddenParam(name string) bool {
@@ -158,7 +158,7 @@ func AssociationService(service, input string) {
 		return
 	}
 
-	fmt.Println(GetMessage(MSG_ASSOCIATION_OPERATIONS_TIP))
+	fmt.Println(util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP,config.Language))
 	fmt.Println()
 
 	isValidInput := false
@@ -172,9 +172,9 @@ func AssociationService(service, input string) {
 
 	if isValidInput {
 		fmt.Println()
-		fmt.Println(GetMessage1(MSG_OPERATION_HELP_TIP,service))
+		fmt.Println(util.GetMessage1(util.MSG_OPERATION_HELP_TIP,config.Language,service))
 	} else {
-		fmt.Println(service, GetMessage1(MSG_OPERATION_INVALID_ERROR,input))
+		fmt.Println(service, util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR,config.Language,input))
 	}
 }
 
@@ -266,7 +266,7 @@ func getServicesFromRemote() ([]string, error) {
 	response, err := sendRequest(request)
 	if nil != err {
 		util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
-		return nil, fmt.Errorf(GetMessage(MSG_SERVICE_GET_FAILED_ERROR),GetMessage1(MSG_ONLINE_HELP_TIP,config.SupportUrl))
+		return nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR,config.Language),util.GetMessage1(util.MSG_ONLINE_HELP_TIP,config.Language,config.SupportUrl))
 	}
 
 	var services []string

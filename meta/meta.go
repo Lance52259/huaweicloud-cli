@@ -73,7 +73,7 @@ func removeTemplate() {
 	/* remove api template, api list, endpoint cache file */
 	templatePath, err := ioutil.ReadDir(GetTemplateMetaPath())
 	if nil != err {
-		fmt.Println("clear mata cache phrase1 failed, continue")
+		util.CLIDebug(fmt.Sprintf("meta.removeTemplate failed:%v",err))
 		return
 	}
 
@@ -105,7 +105,7 @@ func removeSystemCache() {
 	/* remove service list cache file */
 	metaPath, err := ioutil.ReadDir(GetMetadataPath())
 	if nil != err {
-		fmt.Println("clear mata cache phrase2 failed, continue")
+		util.CLIDebug(fmt.Sprintf("meta.removeSystemCache failed:%v",err))
 		return
 	}
 
@@ -117,11 +117,9 @@ func removeSystemCache() {
 }
 
 func ClearMeta() {
-
 	removeTemplate()
 	removeSystemCache()
-
-	fmt.Println("clear meta cache finish")
+	fmt.Println(util.GetMessage(util.MSG_CACHE_CLEAR_SUCCESS,Language))
 }
 
 func SetMetaExpireTime() {

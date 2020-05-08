@@ -125,7 +125,7 @@ func getToken(response *http.Response) (string, error) {
 		return response.Header[config.X_SUBJECT_TOKEN][0], nil
 	}
 
-	return "", fmt.Errorf(GetMessage(MSG_AUTH_FAILED_ERROR))
+	return "", fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR,config.Language))
 }
 
 func processUserAuth(ctx *Context) (string, error) {
@@ -134,7 +134,7 @@ func processUserAuth(ctx *Context) (string, error) {
 
 	region := getValueFromOptions(config.REGION, ctx.inputParams)
 	if 0 == len(region) {
-		return "", fmt.Errorf(GetMessage1(MSG_PARAM_REQUIRED_MISSING_ERROR,config.REGION))
+		return "", fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR,config.Language,config.REGION))
 	}
 
 	host, err := GetEndPoint(ctx.command.service, region)
@@ -143,7 +143,7 @@ func processUserAuth(ctx *Context) (string, error) {
 	}
 
 	if 0 == len(host) {
-		return "",fmt.Errorf(GetMessage2(MSG_PARAM_UNSUPPORT_REGION_ERROR,ctx.command.service, region))
+		return "",fmt.Errorf(util.GetMessage2(util.MSG_PARAM_UNSUPPORT_REGION_ERROR,config.Language,ctx.command.service, region))
 	}
 
 	cliRequest.Host = host

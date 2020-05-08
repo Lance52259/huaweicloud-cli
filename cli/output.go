@@ -382,7 +382,7 @@ func jsonOutput(body string, outputDef *meta.OutputDefinition) {
 		var bodyMap = make(map[string]interface{})
 		err := util.ConvertStrToMap(body, &bodyMap)
 		if nil != err {
-			fmt.Println(GetMessage(MSG_OUTPUT_UNKNOW_ERROR))
+			fmt.Println(util.GetMessage(util.MSG_OUTPUT_UNKNOW_ERROR,config.Language))
 			util.PrintPrettyJson(body)
 			return
 		}
@@ -403,7 +403,7 @@ func tableOutput(body string, outputDef *meta.OutputDefinition, format string) {
 		var bodyMap = make(map[string]interface{})
 		err := util.ConvertStrToMap(body, &bodyMap)
 		if nil != err {
-			fmt.Println(GetMessage(MSG_OUTPUT_UNKNOW_ERROR))
+			fmt.Println(util.GetMessage(util.MSG_OUTPUT_UNKNOW_ERROR,config.Language))
 			util.PrintPrettyJson(body)
 			return
 		}

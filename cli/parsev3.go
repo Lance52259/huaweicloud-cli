@@ -2,6 +2,7 @@ package cli
 
 import (
         "fmt"
+        "hwcloudcli/config"
         "hwcloudcli/meta"
         "hwcloudcli/util"
 )
@@ -36,7 +37,7 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
         pathsMap, ok := resultMap[TAG_PATHS].(map[string]interface{})
         if !ok {
                 util.CLIDebug("parsev3.getParamObjectV3 failed:paths not exist")
-                return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
         }
 
         pathKey, err := getKeyFromMap(pathsMap)
@@ -48,7 +49,7 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
         pathMap, ok := pathsMap[pathKey].(map[string]interface{})
         if !ok {
                 util.CLIDebug(fmt.Sprintf("parsev3.getParamObjectV3 failed:path %s parse failed",pathKey))
-                return nil, fmt.Errorf(GetMessage(MSG_META_CONSTRUCT_ERROR))
+                return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
         }
         //获取公共参数
         commonParamArr, ok := pathMap[TAG_PARAMETERS].([]interface{})

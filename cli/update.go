@@ -186,7 +186,7 @@ func sendUpdateRequest(url string, contentType string) ([]byte, error) {
 
         if !isSuccess(response.StatusCode) {
                 fmt.Println(response.StatusCode)
-                return nil, fmt.Errorf(GetMessage(MSG_UPDATE_REQUEST_FAILED_ERROR))
+                return nil, fmt.Errorf(util.GetMessage(util.MSG_UPDATE_REQUEST_FAILED_ERROR,config.Language))
         }
 
         return body, nil
@@ -225,7 +225,7 @@ func checkShaValue(body []byte, url string) error {
 
         if calValue != shaValue {
                 util.CLIDebug("sha256 verification failed")
-                return fmt.Errorf(GetMessage(MSG_UPDATE_FAILED_ERROR))
+                return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR,config.Language))
         }
 
         return nil
@@ -257,7 +257,7 @@ func upgrade(cmd string) (err error) {
                 err = decompressTargzFile(fileName)
         } else {
                 util.CLIDebug("unsupport format")
-                err = fmt.Errorf(GetMessage(MSG_UPDATE_FAILED_ERROR))
+                err = fmt.Errorf(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR,config.Language))
         }
 
         /* 删除压缩包 */
@@ -271,7 +271,7 @@ func upgrade(cmd string) (err error) {
 
 func checkUpgradeParam(singleCmd []string) error {
         operation := singleCmd[1]
-        description := GetMessage(MSG_UPDATE_USAGE_TIP)
+        description := util.GetMessage(util.MSG_UPDATE_USAGE_TIP,config.Language)
 
         if util.IsHelp(singleCmd) {
                 config.SingleCmdHelpWithoutParam(operation, description)
@@ -279,7 +279,7 @@ func checkUpgradeParam(singleCmd []string) error {
         }
 
         if len(singleCmd) != 2 {
-                fmt.Println(GetMessage1(MSG_PARAM_INVALID_ERROR, singleCmd[2]))
+                fmt.Println(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR,config.Language, singleCmd[2]))
                 config.SingleCmdHelpWithoutParam(operation, description)
                 return fmt.Errorf("param error")
         }
@@ -289,7 +289,7 @@ func checkUpgradeParam(singleCmd []string) error {
 
 func upgradeStatement() error {
         var inputStr string
-        fmt.Println(GetMessage(MSG_UPDATE_STATEMENT))
+        fmt.Println(util.GetMessage(util.MSG_UPDATE_STATEMENT,config.Language))
         _, err := fmt.Scanln(&inputStr)
         if nil != err {
                 fmt.Println(err)
@@ -300,7 +300,7 @@ func upgradeStatement() error {
                 return nil
         }
 
-        return fmt.Errorf(GetMessage(MSG_UPDATE_USER_DISAGREE))
+        return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_USER_DISAGREE,config.Language))
 }
 
 func checkUpgrade(singleCmd []string) {
@@ -320,10 +320,10 @@ func checkUpgrade(singleCmd []string) {
         err = upgrade(singleCmd[0])
         if nil != err {
                 _ = util.RecordCommand(singleCmd, "failed")
-                fmt.Println(GetMessage(MSG_UPDATE_FAILED_ERROR), err.Error())
+                fmt.Println(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR,config.Language), err.Error())
                 return
         }
 
         _ = util.RecordCommand(singleCmd, "success")
-        fmt.Printf(GetMessage(MSG_UPDATE_SUCCESS))
+        fmt.Printf(util.GetMessage(util.MSG_UPDATE_SUCCESS,config.Language))
 }
