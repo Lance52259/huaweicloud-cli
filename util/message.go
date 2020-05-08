@@ -225,7 +225,7 @@ func configInit() {
         dict[MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR+MSG_CODE_LINK+"cn"] = "不支持的语言:%s"
         dict[MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR+MSG_CODE_LINK+"en"] = "Unsupported language:%s"
         dict[MSG_CONFIG_PROFILE_DELETE_SUCCESS+MSG_CODE_LINK+"cn"] = "删除配置成功:%s"
-        dict[MSG_CONFIG_PROFILE_DELETE_SUCCESS+MSG_CODE_LINK+"en"] = "Delete profile successfully."
+        dict[MSG_CONFIG_PROFILE_DELETE_SUCCESS+MSG_CODE_LINK+"en"] = "Delete profile successfully: %s"
         dict[MSG_CONFIG_PROFILE_DELETE_ERROR+MSG_CODE_LINK+"cn"] = "删除配置失败:%s"
         dict[MSG_CONFIG_PROFILE_DELETE_ERROR+MSG_CODE_LINK+"en"] = "Failed to delete profile:%s"
         dict[MSG_CONFIG_HELP_TIP+MSG_CODE_LINK+"cn"] = "配置管理，进行profile配置添加、删除和修改等操作"
