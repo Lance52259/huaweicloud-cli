@@ -271,7 +271,7 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
                                         }
                                         queryStr += paramStr
                                 } else {
-                                        return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR,config.Language, queryKey))
+                                        return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_UNKNOW_TYPE_ERROR,config.Language, queryKey))
                                 }
                         }
                 }
