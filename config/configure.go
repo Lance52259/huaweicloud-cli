@@ -664,8 +664,6 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
         }
 
         if err := setProfileValue(paramMap, &profile, isProfileExist, operation); nil != err {
-                fmt.Println(err)
-                OperationHelp(SET)
                 return err
         }
 
@@ -690,17 +688,12 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
 /* set分为新建和修改 */
 func Set(paramMap map[string]string) error {
         if nil == paramMap {
-                fmt.Println(util.GetMessage(util.MSG_PARAM_NO_ERROR,Language))
-                OperationHelp(SET)
                 return fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR,Language))
         }
-
         if err := modifyConfiguration(paramMap, SET); nil != err {
                 return err
         }
-
         _ = util.RecordCommand(os.Args, "success")
-
         return nil
 }
 

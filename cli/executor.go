@@ -475,6 +475,9 @@ func doConfigureCmd(multiLevelCmd []string) {
         case config.SET:
                 err := config.Set(paramMap)
                 processSetResult(err)
+                if err != nil {
+                        config.OperationHelp(config.SET)
+                }
         case config.SHOW:
                 config.Show(paramMap)
         case config.LIST:
