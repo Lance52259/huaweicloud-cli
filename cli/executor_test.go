@@ -202,7 +202,7 @@ func TestCheckRequiredParam(t *testing.T) {
         assert.Nil(t, err)
         inputParams = getCommandParams(serviceCmd)
         err = checkRequiredParam(inputParams)
-	assert.Equal(t, "require server.nics.[N].subnet_id", err.Error())
+	assert.Equal(t, "缺少必填参数:server.nics.[N].subnet_id", err.Error())
 }
 
 func TestReplaceDigits(t *testing.T) {
@@ -302,6 +302,10 @@ func TestAnonymousProfile(t *testing.T) {
 
 func TestBuildBody(t *testing.T) {
         SetInnerRequestFlag()
+        serviceCmd := []string{
+                "--debug",
+        }
+        util.SetCLIWorkMode(serviceCmd)
         templateStr := `{
      "server": {
        "adminPass": "",

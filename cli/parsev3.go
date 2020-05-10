@@ -2,6 +2,7 @@ package cli
 
 import (
         "fmt"
+        "hwcloudcli/config"
         "hwcloudcli/meta"
         "hwcloudcli/util"
 )
@@ -35,7 +36,8 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
 func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
         pathsMap, ok := resultMap[TAG_PATHS].(map[string]interface{})
         if !ok {
-                return nil, fmt.Errorf("paths not exist")
+                util.CLIDebug("parsev3.getParamObjectV3 failed:paths not exist")
+                return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
         }
 
         pathKey, err := getKeyFromMap(pathsMap)
@@ -46,7 +48,8 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
         apiDef.Request.Path = pathKey
         pathMap, ok := pathsMap[pathKey].(map[string]interface{})
         if !ok {
-                return nil, fmt.Errorf("parse data failed")
+                util.CLIDebug(fmt.Sprintf("parsev3.getParamObjectV3 failed:path %s parse failed",pathKey))
+                return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
         }
         //获取公共参数
         commonParamArr, ok := pathMap[TAG_PARAMETERS].([]interface{})
@@ -118,12 +121,12 @@ func setReference(paramMap map[string]interface{}) {
         }else{
                 schemaMap, ok := paramMap[TAG_SCHEMA].(map[string]interface{})
                 if !ok {
-                        util.CLIDebug("param 中不存在 schema 标签")
+                        util.CLIDebug("parsev3.setReference no schema tag in param")
                         return
                 }
                 refStr, ok := schemaMap[TAG_REF].(string)
                 if !ok {
-                        util.CLIDebug("schema 中不存在 $ref 标签")
+                        util.CLIDebug("parsev3.setReference no  $ref tag in schema")
                         return
                 }
                 getAndReplaceReference(refStr, schemaMap)
