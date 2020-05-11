@@ -7,8 +7,7 @@ language:
 #  构建工具
 dependencies:
   base:
-    go:  1.13.3
-    bm:  1.0.0
+    go:  1.14
 
 
 #  编译机类型
