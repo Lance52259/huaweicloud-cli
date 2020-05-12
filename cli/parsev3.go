@@ -117,7 +117,6 @@ func setReference(paramMap map[string]interface{}) {
         if(ok){
                 //parameters 中直接引用对象  productshort=servicestage&name=ActionOnInstance
                 getAndReplaceReference(refStr, paramMap)
-
         }else{
                 schemaMap, ok := paramMap[TAG_SCHEMA].(map[string]interface{})
                 if !ok {
