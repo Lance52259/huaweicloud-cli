@@ -132,9 +132,15 @@ func processUserAuth(ctx *Context) (string, error) {
 	/* construct api request */
 	cliRequest := ctx.command.definition.Request
 
-	region := getValueFromOptions(config.REGION, ctx.inputParams)
-	if 0 == len(region) {
-		return "", fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR,config.Language,config.REGION))
+	var region string
+
+        if(meta.EnvType == "beta") {
+		region = "cn-north-7"
+	} else{
+		region = getValueFromOptions(config.REGION, ctx.inputParams)
+		if 0 == len(region) {
+			return "", fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR,config.Language,config.REGION))
+		}
 	}
 
 	host, err := GetEndPoint(ctx.command.service, region)
