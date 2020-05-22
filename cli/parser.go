@@ -798,6 +798,40 @@ func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool,
         return setBodyParams(additionalMap, isRequired, inParam, outParamArr)
 }
 
+func parseAdditionalPropertiesTrue(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
+        _, ok := paramMap[TAG_ADDITIONALPROPERTIES].(bool)
+        if !ok {
+                util.CLIDebug("parse.parseAdditionalPropertiesTrue parse failed:additionalProperties not exist")
+                return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
+        }
+
+        if paramType, ok := paramMap[TAG_TYPE].(string); ok && "object" == paramType {
+                tmpMap := make(map[string]interface{})
+                additionalMap := make(map[string]interface{})
+
+                /* additionalProperties true  自定义格式*/
+                if "" == inParam.ParamName {
+                        inParam.ParamName = config.ParamObject
+                } else {
+                        inParam.ParamName += config.Separator + config.ParamObject
+                }
+
+                inParam.ParamType = paramType
+                additionalMap[TAG_TYPE] = "object"
+                value, err := setBodyParams(additionalMap, isRequired, inParam, outParamArr)
+                if nil != err {
+                        return nil, err
+                }
+
+                tmpMap[""] = value
+
+                return tmpMap, nil
+        }
+
+        util.CLIDebug("parse.parseAdditionalPropertiesTrue parse failed:additionalProperties is not object")
+        return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR,config.Language))
+}
+
 func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
         if _, ok := paramMap[TAG_REF]; ok {
                 return setRefParam(paramMap, isRequired, inParam, outParamArr)
@@ -807,6 +841,8 @@ func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam met
                 return setOtherParamInBody(paramMap, isRequired, inParam, outParamArr)
         } else if _, ok := paramMap[TAG_ADDITIONALPROPERTIES].(map[string]interface{}); ok {
                 return parseAdditionalProperties(paramMap, isRequired, inParam, outParamArr)
+        } else if _, ok := paramMap[TAG_ADDITIONALPROPERTIES].(bool); ok {
+                return parseAdditionalPropertiesTrue(paramMap, isRequired, inParam, outParamArr)
         } else {
                 return setOtherParamInBody(paramMap, isRequired, inParam, outParamArr)
         }
