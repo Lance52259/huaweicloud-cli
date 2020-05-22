@@ -882,6 +882,16 @@ func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}) b
         return true
 }
 
+func setObjectParamValue(paramKey, paramValue string, upItem map[string]interface{}) {
+        var paramMap map[string]interface{}
+        err := util.ConvertStrToMap(paramValue, &paramMap)
+        /*如果不是json字符串，转换失败，直接作为字符串赋给对应key*/
+        if err != nil {
+                upItem[paramKey] = paramValue
+        } else {
+                upItem[paramKey] = paramMap
+        }
+}
 func checkAndSetParamValue(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
 
         switch innerParam.ParamType {
@@ -916,14 +926,9 @@ func checkAndSetParamValue(upItem map[string]interface{}, index int, paramKey, p
                         (upItem[paramKey].([]interface{}))[index-1] = paramValue
                 }
         case string(OBJECT):
-		var paramMap map[string]interface{}
-		err := util.ConvertStrToMap(paramValue, &paramMap)
-		/*如果不是json字符串，转换失败，直接作为字符串赋给对应key*/
-		if err != nil {
-			upItem[paramKey] = paramValue
-		} else {
-			upItem[paramKey] = paramMap
-		}
+
+	     setObjectParamValue(paramKey, paramValue, upItem)
+
 
         default:
                 return fmt.Errorf(util.GetMessage2(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR,config.Language,paramKey, innerParam.ParamType))
