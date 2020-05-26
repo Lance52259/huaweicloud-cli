@@ -1158,7 +1158,7 @@ func mergeCommonParameters(commonParamArr, paramArr []interface{}) ([]interface{
                         }
 
                 }else{
-                        duplicate,err=checkParamExists(TAG_NAME,comName,paramArr)
+                        duplicate,_=checkParamExists(TAG_NAME,comName,paramArr)
                 }
                 if !duplicate{
                         paramArr = append(paramArr, comPara)
