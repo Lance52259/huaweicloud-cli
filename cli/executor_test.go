@@ -91,7 +91,7 @@ func TestGetCommandParams(t *testing.T) {
         commandParams = getCommandParams(inputParams)
         assert.Equal(t, []string{"--page=2", "--profile=test", "--output=table"}, commandParams)
 
-        inputParams = []string{"hcloud", "ecs", "NovaListAvailabilityZone"}
+        inputParams = []string{"hcloud", "ecs", "NovaListAvailabilityZones"}
         commandParams = getCommandParams(inputParams)
         assert.Equal(t, 0, len(commandParams))
 }

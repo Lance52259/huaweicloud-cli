@@ -12,7 +12,7 @@ type AesMode string
 
 const (
     GCM   AesMode = "gcm"
-    Nonce         = "8u2w2v1l2g2n"
+    Nonce  AesMode = "8u2w2v1l2g2n"
 )
 
 func AesGcmEncrypt(plainText, key, nonce []byte) ([]byte, error) {
