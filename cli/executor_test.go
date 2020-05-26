@@ -300,6 +300,29 @@ func TestAnonymousProfile(t *testing.T) {
 
 }
 
+func TestCheckAndSetParamValue(t *testing.T){
+        params := []string{
+                "--body.external_fields.paramjson={\"id\":\"123\",\"name\":\"123\"}",
+                "--external_fields.timestamps=7",
+                "--external_fields.id=\"home\"",
+        }
+        upItem := make(map[string]interface{}, len(params))
+        var indexParam int
+        innerParam := meta.InnerParam{ParamName: "external_fields.{*}", Alias: "external_fields.{*}", Required: false, Position: "body", ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}
+        var err error
+        for index := 0; index < len(params); index++ {
+                input := params[index]
+                inputKey, inputValue := getParamDetail(input)
+                upItem[inputKey] = ""
+                err = checkAndSetParamValue(upItem, indexParam, inputKey, inputValue, innerParam)
+                if err != nil {
+                        break
+                }
+        }
+        assert.Nil(t, err)
+        assert.Equal(t,upItem["body.external_fields.paramjson"].(map[string]interface{})["id"],"123")
+}
+
 func TestBuildBody(t *testing.T) {
         SetInnerRequestFlag()
         serviceCmd := []string{
