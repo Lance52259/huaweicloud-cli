@@ -6,7 +6,7 @@ Api_Url=${Api_Url}
 envType=${envType}
 flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExplorerDomain=${Api_Url} -X hwcloudcli/meta.EnvType=${envType}"
 ##export GO111MODULE=off
-export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
+export GOPROXY=http://cmc.centralrepo.rnd.huawei.com/cbu-go,direct
 
 echo "building project windows ..."
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build  -ldflags "${flags}" -o hcloud.exe
