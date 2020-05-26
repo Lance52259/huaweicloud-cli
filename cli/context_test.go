@@ -69,7 +69,7 @@ func TestGetRegion(t *testing.T) {
         serviceCmd := []string{
                 "hcloud",
                 "ecs",
-                "NovaListAvailabilityZone",
+                "NovaListAvailabilityZones",
         }
 
         inputParams := getCommandParams(serviceCmd)
