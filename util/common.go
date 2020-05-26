@@ -255,7 +255,11 @@ func ReadFileWithLock(filename string) ([]byte, error) {
 	if nil != err {
 		panic(err)
 	}
-	defer ReleaseFileLock(fd)
+	defer func(){
+		if err:=ReleaseFileLock(fd); nil!=err{
+			fmt.Println("release file lock failed,err is ",err)
+		}
+	}()
 
 	fileByte, err := ioutil.ReadAll(fd)
 	if nil != err {
@@ -277,7 +281,11 @@ func WriteFileWithLock(filename string, data []byte) error {
 	if nil != err {
 		panic(err)
 	}
-	defer ReleaseFileLock(fd)
+	defer func(){
+		if err:=ReleaseFileLock(fd); nil!=err{
+			fmt.Println("release file lock failed,err is ",err)
+		}
+	}()
 
 	n, err := fd.Write(data)
 	if err == nil && n < len(data) {
@@ -299,7 +307,7 @@ func IsContainParam(key string, param []string) bool {
 
 func IsContainParamIgnoreCase(key string, param []string) (contain bool,value string) {
 	for index := 0; index < len(param); index++ {
-		if strings.ToLower(param[index]) == strings.ToLower(key) {
+		if strings.EqualFold(param[index],key) {
 			return true,param[index]
 		}
 	}

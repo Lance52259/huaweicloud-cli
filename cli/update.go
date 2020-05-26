@@ -325,5 +325,5 @@ func checkUpgrade(singleCmd []string) {
         }
 
         _ = util.RecordCommand(singleCmd, "success")
-        fmt.Printf(util.GetMessage(util.MSG_UPDATE_SUCCESS,config.Language))
+        fmt.Println(util.GetMessage(util.MSG_UPDATE_SUCCESS,config.Language))
 }

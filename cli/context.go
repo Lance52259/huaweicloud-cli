@@ -19,7 +19,6 @@ import (
 type Context struct {
         command      *Command
         inputParams  []string /* 参数列表字符串 */
-        innerParams  []string /* 内部参数列表字符串 */
         options      []string /* 选项列表字符串 */
         pathParams   []string /* 在path中的参数字符串 */
         bodyParams   []string /* 在body中的参数字符串 */
@@ -30,12 +29,9 @@ type Context struct {
 
         jsonInput   map[string]interface{} /* 添加json 输入 */
         profile     *config.Profile        /* 当前配置 */
-        cliRequest  *meta.CLIRequest       /* cli 构造的 request */
-        cliResponse *http.Response         /* cli 请求的response */
 
         region    string /* 命令当前region */
         projectId string /* 操作的projectId */
-        isHelp    bool   /* 是否帮助 */
 }
 
 /*
