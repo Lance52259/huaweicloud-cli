@@ -35,7 +35,7 @@ func TestCommand(t *testing.T) {
 	serviceCmd = []string{
 		"hcloud",
 		"ecs",
-		"NovaListAvailabilityZone",
+		"NovaListAvailabilityZones",
 		"--access-key=access-key",
 		"--secret-key=secret-key",
 		"--region=ap-southeast-1",

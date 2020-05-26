@@ -11,7 +11,7 @@
     hcloud [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]
 例如：
 
-    $ hcloud ecs NovaListAvailabilityZone
+    $ hcloud ecs NovaListAvailabilityZones
     $ hcloud ecs GetFlavors --profile=aoding
     $ hcloud ecs ShowServer --server_id=0439ce2d-2974-XXXX-XXXX-e3a33ca9a5f7 --output=table
 
@@ -213,7 +213,7 @@ json 格式 需要指定 --output 参数
 
 华为云命令行除了可以从配置文件读取region信息外，还可以显示指定操作的region 信息，如：
 
-    $ hcloud ecs NovaListAvailabilityZone --region==ap-southeast-1
+    $ hcloud ecs NovaListAvailabilityZones --region==ap-southeast-1
 
 *   --project 选项
 
@@ -263,7 +263,7 @@ table 格式输出：
 华为云支持token和AK/SK两种认证模式，默认推荐使用AK/SK。用户也可以显示指定命令使用哪一种认证模式
 
 
-    $ hcloud ecs NovaListAvailabilityZone --mode=token
+    $ hcloud ecs NovaListAvailabilityZones --mode=token
 
 
 *   --profile 选项
@@ -389,13 +389,13 @@ json文本的参数输入格式如下，根据参数在请求中的位置形成j
 * AK/SK方式
     用户可以直接输入 ak/sk 进行openAPI的远程调用
     
-    $ hcloud ecs NovaListAvailabilityZone --region=cn-north-1 --access-key=XXX  --secret-key=XXX
+    $ hcloud ecs NovaListAvailabilityZones --region=cn-north-1 --access-key=XXX  --secret-key=XXX
 
 
 * 用户名密码方式
     用户可以直接输入iam 用户名、密码、域账号、项目id
     
-    $ hcloud ecs NovaListAvailabilityZone --region=cn-north-1 --username=user --password=password --domain=domain_name --project-id=123
+    $ hcloud ecs NovaListAvailabilityZones --region=cn-north-1 --username=user --password=password --domain=domain_name --project-id=123
     
     注： 其中项目id是非必选的， 如果调用的openAPI可以不指定项目id,可则用户可以省略--project-id参数
     
