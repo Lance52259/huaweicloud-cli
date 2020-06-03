@@ -33,7 +33,7 @@ func IsHelp(commandStr []string) bool {
 
 func optionHelp() {
 	nextSpaceStr := spaceStr + spaceStr
-	fmt.Println("Options:")
+	fmt.Println(util.GetMessage(util.MSG_OPTIONS_TIP,config.Language))
 
 	params := OptionsLib
 	for index := 0; index < len(params); index++ {
@@ -63,7 +63,7 @@ func optionHelp() {
 }
 
 func serviceSupport() {
-	fmt.Println("Available Services:")
+	fmt.Println(util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP, config.Language))
 	services, _, err := getAllService()
 	if nil != err {
 		fmt.Println()
@@ -76,22 +76,27 @@ func serviceSupport() {
 	}
 }
 
-func SystemHelp() {
+func SystemHelp(flag bool) {
 	fmt.Println(config.GetCopyright())
 	fmt.Println()
-	fmt.Println("Usage:")
+	fmt.Println(util.GetMessage(util.MSG_USAGE_TIP,config.Language))
 	fmt.Println(spaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]")
+	fmt.Println()
+	fmt.Println(util.GetMessage(util.MSG_SIMPLE_TIP,config.Language))
+	fmt.Println(spaceStr + "hcloud ECS NovaListAvailabilityZones")
 	fmt.Println()
 	optionHelp()
 	fmt.Println()
-	fmt.Println("System command:")
+	fmt.Println(util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP,config.Language))
 	fmt.Println(spaceStr + "configure")
 	fmt.Println(spaceStr + "update")
 	fmt.Println(spaceStr + "meta")
 	fmt.Println(spaceStr + "version")
 	fmt.Println(spaceStr + "history")
 	fmt.Println()
-	serviceSupport()
+	if flag {
+		serviceSupport()
+	}
 }
 
 func getUsage(param *meta.InnerParam) string {
