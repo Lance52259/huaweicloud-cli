@@ -284,7 +284,7 @@ json 格式 需要指定 --output 参数:
     示例6.1：
     $ hcloud --help
     
- 获取指定服务的API信息, 命令如下: 
+ 获取指定服务的信息, 命令如下: 
  
     $ hcloud service --help 
     例如: 获取 ecs 服务的API信息：
@@ -493,5 +493,5 @@ json文本的参数输入格式如下, 根据参数在请求中的位置形成js
     示例8.2: 
     $ hcloud ecs NovaListAvailabilityZones --region=cn-north-1 --username=user --password=password --domain=domain_name --project-id=123
     
- 注： 其中项目id是非必选的, 如果调用的openAPI可以不指定项目id, 可则用户可以省略 --project-id 参数。
+ 注： 其中项目id是非必选的, 如果调用的openAPI可以不指定项目id, 则用户可以省略 --project-id 参数。
     
