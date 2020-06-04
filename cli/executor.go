@@ -1355,6 +1355,8 @@ func processResponse(response *http.Response, cliContext *Context) {
                 commandResult = "success"
         } else if isServerError(response.StatusCode) {
                 fmt.Println(response.Status)
+        } else if strings.EqualFold(OBS_SERVER, cliContext.command.service) {
+                fmt.Println(bodyStr)
         } else {
                 if "text/html" == contentType {
                         fmt.Println(response.Status)
