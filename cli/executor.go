@@ -884,7 +884,8 @@ func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}) b
 
 func setObjectParamValue(paramKey, paramValue string, upItem map[string]interface{}) {
         var paramMap map[string]interface{}
-        err := util.ConvertStrToMap(paramValue, &paramMap)
+        var strData = []byte(paramValue)
+        err := json.Unmarshal(strData, &paramMap)
         /*如果不是json字符串，转换失败，直接作为字符串赋给对应key*/
         if err != nil {
                 upItem[paramKey] = paramValue
