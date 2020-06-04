@@ -48,7 +48,7 @@ func TestOptionHelp(t *testing.T) {
 
 func TestSystemHelp(t *testing.T) {
 
-	SystemHelp()
+	SystemHelp(true)
 	assert.True(t, true)
 }
 

@@ -387,7 +387,7 @@ func processSingleSystemCommand(singleCmd []string) {
         } else if "meta" == command {
                 operatorMeta(singleCmd)
         } else {
-                SystemHelp()
+                SystemHelp(true)
         }
 }
 
@@ -496,7 +496,7 @@ func processMultiLevelSystemCommand(multiLevelCmd []string) {
                 doConfigureCmd(multiLevelCmd)
         } else {
                 fmt.Println(util.GetMessage1(util.MSG_UNKNOW_COMMAND_ERROR,config.Language,command))
-                SystemHelp()
+                SystemHelp(true)
         }
 }
 
@@ -1281,7 +1281,7 @@ func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinitio
 
 func needPrintBody(service, operation string) bool {
 
-        if OBS_SERVER == service && "GetObject" == operation {
+        if strings.EqualFold(OBS_SERVER, service) && "GetObject" == operation {
                 return false
         }
 
@@ -1648,7 +1648,12 @@ func ProcessCommand(inputCmd []string) {
 
         command := preProcessCommand(inputCmd)
         if !PreCheckInput(command) {
-                SystemHelp()
+                /* hcloud */
+                if len(command) < 2 {
+                        SystemHelp(false)
+                } else {
+                        SystemHelp(true)
+                }
                 return
         }
 
