@@ -96,7 +96,10 @@ func SystemHelp(flag bool) {
 	fmt.Println()
 	if flag {
 		serviceSupport()
+		fmt.Println()
 	}
+
+	fmt.Println(util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP, config.Language))
 }
 
 func getUsage(param *meta.InnerParam) string {

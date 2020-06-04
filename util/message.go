@@ -15,6 +15,7 @@ const (
         MSG_OPTIONS_TIP                         = "OPTIONS_TIP"
         MSG_SYSTEM_COMMAND_TIP                  = "SYSTEM_COMMAND_TIP"
         MSG_AVAILABLE_SERVICES_TIP              = "AVAILABLE_SERVICES_TIP"
+        MSG_GET_HELP_COMMAND_INFO_TIP           = "GET_HELP_COMMAND_INFO_TIP"
         MSG_APIINFO_RESPONSE_BODY_EMPTY_ERROR   = "APIINFO_RESPONSE_BODY_EMPTY_ERROR"
         MSG_APIS_GET_FAILED_ERROR               = "APIS_GET_FAILED_ERROR"
         MSG_ASSOCIATION_OPERATIONS_TIP          = "ASSOCIATION_OPERATIONS_TIP"
@@ -333,6 +334,8 @@ func otherInit() {
         dict[MSG_SYSTEM_COMMAND_TIP+LANG_EN_SUFFIX] = "System command:"
         dict[MSG_AVAILABLE_SERVICES_TIP+LANG_CN_SUFFIX] = "可用服务:"
         dict[MSG_AVAILABLE_SERVICES_TIP+LANG_EN_SUFFIX] = "Available Services:"
+        dict[MSG_GET_HELP_COMMAND_INFO_TIP+LANG_CN_SUFFIX] = "请使用 'hcloud --help' 获取更多信息"
+        dict[MSG_GET_HELP_COMMAND_INFO_TIP+LANG_EN_SUFFIX] = "Please use 'hcloud --help' to get more information"
 }
 func apiexplorerInit() {
         dict[MSG_APIINFO_RESPONSE_BODY_EMPTY_ERROR+LANG_CN_SUFFIX] = "API详情响应body为空"
