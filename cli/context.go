@@ -211,7 +211,7 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
                 if 0 != len(project) {
                         templateCtx[PROJECT_ID] = project
                 } else {
-                        project = ctx.profile.GetProjectId()
+                        project = ctx.profile.ProjectId
                         templateCtx[PROJECT_ID] = project
                         if 0 == len(project) {
                                 return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR,config.Language, PROJECT_ID))

@@ -46,6 +46,7 @@ const (
 	DefaultRootKey = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
 	expiresAt      = "expires_at"
 	UpdaterDiff    = 31536000
+
 )
 
 var (

@@ -31,13 +31,6 @@ func createCipherKey() (CipherKey, error) {
 
 }
 
-func deleteCipherKey() {
-	configPath := meta.GetRootPath() + cipherFile
-	cipherRoot := meta.GetRootPath() + cipherRoot
-	_ = os.Remove(configPath)
-	_ = os.Remove(cipherRoot)
-}
-
 func LoadCipherKey() (CipherKey, error) {
 	var cipherKey CipherKey
 
@@ -206,8 +199,14 @@ func createRootFile(parentPath string, dir string, filename string, data string)
 func write(fp *os.File, data string) error {
 	defer fp.Close()
 	_, err := fp.WriteString(data)
+	if err!=nil {
+		return err
+	}
 	err = fp.Sync()
-	return err
+	if err!=nil {
+		return err
+	}
+	return nil
 }
 
 func UpdateCipher() {
@@ -283,7 +282,7 @@ func removePath(paths ...string) {
 	}
 }
 
-// 删除文件/文件夹
+// 重命名文件/文件夹
 func renamePath(oldPath, newPath string) {
 	if _, err := os.Stat(oldPath); nil == err {
 		err := os.Rename(oldPath, newPath)
