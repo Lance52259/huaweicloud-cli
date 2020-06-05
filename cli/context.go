@@ -160,13 +160,13 @@ func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
                 return fmt.Errorf(util.GetMessage2(util.MSG_PARAM_UNSUPPORT_REGION_ERROR,config.Language, ctx.command.service, region))
         }
 
-        if strings.EqualFold(OBS_SERVER,ctx.command.service) {
+        if strings.EqualFold(OBS_SERVER, ctx.command.service) {
                 bucket := getItemValueByName(ctx.headerParams, "Host")
                 if len(bucket) > 0 {
                         strArr := strings.Split(bucket,".")
                         /* self defined host */
                         if util.IsSelfDefHost(bucket) {
-                                cliRequest.Host =strArr[0]
+                                cliRequest.Host = strArr[0]
                                 return nil
                         }
                         cliRequest.Host = strArr[0] + "."
@@ -398,7 +398,7 @@ func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
 func (ctx *Context) getAuthMode() meta.AuthMode {
 
         /* obs is special, only support ak/sk mode */
-        if strings.EqualFold(OBS_SERVER,ctx.command.service) {
+        if strings.EqualFold(OBS_SERVER, ctx.command.service) {
                 return meta.OBS_AKSK
         }
 
