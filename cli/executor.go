@@ -1482,7 +1482,7 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
                 AuthMode:     meta.AKSK,
                 OutputFormat: "raw",
         }
-        anonymousProfile.SetConfiguration(&config.Configuration{CryptKey: util.GenerateCryptKey()})
+        anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
 
         ak, sk := cliContext.getAnonymousAKSK()
         anonymousProfile.SetEncryptAccessKeyId(ak)

@@ -19,6 +19,7 @@ func TestCreateConfiguration(t *testing.T) {
 
 	config := CreateConfiguration(profileName)
 	configuration.CryptKey = config.CryptKey
+	configuration.Crypter = config.Crypter
 	assert.Equal(t, config, configuration)
 
 	deleteConfiguration()
@@ -93,16 +94,17 @@ func TestNormalInit(t *testing.T) {
 	secretKey := "2"
 	p, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
 	configuration := getConfigurationWithProfile(profileName, p)
-
+	cipherKey, err := LoadCipherKey()
 	/* 初始化一个含有default profile的configuration */
-	NormalInit(paramMap)
+	NormalInit(paramMap,cipherKey)
 
 	config, err := getConfiguration()
 	assert.Nil(t, err)
 	configuration.CryptKey = config.CryptKey
-	cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.CryptKey)
+	configuration.Crypter = config.Crypter
+	cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.Crypter)
 	p.AccessKeyId = util.Base64Encode(cryptData)
-	cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.CryptKey)
+	cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.Crypter)
 	p.SecretAccessKey = util.Base64Encode(cryptData)
 	configuration.modifyProfile(p)
 	assert.Equal(t, configuration, config)
@@ -128,9 +130,10 @@ func TestSet(t *testing.T) {
 	config, err := getConfiguration()
 	assert.Nil(t, err)
 	configuration.CryptKey = config.CryptKey
-	cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.CryptKey)
+	configuration.Crypter = config.Crypter
+	cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.Crypter)
 	p.AccessKeyId = util.Base64Encode(cryptData)
-	cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.CryptKey)
+	cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.Crypter)
 	p.SecretAccessKey = util.Base64Encode(cryptData)
 	configuration.modifyProfile(p)
 	assert.Equal(t, configuration, config)
@@ -152,9 +155,10 @@ func TestSet(t *testing.T) {
 	config, err = getConfiguration()
 	assert.Nil(t, err)
 	configuration.CryptKey = config.CryptKey
-	cryptData, _ = util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.CryptKey)
+	configuration.Crypter = config.Crypter
+	cryptData, _ = util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.Crypter)
 	testProfile.AccessKeyId = util.Base64Encode(cryptData)
-	cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.CryptKey)
+	cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Crypter)
 	testProfile.SecretAccessKey = util.Base64Encode(cryptData)
 	configuration.modifyProfile(testProfile)
 	assert.Equal(t, configuration, config)
@@ -196,9 +200,10 @@ func TestDelete(t *testing.T) {
 		},
 	}
 	configuration.CryptKey = config.CryptKey
-	cryptData, _ := util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.CryptKey)
+	configuration.Crypter = config.Crypter
+	cryptData, _ := util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.Crypter)
 	testProfile.AccessKeyId = util.Base64Encode(cryptData)
-	cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.CryptKey)
+	cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Crypter)
 	testProfile.SecretAccessKey = util.Base64Encode(cryptData)
 	configuration.modifyProfile(testProfile)
 
@@ -268,7 +273,7 @@ func TestCheckConfigureParam(t *testing.T) {
 func TestGetAndPrintDefaultValue(t *testing.T) {
 	output := "raw"
 	region := "cn-south-1"
-	configuration := Configuration{CryptKey: util.GenerateCryptKey()}
+	configuration := Configuration{Crypter: util.GenerateCryptKey()}
 	p := Profile{OutputFormat: output, Region: region, config: &configuration}
 	p.SetEncryptAccessKeyId("1")
 	p.SetEncryptSecretAccessKey("2")

@@ -3,9 +3,11 @@ package util
 import (
     "crypto/aes"
     "crypto/cipher"
-    "fmt"
-    "math/big"
     "crypto/rand"
+    "crypto/sha256"
+    "fmt"
+    "golang.org/x/crypto/pbkdf2"
+    "math/big"
 )
 
 type AesMode string
@@ -13,6 +15,7 @@ type AesMode string
 const (
     GCM   AesMode = "gcm"
     Nonce  AesMode = "8u2w2v1l2g2n"
+    WorkCrypterLen = 32
 )
 
 func AesGcmEncrypt(plainText, key, nonce []byte) ([]byte, error) {
@@ -89,7 +92,7 @@ func GenerateCryptKey() string {
     在Windows系统中，Reader使用CryptGenRandom API生成随机数。
      */
     var letters = []rune("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
-    b := make([]rune, 32)
+    b := make([]rune, WorkCrypterLen)
     for i := range b {
         index, err := rand.Int(rand.Reader, big.NewInt(62))
         if err != nil {
@@ -99,3 +102,44 @@ func GenerateCryptKey() string {
     }
     return string(b)
 }
+
+func CreateCryptKey(roots [4]string) string {
+    cryptKey := xorEncodeStr(roots[0], roots[1])
+    cryptKey = xorEncodeStr(cryptKey, roots[2])
+    cryptKey = xorEncodeStr(cryptKey, roots[3])
+
+    return string(pbkdf2.Key([]byte(cryptKey), []byte(Nonce), 10000, 32, sha256.New))
+
+}
+
+func xorEncodeStr(msg, key string) string {
+    ml := len(msg)
+    kl := len(key)
+    pwd := ""
+    for i := 0; i < ml; i++ {
+        pwd += string((key[i%kl]) ^ (msg[i]))
+    }
+    return pwd
+}
+
+//生成随机字符串
+func GenerateRandomData(length int) string {
+    /*
+       规则 7.4使用crypto/rand包生成安全随机数
+       *crypto/rand包提供了密码学安全伪随机数生成器。crypto/rand包中提供了Reader变量，
+       在Unix-like系统中，Reader读取/dev/urandom生成随机数；
+       在Linux系统中，Reader使用getrandom生成随机数；
+       在Windows系统中，Reader使用CryptGenRandom API生成随机数。
+    */
+    var letters = []rune("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
+    b := make([]rune, length)
+    for i := range b {
+        index, err := rand.Int(rand.Reader, big.NewInt(62))
+        if err != nil {
+            panic("GenerateCryptKey error: " + err.Error())
+        }
+        b[i] = letters[index.Int64()]
+    }
+    return string(b)
+}
+
