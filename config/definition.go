@@ -24,17 +24,29 @@ const (
 	SET             = "set"
 	PROFILE         = "profile"
 	//配置项中的项目id 格式和ak sk等统一  cli中定义的PROJECT_ID为参数中使用的项目ID  key
-	PROJECT_ID             = "project-id"
-	OPERATION              = "Operation"
-	DESCRIPTION            = "Description"
-	PARAMS                 = "Params"
-	USAGE                  = "Usage"
-	SECURITY_TOKEN         = "security-token"
-	DEBUG                  = "debug"
-	HELP                   = "help"
-	JSON_INPUT             = "jsonInput"
-	LANG_CN                = "cn"
-	LANG_EN                = "en"
+	PROJECT_ID     = "project-id"
+	OPERATION      = "Operation"
+	DESCRIPTION    = "Description"
+	PARAMS         = "Params"
+	USAGE          = "Usage"
+	SECURITY_TOKEN = "security-token"
+	DEBUG          = "debug"
+	HELP           = "help"
+	JSON_INPUT     = "jsonInput"
+	LANG_CN        = "cn"
+	LANG_EN        = "en"
+
+	//add for cipher key
+	cipherRoot     = "root"
+	cipherFile     = "cipher.json"
+	cipherRootBak  = "root_bak"
+	cipherFileBak  = "cipher_bak.json"
+	configFileBak  = "config_bak.json"
+	profileName = "profileName"
+	RootLen        = 72
+	DefaultRootKey = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
+	expiresAt      = "expires_at"
+	UpdaterDiff    = 31536000
 )
 
 var (

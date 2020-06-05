@@ -51,13 +51,13 @@ func (p Profile) ShowJson() {
 
 func (p Profile) GetEncryptToken() string {
 
-	plainText, _ := util.AesDecrypt(util.Base64Decode(p.XAuthToken), util.GCM, p.config.CryptKey)
+	plainText, _ := util.AesDecrypt(util.Base64Decode(p.XAuthToken), util.GCM, p.config.Crypter)
 	return string(plainText)
 }
 
 func (p *Profile) SetEncryptToken(token string) {
 
-	cryptData, _ := util.AesEncrypt([]byte(token), util.GCM, p.config.CryptKey)
+	cryptData, _ := util.AesEncrypt([]byte(token), util.GCM, p.config.Crypter)
 	p.XAuthToken = util.Base64Encode(cryptData)
 }
 
@@ -66,12 +66,16 @@ func (p *Profile) setExpiredTime(expiredTime string) {
 }
 
 func (p *Profile) SetProjectId(projectId string) {
-	cryptData, _ := util.AesEncrypt([]byte(projectId), util.GCM, p.config.CryptKey)
-	p.ProjectId = util.Base64Encode(cryptData)
+	p.ProjectId = projectId
 }
 
-func (p *Profile) GetProjectId() string {
-	plainText, _ := util.AesDecrypt(util.Base64Decode(p.ProjectId), util.GCM, p.config.CryptKey)
+func (p *Profile) SetProjectName(projectName string) {
+	p.ProjectId = projectName
+}
+
+//工具升级时，将原始配置文件中的projectId解密后重新存储
+func (p Profile) GetProjectId() string {
+	plainText, _ := util.AesDecrypt(util.Base64Decode(p.ProjectId), util.GCM, p.config.Crypter)
 	return string(plainText)
 }
 
@@ -89,36 +93,35 @@ func (p *Profile) setOutputFormat(output string) {
 
 func (p *Profile) setEncryptSecurityToken(stsToken string) {
 
-	cryptData, _ := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.CryptKey)
+	cryptData, _ := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.Crypter)
 	p.SecurityToken = util.Base64Encode(cryptData)
 }
 
 func (p Profile) GetEncryptSecurityToken() string {
 
-	plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecurityToken), util.GCM, p.config.CryptKey)
+	plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecurityToken), util.GCM, p.config.Crypter)
 	return string(plainText)
 }
 
 func (p Profile) GetEncryptAccessKeyId() string {
-
-	plainText, _ := util.AesDecrypt(util.Base64Decode(p.AccessKeyId), util.GCM, p.config.CryptKey)
+	plainText, _ := util.AesDecrypt(util.Base64Decode(p.AccessKeyId), util.GCM, p.config.Crypter)
 	return string(plainText)
 }
 
 func (p *Profile) SetEncryptAccessKeyId(AccessKeyId string) {
 
-	cryptData, _ := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.config.CryptKey)
+	cryptData, _ := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.config.Crypter)
 	p.AccessKeyId = util.Base64Encode(cryptData)
 }
 
 func (p *Profile) GetEncryptSecretAccessKey() string {
 
-	plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecretAccessKey), util.GCM, p.config.CryptKey)
+	plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecretAccessKey), util.GCM, p.config.Crypter)
 	return string(plainText)
 }
 
 func (p *Profile) SetEncryptSecretAccessKey(SecretAccessKey string) {
-	cryptData, _ := util.AesEncrypt([]byte(SecretAccessKey), util.GCM, p.config.CryptKey)
+	cryptData, _ := util.AesEncrypt([]byte(SecretAccessKey), util.GCM, p.config.Crypter)
 	p.SecretAccessKey = util.Base64Encode(cryptData)
 }
 
