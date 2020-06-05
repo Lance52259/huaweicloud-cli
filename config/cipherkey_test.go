@@ -18,8 +18,8 @@ func TestCreateCipherKey(t *testing.T) {
         assert.Equal(t, cipher, cipherKey)
         configPath := meta.GetRootPath() + cipherFile
         cipherRoot := meta.GetRootPath() + cipherRoot
-        _ = os.Remove(configPath)
-        _ = os.Remove(cipherRoot)
+        os.Remove(configPath)
+        os.Remove(cipherRoot)
 }
 
 func TestLoadCipherKey(t *testing.T) {
@@ -33,8 +33,8 @@ func TestLoadCipherKey(t *testing.T) {
         assert.Equal(t, cipher, cipherKey)
         cipherFile := meta.GetRootPath() + cipherFile
         cipherRoot := meta.GetRootPath() + cipherRoot
-        _ = os.Remove(cipherFile)
-        _ = os.Remove(cipherRoot)
+        os.Remove(cipherFile)
+        os.Remove(cipherRoot)
 }
 
 func TestGetCipherKey(t *testing.T) {

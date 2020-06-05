@@ -373,8 +373,8 @@ func getConfiguration() (Configuration, error) {
 
         _, err = os.Stat(cipherPath)
 
-        // 如果字段CryptKey长度为32，并且不存在密钥组件，则证明配置文件为升级前旧版本，需要使用根密钥对CryptKey字段进行加密,重新保存配置文件
-        if len(configuration.CryptKey) == 32 && os.IsNotExist(err) {
+        // 如果字段CryptKey长度为WorkCrypterLen，并且不存在密钥组件，则证明配置文件为升级前旧版本，需要使用根密钥对CryptKey字段进行加密,重新保存配置文件
+        if len(configuration.CryptKey) == util.WorkCrypterLen && os.IsNotExist(err) {
                 // 将旧的config.json备份
                 configPathBak := meta.GetRootPath() + configFileBak
                 _, err = util.CopyFile(configPathBak, configPath)

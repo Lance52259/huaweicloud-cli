@@ -216,14 +216,15 @@ func UpdateCipher() {
 	}
 
 	// 判断密钥组件是否超时
-	if CipherKey, err := getCipherKey(); err != nil {
+	cipherKey, err := getCipherKey()
+	if err != nil {
 		return
-	} else {
-		createTime := CipherKey.CreateTime
-		nowTime := time.Now().Unix()
-		if nowTime-createTime < UpdaterDiff {
-			return
-		}
+	}
+
+	createTime := cipherKey.CreateTime
+	nowTime := time.Now().Unix()
+	if nowTime-createTime < UpdaterDiff {
+		return
 	}
 
 	configPath := meta.GetRootPath() + configFile
@@ -238,18 +239,16 @@ func UpdateCipher() {
 		_, err = resetRootKey()
 		if err != nil {
 			return
-		} else {
-			defer removePath(rootPathBak, cipherFilePathBak)
 		}
+		defer removePath(rootPathBak, cipherFilePathBak)
 		return
 	} else {
 		// 备份config.json文件内容
 		_, err = util.CopyFile(configPathBak, configPath)
 		if nil != err {
 			return
-		} else {
-			defer removePath(configPathBak)
 		}
+		defer removePath(configPathBak)
 		configuration, err := getConfiguration()
 
 		if err == nil {

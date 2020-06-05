@@ -15,6 +15,7 @@ type AesMode string
 const (
     GCM   AesMode = "gcm"
     Nonce  AesMode = "8u2w2v1l2g2n"
+    WorkCrypterLen = 32
 )
 
 func AesGcmEncrypt(plainText, key, nonce []byte) ([]byte, error) {
@@ -91,7 +92,7 @@ func GenerateCryptKey() string {
     在Windows系统中，Reader使用CryptGenRandom API生成随机数。
      */
     var letters = []rune("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
-    b := make([]rune, 32)
+    b := make([]rune, WorkCrypterLen)
     for i := range b {
         index, err := rand.Int(rand.Reader, big.NewInt(62))
         if err != nil {
