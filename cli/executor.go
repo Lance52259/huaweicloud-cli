@@ -1358,6 +1358,8 @@ func processResponse(response *http.Response, cliContext *Context) {
         } else {
                 if "text/html" == contentType {
                         fmt.Println(response.Status)
+                } else if "" == contentType {
+                        fmt.Println(bodyStr)
                 } else {
                         util.PrintPrettyJson(bodyStr)
                 }
