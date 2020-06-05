@@ -31,6 +31,13 @@ func createCipherKey() (CipherKey, error) {
 
 }
 
+func deleteCipherKey() {
+	configPath := meta.GetRootPath() + cipherFile
+	cipherRoot := meta.GetRootPath() + cipherRoot
+	_ = os.Remove(configPath)
+	_ = os.Remove(cipherRoot)
+}
+
 func LoadCipherKey() (CipherKey, error) {
 	var cipherKey CipherKey
 
@@ -199,7 +206,7 @@ func createRootFile(parentPath string, dir string, filename string, data string)
 func write(fp *os.File, data string) error {
 	defer fp.Close()
 	_, err := fp.WriteString(data)
-	fp.Sync()
+	err = fp.Sync()
 	return err
 }
 

@@ -42,7 +42,6 @@ const (
 	cipherRootBak  = "root_bak"
 	cipherFileBak  = "cipher_bak.json"
 	configFileBak  = "config_bak.json"
-	profileName = "profileName"
 	RootLen        = 72
 	DefaultRootKey = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
 	expiresAt      = "expires_at"
