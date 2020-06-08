@@ -122,7 +122,6 @@ func saveCipherKey(cipherKey CipherKey) (err error) {
 	if nil != err {
 		return err
 	}
-
 	path := meta.GetRootPath() + cipherFile
 	err = ioutil.WriteFile(path, cipherBytes, 0600)
 	if err != nil {
@@ -199,11 +198,11 @@ func createRootFile(parentPath string, dir string, filename string, data string)
 func write(fp *os.File, data string) error {
 	defer fp.Close()
 	_, err := fp.WriteString(data)
-	if err!=nil {
+	if err != nil {
 		return err
 	}
 	err = fp.Sync()
-	if err!=nil {
+	if err != nil {
 		return err
 	}
 	return nil
@@ -242,29 +241,27 @@ func UpdateCipher() {
 		}
 		defer removePath(rootPathBak, cipherFilePathBak)
 		return
-	} else {
-		// 备份config.json文件内容
-		_, err = util.CopyFile(configPathBak, configPath)
-		if nil != err {
+	}
+	// 备份config.json文件内容
+	_, err = util.CopyFile(configPathBak, configPath)
+	if nil != err {
+		return
+	}
+	defer removePath(configPathBak)
+	configuration, err := getConfiguration()
+
+	if err == nil {
+		// 更新根密钥
+		_, err = resetRootKey()
+		if err != nil {
 			return
 		}
-		defer removePath(configPathBak)
-		configuration, err := getConfiguration()
+		defer removePath(rootPathBak, cipherFilePathBak)
 
-		if err == nil {
-			// 更新根密钥
-			_, err = resetRootKey()
-			if err != nil {
-				return
-			} else {
-				defer removePath(rootPathBak, cipherFilePathBak)
-			}
-
-			if err = saveConfiguration(configuration); nil != err {
-				util.CLIDebug(fmt.Sprintf("cipherkey.Updatecipher save config.json failed:%v", err))
-				rollback()
-				return
-			}
+		if err = saveConfiguration(configuration); nil != err {
+			util.CLIDebug(fmt.Sprintf("cipherkey.Updatecipher save config.json failed:%v", err))
+			rollback()
+			return
 		}
 	}
 }

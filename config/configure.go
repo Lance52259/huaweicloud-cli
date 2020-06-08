@@ -123,11 +123,10 @@ func saveConfiguration(configuration Configuration) (err error) {
 
         cryptKey, err := getEncryptCryptKey(decryptCryptKey, rootCryptKey)
         if err != nil {
-                util.CLIDebug(fmt.Sprintf("configure.resetRootKey failed to encrypt CryptKey:%v", err))
+                util.CLIDebug(fmt.Sprintf("configure.resetRootKey failed to encrypt Crypter:%v", err))
                 return err
         }
         configuration.Crypter = cryptKey
-
         configBytes, err := json.MarshalIndent(configuration, "", "\t")
         if nil != err {
                 return err
@@ -138,12 +137,10 @@ func saveConfiguration(configuration Configuration) (err error) {
         if err != nil {
                 return err
         }
-
-        configuration.Crypter = decryptCryptKey
         return nil
 }
 
-// 获取CryptKey字段的密文信息
+// 获取Crypter字段的密文信息
 func getEncryptCryptKey(workCryptKey, rootCryptKey string) (string, error) {
         cryptData, err := util.AesEncrypt([]byte(workCryptKey), util.GCM, rootCryptKey)
         if err != nil {
@@ -152,7 +149,7 @@ func getEncryptCryptKey(workCryptKey, rootCryptKey string) (string, error) {
         return util.Base64Encode(cryptData), nil
 }
 
-// 获取CryptKey字段的明文信息
+// 获取Crypter字段的明文信息
 func getDecryptCryptKey(encryptCryptKey, rootCryptKey string) (string, error) {
         plainText, err := util.AesDecrypt(util.Base64Decode(encryptCryptKey), util.GCM, rootCryptKey)
         if err != nil {
@@ -193,12 +190,11 @@ func LoadConfiguration(cipherKey CipherKey) (Configuration, error) {
 
         cryptKey, err := getDecryptCryptKey(configuration.Crypter, rootCryptKey)
         if err != nil {
-                util.CLIDebug(fmt.Sprintf("configure.resetRootKey failed to encrypt CryptKey:%v", err))
+                util.CLIDebug(fmt.Sprintf("configure.resetRootKey failed to encrypt Crypter:%v", err))
                 return configuration, err
         }
 
-        // 给configuration的CryptKey字段赋值明文
-
+        // 给configuration的Crypter字段赋值明文
         configuration.Crypter = cryptKey
         return configuration, nil
 }
@@ -380,9 +376,8 @@ func getConfiguration() (Configuration, error) {
                 _, err = util.CopyFile(configPathBak, configPath)
                 if nil != err {
                         return configuration, err
-                } else {
-                        defer removePath(configPathBak)
                 }
+                defer removePath(configPathBak)
 
                 configuration.Crypter = configuration.CryptKey
                 configuration.CryptKey = NullString
@@ -396,7 +391,6 @@ func getConfiguration() (Configuration, error) {
                         }
                         configuration.Profiles = profilesNew
                 }
-
                 if err = saveConfiguration(configuration); nil != err {
                         util.CLIDebug(fmt.Sprintf("configure.getConfiguration save config.json failed:%v", err))
                         return configuration, err
@@ -414,7 +408,6 @@ func getConfiguration() (Configuration, error) {
                         util.CLIDebug(fmt.Sprintf("configure.getConfiguration failed to encrypt CryptKey:%v", err))
                         return configuration, err
                 }
-
                 // 给configuration的CryptKey字段赋值明文
                 configuration.Crypter = cryptKey
         }
@@ -536,10 +529,10 @@ func InteractiveInitConfig() {
                         fmt.Println(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
                         return
                 }
-                if strings.EqualFold(flag ,"n" ) {
+                if strings.EqualFold(flag, "n") {
                         fmt.Println(util.GetMessage(util.MSG_CANCELED_INITIALIZE, Language))
                         return
-                } else if strings.EqualFold(flag ,"y" ){
+                } else if strings.EqualFold(flag, "y") {
                         removePath(cipherPath, configPath, rootPath)
                 } else {
                         fmt.Println(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))

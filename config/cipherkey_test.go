@@ -76,7 +76,7 @@ func TestRenamePath(t *testing.T) {
         cipherRoot := meta.GetRootPath() + cipherRoot
         cipherRootBak := meta.GetRootPath() + cipherRootBak
         renamePath(cipherRoot, cipherRootBak)
-        removePath(configPath, cipherRoot)
+        removePath(configPath, cipherRootBak)
 }
 
 
