@@ -161,7 +161,6 @@ func getDecryptCryptKey(encryptCryptKey, rootCryptKey string) (string, error) {
 
 func LoadConfiguration(cipherKey CipherKey) (Configuration, error) {
         var configuration Configuration
-
         configPath := meta.GetRootPath() + configFile
         rootCryptKey := util.CreateCryptKey(cipherKey.roots)
 
@@ -551,7 +550,6 @@ func InteractiveInitConfig() {
                 fmt.Println(err)
                 return
         }
-
         profile, _ := configuration.getProfile(configuration.CurrentProfile)
         key := configureInitParam
         length := len(key)
@@ -569,6 +567,7 @@ func InteractiveInitConfig() {
 func isPathExist(paths ...string) bool {
         for _, path := range paths {
                 if _, err := os.Stat(path); !os.IsNotExist(err) {
+                        util.CLIDebug(fmt.Sprintf("configure.isPathExist path exist:%v", err))
                         return true
                 }
         }

@@ -192,11 +192,11 @@ func createRootFile(parentPath string, dir string, filename string, data string)
 	if err != nil {
 		return err
 	}
+	defer fp.Close()
 	return write(fp, data)
 }
 
 func write(fp *os.File, data string) error {
-	defer fp.Close()
 	_, err := fp.WriteString(data)
 	if err != nil {
 		return err
