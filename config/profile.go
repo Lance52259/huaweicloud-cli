@@ -69,10 +69,6 @@ func (p *Profile) SetProjectId(projectId string) {
 	p.ProjectId = projectId
 }
 
-func (p *Profile) SetProjectName(projectName string) {
-	p.ProjectId = projectName
-}
-
 //工具升级时，将原始配置文件中的projectId解密后重新存储
 func (p Profile) GetProjectId() string {
 	plainText, _ := util.AesDecrypt(util.Base64Decode(p.ProjectId), util.GCM, p.config.Crypter)
@@ -140,28 +136,28 @@ func (p Profile) IsAKSKValid() bool {
 func (p Profile) IsValid() error {
 
 	if 0 == len(p.AuthMode) {
-		return fmt.Errorf(util.GetMessage2(util.MSG_CONFIG_PROFILE_INVALID_ERROR,Language,p.ProfileName, p.ProfileName))
+		return fmt.Errorf(util.GetMessage2(util.MSG_CONFIG_PROFILE_INVALID_ERROR, Language, p.ProfileName, p.ProfileName))
 	}
 
 	switch p.AuthMode {
 	case meta.AKSK:
 		if !p.IsAKSKValid() {
-			return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR,Language,ACCESS_KEY+","+SECRET_KEY))
+			return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, ACCESS_KEY+","+SECRET_KEY))
 		}
 	case meta.XAuthToken:
 		if 0 == len(p.XAuthToken) {
-			return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR,Language,string(meta.XAuthToken)))
+			return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, string(meta.XAuthToken)))
 		}
 	case meta.SECURITY_TOKEN:
 		if !p.IsAKSKValid() {
-			return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR,Language,ACCESS_KEY+","+SECRET_KEY))
+			return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, ACCESS_KEY+","+SECRET_KEY))
 		}
 
 		if 0 == len(p.SecurityToken) {
-			return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR,Language,SECURITY_TOKEN))
+			return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, SECURITY_TOKEN))
 		}
 	default:
-		return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR,Language,string(p.AuthMode)))
+		return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, string(p.AuthMode)))
 	}
 
 	return nil
