@@ -281,7 +281,7 @@ func modeAndKeyCheck(paramMap map[string]string) error {
         _, skInParam := paramMap[SECRET_KEY]
         _, xAuTokenInParam := paramMap[X_AUTH_TOKEN]
         //如果mode=aksk 则需要有access-key和secret-key参数 并且不能有 X-Auth-Token参数
-        if mode == string(meta.AKSK) {
+        if strings.EqualFold(mode, string(meta.AKSK)) {
                 if xAuTokenInParam {
                         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_TOKEN_DISABLED_ERROR, Language))
                 }
@@ -289,7 +289,7 @@ func modeAndKeyCheck(paramMap map[string]string) error {
                         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_MUST_ERROR, Language))
 
                 }
-        } else if mode == string(meta.XAuthToken) {
+        } else if strings.EqualFold(mode, string(meta.XAuthToken)) {
                 //如果mode=token 则需要有X-Auth-Token 并且不能有access-key和secret-key参数
                 if akInParam || skInParam {
                         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_DISABLED_ERROR, Language))
@@ -331,11 +331,11 @@ func NormalInit(paramMap map[string]string, cipherKey CipherKey) {
         }
         _ = util.RecordCommand(os.Args, "success")
 
-        starStr := strings.Repeat("*", 54)
+        starStr := strings.Repeat("*", 55)
         fmt.Println()
         fmt.Println(starStr)
         fmt.Println(starStr)
-        fmt.Println(strings.Repeat("*", 11) + util.GetMessage(util.MSG_CONFIG_INIT_SUCCESS, Language) + strings.Repeat("*", 12))
+        fmt.Println(strings.Repeat("*", 19) + strings.Repeat(" ", 2) + util.GetMessage(util.MSG_CONFIG_INIT_SUCCESS, Language) + strings.Repeat(" ", 2) + strings.Repeat("*", 19))
         fmt.Println(starStr)
         fmt.Println(starStr)
 }
@@ -567,7 +567,9 @@ func InteractiveInitConfig() {
 func isPathExist(paths ...string) bool {
         for _, path := range paths {
                 if _, err := os.Stat(path); !os.IsNotExist(err) {
-                        util.CLIDebug(fmt.Sprintf("configure.isPathExist path exist:%v", err))
+                        if err != nil {
+                                util.CLIDebug(fmt.Sprintf("configure.isPathExist error :%v", err))
+                        }
                         return true
                 }
         }
