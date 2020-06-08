@@ -258,7 +258,7 @@ func UpdateCipher() {
 		}
 		defer removePath(rootPathBak, cipherFilePathBak)
 
-		if err = saveConfiguration(configuration); nil != err {
+		if err = saveConfiguration(configuration); err != nil {
 			util.CLIDebug(fmt.Sprintf("cipherkey.Updatecipher save config.json failed:%v", err))
 			rollback()
 			return
