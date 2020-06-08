@@ -171,7 +171,7 @@ func LoadConfiguration(cipherKey CipherKey) (Configuration, error) {
                 err = saveConfiguration(configuration)
                 if err != nil {
                         util.CLIDebug(fmt.Sprintf("configure.LoadConfiguration save failed:%v", err))
-                        return configuration, fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language, configPath))
+                        return configuration, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
                 }
                 return configuration, nil
         }
@@ -179,7 +179,7 @@ func LoadConfiguration(cipherKey CipherKey) (Configuration, error) {
         configBytes, err := ioutil.ReadFile(configPath)
         if err != nil {
                 util.CLIDebug(fmt.Sprintf("configure.LoadConfiguration read failed:%v", err))
-                return configuration, fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language, configPath))
+                return configuration, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
         }
 
         err = json.Unmarshal(configBytes, &configuration)

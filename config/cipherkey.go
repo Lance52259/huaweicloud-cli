@@ -45,7 +45,7 @@ func LoadCipherKey() (CipherKey, error) {
 		err := saveCipherKey(cipherKey)
 		if err != nil {
 			util.CLIDebug(fmt.Sprintf("cipherkey.loadCipherKey save cipher file failed:%v", err))
-			return cipherKey, fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language, cipherPath))
+			return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
 		}
 
 		return cipherKey, nil
@@ -54,7 +54,7 @@ func LoadCipherKey() (CipherKey, error) {
 	cipherBytes, err := ioutil.ReadFile(cipherPath)
 	if err != nil {
 		util.CLIDebug(fmt.Sprintf("cipherkey.loadCipherKey read cipher file failed:%v", err))
-		return cipherKey, fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language, cipherPath))
+		return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
 	}
 
 	err = json.Unmarshal(cipherBytes, &cipherKey)
@@ -64,7 +64,7 @@ func LoadCipherKey() (CipherKey, error) {
 	roots, err := readRootKeys(cipherKey)
 	if err != nil {
 		util.CLIDebug(fmt.Sprintf("cipherkey.loadCipherKey read root keys failed:%v", err))
-		return cipherKey, fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language, cipherPath))
+		return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
 	}
 	cipherKey.roots = roots
 	return cipherKey, nil
@@ -76,13 +76,13 @@ func getCipherKey() (CipherKey, error) {
 	cipherPath := meta.GetRootPath() + cipherFile
 	if _, err := os.Stat(cipherPath); os.IsNotExist(err) {
 		util.CLIDebug(fmt.Sprintf("cipherkey.getCipherKey cipher file not exist :%v", err))
-		return cipherKey, fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language, cipherPath))
+		return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
 	}
 
 	cipherBytes, err := ioutil.ReadFile(cipherPath)
 	if err != nil {
 		util.CLIDebug(fmt.Sprintf("cipherkey.getCipherKey read cipher file failed:%v", err))
-		return cipherKey, fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language, cipherPath))
+		return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
 	}
 
 	err = json.Unmarshal(cipherBytes, &cipherKey)
@@ -93,7 +93,7 @@ func getCipherKey() (CipherKey, error) {
 	roots, err := readRootKeys(cipherKey)
 	if err != nil {
 		util.CLIDebug(fmt.Sprintf("cipherkey.getCipherKey read root keys failed:%v", err))
-		return cipherKey, fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language, cipherPath))
+		return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
 	}
 	cipherKey.roots = roots
 	return cipherKey, nil
