@@ -20,7 +20,7 @@ type CipherKey struct {
 func createCipherKey() (CipherKey, error) {
 	var cipherKey CipherKey
 	rootCipherPath, roots, err := createRootCipher()
-	if nil != err {
+	if err != nil {
 		util.CLIDebug(fmt.Sprintf("cipherkey.resetRootKey create cipherkey failed:%v", err))
 		return cipherKey, err
 	}
@@ -38,7 +38,7 @@ func LoadCipherKey() (CipherKey, error) {
 
 	if _, err := os.Stat(cipherPath); os.IsNotExist(err) {
 		cipherKey, err = createCipherKey()
-		if nil != err {
+		if err != nil {
 			util.CLIDebug(fmt.Sprintf("cipherkey.loadCipherKey create cipher file failed:%v", err))
 			return cipherKey, err
 		}
@@ -119,7 +119,7 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
 
 func saveCipherKey(cipherKey CipherKey) (err error) {
 	cipherBytes, err := json.MarshalIndent(cipherKey, "", "\t")
-	if nil != err {
+	if err != nil {
 		return err
 	}
 	path := meta.GetRootPath() + cipherFile
@@ -244,7 +244,7 @@ func UpdateCipher() {
 	}
 	// 备份config.json文件内容
 	_, err = util.CopyFile(configPathBak, configPath)
-	if nil != err {
+	if err != nil {
 		return
 	}
 	defer removePath(configPathBak)
@@ -325,7 +325,7 @@ func resetRootKey() (CipherKey, error) {
 	}
 
 	cipherKey, err = LoadCipherKey()
-	if nil != err {
+	if err != nil {
 		removePath(rootPath)
 		renamePath(rootPathTemp, rootPath)
 		removePath(cipherFilePath)
