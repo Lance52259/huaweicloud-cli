@@ -557,8 +557,9 @@ func TestDoConfigureCmd(t *testing.T) {
 
         profile, err := getCurrentProfile(nil)
         assert.Nil(t, err)
-
-        conf, err := config.LoadConfiguration()
+        cipherKey, err := config.LoadCipherKey()
+        assert.Nil(t, err)
+        conf, err := config.LoadConfiguration(cipherKey)
         assert.Nil(t, err)
 
         targetProfile.SetConfiguration(&conf)
@@ -585,8 +586,7 @@ func TestDoConfigureCmd(t *testing.T) {
 	targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", OutputFormat: "json"}
         cmd = []string{"hcloud", "configure", "set", "--profile=test", "--X-Auth-Token=1"}
         doConfigureCmd(cmd)
-
-        conf, err = config.LoadConfiguration()
+        conf, err = config.LoadConfiguration(cipherKey)
         assert.Nil(t, err)
         param = []string{"--profile=test"}
         profile, err = getCurrentProfile(param)
