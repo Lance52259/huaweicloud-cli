@@ -115,6 +115,10 @@ const (
         MSG_VERSION_USAGE_TIP                   = "VERSION_USAGE_TIP"
         MSG_WAIT_TIMEOUT_ERROR                  = "WAIT_TIMEOUT_ERROR"
         MSG_UNKNOW_COMMAND_ERROR                = "UNKNOW_COMMAND_ERROR"
+
+        MSG_CANCELED_INITIALIZE = "CANCELED_INITIALIZE"
+        MSG_INVALID_PARAMETER = "INVALID_PARAMETER"
+        MSG_ASK_SURE_INITIALIZE = "ASK_SURE_INITIALIZE"
 )
 
 func init() {
@@ -198,8 +202,8 @@ func configInit() {
         dict[MSG_CONFIG_PROFILE_UNKNOW_ERROR+LANG_EN_SUFFIX] = "Unknown profile: %s"
         dict[MSG_CONFIG_CURRENT_PROFILE_NOSET_ERROR+LANG_CN_SUFFIX] = "当前配置不存在:%s"
         dict[MSG_CONFIG_CURRENT_PROFILE_NOSET_ERROR+LANG_EN_SUFFIX] = "The current profile does not exist: %s"
-        dict[MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR+LANG_CN_SUFFIX] = "配置文件不存在，请您先使用configure init命令进行配置后再使用"
-        dict[MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR+LANG_EN_SUFFIX] = "No configuration file. Run configure init first."
+        dict[MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR+LANG_CN_SUFFIX] = "配置文件不存在，请您先使用 'configure init' 命令进行配置后再使用"
+        dict[MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR+LANG_EN_SUFFIX] = "No configuration file. Run 'configure init' first."
         dict[MSG_CONFIG_TOKEN_DISABLED_ERROR+LANG_CN_SUFFIX] = "当mode为AKSK时参数X-Auth-Token是禁止的"
         dict[MSG_CONFIG_TOKEN_DISABLED_ERROR+LANG_EN_SUFFIX] = "When mode is set to AKSK, X-Auth-Token is disabled."
         dict[MSG_CONFIG_AKSK_MUST_ERROR+LANG_CN_SUFFIX] = "当mode为AKSK时参数access-key和secret-key是必须的"
@@ -336,6 +340,13 @@ func otherInit() {
         dict[MSG_AVAILABLE_SERVICES_TIP+LANG_EN_SUFFIX] = "Available Services:"
         dict[MSG_GET_HELP_COMMAND_INFO_TIP+LANG_CN_SUFFIX] = "请使用 'hcloud --help' 获取更多信息"
         dict[MSG_GET_HELP_COMMAND_INFO_TIP+LANG_EN_SUFFIX] = "Please use 'hcloud --help' to get more information"
+
+        dict[MSG_CANCELED_INITIALIZE+LANG_CN_SUFFIX] = "您取消了初始化"
+        dict[MSG_CANCELED_INITIALIZE+LANG_EN_SUFFIX] = "You canceled initialize"
+        dict[MSG_INVALID_PARAMETER+LANG_CN_SUFFIX] = "您输入的是无效参数"
+        dict[MSG_INVALID_PARAMETER+LANG_EN_SUFFIX] = "You have entered invalid parameters"
+        dict[MSG_ASK_SURE_INITIALIZE+LANG_CN_SUFFIX] = "初始化将会覆盖原有的配置，您确认是否要重新初始化，请输入'y' 或 'n'"
+        dict[MSG_ASK_SURE_INITIALIZE+LANG_EN_SUFFIX] = "initialize will recreate a new configuration file, are you sure to initialize？please input 'y' or 'n'"
 }
 func apiexplorerInit() {
         dict[MSG_APIINFO_RESPONSE_BODY_EMPTY_ERROR+LANG_CN_SUFFIX] = "API详情响应body为空"

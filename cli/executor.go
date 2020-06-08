@@ -1358,6 +1358,8 @@ func processResponse(response *http.Response, cliContext *Context) {
         } else {
                 if "text/html" == contentType {
                         fmt.Println(response.Status)
+                } else if "" == contentType {
+                        fmt.Println(bodyStr)
                 } else {
                         util.PrintPrettyJson(bodyStr)
                 }
@@ -1480,7 +1482,7 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
                 AuthMode:     meta.AKSK,
                 OutputFormat: "raw",
         }
-        anonymousProfile.SetConfiguration(&config.Configuration{CryptKey: util.GenerateCryptKey()})
+        anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
 
         ak, sk := cliContext.getAnonymousAKSK()
         anonymousProfile.SetEncryptAccessKeyId(ak)

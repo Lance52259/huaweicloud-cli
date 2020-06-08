@@ -40,5 +40,12 @@ func main() {
                 return
         }
         meta.Language=config.Language
+
+        //如果文件cipher.json存在，检查是否需要更新
+        config.UpdateCipher()
+
         cli.ProcessCommand(os.Args)
 }
+
+
+
