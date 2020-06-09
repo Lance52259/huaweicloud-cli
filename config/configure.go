@@ -331,7 +331,7 @@ func NormalInit(paramMap map[string]string, cipherKey CipherKey) {
         }
         _ = util.RecordCommand(os.Args, "success")
 
-        starStr := strings.Repeat("*", 55)
+        starStr := strings.Repeat("*", 56)
         fmt.Println()
         fmt.Println(starStr)
         fmt.Println(starStr)
