@@ -1503,7 +1503,7 @@ func createAndSetUserProfile(cliContext *Context) error {
                 AuthMode:     meta.XAuthToken,
                 OutputFormat: "raw",
         }
-        anonymousProfile.SetConfiguration(&config.Configuration{CryptKey: util.GenerateCryptKey()})
+        anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
 
         /*
             ParamsLib is a global variable and it will be changed when doing getIamToken. then, it is needed to restore ParamsLib after doing getIamToken.
