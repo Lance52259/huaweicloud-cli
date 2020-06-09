@@ -1,53 +1,51 @@
 package cli
 
 import (
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
-	"testing"
+    "github.com/stretchr/testify/assert"
+    "hwcloudcli/meta"
+    "testing"
 )
 
-
-
 func TestCommand(t *testing.T) {
-	InnerRequestFlag = true
-	meta.SetDefaultPath()
-	serviceCmd := []string{
-		"hcloud",
-		"ecs",
-		"CreateServers",
-		"--help",
-	}
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    serviceCmd := []string{
+        "hcloud",
+        "ecs",
+        "CreateServers",
+        "--help",
+    }
 
-	command, err := constructCommand(serviceCmd)
-	assert.Nil(t, err)
-	command.help()
+    command, err := constructCommand(serviceCmd)
+    assert.Nil(t, err)
+    command.help()
 
-	serviceCmd = []string{
-		"hcloud",
-		"ecs",
-		"--help",
-	}
+    serviceCmd = []string{
+        "hcloud",
+        "ecs",
+        "--help",
+    }
 
-	command, err = constructCommand(serviceCmd)
-	assert.Nil(t, err)
-	command.help()
+    command, err = constructCommand(serviceCmd)
+    assert.Nil(t, err)
+    command.help()
 
-	serviceCmd = []string{
-		"hcloud",
-		"ecs",
-		"NovaListAvailabilityZones",
-		"--access-key=access-key",
-		"--secret-key=secret-key",
-		"--region=ap-southeast-1",
-		"--project_id=123456",
-	}
+    serviceCmd = []string{
+        "hcloud",
+        "ecs",
+        "NovaListAvailabilityZones",
+        "--access-key=access-key",
+        "--secret-key=secret-key",
+        "--region=ap-southeast-1",
+        "--project_id=123456",
+    }
 
-	command, err = constructCommand(serviceCmd)
-	assert.Nil(t, err)
+    command, err = constructCommand(serviceCmd)
+    assert.Nil(t, err)
 
-	inputParams := getCommandParams(serviceCmd)
+    inputParams := getCommandParams(serviceCmd)
 
-	ctx, err := NewCLIContext(&command, inputParams)
-	assert.Nil(t, err)
-	command.execute(ctx)
+    ctx, err := NewCLIContext(&command, inputParams)
+    assert.Nil(t, err)
+    command.execute(ctx)
 }
