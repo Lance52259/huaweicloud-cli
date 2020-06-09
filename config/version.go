@@ -1,51 +1,51 @@
 package config
 
 import (
-	"fmt"
-	"hwcloudcli/util"
+    "fmt"
+    "hwcloudcli/util"
 )
 
 var (
-	version = "0.1"
+    version = "0.1"
 )
 
 func GetVersion() string {
-	return version
+    return version
 }
 
 func GetCopyright() string {
-	return "HCloud (Huawei Cloud CLI) " + "Version " + version + " Copyright(C) 2020" + " www.huaweicloud.com"
+    return "HCloud (Huawei Cloud CLI) " + "Version " + version + " Copyright(C) 2020" + " www.huaweicloud.com"
 }
 
 func ShowCliInfo() {
-	fmt.Println()
-	fmt.Println(GetCopyright())
-	fmt.Println()
+    fmt.Println()
+    fmt.Println(GetCopyright())
+    fmt.Println()
 }
 
 func ShowVersion(singleCmd []string) {
-	operation := singleCmd[1]
-	description := util.GetMessage(util.MSG_VERSION_USAGE_TIP,Language)
+    operation := singleCmd[1]
+    description := util.GetMessage(util.MSG_VERSION_USAGE_TIP, Language)
 
-	if util.IsHelp(singleCmd) {
-		SingleCmdHelpWithoutParam(operation, description)
-		return
-	}
+    if util.IsHelp(singleCmd) {
+        SingleCmdHelpWithoutParam(operation, description)
+        return
+    }
 
-	if 2 != len(singleCmd) {
-		fmt.Println(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR,Language,singleCmd[2]))
-		SingleCmdHelpWithoutParam(operation, description)
-		return
-	}
+    if len(singleCmd) != 2 {
+        fmt.Println(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, Language, singleCmd[2]))
+        SingleCmdHelpWithoutParam(operation, description)
+        return
+    }
 
-	fmt.Println(GetVersion())
+    fmt.Println(GetVersion())
 }
 
 func SingleCmdHelpWithoutParam(operation string, description string) {
-	ShowCliInfo()
-	fmt.Println(OPERATION + ":")
-	fmt.Println(SpaceStr + operation)
-	fmt.Println()
-	fmt.Println(DESCRIPTION + ":")
-	fmt.Println(SpaceStr + description)
+    ShowCliInfo()
+    fmt.Println(OPERATION + ":")
+    fmt.Println(SpaceStr + operation)
+    fmt.Println()
+    fmt.Println(DESCRIPTION + ":")
+    fmt.Println(SpaceStr + description)
 }

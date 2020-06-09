@@ -1,383 +1,379 @@
 package cli
 
 import (
-	"bytes"
-	"fmt"
-	"hwcloudcli/config"
-	"hwcloudcli/meta"
-	"hwcloudcli/util"
-	"net/http"
-	"strings"
-	"time"
+    "bytes"
+    "fmt"
+    "hwcloudcli/config"
+    "hwcloudcli/meta"
+    "hwcloudcli/util"
+    "net/http"
+    "strings"
+    "time"
 )
 
 var (
-	spaceStr = config.SpaceStr
+    spaceStr = config.SpaceStr
 )
 
-/*
-hcloud --help
-hcloud ecs --help
-hcloud ecs list --help
-*/
 
+// hcloud --help
+// hcloud ecs --help
+// hcloud ecs list --help
 func IsHelp(commandStr []string) bool {
-	for index := 0; index < len(commandStr); index++ {
-		if strings.HasPrefix(commandStr[index], "--help") {
-			return true
-		}
-	}
+    for index := 0; index < len(commandStr); index++ {
+        if strings.HasPrefix(commandStr[index], "--help") {
+            return true
+        }
+    }
 
-	return false
+    return false
 }
 
 func optionHelp() {
-	nextSpaceStr := spaceStr + spaceStr
-	fmt.Println(util.GetMessage(util.MSG_OPTIONS_TIP,config.Language))
+    nextSpaceStr := spaceStr + spaceStr
+    fmt.Println(util.GetMessage(util.MSG_OPTIONS_TIP, config.Language))
 
-	params := OptionsLib
-	for index := 0; index < len(params); index++ {
-		param := params[index]
-		fmt.Println(spaceStr + config.ParamPrefix + param)
-		switch param {
-		case config.PROFILE:
-			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_PROFILE_USAGE_TIP,config.Language))
-		case config.OUTPUT:
-			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_OUTPUT_USAGE_TIP,config.Language))
-		case config.MODE:
-			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_MODE_USAGE_TIP,config.Language))
-		case config.DEBUG:
-			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_DEBUG_USAGE_TIP,config.Language))
-		case config.REGION:
-			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_REGION_USAGE_TIP,config.Language))
-		case config.PROJECT_ID:
-			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_PROJECTID_USAGE_TIP,config.Language))
-		case config.HELP:
-			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_HELP_USAGE_TIP,config.Language))
-		case config.JSON_INPUT:
-			fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_JSONINPUT_USAGE_TIP,config.Language))
-		default:
-			fmt.Println(nextSpaceStr + param)
-		}
-	}
+    params := OptionsLib
+    for index := 0; index < len(params); index++ {
+        param := params[index]
+        fmt.Println(spaceStr + config.ParamPrefix + param)
+        switch param {
+        case config.PROFILE:
+            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_PROFILE_USAGE_TIP, config.Language))
+        case config.OUTPUT:
+            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_OUTPUT_USAGE_TIP, config.Language))
+        case config.MODE:
+            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_MODE_USAGE_TIP, config.Language))
+        case config.DEBUG:
+            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_DEBUG_USAGE_TIP, config.Language))
+        case config.REGION:
+            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_REGION_USAGE_TIP, config.Language))
+        case config.PROJECT_ID:
+            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_PROJECTID_USAGE_TIP, config.Language))
+        case config.HELP:
+            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_HELP_USAGE_TIP, config.Language))
+        case config.JSON_INPUT:
+            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_JSONINPUT_USAGE_TIP, config.Language))
+        default:
+            fmt.Println(nextSpaceStr + param)
+        }
+    }
 }
 
 func serviceSupport() {
-	fmt.Println(util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP, config.Language))
-	services, _, err := getAllService()
-	if nil != err {
-		fmt.Println()
-		fmt.Println(err)
-		return
-	}
+    fmt.Println(util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP, config.Language))
+    services, _, err := getAllService()
+    if err != nil {
+        fmt.Println()
+        fmt.Println(err)
+        return
+    }
 
-	for index := 0; index < len(services); index++ {
-		fmt.Println(spaceStr + services[index])
-	}
+    for index := 0; index < len(services); index++ {
+        fmt.Println(spaceStr + services[index])
+    }
 }
 
 func SystemHelp(flag bool) {
-	fmt.Println(config.GetCopyright())
-	fmt.Println()
-	fmt.Println(util.GetMessage(util.MSG_USAGE_TIP,config.Language))
-	fmt.Println(spaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]")
-	fmt.Println()
-	fmt.Println(util.GetMessage(util.MSG_SIMPLE_TIP,config.Language))
-	fmt.Println(spaceStr + "hcloud ECS NovaListAvailabilityZones")
-	fmt.Println()
-	optionHelp()
-	fmt.Println()
-	fmt.Println(util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP,config.Language))
-	fmt.Println(spaceStr + "configure")
-	fmt.Println(spaceStr + "update")
-	fmt.Println(spaceStr + "meta")
-	fmt.Println(spaceStr + "version")
-	fmt.Println(spaceStr + "history")
-	fmt.Println()
-	if flag {
-		serviceSupport()
-		fmt.Println()
-	}
+    fmt.Println(config.GetCopyright())
+    fmt.Println()
+    fmt.Println(util.GetMessage(util.MSG_USAGE_TIP, config.Language))
+    fmt.Println(spaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]")
+    fmt.Println()
+    fmt.Println(util.GetMessage(util.MSG_SIMPLE_TIP, config.Language))
+    fmt.Println(spaceStr + "hcloud ECS NovaListAvailabilityZones")
+    fmt.Println()
+    optionHelp()
+    fmt.Println()
+    fmt.Println(util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP, config.Language))
+    fmt.Println(spaceStr + "configure")
+    fmt.Println(spaceStr + "update")
+    fmt.Println(spaceStr + "meta")
+    fmt.Println(spaceStr + "version")
+    fmt.Println(spaceStr + "history")
+    fmt.Println()
+    if flag {
+        serviceSupport()
+        fmt.Println()
+    }
 
-	fmt.Println(util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP, config.Language))
+    fmt.Println(util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP, config.Language))
 }
 
 func getUsage(param *meta.InnerParam) string {
-	param.Usage = strings.Trim(param.Usage, " ")
-	param.Usage = strings.Trim(param.Usage, "\n")
-	tmpArr := strings.Split(param.Usage, "\n")
-	/* 枚举值不为空的，则把所有的描述信息都打印出来；枚举值为空的，默认只打印第一句描述信息，防止描述信息太长，凌乱 */
-	if 0 != len(param.EnumValue) {
-		var str string
-		for index := 0; index < len(tmpArr); index++ {
-			if 0 != index {
-				str += spaceStr + spaceStr
-			}
-			str += tmpArr[index]
-			if index != len(tmpArr)-1 {
-				str += "\n"
-			}
-		}
-		return str
-	}
+    param.Usage = strings.Trim(param.Usage, " ")
+    param.Usage = strings.Trim(param.Usage, "\n")
+    tmpArr := strings.Split(param.Usage, "\n")
+    // 枚举值不为空的，则把所有的描述信息都打印出来；枚举值为空的，默认只打印第一句描述信息，防止描述信息太长，凌乱
+    if len(param.EnumValue) != 0 {
+        var str string
+        for index := 0; index < len(tmpArr); index++ {
+            if index != 0 {
+                str += spaceStr + spaceStr
+            }
+            str += tmpArr[index]
+            if index != len(tmpArr)-1 {
+                str += "\n"
+            }
+        }
+        return str
+    }
 
-	usageArr := strings.Split(tmpArr[0], "。")
-	str := usageArr[0]
-	var prefix string
-	if "" != str {
-		prefix = "。"
-	}
+    usageArr := strings.Split(tmpArr[0], "。")
+    str := usageArr[0]
+    var prefix string
+    if str != "" {
+        prefix = "。"
+    }
 
-	if (PROJECT_ID == param.ParamName) || (config.PROJECT_ID == param.ParamName) {
-		str += prefix + getRegionOrProjectUsage(config.PROJECT_ID)
-	}
+    if (param.ParamName == PROJECT_ID) || (param.ParamName == config.PROJECT_ID) {
+        str += prefix + getRegionOrProjectUsage(config.PROJECT_ID)
+    }
 
-	if string(OBJECT) == param.ParamType {
-		str += prefix + util.GetMessage(util.MSG_PARAM_OBJECT_FORMAT_TIP,config.Language)
-	}
+    if param.ParamType == string(OBJECT) {
+        str += prefix + util.GetMessage(util.MSG_PARAM_OBJECT_FORMAT_TIP, config.Language)
+    }
 
-	return str
+    return str
 }
 
 func getRequired(param *meta.InnerParam) (paramValue string) {
 
-	if param.Required {
-		paramValue = "required"
-	} else {
-		paramValue = "optional"
-	}
+    if param.Required {
+        paramValue = "required"
+    } else {
+        paramValue = "optional"
+    }
 
-	return paramValue
+    return paramValue
 }
 
 func getRegionOrProjectUsage(key string) string {
-	return util.GetMessage2(util.MSG_REGION_OR_PROJECT_TIP,config.Language,key,key)
+    return util.GetMessage2(util.MSG_REGION_OR_PROJECT_TIP, config.Language, key, key)
 }
 
 func isHiddenParam(name string) bool {
-	hiddenParams := []string{X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
-	return util.IsContainParam(strings.ToLower(name), hiddenParams)
+    hiddenParams := []string{X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
+    return util.IsContainParam(strings.ToLower(name), hiddenParams)
 }
 
 func AssociationService(service, input string) {
 
-	operations, _, err := getServiceOperations(service)
-	if nil != err {
-		return
-	}
+    operations, _, err := getServiceOperations(service)
+    if err != nil {
+        return
+    }
 
-	fmt.Println(util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP,config.Language))
-	fmt.Println()
+    fmt.Println(util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP, config.Language))
+    fmt.Println()
 
-	isValidInput := false
-	for index := 0; index < len(operations); index++ {
-		lowerOperation := strings.ToLower(operations[index])
-		if strings.Contains(lowerOperation, strings.ToLower(input)) {
-			fmt.Println(spaceStr + operations[index])
-			isValidInput = true
-		}
-	}
+    isValidInput := false
+    for index := 0; index < len(operations); index++ {
+        lowerOperation := strings.ToLower(operations[index])
+        if strings.Contains(lowerOperation, strings.ToLower(input)) {
+            fmt.Println(spaceStr + operations[index])
+            isValidInput = true
+        }
+    }
 
-	if isValidInput {
-		fmt.Println()
-		fmt.Println(util.GetMessage1(util.MSG_OPERATION_HELP_TIP,config.Language,service))
-	} else {
-		fmt.Println(service, util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR,config.Language,input))
-	}
+    if isValidInput {
+        fmt.Println()
+        fmt.Println(util.GetMessage1(util.MSG_OPERATION_HELP_TIP, config.Language, service))
+    } else {
+        fmt.Println(service, util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
+    }
 }
 
 type ParamSlice []meta.InnerParam
 
 func (p ParamSlice) Len() int {
-	return len(p)
+    return len(p)
 }
 
 func (p ParamSlice) Swap(i, j int) {
-	p[i], p[j] = p[j], p[i]
+    p[i], p[j] = p[j], p[i]
 }
 
 func (p ParamSlice) Less(i, j int) bool {
-	if p[i].Required && p[j].Required {
-		return p[i].ParamName < p[j].ParamName
-	}
+    if p[i].Required && p[j].Required {
+        return p[i].ParamName < p[j].ParamName
+    }
 
-	if p[i].Required {
-		return true
-	}
+    if p[i].Required {
+        return true
+    }
 
-	if p[j].Required {
-		return false
-	}
+    if p[j].Required {
+        return false
+    }
 
-	return p[i].ParamName < p[j].ParamName
+    return p[i].ParamName < p[j].ParamName
 }
 
 func MetaCmdHelp() {
-	nextSpaceStr := config.SpaceStr + config.SpaceStr
-	config.ShowCliInfo()
-	fmt.Println("Usage:")
-	fmt.Println(config.SpaceStr + "hcloud meta <option>")
-	fmt.Println()
-	fmt.Println(config.DESCRIPTION + ":")
-	fmt.Println(config.SpaceStr + meta.MetaCommandDesc)
-	fmt.Println()
-	fmt.Println("Options:")
-	for index := 0; index < len(meta.MetaOption); index++ {
-		fmt.Println(config.SpaceStr + meta.MetaOption[index])
-		fmt.Println(nextSpaceStr + meta.MetaOptionDesc[index])
-	}
+    nextSpaceStr := config.SpaceStr + config.SpaceStr
+    config.ShowCliInfo()
+    fmt.Println("Usage:")
+    fmt.Println(config.SpaceStr + "hcloud meta <option>")
+    fmt.Println()
+    fmt.Println(config.DESCRIPTION + ":")
+    fmt.Println(config.SpaceStr + meta.MetaCommandDesc)
+    fmt.Println()
+    fmt.Println("Options:")
+    for index := 0; index < len(meta.MetaOption); index++ {
+        fmt.Println(config.SpaceStr + meta.MetaOption[index])
+        fmt.Println(nextSpaceStr + meta.MetaOptionDesc[index])
+    }
 }
 
 func writeLocalCache(fileName string, fcType meta.CacheType, items []string) {
-	newCache := meta.NewFileCache(fcType, fileName)
-	operationList := meta.ItemList{}
-	operationList.UpdateTime = time.Now().Unix()
-	operationList.Items = items
-	newCache.SetCacheData(&operationList)
-	_ = newCache.UpdateTime()
+    newCache := meta.NewFileCache(fcType, fileName)
+    operationList := meta.ItemList{}
+    operationList.UpdateTime = time.Now().Unix()
+    operationList.Items = items
+    newCache.SetCacheData(&operationList)
+    _ = newCache.UpdateTime()
 }
 
 func getServiceOperations(service string) ([]string, bool, error) {
-	fileName := meta.GetFullFileName(service, meta.ApiListFile)
-	isLocalCache := false
+    fileName := meta.GetFullFileName(service, meta.ApiListFile)
+    isLocalCache := false
 
-	fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
-	if nil == err && !fileCache.IsExpired() {
-		isLocalCache = true
-		return fileCache.Data.(*meta.ItemList).Items, isLocalCache, nil
-	}
+    fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
+    if err == nil && !fileCache.IsExpired() {
+        isLocalCache = true
+        return fileCache.Data.(*meta.ItemList).Items, isLocalCache, nil
+    }
 
-	remoteOperations, err := getOperationsFromRemote(service)
-	if nil == err {
-		servicePath := meta.GetServicePath(service)
-		util.MakeDirIfNotExist(servicePath)
-		writeLocalCache(fileName, meta.FC_HELP, remoteOperations)
-		return remoteOperations, isLocalCache, nil
-	}
+    remoteOperations, err := getOperationsFromRemote(service)
+    if err == nil {
+        servicePath := meta.GetServicePath(service)
+        util.MakeDirIfNotExist(servicePath)
+        writeLocalCache(fileName, meta.FC_HELP, remoteOperations)
+        return remoteOperations, isLocalCache, nil
+    }
 
-	if nil != fileCache && fileCache.IsExpired() {
-		_ = fileCache.UpdateTime()
-		isLocalCache = true
-		return fileCache.Data.(*meta.ItemList).Items, isLocalCache, nil
-	}
+    if fileCache != nil && fileCache.IsExpired() {
+        _ = fileCache.UpdateTime()
+        isLocalCache = true
+        return fileCache.Data.(*meta.ItemList).Items, isLocalCache, nil
+    }
 
-	return nil, isLocalCache, err
+    return nil, isLocalCache, err
 }
 
 func getServicesFromRemote() ([]string, error) {
-	util.CLIDebug(fmt.Sprintf("ServicesUrl=%v", config.ServicesUrl))
-	request, err := http.NewRequest("GET", config.ServicesUrl, bytes.NewBuffer([]byte("")))
-	if nil != err {
-		return nil, err
-	}
+    util.CLIDebug(fmt.Sprintf("ServicesUrl=%v", config.ServicesUrl))
+    request, err := http.NewRequest("GET", config.ServicesUrl, bytes.NewBuffer([]byte("")))
+    if err != nil {
+        return nil, err
+    }
 
-	response, err := sendRequest(request)
-	if nil != err {
-		util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
-		return nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR,config.Language),util.GetMessage1(util.MSG_ONLINE_HELP_TIP,config.Language,config.SupportUrl))
-	}
+    response, err := sendRequest(request)
+    if err != nil {
+        util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
+        return nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language), util.GetMessage1(util.MSG_ONLINE_HELP_TIP, config.Language, config.SupportUrl))
+    }
 
-	var services []string
-	var dataArr []interface{}
-	bodyByte, err := parseResponseBody(response)
-	if nil != err {
-		return nil, err
-	}
+    var services []string
+    var dataArr []interface{}
+    bodyByte, err := parseResponseBody(response)
+    if err != nil {
+        return nil, err
+    }
 
-	err = util.ConvertStrToMap(string(bodyByte), &dataArr)
-	if nil != err {
-		return nil, err
-	}
+    err = util.ConvertStrToMap(string(bodyByte), &dataArr)
+    if err != nil {
+        return nil, err
+    }
 
-	for i := 0; i < len(dataArr); i++ {
-		if resultMap, ok := dataArr[i].(map[string]interface{}); ok {
-			services = parseServices(resultMap, services)
-		}
-	}
+    for i := 0; i < len(dataArr); i++ {
+        if resultMap, ok := dataArr[i].(map[string]interface{}); ok {
+            services = parseServices(resultMap, services)
+        }
+    }
 
-	return services, nil
+    return services, nil
 }
 
 func getAllService() ([]string, bool, error) {
-	isLocalCache := false
-	fileName := meta.GetMetadataPath() + meta.ServiceListFile
+    isLocalCache := false
+    fileName := meta.GetMetadataPath() + meta.ServiceListFile
 
-	fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
-	if nil == err && !fileCache.IsExpired() {
-		isLocalCache = true
-		return fileCache.Data.(*meta.ItemList).Items, isLocalCache, nil
-	}
+    fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
+    if err == nil && !fileCache.IsExpired() {
+        isLocalCache = true
+        return fileCache.Data.(*meta.ItemList).Items, isLocalCache, nil
+    }
 
-	remoteServices, err := getServicesFromRemote()
-	if nil == err {
-		writeLocalCache(fileName, meta.FC_HELP, remoteServices)
-		return remoteServices, isLocalCache, nil
-	}
+    remoteServices, err := getServicesFromRemote()
+    if err == nil {
+        writeLocalCache(fileName, meta.FC_HELP, remoteServices)
+        return remoteServices, isLocalCache, nil
+    }
 
-	if nil != fileCache && fileCache.IsExpired() {
-		_ = fileCache.UpdateTime()
-		isLocalCache = true
-		return fileCache.Data.(*meta.ItemList).Items, isLocalCache, nil
-	}
+    if fileCache != nil && fileCache.IsExpired() {
+        _ = fileCache.UpdateTime()
+        isLocalCache = true
+        return fileCache.Data.(*meta.ItemList).Items, isLocalCache, nil
+    }
 
-	return nil, isLocalCache, err
+    return nil, isLocalCache, err
 }
 
 func isOpenApiV3(resultMap map[string]interface{}) bool {
-	if version, ok := resultMap["version"].(string); ok && strings.Split(version, ".")[0] == "3" {
-		return true
-	}
+    if version, ok := resultMap["version"].(string); ok && strings.Split(version, ".")[0] == "3" {
+        return true
+    }
 
-	return false
+    return false
 }
 
 func setFormatLang(lang string) string {
 
-	if config.LANG_CN == lang {
-		return "zh-cn"
-	}
+    if lang == config.LANG_CN {
+        return "zh-cn"
+    }
 
-	return "en-us"
+    return "en-us"
 }
 
-/*
-最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
-最新的为 createInstance， 旧版本分别为createInstanceV2, createInstanceV1
-todo
-*/
+
+// 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
+// 最新的为 createInstance， 旧版本分别为createInstanceV2, createInstanceV1
 func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, error) {
 
-	if isOpenApiV3(apiDefMap) {
-		return parseAndReturnApiDefinitionV3(apiDefMap)
-	}
+    if isOpenApiV3(apiDefMap) {
+        return parseAndReturnApiDefinitionV3(apiDefMap)
+    }
 
-	return parseAndReturnApiDefinitionV2(apiDefMap)
+    return parseAndReturnApiDefinitionV2(apiDefMap)
 }
 
 func getApiDetailFromRemote(service string, operation string) (*meta.ApiDefinition, error) {
-	url := config.ApiUrl + "?productshort=" + service + "&name=" + operation
-	util.CLIDebug(fmt.Sprintf("ApiUrl=%v", url))
-	request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
-	if nil != err {
-		return nil, err
-	}
+    url := config.ApiUrl + "?productshort=" + service + "&name=" + operation
+    util.CLIDebug(fmt.Sprintf("ApiUrl=%v", url))
+    request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
+    if err != nil {
+        return nil, err
+    }
 
-	request.Header.Add("X-language", setFormatLang(config.Language))
-	response, err := sendRequest(request)
-	if nil != err {
-		return nil, err
-	}
+    request.Header.Add("X-language", setFormatLang(config.Language))
+    response, err := sendRequest(request)
+    if err != nil {
+        return nil, err
+    }
 
-	bodyByte, err := parseResponseBody(response)
-	if nil != err {
-		return nil, err
-	}
+    bodyByte, err := parseResponseBody(response)
+    if err != nil {
+        return nil, err
+    }
 
-	var dataMap = make(map[string]interface{})
-	err = util.ConvertStrToMap(string(bodyByte), &dataMap)
-	if nil != err {
-		return nil, err
-	}
+    var dataMap = make(map[string]interface{})
+    err = util.ConvertStrToMap(string(bodyByte), &dataMap)
+    if err != nil {
+        return nil, err
+    }
 
-	return getApiDefinition(dataMap)
+    return getApiDefinition(dataMap)
 }

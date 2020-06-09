@@ -1,349 +1,345 @@
 package util
 
 import (
-	"bytes"
-	"encoding/json"
-	"fmt"
-	"github.com/aymerick/raymond"
-	x2j "github.com/basgys/goxml2json"
-	"io"
-	"io/ioutil"
-	"log"
-	"os"
-	"os/user"
-	"runtime"
-	"strings"
-	"unicode"
+    "bytes"
+    "encoding/json"
+    "fmt"
+    "github.com/aymerick/raymond"
+    x2j "github.com/basgys/goxml2json"
+    "io"
+    "io/ioutil"
+    "log"
+    "os"
+    "os/user"
+    "runtime"
+    "strings"
+    "unicode"
 )
 
 func GetHomePath() string {
-	usr, err := user.Current()
-	if err != nil {
-		log.Fatal(err)
-	}
+    usr, err := user.Current()
+    if err != nil {
+        log.Fatal(err)
+    }
 
-	return usr.HomeDir
+    return usr.HomeDir
 }
 
 func IsWindows() bool {
-	return runtime.GOOS == "windows"
+    return runtime.GOOS == "windows"
 }
 
 func IsMacOS() bool {
-	return runtime.GOOS == "darwin"
+    return runtime.GOOS == "darwin"
 }
 
 func ReadJsonFile(file string) (map[string]interface{}, error) {
-	jsonBytes, err := ioutil.ReadFile(file)
-	if err != nil {
-		return nil, err
-	}
+    jsonBytes, err := ioutil.ReadFile(file)
+    if err != nil {
+        return nil, err
+    }
 
-	var jsonMap map[string]interface{}
-	err = json.Unmarshal(jsonBytes, &jsonMap)
-	if err != nil {
-		return nil, err
-	}
+    var jsonMap map[string]interface{}
+    err = json.Unmarshal(jsonBytes, &jsonMap)
+    if err != nil {
+        return nil, err
+    }
 
-	return jsonMap, nil
+    return jsonMap, nil
 }
 
 func ConvertStrToMap(str string, v interface{}) error {
-	var strData = []byte(str)
-	err := json.Unmarshal(strData, v)
-	if nil != err {
-		fmt.Println(err)
-	}
+    var strData = []byte(str)
+    err := json.Unmarshal(strData, v)
+    if err != nil {
+        fmt.Println(err)
+    }
 
-	return err
+    return err
 }
 
 func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
-	if nil == srcMap {
-		return "{}", nil
-	}
+    if srcMap == nil {
+        return "{}", nil
+    }
 
-	jsonStr, err := json.Marshal(srcMap)
-	if err != nil {
-		fmt.Println("json marshal failed,err:", err)
-		return "", err
-	}
+    jsonStr, err := json.Marshal(srcMap)
+    if err != nil {
+        fmt.Println("json marshal failed,err:", err)
+        return "", err
+    }
 
-	return string(jsonStr), nil
+    return string(jsonStr), nil
 }
 
 func DeepCopyObjItems(srcObj interface{}) interface{} {
-	if objMap, ok := srcObj.(map[string]interface{}); ok {
-		newMap := make(map[string]interface{})
-		for key, value := range objMap {
-			newMap[key] = DeepCopyObjItems(value)
-		}
+    if objMap, ok := srcObj.(map[string]interface{}); ok {
+        newMap := make(map[string]interface{})
+        for key, value := range objMap {
+            newMap[key] = DeepCopyObjItems(value)
+        }
 
-		// maybe nil
-		return newMap
-	} else if objSlice, ok := srcObj.([]interface{}); ok {
-		newSlice := make([]interface{}, len(objSlice))
-		for index, value := range objSlice {
-			newSlice[index] = DeepCopyObjItems(value)
-		}
+        // maybe nil
+        return newMap
+    } else if objSlice, ok := srcObj.([]interface{}); ok {
+        newSlice := make([]interface{}, len(objSlice))
+        for index, value := range objSlice {
+            newSlice[index] = DeepCopyObjItems(value)
+        }
 
-		// maybe nil
-		return newSlice
-	}
+        // maybe nil
+        return newSlice
+    }
 
-	/* 普通类型 */
-	return ""
+    // 普通类型
+    return ""
 }
 
 func isEmpty(obj interface{}) (result bool) {
-	if objMap, ok := obj.(map[string]interface{}); ok {
-		for _, v := range objMap {
-			if !isEmpty(v) {
-				return false
-			}
-		}
+    if objMap, ok := obj.(map[string]interface{}); ok {
+        for _, v := range objMap {
+            if !isEmpty(v) {
+                return false
+            }
+        }
 
-		return true
-	} else if objSlice, ok := obj.([]interface{}); ok {
-		for _, v := range objSlice {
-			if !isEmpty(v) {
-				return false
-			}
-		}
+        return true
+    } else if objSlice, ok := obj.([]interface{}); ok {
+        for _, v := range objSlice {
+            if !isEmpty(v) {
+                return false
+            }
+        }
 
-		return true
-	}
+        return true
+    }
 
-	return "" == obj || nil == obj
+    return obj == nil || obj == ""
 }
 
 func CopyValidObjItem(value interface{}) interface{} {
-	if valueMap, ok := value.(map[string]interface{}); ok {
-		newMap := make(map[string]interface{})
-		for k, v := range valueMap {
-			var tmpvar = CopyValidObjItem(v)
-			if !isEmpty(tmpvar) {
-				newMap[k] = tmpvar
-			}
-		}
+    if valueMap, ok := value.(map[string]interface{}); ok {
+        newMap := make(map[string]interface{})
+        for k, v := range valueMap {
+            var tmpvar = CopyValidObjItem(v)
+            if !isEmpty(tmpvar) {
+                newMap[k] = tmpvar
+            }
+        }
 
-		return newMap
-	} else if valueSlice, ok := value.([]interface{}); ok {
-		newSlice := make([]interface{}, len(valueSlice))
-		for k, v := range valueSlice {
-			var tmpvar = CopyValidObjItem(v)
-			if !isEmpty(tmpvar) {
-				newSlice[k] = tmpvar
-			}
-		}
+        return newMap
+    } else if valueSlice, ok := value.([]interface{}); ok {
+        newSlice := make([]interface{}, len(valueSlice))
+        for k, v := range valueSlice {
+            var tmpvar = CopyValidObjItem(v)
+            if !isEmpty(tmpvar) {
+                newSlice[k] = tmpvar
+            }
+        }
 
-		return newSlice
-	}
+        return newSlice
+    }
 
-	/* 普通类型 */
-	return value
+    // 普通类型
+    return value
 }
 
 func isDigit(char byte) bool {
-	if (char <= '9') && (char >= '0') {
-		return true
-	}
+    if (char <= '9') && (char >= '0') {
+        return true
+    }
 
-	return false
+    return false
 }
 
 func IsDigits(input string) bool {
-	for index := 0; index < len(input); index++ {
-		if !isDigit(input[index]) {
-			return false
-		}
-	}
+    for index := 0; index < len(input); index++ {
+        if !isDigit(input[index]) {
+            return false
+        }
+    }
 
-	return true
+    return true
 }
 
 func PrintPrettyJson(input string) {
 
-	/* no content */
-	if 0 == len(input) {
-		return
-	}
+    // no content
+    if len(input) == 0 {
+        return
+    }
 
-	var prettyJson bytes.Buffer
-	err := json.Indent(&prettyJson, []byte(input), "", "  ")
-	if err != nil {
-		fmt.Println("JSON parse error: ", err)
-		return
-	}
+    var prettyJson bytes.Buffer
+    err := json.Indent(&prettyJson, []byte(input), "", "  ")
+    if err != nil {
+        fmt.Println("JSON parse error: ", err)
+        return
+    }
 
-	fmt.Println(prettyJson.String())
+    fmt.Println(prettyJson.String())
 }
 
-/*
-obs response is xml, need to convert to json
-*/
+// obs response is xml, need to convert to json
 func ConvertXMLtoJson(xmlStr string) (string, error) {
 
-	xml := strings.NewReader(xmlStr)
-	jsonStr, err := x2j.Convert(xml)
-	if err != nil {
-		return "", err
-	}
+    xml := strings.NewReader(xmlStr)
+    jsonStr, err := x2j.Convert(xml)
+    if err != nil {
+        return "", err
+    }
 
-	return jsonStr.String(), nil
+    return jsonStr.String(), nil
 }
 
-/**
- * Recursive render (limit 5 times to avoid dead loop)
- */
+// Recursive render (limit 5 times to avoid dead loop)
 func Render(source string, context interface{}) string {
 
-	var err error
-	for i := 0; i < 5 && strings.Contains(source, "{{"); i++ {
-		source, err = raymond.Render(source, context)
-		if err != nil {
-			log.Fatal("Render request failed: ", err)
-		}
-	}
+    var err error
+    for i := 0; i < 5 && strings.Contains(source, "{{"); i++ {
+        source, err = raymond.Render(source, context)
+        if err != nil {
+            log.Fatal("Render request failed: ", err)
+        }
+    }
 
-	return source
+    return source
 }
 
 func IsHelp(commandStr []string) bool {
-	for index := 0; index < len(commandStr); index++ {
-		if strings.HasPrefix(commandStr[index], "--help") {
-			return true
-		}
-	}
+    for index := 0; index < len(commandStr); index++ {
+        if strings.HasPrefix(commandStr[index], "--help") {
+            return true
+        }
+    }
 
-	return false
+    return false
 }
 
 func GetChineseWordCount(str string) int {
-	var count int
-	for _, v := range str {
-		if unicode.Is(unicode.Han, v) {
-			count++
-		}
-	}
+    var count int
+    for _, v := range str {
+        if unicode.Is(unicode.Han, v) {
+            count++
+        }
+    }
 
-	return count
+    return count
 }
 
 func IsSelfDefHost(hostStr string) bool {
 
-	/* obs normal endpoint */
-	if strings.HasSuffix(hostStr, "myhuaweicloud.com") || strings.HasSuffix(hostStr,"huawei.com") || strings.HasSuffix(hostStr,"myhwclouds.com"){
-		return false
-	}
+    // obs normal endpoint
+    if strings.HasSuffix(hostStr, "myhuaweicloud.com") || strings.HasSuffix(hostStr, "huawei.com") || strings.HasSuffix(hostStr, "myhwclouds.com") {
+        return false
+    }
 
-	if strings.HasSuffix(hostStr, ".com") || strings.HasSuffix(hostStr, ".cn") {
-		return true
-	}
+    if strings.HasSuffix(hostStr, ".com") || strings.HasSuffix(hostStr, ".cn") {
+        return true
+    }
 
-	return false
+    return false
 }
 
 func ReadFileWithLock(filename string) ([]byte, error) {
 
-	fd, err := os.Open(filename)
-	if err != nil {
-		return nil, err
-	}
-	defer fd.Close()
+    fd, err := os.Open(filename)
+    if err != nil {
+        return nil, err
+    }
+    defer fd.Close()
 
-	err = GetFileLock(fd)
-	if nil != err {
-		panic(err)
-	}
-	defer func(){
-		if err:=ReleaseFileLock(fd); nil!=err{
-			fmt.Println("release file lock failed,err is ",err)
-		}
-	}()
+    err = GetFileLock(fd)
+    if err != nil {
+        panic(err)
+    }
+    defer func() {
+        if err := ReleaseFileLock(fd); nil != err {
+            fmt.Println("release file lock failed,err is ", err)
+        }
+    }()
 
-	fileByte, err := ioutil.ReadAll(fd)
-	if nil != err {
-		return nil, fmt.Errorf("read file failed")
-	}
+    fileByte, err := ioutil.ReadAll(fd)
+    if err != nil {
+        return nil, fmt.Errorf("read file failed")
+    }
 
-	return fileByte, nil
+    return fileByte, nil
 }
 
 func WriteFileWithLock(filename string, data []byte) error {
 
-	fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
-	if err != nil {
-		return err
-	}
-	defer fd.Close()
+    fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
+    if err != nil {
+        return err
+    }
+    defer fd.Close()
 
-	err = GetFileLock(fd)
-	if nil != err {
-		panic(err)
-	}
-	defer func(){
-		if err:=ReleaseFileLock(fd); nil!=err{
-			fmt.Println("release file lock failed,err is ",err)
-		}
-	}()
+    err = GetFileLock(fd)
+    if err != nil {
+        panic(err)
+    }
+    defer func() {
+        if err := ReleaseFileLock(fd); nil != err {
+            fmt.Println("release file lock failed,err is ", err)
+        }
+    }()
 
-	n, err := fd.Write(data)
-	if err == nil && n < len(data) {
-		err = fmt.Errorf("write failed")
-	}
+    n, err := fd.Write(data)
+    if err == nil && n < len(data) {
+        err = fmt.Errorf("write failed")
+    }
 
-	return err
+    return err
 }
 
 func IsContainParam(key string, param []string) bool {
-	for index := 0; index < len(param); index++ {
-		if param[index] == key {
-			return true
-		}
-	}
+    for index := 0; index < len(param); index++ {
+        if param[index] == key {
+            return true
+        }
+    }
 
-	return false
+    return false
 }
 
-func IsContainParamIgnoreCase(key string, param []string) (contain bool,value string) {
-	for index := 0; index < len(param); index++ {
-		if strings.EqualFold(param[index],key) {
-			return true,param[index]
-		}
-	}
-	return false,key
+func IsContainParamIgnoreCase(key string, param []string) (contain bool, value string) {
+    for index := 0; index < len(param); index++ {
+        if strings.EqualFold(param[index], key) {
+            return true, param[index]
+        }
+    }
+    return false, key
 }
 
-//用于自定义参数输入判断paths.{*}.{*}.operationId
-//param 输入参数
-//alias 包含{*}的自定义参数项
-//判断对于参数param是否满足alias描述的自定义参数要求
-func IsParameterMatchAlias(param,alias string) bool{
-	paramArr := strings.Split(param, ".")
-	aliasArr := strings.Split(alias, ".")
-	if len(paramArr) != len(aliasArr) {
-		return false
-	}
-	for index, value := range aliasArr{
-		if (value != "{*}" && value != "[N]")  && value!=paramArr[index]{
-			return false
-		}
-	}
-	return true
+// 用于自定义参数输入判断paths.{*}.{*}.operationId
+// param 输入参数
+// alias 包含{*}的自定义参数项
+// 判断对于参数param是否满足alias描述的自定义参数要求
+func IsParameterMatchAlias(param, alias string) bool {
+    paramArr := strings.Split(param, ".")
+    aliasArr := strings.Split(alias, ".")
+    if len(paramArr) != len(aliasArr) {
+        return false
+    }
+    for index, value := range aliasArr {
+        if (value != "{*}" && value != "[N]") && value != paramArr[index] {
+            return false
+        }
+    }
+    return true
 }
 
 // 拷贝文件
 func CopyFile(dstName, srcName string) (written int64, err error) {
-	src, err := os.Open(srcName)
-	if err != nil {
-		return
-	}
-	defer src.Close()
-	dst, err := os.OpenFile(dstName, os.O_WRONLY|os.O_CREATE, 0600)
-	if err != nil {
-		return
-	}
-	defer dst.Close()
-	return io.Copy(dst, src)
+    src, err := os.Open(srcName)
+    if err != nil {
+        return
+    }
+    defer src.Close()
+    dst, err := os.OpenFile(dstName, os.O_WRONLY|os.O_CREATE, 0600)
+    if err != nil {
+        return
+    }
+    defer dst.Close()
+    return io.Copy(dst, src)
 }
