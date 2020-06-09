@@ -1,105 +1,104 @@
 package config
 
 const (
-	Separator       = "."
-	ParamPrefix     = "--"
-	ParamArray      = "[N]"
-	ParamObject     = "{*}"
-	configFile      = "config.json"
-	DefaultProfile  = "default"
-	SpaceStr        = "  "
-	NullString      = ""
-	ACCESS_KEY      = "access-key"
-	SECRET_KEY      = "secret-key"
-	REGION          = "region"
-	OUTPUT          = "output"
-	LANG            = "lang"
-	X_AUTH_TOKEN    = "X-Auth-Token"
-	X_SUBJECT_TOKEN = "X-Subject-Token"
-	MODE            = "mode"
-	INIT            = "init"
-	LIST            = "list"
-	SHOW            = "show"
-	DELETE          = "delete"
-	SET             = "set"
-	PROFILE         = "profile"
-	//配置项中的项目id 格式和ak sk等统一  cli中定义的PROJECT_ID为参数中使用的项目ID  key
-	PROJECT_ID     = "project-id"
-	OPERATION      = "Operation"
-	DESCRIPTION    = "Description"
-	PARAMS         = "Params"
-	USAGE          = "Usage"
-	SECURITY_TOKEN = "security-token"
-	DEBUG          = "debug"
-	HELP           = "help"
-	JSON_INPUT     = "jsonInput"
-	LANG_CN        = "cn"
-	LANG_EN        = "en"
+    Separator       = "."
+    ParamPrefix     = "--"
+    ParamArray      = "[N]"
+    ParamObject     = "{*}"
+    configFile      = "config.json"
+    DefaultProfile  = "default"
+    SpaceStr        = "  "
+    NullString      = ""
+    ACCESS_KEY      = "access-key"
+    SECRET_KEY      = "secret-key"
+    REGION          = "region"
+    OUTPUT          = "output"
+    LANG            = "lang"
+    X_AUTH_TOKEN    = "X-Auth-Token"
+    X_SUBJECT_TOKEN = "X-Subject-Token"
+    MODE            = "mode"
+    INIT            = "init"
+    LIST            = "list"
+    SHOW            = "show"
+    DELETE          = "delete"
+    SET             = "set"
+    PROFILE         = "profile"
+    // 配置项中的项目id 格式和ak sk等统一  cli中定义的PROJECT_ID为参数中使用的项目ID  key
+    PROJECT_ID     = "project-id"
+    OPERATION      = "Operation"
+    DESCRIPTION    = "Description"
+    PARAMS         = "Params"
+    USAGE          = "Usage"
+    SECURITY_TOKEN = "security-token"
+    DEBUG          = "debug"
+    HELP           = "help"
+    JSON_INPUT     = "jsonInput"
+    LANG_CN        = "cn"
+    LANG_EN        = "en"
 
-	//add for cipher key
-	cipherRoot     = "root"
-	cipherFile     = "cipher.json"
-	cipherRootBak  = "root_bak"
-	cipherFileBak  = "cipher_bak.json"
-	configFileBak  = "config_bak.json"
-	RootLen        = 72
-	DefaultRootKey = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
-	expiresAt      = "expires_at"
-	UpdaterDiff    = 31536000
-
+    // add for cipher key
+    cipherRoot     = "root"
+    cipherFile     = "cipher.json"
+    cipherRootBak  = "root_bak"
+    cipherFileBak  = "cipher_bak.json"
+    configFileBak  = "config_bak.json"
+    RootLen        = 72
+    DefaultRootKey = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
+    expiresAt      = "expires_at"
+    UpdaterDiff    = 31536000
 )
 
 var (
-	DepositoryUrl        = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
-	ApiExplorerDomain    = "https://self.wlcb1api.inhuawei.com/APIExplorerServer"
-	ServicesUrl          = ApiExplorerDomain + "/v2/products?online_cli=1"
-	ApiListUrl           = ApiExplorerDomain + "/v2/apis"
-	EndPointsUrl         = ApiExplorerDomain + "/v1/groups"
-	ApiUrl               = ApiExplorerDomain + "/v3/apis/detail"
-	SupportUrl           = "https://support.huaweicloud.com/cli/"
-	CurrentProfile       = Profile{}
-	Language             = LANG_CN
-	APIVersion           = ""
-	ConfigureCmd         = []string{INIT, SET, LIST, SHOW, DELETE}
-	configureInitParam   = []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT}
-	configureSetParam    = []string{PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN, LANG}
-	configureShowParam   = []string{PROFILE, OUTPUT}
-	configureListParam   = []string{OUTPUT}
-	configureDeleteParam = []string{PROFILE}
+    DepositoryUrl        = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
+    ApiExplorerDomain    = "https://self.wlcb1api.inhuawei.com/APIExplorerServer"
+    ServicesUrl          = ApiExplorerDomain + "/v2/products?online_cli=1"
+    ApiListUrl           = ApiExplorerDomain + "/v2/apis"
+    EndPointsUrl         = ApiExplorerDomain + "/v1/groups"
+    ApiUrl               = ApiExplorerDomain + "/v3/apis/detail"
+    SupportUrl           = "https://support.huaweicloud.com/cli/"
+    CurrentProfile       = Profile{}
+    Language             = LANG_CN
+    APIVersion           = ""
+    ConfigureCmd         = []string{INIT, SET, LIST, SHOW, DELETE}
+    configureInitParam   = []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT}
+    configureSetParam    = []string{PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN, LANG}
+    configureShowParam   = []string{PROFILE, OUTPUT}
+    configureListParam   = []string{OUTPUT}
+    configureDeleteParam = []string{PROFILE}
 )
 
 var (
-	FileTypes = map[string]string{
-		"text/asp":         ".asp",
-		"video/avi":        ".avi",
-		"text/css":         ".css",
-		"text/csv":         ".csv",
-		"image/gif":        ".gif",
-		"text/html":        ".html",
-		"image/jpeg":       ".jpeg",
-		"application/json": ".json",
-		"mp3":              ".audio/mp3",
-		"image/png":        ".png",
-		"text/xml":         ".xml",
-		"text/yaml":        ".yaml",
-		"application/zip":  ".zip",
-		"application/gzip": ".gz",
-	}
+    FileTypes = map[string]string{
+        "text/asp":         ".asp",
+        "video/avi":        ".avi",
+        "text/css":         ".css",
+        "text/csv":         ".csv",
+        "image/gif":        ".gif",
+        "text/html":        ".html",
+        "image/jpeg":       ".jpeg",
+        "application/json": ".json",
+        "mp3":              ".audio/mp3",
+        "image/png":        ".png",
+        "text/xml":         ".xml",
+        "text/yaml":        ".yaml",
+        "application/zip":  ".zip",
+        "application/gzip": ".gz",
+    }
 
-	ContentType = map[string]string{
-		"asp":  "text/asp",
-		"avi":  "video/avi",
-		"css":  "text/css",
-		"csv":  "text/csv",
-		"gif":  "image/gif",
-		"html": "text/html",
-		"jpeg": "image/jpeg",
-		"json": "application/json",
-		"mp3":  "audio/mp3",
-		"png":  "image/png",
-		"xml":  "text/xml",
-		"yaml": "text/yaml",
-		"zip":  "application/zip",
-		"gz":   "application/gzip",
-	}
+    ContentType = map[string]string{
+        "asp":  "text/asp",
+        "avi":  "video/avi",
+        "css":  "text/css",
+        "csv":  "text/csv",
+        "gif":  "image/gif",
+        "html": "text/html",
+        "jpeg": "image/jpeg",
+        "json": "application/json",
+        "mp3":  "audio/mp3",
+        "png":  "image/png",
+        "xml":  "text/xml",
+        "yaml": "text/yaml",
+        "zip":  "application/zip",
+        "gz":   "application/gzip",
+    }
 )
