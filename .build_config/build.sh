@@ -31,8 +31,8 @@ tar zcvf ${Package_NAME}-linux-amd64.tar.gz hcloud README.md OpenSourceSoftwareN
 rm -f ./hcloud
 
 echo "building project arm ..."
-rm -rf hcloud.syso
 cd ./cmd/hcloud
+rm -rf hcloud.syso
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build  -ldflags "${flags}" -o ../../hcloud
 cd ../../
 tar zcvf ${Package_NAME}-linux-arm64.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
