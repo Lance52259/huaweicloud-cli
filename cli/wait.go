@@ -1,84 +1,84 @@
 package cli
 
 import (
-	"bytes"
-	"fmt"
-	"hwcloudcli/meta"
-	"hwcloudcli/util"
-	"io/ioutil"
-	"log"
-	"net/http"
-	"time"
+    "bytes"
+    "fmt"
+    "hwcloudcli/meta"
+    "hwcloudcli/util"
+    "io/ioutil"
+    "log"
+    "net/http"
+    "time"
 )
 
 type WaitContext struct {
-	WaitRequest meta.CLIRequest
-	Region string
-	Project string
-	JobId string
-	Response *http.Response
-	WaitOpera *meta.WaitDefinition
+    WaitRequest meta.CLIRequest
+    Region      string
+    Project     string
+    JobId       string
+    Response    *http.Response
+    WaitOpera   *meta.WaitDefinition
 }
 
-func (wCtx *WaitContext)setWaitRequest() {
+func (wCtx *WaitContext) setWaitRequest() {
 
-	waitMap := make(map[string]string)
-	waitMap["region"] = wCtx.Region
-	waitMap["project_id"] = wCtx.Project
-	waitMap["job_id"] = wCtx.JobId
-	wCtx.WaitRequest.Path = util.Render(wCtx.WaitOpera.Path, waitMap)
-	wCtx.WaitRequest.Scheme = wCtx.WaitOpera.Scheme
-	wCtx.WaitRequest.Method = wCtx.WaitOpera.Method
+    waitMap := make(map[string]string)
+    waitMap["region"] = wCtx.Region
+    waitMap["project_id"] = wCtx.Project
+    waitMap["job_id"] = wCtx.JobId
+    wCtx.WaitRequest.Path = util.Render(wCtx.WaitOpera.Path, waitMap)
+    wCtx.WaitRequest.Scheme = wCtx.WaitOpera.Scheme
+    wCtx.WaitRequest.Method = wCtx.WaitOpera.Method
 }
 
-func (wCtx *WaitContext)doWait() {
+func (wCtx *WaitContext) doWait() {
 
-	wCtx.setWaitRequest()
+    wCtx.setWaitRequest()
 
-	var leftLoopCount = MAX_WAIT_LOOP
-	for ; leftLoopCount > 0; leftLoopCount-- {
-		/* wait 5s */
-		time.Sleep(5 * time.Second)
+    var leftLoopCount = MAX_WAIT_LOOP
+    for ; leftLoopCount > 0; leftLoopCount-- {
+        // wait 5s
+        time.Sleep(5 * time.Second)
 
-		response, err := restInvoke(&wCtx.WaitRequest)
-		if err != nil {
-			fmt.Println(err)
-			break
-		}
+        response, err := restInvoke(&wCtx.WaitRequest)
+        if err != nil {
+            fmt.Println(err)
+            break
+        }
 
-		if !isSuccess(response.StatusCode) {
-			log.Println(response.Status)
-			break
-		}
+        if !isSuccess(response.StatusCode) {
+            log.Println(response.Status)
+            break
+        }
 
-		bodyBytes, err := ioutil.ReadAll(response.Body)
-		if err != nil {
-			break
-		}
+        bodyBytes, err := ioutil.ReadAll(response.Body)
+        if err != nil {
+            break
+        }
 
-		var bodyMap = make(map[string]interface{})
-		err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
-		if nil != err {
-			fmt.Println(err)
-			break
-		}
+        var bodyMap = make(map[string]interface{})
+        err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
+        if err != nil {
+            fmt.Println(err)
+            break
+        }
 
-		if isJobFinish(bodyMap, wCtx.WaitOpera) {
-			/* Restore the io.ReadCloser to its original state */
-			response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
-			wCtx.Response = response
-			return
-		}
+        if isJobFinish(bodyMap, wCtx.WaitOpera) {
+            // Restore the io.ReadCloser to its original state
+            response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
+            wCtx.Response = response
+            return
+        }
 
-		err = response.Body.Close()
-		if nil != err {
-			fmt.Println(err)
-		}
-	}
+        err = response.Body.Close()
+        if err != nil {
+            fmt.Println(err)
+        }
+    }
 
-	if leftLoopCount > 0 {
-		fmt.Println("wait command complete timeout")
-	}
+    if leftLoopCount > 0 {
+        fmt.Println("wait command complete timeout")
+    }
 
-	fmt.Println("please check the command status by job id")
+    fmt.Println("please check the command status by job id")
 }

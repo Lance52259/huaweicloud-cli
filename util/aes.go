@@ -13,14 +13,14 @@ import (
 type AesMode string
 
 const (
-    GCM   AesMode = "gcm"
-    Nonce  AesMode = "8u2w2v1l2g2n"
-    WorkCrypterLen = 32
+    GCM            AesMode = "gcm"
+    Nonce          AesMode = "8u2w2v1l2g2n"
+    WorkCrypterLen         = 32
 )
 
 func AesGcmEncrypt(plainText, key, nonce []byte) ([]byte, error) {
 
-    if 0 == len(plainText) {
+    if len(plainText) == 0 {
         return nil, fmt.Errorf("empty plainText")
     }
 
@@ -41,7 +41,7 @@ func AesGcmEncrypt(plainText, key, nonce []byte) ([]byte, error) {
 
 func AesGcmDecrypt(cryptData, key, nonce []byte) ([]byte, error) {
 
-    if 0 == len(cryptData) {
+    if len(cryptData) == 0 {
         return nil, fmt.Errorf("empty cryptData")
     }
 
@@ -82,15 +82,15 @@ func AesDecrypt(cryptData []byte, mode AesMode, CryptKey string) ([]byte, error)
     }
 }
 
-//生成随机密钥
+// 生成随机密钥
 func GenerateCryptKey() string {
-    /*
-    规则 7.4使用crypto/rand包生成安全随机数
-    *crypto/rand包提供了密码学安全伪随机数生成器。crypto/rand包中提供了Reader变量，
-    在Unix-like系统中，Reader读取/dev/urandom生成随机数；
-    在Linux系统中，Reader使用getrandom生成随机数；
-    在Windows系统中，Reader使用CryptGenRandom API生成随机数。
-     */
+
+    // 规则 7.4使用crypto/rand包生成安全随机数
+    // crypto/rand包提供了密码学安全伪随机数生成器。crypto/rand包中提供了Reader变量，
+    // 在Unix-like系统中，Reader读取/dev/urandom生成随机数；
+    // 在Linux系统中，Reader使用getrandom生成随机数；
+    // 在Windows系统中，Reader使用CryptGenRandom API生成随机数。
+
     var letters = []rune("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
     b := make([]rune, WorkCrypterLen)
     for i := range b {
@@ -122,15 +122,15 @@ func xorEncodeStr(msg, key string) string {
     return pwd
 }
 
-//生成随机字符串
+// 生成随机字符串
 func GenerateRandomData(length int) string {
-    /*
-       规则 7.4使用crypto/rand包生成安全随机数
-       *crypto/rand包提供了密码学安全伪随机数生成器。crypto/rand包中提供了Reader变量，
-       在Unix-like系统中，Reader读取/dev/urandom生成随机数；
-       在Linux系统中，Reader使用getrandom生成随机数；
-       在Windows系统中，Reader使用CryptGenRandom API生成随机数。
-    */
+
+    // 规则 7.4使用crypto/rand包生成安全随机数
+    // crypto/rand包提供了密码学安全伪随机数生成器。crypto/rand包中提供了Reader变量，
+    // 在Unix-like系统中，Reader读取/dev/urandom生成随机数；
+    // 在Linux系统中，Reader使用getrandom生成随机数；
+    // 在Windows系统中，Reader使用CryptGenRandom API生成随机数。
+
     var letters = []rune("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
     b := make([]rune, length)
     for i := range b {
@@ -142,4 +142,3 @@ func GenerateRandomData(length int) string {
     }
     return string(b)
 }
-
