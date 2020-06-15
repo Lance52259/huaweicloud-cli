@@ -49,7 +49,7 @@ func getTableFormat(format string) (mode TableMode, outputItems []string) {
 //
 // frameLines[0] : "┌─────┬────────────────────────────────────┬────────────────────┬────────────────────────────────┬───────┐"
 //
-// frameLines[1] : "│Index│                 Id                 │        Name        │           Addresses            │Status │"
+// frameLines[1] : "│ Num │                 Id                 │        Name        │           Addresses            │Status │"
 //
 // frameLines[2] : "├─────┼────────────────────────────────────┼────────────────────┼────────────────────────────────┼───────┤"
 //
@@ -208,6 +208,13 @@ func getRowValue(colPath string, index int, value interface{}) (row string) {
 
     if colPath == "@index" {
         row = strconv.Itoa(index)
+    } else if !strings.Contains(colPath, "{{") {
+        for i, v := range value.(map[string]interface{}) {
+            if strings.EqualFold(i,colPath) {
+                row = typeJudgment(v, row)
+                break
+            }
+        }
     } else {
         s, err := raymond.Render(colPath, value)
         if err != nil {
@@ -218,6 +225,21 @@ func getRowValue(colPath string, index int, value interface{}) (row string) {
     }
 
     return
+}
+
+func typeJudgment(v interface{}, row string) string {
+    if str, ok := v.(string); ok {
+        row = str
+    } else if str, ok := v.(int); ok {
+        row = fmt.Sprintf("%d", str)
+    } else if str, ok := v.(float64); ok {
+        row = fmt.Sprintf("%f", str)
+    } else if str, ok := v.(bool); ok {
+        row = fmt.Sprintf("%t", str)
+    } else if str, ok := v.(byte); ok {
+        row = fmt.Sprintf("%c", str)
+    }
+    return row
 }
 
 func getRowLineValue(value interface{}, index, columnNum int, cols *list.List) []string {
@@ -256,37 +278,45 @@ func getColValues(cols *list.List, outputCtx map[string]interface{}, tablePath s
 
     columnNum := cols.Len()
     values = list.New()
-
-    colValues := util.GetObject(outputCtx, tablePath, config.Separator)
-    colValueKind := reflect.TypeOf(colValues).Kind()
-    if colValueKind != reflect.Slice && colValueKind != reflect.Array {
-        row := getRowLineValue(colValues, 0, columnNum, cols)
-        values.PushBack(row)
-    } else {
-        count := reflect.ValueOf(colValues).Len()
-        for index := 0; index < count; index++ {
-            colValue := reflect.ValueOf(colValues).Index(index)
-            row := getRowLineValue(colValue.Interface(), index, columnNum, cols)
+    pathSlice := strings.Split(tablePath, ",")
+    for i, v := range pathSlice {
+        colValues := util.GetObject(outputCtx, v,config.Separator)
+        colValueKind := reflect.TypeOf(colValues).Kind()
+        if colValueKind != reflect.Slice && colValueKind != reflect.Array {
+            row := getRowLineValue(colValues, 1 + i, columnNum, cols)
             values.PushBack(row)
+        } else {
+            if i > 0 {
+                fmt.Println("暂不支持多数组解析")
+                break
+            }
+            count := reflect.ValueOf(colValues).Len()
+            for index := 0; index < count; index++ {
+                colValue := reflect.ValueOf(colValues).Index(index)
+                row := getRowLineValue(colValue.Interface(), index + 1, columnNum, cols)
+                values.PushBack(row)
+            }
         }
     }
-
     return
 }
 
-
 /*
-    --format=table   				Display all columns
-    --format=table(id,name,status)	Special columns
-    hcloud ecs list --format="table(id,name,status)"
-    Example:
-    ┌────────────────────────────────────┬─────────────────┬───────┐
-    │                 Id                 │      Name       │Status │
-    ├────────────────────────────────────┼─────────────────┼───────┤
-    │73ac0862-09f8-4912-af76-04052ef42f74│crc-cluster-15536│ACTIVE │
-    │a44e57e8-a37c-4bcc-b388-a98ab0a51867│abchow-docker    │SHUTOFF│
-    └────────────────────────────────────┴─────────────────┴───────┘
- */
+ * --output_cols="Name,CreationDate,Location"  定义列
+ * --output_rows="ListAllMyBucketsResult.Buckets.Bucket[0]"  定义行
+ *  --num=true  是否开启行号
+ *  hcloud OBS GetAllMyBucket --region="cn-north-7"  --output_cols="Name,CreationDate,Location"  --output_rows="ListAllMyBucketsResult.Buckets.Bucket"  num=true
+ *  Example:
+	┌───┬─────────────────────────────────────────────────────────┬────────────────────────┬──────────┐
+	│Num│                          Name                           │      CreationDate      │ Location │
+	├───┼─────────────────────────────────────────────────────────┼────────────────────────┼──────────┤
+	│ 1 │                           abt                           │2020-06-03T08:29:03.202Z│cn-north-7│
+	├ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┼─ ─ ─ ─ ─ ┤
+	│ 2 │                           abv                           │2020-06-08T06:48:59.912Z│cn-north-7│
+	├ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┼─ ─ ─ ─ ─ ┤
+	│ 3 │aosblueprints-cn-north-7-f5283fc157604ee7b7073a7a346714f7│2019-05-13T06:18:35.720Z│cn-north-7│
+	└───┴─────────────────────────────────────────────────────────┴────────────────────────┴──────────┘
+*/
 func doTableOutput(outputCtx map[string]interface{}, outputDef *meta.TablePrintInfo, format string) {
 
     // get output detail info
@@ -303,11 +333,18 @@ func doTableOutput(outputCtx map[string]interface{}, outputDef *meta.TablePrintI
         }
 
         if len(column.ColPath) == 0 {
-            column.ColPath = "{{this." + column.Name + "}}"
+            if strings.Contains(column.Name, "-") {
+                column.ColPath = column.Name
+            } else {
+                column.ColPath = "{{this." + column.Name + "}}"
+            }
         }
 
-        if len(column.Label) == 0 {
+        if len(column.Label) ==0 {
             column.Label = strings.Title(column.Name)
+            if strings.Contains(column.Label, ".") {
+                column.Label = column.Label[strings.LastIndex(column.Label,".") + 1 :]
+            }
         }
 
         column.Width = len(column.Label)
@@ -405,7 +442,6 @@ func tableOutput(body string, outputDef *meta.OutputDefinition, format string) {
             util.PrintPrettyJson(body)
             return
         }
-
         if outputDef.TableFormat != nil {
             doTableOutput(bodyMap, outputDef.TableFormat, format)
             return

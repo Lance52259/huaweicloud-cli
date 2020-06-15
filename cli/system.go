@@ -100,3 +100,32 @@ func GetHistoryCommand(singleCmd []string) {
         fmt.Print(string(historyCmdBytes[:]))
     }
 }
+
+func preCheckTableParam(commandStr []string) bool {
+    var count1 int
+    var count2 int
+    var count3 int
+    var count4 int
+    for index := 0; index < len(commandStr); index++ {
+        if strings.EqualFold(commandStr[index], "--output=table") {
+            count1++
+        }
+        if strings.EqualFold(commandStr[index], "--output=json") {
+            count2++
+        }
+        if strings.HasPrefix(strings.ToLower(commandStr[index]), "--output_cols") {
+            count3++
+        }
+        if strings.HasPrefix(strings.ToLower(commandStr[index]), "--output_rows") {
+            count4++
+        }
+    }
+    if count2 > 0 && (count3 > 0 || count4 > 0 ) || count1 > 0 && count2 > 0 {
+        fmt.Println(util.GetMessage(util.MSG_INCORRECT_PARAMS_COMBINATION_ERROR,config.Language))
+        return false
+    } else if count1 > 0 && count3 < 1 {
+        fmt.Println(util.GetMessage(util.MSG_MISS_TABLE_PARAM_ERROR,config.Language))
+        return false
+    }
+    return true
+}
