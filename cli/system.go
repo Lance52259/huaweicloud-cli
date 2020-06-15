@@ -123,7 +123,7 @@ func preCheckTableParam(commandStr []string) bool {
     if count2 > 0 && (count3 > 0 || count4 > 0 ) || count1 > 0 && count2 > 0 {
         fmt.Println(util.GetMessage(util.MSG_INCORRECT_PARAMS_COMBINATION_ERROR,config.Language))
         return false
-    } else if count1 > 0 && count3 < 1 {
+    } else if (count1 > 0 || count4 > 0) && count3 < 1 {
         fmt.Println(util.GetMessage(util.MSG_MISS_TABLE_PARAM_ERROR,config.Language))
         return false
     }

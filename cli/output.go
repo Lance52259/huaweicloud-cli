@@ -287,7 +287,7 @@ func getColValues(cols *list.List, outputCtx map[string]interface{}, tablePath s
             values.PushBack(row)
         } else {
             if i > 0 {
-                fmt.Println("暂不支持多数组解析")
+                fmt.Println(util.GetMessage(util.MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR, config.Language))
                 break
             }
             count := reflect.ValueOf(colValues).Len()
@@ -340,7 +340,7 @@ func doTableOutput(outputCtx map[string]interface{}, outputDef *meta.TablePrintI
             }
         }
 
-        if len(column.Label) ==0 {
+        if len(column.Label) == 0 {
             column.Label = strings.Title(column.Name)
             if strings.Contains(column.Label, ".") {
                 column.Label = column.Label[strings.LastIndex(column.Label,".") + 1 :]

@@ -335,7 +335,7 @@ func constructCommand(commandStr []string) (command Command, err error) {
             }
         }
         for _, v := range commandStr {
-            if strings.EqualFold(strings.ToLower(v),"--output=table") || strings.HasPrefix(strings.ToLower(v),"--output_cols=") {
+            if strings.EqualFold(v,"--output=table") || strings.HasPrefix(strings.ToLower(v),"--output_cols=") {
                 setApiDefinitionOutputWhenTable(commandStr, command.definition)
             }
         }

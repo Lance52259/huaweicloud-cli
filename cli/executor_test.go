@@ -887,3 +887,32 @@ func TestIsOperationValid(t *testing.T) {
     assert.Equal(t, "CreateServer", stardardOperation)
     assert.False(t, result)
 }
+
+func TestSetApiDefinitionOutputWhenTable(t *testing.T){
+    commandStr := []string{"OBS", "GetAllMyBucket", "--region=cn-north-7", "--output_cols=Name,CreationDate,Location",  "--output_rows=ListAllMyBucketsResult.Buckets.Bucket[0]",  "--num=true"}
+    apiDef := meta.ApiDefinition {
+
+    }
+    setApiDefinitionOutputWhenTable(commandStr, &apiDef)
+    assert.Equal(t,"ListAllMyBucketsResult.Buckets.Bucket[0]", apiDef.Output.TableFormat.TablePath)
+    column1 := meta.Column{
+        Name:"Num",
+        ColPath:"@index",
+        Align:meta.ALIGN_CENTRE,
+    }
+    column2 := meta.Column{
+        Name:"Name",
+        Align:meta.ALIGN_CENTRE,
+    }
+    column3 := meta.Column{
+        Name:"CreationDate",
+        Align:meta.ALIGN_CENTRE,
+    }
+    column4 := meta.Column{
+        Name:"Location",
+        Align:meta.ALIGN_CENTRE,
+    }
+    columns := []meta.Column{}
+    columns = append(append(append(append(columns, column1), column2), column3),column4)
+    assert.Equal(t, columns, apiDef.Output.TableFormat.Columns)
+}
