@@ -129,8 +129,8 @@ func (c *Command) help() {
 
 // do special operation according to service
 func (c *Command) setServiceCustomOperation() {
-
-    switch c.service {
+    serviceName := strings.ToLower(c.service)
+    switch serviceName {
     case IAM_SERVER:
         initIamOperation(c)
     case OBS_SERVER:
