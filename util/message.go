@@ -115,6 +115,9 @@ const (
     MSG_VERSION_USAGE_TIP                   = "VERSION_USAGE_TIP"
     MSG_WAIT_TIMEOUT_ERROR                  = "WAIT_TIMEOUT_ERROR"
     MSG_UNKNOW_COMMAND_ERROR                = "UNKNOW_COMMAND_ERROR"
+    MSG_MISS_TABLE_PARAM_ERROR              = "MISS_TABLE_PARAM_ERROR"
+    MSG_INCORRECT_PARAMS_COMBINATION_ERROR  = "INCORRECT_PARAMS_COMBINATION_ERROR"
+    MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR  = "DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_NOW"
 
     MSG_CANCELED_INITIALIZE = "CANCELED_INITIALIZE"
     MSG_INVALID_PARAMETER   = "INVALID_PARAMETER"
@@ -174,6 +177,12 @@ func paramInit() {
     dict[MSG_PARAM_INVALID_ERROR+LANG_EN_SUFFIX] = "Invalid parameter:%s"
     dict[MSG_PARAM_UNSUPPORT_REGION_ERROR+LANG_CN_SUFFIX] = "服务:%s不支持region:%s"
     dict[MSG_PARAM_UNSUPPORT_REGION_ERROR+LANG_EN_SUFFIX] = "The %s service is not supported in %s."
+    dict[MSG_MISS_TABLE_PARAM_ERROR+LANG_CN_SUFFIX] = "缺少--output_cols/--output_rows参数"
+    dict[MSG_MISS_TABLE_PARAM_ERROR+LANG_EN_SUFFIX] = "Missing --output_cols/--output_rows parameter"
+    dict[MSG_INCORRECT_PARAMS_COMBINATION_ERROR+LANG_CN_SUFFIX] = "不正确的参数组合:json不可与table参数同时存在"
+    dict[MSG_INCORRECT_PARAMS_COMBINATION_ERROR+LANG_EN_SUFFIX] = "Incorrect parameter combination:json and table parameters cannot exist at the same time"
+    dict[MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR+LANG_CN_SUFFIX] = "暂不支持多数组解析"
+    dict[MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR+LANG_EN_SUFFIX] = "Does not support multi-array parse now"
 }
 
 func updateInit() {

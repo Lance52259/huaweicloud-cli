@@ -13,6 +13,8 @@ const (
     SECRET_KEY      = "secret-key"
     REGION          = "region"
     OUTPUT          = "output"
+    OUTPUT_ROWS     = "output_rows"
+    OUTPUT_COLS     = "output_cols"
     LANG            = "lang"
     X_AUTH_TOKEN    = "X-Auth-Token"
     X_SUBJECT_TOKEN = "X-Subject-Token"
