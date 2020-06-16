@@ -20,6 +20,19 @@ const (
     VALUE
 )
 
+var paramMap = map[reflect.Kind]string {
+    reflect.String : "%v",
+    reflect.Int : "%d",
+    reflect.Int8 :"%d",
+    reflect.Int16 : "%d",
+    reflect.Int32 : "%d",
+    reflect.Int64 : "%d",
+    reflect.Bool : "%t",
+    reflect.Float32 : "%f",
+    reflect.Float64 : "%f",
+    reflect.Uint8 : "%c",
+}
+
 func getTableFormat(format string) (mode TableMode, outputItems []string) {
 
     mode = TABLE
@@ -211,7 +224,7 @@ func getRowValue(colPath string, index int, value interface{}) (row string) {
     } else if !strings.Contains(colPath, "{{") {
         for i, v := range value.(map[string]interface{}) {
             if strings.EqualFold(i,colPath) {
-                row = typeJudgment(v, row)
+                row = typeJudgment(v)
                 break
             }
         }
@@ -223,21 +236,15 @@ func getRowValue(colPath string, index int, value interface{}) (row string) {
             row = s
         }
     }
-
     return
 }
 
-func typeJudgment(v interface{}, row string) string {
-    if str, ok := v.(string); ok {
-        row = str
-    } else if str, ok := v.(int); ok {
-        row = fmt.Sprintf("%d", str)
-    } else if str, ok := v.(float64); ok {
-        row = fmt.Sprintf("%f", str)
-    } else if str, ok := v.(bool); ok {
-        row = fmt.Sprintf("%t", str)
-    } else if str, ok := v.(byte); ok {
-        row = fmt.Sprintf("%c", str)
+func typeJudgment(str interface{}) (row string) {
+    for i, v := range paramMap {
+        if i.String() == reflect.TypeOf(str).String() {
+            row = fmt.Sprintf(v, str)
+            break
+        }
     }
     return row
 }
