@@ -265,6 +265,24 @@ func checkServiceAndOperation(commandStr []string) error {
     return nil
 }
 
+func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) {
+    // get content type
+    _, filename := getParamDetail(cliContext.pathParams[0])
+    suffix := filename[strings.LastIndex(filename, ".")+1:]
+    cliRequest.ContentType= config.ContentType[strings.ToLower(suffix)]
+
+    filePath, err := os.Getwd()
+    if err != nil {
+        panic(util.GetMessage(util.MSG_READ_FILE_FAILED, config.Language))
+    }
+    // read file
+    jsonBytes, err := ioutil.ReadFile(filePath + string(os.PathSeparator) + filename)
+    if err != nil {
+        panic(util.GetMessage(util.MSG_READ_OBJECT_FILE_ERROR, config.Language))
+    }
+    cliRequest.Body = jsonBytes
+}
+
 func obsSaveFile(response *http.Response, cliContext *Context) {
 
     bodyByte, err := ioutil.ReadAll(response.Body)
@@ -296,6 +314,8 @@ func initObsOperation(command *Command) {
 
     if command.operation == "GetObject" {
         command.HandleAfterRequest = obsSaveFile
+    } else if command.operation == "PutObject" {
+        command.HandleBeforeRequest = obsReadFile
     }
 }
 

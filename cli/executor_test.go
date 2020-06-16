@@ -5,6 +5,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io/ioutil"
     "os"
     "strings"
     "testing"
@@ -915,4 +916,21 @@ func TestSetApiDefinitionOutputWhenTable(t *testing.T){
     columns := []meta.Column{}
     columns = append(append(append(append(columns, column1), column2), column3),column4)
     assert.Equal(t, columns, apiDef.Output.TableFormat.Columns)
+}
+
+func TestObsReadFile(t *testing.T) {
+    fileName := "Test.json"
+    fileContent := "HUA WEI CLOUD CLI"
+    bodyByte := []byte(fileContent)
+    filePath, _ := os.Getwd()
+    _ = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
+    cliContext := &Context{}
+    pathParams := []string{"--objectName=Test.json"}
+    cliContext.pathParams = pathParams;
+
+    cliRequest := &meta.CLIRequest{}
+    obsReadFile(cliContext , cliRequest)
+    _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
+    assert.Equal(t, bodyByte, cliRequest.Body)
+    assert.Equal(t, "application/json", cliRequest.ContentType)
 }

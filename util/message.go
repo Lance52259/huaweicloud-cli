@@ -101,6 +101,7 @@ const (
     MSG_REGION_OR_PROJECT_TIP               = "REGION_OR_PROJECT_TIP"
     MSG_REGION_USAGE_TIP                    = "REGION_USAGE_TIP"
     MSG_RESPONSE_PARSE_FAILED_ERROR         = "RESPONSE_PARSE_FAILED_ERROR"
+    MSG_READ_FILE_FAILED                    = "READ_FILE_FAILED"
     MSG_SAVE_FILE_FAILED                    = "SAVE_FILE_FAILED"
     MSG_SERVICE_GET_FAILED_ERROR            = "SERVICE_GET_FAILED_ERROR"
     MSG_SERVICE_INVALID_ERROR               = "INVALID_SERVICE_ERROR"
@@ -118,6 +119,7 @@ const (
     MSG_MISS_TABLE_PARAM_ERROR              = "MISS_TABLE_PARAM_ERROR"
     MSG_INCORRECT_PARAMS_COMBINATION_ERROR  = "INCORRECT_PARAMS_COMBINATION_ERROR"
     MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR  = "DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_NOW"
+    MSG_READ_OBJECT_FILE_ERROR =  "READ_OBJECT_FILE_ERROR"
 
     MSG_CANCELED_INITIALIZE = "CANCELED_INITIALIZE"
     MSG_INVALID_PARAMETER   = "INVALID_PARAMETER"
@@ -183,6 +185,8 @@ func paramInit() {
     dict[MSG_INCORRECT_PARAMS_COMBINATION_ERROR+LANG_EN_SUFFIX] = "Incorrect parameter combination:json and table parameters cannot exist at the same time"
     dict[MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR+LANG_CN_SUFFIX] = "暂不支持多数组解析"
     dict[MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR+LANG_EN_SUFFIX] = "Does not support multi-array parse now"
+    dict[MSG_READ_OBJECT_FILE_ERROR+LANG_CN_SUFFIX] = "读取目标文件失败， 请检查参数objectName及文件是否存在"
+    dict[MSG_READ_OBJECT_FILE_ERROR+LANG_EN_SUFFIX] = "Failed to read the target file, please check the parameter objectName and whether the file exists"
 }
 
 func updateInit() {
@@ -340,6 +344,8 @@ func otherInit() {
     dict[MSG_OUTPUT_UNKNOW_ERROR+LANG_EN_SUFFIX] = "Unknown error. The raw information will be displayed."
     dict[MSG_SAVE_FILE_FAILED+LANG_CN_SUFFIX] = "保存文件失败"
     dict[MSG_SAVE_FILE_FAILED+LANG_EN_SUFFIX] = "Failed to save the file."
+    dict[MSG_READ_FILE_FAILED+LANG_CN_SUFFIX] = "读取文件失败"
+    dict[MSG_READ_FILE_FAILED+LANG_EN_SUFFIX] = "Failed to read the file."
     dict[MSG_USAGE_TIP+LANG_CN_SUFFIX] = "用法:"
     dict[MSG_USAGE_TIP+LANG_EN_SUFFIX] = "Usage:"
     dict[MSG_SIMPLE_TIP+LANG_CN_SUFFIX] = "示例:"
