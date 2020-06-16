@@ -66,6 +66,8 @@ var OptionsLib = []string{
     config.PROJECT_ID,
     config.DEBUG,
     config.OUTPUT,
+    config.OUTPUT_COLS,
+    config.OUTPUT_ROWS,
     config.PROFILE,
     config.HELP,
     config.MODE,
