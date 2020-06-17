@@ -91,6 +91,8 @@ func SystemHelp(flag bool) {
     fmt.Println(spaceStr + "meta")
     fmt.Println(spaceStr + "version")
     fmt.Println(spaceStr + "history")
+    fmt.Println(spaceStr + "auto-complete")
+    fmt.Println(spaceStr + "un-complete")
     fmt.Println()
     if flag {
         serviceSupport()

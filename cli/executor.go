@@ -454,14 +454,18 @@ func operatorMeta(metaCommand []string) {
 func processSingleSystemCommand(singleCmd []string) {
     var command = singleCmd[1]
 
-    if command == "version" {
+    if strings.EqualFold(command, "version") {
         config.ShowVersion(singleCmd)
-    } else if command == "update" {
+    } else if strings.EqualFold(command, "update") {
         checkUpgrade(singleCmd)
-    } else if command == "history" {
+    } else if strings.EqualFold(command, "history") {
         GetHistoryCommand(singleCmd)
-    } else if command == "meta" {
+    } else if strings.EqualFold(command, "meta") {
         operatorMeta(singleCmd)
+    } else if strings.EqualFold(command, "auto-complete") {
+        openAutoComplete("hcloud")
+    } else if strings.EqualFold(command, "un-complete") {
+        closeAutoComplete("hcloud")
     } else {
         SystemHelp(true)
     }
