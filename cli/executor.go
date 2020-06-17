@@ -119,11 +119,11 @@ func isParam(input string) bool {
 }
 
 func isHelpParam(input string) bool {
-    return input == "--help"
+    return strings.EqualFold("--help", input)
 }
 
 func isNoValueParam(input string) bool {
-    return isHelpParam(input) || input == "--debug"
+    return isHelpParam(input) || strings.EqualFold("--debug", input) || strings.EqualFold("--num=true", input)
 }
 
 func isAuthParam(input string) bool {
@@ -265,6 +265,24 @@ func checkServiceAndOperation(commandStr []string) error {
     return nil
 }
 
+func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) {
+    // get content type
+    _, filename := getParamDetail(cliContext.pathParams[0])
+    suffix := filename[strings.LastIndex(filename, ".")+1:]
+    cliRequest.ContentType= config.ContentType[strings.ToLower(suffix)]
+
+    filePath, err := os.Getwd()
+    if err != nil {
+        panic(util.GetMessage(util.MSG_READ_FILE_FAILED, config.Language))
+    }
+    // read file
+    jsonBytes, err := ioutil.ReadFile(filePath + string(os.PathSeparator) + filename)
+    if err != nil {
+        panic(util.GetMessage(util.MSG_READ_OBJECT_FILE_ERROR, config.Language))
+    }
+    cliRequest.Body = jsonBytes
+}
+
 func obsSaveFile(response *http.Response, cliContext *Context) {
 
     bodyByte, err := ioutil.ReadAll(response.Body)
@@ -296,6 +314,8 @@ func initObsOperation(command *Command) {
 
     if command.operation == "GetObject" {
         command.HandleAfterRequest = obsSaveFile
+    } else if command.operation == "PutObject" {
+        command.HandleBeforeRequest = obsReadFile
     }
 }
 
@@ -334,6 +354,12 @@ func constructCommand(commandStr []string) (command Command, err error) {
                 return
             }
         }
+        for _, v := range commandStr {
+            if strings.EqualFold(v,"--output=table") || strings.HasPrefix(strings.ToLower(v),"--output_cols=") {
+                setApiDefinitionOutputWhenTable(commandStr, command.definition)
+            }
+        }
+
     }
 
     command.setServiceCustomOperation()
@@ -344,6 +370,56 @@ func constructCommand(commandStr []string) (command Command, err error) {
     }
 
     return
+}
+
+func setApiDefinitionOutputWhenTable(commandStr []string, apiDef *meta.ApiDefinition) {
+    columns := []meta.Column{}
+    for _, val := range commandStr {
+        if strings.EqualFold(val,"--num=true") {
+            numColum := meta.Column {
+                Name:"Num",
+                ColPath:"@index",
+                Align:meta.ALIGN_CENTRE,
+            }
+            columns = append(columns, numColum)
+            break
+        }
+    }
+    var tablePath string
+    var colsIndex int
+    for i, val := range commandStr {
+        if strings.HasPrefix(strings.ToLower(val),"--output_cols=") {
+            colsIndex = i
+            str := val[strings.Index(val,"=") + 1 :]
+            varStr := strings.Split(str,",")
+            for _, v := range varStr {
+                if strings.Contains(v ,".") {
+                    v = v[strings.LastIndex(v, ".") + 1 :]
+                }
+                column := meta.Column {
+                    Name : v,
+                    Align : meta.ALIGN_CENTRE,
+                }
+                columns = append(columns, column)
+            }
+        }
+        if strings.HasPrefix(strings.ToLower(val),"--output_rows=") {
+            tablePath = val[strings.Index(val,"=") + 1 :]
+        }
+    }
+    if tablePath == "" {
+        index1 := strings.Index(commandStr[colsIndex], "=")
+        index2 := strings.LastIndex(commandStr[colsIndex], ".")
+        tablePath = commandStr[colsIndex][index1 + 1 : index2]
+    }
+    tablePrintInfo := meta.TablePrintInfo {
+        TablePath : tablePath,
+        Columns : columns,
+    }
+    apiDef.Output = &meta.OutputDefinition {
+        PrettyJson : "",
+        TableFormat : &tablePrintInfo,
+    }
 }
 
 func isMetaCmdValid(metaCommand []string) bool {
@@ -378,17 +454,13 @@ func operatorMeta(metaCommand []string) {
 func processSingleSystemCommand(singleCmd []string) {
     var command = singleCmd[1]
 
-    if command == "version" {
-        config.ShowVersion(singleCmd)
-    } else if command == "update" {
-        checkUpgrade(singleCmd)
-    } else if command == "history" {
-        GetHistoryCommand(singleCmd)
-    } else if command == "meta" {
-        operatorMeta(singleCmd)
-    } else {
-        SystemHelp(true)
+    for cmd, cmdFunc := range CommandMap {
+        if strings.EqualFold(command, cmd) {
+            cmdFunc(singleCmd)
+            return
+        }
     }
+    SystemHelp(true)
 }
 
 func parseCliInputParam(commandStr []string) (paramMap map[string]string, err error) {
@@ -587,6 +659,13 @@ func checkRequiredParam(inputParams []string) error {
 }
 
 func getOutputFormat(cliContext *Context) string {
+
+    input := cliContext.inputParams
+    for _, v := range input {
+        if strings.HasPrefix(strings.ToLower(v), "--output_cols") {
+            return "table"
+        }
+    }
 
     value := getValueFromOptions(config.OUTPUT, cliContext.options)
     if len(value) != 0 {
@@ -1303,6 +1382,7 @@ func doOutput(result string, response *http.Response, cliContext *Context) {
     }
 
     format := getOutputFormat(cliContext)
+
     processOutput(result, format, cliContext.command.definition)
 
     if cliContext.command.HandleAfterRequest != nil {
@@ -1642,6 +1722,9 @@ func ProcessCommand(inputCmd []string) {
         } else {
             SystemHelp(true)
         }
+        return
+    }
+    if !preCheckTableParam(command) {
         return
     }
 

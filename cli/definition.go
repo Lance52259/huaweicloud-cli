@@ -26,6 +26,8 @@ const (
 
     RECORD_COUNT   = 50
     MAX_PARAMA_NUM = 100
+    Bash           = "bash"
+    Hcloud         = "hlcoud"
 )
 
 type CmdType string
@@ -66,6 +68,8 @@ var OptionsLib = []string{
     config.PROJECT_ID,
     config.DEBUG,
     config.OUTPUT,
+    config.OUTPUT_COLS,
+    config.OUTPUT_ROWS,
     config.PROFILE,
     config.HELP,
     config.MODE,
@@ -84,6 +88,15 @@ var (
     NormalGlobalService  = []string{CDN_SERVER}
     SpecialGlobalService = []string{IAM_SERVER}
     InnerRequestFlag     = false
+
+    CommandMap = map[string]func(singleCmd []string) {
+        "version":       config.ShowVersion,
+        "update":        checkUpgrade,
+        "history":       GetHistoryCommand,
+        "meta":          operatorMeta,
+        "auto-complete": openAutoComplete,
+        "un-complete":   closeAutoComplete,
+    }
 )
 
 const (

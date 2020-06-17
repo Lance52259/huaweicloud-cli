@@ -83,3 +83,25 @@ func TestGetHistoryCommand(t *testing.T) {
     _ = os.Remove(historyCmdPath)
     _ = os.Rename(historyCmdPath+".bak", historyCmdPath)
 }
+
+func TestPreCheckTableParam(t *testing.T) {
+    commandStr := []string{"OBS", "GetAllMyBucket", "--region=cn-north-7", "--output=table"}
+    result := preCheckTableParam(commandStr)
+    assert.Equal(t, false, result)
+
+    commandStr = []string{"OBS", "GetAllMyBucket", "--region=cn-north-7", "--output_rows=ListAllMyBucketsResult.Buckets.Bucket[0].Name"}
+    result = preCheckTableParam(commandStr)
+    assert.Equal(t, false, result)
+
+    commandStr = []string{"OBS", "GetAllMyBucket", "--region=cn-north-7", "--output_cols=Name,CreationDate,Location", "--output_rows=ListAllMyBucketsResult.Buckets.Bucket", "--output=json"}
+    result = preCheckTableParam(commandStr)
+    assert.Equal(t, false, result)
+
+    commandStr = []string{"OBS", "GetAllMyBucket", "--region=cn-north-7", "--output=json", "--output_cols=ListAllMyBucketsResult.Buckets.Bucket[0].Name"}
+    result = preCheckTableParam(commandStr)
+    assert.Equal(t, false, result)
+
+    commandStr = []string{"OBS", "GetAllMyBucket", "--region=cn-north-7", "--output_cols=Name,CreationDate,Location", "--output_rows=ListAllMyBucketsResult.Buckets.Bucket[0]", "--num=true"}
+    result = preCheckTableParam(commandStr)
+    assert.Equal(t, true, result)
+}

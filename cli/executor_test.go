@@ -5,6 +5,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io/ioutil"
     "os"
     "strings"
     "testing"
@@ -886,4 +887,50 @@ func TestIsOperationValid(t *testing.T) {
     result, stardardOperation = isOperationValid("ECS", "CreateServer")
     assert.Equal(t, "CreateServer", stardardOperation)
     assert.False(t, result)
+}
+
+func TestSetApiDefinitionOutputWhenTable(t *testing.T){
+    commandStr := []string{"OBS", "GetAllMyBucket", "--region=cn-north-7", "--output_cols=Name,CreationDate,Location",  "--output_rows=ListAllMyBucketsResult.Buckets.Bucket[0]",  "--num=true"}
+    apiDef := meta.ApiDefinition {
+
+    }
+    setApiDefinitionOutputWhenTable(commandStr, &apiDef)
+    assert.Equal(t,"ListAllMyBucketsResult.Buckets.Bucket[0]", apiDef.Output.TableFormat.TablePath)
+    column1 := meta.Column{
+        Name:"Num",
+        ColPath:"@index",
+        Align:meta.ALIGN_CENTRE,
+    }
+    column2 := meta.Column{
+        Name:"Name",
+        Align:meta.ALIGN_CENTRE,
+    }
+    column3 := meta.Column{
+        Name:"CreationDate",
+        Align:meta.ALIGN_CENTRE,
+    }
+    column4 := meta.Column{
+        Name:"Location",
+        Align:meta.ALIGN_CENTRE,
+    }
+    columns := []meta.Column{}
+    columns = append(append(append(append(columns, column1), column2), column3),column4)
+    assert.Equal(t, columns, apiDef.Output.TableFormat.Columns)
+}
+
+func TestObsReadFile(t *testing.T) {
+    fileName := "Test.json"
+    fileContent := "HUA WEI CLOUD CLI"
+    bodyByte := []byte(fileContent)
+    filePath, _ := os.Getwd()
+    _ = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
+    cliContext := &Context{}
+    pathParams := []string{"--objectName=Test.json"}
+    cliContext.pathParams = pathParams;
+
+    cliRequest := &meta.CLIRequest{}
+    obsReadFile(cliContext , cliRequest)
+    _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
+    assert.Equal(t, bodyByte, cliRequest.Body)
+    assert.Equal(t, "application/json", cliRequest.ContentType)
 }
