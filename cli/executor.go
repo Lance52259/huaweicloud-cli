@@ -454,17 +454,13 @@ func operatorMeta(metaCommand []string) {
 func processSingleSystemCommand(singleCmd []string) {
     var command = singleCmd[1]
 
-    if command == "version" {
-        config.ShowVersion(singleCmd)
-    } else if command == "update" {
-        checkUpgrade(singleCmd)
-    } else if command == "history" {
-        GetHistoryCommand(singleCmd)
-    } else if command == "meta" {
-        operatorMeta(singleCmd)
-    } else {
-        SystemHelp(true)
+    for cmd, cmdFunc := range CommandMap {
+        if strings.EqualFold(command, cmd) {
+            cmdFunc(singleCmd)
+            return
+        }
     }
+    SystemHelp(true)
 }
 
 func parseCliInputParam(commandStr []string) (paramMap map[string]string, err error) {
