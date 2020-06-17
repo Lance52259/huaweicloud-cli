@@ -6,7 +6,6 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/util"
     "io"
-    "io/ioutil"
     "os"
     "path/filepath"
 )
@@ -70,7 +69,6 @@ func lineInFile(name string, lookFor string) bool {
 func appendContentToFile(name string, content string) error {
     file, err := os.OpenFile(name, os.O_RDWR|os.O_APPEND, 0)
     if err != nil {
-        fmt.Println(err)
         return err
     }
     defer file.Close()
@@ -97,7 +95,11 @@ func removeContentFromFile(name string, content string) error {
         return err
     }
     // 删除备份文件
-    return os.Remove(backup)
+    err = os.Remove(backup)
+	if err != nil {
+        return err
+    }
+    return os.Remove(temp)
 }
 
 // 文件内容拷贝
@@ -118,14 +120,14 @@ func copyFile(src string, dst string) error {
 
 // 将原文件中的内容复制到临时文件里
 func removeContentToTempFile(name, content string) (string, error) {
-
+    backup := name + "_temp.bck"
     rf, err := os.Open(name)
     if err != nil {
         return "", err
     }
     defer rf.Close()
-    // 创建一个新的,使用"complete-"为前缀的临时文件
-    wf, err := ioutil.TempFile("", "complete-")
+    // 创建一个新的,使用"_temp.bck"为后缀的临时文件
+    wf, err := os.Create(backup)
     if err != nil {
         return "", err
     }
@@ -135,7 +137,7 @@ func removeContentToTempFile(name, content string) (string, error) {
     prefix := []byte{}
     for {
         line, isPrefix, err := r.ReadLine()
-        if err == io.EOF {
+        if err == io.EOF || string(line) == config.NullString {
             break
         }
         if err != nil {
