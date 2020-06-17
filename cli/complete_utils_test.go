@@ -36,9 +36,9 @@ func TestGetCompleteBash(t *testing.T) {
     err := createFile(path, "test")
     assert.Nil(t, err)
     path = checkFilePath(".bashrc")
-    assert.Equal(t, path, filepath.Join(util.GetHomePath(), ".bashrc"))
+    assert.Equal(t, filepath.Join(util.GetHomePath(), ".bashrc"), path)
     inFile := lineInFile(path, "test")
-    assert.Equal(t, inFile, true)
+    assert.Equal(t, true, inFile)
     bashShells = getCompleteBash()
     if runtime.GOOS == "windows" {
         assert.Len(t, bashShells, 1)

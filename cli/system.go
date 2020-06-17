@@ -11,12 +11,9 @@ import (
 
 func IsSingleSystemCommand(command string) bool {
 
-    if strings.EqualFold(command, "version") || strings.EqualFold(command, "update") || strings.EqualFold(command, "history") ||
-        strings.EqualFold(command, "meta") || strings.EqualFold(command, "auto-complete") || strings.EqualFold(command, "un-complete") {
-        return true
-    }
+    return strings.EqualFold(command, "version") || strings.EqualFold(command, "update") || strings.EqualFold(command, "history") ||
+        strings.EqualFold(command, "meta") || strings.EqualFold(command, "auto-complete") || strings.EqualFold(command, "un-complete")
 
-    return false
 }
 
 func IsMultiLevelSystemCommand(command string) bool {

@@ -14,7 +14,8 @@ type completionInstaller interface {
 }
 
 // enable command auto-Complete
-func openAutoComplete(s string) {
+func openAutoComplete(singleCmd []string) {
+    s := Hcloud
     bin, err := getCliPath()
     if err != nil {
         _ = util.RecordCommand(os.Args, "failed")
@@ -39,7 +40,8 @@ func openAutoComplete(s string) {
 }
 
 // disable command auto-Complete
-func closeAutoComplete(s string) {
+func closeAutoComplete(singleCmd []string) {
+    s := Hcloud
     bin, err := getCliPath()
     if err != nil {
         _ = util.RecordCommand(os.Args, "failed")
@@ -71,7 +73,7 @@ type bashInstaller struct {
 }
 
 func (b bashInstaller) GetBashName() string {
-    return "bash"
+    return Bash
 }
 
 func (b bashInstaller) InstallCompletion(cmd, bin string) error {

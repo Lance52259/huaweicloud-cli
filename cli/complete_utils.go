@@ -51,10 +51,7 @@ func lineInFile(name string, lookFor string) bool {
     prefix := []byte{}
     for {
         line, isPrefix, err := r.ReadLine()
-        if err == io.EOF {
-            return false
-        }
-        if err != nil {
+        if err == io.EOF || err != nil {
             return false
         }
         if isPrefix {

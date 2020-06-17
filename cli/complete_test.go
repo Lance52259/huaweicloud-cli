@@ -10,7 +10,7 @@ import (
 
 func TestGetBashName(t *testing.T) {
     var bashShell bashInstaller
-    assert.Equal(t, bashShell.GetBashName(), "bash")
+    assert.Equal(t, "bash", bashShell.GetBashName())
 }
 
 func TestCmd(t *testing.T) {
@@ -56,7 +56,8 @@ func TestUninstallCompletion(t *testing.T) {
 }
 
 func TestOpenAutoComplete(t *testing.T) {
-    openAutoComplete("testComplete")
+    singleCmd := make([]string, 0)
+    openAutoComplete(singleCmd)
 
-    closeAutoComplete("testComplete")
+    closeAutoComplete(singleCmd)
 }
