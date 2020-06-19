@@ -355,7 +355,7 @@ func constructCommand(commandStr []string) (command Command, err error) {
             }
         }
         for _, v := range commandStr {
-            if strings.EqualFold(v,"--output=table") || strings.HasPrefix(strings.ToLower(v),"--output_cols=") {
+            if strings.HasPrefix(strings.ToLower(v),"--output_cols=") {
                 setApiDefinitionOutputWhenTable(commandStr, command.definition)
             }
         }
@@ -373,29 +373,23 @@ func constructCommand(commandStr []string) (command Command, err error) {
 }
 
 func setApiDefinitionOutputWhenTable(commandStr []string, apiDef *meta.ApiDefinition) {
-    columns := []meta.Column{}
-    for _, val := range commandStr {
+    columns := make([]meta.Column, 1)
+    var tablePath string
+    var colsIndex int
+    for i, val := range commandStr {
         if strings.EqualFold(val,"--num=true") {
             numColum := meta.Column {
                 Name:"Num",
                 ColPath:"@index",
                 Align:meta.ALIGN_CENTRE,
             }
-            columns = append(columns, numColum)
-            break
+            columns[0] = numColum
         }
-    }
-    var tablePath string
-    var colsIndex int
-    for i, val := range commandStr {
         if strings.HasPrefix(strings.ToLower(val),"--output_cols=") {
             colsIndex = i
             str := val[strings.Index(val,"=") + 1 :]
             varStr := strings.Split(str,",")
             for _, v := range varStr {
-                if strings.Contains(v ,".") {
-                    v = v[strings.LastIndex(v, ".") + 1 :]
-                }
                 column := meta.Column {
                     Name : v,
                     Align : meta.ALIGN_CENTRE,
@@ -407,10 +401,12 @@ func setApiDefinitionOutputWhenTable(commandStr []string, apiDef *meta.ApiDefini
             tablePath = val[strings.Index(val,"=") + 1 :]
         }
     }
+    if columns[0].Name == "" {
+        columns = columns[1:]
+    }
     if tablePath == "" {
         index1 := strings.Index(commandStr[colsIndex], "=")
-        index2 := strings.LastIndex(commandStr[colsIndex], ".")
-        tablePath = commandStr[colsIndex][index1 + 1 : index2]
+        tablePath = commandStr[colsIndex][index1 + 1 :]
     }
     tablePrintInfo := meta.TablePrintInfo {
         TablePath : tablePath,

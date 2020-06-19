@@ -28,8 +28,8 @@ var paramMap = map[reflect.Kind]string {
     reflect.Int32 : "%d",
     reflect.Int64 : "%d",
     reflect.Bool : "%t",
-    reflect.Float32 : "%f",
-    reflect.Float64 : "%f",
+    reflect.Float32 : "%g",
+    reflect.Float64 : "%g",
     reflect.Uint8 : "%c",
 }
 
@@ -222,12 +222,15 @@ func getRowValue(colPath string, index int, value interface{}) (row string) {
     if colPath == "@index" {
         row = strconv.Itoa(index)
     } else if !strings.Contains(colPath, "{{") {
-        for i, v := range value.(map[string]interface{}) {
-            if strings.EqualFold(i,colPath) {
-                row = typeJudgment(v)
-                break
+        if val,ok := value.(map[string]interface{}); ok {
+            for i, v := range val {
+                if strings.EqualFold(i, colPath) {
+                    row = typeJudgment(v)
+                    return
+                }
             }
         }
+        row = typeJudgment(value)
     } else {
         s, err := raymond.Render(colPath, value)
         if err != nil {
@@ -250,7 +253,6 @@ func typeJudgment(str interface{}) (row string) {
 }
 
 func getRowLineValue(value interface{}, index, columnNum int, cols *list.List) []string {
-
     row := make([]string, columnNum)
     var lineLen int
     col := cols.Front()
@@ -349,9 +351,6 @@ func doTableOutput(outputCtx map[string]interface{}, outputDef *meta.TablePrintI
 
         if len(column.Label) == 0 {
             column.Label = strings.Title(column.Name)
-            if strings.Contains(column.Label, ".") {
-                column.Label = column.Label[strings.LastIndex(column.Label,".") + 1 :]
-            }
         }
 
         column.Width = len(column.Label)
@@ -359,10 +358,6 @@ func doTableOutput(outputCtx map[string]interface{}, outputDef *meta.TablePrintI
         if len(outputItems) == 0 || sliceIndex(outputItems, column.Name) > -1 {
             cols.PushBack(&column)
         }
-    }
-
-    if len(outputDef.TablePath) == 0 {
-        return
     }
 
     colValues := getColValues(cols, outputCtx, outputDef.TablePath)
@@ -402,7 +397,7 @@ func alignCell(s string, mode meta.AlignMode, width int) (result string) {
         result = duplicate(' ', padding) + s + duplicate(' ', width-l-padding)
     case width == l:
         result = s
-    case width < 1:
+    case width < l:
         result = s[:width-3] + "..."
     }
 
