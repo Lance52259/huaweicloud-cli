@@ -18,7 +18,7 @@
 例如：
 
     示例1.1：
-    $ hcloud vpc ListVpcs --access-key=H9NNFDXXXXXXXXG65MXW --secret-key=Mls73EPXXXXXXXXHbe4KQbAVPowqFVCDFpTZOe58 --region=br-iaas-odin1 --project_id=06057682XXXXXXXX2f20c0134588f135
+    $ hcloud vpc ListVpcs --access-key=H9NNFDXXXXXXXXG65MXW --secret-key=Mls73EPXXXXXXXXHbe4KQbAVPowqFVCDFpTZOe58 --region=br-iaas-odin1 --project-id=06057682XXXXXXXX2f20c0134588f135
     {
         "vpcs": [
             {
