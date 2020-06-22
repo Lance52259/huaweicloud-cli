@@ -546,14 +546,13 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
 }
 
 func TestParseOperations(t *testing.T) {
-    var serviceApis ServiceApis
-    serviceApis = make(map[string][]string)
+    var serviceApis ServiceApis = make(map[string][]string)
     InnerRequestFlag = true
     meta.SetDefaultPath()
     services, _, err := getAllService()
     assert.NotNil(t, services)
     assert.Nil(t, err)
-    url := config.ApiListUrl + "?productshort=" + getServiceName(services[0]) + "&offset=0&limit=100"
+    url := config.ApiListUrl + "?productshort=" + getServiceName(services[0]) + "&is_cli_used=true&offset=0&limit=100"
     request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
     assert.Nil(t, err)
     response, err := sendRequest(request)
@@ -573,4 +572,40 @@ func TestGetOperationsFromRemote(t *testing.T) {
     operations, err := getOperationsFromRemote(remoteServices[0])
     assert.Nil(t, err)
     assert.Equal(t, true, len(operations) > 0)
+}
+
+func TestParseApiArr(t *testing.T) {
+    var serviceApis ServiceApis = make(map[string][]string)
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    services, _, err := getAllService()
+    assert.NotNil(t, services)
+    assert.Nil(t, err)
+    url := config.ApiListUrl + "?productshort=" + getServiceName(services[0]) + "&is_cli_used=true&offset=0&limit=100"
+    request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
+    assert.Nil(t, err)
+    response, err := sendRequest(request)
+    assert.Nil(t, err)
+
+    var dataMap = make(map[string]interface{})
+    bodyByte, err := parseResponseBody(response)
+    assert.Nil(t, err)
+
+    err = util.ConvertStrToMap(string(bodyByte), &dataMap)
+    assert.Nil(t, err)
+    apiArr, ok := dataMap["apis"].([]interface{})
+    assert.True(t, ok)
+    serviceApis.parseApiArr(apiArr)
+}
+
+func TestAddApiVersion(t *testing.T) {
+    var serviceApis ServiceApis = make(map[string][]string)
+    serviceApis.addApiVersion("v1", "test")
+    assert.Equal(t, 1, len(serviceApis["test"]))
+    assert.True(t, "v1" == serviceApis["test"][0])
+    serviceApis.addApiVersion("v1", "test")
+    serviceApis.addApiVersion("v2", "test")
+    assert.True(t, "v2" == serviceApis["test"][1])
+    assert.Equal(t, 2, len(serviceApis["test"]))
+
 }

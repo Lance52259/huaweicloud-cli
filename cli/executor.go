@@ -36,9 +36,8 @@ func getProductTemplate(service string, operation string) (*meta.ApiDefinition, 
     split := strings.Split(operation, REF_SEPARATOR)
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
-        strings.ReplaceAll(split[1], COLON, AITE)
         // 将版本信息赋值给版本的全局变量
-        config.APIVersion = split[1]
+        config.APIVersion = strings.ReplaceAll(split[1], COLON, AITE)
     }
     suffix := getTemplateSuffix()
     fileName := meta.GetFullFileName(service, split[0]+suffix+".yaml")

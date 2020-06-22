@@ -107,7 +107,11 @@ func (serviceApis ServiceApis) parseOperations(response *http.Response) (apiCoun
         err = fmt.Errorf(util.GetMessage(util.MSG_SERVICE_NO_API_ERROR, config.Language))
         return
     }
+    serviceApis.parseApiArr(apiArr)
+    return
+}
 
+func (serviceApis ServiceApis) parseApiArr(apiArr []interface{}){
     for index := 0; index < len(apiArr); index++ {
         // 接口版本切片
         if apiMap, ok := apiArr[index].(map[string]interface{}); ok {
@@ -127,28 +131,30 @@ func (serviceApis ServiceApis) parseOperations(response *http.Response) (apiCoun
                 }
                 // 有版本信息就添加版本信息
                 if infoVersion, ok := apiMap["info_version"].(string); ok {
-                    if len(serviceApis[operation]) == 0 {
-                        serviceApis[operation] = append(serviceApis[operation], infoVersion)
-                        continue
-                    }
-                    repeat := false
-                    for i := 0; i < len(serviceApis[operation]); i++ {
-                        if serviceApis[operation][i] == infoVersion {
-                            repeat = true
-                            break
-                        }
-                    }
-                    if(!repeat){
-                        serviceApis[operation] = append(serviceApis[operation], infoVersion)
-                        // 按字母顺序保存
-                        sort.Strings(serviceApis[operation])
-                    }
+                    serviceApis.addApiVersion(infoVersion, operation)
                 }
             }
         }
     }
+}
 
-    return
+func (serviceApis ServiceApis) addApiVersion(infoVersion, operation string) {
+    if len(serviceApis[operation]) == 0 {
+        serviceApis[operation] = append(serviceApis[operation], infoVersion)
+    } else {
+        repeat := false
+        for i := 0; i < len(serviceApis[operation]); i++ {
+            if serviceApis[operation][i] == infoVersion {
+                repeat = true
+                break
+            }
+        }
+        if (!repeat) {
+            serviceApis[operation] = append(serviceApis[operation], infoVersion)
+            // 按字母顺序保存
+            sort.Strings(serviceApis[operation])
+        }
+    }
 }
 
 func getServiceName(service string) string {
@@ -173,8 +179,7 @@ func getServiceName(service string) string {
 
 func getOperationsFromRemote(service string) (map[string][]string, error) {
     util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", config.ApiListUrl))
-    var serviceApis ServiceApis
-    serviceApis = make(map[string][]string)
+    var serviceApis ServiceApis = make(map[string][]string)
     offset := uint16(0)
     // offset不是pgaeNum是偏移量从多少开始
     // one page 100 api info, one request one page
