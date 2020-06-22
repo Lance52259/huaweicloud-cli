@@ -12,13 +12,13 @@ import (
 func IsSingleSystemCommand(command string) bool {
 
     return strings.EqualFold(command, "version") || strings.EqualFold(command, "update") || strings.EqualFold(command, "history") ||
-        strings.EqualFold(command, "meta") || strings.EqualFold(command, "auto-complete") || strings.EqualFold(command, "un-complete")
+        strings.EqualFold(command, "meta")
 
 }
 
 func IsMultiLevelSystemCommand(command string) bool {
 
-    return command == "configure"
+    return strings.EqualFold(command, "configure") || strings.EqualFold(command, "auto-complete")
 }
 
 func IsSystemCommand(command string) bool {

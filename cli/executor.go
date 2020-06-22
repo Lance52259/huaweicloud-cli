@@ -33,15 +33,20 @@ func getTemplateSuffix() (suffix string) {
 }
 
 func getProductTemplate(service string, operation string) (*meta.ApiDefinition, error) {
-
+    split := strings.Split(operation, REF_SEPARATOR)
+    if len(split) == 2 {
+        // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
+        // 将版本信息赋值给版本的全局变量
+        config.APIVersion = strings.ReplaceAll(split[1], COLON, AITE)
+    }
     suffix := getTemplateSuffix()
-    fileName := meta.GetFullFileName(service, operation+suffix+".yaml")
+    fileName := meta.GetFullFileName(service, split[0]+suffix+".yaml")
     fileCache, err := meta.GetTemplateCache(fileName, meta.FC_API)
     if err == nil && !fileCache.IsExpired() {
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
-    remoteApiDef, err := getApiDetailFromRemote(service, operation)
+    remoteApiDef, err := getApiDetailFromRemote(service, split)
     if err == nil {
         servicePath := meta.GetServicePath(service)
         util.MakeDirIfNotExist(servicePath)
@@ -176,12 +181,56 @@ func getItemValueByName(inputs []string, target string) string {
     return ""
 }
 
+// 判断传入的service名称是否存在，存在时返回标准service名称 否则返回原数据
+func isContainParamIgnoreCase(key string, param []string) (contain bool, value string) {
+    for index := 0; index < len(param); index++ {
+        if strings.EqualFold(param[index], key) {
+            return true, param[index]
+        }
+    }
+    return false, key
+}
+
+// 判断传入的api名称是否存在，存在时返回标准api名称(包含版本信息） 否则返回原数据
+func apiContainParamIgnoreCase(key string, operations map[string][]string) (contain bool, value string) {
+    split := strings.Split(key, "/")
+    if len(split) > 2 {
+        return false, key
+    }
+    // 输入服务名 + 版本号 ：服务名 & 版本号匹配
+    if len(split) == 2 {
+        for apiName, apiVersions := range operations {
+            lowerOperation := strings.ToLower(apiName)
+            if strings.EqualFold(lowerOperation, split[0]) {
+                for _, version := range apiVersions {
+                    if strings.EqualFold(version, split[1]) {
+                        return true, apiName + "/" + version
+                    }
+                }
+                return false, key
+            }
+
+        }
+    } else {
+        // 输入服务名 ：服务名 & first版本号匹配↓ ? or 提示输入版本 ?
+        for apiName, apiVersions := range operations {
+            if strings.EqualFold(apiName, split[0]) {
+                if len(apiVersions) == 0 {
+                    return true, apiName
+                }
+                return true, apiName + "/" + apiVersions[0]
+            }
+        }
+    }
+    return false, key
+}
+
 func isServiceValid(service string) (valid bool, standardService string) {
     services, isLocalCache, err := getAllService()
     if err != nil {
         return false, service
     }
-    valid, standardService = util.IsContainParamIgnoreCase(service, services)
+    valid, standardService = isContainParamIgnoreCase(service, services)
     if valid {
         return true, standardService
     }
@@ -197,7 +246,7 @@ func isServiceValid(service string) (valid bool, standardService string) {
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
     writeLocalCache(fileName, meta.FC_HELP, remoteServices)
 
-    return util.IsContainParamIgnoreCase(service, remoteServices)
+    return isContainParamIgnoreCase(service, remoteServices)
 }
 
 func isOperationValid(service string, operation string) (valid bool, standardOperation string) {
@@ -205,7 +254,7 @@ func isOperationValid(service string, operation string) (valid bool, standardOpe
     if err != nil {
         return false, operation
     }
-    contain, standardOperation := util.IsContainParamIgnoreCase(operation, operations)
+    contain, standardOperation := apiContainParamIgnoreCase(operation, operations)
     if contain {
         return true, standardOperation
     }
@@ -223,7 +272,7 @@ func isOperationValid(service string, operation string) (valid bool, standardOpe
     util.MakeDirIfNotExist(servicePath)
     writeLocalCache(fileName, meta.FC_HELP, remoteOperations)
 
-    return util.IsContainParamIgnoreCase(operation, remoteOperations)
+    return apiContainParamIgnoreCase(operation, remoteOperations)
 }
 
 func checkServiceAndOperation(commandStr []string) error {
@@ -481,13 +530,6 @@ func parseCliInputParam(commandStr []string) (paramMap map[string]string, err er
     return paramMap, nil
 }
 
-func processSetResult(err error) {
-    if err == nil {
-        fmt.Println(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, config.Language))
-    } else {
-        fmt.Println(err)
-    }
-}
 
 func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, error) {
     paramMap, err := parseCliInputParam(cmdStr)
@@ -509,7 +551,7 @@ func checkConfigureInput(multiLevelCmd []string) bool {
         return false
     }
 
-    if !util.IsContainParam(operation, config.ConfigureCmd) {
+    if !util.IsContainParam(operation, config.ConfigureCmd) && !util.IsContainParam(operation, config.CompleteCmd){
         fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
         return false
     }
@@ -520,7 +562,7 @@ func checkConfigureInput(multiLevelCmd []string) bool {
 func doConfigureCmd(multiLevelCmd []string) {
 
     if !checkConfigureInput(multiLevelCmd) {
-        config.ConfigureHelp()
+        config.ConfigureHelp("configure")
         return
     }
 
@@ -536,35 +578,46 @@ func doConfigureCmd(multiLevelCmd []string) {
         config.OperationHelp(operation)
         return
     }
-
-    switch operation {
-    case config.INIT:
-        config.InteractiveInitConfig()
-    case config.SET:
-        err := config.Set(paramMap)
-        processSetResult(err)
-        if err != nil {
-            config.OperationHelp(config.SET)
+    for cmd, operationFunc := range config.ConfigureOperations {
+        if strings.EqualFold(operation, cmd) {
+            operationFunc(paramMap)
+            return
         }
-    case config.SHOW:
-        config.Show(paramMap)
-    case config.LIST:
-        config.List(paramMap)
-    case config.DELETE:
-        config.Delete(paramMap)
-    default:
-        fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
-        config.ConfigureHelp()
     }
+    fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
+    config.ConfigureHelp("configure")
 }
 
 func processMultiLevelSystemCommand(multiLevelCmd []string) {
     command := multiLevelCmd[1]
-    if command == "configure" {
+    if strings.EqualFold(command, "configure") {
         doConfigureCmd(multiLevelCmd)
+    } else if strings.EqualFold(command, "auto-complete"){
+        doAutoCompleteCmd(multiLevelCmd)
     } else {
         fmt.Println(util.GetMessage1(util.MSG_UNKNOW_COMMAND_ERROR, config.Language, command))
         SystemHelp(true)
+    }
+}
+
+func doAutoCompleteCmd(multiLevelCmd []string) {
+    if !checkConfigureInput(multiLevelCmd) {
+        config.ConfigureHelp("auto-complete")
+        return
+    }
+    operation := strings.ToLower(multiLevelCmd[2])
+    if IsHelp(multiLevelCmd) {
+        config.OperationHelp(operation)
+        return
+    }
+    switch operation {
+    case config.ON:
+        openAutoComplete(multiLevelCmd)
+    case config.OFF:
+        closeAutoComplete(multiLevelCmd)
+    default:
+        fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
+        config.ConfigureHelp("configure")
     }
 }
 
@@ -590,7 +643,7 @@ func getRequiredParams() ([]meta.InnerParam, error) {
 func isInParamWhitelist(param string) bool {
     whiteList := []string{PROJECT_ID, X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
 
-    return util.IsContainParam(strings.ToLower(param), whiteList)
+    return util.IsContainParam(param, whiteList)
 }
 
 func isJsonInput(inputParams []string) bool {

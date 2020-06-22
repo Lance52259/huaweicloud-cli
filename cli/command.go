@@ -35,22 +35,31 @@ func printServiceInfo(service string) {
     fmt.Println(Service)
 }
 
-func printServiceOperations(service string) {
+func printServiceOperations(service string) error {
 
     fmt.Println("Available Operations:")
     operations, _, err := getServiceOperations(service)
     if err != nil {
-        fmt.Println()
-        fmt.Println(err)
-        return
+        return err
     }
 
-    for index := 0; index < len(operations); index++ {
-        fmt.Println(config.SpaceStr + operations[index])
+    for apiName, versionList := range operations {
+        if len(versionList) > 1 {
+            for _, version := range versionList {
+                if version != config.NullString {
+                    fmt.Println(config.SpaceStr + apiName + REF_SEPARATOR + version)
+                    continue
+                }
+                fmt.Println(config.SpaceStr + apiName)
+            }
+            continue
+        }
+        fmt.Println(config.SpaceStr + apiName)
     }
 
     fmt.Println()
     fmt.Println(util.GetMessage1(util.MSG_OPERATION_HELP_TIP, config.Language, service))
+    return nil
 }
 
 func printOperationDescription(description string) {
@@ -117,7 +126,11 @@ func (c *Command) help() {
         config.ShowCliInfo()
         printServiceUsage(service)
         printServiceInfo(service)
-        printServiceOperations(service)
+        err := printServiceOperations(service)
+        if err != nil {
+            fmt.Println()
+            fmt.Println(err)
+        }
     } else {
         // operation help
         config.ShowCliInfo()

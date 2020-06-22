@@ -27,6 +27,9 @@ func TestIsMultiLevelSystemCommand(t *testing.T) {
 
     isMultilSystemCmd = IsMultiLevelSystemCommand("ecs")
     assert.Equal(t, false, isMultilSystemCmd)
+
+    isMultilSystemCmd = IsMultiLevelSystemCommand("auto-complete")
+    assert.Equal(t, true, isMultilSystemCmd)
 }
 
 func TestPreCheckInput(t *testing.T) {

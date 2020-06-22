@@ -294,21 +294,12 @@ func WriteFileWithLock(filename string, data []byte) error {
 
 func IsContainParam(key string, param []string) bool {
     for index := 0; index < len(param); index++ {
-        if param[index] == key {
+        if strings.EqualFold(param[index], key) {
             return true
         }
     }
 
     return false
-}
-
-func IsContainParamIgnoreCase(key string, param []string) (contain bool, value string) {
-    for index := 0; index < len(param); index++ {
-        if strings.EqualFold(param[index], key) {
-            return true, param[index]
-        }
-    }
-    return false, key
 }
 
 // 用于自定义参数输入判断paths.{*}.{*}.operationId

@@ -37,6 +37,8 @@ const (
     JSON_INPUT     = "jsonInput"
     LANG_CN        = "cn"
     LANG_EN        = "en"
+    ON             = "on"
+    OFF            = "off"
 
     // add for cipher key
     cipherRoot     = "root"
@@ -67,6 +69,7 @@ var (
     configureShowParam   = []string{PROFILE, OUTPUT}
     configureListParam   = []string{OUTPUT}
     configureDeleteParam = []string{PROFILE}
+    CompleteCmd          = []string{ON, OFF}
 )
 
 var (
@@ -102,5 +105,21 @@ var (
         "yaml": "text/yaml",
         "zip":  "application/zip",
         "gz":   "application/gzip",
+    }
+
+    ConfigureOperations = map[string]func(paramMap map[string]string){
+        INIT:  InteractiveInitConfig,
+        SET:  SetConfigure,
+        SHOW:  Show,
+        LIST:  List,
+        DELETE:  Delete,
+    }
+
+    ConfigureParams = map[string][]string{
+        INIT:  make([]string, 0),
+        SET:  configureSetParam,
+        SHOW:  configureShowParam,
+        DELETE:  configureDeleteParam,
+        LIST:  configureListParam,
     }
 )
