@@ -605,7 +605,7 @@ func doAutoCompleteCmd(multiLevelCmd []string) {
         config.ConfigureHelp("auto-complete")
         return
     }
-    operation := multiLevelCmd[2]
+    operation := strings.ToLower(multiLevelCmd[2])
     if IsHelp(multiLevelCmd) {
         config.OperationHelp(operation)
         return
