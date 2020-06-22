@@ -1,10 +1,13 @@
 package cli
 
 import (
+    "bytes"
     "encoding/json"
     "github.com/stretchr/testify/assert"
+    "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "net/http"
     "testing"
 )
 
@@ -540,4 +543,34 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
 
     jsonByte, _ = json.Marshal(apiDefinition)
     util.PrintPrettyJson(string(jsonByte))
+}
+
+func TestParseOperations(t *testing.T) {
+    var serviceApis ServiceApis
+    serviceApis = make(map[string][]string)
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    services, _, err := getAllService()
+    assert.NotNil(t, services)
+    assert.Nil(t, err)
+    url := config.ApiListUrl + "?productshort=" + getServiceName(services[0]) + "&offset=0&limit=100"
+    request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
+    assert.Nil(t, err)
+    response, err := sendRequest(request)
+    assert.Nil(t, err)
+    apiCount, err := serviceApis.parseOperations(response)
+    assert.Nil(t, err)
+    assert.True(t, apiCount > 0)
+    assert.True(t, len(serviceApis) > 0)
+}
+
+func TestGetOperationsFromRemote(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    remoteServices, err := getServicesFromRemote()
+    assert.NotNil(t, remoteServices)
+    assert.Nil(t, err)
+    operations, err := getOperationsFromRemote(remoteServices[0])
+    assert.Nil(t, err)
+    assert.Equal(t, true, len(operations) > 0)
 }

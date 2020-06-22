@@ -71,9 +71,11 @@ type ApiDefinition struct {
 
 // service, operation cache
 type ItemList struct {
-    Description string   `json:"description"`
-    UpdateTime  int64    `json:"updateTime"`
-    Items       []string `json:"items"`
+    Description string              `json:"description"`
+    UpdateTime  int64               `json:"updateTime"`
+    IsMultiple  bool                `json:"isMultiple"`
+    Items       []string            `json:"items,omitempty"`
+    ApiList     map[string][]string `json:"apiList,omitempty"`
 }
 
 var (

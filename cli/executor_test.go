@@ -203,7 +203,7 @@ func TestCheckRequiredParam(t *testing.T) {
     assert.Nil(t, err)
     inputParams = getCommandParams(serviceCmd)
     err = checkRequiredParam(inputParams)
-    assert.Equal(t, "缺少必填参数:server.nics.[N].subnet_id", err.Error())
+    assert.Equal(t, "缺少必填参数: server.nics.[N].subnet_id", err.Error())
 }
 
 func TestReplaceDigits(t *testing.T) {
@@ -870,22 +870,22 @@ func TestIsOperationValid(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     result, stardardOperation := isOperationValid("ECS", "CreateServers")
-    assert.Equal(t, "CreateServers", stardardOperation)
+    assert.Equal(t, "CreateServers", strings.Split(stardardOperation,"/")[0])
     assert.True(t, result)
     result, stardardOperation = isOperationValid("ECS", "createservers")
-    assert.Equal(t, "CreateServers", stardardOperation)
+    assert.Equal(t, "CreateServers", strings.Split(stardardOperation,"/")[0])
     assert.True(t, result)
 
     result, stardardOperation = isOperationValid("ECS", "crEateServers")
-    assert.Equal(t, "CreateServers", stardardOperation)
+    assert.Equal(t, "CreateServers", strings.Split(stardardOperation,"/")[0])
     assert.True(t, result)
 
     result, stardardOperation = isOperationValid("ECS", "CREATESERVERS")
-    assert.Equal(t, "CreateServers", stardardOperation)
+    assert.Equal(t, "CreateServers", strings.Split(stardardOperation,"/")[0])
     assert.True(t, result)
 
     result, stardardOperation = isOperationValid("ECS", "CreateServer")
-    assert.Equal(t, "CreateServer", stardardOperation)
+    assert.Equal(t, "CreateServer", strings.Split(stardardOperation,"/")[0])
     assert.False(t, result)
 }
 
@@ -933,4 +933,72 @@ func TestObsReadFile(t *testing.T) {
     _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
     assert.Equal(t, bodyByte, cliRequest.Body)
     assert.Equal(t, "application/json", cliRequest.ContentType)
+}
+
+func TestIsContainParamIgnoreCase(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    remoteServices, _, err := getAllService()
+    assert.Nil(t, err)
+    contain, value := isContainParamIgnoreCase(remoteServices[0], remoteServices)
+    assert.Equal(t, true, contain)
+    assert.Equal(t, remoteServices[0], value)
+}
+
+func TestApiContainParamIgnoreCase(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    services, _, err := getAllService()
+    assert.NotNil(t, services)
+    assert.Nil(t, err)
+    operations, _, err := getServiceOperations(services[0])
+    assert.Nil(t, err)
+    var api string
+    for operation := range operations {
+        api = operation
+        break
+    }
+    contain, value := apiContainParamIgnoreCase(api, operations)
+    assert.Equal(t, true, contain)
+    assert.Equal(t, api, strings.Split(value, REF_SEPARATOR)[0])
+}
+
+func TestGetProductTemplate(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    services, _, err := getAllService()
+    assert.NotNil(t, services)
+    assert.Nil(t, err)
+    operations, _, err := getServiceOperations(services[0])
+    assert.Nil(t, err)
+    var api string
+    for operation := range operations {
+        api = operation
+        break
+    }
+    contain, err := getProductTemplate(services[0], api)
+    assert.Nil(t, err)
+    assert.NotNil(t, contain)
+}
+
+func TestProcessMultiLevelSystemCommand(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    err := config.SetLanguage()
+    assert.Nil(t, err)
+    multiLevelCmd := []string{"hcloud", "configure", "list"}
+    processMultiLevelSystemCommand(multiLevelCmd)
+    multiLevelCmd = []string{"hcloud", "auto-complete"}
+    processMultiLevelSystemCommand(multiLevelCmd)
+}
+
+func TestIsInParamWhitelist(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    err := config.SetLanguage()
+    assert.Nil(t, err)
+    whitelist := isInParamWhitelist("x-auth-token")
+    assert.Equal(t, true, whitelist)
+    whitelist = isInParamWhitelist("value")
+    assert.Equal(t, false, whitelist)
 }

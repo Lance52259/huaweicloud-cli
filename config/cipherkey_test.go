@@ -8,6 +8,7 @@ import (
 )
 
 func TestCreateCipherKey(t *testing.T) {
+    meta.SetDefaultPath()
     var cipher CipherKey
 
     cipherKey, err := createCipherKey()
@@ -23,6 +24,7 @@ func TestCreateCipherKey(t *testing.T) {
 }
 
 func TestLoadCipherKey(t *testing.T) {
+    meta.SetDefaultPath()
     var cipher CipherKey
 
     cipherKey, err := LoadCipherKey()
@@ -38,6 +40,7 @@ func TestLoadCipherKey(t *testing.T) {
 }
 
 func TestGetCipherKey(t *testing.T) {
+    meta.SetDefaultPath()
     var cipher CipherKey
     cipherKey, _ := LoadCipherKey()
     cipherKey, err := getCipherKey()
@@ -52,6 +55,7 @@ func TestGetCipherKey(t *testing.T) {
 }
 
 func TestRemovePath(t *testing.T) {
+    meta.SetDefaultPath()
     var cipher CipherKey
     cipherKey, err := LoadCipherKey()
     cipher.CreateTime = cipherKey.CreateTime
@@ -65,6 +69,7 @@ func TestRemovePath(t *testing.T) {
 }
 
 func TestRenamePath(t *testing.T) {
+    meta.SetDefaultPath()
     var cipher CipherKey
     cipherKey, err := LoadCipherKey()
     cipher.CreateTime = cipherKey.CreateTime

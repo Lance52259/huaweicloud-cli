@@ -341,3 +341,47 @@ func TestModeAndKeyCheck(t *testing.T) {
     err = modeAndKeyCheck(paramMap)
     assert.Nil(t, err)
 }
+
+func TestConfigureHelp(t *testing.T) {
+    ConfigureHelp("configure")
+    ConfigureHelp("auto-complete")
+    ConfigureHelp("test")
+}
+
+func TestSetConfigure(t *testing.T) {
+    meta.SetDefaultPath()
+    profileName := "testdnc6b2pQvjomf"
+    configuration, err := getConfiguration()
+    paramMap := make(map[string]string)
+    paramMap["profile"] = profileName
+    paramMap["mode"] = "AKSK"
+    paramMap["access-key"] = "H9NNFDXXXXXX3SG65MXW"
+    paramMap["secret-key"] = "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"
+    paramMap["region"] = "cn-north-7"
+    paramMap["project-id"] = "4ff018cxxxxxxf5fbaed94936df31948"
+    var currentProfile string
+    if err == nil {
+        currentProfile = configuration.CurrentProfile
+        configuration.deleteProfile(profileName)
+        profile, isProfileExist := configuration.getProfile(profileName)
+        assert.Equal(t, "", profile.ProfileName)
+        assert.Equal(t, false, isProfileExist)
+    }
+    SetConfigure(paramMap)
+    configuration, err = getConfiguration()
+    assert.Nil(t, err)
+    profile, isProfileExist := configuration.getProfile(profileName)
+    assert.Equal(t, profileName, profile.ProfileName)
+    assert.Equal(t, true, isProfileExist)
+    configuration.deleteProfile(profileName)
+    configuration.CurrentProfile = currentProfile
+    err = saveConfiguration(configuration)
+    assert.Nil(t, err)
+}
+
+func TestProcessSetResult(t *testing.T) {
+    _, err := GetProfile("testdnc6b2pQvjomf")
+    assert.NotNil(t, err)
+    processSetResult(err)
+}
+

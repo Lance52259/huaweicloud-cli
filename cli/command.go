@@ -45,8 +45,18 @@ func printServiceOperations(service string) {
         return
     }
 
-    for index := 0; index < len(operations); index++ {
-        fmt.Println(config.SpaceStr + operations[index])
+    for apiName, versionList := range operations {
+        if len(versionList) > 1 {
+            for _, version := range versionList {
+                if version != config.NullString {
+                    fmt.Println(config.SpaceStr + apiName + REF_SEPARATOR + version)
+                    continue
+                }
+                fmt.Println(config.SpaceStr + apiName)
+            }
+            continue
+        }
+        fmt.Println(config.SpaceStr + apiName)
     }
 
     fmt.Println()

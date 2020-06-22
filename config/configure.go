@@ -249,18 +249,15 @@ func SetCurrentProfile(profile Profile) {
 
 func CheckConfigureParam(paramMap map[string]string, operation string) error {
     var param []string
-
-    if operation == INIT {
-    // init为交互式命令，参数应该为空
-    } else if operation == SET {
-        param = configureSetParam
-    } else if operation == SHOW {
-        param = configureShowParam
-    } else if operation == DELETE {
-        param = configureDeleteParam
-    } else if operation == LIST {
-        param = configureListParam
-    } else {
+    paramExist := false
+    for cmd, paramList := range ConfigureParams {
+        if strings.EqualFold(operation, cmd){
+            paramExist = true
+            param = paramList
+            break
+        }
+    }
+    if !paramExist {
         return fmt.Errorf(util.GetMessage1(util.MSG_UNKNOW_COMMAND_ERROR, Language, operation))
     }
 
@@ -513,7 +510,7 @@ func getInitParam(profile Profile, paramMap map[string]string, key string) error
     return nil
 }
 
-func InteractiveInitConfig() {
+func InteractiveInitConfig(params map[string]string) {
     cipherPath := meta.GetRootPath() + cipherFile
     configPath := meta.GetRootPath() + configFile
     rootPath := meta.GetRootPath() + cipherRoot
@@ -814,6 +811,22 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
     return nil
 }
 
+func SetConfigure(paramMap map[string]string){
+    err := Set(paramMap)
+    processSetResult(err)
+    if err != nil {
+        OperationHelp(SET)
+    }
+}
+
+func processSetResult(err error) {
+    if err == nil {
+        fmt.Println(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
+    } else {
+        fmt.Println(err)
+    }
+}
+
 // set分为新建和修改
 func Set(paramMap map[string]string) error {
     if paramMap == nil {
@@ -1002,16 +1015,22 @@ func OperationHelp(operation string) {
     }
 }
 
-func ConfigureHelp() {
+func ConfigureHelp(command string) {
     ShowCliInfo()
     fmt.Println(DESCRIPTION + ":")
-    fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_HELP_TIP, Language))
+    var cmd []string
+    if strings.EqualFold(command, "configure") {
+        fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_HELP_TIP, Language))
+        cmd = ConfigureCmd
+    } else if strings.EqualFold(command, "auto-complete") {
+        fmt.Println(SpaceStr + util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP, Language))
+        cmd = CompleteCmd
+    }
     fmt.Println()
     fmt.Println(USAGE + ":")
     fmt.Println(SpaceStr + "hcloud configure <operation> --param1=value1 ...")
     fmt.Println()
     fmt.Println("Available Operations:")
-    cmd := ConfigureCmd
     for i := 0; i < len(cmd); i++ {
         fmt.Println(SpaceStr + cmd[i])
     }

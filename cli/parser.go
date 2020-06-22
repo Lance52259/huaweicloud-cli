@@ -13,6 +13,9 @@ import (
     "strings"
 )
 
+// 保存服务接口信息的类型
+type ServiceApis map[string][]string
+
 func parseResponseBody(response *http.Response) ([]byte, error) {
 
     bodyByte, err := ioutil.ReadAll(response.Body)
@@ -75,7 +78,8 @@ func parseEndpoint(endpointByte []byte) ([]meta.ServiceGroupInfo, error) {
     return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "endpoint"))
 }
 
-func parseOperations(response *http.Response) (operations []string, apiCount uint16, err error) {
+// 接口信息保存在serviceApis中
+func (serviceApis ServiceApis) parseOperations(response *http.Response) (apiCount uint16, err error) {
     var dataMap = make(map[string]interface{})
     bodyByte, err := parseResponseBody(response)
     if err != nil {
@@ -105,9 +109,41 @@ func parseOperations(response *http.Response) (operations []string, apiCount uin
     }
 
     for index := 0; index < len(apiArr); index++ {
+        // 接口版本切片
         if apiMap, ok := apiArr[index].(map[string]interface{}); ok {
             if operation, ok := apiMap["name"].(string); ok {
-                operations = append(operations, operation)
+                // 尚无版本信息，就赋值空切片
+                if versions := serviceApis[operation]; versions == nil {
+                    serviceApis[operation] = make([]string, 0)
+                }
+                // 如果没有版本号(旧的返回值), 则接口版本为空切片
+                isMult, ok := apiMap["is_multiple_version"].(bool)
+                if !ok {
+                    continue
+                }
+                // 有版本信息，说明服务为多版本服务
+                if !IsMultipleService && isMult {
+                    IsMultipleService = isMult
+                }
+                // 有版本信息就添加版本信息
+                if infoVersion, ok := apiMap["info_version"].(string); ok {
+                    if len(serviceApis[operation]) == 0 {
+                        serviceApis[operation] = append(serviceApis[operation], infoVersion)
+                        continue
+                    }
+                    repeat := false
+                    for i := 0; i < len(serviceApis[operation]); i++ {
+                        if serviceApis[operation][i] == infoVersion {
+                            repeat = true
+                            break
+                        }
+                    }
+                    if(!repeat){
+                        serviceApis[operation] = append(serviceApis[operation], infoVersion)
+                        // 按字母顺序保存
+                        sort.Strings(serviceApis[operation])
+                    }
+                }
             }
         }
     }
@@ -135,14 +171,15 @@ func getServiceName(service string) string {
     return name
 }
 
-func getOperationsFromRemote(service string) ([]string, error) {
+func getOperationsFromRemote(service string) (map[string][]string, error) {
     util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", config.ApiListUrl))
-    var operations []string
+    var serviceApis ServiceApis
+    serviceApis = make(map[string][]string)
     offset := uint16(0)
     // offset不是pgaeNum是偏移量从多少开始
     // one page 100 api info, one request one page
     for {
-        url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&offset=" + fmt.Sprintf("%v", offset) + "&limit=100"
+        url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&is_cli_used=true&offset=" + fmt.Sprintf("%v", offset) + "&limit=100"
         request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
         if err != nil {
             return nil, err
@@ -153,19 +190,17 @@ func getOperationsFromRemote(service string) ([]string, error) {
             return nil, fmt.Errorf(util.GetMessage(util.MSG_APIS_GET_FAILED_ERROR, config.Language))
         }
 
-        operationsEachTime, apiCount, err := parseOperations(response)
+        apiCount, err := serviceApis.parseOperations(response)
         if err != nil {
             return nil, err
         }
 
-        operations = append(operations, operationsEachTime...)
         offset = offset + 100
         if apiCount <= offset {
             break
         }
     }
-
-    return operations, nil
+    return serviceApis, nil
 }
 
 func parseServices(resultMap map[string]interface{}, services []string) []string {

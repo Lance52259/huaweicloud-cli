@@ -49,3 +49,12 @@ func TestCommand(t *testing.T) {
     assert.Nil(t, err)
     command.execute(ctx)
 }
+
+func TestPrintServiceOperations(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    services, _, err := getAllService()
+    assert.NotNil(t, services)
+    assert.Nil(t, err)
+    printServiceOperations(services[0])
+}

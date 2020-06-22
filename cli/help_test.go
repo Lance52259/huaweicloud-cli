@@ -127,12 +127,30 @@ func TestGetApiDetailFromRemote(t *testing.T) {
     operations, _, err := getServiceOperations(services[0])
     assert.NotNil(t, operations)
     assert.Nil(t, err)
-
-    apiDef, err := getProductTemplate(services[0], operations[0])
+    var serviceApi string
+    for apiName, version := range operations {
+        if len(version) == 0 {
+            serviceApi = apiName
+        } else {
+            serviceApi = apiName + "/" + version[0]
+        }
+        break
+    }
+    apiDef, err := getProductTemplate(services[0], serviceApi)
     assert.NotNil(t, apiDef)
     assert.Nil(t, err)
 
-    helpCmd := []string{"hcloud", services[0], operations[0], "--help"}
+    helpCmd := []string{Hcloud, services[0], serviceApi, "--help"}
     processServiceCommand(helpCmd)
+
+}
+
+func TestWriteLocalCache(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    fileName := meta.GetMetadataPath() + meta.ServiceListFile
+    servicesFromRemote, err := getServicesFromRemote()
+    assert.Nil(t, err)
+    writeLocalCache(fileName, meta.FC_HELP, servicesFromRemote)
 
 }
