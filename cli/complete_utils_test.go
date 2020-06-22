@@ -39,8 +39,8 @@ func TestGetCompleteBash(t *testing.T) {
         inFile := lineInFile(path, "test")
         assert.Equal(t, true, inFile)
         bashShells = getCompleteBash()
-            assert.Len(t, bashShells, 1)
-            err = os.Remove(path)
+        assert.Len(t, bashShells, 1)
+        err = os.Remove(path)
         assert.Nil(t, err)
     }
 }
