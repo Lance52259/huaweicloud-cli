@@ -264,11 +264,11 @@ func getServiceOperations(service string) (map[string][]string, bool, error) {
 
     fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
     if err == nil && !fileCache.IsExpired() {
-        Item := fileCache.Data.(*meta.ItemList)
-        if Item.ApiList != nil {
+        item := fileCache.Data.(*meta.ItemList)
+        if item.ApiList != nil {
             isLocalCache = true
-            IsMultipleService = Item.IsMultiple
-            return Item.ApiList, isLocalCache, nil
+            IsMultipleService = item.IsMultiple
+            return item.ApiList, isLocalCache, nil
         }
     }
 
@@ -283,10 +283,10 @@ func getServiceOperations(service string) (map[string][]string, bool, error) {
     if fileCache != nil && fileCache.IsExpired() {
         _ = fileCache.UpdateTime()
         isLocalCache = true
-        Item := fileCache.Data.(*meta.ItemList)
-        if Item.ApiList != nil {
-            IsMultipleService = Item.IsMultiple
-            return Item.ApiList, isLocalCache, nil
+        item := fileCache.Data.(*meta.ItemList)
+        if item.ApiList != nil {
+            IsMultipleService = item.IsMultiple
+            return item.ApiList, isLocalCache, nil
         }
     }
 

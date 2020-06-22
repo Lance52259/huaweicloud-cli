@@ -56,5 +56,6 @@ func TestPrintServiceOperations(t *testing.T) {
     services, _, err := getAllService()
     assert.NotNil(t, services)
     assert.Nil(t, err)
-    printServiceOperations(services[0])
+    err = printServiceOperations(services[0])
+    assert.Nil(t, err)
 }

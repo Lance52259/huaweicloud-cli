@@ -1018,10 +1018,9 @@ func OperationHelp(operation string) {
 func ConfigureHelp(command string) {
     ShowCliInfo()
     fmt.Println(DESCRIPTION + ":")
-    var cmd []string
+    cmd := ConfigureCmd
     if strings.EqualFold(command, "configure") {
         fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_HELP_TIP, Language))
-        cmd = ConfigureCmd
     } else if strings.EqualFold(command, "auto-complete") {
         fmt.Println(SpaceStr + util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP, Language))
         cmd = CompleteCmd
