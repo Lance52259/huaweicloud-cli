@@ -890,14 +890,13 @@ func TestIsOperationValid(t *testing.T) {
 }
 
 func TestSetApiDefinitionOutputWhenTable(t *testing.T){
-    commandStr := []string{"OBS", "GetAllMyBucket", "--region=cn-north-7", "--output_cols=Name,CreationDate,Location",  "--output_rows=ListAllMyBucketsResult.Buckets.Bucket[0]",  "--num=true"}
-    apiDef := meta.ApiDefinition {
-
-    }
-    setApiDefinitionOutputWhenTable(commandStr, &apiDef)
+    apiDef := meta.ApiDefinition {}
+    var cliContext Context
+    cliContext.inputParams = []string{"--region=cn-north-7", "--output-cols=Name,CreationDate",  "--output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]"}
+    setApiDefinitionOutputWhenTable(&cliContext , &apiDef)
     assert.Equal(t,"ListAllMyBucketsResult.Buckets.Bucket[0]", apiDef.Output.TableFormat.TablePath)
     column1 := meta.Column{
-        Name:"Num",
+        Name:"NO.",
         ColPath:"@index",
         Align:meta.ALIGN_CENTRE,
     }
@@ -909,12 +908,8 @@ func TestSetApiDefinitionOutputWhenTable(t *testing.T){
         Name:"CreationDate",
         Align:meta.ALIGN_CENTRE,
     }
-    column4 := meta.Column{
-        Name:"Location",
-        Align:meta.ALIGN_CENTRE,
-    }
     columns := []meta.Column{}
-    columns = append(append(append(append(columns, column1), column2), column3),column4)
+    columns = append(append(append(columns, column1), column2), column3)
     assert.Equal(t, columns, apiDef.Output.TableFormat.Columns)
 }
 

@@ -2,6 +2,7 @@ package cli
 
 import (
     "container/list"
+    "encoding/json"
     "fmt"
     "github.com/aymerick/raymond"
     "hwcloudcli/config"
@@ -233,6 +234,7 @@ func getRowValue(colPath string, index int, value interface{}) (row string) {
         row = typeJudgment(value)
     } else {
         s, err := raymond.Render(colPath, value)
+        s = strings.ReplaceAll(s,"&quot;", "\"")
         if err != nil {
             row = err.Error()
         } else {
@@ -265,7 +267,6 @@ func getRowLineValue(value interface{}, index, columnNum int, cols *list.List) [
         }
 
         row[i] = getRowValue(cur.ColPath, index, value)
-
         l := len(row[i])
         if l > cur.Width {
             cur.Width = l
@@ -283,13 +284,25 @@ func getRowLineValue(value interface{}, index, columnNum int, cols *list.List) [
     return row
 }
 
-func getColValues(cols *list.List, outputCtx map[string]interface{}, tablePath string) (values *list.List) {
+func getColValues(cols *list.List, outputCtx string, tablePath string) (values *list.List) {
 
     columnNum := cols.Len()
     values = list.New()
     pathSlice := strings.Split(tablePath, ",")
     for i, v := range pathSlice {
-        colValues := util.GetObject(outputCtx, v,config.Separator)
+        var colValues interface{}
+        err := json.Unmarshal([]byte(outputCtx), &colValues)
+        if err != nil {
+            fmt.Println(util.GetMessage(util.MSG_OUTPUT_UNKNOW_ERROR, config.Language))
+            return
+        }
+        if v != "" {
+            colValues = util.GetObject(colValues, v, config.Separator)
+        }
+        if colValues == nil {
+            values = nil
+            break
+        }
         colValueKind := reflect.TypeOf(colValues).Kind()
         if colValueKind != reflect.Slice && colValueKind != reflect.Array {
             row := getRowLineValue(colValues, 1 + i, columnNum, cols)
@@ -311,13 +324,12 @@ func getColValues(cols *list.List, outputCtx map[string]interface{}, tablePath s
 }
 
 /*
- * --output_cols="Name,CreationDate,Location"  定义列
- * --output_rows="ListAllMyBucketsResult.Buckets.Bucket[0]"  定义行
- *  --num=true  是否开启行号
- *  hcloud OBS GetAllMyBucket --region="cn-north-7"  --output_cols="Name,CreationDate,Location"  --output_rows="ListAllMyBucketsResult.Buckets.Bucket"  num=true
+ * --output-cols="Name,CreationDate,Location"  定义列
+ * --output-rows="ListAllMyBucketsResult.Buckets.Bucket[0]"  定义行
+ *  hcloud OBS GetAllMyBucket --region="cn-north-7"  --output-cols="Name,CreationDate,Location"  --output-rows="ListAllMyBucketsResult.Buckets.Bucket"
  *  Example:
 	┌───┬─────────────────────────────────────────────────────────┬────────────────────────┬──────────┐
-	│Num│                          Name                           │      CreationDate      │ Location │
+	│NO.│                          Name                           │      CreationDate      │ Location │
 	├───┼─────────────────────────────────────────────────────────┼────────────────────────┼──────────┤
 	│ 1 │                           abt                           │2020-06-03T08:29:03.202Z│cn-north-7│
 	├ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┼─ ─ ─ ─ ─ ┤
@@ -326,9 +338,8 @@ func getColValues(cols *list.List, outputCtx map[string]interface{}, tablePath s
 	│ 3 │aosblueprints-cn-north-7-f5283fc157604ee7b7073a7a346714f7│2019-05-13T06:18:35.720Z│cn-north-7│
 	└───┴─────────────────────────────────────────────────────────┴────────────────────────┴──────────┘
 */
-func doTableOutput(outputCtx map[string]interface{}, outputDef *meta.TablePrintInfo, format string) {
-
-    // get output detail info
+func doTableOutput(outputCtx string, outputDef *meta.TablePrintInfo, format string) {
+    // get output de tail info
     mode, outputItems := getTableFormat(format)
 
     cols := list.New()
@@ -361,6 +372,10 @@ func doTableOutput(outputCtx map[string]interface{}, outputDef *meta.TablePrintI
     }
 
     colValues := getColValues(cols, outputCtx, outputDef.TablePath)
+
+    if colValues == nil {
+        return
+    }
 
     doPrintTable(mode, cols, colValues)
 }
@@ -436,23 +451,69 @@ func jsonOutput(body string, outputDef *meta.OutputDefinition) {
 }
 
 func tableOutput(body string, outputDef *meta.OutputDefinition, format string) {
-    if outputDef != nil {
-        var bodyMap = make(map[string]interface{})
-        err := util.ConvertStrToMap(body, &bodyMap)
+	if outputDef == nil {
+	    util.PrintPrettyJson(body)
+    }
+	tablePath := outputDef.TableFormat.TablePath
+    // Print all the body
+    if len(outputDef.TableFormat.Columns) == 1 && len(tablePath) == 0 {
+        var data interface{}
+        err := json.Unmarshal([]byte(body), &data)
         if err != nil {
             fmt.Println(util.GetMessage(util.MSG_OUTPUT_UNKNOW_ERROR, config.Language))
             util.PrintPrettyJson(body)
             return
         }
-        if outputDef.TableFormat != nil {
-            doTableOutput(bodyMap, outputDef.TableFormat, format)
+        if completeColumns(data, outputDef) {
+            return
+        }
+    }
+    // Print the specified part of the body
+    if len(outputDef.TableFormat.Columns) == 1 && len(tablePath) != 0 {
+        if len(strings.Split(tablePath, ",")) > 1 || strings.HasSuffix(tablePath, "]") {
+            fmt.Println(util.GetMessage(util.MSG_MISS_TABLE_PARAM_ERROR, config.Language))
+            return
+        }
+        var bodyMap = make(map[string]interface{})
+        error := util.ConvertStrToMap(body, &bodyMap)
+        if error != nil {
+            fmt.Println(util.GetMessage(util.MSG_OUTPUT_UNKNOW_ERROR, config.Language))
+            util.PrintPrettyJson(body)
+            return
+        }
+        result := util.GetObject(bodyMap, tablePath, config.Separator)
+        if  result == nil || completeColumns(result, outputDef) {
             return
         }
     }
 
-    util.PrintPrettyJson(body)
+    doTableOutput(body, outputDef.TableFormat, format)
 }
 
+func completeColumns(data interface{}, outputDef *meta.OutputDefinition)  bool {
+    switch reflect.TypeOf(data).Kind() {
+    case reflect.Slice, reflect.Array:
+        obj, ok := data.([]interface{})
+        if !ok {
+            fmt.Println(util.GetMessage(util.MSG_NOT_ARRAY_OR_SLICE_ERROR, config.Language))
+            return true
+        }
+        if jsonMap, ok := obj[0].(map[string]interface{}); ok {
+            for key := range jsonMap {
+                colum := meta.Column{
+                    Name:  key,
+                    Align: meta.ALIGN_CENTRE,
+                }
+                outputDef.TableFormat.Columns = append(outputDef.TableFormat.Columns, colum)
+            }
+            return false
+        }
+        return true
+    default:
+        fmt.Println(util.GetMessage(util.MSG_NOT_ARRAY_OR_SLICE_ERROR, config.Language))
+        return true
+    }
+}
 
 /*
     --output support:
