@@ -30,24 +30,19 @@ func TestGetCompleteBash(t *testing.T) {
     bashShells := getCompleteBash()
     if runtime.GOOS != "windows" {
         assert.NotNil(t, bashShells)
-    }
-
-    path := filepath.Join(util.GetHomePath(), ".bashrc")
-    err := createFile(path, "test")
-    assert.Nil(t, err)
-    path = checkFilePath(".bashrc")
-    assert.Equal(t, filepath.Join(util.GetHomePath(), ".bashrc"), path)
-    inFile := lineInFile(path, "test")
-    assert.Equal(t, true, inFile)
-    bashShells = getCompleteBash()
-    if runtime.GOOS == "windows" {
+    } else {
+        path := filepath.Join(util.GetHomePath(), ".bashrc")
+        err := createFile(path, "test")
+        assert.Nil(t, err)
+        path = checkFilePath(".bashrc")
+        assert.Equal(t, filepath.Join(util.GetHomePath(), ".bashrc"), path)
+        inFile := lineInFile(path, "test")
+        assert.Equal(t, true, inFile)
+        bashShells = getCompleteBash()
         assert.Len(t, bashShells, 1)
         err = os.Remove(path)
-    }else{
-        err = removeContentFromFile(path, "test")
+        assert.Nil(t, err)
     }
-    assert.Nil(t, err)
-
 }
 
 func TestAppendContentToFile(t *testing.T) {

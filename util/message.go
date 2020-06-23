@@ -132,6 +132,8 @@ const (
     MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS   = "DIS_COMMAND_AUTO_COMPLETE_SUCCESS"
     MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR     = "COMMAND_AUTO_COMPLETE_ENV_ERROR"
     MSG_WRITE_CONTENT_TO_FILE_ERROR         = "WRITE_CONTENT_TO_FILE_ERROR"
+    MSG_NO_API_VERSION_ERROR                = "NO_API_VERSION_ERROR"
+    MSG_AUTO_COMPLETE_HELP_TIP              = "AUTO_COMPLETE_HELP_TIP"
 )
 
 func init() {
@@ -151,7 +153,7 @@ func paramInit() {
     dict[MSG_PARAM_JSON_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse the JSON file."
     dict[MSG_PARAM_FORMAT_ERROR+LANG_CN_SUFFIX] = "参数:%s的格式错误，正确格式为：--param=value"
     dict[MSG_PARAM_FORMAT_ERROR+LANG_EN_SUFFIX] = "Incorrect format of the parameter %s. The correct format is: --param=value"
-    dict[MSG_PARAM_REQUIRED_MISSING_ERROR+LANG_CN_SUFFIX] = "缺少必填参数:%s"
+    dict[MSG_PARAM_REQUIRED_MISSING_ERROR+LANG_CN_SUFFIX] = "缺少必填参数: %s"
     dict[MSG_PARAM_REQUIRED_MISSING_ERROR+LANG_EN_SUFFIX] = "The mandatory parameter is missing: %s"
     dict[MSG_PARAM_MISMATCH_ERROR+LANG_CN_SUFFIX] = "参数格式不一致，实际输入:%s,期待:%s"
     dict[MSG_PARAM_MISMATCH_ERROR+LANG_EN_SUFFIX] = "Incorrect parameter format. Actual: %s. Expected: %s."
@@ -193,7 +195,7 @@ func paramInit() {
     dict[MSG_INCORRECT_PARAMS_COMBINATION_ERROR+LANG_EN_SUFFIX] = "Incorrect parameter combination:json and table parameters cannot exist at the same time"
     dict[MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR+LANG_CN_SUFFIX] = "暂不支持多数组解析"
     dict[MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR+LANG_EN_SUFFIX] = "Does not support multi-array parse now"
-    dict[MSG_READ_OBJECT_FILE_ERROR+LANG_CN_SUFFIX] = "读取目标文件失败， 请检查参数objectName及文件是否存在"
+    dict[MSG_READ_OBJECT_FILE_ERROR+LANG_CN_SUFFIX] = "读取目标文件失败, 请检查参数objectName及文件是否存在"
     dict[MSG_READ_OBJECT_FILE_ERROR+LANG_EN_SUFFIX] = "Failed to read the target file, please check the parameter objectName and whether the file exists"
     dict[MSG_GET_BINARY_PATH_ERROR+LANG_CN_SUFFIX] = "二进制文件%s不存在."
     dict[MSG_GET_BINARY_PATH_ERROR+LANG_EN_SUFFIX] = "can't get binary %s."
@@ -203,16 +205,18 @@ func paramInit() {
     dict[MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR+LANG_EN_SUFFIX] = "Failed to disable configure command auto complete."
     dict[MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR+LANG_CN_SUFFIX] = "已配置命令自动补全, 不能重复配置."
     dict[MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR+LANG_EN_SUFFIX] = "Already configured command auto complete and cannot be repeated."
-    dict[MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR+LANG_CN_SUFFIX] = "尚未配置命令自动补全, 请先使用 `hcloud auto-complete` 配置."
-    dict[MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR+LANG_EN_SUFFIX] = "Command auto completion has not been configured, please use `hcloud auto-complete` configure first."
+    dict[MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR+LANG_CN_SUFFIX] = "尚未配置命令自动补全, 请先使用 `hcloud auto-complete on` 配置."
+    dict[MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR+LANG_EN_SUFFIX] = "Command auto completion has not been configured, please use `hcloud auto-complete on` configure first."
     dict[MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS+LANG_CN_SUFFIX] = "配置成功！ 参数自动补全仅支持 bash, 若配置未生效请执行 `bash` 命令."
     dict[MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS+LANG_EN_SUFFIX] = "Successfully configured！ command auto completion only support for bash, execute `bash` command if the configuration does not take effect."
-    dict[MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS+LANG_CN_SUFFIX] = "修改成功！ 若修改未生效请执行 `bash` 命令."
-    dict[MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS+LANG_EN_SUFFIX] = "Successfully modified！ execute `bash` command if the configuration does not take effect."
+    dict[MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS+LANG_CN_SUFFIX] = "关闭成功！ 若修改未生效请执行 `bash` 命令."
+    dict[MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS+LANG_EN_SUFFIX] = "Successfully turn-off！ execute `bash` command if the configuration does not take effect."
     dict[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR+LANG_CN_SUFFIX] = "配置失败！参数自动补全仅支持 bash."
     dict[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR+LANG_EN_SUFFIX] = "Configuration failed！command auto completion only support for bash."
     dict[MSG_WRITE_CONTENT_TO_FILE_ERROR+LANG_CN_SUFFIX] = "写缓存文件失败."
     dict[MSG_WRITE_CONTENT_TO_FILE_ERROR+LANG_EN_SUFFIX] = "Failed to write the cache file."
+    dict[MSG_NO_API_VERSION_ERROR+LANG_CN_SUFFIX] = "服务为多版本, 请指定接口版本号！"
+    dict[MSG_NO_API_VERSION_ERROR+LANG_EN_SUFFIX] = "Service is multi-version, Please specify the interface version number！"
 }
 
 func updateInit() {
@@ -271,8 +275,10 @@ func configInit() {
     dict[MSG_CONFIG_PROFILE_DELETE_SUCCESS+LANG_EN_SUFFIX] = "Delete profile successfully: %s"
     dict[MSG_CONFIG_PROFILE_DELETE_ERROR+LANG_CN_SUFFIX] = "删除配置失败:%s"
     dict[MSG_CONFIG_PROFILE_DELETE_ERROR+LANG_EN_SUFFIX] = "Failed to delete profile:%s"
-    dict[MSG_CONFIG_HELP_TIP+LANG_CN_SUFFIX] = "配置管理，进行profile配置添加、删除和修改等操作"
+    dict[MSG_CONFIG_HELP_TIP+LANG_CN_SUFFIX] = "配置管理, 进行profile配置添加、删除和修改等操作"
     dict[MSG_CONFIG_HELP_TIP+LANG_EN_SUFFIX] = "Configuration management, including adding, deleting, and modifying profiles."
+    dict[MSG_AUTO_COMPLETE_HELP_TIP+LANG_CN_SUFFIX] = "命令行自动补全开关, 包含自动补全的开启和关闭"
+    dict[MSG_AUTO_COMPLETE_HELP_TIP+LANG_EN_SUFFIX] = "Command line automatic completion switch, includes auto-completion on and off."
     dict[MSG_CONFIG_PROFILE_INVALID_ERROR+LANG_CN_SUFFIX] = "profile配置不正确:%s。您可以运行 hcloud configure show --profile=%s 进行检查"
     dict[MSG_CONFIG_PROFILE_INVALID_ERROR+LANG_EN_SUFFIX] = "Incorrect profile: %s. Run hcloud configure show --profile=%s to check the profile."
     dict[MSG_CONFIG_PARAM_EMPTY_ERROR+LANG_CN_SUFFIX] = "参数不能为空:%s"
@@ -340,8 +346,8 @@ func usageInit() {
 func otherInit() {
     dict[MSG_REGION_OR_PROJECT_TIP+LANG_CN_SUFFIX] = "若之前在配置里添加过%s，调用时可以不输入，也可以输入特定的%s；若未在配置中添加过，调用时必须输入"
     dict[MSG_REGION_OR_PROJECT_TIP+LANG_EN_SUFFIX] = "Enter a %s if you have not added it during configuration. Otherwise, you can choose not to define the parameter or to specify a specific %s."
-    dict[MSG_OPERATION_INVALID_ERROR+LANG_CN_SUFFIX] = "不支持的operation:%s"
-    dict[MSG_OPERATION_INVALID_ERROR+LANG_EN_SUFFIX] = "Unsupported operation:%s"
+    dict[MSG_OPERATION_INVALID_ERROR+LANG_CN_SUFFIX] = "不支持的operation: %s, 可用operation如下 'Available Operations' 所列."
+    dict[MSG_OPERATION_INVALID_ERROR+LANG_EN_SUFFIX] = "Unsupported operation: %s, available operations are listed in 'Available Operations' below."
     dict[MSG_OPERATION_HELP_TIP+LANG_CN_SUFFIX] = "运行 hcloud %s <operation> --help 获取更多的关于operation的使用帮助"
     dict[MSG_OPERATION_HELP_TIP+LANG_EN_SUFFIX] = "Run hcloud %s <operation> --help to obtain the detailed operation guide."
 
@@ -353,8 +359,8 @@ func otherInit() {
     dict[MSG_SERVICE_INVALID_ERROR+LANG_CN_SUFFIX] = "不正确的服务:%s"
     dict[MSG_SERVICE_INVALID_ERROR+LANG_EN_SUFFIX] = "Invalid service:%s"
 
-    dict[MSG_OPERATION_NO_ERROR+LANG_CN_SUFFIX] = "请输入operation"
-    dict[MSG_OPERATION_NO_ERROR+LANG_EN_SUFFIX] = "Enter a operation."
+    dict[MSG_OPERATION_NO_ERROR+LANG_CN_SUFFIX] = "请添加operation, 可用operation如下 'Available Operations' 所列."
+    dict[MSG_OPERATION_NO_ERROR+LANG_EN_SUFFIX] = "Please add operation, available operations are listed in 'Available Operations' below."
 
     dict[MSG_UNKNOW_COMMAND_ERROR+LANG_CN_SUFFIX] = "不支持的命令:%s"
     dict[MSG_UNKNOW_COMMAND_ERROR+LANG_EN_SUFFIX] = "Unsupported comand: %s"
