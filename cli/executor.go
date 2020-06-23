@@ -128,7 +128,7 @@ func isHelpParam(input string) bool {
 }
 
 func isNoValueParam(input string) bool {
-    return isHelpParam(input) || strings.EqualFold("--debug", input) || strings.EqualFold("--num=true", input)
+    return isHelpParam(input) || strings.EqualFold("--debug", input)
 }
 
 func isAuthParam(input string) bool {
@@ -403,12 +403,6 @@ func constructCommand(commandStr []string) (command Command, err error) {
                 return
             }
         }
-        for _, v := range commandStr {
-            if strings.HasPrefix(strings.ToLower(v),"--output_cols=") {
-                setApiDefinitionOutputWhenTable(commandStr, command.definition)
-            }
-        }
-
     }
 
     command.setServiceCustomOperation()
@@ -421,21 +415,27 @@ func constructCommand(commandStr []string) (command Command, err error) {
     return
 }
 
-func setApiDefinitionOutputWhenTable(commandStr []string, apiDef *meta.ApiDefinition) {
-    columns := make([]meta.Column, 1)
-    var tablePath string
-    var colsIndex int
-    for i, val := range commandStr {
-        if strings.EqualFold(val,"--num=true") {
-            numColum := meta.Column {
-                Name:"Num",
-                ColPath:"@index",
-                Align:meta.ALIGN_CENTRE,
-            }
-            columns[0] = numColum
+func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefinition) {
+    flag := true
+    for _, v := range cliContext.inputParams {
+        if strings.HasPrefix(strings.ToLower(v),"--output-cols=") || strings.HasPrefix(strings.ToLower(v),"--output-rows=") {
+            flag = false
+            break
         }
-        if strings.HasPrefix(strings.ToLower(val),"--output_cols=") {
-            colsIndex = i
+    }
+    if flag && !strings.EqualFold(cliContext.profile.OutputFormat,"table") {
+        return
+    }
+    columns := make([]meta.Column, 1)
+    numColum := meta.Column {
+        Name : "NO.",
+        ColPath : "@index",
+        Align : meta.ALIGN_CENTRE,
+    }
+    columns[0] = numColum
+    var tablePath string
+    for _, val := range cliContext.inputParams {
+        if strings.HasPrefix(strings.ToLower(val), "--output-cols=") {
             str := val[strings.Index(val,"=") + 1 :]
             varStr := strings.Split(str,",")
             for _, v := range varStr {
@@ -446,16 +446,9 @@ func setApiDefinitionOutputWhenTable(commandStr []string, apiDef *meta.ApiDefini
                 columns = append(columns, column)
             }
         }
-        if strings.HasPrefix(strings.ToLower(val),"--output_rows=") {
+        if strings.HasPrefix(strings.ToLower(val),"--output-rows=") {
             tablePath = val[strings.Index(val,"=") + 1 :]
         }
-    }
-    if columns[0].Name == "" {
-        columns = columns[1:]
-    }
-    if tablePath == "" {
-        index1 := strings.Index(commandStr[colsIndex], "=")
-        tablePath = commandStr[colsIndex][index1 + 1 :]
     }
     tablePrintInfo := meta.TablePrintInfo {
         TablePath : tablePath,
@@ -711,7 +704,7 @@ func getOutputFormat(cliContext *Context) string {
 
     input := cliContext.inputParams
     for _, v := range input {
-        if strings.HasPrefix(strings.ToLower(v), "--output_cols") {
+        if strings.HasPrefix(strings.ToLower(v), "--output-cols") || strings.HasPrefix(strings.ToLower(v), "--output-rows") {
             return "table"
         }
     }
@@ -1730,6 +1723,8 @@ func processServiceCommand(serviceCmd []string) {
         command.help()
         return
     }
+
+    setApiDefinitionOutputWhenTable(cliContext, command.definition)
 
     command.execute(cliContext)
 }

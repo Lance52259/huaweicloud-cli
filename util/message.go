@@ -134,6 +134,7 @@ const (
     MSG_WRITE_CONTENT_TO_FILE_ERROR         = "WRITE_CONTENT_TO_FILE_ERROR"
     MSG_NO_API_VERSION_ERROR                = "NO_API_VERSION_ERROR"
     MSG_AUTO_COMPLETE_HELP_TIP              = "AUTO_COMPLETE_HELP_TIP"
+    MSG_NOT_ARRAY_OR_SLICE_ERROR            = "NOT_ARRAY_OR_SLICE"
 )
 
 func init() {
@@ -189,8 +190,8 @@ func paramInit() {
     dict[MSG_PARAM_INVALID_ERROR+LANG_EN_SUFFIX] = "Invalid parameter:%s"
     dict[MSG_PARAM_UNSUPPORT_REGION_ERROR+LANG_CN_SUFFIX] = "服务:%s不支持region:%s"
     dict[MSG_PARAM_UNSUPPORT_REGION_ERROR+LANG_EN_SUFFIX] = "The %s service is not supported in %s."
-    dict[MSG_MISS_TABLE_PARAM_ERROR+LANG_CN_SUFFIX] = "缺少--output_cols/--output_rows参数"
-    dict[MSG_MISS_TABLE_PARAM_ERROR+LANG_EN_SUFFIX] = "Missing --output_cols/--output_rows parameter"
+    dict[MSG_MISS_TABLE_PARAM_ERROR+LANG_CN_SUFFIX] = "缺少--output-cols/--output-rows参数"
+    dict[MSG_MISS_TABLE_PARAM_ERROR+LANG_EN_SUFFIX] = "Missing --output-cols/--output-rows parameter"
     dict[MSG_INCORRECT_PARAMS_COMBINATION_ERROR+LANG_CN_SUFFIX] = "不正确的参数组合:json不可与table参数同时存在"
     dict[MSG_INCORRECT_PARAMS_COMBINATION_ERROR+LANG_EN_SUFFIX] = "Incorrect parameter combination:json and table parameters cannot exist at the same time"
     dict[MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR+LANG_CN_SUFFIX] = "暂不支持多数组解析"
@@ -217,6 +218,8 @@ func paramInit() {
     dict[MSG_WRITE_CONTENT_TO_FILE_ERROR+LANG_EN_SUFFIX] = "Failed to write the cache file."
     dict[MSG_NO_API_VERSION_ERROR+LANG_CN_SUFFIX] = "服务为多版本, 请指定接口版本号！"
     dict[MSG_NO_API_VERSION_ERROR+LANG_EN_SUFFIX] = "Service is multi-version, Please specify the interface version number！"
+    dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_CN_SUFFIX] = "不是数组或切片，无法规整的表格化打印"
+    dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_EN_SUFFIX] = "Not array or slice, Can not be printed in a regular form"
 }
 
 func updateInit() {

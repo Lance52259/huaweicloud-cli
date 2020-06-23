@@ -88,23 +88,19 @@ func TestGetHistoryCommand(t *testing.T) {
 }
 
 func TestPreCheckTableParam(t *testing.T) {
-    commandStr := []string{"OBS", "GetAllMyBucket", "--region=cn-north-7", "--output=table"}
+    commandStr := []string{"OBS", "GetAllMyBucket", "--output-rows=ListAllMyBucketsResult.Buckets.Bucket[0].Name"}
     result := preCheckTableParam(commandStr)
-    assert.Equal(t, false, result)
+    assert.Equal(t, true, result)
 
-    commandStr = []string{"OBS", "GetAllMyBucket", "--region=cn-north-7", "--output_rows=ListAllMyBucketsResult.Buckets.Bucket[0].Name"}
+    commandStr = []string{"OBS", "GetAllMyBucket", "--output-cols=Name,CreationDate,Location", "--output-rows=ListAllMyBucketsResult.Buckets.Bucket", "--output=json"}
     result = preCheckTableParam(commandStr)
     assert.Equal(t, false, result)
 
-    commandStr = []string{"OBS", "GetAllMyBucket", "--region=cn-north-7", "--output_cols=Name,CreationDate,Location", "--output_rows=ListAllMyBucketsResult.Buckets.Bucket", "--output=json"}
+    commandStr = []string{"OBS", "GetAllMyBucket", "--output=json", "--output-cols=ListAllMyBucketsResult.Buckets.Bucket[0].Name"}
     result = preCheckTableParam(commandStr)
     assert.Equal(t, false, result)
 
-    commandStr = []string{"OBS", "GetAllMyBucket", "--region=cn-north-7", "--output=json", "--output_cols=ListAllMyBucketsResult.Buckets.Bucket[0].Name"}
-    result = preCheckTableParam(commandStr)
-    assert.Equal(t, false, result)
-
-    commandStr = []string{"OBS", "GetAllMyBucket", "--region=cn-north-7", "--output_cols=Name,CreationDate,Location", "--output_rows=ListAllMyBucketsResult.Buckets.Bucket[0]", "--num=true"}
+    commandStr = []string{"OBS", "GetAllMyBucket", "--output-cols=Name,CreationDate,Location"}
     result = preCheckTableParam(commandStr)
     assert.Equal(t, true, result)
 }
