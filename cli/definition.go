@@ -91,11 +91,11 @@ var (
     SpecialGlobalService = []string{IAM_SERVER}
     InnerRequestFlag     = false
     IsMultipleService    = false
-    CommandMap = map[string]func(singleCmd []string) {
-        "version":       config.ShowVersion,
-        "update":        checkUpgrade,
-        "history":       GetHistoryCommand,
-        "meta":          operatorMeta,
+    CommandMap           = map[string]func(singleCmd []string){
+        "version": config.ShowVersion,
+        "update":  checkUpgrade,
+        "history": GetHistoryCommand,
+        "meta":    operatorMeta,
     }
 )
 
@@ -131,3 +131,47 @@ const (
     METHOD_OPTIONS = "OPTIONS"
     METHOD_TRACE   = "TRACE"
 )
+
+const (
+    CONFIGURE    = "configure"
+    UPDATE       = "update"
+    META         = "meta"
+    VERSION      = "version"
+    HISTORY      = "history"
+    AUTOCOMPLETE = "auto-complete"
+)
+
+const (
+    paramAccessKey     = "--access-key"
+    paramSecretKey     = "--secret-key"
+    paramRegion        = "--region"
+    paramOutput        = "--output"
+    paramProjectId     = "--project-id"
+    paramProfile       = "--profile"
+    paramLang          = "--lang"
+    paramXAuthToken    = "--X-Auth-Token"
+    paramMode          = "--mode"
+    paramSecurityToken = "--security-token"
+    paramDebug         = "--debug"
+    paramHelp          = "--help"
+    paramJsonInput     = "--jsonInput"
+    outputCols         = "--output-cols"
+    outputRows         = "--output-rows"
+)
+
+var (
+    paramCommand         = []string{paramRegion, paramProjectId, paramDebug, paramOutput, paramProfile, paramHelp, paramMode, paramJsonInput}
+    systemCommand        = []string{CONFIGURE, UPDATE, META, VERSION, HISTORY, AUTOCOMPLETE}
+    configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramOutput, paramMode, paramSecurityToken, paramXAuthToken, paramLang}
+    configureShowParam   = []string{paramProfile, paramOutput}
+    configureListParam   = []string{paramOutput}
+    configureDeleteParam = []string{paramProfile}
+    autoCompleteParam    = []string{config.ON, config.OFF}
+)
+
+var ConfParameters = map[string][]string{
+    config.SET:    configureSetParam,
+    config.LIST:   configureListParam,
+    config.SHOW:   configureShowParam,
+    config.DELETE: configureDeleteParam,
+}
