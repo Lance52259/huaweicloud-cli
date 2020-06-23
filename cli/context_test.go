@@ -123,3 +123,23 @@ func TestGetEndpoint(t *testing.T) {
     _, err := GetEndPoint(service, region)
     assert.Nil(t, err)
 }
+
+func TestGetRemoteEndpoint(t *testing.T) {
+    InnerRequestFlag = true
+    endpointInfo, err := getRemoteEndpoint("ECS")
+    assert.Nil(t, err)
+    assert.Equal(t, "ECS", endpointInfo.Service)
+    assert.Equal(t, "br-iaas-odin1", endpointInfo.GroupInfo[0].Region)
+
+}
+
+func TestGetServiceEndpoint(t *testing.T) {
+    InnerRequestFlag = true
+    endpointInfo, err := GetServiceEndpoint("ECS")
+    assert.Nil(t, err)
+    assert.Equal(t, "ECS", endpointInfo.Service)
+    assert.Equal(t, "br-iaas-odin1", endpointInfo.GroupInfo[0].Region)
+}
+
+
+

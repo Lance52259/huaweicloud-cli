@@ -4,6 +4,7 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io"
     "testing"
 )
 
@@ -227,25 +228,24 @@ func TestGetCurrentProfile(t *testing.T) {
 }
 
 func TestCheckOldAksk(t *testing.T) {
-    paramMap := make(map[string]string)
-    configuration := Configuration{
-        CryptKey: util.GenerateCryptKey(),
+    conf := CreateConfiguration("fefault")
+    profile := CreateProfile("default")
+    profile.config = &conf
+    profile.SetEncryptAccessKeyId("accessKey")
+    profile.SetEncryptSecretAccessKey("secretAccessKey")
+    paramMap:= map[string]string {
+        "access-key" : "accessKey",
+        "secret-key" : "secretAccessKey",
     }
-
-    p := Profile{
-        config: &configuration,
-    }
-
-    err := checkOldAksk(paramMap, &p)
+    err := checkOldAksk(paramMap, &profile)
     assert.Nil(t, err)
 
-    p.SetEncryptSecretAccessKey("1")
-    p.SetEncryptSecretAccessKey("2")
-    paramMap["access-key"] = "1"
-    paramMap["secret-key"] = "2"
-
-    err = checkOldAksk(paramMap, &p)
-    assert.Nil(t, err)
+    paramMap= map[string]string {
+        "access-key" : "accessKey01",
+        "secret-key" : "secretAccessKey01",
+    }
+    err = checkOldAksk(paramMap, &profile)
+    assert.Equal(t, io.EOF, err)
 }
 
 func TestGetConfigureParamUsage(t *testing.T) {
@@ -259,15 +259,29 @@ func TestGetConfigureParamUsage(t *testing.T) {
 
 func TestCheckConfigureParam(t *testing.T) {
     paramMap := make(map[string]string)
-    operation := "show"
-    paramMap["profile"] = "test"
-
+    operation := "init"
     err := CheckConfigureParam(paramMap, operation)
+    assert.Nil(t, err)
+
+    operation = "show"
+    paramMap["profile"] = "test"
+    err = CheckConfigureParam(paramMap, operation)
+    assert.Nil(t, err)
+
+    operation = "delete"
+    err = CheckConfigureParam(paramMap, operation)
     assert.Nil(t, err)
 
     paramMap["region"] = "xxx"
     err = CheckConfigureParam(paramMap, operation)
     assert.NotNil(t, err)
+
+    operation = "list"
+    paramMap["output"] = "json"
+    delete(paramMap, "region")
+    delete(paramMap, "profile")
+    err = CheckConfigureParam(paramMap, operation)
+    assert.Nil(t, err)
 }
 
 func TestGetAndPrintDefaultValue(t *testing.T) {
@@ -293,8 +307,14 @@ func TestGetProfile(t *testing.T) {
 }
 
 func TestLoadCurrentProfile(t *testing.T) {
-    _, err := LoadCurrentProfile()
-    assert.NotNil(t, err)
+    config := CreateConfiguration("test01")
+    err := saveConfiguration(config)
+    assert.Nil(t, err)
+
+    _, err = LoadCurrentProfile()
+    assert.Nil(t, err)
+
+    deleteConfiguration()
 }
 
 func TestSetCurrentProfile(t *testing.T) {
@@ -384,4 +404,61 @@ func TestProcessSetResult(t *testing.T) {
     assert.NotNil(t, err)
     processSetResult(err)
 }
+
+func TestConfiguration_GetProfileIndex(t *testing.T) {
+    profileName := "default"
+
+    defaultProfile := Profile{
+        ProfileName: profileName,
+    }
+
+    configuration := &Configuration{
+        CurrentProfile: profileName,
+        Profiles: []Profile{
+            defaultProfile,
+        },
+    }
+
+    defaultProfile.config = configuration
+    idx := configuration.getProfileIndex(profileName)
+    assert.Equal(t, 0, idx)
+
+    profileName = "ztt"
+    idx = configuration.getProfileIndex(profileName)
+    assert.Equal(t, -1, idx)
+}
+
+func TestGetAndPrintAccessKey(t *testing.T) {
+    profile := CreateProfile("default")
+    configuration := Configuration{Crypter: util.GenerateCryptKey()}
+    profile.SetConfiguration(&configuration)
+    profile.SetEncryptAccessKeyId("accessKey")
+
+    accessKey := getAndPrintAccessKey(profile)
+    assert.Equal(t, "accessKey", accessKey)
+}
+
+func TestGetInitParam(t *testing.T) {
+    profile := CreateProfile("default")
+    configuration := Configuration{Crypter: util.GenerateCryptKey()}
+    profile.SetConfiguration(&configuration)
+    profile.SetEncryptAccessKeyId("access-key")
+
+    paramMap := make(map[string]string)
+    assert.Error(t, io.EOF, getInitParam(profile, paramMap, "access-key"))
+}
+
+func TestIsPathExist(t *testing.T) {
+    path := meta.GetRootPath() + cipherRoot
+    assert.Equal(t, true, isPathExist(path))
+}
+
+func TestSetLanguage(t *testing.T) {
+    conf := CreateConfiguration("test01")
+    err := saveConfiguration(conf)
+    assert.Nil(t, err)
+    assert.Nil(t, SetLanguage())
+    deleteConfiguration()
+}
+
 
