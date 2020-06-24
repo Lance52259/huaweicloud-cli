@@ -74,7 +74,9 @@ func TestParseLineForAutoCompletion(t *testing.T) {
 
     argDefault := []string{"configure", "default"}
     defaultResult := getConfigureParam(argDefault)
-    assert.Equal(t, []string{}, defaultResult)
+
+    var expected []string
+    assert.Equal(t, expected, defaultResult)
 }
 
 func TestRemoveParam(t *testing.T) {

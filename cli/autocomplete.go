@@ -116,7 +116,7 @@ func getServiceParameter(args []string, currentArgs string, serviceName string) 
     if len(args) == 2 {
         operations, _, err := getServiceOperations(serviceName)
         if err != nil {
-            return []string{}
+            return nil
         }
         for apiName, versionList := range operations {
             if len(versionList) > 1 && IsMultipleService {
@@ -135,7 +135,7 @@ func getServiceParameter(args []string, currentArgs string, serviceName string) 
     if strings.HasPrefix(currentArgs, config.ParamOnePrefix) || (len(args) == 3 && currentArgs == config.NullString) {
         serviceParam, err := getServiceParam(args)
         if err != nil {
-            return []string{}
+            return nil
         }
         // add default param
         serviceParam = addDefaultParam(serviceParam)
@@ -177,13 +177,13 @@ func getConfigureParam(args []string) []string {
             return confParameter
         }
     }
-    return []string{}
+    return nil
 }
 
 // 获取服务参数列表
 func getServiceParam(args []string) ([]string, error) {
     if args == nil || len(args) < 2 {
-        return []string{}, errors.New(util.GetMessage(util.MSG_AUTO_COMPLETE_PARAM_ERROR, config.Language))
+        return nil, errors.New(util.GetMessage(util.MSG_AUTO_COMPLETE_PARAM_ERROR, config.Language))
     }
     serviceName := args[0]
     operation := args[1]
@@ -193,12 +193,12 @@ func getServiceParam(args []string) ([]string, error) {
     command.definition, err = getProductTemplate(serviceName, operation)
     if err != nil {
         if config.LANG_CN == config.Language {
-            return []string{}, err
+            return nil, err
         }
         // operation does`nt support en, try get cn again
         config.Language = config.LANG_CN
         if command.definition, err = getProductTemplate(serviceName, operation); nil != err {
-            return []string{}, err
+            return nil, err
         }
     }
     // 处理参数，非必要参数不展示
