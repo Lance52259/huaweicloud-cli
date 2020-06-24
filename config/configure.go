@@ -251,7 +251,7 @@ func CheckConfigureParam(paramMap map[string]string, operation string) error {
     var param []string
     paramExist := false
     for cmd, paramList := range ConfigureParams {
-        if strings.EqualFold(operation, cmd){
+        if strings.EqualFold(operation, cmd) {
             paramExist = true
             param = paramList
             break
@@ -331,9 +331,9 @@ func NormalInit(paramMap map[string]string, cipherKey CipherKey) {
     starStr := strings.Repeat("*", 56)
     fmt.Println()
     fmt.Println(starStr)
-    fmt.Println(starStr)
-    fmt.Println(strings.Repeat("*", 19) + strings.Repeat(" ", 2) + util.GetMessage(util.MSG_CONFIG_INIT_SUCCESS, Language) + strings.Repeat(" ", 2) + strings.Repeat("*", 19))
-    fmt.Println(starStr)
+    fmt.Println(strings.Repeat("*", 5) + strings.Repeat(" ", 46) + strings.Repeat("*", 5))
+    fmt.Println(strings.Repeat("*", 5) + strings.Repeat(" ", 16) + util.GetMessage(util.MSG_CONFIG_INIT_SUCCESS, Language) + strings.Repeat(" ", 16) + strings.Repeat("*", 5))
+    fmt.Println(strings.Repeat("*", 5) + strings.Repeat(" ", 46) + strings.Repeat("*", 5))
     fmt.Println(starStr)
 }
 
@@ -811,7 +811,7 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
     return nil
 }
 
-func SetConfigure(paramMap map[string]string){
+func SetConfigure(paramMap map[string]string) {
     err := Set(paramMap)
     processSetResult(err)
     if err != nil {

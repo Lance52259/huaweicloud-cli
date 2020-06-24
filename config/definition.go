@@ -3,6 +3,7 @@ package config
 const (
     Separator       = "."
     ParamPrefix     = "--"
+    ParamOnePrefix  = "-"
     ParamArray      = "[N]"
     ParamObject     = "{*}"
     configFile      = "config.json"
@@ -108,18 +109,18 @@ var (
     }
 
     ConfigureOperations = map[string]func(paramMap map[string]string){
-        INIT:  InteractiveInitConfig,
-        SET:  SetConfigure,
-        SHOW:  Show,
-        LIST:  List,
-        DELETE:  Delete,
+        INIT:   InteractiveInitConfig,
+        SET:    SetConfigure,
+        SHOW:   Show,
+        LIST:   List,
+        DELETE: Delete,
     }
 
     ConfigureParams = map[string][]string{
-        INIT:  make([]string, 0),
-        SET:  configureSetParam,
-        SHOW:  configureShowParam,
-        DELETE:  configureDeleteParam,
-        LIST:  configureListParam,
+        INIT:   make([]string, 0),
+        SET:    configureSetParam,
+        SHOW:   configureShowParam,
+        DELETE: configureDeleteParam,
+        LIST:   configureListParam,
     }
 )
