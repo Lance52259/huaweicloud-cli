@@ -3,8 +3,9 @@ Package_NAME=${Package_NAME} # 自定义服务名称供构建打包使用，此�
 Release_Version=${Release_Version} # 自定义构建包版本号
 Depository=${Depository}
 Api_Url=${Api_Url}
+Api_Url_BackUp=${Api_Url_BackUp}
 envType=${envType}
-flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExplorerDomain=${Api_Url} -X hwcloudcli/meta.EnvType=${envType}"
+flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExplorerDomain=${Api_Url} -X hwcloudcli/config.ApiExplorerBackup=${Api_Url_BackUp} -X hwcloudcli/meta.EnvType=${envType}"
 ##export GO111MODULE=off
 export GOPROXY=http://cmc.centralrepo.rnd.huawei.com/cbu-go,direct
 

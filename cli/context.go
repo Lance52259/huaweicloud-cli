@@ -532,11 +532,21 @@ func getRemoteEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
     }
     response, err := sendRequest(request)
     if err != nil {
+        if config.EndPointsUrl == config.ApiExplorerDomain + "/v1/groups" {
+            config.EndPointsUrl = config.ApiExplorerBackup + "/v1/groups"
+            return getRemoteEndpoint(service)
+        }
+        config.EndPointsUrl = config.ApiExplorerDomain + "/v1/groups"
         return nil, err
     }
 
     bodyByte, err := parseResponseBody(response)
     if err != nil {
+        if config.EndPointsUrl == config.ApiExplorerDomain + "/v1/groups" {
+            config.EndPointsUrl = config.ApiExplorerBackup + "/v1/groups"
+            return getRemoteEndpoint(service)
+        }
+        config.EndPointsUrl = config.ApiExplorerDomain + "/v1/groups"
         return nil, err
     }
 

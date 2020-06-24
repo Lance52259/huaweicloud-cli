@@ -418,7 +418,7 @@ func constructCommand(commandStr []string) (command Command, err error) {
 func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefinition) {
     flag := true
     for _, v := range cliContext.inputParams {
-        if strings.HasPrefix(strings.ToLower(v),"--output-cols=") || strings.HasPrefix(strings.ToLower(v),"--output-rows=") {
+        if strings.HasPrefix(strings.ToLower(v),"--output-cols=") || strings.HasPrefix(strings.ToLower(v),"--output-rows=") || strings.EqualFold(v,"--output=table") {
             flag = false
             break
         }
