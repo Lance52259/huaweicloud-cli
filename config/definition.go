@@ -3,6 +3,7 @@ package config
 const (
     Separator       = "."
     ParamPrefix     = "--"
+    ParamOnePrefix  = "-"
     ParamArray      = "[N]"
     ParamObject     = "{*}"
     configFile      = "config.json"
@@ -41,20 +42,21 @@ const (
     OFF            = "off"
 
     // add for cipher key
-    cipherRoot     = "root"
-    cipherFile     = "cipher.json"
-    cipherRootBak  = "root_bak"
-    cipherFileBak  = "cipher_bak.json"
-    configFileBak  = "config_bak.json"
-    RootLen        = 72
-    DefaultRootKey = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
-    expiresAt      = "expires_at"
-    UpdaterDiff    = 31536000
+    cipherRoot        = "root"
+    cipherFile        = "cipher.json"
+    cipherRootBak     = "root_bak"
+    cipherFileBak     = "cipher_bak.json"
+    configFileBak     = "config_bak.json"
+    RootLen           = 72
+    DefaultRootKey    = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
+    expiresAt         = "expires_at"
+    UpdaterDiff       = 31536000
+    ApiExplorerBackup = "https://apiexplorer.alpha.cn-north-7.myhuaweicloud.cn"
+    ApiExplorerDomain = "https://self.wlcb1api.inhuawei.com/APIExplorerServer"
 )
 
 var (
     DepositoryUrl        = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
-    ApiExplorerDomain    = "https://self.wlcb1api.inhuawei.com/APIExplorerServer"
     ServicesUrl          = ApiExplorerDomain + "/v2/products?online_cli=1"
     ApiListUrl           = ApiExplorerDomain + "/v2/apis"
     EndPointsUrl         = ApiExplorerDomain + "/v1/groups"
@@ -108,18 +110,18 @@ var (
     }
 
     ConfigureOperations = map[string]func(paramMap map[string]string){
-        INIT:  InteractiveInitConfig,
-        SET:  SetConfigure,
-        SHOW:  Show,
-        LIST:  List,
-        DELETE:  Delete,
+        INIT:   InteractiveInitConfig,
+        SET:    SetConfigure,
+        SHOW:   Show,
+        LIST:   List,
+        DELETE: Delete,
     }
 
     ConfigureParams = map[string][]string{
-        INIT:  make([]string, 0),
-        SET:  configureSetParam,
-        SHOW:  configureShowParam,
-        DELETE:  configureDeleteParam,
-        LIST:  configureListParam,
+        INIT:   make([]string, 0),
+        SET:    configureSetParam,
+        SHOW:   configureShowParam,
+        DELETE: configureDeleteParam,
+        LIST:   configureListParam,
     }
 )

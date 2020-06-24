@@ -15,7 +15,6 @@ var (
     spaceStr = config.SpaceStr
 )
 
-
 // hcloud --help
 // hcloud ecs --help
 // hcloud ecs list --help
@@ -179,7 +178,7 @@ func AssociationService(service, input string) {
         lowerOperation := strings.ToLower(apiName)
         if strings.Contains(lowerOperation, strings.ToLower(split[0])) {
             isValidInput = true
-            if len(apiVersions) <= 1 {
+            if len(apiVersions) <= 1 || !IsMultipleService {
                 fmt.Println(spaceStr + apiName)
                 continue
             }
@@ -264,8 +263,8 @@ func getServiceOperations(service string) (map[string][]string, bool, error) {
 
     fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
     if err == nil && !fileCache.IsExpired() {
-        item := fileCache.Data.(*meta.ItemList)
-        if item.ApiList != nil {
+        item, ok := fileCache.Data.(*meta.ItemList)
+        if ok && item.ApiList != nil {
             isLocalCache = true
             IsMultipleService = item.IsMultiple
             return item.ApiList, isLocalCache, nil
@@ -283,8 +282,8 @@ func getServiceOperations(service string) (map[string][]string, bool, error) {
     if fileCache != nil && fileCache.IsExpired() {
         _ = fileCache.UpdateTime()
         isLocalCache = true
-        item := fileCache.Data.(*meta.ItemList)
-        if item.ApiList != nil {
+        item, ok := fileCache.Data.(*meta.ItemList)
+        if ok && item.ApiList != nil {
             IsMultipleService = item.IsMultiple
             return item.ApiList, isLocalCache, nil
         }
@@ -302,6 +301,11 @@ func getServicesFromRemote() ([]string, error) {
 
     response, err := sendRequest(request)
     if err != nil {
+        if config.ServicesUrl == config.ApiExplorerDomain + "/v2/products?online_cli=1" {
+            config.ServicesUrl = config.ApiExplorerBackup + "/v2/products?online_cli=1"
+            return getServicesFromRemote()
+        }
+        config.ServicesUrl = config.ApiExplorerDomain + "/v2/products?online_cli=1"
         util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
         return nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language), util.GetMessage1(util.MSG_ONLINE_HELP_TIP, config.Language, config.SupportUrl))
     }
@@ -310,6 +314,11 @@ func getServicesFromRemote() ([]string, error) {
     var dataArr []interface{}
     bodyByte, err := parseResponseBody(response)
     if err != nil {
+        if config.ServicesUrl == config.ApiExplorerDomain + "/v2/products?online_cli=1" {
+            config.ServicesUrl = config.ApiExplorerBackup + "/v2/products?online_cli=1"
+            return getServicesFromRemote()
+        }
+        config.ServicesUrl = config.ApiExplorerDomain + "/v2/products?online_cli=1"
         return nil, err
     }
 
@@ -369,7 +378,6 @@ func setFormatLang(lang string) string {
     return "en-us"
 }
 
-
 // 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
 // 最新的为 createInstance， 旧版本分别为createInstanceV2, createInstanceV1
 func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, error) {
@@ -399,11 +407,21 @@ func getApiDetailFromRemote(service string, operation []string) (*meta.ApiDefini
     request.Header.Add("X-language", setFormatLang(config.Language))
     response, err := sendRequest(request)
     if err != nil {
+        if config.ApiUrl == config.ApiExplorerDomain + "/v3/apis/detail" {
+            config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
+            return getApiDetailFromRemote(service, operation)
+        }
+        config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
         return nil, err
     }
 
     bodyByte, err := parseResponseBody(response)
     if err != nil {
+        if config.ApiUrl == config.ApiExplorerDomain + "/v3/apis/detail" {
+            config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
+            return getApiDetailFromRemote(service, operation)
+        }
+        config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
         return nil, err
     }
 

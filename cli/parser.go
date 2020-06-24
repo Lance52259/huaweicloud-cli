@@ -181,7 +181,7 @@ func getOperationsFromRemote(service string) (map[string][]string, error) {
     util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", config.ApiListUrl))
     var serviceApis ServiceApis = make(map[string][]string)
     offset := uint16(0)
-    // offset不是pgaeNum是偏移量从多少开始
+    // offset不是pageNum是偏移量从多少开始
     // one page 100 api info, one request one page
     for {
         url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&is_cli_used=true&offset=" + fmt.Sprintf("%v", offset) + "&limit=100"
@@ -192,11 +192,21 @@ func getOperationsFromRemote(service string) (map[string][]string, error) {
 
         response, err := sendRequest(request)
         if err != nil {
+            if config.ApiListUrl == config.ApiExplorerDomain + "/v2/apis" {
+                config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
+                continue
+            }
+            config.ApiListUrl = config.ApiExplorerDomain + "/v2/apis"
             return nil, fmt.Errorf(util.GetMessage(util.MSG_APIS_GET_FAILED_ERROR, config.Language))
         }
 
         apiCount, err := serviceApis.parseOperations(response)
         if err != nil {
+            if config.ApiListUrl == config.ApiExplorerDomain + "/v2/apis" {
+                config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
+                continue
+            }
+            config.ApiListUrl = config.ApiExplorerDomain + "/v2/apis"
             return nil, err
         }
 

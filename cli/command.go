@@ -44,7 +44,7 @@ func printServiceOperations(service string) error {
     }
 
     for apiName, versionList := range operations {
-        if len(versionList) > 1 {
+        if len(versionList) > 1 && IsMultipleService {
             for _, version := range versionList {
                 if version != config.NullString {
                     fmt.Println(config.SpaceStr + apiName + REF_SEPARATOR + version)
