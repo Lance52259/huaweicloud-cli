@@ -169,9 +169,15 @@ var (
     autoCompleteParam    = []string{config.ON, config.OFF}
 )
 
-var ConfParameters = map[string][]string{
+var confParameters = map[string][]string{
     config.SET:    configureSetParam,
     config.LIST:   configureListParam,
     config.SHOW:   configureShowParam,
     config.DELETE: configureDeleteParam,
+}
+
+var systemOperations = map[string][]string{
+    CONFIGURE:    config.ConfigureCmd,
+    META:         meta.MetaOption,
+    AUTOCOMPLETE: autoCompleteParam,
 }

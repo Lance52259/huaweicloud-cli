@@ -31,12 +31,12 @@ func AutoCompletion(Complete *Complete) {
     if len(args) <= 1 {
         var services []string
         if strings.HasPrefix(currentArgs, config.ParamOnePrefix) {
+            // get --help command
+            services = paramCommand
+
             if len(args) == 1 && args[0] == META {
                 // get meta param
                 services = meta.MetaOption
-            } else {
-                // get --help command
-                services = paramCommand
             }
         } else {
             // get all service name
@@ -95,23 +95,18 @@ func serviceAutoComplete(args []string, currentArgs string) {
 // 获取系统命令或参数
 func getSystemParam(args []string, currentArgs string, serviceName string) []string {
     var systemParamSlice []string
-    switch serviceName {
-    case CONFIGURE:
-        if len(args) == 2 {
-            systemParamSlice = config.ConfigureCmd
-        }
-        if strings.HasPrefix(currentArgs, config.ParamOnePrefix) || (len(args) == 3 && currentArgs == config.NullString) {
-            systemParamSlice = getConfigureParam(args)
-        }
-    case META:
-        if len(args) == 2 {
-            systemParamSlice = meta.MetaOption
-        }
-    case AUTOCOMPLETE:
-        if len(args) == 2 {
-            systemParamSlice = autoCompleteParam
+
+    if len(args) == 2 {
+        for systemCmd, systemOperation := range systemOperations {
+            if strings.EqualFold(systemCmd, serviceName) {
+                systemParamSlice = systemOperation
+            }
         }
     }
+    if serviceName == CONFIGURE && (strings.HasPrefix(currentArgs, config.ParamOnePrefix) || (len(args) == 3 && currentArgs == config.NullString)) {
+        systemParamSlice = getConfigureParam(args)
+    }
+
     return systemParamSlice
 }
 
@@ -177,7 +172,7 @@ func addDefaultParam(s []string) []string {
 // 获取configure相关参数
 func getConfigureParam(args []string) []string {
     apiName := args[1]
-    for confCmd, confParameter := range ConfParameters {
+    for confCmd, confParameter := range confParameters {
         if strings.EqualFold(confCmd, apiName) {
             return confParameter
         }
@@ -245,7 +240,7 @@ func ParseCompletion(line, point string) *Complete {
     allArgsLen := len(args)
     allArgsCurrent := args[len(args)-1]
 
-    //将args中以"-"为前缀的参数放至参数列表
+    // 将args中以"-"为前缀的参数放至参数列表
     var paramArgs []string
 
     for i := len(args) - 1; i >= 0; i-- {
