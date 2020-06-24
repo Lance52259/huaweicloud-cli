@@ -34,6 +34,14 @@ func main() {
         fmt.Println(err)
         return
     }
+
+    // 进行命令自动补全
+    complete := cli.ParseAutoCompletionForBash()
+    if complete != nil {
+        cli.AutoCompletion(complete)
+        return
+    }
+
     err = config.SetLanguage()
     if err != nil {
         fmt.Println(err)
