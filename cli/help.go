@@ -178,7 +178,7 @@ func AssociationService(service, input string) {
         lowerOperation := strings.ToLower(apiName)
         if strings.Contains(lowerOperation, strings.ToLower(split[0])) {
             isValidInput = true
-            if len(apiVersions) <= 1 {
+            if len(apiVersions) <= 1 || !IsMultipleService {
                 fmt.Println(spaceStr + apiName)
                 continue
             }
@@ -301,6 +301,11 @@ func getServicesFromRemote() ([]string, error) {
 
     response, err := sendRequest(request)
     if err != nil {
+        if config.ServicesUrl == config.ApiExplorerDomain + "/v2/products?online_cli=1" {
+            config.ServicesUrl = config.ApiExplorerBackup + "/v2/products?online_cli=1"
+            return getServicesFromRemote()
+        }
+        config.ServicesUrl = config.ApiExplorerDomain + "/v2/products?online_cli=1"
         util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
         return nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language), util.GetMessage1(util.MSG_ONLINE_HELP_TIP, config.Language, config.SupportUrl))
     }
@@ -309,6 +314,11 @@ func getServicesFromRemote() ([]string, error) {
     var dataArr []interface{}
     bodyByte, err := parseResponseBody(response)
     if err != nil {
+        if config.ServicesUrl == config.ApiExplorerDomain + "/v2/products?online_cli=1" {
+            config.ServicesUrl = config.ApiExplorerBackup + "/v2/products?online_cli=1"
+            return getServicesFromRemote()
+        }
+        config.ServicesUrl = config.ApiExplorerDomain + "/v2/products?online_cli=1"
         return nil, err
     }
 
@@ -397,11 +407,21 @@ func getApiDetailFromRemote(service string, operation []string) (*meta.ApiDefini
     request.Header.Add("X-language", setFormatLang(config.Language))
     response, err := sendRequest(request)
     if err != nil {
+        if config.ApiUrl == config.ApiExplorerDomain + "/v3/apis/detail" {
+            config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
+            return getApiDetailFromRemote(service, operation)
+        }
+        config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
         return nil, err
     }
 
     bodyByte, err := parseResponseBody(response)
     if err != nil {
+        if config.ApiUrl == config.ApiExplorerDomain + "/v3/apis/detail" {
+            config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
+            return getApiDetailFromRemote(service, operation)
+        }
+        config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
         return nil, err
     }
 
