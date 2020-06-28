@@ -7,7 +7,7 @@ func Help()  {
 	fmt.Println("   initializr generate [template_name]        选择一个 DevStar 模板生成代码框架。")
 	fmt.Println("   initializr template [template_name]        获取模板列表")
 	fmt.Println("   initializr help                            获取帮助文档")
-	fmt.Println("   initializr exit                            退出")
+	fmt.Println("   version                                    获取版本")
 	fmt.Println("")
 }
 
