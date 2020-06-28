@@ -28,7 +28,7 @@ func ProcessInitializrCommand(initializrCmd []string)  {
 	} else if isHelp(cmd) {
 		Help()
 	} else {
-		fmt.Println("Input error Please enter the command --h --help for help ")
+		fmt.Println("Input error Please enter the command h help for help ")
 	}
 }
 

@@ -2,6 +2,7 @@ package cli
 
 import (
     "hwcloudcli/config"
+    "hwcloudcli/devstar"
     "hwcloudcli/meta"
 )
 
@@ -180,4 +181,14 @@ var systemOperations = map[string][]string{
     CONFIGURE:    config.ConfigureCmd,
     META:         meta.MetaOption,
     AUTOCOMPLETE: autoCompleteParam,
+}
+
+var CmdOperations = map[string]func(param []string){
+    "initializr": devstar.ProcessInitializrCommand,
+    "version": processSingleSystemCommand,
+    "update": processSingleSystemCommand,
+    "history": processSingleSystemCommand,
+    "meta": processSingleSystemCommand,
+    "configure": processMultiLevelSystemCommand,
+    "auto-complete": processMultiLevelSystemCommand,
 }
