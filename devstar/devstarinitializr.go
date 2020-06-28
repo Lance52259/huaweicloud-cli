@@ -11,10 +11,6 @@ import (
 
 var templateNameReg = regexp.MustCompile("[a-zA-Z0-1_ ]{1,32}")
 
-func IsDevStarInitializr(command string) bool {
-	return command == "initializr"
-}
-
 func ProcessInitializrCommand(initializrCmd []string)  {
 	// hc.exe initializr --t spring boot
 	cmd, param := getCmd(initializrCmd)

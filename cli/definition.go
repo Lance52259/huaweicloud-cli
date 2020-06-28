@@ -140,6 +140,7 @@ const (
     VERSION      = "version"
     HISTORY      = "history"
     AUTOCOMPLETE = "auto-complete"
+    INITIALIZR   = "initializr"
 )
 
 const (
@@ -184,11 +185,11 @@ var systemOperations = map[string][]string{
 }
 
 var CmdOperations = map[string]func(param []string){
-    "initializr": devstar.ProcessInitializrCommand,
-    "version": processSingleSystemCommand,
-    "update": processSingleSystemCommand,
-    "history": processSingleSystemCommand,
-    "meta": processSingleSystemCommand,
-    "configure": processMultiLevelSystemCommand,
-    "auto-complete": processMultiLevelSystemCommand,
+    INITIALIZR: devstar.ProcessInitializrCommand,
+    VERSION: processSingleSystemCommand,
+    UPDATE: processSingleSystemCommand,
+    HISTORY: processSingleSystemCommand,
+    META: processSingleSystemCommand,
+    CONFIGURE: processMultiLevelSystemCommand,
+    AUTOCOMPLETE: processMultiLevelSystemCommand,
 }
