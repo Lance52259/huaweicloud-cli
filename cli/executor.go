@@ -1777,6 +1777,8 @@ func ProcessCommand(inputCmd []string) {
         processSingleSystemCommand(command)
     } else if IsMultiLevelSystemCommand(product) {
         processMultiLevelSystemCommand(command)
+    } else if devstar.IsDevStarInitializr(product) {
+        devstar.ProcessInitializrCommand(command)
     } else {
         processServiceCommand(command)
     }

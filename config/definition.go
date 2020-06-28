@@ -57,10 +57,14 @@ const (
 
 var (
     DepositoryUrl        = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
+    ApiExplorerDomain    = "https://self.wlcb1api.inhuawei.com/APIExplorerServer"
     ServicesUrl          = ApiExplorerDomain + "/v2/products?online_cli=1"
     ApiListUrl           = ApiExplorerDomain + "/v2/apis"
     EndPointsUrl         = ApiExplorerDomain + "/v1/groups"
     ApiUrl               = ApiExplorerDomain + "/v3/apis/detail"
+    DevStarDomain        = "https://self.wlcb1api.inhuawei.com"
+    DevStarUrl           = DevStarDomain + "/DevStarServer"
+    TemplateUrl          = DevStarDomain + "/template"
     SupportUrl           = "https://support.huaweicloud.com/cli/"
     CurrentProfile       = Profile{}
     Language             = LANG_CN
