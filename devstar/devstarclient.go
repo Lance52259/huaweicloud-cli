@@ -19,13 +19,7 @@ import (
 func createJob(url string, data interface{}) []byte {
 
 	// 超时时间：5秒
-	client := &http.Client{Timeout: 30 * time.Second}
-	//jsonStr, _ := json.Marshal(data)
-	// 设置证书验证
-	tr := &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-	}
-	client.Transport = tr
+	client := initHttpClient()
 
 	jsonStr, err := json.Marshal(data)
 	if err != nil {
@@ -50,6 +44,16 @@ func createJob(url string, data interface{}) []byte {
 		panic(err)
 	}
 	return result
+}
+
+func initHttpClient() *http.Client {
+	client := &http.Client{Timeout: 30 * time.Second}
+	// 设置证书验证
+	tr := &http.Transport{
+		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+	}
+	client.Transport = tr
+	return client
 }
 
 func listTemplate(key string) *Templates {
@@ -93,12 +97,7 @@ func runJob(param JobParam) string {
 func GetBytes(url string) []byte  {
 
 	// 超时时间：5秒
-	client := &http.Client{Timeout: 30 * time.Second, }
-	// 设置证书验证
-	tr := &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-	}
-	client.Transport = tr
+	client := initHttpClient()
 
 	//提交请求
 	reqest, err := http.NewRequest("GET", url, nil)
