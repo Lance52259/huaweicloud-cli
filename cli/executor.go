@@ -7,6 +7,7 @@ import (
     "fmt"
     "gopkg.in/yaml.v2"
     "hwcloudcli/config"
+    "hwcloudcli/devstar"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
