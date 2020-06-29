@@ -60,7 +60,7 @@ func ConvertStrToMap(str string, v interface{}) error {
 
 func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
     if srcMap == nil {
-        return "{}", nil
+        return "", nil
     }
 
     jsonStr, err := json.Marshal(srcMap)

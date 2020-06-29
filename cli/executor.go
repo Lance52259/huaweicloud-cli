@@ -950,29 +950,54 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
     return false
 }
 
-func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
+func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, int) {
 
     value, err := strconv.Atoi(paramValue)
     if err != nil {
         fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_INTEGER_ERROR, config.Language, paramStruct.ParamName, paramValue))
-        return false
+        return false, 0
     }
 
     if value < 0 {
-        return false
+        return false, 0
     }
 
     if paramStruct.Minimum == 0 || paramStruct.Maximum == 0 {
-        return true
+        return true, value
     }
 
     if float64(value) < paramStruct.Minimum || float64(value) > paramStruct.Maximum {
         errInfo := util.GetMessage4(util.MSG_PARAM_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, paramValue, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum))
         fmt.Println(errInfo)
-        return false
+        return false, 0
     }
 
-    return true
+    return true, value
+}
+
+func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, float64) {
+
+    value, err := strconv.ParseFloat(paramValue, FLOAT_COUNT)
+    if err != nil {
+        fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_FLOAT_ERROR, config.Language, paramStruct.ParamName, paramValue))
+        return false, 0
+    }
+
+    if value < 0 {
+        return false, 0
+    }
+
+    if paramStruct.Minimum == 0 || paramStruct.Maximum == 0 {
+        return true, value
+    }
+
+    if float64(value) < paramStruct.Minimum || float64(value) > paramStruct.Maximum {
+        errInfo := util.GetMessage4(util.MSG_PARAM_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, paramValue, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum))
+        fmt.Println(errInfo)
+        return false, 0
+    }
+
+    return true, value
 }
 
 func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}) bool {
@@ -1003,48 +1028,73 @@ func setObjectParamValue(paramKey, paramValue string, upItem map[string]interfac
     }
 }
 
-func checkAndSetParamValue(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-
-    switch innerParam.ParamType {
-    case string(STRING), string(FILE):
-        if !IsStringValueValid(&innerParam, paramValue) {
-            return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, "string"))
-        }
-
-        upItem[paramKey] = paramValue
-    case string(INTEGER):
-        if !IsIntegerValueValid(&innerParam, paramValue) {
-            return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, "integer"))
-        }
-
-        upItem[paramKey] = paramValue
-    case string(BOOLEAN):
-        if paramValue != "true" && paramValue != "false" {
-            return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, "bool"))
-        }
-
-        upItem[paramKey] = paramValue
-    case string(ARRAY), string(ARRAY_STRING), string(ARRAY_INTERGER), string(ARRAY_OBJECT):
-        if !IsArrayValueValid(&innerParam, upItem[paramKey].([]interface{})) {
-            return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, "array"))
-        }
-
-        if index == 1 {
-            tmpInterface := make([]interface{}, 1)
-            tmpInterface[0] = paramValue
-            upItem[paramKey] = tmpInterface
-        } else {
-            (upItem[paramKey].([]interface{}))[index-1] = paramValue
-        }
-    case string(OBJECT):
-
-        setObjectParamValue(paramKey, paramValue, upItem)
-
-    default:
-        return fmt.Errorf(util.GetMessage2(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, config.Language, paramKey, innerParam.ParamType))
+func parseStringAndFile(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+    if !IsStringValueValid(&innerParam, paramValue) {
+        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, "string"))
     }
 
+    upItem[paramKey] = paramValue
     return nil
+}
+
+func parseInteger(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+
+    ok, value := IsIntegerValueValid(&innerParam, paramValue)
+    if !ok {
+        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, "integer"))
+    }
+
+    upItem[paramKey] = value
+    return nil
+}
+
+func parseNumberAndFloat(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+    ok, value := IsFloatValueValid(&innerParam, paramValue);
+    if !ok {
+        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, "float"))
+    }
+
+    upItem[paramKey] = value
+    return nil
+}
+
+func parseBoolean(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+    boolValue, err := strconv.ParseBool(paramValue)
+    if err != nil {
+        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, "bool"))
+    }
+
+    upItem[paramKey] = boolValue
+    return nil
+}
+
+func parseArrayLike(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+    if !IsArrayValueValid(&innerParam, upItem[paramKey].([]interface{})) {
+        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, "array"))
+    }
+
+    if index == 1 {
+        tmpInterface := make([]interface{}, 1)
+        tmpInterface[0] = paramValue
+        upItem[paramKey] = tmpInterface
+    } else {
+        (upItem[paramKey].([]interface{}))[index-1] = paramValue
+    }
+    return nil
+}
+
+func checkAndSetParamValue(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+    for paramType, paramFunc := range parseParamKeyAndValue {
+        if strings.EqualFold(innerParam.ParamType, paramType) {
+            return paramFunc(upItem, index, paramKey, paramValue, innerParam)
+        }
+    }
+    if strings.EqualFold(innerParam.ParamType, string(OBJECT)) {
+        setObjectParamValue(paramKey, paramValue, upItem)
+        return nil
+    }
+    return fmt.Errorf(util.GetMessage2(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, config.Language, paramKey, innerParam.ParamType))
+
 }
 
 func getKeyFromKeys(keys []string) string {

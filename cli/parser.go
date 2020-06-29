@@ -9,7 +9,6 @@ import (
     "io/ioutil"
     "net/http"
     "sort"
-    "strconv"
     "strings"
 )
 
@@ -539,21 +538,6 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
     }
 }
 
-func convertInterfaceToString(name interface{}) (string, error) {
-    if result, ok := name.(string); ok {
-        return result, nil
-    } else if result, ok := name.(float64); ok {
-        return strconv.FormatFloat(result, 'f', -1, 64), nil
-    } else if result, ok := name.(bool); ok {
-        return strconv.FormatBool(result), nil
-    } else if result, ok := name.(int64); ok {
-        return strconv.FormatInt(result, 10), nil
-    } else { //do nothing
-        util.CLIDebug(fmt.Sprintf("unsupport the type of %v", name))
-        return "", fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
-    }
-}
-
 func setParamDefault(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
     if defaultValue, ok := nextParam["default"].(interface{}); ok {
         doubleQuotes := "\"\""
@@ -616,7 +600,7 @@ func setSingleParam(paramMap map[string]interface{}, properMap map[string]interf
     setParamEnum(nextParam, &paramTmp)
     setParamRequired(paramMap, &paramTmp, key, inParam)
 
-    return setBodyParams(nextParam, inParam.Required, paramTmp, outParamArr)
+    return setBodyParams(nextParam, paramTmp.Required, paramTmp, outParamArr)
 }
 
 func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, key string, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
@@ -653,14 +637,10 @@ func isInvalidDefaultValue(defaultValue interface{}) bool {
     return (defaultValue == nil) || (defaultValue == "") || (defaultValue == "\"\"") || (defaultValue == "\"'")
 }
 
-func getDefaultValue(param meta.InnerParam) string {
+func getDefaultValue(param meta.InnerParam) interface{} {
     if !isInvalidDefaultValue(param.Default) {
-        defaultValue, err := convertInterfaceToString(param.Default)
-        if nil != err {
-            return ""
-        }
 
-        return defaultValue
+        return param.Default
     }
 
     return ""

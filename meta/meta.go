@@ -61,7 +61,7 @@ func SetDefaultPath() {
 }
 
 func GetServicePath(service string) string {
-    return GetTemplateMetaPath() + service + string(os.PathSeparator)
+    return GetTemplateMetaPath() + strings.ToLower(service) + string(os.PathSeparator)
 }
 
 func GetFullFileName(service string, file string) string {

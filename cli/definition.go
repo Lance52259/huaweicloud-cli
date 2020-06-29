@@ -26,6 +26,7 @@ const (
     MAX_WAIT_LOOP = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
 
     RECORD_COUNT   = 50
+    FLOAT_COUNT    = 64
     MAX_PARAMA_NUM = 100
     Bash           = "bash"
     Hcloud         = "hcloud"
@@ -57,6 +58,8 @@ type ParamType string
 const (
     STRING         ParamType = "string"
     INTEGER        ParamType = "integer"
+    NUMBER         ParamType = "number"
+    FLOAT          ParamType = "float"
     BOOLEAN        ParamType = "boolean"
     ARRAY          ParamType = "array"
     ARRAY_STRING   ParamType = "array<string>"
@@ -98,6 +101,19 @@ var (
         "history": GetHistoryCommand,
         "meta":    operatorMeta,
     }
+
+    parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+        string(STRING):         parseStringAndFile,
+        string(FILE):           parseStringAndFile,
+        string(INTEGER):        parseInteger,
+        string(NUMBER):         parseNumberAndFloat,
+        string(FLOAT):          parseNumberAndFloat,
+        string(BOOLEAN):        parseBoolean,
+        string(ARRAY):          parseArrayLike,
+        string(ARRAY_STRING):   parseArrayLike,
+        string(ARRAY_INTERGER): parseArrayLike,
+        string(ARRAY_OBJECT):   parseArrayLike,
+}
 )
 
 const (
