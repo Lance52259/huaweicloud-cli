@@ -15,7 +15,6 @@ import (
 	"time"
 )
 
-
 func createJob(url string, data interface{}) []byte {
 
 	// 超时时间：5秒
@@ -25,7 +24,7 @@ func createJob(url string, data interface{}) []byte {
 	if err != nil {
 		panic(err)
 	}
-	//提交请求
+	// 提交请求
 	reqest, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonStr))
 	if err != nil {
 		panic(err)
@@ -58,9 +57,9 @@ func initHttpClient() *http.Client {
 
 func listTemplate(key string) *Templates {
 	keyword := url.QueryEscape(key)
-	url := config.DevStarUrl + "/v1/templates?keyword="+ keyword +"&limit=20&offset=0"
+	url := config.DevStarUrl + "/v1/templates?keyword=" + keyword + "&limit=20&offset=0"
 	get := GetBytes(url)
-	msgs := new (Templates)
+	msgs := new(Templates)
 	err := json.Unmarshal(get, msgs)
 	if err != nil {
 		fmt.Println("Can't decode json message", err)
@@ -75,7 +74,7 @@ func listTemplate(key string) *Templates {
 func detialTemplate(id string) *Template {
 	url := config.TemplateUrl + "/v1/templates/" + id
 	get := GetBytes(url)
-	msgs := new (Template)
+	msgs := new(Template)
 	err := json.Unmarshal(get, msgs)
 	if err != nil {
 		fmt.Println("Can't decode json message", err)
@@ -86,20 +85,20 @@ func detialTemplate(id string) *Template {
 func runJob(param JobParam) string {
 	url := config.TemplateUrl + "/v2/jobs/template"
 	resp := createJob(url, param)
-	j := new (JobResult)
+	j := new(JobResult)
 	err := json.Unmarshal(resp, j)
 	if err != nil {
 		fmt.Println("Can't decode json message", err)
 	}
-	return  j.Job_id
+	return j.Job_id
 }
 
-func GetBytes(url string) []byte  {
+func GetBytes(url string) []byte {
 
 	// 超时时间：5秒
 	client := initHttpClient()
 
-	//提交请求
+	// 提交请求
 	reqest, err := http.NewRequest("GET", url, nil)
 
 	setHeader(reqest)
@@ -108,7 +107,7 @@ func GetBytes(url string) []byte  {
 		panic(err)
 	}
 
-	//处理返回结果
+	// 处理返回结果
 	response, resperr := client.Do(reqest)
 	if resperr != nil {
 		panic(resperr)
@@ -129,11 +128,9 @@ func GetBytes(url string) []byte  {
 	return result.Bytes()
 }
 
-
-
 func getInputByScanner() string {
 	var str string
-	//使用os.Stdin开启输入流
+	// 使用os.Stdin开启输入流
 	in := bufio.NewScanner(os.Stdin)
 	if in.Scan() {
 		str = in.Text()
@@ -146,7 +143,7 @@ func getInputByScanner() string {
 func getJobStatus(job_id string) string {
 	url := config.TemplateUrl + "/v2/jobs/" + job_id
 	get := GetBytes(url)
-	msgs := new (Job)
+	msgs := new(Job)
 	err := json.Unmarshal(get, msgs)
 	if err != nil {
 		fmt.Println("Can't decode json message", err)
@@ -155,7 +152,7 @@ func getJobStatus(job_id string) string {
 }
 
 func downloadApp(job_id string) bool {
-	url := config.TemplateUrl +  "/v1/template-products/zip/download?job_id=" + job_id
+	url := config.TemplateUrl + "/v1/template-products/zip/download?job_id=" + job_id
 	code := GetBytes(url)
 	dir, err := os.Getwd()
 	if err != nil {
@@ -181,6 +178,6 @@ func CopyFile(byte []byte, dst string) (w int64, err error) {
 }
 
 func setHeader(reqest *http.Request) {
-	//增加header选项
+	// 增加header选项
 	reqest.Header.Add("Content-Type", "application/json")
 }

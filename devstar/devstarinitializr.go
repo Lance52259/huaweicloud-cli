@@ -136,7 +136,7 @@ func generate(keywords string) {
 	for i, s := range t.Properties {
 		fmt.Print(i+1," " + s.Label + "[" + s.DefaultValue +"]")
 		if len(s.Options) != 0{
-			fmt.Print("（Only accept: ")
+			fmt.Print("(Only accept: ")
 			for _, o := range s.Options {
 				fmt.Print(o.Value + " ")
 			}
@@ -172,7 +172,7 @@ func generate(keywords string) {
 		i++
 	}
 
-	println()
+	fmt.Println()
 	if status == "error" {
 		fmt.Println("failed Retrying...")
 		regenerate(*param)
@@ -203,9 +203,9 @@ func regenerate(param JobParam)  {
 		i++
 	}
 
-	println()
+	fmt.Println()
 	if status == "error" {
-		println("failed. Please try again or contact the administrator")
+		fmt.Println("failed. Please try again or contact the administrator")
 	}
 	if status == "success"{
 		downloadApp(jobId)
