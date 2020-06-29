@@ -1773,11 +1773,13 @@ func ProcessCommand(inputCmd []string) {
     }
 
     product := command[1]
-    if IsSingleSystemCommand(product) {
-        processSingleSystemCommand(command)
-    } else if IsMultiLevelSystemCommand(product) {
-        processMultiLevelSystemCommand(command)
-    } else {
-        processServiceCommand(command)
+    for cmd, operationFunc := range CmdOperations {
+        if strings.EqualFold(product, cmd) {
+            operationFunc(command)
+            return
+        }
     }
+    processServiceCommand(command)
 }
+
+
