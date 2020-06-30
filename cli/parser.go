@@ -9,7 +9,6 @@ import (
     "io/ioutil"
     "net/http"
     "sort"
-    "strconv"
     "strings"
 )
 
@@ -534,23 +533,8 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
 
     if paramType == string(STRING) {
         setParamLengthRange(paramMap, paramTmp)
-    } else if paramType == string(INTEGER) {
+    } else if util.IsContainParam(paramType, numberType) {
         setParamNumRange(paramMap, paramTmp)
-    }
-}
-
-func convertInterfaceToString(name interface{}) (string, error) {
-    if result, ok := name.(string); ok {
-        return result, nil
-    } else if result, ok := name.(float64); ok {
-        return strconv.FormatFloat(result, 'f', -1, 64), nil
-    } else if result, ok := name.(bool); ok {
-        return strconv.FormatBool(result), nil
-    } else if result, ok := name.(int64); ok {
-        return strconv.FormatInt(result, 10), nil
-    } else { //do nothing
-        util.CLIDebug(fmt.Sprintf("unsupport the type of %v", name))
-        return "", fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
     }
 }
 
@@ -616,7 +600,7 @@ func setSingleParam(paramMap map[string]interface{}, properMap map[string]interf
     setParamEnum(nextParam, &paramTmp)
     setParamRequired(paramMap, &paramTmp, key, inParam)
 
-    return setBodyParams(nextParam, inParam.Required, paramTmp, outParamArr)
+    return setBodyParams(nextParam, paramTmp.Required, paramTmp, outParamArr)
 }
 
 func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, key string, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
@@ -653,27 +637,25 @@ func isInvalidDefaultValue(defaultValue interface{}) bool {
     return (defaultValue == nil) || (defaultValue == "") || (defaultValue == "\"\"") || (defaultValue == "\"'")
 }
 
-func getDefaultValue(param meta.InnerParam) string {
+func getDefaultValue(param meta.InnerParam) interface{} {
     if !isInvalidDefaultValue(param.Default) {
-        defaultValue, err := convertInterfaceToString(param.Default)
-        if nil != err {
-            return ""
-        }
 
-        return defaultValue
+        return param.Default
     }
 
     return ""
 }
 
 func setParamArrayType(inParam *meta.InnerParam) {
-    if inParam.ParamType == string(STRING) {
-        inParam.ParamType = string(ARRAY_STRING)
-    } else if inParam.ParamType == string(INTEGER) {
-        inParam.ParamType = string(ARRAY_INTERGER)
-    } else if inParam.ParamType == string(OBJECT) {
-        inParam.ParamType = string(ARRAY_OBJECT)
-    } else {
+    matched := false
+    for paramType, arrayParamType := range arrayParamType {
+        if strings.EqualFold(paramType, inParam.ParamType) {
+            matched = true
+            inParam.ParamType = arrayParamType
+            break
+        }
+    }
+    if !matched {
         inParam.ParamType = string(ARRAY)
     }
 }
