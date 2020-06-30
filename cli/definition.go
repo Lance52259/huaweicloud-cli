@@ -65,6 +65,8 @@ const (
     ARRAY_STRING   ParamType = "array<string>"
     ARRAY_INTERGER ParamType = "array<integer>"
     ARRAY_OBJECT   ParamType = "array<object>"
+    ARRAY_NUMBER   ParamType = "array<number>"
+    ARRAY_FLOAT    ParamType = "array<float>"
     OBJECT         ParamType = "object"
     FILE           ParamType = "file"
 )
@@ -102,7 +104,17 @@ var (
         "meta":    operatorMeta,
     }
 
-    parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+    numberType = []string{"integer", "number", "float"}
+
+    arrayParamType = map[string]string{
+        string(STRING):  string(ARRAY_STRING),
+        string(INTEGER): string(ARRAY_INTERGER),
+        string(OBJECT):  string(ARRAY_OBJECT),
+        string(NUMBER):  string(ARRAY_NUMBER),
+        string(FLOAT):   string(ARRAY_FLOAT),
+    }
+
+    parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error{
         string(STRING):         parseStringAndFile,
         string(FILE):           parseStringAndFile,
         string(INTEGER):        parseInteger,
@@ -113,7 +125,9 @@ var (
         string(ARRAY_STRING):   parseArrayLike,
         string(ARRAY_INTERGER): parseArrayLike,
         string(ARRAY_OBJECT):   parseArrayLike,
-}
+        string(ARRAY_NUMBER):   parseArrayLike,
+        string(ARRAY_FLOAT):    parseArrayLike,
+    }
 )
 
 const (

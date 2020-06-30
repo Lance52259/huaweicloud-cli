@@ -533,7 +533,7 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
 
     if paramType == string(STRING) {
         setParamLengthRange(paramMap, paramTmp)
-    } else if paramType == string(INTEGER) {
+    } else if util.IsContainParam(paramType, numberType) {
         setParamNumRange(paramMap, paramTmp)
     }
 }
@@ -647,13 +647,15 @@ func getDefaultValue(param meta.InnerParam) interface{} {
 }
 
 func setParamArrayType(inParam *meta.InnerParam) {
-    if inParam.ParamType == string(STRING) {
-        inParam.ParamType = string(ARRAY_STRING)
-    } else if inParam.ParamType == string(INTEGER) {
-        inParam.ParamType = string(ARRAY_INTERGER)
-    } else if inParam.ParamType == string(OBJECT) {
-        inParam.ParamType = string(ARRAY_OBJECT)
-    } else {
+    matched := false
+    for paramType, arrayParamType := range arrayParamType {
+        if strings.EqualFold(paramType, inParam.ParamType) {
+            matched = true
+            inParam.ParamType = arrayParamType
+            break
+        }
+    }
+    if !matched {
         inParam.ParamType = string(ARRAY)
     }
 }

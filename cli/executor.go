@@ -953,12 +953,8 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
 func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, int) {
 
     value, err := strconv.Atoi(paramValue)
-    if err != nil {
+    if err != nil || value < 0 {
         fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_INTEGER_ERROR, config.Language, paramStruct.ParamName, paramValue))
-        return false, 0
-    }
-
-    if value < 0 {
         return false, 0
     }
 
@@ -978,12 +974,8 @@ func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (bool,
 func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, float64) {
 
     value, err := strconv.ParseFloat(paramValue, FLOAT_COUNT)
-    if err != nil {
+    if err != nil || value < 0 {
         fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_FLOAT_ERROR, config.Language, paramStruct.ParamName, paramValue))
-        return false, 0
-    }
-
-    if value < 0 {
         return false, 0
     }
 

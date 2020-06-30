@@ -1026,6 +1026,9 @@ func TestParseNumberAndFloat(t *testing.T) {
     err := parseNumberAndFloat(upItem, 0, "testKey", "0.125", tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, 0.125,  upItem["testKey"])
+    err = parseNumberAndFloat(upItem, 0, "testKey", "1", tmpParam)
+    assert.Nil(t, err)
+    assert.Equal(t, float64(1), upItem["testKey"])
 }
 
 func TestParseBoolean(t *testing.T) {
