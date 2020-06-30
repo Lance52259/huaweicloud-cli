@@ -137,6 +137,8 @@ const (
     MSG_AUTO_COMPLETE_HELP_TIP                     = "AUTO_COMPLETE_HELP_TIP"
     MSG_NOT_ARRAY_OR_SLICE_ERROR                   = "NOT_ARRAY_OR_SLICE"
     MSG_AUTO_COMPLETE_PARAM_ERROR                  = "AUTO_COMPLETE_PARAM_ERROR"
+    MSG_DOWNLOAD_FILE_STATEMENT                    = "DOWNLOAD_FILE_STATEMENT"
+    MSG_GET_CURRENT_FILE_PATH_ERROR                = "GET_CURRENT_FILE_PATH_ERROR"
     MSG_FILE_CANNOT_FIND_ERROR                     = "FILE_CANNOT_FIND_ERROR"
 )
 
@@ -407,8 +409,13 @@ func otherInit() {
     dict[MSG_INVALID_PARAMETER+LANG_EN_SUFFIX] = "You have entered invalid parameters"
     dict[MSG_ASK_SURE_INITIALIZE+LANG_CN_SUFFIX] = "初始化将会覆盖原有的配置，您确认是否要重新初始化，请输入'y' 或 'n'"
     dict[MSG_ASK_SURE_INITIALIZE+LANG_EN_SUFFIX] = "initialize will recreate a new configuration file, are you sure to initialize？please input 'y' or 'n'"
+    dict[MSG_DOWNLOAD_FILE_STATEMENT+LANG_CN_SUFFIX] = "当前目录存在同名文件，下载文件将会覆盖同名文件，请您确认是否继续(Y/N)"
+    dict[MSG_DOWNLOAD_FILE_STATEMENT+LANG_EN_SUFFIX] = "There is a file with the same name in the current directory, The downloaded file will overwrite the file with the same name, Please confirm whether to continue (Y/N)"
+    dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_CN_SUFFIX] = "获取当前文件目录失败"
+    dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_EN_SUFFIX] = "Failed to get the current file directory"
     dict[MSG_FILE_CANNOT_FIND_ERROR+LANG_CN_SUFFIX] = "读取目标文件失败, 请在%s参数中传入文件全路径."
     dict[MSG_FILE_CANNOT_FIND_ERROR+LANG_EN_SUFFIX] = "Failed to read the target file, please quote the full path of the file in the %s parameter."
+
 }
 
 func apiexplorerInit() {

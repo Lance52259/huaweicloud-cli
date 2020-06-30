@@ -924,7 +924,7 @@ func TestObsReadFile(t *testing.T) {
     cliContext.pathParams = pathParams;
 
     cliRequest := &meta.CLIRequest{}
-    obsReadFile(cliContext , cliRequest)
+    _ = obsReadFile(cliContext , cliRequest)
     _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
     assert.Equal(t, bodyByte, cliRequest.Body)
     assert.Equal(t, "application/json", cliRequest.ContentType)
@@ -996,6 +996,23 @@ func TestIsInParamWhitelist(t *testing.T) {
     assert.Equal(t, true, whitelist)
     whitelist = isInParamWhitelist("value")
     assert.Equal(t, false, whitelist)
+}
+
+func TestGetFileDirAndName(t *testing.T) {
+    paramValue := "test.json"
+    filePathTemp, err := os.Getwd()
+    dir, fileName, err := GetFileDirAndName(paramValue)
+    assert.Nil(t, err)
+    assert.Equal(t, dir, filePathTemp)
+    assert.Equal(t, fileName, paramValue)
+
+    paramValue2 := "D:/TEST/test.json"
+    dir, fileName, err = GetFileDirAndName(paramValue2)
+    assert.Nil(t, err)
+    splits := strings.Split(dir, string(os.PathSeparator))
+    assert.Equal(t, splits[0], "D:")
+    assert.Equal(t, splits[1], "TEST")
+    assert.Equal(t, fileName, "test.json")
 }
 
 func TestParseStringAndFile(t *testing.T) {
