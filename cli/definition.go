@@ -2,6 +2,7 @@ package cli
 
 import (
     "hwcloudcli/config"
+    "hwcloudcli/devstar"
     "hwcloudcli/meta"
 )
 
@@ -25,6 +26,7 @@ const (
     MAX_WAIT_LOOP = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
 
     RECORD_COUNT   = 50
+    FLOAT_COUNT    = 64
     MAX_PARAMA_NUM = 100
     Bash           = "bash"
     Hcloud         = "hcloud"
@@ -56,11 +58,15 @@ type ParamType string
 const (
     STRING         ParamType = "string"
     INTEGER        ParamType = "integer"
+    NUMBER         ParamType = "number"
+    FLOAT          ParamType = "float"
     BOOLEAN        ParamType = "boolean"
     ARRAY          ParamType = "array"
     ARRAY_STRING   ParamType = "array<string>"
     ARRAY_INTERGER ParamType = "array<integer>"
     ARRAY_OBJECT   ParamType = "array<object>"
+    ARRAY_NUMBER   ParamType = "array<number>"
+    ARRAY_FLOAT    ParamType = "array<float>"
     OBJECT         ParamType = "object"
     FILE           ParamType = "file"
 )
@@ -96,6 +102,31 @@ var (
         "update":  checkUpgrade,
         "history": GetHistoryCommand,
         "meta":    operatorMeta,
+    }
+
+    numberType = []string{"integer", "number", "float"}
+
+    arrayParamType = map[string]string{
+        string(STRING):  string(ARRAY_STRING),
+        string(INTEGER): string(ARRAY_INTERGER),
+        string(OBJECT):  string(ARRAY_OBJECT),
+        string(NUMBER):  string(ARRAY_NUMBER),
+        string(FLOAT):   string(ARRAY_FLOAT),
+    }
+
+    parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error{
+        string(STRING):         parseStringAndFile,
+        string(FILE):           parseStringAndFile,
+        string(INTEGER):        parseInteger,
+        string(NUMBER):         parseNumberAndFloat,
+        string(FLOAT):          parseNumberAndFloat,
+        string(BOOLEAN):        parseBoolean,
+        string(ARRAY):          parseArrayLike,
+        string(ARRAY_STRING):   parseArrayLike,
+        string(ARRAY_INTERGER): parseArrayLike,
+        string(ARRAY_OBJECT):   parseArrayLike,
+        string(ARRAY_NUMBER):   parseArrayLike,
+        string(ARRAY_FLOAT):    parseArrayLike,
     }
 )
 
@@ -139,6 +170,7 @@ const (
     VERSION      = "version"
     HISTORY      = "history"
     AUTOCOMPLETE = "auto-complete"
+    INITIALIZR   = "initializr"
 )
 
 const (
@@ -180,4 +212,14 @@ var systemOperations = map[string][]string{
     CONFIGURE:    config.ConfigureCmd,
     META:         meta.MetaOption,
     AUTOCOMPLETE: autoCompleteParam,
+}
+
+var CmdOperations = map[string]func(param []string){
+    INITIALIZR: devstar.ProcessInitializrCommand,
+    VERSION: processSingleSystemCommand,
+    UPDATE: processSingleSystemCommand,
+    HISTORY: processSingleSystemCommand,
+    META: processSingleSystemCommand,
+    CONFIGURE: processMultiLevelSystemCommand,
+    AUTOCOMPLETE: processMultiLevelSystemCommand,
 }

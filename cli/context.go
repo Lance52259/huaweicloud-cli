@@ -10,6 +10,7 @@ import (
     "mime/multipart"
     "net/http"
     "os"
+    "path/filepath"
     "sort"
     "strconv"
     "strings"
@@ -199,7 +200,13 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     for index := 0; index < len(ctx.pathParams); index++ {
         param := ctx.pathParams[index]
         paramKey, paramValue := getParamDetail(param)
+        if strings.EqualFold(ctx.command.service, OBS_SERVER) {
+            paramValue = filepath.Base(paramValue)
+        }
         templateCtx[paramKey] = paramValue
+        if strings.EqualFold(paramKey, config.PROJECT_ID_DU){
+           project = paramValue
+        }
     }
 
     // find profile
@@ -357,7 +364,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
 
         file, fileErr := os.Open(paramValue)
         if fileErr != nil {
-            return fileErr
+            return fmt.Errorf(util.GetMessage1(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, paramKey))
         }
 
         _, fileCopyErr := io.Copy(formFile, file)

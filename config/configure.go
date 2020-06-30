@@ -515,7 +515,7 @@ func InteractiveInitConfig(params map[string]string) {
     configPath := meta.GetRootPath() + configFile
     rootPath := meta.GetRootPath() + cipherRoot
 
-    isPathExist := isPathExist(cipherPath, configPath, rootPath)
+    isPathExist := IsPathExist(cipherPath, configPath, rootPath)
     if isPathExist {
         fmt.Println(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE, Language))
         reader := bufio.NewReader(os.Stdin)
@@ -561,7 +561,7 @@ func InteractiveInitConfig(params map[string]string) {
     NormalInit(paramMap, cipherKey)
 }
 
-func isPathExist(paths ...string) bool {
+func IsPathExist(paths ...string) bool {
     for _, path := range paths {
         if _, err := os.Stat(path); !os.IsNotExist(err) {
             if err != nil {

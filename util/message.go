@@ -79,6 +79,7 @@ const (
     MSG_PARAM_FORMAT_ERROR                         = "PARAM_FORMAT_ERROR"
     MSG_PARAM_INVALID_ERROR                        = "PARAM_INVALID_ERROR"
     MSG_PARAM_INVALID_INTEGER_ERROR                = "PARAM_INVALID_INTEGER_ERROR"
+    MSG_PARAM_INVALID_FLOAT_ERROR                  = "PARAM_INVALID_FLOAT_ERROR"
     MSG_PARAM_INVALID_LENGTH_ERROR                 = "PARAM_INVALID_LENGTH_ERROR"
     MSG_PARAM_INVALID_POSITION_ERROR               = "PARAM_INVALID_POSITION_ERROR"
     MSG_PARAM_INVALID_VALUE_ERROR                  = "PARAM_INVALID_VALUE_ERROR"
@@ -136,6 +137,9 @@ const (
     MSG_AUTO_COMPLETE_HELP_TIP                     = "AUTO_COMPLETE_HELP_TIP"
     MSG_NOT_ARRAY_OR_SLICE_ERROR                   = "NOT_ARRAY_OR_SLICE"
     MSG_AUTO_COMPLETE_PARAM_ERROR                  = "AUTO_COMPLETE_PARAM_ERROR"
+    MSG_DOWNLOAD_FILE_STATEMENT                    = "DOWNLOAD_FILE_STATEMENT"
+    MSG_GET_CURRENT_FILE_PATH_ERROR                = "GET_CURRENT_FILE_PATH_ERROR"
+    MSG_FILE_CANNOT_FIND_ERROR                     = "FILE_CANNOT_FIND_ERROR"
 )
 
 func init() {
@@ -165,6 +169,8 @@ func paramInit() {
     dict[MSG_PARAM_INVALID_LENGTH_ERROR+LANG_EN_SUFFIX] = "Invalid length of the parameter %s. Length allowed: %s - %s"
     dict[MSG_PARAM_INVALID_INTEGER_ERROR+LANG_CN_SUFFIX] = "Integer参数:%s的值:%s不正确"
     dict[MSG_PARAM_INVALID_INTEGER_ERROR+LANG_EN_SUFFIX] = "Invalid value of the parameter %s. The value %s is not an integer."
+    dict[MSG_PARAM_INVALID_FLOAT_ERROR+LANG_CN_SUFFIX] = "Float参数:%s的值:%s不正确"
+    dict[MSG_PARAM_INVALID_FLOAT_ERROR+LANG_EN_SUFFIX] = "Invalid value of the parameter %s. The value %s is not an float."
     dict[MSG_PARAM_OUTOFRANGE_ERROR+LANG_CN_SUFFIX] = "参数:%s的值:%s超出限制，min=%s,max=%s"
     dict[MSG_PARAM_OUTOFRANGE_ERROR+LANG_EN_SUFFIX] = "Invalid value of the parameter %s. The value %s is not within the allowed range (%s - %s)."
     dict[MSG_PARAM_ITEMS_OUTOFRANGE_ERROR+LANG_CN_SUFFIX] = "数组类型参数:%s元素个数超出限制，min=%s,max=%s"
@@ -403,6 +409,13 @@ func otherInit() {
     dict[MSG_INVALID_PARAMETER+LANG_EN_SUFFIX] = "You have entered invalid parameters"
     dict[MSG_ASK_SURE_INITIALIZE+LANG_CN_SUFFIX] = "初始化将会覆盖原有的配置，您确认是否要重新初始化，请输入'y' 或 'n'"
     dict[MSG_ASK_SURE_INITIALIZE+LANG_EN_SUFFIX] = "initialize will recreate a new configuration file, are you sure to initialize？please input 'y' or 'n'"
+    dict[MSG_DOWNLOAD_FILE_STATEMENT+LANG_CN_SUFFIX] = "当前目录存在同名文件，下载文件将会覆盖同名文件，请您确认是否继续(Y/N)"
+    dict[MSG_DOWNLOAD_FILE_STATEMENT+LANG_EN_SUFFIX] = "There is a file with the same name in the current directory, The downloaded file will overwrite the file with the same name, Please confirm whether to continue (Y/N)"
+    dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_CN_SUFFIX] = "获取当前文件目录失败"
+    dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_EN_SUFFIX] = "Failed to get the current file directory"
+    dict[MSG_FILE_CANNOT_FIND_ERROR+LANG_CN_SUFFIX] = "读取目标文件失败, 请在%s参数中传入文件全路径."
+    dict[MSG_FILE_CANNOT_FIND_ERROR+LANG_EN_SUFFIX] = "Failed to read the target file, please quote the full path of the file in the %s parameter."
+
 }
 
 func apiexplorerInit() {

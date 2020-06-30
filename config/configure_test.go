@@ -450,7 +450,7 @@ func TestGetInitParam(t *testing.T) {
 
 func TestIsPathExist(t *testing.T) {
     path := meta.GetRootPath() + cipherRoot
-    assert.Equal(t, true, isPathExist(path))
+    assert.Equal(t, true, IsPathExist(path))
 }
 
 func TestSetLanguage(t *testing.T) {

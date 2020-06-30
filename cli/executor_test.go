@@ -442,14 +442,14 @@ func TestBuildBody(t *testing.T) {
                     "extendparam": {
                         "resourceSpecCode": "002"
                     },
-                    "size": "120",
+                    "size": 120,
                     "volumetype": "SSD"
                 },
                 {
                     "extendparam": {
                         "resourceSpecCode": "003"
                     },
-                    "size": "150",
+                    "size": 150,
                     "volumetype": "SSD"
                 }
             ],
@@ -924,7 +924,7 @@ func TestObsReadFile(t *testing.T) {
     cliContext.pathParams = pathParams;
 
     cliRequest := &meta.CLIRequest{}
-    obsReadFile(cliContext , cliRequest)
+    _ = obsReadFile(cliContext , cliRequest)
     _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
     assert.Equal(t, bodyByte, cliRequest.Body)
     assert.Equal(t, "application/json", cliRequest.ContentType)
@@ -996,4 +996,76 @@ func TestIsInParamWhitelist(t *testing.T) {
     assert.Equal(t, true, whitelist)
     whitelist = isInParamWhitelist("value")
     assert.Equal(t, false, whitelist)
+}
+
+func TestGetFileDirAndName(t *testing.T) {
+    paramValue := "test.json"
+    filePathTemp, err := os.Getwd()
+    dir, fileName, err := GetFileDirAndName(paramValue)
+    assert.Nil(t, err)
+    assert.Equal(t, dir, filePathTemp)
+    assert.Equal(t, fileName, paramValue)
+
+    paramValue2 := "D:/TEST/test.json"
+    dir, fileName, err = GetFileDirAndName(paramValue2)
+    assert.Nil(t, err)
+    splits := strings.Split(dir, string(os.PathSeparator))
+    assert.Equal(t, splits[0], "D:")
+    assert.Equal(t, splits[1], "TEST")
+    assert.Equal(t, fileName, "test.json")
+}
+
+func TestParseStringAndFile(t *testing.T) {
+    upItem := make(map[string]interface{}, 1)
+    tmpParam := meta.InnerParam{
+        EnumValue: []interface{}{"testKey", "testValue", "test"},}
+    err := parseStringAndFile(upItem, 0, "testKey", "testValue", tmpParam)
+    assert.Nil(t, err)
+    assert.Equal(t, "testValue",  upItem["testKey"].(string))
+    err = parseStringAndFile(upItem, 0, "testKey", "0.125", tmpParam)
+    assert.NotNil(t, err)
+}
+
+func TestParseInteger(t *testing.T) {
+    upItem := make(map[string]interface{}, 1)
+    tmpParam := meta.InnerParam{
+        ParamName: "IntegerParam",}
+    err := parseInteger(upItem, 0, "testKey", "233", tmpParam)
+    assert.Nil(t, err)
+    assert.Equal(t, 233,  upItem["testKey"])
+    err = parseInteger(upItem, 0, "testKey", "0.25", tmpParam)
+    assert.NotNil(t, err)
+}
+
+func TestParseNumberAndFloat(t *testing.T) {
+    upItem := make(map[string]interface{}, 1)
+    var tmpParam meta.InnerParam
+    err := parseNumberAndFloat(upItem, 0, "testKey", "0.125", tmpParam)
+    assert.Nil(t, err)
+    assert.Equal(t, 0.125,  upItem["testKey"])
+    err = parseNumberAndFloat(upItem, 0, "testKey", "1", tmpParam)
+    assert.Nil(t, err)
+    assert.Equal(t, float64(1), upItem["testKey"])
+}
+
+func TestParseBoolean(t *testing.T) {
+    upItem := make(map[string]interface{}, 1)
+    var tmpParam meta.InnerParam
+    err := parseBoolean(upItem, 0, "testKey", "false", tmpParam)
+    assert.Nil(t, err)
+    assert.Equal(t, false,  upItem["testKey"])
+    err = parseBoolean(upItem, 0, "testKey", "test", tmpParam)
+    assert.NotNil(t, err)
+}
+
+func TestParseArrayLike(t *testing.T) {
+    upItem := make(map[string]interface{}, 2)
+    upItem["testKey"] = []interface{}{"test1", "test2"}
+    var tmpParam meta.InnerParam
+    err := parseArrayLike(upItem, 2, "testKey", "test", tmpParam)
+    assert.Nil(t, err)
+    assert.Equal(t, "test",  upItem["testKey"].([]interface {})[1].(string))
+    err = parseArrayLike(upItem, 1, "testKey", "testValue", tmpParam)
+    assert.Nil(t, err)
+    assert.Equal(t, "testValue",  upItem["testKey"].([]interface {})[0].(string))
 }

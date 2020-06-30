@@ -323,6 +323,18 @@ func TestParseQueryItem(t *testing.T) {
     expect := []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: "query", Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
         ParamType: "array<string>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
+
+    itemsMap = make(map[string]interface{})
+    paramMap["items"] = itemsMap
+    itemsMap["default"] = "unavailable"
+    itemsMap["type"] = "float"
+    itemsMap["minimum"] = float64(0)
+    itemsMap["maximum"] = float64(63)
+    err = parseQueryItem(paramMap, inParam, &outParamsArr)
+    assert.Nil(t, err)
+    expect = []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: "query", Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
+       ParamType: "array<float>", Usage: "this is job_type description"}}
+    assert.Equal(t, expect, outParamsArr)
 }
 
 func TestSetSingleLevelParamValue(t *testing.T) {
