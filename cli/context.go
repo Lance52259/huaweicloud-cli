@@ -10,6 +10,7 @@ import (
     "mime/multipart"
     "net/http"
     "os"
+    "path/filepath"
     "sort"
     "strconv"
     "strings"
@@ -199,6 +200,9 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     for index := 0; index < len(ctx.pathParams); index++ {
         param := ctx.pathParams[index]
         paramKey, paramValue := getParamDetail(param)
+        if strings.EqualFold(ctx.command.service, OBS_SERVER) {
+            paramValue = filepath.Base(paramValue)
+        }
         templateCtx[paramKey] = paramValue
         if strings.EqualFold(paramKey, config.PROJECT_ID_DU){
            project = paramValue
