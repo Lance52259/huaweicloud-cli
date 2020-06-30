@@ -326,13 +326,11 @@ func GetFileDirAndName(paramValue string) (string, string, error) {
             return dir, fileName, err
         }
         return filePathTemp, fileName, nil
-    } else {
-        return dir, fileName, nil
     }
+    return dir, fileName, nil
 }
 
 func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
-    // get content type
     _, paramValue := getParamDetail(cliContext.pathParams[0])
     dir, filename, err := GetFileDirAndName(paramValue)
     if err != nil {
@@ -368,11 +366,10 @@ func obsSaveFile(response *http.Response, cliContext *Context) error {
         fmt.Println(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT, config.Language))
         _, err = fmt.Scanln(&inputStr)
         if err != nil {
-            fmt.Println(err)
             return err
         }
 
-        if inputStr == "Y" || inputStr == "y" {
+        if strings.EqualFold(inputStr, "Y") {
             err = ioutil.WriteFile(dir+string(os.PathSeparator)+objectName, bodyByte, 0600)
             if err != nil {
                 fmt.Println(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
