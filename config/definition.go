@@ -28,6 +28,7 @@ const (
     PROFILE         = "profile"
     // 配置项中的项目id 格式和ak sk等统一  cli中定义的PROJECT_ID为参数中使用的项目ID  key
     PROJECT_ID     = "project-id"
+    PROJECT_ID_DU  = "project_id"
     OPERATION      = "Operation"
     DESCRIPTION    = "Description"
     PARAMS         = "Params"
