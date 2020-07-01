@@ -206,23 +206,3 @@ func TestGetColWides(t *testing.T) {
 	resultMap = getColWides(wideMap, 120)
 	assert.Equal(t, 102, resultMap["CreationDate"])
 }
-
-func TestTableOutput(t *testing.T) {
-	body := " [{\"Name\": \"abt\",\"CreationDate\": \"2020-06-03T08:29:03.202Z\",\"Location\": \"cn-north-7\"},{\"Name\": \"abv\",\"CreationDate\": \"2020-06-16T11:43:36.503Z\",\"Location\": \"cn-north-7\"},{\"Name\": \"aosblueprints-cn-north-7-f5283fc157604ee7b7073a7a346714f7\",\"CreationDate\": \"2019-05-13T06:18:35.720Z\",\"Location\": \"cn-north-7\"}]"
-	format := "table"
-	colum := meta.Column{
-		Name :  "NO.",
-		Align : meta.ALIGN_CENTRE,
-		ColPath : "@index",
-	}
-	outputDef := meta.OutputDefinition {
-		PrettyJson : "",
-		TableFormat : &meta.TablePrintInfo{
-			TablePath:"",
-			Columns:[]meta.Column{colum},
-		},
-	}
-	tableOutput(body, &outputDef, format)
-	assert.Equal(t, 4, len(outputDef.TableFormat.Columns))
-
-}
