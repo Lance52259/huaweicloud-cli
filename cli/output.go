@@ -5,6 +5,7 @@ import (
     "encoding/json"
     "fmt"
     "github.com/aymerick/raymond"
+    "github.com/nsf/termbox-go"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -34,6 +35,8 @@ var paramMap = map[reflect.Kind]string {
     reflect.Uint8 : "%c",
 }
 
+var minColWide int = 3
+
 func getTableFormat(format string) (mode TableMode, outputItems []string) {
 
     mode = TABLE
@@ -58,58 +61,103 @@ func getTableFormat(format string) (mode TableMode, outputItems []string) {
     return
 }
 
+func getStandardTableFrameLines(cols *list.List) (frameLines [5]strings.Builder, frameLineMap map[int]strings.Builder) {
+    var maxCount int
+    for e := cols.Front(); e != nil; {
+        result := alignCellOfTable(e.Value.(*meta.Column).Label, meta.ALIGN_CENTRE, e.Value.(*meta.Column).Width)
+        count := len(strings.Split(result, "\n"))
+        if count > maxCount {
+            maxCount = count
+        }
+        e = e.Next()
+    }
 
-// table frame lines
-//
-// frameLines[0] : "┌─────┬────────────────────────────────────┬────────────────────┬────────────────────────────────┬───────┐"
-//
-// frameLines[1] : "│ Num │                 Id                 │        Name        │           Addresses            │Status │"
-//
-// frameLines[2] : "├─────┼────────────────────────────────────┼────────────────────┼────────────────────────────────┼───────┤"
-//
-// frameLines[3] : "│1    │cc63706a-a5d9-4fd7-b064-1586c4b2bd42│hcloudTest4         │192.168.0.182                   │ACTIVE │"
-//
-// frameLines[4] : "└─────┴────────────────────────────────────┴────────────────────┴────────────────────────────────┴───────┘"
-//
-// frameLines[5] : "├ ─ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┼─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┼─ ─ ─ ─┤"
-func getStandardTableFrameLines(cols *list.List) (frameLines [5]strings.Builder) {
     writeRune(&frameLines[0], '┌')
-    writeRune(&frameLines[1], '│')
     writeRune(&frameLines[2], '├')
     writeRune(&frameLines[3], '└')
     writeRune(&frameLines[4], '├')
 
-    var x = 0
-    for e := cols.Front(); e != nil; {
-        for i := 0; i < e.Value.(*meta.Column).Width; i++ {
-            writeRune(&frameLines[0], '─')
-            writeRune(&frameLines[2], '─')
-            writeRune(&frameLines[3], '─')
-            if x%2 == 0 {
-                writeRune(&frameLines[4], ' ')
-            } else {
-                writeRune(&frameLines[4], '─')
-            }
-            x++
-        }
-        writeString(&frameLines[1], alignCell(e.Value.(*meta.Column).Label, meta.ALIGN_CENTRE, e.Value.(*meta.Column).Width))
-        writeRune(&frameLines[1], '│')
-        e = e.Next()
-        if e == nil {
-            writeRune(&frameLines[0], '┐')
-            writeRune(&frameLines[2], '┤')
-            writeRune(&frameLines[3], '┘')
-            writeRune(&frameLines[4], '┤')
-            x++
-        } else {
-            writeRune(&frameLines[0], '┬')
-            writeRune(&frameLines[2], '┼')
-            writeRune(&frameLines[3], '┴')
-            writeRune(&frameLines[4], '┼')
-            x++
-        }
-    }
+    frameLineMap = make(map[int]strings.Builder)
 
+    for k := 0; k < maxCount; k++ {
+        var x = 0
+        writeRune(&frameLines[1], '│')
+        for e := cols.Front(); e != nil; {
+            if k == maxCount - 1 {
+                for i := 0; i < e.Value.(*meta.Column).Width; i++ {
+                    writeRune(&frameLines[0], '─')
+                    writeRune(&frameLines[2], '─')
+                    writeRune(&frameLines[3], '─')
+                    if x % 2 == 0 {
+                        writeRune(&frameLines[4], ' ')
+                    } else {
+                        writeRune(&frameLines[4], '─')
+                    }
+                    x++
+                }
+            }
+            value := alignCellOfTable(e.Value.(*meta.Column).Label, meta.ALIGN_CENTRE, e.Value.(*meta.Column).Width)
+            strs := strings.Split(value, "\n")
+            if len(strs) > k {
+                writeString(&frameLines[1], alignCellOfTable(strs[k], meta.ALIGN_CENTRE, e.Value.(*meta.Column).Width))
+                writeRune(&frameLines[1], '│')
+            } else {
+                value := strings.Repeat(" ", e.Value.(*meta.Column).Width)
+                writeString(&frameLines[1], value)
+                writeRune(&frameLines[1], '│')
+            }
+            e = e.Next()
+            if k < maxCount - 1 {
+                continue
+            }
+            if e == nil {
+                writeRune(&frameLines[0], '┐')
+                writeRune(&frameLines[2], '┤')
+                writeRune(&frameLines[3], '┘')
+                writeRune(&frameLines[4], '┤')
+                x++
+            } else {
+                writeRune(&frameLines[0], '┬')
+                writeRune(&frameLines[2], '┼')
+                writeRune(&frameLines[3], '┴')
+                writeRune(&frameLines[4], '┼')
+                x++
+            }
+        }
+		frameLineMap[k] = frameLines[1]
+		frameLines[1].Reset()
+    }
+    return
+}
+
+func alignCellOfTable(s string, mode meta.AlignMode, width int) (result string) {
+    if width < minColWide {
+        width = minColWide
+    }
+    valueLen := len(s)
+    switch {
+    case width > valueLen:
+        padding := getPadding(mode, width, valueLen)
+        result = duplicate(' ', padding) + s + duplicate(' ', width-valueLen-padding)
+    case width == valueLen:
+        result = s
+    case width < valueLen:
+        strs := splitValue(s, width)
+        result = strings.Join(strs, "\n")
+    }
+    result += duplicate(' ', util.GetChineseWordCount(result))
+    return
+}
+
+func getPadding(mode meta.AlignMode, width int, valueLen int) (padding int) {
+    switch mode {
+    case meta.ALIGN_LEFT:
+        padding = 0
+    case meta.ALIGN_CENTRE:
+        padding = (width - valueLen) / 2
+    default:
+        padding = width - valueLen
+    }
     return
 }
 
@@ -129,9 +177,11 @@ func getTableExtFrameLines(cols *list.List) (frameLines [5]strings.Builder) {
 func doPrintStandardTable(cols *list.List, values *list.List) {
 
     // print table frame
-    frameLines := getStandardTableFrameLines(cols)
+    frameLines, frameLine := getStandardTableFrameLines(cols)
     fmt.Println(frameLines[0].String())
-    fmt.Println(frameLines[1].String())
+    for _, v := range frameLine {
+        fmt.Println(v .String())
+    }
     fmt.Println(frameLines[2].String())
 
     // print table cols values
@@ -141,24 +191,44 @@ func doPrintStandardTable(cols *list.List, values *list.List) {
         if !ok {
             continue
         }
+        var ins int = 1
+        for _, v := range row {
+            count := strings.Count(v,"\n") + 1
+            if ins < count {
+                ins = count
+            }
+        }
         ss := frameLines[4].String()
         frameLines[1].Reset()
         frameLines[2].Reset()
         writeRune(&frameLines[1], '│')
-        i := 0
-        for e := cols.Front(); e != nil; {
-            writeString(&frameLines[1], alignCell(row[i], e.Value.(*meta.Column).Align, e.Value.(*meta.Column).Width))
-            writeRune(&frameLines[1], '│')
-            writeString(&frameLines[2], row[i])
-            e = e.Next()
-            if e != nil {
-                writeRune(&frameLines[2], ',')
+        for k := 0; k < ins; k++ {
+            i := 0
+            for e := cols.Front(); e != nil; {
+                strs := strings.Split(row[i], "\n")
+                if len(strs) > k {
+                    writeString(&frameLines[1], alignCell(strs[k], e.Value.(*meta.Column).Align, e.Value.(*meta.Column).Width))
+                    writeRune(&frameLines[1], '│')
+                    writeString(&frameLines[2], strs[k])
+                } else {
+                    value := strings.Repeat(" ", e.Value.(*meta.Column).Width)
+                    writeString(&frameLines[1], value)
+                    writeRune(&frameLines[1], '│')
+                    writeString(&frameLines[2], value)
+                }
+                e = e.Next()
+                if e != nil {
+                    writeRune(&frameLines[2], ',')
+                }
+
+                i++
             }
-            i++
+
+            fmt.Println(frameLines[1].String())
+            frameLines[1].Reset()
+            frameLines[2].Reset()
+            writeRune(&frameLines[1], '│')
         }
-
-        fmt.Println(frameLines[1].String())
-
         value = value.Next()
         if value != nil {
             fmt.Println(ss)
@@ -254,43 +324,98 @@ func typeJudgment(str interface{}) (row string) {
     return row
 }
 
-func getRowLineValue(value interface{}, index, columnNum int, cols *list.List) []string {
-    row := make([]string, columnNum)
-    var lineLen int
+func getWideMap(value interface{}, index int, cols *list.List, wideMap map[string]int) {
     col := cols.Front()
     i := 0
+    var lineLen int
     for ; col != nil; {
-
         cur, ok := col.Value.(*meta.Column)
         if !ok {
             continue
         }
-
-        row[i] = getRowValue(cur.ColPath, index, value)
-        l := len(row[i])
+        row := getRowValue(cur.ColPath, index, value)
+        l := len(row)
         if l > cur.Width {
             cur.Width = l
         }
+        if _, ok := wideMap[cur.Name]; ok {
+            if  wideMap[cur.Name] < cur.Width{
+                wideMap[cur.Name] = cur.Width
+                lineLen += cur.Width
+            }
+        }else {
+            wideMap[cur.Name] = cur.Width
+            lineLen += cur.Width
+        }
 
+        col = col.Next()
+        i++
+    }
+    if lineLen > 0 {
+        wideMap ["lineLen"] += lineLen
+    }
+}
+
+func getRowLineValue(value interface{}, index, columnNum int, cols *list.List, wideMap map[string]int) []string {
+    row := make([]string, columnNum)
+    col := cols.Front()
+    k := 0
+    for ; col != nil; {
+        cur, ok := col.Value.(*meta.Column)
+        if !ok {
+            continue
+        }
+        row[k] = getRowValue(cur.ColPath, index, value)
+
+        cur.Width = wideMap[cur.Name]
         if cur.Width > cur.Max && cur.Max > 0 {
             cur.Width = cur.Max
         }
-
-        lineLen += cur.Width
+        length := len(row[k])
+        if cur.Width < length {
+            strs := splitValue(row[k], cur.Width)
+            row[k] = strings.Join(strs, "\n")
+        }
         col = col.Next()
-        i++
+        k++
     }
 
     return row
 }
 
+func splitValue(value string, averageWide int) (strs []string){
+    for{
+        if len(value) <= averageWide {
+            strs = append(strs, value)
+            break
+        }
+        if len(value) > averageWide {
+            strs = append(strs, value[ : averageWide])
+            value = value[averageWide : ]
+        }
+    }
+    return
+}
+
 func getColValues(cols *list.List, outputCtx string, tablePath string) (values *list.List) {
 
     columnNum := cols.Len()
+    if columnNum + 1 + columnNum * minColWide > 120 {
+        fmt.Println(util.GetMessage(util.MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR, config.Language))
+        return
+    }
+
+    if err := termbox.Init(); err != nil {
+        panic(err)
+    }
+    termboxWide, _ := termbox.Size()
+    termbox.Close()
+
     values = list.New()
     pathSlice := strings.Split(tablePath, ",")
     for i, v := range pathSlice {
         var colValues interface{}
+
         err := json.Unmarshal([]byte(outputCtx), &colValues)
         if err != nil {
             fmt.Println(util.GetMessage(util.MSG_OUTPUT_UNKNOW_ERROR, config.Language))
@@ -303,9 +428,13 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
             values = nil
             break
         }
+
         colValueKind := reflect.TypeOf(colValues).Kind()
         if colValueKind != reflect.Slice && colValueKind != reflect.Array {
-            row := getRowLineValue(colValues, 1 + i, columnNum, cols)
+            wideMap := make(map[string]int)
+            getWideMap(colValues, 1 + i, cols, wideMap)
+            resultMap := getColWides(wideMap, termboxWide)
+            row := getRowLineValue(colValues, 1 + i, columnNum, cols, resultMap)
             values.PushBack(row)
         } else {
             if i > 0 {
@@ -313,14 +442,57 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
                 break
             }
             count := reflect.ValueOf(colValues).Len()
+            wideMap := make(map[string]int)
             for index := 0; index < count; index++ {
                 colValue := reflect.ValueOf(colValues).Index(index)
-                row := getRowLineValue(colValue.Interface(), index + 1, columnNum, cols)
+                getWideMap(colValue.Interface(), index + 1, cols, wideMap)
+            }
+            resultMap := getColWides(wideMap, termboxWide)
+            for index := 0; index < count; index++ {
+                colValue := reflect.ValueOf(colValues).Index(index)
+                row := getRowLineValue(colValue.Interface(), index+1, columnNum, cols, resultMap)
                 values.PushBack(row)
             }
         }
     }
     return
+}
+
+func getColWides(wideMap map[string]int, termboxWide int)(resultMap map[string]int){
+	lineLen := wideMap["lineLen"]
+    delete(wideMap, "lineLen")
+    if lineLen + len(wideMap) + 1 <= termboxWide {
+        resultMap = wideMap
+        return
+    }
+    resultMap = make(map[string]int)
+    getWides(wideMap, termboxWide, resultMap)
+    return
+}
+
+func getWides(wideMap map[string]int, totalWide int, resultMap map[string]int) {
+    if len(wideMap) <= 0 {
+        return
+    }
+    var lens int
+    avg := (totalWide - lens - len(wideMap) - 1)/ len(wideMap)
+    var flag bool = true
+    for j, k := range wideMap {
+        if k <= avg {
+            resultMap[j] = k
+            lens += k
+            delete(wideMap, j)
+            flag = false
+        }
+    }
+    if flag {
+        for j := range wideMap {
+             resultMap[j] = avg
+        }
+        return
+    }
+    totalWide = totalWide - lens - len(resultMap) - 1
+    getWides(wideMap, totalWide, resultMap)
 }
 
 /*

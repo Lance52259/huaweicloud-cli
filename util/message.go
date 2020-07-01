@@ -140,6 +140,7 @@ const (
     MSG_DOWNLOAD_FILE_STATEMENT                    = "DOWNLOAD_FILE_STATEMENT"
     MSG_GET_CURRENT_FILE_PATH_ERROR                = "GET_CURRENT_FILE_PATH_ERROR"
     MSG_FILE_CANNOT_FIND_ERROR                     = "FILE_CANNOT_FIND_ERROR"
+    MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR          = "TOO_MANY_COLUMNS_TO_DISPLAY_ERROR"
 )
 
 func init() {
@@ -227,6 +228,8 @@ func paramInit() {
     dict[MSG_NO_API_VERSION_ERROR+LANG_EN_SUFFIX] = "Service is multi-version, Please specify the interface version number！"
     dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_CN_SUFFIX] = "不是数组或切片，无法规整的表格化打印"
     dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_EN_SUFFIX] = "Not array or slice, Can not be printed in a regular form"
+    dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_CN_SUFFIX] = "列数太多无法展示"
+    dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_EN_SUFFIX] = "Too many columns to display"
 }
 
 func updateInit() {

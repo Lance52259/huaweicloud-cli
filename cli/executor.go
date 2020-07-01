@@ -128,7 +128,7 @@ func isHelpParam(input string) bool {
 }
 
 func isNoValueParam(input string) bool {
-    return isHelpParam(input) || strings.EqualFold("--debug", input)
+    return isHelpParam(input) || strings.EqualFold("--debug", input) || strings.HasPrefix(strings.ToLower(input), "--output-num=")
 }
 
 func isAuthParam(input string) bool {
@@ -469,6 +469,7 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
     }
     columns[0] = numColum
     var tablePath string
+    var numFlag bool
     for _, val := range cliContext.inputParams {
         if strings.HasPrefix(strings.ToLower(val), "--output-cols=") {
             str := val[strings.Index(val,"=") + 1 :]
@@ -484,7 +485,13 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
         if strings.HasPrefix(strings.ToLower(val),"--output-rows=") {
             tablePath = val[strings.Index(val,"=") + 1 :]
         }
+		if strings.EqualFold(val, "--output-num=false") {
+			numFlag = true
+		}
     }
+    if numFlag {
+		columns = columns[1:]
+	}
     tablePrintInfo := meta.TablePrintInfo {
         TablePath : tablePath,
         Columns : columns,
