@@ -277,7 +277,7 @@ func TestCheckConfigureParam(t *testing.T) {
     assert.NotNil(t, err)
 
     operation = "list"
-    paramMap["output"] = "json"
+    paramMap["output-rows"] = "profiles"
     delete(paramMap, "region")
     delete(paramMap, "profile")
     err = CheckConfigureParam(paramMap, operation)

@@ -2,18 +2,20 @@ package config
 
 import (
     "bufio"
+    "bytes"
     "encoding/json"
     "fmt"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io/ioutil"
+    "log"
     "os"
     "strings"
 )
 
 type Configuration struct {
     CryptKey       string    `json:"cryptKey,omitempty"`
-    Crypter        string    `json:"crypter"`
+    Crypter        string    `json:"crypter,omitempty"`
     Language       string    `json:"language"`
     CurrentProfile string    `json:"current"`
     Profiles       []Profile `json:"profiles"`
@@ -846,12 +848,41 @@ func Show(paramMap map[string]string) {
         return
     }
 
-    if paramMap[PROFILE] == NullString {
+    profileName := paramMap[PROFILE]
+
+    if profileName == NullString {
         fmt.Println(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, PROFILE))
         return
     }
 
-    configuration.showProfile(paramMap[PROFILE], paramMap[OUTPUT])
+    profile, ok := configuration.getProfile(profileName)
+    if !ok {
+        fmt.Println(util.GetMessage1(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, profileName))
+        return
+    }
+
+    jsonStr, err := json.Marshal(profile)
+    if err != nil {
+        fmt.Println(util.GetMessage1(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, profileName))
+        return
+    }
+    var str bytes.Buffer
+    _ = json.Indent(&str, []byte(jsonStr), "", "    ")
+    body := str.String()
+
+    flag := true
+    for k, _ := range paramMap {
+        if strings.EqualFold(k, OUTPUT_COLS) || strings.EqualFold(k, OUTPUT_ROWS) {
+            flag = false
+            break
+        }
+    }
+    if flag {
+        fmt.Println(body)
+        return
+    }
+    // 表格化打印
+    configTableOutPut(paramMap, body)
 }
 
 func List(paramMap map[string]string) {
@@ -861,7 +892,71 @@ func List(paramMap map[string]string) {
         return
     }
 
-    configuration.listProfiles(paramMap[OUTPUT])
+    configuration.Crypter = NullString
+    jsonStr, err := json.Marshal(configuration)
+    if err != nil {
+        log.Fatal(err)
+    }
+    var str bytes.Buffer
+    _ = json.Indent(&str, []byte(jsonStr), "", "    ")
+    body := str.String()
+
+    flag := true
+    for k, _ := range paramMap {
+        if strings.EqualFold(k, OUTPUT_COLS) || strings.EqualFold(k, OUTPUT_ROWS) {
+            flag = false
+            break
+        }
+    }
+    if flag {
+        fmt.Println(body)
+        return
+    }
+    // 表格化打印
+    configTableOutPut(paramMap, body)
+
+}
+
+func configTableOutPut(paramMap map[string]string, body string) {
+    var rows string
+    var cols string
+    for k, v := range paramMap {
+        if strings.EqualFold(k, OUTPUT_ROWS) {
+            rows = v
+        } else if strings.EqualFold(k, OUTPUT_COLS) {
+            cols = v
+        }
+    }
+    format := "table"
+    columns := make([]util.Column, 1)
+    numColum := util.Column{
+        Name:    "NO.",
+        ColPath: "@index",
+        Align:   util.ALIGN_CENTRE,
+    }
+    columns[0] = numColum
+    if cols != NullString {
+        varStr := strings.Split(cols, Comma)
+        for _, v := range varStr {
+            column := util.Column{
+                Name:  v,
+                Align: util.ALIGN_CENTRE,
+            }
+            columns = append(columns, column)
+        }
+    }
+
+    tablePrintInfo := util.TablePrintInfo{
+        TablePath: rows,
+        Columns:   columns,
+    }
+    tablePrintInfo.Columns = columns
+    output := &util.OutputDefinition{
+        PrettyJson:  "",
+        TableFormat: &tablePrintInfo,
+    }
+
+    util.TableOutput(body, output, format)
 }
 
 func Delete(paramMap map[string]string) {
@@ -948,7 +1043,7 @@ func configureListHelp() {
     fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP, Language))
     fmt.Println()
     fmt.Println(USAGE + ":")
-    fmt.Println(SpaceStr + "hcloud configure list [--output={table|json}]")
+    fmt.Println(SpaceStr + "hcloud configure list [--output-rows=profiles]")
     fmt.Println()
 
     fourSpace := SpaceStr + SpaceStr
@@ -963,7 +1058,7 @@ func configureShowHelp() {
     fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP, Language))
     fmt.Println()
     fmt.Println(USAGE + ":")
-    fmt.Println(SpaceStr + "hcloud configure show --profile=profileName [--output={table|json}]")
+    fmt.Println(SpaceStr + "hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]")
     fmt.Println()
 
     fourSpace := SpaceStr + SpaceStr
