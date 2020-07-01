@@ -371,7 +371,6 @@ func getWideMap(value interface{}, index int, cols *list.List, wideMap map[strin
     if lineLen > 0 {
         wideMap ["lineLen"] += lineLen
     }
-    return
 }
 
 func getRowLineValue(value interface{}, index, columnNum int, cols *list.List, wideMap map[string]int) []string {
@@ -504,7 +503,7 @@ func getWides(wideMap map[string]int, totalWide int, resultMap map[string]int) {
         }
     }
     if flag {
-        for j, _ := range wideMap {
+        for j := range wideMap {
              resultMap[j] = avg
         }
         return
