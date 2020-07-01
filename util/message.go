@@ -155,6 +155,7 @@ const (
 
 func init() {
     paramInit()
+    outPutParamInit()
     updateInit()
     configInit()
     metaInit()
@@ -240,6 +241,9 @@ func paramInit() {
     dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_EN_SUFFIX] = "Not array or slice, Can not be printed in a regular form"
     dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_CN_SUFFIX] = "列数太多无法展示"
     dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_EN_SUFFIX] = "Too many columns to display"
+}
+
+func outPutParamInit() {
     dict[MSG_OUTPUT_COLS_PARAM_ERROR+LANG_CN_SUFFIX] = "--output-cols 中参数: %s ,输入错误"
     dict[MSG_OUTPUT_COLS_PARAM_ERROR+LANG_EN_SUFFIX] = "--output-cols parameter: %s, input error"
     dict[MSG_OUTPUT_ROWS_PARAM_ERROR+LANG_CN_SUFFIX] = "--output-rows 中参数: %s ,输入错误"
