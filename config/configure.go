@@ -8,7 +8,6 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io/ioutil"
-    "log"
     "os"
     "strings"
 )
@@ -71,38 +70,6 @@ func (conf *Configuration) deleteProfile(profileName string) {
     }
 
     conf.Profiles = append(conf.Profiles[:profileIdx], conf.Profiles[profileIdx+1:]...)
-}
-
-func (conf *Configuration) listProfiles(mode string) {
-
-    fmt.Println("language       : ", conf.Language)
-    fmt.Println("currentProfile : ", conf.CurrentProfile)
-    for index := 0; index < len(conf.Profiles); index++ {
-        profile := conf.Profiles[index]
-        fmt.Println("----------------------------------------------------------")
-        if mode == "json" {
-            profile.ShowJson()
-        } else {
-            profile.ShowTable()
-        }
-        if (len(conf.Profiles) - 1) == index {
-            fmt.Println("----------------------------------------------------------")
-        }
-    }
-}
-
-func (conf *Configuration) showProfile(profileName, mode string) {
-    profile, ok := conf.getProfile(profileName)
-    if !ok {
-        fmt.Println(util.GetMessage1(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, profileName))
-        return
-    }
-
-    if mode == "json" {
-        profile.ShowJson()
-    } else {
-        profile.ShowTable()
-    }
 }
 
 func (conf *Configuration) isEmpty() bool {
@@ -867,11 +834,15 @@ func Show(paramMap map[string]string) {
         return
     }
     var str bytes.Buffer
-    _ = json.Indent(&str, []byte(jsonStr), "", "    ")
+    err = json.Indent(&str, []byte(jsonStr), "", "    ")
+    if err != nil {
+        fmt.Println(util.GetMessage(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language))
+        return
+    }
     body := str.String()
 
     flag := true
-    for k, _ := range paramMap {
+    for k := range paramMap {
         if strings.EqualFold(k, OUTPUT_COLS) || strings.EqualFold(k, OUTPUT_ROWS) {
             flag = false
             break
@@ -885,24 +856,35 @@ func Show(paramMap map[string]string) {
     configTableOutPut(paramMap, body)
 }
 
+func getJsonByte(config Configuration) ([]byte, error) {
+    jsonByte, err := json.Marshal(config) // 转换成JSON返回的是byte[]
+    if err != nil {
+        return nil, err
+    }
+    return jsonByte, nil
+}
+
 func List(paramMap map[string]string) {
     configuration, err := getConfiguration()
     if err != nil {
         fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
         return
     }
-
     configuration.Crypter = NullString
-    jsonStr, err := json.Marshal(configuration)
+    jsonStr, err := getJsonByte(configuration)
     if err != nil {
-        log.Fatal(err)
+        fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
     }
     var str bytes.Buffer
-    _ = json.Indent(&str, []byte(jsonStr), "", "    ")
+    err = json.Indent(&str, []byte(jsonStr), "", "    ")
+    if err != nil {
+        fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
+        return
+    }
     body := str.String()
 
     flag := true
-    for k, _ := range paramMap {
+    for k := range paramMap {
         if strings.EqualFold(k, OUTPUT_COLS) || strings.EqualFold(k, OUTPUT_ROWS) {
             flag = false
             break

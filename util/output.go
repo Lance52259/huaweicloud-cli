@@ -1,6 +1,7 @@
 package util
 
 import (
+    "bytes"
     "container/list"
     "encoding/json"
     "fmt"
@@ -204,7 +205,7 @@ func doPrintStandardTable(cols *list.List, values *list.List) {
             for e := cols.Front(); e != nil; {
                 strs := strings.Split(row[i], "\n")
                 if len(strs) > k {
-                    writeString(&frameLines[1], alignCell(strs[k], e.Value.(*Column).Align, e.Value.(*Column).Width))
+                    writeString(&frameLines[1], alignCellOfTable(strs[k], e.Value.(*Column).Align, e.Value.(*Column).Width))
                     writeRune(&frameLines[1], '│')
                     writeString(&frameLines[2], strs[k])
                 } else {
@@ -357,7 +358,10 @@ func getWideMap(value interface{}, index int, cols *list.List, wideMap map[strin
             continue
         }
 
-        row, _ := getRowValue(cur.ColPath, index, value)
+        row, err := getRowValue(cur.ColPath, index, value)
+        if err != nil {
+            CLIDebug(fmt.Sprintf("util.getWideMape failed:%v", err))
+        }
         l := len(row)
         if l > cur.Width {
             cur.Width = l
@@ -403,6 +407,8 @@ func getRowLineValue(value interface{}, index, columnNum int, cols *list.List, w
         length := len(row[k])
         if cur.Width < length {
             strs := splitValue(row[k], cur.Width)
+            lastStr := strs[len(strs)-1]
+            strs[len(strs)-1] = lastStr + strings.Repeat(" ", cur.Width-len(lastStr))
             row[k] = strings.Join(strs, "\n")
         }
         col = col.Next()
@@ -445,7 +451,9 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
     for i, v := range pathSlice {
         var colValues interface{}
 
-        err := json.Unmarshal([]byte(outputCtx), &colValues)
+        decoder := json.NewDecoder(bytes.NewBufferString(outputCtx))
+        decoder.UseNumber()
+        err := decoder.Decode(&colValues)
         if err != nil {
             fmt.Println(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
             return
