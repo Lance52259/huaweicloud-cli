@@ -61,21 +61,6 @@ func getTableFormat(format string) (mode TableMode, outputItems []string) {
     return
 }
 
-
-// table frame lines
-//
-// frameLines[0] : "┌─────┬────────────────────────────────────┬────────────────────┬────────────────────────────────┬───────┐"
-//
-// frameLines[1] : "│ Num │                 Id                 │        Name        │           Addresses            │Status │"
-//
-// frameLines[2] : "├─────┼────────────────────────────────────┼────────────────────┼────────────────────────────────┼───────┤"
-//
-// frameLines[3] : "│1    │cc63706a-a5d9-4fd7-b064-1586c4b2bd42│hcloudTest4         │192.168.0.182                   │ACTIVE │"
-//
-// frameLines[4] : "└─────┴────────────────────────────────────┴────────────────────┴────────────────────────────────┴───────┘"
-//
-// frameLines[5] : "├ ─ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┼─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┼─ ─ ─ ─┤"
-
 func getStandardTableFrameLines(cols *list.List) (frameLines [5]strings.Builder, frameLineMap map[int]strings.Builder) {
     var maxCount int
     for e := cols.Front(); e != nil; {
@@ -170,8 +155,6 @@ func getPadding(mode meta.AlignMode, width int, valueLen int) (padding int) {
         padding = 0
     case meta.ALIGN_CENTRE:
         padding = (width - valueLen) / 2
-    case meta.ALIGN_RIGHT:
-        fallthrough
     default:
         padding = width - valueLen
     }
