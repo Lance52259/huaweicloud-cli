@@ -12,12 +12,14 @@ const (
     NullString      = ""
     ACCESS_KEY      = "access-key"
     SECRET_KEY      = "secret-key"
+    DOMAIN_ID       = "domain-id"
     REGION          = "region"
     OUTPUT          = "output"
     OUTPUT_ROWS     = "output-rows"
     OUTPUT_COLS     = "output-cols"
     LANG            = "lang"
     X_AUTH_TOKEN    = "X-Auth-Token"
+    X_DOMAIN_ID     = "X-Domain-Id"
     X_SUBJECT_TOKEN = "X-Subject-Token"
     MODE            = "mode"
     INIT            = "init"
@@ -28,7 +30,6 @@ const (
     PROFILE         = "profile"
     // 配置项中的项目id 格式和ak sk等统一  cli中定义的PROJECT_ID为参数中使用的项目ID  key
     PROJECT_ID     = "project-id"
-    PROJECT_ID_DU  = "project_id"
     OPERATION      = "Operation"
     DESCRIPTION    = "Description"
     PARAMS         = "Params"
@@ -72,9 +73,10 @@ var (
     CurrentProfile       = Profile{}
     Language             = LANG_CN
     APIVersion           = ""
+    IsGlobalService      = false
     ConfigureCmd         = []string{INIT, SET, LIST, SHOW, DELETE}
-    configureInitParam   = []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION}
-    configureSetParam    = []string{PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, MODE, SECURITY_TOKEN, X_AUTH_TOKEN, LANG}
+    configureInitParam   = []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, DOMAIN_ID}
+    configureSetParam    = []string{PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, MODE, SECURITY_TOKEN, X_AUTH_TOKEN, LANG, DOMAIN_ID}
     configureShowParam   = []string{PROFILE, OUTPUT_ROWS, OUTPUT_COLS}
     configureListParam   = []string{OUTPUT_ROWS, OUTPUT_COLS}
     configureDeleteParam = []string{PROFILE}
@@ -130,5 +132,14 @@ var (
         SHOW:   configureShowParam,
         DELETE: configureDeleteParam,
         LIST:   configureListParam,
+    }
+
+    AKSKConfigureParams = map[string]func(profile Profile) string{
+        ACCESS_KEY: getAndPrintAccessKey,
+        SECRET_KEY: getAndPrintSecretKey,
+        PROJECT_ID: getAndPrintProject,
+        REGION:     getAndPrintRegion,
+        OUTPUT:     getAndPrintOutput,
+        DOMAIN_ID:  getAndPrintDomainId,
     }
 )

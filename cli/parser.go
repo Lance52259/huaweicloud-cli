@@ -191,7 +191,7 @@ func getOperationsFromRemote(service string) (map[string][]string, error) {
 
         response, err := sendRequest(request)
         if err != nil {
-            if config.ApiListUrl == config.ApiExplorerDomain+"/v2/apis" {
+            if config.ApiListUrl == config.ApiExplorerDomain + "/v2/apis" {
                 config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
                 continue
             }
@@ -201,7 +201,7 @@ func getOperationsFromRemote(service string) (map[string][]string, error) {
 
         apiCount, err := serviceApis.parseOperations(response)
         if err != nil {
-            if config.ApiListUrl == config.ApiExplorerDomain+"/v2/apis" {
+            if config.ApiListUrl == config.ApiExplorerDomain + "/v2/apis" {
                 config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
                 continue
             }
@@ -217,21 +217,25 @@ func getOperationsFromRemote(service string) (map[string][]string, error) {
     return serviceApis, nil
 }
 
-func parseServices(resultMap map[string]interface{}, services []string) []string {
+func parseServices(resultMap map[string]interface{}, services, globalServices []string) ([]string, []string) {
     serviceArr, ok := resultMap["products"].([]interface{})
     if !ok {
-        return nil
+        return nil, nil
     }
 
     for index := 0; index < len(serviceArr); index++ {
         if serviceMap, ok := serviceArr[index].(map[string]interface{}); ok {
             if serviceName, isExist := serviceMap["productshort"].(string); isExist {
                 services = append(services, serviceName)
+                // 全球服务添加到 globalServices 中
+                if isGlobal, ok1 := serviceMap["is_global"].(bool); ok1 && isGlobal {
+                    globalServices = append(globalServices, serviceName)
+                }
             }
         }
     }
 
-    return services
+    return services, globalServices
 }
 
 func replaceReference(refValue interface{}) {

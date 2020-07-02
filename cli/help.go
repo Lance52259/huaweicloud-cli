@@ -64,7 +64,7 @@ func optionHelp() {
 
 func serviceSupport() {
     fmt.Println(util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP, config.Language))
-    services, _, err := getAllService()
+    services, _, _, err := getAllService()
     if err != nil {
         fmt.Println()
         fmt.Println(err)
@@ -245,17 +245,18 @@ func MetaCmdHelp() {
     }
 }
 
-func writeLocalCache(fileName string, fcType meta.CacheType, items interface{}) {
+func writeLocalCache(fileName string, fcType meta.CacheType, items interface{}, globalService []string) {
     newCache := meta.NewFileCache(fcType, fileName)
     operationList := meta.ItemList{}
     operationList.UpdateTime = time.Now().Unix()
     if item, ok := items.(map[string][]string); ok {
         operationList.ApiList = item
+        operationList.IsMultiple = IsMultipleService
     }
     if item, ok := items.([]string); ok {
         operationList.Items = item
+        operationList.GlobalServer = globalService
     }
-    operationList.IsMultiple = IsMultipleService
     newCache.SetCacheData(&operationList)
     _ = newCache.UpdateTime()
 }
@@ -278,7 +279,7 @@ func getServiceOperations(service string) (map[string][]string, bool, error) {
     if err == nil {
         servicePath := meta.GetServicePath(service)
         util.MakeDirIfNotExist(servicePath)
-        writeLocalCache(fileName, meta.FC_HELP, remoteOperations)
+        writeLocalCache(fileName, meta.FC_HELP, remoteOperations, nil)
         return remoteOperations, isLocalCache, nil
     }
 
@@ -295,73 +296,80 @@ func getServiceOperations(service string) (map[string][]string, bool, error) {
     return nil, isLocalCache, err
 }
 
-func getServicesFromRemote() ([]string, error) {
+func getServicesFromRemote() ([]string, []string, error) {
     util.CLIDebug(fmt.Sprintf("ServicesUrl=%v", config.ServicesUrl))
     request, err := http.NewRequest("GET", config.ServicesUrl, bytes.NewBuffer([]byte("")))
     if err != nil {
-        return nil, err
+        return nil, nil, err
     }
 
     response, err := sendRequest(request)
     if err != nil {
-        if config.ServicesUrl == config.ApiExplorerDomain+"/v2/products?online_cli=1" {
+        if config.ServicesUrl == config.ApiExplorerDomain + "/v2/products?online_cli=1" {
             config.ServicesUrl = config.ApiExplorerBackup + "/v2/products?online_cli=1"
             return getServicesFromRemote()
         }
         config.ServicesUrl = config.ApiExplorerDomain + "/v2/products?online_cli=1"
         util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
-        return nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language), util.GetMessage1(util.MSG_ONLINE_HELP_TIP, config.Language, config.SupportUrl))
+        return nil, nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language), util.GetMessage1(util.MSG_ONLINE_HELP_TIP, config.Language, config.SupportUrl))
     }
 
     var services []string
+    var globalServices []string
     var dataArr []interface{}
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.ServicesUrl == config.ApiExplorerDomain+"/v2/products?online_cli=1" {
+        if config.ServicesUrl == config.ApiExplorerDomain + "/v2/products?online_cli=1" {
             config.ServicesUrl = config.ApiExplorerBackup + "/v2/products?online_cli=1"
             return getServicesFromRemote()
         }
         config.ServicesUrl = config.ApiExplorerDomain + "/v2/products?online_cli=1"
-        return nil, err
+        return nil, nil, err
     }
 
     err = util.ConvertStrToMap(string(bodyByte), &dataArr)
     if err != nil {
-        return nil, err
+        return nil, nil, err
     }
 
     for i := 0; i < len(dataArr); i++ {
         if resultMap, ok := dataArr[i].(map[string]interface{}); ok {
-            services = parseServices(resultMap, services)
+            services, globalServices = parseServices(resultMap, services, globalServices)
         }
     }
 
-    return services, nil
+    return services, globalServices, nil
 }
 
-func getAllService() ([]string, bool, error) {
+func getAllService() ([]string, []string, bool, error) {
     isLocalCache := false
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
 
     fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
     if err == nil && !fileCache.IsExpired() {
-        isLocalCache = true
-        return fileCache.Data.(*meta.ItemList).Items, isLocalCache, nil
+        item, ok := fileCache.Data.(*meta.ItemList)
+        if ok && item.GlobalServer != nil {
+            isLocalCache = true
+            return item.Items, item.GlobalServer, isLocalCache, nil
+        }
     }
 
-    remoteServices, err := getServicesFromRemote()
+    remoteServices, globalService, err := getServicesFromRemote()
     if err == nil {
-        writeLocalCache(fileName, meta.FC_HELP, remoteServices)
-        return remoteServices, isLocalCache, nil
+        writeLocalCache(fileName, meta.FC_HELP, remoteServices, globalService)
+        return remoteServices, globalService, isLocalCache, nil
     }
 
     if fileCache != nil && fileCache.IsExpired() {
         _ = fileCache.UpdateTime()
         isLocalCache = true
-        return fileCache.Data.(*meta.ItemList).Items, isLocalCache, nil
+        item, ok := fileCache.Data.(*meta.ItemList)
+        if ok && item.GlobalServer != nil {
+            return item.Items, item.GlobalServer, isLocalCache, nil
+        }
     }
 
-    return nil, isLocalCache, err
+    return nil, nil, isLocalCache, err
 }
 
 func isOpenApiV3(resultMap map[string]interface{}) bool {
@@ -410,7 +418,7 @@ func getApiDetailFromRemote(service string, operation []string) (*meta.ApiDefini
     request.Header.Add("X-language", setFormatLang(config.Language))
     response, err := sendRequest(request)
     if err != nil {
-        if config.ApiUrl == config.ApiExplorerDomain+"/v3/apis/detail" {
+        if config.ApiUrl == config.ApiExplorerDomain + "/v3/apis/detail" {
             config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
             return getApiDetailFromRemote(service, operation)
         }
@@ -420,7 +428,7 @@ func getApiDetailFromRemote(service string, operation []string) (*meta.ApiDefini
 
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.ApiUrl == config.ApiExplorerDomain+"/v3/apis/detail" {
+        if config.ApiUrl == config.ApiExplorerDomain + "/v3/apis/detail" {
             config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
             return getApiDetailFromRemote(service, operation)
         }

@@ -435,24 +435,25 @@ func getAndPrintOutput(profile Profile) string {
     return output
 }
 
+func getAndPrintDomainId(profile Profile) string {
+    var domainId string
+
+    if profile.DomainId != NullString {
+        domainId = profile.DomainId
+    }
+    fmt.Printf("Default Domain Id[%s]: ", domainId)
+
+    return domainId
+}
+
 func getAndPrintDefaultValue(profile Profile, key string) string {
     var value string
-
-    switch key {
-    case ACCESS_KEY:
-        value = getAndPrintAccessKey(profile)
-    case SECRET_KEY:
-        value = getAndPrintSecretKey(profile)
-    case PROJECT_ID:
-        value = getAndPrintProject(profile)
-    case REGION:
-        value = getAndPrintRegion(profile)
-    case OUTPUT:
-        value = getAndPrintOutput(profile)
-    default:
-        return ""
+    for keyTemp, valueFunc := range AKSKConfigureParams {
+        if strings.EqualFold(key, keyTemp) {
+            value = valueFunc(profile)
+            break
+        }
     }
-
     return value
 }
 
@@ -668,6 +669,13 @@ func setValue(paramMap map[string]string, profile *Profile) error {
         profile.SetProjectId(paramMap[PROJECT_ID])
     }
 
+    if paramMap[DOMAIN_ID] != NullString {
+        if profile.AuthMode != meta.AKSK {
+            return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_NOT_AKSK_DOMAINId_ERROR, Language, string(profile.AuthMode)))
+        }
+        profile.SetDomainId(paramMap[DOMAIN_ID])
+    }
+
     if paramMap[SECURITY_TOKEN] != NullString {
         profile.setEncryptSecurityToken(paramMap[SECURITY_TOKEN])
     }
@@ -676,7 +684,7 @@ func setValue(paramMap map[string]string, profile *Profile) error {
 }
 
 func hasModifiedParam(paramMap map[string]string) bool {
-    param := []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN, LANG}
+    param := []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN, LANG, DOMAIN_ID}
     for index := 0; index < len(param); index++ {
         key := param[index]
         if len(paramMap[key]) != 0 {

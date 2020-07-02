@@ -40,7 +40,7 @@ func AutoCompletion(Complete *Complete) {
             }
         } else {
             // get all service name
-            serviceList, _, err := getAllService()
+            serviceList, _, _, err := getAllService()
             if err != nil {
                 return
             }
