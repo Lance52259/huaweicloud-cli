@@ -870,45 +870,45 @@ func TestIsOperationValid(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     result, stardardOperation := isOperationValid("ECS", "CreateServers")
-    assert.Equal(t, "CreateServers", strings.Split(stardardOperation,"/")[0])
+    assert.Equal(t, "CreateServers", strings.Split(stardardOperation, "/")[0])
     assert.True(t, result)
     result, stardardOperation = isOperationValid("ECS", "createservers")
-    assert.Equal(t, "CreateServers", strings.Split(stardardOperation,"/")[0])
+    assert.Equal(t, "CreateServers", strings.Split(stardardOperation, "/")[0])
     assert.True(t, result)
 
     result, stardardOperation = isOperationValid("ECS", "crEateServers")
-    assert.Equal(t, "CreateServers", strings.Split(stardardOperation,"/")[0])
+    assert.Equal(t, "CreateServers", strings.Split(stardardOperation, "/")[0])
     assert.True(t, result)
 
     result, stardardOperation = isOperationValid("ECS", "CREATESERVERS")
-    assert.Equal(t, "CreateServers", strings.Split(stardardOperation,"/")[0])
+    assert.Equal(t, "CreateServers", strings.Split(stardardOperation, "/")[0])
     assert.True(t, result)
 
     result, stardardOperation = isOperationValid("ECS", "CreateServer")
-    assert.Equal(t, "CreateServer", strings.Split(stardardOperation,"/")[0])
+    assert.Equal(t, "CreateServer", strings.Split(stardardOperation, "/")[0])
     assert.False(t, result)
 }
 
-func TestSetApiDefinitionOutputWhenTable(t *testing.T){
-    apiDef := meta.ApiDefinition {}
+func TestSetApiDefinitionOutputWhenTable(t *testing.T) {
+    apiDef := meta.ApiDefinition{}
     var cliContext Context
-    cliContext.inputParams = []string{"--region=cn-north-7", "--output-cols=Name,CreationDate",  "--output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]"}
-    setApiDefinitionOutputWhenTable(&cliContext , &apiDef)
-    assert.Equal(t,"ListAllMyBucketsResult.Buckets.Bucket[0]", apiDef.Output.TableFormat.TablePath)
-    column1 := meta.Column{
-        Name:"NO.",
-        ColPath:"@index",
-        Align:meta.ALIGN_CENTRE,
+    cliContext.inputParams = []string{"--region=cn-north-7", "--output-cols=Name,CreationDate", "--output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]"}
+    setApiDefinitionOutputWhenTable(&cliContext, &apiDef)
+    assert.Equal(t, "ListAllMyBucketsResult.Buckets.Bucket[0]", apiDef.Output.TableFormat.TablePath)
+    column1 := util.Column{
+        Name:    "NO.",
+        ColPath: "@index",
+        Align:   util.ALIGN_CENTRE,
     }
-    column2 := meta.Column{
-        Name:"Name",
-        Align:meta.ALIGN_CENTRE,
+    column2 := util.Column{
+        Name:  "Name",
+        Align: util.ALIGN_CENTRE,
     }
-    column3 := meta.Column{
-        Name:"CreationDate",
-        Align:meta.ALIGN_CENTRE,
+    column3 := util.Column{
+        Name:  "CreationDate",
+        Align: util.ALIGN_CENTRE,
     }
-    columns := []meta.Column{}
+    columns := []util.Column{}
     columns = append(append(append(columns, column1), column2), column3)
     assert.Equal(t, columns, apiDef.Output.TableFormat.Columns)
 }
@@ -922,9 +922,8 @@ func TestObsReadFile(t *testing.T) {
     cliContext := &Context{}
     pathParams := []string{"--objectName=Test.json"}
     cliContext.pathParams = pathParams;
-
     cliRequest := &meta.CLIRequest{}
-    obsReadFile(cliContext , cliRequest)
+    _ = obsReadFile(cliContext, cliRequest)
     _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
     assert.Equal(t, bodyByte, cliRequest.Body)
     assert.Equal(t, "application/json", cliRequest.ContentType)
@@ -998,13 +997,30 @@ func TestIsInParamWhitelist(t *testing.T) {
     assert.Equal(t, false, whitelist)
 }
 
+func TestGetFileDirAndName(t *testing.T) {
+    paramValue := "test.json"
+    filePathTemp, err := os.Getwd()
+    dir, fileName, err := GetFileDirAndName(paramValue)
+    assert.Nil(t, err)
+    assert.Equal(t, dir, filePathTemp)
+    assert.Equal(t, fileName, paramValue)
+
+    paramValue2 := "D:/TEST/test.json"
+    dir, fileName, err = GetFileDirAndName(paramValue2)
+    assert.Nil(t, err)
+    splits := strings.Split(dir, string(os.PathSeparator))
+    assert.Equal(t, splits[0], "D:")
+    assert.Equal(t, splits[1], "TEST")
+    assert.Equal(t, fileName, "test.json")
+}
+
 func TestParseStringAndFile(t *testing.T) {
     upItem := make(map[string]interface{}, 1)
     tmpParam := meta.InnerParam{
         EnumValue: []interface{}{"testKey", "testValue", "test"},}
     err := parseStringAndFile(upItem, 0, "testKey", "testValue", tmpParam)
     assert.Nil(t, err)
-    assert.Equal(t, "testValue",  upItem["testKey"].(string))
+    assert.Equal(t, "testValue", upItem["testKey"].(string))
     err = parseStringAndFile(upItem, 0, "testKey", "0.125", tmpParam)
     assert.NotNil(t, err)
 }
@@ -1015,7 +1031,7 @@ func TestParseInteger(t *testing.T) {
         ParamName: "IntegerParam",}
     err := parseInteger(upItem, 0, "testKey", "233", tmpParam)
     assert.Nil(t, err)
-    assert.Equal(t, 233,  upItem["testKey"])
+    assert.Equal(t, 233, upItem["testKey"])
     err = parseInteger(upItem, 0, "testKey", "0.25", tmpParam)
     assert.NotNil(t, err)
 }
@@ -1025,7 +1041,7 @@ func TestParseNumberAndFloat(t *testing.T) {
     var tmpParam meta.InnerParam
     err := parseNumberAndFloat(upItem, 0, "testKey", "0.125", tmpParam)
     assert.Nil(t, err)
-    assert.Equal(t, 0.125,  upItem["testKey"])
+    assert.Equal(t, 0.125, upItem["testKey"])
     err = parseNumberAndFloat(upItem, 0, "testKey", "1", tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, float64(1), upItem["testKey"])
@@ -1036,7 +1052,7 @@ func TestParseBoolean(t *testing.T) {
     var tmpParam meta.InnerParam
     err := parseBoolean(upItem, 0, "testKey", "false", tmpParam)
     assert.Nil(t, err)
-    assert.Equal(t, false,  upItem["testKey"])
+    assert.Equal(t, false, upItem["testKey"])
     err = parseBoolean(upItem, 0, "testKey", "test", tmpParam)
     assert.NotNil(t, err)
 }
@@ -1047,8 +1063,8 @@ func TestParseArrayLike(t *testing.T) {
     var tmpParam meta.InnerParam
     err := parseArrayLike(upItem, 2, "testKey", "test", tmpParam)
     assert.Nil(t, err)
-    assert.Equal(t, "test",  upItem["testKey"].([]interface {})[1].(string))
+    assert.Equal(t, "test", upItem["testKey"].([]interface{})[1].(string))
     err = parseArrayLike(upItem, 1, "testKey", "testValue", tmpParam)
     assert.Nil(t, err)
-    assert.Equal(t, "testValue",  upItem["testKey"].([]interface {})[0].(string))
+    assert.Equal(t, "testValue", upItem["testKey"].([]interface{})[0].(string))
 }

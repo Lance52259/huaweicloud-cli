@@ -19,8 +19,8 @@ type Command struct {
     isHelp      bool                // 是否是 帮助命令
 
     // Event Handles
-    HandleBeforeRequest func(*Context, *meta.CLIRequest) // Invoke after Context parsed, and before RESTful invoking
-    HandleAfterRequest  func(*http.Response, *Context)
+    HandleBeforeRequest func(*Context, *meta.CLIRequest) error // Invoke after Context parsed, and before RESTful invoking
+    HandleAfterRequest  func(*http.Response, *Context) error
 }
 
 func printServiceUsage(service string) {
@@ -72,6 +72,14 @@ func printOperationDescription(description string) {
         fmt.Println(config.SpaceStr + descriptionArr[i])
     }
 
+    fmt.Println()
+}
+
+func printOperationMethod(method string) {
+    fmt.Println(config.METHOD + ":")
+    method = strings.Trim(method, " ")
+    method = strings.Trim(method, "\n")
+    fmt.Println(config.SpaceStr + method)
     fmt.Println()
 }
 
@@ -136,6 +144,7 @@ func (c *Command) help() {
         config.ShowCliInfo()
         printServiceInfo(service)
         printOperationDescription(c.definition.Description)
+        printOperationMethod(c.definition.Request.Method)
         printOperationParams(c.definition.Params)
     }
 }
@@ -171,7 +180,11 @@ func (c *Command) execute(cliContext *Context) {
     }
 
     if c.HandleBeforeRequest != nil {
-        c.HandleBeforeRequest(cliContext, &cliRequest)
+        err = c.HandleBeforeRequest(cliContext, &cliRequest)
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
     }
 
     response, err := restInvoke(&cliRequest)

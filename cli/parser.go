@@ -110,7 +110,7 @@ func (serviceApis ServiceApis) parseOperations(response *http.Response) (apiCoun
     return
 }
 
-func (serviceApis ServiceApis) parseApiArr(apiArr []interface{}){
+func (serviceApis ServiceApis) parseApiArr(apiArr []interface{}) {
     for index := 0; index < len(apiArr); index++ {
         // 接口版本切片
         if apiMap, ok := apiArr[index].(map[string]interface{}); ok {
@@ -191,7 +191,7 @@ func getOperationsFromRemote(service string) (map[string][]string, error) {
 
         response, err := sendRequest(request)
         if err != nil {
-            if config.ApiListUrl == config.ApiExplorerDomain + "/v2/apis" {
+            if config.ApiListUrl == config.ApiExplorerDomain+"/v2/apis" {
                 config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
                 continue
             }
@@ -201,7 +201,7 @@ func getOperationsFromRemote(service string) (map[string][]string, error) {
 
         apiCount, err := serviceApis.parseOperations(response)
         if err != nil {
-            if config.ApiListUrl == config.ApiExplorerDomain + "/v2/apis" {
+            if config.ApiListUrl == config.ApiExplorerDomain+"/v2/apis" {
                 config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
                 continue
             }

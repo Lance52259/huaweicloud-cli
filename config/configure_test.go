@@ -277,7 +277,7 @@ func TestCheckConfigureParam(t *testing.T) {
     assert.NotNil(t, err)
 
     operation = "list"
-    paramMap["output"] = "json"
+    paramMap["output-rows"] = "profiles"
     delete(paramMap, "region")
     delete(paramMap, "profile")
     err = CheckConfigureParam(paramMap, operation)
@@ -450,7 +450,7 @@ func TestGetInitParam(t *testing.T) {
 
 func TestIsPathExist(t *testing.T) {
     path := meta.GetRootPath() + cipherRoot
-    assert.Equal(t, true, isPathExist(path))
+    assert.Equal(t, true, IsPathExist(path))
 }
 
 func TestSetLanguage(t *testing.T) {

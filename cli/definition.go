@@ -75,7 +75,6 @@ var OptionsLib = []string{
     config.REGION,
     config.PROJECT_ID,
     config.DEBUG,
-    config.OUTPUT,
     config.OUTPUT_COLS,
     config.OUTPUT_ROWS,
     config.PROFILE,
@@ -177,7 +176,6 @@ const (
     paramAccessKey     = "--access-key"
     paramSecretKey     = "--secret-key"
     paramRegion        = "--region"
-    paramOutput        = "--output"
     paramProjectId     = "--project-id"
     paramProfile       = "--profile"
     paramLang          = "--lang"
@@ -187,16 +185,16 @@ const (
     paramDebug         = "--debug"
     paramHelp          = "--help"
     paramJsonInput     = "--jsonInput"
-    outputCols         = "--output-cols"
-    outputRows         = "--output-rows"
+    paramOutputCols    = "--output-cols"
+    paramOutputRows    = "--output-rows"
 )
 
 var (
-    paramCommand         = []string{paramRegion, paramProjectId, paramDebug, paramOutput, paramProfile, paramHelp, paramMode, paramJsonInput}
+    paramCommand         = []string{paramRegion, paramProjectId, paramDebug, paramProfile, paramHelp, paramMode, paramJsonInput, paramOutputCols, paramOutputRows}
     systemCommand        = []string{CONFIGURE, UPDATE, META, VERSION, HISTORY, AUTOCOMPLETE}
-    configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramOutput, paramMode, paramSecurityToken, paramXAuthToken, paramLang}
-    configureShowParam   = []string{paramProfile, paramOutput}
-    configureListParam   = []string{paramOutput}
+    configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang}
+    configureShowParam   = []string{paramProfile, paramOutputCols, paramOutputRows}
+    configureListParam   = []string{paramOutputCols, paramOutputRows}
     configureDeleteParam = []string{paramProfile}
     autoCompleteParam    = []string{config.ON, config.OFF}
 )
@@ -215,11 +213,11 @@ var systemOperations = map[string][]string{
 }
 
 var CmdOperations = map[string]func(param []string){
-    INITIALIZR: devstar.ProcessInitializrCommand,
-    VERSION: processSingleSystemCommand,
-    UPDATE: processSingleSystemCommand,
-    HISTORY: processSingleSystemCommand,
-    META: processSingleSystemCommand,
-    CONFIGURE: processMultiLevelSystemCommand,
+    INITIALIZR:   devstar.ProcessInitializrCommand,
+    VERSION:      processSingleSystemCommand,
+    UPDATE:       processSingleSystemCommand,
+    HISTORY:      processSingleSystemCommand,
+    META:         processSingleSystemCommand,
+    CONFIGURE:    processMultiLevelSystemCommand,
     AUTOCOMPLETE: processMultiLevelSystemCommand,
 }

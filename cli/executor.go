@@ -128,7 +128,7 @@ func isHelpParam(input string) bool {
 }
 
 func isNoValueParam(input string) bool {
-    return isHelpParam(input) || strings.EqualFold("--debug", input)
+    return isHelpParam(input) || strings.EqualFold("--debug", input) || strings.HasPrefix(strings.ToLower(input), "--output-num=")
 }
 
 func isAuthParam(input string) bool {
@@ -314,42 +314,77 @@ func checkServiceAndOperation(commandStr []string) error {
     return nil
 }
 
-func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) {
-    // get content type
-    _, filename := getParamDetail(cliContext.pathParams[0])
-    suffix := filename[strings.LastIndex(filename, ".")+1:]
-    cliRequest.ContentType= config.ContentType[strings.ToLower(suffix)]
+func GetFileDirAndName(paramValue string) (string, string, error) {
+    paramValue = filepath.FromSlash(paramValue)
+    dir := filepath.Dir(paramValue)
+    fileName := filepath.Base(paramValue)
 
-    filePath, err := os.Getwd()
-    if err != nil {
-        panic(util.GetMessage(util.MSG_READ_FILE_FAILED, config.Language))
+    if dir == "." {
+        filePathTemp, err := os.Getwd()
+        if err != nil {
+            fmt.Println(util.GetMessage(util.MSG_GET_CURRENT_FILE_PATH_ERROR, config.Language))
+            return dir, fileName, err
+        }
+        return filePathTemp, fileName, nil
     }
-    // read file
-    jsonBytes, err := ioutil.ReadFile(filePath + string(os.PathSeparator) + filename)
-    if err != nil {
-        panic(util.GetMessage(util.MSG_READ_OBJECT_FILE_ERROR, config.Language))
-    }
-    cliRequest.Body = jsonBytes
+    return dir, fileName, nil
 }
 
-func obsSaveFile(response *http.Response, cliContext *Context) {
+func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
+    _, paramValue := getParamDetail(cliContext.pathParams[0])
+    dir, filename, err := GetFileDirAndName(paramValue)
+    if err != nil {
+        return err
+    }
 
+    suffix := filename[strings.LastIndex(filename, ".")+1:]
+    cliRequest.ContentType = config.ContentType[strings.ToLower(suffix)]
+    jsonBytes, err := ioutil.ReadFile(dir + string(os.PathSeparator) + filename)
+    if err != nil {
+        fmt.Println(util.GetMessage(util.MSG_READ_OBJECT_FILE_ERROR, config.Language))
+        return err
+    }
+    cliRequest.Body = jsonBytes
+    return nil
+}
+
+func obsSaveFile(response *http.Response, cliContext *Context) error {
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        panic(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
+        fmt.Println(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
+        return err
     }
 
-    var filePath string
-    filePath, err = os.Getwd()
+    _, paramValue := getParamDetail(cliContext.pathParams[0])
+    dir, objectName, err := GetFileDirAndName(paramValue)
     if err != nil {
-        panic(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
+        return err
     }
-    _, objectName := getParamDetail(cliContext.pathParams[0])
 
-    err = ioutil.WriteFile(filePath+string(os.PathSeparator)+objectName, bodyByte, 0600)
-    if err != nil {
-        panic(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
+    if config.IsPathExist(dir + string(os.PathSeparator) + objectName) {
+        var inputStr string
+        fmt.Println(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT, config.Language))
+        _, err = fmt.Scanln(&inputStr)
+        if err != nil {
+            return err
+        }
+
+        if strings.EqualFold(inputStr, "Y") {
+            err = ioutil.WriteFile(dir+string(os.PathSeparator)+objectName, bodyByte, 0600)
+            if err != nil {
+                fmt.Println(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
+                return err
+            }
+        }
+    } else {
+        err = ioutil.WriteFile(dir+string(os.PathSeparator)+objectName, bodyByte, 0600)
+        if err != nil {
+            fmt.Println(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
+            return err
+        }
     }
+
+    return nil
 }
 
 func initIamOperation(command *Command) {
@@ -360,10 +395,10 @@ func initIamOperation(command *Command) {
 }
 
 func initObsOperation(command *Command) {
-
-    if command.operation == "GetObject" {
+    splits := strings.Split(command.operation, REF_SEPARATOR)
+    if strings.EqualFold(splits[0], "GetObject") {
         command.HandleAfterRequest = obsSaveFile
-    } else if command.operation == "PutObject" {
+    } else if strings.EqualFold(splits[0], "PutObject") {
         command.HandleBeforeRequest = obsReadFile
     }
 }
@@ -418,45 +453,56 @@ func constructCommand(commandStr []string) (command Command, err error) {
 func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefinition) {
     flag := true
     for _, v := range cliContext.inputParams {
-        if strings.HasPrefix(strings.ToLower(v),"--output-cols=") || strings.HasPrefix(strings.ToLower(v),"--output-rows=") || strings.EqualFold(v,"--output=table") {
+        if strings.HasPrefix(strings.ToLower(v), "--output-cols=") || strings.HasPrefix(strings.ToLower(v), "--output-rows=") || strings.EqualFold(v, "--output=table") {
             flag = false
             break
         }
     }
-    if flag && !strings.EqualFold(cliContext.profile.OutputFormat,"table") {
+    if flag && !strings.EqualFold(cliContext.profile.OutputFormat, "table") {
         return
     }
-    columns := make([]meta.Column, 1)
-    numColum := meta.Column {
-        Name : "NO.",
-        ColPath : "@index",
-        Align : meta.ALIGN_CENTRE,
+    columns := make([]util.Column, 1)
+    numColum := util.Column{
+        Name:    "NO.",
+        ColPath: "@index",
+        Align:   util.ALIGN_CENTRE,
     }
     columns[0] = numColum
     var tablePath string
+    var numFlag bool
     for _, val := range cliContext.inputParams {
         if strings.HasPrefix(strings.ToLower(val), "--output-cols=") {
-            str := val[strings.Index(val,"=") + 1 :]
-            varStr := strings.Split(str,",")
+            str := val[strings.Index(val, "=")+1:]
+            varStr := strings.Split(str, ",")
             for _, v := range varStr {
-                column := meta.Column {
-                    Name : v,
-                    Align : meta.ALIGN_CENTRE,
+                v = strings.Trim(v, " ")
+                if len(v) > 0 {
+                    column := util.Column{
+                        Name:  v,
+                        Align: util.ALIGN_CENTRE,
+                    }
+                    columns = append(columns, column)
                 }
-                columns = append(columns, column)
             }
         }
-        if strings.HasPrefix(strings.ToLower(val),"--output-rows=") {
-            tablePath = val[strings.Index(val,"=") + 1 :]
+        if strings.HasPrefix(strings.ToLower(val), "--output-rows=") {
+            tablePath = val[strings.Index(val, "=")+1:]
+            tablePath = strings.ReplaceAll(tablePath, " ", "")
+        }
+        if strings.EqualFold(val, "--output-num=false") {
+            numFlag = true
         }
     }
-    tablePrintInfo := meta.TablePrintInfo {
-        TablePath : tablePath,
-        Columns : columns,
+    if numFlag {
+        columns = columns[1:]
     }
-    apiDef.Output = &meta.OutputDefinition {
-        PrettyJson : "",
-        TableFormat : &tablePrintInfo,
+    tablePrintInfo := util.TablePrintInfo{
+        TablePath: tablePath,
+        Columns:   columns,
+    }
+    apiDef.Output = &util.OutputDefinition{
+        PrettyJson:  "",
+        TableFormat: &tablePrintInfo,
     }
 }
 
@@ -523,7 +569,6 @@ func parseCliInputParam(commandStr []string) (paramMap map[string]string, err er
     return paramMap, nil
 }
 
-
 func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, error) {
     paramMap, err := parseCliInputParam(cmdStr)
     if err != nil {
@@ -544,7 +589,7 @@ func checkConfigureInput(multiLevelCmd []string) bool {
         return false
     }
 
-    if !util.IsContainParam(operation, config.ConfigureCmd) && !util.IsContainParam(operation, config.CompleteCmd){
+    if !util.IsContainParam(operation, config.ConfigureCmd) && !util.IsContainParam(operation, config.CompleteCmd) {
         fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
         return false
     }
@@ -585,7 +630,7 @@ func processMultiLevelSystemCommand(multiLevelCmd []string) {
     command := multiLevelCmd[1]
     if strings.EqualFold(command, "configure") {
         doConfigureCmd(multiLevelCmd)
-    } else if strings.EqualFold(command, "auto-complete"){
+    } else if strings.EqualFold(command, "auto-complete") {
         doAutoCompleteCmd(multiLevelCmd)
     } else {
         fmt.Println(util.GetMessage1(util.MSG_UNKNOW_COMMAND_ERROR, config.Language, command))
@@ -1432,8 +1477,8 @@ func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinitio
 }
 
 func needPrintBody(service, operation string) bool {
-
-    if strings.EqualFold(OBS_SERVER, service) && "GetObject" == operation {
+    splits := strings.Split(operation, REF_SEPARATOR)
+    if strings.EqualFold(OBS_SERVER, service) && strings.EqualFold("GetObject", splits[0]) {
         return false
     }
 
@@ -1449,14 +1494,16 @@ func getContentType(response *http.Response) string {
     return ""
 }
 
-func iamPrintToken(response *http.Response, cliContext *Context) {
+func iamPrintToken(response *http.Response, cliContext *Context) error {
     headerByte, err := json.Marshal(response.Header)
     if err != nil {
-        fmt.Println(util.GetMessage(util.MSG_PARSE_RESPONSE_FAILED, config.Language), err)
+        fmt.Println(util.GetMessage(util.MSG_PARSE_RESPONSE_FAILED, config.Language))
+        return err
     }
 
     format := getOutputFormat(cliContext)
     processOutput(string(headerByte), format, cliContext.command.definition)
+    return nil
 }
 
 func doOutput(result string, response *http.Response, cliContext *Context) {
@@ -1470,7 +1517,11 @@ func doOutput(result string, response *http.Response, cliContext *Context) {
     processOutput(result, format, cliContext.command.definition)
 
     if cliContext.command.HandleAfterRequest != nil {
-        cliContext.command.HandleAfterRequest(response, cliContext)
+        err := cliContext.command.HandleAfterRequest(response, cliContext)
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
     }
 }
 
@@ -1823,5 +1874,3 @@ func ProcessCommand(inputCmd []string) {
     }
     processServiceCommand(command)
 }
-
-
