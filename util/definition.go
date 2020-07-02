@@ -1,0 +1,33 @@
+package util
+
+// 表格一列显示数据的属性
+type Column struct {
+    Name    string    `yaml:"column"`
+    Label   string    `yaml:"label"`
+    ColPath string    `yaml:"colPath"`
+    Align   AlignMode `yaml:"align"`
+    Width   int       `yaml:"width"`
+    Max     int       `yaml:"max"`
+}
+
+// table 打印格式
+type TablePrintInfo struct {
+    TablePath string   `yaml:"tablePath"` // 数据源
+    Columns   []Column `yaml:"columns"`   // 展示在表格中的属性
+}
+
+type OutputDefinition struct {
+    PrettyJson  string          `yaml:"prettyJson"`  // 简化json打印
+    TableFormat *TablePrintInfo `yaml:"tableFormat"` // 表格打印
+}
+
+var Language = "cn"
+
+type AlignMode int
+
+const (
+    ALIGN_LEFT AlignMode = iota
+    ALIGN_CENTRE
+    ALIGN_RIGHT
+)
+const Separator       = "."

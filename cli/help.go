@@ -39,8 +39,6 @@ func optionHelp() {
         switch param {
         case config.PROFILE:
             fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_PROFILE_USAGE_TIP, config.Language))
-        case config.OUTPUT:
-            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_OUTPUT_USAGE_TIP, config.Language))
         case config.MODE:
             fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_MODE_USAGE_TIP, config.Language))
         case config.DEBUG:
@@ -53,6 +51,11 @@ func optionHelp() {
             fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_HELP_USAGE_TIP, config.Language))
         case config.JSON_INPUT:
             fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_JSONINPUT_USAGE_TIP, config.Language))
+        case config.OUTPUT_COLS:
+            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP, config.Language))
+        case config.OUTPUT_ROWS:
+            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP, config.Language))
+
         default:
             fmt.Println(nextSpaceStr + param)
         }
@@ -301,7 +304,7 @@ func getServicesFromRemote() ([]string, error) {
 
     response, err := sendRequest(request)
     if err != nil {
-        if config.ServicesUrl == config.ApiExplorerDomain + "/v2/products?online_cli=1" {
+        if config.ServicesUrl == config.ApiExplorerDomain+"/v2/products?online_cli=1" {
             config.ServicesUrl = config.ApiExplorerBackup + "/v2/products?online_cli=1"
             return getServicesFromRemote()
         }
@@ -314,7 +317,7 @@ func getServicesFromRemote() ([]string, error) {
     var dataArr []interface{}
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.ServicesUrl == config.ApiExplorerDomain + "/v2/products?online_cli=1" {
+        if config.ServicesUrl == config.ApiExplorerDomain+"/v2/products?online_cli=1" {
             config.ServicesUrl = config.ApiExplorerBackup + "/v2/products?online_cli=1"
             return getServicesFromRemote()
         }
@@ -407,7 +410,7 @@ func getApiDetailFromRemote(service string, operation []string) (*meta.ApiDefini
     request.Header.Add("X-language", setFormatLang(config.Language))
     response, err := sendRequest(request)
     if err != nil {
-        if config.ApiUrl == config.ApiExplorerDomain + "/v3/apis/detail" {
+        if config.ApiUrl == config.ApiExplorerDomain+"/v3/apis/detail" {
             config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
             return getApiDetailFromRemote(service, operation)
         }
@@ -417,7 +420,7 @@ func getApiDetailFromRemote(service string, operation []string) (*meta.ApiDefini
 
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.ApiUrl == config.ApiExplorerDomain + "/v3/apis/detail" {
+        if config.ApiUrl == config.ApiExplorerDomain+"/v3/apis/detail" {
             config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
             return getApiDetailFromRemote(service, operation)
         }
