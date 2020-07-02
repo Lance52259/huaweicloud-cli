@@ -453,52 +453,56 @@ func constructCommand(commandStr []string) (command Command, err error) {
 func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefinition) {
     flag := true
     for _, v := range cliContext.inputParams {
-        if strings.HasPrefix(strings.ToLower(v),"--output-cols=") || strings.HasPrefix(strings.ToLower(v),"--output-rows=") || strings.EqualFold(v,"--output=table") {
+        if strings.HasPrefix(strings.ToLower(v), "--output-cols=") || strings.HasPrefix(strings.ToLower(v), "--output-rows=") || strings.EqualFold(v, "--output=table") {
             flag = false
             break
         }
     }
-    if flag && !strings.EqualFold(cliContext.profile.OutputFormat,"table") {
+    if flag && !strings.EqualFold(cliContext.profile.OutputFormat, "table") {
         return
     }
-    columns := make([]meta.Column, 1)
-    numColum := meta.Column {
-        Name : "NO.",
-        ColPath : "@index",
-        Align : meta.ALIGN_CENTRE,
+    columns := make([]util.Column, 1)
+    numColum := util.Column{
+        Name:    "NO.",
+        ColPath: "@index",
+        Align:   util.ALIGN_CENTRE,
     }
     columns[0] = numColum
     var tablePath string
     var numFlag bool
     for _, val := range cliContext.inputParams {
         if strings.HasPrefix(strings.ToLower(val), "--output-cols=") {
-            str := val[strings.Index(val,"=") + 1 :]
-            varStr := strings.Split(str,",")
+            str := val[strings.Index(val, "=")+1:]
+            varStr := strings.Split(str, ",")
             for _, v := range varStr {
-                column := meta.Column {
-                    Name : v,
-                    Align : meta.ALIGN_CENTRE,
+                v = strings.Trim(v, " ")
+                if len(v) > 0 {
+                    column := util.Column{
+                        Name:  v,
+                        Align: util.ALIGN_CENTRE,
+                    }
+                    columns = append(columns, column)
                 }
-                columns = append(columns, column)
             }
         }
-        if strings.HasPrefix(strings.ToLower(val),"--output-rows=") {
-            tablePath = val[strings.Index(val,"=") + 1 :]
+        if strings.HasPrefix(strings.ToLower(val), "--output-rows=") {
+            tablePath = val[strings.Index(val, "=")+1:]
+            tablePath = strings.ReplaceAll(tablePath, " ", "")
         }
-		if strings.EqualFold(val, "--output-num=false") {
-			numFlag = true
-		}
+        if strings.EqualFold(val, "--output-num=false") {
+            numFlag = true
+        }
     }
     if numFlag {
-		columns = columns[1:]
-	}
-    tablePrintInfo := meta.TablePrintInfo {
-        TablePath : tablePath,
-        Columns : columns,
+        columns = columns[1:]
     }
-    apiDef.Output = &meta.OutputDefinition {
-        PrettyJson : "",
-        TableFormat : &tablePrintInfo,
+    tablePrintInfo := util.TablePrintInfo{
+        TablePath: tablePath,
+        Columns:   columns,
+    }
+    apiDef.Output = &util.OutputDefinition{
+        PrettyJson:  "",
+        TableFormat: &tablePrintInfo,
     }
 }
 
@@ -565,7 +569,6 @@ func parseCliInputParam(commandStr []string) (paramMap map[string]string, err er
     return paramMap, nil
 }
 
-
 func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, error) {
     paramMap, err := parseCliInputParam(cmdStr)
     if err != nil {
@@ -586,7 +589,7 @@ func checkConfigureInput(multiLevelCmd []string) bool {
         return false
     }
 
-    if !util.IsContainParam(operation, config.ConfigureCmd) && !util.IsContainParam(operation, config.CompleteCmd){
+    if !util.IsContainParam(operation, config.ConfigureCmd) && !util.IsContainParam(operation, config.CompleteCmd) {
         fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
         return false
     }
@@ -627,7 +630,7 @@ func processMultiLevelSystemCommand(multiLevelCmd []string) {
     command := multiLevelCmd[1]
     if strings.EqualFold(command, "configure") {
         doConfigureCmd(multiLevelCmd)
-    } else if strings.EqualFold(command, "auto-complete"){
+    } else if strings.EqualFold(command, "auto-complete") {
         doAutoCompleteCmd(multiLevelCmd)
     } else {
         fmt.Println(util.GetMessage1(util.MSG_UNKNOW_COMMAND_ERROR, config.Language, command))
@@ -1871,5 +1874,3 @@ func ProcessCommand(inputCmd []string) {
     }
     processServiceCommand(command)
 }
-
-

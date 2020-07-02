@@ -42,6 +42,9 @@ const (
     ON             = "on"
     OFF            = "off"
 
+    Comma  = ","
+    METHOD = "Method"
+
     // add for cipher key
     cipherRoot        = "root"
     cipherFile        = "cipher.json"
@@ -70,10 +73,10 @@ var (
     Language             = LANG_CN
     APIVersion           = ""
     ConfigureCmd         = []string{INIT, SET, LIST, SHOW, DELETE}
-    configureInitParam   = []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT}
-    configureSetParam    = []string{PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN, LANG}
-    configureShowParam   = []string{PROFILE, OUTPUT}
-    configureListParam   = []string{OUTPUT}
+    configureInitParam   = []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION}
+    configureSetParam    = []string{PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, MODE, SECURITY_TOKEN, X_AUTH_TOKEN, LANG}
+    configureShowParam   = []string{PROFILE, OUTPUT_ROWS, OUTPUT_COLS}
+    configureListParam   = []string{OUTPUT_ROWS, OUTPUT_COLS}
     configureDeleteParam = []string{PROFILE}
     CompleteCmd          = []string{ON, OFF}
 )
