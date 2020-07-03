@@ -53,7 +53,7 @@ func TestCommand(t *testing.T) {
 func TestPrintServiceOperations(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, err := getAllService()
+    services, _, _, err := getAllService()
     assert.NotNil(t, services)
     assert.Nil(t, err)
     err = printServiceOperations(services[0])

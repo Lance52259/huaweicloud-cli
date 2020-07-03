@@ -932,7 +932,7 @@ func TestObsReadFile(t *testing.T) {
 func TestIsContainParamIgnoreCase(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    remoteServices, _, err := getAllService()
+    remoteServices, _, _, err := getAllService()
     assert.Nil(t, err)
     contain, value := isContainParamIgnoreCase(remoteServices[0], remoteServices)
     assert.Equal(t, true, contain)
@@ -942,7 +942,7 @@ func TestIsContainParamIgnoreCase(t *testing.T) {
 func TestApiContainParamIgnoreCase(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, err := getAllService()
+    services, _, _, err := getAllService()
     assert.NotNil(t, services)
     assert.Nil(t, err)
     operations, _, err := getServiceOperations(services[0])
@@ -960,7 +960,7 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
 func TestGetProductTemplate(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, err := getAllService()
+    services, _, _, err := getAllService()
     assert.NotNil(t, services)
     assert.Nil(t, err)
     operations, _, err := getServiceOperations(services[0])

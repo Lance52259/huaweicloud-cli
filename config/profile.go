@@ -17,8 +17,10 @@ type Profile struct {
     ExpiresAt       string        `json:"expiresAt"`
     Region          string        `json:"region"`
     ProjectId       string        `json:"projectId"`
+    DomainId        string        `json:"domainId"`
     //  abandoned field
     OutputFormat    string        `json:"output"`
+
 
     config *Configuration /* all profile set */
 }
@@ -81,6 +83,10 @@ func (p *Profile) setAuthMode(authMode meta.AuthMode) {
 
 func (p *Profile) setRegion(regionId string) {
     p.Region = regionId
+}
+
+func (p *Profile) SetDomainId(domainId string) {
+    p.DomainId = domainId
 }
 
 func (p *Profile) setOutputFormat(output string) {

@@ -267,3 +267,16 @@ func TestIsParameterMatchAlias(t *testing.T) {
     valid = IsParameterMatchAlias(param, alias)
     assert.Equal(t, true, valid)
 }
+
+func TestIsContainAndIndex(t *testing.T) {
+    operation := "region"
+    param := []string{"region", "project"}
+    result, index := IsContainAndIndex(operation, param)
+    assert.Equal(t, true, result)
+    assert.Equal(t, 0, index)
+
+    operation = "create"
+    result, index = IsContainAndIndex(operation, param)
+    assert.Equal(t, false, result)
+    assert.Equal(t, -1, index)
+}
