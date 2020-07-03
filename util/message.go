@@ -156,6 +156,7 @@ const (
     MSG_DOMAINId_REQUIRED_MISSING_ERROR                      = "DOMAINId_REQUIRED_MISSING_ERROR"
     MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR                        = "CONFIG_AKSK_GLOBAL_MUST_ERROR"
     MSG_CONFIG_NOT_AKSK_DOMAINId_ERROR                       = "CONFIG_NOT_AKSK_DOMAINId_ERROR"
+    MSG_OUTPUT_NUM_USAGE_TIP                                 = "OUTPUT_NUM_USAGE_TIP"
 )
 
 func init() {
@@ -405,6 +406,8 @@ func usageInit() {
     dict[MSG_OUTPUT_COLS_USAGE_TIP+LANG_EN_SUFFIX] = "Specify the fields to be printed when outputting in tabular format"
     dict[MSG_OUTPUT_ROWS_USAGE_TIP+LANG_CN_SUFFIX] = "表格化输出时，指定需要打印的层级"
     dict[MSG_OUTPUT_ROWS_USAGE_TIP+LANG_EN_SUFFIX] = "Specify the level to be printed when outputting in tabular format"
+    dict[MSG_OUTPUT_NUM_USAGE_TIP+LANG_CN_SUFFIX] = "表格化输出时，是否打印行号"
+    dict[MSG_OUTPUT_NUM_USAGE_TIP+LANG_EN_SUFFIX] = "Whether to print the line number when outputting in tabular format"
 }
 
 func otherInit() {

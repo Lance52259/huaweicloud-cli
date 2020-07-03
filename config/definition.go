@@ -17,6 +17,7 @@ const (
     OUTPUT          = "output"
     OUTPUT_ROWS     = "output-rows"
     OUTPUT_COLS     = "output-cols"
+    OUTPUT_NUM      = "output-num"
     LANG            = "lang"
     X_AUTH_TOKEN    = "X-Auth-Token"
     X_DOMAIN_ID     = "X-Domain-Id"
