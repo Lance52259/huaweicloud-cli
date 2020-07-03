@@ -689,6 +689,12 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
         }
     }
 
+    modifyTablePath(tablePath, outputDef)
+
+    doTableOutput(body, outputDef.TableFormat, format)
+}
+
+func modifyTablePath(tablePath string, outputDef *OutputDefinition) {
     if strings.Contains(tablePath, ",[") {
         paths := strings.Split(tablePath, ",")
         index := strings.Index(paths[0], "[")
@@ -697,8 +703,6 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
         }
         outputDef.TableFormat.TablePath = strings.Join(paths, ",")
     }
-
-    doTableOutput(body, outputDef.TableFormat, format)
 }
 
 func completeColumns(data interface{}, outputDef *OutputDefinition) bool {

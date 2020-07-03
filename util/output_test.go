@@ -210,3 +210,15 @@ func TestGetColWides(t *testing.T) {
     resultMap = getColWides(wideMap, 120)
     assert.Equal(t, 102, resultMap["CreationDate"])
 }
+
+func TestModifyTablePath(t *testing.T) {
+    path := "ListAllMyBucketsResult.Buckets.Bucket[1],[2]"
+    outputDef := OutputDefinition{
+        TableFormat : &TablePrintInfo{
+            TablePath :"",
+        },
+    }
+    modifyTablePath(path, &outputDef)
+    result := "ListAllMyBucketsResult.Buckets.Bucket[1],ListAllMyBucketsResult.Buckets.Bucket[2]"
+    assert.Equal(t, result, outputDef.TableFormat.TablePath)
+}
