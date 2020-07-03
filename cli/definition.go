@@ -81,12 +81,18 @@ var OptionsLib = []string{
     config.HELP,
     config.MODE,
     config.JSON_INPUT,
+    PROJECT_ID,
 }
 
 var UserAuthentication = []string{
     USERNAME,
     PASSWORD,
     DOMAIN_NAME,
+}
+
+var AkskAuthentication = []string{
+    config.ACCESS_KEY,
+    config.SECRET_KEY,
 }
 
 var (

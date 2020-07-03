@@ -151,6 +151,11 @@ const (
     MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR = "OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR"
     MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR         = "OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR"
     MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR  = "OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR"
+    MSG_USERNAME_REQUIRED_MISSING_ERROR                      = "USERNAME_REQUIRED_MISSING_ERROR"
+    MSG_AKSK_REQUIRED_MISSING_ERROR                          = "AKSK_REQUIRED_MISSING_ERROR"
+    MSG_DOMAINId_REQUIRED_MISSING_ERROR                      = "DOMAINId_REQUIRED_MISSING_ERROR"
+    MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR                        = "CONFIG_AKSK_GLOBAL_MUST_ERROR"
+    MSG_CONFIG_NOT_AKSK_DOMAINId_ERROR                       = "CONFIG_NOT_AKSK_DOMAINId_ERROR"
 )
 
 func init() {
@@ -260,6 +265,14 @@ func outPutParamInit() {
     dict[MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR+LANG_EN_SUFFIX] = "array or slice index is out of range, the array length is: %s, idx: %s"
     dict[MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR+LANG_CN_SUFFIX] = "数组下标不是整数，输入的下标为: %s"
     dict[MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR+LANG_EN_SUFFIX] = "array or slice index is not an integer, the array idx: %s"
+    dict[MSG_USERNAME_REQUIRED_MISSING_ERROR+LANG_CN_SUFFIX] = "使用传入用户名密码方式访问, 缺少必填参数: %s."
+    dict[MSG_USERNAME_REQUIRED_MISSING_ERROR+LANG_EN_SUFFIX] = "Use input username and password to access, missing required parameter: %s."
+    dict[MSG_AKSK_REQUIRED_MISSING_ERROR+LANG_CN_SUFFIX] = "使用传入AK/SK方式访问, 缺少必填参数: %s."
+    dict[MSG_AKSK_REQUIRED_MISSING_ERROR+LANG_EN_SUFFIX] = "Use input AK/SK to access, missing required parameter: %s."
+    dict[MSG_DOMAINId_REQUIRED_MISSING_ERROR+LANG_CN_SUFFIX] = "使用传入AK/SK方式访问全局服务, 缺少必填参数: domain-id."
+    dict[MSG_DOMAINId_REQUIRED_MISSING_ERROR+LANG_EN_SUFFIX] = "Use input AK/SK to access global services, missing required parameter: domain-id."
+    dict[MSG_CONFIG_NOT_AKSK_DOMAINId_ERROR+LANG_CN_SUFFIX] = "设置失败! 当前profile为%s模式, 仅AK/SK模式支持配置domain-id."
+    dict[MSG_CONFIG_NOT_AKSK_DOMAINId_ERROR+LANG_EN_SUFFIX] = "Setting failed! The current profile is in %s mode, only AK/SK mode supports domain-id configuration. "
 }
 
 func updateInit() {
@@ -294,8 +307,10 @@ func configInit() {
     dict[MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR+LANG_EN_SUFFIX] = "No configuration file. Run `configure init` first."
     dict[MSG_CONFIG_TOKEN_DISABLED_ERROR+LANG_CN_SUFFIX] = "当mode为AKSK时参数X-Auth-Token是禁止的"
     dict[MSG_CONFIG_TOKEN_DISABLED_ERROR+LANG_EN_SUFFIX] = "When mode is set to AKSK, X-Auth-Token is disabled."
-    dict[MSG_CONFIG_AKSK_MUST_ERROR+LANG_CN_SUFFIX] = "当mode为AKSK时参数access-key和secret-key是必须的"
+    dict[MSG_CONFIG_AKSK_MUST_ERROR+LANG_CN_SUFFIX] = "当mode为AK/SK时参数access-key和secret-key是必须的."
     dict[MSG_CONFIG_AKSK_MUST_ERROR+LANG_EN_SUFFIX] = "When mode is set to AK/SK, access-key and secret-key are mandatory."
+    dict[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR+LANG_CN_SUFFIX] = "AK/SK模式访问全局服务, 参数domain-id是必须的. 请添加domain-id参数, 或使用`hcloud configure set`配置domain-id."
+    dict[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR+LANG_EN_SUFFIX] = "To access global services in AK/SK mode, the parameter domain-id is required. Please add the domain-id parameter, or use `hcloud configure set` to configure the domain-id."
     dict[MSG_CONFIG_AKSK_DISABLED_ERROR+LANG_CN_SUFFIX] = "当mode为token时参数access-key和secret-key是禁止的"
     dict[MSG_CONFIG_AKSK_DISABLED_ERROR+LANG_EN_SUFFIX] = "When mode is set to Token, access-key and secret-key are disabled."
     dict[MSG_CONFIG_TOKEN_MUST_ERROR+LANG_CN_SUFFIX] = "当mode为token时参数X-Auth-Token是必须的"
@@ -444,14 +459,14 @@ func otherInit() {
     dict[MSG_CANCELED_INITIALIZE+LANG_EN_SUFFIX] = "You canceled initialize"
     dict[MSG_INVALID_PARAMETER+LANG_CN_SUFFIX] = "您输入的是无效参数"
     dict[MSG_INVALID_PARAMETER+LANG_EN_SUFFIX] = "You have entered invalid parameters"
-    dict[MSG_ASK_SURE_INITIALIZE+LANG_CN_SUFFIX] = "初始化将会覆盖原有的配置，您确认是否要重新初始化，请输入'y' 或 'n'"
-    dict[MSG_ASK_SURE_INITIALIZE+LANG_EN_SUFFIX] = "initialize will recreate a new configuration file, are you sure to initialize？please input 'y' or 'n'"
+    dict[MSG_ASK_SURE_INITIALIZE+LANG_CN_SUFFIX] = "初始化将会覆盖原有的配置, 请确认是否要重新初始化, 请输入'y' 或 'n':"
+    dict[MSG_ASK_SURE_INITIALIZE+LANG_EN_SUFFIX] = "Initialization will overwrite the original configuration, please confirm whether you want to re-initialize, please enter 'y' or 'n':"
     dict[MSG_DOWNLOAD_FILE_STATEMENT+LANG_CN_SUFFIX] = "当前目录存在同名文件，下载文件将会覆盖同名文件，请您确认是否继续(Y/N)"
     dict[MSG_DOWNLOAD_FILE_STATEMENT+LANG_EN_SUFFIX] = "There is a file with the same name in the current directory, The downloaded file will overwrite the file with the same name, Please confirm whether to continue (Y/N)"
     dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_CN_SUFFIX] = "获取当前文件目录失败"
     dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_EN_SUFFIX] = "Failed to get the current file directory"
-    dict[MSG_FILE_CANNOT_FIND_ERROR+LANG_CN_SUFFIX] = "读取目标文件失败, 请在%s参数中传入文件全路径."
-    dict[MSG_FILE_CANNOT_FIND_ERROR+LANG_EN_SUFFIX] = "Failed to read the target file, please quote the full path of the file in the %s parameter."
+    dict[MSG_FILE_CANNOT_FIND_ERROR+LANG_CN_SUFFIX] = "读取目标文件失败, 请在%s参数中传入文件全路径, 或将文件放在当前目录下."
+    dict[MSG_FILE_CANNOT_FIND_ERROR+LANG_EN_SUFFIX] = "Failed to read the target file, please input the full path of the file in the %s parameter, or put the file in the current directory."
 
 }
 
