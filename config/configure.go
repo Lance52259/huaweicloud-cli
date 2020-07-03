@@ -441,7 +441,7 @@ func getAndPrintDomainId(profile Profile) string {
     if profile.DomainId != NullString {
         domainId = profile.DomainId
     }
-    fmt.Printf("Default Domain Id[%s]: ", domainId)
+    fmt.Printf("Default Domain ID[%s]: ", domainId)
 
     return domainId
 }
