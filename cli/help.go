@@ -55,7 +55,8 @@ func optionHelp() {
             fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP, config.Language))
         case config.OUTPUT_ROWS:
             fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP, config.Language))
-
+        case config.OUTPUT_NUM:
+            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP, config.Language))
         default:
             fmt.Println(nextSpaceStr + param)
         }

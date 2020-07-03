@@ -77,6 +77,7 @@ var OptionsLib = []string{
     config.DEBUG,
     config.OUTPUT_COLS,
     config.OUTPUT_ROWS,
+    config.OUTPUT_NUM,
     config.PROFILE,
     config.HELP,
     config.MODE,

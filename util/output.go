@@ -654,8 +654,10 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
         PrintPrettyJson(body)
     }
     tablePath := outputDef.TableFormat.TablePath
+    columns := outputDef.TableFormat.Columns
+    isEmptyColumns := (len(columns) == 1 && strings.EqualFold(columns[0].Name,"NO.")) || len(columns) == 0
     // Print all the body
-    if len(outputDef.TableFormat.Columns) == 1 && len(tablePath) == 0 {
+    if isEmptyColumns && len(tablePath) == 0 {
         var data interface{}
         err := json.Unmarshal([]byte(body), &data)
         if err != nil {
@@ -667,8 +669,9 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
             return
         }
     }
+
     // Print the specified part of the body
-    if len(outputDef.TableFormat.Columns) == 1 && len(tablePath) != 0 {
+    if isEmptyColumns && len(tablePath) != 0 {
         if len(strings.Split(tablePath, ",")) > 1 || strings.HasSuffix(tablePath, "]") {
             fmt.Println(GetMessage(MSG_MISS_TABLE_PARAM_ERROR, Language))
             return
@@ -684,6 +687,15 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
         if result == nil || completeColumns(result, outputDef) {
             return
         }
+    }
+
+    if strings.Contains(tablePath, ",[") {
+        paths := strings.Split(tablePath, ",")
+        index := strings.Index(paths[0], "[")
+        for i := 1; i < len(paths); i++ {
+            paths[i] = paths[0][:index] + paths[i]
+        }
+        outputDef.TableFormat.TablePath = strings.Join(paths, ",")
     }
 
     doTableOutput(body, outputDef.TableFormat, format)
