@@ -919,6 +919,7 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
 
     // get options
     param := append(OptionsLib, UserAuthentication...)
+    param = append(param, PROJECT_ID)
     for index := 0; index < len(param); index++ {
         if strings.EqualFold(paramKey, param[index]) {
             objParam = config.ParamPrefix + paramKey + "=" + paramValue
