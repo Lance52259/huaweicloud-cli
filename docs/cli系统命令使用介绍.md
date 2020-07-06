@@ -286,7 +286,7 @@ table 格式需要指定 --output-cols 参数：
 
 华为云命令行支持本地自动更新，运行更新命令可以获取最新的cli版本，自动升级。升级命令如下： 
  
-    示例3.1：
+    示例4.1：
     $ hcloud update
     CLI工具将升级到最新版本，请您确认是否继续(Y/N)
     y
@@ -298,7 +298,7 @@ table 格式需要指定 --output-cols 参数：
 华为云命令行会缓存api调用过程中产生的元数据信息，放置到当前用户的home目录中的 .hcloud 子目录下。
 用户可以通过如下命令进行缓存的清理：
 
-    示例4.1：
+    示例5.1：
     $ hcloud meta --clear
     缓存清理成功
 
@@ -307,7 +307,7 @@ table 格式需要指定 --output-cols 参数：
 
 华为云命令行提供了历史命令记录查询功能，便于用户回溯历史命令执行情况，用户可运行hcloud history查询历史命令： 
 
-    示例5.1：
+    示例6.1：
     $ hcloud  history
     2020-01-02 14:28:15.720    hcloud ecs ListServersDetails --page=1 --profile=aoding --output=table    success
     2020-01-02 14:47:37.019    hcloud ecs ListServersDetails --page=1 --profile=aoding --output=table    success
@@ -324,21 +324,21 @@ table 格式需要指定 --output-cols 参数：
  
  获取华为云支持的服务列表、使用方式，命令如下：
  
-    示例6.1：
+    示例7.1：
     $ hcloud --help
     
  获取指定服务的信息，命令如下：
  
     $ hcloud service --help 
     例如: 获取 ecs 服务的API信息：
-    示例6.2： 
+    示例7.2： 
     $ hcloud ecs --help
     
  获取指定服务API的信息，命令如下：
  
     $ hcloud service operator --help
     例如: 获取 ecs 服务 CreateServers 的信息：
-    示例6.3：
+    示例7.3：
     hcloud ecs CreateServers --help
 
 ## <span id = "华为云命令行支持的选项">华为云命令行支持的选项</span>
@@ -349,14 +349,14 @@ table 格式需要指定 --output-cols 参数：
 
 华为云命令行除了可以从配置文件读取region信息外，还可以显示指定操作的region 信息，如：
 
-    示例7.1：
+    示例8.1：
     $ hcloud ecs NovaListAvailabilityZones --region==ap-southeast-1
 
 *   --project 选项
 
 华为云命令行除了可以从配置文件读取project信息外，还可以显示地指定操作的project信息，如：
 
-    示例7.2：
+    示例8.2：
     $ hcloud ecs ShowServer --server_id=0439ce2d-2974********e3a33ca9a5f7  --project-id=06057682********4588f135
 
 *   --output 选项
@@ -365,7 +365,7 @@ table 格式需要指定 --output-cols 参数：
 主要有简化版 json 格式和自定义 table 格式，如下：
 json 格式输出：
 
-    示例7.3：
+    示例8.3：
     $ hcloud OBS GetAllMyBucket --region="cn-north-7"
     {
         "ListAllMyBucketsResult": {
@@ -398,7 +398,7 @@ json 格式输出：
     
     注：output-rows指定表格行在json结果中的数据来源 ，output-cols指定表格的列名，需要与json数据中的字段相对应。
     
-    示例7.4.1：打印数组：output-rows指定到数组层级，output-cols指定自定义展示的列（不指定时展示全部列）
+    示例8.4.1：打印数组：output-rows指定到数组层级，output-cols指定自定义展示的列（不指定时展示全部列）
      $ hcloud OBS GetAllMyBucket --region=cn-north-7 --output-rows=ListAllMyBucketsResult.Buckets.Bucket
        ┌───┬────────────────────────┬──────────┬─────┐
        │NO.│      CreationDate      │ Location │Name │
@@ -410,7 +410,7 @@ json 格式输出：
        │ 3 │2020-06-08T09:57:05.390Z│cn-north-7│amber│
        └───┴────────────────────────┴──────────┴─────┘
 
-    示例7.4.2：打印数组：output-rows指定到数组的某几个元素，output-cols指定自定义展示的列
+    示例8.4.2：打印数组：output-rows指定到数组的某几个元素，output-cols指定自定义展示的列
      $ hcloud OBS GetAllMyBucket --region=cn-north-7 --output-rows=ListAllMyBucketsResult.Buckets.Bucket[0],[2] --output-cols=CreationDate,Name
         ┌───┬────────────────────────┬─── ─┐
         │NO.│      CreationDate      │Name │
@@ -420,7 +420,7 @@ json 格式输出：
         │ 2 │2020-06-08T09:57:05.390Z│amber│
         └───┴────────────────────────┴─────┘
         
-     示例7.4.3：打印 Map：output-rows指定到 Map 层级，必须用output-cols指定自定义展示的列
+     示例8.4.3：打印 Map：output-rows指定到 Map 层级，必须用output-cols指定自定义展示的列
       $ hcloud OBS GetAllMyBucket --region=cn-north-7 --output-rows=ListAllMyBucketsResult --output-cols=-xmlns,Owner.ID
         ┌───┬─────────────────────────────────────────┬────────────────────────────────┐
         │NO.│                 -Xmlns                  │            Owner.ID            │
@@ -428,7 +428,7 @@ json 格式输出：
         │ 1 │http://obs.myhwclouds.com/doc/2015-06-30/│088bdbf***********53c01a8cc3d640│
         └───┴─────────────────────────────────────────┴────────────────────────────────┘
         
-      示例7.4.4：取消行号打印 ：指定--output-num=false
+      示例8.4.4：取消行号打印 ：指定--output-num=false
        $ hcloud OBS GetAllMyBucket --region=cn-north-7 --output-rows=ListAllMyBucketsResult.Buckets.Bucket --output-num=false
         ┌─────┬────────────────────────┬──────────┐
         │Name │      CreationDate      │ Location │
@@ -445,7 +445,7 @@ json 格式输出：
 华为云支持 token 和 AK/SK 两种认证模式，默认推荐使用 AK/SK。用户也可以显示指定命令使用哪一种认证模式：
 
     
-    示例7.5：
+    示例8.5：
     $ hcloud ecs NovaListAvailabilityZones --mode=token
 
 
@@ -453,14 +453,14 @@ json 格式输出：
 
 华为云命令行支持多配置项，用户可将常用的信息保存到配置项中，不用每次运行命令都显示一个一个的指定。如下：
 
-    示例7.6：
+    示例8.6：
     $ hcloud ecs ListFlavors --profile=aoding
     
 *   --debug 选项
 
 华为云cli 支持 debug 模式，在debug模式下会打印API调用关键信息，例如：
 
-    示例7.7：
+    示例8.7：
     $ hcloud vpc ListVpcs --debug
     [debug info] 2020/05/28 16:06:17 cliname=hcloud.exe
     ......
@@ -476,7 +476,7 @@ json 格式输出：
 华为云命令行除了支持参数输入，也可以支持json的输入，如果输入参数过多，可选择以文件的形式输入参数：
 
 
-    示例7.8：
+    示例8.8：
     $ hcloud cci createService --jsonInput=D:\\HCLI\\workspace\\work\\HWCLI\\createService.json --profile=cci
     {
         "kind": "Service",
@@ -527,7 +527,7 @@ json 格式输出：
 json文本的参数输入格式如下，根据参数在请求中的位置形成json格式参数，参数位置有path、query、body、header，如果没有可以省略，如下：
 
 
-    示例7.9：
+    示例8.9：
     {
         "path": {
             "namespace": "namespace-cli-test"
@@ -570,7 +570,7 @@ json文本的参数输入格式如下，根据参数在请求中的位置形成j
     用户可以直接输入 AK/SK 进行openAPI的远程调用：
 
 
-    示例8.1： 
+    示例9.1： 
     $ hcloud ecs NovaListAvailabilityZones --region=cn-north-1 --access-key=******  --secret-key=******
 
 
@@ -578,7 +578,7 @@ json文本的参数输入格式如下，根据参数在请求中的位置形成j
     用户可以直接输入iam 用户名、密码、域账号、项目id：
 
 
-    示例8.2： 
+    示例9.2： 
     $ hcloud ecs NovaListAvailabilityZones --region=cn-north-1 --username=****** --password=****** --domain=****** --project-id=06057682********4588f135
     
  注： 其中项目id是非必选的，如果调用的openAPI可以不指定项目id，则用户可以省略 --project-id 参数。
