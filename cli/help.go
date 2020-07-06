@@ -13,6 +13,18 @@ import (
 
 var (
     spaceStr = config.SpaceStr
+    options = map[string]string {
+        config.PROFILE : util.MSG_PROFILE_USAGE_TIP,
+        config.MODE : util.MSG_MODE_USAGE_TIP,
+        config.DEBUG : util.MSG_DEBUG_USAGE_TIP,
+        config.REGION : util.MSG_REGION_USAGE_TIP,
+        config.PROJECT_ID : util.MSG_PROJECTID_USAGE_TIP,
+        config.HELP : util.MSG_HELP_USAGE_TIP,
+        config.JSON_INPUT : util.MSG_JSONINPUT_USAGE_TIP,
+        config.OUTPUT_COLS : util.MSG_OUTPUT_COLS_USAGE_TIP,
+        config.OUTPUT_ROWS : util.MSG_OUTPUT_ROWS_USAGE_TIP,
+        config.OUTPUT_NUM : util.MSG_OUTPUT_NUM_USAGE_TIP,
+    }
 )
 
 // hcloud --help
@@ -31,35 +43,20 @@ func IsHelp(commandStr []string) bool {
 func optionHelp() {
     nextSpaceStr := spaceStr + spaceStr
     fmt.Println(util.GetMessage(util.MSG_OPTIONS_TIP, config.Language))
-
     params := OptionsLib
     for index := 0; index < len(params); index++ {
         param := params[index]
         fmt.Println(spaceStr + config.ParamPrefix + param)
-        switch param {
-        case config.PROFILE:
-            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_PROFILE_USAGE_TIP, config.Language))
-        case config.MODE:
-            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_MODE_USAGE_TIP, config.Language))
-        case config.DEBUG:
-            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_DEBUG_USAGE_TIP, config.Language))
-        case config.REGION:
-            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_REGION_USAGE_TIP, config.Language))
-        case config.PROJECT_ID:
-            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_PROJECTID_USAGE_TIP, config.Language))
-        case config.HELP:
-            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_HELP_USAGE_TIP, config.Language))
-        case config.JSON_INPUT:
-            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_JSONINPUT_USAGE_TIP, config.Language))
-        case config.OUTPUT_COLS:
-            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP, config.Language))
-        case config.OUTPUT_ROWS:
-            fmt.Println(nextSpaceStr + util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP, config.Language))
-
-        default:
-            fmt.Println(nextSpaceStr + param)
-        }
+        if val, ok := options[param]; ok{
+			printTip(nextSpaceStr, val)
+		} else {
+			fmt.Println(nextSpaceStr + param)
+		}
     }
+}
+
+func printTip(str, messageTip string)  {
+    fmt.Println(str + util.GetMessage(messageTip, config.Language))
 }
 
 func serviceSupport() {
