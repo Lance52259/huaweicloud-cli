@@ -88,9 +88,11 @@ func TestGetParamArrayValue(t *testing.T) {
 
     methodKey := "POST"
     pathValue[methodKey] = nil
+    dataMap["base_path"] = "/test"
+    apiDef.Request.Path = ""
     _, err = getParamObject(dataMap, &apiDef)
     assert.NotNil(t, err)
-    assert.Equal(t, pathKey, apiDef.Request.Path)
+    assert.Equal(t, "/test"+pathKey, apiDef.Request.Path)
 
     // no param array
     methodMap := make(map[string]interface{})
