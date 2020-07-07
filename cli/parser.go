@@ -1128,8 +1128,12 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
     if err != nil {
         return nil, err
     }
-
-    apiDef.Request.Path = pathKey
+    basePath, ok := resultMap["base_path"].(string)
+    if ok && basePath != REF_SEPARATOR {
+        // 若base_path有值且不为“/”，则路径先拼接base_path的值
+        apiDef.Request.Path = basePath
+    }
+    apiDef.Request.Path += pathKey
     pathItemMap, ok := pathsMap[pathKey].(map[string]interface{})
     if !ok {
         util.CLIDebug(fmt.Sprintf("parse.getParamObject failed:%s not map[string]interface", pathKey))
@@ -1216,8 +1220,7 @@ func checkParamExists(key string, value string, paramArr []interface{}) (bool, e
         }
         v1, ok := paraMap[key].(string)
         if !ok {
-            util.CLIDebug(fmt.Sprintf("parse.checkParamExists failed:%s not exist", key))
-            return false, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
+            continue
         }
         if value == v1 {
             return true, nil
