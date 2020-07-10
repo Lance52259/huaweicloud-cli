@@ -82,7 +82,6 @@ var OptionsLib = []string{
     config.HELP,
     config.MODE,
     config.JSON_INPUT,
-    PROJECT_ID,
 }
 
 var UserAuthentication = []string{

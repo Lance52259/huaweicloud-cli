@@ -57,11 +57,11 @@ const (
     DefaultRootKey    = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
     expiresAt         = "expires_at"
     UpdaterDiff       = 31536000
-    ApiExplorerBackup = "https://apiexplorer.alpha.cn-north-7.myhuaweicloud.cn"
-    ApiExplorerDomain = "https://self.wlcb1api.inhuawei.com/APIExplorerServer"
 )
 
 var (
+    ApiExplorerBackup    = "https://apiexplorer.alpha.cn-north-7.myhuaweicloud.cn"
+    ApiExplorerDomain    = "https://self.wlcb1api.inhuawei.com/APIExplorerServer"
     DepositoryUrl        = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
     ServicesUrl          = ApiExplorerDomain + "/v2/products?online_cli=1"
     ApiListUrl           = ApiExplorerDomain + "/v2/apis"
