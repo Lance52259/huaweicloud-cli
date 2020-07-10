@@ -15,35 +15,6 @@ import (
 	"time"
 )
 
-func createJob(url string, data interface{}) []byte {
-
-	// 超时时间：5秒
-	client := initHttpClient()
-
-	jsonStr, err := json.Marshal(data)
-	if err != nil {
-		panic(err)
-	}
-	// 提交请求
-	reqest, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonStr))
-	if err != nil {
-		panic(err)
-	}
-
-	setHeader(reqest)
-
-	resp, resperr := client.Do(reqest)
-	if resperr != nil {
-		panic(resperr)
-	}
-	defer resp.Body.Close()
-
-	result, err := ioutil.ReadAll(resp.Body)
-	if err != nil {
-		panic(err)
-	}
-	return result
-}
 
 func initHttpClient() *http.Client {
 	client := &http.Client{Timeout: 30 * time.Second}
@@ -52,6 +23,7 @@ func initHttpClient() *http.Client {
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 	}
 	client.Transport = tr
+
 	return client
 }
 
@@ -84,9 +56,36 @@ func detialTemplate(id string) *Template {
 
 func runJob(param JobParam) string {
 	url := config.TemplateUrl + "/v2/jobs/template"
-	resp := createJob(url, param)
+
+	// 超时时间：5秒
+	client := initHttpClient()
+
+	jsonStr, err := json.Marshal(param)
+	if err != nil {
+		panic(err)
+	}
+	// 提交请求
+	reqest, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonStr))
+	if err != nil {
+		panic(err)
+	}
+
+	setHeader(reqest)
+
+	resp, resperr := client.Do(reqest)
+	if resperr != nil {
+		panic(resperr)
+	}
+	defer resp.Body.Close()
+
+	result, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		panic(err)
+	}
+
+
 	j := new(JobResult)
-	err := json.Unmarshal(resp, j)
+	err = json.Unmarshal(result, j)
 	if err != nil {
 		fmt.Println("Can't decode json message", err)
 	}
@@ -158,24 +157,21 @@ func downloadApp(job_id string) bool {
 	if err != nil {
 		panic(err)
 	}
-	num, err := CopyFile(code, dir)
-	if num != 0 && err == nil {
+	dstFile, err := os.Create(dir + "\\app.zip")
+	if err != nil {
+		fmt.Println(err.Error())
+		return false
+	}
+	defer dstFile.Close()
+	fmt.Println("success")
+	fmt.Println("File has been downloaded to: " + dir + "\\app.zip")
+	written, err := io.Copy(dstFile, bytes.NewReader(code))
+	if written != 0 && err == nil {
 		return true
 	}
 	return false
 }
 
-func CopyFile(byte []byte, dst string) (w int64, err error) {
-	dstFile, err := os.Create(dst + "\\app.zip")
-	if err != nil {
-		fmt.Println(err.Error())
-		return
-	}
-	defer dstFile.Close()
-	fmt.Println("success")
-	fmt.Println("File has been downloaded to: " + dst + "\\app.zip")
-	return io.Copy(dstFile, bytes.NewReader(byte))
-}
 
 func setHeader(reqest *http.Request) {
 	// 增加header选项
