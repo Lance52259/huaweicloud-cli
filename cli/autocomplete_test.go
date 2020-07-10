@@ -28,7 +28,7 @@ func TestParseCompletion(t *testing.T) {
     assert.Equal(t, completion, complete)
 }
 
-func TestGetConfigureParam(t *testing.T) {
+func TestParseLineForAutoCompletion(t *testing.T) {
     line1 := "hcloud css ShowPolicy "
     point1 := 22
     result1 := parseLineForAutoCompletion(line1, point1)
@@ -55,7 +55,19 @@ func TestGetConfigureParam(t *testing.T) {
 
 }
 
-func TestParseLineForAutoCompletion(t *testing.T) {
+func TestGetServiceParam(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    args := []string{
+        "ecs",
+        "CreateServers",
+        "--help",
+    }
+    _, err := getServiceParam(args)
+    assert.Equal(t, nil, err)
+}
+
+func TestGetConfigureParam(t *testing.T) {
     argSet := []string{"configure", config.SET}
     setResult := getConfigureParam(argSet)
     assert.Equal(t, configureSetParam, setResult)
@@ -168,8 +180,6 @@ func TestAddDefaultParam(t *testing.T) {
     expectResult := []string{
         paramHelp,
         paramRegion,
-        outputCols,
-        outputRows,
     }
 
     assert.Equal(t, expectResult, params)

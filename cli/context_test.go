@@ -141,5 +141,64 @@ func TestGetServiceEndpoint(t *testing.T) {
     assert.Equal(t, "br-iaas-odin1", endpointInfo.GroupInfo[0].Region)
 }
 
+func TestUseAnonymousParamCheck(t *testing.T) {
+    SetInnerRequestFlag()
+    meta.SetDefaultPath()
+    serviceCmd := []string{
+        "hcloud",
+        "ecs",
+        "CreateServers",
+        "--server.availability_zone=br-iaas-odin1a",
+        "--server.flavorRef=c3.small.1",
+        "--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
+        "--server.name=hcloudTest6",
+        "--server.vpcid=e142a9da-c2db-4cba-XXXX-ab425748c2ff",
+        "--server.nics.1.subnet_id=423ef46d-6eac-4cfa-XXXX-cea28204a108",
+        "--server.root_volume.volumetype=SATA",
+        "--debug",
+        "--region=cn-north-7",
+        "--project_id=123456",
+        "--access-key=abc",
+        "--secret-key=456",
+    }
 
+    inputParams := getCommandParams(serviceCmd)
+    command, err := constructCommand(serviceCmd)
+    assert.Nil(t, err)
+    ctx, err := NewCLIContext(&command, inputParams)
+    assert.Nil(t, err)
+    checked := ctx.useAnonymousParamCheck(UserAuthentication)
+    assert.Equal(t, 3, len(checked))
+    checked = ctx.useAnonymousParamCheck(AkskAuthentication)
+    assert.Equal(t, 0, len(checked))
+}
 
+func TestAddDomainIdHeader(t *testing.T) {
+    SetInnerRequestFlag()
+    meta.SetDefaultPath()
+    serviceCmd := []string{
+        "hcloud",
+        "ecs",
+        "CreateServers",
+        "--server.availability_zone=br-iaas-odin1a",
+        "--server.flavorRef=c3.small.1",
+        "--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
+        "--server.name=hcloudTest6",
+        "--server.vpcid=e142a9da-c2db-4cba-XXXX-ab425748c2ff",
+        "--debug",
+        "--region=cn-north-7",
+        "--project_id=123456",
+        "--access-key=abc",
+        "--secret-key=456",
+        "--domain-id=38735671c27648dXXXXca6cbc7e81228",
+    }
+    inputParams := getCommandParams(serviceCmd)
+    command, err := constructCommand(serviceCmd)
+    assert.Nil(t, err)
+    ctx, err := NewCLIContext(&command, inputParams)
+    assert.Nil(t, err)
+    cliRequest, err := ctx.constructCLIRequest()
+    err = ctx.addDomainIdHeader(&cliRequest, meta.AKSK, true)
+    assert.Equal(t, 1, len(cliRequest.Headers))
+    assert.Nil(t, err)
+}

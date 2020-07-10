@@ -128,11 +128,11 @@ func isHelpParam(input string) bool {
 }
 
 func isNoValueParam(input string) bool {
-    return isHelpParam(input) || strings.EqualFold("--debug", input)
+    return isHelpParam(input) || strings.EqualFold("--debug", input) || strings.HasPrefix(strings.ToLower(input), "--output-num=")
 }
 
 func isAuthParam(input string) bool {
-    authParam := []string{"access-key", "secret-key"}
+    authParam := []string{"access-key", "secret-key", "domain-id"}
     authParam = append(authParam, UserAuthentication...)
     return util.IsContainParam(input, authParam)
 }
@@ -226,12 +226,13 @@ func apiContainParamIgnoreCase(key string, operations map[string][]string) (cont
 }
 
 func isServiceValid(service string) (valid bool, standardService string) {
-    services, isLocalCache, err := getAllService()
+    services, globalService, isLocalCache, err := getAllService()
     if err != nil {
         return false, service
     }
     valid, standardService = isContainParamIgnoreCase(service, services)
     if valid {
+        config.IsGlobalService = util.IsContainParam(service, globalService)
         return true, standardService
     }
 
@@ -239,13 +240,13 @@ func isServiceValid(service string) (valid bool, standardService string) {
         return false, service
     }
 
-    remoteServices, err := getServicesFromRemote()
+    remoteServices, globalRegion, err := getServicesFromRemote()
     if err != nil {
         return false, service
     }
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
-    writeLocalCache(fileName, meta.FC_HELP, remoteServices)
-
+    writeLocalCache(fileName, meta.FC_HELP, remoteServices, globalRegion)
+    config.IsGlobalService = util.IsContainParam(service, globalRegion)
     return isContainParamIgnoreCase(service, remoteServices)
 }
 
@@ -270,7 +271,7 @@ func isOperationValid(service string, operation string) (valid bool, standardOpe
     fileName := meta.GetFullFileName(service, meta.ApiListFile)
     servicePath := meta.GetServicePath(service)
     util.MakeDirIfNotExist(servicePath)
-    writeLocalCache(fileName, meta.FC_HELP, remoteOperations)
+    writeLocalCache(fileName, meta.FC_HELP, remoteOperations, nil)
 
     return apiContainParamIgnoreCase(operation, remoteOperations)
 }
@@ -453,45 +454,56 @@ func constructCommand(commandStr []string) (command Command, err error) {
 func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefinition) {
     flag := true
     for _, v := range cliContext.inputParams {
-        if strings.HasPrefix(strings.ToLower(v),"--output-cols=") || strings.HasPrefix(strings.ToLower(v),"--output-rows=") || strings.EqualFold(v,"--output=table") {
+        if strings.HasPrefix(strings.ToLower(v), "--output-cols=") || strings.HasPrefix(strings.ToLower(v), "--output-rows=") || strings.EqualFold(v, "--output=table") {
             flag = false
             break
         }
     }
-    if flag && !strings.EqualFold(cliContext.profile.OutputFormat,"table") {
+    if flag && !strings.EqualFold(cliContext.profile.OutputFormat, "table") {
         return
     }
-    columns := make([]meta.Column, 1)
-    numColum := meta.Column {
-        Name : "NO.",
-        ColPath : "@index",
-        Align : meta.ALIGN_CENTRE,
+    columns := make([]util.Column, 1)
+    numColum := util.Column{
+        Name:    "NO.",
+        ColPath: "@index",
+        Align:   util.ALIGN_CENTRE,
     }
     columns[0] = numColum
     var tablePath string
+    var numFlag bool
     for _, val := range cliContext.inputParams {
         if strings.HasPrefix(strings.ToLower(val), "--output-cols=") {
-            str := val[strings.Index(val,"=") + 1 :]
-            varStr := strings.Split(str,",")
+            str := val[strings.Index(val, "=")+1:]
+            varStr := strings.Split(str, ",")
             for _, v := range varStr {
-                column := meta.Column {
-                    Name : v,
-                    Align : meta.ALIGN_CENTRE,
+                v = strings.Trim(v, " ")
+                if len(v) > 0 {
+                    column := util.Column{
+                        Name:  v,
+                        Align: util.ALIGN_CENTRE,
+                    }
+                    columns = append(columns, column)
                 }
-                columns = append(columns, column)
             }
         }
-        if strings.HasPrefix(strings.ToLower(val),"--output-rows=") {
-            tablePath = val[strings.Index(val,"=") + 1 :]
+        if strings.HasPrefix(strings.ToLower(val), "--output-rows=") {
+            tablePath = val[strings.Index(val, "=")+1:]
+            tablePath = strings.ReplaceAll(tablePath, " ", "")
+        }
+        if strings.EqualFold(val, "--output-num=false") {
+            numFlag = true
         }
     }
-    tablePrintInfo := meta.TablePrintInfo {
-        TablePath : tablePath,
-        Columns : columns,
+    if numFlag {
+        columns = columns[1:]
     }
-    apiDef.Output = &meta.OutputDefinition {
-        PrettyJson : "",
-        TableFormat : &tablePrintInfo,
+    tablePrintInfo := util.TablePrintInfo{
+        TablePath: tablePath,
+        Columns:   columns,
+    }
+    apiDef.Output = &util.OutputDefinition{
+        PrettyJson:  "",
+        TableFormat: &tablePrintInfo,
     }
 }
 
@@ -558,7 +570,6 @@ func parseCliInputParam(commandStr []string) (paramMap map[string]string, err er
     return paramMap, nil
 }
 
-
 func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, error) {
     paramMap, err := parseCliInputParam(cmdStr)
     if err != nil {
@@ -579,7 +590,7 @@ func checkConfigureInput(multiLevelCmd []string) bool {
         return false
     }
 
-    if !util.IsContainParam(operation, config.ConfigureCmd) && !util.IsContainParam(operation, config.CompleteCmd){
+    if !util.IsContainParam(operation, config.ConfigureCmd) && !util.IsContainParam(operation, config.CompleteCmd) {
         fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
         return false
     }
@@ -620,7 +631,7 @@ func processMultiLevelSystemCommand(multiLevelCmd []string) {
     command := multiLevelCmd[1]
     if strings.EqualFold(command, "configure") {
         doConfigureCmd(multiLevelCmd)
-    } else if strings.EqualFold(command, "auto-complete"){
+    } else if strings.EqualFold(command, "auto-complete") {
         doAutoCompleteCmd(multiLevelCmd)
     } else {
         fmt.Println(util.GetMessage1(util.MSG_UNKNOW_COMMAND_ERROR, config.Language, command))
@@ -908,8 +919,9 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
 
     // get options
     param := append(OptionsLib, UserAuthentication...)
+    param = append(param, PROJECT_ID)
     for index := 0; index < len(param); index++ {
-        if paramKey == param[index] {
+        if strings.EqualFold(paramKey, param[index]) {
             objParam = config.ParamPrefix + paramKey + "=" + paramValue
             return objParam, OPTION, nil
         }
@@ -1234,12 +1246,16 @@ func getInnerParam(param string) (meta.InnerParam, error) {
     for index := 0; index < len(ParamsLib); index++ {
 
         innerParam := ParamsLib[index]
+        paramNameTemp := paramName
+        if strings.EqualFold(innerParam.Position, string(FORM_DATA)) {
+           paramNameTemp = addBodyPrefix(paramName)
+        }
         if (strings.Contains(innerParam.ParamName, config.ParamObject)) {
-            if (util.IsParameterMatchAlias(paramName, addBodyPrefix(innerParam.ParamName))) {
+            if (util.IsParameterMatchAlias(paramNameTemp, addBodyPrefix(innerParam.ParamName))) {
                 return innerParam, nil
             }
         } else {
-            if paramName == addBodyPrefix(innerParam.ParamName) {
+            if paramNameTemp == addBodyPrefix(innerParam.ParamName) {
                 return innerParam, nil
             }
         }
@@ -1297,7 +1313,7 @@ func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[st
 func isNormalGlobalService(service string) bool {
 
     for index := 0; index < len(NormalGlobalService); index++ {
-        if service == NormalGlobalService[index] {
+        if strings.EqualFold(service, NormalGlobalService[index]) {
             return true
         }
     }
@@ -1309,7 +1325,7 @@ func isNormalGlobalService(service string) bool {
 func isSpecialGlobalService(service string) bool {
 
     for index := 0; index < len(SpecialGlobalService); index++ {
-        if service == SpecialGlobalService[index] {
+        if strings.EqualFold(service, SpecialGlobalService[index]) {
             return true
         }
     }
@@ -1677,9 +1693,13 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
     }
     anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
 
-    ak, sk := cliContext.getAnonymousAKSK()
+    ak, sk, domainId := cliContext.getAnonymousAKSK()
+    if config.IsGlobalService && len(domainId) == 0 {
+        return fmt.Errorf(util.GetMessage(util.MSG_DOMAINId_REQUIRED_MISSING_ERROR, config.Language))
+    }
     anonymousProfile.SetEncryptAccessKeyId(ak)
     anonymousProfile.SetEncryptSecretAccessKey(sk)
+    anonymousProfile.SetDomainId(domainId)
     cliContext.profile = &anonymousProfile
     config.SetCurrentProfile(anonymousProfile)
 
@@ -1687,6 +1707,11 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
 }
 
 func createAndSetUserProfile(cliContext *Context) error {
+    paramCheck := cliContext.useAnonymousParamCheck(UserAuthentication)
+    if len(paramCheck) != 0 {
+        return fmt.Errorf(util.GetMessage1(util.MSG_USERNAME_REQUIRED_MISSING_ERROR, config.Language, paramCheck[0]))
+    }
+
     inputProfile := getItemValueByName(cliContext.options, "profile")
     if len(inputProfile) > 0 {
         return fmt.Errorf(util.GetMessage(util.MSG_PROFILE_FORBID_ERROR, config.Language))
@@ -1737,7 +1762,7 @@ func (ctx *Context) setProfile() error {
     var err error
 
     // AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used
-    if ctx.useAnonymousProfile([]string{config.ACCESS_KEY, config.SECRET_KEY}) {
+    if ctx.useAnonymousProfile(AkskAuthentication) {
         err = createAndSetAnonymousProfile(ctx)
     } else if ctx.useAnonymousProfile(UserAuthentication) {
         err = createAndSetUserProfile(ctx)
@@ -1864,5 +1889,3 @@ func ProcessCommand(inputCmd []string) {
     }
     processServiceCommand(command)
 }
-
-

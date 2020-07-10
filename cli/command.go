@@ -75,6 +75,14 @@ func printOperationDescription(description string) {
     fmt.Println()
 }
 
+func printOperationMethod(method string) {
+    fmt.Println(config.METHOD + ":")
+    method = strings.Trim(method, " ")
+    method = strings.Trim(method, "\n")
+    fmt.Println(config.SpaceStr + method)
+    fmt.Println()
+}
+
 func printOperationParams(paramsLib []meta.InnerParam) {
 
     var params []string
@@ -136,6 +144,7 @@ func (c *Command) help() {
         config.ShowCliInfo()
         printServiceInfo(service)
         printOperationDescription(c.definition.Description)
+        printOperationMethod(c.definition.Request.Method)
         printOperationParams(c.definition.Params)
     }
 }

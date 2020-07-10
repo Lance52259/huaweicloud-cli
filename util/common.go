@@ -306,6 +306,16 @@ func IsContainParam(key string, param []string) bool {
     return false
 }
 
+func IsContainAndIndex(key string, param []string) (bool, int) {
+    for index := 0; index < len(param); index++ {
+        if strings.EqualFold(param[index], key) {
+            return true, index
+        }
+    }
+
+    return false, -1
+}
+
 // 用于自定义参数输入判断paths.{*}.{*}.operationId
 // param 输入参数
 // alias 包含{*}的自定义参数项

@@ -110,7 +110,7 @@ func (serviceApis ServiceApis) parseOperations(response *http.Response) (apiCoun
     return
 }
 
-func (serviceApis ServiceApis) parseApiArr(apiArr []interface{}){
+func (serviceApis ServiceApis) parseApiArr(apiArr []interface{}) {
     for index := 0; index < len(apiArr); index++ {
         // 接口版本切片
         if apiMap, ok := apiArr[index].(map[string]interface{}); ok {
@@ -217,21 +217,25 @@ func getOperationsFromRemote(service string) (map[string][]string, error) {
     return serviceApis, nil
 }
 
-func parseServices(resultMap map[string]interface{}, services []string) []string {
+func parseServices(resultMap map[string]interface{}, services, globalServices []string) ([]string, []string) {
     serviceArr, ok := resultMap["products"].([]interface{})
     if !ok {
-        return nil
+        return nil, nil
     }
 
     for index := 0; index < len(serviceArr); index++ {
         if serviceMap, ok := serviceArr[index].(map[string]interface{}); ok {
             if serviceName, isExist := serviceMap["productshort"].(string); isExist {
                 services = append(services, serviceName)
+                // 全球服务添加到 globalServices 中
+                if isGlobal, ok1 := serviceMap["is_global"].(bool); ok1 && isGlobal {
+                    globalServices = append(globalServices, serviceName)
+                }
             }
         }
     }
 
-    return services
+    return services, globalServices
 }
 
 func replaceReference(refValue interface{}) {
@@ -1124,8 +1128,12 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
     if err != nil {
         return nil, err
     }
-
-    apiDef.Request.Path = pathKey
+    basePath, ok := resultMap["base_path"].(string)
+    if ok && basePath != REF_SEPARATOR {
+        // 若base_path有值且不为“/”，则路径先拼接base_path的值
+        apiDef.Request.Path = basePath
+    }
+    apiDef.Request.Path += pathKey
     pathItemMap, ok := pathsMap[pathKey].(map[string]interface{})
     if !ok {
         util.CLIDebug(fmt.Sprintf("parse.getParamObject failed:%s not map[string]interface", pathKey))
@@ -1212,8 +1220,7 @@ func checkParamExists(key string, value string, paramArr []interface{}) (bool, e
         }
         v1, ok := paraMap[key].(string)
         if !ok {
-            util.CLIDebug(fmt.Sprintf("parse.checkParamExists failed:%s not exist", key))
-            return false, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
+            continue
         }
         if value == v1 {
             return true, nil

@@ -40,7 +40,7 @@ func AutoCompletion(Complete *Complete) {
             }
         } else {
             // get all service name
-            serviceList, _, err := getAllService()
+            serviceList, _, _, err := getAllService()
             if err != nil {
                 return
             }
@@ -162,10 +162,6 @@ func addDefaultParam(s []string) []string {
     var defaultParam []string
     // add param region
     defaultParam = append(defaultParam, paramRegion)
-    // add tab output param
-    defaultParam = append(defaultParam, outputCols)
-    defaultParam = append(defaultParam, outputRows)
-
     return append(s, defaultParam...)
 }
 
@@ -211,7 +207,7 @@ func getServiceParam(args []string) ([]string, error) {
     return paramSlice, nil
 }
 
-func PrintfWithFormat(w io.Writer, format string, args ...interface{}) (n int, err error) {
+func PrintfWithFormat(w io.Writer, format string, args ...interface{}) (int, error) {
     return fmt.Fprint(w, fmt.Sprintf(format, args...))
 }
 

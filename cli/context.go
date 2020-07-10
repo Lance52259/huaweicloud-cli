@@ -96,24 +96,41 @@ func (ctx *Context) useAnonymousProfile(targetParam []string) bool {
     return false
 }
 
-func (ctx *Context) getAnonymousAKSK() (string, string) {
+func (ctx *Context) useAnonymousParamCheck(targetParam []string) []string {
 
-    var accessKey, secretKey string
+    targetParamTemp := targetParam
+    for index := 0; index < len(ctx.authParams); index++ {
+        paramKey, _ := getParamDetail(ctx.authParams[index])
+        if contain, indexTemp := util.IsContainAndIndex(paramKey, targetParam); contain {
+            targetParamTemp = append(targetParamTemp[:indexTemp], targetParamTemp[indexTemp+1:]...)
+        }
+
+    }
+
+    return targetParamTemp
+}
+
+func (ctx *Context) getAnonymousAKSK() (string, string, string) {
+
+    var accessKey, secretKey, domainId string
     for index := 0; index < len(ctx.authParams); index++ {
         authParam := ctx.authParams[index]
         paramKey, paramValue := getParamDetail(authParam)
-        if config.ACCESS_KEY == paramKey {
+        if strings.EqualFold(config.ACCESS_KEY, paramKey) {
             accessKey = paramValue
             continue
         }
-
-        if config.SECRET_KEY == paramKey {
+        if config.IsGlobalService && strings.EqualFold(config.DOMAIN_ID, paramKey) {
+            domainId = paramValue
+            continue
+        }
+        if strings.EqualFold(config.SECRET_KEY, paramKey) {
             secretKey = paramValue
             continue
         }
     }
 
-    return accessKey, secretKey
+    return accessKey, secretKey, domainId
 }
 
 func (ctx *Context) getRegion() (string, error) {
@@ -204,8 +221,8 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
             paramValue = filepath.Base(paramValue)
         }
         templateCtx[paramKey] = paramValue
-        if strings.EqualFold(paramKey, config.PROJECT_ID_DU){
-           project = paramValue
+        if strings.EqualFold(paramKey, PROJECT_ID){
+         project = paramValue
         }
     }
 
@@ -361,8 +378,12 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
         if formFileErr != nil {
             return formFileErr
         }
-
-        file, fileErr := os.Open(paramValue)
+        // 对文件名进行校验
+        dir, filename, err := GetFileDirAndName(paramValue)
+        if err != nil {
+            return fmt.Errorf(util.GetMessage(util.MSG_GET_CURRENT_FILE_PATH_ERROR, config.Language))
+        }
+        file, fileErr := os.Open(dir + string(os.PathSeparator) + filename)
         if fileErr != nil {
             return fmt.Errorf(util.GetMessage1(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, paramKey))
         }
@@ -445,9 +466,32 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
     ctx.getRequestHeader(cliRequest)
 
     cliRequest.Scheme = "https"
-    cliRequest.AuthMode = ctx.getAuthMode()
+    authMode := ctx.getAuthMode()
+    cliRequest.AuthMode = authMode
 
-    return
+    err = ctx.addDomainIdHeader(cliRequest, authMode, config.IsGlobalService)
+    return err
+}
+
+func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest, authMode meta.AuthMode, globalService bool) error {
+    // 全局服务的AK/SK模式时，请求头添加 "X-Domain-Id"
+    if globalService && authMode == meta.AKSK {
+        if len(ctx.authParams) > 0 {
+            for _, value := range ctx.authParams {
+                paramKey, paramValue := getParamDetail(value)
+                if strings.EqualFold(config.DOMAIN_ID, paramKey) {
+                    cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+config.X_DOMAIN_ID+"="+paramValue)
+                    return nil
+                }
+            }
+        }
+        if ctx.profile.DomainId != config.NullString {
+            cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+config.X_DOMAIN_ID+"="+ctx.profile.DomainId)
+            return nil
+        }
+        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR, config.Language))
+    }
+    return nil
 }
 
 func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {

@@ -1,5 +1,7 @@
 package meta
 
+import "hwcloudcli/util"
+
 type CLIRequest struct {
     Scheme string      `yaml:"scheme"` // 传输协议 HTTP HTTPS
     Host   string      `yaml:"host"`   // api 的终端节点 主机
@@ -22,27 +24,6 @@ type WaitDefinition struct {
     Status []string `yaml:"status"` // 需要等待的状态
 }
 
-// 表格一列显示数据的属性
-type Column struct {
-    Name    string    `yaml:"column"`
-    Label   string    `yaml:"label"`
-    ColPath string    `yaml:"colPath"`
-    Align   AlignMode `yaml:"align"`
-    Width   int       `yaml:"width"`
-    Max     int       `yaml:"max"`
-}
-
-// table 打印格式
-type TablePrintInfo struct {
-    TablePath string   `yaml:"tablePath"` // 数据源
-    Columns   []Column `yaml:"columns"`   // 展示在表格中的属性
-}
-
-type OutputDefinition struct {
-    PrettyJson  string          `yaml:"prettyJson"`  // 简化json打印
-    TableFormat *TablePrintInfo `yaml:"tableFormat"` // 表格打印
-}
-
 type InnerParam struct {
     ParamName string        `yaml:"paramName"` // 内部参数名
     Alias     string        `yaml:"alias"`     // 别名, cli输入使用
@@ -61,21 +42,22 @@ type InnerParam struct {
 }
 
 type ApiDefinition struct {
-    Params      []InnerParam      `yaml:"params"`
-    Description string            `yaml:"description"`
-    Request     CLIRequest        `yaml:"request"`
-    Wait        *WaitDefinition   `yaml:"wait"`
-    Output      *OutputDefinition `yaml:"output"`
-    UpdateTime  int64             `yaml:"updateTime"`
+    Params      []InnerParam           `yaml:"params"`
+    Description string                 `yaml:"description"`
+    Request     CLIRequest             `yaml:"request"`
+    Wait        *WaitDefinition        `yaml:"wait"`
+    Output      *util.OutputDefinition `yaml:"output"`
+    UpdateTime  int64                  `yaml:"updateTime"`
 }
 
 // service, operation cache
 type ItemList struct {
-    Description string              `json:"description"`
-    UpdateTime  int64               `json:"updateTime"`
-    IsMultiple  bool                `json:"isMultiple"`
-    Items       []string            `json:"items,omitempty"`
-    ApiList     map[string][]string `json:"apiList,omitempty"`
+    Description  string              `json:"description"`
+    UpdateTime   int64               `json:"updateTime"`
+    IsMultiple   bool                `json:"isMultiple"`
+    Items        []string            `json:"items,omitempty"`
+    ApiList      map[string][]string `json:"apiList,omitempty"`
+    GlobalServer []string            `json:"globalServer,omitempty"`
 }
 
 var (
@@ -122,12 +104,4 @@ const (
     XAuthToken     AuthMode = "token"
     OBS_AKSK       AuthMode = "OBS_AKSK"
     SECURITY_TOKEN AuthMode = "SecurityToken"
-)
-
-type AlignMode int
-
-const (
-    ALIGN_LEFT AlignMode = iota
-    ALIGN_CENTRE
-    ALIGN_RIGHT
 )

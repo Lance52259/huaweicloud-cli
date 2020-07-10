@@ -277,7 +277,7 @@ func TestCheckConfigureParam(t *testing.T) {
     assert.NotNil(t, err)
 
     operation = "list"
-    paramMap["output"] = "json"
+    paramMap["output-rows"] = "profiles"
     delete(paramMap, "region")
     delete(paramMap, "profile")
     err = CheckConfigureParam(paramMap, operation)
@@ -461,4 +461,39 @@ func TestSetLanguage(t *testing.T) {
     deleteConfiguration()
 }
 
+func TestSetValue(t *testing.T) {
+    profile := CreateProfile("default")
+    profile.SetConfiguration(&Configuration{Crypter: util.GenerateCryptKey()})
+    paramMap := map[string]string{
+        "access-key": "abc",
+        "secret-key": "123",
+        "region":     "cn-north-7",
+        "output":     "json",
+        "project-id": "abc123",
+        "domain-id":  "test123",
+    }
+    setValue(paramMap, &profile)
+    assert.NotNil(t, profile.AccessKeyId, profile.SecretAccessKey)
+    assert.Equal(t, "cn-north-7", profile.Region)
+    assert.Equal(t, true, meta.AuthMode("AKSK") == profile.AuthMode)
+    assert.Equal(t, "json", profile.OutputFormat)
+    assert.Equal(t, "abc123", profile.ProjectId)
+    assert.Equal(t, "test123", profile.DomainId)
+    profile = Profile{
+        AuthMode:     meta.XAuthToken,
+        OutputFormat: "raw",
+    }
+    profile.SetConfiguration(&Configuration{Crypter: util.GenerateCryptKey()})
+    paramMap = map[string]string{
+        "X-Auth-Token": "abc",
+    }
+    setValue(paramMap, &profile)
+    assert.NotNil(t, profile.XAuthToken)
+}
+
+func TestGetAndPrintDomainId(t *testing.T) {
+    profile := CreateProfile("default")
+    domainId := getAndPrintDomainId(profile)
+    assert.Equal(t, NullString, domainId)
+}
 

@@ -258,4 +258,9 @@ func TestSetExpiredTime(t *testing.T) {
     assert.Equal(t, true, time.Now().Format(time.RFC3339Nano) > profile.ExpiresAt)
 }
 
+func TestSetDomainId(t *testing.T) {
+    profile := CreateProfile("default")
+    profile.SetDomainId("test")
+    assert.Equal(t, "test", profile.DomainId)
+}
 

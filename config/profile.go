@@ -17,7 +17,10 @@ type Profile struct {
     ExpiresAt       string        `json:"expiresAt"`
     Region          string        `json:"region"`
     ProjectId       string        `json:"projectId"`
+    DomainId        string        `json:"domainId"`
+    //  abandoned field
     OutputFormat    string        `json:"output"`
+
 
     config *Configuration /* all profile set */
 }
@@ -41,7 +44,6 @@ func (p Profile) ShowTable() {
 }
 
 func (p Profile) ShowJson() {
-
     jsonByte, err := json.Marshal(p) // 转换成JSON返回的是byte[]
     if err != nil {
         return
@@ -81,6 +83,10 @@ func (p *Profile) setAuthMode(authMode meta.AuthMode) {
 
 func (p *Profile) setRegion(regionId string) {
     p.Region = regionId
+}
+
+func (p *Profile) SetDomainId(domainId string) {
+    p.DomainId = domainId
 }
 
 func (p *Profile) setOutputFormat(output string) {
@@ -142,7 +148,7 @@ func (p Profile) IsValid() error {
     switch p.AuthMode {
     case meta.AKSK:
         if !p.IsAKSKValid() {
-            return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, ACCESS_KEY+","+SECRET_KEY))
+            return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, ACCESS_KEY+Comma+SECRET_KEY))
         }
     case meta.XAuthToken:
         if len(p.XAuthToken) == 0 {
@@ -150,7 +156,7 @@ func (p Profile) IsValid() error {
         }
     case meta.SECURITY_TOKEN:
         if !p.IsAKSKValid() {
-            return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, ACCESS_KEY+","+SECRET_KEY))
+            return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, ACCESS_KEY+Comma+SECRET_KEY))
         }
 
         if len(p.SecurityToken) == 0 {

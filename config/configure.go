@@ -2,6 +2,7 @@ package config
 
 import (
     "bufio"
+    "bytes"
     "encoding/json"
     "fmt"
     "hwcloudcli/meta"
@@ -13,7 +14,7 @@ import (
 
 type Configuration struct {
     CryptKey       string    `json:"cryptKey,omitempty"`
-    Crypter        string    `json:"crypter"`
+    Crypter        string    `json:"crypter,omitempty"`
     Language       string    `json:"language"`
     CurrentProfile string    `json:"current"`
     Profiles       []Profile `json:"profiles"`
@@ -69,38 +70,6 @@ func (conf *Configuration) deleteProfile(profileName string) {
     }
 
     conf.Profiles = append(conf.Profiles[:profileIdx], conf.Profiles[profileIdx+1:]...)
-}
-
-func (conf *Configuration) listProfiles(mode string) {
-
-    fmt.Println("language       : ", conf.Language)
-    fmt.Println("currentProfile : ", conf.CurrentProfile)
-    for index := 0; index < len(conf.Profiles); index++ {
-        profile := conf.Profiles[index]
-        fmt.Println("----------------------------------------------------------")
-        if mode == "json" {
-            profile.ShowJson()
-        } else {
-            profile.ShowTable()
-        }
-        if (len(conf.Profiles) - 1) == index {
-            fmt.Println("----------------------------------------------------------")
-        }
-    }
-}
-
-func (conf *Configuration) showProfile(profileName, mode string) {
-    profile, ok := conf.getProfile(profileName)
-    if !ok {
-        fmt.Println(util.GetMessage1(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, profileName))
-        return
-    }
-
-    if mode == "json" {
-        profile.ShowJson()
-    } else {
-        profile.ShowTable()
-    }
 }
 
 func (conf *Configuration) isEmpty() bool {
@@ -466,24 +435,25 @@ func getAndPrintOutput(profile Profile) string {
     return output
 }
 
+func getAndPrintDomainId(profile Profile) string {
+    var domainId string
+
+    if profile.DomainId != NullString {
+        domainId = profile.DomainId
+    }
+    fmt.Printf("Default Domain ID[%s]: ", domainId)
+
+    return domainId
+}
+
 func getAndPrintDefaultValue(profile Profile, key string) string {
     var value string
-
-    switch key {
-    case ACCESS_KEY:
-        value = getAndPrintAccessKey(profile)
-    case SECRET_KEY:
-        value = getAndPrintSecretKey(profile)
-    case PROJECT_ID:
-        value = getAndPrintProject(profile)
-    case REGION:
-        value = getAndPrintRegion(profile)
-    case OUTPUT:
-        value = getAndPrintOutput(profile)
-    default:
-        return ""
+    for keyTemp, valueFunc := range AKSKConfigureParams {
+        if strings.EqualFold(key, keyTemp) {
+            value = valueFunc(profile)
+            break
+        }
     }
-
     return value
 }
 
@@ -699,6 +669,13 @@ func setValue(paramMap map[string]string, profile *Profile) error {
         profile.SetProjectId(paramMap[PROJECT_ID])
     }
 
+    if paramMap[DOMAIN_ID] != NullString {
+        if profile.AuthMode != meta.AKSK {
+            return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_NOT_AKSK_DOMAINId_ERROR, Language, string(profile.AuthMode)))
+        }
+        profile.SetDomainId(paramMap[DOMAIN_ID])
+    }
+
     if paramMap[SECURITY_TOKEN] != NullString {
         profile.setEncryptSecurityToken(paramMap[SECURITY_TOKEN])
     }
@@ -707,7 +684,7 @@ func setValue(paramMap map[string]string, profile *Profile) error {
 }
 
 func hasModifiedParam(paramMap map[string]string) bool {
-    param := []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN, LANG}
+    param := []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, MODE, SECURITY_TOKEN, X_AUTH_TOKEN, LANG, DOMAIN_ID}
     for index := 0; index < len(param); index++ {
         key := param[index]
         if len(paramMap[key]) != 0 {
@@ -846,12 +823,53 @@ func Show(paramMap map[string]string) {
         return
     }
 
-    if paramMap[PROFILE] == NullString {
+    profileName := paramMap[PROFILE]
+
+    if profileName == NullString {
         fmt.Println(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, PROFILE))
         return
     }
 
-    configuration.showProfile(paramMap[PROFILE], paramMap[OUTPUT])
+    profile, ok := configuration.getProfile(profileName)
+    if !ok {
+        fmt.Println(util.GetMessage1(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, profileName))
+        return
+    }
+
+    jsonStr, err := json.Marshal(profile)
+    if err != nil {
+        fmt.Println(util.GetMessage1(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, profileName))
+        return
+    }
+    var str bytes.Buffer
+    err = json.Indent(&str, []byte(jsonStr), "", "    ")
+    if err != nil {
+        fmt.Println(util.GetMessage(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language))
+        return
+    }
+    body := str.String()
+
+    flag := true
+    for k := range paramMap {
+        if strings.EqualFold(k, OUTPUT_COLS) || strings.EqualFold(k, OUTPUT_ROWS) {
+            flag = false
+            break
+        }
+    }
+    if flag {
+        fmt.Println(body)
+        return
+    }
+    // 表格化打印
+    configTableOutPut(paramMap, body)
+}
+
+func getJsonByte(config Configuration) ([]byte, error) {
+    jsonByte, err := json.Marshal(config) // 转换成JSON返回的是byte[]
+    if err != nil {
+        return nil, err
+    }
+    return jsonByte, nil
 }
 
 func List(paramMap map[string]string) {
@@ -860,8 +878,75 @@ func List(paramMap map[string]string) {
         fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
         return
     }
+    configuration.Crypter = NullString
+    jsonStr, err := getJsonByte(configuration)
+    if err != nil {
+        fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
+    }
+    var str bytes.Buffer
+    err = json.Indent(&str, []byte(jsonStr), "", "    ")
+    if err != nil {
+        fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
+        return
+    }
+    body := str.String()
 
-    configuration.listProfiles(paramMap[OUTPUT])
+    flag := true
+    for k := range paramMap {
+        if strings.EqualFold(k, OUTPUT_COLS) || strings.EqualFold(k, OUTPUT_ROWS) {
+            flag = false
+            break
+        }
+    }
+    if flag {
+        fmt.Println(body)
+        return
+    }
+    // 表格化打印
+    configTableOutPut(paramMap, body)
+
+}
+
+func configTableOutPut(paramMap map[string]string, body string) {
+    var rows string
+    var cols string
+    for k, v := range paramMap {
+        if strings.EqualFold(k, OUTPUT_ROWS) {
+            rows = v
+        } else if strings.EqualFold(k, OUTPUT_COLS) {
+            cols = v
+        }
+    }
+    format := "table"
+    columns := make([]util.Column, 1)
+    numColum := util.Column{
+        Name:    "NO.",
+        ColPath: "@index",
+        Align:   util.ALIGN_CENTRE,
+    }
+    columns[0] = numColum
+    if cols != NullString {
+        varStr := strings.Split(cols, Comma)
+        for _, v := range varStr {
+            column := util.Column{
+                Name:  v,
+                Align: util.ALIGN_CENTRE,
+            }
+            columns = append(columns, column)
+        }
+    }
+
+    tablePrintInfo := util.TablePrintInfo{
+        TablePath: rows,
+        Columns:   columns,
+    }
+    tablePrintInfo.Columns = columns
+    output := &util.OutputDefinition{
+        PrettyJson:  "",
+        TableFormat: &tablePrintInfo,
+    }
+
+    util.TableOutput(body, output, format)
 }
 
 func Delete(paramMap map[string]string) {
@@ -948,7 +1033,7 @@ func configureListHelp() {
     fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP, Language))
     fmt.Println()
     fmt.Println(USAGE + ":")
-    fmt.Println(SpaceStr + "hcloud configure list [--output={table|json}]")
+    fmt.Println(SpaceStr + "hcloud configure list [--output-rows=profiles]")
     fmt.Println()
 
     fourSpace := SpaceStr + SpaceStr
@@ -963,7 +1048,7 @@ func configureShowHelp() {
     fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP, Language))
     fmt.Println()
     fmt.Println(USAGE + ":")
-    fmt.Println(SpaceStr + "hcloud configure show --profile=profileName [--output={table|json}]")
+    fmt.Println(SpaceStr + "hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]")
     fmt.Println()
 
     fourSpace := SpaceStr + SpaceStr
