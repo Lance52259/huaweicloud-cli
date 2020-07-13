@@ -87,7 +87,7 @@ func runJob(param JobParam) string {
 	j := new(JobResult)
 	err = json.Unmarshal(result, j)
 	if err != nil {
-		fmt.Println("Can't decode json message", err)
+		panic(err)
 	}
 	return j.Job_id
 }
