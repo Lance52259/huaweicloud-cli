@@ -102,8 +102,6 @@ func showDetail(list *Templates) {
 	showDetial(template.Id)
 }
 
-
-
 func generate(keywords string) {
 	list := listTemplate(keywords)
 	fmt.Println("Get the following template:")
@@ -158,37 +156,6 @@ func generate(keywords string) {
 	var status string
 	fmt.Print("Generate from template .")
 	var i = 0
-	for {
-		status = getJobStatus(jobId)
-		if status == "success" || status == "error" {
-			break;
-		}
-		if i > 60 {
-			fmt.Println("Timeout, task ID ："+ jobId)
-			break;
-		}
-		fmt.Print(".")
-		time.Sleep(time.Duration(1)*time.Second)
-		i++
-	}
-
-	fmt.Println()
-	if status == "error" {
-		fmt.Println("failed Retrying...")
-		regenerate(*param)
-	}
-	if status == "success"{
-		downloadApp(jobId)
-	}
-	os.Exit(0)
-}
-
-func regenerate(param JobParam)  {
-	jobId := runJob(param)
-
-	var status string
-	fmt.Print("Generate from template .")
-	var i= 0
 	for {
 		status = getJobStatus(jobId)
 		if status == "success" || status == "error" {
