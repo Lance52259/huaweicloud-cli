@@ -1,136 +1,136 @@
 package meta
 
 import (
-	"fmt"
-	"hwcloudcli/util"
-	"io/ioutil"
-	"math"
-	"os"
-	"strings"
+    "fmt"
+    "hwcloudcli/util"
+    "io/ioutil"
+    "math"
+    "os"
+    "strings"
 )
 
 func SetRootPath(rootPath string) {
-	util.MakeDirIfNotExist(rootPath)
-	RootPath = rootPath
+    util.MakeDirIfNotExist(rootPath)
+    RootPath = rootPath
 }
 
 func GetRootPath() string {
-	return RootPath
+    return RootPath
 }
 
 func SetMetadataPath(metadataPath string) {
-	util.MakeDirIfNotExist(metadataPath)
-	MetadataPath = metadataPath
+    util.MakeDirIfNotExist(metadataPath)
+    MetadataPath = metadataPath
 }
 
 func GetMetadataPath() string {
-	return MetadataPath
+    return MetadataPath
 }
 
 func SetTemplateMetaPath(templatePath string) {
-	util.MakeDirIfNotExist(templatePath)
+    util.MakeDirIfNotExist(templatePath)
 
-	TemplatePath = templatePath
+    TemplatePath = templatePath
 }
 
 func GetTemplateMetaPath() string {
-	return TemplatePath
+    return TemplatePath
 }
 
 func SetCustomMetaPath(customPath string) {
-	util.MakeDirIfNotExist(customPath)
-	CustomPath = customPath
+    util.MakeDirIfNotExist(customPath)
+    CustomPath = customPath
 }
 
 func GetCustomMetaPath() string {
-	return CustomPath
+    return CustomPath
 }
 
 func SetDefaultPath() {
-	if util.IsWindows() {
-		SetRootPath(util.GetHomePath() + "\\.hcloud\\")
-		SetMetadataPath(GetRootPath() + MetaDataName + "\\")
-		SetTemplateMetaPath(GetMetadataPath() + TemplateMeta + "\\")
-		SetCustomMetaPath(GetMetadataPath() + CustomMeta + "\\")
-	} else {
-		SetRootPath(util.GetHomePath() + "/.hcloud/")
-		SetMetadataPath(GetRootPath() + MetaDataName + "/")
-		SetTemplateMetaPath(GetMetadataPath() + TemplateMeta + "/")
-		SetCustomMetaPath(GetMetadataPath() + CustomMeta + "/")
-	}
+    if util.IsWindows() {
+        SetRootPath(util.GetHomePath() + "\\.hcloud\\")
+        SetMetadataPath(GetRootPath() + MetaDataName + "\\")
+        SetTemplateMetaPath(GetMetadataPath() + TemplateMeta + "\\")
+        SetCustomMetaPath(GetMetadataPath() + CustomMeta + "\\")
+    } else {
+        SetRootPath(util.GetHomePath() + "/.hcloud/")
+        SetMetadataPath(GetRootPath() + MetaDataName + "/")
+        SetTemplateMetaPath(GetMetadataPath() + TemplateMeta + "/")
+        SetCustomMetaPath(GetMetadataPath() + CustomMeta + "/")
+    }
 }
 
 func GetServicePath(service string) string {
-	return GetTemplateMetaPath() + service + string(os.PathSeparator)
+    return GetTemplateMetaPath() + strings.ToLower(service) + string(os.PathSeparator)
 }
 
 func GetFullFileName(service string, file string) string {
-	return GetServicePath(service) + file
+    return GetServicePath(service) + file
 }
 
 func removeTemplate() {
 
-	/* remove api template, api list, endpoint cache file */
-	templatePath, err := ioutil.ReadDir(GetTemplateMetaPath())
-	if nil != err {
-		util.CLIDebug(fmt.Sprintf("meta.removeTemplate failed:%v",err))
-		return
-	}
+    // remove api template, api list, endpoint cache file
+    templatePath, err := ioutil.ReadDir(GetTemplateMetaPath())
+    if err != nil {
+        util.CLIDebug(fmt.Sprintf("meta.removeTemplate failed:%v", err))
+        return
+    }
 
-	for _, serviceDir := range templatePath {
-		servicePath, err := ioutil.ReadDir(GetTemplateMetaPath() + serviceDir.Name())
-		if nil != err {
-			continue
-		}
+    for _, serviceDir := range templatePath {
+        servicePath, err := ioutil.ReadDir(GetTemplateMetaPath() + serviceDir.Name())
+        if err != nil {
+            continue
+        }
 
-		apiPath := GetServicePath(serviceDir.Name())
-		for _, apiFile := range servicePath {
-			if !apiFile.IsDir() && strings.HasSuffix(apiFile.Name(), ".yaml") {
-				_ = os.Remove(apiPath + apiFile.Name())
-			}
+        apiPath := GetServicePath(serviceDir.Name())
+        for _, apiFile := range servicePath {
+            if !apiFile.IsDir() && strings.HasSuffix(apiFile.Name(), ".yaml") {
+                _ = os.Remove(apiPath + apiFile.Name())
+            }
 
-			if !apiFile.IsDir() && ApiListFile == apiFile.Name() {
-				_ = os.Remove(apiPath + ApiListFile)
-			}
+            if !apiFile.IsDir() && apiFile.Name() == ApiListFile {
+                _ = os.Remove(apiPath + ApiListFile)
+            }
 
-			if !apiFile.IsDir() && EndpointFile == apiFile.Name() {
-				_ = os.Remove(apiPath + EndpointFile)
-			}
-		}
-	}
+            if !apiFile.IsDir() && apiFile.Name() == EndpointFile {
+                _ = os.Remove(apiPath + EndpointFile)
+            }
+        }
+    }
 }
 
 func removeSystemCache() {
 
-	/* remove service list cache file */
-	metaPath, err := ioutil.ReadDir(GetMetadataPath())
-	if nil != err {
-		util.CLIDebug(fmt.Sprintf("meta.removeSystemCache failed:%v",err))
-		return
-	}
+    // remove service list cache file
+    metaPath, err := ioutil.ReadDir(GetMetadataPath())
+    if err != nil {
+        util.CLIDebug(fmt.Sprintf("meta.removeSystemCache failed:%v", err))
+        return
+    }
 
-	for _, subMeta := range metaPath {
-		if !subMeta.IsDir() && ServiceListFile == subMeta.Name() {
-			_ = os.Remove(GetMetadataPath() + ServiceListFile)
-		}
-	}
+    for _, subMeta := range metaPath {
+        if !subMeta.IsDir() && ServiceListFile == subMeta.Name() {
+            _ = os.Remove(GetMetadataPath() + ServiceListFile)
+        }
+    }
 }
 
 func ClearMeta() {
-	removeTemplate()
-	removeSystemCache()
-	fmt.Println(util.GetMessage(util.MSG_CACHE_CLEAR_SUCCESS,Language))
+    removeTemplate()
+    removeSystemCache()
+    fmt.Println(util.GetMessage(util.MSG_CACHE_CLEAR_SUCCESS, Language))
 }
 
 func SetMetaExpireTime() {
 
-	if "beta" == EnvType {
-		HelpInfoListExpireTime = 60 /* 60 seconds */
-		TemplateExpireTime     = 60
-		EndpointExpireTime     = 60
-	} else {
-		HelpInfoListExpireTime = math.MaxInt64 /* never */
-		TemplateExpireTime     = math.MaxInt64
-		EndpointExpireTime     = math.MaxInt64
-	}
+    if EnvType == "beta" {
+        HelpInfoListExpireTime = 60 // 60 seconds
+        TemplateExpireTime = 60
+        EndpointExpireTime = 60
+    } else {
+        HelpInfoListExpireTime = math.MaxInt64 // never
+        TemplateExpireTime = math.MaxInt64
+        EndpointExpireTime = math.MaxInt64
+    }
 }

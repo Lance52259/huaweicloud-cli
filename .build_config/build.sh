@@ -3,29 +3,39 @@ Package_NAME=${Package_NAME} # 自定义服务名称供构建打包使用，此�
 Release_Version=${Release_Version} # 自定义构建包版本号
 Depository=${Depository}
 Api_Url=${Api_Url}
+Api_Url_BackUp=${Api_Url_BackUp}
 envType=${envType}
-flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExplorerDomain=${Api_Url} -X hwcloudcli/meta.EnvType=${envType}"
+flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExplorerDomain=${Api_Url} -X hwcloudcli/config.ApiExplorerBackup=${Api_Url_BackUp} -X hwcloudcli/meta.EnvType=${envType}"
 ##export GO111MODULE=off
-export GOPROXY=http://cmc-cd-mirror.rnd.huawei.com/goproxy/
+export GOPROXY=http://cmc.centralrepo.rnd.huawei.com/cbu-go,direct
+
 
 echo "building project windows ..."
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build  -ldflags "${flags}" -o hcloud.exe
+cd ./cmd/hcloud
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build  -ldflags "${flags}" -o ../../hcloud.exe
+cd ../../
 zip ${Package_NAME}-windows-amd64.zip hcloud.exe README.md OpenSourceSoftwareNotice.doc
 rm -f ./hcloud.exe
 
 echo "building project mac ..."
-CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build  -ldflags "${flags}" -o hcloud
+cd ./cmd/hcloud
+CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build  -ldflags "${flags}" -o ../../hcloud
+cd ../../
 tar zcvf ${Package_NAME}-mac-amd64.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
 rm -f ./hcloud
 
 echo "building project linux ..."
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build  -ldflags "${flags}" -o hcloud
+cd ./cmd/hcloud
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build  -ldflags "${flags}" -o ../../hcloud
+cd ../../
 tar zcvf ${Package_NAME}-linux-amd64.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
 rm -f ./hcloud
 
 echo "building project arm ..."
+cd ./cmd/hcloud
 rm -rf hcloud.syso
-CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build  -ldflags "${flags}" -o hcloud
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build  -ldflags "${flags}" -o ../../hcloud
+cd ../../
 tar zcvf ${Package_NAME}-linux-arm64.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
 rm -f ./hcloud
 echo "build project successful"

@@ -1,138 +1,156 @@
 package cli
 
 import (
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/meta"
-	"sort"
-	"testing"
+    "github.com/stretchr/testify/assert"
+    "hwcloudcli/meta"
+    "sort"
+    "testing"
 )
 
 func TestIsHelp(t *testing.T) {
 
-	meta.SetDefaultPath()
-	serviceCmd := []string{
-		"hcloud",
-		"ecs",
-		"CreateServers",
-	}
-	isHelp := IsHelp(serviceCmd)
-	assert.False(t, isHelp)
+    meta.SetDefaultPath()
+    serviceCmd := []string{
+        "hcloud",
+        "ecs",
+        "CreateServers",
+    }
+    isHelp := IsHelp(serviceCmd)
+    assert.False(t, isHelp)
 }
 
 func TestIsHelpTrue(t *testing.T) {
 
-	meta.SetDefaultPath()
-	serviceCmd := []string{
-		"hcloud",
-		"--help",
-	}
-	isHelp := IsHelp(serviceCmd)
-	assert.True(t, isHelp)
+    meta.SetDefaultPath()
+    serviceCmd := []string{
+        "hcloud",
+        "--help",
+    }
+    isHelp := IsHelp(serviceCmd)
+    assert.True(t, isHelp)
 }
 
 func TestIsHelpFalse(t *testing.T) {
 
-	meta.SetDefaultPath()
-	serviceCmd := []string{
-		"hcloud",
-	}
-	isHelp := IsHelp(serviceCmd)
-	assert.False(t, isHelp)
+    meta.SetDefaultPath()
+    serviceCmd := []string{
+        "hcloud",
+    }
+    isHelp := IsHelp(serviceCmd)
+    assert.False(t, isHelp)
 }
 
 func TestOptionHelp(t *testing.T) {
 
-	optionHelp()
-	assert.True(t, true)
+    optionHelp()
+    assert.True(t, true)
 }
 
 func TestSystemHelp(t *testing.T) {
 
-	SystemHelp()
-	assert.True(t, true)
+    SystemHelp(true)
+    assert.True(t, true)
 }
 
 func TestServiceSupport(t *testing.T) {
-	InnerRequestFlag = true
-	serviceSupport()
+    InnerRequestFlag = true
+    serviceSupport()
 }
 
 func TestGetUsage(t *testing.T) {
-	InnerRequestFlag = true
-	serviceCmd := []string{
-		"hcloud",
-		"ecs",
-		"ListServersDetails",
-		"--access-key=H9NNF",
-		"--secret-key=Mls73",
-		"--region=br-iaas-odin1",
-		"--project_id=060576828680d5762f20c0134588f135",
-		"--page=2",
-		"--limit=5",
-		"--profile=aoding",
-	}
+    InnerRequestFlag = true
+    serviceCmd := []string{
+        "hcloud",
+        "ecs",
+        "ListServersDetails",
+        "--access-key=H9NNF",
+        "--secret-key=Mls73",
+        "--region=br-iaas-odin1",
+        "--project_id=060576828680d5762f20c0134588f135",
+        "--page=2",
+        "--limit=5",
+        "--profile=aoding",
+    }
 
-	constructCommand(serviceCmd)
-	paramsLib := ParamsLib
-	sort.Sort(ParamSlice(paramsLib))
-	/* get params */
-	for index := 0; index < len(paramsLib); index++ {
+    constructCommand(serviceCmd)
+    paramsLib := ParamsLib
+    sort.Sort(ParamSlice(paramsLib))
+    // get params
+    for index := 0; index < len(paramsLib); index++ {
 
-		param := paramsLib[index]
+        param := paramsLib[index]
 
-		if isHiddenParam(param.ParamName) {
-			continue
-		}
+        if isHiddenParam(param.ParamName) {
+            continue
+        }
 
-		getUsage(&param)
-	}
+        getUsage(&param)
+    }
 }
 
 func TestAssociationService(t *testing.T) {
-	InnerRequestFlag = true
-	meta.SetDefaultPath()
-	AssociationService("ecs", "List")
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    AssociationService("ecs", "List")
 }
 
 func TestAssociationServiceIsValidInput(t *testing.T) {
-	InnerRequestFlag = true
-	meta.SetDefaultPath()
-	AssociationService("ecss", "help")
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    AssociationService("ecss", "help")
 }
 
 func TestGetAllService(t *testing.T) {
-	InnerRequestFlag = true
-	meta.SetDefaultPath()
-	services, _, err := getAllService()
-	assert.NotNil(t, services)
-	assert.Nil(t, err)
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    services, _, _, err := getAllService()
+    assert.NotNil(t, services)
+    assert.Nil(t, err)
 }
 
 func TestGetServiceOperations(t *testing.T) {
-	InnerRequestFlag = true
-	meta.SetDefaultPath()
-	service := "ECS"
-	result, _, err := getServiceOperations(service)
-	assert.NotNil(t, result)
-	assert.Nil(t, err)
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    service := "ECS"
+    result, _, err := getServiceOperations(service)
+    assert.NotNil(t, result)
+    assert.Nil(t, err)
 }
 
 func TestGetApiDetailFromRemote(t *testing.T) {
-	InnerRequestFlag = true
-	meta.SetDefaultPath()
-	services, _, err := getAllService()
-	assert.NotNil(t, services)
-	assert.Nil(t, err)
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    services, _, _, err := getAllService()
+    assert.NotNil(t, services)
+    assert.Nil(t, err)
 
-	operations, _, err := getServiceOperations(services[0])
-	assert.NotNil(t, operations)
-	assert.Nil(t, err)
+    operations, _, err := getServiceOperations(services[0])
+    assert.NotNil(t, operations)
+    assert.Nil(t, err)
+    var serviceApi string
+    for apiName, version := range operations {
+        if len(version) == 0 {
+            serviceApi = apiName
+        } else {
+            serviceApi = apiName + "/" + version[0]
+        }
+        break
+    }
+    apiDef, err := getProductTemplate(services[0], serviceApi)
+    assert.NotNil(t, apiDef)
+    assert.Nil(t, err)
 
-	apiDef, err := getProductTemplate(services[0], operations[0])
-	assert.NotNil(t, apiDef)
-	assert.Nil(t, err)
+    helpCmd := []string{Hcloud, services[0], serviceApi, "--help"}
+    processServiceCommand(helpCmd)
 
-	helpCmd := []string{"hcloud", services[0], operations[0], "--help"}
-	processServiceCommand(helpCmd)
+}
+
+func TestWriteLocalCache(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    fileName := meta.GetMetadataPath() + meta.ServiceListFile
+    servicesFromRemote, globalService, err := getServicesFromRemote()
+    assert.Nil(t, err)
+    writeLocalCache(fileName, meta.FC_HELP, servicesFromRemote, globalService)
 
 }
