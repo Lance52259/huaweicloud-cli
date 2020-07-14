@@ -88,9 +88,11 @@ func TestGetParamArrayValue(t *testing.T) {
 
     methodKey := "POST"
     pathValue[methodKey] = nil
+    dataMap["base_path"] = "/test"
+    apiDef.Request.Path = ""
     _, err = getParamObject(dataMap, &apiDef)
     assert.NotNil(t, err)
-    assert.Equal(t, pathKey, apiDef.Request.Path)
+    assert.Equal(t, "/test"+pathKey, apiDef.Request.Path)
 
     // no param array
     methodMap := make(map[string]interface{})
@@ -238,16 +240,20 @@ func TestParseServices(t *testing.T) {
     ecsMap := make(map[string]interface{})
     ecsMap["name"] = "xxx"
     ecsMap["productshort"] = "ECS"
+    ecsMap["is_global"] = true
     serviceList[0] = ecsMap
 
     imsMap := make(map[string]interface{})
     imsMap["name"] = "yyy"
     imsMap["productshort"] = "IMS"
+    imsMap["is_global"] = false
     serviceList[1] = imsMap
 
     expect := []string{"ECS", "IMS"}
-    result := parseServices(resultMap, services)
+    var globalServices []string
+    result, globalService := parseServices(resultMap, services, globalServices)
     assert.Equal(t, expect, result)
+    assert.Equal(t, 1, len(globalService))
 }
 
 func TestGetKeyFromMap(t *testing.T) {
@@ -561,7 +567,7 @@ func TestParseOperations(t *testing.T) {
     var serviceApis ServiceApis = make(map[string][]string)
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, err := getAllService()
+    services, _, _, err := getAllService()
     assert.NotNil(t, services)
     assert.Nil(t, err)
     url := config.ApiListUrl + "?productshort=" + getServiceName(services[0]) + "&is_cli_used=true&offset=0&limit=100"
@@ -578,7 +584,7 @@ func TestParseOperations(t *testing.T) {
 func TestGetOperationsFromRemote(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    remoteServices, err := getServicesFromRemote()
+    remoteServices, _, err := getServicesFromRemote()
     assert.NotNil(t, remoteServices)
     assert.Nil(t, err)
     operations, err := getOperationsFromRemote(remoteServices[0])
@@ -590,7 +596,7 @@ func TestParseApiArr(t *testing.T) {
     var serviceApis ServiceApis = make(map[string][]string)
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, err := getAllService()
+    services, _, _, err := getAllService()
     assert.NotNil(t, services)
     assert.Nil(t, err)
     url := config.ApiListUrl + "?productshort=" + getServiceName(services[0]) + "&is_cli_used=true&offset=0&limit=100"

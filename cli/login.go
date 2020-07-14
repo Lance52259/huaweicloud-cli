@@ -61,14 +61,19 @@ func replaceParam(inputSlice []string, paramSlice []string) ([]string, error) {
     paramMap := make(map[string]string)
 
     buildUserAuthMap(paramMap)
-    inputSlice, isProject := isContainProject(inputSlice)
+    isProject := false
+
+    if !config.IsGlobalService {
+        // 全局服务获取token时不加projectId
+        inputSlice, isProject = isContainProject(inputSlice)
+    }
 
     userAuthParam := append(UserAuthentication, config.REGION)
     userAuthParam = append(userAuthParam, config.PROJECT_ID)
     for index := 0; index < len(inputSlice); index++ {
         key, value := getParamDetail(inputSlice[index])
 
-        if !util.IsContainParam(key, userAuthParam) {
+        if !util.IsContainParam(key, userAuthParam) || (config.IsGlobalService && strings.EqualFold(key, config.PROJECT_ID)){
             continue
         }
 
@@ -84,7 +89,7 @@ func replaceParam(inputSlice []string, paramSlice []string) ([]string, error) {
 func setAuthParamsByPosition(inputParams []string, ctx *Context) {
     for index := 0; index < len(inputParams); index++ {
         paramKey, _ := getParamDetail(inputParams[index])
-        if paramKey == config.REGION {
+        if strings.EqualFold(paramKey, config.REGION) {
             ctx.options = append(ctx.options, inputParams[index])
         } else {
             ctx.bodyParams = append(ctx.bodyParams, inputParams[index])

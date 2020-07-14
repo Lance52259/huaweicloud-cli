@@ -77,6 +77,7 @@ var OptionsLib = []string{
     config.DEBUG,
     config.OUTPUT_COLS,
     config.OUTPUT_ROWS,
+    config.OUTPUT_NUM,
     config.PROFILE,
     config.HELP,
     config.MODE,
@@ -87,6 +88,11 @@ var UserAuthentication = []string{
     USERNAME,
     PASSWORD,
     DOMAIN_NAME,
+}
+
+var AkskAuthentication = []string{
+    config.ACCESS_KEY,
+    config.SECRET_KEY,
 }
 
 var (

@@ -103,7 +103,7 @@ func TestAssociationServiceIsValidInput(t *testing.T) {
 func TestGetAllService(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, err := getAllService()
+    services, _, _, err := getAllService()
     assert.NotNil(t, services)
     assert.Nil(t, err)
 }
@@ -120,7 +120,7 @@ func TestGetServiceOperations(t *testing.T) {
 func TestGetApiDetailFromRemote(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, err := getAllService()
+    services, _, _, err := getAllService()
     assert.NotNil(t, services)
     assert.Nil(t, err)
 
@@ -149,8 +149,8 @@ func TestWriteLocalCache(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
-    servicesFromRemote, err := getServicesFromRemote()
+    servicesFromRemote, globalService, err := getServicesFromRemote()
     assert.Nil(t, err)
-    writeLocalCache(fileName, meta.FC_HELP, servicesFromRemote)
+    writeLocalCache(fileName, meta.FC_HELP, servicesFromRemote, globalService)
 
 }
