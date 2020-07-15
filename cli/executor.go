@@ -1046,7 +1046,7 @@ func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}) b
     }
 
     itemLen := len(paramValue)
-    if float64(itemLen) < paramStruct.MinItems || float64(itemLen) > paramStruct.MaxItems {
+    if float64(itemLen) > paramStruct.MaxItems {
         errInfo := util.GetMessage3(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.MinItems), fmt.Sprintf("%v", paramStruct.MaxItems))
         fmt.Println(errInfo)
         return false
@@ -1109,7 +1109,7 @@ func parseBoolean(upItem map[string]interface{}, index int, paramKey, paramValue
 
 func parseArrayLike(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
     if !IsArrayValueValid(&innerParam, upItem[paramKey].([]interface{})) {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, "array"))
+        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_ARRAYVALUE_ERROR, config.Language, strconv.Itoa(index), paramValue, innerParam.ParamType))
     }
 
     if index == 1 {
@@ -1552,7 +1552,7 @@ func processResponse(response *http.Response, cliContext *Context) {
 
     // xml
     contentType := getContentType(response)
-    if contentType == "application/xml" {
+    if strings.Contains(contentType, "application/xml") {
         bodyStr, err = util.ConvertXMLtoJson(bodyStr)
         if err != nil {
             panic(err)
