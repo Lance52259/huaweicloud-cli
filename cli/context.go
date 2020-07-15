@@ -243,9 +243,13 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
         }
     }
 
-    /* fill other filed */
+    // fill other filed
     ctx.projectId = project
-    cliRequest.Path = util.Render(cliRequest.Path, templateCtx)
+    if ctx.jsonInput != nil {
+        cliRequest.Path = util.Render(cliRequest.Path, ctx.jsonInput["path"])
+    } else {
+        cliRequest.Path = util.Render(cliRequest.Path, templateCtx)
+    }
     return nil
 }
 
@@ -253,8 +257,8 @@ func (ctx *Context) buildJsonInputPath(project string, templateCtx map[string]st
     if project == config.NullString && ctx.jsonInput != nil {
         if projectPath, ok := ctx.jsonInput["path"].(map[string]interface{}); ok {
             for paramKey, paramValue := range projectPath {
-                projectStr, ok := paramValue.(string)
-                if (strings.EqualFold(paramKey, PROJECT_ID) || strings.EqualFold(paramKey, config.PROJECT_ID)) && ok {
+                if projectStr, ok := paramValue.(string); ok && (strings.EqualFold(paramKey, PROJECT_ID) || strings.EqualFold(paramKey, config.PROJECT_ID)) {
+                    projectPath[PROJECT_ID] = projectStr
                     templateCtx[PROJECT_ID] = projectStr
                     return projectStr
                 }
@@ -369,7 +373,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 
 func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
     // 解析jsonInput中的formData字段
-    if nil != ctx.jsonInput {
+    if ctx.jsonInput != nil {
         queryInput := ctx.jsonInput["formData"]
         if queryParam, ok := queryInput.(map[string]interface{}); ok {
             for queryKey, queryValue := range queryParam {
