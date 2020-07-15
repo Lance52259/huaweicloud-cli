@@ -755,7 +755,7 @@ func setItemBody(paramMap map[string]interface{}, key string, value interface{})
             tmpValue[0] = str
         } else if newMap, ok := value.(map[string]interface{}); ok {
             keyFlag := true
-            for k, _ := range newMap {
+            for k := range newMap {
                 if k != config.NullString {
                     keyFlag = false
                 }
