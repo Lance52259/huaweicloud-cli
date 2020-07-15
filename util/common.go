@@ -36,13 +36,13 @@ func IsMacOS() bool {
 func ReadJsonFile(file string) (map[string]interface{}, error) {
     jsonBytes, err := ioutil.ReadFile(file)
     if err != nil {
-        return nil, err
+        return nil, fmt.Errorf(GetMessage1(MSG_FILE_CANNOT_FIND_ERROR, Language, "jsonInput"))
     }
 
     var jsonMap map[string]interface{}
     err = json.Unmarshal(jsonBytes, &jsonMap)
     if err != nil {
-        return nil, err
+        return nil, fmt.Errorf(GetMessage(MSG_JSONINPUT_FILE_PARSE_ERROR, Language))
     }
 
     return jsonMap, nil
@@ -172,15 +172,31 @@ func PrintPrettyJson(input string) {
     if len(input) == 0 {
         return
     }
-
+    replaceUnicode := replaceUnicode(input)
     var prettyJson bytes.Buffer
-    err := json.Indent(&prettyJson, []byte(input), "", "  ")
+    err := json.Indent(&prettyJson, []byte(replaceUnicode), "", "  ")
     if err != nil {
         fmt.Println("JSON parse error: ", err)
         return
     }
 
     fmt.Println(prettyJson.String())
+}
+
+// 把参数中的中文unicode编码转为中文显示
+func replaceUnicode(input string) string {
+    var bodyMap interface{}
+    err := ConvertStrToMap(input, &bodyMap)
+    if err != nil {
+        CLIDebug(fmt.Sprintf("executor.ConvertStrToMap error:%v", err))
+        return input
+    }
+    bodyStr, err := ConvertMapToJsonStr(bodyMap)
+    if err != nil {
+        CLIDebug(fmt.Sprintf("executor.ConvertMapToJsonStr error:%v", err))
+        return input
+    }
+    return bodyStr
 }
 
 // obs response is xml, need to convert to json

@@ -226,6 +226,9 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
         }
     }
 
+    // find jsonInput
+    project = ctx.buildJsonInputPath(project, templateCtx)
+
     // find profile
     if strings.Contains(cliRequest.Path, "{{project_id}}") && (0 == len(templateCtx[PROJECT_ID])) {
         project = getValueFromOptions(config.PROJECT_ID, ctx.options)
@@ -235,20 +238,30 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
             project = ctx.profile.ProjectId
             templateCtx[PROJECT_ID] = project
             if len(project) == 0 {
-                return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, PROJECT_ID))
+                return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, PROJECT_ID))
             }
         }
     }
 
     /* fill other filed */
     ctx.projectId = project
-    if ctx.jsonInput != nil {
-        cliRequest.Path = util.Render(cliRequest.Path, ctx.jsonInput["path"])
-    } else {
-        cliRequest.Path = util.Render(cliRequest.Path, templateCtx)
-    }
-
+    cliRequest.Path = util.Render(cliRequest.Path, templateCtx)
     return nil
+}
+
+func (ctx *Context) buildJsonInputPath(project string, templateCtx map[string]string) string {
+    if project == config.NullString && ctx.jsonInput != nil {
+        if projectPath, ok := ctx.jsonInput["path"].(map[string]interface{}); ok {
+            for paramKey, paramValue := range projectPath {
+                projectStr, ok := paramValue.(string)
+                if (strings.EqualFold(paramKey, PROJECT_ID) || strings.EqualFold(paramKey, config.PROJECT_ID)) && ok {
+                    templateCtx[PROJECT_ID] = projectStr
+                    return projectStr
+                }
+            }
+        }
+    }
+    return project
 }
 
 // 如果单个的key对应的是数组 遍历数组拼接query字符串
@@ -316,6 +329,11 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
             if err != nil {
                 return fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, config.Language))
             }
+            if util.IsDebug() {
+                fmt.Println("---------------------------debug info begin-----------------------------------")
+                util.PrintPrettyJson(cliRequest.Body.(string))
+                fmt.Println("---------------------------debug info end-----------------------------------")
+            }
         }
 
         return
@@ -350,6 +368,15 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 }
 
 func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
+    // 解析jsonInput中的formData字段
+    if nil != ctx.jsonInput {
+        queryInput := ctx.jsonInput["formData"]
+        if queryParam, ok := queryInput.(map[string]interface{}); ok {
+            for queryKey, queryValue := range queryParam {
+                ctx.formData = append(ctx.formData, config.ParamPrefix+queryKey+"="+queryValue.(string))
+            }
+        }
+    }
     if len(ctx.formData) == 0 {
         return
     }
