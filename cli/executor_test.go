@@ -1060,11 +1060,14 @@ func TestParseBoolean(t *testing.T) {
 func TestParseArrayLike(t *testing.T) {
     upItem := make(map[string]interface{}, 2)
     upItem["testKey"] = []interface{}{"test1", "test2"}
-    var tmpParam meta.InnerParam
+    tmpParam := meta.InnerParam{MinItems: 1, MaxItems: 2, ParamType: "array<string>",}
     err := parseArrayLike(upItem, 2, "testKey", "test", tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, "test", upItem["testKey"].([]interface{})[1].(string))
     err = parseArrayLike(upItem, 1, "testKey", "testValue", tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, "testValue", upItem["testKey"].([]interface{})[0].(string))
+    upItem["testKey"] = []interface{}{"test1", "test2", ""}
+    err = parseArrayLike(upItem, 3, "testKey", "test3", tmpParam)
+    assert.NotNil(t, err)
 }

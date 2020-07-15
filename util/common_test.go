@@ -280,3 +280,27 @@ func TestIsContainAndIndex(t *testing.T) {
     assert.Equal(t, false, result)
     assert.Equal(t, -1, index)
 }
+
+func TestReplaceUnicode(t *testing.T) {
+    input := `{
+    "test": {
+        "description": "laster\u5927\u53d1fd\u6253\u94b1sd",
+        "name": "\u5927哈哈\u53d1fd\u6253\u94b1100"
+    }
+}`
+    output := `{"test":{"description":"laster大发fd打钱sd","name":"大哈哈发fd打钱100"}}`
+    unicodeStr := replaceUnicode(input)
+    assert.Equal(t, output, unicodeStr)
+}
+
+func TestPrintPrettyJson(t *testing.T) {
+    input := `{
+    "test": {
+        "description": "laster\u5927\u53d1fd\u6253\u94b1sd",
+        "item": "12345\u5927\u53d1fd\u6253\u94b1sd",
+        "name": "\u5927哈哈\u53d1fd\u6253\u94b1100"
+    }
+}`
+    PrintPrettyJson(input)
+    assert.True(t, true)
+}
