@@ -1417,6 +1417,18 @@ func sendRequest(request *http.Request) (*http.Response, error) {
     return client.Do(request)
 }
 
+func getContentTypeParam(headers []string) bool {
+    headerLen := len(headers)
+    for index := 0; index < headerLen; index++ {
+        itemKey, _ := getParamDetail(headers[index])
+        if strings.EqualFold("content-type", itemKey) {
+            return true
+        }
+    }
+
+    return false
+}
+
 func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
 
     url := constructUrl(preRequest.Scheme, preRequest.Host, preRequest.Path, preRequest.Query)
@@ -1432,11 +1444,14 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         return nil, err
     }
 
-    if len(preRequest.ContentType) == 0 {
-        request.Header.Add("content-type", "application/json")
-    } else {
-        request.Header.Add("content-type", preRequest.ContentType)
+    if !getContentTypeParam(preRequest.Headers) {
+        if len(preRequest.ContentType) == 0 {
+            request.Header.Add("content-type", "application/json")
+        } else {
+            request.Header.Add("content-type", preRequest.ContentType)
+        }
     }
+
     buildHeader(preRequest.Headers, func(headerParam string) {
         itemKey, itemValue := getParamDetail(headerParam)
         request.Header.Add(itemKey, itemValue)
