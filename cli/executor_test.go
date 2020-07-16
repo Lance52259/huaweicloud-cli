@@ -1071,3 +1071,13 @@ func TestParseArrayLike(t *testing.T) {
     err = parseArrayLike(upItem, 3, "testKey", "test3", tmpParam)
     assert.NotNil(t, err)
 }
+
+func TestGetContentTypeParam(t *testing.T) {
+    headersParams := []string{"--Content-Type=\"application/json\"", "--X-Domain-Id=1232456789990998"}
+
+    ok := getContentTypeParam(headersParams)
+    assert.True(t, ok)
+    headersParams2 := []string{"--X-Domain-Id=1232456789990998"}
+    ok = getContentTypeParam(headersParams2)
+    assert.False(t, ok)
+}
