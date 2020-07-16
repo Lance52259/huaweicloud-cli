@@ -545,7 +545,7 @@ func TestBuildBody(t *testing.T) {
     templateMap["body"] = bodyMap
 
     objMap, _ := buildBody(inputParams, templateMap)
-    objBodyStr, err := util.ConvertMapToJsonStr(objMap)
+    objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
     targetBody = strings.Replace(targetBody, "\n", "", -1)
     targetBody = strings.Replace(targetBody, " ", "", -1)
@@ -999,7 +999,7 @@ func TestIsInParamWhitelist(t *testing.T) {
 
 func TestGetFileDirAndName(t *testing.T) {
     paramValue := "test.json"
-    filePathTemp, err := os.Getwd()
+    filePathTemp, _ := os.Getwd()
     dir, fileName, err := GetFileDirAndName(paramValue)
     assert.Nil(t, err)
     assert.Equal(t, dir, filePathTemp)
