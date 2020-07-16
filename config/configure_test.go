@@ -95,7 +95,7 @@ func TestNormalInit(t *testing.T) {
     secretKey := "2"
     p, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
     configuration := getConfigurationWithProfile(profileName, p)
-    cipherKey, err := LoadCipherKey()
+    cipherKey, _ := LoadCipherKey()
     // 初始化一个含有default profile的configuration
     NormalInit(paramMap, cipherKey)
 
@@ -472,7 +472,7 @@ func TestSetValue(t *testing.T) {
         "project-id": "abc123",
         "domain-id":  "test123",
     }
-    setValue(paramMap, &profile)
+    _ = setValue(paramMap, &profile)
     assert.NotNil(t, profile.AccessKeyId, profile.SecretAccessKey)
     assert.Equal(t, "cn-north-7", profile.Region)
     assert.Equal(t, true, meta.AuthMode("AKSK") == profile.AuthMode)
@@ -487,7 +487,7 @@ func TestSetValue(t *testing.T) {
     paramMap = map[string]string{
         "X-Auth-Token": "abc",
     }
-    setValue(paramMap, &profile)
+    _ = setValue(paramMap, &profile)
     assert.NotNil(t, profile.XAuthToken)
 }
 
