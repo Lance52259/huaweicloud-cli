@@ -88,7 +88,7 @@ func TestGetRegion(t *testing.T) {
     assert.Equal(t, "cn-north-1", region)
 
     ctx.profile.Region = ""
-    region, err = ctx.getRegion()
+    _, err = ctx.getRegion()
     assert.NotNil(t, err)
 
     ctx.command.service = "iam"
@@ -197,7 +197,7 @@ func TestAddDomainIdHeader(t *testing.T) {
     assert.Nil(t, err)
     ctx, err := NewCLIContext(&command, inputParams)
     assert.Nil(t, err)
-    cliRequest, err := ctx.constructCLIRequest()
+    cliRequest, _ := ctx.constructCLIRequest()
     err = ctx.addDomainIdHeader(&cliRequest, meta.AKSK, true)
     assert.Equal(t, 1, len(cliRequest.Headers))
     assert.Nil(t, err)

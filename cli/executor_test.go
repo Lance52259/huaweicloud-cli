@@ -296,7 +296,7 @@ func TestAnonymousProfile(t *testing.T) {
     err = checkRequiredParam(inputParams)
     assert.Nil(t, err)
 
-    ctx, err = NewCLIContext(&command, inputParams)
+    _, err = NewCLIContext(&command, inputParams)
     assert.NotNil(t, err)
 
 }
@@ -544,7 +544,7 @@ func TestBuildBody(t *testing.T) {
     templateMap := make(map[string]interface{})
     templateMap["body"] = bodyMap
 
-    objMap, err := buildBody(inputParams, templateMap)
+    objMap, _ := buildBody(inputParams, templateMap)
     objBodyStr, err := util.ConvertMapToJsonStr(objMap)
 
     targetBody = strings.Replace(targetBody, "\n", "", -1)
