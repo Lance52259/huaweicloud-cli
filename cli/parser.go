@@ -191,7 +191,7 @@ func getOperationsFromRemote(service string) (map[string][]string, error) {
 
         response, err := sendRequest(request)
         if err != nil {
-            if config.ApiListUrl == config.ApiExplorerDomain + "/v2/apis" {
+            if config.ApiListUrl == config.ApiExplorerDomain+"/v2/apis" {
                 config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
                 continue
             }
@@ -201,7 +201,7 @@ func getOperationsFromRemote(service string) (map[string][]string, error) {
 
         apiCount, err := serviceApis.parseOperations(response)
         if err != nil {
-            if config.ApiListUrl == config.ApiExplorerDomain + "/v2/apis" {
+            if config.ApiListUrl == config.ApiExplorerDomain+"/v2/apis" {
                 config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
                 continue
             }
@@ -748,12 +748,26 @@ func setArrayParamValue(tmpValue interface{}, value interface{}) (interface{}, e
 
 func setItemBody(paramMap map[string]interface{}, key string, value interface{}) interface{} {
     // 这里使用value为string类型来判断是否最后倒数第二层
-    if str, ok := value.(string); ok && key == TAG_ITEMS && paramMap["type"].(string) == string(ARRAY) {
-        tmpValue := make([]interface{}, 1)
-        value = tmpValue
-        tmpValue[0] = str
-    }
+    if key == TAG_ITEMS && paramMap["type"].(string) == string(ARRAY) {
+        if str, ok := value.(string); ok {
+            tmpValue := make([]interface{}, 1)
+            value = tmpValue
+            tmpValue[0] = str
+        } else if newMap, ok := value.(map[string]interface{}); ok {
+            keyFlag := true
+            for k := range newMap {
+                if k != config.NullString {
+                    keyFlag = false
+                }
+            }
+            if keyFlag {
+                tmpValue := make([]interface{}, 1)
+                value = tmpValue
+                tmpValue[0] = newMap
+            }
 
+        }
+    }
     return value
 }
 
