@@ -155,7 +155,7 @@ func TestIsDigits(t *testing.T) {
 type Movie struct {
     Title  string
     Year   int  `json:"released"`
-    Color  bool `json:"color"`
+    Color  bool `json:"color,omitempty"`
     Actors []string
 }
 
