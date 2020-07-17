@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-var templateNameReg = regexp.MustCompile("[a-zA-Z0-1_ ]{1,32}")
+var templateNameReg = regexp.MustCompile("[a-zA-Z0-9_ ]{1,32}")
 
 func ProcessInitializrCommand(initializrCmd []string)  {
 	// hc.exe initializr --t spring boot
