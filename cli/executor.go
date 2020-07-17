@@ -1248,7 +1248,7 @@ func getInnerParam(param string) (meta.InnerParam, error) {
         innerParam := ParamsLib[index]
         paramNameTemp := paramName
         if strings.EqualFold(innerParam.Position, string(FORM_DATA)) {
-           paramNameTemp = addBodyPrefix(paramName)
+            paramNameTemp = addBodyPrefix(paramName)
         }
         if (strings.Contains(innerParam.ParamName, config.ParamObject)) {
             if (util.IsParameterMatchAlias(paramNameTemp, addBodyPrefix(innerParam.ParamName))) {
@@ -1379,6 +1379,8 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
         } else {
             return nil, fmt.Errorf("request data is invalid io.Reader")
         }
+    } else {
+        body = ioutil.NopCloser(bytes.NewBuffer([]byte("")))
     }
 
     return body, nil
