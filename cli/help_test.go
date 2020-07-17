@@ -72,7 +72,7 @@ func TestGetUsage(t *testing.T) {
         "--profile=aoding",
     }
 
-    constructCommand(serviceCmd)
+    _, _ = constructCommand(serviceCmd)
     paramsLib := ParamsLib
     sort.Sort(ParamSlice(paramsLib))
     // get params
