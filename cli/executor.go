@@ -1046,7 +1046,7 @@ func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}) b
     }
 
     itemLen := len(paramValue)
-    if float64(itemLen) < paramStruct.MinItems || float64(itemLen) > paramStruct.MaxItems {
+    if float64(itemLen) > paramStruct.MaxItems {
         errInfo := util.GetMessage3(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.MinItems), fmt.Sprintf("%v", paramStruct.MaxItems))
         fmt.Println(errInfo)
         return false
@@ -1109,7 +1109,7 @@ func parseBoolean(upItem map[string]interface{}, index int, paramKey, paramValue
 
 func parseArrayLike(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
     if !IsArrayValueValid(&innerParam, upItem[paramKey].([]interface{})) {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, "array"))
+        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_ARRAYVALUE_ERROR, config.Language, strconv.Itoa(index), paramValue, innerParam.ParamType))
     }
 
     if index == 1 {
@@ -1248,7 +1248,7 @@ func getInnerParam(param string) (meta.InnerParam, error) {
         innerParam := ParamsLib[index]
         paramNameTemp := paramName
         if strings.EqualFold(innerParam.Position, string(FORM_DATA)) {
-           paramNameTemp = addBodyPrefix(paramName)
+            paramNameTemp = addBodyPrefix(paramName)
         }
         if (strings.Contains(innerParam.ParamName, config.ParamObject)) {
             if (util.IsParameterMatchAlias(paramNameTemp, addBodyPrefix(innerParam.ParamName))) {
@@ -1379,6 +1379,8 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
         } else {
             return nil, fmt.Errorf("request data is invalid io.Reader")
         }
+    } else {
+        body = ioutil.NopCloser(bytes.NewBuffer([]byte("")))
     }
 
     return body, nil
@@ -1417,6 +1419,18 @@ func sendRequest(request *http.Request) (*http.Response, error) {
     return client.Do(request)
 }
 
+func getContentTypeParam(headers []string) bool {
+    headerLen := len(headers)
+    for index := 0; index < headerLen; index++ {
+        itemKey, _ := getParamDetail(headers[index])
+        if strings.EqualFold("content-type", itemKey) {
+            return true
+        }
+    }
+
+    return false
+}
+
 func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
 
     url := constructUrl(preRequest.Scheme, preRequest.Host, preRequest.Path, preRequest.Query)
@@ -1432,11 +1446,14 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         return nil, err
     }
 
-    if len(preRequest.ContentType) == 0 {
-        request.Header.Add("content-type", "application/json")
-    } else {
-        request.Header.Add("content-type", preRequest.ContentType)
+    if !getContentTypeParam(preRequest.Headers) {
+        if len(preRequest.ContentType) == 0 {
+            request.Header.Add("content-type", "application/json")
+        } else {
+            request.Header.Add("content-type", preRequest.ContentType)
+        }
     }
+
     buildHeader(preRequest.Headers, func(headerParam string) {
         itemKey, itemValue := getParamDetail(headerParam)
         request.Header.Add(itemKey, itemValue)
@@ -1552,7 +1569,7 @@ func processResponse(response *http.Response, cliContext *Context) {
 
     // xml
     contentType := getContentType(response)
-    if contentType == "application/xml" {
+    if strings.Contains(contentType, "application/xml") {
         bodyStr, err = util.ConvertXMLtoJson(bodyStr)
         if err != nil {
             panic(err)

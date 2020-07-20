@@ -59,7 +59,7 @@ func getTableFormat(format string) (mode TableMode, outputItems []string) {
     return
 }
 
-func getStandardTableFrameLines(cols *list.List) (frameLines [5]strings.Builder, frameLineMap map[int]strings.Builder) {
+func getStandardTableFrameLines(cols *list.List) (frameLines [2]strings.Builder, frameLineMap map[int]strings.Builder) {
     var maxCount int
     for e := cols.Front(); e != nil; {
         result := alignCellOfTable(e.Value.(*Column).Label, ALIGN_CENTRE, e.Value.(*Column).Width)
@@ -70,56 +70,29 @@ func getStandardTableFrameLines(cols *list.List) (frameLines [5]strings.Builder,
         e = e.Next()
     }
 
-    writeRune(&frameLines[0], '┌')
-    writeRune(&frameLines[2], '├')
-    writeRune(&frameLines[3], '└')
-    writeRune(&frameLines[4], '├')
+    writeRune(&frameLines[0], '+')
 
     frameLineMap = make(map[int]strings.Builder)
 
     for k := 0; k < maxCount; k++ {
-        var x = 0
-        writeRune(&frameLines[1], '│')
+        writeRune(&frameLines[1], '|')
         for e := cols.Front(); e != nil; {
             if k == maxCount-1 {
-                for i := 0; i < e.Value.(*Column).Width; i++ {
-                    writeRune(&frameLines[0], '─')
-                    writeRune(&frameLines[2], '─')
-                    writeRune(&frameLines[3], '─')
-                    if x%2 == 0 {
-                        writeRune(&frameLines[4], ' ')
-                    } else {
-                        writeRune(&frameLines[4], '─')
-                    }
-                    x++
-                }
+                writeString(&frameLines[0], strings.Repeat("-", e.Value.(*Column).Width))
             }
             value := alignCellOfTable(e.Value.(*Column).Label, ALIGN_CENTRE, e.Value.(*Column).Width)
             strs := strings.Split(value, "\n")
             if len(strs) > k {
                 writeString(&frameLines[1], alignCellOfTable(strs[k], ALIGN_CENTRE, e.Value.(*Column).Width))
-                writeRune(&frameLines[1], '│')
+                writeRune(&frameLines[1], '|')
             } else {
                 value := strings.Repeat(" ", e.Value.(*Column).Width)
                 writeString(&frameLines[1], value)
-                writeRune(&frameLines[1], '│')
+                writeRune(&frameLines[1], '|')
             }
             e = e.Next()
-            if k < maxCount-1 {
-                continue
-            }
-            if e == nil {
-                writeRune(&frameLines[0], '┐')
-                writeRune(&frameLines[2], '┤')
-                writeRune(&frameLines[3], '┘')
-                writeRune(&frameLines[4], '┤')
-                x++
-            } else {
-                writeRune(&frameLines[0], '┬')
-                writeRune(&frameLines[2], '┼')
-                writeRune(&frameLines[3], '┴')
-                writeRune(&frameLines[4], '┼')
-                x++
+            if k == maxCount-1 {
+                writeRune(&frameLines[0], '+')
             }
         }
         frameLineMap[k] = frameLines[1]
@@ -180,8 +153,8 @@ func doPrintStandardTable(cols *list.List, values *list.List) {
     for _, v := range frameLine {
         fmt.Println(v.String())
     }
-    fmt.Println(frameLines[2].String())
-
+    fmt.Println(frameLines[0].String())
+    originFrameLine := frameLines[0].String()
     // print table cols values
     value := values.Front()
     for value != nil {
@@ -196,27 +169,26 @@ func doPrintStandardTable(cols *list.List, values *list.List) {
                 ins = count
             }
         }
-        ss := frameLines[4].String()
         frameLines[1].Reset()
-        frameLines[2].Reset()
-        writeRune(&frameLines[1], '│')
+        frameLines[0].Reset()
+        writeRune(&frameLines[1], '|')
         for k := 0; k < ins; k++ {
             i := 0
             for e := cols.Front(); e != nil; {
                 strs := strings.Split(row[i], "\n")
                 if len(strs) > k {
                     writeString(&frameLines[1], alignCellOfTable(strs[k], e.Value.(*Column).Align, e.Value.(*Column).Width))
-                    writeRune(&frameLines[1], '│')
-                    writeString(&frameLines[2], strs[k])
+                    writeRune(&frameLines[1], '|')
+                    writeString(&frameLines[0], strs[k])
                 } else {
                     value := strings.Repeat(" ", e.Value.(*Column).Width)
                     writeString(&frameLines[1], value)
-                    writeRune(&frameLines[1], '│')
-                    writeString(&frameLines[2], value)
+                    writeRune(&frameLines[1], '|')
+                    writeString(&frameLines[0], value)
                 }
                 e = e.Next()
                 if e != nil {
-                    writeRune(&frameLines[2], ',')
+                    writeRune(&frameLines[0], ',')
                 }
 
                 i++
@@ -224,16 +196,15 @@ func doPrintStandardTable(cols *list.List, values *list.List) {
 
             fmt.Println(frameLines[1].String())
             frameLines[1].Reset()
-            frameLines[2].Reset()
-            writeRune(&frameLines[1], '│')
+            frameLines[0].Reset()
+            writeRune(&frameLines[1], '|')
         }
         value = value.Next()
         if value != nil {
-            fmt.Println(ss)
+            fmt.Println(originFrameLine)
         }
     }
-
-    fmt.Println(frameLines[3].String())
+    fmt.Println(originFrameLine)
 }
 
 func doPrintTableExt(mode TableMode, cols *list.List, values *list.List) {
@@ -743,3 +714,4 @@ func writeRune(b *strings.Builder, r rune) {
         fmt.Println(err)
     }
 }
+

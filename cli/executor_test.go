@@ -296,7 +296,7 @@ func TestAnonymousProfile(t *testing.T) {
     err = checkRequiredParam(inputParams)
     assert.Nil(t, err)
 
-    ctx, err = NewCLIContext(&command, inputParams)
+    _, err = NewCLIContext(&command, inputParams)
     assert.NotNil(t, err)
 
 }
@@ -544,8 +544,8 @@ func TestBuildBody(t *testing.T) {
     templateMap := make(map[string]interface{})
     templateMap["body"] = bodyMap
 
-    objMap, err := buildBody(inputParams, templateMap)
-    objBodyStr, err := util.ConvertMapToJsonStr(objMap)
+    objMap, _ := buildBody(inputParams, templateMap)
+    objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
     targetBody = strings.Replace(targetBody, "\n", "", -1)
     targetBody = strings.Replace(targetBody, " ", "", -1)
@@ -999,7 +999,7 @@ func TestIsInParamWhitelist(t *testing.T) {
 
 func TestGetFileDirAndName(t *testing.T) {
     paramValue := "test.json"
-    filePathTemp, err := os.Getwd()
+    filePathTemp, _ := os.Getwd()
     dir, fileName, err := GetFileDirAndName(paramValue)
     assert.Nil(t, err)
     assert.Equal(t, dir, filePathTemp)
@@ -1060,11 +1060,24 @@ func TestParseBoolean(t *testing.T) {
 func TestParseArrayLike(t *testing.T) {
     upItem := make(map[string]interface{}, 2)
     upItem["testKey"] = []interface{}{"test1", "test2"}
-    var tmpParam meta.InnerParam
+    tmpParam := meta.InnerParam{MinItems: 1, MaxItems: 2, ParamType: "array<string>",}
     err := parseArrayLike(upItem, 2, "testKey", "test", tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, "test", upItem["testKey"].([]interface{})[1].(string))
     err = parseArrayLike(upItem, 1, "testKey", "testValue", tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, "testValue", upItem["testKey"].([]interface{})[0].(string))
+    upItem["testKey"] = []interface{}{"test1", "test2", ""}
+    err = parseArrayLike(upItem, 3, "testKey", "test3", tmpParam)
+    assert.NotNil(t, err)
+}
+
+func TestGetContentTypeParam(t *testing.T) {
+    headersParams := []string{"--Content-Type=\"application/json\"", "--X-Domain-Id=1232456789990998"}
+
+    ok := getContentTypeParam(headersParams)
+    assert.True(t, ok)
+    headersParams2 := []string{"--X-Domain-Id=1232456789990998"}
+    ok = getContentTypeParam(headersParams2)
+    assert.False(t, ok)
 }

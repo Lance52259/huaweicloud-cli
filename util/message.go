@@ -157,6 +157,8 @@ const (
     MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR                        = "CONFIG_AKSK_GLOBAL_MUST_ERROR"
     MSG_CONFIG_NOT_AKSK_DOMAINId_ERROR                       = "CONFIG_NOT_AKSK_DOMAINId_ERROR"
     MSG_OUTPUT_NUM_USAGE_TIP                                 = "OUTPUT_NUM_USAGE_TIP"
+    MSG_PARAM_INVALID_ARRAYVALUE_ERROR                       = "PARAM_INVALID_ARRAYVALUE_ERROR"
+    MSG_JSONINPUT_FILE_PARSE_ERROR                           = "JSONINPUT_FILE_PARSE_ERROR"
 )
 
 func init() {
@@ -189,12 +191,14 @@ func paramInit() {
     dict[MSG_PARAM_INVALID_INTEGER_ERROR+LANG_EN_SUFFIX] = "Invalid value of the parameter %s. The value %s is not an integer."
     dict[MSG_PARAM_INVALID_FLOAT_ERROR+LANG_CN_SUFFIX] = "Float参数:%s的值:%s不正确"
     dict[MSG_PARAM_INVALID_FLOAT_ERROR+LANG_EN_SUFFIX] = "Invalid value of the parameter %s. The value %s is not an float."
-    dict[MSG_PARAM_OUTOFRANGE_ERROR+LANG_CN_SUFFIX] = "参数:%s的值:%s超出限制，min=%s,max=%s"
+    dict[MSG_PARAM_OUTOFRANGE_ERROR+LANG_CN_SUFFIX] = "参数:%s的值:%s超出限制, min=%s,max=%s."
     dict[MSG_PARAM_OUTOFRANGE_ERROR+LANG_EN_SUFFIX] = "Invalid value of the parameter %s. The value %s is not within the allowed range (%s - %s)."
-    dict[MSG_PARAM_ITEMS_OUTOFRANGE_ERROR+LANG_CN_SUFFIX] = "数组类型参数:%s元素个数超出限制，min=%s,max=%s"
+    dict[MSG_PARAM_ITEMS_OUTOFRANGE_ERROR+LANG_CN_SUFFIX] = "数组类型参数:%s元素个数超出限制, min=%s, max=%s."
     dict[MSG_PARAM_ITEMS_OUTOFRANGE_ERROR+LANG_EN_SUFFIX] = "The number of values for the array parameter %s is not within the allowed range (%s - %s)."
-    dict[MSG_PARAM_INVALID_VALUE_ERROR+LANG_CN_SUFFIX] = "错误的参数值:key=%s,value=%s,type=%s"
-    dict[MSG_PARAM_INVALID_VALUE_ERROR+LANG_EN_SUFFIX] = "Incorrect value of the parameter: key=%s,value=%s,type=%s"
+    dict[MSG_PARAM_INVALID_VALUE_ERROR+LANG_CN_SUFFIX] = "错误的参数值:key=%s,value=%s,type=%s."
+    dict[MSG_PARAM_INVALID_VALUE_ERROR+LANG_EN_SUFFIX] = "Incorrect value of the parameter: key=%s,value=%s,type=%s."
+    dict[MSG_PARAM_INVALID_ARRAYVALUE_ERROR+LANG_CN_SUFFIX] = "错误的参数值:index=%s,value=%s,type=%s."
+    dict[MSG_PARAM_INVALID_ARRAYVALUE_ERROR+LANG_EN_SUFFIX] = "Incorrect value of the parameter: index=%s,value=%s,type=%s."
     dict[MSG_PARAM_UNSUPPORT_TYPE_ERROR+LANG_CN_SUFFIX] = "不支持的参数类型:key=%s,type=%s"
     dict[MSG_PARAM_UNSUPPORT_TYPE_ERROR+LANG_EN_SUFFIX] = "Unsupported type of the parameter:key=%s,type=%s"
     dict[MSG_PARAM_ARRAY_INDEX_INVALID_ERROR+LANG_CN_SUFFIX] = "数组参数:%s下标为无效数字"
@@ -318,8 +322,8 @@ func configInit() {
     dict[MSG_CONFIG_TOKEN_MUST_ERROR+LANG_EN_SUFFIX] = "When mode is set to Token, X-Auth-Token is mandatory."
     dict[MSG_CONFIG_MODE_UNSUPPORT_ERROR+LANG_CN_SUFFIX] = "不支持的mode:%s"
     dict[MSG_CONFIG_MODE_UNSUPPORT_ERROR+LANG_EN_SUFFIX] = "Unsupported mode: %s"
-    dict[MSG_CONFIG_INIT_SUCCESS+LANG_CN_SUFFIX] = "初始化配置成功"
-    dict[MSG_CONFIG_INIT_SUCCESS+LANG_EN_SUFFIX] = "Init configuration successfully."
+    dict[MSG_CONFIG_INIT_SUCCESS+LANG_CN_SUFFIX] = "*****                初始化配置成功                *****"
+    dict[MSG_CONFIG_INIT_SUCCESS+LANG_EN_SUFFIX] = "*****       Init configuration successfully        *****"
     dict[MSG_CONFIG_AKSKORTOKEN_MUST_ERROR+LANG_CN_SUFFIX] = "access-key和secret-key或者X-Auth-Token必须输入"
     dict[MSG_CONFIG_AKSKORTOKEN_MUST_ERROR+LANG_EN_SUFFIX] = "Enter access-key and secret-key, or X-Auth-Token."
     dict[MSG_CONFIG_AKSK_VERIFY_FAILED_ERROR+LANG_CN_SUFFIX] = "%s检验失败"
@@ -470,6 +474,8 @@ func otherInit() {
     dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_EN_SUFFIX] = "Failed to get the current file directory"
     dict[MSG_FILE_CANNOT_FIND_ERROR+LANG_CN_SUFFIX] = "读取目标文件失败, 请在%s参数中传入文件全路径, 或将文件放在当前目录下."
     dict[MSG_FILE_CANNOT_FIND_ERROR+LANG_EN_SUFFIX] = "Failed to read the target file, please input the full path of the file in the %s parameter, or put the file in the current directory."
+    dict[MSG_JSONINPUT_FILE_PARSE_ERROR+LANG_CN_SUFFIX] = "jsonInput参数的文件解析失败, 文件中参数有误."
+    dict[MSG_JSONINPUT_FILE_PARSE_ERROR+LANG_EN_SUFFIX] = "Parsing of file in jsonInput parameter failed, parameter in file is wrong."
 
 }
 

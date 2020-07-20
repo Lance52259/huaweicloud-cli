@@ -88,7 +88,7 @@ func TestGetRegion(t *testing.T) {
     assert.Equal(t, "cn-north-1", region)
 
     ctx.profile.Region = ""
-    region, err = ctx.getRegion()
+    _, err = ctx.getRegion()
     assert.NotNil(t, err)
 
     ctx.command.service = "iam"
@@ -197,8 +197,26 @@ func TestAddDomainIdHeader(t *testing.T) {
     assert.Nil(t, err)
     ctx, err := NewCLIContext(&command, inputParams)
     assert.Nil(t, err)
-    cliRequest, err := ctx.constructCLIRequest()
+    cliRequest, _ := ctx.constructCLIRequest()
     err = ctx.addDomainIdHeader(&cliRequest, meta.AKSK, true)
     assert.Equal(t, 1, len(cliRequest.Headers))
     assert.Nil(t, err)
+}
+
+func TestBuildJsonInputPath(t *testing.T) {
+    ctx := &Context{}
+    jsonInputMap := map[string]interface{}{"path": map[string]interface{}{"project_id":"test123",},}
+    ctx.jsonInput = jsonInputMap
+    project := ""
+    templateCtx := make(map[string]string, 10)
+    path := ctx.buildJsonInputPath(project, templateCtx)
+    assert.Equal(t, "test123", path)
+    assert.Equal(t, "test123", templateCtx["project_id"])
+    jsonInputMap = map[string]interface{}{"path": map[string]interface{}{"project-id":"test123",},}
+    ctx.jsonInput = jsonInputMap
+    project = ""
+    templateCtx = make(map[string]string, 10)
+    path = ctx.buildJsonInputPath(project, templateCtx)
+    assert.Equal(t, "test123", path)
+    assert.Equal(t, "test123", templateCtx["project_id"])
 }
