@@ -139,7 +139,7 @@ func processUserAuth(ctx *Context) (string, error) {
 
     var region string
 
-    if (meta.EnvType == "beta") {
+    if strings.EqualFold(meta.EnvType, "beta") {
         region = "cn-north-7"
     } else {
         region = getValueFromOptions(config.REGION, ctx.inputParams)

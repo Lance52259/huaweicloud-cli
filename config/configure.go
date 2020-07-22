@@ -174,7 +174,7 @@ func deleteConfiguration() {
 
 func GetProfile(name string) (Profile, error) {
     var profile Profile
-    configuration, err := getConfiguration()
+    configuration, err := GetConfiguration()
     if err != nil {
         return profile, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
     }
@@ -197,7 +197,7 @@ func GetCurrentProfile() Profile {
 func LoadCurrentProfile() (Profile, error) {
 
     var profile Profile
-    configuration, err := getConfiguration()
+    configuration, err := GetConfiguration()
     if err != nil {
         return profile, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
     }
@@ -317,7 +317,7 @@ func convertKey(inStr string, count int) (outStr string) {
     }
 }
 
-func getConfiguration() (Configuration, error) {
+func GetConfiguration() (Configuration, error) {
     var configuration Configuration
     configPath := meta.GetRootPath() + configFile
 
@@ -357,20 +357,20 @@ func getConfiguration() (Configuration, error) {
             configuration.Profiles = profilesNew
         }
         if err = saveConfiguration(configuration); nil != err {
-            util.CLIDebug(fmt.Sprintf("configure.getConfiguration save config.json failed:%v", err))
+            util.CLIDebug(fmt.Sprintf("configure.GetConfiguration save config.json failed:%v", err))
             return configuration, err
         }
     } else {
         cipherKey, err := getCipherKey()
         if err != nil {
-            util.CLIDebug(fmt.Sprintf("configure.getConfiguration failed to get cipherKey, please re-initialize:%v", err))
+            util.CLIDebug(fmt.Sprintf("configure.GetConfiguration failed to get cipherKey, please re-initialize:%v", err))
             return configuration, err
         }
 
         rootCryptKey := util.CreateCryptKey(cipherKey.roots)
         cryptKey, err := getDecryptCryptKey(configuration.Crypter, rootCryptKey)
         if err != nil {
-            util.CLIDebug(fmt.Sprintf("configure.getConfiguration failed to encrypt CryptKey:%v", err))
+            util.CLIDebug(fmt.Sprintf("configure.GetConfiguration failed to encrypt CryptKey:%v", err))
             return configuration, err
         }
         // 给configuration的CryptKey字段赋值明文
@@ -753,7 +753,7 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
         }
     }
 
-    configuration, err := getConfiguration()
+    configuration, err := GetConfiguration()
     if err != nil {
         util.CLIDebug(fmt.Sprintf("configure.modifyConfiguration get configuration failed:%v", err))
         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
@@ -817,7 +817,7 @@ func Set(paramMap map[string]string) error {
 }
 
 func Show(paramMap map[string]string) {
-    configuration, err := getConfiguration()
+    configuration, err := GetConfiguration()
     if err != nil {
         fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
         return
@@ -873,7 +873,7 @@ func getJsonByte(config Configuration) ([]byte, error) {
 }
 
 func List(paramMap map[string]string) {
-    configuration, err := getConfiguration()
+    configuration, err := GetConfiguration()
     if err != nil {
         fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
         return
@@ -950,7 +950,7 @@ func configTableOutPut(paramMap map[string]string, body string) {
 }
 
 func Delete(paramMap map[string]string) {
-    configuration, err := getConfiguration()
+    configuration, err := GetConfiguration()
     if err != nil {
         fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
         return
@@ -1122,7 +1122,7 @@ func ConfigureHelp(command string) {
 
 func SetLanguage() error {
 
-    c, err := getConfiguration()
+    c, err := GetConfiguration()
     if err != nil {
         util.CLIDebug(fmt.Sprintf("configure.SetLanguage getConfiguration failed:%v", err))
         return nil

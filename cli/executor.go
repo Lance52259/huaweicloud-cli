@@ -22,31 +22,33 @@ import (
     "time"
 )
 
-func getTemplateSuffix() (suffix string) {
-    if len(config.APIVersion) == 0 {
-        suffix = "_" + config.Language
-    } else {
-        suffix = "_" + config.APIVersion + "_" + config.Language
-    }
+func getTemplateSuffix(region string) (suffix string) {
 
+    if len(config.APIVersion) != 0 {
+        suffix += "_" + config.APIVersion
+    }
+    if region != config.NullString {
+        suffix += "_" + region
+    }
+    suffix += "_" + config.Language
     return
 }
 
-func getProductTemplate(service string, operation string) (*meta.ApiDefinition, error) {
+func getProductTemplate(service string, operation string, region string) (*meta.ApiDefinition, error) {
     split := strings.Split(operation, REF_SEPARATOR)
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
         // 将版本信息赋值给版本的全局变量
         config.APIVersion = strings.ReplaceAll(split[1], COLON, AITE)
     }
-    suffix := getTemplateSuffix()
+    suffix := getTemplateSuffix(region)
     fileName := meta.GetFullFileName(service, split[0]+suffix+".yaml")
     fileCache, err := meta.GetTemplateCache(fileName, meta.FC_API)
     if err == nil && !fileCache.IsExpired() {
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
-    remoteApiDef, err := getApiDetailFromRemote(service, split)
+    remoteApiDef, err := getApiDetailFromRemote(service, split, region)
     if err == nil {
         servicePath := meta.GetServicePath(service)
         util.MakeDirIfNotExist(servicePath)
@@ -425,9 +427,16 @@ func constructCommand(commandStr []string) (command Command, err error) {
         command.commandType = SERVICE
     }
 
+    region := getRegionForYaml(commandStr, command.service)
+
+    err = checkRegion(command, region)
+    if err != nil {
+        return
+    }
+
     if SERVICE == command.commandType {
         command.defFile = getDefFileName(command.service, command.operation)
-        if command.definition, err = getProductTemplate(command.service, command.operation); nil != err {
+        if command.definition, err = getProductTemplate(command.service, command.operation, region); nil != err {
 
             if config.LANG_CN == config.Language {
                 return
@@ -435,7 +444,7 @@ func constructCommand(commandStr []string) (command Command, err error) {
 
             // operation does`nt support en, try get cn again
             config.Language = config.LANG_CN
-            if command.definition, err = getProductTemplate(command.service, command.operation); nil != err {
+            if command.definition, err = getProductTemplate(command.service, command.operation, region); nil != err {
                 return
             }
         }
@@ -449,6 +458,87 @@ func constructCommand(commandStr []string) (command Command, err error) {
     }
 
     return
+}
+
+func checkRegion(command Command, region string) error {
+    if !command.isHelp {
+        if region == config.NullString {
+            return fmt.Errorf(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP, config.Language))
+        }
+
+        var isRegionTrue bool
+        serviceEndpoint, err := getEndpointList(command)
+        if err == nil && len(serviceEndpoint.GroupInfo) > 0 {
+            for _, endpoints := range serviceEndpoint.GroupInfo {
+                if region == endpoints.Region {
+                    isRegionTrue = true
+                    break
+                }
+            }
+        } else {
+            return fmt.Errorf(util.GetMessage(util.MSG_ENDPOINT_FAILED_ERROR, config.Language))
+        }
+        if (isNormalGlobalService(command.service) || isSpecialGlobalService(command.service)) && region == meta.GlobalRegion {
+            isRegionTrue = true
+        }
+
+        if !isRegionTrue {
+            return fmt.Errorf(util.GetMessage1(util.MSG_INPUT_VALID_REGION_FAILED, config.Language, region))
+        }
+    }
+    return nil
+}
+
+// 获取endpoint信息
+func getEndpointList(command Command) (serviceEndpoint *meta.ServiceEndpointInfo, err error) {
+    serviceEndpointFile, err := meta.GetEndpointCache(command.service)
+    if err == nil && !serviceEndpointFile.IsExpired() {
+        if serviceEndpointInfo, ok := serviceEndpointFile.Data.(*meta.ServiceEndpointInfo); ok {
+            serviceEndpoint = serviceEndpointInfo
+        } else {
+            serviceEndpoint, err = GetServiceEndpoint(command.service)
+        }
+    } else {
+        serviceEndpoint, err = GetServiceEndpoint(command.service)
+    }
+    return
+}
+
+func getRegionForYaml(commandStr []string, service string) string {
+    var region string
+    var profileName string
+    if !strings.EqualFold(meta.EnvType, "beta") && (isNormalGlobalService(service) || isSpecialGlobalService(service)) {
+        region = meta.GlobalRegion
+    }
+
+    for _, v := range commandStr {
+        strArr := strings.Split(v, "=")
+        if len(strArr) > 1 {
+            if strings.EqualFold(paramRegion, strArr[0]) {
+                region = strArr[1]
+            } else if strings.EqualFold(paramProfile, strArr[0]) {
+                profileName = strArr[1]
+            }
+        }
+    }
+
+    if region == config.NullString {
+        c, err := config.GetConfiguration()
+        if err != nil {
+            util.CLIDebug(fmt.Sprintf("cli.getRegionForYaml getConfiguration failed:%v", err))
+        }
+        if profileName == config.NullString {
+            profileName = c.CurrentProfile
+        }
+
+        for _, profile := range c.Profiles {
+            if profile.ProfileName == profileName {
+                region = profile.Region
+            }
+        }
+    }
+
+    return region
 }
 
 func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefinition) {
@@ -1814,20 +1904,20 @@ func processServiceCommand(serviceCmd []string) {
 
     err := checkServiceAndOperation(serviceCmd)
     if err != nil {
-        fmt.Print(err)
+        fmt.Println(err)
         return
     }
 
     inputParams = getCommandParams(serviceCmd)
     err = checkInputParams(inputParams)
     if err != nil {
-        fmt.Print(err)
+        fmt.Println(err)
         return
     }
     // construct command
     command, err := constructCommand(serviceCmd)
     if err != nil {
-        fmt.Print(err)
+        fmt.Println(err)
         return
     }
 

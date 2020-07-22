@@ -142,6 +142,7 @@ func TestConstructCommand(t *testing.T) {
         "--vpc-id=e142a9da-c2db-4cba-9a15-ab425748c2ff",
         "--nics.1.subnet-id=423ef46d-6eac-4cfa-9c78-cea28204a108",
         "--root_volume.volumetype=SATA",
+        "--region=br-iaas-odin1",
     }
 
     command, err := constructCommand(serviceCmd)
@@ -162,6 +163,7 @@ func TestCheckRequiredParam(t *testing.T) {
         "ListServersDetails",
         "--offset=2",
         "--limit=5",
+        "--region=br-iaas-odin1",
     }
 
     _, err := constructCommand(serviceCmd)
@@ -176,6 +178,7 @@ func TestCheckRequiredParam(t *testing.T) {
         "ListServersDetails",
         "--project_id=123",
         "--limit=5",
+        "--region=br-iaas-odin1",
     }
 
     _, err = constructCommand(serviceCmd)
@@ -197,6 +200,7 @@ func TestCheckRequiredParam(t *testing.T) {
         "--server.nics.s1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
         "--server.vpcid=e142a9da-c2db-4cba-9a15-ab425748c2ff",
         "--server.root_volume.volumetype=SATA",
+        "--region=br-iaas-odin1",
     }
 
     _, err = constructCommand(serviceCmd)
@@ -531,7 +535,7 @@ func TestBuildBody(t *testing.T) {
         "--server.metadata.testkey2=testvalue2",
     }
 
-    _, err := constructCommand(params)
+    _, err := constructCommand(append(params, "--region=br-iaas-odin1"))
     assert.Nil(t, err)
 
     inputParams := getCommandParams(params)
@@ -889,6 +893,41 @@ func TestIsOperationValid(t *testing.T) {
     assert.False(t, result)
 }
 
+func TestGetRegionForYaml(t *testing.T) {
+    serviceCmd := []string{
+        "hcloud",
+        "ecs",
+        "CreateServers",
+        "--project_id=123",
+        "--region=br-iaas-odin1",
+    }
+    region := getRegionForYaml(serviceCmd, "ecs")
+    assert.Equal(t, "br-iaas-odin1", region)
+
+    serviceCmd = []string{
+        "hcloud",
+        "ecs",
+        "CreateServers",
+        "--project_id=123",
+    }
+    region = getRegionForYaml(serviceCmd, "ecs")
+    assert.Equal(t, "", region)
+}
+
+func TestGetEndpointList(t *testing.T) {
+    var command Command
+    command.service = "ecs"
+    _, err := getEndpointList(command)
+    assert.Nil(t, err)
+}
+
+func TestCheckRegion(t *testing.T) {
+    var command Command
+    command.service = "ecs"
+    err := checkRegion(command, "br-iaas-odin1")
+    assert.Nil(t, err)
+}
+
 func TestSetApiDefinitionOutputWhenTable(t *testing.T) {
     apiDef := meta.ApiDefinition{}
     var cliContext Context
@@ -970,7 +1009,11 @@ func TestGetProductTemplate(t *testing.T) {
         api = operation
         break
     }
-    contain, err := getProductTemplate(services[0], api)
+    serviceEndpoint, err := GetServiceEndpoint(services[0])
+    assert.Nil(t, err)
+    region := serviceEndpoint.GroupInfo[0].Region
+
+    contain, err := getProductTemplate(services[0], api, region)
     assert.Nil(t, err)
     assert.NotNil(t, contain)
 }

@@ -138,7 +138,7 @@ func (ctx *Context) getRegion() (string, error) {
     region := getValueFromOptions(config.REGION, ctx.options)
 
     // only support global endpoint
-    if isNormalGlobalService(ctx.command.service) {
+    if !strings.EqualFold(meta.EnvType, "beta")&& isNormalGlobalService(ctx.command.service) {
         region = meta.GlobalRegion
     }
 
@@ -147,7 +147,7 @@ func (ctx *Context) getRegion() (string, error) {
         region = ctx.profile.Region
         if len(region) == 0 {
             // support global endpoint
-            if isSpecialGlobalService(ctx.command.service) {
+            if !strings.EqualFold(meta.EnvType, "beta") && isSpecialGlobalService(ctx.command.service) {
                 region = meta.GlobalRegion
             } else {
                 return "", fmt.Errorf(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP, config.Language))
@@ -221,8 +221,8 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
             paramValue = filepath.Base(paramValue)
         }
         templateCtx[paramKey] = paramValue
-        if strings.EqualFold(paramKey, PROJECT_ID){
-         project = paramValue
+        if strings.EqualFold(paramKey, PROJECT_ID) {
+            project = paramValue
         }
     }
 
@@ -596,7 +596,7 @@ func GetServiceEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
 }
 
 func SetInnerRequestFlag() {
-    if meta.EnvType == "beta" {
+    if strings.EqualFold(meta.EnvType, "beta") {
         InnerRequestFlag = true
     } else {
         InnerRequestFlag = false
@@ -614,7 +614,7 @@ func getRemoteEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
     }
     response, err := sendRequest(request)
     if err != nil {
-        if config.EndPointsUrl == config.ApiExplorerDomain + "/v1/groups" {
+        if config.EndPointsUrl == config.ApiExplorerDomain+"/v1/groups" {
             config.EndPointsUrl = config.ApiExplorerBackup + "/v1/groups"
             return getRemoteEndpoint(service)
         }
@@ -624,7 +624,7 @@ func getRemoteEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
 
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.EndPointsUrl == config.ApiExplorerDomain + "/v1/groups" {
+        if config.EndPointsUrl == config.ApiExplorerDomain+"/v1/groups" {
             config.EndPointsUrl = config.ApiExplorerBackup + "/v1/groups"
             return getRemoteEndpoint(service)
         }
