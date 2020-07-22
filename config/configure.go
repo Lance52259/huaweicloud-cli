@@ -301,7 +301,7 @@ func NormalInit(paramMap map[string]string, cipherKey CipherKey) {
     fmt.Println()
     fmt.Println(starStr)
     fmt.Println(strings.Repeat("*", 5) + strings.Repeat(" ", 46) + strings.Repeat("*", 5))
-    fmt.Println(strings.Repeat("*", 5) + strings.Repeat(" ", 16) + util.GetMessage(util.MSG_CONFIG_INIT_SUCCESS, Language) + strings.Repeat(" ", 16) + strings.Repeat("*", 5))
+    fmt.Println(util.GetMessage(util.MSG_CONFIG_INIT_SUCCESS, Language))
     fmt.Println(strings.Repeat("*", 5) + strings.Repeat(" ", 46) + strings.Repeat("*", 5))
     fmt.Println(starStr)
 }

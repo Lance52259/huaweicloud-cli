@@ -172,6 +172,8 @@ func IsDebug() bool {
 
 func CLIDebug(str string) {
     if IsDebug() {
-        debugLog.Println(str)
+        if os.Getenv("COMP_LINE") == "" && os.Getenv("COMP_POINT") == "" {
+            debugLog.Println(str)
+        }
     }
 }

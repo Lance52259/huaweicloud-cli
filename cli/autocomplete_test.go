@@ -125,7 +125,7 @@ func TestPrintfWithFormat(t *testing.T) {
         "ShowPolicy",
         "",
     }
-    PrintfWithFormat(w, "%s\n", args)
+    _, _ = PrintfWithFormat(w, "%s\n", args)
     assert.Equal(t, expectResult, args)
 }
 
