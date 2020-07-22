@@ -62,9 +62,11 @@ func TestGetServiceParam(t *testing.T) {
         "ecs",
         "CreateServers",
         "--help",
+    }
+    param := []string{
         "--region=br-iaas-odin1",
     }
-    _, err := getServiceParam(args, args)
+    _, err := getServiceParam(args, param)
     assert.Equal(t, nil, err)
 }
 

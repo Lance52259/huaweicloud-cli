@@ -138,7 +138,7 @@ func (ctx *Context) getRegion() (string, error) {
     region := getValueFromOptions(config.REGION, ctx.options)
 
     // only support global endpoint
-    if !strings.EqualFold(meta.EnvType, "beta")&& isNormalGlobalService(ctx.command.service) {
+    if !strings.EqualFold(meta.EnvType, "beta") && isNormalGlobalService(ctx.command.service) {
         region = meta.GlobalRegion
     }
 

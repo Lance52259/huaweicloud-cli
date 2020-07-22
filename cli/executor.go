@@ -434,11 +434,11 @@ func constructCommand(commandStr []string) (command Command, err error) {
         return
     }
 
-    if SERVICE == command.commandType {
+    if command.commandType == SERVICE {
         command.defFile = getDefFileName(command.service, command.operation)
         if command.definition, err = getProductTemplate(command.service, command.operation, region); nil != err {
 
-            if config.LANG_CN == config.Language {
+            if config.Language == config.LANG_CN {
                 return
             }
 
@@ -510,7 +510,6 @@ func getRegionForYaml(commandStr []string, service string) string {
     if !strings.EqualFold(meta.EnvType, "beta") && (isNormalGlobalService(service) || isSpecialGlobalService(service)) {
         region = meta.GlobalRegion
     }
-
     for _, v := range commandStr {
         strArr := strings.Split(v, "=")
         if len(strArr) > 1 {
@@ -526,18 +525,18 @@ func getRegionForYaml(commandStr []string, service string) string {
         c, err := config.GetConfiguration()
         if err != nil {
             util.CLIDebug(fmt.Sprintf("cli.getRegionForYaml getConfiguration failed:%v", err))
+            return region
         }
         if profileName == config.NullString {
             profileName = c.CurrentProfile
         }
-
         for _, profile := range c.Profiles {
             if profile.ProfileName == profileName {
                 region = profile.Region
+                break
             }
         }
     }
-
     return region
 }
 

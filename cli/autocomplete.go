@@ -74,7 +74,7 @@ func serviceAutoComplete(complete *Complete) {
     if serviceName == CONFIGURE || serviceName == META || serviceName == AUTOCOMPLETE {
         paramSlice = getSystemParam(args, currentArgs, serviceName)
     } else {
-        //get service and operation parameter
+        // get service and operation parameter
         paramSlice = getServiceParameter(args, currentArgs, serviceName, complete.Parameter)
     }
 
