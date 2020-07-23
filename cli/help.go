@@ -13,17 +13,17 @@ import (
 
 var (
     spaceStr = config.SpaceStr
-    options = map[string]string {
-        config.PROFILE : util.MSG_PROFILE_USAGE_TIP,
-        config.MODE : util.MSG_MODE_USAGE_TIP,
-        config.DEBUG : util.MSG_DEBUG_USAGE_TIP,
-        config.REGION : util.MSG_REGION_USAGE_TIP,
-        config.PROJECT_ID : util.MSG_PROJECTID_USAGE_TIP,
-        config.HELP : util.MSG_HELP_USAGE_TIP,
-        config.JSON_INPUT : util.MSG_JSONINPUT_USAGE_TIP,
-        config.OUTPUT_COLS : util.MSG_OUTPUT_COLS_USAGE_TIP,
-        config.OUTPUT_ROWS : util.MSG_OUTPUT_ROWS_USAGE_TIP,
-        config.OUTPUT_NUM : util.MSG_OUTPUT_NUM_USAGE_TIP,
+    options  = map[string]string{
+        config.PROFILE:     util.MSG_PROFILE_USAGE_TIP,
+        config.MODE:        util.MSG_MODE_USAGE_TIP,
+        config.DEBUG:       util.MSG_DEBUG_USAGE_TIP,
+        config.REGION:      util.MSG_REGION_USAGE_TIP,
+        config.PROJECT_ID:  util.MSG_PROJECTID_USAGE_TIP,
+        config.HELP:        util.MSG_HELP_USAGE_TIP,
+        config.JSON_INPUT:  util.MSG_JSONINPUT_USAGE_TIP,
+        config.OUTPUT_COLS: util.MSG_OUTPUT_COLS_USAGE_TIP,
+        config.OUTPUT_ROWS: util.MSG_OUTPUT_ROWS_USAGE_TIP,
+        config.OUTPUT_NUM:  util.MSG_OUTPUT_NUM_USAGE_TIP,
     }
 )
 
@@ -47,15 +47,15 @@ func optionHelp() {
     for index := 0; index < len(params); index++ {
         param := params[index]
         fmt.Println(spaceStr + config.ParamPrefix + param)
-        if val, ok := options[param]; ok{
-			printTip(nextSpaceStr, val)
-		} else {
-			fmt.Println(nextSpaceStr + param)
-		}
+        if val, ok := options[param]; ok {
+            printTip(nextSpaceStr, val)
+        } else {
+            fmt.Println(nextSpaceStr + param)
+        }
     }
 }
 
-func printTip(str, messageTip string)  {
+func printTip(str, messageTip string) {
     fmt.Println(str + util.GetMessage(messageTip, config.Language))
 }
 
@@ -302,7 +302,7 @@ func getServicesFromRemote() ([]string, []string, error) {
 
     response, err := sendRequest(request)
     if err != nil {
-        if config.ServicesUrl == config.ApiExplorerDomain + "/v2/products?online_cli=1" {
+        if config.ServicesUrl == config.ApiExplorerDomain+"/v2/products?online_cli=1" {
             config.ServicesUrl = config.ApiExplorerBackup + "/v2/products?online_cli=1"
             return getServicesFromRemote()
         }
@@ -316,7 +316,7 @@ func getServicesFromRemote() ([]string, []string, error) {
     var dataArr []interface{}
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.ServicesUrl == config.ApiExplorerDomain + "/v2/products?online_cli=1" {
+        if config.ServicesUrl == config.ApiExplorerDomain+"/v2/products?online_cli=1" {
             config.ServicesUrl = config.ApiExplorerBackup + "/v2/products?online_cli=1"
             return getServicesFromRemote()
         }
@@ -397,12 +397,17 @@ func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, er
     return parseAndReturnApiDefinitionV2(apiDefMap)
 }
 
-func getApiDetailFromRemote(service string, operation []string) (*meta.ApiDefinition, error) {
+func getApiDetailFromRemote(service string, operation []string, region string) (*meta.ApiDefinition, error) {
     if IsMultipleService && len(operation) == 1 {
         // 如果服务是多版本服务，则接口调用时必须传入版本信息
         return nil, fmt.Errorf(util.GetMessage(util.MSG_NO_API_VERSION_ERROR, config.Language))
     }
-    url := config.ApiUrl + "?productshort=" + service + "&name=" + operation[0]
+
+    url := config.ApiUrl + "?productshort=" + service + "&name=" + operation[0] + "&region_id=" + region
+    if region == config.NullString {
+        url = config.ApiUrl + "?productshort=" + service + "&name=" + operation[0]
+    }
+
     if len(operation) == 2 {
         url += "&info_version=" + operation[1]
     }
@@ -415,9 +420,9 @@ func getApiDetailFromRemote(service string, operation []string) (*meta.ApiDefini
     request.Header.Add("X-language", setFormatLang(config.Language))
     response, err := sendRequest(request)
     if err != nil {
-        if config.ApiUrl == config.ApiExplorerDomain + "/v3/apis/detail" {
+        if config.ApiUrl == config.ApiExplorerDomain+"/v3/apis/detail" {
             config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
-            return getApiDetailFromRemote(service, operation)
+            return getApiDetailFromRemote(service, operation, region)
         }
         config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
         return nil, err
@@ -425,9 +430,9 @@ func getApiDetailFromRemote(service string, operation []string) (*meta.ApiDefini
 
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.ApiUrl == config.ApiExplorerDomain + "/v3/apis/detail" {
+        if config.ApiUrl == config.ApiExplorerDomain+"/v3/apis/detail" {
             config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
-            return getApiDetailFromRemote(service, operation)
+            return getApiDetailFromRemote(service, operation, region)
         }
         config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
         return nil, err

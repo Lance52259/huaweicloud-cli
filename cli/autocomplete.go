@@ -20,9 +20,9 @@ type Complete struct {
     compLine    string
 }
 
-func AutoCompletion(Complete *Complete) {
-    args := Complete.Args
-    currentArgs := Complete.CurrentArgs
+func AutoCompletion(complete *Complete) {
+    args := complete.Args
+    currentArgs := complete.CurrentArgs
     if args == nil {
         return
     }
@@ -60,11 +60,13 @@ func AutoCompletion(Complete *Complete) {
         return
     }
 
-    serviceAutoComplete(args, currentArgs)
+    serviceAutoComplete(complete)
 }
 
 // 获取服务接口及参数
-func serviceAutoComplete(args []string, currentArgs string) {
+func serviceAutoComplete(complete *Complete) {
+    args := complete.Args
+    currentArgs := complete.CurrentArgs
     w := os.Stdout
     serviceName := strings.ToLower(args[0])
     var paramSlice []string
@@ -72,8 +74,8 @@ func serviceAutoComplete(args []string, currentArgs string) {
     if serviceName == CONFIGURE || serviceName == META || serviceName == AUTOCOMPLETE {
         paramSlice = getSystemParam(args, currentArgs, serviceName)
     } else {
-        //get service and operation parameter
-        paramSlice = getServiceParameter(args, currentArgs, serviceName)
+        // get service and operation parameter
+        paramSlice = getServiceParameter(args, currentArgs, serviceName, complete.Parameter)
     }
 
     if len(paramSlice) == 0 {
@@ -111,7 +113,7 @@ func getSystemParam(args []string, currentArgs string, serviceName string) []str
 }
 
 // 获取服务接口或参数
-func getServiceParameter(args []string, currentArgs string, serviceName string) []string {
+func getServiceParameter(args []string, currentArgs string, serviceName string, Parameter []string) []string {
     var ServiceParamSlice []string
     if len(args) == 2 {
         operations, _, err := getServiceOperations(serviceName)
@@ -133,7 +135,7 @@ func getServiceParameter(args []string, currentArgs string, serviceName string) 
         }
     }
     if strings.HasPrefix(currentArgs, config.ParamOnePrefix) || (len(args) == 3 && currentArgs == config.NullString) {
-        serviceParam, err := getServiceParam(args)
+        serviceParam, err := getServiceParam(args, Parameter)
         if err != nil {
             return nil
         }
@@ -177,7 +179,7 @@ func getConfigureParam(args []string) []string {
 }
 
 // 获取服务参数列表
-func getServiceParam(args []string) ([]string, error) {
+func getServiceParam(args []string, Parameter []string) ([]string, error) {
     if args == nil || len(args) < 2 {
         return nil, errors.New(util.GetMessage(util.MSG_AUTO_COMPLETE_PARAM_ERROR, config.Language))
     }
@@ -186,14 +188,17 @@ func getServiceParam(args []string) ([]string, error) {
     var command Command
     var err error
     var paramSlice []string
-    command.definition, err = getProductTemplate(serviceName, operation)
+
+    region := getRegionForYaml(Parameter, serviceName)
+
+    command.definition, err = getProductTemplate(serviceName, operation, region)
     if err != nil {
         if config.LANG_CN == config.Language {
             return nil, err
         }
         // operation does`nt support en, try get cn again
         config.Language = config.LANG_CN
-        if command.definition, err = getProductTemplate(serviceName, operation); nil != err {
+        if command.definition, err = getProductTemplate(serviceName, operation, region); nil != err {
             return nil, err
         }
     }
