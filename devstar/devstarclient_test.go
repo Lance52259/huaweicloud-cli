@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"github.com/stretchr/testify/assert"
 	"net/http"
+    "os"
 	"testing"
 )
 
@@ -31,6 +32,7 @@ func TestRunJob(t *testing.T){
 	status := getJobStatus(id)
 	assert.NotNil(t, status)
 	downloadApp(id)
+    _ = os.Remove("app.zip")
 }
 
 

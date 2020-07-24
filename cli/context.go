@@ -166,7 +166,7 @@ func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
     }
     ctx.region = region
 
-    endpoint, err := GetEndPoint(ctx.command.service, region)
+    endpoint, err := GetEndPoint(ctx.command.service, region, ctx.command.definition.GroupId)
     if err != nil {
         return err
     }
@@ -538,9 +538,9 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
 
 // 获取endopoint
 // endpoint没拿到的场景有两种，一种是返回err；一种是err为nil，但是没有匹配到region，返回的endpoint是空
-func GetEndPoint(service, region string) (endpoint string, err error) {
+func GetEndPoint(service, region, groupId string) (endpoint string, err error) {
 
-    endpoint = tryGetEndpoint(service, region)
+    endpoint = tryGetEndpoint(service, region, groupId)
     if len(endpoint) > 0 {
         return
     }
@@ -550,15 +550,15 @@ func GetEndPoint(service, region string) (endpoint string, err error) {
         return "", err
     }
 
-    return serviceEndpoint.MatchEndpoint(region), nil
+    return serviceEndpoint.MatchEndpoint(region, groupId), nil
 }
 
-func tryGetEndpoint(service, region string) (endpoint string) {
+func tryGetEndpoint(service, region, groupId string) (endpoint string) {
 
     endpointCache, cacheErr := meta.GetEndpointCache(service)
     if cacheErr == nil && !endpointCache.IsExpired() {
         if serviceEndpoint, ok := endpointCache.Data.(*meta.ServiceEndpointInfo); ok {
-            endpoint = serviceEndpoint.MatchEndpoint(region)
+            endpoint = serviceEndpoint.MatchEndpoint(region, groupId)
             if len(endpoint) > 0 {
                 return endpoint
             }

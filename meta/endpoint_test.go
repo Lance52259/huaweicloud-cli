@@ -25,11 +25,10 @@ func TestMatchEndpoint(t *testing.T) {
     }
 
     region := "cn-north-1"
-    endpoint := iamEndpoint.MatchEndpoint(region)
+    endpoint := iamEndpoint.MatchEndpoint(region, "")
     assert.Equal(t, "iam.cn-north-1.myhuaweicloud.com", endpoint)
 
     region = "cn-north-XXX"
-    endpoint = iamEndpoint.MatchEndpoint(region)
+    endpoint = iamEndpoint.MatchEndpoint(region, "")
     assert.Equal(t, "", endpoint)
-
 }
