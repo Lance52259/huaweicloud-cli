@@ -18,7 +18,7 @@ const (
     AUTHORIZATION = "authorization"
     DATE          = "date"
     CONTENT_TYPE  = "content-type"
-
+    TAG_HTTPS     = "https"
     typeStr  = "type"
     REQUIRED = "required"
     inStr    = "in"
@@ -139,6 +139,7 @@ const (
     TAG_PATHS                = "paths"
     TAG_CONSUMES             = "consumes"
     TAG_GROUPID              = "group_id"
+    TAG_ENUM                 = "enum"
     TAG_BASE_PATH            = "base_path"
     TAG_PARAMETERS           = "parameters"
     TAG_REQUESTBODY          = "requestBody"
@@ -150,14 +151,17 @@ const (
     TAG_ADDITIONALPROPERTIES = "additionalProperties"
     TAG_ITEMS                = "items"
     TAG_IN                   = "in"
+    TAG_BODY                 = "body"
     TAG_DESCRIPTION          = "description"
     TAG_TYPE                 = "type"
+    TAG_OBJECT               = "object"
     TAG_REQUIRED             = "required"
     TAG_ONEOF                = "oneOf"
     TAG_ALLOF                = "allOf"
     TAG_NAME                 = "name"
     REF_PREFIX               = "#/"
     REF_SEPARATOR            = "/"
+    REF_SEPARATOR_DUP        = "\""
 )
 
 const (
