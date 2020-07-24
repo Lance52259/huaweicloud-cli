@@ -27,7 +27,7 @@ func TestCreateConfiguration(t *testing.T) {
 }
 
 func TestGetConfiguration(t *testing.T) {
-    config, err := getConfiguration()
+    config, err := GetConfiguration()
     assert.NotNilf(t, err, "error message %s", err)
     assert.Equal(t, Configuration{}, config)
 }
@@ -99,7 +99,7 @@ func TestNormalInit(t *testing.T) {
     // 初始化一个含有default profile的configuration
     NormalInit(paramMap, cipherKey)
 
-    config, err := getConfiguration()
+    config, err := GetConfiguration()
     assert.Nil(t, err)
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
@@ -128,7 +128,7 @@ func TestSet(t *testing.T) {
     // 创建一个含有default profile的configuration
     err := Set(paramMap)
     assert.Nil(t, err)
-    config, err := getConfiguration()
+    config, err := GetConfiguration()
     assert.Nil(t, err)
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
@@ -153,7 +153,7 @@ func TestSet(t *testing.T) {
 
     err = Set(paramMap)
     assert.Nil(t, err)
-    config, err = getConfiguration()
+    config, err = GetConfiguration()
     assert.Nil(t, err)
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
@@ -180,7 +180,7 @@ func TestDelete(t *testing.T) {
     deleteMap := make(map[string]string)
     deleteMap[PROFILE] = profileName
     Delete(deleteMap)
-    config, err := getConfiguration()
+    config, err := GetConfiguration()
     assert.NotNilf(t, err, "error message %s", err)
     assert.Equal(t, config, Configuration{})
 
@@ -191,7 +191,7 @@ func TestDelete(t *testing.T) {
     err = Set(paramMap)
     assert.Equal(t, err, nil)
     Delete(deleteMap)
-    config, err = getConfiguration()
+    config, err = GetConfiguration()
     assert.Equal(t, err, nil)
     configuration := Configuration{
         CurrentProfile: "test",
@@ -371,7 +371,7 @@ func TestConfigureHelp(t *testing.T) {
 func TestSetConfigure(t *testing.T) {
     meta.SetDefaultPath()
     profileName := "testdnc6b2pQvjomf"
-    configuration, err := getConfiguration()
+    configuration, err := GetConfiguration()
     paramMap := make(map[string]string)
     paramMap["profile"] = profileName
     paramMap["mode"] = "AKSK"
@@ -388,7 +388,7 @@ func TestSetConfigure(t *testing.T) {
         assert.Equal(t, false, isProfileExist)
     }
     SetConfigure(paramMap)
-    configuration, err = getConfiguration()
+    configuration, err = GetConfiguration()
     assert.Nil(t, err)
     profile, isProfileExist := configuration.getProfile(profileName)
     assert.Equal(t, profileName, profile.ProfileName)
