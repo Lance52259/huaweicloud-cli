@@ -148,7 +148,7 @@ func processUserAuth(ctx *Context) (string, error) {
         }
     }
 
-    host, err := GetEndPoint(ctx.command.service, region)
+    host, err := GetEndPoint(ctx.command.service, region, ctx.command.definition.GroupId)
     if err != nil {
         return "", err
     }
