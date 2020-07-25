@@ -162,6 +162,8 @@ const (
     MSG_OUTPUT_NUM_USAGE_TIP                                 = "OUTPUT_NUM_USAGE_TIP"
     MSG_PARAM_INVALID_ARRAYVALUE_ERROR                       = "PARAM_INVALID_ARRAYVALUE_ERROR"
     MSG_JSONINPUT_FILE_PARSE_ERROR                           = "JSONINPUT_FILE_PARSE_ERROR"
+    MSG_PARAMETER_POSITION_CONFIRM_TIP                       = "PARAMETER_POSITION_CONFIRM_TIP"
+    MSG_JSONINPUT_INVOKE_TIP                                 = "JSONINPUT_INVOKE_TIP"
 )
 
 func init() {
@@ -468,6 +470,10 @@ func otherInit() {
     dict[MSG_AVAILABLE_SERVICES_TIP+LANG_EN_SUFFIX] = "Available Services:"
     dict[MSG_GET_HELP_COMMAND_INFO_TIP+LANG_CN_SUFFIX] = "请使用 `hcloud --help` 获取更多信息"
     dict[MSG_GET_HELP_COMMAND_INFO_TIP+LANG_EN_SUFFIX] = "Please use `hcloud --help` to get more information"
+    dict[MSG_PARAMETER_POSITION_CONFIRM_TIP+LANG_CN_SUFFIX] = "请确认入参%s是否位于body内（Y/N）"
+    dict[MSG_PARAMETER_POSITION_CONFIRM_TIP+LANG_EN_SUFFIX] = "Check whether the input parameter %s is in the body (Y/N)"
+    dict[MSG_JSONINPUT_INVOKE_TIP+LANG_CN_SUFFIX] = "自定义参数%s与内置变量重名会引发错误，建议以jsonInput方式输入 https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
+    dict[MSG_JSONINPUT_INVOKE_TIP+LANG_EN_SUFFIX] = "The customized parameter %s is the same as that of the built-in variable,You are advised to enter parameters in jsoninput format. https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
 
     dict[MSG_CANCELED_INITIALIZE+LANG_CN_SUFFIX] = "您取消了初始化"
     dict[MSG_CANCELED_INITIALIZE+LANG_EN_SUFFIX] = "You canceled initialize"
