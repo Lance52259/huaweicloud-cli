@@ -154,7 +154,7 @@ func GetInt(json JsonData, path string) int {
         if v, err := strconv.Atoi(data.(string)); err != nil {
             return v
         } else {
-            log.Print(err)
+            log.Println(err)
         }
     }
     return 0

@@ -18,7 +18,7 @@ const (
     AUTHORIZATION = "authorization"
     DATE          = "date"
     CONTENT_TYPE  = "content-type"
-
+    TAG_HTTPS     = "https"
     typeStr  = "type"
     REQUIRED = "required"
     inStr    = "in"
@@ -119,7 +119,7 @@ var (
         string(FLOAT):   string(ARRAY_FLOAT),
     }
 
-    parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error{
+    parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
         string(STRING):         parseStringAndFile,
         string(FILE):           parseStringAndFile,
         string(INTEGER):        parseInteger,
@@ -137,6 +137,10 @@ var (
 
 const (
     TAG_PATHS                = "paths"
+    TAG_CONSUMES             = "consumes"
+    TAG_GROUPID              = "group_id"
+    TAG_ENUM                 = "enum"
+    TAG_BASE_PATH            = "base_path"
     TAG_PARAMETERS           = "parameters"
     TAG_REQUESTBODY          = "requestBody"
     TAG_CONTENT              = "content"
@@ -147,14 +151,17 @@ const (
     TAG_ADDITIONALPROPERTIES = "additionalProperties"
     TAG_ITEMS                = "items"
     TAG_IN                   = "in"
+    TAG_BODY                 = "body"
     TAG_DESCRIPTION          = "description"
     TAG_TYPE                 = "type"
+    TAG_OBJECT               = "object"
     TAG_REQUIRED             = "required"
     TAG_ONEOF                = "oneOf"
     TAG_ALLOF                = "allOf"
     TAG_NAME                 = "name"
     REF_PREFIX               = "#/"
     REF_SEPARATOR            = "/"
+    REF_SEPARATOR_DUP        = "\""
 )
 
 const (

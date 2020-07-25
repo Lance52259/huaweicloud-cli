@@ -17,7 +17,6 @@ func TestGetCanonicalizeHeader(t *testing.T) {
     inputHeaders[HEADER_STS_TOKEN_OBS] = []string{"YwkaRTbdY8g7q"}
     inputHeaders[HEADER_HOST] = []string{"bucket.obs.cn-north-4.myhuaweicloud.com"}
     inputHeaders["x-obs-meta-name"] = []string{"name1", "name2"}
-    // inputHeaders["x-obs-meta-name"] = []string{"name2"}
 
     dstHeader = getCanonicalizeHeader(inputHeaders)
 

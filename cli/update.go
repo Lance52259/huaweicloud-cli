@@ -9,6 +9,7 @@ import (
     "fmt"
     "github.com/inconshreveable/go-update"
     "hwcloudcli/config"
+    "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
     "io/ioutil"
@@ -233,9 +234,13 @@ func checkShaValue(body []byte, url string) error {
 
 func upgrade(cmd string) (err error) {
     systemType, fileType, contentType := getUpdateParam()
-    fileName := "huaweicloud-cli-" + systemType + "-" + runtime.GOARCH + config.Separator + fileType
+    var fileName string
+    if strings.EqualFold(meta.EnvType, "beta") {
+        fileName = "huaweicloud-cli-" + systemType + "-" + runtime.GOARCH + "-" + meta.EnvType + config.Separator + fileType
+    } else {
+        fileName = "huaweicloud-cli-" + systemType + "-" + runtime.GOARCH + config.Separator + fileType
+    }
     url := config.DepositoryUrl + "latest/" + fileName
-
     body, err := sendUpdateRequest(url, contentType)
     if err != nil {
         fmt.Println(err.Error())

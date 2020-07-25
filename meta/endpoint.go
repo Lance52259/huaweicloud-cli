@@ -12,11 +12,17 @@ type ServiceEndpointInfo struct {
     UpdateTime int64              `json:"updateTime"`
 }
 
-func (se ServiceEndpointInfo) MatchEndpoint(region string) (endpoint string) {
+func (se ServiceEndpointInfo) MatchEndpoint(region, groupId string) (endpoint string) {
 
     for _, groupInfo := range se.GroupInfo {
-        if groupInfo.Region == region {
-            return groupInfo.Endpoint
+        if len(groupId) > 0 {
+            if groupInfo.Region == region && groupInfo.GroupId == groupId {
+                return groupInfo.Endpoint
+            }
+        } else {
+            if groupInfo.Region == region {
+                return groupInfo.Endpoint
+            }
         }
     }
 

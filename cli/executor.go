@@ -22,31 +22,33 @@ import (
     "time"
 )
 
-func getTemplateSuffix() (suffix string) {
-    if len(config.APIVersion) == 0 {
-        suffix = "_" + config.Language
-    } else {
-        suffix = "_" + config.APIVersion + "_" + config.Language
-    }
+func getTemplateSuffix(region string) (suffix string) {
 
+    if len(config.APIVersion) != 0 {
+        suffix += "_" + config.APIVersion
+    }
+    if region != config.NullString {
+        suffix += "_" + region
+    }
+    suffix += "_" + config.Language
     return
 }
 
-func getProductTemplate(service string, operation string) (*meta.ApiDefinition, error) {
+func getProductTemplate(service string, operation string, region string) (*meta.ApiDefinition, error) {
     split := strings.Split(operation, REF_SEPARATOR)
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
         // 将版本信息赋值给版本的全局变量
         config.APIVersion = strings.ReplaceAll(split[1], COLON, AITE)
     }
-    suffix := getTemplateSuffix()
+    suffix := getTemplateSuffix(region)
     fileName := meta.GetFullFileName(service, split[0]+suffix+".yaml")
     fileCache, err := meta.GetTemplateCache(fileName, meta.FC_API)
     if err == nil && !fileCache.IsExpired() {
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
-    remoteApiDef, err := getApiDetailFromRemote(service, split)
+    remoteApiDef, err := getApiDetailFromRemote(service, split, region)
     if err == nil {
         servicePath := meta.GetServicePath(service)
         util.MakeDirIfNotExist(servicePath)
@@ -390,7 +392,7 @@ func obsSaveFile(response *http.Response, cliContext *Context) error {
 
 func initIamOperation(command *Command) {
     operations := []string{"KeystoneCreateUserTokenByPassword", "KeystoneCreateAgencyToken", "KeystoneCreateUserTokenByPasswordAndMFA"}
-    if util.IsContainParam(command.operation, operations) {
+    if util.IsContainParam(strings.Split(command.operation, REF_SEPARATOR)[0], operations) {
         command.HandleAfterRequest = iamPrintToken
     }
 }
@@ -425,17 +427,24 @@ func constructCommand(commandStr []string) (command Command, err error) {
         command.commandType = SERVICE
     }
 
-    if SERVICE == command.commandType {
-        command.defFile = getDefFileName(command.service, command.operation)
-        if command.definition, err = getProductTemplate(command.service, command.operation); nil != err {
+    region := getRegionForYaml(commandStr, command.service)
 
-            if config.LANG_CN == config.Language {
+    err = checkRegion(command, region)
+    if err != nil {
+        return
+    }
+
+    if command.commandType == SERVICE {
+        command.defFile = getDefFileName(command.service, command.operation)
+        if command.definition, err = getProductTemplate(command.service, command.operation, region); nil != err {
+
+            if config.Language == config.LANG_CN {
                 return
             }
 
             // operation does`nt support en, try get cn again
             config.Language = config.LANG_CN
-            if command.definition, err = getProductTemplate(command.service, command.operation); nil != err {
+            if command.definition, err = getProductTemplate(command.service, command.operation, region); nil != err {
                 return
             }
         }
@@ -449,6 +458,86 @@ func constructCommand(commandStr []string) (command Command, err error) {
     }
 
     return
+}
+
+func checkRegion(command Command, region string) error {
+    if !command.isHelp {
+        if region == config.NullString {
+            return fmt.Errorf(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP, config.Language))
+        }
+
+        var isRegionTrue bool
+        serviceEndpoint, err := getEndpointList(command)
+        if err == nil && len(serviceEndpoint.GroupInfo) > 0 {
+            for _, endpoints := range serviceEndpoint.GroupInfo {
+                if region == endpoints.Region {
+                    isRegionTrue = true
+                    break
+                }
+            }
+        } else {
+            return fmt.Errorf(util.GetMessage(util.MSG_ENDPOINT_FAILED_ERROR, config.Language))
+        }
+        if (isNormalGlobalService(command.service) || isSpecialGlobalService(command.service)) && region == meta.GlobalRegion {
+            isRegionTrue = true
+        }
+
+        if !isRegionTrue {
+            return fmt.Errorf(util.GetMessage1(util.MSG_INPUT_VALID_REGION_FAILED, config.Language, region))
+        }
+    }
+    return nil
+}
+
+// 获取endpoint信息
+func getEndpointList(command Command) (serviceEndpoint *meta.ServiceEndpointInfo, err error) {
+    serviceEndpointFile, err := meta.GetEndpointCache(command.service)
+    if err == nil && !serviceEndpointFile.IsExpired() {
+        if serviceEndpointInfo, ok := serviceEndpointFile.Data.(*meta.ServiceEndpointInfo); ok {
+            serviceEndpoint = serviceEndpointInfo
+        } else {
+            serviceEndpoint, err = GetServiceEndpoint(command.service)
+        }
+    } else {
+        serviceEndpoint, err = GetServiceEndpoint(command.service)
+    }
+    return
+}
+
+func getRegionForYaml(commandStr []string, service string) string {
+    var region string
+    var profileName string
+    if !strings.EqualFold(meta.EnvType, "beta") && (isNormalGlobalService(service) || isSpecialGlobalService(service)) {
+        region = meta.GlobalRegion
+    }
+    for _, v := range commandStr {
+        strArr := strings.Split(v, "=")
+        if len(strArr) > 1 {
+            if strings.EqualFold(paramRegion, strArr[0]) {
+                region = strArr[1]
+            } else if strings.EqualFold(paramProfile, strArr[0]) {
+                profileName = strArr[1]
+            }
+        }
+    }
+
+    if region == config.NullString {
+        c, err := config.GetConfiguration()
+        if err != nil {
+            util.CLIDebug(fmt.Sprintf("cli.getRegionForYaml getConfiguration failed:%v", err))
+            return region
+        }
+        if profileName == config.NullString {
+            profileName = c.CurrentProfile
+        }
+        for _, profile := range c.Profiles {
+            if profile.ProfileName == profileName {
+                region = profile.Region
+                break
+            }
+        }
+    }
+    return region
 }
 
 func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefinition) {
@@ -670,7 +759,7 @@ func getRequiredParams() ([]meta.InnerParam, error) {
     var requiredParams []meta.InnerParam
     for index := 0; index < len(ParamsLib); index++ {
         innerParam := ParamsLib[index]
-        if innerParam.Required {
+        if innerParam.Required && innerParam.SpecType != TAG_ONEOF {
             requiredParams = append(requiredParams, innerParam)
         }
     }
@@ -972,89 +1061,6 @@ func getCurrentProfile(options []string) (config.Profile, error) {
     return config.LoadCurrentProfile()
 }
 
-func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
-
-    for index := 0; index < len(paramStruct.EnumValue); index++ {
-        if paramValue == paramStruct.EnumValue[index].(string) {
-            return true
-        }
-    }
-
-    if len(paramStruct.EnumValue) == 0 {
-        if 0 == paramStruct.MinLength || 0 == paramStruct.MaxLength {
-            return true
-        }
-
-        valueLen := len(paramValue)
-        if float64(valueLen) < paramStruct.MinLength || float64(valueLen) > paramStruct.MaxLength {
-            fmt.Println(util.GetMessage3(util.MSG_PARAM_INVALID_LENGTH_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.MinLength), fmt.Sprintf("%v", paramStruct.MaxLength)))
-            return false
-        }
-
-        return true
-    }
-
-    return false
-}
-
-func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, int) {
-
-    value, err := strconv.Atoi(paramValue)
-    if err != nil || value < 0 {
-        fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_INTEGER_ERROR, config.Language, paramStruct.ParamName, paramValue))
-        return false, 0
-    }
-
-    if paramStruct.Minimum == 0 || paramStruct.Maximum == 0 {
-        return true, value
-    }
-
-    if float64(value) < paramStruct.Minimum || float64(value) > paramStruct.Maximum {
-        errInfo := util.GetMessage4(util.MSG_PARAM_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, paramValue, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum))
-        fmt.Println(errInfo)
-        return false, 0
-    }
-
-    return true, value
-}
-
-func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, float64) {
-
-    value, err := strconv.ParseFloat(paramValue, FLOAT_COUNT)
-    if err != nil || value < 0 {
-        fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_FLOAT_ERROR, config.Language, paramStruct.ParamName, paramValue))
-        return false, 0
-    }
-
-    if paramStruct.Minimum == 0 || paramStruct.Maximum == 0 {
-        return true, value
-    }
-
-    if float64(value) < paramStruct.Minimum || float64(value) > paramStruct.Maximum {
-        errInfo := util.GetMessage4(util.MSG_PARAM_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, paramValue, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum))
-        fmt.Println(errInfo)
-        return false, 0
-    }
-
-    return true, value
-}
-
-func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}) bool {
-
-    if paramStruct.MinItems == 0 || paramStruct.MaxItems == 0 {
-        return true
-    }
-
-    itemLen := len(paramValue)
-    if float64(itemLen) > paramStruct.MaxItems {
-        errInfo := util.GetMessage3(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.MinItems), fmt.Sprintf("%v", paramStruct.MaxItems))
-        fmt.Println(errInfo)
-        return false
-    }
-
-    return true
-}
-
 func setObjectParamValue(paramKey, paramValue string, upItem map[string]interface{}) {
     var paramMap = make(map[string]interface{})
     var strData = []byte(paramValue)
@@ -1065,61 +1071,6 @@ func setObjectParamValue(paramKey, paramValue string, upItem map[string]interfac
     } else {
         upItem[paramKey] = paramMap
     }
-}
-
-func parseStringAndFile(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    if !IsStringValueValid(&innerParam, paramValue) {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, "string"))
-    }
-
-    upItem[paramKey] = paramValue
-    return nil
-}
-
-func parseInteger(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-
-    ok, value := IsIntegerValueValid(&innerParam, paramValue)
-    if !ok {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, "integer"))
-    }
-
-    upItem[paramKey] = value
-    return nil
-}
-
-func parseNumberAndFloat(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    ok, value := IsFloatValueValid(&innerParam, paramValue);
-    if !ok {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, "float"))
-    }
-
-    upItem[paramKey] = value
-    return nil
-}
-
-func parseBoolean(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    boolValue, err := strconv.ParseBool(paramValue)
-    if err != nil {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, "bool"))
-    }
-
-    upItem[paramKey] = boolValue
-    return nil
-}
-
-func parseArrayLike(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    if !IsArrayValueValid(&innerParam, upItem[paramKey].([]interface{})) {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_ARRAYVALUE_ERROR, config.Language, strconv.Itoa(index), paramValue, innerParam.ParamType))
-    }
-
-    if index == 1 {
-        tmpInterface := make([]interface{}, 1)
-        tmpInterface[0] = paramValue
-        upItem[paramKey] = tmpInterface
-    } else {
-        (upItem[paramKey].([]interface{}))[index-1] = paramValue
-    }
-    return nil
 }
 
 func checkAndSetParamValue(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
@@ -1529,25 +1480,6 @@ func iamPrintToken(response *http.Response, cliContext *Context) error {
     return nil
 }
 
-func doOutput(result string, response *http.Response, cliContext *Context) {
-
-    if !needPrintBody(cliContext.command.service, cliContext.command.operation) {
-        result = ""
-    }
-
-    format := getOutputFormat(cliContext)
-
-    processOutput(result, format, cliContext.command.definition)
-
-    if cliContext.command.HandleAfterRequest != nil {
-        err := cliContext.command.HandleAfterRequest(response, cliContext)
-        if err != nil {
-            fmt.Println(err)
-            return
-        }
-    }
-}
-
 func processResponse(response *http.Response, cliContext *Context) {
 
     bodyByte, err := ioutil.ReadAll(response.Body)
@@ -1582,7 +1514,7 @@ func processResponse(response *http.Response, cliContext *Context) {
     } else if isServerError(response.StatusCode) {
         fmt.Println(response.Status)
     } else {
-        if contentType == "text/html" {
+        if strings.Contains(contentType, "text/html") {
             fmt.Println(response.Status)
         } else if contentType == "" {
             fmt.Println(bodyStr)
@@ -1814,20 +1746,20 @@ func processServiceCommand(serviceCmd []string) {
 
     err := checkServiceAndOperation(serviceCmd)
     if err != nil {
-        fmt.Print(err)
+        fmt.Println(err)
         return
     }
 
     inputParams = getCommandParams(serviceCmd)
     err = checkInputParams(inputParams)
     if err != nil {
-        fmt.Print(err)
+        fmt.Println(err)
         return
     }
     // construct command
     command, err := constructCommand(serviceCmd)
     if err != nil {
-        fmt.Print(err)
+        fmt.Println(err)
         return
     }
 
