@@ -13,6 +13,7 @@ func TestCommand(t *testing.T) {
         "hcloud",
         "ecs",
         "CreateServers",
+        "--region=br-iaas-odin1",
         "--help",
     }
 
@@ -36,7 +37,7 @@ func TestCommand(t *testing.T) {
         "NovaListAvailabilityZones",
         "--access-key=access-key",
         "--secret-key=secret-key",
-        "--region=ap-southeast-1",
+        "--region=br-iaas-odin1",
         "--project_id=123456",
     }
 

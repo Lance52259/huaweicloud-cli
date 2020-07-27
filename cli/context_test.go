@@ -5,6 +5,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "sort"
+    "strings"
     "testing"
 )
 
@@ -23,7 +24,7 @@ func TestBuildContext(t *testing.T) {
         "--server.nics.1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
         "--server.root_volume.volumetype=SATA",
         "--debug",
-        "--region=cn-north-1",
+        "--region=br-iaas-odin1",
         "--project_id=asdf",
         "--access-key=123",
         "--secret-key=456",
@@ -48,7 +49,7 @@ func TestBuildContext(t *testing.T) {
     sort.Strings(bodyParam)
     assert.Equal(t, bodyParam, ctx.bodyParams)
 
-    optionParam := []string{"--region=cn-north-1"}
+    optionParam := []string{"--region=br-iaas-odin1"}
     assert.Equal(t, optionParam, ctx.options)
 
     pathParam := []string{"--project_id=asdf"}
@@ -67,6 +68,7 @@ func TestGetRegion(t *testing.T) {
         "hcloud",
         "ecs",
         "NovaListAvailabilityZones",
+        "--region=br-iaas-odin1",
     }
 
     inputParams := getCommandParams(serviceCmd)
@@ -80,31 +82,34 @@ func TestGetRegion(t *testing.T) {
     assert.Nil(t, err)
 
     ctx.profile = &config.Profile{
-        Region: "cn-north-1",
+        Region: "br-iaas-odin1",
     }
 
     region, err := ctx.getRegion()
     assert.Nil(t, err)
-    assert.Equal(t, "cn-north-1", region)
+    assert.Equal(t, "br-iaas-odin1", region)
 
     ctx.profile.Region = ""
+    ctx.options = []string{}
     _, err = ctx.getRegion()
     assert.NotNil(t, err)
 
-    ctx.command.service = "iam"
-    region, err = ctx.getRegion()
-    assert.Nil(t, err)
-    assert.Equal(t, meta.GlobalRegion, region)
+    if !strings.EqualFold(meta.EnvType, "beta") {
+        ctx.command.service = "iam"
+        region, err = ctx.getRegion()
+        assert.Nil(t, err)
+        assert.Equal(t, meta.GlobalRegion, region)
 
-    ctx.profile.Region = "cn-north-1"
-    region, err = ctx.getRegion()
-    assert.Nil(t, err)
-    assert.Equal(t, "cn-north-1", region)
+        ctx.command.service = "cdn"
+        region, err = ctx.getRegion()
+        assert.Nil(t, err)
+        assert.Equal(t, meta.GlobalRegion, region)
+    }
 
-    ctx.command.service = "cdn"
+    ctx.profile.Region = "br-iaas-odin1"
     region, err = ctx.getRegion()
     assert.Nil(t, err)
-    assert.Equal(t, meta.GlobalRegion, region)
+    assert.Equal(t, "br-iaas-odin1", region)
 }
 
 func TestGetValueFromOptions(t *testing.T) {
@@ -120,7 +125,7 @@ func TestGetEndpoint(t *testing.T) {
     meta.SetMetaExpireTime()
     service := "ecs"
     region := "cn-north-1"
-    _, err := GetEndPoint(service, region)
+    _, err := GetEndPoint(service, region, "")
     assert.Nil(t, err)
 }
 
@@ -156,7 +161,7 @@ func TestUseAnonymousParamCheck(t *testing.T) {
         "--server.nics.1.subnet_id=423ef46d-6eac-4cfa-XXXX-cea28204a108",
         "--server.root_volume.volumetype=SATA",
         "--debug",
-        "--region=cn-north-7",
+        "--region=br-iaas-odin1",
         "--project_id=123456",
         "--access-key=abc",
         "--secret-key=456",
@@ -186,7 +191,7 @@ func TestAddDomainIdHeader(t *testing.T) {
         "--server.name=hcloudTest6",
         "--server.vpcid=e142a9da-c2db-4cba-XXXX-ab425748c2ff",
         "--debug",
-        "--region=cn-north-7",
+        "--region=br-iaas-odin1",
         "--project_id=123456",
         "--access-key=abc",
         "--secret-key=456",
@@ -205,18 +210,41 @@ func TestAddDomainIdHeader(t *testing.T) {
 
 func TestBuildJsonInputPath(t *testing.T) {
     ctx := &Context{}
-    jsonInputMap := map[string]interface{}{"path": map[string]interface{}{"project_id":"test123",},}
+    jsonInputMap := map[string]interface{}{"path": map[string]interface{}{"project_id": "test123",},}
     ctx.jsonInput = jsonInputMap
     project := ""
     templateCtx := make(map[string]string, 10)
     path := ctx.buildJsonInputPath(project, templateCtx)
     assert.Equal(t, "test123", path)
     assert.Equal(t, "test123", templateCtx["project_id"])
-    jsonInputMap = map[string]interface{}{"path": map[string]interface{}{"project-id":"test123",},}
+    jsonInputMap = map[string]interface{}{"path": map[string]interface{}{"project-id": "test123",},}
     ctx.jsonInput = jsonInputMap
     project = ""
     templateCtx = make(map[string]string, 10)
     path = ctx.buildJsonInputPath(project, templateCtx)
     assert.Equal(t, "test123", path)
     assert.Equal(t, "test123", templateCtx["project_id"])
+}
+
+func TestUseAnonymousProfile(t *testing.T) {
+    SetInnerRequestFlag()
+    meta.SetDefaultPath()
+    serviceCmd := []string{
+        "hcloud",
+        "ecs",
+        "CreateServers",
+        "--region=br-iaas-odin1",
+        "--access-key=123",
+        "--secret-key=456",
+    }
+
+    inputParams := getCommandParams(serviceCmd)
+    command, err := constructCommand(serviceCmd)
+    assert.Nil(t, err)
+
+    ctx, err := NewCLIContext(&command, inputParams)
+    assert.Nil(t, err)
+    authParam := []string{"--access-key=123", "--secret-key=456"}
+    assert.Equal(t, authParam, ctx.authParams)
+    assert.Equal(t, true, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
 }

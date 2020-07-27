@@ -142,6 +142,7 @@ func TestConstructCommand(t *testing.T) {
         "--vpc-id=e142a9da-c2db-4cba-9a15-ab425748c2ff",
         "--nics.1.subnet-id=423ef46d-6eac-4cfa-9c78-cea28204a108",
         "--root_volume.volumetype=SATA",
+        "--region=br-iaas-odin1",
     }
 
     command, err := constructCommand(serviceCmd)
@@ -154,35 +155,20 @@ func TestConstructCommand(t *testing.T) {
 }
 
 func TestCheckRequiredParam(t *testing.T) {
-
+    SetInnerRequestFlag()
     meta.SetDefaultPath()
     serviceCmd := []string{
         "hcloud",
         "ecs",
-        "ListServersDetails",
-        "--offset=2",
-        "--limit=5",
+        "NovaShowVersion",
+        "--api_version=v2",
+        "--region=br-iaas-odin1",
     }
 
     _, err := constructCommand(serviceCmd)
     assert.Nil(t, err)
     inputParams := getCommandParams(serviceCmd)
     err = checkRequiredParam(inputParams)
-    assert.Nil(t, err)
-
-    serviceCmd = []string{
-        "hcloud",
-        "ecs",
-        "ListServersDetails",
-        "--project_id=123",
-        "--limit=5",
-    }
-
-    _, err = constructCommand(serviceCmd)
-    assert.Nil(t, err)
-    inputParams = getCommandParams(serviceCmd)
-    err = checkRequiredParam(inputParams)
-    // beta环境最新ecs ListServersDetails api中offset为非必选参数
     assert.Nil(t, err)
 
     serviceCmd = []string{
@@ -197,6 +183,7 @@ func TestCheckRequiredParam(t *testing.T) {
         "--server.nics.s1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
         "--server.vpcid=e142a9da-c2db-4cba-9a15-ab425748c2ff",
         "--server.root_volume.volumetype=SATA",
+        "--region=br-iaas-odin1",
     }
 
     _, err = constructCommand(serviceCmd)
@@ -246,59 +233,6 @@ func TestResumeDigits(t *testing.T) {
     srcParam = "alias"
     dstParam = resumeDigits(srcParam, "paramName")
     assert.Equal(t, srcParam, dstParam)
-}
-
-func TestAnonymousProfile(t *testing.T) {
-
-    meta.SetDefaultPath()
-    serviceCmd := []string{
-        "hcloud",
-        "ecs",
-        "ListServersDetails",
-        "--access-key=H9NNF",
-        "--secret-key=Mls73",
-        "--region=br-iaas-odin1",
-        "--project_id=060576828680d5762f20c0134588f135",
-        "--offset=2",
-        "--limit=5",
-    }
-
-    command, err := constructCommand(serviceCmd)
-    assert.Nil(t, err)
-
-    inputParams := getCommandParams(serviceCmd)
-    err = checkRequiredParam(inputParams)
-    assert.Nil(t, err)
-
-    ctx, err := NewCLIContext(&command, inputParams)
-    assert.Nil(t, err)
-
-    assert.Equal(t, "H9NNF", ctx.profile.GetEncryptAccessKeyId())
-    assert.Equal(t, "Mls73", ctx.profile.GetEncryptSecretAccessKey())
-
-    serviceCmd = []string{
-        "hcloud",
-        "ecs",
-        "ListServersDetails",
-        "--access-key=H9NNF",
-        "--secret-key=Mls73",
-        "--region=br-iaas-odin1",
-        "--project_id=060576828680d5762f20c0134588f135",
-        "--offset=2",
-        "--limit=5",
-        "--profile=aoding",
-    }
-
-    command, err = constructCommand(serviceCmd)
-    assert.Nil(t, err)
-
-    inputParams = getCommandParams(serviceCmd)
-    err = checkRequiredParam(inputParams)
-    assert.Nil(t, err)
-
-    _, err = NewCLIContext(&command, inputParams)
-    assert.NotNil(t, err)
-
 }
 
 func TestCheckAndSetParamValue(t *testing.T) {
@@ -531,7 +465,7 @@ func TestBuildBody(t *testing.T) {
         "--server.metadata.testkey2=testvalue2",
     }
 
-    _, err := constructCommand(params)
+    _, err := constructCommand(append(params, "--region=br-iaas-odin1"))
     assert.Nil(t, err)
 
     inputParams := getCommandParams(params)
@@ -730,7 +664,7 @@ func TestTransformParam(t *testing.T) {
     assert.Equal(t, OPTION, paramPosition)
 }
 
-func TestCreateAnonymousProfile(t *testing.T) {
+func TestCreateAndSetAnonymousProfile(t *testing.T) {
     cliContext := &Context{}
     option := []string{"--profile=test"}
     authParam := []string{"--access-key=x", "--secret-key=xxx"}
@@ -889,6 +823,41 @@ func TestIsOperationValid(t *testing.T) {
     assert.False(t, result)
 }
 
+func TestGetRegionForYaml(t *testing.T) {
+    serviceCmd := []string{
+        "hcloud",
+        "ecs",
+        "CreateServers",
+        "--project_id=123",
+        "--region=br-iaas-odin1",
+    }
+    region := getRegionForYaml(serviceCmd, "ecs")
+    assert.Equal(t, "br-iaas-odin1", region)
+
+    serviceCmd = []string{
+        "hcloud",
+        "ecs",
+        "CreateServers",
+        "--project_id=123",
+    }
+    region = getRegionForYaml(serviceCmd, "ecs")
+    assert.Equal(t, "", region)
+}
+
+func TestGetEndpointList(t *testing.T) {
+    var command Command
+    command.service = "ecs"
+    _, err := getEndpointList(command)
+    assert.Nil(t, err)
+}
+
+func TestCheckRegion(t *testing.T) {
+    var command Command
+    command.service = "ecs"
+    err := checkRegion(command, "br-iaas-odin1")
+    assert.Nil(t, err)
+}
+
 func TestSetApiDefinitionOutputWhenTable(t *testing.T) {
     apiDef := meta.ApiDefinition{}
     var cliContext Context
@@ -970,7 +939,11 @@ func TestGetProductTemplate(t *testing.T) {
         api = operation
         break
     }
-    contain, err := getProductTemplate(services[0], api)
+    serviceEndpoint, err := GetServiceEndpoint(services[0])
+    assert.Nil(t, err)
+    region := serviceEndpoint.GroupInfo[0].Region
+
+    contain, err := getProductTemplate(services[0], api, region)
     assert.Nil(t, err)
     assert.NotNil(t, contain)
 }
@@ -1012,64 +985,6 @@ func TestGetFileDirAndName(t *testing.T) {
     assert.Equal(t, splits[0], "D:")
     assert.Equal(t, splits[1], "TEST")
     assert.Equal(t, fileName, "test.json")
-}
-
-func TestParseStringAndFile(t *testing.T) {
-    upItem := make(map[string]interface{}, 1)
-    tmpParam := meta.InnerParam{
-        EnumValue: []interface{}{"testKey", "testValue", "test"},}
-    err := parseStringAndFile(upItem, 0, "testKey", "testValue", tmpParam)
-    assert.Nil(t, err)
-    assert.Equal(t, "testValue", upItem["testKey"].(string))
-    err = parseStringAndFile(upItem, 0, "testKey", "0.125", tmpParam)
-    assert.NotNil(t, err)
-}
-
-func TestParseInteger(t *testing.T) {
-    upItem := make(map[string]interface{}, 1)
-    tmpParam := meta.InnerParam{
-        ParamName: "IntegerParam",}
-    err := parseInteger(upItem, 0, "testKey", "233", tmpParam)
-    assert.Nil(t, err)
-    assert.Equal(t, 233, upItem["testKey"])
-    err = parseInteger(upItem, 0, "testKey", "0.25", tmpParam)
-    assert.NotNil(t, err)
-}
-
-func TestParseNumberAndFloat(t *testing.T) {
-    upItem := make(map[string]interface{}, 1)
-    var tmpParam meta.InnerParam
-    err := parseNumberAndFloat(upItem, 0, "testKey", "0.125", tmpParam)
-    assert.Nil(t, err)
-    assert.Equal(t, 0.125, upItem["testKey"])
-    err = parseNumberAndFloat(upItem, 0, "testKey", "1", tmpParam)
-    assert.Nil(t, err)
-    assert.Equal(t, float64(1), upItem["testKey"])
-}
-
-func TestParseBoolean(t *testing.T) {
-    upItem := make(map[string]interface{}, 1)
-    var tmpParam meta.InnerParam
-    err := parseBoolean(upItem, 0, "testKey", "false", tmpParam)
-    assert.Nil(t, err)
-    assert.Equal(t, false, upItem["testKey"])
-    err = parseBoolean(upItem, 0, "testKey", "test", tmpParam)
-    assert.NotNil(t, err)
-}
-
-func TestParseArrayLike(t *testing.T) {
-    upItem := make(map[string]interface{}, 2)
-    upItem["testKey"] = []interface{}{"test1", "test2"}
-    tmpParam := meta.InnerParam{MinItems: 1, MaxItems: 2, ParamType: "array<string>",}
-    err := parseArrayLike(upItem, 2, "testKey", "test", tmpParam)
-    assert.Nil(t, err)
-    assert.Equal(t, "test", upItem["testKey"].([]interface{})[1].(string))
-    err = parseArrayLike(upItem, 1, "testKey", "testValue", tmpParam)
-    assert.Nil(t, err)
-    assert.Equal(t, "testValue", upItem["testKey"].([]interface{})[0].(string))
-    upItem["testKey"] = []interface{}{"test1", "test2", ""}
-    err = parseArrayLike(upItem, 3, "testKey", "test3", tmpParam)
-    assert.NotNil(t, err)
 }
 
 func TestGetContentTypeParam(t *testing.T) {

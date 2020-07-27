@@ -39,6 +39,8 @@ type InnerParam struct {
     Minimum   float64       `yaml:"minimum"`   // integer 类型 整型最小数值
     Maximum   float64       `yaml:"maximum"`   // integer 类型 整型最大数值
     Usage     string        `yaml:"usage"`     // 使用说明
+    Pattern   string        `yaml:"pattern"`   // string 类型 校验规则
+    SpecType  string        `yaml:"specType"`  // string 类型 标识当前参数是oneOf，allOf中的一种
 }
 
 type ApiDefinition struct {
@@ -47,6 +49,7 @@ type ApiDefinition struct {
     Request     CLIRequest             `yaml:"request"`
     Wait        *WaitDefinition        `yaml:"wait"`
     Output      *util.OutputDefinition `yaml:"output"`
+    GroupId     string                 `yaml:"groupId"`
     UpdateTime  int64                  `yaml:"updateTime"`
 }
 

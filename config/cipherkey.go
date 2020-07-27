@@ -248,7 +248,7 @@ func UpdateCipher() {
         return
     }
     defer removePath(configPathBak)
-    configuration, err := getConfiguration()
+    configuration, err := GetConfiguration()
 
     if err == nil {
         // 更新根密钥
