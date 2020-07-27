@@ -18,10 +18,10 @@ const (
     AUTHORIZATION = "authorization"
     DATE          = "date"
     CONTENT_TYPE  = "content-type"
-
-    typeStr  = "type"
-    REQUIRED = "required"
-    inStr    = "in"
+    TAG_HTTPS     = "https"
+    typeStr       = "type"
+    REQUIRED      = "required"
+    inStr         = "in"
 
     MAX_WAIT_LOOP = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
 
@@ -32,6 +32,7 @@ const (
     Hcloud         = "hcloud"
     COLON          = ":"
     AITE           = "@"
+    yes            = "-y"
 )
 
 type CmdType string
@@ -102,11 +103,12 @@ var (
     SpecialGlobalService = []string{IAM_SERVER}
     InnerRequestFlag     = false
     IsMultipleService    = false
-    CommandMap           = map[string]func(singleCmd []string){
-        "version": config.ShowVersion,
-        "update":  checkUpgrade,
-        "history": GetHistoryCommand,
-        "meta":    operatorMeta,
+
+    CommandMap = map[string]func(singleCmd []string){
+        VERSION: config.ShowVersion,
+        UPDATE:  checkUpgrade,
+        HISTORY: GetHistoryCommand,
+        META:    operatorMeta,
     }
 
     numberType = []string{"integer", "number", "float"}
@@ -137,6 +139,10 @@ var (
 
 const (
     TAG_PATHS                = "paths"
+    TAG_CONSUMES             = "consumes"
+    TAG_GROUPID              = "group_id"
+    TAG_ENUM                 = "enum"
+    TAG_BASE_PATH            = "base_path"
     TAG_PARAMETERS           = "parameters"
     TAG_REQUESTBODY          = "requestBody"
     TAG_CONTENT              = "content"
@@ -147,14 +153,17 @@ const (
     TAG_ADDITIONALPROPERTIES = "additionalProperties"
     TAG_ITEMS                = "items"
     TAG_IN                   = "in"
+    TAG_BODY                 = "body"
     TAG_DESCRIPTION          = "description"
     TAG_TYPE                 = "type"
+    TAG_OBJECT               = "object"
     TAG_REQUIRED             = "required"
     TAG_ONEOF                = "oneOf"
     TAG_ALLOF                = "allOf"
     TAG_NAME                 = "name"
     REF_PREFIX               = "#/"
     REF_SEPARATOR            = "/"
+    REF_SEPARATOR_DUP        = "\""
 )
 
 const (

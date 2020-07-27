@@ -5,12 +5,20 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "strings"
 )
 
 // 根据swagger3.0规范  解析APIExplorer返回的api详情数据
 func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
     var apiDefinition meta.ApiDefinition
-
+    // 设置consumes
+    if consumers, ok := resultMap[TAG_CONSUMES].(string); ok && len(consumers) > 0 {
+        apiDefinition.Request.ContentType = strings.Split(consumers, "\"")[1]
+    }
+    // 设置groupId
+    if groupId, ok := resultMap[TAG_GROUPID].(string); ok && len(groupId) > 0 {
+        apiDefinition.GroupId = groupId
+    }
     paramArr, err := getParamObjectV3(resultMap, &apiDefinition)
     if err != nil {
         return nil, err
@@ -33,7 +41,7 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
 }
 
 // swagger3.0 获取接口参数顶层数组
-// 3.0 将requestBody参数从parameters中独立出来，在标签resuestBody标签下
+// 3.0 将requestBody参数从parameters中独立出来，在标签requestBody标签下
 func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
     pathsMap, ok := resultMap[TAG_PATHS].(map[string]interface{})
     if !ok {
@@ -46,13 +54,17 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
         return nil, err
     }
 
-    apiDef.Request.Path = pathKey
+    if basePath, ok := resultMap[TAG_BASE_PATH].(string); ok && basePath != REF_SEPARATOR {
+        // 若base_path有值且不为“/”，则路径先拼接base_path的值
+        apiDef.Request.Path = basePath
+    }
+    apiDef.Request.Path += pathKey
     pathMap, ok := pathsMap[pathKey].(map[string]interface{})
     if !ok {
         util.CLIDebug(fmt.Sprintf("parsev3.getParamObjectV3 failed:path %s parse failed", pathKey))
         return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
     }
-    //获取公共参数
+    // 获取公共参数
     commonParamArr, ok := pathMap[TAG_PARAMETERS].([]interface{})
     if (!ok) {
         util.CLIDebug("No common parameters")
@@ -101,7 +113,14 @@ func getBodyParameterV3(method map[string]interface{}) map[string]interface{} {
         // 没有body参数
         return nil
     }
-    applicationMap, ok := contentMap[TAG_APPLICATION_JSON].(map[string]interface{})
+    jsonTag := TAG_APPLICATION_JSON
+    for k := range contentMap {
+        if strings.Contains(k, TAG_APPLICATION_JSON) {
+            jsonTag = k
+            break
+        }
+    }
+    applicationMap, ok := contentMap[jsonTag].(map[string]interface{})
     if (!ok) {
         // 没有body参数
         return nil
@@ -121,12 +140,10 @@ func setReference(paramMap map[string]interface{}) {
     } else {
         schemaMap, ok := paramMap[TAG_SCHEMA].(map[string]interface{})
         if !ok {
-            util.CLIDebug("parsev3.setReference no schema tag in param")
             return
         }
         refStr, ok := schemaMap[TAG_REF].(string)
         if !ok {
-            util.CLIDebug("parsev3.setReference no  $ref tag in schema")
             return
         }
         getAndReplaceReference(refStr, schemaMap)

@@ -295,7 +295,7 @@ func NormalInit(paramMap map[string]string, cipherKey CipherKey) {
         fmt.Println(err)
         return
     }
-    _ = util.RecordCommand(os.Args, "success")
+    _ = util.RecordCommand(os.Args, Success)
 
     starStr := strings.Repeat("*", 56)
     fmt.Println()
@@ -487,22 +487,26 @@ func InteractiveInitConfig(params map[string]string) {
 
     isPathExist := IsPathExist(cipherPath, configPath, rootPath)
     if isPathExist {
-        fmt.Println(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE, Language))
-        reader := bufio.NewReader(os.Stdin)
-        input, _, err := reader.ReadLine()
-        flag := string(input)
-        if err != nil {
-            fmt.Println(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
-            return
-        }
-        if strings.EqualFold(flag, "n") {
-            fmt.Println(util.GetMessage(util.MSG_CANCELED_INITIALIZE, Language))
-            return
-        } else if strings.EqualFold(flag, "y") {
-            removePath(cipherPath, configPath, rootPath)
+        if !IsMutual {
+            fmt.Println(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE, Language))
+            reader := bufio.NewReader(os.Stdin)
+            input, _, err := reader.ReadLine()
+            flag := string(input)
+            if err != nil {
+                fmt.Println(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
+                return
+            }
+            if strings.EqualFold(flag, No) {
+                fmt.Println(util.GetMessage(util.MSG_CANCELED_INITIALIZE, Language))
+                return
+            } else if strings.EqualFold(flag, Yes) {
+                removePath(cipherPath, configPath, rootPath)
+            } else {
+                fmt.Println(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
+                return
+            }
         } else {
-            fmt.Println(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
-            return
+            IsMutual = false
         }
     }
 
@@ -544,7 +548,7 @@ func IsPathExist(paths ...string) bool {
 }
 
 func IsAkskEmpty(ak string, sk string) bool {
-    return ak == "" || sk == ""
+    return ak == NullString || sk == NullString
 }
 
 func IsKeyEmpty(paramMap map[string]string, key string) bool {
@@ -561,7 +565,7 @@ func getMode(isTokenEmpty bool) string {
 
 // 没有指定mode时校验参数
 func noAssignModeCheck(paramMap map[string]string, profile *Profile) error {
-    if paramMap[MODE] == "" {
+    if paramMap[MODE] == NullString {
         akskError, _ := IsInputKeyEmpty(paramMap, []string{ACCESS_KEY, SECRET_KEY})
         tokenError, isTokenEmpty := IsInputKeyEmpty(paramMap, []string{X_AUTH_TOKEN})
         if akskError != nil && tokenError != nil {
@@ -790,17 +794,9 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
 
 func SetConfigure(paramMap map[string]string) {
     err := Set(paramMap)
-    processSetResult(err)
     if err != nil {
-        OperationHelp(SET)
-    }
-}
-
-func processSetResult(err error) {
-    if err == nil {
-        fmt.Println(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
-    } else {
         fmt.Println(err)
+        OperationHelp(SET)
     }
 }
 
@@ -809,13 +805,50 @@ func Set(paramMap map[string]string) error {
     if paramMap == nil {
         return fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR, Language))
     }
+
+    // 检查是否为cloud shell 环境
+    if checkCloudShell() && paramMap[PROFILE] == DefaultProfile {
+        if !IsMutual {
+            fmt.Println(util.GetMessage(util.MSG_ASK_SURE_SET, Language))
+            reader := bufio.NewReader(os.Stdin)
+            input, _, err := reader.ReadLine()
+            flag := string(input)
+            if err != nil {
+                fmt.Println(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
+                return nil
+            }
+            if strings.EqualFold(flag, No) {
+                fmt.Println(util.GetMessage(util.MSG_CANCELED_SET, Language))
+            } else if strings.EqualFold(flag, Yes) {
+                if err := modifyConfiguration(paramMap, SET); nil != err {
+                    return err
+                }
+                _ = util.RecordCommand(os.Args, Success)
+                fmt.Println(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
+            } else {
+                fmt.Println(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
+            }
+            return nil
+        } else {
+            IsMutual = false
+        }
+    }
+
     if err := modifyConfiguration(paramMap, SET); nil != err {
         return err
     }
-    _ = util.RecordCommand(os.Args, "success")
+    _ = util.RecordCommand(os.Args, Success)
+    fmt.Println(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
     return nil
 }
 
+func checkCloudShell() bool {
+    cloudShell := os.Getenv(cloudShell)
+    if cloudShell == True {
+        return true
+    }
+    return false
+}
 func Show(paramMap map[string]string) {
     configuration, err := GetConfiguration()
     if err != nil {
@@ -842,7 +875,7 @@ func Show(paramMap map[string]string) {
         return
     }
     var str bytes.Buffer
-    err = json.Indent(&str, []byte(jsonStr), "", "    ")
+    err = json.Indent(&str, []byte(jsonStr), NullString, "    ")
     if err != nil {
         fmt.Println(util.GetMessage(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language))
         return
@@ -884,7 +917,7 @@ func List(paramMap map[string]string) {
         fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
     }
     var str bytes.Buffer
-    err = json.Indent(&str, []byte(jsonStr), "", "    ")
+    err = json.Indent(&str, []byte(jsonStr), SpaceStr, "    ")
     if err != nil {
         fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
         return
@@ -980,7 +1013,7 @@ func Delete(paramMap map[string]string) {
             return
         }
     }
-    _ = util.RecordCommand(os.Args, "success")
+    _ = util.RecordCommand(os.Args, Success)
     fmt.Println(util.GetMessage1(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, Language, paramMap[PROFILE]))
 }
 

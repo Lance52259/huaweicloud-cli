@@ -112,6 +112,12 @@ func TestGetRegion(t *testing.T) {
     assert.Equal(t, "br-iaas-odin1", region)
 }
 
+func TestSetProfileFromConfig(t *testing.T) {
+    var ctx Context
+    err := setProfileFromConfig(&ctx)
+    assert.NotNil(t, err)
+}
+
 func TestGetValueFromOptions(t *testing.T) {
     options := []string{"--region=xxx", "--output=json"}
     key := "output"
@@ -125,7 +131,7 @@ func TestGetEndpoint(t *testing.T) {
     meta.SetMetaExpireTime()
     service := "ecs"
     region := "cn-north-1"
-    _, err := GetEndPoint(service, region)
+    _, err := GetEndPoint(service, region, "")
     assert.Nil(t, err)
 }
 
@@ -224,4 +230,27 @@ func TestBuildJsonInputPath(t *testing.T) {
     path = ctx.buildJsonInputPath(project, templateCtx)
     assert.Equal(t, "test123", path)
     assert.Equal(t, "test123", templateCtx["project_id"])
+}
+
+func TestUseAnonymousProfile(t *testing.T) {
+    SetInnerRequestFlag()
+    meta.SetDefaultPath()
+    serviceCmd := []string{
+        "hcloud",
+        "ecs",
+        "CreateServers",
+        "--region=br-iaas-odin1",
+        "--access-key=123",
+        "--secret-key=456",
+    }
+
+    inputParams := getCommandParams(serviceCmd)
+    command, err := constructCommand(serviceCmd)
+    assert.Nil(t, err)
+
+    ctx, err := NewCLIContext(&command, inputParams)
+    assert.Nil(t, err)
+    authParam := []string{"--access-key=123", "--secret-key=456"}
+    assert.Equal(t, authParam, ctx.authParams)
+    assert.Equal(t, true, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
 }

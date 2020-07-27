@@ -48,16 +48,25 @@ const (
     METHOD = "Method"
 
     // add for cipher key
-    cipherRoot        = "root"
-    cipherFile        = "cipher.json"
-    cipherRootBak     = "root_bak"
-    cipherFileBak     = "cipher_bak.json"
-    configFileBak     = "config_bak.json"
-    RootLen           = 72
-    DefaultRootKey    = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
-    expiresAt         = "expires_at"
-    UpdaterDiff       = 31536000
+    cipherRoot     = "root"
+    cipherFile     = "cipher.json"
+    cipherRootBak  = "root_bak"
+    cipherFileBak  = "cipher_bak.json"
+    configFileBak  = "config_bak.json"
+    RootLen        = 72
+    DefaultRootKey = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
+    expiresAt      = "expires_at"
+    UpdaterDiff    = 31536000
+
+    cloudShell = "CLOUD_SHELL"
+    Success    = "success"
+    Failed     = "failed"
+    No         = "n"
+    Yes        = "y"
+    True       = "true"
 )
+
+var IsMutual = false // 是否是无交互模式
 
 var (
     ApiExplorerBackup    = "https://apiexplorer.alpha.cn-north-7.myhuaweicloud.cn"
@@ -78,8 +87,8 @@ var (
     ConfigureCmd         = []string{INIT, SET, LIST, SHOW, DELETE}
     configureInitParam   = []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, DOMAIN_ID}
     configureSetParam    = []string{PROFILE, ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, MODE, SECURITY_TOKEN, X_AUTH_TOKEN, LANG, DOMAIN_ID}
-    configureShowParam   = []string{PROFILE, OUTPUT_ROWS, OUTPUT_COLS}
-    configureListParam   = []string{OUTPUT_ROWS, OUTPUT_COLS}
+    configureShowParam   = []string{PROFILE, OUTPUT_ROWS, OUTPUT_COLS, OUTPUT_NUM}
+    configureListParam   = []string{OUTPUT_ROWS, OUTPUT_COLS, OUTPUT_NUM}
     configureDeleteParam = []string{PROFILE}
     CompleteCmd          = []string{ON, OFF}
 )

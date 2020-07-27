@@ -33,6 +33,7 @@ type Context struct {
 
     region    string // 命令当前region
     projectId string // 操作的projectId
+
 }
 
 func (ctx *Context) transformInputParams(inputParams []string) (err error) {
@@ -158,6 +159,23 @@ func (ctx *Context) getRegion() (string, error) {
     return region, nil
 }
 
+// there are three authentication ways.one is AK/SK input directly, the other is username/password,
+// and the third is configuration profile
+func (ctx *Context) setProfile() error {
+    var err error
+
+    // AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used
+    if ctx.useAnonymousProfile(AkskAuthentication) {
+        err = createAndSetAnonymousProfile(ctx)
+    } else if ctx.useAnonymousProfile(UserAuthentication) {
+        err = createAndSetUserProfile(ctx)
+    } else {
+        err = setProfileFromConfig(ctx)
+    }
+
+    return err
+}
+
 func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
 
     region, err := ctx.getRegion()
@@ -166,7 +184,7 @@ func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
     }
     ctx.region = region
 
-    endpoint, err := GetEndPoint(ctx.command.service, region)
+    endpoint, err := GetEndPoint(ctx.command.service, region, ctx.command.definition.GroupId)
     if err != nil {
         return err
     }
@@ -496,7 +514,7 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
 
     ctx.getRequestHeader(cliRequest)
 
-    cliRequest.Scheme = "https"
+    cliRequest.Scheme = TAG_HTTPS
     authMode := ctx.getAuthMode()
     cliRequest.AuthMode = authMode
 
@@ -538,9 +556,9 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
 
 // 获取endopoint
 // endpoint没拿到的场景有两种，一种是返回err；一种是err为nil，但是没有匹配到region，返回的endpoint是空
-func GetEndPoint(service, region string) (endpoint string, err error) {
+func GetEndPoint(service, region, groupId string) (endpoint string, err error) {
 
-    endpoint = tryGetEndpoint(service, region)
+    endpoint = tryGetEndpoint(service, region, groupId)
     if len(endpoint) > 0 {
         return
     }
@@ -550,15 +568,15 @@ func GetEndPoint(service, region string) (endpoint string, err error) {
         return "", err
     }
 
-    return serviceEndpoint.MatchEndpoint(region), nil
+    return serviceEndpoint.MatchEndpoint(region, groupId), nil
 }
 
-func tryGetEndpoint(service, region string) (endpoint string) {
+func tryGetEndpoint(service, region, groupId string) (endpoint string) {
 
     endpointCache, cacheErr := meta.GetEndpointCache(service)
     if cacheErr == nil && !endpointCache.IsExpired() {
         if serviceEndpoint, ok := endpointCache.Data.(*meta.ServiceEndpointInfo); ok {
-            endpoint = serviceEndpoint.MatchEndpoint(region)
+            endpoint = serviceEndpoint.MatchEndpoint(region, groupId)
             if len(endpoint) > 0 {
                 return endpoint
             }
@@ -608,7 +626,7 @@ func getRemoteEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
     offset := 0
     endpointUrl := fmt.Sprintf("%s?productshort=%s&limit=%d&offset=%d", config.EndPointsUrl, getServiceName(service), meta.MaxRegionNum, offset)
     util.CLIDebug(fmt.Sprintf("EndPointsUrl=%v", endpointUrl))
-    request, err := http.NewRequest("GET", endpointUrl, bytes.NewBuffer([]byte("")))
+    request, err := http.NewRequest(METHOD_GET, endpointUrl, bytes.NewBuffer([]byte("")))
     if err != nil {
         return nil, err
     }

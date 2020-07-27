@@ -5,6 +5,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
+    "os"
     "testing"
 )
 
@@ -119,6 +120,9 @@ func TestNormalInit(t *testing.T) {
 }
 
 func TestSet(t *testing.T) {
+    if checkCloudShell() {
+        IsMutual = true
+    }
     profileName := "default"
     accessKey := "1"
     secretKey := "2"
@@ -222,6 +226,17 @@ func TestPrintVersion(t *testing.T) {
     ShowVersion(inputCommandStr)
 }
 
+func TestCheckCloudShell(t *testing.T) {
+    isCloudShell := checkCloudShell()
+    cloudShell := os.Getenv(cloudShell)
+    if cloudShell == "true" {
+        assert.Equal(t, true, isCloudShell)
+    } else {
+        assert.Equal(t, false, isCloudShell)
+    }
+
+}
+
 func TestGetCurrentProfile(t *testing.T) {
     p := GetCurrentProfile()
     assert.NotNil(t, p)
@@ -233,16 +248,16 @@ func TestCheckOldAksk(t *testing.T) {
     profile.config = &conf
     profile.SetEncryptAccessKeyId("accessKey")
     profile.SetEncryptSecretAccessKey("secretAccessKey")
-    paramMap:= map[string]string {
-        "access-key" : "accessKey",
-        "secret-key" : "secretAccessKey",
+    paramMap := map[string]string{
+        "access-key": "accessKey",
+        "secret-key": "secretAccessKey",
     }
     err := checkOldAksk(paramMap, &profile)
     assert.Nil(t, err)
 
-    paramMap= map[string]string {
-        "access-key" : "accessKey01",
-        "secret-key" : "secretAccessKey01",
+    paramMap = map[string]string{
+        "access-key": "accessKey01",
+        "secret-key": "secretAccessKey01",
     }
     err = checkOldAksk(paramMap, &profile)
     assert.Equal(t, io.EOF, err)
@@ -399,12 +414,6 @@ func TestSetConfigure(t *testing.T) {
     assert.Nil(t, err)
 }
 
-func TestProcessSetResult(t *testing.T) {
-    _, err := GetProfile("testdnc6b2pQvjomf")
-    assert.NotNil(t, err)
-    processSetResult(err)
-}
-
 func TestConfiguration_GetProfileIndex(t *testing.T) {
     profileName := "default"
 
@@ -496,4 +505,3 @@ func TestGetAndPrintDomainId(t *testing.T) {
     domainId := getAndPrintDomainId(profile)
     assert.Equal(t, NullString, domainId)
 }
-

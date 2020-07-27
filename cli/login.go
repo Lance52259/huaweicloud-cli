@@ -73,7 +73,7 @@ func replaceParam(inputSlice []string, paramSlice []string) ([]string, error) {
     for index := 0; index < len(inputSlice); index++ {
         key, value := getParamDetail(inputSlice[index])
 
-        if !util.IsContainParam(key, userAuthParam) || (config.IsGlobalService && strings.EqualFold(key, config.PROJECT_ID)){
+        if !util.IsContainParam(key, userAuthParam) || (config.IsGlobalService && strings.EqualFold(key, config.PROJECT_ID)) {
             continue
         }
 
@@ -148,7 +148,7 @@ func processUserAuth(ctx *Context) (string, error) {
         }
     }
 
-    host, err := GetEndPoint(ctx.command.service, region)
+    host, err := GetEndPoint(ctx.command.service, region, ctx.command.definition.GroupId)
     if err != nil {
         return "", err
     }
@@ -174,7 +174,7 @@ func processUserAuth(ctx *Context) (string, error) {
     }
 
     url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, "")
-    request, err := http.NewRequest("POST", url, body)
+    request, err := http.NewRequest(METHOD_POST, url, body)
     if err != nil {
         return "", err
     }
@@ -226,8 +226,8 @@ func getAuthTemplate(params []string) (*meta.ApiDefinition, error) {
     var apiDef meta.ApiDefinition
 
     apiDef.Request.Path = "/v3/auth/tokens"
-    apiDef.Request.Method = "POST"
-    apiDef.Request.Scheme = "https"
+    apiDef.Request.Method = METHOD_POST
+    apiDef.Request.Scheme = TAG_HTTPS
 
     var tmpParam meta.InnerParam
     var tmpParams []meta.InnerParam

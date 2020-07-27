@@ -85,12 +85,12 @@ func SystemHelp(flag bool) {
     optionHelp()
     fmt.Println()
     fmt.Println(util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP, config.Language))
-    fmt.Println(spaceStr + "configure")
-    fmt.Println(spaceStr + "auto-complete")
-    fmt.Println(spaceStr + "update")
-    fmt.Println(spaceStr + "meta")
-    fmt.Println(spaceStr + "version")
-    fmt.Println(spaceStr + "history")
+    fmt.Println(spaceStr + CONFIGURE)
+    fmt.Println(spaceStr + AUTOCOMPLETE)
+    fmt.Println(spaceStr + UPDATE)
+    fmt.Println(spaceStr + META)
+    fmt.Println(spaceStr + VERSION)
+    fmt.Println(spaceStr + HISTORY)
     fmt.Println()
     if flag {
         serviceSupport()
@@ -295,7 +295,7 @@ func getServiceOperations(service string) (map[string][]string, bool, error) {
 
 func getServicesFromRemote() ([]string, []string, error) {
     util.CLIDebug(fmt.Sprintf("ServicesUrl=%v", config.ServicesUrl))
-    request, err := http.NewRequest("GET", config.ServicesUrl, bytes.NewBuffer([]byte("")))
+    request, err := http.NewRequest(METHOD_GET, config.ServicesUrl, bytes.NewBuffer([]byte("")))
     if err != nil {
         return nil, nil, err
     }
@@ -370,7 +370,7 @@ func getAllService() ([]string, []string, bool, error) {
 }
 
 func isOpenApiV3(resultMap map[string]interface{}) bool {
-    if version, ok := resultMap["version"].(string); ok && strings.Split(version, ".")[0] == "3" {
+    if version, ok := resultMap[VERSION].(string); ok && strings.Split(version, ".")[0] == "3" {
         return true
     }
 
@@ -412,7 +412,7 @@ func getApiDetailFromRemote(service string, operation []string, region string) (
         url += "&info_version=" + operation[1]
     }
     util.CLIDebug(fmt.Sprintf("ApiUrl=%v", url))
-    request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
+    request, err := http.NewRequest(METHOD_GET, url, bytes.NewBuffer([]byte("")))
     if err != nil {
         return nil, err
     }

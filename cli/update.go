@@ -167,7 +167,7 @@ func decompressTargzFile(fileName string) error {
 }
 
 func sendUpdateRequest(url string, contentType string) ([]byte, error) {
-    response, err := restInvokeApi(url, "GET", contentType)
+    response, err := restInvokeApi(url, METHOD_GET, contentType)
     if err != nil {
         fmt.Println(err)
         return nil, err
@@ -301,7 +301,7 @@ func upgradeStatement() error {
         return err
     }
 
-    if inputStr == "Y" || inputStr == "y" {
+    if strings.EqualFold(inputStr, config.Yes) {
         return nil
     }
 
@@ -317,18 +317,22 @@ func checkUpgrade(singleCmd []string) {
         return
     }
 
-    err = upgradeStatement()
-    if err != nil {
-        return
+    if !config.IsMutual {
+        err = upgradeStatement()
+        if err != nil {
+            return
+        }
     }
+
+    config.IsMutual = false
 
     err = upgrade(singleCmd[0])
     if err != nil {
-        _ = util.RecordCommand(singleCmd, "failed")
+        _ = util.RecordCommand(singleCmd, config.Failed)
         fmt.Println(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR, config.Language), err.Error())
         return
     }
 
-    _ = util.RecordCommand(singleCmd, "success")
+    _ = util.RecordCommand(singleCmd, config.Success)
     fmt.Println(util.GetMessage(util.MSG_UPDATE_SUCCESS, config.Language))
 }
