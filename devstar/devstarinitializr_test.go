@@ -9,7 +9,7 @@ import (
 
 
 func TestProcessInitializrCommand(t *testing.T)  {
-	fields := strings.Fields("hc.exe initializr t spring boot")
+	fields := strings.Fields("hc.exe initializr t Spring Boot官方模板")
 	ProcessInitializrCommand(fields)
 	assert.True(t, true)
 }
