@@ -82,6 +82,8 @@ const (
     MSG_PARAM_INVALID_INTEGER_ERROR                          = "PARAM_INVALID_INTEGER_ERROR"
     MSG_PARAM_INVALID_FLOAT_ERROR                            = "PARAM_INVALID_FLOAT_ERROR"
     MSG_PARAM_INVALID_LENGTH_ERROR                           = "PARAM_INVALID_LENGTH_ERROR"
+    MSG_PARAM_INVALID_PATTERN_ERROR                          = "PARAM_INVALID_PATTERN_ERROR"
+    MSG_PARAM_INVALID_ENUM_ERROR                             = "PARAM_INVALID_ENUM_ERROR"
     MSG_PARAM_INVALID_POSITION_ERROR                         = "PARAM_INVALID_POSITION_ERROR"
     MSG_PARAM_INVALID_VALUE_ERROR                            = "PARAM_INVALID_VALUE_ERROR"
     MSG_PARAM_ITEMS_OUTOFRANGE_ERROR                         = "PARAM_ITEMS_OUTOFRANGE_ERROR"
@@ -160,6 +162,8 @@ const (
     MSG_OUTPUT_NUM_USAGE_TIP                                 = "OUTPUT_NUM_USAGE_TIP"
     MSG_PARAM_INVALID_ARRAYVALUE_ERROR                       = "PARAM_INVALID_ARRAYVALUE_ERROR"
     MSG_JSONINPUT_FILE_PARSE_ERROR                           = "JSONINPUT_FILE_PARSE_ERROR"
+    MSG_PARAMETER_POSITION_CONFIRM_TIP                       = "PARAMETER_POSITION_CONFIRM_TIP"
+    MSG_JSONINPUT_INVOKE_TIP                                 = "JSONINPUT_INVOKE_TIP"
 )
 
 func init() {
@@ -188,6 +192,10 @@ func paramInit() {
     dict[MSG_PARAM_JSON_GETPATH_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to obtain the JSON file directory."
     dict[MSG_PARAM_INVALID_LENGTH_ERROR+LANG_CN_SUFFIX] = "参数:%s的长度不正确，minLength=%s,maxLength=%s"
     dict[MSG_PARAM_INVALID_LENGTH_ERROR+LANG_EN_SUFFIX] = "Invalid length of the parameter %s. Length allowed: %s - %s"
+    dict[MSG_PARAM_INVALID_PATTERN_ERROR+LANG_CN_SUFFIX] = "参数:%s的格式不正确, 必须匹配正则pattern=%s."
+    dict[MSG_PARAM_INVALID_PATTERN_ERROR+LANG_EN_SUFFIX] = "The format of the parameter %s is incorrect, it must match the regular pattern=%s."
+    dict[MSG_PARAM_INVALID_ENUM_ERROR+LANG_CN_SUFFIX] = "参数:%s不匹配枚举内容, enum=%s."
+    dict[MSG_PARAM_INVALID_ENUM_ERROR+LANG_EN_SUFFIX] = "The parameter %s does not match the enumeration content, enum=%s."
     dict[MSG_PARAM_INVALID_INTEGER_ERROR+LANG_CN_SUFFIX] = "Integer参数:%s的值:%s不正确"
     dict[MSG_PARAM_INVALID_INTEGER_ERROR+LANG_EN_SUFFIX] = "Invalid value of the parameter %s. The value %s is not an integer."
     dict[MSG_PARAM_INVALID_FLOAT_ERROR+LANG_CN_SUFFIX] = "Float参数:%s的值:%s不正确"
@@ -462,6 +470,10 @@ func otherInit() {
     dict[MSG_AVAILABLE_SERVICES_TIP+LANG_EN_SUFFIX] = "Available Services:"
     dict[MSG_GET_HELP_COMMAND_INFO_TIP+LANG_CN_SUFFIX] = "请使用 `hcloud --help` 获取更多信息"
     dict[MSG_GET_HELP_COMMAND_INFO_TIP+LANG_EN_SUFFIX] = "Please use `hcloud --help` to get more information"
+    dict[MSG_PARAMETER_POSITION_CONFIRM_TIP+LANG_CN_SUFFIX] = "请确认入参%s是否位于body内（Y/N）"
+    dict[MSG_PARAMETER_POSITION_CONFIRM_TIP+LANG_EN_SUFFIX] = "Check whether the input parameter %s is in the body (Y/N)"
+    dict[MSG_JSONINPUT_INVOKE_TIP+LANG_CN_SUFFIX] = "自定义参数%s与内置变量重名会引发错误，建议以jsonInput方式输入 https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
+    dict[MSG_JSONINPUT_INVOKE_TIP+LANG_EN_SUFFIX] = "The customized parameter %s is the same as that of the built-in variable,You are advised to enter parameters in jsoninput format. https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
 
     dict[MSG_CANCELED_INITIALIZE+LANG_CN_SUFFIX] = "您取消了初始化"
     dict[MSG_CANCELED_INITIALIZE+LANG_EN_SUFFIX] = "You canceled initialize"
