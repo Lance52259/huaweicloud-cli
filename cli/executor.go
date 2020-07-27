@@ -991,19 +991,24 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
 
         innerParam := ParamsLib[index]
         requireAlias := innerParam.Alias
-        if (strings.Contains(requireAlias, config.ParamObject)) {
-            if (util.IsParameterMatchAlias(aliasParamKey, requireAlias)) {
-                objParam = config.ParamPrefix + paramKey + "=" + paramValue
-                return objParam, ParamPosition(innerParam.Position), nil
+        if strings.Contains(requireAlias, config.ParamObject) && util.IsParameterMatchAlias(aliasParamKey, requireAlias) {
+            if util.IsContainParam(aliasParamKey, OptionsLib) {
+                if isInBody(aliasParamKey) {
+                    //可能出错，建议jsoninput
+                    err = fmt.Errorf(util.GetMessage1(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, aliasParamKey))
+                    return
+                } else {
+                   continue
+                }
             }
-        } else {
-            if aliasParamKey == requireAlias {
+            objParam = config.ParamPrefix + paramKey + "=" + paramValue
+            return objParam, ParamPosition(innerParam.Position), nil
+        } else if (!strings.Contains(requireAlias, config.ParamObject)) && aliasParamKey == requireAlias {
                 tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
                 objParam = config.ParamPrefix + tmpParamKey + "=" + paramValue
-
                 return objParam, ParamPosition(innerParam.Position), nil
-            }
         }
+
     }
 
     // get options
@@ -1018,6 +1023,16 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
 
     err = fmt.Errorf(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
     return
+}
+
+func isInBody(aliasParamKey string)  bool {
+    var inputStr string
+    fmt.Println(util.GetMessage1(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, config.Language, aliasParamKey))
+    _, err := fmt.Scanln(&inputStr)
+    if nil == err && strings.EqualFold(inputStr, "Y") {
+        return true
+    }
+    return false
 }
 
 func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
