@@ -842,12 +842,12 @@ func Set(paramMap map[string]string) error {
     return nil
 }
 
-func checkCloudShell() bool {
+func checkCloudShell() (flag bool) {
     cloudShell := os.Getenv(cloudShell)
     if cloudShell == True {
-        return true
+        flag = true
     }
-    return false
+    return
 }
 func Show(paramMap map[string]string) {
     configuration, err := GetConfiguration()

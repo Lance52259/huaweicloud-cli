@@ -140,7 +140,9 @@ func isAuthParam(input string) bool {
 }
 
 func getCommandParams(input []string) []string {
-
+    if len(input) < 2 {
+        return nil
+    }
     product := input[1]
     if IsSingleSystemCommand(product) && (len(input) > 2) {
         return input[2:]
@@ -1764,8 +1766,7 @@ func processServiceCommand(serviceCmd []string) {
         return
     }
 
-    var inputParams []string
-    inputParams = getCommandParams(serviceCmd)
+    inputParams := getCommandParams(serviceCmd)
 
     if err := checkRequiredParam(inputParams); nil != err {
         fmt.Println(err)
@@ -1806,7 +1807,6 @@ func preProcessCommand(commandStr []string) []string {
 func ProcessCommand(inputCmd []string) {
 
     command := preProcessCommand(inputCmd)
-
     // 获取参数列表
     inputParams := getCommandParams(command)
 
