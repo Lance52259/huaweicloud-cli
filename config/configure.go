@@ -506,6 +506,7 @@ func InteractiveInitConfig(params map[string]string) {
                 return
             }
         } else {
+            removePath(cipherPath, configPath, rootPath)
             IsMutual = false
         }
     }
@@ -820,7 +821,7 @@ func Set(paramMap map[string]string) error {
             if strings.EqualFold(flag, No) {
                 fmt.Println(util.GetMessage(util.MSG_CANCELED_SET, Language))
             } else if strings.EqualFold(flag, Yes) {
-                if err := modifyConfiguration(paramMap, SET); nil != err {
+                if err := modifyConfiguration(paramMap, SET); err != nil {
                     return err
                 }
                 _ = util.RecordCommand(os.Args, Success)
@@ -834,7 +835,7 @@ func Set(paramMap map[string]string) error {
         }
     }
 
-    if err := modifyConfiguration(paramMap, SET); nil != err {
+    if err := modifyConfiguration(paramMap, SET); err != nil {
         return err
     }
     _ = util.RecordCommand(os.Args, Success)
