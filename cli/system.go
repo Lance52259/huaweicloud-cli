@@ -11,14 +11,14 @@ import (
 
 func IsSingleSystemCommand(command string) bool {
 
-    return strings.EqualFold(command, "version") || strings.EqualFold(command, "update") || strings.EqualFold(command, "history") ||
-        strings.EqualFold(command, "meta")
+    return strings.EqualFold(command, VERSION) || strings.EqualFold(command, UPDATE) || strings.EqualFold(command, HISTORY) ||
+        strings.EqualFold(command, META)
 
 }
 
 func IsMultiLevelSystemCommand(command string) bool {
 
-    return strings.EqualFold(command, "configure") || strings.EqualFold(command, "auto-complete")
+    return strings.EqualFold(command, CONFIGURE) || strings.EqualFold(command, AUTOCOMPLETE)
 }
 
 func IsSystemCommand(command string) bool {
@@ -51,7 +51,7 @@ func restInvokeApi(url string, method string, contentType string) (*http.Respons
         return nil, err
     }
 
-    request.URL.Scheme = "https"
+    request.URL.Scheme = TAG_HTTPS
     request.Header.Add("content-type", contentType)
 
     response, err := sendRequest(request)
