@@ -33,6 +33,7 @@ type Context struct {
 
     region    string // 命令当前region
     projectId string // 操作的projectId
+
 }
 
 func (ctx *Context) transformInputParams(inputParams []string) (err error) {
@@ -156,6 +157,23 @@ func (ctx *Context) getRegion() (string, error) {
     }
 
     return region, nil
+}
+
+// there are three authentication ways.one is AK/SK input directly, the other is username/password,
+// and the third is configuration profile
+func (ctx *Context) setProfile() error {
+    var err error
+
+    // AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used
+    if ctx.useAnonymousProfile(AkskAuthentication) {
+        err = createAndSetAnonymousProfile(ctx)
+    } else if ctx.useAnonymousProfile(UserAuthentication) {
+        err = createAndSetUserProfile(ctx)
+    } else {
+        err = setProfileFromConfig(ctx)
+    }
+
+    return err
 }
 
 func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
@@ -496,7 +514,7 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
 
     ctx.getRequestHeader(cliRequest)
 
-    cliRequest.Scheme = "https"
+    cliRequest.Scheme = TAG_HTTPS
     authMode := ctx.getAuthMode()
     cliRequest.AuthMode = authMode
 
@@ -608,7 +626,7 @@ func getRemoteEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
     offset := 0
     endpointUrl := fmt.Sprintf("%s?productshort=%s&limit=%d&offset=%d", config.EndPointsUrl, getServiceName(service), meta.MaxRegionNum, offset)
     util.CLIDebug(fmt.Sprintf("EndPointsUrl=%v", endpointUrl))
-    request, err := http.NewRequest("GET", endpointUrl, bytes.NewBuffer([]byte("")))
+    request, err := http.NewRequest(METHOD_GET, endpointUrl, bytes.NewBuffer([]byte("")))
     if err != nil {
         return nil, err
     }

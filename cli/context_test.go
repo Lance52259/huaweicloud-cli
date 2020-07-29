@@ -112,6 +112,12 @@ func TestGetRegion(t *testing.T) {
     assert.Equal(t, "br-iaas-odin1", region)
 }
 
+func TestSetProfileFromConfig(t *testing.T) {
+    var ctx Context
+    err := setProfileFromConfig(&ctx)
+    assert.NotNil(t, err)
+}
+
 func TestGetValueFromOptions(t *testing.T) {
     options := []string{"--region=xxx", "--output=json"}
     key := "output"

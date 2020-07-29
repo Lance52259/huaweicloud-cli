@@ -186,7 +186,7 @@ func getOperationsFromRemote(service string) (map[string][]string, error) {
     // one page 100 api info, one request one page
     for {
         url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&is_cli_used=true&offset=" + fmt.Sprintf("%v", offset) + "&limit=100"
-        request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
+        request, err := http.NewRequest(METHOD_GET, url, bytes.NewBuffer([]byte("")))
         if err != nil {
             return nil, err
         }
@@ -300,7 +300,7 @@ func replaceParamReference(paramMap map[string]interface{}) {
         return
     }
 
-    if schemaMap, ok := paramMap[TAG_SCHEMA].(map[string]interface{}); ok && pos == "body" {
+    if schemaMap, ok := paramMap[TAG_SCHEMA].(map[string]interface{}); ok && pos == TAG_BODY {
         replaceReference(schemaMap)
     }
 
@@ -359,7 +359,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
     }
 
     // 此接口处理非body param
-    if pos == "body" {
+    if pos == TAG_BODY {
         return nil
     }
 
