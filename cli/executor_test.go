@@ -15,15 +15,15 @@ func TestPreProcessCommand(t *testing.T) {
 
     inputCommandStr1 := []string{"hcloud", "--debug", "--region=XXX", "ecs", "ShowServer", "--server_id=XXXX"}
     commandStr1 := preProcessCommand(inputCommandStr1)
-    assert.Equal(t, []string{"hcloud", "ecs", "ShowServer", "--region=XXX", "--server_id=XXXX"}, commandStr1)
+    assert.Equal(t, []string{"hcloud", "ecs", "ShowServer", "--debug", "--region=XXX", "--server_id=XXXX"}, commandStr1)
 
     inputCommandStr2 := []string{"hcloud", "--debug", "--region=XXX", "--output=XXX", "ecs", "ShowServer", "--server_id=XXXX"}
     commandStr2 := preProcessCommand(inputCommandStr2)
-    assert.Equal(t, []string{"hcloud", "ecs", "ShowServer", "--output=XXX", "--region=XXX", "--server_id=XXXX"}, commandStr2)
+    assert.Equal(t, []string{"hcloud", "ecs", "ShowServer",  "--output=XXX", "--debug","--region=XXX", "--server_id=XXXX"}, commandStr2)
 
     inputCommandStr3 := []string{"hcloud", "--debug", "--region=XXX", "--project-id=XXX"}
     commandStr3 := preProcessCommand(inputCommandStr3)
-    assert.Equal(t, []string{"hcloud", "--region=XXX", "--project-id=XXX"}, commandStr3)
+    assert.Equal(t, []string{"hcloud", "--debug", "--region=XXX", "--project-id=XXX"}, commandStr3)
 }
 
 func TestCheckParamFormat(t *testing.T) {
@@ -705,12 +705,6 @@ func TestIsSuccess(t *testing.T) {
     assert.True(t, isSuccess(statusCode))
 }
 
-func TestSetProfileFromConfig(t *testing.T) {
-    var ctx Context
-    err := setProfileFromConfig(&ctx)
-    assert.NotNil(t, err)
-}
-
 func TestIsAliasRepeat(t *testing.T) {
     params := []meta.InnerParam{{ParamName: "region", Alias: "region"}, {ParamName: "availability_zone", Alias: "region"}}
 
@@ -925,6 +919,41 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
     assert.Equal(t, true, contain)
     assert.Equal(t, api, strings.Split(value, REF_SEPARATOR)[0])
 }
+func TestRemoveSystemParam(t *testing.T) {
+    serviceCmd := []string{
+        "hcloud",
+        "ecs",
+        "CreateServers",
+        "--debug",
+    }
+
+    expectServiceCmd := []string{
+        "hcloud",
+        "ecs",
+        "CreateServers",
+    }
+
+    newServiceCmd := removeSystemParam(serviceCmd)
+
+    assert.Equal(t, expectServiceCmd, newServiceCmd)
+
+    serviceCmd = []string{
+        "hcloud",
+        "configure",
+        "set",
+        "-y",
+    }
+
+    expectServiceCmd = []string{
+        "hcloud",
+        "configure",
+        "set",
+    }
+
+    newServiceCmd = removeSystemParam(serviceCmd)
+
+    assert.Equal(t, expectServiceCmd, newServiceCmd)
+}
 
 func TestGetProductTemplate(t *testing.T) {
     InnerRequestFlag = true
@@ -995,4 +1024,14 @@ func TestGetContentTypeParam(t *testing.T) {
     headersParams2 := []string{"--X-Domain-Id=1232456789990998"}
     ok = getContentTypeParam(headersParams2)
     assert.False(t, ok)
+}
+
+func TestSetArray(t *testing.T) {
+    ms1 := map[string]interface{}{
+        "id":   "11",
+        "type": 0,
+    }
+    ms2 := make([]interface{}, 0)
+    ms2 = append(ms2, ms1)
+    assert.Equal(t, ms2, setArray(ms2))
 }

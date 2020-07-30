@@ -19,9 +19,9 @@ const (
     DATE          = "date"
     CONTENT_TYPE  = "content-type"
     TAG_HTTPS     = "https"
-    typeStr  = "type"
-    REQUIRED = "required"
-    inStr    = "in"
+    typeStr       = "type"
+    REQUIRED      = "required"
+    inStr         = "in"
 
     MAX_WAIT_LOOP = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
 
@@ -32,6 +32,7 @@ const (
     Hcloud         = "hcloud"
     COLON          = ":"
     AITE           = "@"
+    yes            = "-y"
 )
 
 type CmdType string
@@ -102,11 +103,12 @@ var (
     SpecialGlobalService = []string{IAM_SERVER}
     InnerRequestFlag     = false
     IsMultipleService    = false
-    CommandMap           = map[string]func(singleCmd []string){
-        "version": config.ShowVersion,
-        "update":  checkUpgrade,
-        "history": GetHistoryCommand,
-        "meta":    operatorMeta,
+
+    CommandMap = map[string]func(singleCmd []string){
+        VERSION: config.ShowVersion,
+        UPDATE:  checkUpgrade,
+        HISTORY: GetHistoryCommand,
+        META:    operatorMeta,
     }
 
     numberType = []string{"integer", "number", "float"}
@@ -119,7 +121,7 @@ var (
         string(FLOAT):   string(ARRAY_FLOAT),
     }
 
-    parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+    parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error{
         string(STRING):         parseStringAndFile,
         string(FILE):           parseStringAndFile,
         string(INTEGER):        parseInteger,
@@ -141,6 +143,7 @@ const (
     TAG_GROUPID              = "group_id"
     TAG_ENUM                 = "enum"
     TAG_BASE_PATH            = "base_path"
+    TAG_X_APIEXPLORER_AUTH   = "x-apiexplorer-auth"
     TAG_PARAMETERS           = "parameters"
     TAG_REQUESTBODY          = "requestBody"
     TAG_CONTENT              = "content"

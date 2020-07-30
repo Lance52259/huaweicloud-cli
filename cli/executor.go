@@ -130,7 +130,7 @@ func isHelpParam(input string) bool {
 }
 
 func isNoValueParam(input string) bool {
-    return isHelpParam(input) || strings.EqualFold("--debug", input) || strings.HasPrefix(strings.ToLower(input), "--output-num=")
+    return isHelpParam(input) || strings.EqualFold(paramDebug, input) || strings.HasPrefix(strings.ToLower(input), yes)
 }
 
 func isAuthParam(input string) bool {
@@ -140,7 +140,9 @@ func isAuthParam(input string) bool {
 }
 
 func getCommandParams(input []string) []string {
-
+    if len(input) < 2 {
+        return nil
+    }
     product := input[1]
     if IsSingleSystemCommand(product) && (len(input) > 2) {
         return input[2:]
@@ -365,19 +367,23 @@ func obsSaveFile(response *http.Response, cliContext *Context) error {
     }
 
     if config.IsPathExist(dir + string(os.PathSeparator) + objectName) {
-        var inputStr string
-        fmt.Println(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT, config.Language))
-        _, err = fmt.Scanln(&inputStr)
-        if err != nil {
-            return err
-        }
-
-        if strings.EqualFold(inputStr, "Y") {
-            err = ioutil.WriteFile(dir+string(os.PathSeparator)+objectName, bodyByte, 0600)
+        if !config.IsMutual {
+            var inputStr string
+            fmt.Println(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT, config.Language))
+            _, err = fmt.Scanln(&inputStr)
             if err != nil {
-                fmt.Println(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
                 return err
             }
+
+            if strings.EqualFold(inputStr, config.Yes) {
+                err = ioutil.WriteFile(dir+string(os.PathSeparator)+objectName, bodyByte, 0600)
+                if err != nil {
+                    fmt.Println(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
+                    return err
+                }
+            }
+        } else {
+            config.IsMutual = false
         }
     } else {
         err = ioutil.WriteFile(dir+string(os.PathSeparator)+objectName, bodyByte, 0600)
@@ -690,7 +696,7 @@ func checkConfigureInput(multiLevelCmd []string) bool {
 func doConfigureCmd(multiLevelCmd []string) {
 
     if !checkConfigureInput(multiLevelCmd) {
-        config.ConfigureHelp("configure")
+        config.ConfigureHelp(CONFIGURE)
         return
     }
 
@@ -713,14 +719,14 @@ func doConfigureCmd(multiLevelCmd []string) {
         }
     }
     fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
-    config.ConfigureHelp("configure")
+    config.ConfigureHelp(CONFIGURE)
 }
 
 func processMultiLevelSystemCommand(multiLevelCmd []string) {
     command := multiLevelCmd[1]
-    if strings.EqualFold(command, "configure") {
+    if strings.EqualFold(command, CONFIGURE) {
         doConfigureCmd(multiLevelCmd)
-    } else if strings.EqualFold(command, "auto-complete") {
+    } else if strings.EqualFold(command, AUTOCOMPLETE) {
         doAutoCompleteCmd(multiLevelCmd)
     } else {
         fmt.Println(util.GetMessage1(util.MSG_UNKNOW_COMMAND_ERROR, config.Language, command))
@@ -730,7 +736,7 @@ func processMultiLevelSystemCommand(multiLevelCmd []string) {
 
 func doAutoCompleteCmd(multiLevelCmd []string) {
     if !checkConfigureInput(multiLevelCmd) {
-        config.ConfigureHelp("auto-complete")
+        config.ConfigureHelp(AUTOCOMPLETE)
         return
     }
     operation := strings.ToLower(multiLevelCmd[2])
@@ -745,7 +751,7 @@ func doAutoCompleteCmd(multiLevelCmd []string) {
         closeAutoComplete(multiLevelCmd)
     default:
         fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
-        config.ConfigureHelp("configure")
+        config.ConfigureHelp(CONFIGURE)
     }
 }
 
@@ -779,7 +785,7 @@ func isJsonInput(inputParams []string) bool {
     for jj := 0; jj < len(inputParams); jj++ {
         inputParam := inputParams[jj]
         paramKey, _ := getParamDetail(inputParam)
-        if paramKey == "jsonInput" {
+        if paramKey == config.JSON_INPUT {
             return true
         }
     }
@@ -901,17 +907,31 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
         var body interface{}
         err = util.ConvertStrToMap(bodyStr, &body)
         if err == nil {
-            templateBody["body"] = body
+            templateBody[TAG_BODY] = body
         }
     } else if bodyMap, ok := apiDefinition.Request.Body.(map[string]interface{}); ok {
-        templateBody["body"] = bodyMap
+        templateBody[TAG_BODY] = bodyMap
     } else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
-        templateBody["body"] = transformMap(bodyMap)
+        templateBody[TAG_BODY] = transformMap(bodyMap)
     } else if bodyMap, ok := apiDefinition.Request.Body.([]interface{}); ok {
-        templateBody["body"] = bodyMap
+        templateBody[TAG_BODY] = setArray(bodyMap)
     }
 
     return templateBody, err
+}
+
+func setArray(bodyMap []interface{}) interface{} {
+    res := make([]interface{}, 0)
+    for _, val := range bodyMap {
+        if valMap, ok := val.(map[interface{}]interface{}); ok {
+            res = append(res, transformMap(valMap))
+        }
+    }
+    if len(res) == 0 {
+        return bodyMap
+    } else {
+        return res
+    }
 }
 
 // 将参数中数组的索引转为模板中的N
@@ -998,15 +1018,15 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
                     err = fmt.Errorf(util.GetMessage1(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, aliasParamKey))
                     return
                 } else {
-                   continue
+                    continue
                 }
             }
             objParam = config.ParamPrefix + paramKey + "=" + paramValue
             return objParam, ParamPosition(innerParam.Position), nil
         } else if (!strings.Contains(requireAlias, config.ParamObject)) && aliasParamKey == requireAlias {
-                tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
-                objParam = config.ParamPrefix + tmpParamKey + "=" + paramValue
-                return objParam, ParamPosition(innerParam.Position), nil
+            tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
+            objParam = config.ParamPrefix + tmpParamKey + "=" + paramValue
+            return objParam, ParamPosition(innerParam.Position), nil
         }
 
     }
@@ -1020,24 +1040,28 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
             return objParam, OPTION, nil
         }
     }
-
     err = fmt.Errorf(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
     return
 }
 
-func isInBody(aliasParamKey string)  bool {
-    var inputStr string
-    fmt.Println(util.GetMessage1(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, config.Language, aliasParamKey))
-    _, err := fmt.Scanln(&inputStr)
-    if nil == err && strings.EqualFold(inputStr, "Y") {
+func isInBody(aliasParamKey string) bool {
+    if !config.IsMutual {
+        var inputStr string
+        fmt.Println(util.GetMessage1(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, config.Language, aliasParamKey))
+        _, err := fmt.Scanln(&inputStr)
+        if nil == err && strings.EqualFold(inputStr, config.Yes) {
+            return true
+        }
+        return false
+    } else {
+        config.IsMutual = false
         return true
     }
-    return false
 }
 
 func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
 
-    InputFilePath := getItemValueByName(paramSlice, "jsonInput")
+    InputFilePath := getItemValueByName(paramSlice, config.JSON_INPUT)
     if len(InputFilePath) == 0 {
         return nil, nil
     }
@@ -1062,7 +1086,7 @@ func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
 
 func getCurrentProfile(options []string) (config.Profile, error) {
 
-    profileName := getItemValueByName(options, "profile")
+    profileName := getItemValueByName(options, config.PROFILE)
     if len(profileName) > 0 {
         profile, err := config.GetProfile(profileName)
         if err != nil {
@@ -1179,18 +1203,20 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
         // normal item
         if !util.IsDigits(keys[i]) {
             upItem = item
-            item = item.(map[string]interface{})[keys[i]]
-            if item == nil {
-                // 如果是自定义名字的对象 先通过空字符串获取到对象
-                newItem := upItem.(map[string]interface{})[""]
-                item = util.DeepCopyObjItems(newItem)
-                if (item == nil) {
-                    return fmt.Errorf(util.GetMessage1(util.MSG_GETOBJ_BY_META_FAILED_ERROR, config.Language, strings.TrimSuffix(objName, config.Separator)))
+             if val, ok := item.(map[string]interface{}); ok {
+                item = val[keys[i]]
+                if item == nil {
+                    // 如果是自定义名字的对象 先通过空字符串获取到对象
+                    newItem := upItem.(map[string]interface{})[""]
+                    item = util.DeepCopyObjItems(newItem)
+                    if (item == nil) {
+                        return fmt.Errorf(util.GetMessage1(util.MSG_GETOBJ_BY_META_FAILED_ERROR, config.Language, strings.TrimSuffix(objName, config.Separator)))
+                    }
+                    // 然后将对应的 自定义名字设置上
+                    upItem.(map[string]interface{})[keys[i]] = item
                 }
-                // 然后将对应的 自定义名字设置上
-                upItem.(map[string]interface{})[keys[i]] = item
+                continue
             }
-            continue
         }
         index, err = handleArrayWhenSetParam(&item, &upItem, keys, i)
         if (err != nil) {
@@ -1226,7 +1252,6 @@ func getInnerParam(param string) (meta.InnerParam, error) {
             }
         }
     }
-
     return meta.InnerParam{}, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
 }
 
@@ -1425,9 +1450,11 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         request.Header.Add(itemKey, itemValue)
     })
 
-    err = getCredential(request, preRequest.AuthMode)
-    if err != nil {
-        return nil, err
+    if preRequest.XApiexplorerAuth {
+        err = getCredential(request, preRequest.AuthMode)
+        if err != nil {
+            return nil, err
+        }
     }
 
     response, err := sendRequest(request)
@@ -1511,7 +1538,7 @@ func processResponse(response *http.Response, cliContext *Context) {
     // body maybe read more than one times
     response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
 
-    var commandResult = "failed"
+    var commandResult = config.Failed
     bodyStr := string(bodyByte)
 
     // xml
@@ -1525,7 +1552,7 @@ func processResponse(response *http.Response, cliContext *Context) {
 
     if isSuccess(response.StatusCode) {
         doOutput(bodyStr, response, cliContext)
-        commandResult = "success"
+        commandResult = config.Success
     } else if isServerError(response.StatusCode) {
         fmt.Println(response.Status)
     } else {
@@ -1646,7 +1673,7 @@ func checkInputParams(inputParams []string) error {
 }
 
 func createAndSetAnonymousProfile(cliContext *Context) error {
-    inputProfile := getItemValueByName(cliContext.options, "profile")
+    inputProfile := getItemValueByName(cliContext.options, config.PROFILE)
     if len(inputProfile) > 0 {
         return fmt.Errorf(util.GetMessage(util.MSG_PROFILE_FORBID_ERROR, config.Language))
     }
@@ -1676,7 +1703,7 @@ func createAndSetUserProfile(cliContext *Context) error {
         return fmt.Errorf(util.GetMessage1(util.MSG_USERNAME_REQUIRED_MISSING_ERROR, config.Language, paramCheck[0]))
     }
 
-    inputProfile := getItemValueByName(cliContext.options, "profile")
+    inputProfile := getItemValueByName(cliContext.options, config.PROFILE)
     if len(inputProfile) > 0 {
         return fmt.Errorf(util.GetMessage(util.MSG_PROFILE_FORBID_ERROR, config.Language))
     }
@@ -1720,23 +1747,6 @@ func setProfileFromConfig(cliContext *Context) error {
     return nil
 }
 
-// there are three authentication ways.one is AK/SK input directly, the other is username/password,
-// and the third is configuration profile
-func (ctx *Context) setProfile() error {
-    var err error
-
-    // AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used
-    if ctx.useAnonymousProfile(AkskAuthentication) {
-        err = createAndSetAnonymousProfile(ctx)
-    } else if ctx.useAnonymousProfile(UserAuthentication) {
-        err = createAndSetUserProfile(ctx)
-    } else {
-        err = setProfileFromConfig(ctx)
-    }
-
-    return err
-}
-
 func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
 
     cliContext := &Context{}
@@ -1756,21 +1766,12 @@ func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
 }
 
 func processServiceCommand(serviceCmd []string) {
-
-    var inputParams []string
-
     err := checkServiceAndOperation(serviceCmd)
     if err != nil {
         fmt.Println(err)
         return
     }
 
-    inputParams = getCommandParams(serviceCmd)
-    err = checkInputParams(inputParams)
-    if err != nil {
-        fmt.Println(err)
-        return
-    }
     // construct command
     command, err := constructCommand(serviceCmd)
     if err != nil {
@@ -1782,6 +1783,8 @@ func processServiceCommand(serviceCmd []string) {
         command.help()
         return
     }
+
+    inputParams := getCommandParams(serviceCmd)
 
     if err := checkRequiredParam(inputParams); nil != err {
         fmt.Println(err)
@@ -1816,40 +1819,74 @@ func preProcessCommand(commandStr []string) []string {
             }
         }
     }
-
-    // 移除--debug选项
-    for i := 0; i < len(commandStr); i++ {
-        if commandStr[i] == "--debug" {
-            commandStr = append(commandStr[:i], commandStr[i+1:]...)
-            break
-        }
-    }
-
     return commandStr
 }
 
 func ProcessCommand(inputCmd []string) {
 
     command := preProcessCommand(inputCmd)
-    if !PreCheckInput(command) {
+    // 获取参数列表
+    inputParams := getCommandParams(command)
+
+    // 校验参数是否合法，是否重复
+    err := checkInputParams(inputParams)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+
+    // 移除某些参数(--debug -y)
+    newCommand := removeSystemParam(command)
+
+    if !PreCheckInput(newCommand) {
         // hcloud
-        if len(command) < 2 {
+        if len(newCommand) < 2 {
             SystemHelp(false)
         } else {
             SystemHelp(true)
         }
         return
     }
-    if !preCheckTableParam(command) {
+    if !preCheckTableParam(newCommand) {
         return
     }
 
-    product := command[1]
+    product := newCommand[1]
     for cmd, operationFunc := range CmdOperations {
         if strings.EqualFold(product, cmd) {
-            operationFunc(command)
+            operationFunc(newCommand)
             return
         }
     }
-    processServiceCommand(command)
+    processServiceCommand(newCommand)
+}
+
+func removeSystemParam(inputParams []string) []string {
+    // 移除--debug选项
+    for i := 0; i < len(inputParams); i++ {
+        if inputParams[i] == paramDebug {
+            inputParams = append(inputParams[:i], inputParams[i+1:]...)
+            break
+        }
+    }
+
+    // 移除-y选项
+    for i := 0; i < len(inputParams); i++ {
+        if strings.EqualFold(inputParams[i], yes) {
+            inputParams = append(inputParams[:i], inputParams[i+1:]...)
+            break
+        }
+    }
+
+    return inputParams
+}
+func SetCliIsMutual(commandStr []string) {
+    // 设置无交互模式
+    for i := 0; i < len(commandStr); i++ {
+        if strings.EqualFold(commandStr[i], yes) {
+            config.IsMutual = true
+            break
+        }
+    }
+
 }
