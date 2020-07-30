@@ -914,17 +914,24 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
     } else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
         templateBody[TAG_BODY] = transformMap(bodyMap)
     } else if bodyMap, ok := apiDefinition.Request.Body.([]interface{}); ok {
-        res := make([]interface{}, 0)
-        for _,val := range bodyMap {
-            if valMap, ok := val.(map[interface{}]interface{}); ok {
-                res = append(res,transformMap(valMap))
-            }
-
-        }
-        templateBody[TAG_BODY] = res
+        templateBody[TAG_BODY] = setArray(bodyMap)
     }
 
     return templateBody, err
+}
+
+func setArray(bodyMap []interface{}) interface{} {
+    res := make([]interface{}, 0)
+    for _, val := range bodyMap {
+        if valMap, ok := val.(map[interface{}]interface{}); ok {
+            res = append(res, transformMap(valMap))
+        }
+    }
+    if len(res) == 0 {
+        return bodyMap
+    } else {
+        return res
+    }
 }
 
 // 将参数中数组的索引转为模板中的N
