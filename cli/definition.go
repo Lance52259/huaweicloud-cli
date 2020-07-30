@@ -143,6 +143,7 @@ const (
     TAG_GROUPID              = "group_id"
     TAG_ENUM                 = "enum"
     TAG_BASE_PATH            = "base_path"
+    TAG_X_APIEXPLORER_AUTH   = "x-apiexplorer-auth"
     TAG_PARAMETERS           = "parameters"
     TAG_REQUESTBODY          = "requestBody"
     TAG_CONTENT              = "content"
