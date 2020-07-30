@@ -1157,6 +1157,7 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
         util.CLIDebug(fmt.Sprintf("parse.getParamObject failed:%s not map[string]interface", pathKey))
         return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
     }
+
     // 获取公共参数
     commonParamArr, ok := pathItemMap[TAG_PARAMETERS].([]interface{})
     if (!ok) {
@@ -1165,6 +1166,11 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
     methodValue, err := getOperationObject(resultMap, pathItemMap, apiDef)
     if err != nil {
         return nil, err
+    }
+    // 设置x-apiexplorer-auth
+    apiDef.Request.XApiexplorerAuth = true
+    if xApiexplorerAuth, ok := methodValue[TAG_X_APIEXPLORER_AUTH].(bool); ok {
+        apiDef.Request.XApiexplorerAuth = xApiexplorerAuth
     }
 
     setApiDefinitionDescription(methodValue, apiDef)
@@ -1257,6 +1263,7 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
     if groupId, ok := resultMap[TAG_GROUPID].(string); ok && len(groupId) > 0 {
         apiDef.GroupId = groupId
     }
+
     paramArr, err := getParamObject(resultMap, &apiDef)
     if err != nil {
         return nil, err
@@ -1343,7 +1350,8 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
         return false
     }
     // 校验正则表达式
-    if paramStruct.Pattern != config.NullString {
+    isSpeicalRegexp := strings.Contains(paramStruct.Pattern, "?!") || strings.Contains(paramStruct.Pattern, "?=") || strings.Contains(paramStruct.Pattern, "?<=") || strings.Contains(paramStruct.Pattern, "?<!") || strings.Contains(paramStruct.Pattern, "\\u")
+    if paramStruct.Pattern != config.NullString  && !isSpeicalRegexp {
         regexpStr, err := regexp.Compile(paramStruct.Pattern)
         if err != nil || !regexpStr.MatchString(paramValue) {
             fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_PATTERN_ERROR, config.Language, paramStruct.ParamName, paramStruct.Pattern))

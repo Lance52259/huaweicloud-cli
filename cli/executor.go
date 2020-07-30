@@ -914,10 +914,24 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
     } else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
         templateBody[TAG_BODY] = transformMap(bodyMap)
     } else if bodyMap, ok := apiDefinition.Request.Body.([]interface{}); ok {
-        templateBody[TAG_BODY] = bodyMap
+        templateBody[TAG_BODY] = setArray(bodyMap)
     }
 
     return templateBody, err
+}
+
+func setArray(bodyMap []interface{}) interface{} {
+    res := make([]interface{}, 0)
+    for _, val := range bodyMap {
+        if valMap, ok := val.(map[interface{}]interface{}); ok {
+            res = append(res, transformMap(valMap))
+        }
+    }
+    if len(res) == 0 {
+        return bodyMap
+    } else {
+        return res
+    }
 }
 
 // 将参数中数组的索引转为模板中的N
@@ -1189,18 +1203,20 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
         // normal item
         if !util.IsDigits(keys[i]) {
             upItem = item
-            item = item.(map[string]interface{})[keys[i]]
-            if item == nil {
-                // 如果是自定义名字的对象 先通过空字符串获取到对象
-                newItem := upItem.(map[string]interface{})[""]
-                item = util.DeepCopyObjItems(newItem)
-                if (item == nil) {
-                    return fmt.Errorf(util.GetMessage1(util.MSG_GETOBJ_BY_META_FAILED_ERROR, config.Language, strings.TrimSuffix(objName, config.Separator)))
+             if val, ok := item.(map[string]interface{}); ok {
+                item = val[keys[i]]
+                if item == nil {
+                    // 如果是自定义名字的对象 先通过空字符串获取到对象
+                    newItem := upItem.(map[string]interface{})[""]
+                    item = util.DeepCopyObjItems(newItem)
+                    if (item == nil) {
+                        return fmt.Errorf(util.GetMessage1(util.MSG_GETOBJ_BY_META_FAILED_ERROR, config.Language, strings.TrimSuffix(objName, config.Separator)))
+                    }
+                    // 然后将对应的 自定义名字设置上
+                    upItem.(map[string]interface{})[keys[i]] = item
                 }
-                // 然后将对应的 自定义名字设置上
-                upItem.(map[string]interface{})[keys[i]] = item
+                continue
             }
-            continue
         }
         index, err = handleArrayWhenSetParam(&item, &upItem, keys, i)
         if (err != nil) {
@@ -1434,9 +1450,11 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         request.Header.Add(itemKey, itemValue)
     })
 
-    err = getCredential(request, preRequest.AuthMode)
-    if err != nil {
-        return nil, err
+    if preRequest.XApiexplorerAuth {
+        err = getCredential(request, preRequest.AuthMode)
+        if err != nil {
+            return nil, err
+        }
     }
 
     response, err := sendRequest(request)

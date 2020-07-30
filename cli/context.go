@@ -423,7 +423,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
             continue
         }
 
-        formFile, formFileErr := mpWriter.CreateFormFile(paramKey, paramValue)
+        formFile, formFileErr := mpWriter.CreateFormFile(paramKey, filepath.Base(paramValue))
         if formFileErr != nil {
             return formFileErr
         }

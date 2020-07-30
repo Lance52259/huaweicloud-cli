@@ -1025,3 +1025,13 @@ func TestGetContentTypeParam(t *testing.T) {
     ok = getContentTypeParam(headersParams2)
     assert.False(t, ok)
 }
+
+func TestSetArray(t *testing.T) {
+    ms1 := map[string]interface{}{
+        "id":   "11",
+        "type": 0,
+    }
+    ms2 := make([]interface{}, 0)
+    ms2 = append(ms2, ms1)
+    assert.Equal(t, ms2, setArray(ms2))
+}
