@@ -126,7 +126,10 @@ const (
     MSG_CANCELED_SET                                         = "CANCELED_SET"
     MSG_INVALID_PARAMETER                                    = "INVALID_PARAMETER"
     MSG_ASK_SURE_INITIALIZE                                  = "ASK_SURE_INITIALIZE"
-    MSG_ASK_SURE_SET                                         = "ASK_SURE_SET"
+    MSG_SERVICE_HELP_TIP                                     = "SERVICE_HELP_TIP"
+    MSG_OPERATION_INVALID_NOTIP_ERROR                        = "OPERATION_INVALID_NOTIP_ERROR"
+    MSG_ASK_SURE_INITIALIZE_CLOUDSHELL                       = "ASK_SURE_INITIALIZE_CLOUDSHELL"
+    MSG_ASK_SURE_SET_CLOUDSHELL                              = "ASK_SURE_SET_CLOUDSHELL"
     MSG_GET_BINARY_PATH_ERROR                                = "GET_BINARY_PATH_ERROR"
     MSG_SET_COMMAND_AUTO_COMPLETE_ERROR                      = "SET_COMMAND_AUTO_COMPLETE_ERROR"
     MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR                      = "DIS_COMMAND_AUTO_COMPLETE_ERROR"
@@ -437,13 +440,19 @@ func otherInit() {
     dict[MSG_ONLINE_HELP_TIP+LANG_CN_SUFFIX] = "访问%s获取更多信息"
     dict[MSG_ONLINE_HELP_TIP+LANG_EN_SUFFIX] = "For more help information, see %s."
     dict[MSG_SERVICE_NO_ERROR+LANG_CN_SUFFIX] = "请输入service"
-    dict[MSG_SERVICE_NO_ERROR+LANG_EN_SUFFIX] = "Enter a service."
+    dict[MSG_SERVICE_NO_ERROR+LANG_EN_SUFFIX] = "Enter a service name."
 
-    dict[MSG_SERVICE_INVALID_ERROR+LANG_CN_SUFFIX] = "不正确的服务:%s"
-    dict[MSG_SERVICE_INVALID_ERROR+LANG_EN_SUFFIX] = "Invalid service:%s"
+    dict[MSG_OPERATION_INVALID_NOTIP_ERROR+LANG_CN_SUFFIX] = "不支持的operation: %s"
+    dict[MSG_OPERATION_INVALID_NOTIP_ERROR+LANG_EN_SUFFIX] = "Unsupported operation: %s"
+
+    dict[MSG_SERVICE_HELP_TIP+LANG_CN_SUFFIX] = "运行 `hcloud --help` 获取更多的关于hcloud的使用帮助"
+    dict[MSG_SERVICE_HELP_TIP+LANG_EN_SUFFIX] = "Run `hcloud --help` to obtain the detailed hcloud guide."
 
     dict[MSG_OPERATION_NO_ERROR+LANG_CN_SUFFIX] = "请添加operation, 可用operation如下 'Available Operations' 所列."
     dict[MSG_OPERATION_NO_ERROR+LANG_EN_SUFFIX] = "Please add operation, available operations are listed in 'Available Operations' below."
+
+    dict[MSG_SERVICE_INVALID_ERROR+LANG_CN_SUFFIX] = "不支持的服务名称:%s"
+    dict[MSG_SERVICE_INVALID_ERROR+LANG_EN_SUFFIX] = "Unsupported service:%s"
 
     dict[MSG_UNKNOW_COMMAND_ERROR+LANG_CN_SUFFIX] = "不支持的命令:%s"
     dict[MSG_UNKNOW_COMMAND_ERROR+LANG_EN_SUFFIX] = "Unsupported comand: %s"
@@ -484,9 +493,13 @@ func otherInit() {
     dict[MSG_INVALID_PARAMETER+LANG_CN_SUFFIX] = "您输入的是无效参数"
     dict[MSG_INVALID_PARAMETER+LANG_EN_SUFFIX] = "You have entered invalid parameters"
     dict[MSG_ASK_SURE_INITIALIZE+LANG_CN_SUFFIX] = "初始化将会覆盖原有的配置, 请确认是否要重新初始化(Y/N)"
+
     dict[MSG_ASK_SURE_INITIALIZE+LANG_EN_SUFFIX] = "Initialization will overwrite the original configuration, please confirm whether you want to re-initialize (Y/N)"
-    dict[MSG_ASK_SURE_SET+LANG_CN_SUFFIX] = "修改默认配置default将会导致命令调用失败, 请确认是否要修改(Y/N)"
-    dict[MSG_ASK_SURE_SET+LANG_EN_SUFFIX] = "Modifying the default configuration will cause command call failed, please confirm whether you want to modify (Y/N)"
+    dict[MSG_ASK_SURE_INITIALIZE_CLOUDSHELL+LANG_CN_SUFFIX] = "初始化将会修改默认配置default, 请确认是否要重新初始化(Y/N) （建议使用 `hcloud configure set` 命令配置您需要的配置信息）"
+    dict[MSG_ASK_SURE_INITIALIZE_CLOUDSHELL+LANG_EN_SUFFIX] = "Initialization will modify the default configuration, please confirm whether you want to re-initialize (Y/N) (It is recommended to use the `hcloud configure set` command to configure the configuration information you need)"
+    dict[MSG_ASK_SURE_SET_CLOUDSHELL+LANG_CN_SUFFIX] = "不建议修改默认配置default，请确认是否要修改(Y/N) (建议使用其他profile进行配置)"
+    dict[MSG_ASK_SURE_SET_CLOUDSHELL+LANG_EN_SUFFIX] = "It is not recommended to modify the default configuration default, please confirm whether you want to modify (Y/N) (It is recommended to use other profiles for configuration)"
+
     dict[MSG_DOWNLOAD_FILE_STATEMENT+LANG_CN_SUFFIX] = "当前目录存在同名文件，下载文件将会覆盖同名文件，请您确认是否继续(Y/N)"
     dict[MSG_DOWNLOAD_FILE_STATEMENT+LANG_EN_SUFFIX] = "There is a file with the same name in the current directory, The downloaded file will overwrite the file with the same name, Please confirm whether to continue (Y/N)"
     dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_CN_SUFFIX] = "获取当前文件目录失败"

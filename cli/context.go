@@ -33,7 +33,6 @@ type Context struct {
 
     region    string // 命令当前region
     projectId string // 操作的projectId
-
 }
 
 func (ctx *Context) transformInputParams(inputParams []string) (err error) {
@@ -229,7 +228,7 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     project = ctx.buildJsonInputPath(project, templateCtx)
 
     // find profile
-    if strings.Contains(cliRequest.Path, "{{project_id}}") && (0 == len(templateCtx[PROJECT_ID])) {
+    if strings.Contains(cliRequest.Path, "{{project_id}}") && (len(templateCtx[PROJECT_ID]) == 0) {
         project = getValueFromOptions(config.PROJECT_ID, ctx.options)
         if len(project) != 0 {
             templateCtx[PROJECT_ID] = project
@@ -535,7 +534,7 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
     return cliRequest, err
 }
 
-func GetApiRegionList(service, operation string) (*meta.ApiRegionList, error){
+func GetApiRegionList(service, operation string) (*meta.ApiRegionList, error) {
     split := strings.Split(operation, REF_SEPARATOR)
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
@@ -596,7 +595,7 @@ func getApiRegionListFromRemote(service string, operation []string) (*meta.ApiRe
     request.Header.Add("X-language", setFormatLang(config.Language))
     response, err := sendRequest(request)
     if err != nil {
-        if config.RegionListUrl == config.ApiExplorerDomain + "/v4/regions" {
+        if config.RegionListUrl == config.ApiExplorerDomain+"/v4/regions" {
             config.RegionListUrl = config.ApiExplorerBackup + "/v4/regions"
             return getApiRegionListFromRemote(service, operation)
         }
@@ -606,7 +605,7 @@ func getApiRegionListFromRemote(service string, operation []string) (*meta.ApiRe
 
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.RegionListUrl == config.ApiExplorerDomain + "/v4/regions" {
+        if config.RegionListUrl == config.ApiExplorerDomain+"/v4/regions" {
             config.RegionListUrl = config.ApiExplorerBackup + "/v4/regions"
             return getApiRegionListFromRemote(service, operation)
         }
@@ -614,7 +613,7 @@ func getApiRegionListFromRemote(service string, operation []string) (*meta.ApiRe
         return nil, err
     }
 
-    regionList, err :=parseRegionList(bodyByte)
+    regionList, err := parseRegionList(bodyByte)
     if err != nil {
         return nil, err
     }
@@ -627,4 +626,3 @@ func getApiRegionListFromRemote(service string, operation []string) (*meta.ApiRe
 
     return &regionListInfo, nil
 }
-

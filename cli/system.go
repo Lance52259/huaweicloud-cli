@@ -37,11 +37,6 @@ func PreCheckInput(input []string) bool {
         return false
     }
 
-    // hcloud --param=XXX ... or hcloud --option ...
-    if isParam(input[1]) {
-        return false
-    }
-
     return true
 }
 
@@ -52,7 +47,7 @@ func restInvokeApi(url string, method string, contentType string) (*http.Respons
     }
 
     request.URL.Scheme = TAG_HTTPS
-    request.Header.Add("content-type", contentType)
+    request.Header.Add(CONTENT_TYPE, contentType)
 
     response, err := sendRequest(request)
     if err != nil {

@@ -284,7 +284,7 @@ func NormalInit(paramMap map[string]string, cipherKey CipherKey) {
     if !isProfileExist {
         profile.ProfileName = configuration.CurrentProfile
     }
-    if err := setProfileValue(paramMap, &profile, isProfileExist, INIT); nil != err {
+    if err := setProfileValue(paramMap, &profile, isProfileExist, INIT); err != nil {
         fmt.Println(err)
         return
     }
@@ -356,7 +356,7 @@ func GetConfiguration() (Configuration, error) {
             }
             configuration.Profiles = profilesNew
         }
-        if err = saveConfiguration(configuration); nil != err {
+        if err = saveConfiguration(configuration); err != nil {
             util.CLIDebug(fmt.Sprintf("configure.GetConfiguration save config.json failed:%v", err))
             return configuration, err
         }
@@ -488,7 +488,11 @@ func InteractiveInitConfig(params map[string]string) {
     isPathExist := IsPathExist(cipherPath, configPath, rootPath)
     if isPathExist {
         if !IsMutual {
-            fmt.Println(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE, Language))
+            if checkCloudShell() {
+                fmt.Println(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE_CLOUDSHELL, Language))
+            } else {
+                fmt.Println(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE, Language))
+            }
             reader := bufio.NewReader(os.Stdin)
             input, _, err := reader.ReadLine()
             flag := string(input)
@@ -527,7 +531,7 @@ func InteractiveInitConfig(params map[string]string) {
     length := len(key)
     paramMap := make(map[string]string, length)
     for index := 0; index < length; index++ {
-        if err := getInitParam(profile, paramMap, key[index]); nil != err {
+        if err := getInitParam(profile, paramMap, key[index]); err != nil {
             fmt.Println(err.Error())
             return
         }
@@ -640,7 +644,7 @@ func checkOldAksk(paramMap map[string]string, profile *Profile) error {
 
 func setValue(paramMap map[string]string, profile *Profile) error {
     if !IsAkskEmpty(paramMap[ACCESS_KEY], paramMap[SECRET_KEY]) {
-        if err := checkOldAksk(paramMap, profile); nil != err {
+        if err := checkOldAksk(paramMap, profile); err != nil {
             return err
         }
         profile.SetEncryptAccessKeyId(paramMap[ACCESS_KEY])
@@ -720,7 +724,7 @@ func setDefaultValue(paramMap map[string]string) {
 }
 
 func setNewProfileValue(paramMap map[string]string, profile *Profile, operation string) error {
-    if err := checkInputParam(paramMap, operation, profile); nil != err {
+    if err := checkInputParam(paramMap, operation, profile); err != nil {
         return err
     }
 
@@ -771,7 +775,7 @@ func modifyConfiguration(paramMap map[string]string, operation string) error {
         profile.ProfileName = paramMap[PROFILE]
     }
 
-    if err := setProfileValue(paramMap, &profile, isProfileExist, operation); nil != err {
+    if err := setProfileValue(paramMap, &profile, isProfileExist, operation); err != nil {
         return err
     }
 
@@ -810,7 +814,7 @@ func Set(paramMap map[string]string) error {
     // 检查是否为cloud shell 环境
     if checkCloudShell() && paramMap[PROFILE] == DefaultProfile {
         if !IsMutual {
-            fmt.Println(util.GetMessage(util.MSG_ASK_SURE_SET, Language))
+            fmt.Println(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL, Language))
             reader := bufio.NewReader(os.Stdin)
             input, _, err := reader.ReadLine()
             flag := string(input)

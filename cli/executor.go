@@ -280,43 +280,54 @@ func isOperationValid(service string, operation string) (valid bool, standardOpe
     return apiContainParamIgnoreCase(operation, remoteOperations)
 }
 
-func checkServiceAndOperation(commandStr []string) error {
-
+func checkServiceAndOperation(commandStr []string) bool {
     service := commandStr[1]
     if isParam(service) {
-        return fmt.Errorf(util.GetMessage(util.MSG_SERVICE_NO_ERROR, config.Language))
+        fmt.Println(util.GetMessage1(util.MSG_UNKNOW_COMMAND_ERROR, config.Language, service))
+        fmt.Println()
+        fmt.Println(util.GetMessage(util.MSG_SERVICE_HELP_TIP, config.Language))
+        return false
     }
+
     valid, standardService := isServiceValid(service)
     if !valid {
-        return fmt.Errorf(util.GetMessage1(util.MSG_SERVICE_INVALID_ERROR, config.Language, service))
+        fmt.Println(util.GetMessage1(util.MSG_SERVICE_INVALID_ERROR, config.Language, service))
+        fmt.Println()
+        fmt.Println(util.GetMessage(util.MSG_SERVICE_HELP_TIP, config.Language))
+        return false
     }
+
     commandStr[1] = standardService
+
+    helpCmd := &Command{
+        service: standardService,
+    }
+
     // hcloud service
     if len(commandStr) == 2 {
-
-        helpCmd := &Command{
-            service: standardService,
-        }
-
         helpCmd.help()
-        return fmt.Errorf("")
+        return false
     }
 
     operation := commandStr[2]
-    if isParam(operation) && !isHelpParam(operation) {
-        return fmt.Errorf(util.GetMessage(util.MSG_OPERATION_NO_ERROR, config.Language))
+
+    // hcloud service --help
+    if isParam(operation) {
+        if !isHelpParam(operation) {
+            fmt.Println(util.GetMessage(util.MSG_OPERATION_NO_ERROR, config.Language))
+        }
+        helpCmd.help()
+        return false
     }
 
-    if isHelpParam(operation) {
-        return nil
-    }
     operationValid, standardOperation := isOperationValid(standardService, operation)
     if !operationValid {
         AssociationService(standardService, operation)
-        return fmt.Errorf("")
+        return false
     }
+
     commandStr[2] = standardOperation
-    return nil
+    return true
 }
 
 func GetFileDirAndName(paramValue string) (string, string, error) {
@@ -420,11 +431,6 @@ func constructCommand(commandStr []string) (command Command, err error) {
         command.isHelp = true
     }
 
-    if isHelpParam(commandStr[2]) {
-        // product help
-        return
-    }
-
     command.operation = commandStr[2]
 
     if IsSystemCommand(command.service) {
@@ -442,7 +448,7 @@ func constructCommand(commandStr []string) (command Command, err error) {
 
     if command.commandType == SERVICE {
         command.defFile = getDefFileName(command.service, command.operation)
-        if command.definition, err = getProductTemplate(command.service, command.operation, region); nil != err {
+        if command.definition, err = getProductTemplate(command.service, command.operation, region); err != nil {
 
             if config.Language == config.LANG_CN {
                 return
@@ -450,7 +456,7 @@ func constructCommand(commandStr []string) (command Command, err error) {
 
             // operation does`nt support en, try get cn again
             config.Language = config.LANG_CN
-            if command.definition, err = getProductTemplate(command.service, command.operation, region); nil != err {
+            if command.definition, err = getProductTemplate(command.service, command.operation, region); err != nil {
                 return
             }
         }
@@ -1035,7 +1041,7 @@ func isInBody(aliasParamKey string) bool {
         var inputStr string
         fmt.Println(util.GetMessage1(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, config.Language, aliasParamKey))
         _, err := fmt.Scanln(&inputStr)
-        if nil == err && strings.EqualFold(inputStr, config.Yes) {
+        if err == nil && strings.EqualFold(inputStr, config.Yes) {
             return true
         }
         return false
@@ -1063,7 +1069,7 @@ func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
         jsonInputFile = currentPath + string(os.PathSeparator) + InputFilePath
     }
     jsonInputMap, err := util.ReadJsonFile(jsonInputFile)
-    if nil != err {
+    if err != nil {
         return nil, err
     }
 
@@ -1189,7 +1195,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
         // normal item
         if !util.IsDigits(keys[i]) {
             upItem = item
-             if val, ok := item.(map[string]interface{}); ok {
+            if val, ok := item.(map[string]interface{}); ok {
                 item = val[keys[i]]
                 if item == nil {
                     // 如果是自定义名字的对象 先通过空字符串获取到对象
@@ -1400,7 +1406,7 @@ func getContentTypeParam(headers []string) bool {
     headerLen := len(headers)
     for index := 0; index < headerLen; index++ {
         itemKey, _ := getParamDetail(headers[index])
-        if strings.EqualFold("content-type", itemKey) {
+        if strings.EqualFold(CONTENT_TYPE, itemKey) {
             return true
         }
     }
@@ -1425,9 +1431,9 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
 
     if !getContentTypeParam(preRequest.Headers) {
         if len(preRequest.ContentType) == 0 {
-            request.Header.Add("content-type", "application/json")
+            request.Header.Add(CONTENT_TYPE, TAG_APPLICATION_JSON)
         } else {
-            request.Header.Add("content-type", preRequest.ContentType)
+            request.Header.Add(CONTENT_TYPE, preRequest.ContentType)
         }
     }
 
@@ -1567,7 +1573,7 @@ func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContex
 
     var bodyMap = make(map[string]interface{})
     err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
-    if nil != err {
+    if err != nil {
         return waitCtx, fmt.Errorf(util.GetMessage1(util.MSG_WAIT_TIMEOUT_ERROR, config.Language, cliContext.command.operation))
     }
 
@@ -1611,7 +1617,7 @@ func isAliasRepeat(customParams []meta.InnerParam) error {
 func replaceCustomInfo(customInfo *meta.ApiDefinition, command *Command) error {
 
     customParams := getParamsLib(customInfo)
-    if err := isAliasRepeat(customParams); nil != err {
+    if err := isAliasRepeat(customParams); err != nil {
         return err
     }
 
@@ -1646,12 +1652,7 @@ func checkInputParams(inputParams []string) error {
         return nil
     }
 
-    err := checkParamsFormat(inputParams)
-    if err != nil {
-        return err
-    }
-
-    if err := hasDuplicateParam(inputParams); nil != err {
+    if err := hasDuplicateParam(inputParams); err != nil {
         return err
     }
 
@@ -1752,9 +1753,8 @@ func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
 }
 
 func processServiceCommand(serviceCmd []string) {
-    err := checkServiceAndOperation(serviceCmd)
-    if err != nil {
-        fmt.Println(err)
+    flag := checkServiceAndOperation(serviceCmd)
+    if !flag {
         return
     }
 
@@ -1772,7 +1772,11 @@ func processServiceCommand(serviceCmd []string) {
 
     inputParams := getCommandParams(serviceCmd)
 
-    if err := checkRequiredParam(inputParams); nil != err {
+    if err := checkParamsFormat(inputParams); err != nil {
+        return
+    }
+
+    if err := checkRequiredParam(inputParams); err != nil {
         fmt.Println(err)
         command.help()
         return
@@ -1786,6 +1790,11 @@ func processServiceCommand(serviceCmd []string) {
     }
 
     setApiDefinitionOutputWhenTable(cliContext, command.definition)
+
+    // construct report info
+    reportInfo := ConstructReportInfo(serviceCmd)
+    url := config.ApiExplorerDomain + reportInfoPath
+    SendReportInfoRequest(reportInfo, url)
 
     command.execute(cliContext)
 }
@@ -1814,7 +1823,7 @@ func ProcessCommand(inputCmd []string) {
     // 获取参数列表
     inputParams := getCommandParams(command)
 
-    // 校验参数是否合法，是否重复
+    // 校验参数是否重复
     err := checkInputParams(inputParams)
     if err != nil {
         fmt.Println(err)
@@ -1824,6 +1833,7 @@ func ProcessCommand(inputCmd []string) {
     // 移除某些参数(--debug -y)
     newCommand := removeSystemParam(command)
 
+    // 处理 hcloud 与 hcloud --help
     if !PreCheckInput(newCommand) {
         // hcloud
         if len(newCommand) < 2 {
@@ -1833,6 +1843,7 @@ func ProcessCommand(inputCmd []string) {
         }
         return
     }
+
     if !preCheckTableParam(newCommand) {
         return
     }

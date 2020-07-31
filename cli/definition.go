@@ -13,15 +13,15 @@ const (
     REGION_ODINL = "br-iaas-odin1"
     CN_NORTH_SIX = "cn-north-6"
     // 参数项目id  配置中的项目id 用project-id 在config包中定义
-    PROJECT_ID    = "project_id"
-    X_AUTH_TOKEN  = "x-auth-token"
-    AUTHORIZATION = "authorization"
-    DATE          = "date"
-    CONTENT_TYPE  = "content-type"
-    TAG_HTTPS     = "https"
-    typeStr       = "type"
-    REQUIRED      = "required"
-    inStr         = "in"
+    PROJECT_ID         = "project_id"
+    X_AUTH_TOKEN       = "x-auth-token"
+    AUTHORIZATION      = "authorization"
+    DATE               = "date"
+    CONTENT_TYPE       = "content-type"
+    TAG_HTTPS          = "https"
+    typeStr            = "type"
+    REQUIRED           = "required"
+    inStr              = "in"
     GET_TOKEN_API_NAME = "KeystoneCreateUserTokenByPassword"
 
     MAX_WAIT_LOOP = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
@@ -35,6 +35,14 @@ const (
     AITE           = "@"
     yes            = "-y"
     clear          = "--clear"
+
+    minLength = "minLength"
+    maxLength = "maxLength"
+    pattern   = "pattern"
+    minItems  = "minItems"
+    maxItems  = "maxItems"
+    maximum   = "maximum"
+    minimum   = "minimum"
 )
 
 type CmdType string
@@ -42,6 +50,13 @@ type CmdType string
 const (
     SYSTEM  CmdType = "SYSTEM"
     SERVICE CmdType = "SERVICE"
+)
+
+type ActionType string
+
+const (
+    VIEW  ActionType = "view"
+    DEBUG ActionType = "debug"
 )
 
 type ParamPosition string

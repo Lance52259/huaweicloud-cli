@@ -107,7 +107,7 @@ func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode) error {
         heard, err := tr.Next()
         if err != nil && err == io.EOF {
             break
-        } else if nil != err {
+        } else if err != nil {
             return err
         }
         // 如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
@@ -214,7 +214,7 @@ func calShaValue(body []byte) (string, error) {
 }
 
 func checkShaValue(body []byte, url string) error {
-    shaValue, err := getShaValue(url, "application/json")
+    shaValue, err := getShaValue(url, TAG_APPLICATION_JSON)
     if err != nil {
         return err
     }
@@ -296,7 +296,7 @@ func upgradeStatement() error {
     var inputStr string
     fmt.Println(util.GetMessage(util.MSG_UPDATE_STATEMENT, config.Language))
     _, err := fmt.Scanln(&inputStr)
-    if nil != err {
+    if err != nil {
         fmt.Println(err)
         return err
     }
