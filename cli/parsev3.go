@@ -59,6 +59,12 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
         apiDef.Request.Path = basePath
     }
     apiDef.Request.Path += pathKey
+
+    if hostValue, ok := resultMap[TAG_HOST].(string); ok && len(hostValue) != 0 {
+        fmt.Println(apiDef.Request.Scheme)
+        apiDef.Request.Host = hostValue
+    }
+
     pathMap, ok := pathsMap[pathKey].(map[string]interface{})
     if !ok {
         util.CLIDebug(fmt.Sprintf("parsev3.getParamObjectV3 failed:path %s parse failed", pathKey))

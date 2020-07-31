@@ -22,6 +22,7 @@ const (
     typeStr       = "type"
     REQUIRED      = "required"
     inStr         = "in"
+    GET_TOKEN_API_NAME = "KeystoneCreateUserTokenByPassword"
 
     MAX_WAIT_LOOP = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
 
@@ -33,6 +34,7 @@ const (
     COLON          = ":"
     AITE           = "@"
     yes            = "-y"
+    clear          = "--clear"
 )
 
 type CmdType string
@@ -143,6 +145,7 @@ const (
     TAG_GROUPID              = "group_id"
     TAG_ENUM                 = "enum"
     TAG_BASE_PATH            = "base_path"
+    TAG_HOST                 = "host"
     TAG_X_APIEXPLORER_AUTH   = "x-apiexplorer-auth"
     TAG_PARAMETERS           = "parameters"
     TAG_REQUESTBODY          = "requestBody"

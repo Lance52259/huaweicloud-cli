@@ -21,27 +21,32 @@ func TestGetServiceName(t *testing.T) {
     assert.Equal(t, result, "X%20X")
 }
 
-var groupInfoStr = `{
-    "groups": [
+var regionListStr = `{
+    "regions": [
         {
-            "region_id": "cn-north-1",
-            "group_id": "test",
-            "domain_url": "ecs.cn-north-1.myhuaweicloud.com"
+            "name": "cn-south-1",
+            "name_cn": "华南-广州",
+            "region_id": "cn-south-1",
+            "projects": null
         },
         {
-            "region_id": "cn-south-2",
-            "group_id": "test",
-            "domain_url": "ecs.cn-south-2.huaweicloud.com"
+            "name": "cn-north-4",
+            "name_cn": "华北-北京四",
+            "region_id": "cn-north-4",
+            "projects": {
+                "project_id": "08d5d156b900f38a2f5cc0027f65952b",
+                "name": "cn-north-4",
+                "sub_projects": []
+            }
         }
     ],
-    "count": 120
+    "count": 2
 }`
+func TestParseRegionList(t *testing.T) {
 
-func TestParseEndpoint(t *testing.T) {
-
-    groupInfo, err := parseEndpoint([]byte(groupInfoStr))
+    regionList, err := parseRegionList([]byte(regionListStr))
     assert.Nil(t, err)
-    assert.Equal(t, "ecs.cn-north-1.myhuaweicloud.com", groupInfo[0].Endpoint)
+    assert.Equal(t, "cn-south-1", regionList[0])
 }
 
 func TestParseAndReturnApiDefinition(t *testing.T) {
