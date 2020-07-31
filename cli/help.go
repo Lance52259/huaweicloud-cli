@@ -164,20 +164,27 @@ func AssociationService(service, input string) {
         return
     }
 
-    fmt.Println(util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP, config.Language))
-    fmt.Println()
-
     isValidInput := false
+    helpCmd := &Command{
+        service: service,
+    }
     split := strings.Split(input, REF_SEPARATOR)
     if len(split) > 2 {
         fmt.Println(service, util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
+        helpCmd.help()
         return
     }
 
     for apiName, apiVersions := range operations {
         lowerOperation := strings.ToLower(apiName)
         if strings.Contains(lowerOperation, strings.ToLower(split[0])) {
-            isValidInput = true
+            if !isValidInput {
+                fmt.Println(service, util.GetMessage1(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
+                fmt.Println()
+                fmt.Println(util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP, config.Language))
+                fmt.Println()
+                isValidInput = true
+            }
             if len(apiVersions) <= 1 || !IsMultipleService {
                 fmt.Println(spaceStr + apiName)
                 continue
@@ -197,6 +204,7 @@ func AssociationService(service, input string) {
         fmt.Println(util.GetMessage1(util.MSG_OPERATION_HELP_TIP, config.Language, service))
     } else {
         fmt.Println(service, util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
+        helpCmd.help()
     }
 }
 

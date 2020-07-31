@@ -43,6 +43,12 @@ const (
     SYSTEM  CmdType = "SYSTEM"
     SERVICE CmdType = "SERVICE"
 )
+type ActionType string
+
+const (
+    VIEW  ActionType = "view"
+    DEBUG ActionType = "debug"
+)
 
 type ParamPosition string
 

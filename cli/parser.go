@@ -41,7 +41,7 @@ func parseResponseBody(response *http.Response) ([]byte, error) {
     return bodyByte, nil
 }
 
-func parseRegionList(RegionListByte []byte) ([]string, error){
+func parseRegionList(RegionListByte []byte) ([]string, error) {
     var regionListMap = make(map[string]interface{})
     var regionList []string
     err := util.ConvertStrToMap(string(RegionListByte), &regionListMap)
@@ -476,7 +476,7 @@ func setParamLengthRange(nextParam map[string]interface{}, paramTmp *meta.InnerP
         paramTmp.MaxLength = maxLength
     }
     if patterm, ok := nextParam["pattern"].(string); ok {
-       paramTmp.Pattern = patterm
+        paramTmp.Pattern = patterm
     }
 }
 
@@ -611,7 +611,7 @@ func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, k
         valueArr[0] = tmpValue
         for key := range properMap {
             tmpValue[key], err = setSingleParam(paramMap, properMap, key, inParam, outParamArr)
-            if nil != err {
+            if err != nil {
                 return nil, err
             }
         }
@@ -620,7 +620,7 @@ func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, k
         value = valueArr
         for key := range properMap {
             valueArr[key], err = setSingleParam(paramMap, properMap, key, inParam, outParamArr)
-            if nil != err {
+            if err != nil {
                 return nil, err
             }
         }
@@ -800,7 +800,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
         }
     }
 
-    if name, ok := paramMap[TAG_NAME].(string); ok && "" == inParam.ParamName {
+    if name, ok := paramMap[TAG_NAME].(string); ok && inParam.ParamName == config.NullString {
         inParam.ParamName = name
     }
     if isHasNextParam {
@@ -1342,7 +1342,7 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
     }
     // 校验正则表达式
     isSpeicalRegexp := strings.Contains(paramStruct.Pattern, "?!") || strings.Contains(paramStruct.Pattern, "?=") || strings.Contains(paramStruct.Pattern, "?<=") || strings.Contains(paramStruct.Pattern, "?<!") || strings.Contains(paramStruct.Pattern, "\\u")
-    if paramStruct.Pattern != config.NullString  && !isSpeicalRegexp {
+    if paramStruct.Pattern != config.NullString && !isSpeicalRegexp {
         regexpStr, err := regexp.Compile(paramStruct.Pattern)
         if err != nil || !regexpStr.MatchString(paramValue) {
             fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_PATTERN_ERROR, config.Language, paramStruct.ParamName, paramStruct.Pattern))
