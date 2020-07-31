@@ -136,9 +136,9 @@ func TestGetApiDetailFromRemote(t *testing.T) {
         }
         break
     }
-    serviceEndpoint, err := GetServiceEndpoint(services[0])
+    regionList, err := GetApiRegionList(services[0], serviceApi)
     assert.Nil(t, err)
-    region := serviceEndpoint.GroupInfo[0].Region
+    region := regionList.RegionList[0]
 
     apiDef, err := getProductTemplate(services[0], serviceApi, region)
     assert.NotNil(t, apiDef)

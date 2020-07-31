@@ -44,7 +44,7 @@ func getProductTemplate(service string, operation string, region string) (*meta.
     suffix := getTemplateSuffix(region)
     fileName := meta.GetFullFileName(service, split[0]+suffix+".yaml")
     fileCache, err := meta.GetTemplateCache(fileName, meta.FC_API)
-    if err == nil && !fileCache.IsExpired() {
+    if err == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != config.NullString) {
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
@@ -130,7 +130,7 @@ func isHelpParam(input string) bool {
 }
 
 func isNoValueParam(input string) bool {
-    return isHelpParam(input) || strings.EqualFold(paramDebug, input) || strings.HasPrefix(strings.ToLower(input), yes)
+    return isHelpParam(input) || strings.EqualFold(input, paramDebug) || strings.HasPrefix(strings.ToLower(input), yes) || strings.HasPrefix(strings.ToLower(input), clear)
 }
 
 func isAuthParam(input string) bool {
@@ -473,17 +473,18 @@ func checkRegion(command Command, region string) error {
         }
 
         var isRegionTrue bool
-        serviceEndpoint, err := getEndpointList(command)
-        if err == nil && len(serviceEndpoint.GroupInfo) > 0 {
-            for _, endpoints := range serviceEndpoint.GroupInfo {
-                if region == endpoints.Region {
+        regionList, err := GetApiRegionList(command.service, command.operation)
+        if err == nil && len(regionList.RegionList) > 0 {
+            for _, tempRegion := range regionList.RegionList {
+                if region == tempRegion {
                     isRegionTrue = true
                     break
                 }
             }
         } else {
-            return fmt.Errorf(util.GetMessage(util.MSG_ENDPOINT_FAILED_ERROR, config.Language))
+            return fmt.Errorf(util.GetMessage(util.MSG_GET_API_REGION_LIST_ERROR, config.Language))
         }
+
         if (isNormalGlobalService(command.service) || isSpecialGlobalService(command.service)) && region == meta.GlobalRegion {
             isRegionTrue = true
         }
@@ -493,21 +494,6 @@ func checkRegion(command Command, region string) error {
         }
     }
     return nil
-}
-
-// 获取endpoint信息
-func getEndpointList(command Command) (serviceEndpoint *meta.ServiceEndpointInfo, err error) {
-    serviceEndpointFile, err := meta.GetEndpointCache(command.service)
-    if err == nil && !serviceEndpointFile.IsExpired() {
-        if serviceEndpointInfo, ok := serviceEndpointFile.Data.(*meta.ServiceEndpointInfo); ok {
-            serviceEndpoint = serviceEndpointInfo
-        } else {
-            serviceEndpoint, err = GetServiceEndpoint(command.service)
-        }
-    } else {
-        serviceEndpoint, err = GetServiceEndpoint(command.service)
-    }
-    return
 }
 
 func getRegionForYaml(commandStr []string, service string) string {

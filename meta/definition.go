@@ -63,6 +63,13 @@ type ItemList struct {
     GlobalServer []string            `json:"globalServer,omitempty"`
 }
 
+type ApiRegionList struct {
+    Service    string             `json:"service"`
+    ApiName  string               `json:"apiName"`
+    RegionList  []string          `json:"regionList"`
+    UpdateTime int64              `json:"updateTime"`
+}
+
 var (
     RootPath                     = ""
     MetadataPath                 = ""
@@ -71,10 +78,11 @@ var (
     MetaDataName                 = "metaRepo"
     TemplateMeta                 = "template"
     CustomMeta                   = "custom"
+    RegionList                   = "region_list"
     EnvType                      = "beta"
     HelpInfoListExpireTime int64 = 0
     TemplateExpireTime     int64 = 0
-    EndpointExpireTime     int64 = 0
+    RegionListExpireTime   int64 = 0
     Language                     = "cn"
 )
 
@@ -97,6 +105,7 @@ const (
     ServiceListFile = "services.json"
     ApiListFile     = "apis.json"
     EndpointFile    = "endpoint.json"
+    RegionListFile  = "regionlist"
     MaxRegionNum    = 50 /* max region num  is 11 now */
 )
 

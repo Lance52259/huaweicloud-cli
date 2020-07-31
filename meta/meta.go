@@ -68,6 +68,22 @@ func GetFullFileName(service string, file string) string {
     return GetServicePath(service) + file
 }
 
+func removeRegionList(apiPath string) error {
+    regionFilePath := apiPath + RegionList + string(os.PathSeparator)
+    regionListPath, err := ioutil.ReadDir(apiPath + RegionList)
+    if err != nil {
+        return err
+    }
+
+    for _, regionFile := range regionListPath {
+        if !regionFile.IsDir() && strings.Contains(regionFile.Name(), RegionListFile) {
+            _ = os.Remove(regionFilePath + regionFile.Name())
+        }
+    }
+
+    return nil
+}
+
 func removeTemplate() {
 
     // remove api template, api list, endpoint cache file
@@ -95,6 +111,14 @@ func removeTemplate() {
 
             if !apiFile.IsDir() && apiFile.Name() == EndpointFile {
                 _ = os.Remove(apiPath + EndpointFile)
+            }
+
+            if apiFile.IsDir() && apiFile.Name() == RegionList {
+                err = removeRegionList(apiPath)
+                if err != nil {
+                    util.CLIDebug(fmt.Sprintf("meta.removeRegionList failed:%v", err))
+                    continue
+                }
             }
         }
     }
@@ -127,10 +151,10 @@ func SetMetaExpireTime() {
     if EnvType == "beta" {
         HelpInfoListExpireTime = 60 // 60 seconds
         TemplateExpireTime = 60
-        EndpointExpireTime = 60
+        RegionListExpireTime = 60
     } else {
         HelpInfoListExpireTime = math.MaxInt64 // never
         TemplateExpireTime = math.MaxInt64
-        EndpointExpireTime = math.MaxInt64
+        RegionListExpireTime = math.MaxInt64
     }
 }
