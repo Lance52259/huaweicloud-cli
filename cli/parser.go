@@ -41,42 +41,28 @@ func parseResponseBody(response *http.Response) ([]byte, error) {
     return bodyByte, nil
 }
 
-func parseEndpoint(endpointByte []byte) ([]meta.ServiceGroupInfo, error) {
-
-    endpointMap := make(map[string]interface{})
-    err := util.ConvertStrToMap(string(endpointByte), &endpointMap)
+func parseRegionList(RegionListByte []byte) ([]string, error){
+    var regionListMap = make(map[string]interface{})
+    var regionList []string
+    err := util.ConvertStrToMap(string(RegionListByte), &regionListMap)
     if err != nil {
         return nil, err
     }
 
-    if endpointGroupSlice, ok := endpointMap["groups"].([]interface{}); ok {
-        var endpointGroup []meta.ServiceGroupInfo
-        groupInfo := meta.ServiceGroupInfo{}
-        for _, item := range endpointGroupSlice {
+    if regionListSlice, ok := regionListMap["regions"].([]interface{}); ok {
+        for _, item := range regionListSlice {
             if itemMap, ok := item.(map[string]interface{}); ok {
-                groupInfo.Region, ok = itemMap["region_id"].(string)
-                if !ok {
+                tempRegion, ret := itemMap["region_id"].(string)
+                if !ret {
                     return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "region_id"))
                 }
-
-                groupInfo.GroupId, ok = itemMap["group_id"].(string)
-                if !ok {
-                    return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "group_id"))
-                }
-
-                groupInfo.Endpoint, ok = itemMap["domain_url"].(string)
-                if !ok {
-                    return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "domain_url"))
-                }
-
-                endpointGroup = append(endpointGroup, groupInfo)
+                regionList = append(regionList, tempRegion)
             }
         }
-
-        return endpointGroup, nil
+        return regionList, nil
     }
 
-    return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "endpoint"))
+    return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, meta.RegionListFile))
 }
 
 // 接口信息保存在serviceApis中
@@ -1152,11 +1138,17 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
         apiDef.Request.Path = basePath
     }
     apiDef.Request.Path += pathKey
+
+    if hostValue, ok := resultMap[TAG_HOST].(string); ok && len(hostValue) != 0 {
+        apiDef.Request.Host = hostValue
+    }
+
     pathItemMap, ok := pathsMap[pathKey].(map[string]interface{})
     if !ok {
         util.CLIDebug(fmt.Sprintf("parse.getParamObject failed:%s not map[string]interface", pathKey))
         return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
     }
+
     // 获取公共参数
     commonParamArr, ok := pathItemMap[TAG_PARAMETERS].([]interface{})
     if (!ok) {
@@ -1165,6 +1157,11 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
     methodValue, err := getOperationObject(resultMap, pathItemMap, apiDef)
     if err != nil {
         return nil, err
+    }
+    // 设置x-apiexplorer-auth
+    apiDef.Request.XApiexplorerAuth = true
+    if xApiexplorerAuth, ok := methodValue[TAG_X_APIEXPLORER_AUTH].(bool); ok {
+        apiDef.Request.XApiexplorerAuth = xApiexplorerAuth
     }
 
     setApiDefinitionDescription(methodValue, apiDef)
@@ -1257,6 +1254,7 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
     if groupId, ok := resultMap[TAG_GROUPID].(string); ok && len(groupId) > 0 {
         apiDef.GroupId = groupId
     }
+
     paramArr, err := getParamObject(resultMap, &apiDef)
     if err != nil {
         return nil, err
@@ -1343,7 +1341,8 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
         return false
     }
     // 校验正则表达式
-    if paramStruct.Pattern != config.NullString {
+    isSpeicalRegexp := strings.Contains(paramStruct.Pattern, "?!") || strings.Contains(paramStruct.Pattern, "?=") || strings.Contains(paramStruct.Pattern, "?<=") || strings.Contains(paramStruct.Pattern, "?<!") || strings.Contains(paramStruct.Pattern, "\\u")
+    if paramStruct.Pattern != config.NullString  && !isSpeicalRegexp {
         regexpStr, err := regexp.Compile(paramStruct.Pattern)
         if err != nil || !regexpStr.MatchString(paramValue) {
             fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_PATTERN_ERROR, config.Language, paramStruct.ParamName, paramStruct.Pattern))

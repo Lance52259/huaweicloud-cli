@@ -44,7 +44,7 @@ func getProductTemplate(service string, operation string, region string) (*meta.
     suffix := getTemplateSuffix(region)
     fileName := meta.GetFullFileName(service, split[0]+suffix+".yaml")
     fileCache, err := meta.GetTemplateCache(fileName, meta.FC_API)
-    if err == nil && !fileCache.IsExpired() {
+    if err == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != config.NullString) {
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
@@ -130,7 +130,7 @@ func isHelpParam(input string) bool {
 }
 
 func isNoValueParam(input string) bool {
-    return isHelpParam(input) || strings.EqualFold(paramDebug, input) || strings.HasPrefix(strings.ToLower(input), yes)
+    return isHelpParam(input) || strings.EqualFold(input, paramDebug) || strings.HasPrefix(strings.ToLower(input), yes) || strings.HasPrefix(strings.ToLower(input), clear)
 }
 
 func isAuthParam(input string) bool {
@@ -473,17 +473,18 @@ func checkRegion(command Command, region string) error {
         }
 
         var isRegionTrue bool
-        serviceEndpoint, err := getEndpointList(command)
-        if err == nil && len(serviceEndpoint.GroupInfo) > 0 {
-            for _, endpoints := range serviceEndpoint.GroupInfo {
-                if region == endpoints.Region {
+        regionList, err := GetApiRegionList(command.service, command.operation)
+        if err == nil && len(regionList.RegionList) > 0 {
+            for _, tempRegion := range regionList.RegionList {
+                if region == tempRegion {
                     isRegionTrue = true
                     break
                 }
             }
         } else {
-            return fmt.Errorf(util.GetMessage(util.MSG_ENDPOINT_FAILED_ERROR, config.Language))
+            return fmt.Errorf(util.GetMessage(util.MSG_GET_API_REGION_LIST_ERROR, config.Language))
         }
+
         if (isNormalGlobalService(command.service) || isSpecialGlobalService(command.service)) && region == meta.GlobalRegion {
             isRegionTrue = true
         }
@@ -493,21 +494,6 @@ func checkRegion(command Command, region string) error {
         }
     }
     return nil
-}
-
-// 获取endpoint信息
-func getEndpointList(command Command) (serviceEndpoint *meta.ServiceEndpointInfo, err error) {
-    serviceEndpointFile, err := meta.GetEndpointCache(command.service)
-    if err == nil && !serviceEndpointFile.IsExpired() {
-        if serviceEndpointInfo, ok := serviceEndpointFile.Data.(*meta.ServiceEndpointInfo); ok {
-            serviceEndpoint = serviceEndpointInfo
-        } else {
-            serviceEndpoint, err = GetServiceEndpoint(command.service)
-        }
-    } else {
-        serviceEndpoint, err = GetServiceEndpoint(command.service)
-    }
-    return
 }
 
 func getRegionForYaml(commandStr []string, service string) string {
@@ -914,10 +900,24 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
     } else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
         templateBody[TAG_BODY] = transformMap(bodyMap)
     } else if bodyMap, ok := apiDefinition.Request.Body.([]interface{}); ok {
-        templateBody[TAG_BODY] = bodyMap
+        templateBody[TAG_BODY] = setArray(bodyMap)
     }
 
     return templateBody, err
+}
+
+func setArray(bodyMap []interface{}) interface{} {
+    res := make([]interface{}, 0)
+    for _, val := range bodyMap {
+        if valMap, ok := val.(map[interface{}]interface{}); ok {
+            res = append(res, transformMap(valMap))
+        }
+    }
+    if len(res) == 0 {
+        return bodyMap
+    } else {
+        return res
+    }
 }
 
 // 将参数中数组的索引转为模板中的N
@@ -1189,18 +1189,20 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
         // normal item
         if !util.IsDigits(keys[i]) {
             upItem = item
-            item = item.(map[string]interface{})[keys[i]]
-            if item == nil {
-                // 如果是自定义名字的对象 先通过空字符串获取到对象
-                newItem := upItem.(map[string]interface{})[""]
-                item = util.DeepCopyObjItems(newItem)
-                if (item == nil) {
-                    return fmt.Errorf(util.GetMessage1(util.MSG_GETOBJ_BY_META_FAILED_ERROR, config.Language, strings.TrimSuffix(objName, config.Separator)))
+             if val, ok := item.(map[string]interface{}); ok {
+                item = val[keys[i]]
+                if item == nil {
+                    // 如果是自定义名字的对象 先通过空字符串获取到对象
+                    newItem := upItem.(map[string]interface{})[""]
+                    item = util.DeepCopyObjItems(newItem)
+                    if (item == nil) {
+                        return fmt.Errorf(util.GetMessage1(util.MSG_GETOBJ_BY_META_FAILED_ERROR, config.Language, strings.TrimSuffix(objName, config.Separator)))
+                    }
+                    // 然后将对应的 自定义名字设置上
+                    upItem.(map[string]interface{})[keys[i]] = item
                 }
-                // 然后将对应的 自定义名字设置上
-                upItem.(map[string]interface{})[keys[i]] = item
+                continue
             }
-            continue
         }
         index, err = handleArrayWhenSetParam(&item, &upItem, keys, i)
         if (err != nil) {
@@ -1434,9 +1436,11 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         request.Header.Add(itemKey, itemValue)
     })
 
-    err = getCredential(request, preRequest.AuthMode)
-    if err != nil {
-        return nil, err
+    if preRequest.XApiexplorerAuth {
+        err = getCredential(request, preRequest.AuthMode)
+        if err != nil {
+            return nil, err
+        }
     }
 
     response, err := sendRequest(request)
