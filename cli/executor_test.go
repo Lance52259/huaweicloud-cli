@@ -838,13 +838,6 @@ func TestGetRegionForYaml(t *testing.T) {
     assert.Equal(t, "", region)
 }
 
-func TestGetEndpointList(t *testing.T) {
-    var command Command
-    command.service = "ecs"
-    _, err := getEndpointList(command)
-    assert.Nil(t, err)
-}
-
 func TestCheckRegion(t *testing.T) {
     var command Command
     command.service = "ecs"
@@ -968,9 +961,9 @@ func TestGetProductTemplate(t *testing.T) {
         api = operation
         break
     }
-    serviceEndpoint, err := GetServiceEndpoint(services[0])
+    regionList, err := GetApiRegionList(services[0], api)
     assert.Nil(t, err)
-    region := serviceEndpoint.GroupInfo[0].Region
+    region := regionList.RegionList[0]
 
     contain, err := getProductTemplate(services[0], api, region)
     assert.Nil(t, err)

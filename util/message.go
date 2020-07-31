@@ -55,8 +55,6 @@ const (
     MSG_CONFIG_TOKEN_DISABLED_ERROR                          = "CONFIG_TOKEN_DISABLED_ERROR"
     MSG_CONFIG_TOKEN_MUST_ERROR                              = "CONFIG_TOKEN_MUST_ERROR"
     MSG_DEBUG_USAGE_TIP                                      = "DEBUG_USAGE_TIP"
-    MSG_ENDPOINT_FAILED_ERROR                                = "ENDPOINT_FAILED_ERROR"
-    MSG_ENDPOINT_REMOTE_FAILED_ERROR                         = "ENDPOINT_REMOTE_FAILED_ERROR"
     MSG_GETOBJ_BY_META_FAILED_ERROR                          = "GETOBJ_BY_META_FAILED_ERROR"
     MSG_HELP_USAGE_TIP                                       = "HELP_USAGE_TIP"
     MSG_HISTORY_USAGE_TIP                                    = "HISTORY_USAGE_TIP"
@@ -166,6 +164,7 @@ const (
     MSG_JSONINPUT_FILE_PARSE_ERROR                           = "JSONINPUT_FILE_PARSE_ERROR"
     MSG_PARAMETER_POSITION_CONFIRM_TIP                       = "PARAMETER_POSITION_CONFIRM_TIP"
     MSG_JSONINPUT_INVOKE_TIP                                 = "JSONINPUT_INVOKE_TIP"
+    MSG_GET_API_REGION_LIST_ERROR                            = "GET_API_REGION_LIST_ERROR"
 )
 
 func init() {
@@ -386,6 +385,8 @@ func metaInit() {
     dict[MSG_CACHE_CLEAR_SUCCESS+LANG_EN_SUFFIX] = "Cache cleared successfully."
     dict[MSG_GETOBJ_BY_META_FAILED_ERROR+LANG_CN_SUFFIX] = "通过元数据文件body获取对象%s失败"
     dict[MSG_GETOBJ_BY_META_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to get object %s by the metadata file body"
+    dict[MSG_GET_API_REGION_LIST_ERROR+LANG_CN_SUFFIX] = "获取接口region列表失败"
+    dict[MSG_GET_API_REGION_LIST_ERROR+LANG_EN_SUFFIX] = "Failed to get interface region list"
 }
 
 func usageInit() {
@@ -516,10 +517,6 @@ func apiexplorerInit() {
     dict[MSG_INPUT_VALID_REGION_TIP+LANG_EN_SUFFIX] = "Please enter region."
     dict[MSG_INPUT_VALID_REGION_FAILED+LANG_CN_SUFFIX] = "输入的region: %s 有误"
     dict[MSG_INPUT_VALID_REGION_FAILED+LANG_EN_SUFFIX] = "Enter region: %s error."
-    dict[MSG_ENDPOINT_FAILED_ERROR+LANG_CN_SUFFIX] = "获取endpoint失败"
-    dict[MSG_ENDPOINT_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to obtain the endpoint."
-    dict[MSG_ENDPOINT_REMOTE_FAILED_ERROR+LANG_CN_SUFFIX] = "获取endpoint失败，尝试使用本地endpoint缓存"
-    dict[MSG_ENDPOINT_REMOTE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to obtain the endpoint. Use a local endpoint for caching."
 }
 func GetMessage1(msgCode string, lang string, str string) (message string) {
     message = dict[msgCode+MSG_CODE_LINK+lang]
