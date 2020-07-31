@@ -440,7 +440,7 @@ func otherInit() {
     dict[MSG_ONLINE_HELP_TIP+LANG_CN_SUFFIX] = "访问%s获取更多信息"
     dict[MSG_ONLINE_HELP_TIP+LANG_EN_SUFFIX] = "For more help information, see %s."
     dict[MSG_SERVICE_NO_ERROR+LANG_CN_SUFFIX] = "请输入service"
-    dict[MSG_SERVICE_NO_ERROR+LANG_EN_SUFFIX] = "Enter a service."
+    dict[MSG_SERVICE_NO_ERROR+LANG_EN_SUFFIX] = "Enter a service name."
 
     dict[MSG_OPERATION_INVALID_NOTIP_ERROR+LANG_CN_SUFFIX] = "不支持的operation: %s"
     dict[MSG_OPERATION_INVALID_NOTIP_ERROR+LANG_EN_SUFFIX] = "Unsupported operation: %s"

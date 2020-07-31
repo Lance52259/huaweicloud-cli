@@ -454,37 +454,37 @@ func isParamRequired(paramRequiredArr []interface{}, key string) bool {
 }
 
 func setParamUsage(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-    if usage, ok := nextParam["description"].(string); ok {
+    if usage, ok := nextParam[TAG_DESCRIPTION].(string); ok {
         paramTmp.Usage = usage
     }
 }
 
 func setParamItemRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-    if minItems, ok := nextParam["minItems"].(float64); ok {
+    if minItems, ok := nextParam[minItems].(float64); ok {
         paramTmp.MinItems = minItems
     }
-    if maxItems, ok := nextParam["maxItems"].(float64); ok {
+    if maxItems, ok := nextParam[maxItems].(float64); ok {
         paramTmp.MaxItems = maxItems
     }
 }
 
 func setParamLengthRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-    if minLength, ok := nextParam["minLength"].(float64); ok {
+    if minLength, ok := nextParam[minLength].(float64); ok {
         paramTmp.MinLength = minLength
     }
-    if maxLength, ok := nextParam["maxLength"].(float64); ok {
+    if maxLength, ok := nextParam[maxLength].(float64); ok {
         paramTmp.MaxLength = maxLength
     }
-    if patterm, ok := nextParam["pattern"].(string); ok {
-        paramTmp.Pattern = patterm
+    if pattern, ok := nextParam[pattern].(string); ok {
+        paramTmp.Pattern = pattern
     }
 }
 
 func setParamNumRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-    if minNum, ok := nextParam["minimum"].(float64); ok {
+    if minNum, ok := nextParam[minimum].(float64); ok {
         paramTmp.Minimum = minNum
     }
-    if maxNum, ok := nextParam["maximum"].(float64); ok {
+    if maxNum, ok := nextParam[maximum].(float64); ok {
         paramTmp.Maximum = maxNum
     }
 }
