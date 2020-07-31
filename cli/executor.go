@@ -44,7 +44,7 @@ func getProductTemplate(service string, operation string, region string) (*meta.
     suffix := getTemplateSuffix(region)
     fileName := meta.GetFullFileName(service, split[0]+suffix+".yaml")
     fileCache, err := meta.GetTemplateCache(fileName, meta.FC_API)
-    if err == nil && !fileCache.IsExpired() {
+    if err == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != config.NullString) {
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 

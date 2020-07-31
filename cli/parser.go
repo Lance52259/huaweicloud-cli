@@ -62,7 +62,7 @@ func parseRegionList(RegionListByte []byte) ([]string, error){
         return regionList, nil
     }
 
-    return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "regionList"))
+    return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, meta.RegionListFile))
 }
 
 // 接口信息保存在serviceApis中

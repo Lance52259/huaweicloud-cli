@@ -76,8 +76,6 @@ func removeRegionList(apiPath string) error {
     }
 
     for _, regionFile := range regionListPath {
-        fmt.Println(regionFile.Name())
-        fmt.Println(RegionListFile)
         if !regionFile.IsDir() && strings.Contains(regionFile.Name(), RegionListFile) {
             _ = os.Remove(regionFilePath + regionFile.Name())
         }
@@ -118,6 +116,7 @@ func removeTemplate() {
             if apiFile.IsDir() && apiFile.Name() == RegionList {
                 err = removeRegionList(apiPath)
                 if err != nil {
+                    util.CLIDebug(fmt.Sprintf("meta.removeRegionList failed:%v", err))
                     continue
                 }
             }
