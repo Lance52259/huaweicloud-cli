@@ -477,27 +477,27 @@ func checkRegion(command Command, region string) error {
         if region == config.NullString {
             return fmt.Errorf(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP, config.Language))
         }
+    }
 
-        var isRegionTrue bool
-        regionList, err := GetApiRegionList(command.service, command.operation)
-        if err == nil && len(regionList.RegionList) > 0 {
-            for _, tempRegion := range regionList.RegionList {
-                if region == tempRegion {
-                    isRegionTrue = true
-                    break
-                }
+    var isRegionTrue bool
+    regionList, err := GetApiRegionList(command.service, command.operation)
+    if err == nil && len(regionList.RegionList) > 0 {
+        for _, tempRegion := range regionList.RegionList {
+            if region == tempRegion {
+                isRegionTrue = true
+                break
             }
-        } else {
-            return fmt.Errorf(util.GetMessage(util.MSG_GET_API_REGION_LIST_ERROR, config.Language))
         }
+    } else {
+        return fmt.Errorf(util.GetMessage(util.MSG_GET_API_REGION_LIST_ERROR, config.Language))
+    }
 
-        if (isNormalGlobalService(command.service) || isSpecialGlobalService(command.service)) && region == meta.GlobalRegion {
-            isRegionTrue = true
-        }
+    if (isNormalGlobalService(command.service) || isSpecialGlobalService(command.service)) && region == meta.GlobalRegion {
+        isRegionTrue = true
+    }
 
-        if !isRegionTrue {
-            return fmt.Errorf(util.GetMessage1(util.MSG_INPUT_VALID_REGION_FAILED, config.Language, region))
-        }
+    if !isRegionTrue {
+        return fmt.Errorf(util.GetMessage1(util.MSG_INPUT_VALID_REGION_FAILED, config.Language, region))
     }
     return nil
 }
@@ -1638,22 +1638,9 @@ func hasDuplicateParam(inputParams []string) error {
     for index := 0; index < len(inputParams)-1; index++ {
         paramKeyCur, _ := getParamDetail(inputParams[index])
         paramKeyPost, _ := getParamDetail(inputParams[index+1])
-        if paramKeyCur == paramKeyPost {
+        if paramKeyCur != config.NullString && paramKeyCur == paramKeyPost {
             return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur))
         }
-    }
-
-    return nil
-}
-
-func checkInputParams(inputParams []string) error {
-
-    if len(inputParams) == 0 {
-        return nil
-    }
-
-    if err := hasDuplicateParam(inputParams); err != nil {
-        return err
     }
 
     return nil
@@ -1766,6 +1753,14 @@ func processServiceCommand(serviceCmd []string) {
     }
 
     if command.isHelp {
+        // 上报用户查询信息
+        profile, err := config.GetProfile(config.NullString)
+        if err == nil {
+            config.CurrentProfile = profile
+            reportInfo := ConstructReportInfo(serviceCmd)
+            SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
+        }
+
         command.help()
         return
     }
@@ -1773,10 +1768,19 @@ func processServiceCommand(serviceCmd []string) {
     inputParams := getCommandParams(serviceCmd)
 
     if err := checkParamsFormat(inputParams); err != nil {
+        fmt.Println(err)
         return
     }
 
     if err := checkRequiredParam(inputParams); err != nil {
+        // 上报用户查询信息
+        profile, getProfileErr := config.GetProfile(config.NullString)
+        if getProfileErr == nil {
+            config.CurrentProfile = profile
+            reportInfo := ConstructReportInfo(serviceCmd)
+            SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
+        }
+
         fmt.Println(err)
         command.help()
         return
@@ -1793,8 +1797,7 @@ func processServiceCommand(serviceCmd []string) {
 
     // construct report info
     reportInfo := ConstructReportInfo(serviceCmd)
-    url := config.ApiExplorerDomain + reportInfoPath
-    SendReportInfoRequest(reportInfo, url)
+    SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
 
     command.execute(cliContext)
 }
@@ -1824,7 +1827,8 @@ func ProcessCommand(inputCmd []string) {
     inputParams := getCommandParams(command)
 
     // 校验参数是否重复
-    err := checkInputParams(inputParams)
+    err := hasDuplicateParam(inputParams)
+
     if err != nil {
         fmt.Println(err)
         return

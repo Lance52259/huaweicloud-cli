@@ -16,7 +16,6 @@ const (
     projectMan            = "ProjectMan"
     currentUserInfo       = "currentUserInfo"
     keystoneValidateToken = "KeystoneValidateToken"
-    reportInfoPath        = "/v1/apis/actions"
 
     domain = "domain"
     id     = "id"
@@ -71,8 +70,8 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
     response, err := sendRequest(request)
 
     if err != nil {
-        if url == config.ApiExplorerDomain+reportInfoPath {
-            url = config.ApiExplorerBackup + reportInfoPath
+        if url == config.ReportInfoUrl {
+            url = config.ReportInfoUrlBack
             SendReportInfoRequest(reportInfo, url)
         }
         util.CLIDebug("cli.SendReportInfoRequest sendRequest error:" + err.Error())
@@ -80,11 +79,13 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
     }
 
     if !isSuccess(response.StatusCode) {
-        if url == config.ApiExplorerDomain+reportInfoPath {
-            url = config.ApiExplorerBackup + reportInfoPath
+        if url == config.ReportInfoUrl {
+            url = config.ReportInfoUrlBack
             SendReportInfoRequest(reportInfo, url)
             util.CLIDebug(fmt.Sprintf("cli.SendReportInfoRequest response StatusCode is failed: %v", response.StatusCode))
         }
+    } else {
+        util.CLIDebug(fmt.Sprintf("cli.SendReportInfoRequest response StatusCode is success: %v", response.StatusCode))
     }
 }
 
@@ -123,7 +124,12 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
     }
     regionId := regionList.RegionList[0]
 
-    definition, err := getProductTemplate(projectMan, currentUserInfo, regionId)
+    flag, operation := isOperationValid(projectMan, currentUserInfo)
+    if !flag {
+        return
+    }
+
+    definition, err := getProductTemplate(projectMan, operation, regionId)
     if err != nil {
         util.CLIDebug(fmt.Sprintf("cli.GetUserIdByAk restInvoke failed:%v", err))
         return
@@ -149,15 +155,25 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
 }
 
 func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
-    if regionId == config.NullString {
-        regionList, err := GetApiRegionList(IAM_SERVER, keystoneValidateToken)
-        if err != nil || len(regionList.RegionList) < 1 {
-            return
+
+    if strings.EqualFold(meta.EnvType, "beta") {
+        regionId = "cn-north-7"
+    } else {
+        if regionId == config.NullString {
+            regionList, err := GetApiRegionList(IAM_SERVER, keystoneValidateToken)
+            if err != nil || len(regionList.RegionList) < 1 {
+                return
+            }
+            regionId = regionList.RegionList[0]
         }
-        regionId = regionList.RegionList[0]
     }
 
-    definition, err := getProductTemplate(IAM_SERVER, keystoneValidateToken, regionId)
+    flag, operation := isOperationValid(IAM_SERVER, keystoneValidateToken)
+    if !flag {
+        return
+    }
+    definition, err := getProductTemplate(IAM_SERVER, operation, regionId)
+
     if err != nil {
         util.CLIDebug(fmt.Sprintf("cli.GetUserIdByAk getProductTemplate failed:%v", err))
         return
