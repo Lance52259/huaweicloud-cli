@@ -19,8 +19,7 @@ type Profile struct {
     ProjectId       string        `json:"projectId"`
     DomainId        string        `json:"domainId"`
     //  abandoned field
-    OutputFormat    string        `json:"output"`
-
+    OutputFormat string `json:"output"`
 
     config *Configuration /* all profile set */
 }

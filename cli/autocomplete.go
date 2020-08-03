@@ -198,7 +198,7 @@ func getServiceParam(args []string, Parameter []string) ([]string, error) {
         }
         // operation does`nt support en, try get cn again
         config.Language = config.LANG_CN
-        if command.definition, err = getProductTemplate(serviceName, operation, region); nil != err {
+        if command.definition, err = getProductTemplate(serviceName, operation, region); err != nil {
             return nil, err
         }
     }

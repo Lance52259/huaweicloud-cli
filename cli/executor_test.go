@@ -19,7 +19,7 @@ func TestPreProcessCommand(t *testing.T) {
 
     inputCommandStr2 := []string{"hcloud", "--debug", "--region=XXX", "--output=XXX", "ecs", "ShowServer", "--server_id=XXXX"}
     commandStr2 := preProcessCommand(inputCommandStr2)
-    assert.Equal(t, []string{"hcloud", "ecs", "ShowServer",  "--output=XXX", "--debug","--region=XXX", "--server_id=XXXX"}, commandStr2)
+    assert.Equal(t, []string{"hcloud", "ecs", "ShowServer", "--output=XXX", "--debug", "--region=XXX", "--server_id=XXXX"}, commandStr2)
 
     inputCommandStr3 := []string{"hcloud", "--debug", "--region=XXX", "--project-id=XXX"}
     commandStr3 := preProcessCommand(inputCommandStr3)
@@ -100,32 +100,32 @@ func TestGetCommandParams(t *testing.T) {
 func TestCheckServiceCommand(t *testing.T) {
     InnerRequestFlag = true
     serviceCmd := []string{"hcloud", "--profile"}
-    err := checkServiceAndOperation(serviceCmd)
-    assert.NotNil(t, err)
+    flag := checkServiceAndOperation(serviceCmd)
+    assert.Equal(t, false, flag)
 
     serviceCmd = []string{"hcloud", "asdf"}
-    err = checkServiceAndOperation(serviceCmd)
-    assert.NotNil(t, err)
+    flag = checkServiceAndOperation(serviceCmd)
+    assert.Equal(t, false, flag)
 
     serviceCmd = []string{"hcloud", "ecs"}
-    err = checkServiceAndOperation(serviceCmd)
-    assert.NotNil(t, err)
+    flag = checkServiceAndOperation(serviceCmd)
+    assert.Equal(t, false, flag)
 
     serviceCmd = []string{"hcloud", "ecs", "--help"}
-    err = checkServiceAndOperation(serviceCmd)
-    assert.Nil(t, err)
+    flag = checkServiceAndOperation(serviceCmd)
+    assert.Equal(t, false, flag)
 
     serviceCmd = []string{"hcloud", "ecs", "BindServerVirtualIp"}
-    err = checkServiceAndOperation(serviceCmd)
-    assert.NotNil(t, err)
+    flag = checkServiceAndOperation(serviceCmd)
+    assert.Equal(t, false, flag)
 
     serviceCmd = []string{"hcloud", "ecs", "CreateServers"}
-    err = checkServiceAndOperation(serviceCmd)
-    assert.Nil(t, err)
+    flag = checkServiceAndOperation(serviceCmd)
+    assert.Equal(t, true, flag)
 
     serviceCmd = []string{"hcloud", "ecs", "--output=json"}
-    err = checkServiceAndOperation(serviceCmd)
-    assert.NotNil(t, err)
+    flag = checkServiceAndOperation(serviceCmd)
+    assert.Equal(t, false, flag)
 }
 
 func TestConstructCommand(t *testing.T) {
@@ -626,7 +626,7 @@ func TestCheckInputParams(t *testing.T) {
     assert.Nil(t, err)
 
     err = checkInputParams([]string{"--region"})
-    assert.NotNil(t, err)
+    assert.Nil(t, err)
 
     err = checkInputParams([]string{"--region=cn-north-1", "--region=cn-north-1"})
     assert.NotNil(t, err)

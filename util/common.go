@@ -273,7 +273,7 @@ func ReadFileWithLock(filename string) ([]byte, error) {
         panic(err)
     }
     defer func() {
-        if err := ReleaseFileLock(fd); nil != err {
+        if err := ReleaseFileLock(fd); err != nil {
             fmt.Println("release file lock failed,err is ", err)
         }
     }()
@@ -299,7 +299,7 @@ func WriteFileWithLock(filename string, data []byte) error {
         panic(err)
     }
     defer func() {
-        if err := ReleaseFileLock(fd); nil != err {
+        if err := ReleaseFileLock(fd); err != nil {
             fmt.Println("release file lock failed,err is ", err)
         }
     }()
