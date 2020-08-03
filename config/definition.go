@@ -76,6 +76,8 @@ var (
     ApiListUrl           = ApiExplorerDomain + "/v2/apis"
     RegionListUrl        = ApiExplorerDomain + "/v4/regions"
     ApiUrl               = ApiExplorerDomain + "/v3/apis/detail"
+    ReportInfoUrl        = ApiExplorerDomain + "/v1/apis/actions"
+    ReportInfoUrlBack    = ApiExplorerBackup + "/v1/apis/actions"
     DevStarDomain        = "https://self.wlcb1api.inhuawei.com"
     DevStarUrl           = DevStarDomain + "/DevStarServer"
     TemplateUrl          = DevStarDomain + "/template"
