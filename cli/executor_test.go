@@ -621,20 +621,6 @@ func TestProcessSingleSystemCommand(t *testing.T) {
     processSingleSystemCommand(cmd)
 }
 
-func TestCheckInputParams(t *testing.T) {
-    err := checkInputParams(nil)
-    assert.Nil(t, err)
-
-    err = checkInputParams([]string{"--region"})
-    assert.Nil(t, err)
-
-    err = checkInputParams([]string{"--region=cn-north-1", "--region=cn-north-1"})
-    assert.NotNil(t, err)
-
-    err = checkInputParams([]string{"--region=cn-north-1"})
-    assert.Nil(t, err)
-}
-
 func TestCheckConfigureInput(t *testing.T) {
     cmd := []string{"hcloud", "configure"}
     result := checkConfigureInput(cmd)

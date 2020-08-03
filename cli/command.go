@@ -140,17 +140,6 @@ func (c *Command) help() {
             fmt.Println(err)
         }
     } else {
-
-        // 上报用户查询信息
-        profile, err := config.GetProfile(config.NullString)
-        if err == nil {
-            serviceCmd := []string{Hcloud, service, operation, paramHelp}
-            config.CurrentProfile = profile
-            reportInfo := ConstructReportInfo(serviceCmd)
-            url := config.ApiExplorerDomain + reportInfoPath
-            SendReportInfoRequest(reportInfo, url)
-        }
-
         // operation help
         config.ShowCliInfo()
         printServiceInfo(service)

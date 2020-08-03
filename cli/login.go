@@ -125,7 +125,11 @@ func getUserAuthParam(input []string, ctx *Context) error {
 
     var command Command
     command.service = IAM_SERVER
-    command.definition, err = getProductTemplate(command.service, GET_TOKEN_API_NAME, region)
+    flag, operation := isOperationValid(IAM_SERVER, GET_TOKEN_API_NAME)
+    if !flag {
+        return fmt.Errorf("iam operation KeystoneCreateUserTokenByPassword is not found")
+    }
+    command.definition, err = getProductTemplate(command.service, operation, region)
     if err != nil {
         return err
     }

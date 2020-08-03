@@ -543,7 +543,7 @@ func GetApiRegionList(service, operation string) (*meta.ApiRegionList, error) {
     }
 
     suffix := getTemplateSuffix("regionlist")
-    fileName := meta.GetServicePath(service) + string(os.PathSeparator) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + ".json"
+    fileName := meta.GetServicePath(service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + ".json"
     fileCache, err := meta.GetTemplateCache(fileName, meta.FC_REGION)
     if err == nil && !fileCache.IsExpired() {
         return fileCache.Data.(*meta.ApiRegionList), nil
