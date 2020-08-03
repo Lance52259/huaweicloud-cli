@@ -41,42 +41,28 @@ func parseResponseBody(response *http.Response) ([]byte, error) {
     return bodyByte, nil
 }
 
-func parseEndpoint(endpointByte []byte) ([]meta.ServiceGroupInfo, error) {
-
-    endpointMap := make(map[string]interface{})
-    err := util.ConvertStrToMap(string(endpointByte), &endpointMap)
+func parseRegionList(RegionListByte []byte) ([]string, error) {
+    var regionListMap = make(map[string]interface{})
+    var regionList []string
+    err := util.ConvertStrToMap(string(RegionListByte), &regionListMap)
     if err != nil {
         return nil, err
     }
 
-    if endpointGroupSlice, ok := endpointMap["groups"].([]interface{}); ok {
-        var endpointGroup []meta.ServiceGroupInfo
-        groupInfo := meta.ServiceGroupInfo{}
-        for _, item := range endpointGroupSlice {
+    if regionListSlice, ok := regionListMap["regions"].([]interface{}); ok {
+        for _, item := range regionListSlice {
             if itemMap, ok := item.(map[string]interface{}); ok {
-                groupInfo.Region, ok = itemMap["region_id"].(string)
-                if !ok {
+                tempRegion, ret := itemMap["region_id"].(string)
+                if !ret {
                     return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "region_id"))
                 }
-
-                groupInfo.GroupId, ok = itemMap["group_id"].(string)
-                if !ok {
-                    return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "group_id"))
-                }
-
-                groupInfo.Endpoint, ok = itemMap["domain_url"].(string)
-                if !ok {
-                    return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "domain_url"))
-                }
-
-                endpointGroup = append(endpointGroup, groupInfo)
+                regionList = append(regionList, tempRegion)
             }
         }
-
-        return endpointGroup, nil
+        return regionList, nil
     }
 
-    return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "endpoint"))
+    return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, meta.RegionListFile))
 }
 
 // 接口信息保存在serviceApis中
@@ -186,7 +172,7 @@ func getOperationsFromRemote(service string) (map[string][]string, error) {
     // one page 100 api info, one request one page
     for {
         url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&is_cli_used=true&offset=" + fmt.Sprintf("%v", offset) + "&limit=100"
-        request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
+        request, err := http.NewRequest(METHOD_GET, url, bytes.NewBuffer([]byte("")))
         if err != nil {
             return nil, err
         }
@@ -300,7 +286,7 @@ func replaceParamReference(paramMap map[string]interface{}) {
         return
     }
 
-    if schemaMap, ok := paramMap[TAG_SCHEMA].(map[string]interface{}); ok && pos == "body" {
+    if schemaMap, ok := paramMap[TAG_SCHEMA].(map[string]interface{}); ok && pos == TAG_BODY {
         replaceReference(schemaMap)
     }
 
@@ -359,7 +345,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
     }
 
     // 此接口处理非body param
-    if pos == "body" {
+    if pos == TAG_BODY {
         return nil
     }
 
@@ -468,37 +454,37 @@ func isParamRequired(paramRequiredArr []interface{}, key string) bool {
 }
 
 func setParamUsage(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-    if usage, ok := nextParam["description"].(string); ok {
+    if usage, ok := nextParam[TAG_DESCRIPTION].(string); ok {
         paramTmp.Usage = usage
     }
 }
 
 func setParamItemRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-    if minItems, ok := nextParam["minItems"].(float64); ok {
+    if minItems, ok := nextParam[minItems].(float64); ok {
         paramTmp.MinItems = minItems
     }
-    if maxItems, ok := nextParam["maxItems"].(float64); ok {
+    if maxItems, ok := nextParam[maxItems].(float64); ok {
         paramTmp.MaxItems = maxItems
     }
 }
 
 func setParamLengthRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-    if minLength, ok := nextParam["minLength"].(float64); ok {
+    if minLength, ok := nextParam[minLength].(float64); ok {
         paramTmp.MinLength = minLength
     }
-    if maxLength, ok := nextParam["maxLength"].(float64); ok {
+    if maxLength, ok := nextParam[maxLength].(float64); ok {
         paramTmp.MaxLength = maxLength
     }
-    if patterm, ok := nextParam["pattern"].(string); ok {
-       paramTmp.Pattern = patterm
+    if pattern, ok := nextParam[pattern].(string); ok {
+        paramTmp.Pattern = pattern
     }
 }
 
 func setParamNumRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-    if minNum, ok := nextParam["minimum"].(float64); ok {
+    if minNum, ok := nextParam[minimum].(float64); ok {
         paramTmp.Minimum = minNum
     }
-    if maxNum, ok := nextParam["maximum"].(float64); ok {
+    if maxNum, ok := nextParam[maximum].(float64); ok {
         paramTmp.Maximum = maxNum
     }
 }
@@ -625,7 +611,7 @@ func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, k
         valueArr[0] = tmpValue
         for key := range properMap {
             tmpValue[key], err = setSingleParam(paramMap, properMap, key, inParam, outParamArr)
-            if nil != err {
+            if err != nil {
                 return nil, err
             }
         }
@@ -634,7 +620,7 @@ func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, k
         value = valueArr
         for key := range properMap {
             valueArr[key], err = setSingleParam(paramMap, properMap, key, inParam, outParamArr)
-            if nil != err {
+            if err != nil {
                 return nil, err
             }
         }
@@ -814,7 +800,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
         }
     }
 
-    if name, ok := paramMap[TAG_NAME].(string); ok && "" == inParam.ParamName {
+    if name, ok := paramMap[TAG_NAME].(string); ok && inParam.ParamName == config.NullString {
         inParam.ParamName = name
     }
     if isHasNextParam {
@@ -1152,11 +1138,17 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
         apiDef.Request.Path = basePath
     }
     apiDef.Request.Path += pathKey
+
+    if hostValue, ok := resultMap[TAG_HOST].(string); ok && len(hostValue) != 0 {
+        apiDef.Request.Host = hostValue
+    }
+
     pathItemMap, ok := pathsMap[pathKey].(map[string]interface{})
     if !ok {
         util.CLIDebug(fmt.Sprintf("parse.getParamObject failed:%s not map[string]interface", pathKey))
         return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
     }
+
     // 获取公共参数
     commonParamArr, ok := pathItemMap[TAG_PARAMETERS].([]interface{})
     if (!ok) {
@@ -1165,6 +1157,11 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
     methodValue, err := getOperationObject(resultMap, pathItemMap, apiDef)
     if err != nil {
         return nil, err
+    }
+    // 设置x-apiexplorer-auth
+    apiDef.Request.XApiexplorerAuth = true
+    if xApiexplorerAuth, ok := methodValue[TAG_X_APIEXPLORER_AUTH].(bool); ok {
+        apiDef.Request.XApiexplorerAuth = xApiexplorerAuth
     }
 
     setApiDefinitionDescription(methodValue, apiDef)
@@ -1257,6 +1254,7 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
     if groupId, ok := resultMap[TAG_GROUPID].(string); ok && len(groupId) > 0 {
         apiDef.GroupId = groupId
     }
+
     paramArr, err := getParamObject(resultMap, &apiDef)
     if err != nil {
         return nil, err
@@ -1343,7 +1341,8 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
         return false
     }
     // 校验正则表达式
-    if paramStruct.Pattern != config.NullString {
+    isSpeicalRegexp := strings.Contains(paramStruct.Pattern, "?!") || strings.Contains(paramStruct.Pattern, "?=") || strings.Contains(paramStruct.Pattern, "?<=") || strings.Contains(paramStruct.Pattern, "?<!") || strings.Contains(paramStruct.Pattern, "\\u")
+    if paramStruct.Pattern != config.NullString && !isSpeicalRegexp {
         regexpStr, err := regexp.Compile(paramStruct.Pattern)
         if err != nil || !regexpStr.MatchString(paramValue) {
             fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_PATTERN_ERROR, config.Language, paramStruct.ParamName, paramStruct.Pattern))

@@ -112,38 +112,17 @@ func TestGetRegion(t *testing.T) {
     assert.Equal(t, "br-iaas-odin1", region)
 }
 
+func TestSetProfileFromConfig(t *testing.T) {
+    var ctx Context
+    err := setProfileFromConfig(&ctx)
+    assert.NotNil(t, err)
+}
+
 func TestGetValueFromOptions(t *testing.T) {
     options := []string{"--region=xxx", "--output=json"}
     key := "output"
     value := getValueFromOptions(key, options)
     assert.Equal(t, "json", value)
-}
-
-func TestGetEndpoint(t *testing.T) {
-    InnerRequestFlag = true
-    meta.SetDefaultPath()
-    meta.SetMetaExpireTime()
-    service := "ecs"
-    region := "cn-north-1"
-    _, err := GetEndPoint(service, region, "")
-    assert.Nil(t, err)
-}
-
-func TestGetRemoteEndpoint(t *testing.T) {
-    InnerRequestFlag = true
-    endpointInfo, err := getRemoteEndpoint("ECS")
-    assert.Nil(t, err)
-    assert.Equal(t, "ECS", endpointInfo.Service)
-    assert.Equal(t, "br-iaas-odin1", endpointInfo.GroupInfo[0].Region)
-
-}
-
-func TestGetServiceEndpoint(t *testing.T) {
-    InnerRequestFlag = true
-    endpointInfo, err := GetServiceEndpoint("ECS")
-    assert.Nil(t, err)
-    assert.Equal(t, "ECS", endpointInfo.Service)
-    assert.Equal(t, "br-iaas-odin1", endpointInfo.GroupInfo[0].Region)
 }
 
 func TestUseAnonymousParamCheck(t *testing.T) {
@@ -247,4 +226,49 @@ func TestUseAnonymousProfile(t *testing.T) {
     authParam := []string{"--access-key=123", "--secret-key=456"}
     assert.Equal(t, authParam, ctx.authParams)
     assert.Equal(t, true, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
+}
+
+func TestGetApiRegionList(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    services, _, _, err := getAllService()
+    assert.NotNil(t, services)
+    assert.Nil(t, err)
+    operations, _, err := getServiceOperations(services[0])
+    assert.Nil(t, err)
+    var api string
+    for operation := range operations {
+        api = operation
+        break
+    }
+    contain, err := GetApiRegionList(services[0], api)
+    assert.Nil(t, err)
+    assert.NotNil(t, contain)
+}
+
+func TestGetApiRegionListFromRemote(t *testing.T){
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    services, _, _, err := getAllService()
+    assert.NotNil(t, services)
+    assert.Nil(t, err)
+
+    operations, _, err := getServiceOperations(services[0])
+    assert.NotNil(t, operations)
+    assert.Nil(t, err)
+    var serviceApi string
+    for apiName, version := range operations {
+        if len(version) == 0 {
+            serviceApi = apiName
+        } else {
+            serviceApi = apiName + "/" + version[0]
+        }
+        break
+    }
+    apiDef, err := GetApiRegionList(services[0], serviceApi)
+    assert.NotNil(t, apiDef)
+    assert.Nil(t, err)
+
+    helpCmd := []string{Hcloud, services[0], serviceApi, "--help"}
+    processServiceCommand(helpCmd)
 }

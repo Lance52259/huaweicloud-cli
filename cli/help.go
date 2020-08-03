@@ -85,12 +85,12 @@ func SystemHelp(flag bool) {
     optionHelp()
     fmt.Println()
     fmt.Println(util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP, config.Language))
-    fmt.Println(spaceStr + "configure")
-    fmt.Println(spaceStr + "auto-complete")
-    fmt.Println(spaceStr + "update")
-    fmt.Println(spaceStr + "meta")
-    fmt.Println(spaceStr + "version")
-    fmt.Println(spaceStr + "history")
+    fmt.Println(spaceStr + CONFIGURE)
+    fmt.Println(spaceStr + AUTOCOMPLETE)
+    fmt.Println(spaceStr + UPDATE)
+    fmt.Println(spaceStr + META)
+    fmt.Println(spaceStr + VERSION)
+    fmt.Println(spaceStr + HISTORY)
     fmt.Println()
     if flag {
         serviceSupport()
@@ -164,20 +164,27 @@ func AssociationService(service, input string) {
         return
     }
 
-    fmt.Println(util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP, config.Language))
-    fmt.Println()
-
     isValidInput := false
+    helpCmd := &Command{
+        service: service,
+    }
     split := strings.Split(input, REF_SEPARATOR)
     if len(split) > 2 {
         fmt.Println(service, util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
+        helpCmd.help()
         return
     }
 
     for apiName, apiVersions := range operations {
         lowerOperation := strings.ToLower(apiName)
         if strings.Contains(lowerOperation, strings.ToLower(split[0])) {
-            isValidInput = true
+            if !isValidInput {
+                fmt.Println(service, util.GetMessage1(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
+                fmt.Println()
+                fmt.Println(util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP, config.Language))
+                fmt.Println()
+                isValidInput = true
+            }
             if len(apiVersions) <= 1 || !IsMultipleService {
                 fmt.Println(spaceStr + apiName)
                 continue
@@ -197,6 +204,7 @@ func AssociationService(service, input string) {
         fmt.Println(util.GetMessage1(util.MSG_OPERATION_HELP_TIP, config.Language, service))
     } else {
         fmt.Println(service, util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
+        helpCmd.help()
     }
 }
 
@@ -295,7 +303,7 @@ func getServiceOperations(service string) (map[string][]string, bool, error) {
 
 func getServicesFromRemote() ([]string, []string, error) {
     util.CLIDebug(fmt.Sprintf("ServicesUrl=%v", config.ServicesUrl))
-    request, err := http.NewRequest("GET", config.ServicesUrl, bytes.NewBuffer([]byte("")))
+    request, err := http.NewRequest(METHOD_GET, config.ServicesUrl, bytes.NewBuffer([]byte("")))
     if err != nil {
         return nil, nil, err
     }
@@ -370,7 +378,7 @@ func getAllService() ([]string, []string, bool, error) {
 }
 
 func isOpenApiV3(resultMap map[string]interface{}) bool {
-    if version, ok := resultMap["version"].(string); ok && strings.Split(version, ".")[0] == "3" {
+    if version, ok := resultMap[VERSION].(string); ok && strings.Split(version, ".")[0] == "3" {
         return true
     }
 
@@ -412,7 +420,7 @@ func getApiDetailFromRemote(service string, operation []string, region string) (
         url += "&info_version=" + operation[1]
     }
     util.CLIDebug(fmt.Sprintf("ApiUrl=%v", url))
-    request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
+    request, err := http.NewRequest(METHOD_GET, url, bytes.NewBuffer([]byte("")))
     if err != nil {
         return nil, err
     }

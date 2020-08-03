@@ -15,15 +15,15 @@ func TestPreProcessCommand(t *testing.T) {
 
     inputCommandStr1 := []string{"hcloud", "--debug", "--region=XXX", "ecs", "ShowServer", "--server_id=XXXX"}
     commandStr1 := preProcessCommand(inputCommandStr1)
-    assert.Equal(t, []string{"hcloud", "ecs", "ShowServer", "--region=XXX", "--server_id=XXXX"}, commandStr1)
+    assert.Equal(t, []string{"hcloud", "ecs", "ShowServer", "--debug", "--region=XXX", "--server_id=XXXX"}, commandStr1)
 
     inputCommandStr2 := []string{"hcloud", "--debug", "--region=XXX", "--output=XXX", "ecs", "ShowServer", "--server_id=XXXX"}
     commandStr2 := preProcessCommand(inputCommandStr2)
-    assert.Equal(t, []string{"hcloud", "ecs", "ShowServer", "--output=XXX", "--region=XXX", "--server_id=XXXX"}, commandStr2)
+    assert.Equal(t, []string{"hcloud", "ecs", "ShowServer", "--output=XXX", "--debug", "--region=XXX", "--server_id=XXXX"}, commandStr2)
 
     inputCommandStr3 := []string{"hcloud", "--debug", "--region=XXX", "--project-id=XXX"}
     commandStr3 := preProcessCommand(inputCommandStr3)
-    assert.Equal(t, []string{"hcloud", "--region=XXX", "--project-id=XXX"}, commandStr3)
+    assert.Equal(t, []string{"hcloud", "--debug", "--region=XXX", "--project-id=XXX"}, commandStr3)
 }
 
 func TestCheckParamFormat(t *testing.T) {
@@ -100,32 +100,32 @@ func TestGetCommandParams(t *testing.T) {
 func TestCheckServiceCommand(t *testing.T) {
     InnerRequestFlag = true
     serviceCmd := []string{"hcloud", "--profile"}
-    err := checkServiceAndOperation(serviceCmd)
-    assert.NotNil(t, err)
+    flag := checkServiceAndOperation(serviceCmd)
+    assert.Equal(t, false, flag)
 
     serviceCmd = []string{"hcloud", "asdf"}
-    err = checkServiceAndOperation(serviceCmd)
-    assert.NotNil(t, err)
+    flag = checkServiceAndOperation(serviceCmd)
+    assert.Equal(t, false, flag)
 
     serviceCmd = []string{"hcloud", "ecs"}
-    err = checkServiceAndOperation(serviceCmd)
-    assert.NotNil(t, err)
+    flag = checkServiceAndOperation(serviceCmd)
+    assert.Equal(t, false, flag)
 
     serviceCmd = []string{"hcloud", "ecs", "--help"}
-    err = checkServiceAndOperation(serviceCmd)
-    assert.Nil(t, err)
+    flag = checkServiceAndOperation(serviceCmd)
+    assert.Equal(t, false, flag)
 
     serviceCmd = []string{"hcloud", "ecs", "BindServerVirtualIp"}
-    err = checkServiceAndOperation(serviceCmd)
-    assert.NotNil(t, err)
+    flag = checkServiceAndOperation(serviceCmd)
+    assert.Equal(t, false, flag)
 
     serviceCmd = []string{"hcloud", "ecs", "CreateServers"}
-    err = checkServiceAndOperation(serviceCmd)
-    assert.Nil(t, err)
+    flag = checkServiceAndOperation(serviceCmd)
+    assert.Equal(t, true, flag)
 
     serviceCmd = []string{"hcloud", "ecs", "--output=json"}
-    err = checkServiceAndOperation(serviceCmd)
-    assert.NotNil(t, err)
+    flag = checkServiceAndOperation(serviceCmd)
+    assert.Equal(t, false, flag)
 }
 
 func TestConstructCommand(t *testing.T) {
@@ -626,7 +626,7 @@ func TestCheckInputParams(t *testing.T) {
     assert.Nil(t, err)
 
     err = checkInputParams([]string{"--region"})
-    assert.NotNil(t, err)
+    assert.Nil(t, err)
 
     err = checkInputParams([]string{"--region=cn-north-1", "--region=cn-north-1"})
     assert.NotNil(t, err)
@@ -703,12 +703,6 @@ func TestIsSuccess(t *testing.T) {
 
     statusCode = 201
     assert.True(t, isSuccess(statusCode))
-}
-
-func TestSetProfileFromConfig(t *testing.T) {
-    var ctx Context
-    err := setProfileFromConfig(&ctx)
-    assert.NotNil(t, err)
 }
 
 func TestIsAliasRepeat(t *testing.T) {
@@ -844,13 +838,6 @@ func TestGetRegionForYaml(t *testing.T) {
     assert.Equal(t, "", region)
 }
 
-func TestGetEndpointList(t *testing.T) {
-    var command Command
-    command.service = "ecs"
-    _, err := getEndpointList(command)
-    assert.Nil(t, err)
-}
-
 func TestCheckRegion(t *testing.T) {
     var command Command
     command.service = "ecs"
@@ -925,6 +912,41 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
     assert.Equal(t, true, contain)
     assert.Equal(t, api, strings.Split(value, REF_SEPARATOR)[0])
 }
+func TestRemoveSystemParam(t *testing.T) {
+    serviceCmd := []string{
+        "hcloud",
+        "ecs",
+        "CreateServers",
+        "--debug",
+    }
+
+    expectServiceCmd := []string{
+        "hcloud",
+        "ecs",
+        "CreateServers",
+    }
+
+    newServiceCmd := removeSystemParam(serviceCmd)
+
+    assert.Equal(t, expectServiceCmd, newServiceCmd)
+
+    serviceCmd = []string{
+        "hcloud",
+        "configure",
+        "set",
+        "-y",
+    }
+
+    expectServiceCmd = []string{
+        "hcloud",
+        "configure",
+        "set",
+    }
+
+    newServiceCmd = removeSystemParam(serviceCmd)
+
+    assert.Equal(t, expectServiceCmd, newServiceCmd)
+}
 
 func TestGetProductTemplate(t *testing.T) {
     InnerRequestFlag = true
@@ -939,9 +961,9 @@ func TestGetProductTemplate(t *testing.T) {
         api = operation
         break
     }
-    serviceEndpoint, err := GetServiceEndpoint(services[0])
+    regionList, err := GetApiRegionList(services[0], api)
     assert.Nil(t, err)
-    region := serviceEndpoint.GroupInfo[0].Region
+    region := regionList.RegionList[0]
 
     contain, err := getProductTemplate(services[0], api, region)
     assert.Nil(t, err)
@@ -995,4 +1017,14 @@ func TestGetContentTypeParam(t *testing.T) {
     headersParams2 := []string{"--X-Domain-Id=1232456789990998"}
     ok = getContentTypeParam(headersParams2)
     assert.False(t, ok)
+}
+
+func TestSetArray(t *testing.T) {
+    ms1 := map[string]interface{}{
+        "id":   "11",
+        "type": 0,
+    }
+    ms2 := make([]interface{}, 0)
+    ms2 = append(ms2, ms1)
+    assert.Equal(t, ms2, setArray(ms2))
 }

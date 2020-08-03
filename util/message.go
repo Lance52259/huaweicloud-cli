@@ -55,8 +55,6 @@ const (
     MSG_CONFIG_TOKEN_DISABLED_ERROR                          = "CONFIG_TOKEN_DISABLED_ERROR"
     MSG_CONFIG_TOKEN_MUST_ERROR                              = "CONFIG_TOKEN_MUST_ERROR"
     MSG_DEBUG_USAGE_TIP                                      = "DEBUG_USAGE_TIP"
-    MSG_ENDPOINT_FAILED_ERROR                                = "ENDPOINT_FAILED_ERROR"
-    MSG_ENDPOINT_REMOTE_FAILED_ERROR                         = "ENDPOINT_REMOTE_FAILED_ERROR"
     MSG_GETOBJ_BY_META_FAILED_ERROR                          = "GETOBJ_BY_META_FAILED_ERROR"
     MSG_HELP_USAGE_TIP                                       = "HELP_USAGE_TIP"
     MSG_HISTORY_USAGE_TIP                                    = "HISTORY_USAGE_TIP"
@@ -125,8 +123,13 @@ const (
     MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR           = "DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_NOW"
     MSG_READ_OBJECT_FILE_ERROR                               = "READ_OBJECT_FILE_ERROR"
     MSG_CANCELED_INITIALIZE                                  = "CANCELED_INITIALIZE"
+    MSG_CANCELED_SET                                         = "CANCELED_SET"
     MSG_INVALID_PARAMETER                                    = "INVALID_PARAMETER"
     MSG_ASK_SURE_INITIALIZE                                  = "ASK_SURE_INITIALIZE"
+    MSG_SERVICE_HELP_TIP                                     = "SERVICE_HELP_TIP"
+    MSG_OPERATION_INVALID_NOTIP_ERROR                        = "OPERATION_INVALID_NOTIP_ERROR"
+    MSG_ASK_SURE_INITIALIZE_CLOUDSHELL                       = "ASK_SURE_INITIALIZE_CLOUDSHELL"
+    MSG_ASK_SURE_SET_CLOUDSHELL                              = "ASK_SURE_SET_CLOUDSHELL"
     MSG_GET_BINARY_PATH_ERROR                                = "GET_BINARY_PATH_ERROR"
     MSG_SET_COMMAND_AUTO_COMPLETE_ERROR                      = "SET_COMMAND_AUTO_COMPLETE_ERROR"
     MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR                      = "DIS_COMMAND_AUTO_COMPLETE_ERROR"
@@ -164,6 +167,7 @@ const (
     MSG_JSONINPUT_FILE_PARSE_ERROR                           = "JSONINPUT_FILE_PARSE_ERROR"
     MSG_PARAMETER_POSITION_CONFIRM_TIP                       = "PARAMETER_POSITION_CONFIRM_TIP"
     MSG_JSONINPUT_INVOKE_TIP                                 = "JSONINPUT_INVOKE_TIP"
+    MSG_GET_API_REGION_LIST_ERROR                            = "GET_API_REGION_LIST_ERROR"
 )
 
 func init() {
@@ -384,6 +388,8 @@ func metaInit() {
     dict[MSG_CACHE_CLEAR_SUCCESS+LANG_EN_SUFFIX] = "Cache cleared successfully."
     dict[MSG_GETOBJ_BY_META_FAILED_ERROR+LANG_CN_SUFFIX] = "通过元数据文件body获取对象%s失败"
     dict[MSG_GETOBJ_BY_META_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to get object %s by the metadata file body"
+    dict[MSG_GET_API_REGION_LIST_ERROR+LANG_CN_SUFFIX] = "获取接口region列表失败"
+    dict[MSG_GET_API_REGION_LIST_ERROR+LANG_EN_SUFFIX] = "Failed to get interface region list"
 }
 
 func usageInit() {
@@ -434,13 +440,19 @@ func otherInit() {
     dict[MSG_ONLINE_HELP_TIP+LANG_CN_SUFFIX] = "访问%s获取更多信息"
     dict[MSG_ONLINE_HELP_TIP+LANG_EN_SUFFIX] = "For more help information, see %s."
     dict[MSG_SERVICE_NO_ERROR+LANG_CN_SUFFIX] = "请输入service"
-    dict[MSG_SERVICE_NO_ERROR+LANG_EN_SUFFIX] = "Enter a service."
+    dict[MSG_SERVICE_NO_ERROR+LANG_EN_SUFFIX] = "Enter a service name."
 
-    dict[MSG_SERVICE_INVALID_ERROR+LANG_CN_SUFFIX] = "不正确的服务:%s"
-    dict[MSG_SERVICE_INVALID_ERROR+LANG_EN_SUFFIX] = "Invalid service:%s"
+    dict[MSG_OPERATION_INVALID_NOTIP_ERROR+LANG_CN_SUFFIX] = "不支持的operation: %s"
+    dict[MSG_OPERATION_INVALID_NOTIP_ERROR+LANG_EN_SUFFIX] = "Unsupported operation: %s"
+
+    dict[MSG_SERVICE_HELP_TIP+LANG_CN_SUFFIX] = "运行 `hcloud --help` 获取更多的关于hcloud的使用帮助"
+    dict[MSG_SERVICE_HELP_TIP+LANG_EN_SUFFIX] = "Run `hcloud --help` to obtain the detailed hcloud guide."
 
     dict[MSG_OPERATION_NO_ERROR+LANG_CN_SUFFIX] = "请添加operation, 可用operation如下 'Available Operations' 所列."
     dict[MSG_OPERATION_NO_ERROR+LANG_EN_SUFFIX] = "Please add operation, available operations are listed in 'Available Operations' below."
+
+    dict[MSG_SERVICE_INVALID_ERROR+LANG_CN_SUFFIX] = "不支持的服务名称:%s"
+    dict[MSG_SERVICE_INVALID_ERROR+LANG_EN_SUFFIX] = "Unsupported service:%s"
 
     dict[MSG_UNKNOW_COMMAND_ERROR+LANG_CN_SUFFIX] = "不支持的命令:%s"
     dict[MSG_UNKNOW_COMMAND_ERROR+LANG_EN_SUFFIX] = "Unsupported comand: %s"
@@ -474,13 +486,20 @@ func otherInit() {
     dict[MSG_PARAMETER_POSITION_CONFIRM_TIP+LANG_EN_SUFFIX] = "Check whether the input parameter %s is in the body (Y/N)"
     dict[MSG_JSONINPUT_INVOKE_TIP+LANG_CN_SUFFIX] = "自定义参数%s与内置变量重名会引发错误，建议以jsonInput方式输入 https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
     dict[MSG_JSONINPUT_INVOKE_TIP+LANG_EN_SUFFIX] = "The customized parameter %s is the same as that of the built-in variable,You are advised to enter parameters in jsoninput format. https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
-
+    dict[MSG_CANCELED_SET+LANG_CN_SUFFIX] = "取消修改default配置"
+    dict[MSG_CANCELED_SET+LANG_EN_SUFFIX] = "Canceled modifying the default configuration"
     dict[MSG_CANCELED_INITIALIZE+LANG_CN_SUFFIX] = "您取消了初始化"
     dict[MSG_CANCELED_INITIALIZE+LANG_EN_SUFFIX] = "You canceled initialize"
     dict[MSG_INVALID_PARAMETER+LANG_CN_SUFFIX] = "您输入的是无效参数"
     dict[MSG_INVALID_PARAMETER+LANG_EN_SUFFIX] = "You have entered invalid parameters"
-    dict[MSG_ASK_SURE_INITIALIZE+LANG_CN_SUFFIX] = "初始化将会覆盖原有的配置, 请确认是否要重新初始化, 请输入'y' 或 'n':"
-    dict[MSG_ASK_SURE_INITIALIZE+LANG_EN_SUFFIX] = "Initialization will overwrite the original configuration, please confirm whether you want to re-initialize, please enter 'y' or 'n':"
+    dict[MSG_ASK_SURE_INITIALIZE+LANG_CN_SUFFIX] = "初始化将会覆盖原有的配置, 请确认是否要重新初始化(Y/N)"
+
+    dict[MSG_ASK_SURE_INITIALIZE+LANG_EN_SUFFIX] = "Initialization will overwrite the original configuration, please confirm whether you want to re-initialize (Y/N)"
+    dict[MSG_ASK_SURE_INITIALIZE_CLOUDSHELL+LANG_CN_SUFFIX] = "初始化将会修改默认配置default, 请确认是否要重新初始化(Y/N) （建议使用 `hcloud configure set` 命令配置您需要的配置信息）"
+    dict[MSG_ASK_SURE_INITIALIZE_CLOUDSHELL+LANG_EN_SUFFIX] = "Initialization will modify the default configuration, please confirm whether you want to re-initialize (Y/N) (It is recommended to use the `hcloud configure set` command to configure the configuration information you need)"
+    dict[MSG_ASK_SURE_SET_CLOUDSHELL+LANG_CN_SUFFIX] = "不建议修改默认配置default，请确认是否要修改(Y/N) (建议使用其他profile进行配置)"
+    dict[MSG_ASK_SURE_SET_CLOUDSHELL+LANG_EN_SUFFIX] = "It is not recommended to modify the default configuration default, please confirm whether you want to modify (Y/N) (It is recommended to use other profiles for configuration)"
+
     dict[MSG_DOWNLOAD_FILE_STATEMENT+LANG_CN_SUFFIX] = "当前目录存在同名文件，下载文件将会覆盖同名文件，请您确认是否继续(Y/N)"
     dict[MSG_DOWNLOAD_FILE_STATEMENT+LANG_EN_SUFFIX] = "There is a file with the same name in the current directory, The downloaded file will overwrite the file with the same name, Please confirm whether to continue (Y/N)"
     dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_CN_SUFFIX] = "获取当前文件目录失败"
@@ -511,10 +530,6 @@ func apiexplorerInit() {
     dict[MSG_INPUT_VALID_REGION_TIP+LANG_EN_SUFFIX] = "Please enter region."
     dict[MSG_INPUT_VALID_REGION_FAILED+LANG_CN_SUFFIX] = "输入的region: %s 有误"
     dict[MSG_INPUT_VALID_REGION_FAILED+LANG_EN_SUFFIX] = "Enter region: %s error."
-    dict[MSG_ENDPOINT_FAILED_ERROR+LANG_CN_SUFFIX] = "获取endpoint失败"
-    dict[MSG_ENDPOINT_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to obtain the endpoint."
-    dict[MSG_ENDPOINT_REMOTE_FAILED_ERROR+LANG_CN_SUFFIX] = "获取endpoint失败，尝试使用本地endpoint缓存"
-    dict[MSG_ENDPOINT_REMOTE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to obtain the endpoint. Use a local endpoint for caching."
 }
 func GetMessage1(msgCode string, lang string, str string) (message string) {
     message = dict[msgCode+MSG_CODE_LINK+lang]

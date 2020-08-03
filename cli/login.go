@@ -73,7 +73,7 @@ func replaceParam(inputSlice []string, paramSlice []string) ([]string, error) {
     for index := 0; index < len(inputSlice); index++ {
         key, value := getParamDetail(inputSlice[index])
 
-        if !util.IsContainParam(key, userAuthParam) || (config.IsGlobalService && strings.EqualFold(key, config.PROJECT_ID)){
+        if !util.IsContainParam(key, userAuthParam) || (config.IsGlobalService && strings.EqualFold(key, config.PROJECT_ID)) {
             continue
         }
 
@@ -110,16 +110,27 @@ func getUserAuthParam(input []string, ctx *Context) error {
         return nil
     }
 
-    var command Command
     ctx.inputParams = paramSlice[:]
-
     setAuthParamsByPosition(ctx.inputParams, ctx)
-    command.definition, err = getAuthTemplate(ctx.bodyParams)
+
+    var region string
+    if strings.EqualFold(meta.EnvType, "beta") {
+        region = "cn-north-7"
+    } else {
+        region = getValueFromOptions(config.REGION, ctx.inputParams)
+        if len(region) == 0 {
+            return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.REGION))
+        }
+    }
+
+    var command Command
+    command.service = IAM_SERVER
+    command.definition, err = getProductTemplate(command.service, GET_TOKEN_API_NAME, region)
     if err != nil {
         return err
     }
 
-    command.service = "iam"
+    getAuthTemplate(command.definition, ctx.bodyParams)
     ctx.command = &command
 
     return nil
@@ -137,29 +148,7 @@ func processUserAuth(ctx *Context) (string, error) {
     // construct api request
     cliRequest := ctx.command.definition.Request
 
-    var region string
-
-    if strings.EqualFold(meta.EnvType, "beta") {
-        region = "cn-north-7"
-    } else {
-        region = getValueFromOptions(config.REGION, ctx.inputParams)
-        if len(region) == 0 {
-            return "", fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.REGION))
-        }
-    }
-
-    host, err := GetEndPoint(ctx.command.service, region, ctx.command.definition.GroupId)
-    if err != nil {
-        return "", err
-    }
-
-    if len(host) == 0 {
-        return "", fmt.Errorf(util.GetMessage2(util.MSG_PARAM_UNSUPPORT_REGION_ERROR, config.Language, ctx.command.service, region))
-    }
-
-    cliRequest.Host = host
-
-    err = ctx.buildPath(&cliRequest)
+    err := ctx.buildPath(&cliRequest)
     if err != nil {
         return "", err
     }
@@ -174,7 +163,7 @@ func processUserAuth(ctx *Context) (string, error) {
     }
 
     url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, "")
-    request, err := http.NewRequest("POST", url, body)
+    request, err := http.NewRequest(METHOD_POST, url, body)
     if err != nil {
         return "", err
     }
@@ -222,13 +211,7 @@ func getAuthBody(params []string) map[string]interface{} {
     return outParamMap
 }
 
-func getAuthTemplate(params []string) (*meta.ApiDefinition, error) {
-    var apiDef meta.ApiDefinition
-
-    apiDef.Request.Path = "/v3/auth/tokens"
-    apiDef.Request.Method = "POST"
-    apiDef.Request.Scheme = "https"
-
+func getAuthTemplate(apiDef *meta.ApiDefinition, params []string) {
     var tmpParam meta.InnerParam
     var tmpParams []meta.InnerParam
     for index := 0; index < len(params); index++ {
@@ -238,8 +221,6 @@ func getAuthTemplate(params []string) (*meta.ApiDefinition, error) {
 
     apiDef.Params = tmpParams
     apiDef.Request.Body = getAuthBody(params)
-
-    return &apiDef, nil
 }
 
 func getIamToken(singleCmd []string) (string, error) {

@@ -16,11 +16,12 @@ func initCli() error {
     meta.SetMetaExpireTime()
     cli.SetInnerRequestFlag()
     util.SetCLIWorkMode(os.Args)
+    cli.SetCliIsMutual(os.Args)
     debug.SetTraceback("crash")
     // 设置可执行文件全路径  记录日志用全路径
     util.SetCliAbsPath()
     if util.IsLogFull() {
-        _ = util.RecordCommand(os.Args, "failed")
+        _ = util.RecordCommand(os.Args, config.Failed)
         // EDQUOT  122 Quota exceeded  超出磁盘配额
         os.Exit(122)
     }
@@ -52,6 +53,5 @@ func main() {
 
     // 如果文件cipher.json存在，检查是否需要更新
     config.UpdateCipher()
-
     cli.ProcessCommand(os.Args)
 }

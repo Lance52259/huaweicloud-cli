@@ -280,7 +280,7 @@ func removePath(paths ...string) {
 
 // 重命名文件/文件夹
 func renamePath(oldPath, newPath string) {
-    if _, err := os.Stat(oldPath); nil == err {
+    if _, err := os.Stat(oldPath); err == nil {
         err := os.Rename(oldPath, newPath)
         if err != nil {
             util.CLIDebug(fmt.Sprintf("cipherkey.renamePath rename file %v to %v failed:%v", oldPath, newPath, err))
