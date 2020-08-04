@@ -946,7 +946,7 @@ func replaceDigits(srcString string) (dstString string) {
     return dstString[1:]
 }
 
-func checkNotBoyParam(paramValue string, innerParam meta.InnerParam) bool {
+func checkNotBodyParam(paramValue string, innerParam meta.InnerParam) bool {
     result := true
     // 非body体参数校验
     if ParamPosition(innerParam.Position) != BODY {
@@ -1038,14 +1038,14 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
                     continue
                 }
             }
-            if !checkNotBoyParam(paramValue, innerParam) {
+            if !checkNotBodyParam(paramValue, innerParam) {
                 err = fmt.Errorf(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
                 return
             }
             objParam = config.ParamPrefix + paramKey + "=" + paramValue
             return objParam, ParamPosition(innerParam.Position), nil
         } else if (!strings.Contains(requireAlias, config.ParamObject)) && aliasParamKey == requireAlias {
-            if !checkNotBoyParam(paramValue, innerParam) {
+            if !checkNotBodyParam(paramValue, innerParam) {
                 err = fmt.Errorf(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
                 return
             }

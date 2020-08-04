@@ -1016,3 +1016,62 @@ func TestSetArray(t *testing.T) {
     ms2 = append(ms2, ms1)
     assert.Equal(t, ms2, setArray(ms2))
 }
+
+func TestCheckNotBodyParam(t *testing.T) {
+    innerParam := meta.InnerParam{
+        Position: "body",
+    }
+    ok := checkNotBodyParam("123", innerParam)
+    assert.True(t, ok)
+    innerParam = meta.InnerParam{
+        Position:  "query",
+        ParamType: "string",
+        Pattern:   config.ACCESS_KEY_REGEXP,
+    }
+    ok = checkNotBodyParam("123", innerParam)
+    assert.True(t, !ok)
+    ok = checkNotBodyParam("8NVTMTXXXXXXXXRCKIOV", innerParam)
+    assert.True(t, ok)
+    enum := []interface{}{"aaa", "bbb", "ccc"}
+    innerParam = meta.InnerParam{
+        Position:  "query",
+        ParamType: "string",
+        EnumValue: enum,
+    }
+    ok = checkNotBodyParam("123", innerParam)
+    assert.True(t, !ok)
+    ok = checkNotBodyParam("aaa", innerParam)
+    assert.True(t, ok)
+    innerParam = meta.InnerParam{
+        Position:  "query",
+        ParamType: "integer",
+        Maximum:   8,
+        Minimum:   3,
+    }
+    ok = checkNotBodyParam("1", innerParam)
+    assert.True(t, !ok)
+    ok = checkNotBodyParam("5", innerParam)
+    assert.True(t, ok)
+    innerParam = meta.InnerParam{
+        Position:  "query",
+        ParamType: "number",
+        Maximum:   8.8,
+        Minimum:   3.3,
+    }
+    ok = checkNotBodyParam("1.1", innerParam)
+    assert.True(t, !ok)
+    ok = checkNotBodyParam("5.5", innerParam)
+    assert.True(t, ok)
+    innerParam = meta.InnerParam{
+        Position:  "query",
+        ParamType: "boolean",
+    }
+    ok = checkNotBodyParam("abc", innerParam)
+    assert.True(t, !ok)
+    ok = checkNotBodyParam("false", innerParam)
+    assert.True(t, ok)
+    ok = checkNotBodyParam("1.1", innerParam)
+    assert.True(t, !ok)
+    ok = checkNotBodyParam("1", innerParam)
+    assert.True(t, ok)
+}

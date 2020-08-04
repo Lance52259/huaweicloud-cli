@@ -13,22 +13,22 @@ import (
 func TestIsContainProject(t *testing.T) {
     cmd := []string{"hcloud", "xx", "--project-id=xxx"}
     _, result, value := isContainProject(cmd)
-    assert.Equal(t, true, result)
+    assert.True(t, result)
     assert.Equal(t, "xxx", value)
 
     cmd = []string{"hcloud", "xxx", "--region=xxx"}
     _, result, value = isContainProject(cmd)
-    assert.Equal(t, false, result)
+    assert.True(t, !result)
     assert.Equal(t, "", value)
 
     cmd = []string{"hcloud", "xxx", "--project_id=xxx"}
     _, result, value = isContainProject(cmd)
-    assert.Equal(t, true, result)
+    assert.True(t, result)
     assert.Equal(t, "xxx", value)
 
     cmd = []string{"hcloud", "xxx", "--project_id=111", "--project-id=2222"}
     _, result, value = isContainProject(cmd)
-    assert.Equal(t, true, result)
+    assert.True(t, result)
     assert.Equal(t, "2222", value)
 }
 
@@ -41,20 +41,20 @@ func TestIsDomainToken(t *testing.T) {
     paramMap := make(map[string]string)
     paramMap["scope_domain"] = "xxx"
     result := isDomainToken(true, "domain", paramMap)
-    assert.Equal(t, false, result)
+    assert.True(t, !result)
 
     result = isDomainToken(false, "domain", paramMap)
-    assert.Equal(t, true, result)
+    assert.True(t, result)
 
     result = isDomainToken(false, "test", paramMap)
-    assert.Equal(t, false, result)
+    assert.True(t, !result)
 
     paramMap["scope_domain"] = ""
     result = isDomainToken(false, "domain", paramMap)
-    assert.Equal(t, false, result)
+    assert.True(t, !result)
 
     result = isDomainToken(false, "test", paramMap)
-    assert.Equal(t, false, result)
+    assert.True(t, !result)
 }
 
 func TestBuildUserAuthMap(t *testing.T) {
@@ -79,7 +79,7 @@ func TestReplaceParam(t *testing.T) {
     expect := []string{"--auth.identity.password.user.name=xxx", "--auth.identity.password.user.password=xxx",
         "--auth.identity.password.user.domain.name=xxx", "--auth.scope.domain.name=xxx", "--region=xxx"}
 
-    assert.Equal(t, nil, err)
+    assert.Nil(t, err)
     sort.Strings(paramSlice)
     sort.Strings(expect)
     assert.Equal(t, expect, paramSlice)

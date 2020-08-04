@@ -484,7 +484,7 @@ func getInitParam(profile Profile, paramMap map[string]string, key string) error
     return nil
 }
 
-func checkRegExp(key, value string) (bool) {
+func checkRegExp(key, value string) bool {
     // configure init 输入参数校验
     for RegKey, RegExp := range ConfigureInitRegExp {
         if strings.EqualFold(RegKey, key) {
