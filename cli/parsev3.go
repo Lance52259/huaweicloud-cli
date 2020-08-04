@@ -13,7 +13,7 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
     var apiDefinition meta.ApiDefinition
     // 设置consumes
     if consumers, ok := resultMap[TAG_CONSUMES].(string); ok && len(consumers) > 0 {
-        apiDefinition.Request.ContentType = strings.Split(consumers, "\"")[1]
+        apiDefinition.Request.ContentType = strings.Split(consumers, REF_SEPARATOR_DUP)[1]
     }
     // 设置groupId
     if groupId, ok := resultMap[TAG_GROUPID].(string); ok && len(groupId) > 0 {

@@ -29,7 +29,7 @@ func TestMakeDirIfNotExist(t *testing.T) {
 
 func TestSensitiveWordsAnonymization(t *testing.T) {
 
-    inputStr := "--access-key=1234"
+    inputStr := "--access-key=TESTACCESSKEYIDNUM01"
     resultStr := sensitiveWordsAnonymization(inputStr)
     assert.Equal(t, "access-key=****", resultStr)
 

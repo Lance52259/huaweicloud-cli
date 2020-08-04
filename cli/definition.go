@@ -13,16 +13,17 @@ const (
     REGION_ODINL = "br-iaas-odin1"
     CN_NORTH_SIX = "cn-north-6"
     // 参数项目id  配置中的项目id 用project-id 在config包中定义
-    PROJECT_ID         = "project_id"
-    X_AUTH_TOKEN       = "x-auth-token"
-    AUTHORIZATION      = "authorization"
-    DATE               = "date"
-    CONTENT_TYPE       = "content-type"
-    TAG_HTTPS          = "https"
-    typeStr            = "type"
-    REQUIRED           = "required"
-    inStr              = "in"
-    GET_TOKEN_API_NAME = "KeystoneCreateUserTokenByPassword"
+    PROJECT_ID              = "project_id"
+    X_AUTH_TOKEN            = "x-auth-token"
+    AUTHORIZATION           = "authorization"
+    DATE                    = "date"
+    CONTENT_TYPE            = "content-type"
+    TAG_HTTPS               = "https"
+    typeStr                 = "type"
+    REQUIRED                = "required"
+    inStr                   = "in"
+    GET_TOKEN_API_NAME      = "KeystoneCreateUserTokenByPassword"
+    EXCHANGE_TOKEN_API_NAME = "KeystoneCreateScopedToken"
 
     MAX_WAIT_LOOP = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
 
@@ -35,14 +36,15 @@ const (
     AITE           = "@"
     yes            = "-y"
     clear          = "--clear"
-
-    minLength = "minLength"
-    maxLength = "maxLength"
-    pattern   = "pattern"
-    minItems  = "minItems"
-    maxItems  = "maxItems"
-    maximum   = "maximum"
-    minimum   = "minimum"
+    MEETING        = "Meeting"
+    regionHelpStr  = "--region\n    required    string    "
+    minLength      = "minLength"
+    maxLength      = "maxLength"
+    pattern        = "pattern"
+    minItems       = "minItems"
+    maxItems       = "maxItems"
+    maximum        = "maximum"
+    minimum        = "minimum"
 )
 
 type CmdType string
@@ -116,6 +118,9 @@ var AkskAuthentication = []string{
 var (
     ParamsLib            = make([]meta.InnerParam, MAX_PARAMA_NUM)
     ResultMap            = make(map[string]interface{})
+    hiddenParams         = []string{X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
+    denyAkSkHiddenParams = []string{X_AUTH_TOKEN, DATE, CONTENT_TYPE}
+    denyAkSkService      = []string{MEETING}
     NormalGlobalService  = []string{CDN_SERVER}
     SpecialGlobalService = []string{IAM_SERVER}
     InnerRequestFlag     = false

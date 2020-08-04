@@ -153,7 +153,6 @@ func getRegionOrProjectUsage(key string) string {
 }
 
 func isHiddenParam(name string) bool {
-    hiddenParams := []string{X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
     return util.IsContainParam(name, hiddenParams)
 }
 

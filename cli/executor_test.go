@@ -165,10 +165,10 @@ func TestCheckRequiredParam(t *testing.T) {
         "--region=br-iaas-odin1",
     }
 
-    _, err := constructCommand(serviceCmd)
+    command, err := constructCommand(serviceCmd)
     assert.Nil(t, err)
     inputParams := getCommandParams(serviceCmd)
-    err = checkRequiredParam(inputParams)
+    err = checkRequiredParam(&command, inputParams)
     assert.Nil(t, err)
 
     serviceCmd = []string{
@@ -186,10 +186,10 @@ func TestCheckRequiredParam(t *testing.T) {
         "--region=br-iaas-odin1",
     }
 
-    _, err = constructCommand(serviceCmd)
+    command, err = constructCommand(serviceCmd)
     assert.Nil(t, err)
     inputParams = getCommandParams(serviceCmd)
-    err = checkRequiredParam(inputParams)
+    err = checkRequiredParam(&command, inputParams)
     assert.Equal(t, "缺少必填参数: server.nics.[N].subnet_id", err.Error())
 }
 
@@ -487,11 +487,13 @@ func TestBuildBody(t *testing.T) {
 }
 
 func TestDoConfigureCmd(t *testing.T) {
+    SetInnerRequestFlag()
+    meta.SetDefaultPath()
     configPath := meta.GetRootPath() + "config.json"
     _ = os.Remove(configPath)
 
-    targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "1", SecretAccessKey: "2", OutputFormat: "json"}
-    cmd := []string{"hcloud", "configure", "set", "--profile=test", "--access-key=1", "--secret-key=2"}
+    targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "TESTACCESSKEYIDNUM01", SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", OutputFormat: "json"}
+    cmd := []string{"hcloud", "configure", "set", "--profile=test", "--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     doConfigureCmd(cmd)
 
     profile, err := getCurrentProfile(nil)
@@ -502,8 +504,8 @@ func TestDoConfigureCmd(t *testing.T) {
     assert.Nil(t, err)
 
     targetProfile.SetConfiguration(&conf)
-    targetProfile.SetEncryptAccessKeyId(targetProfile.AccessKeyId)
-    targetProfile.SetEncryptSecretAccessKey(targetProfile.SecretAccessKey)
+    err = targetProfile.SetEncryptAkAndSk(targetProfile.AccessKeyId, targetProfile.SecretAccessKey)
+    assert.Nil(t, err)
     targetProfile.SetConfiguration(nil)
     profile.SetConfiguration(nil)
     assert.Equal(t, targetProfile, profile)
@@ -653,7 +655,7 @@ func TestTransformParam(t *testing.T) {
 func TestCreateAndSetAnonymousProfile(t *testing.T) {
     cliContext := &Context{}
     option := []string{"--profile=test"}
-    authParam := []string{"--access-key=x", "--secret-key=xxx"}
+    authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     cliContext.options = option
     cliContext.authParams = authParam
 
