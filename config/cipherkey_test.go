@@ -79,14 +79,18 @@ func TestSaveCipherKey(t *testing.T) {
     cipherPath := meta.GetRootPath() + cipherFile
 
     _, err := os.Stat(cipherPath)
-    assert.True(t, os.IsNotExist(err))
+    if err != nil {
+        assert.True(t, os.IsNotExist(err))
+    }
 
     err = saveCipherKey(cipherKey)
     assert.Nil(t, err)
 
     _, err = os.Stat(cipherPath)
-    assert.False(t, os.IsNotExist(err))
 
+    if err == nil {
+        assert.False(t, os.IsNotExist(err))
+    }
 }
 
 func TestCreateRootCipher(t *testing.T) {
@@ -107,7 +111,9 @@ func TestCreateRootCipher(t *testing.T) {
         }
 
         _, err = os.Stat(fullPath)
-        assert.False(t, os.IsNotExist(err))
+        if err == nil {
+            assert.False(t, os.IsNotExist(err))
+        }
     }
 
     cipherRoot := meta.GetRootPath() + cipherRoot
@@ -125,7 +131,7 @@ func TestCreateRootFile(t *testing.T) {
     }
     err = os.Mkdir(parentPath, 0777)
     if err == nil {
-        err = createRootFile(parentPath, "test", "newFile", "")
+        err = createRootFile(parentPath, "test", "newFile", NullString)
 
         assert.Nil(t, err)
         var fullPath string
@@ -136,7 +142,9 @@ func TestCreateRootFile(t *testing.T) {
         }
 
         _, err = os.Stat(fullPath)
-        assert.False(t, os.IsNotExist(err))
+        if err == nil {
+            assert.False(t, os.IsNotExist(err))
+        }
 
         util.RemovePath(parentPath)
     }

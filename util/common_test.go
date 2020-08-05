@@ -328,11 +328,15 @@ func TestRemovePath(t *testing.T) {
     if err := os.Mkdir(testPath, 0777); err == nil {
 
         _, err = os.Stat(testPath)
-        assert.False(t, os.IsNotExist(err))
+        if err == nil {
+            assert.False(t, os.IsNotExist(err))
+        }
 
         RemovePath(testPath)
         _, err = os.Stat(testPath)
-        assert.True(t, os.IsNotExist(err))
+        if err != nil {
+            assert.True(t, os.IsNotExist(err))
+        }
 
     }
 
@@ -352,9 +356,13 @@ func TestRenamePath(t *testing.T) {
         RenamePath(testPath, newTestPath)
 
         _, err = os.Stat(testPath)
-        assert.True(t, os.IsNotExist(err))
+        if err != nil {
+            assert.True(t, os.IsNotExist(err))
+        }
         _, err = os.Stat(newTestPath)
-        assert.False(t, os.IsNotExist(err))
+        if err == nil {
+            assert.False(t, os.IsNotExist(err))
+        }
 
         RemovePath(newTestPath)
 

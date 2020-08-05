@@ -1096,41 +1096,42 @@ func TestSendHelpReportInfo(t *testing.T) {
     }
 
     // 创建一个含有default profile的configuration
-    config.ModifyConfiguration(paramMap, config.SET)
 
-    paramMap = map[string]string{
-        "access-key": "TESTACCESSKEYIDXXX01",
-        "secret-key": "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
-        "profile":    "test02",
+    if err := config.ModifyConfiguration(paramMap, config.SET); err == nil {
+        paramMap = map[string]string{
+            "access-key": "TESTACCESSKEYIDXXX01",
+            "secret-key": "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
+            "profile":    "test02",
+        }
+        if err := config.ModifyConfiguration(paramMap, config.SET); err == nil {
+            params := []string{
+                "hcloud",
+                "ecs",
+                "ListServersDetails",
+                "--page=2",
+                "--profile=test01",
+            }
+
+            SendHelpReportInfo(params)
+
+            assert.Equal(t, "test01", config.CurrentProfile.ProfileName)
+
+            params = []string{
+                "hcloud",
+                "ecs",
+                "ListServersDetails",
+                "--page=2",
+            }
+
+            SendHelpReportInfo(params)
+
+            assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
+
+            cipherPath := meta.GetRootPath() + "cipher.json"
+            configPath := meta.GetRootPath() + "config.json"
+            rootPath := meta.GetRootPath() + "root"
+            util.RemovePath(cipherPath, configPath, rootPath)
+        }
     }
-    config.ModifyConfiguration(paramMap, config.SET)
-
-    params := []string{
-        "hcloud",
-        "ecs",
-        "ListServersDetails",
-        "--page=2",
-        "--profile=test01",
-    }
-
-    SendHelpReportInfo(params)
-
-    assert.Equal(t, "test01", config.CurrentProfile.ProfileName)
-
-    params = []string{
-        "hcloud",
-        "ecs",
-        "ListServersDetails",
-        "--page=2",
-    }
-
-    SendHelpReportInfo(params)
-
-    assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
-
-    cipherPath := meta.GetRootPath() + "cipher.json"
-    configPath := meta.GetRootPath() + "config.json"
-    rootPath := meta.GetRootPath() + "root"
-    util.RemovePath(cipherPath, configPath, rootPath)
 
 }
