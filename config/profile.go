@@ -5,6 +5,8 @@ import (
     "fmt"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "regexp"
+    "strings"
 )
 
 type Profile struct {
@@ -63,11 +65,19 @@ func (p *Profile) SetEncryptToken(token string) {
 }
 
 func (p *Profile) setExpiredTime(expiredTime string) {
-    p.ExpiresAt = expiredTime
+    if expiredTime != NullString {
+        p.ExpiresAt = expiredTime
+    }
 }
 
-func (p *Profile) SetProjectId(projectId string) {
-    p.ProjectId = projectId
+func (p *Profile) SetProjectId(projectId string) error {
+    if projectId != NullString {
+        if regExp, err := regexp.MatchString(PROJECT_ID_REGEXP, projectId); err != nil || !regExp {
+            return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, PROJECT_ID, projectId, SupportUrl))
+        }
+        p.ProjectId = projectId
+    }
+    return nil
 }
 
 // 工具升级时，将原始配置文件中的projectId解密后重新存储
@@ -76,26 +86,52 @@ func (p Profile) GetProjectId() string {
     return string(plainText)
 }
 
-func (p *Profile) setAuthMode(authMode meta.AuthMode) {
-    p.AuthMode = authMode
+func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
+    if modeStr := string(authMode); modeStr != NullString {
+        if !strings.EqualFold(modeStr, string(meta.AKSK)) && !strings.EqualFold(modeStr, string(meta.XAuthToken)) {
+            return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, modeStr))
+        }
+        p.AuthMode = authMode
+    }
+    return nil
 }
 
-func (p *Profile) setRegion(regionId string) {
-    p.Region = regionId
+func (p *Profile) setRegion(regionId string) error {
+    if regionId != NullString {
+        if regExp, err := regexp.MatchString(REGION_REGEXP, regionId); err != nil || !regExp {
+            return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, REGION, regionId, SupportUrl))
+        }
+        p.Region = regionId
+    }
+    return nil
 }
 
-func (p *Profile) SetDomainId(domainId string) {
-    p.DomainId = domainId
+func (p *Profile) SetDomainId(domainId string) error {
+    if domainId != NullString {
+
+        if regExp, err := regexp.MatchString(DOMAIN_ID_REGEXP, domainId); err != nil || !regExp {
+            return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, DOMAIN_ID, domainId, SupportUrl))
+        }
+        p.DomainId = domainId
+    }
+    return nil
 }
 
-func (p *Profile) setOutputFormat(output string) {
-    p.OutputFormat = output
+func (p *Profile) setOutputFormat(output string) error {
+    if output != NullString {
+        if !strings.EqualFold(output, OUTPUT_REGEXP) {
+            return fmt.Errorf(util.GetMessage2(util.MSG_OUTPUT_USAGE_TIP, Language, OUTPUT, output))
+        }
+        p.OutputFormat = output
+    }
+    return nil
 }
 
 func (p *Profile) setEncryptSecurityToken(stsToken string) {
-
-    cryptData, _ := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.Crypter)
-    p.SecurityToken = util.Base64Encode(cryptData)
+    if stsToken != NullString {
+        cryptData, _ := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.Crypter)
+        p.SecurityToken = util.Base64Encode(cryptData)
+    }
 }
 
 func (p Profile) GetEncryptSecurityToken() string {
@@ -109,21 +145,24 @@ func (p Profile) GetEncryptAccessKeyId() string {
     return string(plainText)
 }
 
-func (p *Profile) SetEncryptAccessKeyId(AccessKeyId string) {
-
-    cryptData, _ := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.config.Crypter)
-    p.AccessKeyId = util.Base64Encode(cryptData)
+func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
+    if regExp, err := regexp.MatchString(ACCESS_KEY_REGEXP, AccessKeyId); err != nil || !regExp {
+        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, ACCESS_KEY, AccessKeyId, SupportUrl))
+    }
+    if regExp, err := regexp.MatchString(SECRET_KEY_REGEXP, SecretAccessKey); err != nil || !regExp {
+        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, SECRET_KEY, SecretAccessKey, SupportUrl))
+    }
+    cryptAk, _ := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.config.Crypter)
+    p.AccessKeyId = util.Base64Encode(cryptAk)
+    cryptSk, _ := util.AesEncrypt([]byte(SecretAccessKey), util.GCM, p.config.Crypter)
+    p.SecretAccessKey = util.Base64Encode(cryptSk)
+    return nil
 }
 
 func (p *Profile) GetEncryptSecretAccessKey() string {
 
     plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecretAccessKey), util.GCM, p.config.Crypter)
     return string(plainText)
-}
-
-func (p *Profile) SetEncryptSecretAccessKey(SecretAccessKey string) {
-    cryptData, _ := util.AesEncrypt([]byte(SecretAccessKey), util.GCM, p.config.Crypter)
-    p.SecretAccessKey = util.Base64Encode(cryptData)
 }
 
 func (p *Profile) SetConfiguration(conf *Configuration) {

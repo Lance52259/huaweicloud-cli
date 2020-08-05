@@ -22,10 +22,10 @@ import (
     "time"
 )
 
-func getTemplateSuffix(region string) (suffix string) {
+func getTemplateSuffix(region, apiVersion string) (suffix string) {
 
-    if len(config.APIVersion) != 0 {
-        suffix += "_" + config.APIVersion
+    if len(apiVersion) != 0 {
+        suffix += "_" + apiVersion
     }
     if region != config.NullString {
         suffix += "_" + region
@@ -36,12 +36,13 @@ func getTemplateSuffix(region string) (suffix string) {
 
 func getProductTemplate(service string, operation string, region string) (*meta.ApiDefinition, error) {
     split := strings.Split(operation, REF_SEPARATOR)
+    apiVersion := config.NullString
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
         // 将版本信息赋值给版本的全局变量
-        config.APIVersion = strings.ReplaceAll(split[1], COLON, AITE)
+        apiVersion = strings.ReplaceAll(split[1], COLON, AITE)
     }
-    suffix := getTemplateSuffix(region)
+    suffix := getTemplateSuffix(region, apiVersion)
     fileName := meta.GetFullFileName(service, split[0]+suffix+".yaml")
     fileCache, err := meta.GetTemplateCache(fileName, meta.FC_API)
     if err == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != config.NullString) {
@@ -177,7 +178,7 @@ func getItemValueByName(inputs []string, target string) string {
     for index := 0; index < len(inputs); index++ {
         input := inputs[index]
         inputKey, inputValue := getParamDetail(input)
-        if inputKey == target {
+        if strings.EqualFold(inputKey, target) {
             return inputValue
         }
     }
@@ -197,7 +198,7 @@ func isContainParamIgnoreCase(key string, param []string) (contain bool, value s
 
 // 判断传入的api名称是否存在，存在时返回标准api名称(包含版本信息） 否则返回原数据
 func apiContainParamIgnoreCase(key string, operations map[string][]string) (contain bool, value string) {
-    split := strings.Split(key, "/")
+    split := strings.Split(key, REF_SEPARATOR)
     if len(split) > 2 {
         return false, key
     }
@@ -208,7 +209,7 @@ func apiContainParamIgnoreCase(key string, operations map[string][]string) (cont
             if strings.EqualFold(lowerOperation, split[0]) {
                 for _, version := range apiVersions {
                     if strings.EqualFold(version, split[1]) {
-                        return true, apiName + "/" + version
+                        return true, apiName + REF_SEPARATOR + version
                     }
                 }
                 return false, key
@@ -222,7 +223,7 @@ func apiContainParamIgnoreCase(key string, operations map[string][]string) (cont
                 if len(apiVersions) == 0 {
                     return true, apiName
                 }
-                return true, apiName + "/" + apiVersions[0]
+                return true, apiName + REF_SEPARATOR + apiVersions[0]
             }
         }
     }
@@ -513,6 +514,7 @@ func getRegionForYaml(commandStr []string, service string) string {
         if len(strArr) > 1 {
             if strings.EqualFold(paramRegion, strArr[0]) {
                 region = strArr[1]
+                break
             } else if strings.EqualFold(paramProfile, strArr[0]) {
                 profileName = strArr[1]
             }
@@ -753,10 +755,13 @@ func getParamsLib(serverDefinition *meta.ApiDefinition) []meta.InnerParam {
     return serverDefinition.Params
 }
 
-func getRequiredParams() ([]meta.InnerParam, error) {
+func getRequiredParams(command *Command) ([]meta.InnerParam, error) {
     var requiredParams []meta.InnerParam
     for index := 0; index < len(ParamsLib); index++ {
         innerParam := ParamsLib[index]
+        if strings.EqualFold(innerParam.ParamName, PROJECT_ID) {
+            command.definition.HasProjectIdParam = true
+        }
         if innerParam.Required && innerParam.SpecType != TAG_ONEOF {
             requiredParams = append(requiredParams, innerParam)
         }
@@ -785,9 +790,9 @@ func isJsonInput(inputParams []string) bool {
     return false
 }
 
-func checkRequiredParam(inputParams []string) error {
+func checkRequiredParam(command *Command, inputParams []string) error {
 
-    requiredParams, err := getRequiredParams()
+    requiredParams, err := getRequiredParams(command)
     if err != nil {
         return err
     }
@@ -941,6 +946,26 @@ func replaceDigits(srcString string) (dstString string) {
     return dstString[1:]
 }
 
+func checkNotBodyParam(paramValue string, innerParam meta.InnerParam) bool {
+    result := true
+    // 非body体参数校验
+    if ParamPosition(innerParam.Position) != BODY {
+        if innerParam.ParamType == string(STRING) {
+            result = IsStringValueValid(&innerParam, paramValue)
+        } else if innerParam.ParamType == string(INTEGER) {
+            result, _ = IsIntegerValueValid(&innerParam, paramValue)
+        } else if innerParam.ParamType == string(FLOAT) || innerParam.ParamType == string(NUMBER) {
+            result, _ = IsFloatValueValid(&innerParam, paramValue)
+        } else if innerParam.ParamType == string(BOOLEAN) {
+            _, err := strconv.ParseBool(paramValue)
+            if err != nil {
+                result = false
+            }
+        }
+    }
+    return result
+}
+
 // 还原参数中的数组索引
 // srcString为带索引的参数
 // templateString为待替换的模板参数
@@ -1013,9 +1038,17 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
                     continue
                 }
             }
+            if !checkNotBodyParam(paramValue, innerParam) {
+                err = fmt.Errorf(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
+                return
+            }
             objParam = config.ParamPrefix + paramKey + "=" + paramValue
             return objParam, ParamPosition(innerParam.Position), nil
         } else if (!strings.Contains(requireAlias, config.ParamObject)) && aliasParamKey == requireAlias {
+            if !checkNotBodyParam(paramValue, innerParam) {
+                err = fmt.Errorf(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
+                return
+            }
             tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
             objParam = config.ParamPrefix + tmpParamKey + "=" + paramValue
             return objParam, ParamPosition(innerParam.Position), nil
@@ -1662,9 +1695,12 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
     if config.IsGlobalService && len(domainId) == 0 {
         return fmt.Errorf(util.GetMessage(util.MSG_DOMAINId_REQUIRED_MISSING_ERROR, config.Language))
     }
-    anonymousProfile.SetEncryptAccessKeyId(ak)
-    anonymousProfile.SetEncryptSecretAccessKey(sk)
-    anonymousProfile.SetDomainId(domainId)
+    if err := anonymousProfile.SetEncryptAkAndSk(ak, sk); err != nil {
+        return err
+    }
+    if err := anonymousProfile.SetDomainId(domainId); err != nil {
+        return err
+    }
     cliContext.profile = &anonymousProfile
     config.SetCurrentProfile(anonymousProfile)
 
@@ -1709,6 +1745,10 @@ func setProfileFromConfig(cliContext *Context) error {
     profile, err := getCurrentProfile(cliContext.options)
     if err != nil {
         return err
+    }
+    profile, err = exchangeCurrentToken(profile, cliContext)
+    if err != nil {
+        util.CLIDebug(fmt.Sprintf("cli.Exchange Current Token  failed:%v", err))
     }
 
     err = profile.IsValid()
@@ -1772,7 +1812,7 @@ func processServiceCommand(serviceCmd []string) {
         return
     }
 
-    if err := checkRequiredParam(inputParams); err != nil {
+    if err := checkRequiredParam(&command, inputParams); err != nil {
         // 上报用户查询信息
         profile, getProfileErr := config.GetProfile(config.NullString)
         if getProfileErr == nil {

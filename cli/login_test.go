@@ -4,6 +4,7 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
+    "hwcloudcli/util"
     "net/http"
     "sort"
     "testing"
@@ -11,20 +12,24 @@ import (
 
 func TestIsContainProject(t *testing.T) {
     cmd := []string{"hcloud", "xx", "--project-id=xxx"}
-    _, result := isContainProject(cmd)
-    assert.Equal(t, true, result)
+    _, result, value := isContainProject(cmd)
+    assert.True(t, result)
+    assert.Equal(t, "xxx", value)
 
     cmd = []string{"hcloud", "xxx", "--region=xxx"}
-    _, result = isContainProject(cmd)
-    assert.Equal(t, false, result)
+    _, result, value = isContainProject(cmd)
+    assert.True(t, !result)
+    assert.Equal(t, "", value)
 
     cmd = []string{"hcloud", "xxx", "--project_id=xxx"}
-    _, result = isContainProject(cmd)
-    assert.Equal(t, true, result)
+    _, result, value = isContainProject(cmd)
+    assert.True(t, result)
+    assert.Equal(t, "xxx", value)
 
     cmd = []string{"hcloud", "xxx", "--project_id=111", "--project-id=2222"}
-    _, result = isContainProject(cmd)
-    assert.Equal(t, true, result)
+    _, result, value = isContainProject(cmd)
+    assert.True(t, result)
+    assert.Equal(t, "2222", value)
 }
 
 func TestGetParamByFormat(t *testing.T) {
@@ -36,20 +41,20 @@ func TestIsDomainToken(t *testing.T) {
     paramMap := make(map[string]string)
     paramMap["scope_domain"] = "xxx"
     result := isDomainToken(true, "domain", paramMap)
-    assert.Equal(t, false, result)
+    assert.True(t, !result)
 
     result = isDomainToken(false, "domain", paramMap)
-    assert.Equal(t, true, result)
+    assert.True(t, result)
 
     result = isDomainToken(false, "test", paramMap)
-    assert.Equal(t, false, result)
+    assert.True(t, !result)
 
     paramMap["scope_domain"] = ""
     result = isDomainToken(false, "domain", paramMap)
-    assert.Equal(t, false, result)
+    assert.True(t, !result)
 
     result = isDomainToken(false, "test", paramMap)
-    assert.Equal(t, false, result)
+    assert.True(t, !result)
 }
 
 func TestBuildUserAuthMap(t *testing.T) {
@@ -74,7 +79,7 @@ func TestReplaceParam(t *testing.T) {
     expect := []string{"--auth.identity.password.user.name=xxx", "--auth.identity.password.user.password=xxx",
         "--auth.identity.password.user.domain.name=xxx", "--auth.scope.domain.name=xxx", "--region=xxx"}
 
-    assert.Equal(t, nil, err)
+    assert.Nil(t, err)
     sort.Strings(paramSlice)
     sort.Strings(expect)
     assert.Equal(t, expect, paramSlice)
@@ -109,4 +114,81 @@ func TestProcessUserAuth(t *testing.T) {
     result, err := processUserAuth(ctx)
     assert.NotNil(t, err)
     assert.Equal(t, "", result)
+}
+
+func TestReplaceExchangeTokenParam(t *testing.T) {
+    SetInnerRequestFlag()
+    meta.SetDefaultPath()
+    anonymousProfile := config.Profile{
+        AuthMode:     meta.XAuthToken,
+        OutputFormat: "raw",
+    }
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
+    anonymousProfile.SetEncryptToken("abcd")
+    paramSlice, err := replaceExchangeTokenParam(true, false, anonymousProfile)
+    assert.Nil(t, err)
+    assert.Equal(t, 2, len(paramSlice))
+
+    paramSlice, err = replaceExchangeTokenParam(false, true, anonymousProfile)
+    assert.NotNil(t, err)
+    assert.Equal(t, 2, len(paramSlice))
+
+    err = anonymousProfile.SetProjectId("projectIdxxxxxxxxxxxxxxxxxxxx001")
+    assert.Nil(t, err)
+    paramSlice, err = replaceExchangeTokenParam(false, true, anonymousProfile)
+    assert.Nil(t, err)
+    assert.Equal(t, 3, len(paramSlice))
+
+    anonymousProfile.Region = "cn-north-7"
+    paramSlice, err = replaceExchangeTokenParam(false, false, anonymousProfile)
+    assert.Nil(t, err)
+    assert.Equal(t, 4, len(paramSlice))
+}
+
+func TestGetExchangeUserAuthParam(t *testing.T) {
+    SetInnerRequestFlag()
+    meta.SetDefaultPath()
+    regionParam1 := config.IsGlobalService
+    anonymousProfile := config.Profile{
+        AuthMode:     meta.XAuthToken,
+        OutputFormat: "raw",
+        ProjectId:    "projectIdxxxxxxxxxxxxxxxxxxxx001",
+        Region:       "cn-north-7",
+    }
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
+    anonymousProfile.SetEncryptToken("abcd")
+    config.IsGlobalService = false
+    var ctx = &Context{}
+    err := getExchangeUserAuthParam(anonymousProfile, ctx, true)
+    assert.Nil(t, err)
+    config.IsGlobalService = regionParam1
+}
+
+func TestExchangeCurrentToken(t *testing.T) {
+    SetInnerRequestFlag()
+    meta.SetDefaultPath()
+    regionParam1 := config.IsGlobalService
+    anonymousProfile := config.Profile{
+        AuthMode:     meta.XAuthToken,
+        OutputFormat: "raw",
+    }
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
+    anonymousProfile.SetEncryptToken("abcd")
+    serviceCmd := []string{
+        "--project-id=projectIdxxxxxxxxxxxxxxxxxxxx001",
+        "--region=cn-north-7",
+    }
+    tmpDef := meta.ApiDefinition{
+        HasProjectIdParam: true,
+    }
+    tmpCommand := Command{definition:&tmpDef,}
+    cliContext:= Context{
+        inputParams:serviceCmd,
+        command : &tmpCommand,
+    }
+    config.IsGlobalService = false
+    targetProfile, err := exchangeCurrentToken(anonymousProfile, &cliContext)
+    assert.NotNil(t, err)
+    assert.True(t, targetProfile.GetEncryptToken() == anonymousProfile.GetEncryptToken())
+    config.IsGlobalService = regionParam1
 }
