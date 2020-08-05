@@ -325,6 +325,12 @@ func checkUpgrade(singleCmd []string) {
     }
 
     config.IsMutual = false
+   // 校验版本，最新版本时返回“当前版本已是最新版本”，否则更新
+    isLatest, version := isLatestVerison()
+    if isLatest {
+        fmt.Println(util.GetMessage1(util.MSG_THE_LATEST_VERSION_TIP, config.Language, version))
+        return
+    }
 
     err = upgrade(singleCmd[0])
     if err != nil {
@@ -332,7 +338,25 @@ func checkUpgrade(singleCmd []string) {
         fmt.Println(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR, config.Language), err.Error())
         return
     }
-
     _ = util.RecordCommand(singleCmd, config.Success)
     fmt.Println(util.GetMessage(util.MSG_UPDATE_SUCCESS, config.Language))
+}
+
+func isLatestVerison() (bool, string) {
+    url := config.DepositoryUrl + "latest/version.txt"
+    var contentType string
+    if util.IsWindows() {
+        contentType = "application/zip"
+    } else {
+        contentType = "application/gzip"
+    }
+    body, err := sendUpdateRequest(url, contentType)
+    if nil != err {
+        fmt.Println(err)
+        return false, ""
+    }
+    version := strings.ReplaceAll(string(body), "\n", "")
+    version = strings.ReplaceAll(version, "\r", "")
+    util.CLIDebug(fmt.Sprintf("currentVersion = %v   toUpdateVersion = %v", config.GetVersion(), version))
+    return strings.EqualFold(config.GetVersion(), version), version
 }
