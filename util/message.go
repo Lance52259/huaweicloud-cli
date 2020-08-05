@@ -312,8 +312,8 @@ func updateInit() {
     dict[MSG_UPDATE_USER_DISAGREE+LANG_EN_SUFFIX] = "You have canceled the upgrade."
     dict[MSG_VERSION_USAGE_TIP+LANG_CN_SUFFIX] = "打印CLI版本"
     dict[MSG_VERSION_USAGE_TIP+LANG_EN_SUFFIX] = "Print CLI version"
-    dict[MSG_THE_LATEST_VERSION_TIP+LANG_CN_SUFFIX] = "当前版本已是最新版本"
-    dict[MSG_THE_LATEST_VERSION_TIP+LANG_EN_SUFFIX] = "The current version is the latest"
+    dict[MSG_THE_LATEST_VERSION_TIP+LANG_CN_SUFFIX] = "当前版本 %s 已是最新版本,无需更新"
+    dict[MSG_THE_LATEST_VERSION_TIP+LANG_EN_SUFFIX] = "Current version %s is the latest version, no need to update."
 }
 
 func configInit() {
