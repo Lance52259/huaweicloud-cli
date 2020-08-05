@@ -30,40 +30,47 @@ const (
     SET             = "set"
     PROFILE         = "profile"
     // 配置项中的项目id 格式和ak sk等统一  cli中定义的PROJECT_ID为参数中使用的项目ID  key
-    PROJECT_ID     = "project-id"
-    OPERATION      = "Operation"
-    DESCRIPTION    = "Description"
-    PARAMS         = "Params"
-    USAGE          = "Usage"
-    SECURITY_TOKEN = "security-token"
-    DEBUG          = "debug"
-    HELP           = "help"
-    JSON_INPUT     = "jsonInput"
-    LANG_CN        = "cn"
-    LANG_EN        = "en"
-    ON             = "on"
-    OFF            = "off"
-
-    Comma  = ","
-    METHOD = "Method"
+    PROJECT_ID        = "project-id"
+    OPERATION         = "Operation"
+    DESCRIPTION       = "Description"
+    PARAMS            = "Params"
+    USAGE             = "Usage"
+    SECURITY_TOKEN    = "security-token"
+    DEBUG             = "debug"
+    HELP              = "help"
+    JSON_INPUT        = "jsonInput"
+    LANG_CN           = "cn"
+    LANG_EN           = "en"
+    ON                = "on"
+    OFF               = "off"
+    ACCESS_KEY_REGEXP = "^[A-Z0-9]{20}$"
+    SECRET_KEY_REGEXP = "^[a-zA-Z0-9]{40}$"
+    REGION_REGEXP     = "^[a-z]{2}\\-[a-z]{4,9}\\-[a-z]{0,4}\\d$"
+    PROJECT_ID_REGEXP = "^[a-zA-Z0-9]{32}$"
+    DOMAIN_ID_REGEXP  = "^[a-zA-Z0-9]{32}$"
+    OUTPUT_REGEXP     = "json"
+    Comma             = ","
+    METHOD            = "Method"
 
     // add for cipher key
-    cipherRoot     = "root"
-    cipherFile     = "cipher.json"
-    cipherRootBak  = "root_bak"
-    cipherFileBak  = "cipher_bak.json"
-    configFileBak  = "config_bak.json"
-    RootLen        = 72
-    DefaultRootKey = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
-    expiresAt      = "expires_at"
-    UpdaterDiff    = 31536000
-
-    cloudShell = "CLOUD_SHELL"
-    Success    = "success"
-    Failed     = "failed"
-    No         = "n"
-    Yes        = "y"
-    True       = "true"
+    cipherRoot                  = "root"
+    cipherFile                  = "cipher.json"
+    cipherRootBak               = "root_bak"
+    cipherFileBak               = "cipher_bak.json"
+    configFileBak               = "config_bak.json"
+    RootLen                     = 72
+    DefaultRootKey              = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
+    expiresAt                   = "expires_at"
+    UpdaterDiff                 = 31536000
+    PARAM_AUTH_IDENTITY_METHODS = "--auth.identity.methods=token"
+    PARAM_XAUTH_TOKEN_EQUAL     = "--auth.identity.token.id="
+    PARAM_REGION_EQUAL          = "--region="
+    cloudShell                  = "CLOUD_SHELL"
+    Success                     = "success"
+    Failed                      = "failed"
+    No                          = "n"
+    Yes                         = "y"
+    True                        = "true"
 )
 
 var IsMutual = false // 是否是无交互模式
@@ -76,13 +83,14 @@ var (
     ApiListUrl           = ApiExplorerDomain + "/v2/apis"
     RegionListUrl        = ApiExplorerDomain + "/v4/regions"
     ApiUrl               = ApiExplorerDomain + "/v3/apis/detail"
+    ReportInfoUrl        = ApiExplorerDomain + "/v1/apis/actions"
+    ReportInfoUrlBack    = ApiExplorerBackup + "/v1/apis/actions"
     DevStarDomain        = "https://self.wlcb1api.inhuawei.com"
     DevStarUrl           = DevStarDomain + "/DevStarServer"
     TemplateUrl          = DevStarDomain + "/template"
     SupportUrl           = "https://support.huaweicloud.com/devg-hcli/hcli_01.html"
     CurrentProfile       = Profile{}
     Language             = LANG_CN
-    APIVersion           = ""
     IsGlobalService      = false
     ConfigureCmd         = []string{INIT, SET, LIST, SHOW, DELETE}
     configureInitParam   = []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, DOMAIN_ID}
@@ -126,6 +134,15 @@ var (
         "yaml": "text/yaml",
         "zip":  "application/zip",
         "gz":   "application/gzip",
+    }
+
+    ConfigureInitRegExp = map[string]string{
+        // configure init时做正则校验
+        ACCESS_KEY: ACCESS_KEY_REGEXP,
+        SECRET_KEY: SECRET_KEY_REGEXP,
+        REGION:     REGION_REGEXP,
+        PROJECT_ID: PROJECT_ID_REGEXP,
+        DOMAIN_ID:  DOMAIN_ID_REGEXP,
     }
 
     ConfigureOperations = map[string]func(paramMap map[string]string){

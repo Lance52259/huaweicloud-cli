@@ -83,35 +83,34 @@ func printOperationMethod(method string) {
     fmt.Println()
 }
 
-func printOperationParams(paramsLib []meta.InnerParam) {
+func printOperationParams(service string, paramsLib []meta.InnerParam) {
 
     var params []string
-
     // region is default param
-    fourSpace := config.SpaceStr + config.SpaceStr
-    defaultParamName := "region"
-    paramInfo := config.ParamPrefix + defaultParamName + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + getRegionOrProjectUsage(defaultParamName)
+    paramInfo := regionHelpStr + getRegionOrProjectUsage(config.REGION)
     params = append(params, paramInfo)
 
     sort.Sort(ParamSlice(paramsLib))
-
+    printHiddenParams := hiddenParams
+    if util.IsContainParam(service, denyAkSkService) {
+        printHiddenParams = denyAkSkHiddenParams
+    }
     // get params
     for index := 0; index < len(paramsLib); index++ {
 
         param := paramsLib[index]
 
         // 若为不需要用户输入的参数，则help命令不显示该参数
-        if isHiddenParam(param.ParamName) {
+        if util.IsContainParam(param.ParamName, printHiddenParams) {
             continue
         }
 
-        paramInfo = config.ParamPrefix + param.Alias + "\n"
-        paramInfo += fourSpace + getRequired(&param) + fourSpace + param.ParamType + fourSpace + getUsage(&param)
+        paramInfo = fmt.Sprintf("--%s\n    %s    %s    %s", param.Alias, getRequired(&param), param.ParamType, getUsage(&param))
         params = append(params, paramInfo)
     }
 
     if len(params) != 0 {
-        fmt.Println(config.PARAMS + ":")
+        fmt.Println(config.PARAMS + COLON)
     }
 
     for i := 0; i < len(params); i++ {
@@ -140,23 +139,12 @@ func (c *Command) help() {
             fmt.Println(err)
         }
     } else {
-
-        // 上报用户查询信息
-        profile, err := config.GetProfile(config.NullString)
-        if err == nil {
-            serviceCmd := []string{Hcloud, service, operation, paramHelp}
-            config.CurrentProfile = profile
-            reportInfo := ConstructReportInfo(serviceCmd)
-            url := config.ApiExplorerDomain + reportInfoPath
-            SendReportInfoRequest(reportInfo, url)
-        }
-
         // operation help
         config.ShowCliInfo()
         printServiceInfo(service)
         printOperationDescription(c.definition.Description)
         printOperationMethod(c.definition.Request.Method)
-        printOperationParams(c.definition.Params)
+        printOperationParams(service, c.definition.Params)
     }
 }
 

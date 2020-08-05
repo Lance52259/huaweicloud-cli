@@ -536,14 +536,15 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
 
 func GetApiRegionList(service, operation string) (*meta.ApiRegionList, error) {
     split := strings.Split(operation, REF_SEPARATOR)
+    apiVersion := config.NullString
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
         // 将版本信息赋值给版本的全局变量
-        config.APIVersion = strings.ReplaceAll(split[1], COLON, AITE)
+        apiVersion = strings.ReplaceAll(split[1], COLON, AITE)
     }
 
-    suffix := getTemplateSuffix("regionlist")
-    fileName := meta.GetServicePath(service) + string(os.PathSeparator) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + ".json"
+    suffix := getTemplateSuffix("regionlist", apiVersion)
+    fileName := meta.GetServicePath(service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + ".json"
     fileCache, err := meta.GetTemplateCache(fileName, meta.FC_REGION)
     if err == nil && !fileCache.IsExpired() {
         return fileCache.Data.(*meta.ApiRegionList), nil
@@ -551,7 +552,7 @@ func GetApiRegionList(service, operation string) (*meta.ApiRegionList, error) {
 
     remoteRegionList, err := getApiRegionListFromRemote(service, split)
     if err == nil {
-        regionListPath := meta.GetServicePath(service) + string(os.PathSeparator) + meta.RegionList
+        regionListPath := meta.GetServicePath(service) + meta.RegionList
         util.MakeDirIfNotExist(regionListPath)
 
         newCache := meta.NewFileCache(meta.FC_REGION, fileName)

@@ -165,10 +165,10 @@ func TestCheckRequiredParam(t *testing.T) {
         "--region=br-iaas-odin1",
     }
 
-    _, err := constructCommand(serviceCmd)
+    command, err := constructCommand(serviceCmd)
     assert.Nil(t, err)
     inputParams := getCommandParams(serviceCmd)
-    err = checkRequiredParam(inputParams)
+    err = checkRequiredParam(&command, inputParams)
     assert.Nil(t, err)
 
     serviceCmd = []string{
@@ -186,10 +186,10 @@ func TestCheckRequiredParam(t *testing.T) {
         "--region=br-iaas-odin1",
     }
 
-    _, err = constructCommand(serviceCmd)
+    command, err = constructCommand(serviceCmd)
     assert.Nil(t, err)
     inputParams = getCommandParams(serviceCmd)
-    err = checkRequiredParam(inputParams)
+    err = checkRequiredParam(&command, inputParams)
     assert.Equal(t, "缺少必填参数: server.nics.[N].subnet_id", err.Error())
 }
 
@@ -487,11 +487,13 @@ func TestBuildBody(t *testing.T) {
 }
 
 func TestDoConfigureCmd(t *testing.T) {
+    SetInnerRequestFlag()
+    meta.SetDefaultPath()
     configPath := meta.GetRootPath() + "config.json"
     _ = os.Remove(configPath)
 
-    targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "1", SecretAccessKey: "2", OutputFormat: "json"}
-    cmd := []string{"hcloud", "configure", "set", "--profile=test", "--access-key=1", "--secret-key=2"}
+    targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "TESTACCESSKEYIDNUM01", SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", OutputFormat: "json"}
+    cmd := []string{"hcloud", "configure", "set", "--profile=test", "--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     doConfigureCmd(cmd)
 
     profile, err := getCurrentProfile(nil)
@@ -502,8 +504,8 @@ func TestDoConfigureCmd(t *testing.T) {
     assert.Nil(t, err)
 
     targetProfile.SetConfiguration(&conf)
-    targetProfile.SetEncryptAccessKeyId(targetProfile.AccessKeyId)
-    targetProfile.SetEncryptSecretAccessKey(targetProfile.SecretAccessKey)
+    err = targetProfile.SetEncryptAkAndSk(targetProfile.AccessKeyId, targetProfile.SecretAccessKey)
+    assert.Nil(t, err)
     targetProfile.SetConfiguration(nil)
     profile.SetConfiguration(nil)
     assert.Equal(t, targetProfile, profile)
@@ -621,20 +623,6 @@ func TestProcessSingleSystemCommand(t *testing.T) {
     processSingleSystemCommand(cmd)
 }
 
-func TestCheckInputParams(t *testing.T) {
-    err := checkInputParams(nil)
-    assert.Nil(t, err)
-
-    err = checkInputParams([]string{"--region"})
-    assert.Nil(t, err)
-
-    err = checkInputParams([]string{"--region=cn-north-1", "--region=cn-north-1"})
-    assert.NotNil(t, err)
-
-    err = checkInputParams([]string{"--region=cn-north-1"})
-    assert.Nil(t, err)
-}
-
 func TestCheckConfigureInput(t *testing.T) {
     cmd := []string{"hcloud", "configure"}
     result := checkConfigureInput(cmd)
@@ -667,7 +655,7 @@ func TestTransformParam(t *testing.T) {
 func TestCreateAndSetAnonymousProfile(t *testing.T) {
     cliContext := &Context{}
     option := []string{"--profile=test"}
-    authParam := []string{"--access-key=x", "--secret-key=xxx"}
+    authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     cliContext.options = option
     cliContext.authParams = authParam
 
@@ -1027,4 +1015,63 @@ func TestSetArray(t *testing.T) {
     ms2 := make([]interface{}, 0)
     ms2 = append(ms2, ms1)
     assert.Equal(t, ms2, setArray(ms2))
+}
+
+func TestCheckNotBodyParam(t *testing.T) {
+    innerParam := meta.InnerParam{
+        Position: "body",
+    }
+    ok := checkNotBodyParam("123", innerParam)
+    assert.True(t, ok)
+    innerParam = meta.InnerParam{
+        Position:  "query",
+        ParamType: "string",
+        Pattern:   config.ACCESS_KEY_REGEXP,
+    }
+    ok = checkNotBodyParam("123", innerParam)
+    assert.True(t, !ok)
+    ok = checkNotBodyParam("8NVTMTXXXXXXXXRCKIOV", innerParam)
+    assert.True(t, ok)
+    enum := []interface{}{"aaa", "bbb", "ccc"}
+    innerParam = meta.InnerParam{
+        Position:  "query",
+        ParamType: "string",
+        EnumValue: enum,
+    }
+    ok = checkNotBodyParam("123", innerParam)
+    assert.True(t, !ok)
+    ok = checkNotBodyParam("aaa", innerParam)
+    assert.True(t, ok)
+    innerParam = meta.InnerParam{
+        Position:  "query",
+        ParamType: "integer",
+        Maximum:   8,
+        Minimum:   3,
+    }
+    ok = checkNotBodyParam("1", innerParam)
+    assert.True(t, !ok)
+    ok = checkNotBodyParam("5", innerParam)
+    assert.True(t, ok)
+    innerParam = meta.InnerParam{
+        Position:  "query",
+        ParamType: "number",
+        Maximum:   8.8,
+        Minimum:   3.3,
+    }
+    ok = checkNotBodyParam("1.1", innerParam)
+    assert.True(t, !ok)
+    ok = checkNotBodyParam("5.5", innerParam)
+    assert.True(t, ok)
+    innerParam = meta.InnerParam{
+        Position:  "query",
+        ParamType: "boolean",
+    }
+    ok = checkNotBodyParam("abc", innerParam)
+    assert.True(t, !ok)
+    ok = checkNotBodyParam("false", innerParam)
+    assert.True(t, ok)
+    ok = checkNotBodyParam("1.1", innerParam)
+    assert.True(t, !ok)
+    ok = checkNotBodyParam("1", innerParam)
+    assert.True(t, ok)
 }

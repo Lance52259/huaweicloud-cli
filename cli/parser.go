@@ -1345,7 +1345,7 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
     if paramStruct.Pattern != config.NullString && !isSpeicalRegexp {
         regexpStr, err := regexp.Compile(paramStruct.Pattern)
         if err != nil || !regexpStr.MatchString(paramValue) {
-            fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_PATTERN_ERROR, config.Language, paramStruct.ParamName, paramStruct.Pattern))
+            fmt.Println(util.GetMessage3(util.MSG_PARAM_INVALID_PATTERN_ERROR, config.Language, paramStruct.ParamName, paramValue, paramStruct.Pattern))
             return false
         }
         return true
