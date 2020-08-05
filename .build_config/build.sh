@@ -10,6 +10,9 @@ flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.Depo
 ##export GO111MODULE=off
 export GOPROXY=http://cmc.centralrepo.rnd.huawei.com/cbu-go,direct
 
+echo "building version.txt ..."
+echo "${Release_Version}" >> version.txt
+
 echo "building project windows ..."
 cd ./cmd/hcloud
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build  -ldflags "${flags}" -o ../../hcloud.exe
@@ -58,5 +61,6 @@ else
 	tar zcvf ${Package_NAME}-linux-arm64.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
 fi
 rm -f ./hcloud
+
 echo "build project successful"
 ##从GOPATH/bin（GOPATH/pkg)拷贝出生成的构建结果，上传软件包使用

@@ -169,6 +169,7 @@ const (
     MSG_PARAMETER_POSITION_CONFIRM_TIP                       = "PARAMETER_POSITION_CONFIRM_TIP"
     MSG_JSONINPUT_INVOKE_TIP                                 = "JSONINPUT_INVOKE_TIP"
     MSG_GET_API_REGION_LIST_ERROR                            = "GET_API_REGION_LIST_ERROR"
+    MSG_THE_LATEST_VERSION_TIP                               = "THE_LATEST_VERSION_TIP"
 )
 
 func init() {
@@ -311,6 +312,8 @@ func updateInit() {
     dict[MSG_UPDATE_USER_DISAGREE+LANG_EN_SUFFIX] = "You have canceled the upgrade."
     dict[MSG_VERSION_USAGE_TIP+LANG_CN_SUFFIX] = "打印CLI版本"
     dict[MSG_VERSION_USAGE_TIP+LANG_EN_SUFFIX] = "Print CLI version"
+    dict[MSG_THE_LATEST_VERSION_TIP+LANG_CN_SUFFIX] = "当前版本已是最新版本"
+    dict[MSG_THE_LATEST_VERSION_TIP+LANG_EN_SUFFIX] = "The current version is the latest"
 }
 
 func configInit() {
