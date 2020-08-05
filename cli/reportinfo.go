@@ -27,13 +27,13 @@ const (
 )
 
 type ReportInfo struct {
-    RegionId     string     `json:"region_id"`
-    ProductShort string     `json:"product_short"`
-    ApiName      string     `json:"api_name"`
-    InfoVersion  string     `json:"info_version"`
-    UserId       string     `json:"user_id"`
-    DomainId     string     `json:"domain_id"`
-    ActionType   ActionType `json:"action_type"`
+    RegionId     string     `json:"region_id,omitempty"`
+    ProductShort string     `json:"product_short,omitempty"`
+    ApiName      string     `json:"api_name,omitempty"`
+    InfoVersion  string     `json:"info_version,omitempty"`
+    UserId       string     `json:"user_id,omitempty"`
+    DomainId     string     `json:"domain_id,omitempty"`
+    ActionType   ActionType `json:"action_type,omitempty"`
 }
 
 func CreateReportInfo() ReportInfo {
@@ -55,8 +55,19 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
         return
     }
 
+    // 对打印信息进行脱敏处理
+    bodyStr := string(jsons)
+    if reportInfo.UserId != config.NullString {
+        desensitizedUserId := util.Desensitized(reportInfo.UserId)
+        bodyStr = strings.Replace(bodyStr, reportInfo.UserId, desensitizedUserId, -1)
+    }
+    if reportInfo.DomainId != config.NullString {
+        desensitizedDomainId := util.Desensitized(reportInfo.DomainId)
+        bodyStr = strings.Replace(bodyStr, reportInfo.DomainId, desensitizedDomainId, -1)
+    }
+
     util.CLIDebug("report info by url:" + url)
-    util.CLIDebug("report info by body:" + string(jsons))
+    util.CLIDebug("report info by body:" + bodyStr)
     body := bytes.NewReader(jsons)
 
     request, err := http.NewRequest(METHOD_POST, url, body)
@@ -117,19 +128,18 @@ func ConstructReportInfo(commandStr []string) ReportInfo {
     return reportInfo
 }
 func GetUserIdAndDomainIdByAk() (userId, domainId string) {
+    flag, isMultiple, operation := isOperationValid(projectMan, currentUserInfo)
+    if !flag {
+        return
+    }
 
-    regionList, err := GetApiRegionList(projectMan, currentUserInfo)
+    regionList, err := GetApiRegionList(projectMan, operation, isMultiple)
     if err != nil || len(regionList.RegionList) < 1 {
         return
     }
     regionId := regionList.RegionList[0]
 
-    flag, operation := isOperationValid(projectMan, currentUserInfo)
-    if !flag {
-        return
-    }
-
-    definition, err := getProductTemplate(projectMan, operation, regionId)
+    definition, err := getProductTemplate(projectMan, operation, regionId, isMultiple)
     if err != nil {
         util.CLIDebug(fmt.Sprintf("cli.GetUserIdByAk restInvoke failed:%v", err))
         return
@@ -156,11 +166,16 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
 
 func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
 
+    flag, isMultiple, operation := isOperationValid(IAM_SERVER, keystoneValidateToken)
+    if !flag {
+        return
+    }
+
     if strings.EqualFold(meta.EnvType, "beta") {
         regionId = "cn-north-7"
     } else {
         if regionId == config.NullString {
-            regionList, err := GetApiRegionList(IAM_SERVER, keystoneValidateToken)
+            regionList, err := GetApiRegionList(IAM_SERVER, operation, isMultiple)
             if err != nil || len(regionList.RegionList) < 1 {
                 return
             }
@@ -168,11 +183,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
         }
     }
 
-    flag, operation := isOperationValid(IAM_SERVER, keystoneValidateToken)
-    if !flag {
-        return
-    }
-    definition, err := getProductTemplate(IAM_SERVER, operation, regionId)
+    definition, err := getProductTemplate(IAM_SERVER, operation, regionId, isMultiple)
 
     if err != nil {
         util.CLIDebug(fmt.Sprintf("cli.GetUserIdByAk getProductTemplate failed:%v", err))

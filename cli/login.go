@@ -20,7 +20,7 @@ const (
 func isContainProject(command []string) ([]string, bool, string) {
     inputSlice := command[:]
     projectIdParamValue := config.NullString
-    project := config.ParamPrefix + config.PROJECT_ID + "="
+    project := config.ParamPrefix + config.PROJECT_ID + equalSign
     for index := 0; index < len(inputSlice); index++ {
         param := inputSlice[index]
         if strings.Contains(param, project) {
@@ -28,7 +28,7 @@ func isContainProject(command []string) ([]string, bool, string) {
             return command, true, projectIdValue
         }
         // 如果存在 --project_id参数
-        if strings.Contains(param, config.ParamPrefix+PROJECT_ID+"=") {
+        if strings.Contains(param, config.ParamPrefix+PROJECT_ID+equalSign) {
             _, projectIdParamValue = getParamDetail(param)
         }
     }
@@ -41,7 +41,7 @@ func isContainProject(command []string) ([]string, bool, string) {
 }
 
 func getParamByFormat(key string, value string) string {
-    return config.ParamPrefix + key + "=" + value
+    return config.ParamPrefix + key + equalSign + value
 }
 
 func buildUserAuthMap(paramMap map[string]string) {
@@ -140,8 +140,7 @@ func setAuthParamsByPosition(inputParams []string, ctx *Context) {
 func getUserAuthParam(input []string, ctx *Context) error {
     var paramSlice []string
     var err error
-    equation := "="
-    str := config.ParamPrefix + "auth.identity.methods" + equation + PASSWORD
+    str := config.ParamPrefix + "auth.identity.methods" + equalSign + PASSWORD
     paramSlice = append(paramSlice, str)
     paramSlice, err = replaceParam(input, paramSlice)
     if err != nil {
@@ -164,11 +163,11 @@ func getUserAuthParam(input []string, ctx *Context) error {
 
     var command Command
     command.service = IAM_SERVER
-    flag, operation := isOperationValid(IAM_SERVER, GET_TOKEN_API_NAME)
+    flag, isMultiple, operation := isOperationValid(IAM_SERVER, GET_TOKEN_API_NAME)
     if !flag {
         return fmt.Errorf("iam operation KeystoneCreateUserTokenByPassword is not found")
     }
-    command.definition, err = getProductTemplate(command.service, operation, region)
+    command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
     if err != nil {
         return err
     }
@@ -200,11 +199,11 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
 
     var command Command
     command.service = IAM_SERVER
-    flag, operation := isOperationValid(IAM_SERVER, EXCHANGE_TOKEN_API_NAME)
+    flag, isMultiple, operation := isOperationValid(IAM_SERVER, EXCHANGE_TOKEN_API_NAME)
     if !flag {
         return fmt.Errorf("iam operation KeystoneCreateScopedToken is not found")
     }
-    command.definition, err = getProductTemplate(command.service, operation, region)
+    command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
     if err != nil {
         return err
     }
@@ -218,7 +217,7 @@ func getToken(response *http.Response) (string, error) {
         return response.Header[config.X_SUBJECT_TOKEN][0], nil
     }
 
-    return "", fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
+    return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
 }
 
 func processUserAuth(ctx *Context) (string, error) {
@@ -227,27 +226,27 @@ func processUserAuth(ctx *Context) (string, error) {
 
     err := ctx.buildPath(&cliRequest)
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
 
     bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
     body, err := formatRequestData(bodyStr)
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
 
     url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, "")
     request, err := http.NewRequest(METHOD_POST, url, body)
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
     util.CLIDebug("processUserAuth by url:" + url)
     response, err := sendRequest(request)
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
     return getToken(response)
 }
@@ -305,12 +304,12 @@ func getIamToken(singleCmd []string) (string, error) {
     var ctx = &Context{}
     err := getUserAuthParam(singleCmd, ctx)
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
 
     token, err := processUserAuth(ctx)
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
 
     return token, nil

@@ -3,7 +3,9 @@ package config
 import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
+    "hwcloudcli/util"
     "os"
+    "strings"
     "testing"
 )
 
@@ -12,31 +14,34 @@ func TestCreateCipherKey(t *testing.T) {
     var cipher CipherKey
 
     cipherKey, err := createCipherKey()
+    assert.Nil(t, err)
     cipher.CreateTime = cipherKey.CreateTime
     cipher.roots = cipherKey.roots
     cipher.CryptComponent = cipherKey.CryptComponent
-    assert.Equal(t, err, nil)
+
     assert.Equal(t, cipher, cipherKey)
-    configPath := meta.GetRootPath() + cipherFile
     cipherRoot := meta.GetRootPath() + cipherRoot
-    os.Remove(configPath)
-    os.Remove(cipherRoot)
+    util.RemovePath(cipherRoot)
 }
 
 func TestLoadCipherKey(t *testing.T) {
     meta.SetDefaultPath()
     var cipher CipherKey
 
+    cipherFile := meta.GetRootPath() + cipherFile
+    cipherRoot := meta.GetRootPath() + cipherRoot
+    if IsPathExist(cipherFile, cipherRoot) {
+        util.RemovePath(cipherFile, cipherRoot)
+    }
+
     cipherKey, err := LoadCipherKey()
+    assert.Nil(t, err)
     cipher.CreateTime = cipherKey.CreateTime
     cipher.roots = cipherKey.roots
     cipher.CryptComponent = cipherKey.CryptComponent
-    assert.Equal(t, err, nil)
+
     assert.Equal(t, cipher, cipherKey)
-    cipherFile := meta.GetRootPath() + cipherFile
-    cipherRoot := meta.GetRootPath() + cipherRoot
-    os.Remove(cipherFile)
-    os.Remove(cipherRoot)
+    util.RemovePath(cipherFile, cipherRoot)
 }
 
 func TestGetCipherKey(t *testing.T) {
@@ -44,42 +49,96 @@ func TestGetCipherKey(t *testing.T) {
     var cipher CipherKey
     cipherKey, _ := LoadCipherKey()
     cipherKey, err := getCipherKey()
+    assert.Nil(t, err)
     cipher.CreateTime = cipherKey.CreateTime
     cipher.roots = cipherKey.roots
     cipher.CryptComponent = cipherKey.CryptComponent
-    assert.Equal(t, err, nil)
+
     assert.Equal(t, cipher, cipherKey)
-    configPath := meta.GetRootPath() + cipherFile
+    cipherPath := meta.GetRootPath() + cipherFile
     cipherRoot := meta.GetRootPath() + cipherRoot
-    removePath(configPath, cipherRoot)
+    util.RemovePath(cipherPath, cipherRoot)
 }
 
-func TestRemovePath(t *testing.T) {
+func TestReadRootKeys(t *testing.T) {
     meta.SetDefaultPath()
-    var cipher CipherKey
-    cipherKey, err := LoadCipherKey()
-    cipher.CreateTime = cipherKey.CreateTime
-    cipher.roots = cipherKey.roots
-    cipher.CryptComponent = cipherKey.CryptComponent
-    assert.Equal(t, err, nil)
-    assert.Equal(t, cipher, cipherKey)
+    cipherKey, _ := LoadCipherKey()
+
+    result, err := readRootKeys(cipherKey)
+    assert.Nil(t, err)
+    assert.NotNil(t, result)
     configPath := meta.GetRootPath() + cipherFile
     cipherRoot := meta.GetRootPath() + cipherRoot
-    removePath(configPath, cipherRoot)
+    util.RemovePath(configPath, cipherRoot)
 }
 
-func TestRenamePath(t *testing.T) {
+func TestSaveCipherKey(t *testing.T) {
     meta.SetDefaultPath()
-    var cipher CipherKey
-    cipherKey, err := LoadCipherKey()
-    cipher.CreateTime = cipherKey.CreateTime
-    cipher.roots = cipherKey.roots
-    cipher.CryptComponent = cipherKey.CryptComponent
-    assert.Equal(t, err, nil)
-    assert.Equal(t, cipher, cipherKey)
-    configPath := meta.GetRootPath() + cipherFile
+    cipherKey, _ := createCipherKey()
+
+    cipherPath := meta.GetRootPath() + cipherFile
+
+    _, err := os.Stat(cipherPath)
+    assert.True(t, os.IsNotExist(err))
+
+    err = saveCipherKey(cipherKey)
+    assert.Nil(t, err)
+
+    _, err = os.Stat(cipherPath)
+    assert.False(t, os.IsNotExist(err))
+
+}
+
+func TestCreateRootCipher(t *testing.T) {
+    meta.SetDefaultPath()
+    paths, _, err := createRootCipher()
+    assert.Nil(t, err)
+    pathList := strings.Split(paths, semicolon)
+    var fullPath string
+    for _, path := range pathList {
+        if util.IsWindows() {
+            fullPath = meta.GetRootPath() + cipherRoot
+            fileList := strings.Split(path, separator)
+            for _, file := range fileList {
+                fullPath = fullPath + "\\" + file
+            }
+        } else {
+            fullPath = meta.GetRootPath() + cipherRoot + separator + path
+        }
+
+        _, err = os.Stat(fullPath)
+        assert.False(t, os.IsNotExist(err))
+    }
+
     cipherRoot := meta.GetRootPath() + cipherRoot
-    cipherRootBak := meta.GetRootPath() + cipherRootBak
-    renamePath(cipherRoot, cipherRootBak)
-    removePath(configPath, cipherRootBak)
+    util.RemovePath(cipherRoot)
+
+}
+
+func TestCreateRootFile(t *testing.T) {
+    meta.SetDefaultPath()
+
+    parentPath := meta.GetRootPath() + cipherRoot
+    _, err := os.Stat(parentPath)
+    if err == nil {
+        util.RemovePath(parentPath)
+    }
+    err = os.Mkdir(parentPath, 0777)
+    if err == nil {
+        err = createRootFile(parentPath, "test", "newFile", "")
+
+        assert.Nil(t, err)
+        var fullPath string
+        if util.IsWindows() {
+            fullPath = parentPath + "\\test\\newFile"
+        } else {
+            fullPath = parentPath + "/test/newFile"
+        }
+
+        _, err = os.Stat(fullPath)
+        assert.False(t, os.IsNotExist(err))
+
+        util.RemovePath(parentPath)
+    }
+
 }

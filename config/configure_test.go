@@ -96,6 +96,14 @@ func TestNormalInit(t *testing.T) {
     secretKey := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
     p, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
     configuration := getConfigurationWithProfile(profileName, p)
+    cipherPath := meta.GetRootPath() + cipherFile
+    configPath := meta.GetRootPath() + configFile
+    rootPath := meta.GetRootPath() + cipherRoot
+
+    isPathExist := IsPathExist(cipherPath, configPath, rootPath)
+    if isPathExist {
+        util.RemovePath(cipherPath, configPath, rootPath)
+    }
     cipherKey, _ := LoadCipherKey()
     // 初始化一个含有default profile的configuration
     NormalInit(paramMap, cipherKey)

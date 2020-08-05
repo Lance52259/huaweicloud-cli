@@ -34,7 +34,7 @@ func getTemplateSuffix(region, apiVersion string) (suffix string) {
     return
 }
 
-func getProductTemplate(service string, operation string, region string) (*meta.ApiDefinition, error) {
+func getProductTemplate(service string, operation string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
     split := strings.Split(operation, REF_SEPARATOR)
     apiVersion := config.NullString
     if len(split) == 2 {
@@ -49,7 +49,7 @@ func getProductTemplate(service string, operation string, region string) (*meta.
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
-    remoteApiDef, err := getApiDetailFromRemote(service, split, region)
+    remoteApiDef, err := getApiDetailFromRemote(service, split, region, isMultiple)
     if err == nil {
         servicePath := meta.GetServicePath(service)
         util.MakeDirIfNotExist(servicePath)
@@ -97,7 +97,7 @@ func checkParamFormat(param string) bool {
     }
 
     if isParam(param) {
-        idx := strings.Index(param, "=")
+        idx := strings.Index(param, equalSign)
         if (idx > 2) && (idx < len(param)-1) {
             key := param[2:idx]
             value := param[idx+1:]
@@ -161,10 +161,10 @@ func getParamDetail(param string) (paramKey, paramValue string) {
     if isParam(param) {
 
         if isNoValueParam(param) {
-            return param[2:], ""
+            return param[2:], config.NullString
         }
 
-        idx := strings.Index(param, "=")
+        idx := strings.Index(param, equalSign)
         if (idx > 2) && (idx < len(param)-1) {
             paramKey = param[2:idx]
             paramValue = param[idx+1:]
@@ -255,39 +255,52 @@ func isServiceValid(service string) (valid bool, standardService string) {
     return isContainParamIgnoreCase(service, remoteServices)
 }
 
-func isOperationValid(service string, operation string) (valid bool, standardOperation string) {
+func isOperationValid(service string, operation string) (valid, isMultiple bool, standardOperation string) {
     operations, isLocalCache, err := getServiceOperations(service)
     if err != nil {
-        return false, operation
+        return
     }
-    contain, standardOperation := apiContainParamIgnoreCase(operation, operations)
+
+    isMultiple = operations.IsMultiple
+
+    contain, standardOperation := apiContainParamIgnoreCase(operation, operations.ApiList)
     if contain {
-        return true, standardOperation
+        valid = true
+        return
     }
 
     if !isLocalCache {
-        return false, operation
+        return
     }
 
     remoteOperations, err := getOperationsFromRemote(service)
     if err != nil {
-        return false, operation
+        return
     }
+
     fileName := meta.GetFullFileName(service, meta.ApiListFile)
     servicePath := meta.GetServicePath(service)
     util.MakeDirIfNotExist(servicePath)
-    writeLocalCache(fileName, meta.FC_HELP, remoteOperations, nil)
 
-    return apiContainParamIgnoreCase(operation, remoteOperations)
+    newCache := meta.NewFileCache(meta.FC_OPERATION, fileName)
+    newCache.SetCacheData(remoteOperations)
+    _ = newCache.UpdateTime()
+
+    isMultiple = remoteOperations.IsMultiple
+    contain, standardOperation = apiContainParamIgnoreCase(operation, operations.ApiList)
+    if contain {
+        valid = true
+    }
+    return
 }
 
-func checkServiceAndOperation(commandStr []string) bool {
+func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool) {
     service := commandStr[1]
     if isParam(service) {
         fmt.Println(util.GetMessage1(util.MSG_UNKNOW_COMMAND_ERROR, config.Language, service))
         fmt.Println()
         fmt.Println(util.GetMessage(util.MSG_SERVICE_HELP_TIP, config.Language))
-        return false
+        return
     }
 
     valid, standardService := isServiceValid(service)
@@ -295,7 +308,7 @@ func checkServiceAndOperation(commandStr []string) bool {
         fmt.Println(util.GetMessage1(util.MSG_SERVICE_INVALID_ERROR, config.Language, service))
         fmt.Println()
         fmt.Println(util.GetMessage(util.MSG_SERVICE_HELP_TIP, config.Language))
-        return false
+        return
     }
 
     commandStr[1] = standardService
@@ -307,7 +320,7 @@ func checkServiceAndOperation(commandStr []string) bool {
     // hcloud service
     if len(commandStr) == 2 {
         helpCmd.help()
-        return false
+        return
     }
 
     operation := commandStr[2]
@@ -318,17 +331,18 @@ func checkServiceAndOperation(commandStr []string) bool {
             fmt.Println(util.GetMessage(util.MSG_OPERATION_NO_ERROR, config.Language))
         }
         helpCmd.help()
-        return false
+        return
     }
 
-    operationValid, standardOperation := isOperationValid(standardService, operation)
+    operationValid, isMultiple, standardOperation := isOperationValid(standardService, operation)
     if !operationValid {
         AssociationService(standardService, operation)
-        return false
+        return
     }
 
     commandStr[2] = standardOperation
-    return true
+    checkResult = true
+    return
 }
 
 func GetFileDirAndName(paramValue string) (string, string, error) {
@@ -449,7 +463,7 @@ func constructCommand(commandStr []string) (command Command, err error) {
 
     if command.commandType == SERVICE {
         command.defFile = getDefFileName(command.service, command.operation)
-        if command.definition, err = getProductTemplate(command.service, command.operation, region); err != nil {
+        if command.definition, err = getProductTemplate(command.service, command.operation, region, command.isMultiple); err != nil {
 
             if config.Language == config.LANG_CN {
                 return
@@ -457,7 +471,7 @@ func constructCommand(commandStr []string) (command Command, err error) {
 
             // operation does`nt support en, try get cn again
             config.Language = config.LANG_CN
-            if command.definition, err = getProductTemplate(command.service, command.operation, region); err != nil {
+            if command.definition, err = getProductTemplate(command.service, command.operation, region, command.isMultiple); err != nil {
                 return
             }
         }
@@ -481,7 +495,7 @@ func checkRegion(command Command, region string) error {
     }
 
     var isRegionTrue bool
-    regionList, err := GetApiRegionList(command.service, command.operation)
+    regionList, err := GetApiRegionList(command.service, command.operation, command.isMultiple)
     if err == nil && len(regionList.RegionList) > 0 {
         for _, tempRegion := range regionList.RegionList {
             if region == tempRegion {
@@ -510,7 +524,7 @@ func getRegionForYaml(commandStr []string, service string) string {
         region = meta.GlobalRegion
     }
     for _, v := range commandStr {
-        strArr := strings.Split(v, "=")
+        strArr := strings.Split(v, equalSign)
         if len(strArr) > 1 {
             if strings.EqualFold(paramRegion, strArr[0]) {
                 region = strArr[1]
@@ -562,7 +576,7 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
     var numFlag bool
     for _, val := range cliContext.inputParams {
         if strings.HasPrefix(strings.ToLower(val), "--output-cols=") {
-            str := val[strings.Index(val, "=")+1:]
+            str := val[strings.Index(val, equalSign)+1:]
             varStr := strings.Split(str, ",")
             for _, v := range varStr {
                 v = strings.Trim(v, " ")
@@ -576,7 +590,7 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
             }
         }
         if strings.HasPrefix(strings.ToLower(val), "--output-rows=") {
-            tablePath = val[strings.Index(val, "=")+1:]
+            tablePath = val[strings.Index(val, equalSign)+1:]
             tablePath = strings.ReplaceAll(tablePath, " ", "")
         }
         if strings.EqualFold(val, "--output-num=false") {
@@ -1042,7 +1056,7 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
                 err = fmt.Errorf(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
                 return
             }
-            objParam = config.ParamPrefix + paramKey + "=" + paramValue
+            objParam = config.ParamPrefix + paramKey + equalSign + paramValue
             return objParam, ParamPosition(innerParam.Position), nil
         } else if (!strings.Contains(requireAlias, config.ParamObject)) && aliasParamKey == requireAlias {
             if !checkNotBodyParam(paramValue, innerParam) {
@@ -1050,7 +1064,7 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
                 return
             }
             tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
-            objParam = config.ParamPrefix + tmpParamKey + "=" + paramValue
+            objParam = config.ParamPrefix + tmpParamKey + equalSign + paramValue
             return objParam, ParamPosition(innerParam.Position), nil
         }
 
@@ -1061,7 +1075,7 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
     param = append(param, PROJECT_ID)
     for index := 0; index < len(param); index++ {
         if strings.EqualFold(paramKey, param[index]) {
-            objParam = config.ParamPrefix + paramKey + "=" + paramValue
+            objParam = config.ParamPrefix + paramKey + equalSign + paramValue
             return objParam, OPTION, nil
         }
     }
@@ -1780,13 +1794,14 @@ func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
 }
 
 func processServiceCommand(serviceCmd []string) {
-    flag := checkServiceAndOperation(serviceCmd)
+    flag, isMultiple := checkServiceAndOperation(serviceCmd)
     if !flag {
         return
     }
 
     // construct command
     command, err := constructCommand(serviceCmd)
+    command.isMultiple = isMultiple
     if err != nil {
         fmt.Println(err)
         return
@@ -1794,12 +1809,7 @@ func processServiceCommand(serviceCmd []string) {
 
     if command.isHelp {
         // 上报用户查询信息
-        profile, err := config.GetProfile(config.NullString)
-        if err == nil {
-            config.CurrentProfile = profile
-            reportInfo := ConstructReportInfo(serviceCmd)
-            SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
-        }
+        SendHelpReportInfo(serviceCmd)
 
         command.help()
         return
@@ -1814,12 +1824,7 @@ func processServiceCommand(serviceCmd []string) {
 
     if err := checkRequiredParam(&command, inputParams); err != nil {
         // 上报用户查询信息
-        profile, getProfileErr := config.GetProfile(config.NullString)
-        if getProfileErr == nil {
-            config.CurrentProfile = profile
-            reportInfo := ConstructReportInfo(serviceCmd)
-            SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
-        }
+        SendHelpReportInfo(serviceCmd)
 
         fmt.Println(err)
         command.help()
@@ -1840,6 +1845,25 @@ func processServiceCommand(serviceCmd []string) {
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
 
     command.execute(cliContext)
+}
+
+func SendHelpReportInfo(commandStr []string) {
+    var profileName string
+    for _, v := range commandStr {
+        strArr := strings.Split(v, equalSign)
+        if len(strArr) > 1 {
+            if strings.EqualFold(paramProfile, strArr[0]) {
+                profileName = strArr[1]
+                break
+            }
+        }
+    }
+    profile, err := config.GetProfile(profileName)
+    if err == nil {
+        config.CurrentProfile = profile
+        reportInfo := ConstructReportInfo(commandStr)
+        SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
+    }
 }
 
 func preProcessCommand(commandStr []string) []string {

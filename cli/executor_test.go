@@ -32,31 +32,31 @@ func TestCheckParamFormat(t *testing.T) {
     var result bool
     param = "--region=cn-north-1"
     result = checkParamFormat(param)
-    assert.Equal(t, result, true)
+    assert.True(t, result)
 
     param = "--help"
     result = checkParamFormat(param)
-    assert.Equal(t, result, true)
+    assert.True(t, result)
 
     param = "--region="
     result = checkParamFormat(param)
-    assert.Equal(t, result, false)
+    assert.False(t, result)
 
     param = "--region"
     result = checkParamFormat(param)
-    assert.Equal(t, result, false)
+    assert.False(t, result)
 
     param = "region"
     result = checkParamFormat(param)
-    assert.Equal(t, result, false)
+    assert.False(t, result)
 
     param = "--=cn-north-1"
     result = checkParamFormat(param)
-    assert.Equal(t, result, false)
+    assert.False(t, result)
 
     param = "--  ="
     result = checkParamFormat(param)
-    assert.Equal(t, result, false)
+    assert.False(t, result)
 }
 
 func TestHasDuplicateParam(t *testing.T) {
@@ -100,32 +100,39 @@ func TestGetCommandParams(t *testing.T) {
 func TestCheckServiceCommand(t *testing.T) {
     InnerRequestFlag = true
     serviceCmd := []string{"hcloud", "--profile"}
-    flag := checkServiceAndOperation(serviceCmd)
-    assert.Equal(t, false, flag)
+    flag, isMultiple := checkServiceAndOperation(serviceCmd)
+    assert.False(t, flag)
+    assert.False(t, isMultiple)
 
     serviceCmd = []string{"hcloud", "asdf"}
-    flag = checkServiceAndOperation(serviceCmd)
-    assert.Equal(t, false, flag)
+    flag, isMultiple = checkServiceAndOperation(serviceCmd)
+    assert.False(t, flag)
+    assert.False(t, isMultiple)
 
     serviceCmd = []string{"hcloud", "ecs"}
-    flag = checkServiceAndOperation(serviceCmd)
-    assert.Equal(t, false, flag)
+    flag, isMultiple = checkServiceAndOperation(serviceCmd)
+    assert.False(t, flag)
+    assert.False(t, isMultiple)
 
     serviceCmd = []string{"hcloud", "ecs", "--help"}
-    flag = checkServiceAndOperation(serviceCmd)
-    assert.Equal(t, false, flag)
+    flag, isMultiple = checkServiceAndOperation(serviceCmd)
+    assert.False(t, flag)
+    assert.False(t, isMultiple)
 
     serviceCmd = []string{"hcloud", "ecs", "BindServerVirtualIp"}
-    flag = checkServiceAndOperation(serviceCmd)
-    assert.Equal(t, false, flag)
+    flag, isMultiple = checkServiceAndOperation(serviceCmd)
+    assert.False(t, flag)
+    assert.False(t, isMultiple)
 
     serviceCmd = []string{"hcloud", "ecs", "CreateServers"}
-    flag = checkServiceAndOperation(serviceCmd)
-    assert.Equal(t, true, flag)
+    flag, isMultiple = checkServiceAndOperation(serviceCmd)
+    assert.True(t, flag)
+    assert.False(t, isMultiple)
 
     serviceCmd = []string{"hcloud", "ecs", "--output=json"}
-    flag = checkServiceAndOperation(serviceCmd)
-    assert.Equal(t, false, flag)
+    flag, isMultiple = checkServiceAndOperation(serviceCmd)
+    assert.False(t, flag)
+    assert.False(t, isMultiple)
 }
 
 func TestConstructCommand(t *testing.T) {
@@ -151,7 +158,7 @@ func TestConstructCommand(t *testing.T) {
     assert.Equal(t, "CreateServers", command.operation)
     assert.Equal(t, "ecs"+string(os.PathSeparator)+"CreateServers.yaml", command.defFile)
     assert.Equal(t, SERVICE, command.commandType)
-    assert.Equal(t, false, command.isHelp)
+    assert.False(t, command.isHelp)
 }
 
 func TestCheckRequiredParam(t *testing.T) {
@@ -785,24 +792,26 @@ func TestIsServiceValid(t *testing.T) {
 func TestIsOperationValid(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    result, stardardOperation := isOperationValid("ECS", "CreateServers")
+    result, isMultiple, stardardOperation := isOperationValid("ECS", "CreateServers")
     assert.Equal(t, "CreateServers", strings.Split(stardardOperation, "/")[0])
     assert.True(t, result)
-    result, stardardOperation = isOperationValid("ECS", "createservers")
+    assert.False(t, isMultiple)
+    result, isMultiple, stardardOperation = isOperationValid("ECS", "createservers")
     assert.Equal(t, "CreateServers", strings.Split(stardardOperation, "/")[0])
     assert.True(t, result)
-
-    result, stardardOperation = isOperationValid("ECS", "crEateServers")
+    assert.False(t, isMultiple)
+    result, isMultiple, stardardOperation = isOperationValid("ECS", "crEateServers")
     assert.Equal(t, "CreateServers", strings.Split(stardardOperation, "/")[0])
     assert.True(t, result)
-
-    result, stardardOperation = isOperationValid("ECS", "CREATESERVERS")
+    assert.False(t, isMultiple)
+    result, isMultiple, stardardOperation = isOperationValid("ECS", "CREATESERVERS")
     assert.Equal(t, "CreateServers", strings.Split(stardardOperation, "/")[0])
     assert.True(t, result)
-
-    result, stardardOperation = isOperationValid("ECS", "CreateServer")
+    assert.False(t, isMultiple)
+    result, isMultiple, stardardOperation = isOperationValid("ECS", "CreateServer")
     assert.Equal(t, "CreateServer", strings.Split(stardardOperation, "/")[0])
     assert.False(t, result)
+    assert.False(t, isMultiple)
 }
 
 func TestGetRegionForYaml(t *testing.T) {
@@ -879,7 +888,7 @@ func TestIsContainParamIgnoreCase(t *testing.T) {
     remoteServices, _, _, err := getAllService()
     assert.Nil(t, err)
     contain, value := isContainParamIgnoreCase(remoteServices[0], remoteServices)
-    assert.Equal(t, true, contain)
+    assert.True(t, contain)
     assert.Equal(t, remoteServices[0], value)
 }
 
@@ -892,12 +901,12 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
     operations, _, err := getServiceOperations(services[0])
     assert.Nil(t, err)
     var api string
-    for operation := range operations {
+    for operation := range operations.ApiList {
         api = operation
         break
     }
-    contain, value := apiContainParamIgnoreCase(api, operations)
-    assert.Equal(t, true, contain)
+    contain, value := apiContainParamIgnoreCase(api, operations.ApiList)
+    assert.True(t, contain)
     assert.Equal(t, api, strings.Split(value, REF_SEPARATOR)[0])
 }
 func TestRemoveSystemParam(t *testing.T) {
@@ -945,15 +954,15 @@ func TestGetProductTemplate(t *testing.T) {
     operations, _, err := getServiceOperations(services[0])
     assert.Nil(t, err)
     var api string
-    for operation := range operations {
+    for operation := range operations.ApiList {
         api = operation
         break
     }
-    regionList, err := GetApiRegionList(services[0], api)
+    regionList, err := GetApiRegionList(services[0], api, operations.IsMultiple)
     assert.Nil(t, err)
     region := regionList.RegionList[0]
 
-    contain, err := getProductTemplate(services[0], api, region)
+    contain, err := getProductTemplate(services[0], api, region, operations.IsMultiple)
     assert.Nil(t, err)
     assert.NotNil(t, contain)
 }
@@ -975,9 +984,9 @@ func TestIsInParamWhitelist(t *testing.T) {
     err := config.SetLanguage()
     assert.Nil(t, err)
     whitelist := isInParamWhitelist("x-auth-token")
-    assert.Equal(t, true, whitelist)
+    assert.True(t, whitelist)
     whitelist = isInParamWhitelist("value")
-    assert.Equal(t, false, whitelist)
+    assert.False(t, whitelist)
 }
 
 func TestGetFileDirAndName(t *testing.T) {
@@ -1074,4 +1083,54 @@ func TestCheckNotBodyParam(t *testing.T) {
     assert.True(t, !ok)
     ok = checkNotBodyParam("1", innerParam)
     assert.True(t, ok)
+}
+
+func TestSendHelpReportInfo(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+
+    paramMap := map[string]string{
+        "access-key": "TESTACCESSKEYIDXXX01",
+        "secret-key": "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
+        "profile":    "test01",
+    }
+
+    // 创建一个含有default profile的configuration
+    config.ModifyConfiguration(paramMap, config.SET)
+
+    paramMap = map[string]string{
+        "access-key": "TESTACCESSKEYIDXXX01",
+        "secret-key": "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
+        "profile":    "test02",
+    }
+    config.ModifyConfiguration(paramMap, config.SET)
+
+    params := []string{
+        "hcloud",
+        "ecs",
+        "ListServersDetails",
+        "--page=2",
+        "--profile=test01",
+    }
+
+    SendHelpReportInfo(params)
+
+    assert.Equal(t, "test01", config.CurrentProfile.ProfileName)
+
+    params = []string{
+        "hcloud",
+        "ecs",
+        "ListServersDetails",
+        "--page=2",
+    }
+
+    SendHelpReportInfo(params)
+
+    assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
+
+    cipherPath := meta.GetRootPath() + "cipher.json"
+    configPath := meta.GetRootPath() + "config.json"
+    rootPath := meta.GetRootPath() + "root"
+    util.RemovePath(cipherPath, configPath, rootPath)
+
 }

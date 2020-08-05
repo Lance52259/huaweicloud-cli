@@ -237,16 +237,16 @@ func TestGetApiRegionList(t *testing.T) {
     operations, _, err := getServiceOperations(services[0])
     assert.Nil(t, err)
     var api string
-    for operation := range operations {
+    for operation := range operations.ApiList {
         api = operation
         break
     }
-    contain, err := GetApiRegionList(services[0], api)
+    contain, err := GetApiRegionList(services[0], api, operations.IsMultiple)
     assert.Nil(t, err)
     assert.NotNil(t, contain)
 }
 
-func TestGetApiRegionListFromRemote(t *testing.T){
+func TestGetApiRegionListFromRemote(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     services, _, _, err := getAllService()
@@ -257,7 +257,7 @@ func TestGetApiRegionListFromRemote(t *testing.T){
     assert.NotNil(t, operations)
     assert.Nil(t, err)
     var serviceApi string
-    for apiName, version := range operations {
+    for apiName, version := range operations.ApiList {
         if len(version) == 0 {
             serviceApi = apiName
         } else {
@@ -265,7 +265,7 @@ func TestGetApiRegionListFromRemote(t *testing.T){
         }
         break
     }
-    apiDef, err := GetApiRegionList(services[0], serviceApi)
+    apiDef, err := GetApiRegionList(services[0], serviceApi, operations.IsMultiple)
     assert.NotNil(t, apiDef)
     assert.Nil(t, err)
 

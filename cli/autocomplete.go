@@ -120,8 +120,8 @@ func getServiceParameter(args []string, currentArgs string, serviceName string, 
         if err != nil {
             return nil
         }
-        for apiName, versionList := range operations {
-            if len(versionList) > 1 && IsMultipleService {
+        for apiName, versionList := range operations.ApiList {
+            if len(versionList) > 1 && operations.IsMultiple {
                 for _, version := range versionList {
                     if version != config.NullString {
                         ServiceParamSlice = append(ServiceParamSlice, apiName+REF_SEPARATOR+version)
@@ -191,14 +191,19 @@ func getServiceParam(args []string, Parameter []string) ([]string, error) {
 
     region := getRegionForYaml(Parameter, serviceName)
 
-    command.definition, err = getProductTemplate(serviceName, operation, region)
+    flag, isMultiple, standardOperation := isOperationValid(serviceName, operation)
+    if !flag {
+        return nil, err
+    }
+
+    command.definition, err = getProductTemplate(serviceName, standardOperation, region, isMultiple)
     if err != nil {
         if config.LANG_CN == config.Language {
             return nil, err
         }
         // operation does`nt support en, try get cn again
         config.Language = config.LANG_CN
-        if command.definition, err = getProductTemplate(serviceName, operation, region); err != nil {
+        if command.definition, err = getProductTemplate(serviceName, standardOperation, region, isMultiple); err != nil {
             return nil, err
         }
     }
@@ -245,13 +250,13 @@ func ParseCompletion(line, point string) *Complete {
     var paramArgs []string
 
     for i := len(args) - 1; i >= 0; i-- {
-        if strings.HasPrefix(args[i], "-") {
+        if strings.HasPrefix(args[i], config.ParamOnePrefix) {
             paramArgs = append(paramArgs, args[i])
             args = removeParam(args, i)
         }
     }
 
-    current := ""
+    current := config.NullString
     if strings.HasSuffix(line, " ") {
         if allArgsLen == 1 {
             args = []string{}
@@ -262,7 +267,7 @@ func ParseCompletion(line, point string) *Complete {
         if allArgsLen > 1 {
             current = allArgsCurrent
             if len(args) == 1 {
-                args = []string{""}
+                args = []string{config.NullString}
             } else {
                 args = args[1:]
             }

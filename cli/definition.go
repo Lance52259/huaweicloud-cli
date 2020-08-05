@@ -33,18 +33,21 @@ const (
     Bash           = "bash"
     Hcloud         = "hcloud"
     COLON          = ":"
-    AITE           = "@"
-    yes            = "-y"
-    clear          = "--clear"
-    MEETING        = "Meeting"
-    regionHelpStr  = "--region\n    required    string    "
-    minLength      = "minLength"
-    maxLength      = "maxLength"
-    pattern        = "pattern"
-    minItems       = "minItems"
-    maxItems       = "maxItems"
-    maximum        = "maximum"
-    minimum        = "minimum"
+
+    equalSign     = "="
+    addSign       = "&"
+    AITE          = "@"
+    yes           = "-y"
+    clear         = "--clear"
+    MEETING       = "Meeting"
+    regionHelpStr = "--region\n    required    string    "
+    minLength     = "minLength"
+    maxLength     = "maxLength"
+    pattern       = "pattern"
+    minItems      = "minItems"
+    maxItems      = "maxItems"
+    maximum       = "maximum"
+    minimum       = "minimum"
 )
 
 type CmdType string
@@ -124,7 +127,6 @@ var (
     NormalGlobalService  = []string{CDN_SERVER}
     SpecialGlobalService = []string{IAM_SERVER}
     InnerRequestFlag     = false
-    IsMultipleService    = false
 
     CommandMap = map[string]func(singleCmd []string){
         VERSION: config.ShowVersion,
