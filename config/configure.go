@@ -9,6 +9,7 @@ import (
     "hwcloudcli/util"
     "io/ioutil"
     "os"
+    "regexp"
     "strings"
 )
 
@@ -470,14 +471,31 @@ func getInitParam(profile Profile, paramMap map[string]string, key string) error
 
     inputStr = string(input)
     if inputStr != NullString {
+        if !checkRegExp(key, inputStr) {
+            return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, key, inputStr, SupportUrl))
+        }
         paramMap[key] = inputStr
-    } else if (NullString == value) && util.IsContainParam(value, []string{ACCESS_KEY, SECRET_KEY}) {
+    } else if (value == NullString) && util.IsContainParam(key, []string{ACCESS_KEY, SECRET_KEY}) {
         return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, key))
     } else {
         paramMap[key] = value
     }
 
     return nil
+}
+
+func checkRegExp(key, value string) bool {
+    // configure init 输入参数校验
+    for RegKey, RegExp := range ConfigureInitRegExp {
+        if strings.EqualFold(RegKey, key) {
+            regExp, err := regexp.MatchString(RegExp, value)
+            if err != nil {
+                return false
+            }
+            return regExp
+        }
+    }
+    return false
 }
 
 func InteractiveInitConfig(params map[string]string) {
@@ -647,47 +665,46 @@ func setValue(paramMap map[string]string, profile *Profile) error {
         if err := checkOldAksk(paramMap, profile); err != nil {
             return err
         }
-        profile.SetEncryptAccessKeyId(paramMap[ACCESS_KEY])
-        profile.SetEncryptSecretAccessKey(paramMap[SECRET_KEY])
+        if err := profile.SetEncryptAkAndSk(paramMap[ACCESS_KEY], paramMap[SECRET_KEY]); err != nil {
+            return err
+        }
     }
 
-    if paramMap[REGION] != NullString {
-        profile.setRegion(paramMap[REGION])
+    if err := profile.setRegion(paramMap[REGION]); err != nil {
+        return err
     }
 
-    if paramMap[MODE] != NullString {
-        profile.setAuthMode(meta.AuthMode(paramMap[MODE]))
+    if err := profile.setAuthMode(meta.AuthMode(paramMap[MODE])); err != nil {
+        return err
     }
 
     if paramMap[X_AUTH_TOKEN] != NullString {
         profile.SetEncryptToken(paramMap[X_AUTH_TOKEN])
         if IsAkskEmpty(profile.AccessKeyId, profile.SecretAccessKey) {
-            profile.setAuthMode(meta.XAuthToken)
+            if err := profile.setAuthMode(meta.XAuthToken); err != nil {
+                return err
+            }
         }
     }
 
-    if paramMap[expiresAt] != NullString {
-        profile.setExpiredTime(paramMap[expiresAt])
+    profile.setExpiredTime(paramMap[expiresAt])
+    if err := profile.setOutputFormat(paramMap[OUTPUT]); err != nil {
+        return err
     }
-
-    if paramMap[OUTPUT] != NullString {
-        profile.setOutputFormat(paramMap[OUTPUT])
-    }
-
-    if paramMap[PROJECT_ID] != NullString {
-        profile.SetProjectId(paramMap[PROJECT_ID])
+    if err := profile.SetProjectId(paramMap[PROJECT_ID]); err != nil {
+        return err
     }
 
     if paramMap[DOMAIN_ID] != NullString {
         if profile.AuthMode != meta.AKSK {
             return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_NOT_AKSK_DOMAINId_ERROR, Language, string(profile.AuthMode)))
         }
-        profile.SetDomainId(paramMap[DOMAIN_ID])
+        if err := profile.SetDomainId(paramMap[DOMAIN_ID]); err != nil {
+            return err
+        }
     }
 
-    if paramMap[SECURITY_TOKEN] != NullString {
-        profile.setEncryptSecurityToken(paramMap[SECURITY_TOKEN])
-    }
+    profile.setEncryptSecurityToken(paramMap[SECURITY_TOKEN])
 
     return nil
 }

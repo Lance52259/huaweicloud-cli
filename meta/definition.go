@@ -3,17 +3,17 @@ package meta
 import "hwcloudcli/util"
 
 type CLIRequest struct {
-    Scheme string      `yaml:"scheme"` // 传输协议 HTTP HTTPS
-    Host   string      `yaml:"host"`   // api 的终端节点 主机
-    Path   string      `yaml:"path"`   // api 资源路径
-    Method string      `yaml:"method"` // 请求方法
-    Query  string      `yaml:"query"`  // 查询参数
-    Body   interface{} `yaml:"body"`   // body 体
-    XApiexplorerAuth  bool  `yaml:"x-apiexplorer-auth"`
-    AuthMode    AuthMode
-    Headers     []string
-    ContentType string                 // 内容格式 默认application/json
-    Bodymap     map[string]interface{} // body体的json map 格式
+    Scheme           string      `yaml:"scheme"` // 传输协议 HTTP HTTPS
+    Host             string      `yaml:"host"`   // api 的终端节点 主机
+    Path             string      `yaml:"path"`   // api 资源路径
+    Method           string      `yaml:"method"` // 请求方法
+    Query            string      `yaml:"query"`  // 查询参数
+    Body             interface{} `yaml:"body"`   // body 体
+    XApiexplorerAuth bool        `yaml:"x-apiexplorer-auth"`
+    AuthMode         AuthMode
+    Headers          []string
+    ContentType      string                 // 内容格式 默认application/json
+    Bodymap          map[string]interface{} // body体的json map 格式
 }
 
 //wait 字段成员
@@ -44,13 +44,14 @@ type InnerParam struct {
 }
 
 type ApiDefinition struct {
-    Params      []InnerParam           `yaml:"params"`
-    Description string                 `yaml:"description"`
-    Request     CLIRequest             `yaml:"request"`
-    Wait        *WaitDefinition        `yaml:"wait"`
-    Output      *util.OutputDefinition `yaml:"output"`
-    GroupId     string                 `yaml:"groupId"`
-    UpdateTime  int64                  `yaml:"updateTime"`
+    Params            []InnerParam           `yaml:"params"`
+    Description       string                 `yaml:"description"`
+    Request           CLIRequest             `yaml:"request"`
+    Wait              *WaitDefinition        `yaml:"wait"`
+    Output            *util.OutputDefinition `yaml:"output"`
+    GroupId           string                 `yaml:"groupId"`
+    UpdateTime        int64                  `yaml:"updateTime"`
+    HasProjectIdParam bool
 }
 
 // service, operation cache
@@ -64,10 +65,10 @@ type ItemList struct {
 }
 
 type ApiRegionList struct {
-    Service    string             `json:"service"`
-    ApiName  string               `json:"apiName"`
-    RegionList  []string          `json:"regionList"`
-    UpdateTime int64              `json:"updateTime"`
+    Service    string   `json:"service"`
+    ApiName    string   `json:"apiName"`
+    RegionList []string `json:"regionList"`
+    UpdateTime int64    `json:"updateTime"`
 }
 
 var (

@@ -26,8 +26,8 @@ func TestBuildContext(t *testing.T) {
         "--debug",
         "--region=br-iaas-odin1",
         "--project_id=asdf",
-        "--access-key=123",
-        "--secret-key=456",
+        "--access-key=TESTACCESSKEYIDNUM01",
+        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
     inputParams := getCommandParams(serviceCmd)
@@ -55,7 +55,7 @@ func TestBuildContext(t *testing.T) {
     pathParam := []string{"--project_id=asdf"}
     assert.Equal(t, pathParam, ctx.pathParams)
 
-    authParam := []string{"--access-key=123", "--secret-key=456"}
+    authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     assert.Equal(t, authParam, ctx.authParams)
     assert.Equal(t, true, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
 
@@ -142,8 +142,8 @@ func TestUseAnonymousParamCheck(t *testing.T) {
         "--debug",
         "--region=br-iaas-odin1",
         "--project_id=123456",
-        "--access-key=abc",
-        "--secret-key=456",
+        "--access-key=TESTACCESSKEYIDNUM01",
+        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
     inputParams := getCommandParams(serviceCmd)
@@ -172,8 +172,8 @@ func TestAddDomainIdHeader(t *testing.T) {
         "--debug",
         "--region=br-iaas-odin1",
         "--project_id=123456",
-        "--access-key=abc",
-        "--secret-key=456",
+        "--access-key=TESTACCESSKEYIDNUM01",
+        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
         "--domain-id=38735671c27648dXXXXca6cbc7e81228",
     }
     inputParams := getCommandParams(serviceCmd)
@@ -213,8 +213,8 @@ func TestUseAnonymousProfile(t *testing.T) {
         "ecs",
         "CreateServers",
         "--region=br-iaas-odin1",
-        "--access-key=123",
-        "--secret-key=456",
+        "--access-key=TESTACCESSKEYIDNUM01",
+        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
     inputParams := getCommandParams(serviceCmd)
@@ -223,7 +223,7 @@ func TestUseAnonymousProfile(t *testing.T) {
 
     ctx, err := NewCLIContext(&command, inputParams)
     assert.Nil(t, err)
-    authParam := []string{"--access-key=123", "--secret-key=456"}
+    authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     assert.Equal(t, authParam, ctx.authParams)
     assert.Equal(t, true, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
 }
