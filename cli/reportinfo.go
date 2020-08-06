@@ -141,7 +141,7 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
 
     definition, err := getProductTemplate(projectMan, operation, regionId, isMultiple)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdByAk restInvoke failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk restInvoke failed:%v", err))
         return
     }
 
@@ -149,7 +149,7 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
     cliRequest.XApiexplorerAuth = true
     response, err := restInvoke(cliRequest)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdByAk restInvoke failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk restInvoke failed:%v", err))
         return
     }
 
@@ -158,7 +158,7 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
 
     domainId, isDomainIdFlag := jsonBody[domainIdTag].(string)
     if !isUserIdFlag || !isDomainIdFlag {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdByAk get userId or domainId failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk get userId or domainId failed:%v", response.StatusCode))
     }
 
     return
@@ -186,7 +186,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
     definition, err := getProductTemplate(IAM_SERVER, operation, regionId, isMultiple)
 
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdByAk getProductTemplate failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken getProductTemplate failed:%v", err))
         return
     }
 
@@ -198,7 +198,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
 
     response, err := restInvoke(cliRequest)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdByToken restInvoke failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken restInvoke failed:%v", err))
         return
     }
 
@@ -211,11 +211,11 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
 
             if domainMap, ok := userMap[domain].(map[string]interface{}); ok {
                 if domainId, isDomainIdFlag = domainMap[id].(string); !isDomainIdFlag {
-                    util.CLIDebug(fmt.Sprintf("cli.GetUserIdByAk get domainId failed:%v", err))
+                    util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken get domainId failed:%v", response.StatusCode))
                 }
             }
             if userId, isUserIdFlag = userMap[id].(string); !isUserIdFlag {
-                util.CLIDebug(fmt.Sprintf("cli.GetUserIdByAk get userId failed:%v", err))
+                util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken get userId failed:%v", response.StatusCode))
             }
             return
         }

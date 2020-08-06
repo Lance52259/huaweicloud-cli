@@ -76,6 +76,7 @@ func serviceAutoComplete(complete *Complete) {
     } else {
         // get service and operation parameter
         paramSlice = getServiceParameter(args, currentArgs, serviceName, complete.Parameter)
+
     }
 
     if len(paramSlice) == 0 {
@@ -139,6 +140,7 @@ func getServiceParameter(args []string, currentArgs string, serviceName string, 
         if err != nil {
             return nil
         }
+
         // add default param
         serviceParam = addDefaultParam(serviceParam)
         ServiceParamSlice = serviceParam
@@ -209,7 +211,11 @@ func getServiceParam(args []string, Parameter []string) ([]string, error) {
     }
     // 处理参数，非必要参数不展示
     for _, param := range command.definition.Params {
-        if isHiddenParam(param.ParamName) {
+        printHiddenParams := hiddenParams
+        if util.IsContainParam(serviceName, denyAkSkService) {
+            printHiddenParams = denyAkSkHiddenParams
+        }
+        if util.IsContainParam(param.ParamName, printHiddenParams) {
             continue
         }
         paramSlice = append(paramSlice, config.ParamPrefix+param.Alias)

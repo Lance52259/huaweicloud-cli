@@ -488,10 +488,12 @@ func constructCommand(commandStr []string) (command Command, err error) {
 }
 
 func checkRegion(command Command, region string) error {
-    if !command.isHelp {
-        if region == config.NullString {
+
+    if region == config.NullString {
+        if !command.isHelp {
             return fmt.Errorf(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP, config.Language))
         }
+        return nil
     }
 
     var isRegionTrue bool
@@ -1849,15 +1851,11 @@ func processServiceCommand(serviceCmd []string) {
 
 func SendHelpReportInfo(commandStr []string) {
     var profileName string
-    for _, v := range commandStr {
-        strArr := strings.Split(v, equalSign)
-        if len(strArr) > 1 {
-            if strings.EqualFold(paramProfile, strArr[0]) {
-                profileName = strArr[1]
-                break
-            }
-        }
+
+    if profileValue := getItemValueByName(commandStr, config.PROFILE); len(profileValue) > 0 {
+        profileName = profileValue
     }
+
     profile, err := config.GetProfile(profileName)
     if err == nil {
         config.CurrentProfile = profile
