@@ -15,6 +15,7 @@ func TestNewFileCache(t *testing.T) {
     fCache := NewFileCache(fcType, filePath)
     assert.Equal(t, FC_HELP, fCache.FcType)
     assert.Equal(t, filePath, fCache.filename)
+    _ = os.Remove(filePath)
 }
 
 func TestLoadFCache(t *testing.T) {
