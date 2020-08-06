@@ -127,6 +127,7 @@ func ConstructReportInfo(commandStr []string) ReportInfo {
     }
     return reportInfo
 }
+
 func GetUserIdAndDomainIdByAk() (userId, domainId string) {
     flag, isMultiple, operation := isOperationValid(projectMan, currentUserInfo)
     if !flag {
@@ -137,7 +138,14 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
     if err != nil || len(regionList.RegionList) < 1 {
         return
     }
-    regionId := regionList.RegionList[0]
+
+    var regionId string
+
+    if strings.EqualFold(meta.EnvType, "beta") {
+        regionId = regionList.RegionList[0]
+    } else {
+        regionId = "cn-north-4"
+    }
 
     definition, err := getProductTemplate(projectMan, operation, regionId, isMultiple)
     if err != nil {
