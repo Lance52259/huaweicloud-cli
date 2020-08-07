@@ -54,14 +54,22 @@ type ApiDefinition struct {
     HasProjectIdParam bool
 }
 
-// service, operation cache
+// service cache
 type ItemList struct {
     Description  string              `json:"description"`
     UpdateTime   int64               `json:"updateTime"`
-    IsMultiple   bool                `json:"isMultiple"`
+    IsMultiple   bool                `json:"isMultiple,omitempty"`
     Items        []string            `json:"items,omitempty"`
     ApiList      map[string][]string `json:"apiList,omitempty"`
     GlobalServer []string            `json:"globalServer,omitempty"`
+}
+
+// operation cache
+type OperationList struct {
+    Description string              `json:"description"`
+    UpdateTime  int64               `json:"updateTime"`
+    IsMultiple  bool                `json:"isMultiple"`
+    ApiList     map[string][]string `json:"apiList,omitempty"`
 }
 
 type ApiRegionList struct {

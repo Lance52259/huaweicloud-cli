@@ -128,7 +128,7 @@ func TestGetApiDetailFromRemote(t *testing.T) {
     assert.NotNil(t, operations)
     assert.Nil(t, err)
     var serviceApi string
-    for apiName, version := range operations {
+    for apiName, version := range operations.ApiList {
         if len(version) == 0 {
             serviceApi = apiName
         } else {
@@ -136,11 +136,11 @@ func TestGetApiDetailFromRemote(t *testing.T) {
         }
         break
     }
-    regionList, err := GetApiRegionList(services[0], serviceApi)
+    regionList, err := GetApiRegionList(services[0], serviceApi, operations.IsMultiple)
     assert.Nil(t, err)
     region := regionList.RegionList[0]
 
-    apiDef, err := getProductTemplate(services[0], serviceApi, region)
+    apiDef, err := getProductTemplate(services[0], serviceApi, region, operations.IsMultiple)
     assert.NotNil(t, apiDef)
     assert.Nil(t, err)
 

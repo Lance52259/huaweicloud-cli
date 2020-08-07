@@ -270,11 +270,11 @@ func (ctx *Context) buildJsonInputPath(project string, templateCtx map[string]st
 func addQueryParameters(queryKey string, values []interface{}) (queryStr string, err error) {
     for _, item := range values {
         if v, ok := item.(string); ok {
-            queryStr += "&" + queryKey + "=" + v
+            queryStr += addSign + queryKey + equalSign + v
         } else if v, ok := item.(float64); ok {
-            queryStr += "&" + queryKey + "=" + strconv.FormatFloat(v, 'f', -1, 64)
+            queryStr += addSign + queryKey + equalSign + strconv.FormatFloat(v, 'f', -1, 64)
         } else if v, ok := item.(bool); ok {
-            queryStr += "&" + queryKey + "=" + strconv.FormatBool(v)
+            queryStr += addSign + queryKey + equalSign + strconv.FormatBool(v)
         } else {
             return queryStr, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, config.Language, queryKey))
         }
@@ -291,14 +291,14 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
                 // json中 数据类型有数字 字符串 布尔 Null(匹配字符串转成空字符串"") 数组 和 对象(json对象)
                 // query我们这里不支持复杂对象
                 if strValue, ok := queryValue.(string); ok {
-                    queryStr += "&" + queryKey + "=" + strValue
+                    queryStr += addSign + queryKey + equalSign + strValue
                 } else if floatValue, ok := queryValue.(float64); ok {
-                    queryStr += "&" + queryKey + "=" + strconv.FormatFloat(floatValue, 'f', -1, 64)
+                    queryStr += addSign + queryKey + equalSign + strconv.FormatFloat(floatValue, 'f', -1, 64)
                 } else if boolValue, ok := queryValue.(bool); ok {
-                    queryStr += "&" + queryKey + "=" + strconv.FormatBool(boolValue)
+                    queryStr += addSign + queryKey + equalSign + strconv.FormatBool(boolValue)
                 } else if arrayValue, ok := queryValue.([]interface{}); ok {
                     paramStr, err := addQueryParameters(queryKey, arrayValue)
-                    if (err != nil) {
+                    if err != nil {
                         return err
                     }
                     queryStr += paramStr
@@ -311,7 +311,7 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
         for index := 0; index < len(ctx.queryParams); index++ {
             param := ctx.queryParams[index]
             paramKey, paramValue := getParamDetail(param)
-            queryStr += "&" + paramKey + "=" + paramValue
+            queryStr += addSign + paramKey + equalSign + paramValue
         }
     }
 
@@ -375,7 +375,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
         queryInput := ctx.jsonInput["formData"]
         if queryParam, ok := queryInput.(map[string]interface{}); ok {
             for queryKey, queryValue := range queryParam {
-                ctx.formData = append(ctx.formData, config.ParamPrefix+queryKey+"="+queryValue.(string))
+                ctx.formData = append(ctx.formData, config.ParamPrefix+queryKey+equalSign+queryValue.(string))
             }
         }
     }
@@ -441,7 +441,7 @@ func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
         if headerParam, ok := headerInput.(map[string]interface{}); ok {
             for headerKey, headerValue := range headerParam {
                 // transformParam
-                cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+headerKey+"="+headerValue.(string))
+                cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+headerKey+equalSign+headerValue.(string))
             }
         }
     } else {
@@ -509,13 +509,13 @@ func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest, authMode meta
             for _, value := range ctx.authParams {
                 paramKey, paramValue := getParamDetail(value)
                 if strings.EqualFold(config.DOMAIN_ID, paramKey) {
-                    cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+config.X_DOMAIN_ID+"="+paramValue)
+                    cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+config.X_DOMAIN_ID+equalSign+paramValue)
                     return nil
                 }
             }
         }
         if ctx.profile.DomainId != config.NullString {
-            cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+config.X_DOMAIN_ID+"="+ctx.profile.DomainId)
+            cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+config.X_DOMAIN_ID+equalSign+ctx.profile.DomainId)
             return nil
         }
         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR, config.Language))
@@ -534,7 +534,7 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
     return cliRequest, err
 }
 
-func GetApiRegionList(service, operation string) (*meta.ApiRegionList, error) {
+func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegionList, error) {
     split := strings.Split(operation, REF_SEPARATOR)
     apiVersion := config.NullString
     if len(split) == 2 {
@@ -550,7 +550,7 @@ func GetApiRegionList(service, operation string) (*meta.ApiRegionList, error) {
         return fileCache.Data.(*meta.ApiRegionList), nil
     }
 
-    remoteRegionList, err := getApiRegionListFromRemote(service, split)
+    remoteRegionList, err := getApiRegionListFromRemote(service, split, isMultiple)
     if err == nil {
         regionListPath := meta.GetServicePath(service) + meta.RegionList
         util.MakeDirIfNotExist(regionListPath)
@@ -578,8 +578,8 @@ func SetInnerRequestFlag() {
     }
 }
 
-func getApiRegionListFromRemote(service string, operation []string) (*meta.ApiRegionList, error) {
-    if IsMultipleService && len(operation) == 1 {
+func getApiRegionListFromRemote(service string, operation []string, isMultiple bool) (*meta.ApiRegionList, error) {
+    if isMultiple && len(operation) == 1 {
         // 如果服务是多版本服务，则接口调用时必须传入版本信息
         return nil, fmt.Errorf(util.GetMessage(util.MSG_NO_API_VERSION_ERROR, config.Language))
     }
@@ -598,7 +598,7 @@ func getApiRegionListFromRemote(service string, operation []string) (*meta.ApiRe
     if err != nil {
         if config.RegionListUrl == config.ApiExplorerDomain+"/v4/regions" {
             config.RegionListUrl = config.ApiExplorerBackup + "/v4/regions"
-            return getApiRegionListFromRemote(service, operation)
+            return getApiRegionListFromRemote(service, operation, isMultiple)
         }
         config.RegionListUrl = config.ApiExplorerDomain + "/v4/regions"
         return nil, err
@@ -608,7 +608,7 @@ func getApiRegionListFromRemote(service string, operation []string) (*meta.ApiRe
     if err != nil {
         if config.RegionListUrl == config.ApiExplorerDomain+"/v4/regions" {
             config.RegionListUrl = config.ApiExplorerBackup + "/v4/regions"
-            return getApiRegionListFromRemote(service, operation)
+            return getApiRegionListFromRemote(service, operation, isMultiple)
         }
         config.RegionListUrl = config.ApiExplorerDomain + "/v4/regions"
         return nil, err

@@ -13,6 +13,7 @@ import (
 type Command struct {
     commandType CmdType             // 命令类型 系统命令 业务命令
     service     string              // 服务名称
+    isMultiple  bool                // 服务是否是多版本
     operation   string              // 具体操作
     definition  *meta.ApiDefinition // 命令模板
     defFile     string              // 定义模板文件
@@ -43,8 +44,8 @@ func printServiceOperations(service string) error {
         return err
     }
 
-    for apiName, versionList := range operations {
-        if len(versionList) > 1 && IsMultipleService {
+    for apiName, versionList := range operations.ApiList {
+        if len(versionList) > 1 && operations.IsMultiple {
             for _, version := range versionList {
                 if version != config.NullString {
                     fmt.Println(config.SpaceStr + apiName + REF_SEPARATOR + version)

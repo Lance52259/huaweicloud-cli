@@ -71,23 +71,23 @@ func TestGetServiceParam(t *testing.T) {
 }
 
 func TestGetConfigureParam(t *testing.T) {
-    argSet := []string{"configure", config.SET}
+    argSet := []string{CONFIGURE, config.SET}
     setResult := getConfigureParam(argSet)
     assert.Equal(t, configureSetParam, setResult)
 
-    argList := []string{"configure", config.LIST}
+    argList := []string{CONFIGURE, config.LIST}
     listResult := getConfigureParam(argList)
     assert.Equal(t, configureListParam, listResult)
 
-    argShow := []string{"configure", config.SHOW}
+    argShow := []string{CONFIGURE, config.SHOW}
     showResult := getConfigureParam(argShow)
     assert.Equal(t, configureShowParam, showResult)
 
-    argDelete := []string{"configure", config.DELETE}
+    argDelete := []string{CONFIGURE, config.DELETE}
     deleteResult := getConfigureParam(argDelete)
     assert.Equal(t, configureDeleteParam, deleteResult)
 
-    argDefault := []string{"configure", "default"}
+    argDefault := []string{CONFIGURE, config.DefaultProfile}
     defaultResult := getConfigureParam(argDefault)
 
     var expected []string

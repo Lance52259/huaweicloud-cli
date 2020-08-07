@@ -11,6 +11,11 @@ import (
     "time"
 )
 
+const (
+    separator = "/"
+    semicolon = ";"
+)
+
 type CipherKey struct {
     CreateTime     int64  `json:"createTime"`
     CryptComponent string `json:"cryptComponent"`
@@ -104,10 +109,10 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
     var roots [4]string
     roots[0] = DefaultRootKey
 
-    rootPaths := strings.Split(cipherKey.CryptComponent, ";")
+    rootPaths := strings.Split(cipherKey.CryptComponent, semicolon)
     for index := 0; index < len(rootPaths); index++ {
         path := rootPaths[index]
-        rootFile := meta.GetRootPath() + cipherRoot + "/" + path
+        rootFile := meta.GetRootPath() + cipherRoot + separator + path
         rootKey, err := ioutil.ReadFile(rootFile)
         if err != nil {
             return roots, err
@@ -118,7 +123,7 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
 }
 
 func saveCipherKey(cipherKey CipherKey) (err error) {
-    cipherBytes, err := json.MarshalIndent(cipherKey, "", "\t")
+    cipherBytes, err := json.MarshalIndent(cipherKey, NullString, "\t")
     if err != nil {
         return err
     }
@@ -137,25 +142,25 @@ func createRootCipher() (string, [4]string, error) {
     if err == nil {
         err = os.RemoveAll(parentPath)
         if err != nil {
-            return "", roots, err
+            return NullString, roots, err
         }
     }
     if err = os.Mkdir(parentPath, 0777); err != nil {
-        return "", roots, err
+        return NullString, roots, err
     }
 
     roots[0] = DefaultRootKey
     var rootCipherPath string
     path1 := util.GenerateRandomData(8)
-    rootCipherPath = path1 + "/"
+    rootCipherPath = path1 + separator
     file1 := util.GenerateRandomData(8)
-    rootCipherPath += file1 + ";"
+    rootCipherPath += file1 + semicolon
     path2 := util.GenerateRandomData(8)
-    rootCipherPath += path2 + "/"
+    rootCipherPath += path2 + separator
     file2 := util.GenerateRandomData(8)
-    rootCipherPath += file2 + ";"
+    rootCipherPath += file2 + semicolon
     path3 := util.GenerateRandomData(8)
-    rootCipherPath += path3 + "/"
+    rootCipherPath += path3 + separator
     file3 := util.GenerateRandomData(8)
     rootCipherPath += file3
 
@@ -163,31 +168,31 @@ func createRootCipher() (string, [4]string, error) {
     roots[1] = data
     err = createRootFile(parentPath, path1, file1, data)
     if err != nil {
-        return "", roots, err
+        return NullString, roots, err
     }
     data = util.GenerateRandomData(RootLen)
     roots[2] = data
     err = createRootFile(parentPath, path2, file2, data)
     if err != nil {
-        return "", roots, err
+        return NullString, roots, err
     }
     data = util.GenerateRandomData(RootLen)
     roots[3] = data
     err = createRootFile(parentPath, path3, file3, data)
     if err != nil {
-        return "", roots, err
+        return NullString, roots, err
     }
 
     return rootCipherPath, roots, nil
 }
 
 func createRootFile(parentPath string, dir string, filename string, data string) error {
-    path := parentPath + "/" + dir
+    path := parentPath + separator + dir
     err := os.Mkdir(path, 0777)
     if err != nil {
         return err
     }
-    fileName := path + "/" + filename
+    fileName := path + separator + filename
     fp, err := os.Create(fileName)
     if err != nil {
         return err
@@ -239,7 +244,7 @@ func UpdateCipher() {
         if err != nil {
             return
         }
-        defer removePath(rootPathBak, cipherFilePathBak)
+        defer util.RemovePath(rootPathBak, cipherFilePathBak)
         return
     }
     // 备份config.json文件内容
@@ -247,7 +252,7 @@ func UpdateCipher() {
     if err != nil {
         return
     }
-    defer removePath(configPathBak)
+    defer util.RemovePath(configPathBak)
     configuration, err := GetConfiguration()
 
     if err == nil {
@@ -256,34 +261,12 @@ func UpdateCipher() {
         if err != nil {
             return
         }
-        defer removePath(rootPathBak, cipherFilePathBak)
+        defer util.RemovePath(rootPathBak, cipherFilePathBak)
 
         if err = saveConfiguration(configuration); err != nil {
             util.CLIDebug(fmt.Sprintf("cipherkey.Updatecipher save config.json failed:%v", err))
             rollback()
             return
-        }
-    }
-}
-
-// 删除文件/文件夹
-func removePath(paths ...string) {
-    for _, path := range paths {
-        if _, err := os.Stat(path); !os.IsNotExist(err) {
-            err := os.RemoveAll(path)
-            if err != nil {
-                util.CLIDebug(fmt.Sprintf("cipherkey.removePath delete file %v failed:%v", path, err))
-            }
-        }
-    }
-}
-
-// 重命名文件/文件夹
-func renamePath(oldPath, newPath string) {
-    if _, err := os.Stat(oldPath); err == nil {
-        err := os.Rename(oldPath, newPath)
-        if err != nil {
-            util.CLIDebug(fmt.Sprintf("cipherkey.renamePath rename file %v to %v failed:%v", oldPath, newPath, err))
         }
     }
 }
@@ -298,12 +281,12 @@ func rollback() {
     cipherFilePath := meta.GetRootPath() + cipherFile
     cipherFilePathBak := meta.GetRootPath() + cipherFileBak
 
-    removePath(configPath)
-    renamePath(configPathBak, configPath)
-    removePath(rootPath)
-    renamePath(rootPathBak, rootPath)
-    removePath(cipherFilePath)
-    renamePath(cipherFilePathBak, cipherFilePath)
+    util.RemovePath(configPath)
+    util.RenamePath(configPathBak, configPath)
+    util.RemovePath(rootPath)
+    util.RenamePath(rootPathBak, rootPath)
+    util.RemovePath(cipherFilePath)
+    util.RenamePath(cipherFilePathBak, cipherFilePath)
 }
 
 func resetRootKey() (CipherKey, error) {
@@ -319,17 +302,17 @@ func resetRootKey() (CipherKey, error) {
     cipherFilePathTemp := meta.GetRootPath() + cipherFileBak
     err = os.Rename(cipherFilePath, cipherFilePathTemp)
     if err != nil {
-        removePath(rootPath)
-        renamePath(rootPathTemp, rootPath)
+        util.RemovePath(rootPath)
+        util.RenamePath(rootPathTemp, rootPath)
         return cipherKey, err
     }
 
     cipherKey, err = LoadCipherKey()
     if err != nil {
-        removePath(rootPath)
-        renamePath(rootPathTemp, rootPath)
-        removePath(cipherFilePath)
-        renamePath(cipherFilePathTemp, cipherFilePath)
+        util.RemovePath(rootPath)
+        util.RenamePath(rootPathTemp, rootPath)
+        util.RemovePath(cipherFilePath)
+        util.RenamePath(cipherFilePathTemp, cipherFilePath)
         util.CLIDebug(fmt.Sprintf("cipherkey.resetRootKey load cipherkey failed:%v", err))
         return cipherKey, fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language, rootPath))
     }

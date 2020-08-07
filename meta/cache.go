@@ -11,10 +11,11 @@ import (
 type CacheType string
 
 const (
-    FC_HELP CacheType = "FC_HELP"
-    FC_API  CacheType = "FC_API"
-    FC_HOST CacheType = "FC_HOST"
-    FC_REGION CacheType = "FC_REGION"
+    FC_HELP      CacheType = "FC_HELP"
+    FC_OPERATION CacheType = "FC_OPERATION"
+    FC_API       CacheType = "FC_API"
+    FC_HOST      CacheType = "FC_HOST"
+    FC_REGION    CacheType = "FC_REGION"
 )
 
 type FileCache struct {
@@ -32,7 +33,6 @@ func NewFileCache(fcType CacheType, filename string) *FileCache {
         filename: filename,
     }
 }
-
 
 // if load failed, you need get meta remote
 func (fc *FileCache) load() error {
@@ -111,6 +111,15 @@ func (fc *FileCache) UpdateTime() error {
             if err != nil {
                 util.CLIDebug(fmt.Sprintf("udpate regionlist cache time failed:%v", err))
                 return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_UPDATETIME_ERROR, Language, string(FC_HOST)+" "+fc.filename))
+            }
+        }
+    } else if fc.FcType == FC_OPERATION {
+        if tempOperationList, ok := fc.Data.(*OperationList); ok {
+            tempOperationList.UpdateTime = time.Now().Unix()
+            dataByte, err = json.MarshalIndent(tempOperationList, "", "\t")
+            if err != nil {
+                util.CLIDebug(fmt.Sprintf("udpate help cache time failed:%v", err))
+                return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_UPDATETIME_ERROR, Language, string(FC_OPERATION)+" "+fc.filename))
             }
         }
     }

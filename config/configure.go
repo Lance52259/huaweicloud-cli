@@ -343,7 +343,7 @@ func GetConfiguration() (Configuration, error) {
         if err != nil {
             return configuration, err
         }
-        defer removePath(configPathBak)
+        defer util.RemovePath(configPathBak)
 
         configuration.Crypter = configuration.CryptKey
         configuration.CryptKey = NullString
@@ -522,13 +522,13 @@ func InteractiveInitConfig(params map[string]string) {
                 fmt.Println(util.GetMessage(util.MSG_CANCELED_INITIALIZE, Language))
                 return
             } else if strings.EqualFold(flag, Yes) {
-                removePath(cipherPath, configPath, rootPath)
+                util.RemovePath(cipherPath, configPath, rootPath)
             } else {
                 fmt.Println(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
                 return
             }
         } else {
-            removePath(cipherPath, configPath, rootPath)
+            util.RemovePath(cipherPath, configPath, rootPath)
             IsMutual = false
         }
     }
@@ -764,7 +764,7 @@ func setProfileValue(paramMap map[string]string, profile *Profile, isProfileExis
     }
 }
 
-func modifyConfiguration(paramMap map[string]string, operation string) error {
+func ModifyConfiguration(paramMap map[string]string, operation string) error {
     configPath := meta.GetRootPath() + configFile
     if _, err := os.Stat(configPath); os.IsNotExist(err) {
         defaultProfile := DefaultProfile
@@ -842,7 +842,7 @@ func Set(paramMap map[string]string) error {
             if strings.EqualFold(flag, No) {
                 fmt.Println(util.GetMessage(util.MSG_CANCELED_SET, Language))
             } else if strings.EqualFold(flag, Yes) {
-                if err := modifyConfiguration(paramMap, SET); err != nil {
+                if err := ModifyConfiguration(paramMap, SET); err != nil {
                     return err
                 }
                 _ = util.RecordCommand(os.Args, Success)
@@ -856,7 +856,7 @@ func Set(paramMap map[string]string) error {
         }
     }
 
-    if err := modifyConfiguration(paramMap, SET); err != nil {
+    if err := ModifyConfiguration(paramMap, SET); err != nil {
         return err
     }
     _ = util.RecordCommand(os.Args, Success)

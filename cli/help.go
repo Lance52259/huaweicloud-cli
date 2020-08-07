@@ -174,7 +174,7 @@ func AssociationService(service, input string) {
         return
     }
 
-    for apiName, apiVersions := range operations {
+    for apiName, apiVersions := range operations.ApiList {
         lowerOperation := strings.ToLower(apiName)
         if strings.Contains(lowerOperation, strings.ToLower(split[0])) {
             if !isValidInput {
@@ -184,7 +184,7 @@ func AssociationService(service, input string) {
                 fmt.Println()
                 isValidInput = true
             }
-            if len(apiVersions) <= 1 || !IsMultipleService {
+            if len(apiVersions) <= 1 || !operations.IsMultiple {
                 fmt.Println(spaceStr + apiName)
                 continue
             }
@@ -249,51 +249,49 @@ func MetaCmdHelp() {
     }
 }
 
-func writeLocalCache(fileName string, fcType meta.CacheType, items interface{}, globalService []string) {
+func writeLocalCache(fileName string, fcType meta.CacheType, items []string, globalService []string) {
     newCache := meta.NewFileCache(fcType, fileName)
     operationList := meta.ItemList{}
     operationList.UpdateTime = time.Now().Unix()
-    if item, ok := items.(map[string][]string); ok {
-        operationList.ApiList = item
-        operationList.IsMultiple = IsMultipleService
-    }
-    if item, ok := items.([]string); ok {
-        operationList.Items = item
-        operationList.GlobalServer = globalService
-    }
+
+    operationList.Items = items
+    operationList.GlobalServer = globalService
     newCache.SetCacheData(&operationList)
     _ = newCache.UpdateTime()
 }
 
-func getServiceOperations(service string) (map[string][]string, bool, error) {
+func getServiceOperations(service string) (*meta.OperationList, bool, error) {
     fileName := meta.GetFullFileName(service, meta.ApiListFile)
     isLocalCache := false
 
     fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
     if err == nil && !fileCache.IsExpired() {
-        item, ok := fileCache.Data.(*meta.ItemList)
+        item, ok := fileCache.Data.(*meta.OperationList)
         if ok && item.ApiList != nil {
             isLocalCache = true
-            IsMultipleService = item.IsMultiple
-            return item.ApiList, isLocalCache, nil
+            return item, isLocalCache, nil
         }
     }
 
     remoteOperations, err := getOperationsFromRemote(service)
+
     if err == nil {
         servicePath := meta.GetServicePath(service)
         util.MakeDirIfNotExist(servicePath)
-        writeLocalCache(fileName, meta.FC_HELP, remoteOperations, nil)
+
+        newCache := meta.NewFileCache(meta.FC_OPERATION, fileName)
+        newCache.SetCacheData(remoteOperations)
+        _ = newCache.UpdateTime()
+
         return remoteOperations, isLocalCache, nil
     }
 
     if fileCache != nil && fileCache.IsExpired() {
         _ = fileCache.UpdateTime()
         isLocalCache = true
-        item, ok := fileCache.Data.(*meta.ItemList)
+        item, ok := fileCache.Data.(*meta.OperationList)
         if ok && item.ApiList != nil {
-            IsMultipleService = item.IsMultiple
-            return item.ApiList, isLocalCache, nil
+            return item, isLocalCache, nil
         }
     }
 
@@ -315,7 +313,8 @@ func getServicesFromRemote() ([]string, []string, error) {
         }
         config.ServicesUrl = config.ApiExplorerDomain + "/v2/products?online_cli=1"
         util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
-        return nil, nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language), util.GetMessage1(util.MSG_ONLINE_HELP_TIP, config.Language, config.SupportUrl))
+
+        return nil, nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language) + "  " + util.GetMessage1(util.MSG_ONLINE_HELP_TIP, config.Language, config.SupportUrl))
     }
 
     var services []string
@@ -404,8 +403,8 @@ func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, er
     return parseAndReturnApiDefinitionV2(apiDefMap)
 }
 
-func getApiDetailFromRemote(service string, operation []string, region string) (*meta.ApiDefinition, error) {
-    if IsMultipleService && len(operation) == 1 {
+func getApiDetailFromRemote(service string, operation []string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
+    if isMultiple && len(operation) == 1 {
         // 如果服务是多版本服务，则接口调用时必须传入版本信息
         return nil, fmt.Errorf(util.GetMessage(util.MSG_NO_API_VERSION_ERROR, config.Language))
     }
@@ -429,7 +428,7 @@ func getApiDetailFromRemote(service string, operation []string, region string) (
     if err != nil {
         if config.ApiUrl == config.ApiExplorerDomain+"/v3/apis/detail" {
             config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
-            return getApiDetailFromRemote(service, operation, region)
+            return getApiDetailFromRemote(service, operation, region, isMultiple)
         }
         config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
         return nil, err
@@ -439,7 +438,7 @@ func getApiDetailFromRemote(service string, operation []string, region string) (
     if err != nil {
         if config.ApiUrl == config.ApiExplorerDomain+"/v3/apis/detail" {
             config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
-            return getApiDetailFromRemote(service, operation, region)
+            return getApiDetailFromRemote(service, operation, region, isMultiple)
         }
         config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
         return nil, err
