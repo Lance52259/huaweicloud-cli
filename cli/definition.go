@@ -13,15 +13,17 @@ const (
     REGION_ODINL = "br-iaas-odin1"
     CN_NORTH_SIX = "cn-north-6"
     // 参数项目id  配置中的项目id 用project-id 在config包中定义
-    PROJECT_ID    = "project_id"
-    X_AUTH_TOKEN  = "x-auth-token"
-    AUTHORIZATION = "authorization"
-    DATE          = "date"
-    CONTENT_TYPE  = "content-type"
-    TAG_HTTPS     = "https"
-    typeStr  = "type"
-    REQUIRED = "required"
-    inStr    = "in"
+    PROJECT_ID              = "project_id"
+    X_AUTH_TOKEN            = "x-auth-token"
+    AUTHORIZATION           = "authorization"
+    DATE                    = "date"
+    CONTENT_TYPE            = "content-type"
+    TAG_HTTPS               = "https"
+    typeStr                 = "type"
+    REQUIRED                = "required"
+    inStr                   = "in"
+    GET_TOKEN_API_NAME      = "KeystoneCreateUserTokenByPassword"
+    EXCHANGE_TOKEN_API_NAME = "KeystoneCreateScopedToken"
 
     MAX_WAIT_LOOP = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
 
@@ -31,7 +33,21 @@ const (
     Bash           = "bash"
     Hcloud         = "hcloud"
     COLON          = ":"
-    AITE           = "@"
+
+    equalSign     = "="
+    addSign       = "&"
+    AITE          = "@"
+    yes           = "-y"
+    clear         = "--clear"
+    MEETING       = "Meeting"
+    regionHelpStr = "--region\n    required    string    "
+    minLength     = "minLength"
+    maxLength     = "maxLength"
+    pattern       = "pattern"
+    minItems      = "minItems"
+    maxItems      = "maxItems"
+    maximum       = "maximum"
+    minimum       = "minimum"
 )
 
 type CmdType string
@@ -39,6 +55,13 @@ type CmdType string
 const (
     SYSTEM  CmdType = "SYSTEM"
     SERVICE CmdType = "SERVICE"
+)
+
+type ActionType string
+
+const (
+    VIEW  ActionType = "view"
+    DEBUG ActionType = "debug"
 )
 
 type ParamPosition string
@@ -98,15 +121,18 @@ var AkskAuthentication = []string{
 var (
     ParamsLib            = make([]meta.InnerParam, MAX_PARAMA_NUM)
     ResultMap            = make(map[string]interface{})
+    hiddenParams         = []string{X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
+    denyAkSkHiddenParams = []string{X_AUTH_TOKEN, DATE, CONTENT_TYPE}
+    denyAkSkService      = []string{MEETING}
     NormalGlobalService  = []string{CDN_SERVER}
     SpecialGlobalService = []string{IAM_SERVER}
     InnerRequestFlag     = false
-    IsMultipleService    = false
-    CommandMap           = map[string]func(singleCmd []string){
-        "version": config.ShowVersion,
-        "update":  checkUpgrade,
-        "history": GetHistoryCommand,
-        "meta":    operatorMeta,
+
+    CommandMap = map[string]func(singleCmd []string){
+        VERSION: config.ShowVersion,
+        UPDATE:  checkUpgrade,
+        HISTORY: GetHistoryCommand,
+        META:    operatorMeta,
     }
 
     numberType = []string{"integer", "number", "float"}
@@ -119,7 +145,7 @@ var (
         string(FLOAT):   string(ARRAY_FLOAT),
     }
 
-    parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+    parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error{
         string(STRING):         parseStringAndFile,
         string(FILE):           parseStringAndFile,
         string(INTEGER):        parseInteger,
@@ -141,6 +167,8 @@ const (
     TAG_GROUPID              = "group_id"
     TAG_ENUM                 = "enum"
     TAG_BASE_PATH            = "base_path"
+    TAG_HOST                 = "host"
+    TAG_X_APIEXPLORER_AUTH   = "x-apiexplorer-auth"
     TAG_PARAMETERS           = "parameters"
     TAG_REQUESTBODY          = "requestBody"
     TAG_CONTENT              = "content"

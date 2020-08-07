@@ -304,3 +304,67 @@ func TestPrintPrettyJson(t *testing.T) {
     PrintPrettyJson(input)
     assert.True(t, true)
 }
+
+func TestDesensitized(t *testing.T) {
+    s := "123"
+    expected := "***"
+    result := Desensitized(s)
+    assert.Equal(t, expected, result)
+
+    s = "12345"
+    expected = "****5"
+    result = Desensitized(s)
+    assert.Equal(t, expected, result)
+
+    s = "123456"
+    expected = "1****6"
+    result = Desensitized(s)
+    assert.Equal(t, expected, result)
+}
+
+func TestRemovePath(t *testing.T) {
+    testPath := "test"
+
+    if err := os.Mkdir(testPath, 0777); err == nil {
+
+        _, err = os.Stat(testPath)
+        if err == nil {
+            assert.False(t, os.IsNotExist(err))
+        }
+
+        RemovePath(testPath)
+        _, err = os.Stat(testPath)
+        if err != nil {
+            assert.True(t, os.IsNotExist(err))
+        }
+
+    }
+
+}
+
+func TestRenamePath(t *testing.T) {
+    testPath := "test"
+    newTestPath := "newTest"
+
+    if err := os.Mkdir(testPath, 0777); err == nil {
+
+        _, err = os.Stat(testPath)
+        assert.False(t, os.IsNotExist(err))
+        _, err = os.Stat(newTestPath)
+        assert.True(t, os.IsNotExist(err))
+
+        RenamePath(testPath, newTestPath)
+
+        _, err = os.Stat(testPath)
+        if err != nil {
+            assert.True(t, os.IsNotExist(err))
+        }
+        _, err = os.Stat(newTestPath)
+        if err == nil {
+            assert.False(t, os.IsNotExist(err))
+        }
+
+        RemovePath(newTestPath)
+
+    }
+}

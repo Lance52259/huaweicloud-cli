@@ -1,0 +1,271 @@
+package cli
+
+import (
+    "bytes"
+    "encoding/json"
+    "fmt"
+    "hwcloudcli/config"
+    "hwcloudcli/meta"
+    "hwcloudcli/util"
+    "io/ioutil"
+    "net/http"
+    "strings"
+)
+
+const (
+    projectMan            = "ProjectMan"
+    currentUserInfo       = "currentUserInfo"
+    keystoneValidateToken = "KeystoneValidateToken"
+
+    domain = "domain"
+    id     = "id"
+    user   = "user"
+    token  = "token"
+
+    userIdTag   = "user_id"
+    domainIdTag = "domain_id"
+)
+
+type ReportInfo struct {
+    RegionId     string     `json:"region_id,omitempty"`
+    ProductShort string     `json:"product_short,omitempty"`
+    ApiName      string     `json:"api_name,omitempty"`
+    InfoVersion  string     `json:"info_version,omitempty"`
+    UserId       string     `json:"user_id,omitempty"`
+    DomainId     string     `json:"domain_id,omitempty"`
+    ActionType   ActionType `json:"action_type,omitempty"`
+}
+
+func CreateReportInfo() ReportInfo {
+    return ReportInfo{
+        ActionType: DEBUG,
+    }
+}
+
+// 上报用户使用信息
+func SendReportInfoRequest(reportInfo ReportInfo, url string) {
+    // api_name, product_short是必填参数
+    if reportInfo.ProductShort == config.NullString || reportInfo.ApiName == config.NullString {
+        return
+    }
+
+    jsons, err := json.Marshal(reportInfo)
+    if err != nil {
+        util.CLIDebug("cli.SendReportInfoRequest Marshal reportInfo error:" + err.Error())
+        return
+    }
+
+    // 对打印信息进行脱敏处理
+    bodyStr := string(jsons)
+    if reportInfo.UserId != config.NullString {
+        desensitizedUserId := util.Desensitized(reportInfo.UserId)
+        bodyStr = strings.Replace(bodyStr, reportInfo.UserId, desensitizedUserId, -1)
+    }
+    if reportInfo.DomainId != config.NullString {
+        desensitizedDomainId := util.Desensitized(reportInfo.DomainId)
+        bodyStr = strings.Replace(bodyStr, reportInfo.DomainId, desensitizedDomainId, -1)
+    }
+
+    util.CLIDebug("report info by url:" + url)
+    util.CLIDebug("report info by body:" + bodyStr)
+    body := bytes.NewReader(jsons)
+
+    request, err := http.NewRequest(METHOD_POST, url, body)
+    if err != nil {
+        util.CLIDebug("cli.SendReportInfoRequest NewRequest error:" + err.Error())
+        return
+    }
+
+    request.Header.Add(CONTENT_TYPE, TAG_APPLICATION_JSON)
+
+    response, err := sendRequest(request)
+
+    if err != nil {
+        if url == config.ReportInfoUrl {
+            url = config.ReportInfoUrlBack
+            SendReportInfoRequest(reportInfo, url)
+        }
+        util.CLIDebug("cli.SendReportInfoRequest sendRequest error:" + err.Error())
+        return
+    }
+
+    if !isSuccess(response.StatusCode) {
+        if url == config.ReportInfoUrl {
+            url = config.ReportInfoUrlBack
+            SendReportInfoRequest(reportInfo, url)
+            util.CLIDebug(fmt.Sprintf("cli.SendReportInfoRequest response StatusCode is failed: %v", response.StatusCode))
+        }
+    } else {
+        util.CLIDebug(fmt.Sprintf("cli.SendReportInfoRequest response StatusCode is success: %v", response.StatusCode))
+    }
+}
+
+func ConstructReportInfo(commandStr []string) ReportInfo {
+    reportInfo := CreateReportInfo()
+    reportInfo.ProductShort = commandStr[1]
+
+    if IsHelp(commandStr) {
+        reportInfo.ActionType = VIEW
+    }
+
+    if len(commandStr) > 2 {
+        split := strings.Split(commandStr[2], REF_SEPARATOR)
+        if len(split) == 2 {
+            reportInfo.ApiName = split[0]
+            reportInfo.InfoVersion = split[1]
+        } else {
+            reportInfo.ApiName = commandStr[2]
+        }
+    }
+
+    reportInfo.RegionId = getRegionForYaml(commandStr, reportInfo.ProductShort)
+
+    if config.CurrentProfile.AuthMode == meta.XAuthToken {
+        reportInfo.UserId, reportInfo.DomainId = GetUserIdAndDomainIdByToken(reportInfo.RegionId)
+    } else if config.CurrentProfile.AuthMode == meta.AKSK {
+        reportInfo.UserId, reportInfo.DomainId = GetUserIdAndDomainIdByAk()
+    }
+    return reportInfo
+}
+
+func GetUserIdAndDomainIdByAk() (userId, domainId string) {
+    flag, isMultiple, operation := isOperationValid(projectMan, currentUserInfo)
+    if !flag {
+        return
+    }
+
+    regionList, err := GetApiRegionList(projectMan, operation, isMultiple)
+    if err != nil || len(regionList.RegionList) < 1 {
+        return
+    }
+
+    var regionId string
+
+    if strings.EqualFold(meta.EnvType, "beta") {
+        regionId = regionList.RegionList[0]
+    } else {
+        regionId = "cn-north-4"
+    }
+
+    definition, err := getProductTemplate(projectMan, operation, regionId, isMultiple)
+    if err != nil {
+        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk restInvoke failed:%v", err))
+        return
+    }
+
+    cliRequest := buildRequest(definition.Request.Host, definition.Request.Path, meta.AKSK)
+    cliRequest.XApiexplorerAuth = true
+    response, err := restInvoke(cliRequest)
+    if err != nil {
+        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk restInvoke failed:%v", err))
+        return
+    }
+
+    jsonBody := getResponseJsonBody(response)
+    userId, isUserIdFlag := jsonBody[userIdTag].(string)
+
+    domainId, isDomainIdFlag := jsonBody[domainIdTag].(string)
+    if !isUserIdFlag || !isDomainIdFlag {
+        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk get userId or domainId failed:%v", response.StatusCode))
+    }
+
+    return
+}
+
+func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
+
+    flag, isMultiple, operation := isOperationValid(IAM_SERVER, keystoneValidateToken)
+    if !flag {
+        return
+    }
+
+    if strings.EqualFold(meta.EnvType, "beta") {
+        regionId = "cn-north-7"
+    } else {
+        if regionId == config.NullString {
+            regionList, err := GetApiRegionList(IAM_SERVER, operation, isMultiple)
+            if err != nil || len(regionList.RegionList) < 1 {
+                return
+            }
+            regionId = regionList.RegionList[0]
+        }
+    }
+
+    definition, err := getProductTemplate(IAM_SERVER, operation, regionId, isMultiple)
+
+    if err != nil {
+        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken getProductTemplate failed:%v", err))
+        return
+    }
+
+    cliRequest := buildRequest(definition.Request.Host, definition.Request.Path, meta.XAuthToken)
+    cliRequest.Headers = []string{
+        fmt.Sprintf("--X-Subject-Token=%v", config.CurrentProfile.GetEncryptToken()),
+    }
+    cliRequest.XApiexplorerAuth = true
+
+    response, err := restInvoke(cliRequest)
+    if err != nil {
+        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken restInvoke failed:%v", err))
+        return
+    }
+
+    jsonBody := getResponseJsonBody(response)
+
+    if tokenMap, ok := jsonBody[token].(map[string]interface{}); ok {
+        if userMap, ok := tokenMap[user].(map[string]interface{}); ok {
+            var isUserIdFlag bool
+            var isDomainIdFlag bool
+
+            if domainMap, ok := userMap[domain].(map[string]interface{}); ok {
+                if domainId, isDomainIdFlag = domainMap[id].(string); !isDomainIdFlag {
+                    util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken get domainId failed:%v", response.StatusCode))
+                }
+            }
+            if userId, isUserIdFlag = userMap[id].(string); !isUserIdFlag {
+                util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken get userId failed:%v", response.StatusCode))
+            }
+            return
+        }
+    }
+
+    return
+}
+
+// 解析response的body
+func getResponseJsonBody(response *http.Response) map[string]interface{} {
+    var bodyMap = make(map[string]interface{})
+    bodyByte, err := ioutil.ReadAll(response.Body)
+    if err != nil {
+        util.CLIDebug(fmt.Sprintf("cli.getResponseJsonBody Read response failed:%v", err))
+    }
+
+    defer func() {
+        if response != nil {
+            err = response.Body.Close()
+        }
+    }()
+
+    // body maybe read more than one times
+    response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
+    bodyStr := string(bodyByte)
+
+    if isSuccess(response.StatusCode) {
+        err := util.ConvertStrToMap(bodyStr, &bodyMap)
+        if err != nil {
+            util.CLIDebug(util.GetMessage(util.MSG_OUTPUT_UNKNOW_ERROR, config.Language))
+        }
+
+    }
+    return bodyMap
+}
+
+func buildRequest(endpoint string, path string, mode meta.AuthMode) *meta.CLIRequest {
+    cliRequest := new(meta.CLIRequest)
+    cliRequest.Method = METHOD_GET
+    cliRequest.Scheme = TAG_HTTPS
+    cliRequest.Host = endpoint
+    cliRequest.Path = path
+    cliRequest.AuthMode = mode
+    return cliRequest
+}

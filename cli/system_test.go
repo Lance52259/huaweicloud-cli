@@ -43,7 +43,7 @@ func TestPreCheckInput(t *testing.T) {
 
     input = []string{"hcloud", "--xxx", "--region"}
     result = PreCheckInput(input)
-    assert.Equal(t, false, result)
+    assert.Equal(t, true, result)
 
     input = []string{"hcloud", "ecs", "ListServersDetails", "--offset=1"}
     result = PreCheckInput(input)

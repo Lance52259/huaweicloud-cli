@@ -273,7 +273,7 @@ func ReadFileWithLock(filename string) ([]byte, error) {
         panic(err)
     }
     defer func() {
-        if err := ReleaseFileLock(fd); nil != err {
+        if err := ReleaseFileLock(fd); err != nil {
             fmt.Println("release file lock failed,err is ", err)
         }
     }()
@@ -299,7 +299,7 @@ func WriteFileWithLock(filename string, data []byte) error {
         panic(err)
     }
     defer func() {
-        if err := ReleaseFileLock(fd); nil != err {
+        if err := ReleaseFileLock(fd); err != nil {
             fmt.Println("release file lock failed,err is ", err)
         }
     }()
@@ -363,4 +363,35 @@ func CopyFile(dstName, srcName string) (written int64, err error) {
     }
     defer dst.Close()
     return io.Copy(dst, src)
+}
+
+// 对私密信息进行脱敏处理
+func Desensitized(s string) string {
+    if len(s) > 4 {
+        return s[0:len(s)/2-2] + "****" + s[len(s)/2+2:]
+    } else {
+        return strings.Repeat("*", len(s))
+    }
+}
+
+// 删除文件/文件夹
+func RemovePath(paths ...string) {
+    for _, path := range paths {
+        if _, err := os.Stat(path); !os.IsNotExist(err) {
+            err := os.RemoveAll(path)
+            if err != nil {
+                CLIDebug(fmt.Sprintf("cipherkey.removePath delete file %v failed:%v", path, err))
+            }
+        }
+    }
+}
+
+// 重命名文件/文件夹
+func RenamePath(oldPath, newPath string) {
+    if _, err := os.Stat(oldPath); err == nil {
+        err := os.Rename(oldPath, newPath)
+        if err != nil {
+            CLIDebug(fmt.Sprintf("cipherkey.renamePath rename file %v to %v failed:%v", oldPath, newPath, err))
+        }
+    }
 }

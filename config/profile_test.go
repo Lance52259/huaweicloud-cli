@@ -74,7 +74,8 @@ func TestProfile_IsValid(t *testing.T) {
     assert.Nil(t, err)
 
     p.setExpiredTime("2020-12-31 23:59:59")
-    p.setRegion("br-iaas-odin1")
+    err = p.setRegion("br-iaas-odin1")
+    assert.Nil(t, err)
 }
 
 func TestProfile_GetEncryptToken(t *testing.T) {
@@ -96,12 +97,13 @@ func TestProfile_GetEncryptToken(t *testing.T) {
 }
 
 func TestProfile_GetEncryptSecurityToken(t *testing.T) {
+    meta.SetDefaultPath()
     paramMap := map[string]string{
-        "profile" : "test",
-        "mode" : string(meta.XAuthToken),
-        "SecurityToken" : "securityToken",
-        "region" : "cn-north-1",
-        "project-id" : "123",
+        "profile":       "test",
+        "mode":          string(meta.XAuthToken),
+        "SecurityToken": "securityToken",
+        "region":        "cn-north-1",
+        "project-id":    "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
     err := Set(paramMap)
     assert.Nil(t, err)
@@ -121,16 +123,17 @@ func TestProfile_IsAKSKValid(t *testing.T) {
         SecretAccessKey: "SecretAccessKey",
         Region:          "cn-north-1",
     }
-    assert.Equal(t,true,p.IsAKSKValid())
+    assert.Equal(t, true, p.IsAKSKValid())
 }
 func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
+    meta.SetDefaultPath()
     paramMap := map[string]string{
-        "profile" : "test",
-        "mode" : string(meta.AKSK),
-        "access-key" : "accessKeyId",
-        "secret-key" : "secretAccessKey",
-        "region" : "cn-north-1",
-        "project-id" : "123",
+        "profile":    "test",
+        "mode":       string(meta.AKSK),
+        "access-key": "TESTACCESSKEYIDNUM01",
+        "secret-key": "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        "region":     "cn-north-1",
+        "project-id": "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
 
     err := Set(paramMap)
@@ -144,13 +147,14 @@ func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
 }
 
 func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
+    meta.SetDefaultPath()
     paramMap := map[string]string{
-        "profile" : "test",
-        "mode" : string(meta.AKSK),
-        "access-key" : "accessKeyId",
-        "secret-key" : "secretAccessKey",
-        "region" : "cn-north-1",
-        "project-id" : "123",
+        "profile":    "test",
+        "mode":       string(meta.AKSK),
+        "access-key": "TESTACCESSKEYIDNUM01",
+        "secret-key": "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        "region":     "cn-north-1",
+        "project-id": "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
 
     err := Set(paramMap)
@@ -164,13 +168,14 @@ func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
 }
 
 func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
+    meta.SetDefaultPath()
     paramMap := map[string]string{
-        "profile" : "test",
-        "mode" : string(meta.AKSK),
-        "access-key" : "accessKeyId",
-        "secret-key" : "secretAccessKey",
-        "region" : "cn-north-1",
-        "project-id" : "123",
+        "profile":    "test",
+        "mode":       string(meta.AKSK),
+        "access-key": "TESTACCESSKEYIDNUM01",
+        "secret-key": "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        "region":     "cn-north-1",
+        "project-id": "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
 
     err := Set(paramMap)
@@ -179,20 +184,22 @@ func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
     p, err := GetProfile(paramMap["profile"])
     assert.Nil(t, err)
 
-    p.SetEncryptSecretAccessKey("secretAccessKeyNew")
-    assert.Equal(t, "secretAccessKeyNew", p.GetEncryptSecretAccessKey())
+    err = p.SetEncryptAkAndSk("TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX02")
+    assert.Nil(t, err)
+    assert.Equal(t, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX02", p.GetEncryptSecretAccessKey())
 
     deleteConfiguration()
 }
 
 func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
+    meta.SetDefaultPath()
     paramMap := map[string]string{
-        "profile" : "test",
-        "mode" : string(meta.AKSK),
-        "access-key" : "accessKeyId",
-        "secret-key" : "secretAccessKey",
-        "region" : "cn-north-1",
-        "project-id" : "123",
+        "profile":    "test",
+        "mode":       string(meta.AKSK),
+        "access-key": "TESTACCESSKEYIDNUM01",
+        "secret-key": "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        "region":     "cn-north-1",
+        "project-id": "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
 
     err := Set(paramMap)
@@ -200,20 +207,21 @@ func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
 
     p, err := GetProfile(paramMap["profile"])
     assert.Nil(t, err)
-
-    p.SetEncryptAccessKeyId("accessKeyIdNew")
-    assert.Equal(t, "accessKeyIdNew", p.GetEncryptAccessKeyId())
+    err = p.SetEncryptAkAndSk("TESTACCESSKEYIDXXX02", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    assert.Nil(t, err)
+    assert.Equal(t, "TESTACCESSKEYIDXXX02", p.GetEncryptAccessKeyId())
 
     deleteConfiguration()
 }
 
 func TestProfile_setEncryptSecurityToken(t *testing.T) {
+    meta.SetDefaultPath()
     paramMap := map[string]string{
-        "profile" : "test",
-        "mode" : string(meta.XAuthToken),
-        "SecurityToken" : "securityToken",
-        "region" : "cn-north-1",
-        "project-id" : "123",
+        "profile":       "test",
+        "mode":          string(meta.XAuthToken),
+        "SecurityToken": "securityToken",
+        "region":        "cn-north-1",
+        "project-id":    "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
     err := Set(paramMap)
     assert.Nil(t, err)
@@ -229,9 +237,9 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
 
 func TestProfile_SetEncryptToken(t *testing.T) {
     paramMap := map[string]string{
-        "profile" : "test",
-        "mode" : string(meta.XAuthToken),
-        "X-Auth-Token" : "token",
+        "profile":      "test",
+        "mode":         string(meta.XAuthToken),
+        "X-Auth-Token": "token",
     }
     err := Set(paramMap)
     assert.Nil(t, err)
@@ -247,8 +255,8 @@ func TestProfile_SetEncryptToken(t *testing.T) {
 
 func TestCreateProfile(t *testing.T) {
     profile := CreateProfile("default")
-    assert.Equal(t,"default", profile.ProfileName)
-    assert.Equal(t,meta.AKSK, profile.AuthMode)
+    assert.Equal(t, "default", profile.ProfileName)
+    assert.Equal(t, meta.AKSK, profile.AuthMode)
 }
 
 func TestSetExpiredTime(t *testing.T) {
@@ -260,7 +268,10 @@ func TestSetExpiredTime(t *testing.T) {
 
 func TestSetDomainId(t *testing.T) {
     profile := CreateProfile("default")
-    profile.SetDomainId("test")
-    assert.Equal(t, "test", profile.DomainId)
+    err := profile.SetDomainId("domainIdxxxxxxxxxxxxxxxxxxxxx001")
+    assert.Nil(t, err)
+    assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", profile.DomainId)
+    err = profile.SetDomainId("123")
+    assert.NotNil(t, err)
 }
 

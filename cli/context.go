@@ -158,23 +158,24 @@ func (ctx *Context) getRegion() (string, error) {
     return region, nil
 }
 
+// there are three authentication ways.one is AK/SK input directly, the other is username/password,
+// and the third is configuration profile
+func (ctx *Context) setProfile() error {
+    var err error
+
+    // AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used
+    if ctx.useAnonymousProfile(AkskAuthentication) {
+        err = createAndSetAnonymousProfile(ctx)
+    } else if ctx.useAnonymousProfile(UserAuthentication) {
+        err = createAndSetUserProfile(ctx)
+    } else {
+        err = setProfileFromConfig(ctx)
+    }
+
+    return err
+}
+
 func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
-
-    region, err := ctx.getRegion()
-    if err != nil {
-        return err
-    }
-    ctx.region = region
-
-    endpoint, err := GetEndPoint(ctx.command.service, region, ctx.command.definition.GroupId)
-    if err != nil {
-        return err
-    }
-
-    if len(endpoint) == 0 {
-        return fmt.Errorf(util.GetMessage2(util.MSG_PARAM_UNSUPPORT_REGION_ERROR, config.Language, ctx.command.service, region))
-    }
-
     if strings.EqualFold(OBS_SERVER, ctx.command.service) {
         bucket := getItemValueByName(ctx.headerParams, "Host")
         if len(bucket) > 0 {
@@ -184,12 +185,9 @@ func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
                 cliRequest.Host = strArr[0]
                 return nil
             }
-            cliRequest.Host = strArr[0] + "."
+            cliRequest.Host = strArr[0] + "." + cliRequest.Host
         }
     }
-
-    cliRequest.Host += endpoint
-    util.CLIDebug("endpoint: " + endpoint)
 
     return nil
 }
@@ -230,7 +228,7 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     project = ctx.buildJsonInputPath(project, templateCtx)
 
     // find profile
-    if strings.Contains(cliRequest.Path, "{{project_id}}") && (0 == len(templateCtx[PROJECT_ID])) {
+    if strings.Contains(cliRequest.Path, "{{project_id}}") && (len(templateCtx[PROJECT_ID]) == 0) {
         project = getValueFromOptions(config.PROJECT_ID, ctx.options)
         if len(project) != 0 {
             templateCtx[PROJECT_ID] = project
@@ -272,11 +270,11 @@ func (ctx *Context) buildJsonInputPath(project string, templateCtx map[string]st
 func addQueryParameters(queryKey string, values []interface{}) (queryStr string, err error) {
     for _, item := range values {
         if v, ok := item.(string); ok {
-            queryStr += "&" + queryKey + "=" + v
+            queryStr += addSign + queryKey + equalSign + v
         } else if v, ok := item.(float64); ok {
-            queryStr += "&" + queryKey + "=" + strconv.FormatFloat(v, 'f', -1, 64)
+            queryStr += addSign + queryKey + equalSign + strconv.FormatFloat(v, 'f', -1, 64)
         } else if v, ok := item.(bool); ok {
-            queryStr += "&" + queryKey + "=" + strconv.FormatBool(v)
+            queryStr += addSign + queryKey + equalSign + strconv.FormatBool(v)
         } else {
             return queryStr, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, config.Language, queryKey))
         }
@@ -293,14 +291,14 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
                 // json中 数据类型有数字 字符串 布尔 Null(匹配字符串转成空字符串"") 数组 和 对象(json对象)
                 // query我们这里不支持复杂对象
                 if strValue, ok := queryValue.(string); ok {
-                    queryStr += "&" + queryKey + "=" + strValue
+                    queryStr += addSign + queryKey + equalSign + strValue
                 } else if floatValue, ok := queryValue.(float64); ok {
-                    queryStr += "&" + queryKey + "=" + strconv.FormatFloat(floatValue, 'f', -1, 64)
+                    queryStr += addSign + queryKey + equalSign + strconv.FormatFloat(floatValue, 'f', -1, 64)
                 } else if boolValue, ok := queryValue.(bool); ok {
-                    queryStr += "&" + queryKey + "=" + strconv.FormatBool(boolValue)
+                    queryStr += addSign + queryKey + equalSign + strconv.FormatBool(boolValue)
                 } else if arrayValue, ok := queryValue.([]interface{}); ok {
                     paramStr, err := addQueryParameters(queryKey, arrayValue)
-                    if (err != nil) {
+                    if err != nil {
                         return err
                     }
                     queryStr += paramStr
@@ -313,7 +311,7 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
         for index := 0; index < len(ctx.queryParams); index++ {
             param := ctx.queryParams[index]
             paramKey, paramValue := getParamDetail(param)
-            queryStr += "&" + paramKey + "=" + paramValue
+            queryStr += addSign + paramKey + equalSign + paramValue
         }
     }
 
@@ -377,7 +375,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
         queryInput := ctx.jsonInput["formData"]
         if queryParam, ok := queryInput.(map[string]interface{}); ok {
             for queryKey, queryValue := range queryParam {
-                ctx.formData = append(ctx.formData, config.ParamPrefix+queryKey+"="+queryValue.(string))
+                ctx.formData = append(ctx.formData, config.ParamPrefix+queryKey+equalSign+queryValue.(string))
             }
         }
     }
@@ -405,7 +403,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
             continue
         }
 
-        formFile, formFileErr := mpWriter.CreateFormFile(paramKey, paramValue)
+        formFile, formFileErr := mpWriter.CreateFormFile(paramKey, filepath.Base(paramValue))
         if formFileErr != nil {
             return formFileErr
         }
@@ -443,7 +441,7 @@ func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
         if headerParam, ok := headerInput.(map[string]interface{}); ok {
             for headerKey, headerValue := range headerParam {
                 // transformParam
-                cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+headerKey+"="+headerValue.(string))
+                cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+headerKey+equalSign+headerValue.(string))
             }
         }
     } else {
@@ -496,7 +494,7 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
 
     ctx.getRequestHeader(cliRequest)
 
-    cliRequest.Scheme = "https"
+    cliRequest.Scheme = TAG_HTTPS
     authMode := ctx.getAuthMode()
     cliRequest.AuthMode = authMode
 
@@ -511,13 +509,13 @@ func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest, authMode meta
             for _, value := range ctx.authParams {
                 paramKey, paramValue := getParamDetail(value)
                 if strings.EqualFold(config.DOMAIN_ID, paramKey) {
-                    cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+config.X_DOMAIN_ID+"="+paramValue)
+                    cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+config.X_DOMAIN_ID+equalSign+paramValue)
                     return nil
                 }
             }
         }
         if ctx.profile.DomainId != config.NullString {
-            cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+config.X_DOMAIN_ID+"="+ctx.profile.DomainId)
+            cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+config.X_DOMAIN_ID+equalSign+ctx.profile.DomainId)
             return nil
         }
         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR, config.Language))
@@ -536,63 +534,40 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
     return cliRequest, err
 }
 
-// 获取endopoint
-// endpoint没拿到的场景有两种，一种是返回err；一种是err为nil，但是没有匹配到region，返回的endpoint是空
-func GetEndPoint(service, region, groupId string) (endpoint string, err error) {
-
-    endpoint = tryGetEndpoint(service, region, groupId)
-    if len(endpoint) > 0 {
-        return
+func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegionList, error) {
+    split := strings.Split(operation, REF_SEPARATOR)
+    apiVersion := config.NullString
+    if len(split) == 2 {
+        // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
+        // 将版本信息赋值给版本的全局变量
+        apiVersion = strings.ReplaceAll(split[1], COLON, AITE)
     }
 
-    serviceEndpoint, err := GetServiceEndpoint(service)
-    if err != nil {
-        return "", err
+    suffix := getTemplateSuffix("regionlist", apiVersion)
+    fileName := meta.GetServicePath(service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + ".json"
+    fileCache, err := meta.GetTemplateCache(fileName, meta.FC_REGION)
+    if err == nil && !fileCache.IsExpired() {
+        return fileCache.Data.(*meta.ApiRegionList), nil
     }
 
-    return serviceEndpoint.MatchEndpoint(region, groupId), nil
-}
+    remoteRegionList, err := getApiRegionListFromRemote(service, split, isMultiple)
+    if err == nil {
+        regionListPath := meta.GetServicePath(service) + meta.RegionList
+        util.MakeDirIfNotExist(regionListPath)
 
-func tryGetEndpoint(service, region, groupId string) (endpoint string) {
-
-    endpointCache, cacheErr := meta.GetEndpointCache(service)
-    if cacheErr == nil && !endpointCache.IsExpired() {
-        if serviceEndpoint, ok := endpointCache.Data.(*meta.ServiceEndpointInfo); ok {
-            endpoint = serviceEndpoint.MatchEndpoint(region, groupId)
-            if len(endpoint) > 0 {
-                return endpoint
-            }
-        }
-    }
-
-    return ""
-}
-
-func GetServiceEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
-
-    remoteEndpoint, remoteErr := getRemoteEndpoint(service)
-    if remoteErr == nil {
-        // save file
-        filename := meta.GetFullFileName(service, meta.EndpointFile)
-        newCache := meta.NewFileCache(meta.FC_HOST, filename)
-        newCache.SetCacheData(remoteEndpoint)
-        util.MakeDirIfNotExist(meta.GetServicePath(service))
+        newCache := meta.NewFileCache(meta.FC_REGION, fileName)
+        newCache.SetCacheData(remoteRegionList)
         _ = newCache.UpdateTime()
-        return remoteEndpoint, nil
+
+        return remoteRegionList, nil
     }
 
-    // get remote endpoint failed,  we will try expired endpoint
-    endpointCache, cacheErr := meta.GetEndpointCache(service)
-    if cacheErr == nil && endpointCache.IsExpired() {
-        if util.IsDebug() {
-            fmt.Println(util.GetMessage(util.MSG_ENDPOINT_REMOTE_FAILED_ERROR, config.Language))
-        }
-
-        _ = endpointCache.UpdateTime()
-        return endpointCache.Data.(*meta.ServiceEndpointInfo), nil
+    if fileCache != nil && fileCache.IsExpired() {
+        _ = fileCache.UpdateTime()
+        return fileCache.Data.(*meta.ApiRegionList), nil
     }
 
-    return nil, fmt.Errorf(util.GetMessage(util.MSG_ENDPOINT_FAILED_ERROR, config.Language))
+    return nil, err
 }
 
 func SetInnerRequestFlag() {
@@ -603,44 +578,52 @@ func SetInnerRequestFlag() {
     }
 }
 
-func getRemoteEndpoint(service string) (*meta.ServiceEndpointInfo, error) {
-    // one page is enough
-    offset := 0
-    endpointUrl := fmt.Sprintf("%s?productshort=%s&limit=%d&offset=%d", config.EndPointsUrl, getServiceName(service), meta.MaxRegionNum, offset)
-    util.CLIDebug(fmt.Sprintf("EndPointsUrl=%v", endpointUrl))
-    request, err := http.NewRequest("GET", endpointUrl, bytes.NewBuffer([]byte("")))
+func getApiRegionListFromRemote(service string, operation []string, isMultiple bool) (*meta.ApiRegionList, error) {
+    if isMultiple && len(operation) == 1 {
+        // 如果服务是多版本服务，则接口调用时必须传入版本信息
+        return nil, fmt.Errorf(util.GetMessage(util.MSG_NO_API_VERSION_ERROR, config.Language))
+    }
+    regionListUrl := fmt.Sprintf("%s?product_short=%s&api_name=%s", config.RegionListUrl, getServiceName(service), operation[0])
+    if len(operation) == 2 {
+        regionListUrl += "&info_version=" + operation[1]
+    }
+    util.CLIDebug(fmt.Sprintf("RegionListUrl=%v", regionListUrl))
+    request, err := http.NewRequest("GET", regionListUrl, bytes.NewBuffer([]byte("")))
     if err != nil {
         return nil, err
     }
+
+    request.Header.Add("X-language", setFormatLang(config.Language))
     response, err := sendRequest(request)
     if err != nil {
-        if config.EndPointsUrl == config.ApiExplorerDomain+"/v1/groups" {
-            config.EndPointsUrl = config.ApiExplorerBackup + "/v1/groups"
-            return getRemoteEndpoint(service)
+        if config.RegionListUrl == config.ApiExplorerDomain+"/v4/regions" {
+            config.RegionListUrl = config.ApiExplorerBackup + "/v4/regions"
+            return getApiRegionListFromRemote(service, operation, isMultiple)
         }
-        config.EndPointsUrl = config.ApiExplorerDomain + "/v1/groups"
+        config.RegionListUrl = config.ApiExplorerDomain + "/v4/regions"
         return nil, err
     }
 
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.EndPointsUrl == config.ApiExplorerDomain+"/v1/groups" {
-            config.EndPointsUrl = config.ApiExplorerBackup + "/v1/groups"
-            return getRemoteEndpoint(service)
+        if config.RegionListUrl == config.ApiExplorerDomain+"/v4/regions" {
+            config.RegionListUrl = config.ApiExplorerBackup + "/v4/regions"
+            return getApiRegionListFromRemote(service, operation, isMultiple)
         }
-        config.EndPointsUrl = config.ApiExplorerDomain + "/v1/groups"
+        config.RegionListUrl = config.ApiExplorerDomain + "/v4/regions"
         return nil, err
     }
 
-    groupInfo, err := parseEndpoint(bodyByte)
+    regionList, err := parseRegionList(bodyByte)
     if err != nil {
         return nil, err
     }
 
-    endpointInfo := meta.ServiceEndpointInfo{}
-    endpointInfo.Service = service
-    endpointInfo.GroupInfo = groupInfo
-    endpointInfo.UpdateTime = time.Now().Unix()
+    regionListInfo := meta.ApiRegionList{}
+    regionListInfo.Service = service
+    regionListInfo.ApiName = operation[0]
+    regionListInfo.RegionList = regionList
+    regionListInfo.UpdateTime = time.Now().Unix()
 
-    return &endpointInfo, nil
+    return &regionListInfo, nil
 }

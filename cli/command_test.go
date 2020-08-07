@@ -24,6 +24,8 @@ func TestCommand(t *testing.T) {
     serviceCmd = []string{
         "hcloud",
         "ecs",
+        "CreateServers",
+        "--region=br-iaas-odin1",
         "--help",
     }
 
@@ -35,8 +37,8 @@ func TestCommand(t *testing.T) {
         "hcloud",
         "ecs",
         "NovaListAvailabilityZones",
-        "--access-key=access-key",
-        "--secret-key=secret-key",
+        "--access-key=TESTACCESSKEYIDNUM01",
+        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
         "--region=br-iaas-odin1",
         "--project_id=123456",
     }

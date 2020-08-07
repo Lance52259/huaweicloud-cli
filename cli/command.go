@@ -13,6 +13,7 @@ import (
 type Command struct {
     commandType CmdType             // 命令类型 系统命令 业务命令
     service     string              // 服务名称
+    isMultiple  bool                // 服务是否是多版本
     operation   string              // 具体操作
     definition  *meta.ApiDefinition // 命令模板
     defFile     string              // 定义模板文件
@@ -43,8 +44,8 @@ func printServiceOperations(service string) error {
         return err
     }
 
-    for apiName, versionList := range operations {
-        if len(versionList) > 1 && IsMultipleService {
+    for apiName, versionList := range operations.ApiList {
+        if len(versionList) > 1 && operations.IsMultiple {
             for _, version := range versionList {
                 if version != config.NullString {
                     fmt.Println(config.SpaceStr + apiName + REF_SEPARATOR + version)
@@ -83,35 +84,34 @@ func printOperationMethod(method string) {
     fmt.Println()
 }
 
-func printOperationParams(paramsLib []meta.InnerParam) {
+func printOperationParams(service string, paramsLib []meta.InnerParam) {
 
     var params []string
-
     // region is default param
-    fourSpace := config.SpaceStr + config.SpaceStr
-    defaultParamName := "region"
-    paramInfo := config.ParamPrefix + defaultParamName + "\n" + fourSpace + "required" + fourSpace + "string" + fourSpace + getRegionOrProjectUsage(defaultParamName)
+    paramInfo := regionHelpStr + getRegionOrProjectUsage(config.REGION)
     params = append(params, paramInfo)
 
     sort.Sort(ParamSlice(paramsLib))
-
+    printHiddenParams := hiddenParams
+    if util.IsContainParam(service, denyAkSkService) {
+        printHiddenParams = denyAkSkHiddenParams
+    }
     // get params
     for index := 0; index < len(paramsLib); index++ {
 
         param := paramsLib[index]
 
         // 若为不需要用户输入的参数，则help命令不显示该参数
-        if isHiddenParam(param.ParamName) {
+        if util.IsContainParam(param.ParamName, printHiddenParams) {
             continue
         }
 
-        paramInfo = config.ParamPrefix + param.Alias + "\n"
-        paramInfo += fourSpace + getRequired(&param) + fourSpace + param.ParamType + fourSpace + getUsage(&param)
+        paramInfo = fmt.Sprintf("--%s\n    %s    %s    %s", param.Alias, getRequired(&param), param.ParamType, getUsage(&param))
         params = append(params, paramInfo)
     }
 
     if len(params) != 0 {
-        fmt.Println(config.PARAMS + ":")
+        fmt.Println(config.PARAMS + COLON)
     }
 
     for i := 0; i < len(params); i++ {
@@ -145,7 +145,7 @@ func (c *Command) help() {
         printServiceInfo(service)
         printOperationDescription(c.definition.Description)
         printOperationMethod(c.definition.Request.Method)
-        printOperationParams(c.definition.Params)
+        printOperationParams(service, c.definition.Params)
     }
 }
 

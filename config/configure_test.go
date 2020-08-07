@@ -5,6 +5,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
+    "os"
     "testing"
 )
 
@@ -91,10 +92,18 @@ func getConfigurationWithProfile(profileName string, p Profile) Configuration {
 
 func TestNormalInit(t *testing.T) {
     profileName := "default"
-    accessKey := "1"
-    secretKey := "2"
+    accessKey := "TESTACCESSKEYIDXXX01"
+    secretKey := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
     p, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
     configuration := getConfigurationWithProfile(profileName, p)
+    cipherPath := meta.GetRootPath() + cipherFile
+    configPath := meta.GetRootPath() + configFile
+    rootPath := meta.GetRootPath() + cipherRoot
+
+    isPathExist := IsPathExist(cipherPath, configPath, rootPath)
+    if isPathExist {
+        util.RemovePath(cipherPath, configPath, rootPath)
+    }
     cipherKey, _ := LoadCipherKey()
     // 初始化一个含有default profile的configuration
     NormalInit(paramMap, cipherKey)
@@ -119,9 +128,12 @@ func TestNormalInit(t *testing.T) {
 }
 
 func TestSet(t *testing.T) {
+    if checkCloudShell() {
+        IsMutual = true
+    }
     profileName := "default"
-    accessKey := "1"
-    secretKey := "2"
+    accessKey := "TESTACCESSKEYIDXXX01"
+    secretKey := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
     p, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
     configuration := getConfigurationWithProfile(profileName, p)
 
@@ -169,8 +181,8 @@ func TestSet(t *testing.T) {
 
 func TestDelete(t *testing.T) {
     profileName := "default"
-    accessKey := "1"
-    secretKey := "2"
+    accessKey := "TESTACCESSKEYIDXXX01"
+    secretKey := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
     defaultProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
     defaultProfile.Region = "cn-north-1"
 
@@ -222,6 +234,17 @@ func TestPrintVersion(t *testing.T) {
     ShowVersion(inputCommandStr)
 }
 
+func TestCheckCloudShell(t *testing.T) {
+    isCloudShell := checkCloudShell()
+    cloudShell := os.Getenv(cloudShell)
+    if cloudShell == "true" {
+        assert.Equal(t, true, isCloudShell)
+    } else {
+        assert.Equal(t, false, isCloudShell)
+    }
+
+}
+
 func TestGetCurrentProfile(t *testing.T) {
     p := GetCurrentProfile()
     assert.NotNil(t, p)
@@ -231,18 +254,18 @@ func TestCheckOldAksk(t *testing.T) {
     conf := CreateConfiguration("fefault")
     profile := CreateProfile("default")
     profile.config = &conf
-    profile.SetEncryptAccessKeyId("accessKey")
-    profile.SetEncryptSecretAccessKey("secretAccessKey")
-    paramMap:= map[string]string {
-        "access-key" : "accessKey",
-        "secret-key" : "secretAccessKey",
+    err := profile.SetEncryptAkAndSk("TESTACCESSKEYIDNUM01", "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
+    assert.Nil(t, err)
+    paramMap := map[string]string{
+        "access-key": "TESTACCESSKEYIDNUM01",
+        "secret-key": "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
-    err := checkOldAksk(paramMap, &profile)
+    err = checkOldAksk(paramMap, &profile)
     assert.Nil(t, err)
 
-    paramMap= map[string]string {
-        "access-key" : "accessKey01",
-        "secret-key" : "secretAccessKey01",
+    paramMap = map[string]string{
+        "access-key": "TESTACCESSKEYIDNUM02",
+        "secret-key": "TESTsecretKEYIDNUM02TESTsecretKEYIDNUM02",
     }
     err = checkOldAksk(paramMap, &profile)
     assert.Equal(t, io.EOF, err)
@@ -289,11 +312,12 @@ func TestGetAndPrintDefaultValue(t *testing.T) {
     region := "cn-south-1"
     configuration := Configuration{Crypter: util.GenerateCryptKey()}
     p := Profile{OutputFormat: output, Region: region, config: &configuration}
-    p.SetEncryptAccessKeyId("1")
-    p.SetEncryptSecretAccessKey("2")
-    p.SetProjectId("1")
+    err := p.SetEncryptAkAndSk("TESTACCESSKEYIDNUM01", "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
+    assert.Nil(t, err)
+    err = p.SetProjectId("projectIdxxxxxxxxxxxxxxxxxxxx001")
+    assert.Nil(t, err)
     params := []string{ACCESS_KEY, SECRET_KEY, PROJECT_ID, REGION, OUTPUT, "test"}
-    expect := []string{"1", "2", "1", region, output, ""}
+    expect := []string{"TESTACCESSKEYIDNUM01", "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", "projectIdxxxxxxxxxxxxxxxxxxxx001", region, output, ""}
 
     for index := 0; index < len(params); index++ {
         result := getAndPrintDefaultValue(p, params[index])
@@ -329,8 +353,8 @@ func TestSetCurrentProfile(t *testing.T) {
 func TestModeAndKeyCheck(t *testing.T) {
     paramMap := make(map[string]string)
     paramMap["mode"] = "AKSK"
-    paramMap["access-key"] = "1"
-    paramMap["secret-key"] = "1"
+    paramMap["access-key"] = "TESTACCESSKEYIDNUM01"
+    paramMap["secret-key"] = "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"
     paramMap["X-Auth-Token"] = "1"
     err := modeAndKeyCheck(paramMap)
     assert.NotNil(t, err)
@@ -340,7 +364,7 @@ func TestModeAndKeyCheck(t *testing.T) {
     delete(paramMap, "secret-key")
     err = modeAndKeyCheck(paramMap)
     assert.NotNil(t, err)
-    paramMap["secret-key"] = "1"
+    paramMap["secret-key"] = "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"
     delete(paramMap, "access-key")
     err = modeAndKeyCheck(paramMap)
     assert.NotNil(t, err)
@@ -399,12 +423,6 @@ func TestSetConfigure(t *testing.T) {
     assert.Nil(t, err)
 }
 
-func TestProcessSetResult(t *testing.T) {
-    _, err := GetProfile("testdnc6b2pQvjomf")
-    assert.NotNil(t, err)
-    processSetResult(err)
-}
-
 func TestConfiguration_GetProfileIndex(t *testing.T) {
     profileName := "default"
 
@@ -432,18 +450,18 @@ func TestGetAndPrintAccessKey(t *testing.T) {
     profile := CreateProfile("default")
     configuration := Configuration{Crypter: util.GenerateCryptKey()}
     profile.SetConfiguration(&configuration)
-    profile.SetEncryptAccessKeyId("accessKey")
-
+    err := profile.SetEncryptAkAndSk("TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    assert.Nil(t, err)
     accessKey := getAndPrintAccessKey(profile)
-    assert.Equal(t, "accessKey", accessKey)
+    assert.Equal(t, "TESTACCESSKEYIDXXX01", accessKey)
 }
 
 func TestGetInitParam(t *testing.T) {
     profile := CreateProfile("default")
     configuration := Configuration{Crypter: util.GenerateCryptKey()}
     profile.SetConfiguration(&configuration)
-    profile.SetEncryptAccessKeyId("access-key")
-
+    err := profile.SetEncryptAkAndSk("TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    assert.Nil(t, err)
     paramMap := make(map[string]string)
     assert.Error(t, io.EOF, getInitParam(profile, paramMap, "access-key"))
 }
@@ -465,20 +483,20 @@ func TestSetValue(t *testing.T) {
     profile := CreateProfile("default")
     profile.SetConfiguration(&Configuration{Crypter: util.GenerateCryptKey()})
     paramMap := map[string]string{
-        "access-key": "abc",
-        "secret-key": "123",
+        "access-key": "TESTACCESSKEYIDNUM01",
+        "secret-key": "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
         "region":     "cn-north-7",
         "output":     "json",
-        "project-id": "abc123",
-        "domain-id":  "test123",
+        "project-id": "projectIdxxxxxxxxxxxxxxxxxxxx001",
+        "domain-id":  "domainIdxxxxxxxxxxxxxxxxxxxxx001",
     }
     _ = setValue(paramMap, &profile)
     assert.NotNil(t, profile.AccessKeyId, profile.SecretAccessKey)
     assert.Equal(t, "cn-north-7", profile.Region)
     assert.Equal(t, true, meta.AuthMode("AKSK") == profile.AuthMode)
     assert.Equal(t, "json", profile.OutputFormat)
-    assert.Equal(t, "abc123", profile.ProjectId)
-    assert.Equal(t, "test123", profile.DomainId)
+    assert.Equal(t, "projectIdxxxxxxxxxxxxxxxxxxxx001", profile.ProjectId)
+    assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", profile.DomainId)
     profile = Profile{
         AuthMode:     meta.XAuthToken,
         OutputFormat: "raw",
@@ -497,3 +515,24 @@ func TestGetAndPrintDomainId(t *testing.T) {
     assert.Equal(t, NullString, domainId)
 }
 
+func TestCheckRegExp(t *testing.T) {
+    testValue := "1234"
+    ok := checkRegExp(PROJECT_ID, testValue)
+    assert.True(t, !ok)
+    ok = checkRegExp(PROJECT_ID, "projectIdxxxxxxxxxxxxxxxxxxxx001")
+    assert.True(t, ok)
+    ok = checkRegExp(ACCESS_KEY, testValue)
+    assert.True(t, !ok)
+    ok = checkRegExp(SECRET_KEY, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    assert.True(t, ok)
+    ok = checkRegExp(SECRET_KEY, testValue)
+    assert.True(t, !ok)
+    ok = checkRegExp(REGION, "cn-north-7")
+    assert.True(t, ok)
+    ok = checkRegExp(REGION, testValue)
+    assert.True(t, !ok)
+    ok = checkRegExp(DOMAIN_ID, "domainIdxxxxxxxxxxxxxxxxxxxxx001")
+    assert.True(t, ok)
+    ok = checkRegExp(DOMAIN_ID, testValue)
+    assert.True(t, !ok)
+}

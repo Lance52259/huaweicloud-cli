@@ -21,27 +21,33 @@ func TestGetServiceName(t *testing.T) {
     assert.Equal(t, result, "X%20X")
 }
 
-var groupInfoStr = `{
-    "groups": [
+var regionListStr = `{
+    "regions": [
         {
-            "region_id": "cn-north-1",
-            "group_id": "test",
-            "domain_url": "ecs.cn-north-1.myhuaweicloud.com"
+            "name": "cn-south-1",
+            "name_cn": "华南-广州",
+            "region_id": "cn-south-1",
+            "projects": null
         },
         {
-            "region_id": "cn-south-2",
-            "group_id": "test",
-            "domain_url": "ecs.cn-south-2.huaweicloud.com"
+            "name": "cn-north-4",
+            "name_cn": "华北-北京四",
+            "region_id": "cn-north-4",
+            "projects": {
+                "project_id": "08d5d156b900f38a2f5cc0027f65952b",
+                "name": "cn-north-4",
+                "sub_projects": []
+            }
         }
     ],
-    "count": 120
+    "count": 2
 }`
 
-func TestParseEndpoint(t *testing.T) {
+func TestParseRegionList(t *testing.T) {
 
-    groupInfo, err := parseEndpoint([]byte(groupInfoStr))
+    regionList, err := parseRegionList([]byte(regionListStr))
     assert.Nil(t, err)
-    assert.Equal(t, "ecs.cn-north-1.myhuaweicloud.com", groupInfo[0].Endpoint)
+    assert.Equal(t, "cn-south-1", regionList[0])
 }
 
 func TestParseAndReturnApiDefinition(t *testing.T) {
@@ -339,7 +345,7 @@ func TestParseQueryItem(t *testing.T) {
     err = parseQueryItem(paramMap, inParam, &outParamsArr)
     assert.Nil(t, err)
     expect = []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: "query", Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
-       ParamType: "array<float>", Usage: "this is job_type description"}}
+        ParamType: "array<float>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 }
 
@@ -564,7 +570,9 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
 }
 
 func TestParseOperations(t *testing.T) {
-    var serviceApis ServiceApis = make(map[string][]string)
+    operationList := &meta.OperationList{}
+    apis := make(map[string][]string)
+    operationList.ApiList = apis
     InnerRequestFlag = true
     meta.SetDefaultPath()
     services, _, _, err := getAllService()
@@ -575,10 +583,10 @@ func TestParseOperations(t *testing.T) {
     assert.Nil(t, err)
     response, err := sendRequest(request)
     assert.Nil(t, err)
-    apiCount, err := serviceApis.parseOperations(response)
+    apiCount, err := parseOperations(response, operationList)
     assert.Nil(t, err)
     assert.True(t, apiCount > 0)
-    assert.True(t, len(serviceApis) > 0)
+    assert.True(t, len(operationList.ApiList) > 0)
 }
 
 func TestGetOperationsFromRemote(t *testing.T) {
@@ -589,11 +597,13 @@ func TestGetOperationsFromRemote(t *testing.T) {
     assert.Nil(t, err)
     operations, err := getOperationsFromRemote(remoteServices[0])
     assert.Nil(t, err)
-    assert.Equal(t, true, len(operations) > 0)
+    assert.Equal(t, true, len(operations.ApiList) > 0)
 }
 
 func TestParseApiArr(t *testing.T) {
-    var serviceApis ServiceApis = make(map[string][]string)
+    operationList := &meta.OperationList{}
+    apis := make(map[string][]string)
+    operationList.ApiList = apis
     InnerRequestFlag = true
     meta.SetDefaultPath()
     services, _, _, err := getAllService()
@@ -613,25 +623,28 @@ func TestParseApiArr(t *testing.T) {
     assert.Nil(t, err)
     apiArr, ok := dataMap["apis"].([]interface{})
     assert.True(t, ok)
-    serviceApis.parseApiArr(apiArr)
+    parseApiArr(apiArr, operationList)
 }
 
 func TestAddApiVersion(t *testing.T) {
-    var serviceApis ServiceApis = make(map[string][]string)
-    serviceApis.addApiVersion("v1", "test")
-    assert.Equal(t, 1, len(serviceApis["test"]))
-    assert.True(t, "v1" == serviceApis["test"][0])
-    serviceApis.addApiVersion("v1", "test")
-    serviceApis.addApiVersion("v2", "test")
-    assert.True(t, "v2" == serviceApis["test"][1])
-    assert.Equal(t, 2, len(serviceApis["test"]))
+    operationList := &meta.OperationList{}
+    apis := make(map[string][]string)
+    operationList.ApiList = apis
+    addApiVersion(operationList, "v1", "test")
+    assert.Equal(t, 1, len(operationList.ApiList["test"]))
+    assert.True(t, "v1" == operationList.ApiList["test"][0])
+    addApiVersion(operationList, "v1", "test")
+    addApiVersion(operationList, "v2", "test")
+    assert.True(t, "v2" == operationList.ApiList["test"][1])
+    assert.Equal(t, 2, len(operationList.ApiList["test"]))
 
 }
 
 func TestParseStringAndFile(t *testing.T) {
     upItem := make(map[string]interface{}, 1)
     tmpParam := meta.InnerParam{
-        EnumValue: []interface{}{"testKey", "testValue", "test"},}
+        EnumValue: []interface{}{"testKey", "testValue", "test"},
+    }
     err := parseStringAndFile(upItem, 0, "testKey", "testValue", tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, "testValue", upItem["testKey"].(string))
@@ -694,71 +707,71 @@ func TestSetParamDefault(t *testing.T) {
 }
 
 func TestIsStringValueValid(t *testing.T) {
-   tmpParam := meta.InnerParam{
-       ParamType: string(STRING),
-       EnumValue: []interface{}{"testKey", "testValue", "test"},
-       MaxLength: 10,}
-   valid := IsStringValueValid(&tmpParam, "testKey")
-   assert.True(t, valid)
-   valid = IsStringValueValid(&tmpParam, "testKey1")
-   assert.True(t, !valid)
-   tmpParam.EnumValue = nil
-   valid = IsStringValueValid(&tmpParam, "testValueOne")
-   assert.True(t, !valid)
-   tmpParam.Pattern = "^([0-9]+)(.[0-9]+){2,3}$"
-   valid = IsStringValueValid(&tmpParam, "111")
-   assert.True(t, !valid)
-   valid = IsStringValueValid(&tmpParam, "1.1.1")
-   assert.True(t, valid)
+    tmpParam := meta.InnerParam{
+        ParamType: string(STRING),
+        EnumValue: []interface{}{"testKey", "testValue", "test"},
+        MaxLength: 10,}
+    valid := IsStringValueValid(&tmpParam, "testKey")
+    assert.True(t, valid)
+    valid = IsStringValueValid(&tmpParam, "testKey1")
+    assert.True(t, !valid)
+    tmpParam.EnumValue = nil
+    valid = IsStringValueValid(&tmpParam, "testValueOne")
+    assert.True(t, !valid)
+    tmpParam.Pattern = "^([0-9]+)(.[0-9]+){2,3}$"
+    valid = IsStringValueValid(&tmpParam, "111")
+    assert.True(t, !valid)
+    valid = IsStringValueValid(&tmpParam, "1.1.1")
+    assert.True(t, valid)
 }
 
 func TestIsIntegerValueValid(t *testing.T) {
-   tmpParam := meta.InnerParam{
-       ParamType: string(INTEGER),}
-   valid, value := IsIntegerValueValid(&tmpParam, "22")
-   assert.True(t, valid)
-   assert.Equal(t, 22, value)
-   tmpParam = meta.InnerParam{
-       ParamType: string(INTEGER),
-       Minimum:   10,
-       Maximum:   30,}
-   valid, value = IsIntegerValueValid(&tmpParam, "22")
-   assert.True(t, valid)
-   assert.Equal(t, 22, value)
-   valid, value = IsIntegerValueValid(&tmpParam, "2")
-   assert.True(t, !valid)
+    tmpParam := meta.InnerParam{
+        ParamType: string(INTEGER),}
+    valid, value := IsIntegerValueValid(&tmpParam, "22")
+    assert.True(t, valid)
+    assert.Equal(t, 22, value)
+    tmpParam = meta.InnerParam{
+        ParamType: string(INTEGER),
+        Minimum:   10,
+        Maximum:   30,}
+    valid, value = IsIntegerValueValid(&tmpParam, "22")
+    assert.True(t, valid)
+    assert.Equal(t, 22, value)
+    valid, value = IsIntegerValueValid(&tmpParam, "2")
+    assert.True(t, !valid)
     assert.Equal(t, 0, value)
 }
 
 func TestIsFloatValueValid(t *testing.T) {
-   tmpParam := meta.InnerParam{
-       ParamType: string(NUMBER),}
-   valid, value := IsFloatValueValid(&tmpParam, "22.2")
-   assert.True(t, valid)
+    tmpParam := meta.InnerParam{
+        ParamType: string(NUMBER),}
+    valid, value := IsFloatValueValid(&tmpParam, "22.2")
+    assert.True(t, valid)
     assert.Equal(t, 22.2, value)
-   tmpParam = meta.InnerParam{
-       ParamType: string(FLOAT),
-       Minimum:   10.0,
-       Maximum:   30.0,}
-   valid, value = IsFloatValueValid(&tmpParam, "22.2")
-   assert.True(t, valid)
-   assert.Equal(t, 22.2, value)
-   valid, value = IsFloatValueValid(&tmpParam, "2.2")
-   assert.True(t, !valid)
+    tmpParam = meta.InnerParam{
+        ParamType: string(FLOAT),
+        Minimum:   10.0,
+        Maximum:   30.0,}
+    valid, value = IsFloatValueValid(&tmpParam, "22.2")
+    assert.True(t, valid)
+    assert.Equal(t, 22.2, value)
+    valid, value = IsFloatValueValid(&tmpParam, "2.2")
+    assert.True(t, !valid)
     assert.Equal(t, float64(0), value)
 }
 
 func TestIsArrayValueValid(t *testing.T) {
-   upItem := make(map[string]interface{}, 2)
-   upItem["testKey"] = []interface{}{"test1", "test2"}
-   tmpParam := meta.InnerParam{ParamType: "array<string>",}
-   valid := IsArrayValueValid(&tmpParam, upItem["testKey"].([]interface{}))
-   assert.True(t, valid)
-   tmpParam.MinItems = 1
-   tmpParam.MaxItems = 2
-   valid = IsArrayValueValid(&tmpParam, upItem["testKey"].([]interface{}))
-   assert.True(t, valid)
-   upItem["testKey"] = []interface{}{"test1", "test2", "test3"}
-   valid = IsArrayValueValid(&tmpParam, upItem["testKey"].([]interface{}))
-   assert.True(t, !valid)
+    upItem := make(map[string]interface{}, 2)
+    upItem["testKey"] = []interface{}{"test1", "test2"}
+    tmpParam := meta.InnerParam{ParamType: "array<string>",}
+    valid := IsArrayValueValid(&tmpParam, upItem["testKey"].([]interface{}))
+    assert.True(t, valid)
+    tmpParam.MinItems = 1
+    tmpParam.MaxItems = 2
+    valid = IsArrayValueValid(&tmpParam, upItem["testKey"].([]interface{}))
+    assert.True(t, valid)
+    upItem["testKey"] = []interface{}{"test1", "test2", "test3"}
+    valid = IsArrayValueValid(&tmpParam, upItem["testKey"].([]interface{}))
+    assert.True(t, !valid)
 }

@@ -30,4 +30,4 @@ const (
     ALIGN_CENTRE
     ALIGN_RIGHT
 )
-const Separator       = "."
+const Separator = "."

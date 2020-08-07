@@ -13,7 +13,7 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
     var apiDefinition meta.ApiDefinition
     // 设置consumes
     if consumers, ok := resultMap[TAG_CONSUMES].(string); ok && len(consumers) > 0 {
-        apiDefinition.Request.ContentType = strings.Split(consumers, "\"")[1]
+        apiDefinition.Request.ContentType = strings.Split(consumers, REF_SEPARATOR_DUP)[1]
     }
     // 设置groupId
     if groupId, ok := resultMap[TAG_GROUPID].(string); ok && len(groupId) > 0 {
@@ -59,6 +59,12 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
         apiDef.Request.Path = basePath
     }
     apiDef.Request.Path += pathKey
+
+    if hostValue, ok := resultMap[TAG_HOST].(string); ok && len(hostValue) != 0 {
+        fmt.Println(apiDef.Request.Scheme)
+        apiDef.Request.Host = hostValue
+    }
+
     pathMap, ok := pathsMap[pathKey].(map[string]interface{})
     if !ok {
         util.CLIDebug(fmt.Sprintf("parsev3.getParamObjectV3 failed:path %s parse failed", pathKey))

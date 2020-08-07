@@ -11,9 +11,11 @@ import (
 type CacheType string
 
 const (
-    FC_HELP CacheType = "FC_HELP"
-    FC_API  CacheType = "FC_API"
-    FC_HOST CacheType = "FC_HOST"
+    FC_HELP      CacheType = "FC_HELP"
+    FC_OPERATION CacheType = "FC_OPERATION"
+    FC_API       CacheType = "FC_API"
+    FC_HOST      CacheType = "FC_HOST"
+    FC_REGION    CacheType = "FC_REGION"
 )
 
 type FileCache struct {
@@ -31,7 +33,6 @@ func NewFileCache(fcType CacheType, filename string) *FileCache {
         filename: filename,
     }
 }
-
 
 // if load failed, you need get meta remote
 func (fc *FileCache) load() error {
@@ -59,15 +60,14 @@ func (fc *FileCache) load() error {
 
         fc.Data = &tempApi
         fc.updateTime = tempApi.UpdateTime
-    } else if fc.FcType == FC_HOST {
-        tempHost := ServiceEndpointInfo{}
-        err := json.Unmarshal(dataByte, &tempHost)
+    } else if fc.FcType == FC_REGION {
+        tempRegionList := ApiRegionList{}
+        err := json.Unmarshal(dataByte, &tempRegionList)
         if err != nil {
-            return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, string(FC_HOST)+" "+fc.filename))
+            return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, string(FC_REGION)+" "+fc.filename))
         }
-
-        fc.Data = &tempHost
-        fc.updateTime = tempHost.UpdateTime
+        fc.Data = &tempRegionList
+        fc.updateTime = tempRegionList.UpdateTime
     } else {
         panic(util.GetMessage1(util.MSG_CACHE_UNKNOW_TYPE_ERROR, Language, string(fc.FcType)))
     }
@@ -104,13 +104,22 @@ func (fc *FileCache) UpdateTime() error {
                 return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_UPDATETIME_ERROR, Language, string(FC_API)+" "+fc.filename))
             }
         }
-    } else if FC_HOST == fc.FcType {
-        if tempHost, ok := fc.Data.(*ServiceEndpointInfo); ok {
-            tempHost.UpdateTime = time.Now().Unix()
-            dataByte, err = json.MarshalIndent(tempHost, "", "\t")
+    } else if fc.FcType == FC_REGION {
+        if tempRegionList, ok := fc.Data.(*ApiRegionList); ok {
+            tempRegionList.UpdateTime = time.Now().Unix()
+            dataByte, err = json.MarshalIndent(tempRegionList, "", "\t")
             if err != nil {
-                util.CLIDebug(fmt.Sprintf("udpate endpoint cache time failed:%v", err))
+                util.CLIDebug(fmt.Sprintf("udpate regionlist cache time failed:%v", err))
                 return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_UPDATETIME_ERROR, Language, string(FC_HOST)+" "+fc.filename))
+            }
+        }
+    } else if fc.FcType == FC_OPERATION {
+        if tempOperationList, ok := fc.Data.(*OperationList); ok {
+            tempOperationList.UpdateTime = time.Now().Unix()
+            dataByte, err = json.MarshalIndent(tempOperationList, "", "\t")
+            if err != nil {
+                util.CLIDebug(fmt.Sprintf("udpate help cache time failed:%v", err))
+                return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_UPDATETIME_ERROR, Language, string(FC_OPERATION)+" "+fc.filename))
             }
         }
     }
@@ -134,8 +143,8 @@ func (fc *FileCache) IsExpired() bool {
         if TemplateExpireTime > time.Now().Unix()-fc.updateTime {
             return false
         }
-    } else if fc.FcType == FC_HOST {
-        if EndpointExpireTime > time.Now().Unix()-fc.updateTime {
+    } else if fc.FcType == FC_REGION {
+        if RegionListExpireTime > time.Now().Unix()-fc.updateTime {
             return false
         }
     } else {
@@ -149,18 +158,6 @@ func (fc *FileCache) SetCacheData(data interface{}) {
 
     fc.Data = data
     fc.LoadFlag = true
-}
-
-func GetEndpointCache(service string) (*FileCache, error) {
-
-    endpointPath := GetFullFileName(service, EndpointFile)
-    endpointCache := NewFileCache(FC_HOST, endpointPath)
-    err := endpointCache.load()
-    if nil != err {
-        return nil, err
-    }
-
-    return endpointCache, nil
 }
 
 func GetTemplateCache(templatePath string, fcType CacheType) (*FileCache, error) {

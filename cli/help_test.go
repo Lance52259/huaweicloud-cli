@@ -63,8 +63,8 @@ func TestGetUsage(t *testing.T) {
         "hcloud",
         "ecs",
         "ListServersDetails",
-        "--access-key=H9NNF",
-        "--secret-key=Mls73",
+        "--access-key=TESTACCESSKEYIDNUM01",
+        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
         "--region=br-iaas-odin1",
         "--project_id=060576828680d5762f20c0134588f135",
         "--page=2",
@@ -128,7 +128,7 @@ func TestGetApiDetailFromRemote(t *testing.T) {
     assert.NotNil(t, operations)
     assert.Nil(t, err)
     var serviceApi string
-    for apiName, version := range operations {
+    for apiName, version := range operations.ApiList {
         if len(version) == 0 {
             serviceApi = apiName
         } else {
@@ -136,11 +136,11 @@ func TestGetApiDetailFromRemote(t *testing.T) {
         }
         break
     }
-    serviceEndpoint, err := GetServiceEndpoint(services[0])
+    regionList, err := GetApiRegionList(services[0], serviceApi, operations.IsMultiple)
     assert.Nil(t, err)
-    region := serviceEndpoint.GroupInfo[0].Region
+    region := regionList.RegionList[0]
 
-    apiDef, err := getProductTemplate(services[0], serviceApi, region)
+    apiDef, err := getProductTemplate(services[0], serviceApi, region, operations.IsMultiple)
     assert.NotNil(t, apiDef)
     assert.Nil(t, err)
 
