@@ -181,12 +181,12 @@ func getCanonicalizeHeader(header map[string][]string) string {
         CanonicalizeHeader = append(CanonicalizeHeader, value)
     }
 
-    return strings.Join(CanonicalizeHeader, "\n")
+    return strings.Join(CanonicalizeHeader, NewlineSeparator)
 }
 
 func getStringToSign(method, canonicalizeHeader, canonicalizeUrl string) string {
 
-    return strings.Join([]string{method, "\n", canonicalizeHeader, "\n", canonicalizeUrl}, "")
+    return strings.Join([]string{method, NewlineSeparator, canonicalizeHeader, NewlineSeparator, canonicalizeUrl}, "")
 }
 
 func doSignature(secretKey, method, canonicalizeHeader, canonicalizedUrl string) string {

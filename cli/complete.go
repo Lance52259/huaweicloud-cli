@@ -251,7 +251,7 @@ func removeContentToTempFile(name, content string) (string, error) {
         if str == content || str == config.NullString {
             continue
         }
-        _, err = wf.WriteString(str + "\n")
+        _, err = wf.WriteString(str + util.NewlineSeparator)
         if err != nil {
             panic(util.GetMessage(util.MSG_WRITE_CONTENT_TO_FILE_ERROR, config.Language))
         }

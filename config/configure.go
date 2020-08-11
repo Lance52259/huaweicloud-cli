@@ -1080,7 +1080,7 @@ func configureSetHelp() {
     fmt.Println(PARAMS)
     param := configureSetParam
     for index := 0; index < len(param); index++ {
-        fmt.Println(SpaceStr + ParamPrefix + param[index] + "\n" + fourSpace + "optional" + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
+        fmt.Println(SpaceStr + ParamPrefix + param[index] + util.NewlineSeparator + fourSpace + "optional" + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
     }
 }
 
@@ -1095,7 +1095,7 @@ func configureListHelp() {
     fmt.Println(PARAMS)
     param := configureListParam
     for index := 0; index < len(param); index++ {
-        fmt.Println(SpaceStr + ParamPrefix + param[index] + "\n" + fourSpace + "optional" + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
+        fmt.Println(SpaceStr + ParamPrefix + param[index] + util.NewlineSeparator + fourSpace + "optional" + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
     }
 }
 
@@ -1114,7 +1114,7 @@ func configureShowHelp() {
         if param[index] == PROFILE {
             required = "required"
         }
-        fmt.Println(SpaceStr + ParamPrefix + param[index] + "\n" + fourSpace + required + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
+        fmt.Println(SpaceStr + ParamPrefix + param[index] + util.NewlineSeparator + fourSpace + required + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
     }
 }
 
@@ -1133,7 +1133,7 @@ func configureDeleteHelp() {
         if PROFILE == param[index] {
             required = "required"
         }
-        fmt.Println(SpaceStr + ParamPrefix + param[index] + "\n" + fourSpace + required + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
+        fmt.Println(SpaceStr + ParamPrefix + param[index] + util.NewlineSeparator + fourSpace + required + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
     }
 }
 
