@@ -137,6 +137,12 @@ func TestAlignCellOfTable(t *testing.T) {
 
     result = alignCellOfTable("StorageClassNameOfSafe", ALIGN_CENTRE, 20)
     assert.Equal(t, "StorageClassNameOfSa\nfe", result)
+
+    result = alignCellOfTable("a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发", ALIGN_CENTRE, 77)
+    assert.Equal(t, "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发 ", result)
+
+    result = alignCellOfTable("射点e发khj射点,发射点e", ALIGN_CENTRE, 77)
+    assert.Equal(t, "                           射点e发khj射点,发射点e                            ", result)
 }
 
 func TestGetPadding(t *testing.T) {
@@ -222,3 +228,21 @@ func TestModifyTablePath(t *testing.T) {
     result := "ListAllMyBucketsResult.Buckets.Bucket[1],ListAllMyBucketsResult.Buckets.Bucket[2]"
     assert.Equal(t, result, outputDef.TableFormat.TablePath)
 }
+
+func TestSubstrByByte(t *testing.T) {
+    value := "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发射点e发khj射点,发射点e"
+    result := substrByByte(value, 77)
+    str := "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发"
+    assert.Equal(t, result, str)
+
+    value = "你花松平定吉萨大沙地哦啥还是滴哦乌黑柔儿无人问津看蔷薇科外婆覅的某品牌覅个人欧珀二五额方式"
+    result = substrByByte(value, 77)
+    str = "你花松平定吉萨大沙地哦啥还是滴哦乌黑柔儿无人问津看蔷薇科外婆覅的某品牌覅个人"
+    assert.Equal(t, result, str)
+
+    value = "aasfdasdfafdsafsdfewstwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsdddddffffffffffffffffffffffffffffffrdwwwwwwwee"
+    result = substrByByte(value, 77)
+    str = "aasfdasdfafdsafsdfewstwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsdddddffffffffffffffff"
+    assert.Equal(t, result, str)
+}
+

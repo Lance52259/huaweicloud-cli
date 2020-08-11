@@ -11,7 +11,7 @@ import (
 /*
    --output support:
    json : Pretty encode JSON
-   table:  table format, support column param, --format="table(fieldName1,fieldName2:sort=1:label='My Field')"
+   table:  table format, support column param, --output-cols="Name,CreationDate,Location"  --output-rows="ListAllMyBucketsResult.Buckets.Bucket"
    csv : similar with table, with comma(,)
    value: similar with table, but just one column and no title.  --output="value(projectId)")
    value is very useful for bash script

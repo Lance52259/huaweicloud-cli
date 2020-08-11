@@ -355,7 +355,7 @@ func isLatestVerison() (bool, string) {
         fmt.Println(err)
         return false, ""
     }
-    version := strings.ReplaceAll(string(body), "\n", "")
+    version := strings.ReplaceAll(string(body), util.NewlineSeparator, "")
     version = strings.ReplaceAll(version, "\r", "")
     util.CLIDebug(fmt.Sprintf("currentVersion = %v   toUpdateVersion = %v", config.GetVersion(), version))
     return strings.EqualFold(config.GetVersion(), version), version

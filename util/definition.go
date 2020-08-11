@@ -31,3 +31,5 @@ const (
     ALIGN_RIGHT
 )
 const Separator = "."
+const NewlineSeparator = "\n"
+
