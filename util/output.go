@@ -60,71 +60,75 @@ func getTableFormat(format string) (mode TableMode, outputItems []string) {
 }
 
 func getStandardTableFrameLines(cols *list.List) (frameLines [2]strings.Builder, frameLineMap map[int]strings.Builder) {
-	var maxCount int
-	for e := cols.Front(); e != nil; {
-		result := e.Value.(*Column).Label
-		count := len(strings.Split(result, "\n"))
-		if count > maxCount {
-			maxCount = count
-		}
-		e = e.Next()
-	}
+    var maxCount int
+    for e := cols.Front(); e != nil; {
+        result := alignCellOfTable(e.Value.(*Column).Label, ALIGN_CENTRE, e.Value.(*Column).Width)
+        count := len(strings.Split(result, NewlineSeparator))
+        if count > maxCount {
+            maxCount = count
+        }
+        e = e.Next()
+    }
 
     writeRune(&frameLines[0], '+')
 
     frameLineMap = make(map[int]strings.Builder)
 
-	for k := 0; k < maxCount; k++ {
-		writeRune(&frameLines[1], '|')
-		for e := cols.Front(); e != nil; {
-			if k == maxCount-1 {
-				writeString(&frameLines[0], strings.Repeat("-", e.Value.(*Column).Width))
-			}
-			value := e.Value.(*Column).Label
-			strs := strings.Split(value, "\n")
-			if len(strs) > k {
-				writeString(&frameLines[1], alignCellOfTable(strs[k], ALIGN_CENTRE, e.Value.(*Column).Width))
-				writeRune(&frameLines[1], '|')
-			} else {
-				value := strings.Repeat(" ", e.Value.(*Column).Width)
-				writeString(&frameLines[1], value)
-				writeRune(&frameLines[1], '|')
-			}
-			e = e.Next()
-			if k == maxCount-1 {
-				writeRune(&frameLines[0], '+')
-			}
-		}
-		frameLineMap[k] = frameLines[1]
-		frameLines[1].Reset()
-	}
-	return
+    for k := 0; k < maxCount; k++ {
+        writeRune(&frameLines[1], '|')
+        for e := cols.Front(); e != nil; {
+            if k == maxCount-1 {
+                writeString(&frameLines[0], strings.Repeat("-", e.Value.(*Column).Width))
+            }
+            value := alignCellOfTable(e.Value.(*Column).Label, ALIGN_CENTRE, e.Value.(*Column).Width)
+            strs := strings.Split(value, NewlineSeparator)
+            if len(strs) > k {
+                writeString(&frameLines[1], alignCellOfTable(strs[k], ALIGN_CENTRE, e.Value.(*Column).Width))
+                writeRune(&frameLines[1], '|')
+            } else {
+                value := strings.Repeat(" ", e.Value.(*Column).Width)
+                writeString(&frameLines[1], value)
+                writeRune(&frameLines[1], '|')
+            }
+            e = e.Next()
+            if k == maxCount-1 {
+                writeRune(&frameLines[0], '+')
+            }
+        }
+        frameLineMap[k] = frameLines[1]
+        frameLines[1].Reset()
+    }
+    return
 }
 
 func alignCellOfTable(val string, mode AlignMode, width int) (result string) {
-	if width < minColWide {
-		width = minColWide
-	}
-	chineseWordCount := (len(val) - len([]rune(val))) / 2
-	if chineseWordCount > 0 {
-		englishWordCount := len([]rune(val)) - chineseWordCount
-		blankCount := width - chineseWordCount*2 - englishWordCount
-		if blankCount > 1 {
-			result = duplicate(' ', blankCount/2) + val + duplicate(' ', (blankCount+1)/2)
-		} else {
-			result = val + duplicate(' ', blankCount)
-		}
-	} else {
-		valueLen := len(val)
-		if width > valueLen {
-			padding := getPadding(mode, width, valueLen)
-			result = duplicate(' ', padding) + val + duplicate(' ', width-valueLen-padding)
-		}
-		if width <= valueLen {
-			result = val
-		}
-	}
-	return
+    if width < minColWide {
+        width = minColWide
+    }
+    chineseWordCount := (len(val) - len([]rune(val))) / 2
+    if chineseWordCount > 0 {
+        englishWordCount := len([]rune(val)) - chineseWordCount
+        blankCount := width - chineseWordCount*2 - englishWordCount
+        if blankCount > 1 {
+            result = duplicate(' ', blankCount/2) + val + duplicate(' ', (blankCount+1)/2)
+        } else {
+            result = val + duplicate(' ', blankCount)
+        }
+    } else {
+        valueLen := len(val)
+        if width > valueLen {
+            padding := getPadding(mode, width, valueLen)
+            result = duplicate(' ', padding) + val + duplicate(' ', width-valueLen-padding)
+        }
+        if width == valueLen {
+            result = val
+        }
+        if width < valueLen {
+            strs := splitValue(val, width)
+            result = strings.Join(strs, NewlineSeparator)
+        }
+    }
+    return
 }
 
 func getPadding(mode AlignMode, width int, valueLen int) (padding int) {
@@ -154,55 +158,55 @@ func getTableExtFrameLines(cols *list.List) (frameLines [5]strings.Builder) {
 
 func doPrintStandardTable(cols *list.List, values *list.List) {
 
-	// print table frame
-	frameLines, frameLine := getStandardTableFrameLines(cols)
-	fmt.Println(frameLines[0].String())
-	for _, v := range frameLine {
-		fmt.Println(v.String())
-	}
-	fmt.Println(frameLines[0].String())
-	// print table cols values
-	value := values.Front()
-	for value != nil {
-		row, ok := value.Value.([]string)
-		if !ok {
-			continue
-		}
-		var ins int = 1
-		for _, v := range row {
-			count := strings.Count(v, "\n") + 1
-			if ins < count {
-				ins = count
-			}
-		}
-		frameLines[1].Reset()
-		writeRune(&frameLines[1], '|')
-		for k := 0; k < ins; k++ {
-			i := 0
-			for e := cols.Front(); e != nil; {
-				strs := strings.Split(row[i], "\n")
-				if len(strs) > k {
-					writeString(&frameLines[1], alignCellOfTable(strs[k], e.Value.(*Column).Align, e.Value.(*Column).Width))
-					writeRune(&frameLines[1], '|')
-				} else {
-					value := strings.Repeat(" ", e.Value.(*Column).Width)
-					writeString(&frameLines[1], value)
-					writeRune(&frameLines[1], '|')
-				}
-				e = e.Next()
+    // print table frame
+    frameLines, frameLine := getStandardTableFrameLines(cols)
+    fmt.Println(frameLines[0].String())
+    for _, v := range frameLine {
+        fmt.Println(v.String())
+    }
+    fmt.Println(frameLines[0].String())
+    // print table cols values
+    value := values.Front()
+    for value != nil {
+        row, ok := value.Value.([]string)
+        if !ok {
+            continue
+        }
+        var ins int = 1
+        for _, v := range row {
+            count := strings.Count(v, NewlineSeparator) + 1
+            if ins < count {
+                ins = count
+            }
+        }
+        frameLines[1].Reset()
+        writeRune(&frameLines[1], '|')
+        for k := 0; k < ins; k++ {
+            i := 0
+            for e := cols.Front(); e != nil; {
+                strs := strings.Split(row[i], NewlineSeparator)
+                if len(strs) > k {
+                    writeString(&frameLines[1], alignCellOfTable(strs[k], e.Value.(*Column).Align, e.Value.(*Column).Width))
+                    writeRune(&frameLines[1], '|')
+                } else {
+                    value := strings.Repeat(" ", e.Value.(*Column).Width)
+                    writeString(&frameLines[1], value)
+                    writeRune(&frameLines[1], '|')
+                }
+                e = e.Next()
                 i++
             }
 
-			fmt.Println(frameLines[1].String())
-			frameLines[1].Reset()
-			writeRune(&frameLines[1], '|')
-		}
-		value = value.Next()
-		if value != nil {
-			fmt.Println(frameLines[0].String())
-		}
-	}
-	fmt.Println(frameLines[0].String())
+            fmt.Println(frameLines[1].String())
+            frameLines[1].Reset()
+            writeRune(&frameLines[1], '|')
+        }
+        value = value.Next()
+        if value != nil {
+            fmt.Println(frameLines[0].String())
+        }
+    }
+    fmt.Println(frameLines[0].String())
 }
 
 func doPrintTableExt(mode TableMode, cols *list.List, values *list.List) {
@@ -369,89 +373,89 @@ func getRowLineValue(value interface{}, index, columnNum int, cols *list.List, w
         }
         row[k] = rowValue
 
-		cur.Width = wideMap[cur.Name]
-		if cur.Width > cur.Max && cur.Max > 0 {
-			cur.Width = cur.Max
-		}
-		length := len(row[k])
-		if cur.Width < length {
-			strs := splitValue(row[k], cur.Width)
-			row[k] = strings.Join(strs, "\n")
-		}
-		col = col.Next()
-		k++
-	}
+        cur.Width = wideMap[cur.Name]
+        if cur.Width > cur.Max && cur.Max > 0 {
+            cur.Width = cur.Max
+        }
+        length := len(row[k])
+        if cur.Width < length {
+            strs := splitValue(row[k], cur.Width)
+            row[k] = strings.Join(strs, NewlineSeparator)
+        }
+        col = col.Next()
+        k++
+    }
 
     return row, nil
 }
 
 func substr(value string, wide int, str string) (result []byte) {
-	chineseCount := (len(value) - len([]rune(value))) / 2
-	englishCount := len([]rune(value)) - chineseCount
-	if len(str) <= wide+chineseCount {
-		return []byte(str)
-	} else {
-		if chineseCount*2+englishCount == wide {
-			return []byte(value)
-		}
-		temp := str[:wide+chineseCount]
-		result = substr(temp, wide, str)
-	}
-	return
+    chineseCount := (len(value) - len([]rune(value))) / 2
+    englishCount := len([]rune(value)) - chineseCount
+    if len(str) <= wide+chineseCount {
+        return []byte(str)
+    } else {
+        if chineseCount*2+englishCount == wide {
+            return []byte(value)
+        }
+        temp := str[:wide+chineseCount]
+        result = substr(temp, wide, str)
+    }
+    return
 }
 
 func substrByByte(str string, wide int) string {
-	temp := str[:wide]
-	if len([]rune(temp)) == len(temp) {
-		return temp
-	}
-	bs := substr(temp, wide, str)
-	bl := 0
-	for i := len(bs) - 1; i >= 0; i-- {
-		switch {
-		case bs[i] <= 127:
-			return string(bs[:i+1])
-		case bs[i] >= 128 && bs[i] <= 191:
-			bl++
-		case bs[i] >= 192 && bs[i] <= 253:
-			cl := 0
-			switch {
-			case bs[i]&252 == 252:
-				cl = 6
-			case bs[i]&248 == 248:
-				cl = 5
-			case bs[i]&240 == 240:
-				cl = 4
-			case bs[i]&224 == 224:
-				cl = 3
-			default:
-				cl = 2
-			}
-			if bl+1 == cl {
-				return string(bs[:i+cl])
-			}
-			return string(bs[:i])
-		}
-	}
-	return ""
+    temp := str[:wide]
+    if len([]rune(temp)) == len(temp) {
+        return temp
+    }
+    bs := substr(temp, wide, str)
+    bl := 0
+    for i := len(bs) - 1; i >= 0; i-- {
+        switch {
+        case bs[i] <= 127:
+            return string(bs[:i+1])
+        case bs[i] >= 128 && bs[i] <= 191:
+            bl++
+        case bs[i] >= 192 && bs[i] <= 253:
+            cl := 0
+            switch {
+            case bs[i]&252 == 252:
+                cl = 6
+            case bs[i]&248 == 248:
+                cl = 5
+            case bs[i]&240 == 240:
+                cl = 4
+            case bs[i]&224 == 224:
+                cl = 3
+            default:
+                cl = 2
+            }
+            if bl+1 == cl {
+                return string(bs[:i+cl])
+            }
+            return string(bs[:i])
+        }
+    }
+    return ""
 }
 
 func splitValue(value string, averageWide int) (strs []string) {
-	for {
-		if len(value) >= averageWide {
-			strValue := substrByByte(value, averageWide)
-			strs = append(strs, strValue)
-			if len(strValue) == len(value) {
-				break
-			}
-			value = value[len(strValue):]
-		}
-		if len(value) < averageWide {
-			strs = append(strs, value)
-			break
-		}
-	}
-	return
+    for {
+        if len(value) >= averageWide {
+            strValue := substrByByte(value, averageWide)
+            strs = append(strs, strValue)
+            if len(strValue) == len(value) {
+                break
+            }
+            value = value[len(strValue):]
+        }
+        if len(value) < averageWide {
+            strs = append(strs, value)
+            break
+        }
+    }
+    return
 }
 
 func getColValues(cols *list.List, outputCtx string, tablePath string) (values *list.List) {
@@ -672,25 +676,25 @@ func duplicate(r rune, len int) string {
 }
 
 func TableOutput(body string, outputDef *OutputDefinition, format string) {
-	if outputDef == nil {
-		PrintPrettyJson(body)
-	}
-	tablePath := outputDef.TableFormat.TablePath
-	columns := outputDef.TableFormat.Columns
-	isEmptyColumns := (len(columns) == 1 && strings.EqualFold(columns[0].Name, "NO.")) || len(columns) == 0
-	// Print all the body
-	if isEmptyColumns && len(tablePath) == 0 {
-		var data interface{}
-		err := json.Unmarshal([]byte(body), &data)
-		if err != nil {
-			fmt.Println(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
-			PrintPrettyJson(body)
-			return
-		}
-		if completeColumns(data, outputDef) {
-			return
-		}
-	}
+    if outputDef == nil {
+        PrintPrettyJson(body)
+    }
+    tablePath := outputDef.TableFormat.TablePath
+    columns := outputDef.TableFormat.Columns
+    isEmptyColumns := (len(columns) == 1 && strings.EqualFold(columns[0].Name, "NO.")) || len(columns) == 0
+    // Print all the body
+    if isEmptyColumns && len(tablePath) == 0 {
+        var data interface{}
+        err := json.Unmarshal([]byte(body), &data)
+        if err != nil {
+            fmt.Println(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
+            PrintPrettyJson(body)
+            return
+        }
+        if completeColumns(data, outputDef) {
+            return
+        }
+    }
 
     // Print the specified part of the body
     if isEmptyColumns && len(tablePath) != 0 {
@@ -765,4 +769,3 @@ func writeRune(b *strings.Builder, r rune) {
         fmt.Println(err)
     }
 }
-

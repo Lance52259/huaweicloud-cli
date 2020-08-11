@@ -32,7 +32,7 @@ func printServiceUsage(service string) {
 
 func printServiceInfo(service string) {
     fmt.Println("Service:")
-    Service := config.SpaceStr + service + "\n"
+    Service := config.SpaceStr + service + util.NewlineSeparator
     fmt.Println(Service)
 }
 
@@ -66,8 +66,8 @@ func printServiceOperations(service string) error {
 func printOperationDescription(description string) {
     fmt.Println(config.DESCRIPTION + ":")
     description = strings.Trim(description, " ")
-    description = strings.Trim(description, "\n")
-    descriptionArr := strings.Split(description, "\n")
+    description = strings.Trim(description, util.NewlineSeparator)
+    descriptionArr := strings.Split(description, util.NewlineSeparator)
     length := len(descriptionArr)
     for i := 0; i < length; i++ {
         fmt.Println(config.SpaceStr + descriptionArr[i])
@@ -79,7 +79,7 @@ func printOperationDescription(description string) {
 func printOperationMethod(method string) {
     fmt.Println(config.METHOD + ":")
     method = strings.Trim(method, " ")
-    method = strings.Trim(method, "\n")
+    method = strings.Trim(method, util.NewlineSeparator)
     fmt.Println(config.SpaceStr + method)
     fmt.Println()
 }

@@ -488,7 +488,7 @@ func TestBuildBody(t *testing.T) {
     objMap, _ := buildBody(inputParams, templateMap)
     objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
-    targetBody = strings.Replace(targetBody, "\n", "", -1)
+    targetBody = strings.Replace(targetBody, util.NewlineSeparator, "", -1)
     targetBody = strings.Replace(targetBody, " ", "", -1)
     assert.Equal(t, targetBody, objBodyStr)
 }

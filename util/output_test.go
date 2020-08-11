@@ -136,7 +136,7 @@ func TestAlignCellOfTable(t *testing.T) {
     assert.Equal(t, "      CreationDate      ", result)
 
     result = alignCellOfTable("StorageClassNameOfSafe", ALIGN_CENTRE, 20)
-    assert.Equal(t, "StorageClassNameOfSafe", result)
+    assert.Equal(t, "StorageClassNameOfSa\nfe", result)
 
     result = alignCellOfTable("a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发", ALIGN_CENTRE, 77)
     assert.Equal(t, "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发 ", result)
