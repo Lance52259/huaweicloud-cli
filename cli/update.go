@@ -167,7 +167,7 @@ func decompressTargzFile(fileName string) error {
 }
 
 func sendUpdateRequest(url string, contentType string) ([]byte, error) {
-    response, err := restInvokeApi(url, METHOD_GET, contentType)
+    response, err := restInvokeApi(url, getMethod, contentType)
     if err != nil {
         fmt.Println(err)
         return nil, err
@@ -214,7 +214,7 @@ func calShaValue(body []byte) (string, error) {
 }
 
 func checkShaValue(body []byte, url string) error {
-    shaValue, err := getShaValue(url, TAG_APPLICATION_JSON)
+    shaValue, err := getShaValue(url, tagApplicationJson)
     if err != nil {
         return err
     }

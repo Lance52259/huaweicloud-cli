@@ -121,8 +121,8 @@ const (
 type AuthMode string
 
 const (
-    AKSK           AuthMode = "AKSK"
-    XAuthToken     AuthMode = "token"
-    OBS_AKSK       AuthMode = "OBS_AKSK"
-    SECURITY_TOKEN AuthMode = "SecurityToken"
+    AkSk          AuthMode = "AKSK"
+    XAuthToken    AuthMode = "token"
+    ObAkSk        AuthMode = "OBS_AKSK"
+    SecurityToken AuthMode = "SecurityToken"
 )

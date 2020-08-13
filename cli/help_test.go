@@ -132,7 +132,7 @@ func TestGetApiDetailFromRemote(t *testing.T) {
         if len(version) == 0 {
             serviceApi = apiName
         } else {
-            serviceApi = apiName + "/" + version[0]
+            serviceApi = apiName + refSeparator + version[0]
         }
         break
     }
@@ -144,7 +144,7 @@ func TestGetApiDetailFromRemote(t *testing.T) {
     assert.NotNil(t, apiDef)
     assert.Nil(t, err)
 
-    helpCmd := []string{Hcloud, services[0], serviceApi, "--help"}
+    helpCmd := []string{HCloud, services[0], serviceApi, paramHelp}
     processServiceCommand(helpCmd)
 
 }

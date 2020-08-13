@@ -29,7 +29,7 @@ type Profile struct {
 func CreateProfile(profileName string) Profile {
     return Profile{
         ProfileName:  profileName,
-        AuthMode:     meta.AKSK,
+        AuthMode:     meta.AkSk,
         OutputFormat: "json",
     }
 }
@@ -72,8 +72,8 @@ func (p *Profile) setExpiredTime(expiredTime string) {
 
 func (p *Profile) SetProjectId(projectId string) error {
     if projectId != NullString {
-        if regExp, err := regexp.MatchString(PROJECT_ID_REGEXP, projectId); err != nil || !regExp {
-            return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, PROJECT_ID, projectId, SupportUrl))
+        if regExp, err := regexp.MatchString(projectIdRegexp, projectId); err != nil || !regExp {
+            return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, SystemProjectId, projectId, SupportUrl))
         }
         p.ProjectId = projectId
     }
@@ -88,7 +88,7 @@ func (p Profile) GetProjectId() string {
 
 func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
     if modeStr := string(authMode); modeStr != NullString {
-        if !strings.EqualFold(modeStr, string(meta.AKSK)) && !strings.EqualFold(modeStr, string(meta.XAuthToken)) {
+        if !strings.EqualFold(modeStr, string(meta.AkSk)) && !strings.EqualFold(modeStr, string(meta.XAuthToken)) {
             return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, modeStr))
         }
         p.AuthMode = authMode
@@ -98,8 +98,8 @@ func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
 
 func (p *Profile) setRegion(regionId string) error {
     if regionId != NullString {
-        if regExp, err := regexp.MatchString(REGION_REGEXP, regionId); err != nil || !regExp {
-            return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, REGION, regionId, SupportUrl))
+        if regExp, err := regexp.MatchString(regionRegexp, regionId); err != nil || !regExp {
+            return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, Region, regionId, SupportUrl))
         }
         p.Region = regionId
     }
@@ -109,8 +109,8 @@ func (p *Profile) setRegion(regionId string) error {
 func (p *Profile) SetDomainId(domainId string) error {
     if domainId != NullString {
 
-        if regExp, err := regexp.MatchString(DOMAIN_ID_REGEXP, domainId); err != nil || !regExp {
-            return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, DOMAIN_ID, domainId, SupportUrl))
+        if regExp, err := regexp.MatchString(domainIdRegexp, domainId); err != nil || !regExp {
+            return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, DomainId, domainId, SupportUrl))
         }
         p.DomainId = domainId
     }
@@ -119,8 +119,8 @@ func (p *Profile) SetDomainId(domainId string) error {
 
 func (p *Profile) setOutputFormat(output string) error {
     if output != NullString {
-        if !strings.EqualFold(output, OUTPUT_REGEXP) {
-            return fmt.Errorf(util.GetMessage2(util.MSG_OUTPUT_USAGE_TIP, Language, OUTPUT, output))
+        if !strings.EqualFold(output, outputRegexp) {
+            return fmt.Errorf(util.GetMessage2(util.MSG_OUTPUT_USAGE_TIP, Language, Output, output))
         }
         p.OutputFormat = output
     }
@@ -146,11 +146,11 @@ func (p Profile) GetEncryptAccessKeyId() string {
 }
 
 func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
-    if regExp, err := regexp.MatchString(ACCESS_KEY_REGEXP, AccessKeyId); err != nil || !regExp {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, ACCESS_KEY, AccessKeyId, SupportUrl))
+    if regExp, err := regexp.MatchString(AccessKeyRegexp, AccessKeyId); err != nil || !regExp {
+        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, AccessKey, AccessKeyId, SupportUrl))
     }
-    if regExp, err := regexp.MatchString(SECRET_KEY_REGEXP, SecretAccessKey); err != nil || !regExp {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, SECRET_KEY, SecretAccessKey, SupportUrl))
+    if regExp, err := regexp.MatchString(secretKeyRegexp, SecretAccessKey); err != nil || !regExp {
+        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, SecretKey, SecretAccessKey, SupportUrl))
     }
     cryptAk, _ := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.config.Crypter)
     p.AccessKeyId = util.Base64Encode(cryptAk)
@@ -184,21 +184,21 @@ func (p Profile) IsValid() error {
     }
 
     switch p.AuthMode {
-    case meta.AKSK:
+    case meta.AkSk:
         if !p.IsAKSKValid() {
-            return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, ACCESS_KEY+Comma+SECRET_KEY))
+            return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, AccessKey+Comma+SecretKey))
         }
     case meta.XAuthToken:
         if len(p.XAuthToken) == 0 {
             return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, string(meta.XAuthToken)))
         }
-    case meta.SECURITY_TOKEN:
+    case meta.SecurityToken:
         if !p.IsAKSKValid() {
-            return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, ACCESS_KEY+Comma+SECRET_KEY))
+            return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, AccessKey+Comma+SecretKey))
         }
 
         if len(p.SecurityToken) == 0 {
-            return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, SECURITY_TOKEN))
+            return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, SecurityToken))
         }
     default:
         return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, string(p.AuthMode)))

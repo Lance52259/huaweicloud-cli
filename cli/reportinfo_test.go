@@ -5,6 +5,7 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
+    "hwcloudcli/util"
     "net/http"
     "testing"
 )
@@ -13,7 +14,7 @@ func TestCreateReportInfo(t *testing.T) {
     reportInfo := CreateReportInfo()
 
     expectReportInfo := ReportInfo{
-        ActionType: DEBUG,
+        ActionType: debug,
     }
 
     assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
@@ -24,7 +25,7 @@ func TestConstructReportInfo(t *testing.T) {
 
     profile := config.Profile{
         ProfileName:  "test",
-        AuthMode:     meta.AKSK,
+        AuthMode:     meta.AkSk,
         OutputFormat: "json",
     }
 
@@ -32,11 +33,11 @@ func TestConstructReportInfo(t *testing.T) {
 
     config.CurrentProfile = profile
 
-    serviceCmd := []string{Hcloud, "ecs", "RegisterServerAutoRecovery/v1", paramHelp, "--region=cn-north-7"}
+    serviceCmd := []string{HCloud, "ecs", "RegisterServerAutoRecovery/v1", paramHelp, "--region=cn-north-7"}
     reportInfo := ConstructReportInfo(serviceCmd)
 
     expectReportInfo := ReportInfo{
-        ActionType:   VIEW,
+        ActionType:   view,
         ProductShort: "ecs",
         ApiName:      "RegisterServerAutoRecovery",
         RegionId:     "cn-north-7",
@@ -48,11 +49,11 @@ func TestConstructReportInfo(t *testing.T) {
     assert.Equal(t, expectReportInfo.InfoVersion, reportInfo.InfoVersion)
     assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
 
-    serviceCmd = []string{Hcloud, "ecs", "RegisterServerAutoRecovery", "--region=cn-north-7"}
+    serviceCmd = []string{HCloud, "ecs", "RegisterServerAutoRecovery", "--region=cn-north-7"}
     reportInfo = ConstructReportInfo(serviceCmd)
 
     expectReportInfo = ReportInfo{
-        ActionType:   DEBUG,
+        ActionType:   debug,
         ProductShort: "ecs",
         ApiName:      "RegisterServerAutoRecovery",
         RegionId:     "cn-north-7",
@@ -70,7 +71,7 @@ func TestGetUserIdAndDomainIdByAk(t *testing.T) {
 
     profile := config.Profile{
         ProfileName:  "test",
-        AuthMode:     meta.AKSK,
+        AuthMode:     meta.AkSk,
         OutputFormat: "json",
     }
 
@@ -97,7 +98,7 @@ func TestGetUserIdAndDomainIdByToken(t *testing.T) {
 
     config.CurrentProfile = profile
 
-    userId, domainId := GetUserIdAndDomainIdByToken("")
+    userId, domainId := GetUserIdAndDomainIdByToken(config.NullString)
 
     assert.Equal(t, config.NullString, userId)
     assert.Equal(t, config.NullString, domainId)
@@ -110,8 +111,8 @@ func TestGetResponseJsonBody(t *testing.T) {
     url := config.ApiUrl + "?productshort=ecs&name=CreateServers"
     request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
 
-    assert.Equal(t, "GET", request.Method)
     if err == nil {
+        assert.Equal(t, "GET", request.Method)
         response, err := sendRequest(request)
         assert.NotNil(t, response)
         if err == nil {
@@ -127,11 +128,11 @@ func TestBuildRequest(t *testing.T) {
 
     endpoint := "www.test.com"
     path := "/hello"
-    mode := meta.AKSK
+    mode := meta.AkSk
     expectCliRequest := &meta.CLIRequest{
-        AuthMode: meta.AKSK,
-        Method:   METHOD_GET,
-        Scheme:   TAG_HTTPS,
+        AuthMode: meta.AkSk,
+        Method:   getMethod,
+        Scheme:   tagHttps,
         Host:     endpoint,
         Path:     path,
     }
@@ -141,4 +142,55 @@ func TestBuildRequest(t *testing.T) {
     assert.Equal(t, expectCliRequest.Host, cliRequest.Host)
     assert.Equal(t, expectCliRequest.Path, cliRequest.Path)
     assert.Equal(t, expectCliRequest.AuthMode, cliRequest.AuthMode)
+}
+
+func TestSendHelpReportInfo(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+
+    paramMap := map[string]string{
+        "access-key": "TESTACCESSKEYIDXXX01",
+        "secret-key": "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
+        "profile":    "test01",
+    }
+
+    // 创建一个含有default profile的configuration
+
+    if err := config.ModifyConfiguration(paramMap, config.SetOperation); err == nil {
+        paramMap = map[string]string{
+            "access-key": "TESTACCESSKEYIDXXX01",
+            "secret-key": "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
+            "profile":    "test02",
+        }
+        if err := config.ModifyConfiguration(paramMap, config.SetOperation); err == nil {
+            params := []string{
+                "hcloud",
+                "ecs",
+                "ListServersDetails",
+                "--page=2",
+                "--profile=test01",
+            }
+
+            SendHelpReportInfo(params)
+
+            assert.Equal(t, "test01", config.CurrentProfile.ProfileName)
+
+            params = []string{
+                "hcloud",
+                "ecs",
+                "ListServersDetails",
+                "--page=2",
+            }
+
+            SendHelpReportInfo(params)
+
+            assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
+
+            cipherPath := meta.GetRootPath() + "cipher.json"
+            configPath := meta.GetRootPath() + "config.json"
+            rootPath := meta.GetRootPath() + "root"
+            util.RemovePath(cipherPath, configPath, rootPath)
+        }
+    }
+
 }

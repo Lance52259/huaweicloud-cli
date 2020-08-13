@@ -7,39 +7,42 @@ import (
 )
 
 const (
-    OBS_SERVER   = "obs"
-    IAM_SERVER   = "iam"
-    CDN_SERVER   = "cdn"
-    REGION_ODINL = "br-iaas-odin1"
-    CN_NORTH_SIX = "cn-north-6"
-    // 参数项目id  配置中的项目id 用project-id 在config包中定义
-    PROJECT_ID              = "project_id"
-    X_AUTH_TOKEN            = "x-auth-token"
-    AUTHORIZATION           = "authorization"
-    DATE                    = "date"
-    CONTENT_TYPE            = "content-type"
-    TAG_HTTPS               = "https"
-    typeStr                 = "type"
-    REQUIRED                = "required"
-    inStr                   = "in"
-    GET_TOKEN_API_NAME      = "KeystoneCreateUserTokenByPassword"
-    EXCHANGE_TOKEN_API_NAME = "KeystoneCreateScopedToken"
+    // 服务名称
+    obsServer        = "obs"
+    iamServer        = "iam"
+    cdnServer        = "cdn"
+    meetingServer    = "Meeting"
+    projectManServer = "ProjectMan"
 
-    MAX_WAIT_LOOP = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
+    // 接口名称
+    getTokenByPassword    = "KeystoneCreateUserTokenByPassword"
+    exchangeToken         = "KeystoneCreateScopedToken"
+    currentUserInfo       = "currentUserInfo"
+    keystoneValidateToken = "KeystoneValidateToken"
 
-    RECORD_COUNT   = 50
-    FLOAT_COUNT    = 64
-    MAX_PARAMA_NUM = 100
-    Bash           = "bash"
-    Hcloud         = "hcloud"
-    COLON          = ":"
+    // 参数项目id  配置中的项目id systemProjectId 在config包中定义
+    userProjectId = "project_id"
+
+    authorization = "authorization"
+    date          = "date"
+    contentType   = "content-type"
+    tagHttps      = "https"
+    typeStr       = "type"
+    inStr         = "in"
+
+    maxWaitLoop = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
+    recordCount = 50
+    floatCount  = 64
+    maxParamNum = 100
+
+    Bash   = "bash"
+    HCloud = "hcloud"
 
     equalSign     = "="
     addSign       = "&"
-    AITE          = "@"
+    atSign        = "@"
     yes           = "-y"
     clear         = "--clear"
-    MEETING       = "Meeting"
     regionHelpStr = "--region\n    required    string    "
     minLength     = "minLength"
     maxLength     = "maxLength"
@@ -48,169 +51,175 @@ const (
     maxItems      = "maxItems"
     maximum       = "maximum"
     minimum       = "minimum"
+
+    jsonInput = "jsonInput"
 )
 
 type CmdType string
 
 const (
-    SYSTEM  CmdType = "SYSTEM"
-    SERVICE CmdType = "SERVICE"
+    system  CmdType = "SYSTEM"
+    service CmdType = "SERVICE"
 )
 
 type ActionType string
 
 const (
-    VIEW  ActionType = "view"
-    DEBUG ActionType = "debug"
+    view  ActionType = "view"
+    debug ActionType = "debug"
 )
 
 type ParamPosition string
 
 const (
-    PATH      ParamPosition = "path"
-    QUERY     ParamPosition = "query"
-    BODY      ParamPosition = "body"
-    HEADER    ParamPosition = "header"
-    OPTION    ParamPosition = "option"
-    FORM_DATA ParamPosition = "formData"
-    OTHER     ParamPosition = "OTHER"
+    path     ParamPosition = "path"
+    query    ParamPosition = "query"
+    body     ParamPosition = "body"
+    header   ParamPosition = "header"
+    option   ParamPosition = "option"
+    formData ParamPosition = "formData"
 )
 
 type ParamType string
 
 const (
-    STRING         ParamType = "string"
-    INTEGER        ParamType = "integer"
-    NUMBER         ParamType = "number"
-    FLOAT          ParamType = "float"
-    BOOLEAN        ParamType = "boolean"
-    ARRAY          ParamType = "array"
-    ARRAY_STRING   ParamType = "array<string>"
-    ARRAY_INTERGER ParamType = "array<integer>"
-    ARRAY_OBJECT   ParamType = "array<object>"
-    ARRAY_NUMBER   ParamType = "array<number>"
-    ARRAY_FLOAT    ParamType = "array<float>"
-    OBJECT         ParamType = "object"
-    FILE           ParamType = "file"
+    stringType       ParamType = "string"
+    integerType      ParamType = "integer"
+    numberType       ParamType = "number"
+    floatType        ParamType = "float"
+    booleanType      ParamType = "boolean"
+    arrayType        ParamType = "array"
+    arrayStringType  ParamType = "array<string>"
+    arrayIntegerType ParamType = "array<integer>"
+    arrayObjectType  ParamType = "array<object>"
+    arrayNumberType  ParamType = "array<number>"
+    arrayFloatType   ParamType = "array<float>"
+    objectType       ParamType = "object"
+    fileType         ParamType = "file"
 )
 
 var OptionsLib = []string{
-    config.REGION,
-    config.PROJECT_ID,
-    config.DEBUG,
-    config.OUTPUT_COLS,
-    config.OUTPUT_ROWS,
-    config.OUTPUT_NUM,
-    config.PROFILE,
-    config.HELP,
-    config.MODE,
-    config.JSON_INPUT,
+    config.Region,
+    config.SystemProjectId,
+    config.Debug,
+    config.OutputCols,
+    config.OutputRows,
+    config.OutputNum,
+    config.ProfileField,
+    config.Help,
+    config.Mode,
+    jsonInput,
+    config.AccessKey,
+    config.SecretKey,
+    config.UserName,
+    config.Password,
+    config.Domain,
 }
 
 var UserAuthentication = []string{
-    USERNAME,
-    PASSWORD,
-    DOMAIN_NAME,
+    config.UserName,
+    config.Password,
+    config.Domain,
 }
 
-var AkskAuthentication = []string{
-    config.ACCESS_KEY,
-    config.SECRET_KEY,
+var AkSkAuthentication = []string{
+    config.AccessKey,
+    config.SecretKey,
 }
 
 var (
-    ParamsLib            = make([]meta.InnerParam, MAX_PARAMA_NUM)
+    ParamsLib            = make([]meta.InnerParam, maxParamNum)
     ResultMap            = make(map[string]interface{})
-    hiddenParams         = []string{X_AUTH_TOKEN, AUTHORIZATION, DATE, CONTENT_TYPE}
-    denyAkSkHiddenParams = []string{X_AUTH_TOKEN, DATE, CONTENT_TYPE}
-    denyAkSkService      = []string{MEETING}
-    NormalGlobalService  = []string{CDN_SERVER}
-    SpecialGlobalService = []string{IAM_SERVER}
+    hiddenParams         = []string{config.XAuthToken, authorization, date, contentType}
+    denyAkSkHiddenParams = []string{config.XAuthToken, date, contentType}
+    denyAkSkService      = []string{meetingServer}
+    NormalGlobalService  = []string{cdnServer}
+    SpecialGlobalService = []string{iamServer}
     InnerRequestFlag     = false
 
     CommandMap = map[string]func(singleCmd []string){
-        VERSION: config.ShowVersion,
-        UPDATE:  checkUpgrade,
-        HISTORY: GetHistoryCommand,
-        META:    operatorMeta,
+        versionOperate: config.ShowVersion,
+        updateOperate:  checkUpgrade,
+        historyOperate: GetHistoryCommand,
+        metaOperate:    operatorMeta,
     }
 
-    numberType = []string{"integer", "number", "float"}
+    numberTypeList = []string{string(integerType), string(numberType), string(floatType)}
 
     arrayParamType = map[string]string{
-        string(STRING):  string(ARRAY_STRING),
-        string(INTEGER): string(ARRAY_INTERGER),
-        string(OBJECT):  string(ARRAY_OBJECT),
-        string(NUMBER):  string(ARRAY_NUMBER),
-        string(FLOAT):   string(ARRAY_FLOAT),
+        string(stringType):  string(arrayStringType),
+        string(integerType): string(arrayIntegerType),
+        string(objectType):  string(arrayObjectType),
+        string(numberType):  string(arrayNumberType),
+        string(floatType):   string(arrayFloatType),
     }
 
     parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error{
-        string(STRING):         parseStringAndFile,
-        string(FILE):           parseStringAndFile,
-        string(INTEGER):        parseInteger,
-        string(NUMBER):         parseNumberAndFloat,
-        string(FLOAT):          parseNumberAndFloat,
-        string(BOOLEAN):        parseBoolean,
-        string(ARRAY):          parseArrayLike,
-        string(ARRAY_STRING):   parseArrayLike,
-        string(ARRAY_INTERGER): parseArrayLike,
-        string(ARRAY_OBJECT):   parseArrayLike,
-        string(ARRAY_NUMBER):   parseArrayLike,
-        string(ARRAY_FLOAT):    parseArrayLike,
+        string(stringType):       parseStringAndFile,
+        string(fileType):         parseStringAndFile,
+        string(integerType):      parseInteger,
+        string(numberType):       parseNumberAndFloat,
+        string(floatType):        parseNumberAndFloat,
+        string(booleanType):      parseBoolean,
+        string(arrayType):        parseArrayLike,
+        string(arrayStringType):  parseArrayLike,
+        string(arrayIntegerType): parseArrayLike,
+        string(arrayObjectType):  parseArrayLike,
+        string(arrayNumberType):  parseArrayLike,
+        string(arrayFloatType):   parseArrayLike,
     }
 )
 
 const (
-    TAG_PATHS                = "paths"
-    TAG_CONSUMES             = "consumes"
-    TAG_GROUPID              = "group_id"
-    TAG_ENUM                 = "enum"
-    TAG_BASE_PATH            = "base_path"
-    TAG_HOST                 = "host"
-    TAG_X_APIEXPLORER_AUTH   = "x-apiexplorer-auth"
-    TAG_PARAMETERS           = "parameters"
-    TAG_REQUESTBODY          = "requestBody"
-    TAG_CONTENT              = "content"
-    TAG_APPLICATION_JSON     = "application/json"
-    TAG_SCHEMA               = "schema"
-    TAG_REF                  = "$ref"
-    TAG_PROPERTIES           = "properties"
-    TAG_ADDITIONALPROPERTIES = "additionalProperties"
-    TAG_ITEMS                = "items"
-    TAG_IN                   = "in"
-    TAG_BODY                 = "body"
-    TAG_DESCRIPTION          = "description"
-    TAG_TYPE                 = "type"
-    TAG_OBJECT               = "object"
-    TAG_REQUIRED             = "required"
-    TAG_ONEOF                = "oneOf"
-    TAG_ALLOF                = "allOf"
-    TAG_NAME                 = "name"
-    REF_PREFIX               = "#/"
-    REF_SEPARATOR            = "/"
-    REF_SEPARATOR_DUP        = "\""
+    tagPaths                = "paths"
+    tagConsumes             = "consumes"
+    tagGroupId              = "group_id"
+    tagEnum                 = "enum"
+    tagBasePath             = "base_path"
+    tagHost                 = "host"
+    tagXApiExplorerAuth     = "x-apiexplorer-auth"
+    tagParameters           = "parameters"
+    tagRequestBody          = "requestBody"
+    tagContent              = "content"
+    tagApplicationJson      = "application/json"
+    tagSchema               = "schema"
+    tagRef                  = "$ref"
+    tagProperties           = "properties"
+    tagAdditionalProperties = "additionalProperties"
+    tagItems                = "items"
+    tagIn                   = "in"
+    tagBody                 = "body"
+    tagDescription          = "description"
+    tagType                 = "type"
+    tagObject               = "object"
+    tagRequired             = "required"
+    tagOneOf                = "oneOf"
+    tagAllOf                = "allOf"
+    tagName                 = "name"
+    refPrefix               = "#/"
+    refSeparator            = "/"
+    quoteSeparator          = "\""
 )
 
 const (
-    METHOD_GET     = "GET"
-    METHOD_POST    = "POST"
-    METHOD_PUT     = "PUT"
-    METHOD_PATCH   = "PATCH"
-    METHOD_DELETE  = "DELETE"
-    METHOD_HEAD    = "HEAD"
-    METHOD_OPTIONS = "OPTIONS"
-    METHOD_TRACE   = "TRACE"
+    getMethod     = "GET"
+    postMethod    = "POST"
+    putMethod     = "PUT"
+    patchMethod   = "PATCH"
+    deleteMethod  = "DELETE"
+    headMethod    = "HEAD"
+    optionsMethod = "OPTIONS"
+    traceMethod   = "TRACE"
 )
 
 const (
-    CONFIGURE    = "configure"
-    UPDATE       = "update"
-    META         = "meta"
-    VERSION      = "version"
-    HISTORY      = "history"
-    AUTOCOMPLETE = "auto-complete"
-    INITIALIZR   = "initializr"
+    configureOperate    = "configure"
+    updateOperate       = "update"
+    metaOperate         = "meta"
+    versionOperate      = "version"
+    historyOperate      = "history"
+    autoCompleteOperate = "auto-complete"
+    initializeOperate   = "initializr"
 )
 
 const (
@@ -232,33 +241,35 @@ const (
 
 var (
     paramCommand         = []string{paramRegion, paramProjectId, paramDebug, paramProfile, paramHelp, paramMode, paramJsonInput, paramOutputCols, paramOutputRows}
-    systemCommand        = []string{CONFIGURE, UPDATE, META, VERSION, HISTORY, AUTOCOMPLETE}
+    systemCommand        = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
     configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang}
     configureShowParam   = []string{paramProfile, paramOutputCols, paramOutputRows}
     configureListParam   = []string{paramOutputCols, paramOutputRows}
     configureDeleteParam = []string{paramProfile}
-    autoCompleteParam    = []string{config.ON, config.OFF}
+    autoCompleteParam    = []string{config.On, config.Off}
+
+    requestMethodList = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
 )
 
 var confParameters = map[string][]string{
-    config.SET:    configureSetParam,
-    config.LIST:   configureListParam,
-    config.SHOW:   configureShowParam,
-    config.DELETE: configureDeleteParam,
+    config.SetOperation:    configureSetParam,
+    config.ListOperation:   configureListParam,
+    config.ShowOperation:   configureShowParam,
+    config.DeleteOperation: configureDeleteParam,
 }
 
 var systemOperations = map[string][]string{
-    CONFIGURE:    config.ConfigureCmd,
-    META:         meta.MetaOption,
-    AUTOCOMPLETE: autoCompleteParam,
+    configureOperate:    config.ConfigureCmd,
+    metaOperate:         meta.MetaOption,
+    autoCompleteOperate: autoCompleteParam,
 }
 
 var CmdOperations = map[string]func(param []string){
-    INITIALIZR:   devstar.ProcessInitializrCommand,
-    VERSION:      processSingleSystemCommand,
-    UPDATE:       processSingleSystemCommand,
-    HISTORY:      processSingleSystemCommand,
-    META:         processSingleSystemCommand,
-    CONFIGURE:    processMultiLevelSystemCommand,
-    AUTOCOMPLETE: processMultiLevelSystemCommand,
+    initializeOperate:   devstar.ProcessInitializrCommand,
+    versionOperate:      processSingleSystemCommand,
+    updateOperate:       processSingleSystemCommand,
+    historyOperate:      processSingleSystemCommand,
+    metaOperate:         processSingleSystemCommand,
+    configureOperate:    processMultiLevelSystemCommand,
+    autoCompleteOperate: processMultiLevelSystemCommand,
 }

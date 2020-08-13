@@ -133,7 +133,7 @@ func addApiVersion(operationList *meta.OperationList, infoVersion, operation str
                 break
             }
         }
-        if (!repeat) {
+        if !repeat {
             operationList.ApiList[operation] = append(operationList.ApiList[operation], infoVersion)
             // 按字母顺序保存
             sort.Strings(operationList.ApiList[operation])
@@ -173,7 +173,7 @@ func getOperationsFromRemote(service string) (operationList *meta.OperationList,
     operationList.ApiList = apis
     for {
         url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&is_cli_used=true&offset=" + fmt.Sprintf("%v", offset) + "&limit=100"
-        request, err := http.NewRequest(METHOD_GET, url, bytes.NewBuffer([]byte("")))
+        request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte("")))
         if err != nil {
             return nil, err
         }
@@ -233,31 +233,31 @@ func replaceReference(refValue interface{}) {
         return
     }
 
-    if refStr, ok := refValueMap[TAG_REF].(string); ok {
+    if refStr, ok := refValueMap[tagRef].(string); ok {
         getAndReplaceReference(refStr, refValueMap)
     }
 
-    if paramPropertiesMap, ok := refValueMap[TAG_PROPERTIES].(map[string]interface{}); ok {
+    if paramPropertiesMap, ok := refValueMap[tagProperties].(map[string]interface{}); ok {
         for key := range paramPropertiesMap {
             replaceReference(paramPropertiesMap[key])
         }
 
-    } else if paramPropertiesMap, ok := refValueMap[TAG_ADDITIONALPROPERTIES].(map[string]interface{}); ok {
+    } else if paramPropertiesMap, ok := refValueMap[tagAdditionalProperties].(map[string]interface{}); ok {
         replaceReference(paramPropertiesMap)
 
-    } else if refValueMap[TAG_ITEMS] != nil {
-        replaceReference(refValueMap[TAG_ITEMS])
+    } else if refValueMap[tagItems] != nil {
+        replaceReference(refValueMap[tagItems])
 
-    } else if refValueMap[TAG_ALLOF] != nil {
-        allOfArr, ok := refValueMap[TAG_ALLOF].([]interface{})
+    } else if refValueMap[tagAllOf] != nil {
+        allOfArr, ok := refValueMap[tagAllOf].([]interface{})
         if !ok {
             return
         }
         for index := 0; index < len(allOfArr); index++ {
             replaceReference(allOfArr[index])
         }
-    } else if refValueMap[TAG_ONEOF] != nil {
-        oneOfArr, ok := refValueMap[TAG_ONEOF].([]interface{})
+    } else if refValueMap[tagOneOf] != nil {
+        oneOfArr, ok := refValueMap[tagOneOf].([]interface{})
         if !ok {
             return
         }
@@ -269,25 +269,25 @@ func replaceReference(refValue interface{}) {
 }
 
 func getAndReplaceReference(refStr string, paramMap map[string]interface{}) {
-    path := strings.ReplaceAll(refStr, REF_PREFIX, config.NullString)
-    refTmpArr := strings.Split(path, REF_SEPARATOR)
-    refValue := util.GetObject(ResultMap, path, REF_SEPARATOR)
+    path := strings.ReplaceAll(refStr, refPrefix, config.NullString)
+    refTmpArr := strings.Split(path, refSeparator)
+    refValue := util.GetObject(ResultMap, path, refSeparator)
     paramMap[refTmpArr[len(refTmpArr)-1]] = refValue
     replaceReference(refValue)
 }
 
 func replaceParamReference(paramMap map[string]interface{}) {
-    if refStr, ok := paramMap[TAG_REF].(string); ok {
+    if refStr, ok := paramMap[tagRef].(string); ok {
         getAndReplaceReference(refStr, paramMap)
         return
     }
 
-    pos, ok := paramMap[TAG_IN].(string)
+    pos, ok := paramMap[tagIn].(string)
     if !ok {
         return
     }
 
-    if schemaMap, ok := paramMap[TAG_SCHEMA].(map[string]interface{}); ok && pos == TAG_BODY {
+    if schemaMap, ok := paramMap[tagSchema].(map[string]interface{}); ok && pos == tagBody {
         replaceReference(schemaMap)
     }
 
@@ -328,8 +328,8 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
     var paramTmpValue meta.InnerParam
 
     // 非body参数当前认为只有一层$ref
-    if refStr, ok := paramMapTmp[TAG_REF].(string); ok {
-        refTmpArr := strings.Split(refStr, REF_SEPARATOR)
+    if refStr, ok := paramMapTmp[tagRef].(string); ok {
+        refTmpArr := strings.Split(refStr, refSeparator)
         // $ref=#/components/parameters/auth-token
         refMap, ok := paramMapTmp[refTmpArr[len(refTmpArr)-1]].(map[string]interface{})
         if !ok {
@@ -346,21 +346,21 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
     }
 
     // 此接口处理非body param
-    if pos == TAG_BODY {
+    if pos == tagBody {
         return nil
     }
 
     setParamInfo(paramMapTmp, &paramTmpValue)
 
-    if pos == string(QUERY) {
+    if pos == string(query) {
         // swagger v2
-        if _, ok := paramMapTmp[TAG_ITEMS].(map[string]interface{}); ok {
+        if _, ok := paramMapTmp[tagItems].(map[string]interface{}); ok {
             return parseQueryItem(paramMapTmp, paramTmpValue, outParamArr)
         }
         // swagger v3 query 数组
-        v3schemaMap, ok := paramMapTmp[TAG_SCHEMA].(map[string]interface{})
+        v3schemaMap, ok := paramMapTmp[tagSchema].(map[string]interface{})
         if ok {
-            if _, ok := v3schemaMap[TAG_ITEMS].(map[string]interface{}); ok {
+            if _, ok := v3schemaMap[tagItems].(map[string]interface{}); ok {
                 return parseQueryItem(v3schemaMap, paramTmpValue, outParamArr)
             }
         }
@@ -435,8 +435,8 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
 }
 
 func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
-    if refStr, ok := paramMap[TAG_REF].(string); ok {
-        refTmpArr := strings.Split(refStr, REF_SEPARATOR)
+    if refStr, ok := paramMap[tagRef].(string); ok {
+        refTmpArr := strings.Split(refStr, refSeparator)
         if nextTmp, ok := paramMap[refTmpArr[len(refTmpArr)-1]].(map[string]interface{}); ok {
             return setBodyParams(nextTmp, isRequired, inParam, outParamArr)
         }
@@ -455,7 +455,7 @@ func isParamRequired(paramRequiredArr []interface{}, key string) bool {
 }
 
 func setParamUsage(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-    if usage, ok := nextParam[TAG_DESCRIPTION].(string); ok {
+    if usage, ok := nextParam[tagDescription].(string); ok {
         paramTmp.Usage = usage
     }
 }
@@ -495,26 +495,26 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
     paramType, ok := paramMap[typeStr].(string)
     if !ok {
         // swagger v3处理
-        schemaMap, v3 := paramMap[TAG_SCHEMA].(map[string]interface{})
-        if (v3) {
-            paramType, ok = schemaMap[TAG_TYPE].(string)
-            if (!ok) {
+        schemaMap, v3 := paramMap[tagSchema].(map[string]interface{})
+        if v3 {
+            paramType, ok = schemaMap[tagType].(string)
+            if !ok {
                 paramTmp.ParamType = inParamType
                 return
             }
             paramMap = schemaMap
         }
     }
-    if string(paramType) == config.NullString {
+    if paramType == config.NullString {
         paramTmp.ParamType = inParamType
         return
     }
 
-    if inParamType == "" || inParamType == string(ARRAY) {
+    if inParamType == config.NullString || inParamType == string(arrayType) {
         paramTmp.ParamType = paramType
     }
 
-    if string(ARRAY) == paramType && (string(ARRAY) != inParamType) { // 解决array重复添加[N]
+    if string(arrayType) == paramType && (string(arrayType) != inParamType) { // 解决array重复添加[N]
         paramTmp.ParamType = paramType
         setParamArray(paramMap, paramTmp)
     }
@@ -523,13 +523,13 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
         return
     }
 
-    if inParamType == string(ARRAY) { // 最后一层才需要将array细化为array<string>、array<object>等
+    if inParamType == string(arrayType) { // 最后一层才需要将array细化为array<string>、array<object>等
         setParamArrayType(paramTmp)
     }
 
-    if paramType == string(STRING) {
+    if paramType == string(stringType) {
         setParamLengthRange(paramMap, paramTmp)
-    } else if util.IsContainParam(paramType, numberType) {
+    } else if util.IsContainParam(paramType, numberTypeList) {
         setParamNumRange(paramMap, paramTmp)
     }
 }
@@ -544,14 +544,14 @@ func setParamDefault(nextParam map[string]interface{}, paramTmp *meta.InnerParam
 }
 
 func setParamEnum(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-    if enumValue, ok := nextParam[TAG_ENUM].([]interface{}); ok {
+    if enumValue, ok := nextParam[tagEnum].([]interface{}); ok {
         paramTmp.EnumValue = nil // 防止多次append枚举值
         paramTmp.EnumValue = append(paramTmp.EnumValue, enumValue...)
     }
 }
 
 func setParamArray(paramMap map[string]interface{}, paramTmp *meta.InnerParam) {
-    if paramTmp.ParamType == string(ARRAY) {
+    if paramTmp.ParamType == string(arrayType) {
         if paramTmp.ParamName == config.NullString {
             paramTmp.ParamName += config.ParamArray
         } else {
@@ -559,7 +559,7 @@ func setParamArray(paramMap map[string]interface{}, paramTmp *meta.InnerParam) {
         }
 
         setParamItemRange(paramMap, paramTmp)
-        if enumItem, ok := paramMap[TAG_ITEMS].(map[string]interface{}); ok {
+        if enumItem, ok := paramMap[tagItems].(map[string]interface{}); ok {
             setParamEnum(enumItem, paramTmp)
         }
     }
@@ -569,7 +569,7 @@ func setParamRequired(paramMap map[string]interface{}, paramTmp *meta.InnerParam
     paramTmp.Required = false
     if (!inParam.Required) && (inParam.ParamName != config.NullString) {
         paramTmp.Required = false
-    } else if paramRequired, ok := paramMap[REQUIRED].([]interface{}); ok {
+    } else if paramRequired, ok := paramMap[tagRequired].([]interface{}); ok {
         paramTmp.Required = isParamRequired(paramRequired, key)
     }
 }
@@ -605,7 +605,7 @@ func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, k
         return
     }
 
-    if inParam.ParamType == string(ARRAY) {
+    if inParam.ParamType == string(arrayType) {
         valueArr := make([]interface{}, 1)
         value = valueArr
         tmpValue := make(map[string]interface{})
@@ -652,7 +652,7 @@ func setParamArrayType(inParam *meta.InnerParam) {
         }
     }
     if !matched {
-        inParam.ParamType = string(ARRAY)
+        inParam.ParamType = string(arrayType)
     }
 }
 
@@ -668,12 +668,12 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
     }
 
     setParamType(paramMap, &inParam, true)
-    if desc, ok := paramMap[TAG_DESCRIPTION].(string); (inParam.Usage == "") && ok {
+    if desc, ok := paramMap[tagDescription].(string); (inParam.Usage == "") && ok {
         inParam.Usage = desc
     }
 
-    pos := TAG_BODY
-    if tmpPos, ok := paramMap[TAG_IN].(string); ok {
+    pos := tagBody
+    if tmpPos, ok := paramMap[tagIn].(string); ok {
         pos = tmpPos
     } else if inParam.Position != config.NullString { // 为了支持query为数组的解析
         pos = inParam.Position
@@ -702,7 +702,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
 }
 
 func setItemType(paramMap map[string]interface{}, inParam *meta.InnerParam) {
-    if _, ok := paramMap[TAG_ITEMS].(map[string]interface{}); ok {
+    if _, ok := paramMap[tagItems].(map[string]interface{}); ok {
         setParamType(paramMap, inParam, false)
     }
 }
@@ -740,7 +740,7 @@ func setArrayParamValue(tmpValue interface{}, value interface{}) (interface{}, e
 
 func setItemBody(paramMap map[string]interface{}, key string, value interface{}) interface{} {
     // 这里使用value为string类型来判断是否最后倒数第二层
-    if key == TAG_ITEMS && paramMap[typeStr].(string) == string(ARRAY) {
+    if key == tagItems && paramMap[typeStr].(string) == string(arrayType) {
         if str, ok := value.(string); ok {
             tmpValue := make([]interface{}, 1)
             value = tmpValue
@@ -775,7 +775,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
             }
             value = setItemBody(paramMap, key, value)
             isHasNextParam = true
-        } else if tmp, ok := paramMap[key].([]interface{}); ok && (key == TAG_ALLOF || key == TAG_ONEOF) {
+        } else if tmp, ok := paramMap[key].([]interface{}); ok && (key == tagAllOf || key == tagOneOf) {
             inParam.SpecType = key
             for index := 0; index < len(tmp); index++ {
                 tmpMap, isExist := tmp[index].(map[string]interface{})
@@ -801,7 +801,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
         }
     }
 
-    if name, ok := paramMap[TAG_NAME].(string); ok && inParam.ParamName == config.NullString {
+    if name, ok := paramMap[tagName].(string); ok && inParam.ParamName == config.NullString {
         inParam.ParamName = name
     }
     if isHasNextParam {
@@ -812,13 +812,13 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 }
 
 func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
-    additionalMap, ok := paramMap[TAG_ADDITIONALPROPERTIES].(map[string]interface{})
+    additionalMap, ok := paramMap[tagAdditionalProperties].(map[string]interface{})
     if !ok {
         util.CLIDebug("parse.parseAdditionalProperties parse failed:additionalProperties not exist")
         return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
     }
 
-    if paramType, ok := paramMap[TAG_TYPE].(string); ok && paramType == TAG_OBJECT {
+    if paramType, ok := paramMap[tagType].(string); ok && paramType == tagObject {
         tmpMap := make(map[string]interface{})
         // additionalProperties key，string type
         if inParam.ParamName == "" {
@@ -841,13 +841,13 @@ func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool,
 }
 
 func parseAdditionalPropertiesTrue(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
-    _, ok := paramMap[TAG_ADDITIONALPROPERTIES].(bool)
+    _, ok := paramMap[tagAdditionalProperties].(bool)
     if !ok {
         util.CLIDebug("parse.parseAdditionalPropertiesTrue parse failed:additionalProperties not exist")
         return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
     }
 
-    if paramType, ok := paramMap[TAG_TYPE].(string); ok && paramType == TAG_OBJECT {
+    if paramType, ok := paramMap[tagType].(string); ok && paramType == tagObject {
         tmpMap := make(map[string]interface{})
         additionalMap := make(map[string]interface{})
 
@@ -859,7 +859,7 @@ func parseAdditionalPropertiesTrue(paramMap map[string]interface{}, isRequired b
         }
 
         inParam.ParamType = paramType
-        additionalMap[TAG_TYPE] = TAG_OBJECT
+        additionalMap[tagType] = tagObject
         value, err := setBodyParams(additionalMap, isRequired, inParam, outParamArr)
         if err != nil {
             return nil, err
@@ -875,15 +875,15 @@ func parseAdditionalPropertiesTrue(paramMap map[string]interface{}, isRequired b
 }
 
 func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
-    if _, ok := paramMap[TAG_REF]; ok {
+    if _, ok := paramMap[tagRef]; ok {
         return setRefParam(paramMap, isRequired, inParam, outParamArr)
-    } else if _, ok := paramMap[TAG_PROPERTIES].(map[string]interface{}); ok {
-        return parseProperties(paramMap, inParam, TAG_PROPERTIES, outParamArr)
-    } else if _, ok := paramMap[TAG_ITEMS].(map[string]interface{}); ok {
+    } else if _, ok := paramMap[tagProperties].(map[string]interface{}); ok {
+        return parseProperties(paramMap, inParam, tagProperties, outParamArr)
+    } else if _, ok := paramMap[tagItems].(map[string]interface{}); ok {
         return setOtherParamInBody(paramMap, isRequired, inParam, outParamArr)
-    } else if _, ok := paramMap[TAG_ADDITIONALPROPERTIES].(map[string]interface{}); ok {
+    } else if _, ok := paramMap[tagAdditionalProperties].(map[string]interface{}); ok {
         return parseAdditionalProperties(paramMap, isRequired, inParam, outParamArr)
-    } else if _, ok := paramMap[TAG_ADDITIONALPROPERTIES].(bool); ok {
+    } else if _, ok := paramMap[tagAdditionalProperties].(bool); ok {
         return parseAdditionalPropertiesTrue(paramMap, isRequired, inParam, outParamArr)
     } else {
         return setOtherParamInBody(paramMap, isRequired, inParam, outParamArr)
@@ -926,9 +926,9 @@ func getBodyParam(paramArr []interface{}, bodyMap map[string]interface{}) ([]met
     }
 
     var tmpParam meta.InnerParam
-    tmpParam.ParamName = ""
+    tmpParam.ParamName = config.NullString
     tmpParam.Required = true
-    bodyMap[TAG_BODY], err = setBodyParams(bodyParamMap, tmpParam.Required, tmpParam, &bodyParams)
+    bodyMap[tagBody], err = setBodyParams(bodyParamMap, tmpParam.Required, tmpParam, &bodyParams)
     if err != nil {
         return nil, err
     }
@@ -956,21 +956,21 @@ func setApiDefinitionParam(paramArr []interface{}, apiDef *meta.ApiDefinition) (
 }
 
 func setApiDefinitionRequest(bodyMap map[string]interface{}, apiDef *meta.ApiDefinition) {
-    if bodyMap[TAG_BODY] != nil {
-        apiDef.Request.Body = bodyMap[TAG_BODY]
+    if bodyMap[tagBody] != nil {
+        apiDef.Request.Body = bodyMap[tagBody]
     }
 
     apiDef.Request.Path = strings.Replace(apiDef.Request.Path, "{", "{{", -1)
     apiDef.Request.Path = strings.Replace(apiDef.Request.Path, "}", "}}", -1)
 
     if apiDef.Request.Scheme == config.NullString {
-        apiDef.Request.Scheme = TAG_HTTPS
+        apiDef.Request.Scheme = tagHttps
     }
 }
 
 func setApiDefinitionDescription(methodValue map[string]interface{}, apiDef *meta.ApiDefinition) {
 
-    if desc, ok := methodValue[TAG_DESCRIPTION].(string); ok {
+    if desc, ok := methodValue[tagDescription].(string); ok {
         apiDef.Description = desc
     }
 }
@@ -988,7 +988,7 @@ func setApiDefinition(paramArr []interface{}, apiDef *meta.ApiDefinition) error 
 }
 
 func setParamInfo(paramMap map[string]interface{}, inParam *meta.InnerParam) {
-    if name, ok := paramMap[TAG_NAME].(string); ok {
+    if name, ok := paramMap[tagName].(string); ok {
         inParam.ParamName = name
     }
 
@@ -997,11 +997,11 @@ func setParamInfo(paramMap map[string]interface{}, inParam *meta.InnerParam) {
     setParamType(paramMap, inParam, true)
     setParamDefault(paramMap, inParam)
     setParamEnum(paramMap, inParam)
-    if pos, ok := paramMap[TAG_IN].(string); ok {
+    if pos, ok := paramMap[tagIn].(string); ok {
         inParam.Position = pos
     }
 
-    if required, ok := paramMap[TAG_REQUIRED].(bool); ok {
+    if required, ok := paramMap[tagRequired].(bool); ok {
         inParam.Required = required
     }
 }
@@ -1015,8 +1015,8 @@ func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
             return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
         }
 
-        if refStr, ok := paramMapTmp[TAG_REF].(string); ok {
-            refTmpArr := strings.Split(refStr, REF_SEPARATOR)
+        if refStr, ok := paramMapTmp[tagRef].(string); ok {
+            refTmpArr := strings.Split(refStr, refSeparator)
             refMap, ok := paramMapTmp[refTmpArr[len(refTmpArr)-1]].(map[string]interface{})
             if !ok {
                 util.CLIDebug(fmt.Sprintf("parse.getBodyParamMap get ref param failed:%s is not exist", refStr))
@@ -1026,13 +1026,13 @@ func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
             paramMapTmp = refMap
         }
 
-        pos, ok := paramMapTmp[TAG_IN].(string)
+        pos, ok := paramMapTmp[tagIn].(string)
         if !ok {
             util.CLIDebug("param format error:have no in")
             return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
         }
 
-        if schemaMap, ok := paramMapTmp[TAG_SCHEMA].(map[string]interface{}); ok && pos == TAG_BODY {
+        if schemaMap, ok := paramMapTmp[tagSchema].(map[string]interface{}); ok && pos == tagBody {
             return schemaMap, nil
         }
     }
@@ -1042,29 +1042,16 @@ func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
 
 func getMethodFromMap(tmpMap map[string]interface{}) (string, error) {
     for k := range tmpMap {
-        switch strings.ToUpper(k) {
-        case METHOD_DELETE:
-            return k, nil
-        case METHOD_GET:
-            return k, nil
-        case METHOD_POST:
-            return k, nil
-        case METHOD_PUT:
-            return k, nil
-        case METHOD_PATCH:
-            return k, nil
-        case METHOD_HEAD:
-            return k, nil
-        case METHOD_OPTIONS:
-            return k, nil
-        case METHOD_TRACE:
-            return k, nil
+        for _, requestMethod := range requestMethodList {
+            if strings.EqualFold(k, requestMethod) {
+                return k, nil
+            }
         }
     }
     // 来到这里  情况可能为$ref=#/definitions/POST
-    _, ok := tmpMap[TAG_REF].(string)
-    if (ok) {
-        return TAG_REF, nil
+    _, ok := tmpMap[tagRef].(string)
+    if ok {
+        return tagRef, nil
     }
     util.CLIDebug("parse.getMethodFromMap failed:incorrect data returned")
     return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
@@ -1076,11 +1063,11 @@ func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {
         keys = append(keys, k)
     }
 
-    if len(keys) != 1 {
-        util.CLIDebug("parse.getKeyFromMap failed:incorrect data returned")
-        return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
+    if len(keys) == 1 {
+        return keys[0], nil
     }
-    return keys[0], nil
+    util.CLIDebug("parse.getKeyFromMap failed:incorrect data returned")
+    return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
 }
 
 func getOperationObject(resultMap map[string]interface{}, pathValue map[string]interface{}, apiDef *meta.ApiDefinition) (methodValue map[string]interface{}, err error) {
@@ -1090,14 +1077,14 @@ func getOperationObject(resultMap map[string]interface{}, pathValue map[string]i
     }
 
     // there are two type of key, one is $ref, the other is get/put/post/...
-    if methodKey == TAG_REF {
+    if methodKey == tagRef {
         refStr, ok := pathValue[methodKey].(string)
         if !ok {
             util.CLIDebug(fmt.Sprintf("parse.getOperationObject failed:%s not exit", methodKey))
             return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
         }
 
-        refArr := strings.Split(refStr, REF_SEPARATOR)
+        refArr := strings.Split(refStr, refSeparator)
         refValue, ok := resultMap[refArr[1]].(map[string]interface{})
         if !ok {
             util.CLIDebug(fmt.Sprintf("parse.getOperationObject failed:%s not exit", refArr[1]))
@@ -1124,7 +1111,7 @@ func getOperationObject(resultMap map[string]interface{}, pathValue map[string]i
 }
 
 func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
-    pathsMap, ok := resultMap[TAG_PATHS].(map[string]interface{})
+    pathsMap, ok := resultMap[tagPaths].(map[string]interface{})
     if !ok {
         util.CLIDebug("parse.getParamObject failed:paths not exist")
         return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
@@ -1134,13 +1121,13 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
     if err != nil {
         return nil, err
     }
-    if basePath, ok := resultMap[TAG_BASE_PATH].(string); ok && basePath != REF_SEPARATOR {
+    if basePath, ok := resultMap[tagBasePath].(string); ok && basePath != refSeparator {
         // 若base_path有值且不为“/”，则路径先拼接base_path的值
         apiDef.Request.Path = basePath
     }
     apiDef.Request.Path += pathKey
 
-    if hostValue, ok := resultMap[TAG_HOST].(string); ok && len(hostValue) != 0 {
+    if hostValue, ok := resultMap[tagHost].(string); ok && len(hostValue) != 0 {
         apiDef.Request.Host = hostValue
     }
 
@@ -1151,8 +1138,8 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
     }
 
     // 获取公共参数
-    commonParamArr, ok := pathItemMap[TAG_PARAMETERS].([]interface{})
-    if (!ok) {
+    commonParamArr, ok := pathItemMap[tagParameters].([]interface{})
+    if !ok {
         util.CLIDebug("No common parameters")
     }
     methodValue, err := getOperationObject(resultMap, pathItemMap, apiDef)
@@ -1161,16 +1148,16 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
     }
     // 设置x-apiexplorer-auth
     apiDef.Request.XApiexplorerAuth = true
-    if xApiexplorerAuth, ok := methodValue[TAG_X_APIEXPLORER_AUTH].(bool); ok {
+    if xApiexplorerAuth, ok := methodValue[tagXApiExplorerAuth].(bool); ok {
         apiDef.Request.XApiexplorerAuth = xApiexplorerAuth
     }
 
     setApiDefinitionDescription(methodValue, apiDef)
 
     // there can be no parameters
-    paramArr, ok := methodValue[TAG_PARAMETERS].([]interface{})
+    paramArr, ok := methodValue[tagParameters].([]interface{})
     if !ok {
-        if (commonParamArr != nil) {
+        if commonParamArr != nil {
             return commonParamArr, nil
         }
         return nil, nil
@@ -1179,7 +1166,7 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
     if commonParamArr != nil {
         // 公共参数存在
         paramArr, err = mergeCommonParameters(commonParamArr, paramArr)
-        if (err != nil) {
+        if err != nil {
             return nil, err
         }
     }
@@ -1195,18 +1182,18 @@ func mergeCommonParameters(commonParamArr, paramArr []interface{}) ([]interface{
         duplicate := false
         var err error
         comParaMap, ok := comPara.(map[string]interface{})
-        if (!ok) {
+        if !ok {
             util.CLIDebug("parse.mergeCommonParameters failed:common parameters is not correct")
             return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
         }
-        comName, ok := comParaMap[TAG_NAME].(string)
-        if (!ok) {
+        comName, ok := comParaMap[tagName].(string)
+        if !ok {
             // name不存在
-            comRefName, ok := comParaMap[TAG_REF].(string)
-            if (ok) {
+            comRefName, ok := comParaMap[tagRef].(string)
+            if ok {
                 // 是ref引用的参数
-                duplicate, err = checkParamExists(TAG_REF, comRefName, paramArr)
-                if (err != nil) {
+                duplicate, err = checkParamExists(tagRef, comRefName, paramArr)
+                if err != nil {
                     return nil, err
                 }
             } else {
@@ -1215,8 +1202,8 @@ func mergeCommonParameters(commonParamArr, paramArr []interface{}) ([]interface{
             }
 
         } else {
-            duplicate, err = checkParamExists(TAG_NAME, comName, paramArr)
-            if (err != nil) {
+            duplicate, err = checkParamExists(tagName, comName, paramArr)
+            if err != nil {
                 return nil, err
             }
         }
@@ -1248,11 +1235,11 @@ func checkParamExists(key string, value string, paramArr []interface{}) (bool, e
 func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
     var apiDef meta.ApiDefinition
     // 设置consumes
-    if consumers, ok := resultMap[TAG_CONSUMES].(string); ok && len(consumers) > 0 {
-        apiDef.Request.ContentType = strings.Split(consumers, REF_SEPARATOR_DUP)[1]
+    if consumers, ok := resultMap[tagConsumes].(string); ok && len(consumers) > 0 {
+        apiDef.Request.ContentType = strings.Split(consumers, quoteSeparator)[1]
     }
     // 设置groupId
-    if groupId, ok := resultMap[TAG_GROUPID].(string); ok && len(groupId) > 0 {
+    if groupId, ok := resultMap[tagGroupId].(string); ok && len(groupId) > 0 {
         apiDef.GroupId = groupId
     }
 
@@ -1285,7 +1272,7 @@ func parseInteger(upItem map[string]interface{}, index int, paramKey, paramValue
 
     ok, value := IsIntegerValueValid(&innerParam, paramValue)
     if !ok {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, string(INTEGER)))
+        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, string(integerType)))
     }
 
     upItem[paramKey] = value
@@ -1305,7 +1292,7 @@ func parseNumberAndFloat(upItem map[string]interface{}, index int, paramKey, par
 func parseBoolean(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
     boolValue, err := strconv.ParseBool(paramValue)
     if err != nil {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, string(BOOLEAN)))
+        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, string(booleanType)))
     }
 
     upItem[paramKey] = boolValue
@@ -1385,7 +1372,7 @@ func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (bool,
 
 func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, float64) {
 
-    value, err := strconv.ParseFloat(paramValue, FLOAT_COUNT)
+    value, err := strconv.ParseFloat(paramValue, floatCount)
     if err != nil || value < 0 {
         fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_FLOAT_ERROR, config.Language, paramStruct.ParamName, paramValue))
         return false, 0
@@ -1395,7 +1382,7 @@ func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, f
         return true, value
     }
 
-    if float64(value) < paramStruct.Minimum || float64(value) > paramStruct.Maximum {
+    if value < paramStruct.Minimum || value > paramStruct.Maximum {
         fmt.Println(util.GetMessage4(util.MSG_PARAM_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, paramValue, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
         return false, 0
     }

@@ -14,13 +14,13 @@ func TestSliceIndex(t *testing.T) {
 }
 
 func TestAlignCell(t *testing.T) {
-    result := alignCell("NO.", ALIGN_CENTRE, 3)
+    result := alignCell("NO.", AlignCentre, 3)
     assert.Equal(t, "NO.", result)
 
-    result = alignCell("CreationDate", ALIGN_CENTRE, 24)
+    result = alignCell("CreationDate", AlignCentre, 24)
     assert.Equal(t, "      CreationDate      ", result)
 
-    result = alignCell("Location", ALIGN_CENTRE, 7)
+    result = alignCell("Location", AlignCentre, 7)
     assert.Equal(t, "Loca...", result)
 }
 
@@ -70,7 +70,7 @@ func TestGetRowLineValue(t *testing.T) {
     cols := list.New()
     column := Column{
         Name:    "Name",
-        Align:   ALIGN_CENTRE,
+        Align:   AlignCentre,
         ColPath: "{{this.Name}}",
         Max:     0,
         Label:   strings.Title("Name"),
@@ -88,7 +88,7 @@ func TestGetRowLineValue(t *testing.T) {
 
     column = Column{
         Name:    "Location",
-        Align:   ALIGN_CENTRE,
+        Align:   AlignCentre,
         ColPath: "{{this.Location}}",
         Max:     0,
         Label:   strings.Title("Location"),
@@ -126,33 +126,33 @@ func TestGetRowValue(t *testing.T) {
 }
 
 func TestAlignCellOfTable(t *testing.T) {
-    result := alignCellOfTable("id", ALIGN_CENTRE, 3)
+    result := alignCellOfTable("id", AlignCentre, 3)
     assert.Equal(t, "id ", result)
 
-    result = alignCellOfTable("NO.", ALIGN_CENTRE, 3)
+    result = alignCellOfTable("NO.", AlignCentre, 3)
     assert.Equal(t, "NO.", result)
 
-    result = alignCellOfTable("CreationDate", ALIGN_CENTRE, 24)
+    result = alignCellOfTable("CreationDate", AlignCentre, 24)
     assert.Equal(t, "      CreationDate      ", result)
 
-    result = alignCellOfTable("StorageClassNameOfSafe", ALIGN_CENTRE, 20)
+    result = alignCellOfTable("StorageClassNameOfSafe", AlignCentre, 20)
     assert.Equal(t, "StorageClassNameOfSa\nfe", result)
 
-    result = alignCellOfTable("a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发", ALIGN_CENTRE, 77)
+    result = alignCellOfTable("a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发", AlignCentre, 77)
     assert.Equal(t, "a还是dsvg.低b阿斯.顿t是多少封.杀封l杀发khj射点,发射点e发dh射sg点发khj射点,发 ", result)
 
-    result = alignCellOfTable("射点e发khj射点,发射点e", ALIGN_CENTRE, 77)
+    result = alignCellOfTable("射点e发khj射点,发射点e", AlignCentre, 77)
     assert.Equal(t, "                           射点e发khj射点,发射点e                            ", result)
 }
 
 func TestGetPadding(t *testing.T) {
-    result := getPadding(ALIGN_CENTRE, 5, 3)
+    result := getPadding(AlignCentre, 5, 3)
     assert.Equal(t, 1, result)
 
-    result = getPadding(ALIGN_LEFT, 5, 3)
+    result = getPadding(alignLeft, 5, 3)
     assert.Equal(t, 0, result)
 
-    result = getPadding(ALIGN_RIGHT, 5, 3)
+    result = getPadding(alignRight, 5, 3)
     assert.Equal(t, 2, result)
 }
 
@@ -166,7 +166,7 @@ func TestGetWideMap(t *testing.T) {
     cols := list.New()
     column1 := Column{
         Name:    "-xmlns",
-        Align:   ALIGN_CENTRE,
+        Align:   AlignCentre,
         ColPath: "-xmlns",
         Max:     0,
         Label:   strings.Title("-xmlns"),
@@ -175,7 +175,7 @@ func TestGetWideMap(t *testing.T) {
     cols.PushBack(&column1)
     column2 := Column{
         Name:    "Owner.ID",
-        Align:   ALIGN_CENTRE,
+        Align:   AlignCentre,
         ColPath: "{{Owner.ID}}",
         Max:     0,
         Label:   strings.Title("Owner.ID"),

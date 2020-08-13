@@ -13,14 +13,9 @@ import (
 )
 
 const (
-    projectMan            = "ProjectMan"
-    currentUserInfo       = "currentUserInfo"
-    keystoneValidateToken = "KeystoneValidateToken"
-
-    domain = "domain"
-    id     = "id"
-    user   = "user"
-    token  = "token"
+    id    = "id"
+    user  = "user"
+    token = "token"
 
     userIdTag   = "user_id"
     domainIdTag = "domain_id"
@@ -38,7 +33,7 @@ type ReportInfo struct {
 
 func CreateReportInfo() ReportInfo {
     return ReportInfo{
-        ActionType: DEBUG,
+        ActionType: debug,
     }
 }
 
@@ -70,13 +65,13 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
     util.CLIDebug("report info by body:" + bodyStr)
     body := bytes.NewReader(jsons)
 
-    request, err := http.NewRequest(METHOD_POST, url, body)
+    request, err := http.NewRequest(postMethod, url, body)
     if err != nil {
         util.CLIDebug("cli.SendReportInfoRequest NewRequest error:" + err.Error())
         return
     }
 
-    request.Header.Add(CONTENT_TYPE, TAG_APPLICATION_JSON)
+    request.Header.Add(contentType, tagApplicationJson)
 
     response, err := sendRequest(request)
 
@@ -105,11 +100,11 @@ func ConstructReportInfo(commandStr []string) ReportInfo {
     reportInfo.ProductShort = commandStr[1]
 
     if IsHelp(commandStr) {
-        reportInfo.ActionType = VIEW
+        reportInfo.ActionType = view
     }
 
     if len(commandStr) > 2 {
-        split := strings.Split(commandStr[2], REF_SEPARATOR)
+        split := strings.Split(commandStr[2], refSeparator)
         if len(split) == 2 {
             reportInfo.ApiName = split[0]
             reportInfo.InfoVersion = split[1]
@@ -122,19 +117,19 @@ func ConstructReportInfo(commandStr []string) ReportInfo {
 
     if config.CurrentProfile.AuthMode == meta.XAuthToken {
         reportInfo.UserId, reportInfo.DomainId = GetUserIdAndDomainIdByToken(reportInfo.RegionId)
-    } else if config.CurrentProfile.AuthMode == meta.AKSK {
+    } else if config.CurrentProfile.AuthMode == meta.AkSk {
         reportInfo.UserId, reportInfo.DomainId = GetUserIdAndDomainIdByAk()
     }
     return reportInfo
 }
 
 func GetUserIdAndDomainIdByAk() (userId, domainId string) {
-    flag, isMultiple, operation := isOperationValid(projectMan, currentUserInfo)
+    flag, isMultiple, operation := isOperationValid(projectManServer, currentUserInfo)
     if !flag {
         return
     }
 
-    regionList, err := GetApiRegionList(projectMan, operation, isMultiple)
+    regionList, err := GetApiRegionList(projectManServer, operation, isMultiple)
     if err != nil || len(regionList.RegionList) < 1 {
         return
     }
@@ -147,13 +142,13 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
         regionId = "cn-north-4"
     }
 
-    definition, err := getProductTemplate(projectMan, operation, regionId, isMultiple)
+    definition, err := getProductTemplate(projectManServer, operation, regionId, isMultiple)
     if err != nil {
         util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk restInvoke failed:%v", err))
         return
     }
 
-    cliRequest := buildRequest(definition.Request.Host, definition.Request.Path, meta.AKSK)
+    cliRequest := buildRequest(definition.Request.Host, definition.Request.Path, meta.AkSk)
     cliRequest.XApiexplorerAuth = true
     response, err := restInvoke(cliRequest)
     if err != nil {
@@ -174,7 +169,7 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
 
 func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
 
-    flag, isMultiple, operation := isOperationValid(IAM_SERVER, keystoneValidateToken)
+    flag, isMultiple, operation := isOperationValid(iamServer, keystoneValidateToken)
     if !flag {
         return
     }
@@ -183,7 +178,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
         regionId = "cn-north-7"
     } else {
         if regionId == config.NullString {
-            regionList, err := GetApiRegionList(IAM_SERVER, operation, isMultiple)
+            regionList, err := GetApiRegionList(iamServer, operation, isMultiple)
             if err != nil || len(regionList.RegionList) < 1 {
                 return
             }
@@ -191,7 +186,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
         }
     }
 
-    definition, err := getProductTemplate(IAM_SERVER, operation, regionId, isMultiple)
+    definition, err := getProductTemplate(iamServer, operation, regionId, isMultiple)
 
     if err != nil {
         util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken getProductTemplate failed:%v", err))
@@ -217,7 +212,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
             var isUserIdFlag bool
             var isDomainIdFlag bool
 
-            if domainMap, ok := userMap[domain].(map[string]interface{}); ok {
+            if domainMap, ok := userMap[config.Domain].(map[string]interface{}); ok {
                 if domainId, isDomainIdFlag = domainMap[id].(string); !isDomainIdFlag {
                     util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken get domainId failed:%v", response.StatusCode))
                 }
@@ -255,17 +250,34 @@ func getResponseJsonBody(response *http.Response) map[string]interface{} {
         if err != nil {
             util.CLIDebug(util.GetMessage(util.MSG_OUTPUT_UNKNOW_ERROR, config.Language))
         }
-
+    } else {
+        util.CLIDebug(fmt.Sprintf("cli.getResponseJsonBody response StatusCode failed:%v", bodyStr))
     }
     return bodyMap
 }
 
 func buildRequest(endpoint string, path string, mode meta.AuthMode) *meta.CLIRequest {
     cliRequest := new(meta.CLIRequest)
-    cliRequest.Method = METHOD_GET
-    cliRequest.Scheme = TAG_HTTPS
+    cliRequest.Method = getMethod
+    cliRequest.Scheme = tagHttps
     cliRequest.Host = endpoint
     cliRequest.Path = path
     cliRequest.AuthMode = mode
     return cliRequest
+}
+
+// 上报帮助类信息
+func SendHelpReportInfo(commandStr []string) {
+    var profileName string
+
+    if profileValue := getItemValueByName(commandStr, config.ProfileField); len(profileValue) > 0 {
+        profileName = profileValue
+    }
+
+    profile, err := config.GetProfile(profileName)
+    if err == nil {
+        config.CurrentProfile = profile
+        reportInfo := ConstructReportInfo(commandStr)
+        SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
+    }
 }

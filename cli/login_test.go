@@ -18,7 +18,7 @@ func TestIsContainProject(t *testing.T) {
 
     cmd = []string{"hcloud", "xxx", "--region=xxx"}
     _, result, value = isContainProject(cmd)
-    assert.True(t, !result)
+    assert.False(t, result)
     assert.Equal(t, "", value)
 
     cmd = []string{"hcloud", "xxx", "--project_id=xxx"}
@@ -39,32 +39,32 @@ func TestGetParamByFormat(t *testing.T) {
 
 func TestIsDomainToken(t *testing.T) {
     paramMap := make(map[string]string)
-    paramMap["scope_domain"] = "xxx"
+    paramMap[scopeDomain] = "xxx"
     result := isDomainToken(true, "domain", paramMap)
-    assert.True(t, !result)
+    assert.False(t, result)
 
     result = isDomainToken(false, "domain", paramMap)
     assert.True(t, result)
 
     result = isDomainToken(false, "test", paramMap)
-    assert.True(t, !result)
+    assert.False(t, result)
 
-    paramMap["scope_domain"] = ""
+    paramMap[scopeDomain] = config.NullString
     result = isDomainToken(false, "domain", paramMap)
-    assert.True(t, !result)
+    assert.False(t, result)
 
     result = isDomainToken(false, "test", paramMap)
-    assert.True(t, !result)
+    assert.False(t, result)
 }
 
 func TestBuildUserAuthMap(t *testing.T) {
     expectParamMap := make(map[string]string)
-    expectParamMap["username"] = "auth.identity.password.user.name"
-    expectParamMap["password"] = "auth.identity.password.user.password"
-    expectParamMap["domain"] = "auth.identity.password.user.domain.name"
-    expectParamMap[SCOPE_DOMAIN] = "auth.scope.domain.name"
-    expectParamMap["region"] = "region"
-    expectParamMap[config.PROJECT_ID] = "auth.scope.project.id"
+    expectParamMap[config.UserName] = "auth.identity.password.user.name"
+    expectParamMap[config.Password] = "auth.identity.password.user.password"
+    expectParamMap[config.Domain] = "auth.identity.password.user.domain.name"
+    expectParamMap[scopeDomain] = "auth.scope.domain.name"
+    expectParamMap[config.Region] = "region"
+    expectParamMap[config.SystemProjectId] = "auth.scope.project.id"
 
     targetParamMap := make(map[string]string)
     buildUserAuthMap(targetParamMap)
@@ -99,7 +99,7 @@ func TestGetToken(t *testing.T) {
 
     token, err := getToken(resp)
     assert.NotNil(t, err)
-    assert.Equal(t, "", token)
+    assert.Equal(t, config.NullString, token)
 }
 
 func TestProcessUserAuth(t *testing.T) {
@@ -113,7 +113,7 @@ func TestProcessUserAuth(t *testing.T) {
     ctx.inputParams = []string{"hcloud", "ecs", "ListServersDetails", "--offset=1", "--username=xxx", "--password=xxx", "--domain=xxx", "--region=xxx"}
     result, err := processUserAuth(ctx)
     assert.NotNil(t, err)
-    assert.Equal(t, "", result)
+    assert.Equal(t, config.NullString, result)
 }
 
 func TestReplaceExchangeTokenParam(t *testing.T) {
@@ -181,10 +181,10 @@ func TestExchangeCurrentToken(t *testing.T) {
     tmpDef := meta.ApiDefinition{
         HasProjectIdParam: true,
     }
-    tmpCommand := Command{definition:&tmpDef,}
-    cliContext:= Context{
-        inputParams:serviceCmd,
-        command : &tmpCommand,
+    tmpCommand := Command{definition: &tmpDef,}
+    cliContext := Context{
+        inputParams: serviceCmd,
+        command:     &tmpCommand,
     }
     config.IsGlobalService = false
     targetProfile, err := exchangeCurrentToken(anonymousProfile, &cliContext)
