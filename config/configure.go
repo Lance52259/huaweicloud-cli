@@ -385,7 +385,7 @@ func getInitParam(paramMap map[string]string, key string) error {
 
     value := getAndPrintDefaultValue(key)
 
-    fmt.Printf(value)
+    fmt.Print(value)
 
     reader := bufio.NewReader(os.Stdin)
     input, _, err := reader.ReadLine()
@@ -402,7 +402,7 @@ func getInitParam(paramMap map[string]string, key string) error {
     } else if (inputStr == NullString) && util.IsContainParam(key, []string{AccessKey, SecretKey}) {
         return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, key))
     } else {
-        paramMap[key] = value
+        paramMap[key] = NullString
     }
 
     return nil

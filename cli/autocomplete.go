@@ -284,6 +284,19 @@ func ParseCompletion(line, point string) *Complete {
         }
     }
 
+    args, paramArgs = removeQuote(args, paramArgs)
+
+    return &Complete{
+        CurrentArgs: current,
+        Args:        args,
+        Parameter:   paramArgs,
+        compPoint:   p,
+        compLine:    line,
+    }
+}
+
+// 去除服务、接口、以及region中的"
+func removeQuote(args, paramArgs []string) ([]string, []string) {
     // 去除服务、接口、以及region中的"
     for i, arg := range args {
         args[i] = strings.Replace(arg, quoteSeparator, config.NullString, -1)
@@ -295,14 +308,7 @@ func ParseCompletion(line, point string) *Complete {
             break
         }
     }
-
-    return &Complete{
-        CurrentArgs: current,
-        Args:        args,
-        Parameter:   paramArgs,
-        compPoint:   p,
-        compLine:    line,
-    }
+    return args, paramArgs
 }
 
 // 解析命令行信息
