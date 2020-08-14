@@ -1036,6 +1036,32 @@ func resumeDigits(srcString string, templateString string) (dstString string) {
     return dstString[1:]
 }
 
+func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.InnerParam) (string, error) {
+    if !strings.Contains(innerParam.Alias, config.ParamArray) || ParamPosition(innerParam.Position) != query {
+        return paramKey, nil
+    }
+    paramKeys := strings.Split(paramKey, config.Separator)
+    num, err := strconv.Atoi(paramKeys[len(paramKeys)-1])
+    if err != nil {
+        return paramKey, err
+    }
+
+    result := true
+    if innerParam.ParamType == string(arrayStringType) {
+        result = IsStringValueValid(innerParam, paramValue)
+    } else if innerParam.ParamType == string(arrayIntegerType) {
+        result, _ = IsIntegerValueValid(innerParam, paramValue)
+    } else if innerParam.ParamType == string(arrayNumberType) || innerParam.ParamType == string(arrayFloatType) {
+        result, _ = IsFloatValueValid(innerParam, paramValue)
+    }
+
+    if result != true || (innerParam.MaxItems != 0 && float64(num) > (innerParam.MaxItems)) {
+        err = fmt.Errorf(util.GetMessage2(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey, paramValue))
+        return paramKey, err
+    }
+
+    return paramKey[:strings.LastIndex(paramKey, config.Separator)], nil
+}
 // 将cli输入参数转换为内部API可识别参数
 // param为注入参数
 // paramsLib 内存param集合
@@ -1076,6 +1102,10 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
                 return
             }
             tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
+            tmpParamKey, err = transArrayQueryParam(paramKey, paramValue, &innerParam)
+            if err != nil {
+                return
+            }
             objParam = config.ParamPrefix + tmpParamKey + equalSign + paramValue
             return objParam, ParamPosition(innerParam.Position), nil
         }
@@ -1598,6 +1628,7 @@ func processResponse(response *http.Response, cliContext *Context) {
         }
     }
 
+    util.CLIDebug(fmt.Sprintf("Api response status code:%v", response.StatusCode))
     if isSuccess(response.StatusCode) {
         doOutput(bodyStr, response, cliContext)
         commandResult = config.Success

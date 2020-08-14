@@ -5,7 +5,7 @@ import (
     "crypto/sha1"
     "encoding/base64"
     "fmt"
-    "github.com/huaweicloud/huaweicloud-sdk-go/auth/aksk"
+    "github.com/huaweicloud/huaweicloud-sdk-go-v3/core/auth/signer"
     "net/http"
     "net/url"
     "sort"
@@ -36,13 +36,7 @@ func GetCredentialAKSK(request *http.Request, AccessKey string, SecretKey string
         return fmt.Errorf("invalid AK/SK, check your profile")
     }
 
-    signOption := aksk.SignOptions{
-        AccessKey: AccessKey,
-        SecretKey: SecretKey,
-    }
-
-    aksk.Sign(request, signOption)
-
+    signer.Sign(request, AccessKey, SecretKey)
     return nil
 }
 
