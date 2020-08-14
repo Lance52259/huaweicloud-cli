@@ -36,7 +36,10 @@ func GetCredentialAKSK(request *http.Request, AccessKey string, SecretKey string
         return fmt.Errorf("invalid AK/SK, check your profile")
     }
 
-    signer.Sign(request, AccessKey, SecretKey)
+    _, err := signer.Sign(request, AccessKey, SecretKey)
+    if err != nil {
+        return err
+    }
     return nil
 }
 

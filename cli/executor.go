@@ -1055,7 +1055,7 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
         result, _ = IsFloatValueValid(innerParam, paramValue)
     }
 
-    if result != true || (innerParam.MaxItems != 0 && float64(num) > (innerParam.MaxItems)) {
+    if !result || (innerParam.MaxItems != 0 && float64(num) > (innerParam.MaxItems)) {
         err = fmt.Errorf(util.GetMessage2(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey, paramValue))
         return paramKey, err
     }
@@ -1102,7 +1102,7 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
                 return
             }
             tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
-            tmpParamKey, err = transArrayQueryParam(paramKey, paramValue, &innerParam)
+            tmpParamKey, err = transArrayQueryParam(tmpParamKey, paramValue, &innerParam)
             if err != nil {
                 return
             }
