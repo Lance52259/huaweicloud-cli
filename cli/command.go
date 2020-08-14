@@ -26,7 +26,7 @@ type Command struct {
 
 func printServiceUsage(service string) {
     fmt.Println("Usage:")
-    fmt.Println(config.SpaceStr+"hcloud", service, "<operation> --param1=value1 --param2=value2 ...")
+    fmt.Println(config.SpaceStr+hCloud, service, "<operation> --param1=value1 --param2=value2 ...")
     fmt.Println()
 }
 
@@ -44,18 +44,10 @@ func printServiceOperations(service string) error {
         return err
     }
 
-    for apiName, versionList := range operations.ApiList {
-        if len(versionList) > 1 && operations.IsMultiple {
-            for _, version := range versionList {
-                if version != config.NullString {
-                    fmt.Println(config.SpaceStr + apiName + REF_SEPARATOR + version)
-                    continue
-                }
-                fmt.Println(config.SpaceStr + apiName)
-            }
-            continue
-        }
-        fmt.Println(config.SpaceStr + apiName)
+    serviceParamSlice := getParamMessage(operations)
+
+    for _, serviceParam := range serviceParamSlice {
+        fmt.Println(config.SpaceStr + serviceParam)
     }
 
     fmt.Println()
@@ -63,9 +55,30 @@ func printServiceOperations(service string) error {
     return nil
 }
 
+func getParamMessage(operations *meta.OperationList) (serviceParamSlice []string) {
+
+    for apiName, versionList := range operations.ApiList {
+        if len(versionList) > 1 && operations.IsMultiple {
+            for _, version := range versionList {
+                if version != config.NullString {
+                    serviceParamSlice = append(serviceParamSlice, apiName+refSeparator+version)
+                    continue
+                }
+                serviceParamSlice = append(serviceParamSlice, apiName)
+            }
+            continue
+        }
+        serviceParamSlice = append(serviceParamSlice, apiName)
+    }
+
+    sort.Strings(serviceParamSlice)
+
+    return
+}
+
 func printOperationDescription(description string) {
-    fmt.Println(config.DESCRIPTION + ":")
-    description = strings.Trim(description, " ")
+    fmt.Println(config.Description + config.Colon)
+    description = strings.Trim(description, config.OneSpaceStr)
     description = strings.Trim(description, util.NewlineSeparator)
     descriptionArr := strings.Split(description, util.NewlineSeparator)
     length := len(descriptionArr)
@@ -77,8 +90,8 @@ func printOperationDescription(description string) {
 }
 
 func printOperationMethod(method string) {
-    fmt.Println(config.METHOD + ":")
-    method = strings.Trim(method, " ")
+    fmt.Println(config.Method + config.Colon)
+    method = strings.Trim(method, config.OneSpaceStr)
     method = strings.Trim(method, util.NewlineSeparator)
     fmt.Println(config.SpaceStr + method)
     fmt.Println()
@@ -88,7 +101,7 @@ func printOperationParams(service string, paramsLib []meta.InnerParam) {
 
     var params []string
     // region is default param
-    paramInfo := regionHelpStr + getRegionOrProjectUsage(config.REGION)
+    paramInfo := regionHelpStr + getRegionOrProjectUsage(config.Region)
     params = append(params, paramInfo)
 
     sort.Sort(ParamSlice(paramsLib))
@@ -111,7 +124,7 @@ func printOperationParams(service string, paramsLib []meta.InnerParam) {
     }
 
     if len(params) != 0 {
-        fmt.Println(config.PARAMS + COLON)
+        fmt.Println(config.Params + config.Colon)
     }
 
     for i := 0; i < len(params); i++ {
@@ -153,9 +166,9 @@ func (c *Command) help() {
 func (c *Command) setServiceCustomOperation() {
     serviceName := strings.ToLower(c.service)
     switch serviceName {
-    case IAM_SERVER:
+    case iamServer:
         initIamOperation(c)
-    case OBS_SERVER:
+    case obsServer:
         initObsOperation(c)
     }
 }

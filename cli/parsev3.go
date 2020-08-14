@@ -12,11 +12,11 @@ import (
 func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
     var apiDefinition meta.ApiDefinition
     // 设置consumes
-    if consumers, ok := resultMap[TAG_CONSUMES].(string); ok && len(consumers) > 0 {
-        apiDefinition.Request.ContentType = strings.Split(consumers, REF_SEPARATOR_DUP)[1]
+    if consumers, ok := resultMap[tagConsumes].(string); ok && len(consumers) > 0 {
+        apiDefinition.Request.ContentType = strings.Split(consumers, quoteSeparator)[1]
     }
     // 设置groupId
-    if groupId, ok := resultMap[TAG_GROUPID].(string); ok && len(groupId) > 0 {
+    if groupId, ok := resultMap[tagGroupId].(string); ok && len(groupId) > 0 {
         apiDefinition.GroupId = groupId
     }
     paramArr, err := getParamObjectV3(resultMap, &apiDefinition)
@@ -43,7 +43,7 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
 // swagger3.0 获取接口参数顶层数组
 // 3.0 将requestBody参数从parameters中独立出来，在标签requestBody标签下
 func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
-    pathsMap, ok := resultMap[TAG_PATHS].(map[string]interface{})
+    pathsMap, ok := resultMap[tagPaths].(map[string]interface{})
     if !ok {
         util.CLIDebug("parsev3.getParamObjectV3 failed:paths not exist")
         return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
@@ -54,13 +54,13 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
         return nil, err
     }
 
-    if basePath, ok := resultMap[TAG_BASE_PATH].(string); ok && basePath != REF_SEPARATOR {
+    if basePath, ok := resultMap[tagBasePath].(string); ok && basePath != refSeparator {
         // 若base_path有值且不为“/”，则路径先拼接base_path的值
         apiDef.Request.Path = basePath
     }
     apiDef.Request.Path += pathKey
 
-    if hostValue, ok := resultMap[TAG_HOST].(string); ok && len(hostValue) != 0 {
+    if hostValue, ok := resultMap[tagHost].(string); ok && len(hostValue) != 0 {
         fmt.Println(apiDef.Request.Scheme)
         apiDef.Request.Host = hostValue
     }
@@ -71,7 +71,7 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
         return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
     }
     // 获取公共参数
-    commonParamArr, ok := pathMap[TAG_PARAMETERS].([]interface{})
+    commonParamArr, ok := pathMap[tagParameters].([]interface{})
     if (!ok) {
         util.CLIDebug("No common parameters")
     }
@@ -83,7 +83,7 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
     setApiDefinitionDescription(method, apiDef)
 
     // 首先从 parameters 数组中拿到非body参数
-    paramsArr, ok := method[TAG_PARAMETERS].([]interface{})
+    paramsArr, ok := method[tagParameters].([]interface{})
     if !ok {
         paramsArr = commonParamArr
         util.CLIDebug("no method parameters tag in result")
@@ -109,19 +109,19 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
 
 // requestBody->content->application/json->schema 这个顺序获取body定义
 func getBodyParameterV3(method map[string]interface{}) map[string]interface{} {
-    requestBodyMap, ok := method[TAG_REQUESTBODY].(map[string]interface{})
+    requestBodyMap, ok := method[tagRequestBody].(map[string]interface{})
     if (!ok) {
         // 没有body参数
         return nil
     }
-    contentMap, ok := requestBodyMap[TAG_CONTENT].(map[string]interface{})
+    contentMap, ok := requestBodyMap[tagContent].(map[string]interface{})
     if (!ok) {
         // 没有body参数
         return nil
     }
-    jsonTag := TAG_APPLICATION_JSON
+    jsonTag := tagApplicationJson
     for k := range contentMap {
-        if strings.Contains(k, TAG_APPLICATION_JSON) {
+        if strings.Contains(k, tagApplicationJson) {
             jsonTag = k
             break
         }
@@ -131,24 +131,24 @@ func getBodyParameterV3(method map[string]interface{}) map[string]interface{} {
         // 没有body参数
         return nil
     }
-    applicationMap[TAG_IN] = string(BODY)
-    applicationMap[TAG_DESCRIPTION] = requestBodyMap[TAG_DESCRIPTION]
-    applicationMap[TAG_REQUIRED] = requestBodyMap[TAG_REQUIRED]
+    applicationMap[tagIn] = string(body)
+    applicationMap[tagDescription] = requestBodyMap[tagDescription]
+    applicationMap[tagRequired] = requestBodyMap[tagRequired]
     return applicationMap
 }
 
 // 将参数中的$ref引用的对象放在参数对象中
 func setReference(paramMap map[string]interface{}) {
-    refStr, ok := paramMap[TAG_REF].(string)
+    refStr, ok := paramMap[tagRef].(string)
     if (ok) {
         // parameters 中直接引用对象  productshort=servicestage&name=ActionOnInstance
         getAndReplaceReference(refStr, paramMap)
     } else {
-        schemaMap, ok := paramMap[TAG_SCHEMA].(map[string]interface{})
+        schemaMap, ok := paramMap[tagSchema].(map[string]interface{})
         if !ok {
             return
         }
-        refStr, ok := schemaMap[TAG_REF].(string)
+        refStr, ok := schemaMap[tagRef].(string)
         if !ok {
             return
         }

@@ -57,7 +57,7 @@ func TestBuildContext(t *testing.T) {
 
     authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     assert.Equal(t, authParam, ctx.authParams)
-    assert.Equal(t, true, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
+    assert.True(t, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
 
 }
 
@@ -89,18 +89,18 @@ func TestGetRegion(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "br-iaas-odin1", region)
 
-    ctx.profile.Region = ""
+    ctx.profile.Region = config.NullString
     ctx.options = []string{}
     _, err = ctx.getRegion()
     assert.NotNil(t, err)
 
     if !strings.EqualFold(meta.EnvType, "beta") {
-        ctx.command.service = "iam"
+        ctx.command.service = iamServer
         region, err = ctx.getRegion()
         assert.Nil(t, err)
         assert.Equal(t, meta.GlobalRegion, region)
 
-        ctx.command.service = "cdn"
+        ctx.command.service = cdnServer
         region, err = ctx.getRegion()
         assert.Nil(t, err)
         assert.Equal(t, meta.GlobalRegion, region)
@@ -153,7 +153,7 @@ func TestUseAnonymousParamCheck(t *testing.T) {
     assert.Nil(t, err)
     checked := ctx.useAnonymousParamCheck(UserAuthentication)
     assert.Equal(t, 3, len(checked))
-    checked = ctx.useAnonymousParamCheck(AkskAuthentication)
+    checked = ctx.useAnonymousParamCheck(AkSkAuthentication)
     assert.Equal(t, 0, len(checked))
 }
 
@@ -182,7 +182,7 @@ func TestAddDomainIdHeader(t *testing.T) {
     ctx, err := NewCLIContext(&command, inputParams)
     assert.Nil(t, err)
     cliRequest, _ := ctx.constructCLIRequest()
-    err = ctx.addDomainIdHeader(&cliRequest, meta.AKSK, true)
+    err = ctx.addDomainIdHeader(&cliRequest, meta.AkSk, true)
     assert.Equal(t, 1, len(cliRequest.Headers))
     assert.Nil(t, err)
 }
@@ -191,14 +191,14 @@ func TestBuildJsonInputPath(t *testing.T) {
     ctx := &Context{}
     jsonInputMap := map[string]interface{}{"path": map[string]interface{}{"project_id": "test123",},}
     ctx.jsonInput = jsonInputMap
-    project := ""
+    project := config.NullString
     templateCtx := make(map[string]string, 10)
     path := ctx.buildJsonInputPath(project, templateCtx)
     assert.Equal(t, "test123", path)
     assert.Equal(t, "test123", templateCtx["project_id"])
     jsonInputMap = map[string]interface{}{"path": map[string]interface{}{"project-id": "test123",},}
     ctx.jsonInput = jsonInputMap
-    project = ""
+    project = config.NullString
     templateCtx = make(map[string]string, 10)
     path = ctx.buildJsonInputPath(project, templateCtx)
     assert.Equal(t, "test123", path)
@@ -225,7 +225,7 @@ func TestUseAnonymousProfile(t *testing.T) {
     assert.Nil(t, err)
     authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     assert.Equal(t, authParam, ctx.authParams)
-    assert.Equal(t, true, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
+    assert.True(t, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
 }
 
 func TestGetApiRegionList(t *testing.T) {
@@ -261,7 +261,7 @@ func TestGetApiRegionListFromRemote(t *testing.T) {
         if len(version) == 0 {
             serviceApi = apiName
         } else {
-            serviceApi = apiName + "/" + version[0]
+            serviceApi = apiName + refSeparator + version[0]
         }
         break
     }
@@ -269,6 +269,6 @@ func TestGetApiRegionListFromRemote(t *testing.T) {
     assert.NotNil(t, apiDef)
     assert.Nil(t, err)
 
-    helpCmd := []string{Hcloud, services[0], serviceApi, "--help"}
+    helpCmd := []string{hCloud, services[0], serviceApi, paramHelp}
     processServiceCommand(helpCmd)
 }

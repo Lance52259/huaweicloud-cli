@@ -10,7 +10,7 @@ import (
 func TestPrseAndReturnApiDefinitionV3(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
-    resultMap[TAG_PATHS] = pathMap
+    resultMap[tagPaths] = pathMap
     resultMap["version"] = "3.0.1"
     pathValue := make(map[string]interface{})
     pathMap["/v1/{project_id}/git/repos/{namespace}/{project}/hooks"] = pathValue
@@ -19,56 +19,56 @@ func TestPrseAndReturnApiDefinitionV3(t *testing.T) {
     pathValue["POST"] = methodValue
 
     paramArr := make([]interface{}, 4)
-    methodValue[TAG_PARAMETERS] = paramArr
+    methodValue[tagParameters] = paramArr
     paramMap := make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "授权名称"
-    paramMap[TAG_IN] = "header"
+    paramMap[tagDescription] = "授权名称"
+    paramMap[tagIn] = "header"
     paramMap["name"] = "X-Repo-Auth"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap := make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     paramArr[0] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "租户的project ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "租户的project ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "project_id"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap = make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     paramArr[1] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "组织ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "组织ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "namespace"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap = make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     paramArr[2] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "project"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap = make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     paramArr[3] = paramMap
 
     requestBodyMap := make(map[string]interface{})
-    methodValue[TAG_REQUESTBODY] = requestBodyMap
+    methodValue[tagRequestBody] = requestBodyMap
     contentMap := make(map[string]interface{})
-    requestBodyMap[TAG_CONTENT] = contentMap
+    requestBodyMap[tagContent] = contentMap
     applicationMap := make(map[string]interface{})
-    contentMap[TAG_APPLICATION_JSON] = applicationMap
+    contentMap[tagApplicationJson] = applicationMap
     schemaMap = make(map[string]interface{})
-    applicationMap[TAG_SCHEMA] = schemaMap
-    schemaMap[TAG_REF] = "#/components/schemas/HookCreate"
+    applicationMap[tagSchema] = schemaMap
+    schemaMap[tagRef] = "#/components/schemas/HookCreate"
 
     componentsMap := make(map[string]interface{})
     resultMap["components"] = componentsMap
@@ -77,16 +77,16 @@ func TestPrseAndReturnApiDefinitionV3(t *testing.T) {
     hookCreateMap := make(map[string]interface{})
     schemasMap["HookCreate"] = hookCreateMap
     propertiesMap := make(map[string]interface{})
-    hookCreateMap[TAG_PROPERTIES] = propertiesMap
+    hookCreateMap[tagProperties] = propertiesMap
     secretMap := make(map[string]interface{})
-    secretMap[TAG_DESCRIPTION] = "无法猜测的随机字符串,用于验证接收到的payloads。"
-    secretMap[TAG_TYPE] = "string"
+    secretMap[tagDescription] = "无法猜测的随机字符串,用于验证接收到的payloads。"
+    secretMap[tagType] = "string"
     secretMap["maxLength"] = 256
     propertiesMap["secret"] = secretMap
     urlMap := make(map[string]interface{})
     propertiesMap["url"] = urlMap
-    urlMap[TAG_DESCRIPTION] = "hook触发时的回调URL。"
-    urlMap[TAG_TYPE] = "string"
+    urlMap[tagDescription] = "hook触发时的回调URL。"
+    urlMap[tagType] = "string"
     urlMap["maxLength"] = 512
 
     jsonByte, _ := json.Marshal(resultMap)
@@ -104,68 +104,68 @@ func TestPrseAndReturnApiDefinitionV3(t *testing.T) {
 func TestGetParamsters(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
-    resultMap[TAG_PATHS] = pathMap
+    resultMap[tagPaths] = pathMap
     resultMap["version"] = "3.0.1"
     pathValue := make(map[string]interface{})
     pathMap["/v1/{project_id}/git/repos/{namespace}/{project}/hooks"] = pathValue
 
     comParamArr := make([]interface{}, 2)
-    pathValue[TAG_PARAMETERS] = comParamArr
+    pathValue[tagParameters] = comParamArr
     paramMap := make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "授权名称"
-    paramMap[TAG_IN] = "header"
+    paramMap[tagDescription] = "授权名称"
+    paramMap[tagIn] = "header"
     paramMap["name"] = "X-Repo-Auth"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap := make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     comParamArr[0] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "租户的project ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "租户的project ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "project_id"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap = make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     comParamArr[1] = paramMap
 
     methodValue := make(map[string]interface{})
     pathValue["POST"] = methodValue
 
     paramArr := make([]interface{}, 2)
-    methodValue[TAG_PARAMETERS] = paramArr
+    methodValue[tagParameters] = paramArr
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "组织ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "组织ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "namespace"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap = make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     paramArr[0] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "project"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap = make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     paramArr[1] = paramMap
 
     requestBodyMap := make(map[string]interface{})
-    methodValue[TAG_REQUESTBODY] = requestBodyMap
+    methodValue[tagRequestBody] = requestBodyMap
     contentMap := make(map[string]interface{})
-    requestBodyMap[TAG_CONTENT] = contentMap
+    requestBodyMap[tagContent] = contentMap
     applicationMap := make(map[string]interface{})
-    contentMap[TAG_APPLICATION_JSON] = applicationMap
+    contentMap[tagApplicationJson] = applicationMap
     schemaMap = make(map[string]interface{})
-    applicationMap[TAG_SCHEMA] = schemaMap
-    schemaMap[TAG_REF] = "#/components/schemas/HookCreate"
+    applicationMap[tagSchema] = schemaMap
+    schemaMap[tagRef] = "#/components/schemas/HookCreate"
 
     componentsMap := make(map[string]interface{})
     resultMap["components"] = componentsMap
@@ -174,16 +174,16 @@ func TestGetParamsters(t *testing.T) {
     hookCreateMap := make(map[string]interface{})
     schemasMap["HookCreate"] = hookCreateMap
     propertiesMap := make(map[string]interface{})
-    hookCreateMap[TAG_PROPERTIES] = propertiesMap
+    hookCreateMap[tagProperties] = propertiesMap
     secretMap := make(map[string]interface{})
-    secretMap[TAG_DESCRIPTION] = "无法猜测的随机字符串,用于验证接收到的payloads。"
-    secretMap[TAG_TYPE] = "string"
+    secretMap[tagDescription] = "无法猜测的随机字符串,用于验证接收到的payloads。"
+    secretMap[tagType] = "string"
     secretMap["maxLength"] = 256
     propertiesMap["secret"] = secretMap
     urlMap := make(map[string]interface{})
     propertiesMap["url"] = urlMap
-    urlMap[TAG_DESCRIPTION] = "hook触发时的回调URL。"
-    urlMap[TAG_TYPE] = "string"
+    urlMap[tagDescription] = "hook触发时的回调URL。"
+    urlMap[tagType] = "string"
     urlMap["maxLength"] = 512
 
     jsonByte, _ := json.Marshal(resultMap)
@@ -201,45 +201,45 @@ func TestGetParamsters(t *testing.T) {
 func TestGetParamstersNoParameters(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
-    resultMap[TAG_PATHS] = pathMap
+    resultMap[tagPaths] = pathMap
     resultMap["version"] = "3.0.1"
     pathValue := make(map[string]interface{})
     pathMap["/v1/{project_id}/git/repos/{namespace}/{project}/hooks"] = pathValue
 
     comParamArr := make([]interface{}, 2)
-    pathValue[TAG_PARAMETERS] = comParamArr
+    pathValue[tagParameters] = comParamArr
     paramMap := make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "授权名称"
-    paramMap[TAG_IN] = "header"
+    paramMap[tagDescription] = "授权名称"
+    paramMap[tagIn] = "header"
     paramMap["name"] = "X-Repo-Auth"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap := make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     comParamArr[0] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "租户的project ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "租户的project ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "project_id"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap = make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     comParamArr[1] = paramMap
 
     methodValue := make(map[string]interface{})
     pathValue["POST"] = methodValue
 
     requestBodyMap := make(map[string]interface{})
-    methodValue[TAG_REQUESTBODY] = requestBodyMap
+    methodValue[tagRequestBody] = requestBodyMap
     contentMap := make(map[string]interface{})
-    requestBodyMap[TAG_CONTENT] = contentMap
+    requestBodyMap[tagContent] = contentMap
     applicationMap := make(map[string]interface{})
-    contentMap[TAG_APPLICATION_JSON] = applicationMap
+    contentMap[tagApplicationJson] = applicationMap
     schemaMap = make(map[string]interface{})
-    applicationMap[TAG_SCHEMA] = schemaMap
-    schemaMap[TAG_REF] = "#/components/schemas/HookCreate"
+    applicationMap[tagSchema] = schemaMap
+    schemaMap[tagRef] = "#/components/schemas/HookCreate"
 
     componentsMap := make(map[string]interface{})
     resultMap["components"] = componentsMap
@@ -248,16 +248,16 @@ func TestGetParamstersNoParameters(t *testing.T) {
     hookCreateMap := make(map[string]interface{})
     schemasMap["HookCreate"] = hookCreateMap
     propertiesMap := make(map[string]interface{})
-    hookCreateMap[TAG_PROPERTIES] = propertiesMap
+    hookCreateMap[tagProperties] = propertiesMap
     secretMap := make(map[string]interface{})
-    secretMap[TAG_DESCRIPTION] = "无法猜测的随机字符串,用于验证接收到的payloads。"
-    secretMap[TAG_TYPE] = "string"
+    secretMap[tagDescription] = "无法猜测的随机字符串,用于验证接收到的payloads。"
+    secretMap[tagType] = "string"
     secretMap["maxLength"] = 256
     propertiesMap["secret"] = secretMap
     urlMap := make(map[string]interface{})
     propertiesMap["url"] = urlMap
-    urlMap[TAG_DESCRIPTION] = "hook触发时的回调URL。"
-    urlMap[TAG_TYPE] = "string"
+    urlMap[tagDescription] = "hook触发时的回调URL。"
+    urlMap[tagType] = "string"
     urlMap["maxLength"] = 512
 
     jsonByte, _ := json.Marshal(resultMap)
@@ -275,31 +275,31 @@ func TestGetParamstersNoParameters(t *testing.T) {
 func TestGetParamstersNoParaAndBody(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
-    resultMap[TAG_PATHS] = pathMap
+    resultMap[tagPaths] = pathMap
     resultMap["version"] = "3.0.1"
     pathValue := make(map[string]interface{})
     pathMap["/v1/{project_id}/git/repos/{namespace}/{project}/hooks"] = pathValue
 
     comParamArr := make([]interface{}, 2)
-    pathValue[TAG_PARAMETERS] = comParamArr
+    pathValue[tagParameters] = comParamArr
     paramMap := make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "授权名称"
-    paramMap[TAG_IN] = "header"
+    paramMap[tagDescription] = "授权名称"
+    paramMap[tagIn] = "header"
     paramMap["name"] = "X-Repo-Auth"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap := make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     comParamArr[0] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "租户的project ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "租户的project ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "project_id"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap = make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     comParamArr[1] = paramMap
 
     methodValue := make(map[string]interface{})
@@ -320,57 +320,57 @@ func TestGetParamstersNoParaAndBody(t *testing.T) {
 func TestGetParamstersNoBody(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
-    resultMap[TAG_PATHS] = pathMap
+    resultMap[tagPaths] = pathMap
     resultMap["version"] = "3.0.1"
     pathValue := make(map[string]interface{})
     pathMap["/v1/{project_id}/git/repos/{namespace}/{project}/hooks"] = pathValue
 
     comParamArr := make([]interface{}, 2)
-    pathValue[TAG_PARAMETERS] = comParamArr
+    pathValue[tagParameters] = comParamArr
     paramMap := make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "授权名称"
-    paramMap[TAG_IN] = "header"
+    paramMap[tagDescription] = "授权名称"
+    paramMap[tagIn] = "header"
     paramMap["name"] = "X-Repo-Auth"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap := make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     comParamArr[0] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "租户的project ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "租户的project ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "project_id"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap = make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     comParamArr[1] = paramMap
 
     methodValue := make(map[string]interface{})
     pathValue["POST"] = methodValue
 
     paramArr := make([]interface{}, 2)
-    methodValue[TAG_PARAMETERS] = paramArr
+    methodValue[tagParameters] = paramArr
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "组织ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "组织ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "namespace"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap = make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     paramArr[0] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "project"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap = make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     paramArr[1] = paramMap
     jsonByte, _ := json.Marshal(resultMap)
     util.PrintPrettyJson(string(jsonByte))
@@ -387,79 +387,79 @@ func TestGetParamstersNoBody(t *testing.T) {
 func TestGetParamstersDuplicate(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
-    resultMap[TAG_PATHS] = pathMap
+    resultMap[tagPaths] = pathMap
     resultMap["version"] = "3.0.1"
     pathValue := make(map[string]interface{})
     pathMap["/v1/{project_id}/git/repos/{namespace}/{project}/hooks"] = pathValue
 
     comParamArr := make([]interface{}, 2)
-    pathValue[TAG_PARAMETERS] = comParamArr
+    pathValue[tagParameters] = comParamArr
     paramMap := make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "授权名称"
-    paramMap[TAG_IN] = "header"
+    paramMap[tagDescription] = "授权名称"
+    paramMap[tagIn] = "header"
     paramMap["name"] = "X-Repo-Auth"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap := make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     comParamArr[0] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "租户的project ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "租户的project ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "project_id"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap = make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     comParamArr[1] = paramMap
 
     methodValue := make(map[string]interface{})
     pathValue["POST"] = methodValue
 
     paramArr := make([]interface{}, 2)
-    methodValue[TAG_PARAMETERS] = paramArr
+    methodValue[tagParameters] = paramArr
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "组织ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "组织ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "namespace"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap = make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     paramArr[0] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "project"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap = make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     paramArr[1] = paramMap
 
     //重复参数
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "租户的project ID-重复的"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "租户的project ID-重复的"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "project_id"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap = make(map[string]interface{})
-    schemaMap[TAG_TYPE] = "string"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagType] = "string"
+    paramMap[tagSchema] = schemaMap
     paramArr[1] = paramMap
 
     requestBodyMap := make(map[string]interface{})
-    methodValue[TAG_REQUESTBODY] = requestBodyMap
+    methodValue[tagRequestBody] = requestBodyMap
     contentMap := make(map[string]interface{})
-    requestBodyMap[TAG_CONTENT] = contentMap
+    requestBodyMap[tagContent] = contentMap
     applicationMap := make(map[string]interface{})
-    contentMap[TAG_APPLICATION_JSON] = applicationMap
+    contentMap[tagApplicationJson] = applicationMap
     schemaMap = make(map[string]interface{})
-    applicationMap[TAG_SCHEMA] = schemaMap
-    schemaMap[TAG_REF] = "#/components/schemas/HookCreate"
+    applicationMap[tagSchema] = schemaMap
+    schemaMap[tagRef] = "#/components/schemas/HookCreate"
 
     componentsMap := make(map[string]interface{})
     resultMap["components"] = componentsMap
@@ -468,16 +468,16 @@ func TestGetParamstersDuplicate(t *testing.T) {
     hookCreateMap := make(map[string]interface{})
     schemasMap["HookCreate"] = hookCreateMap
     propertiesMap := make(map[string]interface{})
-    hookCreateMap[TAG_PROPERTIES] = propertiesMap
+    hookCreateMap[tagProperties] = propertiesMap
     secretMap := make(map[string]interface{})
-    secretMap[TAG_DESCRIPTION] = "无法猜测的随机字符串,用于验证接收到的payloads。"
-    secretMap[TAG_TYPE] = "string"
+    secretMap[tagDescription] = "无法猜测的随机字符串,用于验证接收到的payloads。"
+    secretMap[tagType] = "string"
     secretMap["maxLength"] = 256
     propertiesMap["secret"] = secretMap
     urlMap := make(map[string]interface{})
     propertiesMap["url"] = urlMap
-    urlMap[TAG_DESCRIPTION] = "hook触发时的回调URL。"
-    urlMap[TAG_TYPE] = "string"
+    urlMap[tagDescription] = "hook触发时的回调URL。"
+    urlMap[tagType] = "string"
     urlMap["maxLength"] = 512
 
     jsonByte, _ := json.Marshal(resultMap)

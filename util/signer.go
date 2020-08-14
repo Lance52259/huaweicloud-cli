@@ -63,7 +63,7 @@ func HmacSha1(key, value []byte) []byte {
 func getBucketName(host string) (bucketName string) {
 
     // https://XXX
-    hostSlice := strings.Split(host[8:], ".")
+    hostSlice := strings.Split(host[8:], Separator)
     if hostSlice[0] != "obs" {
         bucketName = hostSlice[0]
     }

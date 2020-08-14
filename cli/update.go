@@ -167,7 +167,7 @@ func decompressTargzFile(fileName string) error {
 }
 
 func sendUpdateRequest(url string, contentType string) ([]byte, error) {
-    response, err := restInvokeApi(url, METHOD_GET, contentType)
+    response, err := restInvokeApi(url, getMethod, contentType)
     if err != nil {
         fmt.Println(err)
         return nil, err
@@ -196,17 +196,17 @@ func sendUpdateRequest(url string, contentType string) ([]byte, error) {
 func getShaValue(url, contentType string) (string, error) {
     body, err := sendUpdateRequest(url, contentType)
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
 
-    return strings.Split(string(body), " ")[0], nil
+    return strings.Split(string(body), config.OneSpaceStr)[0], nil
 }
 
 func calShaValue(body []byte) (string, error) {
     h := sha256.New()
     _, err := h.Write(body)
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
     calValue := hex.EncodeToString(h.Sum(nil))
 
@@ -214,7 +214,7 @@ func calShaValue(body []byte) (string, error) {
 }
 
 func checkShaValue(body []byte, url string) error {
-    shaValue, err := getShaValue(url, TAG_APPLICATION_JSON)
+    shaValue, err := getShaValue(url, tagApplicationJson)
     if err != nil {
         return err
     }
