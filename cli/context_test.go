@@ -269,6 +269,6 @@ func TestGetApiRegionListFromRemote(t *testing.T) {
     assert.NotNil(t, apiDef)
     assert.Nil(t, err)
 
-    helpCmd := []string{HCloud, services[0], serviceApi, paramHelp}
+    helpCmd := []string{hCloud, services[0], serviceApi, paramHelp}
     processServiceCommand(helpCmd)
 }

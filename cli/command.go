@@ -26,7 +26,7 @@ type Command struct {
 
 func printServiceUsage(service string) {
     fmt.Println("Usage:")
-    fmt.Println(config.SpaceStr+HCloud, service, "<operation> --param1=value1 --param2=value2 ...")
+    fmt.Println(config.SpaceStr+hCloud, service, "<operation> --param1=value1 --param2=value2 ...")
     fmt.Println()
 }
 
@@ -78,7 +78,7 @@ func getParamMessage(operations *meta.OperationList) (serviceParamSlice []string
 
 func printOperationDescription(description string) {
     fmt.Println(config.Description + config.Colon)
-    description = strings.Trim(description, " ")
+    description = strings.Trim(description, config.OneSpaceStr)
     description = strings.Trim(description, util.NewlineSeparator)
     descriptionArr := strings.Split(description, util.NewlineSeparator)
     length := len(descriptionArr)
@@ -91,7 +91,7 @@ func printOperationDescription(description string) {
 
 func printOperationMethod(method string) {
     fmt.Println(config.Method + config.Colon)
-    method = strings.Trim(method, " ")
+    method = strings.Trim(method, config.OneSpaceStr)
     method = strings.Trim(method, util.NewlineSeparator)
     fmt.Println(config.SpaceStr + method)
     fmt.Println()

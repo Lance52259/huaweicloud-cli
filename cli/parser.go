@@ -143,10 +143,9 @@ func addApiVersion(operationList *meta.OperationList, infoVersion, operation str
 
 func getServiceName(service string) string {
     var name string
-    space := " "
 
-    if strings.Contains(service, space) {
-        arr := strings.Split(service, space)
+    if strings.Contains(service, config.OneSpaceStr) {
+        arr := strings.Split(service, config.OneSpaceStr)
         for i := 0; i < len(arr); i++ {
             name += arr[i]
             if i != len(arr)-1 {

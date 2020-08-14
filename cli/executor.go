@@ -585,9 +585,9 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
     for _, val := range cliContext.inputParams {
         if strings.HasPrefix(strings.ToLower(val), "--output-cols=") {
             str := val[strings.Index(val, equalSign)+1:]
-            varStr := strings.Split(str, ",")
+            varStr := strings.Split(str, config.Comma)
             for _, v := range varStr {
-                v = strings.Trim(v, " ")
+                v = strings.Trim(v, config.OneSpaceStr)
                 if len(v) > 0 {
                     column := util.Column{
                         Name:  v,
@@ -599,7 +599,7 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
         }
         if strings.HasPrefix(strings.ToLower(val), "--output-rows=") {
             tablePath = val[strings.Index(val, equalSign)+1:]
-            tablePath = strings.ReplaceAll(tablePath, " ", "")
+            tablePath = strings.ReplaceAll(tablePath, config.OneSpaceStr, config.NullString)
         }
         if strings.EqualFold(val, "--output-num=false") {
             numFlag = true
@@ -613,7 +613,7 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
         Columns:   columns,
     }
     apiDef.Output = &util.OutputDefinition{
-        PrettyJson:  "",
+        PrettyJson:  config.NullString,
         TableFormat: &tablePrintInfo,
     }
 }
@@ -641,9 +641,9 @@ func operatorMeta(metaCommand []string) {
         return
     }
 
-    if metaCommand[2] == "--clear" {
+    if metaCommand[2] == clear {
         meta.ClearMeta()
-        _ = util.RecordCommand(metaCommand, "")
+        _ = util.RecordCommand(metaCommand, config.NullString)
     }
 }
 
@@ -1384,7 +1384,7 @@ func getCredential(request *http.Request, authMode meta.AuthMode) (err error) {
     case meta.XAuthToken:
         token := currentProfile.GetEncryptToken()
         if len(token) == 0 {
-            return fmt.Errorf("Invalid token ")
+            return fmt.Errorf("invalid token")
         }
 
         request.Header.Add("X-Auth-Token", token)

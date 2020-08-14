@@ -33,7 +33,7 @@ func TestIsMultiLevelSystemCommand(t *testing.T) {
 }
 
 func TestPreCheckInput(t *testing.T) {
-    input := []string{HCloud}
+    input := []string{hCloud}
     result := PreCheckInput(input)
     assert.False(t, result)
 

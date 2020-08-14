@@ -196,17 +196,17 @@ func sendUpdateRequest(url string, contentType string) ([]byte, error) {
 func getShaValue(url, contentType string) (string, error) {
     body, err := sendUpdateRequest(url, contentType)
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
 
-    return strings.Split(string(body), " ")[0], nil
+    return strings.Split(string(body), config.OneSpaceStr)[0], nil
 }
 
 func calShaValue(body []byte) (string, error) {
     h := sha256.New()
     _, err := h.Write(body)
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
     calValue := hex.EncodeToString(h.Sum(nil))
 

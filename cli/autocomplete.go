@@ -295,16 +295,17 @@ func ParseCompletion(line, point string) *Complete {
     }
 }
 
-// 去除服务、接口、以及region中的"
+// 去除服务、接口、以及region中的"及'
 func removeQuote(args, paramArgs []string) ([]string, []string) {
-    // 去除服务、接口、以及region中的"
     for i, arg := range args {
-        args[i] = strings.Replace(arg, quoteSeparator, config.NullString, -1)
+        arg = strings.Replace(arg, quoteSeparator, config.NullString, -1)
+        args[i] = strings.Replace(arg, oneQuoteSeparator, config.NullString, -1)
     }
 
     for j, paramArg := range paramArgs {
         if strings.HasPrefix(paramArg, paramRegion) {
-            paramArgs[j] = strings.Replace(paramArg, quoteSeparator, config.NullString, -1)
+            paramArg = strings.Replace(paramArg, quoteSeparator, config.NullString, -1)
+            paramArgs[j] = strings.Replace(paramArg, oneQuoteSeparator, config.NullString, -1)
             break
         }
     }
@@ -332,7 +333,7 @@ func parseLineForAutoCompletion(line string, point int) []string {
 
 // enable command auto-Complete
 func openAutoComplete(singleCmd []string) {
-    s := HCloud
+    s := hCloud
     bin, err := getCliPath()
     if err != nil {
         _ = util.RecordCommand(os.Args, config.Failed)
@@ -358,7 +359,7 @@ func openAutoComplete(singleCmd []string) {
 
 // disable command auto-Complete
 func closeAutoComplete(singleCmd []string) {
-    s := HCloud
+    s := hCloud
     bin, err := getCliPath()
     if err != nil {
         _ = util.RecordCommand(os.Args, config.Failed)

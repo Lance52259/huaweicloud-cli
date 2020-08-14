@@ -84,6 +84,27 @@ func TestRemoveQuote(t *testing.T) {
 
     assert.Equal(t, expectArgs, args)
     assert.Equal(t, expectParamArgs, paramArgs)
+
+    args = []string{
+        "'hcloud",
+        "'iam'",
+        "'UpdateDomain\"LoginPolicy\"",
+    }
+
+    paramArgs = []string{
+        "--region='cn-north-7'",
+        "--test='cn-north-7'",
+    }
+
+    args, paramArgs = removeQuote(args, paramArgs)
+
+    expectParamArgs = []string{
+        "--region=cn-north-7",
+        "--test='cn-north-7'",
+    }
+
+    assert.Equal(t, expectArgs, args)
+    assert.Equal(t, expectParamArgs, paramArgs)
 }
 
 func TestGetServiceParam(t *testing.T) {
@@ -320,11 +341,9 @@ func TestCopyFile(t *testing.T) {
         if err == nil {
             err = copyFile(path, path2)
             assert.Nil(t, err)
-            _ = os.Remove(path)
             _ = os.Remove(path2)
-        } else {
-            _ = os.Remove(path)
         }
+        _ = os.Remove(path)
 
     }
 

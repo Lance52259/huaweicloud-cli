@@ -36,7 +36,7 @@ const (
     maxParamNum = 100
 
     Bash   = "bash"
-    HCloud = "hcloud"
+    hCloud = "hcloud"
 
     equalSign     = "="
     addSign       = "&"
@@ -199,6 +199,7 @@ const (
     refPrefix               = "#/"
     refSeparator            = "/"
     quoteSeparator          = "\""
+    oneQuoteSeparator       = "'"
 )
 
 const (

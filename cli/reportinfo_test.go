@@ -33,7 +33,7 @@ func TestConstructReportInfo(t *testing.T) {
 
     config.CurrentProfile = profile
 
-    serviceCmd := []string{HCloud, "ecs", "RegisterServerAutoRecovery/v1", paramHelp, "--region=cn-north-7"}
+    serviceCmd := []string{hCloud, "ecs", "RegisterServerAutoRecovery/v1", paramHelp, "--region=cn-north-7"}
     reportInfo := ConstructReportInfo(serviceCmd)
 
     expectReportInfo := ReportInfo{
@@ -49,7 +49,7 @@ func TestConstructReportInfo(t *testing.T) {
     assert.Equal(t, expectReportInfo.InfoVersion, reportInfo.InfoVersion)
     assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
 
-    serviceCmd = []string{HCloud, "ecs", "RegisterServerAutoRecovery", "--region=cn-north-7"}
+    serviceCmd = []string{hCloud, "ecs", "RegisterServerAutoRecovery", "--region=cn-north-7"}
     reportInfo = ConstructReportInfo(serviceCmd)
 
     expectReportInfo = ReportInfo{

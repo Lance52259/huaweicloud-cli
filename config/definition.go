@@ -9,6 +9,7 @@ const (
     configFile     = "config.json"
     DefaultProfile = "default"
     SpaceStr       = "  "
+    OneSpaceStr    = " "
     NullString     = ""
     AccessKey      = "access-key"
     SecretKey      = "secret-key"
