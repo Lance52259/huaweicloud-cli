@@ -157,7 +157,7 @@ func TestConstructCommand(t *testing.T) {
     assert.Equal(t, "ecs", command.service)
     assert.Equal(t, "CreateServers", command.operation)
     assert.Equal(t, "ecs"+string(os.PathSeparator)+"CreateServers.yaml", command.defFile)
-    assert.Equal(t, SERVICE, command.commandType)
+    assert.Equal(t, service, command.commandType)
     assert.False(t, command.isHelp)
 }
 
@@ -488,8 +488,8 @@ func TestBuildBody(t *testing.T) {
     objMap, _ := buildBody(inputParams, templateMap)
     objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
-    targetBody = strings.Replace(targetBody, "\n", "", -1)
-    targetBody = strings.Replace(targetBody, " ", "", -1)
+    targetBody = strings.Replace(targetBody, util.NewlineSeparator, config.NullString, -1)
+    targetBody = strings.Replace(targetBody, config.OneSpaceStr, config.NullString, -1)
     assert.Equal(t, targetBody, objBodyStr)
 }
 
@@ -552,7 +552,7 @@ func TestDoConfigureCmd(t *testing.T) {
     profile.SetConfiguration(nil)
     assert.Equal(t, config.Profile{}, profile)
 
-    cmd = []string{"hcloud", "configure", "init", "--help"}
+    cmd = []string{"hcloud", "configure", config.InitOperation, "--help"}
     doConfigureCmd(cmd)
 
     cmd = []string{"hcloud", "configure", "set", "--help"}
@@ -656,7 +656,7 @@ func TestTransformParam(t *testing.T) {
     assert.Nil(t, err)
     expectParam := "--" + key + "=" + value
     assert.Equal(t, expectParam, objParam)
-    assert.Equal(t, OPTION, paramPosition)
+    assert.Equal(t, option, paramPosition)
 }
 
 func TestCreateAndSetAnonymousProfile(t *testing.T) {
@@ -670,7 +670,7 @@ func TestCreateAndSetAnonymousProfile(t *testing.T) {
     assert.NotNil(t, err)
 
     expectProfile := &config.Profile{
-        AuthMode:        meta.AKSK,
+        AuthMode:        meta.AkSk,
         OutputFormat:    "raw",
         AccessKeyId:     "x",
         SecretAccessKey: "xxx",
@@ -851,15 +851,15 @@ func TestSetApiDefinitionOutputWhenTable(t *testing.T) {
     column1 := util.Column{
         Name:    "NO.",
         ColPath: "@index",
-        Align:   util.ALIGN_CENTRE,
+        Align:   util.AlignCentre,
     }
     column2 := util.Column{
         Name:  "Name",
-        Align: util.ALIGN_CENTRE,
+        Align: util.AlignCentre,
     }
     column3 := util.Column{
         Name:  "CreationDate",
-        Align: util.ALIGN_CENTRE,
+        Align: util.AlignCentre,
     }
     columns := []util.Column{}
     columns = append(append(append(columns, column1), column2), column3)
@@ -907,7 +907,7 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
     }
     contain, value := apiContainParamIgnoreCase(api, operations.ApiList)
     assert.True(t, contain)
-    assert.Equal(t, api, strings.Split(value, REF_SEPARATOR)[0])
+    assert.Equal(t, api, strings.Split(value, refSeparator)[0])
 }
 func TestRemoveSystemParam(t *testing.T) {
     serviceCmd := []string{
@@ -923,9 +923,9 @@ func TestRemoveSystemParam(t *testing.T) {
         "CreateServers",
     }
 
-    newServiceCmd := removeSystemParam(serviceCmd)
+    serviceCmd = removeSystemParam(serviceCmd)
 
-    assert.Equal(t, expectServiceCmd, newServiceCmd)
+    assert.Equal(t, expectServiceCmd, serviceCmd)
 
     serviceCmd = []string{
         "hcloud",
@@ -940,9 +940,9 @@ func TestRemoveSystemParam(t *testing.T) {
         "set",
     }
 
-    newServiceCmd = removeSystemParam(serviceCmd)
+    serviceCmd = removeSystemParam(serviceCmd)
 
-    assert.Equal(t, expectServiceCmd, newServiceCmd)
+    assert.Equal(t, expectServiceCmd, serviceCmd)
 }
 
 func TestGetProductTemplate(t *testing.T) {
@@ -1035,7 +1035,7 @@ func TestCheckNotBodyParam(t *testing.T) {
     innerParam = meta.InnerParam{
         Position:  "query",
         ParamType: "string",
-        Pattern:   config.ACCESS_KEY_REGEXP,
+        Pattern:   config.AccessKeyRegexp,
     }
     ok = checkNotBodyParam("123", innerParam)
     assert.True(t, !ok)
@@ -1084,54 +1084,44 @@ func TestCheckNotBodyParam(t *testing.T) {
     ok = checkNotBodyParam("1", innerParam)
     assert.True(t, ok)
 }
-
-func TestSendHelpReportInfo(t *testing.T) {
-    InnerRequestFlag = true
-    meta.SetDefaultPath()
-
-    paramMap := map[string]string{
-        "access-key": "TESTACCESSKEYIDXXX01",
-        "secret-key": "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
-        "profile":    "test01",
+func TestTransArrayQueryParam(t *testing.T) {
+    innerParam := meta.InnerParam{
+        Alias:     "a.b.[N]",
+        Position:  "query",
+        ParamType: "array<string>",
+        MinItems:   0,
+        MaxItems:   3,
     }
-
-    // 创建一个含有default profile的configuration
-
-    if err := config.ModifyConfiguration(paramMap, config.SET); err == nil {
-        paramMap = map[string]string{
-            "access-key": "TESTACCESSKEYIDXXX01",
-            "secret-key": "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
-            "profile":    "test02",
-        }
-        if err := config.ModifyConfiguration(paramMap, config.SET); err == nil {
-            params := []string{
-                "hcloud",
-                "ecs",
-                "ListServersDetails",
-                "--page=2",
-                "--profile=test01",
-            }
-
-            SendHelpReportInfo(params)
-
-            assert.Equal(t, "test01", config.CurrentProfile.ProfileName)
-
-            params = []string{
-                "hcloud",
-                "ecs",
-                "ListServersDetails",
-                "--page=2",
-            }
-
-            SendHelpReportInfo(params)
-
-            assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
-
-            cipherPath := meta.GetRootPath() + "cipher.json"
-            configPath := meta.GetRootPath() + "config.json"
-            rootPath := meta.GetRootPath() + "root"
-            util.RemovePath(cipherPath, configPath, rootPath)
-        }
+    paramKey, err := transArrayQueryParam("a.b.2", "Java", &innerParam)
+    assert.Nil(t, err)
+    assert.Equal(t, "a.b", paramKey)
+    paramKey, err = transArrayQueryParam("a.b.4", "Java", &innerParam)
+    assert.NotNil(t, err)
+    assert.Equal(t, "a.b.4", paramKey)
+    innerParam = meta.InnerParam{
+        Alias:     "a.b.[N]",
+        Position:  "query",
+        ParamType: "array<number>",
+        MinItems:   0,
+        MaxItems:   3,
     }
-
+    paramKey, err = transArrayQueryParam("a.b.2", "10.9", &innerParam)
+    assert.Nil(t, err)
+    assert.Equal(t, "a.b", paramKey)
+    paramKey, err = transArrayQueryParam("a.b.4", "10.9", &innerParam)
+    assert.NotNil(t, err)
+    assert.Equal(t, "a.b.4", paramKey)
+    innerParam = meta.InnerParam{
+        Alias:     "a.[N]",
+        Position:  "query",
+        ParamType: "array<integer>",
+        MinItems:   0,
+        MaxItems:   3,
+    }
+    paramKey, err = transArrayQueryParam("a.2", "100", &innerParam)
+    assert.Nil(t, err)
+    assert.Equal(t, "a", paramKey)
+    paramKey, err = transArrayQueryParam("a.4", "100", &innerParam)
+    assert.NotNil(t, err)
+    assert.Equal(t, "a.4", paramKey)
 }

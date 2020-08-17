@@ -17,6 +17,10 @@ import (
     "time"
 )
 
+const (
+    xDomainId = "X-Domain-Id"
+)
+
 type Context struct {
     command      *Command
     inputParams  []string // 参数列表字符串
@@ -56,17 +60,17 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
         }
 
         switch paramPosition {
-        case BODY:
+        case body:
             ctx.bodyParams = append(ctx.bodyParams, item)
-        case OPTION:
+        case option:
             ctx.options = append(ctx.options, item)
-        case PATH:
+        case path:
             ctx.pathParams = append(ctx.pathParams, item)
-        case QUERY:
+        case query:
             ctx.queryParams = append(ctx.queryParams, item)
-        case HEADER:
+        case header:
             ctx.headerParams = append(ctx.headerParams, item)
-        case FORM_DATA:
+        case formData:
             ctx.formData = append(ctx.formData, item)
         default:
             return fmt.Errorf(util.GetMessage2(util.MSG_PARAM_INVALID_POSITION_ERROR, config.Language, item, string(paramPosition)))
@@ -116,15 +120,15 @@ func (ctx *Context) getAnonymousAKSK() (string, string, string) {
     for index := 0; index < len(ctx.authParams); index++ {
         authParam := ctx.authParams[index]
         paramKey, paramValue := getParamDetail(authParam)
-        if strings.EqualFold(config.ACCESS_KEY, paramKey) {
+        if strings.EqualFold(config.AccessKey, paramKey) {
             accessKey = paramValue
             continue
         }
-        if config.IsGlobalService && strings.EqualFold(config.DOMAIN_ID, paramKey) {
+        if config.IsGlobalService && strings.EqualFold(config.DomainId, paramKey) {
             domainId = paramValue
             continue
         }
-        if strings.EqualFold(config.SECRET_KEY, paramKey) {
+        if strings.EqualFold(config.SecretKey, paramKey) {
             secretKey = paramValue
             continue
         }
@@ -135,7 +139,7 @@ func (ctx *Context) getAnonymousAKSK() (string, string, string) {
 
 func (ctx *Context) getRegion() (string, error) {
 
-    region := getValueFromOptions(config.REGION, ctx.options)
+    region := getValueFromOptions(config.Region, ctx.options)
 
     // only support global endpoint
     if !strings.EqualFold(meta.EnvType, "beta") && isNormalGlobalService(ctx.command.service) {
@@ -150,7 +154,7 @@ func (ctx *Context) getRegion() (string, error) {
             if !strings.EqualFold(meta.EnvType, "beta") && isSpecialGlobalService(ctx.command.service) {
                 region = meta.GlobalRegion
             } else {
-                return "", fmt.Errorf(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP, config.Language))
+                return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP, config.Language))
             }
         }
     }
@@ -164,7 +168,7 @@ func (ctx *Context) setProfile() error {
     var err error
 
     // AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used
-    if ctx.useAnonymousProfile(AkskAuthentication) {
+    if ctx.useAnonymousProfile(AkSkAuthentication) {
         err = createAndSetAnonymousProfile(ctx)
     } else if ctx.useAnonymousProfile(UserAuthentication) {
         err = createAndSetUserProfile(ctx)
@@ -176,16 +180,16 @@ func (ctx *Context) setProfile() error {
 }
 
 func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
-    if strings.EqualFold(OBS_SERVER, ctx.command.service) {
+    if strings.EqualFold(obsServer, ctx.command.service) {
         bucket := getItemValueByName(ctx.headerParams, "Host")
         if len(bucket) > 0 {
-            strArr := strings.Split(bucket, ".")
+            strArr := strings.Split(bucket, config.Separator)
             // self defined host
             if util.IsSelfDefHost(bucket) {
                 cliRequest.Host = strArr[0]
                 return nil
             }
-            cliRequest.Host = strArr[0] + "." + cliRequest.Host
+            cliRequest.Host = strArr[0] + config.Separator + cliRequest.Host
         }
     }
 
@@ -215,11 +219,11 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     for index := 0; index < len(ctx.pathParams); index++ {
         param := ctx.pathParams[index]
         paramKey, paramValue := getParamDetail(param)
-        if strings.EqualFold(ctx.command.service, OBS_SERVER) {
+        if strings.EqualFold(ctx.command.service, obsServer) {
             paramValue = filepath.Base(paramValue)
         }
         templateCtx[paramKey] = paramValue
-        if strings.EqualFold(paramKey, PROJECT_ID) {
+        if strings.EqualFold(paramKey, userProjectId) {
             project = paramValue
         }
     }
@@ -228,15 +232,15 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     project = ctx.buildJsonInputPath(project, templateCtx)
 
     // find profile
-    if strings.Contains(cliRequest.Path, "{{project_id}}") && (len(templateCtx[PROJECT_ID]) == 0) {
-        project = getValueFromOptions(config.PROJECT_ID, ctx.options)
+    if strings.Contains(cliRequest.Path, "{{project_id}}") && (len(templateCtx[userProjectId]) == 0) {
+        project = getValueFromOptions(config.SystemProjectId, ctx.options)
         if len(project) != 0 {
-            templateCtx[PROJECT_ID] = project
+            templateCtx[userProjectId] = project
         } else {
             project = ctx.profile.ProjectId
-            templateCtx[PROJECT_ID] = project
+            templateCtx[userProjectId] = project
             if len(project) == 0 {
-                return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, PROJECT_ID))
+                return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, userProjectId))
             }
         }
     }
@@ -255,9 +259,9 @@ func (ctx *Context) buildJsonInputPath(project string, templateCtx map[string]st
     if project == config.NullString && ctx.jsonInput != nil {
         if projectPath, ok := ctx.jsonInput["path"].(map[string]interface{}); ok {
             for paramKey, paramValue := range projectPath {
-                if projectStr, ok := paramValue.(string); ok && (strings.EqualFold(paramKey, PROJECT_ID) || strings.EqualFold(paramKey, config.PROJECT_ID)) {
-                    projectPath[PROJECT_ID] = projectStr
-                    templateCtx[PROJECT_ID] = projectStr
+                if projectStr, ok := paramValue.(string); ok && (strings.EqualFold(paramKey, userProjectId) || strings.EqualFold(paramKey, config.SystemProjectId)) {
+                    projectPath[userProjectId] = projectStr
+                    templateCtx[userProjectId] = projectStr
                     return projectStr
                 }
             }
@@ -395,7 +399,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
             return err
         }
 
-        if string(FILE) != innerParam.ParamType {
+        if string(fileType) != innerParam.ParamType {
             err = mpWriter.WriteField(paramKey, paramValue)
             if err != nil {
                 return err
@@ -452,12 +456,12 @@ func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
 func (ctx *Context) getAuthMode() meta.AuthMode {
 
     // obs is special, only support ak/sk mode
-    if strings.EqualFold(OBS_SERVER, ctx.command.service) {
-        return meta.OBS_AKSK
+    if strings.EqualFold(obsServer, ctx.command.service) {
+        return meta.ObAkSk
     }
 
     // input first
-    optionValue := getValueFromOptions(config.MODE, ctx.options)
+    optionValue := getValueFromOptions(config.Mode, ctx.options)
     if len(optionValue) != 0 {
         return meta.AuthMode(optionValue)
     }
@@ -494,7 +498,7 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
 
     ctx.getRequestHeader(cliRequest)
 
-    cliRequest.Scheme = TAG_HTTPS
+    cliRequest.Scheme = tagHttps
     authMode := ctx.getAuthMode()
     cliRequest.AuthMode = authMode
 
@@ -504,18 +508,18 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
 
 func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest, authMode meta.AuthMode, globalService bool) error {
     // 全局服务的AK/SK模式时，请求头添加 "X-Domain-Id"
-    if globalService && authMode == meta.AKSK {
+    if globalService && authMode == meta.AkSk {
         if len(ctx.authParams) > 0 {
             for _, value := range ctx.authParams {
                 paramKey, paramValue := getParamDetail(value)
-                if strings.EqualFold(config.DOMAIN_ID, paramKey) {
-                    cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+config.X_DOMAIN_ID+equalSign+paramValue)
+                if strings.EqualFold(config.DomainId, paramKey) {
+                    cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+xDomainId+equalSign+paramValue)
                     return nil
                 }
             }
         }
         if ctx.profile.DomainId != config.NullString {
-            cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+config.X_DOMAIN_ID+equalSign+ctx.profile.DomainId)
+            cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+xDomainId+equalSign+ctx.profile.DomainId)
             return nil
         }
         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR, config.Language))
@@ -535,12 +539,12 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
 }
 
 func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegionList, error) {
-    split := strings.Split(operation, REF_SEPARATOR)
+    split := strings.Split(operation, refSeparator)
     apiVersion := config.NullString
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
         // 将版本信息赋值给版本的全局变量
-        apiVersion = strings.ReplaceAll(split[1], COLON, AITE)
+        apiVersion = strings.ReplaceAll(split[1], config.Colon, atSign)
     }
 
     suffix := getTemplateSuffix("regionlist", apiVersion)

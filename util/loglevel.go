@@ -157,7 +157,7 @@ func RecordCommand(commandStr []string, result string) (err error) {
     }
     str += spaceStr + spaceStr + spaceStr + spaceStr
     str += result
-    str += "\n"
+    str += NewlineSeparator
 
     _, err = fd.Write([]byte(str))
     if err != nil {

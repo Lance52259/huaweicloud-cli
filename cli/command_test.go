@@ -62,3 +62,37 @@ func TestPrintServiceOperations(t *testing.T) {
     err = printServiceOperations(services[0])
     assert.Nil(t, err)
 }
+
+func TestGetParamMessage(t *testing.T) {
+    operationList := &meta.OperationList{
+        IsMultiple: true,
+    }
+
+    apis := map[string][]string{
+        "get":    {"v1", "v2"},
+        "delete": {"v2", "v1"},
+        "post":   {"v1"},
+    }
+    operationList.ApiList = apis
+
+    result := getParamMessage(operationList)
+
+    expected := []string{
+        "delete/v1",
+        "delete/v2",
+        "get/v1",
+        "get/v2",
+        "post",
+    }
+    assert.Equal(t, expected, result)
+
+    operationList.IsMultiple = false
+    result = getParamMessage(operationList)
+    expected = []string{
+        "delete",
+        "get",
+        "post",
+    }
+    assert.Equal(t, expected, result)
+
+}

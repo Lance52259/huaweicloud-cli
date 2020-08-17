@@ -11,7 +11,7 @@ func TestProfile_IsValid(t *testing.T) {
 
     p := &Profile{
         ProfileName:     "test",
-        AuthMode:        meta.AKSK,
+        AuthMode:        meta.AkSk,
         AccessKeyId:     "AccessKeyId",
         SecretAccessKey: "SecretAccessKey",
         Region:          "cn-north-1",
@@ -42,7 +42,7 @@ func TestProfile_IsValid(t *testing.T) {
 
     p = &Profile{
         ProfileName:     "test",
-        AuthMode:        meta.AKSK,
+        AuthMode:        meta.AkSk,
         AccessKeyId:     "",
         SecretAccessKey: "SecretAccessKey",
         Region:          "cn-north-1",
@@ -53,7 +53,7 @@ func TestProfile_IsValid(t *testing.T) {
 
     p = &Profile{
         ProfileName:     "test",
-        AuthMode:        meta.AKSK,
+        AuthMode:        meta.AkSk,
         AccessKeyId:     "AccessKeyId",
         SecretAccessKey: "",
         Region:          "cn-north-1",
@@ -64,7 +64,7 @@ func TestProfile_IsValid(t *testing.T) {
 
     p = &Profile{
         ProfileName:     "test",
-        AuthMode:        meta.AKSK,
+        AuthMode:        meta.AkSk,
         AccessKeyId:     "AccessKeyId",
         SecretAccessKey: "SecretAccessKey",
         Region:          "",
@@ -118,7 +118,7 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
 func TestProfile_IsAKSKValid(t *testing.T) {
     p := &Profile{
         ProfileName:     "test",
-        AuthMode:        meta.AKSK,
+        AuthMode:        meta.AkSk,
         AccessKeyId:     "AccessKeyId",
         SecretAccessKey: "SecretAccessKey",
         Region:          "cn-north-1",
@@ -129,7 +129,7 @@ func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
     meta.SetDefaultPath()
     paramMap := map[string]string{
         "profile":    "test",
-        "mode":       string(meta.AKSK),
+        "mode":       string(meta.AkSk),
         "access-key": "TESTACCESSKEYIDNUM01",
         "secret-key": "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
         "region":     "cn-north-1",
@@ -150,7 +150,7 @@ func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
     meta.SetDefaultPath()
     paramMap := map[string]string{
         "profile":    "test",
-        "mode":       string(meta.AKSK),
+        "mode":       string(meta.AkSk),
         "access-key": "TESTACCESSKEYIDNUM01",
         "secret-key": "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
         "region":     "cn-north-1",
@@ -171,7 +171,7 @@ func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
     meta.SetDefaultPath()
     paramMap := map[string]string{
         "profile":    "test",
-        "mode":       string(meta.AKSK),
+        "mode":       string(meta.AkSk),
         "access-key": "TESTACCESSKEYIDNUM01",
         "secret-key": "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
         "region":     "cn-north-1",
@@ -195,7 +195,7 @@ func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
     meta.SetDefaultPath()
     paramMap := map[string]string{
         "profile":    "test",
-        "mode":       string(meta.AKSK),
+        "mode":       string(meta.AkSk),
         "access-key": "TESTACCESSKEYIDNUM01",
         "secret-key": "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
         "region":     "cn-north-1",
@@ -256,7 +256,7 @@ func TestProfile_SetEncryptToken(t *testing.T) {
 func TestCreateProfile(t *testing.T) {
     profile := CreateProfile("default")
     assert.Equal(t, "default", profile.ProfileName)
-    assert.Equal(t, meta.AKSK, profile.AuthMode)
+    assert.Equal(t, meta.AkSk, profile.AuthMode)
 }
 
 func TestSetExpiredTime(t *testing.T) {
