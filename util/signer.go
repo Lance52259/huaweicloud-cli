@@ -5,7 +5,7 @@ import (
     "crypto/sha1"
     "encoding/base64"
     "fmt"
-    "github.com/huaweicloud/huaweicloud-sdk-go/auth/aksk"
+    "github.com/huaweicloud/huaweicloud-sdk-go-v3/core/auth/signer"
     "net/http"
     "net/url"
     "sort"
@@ -36,13 +36,10 @@ func GetCredentialAKSK(request *http.Request, AccessKey string, SecretKey string
         return fmt.Errorf("invalid AK/SK, check your profile")
     }
 
-    signOption := aksk.SignOptions{
-        AccessKey: AccessKey,
-        SecretKey: SecretKey,
+    _, err := signer.Sign(request, AccessKey, SecretKey)
+    if err != nil {
+        return err
     }
-
-    aksk.Sign(request, signOption)
-
     return nil
 }
 
@@ -63,7 +60,7 @@ func HmacSha1(key, value []byte) []byte {
 func getBucketName(host string) (bucketName string) {
 
     // https://XXX
-    hostSlice := strings.Split(host[8:], ".")
+    hostSlice := strings.Split(host[8:], Separator)
     if hostSlice[0] != "obs" {
         bucketName = hostSlice[0]
     }
@@ -181,12 +178,12 @@ func getCanonicalizeHeader(header map[string][]string) string {
         CanonicalizeHeader = append(CanonicalizeHeader, value)
     }
 
-    return strings.Join(CanonicalizeHeader, "\n")
+    return strings.Join(CanonicalizeHeader, NewlineSeparator)
 }
 
 func getStringToSign(method, canonicalizeHeader, canonicalizeUrl string) string {
 
-    return strings.Join([]string{method, "\n", canonicalizeHeader, "\n", canonicalizeUrl}, "")
+    return strings.Join([]string{method, NewlineSeparator, canonicalizeHeader, NewlineSeparator, canonicalizeUrl}, "")
 }
 
 func doSignature(secretKey, method, canonicalizeHeader, canonicalizedUrl string) string {

@@ -374,51 +374,51 @@ func TestSetSingleLevelParamValue(t *testing.T) {
 func TestGetParamtersV2(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
-    resultMap[TAG_PATHS] = pathMap
+    resultMap[tagPaths] = pathMap
     resultMap["version"] = "2.0.1"
     pathValue := make(map[string]interface{})
     pathMap["/v2.1/{project_id}/servers/{server_id}/action"] = pathValue
 
     comParamArr := make([]interface{}, 2)
-    pathValue[TAG_PARAMETERS] = comParamArr
+    pathValue[tagParameters] = comParamArr
     paramMap := make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "项目ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "项目ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "project_id"
-    paramMap[TAG_REQUIRED] = true
-    paramMap[TAG_TYPE] = "string"
+    paramMap[tagRequired] = true
+    paramMap[tagType] = "string"
     comParamArr[0] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "弹性云服务器ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "弹性云服务器ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "server_id"
-    paramMap[TAG_REQUIRED] = true
-    paramMap[TAG_TYPE] = "string"
+    paramMap[tagRequired] = true
+    paramMap[tagType] = "string"
     comParamArr[1] = paramMap
 
     methodValue := make(map[string]interface{})
     pathValue["POST"] = methodValue
 
     paramArr := make([]interface{}, 2)
-    methodValue[TAG_PARAMETERS] = paramArr
+    methodValue[tagParameters] = paramArr
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "用户Token"
-    paramMap[TAG_IN] = "header"
+    paramMap[tagDescription] = "用户Token"
+    paramMap[tagIn] = "header"
     paramMap["name"] = "X-Auth-Token"
-    paramMap[TAG_REQUIRED] = true
-    paramMap[TAG_TYPE] = "string"
+    paramMap[tagRequired] = true
+    paramMap[tagType] = "string"
     paramArr[0] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "This is a auto create Body Object"
-    paramMap[TAG_IN] = "body"
+    paramMap[tagDescription] = "This is a auto create Body Object"
+    paramMap[tagIn] = "body"
     paramMap["name"] = "NovaAddSecurityGroupReq"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap := make(map[string]interface{})
-    schemaMap[TAG_REF] = "#/definitions/NovaAddSecurityGroupReq"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagRef] = "#/definitions/NovaAddSecurityGroupReq"
+    paramMap[tagSchema] = schemaMap
     paramArr[1] = paramMap
 
     definitionsMap := make(map[string]interface{})
@@ -426,11 +426,11 @@ func TestGetParamtersV2(t *testing.T) {
     NovaAddSecurityGroupReq := make(map[string]interface{})
     definitionsMap["NovaAddSecurityGroupReq"] = NovaAddSecurityGroupReq
     propertiesMap := make(map[string]interface{})
-    NovaAddSecurityGroupReq[TAG_PROPERTIES] = propertiesMap
+    NovaAddSecurityGroupReq[tagProperties] = propertiesMap
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "安全组名称"
+    paramMap[tagDescription] = "安全组名称"
     paramMap["name"] = "project_id"
-    paramMap[TAG_TYPE] = "string"
+    paramMap[tagType] = "string"
     propertiesMap["name"] = paramMap
 
     jsonByte, _ := json.Marshal(resultMap)
@@ -448,27 +448,27 @@ func TestGetParamtersV2(t *testing.T) {
 func TestGetParamtersNoParaV2(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
-    resultMap[TAG_PATHS] = pathMap
+    resultMap[tagPaths] = pathMap
     resultMap["version"] = "2.0.1"
     pathValue := make(map[string]interface{})
     pathMap["/v2.1/{project_id}/servers/{server_id}/action"] = pathValue
 
     comParamArr := make([]interface{}, 2)
-    pathValue[TAG_PARAMETERS] = comParamArr
+    pathValue[tagParameters] = comParamArr
     paramMap := make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "项目ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "项目ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "project_id"
-    paramMap[TAG_REQUIRED] = true
-    paramMap[TAG_TYPE] = "string"
+    paramMap[tagRequired] = true
+    paramMap[tagType] = "string"
     comParamArr[0] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "弹性云服务器ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "弹性云服务器ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "server_id"
-    paramMap[TAG_REQUIRED] = true
-    paramMap[TAG_TYPE] = "string"
+    paramMap[tagRequired] = true
+    paramMap[tagType] = "string"
     comParamArr[1] = paramMap
 
     methodValue := make(map[string]interface{})
@@ -489,60 +489,60 @@ func TestGetParamtersNoParaV2(t *testing.T) {
 func TestGetParamtersDuplicateV2(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
-    resultMap[TAG_PATHS] = pathMap
+    resultMap[tagPaths] = pathMap
     resultMap["version"] = "2.0.1"
     pathValue := make(map[string]interface{})
     pathMap["/v2.1/{project_id}/servers/{server_id}/action"] = pathValue
 
     comParamArr := make([]interface{}, 3)
-    pathValue[TAG_PARAMETERS] = comParamArr
+    pathValue[tagParameters] = comParamArr
     paramMap := make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "项目ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "项目ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "project_id"
-    paramMap[TAG_REQUIRED] = true
-    paramMap[TAG_TYPE] = "string"
+    paramMap[tagRequired] = true
+    paramMap[tagType] = "string"
     comParamArr[0] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "弹性云服务器ID"
-    paramMap[TAG_IN] = "path"
+    paramMap[tagDescription] = "弹性云服务器ID"
+    paramMap[tagIn] = "path"
     paramMap["name"] = "server_id"
-    paramMap[TAG_REQUIRED] = true
-    paramMap[TAG_TYPE] = "string"
+    paramMap[tagRequired] = true
+    paramMap[tagType] = "string"
     comParamArr[1] = paramMap
 
     //重复参数
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "用户Token"
-    paramMap[TAG_IN] = "header"
+    paramMap[tagDescription] = "用户Token"
+    paramMap[tagIn] = "header"
     paramMap["name"] = "X-Auth-Token"
-    paramMap[TAG_REQUIRED] = true
-    paramMap[TAG_TYPE] = "string"
+    paramMap[tagRequired] = true
+    paramMap[tagType] = "string"
     comParamArr[2] = paramMap
 
     methodValue := make(map[string]interface{})
     pathValue["POST"] = methodValue
 
     paramArr := make([]interface{}, 2)
-    methodValue[TAG_PARAMETERS] = paramArr
+    methodValue[tagParameters] = paramArr
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "用户Token"
-    paramMap[TAG_IN] = "header"
+    paramMap[tagDescription] = "用户Token"
+    paramMap[tagIn] = "header"
     paramMap["name"] = "X-Auth-Token"
-    paramMap[TAG_REQUIRED] = true
-    paramMap[TAG_TYPE] = "string"
+    paramMap[tagRequired] = true
+    paramMap[tagType] = "string"
     paramArr[0] = paramMap
 
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "This is a auto create Body Object"
-    paramMap[TAG_IN] = "body"
+    paramMap[tagDescription] = "This is a auto create Body Object"
+    paramMap[tagIn] = "body"
     paramMap["name"] = "NovaAddSecurityGroupReq"
-    paramMap[TAG_REQUIRED] = true
+    paramMap[tagRequired] = true
     schemaMap := make(map[string]interface{})
-    schemaMap[TAG_REF] = "#/definitions/NovaAddSecurityGroupReq"
-    paramMap[TAG_SCHEMA] = schemaMap
+    schemaMap[tagRef] = "#/definitions/NovaAddSecurityGroupReq"
+    paramMap[tagSchema] = schemaMap
     paramArr[1] = paramMap
 
     definitionsMap := make(map[string]interface{})
@@ -550,11 +550,11 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
     NovaAddSecurityGroupReq := make(map[string]interface{})
     definitionsMap["NovaAddSecurityGroupReq"] = NovaAddSecurityGroupReq
     propertiesMap := make(map[string]interface{})
-    NovaAddSecurityGroupReq[TAG_PROPERTIES] = propertiesMap
+    NovaAddSecurityGroupReq[tagProperties] = propertiesMap
     paramMap = make(map[string]interface{})
-    paramMap[TAG_DESCRIPTION] = "安全组名称"
+    paramMap[tagDescription] = "安全组名称"
     paramMap["name"] = "project_id"
-    paramMap[TAG_TYPE] = "string"
+    paramMap[tagType] = "string"
     propertiesMap["name"] = paramMap
 
     jsonByte, _ := json.Marshal(resultMap)
@@ -708,7 +708,7 @@ func TestSetParamDefault(t *testing.T) {
 
 func TestIsStringValueValid(t *testing.T) {
     tmpParam := meta.InnerParam{
-        ParamType: string(STRING),
+        ParamType: string(stringType),
         EnumValue: []interface{}{"testKey", "testValue", "test"},
         MaxLength: 10,}
     valid := IsStringValueValid(&tmpParam, "testKey")
@@ -727,12 +727,12 @@ func TestIsStringValueValid(t *testing.T) {
 
 func TestIsIntegerValueValid(t *testing.T) {
     tmpParam := meta.InnerParam{
-        ParamType: string(INTEGER),}
+        ParamType: string(integerType),}
     valid, value := IsIntegerValueValid(&tmpParam, "22")
     assert.True(t, valid)
     assert.Equal(t, 22, value)
     tmpParam = meta.InnerParam{
-        ParamType: string(INTEGER),
+        ParamType: string(integerType),
         Minimum:   10,
         Maximum:   30,}
     valid, value = IsIntegerValueValid(&tmpParam, "22")
@@ -745,12 +745,12 @@ func TestIsIntegerValueValid(t *testing.T) {
 
 func TestIsFloatValueValid(t *testing.T) {
     tmpParam := meta.InnerParam{
-        ParamType: string(NUMBER),}
+        ParamType: string(numberType),}
     valid, value := IsFloatValueValid(&tmpParam, "22.2")
     assert.True(t, valid)
     assert.Equal(t, 22.2, value)
     tmpParam = meta.InnerParam{
-        ParamType: string(FLOAT),
+        ParamType: string(floatType),
         Minimum:   10.0,
         Maximum:   30.0,}
     valid, value = IsFloatValueValid(&tmpParam, "22.2")

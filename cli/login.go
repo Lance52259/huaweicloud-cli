@@ -10,17 +10,18 @@ import (
 )
 
 const (
-    SCOPE_DOMAIN = "scope_domain"
-    USERNAME     = "username"
-    PASSWORD     = "password"
-    TOKEN        = "token"
-    DOMAIN_NAME  = "domain"
+    scopeDomain              = "scope_domain"
+    TOKEN                    = "token"
+    paramAuthIdentityMethods = "--auth.identity.methods=token"
+    paramAuthTokenEqual      = "--auth.identity.token.id="
+    paramRegionEqual         = "--region="
+    xSubjectToken            = "X-Subject-Token"
 )
 
 func isContainProject(command []string) ([]string, bool, string) {
     inputSlice := command[:]
     projectIdParamValue := config.NullString
-    project := config.ParamPrefix + config.PROJECT_ID + equalSign
+    project := config.ParamPrefix + config.SystemProjectId + equalSign
     for index := 0; index < len(inputSlice); index++ {
         param := inputSlice[index]
         if strings.Contains(param, project) {
@@ -28,7 +29,7 @@ func isContainProject(command []string) ([]string, bool, string) {
             return command, true, projectIdValue
         }
         // 如果存在 --project_id参数
-        if strings.Contains(param, config.ParamPrefix+PROJECT_ID+equalSign) {
+        if strings.Contains(param, config.ParamPrefix+userProjectId+equalSign) {
             _, projectIdParamValue = getParamDetail(param)
         }
     }
@@ -46,24 +47,24 @@ func getParamByFormat(key string, value string) string {
 
 func buildUserAuthMap(paramMap map[string]string) {
 
-    paramMap[USERNAME] = "auth.identity.password.user.name"
-    paramMap[PASSWORD] = "auth.identity.password.user.password"
-    paramMap[DOMAIN_NAME] = "auth.identity.password.user.domain.name"
-    paramMap[SCOPE_DOMAIN] = "auth.scope.domain.name"
-    paramMap[config.REGION] = config.REGION
-    paramMap[config.PROJECT_ID] = "auth.scope.project.id"
+    paramMap[config.UserName] = "auth.identity.password.user.name"
+    paramMap[config.Password] = "auth.identity.password.user.password"
+    paramMap[config.Domain] = "auth.identity.password.user.domain.name"
+    paramMap[scopeDomain] = "auth.scope.domain.name"
+    paramMap[config.Region] = config.Region
+    paramMap[config.SystemProjectId] = "auth.scope.project.id"
 }
 
 func buildExchangeTokenMap(paramMap map[string]string) {
-    paramMap[config.X_AUTH_TOKEN] = "auth.identity.token.id"
-    paramMap[config.DOMAIN_ID] = "auth.scope.domain.id"
-    paramMap[config.REGION] = "auth.scope.project.name"
-    paramMap[config.PROJECT_ID] = "auth.scope.project.id"
+    paramMap[config.XAuthToken] = "auth.identity.token.id"
+    paramMap[config.DomainId] = "auth.scope.domain.id"
+    paramMap[config.Region] = "auth.scope.project.name"
+    paramMap[config.SystemProjectId] = "auth.scope.project.id"
 }
 
 func isDomainToken(isProject bool, key string, paramMap map[string]string) bool {
 
-    return !isProject && key == DOMAIN_NAME && !config.IsKeyEmpty(paramMap, SCOPE_DOMAIN)
+    return !isProject && key == config.Domain && !config.IsKeyEmpty(paramMap, scopeDomain)
 }
 
 func replaceParam(inputSlice []string, paramSlice []string) ([]string, error) {
@@ -77,18 +78,18 @@ func replaceParam(inputSlice []string, paramSlice []string) ([]string, error) {
         inputSlice, isProject, _ = isContainProject(inputSlice)
     }
 
-    userAuthParam := append(UserAuthentication, config.REGION)
-    userAuthParam = append(userAuthParam, config.PROJECT_ID)
+    userAuthParam := append(UserAuthentication, config.Region)
+    userAuthParam = append(userAuthParam, config.SystemProjectId)
     for index := 0; index < len(inputSlice); index++ {
         key, value := getParamDetail(inputSlice[index])
 
-        if !util.IsContainParam(key, userAuthParam) || (config.IsGlobalService && strings.EqualFold(key, config.PROJECT_ID)) {
+        if !util.IsContainParam(key, userAuthParam) || (config.IsGlobalService && strings.EqualFold(key, config.SystemProjectId)) {
             continue
         }
 
         paramSlice = append(paramSlice, getParamByFormat(paramMap[key], value))
         if isDomainToken(isProject, key, paramMap) {
-            paramSlice = append(paramSlice, getParamByFormat(paramMap[SCOPE_DOMAIN], value))
+            paramSlice = append(paramSlice, getParamByFormat(paramMap[scopeDomain], value))
         }
     }
 
@@ -98,11 +99,11 @@ func replaceParam(inputSlice []string, paramSlice []string) ([]string, error) {
 func replaceExchangeTokenParam(globalService, hasProjectParam bool, profile config.Profile) ([]string, error) {
     var paramSlice []string
     if len(profile.Region) > 0 {
-        paramSlice = append(paramSlice, config.PARAM_REGION_EQUAL+profile.Region)
+        paramSlice = append(paramSlice, paramRegionEqual+profile.Region)
     }
-    paramSlice = append(paramSlice, config.PARAM_AUTH_IDENTITY_METHODS)
+    paramSlice = append(paramSlice, paramAuthIdentityMethods)
     // 添加token信息
-    paramSlice = append(paramSlice, config.PARAM_XAUTH_TOKEN_EQUAL+profile.XAuthToken)
+    paramSlice = append(paramSlice, paramAuthTokenEqual+profile.XAuthToken)
     if globalService {
         return paramSlice, nil
     }
@@ -111,16 +112,16 @@ func replaceExchangeTokenParam(globalService, hasProjectParam bool, profile conf
     buildExchangeTokenMap(paramMap)
     if hasProjectParam {
         if len(profile.ProjectId) > 0 {
-            paramSlice = append(paramSlice, getParamByFormat(paramMap[config.PROJECT_ID], profile.ProjectId))
+            paramSlice = append(paramSlice, getParamByFormat(paramMap[config.SystemProjectId], profile.ProjectId))
             return paramSlice, nil
         } else {
-            return paramSlice, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, PROJECT_ID))
+            return paramSlice, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, userProjectId))
         }
     }
     if len(profile.Region) > 0 {
-        paramSlice = append(paramSlice, getParamByFormat(paramMap[config.REGION], profile.Region))
+        paramSlice = append(paramSlice, getParamByFormat(paramMap[config.Region], profile.Region))
     } else {
-        return paramSlice, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.REGION))
+        return paramSlice, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.Region))
     }
     return paramSlice, nil
 }
@@ -128,7 +129,7 @@ func replaceExchangeTokenParam(globalService, hasProjectParam bool, profile conf
 func setAuthParamsByPosition(inputParams []string, ctx *Context) {
     for index := 0; index < len(inputParams); index++ {
         paramKey, _ := getParamDetail(inputParams[index])
-        if strings.EqualFold(paramKey, config.REGION) {
+        if strings.EqualFold(paramKey, config.Region) {
             ctx.options = append(ctx.options, inputParams[index])
         } else {
             ctx.bodyParams = append(ctx.bodyParams, inputParams[index])
@@ -140,7 +141,7 @@ func setAuthParamsByPosition(inputParams []string, ctx *Context) {
 func getUserAuthParam(input []string, ctx *Context) error {
     var paramSlice []string
     var err error
-    str := config.ParamPrefix + "auth.identity.methods" + equalSign + PASSWORD
+    str := config.ParamPrefix + "auth.identity.methods" + equalSign + config.Password
     paramSlice = append(paramSlice, str)
     paramSlice, err = replaceParam(input, paramSlice)
     if err != nil {
@@ -155,15 +156,15 @@ func getUserAuthParam(input []string, ctx *Context) error {
     if strings.EqualFold(meta.EnvType, "beta") {
         region = "cn-north-7"
     } else {
-        region = getValueFromOptions(config.REGION, ctx.inputParams)
+        region = getValueFromOptions(config.Region, ctx.inputParams)
         if len(region) == 0 {
-            return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.REGION))
+            return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.Region))
         }
     }
 
     var command Command
-    command.service = IAM_SERVER
-    flag, isMultiple, operation := isOperationValid(IAM_SERVER, GET_TOKEN_API_NAME)
+    command.service = iamServer
+    flag, isMultiple, operation := isOperationValid(iamServer, getTokenByPassword)
     if !flag {
         return fmt.Errorf("iam operation KeystoneCreateUserTokenByPassword is not found")
     }
@@ -191,15 +192,15 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
     if strings.EqualFold(meta.EnvType, "beta") {
         region = "cn-north-7"
     } else {
-        region = getValueFromOptions(config.REGION, ctx.inputParams)
+        region = getValueFromOptions(config.Region, ctx.inputParams)
         if len(region) == 0 {
-            return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.REGION))
+            return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.Region))
         }
     }
 
     var command Command
-    command.service = IAM_SERVER
-    flag, isMultiple, operation := isOperationValid(IAM_SERVER, EXCHANGE_TOKEN_API_NAME)
+    command.service = iamServer
+    flag, isMultiple, operation := isOperationValid(iamServer, exchangeToken)
     if !flag {
         return fmt.Errorf("iam operation KeystoneCreateScopedToken is not found")
     }
@@ -213,8 +214,8 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
 }
 
 func getToken(response *http.Response) (string, error) {
-    if isSuccess(response.StatusCode) && response.Header[config.X_SUBJECT_TOKEN] != nil {
-        return response.Header[config.X_SUBJECT_TOKEN][0], nil
+    if isSuccess(response.StatusCode) && response.Header[xSubjectToken] != nil {
+        return response.Header[xSubjectToken][0], nil
     }
 
     return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
@@ -238,8 +239,8 @@ func processUserAuth(ctx *Context) (string, error) {
         return config.NullString, err
     }
 
-    url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, "")
-    request, err := http.NewRequest(METHOD_POST, url, body)
+    url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, config.NullString)
+    request, err := http.NewRequest(postMethod, url, body)
     if err != nil {
         return config.NullString, err
     }
@@ -334,7 +335,7 @@ func exchangeCurrentToken(profile config.Profile, cliContext *Context) (config.P
         tmpProfile.ProjectId = projectId
     }
 
-    if regionValue := getItemValueByName(paramCmd, config.REGION); len(regionValue) > 0 {
+    if regionValue := getItemValueByName(paramCmd, config.Region); len(regionValue) > 0 {
         tmpProfile.Region = regionValue
     }
     var ctx = &Context{}

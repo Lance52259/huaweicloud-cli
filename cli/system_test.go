@@ -8,46 +8,46 @@ import (
 )
 
 func TestIsSingleSystemCommand(t *testing.T) {
-    isSingleSystemCmd := IsSingleSystemCommand("version")
-    assert.Equal(t, true, isSingleSystemCmd)
+    isSingleSystemCmd := IsSingleSystemCommand(versionOperate)
+    assert.True(t, isSingleSystemCmd)
 
-    isSingleSystemCmd = IsSingleSystemCommand("configure")
-    assert.Equal(t, false, isSingleSystemCmd)
+    isSingleSystemCmd = IsSingleSystemCommand(configureOperate)
+    assert.False(t, isSingleSystemCmd)
 
     isSingleSystemCmd = IsSingleSystemCommand("ecs")
-    assert.Equal(t, false, isSingleSystemCmd)
+    assert.False(t, isSingleSystemCmd)
 }
 
 func TestIsMultiLevelSystemCommand(t *testing.T) {
-    isMultilSystemCmd := IsMultiLevelSystemCommand("version")
-    assert.Equal(t, false, isMultilSystemCmd)
+    isMultiSystemCmd := IsMultiLevelSystemCommand(versionOperate)
+    assert.False(t, isMultiSystemCmd)
 
-    isMultilSystemCmd = IsMultiLevelSystemCommand("configure")
-    assert.Equal(t, true, isMultilSystemCmd)
+    isMultiSystemCmd = IsMultiLevelSystemCommand(configureOperate)
+    assert.True(t, isMultiSystemCmd)
 
-    isMultilSystemCmd = IsMultiLevelSystemCommand("ecs")
-    assert.Equal(t, false, isMultilSystemCmd)
+    isMultiSystemCmd = IsMultiLevelSystemCommand("ecs")
+    assert.False(t, isMultiSystemCmd)
 
-    isMultilSystemCmd = IsMultiLevelSystemCommand("auto-complete")
-    assert.Equal(t, true, isMultilSystemCmd)
+    isMultiSystemCmd = IsMultiLevelSystemCommand(autoCompleteOperate)
+    assert.True(t, isMultiSystemCmd)
 }
 
 func TestPreCheckInput(t *testing.T) {
-    input := []string{"hcloud"}
+    input := []string{hCloud}
     result := PreCheckInput(input)
-    assert.Equal(t, false, result)
+    assert.False(t, result)
 
     input = []string{"hcloud", "--help"}
     result = PreCheckInput(input)
-    assert.Equal(t, false, result)
+    assert.False(t, result)
 
     input = []string{"hcloud", "--xxx", "--region"}
     result = PreCheckInput(input)
-    assert.Equal(t, true, result)
+    assert.True(t, result)
 
     input = []string{"hcloud", "ecs", "ListServersDetails", "--offset=1"}
     result = PreCheckInput(input)
-    assert.Equal(t, true, result)
+    assert.True(t, result)
 }
 
 func TestGetHistoryCommand(t *testing.T) {
@@ -63,22 +63,22 @@ func TestGetHistoryCommand(t *testing.T) {
     cmd = []string{"hcloud", "history"}
     GetHistoryCommand(cmd)
 
-    // the count of log record is less than RECORD_COUNT
+    // the count of log record is less than recordCount
     commandStr := []string{"hcloud", "update"}
     err := util.RecordCommand(commandStr, "success")
     assert.Nil(t, err)
     cmd = []string{"hcloud", "history"}
     GetHistoryCommand(cmd)
 
-    // the count of log record is equal to RECORD_COUNT
-    for index := 0; index < RECORD_COUNT-1; index++ {
+    // the count of log record is equal to recordCount
+    for index := 0; index < recordCount-1; index++ {
         err = util.RecordCommand(commandStr, "success")
         assert.Nil(t, err)
     }
     cmd = []string{"hcloud", "history"}
     GetHistoryCommand(cmd)
 
-    // the count of log record is more than RECORD_COUNT
+    // the count of log record is more than recordCount
     err = util.RecordCommand(commandStr, "success")
     assert.Nil(t, err)
     GetHistoryCommand(commandStr)
@@ -90,17 +90,17 @@ func TestGetHistoryCommand(t *testing.T) {
 func TestPreCheckTableParam(t *testing.T) {
     commandStr := []string{"OBS", "GetAllMyBucket", "--output-rows=ListAllMyBucketsResult.Buckets.Bucket[0].Name"}
     result := preCheckTableParam(commandStr)
-    assert.Equal(t, true, result)
+    assert.True(t, result)
 
     commandStr = []string{"OBS", "GetAllMyBucket", "--output-cols=Name,CreationDate,Location", "--output-rows=ListAllMyBucketsResult.Buckets.Bucket", "--output=json"}
     result = preCheckTableParam(commandStr)
-    assert.Equal(t, false, result)
+    assert.False(t, result)
 
     commandStr = []string{"OBS", "GetAllMyBucket", "--output=json", "--output-cols=ListAllMyBucketsResult.Buckets.Bucket[0].Name"}
     result = preCheckTableParam(commandStr)
-    assert.Equal(t, false, result)
+    assert.False(t, result)
 
     commandStr = []string{"OBS", "GetAllMyBucket", "--output-cols=Name,CreationDate,Location"}
     result = preCheckTableParam(commandStr)
-    assert.Equal(t, true, result)
+    assert.True(t, result)
 }

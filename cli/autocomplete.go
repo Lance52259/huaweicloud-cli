@@ -1,6 +1,7 @@
 package cli
 
 import (
+    "bufio"
     "errors"
     "fmt"
     "hwcloudcli/config"
@@ -8,6 +9,8 @@ import (
     "hwcloudcli/util"
     "io"
     "os"
+    "path/filepath"
+    "sort"
     "strconv"
     "strings"
 )
@@ -18,6 +21,12 @@ type Complete struct {
     Parameter   []string
     compPoint   int
     compLine    string
+}
+
+type completionInstaller interface {
+    GetBashName() string
+    InstallCompletion(cmd string, bin string) error
+    UninstallCompletion(cmd string, bin string) error
 }
 
 func AutoCompletion(complete *Complete) {
@@ -34,7 +43,7 @@ func AutoCompletion(complete *Complete) {
             // get --help command
             services = paramCommand
 
-            if len(args) == 1 && args[0] == META {
+            if len(args) == 1 && args[0] == metaOperate {
                 // get meta param
                 services = meta.MetaOption
             }
@@ -48,6 +57,9 @@ func AutoCompletion(complete *Complete) {
             // append system command
             services = append(serviceList, systemCommand...)
         }
+
+        sort.Strings(services)
+
         for _, service := range services {
             if !strings.HasPrefix(strings.ToLower(service), strings.ToLower(currentArgs)) {
                 continue
@@ -71,7 +83,7 @@ func serviceAutoComplete(complete *Complete) {
     serviceName := strings.ToLower(args[0])
     var paramSlice []string
     // get system service and operation parameter
-    if serviceName == CONFIGURE || serviceName == META || serviceName == AUTOCOMPLETE {
+    if serviceName == configureOperate || serviceName == metaOperate || serviceName == autoCompleteOperate {
         paramSlice = getSystemParam(args, currentArgs, serviceName)
     } else {
         // get service and operation parameter
@@ -84,6 +96,7 @@ func serviceAutoComplete(complete *Complete) {
     }
 
     for _, cmd := range paramSlice {
+
         if !strings.HasPrefix(strings.ToLower(cmd), strings.ToLower(currentArgs)) {
             continue
         }
@@ -106,7 +119,7 @@ func getSystemParam(args []string, currentArgs string, serviceName string) []str
             }
         }
     }
-    if serviceName == CONFIGURE && (strings.HasPrefix(currentArgs, config.ParamOnePrefix) || (len(args) == 3 && currentArgs == config.NullString)) {
+    if serviceName == configureOperate && (strings.HasPrefix(currentArgs, config.ParamOnePrefix) || (len(args) == 3 && currentArgs == config.NullString)) {
         systemParamSlice = getConfigureParam(args)
     }
 
@@ -125,7 +138,7 @@ func getServiceParameter(args []string, currentArgs string, serviceName string, 
             if len(versionList) > 1 && operations.IsMultiple {
                 for _, version := range versionList {
                     if version != config.NullString {
-                        ServiceParamSlice = append(ServiceParamSlice, apiName+REF_SEPARATOR+version)
+                        ServiceParamSlice = append(ServiceParamSlice, apiName+refSeparator+version)
                         continue
                     }
                     ServiceParamSlice = append(ServiceParamSlice, apiName)
@@ -146,19 +159,6 @@ func getServiceParameter(args []string, currentArgs string, serviceName string, 
         ServiceParamSlice = serviceParam
     }
     return ServiceParamSlice
-}
-
-// 删除切片内第i个元素
-func removeParam(s []string, i int) []string {
-    if i < 0 || i >= len(s) {
-        return s
-    }
-    if i == len(s)-1 {
-        s = s[:i]
-    } else {
-        s = append(s[:i], s[i+1:]...)
-    }
-    return s
 }
 
 // 增加默认参数
@@ -200,11 +200,11 @@ func getServiceParam(args []string, Parameter []string) ([]string, error) {
 
     command.definition, err = getProductTemplate(serviceName, standardOperation, region, isMultiple)
     if err != nil {
-        if config.LANG_CN == config.Language {
+        if config.LangCn == config.Language {
             return nil, err
         }
         // operation does`nt support en, try get cn again
-        config.Language = config.LANG_CN
+        config.Language = config.LangCn
         if command.definition, err = getProductTemplate(serviceName, standardOperation, region, isMultiple); err != nil {
             return nil, err
         }
@@ -258,7 +258,7 @@ func ParseCompletion(line, point string) *Complete {
     for i := len(args) - 1; i >= 0; i-- {
         if strings.HasPrefix(args[i], config.ParamOnePrefix) {
             paramArgs = append(paramArgs, args[i])
-            args = removeParam(args, i)
+            args = append(args[:i], args[i+1:]...)
         }
     }
 
@@ -284,6 +284,8 @@ func ParseCompletion(line, point string) *Complete {
         }
     }
 
+    args, paramArgs = removeQuote(args, paramArgs)
+
     return &Complete{
         CurrentArgs: current,
         Args:        args,
@@ -291,6 +293,23 @@ func ParseCompletion(line, point string) *Complete {
         compPoint:   p,
         compLine:    line,
     }
+}
+
+// 去除服务、接口、以及region中的"及'
+func removeQuote(args, paramArgs []string) ([]string, []string) {
+    for i, arg := range args {
+        arg = strings.Replace(arg, quoteSeparator, config.NullString, -1)
+        args[i] = strings.Replace(arg, oneQuoteSeparator, config.NullString, -1)
+    }
+
+    for j, paramArg := range paramArgs {
+        if strings.HasPrefix(paramArg, paramRegion) {
+            paramArg = strings.Replace(paramArg, quoteSeparator, config.NullString, -1)
+            paramArgs[j] = strings.Replace(paramArg, oneQuoteSeparator, config.NullString, -1)
+            break
+        }
+    }
+    return args, paramArgs
 }
 
 // 解析命令行信息
@@ -310,4 +329,248 @@ func parseLineForAutoCompletion(line string, point int) []string {
     }
 
     return append(args, string(param))
+}
+
+// enable command auto-Complete
+func openAutoComplete(singleCmd []string) {
+    s := hCloud
+    bin, err := getCliPath()
+    if err != nil {
+        _ = util.RecordCommand(os.Args, config.Failed)
+        fmt.Println(util.GetMessage1(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
+        return
+    }
+    installers := getCompleteBash()
+    if len(installers) <= 0 {
+        _ = util.RecordCommand(os.Args, config.Failed)
+        fmt.Println(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR, config.Language))
+        return
+    }
+    for _, i := range installers {
+        err := i.InstallCompletion(s, bin)
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+    }
+    _ = util.RecordCommand(os.Args, config.Success)
+    fmt.Println(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS, config.Language))
+}
+
+// disable command auto-Complete
+func closeAutoComplete(singleCmd []string) {
+    s := hCloud
+    bin, err := getCliPath()
+    if err != nil {
+        _ = util.RecordCommand(os.Args, config.Failed)
+        fmt.Println(util.GetMessage1(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
+        return
+    }
+    installers := getCompleteBash()
+    if len(installers) <= 0 {
+        _ = util.RecordCommand(os.Args, config.Failed)
+        fmt.Println(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
+        return
+    }
+    for _, i := range installers {
+        err := i.UninstallCompletion(s, bin)
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+    }
+    _ = util.RecordCommand(os.Args, config.Success)
+    fmt.Println(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS, config.Language))
+}
+
+// (un)install in bashInstaller
+// basically adds/remove from .bashrc:
+// complete -C </path/to/completion/command> <command>
+type bashInstaller struct {
+    shellPath string
+}
+
+func (b bashInstaller) GetBashName() string {
+    return Bash
+}
+
+func (b bashInstaller) InstallCompletion(cmd, bin string) error {
+    completeCmd := b.cmd(cmd, bin)
+    if lineInFile(b.shellPath, completeCmd) {
+        return fmt.Errorf(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR, config.Language))
+    }
+    err := appendContentToFile(b.shellPath, completeCmd)
+    if err != nil {
+        return fmt.Errorf(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR, config.Language))
+    }
+    return err
+}
+
+func (b bashInstaller) UninstallCompletion(cmd, bin string) error {
+    completeCmd := b.cmd(cmd, bin)
+    if !lineInFile(b.shellPath, completeCmd) {
+        return fmt.Errorf(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
+    }
+
+    err := removeContentFromFile(b.shellPath, completeCmd)
+    if err != nil {
+        return fmt.Errorf(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR, config.Language))
+    }
+    return err
+
+}
+
+func (bashInstaller) cmd(command, bin string) string {
+    return fmt.Sprintf("complete -C %s %s", bin, command)
+}
+
+// get binaryPath: hcloud
+func getCliPath() (string, error) {
+    bin, err := os.Executable()
+    if err != nil {
+        return "", err
+    }
+    return filepath.Abs(bin)
+}
+
+// get .bashrc/.bash_profile/.bash_login/.profile in bash
+func getCompleteBash() (i []completionInstaller) {
+    for _, rc := range [...]string{".bashrc", ".bash_profile", ".bash_login", ".profile"} {
+        if file := checkFilePath(rc); file != "" {
+            i = append(i, bashInstaller{file})
+            break
+        }
+    }
+    return
+}
+
+// get bash tool path
+func checkFilePath(name string) string {
+    path := filepath.Join(util.GetHomePath(), name)
+    if _, err := os.Stat(path); err != nil {
+        return ""
+    }
+    return path
+}
+
+// 判断 complete -C </path/to/completion/command> <command> 命令是否已经在文件里
+func lineInFile(name string, lookFor string) bool {
+    file, err := os.Open(name)
+    if err != nil {
+        return false
+    }
+    defer file.Close()
+    r := bufio.NewReader(file)
+    prefix := []byte{}
+    for {
+        line, isPrefix, err := r.ReadLine()
+        if err == io.EOF || err != nil {
+            return false
+        }
+        if isPrefix {
+            prefix = append(prefix, line...)
+            continue
+        }
+        line = append(prefix, line...)
+        if string(line) == lookFor {
+            return true
+        }
+        prefix = prefix[:0]
+    }
+}
+
+// 将 complete -C </path/to/completion/command> <command> 写入到文件里
+func appendContentToFile(name string, content string) error {
+    file, err := os.OpenFile(name, os.O_RDWR|os.O_APPEND, 0)
+    if err != nil {
+        return err
+    }
+    defer file.Close()
+    _, err = file.WriteString(fmt.Sprintf("\n%s\n", content))
+    return err
+}
+
+// 将 complete -C </path/to/completion/command> <command> 从文件里删除
+func removeContentFromFile(name string, content string) error {
+    backup := name + ".bck"
+    // 将文件内容复制到.bck 的备份文件中
+    err := copyFile(name, backup)
+    if err != nil {
+        return err
+    }
+    // 将除content之外的内容复制到临时文件中
+    temp, err := removeContentToTempFile(name, content)
+    if err != nil {
+        return err
+    }
+    // 将临时文件的内容复制回初始源文件中
+    err = copyFile(temp, name)
+    if err != nil {
+        return err
+    }
+    // 删除备份文件
+    err = os.Remove(backup)
+    if err != nil {
+        return err
+    }
+    return os.Remove(temp)
+}
+
+// 文件内容拷贝
+func copyFile(src string, dst string) error {
+    in, err := os.Open(src)
+    if err != nil {
+        return err
+    }
+    defer in.Close()
+    out, err := os.Create(dst)
+    if err != nil {
+        return err
+    }
+    defer out.Close()
+    _, err = io.Copy(out, in)
+    return err
+}
+
+// 将原文件中的内容复制到临时文件里
+func removeContentToTempFile(name, content string) (string, error) {
+    backup := name + "_temp.bck"
+    rf, err := os.Open(name)
+    if err != nil {
+        return "", err
+    }
+    defer rf.Close()
+    // 创建一个新的,使用"_temp.bck"为后缀的临时文件
+    wf, err := os.Create(backup)
+    if err != nil {
+        return "", err
+    }
+    defer wf.Close()
+
+    r := bufio.NewReader(rf)
+    prefix := []byte{}
+    for {
+        line, isPrefix, err := r.ReadLine()
+        if err == io.EOF {
+            break
+        }
+        if err != nil {
+            return "", err
+        }
+        if isPrefix {
+            prefix = append(prefix, line...)
+            continue
+        }
+        line = append(prefix, line...)
+        str := string(line)
+        if str == content || str == config.NullString {
+            continue
+        }
+        _, err = wf.WriteString(str + util.NewlineSeparator)
+        if err != nil {
+            panic(util.GetMessage(util.MSG_WRITE_CONTENT_TO_FILE_ERROR, config.Language))
+        }
+        prefix = prefix[:0]
+    }
+    return wf.Name(), nil
 }

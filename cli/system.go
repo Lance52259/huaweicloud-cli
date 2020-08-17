@@ -11,14 +11,14 @@ import (
 
 func IsSingleSystemCommand(command string) bool {
 
-    return strings.EqualFold(command, VERSION) || strings.EqualFold(command, UPDATE) || strings.EqualFold(command, HISTORY) ||
-        strings.EqualFold(command, META)
+    return strings.EqualFold(command, versionOperate) || strings.EqualFold(command, updateOperate) || strings.EqualFold(command, historyOperate) ||
+        strings.EqualFold(command, metaOperate)
 
 }
 
 func IsMultiLevelSystemCommand(command string) bool {
 
-    return strings.EqualFold(command, CONFIGURE) || strings.EqualFold(command, AUTOCOMPLETE)
+    return strings.EqualFold(command, configureOperate) || strings.EqualFold(command, autoCompleteOperate)
 }
 
 func IsSystemCommand(command string) bool {
@@ -33,7 +33,7 @@ func PreCheckInput(input []string) bool {
     }
 
     // hcloud --help
-    if len(input) == 2 && input[1] == "--help" {
+    if len(input) == 2 && input[1] == paramHelp {
         return false
     }
 
@@ -46,8 +46,8 @@ func restInvokeApi(url string, method string, contentType string) (*http.Respons
         return nil, err
     }
 
-    request.URL.Scheme = TAG_HTTPS
-    request.Header.Add(CONTENT_TYPE, contentType)
+    request.URL.Scheme = tagHttps
+    request.Header.Add(contentType, contentType)
 
     response, err := sendRequest(request)
     if err != nil {
@@ -86,8 +86,8 @@ func GetHistoryCommand(singleCmd []string) {
         }
     }
 
-    if lines > RECORD_COUNT {
-        begin := indexes[lines-RECORD_COUNT]
+    if lines > recordCount {
+        begin := indexes[lines-recordCount]
         fmt.Print(string(historyCmdBytes[begin+1:]))
     } else {
         fmt.Print(string(historyCmdBytes[:]))
@@ -106,10 +106,10 @@ func preCheckTableParam(commandStr []string) bool {
         if strings.EqualFold(commandStr[index], "--output=json") {
             count2++
         }
-        if strings.HasPrefix(strings.ToLower(commandStr[index]), "--output-cols") {
+        if strings.HasPrefix(strings.ToLower(commandStr[index]), paramOutputCols) {
             count3++
         }
-        if strings.HasPrefix(strings.ToLower(commandStr[index]), "--output-rows") {
+        if strings.HasPrefix(strings.ToLower(commandStr[index]), paramOutputRows) {
             count4++
         }
     }
