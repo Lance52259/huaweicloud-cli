@@ -337,13 +337,13 @@ func IsContainAndIndex(key string, param []string) (bool, int) {
 // alias 包含{*}的自定义参数项
 // 判断对于参数param是否满足alias描述的自定义参数要求
 func IsParameterMatchAlias(param, alias string) bool {
-    paramArr := strings.Split(param, ".")
-    aliasArr := strings.Split(alias, ".")
+    paramArr := strings.Split(param, Separator)
+    aliasArr := strings.Split(alias, Separator)
     if len(paramArr) != len(aliasArr) {
         return false
     }
     for index, value := range aliasArr {
-        if (value != "{*}" && value != "[N]") && value != paramArr[index] {
+        if (value != ParamObject && value != ParamArray) && value != paramArr[index] {
             return false
         }
     }

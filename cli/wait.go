@@ -35,7 +35,7 @@ func (wCtx *WaitContext) doWait() {
 
     wCtx.setWaitRequest()
 
-    var leftLoopCount = MAX_WAIT_LOOP
+    var leftLoopCount = maxWaitLoop
     for ; leftLoopCount > 0; leftLoopCount-- {
         // wait 5s
         time.Sleep(5 * time.Second)

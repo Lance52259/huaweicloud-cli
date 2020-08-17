@@ -62,7 +62,7 @@ func getTableFormat(format string) (mode TableMode, outputItems []string) {
 func getStandardTableFrameLines(cols *list.List) (frameLines [2]strings.Builder, frameLineMap map[int]strings.Builder) {
     var maxCount int
     for e := cols.Front(); e != nil; {
-        result := alignCellOfTable(e.Value.(*Column).Label, ALIGN_CENTRE, e.Value.(*Column).Width)
+        result := alignCellOfTable(e.Value.(*Column).Label, AlignCentre, e.Value.(*Column).Width)
         count := len(strings.Split(result, NewlineSeparator))
         if count > maxCount {
             maxCount = count
@@ -80,10 +80,10 @@ func getStandardTableFrameLines(cols *list.List) (frameLines [2]strings.Builder,
             if k == maxCount-1 {
                 writeString(&frameLines[0], strings.Repeat("-", e.Value.(*Column).Width))
             }
-            value := alignCellOfTable(e.Value.(*Column).Label, ALIGN_CENTRE, e.Value.(*Column).Width)
+            value := alignCellOfTable(e.Value.(*Column).Label, AlignCentre, e.Value.(*Column).Width)
             strs := strings.Split(value, NewlineSeparator)
             if len(strs) > k {
-                writeString(&frameLines[1], alignCellOfTable(strs[k], ALIGN_CENTRE, e.Value.(*Column).Width))
+                writeString(&frameLines[1], alignCellOfTable(strs[k], AlignCentre, e.Value.(*Column).Width))
                 writeRune(&frameLines[1], '|')
             } else {
                 value := strings.Repeat(" ", e.Value.(*Column).Width)
@@ -133,9 +133,9 @@ func alignCellOfTable(val string, mode AlignMode, width int) (result string) {
 
 func getPadding(mode AlignMode, width int, valueLen int) (padding int) {
     switch mode {
-    case ALIGN_LEFT:
+    case alignLeft:
         padding = 0
-    case ALIGN_CENTRE:
+    case AlignCentre:
         padding = (width - valueLen) / 2
     default:
         padding = width - valueLen
@@ -295,7 +295,7 @@ func getRowValue(colPath string, index int, value interface{}) (string, error) {
 
 func checkParamIsValid(colPath string, value interface{}) error {
     current := colPath
-    if idx := strings.Index(colPath, "."); idx > 0 {
+    if idx := strings.Index(colPath, Separator); idx > 0 {
         current = colPath[0:idx]
     }
     if val, ok := value.(map[string]interface{}); ok {
@@ -645,11 +645,11 @@ func alignCell(s string, mode AlignMode, width int) (result string) {
     case l < width:
         var padding int
         switch mode {
-        case ALIGN_LEFT:
+        case alignLeft:
             padding = 0
-        case ALIGN_CENTRE:
+        case AlignCentre:
             padding = (width - l) / 2
-        case ALIGN_RIGHT:
+        case alignRight:
             fallthrough
         default:
             padding = width - l
@@ -743,7 +743,7 @@ func completeColumns(data interface{}, outputDef *OutputDefinition) bool {
             for key := range jsonMap {
                 colum := Column{
                     Name:  key,
-                    Align: ALIGN_CENTRE,
+                    Align: AlignCentre,
                 }
                 outputDef.TableFormat.Columns = append(outputDef.TableFormat.Columns, colum)
             }

@@ -164,6 +164,11 @@ const (
     MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR                        = "CONFIG_AKSK_GLOBAL_MUST_ERROR"
     MSG_CONFIG_NOT_AKSK_DOMAINId_ERROR                       = "CONFIG_NOT_AKSK_DOMAINId_ERROR"
     MSG_OUTPUT_NUM_USAGE_TIP                                 = "OUTPUT_NUM_USAGE_TIP"
+    MSG_OUTPUT_ACCESSKEY_USAGE_TIP                           = "OUTPUT_ACCESSKEY_USAGE_TIP"
+    MSG_OUTPUT_SECRETKEY_USAGE_TIP                           = "OUTPUT_SECRETKEY_USAGE_TIP"
+    MSG_OUTPUT_USERNAME_USAGE_TIP                            = "OUTPUT_USERNAME_USAGE_TIP"
+    MSG_OUTPUT_PASSWORD_USAGE_TIP                            = "OUTPUT_PASSWORD_USAGE_TIP"
+    MSG_OUTPUT_DOMAIN_USAGE_TIP                              = "OUTPUT_DOMAIN_USAGE_TIP"
     MSG_PARAM_INVALID_ARRAYVALUE_ERROR                       = "PARAM_INVALID_ARRAYVALUE_ERROR"
     MSG_JSONINPUT_FILE_PARSE_ERROR                           = "JSONINPUT_FILE_PARSE_ERROR"
     MSG_PARAMETER_POSITION_CONFIRM_TIP                       = "PARAMETER_POSITION_CONFIRM_TIP"
@@ -433,6 +438,16 @@ func usageInit() {
     dict[MSG_OUTPUT_ROWS_USAGE_TIP+LANG_EN_SUFFIX] = "Specify the level to be printed when outputting in tabular format"
     dict[MSG_OUTPUT_NUM_USAGE_TIP+LANG_CN_SUFFIX] = "表格化输出时，是否打印行号"
     dict[MSG_OUTPUT_NUM_USAGE_TIP+LANG_EN_SUFFIX] = "Whether to print the line number when outputting in tabular format"
+    dict[MSG_OUTPUT_ACCESSKEY_USAGE_TIP+LANG_CN_SUFFIX] = "AKSK模式时需要的参数accessKey,可使用 `hcloud configure set` 命令配置在文件中"
+    dict[MSG_OUTPUT_ACCESSKEY_USAGE_TIP+LANG_EN_SUFFIX] = "The parameter accessKey required in AKSK mode, you can configured in the file using the `hcloud configure set` command"
+    dict[MSG_OUTPUT_SECRETKEY_USAGE_TIP+LANG_CN_SUFFIX] = "AKSK模式时需要的参数secretKey,可使用 `hcloud configure set` 命令配置在文件中"
+    dict[MSG_OUTPUT_SECRETKEY_USAGE_TIP+LANG_EN_SUFFIX] = "The parameter secretKey required in AKSK mode, you can configured in the file using the `hcloud configure set` command"
+    dict[MSG_OUTPUT_USERNAME_USAGE_TIP+LANG_CN_SUFFIX] = "用户名"
+    dict[MSG_OUTPUT_USERNAME_USAGE_TIP+LANG_EN_SUFFIX] = "Your username"
+    dict[MSG_OUTPUT_PASSWORD_USAGE_TIP+LANG_CN_SUFFIX] = "用户密码"
+    dict[MSG_OUTPUT_PASSWORD_USAGE_TIP+LANG_EN_SUFFIX] = "Your password"
+    dict[MSG_OUTPUT_DOMAIN_USAGE_TIP+LANG_CN_SUFFIX] = "账号名称"
+    dict[MSG_OUTPUT_DOMAIN_USAGE_TIP+LANG_EN_SUFFIX] = "Your account Name"
 }
 
 func otherInit() {

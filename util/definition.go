@@ -26,10 +26,14 @@ var Language = "cn"
 type AlignMode int
 
 const (
-    ALIGN_LEFT AlignMode = iota
-    ALIGN_CENTRE
-    ALIGN_RIGHT
+    alignLeft AlignMode = iota
+    AlignCentre
+    alignRight
 )
-const Separator = "."
-const NewlineSeparator = "\n"
 
+const (
+    ParamArray       = "[N]"
+    ParamObject      = "{*}"
+    Separator        = "."
+    NewlineSeparator = "\n"
+)

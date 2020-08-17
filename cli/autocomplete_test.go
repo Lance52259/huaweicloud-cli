@@ -1,10 +1,14 @@
 package cli
 
 import (
+    "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
+    "hwcloudcli/util"
     "os"
+    "path/filepath"
+    "runtime"
     "strconv"
     "testing"
 )
@@ -22,7 +26,7 @@ func TestParseCompletion(t *testing.T) {
     }
 
     pointInt, err := strconv.Atoi("29")
-    assert.Equal(t, nil, err)
+    assert.Nil(t, err)
 
     completion.compPoint = pointInt
     assert.Equal(t, completion, complete)
@@ -55,6 +59,54 @@ func TestParseLineForAutoCompletion(t *testing.T) {
 
 }
 
+func TestRemoveQuote(t *testing.T) {
+    args := []string{
+        "\"hcloud\"",
+        "\"iam\"",
+        "\"UpdateDomain\"LoginPolicy\"",
+    }
+
+    paramArgs := []string{
+        "--region=\"cn-north-7\"",
+        "--test=\"cn-north-7\"",
+    }
+
+    args, paramArgs = removeQuote(args, paramArgs)
+    expectArgs := []string{
+        "hcloud",
+        "iam",
+        "UpdateDomainLoginPolicy",
+    }
+    expectParamArgs := []string{
+        "--region=cn-north-7",
+        "--test=\"cn-north-7\"",
+    }
+
+    assert.Equal(t, expectArgs, args)
+    assert.Equal(t, expectParamArgs, paramArgs)
+
+    args = []string{
+        "'hcloud",
+        "'iam'",
+        "'UpdateDomain\"LoginPolicy\"",
+    }
+
+    paramArgs = []string{
+        "--region='cn-north-7'",
+        "--test='cn-north-7'",
+    }
+
+    args, paramArgs = removeQuote(args, paramArgs)
+
+    expectParamArgs = []string{
+        "--region=cn-north-7",
+        "--test='cn-north-7'",
+    }
+
+    assert.Equal(t, expectArgs, args)
+    assert.Equal(t, expectParamArgs, paramArgs)
+}
+
 func TestGetServiceParam(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
@@ -67,50 +119,31 @@ func TestGetServiceParam(t *testing.T) {
         "--region=br-iaas-odin1",
     }
     _, err := getServiceParam(args, param)
-    assert.Equal(t, nil, err)
+    assert.Nil(t, err)
 }
 
 func TestGetConfigureParam(t *testing.T) {
-    argSet := []string{CONFIGURE, config.SET}
+    argSet := []string{configureOperate, config.SetOperation}
     setResult := getConfigureParam(argSet)
     assert.Equal(t, configureSetParam, setResult)
 
-    argList := []string{CONFIGURE, config.LIST}
+    argList := []string{configureOperate, config.ListOperation}
     listResult := getConfigureParam(argList)
     assert.Equal(t, configureListParam, listResult)
 
-    argShow := []string{CONFIGURE, config.SHOW}
+    argShow := []string{configureOperate, config.ShowOperation}
     showResult := getConfigureParam(argShow)
     assert.Equal(t, configureShowParam, showResult)
 
-    argDelete := []string{CONFIGURE, config.DELETE}
+    argDelete := []string{configureOperate, config.DeleteOperation}
     deleteResult := getConfigureParam(argDelete)
     assert.Equal(t, configureDeleteParam, deleteResult)
 
-    argDefault := []string{CONFIGURE, config.DefaultProfile}
+    argDefault := []string{configureOperate, config.DefaultProfile}
     defaultResult := getConfigureParam(argDefault)
 
     var expected []string
     assert.Equal(t, expected, defaultResult)
-}
-
-func TestRemoveParam(t *testing.T) {
-    expectResult := []string{
-        "hcloud",
-        "css",
-        "ShowPolicy",
-        "",
-    }
-
-    args := []string{
-        "hcloud",
-        "--help",
-        "css",
-        "ShowPolicy",
-        "",
-    }
-    args = removeParam(args, 1)
-    assert.Equal(t, expectResult, args)
 }
 
 func TestPrintfWithFormat(t *testing.T) {
@@ -134,8 +167,8 @@ func TestPrintfWithFormat(t *testing.T) {
 
 func TestGetSystemParam(t *testing.T) {
     args1 := []string{
-        CONFIGURE,
-        config.SET,
+        configureOperate,
+        config.SetOperation,
         config.NullString,
     }
     serviceName := args1[0]
@@ -145,8 +178,8 @@ func TestGetSystemParam(t *testing.T) {
     assert.Equal(t, expectResult, param1)
 
     args2 := []string{
-        CONFIGURE,
-        config.SET,
+        configureOperate,
+        config.SetOperation,
     }
     serviceName = args2[0]
     currentArgs = config.ParamOnePrefix
@@ -154,7 +187,7 @@ func TestGetSystemParam(t *testing.T) {
     assert.Equal(t, expectResult, param2)
 
     args3 := []string{
-        META,
+        metaOperate,
         config.NullString,
     }
     serviceName = args3[0]
@@ -164,7 +197,7 @@ func TestGetSystemParam(t *testing.T) {
     assert.Equal(t, expectResult, param3)
 
     args4 := []string{
-        AUTOCOMPLETE,
+        autoCompleteOperate,
         config.NullString,
     }
     serviceName = args4[0]
@@ -186,4 +219,132 @@ func TestAddDefaultParam(t *testing.T) {
     }
 
     assert.Equal(t, expectResult, params)
+}
+
+func TestGetBashName(t *testing.T) {
+    var bashShell bashInstaller
+    assert.Equal(t, "bash", bashShell.GetBashName())
+}
+
+func TestCmd(t *testing.T) {
+    var bashShell bashInstaller
+    assert.Equal(t, bashShell.cmd("testA", "testB"), "complete -C testB testA")
+}
+
+func TestInstallCompletion(t *testing.T) {
+    var bashShell bashInstaller
+
+    err := createFile("testBash.txt", "hcloud")
+    if err == nil {
+        bashShell.shellPath = "testBash.txt"
+        err = bashShell.InstallCompletion("testA", "testB")
+        assert.Nil(t, err)
+
+        err = bashShell.InstallCompletion("testA", "testB")
+        assert.EqualError(t, err, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR, config.Language))
+
+        _ = os.Remove("testBash.txt")
+    }
+
+}
+
+func TestUninstallCompletion(t *testing.T) {
+    var bashShell bashInstaller
+
+    err := createFile("bashTest.txt", "hcloud")
+    if err == nil {
+        bashShell.shellPath = "bashTest.txt"
+        err = bashShell.InstallCompletion("test1", "test2")
+        assert.Nil(t, err)
+
+        err = bashShell.UninstallCompletion("test2", "test1")
+        assert.EqualError(t, err, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
+
+        err = bashShell.UninstallCompletion("test1", "test2")
+        assert.Nil(t, err)
+
+        _ = os.Remove("bashTest.txt")
+    }
+
+}
+
+func TestOpenAutoComplete(t *testing.T) {
+    singleCmd := make([]string, 0)
+    openAutoComplete(singleCmd)
+
+    closeAutoComplete(singleCmd)
+}
+
+func createFile(name string, content string) error {
+    f, err := os.Create(name)
+    if err != nil {
+        return err
+    }
+    defer f.Close()
+    _, err = f.WriteString(fmt.Sprintf("%s\n", content))
+    return err
+}
+
+func TestGetCliPath(t *testing.T) {
+    cliPath, err := getCliPath()
+    assert.Nil(t, err)
+    assert.NotNil(t, cliPath)
+}
+
+func TestGetCompleteBash(t *testing.T) {
+    bashShells := getCompleteBash()
+    if runtime.GOOS != "windows" {
+        assert.NotNil(t, bashShells)
+    } else {
+        path := filepath.Join(util.GetHomePath(), ".bashrc")
+        err := createFile(path, "test")
+        if err == nil {
+            path = checkFilePath(".bashrc")
+            assert.Equal(t, filepath.Join(util.GetHomePath(), ".bashrc"), path)
+            inFile := lineInFile(path, "test")
+            assert.Equal(t, true, inFile)
+            bashShells = getCompleteBash()
+            assert.Len(t, bashShells, 1)
+            err = os.Remove(path)
+            assert.Nil(t, err)
+        }
+    }
+}
+
+func TestAppendContentToFile(t *testing.T) {
+    path := filepath.Join(util.GetHomePath(), "test1.txt")
+    err := createFile(path, "hcloud")
+    if err == nil {
+        err = appendContentToFile(path, "\nhcloud")
+        assert.Nil(t, err)
+        _ = os.Remove(path)
+    }
+
+}
+
+func TestRemoveContentFromFile(t *testing.T) {
+    path := filepath.Join(util.GetHomePath(), "test2.txt")
+    err := createFile(path, "hcloud")
+    if err == nil {
+        err = removeContentFromFile(path, "hcloud")
+        assert.Nil(t, err)
+        _ = os.Remove(path)
+    }
+}
+
+func TestCopyFile(t *testing.T) {
+    path := filepath.Join(util.GetHomePath(), "test3.txt")
+    err := createFile(path, "hcloud")
+    if err == nil {
+        path2 := filepath.Join(util.GetHomePath(), "test4.txt")
+        err = createFile(path2, "hcloud")
+        if err == nil {
+            err = copyFile(path, path2)
+            assert.Nil(t, err)
+            _ = os.Remove(path2)
+        }
+        _ = os.Remove(path)
+
+    }
+
 }
