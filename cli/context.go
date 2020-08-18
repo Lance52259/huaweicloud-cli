@@ -399,7 +399,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
             return err
         }
 
-        if string(fileType) != innerParam.ParamType {
+        if string(fileParamType) != innerParam.ParamType {
             err = mpWriter.WriteField(paramKey, paramValue)
             if err != nil {
                 return err

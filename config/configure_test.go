@@ -236,8 +236,8 @@ func TestPrintVersion(t *testing.T) {
 
 func TestCheckCloudShell(t *testing.T) {
     isCloudShell := checkCloudShell()
-    cloudShell := os.Getenv(cloudShell)
-    if cloudShell == "true" {
+    cloudShell := os.Getenv(cloudShellKey)
+    if cloudShell == cloudShellValue {
         assert.Equal(t, true, isCloudShell)
     } else {
         assert.Equal(t, false, isCloudShell)
