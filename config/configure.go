@@ -782,8 +782,8 @@ func Set(paramMap map[string]string) error {
 }
 
 func checkCloudShell() (flag bool) {
-    cloudShell := os.Getenv(cloudShell)
-    if cloudShell == True {
+    cloudShell := os.Getenv(cloudShellKey)
+    if cloudShell == cloudShellValue {
         flag = true
     }
     return

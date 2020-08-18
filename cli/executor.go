@@ -794,7 +794,7 @@ func getRequiredParams(command *Command) ([]meta.InnerParam, error) {
 
 // params in white list do not have to check
 func isInParamWhitelist(param string) bool {
-    whiteList := []string{userProjectId, config.XAuthToken, authorization, date, contentType}
+    whiteList := []string{userProjectId, config.XAuthToken, authorization, date, contentTypeKey}
 
     return util.IsContainParam(param, whiteList)
 }
@@ -1492,7 +1492,7 @@ func getContentTypeParam(headers []string) bool {
     headerLen := len(headers)
     for index := 0; index < headerLen; index++ {
         itemKey, _ := getParamDetail(headers[index])
-        if strings.EqualFold(contentType, itemKey) {
+        if strings.EqualFold(contentTypeKey, itemKey) {
             return true
         }
     }
@@ -1517,9 +1517,9 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
 
     if !getContentTypeParam(preRequest.Headers) {
         if len(preRequest.ContentType) == 0 {
-            request.Header.Add(contentType, tagApplicationJson)
+            request.Header.Add(contentTypeKey, tagApplicationJson)
         } else {
-            request.Header.Add(contentType, preRequest.ContentType)
+            request.Header.Add(contentTypeKey, preRequest.ContentType)
         }
     }
 
