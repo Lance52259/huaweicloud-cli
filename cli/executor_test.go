@@ -1084,3 +1084,44 @@ func TestCheckNotBodyParam(t *testing.T) {
     ok = checkNotBodyParam("1", innerParam)
     assert.True(t, ok)
 }
+func TestTransArrayQueryParam(t *testing.T) {
+    innerParam := meta.InnerParam{
+        Alias:     "a.b.[N]",
+        Position:  "query",
+        ParamType: "array<string>",
+        MinItems:   0,
+        MaxItems:   3,
+    }
+    paramKey, err := transArrayQueryParam("a.b.2", "Java", &innerParam)
+    assert.Nil(t, err)
+    assert.Equal(t, "a.b", paramKey)
+    paramKey, err = transArrayQueryParam("a.b.4", "Java", &innerParam)
+    assert.NotNil(t, err)
+    assert.Equal(t, "a.b.4", paramKey)
+    innerParam = meta.InnerParam{
+        Alias:     "a.b.[N]",
+        Position:  "query",
+        ParamType: "array<number>",
+        MinItems:   0,
+        MaxItems:   3,
+    }
+    paramKey, err = transArrayQueryParam("a.b.2", "10.9", &innerParam)
+    assert.Nil(t, err)
+    assert.Equal(t, "a.b", paramKey)
+    paramKey, err = transArrayQueryParam("a.b.4", "10.9", &innerParam)
+    assert.NotNil(t, err)
+    assert.Equal(t, "a.b.4", paramKey)
+    innerParam = meta.InnerParam{
+        Alias:     "a.[N]",
+        Position:  "query",
+        ParamType: "array<integer>",
+        MinItems:   0,
+        MaxItems:   3,
+    }
+    paramKey, err = transArrayQueryParam("a.2", "100", &innerParam)
+    assert.Nil(t, err)
+    assert.Equal(t, "a", paramKey)
+    paramKey, err = transArrayQueryParam("a.4", "100", &innerParam)
+    assert.NotNil(t, err)
+    assert.Equal(t, "a.4", paramKey)
+}
