@@ -14,23 +14,23 @@ func TestGetChineseWordCount(t *testing.T) {
     str1 := "test中国"
     var count int
     count = GetChineseWordCount(str1)
-    assert.Equal(t, count, 2)
+    assert.Equal(t, 2, count)
 
     str2 := "中国test中国"
     count = GetChineseWordCount(str2)
-    assert.Equal(t, count, 4)
+    assert.Equal(t, 4, count)
 
     str3 := "中国"
     count = GetChineseWordCount(str3)
-    assert.Equal(t, count, 2)
+    assert.Equal(t, 2, count)
 
     str4 := "ads"
     count = GetChineseWordCount(str4)
-    assert.Equal(t, count, 0)
+    assert.Equal(t, 0, count)
 
     str5 := ""
     count = GetChineseWordCount(str5)
-    assert.Equal(t, count, 0)
+    assert.Equal(t, 0, count)
 }
 
 func TestRender(t *testing.T) {
@@ -126,7 +126,7 @@ func TestJsonOperator(t *testing.T) {
     PrintPrettyJson(mapStr)
 
     emptyMap := DeepCopyObjItems(jsonMap)
-    assert.Equal(t, true, isEmpty(emptyMap))
+    assert.True(t, isEmpty(emptyMap))
 
     jsonHasEmptyMap := make(map[string]interface{})
     err = ConvertStrToMap(jsonEmptyStr, &jsonHasEmptyMap)
@@ -143,13 +143,13 @@ func TestJsonOperator(t *testing.T) {
 func TestIsDigits(t *testing.T) {
 
     input := "123"
-    assert.Equal(t, true, IsDigits(input))
+    assert.True(t, IsDigits(input))
 
     input = "s123"
-    assert.Equal(t, false, IsDigits(input))
+    assert.False(t, IsDigits(input))
 
     input = "test"
-    assert.Equal(t, false, IsDigits(input))
+    assert.False(t, IsDigits(input))
 }
 
 type Movie struct {
@@ -179,29 +179,56 @@ func TestReadJsonFile(t *testing.T) {
         fmt.Printf("%s -> %s\n", k, v)
     }
 
-    os.Remove(path)
+    _ = os.Remove(path)
 }
 func TestIsDigit(t *testing.T) {
     var test1 byte
-    bool := isDigit(test1)
-    assert.False(t, bool)
+    flag := isDigit(test1)
+    assert.False(t, flag)
     test1 = 'a'
-    bool = isDigit(test1)
-    assert.False(t, bool)
+    flag = isDigit(test1)
+    assert.False(t, flag)
     test1 = '1'
-    bool = isDigit(test1)
-    assert.True(t, bool)
+    flag = isDigit(test1)
+    assert.True(t, flag)
 
     var test2 string
-    bool = IsDigits(test2)
-    assert.True(t, bool)
+    flag = IsDigits(test2)
+    assert.True(t, flag)
     test2 = "1234"
-    bool = IsDigits(test2)
-    assert.True(t, bool)
+    flag = IsDigits(test2)
+    assert.True(t, flag)
 
     test2 = "123a4"
-    bool = IsDigits(test2)
-    assert.False(t, bool)
+    flag = IsDigits(test2)
+    assert.False(t, flag)
+
+}
+
+func TestIsSelfDefHost(t *testing.T) {
+    hostStr := "iam.myhuaweicloud.com"
+    flag := IsSelfDefHost(hostStr)
+    assert.False(t, flag)
+
+    hostStr = "iam.myhwclouds.com"
+    flag = IsSelfDefHost(hostStr)
+    assert.False(t, flag)
+
+    hostStr = "iam.huawei.com"
+    flag = IsSelfDefHost(hostStr)
+    assert.False(t, flag)
+
+    hostStr = "iam.com"
+    flag = IsSelfDefHost(hostStr)
+    assert.True(t, flag)
+
+    hostStr = "iam.cn"
+    flag = IsSelfDefHost(hostStr)
+    assert.True(t, flag)
+
+    hostStr = "iam.test"
+    flag = IsSelfDefHost(hostStr)
+    assert.False(t, flag)
 
 }
 
@@ -216,7 +243,7 @@ func TestReadFileWithLock(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "hello world", string(textByte))
 
-    os.Remove(path)
+    _ = os.Remove(path)
 }
 
 func TestWriteFileWithLock(t *testing.T) {
@@ -232,52 +259,52 @@ func TestWriteFileWithLock(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "hello cli", string(textByte))
 
-    os.Remove(path)
+    _ = os.Remove(path)
 }
 
 func TestIsContainParam(t *testing.T) {
     operation := "region"
     param := []string{"region", "project"}
     result := IsContainParam(operation, param)
-    assert.Equal(t, true, result)
+    assert.True(t, result)
 
     operation = "create"
     result = IsContainParam(operation, param)
-    assert.Equal(t, false, result)
+    assert.False(t, result)
 }
 
 func TestIsParameterMatchAlias(t *testing.T) {
     param := "paths.key1.key2.operationId"
     alias := "paths.{*}.{*}.operationId"
     valid := IsParameterMatchAlias(param, alias)
-    assert.Equal(t, true, valid)
+    assert.True(t, valid)
 
     param = "paths.key1.key2.operationId"
     alias = "paths.{*}.operationId.{*}"
     valid = IsParameterMatchAlias(param, alias)
-    assert.Equal(t, false, valid)
+    assert.False(t, valid)
 
     param = "paths.key1.operationId"
     alias = "paths.{*}.{*}.operationId"
     valid = IsParameterMatchAlias(param, alias)
-    assert.Equal(t, false, valid)
+    assert.False(t, valid)
 
     param = "paths.key1.name.operationId.1"
     alias = "paths.{*}.{*}.operationId.[N]"
     valid = IsParameterMatchAlias(param, alias)
-    assert.Equal(t, true, valid)
+    assert.True(t, valid)
 }
 
 func TestIsContainAndIndex(t *testing.T) {
     operation := "region"
     param := []string{"region", "project"}
     result, index := IsContainAndIndex(operation, param)
-    assert.Equal(t, true, result)
+    assert.True(t, result)
     assert.Equal(t, 0, index)
 
     operation = "create"
     result, index = IsContainAndIndex(operation, param)
-    assert.Equal(t, false, result)
+    assert.False(t, result)
     assert.Equal(t, -1, index)
 }
 

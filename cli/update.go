@@ -271,8 +271,14 @@ func upgrade(cmd string) (err error) {
     // CLOUD IDE场景下移动除hcloud之外的文件到用户目录下
     homePath := util.GetHomePath()
     if !util.IsWindows() && config.CheckCloudShell() && util.CliHome == homePath+"/.local/bin" {
-        _ = os.Rename(util.CliHome+refSeparator+"README.md", homePath+refSeparator+"README.md")
-        _ = os.Rename(util.CliHome+refSeparator+"OpenSourceSoftwareNotice.doc", homePath+refSeparator+"OpenSourceSoftwareNotice.doc")
+        renameErr := os.Rename(util.CliHome+refSeparator+"README.md", homePath+refSeparator+"README.md")
+        if renameErr != nil {
+            util.CLIDebug("remove README failed")
+        }
+        renameErr = os.Rename(util.CliHome+refSeparator+"OpenSourceSoftwareNotice.doc", homePath+refSeparator+"OpenSourceSoftwareNotice.doc")
+        if renameErr != nil {
+            util.CLIDebug("remove OpenSourceSoftwareNotice failed")
+        }
     }
 
     if err != nil {
