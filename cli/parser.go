@@ -163,7 +163,6 @@ func getServiceName(service string) string {
 func getOperationsFromRemote(service string) (operationList *meta.OperationList, err error) {
     util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", config.ApiListUrl))
 
-    //var serviceApis ServiceApis = make(map[string][]string)
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
     // one page 100 api info, one request one page

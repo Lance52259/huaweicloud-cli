@@ -249,12 +249,12 @@ func upgrade(cmd string) (err error) {
 
     err = checkShaValue(body, url+".sha256")
     if err != nil {
-        return err
+        return
     }
 
     err = ioutil.WriteFile(fileName, body, 0644)
     if err != nil {
-        return err
+        return
     }
     if fileType == "zip" {
         err = decompressZipFile(fileName)
@@ -281,11 +281,7 @@ func upgrade(cmd string) (err error) {
         }
     }
 
-    if err != nil {
-        return err
-    } else {
-        return nil
-    }
+    return err
 }
 
 func checkUpgradeParam(singleCmd []string) error {
