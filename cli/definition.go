@@ -238,10 +238,13 @@ const (
     paramJsonInput     = "--jsonInput"
     paramOutputCols    = "--output-cols"
     paramOutputRows    = "--output-rows"
+    paramUserName      = "--username"
+    paramPassword      = "--password"
+    paramDomain        = "--domain"
 )
 
 var (
-    paramCommand         = []string{paramRegion, paramProjectId, paramDebug, paramProfile, paramHelp, paramMode, paramJsonInput, paramOutputCols, paramOutputRows}
+    paramCommand         = []string{paramRegion, paramProjectId, paramDebug, paramProfile, paramHelp, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain}
     systemCommand        = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
     configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang}
     configureShowParam   = []string{paramProfile, paramOutputCols, paramOutputRows}
