@@ -512,7 +512,7 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
     paramMap[tagType] = "string"
     comParamArr[1] = paramMap
 
-    //重复参数
+    // 重复参数
     paramMap = make(map[string]interface{})
     paramMap[tagDescription] = "用户Token"
     paramMap[tagIn] = "header"
@@ -774,4 +774,52 @@ func TestIsArrayValueValid(t *testing.T) {
     upItem["testKey"] = []interface{}{"test1", "test2", "test3"}
     valid = IsArrayValueValid(&tmpParam, upItem["testKey"].([]interface{}))
     assert.True(t, !valid)
+}
+
+func TestDoOutput(t *testing.T) {
+    result := `{
+        "token": {
+            "expires_at": "2020-08-25T01:42:50.758000Z",
+            "issued_at": "2020-08-24T01:42:50.758000Z",
+            "methods": [
+                "password"
+            ]
+        }
+    }`
+    InnerRequestFlag = true
+    request, err := http.NewRequest(getMethod, config.ServicesUrl, bytes.NewBuffer([]byte("")))
+    if err == nil {
+        assert.Nil(t, err)
+        response, err := sendRequest(request)
+        assert.Nil(t, err)
+        cliContext := &Context{}
+        cliContext.inputParams = []string{}
+        command := Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx"}
+        cliContext.command = &command
+        optionsParam := []string{"--output=raw"}
+        cliContext.options = optionsParam
+        doOutput(result, response, cliContext)
+        assert.True(t, true)
+    }
+
+}
+
+func TestGetOutputFormat(t *testing.T) {
+    InnerRequestFlag = true
+    cliContext := &Context{}
+    cliContext.inputParams = []string{}
+    command := Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx"}
+    cliContext.command = &command
+    optionsParam := []string{"--output=raw"}
+    cliContext.options = optionsParam
+    format := getOutputFormat(cliContext)
+    assert.Equal(t, config.RawFormat, format)
+    optionsParam = []string{"--output=json"}
+    cliContext.options = optionsParam
+    format = getOutputFormat(cliContext)
+    assert.Equal(t, config.JsonFormat, format)
+    inputParam := []string{"--output-cols=xxx"}
+    cliContext.inputParams = inputParam
+    format = getOutputFormat(cliContext)
+    assert.Equal(t, config.TableFormat, format)
 }
