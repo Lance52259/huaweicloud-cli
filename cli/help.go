@@ -99,12 +99,17 @@ func SystemHelp(flag bool) {
     fmt.Println(config.SpaceStr + versionOperate)
     fmt.Println(config.SpaceStr + historyOperate)
     fmt.Println()
+
     if flag {
         serviceSupport()
-        fmt.Println()
+    } else {
+        fmt.Println(util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP, config.Language))
     }
 
-    fmt.Println(util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP, config.Language))
+    fmt.Println()
+    fmt.Println(util.GetMessage1(util.MSG_ONLINE_HELP_TIP, config.Language, config.SupportUrl))
+    fmt.Println()
+
 }
 
 func getUsage(param *meta.InnerParam) string {
@@ -327,7 +332,7 @@ func getServicesFromRemote() ([]string, []string, error) {
         config.ServicesUrl = config.ApiExplorerDomain + "/v2/products?online_cli=1"
         util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
 
-        return nil, nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language) + "  " + util.GetMessage1(util.MSG_ONLINE_HELP_TIP, config.Language, config.SupportUrl))
+        return nil, nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language))
     }
 
     var services []string

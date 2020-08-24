@@ -49,12 +49,16 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
         }
 
         paramKey, paramValue := getParamDetail(inputParams[index])
+
+        item, paramPosition, err := transformParam(paramKey, paramValue)
         if isAuthParam(paramKey) {
+            if err == nil && paramPosition != option {
+                return fmt.Errorf(util.GetMessage1(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, paramKey))
+            }
             ctx.authParams = append(ctx.authParams, inputParams[index])
             continue
         }
 
-        item, paramPosition, err := transformParam(paramKey, paramValue)
         if err != nil {
             return err
         }
@@ -203,7 +207,7 @@ func getValueFromOptions(targetKey string, options []string) string {
             return value
         }
     }
-    return ""
+    return config.NullString
 }
 
 func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
@@ -399,7 +403,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
             return err
         }
 
-        if string(fileType) != innerParam.ParamType {
+        if string(fileParamType) != innerParam.ParamType {
             err = mpWriter.WriteField(paramKey, paramValue)
             if err != nil {
                 return err

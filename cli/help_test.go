@@ -49,12 +49,15 @@ func TestOptionHelp(t *testing.T) {
 func TestSystemHelp(t *testing.T) {
 
     SystemHelp(true)
+    SystemHelp(false)
     assert.True(t, true)
+
 }
 
 func TestServiceSupport(t *testing.T) {
     InnerRequestFlag = true
     serviceSupport()
+    assert.True(t, true)
 }
 
 func TestGetUsage(t *testing.T) {

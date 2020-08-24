@@ -380,7 +380,7 @@ func RemovePath(paths ...string) {
         if _, err := os.Stat(path); !os.IsNotExist(err) {
             err := os.RemoveAll(path)
             if err != nil {
-                CLIDebug(fmt.Sprintf("cipherkey.removePath delete file %v failed:%v", path, err))
+                CLIDebug("cipherkey.removePath delete file failed")
             }
         }
     }
@@ -391,7 +391,7 @@ func RenamePath(oldPath, newPath string) {
     if _, err := os.Stat(oldPath); err == nil {
         err := os.Rename(oldPath, newPath)
         if err != nil {
-            CLIDebug(fmt.Sprintf("cipherkey.renamePath rename file %v to %v failed:%v", oldPath, newPath, err))
+            CLIDebug("cipherkey.renamePath rename file failed")
         }
     }
 }

@@ -47,7 +47,7 @@ func restInvokeApi(url string, method string, contentType string) (*http.Respons
     }
 
     request.URL.Scheme = tagHttps
-    request.Header.Add(contentType, contentType)
+    request.Header.Add(contentTypeKey, contentType)
 
     response, err := sendRequest(request)
     if err != nil {
