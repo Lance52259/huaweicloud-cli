@@ -97,7 +97,7 @@ func saveConfiguration(configuration Configuration) (err error) {
         return err
     }
     configuration.Crypter = cryptKey
-    configBytes, err := json.MarshalIndent(configuration, "", "\t")
+    configBytes, err := json.MarshalIndent(configuration, NullString, "\t")
     if err != nil {
         return err
     }
@@ -430,7 +430,7 @@ func InteractiveInitConfig(params map[string]string) {
     isPathExist := IsPathExist(cipherPath, configPath, rootPath)
     if isPathExist {
         if !IsMutual {
-            if checkCloudShell() {
+            if CheckCloudShell() {
                 fmt.Println(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE_CLOUDSHELL, Language))
             } else {
                 fmt.Println(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE, Language))
@@ -746,7 +746,7 @@ func Set(paramMap map[string]string) error {
     }
 
     // 检查是否为cloud shell 环境
-    if checkCloudShell() && paramMap[ProfileField] == DefaultProfile {
+    if CheckCloudShell() && paramMap[ProfileField] == DefaultProfile {
         if !IsMutual {
             fmt.Println(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL, Language))
             reader := bufio.NewReader(os.Stdin)
@@ -781,13 +781,14 @@ func Set(paramMap map[string]string) error {
     return nil
 }
 
-func checkCloudShell() (flag bool) {
-    cloudShell := os.Getenv(cloudShell)
-    if cloudShell == True {
+func CheckCloudShell() (flag bool) {
+    cloudShell := os.Getenv(cloudShellKey)
+    if cloudShell == cloudShellValue {
         flag = true
     }
     return
 }
+
 func Show(paramMap map[string]string) {
     configuration, err := GetConfiguration()
     if err != nil {

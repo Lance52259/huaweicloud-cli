@@ -23,12 +23,12 @@ const (
     // 参数项目id  配置中的项目id systemProjectId 在config包中定义
     userProjectId = "project_id"
 
-    authorization = "authorization"
-    date          = "date"
-    contentType   = "content-type"
-    tagHttps      = "https"
-    typeStr       = "type"
-    inStr         = "in"
+    authorization  = "authorization"
+    date           = "date"
+    contentTypeKey = "content-type"
+    tagHttps       = "https"
+    typeStr        = "type"
+    inStr          = "in"
 
     maxWaitLoop = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
     recordCount = 50
@@ -95,7 +95,7 @@ const (
     arrayNumberType  ParamType = "array<number>"
     arrayFloatType   ParamType = "array<float>"
     objectType       ParamType = "object"
-    fileType         ParamType = "file"
+    fileParamType    ParamType = "file"
 )
 
 var OptionsLib = []string{
@@ -130,8 +130,8 @@ var AkSkAuthentication = []string{
 var (
     ParamsLib            = make([]meta.InnerParam, maxParamNum)
     ResultMap            = make(map[string]interface{})
-    hiddenParams         = []string{config.XAuthToken, authorization, date, contentType}
-    denyAkSkHiddenParams = []string{config.XAuthToken, date, contentType}
+    hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}
+    denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}
     denyAkSkService      = []string{meetingServer}
     NormalGlobalService  = []string{cdnServer}
     SpecialGlobalService = []string{iamServer}
@@ -156,7 +156,7 @@ var (
 
     parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error{
         string(stringType):       parseStringAndFile,
-        string(fileType):         parseStringAndFile,
+        string(fileParamType):    parseStringAndFile,
         string(integerType):      parseInteger,
         string(numberType):       parseNumberAndFloat,
         string(floatType):        parseNumberAndFloat,
@@ -238,10 +238,13 @@ const (
     paramJsonInput     = "--jsonInput"
     paramOutputCols    = "--output-cols"
     paramOutputRows    = "--output-rows"
+    paramUserName      = "--username"
+    paramPassword      = "--password"
+    paramDomain        = "--domain"
 )
 
 var (
-    paramCommand         = []string{paramRegion, paramProjectId, paramDebug, paramProfile, paramHelp, paramMode, paramJsonInput, paramOutputCols, paramOutputRows}
+    paramCommand         = []string{paramRegion, paramProjectId, paramDebug, paramProfile, paramHelp, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain}
     systemCommand        = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
     configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang}
     configureShowParam   = []string{paramProfile, paramOutputCols, paramOutputRows}

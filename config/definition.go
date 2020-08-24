@@ -69,12 +69,12 @@ const (
     expiresAt      = "expires_at"
     UpdaterDiff    = 31536000
 
-    cloudShell = "CLOUD_SHELL"
-    Success    = "success"
-    Failed     = "failed"
-    No         = "n"
-    Yes        = "y"
-    True       = "true"
+    cloudShellKey   = "STACK"
+    cloudShellValue = "cloudshell"
+    Success         = "success"
+    Failed          = "failed"
+    No              = "n"
+    Yes             = "y"
 )
 
 var IsMutual = false // 是否是无交互模式
