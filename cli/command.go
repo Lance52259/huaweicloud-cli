@@ -21,7 +21,7 @@ type Command struct {
 
     // Event Handles
     HandleBeforeRequest func(*Context, *meta.CLIRequest) error // Invoke after Context parsed, and before RESTful invoking
-    HandleAfterRequest  func(*http.Response, *Context) error
+    HandleAfterRequest  func(string, *http.Response, *Context) error
 }
 
 func printServiceUsage(service string) {
