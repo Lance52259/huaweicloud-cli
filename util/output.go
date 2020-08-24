@@ -749,7 +749,7 @@ func completeColumns(data interface{}, outputDef *OutputDefinition) bool {
                 outputDef.TableFormat.Columns = append(outputDef.TableFormat.Columns, colum)
             }
         } else {
-            index := strings.LastIndex(outputDef.TableFormat.TablePath, ".")
+            index := strings.LastIndex(outputDef.TableFormat.TablePath, Separator)
             colum := Column{
                 Name:  outputDef.TableFormat.TablePath[index+1:],
                 Align: AlignCentre,
