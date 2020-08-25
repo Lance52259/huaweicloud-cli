@@ -1409,15 +1409,35 @@ func doOutput(result string, response *http.Response, cliContext *Context) {
         result = config.NullString
     }
 
-    format := getOutputFormat(cliContext)
-
-    processOutput(result, format, cliContext.command.definition)
-
     if cliContext.command.HandleAfterRequest != nil {
-        err := cliContext.command.HandleAfterRequest(response, cliContext)
+        err := cliContext.command.HandleAfterRequest(result, response, cliContext)
         if err != nil {
             fmt.Println(err)
             return
         }
+    } else {
+        format := getOutputFormat(cliContext)
+        processOutput(result, format, cliContext.command.definition)
     }
+}
+
+func getOutputFormat(cliContext *Context) string {
+
+    input := cliContext.inputParams
+    for _, v := range input {
+        if strings.HasPrefix(strings.ToLower(v), paramOutputCols) || strings.HasPrefix(strings.ToLower(v), paramOutputRows) {
+            return config.TableFormat
+        }
+    }
+
+    value := getValueFromOptions(config.Output, cliContext.options)
+    if len(value) != 0 {
+        return value
+    }
+
+    if len(cliContext.profile.OutputFormat) > 0 {
+        return cliContext.profile.OutputFormat
+    }
+
+    return config.RawFormat
 }

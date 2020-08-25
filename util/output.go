@@ -585,7 +585,7 @@ func getWides(wideMap map[string]int, totalWide int, resultMap map[string]int) {
    	└───┴─────────────────────────────────────────────────────────┴────────────────────────┴──────────┘
 */
 func doTableOutput(outputCtx string, outputDef *TablePrintInfo, format string) {
-    // get output de tail info
+    // get output detail info
     mode, outputItems := getTableFormat(format)
 
     cols := list.New()
@@ -739,7 +739,8 @@ func completeColumns(data interface{}, outputDef *OutputDefinition) bool {
             fmt.Println(GetMessage(MSG_NOT_ARRAY_OR_SLICE_ERROR, Language))
             return true
         }
-        if jsonMap, ok := obj[0].(map[string]interface{}); ok {
+        jsonMap, ok := obj[0].(map[string]interface{})
+        if ok {
             for key := range jsonMap {
                 colum := Column{
                     Name:  key,
@@ -747,9 +748,15 @@ func completeColumns(data interface{}, outputDef *OutputDefinition) bool {
                 }
                 outputDef.TableFormat.Columns = append(outputDef.TableFormat.Columns, colum)
             }
-            return false
+        } else {
+            index := strings.LastIndex(outputDef.TableFormat.TablePath, Separator)
+            colum := Column{
+                Name:  outputDef.TableFormat.TablePath[index+1:],
+                Align: AlignCentre,
+            }
+            outputDef.TableFormat.Columns = append(outputDef.TableFormat.Columns, colum)
         }
-        return true
+        return false
     default:
         fmt.Println(GetMessage(MSG_NOT_ARRAY_OR_SLICE_ERROR, Language))
         return true

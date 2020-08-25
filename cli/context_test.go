@@ -122,7 +122,7 @@ func TestGetValueFromOptions(t *testing.T) {
     options := []string{"--region=xxx", "--output=json"}
     key := "output"
     value := getValueFromOptions(key, options)
-    assert.Equal(t, "json", value)
+    assert.Equal(t, config.JsonFormat, value)
 }
 
 func TestUseAnonymousParamCheck(t *testing.T) {

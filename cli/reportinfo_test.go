@@ -26,7 +26,7 @@ func TestConstructReportInfo(t *testing.T) {
     profile := config.Profile{
         ProfileName:  "test",
         AuthMode:     meta.AkSk,
-        OutputFormat: "json",
+        OutputFormat: config.JsonFormat,
     }
 
     profile.SetConfiguration(&configure)
@@ -72,7 +72,7 @@ func TestGetUserIdAndDomainIdByAk(t *testing.T) {
     profile := config.Profile{
         ProfileName:  "test",
         AuthMode:     meta.AkSk,
-        OutputFormat: "json",
+        OutputFormat: config.JsonFormat,
     }
 
     profile.SetConfiguration(&configure)
@@ -91,7 +91,7 @@ func TestGetUserIdAndDomainIdByToken(t *testing.T) {
     profile := config.Profile{
         ProfileName:  "test",
         AuthMode:     meta.XAuthToken,
-        OutputFormat: "json",
+        OutputFormat: config.JsonFormat,
     }
 
     profile.SetConfiguration(&configure)

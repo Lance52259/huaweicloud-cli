@@ -501,7 +501,8 @@ func TestDoConfigureCmd(t *testing.T) {
     configPath := meta.GetRootPath() + "config.json"
     _ = os.Remove(configPath)
 
-    targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "TESTACCESSKEYIDNUM01", SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", OutputFormat: "json"}
+    targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "TESTACCESSKEYIDNUM01",
+        SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", OutputFormat: config.JsonFormat}
     cmd := []string{"hcloud", "configure", "set", "--profile=test", "--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     doConfigureCmd(cmd)
 
@@ -533,7 +534,7 @@ func TestDoConfigureCmd(t *testing.T) {
     profile.SetConfiguration(nil)
     assert.Equal(t, config.Profile{}, profile)
 
-    targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", OutputFormat: "json"}
+    targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", OutputFormat: config.JsonFormat}
     cmd = []string{"hcloud", "configure", "set", "--profile=test", "--X-Auth-Token=1"}
     doConfigureCmd(cmd)
     conf, err = config.LoadConfiguration(cipherKey)
@@ -675,7 +676,7 @@ func TestCreateAndSetAnonymousProfile(t *testing.T) {
 
     expectProfile := &config.Profile{
         AuthMode:        meta.AkSk,
-        OutputFormat:    "raw",
+        OutputFormat:    config.RawFormat,
         AccessKeyId:     "x",
         SecretAccessKey: "xxx",
     }
