@@ -230,7 +230,7 @@ func TestSetApiDefinitionRequest(t *testing.T) {
 
     testMap := make(map[string]interface{})
     testMap["test"] = "testValue"
-    bodyMap["body"] = testMap
+    bodyMap[paramPositionBody] = testMap
     apiDef.Request.Path = "/v1.1/{project_id}/cloudservers"
     setApiDefinitionRequest(bodyMap, &apiDef)
     assert.Equal(t, "/v1.1/{{project_id}}/cloudservers", apiDef.Request.Path)
@@ -332,7 +332,7 @@ func TestParseQueryItem(t *testing.T) {
     var outParamsArr []meta.InnerParam
     err := parseQueryItem(paramMap, inParam, &outParamsArr)
     assert.Nil(t, err)
-    expect := []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: "query", Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+    expect := []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
         ParamType: "array<string>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 
@@ -344,7 +344,7 @@ func TestParseQueryItem(t *testing.T) {
     itemsMap["maximum"] = float64(63)
     err = parseQueryItem(paramMap, inParam, &outParamsArr)
     assert.Nil(t, err)
-    expect = []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: "query", Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
+    expect = []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: paramPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
         ParamType: "array<float>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 }
@@ -366,7 +366,7 @@ func TestSetSingleLevelParamValue(t *testing.T) {
     var outParamsArr []meta.InnerParam
     err := setSingleLevelParamValue(paramMap, &outParamsArr)
     assert.Nil(t, err)
-    expect := []meta.InnerParam{{ParamName: "job_type.[N]", Alias: "job_type.[N]", Position: "query", Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+    expect := []meta.InnerParam{{ParamName: "job_type.[N]", Alias: "job_type.[N]", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
         ParamType: "array<string>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 }
@@ -822,4 +822,15 @@ func TestGetOutputFormat(t *testing.T) {
     cliContext.inputParams = inputParam
     format = getOutputFormat(cliContext)
     assert.Equal(t, config.TableFormat, format)
+}
+
+func TestCheckJsonInputParam(t *testing.T) {
+    jsonInputMap := map[string]interface{}{
+        "aaa": "bbb",
+    }
+    check := checkJsonInputParam(jsonInputMap)
+    assert.True(t, !check)
+    jsonInputMap[paramPositionPath] = "xxx"
+    check = checkJsonInputParam(jsonInputMap)
+    assert.True(t, check)
 }

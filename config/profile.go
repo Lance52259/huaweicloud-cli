@@ -30,7 +30,7 @@ func CreateProfile(profileName string) Profile {
     return Profile{
         ProfileName:  profileName,
         AuthMode:     meta.AkSk,
-        OutputFormat: "json",
+        OutputFormat: JsonFormat,
     }
 }
 

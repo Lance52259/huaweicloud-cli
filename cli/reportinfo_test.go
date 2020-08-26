@@ -149,18 +149,18 @@ func TestSendHelpReportInfo(t *testing.T) {
     meta.SetDefaultPath()
 
     paramMap := map[string]string{
-        "access-key": "TESTACCESSKEYIDXXX01",
-        "secret-key": "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
-        "profile":    "test01",
+        config.AccessKey:    "TESTACCESSKEYIDXXX01",
+        config.SecretKey:    "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
+        config.ProfileField: "test01",
     }
 
     // 创建一个含有default profile的configuration
 
     if err := config.ModifyConfiguration(paramMap, config.SetOperation); err == nil {
         paramMap = map[string]string{
-            "access-key": "TESTACCESSKEYIDXXX01",
-            "secret-key": "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
-            "profile":    "test02",
+            config.AccessKey:    "TESTACCESSKEYIDXXX01",
+            config.SecretKey:    "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
+            config.ProfileField: "test02",
         }
         if err := config.ModifyConfiguration(paramMap, config.SetOperation); err == nil {
             params := []string{
