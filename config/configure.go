@@ -890,7 +890,7 @@ func configTableOutPut(paramMap map[string]string, body string) {
             cols = v
         }
     }
-    format := "table"
+    format := TableFormat
     columns := make([]util.Column, 1)
     numColum := util.Column{
         Name:    "NO.",

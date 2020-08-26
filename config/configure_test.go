@@ -68,7 +68,7 @@ func getProfileAndParamMap(profileName string, accessKey string, secretKey strin
         AuthMode:        meta.AkSk,
         AccessKeyId:     accessKey,
         SecretAccessKey: secretKey,
-        OutputFormat:    "json",
+        OutputFormat:    JsonFormat,
     }
 
     return p, paramMap
@@ -586,7 +586,7 @@ func TestSetDefaultValue(t *testing.T) {
     paramMap := make(map[string]string)
     paramMap["test"] = "test"
     setDefaultValue(paramMap)
-    assert.Equal(t, "json", paramMap[Output])
+    assert.Equal(t, JsonFormat, paramMap[Output])
 }
 
 func TestSetLanguage(t *testing.T) {
@@ -604,7 +604,7 @@ func TestSetValue(t *testing.T) {
         "access-key": "TESTACCESSKEYIDNUM01",
         "secret-key": "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
         "region":     "cn-north-7",
-        "output":     "json",
+        "output":     JsonFormat,
         "project-id": "projectIdxxxxxxxxxxxxxxxxxxxx001",
         "domain-id":  "domainIdxxxxxxxxxxxxxxxxxxxxx001",
     }
@@ -612,12 +612,12 @@ func TestSetValue(t *testing.T) {
     assert.NotNil(t, profile.AccessKeyId, profile.SecretAccessKey)
     assert.Equal(t, "cn-north-7", profile.Region)
     assert.True(t, meta.AuthMode("AKSK") == profile.AuthMode)
-    assert.Equal(t, "json", profile.OutputFormat)
+    assert.Equal(t, JsonFormat, profile.OutputFormat)
     assert.Equal(t, "projectIdxxxxxxxxxxxxxxxxxxxx001", profile.ProjectId)
     assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", profile.DomainId)
     profile = Profile{
         AuthMode:     meta.XAuthToken,
-        OutputFormat: "raw",
+        OutputFormat: RawFormat,
     }
     profile.SetConfiguration(&Configuration{Crypter: util.GenerateCryptKey()})
     paramMap = map[string]string{

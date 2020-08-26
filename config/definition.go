@@ -39,7 +39,9 @@ const (
     Usage           = "Usage"
     Debug           = "debug"
     Help            = "help"
-
+    RawFormat       = "raw"
+    JsonFormat      = "json"
+    TableFormat     = "table"
     UserName        = "username"
     Password        = "password"
     Domain          = "domain"
