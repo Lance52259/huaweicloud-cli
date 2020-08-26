@@ -217,6 +217,15 @@ func TestUserParamSliceLess(t *testing.T) {
         "--mapping1.rules.1.local.7.user.name=LocalUser",
         "--test.rules.1.local.3.user.name=LocalUser"}
 
-    sort.Sort(UserParamSlice(paramCmd))
+    UserParamCmd := UserParamSlice(paramCmd)
+
+    result := UserParamCmd.Len()
+    assert.Equal(t, 13, result)
+
+    flag := UserParamCmd.Less(2, 3)
+    assert.True(t, flag)
+
+    sort.Sort(UserParamCmd)
+
     assert.Equal(t, expected, paramCmd)
 }

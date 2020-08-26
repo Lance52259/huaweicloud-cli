@@ -7,8 +7,7 @@ import (
 )
 
 func TestGetCredentialAKSK(t *testing.T) {
-    var url string
-    url = "https://hwcloudclitest.br-iaas-odin1.huaweicloud.com:8443/HWCloudCliTest"
+    url := "https://hwcloudclitest.br-iaas-odin1.huaweicloud.com:8443/HWCloudCliTest"
     request, err := http.NewRequest("GET", url, nil)
     if err != nil {
         err = GetCredentialAKSK(request, "test", "")
