@@ -1132,7 +1132,7 @@ func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
     } else {
         currentPath, err := os.Getwd()
         if err != nil {
-            panic(util.GetMessage(util.MSG_PARAM_JSON_GETPATH_FAILED_ERROR, config.Language))
+            return nil, fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSON_GETPATH_FAILED_ERROR, config.Language))
         }
         jsonInputFile = currentPath + string(os.PathSeparator) + InputFilePath
     }
@@ -1140,7 +1140,9 @@ func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
     if err != nil {
         return nil, err
     }
-
+    if !checkJsonInputParam(jsonInputMap) {
+        return nil, fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, config.Language))
+    }
     return jsonInputMap, nil
 }
 

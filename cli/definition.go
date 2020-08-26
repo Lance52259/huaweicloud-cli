@@ -35,24 +35,27 @@ const (
     floatCount  = 64
     maxParamNum = 100
 
-    Bash   = "bash"
-    hCloud = "hcloud"
-
-    equalSign     = "="
-    addSign       = "&"
-    atSign        = "@"
-    yes           = "-y"
-    clear         = "--clear"
-    regionHelpStr = "--region\n    required    string    "
-    minLength     = "minLength"
-    maxLength     = "maxLength"
-    pattern       = "pattern"
-    minItems      = "minItems"
-    maxItems      = "maxItems"
-    maximum       = "maximum"
-    minimum       = "minimum"
-
-    jsonInput = "jsonInput"
+    Bash                  = "bash"
+    hCloud                = "hcloud"
+    equalSign             = "="
+    addSign               = "&"
+    atSign                = "@"
+    yes                   = "-y"
+    clear                 = "--clear"
+    regionHelpStr         = "--region\n    required    string    "
+    minLength             = "minLength"
+    maxLength             = "maxLength"
+    pattern               = "pattern"
+    minItems              = "minItems"
+    maxItems              = "maxItems"
+    maximum               = "maximum"
+    minimum               = "minimum"
+    jsonInput             = "jsonInput"
+    paramPositionPath     = "path"
+    paramPositionQuery    = "query"
+    paramPositionBody     = "body"
+    paramPositionFormData = "formData"
+    paramPositionheader   = "header"
 )
 
 type CmdType string
@@ -251,8 +254,8 @@ var (
     configureListParam   = []string{paramOutputCols, paramOutputRows}
     configureDeleteParam = []string{paramProfile}
     autoCompleteParam    = []string{config.On, config.Off}
-
-    requestMethodList = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
+    requestMethodList    = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
+    jsonInputTarget      = []string{paramPositionPath, paramPositionQuery, paramPositionBody, paramPositionFormData, paramPositionheader}
 )
 
 var confParameters = map[string][]string{
