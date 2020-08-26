@@ -6,21 +6,40 @@ import (
     "testing"
 )
 
-func TestGetCanonicalizeHeader(t *testing.T) {
+func TestGetCredentialAKSK(t *testing.T) {
+    var url string
+    url = "https://hwcloudclitest.br-iaas-odin1.huaweicloud.com:8443/HWCloudCliTest"
+    request, err := http.NewRequest("GET", url, nil)
+    if err != nil {
+        err = GetCredentialAKSK(request, "test", "")
+        assert.NotNil(t, err)
+        err = GetCredentialAKSK(request, "", "test")
+        assert.NotNil(t, err)
+    }
+}
 
-    inputHeaders := make(map[string][]string)
-    inputHeaders[HEADER_DATE] = []string{"Sat, 12 Oct 2015 08:12:38 GMT"}
-    dstHeader := getCanonicalizeHeader(inputHeaders)
-    assert.Equal(t, "\n\nSat, 12 Oct 2015 08:12:38 GMT", dstHeader)
+func TestHmacSha1(t *testing.T) {
+    key := []byte("Y8g7q")
+    value := []byte("1234")
+    expected := []byte{0x12, 0x96, 0xfc, 0x58, 0xba, 0x1b, 0xe8, 0x53, 0xd9, 0xb6, 0x3d, 0xab, 0x19, 0x66, 0x4, 0x7d, 0xef, 0x2e, 0x70, 0x80}
+    result := HmacSha1(key, value)
+    assert.Equal(t, expected, result)
+}
 
-    inputHeaders[HEADER_DATE_OBS] = []string{"Tue, 15 Oct 2015 07:20:09 GMT"}
-    inputHeaders[HEADER_STS_TOKEN_OBS] = []string{"YwkaRTbdY8g7q"}
-    inputHeaders[HEADER_HOST] = []string{"bucket.obs.cn-north-4.myhuaweicloud.com"}
-    inputHeaders["x-obs-meta-name"] = []string{"name1", "name2"}
+func TestGetBucketName(t *testing.T) {
+    host := "https://bucket.obs.cn-north-1.myhuaweicloud.com/object.txt"
+    result := getBucketName(host)
+    expected := "bucket"
+    assert.Equal(t, expected, result)
 
-    dstHeader = getCanonicalizeHeader(inputHeaders)
+    host = "https://obs.cn-north-1.myhuaweicloud.com/object.txt"
+    result = getBucketName(host)
+    expected = ""
+    assert.Equal(t, expected, result)
 
-    assert.Equal(t, "\n\n\nx-obs-date:Tue, 15 Oct 2015 07:20:09 GMT\nx-obs-meta-name:name1,name2\nx-obs-security-token:YwkaRTbdY8g7q", dstHeader)
+    host = "https:"
+    result = getBucketName(host)
+    assert.Equal(t, expected, result)
 }
 
 func TestGetCanonicalizeResource(t *testing.T) {
@@ -63,6 +82,81 @@ func TestGetCanonicalizeResource(t *testing.T) {
     assert.Equal(t, "/obs.ccc.com/object.txt", dstUrl)
 }
 
+func TestGetSignHeader(t *testing.T) {
+    paramMap := map[string][]string{
+        "Content-Type": {"application/json;charset=UTF-8"},
+        "Date":         {"Tue, 25 Aug 2020 08:51:59 GMT"},
+    }
+    tempHeader, signMembers := getSignHeader(paramMap)
+
+    expectedTempHeader := map[string][]string{
+        "content-md5":  {""},
+        "content-type": {"application/json;charset=UTF-8"},
+        "date":         {"Tue, 25 Aug 2020 08:51:59 GMT"},
+    }
+    expectedSignMembers := []string{"content-md5", "content-type", "date"}
+    assert.Equal(t, expectedTempHeader, tempHeader)
+    assert.Equal(t, expectedSignMembers, signMembers)
+
+    paramMap["content-md5"] = []string{"content-md5"}
+    tempHeader, signMembers = getSignHeader(paramMap)
+    expectedTempHeader = map[string][]string{
+        "content-md5":  {"content-md5"},
+        "content-type": {"application/json;charset=UTF-8"},
+        "date":         {"Tue, 25 Aug 2020 08:51:59 GMT"},
+    }
+    assert.Equal(t, expectedTempHeader, tempHeader)
+    assert.Equal(t, expectedSignMembers, signMembers)
+}
+
+func TestGetObsHeader(t *testing.T) {
+    tempHeader := map[string][]string{
+        "content-md5":     {"content-md5", "content-md5"},
+        "x-obs-test":      {"application/json", "charset=UTF-8"},
+        "x-obs-meta-test": {"Tue", "08:51:59", "GMT"},
+    }
+    signMember := "content-md5"
+    result := getObsHeader(tempHeader, signMember)
+    expected := "content-md5,content-md5"
+    assert.Equal(t, expected, result)
+
+    signMember = "x-obs-test"
+    result = getObsHeader(tempHeader, signMember)
+    expected = "x-obs-test:application/json,charset=UTF-8"
+    assert.Equal(t, expected, result)
+
+    signMember = "x-obs-meta-test"
+    result = getObsHeader(tempHeader, signMember)
+    expected = "x-obs-meta-test:Tue,08:51:59,GMT"
+    assert.Equal(t, expected, result)
+}
+
+func TestGetCanonicalizeHeader(t *testing.T) {
+
+    inputHeaders := make(map[string][]string)
+    inputHeaders[headerDate] = []string{"Sat, 12 Oct 2015 08:12:38 GMT"}
+    dstHeader := getCanonicalizeHeader(inputHeaders)
+    assert.Equal(t, "\n\nSat, 12 Oct 2015 08:12:38 GMT", dstHeader)
+
+    inputHeaders[headerDateObs] = []string{"Tue, 15 Oct 2015 07:20:09 GMT"}
+    inputHeaders[headerStsTokenObs] = []string{"YwkaRTbdY8g7q"}
+    inputHeaders[headerHost] = []string{"bucket.obs.cn-north-4.myhuaweicloud.com"}
+    inputHeaders["x-obs-meta-name"] = []string{"name1", "name2"}
+
+    dstHeader = getCanonicalizeHeader(inputHeaders)
+
+    assert.Equal(t, "\n\n\nx-obs-date:Tue, 15 Oct 2015 07:20:09 GMT\nx-obs-meta-name:name1,name2\nx-obs-security-token:YwkaRTbdY8g7q", dstHeader)
+}
+
+func TestGetStringToSign(t *testing.T) {
+    method := "GET"
+    canonicalizeHeader := "Header"
+    canonicalizeUrl := "https://cli-test2.obs.cn-north-1.myhuaweicloud.com/"
+    result := getStringToSign(method, canonicalizeHeader, canonicalizeUrl)
+    expected := "GET\nHeader\nhttps://cli-test2.obs.cn-north-1.myhuaweicloud.com/"
+    assert.Equal(t, expected, result)
+}
+
 func TestGetCredentialOBSAKSK(t *testing.T) {
 
     url := "https://cli-test2.obs.cn-north-1.myhuaweicloud.com/"
@@ -74,4 +168,17 @@ func TestGetCredentialOBSAKSK(t *testing.T) {
 
     err = GetCredentialOBSAKSK(request, "accessKey", "", "")
     assert.NotNil(t, err)
+}
+
+func TestBase64Encode(t *testing.T) {
+    expected := "test"
+    encodeStr := []byte{0xb5, 0xeb, 0x2d}
+    result := Base64Encode(encodeStr)
+    assert.Equal(t, expected, result)
+}
+
+func TestBase64Decode(t *testing.T) {
+    expected := []byte{0xb5, 0xeb, 0x2d}
+    result := Base64Decode("test")
+    assert.Equal(t, expected, result)
 }

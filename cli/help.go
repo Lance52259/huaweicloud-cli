@@ -8,6 +8,7 @@ import (
     "hwcloudcli/util"
     "net/http"
     "sort"
+    "strconv"
     "strings"
     "time"
 )
@@ -249,6 +250,57 @@ func (p ParamSlice) Less(i, j int) bool {
     }
 
     return p[i].ParamName < p[j].ParamName
+}
+
+type UserParamSlice []string
+
+func (u UserParamSlice) Len() int {
+    return len(u)
+}
+
+func (u UserParamSlice) Swap(i, j int) {
+    u[i], u[j] = u[j], u[i]
+}
+
+func (u UserParamSlice) Less(i, j int) bool {
+    iParamKey, _ := getParamDetail(u[i])
+    jParamKey, _ := getParamDetail(u[j])
+    iList := strings.Split(iParamKey, config.Separator)
+    jList := strings.Split(jParamKey, config.Separator)
+    length := getMinValue(len(iList), len(jList))
+    for k := 0; k < length; k++ {
+        iValue, err := strconv.Atoi(iList[k])
+        if err != nil || iValue < 0 {
+            if strings.Compare(iList[k], jList[k]) == 0 {
+                continue
+            } else {
+                return strings.Compare(iList[k], jList[k]) < 0
+            }
+        }
+        jValue, err := strconv.Atoi(jList[k])
+        if err != nil || jValue < 0 {
+            if strings.Compare(iList[k], jList[k]) == 0 {
+                continue
+            } else {
+                return strings.Compare(iList[k], jList[k]) < 0
+            }
+        }
+
+        if iValue == jValue {
+            continue
+        } else {
+            return iValue < jValue
+        }
+    }
+
+    return len(iList) < len(jList)
+}
+
+func getMinValue(a, b int) int {
+    if a < b {
+        return a
+    }
+    return b
 }
 
 func MetaCmdHelp() {

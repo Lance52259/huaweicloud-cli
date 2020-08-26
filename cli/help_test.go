@@ -17,32 +17,36 @@ func TestIsHelp(t *testing.T) {
     }
     isHelp := IsHelp(serviceCmd)
     assert.False(t, isHelp)
-}
 
-func TestIsHelpTrue(t *testing.T) {
-
-    meta.SetDefaultPath()
-    serviceCmd := []string{
+    serviceCmd = []string{
         "hcloud",
         "--help",
     }
-    isHelp := IsHelp(serviceCmd)
+    isHelp = IsHelp(serviceCmd)
     assert.True(t, isHelp)
-}
 
-func TestIsHelpFalse(t *testing.T) {
-
-    meta.SetDefaultPath()
-    serviceCmd := []string{
+    serviceCmd = []string{
         "hcloud",
     }
-    isHelp := IsHelp(serviceCmd)
+    isHelp = IsHelp(serviceCmd)
     assert.False(t, isHelp)
+
 }
 
 func TestOptionHelp(t *testing.T) {
 
     optionHelp()
+    assert.True(t, true)
+}
+
+func TestPrintTip(t *testing.T) {
+    printTip("test", "tips")
+    assert.True(t, true)
+}
+
+func TestServiceSupport(t *testing.T) {
+    InnerRequestFlag = true
+    serviceSupport()
     assert.True(t, true)
 }
 
@@ -54,30 +58,8 @@ func TestSystemHelp(t *testing.T) {
 
 }
 
-func TestServiceSupport(t *testing.T) {
-    InnerRequestFlag = true
-    serviceSupport()
-    assert.True(t, true)
-}
-
 func TestGetUsage(t *testing.T) {
-    InnerRequestFlag = true
-    serviceCmd := []string{
-        "hcloud",
-        "ecs",
-        "ListServersDetails",
-        "--access-key=TESTACCESSKEYIDNUM01",
-        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-        "--region=br-iaas-odin1",
-        "--project_id=060576828680d5762f20c0134588f135",
-        "--page=2",
-        "--limit=5",
-        "--profile=aoding",
-    }
-
-    _, _ = constructCommand(serviceCmd)
     paramsLib := ParamsLib
-    sort.Sort(ParamSlice(paramsLib))
     // get params
     for index := 0; index < len(paramsLib); index++ {
 
@@ -91,24 +73,60 @@ func TestGetUsage(t *testing.T) {
     }
 }
 
+func TestGetRequired(t *testing.T) {
+    paramsLib := ParamsLib
+    param := paramsLib[0]
+    param.Required = false
+    result := getRequired(&param)
+    assert.Equal(t, "optional", result)
+
+    param.Required = true
+    result = getRequired(&param)
+    assert.Equal(t, "required", result)
+}
+
+func TestIsHiddenParam(t *testing.T) {
+    result := isHiddenParam("test")
+    assert.False(t, result)
+    result = isHiddenParam("X-Auth-Token")
+    assert.True(t, result)
+    result = isHiddenParam("authorization")
+    assert.True(t, result)
+}
+
 func TestAssociationService(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     AssociationService("ecs", "List")
-}
 
-func TestAssociationServiceIsValidInput(t *testing.T) {
-    InnerRequestFlag = true
     meta.SetDefaultPath()
     AssociationService("ecss", "help")
 }
 
-func TestGetAllService(t *testing.T) {
+func TestGetMinValue(t *testing.T) {
+    result := getMinValue(1, 2)
+    assert.Equal(t, 1, result)
+
+    result = getMinValue(2, 1)
+    assert.Equal(t, 1, result)
+
+    result = getMinValue(2, 2)
+    assert.Equal(t, 2, result)
+}
+
+func TestMetaCmdHelp(t *testing.T) {
+    MetaCmdHelp()
+    assert.True(t, true)
+}
+
+func TestWriteLocalCache(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, _, err := getAllService()
-    assert.NotNil(t, services)
+    fileName := meta.GetMetadataPath() + meta.ServiceListFile
+    servicesFromRemote, globalService, err := getServicesFromRemote()
     assert.Nil(t, err)
+    writeLocalCache(fileName, meta.FC_HELP, servicesFromRemote, globalService)
+
 }
 
 func TestGetServiceOperations(t *testing.T) {
@@ -152,12 +170,53 @@ func TestGetApiDetailFromRemote(t *testing.T) {
 
 }
 
-func TestWriteLocalCache(t *testing.T) {
+func TestGetAllService(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    fileName := meta.GetMetadataPath() + meta.ServiceListFile
-    servicesFromRemote, globalService, err := getServicesFromRemote()
+    services, _, _, err := getAllService()
+    assert.NotNil(t, services)
     assert.Nil(t, err)
-    writeLocalCache(fileName, meta.FC_HELP, servicesFromRemote, globalService)
+}
 
+func TestSetFormatLang(t *testing.T) {
+    result := setFormatLang("cn")
+    assert.Equal(t, "zh-cn", result)
+    result = setFormatLang("en")
+    assert.Equal(t, "en-us", result)
+}
+
+func TestUserParamSliceLess(t *testing.T) {
+    paramCmd := []string{
+        "--mapping.rules.1.local.1.user.name=LocalUser",
+        "--mapping.rules.1.local.2.user.name=LocalUser",
+        "--mapping.rules.1.remote.1.type=orgPersonType",
+        "--test.rules.1.local.3.user.name=LocalUser",
+        "--21.rules.1.local.5.user.name=LocalUser",
+        "--22.rules.1.local1.4.user.name=LocalUser",
+        "--mapping1.rules.1.local.7.user.name=LocalUser",
+        "--mapping.rules.1.remote.8.user.name=LocalUser",
+        "--mapping.rules.2.local.6.user.name=LocalUser",
+        "--mapping.rules.1.local.14.user.name=LocalUser",
+        "--mapping.rules.3.local.12.user.1=LocalUser",
+        "--mapping.rules.3.local.12.user.1.1=LocalUser",
+        "--mapping.rules.3.local.12.user.22=LocalUser",
+    }
+
+    expected := []string{
+        "--21.rules.1.local.5.user.name=LocalUser",
+        "--22.rules.1.local1.4.user.name=LocalUser",
+        "--mapping.rules.1.local.1.user.name=LocalUser",
+        "--mapping.rules.1.local.2.user.name=LocalUser",
+        "--mapping.rules.1.local.14.user.name=LocalUser",
+        "--mapping.rules.1.remote.1.type=orgPersonType",
+        "--mapping.rules.1.remote.8.user.name=LocalUser",
+        "--mapping.rules.2.local.6.user.name=LocalUser",
+        "--mapping.rules.3.local.12.user.1=LocalUser",
+        "--mapping.rules.3.local.12.user.1.1=LocalUser",
+        "--mapping.rules.3.local.12.user.22=LocalUser",
+        "--mapping1.rules.1.local.7.user.name=LocalUser",
+        "--test.rules.1.local.3.user.name=LocalUser"}
+
+    sort.Sort(UserParamSlice(paramCmd))
+    assert.Equal(t, expected, paramCmd)
 }
