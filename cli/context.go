@@ -85,8 +85,8 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
     if err != nil {
         return err
     }
-
-    sort.Strings(ctx.bodyParams)
+    // 排序
+    sort.Sort(UserParamSlice(ctx.bodyParams))
     ctx.jsonInput = jsonInputMap
     ctx.inputParams = inputParams
 
