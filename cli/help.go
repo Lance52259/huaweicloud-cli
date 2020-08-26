@@ -271,18 +271,18 @@ func (u UserParamSlice) Less(i, j int) bool {
     for k := 0; k < length; k++ {
         iValue, err := strconv.Atoi(iList[k])
         if err != nil || iValue < 0 {
-            if strings.Compare(iList[k], jList[k]) == 0 {
+            if iList[k] == jList[k] {
                 continue
             } else {
-                return strings.Compare(iList[k], jList[k]) < 0
+                return iList[k] < jList[k]
             }
         }
         jValue, err := strconv.Atoi(jList[k])
         if err != nil || jValue < 0 {
-            if strings.Compare(iList[k], jList[k]) == 0 {
+            if iList[k] == jList[k] {
                 continue
             } else {
-                return strings.Compare(iList[k], jList[k]) < 0
+                return iList[k] < jList[k]
             }
         }
 

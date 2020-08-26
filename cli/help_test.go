@@ -59,7 +59,23 @@ func TestSystemHelp(t *testing.T) {
 }
 
 func TestGetUsage(t *testing.T) {
+    InnerRequestFlag = true
+    serviceCmd := []string{
+        "hcloud",
+        "ecs",
+        "ListServersDetails",
+        "--access-key=TESTACCESSKEYIDNUM01",
+        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        "--region=br-iaas-odin1",
+        "--project_id=060576828680d5762f20c0134588f135",
+        "--page=2",
+        "--limit=5",
+        "--profile=aoding",
+    }
+    _, _ = constructCommand(serviceCmd)
+
     paramsLib := ParamsLib
+    sort.Sort(ParamSlice(paramsLib))
     // get params
     for index := 0; index < len(paramsLib); index++ {
 
@@ -74,9 +90,9 @@ func TestGetUsage(t *testing.T) {
 }
 
 func TestGetRequired(t *testing.T) {
-    paramsLib := ParamsLib
-    param := paramsLib[0]
-    param.Required = false
+    param := meta.InnerParam{
+        Required: false,
+    }
     result := getRequired(&param)
     assert.Equal(t, "optional", result)
 
