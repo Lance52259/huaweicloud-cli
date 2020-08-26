@@ -806,7 +806,7 @@ func isJsonInput(inputParams []string) bool {
     for jj := 0; jj < len(inputParams); jj++ {
         inputParam := inputParams[jj]
         paramKey, _ := getParamDetail(inputParam)
-        if paramKey == jsonInput {
+        if strings.EqualFold(paramKey, jsonInput) {
             return true
         }
     }
@@ -1043,6 +1043,7 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 
     return paramKey[:strings.LastIndex(paramKey, config.Separator)], nil
 }
+
 // 将cli输入参数转换为内部API可识别参数
 // param为注入参数
 // paramsLib 内存param集合
@@ -1704,6 +1705,7 @@ func replaceCustomInfo(customInfo *meta.ApiDefinition, command *Command) error {
 func hasDuplicateParam(inputParams []string) error {
 
     sort.Strings(inputParams)
+
     for index := 0; index < len(inputParams)-1; index++ {
         paramKeyCur, _ := getParamDetail(inputParams[index])
         paramKeyPost, _ := getParamDetail(inputParams[index+1])
@@ -1845,6 +1847,7 @@ func processServiceCommand(serviceCmd []string) {
         return
     }
 
+    // 校验必填参数
     if err := checkRequiredParam(&command, inputParams); err != nil {
         // 上报用户查询信息
         SendHelpReportInfo(serviceCmd)
