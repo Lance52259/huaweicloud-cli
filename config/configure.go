@@ -642,18 +642,40 @@ func setOldProfileValue(paramMap map[string]string, profile *Profile) error {
     if !hasModifiedParam(paramMap) {
         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_NOCHANGE_TIP, Language))
     }
+    err := checkInputModeAndKey(paramMap)
+    if err != nil {
+        return err
+    }
+    return setValue(paramMap, profile)
+}
 
-    if ((paramMap[AccessKey] != NullString) && (paramMap[SecretKey] == NullString)) ||
-        ((paramMap[AccessKey] == NullString) && (paramMap[SecretKey] != NullString)) {
+func checkInputModeAndKey(paramMap map[string]string) error {
+    mode, modeInParam := paramMap[Mode]
+    _, akInParam := paramMap[AccessKey]
+    _, skInParam := paramMap[SecretKey]
+    _, xAuTokenInParam := paramMap[XAuthToken]
+    if (akInParam && !skInParam) || (!akInParam && skInParam) {
         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_NOTOGETHER_ERROR, Language))
     }
-
-    return setValue(paramMap, profile)
+    if modeInParam {
+        if strings.EqualFold(mode, string(meta.AkSk)) {
+            // 如果mode=aksk 不能有 X-Auth-Token参数
+            if xAuTokenInParam {
+                return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_TOKEN_DISABLED_ERROR, Language))
+            }
+        } else if strings.EqualFold(mode, string(meta.XAuthToken)) {
+            // 如果mode=token 不能有access-key和secret-key参数
+            if akInParam || skInParam {
+                return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_DISABLED_ERROR, Language))
+            }
+        }
+    }
+    return nil
 }
 
 func setDefaultValue(paramMap map[string]string) {
     if len(paramMap[Output]) == 0 {
-        paramMap[Output] = "json"
+        paramMap[Output] = JsonFormat
     }
 }
 

@@ -394,15 +394,15 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
         paramPosition := item.Position
 
         switch paramPosition {
-        case "body":
+        case paramPositionBody:
             bodyParams = append(bodyParams, item)
-        case "path":
+        case paramPositionPath:
             pathParams = append(pathParams, item)
-        case "query":
+        case paramPositionQuery:
             queryParams = append(queryParams, item)
-        case "header":
+        case paramPositionheader:
             headerParams = append(headerParams, item)
-        case "formData":
+        case paramPositionFormData:
             formParams = append(formParams, item)
         default:
             return nil, fmt.Errorf(util.GetMessage2(util.MSG_PARAM_INVALID_POSITION_ERROR, config.Language, item.ParamName, item.Position))
@@ -1440,4 +1440,13 @@ func getOutputFormat(cliContext *Context) string {
     }
 
     return config.RawFormat
+}
+
+func checkJsonInputParam(jsonInputMap map[string]interface{}) bool {
+    for jsonInputKey := range jsonInputMap {
+        if util.IsContainParam(jsonInputKey, jsonInputTarget) {
+            return true
+        }
+    }
+    return false
 }

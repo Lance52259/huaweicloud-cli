@@ -88,7 +88,7 @@ func SystemHelp(flag bool) {
     fmt.Println(config.SpaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]")
     fmt.Println()
     fmt.Println(util.GetMessage(util.MSG_SIMPLE_TIP, config.Language))
-    fmt.Println(config.SpaceStr + "hcloud ECS NovaListAvailabilityZones")
+    fmt.Println(config.SpaceStr + "hcloud DCS ListAvailableZones --region=xxx")
     fmt.Println()
     optionHelp()
     fmt.Println()
