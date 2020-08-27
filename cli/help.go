@@ -8,6 +8,7 @@ import (
     "hwcloudcli/util"
     "net/http"
     "sort"
+    "strconv"
     "strings"
     "time"
 )
@@ -87,7 +88,7 @@ func SystemHelp(flag bool) {
     fmt.Println(config.SpaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]")
     fmt.Println()
     fmt.Println(util.GetMessage(util.MSG_SIMPLE_TIP, config.Language))
-    fmt.Println(config.SpaceStr + "hcloud ECS NovaListAvailabilityZones")
+    fmt.Println(config.SpaceStr + "hcloud DCS ListAvailableZones --region=xxx")
     fmt.Println()
     optionHelp()
     fmt.Println()
@@ -99,12 +100,17 @@ func SystemHelp(flag bool) {
     fmt.Println(config.SpaceStr + versionOperate)
     fmt.Println(config.SpaceStr + historyOperate)
     fmt.Println()
+
     if flag {
         serviceSupport()
-        fmt.Println()
+    } else {
+        fmt.Println(util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP, config.Language))
     }
 
-    fmt.Println(util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP, config.Language))
+    fmt.Println()
+    fmt.Println(util.GetMessage1(util.MSG_ONLINE_HELP_TIP, config.Language, config.SupportUrl))
+    fmt.Println()
+
 }
 
 func getUsage(param *meta.InnerParam) string {
@@ -246,6 +252,57 @@ func (p ParamSlice) Less(i, j int) bool {
     return p[i].ParamName < p[j].ParamName
 }
 
+type UserParamSlice []string
+
+func (u UserParamSlice) Len() int {
+    return len(u)
+}
+
+func (u UserParamSlice) Swap(i, j int) {
+    u[i], u[j] = u[j], u[i]
+}
+
+func (u UserParamSlice) Less(i, j int) bool {
+    iParamKey, _ := getParamDetail(u[i])
+    jParamKey, _ := getParamDetail(u[j])
+    iList := strings.Split(iParamKey, config.Separator)
+    jList := strings.Split(jParamKey, config.Separator)
+    length := getMinValue(len(iList), len(jList))
+    for k := 0; k < length; k++ {
+        iValue, err := strconv.Atoi(iList[k])
+        if err != nil || iValue < 0 {
+            if iList[k] == jList[k] {
+                continue
+            } else {
+                return iList[k] < jList[k]
+            }
+        }
+        jValue, err := strconv.Atoi(jList[k])
+        if err != nil || jValue < 0 {
+            if iList[k] == jList[k] {
+                continue
+            } else {
+                return iList[k] < jList[k]
+            }
+        }
+
+        if iValue == jValue {
+            continue
+        } else {
+            return iValue < jValue
+        }
+    }
+
+    return len(iList) < len(jList)
+}
+
+func getMinValue(a, b int) int {
+    if a < b {
+        return a
+    }
+    return b
+}
+
 func MetaCmdHelp() {
     nextSpaceStr := config.SpaceStr + config.SpaceStr
     config.ShowCliInfo()
@@ -327,7 +384,7 @@ func getServicesFromRemote() ([]string, []string, error) {
         config.ServicesUrl = config.ApiExplorerDomain + "/v2/products?online_cli=1"
         util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
 
-        return nil, nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language) + "  " + util.GetMessage1(util.MSG_ONLINE_HELP_TIP, config.Language, config.SupportUrl))
+        return nil, nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language))
     }
 
     var services []string

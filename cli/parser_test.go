@@ -230,7 +230,7 @@ func TestSetApiDefinitionRequest(t *testing.T) {
 
     testMap := make(map[string]interface{})
     testMap["test"] = "testValue"
-    bodyMap["body"] = testMap
+    bodyMap[paramPositionBody] = testMap
     apiDef.Request.Path = "/v1.1/{project_id}/cloudservers"
     setApiDefinitionRequest(bodyMap, &apiDef)
     assert.Equal(t, "/v1.1/{{project_id}}/cloudservers", apiDef.Request.Path)
@@ -332,7 +332,7 @@ func TestParseQueryItem(t *testing.T) {
     var outParamsArr []meta.InnerParam
     err := parseQueryItem(paramMap, inParam, &outParamsArr)
     assert.Nil(t, err)
-    expect := []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: "query", Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+    expect := []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
         ParamType: "array<string>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 
@@ -344,7 +344,7 @@ func TestParseQueryItem(t *testing.T) {
     itemsMap["maximum"] = float64(63)
     err = parseQueryItem(paramMap, inParam, &outParamsArr)
     assert.Nil(t, err)
-    expect = []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: "query", Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
+    expect = []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: paramPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
         ParamType: "array<float>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 }
@@ -366,7 +366,7 @@ func TestSetSingleLevelParamValue(t *testing.T) {
     var outParamsArr []meta.InnerParam
     err := setSingleLevelParamValue(paramMap, &outParamsArr)
     assert.Nil(t, err)
-    expect := []meta.InnerParam{{ParamName: "job_type.[N]", Alias: "job_type.[N]", Position: "query", Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+    expect := []meta.InnerParam{{ParamName: "job_type.[N]", Alias: "job_type.[N]", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
         ParamType: "array<string>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 }
@@ -512,7 +512,7 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
     paramMap[tagType] = "string"
     comParamArr[1] = paramMap
 
-    //重复参数
+    // 重复参数
     paramMap = make(map[string]interface{})
     paramMap[tagDescription] = "用户Token"
     paramMap[tagIn] = "header"
@@ -774,4 +774,63 @@ func TestIsArrayValueValid(t *testing.T) {
     upItem["testKey"] = []interface{}{"test1", "test2", "test3"}
     valid = IsArrayValueValid(&tmpParam, upItem["testKey"].([]interface{}))
     assert.True(t, !valid)
+}
+
+func TestDoOutput(t *testing.T) {
+    result := `{
+        "token": {
+            "expires_at": "2020-08-25T01:42:50.758000Z",
+            "issued_at": "2020-08-24T01:42:50.758000Z",
+            "methods": [
+                "password"
+            ]
+        }
+    }`
+    InnerRequestFlag = true
+    request, err := http.NewRequest(getMethod, config.ServicesUrl, bytes.NewBuffer([]byte("")))
+    if err == nil {
+        assert.Nil(t, err)
+        response, err := sendRequest(request)
+        assert.Nil(t, err)
+        cliContext := &Context{}
+        cliContext.inputParams = []string{}
+        command := Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx"}
+        cliContext.command = &command
+        optionsParam := []string{"--output=raw"}
+        cliContext.options = optionsParam
+        doOutput(result, response, cliContext)
+        assert.True(t, true)
+    }
+
+}
+
+func TestGetOutputFormat(t *testing.T) {
+    InnerRequestFlag = true
+    cliContext := &Context{}
+    cliContext.inputParams = []string{}
+    command := Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx"}
+    cliContext.command = &command
+    optionsParam := []string{"--output=raw"}
+    cliContext.options = optionsParam
+    format := getOutputFormat(cliContext)
+    assert.Equal(t, config.RawFormat, format)
+    optionsParam = []string{"--output=json"}
+    cliContext.options = optionsParam
+    format = getOutputFormat(cliContext)
+    assert.Equal(t, config.JsonFormat, format)
+    inputParam := []string{"--output-cols=xxx"}
+    cliContext.inputParams = inputParam
+    format = getOutputFormat(cliContext)
+    assert.Equal(t, config.TableFormat, format)
+}
+
+func TestCheckJsonInputParam(t *testing.T) {
+    jsonInputMap := map[string]interface{}{
+        "aaa": "bbb",
+    }
+    check := checkJsonInputParam(jsonInputMap)
+    assert.True(t, !check)
+    jsonInputMap[paramPositionPath] = "xxx"
+    check = checkJsonInputParam(jsonInputMap)
+    assert.True(t, check)
 }

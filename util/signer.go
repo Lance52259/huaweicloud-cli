@@ -14,20 +14,20 @@ import (
 )
 
 const (
-    OBS_AUTH_PREFIX        = "OBS"
-    HEADER_DATE            = "Date"
-    HEADER_DATE_LOWWER     = "date"
-    HEADER_DATE_OBS        = "x-obs-date"
-    HEADER_HOST            = "Host"
-    HEADER_CONTENT_MD5     = "Content-MD5"
-    HEADER_CONTENT_LENGTH  = "Content-Length"
-    HEADER_AUTH            = "Authorization"
-    HEADER_PREFIX_OBS      = "x-obs-"
-    HEADER_PREFIX_META_OBS = "x-obs-meta-"
-    HEADER_STS_TOKEN_OBS   = "x-obs-security-token"
+    obsAuthPrefix       = "OBS"
+    headerDate          = "Date"
+    headerDateLower     = "date"
+    headerDateObs       = "x-obs-date"
+    headerContentType   = "content-type"
+    headerHost          = "Host"
+    headerContentMd5    = "content-md5"
+    headerAuth          = "Authorization"
+    headerPrefixObs     = "x-obs-"
+    headerPrefixMetaObs = "x-obs-meta-"
+    headerStsTokenObs   = "x-obs-security-token"
 )
 
-var obsNecessaryHeader = []string{"content-md5", "content-type", "date"}
+var obsNecessaryHeader = []string{headerContentMd5, headerContentType, headerDateLower}
 
 // AK/SK mode
 func GetCredentialAKSK(request *http.Request, AccessKey string, SecretKey string) error {
@@ -58,6 +58,10 @@ func HmacSha1(key, value []byte) []byte {
 }
 
 func getBucketName(host string) (bucketName string) {
+    // 参数校验
+    if len(host) < 8 {
+        return
+    }
 
     // https://XXX
     hostSlice := strings.Split(host[8:], Separator)
@@ -111,8 +115,8 @@ func getSignHeader(header map[string][]string) (map[string][]string, []string) {
         _signMember := strings.ToLower(strings.TrimSpace(signMember))
 
         // header members below need to sign
-        if _signMember == "content-md5" || _signMember == "content-type" ||
-            _signMember == "date" || strings.HasPrefix(_signMember, HEADER_PREFIX_OBS) {
+        if _signMember == headerContentMd5 || _signMember == headerContentType ||
+            _signMember == headerDateLower || strings.HasPrefix(_signMember, headerPrefixObs) {
 
             signMembers = append(signMembers, _signMember)
             tempHeader[_signMember] = value
@@ -129,9 +133,9 @@ func getSignHeader(header map[string][]string) (map[string][]string, []string) {
     }
 
     // if x-obs-date exist, set date empty
-    if _, ok := tempHeader[HEADER_DATE_LOWWER]; ok {
-        if _, ok := tempHeader[HEADER_DATE_OBS]; ok {
-            tempHeader[HEADER_DATE_LOWWER] = []string{""}
+    if _, ok := tempHeader[headerDateLower]; ok {
+        if _, ok := tempHeader[headerDateObs]; ok {
+            tempHeader[headerDateLower] = []string{""}
         }
     }
 
@@ -142,13 +146,13 @@ func getSignHeader(header map[string][]string) (map[string][]string, []string) {
 
 func getObsHeader(tempHeader map[string][]string, signMember string) (value string) {
 
-    if !strings.HasPrefix(signMember, HEADER_PREFIX_OBS) {
+    if !strings.HasPrefix(signMember, headerPrefixObs) {
         // Date、Content-Type、Content-MD5
         value = strings.Join(tempHeader[signMember], ",")
         return
     }
 
-    if strings.HasPrefix(signMember, HEADER_PREFIX_META_OBS) {
+    if strings.HasPrefix(signMember, headerPrefixMetaObs) {
         // x-obj-meta-XXX
         for index, v := range tempHeader[signMember] {
             value += strings.TrimSpace(v)
@@ -186,9 +190,9 @@ func getStringToSign(method, canonicalizeHeader, canonicalizeUrl string) string 
     return strings.Join([]string{method, NewlineSeparator, canonicalizeHeader, NewlineSeparator, canonicalizeUrl}, "")
 }
 
-func doSignature(secretKey, method, canonicalizeHeader, canonicalizedUrl string) string {
+func doSignature(secretKey, method, canonicalizeHeader, canonicalizeUrl string) string {
 
-    stringToSign := getStringToSign(method, canonicalizeHeader, canonicalizedUrl)
+    stringToSign := getStringToSign(method, canonicalizeHeader, canonicalizeUrl)
     return Base64Encode(HmacSha1([]byte(secretKey), []byte(stringToSign)))
 }
 
@@ -196,23 +200,23 @@ func doSignature(secretKey, method, canonicalizeHeader, canonicalizedUrl string)
 func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, stsTToken string) error {
 
     if len(accessKey) == 0 || len(secretKey) == 0 {
-        return fmt.Errorf("invalid AK/SK, check your profile")
+        return fmt.Errorf("OBS server only support AK/SK mode, check your profile")
     }
 
     Date := FormatUtcToRfc1123(time.Now().UTC())
-    request.Header.Add(HEADER_DATE, Date)
-    request.Header.Add(HEADER_HOST, request.Host)
+    request.Header.Add(headerDate, Date)
+    request.Header.Add(headerHost, request.Host)
     if len(stsTToken) > 0 {
         // temp ak/sk + securityToken auth
-        request.Header.Add(HEADER_STS_TOKEN_OBS, stsTToken)
+        request.Header.Add(headerStsTokenObs, stsTToken)
     }
 
     canonicalizeHeader := getCanonicalizeHeader(request.Header)
     CanonicalizeResource := getCanonicalizeResource(request.URL)
 
     Signature := doSignature(secretKey, request.Method, canonicalizeHeader, CanonicalizeResource)
-    authorization := fmt.Sprintf("%s %s:%s", OBS_AUTH_PREFIX, accessKey, Signature)
-    request.Header.Add(HEADER_AUTH, authorization)
+    authorization := fmt.Sprintf("%s %s:%s", obsAuthPrefix, accessKey, Signature)
+    request.Header.Add(headerAuth, authorization)
 
     return nil
 }

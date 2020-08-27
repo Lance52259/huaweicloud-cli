@@ -163,7 +163,6 @@ func getServiceName(service string) string {
 func getOperationsFromRemote(service string) (operationList *meta.OperationList, err error) {
     util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", config.ApiListUrl))
 
-    //var serviceApis ServiceApis = make(map[string][]string)
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
     // one page 100 api info, one request one page
@@ -395,15 +394,15 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
         paramPosition := item.Position
 
         switch paramPosition {
-        case "body":
+        case paramPositionBody:
             bodyParams = append(bodyParams, item)
-        case "path":
+        case paramPositionPath:
             pathParams = append(pathParams, item)
-        case "query":
+        case paramPositionQuery:
             queryParams = append(queryParams, item)
-        case "header":
+        case paramPositionheader:
             headerParams = append(headerParams, item)
-        case "formData":
+        case paramPositionFormData:
             formParams = append(formParams, item)
         default:
             return nil, fmt.Errorf(util.GetMessage2(util.MSG_PARAM_INVALID_POSITION_ERROR, config.Language, item.ParamName, item.Position))
@@ -667,7 +666,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
     }
 
     setParamType(paramMap, &inParam, true)
-    if desc, ok := paramMap[tagDescription].(string); (inParam.Usage == "") && ok {
+    if desc, ok := paramMap[tagDescription].(string); (inParam.Usage == config.NullString) && ok {
         inParam.Usage = desc
     }
 
@@ -694,7 +693,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
     if isRequired {
         value = getDefaultValue(inParam)
     } else {
-        value = ""
+        value = config.NullString
     }
 
     return value, nil
@@ -820,7 +819,7 @@ func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool,
     if paramType, ok := paramMap[tagType].(string); ok && paramType == tagObject {
         tmpMap := make(map[string]interface{})
         // additionalProperties key，string type
-        if inParam.ParamName == "" {
+        if inParam.ParamName == config.NullString {
             inParam.ParamName = config.ParamObject
         } else {
             inParam.ParamName += config.Separator + config.ParamObject
@@ -1279,7 +1278,7 @@ func parseInteger(upItem map[string]interface{}, index int, paramKey, paramValue
 }
 
 func parseNumberAndFloat(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    ok, value := IsFloatValueValid(&innerParam, paramValue);
+    ok, value := IsFloatValueValid(&innerParam, paramValue)
     if !ok {
         return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, innerParam.ParamType))
     }
@@ -1410,15 +1409,44 @@ func doOutput(result string, response *http.Response, cliContext *Context) {
         result = config.NullString
     }
 
-    format := getOutputFormat(cliContext)
-
-    processOutput(result, format, cliContext.command.definition)
-
     if cliContext.command.HandleAfterRequest != nil {
-        err := cliContext.command.HandleAfterRequest(response, cliContext)
+        err := cliContext.command.HandleAfterRequest(result, response, cliContext)
         if err != nil {
             fmt.Println(err)
             return
         }
+    } else {
+        format := getOutputFormat(cliContext)
+        processOutput(result, format, cliContext.command.definition)
     }
+}
+
+func getOutputFormat(cliContext *Context) string {
+
+    input := cliContext.inputParams
+    for _, v := range input {
+        if strings.HasPrefix(strings.ToLower(v), paramOutputCols) || strings.HasPrefix(strings.ToLower(v), paramOutputRows) {
+            return config.TableFormat
+        }
+    }
+
+    value := getValueFromOptions(config.Output, cliContext.options)
+    if len(value) != 0 {
+        return value
+    }
+
+    if len(cliContext.profile.OutputFormat) > 0 {
+        return cliContext.profile.OutputFormat
+    }
+
+    return config.RawFormat
+}
+
+func checkJsonInputParam(jsonInputMap map[string]interface{}) bool {
+    for jsonInputKey := range jsonInputMap {
+        if util.IsContainParam(jsonInputKey, jsonInputTarget) {
+            return true
+        }
+    }
+    return false
 }

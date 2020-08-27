@@ -385,11 +385,12 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
     return nil
 }
 
-func obsSaveFile(response *http.Response, cliContext *Context) error {
+func obsSaveFile(result string, response *http.Response, cliContext *Context) error {
+    format := getOutputFormat(cliContext)
+    processOutput(result, format, cliContext.command.definition)
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        fmt.Println(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
-        return err
+        return fmt.Errorf(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
     }
 
     _, paramValue := getParamDetail(cliContext.pathParams[0])
@@ -410,8 +411,7 @@ func obsSaveFile(response *http.Response, cliContext *Context) error {
             if strings.EqualFold(inputStr, config.Yes) {
                 err = ioutil.WriteFile(dir+string(os.PathSeparator)+objectName, bodyByte, 0600)
                 if err != nil {
-                    fmt.Println(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
-                    return err
+                    return fmt.Errorf(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
                 }
             }
         } else {
@@ -420,8 +420,7 @@ func obsSaveFile(response *http.Response, cliContext *Context) error {
     } else {
         err = ioutil.WriteFile(dir+string(os.PathSeparator)+objectName, bodyByte, 0600)
         if err != nil {
-            fmt.Println(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
-            return err
+            return fmt.Errorf(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
         }
     }
 
@@ -570,7 +569,7 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
             break
         }
     }
-    if flag && !strings.EqualFold(cliContext.profile.OutputFormat, "table") {
+    if flag && !strings.EqualFold(cliContext.profile.OutputFormat, config.TableFormat) {
         return
     }
     columns := make([]util.Column, 1)
@@ -695,13 +694,16 @@ func checkConfigureInput(multiLevelCmd []string) bool {
         fmt.Println(util.GetMessage(util.MSG_OPERATION_NO_ERROR, config.Language))
         return false
     }
-
+    command := multiLevelCmd[1]
     operation := multiLevelCmd[2]
     if isHelpParam(operation) {
         return false
     }
-
-    if !util.IsContainParam(operation, config.ConfigureCmd) && !util.IsContainParam(operation, config.CompleteCmd) {
+    if strings.EqualFold(command, autoCompleteOperate) && !util.IsContainParam(operation, config.CompleteCmd) {
+        fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
+        return false
+    }
+    if strings.EqualFold(command, configureOperate) && !util.IsContainParam(operation, config.ConfigureCmd) {
         fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
         return false
     }
@@ -794,7 +796,7 @@ func getRequiredParams(command *Command) ([]meta.InnerParam, error) {
 
 // params in white list do not have to check
 func isInParamWhitelist(param string) bool {
-    whiteList := []string{userProjectId, config.XAuthToken, authorization, date, contentType}
+    whiteList := []string{userProjectId, config.XAuthToken, authorization, date, contentTypeKey}
 
     return util.IsContainParam(param, whiteList)
 }
@@ -804,7 +806,7 @@ func isJsonInput(inputParams []string) bool {
     for jj := 0; jj < len(inputParams); jj++ {
         inputParam := inputParams[jj]
         paramKey, _ := getParamDetail(inputParam)
-        if paramKey == jsonInput {
+        if strings.EqualFold(paramKey, jsonInput) {
             return true
         }
     }
@@ -858,27 +860,6 @@ func checkRequiredParam(command *Command, inputParams []string) error {
     }
 
     return nil
-}
-
-func getOutputFormat(cliContext *Context) string {
-
-    input := cliContext.inputParams
-    for _, v := range input {
-        if strings.HasPrefix(strings.ToLower(v), paramOutputCols) || strings.HasPrefix(strings.ToLower(v), paramOutputRows) {
-            return "table"
-        }
-    }
-
-    value := getValueFromOptions(config.Output, cliContext.options)
-    if len(value) != 0 {
-        return value
-    }
-
-    if len(cliContext.profile.OutputFormat) > 0 {
-        return cliContext.profile.OutputFormat
-    }
-
-    return "raw"
 }
 
 func transformMap(mapInterface map[interface{}]interface{}) map[string]interface{} {
@@ -1062,6 +1043,7 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 
     return paramKey[:strings.LastIndex(paramKey, config.Separator)], nil
 }
+
 // 将cli输入参数转换为内部API可识别参数
 // param为注入参数
 // paramsLib 内存param集合
@@ -1083,7 +1065,7 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
         if strings.Contains(requireAlias, config.ParamObject) && util.IsParameterMatchAlias(aliasParamKey, requireAlias) {
             if util.IsContainParam(aliasParamKey, param) {
                 if isInBody(aliasParamKey) {
-                    //可能出错，建议jsoninput
+                    // 可能出错，建议jsoninput
                     err = fmt.Errorf(util.GetMessage1(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, aliasParamKey))
                     return
                 } else {
@@ -1150,7 +1132,7 @@ func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
     } else {
         currentPath, err := os.Getwd()
         if err != nil {
-            panic(util.GetMessage(util.MSG_PARAM_JSON_GETPATH_FAILED_ERROR, config.Language))
+            return nil, fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSON_GETPATH_FAILED_ERROR, config.Language))
         }
         jsonInputFile = currentPath + string(os.PathSeparator) + InputFilePath
     }
@@ -1158,7 +1140,9 @@ func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
     if err != nil {
         return nil, err
     }
-
+    if !checkJsonInputParam(jsonInputMap) {
+        return nil, fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, config.Language))
+    }
     return jsonInputMap, nil
 }
 
@@ -1492,7 +1476,7 @@ func getContentTypeParam(headers []string) bool {
     headerLen := len(headers)
     for index := 0; index < headerLen; index++ {
         itemKey, _ := getParamDetail(headers[index])
-        if strings.EqualFold(contentType, itemKey) {
+        if strings.EqualFold(contentTypeKey, itemKey) {
             return true
         }
     }
@@ -1517,9 +1501,9 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
 
     if !getContentTypeParam(preRequest.Headers) {
         if len(preRequest.ContentType) == 0 {
-            request.Header.Add(contentType, tagApplicationJson)
+            request.Header.Add(contentTypeKey, tagApplicationJson)
         } else {
-            request.Header.Add(contentType, preRequest.ContentType)
+            request.Header.Add(contentTypeKey, preRequest.ContentType)
         }
     }
 
@@ -1588,15 +1572,16 @@ func getContentType(response *http.Response) string {
     return config.NullString
 }
 
-func iamPrintToken(response *http.Response, cliContext *Context) error {
+func iamPrintToken(result string, response *http.Response, cliContext *Context) error {
     headerByte, err := json.Marshal(response.Header)
     if err != nil {
-        fmt.Println(util.GetMessage(util.MSG_PARSE_RESPONSE_FAILED, config.Language))
-        return err
+        return fmt.Errorf(util.GetMessage(util.MSG_PARSE_RESPONSE_FAILED, config.Language))
     }
+    headerStr := string(headerByte)
+    result = "{\"response_body\":" + result + ",\"response_header\":" + headerStr + "}"
 
     format := getOutputFormat(cliContext)
-    processOutput(string(headerByte), format, cliContext.command.definition)
+    processOutput(result, format, cliContext.command.definition)
     return nil
 }
 
@@ -1722,6 +1707,7 @@ func replaceCustomInfo(customInfo *meta.ApiDefinition, command *Command) error {
 func hasDuplicateParam(inputParams []string) error {
 
     sort.Strings(inputParams)
+
     for index := 0; index < len(inputParams)-1; index++ {
         paramKeyCur, _ := getParamDetail(inputParams[index])
         paramKeyPost, _ := getParamDetail(inputParams[index+1])
@@ -1741,7 +1727,7 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
 
     anonymousProfile := config.Profile{
         AuthMode:     meta.AkSk,
-        OutputFormat: "raw",
+        OutputFormat: config.RawFormat,
     }
     anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
 
@@ -1774,7 +1760,7 @@ func createAndSetUserProfile(cliContext *Context) error {
 
     anonymousProfile := config.Profile{
         AuthMode:     meta.XAuthToken,
-        OutputFormat: "raw",
+        OutputFormat: config.RawFormat,
     }
     anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
 
@@ -1863,6 +1849,7 @@ func processServiceCommand(serviceCmd []string) {
         return
     }
 
+    // 校验必填参数
     if err := checkRequiredParam(&command, inputParams); err != nil {
         // 上报用户查询信息
         SendHelpReportInfo(serviceCmd)

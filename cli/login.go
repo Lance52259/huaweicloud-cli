@@ -324,7 +324,7 @@ func exchangeCurrentToken(profile config.Profile, cliContext *Context) (config.P
     paramCmd := cliContext.inputParams[:]
     tmpProfile := config.Profile{
         AuthMode:     meta.XAuthToken,
-        OutputFormat: "raw",
+        OutputFormat: config.RawFormat,
         Region:       profile.Region,
         ProjectId:    profile.ProjectId,
         XAuthToken:   profile.GetEncryptToken(),

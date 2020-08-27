@@ -71,7 +71,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
         return
     }
 
-    request.Header.Add(contentType, tagApplicationJson)
+    request.Header.Add(contentTypeKey, tagApplicationJson)
 
     response, err := sendRequest(request)
 

@@ -236,9 +236,9 @@ func upgrade(cmd string) (err error) {
     systemType, fileType, contentType := getUpdateParam()
     var fileName string
     if strings.EqualFold(meta.EnvType, "beta") {
-        fileName = "huaweicloud-cli-" + systemType + "-" + runtime.GOARCH + "-" + meta.EnvType + config.Separator + fileType
+        fileName = "huaweicloud-cli-" + systemType + config.ParamOnePrefix + runtime.GOARCH + config.ParamOnePrefix + meta.EnvType + config.Separator + fileType
     } else {
-        fileName = "huaweicloud-cli-" + systemType + "-" + runtime.GOARCH + config.Separator + fileType
+        fileName = "huaweicloud-cli-" + systemType + config.ParamOnePrefix + runtime.GOARCH + config.Separator + fileType
     }
     url := config.DepositoryUrl + "latest/" + fileName
     body, err := sendUpdateRequest(url, contentType)
@@ -249,12 +249,12 @@ func upgrade(cmd string) (err error) {
 
     err = checkShaValue(body, url+".sha256")
     if err != nil {
-        return err
+        return
     }
 
     err = ioutil.WriteFile(fileName, body, 0644)
     if err != nil {
-        return err
+        return
     }
     if fileType == "zip" {
         err = decompressZipFile(fileName)
@@ -267,11 +267,21 @@ func upgrade(cmd string) (err error) {
 
     // 删除压缩包
     _ = os.Remove(fileName)
-    if err != nil {
-        return err
-    } else {
-        return nil
+
+    // CLOUD IDE场景下移动除hcloud之外的文件到用户目录下
+    homePath := util.GetHomePath()
+    if !util.IsWindows() && config.CheckCloudShell() && util.CliHome == homePath+"/bin" {
+        renameErr := os.Rename(util.CliHome+refSeparator+"README.md", homePath+refSeparator+"README.md")
+        if renameErr != nil {
+            util.CLIDebug("remove README failed")
+        }
+        renameErr = os.Rename(util.CliHome+refSeparator+"OpenSourceSoftwareNotice.doc", homePath+refSeparator+"OpenSourceSoftwareNotice.doc")
+        if renameErr != nil {
+            util.CLIDebug("remove OpenSourceSoftwareNotice failed")
+        }
     }
+
+    return err
 }
 
 func checkUpgradeParam(singleCmd []string) error {
@@ -325,8 +335,8 @@ func checkUpgrade(singleCmd []string) {
     }
 
     config.IsMutual = false
-   // 校验版本，最新版本时返回“当前版本已是最新版本”，否则更新
-    isLatest, version := isLatestVerison()
+    // 校验版本，最新版本时返回“当前版本已是最新版本”，否则更新
+    isLatest, version := isLatestVersion()
     if isLatest {
         fmt.Println(util.GetMessage1(util.MSG_THE_LATEST_VERSION_TIP, config.Language, version))
         return
@@ -342,7 +352,7 @@ func checkUpgrade(singleCmd []string) {
     fmt.Println(util.GetMessage(util.MSG_UPDATE_SUCCESS, config.Language))
 }
 
-func isLatestVerison() (bool, string) {
+func isLatestVersion() (bool, string) {
     url := config.DepositoryUrl + "latest/version.txt"
     var contentType string
     if util.IsWindows() {
@@ -353,10 +363,10 @@ func isLatestVerison() (bool, string) {
     body, err := sendUpdateRequest(url, contentType)
     if nil != err {
         fmt.Println(err)
-        return false, ""
+        return false, config.NullString
     }
-    version := strings.ReplaceAll(string(body), util.NewlineSeparator, "")
-    version = strings.ReplaceAll(version, "\r", "")
+    version := strings.ReplaceAll(string(body), util.NewlineSeparator, config.NullString)
+    version = strings.ReplaceAll(version, "\r", config.NullString)
     util.CLIDebug(fmt.Sprintf("currentVersion = %v   toUpdateVersion = %v", config.GetVersion(), version))
     return strings.EqualFold(config.GetVersion(), version), version
 }
