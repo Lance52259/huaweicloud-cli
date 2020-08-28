@@ -186,12 +186,45 @@ func TestGetApiDetailFromRemote(t *testing.T) {
 
 }
 
+func TestGetOperationsFromRemote(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    remoteServices, _, err := getServicesFromRemote()
+    assert.NotNil(t, remoteServices)
+    assert.Nil(t, err)
+    operations, err := getOperationsFromRemote(remoteServices[0])
+    assert.Nil(t, err)
+    assert.True(t, len(operations.ApiList) > 0)
+}
+
 func TestGetAllService(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     services, _, _, err := getAllService()
     assert.NotNil(t, services)
     assert.Nil(t, err)
+}
+
+func TestGetProductTemplate(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    services, _, _, err := getAllService()
+    assert.NotNil(t, services)
+    assert.Nil(t, err)
+    operations, _, err := getServiceOperations(services[0])
+    assert.Nil(t, err)
+    var api string
+    for operation := range operations.ApiList {
+        api = operation
+        break
+    }
+    regionList, err := GetApiRegionList(services[0], api, operations.IsMultiple)
+    assert.Nil(t, err)
+    region := regionList.RegionList[0]
+
+    contain, err := getProductTemplate(services[0], api, region, operations.IsMultiple)
+    assert.Nil(t, err)
+    assert.NotNil(t, contain)
 }
 
 func TestSetFormatLang(t *testing.T) {
