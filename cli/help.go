@@ -445,23 +445,6 @@ func getAllService() ([]string, []string, bool, error) {
     return nil, nil, isLocalCache, err
 }
 
-func isOpenApiV3(resultMap map[string]interface{}) bool {
-    if version, ok := resultMap[versionOperate].(string); ok && strings.Split(version, config.Separator)[0] == "3" {
-        return true
-    }
-
-    return false
-}
-
-func setFormatLang(lang string) string {
-
-    if lang == config.LangCn {
-        return "zh-cn"
-    }
-
-    return "en-us"
-}
-
 // 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
 // 最新的为 createInstance， 旧版本分别为createInstanceV2, createInstanceV1
 func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, error) {
@@ -521,4 +504,100 @@ func getApiDetailFromRemote(service string, operation []string, region string, i
     }
 
     return getApiDefinition(dataMap)
+}
+
+func getOperationsFromRemote(service string) (operationList *meta.OperationList, err error) {
+    util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", config.ApiListUrl))
+
+    offset := uint16(0)
+    // offset不是pageNum是偏移量从多少开始
+    // one page 100 api info, one request one page
+    operationList = &meta.OperationList{}
+    apis := make(map[string][]string)
+    operationList.ApiList = apis
+    for {
+        url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&is_cli_used=true&offset=" + fmt.Sprintf("%v", offset) + "&limit=100"
+        request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte("")))
+        if err != nil {
+            return nil, err
+        }
+
+        response, err := sendRequest(request)
+        if err != nil {
+            if config.ApiListUrl == config.ApiExplorerDomain+"/v2/apis" {
+                config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
+                continue
+            }
+            config.ApiListUrl = config.ApiExplorerDomain + "/v2/apis"
+            return nil, fmt.Errorf(util.GetMessage(util.MSG_APIS_GET_FAILED_ERROR, config.Language))
+        }
+
+        apiCount, err := parseOperations(response, operationList)
+        if err != nil {
+            if config.ApiListUrl == config.ApiExplorerDomain+"/v2/apis" {
+                config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
+                continue
+            }
+            config.ApiListUrl = config.ApiExplorerDomain + "/v2/apis"
+            return nil, err
+        }
+
+        offset = offset + 100
+        if apiCount <= offset {
+            break
+        }
+    }
+    return operationList, nil
+}
+
+func getProductTemplate(service string, operation string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
+    split := strings.Split(operation, refSeparator)
+    apiVersion := config.NullString
+    if len(split) == 2 {
+        // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
+        // 将版本信息赋值给版本的全局变量
+        apiVersion = strings.ReplaceAll(split[1], config.Colon, atSign)
+    }
+    suffix := getTemplateSuffix(region, apiVersion)
+    fileName := meta.GetFullFileName(service, split[0]+suffix+".yaml")
+    fileCache, err := meta.GetTemplateCache(fileName, meta.FC_API)
+    if err == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != config.NullString) {
+        return fileCache.Data.(*meta.ApiDefinition), nil
+    }
+
+    remoteApiDef, err := getApiDetailFromRemote(service, split, region, isMultiple)
+    if err == nil {
+        servicePath := meta.GetServicePath(service)
+        util.MakeDirIfNotExist(servicePath)
+
+        newCache := meta.NewFileCache(meta.FC_API, fileName)
+        newCache.SetCacheData(remoteApiDef)
+        _ = newCache.UpdateTime()
+
+        return remoteApiDef, nil
+    }
+
+    if fileCache != nil && fileCache.IsExpired() {
+        _ = fileCache.UpdateTime()
+        return fileCache.Data.(*meta.ApiDefinition), nil
+    }
+
+    return nil, err
+}
+
+func isOpenApiV3(resultMap map[string]interface{}) bool {
+    if version, ok := resultMap[versionOperate].(string); ok && strings.Split(version, config.Separator)[0] == "3" {
+        return true
+    }
+
+    return false
+}
+
+func setFormatLang(lang string) string {
+
+    if lang == config.LangCn {
+        return "zh-cn"
+    }
+
+    return "en-us"
 }

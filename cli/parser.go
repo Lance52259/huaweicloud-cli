@@ -1,7 +1,6 @@
 package cli
 
 import (
-    "bytes"
     "fmt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -158,50 +157,6 @@ func getServiceName(service string) string {
     }
 
     return name
-}
-
-func getOperationsFromRemote(service string) (operationList *meta.OperationList, err error) {
-    util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", config.ApiListUrl))
-
-    offset := uint16(0)
-    // offset不是pageNum是偏移量从多少开始
-    // one page 100 api info, one request one page
-    operationList = &meta.OperationList{}
-    apis := make(map[string][]string)
-    operationList.ApiList = apis
-    for {
-        url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&is_cli_used=true&offset=" + fmt.Sprintf("%v", offset) + "&limit=100"
-        request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte("")))
-        if err != nil {
-            return nil, err
-        }
-
-        response, err := sendRequest(request)
-        if err != nil {
-            if config.ApiListUrl == config.ApiExplorerDomain+"/v2/apis" {
-                config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
-                continue
-            }
-            config.ApiListUrl = config.ApiExplorerDomain + "/v2/apis"
-            return nil, fmt.Errorf(util.GetMessage(util.MSG_APIS_GET_FAILED_ERROR, config.Language))
-        }
-
-        apiCount, err := parseOperations(response, operationList)
-        if err != nil {
-            if config.ApiListUrl == config.ApiExplorerDomain+"/v2/apis" {
-                config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
-                continue
-            }
-            config.ApiListUrl = config.ApiExplorerDomain + "/v2/apis"
-            return nil, err
-        }
-
-        offset = offset + 100
-        if apiCount <= offset {
-            break
-        }
-    }
-    return operationList, nil
 }
 
 func parseServices(resultMap map[string]interface{}, services, globalServices []string) ([]string, []string) {
