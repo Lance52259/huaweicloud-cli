@@ -83,13 +83,13 @@ func TestRemoveDuplicateParam(t *testing.T) {
     param := "--region=region1"
     params = removeDuplicateParam(params, param)
     expected := []string{"--region=region2", "--project-id=project", "--region=region1"}
-    assert.Equal(t, params, expected)
+    assert.Equal(t, expected, params)
 
     params = []string{"--region=region1", "--region=region1", "--region=region2", "--project-id=project", "--region=region1"}
     param = "--region=region2"
     params = removeDuplicateParam(params, param)
     expected = []string{"--region=region1", "--region=region1", "--project-id=project", "--region=region1", "--region=region2"}
-    assert.Equal(t, params, expected)
+    assert.Equal(t, expected, params)
 }
 
 func TestGetCommandParams(t *testing.T) {
@@ -896,7 +896,14 @@ func TestSetApiDefinitionOutputWhenTable(t *testing.T) {
 
 func TestIsMetaCmdValid(t *testing.T) {
     pathParams := []string{"hcloud", "meta"}
-    isMetaCmdValid(pathParams)
+    result := isMetaCmdValid(pathParams)
+    assert.True(t, result)
+    pathParams = []string{"hcloud", "meta", "--help", "--clear"}
+    result = isMetaCmdValid(pathParams)
+    assert.True(t, result)
+    pathParams = []string{"hcloud", "meta", "--a", "--clear"}
+    result = isMetaCmdValid(pathParams)
+    assert.False(t, result)
 }
 
 func TestObsReadFile(t *testing.T) {

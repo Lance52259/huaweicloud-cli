@@ -586,8 +586,7 @@ func isMetaCmdValid(metaCommand []string) bool {
 
     metaParam := metaCommand[2:]
     for _, param := range metaParam {
-        flag := isParamTrue(param)
-        if !flag {
+        if !isParamTrue(param) {
             fmt.Println(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, param))
             return false
         }
