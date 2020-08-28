@@ -3,6 +3,7 @@ package cli
 import (
     "bytes"
     "fmt"
+    "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io/ioutil"
@@ -18,6 +19,29 @@ type WaitContext struct {
     JobId       string
     Response    *http.Response
     WaitOpera   *meta.WaitDefinition
+}
+
+func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContext, error) {
+
+    waitCtx := new(WaitContext)
+    waitCtx.Region = cliContext.region
+    waitCtx.Project = cliContext.projectId
+
+    bodyBytes, err := ioutil.ReadAll(response.Body)
+    if err != nil {
+        return waitCtx, fmt.Errorf(util.GetMessage1(util.MSG_WAIT_TIMEOUT_ERROR, config.Language, cliContext.command.operation))
+    }
+
+    var bodyMap = make(map[string]interface{})
+    err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
+    if err != nil {
+        return waitCtx, fmt.Errorf(util.GetMessage1(util.MSG_WAIT_TIMEOUT_ERROR, config.Language, cliContext.command.operation))
+    }
+
+    response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
+    waitCtx.JobId = util.GetString(bodyMap, "job_id")
+
+    return waitCtx, nil
 }
 
 func (wCtx *WaitContext) setWaitRequest() {
