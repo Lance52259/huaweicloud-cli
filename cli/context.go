@@ -39,6 +39,24 @@ type Context struct {
     projectId string // 操作的projectId
 }
 
+func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
+
+    cliContext := &Context{}
+    cliContext.command = command
+
+    err := cliContext.transformInputParams(inputParams)
+    if err != nil {
+        return nil, err
+    }
+
+    err = cliContext.setProfile()
+    if err != nil {
+        return nil, err
+    }
+
+    return cliContext, nil
+}
+
 func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 
     // parse params and options

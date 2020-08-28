@@ -61,13 +61,35 @@ func TestCheckParamFormat(t *testing.T) {
 
 func TestHasDuplicateParam(t *testing.T) {
 
-    params := []string{"--region=XXX", "--project-id=XXX"}
-    err := hasDuplicateParam(params)
+    params := []string{"hcloud", "configure", "set", "--region=XXX", "--project-id=XXX"}
+    result, err := hasDuplicateParam(params)
+    expected := []string{"hcloud", "configure", "set", "--project-id=XXX", "--region=XXX"}
     assert.Nil(t, err)
-
-    params = []string{"--region=region1", "--project-id=project", "--region=region2"}
-    err = hasDuplicateParam(params)
+    assert.Equal(t, expected, result)
+    params = []string{"hcloud", "configure", "set", "--region=region2", "--project-id=project", "--region=region1"}
+    result, err = hasDuplicateParam(params)
+    expected = []string{"hcloud", "configure", "set", "--project-id=project", "--region=region1", "--region=region2"}
     assert.NotNil(t, err)
+    assert.Equal(t, expected, result)
+    params = []string{"hcloud", "configure", "set", "--region=region1", "--project-id=project", "--region=region1"}
+    result, err = hasDuplicateParam(params)
+    expected = []string{"hcloud", "configure", "set", "--project-id=project", "--region=region1"}
+    assert.Nil(t, err)
+    assert.Equal(t, expected, result)
+}
+
+func TestRemoveDuplicateParam(t *testing.T) {
+    params := []string{"--region=region1", "--region=region1", "--region=region2", "--project-id=project", "--region=region1"}
+    param := "--region=region1"
+    params = removeDuplicateParam(params, param)
+    expected := []string{"--region=region2", "--project-id=project", "--region=region1"}
+    assert.Equal(t, expected, params)
+
+    params = []string{"--region=region1", "--region=region1", "--region=region2", "--project-id=project", "--region=region1"}
+    param = "--region=region2"
+    params = removeDuplicateParam(params, param)
+    expected = []string{"--region=region1", "--region=region1", "--project-id=project", "--region=region1", "--region=region2"}
+    assert.Equal(t, expected, params)
 }
 
 func TestGetCommandParams(t *testing.T) {
@@ -872,6 +894,18 @@ func TestSetApiDefinitionOutputWhenTable(t *testing.T) {
     assert.Equal(t, columns, apiDef.Output.TableFormat.Columns)
 }
 
+func TestIsMetaCmdValid(t *testing.T) {
+    pathParams := []string{"hcloud", "meta"}
+    result := isMetaCmdValid(pathParams)
+    assert.True(t, result)
+    pathParams = []string{"hcloud", "meta", "--help", "--clear"}
+    result = isMetaCmdValid(pathParams)
+    assert.True(t, result)
+    pathParams = []string{"hcloud", "meta", "--a", "--clear"}
+    result = isMetaCmdValid(pathParams)
+    assert.False(t, result)
+}
+
 func TestObsReadFile(t *testing.T) {
     fileName := "Test.json"
     fileContent := "HUA WEI CLOUD CLI"
@@ -949,28 +983,6 @@ func TestRemoveSystemParam(t *testing.T) {
     serviceCmd = removeSystemParam(serviceCmd)
 
     assert.Equal(t, expectServiceCmd, serviceCmd)
-}
-
-func TestGetProductTemplate(t *testing.T) {
-    InnerRequestFlag = true
-    meta.SetDefaultPath()
-    services, _, _, err := getAllService()
-    assert.NotNil(t, services)
-    assert.Nil(t, err)
-    operations, _, err := getServiceOperations(services[0])
-    assert.Nil(t, err)
-    var api string
-    for operation := range operations.ApiList {
-        api = operation
-        break
-    }
-    regionList, err := GetApiRegionList(services[0], api, operations.IsMultiple)
-    assert.Nil(t, err)
-    region := regionList.RegionList[0]
-
-    contain, err := getProductTemplate(services[0], api, region, operations.IsMultiple)
-    assert.Nil(t, err)
-    assert.NotNil(t, contain)
 }
 
 func TestProcessMultiLevelSystemCommand(t *testing.T) {

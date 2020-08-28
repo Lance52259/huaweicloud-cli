@@ -34,41 +34,6 @@ func getTemplateSuffix(region, apiVersion string) (suffix string) {
     return
 }
 
-func getProductTemplate(service string, operation string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
-    split := strings.Split(operation, refSeparator)
-    apiVersion := config.NullString
-    if len(split) == 2 {
-        // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
-        // 将版本信息赋值给版本的全局变量
-        apiVersion = strings.ReplaceAll(split[1], config.Colon, atSign)
-    }
-    suffix := getTemplateSuffix(region, apiVersion)
-    fileName := meta.GetFullFileName(service, split[0]+suffix+".yaml")
-    fileCache, err := meta.GetTemplateCache(fileName, meta.FC_API)
-    if err == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != config.NullString) {
-        return fileCache.Data.(*meta.ApiDefinition), nil
-    }
-
-    remoteApiDef, err := getApiDetailFromRemote(service, split, region, isMultiple)
-    if err == nil {
-        servicePath := meta.GetServicePath(service)
-        util.MakeDirIfNotExist(servicePath)
-
-        newCache := meta.NewFileCache(meta.FC_API, fileName)
-        newCache.SetCacheData(remoteApiDef)
-        _ = newCache.UpdateTime()
-
-        return remoteApiDef, nil
-    }
-
-    if fileCache != nil && fileCache.IsExpired() {
-        _ = fileCache.UpdateTime()
-        return fileCache.Data.(*meta.ApiDefinition), nil
-    }
-
-    return nil, err
-}
-
 func getProductCustom(fileName string) (*meta.ApiDefinition, error) {
     var apiDef meta.ApiDefinition
 
@@ -619,31 +584,34 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
 
 func isMetaCmdValid(metaCommand []string) bool {
 
-    if meta.MetaCommandArgc != len(metaCommand) {
-        return false
-    }
-
-    option := metaCommand[2]
-    for index := 0; index < len(meta.MetaOption); index++ {
-        if meta.MetaOption[index] == option {
-            return true
+    metaParam := metaCommand[2:]
+    for _, param := range metaParam {
+        if !isParamTrue(param) {
+            fmt.Println(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, param))
+            return false
         }
     }
 
+    return true
+}
+
+func isParamTrue(metaParam string) bool {
+    for index := 0; index < len(meta.MetaOption); index++ {
+        if meta.MetaOption[index] == metaParam {
+            return true
+        }
+    }
     return false
 }
 
 func operatorMeta(metaCommand []string) {
-
-    if !isMetaCmdValid(metaCommand) || util.IsHelp(metaCommand) {
+    if len(metaCommand) == 2 || util.IsHelp(metaCommand) || !isMetaCmdValid(metaCommand) {
         MetaCmdHelp()
         return
     }
 
-    if metaCommand[2] == clear {
-        meta.ClearMeta()
-        _ = util.RecordCommand(metaCommand, config.NullString)
-    }
+    meta.ClearMeta()
+    _ = util.RecordCommand(metaCommand, config.NullString)
 }
 
 func processSingleSystemCommand(singleCmd []string) {
@@ -699,9 +667,16 @@ func checkConfigureInput(multiLevelCmd []string) bool {
     if isHelpParam(operation) {
         return false
     }
-    if strings.EqualFold(command, autoCompleteOperate) && !util.IsContainParam(operation, config.CompleteCmd) {
-        fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
-        return false
+    if strings.EqualFold(command, autoCompleteOperate) {
+        if !util.IsContainParam(operation, config.CompleteCmd) {
+            fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
+            return false
+        }
+
+        if len(multiLevelCmd) > 3 {
+            fmt.Println(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, multiLevelCmd[3]))
+            return false
+        }
     }
     if strings.EqualFold(command, configureOperate) && !util.IsContainParam(operation, config.ConfigureCmd) {
         fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
@@ -1622,7 +1597,7 @@ func processResponse(response *http.Response, cliContext *Context) {
     } else {
         if strings.Contains(contentType, "text/html") {
             fmt.Println(response.Status)
-        } else if contentType == "" {
+        } else if contentType == config.NullString {
             fmt.Println(bodyStr)
         } else {
             util.PrintPrettyJson(bodyStr)
@@ -1630,29 +1605,6 @@ func processResponse(response *http.Response, cliContext *Context) {
     }
 
     _ = util.RecordCommand(os.Args, commandResult)
-}
-
-func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContext, error) {
-
-    waitCtx := new(WaitContext)
-    waitCtx.Region = cliContext.region
-    waitCtx.Project = cliContext.projectId
-
-    bodyBytes, err := ioutil.ReadAll(response.Body)
-    if err != nil {
-        return waitCtx, fmt.Errorf(util.GetMessage1(util.MSG_WAIT_TIMEOUT_ERROR, config.Language, cliContext.command.operation))
-    }
-
-    var bodyMap = make(map[string]interface{})
-    err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
-    if err != nil {
-        return waitCtx, fmt.Errorf(util.GetMessage1(util.MSG_WAIT_TIMEOUT_ERROR, config.Language, cliContext.command.operation))
-    }
-
-    response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
-    waitCtx.JobId = util.GetString(bodyMap, "job_id")
-
-    return waitCtx, nil
 }
 
 func replaceParamAlias(customParams []meta.InnerParam, paramName string, outParamMap *meta.InnerParam) {
@@ -1704,19 +1656,46 @@ func replaceCustomInfo(customInfo *meta.ApiDefinition, command *Command) error {
     return nil
 }
 
-func hasDuplicateParam(inputParams []string) error {
-
+func hasDuplicateParam(command []string) ([]string, error) {
+    inputParams := getCommandParams(command)
     sort.Strings(inputParams)
 
+    isNeedRemoveDuplicateParam := false
+    var regionParam string
     for index := 0; index < len(inputParams)-1; index++ {
-        paramKeyCur, _ := getParamDetail(inputParams[index])
-        paramKeyPost, _ := getParamDetail(inputParams[index+1])
+        paramKeyCur, paramValueCur := getParamDetail(inputParams[index])
+        paramKeyPost, paramValuePost := getParamDetail(inputParams[index+1])
         if paramKeyCur != config.NullString && paramKeyCur == paramKeyPost {
-            return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur))
+            if strings.EqualFold(paramKeyCur, config.Region) && paramValueCur == paramValuePost {
+                isNeedRemoveDuplicateParam = true
+                regionParam = inputParams[index]
+                continue
+            }
+            for index := 0; index < len(paramCommand); index++ {
+                if paramKeyCur == paramCommand[index][2:] {
+                    return command, fmt.Errorf(util.GetMessage1(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, paramKeyCur))
+                }
+            }
+            return command, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur))
         }
     }
 
-    return nil
+    // 去除重复的region参数
+    if isNeedRemoveDuplicateParam {
+        command = removeDuplicateParam(command, regionParam)
+    }
+
+    return command, nil
+}
+
+func removeDuplicateParam(inputParams []string, param string) []string {
+    for i := len(inputParams) - 1; i >= 0; i-- {
+        if inputParams[i] == param {
+            inputParams = append(inputParams[:i], inputParams[i+1:]...)
+        }
+    }
+
+    return append(inputParams, param)
 }
 
 func createAndSetAnonymousProfile(cliContext *Context) error {
@@ -1801,24 +1780,6 @@ func setProfileFromConfig(cliContext *Context) error {
     return nil
 }
 
-func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
-
-    cliContext := &Context{}
-    cliContext.command = command
-
-    err := cliContext.transformInputParams(inputParams)
-    if err != nil {
-        return nil, err
-    }
-
-    err = cliContext.setProfile()
-    if err != nil {
-        return nil, err
-    }
-
-    return cliContext, nil
-}
-
 func processServiceCommand(serviceCmd []string) {
     flag, isMultiple := checkServiceAndOperation(serviceCmd)
     if !flag {
@@ -1896,17 +1857,14 @@ func preProcessCommand(commandStr []string) []string {
 func ProcessCommand(inputCmd []string) {
 
     command := preProcessCommand(inputCmd)
-    // 获取参数列表
-    inputParams := getCommandParams(command)
 
-    // 校验参数是否重复
-    err := hasDuplicateParam(inputParams)
+    // 校验参数是否重复及对region参数进行去重
+    command, err := hasDuplicateParam(command)
 
     if err != nil {
         fmt.Println(err)
         return
     }
-
     // 移除某些参数(--debug -y)
     command = removeSystemParam(command)
 
