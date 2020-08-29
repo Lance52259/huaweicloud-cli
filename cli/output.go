@@ -23,11 +23,11 @@ func processOutput(body string, format string, apiDef *meta.ApiDefinition) {
     }
 
     switch {
-    case format == "json":
+    case format == config.JsonFormat:
         jsonOutput(body, apiDef.Output)
-    case strings.HasPrefix(format, "table"), strings.HasPrefix(format, "csv"), strings.HasPrefix(format, "value"):
+    case strings.HasPrefix(format, config.TableFormat), strings.HasPrefix(format, "csv"), strings.HasPrefix(format, "value"):
         util.TableOutput(body, apiDef.Output, format)
-    case format == "raw":
+    case format == config.RawFormat:
         fallthrough
     default:
         util.PrintPrettyJson(body)

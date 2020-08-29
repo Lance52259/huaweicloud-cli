@@ -59,16 +59,16 @@ func TestConfiguration_getProfile(t *testing.T) {
 
 func getProfileAndParamMap(profileName string, accessKey string, secretKey string) (Profile, map[string]string) {
     paramMap := make(map[string]string)
-    paramMap["profile"] = profileName
-    paramMap["access-key"] = accessKey
-    paramMap["secret-key"] = secretKey
+    paramMap[ProfileField] = profileName
+    paramMap[AccessKey] = accessKey
+    paramMap[SecretKey] = secretKey
 
     p := Profile{
         ProfileName:     profileName,
         AuthMode:        meta.AkSk,
         AccessKeyId:     accessKey,
         SecretAccessKey: secretKey,
-        OutputFormat:    "json",
+        OutputFormat:    JsonFormat,
     }
 
     return p, paramMap
@@ -128,7 +128,7 @@ func TestNormalInit(t *testing.T) {
 }
 
 func TestSet(t *testing.T) {
-    if checkCloudShell() {
+    if CheckCloudShell() {
         IsMutual = true
     }
     profileName := "default"
@@ -227,20 +227,42 @@ func TestDelete(t *testing.T) {
 
 func TestConfigureInitHelp(t *testing.T) {
     configureInitHelp()
+    assert.True(t, true)
+}
+
+func TestConfigureSetHelp(t *testing.T) {
+    configureSetHelp()
+    assert.True(t, true)
+}
+
+func TestConfigureListHelp(t *testing.T) {
+    configureListHelp()
+    assert.True(t, true)
+}
+
+func TestConfigureShowHelp(t *testing.T) {
+    configureShowHelp()
+    assert.True(t, true)
+}
+
+func TestConfigureDeleteHelp(t *testing.T) {
+    configureDeleteHelp()
+    assert.True(t, true)
 }
 
 func TestPrintVersion(t *testing.T) {
     inputCommandStr := []string{"hcloud", " version"}
     ShowVersion(inputCommandStr)
+    assert.True(t, true)
 }
 
 func TestCheckCloudShell(t *testing.T) {
-    isCloudShell := checkCloudShell()
-    cloudShell := os.Getenv(cloudShell)
-    if cloudShell == "true" {
-        assert.Equal(t, true, isCloudShell)
+    isCloudShell := CheckCloudShell()
+    cloudShell := os.Getenv(cloudShellKey)
+    if cloudShell == cloudShellValue {
+        assert.True(t, isCloudShell)
     } else {
-        assert.Equal(t, false, isCloudShell)
+        assert.False(t, isCloudShell)
     }
 
 }
@@ -248,6 +270,7 @@ func TestCheckCloudShell(t *testing.T) {
 func TestGetCurrentProfile(t *testing.T) {
     p := GetCurrentProfile()
     assert.NotNil(t, p)
+    assert.True(t, true)
 }
 
 func TestCheckOldAksk(t *testing.T) {
@@ -257,15 +280,15 @@ func TestCheckOldAksk(t *testing.T) {
     err := profile.SetEncryptAkAndSk("TESTACCESSKEYIDNUM01", "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
     assert.Nil(t, err)
     paramMap := map[string]string{
-        "access-key": "TESTACCESSKEYIDNUM01",
-        "secret-key": "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        AccessKey: "TESTACCESSKEYIDNUM01",
+        SecretKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
     err = checkOldAksk(paramMap, &profile)
     assert.Nil(t, err)
 
     paramMap = map[string]string{
-        "access-key": "TESTACCESSKEYIDNUM02",
-        "secret-key": "TESTsecretKEYIDNUM02TESTsecretKEYIDNUM02",
+        AccessKey: "TESTACCESSKEYIDNUM02",
+        SecretKey: "TESTsecretKEYIDNUM02TESTsecretKEYIDNUM02",
     }
     err = checkOldAksk(paramMap, &profile)
     assert.Equal(t, io.EOF, err)
@@ -287,7 +310,7 @@ func TestCheckConfigureParam(t *testing.T) {
     assert.Nil(t, err)
 
     operation = "show"
-    paramMap["profile"] = "test"
+    paramMap[ProfileField] = "test"
     err = CheckConfigureParam(paramMap, operation)
     assert.Nil(t, err)
 
@@ -295,14 +318,14 @@ func TestCheckConfigureParam(t *testing.T) {
     err = CheckConfigureParam(paramMap, operation)
     assert.Nil(t, err)
 
-    paramMap["region"] = "xxx"
+    paramMap[Region] = "xxx"
     err = CheckConfigureParam(paramMap, operation)
     assert.NotNil(t, err)
 
     operation = "list"
     paramMap["output-rows"] = "profiles"
     delete(paramMap, "region")
-    delete(paramMap, "profile")
+    delete(paramMap, ProfileField)
     err = CheckConfigureParam(paramMap, operation)
     assert.Nil(t, err)
 }
@@ -344,36 +367,36 @@ func TestSetCurrentProfile(t *testing.T) {
 
 func TestModeAndKeyCheck(t *testing.T) {
     paramMap := make(map[string]string)
-    paramMap["mode"] = "AKSK"
-    paramMap["access-key"] = "TESTACCESSKEYIDNUM01"
-    paramMap["secret-key"] = "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"
-    paramMap["X-Auth-Token"] = "1"
+    paramMap[Mode] = "AKSK"
+    paramMap[AccessKey] = "TESTACCESSKEYIDNUM01"
+    paramMap[SecretKey] = "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"
+    paramMap[XAuthToken] = "1"
     err := modeAndKeyCheck(paramMap)
     assert.NotNil(t, err)
-    delete(paramMap, "X-Auth-Token")
+    delete(paramMap, XAuthToken)
     err = modeAndKeyCheck(paramMap)
     assert.Nil(t, err)
-    delete(paramMap, "secret-key")
+    delete(paramMap, SecretKey)
     err = modeAndKeyCheck(paramMap)
     assert.NotNil(t, err)
-    paramMap["secret-key"] = "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"
-    delete(paramMap, "access-key")
+    paramMap[SecretKey] = "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"
+    delete(paramMap, AccessKey)
     err = modeAndKeyCheck(paramMap)
     assert.NotNil(t, err)
-    paramMap["mode"] = "token"
-    paramMap["access-key"] = "1"
-    paramMap["secret-key"] = "1"
-    paramMap["X-Auth-Token"] = "1"
+    paramMap[Mode] = "token"
+    paramMap[AccessKey] = "1"
+    paramMap[SecretKey] = "1"
+    paramMap[XAuthToken] = "1"
     err = modeAndKeyCheck(paramMap)
     assert.NotNil(t, err)
-    delete(paramMap, "X-Auth-Token")
+    delete(paramMap, XAuthToken)
     err = modeAndKeyCheck(paramMap)
     assert.NotNil(t, err)
-    paramMap["X-Auth-Token"] = "1"
-    delete(paramMap, "secret-key")
+    paramMap[XAuthToken] = "1"
+    delete(paramMap, SecretKey)
     err = modeAndKeyCheck(paramMap)
     assert.NotNil(t, err)
-    delete(paramMap, "access-key")
+    delete(paramMap, AccessKey)
     err = modeAndKeyCheck(paramMap)
     assert.Nil(t, err)
 }
@@ -382,6 +405,16 @@ func TestConfigureHelp(t *testing.T) {
     ConfigureHelp("configure")
     ConfigureHelp("auto-complete")
     ConfigureHelp("test")
+    assert.True(t, true)
+}
+
+func TestOperationHelp(t *testing.T) {
+    OperationHelp(InitOperation)
+    OperationHelp(SetOperation)
+    OperationHelp(ShowOperation)
+    OperationHelp(ListOperation)
+    OperationHelp(DeleteOperation)
+    assert.True(t, true)
 }
 
 func TestSetConfigure(t *testing.T) {
@@ -389,26 +422,26 @@ func TestSetConfigure(t *testing.T) {
     profileName := "testdnc6b2pQvjomf"
     configuration, err := GetConfiguration()
     paramMap := make(map[string]string)
-    paramMap["profile"] = profileName
-    paramMap["mode"] = "AKSK"
-    paramMap["access-key"] = "H9NNFDXXXXXX3SG65MXW"
-    paramMap["secret-key"] = "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"
-    paramMap["region"] = "cn-north-7"
-    paramMap["project-id"] = "4ff018cxxxxxxf5fbaed94936df31948"
+    paramMap[ProfileField] = profileName
+    paramMap[Mode] = "AKSK"
+    paramMap[AccessKey] = "H9NNFDXXXXXX3SG65MXW"
+    paramMap[SecretKey] = "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"
+    paramMap[Region] = "cn-north-7"
+    paramMap[SystemProjectId] = "4ff018cxxxxxxf5fbaed94936df31948"
     var currentProfile string
     if err == nil {
         currentProfile = configuration.CurrentProfile
         configuration.deleteProfile(profileName)
         profile, isProfileExist := configuration.getProfile(profileName)
-        assert.Equal(t, "", profile.ProfileName)
-        assert.Equal(t, false, isProfileExist)
+        assert.Equal(t, NullString, profile.ProfileName)
+        assert.False(t, isProfileExist)
     }
     SetConfigure(paramMap)
     configuration, err = GetConfiguration()
     assert.Nil(t, err)
     profile, isProfileExist := configuration.getProfile(profileName)
     assert.Equal(t, profileName, profile.ProfileName)
-    assert.Equal(t, true, isProfileExist)
+    assert.True(t, isProfileExist)
     configuration.deleteProfile(profileName)
     configuration.CurrentProfile = currentProfile
     err = saveConfiguration(configuration)
@@ -445,12 +478,115 @@ func TestGetInitParam(t *testing.T) {
     err := profile.SetEncryptAkAndSk("TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     assert.Nil(t, err)
     paramMap := make(map[string]string)
-    assert.Error(t, io.EOF, getInitParam(paramMap, "access-key"))
+    assert.Error(t, io.EOF, getInitParam(paramMap, AccessKey))
 }
 
 func TestIsPathExist(t *testing.T) {
     path := meta.GetRootPath() + cipherRoot
-    assert.Equal(t, true, IsPathExist(path))
+    assert.True(t, IsPathExist(path))
+}
+
+func TestIsAkSkEmpty(t *testing.T) {
+    ak := "TESTACCESSKEYIDXXX01"
+    sk := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
+    result := IsAkSkEmpty(ak, NullString)
+    assert.True(t, result)
+    result = IsAkSkEmpty(NullString, sk)
+    assert.True(t, result)
+    result = IsAkSkEmpty(ak, sk)
+    assert.False(t, result)
+}
+
+func TestIsKeyEmpty(t *testing.T) {
+    paramMap := make(map[string]string)
+    paramMap[ProfileField] = "test"
+    paramMap[Mode] = "AKSK"
+    result := IsKeyEmpty(paramMap, Mode)
+    assert.False(t, result)
+    result = IsKeyEmpty(paramMap, Output)
+    assert.True(t, result)
+
+}
+
+func TestGetMode(t *testing.T) {
+    var isTokenEmpty bool
+    result := getMode(isTokenEmpty)
+    assert.Equal(t, "token", result)
+    isTokenEmpty = true
+    result = getMode(isTokenEmpty)
+    assert.Equal(t, "AKSK", result)
+}
+
+func TestNoAssignModeCheck(t *testing.T) {
+    paramMap := make(map[string]string)
+    paramMap[ProfileField] = "test"
+    paramMap[Region] = "cn-north-7"
+    paramMap[SystemProjectId] = "4ff018cxxxxxxf5fbaed94936df31948"
+    profile := CreateProfile("test")
+    profile.AuthMode = NullString
+    err := noAssignModeCheck(paramMap, &profile)
+    assert.NotNil(t, err)
+
+    paramMap[AccessKey] = "H9NNFDXXXXXX3SG65MXW"
+    paramMap[SecretKey] = "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"
+    err = noAssignModeCheck(paramMap, &profile)
+    assert.Nil(t, err)
+    assert.Equal(t, "AKSK", paramMap[Mode])
+    delete(paramMap, Mode)
+    paramMap[XAuthToken] = "H9NNFDXXXXXX3SG65MXW"
+    err = noAssignModeCheck(paramMap, &profile)
+    assert.Nil(t, err)
+    assert.Equal(t, "token", paramMap[Mode])
+
+}
+
+func TestCheckInputParam(t *testing.T) {
+    paramMap := make(map[string]string)
+    paramMap[ProfileField] = "test"
+    paramMap[Region] = "cn-north-7"
+    paramMap[SystemProjectId] = "4ff018cxxxxxxf5fbaed94936df31948"
+    profile := CreateProfile("test")
+    profile.AuthMode = NullString
+    err := checkInputParam(paramMap, &profile)
+    assert.NotNil(t, err)
+
+    paramMap[AccessKey] = "H9NNFDXXXXXX3SG65MXW"
+    paramMap[SecretKey] = "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"
+    err = checkInputParam(paramMap, &profile)
+    assert.Nil(t, err)
+    paramMap[XAuthToken] = "H9NNFDXXXXXX3SG65MXW"
+    err = checkInputParam(paramMap, &profile)
+    assert.NotNil(t, err)
+}
+
+func TestIsInputKeyEmpty(t *testing.T) {
+    paramMap := make(map[string]string)
+    paramMap[ProfileField] = "test"
+    paramMap[Region] = "cn-north-7"
+    paramMap[SystemProjectId] = "4ff018cxxxxxxf5fbaed94936df31948"
+    _, flag := IsInputKeyEmpty(paramMap, []string{AccessKey, SecretKey})
+    assert.True(t, flag)
+    paramMap[AccessKey] = "H9NNFDXXXXXX3SG65MXW"
+    paramMap[SecretKey] = "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"
+    _, flag = IsInputKeyEmpty(paramMap, []string{AccessKey, SecretKey})
+    assert.False(t, flag)
+}
+
+func TestHasModifiedParam(t *testing.T) {
+    paramMap := make(map[string]string)
+    paramMap["test"] = "test"
+    flag := hasModifiedParam(paramMap)
+    assert.False(t, flag)
+    paramMap[Region] = "cn-north-7"
+    flag = hasModifiedParam(paramMap)
+    assert.True(t, flag)
+}
+
+func TestSetDefaultValue(t *testing.T) {
+    paramMap := make(map[string]string)
+    paramMap["test"] = "test"
+    setDefaultValue(paramMap)
+    assert.Equal(t, JsonFormat, paramMap[Output])
 }
 
 func TestSetLanguage(t *testing.T) {
@@ -465,27 +601,27 @@ func TestSetValue(t *testing.T) {
     profile := CreateProfile("default")
     profile.SetConfiguration(&Configuration{Crypter: util.GenerateCryptKey()})
     paramMap := map[string]string{
-        "access-key": "TESTACCESSKEYIDNUM01",
-        "secret-key": "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-        "region":     "cn-north-7",
-        "output":     "json",
-        "project-id": "projectIdxxxxxxxxxxxxxxxxxxxx001",
-        "domain-id":  "domainIdxxxxxxxxxxxxxxxxxxxxx001",
+        AccessKey:       "TESTACCESSKEYIDNUM01",
+        SecretKey:       "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        Region:          "cn-north-7",
+        Output:          JsonFormat,
+        SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
+        DomainId:        "domainIdxxxxxxxxxxxxxxxxxxxxx001",
     }
     _ = setValue(paramMap, &profile)
     assert.NotNil(t, profile.AccessKeyId, profile.SecretAccessKey)
     assert.Equal(t, "cn-north-7", profile.Region)
-    assert.Equal(t, true, meta.AuthMode("AKSK") == profile.AuthMode)
-    assert.Equal(t, "json", profile.OutputFormat)
+    assert.True(t, meta.AuthMode("AKSK") == profile.AuthMode)
+    assert.Equal(t, JsonFormat, profile.OutputFormat)
     assert.Equal(t, "projectIdxxxxxxxxxxxxxxxxxxxx001", profile.ProjectId)
     assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", profile.DomainId)
     profile = Profile{
         AuthMode:     meta.XAuthToken,
-        OutputFormat: "raw",
+        OutputFormat: RawFormat,
     }
     profile.SetConfiguration(&Configuration{Crypter: util.GenerateCryptKey()})
     paramMap = map[string]string{
-        "X-Auth-Token": "abc",
+        XAuthToken: "abc",
     }
     _ = setValue(paramMap, &profile)
     assert.NotNil(t, profile.XAuthToken)
@@ -494,21 +630,67 @@ func TestSetValue(t *testing.T) {
 func TestCheckRegExp(t *testing.T) {
     testValue := "1234"
     ok := checkRegExp(SystemProjectId, testValue)
-    assert.True(t, !ok)
+    assert.False(t, ok)
     ok = checkRegExp(SystemProjectId, "projectIdxxxxxxxxxxxxxxxxxxxx001")
     assert.True(t, ok)
     ok = checkRegExp(AccessKey, testValue)
-    assert.True(t, !ok)
+    assert.False(t, ok)
     ok = checkRegExp(SecretKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     assert.True(t, ok)
     ok = checkRegExp(SecretKey, testValue)
-    assert.True(t, !ok)
+    assert.False(t, ok)
     ok = checkRegExp(Region, "cn-north-7")
     assert.True(t, ok)
     ok = checkRegExp(Region, testValue)
-    assert.True(t, !ok)
+    assert.False(t, ok)
     ok = checkRegExp(DomainId, "domainIdxxxxxxxxxxxxxxxxxxxxx001")
     assert.True(t, ok)
     ok = checkRegExp(DomainId, testValue)
-    assert.True(t, !ok)
+    assert.False(t, ok)
+}
+
+func TestCheckInputModeAndKey(t *testing.T) {
+    paramMap := map[string]string{
+        SecretKey: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
+    }
+    err := checkInputModeAndKey(paramMap)
+    assert.NotNil(t, err)
+    paramMap[AccessKey] = "TESTACCESSKEYIDXXX01"
+    err = checkInputModeAndKey(paramMap)
+    assert.Nil(t, err)
+    paramMap[Mode] = "token"
+    err = checkInputModeAndKey(paramMap)
+    assert.NotNil(t, err)
+    paramMap = map[string]string{
+        XAuthToken: "TESTACCESSKEYIDXXX01",
+        Mode:       "AKSK",
+    }
+    err = checkInputModeAndKey(paramMap)
+    assert.NotNil(t, err)
+}
+
+func TestSetOldProfileValue(t *testing.T) {
+    profile := Profile{
+        ProfileName:  "test",
+        AuthMode:     meta.AkSk,
+        OutputFormat: RawFormat,
+    }
+    paramMap := map[string]string{
+        "aaa": "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
+    }
+    err := setOldProfileValue(paramMap, &profile)
+    assert.NotNil(t, err)
+    paramMap = map[string]string{
+        DomainId:        "domainIdxxxxxxxxxxxxxxxxxxxxx001",
+        SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
+    }
+    err = setOldProfileValue(paramMap, &profile)
+    assert.Nil(t, err)
+    profile = Profile{
+        ProfileName:  "test",
+        AuthMode:     meta.XAuthToken,
+        OutputFormat: RawFormat,
+    }
+    err = setOldProfileValue(paramMap, &profile)
+    assert.NotNil(t, err)
 }

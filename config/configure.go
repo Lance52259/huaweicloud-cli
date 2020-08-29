@@ -97,7 +97,7 @@ func saveConfiguration(configuration Configuration) (err error) {
         return err
     }
     configuration.Crypter = cryptKey
-    configBytes, err := json.MarshalIndent(configuration, "", "\t")
+    configBytes, err := json.MarshalIndent(configuration, NullString, "\t")
     if err != nil {
         return err
     }
@@ -430,7 +430,7 @@ func InteractiveInitConfig(params map[string]string) {
     isPathExist := IsPathExist(cipherPath, configPath, rootPath)
     if isPathExist {
         if !IsMutual {
-            if checkCloudShell() {
+            if CheckCloudShell() {
                 fmt.Println(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE_CLOUDSHELL, Language))
             } else {
                 fmt.Println(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE, Language))
@@ -642,18 +642,40 @@ func setOldProfileValue(paramMap map[string]string, profile *Profile) error {
     if !hasModifiedParam(paramMap) {
         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_NOCHANGE_TIP, Language))
     }
+    err := checkInputModeAndKey(paramMap)
+    if err != nil {
+        return err
+    }
+    return setValue(paramMap, profile)
+}
 
-    if ((paramMap[AccessKey] != NullString) && (paramMap[SecretKey] == NullString)) ||
-        ((paramMap[AccessKey] == NullString) && (paramMap[SecretKey] != NullString)) {
+func checkInputModeAndKey(paramMap map[string]string) error {
+    mode, modeInParam := paramMap[Mode]
+    _, akInParam := paramMap[AccessKey]
+    _, skInParam := paramMap[SecretKey]
+    _, xAuTokenInParam := paramMap[XAuthToken]
+    if (akInParam && !skInParam) || (!akInParam && skInParam) {
         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_NOTOGETHER_ERROR, Language))
     }
-
-    return setValue(paramMap, profile)
+    if modeInParam {
+        if strings.EqualFold(mode, string(meta.AkSk)) {
+            // 如果mode=aksk 不能有 X-Auth-Token参数
+            if xAuTokenInParam {
+                return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_TOKEN_DISABLED_ERROR, Language))
+            }
+        } else if strings.EqualFold(mode, string(meta.XAuthToken)) {
+            // 如果mode=token 不能有access-key和secret-key参数
+            if akInParam || skInParam {
+                return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_DISABLED_ERROR, Language))
+            }
+        }
+    }
+    return nil
 }
 
 func setDefaultValue(paramMap map[string]string) {
     if len(paramMap[Output]) == 0 {
-        paramMap[Output] = "json"
+        paramMap[Output] = JsonFormat
     }
 }
 
@@ -746,7 +768,7 @@ func Set(paramMap map[string]string) error {
     }
 
     // 检查是否为cloud shell 环境
-    if checkCloudShell() && paramMap[ProfileField] == DefaultProfile {
+    if CheckCloudShell() && paramMap[ProfileField] == DefaultProfile {
         if !IsMutual {
             fmt.Println(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL, Language))
             reader := bufio.NewReader(os.Stdin)
@@ -781,13 +803,14 @@ func Set(paramMap map[string]string) error {
     return nil
 }
 
-func checkCloudShell() (flag bool) {
-    cloudShell := os.Getenv(cloudShell)
-    if cloudShell == True {
+func CheckCloudShell() (flag bool) {
+    cloudShell := os.Getenv(cloudShellKey)
+    if cloudShell == cloudShellValue {
         flag = true
     }
     return
 }
+
 func Show(paramMap map[string]string) {
     configuration, err := GetConfiguration()
     if err != nil {
@@ -889,7 +912,7 @@ func configTableOutPut(paramMap map[string]string, body string) {
             cols = v
         }
     }
-    format := "table"
+    format := TableFormat
     columns := make([]util.Column, 1)
     numColum := util.Column{
         Name:    "NO.",

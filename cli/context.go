@@ -39,6 +39,24 @@ type Context struct {
     projectId string // 操作的projectId
 }
 
+func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
+
+    cliContext := &Context{}
+    cliContext.command = command
+
+    err := cliContext.transformInputParams(inputParams)
+    if err != nil {
+        return nil, err
+    }
+
+    err = cliContext.setProfile()
+    if err != nil {
+        return nil, err
+    }
+
+    return cliContext, nil
+}
+
 func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 
     // parse params and options
@@ -49,12 +67,16 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
         }
 
         paramKey, paramValue := getParamDetail(inputParams[index])
+
+        item, paramPosition, err := transformParam(paramKey, paramValue)
         if isAuthParam(paramKey) {
+            if err == nil && paramPosition != option {
+                return fmt.Errorf(util.GetMessage1(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, paramKey))
+            }
             ctx.authParams = append(ctx.authParams, inputParams[index])
             continue
         }
 
-        item, paramPosition, err := transformParam(paramKey, paramValue)
         if err != nil {
             return err
         }
@@ -81,8 +103,8 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
     if err != nil {
         return err
     }
-
-    sort.Strings(ctx.bodyParams)
+    // 排序
+    sort.Sort(UserParamSlice(ctx.bodyParams))
     ctx.jsonInput = jsonInputMap
     ctx.inputParams = inputParams
 
@@ -203,7 +225,7 @@ func getValueFromOptions(targetKey string, options []string) string {
             return value
         }
     }
-    return ""
+    return config.NullString
 }
 
 func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
@@ -248,7 +270,7 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     // fill other filed
     ctx.projectId = project
     if ctx.jsonInput != nil {
-        cliRequest.Path = util.Render(cliRequest.Path, ctx.jsonInput["path"])
+        cliRequest.Path = util.Render(cliRequest.Path, ctx.jsonInput[paramPositionPath])
     } else {
         cliRequest.Path = util.Render(cliRequest.Path, templateCtx)
     }
@@ -257,7 +279,7 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
 
 func (ctx *Context) buildJsonInputPath(project string, templateCtx map[string]string) string {
     if project == config.NullString && ctx.jsonInput != nil {
-        if projectPath, ok := ctx.jsonInput["path"].(map[string]interface{}); ok {
+        if projectPath, ok := ctx.jsonInput[paramPositionPath].(map[string]interface{}); ok {
             for paramKey, paramValue := range projectPath {
                 if projectStr, ok := paramValue.(string); ok && (strings.EqualFold(paramKey, userProjectId) || strings.EqualFold(paramKey, config.SystemProjectId)) {
                     projectPath[userProjectId] = projectStr
@@ -289,7 +311,7 @@ func addQueryParameters(queryKey string, values []interface{}) (queryStr string,
 func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
     var queryStr string
     if nil != ctx.jsonInput {
-        queryInput := ctx.jsonInput["query"]
+        queryInput := ctx.jsonInput[paramPositionQuery]
         if queryParam, ok := queryInput.(map[string]interface{}); ok {
             for queryKey, queryValue := range queryParam {
                 // json中 数据类型有数字 字符串 布尔 Null(匹配字符串转成空字符串"") 数组 和 对象(json对象)
@@ -330,7 +352,7 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
 func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 
     if ctx.jsonInput != nil {
-        if jsonBody, ok := ctx.jsonInput["body"].(map[string]interface{}); ok {
+        if jsonBody, ok := ctx.jsonInput[paramPositionBody].(map[string]interface{}); ok {
             cliRequest.Body, err = util.ConvertMapToJsonStr(jsonBody)
             if err != nil {
                 return fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, config.Language))
@@ -359,7 +381,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
         return err
     }
 
-    cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.Bodymap["body"])
+    cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.Bodymap[paramPositionBody])
     if err != nil {
         return fmt.Errorf("parse body str failed")
     }
@@ -376,7 +398,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
     // 解析jsonInput中的formData字段
     if ctx.jsonInput != nil {
-        queryInput := ctx.jsonInput["formData"]
+        queryInput := ctx.jsonInput[paramPositionFormData]
         if queryParam, ok := queryInput.(map[string]interface{}); ok {
             for queryKey, queryValue := range queryParam {
                 ctx.formData = append(ctx.formData, config.ParamPrefix+queryKey+equalSign+queryValue.(string))
@@ -399,7 +421,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
             return err
         }
 
-        if string(fileType) != innerParam.ParamType {
+        if string(fileParamType) != innerParam.ParamType {
             err = mpWriter.WriteField(paramKey, paramValue)
             if err != nil {
                 return err
@@ -441,7 +463,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
 func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
 
     if ctx.jsonInput != nil {
-        headerInput := ctx.jsonInput["header"]
+        headerInput := ctx.jsonInput[paramPositionheader]
         if headerParam, ok := headerInput.(map[string]interface{}); ok {
             for headerKey, headerValue := range headerParam {
                 // transformParam

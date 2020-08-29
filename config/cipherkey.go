@@ -26,7 +26,7 @@ func createCipherKey() (CipherKey, error) {
     var cipherKey CipherKey
     rootCipherPath, roots, err := createRootCipher()
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cipherkey.resetRootKey create cipherkey failed:%v", err))
+        util.CLIDebug("cipherkey.resetRootKey create cipherkey failed")
         return cipherKey, err
     }
     cipherKey.CreateTime = time.Now().Unix()
@@ -44,12 +44,12 @@ func LoadCipherKey() (CipherKey, error) {
     if _, err := os.Stat(cipherPath); os.IsNotExist(err) {
         cipherKey, err = createCipherKey()
         if err != nil {
-            util.CLIDebug(fmt.Sprintf("cipherkey.loadCipherKey create cipher file failed:%v", err))
-            return cipherKey, err
+            util.CLIDebug("cipherkey.loadCipherKey create cipher file failed")
+            return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
         }
         err := saveCipherKey(cipherKey)
         if err != nil {
-            util.CLIDebug(fmt.Sprintf("cipherkey.loadCipherKey save cipher file failed:%v", err))
+            util.CLIDebug("cipherkey.loadCipherKey save cipher file failed")
             return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
         }
 
@@ -58,17 +58,17 @@ func LoadCipherKey() (CipherKey, error) {
 
     cipherBytes, err := ioutil.ReadFile(cipherPath)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cipherkey.loadCipherKey read cipher file failed:%v", err))
+        util.CLIDebug("cipherkey.loadCipherKey read cipher file failed")
         return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
     }
 
     err = json.Unmarshal(cipherBytes, &cipherKey)
     if err != nil {
-        return cipherKey, err
+        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
     }
     roots, err := readRootKeys(cipherKey)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cipherkey.loadCipherKey read root keys failed:%v", err))
+        util.CLIDebug("cipherkey.loadCipherKey read root keys failed")
         return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
     }
     cipherKey.roots = roots
@@ -80,24 +80,24 @@ func getCipherKey() (CipherKey, error) {
 
     cipherPath := meta.GetRootPath() + cipherFile
     if _, err := os.Stat(cipherPath); os.IsNotExist(err) {
-        util.CLIDebug(fmt.Sprintf("cipherkey.getCipherKey cipher file not exist :%v", err))
+        util.CLIDebug("cipherkey.getCipherKey cipher file not exist")
         return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
     }
 
     cipherBytes, err := ioutil.ReadFile(cipherPath)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cipherkey.getCipherKey read cipher file failed:%v", err))
+        util.CLIDebug("cipherkey.getCipherKey read cipher file failed")
         return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
     }
 
     err = json.Unmarshal(cipherBytes, &cipherKey)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cipherkey.getCipherKey read cipher file failed:%v", err))
-        return cipherKey, err
+        util.CLIDebug("cipherkey.getCipherKey read cipher file failed")
+        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
     }
     roots, err := readRootKeys(cipherKey)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cipherkey.getCipherKey read root keys failed:%v", err))
+        util.CLIDebug("cipherkey.getCipherKey read root keys failed")
         return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
     }
     cipherKey.roots = roots
@@ -264,7 +264,7 @@ func UpdateCipher() {
         defer util.RemovePath(rootPathBak, cipherFilePathBak)
 
         if err = saveConfiguration(configuration); err != nil {
-            util.CLIDebug(fmt.Sprintf("cipherkey.Updatecipher save config.json failed:%v", err))
+            util.CLIDebug("cipherkey.Updatecipher save config.json failed")
             rollback()
             return
         }
@@ -313,7 +313,7 @@ func resetRootKey() (CipherKey, error) {
         util.RenamePath(rootPathTemp, rootPath)
         util.RemovePath(cipherFilePath)
         util.RenamePath(cipherFilePathTemp, cipherFilePath)
-        util.CLIDebug(fmt.Sprintf("cipherkey.resetRootKey load cipherkey failed:%v", err))
+        util.CLIDebug("cipherkey.resetRootKey load cipherkey failed")
         return cipherKey, fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language, rootPath))
     }
     return cipherKey, nil

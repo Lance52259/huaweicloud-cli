@@ -39,7 +39,9 @@ const (
     Usage           = "Usage"
     Debug           = "debug"
     Help            = "help"
-
+    RawFormat       = "raw"
+    JsonFormat      = "json"
+    TableFormat     = "table"
     UserName        = "username"
     Password        = "password"
     Domain          = "domain"
@@ -69,12 +71,12 @@ const (
     expiresAt      = "expires_at"
     UpdaterDiff    = 31536000
 
-    cloudShell = "CLOUD_SHELL"
-    Success    = "success"
-    Failed     = "failed"
-    No         = "n"
-    Yes        = "y"
-    True       = "true"
+    cloudShellKey   = "STACK"
+    cloudShellValue = "cloudshell"
+    Success         = "success"
+    Failed          = "failed"
+    No              = "n"
+    Yes             = "y"
 )
 
 var IsMutual = false // 是否是无交互模式
