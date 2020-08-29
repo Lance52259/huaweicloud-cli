@@ -1164,3 +1164,25 @@ func TestGetItemValueByName(t *testing.T) {
     value = getItemValueByName(inputs, paramPositionQuery)
     assert.Equal(t, "aabb", value)
 }
+
+func TestProcessServiceCommand(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    serviceCmd := []string{hCloud, "HWCloudCliTest", "CreateDbUser", paramHelp}
+    processServiceCommand(serviceCmd)
+    assert.True(t, true)
+}
+
+func TestSetCliIsMutual(t *testing.T) {
+    cmd := []string{hCloud, "HWCloudCliTest", "CreateDbUser"}
+    SetCliIsMutual(cmd)
+    assert.False(t, config.IsMutual)
+
+    cmd = []string{hCloud, "HWCloudCliTest", "CreateDbUser", "-y"}
+    SetCliIsMutual(cmd)
+    assert.True(t, config.IsMutual)
+
+    cmd = []string{hCloud, "HWCloudCliTest", "CreateDbUser", "-Y"}
+    SetCliIsMutual(cmd)
+    assert.True(t, config.IsMutual)
+}
