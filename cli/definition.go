@@ -70,6 +70,7 @@ type ActionType string
 const (
     view  ActionType = "view"
     debug ActionType = "debug"
+    overview  ActionType = "overview"
 )
 
 type ParamPosition string

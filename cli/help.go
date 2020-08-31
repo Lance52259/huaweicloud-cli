@@ -169,7 +169,7 @@ func isHiddenParam(name string) bool {
     return util.IsContainParam(name, hiddenParams)
 }
 
-func AssociationService(service, input string) {
+func AssociationService(commandStr []string, service, input string) {
 
     operations, _, err := getServiceOperations(service)
     if err != nil {
@@ -179,11 +179,12 @@ func AssociationService(service, input string) {
     isValidInput := false
     helpCmd := &Command{
         service: service,
+        isHelp:  true,
     }
     split := strings.Split(input, refSeparator)
     if len(split) > 2 {
         fmt.Println(service, util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
-        helpCmd.help()
+        helpCmd.help(commandStr)
         return
     }
 
@@ -222,7 +223,7 @@ func AssociationService(service, input string) {
         fmt.Println(util.GetMessage1(util.MSG_OPERATION_HELP_TIP, config.Language, service))
     } else {
         fmt.Println(service, util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
-        helpCmd.help()
+        helpCmd.help(commandStr)
     }
 }
 

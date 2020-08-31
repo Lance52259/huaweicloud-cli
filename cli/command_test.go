@@ -19,7 +19,7 @@ func TestCommand(t *testing.T) {
 
     command, err := constructCommand(serviceCmd)
     assert.Nil(t, err)
-    command.help()
+    command.help(serviceCmd)
 
     serviceCmd = []string{
         "hcloud",
@@ -31,7 +31,7 @@ func TestCommand(t *testing.T) {
 
     command, err = constructCommand(serviceCmd)
     assert.Nil(t, err)
-    command.help()
+    command.help(serviceCmd)
 
     serviceCmd = []string{
         "hcloud",
@@ -51,6 +51,16 @@ func TestCommand(t *testing.T) {
     ctx, err := NewCLIContext(&command, inputParams)
     assert.Nil(t, err)
     command.execute(ctx)
+}
+
+func TestPrintServiceUsage(t *testing.T) {
+    printServiceUsage("HWCloudCliTest")
+    assert.True(t, true)
+}
+
+func TestPrintServiceInfo(t *testing.T) {
+    printServiceInfo("HWCloudCliTest")
+    assert.True(t, true)
 }
 
 func TestPrintServiceOperations(t *testing.T) {
@@ -95,4 +105,21 @@ func TestGetParamMessage(t *testing.T) {
     }
     assert.Equal(t, expected, result)
 
+}
+
+func TestPrintOperationDescription(t *testing.T) {
+    describe := "用户自定义键值对\n 格式为 --key1=value1 --key2=value2 ..."
+    printOperationDescription(describe)
+    assert.True(t, true)
+}
+
+func TestPrintOperationMethod(t *testing.T) {
+    printOperationMethod("GET")
+    assert.True(t, true)
+}
+
+func TestPrintOperationParams(t *testing.T) {
+    params := []meta.InnerParam{{ParamName: "region", Alias: "region"}, {ParamName: "availability_zone", Alias: "availability_zone"}}
+    printOperationParams("HWCloudCliTest", params)
+    assert.True(t, true)
 }
