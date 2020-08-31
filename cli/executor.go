@@ -286,11 +286,12 @@ func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool
 
     helpCmd := &Command{
         service: standardService,
+        isHelp:  true,
     }
 
     // hcloud service
     if len(commandStr) == 2 {
-        helpCmd.help()
+        helpCmd.help(commandStr)
         return
     }
 
@@ -301,13 +302,13 @@ func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool
         if !isHelpParam(operation) {
             fmt.Println(util.GetMessage(util.MSG_OPERATION_NO_ERROR, config.Language))
         }
-        helpCmd.help()
+        helpCmd.help(commandStr)
         return
     }
 
     operationValid, isMultiple, standardOperation := isOperationValid(standardService, operation)
     if !operationValid {
-        AssociationService(standardService, operation)
+        AssociationService(commandStr, standardService, operation)
         return
     }
 
@@ -411,12 +412,11 @@ func initObsOperation(command *Command) {
 func constructCommand(commandStr []string) (command Command, err error) {
 
     command.service = commandStr[1]
+    command.operation = commandStr[2]
 
-    if IsHelp(commandStr) {
+    if IsHelp(commandStr) || (isNoParam(commandStr) && len(commandStr) <= 3) {
         command.isHelp = true
     }
-
-    command.operation = commandStr[2]
 
     if IsSystemCommand(command.service) {
         command.commandType = system
@@ -1666,14 +1666,13 @@ func hasDuplicateParam(command []string) ([]string, error) {
         paramKeyCur, paramValueCur := getParamDetail(inputParams[index])
         paramKeyPost, paramValuePost := getParamDetail(inputParams[index+1])
         if paramKeyCur != config.NullString && paramKeyCur == paramKeyPost {
-            if strings.EqualFold(paramKeyCur, config.Region) && paramValueCur == paramValuePost {
-                isNeedRemoveDuplicateParam = true
-                regionParam = inputParams[index]
-                continue
-            }
-            for index := 0; index < len(paramCommand); index++ {
-                if paramKeyCur == paramCommand[index][2:] {
-                    return command, fmt.Errorf(util.GetMessage1(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, paramKeyCur))
+            if strings.EqualFold(paramKeyCur, config.Region) {
+                if paramValueCur == paramValuePost {
+                    isNeedRemoveDuplicateParam = true
+                    regionParam = inputParams[index]
+                    continue
+                } else {
+                    return command, fmt.Errorf(util.GetMessage1(util.MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP, config.Language, paramKeyCur))
                 }
             }
             return command, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur))
@@ -1796,10 +1795,7 @@ func processServiceCommand(serviceCmd []string) {
     command.isMultiple = isMultiple
 
     if command.isHelp {
-        // 上报用户查询信息
-        SendHelpReportInfo(serviceCmd)
-
-        command.help()
+        command.help(serviceCmd)
         return
     }
 
@@ -1807,30 +1803,28 @@ func processServiceCommand(serviceCmd []string) {
 
     if err := checkParamsFormat(inputParams); err != nil {
         fmt.Println(err)
+        command.help(serviceCmd)
         return
     }
 
     // 校验必填参数
     if err := checkRequiredParam(&command, inputParams); err != nil {
-        // 上报用户查询信息
-        SendHelpReportInfo(serviceCmd)
-
         fmt.Println(err)
-        command.help()
+        command.help(serviceCmd)
         return
     }
 
     cliContext, err := NewCLIContext(&command, inputParams)
     if err != nil {
         fmt.Println(err)
-        command.help()
+        command.help(serviceCmd)
         return
     }
 
     setApiDefinitionOutputWhenTable(cliContext, command.definition)
 
     // construct report info
-    reportInfo := ConstructReportInfo(serviceCmd)
+    reportInfo := ConstructReportInfo(command.operation, serviceCmd)
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
 
     command.execute(cliContext)
@@ -1876,6 +1870,9 @@ func ProcessCommand(inputCmd []string) {
         } else {
             SystemHelp(true)
         }
+
+        // 上报用户信息
+        SendHelpReportInfo(config.NullString, command)
         return
     }
 

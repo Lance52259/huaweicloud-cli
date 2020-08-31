@@ -174,6 +174,7 @@ const (
     MSG_JSONINPUT_FILE_PARSE_ERROR                           = "JSONINPUT_FILE_PARSE_ERROR"
     MSG_PARAMETER_POSITION_CONFIRM_TIP                       = "PARAMETER_POSITION_CONFIRM_TIP"
     MSG_JSONINPUT_INVOKE_TIP                                 = "JSONINPUT_INVOKE_TIP"
+    MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP             = "REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP"
     MSG_GET_API_REGION_LIST_ERROR                            = "GET_API_REGION_LIST_ERROR"
     MSG_THE_LATEST_VERSION_TIP                               = "THE_LATEST_VERSION_TIP"
 )
@@ -500,6 +501,9 @@ func otherInit() {
     dict[MSG_GET_HELP_COMMAND_INFO_TIP+LANG_EN_SUFFIX] = "Please use `hcloud --help` to get more information"
     dict[MSG_PARAMETER_POSITION_CONFIRM_TIP+LANG_CN_SUFFIX] = "请确认入参%s是否位于body内（Y/N）"
     dict[MSG_PARAMETER_POSITION_CONFIRM_TIP+LANG_EN_SUFFIX] = "Check whether the input parameter %s is in the body (Y/N)"
+
+    dict[MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP+LANG_CN_SUFFIX] = "请检查接口中是否存在参数%s与系统参数重复，如果存在，建议以jsonInput方式输入 https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
+    dict[MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP+LANG_EN_SUFFIX] = "Check whether the %s parameter in the interface is the same as the system parameter. If yes,You are advised to enter parameters in jsoninput format. https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
     dict[MSG_JSONINPUT_INVOKE_TIP+LANG_CN_SUFFIX] = "自定义参数%s与内置变量重名会引发错误，建议以jsonInput方式输入 https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
     dict[MSG_JSONINPUT_INVOKE_TIP+LANG_EN_SUFFIX] = "The customized parameter %s is the same as that of the built-in variable,You are advised to enter parameters in jsoninput format. https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
     dict[MSG_CANCELED_SET+LANG_CN_SUFFIX] = "取消修改default配置"
