@@ -34,7 +34,7 @@ func TestConstructReportInfo(t *testing.T) {
     config.CurrentProfile = profile
 
     serviceCmd := []string{hCloud, "ecs", "RegisterServerAutoRecovery/v1", paramHelp, "--region=cn-north-7"}
-    reportInfo := ConstructReportInfo(serviceCmd)
+    reportInfo := ConstructReportInfo("RegisterServerAutoRecovery/v1", serviceCmd)
 
     expectReportInfo := ReportInfo{
         ActionType:   view,
@@ -50,20 +50,29 @@ func TestConstructReportInfo(t *testing.T) {
     assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
 
     serviceCmd = []string{hCloud, "ecs", "RegisterServerAutoRecovery", "--region=cn-north-7"}
-    reportInfo = ConstructReportInfo(serviceCmd)
+    reportInfo = ConstructReportInfo("RegisterServerAutoRecovery", serviceCmd)
 
     expectReportInfo = ReportInfo{
         ActionType:   debug,
         ProductShort: "ecs",
         ApiName:      "RegisterServerAutoRecovery",
         RegionId:     "cn-north-7",
-        InfoVersion:  "",
+        InfoVersion:  config.NullString,
     }
     assert.Equal(t, expectReportInfo.ProductShort, reportInfo.ProductShort)
     assert.Equal(t, expectReportInfo.ApiName, reportInfo.ApiName)
     assert.Equal(t, expectReportInfo.RegionId, reportInfo.RegionId)
     assert.Equal(t, expectReportInfo.InfoVersion, reportInfo.InfoVersion)
     assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
+}
+
+func TestIsNoParam(t *testing.T) {
+    serviceCmd := []string{"hcloud", "ecs", "RegisterServerAutoRecovery/v1"}
+    flag := isNoParam(serviceCmd)
+    assert.True(t, flag)
+    serviceCmd = append(serviceCmd, "--region=cn-north-7")
+    flag = isNoParam(serviceCmd)
+    assert.False(t, flag)
 }
 
 func TestGetUserIdAndDomainIdByAk(t *testing.T) {
@@ -148,6 +157,7 @@ func TestSendHelpReportInfo(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
 
+    config.CurrentProfile = config.Profile{}
     paramMap := map[string]string{
         config.AccessKey:    "TESTACCESSKEYIDXXX01",
         config.SecretKey:    "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
@@ -171,18 +181,26 @@ func TestSendHelpReportInfo(t *testing.T) {
                 "--profile=test01",
             }
 
-            SendHelpReportInfo(params)
+            SendHelpReportInfo("ListServersDetails", params)
 
             assert.Equal(t, "test01", config.CurrentProfile.ProfileName)
 
             params = []string{
                 "hcloud",
                 "ecs",
-                "ListServersDetails",
-                "--page=2",
+                "--help",
             }
+            config.CurrentProfile = config.Profile{}
+            SendHelpReportInfo(config.NullString, params)
 
-            SendHelpReportInfo(params)
+            assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
+
+            params = []string{
+                "hcloud",
+                "--help",
+            }
+            config.CurrentProfile = config.Profile{}
+            SendHelpReportInfo(config.NullString, params)
 
             assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
 
