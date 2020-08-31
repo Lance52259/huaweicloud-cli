@@ -113,10 +113,20 @@ func TestIsHiddenParam(t *testing.T) {
 func TestAssociationService(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    AssociationService("ecs", "List")
+    serviceCmd := []string{
+        "hcloud",
+        "ecs",
+        "List",
+    }
+    AssociationService(serviceCmd, "ecs", "List")
 
-    meta.SetDefaultPath()
-    AssociationService("ecss", "help")
+    serviceCmd = []string{
+        "hcloud",
+        "ecss",
+        "help",
+    }
+    AssociationService(serviceCmd, "ecss", "help")
+    assert.True(t, true)
 }
 
 func TestGetMinValue(t *testing.T) {
