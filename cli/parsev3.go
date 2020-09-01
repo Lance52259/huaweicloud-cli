@@ -39,21 +39,7 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
 
     return &apiDefinition, nil
 }
-
-// swagger3.0 获取接口参数顶层数组
-// 3.0 将requestBody参数从parameters中独立出来，在标签requestBody标签下
-func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
-    pathsMap, ok := resultMap[tagPaths].(map[string]interface{})
-    if !ok {
-        util.CLIDebug("parsev3.getParamObjectV3 failed:paths not exist")
-        return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
-    }
-
-    pathKey, err := getKeyFromMap(pathsMap)
-    if err != nil {
-        return nil, err
-    }
-
+func getRequestParamV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinition, pathKey string) {
     if basePath, ok := resultMap[tagBasePath].(string); ok && basePath != refSeparator {
         // 若base_path有值且不为“/”，则路径先拼接base_path的值
         apiDef.Request.Path = basePath
@@ -69,7 +55,23 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
     if xApiexplorerAuth, ok := resultMap[tagXApiExplorerAuth].(bool); ok {
         apiDef.Request.XApiexplorerAuth = xApiexplorerAuth
     }
+}
 
+// swagger3.0 获取接口参数顶层数组
+// 3.0 将requestBody参数从parameters中独立出来，在标签requestBody标签下
+func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
+    pathsMap, ok := resultMap[tagPaths].(map[string]interface{})
+    if !ok {
+        util.CLIDebug("parsev3.getParamObjectV3 failed:paths not exist")
+        return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
+    }
+
+    pathKey, err := getKeyFromMap(pathsMap)
+    if err != nil {
+        return nil, err
+    }
+
+    getRequestParamV3(resultMap, apiDef, pathKey)
     pathMap, ok := pathsMap[pathKey].(map[string]interface{})
     if !ok {
         util.CLIDebug(fmt.Sprintf("parsev3.getParamObjectV3 failed:path %s parse failed", pathKey))
