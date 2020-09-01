@@ -39,6 +39,7 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
 
     return &apiDefinition, nil
 }
+
 func getRequestParamV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinition, pathKey string) {
     if basePath, ok := resultMap[tagBasePath].(string); ok && basePath != refSeparator {
         // 若base_path有值且不为“/”，则路径先拼接base_path的值
