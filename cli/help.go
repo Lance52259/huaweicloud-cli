@@ -3,6 +3,7 @@ package cli
 import (
     "bytes"
     "fmt"
+    "github.com/gookit/color"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -108,7 +109,9 @@ func SystemHelp(flag bool) {
     }
 
     fmt.Println()
-    fmt.Println(util.GetMessage1(util.MSG_ONLINE_HELP_TIP, config.Language, config.SupportUrl))
+    fmt.Print(util.GetMessage(util.MSG_VISITTING_TIP, config.Language))
+    color.Yellow.Print(config.SupportUrl)
+    fmt.Println(util.GetMessage(util.MSG_GET_MORE_INFORMATION_TIP, config.Language))
     fmt.Println()
 
 }
