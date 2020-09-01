@@ -61,8 +61,13 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
     apiDef.Request.Path += pathKey
 
     if hostValue, ok := resultMap[tagHost].(string); ok && len(hostValue) != 0 {
-        fmt.Println(apiDef.Request.Scheme)
         apiDef.Request.Host = hostValue
+    }
+
+    // 设置x-apiexplorer-auth
+    apiDef.Request.XApiexplorerAuth = true
+    if xApiexplorerAuth, ok := resultMap[tagXApiExplorerAuth].(bool); ok {
+        apiDef.Request.XApiexplorerAuth = xApiexplorerAuth
     }
 
     pathMap, ok := pathsMap[pathKey].(map[string]interface{})
