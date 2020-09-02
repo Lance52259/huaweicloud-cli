@@ -31,6 +31,7 @@ var (
         config.UserName:        util.MSG_OUTPUT_USERNAME_USAGE_TIP,
         config.Password:        util.MSG_OUTPUT_PASSWORD_USAGE_TIP,
         config.Domain:          util.MSG_OUTPUT_DOMAIN_USAGE_TIP,
+        config.DomainId:        util.MSG_OUTPUT_DOMAINID_USAGE_TIP,
     }
 )
 

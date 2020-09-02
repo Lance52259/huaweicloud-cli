@@ -272,3 +272,27 @@ func TestGetApiRegionListFromRemote(t *testing.T) {
     helpCmd := []string{hCloud, services[0], serviceApi, paramHelp}
     processServiceCommand(helpCmd)
 }
+
+func TestHasDuplicateReservedParam(t *testing.T) {
+    param := []string{}
+    err := hasDuplicateReservedParam(param)
+    assert.Nil(t, err)
+    param2 := append(param, "--aa=bb", "--aa=bb")
+    err = hasDuplicateReservedParam(param, param2)
+    assert.NotNil(t, err)
+    param = append(param, "--aa=bb", "--aa=bb")
+    err = hasDuplicateReservedParam(param)
+    assert.NotNil(t, err)
+}
+
+func TestIsReservedParam(t *testing.T) {
+    reservedParam, authParam := isReservedParam("aa")
+    assert.True(t, !reservedParam)
+    assert.True(t, !authParam)
+    reservedParam, authParam = isReservedParam("username")
+    assert.True(t, reservedParam)
+    assert.True(t, authParam)
+    reservedParam, authParam = isReservedParam("mode")
+    assert.True(t, reservedParam)
+    assert.True(t, !authParam)
+}
