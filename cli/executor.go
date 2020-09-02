@@ -99,12 +99,6 @@ func isNoValueParam(input string) bool {
     return isHelpParam(input) || strings.EqualFold(input, paramDebug) || strings.HasPrefix(strings.ToLower(input), yes) || strings.HasPrefix(strings.ToLower(input), clear)
 }
 
-func isAuthParam(input string) bool {
-    authParam := []string{config.AccessKey, config.SecretKey, config.DomainId}
-    authParam = append(authParam, UserAuthentication...)
-    return util.IsContainParam(input, authParam)
-}
-
 func getCommandParams(input []string) []string {
     if len(input) < 2 {
         return nil
@@ -1675,6 +1669,9 @@ func hasDuplicateParam(command []string) ([]string, error) {
                     return command, fmt.Errorf(util.GetMessage1(util.MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP, config.Language, paramKeyCur))
                 }
             }
+            if reservedParam, _ := isReservedParam(paramKeyCur); reservedParam {
+                continue
+            }
             return command, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur))
         }
     }
@@ -1861,7 +1858,6 @@ func ProcessCommand(inputCmd []string) {
     }
     // 移除某些参数(--debug -y)
     command = removeSystemParam(command)
-
     // 处理 hcloud 与 hcloud --help
     if !PreCheckInput(command) {
         // hcloud
@@ -1883,6 +1879,12 @@ func ProcessCommand(inputCmd []string) {
     product := command[1]
     for cmd, operationFunc := range CmdOperations {
         if strings.EqualFold(product, cmd) {
+            inputParams := getCommandParams(command)
+            err := hasDuplicateReservedParam(inputParams)
+            if err != nil {
+                fmt.Println(err)
+                return
+            }
             operationFunc(command)
             return
         }
