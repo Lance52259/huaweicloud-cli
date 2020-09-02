@@ -7,7 +7,6 @@ import (
     "crypto/sha256"
     "encoding/hex"
     "fmt"
-    "github.com/gookit/color"
     "github.com/inconshreveable/go-update"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -83,14 +82,14 @@ func decompressZipFile(zipFileName string) error {
     fileMode := getFileMode(util.CliFileAbsPath)
     reader, err := zip.OpenReader(zipFileName)
     if err != nil {
-        color.Red.Println(err)
+        fmt.Println(err)
         return err
     }
 
     defer func() {
         err := reader.Close()
         if err != nil {
-            color.Red.Println(err)
+            fmt.Println(err)
         }
     }()
 
@@ -145,7 +144,7 @@ func decompressTargzFile(fileName string) error {
     }
     defer func() {
         if err := srcFile.Close(); err != nil {
-            color.Red.Println(err)
+            fmt.Println(err)
         }
     }()
 
@@ -155,7 +154,7 @@ func decompressTargzFile(fileName string) error {
     }
     defer func() {
         if err := gr.Close(); err != nil {
-            color.Red.Println(err)
+            fmt.Println(err)
         }
     }()
 
@@ -170,13 +169,13 @@ func decompressTargzFile(fileName string) error {
 func sendUpdateRequest(url string, contentType string) ([]byte, error) {
     response, err := restInvokeApi(url, getMethod, contentType)
     if err != nil {
-        color.Red.Println(err)
+        fmt.Println(err)
         return nil, err
     }
 
     body, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        color.Red.Println(err)
+        fmt.Println(err)
         return nil, err
     }
 
@@ -308,7 +307,7 @@ func upgradeStatement() error {
     fmt.Println(util.GetMessage(util.MSG_UPDATE_STATEMENT, config.Language))
     _, err := fmt.Scanln(&inputStr)
     if err != nil {
-        color.Red.Println(err)
+        fmt.Println(err)
         return err
     }
 
@@ -363,7 +362,7 @@ func isLatestVersion() (bool, string) {
     }
     body, err := sendUpdateRequest(url, contentType)
     if nil != err {
-        color.Red.Println(err)
+        fmt.Println(err)
         return false, config.NullString
     }
     version := strings.ReplaceAll(string(body), util.NewlineSeparator, config.NullString)

@@ -510,8 +510,8 @@ func otherInit() {
 
     dict[MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP+LANG_CN_SUFFIX] = "请检查接口中是否存在参数%s与系统参数重复，如果存在，建议以jsonInput方式输入 https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
     dict[MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP+LANG_EN_SUFFIX] = "Check whether the %s parameter in the interface is the same as the system parameter. If yes,You are advised to enter parameters in jsoninput format. https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
-    dict[MSG_JSONINPUT_INVOKE_TIP+LANG_CN_SUFFIX] = "自定义参数%s与内置变量重名会引发错误，建议以jsonInput方式输入 https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
-    dict[MSG_JSONINPUT_INVOKE_TIP+LANG_EN_SUFFIX] = "The customized parameter %s is the same as that of the built-in variable,You are advised to enter parameters in jsoninput format. https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
+    dict[MSG_JSONINPUT_INVOKE_TIP+LANG_CN_SUFFIX] = "接口参数%s与内置变量重名会引发错误,请以jsonInput方式输入,详情请参考https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
+    dict[MSG_JSONINPUT_INVOKE_TIP+LANG_EN_SUFFIX] = "The interface parameter %s has the same name as the built-in variable, which may cause errors. It is recommended to input in jsonInput mode.please refer to https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
     dict[MSG_CANCELED_SET+LANG_CN_SUFFIX] = "取消修改default配置"
     dict[MSG_CANCELED_SET+LANG_EN_SUFFIX] = "Canceled modifying the default configuration"
     dict[MSG_CANCELED_INITIALIZE+LANG_CN_SUFFIX] = "您取消了初始化"

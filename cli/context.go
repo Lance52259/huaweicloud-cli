@@ -274,7 +274,7 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     templateCtx := make(map[string]string, 10)
     if ctx.jsonInput != nil && ctx.jsonInput[paramPositionPath] != nil {
         // find jsonInput
-        project = ctx.buildJsonInputPath(project, templateCtx)
+        project = ctx.buildJsonInputPath(templateCtx)
     } else {
         // find path
         for index := 0; index < len(ctx.pathParams); index++ {
@@ -310,20 +310,21 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     return nil
 }
 
-func (ctx *Context) buildJsonInputPath(project string, templateCtx map[string]string) string {
+func (ctx *Context) buildJsonInputPath(templateCtx map[string]string) string {
+    tempProject := config.NullString
     if projectPath, ok := ctx.jsonInput[paramPositionPath].(map[string]interface{}); ok {
         for paramKey, paramValue := range projectPath {
             if projectStr, ok := paramValue.(string); ok {
                 if (strings.EqualFold(paramKey, userProjectId) || strings.EqualFold(paramKey, config.SystemProjectId)) {
                     templateCtx[userProjectId] = projectStr
-                    project = projectStr
+                    tempProject = projectStr
                     continue
                 }
                 templateCtx[paramKey] = projectStr
             }
         }
     }
-    return project
+    return tempProject
 }
 
 // 如果单个的key对应的是数组 遍历数组拼接query字符串
@@ -497,8 +498,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
 func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
 
     if ctx.jsonInput != nil && ctx.jsonInput[paramPositionheader] != nil {
-        headerInput := ctx.jsonInput[paramPositionheader]
-        if headerParam, ok := headerInput.(map[string]interface{}); ok {
+        if headerParam, ok := ctx.jsonInput[paramPositionheader].(map[string]interface{}); ok {
             for headerKey, headerValue := range headerParam {
                 // transformParam
                 cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+headerKey+equalSign+headerValue.(string))

@@ -191,16 +191,14 @@ func TestBuildJsonInputPath(t *testing.T) {
     ctx := &Context{}
     jsonInputMap := map[string]interface{}{paramPositionPath: map[string]interface{}{userProjectId: "test123",},}
     ctx.jsonInput = jsonInputMap
-    project := config.NullString
     templateCtx := make(map[string]string, 10)
-    path := ctx.buildJsonInputPath(project, templateCtx)
+    path := ctx.buildJsonInputPath(templateCtx)
     assert.Equal(t, "test123", path)
     assert.Equal(t, "test123", templateCtx[userProjectId])
     jsonInputMap = map[string]interface{}{paramPositionPath: map[string]interface{}{config.SystemProjectId: "test123",},}
     ctx.jsonInput = jsonInputMap
-    project = config.NullString
     templateCtx = make(map[string]string, 10)
-    path = ctx.buildJsonInputPath(project, templateCtx)
+    path = ctx.buildJsonInputPath(templateCtx)
     assert.Equal(t, "test123", path)
     assert.Equal(t, "test123", templateCtx[userProjectId])
 }
