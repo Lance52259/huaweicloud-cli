@@ -40,6 +40,24 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
     return &apiDefinition, nil
 }
 
+func getRequestParamV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinition, pathKey string) {
+    if basePath, ok := resultMap[tagBasePath].(string); ok && basePath != refSeparator {
+        // 若base_path有值且不为“/”，则路径先拼接base_path的值
+        apiDef.Request.Path = basePath
+    }
+    apiDef.Request.Path += pathKey
+
+    if hostValue, ok := resultMap[tagHost].(string); ok && len(hostValue) != 0 {
+        apiDef.Request.Host = hostValue
+    }
+
+    // 设置x-apiexplorer-auth
+    apiDef.Request.XApiexplorerAuth = true
+    if xApiexplorerAuth, ok := resultMap[tagXApiExplorerAuth].(bool); ok {
+        apiDef.Request.XApiexplorerAuth = xApiexplorerAuth
+    }
+}
+
 // swagger3.0 获取接口参数顶层数组
 // 3.0 将requestBody参数从parameters中独立出来，在标签requestBody标签下
 func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
@@ -54,17 +72,7 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
         return nil, err
     }
 
-    if basePath, ok := resultMap[tagBasePath].(string); ok && basePath != refSeparator {
-        // 若base_path有值且不为“/”，则路径先拼接base_path的值
-        apiDef.Request.Path = basePath
-    }
-    apiDef.Request.Path += pathKey
-
-    if hostValue, ok := resultMap[tagHost].(string); ok && len(hostValue) != 0 {
-        fmt.Println(apiDef.Request.Scheme)
-        apiDef.Request.Host = hostValue
-    }
-
+    getRequestParamV3(resultMap, apiDef, pathKey)
     pathMap, ok := pathsMap[pathKey].(map[string]interface{})
     if !ok {
         util.CLIDebug(fmt.Sprintf("parsev3.getParamObjectV3 failed:path %s parse failed", pathKey))
