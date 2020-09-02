@@ -205,7 +205,7 @@ func LoadCurrentProfile() (Profile, error) {
 
     profile, ok := configuration.getProfile(configuration.CurrentProfile)
     if !ok {
-        panic(util.GetMessage1(util.MSG_CONFIG_CURRENT_PROFILE_NOSET_ERROR, Language, configuration.CurrentProfile))
+        return profile, fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_CURRENT_PROFILE_NOSET_ERROR, Language, configuration.CurrentProfile))
     }
 
     SetCurrentProfile(profile)

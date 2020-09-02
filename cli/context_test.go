@@ -191,16 +191,14 @@ func TestBuildJsonInputPath(t *testing.T) {
     ctx := &Context{}
     jsonInputMap := map[string]interface{}{paramPositionPath: map[string]interface{}{userProjectId: "test123",},}
     ctx.jsonInput = jsonInputMap
-    project := config.NullString
     templateCtx := make(map[string]string, 10)
-    path := ctx.buildJsonInputPath(project, templateCtx)
+    path := ctx.buildJsonInputPath(templateCtx)
     assert.Equal(t, "test123", path)
     assert.Equal(t, "test123", templateCtx[userProjectId])
     jsonInputMap = map[string]interface{}{paramPositionPath: map[string]interface{}{config.SystemProjectId: "test123",},}
     ctx.jsonInput = jsonInputMap
-    project = config.NullString
     templateCtx = make(map[string]string, 10)
-    path = ctx.buildJsonInputPath(project, templateCtx)
+    path = ctx.buildJsonInputPath(templateCtx)
     assert.Equal(t, "test123", path)
     assert.Equal(t, "test123", templateCtx[userProjectId])
 }
@@ -271,4 +269,28 @@ func TestGetApiRegionListFromRemote(t *testing.T) {
 
     helpCmd := []string{hCloud, services[0], serviceApi, paramHelp}
     processServiceCommand(helpCmd)
+}
+
+func TestHasDuplicateReservedParam(t *testing.T) {
+    param := []string{}
+    err := hasDuplicateReservedParam(param)
+    assert.Nil(t, err)
+    param2 := append(param, "--aa=bb", "--aa=bb")
+    err = hasDuplicateReservedParam(param, param2)
+    assert.NotNil(t, err)
+    param = append(param, "--aa=bb", "--aa=bb")
+    err = hasDuplicateReservedParam(param)
+    assert.NotNil(t, err)
+}
+
+func TestIsReservedParam(t *testing.T) {
+    reservedParam, authParam := isReservedParam("aa")
+    assert.True(t, !reservedParam)
+    assert.True(t, !authParam)
+    reservedParam, authParam = isReservedParam("username")
+    assert.True(t, reservedParam)
+    assert.True(t, authParam)
+    reservedParam, authParam = isReservedParam("mode")
+    assert.True(t, reservedParam)
+    assert.True(t, !authParam)
 }
