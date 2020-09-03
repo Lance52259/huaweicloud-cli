@@ -158,9 +158,11 @@ func TestGetPadding(t *testing.T) {
 
 func TestGetWideMap(t *testing.T) {
     wideMap := make(map[string]int)
+    ownerValue := make(map[string]interface{})
+    ownerValue["ID"] = "f5283fc157604ee7b7073a7a346714f7"
     value := map[string]interface{}{
         "-xmlns":  "http://obs.myhwclouds.com/doc/2015-06-30/",
-        "Owner":   "{\"ID\": \"f5283fc157604ee7b7073a7a346714f7\"}",
+        "Owner":   ownerValue,
         "Buckets": "{\"Bucket\": [{ \"Location\": \"cn-north-7\", \"Name\": \"abt\", \"CreationDate\": \"2020-06-03T08:29:03.202Z\"},{ \"Name\": \"abv\", \"CreationDate\": \"2020-06-08T06:48:59.912Z\", \"Location\": \"cn-north-7\"},{ \"Name\": \"aosblueprints-cn-north-7-f5283fc157604ee7b7073a7a346714f7\", \"CreationDate\": \"2019-05-13T06:18:35.720Z\", \"Location\": \"cn-north-7\"}]}",
     }
     cols := list.New()
@@ -176,17 +178,18 @@ func TestGetWideMap(t *testing.T) {
     column2 := Column{
         Name:    "Owner.ID",
         Align:   AlignCentre,
-        ColPath: "{{Owner.ID}}",
+        ColPath: "this.{{Owner.ID}}",
         Max:     0,
         Label:   strings.Title("Owner.ID"),
         Width:   4,
     }
     cols.PushBack(&column2)
-    getWideMap(value, 1, cols, wideMap)
+    err := getWideMap(value, 1, cols, wideMap)
+    assert.Nil(t, err)
     result := map[string]int{
         "-xmlns":   41,
-        "Owner.ID": 4,
-        "lineLen":  45,
+        "Owner.ID": 37,
+        "lineLen":  78,
     }
     assert.Equal(t, result, wideMap)
 }
@@ -220,8 +223,8 @@ func TestGetColWides(t *testing.T) {
 func TestModifyTablePath(t *testing.T) {
     path := "ListAllMyBucketsResult.Buckets.Bucket[1],[2]"
     outputDef := OutputDefinition{
-        TableFormat : &TablePrintInfo{
-            TablePath :"",
+        TableFormat: &TablePrintInfo{
+            TablePath: "",
         },
     }
     modifyTablePath(path, &outputDef)
@@ -244,5 +247,5 @@ func TestSubstrByByte(t *testing.T) {
     result = substrByByte(value, 77)
     str = "aasfdasdfafdsafsdfewstwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsdddddffffffffffffffff"
     assert.Equal(t, result, str)
-}
 
+}

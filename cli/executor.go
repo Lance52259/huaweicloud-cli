@@ -104,6 +104,11 @@ func getCommandParams(input []string) []string {
         return nil
     }
     product := input[1]
+
+    if isParam(product) {
+        return input[1:]
+    }
+
     if IsSingleSystemCommand(product) && (len(input) > 2) {
         return input[2:]
     }
@@ -408,7 +413,7 @@ func constructCommand(commandStr []string) (command Command, err error) {
     command.service = commandStr[1]
     command.operation = commandStr[2]
 
-    if IsHelp(commandStr) || (isNoParam(commandStr) && len(commandStr) <= 3) {
+    if IsHelp(commandStr) {
         command.isHelp = true
     }
 
@@ -476,9 +481,12 @@ func checkRegion(command Command, region string) error {
     if (isNormalGlobalService(command.service) || isSpecialGlobalService(command.service)) && region == meta.GlobalRegion {
         isRegionTrue = true
     }
-
     if !isRegionTrue {
-        return fmt.Errorf(util.GetMessage1(util.MSG_INPUT_VALID_REGION_FAILED, config.Language, region))
+        var regionStr string
+        for _, tempRegion := range regionList.RegionList {
+            regionStr = regionStr + "\n" + tempRegion
+        }
+        return fmt.Errorf(util.GetMessage2(util.MSG_INPUT_VALID_REGION_FAILED, config.Language, region, regionStr))
     }
     return nil
 }
@@ -1032,7 +1040,7 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
         requireAlias := innerParam.Alias
 
         if strings.Contains(requireAlias, config.ParamObject) && util.IsParameterMatchAlias(aliasParamKey, requireAlias) {
-            if util.IsContainParam(aliasParamKey, param) {
+            if ok, _ := isReservedParam(aliasParamKey); ok {
                 if isInBody(aliasParamKey) {
                     // 可能出错，建议jsoninput
                     err = fmt.Errorf(util.GetMessage1(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, aliasParamKey))
@@ -1659,7 +1667,11 @@ func hasDuplicateParam(command []string) ([]string, error) {
     for index := 0; index < len(inputParams)-1; index++ {
         paramKeyCur, paramValueCur := getParamDetail(inputParams[index])
         paramKeyPost, paramValuePost := getParamDetail(inputParams[index+1])
+
         if paramKeyCur != config.NullString && paramKeyCur == paramKeyPost {
+            if (paramValueCur == config.NullString && paramValuePost != config.NullString) || (paramValueCur != config.NullString && paramValuePost == config.NullString) {
+                continue
+            }
             if strings.EqualFold(paramKeyCur, config.Region) {
                 if paramValueCur == paramValuePost {
                     isNeedRemoveDuplicateParam = true
@@ -1821,7 +1833,10 @@ func processServiceCommand(serviceCmd []string) {
     setApiDefinitionOutputWhenTable(cliContext, command.definition)
 
     // construct report info
+    debugTemp := util.DebugMode
+    util.DebugMode = false
     reportInfo := ConstructReportInfo(command.operation, serviceCmd)
+    util.DebugMode = debugTemp
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
 
     command.execute(cliContext)
