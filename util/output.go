@@ -6,7 +6,8 @@ import (
     "encoding/json"
     "fmt"
     "github.com/aymerick/raymond"
-    "github.com/nsf/termbox-go"
+    "golang.org/x/crypto/ssh/terminal"
+    "os"
     "reflect"
     "strconv"
     "strings"
@@ -41,19 +42,19 @@ func getTableFormat(format string) (mode TableMode, outputItems []string) {
     switch {
     case strings.HasPrefix(format, "table("):
         outputStr := format[len("table(") : len(format)-1]
-        outputItems = strings.Split(outputStr, ",")
+        outputItems = strings.Split(outputStr, Comma)
     case format == "csv":
         mode = CSV
     case strings.HasPrefix(format, "csv("):
         mode = CSV
         outputStr := format[len("csv(") : len(format)-1]
-        outputItems = strings.Split(outputStr, ",")
+        outputItems = strings.Split(outputStr, Comma)
     case format == "value":
         mode = VALUE
     case strings.HasPrefix(format, "value("):
         mode = VALUE
         outputStr := format[len("value(") : len(format)-1]
-        outputItems = strings.Split(outputStr, ",")
+        outputItems = strings.Split(outputStr, Comma)
     }
 
     return
@@ -81,9 +82,9 @@ func getStandardTableFrameLines(cols *list.List) (frameLines [2]strings.Builder,
                 writeString(&frameLines[0], strings.Repeat("-", e.Value.(*Column).Width))
             }
             value := alignCellOfTable(e.Value.(*Column).Label, AlignCentre, e.Value.(*Column).Width)
-            strs := strings.Split(value, NewlineSeparator)
-            if len(strs) > k {
-                writeString(&frameLines[1], alignCellOfTable(strs[k], AlignCentre, e.Value.(*Column).Width))
+            valueSlice := strings.Split(value, NewlineSeparator)
+            if len(valueSlice) > k {
+                writeString(&frameLines[1], alignCellOfTable(valueSlice[k], AlignCentre, e.Value.(*Column).Width))
                 writeRune(&frameLines[1], '|')
             } else {
                 value := strings.Repeat(" ", e.Value.(*Column).Width)
@@ -124,8 +125,8 @@ func alignCellOfTable(val string, mode AlignMode, width int) (result string) {
             result = val
         }
         if width < valueLen {
-            strs := splitValue(val, width)
-            result = strings.Join(strs, NewlineSeparator)
+            valueSlice := splitValue(val, width)
+            result = strings.Join(valueSlice, NewlineSeparator)
         }
     }
     return
@@ -157,7 +158,6 @@ func getTableExtFrameLines(cols *list.List) (frameLines [5]strings.Builder) {
 }
 
 func doPrintStandardTable(cols *list.List, values *list.List) {
-
     // print table frame
     frameLines, frameLine := getStandardTableFrameLines(cols)
     fmt.Println(frameLines[0].String())
@@ -184,9 +184,9 @@ func doPrintStandardTable(cols *list.List, values *list.List) {
         for k := 0; k < ins; k++ {
             i := 0
             for e := cols.Front(); e != nil; {
-                strs := strings.Split(row[i], NewlineSeparator)
-                if len(strs) > k {
-                    writeString(&frameLines[1], alignCellOfTable(strs[k], e.Value.(*Column).Align, e.Value.(*Column).Width))
+                valueSlice := strings.Split(row[i], NewlineSeparator)
+                if len(valueSlice) > k {
+                    writeString(&frameLines[1], alignCellOfTable(valueSlice[k], e.Value.(*Column).Align, e.Value.(*Column).Width))
                     writeRune(&frameLines[1], '|')
                 } else {
                     value := strings.Repeat(" ", e.Value.(*Column).Width)
@@ -285,7 +285,7 @@ func getRowValue(colPath string, index int, value interface{}) (string, error) {
         s, err := raymond.Render(colPath, value)
         s = strings.ReplaceAll(s, "&quot;", "\"")
         if err != nil {
-            row = err.Error()
+            return row, err
         } else {
             row = s
         }
@@ -321,7 +321,7 @@ func typeJudgment(str interface{}) (row string) {
     return row
 }
 
-func getWideMap(value interface{}, index int, cols *list.List, wideMap map[string]int) {
+func getWideMap(value interface{}, index int, cols *list.List, wideMap map[string]int) error {
     col := cols.Front()
     i := 0
     var lineLen int
@@ -333,7 +333,7 @@ func getWideMap(value interface{}, index int, cols *list.List, wideMap map[strin
 
         row, err := getRowValue(cur.ColPath, index, value)
         if err != nil {
-            CLIDebug(fmt.Sprintf("util.getWideMape failed:%v", err))
+            return err
         }
         l := len(row)
         if l > cur.Width {
@@ -355,6 +355,7 @@ func getWideMap(value interface{}, index int, cols *list.List, wideMap map[strin
     if lineLen > 0 {
         wideMap ["lineLen"] += lineLen
     }
+    return nil
 }
 
 func getRowLineValue(value interface{}, index, columnNum int, cols *list.List, wideMap map[string]int) ([]string, error) {
@@ -379,8 +380,8 @@ func getRowLineValue(value interface{}, index, columnNum int, cols *list.List, w
         }
         length := len(row[k])
         if cur.Width < length {
-            strs := splitValue(row[k], cur.Width)
-            row[k] = strings.Join(strs, NewlineSeparator)
+            valueSlice := splitValue(row[k], cur.Width)
+            row[k] = strings.Join(valueSlice, NewlineSeparator)
         }
         col = col.Next()
         k++
@@ -440,18 +441,18 @@ func substrByByte(str string, wide int) string {
     return ""
 }
 
-func splitValue(value string, averageWide int) (strs []string) {
+func splitValue(value string, averageWide int) (valueSlice []string) {
     for {
         if len(value) >= averageWide {
             strValue := substrByByte(value, averageWide)
-            strs = append(strs, strValue)
+            valueSlice = append(valueSlice, strValue)
             if len(strValue) == len(value) {
                 break
             }
             value = value[len(strValue):]
         }
         if len(value) < averageWide {
-            strs = append(strs, value)
+            valueSlice = append(valueSlice, value)
             break
         }
     }
@@ -463,17 +464,23 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
     columnNum := cols.Len()
     if columnNum+1+columnNum*minColWide > 120 {
         fmt.Println(GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR, Language))
-        return
+        return nil
     }
 
-    if err := termbox.Init(); err != nil {
-        panic(err)
+    terminalWide := GetTermBoxWide()
+    if terminalWide != -1 {
+        if !IsWindows() {
+            fmt.Println(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
+            PrintPrettyJson(outputCtx)
+            return nil
+        }
+        fmt.Println(GetMessage(MSG_OUTPUT_CHANGE_TERMINAL_ERROR, Language))
+        terminalWide = 120
     }
-    termboxWide, _ := termbox.Size()
-    termbox.Close()
 
     values = list.New()
-    pathSlice := strings.Split(tablePath, ",")
+
+    pathSlice := strings.Split(tablePath, Comma)
     for i, v := range pathSlice {
         var colValues interface{}
 
@@ -488,21 +495,23 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
             colValues = GetObject(colValues, v, Separator)
         }
         if colValues == nil {
-            values = nil
-            break
+            return nil
         }
 
         colValueKind := reflect.TypeOf(colValues).Kind()
         if colValueKind != reflect.Slice && colValueKind != reflect.Array {
             wideMap := make(map[string]int)
-            getWideMap(colValues, 1+i, cols, wideMap)
-            resultMap := getColWides(wideMap, termboxWide)
+            err = getWideMap(colValues, 1+i, cols, wideMap)
+            if err != nil {
+                fmt.Println(err)
+                return nil
+            }
+            resultMap := getColWides(wideMap, terminalWide)
 
             row, err := getRowLineValue(colValues, 1+i, columnNum, cols, resultMap)
             if err != nil {
-                println(err.Error())
-                values = nil
-                break
+                fmt.Println(err)
+                return nil
             }
             values.PushBack(row)
         } else {
@@ -514,16 +523,19 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
             wideMap := make(map[string]int)
             for index := 0; index < count; index++ {
                 colValue := reflect.ValueOf(colValues).Index(index)
-                getWideMap(colValue.Interface(), index+1, cols, wideMap)
+                err = getWideMap(colValue.Interface(), index+1, cols, wideMap)
+                if err != nil {
+                    fmt.Println(err)
+                    return nil
+                }
             }
-            resultMap := getColWides(wideMap, termboxWide)
+            resultMap := getColWides(wideMap, terminalWide)
             for index := 0; index < count; index++ {
                 colValue := reflect.ValueOf(colValues).Index(index)
                 row, err := getRowLineValue(colValue.Interface(), index+1, columnNum, cols, resultMap)
                 if err != nil {
-                    println(err.Error())
-                    values = nil
-                    break
+                    fmt.Println(err)
+                    return nil
                 }
                 values.PushBack(row)
             }
@@ -532,15 +544,15 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
     return
 }
 
-func getColWides(wideMap map[string]int, termboxWide int) (resultMap map[string]int) {
+func getColWides(wideMap map[string]int, terminalWide int) (resultMap map[string]int) {
     lineLen := wideMap["lineLen"]
     delete(wideMap, "lineLen")
-    if lineLen+len(wideMap)+1 <= termboxWide {
+    if lineLen+len(wideMap)+1 <= terminalWide {
         resultMap = wideMap
         return
     }
     resultMap = make(map[string]int)
-    getWides(wideMap, termboxWide, resultMap)
+    getWides(wideMap, terminalWide, resultMap)
     return
 }
 
@@ -550,7 +562,7 @@ func getWides(wideMap map[string]int, totalWide int, resultMap map[string]int) {
     }
     var lens int
     avg := (totalWide - lens - len(wideMap) - 1) / len(wideMap)
-    var flag bool = true
+    flag := true
     for j, k := range wideMap {
         if k <= avg {
             resultMap[j] = k
@@ -676,8 +688,10 @@ func duplicate(r rune, len int) string {
 }
 
 func TableOutput(body string, outputDef *OutputDefinition, format string) {
-    if outputDef == nil {
+    if outputDef == nil || outputDef.TableFormat == nil {
+        fmt.Println(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
         PrintPrettyJson(body)
+        return
     }
     tablePath := outputDef.TableFormat.TablePath
     columns := outputDef.TableFormat.Columns
@@ -698,13 +712,13 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
 
     // Print the specified part of the body
     if isEmptyColumns && len(tablePath) != 0 {
-        if len(strings.Split(tablePath, ",")) > 1 || strings.HasSuffix(tablePath, "]") {
+        if len(strings.Split(tablePath, Comma)) > 1 || strings.HasSuffix(tablePath, "]") {
             fmt.Println(GetMessage(MSG_MISS_TABLE_PARAM_ERROR, Language))
             return
         }
         var bodyMap = make(map[string]interface{})
-        error := ConvertStrToMap(body, &bodyMap)
-        if error != nil {
+        err := ConvertStrToMap(body, &bodyMap)
+        if err != nil {
             fmt.Println(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
             PrintPrettyJson(body)
             return
@@ -722,12 +736,12 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
 
 func modifyTablePath(tablePath string, outputDef *OutputDefinition) {
     if strings.Contains(tablePath, ",[") {
-        paths := strings.Split(tablePath, ",")
+        paths := strings.Split(tablePath, Comma)
         index := strings.Index(paths[0], "[")
         for i := 1; i < len(paths); i++ {
             paths[i] = paths[0][:index] + paths[i]
         }
-        outputDef.TableFormat.TablePath = strings.Join(paths, ",")
+        outputDef.TableFormat.TablePath = strings.Join(paths, Comma)
     }
 }
 
@@ -775,4 +789,14 @@ func writeRune(b *strings.Builder, r rune) {
     if err != nil {
         fmt.Println(err)
     }
+}
+
+func GetTermBoxWide() int {
+    termID := int(os.Stdout.Fd())
+    termWidth, _, termSizeErr := terminal.GetSize(termID)
+
+    if termSizeErr != nil {
+        return -1
+    }
+    return termWidth
 }

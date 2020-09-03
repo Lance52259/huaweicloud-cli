@@ -408,7 +408,7 @@ func constructCommand(commandStr []string) (command Command, err error) {
     command.service = commandStr[1]
     command.operation = commandStr[2]
 
-    if IsHelp(commandStr) || (isNoParam(commandStr) && len(commandStr) <= 3) {
+    if IsHelp(commandStr) {
         command.isHelp = true
     }
 
@@ -476,9 +476,12 @@ func checkRegion(command Command, region string) error {
     if (isNormalGlobalService(command.service) || isSpecialGlobalService(command.service)) && region == meta.GlobalRegion {
         isRegionTrue = true
     }
-
     if !isRegionTrue {
-        return fmt.Errorf(util.GetMessage1(util.MSG_INPUT_VALID_REGION_FAILED, config.Language, region))
+        var regionStr string
+        for _, tempRegion := range regionList.RegionList {
+            regionStr = regionStr + "\n" + tempRegion
+        }
+        return fmt.Errorf(util.GetMessage2(util.MSG_INPUT_VALID_REGION_FAILED, config.Language, region, regionStr))
     }
     return nil
 }
@@ -1821,7 +1824,10 @@ func processServiceCommand(serviceCmd []string) {
     setApiDefinitionOutputWhenTable(cliContext, command.definition)
 
     // construct report info
+    debugTemp := util.DebugMode
+    util.DebugMode = false
     reportInfo := ConstructReportInfo(command.operation, serviceCmd)
+    util.DebugMode = debugTemp
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
 
     command.execute(cliContext)

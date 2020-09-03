@@ -45,9 +45,11 @@ func printServiceOperations(service string) error {
     }
 
     serviceParamSlice := getParamMessage(operations)
-
-    for _, serviceParam := range serviceParamSlice {
-        fmt.Println(config.SpaceStr + serviceParam)
+    err = sliceColumnPrint(serviceParamSlice)
+    if err != nil {
+        for _, serviceParam := range serviceParamSlice {
+            fmt.Println(config.SpaceStr + serviceParam)
+        }
     }
 
     fmt.Println()
@@ -134,7 +136,7 @@ func printOperationParams(service string, paramsLib []meta.InnerParam) {
 
 func (c *Command) help(serviceCmd []string) {
     // 上报用户信息
-    defer SendHelpReportInfo(c.operation ,serviceCmd)
+    defer SendHelpReportInfo(c.operation, serviceCmd)
     service := c.service
     operation := c.operation
 
@@ -228,4 +230,78 @@ func (c *Command) execute(cliContext *Context) {
     }
 
     processResponse(response, cliContext)
+}
+
+func sliceColumnPrint(services []string) error {
+    maxElemLen := getSliceElemMaxLen(services) + 2
+    row, cols := getPrintRowAndCol(len(services), maxElemLen)
+    if row == -1 && cols == -1 {
+        return fmt.Errorf("sliceColumnPrint failed")
+    }
+
+    result := make([][]string, row)
+    for i := range result {
+        result[i] = make([]string, cols)
+    }
+    k := 0
+    for i := 0; i < cols; i++ {
+        for j := 0; j < row; j++ {
+            if k >= len(services) {
+                break
+            }
+            result[j][i] = appendStrip(services[k], maxElemLen-len(services[k]))
+            k++
+        }
+    }
+
+    for i := 0; i < row; i++ {
+        var rowString string
+        for j := 0; j < cols; j++ {
+            rowString += result[i][j]
+        }
+        fmt.Println(rowString)
+    }
+    return nil
+}
+
+func getPrintRowAndCol(paramLen, maxElemLen int) (int, int) {
+    wide := util.GetTermBoxWide()
+    if wide == -1 {
+        return -1, -1
+    }
+    cols := wide / maxElemLen
+    var row int
+    row = paramLen / cols
+    if paramLen%cols != 0 {
+        row++
+    }
+    return row, cols
+}
+
+func appendStrip(v string, i int) string {
+    v = config.SpaceStr + v
+    for k := 0; k < i-2; k++ {
+        v += config.OneSpaceStr
+    }
+    return v
+}
+
+func getSliceElemMaxLen(services []string) (maxLen int) {
+    for _, service := range services {
+        if len(service) > maxLen {
+            maxLen = len(service)
+        }
+    }
+    return
+}
+
+func removeDuplicateParams(params []string) (result []string) {
+    paramMap := map[string]struct{}{}
+    for _, param := range params {
+        if _, ok := paramMap[param]; !ok {
+            paramMap[param] = struct{}{}
+            result = append(result, param)
+        }
+    }
+    return result
 }
