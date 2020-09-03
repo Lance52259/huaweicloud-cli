@@ -48,13 +48,31 @@ func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
     if err != nil {
         return nil, err
     }
-
+    err = hasDuplicateReservedParam(cliContext.authParams, cliContext.options)
+    if err != nil {
+        return nil, err
+    }
     err = cliContext.setProfile()
     if err != nil {
         return nil, err
     }
 
     return cliContext, nil
+}
+
+// 校验是否有重复参数
+func hasDuplicateReservedParam(params ...[]string) error {
+    for _, authParams := range params {
+        sort.Strings(authParams)
+        for index := 0; index < len(authParams)-1; index++ {
+            paramKeyCur, _ := getParamDetail(authParams[index])
+            paramKeyPost, _ := getParamDetail(authParams[index+1])
+            if paramKeyCur != config.NullString && paramKeyCur == paramKeyPost {
+                return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur))
+            }
+        }
+    }
+    return nil
 }
 
 func (ctx *Context) transformInputParams(inputParams []string) (err error) {
@@ -69,16 +87,19 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
         paramKey, paramValue := getParamDetail(inputParams[index])
 
         item, paramPosition, err := transformParam(paramKey, paramValue)
-        if isAuthParam(paramKey) {
-            if err == nil && paramPosition != option {
-                return fmt.Errorf(util.GetMessage1(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, paramKey))
-            }
-            ctx.authParams = append(ctx.authParams, inputParams[index])
-            continue
-        }
 
         if err != nil {
             return err
+        }
+
+        if reservedParam, authParam := isReservedParam(paramKey); reservedParam {
+            if paramPosition != option {
+                return fmt.Errorf(util.GetMessage1(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, paramKey))
+            }
+            if authParam {
+                ctx.authParams = append(ctx.authParams, item)
+                continue
+            }
         }
 
         switch paramPosition {
@@ -109,6 +130,21 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
     ctx.inputParams = inputParams
 
     return
+}
+
+// 判断入参是否与cli预留参数重名 reservedParam 预留参数；authParam 权限相关参数
+func isReservedParam(input string) (reservedParam bool, authParam bool) {
+    for _, authParam := range AuthReservedCommand {
+        if input == authParam {
+            return true, true
+        }
+    }
+    for _, nonAuthParam := range nonAuthReservedCommand {
+        if input == nonAuthParam {
+            return true, false
+        }
+    }
+    return false, false
 }
 
 func (ctx *Context) useAnonymousProfile(targetParam []string) bool {
@@ -234,24 +270,25 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     if !strings.Contains(cliRequest.Path, "{{") {
         return nil
     }
-
-    // find path
     var project string
     templateCtx := make(map[string]string, 10)
-    for index := 0; index < len(ctx.pathParams); index++ {
-        param := ctx.pathParams[index]
-        paramKey, paramValue := getParamDetail(param)
-        if strings.EqualFold(ctx.command.service, obsServer) {
-            paramValue = filepath.Base(paramValue)
-        }
-        templateCtx[paramKey] = paramValue
-        if strings.EqualFold(paramKey, userProjectId) {
-            project = paramValue
+    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionPath] != nil {
+        // find jsonInput
+        project = ctx.buildJsonInputPath(templateCtx)
+    } else {
+        // find path
+        for index := 0; index < len(ctx.pathParams); index++ {
+            param := ctx.pathParams[index]
+            paramKey, paramValue := getParamDetail(param)
+            if strings.EqualFold(ctx.command.service, obsServer) {
+                paramValue = filepath.Base(paramValue)
+            }
+            templateCtx[paramKey] = paramValue
+            if strings.EqualFold(paramKey, userProjectId) {
+                project = paramValue
+            }
         }
     }
-
-    // find jsonInput
-    project = ctx.buildJsonInputPath(project, templateCtx)
 
     // find profile
     if strings.Contains(cliRequest.Path, "{{project_id}}") && (len(templateCtx[userProjectId]) == 0) {
@@ -269,27 +306,25 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
 
     // fill other filed
     ctx.projectId = project
-    if ctx.jsonInput != nil {
-        cliRequest.Path = util.Render(cliRequest.Path, ctx.jsonInput[paramPositionPath])
-    } else {
-        cliRequest.Path = util.Render(cliRequest.Path, templateCtx)
-    }
+    cliRequest.Path = util.Render(cliRequest.Path, templateCtx)
     return nil
 }
 
-func (ctx *Context) buildJsonInputPath(project string, templateCtx map[string]string) string {
-    if project == config.NullString && ctx.jsonInput != nil {
-        if projectPath, ok := ctx.jsonInput[paramPositionPath].(map[string]interface{}); ok {
-            for paramKey, paramValue := range projectPath {
-                if projectStr, ok := paramValue.(string); ok && (strings.EqualFold(paramKey, userProjectId) || strings.EqualFold(paramKey, config.SystemProjectId)) {
-                    projectPath[userProjectId] = projectStr
+func (ctx *Context) buildJsonInputPath(templateCtx map[string]string) string {
+    tempProject := config.NullString
+    if projectPath, ok := ctx.jsonInput[paramPositionPath].(map[string]interface{}); ok {
+        for paramKey, paramValue := range projectPath {
+            if projectStr, ok := paramValue.(string); ok {
+                if strings.EqualFold(paramKey, userProjectId) || strings.EqualFold(paramKey, config.SystemProjectId) {
                     templateCtx[userProjectId] = projectStr
-                    return projectStr
+                    tempProject = projectStr
+                    continue
                 }
+                templateCtx[paramKey] = projectStr
             }
         }
     }
-    return project
+    return tempProject
 }
 
 // 如果单个的key对应的是数组 遍历数组拼接query字符串
@@ -310,9 +345,9 @@ func addQueryParameters(queryKey string, values []interface{}) (queryStr string,
 
 func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
     var queryStr string
-    if nil != ctx.jsonInput {
-        queryInput := ctx.jsonInput[paramPositionQuery]
-        if queryParam, ok := queryInput.(map[string]interface{}); ok {
+
+    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionQuery] != nil {
+        if queryParam, ok := ctx.jsonInput[paramPositionQuery].(map[string]interface{}); ok {
             for queryKey, queryValue := range queryParam {
                 // json中 数据类型有数字 字符串 布尔 Null(匹配字符串转成空字符串"") 数组 和 对象(json对象)
                 // query我们这里不支持复杂对象
@@ -351,7 +386,7 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
 
 func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 
-    if ctx.jsonInput != nil {
+    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionBody] != nil {
         if jsonBody, ok := ctx.jsonInput[paramPositionBody].(map[string]interface{}); ok {
             cliRequest.Body, err = util.ConvertMapToJsonStr(jsonBody)
             if err != nil {
@@ -397,9 +432,9 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 
 func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
     // 解析jsonInput中的formData字段
-    if ctx.jsonInput != nil {
-        queryInput := ctx.jsonInput[paramPositionFormData]
-        if queryParam, ok := queryInput.(map[string]interface{}); ok {
+    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionFormData] != nil {
+        if queryParam, ok := ctx.jsonInput[paramPositionFormData].(map[string]interface{}); ok {
+            ctx.formData = ctx.formData[0:0]
             for queryKey, queryValue := range queryParam {
                 ctx.formData = append(ctx.formData, config.ParamPrefix+queryKey+equalSign+queryValue.(string))
             }
@@ -462,9 +497,8 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
 
 func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
 
-    if ctx.jsonInput != nil {
-        headerInput := ctx.jsonInput[paramPositionheader]
-        if headerParam, ok := headerInput.(map[string]interface{}); ok {
+    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionheader] != nil {
+        if headerParam, ok := ctx.jsonInput[paramPositionheader].(map[string]interface{}); ok {
             for headerKey, headerValue := range headerParam {
                 // transformParam
                 cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+headerKey+equalSign+headerValue.(string))

@@ -71,6 +71,7 @@ const (
     MSG_OPERATION_INVALID_ERROR                              = "OPERATION_INVALID_ERROR"
     MSG_OPERATION_NO_ERROR                                   = "OPERATION_INVALID_NO_ERROR"
     MSG_OUTPUT_UNKNOW_ERROR                                  = "OUTPUT_UNKNOW_ERROR"
+    MSG_OUTPUT_CHANGE_TERMINAL_ERROR                         = "OUTPUT_CHANGE_TERMINAL_ERROR"
     MSG_OUTPUT_USAGE_TIP                                     = "OUTPUT_USAGE_TIP"
     MSG_PARAM_ARRAY_INDEX_0_ERROR                            = "PARAM_ARRAY_INDEX_0_ERROR"
     MSG_PARAM_ARRAY_INDEX_INVALID_ERROR                      = "PARAM_ARRAY_INDEX_INVALID_ERROR"
@@ -171,6 +172,7 @@ const (
     MSG_OUTPUT_USERNAME_USAGE_TIP                            = "OUTPUT_USERNAME_USAGE_TIP"
     MSG_OUTPUT_PASSWORD_USAGE_TIP                            = "OUTPUT_PASSWORD_USAGE_TIP"
     MSG_OUTPUT_DOMAIN_USAGE_TIP                              = "OUTPUT_DOMAIN_USAGE_TIP"
+    MSG_OUTPUT_DOMAINID_USAGE_TIP                            = "OUTPUT_DOMAINID_USAGE_TIP"
     MSG_PARAM_INVALID_ARRAYVALUE_ERROR                       = "PARAM_INVALID_ARRAYVALUE_ERROR"
     MSG_JSONINPUT_FILE_PARSE_ERROR                           = "JSONINPUT_FILE_PARSE_ERROR"
     MSG_PARAMETER_POSITION_CONFIRM_TIP                       = "PARAMETER_POSITION_CONFIRM_TIP"
@@ -453,6 +455,8 @@ func usageInit() {
     dict[MSG_OUTPUT_PASSWORD_USAGE_TIP+LANG_EN_SUFFIX] = "Your password"
     dict[MSG_OUTPUT_DOMAIN_USAGE_TIP+LANG_CN_SUFFIX] = "账号名称"
     dict[MSG_OUTPUT_DOMAIN_USAGE_TIP+LANG_EN_SUFFIX] = "Your account Name"
+    dict[MSG_OUTPUT_DOMAINID_USAGE_TIP+LANG_CN_SUFFIX] = "账号ID"
+    dict[MSG_OUTPUT_DOMAINID_USAGE_TIP+LANG_EN_SUFFIX] = "Your account ID"
 }
 
 func otherInit() {
@@ -484,8 +488,10 @@ func otherInit() {
     dict[MSG_ASSOCIATION_OPERATIONS_TIP+LANG_EN_SUFFIX] = "You may be looking for one of the following APIs:"
     dict[MSG_AUTH_FAILED_ERROR+LANG_CN_SUFFIX] = "鉴权失败"
     dict[MSG_AUTH_FAILED_ERROR+LANG_EN_SUFFIX] = "Authentication failed."
-    dict[MSG_OUTPUT_UNKNOW_ERROR+LANG_CN_SUFFIX] = "未知错误，原始信息将展示给您"
-    dict[MSG_OUTPUT_UNKNOW_ERROR+LANG_EN_SUFFIX] = "Unknown error. The raw information will be displayed."
+    dict[MSG_OUTPUT_UNKNOW_ERROR+LANG_CN_SUFFIX] = "表格化输出错误，将以json形式展示"
+    dict[MSG_OUTPUT_UNKNOW_ERROR+LANG_EN_SUFFIX] = "The table output is incorrect and will be displayed in JSON format."
+    dict[MSG_OUTPUT_CHANGE_TERMINAL_ERROR+LANG_CN_SUFFIX] = "如果打印信息出现错乱情况，请调整终端宽度"
+    dict[MSG_OUTPUT_CHANGE_TERMINAL_ERROR+LANG_EN_SUFFIX] = "If the displayed information is disordered, adjust the terminal width."
     dict[MSG_SAVE_FILE_FAILED+LANG_CN_SUFFIX] = "保存文件失败"
     dict[MSG_SAVE_FILE_FAILED+LANG_EN_SUFFIX] = "Failed to save the file."
     dict[MSG_READ_FILE_FAILED+LANG_CN_SUFFIX] = "读取文件失败"
@@ -507,8 +513,8 @@ func otherInit() {
 
     dict[MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP+LANG_CN_SUFFIX] = "请检查接口中是否存在参数%s与系统参数重复，如果存在，建议以jsonInput方式输入 https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
     dict[MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP+LANG_EN_SUFFIX] = "Check whether the %s parameter in the interface is the same as the system parameter. If yes,You are advised to enter parameters in jsoninput format. https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
-    dict[MSG_JSONINPUT_INVOKE_TIP+LANG_CN_SUFFIX] = "自定义参数%s与内置变量重名会引发错误，建议以jsonInput方式输入 https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
-    dict[MSG_JSONINPUT_INVOKE_TIP+LANG_EN_SUFFIX] = "The customized parameter %s is the same as that of the built-in variable,You are advised to enter parameters in jsoninput format. https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
+    dict[MSG_JSONINPUT_INVOKE_TIP+LANG_CN_SUFFIX] = "接口参数%s与内置变量重名会引发错误,请以jsonInput方式输入,详情请参考https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
+    dict[MSG_JSONINPUT_INVOKE_TIP+LANG_EN_SUFFIX] = "The interface parameter %s has the same name as the built-in variable, which may cause errors. It is recommended to input in jsonInput mode.please refer to https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
     dict[MSG_CANCELED_SET+LANG_CN_SUFFIX] = "取消修改default配置"
     dict[MSG_CANCELED_SET+LANG_EN_SUFFIX] = "Canceled modifying the default configuration"
     dict[MSG_CANCELED_INITIALIZE+LANG_CN_SUFFIX] = "您取消了初始化"
@@ -549,8 +555,8 @@ func apiexplorerInit() {
     dict[MSG_APIS_GET_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to obtain the API list."
     dict[MSG_INPUT_VALID_REGION_TIP+LANG_CN_SUFFIX] = "请输入region"
     dict[MSG_INPUT_VALID_REGION_TIP+LANG_EN_SUFFIX] = "Please enter region."
-    dict[MSG_INPUT_VALID_REGION_FAILED+LANG_CN_SUFFIX] = "输入的region: %s 有误"
-    dict[MSG_INPUT_VALID_REGION_FAILED+LANG_EN_SUFFIX] = "Enter region: %s error."
+    dict[MSG_INPUT_VALID_REGION_FAILED+LANG_CN_SUFFIX] = "输入的region: %s 有误, 支持的region如下: %s"
+    dict[MSG_INPUT_VALID_REGION_FAILED+LANG_EN_SUFFIX] = "Enter region: %s error, The following regions are supported: %s"
 }
 func GetMessage1(msgCode string, lang string, str string) (message string) {
     message = dict[msgCode+MSG_CODE_LINK+lang]

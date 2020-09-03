@@ -31,6 +31,7 @@ var (
         config.UserName:        util.MSG_OUTPUT_USERNAME_USAGE_TIP,
         config.Password:        util.MSG_OUTPUT_PASSWORD_USAGE_TIP,
         config.Domain:          util.MSG_OUTPUT_DOMAIN_USAGE_TIP,
+        config.DomainId:        util.MSG_OUTPUT_DOMAINID_USAGE_TIP,
     }
 )
 
@@ -76,9 +77,12 @@ func serviceSupport() {
     }
 
     sort.Strings(services)
-
-    for index := 0; index < len(services); index++ {
-        fmt.Println(config.SpaceStr + services[index])
+    services = removeDuplicateParams(services)
+    err = sliceColumnPrint(services)
+    if err != nil {
+        for index := 0; index < len(services); index++ {
+            fmt.Println(config.SpaceStr + services[index])
+        }
     }
 }
 
@@ -217,8 +221,11 @@ func AssociationService(commandStr []string, service, input string) {
     }
 
     sort.Strings(serviceParamSlice)
-    for _, serviceParam := range serviceParamSlice {
-        fmt.Println(config.SpaceStr + serviceParam)
+    err = sliceColumnPrint(serviceParamSlice)
+    if err != nil {
+        for _, serviceParam := range serviceParamSlice {
+            fmt.Println(config.SpaceStr + serviceParam)
+        }
     }
 
     if isValidInput {

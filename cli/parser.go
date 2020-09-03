@@ -1397,6 +1397,7 @@ func getOutputFormat(cliContext *Context) string {
     return config.RawFormat
 }
 
+// 检查jsonInput参数的格式是否正确
 func checkJsonInputParam(jsonInputMap map[string]interface{}) bool {
     for jsonInputKey := range jsonInputMap {
         if util.IsContainParam(jsonInputKey, jsonInputTarget) {

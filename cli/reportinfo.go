@@ -59,7 +59,6 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
     util.CLIDebug("report info by url:" + url)
     util.CLIDebug("report info by body:" + bodyStr)
     body := bytes.NewReader(jsons)
-
     request, err := http.NewRequest(postMethod, url, body)
     if err != nil {
         util.CLIDebug("cli.SendReportInfoRequest NewRequest error:" + err.Error())
@@ -106,7 +105,7 @@ func ConstructReportInfo(operation string, commandStr []string) ReportInfo {
         }
     }
 
-    if IsHelp(commandStr) || (isNoParam(commandStr) && len(commandStr) <= 3) {
+    if IsHelp(commandStr) || (isNoParam(commandStr) && len(commandStr) <= 2) {
         reportInfo.ActionType = view
         if reportInfo.ApiName == config.NullString {
             reportInfo.ActionType = overview
@@ -293,6 +292,9 @@ func SendHelpReportInfo(operation string, commandStr []string) {
         }
     }
 
+    debugTemp := util.DebugMode
+    util.DebugMode = false
     reportInfo := ConstructReportInfo(operation, commandStr)
+    util.DebugMode = debugTemp
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
 }
