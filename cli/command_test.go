@@ -123,3 +123,26 @@ func TestPrintOperationParams(t *testing.T) {
     printOperationParams("HWCloudCliTest", params)
     assert.True(t, true)
 }
+
+func TestAppendStrip(t *testing.T) {
+    result := appendStrip("result", 3)
+    assert.Equal(t, "  result ", result)
+    result = appendStrip("result", 2)
+    assert.Equal(t, "  result", result)
+}
+
+func TestGetSliceElemMaxLen(t *testing.T) {
+    serviceCmd := []string{"hcloud", "HWCloudCliTest", "CreateDbUser", "--help"}
+    result := getSliceElemMaxLen(serviceCmd)
+    assert.Equal(t, 14, result)
+}
+
+func TestRemoveDuplicateParams(t *testing.T) {
+    serviceCmd := []string{"hcloud", "CreateDbUser", "HWCloudCliTest", "CreateDbUser", "--help"}
+    result := removeDuplicateParams(serviceCmd)
+    expected := []string{"hcloud", "CreateDbUser", "HWCloudCliTest", "--help"}
+    assert.Equal(t, expected, result)
+    serviceCmd = append(serviceCmd, "CreateDbUser")
+    result = removeDuplicateParams(serviceCmd)
+    assert.Equal(t, expected, result)
+}

@@ -71,6 +71,7 @@ const (
     MSG_OPERATION_INVALID_ERROR                              = "OPERATION_INVALID_ERROR"
     MSG_OPERATION_NO_ERROR                                   = "OPERATION_INVALID_NO_ERROR"
     MSG_OUTPUT_UNKNOW_ERROR                                  = "OUTPUT_UNKNOW_ERROR"
+    MSG_OUTPUT_CHANGE_TERMINAL_ERROR                         = "OUTPUT_CHANGE_TERMINAL_ERROR"
     MSG_OUTPUT_USAGE_TIP                                     = "OUTPUT_USAGE_TIP"
     MSG_PARAM_ARRAY_INDEX_0_ERROR                            = "PARAM_ARRAY_INDEX_0_ERROR"
     MSG_PARAM_ARRAY_INDEX_INVALID_ERROR                      = "PARAM_ARRAY_INDEX_INVALID_ERROR"
@@ -487,8 +488,10 @@ func otherInit() {
     dict[MSG_ASSOCIATION_OPERATIONS_TIP+LANG_EN_SUFFIX] = "You may be looking for one of the following APIs:"
     dict[MSG_AUTH_FAILED_ERROR+LANG_CN_SUFFIX] = "鉴权失败"
     dict[MSG_AUTH_FAILED_ERROR+LANG_EN_SUFFIX] = "Authentication failed."
-    dict[MSG_OUTPUT_UNKNOW_ERROR+LANG_CN_SUFFIX] = "未知错误，原始信息将展示给您"
-    dict[MSG_OUTPUT_UNKNOW_ERROR+LANG_EN_SUFFIX] = "Unknown error. The raw information will be displayed."
+    dict[MSG_OUTPUT_UNKNOW_ERROR+LANG_CN_SUFFIX] = "表格化输出错误，将以json形式展示"
+    dict[MSG_OUTPUT_UNKNOW_ERROR+LANG_EN_SUFFIX] = "The table output is incorrect and will be displayed in JSON format."
+    dict[MSG_OUTPUT_CHANGE_TERMINAL_ERROR+LANG_CN_SUFFIX] = "如果打印信息出现错乱情况，请调整终端宽度"
+    dict[MSG_OUTPUT_CHANGE_TERMINAL_ERROR+LANG_EN_SUFFIX] = "If the displayed information is disordered, adjust the terminal width."
     dict[MSG_SAVE_FILE_FAILED+LANG_CN_SUFFIX] = "保存文件失败"
     dict[MSG_SAVE_FILE_FAILED+LANG_EN_SUFFIX] = "Failed to save the file."
     dict[MSG_READ_FILE_FAILED+LANG_CN_SUFFIX] = "读取文件失败"
@@ -552,8 +555,8 @@ func apiexplorerInit() {
     dict[MSG_APIS_GET_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to obtain the API list."
     dict[MSG_INPUT_VALID_REGION_TIP+LANG_CN_SUFFIX] = "请输入region"
     dict[MSG_INPUT_VALID_REGION_TIP+LANG_EN_SUFFIX] = "Please enter region."
-    dict[MSG_INPUT_VALID_REGION_FAILED+LANG_CN_SUFFIX] = "输入的region: %s 有误"
-    dict[MSG_INPUT_VALID_REGION_FAILED+LANG_EN_SUFFIX] = "Enter region: %s error."
+    dict[MSG_INPUT_VALID_REGION_FAILED+LANG_CN_SUFFIX] = "输入的region: %s 有误, 支持的region如下: %s"
+    dict[MSG_INPUT_VALID_REGION_FAILED+LANG_EN_SUFFIX] = "Enter region: %s error, The following regions are supported: %s"
 }
 func GetMessage1(msgCode string, lang string, str string) (message string) {
     message = dict[msgCode+MSG_CODE_LINK+lang]

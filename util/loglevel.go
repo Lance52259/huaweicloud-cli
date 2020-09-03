@@ -10,7 +10,7 @@ import (
 )
 
 var (
-    debugMode      = false
+    DebugMode      = false
     debugLog       *log.Logger
     HistoryLogFile = "history.log"
     LogFileSize    = int64(100 * 1024 * 1024)
@@ -22,7 +22,7 @@ func SetCLIWorkMode(commandStr []string) {
     // 设置debug模式
     for i := 0; i < len(commandStr); i++ {
         if commandStr[i] == "--debug" {
-            debugMode = true
+            DebugMode = true
             break
         }
     }
@@ -167,7 +167,7 @@ func RecordCommand(commandStr []string, result string) (err error) {
 }
 
 func IsDebug() bool {
-    return debugMode
+    return DebugMode
 }
 
 func CLIDebug(str string) {

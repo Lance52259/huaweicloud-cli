@@ -315,7 +315,7 @@ func (ctx *Context) buildJsonInputPath(templateCtx map[string]string) string {
     if projectPath, ok := ctx.jsonInput[paramPositionPath].(map[string]interface{}); ok {
         for paramKey, paramValue := range projectPath {
             if projectStr, ok := paramValue.(string); ok {
-                if (strings.EqualFold(paramKey, userProjectId) || strings.EqualFold(paramKey, config.SystemProjectId)) {
+                if strings.EqualFold(paramKey, userProjectId) || strings.EqualFold(paramKey, config.SystemProjectId) {
                     templateCtx[userProjectId] = projectStr
                     tempProject = projectStr
                     continue
