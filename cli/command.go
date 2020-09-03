@@ -266,12 +266,14 @@ func sliceColumnPrint(services []string) error {
 
 func getPrintRowAndCol(paramLen, maxElemLen int) (int, int) {
     wide := util.GetTermBoxWide()
-    if wide == -1 {
+    if wide == -1 || maxElemLen == 0 {
         return -1, -1
     }
     cols := wide / maxElemLen
-    var row int
-    row = paramLen / cols
+    if cols == 0 {
+        return -1, -1
+    }
+    row := paramLen / cols
     if paramLen%cols != 0 {
         row++
     }

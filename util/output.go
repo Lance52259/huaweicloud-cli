@@ -460,24 +460,11 @@ func splitValue(value string, averageWide int) (valueSlice []string) {
 }
 
 func getColValues(cols *list.List, outputCtx string, tablePath string) (values *list.List) {
-
     columnNum := cols.Len()
-    if columnNum+1+columnNum*minColWide > 120 {
-        fmt.Println(GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR, Language))
+    terminalWide, err := checkColValues(columnNum, outputCtx)
+    if err != nil {
         return nil
     }
-
-    terminalWide := GetTermBoxWide()
-    if terminalWide != -1 {
-        if !IsWindows() {
-            fmt.Println(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
-            PrintPrettyJson(outputCtx)
-            return nil
-        }
-        fmt.Println(GetMessage(MSG_OUTPUT_CHANGE_TERMINAL_ERROR, Language))
-        terminalWide = 120
-    }
-
     values = list.New()
 
     pathSlice := strings.Split(tablePath, Comma)
@@ -489,7 +476,7 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
         err := decoder.Decode(&colValues)
         if err != nil {
             fmt.Println(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
-            return
+            return nil
         }
         if v != "" {
             colValues = GetObject(colValues, v, Separator)
@@ -517,17 +504,13 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
         } else {
             if i > 0 {
                 fmt.Println(GetMessage(MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR, Language))
-                break
+                return nil
             }
             count := reflect.ValueOf(colValues).Len()
-            wideMap := make(map[string]int)
-            for index := 0; index < count; index++ {
-                colValue := reflect.ValueOf(colValues).Index(index)
-                err = getWideMap(colValue.Interface(), index+1, cols, wideMap)
-                if err != nil {
-                    fmt.Println(err)
-                    return nil
-                }
+            wideMap, err := getWideMapValue(count, colValues, cols)
+            if err != nil {
+                fmt.Println(err)
+                return nil
             }
             resultMap := getColWides(wideMap, terminalWide)
             for index := 0; index < count; index++ {
@@ -542,6 +525,38 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
         }
     }
     return
+}
+
+func getWideMapValue(count int, colValues interface{}, cols *list.List) (map[string]int, error) {
+    wideMap := make(map[string]int)
+    for index := 0; index < count; index++ {
+        colValue := reflect.ValueOf(colValues).Index(index)
+        err := getWideMap(colValue.Interface(), index+1, cols, wideMap)
+        if err != nil {
+            return wideMap, err
+        }
+    }
+    return wideMap, nil
+}
+
+func checkColValues(columnNum int, outputCtx string) (int, error) {
+
+    if columnNum+1+columnNum*minColWide > 120 {
+        fmt.Println(GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR, Language))
+        return -1, fmt.Errorf(GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR, Language))
+    }
+
+    terminalWide := GetTermBoxWide()
+    if terminalWide != -1 {
+        if !IsWindows() {
+            fmt.Println(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
+            PrintPrettyJson(outputCtx)
+            return -1, fmt.Errorf(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
+        }
+        fmt.Println(GetMessage(MSG_OUTPUT_CHANGE_TERMINAL_ERROR, Language))
+        terminalWide = 120
+    }
+    return terminalWide, nil
 }
 
 func getColWides(wideMap map[string]int, terminalWide int) (resultMap map[string]int) {

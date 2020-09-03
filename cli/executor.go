@@ -104,6 +104,11 @@ func getCommandParams(input []string) []string {
         return nil
     }
     product := input[1]
+
+    if isParam(product) {
+        return input[1:]
+    }
+
     if IsSingleSystemCommand(product) && (len(input) > 2) {
         return input[2:]
     }
@@ -1035,7 +1040,7 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
         requireAlias := innerParam.Alias
 
         if strings.Contains(requireAlias, config.ParamObject) && util.IsParameterMatchAlias(aliasParamKey, requireAlias) {
-            if util.IsContainParam(aliasParamKey, param) {
+            if ok, _ := isReservedParam(aliasParamKey); ok {
                 if isInBody(aliasParamKey) {
                     // 可能出错，建议jsoninput
                     err = fmt.Errorf(util.GetMessage1(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, aliasParamKey))
@@ -1662,7 +1667,11 @@ func hasDuplicateParam(command []string) ([]string, error) {
     for index := 0; index < len(inputParams)-1; index++ {
         paramKeyCur, paramValueCur := getParamDetail(inputParams[index])
         paramKeyPost, paramValuePost := getParamDetail(inputParams[index+1])
+
         if paramKeyCur != config.NullString && paramKeyCur == paramKeyPost {
+            if (paramValueCur == config.NullString && paramValuePost != config.NullString) || (paramValueCur != config.NullString && paramValuePost == config.NullString) {
+                continue
+            }
             if strings.EqualFold(paramKeyCur, config.Region) {
                 if paramValueCur == paramValuePost {
                     isNeedRemoveDuplicateParam = true

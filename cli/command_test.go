@@ -141,6 +141,7 @@ func TestRemoveDuplicateParams(t *testing.T) {
     serviceCmd := []string{"hcloud", "CreateDbUser", "HWCloudCliTest", "CreateDbUser", "--help"}
     result := removeDuplicateParams(serviceCmd)
     expected := []string{"hcloud", "CreateDbUser", "HWCloudCliTest", "--help"}
+    assert.Equal(t, expected, result)
     serviceCmd = append(serviceCmd, "CreateDbUser")
     result = removeDuplicateParams(serviceCmd)
     assert.Equal(t, expected, result)
