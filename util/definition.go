@@ -36,5 +36,5 @@ const (
     ParamObject      = "{*}"
     Separator        = "."
     NewlineSeparator = "\n"
-    Comma           = ","
+    Comma            = ","
 )
