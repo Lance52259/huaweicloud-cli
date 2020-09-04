@@ -188,8 +188,8 @@ func TestGetWideMap(t *testing.T) {
     assert.Nil(t, err)
     result := map[string]int{
         "-xmlns":   41,
-        "Owner.ID": 37,
-        "lineLen":  78,
+        "Owner.ID": 32,
+        "lineLen":  73,
     }
     assert.Equal(t, result, wideMap)
 }
