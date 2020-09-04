@@ -547,7 +547,7 @@ func checkColValues(columnNum int, outputCtx string) (int, error) {
     }
 
     terminalWide := GetTermBoxWide()
-    if terminalWide != -1 {
+    if terminalWide == -1 {
         if !IsWindows() {
             fmt.Println(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
             PrintPrettyJson(outputCtx)
