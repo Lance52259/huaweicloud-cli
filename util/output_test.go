@@ -178,7 +178,7 @@ func TestGetWideMap(t *testing.T) {
     column2 := Column{
         Name:    "Owner.ID",
         Align:   AlignCentre,
-        ColPath: "this.{{Owner.ID}}",
+        ColPath: "{{this.Owner.ID}}",
         Max:     0,
         Label:   strings.Title("Owner.ID"),
         Width:   4,

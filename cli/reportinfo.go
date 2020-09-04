@@ -105,11 +105,12 @@ func ConstructReportInfo(operation string, commandStr []string) ReportInfo {
         }
     }
 
-    if IsHelp(commandStr) || (isNoParam(commandStr) && len(commandStr) <= 2) {
+    if IsHelp(commandStr) {
         reportInfo.ActionType = view
-        if reportInfo.ApiName == config.NullString {
-            reportInfo.ActionType = overview
-        }
+    }
+
+    if reportInfo.ApiName == config.NullString || operation == config.NullString {
+        reportInfo.ActionType = overview
     }
 
     reportInfo.RegionId = getRegionForYaml(commandStr, reportInfo.ProductShort)
