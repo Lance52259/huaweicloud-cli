@@ -35,24 +35,27 @@ const (
     floatCount  = 64
     maxParamNum = 100
 
-    Bash   = "bash"
-    hCloud = "hcloud"
-
-    equalSign     = "="
-    addSign       = "&"
-    atSign        = "@"
-    yes           = "-y"
-    clear         = "--clear"
-    regionHelpStr = "--region\n    required    string    "
-    minLength     = "minLength"
-    maxLength     = "maxLength"
-    pattern       = "pattern"
-    minItems      = "minItems"
-    maxItems      = "maxItems"
-    maximum       = "maximum"
-    minimum       = "minimum"
-
-    jsonInput = "jsonInput"
+    Bash                  = "bash"
+    hCloud                = "hcloud"
+    equalSign             = "="
+    addSign               = "&"
+    atSign                = "@"
+    yes                   = "-y"
+    clear                 = "--clear"
+    regionHelpStr         = "--region\n    required    string    "
+    minLength             = "minLength"
+    maxLength             = "maxLength"
+    pattern               = "pattern"
+    minItems              = "minItems"
+    maxItems              = "maxItems"
+    maximum               = "maximum"
+    minimum               = "minimum"
+    jsonInput             = "jsonInput"
+    paramPositionPath     = "path"
+    paramPositionQuery    = "query"
+    paramPositionBody     = "body"
+    paramPositionFormData = "formData"
+    paramPositionheader   = "header"
 )
 
 type CmdType string
@@ -65,8 +68,9 @@ const (
 type ActionType string
 
 const (
-    view  ActionType = "view"
-    debug ActionType = "debug"
+    view     ActionType = "view"
+    debug    ActionType = "debug"
+    overview ActionType = "overview"
 )
 
 type ParamPosition string
@@ -114,6 +118,7 @@ var OptionsLib = []string{
     config.UserName,
     config.Password,
     config.Domain,
+    config.DomainId,
 }
 
 var UserAuthentication = []string{
@@ -241,18 +246,21 @@ const (
     paramUserName      = "--username"
     paramPassword      = "--password"
     paramDomain        = "--domain"
+    paramDomainId      = "--domain-id"
 )
 
 var (
-    paramCommand         = []string{paramRegion, paramProjectId, paramDebug, paramProfile, paramHelp, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain}
-    systemCommand        = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
-    configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang}
-    configureShowParam   = []string{paramProfile, paramOutputCols, paramOutputRows}
-    configureListParam   = []string{paramOutputCols, paramOutputRows}
-    configureDeleteParam = []string{paramProfile}
-    autoCompleteParam    = []string{config.On, config.Off}
-
-    requestMethodList = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
+    paramCommand           = []string{paramRegion, paramProjectId, paramDebug, paramProfile, paramHelp, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
+    AuthReservedCommand    = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain,}
+    nonAuthReservedCommand = []string{config.SystemProjectId, config.ProfileField, config.Mode, jsonInput, config.OutputCols, config.OutputRows}
+    systemCommand          = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
+    configureSetParam      = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId}
+    configureShowParam     = []string{paramProfile, paramOutputCols, paramOutputRows}
+    configureListParam     = []string{paramOutputCols, paramOutputRows}
+    configureDeleteParam   = []string{paramProfile}
+    autoCompleteParam      = []string{config.On, config.Off}
+    requestMethodList      = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
+    jsonInputTarget        = []string{paramPositionPath, paramPositionQuery, paramPositionBody, paramPositionFormData, paramPositionheader}
 )
 
 var confParameters = map[string][]string{

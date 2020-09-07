@@ -39,11 +39,6 @@ func CreateReportInfo() ReportInfo {
 
 // 上报用户使用信息
 func SendReportInfoRequest(reportInfo ReportInfo, url string) {
-    // api_name, product_short是必填参数
-    if reportInfo.ProductShort == config.NullString || reportInfo.ApiName == config.NullString {
-        return
-    }
-
     jsons, err := json.Marshal(reportInfo)
     if err != nil {
         util.CLIDebug("cli.SendReportInfoRequest Marshal reportInfo error:" + err.Error())
@@ -64,7 +59,6 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
     util.CLIDebug("report info by url:" + url)
     util.CLIDebug("report info by body:" + bodyStr)
     body := bytes.NewReader(jsons)
-
     request, err := http.NewRequest(postMethod, url, body)
     if err != nil {
         util.CLIDebug("cli.SendReportInfoRequest NewRequest error:" + err.Error())
@@ -95,22 +89,28 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
     }
 }
 
-func ConstructReportInfo(commandStr []string) ReportInfo {
+func ConstructReportInfo(operation string, commandStr []string) ReportInfo {
     reportInfo := CreateReportInfo()
-    reportInfo.ProductShort = commandStr[1]
-
-    if IsHelp(commandStr) {
-        reportInfo.ActionType = view
+    if len(commandStr) > 1 && !strings.HasPrefix(commandStr[1], config.ParamOnePrefix) {
+        reportInfo.ProductShort = commandStr[1]
     }
 
-    if len(commandStr) > 2 {
-        split := strings.Split(commandStr[2], refSeparator)
+    if operation != config.NullString {
+        split := strings.Split(operation, refSeparator)
         if len(split) == 2 {
             reportInfo.ApiName = split[0]
             reportInfo.InfoVersion = split[1]
         } else {
             reportInfo.ApiName = commandStr[2]
         }
+    }
+
+    if IsHelp(commandStr) {
+        reportInfo.ActionType = view
+    }
+
+    if reportInfo.ApiName == config.NullString || operation == config.NullString {
+        reportInfo.ActionType = overview
     }
 
     reportInfo.RegionId = getRegionForYaml(commandStr, reportInfo.ProductShort)
@@ -121,6 +121,15 @@ func ConstructReportInfo(commandStr []string) ReportInfo {
         reportInfo.UserId, reportInfo.DomainId = GetUserIdAndDomainIdByAk()
     }
     return reportInfo
+}
+
+func isNoParam(commandStr []string) bool {
+    for _, input := range commandStr {
+        if strings.HasPrefix(input, config.ParamPrefix) {
+            return false
+        }
+    }
+    return true
 }
 
 func GetUserIdAndDomainIdByAk() (userId, domainId string) {
@@ -267,17 +276,26 @@ func buildRequest(endpoint string, path string, mode meta.AuthMode) *meta.CLIReq
 }
 
 // 上报帮助类信息
-func SendHelpReportInfo(commandStr []string) {
+func SendHelpReportInfo(operation string, commandStr []string) {
     var profileName string
 
     if profileValue := getItemValueByName(commandStr, config.ProfileField); len(profileValue) > 0 {
         profileName = profileValue
     }
 
-    profile, err := config.GetProfile(profileName)
-    if err == nil {
-        config.CurrentProfile = profile
-        reportInfo := ConstructReportInfo(commandStr)
-        SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
+    if config.CurrentProfile.ProfileName == config.NullString {
+        profile, err := config.GetProfile(profileName)
+        if err == nil {
+            config.CurrentProfile = profile
+        }
+        if err != nil && (config.CurrentProfile.AuthMode == meta.XAuthToken || config.CurrentProfile.AuthMode == meta.AkSk) {
+            return
+        }
     }
+
+    debugTemp := util.DebugMode
+    util.DebugMode = false
+    reportInfo := ConstructReportInfo(operation, commandStr)
+    util.DebugMode = debugTemp
+    SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
 }

@@ -61,13 +61,35 @@ func TestCheckParamFormat(t *testing.T) {
 
 func TestHasDuplicateParam(t *testing.T) {
 
-    params := []string{"--region=XXX", "--project-id=XXX"}
-    err := hasDuplicateParam(params)
+    params := []string{"hcloud", "configure", "set", "--region=XXX", "--project-id=XXX"}
+    result, err := hasDuplicateParam(params)
+    expected := []string{"hcloud", "configure", "set", "--project-id=XXX", "--region=XXX"}
     assert.Nil(t, err)
-
-    params = []string{"--region=region1", "--project-id=project", "--region=region2"}
-    err = hasDuplicateParam(params)
+    assert.Equal(t, expected, result)
+    params = []string{"hcloud", "configure", "set", "--region=region2", "--project-id=project", "--region=region1"}
+    result, err = hasDuplicateParam(params)
+    expected = []string{"hcloud", "configure", "set", "--project-id=project", "--region=region1", "--region=region2"}
     assert.NotNil(t, err)
+    assert.Equal(t, expected, result)
+    params = []string{"hcloud", "configure", "set", "--region=region1", "--project-id=project", "--region=region1"}
+    result, err = hasDuplicateParam(params)
+    expected = []string{"hcloud", "configure", "set", "--project-id=project", "--region=region1"}
+    assert.Nil(t, err)
+    assert.Equal(t, expected, result)
+}
+
+func TestRemoveDuplicateParam(t *testing.T) {
+    params := []string{"--region=region1", "--region=region1", "--region=region2", "--project-id=project", "--region=region1"}
+    param := "--region=region1"
+    params = removeDuplicateParam(params, param)
+    expected := []string{"--region=region2", "--project-id=project", "--region=region1"}
+    assert.Equal(t, expected, params)
+
+    params = []string{"--region=region1", "--region=region1", "--region=region2", "--project-id=project", "--region=region1"}
+    param = "--region=region2"
+    params = removeDuplicateParam(params, param)
+    expected = []string{"--region=region1", "--region=region1", "--project-id=project", "--region=region1", "--region=region2"}
+    assert.Equal(t, expected, params)
 }
 
 func TestGetCommandParams(t *testing.T) {
@@ -252,7 +274,8 @@ func TestCheckAndSetParamValue(t *testing.T) {
     }
     upItem := make(map[string]interface{}, len(params))
     var indexParam int
-    innerParam := meta.InnerParam{ParamName: "external_fields.{*}", Alias: "external_fields.{*}", Required: false, Position: "body", ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}
+    innerParam := meta.InnerParam{ParamName: "external_fields.{*}", Alias: "external_fields.{*}", Required: false,
+        Position: paramPositionBody, ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}
     var err error
     for index := 0; index < len(params); index++ {
         input := params[index]
@@ -485,7 +508,7 @@ func TestBuildBody(t *testing.T) {
     assert.Nil(t, err)
 
     templateMap := make(map[string]interface{})
-    templateMap["body"] = bodyMap
+    templateMap[paramPositionBody] = bodyMap
 
     objMap, _ := buildBody(inputParams, templateMap)
     objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
@@ -501,7 +524,8 @@ func TestDoConfigureCmd(t *testing.T) {
     configPath := meta.GetRootPath() + "config.json"
     _ = os.Remove(configPath)
 
-    targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "TESTACCESSKEYIDNUM01", SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", OutputFormat: "json"}
+    targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "TESTACCESSKEYIDNUM01",
+        SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", OutputFormat: config.JsonFormat}
     cmd := []string{"hcloud", "configure", "set", "--profile=test", "--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     doConfigureCmd(cmd)
 
@@ -533,7 +557,7 @@ func TestDoConfigureCmd(t *testing.T) {
     profile.SetConfiguration(nil)
     assert.Equal(t, config.Profile{}, profile)
 
-    targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", OutputFormat: "json"}
+    targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", OutputFormat: config.JsonFormat}
     cmd = []string{"hcloud", "configure", "set", "--profile=test", "--X-Auth-Token=1"}
     doConfigureCmd(cmd)
     conf, err = config.LoadConfiguration(cipherKey)
@@ -575,9 +599,9 @@ func TestDoConfigureCmd(t *testing.T) {
 func TestParseCliInputParam(t *testing.T) {
     cmd := []string{"hcloud", "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1"}
     targetMap := make(map[string]string)
-    targetMap["X-Auth-Token"] = "1"
-    targetMap["mode"] = "token"
-    targetMap["profile"] = "test"
+    targetMap[config.XAuthToken] = "1"
+    targetMap[config.Mode] = "token"
+    targetMap[config.ProfileField] = "test"
 
     paramMap, err := parseCliInputParam(cmd)
     assert.Nil(t, err)
@@ -594,9 +618,9 @@ func TestGetParamMapAndCheck(t *testing.T) {
     cmd := []string{"hcloud", "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1"}
     operation := "set"
     targetMap := make(map[string]string)
-    targetMap["X-Auth-Token"] = "1"
-    targetMap["mode"] = "token"
-    targetMap["profile"] = "test"
+    targetMap[config.XAuthToken] = "1"
+    targetMap[config.Mode] = "token"
+    targetMap[config.ProfileField] = "test"
 
     paramMap, err := getParamMapAndCheck(operation, cmd)
     assert.Nil(t, err)
@@ -675,7 +699,7 @@ func TestCreateAndSetAnonymousProfile(t *testing.T) {
 
     expectProfile := &config.Profile{
         AuthMode:        meta.AkSk,
-        OutputFormat:    "raw",
+        OutputFormat:    config.RawFormat,
         AccessKeyId:     "x",
         SecretAccessKey: "xxx",
     }
@@ -870,6 +894,18 @@ func TestSetApiDefinitionOutputWhenTable(t *testing.T) {
     assert.Equal(t, columns, apiDef.Output.TableFormat.Columns)
 }
 
+func TestIsMetaCmdValid(t *testing.T) {
+    pathParams := []string{"hcloud", "meta"}
+    result := isMetaCmdValid(pathParams)
+    assert.True(t, result)
+    pathParams = []string{"hcloud", "meta", "--help", "--clear"}
+    result = isMetaCmdValid(pathParams)
+    assert.True(t, result)
+    pathParams = []string{"hcloud", "meta", "--a", "--clear"}
+    result = isMetaCmdValid(pathParams)
+    assert.False(t, result)
+}
+
 func TestObsReadFile(t *testing.T) {
     fileName := "Test.json"
     fileContent := "HUA WEI CLOUD CLI"
@@ -949,28 +985,6 @@ func TestRemoveSystemParam(t *testing.T) {
     assert.Equal(t, expectServiceCmd, serviceCmd)
 }
 
-func TestGetProductTemplate(t *testing.T) {
-    InnerRequestFlag = true
-    meta.SetDefaultPath()
-    services, _, _, err := getAllService()
-    assert.NotNil(t, services)
-    assert.Nil(t, err)
-    operations, _, err := getServiceOperations(services[0])
-    assert.Nil(t, err)
-    var api string
-    for operation := range operations.ApiList {
-        api = operation
-        break
-    }
-    regionList, err := GetApiRegionList(services[0], api, operations.IsMultiple)
-    assert.Nil(t, err)
-    region := regionList.RegionList[0]
-
-    contain, err := getProductTemplate(services[0], api, region, operations.IsMultiple)
-    assert.Nil(t, err)
-    assert.NotNil(t, contain)
-}
-
 func TestProcessMultiLevelSystemCommand(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
@@ -1032,12 +1046,12 @@ func TestSetArray(t *testing.T) {
 
 func TestCheckNotBodyParam(t *testing.T) {
     innerParam := meta.InnerParam{
-        Position: "body",
+        Position: paramPositionBody,
     }
     ok := checkNotBodyParam("123", innerParam)
     assert.True(t, ok)
     innerParam = meta.InnerParam{
-        Position:  "query",
+        Position:  paramPositionQuery,
         ParamType: "string",
         Pattern:   config.AccessKeyRegexp,
     }
@@ -1047,7 +1061,7 @@ func TestCheckNotBodyParam(t *testing.T) {
     assert.True(t, ok)
     enum := []interface{}{"aaa", "bbb", "ccc"}
     innerParam = meta.InnerParam{
-        Position:  "query",
+        Position:  paramPositionQuery,
         ParamType: "string",
         EnumValue: enum,
     }
@@ -1056,7 +1070,7 @@ func TestCheckNotBodyParam(t *testing.T) {
     ok = checkNotBodyParam("aaa", innerParam)
     assert.True(t, ok)
     innerParam = meta.InnerParam{
-        Position:  "query",
+        Position:  paramPositionQuery,
         ParamType: "integer",
         Maximum:   8,
         Minimum:   3,
@@ -1066,7 +1080,7 @@ func TestCheckNotBodyParam(t *testing.T) {
     ok = checkNotBodyParam("5", innerParam)
     assert.True(t, ok)
     innerParam = meta.InnerParam{
-        Position:  "query",
+        Position:  paramPositionQuery,
         ParamType: "number",
         Maximum:   8.8,
         Minimum:   3.3,
@@ -1076,7 +1090,7 @@ func TestCheckNotBodyParam(t *testing.T) {
     ok = checkNotBodyParam("5.5", innerParam)
     assert.True(t, ok)
     innerParam = meta.InnerParam{
-        Position:  "query",
+        Position:  paramPositionQuery,
         ParamType: "boolean",
     }
     ok = checkNotBodyParam("abc", innerParam)
@@ -1088,10 +1102,11 @@ func TestCheckNotBodyParam(t *testing.T) {
     ok = checkNotBodyParam("1", innerParam)
     assert.True(t, ok)
 }
+
 func TestTransArrayQueryParam(t *testing.T) {
     innerParam := meta.InnerParam{
         Alias:     "a.b.[N]",
-        Position:  "query",
+        Position:  paramPositionQuery,
         ParamType: "array<string>",
         MinItems:  0,
         MaxItems:  3,
@@ -1104,7 +1119,7 @@ func TestTransArrayQueryParam(t *testing.T) {
     assert.Equal(t, "a.b.4", paramKey)
     innerParam = meta.InnerParam{
         Alias:     "a.b.[N]",
-        Position:  "query",
+        Position:  paramPositionQuery,
         ParamType: "array<number>",
         MinItems:  0,
         MaxItems:  3,
@@ -1117,7 +1132,7 @@ func TestTransArrayQueryParam(t *testing.T) {
     assert.Equal(t, "a.b.4", paramKey)
     innerParam = meta.InnerParam{
         Alias:     "a.[N]",
-        Position:  "query",
+        Position:  paramPositionQuery,
         ParamType: "array<integer>",
         MinItems:  0,
         MaxItems:  3,
@@ -1128,4 +1143,46 @@ func TestTransArrayQueryParam(t *testing.T) {
     paramKey, err = transArrayQueryParam("a.4", "100", &innerParam)
     assert.NotNil(t, err)
     assert.Equal(t, "a.4", paramKey)
+}
+
+func TestGetInputJsonFile(t *testing.T) {
+    paramSlice := []string{}
+    file, err := getInputJsonFile(paramSlice)
+    assert.Nil(t, file)
+    assert.Nil(t, err)
+    paramSlice = append(paramSlice, "--jsonInput=aa.bb")
+    file, err = getInputJsonFile(paramSlice)
+    assert.Nil(t, file)
+    assert.NotNil(t, err)
+}
+
+func TestGetItemValueByName(t *testing.T) {
+    inputs := []string{}
+    value := getItemValueByName(inputs, paramPositionPath)
+    assert.Equal(t, config.NullString, value)
+    inputs = append(inputs, "--query=aabb")
+    value = getItemValueByName(inputs, paramPositionQuery)
+    assert.Equal(t, "aabb", value)
+}
+
+func TestProcessServiceCommand(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    serviceCmd := []string{hCloud, "HWCloudCliTest", "CreateDbUser", paramHelp}
+    processServiceCommand(serviceCmd)
+    assert.True(t, true)
+}
+
+func TestSetCliIsMutual(t *testing.T) {
+    cmd := []string{hCloud, "HWCloudCliTest", "CreateDbUser"}
+    SetCliIsMutual(cmd)
+    assert.False(t, config.IsMutual)
+
+    cmd = []string{hCloud, "HWCloudCliTest", "CreateDbUser", "-y"}
+    SetCliIsMutual(cmd)
+    assert.True(t, config.IsMutual)
+
+    cmd = []string{hCloud, "HWCloudCliTest", "CreateDbUser", "-Y"}
+    SetCliIsMutual(cmd)
+    assert.True(t, config.IsMutual)
 }

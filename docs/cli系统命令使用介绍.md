@@ -62,12 +62,12 @@
 AK/SK方式 用户可以直接输入 ak/sk 进行openAPI的远程调用：
 
     示例1.2：
-    $ hcloud ecs NovaListAvailabilityZones --region=cn-north-1 --access-key=****** --secret-key=******
+    $ hcloud dcs ListAvailableZones --region=cn-north-1 --access-key=****** --secret-key=******
 
 用户名密码方式 用户可以直接输入 IAM 用户名、密码、域账号、项目id：
 
     示例1.3：
-    $ hcloud ecs NovaListAvailabilityZones --region=cn-north-1 --username=****** --password=****** --domain=****** --project-id=06057682********4588f135
+    $ hcloud dcs ListAvailableZones --region=cn-north-1 --username=****** --password=****** --domain=****** --project-id=06057682********4588f135
 
 注： 其中项目id是非必选的，如果调用的openAPI可以不指定项目id，则用户可以省略 --project-id 参数。
 
@@ -355,7 +355,7 @@ table 格式需要指定 --output-cols 参数：
 华为云命令行除了可以从配置文件读取region信息外，还可以显示指定操作的region 信息，如：
 
     示例8.1：
-    $ hcloud ecs NovaListAvailabilityZones --region==ap-southeast-1
+    $ hcloud dcs ListAvailableZones --region==ap-southeast-1
 
 *   --project 选项
 
@@ -451,7 +451,7 @@ json 格式输出：
 
     
     示例8.5：
-    $ hcloud ecs NovaListAvailabilityZones --mode=token
+    $ hcloud dcs ListAvailableZones --mode=token
 
 
 *   --profile 选项
@@ -576,7 +576,7 @@ json文本的参数输入格式如下，根据参数在请求中的位置形成j
 
 
     示例9.1： 
-    $ hcloud ecs NovaListAvailabilityZones --region=cn-north-1 --access-key=******  --secret-key=******
+    $ hcloud dcs ListAvailableZones --region=cn-north-1 --access-key=******  --secret-key=******
 
 
 * 用户名密码方式
@@ -584,7 +584,7 @@ json文本的参数输入格式如下，根据参数在请求中的位置形成j
 
 
     示例9.2： 
-    $ hcloud ecs NovaListAvailabilityZones --region=cn-north-1 --username=****** --password=****** --domain=****** --project-id=06057682********4588f135
+    $ hcloud dcs ListAvailableZones --region=cn-north-1 --username=****** --password=****** --domain=****** --project-id=06057682********4588f135
     
  注： 其中项目id是非必选的，如果调用的openAPI可以不指定项目id，则用户可以省略 --project-id 参数。
     

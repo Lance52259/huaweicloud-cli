@@ -51,11 +51,12 @@ func AutoCompletion(complete *Complete) {
             // get all service name
             serviceList, _, _, err := getAllService()
             if err != nil {
-                return
+                services = systemCommand
+            } else {
+                // append system command
+                services = append(serviceList, systemCommand...)
             }
 
-            // append system command
-            services = append(serviceList, systemCommand...)
         }
 
         sort.Strings(services)

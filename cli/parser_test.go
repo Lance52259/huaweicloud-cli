@@ -21,30 +21,28 @@ func TestGetServiceName(t *testing.T) {
     assert.Equal(t, result, "X%20X")
 }
 
-var regionListStr = `{
-    "regions": [
-        {
-            "name": "cn-south-1",
-            "name_cn": "华南-广州",
-            "region_id": "cn-south-1",
-            "projects": null
-        },
-        {
-            "name": "cn-north-4",
-            "name_cn": "华北-北京四",
-            "region_id": "cn-north-4",
-            "projects": {
-                "project_id": "08d5d156b900f38a2f5cc0027f65952b",
-                "name": "cn-north-4",
-                "sub_projects": []
-            }
-        }
-    ],
-    "count": 2
-}`
-
 func TestParseRegionList(t *testing.T) {
-
+    var regionListStr = `{
+        "regions": [
+            {
+                "name": "cn-south-1",
+                "name_cn": "华南-广州",
+                "region_id": "cn-south-1",
+                "projects": null
+            },
+            {
+                "name": "cn-north-4",
+                "name_cn": "华北-北京四",
+                "region_id": "cn-north-4",
+                "projects": {
+                    "project_id": "08d5d156b900f38a2f5cc0027f65952b",
+                    "name": "cn-north-4",
+                    "sub_projects": []
+                }
+            }
+        ],
+        "count": 2
+    }`
     regionList, err := parseRegionList([]byte(regionListStr))
     assert.Nil(t, err)
     assert.Equal(t, "cn-south-1", regionList[0])
@@ -57,7 +55,7 @@ func TestParseAndReturnApiDefinition(t *testing.T) {
     assert.NotNil(t, err)
 
     pathMap := make(map[string]interface{})
-    resultMap["paths"] = pathMap
+    resultMap[tagPaths] = pathMap
     _, err = parseAndReturnApiDefinitionV2(resultMap)
     assert.NotNil(t, err)
 
@@ -68,7 +66,7 @@ func TestParseAndReturnApiDefinition(t *testing.T) {
     assert.NotNil(t, err)
 
     methodMap := make(map[string]interface{})
-    methodKey := "POST"
+    methodKey := postMethod
     pathValue[methodKey] = methodMap
     apiDef, err := parseAndReturnApiDefinitionV2(resultMap)
     assert.Nil(t, err)
@@ -84,7 +82,7 @@ func TestGetParamArrayValue(t *testing.T) {
     assert.NotNil(t, err)
 
     pathsMap := make(map[string]interface{})
-    dataMap["paths"] = pathsMap
+    dataMap[tagPaths] = pathsMap
 
     pathValue := make(map[string]interface{})
     pathKey := "/v1.1/{project_id}/cloudservers"
@@ -92,10 +90,10 @@ func TestGetParamArrayValue(t *testing.T) {
     _, err = getParamObject(dataMap, &apiDef)
     assert.NotNil(t, err)
 
-    methodKey := "POST"
+    methodKey := postMethod
     pathValue[methodKey] = nil
-    dataMap["base_path"] = "/test"
-    apiDef.Request.Path = ""
+    dataMap[tagBasePath] = "/test"
+    apiDef.Request.Path = config.NullString
     _, err = getParamObject(dataMap, &apiDef)
     assert.NotNil(t, err)
     assert.Equal(t, "/test"+pathKey, apiDef.Request.Path)
@@ -110,11 +108,11 @@ func TestGetParamArrayValue(t *testing.T) {
 
     // param array
     paramArr := make([]interface{}, 1)
-    methodMap["parameters"] = paramArr
+    methodMap[tagParameters] = paramArr
     paramMap := make(map[string]interface{})
     paramArr[0] = paramMap
-    paramMap["name"] = "test"
-    paramMap["in"] = "body"
+    paramMap[tagName] = "test"
+    paramMap[tagIn] = tagBody
     paramArrValue, err = getParamObject(dataMap, &apiDef)
     assert.Nil(t, err)
     assert.NotNil(t, paramArrValue)
@@ -124,24 +122,25 @@ func TestReplaceParamArrayReference(t *testing.T) {
 
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
-    resultMap["paths"] = pathMap
+    resultMap[tagPaths] = pathMap
 
     pathValue := make(map[string]interface{})
     pathMap["/v1.1/{project_id}/cloudservers"] = pathValue
 
     methodValue := make(map[string]interface{})
-    pathValue["POST"] = methodValue
+    pathValue[postMethod] = methodValue
 
     replaceParamArrayReference(nil)
 
     paramArr := make([]interface{}, 1)
-    methodValue["parameters"] = paramArr
+
+    methodValue[tagParameters] = paramArr
     paramMap := make(map[string]interface{})
-    paramMap["description"] = "this is project_id description"
-    paramMap["in"] = "path"
-    paramMap["name"] = "project_id"
-    paramMap["required"] = true
-    paramMap["type"] = "string"
+    paramMap[tagDescription] = "this is project_id description"
+    paramMap[tagIn] = "path"
+    paramMap[tagName] = "project_id"
+    paramMap[tagRequired] = true
+    paramMap[tagType] = "string"
     paramArr[0] = paramMap
 
     replaceParamArrayReference(paramArr)
@@ -150,34 +149,34 @@ func TestReplaceParamArrayReference(t *testing.T) {
 func TestReplaceParamReference(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
-    resultMap["paths"] = pathMap
+    resultMap[tagPaths] = pathMap
 
     pathValue := make(map[string]interface{})
     pathMap["/v1.1/{project_id}/cloudservers"] = pathValue
 
     methodValue := make(map[string]interface{})
-    pathValue["POST"] = methodValue
+    pathValue[postMethod] = methodValue
 
     paramArr := make([]interface{}, 2)
-    methodValue["parameters"] = paramArr
+    methodValue[tagParameters] = paramArr
     paramMap := make(map[string]interface{})
-    paramMap["description"] = "this is project_id description"
-    paramMap["in"] = "path"
-    paramMap["name"] = "project_id"
-    paramMap["required"] = true
-    paramMap["type"] = "string"
+    paramMap[tagDescription] = "this is project_id description"
+    paramMap[tagIn] = "path"
+    paramMap[tagName] = "project_id"
+    paramMap[tagRequired] = true
+    paramMap[tagType] = "string"
     paramArr[0] = paramMap
 
     replaceParamReference(paramMap)
 
     bodyParamMap := make(map[string]interface{})
-    bodyParamMap["description"] = "This is a auto create Body Object"
-    bodyParamMap["in"] = "body"
-    bodyParamMap["name"] = "CreateServersReq"
-    bodyParamMap["required"] = true
+    bodyParamMap[tagDescription] = "This is a auto create Body Object"
+    bodyParamMap[tagIn] = "body"
+    bodyParamMap[tagName] = "CreateServersReq"
+    bodyParamMap[tagRequired] = true
     refMap := make(map[string]interface{})
-    refMap["$ref"] = "#/definitions/CreateServersReq"
-    bodyParamMap["schema"] = refMap
+    refMap[tagRef] = "#/definitions/CreateServersReq"
+    bodyParamMap[tagSchema] = refMap
 
     paramArr[1] = bodyParamMap
 
@@ -187,27 +186,27 @@ func TestReplaceParamReference(t *testing.T) {
     definitionsMap["CreateServersReq"] = createServersReq
     serverMap := make(map[string]interface{})
     createServersReq["properties"] = serverMap
-    createServersReq["required"] = "server"
+    createServersReq[tagRequired] = "server"
 
     serverValue := make(map[string]interface{})
     serverMap["server"] = serverValue
-    serverValue["$ref"] = "#/definitions/CreatePrePaidServersBody"
+    serverValue[tagRef] = "#/definitions/CreatePrePaidServersBody"
 
     prePaidServerBody := make(map[string]interface{})
     definitionsMap["CreatePrePaidServersBody"] = prePaidServerBody
     propertiesMap := make(map[string]interface{})
     prePaidServerBody["properties"] = propertiesMap
-    prePaidServerBody["required"] = []string{"availability_zone"}
+    prePaidServerBody[tagRequired] = []string{"availability_zone"}
 
     adminPassMap := make(map[string]interface{})
-    adminPassMap["description"] = "adminPass description"
-    adminPassMap["maxLength"] = 26
-    adminPassMap["minLength"] = 8
-    adminPassMap["type"] = "string"
+    adminPassMap[tagDescription] = "adminPass description"
+    adminPassMap[maxLength] = 26
+    adminPassMap[minLength] = 8
+    adminPassMap[tagType] = "string"
     propertiesMap["adminPass"] = adminPassMap
     zoneMap := make(map[string]interface{})
-    zoneMap["description"] = "availability_zone description"
-    zoneMap["type"] = "string"
+    zoneMap[tagDescription] = "availability_zone description"
+    zoneMap[tagType] = "string"
     propertiesMap["availability_zone"] = zoneMap
 
     jsonByte, _ := json.Marshal(resultMap)
@@ -230,7 +229,7 @@ func TestSetApiDefinitionRequest(t *testing.T) {
 
     testMap := make(map[string]interface{})
     testMap["test"] = "testValue"
-    bodyMap["body"] = testMap
+    bodyMap[paramPositionBody] = testMap
     apiDef.Request.Path = "/v1.1/{project_id}/cloudservers"
     setApiDefinitionRequest(bodyMap, &apiDef)
     assert.Equal(t, "/v1.1/{{project_id}}/cloudservers", apiDef.Request.Path)
@@ -244,13 +243,13 @@ func TestParseServices(t *testing.T) {
     resultMap["products"] = serviceList
 
     ecsMap := make(map[string]interface{})
-    ecsMap["name"] = "xxx"
+    ecsMap[tagName] = "xxx"
     ecsMap["productshort"] = "ECS"
     ecsMap["is_global"] = true
     serviceList[0] = ecsMap
 
     imsMap := make(map[string]interface{})
-    imsMap["name"] = "yyy"
+    imsMap[tagName] = "yyy"
     imsMap["productshort"] = "IMS"
     imsMap["is_global"] = false
     serviceList[1] = imsMap
@@ -282,27 +281,27 @@ func TestGetOperationObject(t *testing.T) {
 
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
-    resultMap["paths"] = pathMap
+    resultMap[tagPaths] = pathMap
 
     pathValue := make(map[string]interface{})
     pathMap["/v1.1/{project_id}/cloudservers"] = pathValue
 
     expect := make(map[string]interface{})
     expect["operationId"] = "CreateServers"
-    pathValue["POST"] = expect
+    pathValue[postMethod] = expect
 
     var apiDef meta.ApiDefinition
     methodValue, err := getOperationObject(resultMap, pathValue, &apiDef)
     assert.Nil(t, err)
     assert.Equal(t, expect, methodValue)
-    delete(pathValue, "POST")
+    delete(pathValue, postMethod)
 
     definitionsMap := make(map[string]interface{})
     resultMap["definitions"] = definitionsMap
     expect = make(map[string]interface{})
     expect["operationId"] = "CreateServers"
-    definitionsMap["POST"] = expect
-    pathValue["$ref"] = "#/definitions/POST"
+    definitionsMap[postMethod] = expect
+    pathValue[tagRef] = "#/definitions/POST"
 
     methodValue, err = getOperationObject(resultMap, pathValue, &apiDef)
     assert.Nil(t, err)
@@ -311,16 +310,16 @@ func TestGetOperationObject(t *testing.T) {
 
 func TestParseQueryItem(t *testing.T) {
     paramMap := make(map[string]interface{})
-    paramMap["in"] = "query"
-    paramMap["name"] = "job_type"
-    paramMap["type"] = "array"
-    paramMap["required"] = true
+    paramMap[tagIn] = "query"
+    paramMap[tagName] = "job_type"
+    paramMap[tagType] = "array"
+    paramMap[tagRequired] = true
     itemsMap := make(map[string]interface{})
-    paramMap["items"] = itemsMap
-    itemsMap["default"] = "unavailable"
-    itemsMap["type"] = "string"
-    itemsMap["minLength"] = float64(0)
-    itemsMap["maxLength"] = float64(63)
+    paramMap[tagItems] = itemsMap
+    itemsMap[config.DefaultProfile] = "unavailable"
+    itemsMap[tagType] = "string"
+    itemsMap[minLength] = float64(0)
+    itemsMap[maxLength] = float64(63)
 
     var inParam meta.InnerParam
     inParam.ParamName = "job_type"
@@ -332,41 +331,41 @@ func TestParseQueryItem(t *testing.T) {
     var outParamsArr []meta.InnerParam
     err := parseQueryItem(paramMap, inParam, &outParamsArr)
     assert.Nil(t, err)
-    expect := []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: "query", Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+    expect := []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
         ParamType: "array<string>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 
     itemsMap = make(map[string]interface{})
-    paramMap["items"] = itemsMap
-    itemsMap["default"] = "unavailable"
-    itemsMap["type"] = "float"
-    itemsMap["minimum"] = float64(0)
-    itemsMap["maximum"] = float64(63)
+    paramMap[tagItems] = itemsMap
+    itemsMap[config.DefaultProfile] = "unavailable"
+    itemsMap[tagType] = "float"
+    itemsMap[minimum] = float64(0)
+    itemsMap[maximum] = float64(63)
     err = parseQueryItem(paramMap, inParam, &outParamsArr)
     assert.Nil(t, err)
-    expect = []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: "query", Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
+    expect = []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: paramPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
         ParamType: "array<float>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 }
 
 func TestSetSingleLevelParamValue(t *testing.T) {
     paramMap := make(map[string]interface{})
-    paramMap["in"] = "query"
-    paramMap["name"] = "job_type"
-    paramMap["type"] = "array"
-    paramMap["required"] = true
-    paramMap["description"] = "this is job_type description"
+    paramMap[tagIn] = "query"
+    paramMap[tagName] = "job_type"
+    paramMap[tagType] = "array"
+    paramMap[tagRequired] = true
+    paramMap[tagDescription] = "this is job_type description"
     itemsMap := make(map[string]interface{})
-    paramMap["items"] = itemsMap
-    itemsMap["default"] = "unavailable"
-    itemsMap["type"] = "string"
-    itemsMap["minLength"] = float64(0)
-    itemsMap["maxLength"] = float64(63)
+    paramMap[tagItems] = itemsMap
+    itemsMap[config.DefaultProfile] = "unavailable"
+    itemsMap[tagType] = "string"
+    itemsMap[minLength] = float64(0)
+    itemsMap[maxLength] = float64(63)
 
     var outParamsArr []meta.InnerParam
     err := setSingleLevelParamValue(paramMap, &outParamsArr)
     assert.Nil(t, err)
-    expect := []meta.InnerParam{{ParamName: "job_type.[N]", Alias: "job_type.[N]", Position: "query", Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+    expect := []meta.InnerParam{{ParamName: "job_type.[N]", Alias: "job_type.[N]", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
         ParamType: "array<string>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 }
@@ -375,7 +374,7 @@ func TestGetParamtersV2(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
     resultMap[tagPaths] = pathMap
-    resultMap["version"] = "2.0.1"
+    resultMap[versionOperate] = "2.0.1"
     pathValue := make(map[string]interface{})
     pathMap["/v2.1/{project_id}/servers/{server_id}/action"] = pathValue
 
@@ -384,7 +383,7 @@ func TestGetParamtersV2(t *testing.T) {
     paramMap := make(map[string]interface{})
     paramMap[tagDescription] = "项目ID"
     paramMap[tagIn] = "path"
-    paramMap["name"] = "project_id"
+    paramMap[tagName] = "project_id"
     paramMap[tagRequired] = true
     paramMap[tagType] = "string"
     comParamArr[0] = paramMap
@@ -392,13 +391,13 @@ func TestGetParamtersV2(t *testing.T) {
     paramMap = make(map[string]interface{})
     paramMap[tagDescription] = "弹性云服务器ID"
     paramMap[tagIn] = "path"
-    paramMap["name"] = "server_id"
+    paramMap[tagName] = "server_id"
     paramMap[tagRequired] = true
     paramMap[tagType] = "string"
     comParamArr[1] = paramMap
 
     methodValue := make(map[string]interface{})
-    pathValue["POST"] = methodValue
+    pathValue[postMethod] = methodValue
 
     paramArr := make([]interface{}, 2)
     methodValue[tagParameters] = paramArr
@@ -406,7 +405,7 @@ func TestGetParamtersV2(t *testing.T) {
     paramMap = make(map[string]interface{})
     paramMap[tagDescription] = "用户Token"
     paramMap[tagIn] = "header"
-    paramMap["name"] = "X-Auth-Token"
+    paramMap[tagName] = "X-Auth-Token"
     paramMap[tagRequired] = true
     paramMap[tagType] = "string"
     paramArr[0] = paramMap
@@ -414,7 +413,7 @@ func TestGetParamtersV2(t *testing.T) {
     paramMap = make(map[string]interface{})
     paramMap[tagDescription] = "This is a auto create Body Object"
     paramMap[tagIn] = "body"
-    paramMap["name"] = "NovaAddSecurityGroupReq"
+    paramMap[tagName] = "NovaAddSecurityGroupReq"
     paramMap[tagRequired] = true
     schemaMap := make(map[string]interface{})
     schemaMap[tagRef] = "#/definitions/NovaAddSecurityGroupReq"
@@ -429,9 +428,9 @@ func TestGetParamtersV2(t *testing.T) {
     NovaAddSecurityGroupReq[tagProperties] = propertiesMap
     paramMap = make(map[string]interface{})
     paramMap[tagDescription] = "安全组名称"
-    paramMap["name"] = "project_id"
+    paramMap[tagName] = "project_id"
     paramMap[tagType] = "string"
-    propertiesMap["name"] = paramMap
+    propertiesMap[tagName] = paramMap
 
     jsonByte, _ := json.Marshal(resultMap)
     util.PrintPrettyJson(string(jsonByte))
@@ -449,7 +448,7 @@ func TestGetParamtersNoParaV2(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
     resultMap[tagPaths] = pathMap
-    resultMap["version"] = "2.0.1"
+    resultMap[versionOperate] = "2.0.1"
     pathValue := make(map[string]interface{})
     pathMap["/v2.1/{project_id}/servers/{server_id}/action"] = pathValue
 
@@ -458,7 +457,7 @@ func TestGetParamtersNoParaV2(t *testing.T) {
     paramMap := make(map[string]interface{})
     paramMap[tagDescription] = "项目ID"
     paramMap[tagIn] = "path"
-    paramMap["name"] = "project_id"
+    paramMap[tagName] = "project_id"
     paramMap[tagRequired] = true
     paramMap[tagType] = "string"
     comParamArr[0] = paramMap
@@ -466,13 +465,13 @@ func TestGetParamtersNoParaV2(t *testing.T) {
     paramMap = make(map[string]interface{})
     paramMap[tagDescription] = "弹性云服务器ID"
     paramMap[tagIn] = "path"
-    paramMap["name"] = "server_id"
+    paramMap[tagName] = "server_id"
     paramMap[tagRequired] = true
     paramMap[tagType] = "string"
     comParamArr[1] = paramMap
 
     methodValue := make(map[string]interface{})
-    pathValue["POST"] = methodValue
+    pathValue[postMethod] = methodValue
 
     jsonByte, _ := json.Marshal(resultMap)
     util.PrintPrettyJson(string(jsonByte))
@@ -490,7 +489,7 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
     resultMap[tagPaths] = pathMap
-    resultMap["version"] = "2.0.1"
+    resultMap[versionOperate] = "2.0.1"
     pathValue := make(map[string]interface{})
     pathMap["/v2.1/{project_id}/servers/{server_id}/action"] = pathValue
 
@@ -499,7 +498,7 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
     paramMap := make(map[string]interface{})
     paramMap[tagDescription] = "项目ID"
     paramMap[tagIn] = "path"
-    paramMap["name"] = "project_id"
+    paramMap[tagName] = "project_id"
     paramMap[tagRequired] = true
     paramMap[tagType] = "string"
     comParamArr[0] = paramMap
@@ -507,22 +506,22 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
     paramMap = make(map[string]interface{})
     paramMap[tagDescription] = "弹性云服务器ID"
     paramMap[tagIn] = "path"
-    paramMap["name"] = "server_id"
+    paramMap[tagName] = "server_id"
     paramMap[tagRequired] = true
     paramMap[tagType] = "string"
     comParamArr[1] = paramMap
 
-    //重复参数
+    // 重复参数
     paramMap = make(map[string]interface{})
     paramMap[tagDescription] = "用户Token"
     paramMap[tagIn] = "header"
-    paramMap["name"] = "X-Auth-Token"
+    paramMap[tagName] = "X-Auth-Token"
     paramMap[tagRequired] = true
     paramMap[tagType] = "string"
     comParamArr[2] = paramMap
 
     methodValue := make(map[string]interface{})
-    pathValue["POST"] = methodValue
+    pathValue[postMethod] = methodValue
 
     paramArr := make([]interface{}, 2)
     methodValue[tagParameters] = paramArr
@@ -530,7 +529,7 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
     paramMap = make(map[string]interface{})
     paramMap[tagDescription] = "用户Token"
     paramMap[tagIn] = "header"
-    paramMap["name"] = "X-Auth-Token"
+    paramMap[tagName] = "X-Auth-Token"
     paramMap[tagRequired] = true
     paramMap[tagType] = "string"
     paramArr[0] = paramMap
@@ -538,7 +537,7 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
     paramMap = make(map[string]interface{})
     paramMap[tagDescription] = "This is a auto create Body Object"
     paramMap[tagIn] = "body"
-    paramMap["name"] = "NovaAddSecurityGroupReq"
+    paramMap[tagName] = "NovaAddSecurityGroupReq"
     paramMap[tagRequired] = true
     schemaMap := make(map[string]interface{})
     schemaMap[tagRef] = "#/definitions/NovaAddSecurityGroupReq"
@@ -553,9 +552,9 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
     NovaAddSecurityGroupReq[tagProperties] = propertiesMap
     paramMap = make(map[string]interface{})
     paramMap[tagDescription] = "安全组名称"
-    paramMap["name"] = "project_id"
+    paramMap[tagName] = "project_id"
     paramMap[tagType] = "string"
-    propertiesMap["name"] = paramMap
+    propertiesMap[tagName] = paramMap
 
     jsonByte, _ := json.Marshal(resultMap)
     util.PrintPrettyJson(string(jsonByte))
@@ -587,17 +586,6 @@ func TestParseOperations(t *testing.T) {
     assert.Nil(t, err)
     assert.True(t, apiCount > 0)
     assert.True(t, len(operationList.ApiList) > 0)
-}
-
-func TestGetOperationsFromRemote(t *testing.T) {
-    InnerRequestFlag = true
-    meta.SetDefaultPath()
-    remoteServices, _, err := getServicesFromRemote()
-    assert.NotNil(t, remoteServices)
-    assert.Nil(t, err)
-    operations, err := getOperationsFromRemote(remoteServices[0])
-    assert.Nil(t, err)
-    assert.Equal(t, true, len(operations.ApiList) > 0)
 }
 
 func TestParseApiArr(t *testing.T) {
@@ -714,13 +702,13 @@ func TestIsStringValueValid(t *testing.T) {
     valid := IsStringValueValid(&tmpParam, "testKey")
     assert.True(t, valid)
     valid = IsStringValueValid(&tmpParam, "testKey1")
-    assert.True(t, !valid)
+    assert.False(t, valid)
     tmpParam.EnumValue = nil
     valid = IsStringValueValid(&tmpParam, "testValueOne")
-    assert.True(t, !valid)
+    assert.False(t, valid)
     tmpParam.Pattern = "^([0-9]+)(.[0-9]+){2,3}$"
     valid = IsStringValueValid(&tmpParam, "111")
-    assert.True(t, !valid)
+    assert.False(t, valid)
     valid = IsStringValueValid(&tmpParam, "1.1.1")
     assert.True(t, valid)
 }
@@ -739,7 +727,7 @@ func TestIsIntegerValueValid(t *testing.T) {
     assert.True(t, valid)
     assert.Equal(t, 22, value)
     valid, value = IsIntegerValueValid(&tmpParam, "2")
-    assert.True(t, !valid)
+    assert.False(t, valid)
     assert.Equal(t, 0, value)
 }
 
@@ -757,7 +745,7 @@ func TestIsFloatValueValid(t *testing.T) {
     assert.True(t, valid)
     assert.Equal(t, 22.2, value)
     valid, value = IsFloatValueValid(&tmpParam, "2.2")
-    assert.True(t, !valid)
+    assert.False(t, valid)
     assert.Equal(t, float64(0), value)
 }
 
@@ -773,5 +761,64 @@ func TestIsArrayValueValid(t *testing.T) {
     assert.True(t, valid)
     upItem["testKey"] = []interface{}{"test1", "test2", "test3"}
     valid = IsArrayValueValid(&tmpParam, upItem["testKey"].([]interface{}))
-    assert.True(t, !valid)
+    assert.False(t, valid)
+}
+
+func TestDoOutput(t *testing.T) {
+    result := `{
+        "token": {
+            "expires_at": "2020-08-25T01:42:50.758000Z",
+            "issued_at": "2020-08-24T01:42:50.758000Z",
+            "methods": [
+                "password"
+            ]
+        }
+    }`
+    InnerRequestFlag = true
+    request, err := http.NewRequest(getMethod, config.ServicesUrl, bytes.NewBuffer([]byte("")))
+    if err == nil {
+        assert.Nil(t, err)
+        response, err := sendRequest(request)
+        assert.Nil(t, err)
+        cliContext := &Context{}
+        cliContext.inputParams = []string{}
+        command := Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx"}
+        cliContext.command = &command
+        optionsParam := []string{"--output=raw"}
+        cliContext.options = optionsParam
+        doOutput(result, response, cliContext)
+        assert.True(t, true)
+    }
+
+}
+
+func TestGetOutputFormat(t *testing.T) {
+    InnerRequestFlag = true
+    cliContext := &Context{}
+    cliContext.inputParams = []string{}
+    command := Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx"}
+    cliContext.command = &command
+    optionsParam := []string{"--output=raw"}
+    cliContext.options = optionsParam
+    format := getOutputFormat(cliContext)
+    assert.Equal(t, config.RawFormat, format)
+    optionsParam = []string{"--output=json"}
+    cliContext.options = optionsParam
+    format = getOutputFormat(cliContext)
+    assert.Equal(t, config.JsonFormat, format)
+    inputParam := []string{"--output-cols=xxx"}
+    cliContext.inputParams = inputParam
+    format = getOutputFormat(cliContext)
+    assert.Equal(t, config.TableFormat, format)
+}
+
+func TestCheckJsonInputParam(t *testing.T) {
+    jsonInputMap := map[string]interface{}{
+        "aaa": "bbb",
+    }
+    check := checkJsonInputParam(jsonInputMap)
+    assert.False(t, check)
+    jsonInputMap[paramPositionPath] = "xxx"
+    check = checkJsonInputParam(jsonInputMap)
+    assert.True(t, check)
 }
