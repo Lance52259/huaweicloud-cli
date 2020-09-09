@@ -160,7 +160,7 @@ func TestBuildRequest(t *testing.T) {
 func TestSendHelpReportInfo(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-
+    _ = os.Remove(meta.GetRootPath() + meta.ReportMessageFile)
     config.CurrentProfile = config.Profile{}
     paramMap := map[string]string{
         config.AccessKey:    "TESTACCESSKEYIDXXX01",
@@ -258,6 +258,6 @@ func TestIsNeedSendReportInfo(t *testing.T) {
     assert.Nil(t, err)
     result = isNeedSendReportInfo("userId02")
     assert.False(t, result)
-    _ = os.Remove(meta.GetMetadataPath() + meta.ReportMessageFile)
+    _ = os.Remove(meta.GetRootPath() + meta.ReportMessageFile)
 
 }

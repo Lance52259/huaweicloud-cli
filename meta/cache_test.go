@@ -28,10 +28,16 @@ func TestFileCacheLoad(t *testing.T) {
     }
 
     serviceBytes, err := json.MarshalIndent(service, "", "\t")
+    if err != nil {
+        return
+    }
     assert.Nil(t, err)
 
     filePath := "service.json"
     err = ioutil.WriteFile(filePath, serviceBytes, 0600)
+    if err != nil {
+        return
+    }
     assert.Nil(t, err)
 
     fcType := ServiceCacheType
@@ -49,10 +55,11 @@ func TestFileCacheLoad(t *testing.T) {
     err = fCache.load()
     assert.Nil(t, err)
 
-    newServiceInfo := fCache.Data.(*ServiceList)
-    assert.Equal(t, "aom", newServiceInfo.Items[0])
-    assert.False(t, fCache.IsExpired())
-
+    newServiceInfo, ok := fCache.Data.(*ServiceList)
+    if ok {
+        assert.Equal(t, "aom", newServiceInfo.Items[0])
+        assert.False(t, fCache.IsExpired())
+    }
     _ = os.Remove(filePath)
 }
 
@@ -67,10 +74,16 @@ func TestFileCacheUpdateTime(t *testing.T) {
     }
 
     operationBytes, err := json.MarshalIndent(operation, "", "\t")
+    if err != nil {
+        return
+    }
     assert.Nil(t, err)
 
     filePath := "operation.json"
     err = ioutil.WriteFile(filePath, operationBytes, 0600)
+    if err != nil {
+        return
+    }
     assert.Nil(t, err)
 
     fcType := OperationCacheType
@@ -88,10 +101,11 @@ func TestFileCacheUpdateTime(t *testing.T) {
     err = fCache.load()
     assert.Nil(t, err)
 
-    newOperationInfo := fCache.Data.(*OperationList)
-    assert.Equal(t, []string{"v1", "v2"}, newOperationInfo.ApiList["CreateAmberServers"])
-    assert.False(t, fCache.IsExpired())
-
+    newOperationInfo, ok := fCache.Data.(*OperationList)
+    if ok {
+        assert.Equal(t, []string{"v1", "v2"}, newOperationInfo.ApiList["CreateAmberServers"])
+        assert.False(t, fCache.IsExpired())
+    }
     _ = os.Remove(filePath)
 }
 
@@ -106,10 +120,16 @@ func TestFileCacheIsExpired(t *testing.T) {
     }
 
     regionBytes, err := json.MarshalIndent(regionTemp, "", "\t")
+    if err != nil {
+        return
+    }
     assert.Nil(t, err)
 
     filePath := "regionList.json"
     err = ioutil.WriteFile(filePath, regionBytes, 0600)
+    if err != nil {
+        return
+    }
     assert.Nil(t, err)
 
     fcType := RegionCacheType
@@ -127,10 +147,11 @@ func TestFileCacheIsExpired(t *testing.T) {
     err = fCache.load()
     assert.Nil(t, err)
 
-    newRegionInfo := fCache.Data.(*ApiRegionList)
-    assert.Equal(t, []string{"region01", "region02"}, newRegionInfo.RegionList)
-    assert.False(t, fCache.IsExpired())
-
+    newRegionInfo, ok := fCache.Data.(*ApiRegionList)
+    if ok {
+        assert.Equal(t, []string{"region01", "region02"}, newRegionInfo)
+        assert.False(t, fCache.IsExpired())
+    }
     _ = os.Remove(filePath)
 }
 
@@ -143,10 +164,16 @@ func TestFileCacheSetCacheData(t *testing.T) {
     }
 
     apiDefBytes, err := json.MarshalIndent(apiDef, "", "\t")
+    if err != nil {
+        return
+    }
     assert.Nil(t, err)
 
     filePath := "apiDef.json"
     err = ioutil.WriteFile(filePath, apiDefBytes, 0600)
+    if err != nil {
+        return
+    }
     assert.Nil(t, err)
 
     fcType := ParamCacheType
@@ -156,6 +183,7 @@ func TestFileCacheSetCacheData(t *testing.T) {
     assert.Nil(t, err)
 
     apiDefInfo := fCache.Data.(*ApiDefinition)
+
     assert.Equal(t, "param detail", apiDefInfo.Description)
     assert.True(t, fCache.IsExpired())
     err = fCache.UpdateTime()
@@ -168,10 +196,11 @@ func TestFileCacheSetCacheData(t *testing.T) {
     err = fCache.load()
     assert.Nil(t, err)
 
-    newApiDefInfo := fCache.Data.(*ApiDefinition)
-    assert.Equal(t, "param detail", newApiDefInfo.Description)
-    assert.False(t, fCache.IsExpired())
-
+    newApiDefInfo, ok := fCache.Data.(*ApiDefinition)
+    if ok {
+        assert.Equal(t, "param detail", newApiDefInfo.Description)
+        assert.False(t, fCache.IsExpired())
+    }
     _ = os.Remove(filePath)
 }
 

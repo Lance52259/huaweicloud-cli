@@ -32,6 +32,16 @@ func TestParseCompletion(t *testing.T) {
     assert.Equal(t, completion, complete)
 }
 
+func TestAutoCompletion(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    complete := ParseCompletion("hcloud --help css ShowPolicy ", "29")
+    AutoCompletion(complete)
+    complete = ParseCompletion("hcloud HWCloudCliTest Add ", "26")
+    AutoCompletion(complete)
+    assert.True(t, true)
+}
+
 func TestParseLineForAutoCompletion(t *testing.T) {
     line1 := "hcloud css ShowPolicy "
     point1 := 22
