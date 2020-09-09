@@ -46,7 +46,11 @@ func TestFileCacheLoad(t *testing.T) {
     err = fCache.load()
     assert.Nil(t, err)
 
-    serviceInfo := fCache.Data.(*ServiceList)
+    serviceInfo, ok := fCache.Data.(*ServiceList)
+    if !ok {
+        _ = os.Remove(filePath)
+        return
+    }
     assert.Equal(t, "aom", serviceInfo.Items[0])
     assert.True(t, fCache.IsExpired())
     err = fCache.UpdateTime()
@@ -92,7 +96,11 @@ func TestFileCacheUpdateTime(t *testing.T) {
     err = fCache.load()
     assert.Nil(t, err)
 
-    operationInfo := fCache.Data.(*OperationList)
+    operationInfo, ok := fCache.Data.(*OperationList)
+    if !ok {
+        _ = os.Remove(filePath)
+        return
+    }
     assert.Equal(t, []string{"v1", "v2"}, operationInfo.ApiList["CreateAmberServers"])
     assert.True(t, fCache.IsExpired())
     err = fCache.UpdateTime()
@@ -138,7 +146,11 @@ func TestFileCacheIsExpired(t *testing.T) {
     err = fCache.load()
     assert.Nil(t, err)
 
-    regionInfo := fCache.Data.(*ApiRegionList)
+    regionInfo, ok := fCache.Data.(*ApiRegionList)
+    if !ok {
+        _ = os.Remove(filePath)
+        return
+    }
     assert.Equal(t, []string{"region01", "region02"}, regionInfo.RegionList)
     assert.True(t, fCache.IsExpired())
     err = fCache.UpdateTime()
@@ -149,7 +161,7 @@ func TestFileCacheIsExpired(t *testing.T) {
 
     newRegionInfo, ok := fCache.Data.(*ApiRegionList)
     if ok {
-        assert.Equal(t, []string{"region01", "region02"}, newRegionInfo)
+        assert.Equal(t, []string{"region01", "region02"}, newRegionInfo.RegionList)
         assert.False(t, fCache.IsExpired())
     }
     _ = os.Remove(filePath)
@@ -182,8 +194,11 @@ func TestFileCacheSetCacheData(t *testing.T) {
     err = fCache.load()
     assert.Nil(t, err)
 
-    apiDefInfo := fCache.Data.(*ApiDefinition)
-
+    apiDefInfo, ok := fCache.Data.(*ApiDefinition)
+    if !ok {
+        _ = os.Remove(filePath)
+        return
+    }
     assert.Equal(t, "param detail", apiDefInfo.Description)
     assert.True(t, fCache.IsExpired())
     err = fCache.UpdateTime()

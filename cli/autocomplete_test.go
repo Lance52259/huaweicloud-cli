@@ -121,8 +121,8 @@ func TestGetServiceParam(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     args := []string{
-        "ecs",
-        "CreateServers",
+        "HWCloudCliTest",
+        "AddResource",
         "--help",
     }
     param := []string{

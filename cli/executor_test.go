@@ -796,9 +796,12 @@ func TestGetRegionForYaml(t *testing.T) {
 
 func TestCheckRegion(t *testing.T) {
     var command Command
-    command.service = "ecs"
+    command.service = "HWCloudCliTest"
     err := checkRegion(command, "br-iaas-odin1")
     assert.Nil(t, err)
+    command.service = "HWCloudCliTest123"
+    err = checkRegion(command, "br-iaas-odin1")
+    assert.NotNil(t, err)
 }
 
 func TestSetApiDefinitionOutputWhenTable(t *testing.T) {
