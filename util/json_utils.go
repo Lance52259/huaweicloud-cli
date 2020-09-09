@@ -242,31 +242,3 @@ func getByIdx(obj interface{}, idx int, param string) (interface{}, error) {
         return nil, fmt.Errorf(GetMessage1(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_OR_SLICE_ERROR, Language, param))
     }
 }
-
-func ProcessArrayItem(data JsonData, itemHandler func(reflect.Value)) {
-    k := reflect.TypeOf(data).Kind()
-    if k != reflect.Slice && k != reflect.Array {
-        panic("DoArrayLoop without a JsonArray: " + k.String())
-    }
-
-    count := reflect.ValueOf(data).Len()
-    for i := 0; i < count; i++ {
-        itemHandler(reflect.ValueOf(data).Index(i))
-    }
-}
-
-func DoObjectLoop(data JsonData, f func(key string, value string)) {
-    if reflect.TypeOf(data).Kind() != reflect.Map {
-        panic("DoObjectLoop without a JsonObject: " + reflect.TypeOf(data).Name())
-    }
-
-    // if obj came from stdlib json, its highly likely to be a map[string]interface{}
-    // in which case we can save having to iterate the map keys to work out if the
-    // key exists
-    for _, kv := range reflect.ValueOf(data).MapKeys() {
-        key := fmt.Sprint(kv)
-        value := fmt.Sprint(reflect.ValueOf(data).MapIndex(kv).Interface())
-        f(key, value)
-    }
-
-}

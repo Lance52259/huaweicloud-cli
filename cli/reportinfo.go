@@ -10,6 +10,7 @@ import (
     "io/ioutil"
     "net/http"
     "strings"
+    "time"
 )
 
 const (
@@ -39,6 +40,10 @@ func CreateReportInfo() ReportInfo {
 
 // 上报用户使用信息
 func SendReportInfoRequest(reportInfo ReportInfo, url string) {
+    if !isNeedSendReportInfo(reportInfo.UserId) {
+        return
+    }
+
     jsons, err := json.Marshal(reportInfo)
     if err != nil {
         util.CLIDebug("cli.SendReportInfoRequest Marshal reportInfo error:" + err.Error())
@@ -298,4 +303,48 @@ func SendHelpReportInfo(operation string, commandStr []string) {
     reportInfo := ConstructReportInfo(operation, commandStr)
     util.DebugMode = debugTemp
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
+}
+
+func isNeedSendReportInfo(userId string) bool {
+    userMessage := getReportMessage()
+    today := time.Now().Format("20060102")
+    if lastReportTime, ok := userMessage[userId]; ok {
+        if lastReportTime >= today {
+            return false
+        }
+    }
+    userMessage[userId] = today
+    err := saveReport(userMessage)
+    if err != nil {
+        return true
+    }
+    return true
+}
+
+func saveReport(userMessage map[string]string) (err error) {
+    reportBytes, err := json.MarshalIndent(userMessage, config.NullString, "\t")
+    if err != nil {
+        return err
+    }
+    path := meta.GetRootPath() + meta.ReportMessageFile
+    err = ioutil.WriteFile(path, reportBytes, 0600)
+    if err != nil {
+        return err
+    }
+    return nil
+}
+
+func getReportMessage() map[string]string {
+    userMessage := make(map[string]string)
+    fileName := meta.GetRootPath() + meta.ReportMessageFile
+    b, err := ioutil.ReadFile(fileName)
+    if err != nil {
+        return userMessage
+    }
+
+    err = json.Unmarshal([]byte(string(b)), &userMessage)
+    if err != nil {
+        return userMessage
+    }
+    return userMessage
 }

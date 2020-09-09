@@ -43,7 +43,7 @@ func getProductCustom(fileName string) (*meta.ApiDefinition, error) {
     }
 
     if err := yaml.Unmarshal(serverData, &apiDef); err != nil {
-        panic("Bad yaml: " + err.Error())
+        return nil, err
     }
 
     return &apiDef, nil
@@ -220,7 +220,7 @@ func isServiceValid(service string) (valid bool, standardService string) {
     sort.Strings(globalRegion)
 
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
-    writeLocalCache(fileName, meta.FC_HELP, remoteServices, globalRegion)
+    writeLocalCache(fileName, meta.ServiceCacheType, remoteServices, globalRegion)
     config.IsGlobalService = util.IsContainParam(service, globalRegion)
     return isContainParamIgnoreCase(service, remoteServices)
 }
@@ -252,7 +252,7 @@ func isOperationValid(service string, operation string) (valid, isMultiple bool,
     servicePath := meta.GetServicePath(service)
     util.MakeDirIfNotExist(servicePath)
 
-    newCache := meta.NewFileCache(meta.FC_OPERATION, fileName)
+    newCache := meta.NewFileCache(meta.OperationCacheType, fileName)
     newCache.SetCacheData(remoteOperations)
     _ = newCache.UpdateTime()
 
@@ -1566,7 +1566,8 @@ func processResponse(response *http.Response, cliContext *Context) {
 
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        panic(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
+        fmt.Println(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
+        return
     }
 
     defer func() {
@@ -1586,7 +1587,8 @@ func processResponse(response *http.Response, cliContext *Context) {
     if strings.Contains(contentType, "application/xml") {
         bodyStr, err = util.ConvertXMLtoJson(bodyStr)
         if err != nil {
-            panic(err)
+            fmt.Println(err)
+            return
         }
     }
 

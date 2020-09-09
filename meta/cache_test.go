@@ -11,21 +11,20 @@ import (
 func TestNewFileCache(t *testing.T) {
 
     filePath := "service.json"
-    fcType := FC_HELP
+    fcType := ServiceCacheType
     fCache := NewFileCache(fcType, filePath)
-    assert.Equal(t, FC_HELP, fCache.FcType)
+    assert.Equal(t, ServiceCacheType, fCache.FcType)
     assert.Equal(t, filePath, fCache.filename)
     _ = os.Remove(filePath)
 }
 
-func TestLoadFCache(t *testing.T) {
-
+func TestFileCacheLoad(t *testing.T) {
     EnvType = "beta"
     SetMetaExpireTime()
-    service := ItemList{
+    service := ServiceList{
         Description: "huawei cloud cli support open service",
         UpdateTime:  158,
-        Items:       []string{"aom", "ecs", "evs"},
+        Items:       []string{"aom", "HWCloudCliTest", "evs"},
     }
 
     serviceBytes, err := json.MarshalIndent(service, "", "\t")
@@ -35,38 +34,155 @@ func TestLoadFCache(t *testing.T) {
     err = ioutil.WriteFile(filePath, serviceBytes, 0600)
     assert.Nil(t, err)
 
-    fcType := FC_HELP
+    fcType := ServiceCacheType
     fCache := NewFileCache(fcType, filePath)
 
     err = fCache.load()
     assert.Nil(t, err)
 
-    helpInfo := fCache.Data.(*ItemList)
-    assert.Equal(t, "aom", helpInfo.Items[0])
-    assert.Equal(t, true, fCache.IsExpired())
-
+    serviceInfo := fCache.Data.(*ServiceList)
+    assert.Equal(t, "aom", serviceInfo.Items[0])
+    assert.True(t, fCache.IsExpired())
     err = fCache.UpdateTime()
     assert.Nil(t, err)
 
     err = fCache.load()
     assert.Nil(t, err)
 
-    newHelpInfo := fCache.Data.(*ItemList)
-    assert.Equal(t, "aom", newHelpInfo.Items[0])
-    assert.Equal(t, false, fCache.IsExpired())
+    newServiceInfo := fCache.Data.(*ServiceList)
+    assert.Equal(t, "aom", newServiceInfo.Items[0])
+    assert.False(t, fCache.IsExpired())
+
+    _ = os.Remove(filePath)
+}
+
+func TestFileCacheUpdateTime(t *testing.T) {
+    EnvType = "beta"
+    SetMetaExpireTime()
+    operation := OperationList{
+        Description: "huawei cloud cli support open service",
+        UpdateTime:  158,
+        IsMultiple:  false,
+        ApiList:     map[string][]string{"CreateAmberServers": {"v1", "v2"}},
+    }
+
+    operationBytes, err := json.MarshalIndent(operation, "", "\t")
+    assert.Nil(t, err)
+
+    filePath := "operation.json"
+    err = ioutil.WriteFile(filePath, operationBytes, 0600)
+    assert.Nil(t, err)
+
+    fcType := OperationCacheType
+    fCache := NewFileCache(fcType, filePath)
+
+    err = fCache.load()
+    assert.Nil(t, err)
+
+    operationInfo := fCache.Data.(*OperationList)
+    assert.Equal(t, []string{"v1", "v2"}, operationInfo.ApiList["CreateAmberServers"])
+    assert.True(t, fCache.IsExpired())
+    err = fCache.UpdateTime()
+    assert.Nil(t, err)
+
+    err = fCache.load()
+    assert.Nil(t, err)
+
+    newOperationInfo := fCache.Data.(*OperationList)
+    assert.Equal(t, []string{"v1", "v2"}, newOperationInfo.ApiList["CreateAmberServers"])
+    assert.False(t, fCache.IsExpired())
+
+    _ = os.Remove(filePath)
+}
+
+func TestFileCacheIsExpired(t *testing.T) {
+    EnvType = "beta"
+    SetMetaExpireTime()
+    regionTemp := ApiRegionList{
+        Service:    "HWCloudCliTest",
+        UpdateTime: 158,
+        ApiName:    "CustomizedBody",
+        RegionList: []string{"region01", "region02"},
+    }
+
+    regionBytes, err := json.MarshalIndent(regionTemp, "", "\t")
+    assert.Nil(t, err)
+
+    filePath := "regionList.json"
+    err = ioutil.WriteFile(filePath, regionBytes, 0600)
+    assert.Nil(t, err)
+
+    fcType := RegionCacheType
+    fCache := NewFileCache(fcType, filePath)
+
+    err = fCache.load()
+    assert.Nil(t, err)
+
+    regionInfo := fCache.Data.(*ApiRegionList)
+    assert.Equal(t, []string{"region01", "region02"}, regionInfo.RegionList)
+    assert.True(t, fCache.IsExpired())
+    err = fCache.UpdateTime()
+    assert.Nil(t, err)
+
+    err = fCache.load()
+    assert.Nil(t, err)
+
+    newRegionInfo := fCache.Data.(*ApiRegionList)
+    assert.Equal(t, []string{"region01", "region02"}, newRegionInfo.RegionList)
+    assert.False(t, fCache.IsExpired())
+
+    _ = os.Remove(filePath)
+}
+
+func TestFileCacheSetCacheData(t *testing.T) {
+    EnvType = "beta"
+    SetMetaExpireTime()
+    apiDef := ApiDefinition{
+        Description: "param detail",
+        UpdateTime:  158,
+    }
+
+    apiDefBytes, err := json.MarshalIndent(apiDef, "", "\t")
+    assert.Nil(t, err)
+
+    filePath := "apiDef.json"
+    err = ioutil.WriteFile(filePath, apiDefBytes, 0600)
+    assert.Nil(t, err)
+
+    fcType := ParamCacheType
+    fCache := NewFileCache(fcType, filePath)
+
+    err = fCache.load()
+    assert.Nil(t, err)
+
+    apiDefInfo := fCache.Data.(*ApiDefinition)
+    assert.Equal(t, "param detail", apiDefInfo.Description)
+    assert.True(t, fCache.IsExpired())
+    err = fCache.UpdateTime()
+    assert.Nil(t, err)
+
+    fCache.SetCacheData(&apiDef)
+    assert.True(t, fCache.LoadFlag)
+    assert.Equal(t, &apiDef, fCache.Data)
+
+    err = fCache.load()
+    assert.Nil(t, err)
+
+    newApiDefInfo := fCache.Data.(*ApiDefinition)
+    assert.Equal(t, "param detail", newApiDefInfo.Description)
+    assert.False(t, fCache.IsExpired())
 
     _ = os.Remove(filePath)
 }
 
 func TestGetTemplateCache(t *testing.T) {
-
     SetDefaultPath()
     ClearMeta()
-    apiFile := GetFullFileName("ecs", "CreateServers"+".yaml")
-    _, err := GetTemplateCache(apiFile, FC_API)
+    apiFile := GetFullFileName("HWCloudCliTest", "CreateServers"+".yaml")
+    _, err := GetTemplateCache(apiFile, ParamCacheType)
     assert.NotNil(t, err)
 
-    fileName := GetFullFileName("ecs", ApiListFile)
-    _, err = GetTemplateCache(fileName, FC_HELP)
+    fileName := GetFullFileName("HWCloudCliTest", ApiListFile)
+    _, err = GetTemplateCache(fileName, ServiceCacheType)
     assert.NotNil(t, err)
 }

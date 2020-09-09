@@ -411,12 +411,12 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
         return
     }
 
-    cliRequest.Bodymap, err = buildBody(ctx.bodyParams, requestBody)
+    cliRequest.BodyMap, err = buildBody(ctx.bodyParams, requestBody)
     if err != nil {
         return err
     }
 
-    cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.Bodymap[paramPositionBody])
+    cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.BodyMap[paramPositionBody])
     if err != nil {
         return fmt.Errorf("parse body str failed")
     }
@@ -605,7 +605,7 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
 
     suffix := getTemplateSuffix("regionlist", apiVersion)
     fileName := meta.GetServicePath(service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + ".json"
-    fileCache, err := meta.GetTemplateCache(fileName, meta.FC_REGION)
+    fileCache, err := meta.GetTemplateCache(fileName, meta.RegionCacheType)
     if err == nil && !fileCache.IsExpired() {
         return fileCache.Data.(*meta.ApiRegionList), nil
     }
@@ -615,7 +615,7 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
         regionListPath := meta.GetServicePath(service) + meta.RegionList
         util.MakeDirIfNotExist(regionListPath)
 
-        newCache := meta.NewFileCache(meta.FC_REGION, fileName)
+        newCache := meta.NewFileCache(meta.RegionCacheType, fileName)
         newCache.SetCacheData(remoteRegionList)
         _ = newCache.UpdateTime()
 
