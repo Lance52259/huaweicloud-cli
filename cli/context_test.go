@@ -12,20 +12,16 @@ import (
 func TestBuildContext(t *testing.T) {
     SetInnerRequestFlag()
     meta.SetDefaultPath()
+
     serviceCmd := []string{
         "hcloud",
-        "ecs",
-        "CreateServers",
-        "--server.availability_zone=br-iaas-odin1a",
-        "--server.flavorRef=c3.small.1",
-        "--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
-        "--server.name=hcloudTest6",
-        "--server.vpcid=e142a9da-c2db-4cba-9a15-ab425748c2ff",
-        "--server.nics.1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
-        "--server.root_volume.volumetype=SATA",
-        "--debug",
+        "HWCloudCliTest",
+        "CreateAmberServers",
         "--region=br-iaas-odin1",
-        "--project_id=asdf",
+        "--project_id=2b31ed520xxxxxxebedb6e57xxxxxxxx",
+        "--identity.methods.1=password",
+        "--identity.amber_array_info.async_invoke_request.test01=test01value",
+        "--identity.amber_array_info.nics.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
         "--access-key=TESTACCESSKEYIDNUM01",
         "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
@@ -38,22 +34,19 @@ func TestBuildContext(t *testing.T) {
     assert.Nil(t, err)
 
     bodyParam := []string{
-        "--server.availability_zone=br-iaas-odin1a",
-        "--server.flavorRef=c3.small.1",
-        "--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
-        "--server.name=hcloudTest6",
-        "--server.vpcid=e142a9da-c2db-4cba-9a15-ab425748c2ff",
-        "--server.nics.1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
-        "--server.root_volume.volumetype=SATA"}
+        "--identity.methods.1=password",
+        "--identity.amber_array_info.async_invoke_request.test01=test01value",
+        "--identity.amber_array_info.nics.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
+    }
 
     sort.Strings(bodyParam)
     assert.Equal(t, bodyParam, ctx.bodyParams)
 
+    pathParam := []string{"--project_id=2b31ed520xxxxxxebedb6e57xxxxxxxx"}
+    assert.Equal(t, pathParam, ctx.pathParams)
+
     optionParam := []string{"--region=br-iaas-odin1"}
     assert.Equal(t, optionParam, ctx.options)
-
-    pathParam := []string{"--project_id=asdf"}
-    assert.Equal(t, pathParam, ctx.pathParams)
 
     authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     assert.Equal(t, authParam, ctx.authParams)
@@ -62,12 +55,12 @@ func TestBuildContext(t *testing.T) {
 }
 
 func TestGetRegion(t *testing.T) {
-
+    SetInnerRequestFlag()
     meta.SetDefaultPath()
     serviceCmd := []string{
         "hcloud",
-        "ecs",
-        "NovaListAvailabilityZones",
+        "HWCloudCliTest",
+        "CreateDCSInstance/v1",
         "--region=br-iaas-odin1",
     }
 
@@ -130,18 +123,13 @@ func TestUseAnonymousParamCheck(t *testing.T) {
     meta.SetDefaultPath()
     serviceCmd := []string{
         "hcloud",
-        "ecs",
-        "CreateServers",
-        "--server.availability_zone=br-iaas-odin1a",
-        "--server.flavorRef=c3.small.1",
-        "--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
-        "--server.name=hcloudTest6",
-        "--server.vpcid=e142a9da-c2db-4cba-XXXX-ab425748c2ff",
-        "--server.nics.1.subnet_id=423ef46d-6eac-4cfa-XXXX-cea28204a108",
-        "--server.root_volume.volumetype=SATA",
-        "--debug",
+        "HWCloudCliTest",
+        "CreateDCSInstance/v1",
+        "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
+        "--mountain=HuaShan",
         "--region=br-iaas-odin1",
-        "--project_id=123456",
+        "--marker=dea077a2-2454-4830-96b8-4bcf29bbc04f",
+        "--capacity=1",
         "--access-key=TESTACCESSKEYIDNUM01",
         "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
@@ -162,19 +150,16 @@ func TestAddDomainIdHeader(t *testing.T) {
     meta.SetDefaultPath()
     serviceCmd := []string{
         "hcloud",
-        "ecs",
-        "CreateServers",
-        "--server.availability_zone=br-iaas-odin1a",
-        "--server.flavorRef=c3.small.1",
-        "--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
-        "--server.name=hcloudTest6",
-        "--server.vpcid=e142a9da-c2db-4cba-XXXX-ab425748c2ff",
-        "--debug",
+        "HWCloudCliTest",
+        "CreateDCSInstance/v1",
+        "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
+        "--mountain=HuaShan",
         "--region=br-iaas-odin1",
-        "--project_id=123456",
+        "--marker=dea077a2-2454-4830-96b8-4bcf29bbc04f",
+        "--capacity=1",
         "--access-key=TESTACCESSKEYIDNUM01",
         "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-        "--domain-id=38735671c27648dXXXXca6cbc7e81228",
+        "--domain-id=TESTdomainId",
     }
     inputParams := getCommandParams(serviceCmd)
     command, err := constructCommand(serviceCmd)
@@ -208,9 +193,13 @@ func TestUseAnonymousProfile(t *testing.T) {
     meta.SetDefaultPath()
     serviceCmd := []string{
         "hcloud",
-        "ecs",
-        "CreateServers",
+        "HWCloudCliTest",
+        "CreateDCSInstance/v1",
+        "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
+        "--mountain=HuaShan",
         "--region=br-iaas-odin1",
+        "--marker=dea077a2-2454-4830-96b8-4bcf29bbc04f",
+        "--capacity=1",
         "--access-key=TESTACCESSKEYIDNUM01",
         "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
@@ -229,17 +218,9 @@ func TestUseAnonymousProfile(t *testing.T) {
 func TestGetApiRegionList(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, _, err := getAllService()
-    assert.NotNil(t, services)
+    operations, _, err := getServiceOperations("HWCloudCliTest")
     assert.Nil(t, err)
-    operations, _, err := getServiceOperations(services[0])
-    assert.Nil(t, err)
-    var api string
-    for operation := range operations.ApiList {
-        api = operation
-        break
-    }
-    contain, err := GetApiRegionList(services[0], api, operations.IsMultiple)
+    contain, err := GetApiRegionList("HWCloudCliTest", "ImportApiIntoApiGroup/v1", operations.IsMultiple)
     assert.Nil(t, err)
     assert.NotNil(t, contain)
 }
@@ -247,11 +228,8 @@ func TestGetApiRegionList(t *testing.T) {
 func TestGetApiRegionListFromRemote(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, _, err := getAllService()
-    assert.NotNil(t, services)
-    assert.Nil(t, err)
 
-    operations, _, err := getServiceOperations(services[0])
+    operations, _, err := getServiceOperations("HWCloudCliTest")
     assert.NotNil(t, operations)
     assert.Nil(t, err)
     var serviceApi string
@@ -263,16 +241,16 @@ func TestGetApiRegionListFromRemote(t *testing.T) {
         }
         break
     }
-    apiDef, err := GetApiRegionList(services[0], serviceApi, operations.IsMultiple)
+    apiDef, err := GetApiRegionList("HWCloudCliTest", serviceApi, operations.IsMultiple)
     assert.NotNil(t, apiDef)
     assert.Nil(t, err)
 
-    helpCmd := []string{hCloud, services[0], serviceApi, paramHelp}
+    helpCmd := []string{hCloud, "HWCloudCliTest", serviceApi, paramHelp}
     processServiceCommand(helpCmd)
 }
 
 func TestHasDuplicateReservedParam(t *testing.T) {
-    param := []string{}
+    var param []string
     err := hasDuplicateReservedParam(param)
     assert.Nil(t, err)
     param2 := append(param, "--aa=bb", "--aa=bb")
@@ -285,12 +263,12 @@ func TestHasDuplicateReservedParam(t *testing.T) {
 
 func TestIsReservedParam(t *testing.T) {
     reservedParam, authParam := isReservedParam("aa")
-    assert.True(t, !reservedParam)
-    assert.True(t, !authParam)
+    assert.False(t, reservedParam)
+    assert.False(t, authParam)
     reservedParam, authParam = isReservedParam("username")
     assert.True(t, reservedParam)
     assert.True(t, authParam)
     reservedParam, authParam = isReservedParam("mode")
     assert.True(t, reservedParam)
-    assert.True(t, !authParam)
+    assert.False(t, authParam)
 }

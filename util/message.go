@@ -62,6 +62,7 @@ const (
     MSG_INPUT_VALID_REGION_FAILED                            = "INPUT_VALID_REGION_FAILED"
     MSG_JSONINPUT_USAGE_TIP                                  = "JSONINPUT_USAGE_TIP"
     MSG_META_BODY_PARSE_FAILED_ERROR                         = "META_BODY_PARSE_FAILED_ERROR"
+    MSG_META_BODY_STR_PARSE_FAILED_ERROR                     = "META_BODY_STR_PARSE_FAILED_ERROR"
     MSG_META_CONSTRUCT_ERROR                                 = "ETA_CONSTRUCT_ERROR"
     MSG_META_PARAM_NOT_ARRAY_ERROR                           = "META_PARAM_NOT_ARRAY_ERROR"
     MSG_MODE_USAGE_TIP                                       = "MODE_USAGE_TIP"
@@ -180,6 +181,7 @@ const (
     MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP             = "REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP"
     MSG_GET_API_REGION_LIST_ERROR                            = "GET_API_REGION_LIST_ERROR"
     MSG_THE_LATEST_VERSION_TIP                               = "THE_LATEST_VERSION_TIP"
+    MSG_FIND_HCLOUD_ERROR                                    = "FIND_HCLOUD_ERROR"
 )
 
 func init() {
@@ -386,6 +388,8 @@ func configInit() {
 func metaInit() {
     dict[MSG_META_BODY_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析元数据文件body失败"
     dict[MSG_META_BODY_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse the metadata file body."
+    dict[MSG_META_BODY_STR_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析请求中body体内容失败"
+    dict[MSG_META_BODY_STR_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "parse body str failed."
     dict[MSG_META_PARAM_NOT_ARRAY_ERROR+LANG_CN_SUFFIX] = "body中%s不是数组"
     dict[MSG_META_PARAM_NOT_ARRAY_ERROR+LANG_EN_SUFFIX] = "The %s in the body is not an array."
     dict[MSG_META_CONSTRUCT_ERROR+LANG_CN_SUFFIX] = "构造元数据失败"
@@ -460,6 +464,9 @@ func usageInit() {
 }
 
 func otherInit() {
+
+    dict[MSG_FIND_HCLOUD_ERROR+LANG_CN_SUFFIX] = "找不到hcloud工具"
+    dict[MSG_FIND_HCLOUD_ERROR+LANG_EN_SUFFIX] = "Can't find the hcloud cli tool!"
     dict[MSG_REGION_OR_PROJECT_TIP+LANG_CN_SUFFIX] = "若之前在配置里添加过%s，调用时可以不输入，也可以输入特定的%s；若未在配置中添加过，调用时必须输入"
     dict[MSG_REGION_OR_PROJECT_TIP+LANG_EN_SUFFIX] = "Enter a %s if you have not added it during configuration. Otherwise, you can choose not to define the parameter or to specify a specific %s."
     dict[MSG_OPERATION_INVALID_ERROR+LANG_CN_SUFFIX] = "不支持的operation: %s, 可用operation如下 'Available Operations' 所列."
