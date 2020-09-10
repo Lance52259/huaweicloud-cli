@@ -7,7 +7,9 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "net/http"
+    "os"
     "testing"
+    "time"
 )
 
 func TestCreateReportInfo(t *testing.T) {
@@ -21,6 +23,8 @@ func TestCreateReportInfo(t *testing.T) {
 }
 
 func TestConstructReportInfo(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
     configure := config.CreateConfiguration(config.NullString)
 
     profile := config.Profile{
@@ -33,14 +37,14 @@ func TestConstructReportInfo(t *testing.T) {
 
     config.CurrentProfile = profile
 
-    serviceCmd := []string{hCloud, "ecs", "RegisterServerAutoRecovery/v1", paramHelp, "--region=cn-north-7"}
-    reportInfo := ConstructReportInfo("RegisterServerAutoRecovery/v1", serviceCmd)
+    serviceCmd := []string{hCloud, "HWCloudCliTest", "CreateDCSInstance/v1", paramHelp, "--region=br-iaas-odin1"}
+    reportInfo := ConstructReportInfo("CreateDCSInstance/v1", serviceCmd)
 
     expectReportInfo := ReportInfo{
         ActionType:   view,
-        ProductShort: "ecs",
-        ApiName:      "RegisterServerAutoRecovery",
-        RegionId:     "cn-north-7",
+        ProductShort: "HWCloudCliTest",
+        ApiName:      "CreateDCSInstance",
+        RegionId:     "br-iaas-odin1",
         InfoVersion:  "v1",
     }
     assert.Equal(t, expectReportInfo.ProductShort, reportInfo.ProductShort)
@@ -49,14 +53,14 @@ func TestConstructReportInfo(t *testing.T) {
     assert.Equal(t, expectReportInfo.InfoVersion, reportInfo.InfoVersion)
     assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
 
-    serviceCmd = []string{hCloud, "ecs", "RegisterServerAutoRecovery", "--region=cn-north-7"}
-    reportInfo = ConstructReportInfo("RegisterServerAutoRecovery", serviceCmd)
+    serviceCmd = []string{hCloud, "HWCloudCliTest", "NovaListVersions", "--region=br-iaas-odin1"}
+    reportInfo = ConstructReportInfo("NovaListVersions", serviceCmd)
 
     expectReportInfo = ReportInfo{
         ActionType:   debug,
-        ProductShort: "ecs",
-        ApiName:      "RegisterServerAutoRecovery",
-        RegionId:     "cn-north-7",
+        ProductShort: "HWCloudCliTest",
+        ApiName:      "NovaListVersions",
+        RegionId:     "br-iaas-odin1",
         InfoVersion:  config.NullString,
     }
     assert.Equal(t, expectReportInfo.ProductShort, reportInfo.ProductShort)
@@ -67,10 +71,10 @@ func TestConstructReportInfo(t *testing.T) {
 }
 
 func TestIsNoParam(t *testing.T) {
-    serviceCmd := []string{"hcloud", "ecs", "RegisterServerAutoRecovery/v1"}
+    serviceCmd := []string{"hcloud", "HWCloudCliTest", "CreateDCSInstance/v1"}
     flag := isNoParam(serviceCmd)
     assert.True(t, flag)
-    serviceCmd = append(serviceCmd, "--region=cn-north-7")
+    serviceCmd = append(serviceCmd, "--region=br-iaas-odin1")
     flag = isNoParam(serviceCmd)
     assert.False(t, flag)
 }
@@ -117,7 +121,7 @@ func TestGetResponseJsonBody(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
 
-    url := config.ApiUrl + "?productshort=ecs&name=CreateServers"
+    url := config.ApiUrl + "?productshort=HWCloudCliTest&name=NovaListVersions"
     request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
 
     if err == nil {
@@ -156,7 +160,7 @@ func TestBuildRequest(t *testing.T) {
 func TestSendHelpReportInfo(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-
+    _ = os.Remove(meta.GetRootPath() + meta.ReportMessageFile)
     config.CurrentProfile = config.Profile{}
     paramMap := map[string]string{
         config.AccessKey:    "TESTACCESSKEYIDXXX01",
@@ -175,19 +179,19 @@ func TestSendHelpReportInfo(t *testing.T) {
         if err := config.ModifyConfiguration(paramMap, config.SetOperation); err == nil {
             params := []string{
                 "hcloud",
-                "ecs",
-                "ListServersDetails",
+                "HWCloudCliTest",
+                "NovaListVersions",
                 "--page=2",
                 "--profile=test01",
             }
 
-            SendHelpReportInfo("ListServersDetails", params)
+            SendHelpReportInfo("NovaListVersions", params)
 
             assert.Equal(t, "test01", config.CurrentProfile.ProfileName)
 
             params = []string{
                 "hcloud",
-                "ecs",
+                "HWCloudCliTest",
                 "--help",
             }
             config.CurrentProfile = config.Profile{}
@@ -210,5 +214,50 @@ func TestSendHelpReportInfo(t *testing.T) {
             util.RemovePath(cipherPath, configPath, rootPath)
         }
     }
+}
+
+func TestSaveReport(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+
+    userMap := map[string]string{
+        "userId01": "20200907",
+        "":         "20200907",
+        "userId02": "20200906",
+    }
+    err := saveReport(userMap)
+    assert.Nil(t, err)
+}
+
+func TestGetReportMessage(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+
+    result := getReportMessage()
+    expected := map[string]string{
+        "userId01": "20200907",
+        "":         "20200907",
+        "userId02": "20200906",
+    }
+    assert.Equal(t, expected, result)
+}
+
+func TestIsNeedSendReportInfo(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    result := isNeedSendReportInfo("")
+    assert.True(t, result)
+
+    result = isNeedSendReportInfo("userId03")
+    assert.True(t, result)
+
+    today := time.Now().Format("20060102")
+    userMap := getReportMessage()
+    userMap["userId02"] = today
+    err := saveReport(userMap)
+    assert.Nil(t, err)
+    result = isNeedSendReportInfo("userId02")
+    assert.False(t, result)
+    _ = os.Remove(meta.GetRootPath() + meta.ReportMessageFile)
 
 }

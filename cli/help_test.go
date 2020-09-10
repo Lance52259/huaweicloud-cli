@@ -12,8 +12,8 @@ func TestIsHelp(t *testing.T) {
     meta.SetDefaultPath()
     serviceCmd := []string{
         "hcloud",
-        "ecs",
-        "CreateServers",
+        "HWCloudCliTest",
+        "AddResource",
     }
     isHelp := IsHelp(serviceCmd)
     assert.False(t, isHelp)
@@ -62,15 +62,15 @@ func TestGetUsage(t *testing.T) {
     InnerRequestFlag = true
     serviceCmd := []string{
         "hcloud",
-        "ecs",
-        "ListServersDetails",
+        "HWCloudCliTest",
+        "CreateDCSInstance/v1",
+        "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
+        "--mountain=HuaShan",
+        "--region=br-iaas-odin1",
+        "--marker=dea077a2-2454-4830-96b8-4bcf29bbc04f",
+        "--capacity=1",
         "--access-key=TESTACCESSKEYIDNUM01",
         "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-        "--region=br-iaas-odin1",
-        "--project_id=060576828680d5762f20c0134588f135",
-        "--page=2",
-        "--limit=5",
-        "--profile=aoding",
     }
     _, _ = constructCommand(serviceCmd)
 
@@ -115,17 +115,24 @@ func TestAssociationService(t *testing.T) {
     meta.SetDefaultPath()
     serviceCmd := []string{
         "hcloud",
-        "ecs",
-        "List",
+        "HWCloudCliTest",
+        "Add",
     }
-    AssociationService(serviceCmd, "ecs", "List")
+    AssociationService(serviceCmd, "HWCloudCliTest", "Add")
 
     serviceCmd = []string{
         "hcloud",
-        "ecss",
+        "HWCloudCliTest",
         "help",
     }
-    AssociationService(serviceCmd, "ecss", "help")
+    AssociationService(serviceCmd, "HWCloudCliTest", "help")
+
+    serviceCmd = []string{
+        "hcloud",
+        "HWCloudCliTests",
+        "help",
+    }
+    AssociationService(serviceCmd, "HWCloudCliTests", "help")
     assert.True(t, true)
 }
 
@@ -151,14 +158,14 @@ func TestWriteLocalCache(t *testing.T) {
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
     servicesFromRemote, globalService, err := getServicesFromRemote()
     assert.Nil(t, err)
-    writeLocalCache(fileName, meta.FC_HELP, servicesFromRemote, globalService)
+    writeLocalCache(fileName, meta.ServiceCacheType, servicesFromRemote, globalService)
 
 }
 
 func TestGetServiceOperations(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    service := "ECS"
+    service := "HWCloudCliTest"
     result, _, err := getServiceOperations(service)
     assert.NotNil(t, result)
     assert.Nil(t, err)
@@ -167,11 +174,8 @@ func TestGetServiceOperations(t *testing.T) {
 func TestGetApiDetailFromRemote(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, _, err := getAllService()
-    assert.NotNil(t, services)
-    assert.Nil(t, err)
 
-    operations, _, err := getServiceOperations(services[0])
+    operations, _, err := getServiceOperations("HWCloudCliTest")
     assert.NotNil(t, operations)
     assert.Nil(t, err)
     var serviceApi string
@@ -183,15 +187,15 @@ func TestGetApiDetailFromRemote(t *testing.T) {
         }
         break
     }
-    regionList, err := GetApiRegionList(services[0], serviceApi, operations.IsMultiple)
+    regionList, err := GetApiRegionList("HWCloudCliTest", serviceApi, operations.IsMultiple)
     assert.Nil(t, err)
     region := regionList.RegionList[0]
 
-    apiDef, err := getProductTemplate(services[0], serviceApi, region, operations.IsMultiple)
+    apiDef, err := getProductTemplate("HWCloudCliTest", serviceApi, region, operations.IsMultiple)
     assert.NotNil(t, apiDef)
     assert.Nil(t, err)
 
-    helpCmd := []string{hCloud, services[0], serviceApi, paramHelp}
+    helpCmd := []string{hCloud, "HWCloudCliTest", serviceApi, paramHelp}
     processServiceCommand(helpCmd)
 
 }
@@ -199,10 +203,7 @@ func TestGetApiDetailFromRemote(t *testing.T) {
 func TestGetOperationsFromRemote(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    remoteServices, _, err := getServicesFromRemote()
-    assert.NotNil(t, remoteServices)
-    assert.Nil(t, err)
-    operations, err := getOperationsFromRemote(remoteServices[0])
+    operations, err := getOperationsFromRemote("HWCloudCliTest")
     assert.Nil(t, err)
     assert.True(t, len(operations.ApiList) > 0)
 }
@@ -218,21 +219,13 @@ func TestGetAllService(t *testing.T) {
 func TestGetProductTemplate(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, _, err := getAllService()
-    assert.NotNil(t, services)
+    operations, _, err := getServiceOperations("HWCloudCliTest")
     assert.Nil(t, err)
-    operations, _, err := getServiceOperations(services[0])
-    assert.Nil(t, err)
-    var api string
-    for operation := range operations.ApiList {
-        api = operation
-        break
-    }
-    regionList, err := GetApiRegionList(services[0], api, operations.IsMultiple)
+    regionList, err := GetApiRegionList("HWCloudCliTest", "CreateDCSInstance/v1", operations.IsMultiple)
     assert.Nil(t, err)
     region := regionList.RegionList[0]
 
-    contain, err := getProductTemplate(services[0], api, region, operations.IsMultiple)
+    contain, err := getProductTemplate("HWCloudCliTest", "CreateDCSInstance/v1", region, operations.IsMultiple)
     assert.Nil(t, err)
     assert.NotNil(t, contain)
 }

@@ -53,13 +53,13 @@ func GetLogPath() (logPath string) {
 }
 
 // 获取cli命令文件的绝对路径
-func SetCliAbsPath() () {
+func SetCliAbsPath() error {
     cmd := os.Args[0]
     var err error
     //执行命令时的绝对路径
     CliHome, err = filepath.Abs(filepath.Dir(cmd))
     if err != nil {
-        panic("Get cmd abs path error!")
+        return err
     }
     arr := strings.Split(cmd, string(os.PathSeparator))
     cliName := arr[len(arr)-1]
@@ -70,28 +70,23 @@ func SetCliAbsPath() () {
     CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
     // 在cliHome下 查找文件是否存在
     _, err = os.Stat(CliFileAbsPath)
-    if err == nil {
-        return
-    }
-    if !os.IsNotExist(err) {
-        return
+    if err == nil || !os.IsNotExist(err) {
+        return nil
     }
     CLIDebug(fmt.Sprintf("%s not exist.", CliFileAbsPath))
     // 不存在则需从path中查找 windows不区分大小写，linux为大写PATH
     pathArray := strings.Split(os.Getenv("PATH"), string(os.PathListSeparator))
     for _, path := range pathArray {
         CliHome = path
-        CLIDebug(fmt.Sprintf("Find %s in %s", cliName, path))
         CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
         _, err := os.Stat(CliFileAbsPath)
-        if err == nil {
-            return
+
+        if err == nil || !os.IsNotExist(err) {
+            return nil
         }
-        if !os.IsNotExist(err) {
-            return
-        }
+
     }
-    panic("Can't find the cli home!")
+    return fmt.Errorf("can't find the hcloud cli tool")
 }
 
 func isContainSensitiveWords(key string) bool {

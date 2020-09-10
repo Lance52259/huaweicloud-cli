@@ -538,13 +538,13 @@ func removeContentToTempFile(name, content string) (string, error) {
     backup := name + "_temp.bck"
     rf, err := os.Open(name)
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
     defer rf.Close()
     // 创建一个新的,使用"_temp.bck"为后缀的临时文件
     wf, err := os.Create(backup)
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
     defer wf.Close()
 
@@ -556,7 +556,7 @@ func removeContentToTempFile(name, content string) (string, error) {
             break
         }
         if err != nil {
-            return "", err
+            return config.NullString, err
         }
         if isPrefix {
             prefix = append(prefix, line...)
@@ -569,7 +569,7 @@ func removeContentToTempFile(name, content string) (string, error) {
         }
         _, err = wf.WriteString(str + util.NewlineSeparator)
         if err != nil {
-            panic(util.GetMessage(util.MSG_WRITE_CONTENT_TO_FILE_ERROR, config.Language))
+            return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_WRITE_CONTENT_TO_FILE_ERROR, config.Language))
         }
         prefix = prefix[:0]
     }

@@ -12,7 +12,7 @@ import (
 )
 
 func TestGetServiceName(t *testing.T) {
-    serviceName := "ECS"
+    serviceName := "HWCloudCliTest"
     result := getServiceName(serviceName)
     assert.Equal(t, result, serviceName)
 
@@ -242,19 +242,19 @@ func TestParseServices(t *testing.T) {
     serviceList := make([]interface{}, 2)
     resultMap["products"] = serviceList
 
-    ecsMap := make(map[string]interface{})
-    ecsMap[tagName] = "xxx"
-    ecsMap["productshort"] = "ECS"
-    ecsMap["is_global"] = true
-    serviceList[0] = ecsMap
+    cliTestMap := make(map[string]interface{})
+    cliTestMap[tagName] = "xxx"
+    cliTestMap["productshort"] = "HWCloudCliTest"
+    cliTestMap["is_global"] = false
+    serviceList[0] = cliTestMap
 
     imsMap := make(map[string]interface{})
     imsMap[tagName] = "yyy"
     imsMap["productshort"] = "IMS"
-    imsMap["is_global"] = false
+    imsMap["is_global"] = true
     serviceList[1] = imsMap
 
-    expect := []string{"ECS", "IMS"}
+    expect := []string{"HWCloudCliTest", "IMS"}
     var globalServices []string
     result, globalService := parseServices(resultMap, services, globalServices)
     assert.Equal(t, expect, result)
@@ -574,10 +574,7 @@ func TestParseOperations(t *testing.T) {
     operationList.ApiList = apis
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, _, err := getAllService()
-    assert.NotNil(t, services)
-    assert.Nil(t, err)
-    url := config.ApiListUrl + "?productshort=" + getServiceName(services[0]) + "&is_cli_used=true&offset=0&limit=100"
+    url := config.ApiListUrl + "?productshort=" + getServiceName("HWCloudCliTest") + "&is_cli_used=true&offset=0&limit=100"
     request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
     assert.Nil(t, err)
     response, err := sendRequest(request)
