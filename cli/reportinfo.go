@@ -314,14 +314,17 @@ func isNeedSendReportInfo(userId string) bool {
         }
     }
     userMessage[userId] = today
-    _ = saveReport(userMessage)
+    err := saveReport(userMessage)
+    if err != nil {
+        return true
+    }
     return true
 }
 
 func saveReport(userMessage map[string]string) (err error) {
     reportBytes, err := json.MarshalIndent(userMessage, config.NullString, "\t")
     if err != nil {
-        return err
+        return
     }
     path := meta.GetRootPath() + meta.ReportMessageFile
     return ioutil.WriteFile(path, reportBytes, 0600)
@@ -335,6 +338,9 @@ func getReportMessage() map[string]string {
         return userMessage
     }
 
-    _ = json.Unmarshal([]byte(string(b)), &userMessage)
+    err = json.Unmarshal([]byte(string(b)), &userMessage)
+    if err != nil {
+        return userMessage
+    }
     return userMessage
 }
