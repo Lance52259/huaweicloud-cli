@@ -262,7 +262,7 @@ func getResponseJsonBody(response *http.Response) map[string]interface{} {
     if isSuccess(response.StatusCode) {
         err := util.ConvertStrToMap(bodyStr, &bodyMap)
         if err != nil {
-            util.CLIDebug(util.GetMessage(util.MSG_OUTPUT_UNKNOW_ERROR, config.Language))
+            util.CLIDebug(fmt.Sprintf("cli.ConvertStrToMap Read response failed:%v", err))
         }
     } else {
         util.CLIDebug(fmt.Sprintf("cli.getResponseJsonBody response StatusCode failed:%v", bodyStr))
@@ -301,8 +301,8 @@ func SendHelpReportInfo(operation string, commandStr []string) {
     debugTemp := util.DebugMode
     util.DebugMode = false
     reportInfo := ConstructReportInfo(operation, commandStr)
-    util.DebugMode = debugTemp
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
+    util.DebugMode = debugTemp
 }
 
 func isNeedSendReportInfo(userId string) bool {
@@ -314,10 +314,7 @@ func isNeedSendReportInfo(userId string) bool {
         }
     }
     userMessage[userId] = today
-    err := saveReport(userMessage)
-    if err != nil {
-        return true
-    }
+    _ = saveReport(userMessage)
     return true
 }
 
@@ -327,11 +324,7 @@ func saveReport(userMessage map[string]string) (err error) {
         return err
     }
     path := meta.GetRootPath() + meta.ReportMessageFile
-    err = ioutil.WriteFile(path, reportBytes, 0600)
-    if err != nil {
-        return err
-    }
-    return nil
+    return ioutil.WriteFile(path, reportBytes, 0600)
 }
 
 func getReportMessage() map[string]string {
@@ -342,9 +335,6 @@ func getReportMessage() map[string]string {
         return userMessage
     }
 
-    err = json.Unmarshal([]byte(string(b)), &userMessage)
-    if err != nil {
-        return userMessage
-    }
+    _ = json.Unmarshal([]byte(string(b)), &userMessage)
     return userMessage
 }

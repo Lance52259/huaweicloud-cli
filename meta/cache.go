@@ -162,7 +162,7 @@ func (fc *FileCache) IsExpired() bool {
             return false
         }
     } else {
-        util.CLIDebug(util.GetMessage1(util.MSG_CACHE_UNKNOW_TYPE_ERROR, Language, string(fc.FcType)))
+        util.CLIDebug(fmt.Sprintf("Unknown cache type: %s,", string(fc.FcType)))
     }
     return true
 }

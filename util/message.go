@@ -62,6 +62,7 @@ const (
     MSG_INPUT_VALID_REGION_FAILED                            = "INPUT_VALID_REGION_FAILED"
     MSG_JSONINPUT_USAGE_TIP                                  = "JSONINPUT_USAGE_TIP"
     MSG_META_BODY_PARSE_FAILED_ERROR                         = "META_BODY_PARSE_FAILED_ERROR"
+    MSG_META_BODY_STR_PARSE_FAILED_ERROR                     = "META_BODY_STR_PARSE_FAILED_ERROR"
     MSG_META_CONSTRUCT_ERROR                                 = "ETA_CONSTRUCT_ERROR"
     MSG_META_PARAM_NOT_ARRAY_ERROR                           = "META_PARAM_NOT_ARRAY_ERROR"
     MSG_MODE_USAGE_TIP                                       = "MODE_USAGE_TIP"
@@ -387,6 +388,8 @@ func configInit() {
 func metaInit() {
     dict[MSG_META_BODY_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析元数据文件body失败"
     dict[MSG_META_BODY_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse the metadata file body."
+    dict[MSG_META_BODY_STR_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析请求中body体内容失败"
+    dict[MSG_META_BODY_STR_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "parse body str failed."
     dict[MSG_META_PARAM_NOT_ARRAY_ERROR+LANG_CN_SUFFIX] = "body中%s不是数组"
     dict[MSG_META_PARAM_NOT_ARRAY_ERROR+LANG_EN_SUFFIX] = "The %s in the body is not an array."
     dict[MSG_META_CONSTRUCT_ERROR+LANG_CN_SUFFIX] = "构造元数据失败"

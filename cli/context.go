@@ -418,7 +418,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 
     cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.BodyMap[paramPositionBody])
     if err != nil {
-        return fmt.Errorf("parse body str failed")
+        return fmt.Errorf(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR, config.Language))
     }
 
     if util.IsDebug() {
@@ -603,7 +603,7 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
         apiVersion = strings.ReplaceAll(split[1], config.Colon, atSign)
     }
 
-    suffix := getTemplateSuffix("regionlist", apiVersion)
+    suffix := getTemplateSuffix(meta.RegionListFile, apiVersion)
     fileName := meta.GetServicePath(service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + ".json"
     fileCache, err := meta.GetTemplateCache(fileName, meta.RegionCacheType)
     if err == nil && !fileCache.IsExpired() {

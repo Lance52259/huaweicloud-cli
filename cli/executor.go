@@ -1838,9 +1838,8 @@ func processServiceCommand(serviceCmd []string) {
     debugTemp := util.DebugMode
     util.DebugMode = false
     reportInfo := ConstructReportInfo(command.operation, serviceCmd)
-    util.DebugMode = debugTemp
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
-
+    util.DebugMode = debugTemp
     command.execute(cliContext)
 }
 
