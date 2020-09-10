@@ -147,14 +147,11 @@ func ClearMeta() {
 }
 
 func SetMetaExpireTime() {
-
-    if EnvType == "beta" {
-        HelpInfoListExpireTime = 60 // 60 seconds
-        TemplateExpireTime = 60
-        RegionListExpireTime = 60
-    } else {
-        HelpInfoListExpireTime = math.MaxInt64 // never
-        TemplateExpireTime = math.MaxInt64
-        RegionListExpireTime = math.MaxInt64
+    for key := range cliDataExpireTime {
+        if EnvType == "beta" {
+            cliDataExpireTime[key] = 60 // 60 seconds
+        } else {
+            cliDataExpireTime[key] = math.MaxInt64 // never
+        }
     }
 }

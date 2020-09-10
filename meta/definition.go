@@ -13,7 +13,7 @@ type CLIRequest struct {
     AuthMode         AuthMode
     Headers          []string
     ContentType      string                 // 内容格式 默认application/json
-    Bodymap          map[string]interface{} // body体的json map 格式
+    BodyMap          map[string]interface{} // body体的json map 格式
 }
 
 //wait 字段成员
@@ -55,7 +55,7 @@ type ApiDefinition struct {
 }
 
 // service cache
-type ItemList struct {
+type ServiceList struct {
     Description  string              `json:"description"`
     UpdateTime   int64               `json:"updateTime"`
     IsMultiple   bool                `json:"isMultiple,omitempty"`
@@ -80,19 +80,20 @@ type ApiRegionList struct {
 }
 
 var (
-    RootPath                     = ""
-    MetadataPath                 = ""
-    TemplatePath                 = ""
-    CustomPath                   = ""
-    MetaDataName                 = "metaRepo"
-    TemplateMeta                 = "template"
-    CustomMeta                   = "custom"
-    RegionList                   = "region_list"
-    EnvType                      = "beta"
-    HelpInfoListExpireTime int64 = 0
-    TemplateExpireTime     int64 = 0
-    RegionListExpireTime   int64 = 0
-    Language                     = "cn"
+    RootPath                      = ""
+    MetadataPath                  = ""
+    TemplatePath                  = ""
+    CustomPath                    = ""
+    MetaDataName                  = "metaRepo"
+    TemplateMeta                  = "template"
+    CustomMeta                    = "custom"
+    RegionList                    = "region_list"
+    EnvType                       = "beta"
+    HelpInfoListExpireTime  int64 = 0
+    TemplateExpireTime      int64 = 0
+    RegionListExpireTime    int64 = 0
+    OperationListExpireTime int64 = 0
+    Language                      = "cn"
 )
 
 // hcloud meta --clear
@@ -108,14 +109,14 @@ var MetaOptionDesc = []string{
 }
 
 const (
-    GlobalRegion    = "cn-north-1" /* support global endpoint */
-    MetaCommandArgc = 3
-    MetaCommandDesc = "clear local meta cache"
-    ServiceListFile = "services.json"
-    ApiListFile     = "apis.json"
-    EndpointFile    = "endpoint.json"
-    RegionListFile  = "regionlist"
-    MaxRegionNum    = 50 /* max region num  is 11 now */
+    GlobalRegion      = "cn-north-1" /* support global endpoint */
+    MetaCommandDesc   = "clear local meta cache"
+    ServiceListFile   = "services.json"
+    ReportMessageFile = "report.json"
+    ApiListFile       = "apis.json"
+    EndpointFile      = "endpoint.json"
+    RegionListFile    = "regionlist"
+    MaxRegionNum      = 50 /* max region num  is 11 now */
 )
 
 type AuthMode string
@@ -125,4 +126,20 @@ const (
     XAuthToken    AuthMode = "token"
     ObAkSk        AuthMode = "OBS_AKSK"
     SecurityToken AuthMode = "SecurityToken"
+)
+
+var (
+    cliDataType = map[CacheType]CliData{
+        ServiceCacheType:   &ServiceList{},
+        OperationCacheType: &OperationList{},
+        ParamCacheType:     &ApiDefinition{},
+        RegionCacheType:    &ApiRegionList{},
+    }
+
+    cliDataExpireTime = map[CacheType]int64{
+        ServiceCacheType:   HelpInfoListExpireTime,
+        OperationCacheType: OperationListExpireTime,
+        ParamCacheType:     TemplateExpireTime,
+        RegionCacheType:    RegionListExpireTime,
+    }
 )

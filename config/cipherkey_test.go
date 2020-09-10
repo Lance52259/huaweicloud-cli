@@ -150,3 +150,26 @@ func TestCreateRootFile(t *testing.T) {
     }
 
 }
+func TestUpdateCipher(t *testing.T) {
+    meta.SetDefaultPath()
+    var cipher CipherKey
+    cipherFile := meta.GetRootPath() + cipherFile
+    cipherRoot := meta.GetRootPath() + cipherRoot
+    if IsPathExist(cipherFile, cipherRoot) {
+        util.RemovePath(cipherFile, cipherRoot)
+    }
+
+    cipher, err := LoadCipherKey()
+    if err == nil {
+        cipher.CreateTime = 159
+        _ = saveCipherKey(cipher)
+        assert.Nil(t, err)
+        UpdateCipher()
+        assert.True(t, true)
+    }
+
+    if IsPathExist(cipherFile, cipherRoot) {
+        util.RemovePath(cipherFile, cipherRoot)
+    }
+
+}

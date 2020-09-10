@@ -11,8 +11,8 @@ func TestCommand(t *testing.T) {
     meta.SetDefaultPath()
     serviceCmd := []string{
         "hcloud",
-        "ecs",
-        "CreateServers",
+        "HWCloudCliTest",
+        "AddResource",
         "--region=br-iaas-odin1",
         "--help",
     }
@@ -23,8 +23,8 @@ func TestCommand(t *testing.T) {
 
     serviceCmd = []string{
         "hcloud",
-        "ecs",
-        "CreateServers",
+        "HWCloudCliTest",
+        "AddResource",
         "--region=br-iaas-odin1",
         "--help",
     }
@@ -35,8 +35,8 @@ func TestCommand(t *testing.T) {
 
     serviceCmd = []string{
         "hcloud",
-        "ecs",
-        "NovaListAvailabilityZones",
+        "HWCloudCliTest",
+        "AddResource",
         "--access-key=TESTACCESSKEYIDNUM01",
         "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
         "--region=br-iaas-odin1",
@@ -66,10 +66,7 @@ func TestPrintServiceInfo(t *testing.T) {
 func TestPrintServiceOperations(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, _, err := getAllService()
-    assert.NotNil(t, services)
-    assert.Nil(t, err)
-    err = printServiceOperations(services[0])
+    err := printServiceOperations("HWCloudCliTest")
     assert.Nil(t, err)
 }
 

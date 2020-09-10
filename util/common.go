@@ -270,7 +270,7 @@ func ReadFileWithLock(filename string) ([]byte, error) {
 
     err = GetFileLock(fd)
     if err != nil {
-        panic(err)
+        return nil, err
     }
     defer func() {
         if err := ReleaseFileLock(fd); err != nil {
@@ -280,6 +280,7 @@ func ReadFileWithLock(filename string) ([]byte, error) {
 
     fileByte, err := ioutil.ReadAll(fd)
     if err != nil {
+
         return nil, fmt.Errorf("read file failed")
     }
 
@@ -296,7 +297,7 @@ func WriteFileWithLock(filename string, data []byte) error {
 
     err = GetFileLock(fd)
     if err != nil {
-        panic(err)
+        return err
     }
     defer func() {
         if err := ReleaseFileLock(fd); err != nil {

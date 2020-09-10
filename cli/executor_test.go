@@ -146,10 +146,10 @@ func TestCheckServiceCommand(t *testing.T) {
     assert.False(t, flag)
     assert.False(t, isMultiple)
 
-    serviceCmd = []string{"hcloud", "ecs", "CreateServers"}
+    serviceCmd = []string{"hcloud", "HWCloudCliTest", "AddResource"}
     flag, isMultiple = checkServiceAndOperation(serviceCmd)
     assert.True(t, flag)
-    assert.False(t, isMultiple)
+    assert.True(t, isMultiple)
 
     serviceCmd = []string{"hcloud", "ecs", "--output=json"}
     flag, isMultiple = checkServiceAndOperation(serviceCmd)
@@ -158,27 +158,26 @@ func TestCheckServiceCommand(t *testing.T) {
 }
 
 func TestConstructCommand(t *testing.T) {
-
+    InnerRequestFlag = true
     meta.SetDefaultPath()
     serviceCmd := []string{
         "hcloud",
-        "ecs",
-        "CreateServers",
-        "--availability_zone=br-iaas-odin1a",
-        "--flavor-ref=c3.small.1",
-        "--image-ref=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
-        "--name=hcloudTest6",
-        "--vpc-id=e142a9da-c2db-4cba-9a15-ab425748c2ff",
-        "--nics.1.subnet-id=423ef46d-6eac-4cfa-9c78-cea28204a108",
-        "--root_volume.volumetype=SATA",
+        "HWCloudCliTest",
+        "CreateAmberServers",
         "--region=br-iaas-odin1",
+        "--project_id=2b31ed520xxxxxxebedb6e57xxxxxxxx",
+        "--identity.methods.1=password",
+        "--identity.amber_array_info.async_invoke_request.test01=test01value",
+        "--identity.amber_array_info.nics.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
+        "--access-key=TESTACCESSKEYIDNUM01",
+        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
     command, err := constructCommand(serviceCmd)
     assert.Nil(t, err)
-    assert.Equal(t, "ecs", command.service)
-    assert.Equal(t, "CreateServers", command.operation)
-    assert.Equal(t, "ecs"+string(os.PathSeparator)+"CreateServers.yaml", command.defFile)
+    assert.Equal(t, "HWCloudCliTest", command.service)
+    assert.Equal(t, "CreateAmberServers", command.operation)
+    assert.Equal(t, "HWCloudCliTest"+string(os.PathSeparator)+"CreateAmberServers.yaml", command.defFile)
     assert.Equal(t, service, command.commandType)
     assert.False(t, command.isHelp)
 }
@@ -188,9 +187,9 @@ func TestCheckRequiredParam(t *testing.T) {
     meta.SetDefaultPath()
     serviceCmd := []string{
         "hcloud",
-        "ecs",
-        "NovaShowVersion",
-        "--api_version=v2",
+        "HWCloudCliTest",
+        "ListVpcs",
+        "--X-Access-Token=v2",
         "--region=br-iaas-odin1",
     }
 
@@ -202,17 +201,17 @@ func TestCheckRequiredParam(t *testing.T) {
 
     serviceCmd = []string{
         "hcloud",
-        "ecs",
-        "CreateServers",
-        "--project_id=123",
-        "--server.availability_zone=br-iaas-odin1a",
-        "--server.flavorRef=c3.small.1",
-        "--server.imageRef=8e52e33d-1f2f-4d65-XXXX-c42cc420edc1",
-        "--server.name=hcloudTest6",
-        "--server.nics.s1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
-        "--server.vpcid=e142a9da-c2db-4cba-9a15-ab425748c2ff",
-        "--server.root_volume.volumetype=SATA",
+        "HWCloudCliTest",
+        "CreateCloudServers",
         "--region=br-iaas-odin1",
+        "--server.availability_zone=test01",
+        "--server.vpcid=0dae26c9-9a70-4392-93f3-87d531156666",
+        "--server.nics.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
+        "--server.root_volume.volumetype=SAS",
+        "--server.flavorRef=test02",
+        "--server.imageRef=test03",
+        "--access-key=TESTACCESSKEYIDNUM01",
+        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
     command, err = constructCommand(serviceCmd)
@@ -220,7 +219,7 @@ func TestCheckRequiredParam(t *testing.T) {
     inputParams = getCommandParams(serviceCmd)
     err = checkRequiredParam(&command, inputParams)
     if err != nil {
-        assert.Equal(t, "缺少必填参数: server.nics.[N].subnet_id", err.Error())
+        assert.Equal(t, "缺少必填参数: server.name", err.Error())
     }
 }
 
@@ -292,209 +291,141 @@ func TestCheckAndSetParamValue(t *testing.T) {
 
 func TestBuildBody(t *testing.T) {
     SetInnerRequestFlag()
-    serviceCmd := []string{
-        "--debug",
-    }
-    util.SetCLIWorkMode(serviceCmd)
     templateStr := `{
-    "server": {
-        "adminPass": "",
-        "availability_zone": "",
-        "count": "",
-        "data_volumes": [
-            {
-                "cluster_id": "",
-                "cluster_type": "",
-                "data_image_id": "",
-                "extendparam": {
-                    "resourceSpecCode": "",
-                    "resourceType": "",
-                    "snapshotId": ""
+    "paths": {
+        "": {
+            "": {
+                "parameters": [
+                    {
+                        "ip_address": "",
+                        "ipv6_bandwidth": "",
+                        "ipv6_enable": "",
+                        "subnet_id": ""
+                    }
+                ],
+                "responses": {
+                    "": {
+                        "ip_address": "",
+                        "ipv6_bandwidth": "",
+                        "ipv6_enable": "",
+                        "subnet_id": ""
+                    }
                 },
-                "hw:passthrough": "",
-                "metadata": {
-                    "__system__cmkid": "",
-                    "__system__encrypted": ""
-                },
-                "multiattach": "",
-                "shareable": "",
-                "size": "",
-                "volumetype": ""
+                "schemes": [
+                    ""
+                ],
+                "security": [
+                    {
+                        "": [
+                            ""
+                        ]
+                    }
+                ],
+                "x_apigateway_access_control": [
+                    ""
+                ]
             }
-        ],
-        "description": "",
-        "extendparam": {
-            "chargingMode": "",
-            "enterprise_project_id": "",
-            "isAutoPay": "",
-            "isAutoRenew": "",
-            "marketType": "",
-            "periodNum": "",
-            "periodType": "",
-            "regionID": "",
-            "spotPrice": "",
-            "support_auto_recovery": ""
-        },
-        "flavorRef": "",
-        "imageRef": "",
-        "isAutoRename": "",
-        "key_name": "",
-        "metadata": {
-            "": ""
-        },
-        "name": "",
-        "nics": [
-            {
-                "ip_address": "",
-                "ipv6_bandwidth": "",
-                "ipv6_enable": "",
-                "subnet_id": ""
-            }
-        ],
-        "os:scheduler_hints": {
-            "group": ""
-        },
-        "publicip": {
-            "eip": {
-                "bandwidth": {
-                    "chargemode": "",
-                    "id": "",
-                    "sharetype": "",
-                    "size": ""
-                },
-                "extendparam": {
-                    "chargingMode": ""
-                },
-                "iptype": ""
-            },
-            "id": ""
-        },
-        "root_volume": {
-            "extendparam": {
-                "resourceSpecCode": "",
-                "resourceType": "",
-                "snapshotId": ""
-            },
-            "hw:passthrough": "",
-            "size": "",
-            "volumetype": ""
-        },
-        "security_groups": [
-            {
-                "id": ""
-            }
-        ],
-        "server_tags": [
-            {
-                "key": "",
-                "value": ""
-            }
-        ],
-        "tags": [
-            ""
-        ],
-        "user_data": "",
-        "vpcid": ""
+        }
     }
-}`
+    }`
 
     targetBody := `{
     "body": {
-        "server": {
-            "availability_zone": "br-iaas-odin1a",
-            "data_volumes": [
-                {
-                    "cluster_id": "1",
-                    "extendparam": {
-                        "resourceSpecCode": "002"
+        "paths": {
+            "aaaPaths1": {
+                "bbbPaths2": {
+                    "parameters": [
+                        {
+                            "ip_address": "192.168.0.128",
+                            "ipv6_bandwidth": "f4cef064-c176-xxxx-xxxx-f51c79506666",
+                            "ipv6_enable": true,
+                            "subnet_id": "157ee789-03ea-45b1-a698-76c92660dd83"
+                        },
+                        {
+                            "ip_address": "192.168.0.111",
+                            "ipv6_bandwidth": "f4cef064-c176-xxxx-xxxx-f51c79507777",
+                            "ipv6_enable": false,
+                            "subnet_id": "157ee789-03ea-45b1-a698-76c92660dd83"
+                        }
+                    ],
+                    "responses": {
+                        "qqqResponses1": {
+                            "ip_address": "192.168.0.128",
+                            "ipv6_bandwidth": "f4cef064-c176-xxxx-xxxx-f51c79506666",
+                            "ipv6_enable": true,
+                            "subnet_id": "157ee789-03ea-45b1-a698-76c92660dd83"
+                        },
+                        "qqqResponses2": {
+                            "ip_address": "192.168.0.128",
+                            "ipv6_bandwidth": "f4cef064-c176-xxxx-xxxx-f51c79506666",
+                            "ipv6_enable": false,
+                            "subnet_id": "157ee789-03ea-45b1-a698-76c92660dd83"
+                        }
                     },
-                    "size": 120,
-                    "volumetype": "SSD"
-                },
-                {
-                    "extendparam": {
-                        "resourceSpecCode": "003"
-                    },
-                    "size": 150,
-                    "volumetype": "SSD"
+                    "schemes": [
+                        "dddSchemes1",
+                        "dddSchemes2"
+                    ],
+                    "security": [
+                        {
+                            "fffSecurity11": [
+                                "eee",
+                                "rrr"
+                            ],
+                            "iiiSecurity13": [
+                                "ooo"
+                            ],
+                            "ttttSecurity12": [
+                                "yyyy",
+                                "uuu"
+                            ]
+                        },
+                        {
+                            "pppSecurity21": [
+                                "lll"
+                            ]
+                        }
+                    ],
+                    "x_apigateway_access_control": [
+                        "x-apigateway-access-control1",
+                        "x-apigateway-access-control2"
+                    ]
                 }
-            ],
-            "flavorRef": "c3.small.123",
-            "imageRef": "48e05eef-5029-44cc-a20b-4858eaeb3c8a",
-            "metadata": {
-                "testkey1": "testvalue1",
-                "testkey2": "testvalue2"
-            },
-            "name": "test",
-            "nics": [
-                {
-                    "subnet_id": "423ef46d-6eac-4cfa-9c78-cea28204a108"
-                },
-                {
-                    "subnet_id": "192.168.0.1"
-                }
-            ],
-            "publicip": {
-                "eip": {
-                    "bandwidth": {
-                        "id": "10",
-                        "sharetype": "PER"
-                    }
-                },
-                "id": "008"
-            },
-            "root_volume": {
-                "extendparam": {
-                    "resourceSpecCode": "001"
-                },
-                "volumetype": "SSD"
-            },
-            "security_groups": [
-                {
-                    "id": "12"
-                },
-                {
-                    "id": "34"
-                }
-            ],
-            "tags": [
-                "test",
-                "dev"
-            ],
-            "vpcid": "e142a9da-c2db-4cba-9a15-ab425748c2ff"
+            }
         }
     }
-}`
+    }`
 
     params := []string{
         "hcloud",
-        "ecs",
-        "CreateServers",
-        "--server.availability_zone=br-iaas-odin1a",
-        "--server.flavorRef=c3.small.123",
-        "--server.imageRef=48e05eef-5029-44cc-a20b-4858eaeb3c8a",
-        "--server.name=test",
-        "--server.vpcid=e142a9da-c2db-4cba-9a15-ab425748c2ff",
-        "--server.nics.1.subnet_id=423ef46d-6eac-4cfa-9c78-cea28204a108",
-        "--server.security_groups.1.id=12",
-        "--server.security_groups.2.id=34",
-        "--server.nics.2.subnet_id=192.168.0.1",
-        "--server.root_volume.extendparam.resourceSpecCode=001",
-        "--server.root_volume.volumetype=SSD",
-        "--server.data_volumes.1.size=120",
-        "--server.data_volumes.1.cluster_id=1",
-        "--server.data_volumes.1.volumetype=SSD",
-        "--server.data_volumes.1.extendparam.resourceSpecCode=002",
-        "--server.data_volumes.2.size=150",
-        "--server.data_volumes.2.volumetype=SSD",
-        "--server.data_volumes.2.extendparam.resourceSpecCode=003",
-        "--server.publicip.id=008",
-        "--server.publicip.eip.bandwidth.id=10",
-        "--server.publicip.eip.bandwidth.sharetype=PER",
-        "--server.tags.1=test",
-        "--server.tags.2=dev",
-        "--server.metadata.testkey1=testvalue1",
-        "--server.metadata.testkey2=testvalue2",
+        "HWCloudCliTest",
+        "ImportApiIntoApiGroup",
+        "--paths.aaaPaths1.bbbPaths2.parameters.1.ip_address=192.168.0.128",
+        "--paths.aaaPaths1.bbbPaths2.parameters.1.ipv6_bandwidth=f4cef064-c176-xxxx-xxxx-f51c79506666",
+        "--paths.aaaPaths1.bbbPaths2.parameters.1.ipv6_enable=true",
+        "--paths.aaaPaths1.bbbPaths2.parameters.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
+        "--paths.aaaPaths1.bbbPaths2.parameters.2.ip_address=192.168.0.111",
+        "--paths.aaaPaths1.bbbPaths2.parameters.2.ipv6_bandwidth=f4cef064-c176-xxxx-xxxx-f51c79507777",
+        "--paths.aaaPaths1.bbbPaths2.parameters.2.ipv6_enable=false",
+        "--paths.aaaPaths1.bbbPaths2.parameters.2.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
+        "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ip_address=192.168.0.128",
+        "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ipv6_bandwidth=f4cef064-c176-xxxx-xxxx-f51c79506666",
+        "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ipv6_enable=true",
+        "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
+        "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses2.ip_address=192.168.0.128",
+        "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses2.ipv6_bandwidth=f4cef064-c176-xxxx-xxxx-f51c79506666",
+        "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses2.ipv6_enable=false",
+        "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses2.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
+        "--paths.aaaPaths1.bbbPaths2.schemes.1=dddSchemes1",
+        "--paths.aaaPaths1.bbbPaths2.schemes.2=dddSchemes2",
+        "--paths.aaaPaths1.bbbPaths2.security.1.fffSecurity11.1=eee",
+        "--paths.aaaPaths1.bbbPaths2.security.1.fffSecurity11.2=rrr",
+        "--paths.aaaPaths1.bbbPaths2.security.1.ttttSecurity12.1=yyyy",
+        "--paths.aaaPaths1.bbbPaths2.security.1.ttttSecurity12.2=uuu",
+        "--paths.aaaPaths1.bbbPaths2.security.1.iiiSecurity13.1=ooo",
+        "--paths.aaaPaths1.bbbPaths2.security.2.pppSecurity21.1=lll",
+        "--paths.aaaPaths1.bbbPaths2.x_apigateway_access_control.1=x-apigateway-access-control1",
+        "--paths.aaaPaths1.bbbPaths2.x_apigateway_access_control.2=x-apigateway-access-control2",
     }
 
     _, err := constructCommand(append(params, "--region=br-iaas-odin1"))
@@ -820,26 +751,26 @@ func TestIsServiceValid(t *testing.T) {
 func TestIsOperationValid(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    result, isMultiple, stardardOperation := isOperationValid("ECS", "CreateServers")
-    assert.Equal(t, "CreateServers", strings.Split(stardardOperation, "/")[0])
+    result, isMultiple, stardardOperation := isOperationValid("HWCloudCliTest", "CreateDCSInstance")
+    assert.Equal(t, "CreateDCSInstance", strings.Split(stardardOperation, "/")[0])
     assert.True(t, result)
-    assert.False(t, isMultiple)
-    result, isMultiple, stardardOperation = isOperationValid("ECS", "createservers")
-    assert.Equal(t, "CreateServers", strings.Split(stardardOperation, "/")[0])
+    assert.True(t, isMultiple)
+    result, isMultiple, stardardOperation = isOperationValid("HWCloudCliTest", "CreatedCSInstance")
+    assert.Equal(t, "CreateDCSInstance", strings.Split(stardardOperation, "/")[0])
     assert.True(t, result)
-    assert.False(t, isMultiple)
-    result, isMultiple, stardardOperation = isOperationValid("ECS", "crEateServers")
-    assert.Equal(t, "CreateServers", strings.Split(stardardOperation, "/")[0])
+    assert.True(t, isMultiple)
+    result, isMultiple, stardardOperation = isOperationValid("HWCloudCliTest", "crEAtedCSInstance")
+    assert.Equal(t, "CreateDCSInstance", strings.Split(stardardOperation, "/")[0])
     assert.True(t, result)
-    assert.False(t, isMultiple)
-    result, isMultiple, stardardOperation = isOperationValid("ECS", "CREATESERVERS")
-    assert.Equal(t, "CreateServers", strings.Split(stardardOperation, "/")[0])
+    assert.True(t, isMultiple)
+    result, isMultiple, stardardOperation = isOperationValid("HWCloudCliTest", "CREATEDCSINSTANCE")
+    assert.Equal(t, "CreateDCSInstance", strings.Split(stardardOperation, "/")[0])
     assert.True(t, result)
-    assert.False(t, isMultiple)
-    result, isMultiple, stardardOperation = isOperationValid("ECS", "CreateServer")
-    assert.Equal(t, "CreateServer", strings.Split(stardardOperation, "/")[0])
+    assert.True(t, isMultiple)
+    result, isMultiple, stardardOperation = isOperationValid("HWCloudCliTest", "CreateDCSInstanceTEST")
+    assert.Equal(t, "CreateDCSInstanceTEST", strings.Split(stardardOperation, "/")[0])
     assert.False(t, result)
-    assert.False(t, isMultiple)
+    assert.True(t, isMultiple)
 }
 
 func TestGetRegionForYaml(t *testing.T) {
@@ -865,9 +796,12 @@ func TestGetRegionForYaml(t *testing.T) {
 
 func TestCheckRegion(t *testing.T) {
     var command Command
-    command.service = "ecs"
+    command.service = "HWCloudCliTest"
     err := checkRegion(command, "br-iaas-odin1")
     assert.Nil(t, err)
+    command.service = "HWCloudCliTest123"
+    err = checkRegion(command, "br-iaas-odin1")
+    assert.NotNil(t, err)
 }
 
 func TestSetApiDefinitionOutputWhenTable(t *testing.T) {
@@ -935,10 +869,7 @@ func TestIsContainParamIgnoreCase(t *testing.T) {
 func TestApiContainParamIgnoreCase(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, _, err := getAllService()
-    assert.NotNil(t, services)
-    assert.Nil(t, err)
-    operations, _, err := getServiceOperations(services[0])
+    operations, _, err := getServiceOperations("HWCloudCliTest")
     assert.Nil(t, err)
     var api string
     for operation := range operations.ApiList {
