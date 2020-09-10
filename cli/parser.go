@@ -1278,7 +1278,7 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
                 }
             }
         }
-        fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_ENUM_ERROR, config.Language, paramStruct.ParamName, "["+strings.Join(enumList, "; ")+"]"))
+        util.Errorln(util.GetMessage2(util.MSG_PARAM_INVALID_ENUM_ERROR, config.Language, paramStruct.ParamName, "["+strings.Join(enumList, "; ")+"]"))
         return false
     }
     // 校验正则表达式
@@ -1286,7 +1286,7 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
     if paramStruct.Pattern != config.NullString && !isSpeicalRegexp {
         regexpStr, err := regexp.Compile(paramStruct.Pattern)
         if err != nil || !regexpStr.MatchString(paramValue) {
-            fmt.Println(util.GetMessage3(util.MSG_PARAM_INVALID_PATTERN_ERROR, config.Language, paramStruct.ParamName, paramValue, paramStruct.Pattern))
+            util.Errorln(util.GetMessage3(util.MSG_PARAM_INVALID_PATTERN_ERROR, config.Language, paramStruct.ParamName, paramValue, paramStruct.Pattern))
             return false
         }
         return true
@@ -1297,7 +1297,7 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
     }
     valueLen := len(paramValue)
     if float64(valueLen) < paramStruct.MinLength || float64(valueLen) > paramStruct.MaxLength {
-        fmt.Println(util.GetMessage3(util.MSG_PARAM_INVALID_LENGTH_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.MinLength), fmt.Sprintf("%v", paramStruct.MaxLength)))
+        util.Errorln(util.GetMessage3(util.MSG_PARAM_INVALID_LENGTH_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.MinLength), fmt.Sprintf("%v", paramStruct.MaxLength)))
         return false
     }
     return true
@@ -1307,7 +1307,7 @@ func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (bool,
 
     value, err := strconv.Atoi(paramValue)
     if err != nil || value < 0 {
-        fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_INTEGER_ERROR, config.Language, paramStruct.ParamName, paramValue))
+        util.Errorln(util.GetMessage2(util.MSG_PARAM_INVALID_INTEGER_ERROR, config.Language, paramStruct.ParamName, paramValue))
         return false, 0
     }
 
@@ -1316,7 +1316,7 @@ func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (bool,
     }
 
     if float64(value) < paramStruct.Minimum || float64(value) > paramStruct.Maximum {
-        fmt.Println(util.GetMessage4(util.MSG_PARAM_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, paramValue, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
+        util.Errorln(util.GetMessage4(util.MSG_PARAM_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, paramValue, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
         return false, 0
     }
 
@@ -1327,7 +1327,7 @@ func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, f
 
     value, err := strconv.ParseFloat(paramValue, floatCount)
     if err != nil || value < 0 {
-        fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_FLOAT_ERROR, config.Language, paramStruct.ParamName, paramValue))
+        util.Errorln(util.GetMessage2(util.MSG_PARAM_INVALID_FLOAT_ERROR, config.Language, paramStruct.ParamName, paramValue))
         return false, 0
     }
 
@@ -1336,7 +1336,7 @@ func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, f
     }
 
     if value < paramStruct.Minimum || value > paramStruct.Maximum {
-        fmt.Println(util.GetMessage4(util.MSG_PARAM_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, paramValue, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
+        util.Errorln(util.GetMessage4(util.MSG_PARAM_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, paramValue, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
         return false, 0
     }
 
@@ -1351,7 +1351,7 @@ func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}) b
 
     itemLen := len(paramValue)
     if float64(itemLen) > paramStruct.MaxItems {
-        fmt.Println(util.GetMessage3(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.MinItems), fmt.Sprintf("%v", paramStruct.MaxItems)))
+        util.Errorln(util.GetMessage3(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.MinItems), fmt.Sprintf("%v", paramStruct.MaxItems)))
         return false
     }
 
@@ -1367,7 +1367,7 @@ func doOutput(result string, response *http.Response, cliContext *Context) {
     if cliContext.command.HandleAfterRequest != nil {
         err := cliContext.command.HandleAfterRequest(result, response, cliContext)
         if err != nil {
-            fmt.Println(err)
+            util.Errorln(err)
             return
         }
     } else {

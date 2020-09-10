@@ -33,7 +33,7 @@ func initCli() error {
 func main() {
     err := initCli()
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return
     }
 
@@ -46,7 +46,7 @@ func main() {
 
     err = config.SetLanguage()
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return
     }
     meta.Language = config.Language

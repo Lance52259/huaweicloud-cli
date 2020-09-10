@@ -56,7 +56,7 @@ func GetLogPath() (logPath string) {
 func SetCliAbsPath() error {
     cmd := os.Args[0]
     var err error
-    //执行命令时的绝对路径
+    // 执行命令时的绝对路径
     CliHome, err = filepath.Abs(filepath.Dir(cmd))
     if err != nil {
         return err
@@ -130,10 +130,10 @@ func RecordCommand(commandStr []string, result string) (err error) {
     fileInfo, err := os.Stat(historyPath)
     if err == nil {
         if fileInfo.Size() >= LogFileSize {
-            fmt.Println("[ERROR] log file is full")
+            Errorln(GetMessage(MSG_HISTORY_FILE_IS_FULL_ERROR, Language))
             str += time.Now().Format("2006-01-02 15:04:05.000") + " [ERROR] log file is full\n"
         } else if fileInfo.Size() >= LogFileSize*80/100 {
-            fmt.Println("[WARNING] the size of log file is over than 80% of the Max size[100M] size")
+            Warnln(GetMessage(MSG_HISTORY_FILE_ALMOST_FULL_ERROR, Language))
             str += time.Now().Format("2006-01-02 15:04:05.000") + " [WARNING] the size of log file is over than 80% of the Max size[100M]\n"
         }
     }

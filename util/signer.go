@@ -52,7 +52,7 @@ func HmacSha1(key, value []byte) []byte {
     mac := hmac.New(sha1.New, key)
     _, err := mac.Write(value)
     if err != nil {
-        fmt.Println(err)
+        Errorln(err)
     }
     return mac.Sum(nil)
 }
@@ -228,7 +228,7 @@ func Base64Encode(input []byte) string {
 func Base64Decode(input string) []byte {
     output, err := base64.StdEncoding.DecodeString(input)
     if err != nil {
-        fmt.Println(err)
+        Errorln(err)
     }
 
     return output

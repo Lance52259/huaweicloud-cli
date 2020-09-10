@@ -7,13 +7,16 @@ import (
 )
 
 func TestGetCredentialAKSK(t *testing.T) {
-    url := "https://hwcloudclitest.br-iaas-odin1.huaweicloud.com:8443/HWCloudCliTest"
+    url := "https://hwcloudclitest.br-iaas-odin1.xxxxxxxx.com:8443/HWCloudCliTest"
     request, err := http.NewRequest("GET", url, nil)
-    if err != nil {
+    if err == nil {
         err = GetCredentialAKSK(request, "test", "")
         assert.NotNil(t, err)
         err = GetCredentialAKSK(request, "", "test")
         assert.NotNil(t, err)
+        err = GetCredentialAKSK(request, "test", "test")
+        assert.Nil(t, err)
+        assert.Equal(t, 2, len(request.Header))
     }
 }
 
@@ -26,19 +29,17 @@ func TestHmacSha1(t *testing.T) {
 }
 
 func TestGetBucketName(t *testing.T) {
-    host := "https://bucket.obs.cn-north-1.myhuaweicloud.com/object.txt"
+    host := "https://bucket.obs.cn-north-1.xxxxxx.com/object.txt"
     result := getBucketName(host)
-    expected := "bucket"
-    assert.Equal(t, expected, result)
+    assert.Equal(t, "bucket", result)
 
-    host = "https://obs.cn-north-1.myhuaweicloud.com/object.txt"
+    host = "https://obs.cn-north-1.xxxxxx.com/object.txt"
     result = getBucketName(host)
-    expected = ""
-    assert.Equal(t, expected, result)
+    assert.Equal(t, "", result)
 
     host = "https:"
     result = getBucketName(host)
-    assert.Equal(t, expected, result)
+    assert.Equal(t, "", result)
 }
 
 func TestGetCanonicalizeResource(t *testing.T) {

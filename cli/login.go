@@ -145,7 +145,7 @@ func getUserAuthParam(input []string, ctx *Context) error {
     paramSlice = append(paramSlice, str)
     paramSlice, err = replaceParam(input, paramSlice)
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return nil
     }
 
@@ -232,7 +232,7 @@ func processUserAuth(ctx *Context) (string, error) {
 
     bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
     if err != nil {
-        return config.NullString, err
+        return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
     }
     body, err := formatRequestData(bodyStr)
     if err != nil {

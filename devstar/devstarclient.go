@@ -1,18 +1,18 @@
 package devstar
 
 import (
-	"bufio"
-	"bytes"
-	"crypto/tls"
-	"encoding/json"
-	"fmt"
-	"hwcloudcli/config"
-	"io"
-	"io/ioutil"
-	"net/http"
-	"net/url"
-	"os"
-	"time"
+    "bufio"
+    "bytes"
+    "crypto/tls"
+    "encoding/json"
+    "hwcloudcli/config"
+    "hwcloudcli/util"
+    "io"
+    "io/ioutil"
+    "net/http"
+    "net/url"
+    "os"
+    "time"
 )
 
 
@@ -28,30 +28,30 @@ func initHttpClient() *http.Client {
 }
 
 func listTemplate(key string) *Templates {
-	keyword := url.QueryEscape(key)
-	url := config.DevStarUrl + "/v1/templates?keyword=" + keyword + "&limit=20&offset=0"
-	get := GetBytes(url)
-	msgs := new(Templates)
-	err := json.Unmarshal(get, msgs)
-	if err != nil {
-		fmt.Println("Can't decode json message", err)
-	}
-	if len(msgs.Templates) == 0 {
-		fmt.Println("Template Not found")
-		os.Exit(-1)
-	}
-	return msgs
+    keyword := url.QueryEscape(key)
+    url := config.DevStarUrl + "/v1/templates?keyword=" + keyword + "&limit=20&offset=0"
+    get := GetBytes(url)
+    msgs := new(Templates)
+    err := json.Unmarshal(get, msgs)
+    if err != nil {
+        util.Errorln("Can't decode json message", err)
+    }
+    if len(msgs.Templates) == 0 {
+        util.Errorln("Template Not found")
+        os.Exit(-1)
+    }
+    return msgs
 }
 
 func detialTemplate(id string) *Template {
-	url := config.TemplateUrl + "/v1/templates/" + id
-	get := GetBytes(url)
-	msgs := new(Template)
-	err := json.Unmarshal(get, msgs)
-	if err != nil {
-		fmt.Println("Can't decode json message", err)
-	}
-	return msgs
+    url := config.TemplateUrl + "/v1/templates/" + id
+    get := GetBytes(url)
+    msgs := new(Template)
+    err := json.Unmarshal(get, msgs)
+    if err != nil {
+        util.Errorln("Can't decode json message", err)
+    }
+    return msgs
 }
 
 func runJob(param JobParam) string {
@@ -140,36 +140,36 @@ func getInputByScanner() string {
 }
 
 func getJobStatus(job_id string) string {
-	url := config.TemplateUrl + "/v2/jobs/" + job_id
-	get := GetBytes(url)
-	msgs := new(Job)
-	err := json.Unmarshal(get, msgs)
-	if err != nil {
-		fmt.Println("Can't decode json message", err)
-	}
-	return msgs.Job_result
+    url := config.TemplateUrl + "/v2/jobs/" + job_id
+    get := GetBytes(url)
+    msgs := new(Job)
+    err := json.Unmarshal(get, msgs)
+    if err != nil {
+        util.Errorln("Can't decode json message", err)
+    }
+    return msgs.Job_result
 }
 
 func downloadApp(job_id string) bool {
-	url := config.TemplateUrl + "/v1/template-products/zip/download?job_id=" + job_id
-	code := GetBytes(url)
-	dir, err := os.Getwd()
-	if err != nil {
-		panic(err)
-	}
-	dstFile, err := os.Create(dir + "\\app.zip")
-	if err != nil {
-		fmt.Println(err.Error())
-		return false
-	}
-	defer dstFile.Close()
-	fmt.Println("success")
-	fmt.Println("File has been downloaded to: " + dir + "\\app.zip")
-	written, err := io.Copy(dstFile, bytes.NewReader(code))
-	if written != 0 && err == nil {
-		return true
-	}
-	return false
+    url := config.TemplateUrl + "/v1/template-products/zip/download?job_id=" + job_id
+    code := GetBytes(url)
+    dir, err := os.Getwd()
+    if err != nil {
+        panic(err)
+    }
+    dstFile, err := os.Create(dir + "\\app.zip")
+    if err != nil {
+        util.Errorln(err.Error())
+        return false
+    }
+    defer dstFile.Close()
+    util.Infoln("success")
+    util.Infoln("File has been downloaded to: " + dir + "\\app.zip")
+    written, err := io.Copy(dstFile, bytes.NewReader(code))
+    if written != 0 && err == nil {
+        return true
+    }
+    return false
 }
 
 

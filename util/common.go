@@ -52,7 +52,7 @@ func ConvertStrToMap(str string, v interface{}) error {
     var strData = []byte(str)
     err := json.Unmarshal(strData, v)
     if err != nil {
-        fmt.Println(err)
+        Errorln(err)
     }
 
     return err
@@ -65,8 +65,7 @@ func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
 
     jsonStr, err := json.Marshal(srcMap)
     if err != nil {
-        fmt.Println("json marshal failed,err:", err)
-        return "", err
+        return "", fmt.Errorf(GetMessage1(MSG_JSON_MARSHAL_ERROR, Language, err.Error()))
     }
 
     return string(jsonStr), nil
@@ -176,7 +175,7 @@ func PrintPrettyJson(input string) {
     var prettyJson bytes.Buffer
     err := json.Indent(&prettyJson, []byte(replaceUnicode), "", "  ")
     if err != nil {
-        fmt.Println("JSON parse error: ", err)
+        Errorln(GetMessage1(MSG_JSON_PARSE_FAIL_PRINT_ERROR, Language, err.Error()))
         return
     }
 
@@ -270,18 +269,18 @@ func ReadFileWithLock(filename string) ([]byte, error) {
 
     err = GetFileLock(fd)
     if err != nil {
-        return nil, err
+        return nil, fmt.Errorf(GetMessage1(MSG_CACHE_READ_FAILED_ERROR, Language, err.Error()))
     }
     defer func() {
         if err := ReleaseFileLock(fd); err != nil {
-            fmt.Println("release file lock failed,err is ", err)
+            CLIDebug(GetMessage1(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, Language, err.Error()))
         }
     }()
 
     fileByte, err := ioutil.ReadAll(fd)
     if err != nil {
 
-        return nil, fmt.Errorf("read file failed")
+        return nil, fmt.Errorf(GetMessage(MSG_READ_FILE_FAILED, Language))
     }
 
     return fileByte, nil
@@ -297,17 +296,17 @@ func WriteFileWithLock(filename string, data []byte) error {
 
     err = GetFileLock(fd)
     if err != nil {
-        return err
+        return fmt.Errorf(GetMessage1(MSG_CACHE_WRITE_FAILED_ERROR, Language, err.Error()))
     }
     defer func() {
         if err := ReleaseFileLock(fd); err != nil {
-            fmt.Println("release file lock failed,err is ", err)
+            CLIDebug(GetMessage1(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, Language, err.Error()))
         }
     }()
 
     n, err := fd.Write(data)
     if err == nil && n < len(data) {
-        err = fmt.Errorf("write failed")
+        err = fmt.Errorf(GetMessage(MSG_WRITE_CONTENT_TO_FILE_ERROR, Language))
     }
 
     return err

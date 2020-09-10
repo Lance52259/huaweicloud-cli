@@ -66,7 +66,7 @@ func (wCtx *WaitContext) doWait() {
 
         response, err := restInvoke(&wCtx.WaitRequest)
         if err != nil {
-            fmt.Println(err)
+            util.Errorln(err)
             break
         }
 
@@ -83,7 +83,7 @@ func (wCtx *WaitContext) doWait() {
         var bodyMap = make(map[string]interface{})
         err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
         if err != nil {
-            fmt.Println(err)
+            util.Errorln(err)
             break
         }
 
@@ -96,13 +96,12 @@ func (wCtx *WaitContext) doWait() {
 
         err = response.Body.Close()
         if err != nil {
-            fmt.Println(err)
+            util.Errorln(err)
         }
     }
 
     if leftLoopCount > 0 {
-        fmt.Println("wait command complete timeout")
+        util.Errorln(util.GetMessage(util.MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR, config.Language))
     }
-
-    fmt.Println("please check the command status by job id")
+    util.Errorln(util.GetMessage(util.MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR, config.Language))
 }

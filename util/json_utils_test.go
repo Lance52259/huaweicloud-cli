@@ -116,3 +116,76 @@ func TestGetObject(t *testing.T) {
     result = GetObject(resultMap, "components.xxx.HookCreate", ".")
     assert.Nil(t, result)
 }
+
+func TestByteToObject(t *testing.T) {
+    var buff []byte
+    _, err := ByteToObject(buff)
+    assert.NotNil(t, err)
+    jsonStr := `{
+    "ip_address": "",
+    "aaa": "",
+    "bbb": "",
+    "ccc": ""
+}`
+    _, err = ByteToObject([]byte(jsonStr))
+    assert.Nil(t, err)
+}
+
+func TestGetSliceValue(t *testing.T) {
+    paramMap := []map[string]string{
+        {"testA1": "aaa1", "testA2": "aaa2",},
+        {"testB1": "bbb1", "testB2": "bbb2",},
+        {"testC1": "ccc1", "testC2": "ccc2",},
+    }
+    value, err := getSliceValue(paramMap, "testA1")
+    assert.Nil(t, err)
+    testValue, ok := value.([]interface{})
+    if ok {
+        assert.Equal(t, "aaa1", testValue[0])
+    }
+}
+
+func TestGetByKey(t *testing.T) {
+    paramMapA := map[string]string{
+        "testA1": "aaa1",
+        "testA2": "aaa2",
+    }
+    paramMapB := map[string]string{
+        "testB1": "bbb1",
+        "testB2": "bbb2",
+    }
+    value, err := getByKey(paramMapA, "testA1")
+    assert.Nil(t, err)
+    assert.Equal(t, "aaa1", value)
+
+    paramSlice := []map[string]string{paramMapA, paramMapB}
+    value, err = getByKey(paramSlice, "testA1")
+    assert.Nil(t, err)
+    testValue, ok := value.([]interface{})
+    if ok {
+        assert.Equal(t, "aaa1", testValue[0])
+    }
+}
+
+func TestGetByIdx(t *testing.T) {
+    paramMap := []map[string]string{
+        {"testA1": "aaa1", "testA2": "aaa2",},
+        {"testB1": "bbb1", "testB2": "bbb2",},
+        {"testC1": "ccc1", "testC2": "ccc2",},
+    }
+    value, err := getByIdx("paramMap", 1, "")
+    assert.NotNil(t, err)
+    assert.Nil(t, value)
+    value, err = getByIdx(paramMap, 1, "testB1")
+    assert.Nil(t, err)
+    testValue, ok := value.(map[string]string)
+    if ok {
+        assert.Equal(t, "bbb1", testValue["testB1"])
+    }
+    value, err = getByIdx(paramMap, 0, "testA1")
+    assert.Nil(t, err)
+    testValue, ok = value.(map[string]string)
+    if ok {
+        assert.Equal(t, "aaa1", testValue["testA1"])
+    }
+}

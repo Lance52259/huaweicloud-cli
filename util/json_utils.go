@@ -91,12 +91,12 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
         // for array
         start := strings.IndexByte(current, '[')
         if start == -1 {
-            fmt.Println(GetMessage1(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR, Language, current[0:start]))
+            Errorln(GetMessage1(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR, Language, current[0:start]))
             return nil
         }
         idx, err := strconv.Atoi(current[start+1 : len(current)-1])
         if err != nil {
-            fmt.Println(GetMessage1(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR, Language, current[start+1:len(current)-1]))
+            Errorln(GetMessage1(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR, Language, current[start+1:len(current)-1]))
             return nil
         }
 
@@ -107,7 +107,7 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
 
         result, err = getByIdx(subj, idx, current[0:start])
         if err != nil {
-            fmt.Println(err.Error())
+            Errorln(err.Error())
             return nil
         }
 
@@ -115,7 +115,7 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
         var err error
         result, err = getByKey(json, current)
         if err != nil {
-            fmt.Println(GetMessage1(MSG_OUTPUT_ROWS_PARAM_ERROR, Language, current))
+            Errorln(GetMessage1(MSG_OUTPUT_ROWS_PARAM_ERROR, Language, current))
             return nil
         }
     }

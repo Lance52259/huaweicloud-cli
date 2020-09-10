@@ -82,14 +82,14 @@ func decompressZipFile(zipFileName string) error {
     fileMode := getFileMode(util.CliFileAbsPath)
     reader, err := zip.OpenReader(zipFileName)
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return err
     }
 
     defer func() {
         err := reader.Close()
         if err != nil {
-            fmt.Println(err)
+            util.Errorln(err)
         }
     }()
 
@@ -144,7 +144,7 @@ func decompressTargzFile(fileName string) error {
     }
     defer func() {
         if err := srcFile.Close(); err != nil {
-            fmt.Println(err)
+            util.Errorln(err)
         }
     }()
 
@@ -154,7 +154,7 @@ func decompressTargzFile(fileName string) error {
     }
     defer func() {
         if err := gr.Close(); err != nil {
-            fmt.Println(err)
+            util.Errorln(err)
         }
     }()
 
@@ -169,13 +169,13 @@ func decompressTargzFile(fileName string) error {
 func sendUpdateRequest(url string, contentType string) ([]byte, error) {
     response, err := restInvokeApi(url, getMethod, contentType)
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return nil, err
     }
 
     body, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return nil, err
     }
 
@@ -243,7 +243,7 @@ func upgrade(cmd string) (err error) {
     url := config.DepositoryUrl + "latest/" + fileName
     body, err := sendUpdateRequest(url, contentType)
     if err != nil {
-        fmt.Println(err.Error())
+        util.Errorln(err.Error())
         return
     }
 
@@ -294,7 +294,7 @@ func checkUpgradeParam(singleCmd []string) error {
     }
 
     if len(singleCmd) != 2 {
-        fmt.Println(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, singleCmd[2]))
+        util.Errorln(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, singleCmd[2]))
         config.SingleCmdHelpWithoutParam(operation, description)
         return fmt.Errorf("param error")
     }
@@ -304,10 +304,10 @@ func checkUpgradeParam(singleCmd []string) error {
 
 func upgradeStatement() error {
     var inputStr string
-    fmt.Println(util.GetMessage(util.MSG_UPDATE_STATEMENT, config.Language))
+    util.Warnln(util.GetMessage(util.MSG_UPDATE_STATEMENT, config.Language))
     _, err := fmt.Scanln(&inputStr)
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return err
     }
 
@@ -338,18 +338,18 @@ func checkUpgrade(singleCmd []string) {
     // 校验版本，最新版本时返回“当前版本已是最新版本”，否则更新
     isLatest, version := isLatestVersion()
     if isLatest {
-        fmt.Println(util.GetMessage1(util.MSG_THE_LATEST_VERSION_TIP, config.Language, version))
+        util.Warnln(util.GetMessage1(util.MSG_THE_LATEST_VERSION_TIP, config.Language, version))
         return
     }
 
     err = upgrade(singleCmd[0])
     if err != nil {
         _ = util.RecordCommand(singleCmd, config.Failed)
-        fmt.Println(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR, config.Language), err.Error())
+        util.Errorln(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR, config.Language), err.Error())
         return
     }
     _ = util.RecordCommand(singleCmd, config.Success)
-    fmt.Println(util.GetMessage(util.MSG_UPDATE_SUCCESS, config.Language))
+    util.Infoln(util.GetMessage(util.MSG_UPDATE_SUCCESS, config.Language))
 }
 
 func isLatestVersion() (bool, string) {
@@ -362,7 +362,7 @@ func isLatestVersion() (bool, string) {
     }
     body, err := sendUpdateRequest(url, contentType)
     if nil != err {
-        fmt.Println(err)
+        util.Errorln(err)
         return false, config.NullString
     }
     version := strings.ReplaceAll(string(body), util.NewlineSeparator, config.NullString)

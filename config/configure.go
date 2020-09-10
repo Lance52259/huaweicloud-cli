@@ -276,7 +276,7 @@ func modeAndKeyCheck(paramMap map[string]string) error {
 func NormalInit(paramMap map[string]string, cipherKey CipherKey) {
     configuration, err := LoadConfiguration(cipherKey)
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return
     }
     profile, isProfileExist := configuration.getProfile(configuration.CurrentProfile)
@@ -286,25 +286,25 @@ func NormalInit(paramMap map[string]string, cipherKey CipherKey) {
         profile.ProfileName = configuration.CurrentProfile
     }
     if err := setProfileValue(paramMap, &profile, isProfileExist, InitOperation); err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return
     }
 
     configuration.modifyProfile(profile)
     err = saveConfiguration(configuration)
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return
     }
     _ = util.RecordCommand(os.Args, Success)
 
     starStr := strings.Repeat(asterisk, 56)
     fmt.Println()
-    fmt.Println(starStr)
-    fmt.Println(strings.Repeat(asterisk, 5) + strings.Repeat(OneSpaceStr, 46) + strings.Repeat(asterisk, 5))
-    fmt.Println(util.GetMessage(util.MSG_CONFIG_INIT_SUCCESS, Language))
-    fmt.Println(strings.Repeat(asterisk, 5) + strings.Repeat(OneSpaceStr, 46) + strings.Repeat(asterisk, 5))
-    fmt.Println(starStr)
+    util.Infoln(starStr)
+    util.Infoln(strings.Repeat(asterisk, 5) + strings.Repeat(OneSpaceStr, 46) + strings.Repeat(asterisk, 5))
+    util.Infoln(util.GetMessage(util.MSG_CONFIG_INIT_SUCCESS, Language))
+    util.Infoln(strings.Repeat(asterisk, 5) + strings.Repeat(OneSpaceStr, 46) + strings.Repeat(asterisk, 5))
+    util.Infoln(starStr)
 }
 
 func GetConfiguration() (Configuration, error) {
@@ -431,24 +431,24 @@ func InteractiveInitConfig(params map[string]string) {
     if isPathExist {
         if !IsMutual {
             if CheckCloudShell() {
-                fmt.Println(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE_CLOUDSHELL, Language))
+                util.Warnln(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE_CLOUDSHELL, Language))
             } else {
-                fmt.Println(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE, Language))
+                util.Warnln(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE, Language))
             }
             reader := bufio.NewReader(os.Stdin)
             input, _, err := reader.ReadLine()
             flag := string(input)
             if err != nil {
-                fmt.Println(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
+                util.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
                 return
             }
             if strings.EqualFold(flag, No) {
-                fmt.Println(util.GetMessage(util.MSG_CANCELED_INITIALIZE, Language))
+                util.Warnln(util.GetMessage(util.MSG_CANCELED_INITIALIZE, Language))
                 return
             } else if strings.EqualFold(flag, Yes) {
                 util.RemovePath(cipherPath, configPath, rootPath)
             } else {
-                fmt.Println(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
+                util.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
                 return
             }
         } else {
@@ -462,13 +462,13 @@ func InteractiveInitConfig(params map[string]string) {
     paramMap := make(map[string]string, length)
     for index := 0; index < length; index++ {
         if err := getInitParam(paramMap, key[index]); err != nil {
-            fmt.Println(err.Error())
+            util.Errorln(err.Error())
             return
         }
     }
     cipherKey, err := LoadCipherKey()
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return
     }
 
@@ -552,7 +552,7 @@ func checkOldAksk(paramMap map[string]string, profile *Profile) error {
 
     var accessKey string
     var secretKey string
-    fmt.Printf("Old Access Key: ")
+    util.Warn.Printf("Old Access Key: ")
     reader := bufio.NewReader(os.Stdin)
     input, _, err := reader.ReadLine()
     if err != nil {
@@ -564,7 +564,7 @@ func checkOldAksk(paramMap map[string]string, profile *Profile) error {
         return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_AKSK_VERIFY_FAILED_ERROR, Language, AccessKey))
     }
 
-    fmt.Printf("Old Secret Key: ")
+    util.Warn.Printf("Old Secret Key: ")
     input, _, err = reader.ReadLine()
     secretKey = string(input)
     if err != nil {
@@ -746,7 +746,7 @@ func ModifyConfiguration(paramMap map[string]string, operation string) error {
     configuration.CurrentProfile = profile.ProfileName
     err = saveConfiguration(configuration)
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return err
     }
 
@@ -756,7 +756,7 @@ func ModifyConfiguration(paramMap map[string]string, operation string) error {
 func SetConfigure(paramMap map[string]string) {
     err := Set(paramMap)
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         OperationHelp(SetOperation)
     }
 }
@@ -770,24 +770,24 @@ func Set(paramMap map[string]string) error {
     // 检查是否为cloud shell 环境
     if CheckCloudShell() && paramMap[ProfileField] == DefaultProfile {
         if !IsMutual {
-            fmt.Println(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL, Language))
+            util.Warnln(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL, Language))
             reader := bufio.NewReader(os.Stdin)
             input, _, err := reader.ReadLine()
             flag := string(input)
             if err != nil {
-                fmt.Println(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
+                util.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
                 return nil
             }
             if strings.EqualFold(flag, No) {
-                fmt.Println(util.GetMessage(util.MSG_CANCELED_SET, Language))
+                util.Warnln(util.GetMessage(util.MSG_CANCELED_SET, Language))
             } else if strings.EqualFold(flag, Yes) {
                 if err := ModifyConfiguration(paramMap, SetOperation); err != nil {
                     return err
                 }
                 _ = util.RecordCommand(os.Args, Success)
-                fmt.Println(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
+                util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
             } else {
-                fmt.Println(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
+                util.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
             }
             return nil
         } else {
@@ -799,7 +799,7 @@ func Set(paramMap map[string]string) error {
         return err
     }
     _ = util.RecordCommand(os.Args, Success)
-    fmt.Println(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
+    util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
     return nil
 }
 
@@ -814,32 +814,32 @@ func CheckCloudShell() (flag bool) {
 func Show(paramMap map[string]string) {
     configuration, err := GetConfiguration()
     if err != nil {
-        fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
+        util.Errorln(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
         return
     }
 
     profileName := paramMap[ProfileField]
 
     if profileName == NullString {
-        fmt.Println(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, ProfileField))
+        util.Errorln(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, ProfileField))
         return
     }
 
     profile, ok := configuration.getProfile(profileName)
     if !ok {
-        fmt.Println(util.GetMessage1(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, profileName))
+        util.Errorln(util.GetMessage1(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, profileName))
         return
     }
 
     jsonStr, err := json.Marshal(profile)
     if err != nil {
-        fmt.Println(util.GetMessage1(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, profileName))
+        util.Errorln(util.GetMessage1(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, profileName))
         return
     }
     var str bytes.Buffer
     err = json.Indent(&str, jsonStr, NullString, "    ")
     if err != nil {
-        fmt.Println(util.GetMessage(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language))
+        util.Errorln(util.GetMessage(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language))
         return
     }
     body := str.String()
@@ -870,18 +870,18 @@ func getJsonByte(config Configuration) ([]byte, error) {
 func List(paramMap map[string]string) {
     configuration, err := GetConfiguration()
     if err != nil {
-        fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
+        util.Errorln(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
         return
     }
     configuration.Crypter = NullString
     jsonStr, err := getJsonByte(configuration)
     if err != nil {
-        fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
+        util.Errorln(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
     }
     var str bytes.Buffer
     err = json.Indent(&str, jsonStr, SpaceStr, "    ")
     if err != nil {
-        fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
+        util.Errorln(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
         return
     }
     body := str.String()
@@ -947,18 +947,18 @@ func configTableOutPut(paramMap map[string]string, body string) {
 func Delete(paramMap map[string]string) {
     configuration, err := GetConfiguration()
     if err != nil {
-        fmt.Println(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
+        util.Errorln(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
         return
     }
 
     if paramMap[ProfileField] == NullString {
-        fmt.Println(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, ProfileField))
+        util.Errorln(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, ProfileField))
         return
     }
 
     // 若该profile不存在，直接返回，并且输出提示信息，该profile不存在
     if configuration.getProfileIndex(paramMap[ProfileField]) == -1 {
-        fmt.Println(util.GetMessage1(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, paramMap[ProfileField]))
+        util.Errorln(util.GetMessage1(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, paramMap[ProfileField]))
         return
     }
 
@@ -971,12 +971,12 @@ func Delete(paramMap map[string]string) {
         err = saveConfiguration(configuration)
         if err != nil {
             util.CLIDebug(fmt.Sprintf("delete configure failed:%v", err))
-            fmt.Println(util.GetMessage1(util.MSG_CONFIG_PROFILE_DELETE_ERROR, Language, paramMap[ProfileField]))
+            util.Errorln(util.GetMessage1(util.MSG_CONFIG_PROFILE_DELETE_ERROR, Language, paramMap[ProfileField]))
             return
         }
     }
     _ = util.RecordCommand(os.Args, Success)
-    fmt.Println(util.GetMessage1(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, Language, paramMap[ProfileField]))
+    util.Infoln(util.GetMessage1(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, Language, paramMap[ProfileField]))
 }
 
 func getConfigureParamUsage(param string) (usage string) {
@@ -1016,11 +1016,11 @@ func configureSetHelp() {
     fmt.Println(SpaceStr + "hcloud configure set --profile=profileName --param1=value1 ...")
     fmt.Println()
 
-    fourSpace := SpaceStr + SpaceStr
     fmt.Println(Params)
     param := configureSetParam
     for index := 0; index < len(param); index++ {
-        fmt.Println(SpaceStr + ParamPrefix + param[index] + util.NewlineSeparator + fourSpace + "optional" + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
+        fmt.Println(fmt.Sprintf("  --%s\n    optional    string    %s", param[index], getConfigureParamUsage(param[index])))
+
     }
 }
 
@@ -1105,7 +1105,7 @@ func ConfigureHelp(command string) {
     fmt.Println()
     fmt.Println("Available Operations:")
     for i := 0; i < len(cmd); i++ {
-        fmt.Println(SpaceStr + cmd[i])
+        util.Noteln(SpaceStr + cmd[i])
     }
 }
 

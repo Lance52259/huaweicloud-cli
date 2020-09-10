@@ -16,6 +16,7 @@ func TestAesEncrypt(t *testing.T) {
     assert.Equal(t, plainText, string(decryptData))
     fmt.Println(decryptData)
 }
+
 func TestGenerateCryptKey(t *testing.T) {
     cryptKey1 := GenerateCryptKey()
     cryptKey2 := GenerateCryptKey()
@@ -23,4 +24,29 @@ func TestGenerateCryptKey(t *testing.T) {
     assert.Equal(t, 32, len(cryptKey2))
     assert.NotEqual(t, cryptKey1, cryptKey2)
     assert.NotNil(t, GenerateCryptKey())
+}
+
+func TestCreateCryptKey(t *testing.T) {
+    root := [4]string{
+        "test1",
+        "test2",
+        "test3",
+        "test4",
+    }
+    value := CreateCryptKey(root)
+    assert.True(t, len(value) > 0)
+}
+
+func TestXorEncodeStr(t *testing.T) {
+    value := xorEncodeStr("test1","testAtestB")
+    assert.True(t, len(value) > 0)
+    value = xorEncodeStr("","testAtestB")
+    assert.True(t, len(value) == 0)
+}
+
+func TestGenerateRandomData(t *testing.T) {
+    value := GenerateRandomData(1)
+    assert.True(t, len(value) == 1)
+    value = GenerateRandomData(4)
+    assert.True(t, len(value) == 4)
 }
