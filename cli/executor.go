@@ -79,7 +79,7 @@ func checkParamsFormat(params []string) error {
 
     for index := 0; index < len(params); index++ {
         if !checkParamFormat(params[index]) {
-            return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_FORMAT_ERROR, config.Language, params[index]))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, config.Language, params[index]))
         }
     }
 
@@ -267,17 +267,17 @@ func isOperationValid(service string, operation string) (valid, isMultiple bool,
 func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool) {
     service := commandStr[1]
     if isParam(service) {
-        fmt.Println(util.GetMessage1(util.MSG_UNKNOW_COMMAND_ERROR, config.Language, service))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_UNKNOW_COMMAND_ERROR, config.Language, service))
         fmt.Println()
-        fmt.Println(util.GetMessage(util.MSG_SERVICE_HELP_TIP, config.Language))
+        util.Warnln(util.GetMessage(util.MSG_SERVICE_HELP_TIP, config.Language))
         return
     }
 
     valid, standardService := isServiceValid(service)
     if !valid {
-        fmt.Println(util.GetMessage1(util.MSG_SERVICE_INVALID_ERROR, config.Language, service))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, config.Language, service))
         fmt.Println()
-        fmt.Println(util.GetMessage(util.MSG_SERVICE_HELP_TIP, config.Language))
+        util.Warnln(util.GetMessage(util.MSG_SERVICE_HELP_TIP, config.Language))
         return
     }
 
@@ -299,7 +299,7 @@ func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool
     // hcloud service --help
     if isParam(operation) {
         if !isHelpParam(operation) {
-            fmt.Println(util.GetMessage(util.MSG_OPERATION_NO_ERROR, config.Language))
+            util.Errorln(util.GetMessage(util.MSG_OPERATION_NO_ERROR, config.Language))
         }
         helpCmd.help(commandStr)
         return
@@ -324,7 +324,7 @@ func GetFileDirAndName(paramValue string) (string, string, error) {
     if dir == config.Separator {
         filePathTemp, err := os.Getwd()
         if err != nil {
-            fmt.Println(util.GetMessage(util.MSG_GET_CURRENT_FILE_PATH_ERROR, config.Language))
+            util.Errorln(util.GetMessage(util.MSG_GET_CURRENT_FILE_PATH_ERROR, config.Language))
             return dir, fileName, err
         }
         return filePathTemp, fileName, nil
@@ -343,7 +343,7 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
     cliRequest.ContentType = config.ContentType[strings.ToLower(suffix)]
     jsonBytes, err := ioutil.ReadFile(dir + string(os.PathSeparator) + filename)
     if err != nil {
-        fmt.Println(util.GetMessage(util.MSG_READ_OBJECT_FILE_ERROR, config.Language))
+        util.Errorln(util.GetMessage(util.MSG_READ_OBJECT_FILE_ERROR, config.Language))
         return err
     }
     cliRequest.Body = jsonBytes
@@ -367,7 +367,7 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
     if config.IsPathExist(dir + string(os.PathSeparator) + objectName) {
         if !config.IsMutual {
             var inputStr string
-            fmt.Println(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT, config.Language))
+            util.Warnln(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT, config.Language))
             _, err = fmt.Scanln(&inputStr)
             if err != nil {
                 return err
@@ -486,7 +486,7 @@ func checkRegion(command Command, region string) error {
         for _, tempRegion := range regionList.RegionList {
             regionStr = regionStr + "\n" + tempRegion
         }
-        return fmt.Errorf(util.GetMessage2(util.MSG_INPUT_VALID_REGION_FAILED, config.Language, region, regionStr))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Language, region, regionStr))
     }
     return nil
 }
@@ -589,7 +589,7 @@ func isMetaCmdValid(metaCommand []string) bool {
     metaParam := metaCommand[2:]
     for _, param := range metaParam {
         if !isParamTrue(param) {
-            fmt.Println(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, param))
+            fmt.Println(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, param))
             return false
         }
     }
@@ -661,7 +661,7 @@ func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, 
 
 func checkConfigureInput(multiLevelCmd []string) bool {
     if len(multiLevelCmd) < 3 { // hcloud configure
-        fmt.Println(util.GetMessage(util.MSG_OPERATION_NO_ERROR, config.Language))
+        util.Errorln(util.GetMessage(util.MSG_OPERATION_NO_ERROR, config.Language))
         return false
     }
     command := multiLevelCmd[1]
@@ -671,17 +671,17 @@ func checkConfigureInput(multiLevelCmd []string) bool {
     }
     if strings.EqualFold(command, autoCompleteOperate) {
         if !util.IsContainParam(operation, config.CompleteCmd) {
-            fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
+            util.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
             return false
         }
 
         if len(multiLevelCmd) > 3 {
-            fmt.Println(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, multiLevelCmd[3]))
+            util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, multiLevelCmd[3]))
             return false
         }
     }
     if strings.EqualFold(command, configureOperate) && !util.IsContainParam(operation, config.ConfigureCmd) {
-        fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
         return false
     }
 
@@ -703,7 +703,7 @@ func doConfigureCmd(multiLevelCmd []string) {
 
     paramMap, err := getParamMapAndCheck(operation, multiLevelCmd)
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         config.OperationHelp(operation)
         return
     }
@@ -713,7 +713,7 @@ func doConfigureCmd(multiLevelCmd []string) {
             return
         }
     }
-    fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
+    util.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
     config.ConfigureHelp(configureOperate)
 }
 
@@ -724,7 +724,7 @@ func processMultiLevelSystemCommand(multiLevelCmd []string) {
     } else if strings.EqualFold(command, autoCompleteOperate) {
         doAutoCompleteCmd(multiLevelCmd)
     } else {
-        fmt.Println(util.GetMessage1(util.MSG_UNKNOW_COMMAND_ERROR, config.Language, command))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_UNKNOW_COMMAND_ERROR, config.Language, command))
         SystemHelp(true)
     }
 }
@@ -745,7 +745,7 @@ func doAutoCompleteCmd(multiLevelCmd []string) {
     case config.Off:
         closeAutoComplete(multiLevelCmd)
     default:
-        fmt.Println(util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
         config.ConfigureHelp(configureOperate)
     }
 }
@@ -832,7 +832,7 @@ func checkRequiredParam(command *Command, inputParams []string) error {
         }
 
         if isMissRequire {
-            return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, requireParam.Alias))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, requireParam.Alias))
         }
     }
 
@@ -980,7 +980,7 @@ func resumeDigits(srcString string, templateString string) (dstString string) {
         if config.ParamArray == templateKeys[index] {
             Ncounts++
             if len(digits) < Ncounts {
-                fmt.Println(util.GetMessage2(util.MSG_PARAM_MISMATCH_ERROR, config.Language, srcString, templateString))
+                util.Errorln(util.GetMessageWithTwoParam(util.MSG_PARAM_MISMATCH_ERROR, config.Language, srcString, templateString))
                 return config.NullString
             }
             dstString += config.Separator + digits[digitsIdx]
@@ -1014,7 +1014,7 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
     }
 
     if !result || (innerParam.MaxItems != 0 && float64(num) > (innerParam.MaxItems)) {
-        err = fmt.Errorf(util.GetMessage2(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey, paramValue))
+        err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey, paramValue))
         return paramKey, err
     }
 
@@ -1043,21 +1043,21 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
             if ok, _ := isReservedParam(aliasParamKey); ok {
                 if isInBody(aliasParamKey) {
                     // 可能出错，建议jsoninput
-                    err = fmt.Errorf(util.GetMessage1(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, aliasParamKey))
+                    err = fmt.Errorf(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, aliasParamKey))
                     return
                 } else {
                     continue
                 }
             }
             if !checkNotBodyParam(paramValue, innerParam) {
-                err = fmt.Errorf(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
+                err = fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
                 return
             }
             objParam = config.ParamPrefix + paramKey + equalSign + paramValue
             return objParam, ParamPosition(innerParam.Position), nil
         } else if (!strings.Contains(requireAlias, config.ParamObject)) && aliasParamKey == requireAlias {
             if !checkNotBodyParam(paramValue, innerParam) {
-                err = fmt.Errorf(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
+                err = fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
                 return
             }
             tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
@@ -1077,14 +1077,14 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
             return objParam, option, nil
         }
     }
-    err = fmt.Errorf(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
+    err = fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
     return
 }
 
 func isInBody(aliasParamKey string) bool {
     if !config.IsMutual {
         var inputStr string
-        fmt.Println(util.GetMessage1(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, config.Language, aliasParamKey))
+        util.Warnln(util.GetMessageWithOneParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, config.Language, aliasParamKey))
         _, err := fmt.Scanln(&inputStr)
         if err == nil && strings.EqualFold(inputStr, config.Yes) {
             return true
@@ -1161,7 +1161,7 @@ func checkAndSetParamValue(upItem map[string]interface{}, index int, paramKey, p
         setObjectParamValue(paramKey, paramValue, upItem)
         return nil
     }
-    return fmt.Errorf(util.GetMessage2(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, config.Language, paramKey, innerParam.ParamType))
+    return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, config.Language, paramKey, innerParam.ParamType))
 
 }
 
@@ -1176,11 +1176,11 @@ func getKeyFromKeys(keys []string) string {
 func getAndCheckArrayIdx(paraName, key string) (int, error) {
     arrayIdx, err := strconv.Atoi(key)
     if err != nil {
-        return arrayIdx, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_ARRAY_INDEX_INVALID_ERROR, config.Language, paraName))
+        return arrayIdx, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_INVALID_ERROR, config.Language, paraName))
     }
 
     if arrayIdx == 0 {
-        return arrayIdx, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_ARRAY_INDEX_0_ERROR, config.Language, paraName))
+        return arrayIdx, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_0_ERROR, config.Language, paraName))
     }
 
     return arrayIdx, nil
@@ -1195,7 +1195,7 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int) 
     }
     itemSlice, ok := (*item).([]interface{})
     if !ok {
-        return 0, fmt.Errorf(util.GetMessage1(util.MSG_META_PARAM_NOT_ARRAY_ERROR, config.Language, param))
+        return 0, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_META_PARAM_NOT_ARRAY_ERROR, config.Language, param))
     }
     arrayLen := len(itemSlice)
     arrayIdx, err := getAndCheckArrayIdx(param, keys[idx])
@@ -1209,7 +1209,7 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int) 
     } else {
         if (arrayIdx - arrayLen) > 1 {
             // can not skip index
-            return 0, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_ARRAY_NOCONTINUOUS_ERROR, config.Language, param))
+            return 0, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_NOCONTINUOUS_ERROR, config.Language, param))
         }
 
         // build new array
@@ -1249,7 +1249,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
                     newItem := upItem.(map[string]interface{})[config.NullString]
                     item = util.DeepCopyObjItems(newItem)
                     if item == nil {
-                        return fmt.Errorf(util.GetMessage1(util.MSG_GETOBJ_BY_META_FAILED_ERROR, config.Language, strings.TrimSuffix(objName, config.Separator)))
+                        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GETOBJ_BY_META_FAILED_ERROR, config.Language, strings.TrimSuffix(objName, config.Separator)))
                     }
                     // 然后将对应的 自定义名字设置上
                     upItem.(map[string]interface{})[keys[i]] = item
@@ -1291,7 +1291,7 @@ func getInnerParam(param string) (meta.InnerParam, error) {
             }
         }
     }
-    return meta.InnerParam{}, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
+    return meta.InnerParam{}, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
 }
 
 // 使用原始的body体， 通过cli层级关系 填充json，然后删除空白的参数
@@ -1635,7 +1635,7 @@ func isAliasRepeat(customParams []meta.InnerParam) error {
     sort.Strings(paramAlias)
     for index := 0; index < len(paramAlias)-1; index++ {
         if paramAlias[index] == paramAlias[index+1] {
-            return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramAlias[index]))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramAlias[index]))
         }
     }
 
@@ -1680,13 +1680,13 @@ func hasDuplicateParam(command []string) ([]string, error) {
                     regionParam = inputParams[index]
                     continue
                 } else {
-                    return command, fmt.Errorf(util.GetMessage1(util.MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP, config.Language, paramKeyCur))
+                    return command, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP, config.Language, paramKeyCur))
                 }
             }
             if reservedParam, _ := isReservedParam(paramKeyCur); reservedParam {
                 continue
             }
-            return command, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur))
+            return command, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur))
         }
     }
 
@@ -1739,7 +1739,7 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
 func createAndSetUserProfile(cliContext *Context) error {
     paramCheck := cliContext.useAnonymousParamCheck(UserAuthentication)
     if len(paramCheck) != 0 {
-        return fmt.Errorf(util.GetMessage1(util.MSG_USERNAME_REQUIRED_MISSING_ERROR, config.Language, paramCheck[0]))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_USERNAME_REQUIRED_MISSING_ERROR, config.Language, paramCheck[0]))
     }
 
     inputProfile := getItemValueByName(cliContext.options, config.ProfileField)
@@ -1800,7 +1800,7 @@ func processServiceCommand(serviceCmd []string) {
     command, err := constructCommand(serviceCmd)
 
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return
     }
     command.isMultiple = isMultiple
@@ -1813,21 +1813,21 @@ func processServiceCommand(serviceCmd []string) {
     inputParams := getCommandParams(serviceCmd)
 
     if err := checkParamsFormat(inputParams); err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         command.help(serviceCmd)
         return
     }
 
     // 校验必填参数
     if err := checkRequiredParam(&command, inputParams); err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         command.help(serviceCmd)
         return
     }
 
     cliContext, err := NewCLIContext(&command, inputParams)
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         command.help(serviceCmd)
         return
     }
@@ -1869,7 +1869,7 @@ func ProcessCommand(inputCmd []string) {
     command, err := hasDuplicateParam(command)
 
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return
     }
     // 移除某些参数(--debug -y)
@@ -1898,7 +1898,7 @@ func ProcessCommand(inputCmd []string) {
             inputParams := getCommandParams(command)
             err := hasDuplicateReservedParam(inputParams)
             if err != nil {
-                fmt.Println(err)
+                util.Errorln(err)
                 return
             }
             operationFunc(command)

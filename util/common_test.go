@@ -28,7 +28,7 @@ func TestGetChineseWordCount(t *testing.T) {
     count = GetChineseWordCount(str4)
     assert.Equal(t, 0, count)
 
-    str5 := ""
+    str5 := nullString
     count = GetChineseWordCount(str5)
     assert.Equal(t, 0, count)
 }
@@ -163,7 +163,7 @@ func TestReadJsonFile(t *testing.T) {
     var movies = Movie{Title: "Casabanca", Year: 1942, Color: false,
         Actors: []string{"Humphrey Bogart", "Ingrid Bergman"}}
 
-    configBytes, err := json.MarshalIndent(movies, "", "\t")
+    configBytes, err := json.MarshalIndent(movies, nullString, "\t")
 
     assert.Nil(t, err)
 
