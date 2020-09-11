@@ -187,7 +187,7 @@ func apiContainParamIgnoreCase(key string, operations map[string][]string) (cont
                 if len(apiVersions) == 0 {
                     return true, apiName
                 }
-                return true, apiName + refSeparator + apiVersions[0]
+                return true, apiName + string(os.PathSeparator) + apiVersions[0]
             }
         }
     }
@@ -364,43 +364,35 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
         return err
     }
 
-    if config.IsPathExist(dir + string(os.PathSeparator) + objectName) {
-        if !config.IsMutual {
-            var inputStr string
-            util.Warnln(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT, config.Language))
-            _, err = fmt.Scanln(&inputStr)
-            if err != nil {
-                return err
-            }
-
-            if strings.EqualFold(inputStr, config.Yes) {
-                err = ioutil.WriteFile(dir+string(os.PathSeparator)+objectName, bodyByte, 0600)
-                if err != nil {
-                    return fmt.Errorf(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
-                }
-            }
-        } else {
-            config.IsMutual = false
-        }
-    } else {
-        err = ioutil.WriteFile(dir+string(os.PathSeparator)+objectName, bodyByte, 0600)
+    if config.IsPathExist(dir+string(os.PathSeparator)+objectName) && !config.IsMutual {
+        var inputStr string
+        util.Warnln(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT, config.Language))
+        _, err = fmt.Scanln(&inputStr)
         if err != nil {
-            return fmt.Errorf(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
+            return err
+        }
+        if strings.EqualFold(inputStr, config.No) {
+            return nil
         }
     }
+    config.IsMutual = false
+    err = ioutil.WriteFile(dir+string(os.PathSeparator)+objectName, bodyByte, 0600)
+    if err != nil {
+        return fmt.Errorf(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
 
+    }
     return nil
 }
 
 func initIamOperation(command *Command) {
     operations := []string{"KeystoneCreateUserTokenByPassword", "KeystoneCreateAgencyToken", "KeystoneCreateUserTokenByPasswordAndMFA"}
-    if util.IsContainParam(strings.Split(command.operation, refSeparator)[0], operations) {
+    if util.IsContainParam(strings.Split(command.operation, string(os.PathSeparator))[0], operations) {
         command.HandleAfterRequest = iamPrintToken
     }
 }
 
 func initObsOperation(command *Command) {
-    splits := strings.Split(command.operation, refSeparator)
+    splits := strings.Split(command.operation, string(os.PathSeparator))
     if strings.EqualFold(splits[0], "GetObject") {
         command.HandleAfterRequest = obsSaveFile
     } else if strings.EqualFold(splits[0], "PutObject") {
@@ -1532,7 +1524,7 @@ func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinitio
 }
 
 func needPrintBody(service, operation string) bool {
-    splits := strings.Split(operation, refSeparator)
+    splits := strings.Split(operation, string(os.PathSeparator))
     if strings.EqualFold(obsServer, service) && strings.EqualFold("GetObject", splits[0]) {
         return false
     }
