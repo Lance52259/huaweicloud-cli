@@ -38,7 +38,7 @@ func ShowVersion(singleCmd []string) {
         return
     }
 
-    fmt.Println(GetVersion())
+    util.Warnln(GetVersion())
 }
 
 func SingleCmdHelpWithoutParam(operation string, description string) {

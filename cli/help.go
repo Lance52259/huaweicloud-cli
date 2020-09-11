@@ -7,6 +7,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "net/http"
+    "os"
     "sort"
     "strconv"
     "strings"
@@ -561,7 +562,7 @@ func getOperationsFromRemote(service string) (operationList *meta.OperationList,
 }
 
 func getProductTemplate(service string, operation string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
-    split := strings.Split(operation, refSeparator)
+    split := strings.Split(operation, string(os.PathSeparator))
     apiVersion := config.NullString
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
