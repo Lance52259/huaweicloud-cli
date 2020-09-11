@@ -50,9 +50,7 @@ func getProductCustom(fileName string) (*meta.ApiDefinition, error) {
 }
 
 func getDefFileName(product, operation string) (fileName string) {
-
-    fileName = product + string(os.PathSeparator) + operation + ".yaml"
-    return fileName
+    return product + string(os.PathSeparator) + strings.ReplaceAll(operation, string(os.PathSeparator), "_") + ".yaml"
 }
 
 func checkParamFormat(param string) bool {
@@ -353,10 +351,6 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
 func obsSaveFile(result string, response *http.Response, cliContext *Context) error {
     format := getOutputFormat(cliContext)
     processOutput(result, format, cliContext.command.definition)
-    bodyByte, err := ioutil.ReadAll(response.Body)
-    if err != nil {
-        return fmt.Errorf(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
-    }
 
     _, paramValue := getParamDetail(cliContext.pathParams[0])
     dir, objectName, err := GetFileDirAndName(paramValue)
@@ -371,11 +365,15 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
         if err != nil {
             return err
         }
-        if strings.EqualFold(inputStr, config.No) {
+        if !strings.EqualFold(inputStr, config.Yes) {
             return nil
         }
     }
     config.IsMutual = false
+    bodyByte, err := ioutil.ReadAll(response.Body)
+    if err != nil {
+        return fmt.Errorf(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
+    }
     err = ioutil.WriteFile(dir+string(os.PathSeparator)+objectName, bodyByte, 0600)
     if err != nil {
         return fmt.Errorf(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
