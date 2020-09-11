@@ -153,7 +153,10 @@ func RecordCommand(commandStr []string, result string) (err error) {
     str += fmt.Sprintf("%s    %s\n", buffer.String(), result)
 
     // clear
-    os.Truncate(historyPath, 0)
+    err = os.Truncate(historyPath, 0)
+    if err != nil {
+        return fmt.Errorf(GetMessage(MSG_HISTORY_FILE_RECORD_ERROR, Language))
+    }
     _, err = fd.Write([]byte(hisStr + str))
     if err != nil {
         return fmt.Errorf(GetMessage(MSG_HISTORY_FILE_RECORD_ERROR, Language))
