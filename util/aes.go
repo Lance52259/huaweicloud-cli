@@ -115,7 +115,7 @@ func CreateCryptKey(roots [4]string) string {
 func xorEncodeStr(msg, key string) string {
     ml := len(msg)
     kl := len(key)
-    pwd := ""
+    pwd := nullString
     for i := 0; i < ml; i++ {
         pwd += string((key[i%kl]) ^ (msg[i]))
     }

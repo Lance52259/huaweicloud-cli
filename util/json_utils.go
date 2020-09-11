@@ -91,12 +91,12 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
         // for array
         start := strings.IndexByte(current, '[')
         if start == -1 {
-            fmt.Println(GetMessage1(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR, Language, current[0:start]))
+            Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR, Language, current[0:start]))
             return nil
         }
         idx, err := strconv.Atoi(current[start+1 : len(current)-1])
         if err != nil {
-            fmt.Println(GetMessage1(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR, Language, current[start+1:len(current)-1]))
+            Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR, Language, current[start+1:len(current)-1]))
             return nil
         }
 
@@ -107,7 +107,7 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
 
         result, err = getByIdx(subj, idx, current[0:start])
         if err != nil {
-            fmt.Println(err.Error())
+            Errorln(err.Error())
             return nil
         }
 
@@ -115,7 +115,7 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
         var err error
         result, err = getByKey(json, current)
         if err != nil {
-            fmt.Println(GetMessage1(MSG_OUTPUT_ROWS_PARAM_ERROR, Language, current))
+            Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_ERROR, Language, current))
             return nil
         }
     }
@@ -218,27 +218,27 @@ func getByIdx(obj interface{}, idx int, param string) (interface{}, error) {
         length := reflect.ValueOf(obj).Len()
         if idx >= 0 {
             if idx >= length {
-                if param == "" {
+                if param == nullString {
                     return nil, fmt.Errorf(GetMessage(MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, Language))
                 }
-                return nil, fmt.Errorf(GetMessage3(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, Language, param, strconv.Itoa(length), strconv.Itoa(idx)))
+                return nil, fmt.Errorf(GetMessageWithThreeParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, Language, param, strconv.Itoa(length), strconv.Itoa(idx)))
             }
             return reflect.ValueOf(obj).Index(idx).Interface(), nil
         } else {
             // < 0
             _idx := length + idx
             if _idx < 0 {
-                if param == "" {
+                if param == nullString {
                     return nil, fmt.Errorf(GetMessage(MSG_PARAM_NOT_ARRAY_OR_SLICE_ERROR, Language))
                 }
-                return nil, fmt.Errorf(GetMessage3(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, Language, param, strconv.Itoa(length), strconv.Itoa(idx)))
+                return nil, fmt.Errorf(GetMessageWithThreeParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, Language, param, strconv.Itoa(length), strconv.Itoa(idx)))
             }
             return reflect.ValueOf(obj).Index(_idx).Interface(), nil
         }
     default:
-        if param == "" {
+        if param == nullString {
             return nil, fmt.Errorf(GetMessage(MSG_PARAM_NOT_ARRAY_OR_SLICE_ERROR, Language))
         }
-        return nil, fmt.Errorf(GetMessage1(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_OR_SLICE_ERROR, Language, param))
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_OR_SLICE_ERROR, Language, param))
     }
 }

@@ -50,7 +50,7 @@ func parseRegionList(RegionListByte []byte) ([]string, error) {
             if itemMap, ok := item.(map[string]interface{}); ok {
                 tempRegion, ret := itemMap["region_id"].(string)
                 if !ret {
-                    return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "region_id"))
+                    return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "region_id"))
                 }
                 regionList = append(regionList, tempRegion)
             }
@@ -58,7 +58,7 @@ func parseRegionList(RegionListByte []byte) ([]string, error) {
         return regionList, nil
     }
 
-    return nil, fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, meta.RegionListFile))
+    return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, meta.RegionListFile))
 }
 
 // 接口信息保存在serviceApis中
@@ -76,7 +76,7 @@ func parseOperations(response *http.Response, operationList *meta.OperationList)
 
     count, isExist := dataMap["count"].(float64)
     if !isExist {
-        err = fmt.Errorf(util.GetMessage1(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "count"))
+        err = fmt.Errorf(util.GetMessageWithOneParam(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "count"))
         return
     }
     if count == 0 {
@@ -360,7 +360,7 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
         case paramPositionFormData:
             formParams = append(formParams, item)
         default:
-            return nil, fmt.Errorf(util.GetMessage2(util.MSG_PARAM_INVALID_POSITION_ERROR, config.Language, item.ParamName, item.Position))
+            return nil, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, config.Language, item.ParamName, item.Position))
         }
     }
 
@@ -1214,7 +1214,7 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
 
 func parseStringAndFile(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
     if !IsStringValueValid(&innerParam, paramValue) {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, innerParam.ParamType))
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, innerParam.ParamType))
     }
 
     upItem[paramKey] = paramValue
@@ -1225,7 +1225,7 @@ func parseInteger(upItem map[string]interface{}, index int, paramKey, paramValue
 
     ok, value := IsIntegerValueValid(&innerParam, paramValue)
     if !ok {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, string(integerType)))
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, string(integerType)))
     }
 
     upItem[paramKey] = value
@@ -1235,7 +1235,7 @@ func parseInteger(upItem map[string]interface{}, index int, paramKey, paramValue
 func parseNumberAndFloat(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
     ok, value := IsFloatValueValid(&innerParam, paramValue)
     if !ok {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, innerParam.ParamType))
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, innerParam.ParamType))
     }
 
     upItem[paramKey] = value
@@ -1245,7 +1245,7 @@ func parseNumberAndFloat(upItem map[string]interface{}, index int, paramKey, par
 func parseBoolean(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
     boolValue, err := strconv.ParseBool(paramValue)
     if err != nil {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, string(booleanType)))
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, string(booleanType)))
     }
 
     upItem[paramKey] = boolValue
@@ -1254,7 +1254,7 @@ func parseBoolean(upItem map[string]interface{}, index int, paramKey, paramValue
 
 func parseArrayLike(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
     if !IsArrayValueValid(&innerParam, upItem[paramKey].([]interface{})) {
-        return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_INVALID_ARRAYVALUE_ERROR, config.Language, strconv.Itoa(index), paramValue, innerParam.ParamType))
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_INVALID_ARRAYVALUE_ERROR, config.Language, strconv.Itoa(index), paramValue, innerParam.ParamType))
     }
 
     if index == 1 {
@@ -1278,7 +1278,7 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
                 }
             }
         }
-        fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_ENUM_ERROR, config.Language, paramStruct.ParamName, "["+strings.Join(enumList, "; ")+"]"))
+        util.Errorln(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, config.Language, paramStruct.ParamName, "["+strings.Join(enumList, "; ")+"]"))
         return false
     }
     // 校验正则表达式
@@ -1286,7 +1286,7 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
     if paramStruct.Pattern != config.NullString && !isSpeicalRegexp {
         regexpStr, err := regexp.Compile(paramStruct.Pattern)
         if err != nil || !regexpStr.MatchString(paramValue) {
-            fmt.Println(util.GetMessage3(util.MSG_PARAM_INVALID_PATTERN_ERROR, config.Language, paramStruct.ParamName, paramValue, paramStruct.Pattern))
+            util.Errorln(util.GetMessageWithThreeParam(util.MSG_PARAM_INVALID_PATTERN_ERROR, config.Language, paramStruct.ParamName, paramValue, paramStruct.Pattern))
             return false
         }
         return true
@@ -1297,7 +1297,7 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
     }
     valueLen := len(paramValue)
     if float64(valueLen) < paramStruct.MinLength || float64(valueLen) > paramStruct.MaxLength {
-        fmt.Println(util.GetMessage3(util.MSG_PARAM_INVALID_LENGTH_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.MinLength), fmt.Sprintf("%v", paramStruct.MaxLength)))
+        util.Errorln(util.GetMessageWithThreeParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.MinLength), fmt.Sprintf("%v", paramStruct.MaxLength)))
         return false
     }
     return true
@@ -1307,7 +1307,7 @@ func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (bool,
 
     value, err := strconv.Atoi(paramValue)
     if err != nil || value < 0 {
-        fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_INTEGER_ERROR, config.Language, paramStruct.ParamName, paramValue))
+        util.Errorln(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_INTEGER_ERROR, config.Language, paramStruct.ParamName, paramValue))
         return false, 0
     }
 
@@ -1316,7 +1316,7 @@ func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (bool,
     }
 
     if float64(value) < paramStruct.Minimum || float64(value) > paramStruct.Maximum {
-        fmt.Println(util.GetMessage4(util.MSG_PARAM_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, paramValue, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
+        util.Errorln(util.GetMessageWithFourParam(util.MSG_PARAM_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, paramValue, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
         return false, 0
     }
 
@@ -1327,7 +1327,7 @@ func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, f
 
     value, err := strconv.ParseFloat(paramValue, floatCount)
     if err != nil || value < 0 {
-        fmt.Println(util.GetMessage2(util.MSG_PARAM_INVALID_FLOAT_ERROR, config.Language, paramStruct.ParamName, paramValue))
+        util.Errorln(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_FLOAT_ERROR, config.Language, paramStruct.ParamName, paramValue))
         return false, 0
     }
 
@@ -1336,7 +1336,7 @@ func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, f
     }
 
     if value < paramStruct.Minimum || value > paramStruct.Maximum {
-        fmt.Println(util.GetMessage4(util.MSG_PARAM_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, paramValue, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
+        util.Errorln(util.GetMessageWithFourParam(util.MSG_PARAM_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, paramValue, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
         return false, 0
     }
 
@@ -1351,7 +1351,7 @@ func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}) b
 
     itemLen := len(paramValue)
     if float64(itemLen) > paramStruct.MaxItems {
-        fmt.Println(util.GetMessage3(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.MinItems), fmt.Sprintf("%v", paramStruct.MaxItems)))
+        util.Errorln(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.MinItems), fmt.Sprintf("%v", paramStruct.MaxItems)))
         return false
     }
 
@@ -1367,7 +1367,7 @@ func doOutput(result string, response *http.Response, cliContext *Context) {
     if cliContext.command.HandleAfterRequest != nil {
         err := cliContext.command.HandleAfterRequest(result, response, cliContext)
         if err != nil {
-            fmt.Println(err)
+            util.Errorln(err)
             return
         }
     } else {

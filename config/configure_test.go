@@ -694,3 +694,47 @@ func TestSetOldProfileValue(t *testing.T) {
     err = setOldProfileValue(paramMap, &profile)
     assert.NotNil(t, err)
 }
+
+func TestInteractiveInitConfig(t *testing.T) {
+    meta.SetDefaultPath()
+    params := map[string]string{
+        AccessKey: "TESTACCESSKEYIDXXX01",
+        SecretKey: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
+    }
+    InteractiveInitConfig(params)
+    assert.True(t, true)
+}
+
+func TestShow(t *testing.T) {
+    meta.SetDefaultPath()
+    params := map[string]string{
+        AccessKey: "TESTACCESSKEYIDXXX01",
+        SecretKey: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
+    }
+    Show(params)
+    assert.True(t, true)
+}
+
+func TestList(t *testing.T) {
+    meta.SetDefaultPath()
+    params := map[string]string{
+        DomainId:        "domainIdxxxxxxxxxxxxxxxxxxxxx001",
+        SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
+    }
+    List(params)
+    assert.True(t, true)
+}
+
+func TestGetJsonByte(t *testing.T) {
+    profileName := "default"
+    configuration := Configuration{
+        CurrentProfile: profileName,
+        Language:       LangCn,
+        Profiles: []Profile{
+            CreateProfile(profileName),
+        },
+    }
+    bytes, err := getJsonByte(configuration)
+    assert.Nil(t, err)
+    assert.True(t, len(bytes) > 0)
+}

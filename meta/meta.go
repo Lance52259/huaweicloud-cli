@@ -143,7 +143,7 @@ func removeSystemCache() {
 func ClearMeta() {
     removeTemplate()
     removeSystemCache()
-    fmt.Println(util.GetMessage(util.MSG_CACHE_CLEAR_SUCCESS, Language))
+    util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_SUCCESS, Language))
 }
 
 func SetMetaExpireTime() {
