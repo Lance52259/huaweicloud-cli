@@ -40,7 +40,7 @@ func TestCreateCryptKey(t *testing.T) {
 func TestXorEncodeStr(t *testing.T) {
     value := xorEncodeStr("test1","testAtestB")
     assert.True(t, len(value) > 0)
-    value = xorEncodeStr("","testAtestB")
+    value = xorEncodeStr(nullString,"testAtestB")
     assert.True(t, len(value) == 0)
 }
 

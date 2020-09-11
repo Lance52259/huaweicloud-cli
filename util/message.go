@@ -197,8 +197,7 @@ const (
     MSG_JSON_MARSHAL_ERROR                                   = "JSON_MARSHAL_ERROR"
     MSG_JSON_PARSE_FAIL_PRINT_ERROR                          = "JSON_PARSE_FAIL_PRINT_ERROR"
     MSG_RELEASE_FILE_LOCK_FAILED_ERROR                       = "RELEASE_FILE_LOCK_FAILED_ERROR"
-    MSG_HISTORY_FILE_IS_FULL_ERROR                           = "HISTORY_FILE_IS_FULL_ERROR"
-    MSG_HISTORY_FILE_ALMOST_FULL_ERROR                       = "HISTORY_FILE_ALMOST_FULL_ERROR"
+    MSG_HISTORY_FILE_RECORD_ERROR                            = "HISTORY_FILE_RECORD_ERROR"
 )
 
 func init() {
@@ -515,10 +514,8 @@ func otherInit() {
     dict[MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR+LANG_EN_SUFFIX] = "please check the command status by job id."
     dict[MSG_RELEASE_FILE_LOCK_FAILED_ERROR+LANG_CN_SUFFIX] = "释放文件锁失败: %s."
     dict[MSG_RELEASE_FILE_LOCK_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to release file lock: %s."
-    dict[MSG_HISTORY_FILE_IS_FULL_ERROR+LANG_CN_SUFFIX] = "[ERROR]操作记录日志文件已满."
-    dict[MSG_HISTORY_FILE_IS_FULL_ERROR+LANG_EN_SUFFIX] = "[ERROR]Operation log file is full."
-    dict[MSG_HISTORY_FILE_ALMOST_FULL_ERROR+LANG_CN_SUFFIX] = "[WARNING]操作记录日志文件已达到预设容量的80%."
-    dict[MSG_HISTORY_FILE_ALMOST_FULL_ERROR+LANG_EN_SUFFIX] = "[WARNING]Operation log file has reached 80% of the preset capacity."
+    dict[MSG_HISTORY_FILE_RECORD_ERROR+LANG_CN_SUFFIX] = "记录操作日志失败."
+    dict[MSG_HISTORY_FILE_RECORD_ERROR+LANG_EN_SUFFIX] = "Failed to record local operation log."
     dict[MSG_ASSOCIATION_OPERATIONS_TIP+LANG_CN_SUFFIX] = "你可能是需要如下操作:"
     dict[MSG_ASSOCIATION_OPERATIONS_TIP+LANG_EN_SUFFIX] = "You may be looking for one of the following APIs:"
     dict[MSG_AUTH_FAILED_ERROR+LANG_CN_SUFFIX] = "鉴权失败"
@@ -593,7 +590,7 @@ func apiexplorerInit() {
     dict[MSG_INPUT_VALID_REGION_FAILED+LANG_CN_SUFFIX] = "输入的region: %s 有误, 支持的region如下: %s"
     dict[MSG_INPUT_VALID_REGION_FAILED+LANG_EN_SUFFIX] = "Enter region: %s error, The following regions are supported: %s"
 }
-func GetMessage1(msgCode string, lang string, str string) (message string) {
+func GetMessageWithOneParam(msgCode string, lang string, str string) (message string) {
     message = dict[msgCode+MSG_CODE_LINK+lang]
     message = fmt.Sprintf(message, str)
     return
@@ -604,19 +601,19 @@ func GetMessage(msgCode string, lang string) (message string) {
     return
 }
 
-func GetMessage2(msgCode string, lang string, str1, str2 string) (message string) {
+func GetMessageWithTwoParam(msgCode string, lang string, str1, str2 string) (message string) {
     message = dict[msgCode+MSG_CODE_LINK+lang]
     message = fmt.Sprintf(message, str1, str2)
     return
 }
 
-func GetMessage3(msgCode string, lang string, str1, str2, str3 string) (message string) {
+func GetMessageWithThreeParam(msgCode string, lang string, str1, str2, str3 string) (message string) {
     message = dict[msgCode+MSG_CODE_LINK+lang]
     message = fmt.Sprintf(message, str1, str2, str3)
     return
 }
 
-func GetMessage4(msgCode string, lang string, str1, str2, str3, str4 string) (message string) {
+func GetMessageWithFourParam(msgCode string, lang string, str1, str2, str3, str4 string) (message string) {
     message = dict[msgCode+MSG_CODE_LINK+lang]
     message = fmt.Sprintf(message, str1, str2, str3, str4)
     return

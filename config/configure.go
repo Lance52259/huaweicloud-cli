@@ -186,7 +186,7 @@ func GetProfile(name string) (Profile, error) {
 
     profile, ok := configuration.getProfile(name)
     if !ok {
-        return profile, fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_PROFILE_UNKNOW_ERROR, Language, name))
+        return profile, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_UNKNOW_ERROR, Language, name))
     }
     return profile, nil
 }
@@ -205,7 +205,7 @@ func LoadCurrentProfile() (Profile, error) {
 
     profile, ok := configuration.getProfile(configuration.CurrentProfile)
     if !ok {
-        return profile, fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_CURRENT_PROFILE_NOSET_ERROR, Language, configuration.CurrentProfile))
+        return profile, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_CURRENT_PROFILE_NOSET_ERROR, Language, configuration.CurrentProfile))
     }
 
     SetCurrentProfile(profile)
@@ -228,12 +228,12 @@ func CheckConfigureParam(paramMap map[string]string, operation string) error {
         }
     }
     if !paramExist {
-        return fmt.Errorf(util.GetMessage1(util.MSG_UNKNOW_COMMAND_ERROR, Language, operation))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_UNKNOW_COMMAND_ERROR, Language, operation))
     }
 
     for k := range paramMap {
         if !util.IsContainParam(k, param) {
-            return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, Language, k))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, Language, k))
         }
     }
 
@@ -268,7 +268,7 @@ func modeAndKeyCheck(paramMap map[string]string) error {
         }
     } else {
         // 如果mode为其它 则不支持
-        return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, mode))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, mode))
     }
     return nil
 }
@@ -396,11 +396,11 @@ func getInitParam(paramMap map[string]string, key string) error {
     inputStr = strings.TrimSpace(string(input))
     if inputStr != NullString {
         if !checkRegExp(key, inputStr) {
-            return fmt.Errorf(util.GetMessage3(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, key, inputStr, SupportUrl))
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, key, inputStr, SupportUrl))
         }
         paramMap[key] = inputStr
     } else if (inputStr == NullString) && util.IsContainParam(key, []string{AccessKey, SecretKey}) {
-        return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, key))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, key))
     } else {
         paramMap[key] = NullString
     }
@@ -535,7 +535,7 @@ func checkInputParam(paramMap map[string]string, profile *Profile) error {
 func IsInputKeyEmpty(paramMap map[string]string, key []string) (error, bool) {
     for index := 0; index < len(key); index++ {
         if IsKeyEmpty(paramMap, key[index]) {
-            return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, key[index])), true
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, key[index])), true
         }
     }
     return nil, false
@@ -561,7 +561,7 @@ func checkOldAksk(paramMap map[string]string, profile *Profile) error {
 
     accessKey = string(input)
     if profile.GetEncryptAccessKeyId() != accessKey {
-        return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_AKSK_VERIFY_FAILED_ERROR, Language, AccessKey))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_VERIFY_FAILED_ERROR, Language, AccessKey))
     }
 
     util.Warn.Printf("Old Secret Key: ")
@@ -571,7 +571,7 @@ func checkOldAksk(paramMap map[string]string, profile *Profile) error {
         return err
     }
     if profile.GetEncryptSecretAccessKey() != secretKey {
-        return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_AKSK_VERIFY_FAILED_ERROR, Language, SecretKey))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_VERIFY_FAILED_ERROR, Language, SecretKey))
     }
 
     return nil
@@ -614,7 +614,7 @@ func setValue(paramMap map[string]string, profile *Profile) error {
 
     if paramMap[DomainId] != NullString {
         if profile.AuthMode != meta.AkSk {
-            return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_NOT_AKSK_DOMAINId_ERROR, Language, string(profile.AuthMode)))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_AKSK_DOMAINId_ERROR, Language, string(profile.AuthMode)))
         }
         if err := profile.SetDomainId(paramMap[DomainId]); err != nil {
             return err
@@ -737,7 +737,7 @@ func ModifyConfiguration(paramMap map[string]string, operation string) error {
 
     if len(paramMap[lang]) > 0 {
         if LangCn != paramMap[lang] && LangEn != paramMap[lang] {
-            return fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR, Language, paramMap[lang]))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR, Language, paramMap[lang]))
         }
         configuration.setLanguage(paramMap[lang])
     }
@@ -821,19 +821,19 @@ func Show(paramMap map[string]string) {
     profileName := paramMap[ProfileField]
 
     if profileName == NullString {
-        util.Errorln(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, ProfileField))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, ProfileField))
         return
     }
 
     profile, ok := configuration.getProfile(profileName)
     if !ok {
-        util.Errorln(util.GetMessage1(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, profileName))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, profileName))
         return
     }
 
     jsonStr, err := json.Marshal(profile)
     if err != nil {
-        util.Errorln(util.GetMessage1(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, profileName))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, profileName))
         return
     }
     var str bytes.Buffer
@@ -952,13 +952,13 @@ func Delete(paramMap map[string]string) {
     }
 
     if paramMap[ProfileField] == NullString {
-        util.Errorln(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, ProfileField))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, ProfileField))
         return
     }
 
     // 若该profile不存在，直接返回，并且输出提示信息，该profile不存在
     if configuration.getProfileIndex(paramMap[ProfileField]) == -1 {
-        util.Errorln(util.GetMessage1(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, paramMap[ProfileField]))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, paramMap[ProfileField]))
         return
     }
 
@@ -971,12 +971,12 @@ func Delete(paramMap map[string]string) {
         err = saveConfiguration(configuration)
         if err != nil {
             util.CLIDebug(fmt.Sprintf("delete configure failed:%v", err))
-            util.Errorln(util.GetMessage1(util.MSG_CONFIG_PROFILE_DELETE_ERROR, Language, paramMap[ProfileField]))
+            util.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_ERROR, Language, paramMap[ProfileField]))
             return
         }
     }
     _ = util.RecordCommand(os.Args, Success)
-    util.Infoln(util.GetMessage1(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, Language, paramMap[ProfileField]))
+    util.Infoln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, Language, paramMap[ProfileField]))
 }
 
 func getConfigureParamUsage(param string) (usage string) {

@@ -36,7 +36,7 @@ func IsMacOS() bool {
 func ReadJsonFile(file string) (map[string]interface{}, error) {
     jsonBytes, err := ioutil.ReadFile(file)
     if err != nil {
-        return nil, fmt.Errorf(GetMessage1(MSG_FILE_CANNOT_FIND_ERROR, Language, "jsonInput"))
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, "jsonInput"))
     }
 
     var jsonMap map[string]interface{}
@@ -60,12 +60,12 @@ func ConvertStrToMap(str string, v interface{}) error {
 
 func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
     if srcMap == nil {
-        return "", nil
+        return nullString, nil
     }
 
     jsonStr, err := json.Marshal(srcMap)
     if err != nil {
-        return "", fmt.Errorf(GetMessage1(MSG_JSON_MARSHAL_ERROR, Language, err.Error()))
+        return nullString, fmt.Errorf(GetMessageWithOneParam(MSG_JSON_MARSHAL_ERROR, Language, err.Error()))
     }
 
     return string(jsonStr), nil
@@ -91,7 +91,7 @@ func DeepCopyObjItems(srcObj interface{}) interface{} {
     }
 
     // 普通类型
-    return ""
+    return nullString
 }
 
 func isEmpty(obj interface{}) (result bool) {
@@ -113,7 +113,7 @@ func isEmpty(obj interface{}) (result bool) {
         return true
     }
 
-    return obj == nil || obj == ""
+    return obj == nil || obj == nullString
 }
 
 func CopyValidObjItem(value interface{}) interface{} {
@@ -121,7 +121,7 @@ func CopyValidObjItem(value interface{}) interface{} {
         newMap := make(map[string]interface{})
         for k, v := range valueMap {
             // 去除key值为空的 value中存在填充的默认值情况
-            if k == "" {
+            if k == nullString {
                 continue
             }
             var tmpvar = CopyValidObjItem(v)
@@ -173,9 +173,9 @@ func PrintPrettyJson(input string) {
     }
     replaceUnicode := replaceUnicode(input)
     var prettyJson bytes.Buffer
-    err := json.Indent(&prettyJson, []byte(replaceUnicode), "", "  ")
+    err := json.Indent(&prettyJson, []byte(replaceUnicode), nullString, "  ")
     if err != nil {
-        Errorln(GetMessage1(MSG_JSON_PARSE_FAIL_PRINT_ERROR, Language, err.Error()))
+        Errorln(GetMessageWithOneParam(MSG_JSON_PARSE_FAIL_PRINT_ERROR, Language, err.Error()))
         return
     }
 
@@ -204,7 +204,7 @@ func ConvertXMLtoJson(xmlStr string) (string, error) {
     xml := strings.NewReader(xmlStr)
     jsonStr, err := x2j.Convert(xml)
     if err != nil {
-        return "", err
+        return nullString, err
     }
 
     return jsonStr.String(), nil
@@ -269,11 +269,11 @@ func ReadFileWithLock(filename string) ([]byte, error) {
 
     err = GetFileLock(fd)
     if err != nil {
-        return nil, fmt.Errorf(GetMessage1(MSG_CACHE_READ_FAILED_ERROR, Language, err.Error()))
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_READ_FAILED_ERROR, Language, err.Error()))
     }
     defer func() {
         if err := ReleaseFileLock(fd); err != nil {
-            CLIDebug(GetMessage1(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, Language, err.Error()))
+            CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, Language, err.Error()))
         }
     }()
 
@@ -296,11 +296,11 @@ func WriteFileWithLock(filename string, data []byte) error {
 
     err = GetFileLock(fd)
     if err != nil {
-        return fmt.Errorf(GetMessage1(MSG_CACHE_WRITE_FAILED_ERROR, Language, err.Error()))
+        return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_FAILED_ERROR, Language, err.Error()))
     }
     defer func() {
         if err := ReleaseFileLock(fd); err != nil {
-            CLIDebug(GetMessage1(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, Language, err.Error()))
+            CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, Language, err.Error()))
         }
     }()
 

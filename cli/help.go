@@ -166,7 +166,7 @@ func getRequired(param *meta.InnerParam) (paramValue string) {
 }
 
 func getRegionOrProjectUsage(key string) string {
-    return util.GetMessage2(util.MSG_REGION_OR_PROJECT_TIP, config.Language, key, key)
+    return util.GetMessageWithTwoParam(util.MSG_REGION_OR_PROJECT_TIP, config.Language, key, key)
 }
 
 func isHiddenParam(name string) bool {
@@ -180,7 +180,7 @@ func AssociationService(commandStr []string, service, input string) {
     }
     operations, _, err := getServiceOperations(service)
     if err != nil {
-        fmt.Println(service, util.GetMessage1(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
+        fmt.Println(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
         helpCmd.help(commandStr)
         return
     }
@@ -189,7 +189,7 @@ func AssociationService(commandStr []string, service, input string) {
 
     split := strings.Split(input, refSeparator)
     if len(split) > 2 {
-        util.Errorln(service, util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
+        util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
         helpCmd.help(commandStr)
         return
     }
@@ -199,7 +199,7 @@ func AssociationService(commandStr []string, service, input string) {
         lowerOperation := strings.ToLower(apiName)
         if strings.Contains(lowerOperation, strings.ToLower(split[0])) {
             if !isValidInput {
-                util.Errorln(service, util.GetMessage1(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
+                util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
                 fmt.Println()
                 fmt.Println(util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP, config.Language))
                 fmt.Println()
@@ -229,9 +229,9 @@ func AssociationService(commandStr []string, service, input string) {
 
     if isValidInput {
         fmt.Println()
-        util.Warnln(util.GetMessage1(util.MSG_OPERATION_HELP_TIP, config.Language, service))
+        util.Warnln(util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, config.Language, service))
     } else {
-        util.Errorln(service, util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
+        util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
         helpCmd.help(commandStr)
     }
 }

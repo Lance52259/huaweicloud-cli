@@ -266,7 +266,7 @@ func getRowValue(colPath string, index int, value interface{}) (string, error) {
     } else if !strings.Contains(colPath, "{{") {
         if val, ok := value.(map[string]interface{}); ok {
             if _, ok := val[colPath]; !ok {
-                return row, fmt.Errorf(GetMessage1(MSG_OUTPUT_COLS_PARAM_ERROR, Language, colPath))
+                return row, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_COLS_PARAM_ERROR, Language, colPath))
             }
             for i, v := range val {
                 if strings.EqualFold(i, colPath) {
@@ -308,7 +308,7 @@ func checkParamIsValid(colPath string, value interface{}) error {
         }
     }
 
-    return fmt.Errorf(GetMessage1(MSG_OUTPUT_COLS_PARAM_ERROR, Language, current))
+    return fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_COLS_PARAM_ERROR, Language, current))
 }
 
 func typeJudgment(str interface{}) (row string) {
@@ -438,7 +438,7 @@ func substrByByte(str string, wide int) string {
             return string(bs[:i])
         }
     }
-    return ""
+    return nullString
 }
 
 func splitValue(value string, averageWide int) (valueSlice []string) {
@@ -478,7 +478,7 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
             Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
             return nil
         }
-        if v != "" {
+        if v != nullString {
             colValues = GetObject(colValues, v, Separator)
         }
         if colValues == nil {

@@ -66,7 +66,7 @@ func GetHistoryCommand(singleCmd []string) {
     }
 
     if len(singleCmd) != 2 {
-        util.Errorln(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, singleCmd[2]))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, singleCmd[2]))
         config.SingleCmdHelpWithoutParam(operation, description)
         return
     }

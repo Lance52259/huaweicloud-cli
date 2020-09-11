@@ -284,24 +284,6 @@ func upgrade(cmd string) (err error) {
     return err
 }
 
-func checkUpgradeParam(singleCmd []string) error {
-    operation := singleCmd[1]
-    description := util.GetMessage(util.MSG_UPDATE_USAGE_TIP, config.Language)
-
-    if util.IsHelp(singleCmd) {
-        config.SingleCmdHelpWithoutParam(operation, description)
-        return fmt.Errorf("this is help")
-    }
-
-    if len(singleCmd) != 2 {
-        util.Errorln(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, config.Language, singleCmd[2]))
-        config.SingleCmdHelpWithoutParam(operation, description)
-        return fmt.Errorf("param error")
-    }
-
-    return nil
-}
-
 func upgradeStatement() error {
     var inputStr string
     util.Warnln(util.GetMessage(util.MSG_UPDATE_STATEMENT, config.Language))
@@ -322,13 +304,22 @@ func checkUpgrade(singleCmd []string) {
     util.CLIDebug(fmt.Sprintf("DepositoryUrl=%v", config.DepositoryUrl))
     util.CLIDebug(fmt.Sprintf("cliHome=%v", util.CliHome))
     util.CLIDebug(fmt.Sprintf("cliFilePath=%v", util.CliFileAbsPath))
-    err := checkUpgradeParam(singleCmd)
-    if err != nil {
+    operation := singleCmd[1]
+    description := util.GetMessage(util.MSG_UPDATE_USAGE_TIP, config.Language)
+
+    if util.IsHelp(singleCmd) {
+        config.SingleCmdHelpWithoutParam(operation, description)
+        return
+    }
+
+    if len(singleCmd) != 2 {
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, singleCmd[2]))
+        config.SingleCmdHelpWithoutParam(operation, description)
         return
     }
 
     if !config.IsMutual {
-        err = upgradeStatement()
+        err := upgradeStatement()
         if err != nil {
             return
         }
@@ -338,11 +329,11 @@ func checkUpgrade(singleCmd []string) {
     // 校验版本，最新版本时返回“当前版本已是最新版本”，否则更新
     isLatest, version := isLatestVersion()
     if isLatest {
-        util.Warnln(util.GetMessage1(util.MSG_THE_LATEST_VERSION_TIP, config.Language, version))
+        util.Warnln(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, config.Language, version))
         return
     }
 
-    err = upgrade(singleCmd[0])
+    err := upgrade(singleCmd[0])
     if err != nil {
         _ = util.RecordCommand(singleCmd, config.Failed)
         util.Errorln(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR, config.Language), err.Error())

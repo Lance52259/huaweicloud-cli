@@ -37,4 +37,6 @@ const (
     Separator        = "."
     NewlineSeparator = "\n"
     Comma            = ","
+    nullString       = ""
+    maxRecordCount   = 99
 )

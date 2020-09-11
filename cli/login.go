@@ -115,13 +115,13 @@ func replaceExchangeTokenParam(globalService, hasProjectParam bool, profile conf
             paramSlice = append(paramSlice, getParamByFormat(paramMap[config.SystemProjectId], profile.ProjectId))
             return paramSlice, nil
         } else {
-            return paramSlice, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, userProjectId))
+            return paramSlice, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, userProjectId))
         }
     }
     if len(profile.Region) > 0 {
         paramSlice = append(paramSlice, getParamByFormat(paramMap[config.Region], profile.Region))
     } else {
-        return paramSlice, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.Region))
+        return paramSlice, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.Region))
     }
     return paramSlice, nil
 }
@@ -158,7 +158,7 @@ func getUserAuthParam(input []string, ctx *Context) error {
     } else {
         region = getValueFromOptions(config.Region, ctx.inputParams)
         if len(region) == 0 {
-            return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.Region))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.Region))
         }
     }
 
@@ -194,7 +194,7 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
     } else {
         region = getValueFromOptions(config.Region, ctx.inputParams)
         if len(region) == 0 {
-            return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.Region))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.Region))
         }
     }
 
@@ -236,18 +236,18 @@ func processUserAuth(ctx *Context) (string, error) {
     }
     body, err := formatRequestData(bodyStr)
     if err != nil {
-        return config.NullString, err
+        return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
     }
 
     url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, config.NullString)
     request, err := http.NewRequest(postMethod, url, body)
     if err != nil {
-        return config.NullString, err
+        return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
     }
     util.CLIDebug("processUserAuth by url:" + url)
     response, err := sendRequest(request)
     if err != nil {
-        return config.NullString, err
+        return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
     }
     return getToken(response)
 }

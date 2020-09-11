@@ -33,7 +33,7 @@ func ShowVersion(singleCmd []string) {
     }
 
     if len(singleCmd) != 2 {
-        util.Errorln(util.GetMessage1(util.MSG_PARAM_INVALID_ERROR, Language, singleCmd[2]))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, Language, singleCmd[2]))
         SingleCmdHelpWithoutParam(operation, description)
         return
     }

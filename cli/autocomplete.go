@@ -338,7 +338,7 @@ func openAutoComplete(singleCmd []string) {
     bin, err := getCliPath()
     if err != nil {
         _ = util.RecordCommand(os.Args, config.Failed)
-        util.Errorln(util.GetMessage1(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
         return
     }
     installers := getCompleteBash()
@@ -364,7 +364,7 @@ func closeAutoComplete(singleCmd []string) {
     bin, err := getCliPath()
     if err != nil {
         _ = util.RecordCommand(os.Args, config.Failed)
-        util.Errorln(util.GetMessage1(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
         return
     }
     installers := getCompleteBash()
