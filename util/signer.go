@@ -52,7 +52,7 @@ func HmacSha1(key, value []byte) []byte {
     mac := hmac.New(sha1.New, key)
     _, err := mac.Write(value)
     if err != nil {
-        fmt.Println(err)
+        Errorln(err)
     }
     return mac.Sum(nil)
 }
@@ -127,7 +127,7 @@ func getSignHeader(header map[string][]string) (map[string][]string, []string) {
     // "content-md5", "content-type", "date"
     for _, necessaryHeader := range obsNecessaryHeader {
         if _, ok := tempHeader[necessaryHeader]; !ok {
-            tempHeader[necessaryHeader] = []string{""}
+            tempHeader[necessaryHeader] = []string{nullString}
             signMembers = append(signMembers, necessaryHeader)
         }
     }
@@ -135,7 +135,7 @@ func getSignHeader(header map[string][]string) (map[string][]string, []string) {
     // if x-obs-date exist, set date empty
     if _, ok := tempHeader[headerDateLower]; ok {
         if _, ok := tempHeader[headerDateObs]; ok {
-            tempHeader[headerDateLower] = []string{""}
+            tempHeader[headerDateLower] = []string{nullString}
         }
     }
 
@@ -187,7 +187,7 @@ func getCanonicalizeHeader(header map[string][]string) string {
 
 func getStringToSign(method, canonicalizeHeader, canonicalizeUrl string) string {
 
-    return strings.Join([]string{method, NewlineSeparator, canonicalizeHeader, NewlineSeparator, canonicalizeUrl}, "")
+    return strings.Join([]string{method, NewlineSeparator, canonicalizeHeader, NewlineSeparator, canonicalizeUrl}, nullString)
 }
 
 func doSignature(secretKey, method, canonicalizeHeader, canonicalizeUrl string) string {
@@ -228,7 +228,7 @@ func Base64Encode(input []byte) string {
 func Base64Decode(input string) []byte {
     output, err := base64.StdEncoding.DecodeString(input)
     if err != nil {
-        fmt.Println(err)
+        Errorln(err)
     }
 
     return output

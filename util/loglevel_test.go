@@ -49,17 +49,6 @@ func TestSensitiveWordsAnonymization(t *testing.T) {
 
 }
 
-func TestIsLogFull(t *testing.T) {
-
-    historyPath := GetLogPath() + HistoryLogFile
-    commandStr := []string{"hcloud", "history"}
-    err := RecordCommand(commandStr, "success")
-    assert.Nil(t, err)
-    result := IsLogFull()
-    assert.False(t, result)
-    _ = os.Remove(historyPath)
-}
-
 func TestRecordCommand(t *testing.T) {
 
     historyPath := GetLogPath() + HistoryLogFile

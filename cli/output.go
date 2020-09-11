@@ -39,7 +39,7 @@ func jsonOutput(body string, outputDef *util.OutputDefinition) {
         var bodyMap = make(map[string]interface{})
         err := util.ConvertStrToMap(body, &bodyMap)
         if err != nil {
-            fmt.Println(util.GetMessage(util.MSG_OUTPUT_UNKNOW_ERROR, config.Language))
+            util.Warnln(util.GetMessage(util.MSG_OUTPUT_UNKNOW_ERROR, config.Language))
             util.PrintPrettyJson(body)
             return
         }

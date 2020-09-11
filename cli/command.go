@@ -48,12 +48,12 @@ func printServiceOperations(service string) error {
     err = sliceColumnPrint(serviceParamSlice)
     if err != nil {
         for _, serviceParam := range serviceParamSlice {
-            fmt.Println(config.SpaceStr + serviceParam)
+            util.Noteln(config.SpaceStr + serviceParam)
         }
     }
 
     fmt.Println()
-    fmt.Println(util.GetMessage1(util.MSG_OPERATION_HELP_TIP, config.Language, service))
+    util.Warnln(util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, config.Language, service))
     return nil
 }
 
@@ -153,7 +153,7 @@ func (c *Command) help(serviceCmd []string) {
         err := printServiceOperations(service)
         if err != nil {
             fmt.Println()
-            fmt.Println(err)
+            util.Errorln(err)
         }
     } else {
         // operation help
@@ -191,21 +191,21 @@ func (c *Command) execute(cliContext *Context) {
 
     cliRequest, err := cliContext.constructCLIRequest()
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return
     }
 
     if c.HandleBeforeRequest != nil {
         err = c.HandleBeforeRequest(cliContext, &cliRequest)
         if err != nil {
-            fmt.Println(err)
+            util.Errorln(err)
             return
         }
     }
 
     response, err := restInvoke(&cliRequest)
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return
     }
 
@@ -259,7 +259,7 @@ func sliceColumnPrint(services []string) error {
         for j := 0; j < cols; j++ {
             rowString += result[i][j]
         }
-        fmt.Println(rowString)
+        util.Noteln(rowString)
     }
     return nil
 }

@@ -40,7 +40,7 @@ func NewFileCache(fcType CacheType, filename string) *FileCache {
 func (fc *FileCache) load() error {
     dataByte, err := util.ReadFileWithLock(fc.filename)
     if err != nil {
-        return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_READ_FAILED_ERROR, Language, fc.filename))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_READ_FAILED_ERROR, Language, fc.filename))
     }
     if tempDataType, ok := cliDataType[fc.FcType]; ok {
         err = tempDataType.Set(fc, dataByte)
@@ -48,7 +48,7 @@ func (fc *FileCache) load() error {
             return err
         }
     } else {
-        return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_UNKNOW_TYPE_ERROR, Language, string(fc.FcType)))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_UNKNOW_TYPE_ERROR, Language, string(fc.FcType)))
     }
 
     fc.dataByte = dataByte
@@ -61,7 +61,7 @@ func (serviceList *ServiceList) Get(fileName string) ([]byte, error) {
     dataByte, err := json.MarshalIndent(serviceList, "", "\t")
     if err != nil {
         util.CLIDebug(fmt.Sprintf("udpate help cache time failed:%v", err))
-        return nil, fmt.Errorf(util.GetMessage1(util.MSG_CACHE_UPDATETIME_ERROR, Language, string(ServiceCacheType)+" "+fileName))
+        return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_UPDATETIME_ERROR, Language, string(ServiceCacheType)+" "+fileName))
     }
     return dataByte, nil
 }
@@ -70,7 +70,7 @@ func (serviceList *ServiceList) Set(cliFile *FileCache, dataByte []byte) error {
     tempItem := ServiceList{}
     err := json.Unmarshal(dataByte, &tempItem)
     if err != nil {
-        return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, string(ServiceCacheType)+" "+cliFile.filename))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, string(ServiceCacheType)+" "+cliFile.filename))
     }
     cliFile.Data = &tempItem
     cliFile.updateTime = tempItem.UpdateTime
@@ -82,7 +82,7 @@ func (operationList *OperationList) Get(fileName string) ([]byte, error) {
     dataByte, err := json.MarshalIndent(operationList, "", "\t")
     if err != nil {
         util.CLIDebug(fmt.Sprintf("udpate help cache time failed:%v", err))
-        return nil, fmt.Errorf(util.GetMessage1(util.MSG_CACHE_UPDATETIME_ERROR, Language, string(ServiceCacheType)+" "+fileName))
+        return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_UPDATETIME_ERROR, Language, string(ServiceCacheType)+" "+fileName))
     }
     return dataByte, nil
 }
@@ -91,7 +91,7 @@ func (operationList *OperationList) Set(cliFile *FileCache, dataByte []byte) err
     operationItem := OperationList{}
     err := json.Unmarshal(dataByte, &operationItem)
     if err != nil {
-        return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, string(ServiceCacheType)+" "+cliFile.filename))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, string(ServiceCacheType)+" "+cliFile.filename))
     }
     cliFile.Data = &operationItem
     cliFile.updateTime = operationItem.UpdateTime
@@ -103,7 +103,7 @@ func (paramList *ApiDefinition) Get(fileName string) ([]byte, error) {
     dataByte, err := json.MarshalIndent(paramList, "", "\t")
     if err != nil {
         util.CLIDebug(fmt.Sprintf("udpate help cache time failed:%v", err))
-        return nil, fmt.Errorf(util.GetMessage1(util.MSG_CACHE_UPDATETIME_ERROR, Language, string(ServiceCacheType)+" "+fileName))
+        return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_UPDATETIME_ERROR, Language, string(ServiceCacheType)+" "+fileName))
     }
     return dataByte, nil
 }
@@ -112,7 +112,7 @@ func (paramList *ApiDefinition) Set(cliFile *FileCache, dataByte []byte) error {
     paramItem := ApiDefinition{}
     err := json.Unmarshal(dataByte, &paramItem)
     if err != nil {
-        return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, string(ServiceCacheType)+" "+cliFile.filename))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, string(ServiceCacheType)+" "+cliFile.filename))
     }
     cliFile.Data = &paramItem
     cliFile.updateTime = paramItem.UpdateTime
@@ -124,7 +124,7 @@ func (regionList *ApiRegionList) Get(fileName string) ([]byte, error) {
     dataByte, err := json.MarshalIndent(regionList, "", "\t")
     if err != nil {
         util.CLIDebug(fmt.Sprintf("udpate help cache time failed:%v", err))
-        return nil, fmt.Errorf(util.GetMessage1(util.MSG_CACHE_UPDATETIME_ERROR, Language, string(ServiceCacheType)+" "+fileName))
+        return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_UPDATETIME_ERROR, Language, string(ServiceCacheType)+" "+fileName))
     }
     return dataByte, nil
 }
@@ -133,7 +133,7 @@ func (regionList *ApiRegionList) Set(cliFile *FileCache, dataByte []byte) error 
     regionItem := ApiRegionList{}
     err := json.Unmarshal(dataByte, &regionItem)
     if err != nil {
-        return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, string(ServiceCacheType)+" "+cliFile.filename))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, string(ServiceCacheType)+" "+cliFile.filename))
     }
     cliFile.Data = &regionItem
     cliFile.updateTime = regionItem.UpdateTime
@@ -142,7 +142,7 @@ func (regionList *ApiRegionList) Set(cliFile *FileCache, dataByte []byte) error 
 
 func (fc *FileCache) UpdateTime() error {
     if !fc.LoadFlag {
-        return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_NOLOAD_ERROR, Language, fc.filename))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_NOLOAD_ERROR, Language, fc.filename))
     }
     dataByte, err := fc.Data.Get(fc.filename)
     if err != nil {
@@ -151,7 +151,7 @@ func (fc *FileCache) UpdateTime() error {
     err = util.WriteFileWithLock(fc.filename, dataByte)
     if err != nil {
         util.CLIDebug(fmt.Sprintf("udpate cache time failed:%v", err))
-        return fmt.Errorf(util.GetMessage1(util.MSG_CACHE_WRITE_FAILED_ERROR, Language, fc.filename))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_FAILED_ERROR, Language, fc.filename))
     }
     return nil
 }
