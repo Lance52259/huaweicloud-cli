@@ -595,7 +595,7 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
 }
 
 func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegionList, error) {
-    split := strings.Split(operation, refSeparator)
+    split := strings.Split(operation, string(os.PathSeparator))
     apiVersion := config.NullString
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”

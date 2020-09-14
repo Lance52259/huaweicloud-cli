@@ -9,6 +9,7 @@ import (
     "hwcloudcli/util"
     "io/ioutil"
     "net/http"
+    "os"
     "strings"
     "time"
 )
@@ -101,7 +102,7 @@ func ConstructReportInfo(operation string, commandStr []string) ReportInfo {
     }
 
     if operation != config.NullString {
-        split := strings.Split(operation, refSeparator)
+        split := strings.Split(operation, string(os.PathSeparator))
         if len(split) == 2 {
             reportInfo.ApiName = split[0]
             reportInfo.InfoVersion = split[1]
