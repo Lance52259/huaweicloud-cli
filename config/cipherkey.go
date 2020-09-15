@@ -314,7 +314,7 @@ func resetRootKey() (CipherKey, error) {
         util.RemovePath(cipherFilePath)
         util.RenamePath(cipherFilePathTemp, cipherFilePath)
         util.CLIDebug("cipherkey.resetRootKey load cipherkey failed")
-        return cipherKey, fmt.Errorf(util.GetMessage1(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language, rootPath))
+        return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language, rootPath))
     }
     return cipherKey, nil
 }

@@ -1,7 +1,9 @@
 package util
 
 import (
+    "bytes"
     "fmt"
+    "io/ioutil"
     "log"
     "os"
     "path/filepath"
@@ -13,7 +15,6 @@ var (
     DebugMode      = false
     debugLog       *log.Logger
     HistoryLogFile = "history.log"
-    LogFileSize    = int64(100 * 1024 * 1024)
     CliFileAbsPath = ""
     CliHome        = ""
 )
@@ -53,13 +54,13 @@ func GetLogPath() (logPath string) {
 }
 
 // 获取cli命令文件的绝对路径
-func SetCliAbsPath() () {
+func SetCliAbsPath() error {
     cmd := os.Args[0]
     var err error
-    //执行命令时的绝对路径
+    // 执行命令时的绝对路径
     CliHome, err = filepath.Abs(filepath.Dir(cmd))
     if err != nil {
-        panic("Get cmd abs path error!")
+        return err
     }
     arr := strings.Split(cmd, string(os.PathSeparator))
     cliName := arr[len(arr)-1]
@@ -70,28 +71,23 @@ func SetCliAbsPath() () {
     CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
     // 在cliHome下 查找文件是否存在
     _, err = os.Stat(CliFileAbsPath)
-    if err == nil {
-        return
-    }
-    if !os.IsNotExist(err) {
-        return
+    if err == nil || !os.IsNotExist(err) {
+        return nil
     }
     CLIDebug(fmt.Sprintf("%s not exist.", CliFileAbsPath))
     // 不存在则需从path中查找 windows不区分大小写，linux为大写PATH
     pathArray := strings.Split(os.Getenv("PATH"), string(os.PathListSeparator))
     for _, path := range pathArray {
         CliHome = path
-        CLIDebug(fmt.Sprintf("Find %s in %s", cliName, path))
         CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
         _, err := os.Stat(CliFileAbsPath)
-        if err == nil {
-            return
+
+        if err == nil || !os.IsNotExist(err) {
+            return nil
         }
-        if !os.IsNotExist(err) {
-            return
-        }
+
     }
-    panic("Can't find the cli home!")
+    return fmt.Errorf("can't find the hcloud cli tool")
 }
 
 func isContainSensitiveWords(key string) bool {
@@ -120,48 +116,50 @@ func sensitiveWordsAnonymization(commandStr string) string {
     return commandStr
 }
 
-func IsLogFull() bool {
-    historyPath := GetLogPath() + HistoryLogFile
-    fileInfo, err := os.Stat(historyPath)
-    if err != nil {
-        return false
-    }
-    return fileInfo.Size() >= LogFileSize
-}
-
 func RecordCommand(commandStr []string, result string) (err error) {
     var str string
     historyPath := GetLogPath() + HistoryLogFile
-    fileInfo, err := os.Stat(historyPath)
-    if err == nil {
-        if fileInfo.Size() >= LogFileSize {
-            fmt.Println("[ERROR] log file is full")
-            str += time.Now().Format("2006-01-02 15:04:05.000") + " [ERROR] log file is full\n"
-        } else if fileInfo.Size() >= LogFileSize*80/100 {
-            fmt.Println("[WARNING] the size of log file is over than 80% of the Max size[100M] size")
-            str += time.Now().Format("2006-01-02 15:04:05.000") + " [WARNING] the size of log file is over than 80% of the Max size[100M]\n"
-        }
-    }
 
-    fd, err := os.OpenFile(historyPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0666)
+    fd, err := os.OpenFile(historyPath, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0666)
     if err != nil {
-        return err
+        return fmt.Errorf(GetMessage(MSG_HISTORY_FILE_RECORD_ERROR, Language))
     }
     defer fd.Close()
-    spaceStr := " "
-    str += time.Now().Format("2006-01-02 15:04:05.000")
-    str += spaceStr
-    str += CliFileAbsPath + spaceStr
-    for i := 1; i < len(commandStr); i++ {
-        str += sensitiveWordsAnonymization(commandStr[i]) + " "
-    }
-    str += spaceStr + spaceStr + spaceStr + spaceStr
-    str += result
-    str += NewlineSeparator
-
-    _, err = fd.Write([]byte(str))
+    historyCmdBytes, err := ioutil.ReadAll(fd)
     if err != nil {
-        return err
+        return fmt.Errorf(GetMessage(MSG_HISTORY_FILE_RECORD_ERROR, Language))
+    }
+    var lines int
+    indexes := make(map[int]int)
+    for i, d := range historyCmdBytes {
+        if d == '\n' {
+            lines++
+            indexes[lines] = i
+        }
+    }
+    var hisStr string
+    if lines > maxRecordCount {
+        begin := indexes[lines-maxRecordCount]
+        hisStr = (string(historyCmdBytes[begin+1:]))
+    } else {
+        hisStr = (string(historyCmdBytes[:]))
+    }
+
+    var buffer bytes.Buffer
+    str += fmt.Sprintf("%s %s ", time.Now().Format("2006-01-02 15:04:05.000"), CliFileAbsPath)
+    for i := 1; i < len(commandStr); i++ {
+        buffer.WriteString(sensitiveWordsAnonymization(commandStr[i]) + " ")
+    }
+    str += fmt.Sprintf("%s    %s\n", buffer.String(), result)
+
+    // clear
+    err = os.Truncate(historyPath, 0)
+    if err != nil {
+        return fmt.Errorf(GetMessage(MSG_HISTORY_FILE_RECORD_ERROR, Language))
+    }
+    _, err = fd.Write([]byte(hisStr + str))
+    if err != nil {
+        return fmt.Errorf(GetMessage(MSG_HISTORY_FILE_RECORD_ERROR, Language))
     }
     return nil
 }
@@ -172,7 +170,7 @@ func IsDebug() bool {
 
 func CLIDebug(str string) {
     if IsDebug() {
-        if os.Getenv("COMP_LINE") == "" && os.Getenv("COMP_POINT") == "" {
+        if os.Getenv("COMP_LINE") == nullString && os.Getenv("COMP_POINT") == nullString {
             debugLog.Println(str)
         }
     }

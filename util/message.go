@@ -2,9 +2,20 @@ package util
 
 import (
     "fmt"
+    "github.com/gookit/color"
 )
 
-var dict = make(map[string]string)
+var (
+    dict = make(map[string]string)
+    // Error color style
+    Error = &color.Theme{Name: "error", Style: color.Style{color.OpBold, color.FgRed}}
+    // Info color style
+    Info = &color.Theme{Name: "info", Style: color.Style{color.OpBold, color.FgGreen}}
+    // Warn color style
+    Warn = &color.Theme{Name: "warning", Style: color.Style{color.OpBold, color.FgYellow}}
+    // Note color style
+    Note = &color.Theme{Name: "note", Style: color.Style{color.OpBold, color.FgLightCyan}}
+)
 
 const (
     LANG_CN_SUFFIX                                           = "_cn"
@@ -62,10 +73,10 @@ const (
     MSG_INPUT_VALID_REGION_FAILED                            = "INPUT_VALID_REGION_FAILED"
     MSG_JSONINPUT_USAGE_TIP                                  = "JSONINPUT_USAGE_TIP"
     MSG_META_BODY_PARSE_FAILED_ERROR                         = "META_BODY_PARSE_FAILED_ERROR"
+    MSG_META_BODY_STR_PARSE_FAILED_ERROR                     = "META_BODY_STR_PARSE_FAILED_ERROR"
     MSG_META_CONSTRUCT_ERROR                                 = "ETA_CONSTRUCT_ERROR"
     MSG_META_PARAM_NOT_ARRAY_ERROR                           = "META_PARAM_NOT_ARRAY_ERROR"
     MSG_MODE_USAGE_TIP                                       = "MODE_USAGE_TIP"
-    MSG_VISITTING_TIP                                        = "VISITTING_TIP"
     MSG_GET_MORE_INFORMATION_TIP                             = "GET_MORE_INFORMATION_TIP"
     MSG_OPERATION_HELP_TIP                                   = "OPERATION_HELP_TIP"
     MSG_OPERATION_INVALID_ERROR                              = "OPERATION_INVALID_ERROR"
@@ -180,6 +191,13 @@ const (
     MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP             = "REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP"
     MSG_GET_API_REGION_LIST_ERROR                            = "GET_API_REGION_LIST_ERROR"
     MSG_THE_LATEST_VERSION_TIP                               = "THE_LATEST_VERSION_TIP"
+    MSG_FIND_HCLOUD_ERROR                                    = "FIND_HCLOUD_ERROR"
+    MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR                  = "WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR"
+    MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR             = "CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR"
+    MSG_JSON_MARSHAL_ERROR                                   = "JSON_MARSHAL_ERROR"
+    MSG_JSON_PARSE_FAIL_PRINT_ERROR                          = "JSON_PARSE_FAIL_PRINT_ERROR"
+    MSG_RELEASE_FILE_LOCK_FAILED_ERROR                       = "RELEASE_FILE_LOCK_FAILED_ERROR"
+    MSG_HISTORY_FILE_RECORD_ERROR                            = "HISTORY_FILE_RECORD_ERROR"
 )
 
 func init() {
@@ -198,6 +216,10 @@ func paramInit() {
     dict[MSG_PARAM_UNKNOW_TYPE_ERROR+LANG_EN_SUFFIX] = "The type of the parameter %s is not supported."
     dict[MSG_PARAM_JSON_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析JSON文件参数失败"
     dict[MSG_PARAM_JSON_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse the JSON file."
+    dict[MSG_JSON_MARSHAL_ERROR+LANG_CN_SUFFIX] = "参数转换为json失败: %s."
+    dict[MSG_JSON_MARSHAL_ERROR+LANG_EN_SUFFIX] = "Parameter conversion to json failed: %s."
+    dict[MSG_JSON_PARSE_FAIL_PRINT_ERROR+LANG_CN_SUFFIX] = "解析json失败: %s, 无法正常输出."
+    dict[MSG_JSON_PARSE_FAIL_PRINT_ERROR+LANG_EN_SUFFIX] = "Failed to parse json: %s, unable to print output normally."
     dict[MSG_PARAM_FORMAT_ERROR+LANG_CN_SUFFIX] = "参数:%s的格式错误，正确格式为：--param=value"
     dict[MSG_PARAM_FORMAT_ERROR+LANG_EN_SUFFIX] = "Incorrect format of the parameter %s. The correct format is: --param=value"
     dict[MSG_PARAM_REQUIRED_MISSING_ERROR+LANG_CN_SUFFIX] = "缺少必填参数: %s"
@@ -386,6 +408,8 @@ func configInit() {
 func metaInit() {
     dict[MSG_META_BODY_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析元数据文件body失败"
     dict[MSG_META_BODY_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse the metadata file body."
+    dict[MSG_META_BODY_STR_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析请求中body体内容失败"
+    dict[MSG_META_BODY_STR_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "parse body str failed."
     dict[MSG_META_PARAM_NOT_ARRAY_ERROR+LANG_CN_SUFFIX] = "body中%s不是数组"
     dict[MSG_META_PARAM_NOT_ARRAY_ERROR+LANG_EN_SUFFIX] = "The %s in the body is not an array."
     dict[MSG_META_CONSTRUCT_ERROR+LANG_CN_SUFFIX] = "构造元数据失败"
@@ -460,16 +484,16 @@ func usageInit() {
 }
 
 func otherInit() {
+    dict[MSG_FIND_HCLOUD_ERROR+LANG_CN_SUFFIX] = "找不到hcloud工具"
+    dict[MSG_FIND_HCLOUD_ERROR+LANG_EN_SUFFIX] = "Can't find the hcloud cli tool!"
     dict[MSG_REGION_OR_PROJECT_TIP+LANG_CN_SUFFIX] = "若之前在配置里添加过%s，调用时可以不输入，也可以输入特定的%s；若未在配置中添加过，调用时必须输入"
     dict[MSG_REGION_OR_PROJECT_TIP+LANG_EN_SUFFIX] = "Enter a %s if you have not added it during configuration. Otherwise, you can choose not to define the parameter or to specify a specific %s."
     dict[MSG_OPERATION_INVALID_ERROR+LANG_CN_SUFFIX] = "不支持的operation: %s, 可用operation如下 'Available Operations' 所列."
     dict[MSG_OPERATION_INVALID_ERROR+LANG_EN_SUFFIX] = "Unsupported operation: %s, available operations are listed in 'Available Operations' below."
     dict[MSG_OPERATION_HELP_TIP+LANG_CN_SUFFIX] = "运行 hcloud %s <operation> --help 获取更多的关于operation的使用帮助"
     dict[MSG_OPERATION_HELP_TIP+LANG_EN_SUFFIX] = "Run hcloud %s <operation> --help to obtain the detailed operation guide."
-    dict[MSG_VISITTING_TIP+LANG_CN_SUFFIX] = "访问 "
-    dict[MSG_VISITTING_TIP+LANG_EN_SUFFIX] = "Visit "
-    dict[MSG_GET_MORE_INFORMATION_TIP+LANG_CN_SUFFIX] = " 获取更多信息"
-    dict[MSG_GET_MORE_INFORMATION_TIP+LANG_EN_SUFFIX] = " for more help information"
+    dict[MSG_GET_MORE_INFORMATION_TIP+LANG_CN_SUFFIX] = "访问 https://support.huaweicloud.com/devg-hcli/hcli_01.html 获取更多信息"
+    dict[MSG_GET_MORE_INFORMATION_TIP+LANG_EN_SUFFIX] = "Visit https://support.huaweicloud.com/devg-hcli/hcli_01.html for more help information"
     dict[MSG_SERVICE_NO_ERROR+LANG_CN_SUFFIX] = "请输入service"
     dict[MSG_SERVICE_NO_ERROR+LANG_EN_SUFFIX] = "Enter a service name."
     dict[MSG_OPERATION_INVALID_NOTIP_ERROR+LANG_CN_SUFFIX] = "不支持的operation: %s"
@@ -484,6 +508,14 @@ func otherInit() {
     dict[MSG_UNKNOW_COMMAND_ERROR+LANG_EN_SUFFIX] = "Unsupported comand: %s"
     dict[MSG_WAIT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "等待命令:%s完成超时"
     dict[MSG_WAIT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Waiting for the command:%s completion timed out."
+    dict[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "等待命令完成超时."
+    dict[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Waiting for command completion timed out."
+    dict[MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR+LANG_CN_SUFFIX] = "请根据job id检查命令状态."
+    dict[MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR+LANG_EN_SUFFIX] = "please check the command status by job id."
+    dict[MSG_RELEASE_FILE_LOCK_FAILED_ERROR+LANG_CN_SUFFIX] = "释放文件锁失败: %s."
+    dict[MSG_RELEASE_FILE_LOCK_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to release file lock: %s."
+    dict[MSG_HISTORY_FILE_RECORD_ERROR+LANG_CN_SUFFIX] = "记录操作日志失败."
+    dict[MSG_HISTORY_FILE_RECORD_ERROR+LANG_EN_SUFFIX] = "Failed to record local operation log."
     dict[MSG_ASSOCIATION_OPERATIONS_TIP+LANG_CN_SUFFIX] = "你可能是需要如下操作:"
     dict[MSG_ASSOCIATION_OPERATIONS_TIP+LANG_EN_SUFFIX] = "You may be looking for one of the following APIs:"
     dict[MSG_AUTH_FAILED_ERROR+LANG_CN_SUFFIX] = "鉴权失败"
@@ -558,7 +590,7 @@ func apiexplorerInit() {
     dict[MSG_INPUT_VALID_REGION_FAILED+LANG_CN_SUFFIX] = "输入的region: %s 有误, 支持的region如下: %s"
     dict[MSG_INPUT_VALID_REGION_FAILED+LANG_EN_SUFFIX] = "Enter region: %s error, The following regions are supported: %s"
 }
-func GetMessage1(msgCode string, lang string, str string) (message string) {
+func GetMessageWithOneParam(msgCode string, lang string, str string) (message string) {
     message = dict[msgCode+MSG_CODE_LINK+lang]
     message = fmt.Sprintf(message, str)
     return
@@ -569,20 +601,40 @@ func GetMessage(msgCode string, lang string) (message string) {
     return
 }
 
-func GetMessage2(msgCode string, lang string, str1, str2 string) (message string) {
+func GetMessageWithTwoParam(msgCode string, lang string, str1, str2 string) (message string) {
     message = dict[msgCode+MSG_CODE_LINK+lang]
     message = fmt.Sprintf(message, str1, str2)
     return
 }
 
-func GetMessage3(msgCode string, lang string, str1, str2, str3 string) (message string) {
+func GetMessageWithThreeParam(msgCode string, lang string, str1, str2, str3 string) (message string) {
     message = dict[msgCode+MSG_CODE_LINK+lang]
     message = fmt.Sprintf(message, str1, str2, str3)
     return
 }
 
-func GetMessage4(msgCode string, lang string, str1, str2, str3, str4 string) (message string) {
+func GetMessageWithFourParam(msgCode string, lang string, str1, str2, str3, str4 string) (message string) {
     message = dict[msgCode+MSG_CODE_LINK+lang]
     message = fmt.Sprintf(message, str1, str2, str3, str4)
     return
+}
+
+// Errorln 以 Error style 打印信息
+func Errorln(a ...interface{}) {
+    Error.Println(a...)
+}
+
+// Infoln 以 Info style 打印信息
+func Infoln(a ...interface{}) {
+    Info.Println(a...)
+}
+
+// Warnln 以 Warn style 打印信息
+func Warnln(a ...interface{}) {
+    Warn.Println(a...)
+}
+
+// Noteln 以 Note style 打印信息
+func Noteln(a ...interface{}) {
+    Note.Println(a...)
 }

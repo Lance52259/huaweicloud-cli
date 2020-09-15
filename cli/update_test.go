@@ -25,16 +25,6 @@ func TestGetUpdateParam(t *testing.T) {
     }
 }
 
-func TestCheckUpgradeParam(t *testing.T) {
-    cmd := []string{"hcloud", "update", "--help"}
-    err := checkUpgradeParam(cmd)
-    assert.Equal(t, "this is help", err.Error())
-
-    cmd = []string{"hcloud", "update", "--count=1"}
-    err = checkUpgradeParam(cmd)
-    assert.Equal(t, "param error", err.Error())
-}
-
 func TestCalShaValue(t *testing.T) {
     str := "1234"
     result, err := calShaValue([]byte(str))

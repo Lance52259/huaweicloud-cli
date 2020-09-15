@@ -338,24 +338,24 @@ func openAutoComplete(singleCmd []string) {
     bin, err := getCliPath()
     if err != nil {
         _ = util.RecordCommand(os.Args, config.Failed)
-        fmt.Println(util.GetMessage1(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
         return
     }
     installers := getCompleteBash()
     if len(installers) <= 0 {
         _ = util.RecordCommand(os.Args, config.Failed)
-        fmt.Println(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR, config.Language))
+        util.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR, config.Language))
         return
     }
     for _, i := range installers {
         err := i.InstallCompletion(s, bin)
         if err != nil {
-            fmt.Println(err)
+            util.Errorln(err)
             return
         }
     }
     _ = util.RecordCommand(os.Args, config.Success)
-    fmt.Println(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS, config.Language))
+    util.Infoln(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS, config.Language))
 }
 
 // disable command auto-Complete
@@ -364,24 +364,24 @@ func closeAutoComplete(singleCmd []string) {
     bin, err := getCliPath()
     if err != nil {
         _ = util.RecordCommand(os.Args, config.Failed)
-        fmt.Println(util.GetMessage1(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
         return
     }
     installers := getCompleteBash()
     if len(installers) <= 0 {
         _ = util.RecordCommand(os.Args, config.Failed)
-        fmt.Println(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
+        util.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
         return
     }
     for _, i := range installers {
         err := i.UninstallCompletion(s, bin)
         if err != nil {
-            fmt.Println(err)
+            util.Errorln(err)
             return
         }
     }
     _ = util.RecordCommand(os.Args, config.Success)
-    fmt.Println(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS, config.Language))
+    util.Infoln(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS, config.Language))
 }
 
 // (un)install in bashInstaller
@@ -538,13 +538,13 @@ func removeContentToTempFile(name, content string) (string, error) {
     backup := name + "_temp.bck"
     rf, err := os.Open(name)
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
     defer rf.Close()
     // 创建一个新的,使用"_temp.bck"为后缀的临时文件
     wf, err := os.Create(backup)
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
     defer wf.Close()
 
@@ -556,7 +556,7 @@ func removeContentToTempFile(name, content string) (string, error) {
             break
         }
         if err != nil {
-            return "", err
+            return config.NullString, err
         }
         if isPrefix {
             prefix = append(prefix, line...)
@@ -569,7 +569,7 @@ func removeContentToTempFile(name, content string) (string, error) {
         }
         _, err = wf.WriteString(str + util.NewlineSeparator)
         if err != nil {
-            panic(util.GetMessage(util.MSG_WRITE_CONTENT_TO_FILE_ERROR, config.Language))
+            return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_WRITE_CONTENT_TO_FILE_ERROR, config.Language))
         }
         prefix = prefix[:0]
     }

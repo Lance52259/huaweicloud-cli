@@ -9,7 +9,9 @@ import (
     "hwcloudcli/util"
     "io/ioutil"
     "net/http"
+    "os"
     "strings"
+    "time"
 )
 
 const (
@@ -39,6 +41,10 @@ func CreateReportInfo() ReportInfo {
 
 // 上报用户使用信息
 func SendReportInfoRequest(reportInfo ReportInfo, url string) {
+    if !isNeedSendReportInfo(reportInfo.UserId) {
+        return
+    }
+
     jsons, err := json.Marshal(reportInfo)
     if err != nil {
         util.CLIDebug("cli.SendReportInfoRequest Marshal reportInfo error:" + err.Error())
@@ -96,7 +102,7 @@ func ConstructReportInfo(operation string, commandStr []string) ReportInfo {
     }
 
     if operation != config.NullString {
-        split := strings.Split(operation, refSeparator)
+        split := strings.Split(operation, string(os.PathSeparator))
         if len(split) == 2 {
             reportInfo.ApiName = split[0]
             reportInfo.InfoVersion = split[1]
@@ -257,7 +263,7 @@ func getResponseJsonBody(response *http.Response) map[string]interface{} {
     if isSuccess(response.StatusCode) {
         err := util.ConvertStrToMap(bodyStr, &bodyMap)
         if err != nil {
-            util.CLIDebug(util.GetMessage(util.MSG_OUTPUT_UNKNOW_ERROR, config.Language))
+            util.CLIDebug(fmt.Sprintf("cli.ConvertStrToMap Read response failed:%v", err))
         }
     } else {
         util.CLIDebug(fmt.Sprintf("cli.getResponseJsonBody response StatusCode failed:%v", bodyStr))
@@ -296,6 +302,46 @@ func SendHelpReportInfo(operation string, commandStr []string) {
     debugTemp := util.DebugMode
     util.DebugMode = false
     reportInfo := ConstructReportInfo(operation, commandStr)
-    util.DebugMode = debugTemp
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
+    util.DebugMode = debugTemp
+}
+
+func isNeedSendReportInfo(userId string) bool {
+    userMessage := getReportMessage()
+    today := time.Now().Format("20060102")
+    if lastReportTime, ok := userMessage[userId]; ok {
+        if lastReportTime >= today {
+            return false
+        }
+    }
+    userMessage[userId] = today
+    err := saveReport(userMessage)
+    if err != nil {
+        return true
+    }
+    return true
+}
+
+func saveReport(userMessage map[string]string) (err error) {
+    reportBytes, err := json.MarshalIndent(userMessage, config.NullString, "\t")
+    if err != nil {
+        return
+    }
+    path := meta.GetRootPath() + meta.ReportMessageFile
+    return ioutil.WriteFile(path, reportBytes, 0600)
+}
+
+func getReportMessage() map[string]string {
+    userMessage := make(map[string]string)
+    fileName := meta.GetRootPath() + meta.ReportMessageFile
+    b, err := ioutil.ReadFile(fileName)
+    if err != nil {
+        return userMessage
+    }
+
+    err = json.Unmarshal([]byte(string(b)), &userMessage)
+    if err != nil {
+        return userMessage
+    }
+    return userMessage
 }

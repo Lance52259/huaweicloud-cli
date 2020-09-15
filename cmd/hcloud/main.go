@@ -11,7 +11,6 @@ import (
 )
 
 func initCli() error {
-
     meta.SetDefaultPath()
     meta.SetMetaExpireTime()
     cli.SetInnerRequestFlag()
@@ -19,20 +18,17 @@ func initCli() error {
     cli.SetCliIsMutual(os.Args)
     debug.SetTraceback("crash")
     // 设置可执行文件全路径  记录日志用全路径
-    util.SetCliAbsPath()
-    if util.IsLogFull() {
-        _ = util.RecordCommand(os.Args, config.Failed)
-        // EDQUOT  122 Quota exceeded  超出磁盘配额
-        os.Exit(122)
+    err := util.SetCliAbsPath()
+    if err != nil {
+        return fmt.Errorf(util.GetMessage(util.MSG_FIND_HCLOUD_ERROR, config.Language))
     }
-
     return nil
 }
 
 func main() {
     err := initCli()
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return
     }
 
@@ -45,7 +41,7 @@ func main() {
 
     err = config.SetLanguage()
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return
     }
     meta.Language = config.Language

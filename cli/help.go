@@ -3,11 +3,11 @@ package cli
 import (
     "bytes"
     "fmt"
-    "github.com/gookit/color"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "net/http"
+    "os"
     "sort"
     "strconv"
     "strings"
@@ -72,7 +72,7 @@ func serviceSupport() {
     services, _, _, err := getAllService()
     if err != nil {
         fmt.Println()
-        fmt.Println(err)
+        util.Errorln(err)
         return
     }
 
@@ -98,24 +98,22 @@ func SystemHelp(flag bool) {
     optionHelp()
     fmt.Println()
     fmt.Println(util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP, config.Language))
-    fmt.Println(config.SpaceStr + configureOperate)
-    fmt.Println(config.SpaceStr + autoCompleteOperate)
-    fmt.Println(config.SpaceStr + updateOperate)
-    fmt.Println(config.SpaceStr + metaOperate)
-    fmt.Println(config.SpaceStr + versionOperate)
-    fmt.Println(config.SpaceStr + historyOperate)
+    util.Noteln(config.SpaceStr + configureOperate)
+    util.Noteln(config.SpaceStr + autoCompleteOperate)
+    util.Noteln(config.SpaceStr + updateOperate)
+    util.Noteln(config.SpaceStr + metaOperate)
+    util.Noteln(config.SpaceStr + versionOperate)
+    util.Noteln(config.SpaceStr + historyOperate)
     fmt.Println()
 
     if flag {
         serviceSupport()
     } else {
-        fmt.Println(util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP, config.Language))
+        util.Warnln(util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP, config.Language))
     }
 
     fmt.Println()
-    fmt.Print(util.GetMessage(util.MSG_VISITTING_TIP, config.Language))
-    color.Yellow.Print(config.SupportUrl)
-    fmt.Println(util.GetMessage(util.MSG_GET_MORE_INFORMATION_TIP, config.Language))
+    util.Warnln(util.GetMessage(util.MSG_GET_MORE_INFORMATION_TIP, config.Language))
     fmt.Println()
 
 }
@@ -169,7 +167,7 @@ func getRequired(param *meta.InnerParam) (paramValue string) {
 }
 
 func getRegionOrProjectUsage(key string) string {
-    return util.GetMessage2(util.MSG_REGION_OR_PROJECT_TIP, config.Language, key, key)
+    return util.GetMessageWithTwoParam(util.MSG_REGION_OR_PROJECT_TIP, config.Language, key, key)
 }
 
 func isHiddenParam(name string) bool {
@@ -177,20 +175,22 @@ func isHiddenParam(name string) bool {
 }
 
 func AssociationService(commandStr []string, service, input string) {
-
-    operations, _, err := getServiceOperations(service)
-    if err != nil {
-        return
-    }
-
-    isValidInput := false
     helpCmd := &Command{
         service: service,
         isHelp:  true,
     }
+    operations, _, err := getServiceOperations(service)
+    if err != nil {
+        fmt.Println(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
+        helpCmd.help(commandStr)
+        return
+    }
+
+    isValidInput := false
+
     split := strings.Split(input, refSeparator)
     if len(split) > 2 {
-        fmt.Println(service, util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
+        util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
         helpCmd.help(commandStr)
         return
     }
@@ -200,7 +200,7 @@ func AssociationService(commandStr []string, service, input string) {
         lowerOperation := strings.ToLower(apiName)
         if strings.Contains(lowerOperation, strings.ToLower(split[0])) {
             if !isValidInput {
-                fmt.Println(service, util.GetMessage1(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
+                util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
                 fmt.Println()
                 fmt.Println(util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP, config.Language))
                 fmt.Println()
@@ -224,15 +224,15 @@ func AssociationService(commandStr []string, service, input string) {
     err = sliceColumnPrint(serviceParamSlice)
     if err != nil {
         for _, serviceParam := range serviceParamSlice {
-            fmt.Println(config.SpaceStr + serviceParam)
+            util.Noteln(config.SpaceStr + serviceParam)
         }
     }
 
     if isValidInput {
         fmt.Println()
-        fmt.Println(util.GetMessage1(util.MSG_OPERATION_HELP_TIP, config.Language, service))
+        util.Warnln(util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, config.Language, service))
     } else {
-        fmt.Println(service, util.GetMessage1(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
+        util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
         helpCmd.help(commandStr)
     }
 }
@@ -332,12 +332,12 @@ func MetaCmdHelp() {
 
 func writeLocalCache(fileName string, fcType meta.CacheType, items []string, globalService []string) {
     newCache := meta.NewFileCache(fcType, fileName)
-    operationList := meta.ItemList{}
-    operationList.UpdateTime = time.Now().Unix()
+    serviceList := meta.ServiceList{}
+    serviceList.UpdateTime = time.Now().Unix()
 
-    operationList.Items = items
-    operationList.GlobalServer = globalService
-    newCache.SetCacheData(&operationList)
+    serviceList.Items = items
+    serviceList.GlobalServer = globalService
+    newCache.SetCacheData(&serviceList)
     _ = newCache.UpdateTime()
 }
 
@@ -345,7 +345,7 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
     fileName := meta.GetFullFileName(service, meta.ApiListFile)
     isLocalCache := false
 
-    fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
+    fileCache, err := meta.GetTemplateCache(fileName, meta.OperationCacheType)
     if err == nil && !fileCache.IsExpired() {
         item, ok := fileCache.Data.(*meta.OperationList)
         if ok && item.ApiList != nil {
@@ -360,7 +360,7 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
         servicePath := meta.GetServicePath(service)
         util.MakeDirIfNotExist(servicePath)
 
-        newCache := meta.NewFileCache(meta.FC_OPERATION, fileName)
+        newCache := meta.NewFileCache(meta.OperationCacheType, fileName)
         newCache.SetCacheData(remoteOperations)
         _ = newCache.UpdateTime()
 
@@ -429,10 +429,10 @@ func getAllService() ([]string, []string, bool, error) {
     isLocalCache := false
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
 
-    fileCache, err := meta.GetTemplateCache(fileName, meta.FC_HELP)
+    fileCache, err := meta.GetTemplateCache(fileName, meta.ServiceCacheType)
     if err == nil && !fileCache.IsExpired() {
-        item, ok := fileCache.Data.(*meta.ItemList)
-        if ok && item.GlobalServer != nil {
+        item, ok := fileCache.Data.(*meta.ServiceList)
+        if ok && item.GlobalServer != nil && item.Items != nil {
             isLocalCache = true
             return item.Items, item.GlobalServer, isLocalCache, nil
         }
@@ -440,14 +440,14 @@ func getAllService() ([]string, []string, bool, error) {
 
     remoteServices, globalService, err := getServicesFromRemote()
     if err == nil {
-        writeLocalCache(fileName, meta.FC_HELP, remoteServices, globalService)
+        writeLocalCache(fileName, meta.ServiceCacheType, remoteServices, globalService)
         return remoteServices, globalService, isLocalCache, nil
     }
 
     if fileCache != nil && fileCache.IsExpired() {
         _ = fileCache.UpdateTime()
         isLocalCache = true
-        item, ok := fileCache.Data.(*meta.ItemList)
+        item, ok := fileCache.Data.(*meta.ServiceList)
         if ok && item.GlobalServer != nil {
             return item.Items, item.GlobalServer, isLocalCache, nil
         }
@@ -562,7 +562,7 @@ func getOperationsFromRemote(service string) (operationList *meta.OperationList,
 }
 
 func getProductTemplate(service string, operation string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
-    split := strings.Split(operation, refSeparator)
+    split := strings.Split(operation, string(os.PathSeparator))
     apiVersion := config.NullString
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
@@ -571,7 +571,7 @@ func getProductTemplate(service string, operation string, region string, isMulti
     }
     suffix := getTemplateSuffix(region, apiVersion)
     fileName := meta.GetFullFileName(service, split[0]+suffix+".yaml")
-    fileCache, err := meta.GetTemplateCache(fileName, meta.FC_API)
+    fileCache, err := meta.GetTemplateCache(fileName, meta.ParamCacheType)
     if err == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != config.NullString) {
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
@@ -581,7 +581,7 @@ func getProductTemplate(service string, operation string, region string, isMulti
         servicePath := meta.GetServicePath(service)
         util.MakeDirIfNotExist(servicePath)
 
-        newCache := meta.NewFileCache(meta.FC_API, fileName)
+        newCache := meta.NewFileCache(meta.ParamCacheType, fileName)
         newCache.SetCacheData(remoteApiDef)
         _ = newCache.UpdateTime()
 

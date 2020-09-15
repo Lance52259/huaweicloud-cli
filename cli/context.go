@@ -68,7 +68,7 @@ func hasDuplicateReservedParam(params ...[]string) error {
             paramKeyCur, _ := getParamDetail(authParams[index])
             paramKeyPost, _ := getParamDetail(authParams[index+1])
             if paramKeyCur != config.NullString && paramKeyCur == paramKeyPost {
-                return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur))
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur))
             }
         }
     }
@@ -94,7 +94,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 
         if reservedParam, authParam := isReservedParam(paramKey); reservedParam {
             if paramPosition != option {
-                return fmt.Errorf(util.GetMessage1(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, paramKey))
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, paramKey))
             }
             if authParam {
                 ctx.authParams = append(ctx.authParams, item)
@@ -116,7 +116,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
         case formData:
             ctx.formData = append(ctx.formData, item)
         default:
-            return fmt.Errorf(util.GetMessage2(util.MSG_PARAM_INVALID_POSITION_ERROR, config.Language, item, string(paramPosition)))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, config.Language, item, string(paramPosition)))
         }
     }
 
@@ -299,7 +299,7 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
             project = ctx.profile.ProjectId
             templateCtx[userProjectId] = project
             if len(project) == 0 {
-                return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, userProjectId))
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, userProjectId))
             }
         }
     }
@@ -337,7 +337,7 @@ func addQueryParameters(queryKey string, values []interface{}) (queryStr string,
         } else if v, ok := item.(bool); ok {
             queryStr += addSign + queryKey + equalSign + strconv.FormatBool(v)
         } else {
-            return queryStr, fmt.Errorf(util.GetMessage1(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, config.Language, queryKey))
+            return queryStr, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, config.Language, queryKey))
         }
     }
     return queryStr, nil
@@ -364,7 +364,7 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
                     }
                     queryStr += paramStr
                 } else {
-                    return fmt.Errorf(util.GetMessage1(util.MSG_PARAM_UNKNOW_TYPE_ERROR, config.Language, queryKey))
+                    return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, config.Language, queryKey))
                 }
             }
         }
@@ -411,14 +411,14 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
         return
     }
 
-    cliRequest.Bodymap, err = buildBody(ctx.bodyParams, requestBody)
+    cliRequest.BodyMap, err = buildBody(ctx.bodyParams, requestBody)
     if err != nil {
         return err
     }
 
-    cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.Bodymap[paramPositionBody])
+    cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.BodyMap[paramPositionBody])
     if err != nil {
-        return fmt.Errorf("parse body str failed")
+        return fmt.Errorf(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR, config.Language))
     }
 
     if util.IsDebug() {
@@ -475,7 +475,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
         }
         file, fileErr := os.Open(dir + string(os.PathSeparator) + filename)
         if fileErr != nil {
-            return fmt.Errorf(util.GetMessage1(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, paramKey))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, paramKey))
         }
 
         _, fileCopyErr := io.Copy(formFile, file)
@@ -595,7 +595,7 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
 }
 
 func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegionList, error) {
-    split := strings.Split(operation, refSeparator)
+    split := strings.Split(operation, string(os.PathSeparator))
     apiVersion := config.NullString
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
@@ -603,9 +603,9 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
         apiVersion = strings.ReplaceAll(split[1], config.Colon, atSign)
     }
 
-    suffix := getTemplateSuffix("regionlist", apiVersion)
+    suffix := getTemplateSuffix(meta.RegionListFile, apiVersion)
     fileName := meta.GetServicePath(service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + ".json"
-    fileCache, err := meta.GetTemplateCache(fileName, meta.FC_REGION)
+    fileCache, err := meta.GetTemplateCache(fileName, meta.RegionCacheType)
     if err == nil && !fileCache.IsExpired() {
         return fileCache.Data.(*meta.ApiRegionList), nil
     }
@@ -615,7 +615,7 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
         regionListPath := meta.GetServicePath(service) + meta.RegionList
         util.MakeDirIfNotExist(regionListPath)
 
-        newCache := meta.NewFileCache(meta.FC_REGION, fileName)
+        newCache := meta.NewFileCache(meta.RegionCacheType, fileName)
         newCache.SetCacheData(remoteRegionList)
         _ = newCache.UpdateTime()
 
