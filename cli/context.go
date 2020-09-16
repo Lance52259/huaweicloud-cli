@@ -497,8 +497,8 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
 
 func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
 
-    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionheader] != nil {
-        if headerParam, ok := ctx.jsonInput[paramPositionheader].(map[string]interface{}); ok {
+    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionHeader] != nil {
+        if headerParam, ok := ctx.jsonInput[paramPositionHeader].(map[string]interface{}); ok {
             for headerKey, headerValue := range headerParam {
                 // transformParam
                 cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+headerKey+equalSign+headerValue.(string))

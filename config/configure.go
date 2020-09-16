@@ -714,14 +714,14 @@ func ModifyConfiguration(paramMap map[string]string, operation string) error {
         err := saveConfiguration(configuration)
         if err != nil {
             util.CLIDebug("modify configuration save config file failed")
-            return err
+            return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_SET_FAILED, Language))
         }
     }
 
     configuration, err := GetConfiguration()
     if err != nil {
         util.CLIDebug("modify configuration get config file failed")
-        return err
+        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_SET_FAILED, Language))
     }
     if paramMap[ProfileField] == NullString {
         paramMap[ProfileField] = configuration.CurrentProfile
@@ -741,7 +741,11 @@ func ModifyConfiguration(paramMap map[string]string, operation string) error {
 
     configuration.modifyProfile(profile)
     configuration.CurrentProfile = profile.ProfileName
-    return saveConfiguration(configuration)
+    err = saveConfiguration(configuration)
+    if err != nil {
+        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_SET_FAILED, Language))
+    }
+    return nil
 }
 
 func SetConfigure(paramMap map[string]string) {
@@ -778,7 +782,7 @@ func Set(paramMap map[string]string) error {
                 util.Warnln(util.GetMessage(util.MSG_CANCELED_SET, Language))
             } else if strings.EqualFold(flag, Yes) {
                 if err := ModifyConfiguration(paramMap, SetOperation); err != nil {
-                    return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_SET_FAILED, Language))
+                    return err
                 }
                 _ = util.RecordCommand(os.Args, Success)
                 util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
@@ -792,7 +796,7 @@ func Set(paramMap map[string]string) error {
     }
 
     if err := ModifyConfiguration(paramMap, SetOperation); err != nil {
-        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_SET_FAILED, Language))
+        return err
     }
     _ = util.RecordCommand(os.Args, Success)
     util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
