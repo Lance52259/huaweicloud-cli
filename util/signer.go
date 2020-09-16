@@ -33,12 +33,12 @@ var obsNecessaryHeader = []string{headerContentMd5, headerContentType, headerDat
 func GetCredentialAKSK(request *http.Request, AccessKey string, SecretKey string) error {
 
     if len(AccessKey) == 0 || len(SecretKey) == 0 {
-        return fmt.Errorf("invalid AK/SK, check your profile")
+        return fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR, Language))
     }
 
     _, err := signer.Sign(request, AccessKey, SecretKey)
     if err != nil {
-        return err
+        return fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR, Language))
     }
     return nil
 }
@@ -200,7 +200,7 @@ func doSignature(secretKey, method, canonicalizeHeader, canonicalizeUrl string) 
 func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, stsTToken string) error {
 
     if len(accessKey) == 0 || len(secretKey) == 0 {
-        return fmt.Errorf("OBS server only support AK/SK mode, check your profile")
+        return fmt.Errorf(GetMessage(MSG_OBS_SERVICE_CREDENTIAL_ERROR, Language))
     }
 
     Date := FormatUtcToRfc1123(time.Now().UTC())

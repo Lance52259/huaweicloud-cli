@@ -58,33 +58,36 @@ func TestGetHistoryCommand(t *testing.T) {
     GetHistoryCommand(cmd)
 
     // log file not exist
-    historyCmdPath := util.GetLogPath() + util.HistoryLogFile
-    _ = os.Rename(historyCmdPath, historyCmdPath+".bak")
-    cmd = []string{"hcloud", "history"}
-    GetHistoryCommand(cmd)
+    logPath, err := util.GetLogPath()
+    if err == nil {
+        historyCmdPath := logPath + util.HistoryLogFile
+        _ = os.Rename(historyCmdPath, historyCmdPath+".bak")
+        cmd = []string{"hcloud", "history"}
+        GetHistoryCommand(cmd)
 
-    // the count of log record is less than recordCount
-    commandStr := []string{"hcloud", "update"}
-    err := util.RecordCommand(commandStr, "success")
-    assert.Nil(t, err)
-    cmd = []string{"hcloud", "history"}
-    GetHistoryCommand(cmd)
-
-    // the count of log record is equal to recordCount
-    for index := 0; index < recordCount-1; index++ {
+        // the count of log record is less than recordCount
+        commandStr := []string{"hcloud", "update"}
         err = util.RecordCommand(commandStr, "success")
         assert.Nil(t, err)
+        cmd = []string{"hcloud", "history"}
+        GetHistoryCommand(cmd)
+
+        // the count of log record is equal to recordCount
+        for index := 0; index < recordCount-1; index++ {
+            err = util.RecordCommand(commandStr, "success")
+            assert.Nil(t, err)
+        }
+        cmd = []string{"hcloud", "history"}
+        GetHistoryCommand(cmd)
+
+        // the count of log record is more than recordCount
+        err = util.RecordCommand(commandStr, "success")
+        assert.Nil(t, err)
+        GetHistoryCommand(commandStr)
+
+        _ = os.Remove(historyCmdPath)
+        _ = os.Rename(historyCmdPath+".bak", historyCmdPath)
     }
-    cmd = []string{"hcloud", "history"}
-    GetHistoryCommand(cmd)
-
-    // the count of log record is more than recordCount
-    err = util.RecordCommand(commandStr, "success")
-    assert.Nil(t, err)
-    GetHistoryCommand(commandStr)
-
-    _ = os.Remove(historyCmdPath)
-    _ = os.Rename(historyCmdPath+".bak", historyCmdPath)
 }
 
 func TestPreCheckTableParam(t *testing.T) {

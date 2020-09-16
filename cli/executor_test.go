@@ -13,13 +13,13 @@ import (
 
 func TestPreProcessCommand(t *testing.T) {
 
-    inputCommandStr1 := []string{"hcloud", "--debug", "--region=XXX", "ecs", "ShowServer", "--server_id=XXXX"}
+    inputCommandStr1 := []string{"hcloud", "--debug", "--region=XXX", "HWCloudCliTest", "ShowServer", "--server_id=XXXX"}
     commandStr1 := preProcessCommand(inputCommandStr1)
-    assert.Equal(t, []string{"hcloud", "ecs", "ShowServer", "--debug", "--region=XXX", "--server_id=XXXX"}, commandStr1)
+    assert.Equal(t, []string{"hcloud", "HWCloudCliTest", "ShowServer", "--debug", "--region=XXX", "--server_id=XXXX"}, commandStr1)
 
-    inputCommandStr2 := []string{"hcloud", "--debug", "--region=XXX", "--output=XXX", "ecs", "ShowServer", "--server_id=XXXX"}
+    inputCommandStr2 := []string{"hcloud", "--debug", "--region=XXX", "--output=XXX", "HWCloudCliTest", "ShowServer", "--server_id=XXXX"}
     commandStr2 := preProcessCommand(inputCommandStr2)
-    assert.Equal(t, []string{"hcloud", "ecs", "ShowServer", "--output=XXX", "--debug", "--region=XXX", "--server_id=XXXX"}, commandStr2)
+    assert.Equal(t, []string{"hcloud", "HWCloudCliTest", "ShowServer", "--output=XXX", "--debug", "--region=XXX", "--server_id=XXXX"}, commandStr2)
 
     inputCommandStr3 := []string{"hcloud", "--debug", "--region=XXX", "--project-id=XXX"}
     commandStr3 := preProcessCommand(inputCommandStr3)
@@ -110,11 +110,11 @@ func TestGetCommandParams(t *testing.T) {
     commandParams = getCommandParams(inputParams)
     assert.Equal(t, []string{"--profile=test", "--output=table"}, commandParams)
 
-    inputParams = []string{"hcloud", "ecs", "ListServersDetails", "--page=2", "--profile=test", "--output=table"}
+    inputParams = []string{"hcloud", "HWCloudCliTest", "AddResource", "--page=2", "--profile=test", "--output=table"}
     commandParams = getCommandParams(inputParams)
     assert.Equal(t, []string{"--page=2", "--profile=test", "--output=table"}, commandParams)
 
-    inputParams = []string{"hcloud", "ecs", "NovaListAvailabilityZones"}
+    inputParams = []string{"hcloud", "AddResource", "AddResource"}
     commandParams = getCommandParams(inputParams)
     assert.Equal(t, 0, len(commandParams))
 }
@@ -131,27 +131,27 @@ func TestCheckServiceCommand(t *testing.T) {
     assert.False(t, flag)
     assert.False(t, isMultiple)
 
-    serviceCmd = []string{"hcloud", "ecs"}
+    serviceCmd = []string{"hcloud", "HWCloudCliTest"}
     flag, isMultiple = checkServiceAndOperation(serviceCmd)
     assert.False(t, flag)
     assert.False(t, isMultiple)
 
-    serviceCmd = []string{"hcloud", "ecs", "--help"}
+    serviceCmd = []string{"hcloud", "HWCloudCliTest", "--help"}
     flag, isMultiple = checkServiceAndOperation(serviceCmd)
     assert.False(t, flag)
     assert.False(t, isMultiple)
 
-    serviceCmd = []string{"hcloud", "ecs", "BindServerVirtualIp"}
+    serviceCmd = []string{"hcloud", "HWCloudCliTest", "BindServerVirtualIp"}
     flag, isMultiple = checkServiceAndOperation(serviceCmd)
     assert.False(t, flag)
-    assert.False(t, isMultiple)
+    assert.True(t, isMultiple)
 
     serviceCmd = []string{"hcloud", "HWCloudCliTest", "AddResource"}
     flag, isMultiple = checkServiceAndOperation(serviceCmd)
     assert.True(t, flag)
     assert.True(t, isMultiple)
 
-    serviceCmd = []string{"hcloud", "ecs", "--output=json"}
+    serviceCmd = []string{"hcloud", "HWCloudCliTest", "--output=json"}
     flag, isMultiple = checkServiceAndOperation(serviceCmd)
     assert.False(t, flag)
     assert.False(t, isMultiple)
@@ -644,7 +644,7 @@ func TestCreateAndSetAnonymousProfile(t *testing.T) {
 
 func TestCreateUserProfile(t *testing.T) {
     cliContext := &Context{}
-    intputParam := []string{"hcloud", "ecs", "--offset=1", "--domain=xxx", "--username=x", "--password=xx", "--region=x", "--project_id=xxx"}
+    intputParam := []string{"hcloud", "HWCloudCliTest", "--offset=1", "--domain=xxx", "--username=x", "--password=xx", "--region=x", "--project_id=xxx"}
     cliContext.inputParams = intputParam
 
     err := createAndSetUserProfile(cliContext)
@@ -684,7 +684,7 @@ func TestNeedPrintBody(t *testing.T) {
     result := needPrintBody("obs", "GetObject")
     assert.False(t, result)
 
-    result = needPrintBody("ecs", "CreateServers")
+    result = needPrintBody("HWCloudCliTest", "AddResource")
     assert.True(t, result)
 }
 
@@ -727,20 +727,20 @@ func TestInitIamOperation(t *testing.T) {
 func TestIsServiceValid(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    result, stardardService := isServiceValid("ecs")
-    assert.Equal(t, "ECS", stardardService)
+    result, stardardService := isServiceValid("hwcloudclitest")
+    assert.Equal(t, "HWCloudCliTest", stardardService)
     assert.True(t, result)
 
-    result, stardardService = isServiceValid("eCs")
-    assert.Equal(t, "ECS", stardardService)
+    result, stardardService = isServiceValid("HWCloUDCliTest")
+    assert.Equal(t, "HWCloudCliTest", stardardService)
     assert.True(t, result)
 
-    result, stardardService = isServiceValid("Ecs")
-    assert.Equal(t, "ECS", stardardService)
+    result, stardardService = isServiceValid("hwCloudCliTest")
+    assert.Equal(t, "HWCloudCliTest", stardardService)
     assert.True(t, result)
 
-    result, stardardService = isServiceValid("ECS")
-    assert.Equal(t, "ECS", stardardService)
+    result, stardardService = isServiceValid("HWCloudCliTest")
+    assert.Equal(t, "HWCloudCliTest", stardardService)
     assert.True(t, result)
 
     result, stardardService = isServiceValid("test")
@@ -776,21 +776,21 @@ func TestIsOperationValid(t *testing.T) {
 func TestGetRegionForYaml(t *testing.T) {
     serviceCmd := []string{
         "hcloud",
-        "ecs",
-        "CreateServers",
+        "HWCloudCliTest",
+        "CreateDCSInstance",
         "--project_id=123",
         "--region=br-iaas-odin1",
     }
-    region := getRegionForYaml(serviceCmd, "ecs")
+    region := getRegionForYaml(serviceCmd, "HWCloudCliTest")
     assert.Equal(t, "br-iaas-odin1", region)
 
     serviceCmd = []string{
         "hcloud",
-        "ecs",
-        "CreateServers",
+        "HWCloudCliTest",
+        "CreateDCSInstance",
         "--project_id=123",
     }
-    region = getRegionForYaml(serviceCmd, "ecs")
+    region = getRegionForYaml(serviceCmd, "HWCloudCliTest")
     assert.Equal(t, config.NullString, region)
 }
 
@@ -883,15 +883,15 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
 func TestRemoveSystemParam(t *testing.T) {
     serviceCmd := []string{
         "hcloud",
-        "ecs",
-        "CreateServers",
+        "HWCloudCliTest",
+        "AddResource",
         "--debug",
     }
 
     expectServiceCmd := []string{
         "hcloud",
-        "ecs",
-        "CreateServers",
+        "HWCloudCliTest",
+        "AddResource",
     }
 
     serviceCmd = removeSystemParam(serviceCmd)
@@ -919,8 +919,7 @@ func TestRemoveSystemParam(t *testing.T) {
 func TestProcessMultiLevelSystemCommand(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    err := config.SetLanguage()
-    assert.Nil(t, err)
+    config.SetLanguage()
     multiLevelCmd := []string{"hcloud", "configure", "list"}
     processMultiLevelSystemCommand(multiLevelCmd)
     multiLevelCmd = []string{"hcloud", "auto-complete"}
@@ -930,8 +929,7 @@ func TestProcessMultiLevelSystemCommand(t *testing.T) {
 func TestIsInParamWhitelist(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    err := config.SetLanguage()
-    assert.Nil(t, err)
+    config.SetLanguage()
     whitelist := isInParamWhitelist("x-auth-token")
     assert.True(t, whitelist)
     whitelist = isInParamWhitelist("value")

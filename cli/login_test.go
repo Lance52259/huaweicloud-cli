@@ -75,18 +75,16 @@ func TestReplaceParam(t *testing.T) {
     var paramSlice []string
     input := []string{"hcloud", "login", "--username=xxx", "--password=xxx", "--domain=xxx", "--region=xxx"}
 
-    paramSlice, err := replaceParam(input, paramSlice)
+    paramSlice = replaceParam(input, paramSlice)
     expect := []string{"--auth.identity.password.user.name=xxx", "--auth.identity.password.user.password=xxx",
         "--auth.identity.password.user.domain.name=xxx", "--auth.scope.domain.name=xxx", "--region=xxx"}
-
-    assert.Nil(t, err)
     sort.Strings(paramSlice)
     sort.Strings(expect)
     assert.Equal(t, expect, paramSlice)
 }
 
 func TestGetUserAuthParam(t *testing.T) {
-    input := []string{"hcloud", "ecs", "ListServersDetails", "--offset=1", "--username=xxx", "--password=xxx", "--domain=xxx", "--region=xxx"}
+    input := []string{"hcloud", "HWCloudCliTest", "AddResource", "--offset=1", "--username=xxx", "--password=xxx", "--domain=xxx", "--region=xxx"}
 
     var ctx = &Context{}
     err := getUserAuthParam(input, ctx)
@@ -110,7 +108,7 @@ func TestProcessUserAuth(t *testing.T) {
 
     cmd.definition = def
     ctx.command = cmd
-    ctx.inputParams = []string{"hcloud", "ecs", "ListServersDetails", "--offset=1", "--username=xxx", "--password=xxx", "--domain=xxx", "--region=xxx"}
+    ctx.inputParams = []string{"hcloud", "AddResource", "ListServersDetails", "--offset=1", "--username=xxx", "--password=xxx", "--domain=xxx", "--region=xxx"}
     result, err := processUserAuth(ctx)
     assert.NotNil(t, err)
     assert.Equal(t, config.NullString, result)

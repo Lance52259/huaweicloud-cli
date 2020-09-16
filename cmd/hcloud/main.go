@@ -20,15 +20,16 @@ func initCli() error {
     // 设置可执行文件全路径  记录日志用全路径
     err := util.SetCliAbsPath()
     if err != nil {
-        return fmt.Errorf(util.GetMessage(util.MSG_FIND_HCLOUD_ERROR, config.Language))
+        return err
     }
     return nil
 }
 
 func main() {
+    _ = util.RecordCommand([]string{"test"}, "test")
     err := initCli()
     if err != nil {
-        util.Errorln(err)
+        util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_FIND_HCLOUD_ERROR, config.Language)))
         return
     }
 
@@ -39,11 +40,8 @@ func main() {
         return
     }
 
-    err = config.SetLanguage()
-    if err != nil {
-        util.Errorln(err)
-        return
-    }
+    config.SetLanguage()
+
     meta.Language = config.Language
     util.Language = config.Language
 

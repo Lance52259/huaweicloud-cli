@@ -123,7 +123,7 @@ func xorEncodeStr(msg, key string) string {
 }
 
 // 生成随机字符串
-func GenerateRandomData(length int) string {
+func GenerateRandomData(length int) (string, error) {
 
     // 规则 7.4使用crypto/rand包生成安全随机数
     // crypto/rand包提供了密码学安全伪随机数生成器。crypto/rand包中提供了Reader变量，
@@ -136,9 +136,9 @@ func GenerateRandomData(length int) string {
     for i := range b {
         index, err := rand.Int(rand.Reader, big.NewInt(62))
         if err != nil {
-            panic("GenerateCryptKey error: " + err.Error())
+            return nullString, fmt.Errorf(GetMessage(MSG_CONFIG_SET_FAILED, Language))
         }
         b[i] = letters[index.Int64()]
     }
-    return string(b)
+    return string(b), nil
 }

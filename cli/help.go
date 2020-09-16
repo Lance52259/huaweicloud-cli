@@ -7,7 +7,6 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "net/http"
-    "os"
     "sort"
     "strconv"
     "strings"
@@ -72,7 +71,7 @@ func serviceSupport() {
     services, _, _, err := getAllService()
     if err != nil {
         fmt.Println()
-        util.Errorln(err)
+        util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language)))
         return
     }
 
@@ -358,12 +357,12 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
 
     if err == nil {
         servicePath := meta.GetServicePath(service)
-        util.MakeDirIfNotExist(servicePath)
-
-        newCache := meta.NewFileCache(meta.OperationCacheType, fileName)
-        newCache.SetCacheData(remoteOperations)
-        _ = newCache.UpdateTime()
-
+        err = util.MakeDirIfNotExist(servicePath)
+        if err == nil {
+            newCache := meta.NewFileCache(meta.OperationCacheType, fileName)
+            newCache.SetCacheData(remoteOperations)
+            _ = newCache.UpdateTime()
+        }
         return remoteOperations, isLocalCache, nil
     }
 
@@ -395,7 +394,7 @@ func getServicesFromRemote() ([]string, []string, error) {
         config.ServicesUrl = config.ApiExplorerDomain + "/v2/products?online_cli=1"
         util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
 
-        return nil, nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language))
+        return nil, nil, err
     }
 
     var services []string
@@ -562,7 +561,7 @@ func getOperationsFromRemote(service string) (operationList *meta.OperationList,
 }
 
 func getProductTemplate(service string, operation string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
-    split := strings.Split(operation, string(os.PathSeparator))
+    split := strings.Split(operation, refSeparator)
     apiVersion := config.NullString
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
@@ -579,12 +578,12 @@ func getProductTemplate(service string, operation string, region string, isMulti
     remoteApiDef, err := getApiDetailFromRemote(service, split, region, isMultiple)
     if err == nil {
         servicePath := meta.GetServicePath(service)
-        util.MakeDirIfNotExist(servicePath)
-
-        newCache := meta.NewFileCache(meta.ParamCacheType, fileName)
-        newCache.SetCacheData(remoteApiDef)
-        _ = newCache.UpdateTime()
-
+        err = util.MakeDirIfNotExist(servicePath)
+        if err == nil {
+            newCache := meta.NewFileCache(meta.ParamCacheType, fileName)
+            newCache.SetCacheData(remoteApiDef)
+            _ = newCache.UpdateTime()
+        }
         return remoteApiDef, nil
     }
 

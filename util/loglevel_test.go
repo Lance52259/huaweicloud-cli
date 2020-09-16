@@ -19,9 +19,9 @@ func TestMakeDirIfNotExist(t *testing.T) {
     _, err := os.Stat(curDir);
     assert.True(t, os.IsNotExist(err))
 
-    MakeDirIfNotExist(curDir)
-
-    _, err = os.Stat(curDir);
+    err = MakeDirIfNotExist(curDir)
+    assert.Nil(t, err)
+    _, err = os.Stat(curDir)
     assert.False(t, os.IsNotExist(err))
     _ = os.Remove(curDir)
 }
@@ -50,12 +50,15 @@ func TestSensitiveWordsAnonymization(t *testing.T) {
 }
 
 func TestRecordCommand(t *testing.T) {
+    logPath, err := GetLogPath()
+    if err == nil {
+        historyPath := logPath + HistoryLogFile
+        commandStr := []string{"hcloud", "history"}
+        err := RecordCommand(commandStr, "success")
+        assert.Nil(t, err)
+        _ = os.Remove(historyPath)
+    }
 
-    historyPath := GetLogPath() + HistoryLogFile
-    commandStr := []string{"hcloud", "history"}
-    err := RecordCommand(commandStr, "success")
-    assert.Nil(t, err)
-    _ = os.Remove(historyPath)
 }
 
 func TestIsDebug(t *testing.T) {
