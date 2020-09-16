@@ -26,7 +26,6 @@ func initCli() error {
 }
 
 func main() {
-    _ = util.RecordCommand([]string{"test"}, "test")
     err := initCli()
     if err != nil {
         util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_FIND_HCLOUD_ERROR, config.Language)))
