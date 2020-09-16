@@ -49,8 +49,7 @@ func GetLogPath() (logPath string, err error) {
         /* linux下不存在该目录时，需要新建目录 */
         logPath = GetHomePath() + "/.hcloud/"
     }
-    err = MakeDirIfNotExist(logPath)
-    return
+    return logPath, MakeDirIfNotExist(logPath)
 }
 
 // 获取cli命令文件的绝对路径
