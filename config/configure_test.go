@@ -1,6 +1,7 @@
 package config
 
 import (
+    "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -291,12 +292,12 @@ func TestCheckOldAksk(t *testing.T) {
         SecretKey: "TESTsecretKEYIDNUM02TESTsecretKEYIDNUM02",
     }
     err = checkOldAksk(paramMap, &profile)
-    assert.Equal(t, io.EOF, err)
+    assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_READ_INPUT_MESSAGE_ERROR, Language)), err)
 }
 
 func TestGetConfigureParamUsage(t *testing.T) {
-    params := []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Output, Mode, SecurityToken, XAuthToken}
-    expect := []string{"profile name", "access key", "secrete key", "project id", "region id", "output format", "authentication mode", SecurityToken, XAuthToken}
+    params := []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Mode, SecurityToken, XAuthToken}
+    expect := []string{"profile name", "access key", "secrete key", "project id", "region id", "authentication mode", SecurityToken, XAuthToken}
     for index := 0; index < len(params); index++ {
         result := getConfigureParamUsage(params[index])
         assert.Equal(t, expect[index], result)
@@ -593,8 +594,9 @@ func TestSetLanguage(t *testing.T) {
     conf := CreateConfiguration("test01")
     err := saveConfiguration(conf)
     assert.Nil(t, err)
-    assert.Nil(t, SetLanguage())
+    SetLanguage()
     deleteConfiguration()
+    assert.True(t, true)
 }
 
 func TestSetValue(t *testing.T) {

@@ -10,7 +10,7 @@ import (
 )
 
 func SetRootPath(rootPath string) {
-    util.MakeDirIfNotExist(rootPath)
+    _ = util.MakeDirIfNotExist(rootPath)
     RootPath = rootPath
 }
 
@@ -19,7 +19,7 @@ func GetRootPath() string {
 }
 
 func SetMetadataPath(metadataPath string) {
-    util.MakeDirIfNotExist(metadataPath)
+    _ = util.MakeDirIfNotExist(metadataPath)
     MetadataPath = metadataPath
 }
 
@@ -28,8 +28,7 @@ func GetMetadataPath() string {
 }
 
 func SetTemplateMetaPath(templatePath string) {
-    util.MakeDirIfNotExist(templatePath)
-
+    _ = util.MakeDirIfNotExist(templatePath)
     TemplatePath = templatePath
 }
 
@@ -38,7 +37,7 @@ func GetTemplateMetaPath() string {
 }
 
 func SetCustomMetaPath(customPath string) {
-    util.MakeDirIfNotExist(customPath)
+    _ = util.MakeDirIfNotExist(customPath)
     CustomPath = customPath
 }
 

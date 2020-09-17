@@ -55,7 +55,7 @@ const (
     paramPositionQuery    = "query"
     paramPositionBody     = "body"
     paramPositionFormData = "formData"
-    paramPositionheader   = "header"
+    paramPositionHeader   = "header"
 )
 
 type CmdType string
@@ -260,7 +260,7 @@ var (
     configureDeleteParam   = []string{paramProfile}
     autoCompleteParam      = []string{config.On, config.Off}
     requestMethodList      = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
-    jsonInputTarget        = []string{paramPositionPath, paramPositionQuery, paramPositionBody, paramPositionFormData, paramPositionheader}
+    jsonInputTarget        = []string{paramPositionPath, paramPositionQuery, paramPositionBody, paramPositionFormData, paramPositionHeader}
 )
 
 var confParameters = map[string][]string{

@@ -67,7 +67,7 @@ func isDomainToken(isProject bool, key string, paramMap map[string]string) bool 
     return !isProject && key == config.Domain && !config.IsKeyEmpty(paramMap, scopeDomain)
 }
 
-func replaceParam(inputSlice []string, paramSlice []string) ([]string, error) {
+func replaceParam(inputSlice []string, paramSlice []string) []string {
     paramMap := make(map[string]string)
 
     buildUserAuthMap(paramMap)
@@ -93,7 +93,7 @@ func replaceParam(inputSlice []string, paramSlice []string) ([]string, error) {
         }
     }
 
-    return paramSlice, nil
+    return paramSlice
 }
 
 func replaceExchangeTokenParam(globalService, hasProjectParam bool, profile config.Profile) ([]string, error) {
@@ -143,12 +143,7 @@ func getUserAuthParam(input []string, ctx *Context) error {
     var err error
     str := config.ParamPrefix + "auth.identity.methods" + equalSign + config.Password
     paramSlice = append(paramSlice, str)
-    paramSlice, err = replaceParam(input, paramSlice)
-    if err != nil {
-        util.Errorln(err)
-        return nil
-    }
-
+    paramSlice = replaceParam(input, paramSlice)
     ctx.inputParams = paramSlice[:]
     setAuthParamsByPosition(ctx.inputParams, ctx)
 

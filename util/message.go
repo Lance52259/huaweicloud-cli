@@ -43,6 +43,7 @@ const (
     MSG_CONFIG_AKSK_NOTOGETHER_ERROR                         = "CONFIG_AKSK_NOTOGETHER_ERROR"
     MSG_CONFIG_AKSK_VERIFY_FAILED_ERROR                      = "CONFIG_AKSK_VERIFY_FAILED_ERROR"
     MSG_CONFIG_AKSKORTOKEN_MUST_ERROR                        = "CONFIG_AKSKORTOKEN_MUST_ERROR"
+    MSG_CONFIG_CONFIGURATION_INIT_ERROR                      = "CONFIG_CONFIGURATION_INIT_ERROR"
     MSG_CONFIG_CONFIGURATION_LOAD_ERROR                      = "CONFIG_CONFIGURATION_LOAD_ERROR"
     MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR                  = "CONFIG_CONFIGURATION_NOTEXIST_ERROR"
     MSG_CONFIG_CURRENT_PROFILE_NOSET_ERROR                   = "CONFIG_CURRENT_PROFILE_NOSET_ERROR"
@@ -60,11 +61,13 @@ const (
     MSG_CONFIG_PROFILE_INVALID_ERROR                         = "CONFIG_PROFILE_INVALID_ERROR"
     MSG_CONFIG_PROFILE_NOTEXIST_ERROR                        = "CONFIG_PROFILE_NOTEXIST_ERROR"
     MSG_CONFIG_PROFILE_UNKNOW_ERROR                          = "CONFIG_PROFILE_UNKNOW_ERROR"
+    MSG_CONFIG_SET_FAILED                                    = "CONFIG_SET_FAILED"
     MSG_CONFIG_SET_SUCCESS                                   = "CONFIG_SET_SUCCESS"
     MSG_CONFIG_SET_USAGE_TIP                                 = "CONFIG_SET_USAGE_TIP"
     MSG_CONFIG_SHOW_USAGE_TIP                                = "CONFIG_SHOW_USAGE_TIP"
     MSG_CONFIG_TOKEN_DISABLED_ERROR                          = "CONFIG_TOKEN_DISABLED_ERROR"
     MSG_CONFIG_TOKEN_MUST_ERROR                              = "CONFIG_TOKEN_MUST_ERROR"
+    MSG_READ_INPUT_MESSAGE_ERROR                             = "READ_INPUT_MESSAGE_ERROR"
     MSG_DEBUG_USAGE_TIP                                      = "DEBUG_USAGE_TIP"
     MSG_GETOBJ_BY_META_FAILED_ERROR                          = "GETOBJ_BY_META_FAILED_ERROR"
     MSG_HELP_USAGE_TIP                                       = "HELP_USAGE_TIP"
@@ -198,6 +201,10 @@ const (
     MSG_JSON_PARSE_FAIL_PRINT_ERROR                          = "JSON_PARSE_FAIL_PRINT_ERROR"
     MSG_RELEASE_FILE_LOCK_FAILED_ERROR                       = "RELEASE_FILE_LOCK_FAILED_ERROR"
     MSG_HISTORY_FILE_RECORD_ERROR                            = "HISTORY_FILE_RECORD_ERROR"
+    MSG_OBS_SERVICE_CREDENTIAL_ERROR                         = "OBS_SERVICE_CREDENTIAL_ERROR"
+    MSG_INVALID_AKSK_ERROR                                   = "INVALID_AKSK_ERROR"
+    MSG_INVALID_TOKEN_ERROR                                  = "INVALID_TOKEN_ERROR"
+    MSG_GET_HISTORY_LOG_FAILED_ERROR                         = "GET_HISTORY_LOG_FAILED_ERROR"
 )
 
 func init() {
@@ -212,6 +219,12 @@ func init() {
 }
 
 func paramInit() {
+    dict[MSG_INVALID_TOKEN_ERROR+LANG_CN_SUFFIX] = "无效的token"
+    dict[MSG_INVALID_TOKEN_ERROR+LANG_EN_SUFFIX] = "invalid token"
+    dict[MSG_OBS_SERVICE_CREDENTIAL_ERROR+LANG_CN_SUFFIX] = "OBS服务仅支持AK/SK方式，请检查您的配置"
+    dict[MSG_OBS_SERVICE_CREDENTIAL_ERROR+LANG_EN_SUFFIX] = "OBS server only support AK/SK mode, check your profile"
+    dict[MSG_INVALID_AKSK_ERROR+LANG_CN_SUFFIX] = "无效的AK/SK，请检查您的配置"
+    dict[MSG_INVALID_AKSK_ERROR+LANG_EN_SUFFIX] = "invalid AK/SK, check your profile"
     dict[MSG_PARAM_UNKNOW_TYPE_ERROR+LANG_CN_SUFFIX] = "不支持参数:%s值对应的类型"
     dict[MSG_PARAM_UNKNOW_TYPE_ERROR+LANG_EN_SUFFIX] = "The type of the parameter %s is not supported."
     dict[MSG_PARAM_JSON_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析JSON文件参数失败"
@@ -355,6 +368,8 @@ func configInit() {
     dict[MSG_CONFIG_SET_SUCCESS+LANG_EN_SUFFIX] = "Profile set successfully."
     dict[MSG_CONFIG_PROFILE_NOTEXIST_ERROR+LANG_CN_SUFFIX] = "Profile配置不存在:%s"
     dict[MSG_CONFIG_PROFILE_NOTEXIST_ERROR+LANG_EN_SUFFIX] = "The profile does not exist: %s"
+    dict[MSG_CONFIG_CONFIGURATION_INIT_ERROR+LANG_CN_SUFFIX] = "配置文件初始化失败，请重试"
+    dict[MSG_CONFIG_CONFIGURATION_INIT_ERROR+LANG_EN_SUFFIX] = "Failed to initialize the configuration file. Please try again."
     dict[MSG_CONFIG_CONFIGURATION_LOAD_ERROR+LANG_CN_SUFFIX] = "加载配置文件失败,请您先使用 `configure init` 命令进行配置后再使用"
     dict[MSG_CONFIG_CONFIGURATION_LOAD_ERROR+LANG_EN_SUFFIX] = "Failed to load the configuration file. Run `configure init` first."
     dict[MSG_CONFIG_PROFILE_UNKNOW_ERROR+LANG_CN_SUFFIX] = "未知的profile:%s"
@@ -403,6 +418,9 @@ func configInit() {
     dict[MSG_CONFIG_PARAM_EMPTY_ERROR+LANG_EN_SUFFIX] = "Parameter can not be empty: %s"
     dict[MSG_PROFILE_FORBID_ERROR+LANG_CN_SUFFIX] = "当输入access-key和secret-key的时候，选项--profile不能使用"
     dict[MSG_PROFILE_FORBID_ERROR+LANG_EN_SUFFIX] = "The --profile option cannot be used when access-key and secret-key is entered."
+    dict[MSG_READ_INPUT_MESSAGE_ERROR+LANG_CN_SUFFIX] = "输入信息无法识别"
+    dict[MSG_READ_INPUT_MESSAGE_ERROR+LANG_EN_SUFFIX] = "The input information cannot be identified."
+
 }
 
 func metaInit() {
@@ -416,6 +434,8 @@ func metaInit() {
     dict[MSG_META_CONSTRUCT_ERROR+LANG_EN_SUFFIX] = "Failed to generate the metadata."
     dict[MSG_CACHE_READ_FAILED_ERROR+LANG_CN_SUFFIX] = "读取缓存文件失败:%s"
     dict[MSG_CACHE_READ_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to read the cache file: %s"
+    dict[MSG_GET_HISTORY_LOG_FAILED_ERROR+LANG_CN_SUFFIX] = "获取历史记录失败, 历史记录文件不存在."
+    dict[MSG_GET_HISTORY_LOG_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to read the cache file: %s"
     dict[MSG_CACHE_LOAD_FAILED_ERROR+LANG_CN_SUFFIX] = "加载缓存数据失败:%s"
     dict[MSG_CACHE_LOAD_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to load the cache: %s"
     dict[MSG_CACHE_UNKNOW_TYPE_ERROR+LANG_CN_SUFFIX] = "未知的缓存类型:%s"
@@ -528,6 +548,8 @@ func otherInit() {
     dict[MSG_SAVE_FILE_FAILED+LANG_EN_SUFFIX] = "Failed to save the file."
     dict[MSG_READ_FILE_FAILED+LANG_CN_SUFFIX] = "读取文件失败"
     dict[MSG_READ_FILE_FAILED+LANG_EN_SUFFIX] = "Failed to read the file."
+    dict[MSG_CONFIG_SET_FAILED+LANG_CN_SUFFIX] = "设置配置信息失败."
+    dict[MSG_CONFIG_SET_FAILED+LANG_EN_SUFFIX] = "Failed to set configuration information."
     dict[MSG_USAGE_TIP+LANG_CN_SUFFIX] = "用法:"
     dict[MSG_USAGE_TIP+LANG_EN_SUFFIX] = "Usage:"
     dict[MSG_SIMPLE_TIP+LANG_CN_SUFFIX] = "示例:"

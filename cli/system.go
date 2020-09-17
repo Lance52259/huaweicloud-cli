@@ -70,7 +70,12 @@ func GetHistoryCommand(singleCmd []string) {
         config.SingleCmdHelpWithoutParam(operation, description)
         return
     }
-    historyCmdPath := util.GetLogPath() + util.HistoryLogFile
+    logPath, err := util.GetLogPath()
+    if err != nil {
+        util.Errorln(util.GetMessage(util.MSG_GET_HISTORY_LOG_FAILED_ERROR, config.Language))
+        return
+    }
+    historyCmdPath := logPath + util.HistoryLogFile
     historyCmdBytes, err := ioutil.ReadFile(historyCmdPath)
     if err != nil {
         // 文件不存在，认为是没有记录

@@ -82,7 +82,6 @@ func decompressZipFile(zipFileName string) error {
     fileMode := getFileMode(util.CliFileAbsPath)
     reader, err := zip.OpenReader(zipFileName)
     if err != nil {
-        util.Errorln(err)
         return err
     }
 
@@ -169,13 +168,11 @@ func decompressTargzFile(fileName string) error {
 func sendUpdateRequest(url string, contentType string) ([]byte, error) {
     response, err := restInvokeApi(url, getMethod, contentType)
     if err != nil {
-        util.Errorln(err)
         return nil, err
     }
 
     body, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        util.Errorln(err)
         return nil, err
     }
 
@@ -243,7 +240,7 @@ func upgrade(cmd string) (err error) {
     url := config.DepositoryUrl + "latest/" + fileName
     body, err := sendUpdateRequest(url, contentType)
     if err != nil {
-        util.Errorln(err.Error())
+        err = fmt.Errorf(util.GetMessage(util.MSG_UPDATE_REQUEST_FAILED_ERROR, config.Language))
         return
     }
 
@@ -353,7 +350,7 @@ func isLatestVersion() (bool, string) {
     }
     body, err := sendUpdateRequest(url, contentType)
     if nil != err {
-        util.Errorln(err)
+        util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_UPDATE_REQUEST_FAILED_ERROR, config.Language)))
         return false, config.NullString
     }
     version := strings.ReplaceAll(string(body), util.NewlineSeparator, config.NullString)

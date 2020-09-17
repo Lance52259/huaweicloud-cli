@@ -67,6 +67,7 @@ const (
     cipherFileBak  = "cipher_bak.json"
     configFileBak  = "config_bak.json"
     RootLen        = 72
+    cipherPathLen  = 8
     DefaultRootKey = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
     expiresAt      = "expires_at"
     UpdaterDiff    = 31536000
@@ -108,23 +109,6 @@ var (
 )
 
 var (
-    FileTypes = map[string]string{
-        "text/asp":         ".asp",
-        "video/avi":        ".avi",
-        "text/css":         ".css",
-        "text/csv":         ".csv",
-        "image/gif":        ".gif",
-        "text/html":        ".html",
-        "image/jpeg":       ".jpeg",
-        "application/json": ".json",
-        "mp3":              ".audio/mp3",
-        "image/png":        ".png",
-        "text/xml":         ".xml",
-        "text/yaml":        ".yaml",
-        "application/zip":  ".zip",
-        "application/gzip": ".gz",
-    }
-
     ContentType = map[string]string{
         "asp":  "text/asp",
         "avi":  "video/avi",
@@ -181,5 +165,14 @@ var (
         SystemProjectId: "Project ID[]: ",
         Region:          "Region Name[]: ",
         DomainId:        "Domain ID[]: ",
+    }
+
+    paramUsage = map[string]string{
+        ProfileField:    "profile name",
+        AccessKey:       "access key",
+        SecretKey:       "secrete key",
+        SystemProjectId: "project id",
+        Region:          "region id",
+        Mode:            "authentication mode",
     }
 )
