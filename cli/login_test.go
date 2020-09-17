@@ -108,7 +108,7 @@ func TestProcessUserAuth(t *testing.T) {
 
     cmd.definition = def
     ctx.command = cmd
-    ctx.inputParams = []string{"hcloud", "AddResource", "ListServersDetails", "--offset=1", "--username=xxx", "--password=xxx", "--domain=xxx", "--region=xxx"}
+    ctx.inputParams = []string{"hcloud", "HWCloudCliTest", "AddResource", "--offset=1", "--username=xxx", "--password=xxx", "--domain=xxx", "--region=xxx"}
     result, err := processUserAuth(ctx)
     assert.NotNil(t, err)
     assert.Equal(t, config.NullString, result)

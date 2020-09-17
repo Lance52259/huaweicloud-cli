@@ -8,7 +8,7 @@ import (
 
 func TestSetCLIWorkMode(t *testing.T) {
     DebugMode = false
-    SetCLIWorkMode([]string{"hcloud", "vpc", "list", "--debug"})
+    SetCLIWorkMode([]string{"hcloud", "HWCloudCliTest", "AddResource", "--debug"})
     assert.True(t, DebugMode)
     DebugMode = false
 }
