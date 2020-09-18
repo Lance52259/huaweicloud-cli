@@ -905,21 +905,22 @@ func List(paramMap map[string]string) {
 func configTableOutPut(paramMap map[string]string, body string) {
     var rows string
     var cols string
+    columns := make([]util.Column, 1)
+    columns[0] = util.Column{
+        Name:    "NO.",
+        ColPath: "@index",
+        Align:   util.AlignCentre,
+    }
     for k, v := range paramMap {
         if strings.EqualFold(k, OutputRows) {
             rows = v
         } else if strings.EqualFold(k, OutputCols) {
             cols = v
+        } else if strings.EqualFold(k, OutputNum) && strings.EqualFold(v,"false") {
+            columns = columns[1:]
         }
     }
     format := TableFormat
-    columns := make([]util.Column, 1)
-    numColum := util.Column{
-        Name:    "NO.",
-        ColPath: "@index",
-        Align:   util.AlignCentre,
-    }
-    columns[0] = numColum
     if cols != NullString {
         varStr := strings.Split(cols, Comma)
         for _, v := range varStr {

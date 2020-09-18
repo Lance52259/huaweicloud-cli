@@ -22,7 +22,7 @@ const (
 
     // 参数项目id  配置中的项目id systemProjectId 在config包中定义
     userProjectId = "project_id"
-
+    userXAuthToken = "X-Auth-Token"
     authorization  = "authorization"
     date           = "date"
     contentTypeKey = "content-type"
@@ -231,18 +231,18 @@ const (
 const (
     paramAccessKey     = "--access-key"
     paramSecretKey     = "--secret-key"
-    paramRegion        = "--region"
+    paramRegion        = "--cli-region"
     paramProjectId     = "--project-id"
     paramProfile       = "--profile"
-    paramLang          = "--lang"
+    paramLang          = "--cli-lang"
     paramXAuthToken    = "--X-Auth-Token"
-    paramMode          = "--mode"
+    paramMode          = "--cli-mode"
     paramSecurityToken = "--security-token"
     paramDebug         = "--debug"
     paramHelp          = "--help"
     paramJsonInput     = "--jsonInput"
-    paramOutputCols    = "--output-cols"
-    paramOutputRows    = "--output-rows"
+    paramOutputCols    = "--cli-output-cols"
+    paramOutputRows    = "--cli-output-rows"
     paramUserName      = "--username"
     paramPassword      = "--password"
     paramDomain        = "--domain"
@@ -251,7 +251,7 @@ const (
 
 var (
     paramCommand           = []string{paramRegion, paramProjectId, paramDebug, paramProfile, paramHelp, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
-    AuthReservedCommand    = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain,}
+    AuthReservedCommand    = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain,config.XAuthToken}
     nonAuthReservedCommand = []string{config.SystemProjectId, config.ProfileField, config.Mode, jsonInput, config.OutputCols, config.OutputRows}
     systemCommand          = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
     configureSetParam      = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId}
