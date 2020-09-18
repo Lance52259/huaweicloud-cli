@@ -497,8 +497,8 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
 
 func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
 
-    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionheader] != nil {
-        if headerParam, ok := ctx.jsonInput[paramPositionheader].(map[string]interface{}); ok {
+    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionHeader] != nil {
+        if headerParam, ok := ctx.jsonInput[paramPositionHeader].(map[string]interface{}); ok {
             for headerKey, headerValue := range headerParam {
                 // transformParam
                 cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+headerKey+equalSign+headerValue.(string))
@@ -595,7 +595,7 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
 }
 
 func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegionList, error) {
-    split := strings.Split(operation, string(os.PathSeparator))
+    split := strings.Split(operation, refSeparator)
     apiVersion := config.NullString
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
@@ -613,12 +613,12 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
     remoteRegionList, err := getApiRegionListFromRemote(service, split, isMultiple)
     if err == nil {
         regionListPath := meta.GetServicePath(service) + meta.RegionList
-        util.MakeDirIfNotExist(regionListPath)
-
-        newCache := meta.NewFileCache(meta.RegionCacheType, fileName)
-        newCache.SetCacheData(remoteRegionList)
-        _ = newCache.UpdateTime()
-
+        err = util.MakeDirIfNotExist(regionListPath)
+        if err == nil {
+            newCache := meta.NewFileCache(meta.RegionCacheType, fileName)
+            newCache.SetCacheData(remoteRegionList)
+            _ = newCache.UpdateTime()
+        }
         return remoteRegionList, nil
     }
 

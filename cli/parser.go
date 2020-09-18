@@ -355,7 +355,7 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
             pathParams = append(pathParams, item)
         case paramPositionQuery:
             queryParams = append(queryParams, item)
-        case paramPositionheader:
+        case paramPositionHeader:
             headerParams = append(headerParams, item)
         case paramPositionFormData:
             formParams = append(formParams, item)
