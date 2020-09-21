@@ -522,7 +522,7 @@ func getRegionForYaml(commandStr []string, service string) string {
 func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefinition) {
     flag := true
     for _, v := range cliContext.inputParams {
-        if strings.HasPrefix(strings.ToLower(v), "--output-cols=") || strings.HasPrefix(strings.ToLower(v), "--output-rows=") || strings.EqualFold(v, "--output=table") {
+        if strings.HasPrefix(strings.ToLower(v), paramOutputCols) || strings.HasPrefix(strings.ToLower(v), paramOutputRows) {
             flag = false
             break
         }
@@ -540,7 +540,7 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
     var tablePath string
     var numFlag bool
     for _, val := range cliContext.inputParams {
-        if strings.HasPrefix(strings.ToLower(val), "--output-cols=") {
+        if strings.HasPrefix(strings.ToLower(val), paramOutputCols) {
             str := val[strings.Index(val, equalSign)+1:]
             varStr := strings.Split(str, config.Comma)
             for _, v := range varStr {
@@ -553,12 +553,13 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
                     columns = append(columns, column)
                 }
             }
+            continue
         }
-        if strings.HasPrefix(strings.ToLower(val), "--output-rows=") {
+        if strings.HasPrefix(strings.ToLower(val), paramOutputRows) {
             tablePath = val[strings.Index(val, equalSign)+1:]
             tablePath = strings.ReplaceAll(tablePath, config.OneSpaceStr, config.NullString)
         }
-        if strings.EqualFold(val, "--output-num=false") {
+        if strings.EqualFold(val, "--cli-output-num=false") {
             numFlag = true
         }
     }
@@ -764,8 +765,7 @@ func getRequiredParams(command *Command) ([]meta.InnerParam, error) {
 
 // params in white list do not have to check
 func isInParamWhitelist(param string) bool {
-    whiteList := []string{userProjectId, config.XAuthToken, authorization, date, contentTypeKey}
-
+    whiteList := []string{userProjectId, userXAuthToken, authorization, date, contentTypeKey}
     return util.IsContainParam(param, whiteList)
 }
 
@@ -1875,10 +1875,6 @@ func ProcessCommand(inputCmd []string) {
 
         // 上报用户信息
         SendHelpReportInfo(config.NullString, command)
-        return
-    }
-
-    if !preCheckTableParam(command) {
         return
     }
 

@@ -89,21 +89,3 @@ func TestGetHistoryCommand(t *testing.T) {
         _ = os.Rename(historyCmdPath+".bak", historyCmdPath)
     }
 }
-
-func TestPreCheckTableParam(t *testing.T) {
-    commandStr := []string{"OBS", "GetAllMyBucket", "--output-rows=ListAllMyBucketsResult.Buckets.Bucket[0].Name"}
-    result := preCheckTableParam(commandStr)
-    assert.True(t, result)
-
-    commandStr = []string{"OBS", "GetAllMyBucket", "--output-cols=Name,CreationDate,Location", "--output-rows=ListAllMyBucketsResult.Buckets.Bucket", "--output=json"}
-    result = preCheckTableParam(commandStr)
-    assert.False(t, result)
-
-    commandStr = []string{"OBS", "GetAllMyBucket", "--output=json", "--output-cols=ListAllMyBucketsResult.Buckets.Bucket[0].Name"}
-    result = preCheckTableParam(commandStr)
-    assert.False(t, result)
-
-    commandStr = []string{"OBS", "GetAllMyBucket", "--output-cols=Name,CreationDate,Location"}
-    result = preCheckTableParam(commandStr)
-    assert.True(t, result)
-}
