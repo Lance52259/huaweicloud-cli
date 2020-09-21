@@ -22,7 +22,7 @@ const (
 
     // 参数项目id  配置中的项目id systemProjectId 在config包中定义
     userProjectId = "project_id"
-
+    userXAuthToken = "X-Auth-Token"
     authorization  = "authorization"
     date           = "date"
     contentTypeKey = "content-type"
@@ -42,7 +42,7 @@ const (
     atSign                = "@"
     yes                   = "-y"
     clear                 = "--clear"
-    regionHelpStr         = "--region\n    required    string    "
+    regionHelpStr         = "--cli-region\n    required    string    "
     minLength             = "minLength"
     maxLength             = "maxLength"
     pattern               = "pattern"
@@ -55,7 +55,7 @@ const (
     paramPositionQuery    = "query"
     paramPositionBody     = "body"
     paramPositionFormData = "formData"
-    paramPositionheader   = "header"
+    paramPositionHeader   = "header"
 )
 
 type CmdType string
@@ -135,7 +135,7 @@ var AkSkAuthentication = []string{
 var (
     ParamsLib            = make([]meta.InnerParam, maxParamNum)
     ResultMap            = make(map[string]interface{})
-    hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}
+    hiddenParams         = []string{userXAuthToken, authorization, date, contentTypeKey}
     denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}
     denyAkSkService      = []string{meetingServer}
     NormalGlobalService  = []string{cdnServer}
@@ -231,18 +231,18 @@ const (
 const (
     paramAccessKey     = "--access-key"
     paramSecretKey     = "--secret-key"
-    paramRegion        = "--region"
+    paramRegion        = "--cli-region"
     paramProjectId     = "--project-id"
     paramProfile       = "--profile"
-    paramLang          = "--lang"
+    paramLang          = "--cli-lang"
     paramXAuthToken    = "--X-Auth-Token"
-    paramMode          = "--mode"
+    paramMode          = "--cli-mode"
     paramSecurityToken = "--security-token"
     paramDebug         = "--debug"
     paramHelp          = "--help"
     paramJsonInput     = "--jsonInput"
-    paramOutputCols    = "--output-cols"
-    paramOutputRows    = "--output-rows"
+    paramOutputCols    = "--cli-output-cols"
+    paramOutputRows    = "--cli-output-rows"
     paramUserName      = "--username"
     paramPassword      = "--password"
     paramDomain        = "--domain"
@@ -251,7 +251,7 @@ const (
 
 var (
     paramCommand           = []string{paramRegion, paramProjectId, paramDebug, paramProfile, paramHelp, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
-    AuthReservedCommand    = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain,}
+    AuthReservedCommand    = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain, config.XAuthToken}
     nonAuthReservedCommand = []string{config.SystemProjectId, config.ProfileField, config.Mode, jsonInput, config.OutputCols, config.OutputRows}
     systemCommand          = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
     configureSetParam      = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId}
@@ -260,7 +260,7 @@ var (
     configureDeleteParam   = []string{paramProfile}
     autoCompleteParam      = []string{config.On, config.Off}
     requestMethodList      = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
-    jsonInputTarget        = []string{paramPositionPath, paramPositionQuery, paramPositionBody, paramPositionFormData, paramPositionheader}
+    jsonInputTarget        = []string{paramPositionPath, paramPositionQuery, paramPositionBody, paramPositionFormData, paramPositionHeader}
 )
 
 var confParameters = map[string][]string{

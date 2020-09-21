@@ -185,7 +185,7 @@ func apiContainParamIgnoreCase(key string, operations map[string][]string) (cont
                 if len(apiVersions) == 0 {
                     return true, apiName
                 }
-                return true, apiName + string(os.PathSeparator) + apiVersions[0]
+                return true, apiName + refSeparator + apiVersions[0]
             }
         }
     }
@@ -248,11 +248,12 @@ func isOperationValid(service string, operation string) (valid, isMultiple bool,
 
     fileName := meta.GetFullFileName(service, meta.ApiListFile)
     servicePath := meta.GetServicePath(service)
-    util.MakeDirIfNotExist(servicePath)
-
-    newCache := meta.NewFileCache(meta.OperationCacheType, fileName)
-    newCache.SetCacheData(remoteOperations)
-    _ = newCache.UpdateTime()
+    err = util.MakeDirIfNotExist(servicePath)
+    if err == nil {
+        newCache := meta.NewFileCache(meta.OperationCacheType, fileName)
+        newCache.SetCacheData(remoteOperations)
+        _ = newCache.UpdateTime()
+    }
 
     isMultiple = remoteOperations.IsMultiple
     contain, standardOperation = apiContainParamIgnoreCase(operation, operations.ApiList)
@@ -384,13 +385,13 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
 
 func initIamOperation(command *Command) {
     operations := []string{"KeystoneCreateUserTokenByPassword", "KeystoneCreateAgencyToken", "KeystoneCreateUserTokenByPasswordAndMFA"}
-    if util.IsContainParam(strings.Split(command.operation, string(os.PathSeparator))[0], operations) {
+    if util.IsContainParam(strings.Split(command.operation, refSeparator)[0], operations) {
         command.HandleAfterRequest = iamPrintToken
     }
 }
 
 func initObsOperation(command *Command) {
-    splits := strings.Split(command.operation, string(os.PathSeparator))
+    splits := strings.Split(command.operation, refSeparator)
     if strings.EqualFold(splits[0], "GetObject") {
         command.HandleAfterRequest = obsSaveFile
     } else if strings.EqualFold(splits[0], "PutObject") {
@@ -521,7 +522,7 @@ func getRegionForYaml(commandStr []string, service string) string {
 func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefinition) {
     flag := true
     for _, v := range cliContext.inputParams {
-        if strings.HasPrefix(strings.ToLower(v), "--output-cols=") || strings.HasPrefix(strings.ToLower(v), "--output-rows=") || strings.EqualFold(v, "--output=table") {
+        if strings.HasPrefix(strings.ToLower(v), paramOutputCols) || strings.HasPrefix(strings.ToLower(v), paramOutputRows) {
             flag = false
             break
         }
@@ -539,7 +540,7 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
     var tablePath string
     var numFlag bool
     for _, val := range cliContext.inputParams {
-        if strings.HasPrefix(strings.ToLower(val), "--output-cols=") {
+        if strings.HasPrefix(strings.ToLower(val), paramOutputCols) {
             str := val[strings.Index(val, equalSign)+1:]
             varStr := strings.Split(str, config.Comma)
             for _, v := range varStr {
@@ -552,12 +553,13 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
                     columns = append(columns, column)
                 }
             }
+            continue
         }
-        if strings.HasPrefix(strings.ToLower(val), "--output-rows=") {
+        if strings.HasPrefix(strings.ToLower(val), paramOutputRows) {
             tablePath = val[strings.Index(val, equalSign)+1:]
             tablePath = strings.ReplaceAll(tablePath, config.OneSpaceStr, config.NullString)
         }
-        if strings.EqualFold(val, "--output-num=false") {
+        if strings.EqualFold(val, "--cli-output-num=false") {
             numFlag = true
         }
     }
@@ -763,8 +765,7 @@ func getRequiredParams(command *Command) ([]meta.InnerParam, error) {
 
 // params in white list do not have to check
 func isInParamWhitelist(param string) bool {
-    whiteList := []string{userProjectId, config.XAuthToken, authorization, date, contentTypeKey}
-
+    whiteList := []string{userProjectId, userXAuthToken, authorization, date, contentTypeKey}
     return util.IsContainParam(param, whiteList)
 }
 
@@ -1365,9 +1366,8 @@ func getCredential(request *http.Request, authMode meta.AuthMode) (err error) {
     case meta.XAuthToken:
         token := currentProfile.GetEncryptToken()
         if len(token) == 0 {
-            return fmt.Errorf("invalid token")
+            return fmt.Errorf(util.GetMessage(util.MSG_INVALID_TOKEN_ERROR, config.Language))
         }
-
         request.Header.Add("X-Auth-Token", token)
     case meta.ObAkSk:
         err = util.GetCredentialOBSAKSK(request, currentProfile.GetEncryptAccessKeyId(), currentProfile.GetEncryptSecretAccessKey(), currentProfile.GetEncryptSecurityToken())
@@ -1522,7 +1522,7 @@ func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinitio
 }
 
 func needPrintBody(service, operation string) bool {
-    splits := strings.Split(operation, string(os.PathSeparator))
+    splits := strings.Split(operation, refSeparator)
     if strings.EqualFold(obsServer, service) && strings.EqualFold("GetObject", splits[0]) {
         return false
     }
@@ -1875,10 +1875,6 @@ func ProcessCommand(inputCmd []string) {
 
         // 上报用户信息
         SendHelpReportInfo(config.NullString, command)
-        return
-    }
-
-    if !preCheckTableParam(command) {
         return
     }
 

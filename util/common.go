@@ -8,7 +8,6 @@ import (
     x2j "github.com/basgys/goxml2json"
     "io"
     "io/ioutil"
-    "log"
     "os"
     "os/user"
     "runtime"
@@ -19,7 +18,7 @@ import (
 func GetHomePath() string {
     usr, err := user.Current()
     if err != nil {
-        log.Fatal(err)
+        Errorln(err)
     }
 
     return usr.HomeDir
@@ -94,7 +93,7 @@ func DeepCopyObjItems(srcObj interface{}) interface{} {
     return nullString
 }
 
-func isEmpty(obj interface{}) (result bool) {
+func isEmpty(obj interface{}) bool {
     if objMap, ok := obj.(map[string]interface{}); ok {
         for _, v := range objMap {
             if !isEmpty(v) {
@@ -217,7 +216,7 @@ func Render(source string, context interface{}) string {
     for i := 0; i < 5 && strings.Contains(source, "{{"); i++ {
         source, err = raymond.Render(source, context)
         if err != nil {
-            log.Fatal("Render request failed: ", err)
+            Errorln("Render request failed: ", err)
         }
     }
 
@@ -380,7 +379,7 @@ func RemovePath(paths ...string) {
         if _, err := os.Stat(path); !os.IsNotExist(err) {
             err := os.RemoveAll(path)
             if err != nil {
-                CLIDebug("cipherkey.removePath delete file failed")
+                CLIDebug("util.removePath delete file failed")
             }
         }
     }
@@ -391,7 +390,7 @@ func RenamePath(oldPath, newPath string) {
     if _, err := os.Stat(oldPath); err == nil {
         err := os.Rename(oldPath, newPath)
         if err != nil {
-            CLIDebug("cipherkey.renamePath rename file failed")
+            CLIDebug("util.renamePath rename file failed")
         }
     }
 }

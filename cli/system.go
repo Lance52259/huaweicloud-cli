@@ -70,7 +70,12 @@ func GetHistoryCommand(singleCmd []string) {
         config.SingleCmdHelpWithoutParam(operation, description)
         return
     }
-    historyCmdPath := util.GetLogPath() + util.HistoryLogFile
+    logPath, err := util.GetLogPath()
+    if err != nil {
+        util.Errorln(util.GetMessage(util.MSG_GET_HISTORY_LOG_FAILED_ERROR, config.Language))
+        return
+    }
+    historyCmdPath := logPath + util.HistoryLogFile
     historyCmdBytes, err := ioutil.ReadFile(historyCmdPath)
     if err != nil {
         // 文件不存在，认为是没有记录
@@ -94,28 +99,3 @@ func GetHistoryCommand(singleCmd []string) {
     }
 }
 
-func preCheckTableParam(commandStr []string) bool {
-    var count1 int
-    var count2 int
-    var count3 int
-    var count4 int
-    for index := 0; index < len(commandStr); index++ {
-        if strings.EqualFold(commandStr[index], "--output=table") {
-            count1++
-        }
-        if strings.EqualFold(commandStr[index], "--output=json") {
-            count2++
-        }
-        if strings.HasPrefix(strings.ToLower(commandStr[index]), paramOutputCols) {
-            count3++
-        }
-        if strings.HasPrefix(strings.ToLower(commandStr[index]), paramOutputRows) {
-            count4++
-        }
-    }
-    if count2 > 0 && (count3 > 0 || count4 > 0 || count1 > 0) || count1 > 0 && count2 > 0 {
-        util.Errorln(util.GetMessage(util.MSG_INCORRECT_PARAMS_COMBINATION_ERROR, config.Language))
-        return false
-    }
-    return true
-}
