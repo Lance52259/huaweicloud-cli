@@ -251,7 +251,7 @@ const (
 
 var (
     paramCommand           = []string{paramRegion, paramProjectId, paramDebug, paramProfile, paramHelp, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
-    AuthReservedCommand    = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain,config.XAuthToken}
+    AuthReservedCommand    = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain, config.XAuthToken}
     nonAuthReservedCommand = []string{config.SystemProjectId, config.ProfileField, config.Mode, jsonInput, config.OutputCols, config.OutputRows}
     systemCommand          = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
     configureSetParam      = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId}

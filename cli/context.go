@@ -85,7 +85,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
         }
 
         paramKey, paramValue := getParamDetail(inputParams[index])
-        if strings.EqualFold(paramKey,config.XAuthToken) {
+        if paramKey == config.XAuthToken {
             paramKey = userXAuthToken
         }
 
