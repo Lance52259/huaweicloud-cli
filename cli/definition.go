@@ -42,7 +42,7 @@ const (
     atSign                = "@"
     yes                   = "-y"
     clear                 = "--clear"
-    regionHelpStr         = "--region\n    required    string    "
+    regionHelpStr         = "--cli-region\n    required    string    "
     minLength             = "minLength"
     maxLength             = "maxLength"
     pattern               = "pattern"
@@ -135,7 +135,7 @@ var AkSkAuthentication = []string{
 var (
     ParamsLib            = make([]meta.InnerParam, maxParamNum)
     ResultMap            = make(map[string]interface{})
-    hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}
+    hiddenParams         = []string{userXAuthToken, authorization, date, contentTypeKey}
     denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}
     denyAkSkService      = []string{meetingServer}
     NormalGlobalService  = []string{cdnServer}
