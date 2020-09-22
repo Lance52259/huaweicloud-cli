@@ -90,9 +90,8 @@ func SetCliAbsPath() error {
 }
 
 func isContainSensitiveWords(key string) bool {
-    sensitiveWords := []string{"access-key", "secret-key", "X-Auth-Token", "password"}
-    for index := 0; index < len(sensitiveWords); index++ {
-        if strings.Contains(key, sensitiveWords[index]) {
+    for _, sensitiveWord := range sensitiveWords {
+        if strings.Contains(key, sensitiveWord) {
             return true
         }
     }
@@ -107,7 +106,7 @@ func sensitiveWordsAnonymization(commandStr string) string {
         if (idx > 2) && (idx < len(commandStr)-1) {
             key := commandStr[2:idx]
             if isContainSensitiveWords(key) {
-                return key + "=" + "****"
+                return commandStr[:idx] + "=" + "****"
             }
         }
     }

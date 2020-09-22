@@ -14,7 +14,7 @@ const (
     TOKEN                    = "token"
     paramAuthIdentityMethods = "--auth.identity.methods=token"
     paramAuthTokenEqual      = "--auth.identity.token.id="
-    paramRegionEqual         = "--region="
+    paramRegionEqual         = "--cli-region="
     xSubjectToken            = "X-Subject-Token"
 )
 
@@ -24,12 +24,12 @@ func isContainProject(command []string) ([]string, bool, string) {
     project := config.ParamPrefix + config.SystemProjectId + equalSign
     for index := 0; index < len(inputSlice); index++ {
         param := inputSlice[index]
-        if strings.Contains(param, project) {
+        if strings.HasPrefix(param, project) {
             _, projectIdValue := getParamDetail(param)
             return command, true, projectIdValue
         }
-        // 如果存在 --project_id参数
-        if strings.Contains(param, config.ParamPrefix+userProjectId+equalSign) {
+        // 如果存在 --cli-project_id参数
+        if strings.HasPrefix(param, config.ParamPrefix+userProjectId+equalSign) {
             _, projectIdParamValue = getParamDetail(param)
         }
     }
@@ -141,7 +141,7 @@ func setAuthParamsByPosition(inputParams []string, ctx *Context) {
 func getUserAuthParam(input []string, ctx *Context) error {
     var paramSlice []string
     var err error
-    str := config.ParamPrefix + "auth.identity.methods" + equalSign + config.Password
+    str := config.ParamPrefix + "auth.identity.methods" + equalSign + config.UserPassword
     paramSlice = append(paramSlice, str)
     paramSlice = replaceParam(input, paramSlice)
     ctx.inputParams = paramSlice[:]

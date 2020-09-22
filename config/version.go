@@ -14,7 +14,7 @@ func GetVersion() string {
 }
 
 func GetCopyright() string {
-    return "HCloud (Huawei Cloud CLI) " + "Version " + version + " Copyright(C) 2020" + " www.huaweicloud.com"
+    return fmt.Sprintf(trademark, version)
 }
 
 func ShowCliInfo() {
@@ -44,7 +44,7 @@ func ShowVersion(singleCmd []string) {
 func SingleCmdHelpWithoutParam(operation string, description string) {
     ShowCliInfo()
     fmt.Println(Operation + Colon)
-    util.Infoln(SpaceStr + operation)
+    util.Noteln(SpaceStr + operation)
     fmt.Println()
     fmt.Println(Description + Colon)
     fmt.Println(SpaceStr + description)

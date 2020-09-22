@@ -66,11 +66,11 @@ func TestGetUsage(t *testing.T) {
         "CreateDCSInstance/v1",
         "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
         "--mountain=HuaShan",
-        "--region=br-iaas-odin1",
+        "--cli-region=br-iaas-odin1",
         "--marker=dea077a2-2454-4830-96b8-4bcf29bbc04f",
         "--capacity=1",
-        "--access-key=TESTACCESSKEYIDNUM01",
-        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        "--cli-access-key=TESTACCESSKEYIDNUM01",
+        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
     _, _ = constructCommand(serviceCmd)
 

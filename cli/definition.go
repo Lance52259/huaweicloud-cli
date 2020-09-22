@@ -21,7 +21,7 @@ const (
     keystoneValidateToken = "KeystoneValidateToken"
 
     // 参数项目id  配置中的项目id systemProjectId 在config包中定义
-    userProjectId = "project_id"
+    userProjectId  = "project_id"
     userXAuthToken = "X-Auth-Token"
     authorization  = "authorization"
     date           = "date"
@@ -50,7 +50,6 @@ const (
     maxItems              = "maxItems"
     maximum               = "maximum"
     minimum               = "minimum"
-    jsonInput             = "jsonInput"
     paramPositionPath     = "path"
     paramPositionQuery    = "query"
     paramPositionBody     = "body"
@@ -103,22 +102,22 @@ const (
 )
 
 var OptionsLib = []string{
-    config.Region,
-    config.SystemProjectId,
-    config.Debug,
-    config.OutputCols,
-    config.OutputRows,
-    config.OutputNum,
-    config.ProfileField,
     config.Help,
-    config.Mode,
-    jsonInput,
+    config.Debug,
+    config.Region,
     config.AccessKey,
     config.SecretKey,
     config.UserName,
     config.Password,
     config.Domain,
     config.DomainId,
+    config.SystemProjectId,
+    config.ProfileField,
+    config.Mode,
+    config.JsonInput,
+    config.OutputCols,
+    config.OutputRows,
+    config.OutputNum,
 }
 
 var UserAuthentication = []string{
@@ -136,7 +135,7 @@ var (
     ParamsLib            = make([]meta.InnerParam, maxParamNum)
     ResultMap            = make(map[string]interface{})
     hiddenParams         = []string{userXAuthToken, authorization, date, contentTypeKey}
-    denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}
+    denyAkSkHiddenParams = []string{userXAuthToken, date, contentTypeKey}
     denyAkSkService      = []string{meetingServer}
     NormalGlobalService  = []string{cdnServer}
     SpecialGlobalService = []string{iamServer}
@@ -229,30 +228,30 @@ const (
 )
 
 const (
-    paramAccessKey     = "--access-key"
-    paramSecretKey     = "--secret-key"
+    paramAccessKey     = "--cli-access-key"
+    paramSecretKey     = "--cli-secret-key"
     paramRegion        = "--cli-region"
-    paramProjectId     = "--project-id"
-    paramProfile       = "--profile"
+    paramProjectId     = "--cli-project-id"
+    paramProfile       = "--cli-profile"
     paramLang          = "--cli-lang"
-    paramXAuthToken    = "--X-Auth-Token"
+    paramXAuthToken    = "--cli-x-auth-token"
     paramMode          = "--cli-mode"
-    paramSecurityToken = "--security-token"
-    paramDebug         = "--debug"
-    paramHelp          = "--help"
-    paramJsonInput     = "--jsonInput"
+    paramSecurityToken = "--cli-security-token"
+    paramJsonInput     = "--cli-jsonInput"
     paramOutputCols    = "--cli-output-cols"
     paramOutputRows    = "--cli-output-rows"
-    paramUserName      = "--username"
-    paramPassword      = "--password"
-    paramDomain        = "--domain"
-    paramDomainId      = "--domain-id"
+    paramUserName      = "--cli-username"
+    paramPassword      = "--cli-password"
+    paramDomain        = "--cli-domain"
+    paramDomainId      = "--cli-domain-id"
+    paramDebug         = "--debug"
+    paramHelp          = "--help"
 )
 
 var (
-    paramCommand           = []string{paramRegion, paramProjectId, paramDebug, paramProfile, paramHelp, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
-    AuthReservedCommand    = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain, config.XAuthToken}
-    nonAuthReservedCommand = []string{config.SystemProjectId, config.ProfileField, config.Mode, jsonInput, config.OutputCols, config.OutputRows}
+    paramCommand           = []string{paramHelp, paramDebug, paramRegion, paramProjectId, paramProfile, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
+    AuthReservedCommand    = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain,}
+    nonAuthReservedCommand = []string{config.SystemProjectId, config.ProfileField, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum}
     systemCommand          = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
     configureSetParam      = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId}
     configureShowParam     = []string{paramProfile, paramOutputCols, paramOutputRows}

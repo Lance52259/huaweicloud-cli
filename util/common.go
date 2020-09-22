@@ -33,9 +33,13 @@ func IsMacOS() bool {
 }
 
 func ReadJsonFile(file string) (map[string]interface{}, error) {
+    err := CheckUpdateFileSize(file, jsonInput)
+    if err != nil {
+        return nil, err
+    }
     jsonBytes, err := ioutil.ReadFile(file)
     if err != nil {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, "jsonInput"))
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, jsonInput))
     }
 
     var jsonMap map[string]interface{}
@@ -47,11 +51,23 @@ func ReadJsonFile(file string) (map[string]interface{}, error) {
     return jsonMap, nil
 }
 
+// 校验被上传文件的大小，不超过20M
+func CheckUpdateFileSize(paramValue, paramName string) error {
+    info, err := os.Stat(paramValue)
+    if err != nil {
+        return fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramName))
+    }
+    if info.Size() > maxUpdateFileSize {
+        return fmt.Errorf(GetMessageWithOneParam(MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR, Language, paramName))
+    }
+    return nil
+}
+
 func ConvertStrToMap(str string, v interface{}) error {
     var strData = []byte(str)
     err := json.Unmarshal(strData, v)
     if err != nil {
-        Errorln(err)
+        Errorln(GetMessageWithOneParam(MSG_CONVERT_STR_TO_MAP_ERROR, Language, str))
     }
 
     return err
@@ -172,7 +188,7 @@ func PrintPrettyJson(input string) {
     }
     replaceUnicode := replaceUnicode(input)
     var prettyJson bytes.Buffer
-    err := json.Indent(&prettyJson, []byte(replaceUnicode), nullString, "  ")
+    err := json.Indent(&prettyJson, []byte(replaceUnicode), nullString, twoSpace)
     if err != nil {
         Errorln(GetMessageWithOneParam(MSG_JSON_PARSE_FAIL_PRINT_ERROR, Language, err.Error()))
         return

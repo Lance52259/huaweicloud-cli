@@ -13,27 +13,6 @@ import (
     "time"
 )
 
-var (
-    options = map[string]string{
-        config.ProfileField:    util.MSG_PROFILE_USAGE_TIP,
-        config.Mode:            util.MSG_MODE_USAGE_TIP,
-        config.Debug:           util.MSG_DEBUG_USAGE_TIP,
-        config.Region:          util.MSG_REGION_USAGE_TIP,
-        config.SystemProjectId: util.MSG_PROJECTID_USAGE_TIP,
-        config.Help:            util.MSG_HELP_USAGE_TIP,
-        jsonInput:              util.MSG_JSONINPUT_USAGE_TIP,
-        config.OutputCols:      util.MSG_OUTPUT_COLS_USAGE_TIP,
-        config.OutputRows:      util.MSG_OUTPUT_ROWS_USAGE_TIP,
-        config.OutputNum:       util.MSG_OUTPUT_NUM_USAGE_TIP,
-        config.AccessKey:       util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP,
-        config.SecretKey:       util.MSG_OUTPUT_SECRETKEY_USAGE_TIP,
-        config.UserName:        util.MSG_OUTPUT_USERNAME_USAGE_TIP,
-        config.Password:        util.MSG_OUTPUT_PASSWORD_USAGE_TIP,
-        config.Domain:          util.MSG_OUTPUT_DOMAIN_USAGE_TIP,
-        config.DomainId:        util.MSG_OUTPUT_DOMAINID_USAGE_TIP,
-    }
-)
-
 // hcloud --help
 // hcloud ecs --help
 // hcloud ecs list --help
@@ -54,7 +33,7 @@ func optionHelp() {
     for index := 0; index < len(params); index++ {
         param := params[index]
         fmt.Println(config.SpaceStr + config.ParamPrefix + param)
-        if val, ok := options[param]; ok {
+        if val, ok := config.ReservedParamOptions[param]; ok {
             printTip(nextSpaceStr, val)
         } else {
             fmt.Println(nextSpaceStr + param)
@@ -92,7 +71,7 @@ func SystemHelp(flag bool) {
     fmt.Println(config.SpaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]")
     fmt.Println()
     fmt.Println(util.GetMessage(util.MSG_SIMPLE_TIP, config.Language))
-    fmt.Println(config.SpaceStr + "hcloud DCS ListAvailableZones --region=xxx")
+    fmt.Println(config.SpaceStr + "hcloud DCS ListAvailableZones --cli-region=xxx")
     fmt.Println()
     optionHelp()
     fmt.Println()
@@ -180,7 +159,7 @@ func AssociationService(commandStr []string, service, input string) {
     }
     operations, _, err := getServiceOperations(service)
     if err != nil {
-        fmt.Println(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
+        util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
         helpCmd.help(commandStr)
         return
     }
@@ -387,14 +366,14 @@ func getServicesFromRemote() ([]string, []string, error) {
 
     response, err := sendRequest(request)
     if err != nil {
-        if config.ServicesUrl == config.ApiExplorerDomain+"/v2/products?online_cli=1" {
-            config.ServicesUrl = config.ApiExplorerBackup + "/v2/products?online_cli=1"
+        if config.ServicesUrl == config.ApiExplorerDomain+config.ServicesUrlSuffix {
+            config.ServicesUrl = config.ApiExplorerBackup + config.ServicesUrlSuffix
             return getServicesFromRemote()
         }
-        config.ServicesUrl = config.ApiExplorerDomain + "/v2/products?online_cli=1"
+        config.ServicesUrl = config.ApiExplorerDomain + config.ServicesUrlSuffix
         util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
 
-        return nil, nil, err
+        return nil, nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language))
     }
 
     var services []string
@@ -402,11 +381,11 @@ func getServicesFromRemote() ([]string, []string, error) {
     var dataArr []interface{}
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.ServicesUrl == config.ApiExplorerDomain+"/v2/products?online_cli=1" {
-            config.ServicesUrl = config.ApiExplorerBackup + "/v2/products?online_cli=1"
+        if config.ServicesUrl == config.ApiExplorerDomain+config.ServicesUrlSuffix {
+            config.ServicesUrl = config.ApiExplorerBackup + config.ServicesUrlSuffix
             return getServicesFromRemote()
         }
-        config.ServicesUrl = config.ApiExplorerDomain + "/v2/products?online_cli=1"
+        config.ServicesUrl = config.ApiExplorerDomain + config.ServicesUrlSuffix
         return nil, nil, err
     }
 
@@ -472,9 +451,9 @@ func getApiDetailFromRemote(service string, operation []string, region string, i
         return nil, fmt.Errorf(util.GetMessage(util.MSG_NO_API_VERSION_ERROR, config.Language))
     }
 
-    url := config.ApiUrl + "?productshort=" + service + "&name=" + operation[0] + "&region_id=" + region
+    url := fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", config.ApiUrl, service, operation[0], region)
     if region == config.NullString {
-        url = config.ApiUrl + "?productshort=" + service + "&name=" + operation[0]
+        url = fmt.Sprintf("%v?productshort=%v&name=%v", config.ApiUrl, service, operation[0])
     }
 
     if len(operation) == 2 {
@@ -489,21 +468,21 @@ func getApiDetailFromRemote(service string, operation []string, region string, i
     request.Header.Add("X-language", setFormatLang(config.Language))
     response, err := sendRequest(request)
     if err != nil {
-        if config.ApiUrl == config.ApiExplorerDomain+"/v3/apis/detail" {
-            config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
+        if config.ApiUrl == config.ApiExplorerDomain+config.ApiUrlSuffix {
+            config.ApiUrl = config.ApiExplorerBackup + config.ApiUrlSuffix
             return getApiDetailFromRemote(service, operation, region, isMultiple)
         }
-        config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
+        config.ApiUrl = config.ApiExplorerDomain + config.ApiUrlSuffix
         return nil, err
     }
 
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.ApiUrl == config.ApiExplorerDomain+"/v3/apis/detail" {
-            config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
+        if config.ApiUrl == config.ApiExplorerDomain+config.ApiUrlSuffix {
+            config.ApiUrl = config.ApiExplorerBackup + config.ApiUrlSuffix
             return getApiDetailFromRemote(service, operation, region, isMultiple)
         }
-        config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
+        config.ApiUrl = config.ApiExplorerDomain + config.ApiUrlSuffix
         return nil, err
     }
 
@@ -526,7 +505,7 @@ func getOperationsFromRemote(service string) (operationList *meta.OperationList,
     apis := make(map[string][]string)
     operationList.ApiList = apis
     for {
-        url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&is_cli_used=true&offset=" + fmt.Sprintf("%v", offset) + "&limit=100"
+        url := fmt.Sprintf("%v?productshort=%v&is_cli_used=true&offset=%v&limit=100", config.ApiListUrl, getServiceName(service), offset)
         request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte("")))
         if err != nil {
             return nil, err
@@ -534,21 +513,21 @@ func getOperationsFromRemote(service string) (operationList *meta.OperationList,
 
         response, err := sendRequest(request)
         if err != nil {
-            if config.ApiListUrl == config.ApiExplorerDomain+"/v2/apis" {
-                config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
+            if config.ApiListUrl == config.ApiExplorerDomain+config.ApiListUrlSuffix {
+                config.ApiListUrl = config.ApiExplorerBackup + config.ApiListUrlSuffix
                 continue
             }
-            config.ApiListUrl = config.ApiExplorerDomain + "/v2/apis"
+            config.ApiListUrl = config.ApiExplorerDomain + config.ApiListUrlSuffix
             return nil, fmt.Errorf(util.GetMessage(util.MSG_APIS_GET_FAILED_ERROR, config.Language))
         }
 
         apiCount, err := parseOperations(response, operationList)
         if err != nil {
-            if config.ApiListUrl == config.ApiExplorerDomain+"/v2/apis" {
-                config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
+            if config.ApiListUrl == config.ApiExplorerDomain+config.ApiListUrlSuffix {
+                config.ApiListUrl = config.ApiExplorerBackup + config.ApiListUrlSuffix
                 continue
             }
-            config.ApiListUrl = config.ApiExplorerDomain + "/v2/apis"
+            config.ApiListUrl = config.ApiExplorerDomain + config.ApiListUrlSuffix
             return nil, err
         }
 

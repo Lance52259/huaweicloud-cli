@@ -374,14 +374,11 @@ func TestRenamePath(t *testing.T) {
     newTestPath := "newTest"
 
     if err := os.Mkdir(testPath, 0777); err == nil {
-
         _, err = os.Stat(testPath)
         assert.False(t, os.IsNotExist(err))
         _, err = os.Stat(newTestPath)
         assert.True(t, os.IsNotExist(err))
-
         RenamePath(testPath, newTestPath)
-
         _, err = os.Stat(testPath)
         if err != nil {
             assert.True(t, os.IsNotExist(err))
@@ -390,8 +387,18 @@ func TestRenamePath(t *testing.T) {
         if err == nil {
             assert.False(t, os.IsNotExist(err))
         }
-
         RemovePath(newTestPath)
 
     }
+}
+
+func TestCheckUpdateFileSize(t *testing.T) {
+    fileName := "Test.json"
+    fileContent := "HUA WEI CLOUD CLI"
+    bodyByte := []byte(fileContent)
+    filePath, _ := os.Getwd()
+    _ = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
+    err := CheckUpdateFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName")
+    assert.Nil(t, err)
+    _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
 }

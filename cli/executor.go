@@ -332,7 +332,7 @@ func GetFileDirAndName(paramValue string) (string, string, error) {
 }
 
 func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
-    _, paramValue := getParamDetail(cliContext.pathParams[0])
+    paramKey, paramValue := getParamDetail(cliContext.pathParams[0])
     dir, filename, err := GetFileDirAndName(paramValue)
     if err != nil {
         return err
@@ -340,6 +340,10 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
 
     suffix := filename[strings.LastIndex(filename, config.Separator)+1:]
     cliRequest.ContentType = config.ContentType[strings.ToLower(suffix)]
+    err = util.CheckUpdateFileSize(dir+string(os.PathSeparator)+filename, paramKey)
+    if err != nil {
+        return err
+    }
     jsonBytes, err := ioutil.ReadFile(dir + string(os.PathSeparator) + filename)
     if err != nil {
         util.Errorln(util.GetMessage(util.MSG_READ_OBJECT_FILE_ERROR, config.Language))
@@ -581,7 +585,7 @@ func isMetaCmdValid(metaCommand []string) bool {
     metaParam := metaCommand[2:]
     for _, param := range metaParam {
         if !isParamTrue(param) {
-            fmt.Println(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, param))
+            util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, param))
             return false
         }
     }
@@ -765,7 +769,8 @@ func getRequiredParams(command *Command) ([]meta.InnerParam, error) {
 
 // params in white list do not have to check
 func isInParamWhitelist(param string) bool {
-    whiteList := []string{userProjectId, userXAuthToken, authorization, date, contentTypeKey}
+    whiteList := []string{userProjectId, config.UserXAuthToken, authorization, date, contentTypeKey}
+
     return util.IsContainParam(param, whiteList)
 }
 
@@ -774,7 +779,7 @@ func isJsonInput(inputParams []string) bool {
     for jj := 0; jj < len(inputParams); jj++ {
         inputParam := inputParams[jj]
         paramKey, _ := getParamDetail(inputParam)
-        if strings.EqualFold(paramKey, jsonInput) {
+        if strings.EqualFold(paramKey, config.JsonInput) {
             return true
         }
     }
@@ -1089,7 +1094,7 @@ func isInBody(aliasParamKey string) bool {
 
 func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
 
-    InputFilePath := getItemValueByName(paramSlice, jsonInput)
+    InputFilePath := getItemValueByName(paramSlice, config.JsonInput)
     if len(InputFilePath) == 0 {
         return nil, nil
     }
@@ -1368,7 +1373,8 @@ func getCredential(request *http.Request, authMode meta.AuthMode) (err error) {
         if len(token) == 0 {
             return fmt.Errorf(util.GetMessage(util.MSG_INVALID_TOKEN_ERROR, config.Language))
         }
-        request.Header.Add("X-Auth-Token", token)
+
+        request.Header.Add(config.UserXAuthToken, token)
     case meta.ObAkSk:
         err = util.GetCredentialOBSAKSK(request, currentProfile.GetEncryptAccessKeyId(), currentProfile.GetEncryptSecretAccessKey(), currentProfile.GetEncryptSecurityToken())
     case meta.AkSk:
@@ -1556,7 +1562,7 @@ func processResponse(response *http.Response, cliContext *Context) {
 
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        fmt.Println(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
+        util.Errorln(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
         return
     }
 
@@ -1767,7 +1773,7 @@ func setProfileFromConfig(cliContext *Context) error {
     }
     profile, err = exchangeCurrentToken(profile, cliContext)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.Exchange Current Token  failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("cli.Exchange Current Token failed:%v", err))
     }
 
     err = profile.IsValid()

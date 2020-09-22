@@ -32,11 +32,20 @@ const (
 )
 
 const (
-    ParamArray       = "[N]"
-    ParamObject      = "{*}"
-    Separator        = "."
-    NewlineSeparator = "\n"
-    Comma            = ","
-    nullString       = ""
-    maxRecordCount   = 99
+    ParamArray          = "[N]"
+    ParamObject         = "{*}"
+    Separator           = "."
+    NewlineSeparator    = "\n"
+    Comma               = ","
+    nullString          = ""
+    twoSpace            = "  "
+    maxRecordCount      = 99
+    jsonInput           = "cli-jsonInput"
+    debugInfoHeader     = "[debug info] %v %v"
+    debugInfoTimeFormat = "2006-01-02 15:04:05"
+    maxUpdateFileSize   = int64(20 * 1024 * 1024)
+)
+
+var (
+    sensitiveWords = []string{"access-key", "secret-key", "X-Auth-Token", "x-auth-token", "password"}
 )
