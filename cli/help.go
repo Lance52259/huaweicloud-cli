@@ -332,7 +332,7 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
         }
     }
 
-    remoteOperations, err := getOperationsFromRemote(service)
+    remoteOperations, err := getOperationsFromRemote(service, config.ApiListUrl)
 
     if err == nil {
         servicePath := meta.GetServicePath(service)
@@ -357,22 +357,21 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
     return nil, isLocalCache, err
 }
 
-func getServicesFromRemote() ([]string, []string, error) {
-    util.CLIDebug(fmt.Sprintf("ServicesUrl=%v", config.ServicesUrl))
-    request, err := http.NewRequest(getMethod, config.ServicesUrl, bytes.NewBuffer([]byte("")))
+func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
+    util.CLIDebug(fmt.Sprintf("ServicesUrl=%v", requestUrl))
+    request, err := http.NewRequest(getMethod, requestUrl, bytes.NewBuffer([]byte("")))
     if err != nil {
         return nil, nil, err
     }
 
     response, err := sendRequest(request)
     if err != nil {
-        if config.ServicesUrl == config.ApiExplorerDomain+config.ServicesUrlSuffix {
-            config.ServicesUrl = config.ApiExplorerBackup + config.ServicesUrlSuffix
-            return getServicesFromRemote()
+        if requestUrl == config.ServicesUrl {
+            requestUrl = config.ServicesUrlBackup
+            return getServicesFromRemote(requestUrl)
         }
-        config.ServicesUrl = config.ApiExplorerDomain + config.ServicesUrlSuffix
+        requestUrl = config.ServicesUrl
         util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
-
         return nil, nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language))
     }
 
@@ -381,11 +380,11 @@ func getServicesFromRemote() ([]string, []string, error) {
     var dataArr []interface{}
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.ServicesUrl == config.ApiExplorerDomain+config.ServicesUrlSuffix {
-            config.ServicesUrl = config.ApiExplorerBackup + config.ServicesUrlSuffix
-            return getServicesFromRemote()
+        if requestUrl == config.ServicesUrl {
+            requestUrl = config.ServicesUrlBackup
+            return getServicesFromRemote(requestUrl)
         }
-        config.ServicesUrl = config.ApiExplorerDomain + config.ServicesUrlSuffix
+        requestUrl = config.ServicesUrl
         return nil, nil, err
     }
 
@@ -416,7 +415,7 @@ func getAllService() ([]string, []string, bool, error) {
         }
     }
 
-    remoteServices, globalService, err := getServicesFromRemote()
+    remoteServices, globalService, err := getServicesFromRemote(config.ServicesUrl)
     if err == nil {
         writeLocalCache(fileName, meta.ServiceCacheType, remoteServices, globalService)
         return remoteServices, globalService, isLocalCache, nil
@@ -445,15 +444,15 @@ func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, er
     return parseAndReturnApiDefinitionV2(apiDefMap)
 }
 
-func getApiDetailFromRemote(service string, operation []string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
+func getApiDetailFromRemote(service, requestUrl string, operation []string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
     if isMultiple && len(operation) == 1 {
         // 如果服务是多版本服务，则接口调用时必须传入版本信息
         return nil, fmt.Errorf(util.GetMessage(util.MSG_NO_API_VERSION_ERROR, config.Language))
     }
 
-    url := fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", config.ApiUrl, service, operation[0], region)
+    url := fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", requestUrl, service, operation[0], region)
     if region == config.NullString {
-        url = fmt.Sprintf("%v?productshort=%v&name=%v", config.ApiUrl, service, operation[0])
+        url = fmt.Sprintf("%v?productshort=%v&name=%v", requestUrl, service, operation[0])
     }
 
     if len(operation) == 2 {
@@ -468,21 +467,21 @@ func getApiDetailFromRemote(service string, operation []string, region string, i
     request.Header.Add("X-language", setFormatLang(config.Language))
     response, err := sendRequest(request)
     if err != nil {
-        if config.ApiUrl == config.ApiExplorerDomain+config.ApiUrlSuffix {
-            config.ApiUrl = config.ApiExplorerBackup + config.ApiUrlSuffix
-            return getApiDetailFromRemote(service, operation, region, isMultiple)
+        if requestUrl == config.ApiUrl {
+            requestUrl = config.ApiUrlBackup
+            return getApiDetailFromRemote(service, requestUrl, operation, region, isMultiple)
         }
-        config.ApiUrl = config.ApiExplorerDomain + config.ApiUrlSuffix
+        requestUrl = config.ApiUrl
         return nil, err
     }
 
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.ApiUrl == config.ApiExplorerDomain+config.ApiUrlSuffix {
-            config.ApiUrl = config.ApiExplorerBackup + config.ApiUrlSuffix
-            return getApiDetailFromRemote(service, operation, region, isMultiple)
+        if requestUrl == config.ApiUrl {
+            requestUrl = config.ApiUrlBackup
+            return getApiDetailFromRemote(service, requestUrl, operation, region, isMultiple)
         }
-        config.ApiUrl = config.ApiExplorerDomain + config.ApiUrlSuffix
+        requestUrl = config.ApiUrl
         return nil, err
     }
 
@@ -495,8 +494,8 @@ func getApiDetailFromRemote(service string, operation []string, region string, i
     return getApiDefinition(dataMap)
 }
 
-func getOperationsFromRemote(service string) (operationList *meta.OperationList, err error) {
-    util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", config.ApiListUrl))
+func getOperationsFromRemote(service, requestUrl string) (operationList *meta.OperationList, err error) {
+    util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", requestUrl))
 
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
@@ -505,7 +504,7 @@ func getOperationsFromRemote(service string) (operationList *meta.OperationList,
     apis := make(map[string][]string)
     operationList.ApiList = apis
     for {
-        url := fmt.Sprintf("%v?productshort=%v&is_cli_used=true&offset=%v&limit=100", config.ApiListUrl, getServiceName(service), offset)
+        url := fmt.Sprintf("%v?productshort=%v&is_cli_used=true&offset=%v&limit=100", requestUrl, getServiceName(service), offset)
         request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte("")))
         if err != nil {
             return nil, err
@@ -513,21 +512,21 @@ func getOperationsFromRemote(service string) (operationList *meta.OperationList,
 
         response, err := sendRequest(request)
         if err != nil {
-            if config.ApiListUrl == config.ApiExplorerDomain+config.ApiListUrlSuffix {
-                config.ApiListUrl = config.ApiExplorerBackup + config.ApiListUrlSuffix
+            if requestUrl == config.ApiListUrl {
+                requestUrl = config.ApiListUrlBackup
                 continue
             }
-            config.ApiListUrl = config.ApiExplorerDomain + config.ApiListUrlSuffix
+            requestUrl = config.ApiListUrl
             return nil, fmt.Errorf(util.GetMessage(util.MSG_APIS_GET_FAILED_ERROR, config.Language))
         }
 
         apiCount, err := parseOperations(response, operationList)
         if err != nil {
-            if config.ApiListUrl == config.ApiExplorerDomain+config.ApiListUrlSuffix {
-                config.ApiListUrl = config.ApiExplorerBackup + config.ApiListUrlSuffix
+            if requestUrl == config.ApiListUrl {
+                requestUrl = config.ApiListUrlBackup
                 continue
             }
-            config.ApiListUrl = config.ApiExplorerDomain + config.ApiListUrlSuffix
+            requestUrl = config.ApiListUrl
             return nil, err
         }
 
@@ -554,7 +553,7 @@ func getProductTemplate(service string, operation string, region string, isMulti
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
-    remoteApiDef, err := getApiDetailFromRemote(service, split, region, isMultiple)
+    remoteApiDef, err := getApiDetailFromRemote(service, config.ApiUrl, split, region, isMultiple)
     if err == nil {
         servicePath := meta.GetServicePath(service)
         err = util.MakeDirIfNotExist(servicePath)

@@ -33,10 +33,6 @@ func IsMacOS() bool {
 }
 
 func ReadJsonFile(file string) (map[string]interface{}, error) {
-    err := CheckUpdateFileSize(file, jsonInput)
-    if err != nil {
-        return nil, err
-    }
     jsonBytes, err := ioutil.ReadFile(file)
     if err != nil {
         return nil, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, jsonInput))
@@ -55,6 +51,12 @@ func ReadJsonFile(file string) (map[string]interface{}, error) {
 func CheckUpdateFileSize(paramValue, paramName string) error {
     info, err := os.Stat(paramValue)
     if err != nil {
+        if os.IsExist(err) {
+            if info.Size() > maxUpdateFileSize {
+                return fmt.Errorf(GetMessageWithOneParam(MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR, Language, paramName))
+            }
+            return nil
+        }
         return fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramName))
     }
     if info.Size() > maxUpdateFileSize {

@@ -240,6 +240,7 @@ const (
     paramJsonInput     = "--cli-jsonInput"
     paramOutputCols    = "--cli-output-cols"
     paramOutputRows    = "--cli-output-rows"
+    paramOutputNum     = "--cli-output-num"
     paramUserName      = "--cli-username"
     paramPassword      = "--cli-password"
     paramDomain        = "--cli-domain"
@@ -249,8 +250,8 @@ const (
 )
 
 var (
-    paramCommand           = []string{paramHelp, paramDebug, paramRegion, paramProjectId, paramProfile, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
-    AuthReservedCommand    = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain,}
+    paramCommand           = []string{paramHelp, paramDebug, paramRegion, paramProjectId, paramProfile, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
+    AuthReservedCommand    = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain, config.XAuthToken}
     nonAuthReservedCommand = []string{config.SystemProjectId, config.ProfileField, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum}
     systemCommand          = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
     configureSetParam      = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId}

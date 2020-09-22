@@ -207,7 +207,7 @@ func isServiceValid(service string) (valid bool, standardService string) {
         return false, service
     }
 
-    remoteServices, globalRegion, err := getServicesFromRemote()
+    remoteServices, globalRegion, err := getServicesFromRemote(config.ServicesUrl)
     if err != nil {
         return false, service
     }
@@ -241,7 +241,7 @@ func isOperationValid(service string, operation string) (valid, isMultiple bool,
         return
     }
 
-    remoteOperations, err := getOperationsFromRemote(service)
+    remoteOperations, err := getOperationsFromRemote(service, config.ApiListUrl)
     if err != nil {
         return
     }
@@ -1099,17 +1099,11 @@ func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
         return nil, nil
     }
 
-    var jsonInputFile string
-    if filepath.IsAbs(InputFilePath) {
-        jsonInputFile = InputFilePath
-    } else {
-        currentPath, err := os.Getwd()
-        if err != nil {
-            return nil, fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSON_GETPATH_FAILED_ERROR, config.Language))
-        }
-        jsonInputFile = currentPath + string(os.PathSeparator) + InputFilePath
+    err := util.CheckUpdateFileSize(InputFilePath, config.JsonInput)
+    if err != nil {
+        return nil, err
     }
-    jsonInputMap, err := util.ReadJsonFile(jsonInputFile)
+    jsonInputMap, err := util.ReadJsonFile(InputFilePath)
     if err != nil {
         return nil, err
     }

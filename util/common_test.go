@@ -397,9 +397,9 @@ func TestCheckUpdateFileSize(t *testing.T) {
     fileContent := "HUA WEI CLOUD CLI"
     bodyByte := []byte(fileContent)
     filePath, err := os.Getwd()
-    if err != nil {
+    if err == nil {
         err = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
-        if err != nil {
+        if err == nil {
             err = CheckUpdateFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName")
             assert.Nil(t, err)
         }

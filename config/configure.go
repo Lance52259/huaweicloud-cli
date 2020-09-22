@@ -1049,8 +1049,6 @@ func configureDeleteHelp() {
     fmt.Println(Usage + Colon)
     fmt.Println(SpaceStr + "hcloud configure delete --cli-profile=profileName")
     fmt.Println()
-
-    // fourSpace := SpaceStr + SpaceStr
     fmt.Println(Params)
     param := configureDeleteParam
     for index := 0; index < len(param); index++ {

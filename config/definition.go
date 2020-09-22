@@ -90,14 +90,14 @@ var (
     ApiExplorerBackup    = "https://apiexplorer.alpha.cn-north-7.myhuaweicloud.cn"
     ApiExplorerDomain    = "https://self.wlcb1api.inhuawei.com/APIExplorerServer"
     DepositoryUrl        = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
-    ServicesUrlSuffix    = "/v2/products?online_cli=1"
-    ApiListUrlSuffix     = "/v2/apis"
-    RegionListUrlSuffix  = "/v4/regions"
-    ApiUrlSuffix         = "/v3/apis/detail"
-    ServicesUrl          = ApiExplorerDomain + ServicesUrlSuffix
-    ApiListUrl           = ApiExplorerDomain + ApiListUrlSuffix
-    RegionListUrl        = ApiExplorerDomain + RegionListUrlSuffix
-    ApiUrl               = ApiExplorerDomain + ApiUrlSuffix
+    ServicesUrl          = ApiExplorerDomain + "/v2/products?online_cli=1"
+    ServicesUrlBackup    = ApiExplorerBackup + "/v2/products?online_cli=1"
+    ApiListUrl           = ApiExplorerDomain + "/v2/apis"
+    ApiListUrlBackup     = ApiExplorerBackup + "/v2/apis"
+    RegionListUrl        = ApiExplorerDomain + "/v4/regions"
+    RegionListUrlBackup  = ApiExplorerBackup + "/v4/regions"
+    ApiUrl               = ApiExplorerDomain + "/v3/apis/detail"
+    ApiUrlBackup         = ApiExplorerBackup + "/v3/apis/detail"
     ReportInfoUrl        = ApiExplorerDomain + "/v1/apis/actions"
     ReportInfoUrlBack    = ApiExplorerBackup + "/v1/apis/actions"
     DevStarDomain        = "https://self.wlcb1api.inhuawei.com"

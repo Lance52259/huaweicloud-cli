@@ -2,6 +2,7 @@ package cli
 
 import (
     "github.com/stretchr/testify/assert"
+    "hwcloudcli/config"
     "hwcloudcli/meta"
     "sort"
     "testing"
@@ -156,7 +157,7 @@ func TestWriteLocalCache(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
-    servicesFromRemote, globalService, err := getServicesFromRemote()
+    servicesFromRemote, globalService, err := getServicesFromRemote(config.ServicesUrl)
     assert.Nil(t, err)
     writeLocalCache(fileName, meta.ServiceCacheType, servicesFromRemote, globalService)
 
@@ -203,7 +204,7 @@ func TestGetApiDetailFromRemote(t *testing.T) {
 func TestGetOperationsFromRemote(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    operations, err := getOperationsFromRemote("HWCloudCliTest")
+    operations, err := getOperationsFromRemote("HWCloudCliTest", config.ApiListUrl)
     assert.Nil(t, err)
     assert.True(t, len(operations.ApiList) > 0)
 }
