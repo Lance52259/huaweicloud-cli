@@ -396,9 +396,13 @@ func TestCheckUpdateFileSize(t *testing.T) {
     fileName := "Test.json"
     fileContent := "HUA WEI CLOUD CLI"
     bodyByte := []byte(fileContent)
-    filePath, _ := os.Getwd()
-    _ = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
-    err := CheckUpdateFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName")
-    assert.Nil(t, err)
-    _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
+    filePath, err := os.Getwd()
+    if err != nil {
+        err = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
+        if err != nil {
+            err = CheckUpdateFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName")
+            assert.Nil(t, err)
+        }
+        _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
+    }
 }

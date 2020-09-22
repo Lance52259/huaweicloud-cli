@@ -41,8 +41,6 @@ const (
     twoSpace            = "  "
     maxRecordCount      = 99
     jsonInput           = "cli-jsonInput"
-    debugInfoHeader     = "[debug info] %v %v"
-    debugInfoTimeFormat = "2006-01-02 15:04:05"
     maxUpdateFileSize   = int64(20 * 1024 * 1024)
 )
 

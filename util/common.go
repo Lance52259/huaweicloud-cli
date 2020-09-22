@@ -67,10 +67,10 @@ func ConvertStrToMap(str string, v interface{}) error {
     var strData = []byte(str)
     err := json.Unmarshal(strData, v)
     if err != nil {
-        Errorln(GetMessageWithOneParam(MSG_CONVERT_STR_TO_MAP_ERROR, Language, str))
+        return fmt.Errorf(GetMessageWithOneParam(MSG_CONVERT_STR_TO_MAP_ERROR, Language, str))
     }
 
-    return err
+    return nil
 }
 
 func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
