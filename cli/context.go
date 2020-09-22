@@ -663,7 +663,6 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
             requestUrl = config.RegionListUrlBackup
             return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
         }
-        requestUrl = config.RegionListUrl
         return nil, err
     }
 
@@ -673,7 +672,6 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
             requestUrl = config.RegionListUrlBackup
             return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
         }
-        requestUrl = config.RegionListUrl
         return nil, err
     }
 

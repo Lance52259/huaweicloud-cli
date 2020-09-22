@@ -370,7 +370,6 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
             requestUrl = config.ServicesUrlBackup
             return getServicesFromRemote(requestUrl)
         }
-        requestUrl = config.ServicesUrl
         util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
         return nil, nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language))
     }
@@ -384,7 +383,6 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
             requestUrl = config.ServicesUrlBackup
             return getServicesFromRemote(requestUrl)
         }
-        requestUrl = config.ServicesUrl
         return nil, nil, err
     }
 
@@ -471,7 +469,6 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
             requestUrl = config.ApiUrlBackup
             return getApiDetailFromRemote(service, requestUrl, operation, region, isMultiple)
         }
-        requestUrl = config.ApiUrl
         return nil, err
     }
 
@@ -481,7 +478,6 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
             requestUrl = config.ApiUrlBackup
             return getApiDetailFromRemote(service, requestUrl, operation, region, isMultiple)
         }
-        requestUrl = config.ApiUrl
         return nil, err
     }
 
@@ -516,7 +512,6 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
                 requestUrl = config.ApiListUrlBackup
                 continue
             }
-            requestUrl = config.ApiListUrl
             return nil, fmt.Errorf(util.GetMessage(util.MSG_APIS_GET_FAILED_ERROR, config.Language))
         }
 
@@ -526,7 +521,6 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
                 requestUrl = config.ApiListUrlBackup
                 continue
             }
-            requestUrl = config.ApiListUrl
             return nil, err
         }
 
