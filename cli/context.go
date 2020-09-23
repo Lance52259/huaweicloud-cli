@@ -396,9 +396,9 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
                 return fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, config.Language))
             }
             if util.IsDebug() {
-                fmt.Println("---------------------------debug info begin-----------------------------------")
+                fmt.Println("------------------------ debug request body begin ------------------------------")
                 util.PrintPrettyJson(cliRequest.Body.(string))
-                fmt.Println("---------------------------debug info end-----------------------------------")
+                fmt.Println("------------------------- debug request body end -------------------------------")
             }
         }
 
@@ -425,9 +425,9 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
     }
 
     if util.IsDebug() {
-        fmt.Println("---------------------------debug info begin-----------------------------------")
+        fmt.Println("------------------------ debug request body begin ------------------------------")
         util.PrintPrettyJson(cliRequest.Body.(string))
-        fmt.Println("---------------------------debug info end-----------------------------------")
+        fmt.Println("------------------------- debug request body end -------------------------------")
     }
 
     return
@@ -467,25 +467,25 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
             continue
         }
 
+        // 对文件名及文件大小进行校验
+        err = util.CheckUpdateFileSize(paramValue, paramKey)
+        if err != nil {
+            return err
+        }
         formFile, formFileErr := mpWriter.CreateFormFile(paramKey, filepath.Base(paramValue))
         if formFileErr != nil {
             return formFileErr
         }
-        // 对文件名进行校验
-        dir, filename, err := GetFileDirAndName(paramValue)
-        if err != nil {
-            return fmt.Errorf(util.GetMessage(util.MSG_GET_CURRENT_FILE_PATH_ERROR, config.Language))
-        }
-        file, fileErr := os.Open(dir + string(os.PathSeparator) + filename)
+        file, fileErr := os.Open(paramValue)
         if fileErr != nil {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, paramKey))
         }
+        defer file.Close()
 
         _, fileCopyErr := io.Copy(formFile, file)
         if fileCopyErr != nil {
             return fileCopyErr
         }
-        _ = file.Close()
     }
 
     err = mpWriter.Close()
@@ -613,7 +613,7 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
         return fileCache.Data.(*meta.ApiRegionList), nil
     }
 
-    remoteRegionList, err := getApiRegionListFromRemote(service, split, isMultiple)
+    remoteRegionList, err := getApiRegionListFromRemote(service, config.RegionListUrl, split, isMultiple)
     if err == nil {
         regionListPath := meta.GetServicePath(service) + meta.RegionList
         err = util.MakeDirIfNotExist(regionListPath)
@@ -641,12 +641,12 @@ func SetInnerRequestFlag() {
     }
 }
 
-func getApiRegionListFromRemote(service string, operation []string, isMultiple bool) (*meta.ApiRegionList, error) {
+func getApiRegionListFromRemote(service, requestUrl string, operation []string, isMultiple bool) (*meta.ApiRegionList, error) {
     if isMultiple && len(operation) == 1 {
         // 如果服务是多版本服务，则接口调用时必须传入版本信息
         return nil, fmt.Errorf(util.GetMessage(util.MSG_NO_API_VERSION_ERROR, config.Language))
     }
-    regionListUrl := fmt.Sprintf("%s?product_short=%s&api_name=%s", config.RegionListUrl, getServiceName(service), operation[0])
+    regionListUrl := fmt.Sprintf("%s?product_short=%s&api_name=%s", requestUrl, getServiceName(service), operation[0])
     if len(operation) == 2 {
         regionListUrl += "&info_version=" + operation[1]
     }
@@ -659,21 +659,19 @@ func getApiRegionListFromRemote(service string, operation []string, isMultiple b
     request.Header.Add("X-language", setFormatLang(config.Language))
     response, err := sendRequest(request)
     if err != nil {
-        if config.RegionListUrl == config.ApiExplorerDomain+"/v4/regions" {
-            config.RegionListUrl = config.ApiExplorerBackup + "/v4/regions"
-            return getApiRegionListFromRemote(service, operation, isMultiple)
+        if requestUrl == config.RegionListUrl {
+            requestUrl = config.RegionListUrlBackup
+            return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
         }
-        config.RegionListUrl = config.ApiExplorerDomain + "/v4/regions"
         return nil, err
     }
 
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.RegionListUrl == config.ApiExplorerDomain+"/v4/regions" {
-            config.RegionListUrl = config.ApiExplorerBackup + "/v4/regions"
-            return getApiRegionListFromRemote(service, operation, isMultiple)
+        if requestUrl == config.RegionListUrl {
+            requestUrl = config.RegionListUrlBackup
+            return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
         }
-        config.RegionListUrl = config.ApiExplorerDomain + "/v4/regions"
         return nil, err
     }
 
