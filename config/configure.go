@@ -154,6 +154,7 @@ func LoadConfiguration(cipherKey CipherKey) (Configuration, error) {
 
     err = json.Unmarshal(configBytes, &configuration)
     if err != nil {
+        util.CLIDebug("configure.convert string to configuration failed")
         return configuration, err
     }
 
@@ -905,21 +906,22 @@ func List(paramMap map[string]string) {
 func configTableOutPut(paramMap map[string]string, body string) {
     var rows string
     var cols string
+    columns := make([]util.Column, 1)
+    columns[0] = util.Column{
+        Name:    "NO.",
+        ColPath: "@index",
+        Align:   util.AlignCentre,
+    }
     for k, v := range paramMap {
         if strings.EqualFold(k, OutputRows) {
             rows = v
         } else if strings.EqualFold(k, OutputCols) {
             cols = v
+        } else if strings.EqualFold(k, OutputNum) && strings.EqualFold(v, "false") {
+            columns = columns[1:]
         }
     }
     format := TableFormat
-    columns := make([]util.Column, 1)
-    numColum := util.Column{
-        Name:    "NO.",
-        ColPath: "@index",
-        Align:   util.AlignCentre,
-    }
-    columns[0] = numColum
     if cols != NullString {
         varStr := strings.Split(cols, Comma)
         for _, v := range varStr {
@@ -979,7 +981,7 @@ func Delete(paramMap map[string]string) {
 }
 
 func getConfigureParamUsage(param string) (usage string) {
-    usage = param
+    usage = strings.TrimPrefix(param, CLIParamSuffix)
     for k, v := range paramUsage {
         if param == k {
             usage = v
@@ -1001,13 +1003,12 @@ func configureSetHelp() {
     fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP, Language))
     fmt.Println()
     fmt.Println(Usage + Colon)
-    fmt.Println(SpaceStr + "hcloud configure set --profile=profileName --param1=value1 ...")
+    fmt.Println(SpaceStr + "hcloud configure set --cli-profile=profileName --param1=value1 ...")
     fmt.Println()
-
     fmt.Println(Params)
     param := configureSetParam
     for index := 0; index < len(param); index++ {
-        fmt.Println(fmt.Sprintf("  --%s\n    optional    string    %s", param[index], getConfigureParamUsage(param[index])))
+        fmt.Println(fmt.Sprintf("  --%s\n    optional    string    %s", param[index], util.GetMessage(ReservedParamOptions[param[index]], Language)))
 
     }
 }
@@ -1016,14 +1017,12 @@ func configureListHelp() {
     fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP, Language))
     fmt.Println()
     fmt.Println(Usage + Colon)
-    fmt.Println(SpaceStr + "hcloud configure list [--output-rows=profiles]")
+    fmt.Println(SpaceStr + "hcloud configure list [--cli-output-rows=profiles]")
     fmt.Println()
-
-    fourSpace := SpaceStr + SpaceStr
     fmt.Println(Params)
     param := configureListParam
     for index := 0; index < len(param); index++ {
-        fmt.Println(SpaceStr + ParamPrefix + param[index] + util.NewlineSeparator + fourSpace + "optional" + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
+        fmt.Println(fmt.Sprintf("  --%v\n    optional    string    %v", param[index], util.GetMessage(ReservedParamOptions[param[index]], Language)))
     }
 }
 
@@ -1031,10 +1030,8 @@ func configureShowHelp() {
     fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP, Language))
     fmt.Println()
     fmt.Println(Usage + Colon)
-    fmt.Println(SpaceStr + "hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]")
+    fmt.Println(SpaceStr + "hcloud configure show --cli-profile=profileName [--cli-output-cols=name,mode,accessKeyId,secretAccessKey]")
     fmt.Println()
-
-    fourSpace := SpaceStr + SpaceStr
     fmt.Println(Params)
     param := configureShowParam
     for index := 0; index < len(param); index++ {
@@ -1042,7 +1039,7 @@ func configureShowHelp() {
         if param[index] == ProfileField {
             required = "required"
         }
-        fmt.Println(SpaceStr + ParamPrefix + param[index] + util.NewlineSeparator + fourSpace + required + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
+        fmt.Println(fmt.Sprintf("  --%v\n    %v    string    %v", param[index], required, util.GetMessage(ReservedParamOptions[param[index]], Language)))
     }
 }
 
@@ -1050,10 +1047,8 @@ func configureDeleteHelp() {
     fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP, Language))
     fmt.Println()
     fmt.Println(Usage + Colon)
-    fmt.Println(SpaceStr + "hcloud configure delete --profile=profileName")
+    fmt.Println(SpaceStr + "hcloud configure delete --cli-profile=profileName")
     fmt.Println()
-
-    fourSpace := SpaceStr + SpaceStr
     fmt.Println(Params)
     param := configureDeleteParam
     for index := 0; index < len(param); index++ {
@@ -1061,7 +1056,7 @@ func configureDeleteHelp() {
         if ProfileField == param[index] {
             required = "required"
         }
-        fmt.Println(SpaceStr + ParamPrefix + param[index] + util.NewlineSeparator + fourSpace + required + fourSpace + "string" + fourSpace + getConfigureParamUsage(param[index]))
+        fmt.Println(fmt.Sprintf("  --%v\n    %v    string    %v", param[index], required, util.GetMessage(ReservedParamOptions[param[index]], Language)))
     }
 }
 

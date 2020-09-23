@@ -2,6 +2,7 @@ package cli
 
 import (
     "github.com/stretchr/testify/assert"
+    "hwcloudcli/config"
     "hwcloudcli/meta"
     "sort"
     "testing"
@@ -66,11 +67,11 @@ func TestGetUsage(t *testing.T) {
         "CreateDCSInstance/v1",
         "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
         "--mountain=HuaShan",
-        "--region=br-iaas-odin1",
+        "--cli-region=br-iaas-odin1",
         "--marker=dea077a2-2454-4830-96b8-4bcf29bbc04f",
         "--capacity=1",
-        "--access-key=TESTACCESSKEYIDNUM01",
-        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        "--cli-access-key=TESTACCESSKEYIDNUM01",
+        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
     _, _ = constructCommand(serviceCmd)
 
@@ -156,7 +157,7 @@ func TestWriteLocalCache(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
-    servicesFromRemote, globalService, err := getServicesFromRemote()
+    servicesFromRemote, globalService, err := getServicesFromRemote(config.ServicesUrl)
     assert.Nil(t, err)
     writeLocalCache(fileName, meta.ServiceCacheType, servicesFromRemote, globalService)
 
@@ -203,7 +204,7 @@ func TestGetApiDetailFromRemote(t *testing.T) {
 func TestGetOperationsFromRemote(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    operations, err := getOperationsFromRemote("HWCloudCliTest")
+    operations, err := getOperationsFromRemote("HWCloudCliTest", config.ApiListUrl)
     assert.Nil(t, err)
     assert.True(t, len(operations.ApiList) > 0)
 }

@@ -17,13 +17,13 @@ func TestBuildContext(t *testing.T) {
         "hcloud",
         "HWCloudCliTest",
         "CreateAmberServers",
-        "--region=br-iaas-odin1",
+        "--cli-region=br-iaas-odin1",
         "--project_id=2b31ed520xxxxxxebedb6e57xxxxxxxx",
         "--identity.methods.1=password",
         "--identity.amber_array_info.async_invoke_request.test01=test01value",
         "--identity.amber_array_info.nics.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
-        "--access-key=TESTACCESSKEYIDNUM01",
-        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        "--cli-access-key=TESTACCESSKEYIDNUM01",
+        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
     inputParams := getCommandParams(serviceCmd)
@@ -45,12 +45,12 @@ func TestBuildContext(t *testing.T) {
     pathParam := []string{"--project_id=2b31ed520xxxxxxebedb6e57xxxxxxxx"}
     assert.Equal(t, pathParam, ctx.pathParams)
 
-    optionParam := []string{"--region=br-iaas-odin1"}
+    optionParam := []string{"--cli-region=br-iaas-odin1"}
     assert.Equal(t, optionParam, ctx.options)
 
-    authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
+    authParam := []string{"--cli-access-key=TESTACCESSKEYIDNUM01", "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     assert.Equal(t, authParam, ctx.authParams)
-    assert.True(t, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
+    assert.True(t, ctx.useAnonymousProfile([]string{"cli-access-key", "cli-secret-key"}))
 
 }
 
@@ -61,7 +61,7 @@ func TestGetRegion(t *testing.T) {
         "hcloud",
         "HWCloudCliTest",
         "CreateDCSInstance/v1",
-        "--region=br-iaas-odin1",
+        "--cli-region=br-iaas-odin1",
     }
 
     inputParams := getCommandParams(serviceCmd)
@@ -112,7 +112,7 @@ func TestSetProfileFromConfig(t *testing.T) {
 }
 
 func TestGetValueFromOptions(t *testing.T) {
-    options := []string{"--region=xxx", "--output=json"}
+    options := []string{"--cli-region=xxx", "--output=json"}
     key := "output"
     value := getValueFromOptions(key, options)
     assert.Equal(t, config.JsonFormat, value)
@@ -127,11 +127,11 @@ func TestUseAnonymousParamCheck(t *testing.T) {
         "CreateDCSInstance/v1",
         "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
         "--mountain=HuaShan",
-        "--region=br-iaas-odin1",
+        "--cli-region=br-iaas-odin1",
         "--marker=dea077a2-2454-4830-96b8-4bcf29bbc04f",
         "--capacity=1",
-        "--access-key=TESTACCESSKEYIDNUM01",
-        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        "--cli-access-key=TESTACCESSKEYIDNUM01",
+        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
     inputParams := getCommandParams(serviceCmd)
@@ -154,12 +154,12 @@ func TestAddDomainIdHeader(t *testing.T) {
         "CreateDCSInstance/v1",
         "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
         "--mountain=HuaShan",
-        "--region=br-iaas-odin1",
+        "--cli-region=br-iaas-odin1",
         "--marker=dea077a2-2454-4830-96b8-4bcf29bbc04f",
         "--capacity=1",
-        "--access-key=TESTACCESSKEYIDNUM01",
-        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-        "--domain-id=TESTdomainId",
+        "--cli-access-key=TESTACCESSKEYIDNUM01",
+        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        "--cli-domain-id=TESTdomainId",
     }
     inputParams := getCommandParams(serviceCmd)
     command, err := constructCommand(serviceCmd)
@@ -197,11 +197,11 @@ func TestUseAnonymousProfile(t *testing.T) {
         "CreateDCSInstance/v1",
         "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
         "--mountain=HuaShan",
-        "--region=br-iaas-odin1",
+        "--cli-region=br-iaas-odin1",
         "--marker=dea077a2-2454-4830-96b8-4bcf29bbc04f",
         "--capacity=1",
-        "--access-key=TESTACCESSKEYIDNUM01",
-        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        "--cli-access-key=TESTACCESSKEYIDNUM01",
+        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
     inputParams := getCommandParams(serviceCmd)
@@ -210,9 +210,9 @@ func TestUseAnonymousProfile(t *testing.T) {
 
     ctx, err := NewCLIContext(&command, inputParams)
     assert.Nil(t, err)
-    authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
+    authParam := []string{"--cli-access-key=TESTACCESSKEYIDNUM01", "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     assert.Equal(t, authParam, ctx.authParams)
-    assert.True(t, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
+    assert.True(t, ctx.useAnonymousProfile([]string{"cli-access-key", "cli-secret-key"}))
 }
 
 func TestGetApiRegionList(t *testing.T) {
@@ -265,10 +265,49 @@ func TestIsReservedParam(t *testing.T) {
     reservedParam, authParam := isReservedParam("aa")
     assert.False(t, reservedParam)
     assert.False(t, authParam)
-    reservedParam, authParam = isReservedParam("username")
+    reservedParam, authParam = isReservedParam("cli-username")
     assert.True(t, reservedParam)
     assert.True(t, authParam)
-    reservedParam, authParam = isReservedParam("mode")
+    reservedParam, authParam = isReservedParam("cli-mode")
     assert.True(t, reservedParam)
     assert.False(t, authParam)
+}
+
+func TestAddQueryParameters(t *testing.T) {
+    values := []interface{}{"test1", 66.6, false}
+    queryStr, err := addQueryParameters("test1", values)
+    assert.Nil(t, err)
+    assert.Equal(t, "&test1=test1&test1=66.6&test1=false", queryStr)
+    values = []interface{}{22}
+    _, err = addQueryParameters("test1", values)
+    assert.NotNil(t, err)
+}
+
+func TestBuildQuery(t *testing.T) {
+    ctx := &Context{
+        queryParams: []string{
+            "--test1=test11",
+            "--test2=test22",
+        },
+    }
+    cliRequest := meta.CLIRequest{
+        Query: "query",
+    }
+    err := ctx.buildQuery(&cliRequest)
+    assert.Nil(t, err)
+    assert.True(t, len(cliRequest.Query) > 0)
+    jsonInputMap := map[string]interface{}{
+        string(query): map[string]interface{}{
+            "test1": "test",
+            "test2": false,
+            "test3": 1.5,
+            "test4": []interface{}{
+                "testAA", true, 2.2,
+            },
+        },
+    }
+    ctx.jsonInput = jsonInputMap
+    err = ctx.buildQuery(&cliRequest)
+    assert.Nil(t, err)
+    assert.True(t, len(cliRequest.Query) > 0)
 }

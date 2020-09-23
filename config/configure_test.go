@@ -296,8 +296,8 @@ func TestCheckOldAksk(t *testing.T) {
 }
 
 func TestGetConfigureParamUsage(t *testing.T) {
-    params := []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Mode, SecurityToken, XAuthToken}
-    expect := []string{"profile name", "access key", "secrete key", "project id", "region id", "authentication mode", SecurityToken, XAuthToken}
+    params := []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Mode, SecurityToken, XAuthToken, lang}
+    expect := []string{"profile name", "access key", "secrete key", "project id", "region id", "authentication mode", "security-token", "x-auth-token", "language[cn|en]"}
     for index := 0; index < len(params); index++ {
         result := getConfigureParamUsage(params[index])
         assert.Equal(t, expect[index], result)
@@ -324,8 +324,8 @@ func TestCheckConfigureParam(t *testing.T) {
     assert.NotNil(t, err)
 
     operation = "list"
-    paramMap["output-rows"] = "profiles"
-    delete(paramMap, "region")
+    paramMap[OutputRows] = "profiles"
+    delete(paramMap, Region)
     delete(paramMap, ProfileField)
     err = CheckConfigureParam(paramMap, operation)
     assert.Nil(t, err)

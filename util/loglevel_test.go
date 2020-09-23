@@ -27,7 +27,7 @@ func TestMakeDirIfNotExist(t *testing.T) {
 }
 
 func TestIsContainSensitiveWords(t *testing.T) {
-    result := isContainSensitiveWords("access-key")
+    result := isContainSensitiveWords("cli-access-key")
     assert.True(t, result)
     result = isContainSensitiveWords("access-keytest")
     assert.True(t, result)
@@ -39,9 +39,9 @@ func TestIsContainSensitiveWords(t *testing.T) {
 
 func TestSensitiveWordsAnonymization(t *testing.T) {
 
-    inputStr := "--access-key=TESTACCESSKEYIDNUM01"
+    inputStr := "--cli-access-key=TESTACCESSKEYIDNUM01"
     resultStr := sensitiveWordsAnonymization(inputStr)
-    assert.Equal(t, "access-key=****", resultStr)
+    assert.Equal(t, "--cli-access-key=****", resultStr)
 
     inputStr = "--name=tom"
     resultStr = sensitiveWordsAnonymization(inputStr)

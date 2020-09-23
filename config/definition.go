@@ -1,5 +1,7 @@
 package config
 
+import "hwcloudcli/util"
+
 const (
     Separator      = "."
     ParamPrefix    = "--"
@@ -11,28 +13,34 @@ const (
     SpaceStr       = "  "
     OneSpaceStr    = " "
     NullString     = ""
-    AccessKey      = "access-key"
-    SecretKey      = "secret-key"
-    DomainId       = "domain-id"
-    Region         = "region"
-    Output         = "output"
-    OutputRows     = "output-rows"
-    OutputCols     = "output-cols"
-    OutputNum      = "output-num"
-    lang           = "lang"
-    XAuthToken     = "X-Auth-Token"
-    SecurityToken  = "security-token"
-    Mode           = "mode"
-
+    AccessKey      = "cli-access-key"
+    JsonInput      = "cli-jsonInput"
+    SecretKey      = "cli-secret-key"
+    DomainId       = "cli-domain-id"
+    Region         = "cli-region"
+    OutputRows     = "cli-output-rows"
+    OutputCols     = "cli-output-cols"
+    OutputNum      = "cli-output-num"
+    lang           = "cli-lang"
+    SecurityToken  = "cli-security-token"
+    Mode           = "cli-mode"
+    ProfileField   = "cli-profile"
+    // 配置项中的项目id 格式和ak sk等统一  cli中定义的userProjectId为参数中使用的项目ID  key
+    SystemProjectId = "cli-project-id"
+    UserName        = "cli-username"
+    Password        = "cli-password"
+    Domain          = "cli-domain"
+    XAuthToken      = "cli-x-auth-token"
+    UserPassword    = "password"
+    UserXAuthToken  = "X-Auth-Token"
+    CLIParamSuffix  = "cli-"
+    Output          = "output"
     InitOperation   = "init"
     ListOperation   = "list"
     ShowOperation   = "show"
     DeleteOperation = "delete"
     SetOperation    = "set"
-    ProfileField    = "profile"
-
     // 配置项中的项目id 格式和ak sk等统一  cli中定义的userProjectId为参数中使用的项目ID  key
-    SystemProjectId = "project-id"
     Operation       = "Operation"
     Description     = "Description"
     Params          = "Params"
@@ -42,9 +50,6 @@ const (
     RawFormat       = "raw"
     JsonFormat      = "json"
     TableFormat     = "table"
-    UserName        = "username"
-    Password        = "password"
-    Domain          = "domain"
     LangCn          = "cn"
     LangEn          = "en"
     On              = "on"
@@ -59,19 +64,18 @@ const (
     Colon           = ":"
     asterisk        = "*"
     Method          = "Method"
-
+    trademark       = "HCloud (Huawei Cloud CLI) Version %s Copyright(C) 2020 www.huaweicloud.com"
     // add for cipher key
-    cipherRoot     = "root"
-    cipherFile     = "cipher.json"
-    cipherRootBak  = "root_bak"
-    cipherFileBak  = "cipher_bak.json"
-    configFileBak  = "config_bak.json"
-    RootLen        = 72
-    cipherPathLen  = 8
-    DefaultRootKey = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
-    expiresAt      = "expires_at"
-    UpdaterDiff    = 31536000
-
+    cipherRoot      = "root"
+    cipherFile      = "cipher.json"
+    cipherRootBak   = "root_bak"
+    cipherFileBak   = "cipher_bak.json"
+    configFileBak   = "config_bak.json"
+    RootLen         = 72
+    cipherPathLen   = 8
+    DefaultRootKey  = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
+    expiresAt       = "expires_at"
+    UpdaterDiff     = 31536000
     cloudShellKey   = "STACK"
     cloudShellValue = "cloudshell"
     Success         = "success"
@@ -87,9 +91,13 @@ var (
     ApiExplorerDomain    = "https://self.wlcb1api.inhuawei.com/APIExplorerServer"
     DepositoryUrl        = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
     ServicesUrl          = ApiExplorerDomain + "/v2/products?online_cli=1"
+    ServicesUrlBackup    = ApiExplorerBackup + "/v2/products?online_cli=1"
     ApiListUrl           = ApiExplorerDomain + "/v2/apis"
+    ApiListUrlBackup     = ApiExplorerBackup + "/v2/apis"
     RegionListUrl        = ApiExplorerDomain + "/v4/regions"
+    RegionListUrlBackup  = ApiExplorerBackup + "/v4/regions"
     ApiUrl               = ApiExplorerDomain + "/v3/apis/detail"
+    ApiUrlBackup         = ApiExplorerBackup + "/v3/apis/detail"
     ReportInfoUrl        = ApiExplorerDomain + "/v1/apis/actions"
     ReportInfoUrlBack    = ApiExplorerBackup + "/v1/apis/actions"
     DevStarDomain        = "https://self.wlcb1api.inhuawei.com"
@@ -174,5 +182,28 @@ var (
         SystemProjectId: "project id",
         Region:          "region id",
         Mode:            "authentication mode",
+        lang:            "language[cn|en]",
+    }
+
+    ReservedParamOptions = map[string]string{
+        ProfileField:    util.MSG_PROFILE_USAGE_TIP,
+        Mode:            util.MSG_MODE_USAGE_TIP,
+        Debug:           util.MSG_DEBUG_USAGE_TIP,
+        Region:          util.MSG_REGION_USAGE_TIP,
+        SystemProjectId: util.MSG_PROJECTID_USAGE_TIP,
+        Help:            util.MSG_HELP_USAGE_TIP,
+        JsonInput:       util.MSG_JSONINPUT_USAGE_TIP,
+        OutputCols:      util.MSG_OUTPUT_COLS_USAGE_TIP,
+        OutputRows:      util.MSG_OUTPUT_ROWS_USAGE_TIP,
+        OutputNum:       util.MSG_OUTPUT_NUM_USAGE_TIP,
+        AccessKey:       util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP,
+        SecretKey:       util.MSG_OUTPUT_SECRETKEY_USAGE_TIP,
+        UserName:        util.MSG_OUTPUT_USERNAME_USAGE_TIP,
+        Password:        util.MSG_OUTPUT_PASSWORD_USAGE_TIP,
+        Domain:          util.MSG_OUTPUT_DOMAIN_USAGE_TIP,
+        DomainId:        util.MSG_OUTPUT_DOMAINID_USAGE_TIP,
+        lang:            util.MSG_LANG_USAGE_TIP,
+        SecurityToken:   util.MSG_SECURITY_TOKEN_USAGE_TIP,
+        XAuthToken:      util.MSG_X_AUTH_TOKEN_USAGE_TIP,
     }
 )

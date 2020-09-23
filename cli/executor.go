@@ -207,7 +207,7 @@ func isServiceValid(service string) (valid bool, standardService string) {
         return false, service
     }
 
-    remoteServices, globalRegion, err := getServicesFromRemote()
+    remoteServices, globalRegion, err := getServicesFromRemote(config.ServicesUrl)
     if err != nil {
         return false, service
     }
@@ -241,7 +241,7 @@ func isOperationValid(service string, operation string) (valid, isMultiple bool,
         return
     }
 
-    remoteOperations, err := getOperationsFromRemote(service)
+    remoteOperations, err := getOperationsFromRemote(service, config.ApiListUrl)
     if err != nil {
         return
     }
@@ -332,7 +332,7 @@ func GetFileDirAndName(paramValue string) (string, string, error) {
 }
 
 func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
-    _, paramValue := getParamDetail(cliContext.pathParams[0])
+    paramKey, paramValue := getParamDetail(cliContext.pathParams[0])
     dir, filename, err := GetFileDirAndName(paramValue)
     if err != nil {
         return err
@@ -340,6 +340,10 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
 
     suffix := filename[strings.LastIndex(filename, config.Separator)+1:]
     cliRequest.ContentType = config.ContentType[strings.ToLower(suffix)]
+    err = util.CheckUpdateFileSize(dir+string(os.PathSeparator)+filename, paramKey)
+    if err != nil {
+        return err
+    }
     jsonBytes, err := ioutil.ReadFile(dir + string(os.PathSeparator) + filename)
     if err != nil {
         util.Errorln(util.GetMessage(util.MSG_READ_OBJECT_FILE_ERROR, config.Language))
@@ -522,7 +526,7 @@ func getRegionForYaml(commandStr []string, service string) string {
 func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefinition) {
     flag := true
     for _, v := range cliContext.inputParams {
-        if strings.HasPrefix(strings.ToLower(v), "--output-cols=") || strings.HasPrefix(strings.ToLower(v), "--output-rows=") || strings.EqualFold(v, "--output=table") {
+        if strings.HasPrefix(strings.ToLower(v), paramOutputCols) || strings.HasPrefix(strings.ToLower(v), paramOutputRows) {
             flag = false
             break
         }
@@ -540,7 +544,7 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
     var tablePath string
     var numFlag bool
     for _, val := range cliContext.inputParams {
-        if strings.HasPrefix(strings.ToLower(val), "--output-cols=") {
+        if strings.HasPrefix(strings.ToLower(val), paramOutputCols) {
             str := val[strings.Index(val, equalSign)+1:]
             varStr := strings.Split(str, config.Comma)
             for _, v := range varStr {
@@ -553,12 +557,13 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
                     columns = append(columns, column)
                 }
             }
+            continue
         }
-        if strings.HasPrefix(strings.ToLower(val), "--output-rows=") {
+        if strings.HasPrefix(strings.ToLower(val), paramOutputRows) {
             tablePath = val[strings.Index(val, equalSign)+1:]
             tablePath = strings.ReplaceAll(tablePath, config.OneSpaceStr, config.NullString)
         }
-        if strings.EqualFold(val, "--output-num=false") {
+        if strings.EqualFold(val, "--cli-output-num=false") {
             numFlag = true
         }
     }
@@ -580,7 +585,7 @@ func isMetaCmdValid(metaCommand []string) bool {
     metaParam := metaCommand[2:]
     for _, param := range metaParam {
         if !isParamTrue(param) {
-            fmt.Println(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, param))
+            util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, param))
             return false
         }
     }
@@ -764,7 +769,7 @@ func getRequiredParams(command *Command) ([]meta.InnerParam, error) {
 
 // params in white list do not have to check
 func isInParamWhitelist(param string) bool {
-    whiteList := []string{userProjectId, config.XAuthToken, authorization, date, contentTypeKey}
+    whiteList := []string{userProjectId, config.UserXAuthToken, authorization, date, contentTypeKey}
 
     return util.IsContainParam(param, whiteList)
 }
@@ -774,7 +779,7 @@ func isJsonInput(inputParams []string) bool {
     for jj := 0; jj < len(inputParams); jj++ {
         inputParam := inputParams[jj]
         paramKey, _ := getParamDetail(inputParam)
-        if strings.EqualFold(paramKey, jsonInput) {
+        if strings.EqualFold(paramKey, config.JsonInput) {
             return true
         }
     }
@@ -1089,22 +1094,16 @@ func isInBody(aliasParamKey string) bool {
 
 func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
 
-    InputFilePath := getItemValueByName(paramSlice, jsonInput)
+    InputFilePath := getItemValueByName(paramSlice, config.JsonInput)
     if len(InputFilePath) == 0 {
         return nil, nil
     }
 
-    var jsonInputFile string
-    if filepath.IsAbs(InputFilePath) {
-        jsonInputFile = InputFilePath
-    } else {
-        currentPath, err := os.Getwd()
-        if err != nil {
-            return nil, fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSON_GETPATH_FAILED_ERROR, config.Language))
-        }
-        jsonInputFile = currentPath + string(os.PathSeparator) + InputFilePath
+    err := util.CheckUpdateFileSize(InputFilePath, config.JsonInput)
+    if err != nil {
+        return nil, err
     }
-    jsonInputMap, err := util.ReadJsonFile(jsonInputFile)
+    jsonInputMap, err := util.ReadJsonFile(InputFilePath)
     if err != nil {
         return nil, err
     }
@@ -1368,7 +1367,8 @@ func getCredential(request *http.Request, authMode meta.AuthMode) (err error) {
         if len(token) == 0 {
             return fmt.Errorf(util.GetMessage(util.MSG_INVALID_TOKEN_ERROR, config.Language))
         }
-        request.Header.Add("X-Auth-Token", token)
+
+        request.Header.Add(config.UserXAuthToken, token)
     case meta.ObAkSk:
         err = util.GetCredentialOBSAKSK(request, currentProfile.GetEncryptAccessKeyId(), currentProfile.GetEncryptSecretAccessKey(), currentProfile.GetEncryptSecurityToken())
     case meta.AkSk:
@@ -1556,7 +1556,7 @@ func processResponse(response *http.Response, cliContext *Context) {
 
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        fmt.Println(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
+        util.Errorln(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
         return
     }
 
@@ -1767,7 +1767,7 @@ func setProfileFromConfig(cliContext *Context) error {
     }
     profile, err = exchangeCurrentToken(profile, cliContext)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.Exchange Current Token  failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("cli.Exchange Current Token failed:%v", err))
     }
 
     err = profile.IsValid()
@@ -1875,10 +1875,6 @@ func ProcessCommand(inputCmd []string) {
 
         // 上报用户信息
         SendHelpReportInfo(config.NullString, command)
-        return
-    }
-
-    if !preCheckTableParam(command) {
         return
     }
 
