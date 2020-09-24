@@ -803,7 +803,7 @@ func TestGetOutputFormat(t *testing.T) {
     cliContext.options = optionsParam
     format = getOutputFormat(cliContext)
     assert.Equal(t, config.JsonFormat, format)
-    inputParam := []string{"--output-cols=xxx"}
+    inputParam := []string{"--cli-output-cols=xxx"}
     cliContext.inputParams = inputParam
     format = getOutputFormat(cliContext)
     assert.Equal(t, config.TableFormat, format)

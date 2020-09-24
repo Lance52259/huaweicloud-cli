@@ -37,7 +37,7 @@ func TestConstructReportInfo(t *testing.T) {
 
     config.CurrentProfile = profile
 
-    serviceCmd := []string{hCloud, "HWCloudCliTest", "CreateDCSInstance/v1", paramHelp, "--region=br-iaas-odin1"}
+    serviceCmd := []string{hCloud, "HWCloudCliTest", "CreateDCSInstance/v1", paramHelp, "--cli-region=br-iaas-odin1"}
     reportInfo := ConstructReportInfo("CreateDCSInstance/v1", serviceCmd)
 
     expectReportInfo := ReportInfo{
@@ -53,7 +53,7 @@ func TestConstructReportInfo(t *testing.T) {
     assert.Equal(t, expectReportInfo.InfoVersion, reportInfo.InfoVersion)
     assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
 
-    serviceCmd = []string{hCloud, "HWCloudCliTest", "NovaListVersions", "--region=br-iaas-odin1"}
+    serviceCmd = []string{hCloud, "HWCloudCliTest", "NovaListVersions", "--cli-region=br-iaas-odin1"}
     reportInfo = ConstructReportInfo("NovaListVersions", serviceCmd)
 
     expectReportInfo = ReportInfo{
@@ -74,7 +74,7 @@ func TestIsNoParam(t *testing.T) {
     serviceCmd := []string{"hcloud", "HWCloudCliTest", "CreateDCSInstance/v1"}
     flag := isNoParam(serviceCmd)
     assert.True(t, flag)
-    serviceCmd = append(serviceCmd, "--region=br-iaas-odin1")
+    serviceCmd = append(serviceCmd, "--cli-region=br-iaas-odin1")
     flag = isNoParam(serviceCmd)
     assert.False(t, flag)
 }
@@ -182,7 +182,7 @@ func TestSendHelpReportInfo(t *testing.T) {
                 "HWCloudCliTest",
                 "NovaListVersions",
                 "--page=2",
-                "--profile=test01",
+                "--cli-profile=test01",
             }
 
             SendHelpReportInfo("NovaListVersions", params)

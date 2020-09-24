@@ -14,10 +14,10 @@ import (
 )
 
 const (
-    id    = "id"
-    user  = "user"
-    token = "token"
-
+    id          = "id"
+    user        = "user"
+    token       = "token"
+    domain      = "domain"
     userIdTag   = "user_id"
     domainIdTag = "domain_id"
 )
@@ -226,7 +226,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
             var isUserIdFlag bool
             var isDomainIdFlag bool
 
-            if domainMap, ok := userMap[config.Domain].(map[string]interface{}); ok {
+            if domainMap, ok := userMap[domain].(map[string]interface{}); ok {
                 if domainId, isDomainIdFlag = domainMap[id].(string); !isDomainIdFlag {
                     util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken get domainId failed:%v", response.StatusCode))
                 }

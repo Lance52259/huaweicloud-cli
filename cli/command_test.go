@@ -13,7 +13,7 @@ func TestCommand(t *testing.T) {
         "hcloud",
         "HWCloudCliTest",
         "AddResource",
-        "--region=br-iaas-odin1",
+        "--cli-region=br-iaas-odin1",
         "--help",
     }
 
@@ -25,7 +25,7 @@ func TestCommand(t *testing.T) {
         "hcloud",
         "HWCloudCliTest",
         "AddResource",
-        "--region=br-iaas-odin1",
+        "--cli-region=br-iaas-odin1",
         "--help",
     }
 
@@ -37,9 +37,9 @@ func TestCommand(t *testing.T) {
         "hcloud",
         "HWCloudCliTest",
         "AddResource",
-        "--access-key=TESTACCESSKEYIDNUM01",
-        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-        "--region=br-iaas-odin1",
+        "--cli-access-key=TESTACCESSKEYIDNUM01",
+        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        "--cli-region=br-iaas-odin1",
         "--project_id=123456",
     }
 
