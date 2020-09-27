@@ -13,19 +13,6 @@ import (
     "time"
 )
 
-// hcloud --help
-// hcloud ecs --help
-// hcloud ecs list --help
-func IsHelp(commandStr []string) bool {
-    for index := 0; index < len(commandStr); index++ {
-        if strings.HasPrefix(commandStr[index], "--help") {
-            return true
-        }
-    }
-
-    return false
-}
-
 func optionHelp() {
     nextSpaceStr := config.SpaceStr + config.SpaceStr
     fmt.Println(util.GetMessage(util.MSG_OPTIONS_TIP, config.Language))
@@ -293,19 +280,18 @@ func getMinValue(a, b int) int {
 }
 
 func MetaCmdHelp() {
-    nextSpaceStr := config.SpaceStr + config.SpaceStr
     config.ShowCliInfo()
-    fmt.Println("Usage:")
-    fmt.Println(config.SpaceStr + "hcloud meta <option>")
+    fmt.Println(config.Operation + config.Colon)
+    util.Noteln(config.SpaceStr + metaOperate)
     fmt.Println()
     fmt.Println(config.Description + config.Colon)
-    fmt.Println(config.SpaceStr + meta.MetaCommandDesc)
+    fmt.Println(config.SpaceStr + util.GetMessage(util.MSG_META_USAGE_TIP, config.Language))
     fmt.Println()
-    fmt.Println("Options:")
-    for index := 0; index < len(meta.MetaOption); index++ {
-        fmt.Println(config.SpaceStr + meta.MetaOption[index])
-        fmt.Println(nextSpaceStr + meta.MetaOptionDesc[index])
-    }
+    fmt.Println(config.Usage + config.Colon)
+    fmt.Println(config.SpaceStr + "hcloud meta --clear")
+    fmt.Println()
+    fmt.Println(config.Params + config.Colon)
+    fmt.Println(config.SpaceStr + clear)
 }
 
 func writeLocalCache(fileName string, fcType meta.CacheType, items []string, globalService []string) {

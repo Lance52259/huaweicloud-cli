@@ -34,37 +34,36 @@ const (
     UserPassword    = "password"
     UserXAuthToken  = "X-Auth-Token"
     CLIParamSuffix  = "cli-"
-    Output          = "output"
     InitOperation   = "init"
     ListOperation   = "list"
     ShowOperation   = "show"
     DeleteOperation = "delete"
     SetOperation    = "set"
     // 配置项中的项目id 格式和ak sk等统一  cli中定义的userProjectId为参数中使用的项目ID  key
-    Operation       = "Operation"
-    Description     = "Description"
-    Params          = "Params"
-    Usage           = "Usage"
-    Debug           = "debug"
-    Help            = "help"
-    RawFormat       = "raw"
-    JsonFormat      = "json"
-    TableFormat     = "table"
-    LangCn          = "cn"
-    LangEn          = "en"
-    On              = "on"
-    Off             = "off"
-    AccessKeyRegexp = "^[A-Z0-9]{20}$"
-    secretKeyRegexp = "^[a-zA-Z0-9]{40}$"
-    regionRegexp    = "^[a-z]{2}\\-[a-z]{4,9}\\-[a-z]{0,4}\\d$"
-    projectIdRegexp = "^[a-zA-Z0-9]{32}$"
-    domainIdRegexp  = "^[a-zA-Z0-9]{32}$"
-    outputRegexp    = "json"
-    Comma           = ","
-    Colon           = ":"
-    asterisk        = "*"
-    Method          = "Method"
-    trademark       = "HCloud (Huawei Cloud CLI) Version %s Copyright(C) 2020 www.huaweicloud.com"
+    Operation          = "Operation"
+    Description        = "Description"
+    Params             = "Params"
+    Usage              = "Usage"
+    AvailableOperation = "Available Operations"
+    Debug              = "debug"
+    Help               = "help"
+    RawFormat          = "raw"
+    JsonFormat         = "json"
+    TableFormat        = "table"
+    LangCn             = "cn"
+    LangEn             = "en"
+    On                 = "on"
+    Off                = "off"
+    AccessKeyRegexp    = "^[A-Z0-9]{20}$"
+    secretKeyRegexp    = "^[a-zA-Z0-9]{40}$"
+    regionRegexp       = "^[a-z]{2}\\-[a-z]{4,9}\\-[a-z]{0,4}\\d$"
+    projectIdRegexp    = "^[a-zA-Z0-9]{32}$"
+    domainIdRegexp     = "^[a-zA-Z0-9]{32}$"
+    Comma              = ","
+    Colon              = ":"
+    asterisk           = "*"
+    Method             = "Method"
+    trademark          = "HCloud (Huawei Cloud CLI) Version %s Copyright(C) 2020 www.huaweicloud.com"
     // add for cipher key
     cipherRoot      = "root"
     cipherFile      = "cipher.json"
@@ -98,8 +97,8 @@ var (
     RegionListUrlBackup  = ApiExplorerBackup + "/v4/regions"
     ApiUrl               = ApiExplorerDomain + "/v3/apis/detail"
     ApiUrlBackup         = ApiExplorerBackup + "/v3/apis/detail"
-    ReportInfoUrl        = ApiExplorerDomain + "/v1/apis/actions"
-    ReportInfoUrlBack    = ApiExplorerBackup + "/v1/apis/actions"
+    ReportInfoUrl        = ApiExplorerDomain + "/v2/apis/actions"
+    ReportInfoUrlBack    = ApiExplorerBackup + "/v2/apis/actions"
     DevStarDomain        = "https://self.wlcb1api.inhuawei.com"
     DevStarUrl           = DevStarDomain + "/DevStarServer"
     TemplateUrl          = DevStarDomain + "/template"
@@ -151,12 +150,17 @@ var (
         DeleteOperation: Delete,
     }
 
-    ConfigureOperationHelp = map[string]func(){
+    ConfigureOperationHelpMap = map[string]func(){
         InitOperation:   configureInitHelp,
         SetOperation:    configureSetHelp,
         ShowOperation:   configureShowHelp,
         ListOperation:   configureListHelp,
         DeleteOperation: configureDeleteHelp,
+    }
+
+    AutoCompleteOperationHelpMap = map[string]func(){
+        On:  autoCompleteOnHelp,
+        Off: autoCompleteOffHelp,
     }
 
     ConfigureParams = map[string][]string{

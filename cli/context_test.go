@@ -249,18 +249,6 @@ func TestGetApiRegionListFromRemote(t *testing.T) {
     processServiceCommand(helpCmd)
 }
 
-func TestHasDuplicateReservedParam(t *testing.T) {
-    var param []string
-    err := hasDuplicateReservedParam(param)
-    assert.Nil(t, err)
-    param2 := append(param, "--aa=bb", "--aa=bb")
-    err = hasDuplicateReservedParam(param, param2)
-    assert.NotNil(t, err)
-    param = append(param, "--aa=bb", "--aa=bb")
-    err = hasDuplicateReservedParam(param)
-    assert.NotNil(t, err)
-}
-
 func TestIsReservedParam(t *testing.T) {
     reservedParam, authParam := isReservedParam("aa")
     assert.False(t, reservedParam)

@@ -1380,18 +1380,9 @@ func getOutputFormat(cliContext *Context) string {
 
     input := cliContext.inputParams
     for _, v := range input {
-        if strings.HasPrefix(strings.ToLower(v), paramOutputCols) || strings.HasPrefix(strings.ToLower(v), paramOutputRows) {
+        if strings.HasPrefix(v, paramOutputCols) || strings.HasPrefix(v, paramOutputRows) {
             return config.TableFormat
         }
-    }
-
-    value := getValueFromOptions(config.Output, cliContext.options)
-    if len(value) != 0 {
-        return value
-    }
-
-    if len(cliContext.profile.OutputFormat) > 0 {
-        return cliContext.profile.OutputFormat
     }
 
     return config.RawFormat

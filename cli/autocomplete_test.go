@@ -279,10 +279,9 @@ func TestUninstallCompletion(t *testing.T) {
 }
 
 func TestOpenAutoComplete(t *testing.T) {
-    singleCmd := make([]string, 0)
-    openAutoComplete(singleCmd)
-
-    closeAutoComplete(singleCmd)
+    openAutoComplete()
+    closeAutoComplete()
+    assert.True(t, true)
 }
 
 func createFile(name string, content string) error {

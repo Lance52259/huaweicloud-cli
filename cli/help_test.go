@@ -8,34 +8,7 @@ import (
     "testing"
 )
 
-func TestIsHelp(t *testing.T) {
-
-    meta.SetDefaultPath()
-    serviceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "AddResource",
-    }
-    isHelp := IsHelp(serviceCmd)
-    assert.False(t, isHelp)
-
-    serviceCmd = []string{
-        "hcloud",
-        "--help",
-    }
-    isHelp = IsHelp(serviceCmd)
-    assert.True(t, isHelp)
-
-    serviceCmd = []string{
-        "hcloud",
-    }
-    isHelp = IsHelp(serviceCmd)
-    assert.False(t, isHelp)
-
-}
-
 func TestOptionHelp(t *testing.T) {
-
     optionHelp()
     assert.True(t, true)
 }

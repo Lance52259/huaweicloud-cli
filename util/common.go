@@ -51,12 +51,6 @@ func ReadJsonFile(file string) (map[string]interface{}, error) {
 func CheckUpdateFileSize(paramValue, paramName string) error {
     info, err := os.Stat(paramValue)
     if err != nil {
-        if os.IsExist(err) {
-            if info.Size() > maxUpdateFileSize {
-                return fmt.Errorf(GetMessageWithOneParam(MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR, Language, paramName))
-            }
-            return nil
-        }
         return fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramName))
     }
     if info.Size() > maxUpdateFileSize {
@@ -243,11 +237,10 @@ func Render(source string, context interface{}) string {
 
 func IsHelp(commandStr []string) bool {
     for index := 0; index < len(commandStr); index++ {
-        if strings.HasPrefix(commandStr[index], "--help") {
+        if strings.EqualFold(commandStr[index], "--help") {
             return true
         }
     }
-
     return false
 }
 

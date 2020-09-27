@@ -25,12 +25,12 @@ import (
 func getTemplateSuffix(region, apiVersion string) (suffix string) {
 
     if len(apiVersion) != 0 {
-        suffix += "_" + apiVersion
+        suffix += underLine + apiVersion
     }
     if region != config.NullString {
-        suffix += "_" + region
+        suffix += underLine + region
     }
-    suffix += "_" + config.Language
+    suffix += underLine + config.Language
     return
 }
 
@@ -50,7 +50,7 @@ func getProductCustom(fileName string) (*meta.ApiDefinition, error) {
 }
 
 func getDefFileName(product, operation string) (fileName string) {
-    return product + string(os.PathSeparator) + strings.ReplaceAll(operation, string(os.PathSeparator), "_") + ".yaml"
+    return product + string(os.PathSeparator) + strings.ReplaceAll(operation, string(os.PathSeparator), underLine) + ".yaml"
 }
 
 func checkParamFormat(param string) bool {
@@ -74,7 +74,9 @@ func checkParamFormat(param string) bool {
 }
 
 func checkParamsFormat(params []string) error {
-
+    if util.IsHelp(params) {
+        return nil
+    }
     for index := 0; index < len(params); index++ {
         if !checkParamFormat(params[index]) {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, config.Language, params[index]))
@@ -90,11 +92,11 @@ func isParam(input string) bool {
 }
 
 func isHelpParam(input string) bool {
-    return strings.EqualFold(paramHelp, input)
+    return strings.EqualFold(input, paramHelp)
 }
 
 func isNoValueParam(input string) bool {
-    return isHelpParam(input) || strings.EqualFold(input, paramDebug) || strings.HasPrefix(strings.ToLower(input), yes) || strings.HasPrefix(strings.ToLower(input), clear)
+    return isHelpParam(input) || strings.EqualFold(input, paramDebug) || strings.EqualFold(input, yes) || strings.EqualFold(input, clear)
 }
 
 func getCommandParams(input []string) []string {
@@ -120,12 +122,11 @@ func getCommandParams(input []string) []string {
 
 func getParamDetail(param string) (paramKey, paramValue string) {
 
+    if isNoValueParam(param) {
+        return param[2:], config.NullString
+    }
+
     if isParam(param) {
-
-        if isNoValueParam(param) {
-            return param[2:], config.NullString
-        }
-
         idx := strings.Index(param, equalSign)
         if (idx > 2) && (idx < len(param)-1) {
             paramKey = param[2:idx]
@@ -298,7 +299,7 @@ func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool
     // hcloud service --help
     if isParam(operation) {
         if !isHelpParam(operation) {
-            util.Errorln(util.GetMessage(util.MSG_OPERATION_NO_ERROR, config.Language))
+            util.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
         }
         helpCmd.help(commandStr)
         return
@@ -408,7 +409,7 @@ func constructCommand(commandStr []string) (command Command, err error) {
     command.service = commandStr[1]
     command.operation = commandStr[2]
 
-    if IsHelp(commandStr) {
+    if util.IsHelp(commandStr) {
         command.isHelp = true
     }
 
@@ -531,7 +532,7 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
             break
         }
     }
-    if flag && !strings.EqualFold(cliContext.profile.OutputFormat, config.TableFormat) {
+    if flag {
         return
     }
     columns := make([]util.Column, 1)
@@ -584,7 +585,7 @@ func isMetaCmdValid(metaCommand []string) bool {
 
     metaParam := metaCommand[2:]
     for _, param := range metaParam {
-        if !isParamTrue(param) {
+        if !strings.EqualFold(param, clear) {
             util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, param))
             return false
         }
@@ -593,16 +594,8 @@ func isMetaCmdValid(metaCommand []string) bool {
     return true
 }
 
-func isParamTrue(metaParam string) bool {
-    for index := 0; index < len(meta.MetaOption); index++ {
-        if meta.MetaOption[index] == metaParam {
-            return true
-        }
-    }
-    return false
-}
-
 func operatorMeta(metaCommand []string) {
+
     if len(metaCommand) == 2 || util.IsHelp(metaCommand) || !isMetaCmdValid(metaCommand) {
         MetaCmdHelp()
         return
@@ -612,19 +605,7 @@ func operatorMeta(metaCommand []string) {
     _ = util.RecordCommand(metaCommand, config.NullString)
 }
 
-func processSingleSystemCommand(singleCmd []string) {
-    var command = singleCmd[1]
-
-    for cmd, cmdFunc := range CommandMap {
-        if strings.EqualFold(command, cmd) {
-            cmdFunc(singleCmd)
-            return
-        }
-    }
-    SystemHelp(true)
-}
-
-func parseCliInputParam(commandStr []string) (paramMap map[string]string, err error) {
+func parseInputParamToMap(commandStr []string) (paramMap map[string]string, err error) {
     var paramSlice []string
 
     if len(commandStr) <= 3 {
@@ -632,22 +613,20 @@ func parseCliInputParam(commandStr []string) (paramMap map[string]string, err er
     }
 
     paramSlice = commandStr[3:]
-    err = checkParamsFormat(paramSlice)
-    if err != nil {
-        return
-    }
 
     paramMap = make(map[string]string)
     for index := 0; index < len(paramSlice); index++ {
         paramKey, paramValue := getParamDetail(paramSlice[index])
-        paramMap[paramKey] = paramValue
+        if paramKey != config.NullString {
+            paramMap[paramKey] = paramValue
+        }
     }
 
     return paramMap, nil
 }
 
 func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, error) {
-    paramMap, err := parseCliInputParam(cmdStr)
+    paramMap, err := parseInputParamToMap(cmdStr)
     if err != nil {
         return nil, err
     }
@@ -655,28 +634,16 @@ func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, 
     return paramMap, config.CheckConfigureParam(paramMap, operation)
 }
 
-func checkConfigureInput(multiLevelCmd []string) bool {
-    if len(multiLevelCmd) < 3 { // hcloud configure
+func checkMultiCmdInput(multiLevelCmd, checkParamSlice []string) bool {
+    if len(multiLevelCmd) < 3 {
         util.Errorln(util.GetMessage(util.MSG_OPERATION_NO_ERROR, config.Language))
         return false
     }
-    command := multiLevelCmd[1]
     operation := multiLevelCmd[2]
     if isHelpParam(operation) {
         return false
     }
-    if strings.EqualFold(command, autoCompleteOperate) {
-        if !util.IsContainParam(operation, config.CompleteCmd) {
-            util.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
-            return false
-        }
-
-        if len(multiLevelCmd) > 3 {
-            util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, multiLevelCmd[3]))
-            return false
-        }
-    }
-    if strings.EqualFold(command, configureOperate) && !util.IsContainParam(operation, config.ConfigureCmd) {
+    if !util.IsContainParam(operation, checkParamSlice) {
         util.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
         return false
     }
@@ -686,64 +653,53 @@ func checkConfigureInput(multiLevelCmd []string) bool {
 
 func doConfigureCmd(multiLevelCmd []string) {
 
-    if !checkConfigureInput(multiLevelCmd) {
-        config.ConfigureHelp(configureOperate)
+    if !checkMultiCmdInput(multiLevelCmd, config.ConfigureCmd) {
+        config.ConfigureHelp()
         return
     }
 
-    operation := multiLevelCmd[2]
-    if IsHelp(multiLevelCmd) {
-        config.OperationHelp(operation)
+    operation := strings.ToLower(multiLevelCmd[2])
+    if util.IsHelp(multiLevelCmd) {
+        config.ConfigureOperationHelp(operation)
         return
     }
 
     paramMap, err := getParamMapAndCheck(operation, multiLevelCmd)
     if err != nil {
         util.Errorln(err)
-        config.OperationHelp(operation)
+        config.ConfigureOperationHelp(operation)
         return
     }
-    for cmd, operationFunc := range config.ConfigureOperations {
-        if strings.EqualFold(operation, cmd) {
-            operationFunc(paramMap)
-            return
-        }
+    if operationFunc, ok := config.ConfigureOperations[operation]; ok {
+        operationFunc(paramMap)
+        return
     }
     util.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
-    config.ConfigureHelp(configureOperate)
-}
-
-func processMultiLevelSystemCommand(multiLevelCmd []string) {
-    command := multiLevelCmd[1]
-    if strings.EqualFold(command, configureOperate) {
-        doConfigureCmd(multiLevelCmd)
-    } else if strings.EqualFold(command, autoCompleteOperate) {
-        doAutoCompleteCmd(multiLevelCmd)
-    } else {
-        util.Errorln(util.GetMessageWithOneParam(util.MSG_UNKNOW_COMMAND_ERROR, config.Language, command))
-        SystemHelp(true)
-    }
+    config.ConfigureHelp()
 }
 
 func doAutoCompleteCmd(multiLevelCmd []string) {
-    if !checkConfigureInput(multiLevelCmd) {
-        config.ConfigureHelp(autoCompleteOperate)
+    if !checkMultiCmdInput(multiLevelCmd, config.CompleteCmd) {
+        config.AutoCompleteHelp()
         return
     }
+
     operation := strings.ToLower(multiLevelCmd[2])
-    if IsHelp(multiLevelCmd) {
-        config.OperationHelp(operation)
+    if util.IsHelp(multiLevelCmd) {
+        config.AutoCompleteOperationHelp(operation)
         return
     }
-    switch operation {
-    case config.On:
-        openAutoComplete(multiLevelCmd)
-    case config.Off:
-        closeAutoComplete(multiLevelCmd)
-    default:
-        util.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
-        config.ConfigureHelp(configureOperate)
+
+    if len(multiLevelCmd) > 3 {
+        util.Errorln(fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, multiLevelCmd[3])))
+        return
     }
+
+    if strings.EqualFold(operation, config.On) {
+        openAutoComplete()
+        return
+    }
+    closeAutoComplete()
 }
 
 // 获取API所有命令参数集合，部分API可能没有参数
@@ -1434,7 +1390,7 @@ func sendRequest(request *http.Request) (*http.Response, error) {
         }
     }
 
-    request.Header.Add("User-Agent", fmt.Sprintf("HCloud/%s ( %s, %s )", config.GetVersion(), runtime.GOOS, runtime.GOARCH))
+    request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
 
     return client.Do(request)
 }
@@ -1650,52 +1606,20 @@ func replaceCustomInfo(customInfo *meta.ApiDefinition, command *Command) error {
     return nil
 }
 
-func hasDuplicateParam(command []string) ([]string, error) {
-    inputParams := getCommandParams(command)
+func hasDuplicateParam(inputParams []string) error {
     sort.Strings(inputParams)
-
-    isNeedRemoveDuplicateParam := false
-    var regionParam string
     for index := 0; index < len(inputParams)-1; index++ {
-        paramKeyCur, paramValueCur := getParamDetail(inputParams[index])
-        paramKeyPost, paramValuePost := getParamDetail(inputParams[index+1])
-
-        if paramKeyCur != config.NullString && paramKeyCur == paramKeyPost {
-            if (paramValueCur == config.NullString && paramValuePost != config.NullString) || (paramValueCur != config.NullString && paramValuePost == config.NullString) {
-                continue
-            }
-            if strings.EqualFold(paramKeyCur, config.Region) {
-                if paramValueCur == paramValuePost {
-                    isNeedRemoveDuplicateParam = true
-                    regionParam = inputParams[index]
-                    continue
-                } else {
-                    return command, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP, config.Language, paramKeyCur))
-                }
-            }
-            if reservedParam, _ := isReservedParam(paramKeyCur); reservedParam {
-                continue
-            }
-            return command, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur))
+        if strings.EqualFold(inputParams[index], inputParams[index+1]) && isNoValueParam(inputParams[index]) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, inputParams[index]))
+        }
+        paramKeyCur, _ := getParamDetail(inputParams[index])
+        paramKeyPost, _ := getParamDetail(inputParams[index+1])
+        if paramKeyCur == paramKeyPost {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur))
         }
     }
 
-    // 去除重复的region参数
-    if isNeedRemoveDuplicateParam {
-        command = removeDuplicateParam(command, regionParam)
-    }
-
-    return command, nil
-}
-
-func removeDuplicateParam(inputParams []string, param string) []string {
-    for i := len(inputParams) - 1; i >= 0; i-- {
-        if inputParams[i] == param {
-            inputParams = append(inputParams[:i], inputParams[i+1:]...)
-        }
-    }
-
-    return append(inputParams, param)
+    return nil
 }
 
 func createAndSetAnonymousProfile(cliContext *Context) error {
@@ -1705,8 +1629,7 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
     }
 
     anonymousProfile := config.Profile{
-        AuthMode:     meta.AkSk,
-        OutputFormat: config.RawFormat,
+        AuthMode: meta.AkSk,
     }
     anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
 
@@ -1738,8 +1661,7 @@ func createAndSetUserProfile(cliContext *Context) error {
     }
 
     anonymousProfile := config.Profile{
-        AuthMode:     meta.XAuthToken,
-        OutputFormat: config.RawFormat,
+        AuthMode: meta.XAuthToken,
     }
     anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
 
@@ -1802,12 +1724,6 @@ func processServiceCommand(serviceCmd []string) {
 
     inputParams := getCommandParams(serviceCmd)
 
-    if err := checkParamsFormat(inputParams); err != nil {
-        util.Errorln(err)
-        command.help(serviceCmd)
-        return
-    }
-
     // 校验必填参数
     if err := checkRequiredParam(&command, inputParams); err != nil {
         util.Errorln(err)
@@ -1855,18 +1771,25 @@ func ProcessCommand(inputCmd []string) {
 
     command := preProcessCommand(inputCmd)
 
-    // 校验参数是否重复及对region参数进行去重
-    command, err := hasDuplicateParam(command)
+    // 校验参数是否合法
+    inputParams := getCommandParams(command)
+    if err := checkParamsFormat(inputParams); err != nil {
+        util.Errorln(err)
+        return
+    }
 
+    // 校验参数是否重复
+    err := hasDuplicateParam(inputParams)
     if err != nil {
         util.Errorln(err)
         return
     }
+
     // 移除某些参数(--debug -y)
     command = removeSystemParam(command)
+
     // 处理 hcloud 与 hcloud --help
     if !PreCheckInput(command) {
-        // hcloud
         if len(command) < 2 {
             SystemHelp(false)
         } else {
@@ -1878,18 +1801,11 @@ func ProcessCommand(inputCmd []string) {
         return
     }
 
-    product := command[1]
-    for cmd, operationFunc := range CmdOperations {
-        if strings.EqualFold(product, cmd) {
-            inputParams := getCommandParams(command)
-            err := hasDuplicateReservedParam(inputParams)
-            if err != nil {
-                util.Errorln(err)
-                return
-            }
-            operationFunc(command)
-            return
-        }
+    product := strings.ToLower(command[1])
+
+    if operationFunc, ok := CmdOperations[product]; ok {
+        operationFunc(command)
+        return
     }
     processServiceCommand(command)
 }
@@ -1897,7 +1813,7 @@ func ProcessCommand(inputCmd []string) {
 func removeSystemParam(inputParams []string) []string {
     // 移除--debug选项
     for i := 0; i < len(inputParams); i++ {
-        if inputParams[i] == paramDebug {
+        if strings.EqualFold(inputParams[i], paramDebug) {
             inputParams = append(inputParams[:i], inputParams[i+1:]...)
             break
         }
@@ -1911,6 +1827,7 @@ func removeSystemParam(inputParams []string) []string {
         }
     }
 
+    os.Args = inputParams
     return inputParams
 }
 

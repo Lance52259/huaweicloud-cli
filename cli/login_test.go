@@ -119,7 +119,6 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
     meta.SetDefaultPath()
     anonymousProfile := config.Profile{
         AuthMode:     meta.XAuthToken,
-        OutputFormat: config.RawFormat,
     }
     anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
     anonymousProfile.SetEncryptToken("abcd")
@@ -149,7 +148,6 @@ func TestGetExchangeUserAuthParam(t *testing.T) {
     regionParam1 := config.IsGlobalService
     anonymousProfile := config.Profile{
         AuthMode:     meta.XAuthToken,
-        OutputFormat: config.RawFormat,
         ProjectId:    "projectIdxxxxxxxxxxxxxxxxxxxx001",
         Region:       "cn-north-7",
     }
@@ -168,7 +166,6 @@ func TestExchangeCurrentToken(t *testing.T) {
     regionParam1 := config.IsGlobalService
     anonymousProfile := config.Profile{
         AuthMode:     meta.XAuthToken,
-        OutputFormat: config.RawFormat,
     }
     anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
     anonymousProfile.SetEncryptToken("abcd")

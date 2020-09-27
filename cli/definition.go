@@ -26,6 +26,9 @@ const (
     authorization  = "authorization"
     date           = "date"
     contentTypeKey = "content-type"
+    xDomainId      = "X-Domain-Id"
+    userAgentKey   = "User-Agent"
+    userAgentValue = "HCloud/%s ( %s, %s )"
     tagHttps       = "https"
     typeStr        = "type"
     inStr          = "in"
@@ -35,14 +38,15 @@ const (
     floatCount  = 64
     maxParamNum = 100
 
-    Bash                  = "bash"
-    hCloud                = "hcloud"
-    equalSign             = "="
-    addSign               = "&"
-    atSign                = "@"
-    yes                   = "-y"
-    clear                 = "--clear"
-    regionHelpStr         = "--cli-region\n    required    string    "
+    Bash          = "bash"
+    hCloud        = "hcloud"
+    equalSign     = "="
+    addSign       = "&"
+    atSign        = "@"
+    yes           = "-y"
+    clear         = "--clear"
+    regionHelpStr = "--cli-region\n    required    string    "
+
     minLength             = "minLength"
     maxLength             = "maxLength"
     pattern               = "pattern"
@@ -141,13 +145,6 @@ var (
     SpecialGlobalService = []string{iamServer}
     InnerRequestFlag     = false
 
-    CommandMap = map[string]func(singleCmd []string){
-        versionOperate: config.ShowVersion,
-        updateOperate:  checkUpgrade,
-        historyOperate: GetHistoryCommand,
-        metaOperate:    operatorMeta,
-    }
-
     numberTypeList = []string{string(integerType), string(numberType), string(floatType)}
 
     arrayParamType = map[string]string{
@@ -204,6 +201,7 @@ const (
     refSeparator            = "/"
     quoteSeparator          = "\""
     oneQuoteSeparator       = "'"
+    underLine               = "_"
 )
 
 const (
@@ -278,10 +276,10 @@ var systemOperations = map[string][]string{
 
 var CmdOperations = map[string]func(param []string){
     initializeOperate:   devstar.ProcessInitializrCommand,
-    versionOperate:      processSingleSystemCommand,
-    updateOperate:       processSingleSystemCommand,
-    historyOperate:      processSingleSystemCommand,
-    metaOperate:         processSingleSystemCommand,
-    configureOperate:    processMultiLevelSystemCommand,
-    autoCompleteOperate: processMultiLevelSystemCommand,
+    versionOperate:      config.ShowVersion,
+    updateOperate:       updateCli,
+    historyOperate:      getHistoryCommand,
+    metaOperate:         operatorMeta,
+    configureOperate:    doConfigureCmd,
+    autoCompleteOperate: doAutoCompleteCmd,
 }

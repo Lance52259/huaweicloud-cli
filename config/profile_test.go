@@ -102,6 +102,7 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
         ProfileField:    "test",
         Mode:            string(meta.XAuthToken),
         "SecurityToken": "securityToken",
+        XAuthToken:      "XAuthToken",
         Region:          "cn-north-1",
         SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
@@ -221,6 +222,7 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
         Mode:            string(meta.XAuthToken),
         "SecurityToken": "securityToken",
         Region:          "cn-north-1",
+        XAuthToken:      "XAuthToken",
         SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
     err := Set(paramMap)
@@ -256,7 +258,6 @@ func TestProfile_SetEncryptToken(t *testing.T) {
 func TestCreateProfile(t *testing.T) {
     profile := CreateProfile("default")
     assert.Equal(t, "default", profile.ProfileName)
-    assert.Equal(t, meta.AkSk, profile.AuthMode)
 }
 
 func TestSetExpiredTime(t *testing.T) {
