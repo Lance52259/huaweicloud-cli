@@ -647,7 +647,7 @@ func Set(paramMap map[string]string) error {
 }
 
 func CheckSetParam(paramMap map[string]string) error {
-    if paramMap == nil || len(paramMap) == 0 {
+    if len(paramMap) == 0 {
         return fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR, Language))
     }
 
@@ -853,17 +853,6 @@ func Delete(paramMap map[string]string) {
     }
     _ = util.RecordCommand(os.Args, Success)
     util.Infoln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, Language, paramMap[ProfileField]))
-}
-
-func getConfigureParamUsage(param string) (usage string) {
-    usage = strings.TrimPrefix(param, CLIParamSuffix)
-    for k, v := range paramUsage {
-        if param == k {
-            usage = v
-            break
-        }
-    }
-    return
 }
 
 func autoCompleteOnHelp() {

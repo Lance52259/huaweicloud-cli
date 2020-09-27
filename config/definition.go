@@ -179,16 +179,6 @@ var (
         DomainId:        "Domain ID[]: ",
     }
 
-    paramUsage = map[string]string{
-        ProfileField:    "profile name",
-        AccessKey:       "access key",
-        SecretKey:       "secrete key",
-        SystemProjectId: "project id",
-        Region:          "region id",
-        Mode:            "authentication mode",
-        lang:            "language[cn|en]",
-    }
-
     ReservedParamOptions = map[string]string{
         ProfileField:    util.MSG_PROFILE_USAGE_TIP,
         Mode:            util.MSG_MODE_USAGE_TIP,
