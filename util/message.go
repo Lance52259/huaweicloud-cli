@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2012-2018. All rights reserved.
+*/
 package util
 
 import (
@@ -38,7 +41,6 @@ const (
     MSG_CACHE_UNKNOW_TYPE_ERROR                              = "CACHE_UNKNOW_TYPE_ERROR"
     MSG_CACHE_UPDATETIME_ERROR                               = "CACHE_UPDATETIME_ERROR"
     MSG_CACHE_WRITE_FAILED_ERROR                             = "CACHE_WRITE_FAILED_ERROR"
-    MSG_CONFIG_AKSK_DISABLED_ERROR                           = "CONFIG_AKSK_DISABLED_ERROR"
     MSG_CONFIG_AKSK_MUST_ERROR                               = "CONFIG_AKSK_MUST_ERROR"
     MSG_CONFIG_AKSK_NOTOGETHER_ERROR                         = "CONFIG_AKSK_NOTOGETHER_ERROR"
     MSG_CONFIG_AKSK_VERIFY_FAILED_ERROR                      = "CONFIG_AKSK_VERIFY_FAILED_ERROR"
@@ -54,7 +56,6 @@ const (
     MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR                      = "CONFIG_LANGUAGE_UNSUPPORT_ERROR"
     MSG_CONFIG_LIST_USAGE_TIP                                = "CONFIG_LIST_USAGE_TIP"
     MSG_CONFIG_MODE_UNSUPPORT_ERROR                          = "CONFIG_MODE_UNSUPPORT_ERROR"
-    MSG_CONFIG_NOCHANGE_TIP                                  = "CONFIG_NOCHANGE_TIP"
     MSG_CONFIG_PARAM_EMPTY_ERROR                             = "CONFIG_PARAM_EMPTY_ERROR"
     MSG_CONFIG_PROFILE_DELETE_ERROR                          = "CONFIG_PROFILE_DELETE_ERROR"
     MSG_CONFIG_PROFILE_DELETE_SUCCESS                        = "CONFIG_PROFILE_DELETE_SUCCESS"
@@ -65,7 +66,6 @@ const (
     MSG_CONFIG_SET_SUCCESS                                   = "CONFIG_SET_SUCCESS"
     MSG_CONFIG_SET_USAGE_TIP                                 = "CONFIG_SET_USAGE_TIP"
     MSG_CONFIG_SHOW_USAGE_TIP                                = "CONFIG_SHOW_USAGE_TIP"
-    MSG_CONFIG_TOKEN_DISABLED_ERROR                          = "CONFIG_TOKEN_DISABLED_ERROR"
     MSG_CONFIG_TOKEN_MUST_ERROR                              = "CONFIG_TOKEN_MUST_ERROR"
     MSG_READ_INPUT_MESSAGE_ERROR                             = "READ_INPUT_MESSAGE_ERROR"
     MSG_DEBUG_USAGE_TIP                                      = "DEBUG_USAGE_TIP"
@@ -196,7 +196,6 @@ const (
     MSG_JSONINPUT_FILE_PARSE_ERROR                           = "JSONINPUT_FILE_PARSE_ERROR"
     MSG_PARAMETER_POSITION_CONFIRM_TIP                       = "PARAMETER_POSITION_CONFIRM_TIP"
     MSG_JSONINPUT_INVOKE_TIP                                 = "JSONINPUT_INVOKE_TIP"
-    MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP             = "REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP"
     MSG_GET_API_REGION_LIST_ERROR                            = "GET_API_REGION_LIST_ERROR"
     MSG_THE_LATEST_VERSION_TIP                               = "THE_LATEST_VERSION_TIP"
     MSG_FIND_HCLOUD_ERROR                                    = "FIND_HCLOUD_ERROR"
@@ -383,14 +382,10 @@ func configInit() {
     dict[MSG_CONFIG_CURRENT_PROFILE_NOSET_ERROR+LANG_EN_SUFFIX] = "The current cli-profile does not exist: %s"
     dict[MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR+LANG_CN_SUFFIX] = "配置文件不存在，请您先使用 `configure init` 命令进行配置后再使用"
     dict[MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR+LANG_EN_SUFFIX] = "No configuration file. Run `configure init` first."
-    dict[MSG_CONFIG_TOKEN_DISABLED_ERROR+LANG_CN_SUFFIX] = "当cli-mode为AKSK时参数cli-x-auth-token是禁止的"
-    dict[MSG_CONFIG_TOKEN_DISABLED_ERROR+LANG_EN_SUFFIX] = "When cli-mode is set to AKSK, cli-x-auth-token is disabled."
     dict[MSG_CONFIG_AKSK_MUST_ERROR+LANG_CN_SUFFIX] = "当cli-mode为AKSK时参数cli-access-key和cli-secret-key必须同时输入."
     dict[MSG_CONFIG_AKSK_MUST_ERROR+LANG_EN_SUFFIX] = "When the cli-mode is AKSK, the parameters cli-access-key and cli-secret-key must be entered at the same time."
     dict[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR+LANG_CN_SUFFIX] = "AKSK模式访问全局服务, 参数cli-domain-id是必须的. 请添加cli-domain-id参数, 或使用`hcloud configure set`配置cli-domain-id."
     dict[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR+LANG_EN_SUFFIX] = "To access global services in AKSK cli-mode, the parameter cli-domain-id is required. Please add the cli-domain-id parameter, or use `hcloud configure set` to configure the cli-domain-id."
-    dict[MSG_CONFIG_AKSK_DISABLED_ERROR+LANG_CN_SUFFIX] = "当cli-mode为token时参数cli-access-key和cli-secret-key是禁止的"
-    dict[MSG_CONFIG_AKSK_DISABLED_ERROR+LANG_EN_SUFFIX] = "When cli-mode is set to token, cli-access-key and cli-secret-key are disabled."
     dict[MSG_OBS_SERVER_CALLING_MODE_ERROR+LANG_CN_SUFFIX] = "访问OBS服务仅支持AKSK模式,请检查入参或配置."
     dict[MSG_OBS_SERVER_CALLING_MODE_ERROR+LANG_EN_SUFFIX] = "Access to OBS service only supports AKSK mode, please check input parameters or configuration."
     dict[MSG_CONFIG_TOKEN_MUST_ERROR+LANG_CN_SUFFIX] = "当cli-mode为token时参数cli-x-auth-token是必须的"
@@ -403,8 +398,6 @@ func configInit() {
     dict[MSG_CONFIG_AKSKORTOKEN_MUST_ERROR+LANG_EN_SUFFIX] = "Enter cli-access-key and cli-secret-key, or cli-x-auth-token."
     dict[MSG_CONFIG_AKSK_VERIFY_FAILED_ERROR+LANG_CN_SUFFIX] = "%s检验失败"
     dict[MSG_CONFIG_AKSK_VERIFY_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to verify %s."
-    dict[MSG_CONFIG_NOCHANGE_TIP+LANG_CN_SUFFIX] = "没有变动的项"
-    dict[MSG_CONFIG_NOCHANGE_TIP+LANG_EN_SUFFIX] = "No attribute needs to be updated."
     dict[MSG_CONFIG_AKSK_NOTOGETHER_ERROR+LANG_CN_SUFFIX] = "cli-access-key和cli-secret-key必须同时输入."
     dict[MSG_CONFIG_AKSK_NOTOGETHER_ERROR+LANG_EN_SUFFIX] = "Both cli-access-key and cli-secret-key must be specified."
     dict[MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR+LANG_CN_SUFFIX] = "不支持的语言:%s"
@@ -442,7 +435,7 @@ func metaInit() {
     dict[MSG_CACHE_READ_FAILED_ERROR+LANG_CN_SUFFIX] = "读取缓存文件失败:%s"
     dict[MSG_CACHE_READ_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to read the cache file: %s"
     dict[MSG_GET_HISTORY_LOG_FAILED_ERROR+LANG_CN_SUFFIX] = "获取历史记录失败, 历史记录文件不存在."
-    dict[MSG_GET_HISTORY_LOG_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to read the cache file: %s"
+    dict[MSG_GET_HISTORY_LOG_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to read the history record because the history record file does not exist."
     dict[MSG_CACHE_LOAD_FAILED_ERROR+LANG_CN_SUFFIX] = "加载缓存数据失败:%s"
     dict[MSG_CACHE_LOAD_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to load the cache: %s"
     dict[MSG_CACHE_UNKNOW_TYPE_ERROR+LANG_CN_SUFFIX] = "未知的缓存类型:%s"
@@ -584,8 +577,6 @@ func otherInit() {
     dict[MSG_PARAMETER_POSITION_CONFIRM_TIP+LANG_CN_SUFFIX] = "请确认入参%s是否位于body内（Y/N）"
     dict[MSG_PARAMETER_POSITION_CONFIRM_TIP+LANG_EN_SUFFIX] = "Check whether the input parameter %s is in the body (Y/N)"
 
-    dict[MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP+LANG_CN_SUFFIX] = "请检查接口中是否存在参数%s与系统参数重复，如果存在，建议以cli-jsonInput方式输入 https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
-    dict[MSG_REGION_KEY_DUPLICATE_VALUE_NOT_EQUAL_TIP+LANG_EN_SUFFIX] = "Check whether the %s parameter in the interface is the same as the system parameter. If yes,You are advised to enter parameters in cli-jsonInput format. https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
     dict[MSG_JSONINPUT_INVOKE_TIP+LANG_CN_SUFFIX] = "接口参数%s与内置变量重名会引发错误,请以cli-jsonInput方式输入,详情请参考https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
     dict[MSG_JSONINPUT_INVOKE_TIP+LANG_EN_SUFFIX] = "The interface parameter %s has the same name as the built-in variable, which may cause errors. It is recommended to input in cli-jsonInput mode.please refer to https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912"
     dict[MSG_CANCELED_SET+LANG_CN_SUFFIX] = "取消修改default配置"

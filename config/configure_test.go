@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2012-2018. All rights reserved.
+*/
 package config
 
 import (
@@ -570,28 +573,28 @@ func TestAutoCompleteOperationHelp(t *testing.T) {
 
 func TestCheckSetParam(t *testing.T) {
     params := map[string]string{}
-    err := CheckSetParam(params)
+    err := checkSetParam(params)
     assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR, Language)), err)
     params[Mode] = "test"
-    err = CheckSetParam(params)
+    err = checkSetParam(params)
     assert.Equal(t, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, params[Mode])), err)
     params[Mode] = "AKSK"
     params[AccessKey] = "TESTACCESSKEYIDXXX01"
-    err = CheckSetParam(params)
-    assert.Equal(t, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, AccessKey+Comma+SecretKey)), err)
+    err = checkSetParam(params)
+    assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_MUST_ERROR, Language)), err)
     params[SecretKey] = "Test"
-    err = CheckSetParam(params)
+    err = checkSetParam(params)
     assert.Equal(t, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, SecretKey, "Test", SupportUrl)), err)
     params[SecretKey] = "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
-    err = CheckSetParam(params)
+    err = checkSetParam(params)
     assert.Nil(t, err)
     params[Mode] = "token"
-    err = CheckSetParam(params)
+    err = checkSetParam(params)
     assert.Nil(t, err)
     params[XAuthToken] = "tokenXXX"
-    err = CheckSetParam(params)
+    err = checkSetParam(params)
     assert.Nil(t, err)
     params[lang] = "test"
-    err = CheckSetParam(params)
+    err = checkSetParam(params)
     assert.Equal(t, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR, Language, params[lang])), err)
 }

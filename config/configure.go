@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2012-2018. All rights reserved.
+*/
 package config
 
 import (
@@ -231,6 +234,7 @@ func CheckConfigureParam(paramMap map[string]string, operation string) error {
             if !flag {
                 return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, Language, k))
             }
+            flag = false
         }
         return nil
     }
@@ -560,7 +564,6 @@ func ModifyConfiguration(paramMap map[string]string) error {
             CurrentProfile: paramMap[ProfileField],
             Language:       LangCn,
         }
-
     } else {
         configuration, err = GetConfiguration()
         if err != nil {
@@ -606,7 +609,7 @@ func SetConfigure(paramMap map[string]string) {
 // set分为新建profile和修改profile
 func Set(paramMap map[string]string) error {
 
-    if err := CheckSetParam(paramMap); err != nil {
+    if err := checkSetParam(paramMap); err != nil {
         return err
     }
 
@@ -646,13 +649,13 @@ func Set(paramMap map[string]string) error {
     return nil
 }
 
-func CheckSetParam(paramMap map[string]string) error {
+func checkSetParam(paramMap map[string]string) error {
     if len(paramMap) == 0 {
         return fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR, Language))
     }
 
     if (len(paramMap[AccessKey]) == 0 && len(paramMap[SecretKey]) != 0) || (len(paramMap[AccessKey]) != 0 && len(paramMap[SecretKey]) == 0) {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, AccessKey+Comma+SecretKey))
+        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_MUST_ERROR, Language))
     }
 
     for k, v := range paramMap {

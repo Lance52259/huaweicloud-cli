@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2012-2018. All rights reserved.
+*/
 package config
 
 import "hwcloudcli/util"
@@ -33,7 +36,6 @@ const (
     XAuthToken      = "cli-x-auth-token"
     UserPassword    = "password"
     UserXAuthToken  = "X-Auth-Token"
-    CLIParamSuffix  = "cli-"
     InitOperation   = "init"
     ListOperation   = "list"
     ShowOperation   = "show"
