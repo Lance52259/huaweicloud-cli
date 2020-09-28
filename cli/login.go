@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+*/
 package cli
 
 import (
@@ -319,7 +322,6 @@ func exchangeCurrentToken(profile config.Profile, cliContext *Context) (config.P
     paramCmd := cliContext.inputParams[:]
     tmpProfile := config.Profile{
         AuthMode:     meta.XAuthToken,
-        OutputFormat: config.RawFormat,
         Region:       profile.Region,
         ProjectId:    profile.ProjectId,
         XAuthToken:   profile.GetEncryptToken(),

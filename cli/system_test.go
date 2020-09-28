@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+*/
 package cli
 
 import (
@@ -52,10 +55,10 @@ func TestPreCheckInput(t *testing.T) {
 
 func TestGetHistoryCommand(t *testing.T) {
     cmd := []string{"hcloud", "history", "--help"}
-    GetHistoryCommand(cmd)
+    getHistoryCommand(cmd)
 
     cmd = []string{"hcloud", "history", "show"}
-    GetHistoryCommand(cmd)
+    getHistoryCommand(cmd)
 
     // log file not exist
     logPath, err := util.GetLogPath()
@@ -63,14 +66,14 @@ func TestGetHistoryCommand(t *testing.T) {
         historyCmdPath := logPath + util.HistoryLogFile
         _ = os.Rename(historyCmdPath, historyCmdPath+".bak")
         cmd = []string{"hcloud", "history"}
-        GetHistoryCommand(cmd)
+        getHistoryCommand(cmd)
 
         // the count of log record is less than recordCount
         commandStr := []string{"hcloud", "update"}
         err = util.RecordCommand(commandStr, "success")
         assert.Nil(t, err)
         cmd = []string{"hcloud", "history"}
-        GetHistoryCommand(cmd)
+        getHistoryCommand(cmd)
 
         // the count of log record is equal to recordCount
         for index := 0; index < recordCount-1; index++ {
@@ -78,12 +81,12 @@ func TestGetHistoryCommand(t *testing.T) {
             assert.Nil(t, err)
         }
         cmd = []string{"hcloud", "history"}
-        GetHistoryCommand(cmd)
+        getHistoryCommand(cmd)
 
         // the count of log record is more than recordCount
         err = util.RecordCommand(commandStr, "success")
         assert.Nil(t, err)
-        GetHistoryCommand(commandStr)
+        getHistoryCommand(commandStr)
 
         _ = os.Remove(historyCmdPath)
         _ = os.Rename(historyCmdPath+".bak", historyCmdPath)

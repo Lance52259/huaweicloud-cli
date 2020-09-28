@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+*/
 package main
 
 import (
@@ -16,13 +19,10 @@ func initCli() error {
     cli.SetInnerRequestFlag()
     util.SetCLIWorkMode(os.Args)
     cli.SetCliIsMutual(os.Args)
+    config.SetLanguage()
     debug.SetTraceback("crash")
     // 设置可执行文件全路径  记录日志用全路径
-    err := util.SetCliAbsPath()
-    if err != nil {
-        return err
-    }
-    return nil
+    return util.SetCliAbsPath()
 }
 
 func main() {
@@ -39,12 +39,8 @@ func main() {
         return
     }
 
-    config.SetLanguage()
-
-    meta.Language = config.Language
-    util.Language = config.Language
-
     // 如果文件cipher.json存在，检查是否需要更新
     config.UpdateCipher()
+
     cli.ProcessCommand(os.Args)
 }
