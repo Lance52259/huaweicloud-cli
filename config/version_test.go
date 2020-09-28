@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+*/
 package config
 
 import (
@@ -31,4 +34,5 @@ func TestShowVersion(t *testing.T) {
 
     singleCmd = []string{"hcloud", "version", "--XXX"}
     ShowVersion(singleCmd)
+    assert.True(t, true)
 }

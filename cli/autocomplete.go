@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+*/
 package cli
 
 import (
@@ -333,7 +336,7 @@ func parseLineForAutoCompletion(line string, point int) []string {
 }
 
 // enable command auto-Complete
-func openAutoComplete(singleCmd []string) {
+func openAutoComplete() {
     s := hCloud
     bin, err := getCliPath()
     if err != nil {
@@ -359,7 +362,7 @@ func openAutoComplete(singleCmd []string) {
 }
 
 // disable command auto-Complete
-func closeAutoComplete(singleCmd []string) {
+func closeAutoComplete() {
     s := hCloud
     bin, err := getCliPath()
     if err != nil {
@@ -429,7 +432,7 @@ func (bashInstaller) cmd(command, bin string) string {
 func getCliPath() (string, error) {
     bin, err := os.Executable()
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
     return filepath.Abs(bin)
 }
@@ -437,7 +440,7 @@ func getCliPath() (string, error) {
 // get .bashrc/.bash_profile/.bash_login/.profile in bash
 func getCompleteBash() (i []completionInstaller) {
     for _, rc := range [...]string{".bashrc", ".bash_profile", ".bash_login", ".profile"} {
-        if file := checkFilePath(rc); file != "" {
+        if file := checkFilePath(rc); file != config.NullString {
             i = append(i, bashInstaller{file})
             break
         }
@@ -449,7 +452,7 @@ func getCompleteBash() (i []completionInstaller) {
 func checkFilePath(name string) string {
     path := filepath.Join(util.GetHomePath(), name)
     if _, err := os.Stat(path); err != nil {
-        return ""
+        return config.NullString
     }
     return path
 }

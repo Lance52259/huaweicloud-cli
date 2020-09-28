@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+*/
 package config
 
 import (
@@ -6,7 +9,6 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "regexp"
-    "strings"
 )
 
 type Profile struct {
@@ -20,17 +22,12 @@ type Profile struct {
     Region          string        `json:"region"`
     ProjectId       string        `json:"projectId"`
     DomainId        string        `json:"domainId"`
-    //  abandoned field
-    OutputFormat string `json:"output"`
-
-    config *Configuration /* all profile set */
+    config          *Configuration /* all profile set */
 }
 
 func CreateProfile(profileName string) Profile {
     return Profile{
-        ProfileName:  profileName,
-        AuthMode:     meta.AkSk,
-        OutputFormat: JsonFormat,
+        ProfileName: profileName,
     }
 }
 
@@ -41,7 +38,6 @@ func (p Profile) ShowTable() {
     fmt.Println("secretAccessKey: ", p.SecretAccessKey)
     fmt.Println("region         : ", p.Region)
     fmt.Println("projectId      : ", p.ProjectId)
-    fmt.Println("output         : ", p.OutputFormat)
 }
 
 func (p Profile) ShowJson() {
@@ -87,9 +83,9 @@ func (p Profile) GetProjectId() string {
 }
 
 func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
-    if modeStr := string(authMode); modeStr != NullString {
-        if !strings.EqualFold(modeStr, string(meta.AkSk)) && !strings.EqualFold(modeStr, string(meta.XAuthToken)) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, modeStr))
+    if string(authMode) != NullString {
+        if authMode != meta.AkSk && authMode != meta.XAuthToken {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, string(authMode)))
         }
         p.AuthMode = authMode
     }
@@ -98,9 +94,6 @@ func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
 
 func (p *Profile) setRegion(regionId string) error {
     if regionId != NullString {
-        if regExp, err := regexp.MatchString(regionRegexp, regionId); err != nil || !regExp {
-            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, Region, regionId, SupportUrl))
-        }
         p.Region = regionId
     }
     return nil
@@ -113,16 +106,6 @@ func (p *Profile) SetDomainId(domainId string) error {
             return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, DomainId, domainId, SupportUrl))
         }
         p.DomainId = domainId
-    }
-    return nil
-}
-
-func (p *Profile) setOutputFormat(output string) error {
-    if output != NullString {
-        if !strings.EqualFold(output, outputRegexp) {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_OUTPUT_USAGE_TIP, Language, Output, output))
-        }
-        p.OutputFormat = output
     }
     return nil
 }
