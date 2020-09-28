@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+*/
 package cli
 
 import (
@@ -61,35 +64,12 @@ func TestCheckParamFormat(t *testing.T) {
 
 func TestHasDuplicateParam(t *testing.T) {
 
-    params := []string{"hcloud", "configure", "set", "--cli-region=XXX", "--cli-project-id=XXX"}
-    result, err := hasDuplicateParam(params)
-    expected := []string{"hcloud", "configure", "set", "--cli-project-id=XXX", "--cli-region=XXX"}
+    params := []string{"--cli-region=XXX", "--cli-project-id=XXX"}
+    err := hasDuplicateParam(params)
     assert.Nil(t, err)
-    assert.Equal(t, expected, result)
-    params = []string{"hcloud", "configure", "set", "--cli-region=region2", "--cli-project-id=project", "--cli-region=region1"}
-    result, err = hasDuplicateParam(params)
-    expected = []string{"hcloud", "configure", "set", "--cli-project-id=project", "--cli-region=region1", "--cli-region=region2"}
+    params = []string{"--cli-region=region2", "--cli-project-id=project", "--cli-region=region1"}
+    err = hasDuplicateParam(params)
     assert.NotNil(t, err)
-    assert.Equal(t, expected, result)
-    params = []string{"hcloud", "configure", "set", "--cli-region=region1", "--cli-project-id=project", "--cli-region=region1"}
-    result, err = hasDuplicateParam(params)
-    expected = []string{"hcloud", "configure", "set", "--cli-project-id=project", "--cli-region=region1"}
-    assert.Nil(t, err)
-    assert.Equal(t, expected, result)
-}
-
-func TestRemoveDuplicateParam(t *testing.T) {
-    params := []string{"--cli-region=region1", "--cli-region=region1", "--cli-region=region2", "--cli-project-id=project", "--cli-region=region1"}
-    param := "--cli-region=region1"
-    params = removeDuplicateParam(params, param)
-    expected := []string{"--cli-region=region2", "--cli-project-id=project", "--cli-region=region1"}
-    assert.Equal(t, expected, params)
-
-    params = []string{"--cli-region=region1", "--cli-region=region1", "--cli-region=region2", "--cli-project-id=project", "--cli-region=region1"}
-    param = "--cli-region=region2"
-    params = removeDuplicateParam(params, param)
-    expected = []string{"--cli-region=region1", "--cli-region=region1", "--cli-project-id=project", "--cli-region=region1", "--cli-region=region2"}
-    assert.Equal(t, expected, params)
 }
 
 func TestGetCommandParams(t *testing.T) {
@@ -456,7 +436,7 @@ func TestDoConfigureCmd(t *testing.T) {
     _ = os.Remove(configPath)
 
     targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "TESTACCESSKEYIDNUM01",
-        SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", OutputFormat: config.JsonFormat}
+        SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-access-key=TESTACCESSKEYIDNUM01", "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     doConfigureCmd(cmd)
 
@@ -488,7 +468,7 @@ func TestDoConfigureCmd(t *testing.T) {
     profile.SetConfiguration(nil)
     assert.Equal(t, config.Profile{}, profile)
 
-    targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", OutputFormat: config.JsonFormat}
+    targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1"}
     cmd = []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-x-auth-token=1"}
     doConfigureCmd(cmd)
     conf, err = config.LoadConfiguration(cipherKey)
@@ -534,15 +514,14 @@ func TestParseCliInputParam(t *testing.T) {
     targetMap[config.Mode] = "token"
     targetMap[config.ProfileField] = "test"
 
-    paramMap, err := parseCliInputParam(cmd)
+    paramMap, err := parseInputParamToMap(cmd)
     assert.Nil(t, err)
     assert.Equal(t, targetMap, paramMap)
 
     cmd = []string{"hcloud", "configure", "set", "--cli-profile=", "--cli-mode=token", "--cli-x-auth-token=1"}
-    paramMap, err = parseCliInputParam(cmd)
-    assert.NotNil(t, err)
-    assert.Nil(t, paramMap)
-
+    paramMap, err = parseInputParamToMap(cmd)
+    assert.Nil(t, err)
+    assert.Equal(t, map[string]string{"cli-mode": "token", "cli-x-auth-token": "1"}, paramMap)
 }
 
 func TestGetParamMapAndCheck(t *testing.T) {
@@ -559,52 +538,12 @@ func TestGetParamMapAndCheck(t *testing.T) {
 
     cmd = []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-mode=token", "--cli-x-auth-token=1", "--region"}
     paramMap, err = getParamMapAndCheck(operation, cmd)
-    assert.NotNil(t, err)
-    assert.Nil(t, paramMap)
+    assert.Nil(t, err)
+    assert.Equal(t, map[string]string{"cli-mode": "token", "cli-profile": "test", "cli-x-auth-token": "1"}, paramMap)
 
     cmd = []string{"hcloud", "configure"}
     paramMap, _ = getParamMapAndCheck(operation, cmd)
     assert.Nil(t, paramMap)
-}
-
-func TestProcessSingleSystemCommand(t *testing.T) {
-    cmd := []string{"hcloud", "history"}
-    processSingleSystemCommand(cmd)
-
-    cmd = []string{"hcloud", "history", "--help"}
-    processSingleSystemCommand(cmd)
-
-    cmd = []string{"hcloud", "update", "--help"}
-    processSingleSystemCommand(cmd)
-
-    cmd = []string{"hcloud", "login", "--cli-username=xxx", "--cli-password=xxx", "--cli-domain=xxx", "--cli-region=xxx"}
-    processSingleSystemCommand(cmd)
-
-    cmd = []string{"hcloud", "login", "--help"}
-    processSingleSystemCommand(cmd)
-
-    cmd = []string{"hcloud", "meta", "--help"}
-    processSingleSystemCommand(cmd)
-
-    assert.True(t, true)
-}
-
-func TestCheckConfigureInput(t *testing.T) {
-    cmd := []string{"hcloud", "configure"}
-    result := checkConfigureInput(cmd)
-    assert.False(t, result)
-
-    cmd = []string{"hcloud", "configure", "set"}
-    result = checkConfigureInput(cmd)
-    assert.True(t, result)
-
-    cmd = []string{"hcloud", "configure", "create"}
-    result = checkConfigureInput(cmd)
-    assert.False(t, result)
-
-    cmd = []string{"hcloud", "configure", "--help"}
-    result = checkConfigureInput(cmd)
-    assert.False(t, result)
 }
 
 func TestTransformParam(t *testing.T) {
@@ -630,7 +569,6 @@ func TestCreateAndSetAnonymousProfile(t *testing.T) {
 
     expectProfile := &config.Profile{
         AuthMode:        meta.AkSk,
-        OutputFormat:    config.RawFormat,
         AccessKeyId:     "x",
         SecretAccessKey: "xxx",
     }
@@ -639,7 +577,6 @@ func TestCreateAndSetAnonymousProfile(t *testing.T) {
     err = createAndSetAnonymousProfile(cliContext)
     assert.Nil(t, err)
     assert.Equal(t, expectProfile.AuthMode, cliContext.profile.AuthMode)
-    assert.Equal(t, expectProfile.OutputFormat, cliContext.profile.OutputFormat)
 }
 
 func TestCreateUserProfile(t *testing.T) {
@@ -834,10 +771,36 @@ func TestIsMetaCmdValid(t *testing.T) {
     assert.True(t, result)
     pathParams = []string{"hcloud", "meta", "--help", "--clear"}
     result = isMetaCmdValid(pathParams)
-    assert.True(t, result)
+    assert.False(t, result)
     pathParams = []string{"hcloud", "meta", "--a", "--clear"}
     result = isMetaCmdValid(pathParams)
     assert.False(t, result)
+}
+
+func TestOperatorMeta(t *testing.T) {
+    pathParams := []string{"hcloud", "meta"}
+    operatorMeta(pathParams)
+    pathParams = []string{"hcloud", "meta", "--help", "--clear"}
+    operatorMeta(pathParams)
+    pathParams = []string{"hcloud", "meta", "--a", "--clear"}
+    operatorMeta(pathParams)
+    pathParams = []string{"hcloud", "meta", "--clear"}
+    operatorMeta(pathParams)
+    assert.True(t, true)
+}
+
+func TestDoAutoCompleteCmd(t *testing.T) {
+    pathParams := []string{"hcloud", "auto-complete"}
+    doAutoCompleteCmd(pathParams)
+    pathParams = []string{"hcloud", "auto-complete", "on"}
+    doAutoCompleteCmd(pathParams)
+    pathParams = []string{"hcloud", "auto-complete", "off"}
+    doAutoCompleteCmd(pathParams)
+    pathParams = []string{"hcloud", "auto-complete", "on", "--help"}
+    doAutoCompleteCmd(pathParams)
+    pathParams = []string{"hcloud", "auto-complete", "--clear"}
+    doAutoCompleteCmd(pathParams)
+    assert.True(t, true)
 }
 
 func TestObsReadFile(t *testing.T) {
@@ -914,16 +877,6 @@ func TestRemoveSystemParam(t *testing.T) {
     serviceCmd = removeSystemParam(serviceCmd)
 
     assert.Equal(t, expectServiceCmd, serviceCmd)
-}
-
-func TestProcessMultiLevelSystemCommand(t *testing.T) {
-    InnerRequestFlag = true
-    meta.SetDefaultPath()
-    config.SetLanguage()
-    multiLevelCmd := []string{"hcloud", "configure", "list"}
-    processMultiLevelSystemCommand(multiLevelCmd)
-    multiLevelCmd = []string{"hcloud", "auto-complete"}
-    processMultiLevelSystemCommand(multiLevelCmd)
 }
 
 func TestIsInParamWhitelist(t *testing.T) {

@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+*/
 package cli
 
 import (
@@ -15,10 +18,6 @@ import (
     "strconv"
     "strings"
     "time"
-)
-
-const (
-    xDomainId = "X-Domain-Id"
 )
 
 type Context struct {
@@ -48,31 +47,13 @@ func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
     if err != nil {
         return nil, err
     }
-    err = hasDuplicateReservedParam(cliContext.authParams, cliContext.options)
-    if err != nil {
-        return nil, err
-    }
+
     err = cliContext.setProfile()
     if err != nil {
         return nil, err
     }
 
     return cliContext, nil
-}
-
-// 校验是否有重复参数
-func hasDuplicateReservedParam(params ...[]string) error {
-    for _, authParams := range params {
-        sort.Strings(authParams)
-        for index := 0; index < len(authParams)-1; index++ {
-            paramKeyCur, _ := getParamDetail(authParams[index])
-            paramKeyPost, _ := getParamDetail(authParams[index+1])
-            if paramKeyCur != config.NullString && paramKeyCur == paramKeyPost {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur))
-            }
-        }
-    }
-    return nil
 }
 
 func (ctx *Context) transformInputParams(inputParams []string) (err error) {

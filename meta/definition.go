@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+*/
 package meta
 
 import "hwcloudcli/util"
@@ -97,26 +100,15 @@ var (
 )
 
 // hcloud meta --clear
-// hcloud meta --help
-var MetaOption = []string{
-    "--clear",
-    "--help",
-}
-
-var MetaOptionDesc = []string{
-    "clear local meta cache",
-    "show `hcloud meta` help info",
-}
+var MetaOption = []string{"--clear"}
 
 const (
     GlobalRegion      = "cn-north-1" /* support global endpoint */
-    MetaCommandDesc   = "clear local meta cache"
     ServiceListFile   = "services.json"
     ReportMessageFile = "report.json"
     ApiListFile       = "apis.json"
     EndpointFile      = "endpoint.json"
     RegionListFile    = "regionlist"
-    MaxRegionNum      = 50 /* max region num  is 11 now */
 )
 
 type AuthMode string

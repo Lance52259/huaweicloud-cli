@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+*/
 package config
 
 import (
@@ -8,11 +11,6 @@ import (
     "os"
     "strings"
     "time"
-)
-
-const (
-    separator = "/"
-    semicolon = ";"
 )
 
 type CipherKey struct {

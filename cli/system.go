@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+*/
 package cli
 
 import (
@@ -57,15 +60,15 @@ func restInvokeApi(url string, method string, contentType string) (*http.Respons
     return response, err
 }
 
-func GetHistoryCommand(singleCmd []string) {
+func getHistoryCommand(singleCmd []string) {
     operation := singleCmd[1]
     description := util.GetMessage(util.MSG_HISTORY_USAGE_TIP, config.Language)
-    if IsHelp(singleCmd) {
+    if util.IsHelp(singleCmd) {
         config.SingleCmdHelpWithoutParam(operation, description)
         return
     }
 
-    if len(singleCmd) != 2 {
+    if len(singleCmd) > 2 {
         util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, singleCmd[2]))
         config.SingleCmdHelpWithoutParam(operation, description)
         return
@@ -98,4 +101,3 @@ func GetHistoryCommand(singleCmd []string) {
         fmt.Print(string(historyCmdBytes[:]))
     }
 }
-
