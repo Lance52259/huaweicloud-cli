@@ -9,7 +9,6 @@ import (
     "hwcloudcli/util"
     "io/ioutil"
     "net/http"
-    "runtime"
     "strings"
     "time"
 )
@@ -64,7 +63,6 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
         request.Header.Add(xDomainId, reportInfo.domainId)
     }
     request.Header.Add(contentTypeKey, tagApplicationJson)
-    request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
 
     err = getCredential(request, meta.AkSk)
     if err != nil {

@@ -1,5 +1,5 @@
 /*
-Copyright (c) Huawei Technologies Co., Ltd. 2012-2018. All rights reserved.
+Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 */
 package config
 
@@ -104,7 +104,7 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
     paramMap := map[string]string{
         ProfileField:    "test",
         Mode:            string(meta.XAuthToken),
-        "SecurityToken": "securityToken",
+        SecurityToken:   "securityToken",
         XAuthToken:      "XAuthToken",
         Region:          "cn-north-1",
         SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
@@ -114,7 +114,7 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
 
     p, err := GetProfile(paramMap[ProfileField])
     assert.Nil(t, err)
-    assert.Equal(t, paramMap["securityToken"], p.GetEncryptSecurityToken())
+    assert.Equal(t, paramMap[SecurityToken], p.GetEncryptSecurityToken())
 
     deleteConfiguration()
 }
@@ -223,7 +223,7 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
     paramMap := map[string]string{
         ProfileField:    "test",
         Mode:            string(meta.XAuthToken),
-        "SecurityToken": "securityToken",
+        SecurityToken:   "securityToken",
         Region:          "cn-north-1",
         XAuthToken:      "XAuthToken",
         SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
@@ -233,10 +233,9 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
 
     p, err := GetProfile(paramMap[ProfileField])
     assert.Nil(t, err)
-
+    assert.Equal(t, "securityToken", p.GetEncryptSecurityToken())
     p.setEncryptSecurityToken("securityTokenNew")
     assert.Equal(t, "securityTokenNew", p.GetEncryptSecurityToken())
-
     deleteConfiguration()
 }
 

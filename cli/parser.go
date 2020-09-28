@@ -1,3 +1,6 @@
+/*
+Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+*/
 package cli
 
 import (
@@ -1386,6 +1389,22 @@ func getOutputFormat(cliContext *Context) string {
     }
 
     return config.RawFormat
+}
+
+/*
+   --output support:
+   raw : Pretty encode JSON
+   table:  table format, support column param, --output-cols="Name,CreationDate,Location"  --output-rows="ListAllMyBucketsResult.Buckets.Bucket"
+*/
+func processOutput(body string, format string, apiDef *meta.ApiDefinition) {
+    if len(body) == 0 {
+        return
+    }
+    if format == config.TableFormat {
+        util.TableOutput(body, apiDef.Output, format)
+        return
+    }
+    util.PrintPrettyJson(body)
 }
 
 // 检查jsonInput参数的格式是否正确
