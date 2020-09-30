@@ -276,12 +276,9 @@ func NormalInit(paramMap map[string]string, cipherKey CipherKey) {
     _ = util.RecordCommand(os.Args, Success)
 
     starStr := strings.Repeat(asterisk, 56)
-    fmt.Println()
-    util.Infoln(starStr)
-    util.Infoln(strings.Repeat(asterisk, 5) + strings.Repeat(OneSpaceStr, 46) + strings.Repeat(asterisk, 5))
-    util.Infoln(util.GetMessage(util.MSG_CONFIG_INIT_SUCCESS, Language))
-    util.Infoln(strings.Repeat(asterisk, 5) + strings.Repeat(OneSpaceStr, 46) + strings.Repeat(asterisk, 5))
-    util.Infoln(starStr)
+    ms := strings.Repeat(asterisk, 5) + strings.Repeat(OneSpaceStr, 46) + strings.Repeat(asterisk, 5)
+    tip := util.GetMessage(util.MSG_CONFIG_INIT_SUCCESS, Language)
+    util.Infoln(fmt.Sprintf("\n%s\n%s\n%s\n%s\n%s\n", starStr, ms, tip, ms, starStr))
 }
 
 // 从根路径获取config文件内容
@@ -883,38 +880,38 @@ func Delete(paramMap map[string]string) {
     util.Infoln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, Language, paramMap[ProfileField]))
 }
 
-func foramtPrint(format, tip, command, prompt string) (int, error) {
+func foramtPrint(format, tip, command, prompt string) (string) {
     if len(prompt) == 0 {
-        return fmt.Printf(format, SpaceStr+tip, Usage+Colon, SpaceStr+command)
+        return fmt.Sprintf(format, SpaceStr+tip, Usage+Colon, SpaceStr+command)
     } else if strings.EqualFold(prompt, Params) {
-        return fmt.Printf(format, SpaceStr+tip, Usage+Colon, SpaceStr+command, prompt+Colon)
+        return fmt.Sprintf(format, SpaceStr+tip, Usage+Colon, SpaceStr+command, prompt+Colon)
     } else {
-        return fmt.Printf(format, Description+Colon, SpaceStr+tip, Usage+Colon, SpaceStr+command, AvailableOperation+Colon)
+        return fmt.Sprintf(format, Description+Colon, SpaceStr+tip, Usage+Colon, SpaceStr+command, AvailableOperation+Colon)
     }
 }
 
 func autoCompleteOnHelp() {
     completeOnTip := util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP, Language)
     completeOnCommand := "hcloud auto-complete on"
-    foramtPrint(foramtWithOutParam, completeOnTip, completeOnCommand, "")
+    fmt.Print(foramtPrint(foramtWithOutParam, completeOnTip, completeOnCommand, ""))
 }
 
 func autoCompleteOffHelp() {
     completeOffTip := util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP, Language)
     completeOffCommand := "hcloud auto-complete off"
-    foramtPrint(foramtWithOutParam, completeOffTip, completeOffCommand, "")
+    fmt.Print(foramtPrint(foramtWithOutParam, completeOffTip, completeOffCommand, ""))
 }
 
 func configureInitHelp() {
     configureInitTip := util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP, Language)
     configureInitCommand := "hcloud configure init"
-    foramtPrint(foramtWithOutParam, configureInitTip, configureInitCommand, "")
+    fmt.Print(foramtPrint(foramtWithOutParam, configureInitTip, configureInitCommand, ""))
 }
 
 func configureSetHelp() {
     configureSetTip := util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP, Language)
     configureSetCommand := "hcloud configure set --cli-profile=profileName --param1=value1 ..."
-    foramtPrint(foramtWithParams, configureSetTip, configureSetCommand, Params)
+    fmt.Print(foramtPrint(foramtWithParams, configureSetTip, configureSetCommand, Params))
     param := configureSetParam
     for index := 0; index < len(param); index++ {
         fmt.Println(fmt.Sprintf("  --%s\n    optional    string    %s", param[index], util.GetMessage(ReservedParamOptions[param[index]], Language)))
@@ -925,7 +922,7 @@ func configureSetHelp() {
 func configureListHelp() {
     configureListTip := util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP, Language)
     configureListCommand := "hcloud configure list [--cli-output-rows=profiles]"
-    foramtPrint(foramtWithParams, configureListTip, configureListCommand, Params)
+    fmt.Print(foramtPrint(foramtWithParams, configureListTip, configureListCommand, Params))
     param := configureListParam
     for index := 0; index < len(param); index++ {
         fmt.Println(fmt.Sprintf("  --%v\n    optional    string    %v", param[index], util.GetMessage(ReservedParamOptions[param[index]], Language)))
@@ -935,7 +932,7 @@ func configureListHelp() {
 func configureShowHelp() {
     configureShowTip := util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP, Language)
     configureShowCommand := "hcloud configure show --cli-profile=profileName [--cli-output-cols=name,mode,accessKeyId,secretAccessKey]"
-    foramtPrint(foramtWithParams, configureShowTip, configureShowCommand, Params)
+    fmt.Print(foramtPrint(foramtWithParams, configureShowTip, configureShowCommand, Params))
     param := configureShowParam
     for index := 0; index < len(param); index++ {
         required := "optional"
@@ -949,7 +946,7 @@ func configureShowHelp() {
 func configureDeleteHelp() {
     configureDeleteTip := util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP, Language)
     configureDeleteCommand := "hcloud configure delete --cli-profile=profileName"
-    foramtPrint(foramtWithParams, configureDeleteTip, configureDeleteCommand, Params)
+    fmt.Print(foramtPrint(foramtWithParams, configureDeleteTip, configureDeleteCommand, Params))
     param := configureDeleteParam
     for index := 0; index < len(param); index++ {
         required := "optional"
@@ -985,7 +982,7 @@ func ConfigureHelp() {
     ShowCliInfo()
     configureTip := util.GetMessage(util.MSG_CONFIG_HELP_TIP, Language)
     configureCommand := "hcloud configure <operation> --param1=value1 ..."
-    foramtPrint(foramtWithOperations, configureTip, configureCommand, AvailableOperation)
+    fmt.Print(foramtPrint(foramtWithOperations, configureTip, configureCommand, AvailableOperation))
     for _, cmd := range ConfigureCmd {
         util.Noteln(SpaceStr + cmd)
     }
@@ -996,7 +993,7 @@ func AutoCompleteHelp() {
     ShowCliInfo()
     completeTip := util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP, Language)
     completeCommand := "hcloud auto-complete <operation>"
-    foramtPrint(foramtWithOperations, completeTip, completeCommand, AvailableOperation)
+    fmt.Print(foramtPrint(foramtWithOperations, completeTip, completeCommand, AvailableOperation))
     for i := 0; i < len(CompleteCmd); i++ {
         util.Noteln(SpaceStr + CompleteCmd[i])
     }
