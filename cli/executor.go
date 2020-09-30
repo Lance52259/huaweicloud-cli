@@ -124,7 +124,6 @@ func getCommandParams(input []string) []string {
 }
 
 func getParamDetail(param string) (paramKey, paramValue string) {
-
     if isNoValueParam(param) {
         return param[2:], config.NullString
     }
@@ -217,7 +216,6 @@ func isServiceValid(service string) (valid bool, standardService string) {
     }
 
     // 写入文件前，对服务进行排序
-
     sort.Strings(remoteServices)
     sort.Strings(globalRegion)
 
@@ -319,6 +317,7 @@ func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool
     return
 }
 
+// 获取文件目录和文件名
 func GetFileDirAndName(paramValue string) (string, string, error) {
     paramValue = filepath.FromSlash(paramValue)
     dir := filepath.Dir(paramValue)
@@ -408,7 +407,6 @@ func initObsOperation(command *Command) {
 }
 
 func constructCommand(commandStr []string) (command Command, err error) {
-
     command.service = commandStr[1]
     command.operation = commandStr[2]
 
@@ -456,7 +454,6 @@ func constructCommand(commandStr []string) (command Command, err error) {
 }
 
 func checkRegion(command Command, region string) error {
-
     if region == config.NullString {
         if !command.isHelp {
             return fmt.Errorf(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP, config.Language))
@@ -585,7 +582,6 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
 }
 
 func isMetaCmdValid(metaCommand []string) bool {
-
     metaParam := metaCommand[2:]
     for _, param := range metaParam {
         if !strings.EqualFold(param, clear) {
@@ -598,7 +594,6 @@ func isMetaCmdValid(metaCommand []string) bool {
 }
 
 func operatorMeta(metaCommand []string) {
-
     if len(metaCommand) == 2 || util.IsHelp(metaCommand) || !isMetaCmdValid(metaCommand) {
         MetaCmdHelp()
         return
@@ -655,7 +650,6 @@ func checkMultiCmdInput(multiLevelCmd, checkParamSlice []string) bool {
 }
 
 func doConfigureCmd(multiLevelCmd []string) {
-
     if !checkMultiCmdInput(multiLevelCmd, config.ConfigureCmd) {
         config.ConfigureHelp()
         return
@@ -707,7 +701,6 @@ func doAutoCompleteCmd(multiLevelCmd []string) {
 
 // 获取API所有命令参数集合，部分API可能没有参数
 func getParamsLib(serverDefinition *meta.ApiDefinition) []meta.InnerParam {
-
     return serverDefinition.Params
 }
 
@@ -726,7 +719,7 @@ func getRequiredParams(command *Command) ([]meta.InnerParam, error) {
     return requiredParams, nil
 }
 
-// params in white list do not have to check
+// 判断当前参数是否是白名单参数
 func isInParamWhitelist(param string) bool {
     whiteList := []string{userProjectId, config.UserXAuthToken, authorization, date, contentTypeKey}
 
@@ -734,7 +727,6 @@ func isInParamWhitelist(param string) bool {
 }
 
 func isJsonInput(inputParams []string) bool {
-
     for jj := 0; jj < len(inputParams); jj++ {
         inputParam := inputParams[jj]
         paramKey, _ := getParamDetail(inputParam)
@@ -747,7 +739,6 @@ func isJsonInput(inputParams []string) bool {
 }
 
 func checkRequiredParam(command *Command, inputParams []string) error {
-
     requiredParams, err := getRequiredParams(command)
     if err != nil {
         return err
@@ -981,7 +972,6 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 // paramsLib 内存param集合
 // optionLib 内部option集合
 func transformParam(paramKey, paramValue string) (objParam string, paramPosition ParamPosition, err error) {
-
     // get alias template name
     aliasParamKey := replaceDigits(paramKey)
 
@@ -1174,7 +1164,7 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int) 
     return arrayIdx, nil
 }
 
-// set body value by input param
+// 构建body值
 func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta.InnerParam) (err error) {
     objName := config.NullString
     var item, upItem interface{}
@@ -1200,7 +1190,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
                     if item == nil {
                         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GETOBJ_BY_META_FAILED_ERROR, config.Language, strings.TrimSuffix(objName, config.Separator)))
                     }
-                    // 然后将对应的 自定义名字设置上
+                    // 然后将对应的自定义名字设置上
                     upItem.(map[string]interface{})[keys[i]] = item
                 }
                 continue
@@ -1215,14 +1205,12 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
 }
 
 func getInnerParam(param string) (meta.InnerParam, error) {
-
-    // get param key and value
+    // 获取参数的key值
     paramKey, _ := getParamDetail(param)
 
-    // get inner template param name
+    // 将参数中数组的索引转为模板中的
     paramName := replaceDigits(paramKey)
 
-    // get paramType
     for index := 0; index < len(ParamsLib); index++ {
 
         innerParam := ParamsLib[index]
@@ -1245,7 +1233,6 @@ func getInnerParam(param string) (meta.InnerParam, error) {
 
 // 使用原始的body体， 通过cli层级关系 填充json，然后删除空白的参数
 func buildBodyInner(bodyParams []string, bodyMap map[string]interface{}) (interface{}, error) {
-
     var validBody interface{}
     var param string
 
@@ -1273,7 +1260,6 @@ func addBodyPrefix(inParam string) string {
 }
 
 func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[string]interface{}, error) {
-
     var tempParams []string
     for index := 0; index < len(bodyParams); index++ {
         tempParam := config.ParamPrefix + addBodyPrefix(bodyParams[index][2:])
@@ -1288,9 +1274,8 @@ func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[st
     return targetBody.(map[string]interface{}), nil
 }
 
-// cdn only support global endpoint
+// cdn服务仅支持全局局点
 func isNormalGlobalService(service string) bool {
-
     for index := 0; index < len(NormalGlobalService); index++ {
         if strings.EqualFold(service, NormalGlobalService[index]) {
             return true
@@ -1300,9 +1285,8 @@ func isNormalGlobalService(service string) bool {
     return false
 }
 
-// iam support both global endpoint and region endpoint
+// iam服务既支持全局局点又支持region局点
 func isSpecialGlobalService(service string) bool {
-
     for index := 0; index < len(SpecialGlobalService); index++ {
         if strings.EqualFold(service, SpecialGlobalService[index]) {
             return true
@@ -1317,7 +1301,6 @@ func constructUrl(scheme, host, path, query string) string {
 }
 
 func getCredential(request *http.Request, authMode meta.AuthMode) (err error) {
-
     currentProfile := config.GetCurrentProfile()
 
     switch authMode {
@@ -1347,7 +1330,6 @@ func buildHeader(headers []string, addHeader func(string)) {
 }
 
 func formatRequestData(data interface{}) (body io.Reader, err error) {
-
     if data != nil {
         if dataStr, ok := data.(string); ok {
             body = strings.NewReader(dataStr)
@@ -1411,7 +1393,6 @@ func getContentTypeParam(headers []string) bool {
 }
 
 func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
-
     url := constructUrl(preRequest.Scheme, preRequest.Host, preRequest.Path, preRequest.Query)
     util.CLIDebug("url: " + url)
 
@@ -1470,7 +1451,6 @@ func isServerError(statusCode int) bool {
 }
 
 func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinition) bool {
-
     for index := 0; index < len(waitOpera.Status); index++ {
         if statusMap["status"] == waitOpera.Status[index] {
             return false
@@ -1490,7 +1470,6 @@ func needPrintBody(service, operation string) bool {
 }
 
 func getContentType(response *http.Response) string {
-
     if len(response.Header["Content-Type"]) > 0 {
         return response.Header["Content-Type"][0]
     }
@@ -1512,7 +1491,6 @@ func iamPrintToken(result string, response *http.Response, cliContext *Context) 
 }
 
 func processResponse(response *http.Response, cliContext *Context) {
-
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
         util.Errorln(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
@@ -1531,7 +1509,6 @@ func processResponse(response *http.Response, cliContext *Context) {
     var commandResult = config.Failed
     bodyStr := string(bodyByte)
 
-    // xml
     contentType := getContentType(response)
     if strings.Contains(contentType, "application/xml") {
         bodyStr, err = util.ConvertXMLtoJson(bodyStr)
@@ -1592,7 +1569,6 @@ func isAliasRepeat(customParams []meta.InnerParam) error {
 }
 
 func replaceCustomInfo(customInfo *meta.ApiDefinition, command *Command) error {
-
     customParams := getParamsLib(customInfo)
     if err := isAliasRepeat(customParams); err != nil {
         return err
@@ -1668,9 +1644,8 @@ func createAndSetUserProfile(cliContext *Context) error {
     }
     anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
 
-    // ParamsLib is a global variable and it will be changed when doing getIamToken. then, it is needed to restore ParamsLib after doing getIamToken.
-    // So use temporary variable apiParamsLib to store the value of paramsLib before doing getIamToken.
-
+    // ParamsLib为全局变量，在getIamToken时会被修改。然后执行getLamToken操作后，需要恢复ParamsLib。
+    // 所以在做getIamToken之前，使用临时变量apiParamsLib保存paramsLib的值
     apiParamsLib := ParamsLib
     token, err := getIamToken(cliContext.inputParams)
     if err != nil {
@@ -1685,7 +1660,7 @@ func createAndSetUserProfile(cliContext *Context) error {
 }
 
 func setProfileFromConfig(cliContext *Context) error {
-    // load current profile according to input
+    // 根据命令行输入的--profile字段的值加载profile信息
     profile, err := getCurrentProfile(cliContext.options)
     if err != nil {
         return err
@@ -1711,7 +1686,6 @@ func processServiceCommand(serviceCmd []string) {
         return
     }
 
-    // construct command
     command, err := constructCommand(serviceCmd)
 
     if err != nil {
@@ -1743,7 +1717,7 @@ func processServiceCommand(serviceCmd []string) {
 
     setApiDefinitionOutputWhenTable(cliContext, command.definition)
 
-    // construct report info
+    // 构建上报用户信息
     debugTemp := util.DebugMode
     util.DebugMode = false
     reportInfo := ConstructReportInfo(command.operation, serviceCmd)
@@ -1753,8 +1727,7 @@ func processServiceCommand(serviceCmd []string) {
 }
 
 func preProcessCommand(commandStr []string) []string {
-
-    // move options to the back
+    // 把非参数字段移动到参数前
     optionIdx := 0
     for index := 0; index < len(commandStr); index++ {
         if isParam(commandStr[index]) {
@@ -1771,7 +1744,6 @@ func preProcessCommand(commandStr []string) []string {
 }
 
 func ProcessCommand(inputCmd []string) {
-
     command := preProcessCommand(inputCmd)
 
     // 校验参数是否合法
@@ -1834,8 +1806,8 @@ func removeSystemParam(inputParams []string) []string {
     return inputParams
 }
 
+// 判断是否为交互模式（默认为非交互模式）
 func SetCliIsMutual(commandStr []string) {
-    // 设置无交互模式
     for i := 0; i < len(commandStr); i++ {
         if strings.EqualFold(commandStr[i], yes) {
             config.IsMutual = true

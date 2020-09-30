@@ -45,6 +45,8 @@ const (
     maxRecordCount      = 99
     jsonInput           = "cli-jsonInput"
     maxUpdateFileSize   = int64(20 * 1024 * 1024)
+    CompLine            = "COMP_LINE"
+    CompPoint           = "COMP_POINT"
 )
 
 var (

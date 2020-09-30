@@ -12,35 +12,34 @@ var (
     version = "0.1"
 )
 
+// 获取版本号
 func GetVersion() string {
     return version
 }
 
+// 获取版权信息
 func GetCopyright() string {
     return fmt.Sprintf(trademark, version)
 }
 
+// 打印版权信息
 func ShowCliInfo() {
-    fmt.Println()
-    fmt.Println(GetCopyright())
-    fmt.Println()
+    fmt.Printf("\n%s\n\n", GetCopyright())
 }
 
+// 打印版本号
 func ShowVersion(singleCmd []string) {
     operation := singleCmd[1]
     description := util.GetMessage(util.MSG_VERSION_USAGE_TIP, Language)
-
     if util.IsHelp(singleCmd) {
         SingleCmdHelpWithoutParam(operation, description)
         return
     }
-
     if len(singleCmd) != 2 {
         util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, Language, singleCmd[2]))
         SingleCmdHelpWithoutParam(operation, description)
         return
     }
-
     util.Warnln(GetVersion())
 }
 
@@ -48,7 +47,5 @@ func SingleCmdHelpWithoutParam(operation string, description string) {
     ShowCliInfo()
     fmt.Println(Operation + Colon)
     util.Noteln(SpaceStr + operation)
-    fmt.Println()
-    fmt.Println(Description + Colon)
-    fmt.Println(SpaceStr + description)
+    fmt.Printf("\n%s\n%s\n", Description+Colon, SpaceStr+description)
 }

@@ -22,18 +22,18 @@ var (
     CliHome        = ""
 )
 
+// 设置debug模式
 func SetCLIWorkMode(commandStr []string) {
-    // 设置debug模式
     for i := 0; i < len(commandStr); i++ {
         if commandStr[i] == "--debug" {
             DebugMode = true
             break
         }
     }
-
     debugLog = log.New(os.Stdout, "[debug info] ", log.LstdFlags)
 }
 
+// 当不存在dir时创建一个名为dir的目录
 func MakeDirIfNotExist(dir string) error {
     if _, err := os.Stat(dir); os.IsNotExist(err) {
         // 给当前用户读写执行权限，不给group和other任何权限
@@ -44,7 +44,7 @@ func MakeDirIfNotExist(dir string) error {
     }
     return nil
 }
-
+// 获取日志文件路径
 func GetLogPath() (logPath string, err error) {
     if IsWindows() {
         logPath = GetHomePath() + "\\.hcloud\\"
@@ -87,23 +87,22 @@ func SetCliAbsPath() error {
         if err == nil || !os.IsNotExist(err) {
             return nil
         }
-
     }
     return fmt.Errorf("can't find the hcloud cli tool")
 }
 
+// 判断是都包含敏感字段
 func isContainSensitiveWords(key string) bool {
     for _, sensitiveWord := range sensitiveWords {
         if strings.Contains(key, sensitiveWord) {
             return true
         }
     }
-
     return false
 }
 
+// 敏感数据脱敏处理
 func sensitiveWordsAnonymization(commandStr string) string {
-
     if strings.HasPrefix(commandStr, "--") {
         idx := strings.Index(commandStr, "=")
         if (idx > 2) && (idx < len(commandStr)-1) {
@@ -113,10 +112,10 @@ func sensitiveWordsAnonymization(commandStr string) string {
             }
         }
     }
-
     return commandStr
 }
 
+// 记录命令行执行结果
 func RecordCommand(commandStr []string, result string) (err error) {
     var str string
     logPath, err := GetLogPath()
@@ -152,15 +151,12 @@ func RecordCommand(commandStr []string, result string) (err error) {
     } else {
         hisStr = string(historyCmdBytes[:])
     }
-
     var buffer bytes.Buffer
     str += fmt.Sprintf("%s %s ", time.Now().Format("2006-01-02 15:04:05.000"), CliFileAbsPath)
     for i := 1; i < len(commandStr); i++ {
         buffer.WriteString(sensitiveWordsAnonymization(commandStr[i]) + " ")
     }
     str += fmt.Sprintf("%s    %s\n", buffer.String(), result)
-
-    // clear
     err = os.Truncate(historyPath, 0)
     if err != nil {
         CLIDebug("refresh local history log file err")
@@ -173,14 +169,15 @@ func RecordCommand(commandStr []string, result string) (err error) {
     }
     return nil
 }
-
+// 判断是否是debug模式
 func IsDebug() bool {
     return DebugMode
 }
 
+// debug模式下输出debug信息
 func CLIDebug(str string) {
     if IsDebug() {
-        if os.Getenv("COMP_LINE") == nullString && os.Getenv("COMP_POINT") == nullString {
+        if os.Getenv(CompLine) == nullString && os.Getenv(CompPoint) == nullString {
             debugLog.Println(str)
         }
     }

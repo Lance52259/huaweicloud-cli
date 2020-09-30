@@ -19,7 +19,6 @@ type CLIRequest struct {
     BodyMap          map[string]interface{} // body体的json map 格式
 }
 
-//wait 字段成员
 type WaitDefinition struct {
     Scheme string   `yaml:"scheme"` // 传输协议 HTTP HTTPS
     Path   string   `yaml:"path"`   // api 资源路径
@@ -57,7 +56,6 @@ type ApiDefinition struct {
     HasProjectIdParam bool
 }
 
-// service cache
 type ServiceList struct {
     Description  string              `json:"description"`
     UpdateTime   int64               `json:"updateTime"`
@@ -67,7 +65,6 @@ type ServiceList struct {
     GlobalServer []string            `json:"globalServer,omitempty"`
 }
 
-// operation cache
 type OperationList struct {
     Description string              `json:"description"`
     UpdateTime  int64               `json:"updateTime"`
@@ -99,7 +96,6 @@ var (
     Language                      = "cn"
 )
 
-// hcloud meta --clear
 var MetaOption = []string{"--clear"}
 
 const (

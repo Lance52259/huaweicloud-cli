@@ -234,11 +234,6 @@ func TestAddDefaultParam(t *testing.T) {
     assert.Equal(t, expectResult, params)
 }
 
-func TestGetBashName(t *testing.T) {
-    var bashShell bashInstaller
-    assert.Equal(t, "bash", bashShell.GetBashName())
-}
-
 func TestCmd(t *testing.T) {
     var bashShell bashInstaller
     assert.Equal(t, bashShell.cmd("testA", "testB"), "complete -C testB testA")

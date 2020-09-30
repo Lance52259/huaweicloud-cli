@@ -11,8 +11,8 @@ import (
 
 const retryInterval = 100 * time.Millisecond
 
+// 获取文件锁
 func GetFileLock(file *os.File) error {
-
     dll, err := syscall.LoadLibrary("kernel32.dll")
     if err != nil {
         return fmt.Errorf("load kernel32.dll failed")
@@ -23,7 +23,6 @@ func GetFileLock(file *os.File) error {
     if err != nil {
         return fmt.Errorf("do not support file lock")
     }
-
     for {
         result, _, _ := syscall.Syscall6(lockFileFunc, 5, file.Fd(), 0, 0, 0, 1, 0)
         if int(result) != 0 {
@@ -32,27 +31,23 @@ func GetFileLock(file *os.File) error {
         }
         time.Sleep(retryInterval)
     }
-
     return nil
 }
 
+// 释放文件锁
 func ReleaseFileLock(file *os.File) error {
-
     dll, err := syscall.LoadLibrary("kernel32.dll")
     if err != nil {
         return fmt.Errorf("load kernel32.dll failed")
     }
     defer syscall.FreeLibrary(dll)
-
     UnlockFileFunc, err := syscall.GetProcAddress(dll, "UnlockFile")
     if err != nil {
         return fmt.Errorf("do not support file lock")
     }
-
     result, _, _ := syscall.Syscall6(UnlockFileFunc, 5, file.Fd(), 0, 0, 0, 1, 0)
     if int(result) == 0 {
         return fmt.Errorf("unlock failed")
     }
-
     return nil
 }

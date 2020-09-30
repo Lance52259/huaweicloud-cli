@@ -68,7 +68,6 @@ const (
     asterisk           = "*"
     Method             = "Method"
     trademark          = "HCloud (Huawei Cloud CLI) Version %s Copyright(C) 2020 www.huaweicloud.com"
-    // add for cipher key
     cipherRoot      = "root"
     cipherFile      = "cipher.json"
     cipherRootBak   = "root_bak"

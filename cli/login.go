@@ -220,7 +220,7 @@ func getToken(response *http.Response) (string, error) {
 }
 
 func processUserAuth(ctx *Context) (string, error) {
-    // construct api request
+    // 构建api请求
     cliRequest := ctx.command.definition.Request
 
     err := ctx.buildPath(&cliRequest)
