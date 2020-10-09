@@ -499,11 +499,11 @@ func TestIsInputKeyEmpty(t *testing.T) {
     paramMap[ProfileField] = "test"
     paramMap[Region] = "cn-north-7"
     paramMap[SystemProjectId] = "4ff018cxxxxxxf5fbaed94936df31948"
-    flag := IsInputKeyEmpty(paramMap, []string{AccessKey, SecretKey})
+    flag := isInputKeyEmpty(paramMap, []string{AccessKey, SecretKey})
     assert.True(t, flag)
     paramMap[AccessKey] = "H9NNFDXXXXXX3SG65MXW"
     paramMap[SecretKey] = "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"
-    flag = IsInputKeyEmpty(paramMap, []string{AccessKey, SecretKey})
+    flag = isInputKeyEmpty(paramMap, []string{AccessKey, SecretKey})
     assert.False(t, flag)
 }
 

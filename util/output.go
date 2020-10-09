@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package util
 
 import (
@@ -63,6 +61,7 @@ func getTableFormat(format string) (mode TableMode, outputItems []string) {
     return
 }
 
+// 组装表格头部信息
 func getStandardTableFrameLines(cols *list.List) (frameLines [2]strings.Builder, frameLineMap map[int]strings.Builder) {
     var maxCount int
     for e := cols.Front(); e != nil; {
@@ -73,11 +72,8 @@ func getStandardTableFrameLines(cols *list.List) (frameLines [2]strings.Builder,
         }
         e = e.Next()
     }
-
     writeRune(&frameLines[0], '+')
-
     frameLineMap = make(map[int]strings.Builder)
-
     for k := 0; k < maxCount; k++ {
         writeRune(&frameLines[1], '|')
         for e := cols.Front(); e != nil; {
@@ -105,6 +101,7 @@ func getStandardTableFrameLines(cols *list.List) (frameLines [2]strings.Builder,
     return
 }
 
+// 居中处理：超过限定长度换行，否则通过补空格来居中
 func alignCellOfTable(val string, mode AlignMode, width int) (result string) {
     if width < minColWide {
         width = minColWide
@@ -148,7 +145,6 @@ func getPadding(mode AlignMode, width int, valueLen int) (padding int) {
 }
 
 func getTableExtFrameLines(cols *list.List) (frameLines [5]strings.Builder) {
-
     for e := cols.Front(); e != nil; {
         writeString(&frameLines[1], e.Value.(*Column).Label)
         e = e.Next()
@@ -156,19 +152,20 @@ func getTableExtFrameLines(cols *list.List) (frameLines [5]strings.Builder) {
             writeRune(&frameLines[1], ',')
         }
     }
-
     return
 }
 
+// 表格化输出接口返回
 func doPrintStandardTable(cols *list.List, values *list.List) {
-    // print table frame
+    // 打印表头
     frameLines, frameLine := getStandardTableFrameLines(cols)
     fmt.Println(frameLines[0].String())
-    for _, v := range frameLine {
-        fmt.Println(v.String())
+    for i := 0; i < len(frameLine); i++ {
+        value := frameLine[i]
+        fmt.Println(value.String())
     }
     fmt.Println(frameLines[0].String())
-    // print table cols values
+    // 打印内容
     value := values.Front()
     for value != nil {
         row, ok := value.Value.([]string)
@@ -199,7 +196,6 @@ func doPrintStandardTable(cols *list.List, values *list.List) {
                 e = e.Next()
                 i++
             }
-
             fmt.Println(frameLines[1].String())
             frameLines[1].Reset()
             writeRune(&frameLines[1], '|')
@@ -254,7 +250,6 @@ func doPrintTableExt(mode TableMode, cols *list.List, values *list.List) {
 }
 
 func doPrintTable(mode TableMode, cols *list.List, values *list.List) {
-
     if mode == TABLE {
         doPrintStandardTable(cols, values)
     } else {
@@ -310,7 +305,6 @@ func checkParamIsValid(colPath string, value interface{}) error {
             }
         }
     }
-
     return fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_COLS_PARAM_ERROR, Language, current))
 }
 
@@ -324,6 +318,7 @@ func typeJudgment(str interface{}) (row string) {
     return row
 }
 
+// 计算列宽
 func getWideMap(value interface{}, index int, cols *list.List, wideMap map[string]int) error {
     col := cols.Front()
     i := 0
@@ -333,7 +328,6 @@ func getWideMap(value interface{}, index int, cols *list.List, wideMap map[strin
         if !ok {
             continue
         }
-
         row, err := getRowValue(cur.ColPath, index, value)
         if err != nil {
             return err
@@ -351,7 +345,6 @@ func getWideMap(value interface{}, index int, cols *list.List, wideMap map[strin
             wideMap[cur.Name] = cur.Width
             lineLen += cur.Width
         }
-
         col = col.Next()
         i++
     }
@@ -361,6 +354,7 @@ func getWideMap(value interface{}, index int, cols *list.List, wideMap map[strin
     return nil
 }
 
+// 组装待打印的行值
 func getRowLineValue(value interface{}, index, columnNum int, cols *list.List, wideMap map[string]int) ([]string, error) {
     row := make([]string, columnNum)
     col := cols.Front()
@@ -371,12 +365,10 @@ func getRowLineValue(value interface{}, index, columnNum int, cols *list.List, w
             continue
         }
         rowValue, err := getRowValue(cur.ColPath, index, value)
-
         if err != nil {
             return row, err
         }
         row[k] = rowValue
-
         cur.Width = wideMap[cur.Name]
         if cur.Width > cur.Max && cur.Max > 0 {
             cur.Width = cur.Max
@@ -389,7 +381,6 @@ func getRowLineValue(value interface{}, index, columnNum int, cols *list.List, w
         col = col.Next()
         k++
     }
-
     return row, nil
 }
 
@@ -444,6 +435,7 @@ func substrByByte(str string, wide int) string {
     return nullString
 }
 
+// 按指定宽度切割字符串
 func splitValue(value string, averageWide int) (valueSlice []string) {
     for {
         if len(value) >= averageWide {
@@ -462,6 +454,7 @@ func splitValue(value string, averageWide int) (valueSlice []string) {
     return
 }
 
+// 组装待打印的列值
 func getColValues(cols *list.List, outputCtx string, tablePath string) (values *list.List) {
     columnNum := cols.Len()
     terminalWide, err := checkColValues(columnNum, outputCtx)
@@ -469,11 +462,9 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
         return nil
     }
     values = list.New()
-
     pathSlice := strings.Split(tablePath, Comma)
     for i, v := range pathSlice {
         var colValues interface{}
-
         decoder := json.NewDecoder(bytes.NewBufferString(outputCtx))
         decoder.UseNumber()
         err := decoder.Decode(&colValues)
@@ -487,7 +478,6 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
         if colValues == nil {
             return nil
         }
-
         colValueKind := reflect.TypeOf(colValues).Kind()
         if colValueKind != reflect.Slice && colValueKind != reflect.Array {
             wideMap := make(map[string]int)
@@ -497,7 +487,6 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
                 return nil
             }
             resultMap := getColWides(wideMap, terminalWide)
-
             row, err := getRowLineValue(colValues, 1+i, columnNum, cols, resultMap)
             if err != nil {
                 Errorln(err)
@@ -543,12 +532,10 @@ func getWideMapValue(count int, colValues interface{}, cols *list.List) (map[str
 }
 
 func checkColValues(columnNum int, outputCtx string) (int, error) {
-
     if columnNum+1+columnNum*minColWide > 120 {
         Errorln(GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR, Language))
         return -1, fmt.Errorf(GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR, Language))
     }
-
     terminalWide := GetTermBoxWide()
     if terminalWide == -1 {
         if !IsWindows() {
@@ -615,19 +602,15 @@ func getWides(wideMap map[string]int, totalWide int, resultMap map[string]int) {
    	└───┴─────────────────────────────────────────────────────────┴────────────────────────┴──────────┘
 */
 func doTableOutput(outputCtx string, outputDef *TablePrintInfo, format string) {
-    // get output detail info
     mode, outputItems := getTableFormat(format)
-
     cols := list.New()
     outputColumnDef := outputDef.Columns
     for index := 0; index < len(outputColumnDef); index++ {
-
         column := outputColumnDef[index]
         column.Max = column.Width
         if len(outputItems) != 0 {
             column.Max = 0
         }
-
         if len(column.ColPath) == 0 {
             if strings.Contains(column.Name, "-") {
                 column.ColPath = column.Name
@@ -635,24 +618,18 @@ func doTableOutput(outputCtx string, outputDef *TablePrintInfo, format string) {
                 column.ColPath = "{{this." + column.Name + "}}"
             }
         }
-
         if len(column.Label) == 0 {
             column.Label = strings.Title(column.Name)
         }
-
         column.Width = len(column.Label)
-
         if len(outputItems) == 0 || sliceIndex(outputItems, column.Name) > -1 {
             cols.PushBack(&column)
         }
     }
-
     colValues := getColValues(cols, outputCtx, outputDef.TablePath)
-
     if colValues == nil {
         return
     }
-
     doPrintTable(mode, cols, colValues)
 }
 
@@ -669,7 +646,6 @@ func alignCell(s string, mode AlignMode, width int) (result string) {
     if width < 3 {
         width = 3
     }
-
     l := len(s)
     switch {
     case l < width:
@@ -684,16 +660,13 @@ func alignCell(s string, mode AlignMode, width int) (result string) {
         default:
             padding = width - l
         }
-
         result = duplicate(' ', padding) + s + duplicate(' ', width-l-padding)
     case width == l:
         result = s
     case width < l:
         result = s[:width-3] + "..."
     }
-
     result += duplicate(' ', GetChineseWordCount(result))
-
     return
 }
 
@@ -704,7 +677,7 @@ func duplicate(r rune, len int) string {
     }
     return sb.String()
 }
-
+// 表格化输出前准备工作：列字段和位置信息补全
 func TableOutput(body string, outputDef *OutputDefinition, format string) {
     if outputDef == nil || outputDef.TableFormat == nil {
         Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
@@ -714,7 +687,7 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
     tablePath := outputDef.TableFormat.TablePath
     columns := outputDef.TableFormat.Columns
     isEmptyColumns := (len(columns) == 1 && strings.EqualFold(columns[0].Name, "NO.")) || len(columns) == 0
-    // Print all the body
+    // 表格化输出整个body体
     if isEmptyColumns && len(tablePath) == 0 {
         var data interface{}
         err := json.Unmarshal([]byte(body), &data)
@@ -727,8 +700,7 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
             return
         }
     }
-
-    // Print the specified part of the body
+    // 表格化输出body体内的部分内容
     if isEmptyColumns && len(tablePath) != 0 {
         if len(strings.Split(tablePath, Comma)) > 1 || strings.HasSuffix(tablePath, "]") {
             Errorln(GetMessage(MSG_MISS_TABLE_PARAM_ERROR, Language))
@@ -746,9 +718,7 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
             return
         }
     }
-
     modifyTablePath(tablePath, outputDef)
-
     doTableOutput(body, outputDef.TableFormat, format)
 }
 
@@ -809,6 +779,7 @@ func writeRune(b *strings.Builder, r rune) {
     }
 }
 
+// 获取终端宽度
 func GetTermBoxWide() int {
     termID := int(os.Stdout.Fd())
     termWidth, _, termSizeErr := terminal.GetSize(termID)

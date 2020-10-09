@@ -1,89 +1,19 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package util
 
 import (
-    "encoding/json"
     "errors"
     "fmt"
-    "io/ioutil"
-    "log"
     "reflect"
     "strconv"
     "strings"
 )
 
 type JsonData = interface{}
-type JsonObject = map[string]interface{}
-type JsonArray = []interface{}
 
 var ErrGetFromNullObj = errors.New("get attribute from null object")
 
-func LoadJson(filename string) JsonObject {
-    data, e2 := ioutil.ReadFile(filename)
-    if e2 != nil {
-        return nil
-    }
-
-    r, err := ByteToObject(data)
-    if err != nil {
-        r = nil
-    }
-
-    return r
-}
-
-func ByteToObject(buff []byte) (JsonObject, error) {
-
-    var jsonResult JsonObject
-    err := json.Unmarshal(buff, &jsonResult)
-
-    return jsonResult, err
-}
-
-func IsJsonObject(json JsonData) bool {
-    t := reflect.TypeOf(json)
-    return t.Kind() == reflect.Map
-}
-
-func Set(json JsonData, path string, value interface{}) {
-
-    var childType map[string]interface{}
-
-    for {
-        idx := strings.IndexByte(path, '.')
-        if idx > 0 {
-            child := GetObject(json, path[:idx], Separator)
-            if child == nil {
-                childMap := reflect.MakeMap(reflect.TypeOf(childType))
-                child = childMap.Interface()
-                setDirect(json, path[:idx], child)
-            }
-            json = child
-            path = path[idx+1:]
-        } else {
-            setDirect(json, path, value)
-            return
-        }
-    }
-}
-
-func setDirect(json JsonData, name string, value interface{}) {
-    if reflect.ValueOf(json).IsNil() {
-        log.Print(json, " is nil, and can't set value. ")
-        return
-    }
-
-    log.Print(reflect.TypeOf(json), "-->", reflect.TypeOf(value))
-    switch reflect.TypeOf(json).Kind() {
-    case reflect.Map:
-        reflect.ValueOf(json).SetMapIndex(reflect.ValueOf(name), reflect.ValueOf(value))
-    default:
-        log.Print("Can't set key/value into ", json)
-    }
-}
-
+// 返回object形式的指定位置的值
 func GetObject(json JsonData, path, pathSeparator string) interface{} {
     current := path
     if idx := strings.Index(path, pathSeparator); idx > 0 {
@@ -91,7 +21,6 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
     }
     var result interface{}
     if strings.HasSuffix(current, "]") {
-        // for array
         start := strings.IndexByte(current, '[')
         if start == -1 {
             Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR, Language, current[0:start]))
@@ -102,18 +31,15 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
             Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR, Language, current[start+1:len(current)-1]))
             return nil
         }
-
         subj := GetObject(json, current[0:start], pathSeparator)
         if subj == nil {
             return nil
         }
-
         result, err = getByIdx(subj, idx, current[0:start])
         if err != nil {
             Errorln(err.Error())
             return nil
         }
-
     } else {
         var err error
         result, err = getByKey(json, current)
@@ -122,14 +48,13 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
             return nil
         }
     }
-
     if len(current) == len(path) {
         return result
     } else {
         return GetObject(result, path[len(current)+1:], pathSeparator)
     }
 }
-
+// 返回string形式的指定位置的值
 func GetString(json JsonData, path string) string {
     data := GetObject(json, path, Separator)
     if data == nil {
@@ -141,26 +66,6 @@ func GetString(json JsonData, path string) string {
     default:
         return fmt.Sprint(data)
     }
-}
-
-func GetInt(json JsonData, path string) int {
-    log.Print("Try to get Int from: ", path)
-    data := GetObject(json, path, Separator)
-    log.Print("The data is: ", data)
-
-    if v, ok := data.(int); ok {
-        return v
-    }
-
-    switch reflect.TypeOf(data).Kind() {
-    case reflect.String:
-        if v, err := strconv.Atoi(data.(string)); err != nil {
-            return v
-        } else {
-            log.Println(err)
-        }
-    }
-    return 0
 }
 
 func getMapValue(jsonMap map[string]interface{}, key string) (interface{}, error) {

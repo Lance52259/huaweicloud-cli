@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package config
 
 import "hwcloudcli/util"
@@ -68,7 +66,6 @@ const (
     asterisk           = "*"
     Method             = "Method"
     trademark          = "HCloud (Huawei Cloud CLI) Version %s Copyright(C) 2020 www.huaweicloud.com"
-    // add for cipher key
     cipherRoot      = "root"
     cipherFile      = "cipher.json"
     cipherRootBak   = "root_bak"
