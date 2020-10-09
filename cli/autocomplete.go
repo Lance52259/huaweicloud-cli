@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -56,7 +54,7 @@ func AutoCompletion(complete *Complete) {
             if err != nil {
                 services = systemCommand
             } else {
-              // configure命令时补全参数
+              // 追加系统命令
                 services = append(serviceList, systemCommand...)
             }
 
@@ -236,7 +234,7 @@ func ParseAutoCompletionForBash() *Complete {
     return ParseCompletion(os.Getenv(util.CompLine), os.Getenv(util.CompPoint))
 }
 
-//
+// 解析命令行输入信息并对参数做预处理
 func ParseCompletion(line, point string) *Complete {
     if line == config.NullString {
         return nil

@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -1510,7 +1508,7 @@ func processResponse(response *http.Response, cliContext *Context) {
     bodyStr := string(bodyByte)
 
     contentType := getContentType(response)
-    if strings.Contains(contentType, "application/xml") {
+    if strings.Contains(contentType, xmlContentType) {
         bodyStr, err = util.ConvertXMLtoJson(bodyStr)
         if err != nil {
             fmt.Println(err)
@@ -1525,7 +1523,7 @@ func processResponse(response *http.Response, cliContext *Context) {
     } else if isServerError(response.StatusCode) {
         fmt.Println(response.Status)
     } else {
-        if strings.Contains(contentType, "text/html") {
+        if strings.Contains(contentType, htmlContentType) {
             fmt.Println(response.Status)
         } else if contentType == config.NullString {
             fmt.Println(bodyStr)

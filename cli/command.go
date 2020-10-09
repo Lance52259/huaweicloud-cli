@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -29,12 +27,11 @@ type Command struct {
 }
 
 func printServiceUsage(service string) {
-    fmt.Printf("%s\n%s%s%s\n\n", config.Usage, config.SpaceStr+hCloud, config.OneSpaceStr+service, " <operation> --param1=value1 --param2=value2 ...")
+    fmt.Printf("%s\n  %s %s%s\n\n", config.Usage, hCloud, service, " <operation> --param1=value1 --param2=value2 ...")
 }
 
 func printServiceInfo(service string) {
-    Service := config.SpaceStr + service + util.NewlineSeparator
-    fmt.Printf("%s\n%s\n", "Service:", Service)
+    fmt.Printf("%s\n  %s\n\n", "Service:", service)
 }
 
 func printServiceOperations(service string) error {

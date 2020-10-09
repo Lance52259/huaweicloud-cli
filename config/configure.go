@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package config
 
 import (
@@ -880,32 +878,34 @@ func Delete(paramMap map[string]string) {
     util.Infoln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, Language, paramMap[ProfileField]))
 }
 
+func foramtPrintWithOutParam(tip, command string) (string) {
+    return fmt.Sprintf(foramtWithOutParam, SpaceStr+tip, Usage+Colon, SpaceStr+command)
+}
+
 func foramtPrint(format, tip, command, prompt string) (string) {
-    if len(prompt) == 0 {
-        return fmt.Sprintf(format, SpaceStr+tip, Usage+Colon, SpaceStr+command)
-    } else if strings.EqualFold(prompt, Params) {
+    if strings.EqualFold(prompt, Params) {
         return fmt.Sprintf(format, SpaceStr+tip, Usage+Colon, SpaceStr+command, prompt+Colon)
-    } else {
-        return fmt.Sprintf(format, Description+Colon, SpaceStr+tip, Usage+Colon, SpaceStr+command, AvailableOperation+Colon)
     }
+    return fmt.Sprintf(format, Description+Colon, SpaceStr+tip, Usage+Colon, SpaceStr+command, AvailableOperation+Colon)
+
 }
 
 func autoCompleteOnHelp() {
     completeOnTip := util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP, Language)
     completeOnCommand := "hcloud auto-complete on"
-    fmt.Print(foramtPrint(foramtWithOutParam, completeOnTip, completeOnCommand, ""))
+    fmt.Print(foramtPrintWithOutParam(completeOnTip, completeOnCommand))
 }
 
 func autoCompleteOffHelp() {
     completeOffTip := util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP, Language)
     completeOffCommand := "hcloud auto-complete off"
-    fmt.Print(foramtPrint(foramtWithOutParam, completeOffTip, completeOffCommand, ""))
+    fmt.Print(foramtPrintWithOutParam(completeOffTip, completeOffCommand))
 }
 
 func configureInitHelp() {
     configureInitTip := util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP, Language)
     configureInitCommand := "hcloud configure init"
-    fmt.Print(foramtPrint(foramtWithOutParam, configureInitTip, configureInitCommand, ""))
+    fmt.Print(foramtPrintWithOutParam( configureInitTip, configureInitCommand))
 }
 
 func configureSetHelp() {
