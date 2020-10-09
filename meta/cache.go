@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package meta
 
 import (
@@ -33,6 +31,7 @@ type FileCache struct {
     updateTime int64
 }
 
+// 创建缓存文件对象
 func NewFileCache(fcType CacheType, filename string) *FileCache {
     return &FileCache{
         FcType:   fcType,
@@ -59,6 +58,7 @@ func (fc *FileCache) load() error {
     return nil
 }
 
+// 获取服务列表信息
 func (serviceList *ServiceList) Get(fileName string) ([]byte, error) {
     serviceList.UpdateTime = time.Now().Unix()
     dataByte, err := json.MarshalIndent(serviceList, "", "\t")
@@ -69,6 +69,7 @@ func (serviceList *ServiceList) Get(fileName string) ([]byte, error) {
     return dataByte, nil
 }
 
+// 组装服务列表信息
 func (serviceList *ServiceList) Set(cliFile *FileCache, dataByte []byte) error {
     tempItem := ServiceList{}
     err := json.Unmarshal(dataByte, &tempItem)
@@ -80,6 +81,7 @@ func (serviceList *ServiceList) Set(cliFile *FileCache, dataByte []byte) error {
     return nil
 }
 
+// 获取接口列表信息
 func (operationList *OperationList) Get(fileName string) ([]byte, error) {
     operationList.UpdateTime = time.Now().Unix()
     dataByte, err := json.MarshalIndent(operationList, "", "\t")
@@ -90,6 +92,7 @@ func (operationList *OperationList) Get(fileName string) ([]byte, error) {
     return dataByte, nil
 }
 
+// 组装接口列表信息
 func (operationList *OperationList) Set(cliFile *FileCache, dataByte []byte) error {
     operationItem := OperationList{}
     err := json.Unmarshal(dataByte, &operationItem)
@@ -101,6 +104,7 @@ func (operationList *OperationList) Set(cliFile *FileCache, dataByte []byte) err
     return nil
 }
 
+// 获取参数列表信息
 func (paramList *ApiDefinition) Get(fileName string) ([]byte, error) {
     paramList.UpdateTime = time.Now().Unix()
     dataByte, err := json.MarshalIndent(paramList, "", "\t")
@@ -111,6 +115,7 @@ func (paramList *ApiDefinition) Get(fileName string) ([]byte, error) {
     return dataByte, nil
 }
 
+// 组装参数列表信息
 func (paramList *ApiDefinition) Set(cliFile *FileCache, dataByte []byte) error {
     paramItem := ApiDefinition{}
     err := json.Unmarshal(dataByte, &paramItem)
@@ -121,7 +126,7 @@ func (paramList *ApiDefinition) Set(cliFile *FileCache, dataByte []byte) error {
     cliFile.updateTime = paramItem.UpdateTime
     return nil
 }
-
+// 获取region列表信息
 func (regionList *ApiRegionList) Get(fileName string) ([]byte, error) {
     regionList.UpdateTime = time.Now().Unix()
     dataByte, err := json.MarshalIndent(regionList, "", "\t")
@@ -131,7 +136,7 @@ func (regionList *ApiRegionList) Get(fileName string) ([]byte, error) {
     }
     return dataByte, nil
 }
-
+// 组装region列表信息
 func (regionList *ApiRegionList) Set(cliFile *FileCache, dataByte []byte) error {
     regionItem := ApiRegionList{}
     err := json.Unmarshal(dataByte, &regionItem)
@@ -142,7 +147,7 @@ func (regionList *ApiRegionList) Set(cliFile *FileCache, dataByte []byte) error 
     cliFile.updateTime = regionItem.UpdateTime
     return nil
 }
-
+// 更新本地缓存数据
 func (fc *FileCache) UpdateTime() error {
     if !fc.LoadFlag {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_NOLOAD_ERROR, Language, fc.filename))
@@ -158,7 +163,7 @@ func (fc *FileCache) UpdateTime() error {
     }
     return nil
 }
-
+// 校验本地缓存数据是否过期
 func (fc *FileCache) IsExpired() bool {
     if fileCacheExpireTime, ok := cliDataExpireTime[fc.FcType]; ok {
         if fileCacheExpireTime > time.Now().Unix()-fc.updateTime {
@@ -170,19 +175,18 @@ func (fc *FileCache) IsExpired() bool {
     return true
 }
 
+// 设置缓存数据
 func (fc *FileCache) SetCacheData(data CliData) {
-
     fc.Data = data
     fc.LoadFlag = true
 }
 
+// 获取本地缓存数据
 func GetTemplateCache(templatePath string, fcType CacheType) (*FileCache, error) {
-
     templateCache := NewFileCache(fcType, templatePath)
     err := templateCache.load()
     if err != nil {
         return nil, err
     }
-
     return templateCache, nil
 }

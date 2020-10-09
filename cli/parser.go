@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -17,7 +15,6 @@ import (
 )
 
 func parseResponseBody(response *http.Response) ([]byte, error) {
-
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
         return nil, err
@@ -250,7 +247,6 @@ func replaceParamReference(paramMap map[string]interface{}) {
 }
 
 func replaceParamArrayReference(paramArr []interface{}) {
-
     for i := 0; i < len(paramArr); i++ {
         paramMap, ok := paramArr[i].(map[string]interface{})
         if ok {
@@ -332,7 +328,6 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 }
 
 func sortByPosition(params []meta.InnerParam, inputParams []meta.InnerParam) []meta.InnerParam {
-
     sort.Sort(ParamSlice(inputParams))
     params = append(params, inputParams...)
 
@@ -613,7 +608,6 @@ func setParamArrayType(inParam *meta.InnerParam) {
 }
 
 func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
-
     // 这里是为了解决$ref和properties有相同的param，需要用properties覆盖掉ref param的问题
     for index := 0; index < len(*outParamArr); index++ {
         comParam := (*outParamArr)[index]
@@ -664,7 +658,6 @@ func setItemType(paramMap map[string]interface{}, inParam *meta.InnerParam) {
 }
 
 func setArrayParamValue(tmpValue interface{}, value interface{}) (interface{}, error) {
-
     if tmpValueArr, ok := tmpValue.([]interface{}); ok { /* allOf ref的参数为array，则allOf properties的必定为array */
         if valueArr, isExist := value.([]interface{}); isExist {
             if tmpValueMap, ok := tmpValueArr[0].(map[string]interface{}); ok {
@@ -925,14 +918,12 @@ func setApiDefinitionRequest(bodyMap map[string]interface{}, apiDef *meta.ApiDef
 }
 
 func setApiDefinitionDescription(methodValue map[string]interface{}, apiDef *meta.ApiDefinition) {
-
     if desc, ok := methodValue[tagDescription].(string); ok {
         apiDef.Description = desc
     }
 }
 
 func setApiDefinition(paramArr []interface{}, apiDef *meta.ApiDefinition) error {
-
     bodyMap, err := setApiDefinitionParam(paramArr, apiDef)
     if err != nil {
         return err
@@ -963,7 +954,6 @@ func setParamInfo(paramMap map[string]interface{}, inParam *meta.InnerParam) {
 }
 
 func getBodyParamMap(paramArr []interface{}) (map[string]interface{}, error) {
-
     for i := 0; i < len(paramArr); i++ {
         paramMapTmp, ok := paramArr[i].(map[string]interface{})
         if !ok {
@@ -1225,7 +1215,6 @@ func parseStringAndFile(upItem map[string]interface{}, index int, paramKey, para
 }
 
 func parseInteger(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-
     ok, value := IsIntegerValueValid(&innerParam, paramValue)
     if !ok {
         return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, paramValue, string(integerType)))
@@ -1270,6 +1259,7 @@ func parseArrayLike(upItem map[string]interface{}, index int, paramKey, paramVal
     return nil
 }
 
+// 校验string类型的参数的枚举值、正则和长度
 func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
     if len(paramStruct.EnumValue) > 0 {
         enumList := make([]string, len(paramStruct.EnumValue))
@@ -1306,8 +1296,8 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
     return true
 }
 
+// 校验Integer类型参数的最大和最小值
 func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, int) {
-
     value, err := strconv.Atoi(paramValue)
     if err != nil || value < 0 {
         util.Errorln(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_INTEGER_ERROR, config.Language, paramStruct.ParamName, paramValue))
@@ -1326,8 +1316,8 @@ func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (bool,
     return true, value
 }
 
+// 校验float类型参数的最大和最小值
 func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, float64) {
-
     value, err := strconv.ParseFloat(paramValue, floatCount)
     if err != nil || value < 0 {
         util.Errorln(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_FLOAT_ERROR, config.Language, paramStruct.ParamName, paramValue))
@@ -1346,8 +1336,8 @@ func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, f
     return true, value
 }
 
+// 数组元素个数校验
 func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}) bool {
-
     if paramStruct.MinItems == 0 && paramStruct.MaxItems == 0 {
         return true
     }
@@ -1391,11 +1381,7 @@ func getOutputFormat(cliContext *Context) string {
     return config.RawFormat
 }
 
-/*
-   --output support:
-   raw : Pretty encode JSON
-   table:  table format, support column param, --output-cols="Name,CreationDate,Location"  --output-rows="ListAllMyBucketsResult.Buckets.Bucket"
-*/
+// 格式化输出：表格打印或json打印
 func processOutput(body string, format string, apiDef *meta.ApiDefinition) {
     if len(body) == 0 {
         return

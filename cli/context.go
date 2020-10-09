@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -38,8 +36,8 @@ type Context struct {
     projectId string // 操作的projectId
 }
 
+// 构建Context对象：处理参数存放位置和profile信息
 func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
-
     cliContext := &Context{}
     cliContext.command = command
 
@@ -57,10 +55,7 @@ func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
 }
 
 func (ctx *Context) transformInputParams(inputParams []string) (err error) {
-
-    // parse params and options
     for index := 0; index < len(inputParams); index++ {
-
         if isNoValueParam(inputParams[index]) {
             continue
         }
@@ -143,7 +138,6 @@ func (ctx *Context) useAnonymousProfile(targetParam []string) bool {
 }
 
 func (ctx *Context) useAnonymousParamCheck(targetParam []string) []string {
-
     targetParamTemp := targetParam
     for index := 0; index < len(ctx.authParams); index++ {
         paramKey, _ := getParamDetail(ctx.authParams[index])
@@ -157,7 +151,6 @@ func (ctx *Context) useAnonymousParamCheck(targetParam []string) []string {
 }
 
 func (ctx *Context) getAnonymousAKSK() (string, string, string) {
-
     var accessKey, secretKey, domainId string
     for index := 0; index < len(ctx.authParams); index++ {
         authParam := ctx.authParams[index]
@@ -180,19 +173,15 @@ func (ctx *Context) getAnonymousAKSK() (string, string, string) {
 }
 
 func (ctx *Context) getRegion() (string, error) {
-
     region := getValueFromOptions(config.Region, ctx.options)
 
-    // only support global endpoint
     if !strings.EqualFold(meta.EnvType, "beta") && isNormalGlobalService(ctx.command.service) {
         region = meta.GlobalRegion
     }
 
-    // find profile
     if len(region) == 0 {
         region = ctx.profile.Region
         if len(region) == 0 {
-            // support global endpoint
             if !strings.EqualFold(meta.EnvType, "beta") && isSpecialGlobalService(ctx.command.service) {
                 region = meta.GlobalRegion
             } else {
@@ -204,12 +193,9 @@ func (ctx *Context) getRegion() (string, error) {
     return region, nil
 }
 
-// there are three authentication ways.one is AK/SK input directly, the other is username/password,
-// and the third is configuration profile
+// 设置profile信息
 func (ctx *Context) setProfile() error {
     var err error
-
-    // AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used
     if ctx.useAnonymousProfile(AkSkAuthentication) {
         err = createAndSetAnonymousProfile(ctx)
     } else if ctx.useAnonymousProfile(UserAuthentication) {
@@ -226,7 +212,6 @@ func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
         bucket := getItemValueByName(ctx.headerParams, "Host")
         if len(bucket) > 0 {
             strArr := strings.Split(bucket, config.Separator)
-            // self defined host
             if util.IsSelfDefHost(bucket) {
                 cliRequest.Host = strArr[0]
                 return nil
@@ -249,18 +234,16 @@ func getValueFromOptions(targetKey string, options []string) string {
 }
 
 func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
-
-    // nothing to do
     if !strings.Contains(cliRequest.Path, "{{") {
         return nil
     }
     var project string
     templateCtx := make(map[string]string, 10)
     if ctx.jsonInput != nil && ctx.jsonInput[paramPositionPath] != nil {
-        // find jsonInput
+        // 用jsonInput文件中的project_id或project-id处理路径中的{project_id}参数
         project = ctx.buildJsonInputPath(templateCtx)
     } else {
-        // find path
+        // 根据用户输入的project_id处理路径中的{project_id}参数
         for index := 0; index < len(ctx.pathParams); index++ {
             param := ctx.pathParams[index]
             paramKey, paramValue := getParamDetail(param)
@@ -274,7 +257,7 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
         }
     }
 
-    // find profile
+    // 用用户输入的project-id或配置文件中的project_id处理路径中的{{project_id}}参数
     if strings.Contains(cliRequest.Path, "{{project_id}}") && (len(templateCtx[userProjectId]) == 0) {
         project = getValueFromOptions(config.SystemProjectId, ctx.options)
         if len(project) != 0 {
@@ -288,7 +271,6 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
         }
     }
 
-    // fill other filed
     ctx.projectId = project
     cliRequest.Path = util.Render(cliRequest.Path, templateCtx)
     return nil
@@ -369,7 +351,6 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
 }
 
 func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
-
     if ctx.jsonInput != nil && ctx.jsonInput[paramPositionBody] != nil {
         if jsonBody, ok := ctx.jsonInput[paramPositionBody].(map[string]interface{}); ok {
             cliRequest.Body, err = util.ConvertMapToJsonStr(jsonBody)
@@ -480,11 +461,9 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
 }
 
 func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
-
     if ctx.jsonInput != nil && ctx.jsonInput[paramPositionHeader] != nil {
         if headerParam, ok := ctx.jsonInput[paramPositionHeader].(map[string]interface{}); ok {
             for headerKey, headerValue := range headerParam {
-                // transformParam
                 cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+headerKey+equalSign+headerValue.(string))
             }
         }
@@ -494,24 +473,22 @@ func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
 }
 
 func (ctx *Context) getAuthMode() meta.AuthMode {
-
-    // obs is special, only support ak/sk mode
+    // obs服务只支持特定aksk模式
     if strings.EqualFold(obsServer, ctx.command.service) {
         return meta.ObAkSk
     }
 
-    // input first
+    // 默认以用户输入的mode为准
     optionValue := getValueFromOptions(config.Mode, ctx.options)
     if len(optionValue) != 0 {
         return meta.AuthMode(optionValue)
     }
 
-    // profile next
+    // 用户未输入mode时以配置文件中的mode为准
     return ctx.profile.AuthMode
 }
 
 func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
-
     err = ctx.buildHost(cliRequest)
     if err != nil {
         return
@@ -568,7 +545,6 @@ func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest, authMode meta
 }
 
 func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
-
     var cliRequest meta.CLIRequest
     var err error
     cliRequest = ctx.command.definition.Request
@@ -578,6 +554,7 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
     return cliRequest, err
 }
 
+// 获取接口region列表
 func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegionList, error) {
     split := strings.Split(operation, refSeparator)
     apiVersion := config.NullString
@@ -614,6 +591,7 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
     return nil, err
 }
 
+// 证书处理：beta环境自动忽略证书
 func SetInnerRequestFlag() {
     if strings.EqualFold(meta.EnvType, "beta") {
         InnerRequestFlag = true

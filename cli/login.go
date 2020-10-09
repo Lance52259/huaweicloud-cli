@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -220,7 +218,7 @@ func getToken(response *http.Response) (string, error) {
 }
 
 func processUserAuth(ctx *Context) (string, error) {
-    // construct api request
+    // 构建api请求
     cliRequest := ctx.command.definition.Request
 
     err := ctx.buildPath(&cliRequest)

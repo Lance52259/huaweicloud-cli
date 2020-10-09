@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package config
 
 import (
@@ -32,6 +30,7 @@ func createCipherKey() (CipherKey, error) {
 
 }
 
+// 获取根密匙
 func LoadCipherKey() (CipherKey, error) {
     var cipherKey CipherKey
 
@@ -199,6 +198,7 @@ func write(fp *os.File, data string) error {
     return nil
 }
 
+// 密匙组件超时时更新密匙
 func UpdateCipher() {
     cipherPath := meta.GetRootPath() + cipherFile
     if _, err := os.Stat(cipherPath); os.IsNotExist(err) {

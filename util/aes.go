@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package util
 
 import (
@@ -21,27 +19,24 @@ const (
     WorkCrypterLen         = 32
 )
 
+// AES解密
 func AesGcmEncrypt(plainText, key, nonce []byte) ([]byte, error) {
-
     if len(plainText) == 0 {
         return nil, fmt.Errorf("empty plainText")
     }
-
     block, err := aes.NewCipher(key)
     if err != nil {
         return nil, err
     }
-
     gcmAsm, err := cipher.NewGCM(block)
     if err != nil {
         return nil, err
     }
-
     cryptData := gcmAsm.Seal(nil, nonce, plainText, nil)
-
     return cryptData, nil
 }
 
+// AES解密
 func AesGcmDecrypt(cryptData, key, nonce []byte) ([]byte, error) {
 
     if len(cryptData) == 0 {
@@ -66,8 +61,8 @@ func AesGcmDecrypt(cryptData, key, nonce []byte) ([]byte, error) {
     return plainText, nil
 }
 
+// AES加密不同模式处理
 func AesEncrypt(plainText []byte, mode AesMode, CryptKey string) ([]byte, error) {
-
     switch mode {
     case GCM:
         return AesGcmEncrypt(plainText, []byte(CryptKey), []byte(Nonce))
@@ -76,6 +71,7 @@ func AesEncrypt(plainText []byte, mode AesMode, CryptKey string) ([]byte, error)
     }
 }
 
+// AES解密不同模式处理
 func AesDecrypt(cryptData []byte, mode AesMode, CryptKey string) ([]byte, error) {
     switch mode {
     case GCM:
@@ -105,12 +101,11 @@ func GenerateCryptKey() string {
     }
     return string(b)
 }
-
+// 获取用于加密的根密钥
 func CreateCryptKey(roots [4]string) string {
     cryptKey := xorEncodeStr(roots[0], roots[1])
     cryptKey = xorEncodeStr(cryptKey, roots[2])
     cryptKey = xorEncodeStr(cryptKey, roots[3])
-
     return string(pbkdf2.Key([]byte(cryptKey), []byte(Nonce), 10000, 32, sha256.New))
 
 }

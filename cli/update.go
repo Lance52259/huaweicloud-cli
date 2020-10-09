@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -213,6 +211,7 @@ func calShaValue(body []byte) (string, error) {
     return calValue, nil
 }
 
+// 升级前校验
 func checkShaValue(body []byte, url string) error {
     shaValue, err := getShaValue(url, tagApplicationJson)
     if err != nil {
@@ -232,6 +231,7 @@ func checkShaValue(body []byte, url string) error {
     return nil
 }
 
+// cli工具升级：校验sha256文件，替换为最新cli工具
 func upgrade(cmd string) (err error) {
     systemType, fileType, contentType := getUpdateParam()
     var fileName string
@@ -284,6 +284,7 @@ func upgrade(cmd string) (err error) {
     return err
 }
 
+// 交互式判断是否需要升级
 func isNeedUpdate() bool {
     var inputStr string
     util.Warnln(util.GetMessage(util.MSG_UPDATE_STATEMENT, config.Language))
@@ -300,6 +301,7 @@ func isNeedUpdate() bool {
     return false
 }
 
+// cli工具版本更新
 func updateCli(singleCmd []string) {
     util.CLIDebug(fmt.Sprintf("DepositoryUrl=%v", config.DepositoryUrl))
     util.CLIDebug(fmt.Sprintf("cliHome=%v", util.CliHome))
@@ -340,6 +342,7 @@ func updateCli(singleCmd []string) {
     util.Infoln(util.GetMessage(util.MSG_UPDATE_SUCCESS, config.Language))
 }
 
+// 判断当前工具是否是最新版本
 func isLatestVersion() (bool, string) {
     url := config.DepositoryUrl + "latest/version.txt"
     var contentType string

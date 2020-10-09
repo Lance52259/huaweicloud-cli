@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -22,25 +20,21 @@ type Command struct {
     defFile     string              // 定义模板文件
     isHelp      bool                // 是否是 帮助命令
 
-    // Event Handles
-    HandleBeforeRequest func(*Context, *meta.CLIRequest) error // Invoke after Context parsed, and before RESTful invoking
+    // context解析后接口调用前调用
+    HandleBeforeRequest func(*Context, *meta.CLIRequest) error
+    // 接口调用后调用
     HandleAfterRequest  func(string, *http.Response, *Context) error
 }
 
 func printServiceUsage(service string) {
-    fmt.Println("Usage:")
-    fmt.Println(config.SpaceStr+hCloud, service, "<operation> --param1=value1 --param2=value2 ...")
-    fmt.Println()
+    fmt.Printf("%s\n  %s %s%s\n\n", config.Usage, hCloud, service, " <operation> --param1=value1 --param2=value2 ...")
 }
 
 func printServiceInfo(service string) {
-    fmt.Println("Service:")
-    Service := config.SpaceStr + service + util.NewlineSeparator
-    fmt.Println(Service)
+    fmt.Printf("%s\n  %s\n\n", "Service:", service)
 }
 
 func printServiceOperations(service string) error {
-
     fmt.Println("Available Operations:")
     operations, _, err := getServiceOperations(service)
     if err != nil {
@@ -61,7 +55,6 @@ func printServiceOperations(service string) error {
 }
 
 func getParamMessage(operations *meta.OperationList) (serviceParamSlice []string) {
-
     for apiName, versionList := range operations.ApiList {
         if len(versionList) > 1 && operations.IsMultiple {
             for _, version := range versionList {
@@ -103,9 +96,7 @@ func printOperationMethod(method string) {
 }
 
 func printOperationParams(service string, paramsLib []meta.InnerParam) {
-
     var params []string
-    // region is default param
     paramInfo := regionHelpStr + getRegionOrProjectUsage(config.Region)
     params = append(params, paramInfo)
 
@@ -114,7 +105,6 @@ func printOperationParams(service string, paramsLib []meta.InnerParam) {
     if util.IsContainParam(service, denyAkSkService) {
         printHiddenParams = denyAkSkHiddenParams
     }
-    // get params
     for index := 0; index < len(paramsLib); index++ {
 
         param := paramsLib[index]
@@ -149,7 +139,7 @@ func (c *Command) help(serviceCmd []string) {
     }
 
     if len(operation) == 0 {
-        // service help
+        // service帮助信息
         config.ShowCliInfo()
         printServiceUsage(service)
         printServiceInfo(service)
@@ -159,7 +149,7 @@ func (c *Command) help(serviceCmd []string) {
             util.Errorln(err)
         }
     } else {
-        // operation help
+        // operation帮助信息
         config.ShowCliInfo()
         printServiceInfo(service)
         printOperationDescription(c.definition.Description)
@@ -168,7 +158,7 @@ func (c *Command) help(serviceCmd []string) {
     }
 }
 
-// do special operation according to service
+// 对obs服务和iam服务做特殊处理
 func (c *Command) setServiceCustomOperation() {
     serviceName := strings.ToLower(c.service)
     switch serviceName {
@@ -180,7 +170,6 @@ func (c *Command) setServiceCustomOperation() {
 }
 
 func (c *Command) processCustomInfo() error {
-
     customDefFile := getDefFileName(c.service, c.operation)
     customInfo, err := getProductCustom(customDefFile)
     if err == nil {
@@ -191,7 +180,6 @@ func (c *Command) processCustomInfo() error {
 }
 
 func (c *Command) execute(cliContext *Context) {
-
     cliRequest, err := cliContext.constructCLIRequest()
     if err != nil {
         util.Errorln(err)
@@ -212,7 +200,6 @@ func (c *Command) execute(cliContext *Context) {
         return
     }
 
-    /* check wait */
     waitOpera := c.definition.Wait
     if waitOpera != nil && isSuccess(response.StatusCode) {
         waitCtx, err := buildWaitContext(cliContext, response)
