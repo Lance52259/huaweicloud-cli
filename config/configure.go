@@ -259,7 +259,8 @@ func NormalInit(paramMap map[string]string, cipherKey CipherKey) {
         util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, Language)))
         return
     }
-    profile := Profile{config: &configuration, AuthMode: meta.AkSk}
+
+    profile := Profile{config: &configuration, AuthMode: meta.AkSk, ProfileName: DefaultProfile}
     if err := setProfileValue(paramMap, &profile); err != nil {
         util.Errorln(err)
         return
@@ -525,7 +526,7 @@ func checkOldAksk(paramMap map[string]string, profile *Profile) error {
 }
 
 func setProfileValue(paramMap map[string]string, profile *Profile) error {
-    profile.ProfileName = paramMap[ProfileField]
+    profile.setProfileName(paramMap[ProfileField])
     if err := profile.setAuthMode(meta.AuthMode(paramMap[Mode])); err != nil {
         return err
     }
@@ -905,7 +906,7 @@ func autoCompleteOffHelp() {
 func configureInitHelp() {
     configureInitTip := util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP, Language)
     configureInitCommand := "hcloud configure init"
-    fmt.Print(foramtPrintWithOutParam( configureInitTip, configureInitCommand))
+    fmt.Print(foramtPrintWithOutParam(configureInitTip, configureInitCommand))
 }
 
 func configureSetHelp() {

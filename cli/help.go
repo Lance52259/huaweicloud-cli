@@ -14,6 +14,8 @@ import (
     "time"
 )
 
+const groupsStr = "groups"
+
 func optionHelp() {
     nextSpaceStr := config.SpaceStr + config.SpaceStr
     fmt.Println(util.GetMessage(util.MSG_OPTIONS_TIP, config.Language))
@@ -359,12 +361,15 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
         return nil, nil, err
     }
 
-    err = util.ConvertStrToMap(string(bodyByte), &dataMap)
-    if err != nil {
+    if err = util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
+        return nil, nil, err
+    }
+    servicesMap, ok := dataMap[groupsStr]
+    if !ok {
         return nil, nil, err
     }
 
-    if dataArr, ok := dataMap["groups"].([]interface{}); ok {
+    if dataArr, ok := servicesMap.([]interface{}); ok {
         for i := 0; i < len(dataArr); i++ {
             if resultMap, ok := dataArr[i].(map[string]interface{}); ok {
                 services, globalServices = parseServices(resultMap, services, globalServices)

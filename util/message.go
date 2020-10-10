@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package util
 
 import (
@@ -37,7 +35,6 @@ const (
     MSG_CACHE_CLEAR_SUCCESS                                  = "CACHE_CLEAR_SUCCESS"
     MSG_CACHE_LOAD_FAILED_ERROR                              = "CACHE_LOAD_FAILED_ERROR"
     MSG_CACHE_NOLOAD_ERROR                                   = "CACHE_NOLOAD_ERROR"
-    MSG_CACHE_READ_FAILED_ERROR                              = "CACHE_READ_FAILED_ERROR"
     MSG_CACHE_UNKNOW_TYPE_ERROR                              = "CACHE_UNKNOW_TYPE_ERROR"
     MSG_CACHE_UPDATETIME_ERROR                               = "CACHE_UPDATETIME_ERROR"
     MSG_CACHE_WRITE_FAILED_ERROR                             = "CACHE_WRITE_FAILED_ERROR"
@@ -432,8 +429,6 @@ func metaInit() {
     dict[MSG_META_PARAM_NOT_ARRAY_ERROR+LANG_EN_SUFFIX] = "The %s in the body is not an array."
     dict[MSG_META_CONSTRUCT_ERROR+LANG_CN_SUFFIX] = "构造元数据失败"
     dict[MSG_META_CONSTRUCT_ERROR+LANG_EN_SUFFIX] = "Failed to generate the metadata."
-    dict[MSG_CACHE_READ_FAILED_ERROR+LANG_CN_SUFFIX] = "读取缓存文件失败:%s"
-    dict[MSG_CACHE_READ_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to read the cache file: %s"
     dict[MSG_GET_HISTORY_LOG_FAILED_ERROR+LANG_CN_SUFFIX] = "获取历史记录失败, 历史记录文件不存在."
     dict[MSG_GET_HISTORY_LOG_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to read the history record because the history record file does not exist."
     dict[MSG_CACHE_LOAD_FAILED_ERROR+LANG_CN_SUFFIX] = "加载缓存数据失败:%s"

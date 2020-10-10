@@ -73,6 +73,7 @@ func ConvertStrToMap(str string, v interface{}) error {
 
     return nil
 }
+
 // 将interface{}转为字符串类型
 func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
     if srcMap == nil {
@@ -86,6 +87,7 @@ func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
 
     return string(jsonStr), nil
 }
+
 // 如果是自定义名字的对象 先通过空字符串获取到对象
 func DeepCopyObjItems(srcObj interface{}) interface{} {
     if objMap, ok := srcObj.(map[string]interface{}); ok {
@@ -171,6 +173,7 @@ func isDigit(char byte) bool {
 
     return false
 }
+
 // 判断字符串中字符是否全为数字
 func IsDigits(input string) bool {
     for index := 0; index < len(input); index++ {
@@ -181,6 +184,7 @@ func IsDigits(input string) bool {
 
     return true
 }
+
 // 以json形式输出
 func PrintPrettyJson(input string) {
     if len(input) == 0 {
@@ -255,6 +259,7 @@ func GetChineseWordCount(str string) int {
     }
     return count
 }
+
 // 判断是否为自定义host
 func IsSelfDefHost(hostStr string) bool {
     // obs normal endpoint
@@ -275,10 +280,10 @@ func ReadFileWithLock(filename string) ([]byte, error) {
     }
     defer fd.Close()
 
-    err = GetFileLock(fd)
-    if err != nil {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_READ_FAILED_ERROR, Language, err.Error()))
+    if err := GetFileLock(fd); err != nil {
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_LOAD_FAILED_ERROR, Language, err.Error()))
     }
+
     defer func() {
         if err := ReleaseFileLock(fd); err != nil {
             CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, Language, err.Error()))
@@ -287,7 +292,6 @@ func ReadFileWithLock(filename string) ([]byte, error) {
 
     fileByte, err := ioutil.ReadAll(fd)
     if err != nil {
-
         return nil, fmt.Errorf(GetMessage(MSG_READ_FILE_FAILED, Language))
     }
 
@@ -319,6 +323,7 @@ func WriteFileWithLock(filename string, data []byte) error {
 
     return err
 }
+
 // 判断数组/切片中是否包含某一元素
 func IsContainParam(key string, param []string) bool {
     for index := 0; index < len(param); index++ {
@@ -328,6 +333,7 @@ func IsContainParam(key string, param []string) bool {
     }
     return false
 }
+
 // 判断数组/切片中是否包含某一元素，并返回其索引
 func IsContainAndIndex(key string, param []string) (bool, int) {
     for index := 0; index < len(param); index++ {

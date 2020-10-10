@@ -19,7 +19,7 @@ const (
     WorkCrypterLen         = 32
 )
 
-// AES解密
+// AES加密
 func AesGcmEncrypt(plainText, key, nonce []byte) ([]byte, error) {
     if len(plainText) == 0 {
         return nil, fmt.Errorf("empty plainText")
@@ -89,7 +89,6 @@ func GenerateCryptKey() string {
     // 在Unix-like系统中，Reader读取/dev/urandom生成随机数；
     // 在Linux系统中，Reader使用getrandom生成随机数；
     // 在Windows系统中，Reader使用CryptGenRandom API生成随机数。
-
     var letters = []rune("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
     b := make([]rune, WorkCrypterLen)
     for i := range b {
