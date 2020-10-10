@@ -87,10 +87,10 @@ var (
     CustomMeta                    = "custom"
     RegionList                    = "region_list"
     EnvType                       = "beta"
-    HelpInfoListExpireTime  int64 = 0
-    TemplateExpireTime      int64 = 0
-    RegionListExpireTime    int64 = 0
-    OperationListExpireTime int64 = 0
+    HelpInfoListExpireTime  int64 = 60
+    TemplateExpireTime      int64 = 60
+    RegionListExpireTime    int64 = 60
+    OperationListExpireTime int64 = 60
     Language                      = "cn"
 )
 
@@ -114,14 +114,16 @@ const (
     SecurityToken AuthMode = "SecurityToken"
 )
 
-var (
-    cliDataType = map[CacheType]CliData{
-        ServiceCacheType:   &ServiceList{},
-        OperationCacheType: &OperationList{},
-        ParamCacheType:     &ApiDefinition{},
-        RegionCacheType:    &ApiRegionList{},
-    }
+type CacheType string
 
+const (
+    ServiceCacheType   CacheType = "FC_SERVICES"
+    OperationCacheType CacheType = "FC_OPERATION"
+    ParamCacheType     CacheType = "FC_PARAMS"
+    RegionCacheType    CacheType = "FC_REGION"
+)
+
+var (
     cliDataExpireTime = map[CacheType]int64{
         ServiceCacheType:   HelpInfoListExpireTime,
         OperationCacheType: OperationListExpireTime,

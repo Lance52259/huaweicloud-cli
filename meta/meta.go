@@ -14,6 +14,7 @@ func setRootPath(rootPath string) {
     _ = util.MakeDirIfNotExist(rootPath)
     RootPath = rootPath
 }
+
 // 获取根路径
 func GetRootPath() string {
     return RootPath
@@ -23,6 +24,7 @@ func setMetadataPath(metadataPath string) {
     _ = util.MakeDirIfNotExist(metadataPath)
     MetadataPath = metadataPath
 }
+
 // 获取元数据存放路径
 func GetMetadataPath() string {
     return MetadataPath
@@ -32,6 +34,7 @@ func setTemplateMetaPath(templatePath string) {
     _ = util.MakeDirIfNotExist(templatePath)
     TemplatePath = templatePath
 }
+
 // 获取模板元数据存放路径
 func GetTemplateMetaPath() string {
     return TemplatePath
@@ -41,10 +44,12 @@ func setCustomMetaPath(customPath string) {
     _ = util.MakeDirIfNotExist(customPath)
     CustomPath = customPath
 }
+
 // 获取自定义元数据路径
 func GetCustomMetaPath() string {
     return CustomPath
 }
+
 // 初始化元数据存放目录
 func SetDefaultPath() {
     if util.IsWindows() {
@@ -64,6 +69,7 @@ func SetDefaultPath() {
 func GetServicePath(service string) string {
     return GetTemplateMetaPath() + strings.ToLower(service) + string(os.PathSeparator)
 }
+
 // 获取指定服务的接口列表文件路径
 func GetFullFileName(service string, file string) string {
     return GetServicePath(service) + file
@@ -82,6 +88,7 @@ func removeRegionList(apiPath string) error {
     }
     return nil
 }
+
 // 删除模板元数据目录下的所有缓存数据
 func removeTemplate() {
     templatePath, err := ioutil.ReadDir(GetTemplateMetaPath())
@@ -140,12 +147,11 @@ func ClearMeta() {
     removeSystemCache()
     util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_SUCCESS, Language))
 }
+
 // 设置元数据过期时间
 func SetMetaExpireTime() {
-    for key := range cliDataExpireTime {
-        if EnvType == "beta" {
-            cliDataExpireTime[key] = 60 // 60 seconds
-        } else {
+    if EnvType != "beta" {
+        for key := range cliDataExpireTime {
             cliDataExpireTime[key] = math.MaxInt64 // never
         }
     }

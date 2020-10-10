@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package meta
 
 import (
@@ -12,12 +10,14 @@ import (
 )
 
 func TestNewFileCache(t *testing.T) {
-
     filePath := "service.json"
     fcType := ServiceCacheType
-    fCache := NewFileCache(fcType, filePath)
+    fcData := &ServiceList{}
+    fCache := NewFileCache(fcType, filePath, fcData, false)
     assert.Equal(t, ServiceCacheType, fCache.FcType)
     assert.Equal(t, filePath, fCache.filename)
+    assert.Equal(t, fcData, fCache.Data)
+    assert.False(t, fCache.LoadFlag)
     _ = os.Remove(filePath)
 }
 
@@ -44,9 +44,9 @@ func TestFileCacheLoad(t *testing.T) {
     assert.Nil(t, err)
 
     fcType := ServiceCacheType
-    fCache := NewFileCache(fcType, filePath)
-
-    err = fCache.load()
+    fcData := &ServiceList{}
+    fCache := NewFileCache(fcType, filePath, fcData, false)
+    err = fCache.Load()
     assert.Nil(t, err)
 
     serviceInfo, ok := fCache.Data.(*ServiceList)
@@ -59,7 +59,7 @@ func TestFileCacheLoad(t *testing.T) {
     err = fCache.UpdateTime()
     assert.Nil(t, err)
 
-    err = fCache.load()
+    err = fCache.Load()
     assert.Nil(t, err)
 
     newServiceInfo, ok := fCache.Data.(*ServiceList)
@@ -94,9 +94,9 @@ func TestFileCacheUpdateTime(t *testing.T) {
     assert.Nil(t, err)
 
     fcType := OperationCacheType
-    fCache := NewFileCache(fcType, filePath)
-
-    err = fCache.load()
+    fcData := &OperationList{}
+    fCache := NewFileCache(fcType, filePath, fcData, false)
+    err = fCache.Load()
     assert.Nil(t, err)
 
     operationInfo, ok := fCache.Data.(*OperationList)
@@ -109,7 +109,7 @@ func TestFileCacheUpdateTime(t *testing.T) {
     err = fCache.UpdateTime()
     assert.Nil(t, err)
 
-    err = fCache.load()
+    err = fCache.Load()
     assert.Nil(t, err)
 
     newOperationInfo, ok := fCache.Data.(*OperationList)
@@ -144,9 +144,10 @@ func TestFileCacheIsExpired(t *testing.T) {
     assert.Nil(t, err)
 
     fcType := RegionCacheType
-    fCache := NewFileCache(fcType, filePath)
+    fcData := &ApiRegionList{}
+    fCache := NewFileCache(fcType, filePath, fcData, false)
 
-    err = fCache.load()
+    err = fCache.Load()
     assert.Nil(t, err)
 
     regionInfo, ok := fCache.Data.(*ApiRegionList)
@@ -159,7 +160,7 @@ func TestFileCacheIsExpired(t *testing.T) {
     err = fCache.UpdateTime()
     assert.Nil(t, err)
 
-    err = fCache.load()
+    err = fCache.Load()
     assert.Nil(t, err)
 
     newRegionInfo, ok := fCache.Data.(*ApiRegionList)
@@ -192,9 +193,11 @@ func TestFileCacheSetCacheData(t *testing.T) {
     assert.Nil(t, err)
 
     fcType := ParamCacheType
-    fCache := NewFileCache(fcType, filePath)
+    fCache := NewFileCache(fcType, filePath, &apiDef, true)
+    assert.True(t, fCache.LoadFlag)
+    assert.Equal(t, &apiDef, fCache.Data)
 
-    err = fCache.load()
+    err = fCache.Load()
     assert.Nil(t, err)
 
     apiDefInfo, ok := fCache.Data.(*ApiDefinition)
@@ -207,29 +210,10 @@ func TestFileCacheSetCacheData(t *testing.T) {
     err = fCache.UpdateTime()
     assert.Nil(t, err)
 
-    fCache.SetCacheData(&apiDef)
-    assert.True(t, fCache.LoadFlag)
-    assert.Equal(t, &apiDef, fCache.Data)
-
-    err = fCache.load()
-    assert.Nil(t, err)
-
     newApiDefInfo, ok := fCache.Data.(*ApiDefinition)
     if ok {
         assert.Equal(t, "param detail", newApiDefInfo.Description)
         assert.False(t, fCache.IsExpired())
     }
     _ = os.Remove(filePath)
-}
-
-func TestGetTemplateCache(t *testing.T) {
-    SetDefaultPath()
-    ClearMeta()
-    apiFile := GetFullFileName("HWCloudCliTest", "CreateServers"+".yaml")
-    _, err := GetTemplateCache(apiFile, ParamCacheType)
-    assert.NotNil(t, err)
-
-    fileName := GetFullFileName("HWCloudCliTest", ApiListFile)
-    _, err = GetTemplateCache(fileName, ServiceCacheType)
-    assert.NotNil(t, err)
 }

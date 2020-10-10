@@ -566,7 +566,8 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
 
     suffix := getTemplateSuffix(meta.RegionListFile, apiVersion)
     fileName := meta.GetServicePath(service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + ".json"
-    fileCache, err := meta.GetTemplateCache(fileName, meta.RegionCacheType)
+    fileCache := meta.NewFileCache(meta.RegionCacheType, fileName, &meta.ApiRegionList{}, false)
+    err := fileCache.Load()
     if err == nil && !fileCache.IsExpired() {
         return fileCache.Data.(*meta.ApiRegionList), nil
     }
@@ -576,8 +577,7 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
         regionListPath := meta.GetServicePath(service) + meta.RegionList
         err = util.MakeDirIfNotExist(regionListPath)
         if err == nil {
-            newCache := meta.NewFileCache(meta.RegionCacheType, fileName)
-            newCache.SetCacheData(remoteRegionList)
+            newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
             _ = newCache.UpdateTime()
         }
         return remoteRegionList, nil
