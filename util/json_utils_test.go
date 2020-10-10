@@ -94,7 +94,7 @@ func TestGetByIdx(t *testing.T) {
         {"testB1": "bbb1", "testB2": "bbb2",},
         {"testC1": "ccc1", "testC2": "ccc2",},
     }
-    value, err := getByIdx("paramMap", 1, nullString)
+    value, err := getByIdx("paramMap", 1, NullString)
     assert.NotNil(t, err)
     assert.Nil(t, value)
     value, err = getByIdx(paramMap, 1, "testB1")

@@ -487,7 +487,7 @@ func checkRegion(command Command, region string) error {
 func getRegionForYaml(commandStr []string, service string) string {
     var region string
     var profileName string
-    if !strings.EqualFold(meta.EnvType, "beta") && (isNormalGlobalService(service) || isSpecialGlobalService(service)) {
+    if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && (isNormalGlobalService(service) || isSpecialGlobalService(service)) {
         region = meta.GlobalRegion
     }
     for _, v := range commandStr {

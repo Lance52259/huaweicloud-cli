@@ -88,7 +88,7 @@ func TestGetRegion(t *testing.T) {
     _, err = ctx.getRegion()
     assert.NotNil(t, err)
 
-    if !strings.EqualFold(meta.EnvType, "beta") {
+    if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         ctx.command.service = iamServer
         region, err = ctx.getRegion()
         assert.Nil(t, err)

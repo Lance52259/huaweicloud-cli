@@ -225,7 +225,7 @@ func TestModifyTablePath(t *testing.T) {
     path := "ListAllMyBucketsResult.Buckets.Bucket[1],[2]"
     outputDef := OutputDefinition{
         TableFormat: &TablePrintInfo{
-            TablePath: nullString,
+            TablePath: NullString,
         },
     }
     modifyTablePath(path, &outputDef)

@@ -118,7 +118,7 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
 }
 
 func saveCipherKey(cipherKey CipherKey) error {
-    cipherBytes, err := json.MarshalIndent(cipherKey, NullString, "\t")
+    cipherBytes, err := json.MarshalIndent(cipherKey, NullString, util.Tabs)
     if err != nil {
         return err
     }

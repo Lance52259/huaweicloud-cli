@@ -150,7 +150,7 @@ func ClearMeta() {
 
 // 设置元数据过期时间
 func SetMetaExpireTime() {
-    if EnvType != "beta" {
+    if EnvType != BetaEnvironment {
         for key := range cliDataExpireTime {
             cliDataExpireTime[key] = math.MaxInt64 // never
         }

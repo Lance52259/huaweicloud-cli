@@ -24,7 +24,7 @@ func TestClearMeta(t *testing.T) {
 func TestSetMetaExpireTime(t *testing.T) {
     SetMetaExpireTime()
     for key := range cliDataExpireTime {
-        if EnvType == "beta" {
+        if EnvType == BetaEnvironment {
             assert.Equal(t, int64(60), cliDataExpireTime[key])
         } else {
             assert.Equal(t, math.MaxInt64, cliDataExpireTime[key])

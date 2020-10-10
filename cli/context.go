@@ -175,14 +175,14 @@ func (ctx *Context) getAnonymousAKSK() (string, string, string) {
 func (ctx *Context) getRegion() (string, error) {
     region := getValueFromOptions(config.Region, ctx.options)
 
-    if !strings.EqualFold(meta.EnvType, "beta") && isNormalGlobalService(ctx.command.service) {
+    if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && isNormalGlobalService(ctx.command.service) {
         region = meta.GlobalRegion
     }
 
     if len(region) == 0 {
         region = ctx.profile.Region
         if len(region) == 0 {
-            if !strings.EqualFold(meta.EnvType, "beta") && isSpecialGlobalService(ctx.command.service) {
+            if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && isSpecialGlobalService(ctx.command.service) {
                 region = meta.GlobalRegion
             } else {
                 return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP, config.Language))
@@ -592,7 +592,7 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
 
 // 证书处理：beta环境自动忽略证书
 func SetInnerRequestFlag() {
-    if strings.EqualFold(meta.EnvType, "beta") {
+    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         InnerRequestFlag = true
     } else {
         InnerRequestFlag = false

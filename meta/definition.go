@@ -103,6 +103,7 @@ const (
     ApiListFile       = "apis.json"
     EndpointFile      = "endpoint.json"
     RegionListFile    = "regionlist"
+    BetaEnvironment   = "beta"
 )
 
 type AuthMode string

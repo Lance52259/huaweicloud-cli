@@ -77,12 +77,12 @@ func ConvertStrToMap(str string, v interface{}) error {
 // 将interface{}转为字符串类型
 func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
     if srcMap == nil {
-        return nullString, nil
+        return NullString, nil
     }
 
     jsonStr, err := json.Marshal(srcMap)
     if err != nil {
-        return nullString, fmt.Errorf(GetMessageWithOneParam(MSG_JSON_MARSHAL_ERROR, Language, err.Error()))
+        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_JSON_MARSHAL_ERROR, Language, err.Error()))
     }
 
     return string(jsonStr), nil
@@ -109,7 +109,7 @@ func DeepCopyObjItems(srcObj interface{}) interface{} {
     }
 
     // 普通类型
-    return nullString
+    return NullString
 }
 
 func isEmpty(obj interface{}) bool {
@@ -131,7 +131,7 @@ func isEmpty(obj interface{}) bool {
         return true
     }
 
-    return obj == nil || obj == nullString
+    return obj == nil || obj == NullString
 }
 
 // 拷贝非空值
@@ -140,7 +140,7 @@ func CopyValidObjItem(value interface{}) interface{} {
         newMap := make(map[string]interface{})
         for k, v := range valueMap {
             // 去除key值为空的 value中存在填充的默认值情况
-            if k == nullString {
+            if k == NullString {
                 continue
             }
             var tmpvar = CopyValidObjItem(v)
@@ -192,7 +192,7 @@ func PrintPrettyJson(input string) {
     }
     replaceUnicode := replaceUnicode(input)
     var prettyJson bytes.Buffer
-    err := json.Indent(&prettyJson, []byte(replaceUnicode), nullString, twoSpace)
+    err := json.Indent(&prettyJson, []byte(replaceUnicode), NullString, twoSpace)
     if err != nil {
         Errorln(GetMessageWithOneParam(MSG_JSON_PARSE_FAIL_PRINT_ERROR, Language, err.Error()))
         return
@@ -222,7 +222,7 @@ func ConvertXMLtoJson(xmlStr string) (string, error) {
     xml := strings.NewReader(xmlStr)
     jsonStr, err := x2j.Convert(xml)
     if err != nil {
-        return nullString, err
+        return NullString, err
     }
     return jsonStr.String(), nil
 }

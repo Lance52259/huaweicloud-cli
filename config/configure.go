@@ -105,7 +105,7 @@ func saveConfiguration(configuration Configuration) error {
         return err
     }
     configuration.Crypter = cryptKey
-    configBytes, err := json.MarshalIndent(configuration, NullString, "\t")
+    configBytes, err := json.MarshalIndent(configuration, NullString, util.Tabs)
     if err != nil {
         return err
     }

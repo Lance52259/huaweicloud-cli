@@ -112,7 +112,7 @@ func CreateCryptKey(roots [4]string) string {
 func xorEncodeStr(msg, key string) string {
     ml := len(msg)
     kl := len(key)
-    pwd := nullString
+    pwd := NullString
     for i := 0; i < ml; i++ {
         pwd += string((key[i%kl]) ^ (msg[i]))
     }
@@ -133,7 +133,7 @@ func GenerateRandomData(length int) (string, error) {
     for i := range b {
         index, err := rand.Int(rand.Reader, big.NewInt(62))
         if err != nil {
-            return nullString, fmt.Errorf(GetMessage(MSG_CONFIG_SET_FAILED, Language))
+            return NullString, fmt.Errorf(GetMessage(MSG_CONFIG_SET_FAILED, Language))
         }
         b[i] = letters[index.Int64()]
     }

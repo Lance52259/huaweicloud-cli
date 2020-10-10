@@ -4,6 +4,7 @@ package meta
 import (
     "encoding/json"
     "github.com/stretchr/testify/assert"
+    "hwcloudcli/util"
     "io/ioutil"
     "os"
     "testing"
@@ -22,7 +23,7 @@ func TestNewFileCache(t *testing.T) {
 }
 
 func TestFileCacheLoad(t *testing.T) {
-    EnvType = "beta"
+    EnvType = BetaEnvironment
     SetMetaExpireTime()
     service := ServiceList{
         Description: "huawei cloud cli support open service",
@@ -30,7 +31,7 @@ func TestFileCacheLoad(t *testing.T) {
         Items:       []string{"aom", "HWCloudCliTest", "evs"},
     }
 
-    serviceBytes, err := json.MarshalIndent(service, "", "\t")
+    serviceBytes, err := json.MarshalIndent(service, util.NullString, util.Tabs)
     if err != nil {
         return
     }
@@ -71,7 +72,7 @@ func TestFileCacheLoad(t *testing.T) {
 }
 
 func TestFileCacheUpdateTime(t *testing.T) {
-    EnvType = "beta"
+    EnvType = BetaEnvironment
     SetMetaExpireTime()
     operation := OperationList{
         Description: "huawei cloud cli support open service",
@@ -80,7 +81,7 @@ func TestFileCacheUpdateTime(t *testing.T) {
         ApiList:     map[string][]string{"CreateAmberServers": {"v1", "v2"}},
     }
 
-    operationBytes, err := json.MarshalIndent(operation, "", "\t")
+    operationBytes, err := json.MarshalIndent(operation, util.NullString, util.Tabs)
     if err != nil {
         return
     }
@@ -121,7 +122,7 @@ func TestFileCacheUpdateTime(t *testing.T) {
 }
 
 func TestFileCacheIsExpired(t *testing.T) {
-    EnvType = "beta"
+    EnvType = BetaEnvironment
     SetMetaExpireTime()
     regionTemp := ApiRegionList{
         Service:    "HWCloudCliTest",
@@ -130,7 +131,7 @@ func TestFileCacheIsExpired(t *testing.T) {
         RegionList: []string{"region01", "region02"},
     }
 
-    regionBytes, err := json.MarshalIndent(regionTemp, "", "\t")
+    regionBytes, err := json.MarshalIndent(regionTemp, util.NullString, util.Tabs)
     if err != nil {
         return
     }
@@ -172,14 +173,14 @@ func TestFileCacheIsExpired(t *testing.T) {
 }
 
 func TestFileCacheSetCacheData(t *testing.T) {
-    EnvType = "beta"
+    EnvType = BetaEnvironment
     SetMetaExpireTime()
     apiDef := ApiDefinition{
         Description: "param detail",
         UpdateTime:  158,
     }
 
-    apiDefBytes, err := json.MarshalIndent(apiDef, "", "\t")
+    apiDefBytes, err := json.MarshalIndent(apiDef, util.NullString, util.Tabs)
     if err != nil {
         return
     }
