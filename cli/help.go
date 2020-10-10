@@ -292,7 +292,7 @@ func writeLocalCache(fileName string, items []string, globalService []string) {
     serviceList.Items = items
     serviceList.GlobalServer = globalService
     newCache := meta.NewFileCache(meta.ServiceCacheType, fileName, serviceList, true)
-    _ = newCache.UpdateTime()
+    _ = newCache.Write()
 }
 
 func getServiceOperations(service string) (*meta.OperationList, bool, error) {
@@ -315,13 +315,13 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
         err = util.MakeDirIfNotExist(servicePath)
         if err == nil {
             newCache := meta.NewFileCache(meta.OperationCacheType, fileName, remoteOperations, true)
-            _ = newCache.UpdateTime()
+            _ = newCache.Write()
         }
         return remoteOperations, isLocalCache, nil
     }
 
     if fileCache != nil && fileCache.IsExpired() {
-        _ = fileCache.UpdateTime()
+        _ = fileCache.Write()
         isLocalCache = true
         item, ok := fileCache.Data.(*meta.OperationList)
         if ok && item.ApiList != nil {
@@ -401,7 +401,7 @@ func getAllService() ([]string, []string, bool, error) {
     }
 
     if fileCache != nil && fileCache.IsExpired() {
-        _ = fileCache.UpdateTime()
+        _ = fileCache.Write()
         isLocalCache = true
         item, ok := fileCache.Data.(*meta.ServiceList)
         if ok && item.GlobalServer != nil {
@@ -534,13 +534,13 @@ func getProductTemplate(service string, operation string, region string, isMulti
         err = util.MakeDirIfNotExist(servicePath)
         if err == nil {
             newCache := meta.NewFileCache(meta.ParamCacheType, fileName, remoteApiDef, true)
-            _ = newCache.UpdateTime()
+            _ = newCache.Write()
         }
         return remoteApiDef, nil
     }
 
     if fileCache != nil && fileCache.IsExpired() {
-        _ = fileCache.UpdateTime()
+        _ = fileCache.Write()
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 

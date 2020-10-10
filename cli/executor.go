@@ -251,7 +251,7 @@ func isOperationValid(service string, operation string) (valid, isMultiple bool,
     err = util.MakeDirIfNotExist(servicePath)
     if err == nil {
         newCache := meta.NewFileCache(meta.OperationCacheType, fileName, remoteOperations, true)
-        _ = newCache.UpdateTime()
+        _ = newCache.Write()
     }
 
     isMultiple = remoteOperations.IsMultiple

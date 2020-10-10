@@ -56,7 +56,7 @@ func TestFileCacheLoad(t *testing.T) {
     }
     assert.Equal(t, "aom", serviceInfo.Items[0])
     assert.True(t, fCache.IsExpired())
-    err = fCache.UpdateTime()
+    err = fCache.Write()
     assert.Nil(t, err)
 
     err = fCache.Load()
@@ -106,7 +106,7 @@ func TestFileCacheUpdateTime(t *testing.T) {
     }
     assert.Equal(t, []string{"v1", "v2"}, operationInfo.ApiList["CreateAmberServers"])
     assert.True(t, fCache.IsExpired())
-    err = fCache.UpdateTime()
+    err = fCache.Write()
     assert.Nil(t, err)
 
     err = fCache.Load()
@@ -157,7 +157,7 @@ func TestFileCacheIsExpired(t *testing.T) {
     }
     assert.Equal(t, []string{"region01", "region02"}, regionInfo.RegionList)
     assert.True(t, fCache.IsExpired())
-    err = fCache.UpdateTime()
+    err = fCache.Write()
     assert.Nil(t, err)
 
     err = fCache.Load()
@@ -207,9 +207,12 @@ func TestFileCacheSetCacheData(t *testing.T) {
     }
     assert.Equal(t, "param detail", apiDefInfo.Description)
     assert.True(t, fCache.IsExpired())
-    err = fCache.UpdateTime()
+    err = fCache.Write()
     assert.Nil(t, err)
 
+    fCache = NewFileCache(fcType, filePath, &ApiDefinition{}, false)
+    err = fCache.Load()
+    assert.Nil(t, err)
     newApiDefInfo, ok := fCache.Data.(*ApiDefinition)
     if ok {
         assert.Equal(t, "param detail", newApiDefInfo.Description)

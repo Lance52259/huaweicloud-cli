@@ -575,16 +575,15 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
     remoteRegionList, err := getApiRegionListFromRemote(service, config.RegionListUrl, split, isMultiple)
     if err == nil {
         regionListPath := meta.GetServicePath(service) + meta.RegionList
-        err = util.MakeDirIfNotExist(regionListPath)
-        if err == nil {
+        if err = util.MakeDirIfNotExist(regionListPath); err == nil {
             newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
-            _ = newCache.UpdateTime()
+            _ = newCache.Write()
         }
         return remoteRegionList, nil
     }
 
     if fileCache != nil && fileCache.IsExpired() {
-        _ = fileCache.UpdateTime()
+        _ = fileCache.Write()
         return fileCache.Data.(*meta.ApiRegionList), nil
     }
 

@@ -10,7 +10,7 @@ import (
 
 type CliData interface {
     GetBytes() ([]byte, error)
-    Parse(dataByte []byte) (int64, error)
+    Parse(dataByte []byte) (updateTime int64, err error)
 }
 
 type FileCache struct {
@@ -37,21 +37,19 @@ func (fc *FileCache) Load() error {
     if err != nil || fc.Data == nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, fc.filename))
     }
-    fc.updateTime, err = fc.Data.Parse(dataByte)
-    if err != nil {
+    if fc.updateTime, err = fc.Data.Parse(dataByte); err != nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, fc.filename))
     }
     fc.LoadFlag = true
     return nil
 }
 
-// 更新本地缓存数据
-func (fc *FileCache) UpdateTime() error {
+// 写本地缓存数据
+func (fc *FileCache) Write() error {
     if !fc.LoadFlag || fc.Data == nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_NOLOAD_ERROR, Language, fc.filename))
     }
 
-    fc.updateTime = time.Now().Unix()
     dataByte, err := fc.Data.GetBytes()
     if err != nil {
         util.CLIDebug(fmt.Sprintf("udpate help cache time failed:%v", err))
@@ -82,10 +80,8 @@ func (serviceList *ServiceList) GetBytes() ([]byte, error) {
 }
 
 // 将byte数组解析成ServiceList类型
-func (serviceList *ServiceList) Parse(dataByte []byte) (int64, error) {
-    var updateTime int64
-    err := json.Unmarshal(dataByte, serviceList)
-    if err == nil {
+func (serviceList *ServiceList) Parse(dataByte []byte) (updateTime int64, err error) {
+    if err = json.Unmarshal(dataByte, serviceList); err == nil {
         updateTime = serviceList.UpdateTime
     }
     return updateTime, err
@@ -98,10 +94,8 @@ func (operationList *OperationList) GetBytes() ([]byte, error) {
 }
 
 // 将byte数组解析成OperationList类型
-func (operationList *OperationList) Parse(dataByte []byte) (int64, error) {
-    var updateTime int64
-    err := json.Unmarshal(dataByte, operationList)
-    if err == nil {
+func (operationList *OperationList) Parse(dataByte []byte) (updateTime int64, err error) {
+    if err = json.Unmarshal(dataByte, operationList); err == nil {
         updateTime = operationList.UpdateTime
     }
     return updateTime, err
@@ -114,10 +108,8 @@ func (paramList *ApiDefinition) GetBytes() ([]byte, error) {
 }
 
 // 将byte数组解析成ApiDefinition类型
-func (paramList *ApiDefinition) Parse(dataByte []byte) (int64, error) {
-    var updateTime int64
-    err := json.Unmarshal(dataByte, paramList)
-    if err == nil {
+func (paramList *ApiDefinition) Parse(dataByte []byte) (updateTime int64, err error) {
+    if err = json.Unmarshal(dataByte, paramList); err == nil {
         updateTime = paramList.UpdateTime
     }
     return updateTime, err
@@ -130,10 +122,8 @@ func (regionList *ApiRegionList) GetBytes() ([]byte, error) {
 }
 
 // 将byte数组解析成ApiRegionList类型
-func (regionList *ApiRegionList) Parse(dataByte []byte) (int64, error) {
-    var updateTime int64
-    err := json.Unmarshal(dataByte, regionList)
-    if err == nil {
+func (regionList *ApiRegionList) Parse(dataByte []byte) (updateTime int64, err error) {
+    if err = json.Unmarshal(dataByte, regionList); err == nil {
         updateTime = regionList.UpdateTime
     }
     return updateTime, err
