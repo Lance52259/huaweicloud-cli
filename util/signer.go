@@ -192,6 +192,9 @@ func Base64Encode(input []byte) string {
 
 // 进行base64解码
 func Base64Decode(input string) []byte {
-    output, _ := base64.StdEncoding.DecodeString(input)
+    output, err := base64.StdEncoding.DecodeString(input)
+    if err != nil {
+        Errorln(fmt.Errorf(GetMessage(MSG_CONFIG_PARSE_FAILED_ERROR, Language)))
+    }
     return output
 }
