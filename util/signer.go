@@ -110,13 +110,13 @@ func getSignHeader(header map[string][]string) (map[string][]string, []string) {
     }
     for _, necessaryHeader := range obsNecessaryHeader {
         if _, ok := tempHeader[necessaryHeader]; !ok {
-            tempHeader[necessaryHeader] = []string{nullString}
+            tempHeader[necessaryHeader] = []string{NullString}
             signMembers = append(signMembers, necessaryHeader)
         }
     }
     if _, ok := tempHeader[headerDateLower]; ok {
         if _, ok := tempHeader[headerDateObs]; ok {
-            tempHeader[headerDateLower] = []string{nullString}
+            tempHeader[headerDateLower] = []string{NullString}
         }
     }
     sort.Strings(signMembers)
@@ -144,6 +144,7 @@ func getObsHeader(tempHeader map[string][]string, signMember string) (value stri
     value = fmt.Sprintf("%s:%s", signMember, value)
     return value
 }
+
 // 生成规范化头部信息
 func getCanonicalizeHeader(header map[string][]string) string {
     tempHeader, signMembers := getSignHeader(header)
@@ -156,7 +157,7 @@ func getCanonicalizeHeader(header map[string][]string) string {
 }
 
 func getStringToSign(method, canonicalizeHeader, canonicalizeUrl string) string {
-    return strings.Join([]string{method, NewlineSeparator, canonicalizeHeader, NewlineSeparator, canonicalizeUrl}, nullString)
+    return strings.Join([]string{method, NewlineSeparator, canonicalizeHeader, NewlineSeparator, canonicalizeUrl}, NullString)
 }
 
 func doSignature(secretKey, method, canonicalizeHeader, canonicalizeUrl string) string {
@@ -193,7 +194,7 @@ func Base64Encode(input []byte) string {
 func Base64Decode(input string) []byte {
     output, err := base64.StdEncoding.DecodeString(input)
     if err != nil {
-        Errorln(err)
+        Errorln(fmt.Errorf(GetMessage(MSG_CONFIG_PARSE_FAILED_ERROR, Language)))
     }
     return output
 }

@@ -154,7 +154,7 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
 
     var regionId string
 
-    if strings.EqualFold(meta.EnvType, "beta") {
+    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         regionId = regionList.RegionList[0]
     } else {
         regionId = "cn-north-4"
@@ -192,7 +192,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
         return
     }
 
-    if strings.EqualFold(meta.EnvType, "beta") {
+    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         regionId = "cn-north-7"
     } else {
         if regionId == config.NullString {
@@ -322,7 +322,7 @@ func isNeedSendReportInfo(userMessage map[string]string, userId string) bool {
 }
 
 func saveReport(userMessage map[string]string) (err error) {
-    reportBytes, err := json.MarshalIndent(userMessage, config.NullString, "\t")
+    reportBytes, err := json.MarshalIndent(userMessage, config.NullString, util.Tabs)
     if err != nil {
         return
     }

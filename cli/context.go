@@ -175,14 +175,14 @@ func (ctx *Context) getAnonymousAKSK() (string, string, string) {
 func (ctx *Context) getRegion() (string, error) {
     region := getValueFromOptions(config.Region, ctx.options)
 
-    if !strings.EqualFold(meta.EnvType, "beta") && isNormalGlobalService(ctx.command.service) {
+    if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && isNormalGlobalService(ctx.command.service) {
         region = meta.GlobalRegion
     }
 
     if len(region) == 0 {
         region = ctx.profile.Region
         if len(region) == 0 {
-            if !strings.EqualFold(meta.EnvType, "beta") && isSpecialGlobalService(ctx.command.service) {
+            if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && isSpecialGlobalService(ctx.command.service) {
                 region = meta.GlobalRegion
             } else {
                 return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP, config.Language))
@@ -566,7 +566,8 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
 
     suffix := getTemplateSuffix(meta.RegionListFile, apiVersion)
     fileName := meta.GetServicePath(service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + ".json"
-    fileCache, err := meta.GetTemplateCache(fileName, meta.RegionCacheType)
+    fileCache := meta.NewFileCache(meta.RegionCacheType, fileName, &meta.ApiRegionList{}, false)
+    err := fileCache.Load()
     if err == nil && !fileCache.IsExpired() {
         return fileCache.Data.(*meta.ApiRegionList), nil
     }
@@ -574,17 +575,15 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
     remoteRegionList, err := getApiRegionListFromRemote(service, config.RegionListUrl, split, isMultiple)
     if err == nil {
         regionListPath := meta.GetServicePath(service) + meta.RegionList
-        err = util.MakeDirIfNotExist(regionListPath)
-        if err == nil {
-            newCache := meta.NewFileCache(meta.RegionCacheType, fileName)
-            newCache.SetCacheData(remoteRegionList)
-            _ = newCache.UpdateTime()
+        if err = util.MakeDirIfNotExist(regionListPath); err == nil {
+            newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
+            _ = newCache.Write()
         }
         return remoteRegionList, nil
     }
 
     if fileCache != nil && fileCache.IsExpired() {
-        _ = fileCache.UpdateTime()
+        _ = fileCache.Write()
         return fileCache.Data.(*meta.ApiRegionList), nil
     }
 
@@ -593,7 +592,7 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
 
 // 证书处理：beta环境自动忽略证书
 func SetInnerRequestFlag() {
-    if strings.EqualFold(meta.EnvType, "beta") {
+    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         InnerRequestFlag = true
     } else {
         InnerRequestFlag = false

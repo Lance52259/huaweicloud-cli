@@ -175,7 +175,7 @@ func IsDebug() bool {
 // debug模式下输出debug信息
 func CLIDebug(str string) {
     if IsDebug() {
-        if os.Getenv(CompLine) == nullString && os.Getenv(CompPoint) == nullString {
+        if os.Getenv(CompLine) == NullString && os.Getenv(CompPoint) == NullString {
             debugLog.Println(str)
         }
     }

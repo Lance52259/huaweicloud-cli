@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package util
 
 import (
@@ -13,9 +11,9 @@ func TestGetCredentialAKSK(t *testing.T) {
     url := "https://hwcloudclitest.br-iaas-odin1.xxxxxxxx.com:8443/HWCloudCliTest"
     request, err := http.NewRequest("GET", url, nil)
     if err == nil {
-        err = GetCredentialAKSK(request, "test", nullString)
+        err = GetCredentialAKSK(request, "test", NullString)
         assert.NotNil(t, err)
-        err = GetCredentialAKSK(request, nullString, "test")
+        err = GetCredentialAKSK(request, NullString, "test")
         assert.NotNil(t, err)
         err = GetCredentialAKSK(request, "test", "test")
         assert.Nil(t, err)
@@ -38,11 +36,11 @@ func TestGetBucketName(t *testing.T) {
 
     host = "https://obs.cn-north-1.xxxxxx.com/object.txt"
     result = getBucketName(host)
-    assert.Equal(t, nullString, result)
+    assert.Equal(t, NullString, result)
 
     host = "https:"
     result = getBucketName(host)
-    assert.Equal(t, nullString, result)
+    assert.Equal(t, NullString, result)
 }
 
 func TestGetCanonicalizeResource(t *testing.T) {
@@ -93,7 +91,7 @@ func TestGetSignHeader(t *testing.T) {
     tempHeader, signMembers := getSignHeader(paramMap)
 
     expectedTempHeader := map[string][]string{
-        "content-md5":  {nullString},
+        "content-md5":  {NullString},
         "content-type": {"application/json;charset=UTF-8"},
         "date":         {"Tue, 25 Aug 2020 08:51:59 GMT"},
     }
@@ -166,10 +164,10 @@ func TestGetCredentialOBSAKSK(t *testing.T) {
     request, err := http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
 
-    err = GetCredentialOBSAKSK(request, "accessKey", "secretKey", nullString)
+    err = GetCredentialOBSAKSK(request, "accessKey", "secretKey", NullString)
     assert.Nil(t, err)
 
-    err = GetCredentialOBSAKSK(request, "accessKey", nullString, nullString)
+    err = GetCredentialOBSAKSK(request, "accessKey", NullString, NullString)
     assert.NotNil(t, err)
 }
 

@@ -218,7 +218,7 @@ func isServiceValid(service string) (valid bool, standardService string) {
     sort.Strings(globalRegion)
 
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
-    writeLocalCache(fileName, meta.ServiceCacheType, remoteServices, globalRegion)
+    writeLocalCache(fileName, remoteServices, globalRegion)
     config.IsGlobalService = util.IsContainParam(service, globalRegion)
     return isContainParamIgnoreCase(service, remoteServices)
 }
@@ -250,9 +250,8 @@ func isOperationValid(service string, operation string) (valid, isMultiple bool,
     servicePath := meta.GetServicePath(service)
     err = util.MakeDirIfNotExist(servicePath)
     if err == nil {
-        newCache := meta.NewFileCache(meta.OperationCacheType, fileName)
-        newCache.SetCacheData(remoteOperations)
-        _ = newCache.UpdateTime()
+        newCache := meta.NewFileCache(meta.OperationCacheType, fileName, remoteOperations, true)
+        _ = newCache.Write()
     }
 
     isMultiple = remoteOperations.IsMultiple
@@ -488,7 +487,7 @@ func checkRegion(command Command, region string) error {
 func getRegionForYaml(commandStr []string, service string) string {
     var region string
     var profileName string
-    if !strings.EqualFold(meta.EnvType, "beta") && (isNormalGlobalService(service) || isSpecialGlobalService(service)) {
+    if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && (isNormalGlobalService(service) || isSpecialGlobalService(service)) {
         region = meta.GlobalRegion
     }
     for _, v := range commandStr {
@@ -918,12 +917,12 @@ func resumeDigits(srcString string, templateString string) (dstString string) {
         return
     }
 
-    var Ncounts = 0
+    var counts = 0
     var digitsIdx = 0
     for index := 0; index < len(templateKeys); index++ {
         if config.ParamArray == templateKeys[index] {
-            Ncounts++
-            if len(digits) < Ncounts {
+            counts++
+            if len(digits) < counts {
                 util.Errorln(util.GetMessageWithTwoParam(util.MSG_PARAM_MISMATCH_ERROR, config.Language, srcString, templateString))
                 return config.NullString
             }

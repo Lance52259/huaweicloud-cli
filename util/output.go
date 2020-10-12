@@ -432,7 +432,7 @@ func substrByByte(str string, wide int) string {
             return string(bs[:i])
         }
     }
-    return nullString
+    return NullString
 }
 
 // 按指定宽度切割字符串
@@ -472,7 +472,7 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
             Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
             return nil
         }
-        if v != nullString {
+        if v != NullString {
             colValues = GetObject(colValues, v, Separator)
         }
         if colValues == nil {

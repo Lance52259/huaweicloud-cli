@@ -14,6 +14,8 @@ import (
     "time"
 )
 
+const groupsStr = "groups"
+
 func optionHelp() {
     nextSpaceStr := config.SpaceStr + config.SpaceStr
     fmt.Println(util.GetMessage(util.MSG_OPTIONS_TIP, config.Language))
@@ -154,7 +156,7 @@ func AssociationService(commandStr []string, service, input string) {
         if strings.Contains(lowerOperation, strings.ToLower(split[0])) {
             if !isValidInput {
                 util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
-                fmt.Printf("\n%s\n\n",util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP, config.Language))
+                fmt.Printf("\n%s\n\n", util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP, config.Language))
                 isValidInput = true
             }
             if len(apiVersions) <= 1 || !operations.IsMultiple {
@@ -180,7 +182,7 @@ func AssociationService(commandStr []string, service, input string) {
     }
 
     if isValidInput {
-        util.Warnln(fmt.Sprintf("\n%s",util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, config.Language, service)))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, config.Language, service)))
     } else {
         util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
         helpCmd.help(commandStr)
@@ -188,14 +190,17 @@ func AssociationService(commandStr []string, service, input string) {
 }
 
 type ParamSlice []meta.InnerParam
+
 // 返回长度值
 func (p ParamSlice) Len() int {
     return len(p)
 }
+
 // 重写交换方法
 func (p ParamSlice) Swap(i, j int) {
     p[i], p[j] = p[j], p[i]
 }
+
 // 重写排序方法
 func (p ParamSlice) Less(i, j int) bool {
     if p[i].Required && p[j].Required {
@@ -212,7 +217,6 @@ func (p ParamSlice) Less(i, j int) bool {
 
     return p[i].ParamName < p[j].ParamName
 }
-
 
 type UserParamSlice []string
 
@@ -282,22 +286,20 @@ func MetaCmdHelp() {
     fmt.Printf("\n%s\n%s\n\n%s\n%s\n\n%s\n%s\n", desc, tip, usage, command, param, clear)
 }
 
-func writeLocalCache(fileName string, fcType meta.CacheType, items []string, globalService []string) {
-    newCache := meta.NewFileCache(fcType, fileName)
-    serviceList := meta.ServiceList{}
+func writeLocalCache(fileName string, items []string, globalService []string) {
+    serviceList := &meta.ServiceList{}
     serviceList.UpdateTime = time.Now().Unix()
-
     serviceList.Items = items
     serviceList.GlobalServer = globalService
-    newCache.SetCacheData(&serviceList)
-    _ = newCache.UpdateTime()
+    newCache := meta.NewFileCache(meta.ServiceCacheType, fileName, serviceList, true)
+    _ = newCache.Write()
 }
 
 func getServiceOperations(service string) (*meta.OperationList, bool, error) {
     fileName := meta.GetFullFileName(service, meta.ApiListFile)
     isLocalCache := false
-
-    fileCache, err := meta.GetTemplateCache(fileName, meta.OperationCacheType)
+    fileCache := meta.NewFileCache(meta.OperationCacheType, fileName, &meta.OperationList{}, false)
+    err := fileCache.Load()
     if err == nil && !fileCache.IsExpired() {
         item, ok := fileCache.Data.(*meta.OperationList)
         if ok && item.ApiList != nil {
@@ -312,15 +314,14 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
         servicePath := meta.GetServicePath(service)
         err = util.MakeDirIfNotExist(servicePath)
         if err == nil {
-            newCache := meta.NewFileCache(meta.OperationCacheType, fileName)
-            newCache.SetCacheData(remoteOperations)
-            _ = newCache.UpdateTime()
+            newCache := meta.NewFileCache(meta.OperationCacheType, fileName, remoteOperations, true)
+            _ = newCache.Write()
         }
         return remoteOperations, isLocalCache, nil
     }
 
     if fileCache != nil && fileCache.IsExpired() {
-        _ = fileCache.UpdateTime()
+        _ = fileCache.Write()
         isLocalCache = true
         item, ok := fileCache.Data.(*meta.OperationList)
         if ok && item.ApiList != nil {
@@ -350,7 +351,7 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
 
     var services []string
     var globalServices []string
-    var dataArr []interface{}
+    var dataMap map[string]interface{}
     bodyByte, err := parseResponseBody(response)
     if err != nil {
         if requestUrl == config.ServicesUrl {
@@ -360,14 +361,19 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
         return nil, nil, err
     }
 
-    err = util.ConvertStrToMap(string(bodyByte), &dataArr)
-    if err != nil {
+    if err = util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
+        return nil, nil, err
+    }
+    servicesMap, ok := dataMap[groupsStr]
+    if !ok {
         return nil, nil, err
     }
 
-    for i := 0; i < len(dataArr); i++ {
-        if resultMap, ok := dataArr[i].(map[string]interface{}); ok {
-            services, globalServices = parseServices(resultMap, services, globalServices)
+    if dataArr, ok := servicesMap.([]interface{}); ok {
+        for i := 0; i < len(dataArr); i++ {
+            if resultMap, ok := dataArr[i].(map[string]interface{}); ok {
+                services, globalServices = parseServices(resultMap, services, globalServices)
+            }
         }
     }
 
@@ -378,7 +384,8 @@ func getAllService() ([]string, []string, bool, error) {
     isLocalCache := false
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
 
-    fileCache, err := meta.GetTemplateCache(fileName, meta.ServiceCacheType)
+    fileCache := meta.NewFileCache(meta.ServiceCacheType, fileName, &meta.ServiceList{}, false)
+    err := fileCache.Load()
     if err == nil && !fileCache.IsExpired() {
         item, ok := fileCache.Data.(*meta.ServiceList)
         if ok && item.GlobalServer != nil && item.Items != nil {
@@ -389,12 +396,12 @@ func getAllService() ([]string, []string, bool, error) {
 
     remoteServices, globalService, err := getServicesFromRemote(config.ServicesUrl)
     if err == nil {
-        writeLocalCache(fileName, meta.ServiceCacheType, remoteServices, globalService)
+        writeLocalCache(fileName, remoteServices, globalService)
         return remoteServices, globalService, isLocalCache, nil
     }
 
     if fileCache != nil && fileCache.IsExpired() {
-        _ = fileCache.UpdateTime()
+        _ = fileCache.Write()
         isLocalCache = true
         item, ok := fileCache.Data.(*meta.ServiceList)
         if ok && item.GlobalServer != nil {
@@ -515,7 +522,8 @@ func getProductTemplate(service string, operation string, region string, isMulti
     }
     suffix := getTemplateSuffix(region, apiVersion)
     fileName := meta.GetFullFileName(service, split[0]+suffix+".yaml")
-    fileCache, err := meta.GetTemplateCache(fileName, meta.ParamCacheType)
+    fileCache := meta.NewFileCache(meta.ParamCacheType, fileName, &meta.ApiDefinition{}, false)
+    err := fileCache.Load()
     if err == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != config.NullString) {
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
@@ -525,15 +533,14 @@ func getProductTemplate(service string, operation string, region string, isMulti
         servicePath := meta.GetServicePath(service)
         err = util.MakeDirIfNotExist(servicePath)
         if err == nil {
-            newCache := meta.NewFileCache(meta.ParamCacheType, fileName)
-            newCache.SetCacheData(remoteApiDef)
-            _ = newCache.UpdateTime()
+            newCache := meta.NewFileCache(meta.ParamCacheType, fileName, remoteApiDef, true)
+            _ = newCache.Write()
         }
         return remoteApiDef, nil
     }
 
     if fileCache != nil && fileCache.IsExpired() {
-        _ = fileCache.UpdateTime()
+        _ = fileCache.Write()
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 

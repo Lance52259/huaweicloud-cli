@@ -66,22 +66,22 @@ const (
     asterisk           = "*"
     Method             = "Method"
     trademark          = "HCloud (Huawei Cloud CLI) Version %s Copyright(C) 2020 www.huaweicloud.com"
-    cipherRoot      = "root"
-    cipherFile      = "cipher.json"
-    cipherRootBak   = "root_bak"
-    cipherFileBak   = "cipher_bak.json"
-    configFileBak   = "config_bak.json"
-    RootLen         = 72
-    cipherPathLen   = 8
-    DefaultRootKey  = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
-    expiresAt       = "expires_at"
-    UpdaterDiff     = 31536000
-    cloudShellKey   = "STACK"
-    cloudShellValue = "cloudshell"
-    Success         = "success"
-    Failed          = "failed"
-    No              = "n"
-    Yes             = "y"
+    cipherRoot         = "root"
+    cipherFile         = "cipher.json"
+    cipherRootBak      = "root_bak"
+    cipherFileBak      = "cipher_bak.json"
+    configFileBak      = "config_bak.json"
+    RootLen            = 72
+    cipherPathLen      = 8
+    DefaultRootKey     = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
+    expiresAt          = "expires_at"
+    UpdaterDiff        = 31536000
+    cloudShellKey      = "STACK"
+    cloudShellValue    = "cloudshell"
+    Success            = "success"
+    Failed             = "failed"
+    No                 = "n"
+    Yes                = "y"
 )
 
 var IsMutual = false // 是否是无交互模式
@@ -90,8 +90,8 @@ var (
     ApiExplorerBackup    = "https://apiexplorer.alpha.cn-north-7.myhuaweicloud.cn"
     ApiExplorerDomain    = "https://self.wlcb1api.inhuawei.com/APIExplorerServer"
     DepositoryUrl        = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
-    ServicesUrl          = ApiExplorerDomain + "/v2/products?online_cli=1"
-    ServicesUrlBackup    = ApiExplorerBackup + "/v2/products?online_cli=1"
+    ServicesUrl          = ApiExplorerDomain + "/v4/products?online_cli=true"
+    ServicesUrlBackup    = ApiExplorerBackup + "/v4/products?online_cli=true"
     ApiListUrl           = ApiExplorerDomain + "/v2/apis"
     ApiListUrlBackup     = ApiExplorerBackup + "/v2/apis"
     RegionListUrl        = ApiExplorerDomain + "/v4/regions"

@@ -126,7 +126,7 @@ func getByIdx(obj interface{}, idx int, param string) (interface{}, error) {
         length := reflect.ValueOf(obj).Len()
         if idx >= 0 {
             if idx >= length {
-                if param == nullString {
+                if param == NullString {
                     return nil, fmt.Errorf(GetMessage(MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, Language))
                 }
                 return nil, fmt.Errorf(GetMessageWithThreeParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, Language, param, strconv.Itoa(length), strconv.Itoa(idx)))
@@ -136,7 +136,7 @@ func getByIdx(obj interface{}, idx int, param string) (interface{}, error) {
             // < 0
             _idx := length + idx
             if _idx < 0 {
-                if param == nullString {
+                if param == NullString {
                     return nil, fmt.Errorf(GetMessage(MSG_PARAM_NOT_ARRAY_OR_SLICE_ERROR, Language))
                 }
                 return nil, fmt.Errorf(GetMessageWithThreeParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, Language, param, strconv.Itoa(length), strconv.Itoa(idx)))
@@ -144,7 +144,7 @@ func getByIdx(obj interface{}, idx int, param string) (interface{}, error) {
             return reflect.ValueOf(obj).Index(_idx).Interface(), nil
         }
     default:
-        if param == nullString {
+        if param == NullString {
             return nil, fmt.Errorf(GetMessage(MSG_PARAM_NOT_ARRAY_OR_SLICE_ERROR, Language))
         }
         return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_OR_SLICE_ERROR, Language, param))

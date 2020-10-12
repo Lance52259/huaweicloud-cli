@@ -149,7 +149,7 @@ func getUserAuthParam(input []string, ctx *Context) error {
     setAuthParamsByPosition(ctx.inputParams, ctx)
 
     var region string
-    if strings.EqualFold(meta.EnvType, "beta") {
+    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         region = "cn-north-7"
     } else {
         region = getValueFromOptions(config.Region, ctx.inputParams)
@@ -185,7 +185,7 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
     setAuthParamsByPosition(ctx.inputParams, ctx)
 
     var region string
-    if strings.EqualFold(meta.EnvType, "beta") {
+    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         region = "cn-north-7"
     } else {
         region = getValueFromOptions(config.Region, ctx.inputParams)
