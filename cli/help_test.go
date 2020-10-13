@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -135,7 +133,7 @@ func TestWriteLocalCache(t *testing.T) {
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
     servicesFromRemote, globalService, err := getServicesFromRemote(config.ServicesUrl)
     assert.Nil(t, err)
-    writeLocalCache(fileName, meta.ServiceCacheType, servicesFromRemote, globalService)
+    writeLocalCache(fileName, servicesFromRemote, globalService)
 
 }
 

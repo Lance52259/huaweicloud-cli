@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -12,24 +10,25 @@ import (
     "strings"
 )
 
+// 判断是否是version、update、history、mate命令
 func IsSingleSystemCommand(command string) bool {
-
     return strings.EqualFold(command, versionOperate) || strings.EqualFold(command, updateOperate) || strings.EqualFold(command, historyOperate) ||
         strings.EqualFold(command, metaOperate)
 
 }
 
+// 判断是否是configure、auto-complete命令
 func IsMultiLevelSystemCommand(command string) bool {
-
     return strings.EqualFold(command, configureOperate) || strings.EqualFold(command, autoCompleteOperate)
 }
 
+// 判断是否是系统命令
 func IsSystemCommand(command string) bool {
     return IsSingleSystemCommand(command) || IsMultiLevelSystemCommand(command)
 }
 
+// 校验传入的命令是否是hcloud和hcloud --help
 func PreCheckInput(input []string) bool {
-
     // hcloud
     if len(input) < 2 {
         return false

@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -232,11 +230,6 @@ func TestAddDefaultParam(t *testing.T) {
     }
 
     assert.Equal(t, expectResult, params)
-}
-
-func TestGetBashName(t *testing.T) {
-    var bashShell bashInstaller
-    assert.Equal(t, "bash", bashShell.GetBashName())
 }
 
 func TestCmd(t *testing.T) {

@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package config
 
 import (
@@ -24,6 +22,13 @@ type Configuration struct {
     Profiles       []Profile `json:"profiles"`
 }
 
+var (
+    foramtWithOutParam   = "%s\n\n%s\n%s\n"
+    foramtWithOperations = "%s\n%s\n\n%s\n%s\n\n%s\n"
+    foramtWithParams     = "%s\n\n%s\n%s\n\n%s\n"
+)
+
+// 创建Configuration对象
 func CreateConfiguration(profileName string) Configuration {
     return Configuration{
         Crypter:        util.GenerateCryptKey(),
@@ -100,7 +105,7 @@ func saveConfiguration(configuration Configuration) error {
         return err
     }
     configuration.Crypter = cryptKey
-    configBytes, err := json.MarshalIndent(configuration, NullString, "\t")
+    configBytes, err := json.MarshalIndent(configuration, NullString, util.Tabs)
     if err != nil {
         return err
     }
@@ -132,6 +137,7 @@ func getDecryptCryptKey(encryptCryptKey, rootCryptKey string) (string, error) {
     return string(plainText), nil
 }
 
+// 加载config文件：不存在时本地新建一个默认的config.json文件
 func LoadConfiguration(cipherKey CipherKey) (Configuration, error) {
     var configuration Configuration
     configPath := meta.GetRootPath() + configFile
@@ -177,6 +183,7 @@ func deleteConfiguration() {
     _ = os.Remove(configPath)
 }
 
+// 获取指定profile信息
 func GetProfile(name string) (Profile, error) {
     var profile Profile
     configuration, err := GetConfiguration()
@@ -195,10 +202,12 @@ func GetProfile(name string) (Profile, error) {
     return profile, nil
 }
 
+// 获取当前的profile信息
 func GetCurrentProfile() Profile {
     return CurrentProfile
 }
 
+// 加载当前的profile信息
 func LoadCurrentProfile() (Profile, error) {
 
     var profile Profile
@@ -217,10 +226,12 @@ func LoadCurrentProfile() (Profile, error) {
     return profile, nil
 }
 
+// 指定当前的profile信息
 func SetCurrentProfile(profile Profile) {
     CurrentProfile = profile
 }
 
+// 校验configure级命令的参数
 func CheckConfigureParam(paramMap map[string]string, operation string) error {
     var flag bool
     if paramList, ok := ConfigureParams[operation]; ok {
@@ -241,13 +252,15 @@ func CheckConfigureParam(paramMap map[string]string, operation string) error {
     return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_UNKNOW_COMMAND_ERROR, Language, operation))
 }
 
+// 将初始化信息缓存至本地并给出操作提示
 func NormalInit(paramMap map[string]string, cipherKey CipherKey) {
     configuration, err := LoadConfiguration(cipherKey)
     if err != nil {
         util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, Language)))
         return
     }
-    profile := Profile{config: &configuration, AuthMode: meta.AkSk}
+
+    profile := Profile{config: &configuration, AuthMode: meta.AkSk, ProfileName: DefaultProfile}
     if err := setProfileValue(paramMap, &profile); err != nil {
         util.Errorln(err)
         return
@@ -262,14 +275,12 @@ func NormalInit(paramMap map[string]string, cipherKey CipherKey) {
     _ = util.RecordCommand(os.Args, Success)
 
     starStr := strings.Repeat(asterisk, 56)
-    fmt.Println()
-    util.Infoln(starStr)
-    util.Infoln(strings.Repeat(asterisk, 5) + strings.Repeat(OneSpaceStr, 46) + strings.Repeat(asterisk, 5))
-    util.Infoln(util.GetMessage(util.MSG_CONFIG_INIT_SUCCESS, Language))
-    util.Infoln(strings.Repeat(asterisk, 5) + strings.Repeat(OneSpaceStr, 46) + strings.Repeat(asterisk, 5))
-    util.Infoln(starStr)
+    ms := strings.Repeat(asterisk, 5) + strings.Repeat(OneSpaceStr, 46) + strings.Repeat(asterisk, 5)
+    tip := util.GetMessage(util.MSG_CONFIG_INIT_SUCCESS, Language)
+    util.Infoln(fmt.Sprintf("\n%s\n%s\n%s\n%s\n%s\n", starStr, ms, tip, ms, starStr))
 }
 
+// 从根路径获取config文件内容
 func GetConfiguration() (Configuration, error) {
     var configuration Configuration
     configPath := meta.GetRootPath() + configFile
@@ -363,6 +374,7 @@ func getInitParam(paramMap map[string]string, key string) error {
     return nil
 }
 
+// 交互式初始化配置
 func InteractiveInitConfig(params map[string]string) {
     cipherPath := meta.GetRootPath() + cipherFile
     configPath := meta.GetRootPath() + configFile
@@ -416,6 +428,7 @@ func InteractiveInitConfig(params map[string]string) {
     NormalInit(paramMap, cipherKey)
 }
 
+// 判断是否存在该路径
 func IsPathExist(paths ...string) bool {
     for _, path := range paths {
         if _, err := os.Stat(path); !os.IsNotExist(err) {
@@ -428,10 +441,12 @@ func IsPathExist(paths ...string) bool {
     return false
 }
 
+// 判断AK、SK是否为空
 func IsAkSkEmpty(ak string, sk string) bool {
     return ak == NullString || sk == NullString
 }
 
+// 判断map中是否存在某个元素
 func IsKeyEmpty(paramMap map[string]string, key string) bool {
     return paramMap[key] == NullString
 }
@@ -445,8 +460,8 @@ func getMode(isAkSkEmpty bool) string {
 
 func checkNewSet(paramMap map[string]string) error {
 
-    isAkSkEmpty := IsInputKeyEmpty(paramMap, []string{AccessKey, SecretKey})
-    isTokenEmpty := IsInputKeyEmpty(paramMap, []string{XAuthToken})
+    isAkSkEmpty := isInputKeyEmpty(paramMap, []string{AccessKey, SecretKey})
+    isTokenEmpty := isInputKeyEmpty(paramMap, []string{XAuthToken})
     if isAkSkEmpty && isTokenEmpty {
         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSKORTOKEN_MUST_ERROR, Language))
     }
@@ -465,7 +480,7 @@ func checkNewSet(paramMap map[string]string) error {
     return nil
 }
 
-func IsInputKeyEmpty(paramMap map[string]string, key []string) bool {
+func isInputKeyEmpty(paramMap map[string]string, key []string) bool {
     for index := 0; index < len(key); index++ {
         if IsKeyEmpty(paramMap, key[index]) {
             return true
@@ -511,7 +526,7 @@ func checkOldAksk(paramMap map[string]string, profile *Profile) error {
 }
 
 func setProfileValue(paramMap map[string]string, profile *Profile) error {
-    profile.ProfileName = paramMap[ProfileField]
+    profile.setProfileName(paramMap[ProfileField])
     if err := profile.setAuthMode(meta.AuthMode(paramMap[Mode])); err != nil {
         return err
     }
@@ -552,6 +567,7 @@ func setProfileValue(paramMap map[string]string, profile *Profile) error {
     return nil
 }
 
+// 修改配置文件
 func ModifyConfiguration(paramMap map[string]string) error {
     var configuration Configuration
     configPath := meta.GetRootPath() + configFile
@@ -598,6 +614,7 @@ func ModifyConfiguration(paramMap map[string]string) error {
     return nil
 }
 
+// 增加或修改配置信息
 func SetConfigure(paramMap map[string]string) {
     err := Set(paramMap)
     if err != nil {
@@ -682,6 +699,7 @@ func checkSetParam(paramMap map[string]string) error {
     return nil
 }
 
+// 检查是否为cloud shell环境
 func CheckCloudShell() (flag bool) {
     cloudShell := os.Getenv(cloudShellKey)
     if cloudShell == cloudShellValue {
@@ -690,6 +708,7 @@ func CheckCloudShell() (flag bool) {
     return
 }
 
+// 查看配置项
 func Show(paramMap map[string]string) {
     configuration, err := GetConfiguration()
     if err != nil {
@@ -746,6 +765,7 @@ func getJsonByte(config Configuration) ([]byte, error) {
     return jsonByte, nil
 }
 
+// 配置项列表查询
 func List(paramMap map[string]string) {
     configuration, err := GetConfiguration()
     if err != nil {
@@ -824,6 +844,7 @@ func configTableOutPut(paramMap map[string]string, body string) {
     util.TableOutput(body, output, format)
 }
 
+// 删除配置项
 func Delete(paramMap map[string]string) {
     configuration, err := GetConfiguration()
     if err != nil {
@@ -846,7 +867,7 @@ func Delete(paramMap map[string]string) {
     if configuration.isEmpty() {
         deleteConfiguration()
     } else {
-        // set first profile as current file
+        // 将第一个profile设为当前的
         configuration.CurrentProfile = configuration.Profiles[0].ProfileName
         err = saveConfiguration(configuration)
         if err != nil {
@@ -858,37 +879,40 @@ func Delete(paramMap map[string]string) {
     util.Infoln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, Language, paramMap[ProfileField]))
 }
 
+func foramtPrintWithOutParam(tip, command string) (string) {
+    return fmt.Sprintf(foramtWithOutParam, SpaceStr+tip, Usage+Colon, SpaceStr+command)
+}
+
+func foramtPrint(format, tip, command, prompt string) (string) {
+    if strings.EqualFold(prompt, Params) {
+        return fmt.Sprintf(format, SpaceStr+tip, Usage+Colon, SpaceStr+command, prompt+Colon)
+    }
+    return fmt.Sprintf(format, Description+Colon, SpaceStr+tip, Usage+Colon, SpaceStr+command, AvailableOperation+Colon)
+
+}
+
 func autoCompleteOnHelp() {
-    fmt.Println(SpaceStr + util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP, Language))
-    fmt.Println()
-    fmt.Println(Usage + Colon)
-    fmt.Println(SpaceStr + "hcloud auto-complete on")
-    fmt.Println()
+    completeOnTip := util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP, Language)
+    completeOnCommand := "hcloud auto-complete on"
+    fmt.Print(foramtPrintWithOutParam(completeOnTip, completeOnCommand))
 }
 
 func autoCompleteOffHelp() {
-    fmt.Println(SpaceStr + util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP, Language))
-    fmt.Println()
-    fmt.Println(Usage + Colon)
-    fmt.Println(SpaceStr + "hcloud auto-complete off")
-    fmt.Println()
+    completeOffTip := util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP, Language)
+    completeOffCommand := "hcloud auto-complete off"
+    fmt.Print(foramtPrintWithOutParam(completeOffTip, completeOffCommand))
 }
 
 func configureInitHelp() {
-    fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP, Language))
-    fmt.Println()
-    fmt.Println(Usage + Colon)
-    fmt.Println(SpaceStr + "hcloud configure init")
-    fmt.Println()
+    configureInitTip := util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP, Language)
+    configureInitCommand := "hcloud configure init"
+    fmt.Print(foramtPrintWithOutParam(configureInitTip, configureInitCommand))
 }
 
 func configureSetHelp() {
-    fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP, Language))
-    fmt.Println()
-    fmt.Println(Usage + Colon)
-    fmt.Println(SpaceStr + "hcloud configure set --cli-profile=profileName --param1=value1 ...")
-    fmt.Println()
-    fmt.Println(Params + Colon)
+    configureSetTip := util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP, Language)
+    configureSetCommand := "hcloud configure set --cli-profile=profileName --param1=value1 ..."
+    fmt.Print(foramtPrint(foramtWithParams, configureSetTip, configureSetCommand, Params))
     param := configureSetParam
     for index := 0; index < len(param); index++ {
         fmt.Println(fmt.Sprintf("  --%s\n    optional    string    %s", param[index], util.GetMessage(ReservedParamOptions[param[index]], Language)))
@@ -897,12 +921,9 @@ func configureSetHelp() {
 }
 
 func configureListHelp() {
-    fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP, Language))
-    fmt.Println()
-    fmt.Println(Usage + Colon)
-    fmt.Println(SpaceStr + "hcloud configure list [--cli-output-rows=profiles]")
-    fmt.Println()
-    fmt.Println(Params + Colon)
+    configureListTip := util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP, Language)
+    configureListCommand := "hcloud configure list [--cli-output-rows=profiles]"
+    fmt.Print(foramtPrint(foramtWithParams, configureListTip, configureListCommand, Params))
     param := configureListParam
     for index := 0; index < len(param); index++ {
         fmt.Println(fmt.Sprintf("  --%v\n    optional    string    %v", param[index], util.GetMessage(ReservedParamOptions[param[index]], Language)))
@@ -910,12 +931,9 @@ func configureListHelp() {
 }
 
 func configureShowHelp() {
-    fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP, Language))
-    fmt.Println()
-    fmt.Println(Usage + Colon)
-    fmt.Println(SpaceStr + "hcloud configure show --cli-profile=profileName [--cli-output-cols=name,mode,accessKeyId,secretAccessKey]")
-    fmt.Println()
-    fmt.Println(Params + Colon)
+    configureShowTip := util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP, Language)
+    configureShowCommand := "hcloud configure show --cli-profile=profileName [--cli-output-cols=name,mode,accessKeyId,secretAccessKey]"
+    fmt.Print(foramtPrint(foramtWithParams, configureShowTip, configureShowCommand, Params))
     param := configureShowParam
     for index := 0; index < len(param); index++ {
         required := "optional"
@@ -927,12 +945,9 @@ func configureShowHelp() {
 }
 
 func configureDeleteHelp() {
-    fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP, Language))
-    fmt.Println()
-    fmt.Println(Usage + Colon)
-    fmt.Println(SpaceStr + "hcloud configure delete --cli-profile=profileName")
-    fmt.Println()
-    fmt.Println(Params + Colon)
+    configureDeleteTip := util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP, Language)
+    configureDeleteCommand := "hcloud configure delete --cli-profile=profileName"
+    fmt.Print(foramtPrint(foramtWithParams, configureDeleteTip, configureDeleteCommand, Params))
     param := configureDeleteParam
     for index := 0; index < len(param); index++ {
         required := "optional"
@@ -943,6 +958,7 @@ func configureDeleteHelp() {
     }
 }
 
+// configure级命令的帮助信息
 func ConfigureOperationHelp(operation string) {
     ShowCliInfo()
     fmt.Println(Description + Colon)
@@ -952,6 +968,7 @@ func ConfigureOperationHelp(operation string) {
     }
 }
 
+// 自动补全级命令帮助信息
 func AutoCompleteOperationHelp(operation string) {
     ShowCliInfo()
     fmt.Println(Description + Colon)
@@ -961,34 +978,29 @@ func AutoCompleteOperationHelp(operation string) {
     }
 }
 
+// configure帮助信息
 func ConfigureHelp() {
     ShowCliInfo()
-    fmt.Println(Description + Colon)
-    fmt.Println(SpaceStr + util.GetMessage(util.MSG_CONFIG_HELP_TIP, Language))
-    fmt.Println()
-    fmt.Println(Usage + Colon)
-    fmt.Println(SpaceStr + "hcloud configure <operation> --param1=value1 ...")
-    fmt.Println()
-    fmt.Println(AvailableOperation + Colon)
+    configureTip := util.GetMessage(util.MSG_CONFIG_HELP_TIP, Language)
+    configureCommand := "hcloud configure <operation> --param1=value1 ..."
+    fmt.Print(foramtPrint(foramtWithOperations, configureTip, configureCommand, AvailableOperation))
     for _, cmd := range ConfigureCmd {
         util.Noteln(SpaceStr + cmd)
     }
 }
 
+// 自动补全帮助信息
 func AutoCompleteHelp() {
     ShowCliInfo()
-    fmt.Println(Description + Colon)
-    fmt.Println(SpaceStr + util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP, Language))
-    fmt.Println()
-    fmt.Println(Usage + Colon)
-    fmt.Println(SpaceStr + "hcloud auto-complete <operation>")
-    fmt.Println()
-    fmt.Println("Available Operations:")
+    completeTip := util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP, Language)
+    completeCommand := "hcloud auto-complete <operation>"
+    fmt.Print(foramtPrint(foramtWithOperations, completeTip, completeCommand, AvailableOperation))
     for i := 0; i < len(CompleteCmd); i++ {
         util.Noteln(SpaceStr + CompleteCmd[i])
     }
 }
 
+// 配置语言
 func SetLanguage() {
     c, err := GetConfiguration()
     if err != nil {

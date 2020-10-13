@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package util
 
 import (
@@ -18,23 +16,26 @@ import (
     "unicode"
 )
 
+// 获取当前用户的家路径
 func GetHomePath() string {
     usr, err := user.Current()
     if err != nil {
         Errorln(err)
     }
-
     return usr.HomeDir
 }
 
+// 判断是否是windows系统
 func IsWindows() bool {
     return runtime.GOOS == "windows"
 }
 
+// 判断是否是mac系统
 func IsMacOS() bool {
     return runtime.GOOS == "darwin"
 }
 
+// 读取文件内容并以map形式返回
 func ReadJsonFile(file string) (map[string]interface{}, error) {
     jsonBytes, err := ioutil.ReadFile(file)
     if err != nil {
@@ -62,6 +63,7 @@ func CheckUpdateFileSize(paramValue, paramName string) error {
     return nil
 }
 
+// 将字符串转为interface{}类型
 func ConvertStrToMap(str string, v interface{}) error {
     var strData = []byte(str)
     err := json.Unmarshal(strData, v)
@@ -72,19 +74,21 @@ func ConvertStrToMap(str string, v interface{}) error {
     return nil
 }
 
+// 将interface{}转为字符串类型
 func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
     if srcMap == nil {
-        return nullString, nil
+        return NullString, nil
     }
 
     jsonStr, err := json.Marshal(srcMap)
     if err != nil {
-        return nullString, fmt.Errorf(GetMessageWithOneParam(MSG_JSON_MARSHAL_ERROR, Language, err.Error()))
+        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_JSON_MARSHAL_ERROR, Language, err.Error()))
     }
 
     return string(jsonStr), nil
 }
 
+// 如果是自定义名字的对象 先通过空字符串获取到对象
 func DeepCopyObjItems(srcObj interface{}) interface{} {
     if objMap, ok := srcObj.(map[string]interface{}); ok {
         newMap := make(map[string]interface{})
@@ -105,7 +109,7 @@ func DeepCopyObjItems(srcObj interface{}) interface{} {
     }
 
     // 普通类型
-    return nullString
+    return NullString
 }
 
 func isEmpty(obj interface{}) bool {
@@ -127,15 +131,16 @@ func isEmpty(obj interface{}) bool {
         return true
     }
 
-    return obj == nil || obj == nullString
+    return obj == nil || obj == NullString
 }
 
+// 拷贝非空值
 func CopyValidObjItem(value interface{}) interface{} {
     if valueMap, ok := value.(map[string]interface{}); ok {
         newMap := make(map[string]interface{})
         for k, v := range valueMap {
             // 去除key值为空的 value中存在填充的默认值情况
-            if k == nullString {
+            if k == NullString {
                 continue
             }
             var tmpvar = CopyValidObjItem(v)
@@ -169,6 +174,7 @@ func isDigit(char byte) bool {
     return false
 }
 
+// 判断字符串中字符是否全为数字
 func IsDigits(input string) bool {
     for index := 0; index < len(input); index++ {
         if !isDigit(input[index]) {
@@ -179,15 +185,14 @@ func IsDigits(input string) bool {
     return true
 }
 
+// 以json形式输出
 func PrintPrettyJson(input string) {
-
-    // no content
     if len(input) == 0 {
         return
     }
     replaceUnicode := replaceUnicode(input)
     var prettyJson bytes.Buffer
-    err := json.Indent(&prettyJson, []byte(replaceUnicode), nullString, twoSpace)
+    err := json.Indent(&prettyJson, []byte(replaceUnicode), NullString, twoSpace)
     if err != nil {
         Errorln(GetMessageWithOneParam(MSG_JSON_PARSE_FAIL_PRINT_ERROR, Language, err.Error()))
         return
@@ -212,21 +217,18 @@ func replaceUnicode(input string) string {
     return bodyStr
 }
 
-// obs response is xml, need to convert to json
+// 将xml形式的数据转为json形式（obs服务的接口返回为xml形式）
 func ConvertXMLtoJson(xmlStr string) (string, error) {
-
     xml := strings.NewReader(xmlStr)
     jsonStr, err := x2j.Convert(xml)
     if err != nil {
-        return nullString, err
+        return NullString, err
     }
-
     return jsonStr.String(), nil
 }
 
-// Recursive render (limit 5 times to avoid dead loop)
+// 递归渲染（限制5次以避免死循环）
 func Render(source string, context interface{}) string {
-
     var err error
     for i := 0; i < 5 && strings.Contains(source, "{{"); i++ {
         source, err = raymond.Render(source, context)
@@ -234,10 +236,10 @@ func Render(source string, context interface{}) string {
             Errorln("Render request failed: ", err)
         }
     }
-
     return source
 }
 
+// 判断是否包含--help参数
 func IsHelp(commandStr []string) bool {
     for index := 0; index < len(commandStr); index++ {
         if strings.EqualFold(commandStr[index], "--help") {
@@ -247,6 +249,7 @@ func IsHelp(commandStr []string) bool {
     return false
 }
 
+// 计算字符串中的中文个数
 func GetChineseWordCount(str string) int {
     var count int
     for _, v := range str {
@@ -254,36 +257,33 @@ func GetChineseWordCount(str string) int {
             count++
         }
     }
-
     return count
 }
 
+// 判断是否为自定义host
 func IsSelfDefHost(hostStr string) bool {
-
     // obs normal endpoint
     if strings.HasSuffix(hostStr, "myhuaweicloud.com") || strings.HasSuffix(hostStr, "huawei.com") || strings.HasSuffix(hostStr, "myhwclouds.com") {
         return false
     }
-
     if strings.HasSuffix(hostStr, ".com") || strings.HasSuffix(hostStr, ".cn") {
         return true
     }
-
     return false
 }
 
+// 加锁读取文件
 func ReadFileWithLock(filename string) ([]byte, error) {
-
     fd, err := os.Open(filename)
     if err != nil {
         return nil, err
     }
     defer fd.Close()
 
-    err = GetFileLock(fd)
-    if err != nil {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_READ_FAILED_ERROR, Language, err.Error()))
+    if err := GetFileLock(fd); err != nil {
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_LOAD_FAILED_ERROR, Language, err.Error()))
     }
+
     defer func() {
         if err := ReleaseFileLock(fd); err != nil {
             CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, Language, err.Error()))
@@ -292,15 +292,14 @@ func ReadFileWithLock(filename string) ([]byte, error) {
 
     fileByte, err := ioutil.ReadAll(fd)
     if err != nil {
-
         return nil, fmt.Errorf(GetMessage(MSG_READ_FILE_FAILED, Language))
     }
 
     return fileByte, nil
 }
 
+// 加锁写入文件
 func WriteFileWithLock(filename string, data []byte) error {
-
     fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
     if err != nil {
         return err
@@ -325,16 +324,17 @@ func WriteFileWithLock(filename string, data []byte) error {
     return err
 }
 
+// 判断数组/切片中是否包含某一元素
 func IsContainParam(key string, param []string) bool {
     for index := 0; index < len(param); index++ {
         if strings.EqualFold(param[index], key) {
             return true
         }
     }
-
     return false
 }
 
+// 判断数组/切片中是否包含某一元素，并返回其索引
 func IsContainAndIndex(key string, param []string) (bool, int) {
     for index := 0; index < len(param); index++ {
         if strings.EqualFold(param[index], key) {

@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package config
 
 import (
@@ -25,21 +23,14 @@ type Profile struct {
     config          *Configuration /* all profile set */
 }
 
+// 创建profile对象
 func CreateProfile(profileName string) Profile {
     return Profile{
         ProfileName: profileName,
     }
 }
 
-func (p Profile) ShowTable() {
-    fmt.Println("name           : ", p.ProfileName)
-    fmt.Println("mode           : ", p.AuthMode)
-    fmt.Println("accessKeyId    : ", p.AccessKeyId)
-    fmt.Println("secretAccessKey: ", p.SecretAccessKey)
-    fmt.Println("region         : ", p.Region)
-    fmt.Println("projectId      : ", p.ProjectId)
-}
-
+// json形式输出配置信息
 func (p Profile) ShowJson() {
     jsonByte, err := json.Marshal(p) // 转换成JSON返回的是byte[]
     if err != nil {
@@ -48,14 +39,14 @@ func (p Profile) ShowJson() {
     util.PrintPrettyJson(string(jsonByte))
 }
 
+// 获取解密后token
 func (p Profile) GetEncryptToken() string {
-
     plainText, _ := util.AesDecrypt(util.Base64Decode(p.XAuthToken), util.GCM, p.config.Crypter)
     return string(plainText)
 }
 
+// 加密token
 func (p *Profile) SetEncryptToken(token string) {
-
     cryptData, _ := util.AesEncrypt([]byte(token), util.GCM, p.config.Crypter)
     p.XAuthToken = util.Base64Encode(cryptData)
 }
@@ -65,7 +56,7 @@ func (p *Profile) setExpiredTime(expiredTime string) {
         p.ExpiresAt = expiredTime
     }
 }
-
+// 校验项目id
 func (p *Profile) SetProjectId(projectId string) error {
     if projectId != NullString {
         if regExp, err := regexp.MatchString(projectIdRegexp, projectId); err != nil || !regExp {
@@ -80,6 +71,13 @@ func (p *Profile) SetProjectId(projectId string) error {
 func (p Profile) GetProjectId() string {
     plainText, _ := util.AesDecrypt(util.Base64Decode(p.ProjectId), util.GCM, p.config.Crypter)
     return string(plainText)
+}
+
+// 设置profile的名称
+func (p *Profile) setProfileName(profileName string) {
+    if profileName != NullString {
+        p.ProfileName = profileName
+    }
 }
 
 func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
@@ -99,6 +97,7 @@ func (p *Profile) setRegion(regionId string) error {
     return nil
 }
 
+// 校验domainId
 func (p *Profile) SetDomainId(domainId string) error {
     if domainId != NullString {
 
@@ -117,17 +116,19 @@ func (p *Profile) setEncryptSecurityToken(stsToken string) {
     }
 }
 
+// 获取解密后的临时token
 func (p Profile) GetEncryptSecurityToken() string {
-
     plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecurityToken), util.GCM, p.config.Crypter)
     return string(plainText)
 }
 
+// 加密AK
 func (p Profile) GetEncryptAccessKeyId() string {
     plainText, _ := util.AesDecrypt(util.Base64Decode(p.AccessKeyId), util.GCM, p.config.Crypter)
     return string(plainText)
 }
 
+// 校验并加密AK和SK
 func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
     if regExp, err := regexp.MatchString(AccessKeyRegexp, AccessKeyId); err != nil || !regExp {
         return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, AccessKey, AccessKeyId, SupportUrl))
@@ -142,16 +143,18 @@ func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
     return nil
 }
 
+// 获取解密后的临时token
 func (p *Profile) GetEncryptSecretAccessKey() string {
-
     plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecretAccessKey), util.GCM, p.config.Crypter)
     return string(plainText)
 }
 
+// 添加配置信息
 func (p *Profile) SetConfiguration(conf *Configuration) {
     p.config = conf
 }
 
+// 校验AK和SK是否为空
 func (p Profile) IsAKSKValid() bool {
     if len(p.AccessKeyId) == 0 || len(p.SecretAccessKey) == 0 {
         return false
@@ -159,9 +162,8 @@ func (p Profile) IsAKSKValid() bool {
 
     return true
 }
-
+// 校验各模式下的参数
 func (p Profile) IsValid() error {
-
     if len(p.AuthMode) == 0 {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, Language, p.ProfileName, p.ProfileName))
     }

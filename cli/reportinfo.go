@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -21,7 +22,7 @@ const (
     userIdTag   = "user_id"
     domainIdTag = "domain_id"
 )
-
+// 上报用户信息对象
 type ReportInfo struct {
     RegionId     string     `json:"region_id,omitempty"`
     ProductShort string     `json:"product_short,omitempty"`
@@ -32,6 +33,7 @@ type ReportInfo struct {
     userId       string
 }
 
+// 构建上报用户信息对象的默认类型
 func CreateReportInfo() ReportInfo {
     return ReportInfo{
         ActionType: debug,
@@ -94,6 +96,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
     }
 }
 
+// 构建上报用户信息
 func ConstructReportInfo(operation string, commandStr []string) ReportInfo {
     reportInfo := CreateReportInfo()
     if len(commandStr) > 1 && !strings.HasPrefix(commandStr[1], config.ParamOnePrefix) {
@@ -137,6 +140,7 @@ func isNoParam(commandStr []string) bool {
     return true
 }
 
+// 通过AKSK获取用户id和doaminId
 func GetUserIdAndDomainIdByAk() (userId, domainId string) {
     flag, isMultiple, operation := isOperationValid(projectManServer, currentUserInfo)
     if !flag {
@@ -150,7 +154,7 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
 
     var regionId string
 
-    if strings.EqualFold(meta.EnvType, "beta") {
+    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         regionId = regionList.RegionList[0]
     } else {
         regionId = "cn-north-4"
@@ -181,14 +185,14 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
     return
 }
 
+// 通过token获取用户id和doaminId
 func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
-
     flag, isMultiple, operation := isOperationValid(iamServer, keystoneValidateToken)
     if !flag {
         return
     }
 
-    if strings.EqualFold(meta.EnvType, "beta") {
+    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         regionId = "cn-north-7"
     } else {
         if regionId == config.NullString {
@@ -318,7 +322,7 @@ func isNeedSendReportInfo(userMessage map[string]string, userId string) bool {
 }
 
 func saveReport(userMessage map[string]string) (err error) {
-    reportBytes, err := json.MarshalIndent(userMessage, config.NullString, "\t")
+    reportBytes, err := json.MarshalIndent(userMessage, config.NullString, util.Tabs)
     if err != nil {
         return
     }

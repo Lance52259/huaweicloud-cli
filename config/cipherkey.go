@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package config
 
 import (
@@ -32,6 +30,7 @@ func createCipherKey() (CipherKey, error) {
 
 }
 
+// 获取根密匙
 func LoadCipherKey() (CipherKey, error) {
     var cipherKey CipherKey
 
@@ -119,7 +118,7 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
 }
 
 func saveCipherKey(cipherKey CipherKey) error {
-    cipherBytes, err := json.MarshalIndent(cipherKey, NullString, "\t")
+    cipherBytes, err := json.MarshalIndent(cipherKey, NullString, util.Tabs)
     if err != nil {
         return err
     }
@@ -199,6 +198,7 @@ func write(fp *os.File, data string) error {
     return nil
 }
 
+// 密匙组件超时时更新密匙
 func UpdateCipher() {
     cipherPath := meta.GetRootPath() + cipherFile
     if _, err := os.Stat(cipherPath); os.IsNotExist(err) {
@@ -223,24 +223,25 @@ func UpdateCipher() {
     rootPathBak := meta.GetRootPath() + cipherRootBak
     cipherFilePathBak := meta.GetRootPath() + cipherFileBak
 
-    // 如果存在文件config.json，先进行解密再重新生成密钥文件cipher.json
+    // 如果不存在文件config.json，直接更新密钥文件即可
     if _, err := os.Stat(configPath); os.IsNotExist(err) {
         // 更新根密钥
         _, err = resetRootKey()
         if err != nil {
             return
         }
-        defer util.RemovePath(rootPathBak, cipherFilePathBak)
+        util.RemovePath(rootPathBak, cipherFilePathBak)
         return
     }
+
     // 备份config.json文件内容
-    _, err = util.CopyFile(configPathBak, configPath)
-    if err != nil {
+    if _, err = util.CopyFile(configPathBak, configPath); err != nil {
         return
     }
     defer util.RemovePath(configPathBak)
-    configuration, err := GetConfiguration()
 
+    // 如果存在文件config.json，先进行解密再重新生成密钥文件
+    configuration, err := GetConfiguration()
     if err == nil {
         // 更新根密钥
         _, err = resetRootKey()
@@ -278,28 +279,27 @@ func rollback() {
 func resetRootKey() (CipherKey, error) {
     var cipherKey CipherKey
     rootPath := meta.GetRootPath() + cipherRoot
-    rootPathTemp := meta.GetRootPath() + cipherRootBak
-    err := os.Rename(rootPath, rootPathTemp)
+    rootPathBak := meta.GetRootPath() + cipherRootBak
+    err := os.Rename(rootPath, rootPathBak)
     if err != nil {
         return cipherKey, err
     }
 
     cipherFilePath := meta.GetRootPath() + cipherFile
-    cipherFilePathTemp := meta.GetRootPath() + cipherFileBak
-    err = os.Rename(cipherFilePath, cipherFilePathTemp)
+    cipherFilePathBak := meta.GetRootPath() + cipherFileBak
+    err = os.Rename(cipherFilePath, cipherFilePathBak)
     if err != nil {
         util.RemovePath(rootPath)
-        util.RenamePath(rootPathTemp, rootPath)
+        util.RenamePath(rootPathBak, rootPath)
         return cipherKey, err
     }
 
     cipherKey, err = LoadCipherKey()
     if err != nil {
         util.RemovePath(rootPath)
-        util.RenamePath(rootPathTemp, rootPath)
+        util.RenamePath(rootPathBak, rootPath)
         util.RemovePath(cipherFilePath)
-        util.RenamePath(cipherFilePathTemp, cipherFilePath)
-        return cipherKey, err
+        util.RenamePath(cipherFilePathBak, cipherFilePath)
     }
-    return cipherKey, nil
+    return cipherKey, err
 }
