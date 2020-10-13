@@ -22,31 +22,29 @@ const (
     keystoneValidateToken = "KeystoneValidateToken"
 
     // 参数项目id  配置中的项目id systemProjectId 在config包中定义
-    userProjectId  = "project_id"
-    userXAuthToken = "X-Auth-Token"
-    authorization  = "authorization"
-    date           = "date"
-    contentTypeKey = "content-type"
-    xDomainId      = "X-Domain-Id"
-    userAgentKey   = "User-Agent"
-    userAgentValue = "HCloud/%s ( %s, %s )"
-    tagHttps       = "https"
-    typeStr        = "type"
-    inStr          = "in"
-
-    maxWaitLoop = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
-    recordCount = 50
-    floatCount  = 64
-    maxParamNum = 100
-
-    Bash          = "bash"
-    hCloud        = "hcloud"
-    equalSign     = "="
-    addSign       = "&"
-    atSign        = "@"
-    yes           = "-y"
-    clear         = "--clear"
-    regionHelpStr = "--cli-region\n    required    string    "
+    userProjectId      = "project_id"
+    authorization      = "authorization"
+    date               = "date"
+    contentTypeKey     = "content-type"
+    xDomainId          = "X-Domain-Id"
+    userAgentKey       = "User-Agent"
+    userAgentValue     = "HCloud/%s ( %s, %s )"
+    tagHttps           = "https"
+    typeStr            = "type"
+    inStr              = "in"
+    defaultRegionValue = "cn-north-7"
+    maxWaitLoop        = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
+    recordCount        = 50
+    floatCount         = 64
+    maxParamNum        = 100
+    Bash               = "bash"
+    hCloud             = "hcloud"
+    equalSign          = "="
+    addSign            = "&"
+    atSign             = "@"
+    yes                = "-y"
+    clear              = "--clear"
+    regionHelpStr      = "--region <cli-region>\n    required    string    "
 
     minLength             = "minLength"
     maxLength             = "maxLength"
@@ -139,8 +137,8 @@ var AkSkAuthentication = []string{
 var (
     ParamsLib            = make([]meta.InnerParam, maxParamNum)
     ResultMap            = make(map[string]interface{})
-    hiddenParams         = []string{userXAuthToken, authorization, date, contentTypeKey}
-    denyAkSkHiddenParams = []string{userXAuthToken, date, contentTypeKey}
+    hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}
+    denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}
     denyAkSkService      = []string{meetingServer}
     NormalGlobalService  = []string{cdnServer}
     SpecialGlobalService = []string{iamServer}
@@ -227,39 +225,40 @@ const (
 )
 
 const (
-    paramAccessKey     = "--cli-access-key"
-    paramSecretKey     = "--cli-secret-key"
-    paramRegion        = "--cli-region"
-    paramProjectId     = "--cli-project-id"
-    paramProfile       = "--cli-profile"
-    paramLang          = "--cli-lang"
-    paramXAuthToken    = "--cli-x-auth-token"
-    paramMode          = "--cli-mode"
-    paramSecurityToken = "--cli-security-token"
-    paramJsonInput     = "--cli-jsonInput"
-    paramOutputCols    = "--cli-output-cols"
-    paramOutputRows    = "--cli-output-rows"
-    paramOutputNum     = "--cli-output-num"
-    paramUserName      = "--cli-username"
-    paramPassword      = "--cli-password"
-    paramDomain        = "--cli-domain"
-    paramDomainId      = "--cli-domain-id"
+    paramAccessKey     = "--access-key"
+    paramSecretKey     = "--secret-key"
+    paramRegion        = "--region"
+    paramProjectId     = "--project-id"
+    paramProfile       = "--profile"
+    paramLang          = "--lang"
+    paramXAuthToken    = "--X-Auth-Token"
+    paramMode          = "--mode"
+    paramSecurityToken = "--security-token"
+    paramJsonInput     = "--jsonInput"
+    paramOutputCols    = "--output-cols"
+    paramOutputRows    = "--output-rows"
+    paramOutputNum     = "--output-num"
+    paramUserName      = "--username"
+    paramPassword      = "--password"
+    paramDomain        = "--domain"
+    paramDomainId      = "--domain-id"
     paramDebug         = "--debug"
     paramHelp          = "--help"
 )
 
 var (
-    paramCommand           = []string{paramHelp, paramDebug, paramRegion, paramProjectId, paramProfile, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
-    AuthReservedCommand    = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain, config.XAuthToken}
-    nonAuthReservedCommand = []string{config.SystemProjectId, config.ProfileField, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum}
-    systemCommand          = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
-    configureSetParam      = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId}
-    configureShowParam     = []string{paramProfile, paramOutputCols, paramOutputRows}
-    configureListParam     = []string{paramOutputCols, paramOutputRows}
-    configureDeleteParam   = []string{paramProfile}
-    autoCompleteParam      = []string{config.On, config.Off}
-    requestMethodList      = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
-    jsonInputTarget        = []string{paramPositionPath, paramPositionQuery, paramPositionBody, paramPositionFormData, paramPositionHeader}
+    paramCommand         = []string{paramHelp, paramDebug, paramRegion, paramProjectId, paramProfile, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
+    authReservedCommand  = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain, config.XAuthToken, config.SystemProjectId, userProjectId}
+    systemCommand        = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
+    configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId}
+    configureShowParam   = []string{paramProfile, paramOutputCols, paramOutputRows}
+    configureListParam   = []string{paramOutputCols, paramOutputRows}
+    configureDeleteParam = []string{paramProfile}
+    autoCompleteParam    = []string{config.On, config.Off}
+    requestMethodList    = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
+    jsonInputTarget      = []string{paramPositionPath, paramPositionQuery, paramPositionBody, paramPositionFormData, paramPositionHeader}
+    regionConflictApi    = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0"}
+    CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1"}
 )
 
 var confParameters = map[string][]string{

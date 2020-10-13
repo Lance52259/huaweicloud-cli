@@ -193,7 +193,7 @@ func getServiceParam(args []string, Parameter []string) ([]string, error) {
     var err error
     var paramSlice []string
 
-    region := getRegionForYaml(Parameter, serviceName)
+    region, _ := getRegionForYaml(Parameter, serviceName, operation, true)
 
     flag, isMultiple, standardOperation := isOperationValid(serviceName, operation)
     if !flag {
@@ -266,7 +266,7 @@ func ParseCompletion(line, point string) *Complete {
     }
 
     current := config.NullString
-    if strings.HasSuffix(line, " ") {
+    if strings.HasSuffix(line, config.OneSpaceStr) {
         if allArgsLen == 1 {
             args = []string{}
         } else {

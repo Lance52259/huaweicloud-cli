@@ -4,84 +4,106 @@ package config
 import "hwcloudcli/util"
 
 const (
-    Separator      = "."
-    ParamPrefix    = "--"
-    ParamOnePrefix = "-"
-    ParamArray     = "[N]"
-    ParamObject    = "{*}"
-    configFile     = "config.json"
-    DefaultProfile = "default"
-    SpaceStr       = "  "
-    OneSpaceStr    = " "
-    NullString     = ""
-    separator      = "/"
-    semicolon      = ";"
-    AccessKey      = "cli-access-key"
-    JsonInput      = "cli-jsonInput"
-    SecretKey      = "cli-secret-key"
-    DomainId       = "cli-domain-id"
-    Region         = "cli-region"
-    OutputRows     = "cli-output-rows"
-    OutputCols     = "cli-output-cols"
-    OutputNum      = "cli-output-num"
-    lang           = "cli-lang"
-    SecurityToken  = "cli-security-token"
-    Mode           = "cli-mode"
-    ProfileField   = "cli-profile"
-    // 配置项中的项目id 格式和ak sk等统一  cli中定义的userProjectId为参数中使用的项目ID  key
-    SystemProjectId = "cli-project-id"
-    UserName        = "cli-username"
-    Password        = "cli-password"
-    Domain          = "cli-domain"
-    XAuthToken      = "cli-x-auth-token"
-    UserPassword    = "password"
-    UserXAuthToken  = "X-Auth-Token"
-    InitOperation   = "init"
-    ListOperation   = "list"
-    ShowOperation   = "show"
-    DeleteOperation = "delete"
-    SetOperation    = "set"
-    // 配置项中的项目id 格式和ak sk等统一  cli中定义的userProjectId为参数中使用的项目ID  key
-    Operation          = "Operation"
-    Description        = "Description"
-    Params             = "Params"
-    Usage              = "Usage"
-    AvailableOperation = "Available Operations"
-    Debug              = "debug"
-    Help               = "help"
-    RawFormat          = "raw"
-    JsonFormat         = "json"
-    TableFormat        = "table"
-    LangCn             = "cn"
-    LangEn             = "en"
-    On                 = "on"
-    Off                = "off"
-    AccessKeyRegexp    = "^[A-Z0-9]{20}$"
-    secretKeyRegexp    = "^[a-zA-Z0-9]{40}$"
-    regionRegexp       = "^[a-z]{2}\\-[a-z]{4,9}\\-[a-z]{0,4}\\d$"
-    projectIdRegexp    = "^[a-zA-Z0-9]{32}$"
-    domainIdRegexp     = "^[a-zA-Z0-9]{32}$"
-    Comma              = ","
-    Colon              = ":"
-    asterisk           = "*"
-    Method             = "Method"
-    trademark          = "HCloud (Huawei Cloud CLI) Version %s Copyright(C) 2020 www.huaweicloud.com"
-    cipherRoot         = "root"
-    cipherFile         = "cipher.json"
-    cipherRootBak      = "root_bak"
-    cipherFileBak      = "cipher_bak.json"
-    configFileBak      = "config_bak.json"
-    RootLen            = 72
-    cipherPathLen      = 8
-    DefaultRootKey     = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
-    expiresAt          = "expires_at"
-    UpdaterDiff        = 31536000
-    cloudShellKey      = "STACK"
-    cloudShellValue    = "cloudshell"
-    Success            = "success"
-    Failed             = "failed"
-    No                 = "n"
-    Yes                = "y"
+    Separator              = "."
+    ParamPrefix            = "--"
+    ParamOnePrefix         = "-"
+    ParamArray             = "[N]"
+    ParamObject            = "{*}"
+    configFile             = "config.json"
+    DefaultProfile         = "default"
+    SpaceStr               = "  "
+    OneSpaceStr            = " "
+    NullString             = ""
+    separator              = "/"
+    semicolon              = ";"
+    Comma                  = ","
+    Colon                  = ":"
+    asterisk               = "*"
+    requiredStr            = "required"
+    optionalStr            = "optional"
+    FalseStr               = "false"
+    AccessKey              = "access-key"
+    JsonInput              = "jsonInput"
+    SecretKey              = "secret-key"
+    DomainId               = "domain-id"
+    Region                 = "region"
+    OutputRows             = "output-rows"
+    OutputCols             = "output-cols"
+    OutputNum              = "output-num"
+    lang                   = "lang"
+    SecurityToken          = "security-token"
+    Mode                   = "mode"
+    ProfileField           = "profile"
+    SystemProjectId        = "project-id" // 配置项中的项目id 格式和ak sk等统一  cli中定义的userProjectId为参数中使用的项目ID  key
+    UserName               = "username"
+    Password               = "password"
+    Domain                 = "domain"
+    XAuthToken             = "X-Auth-Token"
+    AccessKeyWithCli       = "cli-access-key"
+    JsonInputWithCli       = "cli-jsonInput"
+    SecretKeyWithCli       = "cli-secret-key"
+    DomainIdWithCli        = "cli-domain-id"
+    RegionWithCli          = "cli-region"
+    OutputRowsWithCli      = "cli-output-rows"
+    OutputColsWithCli      = "cli-output-cols"
+    OutputNumWithCli       = "cli-output-num"
+    langWithCli            = "cli-lang"
+    SecurityTokenWithCli   = "cli-security-token"
+    ModeWithCli            = "cli-mode"
+    ProfileFieldWithCli    = "cli-profile"
+    SystemProjectIdWithCli = "cli-project-id"
+    UserNameWithCli        = "cli-username"
+    PasswordWithCli        = "cli-password"
+    DomainWithCli          = "cli-domain"
+    XAuthTokenWithCli      = "cli-x-auth-token"
+    CLIParamSuffix         = "cli-"
+    InitOperation          = "init"
+    ListOperation          = "list"
+    ShowOperation          = "show"
+    DeleteOperation        = "delete"
+    SetOperation           = "set"
+    Operation              = "Operation"
+    Description            = "Description"
+    Params                 = "Params"
+    Usage                  = "Usage"
+    AvailableOperation     = "Available Operations"
+    Debug                  = "debug"
+    Help                   = "help"
+    RawFormat              = "raw"
+    JsonFormat             = "json"
+    TableFormat            = "table"
+    LangCn                 = "cn"
+    LangEn                 = "en"
+    On                     = "on"
+    Off                    = "off"
+    AccessKeyRegexp        = "^[A-Z0-9]{20}$"
+    secretKeyRegexp        = "^[a-zA-Z0-9]{40}$"
+    regionRegexp           = "^[a-z]{2}\\-[a-z]{4,9}\\-[a-z]{0,4}\\d$"
+    projectIdRegexp        = "^[a-zA-Z0-9]{32}$"
+    domainIdRegexp         = "^[a-zA-Z0-9]{32}$"
+    Method                 = "Method"
+    trademark              = "HCloud (Huawei Cloud CLI) Version %s Copyright(C) 2020 www.huaweicloud.com"
+    cipherRoot             = "root" // add for cipher key
+    cipherFile             = "cipher.json"
+    cipherRootBak          = "root_bak"
+    cipherFileBak          = "cipher_bak.json"
+    configFileBak          = "config_bak.json"
+    DefaultRootKey         = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
+    expiresAt              = "expires_at"
+    RootLen                = 72
+    cipherPathLen          = 8
+    UpdaterDiff            = 31536000
+    IndexInitValue         = -1
+    CliRegionMark          = -2
+    cloudShellKey          = "STACK"
+    cloudShellValue        = "cloudshell"
+    Success                = "success"
+    Failed                 = "failed"
+    No                     = "n"
+    Yes                    = "y"
+    ATip                   = "a"
+    BTip                   = "b"
+    CTip                   = "c"
 )
 
 var IsMutual = false // 是否是无交互模式
@@ -107,11 +129,12 @@ var (
     CurrentProfile       = Profile{}
     Language             = LangCn
     IsGlobalService      = false
+    ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, SystemProjectId, ProfileField, Mode, JsonInput, OutputCols, OutputRows, OutputNum}
     ConfigureCmd         = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation}
     configureInitParam   = []string{AccessKey, SecretKey, SystemProjectId, Region, DomainId}
     configureSetParam    = []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Mode, SecurityToken, XAuthToken, lang, DomainId}
     configureShowParam   = []string{ProfileField, OutputRows, OutputCols, OutputNum}
-    configureListParam   = []string{OutputRows, OutputCols, OutputNum}
+    ConfigureListParam   = []string{OutputRows, OutputCols, OutputNum}
     configureDeleteParam = []string{ProfileField}
     CompleteCmd          = []string{On, Off}
 )
@@ -169,7 +192,7 @@ var (
         SetOperation:    configureSetParam,
         ShowOperation:   configureShowParam,
         DeleteOperation: configureDeleteParam,
-        ListOperation:   configureListParam,
+        ListOperation:   ConfigureListParam,
     }
 
     AKSKConfigureParamMessage = map[string]string{
@@ -178,6 +201,26 @@ var (
         SystemProjectId: "Project ID[]: ",
         Region:          "Region Name[]: ",
         DomainId:        "Domain ID[]: ",
+    }
+
+    ReservedParamLib = map[string]string{
+        Region:          RegionWithCli,
+        AccessKey:       AccessKeyWithCli,
+        SecretKey:       SecretKeyWithCli,
+        UserName:        UserNameWithCli,
+        Password:        PasswordWithCli,
+        Domain:          DomainWithCli,
+        DomainId:        DomainIdWithCli,
+        SystemProjectId: SystemProjectIdWithCli,
+        ProfileField:    ProfileFieldWithCli,
+        Mode:            ModeWithCli,
+        JsonInput:       JsonInputWithCli,
+        lang:            langWithCli,
+        SecurityToken:   SecurityTokenWithCli,
+        OutputCols:      OutputColsWithCli,
+        OutputRows:      OutputRowsWithCli,
+        OutputNum:       OutputNumWithCli,
+        XAuthToken:      XAuthTokenWithCli,
     }
 
     ReservedParamOptions = map[string]string{

@@ -172,12 +172,12 @@ func TestReadJsonFile(t *testing.T) {
     err = ioutil.WriteFile(path, configBytes, 0600)
     assert.Nil(t, err)
 
-    jsonMap, err := ReadJsonFile(path)
+    jsonMap, err := ReadJsonFile(path, jsonInput)
     assert.Nil(t, err)
     assert.NotNil(t, jsonMap)
 
     for k, v := range jsonMap {
-        fmt.Printf("%s -> %s\n", k, v)
+        fmt.Printf("%s -> %v\n", k, v)
     }
 
     _ = os.Remove(path)
@@ -294,19 +294,6 @@ func TestIsParameterMatchAlias(t *testing.T) {
     alias = "paths.{*}.{*}.operationId.[N]"
     valid = IsParameterMatchAlias(param, alias)
     assert.True(t, valid)
-}
-
-func TestIsContainAndIndex(t *testing.T) {
-    operation := "region"
-    param := []string{"region", "project"}
-    result, index := IsContainAndIndex(operation, param)
-    assert.True(t, result)
-    assert.Equal(t, 0, index)
-
-    operation = "create"
-    result, index = IsContainAndIndex(operation, param)
-    assert.False(t, result)
-    assert.Equal(t, -1, index)
 }
 
 func TestReplaceUnicode(t *testing.T) {

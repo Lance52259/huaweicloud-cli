@@ -14,11 +14,11 @@ func TestCommand(t *testing.T) {
         "hcloud",
         "HWCloudCliTest",
         "AddResource",
-        "--cli-region=br-iaas-odin1",
+        "--region=br-iaas-odin1",
         "--help",
     }
 
-    command, err := constructCommand(serviceCmd)
+    command, region, _, err := constructCommand(serviceCmd)
     assert.Nil(t, err)
     command.help(serviceCmd)
 
@@ -26,11 +26,11 @@ func TestCommand(t *testing.T) {
         "hcloud",
         "HWCloudCliTest",
         "AddResource",
-        "--cli-region=br-iaas-odin1",
+        "--region=br-iaas-odin1",
         "--help",
     }
 
-    command, err = constructCommand(serviceCmd)
+    command, region, _, err = constructCommand(serviceCmd)
     assert.Nil(t, err)
     command.help(serviceCmd)
 
@@ -38,18 +38,17 @@ func TestCommand(t *testing.T) {
         "hcloud",
         "HWCloudCliTest",
         "AddResource",
-        "--cli-access-key=TESTACCESSKEYIDNUM01",
-        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-        "--cli-region=br-iaas-odin1",
+        "--access-key=TESTACCESSKEYIDNUM01",
+        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        "--region=br-iaas-odin1",
         "--project_id=123456",
     }
 
-    command, err = constructCommand(serviceCmd)
+    command, region, _, err = constructCommand(serviceCmd)
     assert.Nil(t, err)
 
     inputParams := getCommandParams(serviceCmd)
-
-    ctx, err := NewCLIContext(&command, inputParams)
+    ctx, err := NewCLIContext(&command, inputParams, region)
     assert.Nil(t, err)
     command.execute(ctx)
 }

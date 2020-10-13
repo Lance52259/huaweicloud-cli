@@ -22,7 +22,11 @@ func optionHelp() {
     params := OptionsLib
     for index := 0; index < len(params); index++ {
         param := params[index]
-        fmt.Println(config.SpaceStr + config.ParamPrefix + param)
+        if isNoValueParam(config.ParamPrefix + param) {
+            fmt.Println(config.SpaceStr + config.ParamPrefix + param)
+        } else {
+            fmt.Println(fmt.Sprintf("  --%v <%v>", param, config.ReservedParamLib[param]))
+        }
         if val, ok := config.ReservedParamOptions[param]; ok {
             printTip(nextSpaceStr, val)
         } else {
@@ -60,7 +64,7 @@ func SystemHelp(flag bool) {
     tip := util.GetMessage(util.MSG_USAGE_TIP, config.Language)
     command := config.SpaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]"
     simple := util.GetMessage(util.MSG_SIMPLE_TIP, config.Language)
-    simpleDetail := config.SpaceStr + "hcloud DCS ListAvailableZones --cli-region=xxx"
+    simpleDetail := config.SpaceStr + "hcloud DCS ListAvailableZones --region=xxx"
     fmt.Printf("%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
     optionHelp()
     fmt.Printf("\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP, config.Language))
