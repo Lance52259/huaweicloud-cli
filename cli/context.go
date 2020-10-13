@@ -41,7 +41,6 @@ func NewCLIContext(command *Command, inputParams []string, regionValue string) (
 
     cliContext := &Context{command: command, region: regionValue}
 
-
     err := cliContext.transformInputParams(inputParams)
     if err != nil {
         return nil, err
@@ -62,8 +61,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
     for paramKey, paramValue := range paramMap {
         cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKey)
         if cliReservedParam {
-            err := ctx.putParamToCtxByPosition(false, option, paramKey, config.ParamPrefix+paramKey+equalSign+paramValue)
-            if err != nil {
+            if err := ctx.putParamToCtxByPosition(false, option, paramKey, config.ParamPrefix+paramKey+equalSign+paramValue); err != nil {
                 return err
             }
             continue
@@ -90,8 +88,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
         if item == config.NullString {
             continue
         }
-        err := ctx.putParamToCtxByPosition(both, paramPosition, paramKey, item)
-        if err != nil {
+        if err := ctx.putParamToCtxByPosition(both, paramPosition, paramKey, item); err != nil {
             return err
         }
     }
@@ -164,11 +161,11 @@ func (ctx *Context) useAnonymousProfile(targetParam []string) bool {
 // 校验入参是否缺少获取权限信息相关的参数
 func (ctx *Context) useAnonymousParamCheck() []string {
 
-    targetParamTemp := []string{config.UserName, config.Password, config.Domain,}
+    targetParamTemp := []string{config.UserName, config.Password, config.Domain}
     for _, v := range ctx.authParams {
         paramKey, _ := getParamDetail(v)
         for k, v := range targetParamTemp {
-            if v == paramKey || paramKey == config.ReservedParamLib[v] {
+            if paramKey == v || paramKey == config.ReservedParamLib[v] {
                 targetParamTemp = append(targetParamTemp[:k], targetParamTemp[k+1:]...)
                 break
             }
@@ -191,11 +188,9 @@ func (ctx *Context) getAnonymousAKSK() (accessKey, secretKey, domainId string) {
             secretKey = paramValue
             continue
         }
-        if config.IsGlobalService {
-            if (domainId == config.NullString && paramKey == config.DomainId) || paramKey == config.DomainIdWithCli {
-                domainId = paramValue
-                continue
-            }
+        if config.IsGlobalService && ((domainId == config.NullString && paramKey == config.DomainId) || paramKey == config.DomainIdWithCli) {
+            domainId = paramValue
+            continue
         }
     }
 
@@ -676,7 +671,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
 
 // 从切片中获取目标预留的OutPut相关CLI系统参数的值，有cli-xx时取cli-xx的值，没有cli-xx时取原预留系统参数的值，两者都有时提示用户cli-xx优先识别
 // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值;
-func getOutPutParamsFromSlice(paramSlice []string) (tableParam [3] string) {
+func getOutPutParamsFromSlice(paramSlice []string) (tableParam [3]string) {
     if len(paramSlice) == 0 {
         return
     }
@@ -772,8 +767,7 @@ func getReservedItemValueByName(inputs []string, target string) (targetValue, ta
         inputKey, inputValue := getParamDetail(inputs[index])
         if inputKey == config.ReservedParamLib[target] {
             return inputValue, inputKey
-        }
-        if inputKey == target {
+        } else if inputKey == target {
             targetValue = inputValue
             targetKey = inputKey
         }
@@ -782,11 +776,11 @@ func getReservedItemValueByName(inputs []string, target string) (targetValue, ta
 }
 
 // 参看当前参数是否包含在切片中或是否与切片中的参数加cli-前缀后重名,返回标准参数名（即无前缀参数名）
-func isContainReservedParam(key string, param []string) (bool, string) {
+func isContainReservedParam(key string, param []string) (string) {
     for _, v := range param {
         if key == v || key == config.ReservedParamLib[v] {
-            return true, v
+            return v
         }
     }
-    return false, config.NullString
+    return config.NullString
 }

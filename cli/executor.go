@@ -418,8 +418,7 @@ func constructCommand(commandStr []string) (command Command, region string, regi
 
     region, regionIndex = getRegionForYaml(commandStr, command.service, command.operation, command.isHelp)
 
-    err = checkRegion(command, region, regionIndex)
-    if err != nil {
+    if err = checkRegion(command, region, regionIndex); err != nil {
         return
     }
 

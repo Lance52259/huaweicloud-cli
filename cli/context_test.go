@@ -407,11 +407,9 @@ func TestGetReservedItemValueByName(t *testing.T) {
 }
 
 func TestIsContainReservedParam(t *testing.T) {
-    contains, standardParamKey := isContainReservedParam(config.PasswordWithCli, authReservedCommand)
-    assert.True(t, contains)
+    standardParamKey := isContainReservedParam(config.PasswordWithCli, authReservedCommand)
     assert.Equal(t, config.Password, standardParamKey)
-    contains, standardParamKey = isContainReservedParam("aa", authReservedCommand)
-    assert.False(t, contains)
+    standardParamKey = isContainReservedParam("aa", authReservedCommand)
     assert.Equal(t, config.NullString, standardParamKey)
 
 }

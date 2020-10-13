@@ -25,14 +25,11 @@ func isContainProject(command []string) ([]string, string) {
         projectIdKey, projectIdValue := getParamDetail(command[index])
         if projectIdKey == config.SystemProjectIdWithCli {
             return command, projectIdValue
-        }
-        // 如果存在 --project-id参数
-        if projectIdKey == config.SystemProjectId {
+        } else if projectIdKey == config.SystemProjectId {
+            // 如果存在 --project-id参数
             systemProjectIdValue = projectIdValue
-            continue
-        }
-        // 如果存在 --project_id参数
-        if projectIdKey == userProjectId {
+        } else if projectIdKey == userProjectId {
+            // 如果存在 --project_id参数
             userProjectIdValue = projectIdValue
         }
     }
@@ -83,7 +80,7 @@ func replaceParam(inputSlice []string, paramSlice []string) []string {
 
     for index := 0; index < len(inputSlice); index++ {
         key, value := getParamDetail(inputSlice[index])
-        if contains, standardParamKey := isContainReservedParam(key, userAuthParam); contains {
+        if standardParamKey := isContainReservedParam(key, userAuthParam); standardParamKey != config.NullString {
             // 有cli-xx时取cli-xx的值，没有的话取xx的值
             paramSlice = append(paramSlice, getParamByFormat(paramMap[standardParamKey], value))
             if isDomainToken(projectIdTemp, standardParamKey, paramMap) {

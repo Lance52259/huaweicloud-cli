@@ -748,8 +748,7 @@ func Show(paramMap map[string]string) {
         return
     }
     var str bytes.Buffer
-    err = json.Indent(&str, jsonStr, NullString, "    ")
-    if err != nil {
+    if err = json.Indent(&str, jsonStr, NullString, "    "); err != nil {
         util.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, ProfileField))
         return
     }
@@ -802,20 +801,14 @@ func List(paramMap map[string]string) {
 }
 
 func configTableOutPut(outputValues [3]string, body string) {
-    var rows string
-    var cols string
     columns := make([]util.Column, 1)
     columns[0] = util.Column{
         Name:    "NO.",
         ColPath: "@index",
         Align:   util.AlignCentre,
     }
-    if len(outputValues[0]) > 0 {
-        rows = outputValues[0]
-    }
-    if len(outputValues[1]) > 0 {
-        cols = outputValues[1]
-    }
+    rows := outputValues[0]
+    cols := outputValues[1]
     if strings.EqualFold(outputValues[2], FalseStr) {
         columns = columns[1:]
     }
