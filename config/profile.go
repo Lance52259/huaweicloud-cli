@@ -73,6 +73,13 @@ func (p Profile) GetProjectId() string {
     return string(plainText)
 }
 
+// 设置profile的名称
+func (p *Profile) setProfileName(profileName string) {
+    if profileName != NullString {
+        p.ProfileName = profileName
+    }
+}
+
 func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
     if string(authMode) != NullString {
         if authMode != meta.AkSk && authMode != meta.XAuthToken {

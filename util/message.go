@@ -1,6 +1,4 @@
-/*
-Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
-*/
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package util
 
 import (
@@ -37,7 +35,6 @@ const (
     MSG_CACHE_CLEAR_SUCCESS                                  = "CACHE_CLEAR_SUCCESS"
     MSG_CACHE_LOAD_FAILED_ERROR                              = "CACHE_LOAD_FAILED_ERROR"
     MSG_CACHE_NOLOAD_ERROR                                   = "CACHE_NOLOAD_ERROR"
-    MSG_CACHE_READ_FAILED_ERROR                              = "CACHE_READ_FAILED_ERROR"
     MSG_CACHE_UNKNOW_TYPE_ERROR                              = "CACHE_UNKNOW_TYPE_ERROR"
     MSG_CACHE_UPDATETIME_ERROR                               = "CACHE_UPDATETIME_ERROR"
     MSG_CACHE_WRITE_FAILED_ERROR                             = "CACHE_WRITE_FAILED_ERROR"
@@ -211,6 +208,7 @@ const (
     MSG_GET_HISTORY_LOG_FAILED_ERROR                         = "GET_HISTORY_LOG_FAILED_ERROR"
     MSG_OBS_SERVER_CALLING_MODE_ERROR                        = "OBS_SERVER_CALLING_MODE_ERROR"
     MSG_CONVERT_STR_TO_MAP_ERROR                             = "CONVERT_STR_TO_MAP_ERROR"
+    MSG_CONFIG_PARSE_FAILED_ERROR                            = "CONFIG_PARSE_FAILED_ERROR"
 )
 
 func init() {
@@ -345,7 +343,7 @@ func outPutParamInit() {
     dict[MSG_DOMAINId_REQUIRED_MISSING_ERROR+LANG_CN_SUFFIX] = "使用传入AKSK方式访问全局服务, 缺少必填参数: cli-domain-id."
     dict[MSG_DOMAINId_REQUIRED_MISSING_ERROR+LANG_EN_SUFFIX] = "Use input AKSK to access global services, missing required parameter: cli-domain-id."
     dict[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR+LANG_CN_SUFFIX] = "设置失败! 当前cli-profile为%s模式, 仅AKSK模式支持配置cli-domain-id."
-    dict[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR+LANG_EN_SUFFIX] = "Setting failed! The current cli-profile is in %s cli-mode, only AKSK cli-mode supports cli-domain-id configuration. "
+    dict[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR+LANG_EN_SUFFIX] = "Setting failed! The current cli-profile is in %s cli-mode, only AKSK cli-mode supports cli-domain-id configuration."
 }
 
 func updateInit() {
@@ -420,6 +418,8 @@ func configInit() {
     dict[MSG_PROFILE_FORBID_ERROR+LANG_EN_SUFFIX] = "The --cli-profile option cannot be used when cli-access-key and cli-secret-key is entered."
     dict[MSG_READ_INPUT_MESSAGE_ERROR+LANG_CN_SUFFIX] = "输入信息无法识别"
     dict[MSG_READ_INPUT_MESSAGE_ERROR+LANG_EN_SUFFIX] = "The input information cannot be identified."
+    dict[MSG_CONFIG_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析config.json文件中数据内容失败."
+    dict[MSG_CONFIG_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse data in the config.json file."
 
 }
 
@@ -432,8 +432,6 @@ func metaInit() {
     dict[MSG_META_PARAM_NOT_ARRAY_ERROR+LANG_EN_SUFFIX] = "The %s in the body is not an array."
     dict[MSG_META_CONSTRUCT_ERROR+LANG_CN_SUFFIX] = "构造元数据失败"
     dict[MSG_META_CONSTRUCT_ERROR+LANG_EN_SUFFIX] = "Failed to generate the metadata."
-    dict[MSG_CACHE_READ_FAILED_ERROR+LANG_CN_SUFFIX] = "读取缓存文件失败:%s"
-    dict[MSG_CACHE_READ_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to read the cache file: %s"
     dict[MSG_GET_HISTORY_LOG_FAILED_ERROR+LANG_CN_SUFFIX] = "获取历史记录失败, 历史记录文件不存在."
     dict[MSG_GET_HISTORY_LOG_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to read the history record because the history record file does not exist."
     dict[MSG_CACHE_LOAD_FAILED_ERROR+LANG_CN_SUFFIX] = "加载缓存数据失败:%s"

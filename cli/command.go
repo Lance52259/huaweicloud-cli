@@ -23,7 +23,7 @@ type Command struct {
     // context解析后接口调用前调用
     HandleBeforeRequest func(*Context, *meta.CLIRequest) error
     // 接口调用后调用
-    HandleAfterRequest  func(string, *http.Response, *Context) error
+    HandleAfterRequest func(string, *http.Response, *Context) error
 }
 
 func printServiceUsage(service string) {
