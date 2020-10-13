@@ -36,20 +36,20 @@ func TestGetParamByFormat(t *testing.T) {
 func TestIsDomainToken(t *testing.T) {
     paramMap := make(map[string]string)
     paramMap[scopeDomain] = "xxx"
-    result := isDomainToken(true, "domain", paramMap)
+    result := isDomainToken(config.Mode, "domain", paramMap)
     assert.False(t, result)
 
-    result = isDomainToken(false, "domain", paramMap)
+    result = isDomainToken(config.NullString, "domain", paramMap)
     assert.True(t, result)
 
-    result = isDomainToken(false, "test", paramMap)
+    result = isDomainToken(config.NullString, "test", paramMap)
     assert.False(t, result)
 
     paramMap[scopeDomain] = config.NullString
-    result = isDomainToken(false, "domain", paramMap)
+    result = isDomainToken(config.NullString, "domain", paramMap)
     assert.False(t, result)
 
-    result = isDomainToken(false, "test", paramMap)
+    result = isDomainToken(config.NullString, "test", paramMap)
     assert.False(t, result)
 }
 

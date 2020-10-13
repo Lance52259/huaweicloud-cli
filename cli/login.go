@@ -64,9 +64,8 @@ func buildExchangeTokenMap(paramMap map[string]string) {
     paramMap[config.SystemProjectId] = "auth.scope.project.id"
 }
 
-func isDomainToken(isProject bool, key string, paramMap map[string]string) bool {
-
-    return !isProject && key == config.Domain && !config.IsKeyEmpty(paramMap, scopeDomain)
+func isDomainToken(isProject, key string, paramMap map[string]string) bool {
+    return isProject == config.NullString && key == config.Domain && !config.IsKeyEmpty(paramMap, scopeDomain)
 }
 
 func replaceParam(inputSlice []string, paramSlice []string) []string {
@@ -87,7 +86,7 @@ func replaceParam(inputSlice []string, paramSlice []string) []string {
         if contains, standardParamKey := isContainReservedParam(key, userAuthParam); contains {
             // 有cli-xx时取cli-xx的值，没有的话取xx的值
             paramSlice = append(paramSlice, getParamByFormat(paramMap[standardParamKey], value))
-            if isDomainToken(projectIdTemp != config.NullString, standardParamKey, paramMap) {
+            if isDomainToken(projectIdTemp, standardParamKey, paramMap) {
                 paramSlice = append(paramSlice, getParamByFormat(paramMap[scopeDomain], value))
             }
         }
@@ -309,7 +308,7 @@ func exchangeCurrentToken(profile config.Profile, cliContext *Context) (config.P
         XAuthToken: profile.GetEncryptToken(),
     }
     // 全局服务获取token时不加projectId
-    paramCmd, projectId := isContainProject(paramCmd)
+    _, projectId := isContainProject(paramCmd)
     if len(projectId) > 0 {
         tmpProfile.ProjectId = projectId
     }

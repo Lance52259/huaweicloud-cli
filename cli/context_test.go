@@ -372,12 +372,15 @@ func TestGetRegionAndProfileValue(t *testing.T) {
     assert.True(t, regionIndex == 0)
     assert.True(t, len(regionAndProfileValue[1]) > 0)
     assert.True(t, len(regionAndProfileValue[2]) > 0)
-    paramSlice = []string{"--cli-profile=aa", "--profile=aa"}
+    paramSlice = []string{"--cli-profile=aa", "--profile=aaa"}
     regionAndProfileValue, regionIndex = getRegionAndProfileValue(paramSlice)
     assert.True(t, regionIndex == config.IndexInitValue)
+    assert.Equal(t, "aa", regionAndProfileValue[2])
+    assert.Equal(t, "aaa", regionAndProfileValue[3])
     paramSlice = []string{"--cli-region=aa"}
     regionAndProfileValue, regionIndex = getRegionAndProfileValue(paramSlice)
     assert.True(t, regionIndex == config.CliRegionMark)
+    assert.Equal(t, "aa", regionAndProfileValue[0])
 }
 
 func TestIsSpecialServiceApi(t *testing.T) {

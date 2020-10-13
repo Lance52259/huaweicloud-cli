@@ -49,12 +49,12 @@ func AutoCompletion(complete *Complete) {
                 services = meta.MetaOption
             }
         } else {
-           // 获取所有服务
+            // 获取所有服务
             serviceList, _, _, err := getAllService()
             if err != nil {
                 services = systemCommand
             } else {
-              // 追加系统命令
+                // 追加系统命令
                 services = append(serviceList, systemCommand...)
             }
 

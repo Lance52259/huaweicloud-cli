@@ -303,8 +303,8 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
     fileName := meta.GetFullFileName(service, meta.ApiListFile)
     isLocalCache := false
     fileCache := meta.NewFileCache(meta.OperationCacheType, fileName, &meta.OperationList{}, false)
-    err := fileCache.Load()
-    if err == nil && !fileCache.IsExpired() {
+    FileErr := fileCache.Load()
+    if FileErr == nil && !fileCache.IsExpired() {
         item, ok := fileCache.Data.(*meta.OperationList)
         if ok && item.ApiList != nil {
             isLocalCache = true
@@ -324,7 +324,7 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
         return remoteOperations, isLocalCache, nil
     }
 
-    if fileCache != nil && fileCache.IsExpired() {
+    if FileErr == nil && fileCache.IsExpired() {
         _ = fileCache.Write()
         isLocalCache = true
         item, ok := fileCache.Data.(*meta.OperationList)
@@ -389,8 +389,8 @@ func getAllService() ([]string, []string, bool, error) {
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
 
     fileCache := meta.NewFileCache(meta.ServiceCacheType, fileName, &meta.ServiceList{}, false)
-    err := fileCache.Load()
-    if err == nil && !fileCache.IsExpired() {
+    fileErr := fileCache.Load()
+    if fileErr == nil && !fileCache.IsExpired() {
         item, ok := fileCache.Data.(*meta.ServiceList)
         if ok && item.GlobalServer != nil && item.Items != nil {
             isLocalCache = true
@@ -404,7 +404,7 @@ func getAllService() ([]string, []string, bool, error) {
         return remoteServices, globalService, isLocalCache, nil
     }
 
-    if fileCache != nil && fileCache.IsExpired() {
+    if fileErr == nil && fileCache.IsExpired() {
         _ = fileCache.Write()
         isLocalCache = true
         item, ok := fileCache.Data.(*meta.ServiceList)
@@ -527,8 +527,8 @@ func getProductTemplate(service string, operation string, region string, isMulti
     suffix := getTemplateSuffix(region, apiVersion)
     fileName := meta.GetFullFileName(service, split[0]+suffix+".yaml")
     fileCache := meta.NewFileCache(meta.ParamCacheType, fileName, &meta.ApiDefinition{}, false)
-    err := fileCache.Load()
-    if err == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != config.NullString) {
+    fileErr := fileCache.Load()
+    if fileErr == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != config.NullString) {
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
@@ -543,7 +543,7 @@ func getProductTemplate(service string, operation string, region string, isMulti
         return remoteApiDef, nil
     }
 
-    if fileCache != nil && fileCache.IsExpired() {
+    if fileErr == nil && fileCache.IsExpired() {
         _ = fileCache.Write()
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
