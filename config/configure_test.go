@@ -284,14 +284,14 @@ func TestCheckOldAksk(t *testing.T) {
         AccessKey: "TESTACCESSKEYIDNUM01",
         SecretKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
-    err = checkOldAksk(paramMap, &profile)
+    err = checkOldAkSk(paramMap, &profile)
     assert.Nil(t, err)
 
     paramMap = map[string]string{
         AccessKey: "TESTACCESSKEYIDNUM02",
         SecretKey: "TESTsecretKEYIDNUM02TESTsecretKEYIDNUM02",
     }
-    err = checkOldAksk(paramMap, &profile)
+    err = checkOldAkSk(paramMap, &profile)
     assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_READ_INPUT_MESSAGE_ERROR, Language)), err)
 }
 
@@ -324,7 +324,7 @@ func TestCheckConfigureParam(t *testing.T) {
 }
 
 func TestGetProfile(t *testing.T) {
-    _, err := GetProfile("test")
+    _, err := GetProfile("test", ProfileField)
     assert.NotNil(t, err)
 }
 
@@ -571,28 +571,43 @@ func TestAutoCompleteOperationHelp(t *testing.T) {
 
 func TestCheckSetParam(t *testing.T) {
     params := map[string]string{}
-    err := checkSetParam(params)
+    standardParamMap := make(map[string]string, 10)
+    err := checkSetParam(params, standardParamMap)
     assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR, Language)), err)
     params[Mode] = "test"
-    err = checkSetParam(params)
-    assert.Equal(t, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, params[Mode])), err)
+    err = checkSetParam(params, standardParamMap)
+    assert.Equal(t, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, Mode, params[Mode])), err)
     params[Mode] = "AKSK"
     params[AccessKey] = "TESTACCESSKEYIDXXX01"
-    err = checkSetParam(params)
+    err = checkSetParam(params, standardParamMap)
     assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_MUST_ERROR, Language)), err)
     params[SecretKey] = "Test"
-    err = checkSetParam(params)
+    err = checkSetParam(params, standardParamMap)
     assert.Equal(t, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, SecretKey, "Test", SupportUrl)), err)
     params[SecretKey] = "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
-    err = checkSetParam(params)
+    err = checkSetParam(params, standardParamMap)
     assert.Nil(t, err)
     params[Mode] = "token"
-    err = checkSetParam(params)
+    err = checkSetParam(params, standardParamMap)
     assert.Nil(t, err)
     params[XAuthToken] = "tokenXXX"
-    err = checkSetParam(params)
+    err = checkSetParam(params, standardParamMap)
     assert.Nil(t, err)
     params[lang] = "test"
-    err = checkSetParam(params)
+    err = checkSetParam(params, standardParamMap)
     assert.Equal(t, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR, Language, params[lang])), err)
+}
+
+func TestGetOutPutParamsFromMap(t *testing.T) {
+    paramMap := map[string]string{
+        "output-cols":     "aa",
+        "cli-output-rows": "bb",
+        "output-rows":     "bbb",
+        "output-num":      "false",
+        "aa":              "false",
+    }
+    targetValue := getOutPutParamsFromMap(paramMap)
+    assert.Equal(t, "bb", targetValue[0])
+    assert.Equal(t, "aa", targetValue[1])
+    assert.Equal(t, "false", targetValue[2])
 }

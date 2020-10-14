@@ -403,13 +403,12 @@ func initObsOperation(command *Command) {
     }
 }
 
-func constructCommand(commandStr []string) (command Command, err error) {
+func constructCommand(commandStr []string) (command Command, region string, regionIndex int, err error) {
+    regionIndex = config.IndexInitValue
     command.service = commandStr[1]
     command.operation = commandStr[2]
 
-    if util.IsHelp(commandStr) {
-        command.isHelp = true
-    }
+    command.isHelp = util.IsHelp(commandStr)
 
     if IsSystemCommand(command.service) {
         command.commandType = system
@@ -417,10 +416,9 @@ func constructCommand(commandStr []string) (command Command, err error) {
         command.commandType = service
     }
 
-    region := getRegionForYaml(commandStr, command.service)
+    region, regionIndex = getRegionForYaml(commandStr, command.service, command.operation, command.isHelp)
 
-    err = checkRegion(command, region)
-    if err != nil {
+    if err = checkRegion(command, region, regionIndex); err != nil {
         return
     }
 
@@ -450,7 +448,9 @@ func constructCommand(commandStr []string) (command Command, err error) {
     return
 }
 
-func checkRegion(command Command, region string) error {
+// 校验获取的region是否当前接口可用
+func checkRegion(command Command, region string, regionIndex int) error {
+
     if region == config.NullString {
         if !command.isHelp {
             return fmt.Errorf(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP, config.Language))
@@ -479,57 +479,80 @@ func checkRegion(command Command, region string) error {
         for _, tempRegion := range regionList.RegionList {
             regionStr = regionStr + "\n" + tempRegion
         }
+        if regionIndex == config.CliRegionMark {
+            // 如果有cli-region标识，提示cli-region参数不正确
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_CLI_REGION_FAILED, config.Language, region, regionStr))
+        }
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Language, region, regionStr))
     }
     return nil
 }
 
-func getRegionForYaml(commandStr []string, service string) string {
-    var region string
-    var profileName string
+// 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
+func getRegionForYaml(commandStr []string, service, operation string, isAutoComplete bool) (region string, regionIndex int) {
+    regionIndex = config.IndexInitValue
     if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && (isNormalGlobalService(service) || isSpecialGlobalService(service)) {
         region = meta.GlobalRegion
     }
-    for _, v := range commandStr {
-        strArr := strings.Split(v, equalSign)
-        if len(strArr) > 1 {
-            if strings.EqualFold(paramRegion, strArr[0]) {
-                region = strArr[1]
-                break
-            } else if strings.EqualFold(paramProfile, strArr[0]) {
-                profileName = strArr[1]
+    regionAndProfileValue, regionIndex := getRegionAndProfileValue(commandStr)
+    // regionAndProfileValue索引位与对应的值: 0.cli-region的值;1.region的值;2.cli-profile的值;3.profile的值
+    if regionAndProfileValue[0] != config.NullString {
+        region = regionAndProfileValue[0]
+        return
+    }
+    if regionAndProfileValue[1] != config.NullString {
+        if !isAutoComplete {
+            if isSpecialServerApi, isCustomizeBodyApi := isSpecialServiceApi(service, operation); isSpecialServerApi {
+                systemParam, interfaceParam, _, err := isInCustomizeBody(config.Region, regionAndProfileValue[1], isCustomizeBodyApi)
+                if err != nil {
+                    util.Errorln(err)
+                    return
+                }
+                if systemParam {
+                    // 作为系统命令时，移除当前命令行中的region
+                    return regionAndProfileValue[1], regionIndex
+                }
+                if interfaceParam {
+                    // 作为接口参数时，需要从profile里获取region信息
+                    region = getRegionValueFromCmdProfile(regionAndProfileValue[2], regionAndProfileValue[3])
+                    return
+                }
             }
         }
+        region = regionAndProfileValue[1]
+        return
     }
+    region = getRegionValueFromCmdProfile(regionAndProfileValue[2], regionAndProfileValue[3])
+    return
+}
 
-    if region == config.NullString {
-        c, err := config.GetConfiguration()
-        if err != nil {
-            util.CLIDebug(fmt.Sprintf("cli.getRegionForYaml getConfiguration failed:%v", err))
-            return region
-        }
-        if profileName == config.NullString {
-            profileName = c.CurrentProfile
-        }
-        for _, profile := range c.Profiles {
-            if profile.ProfileName == profileName {
-                region = profile.Region
-                break
-            }
+// 从入参的profile和cli-profile参数中获取region信息
+func getRegionValueFromCmdProfile(cliProfileValue, nonCliProfileValue string) (region string) {
+    var profileName string
+    c, err := config.GetConfiguration()
+    if err != nil {
+        util.CLIDebug(fmt.Sprintf("cli.getRegionForYaml getConfiguration failed:%v", err))
+        return
+    }
+    profileName = c.CurrentProfile
+    if cliProfileValue != config.NullString {
+        profileName = cliProfileValue
+    } else if cliProfileValue == config.NullString && nonCliProfileValue != config.NullString {
+        profileName = nonCliProfileValue
+    }
+    for _, profile := range c.Profiles {
+        if profile.ProfileName == profileName {
+            return profile.Region
         }
     }
-    return region
+    return
 }
 
 func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefinition) {
-    flag := true
-    for _, v := range cliContext.inputParams {
-        if strings.HasPrefix(strings.ToLower(v), paramOutputCols) || strings.HasPrefix(strings.ToLower(v), paramOutputRows) {
-            flag = false
-            break
-        }
-    }
-    if flag {
+
+    tableParam := getOutPutParamsFromSlice(cliContext.options)
+    // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值;
+    if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
         return
     }
     columns := make([]util.Column, 1)
@@ -541,29 +564,24 @@ func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefini
     columns[0] = numColum
     var tablePath string
     var numFlag bool
-    for _, val := range cliContext.inputParams {
-        if strings.HasPrefix(strings.ToLower(val), paramOutputCols) {
-            str := val[strings.Index(val, equalSign)+1:]
-            varStr := strings.Split(str, config.Comma)
-            for _, v := range varStr {
-                v = strings.Trim(v, config.OneSpaceStr)
-                if len(v) > 0 {
-                    column := util.Column{
-                        Name:  v,
-                        Align: util.AlignCentre,
-                    }
-                    columns = append(columns, column)
+    if len(tableParam[1]) > 0 {
+        varStr := strings.Split(tableParam[1], config.Comma)
+        for _, v := range varStr {
+            v = strings.Trim(v, config.OneSpaceStr)
+            if len(v) > 0 {
+                column := util.Column{
+                    Name:  v,
+                    Align: util.AlignCentre,
                 }
+                columns = append(columns, column)
             }
-            continue
         }
-        if strings.HasPrefix(strings.ToLower(val), paramOutputRows) {
-            tablePath = val[strings.Index(val, equalSign)+1:]
-            tablePath = strings.ReplaceAll(tablePath, config.OneSpaceStr, config.NullString)
-        }
-        if strings.EqualFold(val, "--cli-output-num=false") {
-            numFlag = true
-        }
+    }
+    if len(tableParam[0]) > 0 {
+        tablePath = strings.ReplaceAll(tableParam[0], config.OneSpaceStr, config.NullString)
+    }
+    if strings.EqualFold(tableParam[2], config.FalseStr) {
+        numFlag = true
     }
     if numFlag {
         columns = columns[1:]
@@ -600,14 +618,14 @@ func operatorMeta(metaCommand []string) {
     _ = util.RecordCommand(metaCommand, config.NullString)
 }
 
-func parseInputParamToMap(commandStr []string) (paramMap map[string]string, err error) {
-    var paramSlice []string
-
-    if len(commandStr) <= 3 {
-        return nil, nil
+func parseInputParamToMap(commandStr []string, isSystemCommand bool) (paramMap map[string]string) {
+    paramSlice := commandStr[:]
+    if isSystemCommand {
+        if len(commandStr) <= 3 {
+            return nil
+        }
+        paramSlice = commandStr[3:]
     }
-
-    paramSlice = commandStr[3:]
 
     paramMap = make(map[string]string)
     for index := 0; index < len(paramSlice); index++ {
@@ -617,15 +635,11 @@ func parseInputParamToMap(commandStr []string) (paramMap map[string]string, err 
         }
     }
 
-    return paramMap, nil
+    return paramMap
 }
 
 func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, error) {
-    paramMap, err := parseInputParamToMap(cmdStr)
-    if err != nil {
-        return nil, err
-    }
-
+    paramMap := parseInputParamToMap(cmdStr, true)
     return paramMap, config.CheckConfigureParam(paramMap, operation)
 }
 
@@ -718,7 +732,7 @@ func getRequiredParams(command *Command) ([]meta.InnerParam, error) {
 
 // 判断当前参数是否是白名单参数
 func isInParamWhitelist(param string) bool {
-    whiteList := []string{userProjectId, config.UserXAuthToken, authorization, date, contentTypeKey}
+    whiteList := []string{userProjectId, config.XAuthToken, authorization, date, contentTypeKey}
 
     return util.IsContainParam(param, whiteList)
 }
@@ -727,7 +741,7 @@ func isJsonInput(inputParams []string) bool {
     for jj := 0; jj < len(inputParams); jj++ {
         inputParam := inputParams[jj]
         paramKey, _ := getParamDetail(inputParam)
-        if strings.EqualFold(paramKey, config.JsonInput) {
+        if paramKey == config.JsonInput || paramKey == config.JsonInputWithCli {
             return true
         }
     }
@@ -968,12 +982,9 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 // param为注入参数
 // paramsLib 内存param集合
 // optionLib 内部option集合
-func transformParam(paramKey, paramValue string) (objParam string, paramPosition ParamPosition, err error) {
+func transformParam(paramKey, paramValue string, isReservedParam, isInterfaceParam bool) (objParam string, paramPosition ParamPosition, asOptionParam bool, err error) {
     // get alias template name
     aliasParamKey := replaceDigits(paramKey)
-
-    // get options
-    param := append(OptionsLib, userProjectId)
 
     // get param
     for index := 0; index < len(ParamsLib); index++ {
@@ -981,89 +992,101 @@ func transformParam(paramKey, paramValue string) (objParam string, paramPosition
         innerParam := ParamsLib[index]
         requireAlias := innerParam.Alias
 
-        if strings.Contains(requireAlias, config.ParamObject) && util.IsParameterMatchAlias(aliasParamKey, requireAlias) {
-            if ok, _ := isReservedParam(aliasParamKey); ok {
-                if isInBody(aliasParamKey) {
-                    // 可能出错，建议jsoninput
-                    err = fmt.Errorf(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, aliasParamKey))
+        if paramMach, containsParamObject := checkIsParamObject(requireAlias, aliasParamKey); paramMach {
+            // 当前参数与无cli前缀的CLI系统参数重名，且无法确定为接口参数时，询问用户参数位置归属
+            if checkNeedAskUser(requireAlias, isReservedParam && !isInterfaceParam, containsParamObject) {
+                var systemParam bool
+                systemParam, _, asOptionParam, err = isInCustomizeBody(paramKey, paramValue, containsParamObject)
+                if err != nil {
                     return
-                } else {
-                    continue
+                }
+                if systemParam {
+                    return config.ParamPrefix + paramKey + equalSign + paramValue, option, false, nil
                 }
             }
             if !checkNotBodyParam(paramValue, innerParam) {
                 err = fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
                 return
             }
-            objParam = config.ParamPrefix + paramKey + equalSign + paramValue
-            return objParam, ParamPosition(innerParam.Position), nil
-        } else if (!strings.Contains(requireAlias, config.ParamObject)) && aliasParamKey == requireAlias {
-            if !checkNotBodyParam(paramValue, innerParam) {
-                err = fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
-                return
+            if !containsParamObject {
+                tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
+                tmpParamKey, err = transArrayQueryParam(tmpParamKey, paramValue, &innerParam)
+                if err != nil {
+                    return
+                }
+                objParam = config.ParamPrefix + tmpParamKey + equalSign + paramValue
+            } else {
+                objParam = config.ParamPrefix + paramKey + equalSign + paramValue
             }
-            tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
-            tmpParamKey, err = transArrayQueryParam(tmpParamKey, paramValue, &innerParam)
-            if err != nil {
-                return
-            }
-            objParam = config.ParamPrefix + tmpParamKey + equalSign + paramValue
-            return objParam, ParamPosition(innerParam.Position), nil
+            return objParam, ParamPosition(innerParam.Position), asOptionParam, nil
         }
 
     }
-
-    for index := 0; index < len(param); index++ {
-        if strings.EqualFold(paramKey, param[index]) {
-            objParam = config.ParamPrefix + paramKey + equalSign + paramValue
-            return objParam, option, nil
-        }
+    if isInterfaceParam {
+        // 接口参数中不存在当前系统参数的同名参数，且入参中有cli-xx和xx时，忽略当前参数
+        return objParam, option, false, nil
+    }
+    if isReservedParam || paramKey == userProjectId {
+        objParam = config.ParamPrefix + paramKey + equalSign + paramValue
+        return objParam, option, false, nil
     }
     err = fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
     return
 }
 
-func isInBody(aliasParamKey string) bool {
-    if !config.IsMutual {
-        var inputStr string
-        util.Warnln(util.GetMessageWithOneParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, config.Language, aliasParamKey))
-        _, err := fmt.Scanln(&inputStr)
-        if err == nil && strings.EqualFold(inputStr, config.Yes) {
-            return true
-        }
-        return false
+// 交互，让用户判断当前参数是系统参数/接口参数/同时为系统参数&接口参数
+func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemParam, interfaceParam, both bool, err error) {
+    var inputStr string
+    if isCustomize {
+        util.Warnln(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP, config.Language, paramKey, config.ParamPrefix+paramKey+equalSign+paramValue))
     } else {
-        config.IsMutual = false
-        return true
+        util.Warnln(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, config.Language, paramKey, config.ParamPrefix+paramKey+equalSign+paramValue))
     }
+    _, err = fmt.Scanln(&inputStr)
+    if err == nil {
+        if strings.EqualFold(inputStr, config.ATip) {
+            util.Warnln(util.GetMessageWithTwoParam(util.MSG_AVOID_INTERACTION_CHANGE_PARAM_TIP, config.Language, config.ParamPrefix+config.ReservedParamLib[paramKey]+equalSign+paramValue, config.ParamPrefix+paramKey+equalSign+paramValue))
+            return true, false, false, nil
+        }
+        if strings.EqualFold(inputStr, config.BTip) {
+            util.Warnln(util.GetMessage(util.MSG_JSONINPUT_INVOKE_TIP, config.Language))
+            return false, true, false, nil
+        }
+        if strings.EqualFold(inputStr, config.CTip) {
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_AVOID_INTERACTION_ADD_PARAM_TIP, config.Language, config.ParamPrefix+config.ReservedParamLib[paramKey]+equalSign+paramValue))
+            return false, false, true, nil
+        }
+        return false, false, false, fmt.Errorf(util.GetMessage(util.MSG_INVALID_PARAMETER, config.Language))
+    }
+    return false, false, false, err
 }
 
 func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
 
-    InputFilePath := getItemValueByName(paramSlice, config.JsonInput)
-    if len(InputFilePath) == 0 {
+    inputFilePath, inputFileKey := getReservedItemValueByName(paramSlice, config.JsonInput)
+    if len(inputFilePath) == 0 {
         return nil, nil
     }
 
-    err := util.CheckUpdateFileSize(InputFilePath, config.JsonInput)
+    err := util.CheckUpdateFileSize(inputFilePath, inputFileKey)
     if err != nil {
         return nil, err
     }
-    jsonInputMap, err := util.ReadJsonFile(InputFilePath)
+    jsonInputMap, err := util.ReadJsonFile(inputFilePath, inputFileKey)
     if err != nil {
         return nil, err
     }
     if !checkJsonInputParam(jsonInputMap) {
-        return nil, fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, config.Language))
+        return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, config.Language, inputFileKey))
     }
     return jsonInputMap, nil
 }
 
 func getCurrentProfile(options []string) (config.Profile, error) {
 
-    profileName := getItemValueByName(options, config.ProfileField)
+    profileName, paramKey := getReservedItemValueByName(options, config.ProfileField)
     if len(profileName) > 0 {
-        profile, err := config.GetProfile(profileName)
+        profile, err := config.GetProfile(profileName, paramKey)
         if err != nil {
             return profile, err
         }
@@ -1307,7 +1330,7 @@ func getCredential(request *http.Request, authMode meta.AuthMode) (err error) {
             return fmt.Errorf(util.GetMessage(util.MSG_INVALID_TOKEN_ERROR, config.Language))
         }
 
-        request.Header.Add(config.UserXAuthToken, token)
+        request.Header.Add(config.XAuthToken, token)
     case meta.ObAkSk:
         err = util.GetCredentialOBSAKSK(request, currentProfile.GetEncryptAccessKeyId(), currentProfile.GetEncryptSecretAccessKey(), currentProfile.GetEncryptSecurityToken())
     case meta.AkSk:
@@ -1591,6 +1614,13 @@ func hasDuplicateParam(inputParams []string) error {
         paramKeyCur, _ := getParamDetail(inputParams[index])
         paramKeyPost, _ := getParamDetail(inputParams[index+1])
         if paramKeyCur == paramKeyPost {
+            cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKeyCur)
+            if cliReservedParam {
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, config.Language, paramKeyCur))
+            }
+            if nonCliReservedParam {
+                return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur, paramKeyCur, paramKeyCur))
+            }
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur))
         }
     }
@@ -1598,10 +1628,11 @@ func hasDuplicateParam(inputParams []string) error {
     return nil
 }
 
+// 当传入AKSK进行授权时，构建mode为AKSK的profile
 func createAndSetAnonymousProfile(cliContext *Context) error {
-    inputProfile := getItemValueByName(cliContext.options, config.ProfileField)
+    inputProfile, profileKey := getReservedItemValueByName(cliContext.options, config.ProfileField)
     if len(inputProfile) > 0 {
-        return fmt.Errorf(util.GetMessage(util.MSG_PROFILE_FORBID_ERROR, config.Language))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PROFILE_FORBID_ERROR, config.Language, profileKey))
     }
 
     anonymousProfile := config.Profile{
@@ -1610,6 +1641,12 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
     anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
 
     ak, sk, domainId := cliContext.getAnonymousAKSK()
+    if ak == config.NullString {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.Language, config.AccessKey))
+    }
+    if sk == config.NullString {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.Language, config.SecretKey))
+    }
     if config.IsGlobalService && len(domainId) == 0 {
         return fmt.Errorf(util.GetMessage(util.MSG_DOMAINId_REQUIRED_MISSING_ERROR, config.Language))
     }
@@ -1625,15 +1662,16 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
     return nil
 }
 
+// 当传入username,password,domain进行授权时，构建mode为token的profile
 func createAndSetUserProfile(cliContext *Context) error {
-    paramCheck := cliContext.useAnonymousParamCheck(UserAuthentication)
+    paramCheck := cliContext.useAnonymousParamCheck()
     if len(paramCheck) != 0 {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_USERNAME_REQUIRED_MISSING_ERROR, config.Language, paramCheck[0]))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_USERNAME_REQUIRED_MISSING_ERROR, config.Language, strings.Join(paramCheck, config.Comma)))
     }
 
-    inputProfile := getItemValueByName(cliContext.options, config.ProfileField)
+    inputProfile, profileKey := getReservedItemValueByName(cliContext.options, config.ProfileField)
     if len(inputProfile) > 0 {
-        return fmt.Errorf(util.GetMessage(util.MSG_PROFILE_FORBID_ERROR, config.Language))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PROFILE_FORBID_WHEN_USERNAME_ERROR, config.Language, profileKey))
     }
 
     anonymousProfile := config.Profile{
@@ -1644,7 +1682,7 @@ func createAndSetUserProfile(cliContext *Context) error {
     // ParamsLib为全局变量，在getIamToken时会被修改。然后执行getLamToken操作后，需要恢复ParamsLib。
     // 所以在做getIamToken之前，使用临时变量apiParamsLib保存paramsLib的值
     apiParamsLib := ParamsLib
-    token, err := getIamToken(cliContext.inputParams)
+    token, err := getIamToken(cliContext.authParams, cliContext.region)
     if err != nil {
         return err
     }
@@ -1683,7 +1721,7 @@ func processServiceCommand(serviceCmd []string) {
         return
     }
 
-    command, err := constructCommand(serviceCmd)
+    command, regionValue, regionIndex, err := constructCommand(serviceCmd)
 
     if err != nil {
         util.Errorln(err)
@@ -1695,7 +1733,10 @@ func processServiceCommand(serviceCmd []string) {
         command.help(serviceCmd)
         return
     }
-
+    // 如果是特殊服务且只存在region参数，且region被用户确认为系统参数，在此时删除region，避免后续处理时混淆
+    if regionIndex >= 0 {
+        serviceCmd = append(serviceCmd[:regionIndex], serviceCmd[regionIndex+1:]...)
+    }
     inputParams := getCommandParams(serviceCmd)
 
     // 校验必填参数
@@ -1705,7 +1746,7 @@ func processServiceCommand(serviceCmd []string) {
         return
     }
 
-    cliContext, err := NewCLIContext(&command, inputParams)
+    cliContext, err := NewCLIContext(&command, inputParams, regionValue)
     if err != nil {
         util.Errorln(err)
         command.help(serviceCmd)
@@ -1717,7 +1758,7 @@ func processServiceCommand(serviceCmd []string) {
     // 构建上报用户信息
     debugTemp := util.DebugMode
     util.DebugMode = false
-    reportInfo := ConstructReportInfo(command.operation, serviceCmd)
+    reportInfo := ConstructReportInfo(command.operation, regionValue, serviceCmd)
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
     util.DebugMode = debugTemp
     command.execute(cliContext)

@@ -78,7 +78,7 @@ func TestRemoveQuote(t *testing.T) {
     }
 
     paramArgs := []string{
-        "--cli-region=\"cn-north-7\"",
+        "--region=\"cn-north-7\"",
         "--test=\"cn-north-7\"",
     }
 
@@ -89,7 +89,7 @@ func TestRemoveQuote(t *testing.T) {
         "UpdateDomainLoginPolicy",
     }
     expectParamArgs := []string{
-        "--cli-region=cn-north-7",
+        "--region=cn-north-7",
         "--test=\"cn-north-7\"",
     }
 
@@ -103,14 +103,14 @@ func TestRemoveQuote(t *testing.T) {
     }
 
     paramArgs = []string{
-        "--cli-region='cn-north-7'",
+        "--region='cn-north-7'",
         "--test='cn-north-7'",
     }
 
     args, paramArgs = removeQuote(args, paramArgs)
 
     expectParamArgs = []string{
-        "--cli-region=cn-north-7",
+        "--region=cn-north-7",
         "--test='cn-north-7'",
     }
 
@@ -127,7 +127,7 @@ func TestGetServiceParam(t *testing.T) {
         "--help",
     }
     param := []string{
-        "--cli-region=br-iaas-odin1",
+        "--region=br-iaas-odin1",
     }
     _, err := getServiceParam(args, param)
     assert.Nil(t, err)

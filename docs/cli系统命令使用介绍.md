@@ -18,7 +18,7 @@
 例如：
 
     示例1.1：
-    $ hcloud vpc ListVpcs --cli-access-key=****** --cli-secret-key=****** --cli-region=cn-north-1 --cli-project-id=06057682********4588f135
+    $ hcloud vpc ListVpcs --access-key=****** --secret-key=****** --region=cn-north-1 --project-id=06057682********4588f135
     {
         "vpcs": [
             {
@@ -62,14 +62,14 @@
 AK/SK方式 用户可以直接输入 ak/sk 进行openAPI的远程调用：
 
     示例1.2：
-    $ hcloud dcs ListAvailableZones --cli-region=cn-north-1 --cli-access-key=****** --cli-secret-key=******
+    $ hcloud dcs ListAvailableZones --region=cn-north-1 --access-key=****** --secret-key=******
 
 用户名密码方式 用户可以直接输入 IAM 用户名、密码、域账号、项目id：
 
     示例1.3：
-    $ hcloud dcs ListAvailableZones --cli-region=cn-north-1 --cli-username=****** --cli-password=****** --cli-domain=****** --cli-project-id=06057682********4588f135
+    $ hcloud dcs ListAvailableZones --region=cn-north-1 --username=****** --password=****** --domain=****** --project-id=06057682********4588f135
 
-注： 其中项目id是非必选的，如果调用的openAPI可以不指定项目id，则用户可以省略 --cli-project-id 参数。
+注： 其中项目id是非必选的，如果调用的openAPI可以不指定项目id，则用户可以省略 --project-id 参数。
 
 ### 命令自动补全功能
 
@@ -153,7 +153,7 @@ AK/SK方式 用户可以直接输入 ak/sk 进行openAPI的远程调用：
 华为云大部分操作都需要指定项目id，用户可以登录华为云[获取项目id](https://support.huaweicloud.com/cph_faq/cph_faq_0004.html)。
 
     示例2.2.1：
-    $ hcloud configure set --cli-profile=aoding --cli-project-id=06057682********4588f135
+    $ hcloud configure set --profile=aoding --project-id=06057682********4588f135
     
 *   修改配置项认证模式：
 
@@ -161,14 +161,14 @@ AK/SK方式 用户可以直接输入 ak/sk 进行openAPI的远程调用：
 
 
     示例2.2.2：
-    $ hcloud configure set --cli-profile=aoding --cli-mode=token --cli-region=br-iaas-odin1 --cli-project-id=06057682********4588f135 --cli-x-auth-token=******
+    $ hcloud configure set --profile=aoding --mode=token --region=br-iaas-odin1 --project-id=06057682********4588f135 --X-Auth-Token=******
 
     
 *   修改配置项region：
 
 
     示例2.2.3：
-    $ hcloud configure set --cli-profile=aoding --cli-region=cn-north-1
+    $ hcloud configure set --profile=aoding --region=cn-north-1
     
     
 *   修改AKSK：
@@ -177,12 +177,12 @@ AK/SK方式 用户可以直接输入 ak/sk 进行openAPI的远程调用：
 
 
     示例2.2.5：
-    $ hcloud configure set --cli-profile=aoding --cli-access-key=****** --cli-secret-key=******
+    $ hcloud configure set --profile=aoding --access-key=****** --secret-key=******
     
 注: 配置项可以一次修改多个，例如同时修改 project 和 region，命令如下： 
 
     示例2.2.6：
-    $ hcloud configure set --cli-profile=aoding --cli-project-id=06057682********4588f135 --cli-region=cn-north-1
+    $ hcloud configure set --profile=aoding --project-id=06057682********4588f135 --region=cn-north-1
 
 ### <span id = "配置项列表查询">配置项列表查询</span>
 
@@ -222,10 +222,10 @@ AK/SK方式 用户可以直接输入 ak/sk 进行openAPI的远程调用：
              }
          ]
      }
-table 格式需要指定 --cli-output-rows 参数：
+table 格式需要指定 --output-rows 参数：
     
     示例2.3.2：
-    $ hcloud configure list  --cli-output-rows=profiles
+    $ hcloud configure list  --output-rows=profiles
     +---+----------+----------+--------+-------+----+----------+----------+------+----------+----------+---------+
     |NO.|SecurityTo|ProjectId |DomainId| Name  |Mode|AccessKeyI|  Region  |Output|SecretAcce|XAuthToken|ExpiresAt|
     |   |   ken    |          |        |       |    |    d     |          |      |  ssKey   |          |         |
@@ -244,7 +244,7 @@ table 格式需要指定 --cli-output-rows 参数：
 查看单个配置文件，通过 --profile 选项指定想查看的配置项名称，支持 table 格式和 json 格式输出，默认为 json 格式：
  
     示例2.4.1：
-    $ hcloud configure show --cli-profile=aoding
+    $ hcloud configure show --profile=aoding
        {
           "name": "aoding",
           "mode": "AKSK",
@@ -259,10 +259,10 @@ table 格式需要指定 --cli-output-rows 参数：
           "output": "json"
         }
         
- table 格式 需要指定 --cli-output-rows和--cli-output-cols参数：  
+ table 格式 需要指定 --output-rows和--output-cols参数：  
   
       示例2.4.2：
-      $ hcloud configure list --cli-output-rows=profiles[0] --cli-output-cols=name,mode,projectId
+      $ hcloud configure list --output-rows=profiles[0] --output-cols=name,mode,projectId
         +---+----+----+--------------------------+
         |NO.|Name|Mode|        ProjectId         |
         +---+----+----+--------------------------+
@@ -272,7 +272,7 @@ table 格式需要指定 --cli-output-rows 参数：
 ### <span id = "配置项删除">配置项删除</span>
 
     示例2.5：
-    $ hcloud configure delete --cli-profile=test
+    $ hcloud configure delete --profile=test
 
  ## <span id = "工具版本查询">工具版本查询</span>
  
@@ -309,11 +309,11 @@ table 格式需要指定 --cli-output-rows 参数：
 
     示例6.1：
     $ hcloud  history
-    2020-01-02 14:28:15.720    hcloud ecs ListServersDetails --page=1 --cli-profile=aoding  success
-    2020-01-02 14:47:37.019    hcloud ecs ListServersDetails --page=1 --cli-profile=aoding  success
-    2020-01-02 15:18:30.812    hcloud ecs ListServersDetails --page=1 --cli-profile=aoding  success
-    2020-01-02 15:30:55.770    hcloud ecs ListServersDetails --page=1 --cli-profile=aoding  failed
-    2020-01-02 15:36:58.783    hcloud ecs ListServersDetails --page=1 --cli-profile=aoding  success
+    2020-01-02 14:28:15.720    hcloud ecs ListServersDetails --page=1 --profile=aoding  success
+    2020-01-02 14:47:37.019    hcloud ecs ListServersDetails --page=1 --profile=aoding  success
+    2020-01-02 15:18:30.812    hcloud ecs ListServersDetails --page=1 --profile=aoding  success
+    2020-01-02 15:30:55.770    hcloud ecs ListServersDetails --page=1 --profile=aoding  failed
+    2020-01-02 15:36:58.783    hcloud ecs ListServersDetails --page=1 --profile=aoding  success
 
  华为云命令行工具会记录已经执行的服务命令信息，包括时间、具体命令、执行结果等三个基本信息。
  
@@ -350,14 +350,14 @@ table 格式需要指定 --cli-output-rows 参数：
 华为云命令行除了可以从配置文件读取region信息外，还可以显示指定操作的region 信息，如：
 
     示例8.1：
-    $ hcloud dcs ListAvailableZones --cli-region==ap-southeast-1
+    $ hcloud dcs ListAvailableZones --region==ap-southeast-1
 
 *   --project 选项
 
 华为云命令行除了可以从配置文件读取project信息外，还可以显示地指定操作的project信息，如：
 
     示例8.2：
-    $ hcloud ecs ShowServer --server_id=0439ce2d-2974********e3a33ca9a5f7  --cli-project-id=06057682********4588f135
+    $ hcloud ecs ShowServer --server_id=0439ce2d-2974********e3a33ca9a5f7  --project-id=06057682********4588f135
 
 *   --output 选项
 
@@ -366,7 +366,7 @@ table 格式需要指定 --cli-output-rows 参数：
 json 格式输出：
 
     示例8.3：
-    $ hcloud OBS GetAllMyBucket --cli-region="cn-north-1"
+    $ hcloud OBS GetAllMyBucket --region="cn-north-1"
     {
         "ListAllMyBucketsResult": {
             "-xmlns": "http://obs.myhwclouds.com/doc/2015-06-30/",
@@ -396,10 +396,10 @@ json 格式输出：
     }
 自定义 table 格式输出：
     
-    注：cli-output-rows指定表格行在json结果中的数据来源 ，cli-output-cols指定表格的列名，需要与json数据中的字段相对应。
+    注：output-rows指定表格行在json结果中的数据来源 ，output-cols指定表格的列名，需要与json数据中的字段相对应。
     
-    示例8.4.1：打印数组：cli-output-rows指定到数组层级，cli-output-cols指定自定义展示的列（不指定时展示全部列）
-     $ hcloud OBS GetAllMyBucket --cli-region=cn-north-1 --cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket
+    示例8.4.1：打印数组：output-rows指定到数组层级，output-cols指定自定义展示的列（不指定时展示全部列）
+     $ hcloud OBS GetAllMyBucket --region=cn-north-1 --output-rows=ListAllMyBucketsResult.Buckets.Bucket
        +---+-----+------------------------+----------+
        |NO.|Name |      CreationDate      | Location |
        +---+-----+------------------------+----------+
@@ -410,8 +410,8 @@ json 格式输出：
        | 3 |amber|2020-06-08T09:57:05.390Z|cn-north-1|
        +---+-----+------------------------+----------+
 
-    示例8.4.2：打印数组：cli-output-rows指定到数组的某几个元素，cli-output-cols指定自定义展示的列
-     $ hcloud OBS GetAllMyBucket --cli-region=cn-north-1 --cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0],[2] --cli-output-cols=CreationDate,Name
+    示例8.4.2：打印数组：output-rows指定到数组的某几个元素，output-cols指定自定义展示的列
+     $ hcloud OBS GetAllMyBucket --region=cn-north-1 --output-rows=ListAllMyBucketsResult.Buckets.Bucket[0],[2] --output-cols=CreationDate,Name
         +---+------------------------+-----+
         |NO.|      CreationDate      |Name |
         +---+------------------------+-----+
@@ -420,16 +420,16 @@ json 格式输出：
         | 2 |2020-06-08T09:57:05.390Z|amber|
         +---+------------------------+-----+
         
-     示例8.4.3：打印 Map：cli-output-rows指定到 Map 层级，必须用cli-output-cols指定自定义展示的列
-      $ hcloud OBS GetAllMyBucket --cli-region=cn-north-1 --cli-output-rows=ListAllMyBucketsResult --cli-output-cols=-xmlns,Owner.ID
+     示例8.4.3：打印 Map：output-rows指定到 Map 层级，必须用output-cols指定自定义展示的列
+      $ hcloud OBS GetAllMyBucket --region=cn-north-1 --output-rows=ListAllMyBucketsResult --output-cols=-xmlns,Owner.ID
         +---+-----------------------------------------+--------------------------------+
         |NO.|                 -Xmlns                  |            Owner.ID            |
         +---+-----------------------------------------+--------------------------------+
         | 1 |http://obs.myhwclouds.com/doc/2015-06-30/|088bdbf***********53c01a8cc3d640|
         +---+-----------------------------------------+--------------------------------+
         
-      示例8.4.4：取消行号打印 ：指定--cli-output-num=false
-       $ hcloud OBS GetAllMyBucket --cli-region=cn-north-1 --cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket --cli-output-num=false
+      示例8.4.4：取消行号打印 ：指定--output-num=false
+       $ hcloud OBS GetAllMyBucket --region=cn-north-1 --output-rows=ListAllMyBucketsResult.Buckets.Bucket --output-num=false
         +----------+-----+------------------------+
         | Location |Name |      CreationDate      |
         +----------+-----+------------------------+
@@ -446,7 +446,7 @@ json 格式输出：
 
     
     示例8.5：
-    $ hcloud dcs ListAvailableZones --cli-mode=token
+    $ hcloud dcs ListAvailableZones --mode=token
 
 
 *   --profile 选项
@@ -454,7 +454,7 @@ json 格式输出：
 华为云命令行支持多配置项，用户可将常用的信息保存到配置项中，不用每次运行命令都显示一个一个的指定。如下：
 
     示例8.6：
-    $ hcloud ecs ListFlavors --cli-profile=aoding
+    $ hcloud ecs ListFlavors --profile=aoding
     
 *   --debug 选项
 
@@ -477,7 +477,7 @@ json 格式输出：
 
 
     示例8.8：
-    $ hcloud cci createService --cli-jsonInput=D:\\HCLI\\workspace\\work\\HWCLI\\createService.json --cli-profile=cci
+    $ hcloud cci createService --jsonInput=D:\\HCLI\\workspace\\work\\HWCLI\\createService.json --profile=cci
     {
         "kind": "Service",
         "apiVersion": "v1",
@@ -571,7 +571,7 @@ json文本的参数输入格式如下，根据参数在请求中的位置形成j
 
 
     示例9.1： 
-    $ hcloud dcs ListAvailableZones --cli-region=cn-north-1 --cli-access-key=******  --cli-secret-key=******
+    $ hcloud dcs ListAvailableZones --region=cn-north-1 --access-key=******  --secret-key=******
 
 
 * 用户名密码方式
@@ -579,7 +579,7 @@ json文本的参数输入格式如下，根据参数在请求中的位置形成j
 
 
     示例9.2： 
-    $ hcloud dcs ListAvailableZones --cli-region=cn-north-1 --cli-username=****** --cli-password=****** --cli-domain=****** --cli-project-id=06057682********4588f135
+    $ hcloud dcs ListAvailableZones --region=cn-north-1 --username=****** --password=****** --domain=****** --project-id=06057682********4588f135
     
- 注： 其中项目id是非必选的，如果调用的openAPI可以不指定项目id，则用户可以省略 --cli-project-id 参数。
+ 注： 其中项目id是非必选的，如果调用的openAPI可以不指定项目id，则用户可以省略 --project-id 参数。
     

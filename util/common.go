@@ -36,16 +36,16 @@ func IsMacOS() bool {
 }
 
 // 读取文件内容并以map形式返回
-func ReadJsonFile(file string) (map[string]interface{}, error) {
+func ReadJsonFile(file, paramKey string) (map[string]interface{}, error) {
     jsonBytes, err := ioutil.ReadFile(file)
     if err != nil {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, jsonInput))
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramKey))
     }
 
     var jsonMap map[string]interface{}
     err = json.Unmarshal(jsonBytes, &jsonMap)
     if err != nil {
-        return nil, fmt.Errorf(GetMessage(MSG_JSONINPUT_FILE_PARSE_ERROR, Language))
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_JSONINPUT_FILE_PARSE_ERROR, Language, paramKey))
     }
 
     return jsonMap, nil
@@ -332,17 +332,6 @@ func IsContainParam(key string, param []string) bool {
         }
     }
     return false
-}
-
-// 判断数组/切片中是否包含某一元素，并返回其索引
-func IsContainAndIndex(key string, param []string) (bool, int) {
-    for index := 0; index < len(param); index++ {
-        if strings.EqualFold(param[index], key) {
-            return true, index
-        }
-    }
-
-    return false, -1
 }
 
 // 用于自定义参数输入判断paths.{*}.{*}.operationId

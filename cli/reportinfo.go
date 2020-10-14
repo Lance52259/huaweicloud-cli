@@ -97,7 +97,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
 }
 
 // 构建上报用户信息
-func ConstructReportInfo(operation string, commandStr []string) ReportInfo {
+func ConstructReportInfo(operation, regionValue string, commandStr []string) ReportInfo {
     reportInfo := CreateReportInfo()
     if len(commandStr) > 1 && !strings.HasPrefix(commandStr[1], config.ParamOnePrefix) {
         reportInfo.ProductShort = commandStr[1]
@@ -121,13 +121,15 @@ func ConstructReportInfo(operation string, commandStr []string) ReportInfo {
         reportInfo.ActionType = overview
     }
 
+    if regionValue == config.NullString {
+        regionValue, _ = getRegionForYaml(commandStr, reportInfo.ProductShort, operation, true)
+    }
+    reportInfo.RegionId = regionValue
     if config.CurrentProfile.AuthMode == meta.XAuthToken {
         reportInfo.userId, reportInfo.domainId = GetUserIdAndDomainIdByToken(reportInfo.RegionId)
     } else if config.CurrentProfile.AuthMode == meta.AkSk {
         reportInfo.userId, reportInfo.domainId = GetUserIdAndDomainIdByAk()
     }
-
-    reportInfo.RegionId = getRegionForYaml(commandStr, reportInfo.ProductShort)
     return reportInfo
 }
 
@@ -193,7 +195,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
     }
 
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
-        regionId = "cn-north-7"
+        regionId = defaultRegionValue
     } else {
         if regionId == config.NullString {
             regionList, err := GetApiRegionList(iamServer, operation, isMultiple)
@@ -287,13 +289,13 @@ func buildRequest(endpoint string, path string, mode meta.AuthMode) *meta.CLIReq
 // 上报帮助类信息
 func SendHelpReportInfo(operation string, commandStr []string) {
     var profileName string
-
-    if profileValue := getItemValueByName(commandStr, config.ProfileField); len(profileValue) > 0 {
+    profileValue, paramKey := getReservedItemValueByName(commandStr, config.ProfileField)
+    if len(profileValue) > 0 {
         profileName = profileValue
     }
 
     if config.CurrentProfile.ProfileName == config.NullString {
-        profile, err := config.GetProfile(profileName)
+        profile, err := config.GetProfile(profileName, paramKey)
         if err != nil {
             return
         }
@@ -304,7 +306,7 @@ func SendHelpReportInfo(operation string, commandStr []string) {
     }
     debugTemp := util.DebugMode
     util.DebugMode = false
-    reportInfo := ConstructReportInfo(operation, commandStr)
+    reportInfo := ConstructReportInfo(operation, config.NullString, commandStr)
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
     util.DebugMode = debugTemp
 }

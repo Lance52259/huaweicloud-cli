@@ -22,7 +22,11 @@ func optionHelp() {
     params := OptionsLib
     for index := 0; index < len(params); index++ {
         param := params[index]
-        fmt.Println(config.SpaceStr + config.ParamPrefix + param)
+        if isNoValueParam(config.ParamPrefix + param) {
+            fmt.Println(config.SpaceStr + config.ParamPrefix + param)
+        } else {
+            fmt.Println(fmt.Sprintf("  --%v <%v>", param, config.ReservedParamLib[param]))
+        }
         if val, ok := config.ReservedParamOptions[param]; ok {
             printTip(nextSpaceStr, val)
         } else {
@@ -60,7 +64,7 @@ func SystemHelp(flag bool) {
     tip := util.GetMessage(util.MSG_USAGE_TIP, config.Language)
     command := config.SpaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]"
     simple := util.GetMessage(util.MSG_SIMPLE_TIP, config.Language)
-    simpleDetail := config.SpaceStr + "hcloud DCS ListAvailableZones --cli-region=xxx"
+    simpleDetail := config.SpaceStr + "hcloud DCS ListAvailableZones --region=xxx"
     fmt.Printf("%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
     optionHelp()
     fmt.Printf("\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP, config.Language))
@@ -299,8 +303,8 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
     fileName := meta.GetFullFileName(service, meta.ApiListFile)
     isLocalCache := false
     fileCache := meta.NewFileCache(meta.OperationCacheType, fileName, &meta.OperationList{}, false)
-    err := fileCache.Load()
-    if err == nil && !fileCache.IsExpired() {
+    FileErr := fileCache.Load()
+    if FileErr == nil && !fileCache.IsExpired() {
         item, ok := fileCache.Data.(*meta.OperationList)
         if ok && item.ApiList != nil {
             isLocalCache = true
@@ -320,7 +324,7 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
         return remoteOperations, isLocalCache, nil
     }
 
-    if fileCache != nil && fileCache.IsExpired() {
+    if FileErr == nil && fileCache.IsExpired() {
         _ = fileCache.Write()
         isLocalCache = true
         item, ok := fileCache.Data.(*meta.OperationList)
@@ -385,8 +389,8 @@ func getAllService() ([]string, []string, bool, error) {
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
 
     fileCache := meta.NewFileCache(meta.ServiceCacheType, fileName, &meta.ServiceList{}, false)
-    err := fileCache.Load()
-    if err == nil && !fileCache.IsExpired() {
+    fileErr := fileCache.Load()
+    if fileErr == nil && !fileCache.IsExpired() {
         item, ok := fileCache.Data.(*meta.ServiceList)
         if ok && item.GlobalServer != nil && item.Items != nil {
             isLocalCache = true
@@ -400,7 +404,7 @@ func getAllService() ([]string, []string, bool, error) {
         return remoteServices, globalService, isLocalCache, nil
     }
 
-    if fileCache != nil && fileCache.IsExpired() {
+    if fileErr == nil && fileCache.IsExpired() {
         _ = fileCache.Write()
         isLocalCache = true
         item, ok := fileCache.Data.(*meta.ServiceList)
@@ -523,8 +527,8 @@ func getProductTemplate(service string, operation string, region string, isMulti
     suffix := getTemplateSuffix(region, apiVersion)
     fileName := meta.GetFullFileName(service, split[0]+suffix+".yaml")
     fileCache := meta.NewFileCache(meta.ParamCacheType, fileName, &meta.ApiDefinition{}, false)
-    err := fileCache.Load()
-    if err == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != config.NullString) {
+    fileErr := fileCache.Load()
+    if fileErr == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != config.NullString) {
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
@@ -539,7 +543,7 @@ func getProductTemplate(service string, operation string, region string, isMulti
         return remoteApiDef, nil
     }
 
-    if fileCache != nil && fileCache.IsExpired() {
+    if fileErr == nil && fileCache.IsExpired() {
         _ = fileCache.Write()
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
