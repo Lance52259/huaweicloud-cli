@@ -5,10 +5,22 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
-    "sort"
     "strings"
     "testing"
 )
+
+var commonServiceCmd = []string{
+    "hcloud",
+    "HWCloudCliTest",
+    "CreateDCSInstance/v1",
+    "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
+    "--mountain=HuaShan",
+    "--region=br-iaas-odin1",
+    "--marker=dea077a2-2454-xxxx-xxxx-4bcf29bbc04f",
+    "--capacity=1",
+    "--access-key=TESTACCESSKEYIDNUM01",
+    "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+}
 
 func TestBuildContext(t *testing.T) {
     SetInnerRequestFlag()
@@ -23,15 +35,14 @@ func TestBuildContext(t *testing.T) {
         "--identity.methods.1=password",
         "--identity.amber_array_info.async_invoke_request.test01=test01value",
         "--identity.amber_array_info.nics.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
-        "--cli-access-key=TESTACCESSKEYIDNUM01",
-        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        "--access-key=TESTACCESSKEYIDNUM01",
+        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
     inputParams := getCommandParams(serviceCmd)
-    command, err := constructCommand(serviceCmd)
+    command, region, _, err := constructCommand(serviceCmd)
     assert.Nil(t, err)
-
-    ctx, err := NewCLIContext(&command, inputParams)
+    ctx, err := NewCLIContext(&command, inputParams, region)
     assert.Nil(t, err)
 
     bodyParam := []string{
@@ -40,8 +51,7 @@ func TestBuildContext(t *testing.T) {
         "--identity.amber_array_info.nics.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
     }
 
-    sort.Strings(bodyParam)
-    assert.Equal(t, bodyParam, ctx.bodyParams)
+    assert.ElementsMatch(t, bodyParam, ctx.bodyParams)
 
     pathParam := []string{"--project_id=2b31ed520xxxxxxebedb6e57xxxxxxxx"}
     assert.Equal(t, pathParam, ctx.pathParams)
@@ -49,9 +59,9 @@ func TestBuildContext(t *testing.T) {
     optionParam := []string{"--cli-region=br-iaas-odin1"}
     assert.Equal(t, optionParam, ctx.options)
 
-    authParam := []string{"--cli-access-key=TESTACCESSKEYIDNUM01", "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
-    assert.Equal(t, authParam, ctx.authParams)
-    assert.True(t, ctx.useAnonymousProfile([]string{"cli-access-key", "cli-secret-key"}))
+    authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", "--project_id=2b31ed520xxxxxxebedb6e57xxxxxxxx"}
+    assert.ElementsMatch(t, authParam, ctx.authParams)
+    assert.True(t, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
 
 }
 
@@ -62,11 +72,11 @@ func TestGetRegion(t *testing.T) {
         "hcloud",
         "HWCloudCliTest",
         "CreateDCSInstance/v1",
-        "--cli-region=br-iaas-odin1",
+        "--region=br-iaas-odin1",
     }
 
     inputParams := getCommandParams(serviceCmd)
-    command, err := constructCommand(serviceCmd)
+    command, _, _, err := constructCommand(serviceCmd)
     assert.Nil(t, err)
 
     ctx := &Context{
@@ -113,7 +123,7 @@ func TestSetProfileFromConfig(t *testing.T) {
 }
 
 func TestGetValueFromOptions(t *testing.T) {
-    options := []string{"--cli-region=xxx", "--output=json"}
+    options := []string{"--region=xxx", "--output=json"}
     key := "output"
     value := getValueFromOptions(key, options)
     assert.Equal(t, config.JsonFormat, value)
@@ -122,50 +132,23 @@ func TestGetValueFromOptions(t *testing.T) {
 func TestUseAnonymousParamCheck(t *testing.T) {
     SetInnerRequestFlag()
     meta.SetDefaultPath()
-    serviceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "CreateDCSInstance/v1",
-        "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
-        "--mountain=HuaShan",
-        "--cli-region=br-iaas-odin1",
-        "--marker=dea077a2-2454-4830-96b8-4bcf29bbc04f",
-        "--capacity=1",
-        "--cli-access-key=TESTACCESSKEYIDNUM01",
-        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-    }
-
-    inputParams := getCommandParams(serviceCmd)
-    command, err := constructCommand(serviceCmd)
+    inputParams := getCommandParams(commonServiceCmd)
+    command, region, _, err := constructCommand(commonServiceCmd)
     assert.Nil(t, err)
-    ctx, err := NewCLIContext(&command, inputParams)
+    ctx, err := NewCLIContext(&command, inputParams, region)
     assert.Nil(t, err)
-    checked := ctx.useAnonymousParamCheck(UserAuthentication)
+    checked := ctx.useAnonymousParamCheck()
     assert.Equal(t, 3, len(checked))
-    checked = ctx.useAnonymousParamCheck(AkSkAuthentication)
-    assert.Equal(t, 0, len(checked))
 }
 
 func TestAddDomainIdHeader(t *testing.T) {
     SetInnerRequestFlag()
     meta.SetDefaultPath()
-    serviceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "CreateDCSInstance/v1",
-        "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
-        "--mountain=HuaShan",
-        "--cli-region=br-iaas-odin1",
-        "--marker=dea077a2-2454-4830-96b8-4bcf29bbc04f",
-        "--capacity=1",
-        "--cli-access-key=TESTACCESSKEYIDNUM01",
-        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-        "--cli-domain-id=TESTdomainId",
-    }
+    serviceCmd := append(commonServiceCmd, "--domain-id=TESTdomainId")
     inputParams := getCommandParams(serviceCmd)
-    command, err := constructCommand(serviceCmd)
+    command, region, _, err := constructCommand(serviceCmd)
     assert.Nil(t, err)
-    ctx, err := NewCLIContext(&command, inputParams)
+    ctx, err := NewCLIContext(&command, inputParams, region)
     assert.Nil(t, err)
     cliRequest, _ := ctx.constructCLIRequest()
     err = ctx.addDomainIdHeader(&cliRequest, meta.AkSk, true)
@@ -192,28 +175,14 @@ func TestBuildJsonInputPath(t *testing.T) {
 func TestUseAnonymousProfile(t *testing.T) {
     SetInnerRequestFlag()
     meta.SetDefaultPath()
-    serviceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "CreateDCSInstance/v1",
-        "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
-        "--mountain=HuaShan",
-        "--cli-region=br-iaas-odin1",
-        "--marker=dea077a2-2454-4830-96b8-4bcf29bbc04f",
-        "--capacity=1",
-        "--cli-access-key=TESTACCESSKEYIDNUM01",
-        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-    }
-
-    inputParams := getCommandParams(serviceCmd)
-    command, err := constructCommand(serviceCmd)
+    inputParams := getCommandParams(commonServiceCmd)
+    command, region, _, err := constructCommand(commonServiceCmd)
     assert.Nil(t, err)
-
-    ctx, err := NewCLIContext(&command, inputParams)
+    ctx, err := NewCLIContext(&command, inputParams, region)
     assert.Nil(t, err)
-    authParam := []string{"--cli-access-key=TESTACCESSKEYIDNUM01", "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
-    assert.Equal(t, authParam, ctx.authParams)
-    assert.True(t, ctx.useAnonymousProfile([]string{"cli-access-key", "cli-secret-key"}))
+    authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--project_id=06057688bxxxxxxxxxxfc01fb35c740d", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
+    assert.ElementsMatch(t, authParam, ctx.authParams)
+    assert.True(t, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
 }
 
 func TestGetApiRegionList(t *testing.T) {
@@ -248,18 +217,6 @@ func TestGetApiRegionListFromRemote(t *testing.T) {
 
     helpCmd := []string{hCloud, "HWCloudCliTest", serviceApi, paramHelp}
     processServiceCommand(helpCmd)
-}
-
-func TestIsReservedParam(t *testing.T) {
-    reservedParam, authParam := isReservedParam("aa")
-    assert.False(t, reservedParam)
-    assert.False(t, authParam)
-    reservedParam, authParam = isReservedParam("cli-username")
-    assert.True(t, reservedParam)
-    assert.True(t, authParam)
-    reservedParam, authParam = isReservedParam("cli-mode")
-    assert.True(t, reservedParam)
-    assert.False(t, authParam)
 }
 
 func TestAddQueryParameters(t *testing.T) {
@@ -299,4 +256,160 @@ func TestBuildQuery(t *testing.T) {
     err = ctx.buildQuery(&cliRequest)
     assert.Nil(t, err)
     assert.True(t, len(cliRequest.Query) > 0)
+}
+
+func TestPutParamToCtxByPosition(t *testing.T) {
+    ctx := &Context{}
+    err := ctx.putParamToCtxByPosition(false, option, config.UserName, "--username=bb")
+    assert.Nil(t, err)
+    assert.True(t, len(ctx.inputParams) == len(ctx.authParams))
+    err = ctx.putParamToCtxByPosition(false, option, userProjectId, "--project_id=cc")
+    assert.Nil(t, err)
+    assert.True(t, len(ctx.authParams) == 2)
+    err = ctx.putParamToCtxByPosition(true, body, config.Mode, "--mode=AKSK")
+    assert.Nil(t, err)
+    assert.True(t, len(ctx.options) == 1)
+    err = ctx.putParamToCtxByPosition(true, "aaa", "test", "--test=AKSK")
+    assert.NotNil(t, err)
+}
+
+func TestIsAuthParamWithCli(t *testing.T) {
+    authParam, authParamWithCli := isAuthParamWithCli("aa")
+    assert.False(t, authParam)
+    assert.False(t, authParamWithCli)
+    authParam, authParamWithCli = isAuthParamWithCli(config.UserName)
+    assert.True(t, authParam)
+    assert.False(t, authParamWithCli)
+    authParam, authParamWithCli = isAuthParamWithCli(config.UserNameWithCli)
+    assert.True(t, authParam)
+    assert.True(t, authParamWithCli)
+    authParam, authParamWithCli = isAuthParamWithCli(config.Mode)
+    assert.False(t, authParam)
+    assert.False(t, authParamWithCli)
+}
+
+func TestGetAnonymousAKSK(t *testing.T) {
+    SetInnerRequestFlag()
+    meta.SetDefaultPath()
+    inputParams := getCommandParams(commonServiceCmd)
+    command, region, _, err := constructCommand(commonServiceCmd)
+    assert.Nil(t, err)
+    ctx, err := NewCLIContext(&command, inputParams, region)
+    assert.Nil(t, err)
+    accessKey, secretKey, domainId := ctx.getAnonymousAKSK()
+    assert.True(t, len(accessKey) > 0)
+    assert.True(t, len(secretKey) > 0)
+    assert.True(t, len(domainId) == 0)
+}
+
+func TestGetOutPutParamsFromSlice(t *testing.T) {
+    paramSlice := []string{
+        "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket",
+        "--cli-output-cols=response_header.X-Subject-Token",
+        "--output-num=false",
+    }
+    tableParam := getOutPutParamsFromSlice(paramSlice)
+    assert.True(t, len(tableParam[0]) > 0)
+    assert.True(t, len(tableParam[1]) > 0)
+    assert.True(t, len(tableParam[2]) > 0)
+    paramSlice = []string{
+        "--output-rows=ListAllMyBucketsResult.Buckets.Bucket",
+        "--cli-output-num=false",
+    }
+    tableParam = getOutPutParamsFromSlice(paramSlice)
+    assert.True(t, len(tableParam[0]) > 0)
+    assert.True(t, len(tableParam[1]) == 0)
+    assert.True(t, len(tableParam[2]) > 0)
+}
+
+func TestCheckIsReservedParam(t *testing.T) {
+    cliReservedParam, nonCliReservedParam := checkIsReservedParam("aa")
+    assert.False(t, cliReservedParam)
+    assert.False(t, nonCliReservedParam)
+    cliReservedParam, nonCliReservedParam = checkIsReservedParam(config.UserNameWithCli)
+    assert.True(t, cliReservedParam)
+    assert.False(t, nonCliReservedParam)
+    cliReservedParam, nonCliReservedParam = checkIsReservedParam(config.UserName)
+    assert.False(t, cliReservedParam)
+    assert.True(t, nonCliReservedParam)
+}
+
+func TestCheckIsParamObject(t *testing.T) {
+    paramMach, containsParamObject := checkIsParamObject("aa", "bb")
+    assert.False(t, paramMach)
+    assert.False(t, containsParamObject)
+    paramMach, containsParamObject = checkIsParamObject(config.ParamObject, "bb")
+    assert.True(t, paramMach)
+    assert.True(t, containsParamObject)
+    paramMach, containsParamObject = checkIsParamObject("aa.[N].{*}.bb", "aa.[N].aa.bb")
+    assert.True(t, paramMach)
+    assert.True(t, containsParamObject)
+    paramMach, containsParamObject = checkIsParamObject("aa.[N].aa.bb", "aa.[N].cc.bb")
+    assert.False(t, paramMach)
+    assert.False(t, containsParamObject)
+}
+
+func TestCheckNeedAskUser(t *testing.T) {
+    askUser := checkNeedAskUser(config.ParamObject, false, true)
+    assert.False(t, askUser)
+    askUser = checkNeedAskUser("aa.[N].aa.bb", false, false)
+    assert.False(t, askUser)
+    askUser = checkNeedAskUser("aa.[N].{*}.bb", false, true)
+    assert.False(t, askUser)
+    askUser = checkNeedAskUser(config.UserName, true, false)
+    assert.True(t, askUser)
+    askUser = checkNeedAskUser(config.UserName, false, false)
+    assert.False(t, askUser)
+}
+
+func TestGetRegionAndProfileValue(t *testing.T) {
+    paramSlice := []string{"--cli-region=aa", "--region=aa", "--bb=aa"}
+    regionAndProfileValue, regionIndex := getRegionAndProfileValue(paramSlice)
+    assert.True(t, regionIndex == config.CliRegionMark)
+    assert.True(t, len(regionAndProfileValue[0]) > 0)
+    paramSlice = []string{"--region=aa", "--cli-profile=aa", "--profile=aa", "--bb=aa"}
+    regionAndProfileValue, regionIndex = getRegionAndProfileValue(paramSlice)
+    assert.True(t, regionIndex == 0)
+    assert.True(t, len(regionAndProfileValue[1]) > 0)
+    assert.True(t, len(regionAndProfileValue[2]) > 0)
+    paramSlice = []string{"--cli-profile=aa", "--profile=aaa"}
+    regionAndProfileValue, regionIndex = getRegionAndProfileValue(paramSlice)
+    assert.True(t, regionIndex == config.IndexInitValue)
+    assert.Equal(t, "aa", regionAndProfileValue[2])
+    assert.Equal(t, "aaa", regionAndProfileValue[3])
+    paramSlice = []string{"--cli-region=aa"}
+    regionAndProfileValue, regionIndex = getRegionAndProfileValue(paramSlice)
+    assert.True(t, regionIndex == config.CliRegionMark)
+    assert.Equal(t, "aa", regionAndProfileValue[0])
+}
+
+func TestIsSpecialServiceApi(t *testing.T) {
+    isSpecialServerApi, isCustomizeBodyApi := isSpecialServiceApi("RDS", "CreateInstance/v3")
+    assert.True(t, isSpecialServerApi)
+    assert.False(t, isCustomizeBodyApi)
+    isSpecialServerApi, isCustomizeBodyApi = isSpecialServiceApi("Meeting", "ShowMeetingFileList/v1")
+    assert.True(t, isSpecialServerApi)
+    assert.True(t, isCustomizeBodyApi)
+    isSpecialServerApi, isCustomizeBodyApi = isSpecialServiceApi("Meeting", "ShowMeetingFileList/v3")
+    assert.False(t, isSpecialServerApi)
+    assert.False(t, isCustomizeBodyApi)
+}
+
+func TestGetReservedItemValueByName(t *testing.T) {
+    paramSlice := []string{"--cli-region=aa", "--region=aaa", "--bb=bb"}
+    targetValue, targetKey := getReservedItemValueByName(paramSlice, config.Region)
+    assert.Equal(t, config.RegionWithCli, targetKey)
+    assert.Equal(t, "aa", targetValue)
+    paramSlice = []string{"--region=aaa", "--bb=bb"}
+    targetValue, targetKey = getReservedItemValueByName(paramSlice, config.Region)
+    assert.Equal(t, config.Region, targetKey)
+    assert.Equal(t, "aaa", targetValue)
+}
+
+func TestIsContainReservedParam(t *testing.T) {
+    standardParamKey := isContainReservedParam(config.PasswordWithCli, authReservedCommand)
+    assert.Equal(t, config.Password, standardParamKey)
+    standardParamKey = isContainReservedParam("aa", authReservedCommand)
+    assert.Equal(t, config.NullString, standardParamKey)
+
 }

@@ -45,7 +45,7 @@ func (p Profile) GetEncryptToken() string {
     return string(plainText)
 }
 
-// 加密token
+// 设置profile的token
 func (p *Profile) SetEncryptToken(token string) {
     cryptData, _ := util.AesEncrypt([]byte(token), util.GCM, p.config.Crypter)
     p.XAuthToken = util.Base64Encode(cryptData)
@@ -56,7 +56,8 @@ func (p *Profile) setExpiredTime(expiredTime string) {
         p.ExpiresAt = expiredTime
     }
 }
-// 校验项目id
+
+// 设置profile的project-id
 func (p *Profile) SetProjectId(projectId string) error {
     if projectId != NullString {
         if regExp, err := regexp.MatchString(projectIdRegexp, projectId); err != nil || !regExp {
@@ -80,16 +81,18 @@ func (p *Profile) setProfileName(profileName string) {
     }
 }
 
+// 设置profile的模式
 func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
     if string(authMode) != NullString {
         if authMode != meta.AkSk && authMode != meta.XAuthToken {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, string(authMode)))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, Mode, string(authMode)))
         }
         p.AuthMode = authMode
     }
     return nil
 }
 
+// 设置profile的region
 func (p *Profile) setRegion(regionId string) error {
     if regionId != NullString {
         p.Region = regionId
@@ -98,6 +101,8 @@ func (p *Profile) setRegion(regionId string) error {
 }
 
 // 校验domainId
+
+// 设置profile的domain-id
 func (p *Profile) SetDomainId(domainId string) error {
     if domainId != NullString {
 
@@ -109,6 +114,7 @@ func (p *Profile) SetDomainId(domainId string) error {
     return nil
 }
 
+// 设置profile的security-token
 func (p *Profile) setEncryptSecurityToken(stsToken string) {
     if stsToken != NullString {
         cryptData, _ := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.Crypter)
@@ -128,7 +134,7 @@ func (p Profile) GetEncryptAccessKeyId() string {
     return string(plainText)
 }
 
-// 校验并加密AK和SK
+// 设置profile的AKSK,校验并加密AK和SK
 func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
     if regExp, err := regexp.MatchString(AccessKeyRegexp, AccessKeyId); err != nil || !regExp {
         return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, AccessKey, AccessKeyId, SupportUrl))
@@ -162,6 +168,7 @@ func (p Profile) IsAKSKValid() bool {
 
     return true
 }
+
 // 校验各模式下的参数
 func (p Profile) IsValid() error {
     if len(p.AuthMode) == 0 {
@@ -186,7 +193,7 @@ func (p Profile) IsValid() error {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, SecurityToken))
         }
     default:
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, string(p.AuthMode)))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, Mode, string(p.AuthMode)))
     }
 
     return nil

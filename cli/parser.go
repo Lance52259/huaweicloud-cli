@@ -1370,14 +1370,10 @@ func doOutput(result string, response *http.Response, cliContext *Context) {
 }
 
 func getOutputFormat(cliContext *Context) string {
-
-    input := cliContext.inputParams
-    for _, v := range input {
-        if strings.HasPrefix(v, paramOutputCols) || strings.HasPrefix(v, paramOutputRows) {
-            return config.TableFormat
-        }
+    tableParam := getOutPutParamsFromSlice(cliContext.options)
+    if tableParam[0] != config.NullString || tableParam[1] != config.NullString {
+        return config.TableFormat
     }
-
     return config.RawFormat
 }
 

@@ -90,7 +90,7 @@ func TestProfile_GetEncryptToken(t *testing.T) {
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(profileName)
+    p, err := GetProfile(profileName, ProfileField)
     assert.Nil(t, err)
     assert.Equal(t, tokenValue, p.GetEncryptToken())
 
@@ -110,7 +110,7 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
     assert.Equal(t, paramMap[SecurityToken], p.GetEncryptSecurityToken())
 
@@ -141,7 +141,7 @@ func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
     assert.Equal(t, paramMap[SecretKey], p.GetEncryptSecretAccessKey())
 
@@ -162,7 +162,7 @@ func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
     assert.Equal(t, paramMap[AccessKey], p.GetEncryptAccessKeyId())
 
@@ -183,7 +183,7 @@ func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
 
     err = p.SetEncryptAkAndSk("TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX02")
@@ -207,7 +207,7 @@ func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
     err = p.SetEncryptAkAndSk("TESTACCESSKEYIDXXX02", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     assert.Nil(t, err)
@@ -229,7 +229,7 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
     assert.Equal(t, "securityToken", p.GetEncryptSecurityToken())
     p.setEncryptSecurityToken("securityTokenNew")
@@ -246,7 +246,7 @@ func TestProfile_SetEncryptToken(t *testing.T) {
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
 
     p.SetEncryptToken("tokenNew")

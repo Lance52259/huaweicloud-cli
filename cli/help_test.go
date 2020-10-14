@@ -47,20 +47,20 @@ func TestGetUsage(t *testing.T) {
         "--cli-access-key=TESTACCESSKEYIDNUM01",
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
-    _, _ = constructCommand(serviceCmd)
+    _, _, _, err := constructCommand(serviceCmd)
+    if err == nil {
+        paramsLib := ParamsLib
+        sort.Sort(ParamSlice(paramsLib))
+        // get params
+        for index := 0; index < len(paramsLib); index++ {
 
-    paramsLib := ParamsLib
-    sort.Sort(ParamSlice(paramsLib))
-    // get params
-    for index := 0; index < len(paramsLib); index++ {
+            param := paramsLib[index]
 
-        param := paramsLib[index]
-
-        if isHiddenParam(param.ParamName) {
-            continue
+            if isHiddenParam(param.ParamName) {
+                continue
+            }
+            getUsage(&param)
         }
-
-        getUsage(&param)
     }
 }
 
