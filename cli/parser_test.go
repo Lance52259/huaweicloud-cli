@@ -801,11 +801,11 @@ func TestGetOutputFormat(t *testing.T) {
     format := getOutputFormat(cliContext)
     assert.Equal(t, config.RawFormat, format)
     inputParam := []string{"--CLI-output-cols=xxx"}
-    cliContext.inputParams = inputParam
+    cliContext.options = inputParam
     format = getOutputFormat(cliContext)
     assert.Equal(t, config.RawFormat, format)
     inputParam = []string{"--cli-output-cols=xxx"}
-    cliContext.inputParams = inputParam
+    cliContext.options = inputParam
     format = getOutputFormat(cliContext)
     assert.Equal(t, config.TableFormat, format)
 }

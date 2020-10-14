@@ -151,7 +151,7 @@ func TestConstructCommand(t *testing.T) {
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
-    command, err := constructCommand(serviceCmd)
+    command, _, _, err := constructCommand(serviceCmd)
     assert.Nil(t, err)
     assert.Equal(t, "HWCloudCliTest", command.service)
     assert.Equal(t, "CreateAmberServers", command.operation)
@@ -171,7 +171,7 @@ func TestCheckRequiredParam(t *testing.T) {
         "--cli-region=br-iaas-odin1",
     }
 
-    command, err := constructCommand(serviceCmd)
+    command, _, _, err := constructCommand(serviceCmd)
     assert.Nil(t, err)
     inputParams := getCommandParams(serviceCmd)
     err = checkRequiredParam(&command, inputParams)
@@ -192,7 +192,7 @@ func TestCheckRequiredParam(t *testing.T) {
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
-    command, err = constructCommand(serviceCmd)
+    command, _, _, err = constructCommand(serviceCmd)
     assert.Nil(t, err)
     inputParams = getCommandParams(serviceCmd)
     err = checkRequiredParam(&command, inputParams)
@@ -406,7 +406,7 @@ func TestBuildBody(t *testing.T) {
         "--paths.aaaPaths1.bbbPaths2.x_apigateway_access_control.2=x-apigateway-access-control2",
     }
 
-    _, err := constructCommand(append(params, "--cli-region=br-iaas-odin1"))
+    _, _, _, err := constructCommand(append(params, "--cli-region=br-iaas-odin1"))
     assert.Nil(t, err)
 
     inputParams := getCommandParams(params)
@@ -506,38 +506,37 @@ func TestDoConfigureCmd(t *testing.T) {
 }
 
 func TestParseCliInputParam(t *testing.T) {
-    cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-mode=token", "--cli-x-auth-token=1"}
+    cmd := []string{"hcloud", "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1"}
     targetMap := make(map[string]string)
     targetMap[config.XAuthToken] = "1"
     targetMap[config.Mode] = "token"
     targetMap[config.ProfileField] = "test"
 
-    paramMap, err := parseInputParamToMap(cmd)
-    assert.Nil(t, err)
+    paramMap := parseInputParamToMap(cmd, true)
     assert.Equal(t, targetMap, paramMap)
 
     cmd = []string{"hcloud", "configure", "set", "--cli-profile=", "--cli-mode=token", "--cli-x-auth-token=1"}
-    paramMap, err = parseInputParamToMap(cmd)
-    assert.Nil(t, err)
-    assert.Equal(t, map[string]string{"cli-mode": "token", "cli-x-auth-token": "1"}, paramMap)
+    paramMap = parseInputParamToMap(cmd, true)
+    assert.Equal(t, map[string]string{config.ModeWithCli: "token", config.XAuthTokenWithCli: "1"}, paramMap)
 }
 
 func TestGetParamMapAndCheck(t *testing.T) {
     cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-mode=token", "--cli-x-auth-token=1"}
     operation := "set"
-    targetMap := make(map[string]string)
-    targetMap[config.XAuthToken] = "1"
-    targetMap[config.Mode] = "token"
-    targetMap[config.ProfileField] = "test"
+    targetMap := map[string]string{
+        config.XAuthTokenWithCli:   "1",
+        config.ModeWithCli:         "token",
+        config.ProfileFieldWithCli: "test",
+    }
 
     paramMap, err := getParamMapAndCheck(operation, cmd)
     assert.Nil(t, err)
     assert.Equal(t, targetMap, paramMap)
 
-    cmd = []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-mode=token", "--cli-x-auth-token=1", "--region"}
+    cmd = []string{"hcloud", "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1", "--region"}
     paramMap, err = getParamMapAndCheck(operation, cmd)
     assert.Nil(t, err)
-    assert.Equal(t, map[string]string{"cli-mode": "token", "cli-profile": "test", "cli-x-auth-token": "1"}, paramMap)
+    assert.Equal(t, map[string]string{config.Mode: "token", config.ProfileField: "test", config.XAuthToken: "1"}, paramMap)
 
     cmd = []string{"hcloud", "configure"}
     paramMap, _ = getParamMapAndCheck(operation, cmd)
@@ -547,8 +546,7 @@ func TestGetParamMapAndCheck(t *testing.T) {
 func TestTransformParam(t *testing.T) {
     key := "cli-username"
     value := "xxxx"
-
-    objParam, paramPosition, err := transformParam(key, value)
+    objParam, paramPosition, _, err := transformParam(key, value, true, false)
     assert.Nil(t, err)
     expectParam := "--" + key + "=" + value
     assert.Equal(t, expectParam, objParam)
@@ -716,7 +714,7 @@ func TestGetRegionForYaml(t *testing.T) {
         "--project_id=123",
         "--cli-region=br-iaas-odin1",
     }
-    region := getRegionForYaml(serviceCmd, "HWCloudCliTest")
+    region, _ := getRegionForYaml(serviceCmd, "HWCloudCliTest", "CreateDCSInstance", false)
     assert.Equal(t, "br-iaas-odin1", region)
 
     serviceCmd = []string{
@@ -725,24 +723,24 @@ func TestGetRegionForYaml(t *testing.T) {
         "CreateDCSInstance",
         "--project_id=123",
     }
-    region = getRegionForYaml(serviceCmd, "HWCloudCliTest")
+    region, _ = getRegionForYaml(serviceCmd, "HWCloudCliTest", "CreateDCSInstance", false)
     assert.Equal(t, config.NullString, region)
 }
 
 func TestCheckRegion(t *testing.T) {
     var command Command
     command.service = "HWCloudCliTest"
-    err := checkRegion(command, "br-iaas-odin1")
+    err := checkRegion(command, "br-iaas-odin1", config.IndexInitValue)
     assert.Nil(t, err)
     command.service = "HWCloudCliTest123"
-    err = checkRegion(command, "br-iaas-odin1")
+    err = checkRegion(command, "br-iaas-odin1", config.IndexInitValue)
     assert.NotNil(t, err)
 }
 
 func TestSetApiDefinitionOutputWhenTable(t *testing.T) {
     apiDef := meta.ApiDefinition{}
     var cliContext Context
-    cliContext.inputParams = []string{"--cli-region=cn-north-7", "--cli-output-cols=Name,CreationDate", "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]"}
+    cliContext.options = []string{"--cli-region=cn-north-7", "--cli-output-cols=Name,CreationDate", "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]"}
     setApiDefinitionOutputWhenTable(&cliContext, &apiDef)
     assert.Equal(t, "ListAllMyBucketsResult.Buckets.Bucket[0]", apiDef.Output.TableFormat.TablePath)
     column1 := util.Column{
