@@ -96,6 +96,8 @@ func TestNormalInit(t *testing.T) {
     accessKey := "TESTACCESSKEYIDXXX01"
     secretKey := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
     p, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
+    p.ConnectTimeout = 5
+    p.ReadTimeout = 10
     configuration := getConfigurationWithProfile(profileName, p)
     cipherPath := meta.GetRootPath() + cipherFile
     configPath := meta.GetRootPath() + configFile
@@ -136,6 +138,8 @@ func TestSet(t *testing.T) {
     accessKey := "TESTACCESSKEYIDXXX01"
     secretKey := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
     p, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
+    p.ConnectTimeout = 5
+    p.ReadTimeout = 10
     configuration := getConfigurationWithProfile(profileName, p)
 
     // 创建一个含有default profile的configuration
@@ -174,6 +178,8 @@ func TestSet(t *testing.T) {
     testProfile.AccessKeyId = util.Base64Encode(cryptData)
     cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Crypter)
     testProfile.SecretAccessKey = util.Base64Encode(cryptData)
+    testProfile.ConnectTimeout = 5
+    testProfile.ReadTimeout = 10
     configuration.modifyProfile(testProfile)
     assert.Equal(t, configuration, config)
 
@@ -219,6 +225,8 @@ func TestDelete(t *testing.T) {
     testProfile.AccessKeyId = util.Base64Encode(cryptData)
     cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Crypter)
     testProfile.SecretAccessKey = util.Base64Encode(cryptData)
+    testProfile.ConnectTimeout = 5
+    testProfile.ReadTimeout = 10
     configuration.modifyProfile(testProfile)
 
     assert.Equal(t, config, configuration)
@@ -326,17 +334,6 @@ func TestCheckConfigureParam(t *testing.T) {
 func TestGetProfile(t *testing.T) {
     _, err := GetProfile("test", ProfileField)
     assert.NotNil(t, err)
-}
-
-func TestLoadCurrentProfile(t *testing.T) {
-    config := CreateConfiguration("test01")
-    err := saveConfiguration(config)
-    assert.Nil(t, err)
-
-    _, err = LoadCurrentProfile()
-    assert.Nil(t, err)
-
-    deleteConfiguration()
 }
 
 func TestSetCurrentProfile(t *testing.T) {

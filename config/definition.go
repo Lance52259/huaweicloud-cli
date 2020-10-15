@@ -39,6 +39,8 @@ const (
     Password               = "password"
     Domain                 = "domain"
     XAuthToken             = "X-Auth-Token"
+    ReadTimeout            = "read-timeout"
+    ConnectTimeout         = "connect-timeout"
     AccessKeyWithCli       = "cli-access-key"
     JsonInputWithCli       = "cli-jsonInput"
     SecretKeyWithCli       = "cli-secret-key"
@@ -56,6 +58,8 @@ const (
     PasswordWithCli        = "cli-password"
     DomainWithCli          = "cli-domain"
     XAuthTokenWithCli      = "cli-x-auth-token"
+    ReadTimeoutWithCli     = "cli-read-timeout"
+    ConnectTimeoutWithCli  = "cli-connect-timeout"
     CLIParamSuffix         = "cli-"
     InitOperation          = "init"
     ListOperation          = "list"
@@ -104,6 +108,11 @@ const (
     ATip                   = "a"
     BTip                   = "b"
     CTip                   = "c"
+    DefaultReadTimeout     = 10
+    DefaultConnectTimeout  = 5
+    MaxReadTimeout         = 60
+    MaxConnectTimeout      = 30
+
 )
 
 var IsMutual = false // 是否是无交互模式
@@ -129,10 +138,10 @@ var (
     CurrentProfile              = Profile{}
     Language                    = LangCn
     IsGlobalService             = false
-    ConflictReservedParamLib    = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, SystemProjectId, ProfileField, Mode, JsonInput, OutputCols, OutputRows, OutputNum}
+    ConflictReservedParamLib    = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, SystemProjectId, ProfileField, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout}
     ConfigureCmd                = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation}
     configureInitParam          = []string{AccessKey, SecretKey, SystemProjectId, Region, DomainId}
-    configureSetParam           = []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Mode, SecurityToken, XAuthToken, lang, DomainId}
+    configureSetParam           = []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Mode, SecurityToken, XAuthToken, lang, DomainId, ReadTimeout, ConnectTimeout}
     configureShowParam          = []string{ProfileField, OutputRows, OutputCols, OutputNum}
     ConfigureListParam          = []string{OutputRows, OutputCols, OutputNum}
     configureDeleteParam        = []string{ProfileField}
@@ -221,6 +230,8 @@ var (
         OutputRows:      OutputRowsWithCli,
         OutputNum:       OutputNumWithCli,
         XAuthToken:      XAuthTokenWithCli,
+        ReadTimeout:     ReadTimeoutWithCli,
+        ConnectTimeout:  ConnectTimeoutWithCli,
     }
 
     ReservedParamOptions = map[string]string{
@@ -243,5 +254,7 @@ var (
         lang:            util.MSG_LANG_USAGE_TIP,
         SecurityToken:   util.MSG_SECURITY_TOKEN_USAGE_TIP,
         XAuthToken:      util.MSG_X_AUTH_TOKEN_USAGE_TIP,
+        ReadTimeout:     util.MSG_READ_TIMEOUT_USAGE_TIP,
+        ConnectTimeout:  util.MSG_CONNECT_TIMEOUT_USAGE_TIP,
     }
 )

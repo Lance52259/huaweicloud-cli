@@ -73,10 +73,6 @@ func TestProfile_IsValid(t *testing.T) {
 
     err = p.IsValid()
     assert.Nil(t, err)
-
-    p.setExpiredTime("2020-12-31 23:59:59")
-    err = p.setRegion("br-iaas-odin1")
-    assert.Nil(t, err)
 }
 
 func TestProfile_GetEncryptToken(t *testing.T) {

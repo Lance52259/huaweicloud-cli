@@ -185,7 +185,7 @@ func TestSendHelpReportInfo(t *testing.T) {
 
             SendHelpReportInfo("NovaListVersions", params)
 
-            assert.Equal(t, "test01", config.CurrentProfile.ProfileName)
+            assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
 
             params = []string{
                 "hcloud",
