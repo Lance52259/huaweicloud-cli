@@ -404,11 +404,11 @@ func initObsOperation(command *Command) {
     }
 }
 
-func constructCommand(commandStr []string) (command Command, region string, regionIndex int, err error) {
+func constructCommand(commandStr []string, isMultiple bool) (command Command, region string, regionIndex int, err error) {
     regionIndex = config.IndexInitValue
     command.service = commandStr[1]
     command.operation = commandStr[2]
-
+    command.isMultiple = isMultiple
     command.isHelp = util.IsHelp(commandStr)
 
     if IsSystemCommand(command.service) {
@@ -424,6 +424,7 @@ func constructCommand(commandStr []string) (command Command, region string, regi
     }
 
     if command.commandType == service {
+        command.defFile = getDefFileName(command.service, command.operation)
         if command.definition, err = getProductTemplate(command.service, command.operation, region, command.isMultiple); err != nil {
 
             if config.Language == config.LangCn {
@@ -1735,7 +1736,7 @@ func processServiceCommand(serviceCmd []string) {
         return
     }
 
-    command, regionValue, regionIndex, err := constructCommand(serviceCmd)
+    command, regionValue, regionIndex, err := constructCommand(serviceCmd, isMultiple)
 
     if err != nil {
         util.Errorln(err)

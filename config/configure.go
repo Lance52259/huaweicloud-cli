@@ -711,32 +711,47 @@ func checkSetParam(paramMap, standardParamMap map[string]string) error {
     if len(paramMap) == 0 {
         return fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR, Language))
     }
-    for _, v := range configureSetParam {
-        paramValue, paramKey := getReservedConfigureParam(paramMap, v)
-        // 获取当前系统参数对应的参数值,cli-xx优先于xx
-        if paramValue != NullString {
-            if RegExp, ok := ConfigureInitRegExp[v]; ok {
-                if isMatch, err := regexp.MatchString(RegExp, paramValue); err != nil || !isMatch {
-                    return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
-                }
-            } else if v == lang && paramValue != LangCn && paramValue != LangEn {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR, Language, paramValue))
-            } else if v == Mode && paramValue != string(meta.XAuthToken) && paramValue != string(meta.AkSk) {
-                return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, paramKey, paramValue))
-            } else if v == ReadTimeout || v == ConnectTimeout || v == ReadTimeoutWithCli || v == ConnectTimeoutWithCli {
-                timeout, err := strconv.Atoi(paramValue)
-                if err != nil || timeout <= 0 {
-                    return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
-                }
-            }
-            standardParamMap[v] = paramValue
-        }
+
+    if err := checkParams(paramMap, standardParamMap); err != nil {
+        return err
     }
 
     if (len(standardParamMap[AccessKey]) == 0 && len(standardParamMap[SecretKey]) != 0) || (len(standardParamMap[AccessKey]) != 0 && len(standardParamMap[SecretKey]) == 0) {
         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_MUST_ERROR, Language))
     }
 
+    return nil
+}
+
+func checkParams(paramMap map[string]string, standardParamMap map[string]string) error {
+    for _, v := range configureSetParam {
+        paramValue, paramKey := getReservedConfigureParam(paramMap, v)
+        if paramValue == NullString {
+            continue
+        }
+        // 获取当前系统参数对应的参数值,cli-xx优先于xx
+        if v == lang && paramValue != LangCn && paramValue != LangEn {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR, Language, paramValue))
+        }
+
+        if v == Mode && paramValue != string(meta.XAuthToken) && paramValue != string(meta.AkSk) {
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, paramKey, paramValue))
+        }
+        if v == ReadTimeout || v == ConnectTimeout || v == ReadTimeoutWithCli || v == ConnectTimeoutWithCli {
+            timeout, err := strconv.Atoi(paramValue)
+            if err != nil || timeout <= 0 {
+                return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
+            }
+        }
+
+        if RegExp, ok := ConfigureInitRegExp[v]; ok {
+            if isMatch, err := regexp.MatchString(RegExp, paramValue); err != nil || !isMatch {
+                return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
+            }
+        }
+
+        standardParamMap[v] = paramValue
+    }
     return nil
 }
 

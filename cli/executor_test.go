@@ -151,7 +151,7 @@ func TestConstructCommand(t *testing.T) {
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
-    command, _, _, err := constructCommand(serviceCmd)
+    command, _, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     assert.Equal(t, "HWCloudCliTest", command.service)
     assert.Equal(t, "CreateAmberServers", command.operation)
@@ -170,7 +170,7 @@ func TestCheckRequiredParam(t *testing.T) {
         "--cli-region=br-iaas-odin1",
     }
 
-    command, _, _, err := constructCommand(serviceCmd)
+    command, _, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     inputParams := getCommandParams(serviceCmd)
     err = checkRequiredParam(&command, inputParams)
@@ -191,7 +191,7 @@ func TestCheckRequiredParam(t *testing.T) {
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
-    command, _, _, err = constructCommand(serviceCmd)
+    command, _, _, err = constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     inputParams = getCommandParams(serviceCmd)
     err = checkRequiredParam(&command, inputParams)
@@ -405,7 +405,7 @@ func TestBuildBody(t *testing.T) {
         "--paths.aaaPaths1.bbbPaths2.x_apigateway_access_control.2=x-apigateway-access-control2",
     }
 
-    _, _, _, err := constructCommand(append(params, "--cli-region=br-iaas-odin1"))
+    _, _, _, err := constructCommand(append(params, "--cli-region=br-iaas-odin1"), false)
     assert.Nil(t, err)
 
     inputParams := getCommandParams(params)
