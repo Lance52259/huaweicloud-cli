@@ -47,7 +47,7 @@ func TestGetUsage(t *testing.T) {
         "--cli-access-key=TESTACCESSKEYIDNUM01",
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
-    _, _, _, err := constructCommand(serviceCmd)
+    _, _, _, err := constructCommand(serviceCmd, true)
     if err == nil {
         paramsLib := ParamsLib
         sort.Sort(ParamSlice(paramsLib))

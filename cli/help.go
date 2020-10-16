@@ -68,7 +68,7 @@ func SystemHelp(flag bool) {
     fmt.Printf("%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
     optionHelp()
     fmt.Printf("\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP, config.Language))
-    util.Noteln(fmt.Sprintf("%s\n%s\n%s\n%s\n%s\n%s\n", config.SpaceStr+configureOperate, config.SpaceStr+configureOperate, config.SpaceStr+updateOperate, config.SpaceStr+metaOperate, config.SpaceStr+metaOperate, config.SpaceStr+historyOperate))
+    util.Noteln(fmt.Sprintf("%s\n%s\n%s\n%s\n%s\n%s\n", config.SpaceStr+configureOperate, config.SpaceStr+autoCompleteOperate, config.SpaceStr+updateOperate, config.SpaceStr+metaOperate, config.SpaceStr+versionOperate, config.SpaceStr+historyOperate))
     if flag {
         serviceSupport()
     } else {
