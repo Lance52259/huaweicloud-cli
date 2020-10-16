@@ -1395,7 +1395,7 @@ func sendRequest(request *http.Request) (*http.Response, error) {
 
     if InnerRequestFlag {
         client = &http.Client{
-            Timeout: 60 * time.Second,
+            Timeout: TimeoutMap[config.ReadTimeout] * time.Second,
             Transport: &http.Transport{
                 TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
             },
