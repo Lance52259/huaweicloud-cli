@@ -1878,10 +1878,8 @@ func checkTimeoutParams(commandStr []string) error {
         if paramKey == config.ReadTimeout || paramKey == config.ConnectTimeout || paramKey == config.ConnectTimeoutWithCli || paramKey == config.ReadTimeoutWithCli {
             timeoutMap[paramKey] = paramvalue
         }
-        if paramKey == config.ProfileField || paramKey == config.ProfileFieldWithCli {
-            profileName = paramvalue
-        }
     }
+    profileName, paramKey := getReservedItemValueByName(commandStr, config.ProfileField)
     // 设置readTimeoout的值
     if err := setTimeoutByCondition(timeoutMap, config.ReadTimeout, config.ReadTimeoutWithCli, config.MaxReadTimeout); err != nil {
         return err
@@ -1893,7 +1891,7 @@ func checkTimeoutParams(commandStr []string) error {
     }
 
     // 从配置文件中拿值
-    currentProfile, err := getProfile(profileName)
+    currentProfile, err := config.GetProfile(profileName, paramKey)
     if err != nil {
         return err
     }
@@ -1905,23 +1903,6 @@ func checkTimeoutParams(commandStr []string) error {
     }
     util.CLIDebug(fmt.Sprintf("TimeoutMap [readTimeout] : %d , TimeoutMap [connectTimeout] : %d", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
     return nil
-}
-
-func getProfile(profileName string) (config.Profile, error) {
-    configuration, err := config.GetConfiguration()
-    if err != nil {
-        util.CLIDebug("getProfile.GetConfiguration faild.")
-        return config.Profile{}, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, config.Language))
-    }
-    if profileName == config.NullString {
-        profileName = configuration.CurrentProfile
-    }
-    currentProfile, ok := configuration.GetProfile(profileName)
-    if !ok {
-        util.CLIDebug("getProfile.GetProfile faild.")
-        return config.Profile{}, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_UNKNOW_ERROR, config.Language, config.ProfileField, profileName))
-    }
-    return currentProfile, nil
 }
 
 func setTimeoutByCondition(timeoutMap map[string]string, timeout, timeoutWithCli string, maxTimeout int) error {
