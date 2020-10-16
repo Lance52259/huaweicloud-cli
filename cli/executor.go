@@ -1397,6 +1397,10 @@ func sendRequest(request *http.Request) (*http.Response, error) {
         client = &http.Client{
             Timeout: TimeoutMap[config.ReadTimeout] * time.Second,
             Transport: &http.Transport{
+                DialContext: (&net.Dialer{
+                    // 拨号等待连接完成的最大时间，零表示没有超时
+                    Timeout: TimeoutMap[config.ConnectTimeout] * time.Second,
+                }).DialContext,
                 TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
             },
         }
@@ -1901,17 +1905,17 @@ func checkTimeoutParams(commandStr []string) error {
     if _, ok := TimeoutMap[config.ReadTimeout]; !ok {
         TimeoutMap[config.ReadTimeout] = time.Duration(currentProfile.ReadTimeout)
     }
-    util.CLIDebug(fmt.Sprintf("TimeoutMap [readTimeout] : %d , TimeoutMap [connectTimeout] : %d", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
+    util.CLIDebug(fmt.Sprintf("readTimeout : %d s, connectTimeout : %d s", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
     return nil
 }
 
 func setTimeoutByCondition(timeoutMap map[string]string, timeout, timeoutWithCli string, maxTimeout int) error {
-    if readTimeoutWithCli, ok := timeoutMap[timeoutWithCli]; ok {
-        if err := setTimeout(timeout, readTimeoutWithCli, maxTimeout); err != nil {
+    if timeoutWithCliStr, ok := timeoutMap[timeoutWithCli]; ok {
+        if err := setTimeout(timeout, timeoutWithCliStr, maxTimeout); err != nil {
             return err
         }
-    } else if readTimeout, ok := timeoutMap[timeout]; ok {
-        if err := setTimeout(timeout, readTimeout, maxTimeout); err != nil {
+    } else if timeoutStr, ok := timeoutMap[timeout]; ok {
+        if err := setTimeout(timeout, timeoutStr, maxTimeout); err != nil {
             return err
         }
     }
@@ -1923,6 +1927,6 @@ func setTimeout(key, value string, maxTimeout int) error {
     if err != nil || timeout <= 0 || timeout > maxTimeout {
         return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.Language, key, value, config.SupportUrl))
     }
-    TimeoutMap[key] = time.Duration(timeout) * time.Second
+    TimeoutMap[key] = time.Duration(timeout)
     return nil
 }
