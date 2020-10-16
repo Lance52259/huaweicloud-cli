@@ -436,9 +436,8 @@ func TestDoConfigureCmd(t *testing.T) {
         SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", ConnectTimeout: 5, ReadTimeout: 10}
     cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-access-key=TESTACCESSKEYIDNUM01", "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     doConfigureCmd(cmd)
-    _, err := config.GetConfiguration()
+    profile, err := getCurrentProfile(nil)
     assert.Nil(t, err)
-    profile := config.GetCurrentProfile()
     cipherKey, err := config.LoadCipherKey()
     assert.Nil(t, err)
     conf, err := config.LoadConfiguration(cipherKey)
@@ -1053,9 +1052,9 @@ func TestProcessServiceCommand(t *testing.T) {
         hCloud,
         "HWCloudCliTest",
         "ApiexplorerAuthFalse",
-        "--Authorization=Basic aHVpZHVAY29ycDpjbnAyMDBASFcxMjM0",
+        "--Authorization=Basic xxxxxxxxxxxxxxxxxnMjM0",
         "--clientType=0",
-        "--account=huuu@corp",
+        "--account=huuu@cooo",
         "--connect-timeout=5",
         "--read-timeout=13",
         "--cli-read-timeout=13",
@@ -1067,9 +1066,9 @@ func TestProcessServiceCommand(t *testing.T) {
         hCloud,
         "HWCloudCliTest",
         "ApiexplorerAuthFalse",
-        "--Authorization=Basic aHVpZHVAY29ycDpjbnAyMDBASFcxMjM0",
+        "--Authorization=Basic xxxxxxxxxxxxxxxxxnMjM0",
         "--clientType=0",
-        "--account=huuu@corp",
+        "--account=huuu@cooo",
         "--connect-timeout=5",
         "--read-timeout=13",
         "--cli-connect-timeout=0",

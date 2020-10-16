@@ -50,11 +50,11 @@ func TestConfiguration_getProfile(t *testing.T) {
     }
 
     defaultProfile.config = configuration
-    p, isExist := configuration.getProfile(profileName)
+    p, isExist := configuration.GetProfile(profileName)
     assert.True(t, isExist)
     assert.Equal(t, defaultProfile, p)
 
-    p, isExist = configuration.getProfile("test")
+    p, isExist = configuration.GetProfile("test")
     assert.False(t, isExist)
     assert.Equal(t, Profile{ProfileName: "test", config: configuration}, p)
 }
@@ -122,7 +122,7 @@ func TestNormalInit(t *testing.T) {
     configuration.modifyProfile(p)
     assert.Equal(t, configuration, config)
 
-    pf, isExist := config.getProfile(profileName)
+    pf, isExist := config.GetProfile(profileName)
     assert.True(t, isExist)
     pf.SetConfiguration(nil)
     assert.Equal(t, p, pf)
@@ -336,6 +336,15 @@ func TestGetProfile(t *testing.T) {
     assert.NotNil(t, err)
 }
 
+func TestLoadCurrentProfile(t *testing.T) {
+    config := CreateConfiguration("test01")
+    err := saveConfiguration(config)
+    assert.Nil(t, err)
+    _, err = LoadCurrentProfile()
+    assert.Nil(t, err)
+    deleteConfiguration()
+}
+
 func TestSetCurrentProfile(t *testing.T) {
     intputProfile := Profile{ProfileName: "test", XAuthToken: "1", AuthMode: meta.XAuthToken}
     SetCurrentProfile(intputProfile)
@@ -374,14 +383,14 @@ func TestSetConfigure(t *testing.T) {
     if err == nil {
         currentProfile = configuration.CurrentProfile
         configuration.deleteProfile(profileName)
-        profile, isProfileExist := configuration.getProfile(profileName)
+        profile, isProfileExist := configuration.GetProfile(profileName)
         assert.Equal(t, NullString, profile.ProfileName)
         assert.False(t, isProfileExist)
     }
     SetConfigure(paramMap)
     configuration, err = GetConfiguration()
     assert.Nil(t, err)
-    profile, isProfileExist := configuration.getProfile(profileName)
+    profile, isProfileExist := configuration.GetProfile(profileName)
     assert.Equal(t, profileName, profile.ProfileName)
     assert.True(t, isProfileExist)
     configuration.deleteProfile(profileName)

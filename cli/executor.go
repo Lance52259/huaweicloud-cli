@@ -1095,7 +1095,7 @@ func getCurrentProfile(options []string) (config.Profile, error) {
         return profile, nil
     }
 
-    return config.GetCurrentProfile(), nil
+    return  config.LoadCurrentProfile()
 }
 
 func setObjectParamValue(paramKey, paramValue string, upItem map[string]interface{}) {
@@ -1742,7 +1742,6 @@ func processServiceCommand(serviceCmd []string) {
         util.Errorln(err)
         return
     }
-    command.isMultiple = isMultiple
 
     if command.isHelp {
         command.help(serviceCmd)
@@ -1872,45 +1871,66 @@ func SetCliIsMutual(commandStr []string) {
 // 预处理readTimeout和connectTimeout的值:默认cli-为预留参数优先处理
 func checkTimeoutParams(commandStr []string) error {
     var timeoutMap = make(map[string]string)
+    var profileName string
     for _, v := range commandStr {
-        if strings.Contains(v, config.ReadTimeout) || strings.Contains(v, config.ConnectTimeout) {
-            key, value := getParamDetail(v)
-            timeoutMap[key] = value
+        paramKey, paramvalue := getParamDetail(v)
+        if paramKey == config.ReadTimeout || paramKey == config.ConnectTimeout || paramKey == config.ConnectTimeoutWithCli || paramKey == config.ReadTimeoutWithCli {
+            timeoutMap[paramKey] = paramvalue
+        }
+        if paramKey == config.ProfileField || paramKey == config.ProfileFieldWithCli {
+            profileName = paramvalue
         }
     }
     // 设置readTimeoout的值
-    err := setTimeoutByCondition(timeoutMap, config.ReadTimeout, config.ReadTimeoutWithCli, config.MaxReadTimeout)
-    if err != nil {
+    if err := setTimeoutByCondition(timeoutMap, config.ReadTimeout, config.ReadTimeoutWithCli, config.MaxReadTimeout); err != nil {
         return err
     }
 
     // 设置connectTimeoout的值
-    err = setTimeoutByCondition(timeoutMap, config.ConnectTimeout, config.ConnectTimeoutWithCli, config.MaxConnectTimeout)
-    if err != nil {
+    if err := setTimeoutByCondition(timeoutMap, config.ConnectTimeout, config.ConnectTimeoutWithCli, config.MaxConnectTimeout); err != nil {
         return err
     }
 
-    profile := config.CurrentProfile
+    // 从配置文件中拿值
+    currentProfile, err := getProfile(profileName)
+    if err != nil {
+        return err
+    }
     if _, ok := TimeoutMap[config.ConnectTimeout]; !ok {
-        TimeoutMap[config.ConnectTimeout] = time.Duration(profile.ConnectTimeout)
+        TimeoutMap[config.ConnectTimeout] = time.Duration(currentProfile.ConnectTimeout)
     }
     if _, ok := TimeoutMap[config.ReadTimeout]; !ok {
-        TimeoutMap[config.ReadTimeout] = time.Duration(profile.ReadTimeout)
+        TimeoutMap[config.ReadTimeout] = time.Duration(currentProfile.ReadTimeout)
     }
     util.CLIDebug(fmt.Sprintf("TimeoutMap [readTimeout] : %d , TimeoutMap [connectTimeout] : %d", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
     return nil
 }
 
+func getProfile(profileName string) (config.Profile, error) {
+    configuration, err := config.GetConfiguration()
+    if err != nil {
+        util.CLIDebug("getProfile.GetConfiguration faild.")
+        return config.Profile{}, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, config.Language))
+    }
+    if profileName == config.NullString {
+        profileName = configuration.CurrentProfile
+    }
+    currentProfile, ok := configuration.GetProfile(profileName)
+    if !ok {
+        util.CLIDebug("getProfile.GetProfile faild.")
+        return config.Profile{}, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_UNKNOW_ERROR, config.Language, config.ProfileField, profileName))
+    }
+    return currentProfile, nil
+}
+
 func setTimeoutByCondition(timeoutMap map[string]string, timeout, timeoutWithCli string, maxTimeout int) error {
     if readTimeoutWithCli, ok := timeoutMap[timeoutWithCli]; ok {
-        e := setTimeout(timeout, readTimeoutWithCli, maxTimeout)
-        if e != nil {
-            return e
+        if err := setTimeout(timeout, readTimeoutWithCli, maxTimeout); err != nil {
+            return err
         }
     } else if readTimeout, ok := timeoutMap[timeout]; ok {
-        e := setTimeout(timeout, readTimeout, maxTimeout)
-        if e != nil {
-            return e
+        if err := setTimeout(timeout, readTimeout, maxTimeout); err != nil {
+            return err
         }
     }
     return nil
@@ -1918,13 +1938,9 @@ func setTimeoutByCondition(timeoutMap map[string]string, timeout, timeoutWithCli
 
 func setTimeout(key, value string, maxTimeout int) error {
     timeout, err := strconv.Atoi(value)
-    if err != nil || timeout <= 0 {
+    if err != nil || timeout <= 0 || timeout > maxTimeout {
         return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.Language, key, value, config.SupportUrl))
     }
-    if timeout > maxTimeout {
-        TimeoutMap[key] = time.Duration(maxTimeout)
-    } else {
-        TimeoutMap[key] = time.Duration(timeout)
-    }
+    TimeoutMap[key] = time.Duration(timeout) * time.Second
     return nil
 }

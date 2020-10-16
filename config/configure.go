@@ -41,7 +41,8 @@ func CreateConfiguration(profileName string) Configuration {
     }
 }
 
-func (conf *Configuration) getProfile(name string) (Profile, bool) {
+// 获取指定的Pfofile
+func (conf *Configuration) GetProfile(name string) (Profile, bool) {
     for _, pf := range conf.Profiles {
         if pf.ProfileName == name {
             pf.config = conf
@@ -196,7 +197,7 @@ func GetProfile(name, paramKey string) (Profile, error) {
         name = configuration.CurrentProfile
     }
 
-    profile, ok := configuration.getProfile(name)
+    profile, ok := configuration.GetProfile(name)
     if !ok {
         return profile, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_UNKNOW_ERROR, Language, paramKey, name))
     }
@@ -211,6 +212,21 @@ func GetCurrentProfile() Profile {
 // 指定当前的profile信息
 func SetCurrentProfile(profile Profile) {
     CurrentProfile = profile
+}
+
+// 加载当前的profile信息
+func LoadCurrentProfile() (Profile, error) {
+    var profile Profile
+    configuration, err := GetConfiguration()
+    if err != nil {
+        return profile, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
+    }
+    profile, ok := configuration.GetProfile(configuration.CurrentProfile)
+    if !ok {
+        return profile, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_CURRENT_PROFILE_NOSET_ERROR, Language, configuration.CurrentProfile))
+    }
+    SetCurrentProfile(profile)
+    return profile, nil
 }
 
 // 校验configure级命令的参数
@@ -321,18 +337,11 @@ func GetConfiguration() (Configuration, error) {
             return configuration, err
         }
     } else {
-        if saveFlag {
-            if err = saveConfiguration(configuration); err != nil {
-                util.CLIDebug("configure.GetConfiguration.saveFlag save config file failed")
-                return configuration, err
-            }
-        }
         cipherKey, err := getCipherKey()
         if err != nil {
             util.CLIDebug("configure.GetConfiguration failed to get files")
             return configuration, err
         }
-
         rootCryptKey := util.CreateCryptKey(cipherKey.roots)
         cryptKey, err := getDecryptCryptKey(configuration.Crypter, rootCryptKey)
         if err != nil {
@@ -341,20 +350,14 @@ func GetConfiguration() (Configuration, error) {
         }
         // 给configuration的CryptKey字段赋值明文
         configuration.Crypter = cryptKey
-    }
-    if _, err := getCurrentProfile(configuration); err != nil {
-        return configuration, err
+        if saveFlag {
+            if err = saveConfiguration(configuration); err != nil {
+                util.CLIDebug("configure.GetConfiguration.saveFlag save config file failed")
+                return configuration, err
+            }
+        }
     }
     return configuration, nil
-}
-
-func getCurrentProfile(conf Configuration) (Profile, error) {
-    profile, ok := conf.getProfile(conf.CurrentProfile)
-    if !ok {
-        return profile, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_CURRENT_PROFILE_NOSET_ERROR, Language, conf.CurrentProfile))
-    }
-    SetCurrentProfile(profile)
-    return profile, nil
 }
 
 func getInitParam(paramMap map[string]string, key string) error {
@@ -634,7 +637,7 @@ func ModifyConfiguration(paramMap map[string]string) error {
         configuration.setLanguage(paramMap[lang])
     }
 
-    profile, isExist := configuration.getProfile(paramMap[ProfileField])
+    profile, isExist := configuration.GetProfile(paramMap[ProfileField])
     if !isExist {
         if err := checkNewSet(paramMap); err != nil {
             return err
@@ -737,9 +740,15 @@ func checkParams(paramMap map[string]string, standardParamMap map[string]string)
         if v == Mode && paramValue != string(meta.XAuthToken) && paramValue != string(meta.AkSk) {
             return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, paramKey, paramValue))
         }
-        if v == ReadTimeout || v == ConnectTimeout || v == ReadTimeoutWithCli || v == ConnectTimeoutWithCli {
+        if v == ReadTimeout || v == ReadTimeoutWithCli {
             timeout, err := strconv.Atoi(paramValue)
-            if err != nil || timeout <= 0 {
+            if err != nil || timeout <= 0 || timeout > MaxReadTimeout {
+                return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
+            }
+        }
+        if v == ConnectTimeout || v == ConnectTimeoutWithCli {
+            timeout, err := strconv.Atoi(paramValue)
+            if err != nil || timeout <= 0 || timeout > MaxConnectTimeout {
                 return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
             }
         }
@@ -778,7 +787,7 @@ func Show(paramMap map[string]string) {
         return
     }
 
-    profile, ok := configuration.getProfile(profileName)
+    profile, ok := configuration.GetProfile(profileName)
     if !ok {
         util.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, paramKey, profileName))
         return

@@ -62,43 +62,33 @@ func (p *Profile) setExpiredTime(expiredTime string) {
 
 // 设置profile的readTimeout值
 func (p *Profile) setReadTimeout(readTimeout string) error {
-    if readTimeout == NullString && p.ReadTimeout != 0 {
-        return nil
-    }
     if readTimeout == NullString {
-        p.ReadTimeout = DefaultReadTimeout
+        if p.ReadTimeout == 0 {
+            p.ReadTimeout = DefaultReadTimeout
+        }
         return nil
     }
     timeout, err := strconv.Atoi(readTimeout)
     if err != nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, Language, fmt.Sprintf(" %s <%s> ", ReadTimeout, ReadTimeoutWithCli)))
     }
-    if timeout > MaxReadTimeout {
-        p.ReadTimeout = MaxReadTimeout
-    } else {
-        p.ReadTimeout = timeout
-    }
+    p.ReadTimeout = timeout
     return nil
 }
 
 // 设置profile的connectTimeout值
 func (p *Profile) setConnectTimeout(connectTimeout string) error {
-    if connectTimeout == NullString && p.ConnectTimeout != 0 {
-        return nil
-    }
     if connectTimeout == NullString {
-        p.ConnectTimeout = DefaultConnectTimeout
+        if p.ConnectTimeout == 0 {
+            p.ConnectTimeout = DefaultConnectTimeout
+        }
         return nil
     }
     timeout, err := strconv.Atoi(connectTimeout)
     if err != nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, Language, fmt.Sprintf(" %s <%s> ", ConnectTimeout, ConnectTimeoutWithCli)))
     }
-    if timeout > MaxConnectTimeout {
-        p.ConnectTimeout = MaxConnectTimeout
-    } else {
-        p.ConnectTimeout = timeout
-    }
+    p.ConnectTimeout = timeout
     return nil
 }
 
