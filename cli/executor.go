@@ -495,10 +495,11 @@ func getRegionForYaml(commandStr []string, service, operation string, isAutoComp
     if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && (isNormalGlobalService(service) || isSpecialGlobalService(service)) {
         region = meta.GlobalRegion
     }
-    regionAndProfileValue, regionIndex := getRegionAndProfileValue(commandStr)
+    regionAndProfileValue, regionIndexTemp := getRegionAndProfileValue(commandStr)
     // regionAndProfileValue索引位与对应的值: 0.cli-region的值;1.region的值;2.cli-profile的值;3.profile的值
     if regionAndProfileValue[0] != config.NullString {
         region = regionAndProfileValue[0]
+        regionIndex = regionIndexTemp
         return
     }
     if regionAndProfileValue[1] != config.NullString {
@@ -511,7 +512,7 @@ func getRegionForYaml(commandStr []string, service, operation string, isAutoComp
                 }
                 if systemParam {
                     // 作为系统命令时，移除当前命令行中的region
-                    return regionAndProfileValue[1], regionIndex
+                    return regionAndProfileValue[1], regionIndexTemp
                 }
                 if interfaceParam {
                     // 作为接口参数时，需要从profile里获取region信息

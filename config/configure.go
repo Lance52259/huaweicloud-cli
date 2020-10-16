@@ -740,17 +740,9 @@ func checkParams(paramMap map[string]string, standardParamMap map[string]string)
         if v == Mode && paramValue != string(meta.XAuthToken) && paramValue != string(meta.AkSk) {
             return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, paramKey, paramValue))
         }
-        if v == ReadTimeout || v == ReadTimeoutWithCli {
-            timeout, err := strconv.Atoi(paramValue)
-            if err != nil || timeout <= 0 || timeout > MaxReadTimeout {
-                return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
-            }
-        }
-        if v == ConnectTimeout || v == ConnectTimeoutWithCli {
-            timeout, err := strconv.Atoi(paramValue)
-            if err != nil || timeout <= 0 || timeout > MaxConnectTimeout {
-                return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
-            }
+
+        if err := checkTimeoutParams(v, paramValue, paramKey); err != nil {
+            return err
         }
 
         if RegExp, ok := ConfigureInitRegExp[v]; ok {
@@ -760,6 +752,24 @@ func checkParams(paramMap map[string]string, standardParamMap map[string]string)
         }
 
         standardParamMap[v] = paramValue
+    }
+    return nil
+}
+
+func checkTimeoutParams(v string, paramValue string, paramKey string) error {
+    if v == ReadTimeout {
+        return checkTimeout(paramValue, paramKey, MaxReadTimeout)
+    }
+    if v == ConnectTimeout {
+        return checkTimeout(paramValue, paramKey, MaxConnectTimeout)
+    }
+    return nil
+}
+
+func checkTimeout(paramValue, paramKey string, maxValue int) error {
+    timeout, err := strconv.Atoi(paramValue)
+    if err != nil || timeout <= 0 || timeout > maxValue {
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
     }
     return nil
 }
