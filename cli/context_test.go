@@ -40,7 +40,7 @@ func TestBuildContext(t *testing.T) {
     }
 
     inputParams := getCommandParams(serviceCmd)
-    command, region, _, err := constructCommand(serviceCmd)
+    command, region, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     ctx, err := NewCLIContext(&command, inputParams, region)
     assert.Nil(t, err)
@@ -76,7 +76,7 @@ func TestGetRegion(t *testing.T) {
     }
 
     inputParams := getCommandParams(serviceCmd)
-    command, _, _, err := constructCommand(serviceCmd)
+    command, _, _, err := constructCommand(serviceCmd, true)
     assert.Nil(t, err)
 
     ctx := &Context{
@@ -116,12 +116,6 @@ func TestGetRegion(t *testing.T) {
     assert.Equal(t, "br-iaas-odin1", region)
 }
 
-func TestSetProfileFromConfig(t *testing.T) {
-    var ctx Context
-    err := setProfileFromConfig(&ctx)
-    assert.NotNil(t, err)
-}
-
 func TestGetValueFromOptions(t *testing.T) {
     options := []string{"--region=xxx", "--output=json"}
     key := "output"
@@ -133,7 +127,7 @@ func TestUseAnonymousParamCheck(t *testing.T) {
     SetInnerRequestFlag()
     meta.SetDefaultPath()
     inputParams := getCommandParams(commonServiceCmd)
-    command, region, _, err := constructCommand(commonServiceCmd)
+    command, region, _, err := constructCommand(commonServiceCmd, false)
     assert.Nil(t, err)
     ctx, err := NewCLIContext(&command, inputParams, region)
     assert.Nil(t, err)
@@ -146,7 +140,7 @@ func TestAddDomainIdHeader(t *testing.T) {
     meta.SetDefaultPath()
     serviceCmd := append(commonServiceCmd, "--domain-id=TESTdomainId")
     inputParams := getCommandParams(serviceCmd)
-    command, region, _, err := constructCommand(serviceCmd)
+    command, region, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     ctx, err := NewCLIContext(&command, inputParams, region)
     assert.Nil(t, err)
@@ -176,7 +170,7 @@ func TestUseAnonymousProfile(t *testing.T) {
     SetInnerRequestFlag()
     meta.SetDefaultPath()
     inputParams := getCommandParams(commonServiceCmd)
-    command, region, _, err := constructCommand(commonServiceCmd)
+    command, region, _, err := constructCommand(commonServiceCmd, false)
     assert.Nil(t, err)
     ctx, err := NewCLIContext(&command, inputParams, region)
     assert.Nil(t, err)
@@ -292,7 +286,7 @@ func TestGetAnonymousAKSK(t *testing.T) {
     SetInnerRequestFlag()
     meta.SetDefaultPath()
     inputParams := getCommandParams(commonServiceCmd)
-    command, region, _, err := constructCommand(commonServiceCmd)
+    command, region, _, err := constructCommand(commonServiceCmd, false)
     assert.Nil(t, err)
     ctx, err := NewCLIContext(&command, inputParams, region)
     assert.Nil(t, err)

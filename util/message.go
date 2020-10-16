@@ -191,6 +191,8 @@ const (
     MSG_LANG_USAGE_TIP                                       = "LANG_USAGE_TIP"
     MSG_SECURITY_TOKEN_USAGE_TIP                             = "SECURITY_TOKEN_USAGE_TIP"
     MSG_X_AUTH_TOKEN_USAGE_TIP                               = "X_AUTH_TOKEN_USAGE_TIP"
+    MSG_READ_TIMEOUT_USAGE_TIP                               = "READ_TIMEOUT_USAGE_TIP"
+    MSG_CONNECT_TIMEOUT_USAGE_TIP                            = "CONNECT_TIMEOUT_USAGE_TIP"
     MSG_PARAM_INVALID_ARRAYVALUE_ERROR                       = "PARAM_INVALID_ARRAYVALUE_ERROR"
     MSG_JSONINPUT_FILE_PARSE_ERROR                           = "JSONINPUT_FILE_PARSE_ERROR"
     MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP        = "PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP"
@@ -215,6 +217,8 @@ const (
     MSG_CONVERT_STR_TO_MAP_ERROR                             = "CONVERT_STR_TO_MAP_ERROR"
     MSG_CONFIG_PARSE_FAILED_ERROR                            = "CONFIG_PARSE_FAILED_ERROR"
     MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP                    = "INPUT_RESERVED_PARAM_PRIORITY_TIP"
+    MSG_PARAMETER_CONVERSION_ERROR                           = "PARAMETER_CONVERSION_ERROR"
+    MSG_CLIENT_TIMEOUT_TIP                                   = "CLIENT_TIMEOUT_TIP"
 )
 
 func init() {
@@ -325,6 +329,10 @@ func paramInit() {
     dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_EN_SUFFIX] = "Not array or slice, Can not be printed in a regular form"
     dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_CN_SUFFIX] = "列数太多无法展示"
     dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_EN_SUFFIX] = "Too many columns to display"
+    dict[ MSG_PARAMETER_CONVERSION_ERROR+LANG_CN_SUFFIX] = "参数%s类型转换失败"
+    dict[ MSG_PARAMETER_CONVERSION_ERROR+LANG_EN_SUFFIX] = "Parameter %s type conversion error"
+    dict[ MSG_CLIENT_TIMEOUT_TIP+LANG_CN_SUFFIX] = "客户端超时，请先检查配置文件或命令行中的connect-timeout和read-timeout的值"
+    dict[ MSG_CLIENT_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Client.Timeout,Check the values of connect-timeout and read-timeout in the config.json or command line first"
 }
 
 func outPutParamInit() {
@@ -515,6 +523,10 @@ func usageInit() {
     dict[MSG_SECURITY_TOKEN_USAGE_TIP+LANG_EN_SUFFIX] = "The temporary token obtained by the user must be used at the same time as the temporary AKSK"
     dict[MSG_X_AUTH_TOKEN_USAGE_TIP+LANG_CN_SUFFIX] = "系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息"
     dict[MSG_X_AUTH_TOKEN_USAGE_TIP+LANG_EN_SUFFIX] = "The access token issued by the system to the IAM user, which carries the user's identity, permissions and other information"
+    dict[MSG_READ_TIMEOUT_USAGE_TIP+LANG_CN_SUFFIX] = "指定I/O超时时间(秒)"
+    dict[MSG_READ_TIMEOUT_USAGE_TIP+LANG_EN_SUFFIX] = "Set I/O timeout(seconds)"
+    dict[MSG_CONNECT_TIMEOUT_USAGE_TIP+LANG_CN_SUFFIX] = "指定请求连接超时时间(秒)"
+    dict[MSG_CONNECT_TIMEOUT_USAGE_TIP+LANG_EN_SUFFIX] = "set connect timeout(seconds)"
     dict[MSG_AUTO_COMPLETE_ON_USAGE_TIP+LANG_CN_SUFFIX] = "开启自动补全功能"
     dict[MSG_AUTO_COMPLETE_ON_USAGE_TIP+LANG_EN_SUFFIX] = "Open the automatic completion function."
     dict[MSG_AUTO_COMPLETE_OFF_USAGE_TIP+LANG_CN_SUFFIX] = "关闭自动补全功能"

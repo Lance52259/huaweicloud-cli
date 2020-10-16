@@ -5,6 +5,7 @@ import (
     "bytes"
     "crypto/tls"
     "encoding/json"
+    "errors"
     "fmt"
     "gopkg.in/yaml.v2"
     "hwcloudcli/config"
@@ -403,11 +404,11 @@ func initObsOperation(command *Command) {
     }
 }
 
-func constructCommand(commandStr []string) (command Command, region string, regionIndex int, err error) {
+func constructCommand(commandStr []string, isMultiple bool) (command Command, region string, regionIndex int, err error) {
     regionIndex = config.IndexInitValue
     command.service = commandStr[1]
     command.operation = commandStr[2]
-
+    command.isMultiple = isMultiple
     command.isHelp = util.IsHelp(commandStr)
 
     if IsSystemCommand(command.service) {
@@ -494,10 +495,11 @@ func getRegionForYaml(commandStr []string, service, operation string, isAutoComp
     if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && (isNormalGlobalService(service) || isSpecialGlobalService(service)) {
         region = meta.GlobalRegion
     }
-    regionAndProfileValue, regionIndex := getRegionAndProfileValue(commandStr)
+    regionAndProfileValue, regionIndexTemp := getRegionAndProfileValue(commandStr)
     // regionAndProfileValue索引位与对应的值: 0.cli-region的值;1.region的值;2.cli-profile的值;3.profile的值
     if regionAndProfileValue[0] != config.NullString {
         region = regionAndProfileValue[0]
+        regionIndex = regionIndexTemp
         return
     }
     if regionAndProfileValue[1] != config.NullString {
@@ -510,7 +512,7 @@ func getRegionForYaml(commandStr []string, service, operation string, isAutoComp
                 }
                 if systemParam {
                     // 作为系统命令时，移除当前命令行中的region
-                    return regionAndProfileValue[1], regionIndex
+                    return regionAndProfileValue[1], regionIndexTemp
                 }
                 if interfaceParam {
                     // 作为接口参数时，需要从profile里获取region信息
@@ -548,7 +550,7 @@ func getRegionValueFromCmdProfile(cliProfileValue, nonCliProfileValue string) (r
     return
 }
 
-func setApiDefinitionOutputWhenTable(cliContext *Context, apiDef *meta.ApiDefinition) {
+func setTableParams(cliContext *Context, apiDef *meta.ApiDefinition) {
 
     tableParam := getOutPutParamsFromSlice(cliContext.options)
     // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值;
@@ -1083,7 +1085,6 @@ func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
 }
 
 func getCurrentProfile(options []string) (config.Profile, error) {
-
     profileName, paramKey := getReservedItemValueByName(options, config.ProfileField)
     if len(profileName) > 0 {
         profile, err := config.GetProfile(profileName, paramKey)
@@ -1095,7 +1096,7 @@ func getCurrentProfile(options []string) (config.Profile, error) {
         return profile, nil
     }
 
-    return config.LoadCurrentProfile()
+    return  config.LoadCurrentProfile()
 }
 
 func setObjectParamValue(paramKey, paramValue string, upItem map[string]interface{}) {
@@ -1369,18 +1370,24 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
 
 func sendRequest(request *http.Request) (*http.Response, error) {
     client := &http.Client{
-        Timeout: 60 * time.Second,
+        // 指定此客户端请求的时间限制。超时包括连接时间、任何重定向和读取响应正文。零表示没有超时
+        Timeout: TimeoutMap[config.ReadTimeout] * time.Second,
         Transport: &http.Transport{
             Proxy: http.ProxyFromEnvironment,
             DialContext: (&net.Dialer{
-                Timeout:   30 * time.Second,
+                // 拨号等待连接完成的最大时间，零表示没有超时
+                Timeout: TimeoutMap[config.ConnectTimeout] * time.Second,
+                // 指定活动网络连接的保活探测间隔。如果为零，则使用默认值（当前为15秒）发送保活探测（如果协议和操作系统支持）。
                 KeepAlive: 30 * time.Second,
                 DualStack: true,
             }).DialContext,
-            ForceAttemptHTTP2:     true,
-            MaxIdleConns:          100,
-            IdleConnTimeout:       90 * time.Second,
-            TLSHandshakeTimeout:   10 * time.Second,
+            ForceAttemptHTTP2: true,
+            MaxIdleConns:      100,
+            // 空闲（保持活动）连接在关闭它之前保持空闲的最长时间。
+            IdleConnTimeout: 90 * time.Second,
+            // 等待TLS握手的最大时长，零表示没有超时
+            TLSHandshakeTimeout: 10 * time.Second,
+            // 指定在请求具有“Expect: 100-continue”标头时，在完全写入请求标头后等待服务器的第一个响应标头的时间量。零表示没有超时，并导致立即发送正文，而无需等待服务器批准。此时间不包括发送请求头的时间。
             ExpectContinueTimeout: 1 * time.Second,
             TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13},
         },
@@ -1388,7 +1395,7 @@ func sendRequest(request *http.Request) (*http.Response, error) {
 
     if InnerRequestFlag {
         client = &http.Client{
-            Timeout: 60 * time.Second,
+            Timeout: TimeoutMap[config.ReadTimeout] * time.Second,
             Transport: &http.Transport{
                 TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
             },
@@ -1397,7 +1404,11 @@ func sendRequest(request *http.Request) (*http.Response, error) {
 
     request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
 
-    return client.Do(request)
+    response, err := client.Do(request)
+    if err != nil && strings.Contains(err.Error(), "Client.Timeout") {
+        return response, errors.New(util.GetMessage(util.MSG_CLIENT_TIMEOUT_TIP, config.Language))
+    }
+    return response, err
 }
 
 func getContentTypeParam(headers []string) bool {
@@ -1716,18 +1727,22 @@ func setProfileFromConfig(cliContext *Context) error {
 }
 
 func processServiceCommand(serviceCmd []string) {
+    err := checkTimeoutParams(serviceCmd)
+    if err != nil {
+        util.Errorln(err)
+        return
+    }
     flag, isMultiple := checkServiceAndOperation(serviceCmd)
     if !flag {
         return
     }
 
-    command, regionValue, regionIndex, err := constructCommand(serviceCmd)
+    command, regionValue, regionIndex, err := constructCommand(serviceCmd, isMultiple)
 
     if err != nil {
         util.Errorln(err)
         return
     }
-    command.isMultiple = isMultiple
 
     if command.isHelp {
         command.help(serviceCmd)
@@ -1753,7 +1768,7 @@ func processServiceCommand(serviceCmd []string) {
         return
     }
 
-    setApiDefinitionOutputWhenTable(cliContext, command.definition)
+    setTableParams(cliContext, command.definition)
 
     // 构建上报用户信息
     debugTemp := util.DebugMode
@@ -1852,4 +1867,81 @@ func SetCliIsMutual(commandStr []string) {
             break
         }
     }
+}
+
+// 预处理readTimeout和connectTimeout的值:默认cli-为预留参数优先处理
+func checkTimeoutParams(commandStr []string) error {
+    var timeoutMap = make(map[string]string)
+    var profileName string
+    for _, v := range commandStr {
+        paramKey, paramvalue := getParamDetail(v)
+        if paramKey == config.ReadTimeout || paramKey == config.ConnectTimeout || paramKey == config.ConnectTimeoutWithCli || paramKey == config.ReadTimeoutWithCli {
+            timeoutMap[paramKey] = paramvalue
+        }
+        if paramKey == config.ProfileField || paramKey == config.ProfileFieldWithCli {
+            profileName = paramvalue
+        }
+    }
+    // 设置readTimeoout的值
+    if err := setTimeoutByCondition(timeoutMap, config.ReadTimeout, config.ReadTimeoutWithCli, config.MaxReadTimeout); err != nil {
+        return err
+    }
+
+    // 设置connectTimeoout的值
+    if err := setTimeoutByCondition(timeoutMap, config.ConnectTimeout, config.ConnectTimeoutWithCli, config.MaxConnectTimeout); err != nil {
+        return err
+    }
+
+    // 从配置文件中拿值
+    currentProfile, err := getProfile(profileName)
+    if err != nil {
+        return err
+    }
+    if _, ok := TimeoutMap[config.ConnectTimeout]; !ok {
+        TimeoutMap[config.ConnectTimeout] = time.Duration(currentProfile.ConnectTimeout)
+    }
+    if _, ok := TimeoutMap[config.ReadTimeout]; !ok {
+        TimeoutMap[config.ReadTimeout] = time.Duration(currentProfile.ReadTimeout)
+    }
+    util.CLIDebug(fmt.Sprintf("TimeoutMap [readTimeout] : %d , TimeoutMap [connectTimeout] : %d", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
+    return nil
+}
+
+func getProfile(profileName string) (config.Profile, error) {
+    configuration, err := config.GetConfiguration()
+    if err != nil {
+        util.CLIDebug("getProfile.GetConfiguration faild.")
+        return config.Profile{}, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, config.Language))
+    }
+    if profileName == config.NullString {
+        profileName = configuration.CurrentProfile
+    }
+    currentProfile, ok := configuration.GetProfile(profileName)
+    if !ok {
+        util.CLIDebug("getProfile.GetProfile faild.")
+        return config.Profile{}, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_UNKNOW_ERROR, config.Language, config.ProfileField, profileName))
+    }
+    return currentProfile, nil
+}
+
+func setTimeoutByCondition(timeoutMap map[string]string, timeout, timeoutWithCli string, maxTimeout int) error {
+    if readTimeoutWithCli, ok := timeoutMap[timeoutWithCli]; ok {
+        if err := setTimeout(timeout, readTimeoutWithCli, maxTimeout); err != nil {
+            return err
+        }
+    } else if readTimeout, ok := timeoutMap[timeout]; ok {
+        if err := setTimeout(timeout, readTimeout, maxTimeout); err != nil {
+            return err
+        }
+    }
+    return nil
+}
+
+func setTimeout(key, value string, maxTimeout int) error {
+    timeout, err := strconv.Atoi(value)
+    if err != nil || timeout <= 0 || timeout > maxTimeout {
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.Language, key, value, config.SupportUrl))
+    }
+    TimeoutMap[key] = time.Duration(timeout) * time.Second
+    return nil
 }
