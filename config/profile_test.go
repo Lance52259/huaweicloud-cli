@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package config
 
 import (
@@ -72,10 +73,6 @@ func TestProfile_IsValid(t *testing.T) {
 
     err = p.IsValid()
     assert.Nil(t, err)
-
-    p.setExpiredTime("2020-12-31 23:59:59")
-    err = p.setRegion("br-iaas-odin1")
-    assert.Nil(t, err)
 }
 
 func TestProfile_GetEncryptToken(t *testing.T) {
@@ -89,7 +86,7 @@ func TestProfile_GetEncryptToken(t *testing.T) {
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(profileName)
+    p, err := GetProfile(profileName, ProfileField)
     assert.Nil(t, err)
     assert.Equal(t, tokenValue, p.GetEncryptToken())
 
@@ -101,16 +98,17 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
     paramMap := map[string]string{
         ProfileField:    "test",
         Mode:            string(meta.XAuthToken),
-        "SecurityToken": "securityToken",
+        SecurityToken:   "securityToken",
+        XAuthToken:      "XAuthToken",
         Region:          "cn-north-1",
         SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
-    assert.Equal(t, paramMap["securityToken"], p.GetEncryptSecurityToken())
+    assert.Equal(t, paramMap[SecurityToken], p.GetEncryptSecurityToken())
 
     deleteConfiguration()
 }
@@ -139,7 +137,7 @@ func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
     assert.Equal(t, paramMap[SecretKey], p.GetEncryptSecretAccessKey())
 
@@ -160,7 +158,7 @@ func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
     assert.Equal(t, paramMap[AccessKey], p.GetEncryptAccessKeyId())
 
@@ -181,7 +179,7 @@ func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
 
     err = p.SetEncryptAkAndSk("TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX02")
@@ -205,7 +203,7 @@ func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
     err = p.SetEncryptAkAndSk("TESTACCESSKEYIDXXX02", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     assert.Nil(t, err)
@@ -219,19 +217,19 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
     paramMap := map[string]string{
         ProfileField:    "test",
         Mode:            string(meta.XAuthToken),
-        "SecurityToken": "securityToken",
+        SecurityToken:   "securityToken",
         Region:          "cn-north-1",
+        XAuthToken:      "XAuthToken",
         SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
-
+    assert.Equal(t, "securityToken", p.GetEncryptSecurityToken())
     p.setEncryptSecurityToken("securityTokenNew")
     assert.Equal(t, "securityTokenNew", p.GetEncryptSecurityToken())
-
     deleteConfiguration()
 }
 
@@ -244,7 +242,7 @@ func TestProfile_SetEncryptToken(t *testing.T) {
     err := Set(paramMap)
     assert.Nil(t, err)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
 
     p.SetEncryptToken("tokenNew")
@@ -256,7 +254,6 @@ func TestProfile_SetEncryptToken(t *testing.T) {
 func TestCreateProfile(t *testing.T) {
     profile := CreateProfile("default")
     assert.Equal(t, "default", profile.ProfileName)
-    assert.Equal(t, meta.AkSk, profile.AuthMode)
 }
 
 func TestSetExpiredTime(t *testing.T) {

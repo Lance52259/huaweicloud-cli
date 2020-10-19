@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -9,30 +10,30 @@ import (
     "hwcloudcli/util"
     "io/ioutil"
     "net/http"
-    "os"
     "strings"
     "time"
 )
 
 const (
-    id    = "id"
-    user  = "user"
-    token = "token"
-
+    id          = "id"
+    user        = "user"
+    token       = "token"
+    domain      = "domain"
     userIdTag   = "user_id"
     domainIdTag = "domain_id"
 )
-
+// 上报用户信息对象
 type ReportInfo struct {
     RegionId     string     `json:"region_id,omitempty"`
     ProductShort string     `json:"product_short,omitempty"`
     ApiName      string     `json:"api_name,omitempty"`
     InfoVersion  string     `json:"info_version,omitempty"`
-    UserId       string     `json:"user_id,omitempty"`
-    DomainId     string     `json:"domain_id,omitempty"`
     ActionType   ActionType `json:"action_type,omitempty"`
+    domainId     string
+    userId       string
 }
 
+// 构建上报用户信息对象的默认类型
 func CreateReportInfo() ReportInfo {
     return ReportInfo{
         ActionType: debug,
@@ -41,29 +42,18 @@ func CreateReportInfo() ReportInfo {
 
 // 上报用户使用信息
 func SendReportInfoRequest(reportInfo ReportInfo, url string) {
-    if !isNeedSendReportInfo(reportInfo.UserId) {
+    userMessage := getReportMessage()
+    if !isNeedSendReportInfo(userMessage, reportInfo.userId) {
         return
     }
-
     jsons, err := json.Marshal(reportInfo)
     if err != nil {
         util.CLIDebug("cli.SendReportInfoRequest Marshal reportInfo error:" + err.Error())
         return
     }
 
-    // 对打印信息进行脱敏处理
-    bodyStr := string(jsons)
-    if reportInfo.UserId != config.NullString {
-        desensitizedUserId := util.Desensitized(reportInfo.UserId)
-        bodyStr = strings.Replace(bodyStr, reportInfo.UserId, desensitizedUserId, -1)
-    }
-    if reportInfo.DomainId != config.NullString {
-        desensitizedDomainId := util.Desensitized(reportInfo.DomainId)
-        bodyStr = strings.Replace(bodyStr, reportInfo.DomainId, desensitizedDomainId, -1)
-    }
-
     util.CLIDebug("report info by url:" + url)
-    util.CLIDebug("report info by body:" + bodyStr)
+    util.CLIDebug("report info by body:" + string(jsons))
     body := bytes.NewReader(jsons)
     request, err := http.NewRequest(postMethod, url, body)
     if err != nil {
@@ -71,8 +61,16 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
         return
     }
 
+    if reportInfo.domainId != config.NullString {
+        request.Header.Add(xDomainId, reportInfo.domainId)
+    }
     request.Header.Add(contentTypeKey, tagApplicationJson)
 
+    err = getCredential(request, meta.AkSk)
+    if err != nil {
+        util.CLIDebug("cli.SendReportInfoRequest getCredential error:" + err.Error())
+        return
+    }
     response, err := sendRequest(request)
 
     if err != nil {
@@ -91,18 +89,22 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
             util.CLIDebug(fmt.Sprintf("cli.SendReportInfoRequest response StatusCode is failed: %v", response.StatusCode))
         }
     } else {
+        if err = saveReport(userMessage); err != nil {
+            util.CLIDebug("cli.SendReportInfoRequest save failed")
+        }
         util.CLIDebug(fmt.Sprintf("cli.SendReportInfoRequest response StatusCode is success: %v", response.StatusCode))
     }
 }
 
-func ConstructReportInfo(operation string, commandStr []string) ReportInfo {
+// 构建上报用户信息
+func ConstructReportInfo(operation, regionValue string, commandStr []string) ReportInfo {
     reportInfo := CreateReportInfo()
     if len(commandStr) > 1 && !strings.HasPrefix(commandStr[1], config.ParamOnePrefix) {
         reportInfo.ProductShort = commandStr[1]
     }
 
     if operation != config.NullString {
-        split := strings.Split(operation, string(os.PathSeparator))
+        split := strings.Split(operation, refSeparator)
         if len(split) == 2 {
             reportInfo.ApiName = split[0]
             reportInfo.InfoVersion = split[1]
@@ -111,7 +113,7 @@ func ConstructReportInfo(operation string, commandStr []string) ReportInfo {
         }
     }
 
-    if IsHelp(commandStr) {
+    if util.IsHelp(commandStr) {
         reportInfo.ActionType = view
     }
 
@@ -119,12 +121,14 @@ func ConstructReportInfo(operation string, commandStr []string) ReportInfo {
         reportInfo.ActionType = overview
     }
 
-    reportInfo.RegionId = getRegionForYaml(commandStr, reportInfo.ProductShort)
-
+    if regionValue == config.NullString {
+        regionValue, _ = getRegionForYaml(commandStr, reportInfo.ProductShort, operation, true)
+    }
+    reportInfo.RegionId = regionValue
     if config.CurrentProfile.AuthMode == meta.XAuthToken {
-        reportInfo.UserId, reportInfo.DomainId = GetUserIdAndDomainIdByToken(reportInfo.RegionId)
+        reportInfo.userId, reportInfo.domainId = GetUserIdAndDomainIdByToken(reportInfo.RegionId)
     } else if config.CurrentProfile.AuthMode == meta.AkSk {
-        reportInfo.UserId, reportInfo.DomainId = GetUserIdAndDomainIdByAk()
+        reportInfo.userId, reportInfo.domainId = GetUserIdAndDomainIdByAk()
     }
     return reportInfo
 }
@@ -138,6 +142,7 @@ func isNoParam(commandStr []string) bool {
     return true
 }
 
+// 通过AKSK获取用户id和doaminId
 func GetUserIdAndDomainIdByAk() (userId, domainId string) {
     flag, isMultiple, operation := isOperationValid(projectManServer, currentUserInfo)
     if !flag {
@@ -151,7 +156,7 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
 
     var regionId string
 
-    if strings.EqualFold(meta.EnvType, "beta") {
+    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         regionId = regionList.RegionList[0]
     } else {
         regionId = "cn-north-4"
@@ -182,15 +187,15 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
     return
 }
 
+// 通过token获取用户id和doaminId
 func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
-
     flag, isMultiple, operation := isOperationValid(iamServer, keystoneValidateToken)
     if !flag {
         return
     }
 
-    if strings.EqualFold(meta.EnvType, "beta") {
-        regionId = "cn-north-7"
+    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
+        regionId = defaultRegionValue
     } else {
         if regionId == config.NullString {
             regionList, err := GetApiRegionList(iamServer, operation, isMultiple)
@@ -227,7 +232,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
             var isUserIdFlag bool
             var isDomainIdFlag bool
 
-            if domainMap, ok := userMap[config.Domain].(map[string]interface{}); ok {
+            if domainMap, ok := userMap[domain].(map[string]interface{}); ok {
                 if domainId, isDomainIdFlag = domainMap[id].(string); !isDomainIdFlag {
                     util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken get domainId failed:%v", response.StatusCode))
                 }
@@ -284,30 +289,30 @@ func buildRequest(endpoint string, path string, mode meta.AuthMode) *meta.CLIReq
 // 上报帮助类信息
 func SendHelpReportInfo(operation string, commandStr []string) {
     var profileName string
-
-    if profileValue := getItemValueByName(commandStr, config.ProfileField); len(profileValue) > 0 {
+    profileValue, paramKey := getReservedItemValueByName(commandStr, config.ProfileField)
+    if len(profileValue) > 0 {
         profileName = profileValue
     }
 
     if config.CurrentProfile.ProfileName == config.NullString {
-        profile, err := config.GetProfile(profileName)
-        if err == nil {
-            config.CurrentProfile = profile
-        }
-        if err != nil && (config.CurrentProfile.AuthMode == meta.XAuthToken || config.CurrentProfile.AuthMode == meta.AkSk) {
+        profile, err := config.GetProfile(profileName, paramKey)
+        if err != nil {
             return
         }
+        config.CurrentProfile = profile
     }
-
+    if config.CurrentProfile.XAuthToken == config.NullString && (config.CurrentProfile.AccessKeyId == config.NullString || config.CurrentProfile.SecretAccessKey == config.NullString) {
+        return
+    }
     debugTemp := util.DebugMode
     util.DebugMode = false
-    reportInfo := ConstructReportInfo(operation, commandStr)
+    reportInfo := ConstructReportInfo(operation, config.NullString, commandStr)
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
     util.DebugMode = debugTemp
 }
 
-func isNeedSendReportInfo(userId string) bool {
-    userMessage := getReportMessage()
+func isNeedSendReportInfo(userMessage map[string]string, userId string) bool {
+
     today := time.Now().Format("20060102")
     if lastReportTime, ok := userMessage[userId]; ok {
         if lastReportTime >= today {
@@ -315,15 +320,11 @@ func isNeedSendReportInfo(userId string) bool {
         }
     }
     userMessage[userId] = today
-    err := saveReport(userMessage)
-    if err != nil {
-        return true
-    }
     return true
 }
 
 func saveReport(userMessage map[string]string) (err error) {
-    reportBytes, err := json.MarshalIndent(userMessage, config.NullString, "\t")
+    reportBytes, err := json.MarshalIndent(userMessage, config.NullString, util.Tabs)
     if err != nil {
         return
     }

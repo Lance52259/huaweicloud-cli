@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package util
 
 import (
@@ -28,7 +29,7 @@ func TestGetChineseWordCount(t *testing.T) {
     count = GetChineseWordCount(str4)
     assert.Equal(t, 0, count)
 
-    str5 := nullString
+    str5 := NullString
     count = GetChineseWordCount(str5)
     assert.Equal(t, 0, count)
 }
@@ -163,7 +164,7 @@ func TestReadJsonFile(t *testing.T) {
     var movies = Movie{Title: "Casabanca", Year: 1942, Color: false,
         Actors: []string{"Humphrey Bogart", "Ingrid Bergman"}}
 
-    configBytes, err := json.MarshalIndent(movies, nullString, "\t")
+    configBytes, err := json.MarshalIndent(movies, NullString, Tabs)
 
     assert.Nil(t, err)
 
@@ -171,12 +172,12 @@ func TestReadJsonFile(t *testing.T) {
     err = ioutil.WriteFile(path, configBytes, 0600)
     assert.Nil(t, err)
 
-    jsonMap, err := ReadJsonFile(path)
+    jsonMap, err := ReadJsonFile(path, jsonInput)
     assert.Nil(t, err)
     assert.NotNil(t, jsonMap)
 
     for k, v := range jsonMap {
-        fmt.Printf("%s -> %s\n", k, v)
+        fmt.Printf("%s -> %v\n", k, v)
     }
 
     _ = os.Remove(path)
@@ -295,19 +296,6 @@ func TestIsParameterMatchAlias(t *testing.T) {
     assert.True(t, valid)
 }
 
-func TestIsContainAndIndex(t *testing.T) {
-    operation := "region"
-    param := []string{"region", "project"}
-    result, index := IsContainAndIndex(operation, param)
-    assert.True(t, result)
-    assert.Equal(t, 0, index)
-
-    operation = "create"
-    result, index = IsContainAndIndex(operation, param)
-    assert.False(t, result)
-    assert.Equal(t, -1, index)
-}
-
 func TestReplaceUnicode(t *testing.T) {
     input := `{
     "test": {
@@ -374,14 +362,11 @@ func TestRenamePath(t *testing.T) {
     newTestPath := "newTest"
 
     if err := os.Mkdir(testPath, 0777); err == nil {
-
         _, err = os.Stat(testPath)
         assert.False(t, os.IsNotExist(err))
         _, err = os.Stat(newTestPath)
         assert.True(t, os.IsNotExist(err))
-
         RenamePath(testPath, newTestPath)
-
         _, err = os.Stat(testPath)
         if err != nil {
             assert.True(t, os.IsNotExist(err))
@@ -390,8 +375,46 @@ func TestRenamePath(t *testing.T) {
         if err == nil {
             assert.False(t, os.IsNotExist(err))
         }
-
         RemovePath(newTestPath)
 
     }
+}
+
+func TestCheckUpdateFileSize(t *testing.T) {
+    fileName := "Test.json"
+    fileContent := "HUA WEI CLOUD CLI"
+    bodyByte := []byte(fileContent)
+    filePath, err := os.Getwd()
+    if err == nil {
+        err = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
+        if err == nil {
+            err = CheckUpdateFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName")
+            assert.Nil(t, err)
+        }
+        _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
+    }
+}
+
+func TestIsHelp(t *testing.T) {
+    serviceCmd := []string{
+        "hcloud",
+        "HWCloudCliTest",
+        "AddResource",
+    }
+    isHelp := IsHelp(serviceCmd)
+    assert.False(t, isHelp)
+
+    serviceCmd = []string{
+        "hcloud",
+        "--help",
+    }
+    isHelp = IsHelp(serviceCmd)
+    assert.True(t, isHelp)
+
+    serviceCmd = []string{
+        "hcloud",
+    }
+    isHelp = IsHelp(serviceCmd)
+    assert.False(t, isHelp)
+
 }

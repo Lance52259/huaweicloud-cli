@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package config
 
 import (
@@ -6,7 +7,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "regexp"
-    "strings"
+    "strconv"
 )
 
 type Profile struct {
@@ -20,30 +21,19 @@ type Profile struct {
     Region          string        `json:"region"`
     ProjectId       string        `json:"projectId"`
     DomainId        string        `json:"domainId"`
-    //  abandoned field
-    OutputFormat string `json:"output"`
-
-    config *Configuration /* all profile set */
+    ReadTimeout     int           `json:"readTimeout"`
+    ConnectTimeout  int           `json:"connectTimeout"`
+    config          *Configuration /* all profile set */
 }
 
+// 创建profile对象
 func CreateProfile(profileName string) Profile {
     return Profile{
-        ProfileName:  profileName,
-        AuthMode:     meta.AkSk,
-        OutputFormat: JsonFormat,
+        ProfileName: profileName,
     }
 }
 
-func (p Profile) ShowTable() {
-    fmt.Println("name           : ", p.ProfileName)
-    fmt.Println("mode           : ", p.AuthMode)
-    fmt.Println("accessKeyId    : ", p.AccessKeyId)
-    fmt.Println("secretAccessKey: ", p.SecretAccessKey)
-    fmt.Println("region         : ", p.Region)
-    fmt.Println("projectId      : ", p.ProjectId)
-    fmt.Println("output         : ", p.OutputFormat)
-}
-
+// json形式输出配置信息
 func (p Profile) ShowJson() {
     jsonByte, err := json.Marshal(p) // 转换成JSON返回的是byte[]
     if err != nil {
@@ -52,14 +42,14 @@ func (p Profile) ShowJson() {
     util.PrintPrettyJson(string(jsonByte))
 }
 
+// 获取解密后token
 func (p Profile) GetEncryptToken() string {
-
     plainText, _ := util.AesDecrypt(util.Base64Decode(p.XAuthToken), util.GCM, p.config.Crypter)
     return string(plainText)
 }
 
+// 设置profile的token
 func (p *Profile) SetEncryptToken(token string) {
-
     cryptData, _ := util.AesEncrypt([]byte(token), util.GCM, p.config.Crypter)
     p.XAuthToken = util.Base64Encode(cryptData)
 }
@@ -70,6 +60,39 @@ func (p *Profile) setExpiredTime(expiredTime string) {
     }
 }
 
+// 设置profile的readTimeout值
+func (p *Profile) setReadTimeout(readTimeout string) error {
+    if readTimeout == NullString {
+        if p.ReadTimeout == 0 {
+            p.ReadTimeout = DefaultReadTimeout
+        }
+        return nil
+    }
+    timeout, err := strconv.Atoi(readTimeout)
+    if err != nil {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, Language, fmt.Sprintf(" %s <%s> ", ReadTimeout, ReadTimeoutWithCli)))
+    }
+    p.ReadTimeout = timeout
+    return nil
+}
+
+// 设置profile的connectTimeout值
+func (p *Profile) setConnectTimeout(connectTimeout string) error {
+    if connectTimeout == NullString {
+        if p.ConnectTimeout == 0 {
+            p.ConnectTimeout = DefaultConnectTimeout
+        }
+        return nil
+    }
+    timeout, err := strconv.Atoi(connectTimeout)
+    if err != nil {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, Language, fmt.Sprintf(" %s <%s> ", ConnectTimeout, ConnectTimeoutWithCli)))
+    }
+    p.ConnectTimeout = timeout
+    return nil
+}
+
+// 设置profile的project-id
 func (p *Profile) SetProjectId(projectId string) error {
     if projectId != NullString {
         if regExp, err := regexp.MatchString(projectIdRegexp, projectId); err != nil || !regExp {
@@ -86,26 +109,25 @@ func (p Profile) GetProjectId() string {
     return string(plainText)
 }
 
+// 设置profile的名称
+func (p *Profile) setProfileName(profileName string) {
+    if profileName != NullString {
+        p.ProfileName = profileName
+    }
+}
+
+// 设置profile的模式
 func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
-    if modeStr := string(authMode); modeStr != NullString {
-        if !strings.EqualFold(modeStr, string(meta.AkSk)) && !strings.EqualFold(modeStr, string(meta.XAuthToken)) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, modeStr))
+    if string(authMode) != NullString {
+        if authMode != meta.AkSk && authMode != meta.XAuthToken {
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, Mode, string(authMode)))
         }
         p.AuthMode = authMode
     }
     return nil
 }
 
-func (p *Profile) setRegion(regionId string) error {
-    if regionId != NullString {
-        if regExp, err := regexp.MatchString(regionRegexp, regionId); err != nil || !regExp {
-            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, Region, regionId, SupportUrl))
-        }
-        p.Region = regionId
-    }
-    return nil
-}
-
+// 设置profile的domain-id
 func (p *Profile) SetDomainId(domainId string) error {
     if domainId != NullString {
 
@@ -117,16 +139,7 @@ func (p *Profile) SetDomainId(domainId string) error {
     return nil
 }
 
-func (p *Profile) setOutputFormat(output string) error {
-    if output != NullString {
-        if !strings.EqualFold(output, outputRegexp) {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_OUTPUT_USAGE_TIP, Language, Output, output))
-        }
-        p.OutputFormat = output
-    }
-    return nil
-}
-
+// 设置profile的security-token
 func (p *Profile) setEncryptSecurityToken(stsToken string) {
     if stsToken != NullString {
         cryptData, _ := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.Crypter)
@@ -134,17 +147,19 @@ func (p *Profile) setEncryptSecurityToken(stsToken string) {
     }
 }
 
+// 获取解密后的临时token
 func (p Profile) GetEncryptSecurityToken() string {
-
     plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecurityToken), util.GCM, p.config.Crypter)
     return string(plainText)
 }
 
+// 加密AK
 func (p Profile) GetEncryptAccessKeyId() string {
     plainText, _ := util.AesDecrypt(util.Base64Decode(p.AccessKeyId), util.GCM, p.config.Crypter)
     return string(plainText)
 }
 
+// 设置profile的AKSK,校验并加密AK和SK
 func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
     if regExp, err := regexp.MatchString(AccessKeyRegexp, AccessKeyId); err != nil || !regExp {
         return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, AccessKey, AccessKeyId, SupportUrl))
@@ -159,16 +174,18 @@ func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
     return nil
 }
 
+// 获取解密后的临时token
 func (p *Profile) GetEncryptSecretAccessKey() string {
-
     plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecretAccessKey), util.GCM, p.config.Crypter)
     return string(plainText)
 }
 
+// 添加配置信息
 func (p *Profile) SetConfiguration(conf *Configuration) {
     p.config = conf
 }
 
+// 校验AK和SK是否为空
 func (p Profile) IsAKSKValid() bool {
     if len(p.AccessKeyId) == 0 || len(p.SecretAccessKey) == 0 {
         return false
@@ -177,8 +194,8 @@ func (p Profile) IsAKSKValid() bool {
     return true
 }
 
+// 校验各模式下的参数
 func (p Profile) IsValid() error {
-
     if len(p.AuthMode) == 0 {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, Language, p.ProfileName, p.ProfileName))
     }
@@ -201,7 +218,7 @@ func (p Profile) IsValid() error {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, SecurityToken))
         }
     default:
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, string(p.AuthMode)))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, Mode, string(p.AuthMode)))
     }
 
     return nil

@@ -18,7 +18,7 @@
 例如：
 
     示例1.1：
-    $ hcloud vpc ListVpcs --access-key=****** --secret-key=****** --region=br-iaas-odin1 --project-id=06057682********4588f135
+    $ hcloud vpc ListVpcs --access-key=****** --secret-key=****** --region=cn-north-1 --project-id=06057682********4588f135
     {
         "vpcs": [
             {
@@ -170,11 +170,6 @@ AK/SK方式 用户可以直接输入 ak/sk 进行openAPI的远程调用：
     示例2.2.3：
     $ hcloud configure set --profile=aoding --region=cn-north-1
     
-*   修改配置项输出格式：
-
-
-    示例2.2.4：
-    $ hcloud configure set --profile=aoding --output=table
     
 *   修改AKSK：
 
@@ -207,7 +202,7 @@ AK/SK方式 用户可以直接输入 ak/sk 进行openAPI的远程调用：
                  "securityToken": "",
                  "xAuthToken": "",
                  "expiresAt": "",
-                 "region": "br-iaas-odin1",
+                 "region": "cn-north-1",
                  "projectId": "06057682********4588f135",
                  "domainId": "",
                  "output": "json"
@@ -220,14 +215,14 @@ AK/SK方式 用户可以直接输入 ak/sk 进行openAPI的远程调用：
                  "securityToken": "",
                  "xAuthToken": "",
                  "expiresAt": "",
-                 "region": "br-iaas-odin1",
+                 "region": "cn-north-1",
                  "projectId": "06057682********4588f135",
                  "domainId": "",
                  "output": "json"
              }
          ]
      }
-table 格式需要指定 --output-cols 参数：
+table 格式需要指定 --output-rows 参数：
     
     示例2.3.2：
     $ hcloud configure list  --output-rows=profiles
@@ -235,12 +230,12 @@ table 格式需要指定 --output-cols 参数：
     |NO.|SecurityTo|ProjectId |DomainId| Name  |Mode|AccessKeyI|  Region  |Output|SecretAcce|XAuthToken|ExpiresAt|
     |   |   ken    |          |        |       |    |    d     |          |      |  ssKey   |          |         |
     +---+----------+----------+--------+-------+----+----------+----------+------+----------+----------+---------+
-    | 1 |          |06057682**|        |  ul   |AKSK|  ******  |br-iaas-od| json |  ******  |          |         |
-    |   |          |******4588|        |       |    |          |in1       |      |          |          |         |
+    | 1 |          |06057682**|        |  ul   |AKSK|  ******  |cn-north-1| json |  ******  |          |         |
+    |   |          |******4588|        |       |    |          |          |      |          |          |         |
     |   |          |f135      |        |       |    |          |          |      |          |          |         |
     +---+----------+----------+--------+-------+----+----------+----------+------+----------+----------+---------+
-    | 2 |          |06057682**|        |default|AKSK|  ******  |br-iaas-od| json |  ******  |          |         |
-    |   |          |******4588|        |       |    |          |in1       |      |          |          |         |
+    | 2 |          |06057682**|        |default|AKSK|  ******  |cn-north-1| json |  ******  |          |         |
+    |   |          |******4588|        |       |    |          |          |      |          |          |         |
     |   |          |f135      |        |       |    |          |          |      |          |          |         |
     +---+----------+----------+--------+-------+----+----------+----------+------+----------+----------+---------+
 
@@ -264,7 +259,7 @@ table 格式需要指定 --output-cols 参数：
           "output": "json"
         }
         
- table 格式 需要指定 --output 参数：  
+ table 格式 需要指定 --output-rows和--output-cols参数：  
   
       示例2.4.2：
       $ hcloud configure list --output-rows=profiles[0] --output-cols=name,mode,projectId
@@ -314,11 +309,11 @@ table 格式需要指定 --output-cols 参数：
 
     示例6.1：
     $ hcloud  history
-    2020-01-02 14:28:15.720    hcloud ecs ListServersDetails --page=1 --profile=aoding --output=table    success
-    2020-01-02 14:47:37.019    hcloud ecs ListServersDetails --page=1 --profile=aoding --output=table    success
-    2020-01-02 15:18:30.812    hcloud ecs ListServersDetails --page=1 --profile=aoding --output=table    success
-    2020-01-02 15:30:55.770    hcloud ecs ListServersDetails --page=1 --profile=aoding --output=table    failed
-    2020-01-02 15:36:58.783    hcloud ecs ListServersDetails --page=1 --profile=aoding --output=table    success
+    2020-01-02 14:28:15.720    hcloud ecs ListServersDetails --page=1 --profile=aoding  success
+    2020-01-02 14:47:37.019    hcloud ecs ListServersDetails --page=1 --profile=aoding  success
+    2020-01-02 15:18:30.812    hcloud ecs ListServersDetails --page=1 --profile=aoding  success
+    2020-01-02 15:30:55.770    hcloud ecs ListServersDetails --page=1 --profile=aoding  failed
+    2020-01-02 15:36:58.783    hcloud ecs ListServersDetails --page=1 --profile=aoding  success
 
  华为云命令行工具会记录已经执行的服务命令信息，包括时间、具体命令、执行结果等三个基本信息。
  
@@ -371,7 +366,7 @@ table 格式需要指定 --output-cols 参数：
 json 格式输出：
 
     示例8.3：
-    $ hcloud OBS GetAllMyBucket --region="cn-north-7"
+    $ hcloud OBS GetAllMyBucket --region="cn-north-1"
     {
         "ListAllMyBucketsResult": {
             "-xmlns": "http://obs.myhwclouds.com/doc/2015-06-30/",
@@ -382,17 +377,17 @@ json 格式输出：
                 "Bucket": [
                     {
                         "CreationDate": "2020-06-09T04:33:43.531Z",
-                        "Location": "cn-north-7",
+                        "Location": "cn-north-1",
                         "Name": "012"
                     },
                     {
                         "Name": "abh",
                         "CreationDate": "2020-06-08T09:50:40.351Z",
-                        "Location": "cn-north-7"
+                        "Location": "cn-north-1"
                     },
                     {
                         "CreationDate": "2020-06-08T09:57:05.390Z",
-                        "Location": "cn-north-7",
+                        "Location": "cn-north-1",
                         "Name": "amber"
                     }
                 ]
@@ -404,19 +399,19 @@ json 格式输出：
     注：output-rows指定表格行在json结果中的数据来源 ，output-cols指定表格的列名，需要与json数据中的字段相对应。
     
     示例8.4.1：打印数组：output-rows指定到数组层级，output-cols指定自定义展示的列（不指定时展示全部列）
-     $ hcloud OBS GetAllMyBucket --region=cn-north-7 --output-rows=ListAllMyBucketsResult.Buckets.Bucket
+     $ hcloud OBS GetAllMyBucket --region=cn-north-1 --output-rows=ListAllMyBucketsResult.Buckets.Bucket
        +---+-----+------------------------+----------+
        |NO.|Name |      CreationDate      | Location |
        +---+-----+------------------------+----------+
-       | 1 | 012 |2020-06-09T04:33:43.531Z|cn-north-7|
+       | 1 | 012 |2020-06-09T04:33:43.531Z|cn-north-1|
        +---+-----+------------------------+----------+
-       | 2 | abh |2020-06-08T09:50:40.351Z|cn-north-7|
+       | 2 | abh |2020-06-08T09:50:40.351Z|cn-north-1|
        +---+-----+------------------------+----------+
-       | 3 |amber|2020-06-08T09:57:05.390Z|cn-north-7|
+       | 3 |amber|2020-06-08T09:57:05.390Z|cn-north-1|
        +---+-----+------------------------+----------+
 
     示例8.4.2：打印数组：output-rows指定到数组的某几个元素，output-cols指定自定义展示的列
-     $ hcloud OBS GetAllMyBucket --region=cn-north-7 --output-rows=ListAllMyBucketsResult.Buckets.Bucket[0],[2] --output-cols=CreationDate,Name
+     $ hcloud OBS GetAllMyBucket --region=cn-north-1 --output-rows=ListAllMyBucketsResult.Buckets.Bucket[0],[2] --output-cols=CreationDate,Name
         +---+------------------------+-----+
         |NO.|      CreationDate      |Name |
         +---+------------------------+-----+
@@ -426,23 +421,23 @@ json 格式输出：
         +---+------------------------+-----+
         
      示例8.4.3：打印 Map：output-rows指定到 Map 层级，必须用output-cols指定自定义展示的列
-      $ hcloud OBS GetAllMyBucket --region=cn-north-7 --output-rows=ListAllMyBucketsResult --output-cols=-xmlns,Owner.ID
+      $ hcloud OBS GetAllMyBucket --region=cn-north-1 --output-rows=ListAllMyBucketsResult --output-cols=-xmlns,Owner.ID
         +---+-----------------------------------------+--------------------------------+
         |NO.|                 -Xmlns                  |            Owner.ID            |
         +---+-----------------------------------------+--------------------------------+
-        | 1 |http://obs.myhwclouds.com/doc/2015-06-30/|088bdbfcdf00d3ea0f53c01a8cc3d640|
+        | 1 |http://obs.myhwclouds.com/doc/2015-06-30/|088bdbf***********53c01a8cc3d640|
         +---+-----------------------------------------+--------------------------------+
         
       示例8.4.4：取消行号打印 ：指定--output-num=false
-       $ hcloud OBS GetAllMyBucket --region=cn-north-7 --output-rows=ListAllMyBucketsResult.Buckets.Bucket --output-num=false
+       $ hcloud OBS GetAllMyBucket --region=cn-north-1 --output-rows=ListAllMyBucketsResult.Buckets.Bucket --output-num=false
         +----------+-----+------------------------+
         | Location |Name |      CreationDate      |
         +----------+-----+------------------------+
-        |cn-north-7| 012 |2020-06-09T04:33:43.531Z|
+        |cn-north-1| 012 |2020-06-09T04:33:43.531Z|
         +----------+-----+------------------------+
-        |cn-north-7| abh |2020-06-08T09:50:40.351Z|
+        |cn-north-1| abh |2020-06-08T09:50:40.351Z|
         +----------+-----+------------------------+
-        |cn-north-7|amber|2020-06-08T09:57:05.390Z|
+        |cn-north-1|amber|2020-06-08T09:57:05.390Z|
         +----------+-----+------------------------+
        
 *   --mode 选项

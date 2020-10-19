@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package meta
 
 import (
@@ -9,61 +10,67 @@ import (
     "strings"
 )
 
-func SetRootPath(rootPath string) {
-    util.MakeDirIfNotExist(rootPath)
+func setRootPath(rootPath string) {
+    _ = util.MakeDirIfNotExist(rootPath)
     RootPath = rootPath
 }
 
+// 获取根路径
 func GetRootPath() string {
     return RootPath
 }
 
-func SetMetadataPath(metadataPath string) {
-    util.MakeDirIfNotExist(metadataPath)
+func setMetadataPath(metadataPath string) {
+    _ = util.MakeDirIfNotExist(metadataPath)
     MetadataPath = metadataPath
 }
 
+// 获取元数据存放路径
 func GetMetadataPath() string {
     return MetadataPath
 }
 
-func SetTemplateMetaPath(templatePath string) {
-    util.MakeDirIfNotExist(templatePath)
-
+func setTemplateMetaPath(templatePath string) {
+    _ = util.MakeDirIfNotExist(templatePath)
     TemplatePath = templatePath
 }
 
+// 获取模板元数据存放路径
 func GetTemplateMetaPath() string {
     return TemplatePath
 }
 
-func SetCustomMetaPath(customPath string) {
-    util.MakeDirIfNotExist(customPath)
+func setCustomMetaPath(customPath string) {
+    _ = util.MakeDirIfNotExist(customPath)
     CustomPath = customPath
 }
 
+// 获取自定义元数据路径
 func GetCustomMetaPath() string {
     return CustomPath
 }
 
+// 初始化元数据存放目录
 func SetDefaultPath() {
     if util.IsWindows() {
-        SetRootPath(util.GetHomePath() + "\\.hcloud\\")
-        SetMetadataPath(GetRootPath() + MetaDataName + "\\")
-        SetTemplateMetaPath(GetMetadataPath() + TemplateMeta + "\\")
-        SetCustomMetaPath(GetMetadataPath() + CustomMeta + "\\")
+        setRootPath(util.GetHomePath() + "\\.hcloud\\")
+        setMetadataPath(GetRootPath() + MetaDataName + "\\")
+        setTemplateMetaPath(GetMetadataPath() + TemplateMeta + "\\")
+        setCustomMetaPath(GetMetadataPath() + CustomMeta + "\\")
     } else {
-        SetRootPath(util.GetHomePath() + "/.hcloud/")
-        SetMetadataPath(GetRootPath() + MetaDataName + "/")
-        SetTemplateMetaPath(GetMetadataPath() + TemplateMeta + "/")
-        SetCustomMetaPath(GetMetadataPath() + CustomMeta + "/")
+        setRootPath(util.GetHomePath() + "/.hcloud/")
+        setMetadataPath(GetRootPath() + MetaDataName + "/")
+        setTemplateMetaPath(GetMetadataPath() + TemplateMeta + "/")
+        setCustomMetaPath(GetMetadataPath() + CustomMeta + "/")
     }
 }
 
+// 获取指定服务的元数据存放路径
 func GetServicePath(service string) string {
     return GetTemplateMetaPath() + strings.ToLower(service) + string(os.PathSeparator)
 }
 
+// 获取指定服务的接口列表文件路径
 func GetFullFileName(service string, file string) string {
     return GetServicePath(service) + file
 }
@@ -74,25 +81,21 @@ func removeRegionList(apiPath string) error {
     if err != nil {
         return err
     }
-
     for _, regionFile := range regionListPath {
         if !regionFile.IsDir() && strings.Contains(regionFile.Name(), RegionListFile) {
             _ = os.Remove(regionFilePath + regionFile.Name())
         }
     }
-
     return nil
 }
 
+// 删除模板元数据目录下的所有缓存数据
 func removeTemplate() {
-
-    // remove api template, api list, endpoint cache file
     templatePath, err := ioutil.ReadDir(GetTemplateMetaPath())
     if err != nil {
         util.CLIDebug(fmt.Sprintf("meta.removeTemplate failed:%v", err))
         return
     }
-
     for _, serviceDir := range templatePath {
         servicePath, err := ioutil.ReadDir(GetTemplateMetaPath() + serviceDir.Name())
         if err != nil {
@@ -124,15 +127,13 @@ func removeTemplate() {
     }
 }
 
+// 删除服务列表缓存数据
 func removeSystemCache() {
-
-    // remove service list cache file
     metaPath, err := ioutil.ReadDir(GetMetadataPath())
     if err != nil {
         util.CLIDebug(fmt.Sprintf("meta.removeSystemCache failed:%v", err))
         return
     }
-
     for _, subMeta := range metaPath {
         if !subMeta.IsDir() && ServiceListFile == subMeta.Name() {
             _ = os.Remove(GetMetadataPath() + ServiceListFile)
@@ -140,17 +141,17 @@ func removeSystemCache() {
     }
 }
 
+// 删除服务列表及模板元数据目录下的所有缓存数据
 func ClearMeta() {
     removeTemplate()
     removeSystemCache()
     util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_SUCCESS, Language))
 }
 
+// 设置元数据过期时间
 func SetMetaExpireTime() {
-    for key := range cliDataExpireTime {
-        if EnvType == "beta" {
-            cliDataExpireTime[key] = 60 // 60 seconds
-        } else {
+    if EnvType != BetaEnvironment {
+        for key := range cliDataExpireTime {
             cliDataExpireTime[key] = math.MaxInt64 // never
         }
     }

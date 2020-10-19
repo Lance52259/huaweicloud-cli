@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -9,24 +10,25 @@ import (
     "strings"
 )
 
+// 判断是否是version、update、history、mate命令
 func IsSingleSystemCommand(command string) bool {
-
     return strings.EqualFold(command, versionOperate) || strings.EqualFold(command, updateOperate) || strings.EqualFold(command, historyOperate) ||
         strings.EqualFold(command, metaOperate)
 
 }
 
+// 判断是否是configure、auto-complete命令
 func IsMultiLevelSystemCommand(command string) bool {
-
     return strings.EqualFold(command, configureOperate) || strings.EqualFold(command, autoCompleteOperate)
 }
 
+// 判断是否是系统命令
 func IsSystemCommand(command string) bool {
     return IsSingleSystemCommand(command) || IsMultiLevelSystemCommand(command)
 }
 
+// 校验传入的命令是否是hcloud和hcloud --help
 func PreCheckInput(input []string) bool {
-
     // hcloud
     if len(input) < 2 {
         return false
@@ -57,20 +59,25 @@ func restInvokeApi(url string, method string, contentType string) (*http.Respons
     return response, err
 }
 
-func GetHistoryCommand(singleCmd []string) {
+func getHistoryCommand(singleCmd []string) {
     operation := singleCmd[1]
     description := util.GetMessage(util.MSG_HISTORY_USAGE_TIP, config.Language)
-    if IsHelp(singleCmd) {
+    if util.IsHelp(singleCmd) {
         config.SingleCmdHelpWithoutParam(operation, description)
         return
     }
 
-    if len(singleCmd) != 2 {
+    if len(singleCmd) > 2 {
         util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, singleCmd[2]))
         config.SingleCmdHelpWithoutParam(operation, description)
         return
     }
-    historyCmdPath := util.GetLogPath() + util.HistoryLogFile
+    logPath, err := util.GetLogPath()
+    if err != nil {
+        util.Errorln(util.GetMessage(util.MSG_GET_HISTORY_LOG_FAILED_ERROR, config.Language))
+        return
+    }
+    historyCmdPath := logPath + util.HistoryLogFile
     historyCmdBytes, err := ioutil.ReadFile(historyCmdPath)
     if err != nil {
         // 文件不存在，认为是没有记录
@@ -92,30 +99,4 @@ func GetHistoryCommand(singleCmd []string) {
     } else {
         fmt.Print(string(historyCmdBytes[:]))
     }
-}
-
-func preCheckTableParam(commandStr []string) bool {
-    var count1 int
-    var count2 int
-    var count3 int
-    var count4 int
-    for index := 0; index < len(commandStr); index++ {
-        if strings.EqualFold(commandStr[index], "--output=table") {
-            count1++
-        }
-        if strings.EqualFold(commandStr[index], "--output=json") {
-            count2++
-        }
-        if strings.HasPrefix(strings.ToLower(commandStr[index]), paramOutputCols) {
-            count3++
-        }
-        if strings.HasPrefix(strings.ToLower(commandStr[index]), paramOutputRows) {
-            count4++
-        }
-    }
-    if count2 > 0 && (count3 > 0 || count4 > 0 || count1 > 0) || count1 > 0 && count2 > 0 {
-        util.Errorln(util.GetMessage(util.MSG_INCORRECT_PARAMS_COMBINATION_ERROR, config.Language))
-        return false
-    }
-    return true
 }

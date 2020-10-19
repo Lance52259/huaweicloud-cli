@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package util
 
 import (
@@ -8,7 +9,7 @@ import (
 
 func TestSetCLIWorkMode(t *testing.T) {
     DebugMode = false
-    SetCLIWorkMode([]string{"hcloud", "vpc", "list", "--debug"})
+    SetCLIWorkMode([]string{"hcloud", "HWCloudCliTest", "AddResource", "--debug"})
     assert.True(t, DebugMode)
     DebugMode = false
 }
@@ -19,15 +20,15 @@ func TestMakeDirIfNotExist(t *testing.T) {
     _, err := os.Stat(curDir);
     assert.True(t, os.IsNotExist(err))
 
-    MakeDirIfNotExist(curDir)
-
-    _, err = os.Stat(curDir);
+    err = MakeDirIfNotExist(curDir)
+    assert.Nil(t, err)
+    _, err = os.Stat(curDir)
     assert.False(t, os.IsNotExist(err))
     _ = os.Remove(curDir)
 }
 
 func TestIsContainSensitiveWords(t *testing.T) {
-    result := isContainSensitiveWords("access-key")
+    result := isContainSensitiveWords("cli-access-key")
     assert.True(t, result)
     result = isContainSensitiveWords("access-keytest")
     assert.True(t, result)
@@ -39,9 +40,9 @@ func TestIsContainSensitiveWords(t *testing.T) {
 
 func TestSensitiveWordsAnonymization(t *testing.T) {
 
-    inputStr := "--access-key=TESTACCESSKEYIDNUM01"
+    inputStr := "--cli-access-key=TESTACCESSKEYIDNUM01"
     resultStr := sensitiveWordsAnonymization(inputStr)
-    assert.Equal(t, "access-key=****", resultStr)
+    assert.Equal(t, "--cli-access-key=****", resultStr)
 
     inputStr = "--name=tom"
     resultStr = sensitiveWordsAnonymization(inputStr)
@@ -50,12 +51,15 @@ func TestSensitiveWordsAnonymization(t *testing.T) {
 }
 
 func TestRecordCommand(t *testing.T) {
+    logPath, err := GetLogPath()
+    if err == nil {
+        historyPath := logPath + HistoryLogFile
+        commandStr := []string{"hcloud", "history"}
+        err := RecordCommand(commandStr, "success")
+        assert.Nil(t, err)
+        _ = os.Remove(historyPath)
+    }
 
-    historyPath := GetLogPath() + HistoryLogFile
-    commandStr := []string{"hcloud", "history"}
-    err := RecordCommand(commandStr, "success")
-    assert.Nil(t, err)
-    _ = os.Remove(historyPath)
 }
 
 func TestIsDebug(t *testing.T) {

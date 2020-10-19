@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package util
 
 import (
@@ -224,7 +225,7 @@ func TestModifyTablePath(t *testing.T) {
     path := "ListAllMyBucketsResult.Buckets.Bucket[1],[2]"
     outputDef := OutputDefinition{
         TableFormat: &TablePrintInfo{
-            TablePath: nullString,
+            TablePath: NullString,
         },
     }
     modifyTablePath(path, &outputDef)

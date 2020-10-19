@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package meta
 
 import "hwcloudcli/util"
@@ -16,7 +17,6 @@ type CLIRequest struct {
     BodyMap          map[string]interface{} // body体的json map 格式
 }
 
-//wait 字段成员
 type WaitDefinition struct {
     Scheme string   `yaml:"scheme"` // 传输协议 HTTP HTTPS
     Path   string   `yaml:"path"`   // api 资源路径
@@ -54,7 +54,6 @@ type ApiDefinition struct {
     HasProjectIdParam bool
 }
 
-// service cache
 type ServiceList struct {
     Description  string              `json:"description"`
     UpdateTime   int64               `json:"updateTime"`
@@ -64,7 +63,6 @@ type ServiceList struct {
     GlobalServer []string            `json:"globalServer,omitempty"`
 }
 
-// operation cache
 type OperationList struct {
     Description string              `json:"description"`
     UpdateTime  int64               `json:"updateTime"`
@@ -89,34 +87,23 @@ var (
     CustomMeta                    = "custom"
     RegionList                    = "region_list"
     EnvType                       = "beta"
-    HelpInfoListExpireTime  int64 = 0
-    TemplateExpireTime      int64 = 0
-    RegionListExpireTime    int64 = 0
-    OperationListExpireTime int64 = 0
+    HelpInfoListExpireTime  int64 = 60
+    TemplateExpireTime      int64 = 60
+    RegionListExpireTime    int64 = 60
+    OperationListExpireTime int64 = 60
     Language                      = "cn"
 )
 
-// hcloud meta --clear
-// hcloud meta --help
-var MetaOption = []string{
-    "--clear",
-    "--help",
-}
-
-var MetaOptionDesc = []string{
-    "clear local meta cache",
-    "show `hcloud meta` help info",
-}
+var MetaOption = []string{"--clear"}
 
 const (
     GlobalRegion      = "cn-north-1" /* support global endpoint */
-    MetaCommandDesc   = "clear local meta cache"
     ServiceListFile   = "services.json"
     ReportMessageFile = "report.json"
     ApiListFile       = "apis.json"
     EndpointFile      = "endpoint.json"
     RegionListFile    = "regionlist"
-    MaxRegionNum      = 50 /* max region num  is 11 now */
+    BetaEnvironment   = "beta"
 )
 
 type AuthMode string
@@ -128,14 +115,16 @@ const (
     SecurityToken AuthMode = "SecurityToken"
 )
 
-var (
-    cliDataType = map[CacheType]CliData{
-        ServiceCacheType:   &ServiceList{},
-        OperationCacheType: &OperationList{},
-        ParamCacheType:     &ApiDefinition{},
-        RegionCacheType:    &ApiRegionList{},
-    }
+type CacheType string
 
+const (
+    ServiceCacheType   CacheType = "FC_SERVICES"
+    OperationCacheType CacheType = "FC_OPERATION"
+    ParamCacheType     CacheType = "FC_PARAMS"
+    RegionCacheType    CacheType = "FC_REGION"
+)
+
+var (
     cliDataExpireTime = map[CacheType]int64{
         ServiceCacheType:   HelpInfoListExpireTime,
         OperationCacheType: OperationListExpireTime,

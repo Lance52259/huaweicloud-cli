@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package util
 
 // 表格一列显示数据的属性
@@ -32,11 +33,21 @@ const (
 )
 
 const (
-    ParamArray       = "[N]"
-    ParamObject      = "{*}"
-    Separator        = "."
-    NewlineSeparator = "\n"
-    Comma            = ","
-    nullString       = ""
-    maxRecordCount   = 99
+    ParamArray        = "[N]"
+    ParamObject       = "{*}"
+    Separator         = "."
+    NewlineSeparator  = "\n"
+    Comma             = ","
+    NullString        = ""
+    twoSpace          = "  "
+    maxRecordCount    = 99
+    jsonInput         = "cli-jsonInput"
+    maxUpdateFileSize = int64(20 * 1024 * 1024)
+    CompLine          = "COMP_LINE"
+    CompPoint         = "COMP_POINT"
+    Tabs              = "\t"
+)
+
+var (
+    sensitiveWords = []string{"access-key", "secret-key", "X-Auth-Token", "x-auth-token", "password"}
 )

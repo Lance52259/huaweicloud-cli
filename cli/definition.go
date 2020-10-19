@@ -1,9 +1,11 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
     "hwcloudcli/config"
     "hwcloudcli/devstar"
     "hwcloudcli/meta"
+    "time"
 )
 
 const (
@@ -21,28 +23,30 @@ const (
     keystoneValidateToken = "KeystoneValidateToken"
 
     // 参数项目id  配置中的项目id systemProjectId 在config包中定义
-    userProjectId = "project_id"
+    userProjectId      = "project_id"
+    authorization      = "authorization"
+    date               = "date"
+    contentTypeKey     = "content-type"
+    xDomainId          = "X-Domain-Id"
+    userAgentKey       = "User-Agent"
+    userAgentValue     = "HCloud/%s ( %s, %s )"
+    tagHttps           = "https"
+    typeStr            = "type"
+    inStr              = "in"
+    defaultRegionValue = "cn-north-7"
+    maxWaitLoop        = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
+    recordCount        = 50
+    floatCount         = 64
+    maxParamNum        = 100
+    Bash               = "bash"
+    hCloud             = "hcloud"
+    equalSign          = "="
+    addSign            = "&"
+    atSign             = "@"
+    yes                = "-y"
+    clear              = "--clear"
+    regionHelpStr      = "--region <cli-region>\n    required    string    "
 
-    authorization  = "authorization"
-    date           = "date"
-    contentTypeKey = "content-type"
-    tagHttps       = "https"
-    typeStr        = "type"
-    inStr          = "in"
-
-    maxWaitLoop = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
-    recordCount = 50
-    floatCount  = 64
-    maxParamNum = 100
-
-    Bash                  = "bash"
-    hCloud                = "hcloud"
-    equalSign             = "="
-    addSign               = "&"
-    atSign                = "@"
-    yes                   = "-y"
-    clear                 = "--clear"
-    regionHelpStr         = "--region\n    required    string    "
     minLength             = "minLength"
     maxLength             = "maxLength"
     pattern               = "pattern"
@@ -50,12 +54,11 @@ const (
     maxItems              = "maxItems"
     maximum               = "maximum"
     minimum               = "minimum"
-    jsonInput             = "jsonInput"
     paramPositionPath     = "path"
     paramPositionQuery    = "query"
     paramPositionBody     = "body"
     paramPositionFormData = "formData"
-    paramPositionheader   = "header"
+    paramPositionHeader   = "header"
 )
 
 type CmdType string
@@ -103,22 +106,24 @@ const (
 )
 
 var OptionsLib = []string{
-    config.Region,
-    config.SystemProjectId,
-    config.Debug,
-    config.OutputCols,
-    config.OutputRows,
-    config.OutputNum,
-    config.ProfileField,
     config.Help,
-    config.Mode,
-    jsonInput,
+    config.Debug,
+    config.Region,
     config.AccessKey,
     config.SecretKey,
     config.UserName,
     config.Password,
     config.Domain,
     config.DomainId,
+    config.SystemProjectId,
+    config.ProfileField,
+    config.Mode,
+    config.JsonInput,
+    config.OutputCols,
+    config.OutputRows,
+    config.OutputNum,
+    config.ConnectTimeout,
+    config.ReadTimeout,
 }
 
 var UserAuthentication = []string{
@@ -135,19 +140,13 @@ var AkSkAuthentication = []string{
 var (
     ParamsLib            = make([]meta.InnerParam, maxParamNum)
     ResultMap            = make(map[string]interface{})
+    TimeoutMap           = make(map[string]time.Duration)
     hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}
     denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}
     denyAkSkService      = []string{meetingServer}
     NormalGlobalService  = []string{cdnServer}
     SpecialGlobalService = []string{iamServer}
     InnerRequestFlag     = false
-
-    CommandMap = map[string]func(singleCmd []string){
-        versionOperate: config.ShowVersion,
-        updateOperate:  checkUpgrade,
-        historyOperate: GetHistoryCommand,
-        metaOperate:    operatorMeta,
-    }
 
     numberTypeList = []string{string(integerType), string(numberType), string(floatType)}
 
@@ -205,6 +204,7 @@ const (
     refSeparator            = "/"
     quoteSeparator          = "\""
     oneQuoteSeparator       = "'"
+    underLine               = "_"
 )
 
 const (
@@ -238,29 +238,31 @@ const (
     paramXAuthToken    = "--X-Auth-Token"
     paramMode          = "--mode"
     paramSecurityToken = "--security-token"
-    paramDebug         = "--debug"
-    paramHelp          = "--help"
     paramJsonInput     = "--jsonInput"
     paramOutputCols    = "--output-cols"
     paramOutputRows    = "--output-rows"
+    paramOutputNum     = "--output-num"
     paramUserName      = "--username"
     paramPassword      = "--password"
     paramDomain        = "--domain"
     paramDomainId      = "--domain-id"
+    paramDebug         = "--debug"
+    paramHelp          = "--help"
 )
 
 var (
-    paramCommand           = []string{paramRegion, paramProjectId, paramDebug, paramProfile, paramHelp, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
-    AuthReservedCommand    = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain,}
-    nonAuthReservedCommand = []string{config.SystemProjectId, config.ProfileField, config.Mode, jsonInput, config.OutputCols, config.OutputRows}
-    systemCommand          = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
-    configureSetParam      = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId}
-    configureShowParam     = []string{paramProfile, paramOutputCols, paramOutputRows}
-    configureListParam     = []string{paramOutputCols, paramOutputRows}
-    configureDeleteParam   = []string{paramProfile}
-    autoCompleteParam      = []string{config.On, config.Off}
-    requestMethodList      = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
-    jsonInputTarget        = []string{paramPositionPath, paramPositionQuery, paramPositionBody, paramPositionFormData, paramPositionheader}
+    paramCommand         = []string{paramHelp, paramDebug, paramRegion, paramProjectId, paramProfile, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
+    authReservedCommand  = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain, config.XAuthToken, config.SystemProjectId, userProjectId}
+    systemCommand        = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
+    configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId}
+    configureShowParam   = []string{paramProfile, paramOutputCols, paramOutputRows}
+    configureListParam   = []string{paramOutputCols, paramOutputRows}
+    configureDeleteParam = []string{paramProfile}
+    autoCompleteParam    = []string{config.On, config.Off}
+    requestMethodList    = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
+    jsonInputTarget      = []string{paramPositionPath, paramPositionQuery, paramPositionBody, paramPositionFormData, paramPositionHeader}
+    regionConflictApi    = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0"}
+    CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1"}
 )
 
 var confParameters = map[string][]string{
@@ -278,10 +280,15 @@ var systemOperations = map[string][]string{
 
 var CmdOperations = map[string]func(param []string){
     initializeOperate:   devstar.ProcessInitializrCommand,
-    versionOperate:      processSingleSystemCommand,
-    updateOperate:       processSingleSystemCommand,
-    historyOperate:      processSingleSystemCommand,
-    metaOperate:         processSingleSystemCommand,
-    configureOperate:    processMultiLevelSystemCommand,
-    autoCompleteOperate: processMultiLevelSystemCommand,
+    versionOperate:      config.ShowVersion,
+    updateOperate:       updateCli,
+    historyOperate:      getHistoryCommand,
+    metaOperate:         operatorMeta,
+    configureOperate:    doConfigureCmd,
+    autoCompleteOperate: doAutoCompleteCmd,
 }
+
+const (
+    htmlContentType = "text/html"
+    xmlContentType  = "application/xml"
+)

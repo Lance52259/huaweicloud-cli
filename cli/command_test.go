@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -17,7 +18,7 @@ func TestCommand(t *testing.T) {
         "--help",
     }
 
-    command, err := constructCommand(serviceCmd)
+    command, _, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     command.help(serviceCmd)
 
@@ -29,7 +30,7 @@ func TestCommand(t *testing.T) {
         "--help",
     }
 
-    command, err = constructCommand(serviceCmd)
+    command, _, _, err = constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     command.help(serviceCmd)
 
@@ -43,12 +44,11 @@ func TestCommand(t *testing.T) {
         "--project_id=123456",
     }
 
-    command, err = constructCommand(serviceCmd)
+    command, region, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
 
     inputParams := getCommandParams(serviceCmd)
-
-    ctx, err := NewCLIContext(&command, inputParams)
+    ctx, err := NewCLIContext(&command, inputParams, region)
     assert.Nil(t, err)
     command.execute(ctx)
 }

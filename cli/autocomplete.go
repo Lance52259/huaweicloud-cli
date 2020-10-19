@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -24,11 +25,11 @@ type Complete struct {
 }
 
 type completionInstaller interface {
-    GetBashName() string
     InstallCompletion(cmd string, bin string) error
     UninstallCompletion(cmd string, bin string) error
 }
 
+// 进行命令自动补全
 func AutoCompletion(complete *Complete) {
     args := complete.Args
     currentArgs := complete.CurrentArgs
@@ -40,20 +41,20 @@ func AutoCompletion(complete *Complete) {
     if len(args) <= 1 {
         var services []string
         if strings.HasPrefix(currentArgs, config.ParamOnePrefix) {
-            // get --help command
+            // --help时补全参数
             services = paramCommand
 
             if len(args) == 1 && args[0] == metaOperate {
-                // get meta param
+                // meta命令时补全参数
                 services = meta.MetaOption
             }
         } else {
-            // get all service name
+            // 获取所有服务
             serviceList, _, _, err := getAllService()
             if err != nil {
                 services = systemCommand
             } else {
-                // append system command
+                // 追加系统命令
                 services = append(serviceList, systemCommand...)
             }
 
@@ -76,18 +77,18 @@ func AutoCompletion(complete *Complete) {
     serviceAutoComplete(complete)
 }
 
-// 获取服务接口及参数
+// 自动补全系统命令或服务接口参数
 func serviceAutoComplete(complete *Complete) {
     args := complete.Args
     currentArgs := complete.CurrentArgs
     w := os.Stdout
     serviceName := strings.ToLower(args[0])
     var paramSlice []string
-    // get system service and operation parameter
+    // 获取系统命令及参数
     if serviceName == configureOperate || serviceName == metaOperate || serviceName == autoCompleteOperate {
         paramSlice = getSystemParam(args, currentArgs, serviceName)
     } else {
-        // get service and operation parameter
+        // 获取服务及接口参数
         paramSlice = getServiceParameter(args, currentArgs, serviceName, complete.Parameter)
 
     }
@@ -155,7 +156,7 @@ func getServiceParameter(args []string, currentArgs string, serviceName string, 
             return nil
         }
 
-        // add default param
+        // 添加默认参数
         serviceParam = addDefaultParam(serviceParam)
         ServiceParamSlice = serviceParam
     }
@@ -192,7 +193,7 @@ func getServiceParam(args []string, Parameter []string) ([]string, error) {
     var err error
     var paramSlice []string
 
-    region := getRegionForYaml(Parameter, serviceName)
+    region, _ := getRegionForYaml(Parameter, serviceName, operation, true)
 
     flag, isMultiple, standardOperation := isOperationValid(serviceName, operation)
     if !flag {
@@ -204,7 +205,6 @@ func getServiceParam(args []string, Parameter []string) ([]string, error) {
         if config.LangCn == config.Language {
             return nil, err
         }
-        // operation does`nt support en, try get cn again
         config.Language = config.LangCn
         if command.definition, err = getProductTemplate(serviceName, standardOperation, region, isMultiple); err != nil {
             return nil, err
@@ -224,15 +224,17 @@ func getServiceParam(args []string, Parameter []string) ([]string, error) {
     return paramSlice, nil
 }
 
+// 格式化输出
 func PrintfWithFormat(w io.Writer, format string, args ...interface{}) (int, error) {
     return fmt.Fprint(w, fmt.Sprintf(format, args...))
 }
 
 // bash环境获取命令行输入信息
 func ParseAutoCompletionForBash() *Complete {
-    return ParseCompletion(os.Getenv("COMP_LINE"), os.Getenv("COMP_POINT"))
+    return ParseCompletion(os.Getenv(util.CompLine), os.Getenv(util.CompPoint))
 }
 
+// 解析命令行输入信息并对参数做预处理
 func ParseCompletion(line, point string) *Complete {
     if line == config.NullString {
         return nil
@@ -264,7 +266,7 @@ func ParseCompletion(line, point string) *Complete {
     }
 
     current := config.NullString
-    if strings.HasSuffix(line, " ") {
+    if strings.HasSuffix(line, config.OneSpaceStr) {
         if allArgsLen == 1 {
             args = []string{}
         } else {
@@ -332,8 +334,8 @@ func parseLineForAutoCompletion(line string, point int) []string {
     return append(args, string(param))
 }
 
-// enable command auto-Complete
-func openAutoComplete(singleCmd []string) {
+// 开启自动补全命令
+func openAutoComplete() {
     s := hCloud
     bin, err := getCliPath()
     if err != nil {
@@ -358,8 +360,8 @@ func openAutoComplete(singleCmd []string) {
     util.Infoln(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS, config.Language))
 }
 
-// disable command auto-Complete
-func closeAutoComplete(singleCmd []string) {
+// 关闭自动补全命令
+func closeAutoComplete() {
     s := hCloud
     bin, err := getCliPath()
     if err != nil {
@@ -391,10 +393,7 @@ type bashInstaller struct {
     shellPath string
 }
 
-func (b bashInstaller) GetBashName() string {
-    return Bash
-}
-
+// 开启自动补全
 func (b bashInstaller) InstallCompletion(cmd, bin string) error {
     completeCmd := b.cmd(cmd, bin)
     if lineInFile(b.shellPath, completeCmd) {
@@ -407,6 +406,7 @@ func (b bashInstaller) InstallCompletion(cmd, bin string) error {
     return err
 }
 
+// 关闭自动补全
 func (b bashInstaller) UninstallCompletion(cmd, bin string) error {
     completeCmd := b.cmd(cmd, bin)
     if !lineInFile(b.shellPath, completeCmd) {
@@ -425,19 +425,19 @@ func (bashInstaller) cmd(command, bin string) string {
     return fmt.Sprintf("complete -C %s %s", bin, command)
 }
 
-// get binaryPath: hcloud
+// 获取hcloud文件路径
 func getCliPath() (string, error) {
     bin, err := os.Executable()
     if err != nil {
-        return "", err
+        return config.NullString, err
     }
     return filepath.Abs(bin)
 }
 
-// get .bashrc/.bash_profile/.bash_login/.profile in bash
+// 获取bash目录下的.bashrc/.bash_profile/.bash_login/.profile文件
 func getCompleteBash() (i []completionInstaller) {
     for _, rc := range [...]string{".bashrc", ".bash_profile", ".bash_login", ".profile"} {
-        if file := checkFilePath(rc); file != "" {
+        if file := checkFilePath(rc); file != config.NullString {
             i = append(i, bashInstaller{file})
             break
         }
@@ -445,11 +445,11 @@ func getCompleteBash() (i []completionInstaller) {
     return
 }
 
-// get bash tool path
+// 获取bash工具的路径
 func checkFilePath(name string) string {
     path := filepath.Join(util.GetHomePath(), name)
     if _, err := os.Stat(path); err != nil {
-        return ""
+        return config.NullString
     }
     return path
 }

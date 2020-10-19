@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -80,7 +81,7 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
     }
     // 获取公共参数
     commonParamArr, ok := pathMap[tagParameters].([]interface{})
-    if (!ok) {
+    if !ok {
         util.CLIDebug("No common parameters")
     }
     method, err := getOperationObject(resultMap, pathMap, apiDef)
@@ -96,10 +97,10 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
         paramsArr = commonParamArr
         util.CLIDebug("no method parameters tag in result")
     } else {
-        if (commonParamArr != nil) {
+        if commonParamArr != nil {
             // 公共参数存在
             paramsArr, err = mergeCommonParameters(commonParamArr, paramsArr)
-            if (err != nil) {
+            if err != nil {
                 return nil, err
             }
         }
@@ -107,7 +108,7 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
     }
     // 然后从requestBody里拿body参数
     bodyMap := getBodyParameterV3(method)
-    if (bodyMap == nil) {
+    if bodyMap == nil {
         // 没有body参数
         return paramsArr, nil
     }
@@ -118,12 +119,12 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
 // requestBody->content->application/json->schema 这个顺序获取body定义
 func getBodyParameterV3(method map[string]interface{}) map[string]interface{} {
     requestBodyMap, ok := method[tagRequestBody].(map[string]interface{})
-    if (!ok) {
+    if !ok {
         // 没有body参数
         return nil
     }
     contentMap, ok := requestBodyMap[tagContent].(map[string]interface{})
-    if (!ok) {
+    if !ok {
         // 没有body参数
         return nil
     }
@@ -135,7 +136,7 @@ func getBodyParameterV3(method map[string]interface{}) map[string]interface{} {
         }
     }
     applicationMap, ok := contentMap[jsonTag].(map[string]interface{})
-    if (!ok) {
+    if !ok {
         // 没有body参数
         return nil
     }
@@ -148,7 +149,7 @@ func getBodyParameterV3(method map[string]interface{}) map[string]interface{} {
 // 将参数中的$ref引用的对象放在参数对象中
 func setReference(paramMap map[string]interface{}) {
     refStr, ok := paramMap[tagRef].(string)
-    if (ok) {
+    if ok {
         // parameters 中直接引用对象  productshort=servicestage&name=ActionOnInstance
         getAndReplaceReference(refStr, paramMap)
     } else {

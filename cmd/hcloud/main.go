@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package main
 
 import (
@@ -16,19 +17,16 @@ func initCli() error {
     cli.SetInnerRequestFlag()
     util.SetCLIWorkMode(os.Args)
     cli.SetCliIsMutual(os.Args)
+    config.SetLanguage()
     debug.SetTraceback("crash")
     // 设置可执行文件全路径  记录日志用全路径
-    err := util.SetCliAbsPath()
-    if err != nil {
-        return fmt.Errorf(util.GetMessage(util.MSG_FIND_HCLOUD_ERROR, config.Language))
-    }
-    return nil
+    return util.SetCliAbsPath()
 }
 
 func main() {
     err := initCli()
     if err != nil {
-        util.Errorln(err)
+        util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_FIND_HCLOUD_ERROR, config.Language)))
         return
     }
 
@@ -39,15 +37,8 @@ func main() {
         return
     }
 
-    err = config.SetLanguage()
-    if err != nil {
-        util.Errorln(err)
-        return
-    }
-    meta.Language = config.Language
-    util.Language = config.Language
-
     // 如果文件cipher.json存在，检查是否需要更新
     config.UpdateCipher()
+
     cli.ProcessCommand(os.Args)
 }

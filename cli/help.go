@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -7,46 +8,13 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "net/http"
-    "os"
     "sort"
     "strconv"
     "strings"
     "time"
 )
 
-var (
-    options = map[string]string{
-        config.ProfileField:    util.MSG_PROFILE_USAGE_TIP,
-        config.Mode:            util.MSG_MODE_USAGE_TIP,
-        config.Debug:           util.MSG_DEBUG_USAGE_TIP,
-        config.Region:          util.MSG_REGION_USAGE_TIP,
-        config.SystemProjectId: util.MSG_PROJECTID_USAGE_TIP,
-        config.Help:            util.MSG_HELP_USAGE_TIP,
-        jsonInput:              util.MSG_JSONINPUT_USAGE_TIP,
-        config.OutputCols:      util.MSG_OUTPUT_COLS_USAGE_TIP,
-        config.OutputRows:      util.MSG_OUTPUT_ROWS_USAGE_TIP,
-        config.OutputNum:       util.MSG_OUTPUT_NUM_USAGE_TIP,
-        config.AccessKey:       util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP,
-        config.SecretKey:       util.MSG_OUTPUT_SECRETKEY_USAGE_TIP,
-        config.UserName:        util.MSG_OUTPUT_USERNAME_USAGE_TIP,
-        config.Password:        util.MSG_OUTPUT_PASSWORD_USAGE_TIP,
-        config.Domain:          util.MSG_OUTPUT_DOMAIN_USAGE_TIP,
-        config.DomainId:        util.MSG_OUTPUT_DOMAINID_USAGE_TIP,
-    }
-)
-
-// hcloud --help
-// hcloud ecs --help
-// hcloud ecs list --help
-func IsHelp(commandStr []string) bool {
-    for index := 0; index < len(commandStr); index++ {
-        if strings.HasPrefix(commandStr[index], "--help") {
-            return true
-        }
-    }
-
-    return false
-}
+const groupsStr = "groups"
 
 func optionHelp() {
     nextSpaceStr := config.SpaceStr + config.SpaceStr
@@ -54,8 +22,12 @@ func optionHelp() {
     params := OptionsLib
     for index := 0; index < len(params); index++ {
         param := params[index]
-        fmt.Println(config.SpaceStr + config.ParamPrefix + param)
-        if val, ok := options[param]; ok {
+        if isNoValueParam(config.ParamPrefix + param) {
+            fmt.Println(config.SpaceStr + config.ParamPrefix + param)
+        } else {
+            fmt.Println(fmt.Sprintf("  --%v <%v>", param, config.ReservedParamLib[param]))
+        }
+        if val, ok := config.ReservedParamOptions[param]; ok {
             printTip(nextSpaceStr, val)
         } else {
             fmt.Println(nextSpaceStr + param)
@@ -72,7 +44,7 @@ func serviceSupport() {
     services, _, _, err := getAllService()
     if err != nil {
         fmt.Println()
-        util.Errorln(err)
+        util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language)))
         return
     }
 
@@ -86,36 +58,23 @@ func serviceSupport() {
     }
 }
 
+// 系统级帮助信息
 func SystemHelp(flag bool) {
-    fmt.Println(config.GetCopyright())
-    fmt.Println()
-    fmt.Println(util.GetMessage(util.MSG_USAGE_TIP, config.Language))
-    fmt.Println(config.SpaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]")
-    fmt.Println()
-    fmt.Println(util.GetMessage(util.MSG_SIMPLE_TIP, config.Language))
-    fmt.Println(config.SpaceStr + "hcloud DCS ListAvailableZones --region=xxx")
-    fmt.Println()
+    config.ShowCliInfo()
+    tip := util.GetMessage(util.MSG_USAGE_TIP, config.Language)
+    command := config.SpaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]"
+    simple := util.GetMessage(util.MSG_SIMPLE_TIP, config.Language)
+    simpleDetail := config.SpaceStr + "hcloud DCS ListAvailableZones --region=xxx"
+    fmt.Printf("%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
     optionHelp()
-    fmt.Println()
-    fmt.Println(util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP, config.Language))
-    util.Noteln(config.SpaceStr + configureOperate)
-    util.Noteln(config.SpaceStr + autoCompleteOperate)
-    util.Noteln(config.SpaceStr + updateOperate)
-    util.Noteln(config.SpaceStr + metaOperate)
-    util.Noteln(config.SpaceStr + versionOperate)
-    util.Noteln(config.SpaceStr + historyOperate)
-    fmt.Println()
-
+    fmt.Printf("\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP, config.Language))
+    util.Noteln(fmt.Sprintf("%s\n%s\n%s\n%s\n%s\n%s\n", config.SpaceStr+configureOperate, config.SpaceStr+autoCompleteOperate, config.SpaceStr+updateOperate, config.SpaceStr+metaOperate, config.SpaceStr+versionOperate, config.SpaceStr+historyOperate))
     if flag {
         serviceSupport()
     } else {
         util.Warnln(util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP, config.Language))
     }
-
-    fmt.Println()
-    util.Warnln(util.GetMessage(util.MSG_GET_MORE_INFORMATION_TIP, config.Language))
-    fmt.Println()
-
+    util.Warnln(fmt.Sprintf("\n%s\n\n", util.GetMessage(util.MSG_GET_MORE_INFORMATION_TIP, config.Language)))
 }
 
 func getUsage(param *meta.InnerParam) string {
@@ -156,7 +115,6 @@ func getUsage(param *meta.InnerParam) string {
 }
 
 func getRequired(param *meta.InnerParam) (paramValue string) {
-
     if param.Required {
         paramValue = "required"
     } else {
@@ -174,6 +132,7 @@ func isHiddenParam(name string) bool {
     return util.IsContainParam(name, hiddenParams)
 }
 
+// 当operation无效时给出关联性的提示
 func AssociationService(commandStr []string, service, input string) {
     helpCmd := &Command{
         service: service,
@@ -181,7 +140,7 @@ func AssociationService(commandStr []string, service, input string) {
     }
     operations, _, err := getServiceOperations(service)
     if err != nil {
-        fmt.Println(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
+        util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
         helpCmd.help(commandStr)
         return
     }
@@ -201,9 +160,7 @@ func AssociationService(commandStr []string, service, input string) {
         if strings.Contains(lowerOperation, strings.ToLower(split[0])) {
             if !isValidInput {
                 util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
-                fmt.Println()
-                fmt.Println(util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP, config.Language))
-                fmt.Println()
+                fmt.Printf("\n%s\n\n", util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP, config.Language))
                 isValidInput = true
             }
             if len(apiVersions) <= 1 || !operations.IsMultiple {
@@ -229,8 +186,7 @@ func AssociationService(commandStr []string, service, input string) {
     }
 
     if isValidInput {
-        fmt.Println()
-        util.Warnln(util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, config.Language, service))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, config.Language, service)))
     } else {
         util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
         helpCmd.help(commandStr)
@@ -239,14 +195,17 @@ func AssociationService(commandStr []string, service, input string) {
 
 type ParamSlice []meta.InnerParam
 
+// 返回长度值
 func (p ParamSlice) Len() int {
     return len(p)
 }
 
+// 重写交换方法
 func (p ParamSlice) Swap(i, j int) {
     p[i], p[j] = p[j], p[i]
 }
 
+// 重写排序方法
 func (p ParamSlice) Less(i, j int) bool {
     if p[i].Required && p[j].Required {
         return p[i].ParamName < p[j].ParamName
@@ -265,14 +224,17 @@ func (p ParamSlice) Less(i, j int) bool {
 
 type UserParamSlice []string
 
+// 返回长度值
 func (u UserParamSlice) Len() int {
     return len(u)
 }
 
+// 重写交换方法
 func (u UserParamSlice) Swap(i, j int) {
     u[i], u[j] = u[j], u[i]
 }
 
+// 重写排序方法
 func (u UserParamSlice) Less(i, j int) bool {
     iParamKey, _ := getParamDetail(u[i])
     jParamKey, _ := getParamDetail(u[j])
@@ -314,39 +276,35 @@ func getMinValue(a, b int) int {
     return b
 }
 
+// 输出meta命令的帮助信息
 func MetaCmdHelp() {
-    nextSpaceStr := config.SpaceStr + config.SpaceStr
     config.ShowCliInfo()
-    fmt.Println("Usage:")
-    fmt.Println(config.SpaceStr + "hcloud meta <option>")
-    fmt.Println()
-    fmt.Println(config.Description + config.Colon)
-    fmt.Println(config.SpaceStr + meta.MetaCommandDesc)
-    fmt.Println()
-    fmt.Println("Options:")
-    for index := 0; index < len(meta.MetaOption); index++ {
-        fmt.Println(config.SpaceStr + meta.MetaOption[index])
-        fmt.Println(nextSpaceStr + meta.MetaOptionDesc[index])
-    }
+    fmt.Println(config.Operation + config.Colon)
+    util.Noteln(config.SpaceStr + metaOperate)
+    desc := config.Description + config.Colon
+    tip := config.SpaceStr + util.GetMessage(util.MSG_META_USAGE_TIP, config.Language)
+    usage := config.Usage + config.Colon
+    command := config.SpaceStr + "hcloud meta --clear"
+    param := config.Params + config.Colon
+    clear := config.SpaceStr + clear
+    fmt.Printf("\n%s\n%s\n\n%s\n%s\n\n%s\n%s\n", desc, tip, usage, command, param, clear)
 }
 
-func writeLocalCache(fileName string, fcType meta.CacheType, items []string, globalService []string) {
-    newCache := meta.NewFileCache(fcType, fileName)
-    serviceList := meta.ServiceList{}
+func writeLocalCache(fileName string, items []string, globalService []string) {
+    serviceList := &meta.ServiceList{}
     serviceList.UpdateTime = time.Now().Unix()
-
     serviceList.Items = items
     serviceList.GlobalServer = globalService
-    newCache.SetCacheData(&serviceList)
-    _ = newCache.UpdateTime()
+    newCache := meta.NewFileCache(meta.ServiceCacheType, fileName, serviceList, true)
+    _ = newCache.Write()
 }
 
 func getServiceOperations(service string) (*meta.OperationList, bool, error) {
     fileName := meta.GetFullFileName(service, meta.ApiListFile)
     isLocalCache := false
-
-    fileCache, err := meta.GetTemplateCache(fileName, meta.OperationCacheType)
-    if err == nil && !fileCache.IsExpired() {
+    fileCache := meta.NewFileCache(meta.OperationCacheType, fileName, &meta.OperationList{}, false)
+    FileErr := fileCache.Load()
+    if FileErr == nil && !fileCache.IsExpired() {
         item, ok := fileCache.Data.(*meta.OperationList)
         if ok && item.ApiList != nil {
             isLocalCache = true
@@ -354,21 +312,20 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
         }
     }
 
-    remoteOperations, err := getOperationsFromRemote(service)
+    remoteOperations, err := getOperationsFromRemote(service, config.ApiListUrl)
 
     if err == nil {
         servicePath := meta.GetServicePath(service)
-        util.MakeDirIfNotExist(servicePath)
-
-        newCache := meta.NewFileCache(meta.OperationCacheType, fileName)
-        newCache.SetCacheData(remoteOperations)
-        _ = newCache.UpdateTime()
-
+        err = util.MakeDirIfNotExist(servicePath)
+        if err == nil {
+            newCache := meta.NewFileCache(meta.OperationCacheType, fileName, remoteOperations, true)
+            _ = newCache.Write()
+        }
         return remoteOperations, isLocalCache, nil
     }
 
-    if fileCache != nil && fileCache.IsExpired() {
-        _ = fileCache.UpdateTime()
+    if FileErr == nil && fileCache.IsExpired() {
+        _ = fileCache.Write()
         isLocalCache = true
         item, ok := fileCache.Data.(*meta.OperationList)
         if ok && item.ApiList != nil {
@@ -379,46 +336,48 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
     return nil, isLocalCache, err
 }
 
-func getServicesFromRemote() ([]string, []string, error) {
-    util.CLIDebug(fmt.Sprintf("ServicesUrl=%v", config.ServicesUrl))
-    request, err := http.NewRequest(getMethod, config.ServicesUrl, bytes.NewBuffer([]byte("")))
+func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
+    util.CLIDebug(fmt.Sprintf("ServicesUrl=%v", requestUrl))
+    request, err := http.NewRequest(getMethod, requestUrl, bytes.NewBuffer([]byte("")))
     if err != nil {
         return nil, nil, err
     }
 
     response, err := sendRequest(request)
     if err != nil {
-        if config.ServicesUrl == config.ApiExplorerDomain+"/v2/products?online_cli=1" {
-            config.ServicesUrl = config.ApiExplorerBackup + "/v2/products?online_cli=1"
-            return getServicesFromRemote()
+        if requestUrl == config.ServicesUrl {
+            requestUrl = config.ServicesUrlBackup
+            return getServicesFromRemote(requestUrl)
         }
-        config.ServicesUrl = config.ApiExplorerDomain + "/v2/products?online_cli=1"
         util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
-
         return nil, nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language))
     }
 
     var services []string
     var globalServices []string
-    var dataArr []interface{}
+    var dataMap map[string]interface{}
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.ServicesUrl == config.ApiExplorerDomain+"/v2/products?online_cli=1" {
-            config.ServicesUrl = config.ApiExplorerBackup + "/v2/products?online_cli=1"
-            return getServicesFromRemote()
+        if requestUrl == config.ServicesUrl {
+            requestUrl = config.ServicesUrlBackup
+            return getServicesFromRemote(requestUrl)
         }
-        config.ServicesUrl = config.ApiExplorerDomain + "/v2/products?online_cli=1"
         return nil, nil, err
     }
 
-    err = util.ConvertStrToMap(string(bodyByte), &dataArr)
-    if err != nil {
+    if err = util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
+        return nil, nil, err
+    }
+    servicesMap, ok := dataMap[groupsStr]
+    if !ok {
         return nil, nil, err
     }
 
-    for i := 0; i < len(dataArr); i++ {
-        if resultMap, ok := dataArr[i].(map[string]interface{}); ok {
-            services, globalServices = parseServices(resultMap, services, globalServices)
+    if dataArr, ok := servicesMap.([]interface{}); ok {
+        for i := 0; i < len(dataArr); i++ {
+            if resultMap, ok := dataArr[i].(map[string]interface{}); ok {
+                services, globalServices = parseServices(resultMap, services, globalServices)
+            }
         }
     }
 
@@ -429,8 +388,9 @@ func getAllService() ([]string, []string, bool, error) {
     isLocalCache := false
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
 
-    fileCache, err := meta.GetTemplateCache(fileName, meta.ServiceCacheType)
-    if err == nil && !fileCache.IsExpired() {
+    fileCache := meta.NewFileCache(meta.ServiceCacheType, fileName, &meta.ServiceList{}, false)
+    fileErr := fileCache.Load()
+    if fileErr == nil && !fileCache.IsExpired() {
         item, ok := fileCache.Data.(*meta.ServiceList)
         if ok && item.GlobalServer != nil && item.Items != nil {
             isLocalCache = true
@@ -438,14 +398,14 @@ func getAllService() ([]string, []string, bool, error) {
         }
     }
 
-    remoteServices, globalService, err := getServicesFromRemote()
+    remoteServices, globalService, err := getServicesFromRemote(config.ServicesUrl)
     if err == nil {
-        writeLocalCache(fileName, meta.ServiceCacheType, remoteServices, globalService)
+        writeLocalCache(fileName, remoteServices, globalService)
         return remoteServices, globalService, isLocalCache, nil
     }
 
-    if fileCache != nil && fileCache.IsExpired() {
-        _ = fileCache.UpdateTime()
+    if fileErr == nil && fileCache.IsExpired() {
+        _ = fileCache.Write()
         isLocalCache = true
         item, ok := fileCache.Data.(*meta.ServiceList)
         if ok && item.GlobalServer != nil {
@@ -459,7 +419,6 @@ func getAllService() ([]string, []string, bool, error) {
 // 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
 // 最新的为 createInstance， 旧版本分别为createInstanceV2, createInstanceV1
 func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, error) {
-
     if isOpenApiV3(apiDefMap) {
         return parseAndReturnApiDefinitionV3(apiDefMap)
     }
@@ -467,15 +426,15 @@ func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, er
     return parseAndReturnApiDefinitionV2(apiDefMap)
 }
 
-func getApiDetailFromRemote(service string, operation []string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
+func getApiDetailFromRemote(service, requestUrl string, operation []string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
     if isMultiple && len(operation) == 1 {
         // 如果服务是多版本服务，则接口调用时必须传入版本信息
         return nil, fmt.Errorf(util.GetMessage(util.MSG_NO_API_VERSION_ERROR, config.Language))
     }
 
-    url := config.ApiUrl + "?productshort=" + service + "&name=" + operation[0] + "&region_id=" + region
+    url := fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", requestUrl, service, operation[0], region)
     if region == config.NullString {
-        url = config.ApiUrl + "?productshort=" + service + "&name=" + operation[0]
+        url = fmt.Sprintf("%v?productshort=%v&name=%v", requestUrl, service, operation[0])
     }
 
     if len(operation) == 2 {
@@ -490,21 +449,19 @@ func getApiDetailFromRemote(service string, operation []string, region string, i
     request.Header.Add("X-language", setFormatLang(config.Language))
     response, err := sendRequest(request)
     if err != nil {
-        if config.ApiUrl == config.ApiExplorerDomain+"/v3/apis/detail" {
-            config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
-            return getApiDetailFromRemote(service, operation, region, isMultiple)
+        if requestUrl == config.ApiUrl {
+            requestUrl = config.ApiUrlBackup
+            return getApiDetailFromRemote(service, requestUrl, operation, region, isMultiple)
         }
-        config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
         return nil, err
     }
 
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.ApiUrl == config.ApiExplorerDomain+"/v3/apis/detail" {
-            config.ApiUrl = config.ApiExplorerBackup + "/v3/apis/detail"
-            return getApiDetailFromRemote(service, operation, region, isMultiple)
+        if requestUrl == config.ApiUrl {
+            requestUrl = config.ApiUrlBackup
+            return getApiDetailFromRemote(service, requestUrl, operation, region, isMultiple)
         }
-        config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
         return nil, err
     }
 
@@ -517,8 +474,8 @@ func getApiDetailFromRemote(service string, operation []string, region string, i
     return getApiDefinition(dataMap)
 }
 
-func getOperationsFromRemote(service string) (operationList *meta.OperationList, err error) {
-    util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", config.ApiListUrl))
+func getOperationsFromRemote(service, requestUrl string) (operationList *meta.OperationList, err error) {
+    util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", requestUrl))
 
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
@@ -527,7 +484,7 @@ func getOperationsFromRemote(service string) (operationList *meta.OperationList,
     apis := make(map[string][]string)
     operationList.ApiList = apis
     for {
-        url := config.ApiListUrl + "?productshort=" + getServiceName(service) + "&is_cli_used=true&offset=" + fmt.Sprintf("%v", offset) + "&limit=100"
+        url := fmt.Sprintf("%v?productshort=%v&is_cli_used=true&offset=%v&limit=100", requestUrl, getServiceName(service), offset)
         request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte("")))
         if err != nil {
             return nil, err
@@ -535,21 +492,19 @@ func getOperationsFromRemote(service string) (operationList *meta.OperationList,
 
         response, err := sendRequest(request)
         if err != nil {
-            if config.ApiListUrl == config.ApiExplorerDomain+"/v2/apis" {
-                config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
+            if requestUrl == config.ApiListUrl {
+                requestUrl = config.ApiListUrlBackup
                 continue
             }
-            config.ApiListUrl = config.ApiExplorerDomain + "/v2/apis"
             return nil, fmt.Errorf(util.GetMessage(util.MSG_APIS_GET_FAILED_ERROR, config.Language))
         }
 
         apiCount, err := parseOperations(response, operationList)
         if err != nil {
-            if config.ApiListUrl == config.ApiExplorerDomain+"/v2/apis" {
-                config.ApiListUrl = config.ApiExplorerBackup + "/v2/apis"
+            if requestUrl == config.ApiListUrl {
+                requestUrl = config.ApiListUrlBackup
                 continue
             }
-            config.ApiListUrl = config.ApiExplorerDomain + "/v2/apis"
             return nil, err
         }
 
@@ -562,7 +517,7 @@ func getOperationsFromRemote(service string) (operationList *meta.OperationList,
 }
 
 func getProductTemplate(service string, operation string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
-    split := strings.Split(operation, string(os.PathSeparator))
+    split := strings.Split(operation, refSeparator)
     apiVersion := config.NullString
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
@@ -571,25 +526,25 @@ func getProductTemplate(service string, operation string, region string, isMulti
     }
     suffix := getTemplateSuffix(region, apiVersion)
     fileName := meta.GetFullFileName(service, split[0]+suffix+".yaml")
-    fileCache, err := meta.GetTemplateCache(fileName, meta.ParamCacheType)
-    if err == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != config.NullString) {
+    fileCache := meta.NewFileCache(meta.ParamCacheType, fileName, &meta.ApiDefinition{}, false)
+    fileErr := fileCache.Load()
+    if fileErr == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != config.NullString) {
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
-    remoteApiDef, err := getApiDetailFromRemote(service, split, region, isMultiple)
+    remoteApiDef, err := getApiDetailFromRemote(service, config.ApiUrl, split, region, isMultiple)
     if err == nil {
         servicePath := meta.GetServicePath(service)
-        util.MakeDirIfNotExist(servicePath)
-
-        newCache := meta.NewFileCache(meta.ParamCacheType, fileName)
-        newCache.SetCacheData(remoteApiDef)
-        _ = newCache.UpdateTime()
-
+        err = util.MakeDirIfNotExist(servicePath)
+        if err == nil {
+            newCache := meta.NewFileCache(meta.ParamCacheType, fileName, remoteApiDef, true)
+            _ = newCache.Write()
+        }
         return remoteApiDef, nil
     }
 
-    if fileCache != nil && fileCache.IsExpired() {
-        _ = fileCache.UpdateTime()
+    if fileErr == nil && fileCache.IsExpired() {
+        _ = fileCache.Write()
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
@@ -605,7 +560,6 @@ func isOpenApiV3(resultMap map[string]interface{}) bool {
 }
 
 func setFormatLang(lang string) string {
-
     if lang == config.LangCn {
         return "zh-cn"
     }

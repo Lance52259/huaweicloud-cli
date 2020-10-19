@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -28,17 +29,16 @@ func TestConstructReportInfo(t *testing.T) {
     configure := config.CreateConfiguration(config.NullString)
 
     profile := config.Profile{
-        ProfileName:  "test",
-        AuthMode:     meta.AkSk,
-        OutputFormat: config.JsonFormat,
+        ProfileName: "test",
+        AuthMode:    meta.AkSk,
     }
 
     profile.SetConfiguration(&configure)
 
     config.CurrentProfile = profile
 
-    serviceCmd := []string{hCloud, "HWCloudCliTest", "CreateDCSInstance/v1", paramHelp, "--region=br-iaas-odin1"}
-    reportInfo := ConstructReportInfo("CreateDCSInstance/v1", serviceCmd)
+    serviceCmd := []string{hCloud, "HWCloudCliTest", "CreateDCSInstance/v1", paramHelp, "--cli-region=br-iaas-odin1"}
+    reportInfo := ConstructReportInfo("CreateDCSInstance/v1", config.NullString, serviceCmd)
 
     expectReportInfo := ReportInfo{
         ActionType:   view,
@@ -53,8 +53,8 @@ func TestConstructReportInfo(t *testing.T) {
     assert.Equal(t, expectReportInfo.InfoVersion, reportInfo.InfoVersion)
     assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
 
-    serviceCmd = []string{hCloud, "HWCloudCliTest", "NovaListVersions", "--region=br-iaas-odin1"}
-    reportInfo = ConstructReportInfo("NovaListVersions", serviceCmd)
+    serviceCmd = []string{hCloud, "HWCloudCliTest", "NovaListVersions", "--cli-region=br-iaas-odin1"}
+    reportInfo = ConstructReportInfo("NovaListVersions", config.NullString, serviceCmd)
 
     expectReportInfo = ReportInfo{
         ActionType:   debug,
@@ -74,7 +74,7 @@ func TestIsNoParam(t *testing.T) {
     serviceCmd := []string{"hcloud", "HWCloudCliTest", "CreateDCSInstance/v1"}
     flag := isNoParam(serviceCmd)
     assert.True(t, flag)
-    serviceCmd = append(serviceCmd, "--region=br-iaas-odin1")
+    serviceCmd = append(serviceCmd, "--cli-region=br-iaas-odin1")
     flag = isNoParam(serviceCmd)
     assert.False(t, flag)
 }
@@ -83,9 +83,8 @@ func TestGetUserIdAndDomainIdByAk(t *testing.T) {
     configure := config.CreateConfiguration(config.NullString)
 
     profile := config.Profile{
-        ProfileName:  "test",
-        AuthMode:     meta.AkSk,
-        OutputFormat: config.JsonFormat,
+        ProfileName: "test",
+        AuthMode:    meta.AkSk,
     }
 
     profile.SetConfiguration(&configure)
@@ -102,9 +101,8 @@ func TestGetUserIdAndDomainIdByToken(t *testing.T) {
     configure := config.CreateConfiguration(config.NullString)
 
     profile := config.Profile{
-        ProfileName:  "test",
-        AuthMode:     meta.XAuthToken,
-        OutputFormat: config.JsonFormat,
+        ProfileName: "test",
+        AuthMode:    meta.XAuthToken,
     }
 
     profile.SetConfiguration(&configure)
@@ -170,19 +168,19 @@ func TestSendHelpReportInfo(t *testing.T) {
 
     // 创建一个含有default profile的configuration
 
-    if err := config.ModifyConfiguration(paramMap, config.SetOperation); err == nil {
+    if err := config.ModifyConfiguration(paramMap); err == nil {
         paramMap = map[string]string{
             config.AccessKey:    "TESTACCESSKEYIDXXX01",
             config.SecretKey:    "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
             config.ProfileField: "test02",
         }
-        if err := config.ModifyConfiguration(paramMap, config.SetOperation); err == nil {
+        if err := config.ModifyConfiguration(paramMap); err == nil {
             params := []string{
                 "hcloud",
                 "HWCloudCliTest",
                 "NovaListVersions",
                 "--page=2",
-                "--profile=test01",
+                "--cli-profile=test01",
             }
 
             SendHelpReportInfo("NovaListVersions", params)
@@ -245,18 +243,18 @@ func TestGetReportMessage(t *testing.T) {
 func TestIsNeedSendReportInfo(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    result := isNeedSendReportInfo("")
+    userMap := getReportMessage()
+    result := isNeedSendReportInfo(userMap, "")
     assert.True(t, result)
 
-    result = isNeedSendReportInfo("userId03")
+    result = isNeedSendReportInfo(userMap, "userId03")
     assert.True(t, result)
 
     today := time.Now().Format("20060102")
-    userMap := getReportMessage()
     userMap["userId02"] = today
     err := saveReport(userMap)
     assert.Nil(t, err)
-    result = isNeedSendReportInfo("userId02")
+    result = isNeedSendReportInfo(userMap, "userId02")
     assert.False(t, result)
     _ = os.Remove(meta.GetRootPath() + meta.ReportMessageFile)
 

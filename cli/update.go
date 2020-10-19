@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -82,7 +83,6 @@ func decompressZipFile(zipFileName string) error {
     fileMode := getFileMode(util.CliFileAbsPath)
     reader, err := zip.OpenReader(zipFileName)
     if err != nil {
-        util.Errorln(err)
         return err
     }
 
@@ -169,13 +169,11 @@ func decompressTargzFile(fileName string) error {
 func sendUpdateRequest(url string, contentType string) ([]byte, error) {
     response, err := restInvokeApi(url, getMethod, contentType)
     if err != nil {
-        util.Errorln(err)
         return nil, err
     }
 
     body, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        util.Errorln(err)
         return nil, err
     }
 
@@ -213,6 +211,7 @@ func calShaValue(body []byte) (string, error) {
     return calValue, nil
 }
 
+// 升级前校验
 func checkShaValue(body []byte, url string) error {
     shaValue, err := getShaValue(url, tagApplicationJson)
     if err != nil {
@@ -232,10 +231,11 @@ func checkShaValue(body []byte, url string) error {
     return nil
 }
 
+// cli工具升级：校验sha256文件，替换为最新cli工具
 func upgrade(cmd string) (err error) {
     systemType, fileType, contentType := getUpdateParam()
     var fileName string
-    if strings.EqualFold(meta.EnvType, "beta") {
+    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         fileName = "huaweicloud-cli-" + systemType + config.ParamOnePrefix + runtime.GOARCH + config.ParamOnePrefix + meta.EnvType + config.Separator + fileType
     } else {
         fileName = "huaweicloud-cli-" + systemType + config.ParamOnePrefix + runtime.GOARCH + config.Separator + fileType
@@ -243,7 +243,7 @@ func upgrade(cmd string) (err error) {
     url := config.DepositoryUrl + "latest/" + fileName
     body, err := sendUpdateRequest(url, contentType)
     if err != nil {
-        util.Errorln(err.Error())
+        err = fmt.Errorf(util.GetMessage(util.MSG_UPDATE_REQUEST_FAILED_ERROR, config.Language))
         return
     }
 
@@ -284,23 +284,25 @@ func upgrade(cmd string) (err error) {
     return err
 }
 
-func upgradeStatement() error {
+// 交互式判断是否需要升级
+func isNeedUpdate() bool {
     var inputStr string
     util.Warnln(util.GetMessage(util.MSG_UPDATE_STATEMENT, config.Language))
-    _, err := fmt.Scanln(&inputStr)
-    if err != nil {
+    if _, err := fmt.Scanln(&inputStr); err != nil {
         util.Errorln(err)
-        return err
+        return false
     }
 
     if strings.EqualFold(inputStr, config.Yes) {
-        return nil
+        return true
     }
 
-    return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_USER_DISAGREE, config.Language))
+    util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_UPDATE_USER_DISAGREE, config.Language)))
+    return false
 }
 
-func checkUpgrade(singleCmd []string) {
+// cli工具版本更新
+func updateCli(singleCmd []string) {
     util.CLIDebug(fmt.Sprintf("DepositoryUrl=%v", config.DepositoryUrl))
     util.CLIDebug(fmt.Sprintf("cliHome=%v", util.CliHome))
     util.CLIDebug(fmt.Sprintf("cliFilePath=%v", util.CliFileAbsPath))
@@ -312,17 +314,14 @@ func checkUpgrade(singleCmd []string) {
         return
     }
 
-    if len(singleCmd) != 2 {
+    if len(singleCmd) > 2 {
         util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, singleCmd[2]))
         config.SingleCmdHelpWithoutParam(operation, description)
         return
     }
 
-    if !config.IsMutual {
-        err := upgradeStatement()
-        if err != nil {
-            return
-        }
+    if !config.IsMutual && !isNeedUpdate() {
+        return
     }
 
     config.IsMutual = false
@@ -343,6 +342,7 @@ func checkUpgrade(singleCmd []string) {
     util.Infoln(util.GetMessage(util.MSG_UPDATE_SUCCESS, config.Language))
 }
 
+// 判断当前工具是否是最新版本
 func isLatestVersion() (bool, string) {
     url := config.DepositoryUrl + "latest/version.txt"
     var contentType string
@@ -353,7 +353,7 @@ func isLatestVersion() (bool, string) {
     }
     body, err := sendUpdateRequest(url, contentType)
     if nil != err {
-        util.Errorln(err)
+        util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_UPDATE_REQUEST_FAILED_ERROR, config.Language)))
         return false, config.NullString
     }
     version := strings.ReplaceAll(string(body), util.NewlineSeparator, config.NullString)

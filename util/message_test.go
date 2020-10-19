@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package util
 
 import (
@@ -12,5 +13,5 @@ func TestDeleteProfileSuccess(t *testing.T) {
     assert.Equal(t, "删除配置成功:default", mesg)
 
     mesg = GetMessageWithOneParam(MSG_CONFIG_PROFILE_DELETE_SUCCESS, "en", paramMap["profile"])
-    assert.Equal(t, "Delete profile successfully: default", mesg)
+    assert.Equal(t, "Delete the profile successfully: default", mesg)
 }

@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package util
 
 import (
@@ -38,15 +39,17 @@ func TestCreateCryptKey(t *testing.T) {
 }
 
 func TestXorEncodeStr(t *testing.T) {
-    value := xorEncodeStr("test1","testAtestB")
+    value := xorEncodeStr("test1", "testAtestB")
     assert.True(t, len(value) > 0)
-    value = xorEncodeStr(nullString,"testAtestB")
+    value = xorEncodeStr(NullString, "testAtestB")
     assert.True(t, len(value) == 0)
 }
 
 func TestGenerateRandomData(t *testing.T) {
-    value := GenerateRandomData(1)
+    value, err := GenerateRandomData(1)
+    assert.Nil(t, err)
     assert.True(t, len(value) == 1)
-    value = GenerateRandomData(4)
+    value, err = GenerateRandomData(4)
+    assert.Nil(t, err)
     assert.True(t, len(value) == 4)
 }

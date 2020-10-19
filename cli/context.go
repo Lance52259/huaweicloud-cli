@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
@@ -15,10 +16,6 @@ import (
     "strconv"
     "strings"
     "time"
-)
-
-const (
-    xDomainId = "X-Domain-Id"
 )
 
 type Context struct {
@@ -39,19 +36,16 @@ type Context struct {
     projectId string // 操作的projectId
 }
 
-func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
+// 构建Context对象：处理参数存放位置和profile信息
+func NewCLIContext(command *Command, inputParams []string, regionValue string) (*Context, error) {
 
-    cliContext := &Context{}
-    cliContext.command = command
+    cliContext := &Context{command: command, region: regionValue}
 
     err := cliContext.transformInputParams(inputParams)
     if err != nil {
         return nil, err
     }
-    err = hasDuplicateReservedParam(cliContext.authParams, cliContext.options)
-    if err != nil {
-        return nil, err
-    }
+
     err = cliContext.setProfile()
     if err != nil {
         return nil, err
@@ -60,156 +54,160 @@ func NewCLIContext(command *Command, inputParams []string) (*Context, error) {
     return cliContext, nil
 }
 
-// 校验是否有重复参数
-func hasDuplicateReservedParam(params ...[]string) error {
-    for _, authParams := range params {
-        sort.Strings(authParams)
-        for index := 0; index < len(authParams)-1; index++ {
-            paramKeyCur, _ := getParamDetail(authParams[index])
-            paramKeyPost, _ := getParamDetail(authParams[index+1])
-            if paramKeyCur != config.NullString && paramKeyCur == paramKeyPost {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramKeyCur))
-            }
-        }
-    }
-    return nil
-}
-
 func (ctx *Context) transformInputParams(inputParams []string) (err error) {
-
+    // 入参转换为map,方便后续处理
+    paramMap := parseInputParamToMap(inputParams, false)
     // parse params and options
-    for index := 0; index < len(inputParams); index++ {
-
-        if isNoValueParam(inputParams[index]) {
+    for paramKey, paramValue := range paramMap {
+        cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKey)
+        if cliReservedParam {
+            if err := ctx.putParamToCtxByPosition(false, option, paramKey, config.ParamPrefix+paramKey+equalSign+paramValue); err != nil {
+                return err
+            }
             continue
         }
-
-        paramKey, paramValue := getParamDetail(inputParams[index])
-
-        item, paramPosition, err := transformParam(paramKey, paramValue)
+        var item string
+        var paramPosition ParamPosition
+        var both bool
+        if nonCliReservedParam {
+            if _, ok := paramMap[config.ReservedParamLib[paramKey]]; ok {
+                // 同时存在cli-xx和xx参数时，xx参数默认为接口参数
+                util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, config.Language, config.ReservedParamLib[paramKey], paramKey, config.ReservedParamLib[paramKey]))
+                item, paramPosition, both, err = transformParam(paramKey, paramValue, true, true)
+            } else {
+                // 只存在xx参数时，xx为region时默认为接口参数（此时如果接口中确实有region，参数会放入接口中；如接口无region，参数会轮空），其他参数(如username...)默认为系统参数
+                item, paramPosition, both, err = transformParam(paramKey, paramValue, true, paramKey == config.Region)
+            }
+        } else {
+            item, paramPosition, both, err = transformParam(paramKey, paramValue, false, false)
+        }
 
         if err != nil {
             return err
         }
-
-        if reservedParam, authParam := isReservedParam(paramKey); reservedParam {
-            if paramPosition != option {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, config.Language, paramKey))
-            }
-            if authParam {
-                ctx.authParams = append(ctx.authParams, item)
-                continue
-            }
+        if item == config.NullString {
+            continue
         }
-
-        switch paramPosition {
-        case body:
-            ctx.bodyParams = append(ctx.bodyParams, item)
-        case option:
-            ctx.options = append(ctx.options, item)
-        case path:
-            ctx.pathParams = append(ctx.pathParams, item)
-        case query:
-            ctx.queryParams = append(ctx.queryParams, item)
-        case header:
-            ctx.headerParams = append(ctx.headerParams, item)
-        case formData:
-            ctx.formData = append(ctx.formData, item)
-        default:
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, config.Language, item, string(paramPosition)))
+        if err := ctx.putParamToCtxByPosition(both, paramPosition, paramKey, item); err != nil {
+            return err
         }
     }
 
-    jsonInputMap, err := getInputJsonFile(inputParams)
+    jsonInputMap, err := getInputJsonFile(ctx.options)
     if err != nil {
         return err
     }
     // 排序
     sort.Sort(UserParamSlice(ctx.bodyParams))
     ctx.jsonInput = jsonInputMap
-    ctx.inputParams = inputParams
-
     return
 }
 
-// 判断入参是否与cli预留参数重名 reservedParam 预留参数；authParam 权限相关参数
-func isReservedParam(input string) (reservedParam bool, authParam bool) {
-    for _, authParam := range AuthReservedCommand {
-        if input == authParam {
-            return true, true
+// 按位置信息将参数方入ctx对象的指定位置
+func (ctx *Context) putParamToCtxByPosition(both bool, paramPosition ParamPosition, paramKey, item string) error {
+    if both || paramPosition == option || paramKey == userProjectId {
+        if authParam, _ := isAuthParamWithCli(paramKey); authParam {
+            ctx.authParams = append(ctx.authParams, item)
+        } else {
+            ctx.options = append(ctx.options, item)
         }
     }
-    for _, nonAuthParam := range nonAuthReservedCommand {
-        if input == nonAuthParam {
+    ctx.inputParams = append(ctx.inputParams, item)
+    switch paramPosition {
+    case body:
+        ctx.bodyParams = append(ctx.bodyParams, item)
+    case path:
+        ctx.pathParams = append(ctx.pathParams, item)
+    case query:
+        ctx.queryParams = append(ctx.queryParams, item)
+    case header:
+        ctx.headerParams = append(ctx.headerParams, item)
+    case formData:
+        ctx.formData = append(ctx.formData, item)
+    case option:
+        return nil
+    default:
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, config.Language, item, string(paramPosition)))
+    }
+    return nil
+}
+
+// 判断入参是否与CLI预留权限参数重名: authParam 权限相关参数
+func isAuthParamWithCli(input string) (authParam, authParamWithCli bool) {
+    for _, authParam := range authReservedCommand {
+        if input == authParam {
             return true, false
+        }
+        if input == config.ReservedParamLib[authParam] {
+            return true, true
         }
     }
     return false, false
 }
 
+// 查看ctx.authParams的参数中是否有目标参数
 func (ctx *Context) useAnonymousProfile(targetParam []string) bool {
     for index := 0; index < len(ctx.authParams); index++ {
         paramKey, _ := getParamDetail(ctx.authParams[index])
-        if util.IsContainParam(paramKey, targetParam) {
-            return true
+        for _, v := range targetParam {
+            if paramKey == v || paramKey == config.ReservedParamLib[v] {
+                return true
+            }
         }
     }
-
     return false
 }
 
-func (ctx *Context) useAnonymousParamCheck(targetParam []string) []string {
+// 校验入参是否缺少获取权限信息相关的参数
+func (ctx *Context) useAnonymousParamCheck() []string {
 
-    targetParamTemp := targetParam
-    for index := 0; index < len(ctx.authParams); index++ {
-        paramKey, _ := getParamDetail(ctx.authParams[index])
-        if contain, indexTemp := util.IsContainAndIndex(paramKey, targetParam); contain {
-            targetParamTemp = append(targetParamTemp[:indexTemp], targetParamTemp[indexTemp+1:]...)
+    targetParamTemp := []string{config.UserName, config.Password, config.Domain}
+    for _, v := range ctx.authParams {
+        paramKey, _ := getParamDetail(v)
+        for k, v := range targetParamTemp {
+            if paramKey == v || paramKey == config.ReservedParamLib[v] {
+                targetParamTemp = append(targetParamTemp[:k], targetParamTemp[k+1:]...)
+                break
+            }
         }
-
     }
-
     return targetParamTemp
 }
 
-func (ctx *Context) getAnonymousAKSK() (string, string, string) {
+// 从ctx.authParams获取AK,SK,domain-id
+func (ctx *Context) getAnonymousAKSK() (accessKey, secretKey, domainId string) {
 
-    var accessKey, secretKey, domainId string
     for index := 0; index < len(ctx.authParams); index++ {
         authParam := ctx.authParams[index]
         paramKey, paramValue := getParamDetail(authParam)
-        if strings.EqualFold(config.AccessKey, paramKey) {
+        if (accessKey == config.NullString && paramKey == config.AccessKey) || paramKey == config.AccessKeyWithCli {
             accessKey = paramValue
             continue
         }
-        if config.IsGlobalService && strings.EqualFold(config.DomainId, paramKey) {
-            domainId = paramValue
-            continue
-        }
-        if strings.EqualFold(config.SecretKey, paramKey) {
+        if (secretKey == config.NullString && paramKey == config.SecretKey) || paramKey == config.SecretKeyWithCli {
             secretKey = paramValue
             continue
         }
+        if config.IsGlobalService && ((domainId == config.NullString && paramKey == config.DomainId) || paramKey == config.DomainIdWithCli) {
+            domainId = paramValue
+            continue
+        }
     }
 
-    return accessKey, secretKey, domainId
+    return
 }
 
 func (ctx *Context) getRegion() (string, error) {
-
     region := getValueFromOptions(config.Region, ctx.options)
 
-    // only support global endpoint
-    if !strings.EqualFold(meta.EnvType, "beta") && isNormalGlobalService(ctx.command.service) {
+    if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && isNormalGlobalService(ctx.command.service) {
         region = meta.GlobalRegion
     }
 
-    // find profile
     if len(region) == 0 {
         region = ctx.profile.Region
         if len(region) == 0 {
-            // support global endpoint
-            if !strings.EqualFold(meta.EnvType, "beta") && isSpecialGlobalService(ctx.command.service) {
+            if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && isSpecialGlobalService(ctx.command.service) {
                 region = meta.GlobalRegion
             } else {
                 return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP, config.Language))
@@ -220,12 +218,9 @@ func (ctx *Context) getRegion() (string, error) {
     return region, nil
 }
 
-// there are three authentication ways.one is AK/SK input directly, the other is username/password,
-// and the third is configuration profile
+// 设置profile信息
 func (ctx *Context) setProfile() error {
     var err error
-
-    // AK/SK can be entered using only anonymous profiles, and only AK/SK mode can be used
     if ctx.useAnonymousProfile(AkSkAuthentication) {
         err = createAndSetAnonymousProfile(ctx)
     } else if ctx.useAnonymousProfile(UserAuthentication) {
@@ -242,7 +237,6 @@ func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
         bucket := getItemValueByName(ctx.headerParams, "Host")
         if len(bucket) > 0 {
             strArr := strings.Split(bucket, config.Separator)
-            // self defined host
             if util.IsSelfDefHost(bucket) {
                 cliRequest.Host = strArr[0]
                 return nil
@@ -265,18 +259,16 @@ func getValueFromOptions(targetKey string, options []string) string {
 }
 
 func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
-
-    // nothing to do
     if !strings.Contains(cliRequest.Path, "{{") {
         return nil
     }
     var project string
     templateCtx := make(map[string]string, 10)
     if ctx.jsonInput != nil && ctx.jsonInput[paramPositionPath] != nil {
-        // find jsonInput
+        // 用jsonInput文件中的project_id或project-id处理路径中的{project_id}参数
         project = ctx.buildJsonInputPath(templateCtx)
     } else {
-        // find path
+        // 根据用户输入的project_id处理路径中的{project_id}参数
         for index := 0; index < len(ctx.pathParams); index++ {
             param := ctx.pathParams[index]
             paramKey, paramValue := getParamDetail(param)
@@ -290,9 +282,9 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
         }
     }
 
-    // find profile
+    // 用用户输入的project-id或配置文件中的project_id处理路径中的{{project_id}}参数
     if strings.Contains(cliRequest.Path, "{{project_id}}") && (len(templateCtx[userProjectId]) == 0) {
-        project = getValueFromOptions(config.SystemProjectId, ctx.options)
+        project, _ = getReservedItemValueByName(ctx.authParams, config.SystemProjectId)
         if len(project) != 0 {
             templateCtx[userProjectId] = project
         } else {
@@ -304,7 +296,6 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
         }
     }
 
-    // fill other filed
     ctx.projectId = project
     cliRequest.Path = util.Render(cliRequest.Path, templateCtx)
     return nil
@@ -315,7 +306,7 @@ func (ctx *Context) buildJsonInputPath(templateCtx map[string]string) string {
     if projectPath, ok := ctx.jsonInput[paramPositionPath].(map[string]interface{}); ok {
         for paramKey, paramValue := range projectPath {
             if projectStr, ok := paramValue.(string); ok {
-                if strings.EqualFold(paramKey, userProjectId) || strings.EqualFold(paramKey, config.SystemProjectId) {
+                if paramKey == userProjectId || paramKey == config.SystemProjectId {
                     templateCtx[userProjectId] = projectStr
                     tempProject = projectStr
                     continue
@@ -385,17 +376,16 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
 }
 
 func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
-
     if ctx.jsonInput != nil && ctx.jsonInput[paramPositionBody] != nil {
         if jsonBody, ok := ctx.jsonInput[paramPositionBody].(map[string]interface{}); ok {
             cliRequest.Body, err = util.ConvertMapToJsonStr(jsonBody)
             if err != nil {
                 return fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, config.Language))
             }
-            if util.IsDebug() {
-                fmt.Println("---------------------------debug info begin-----------------------------------")
+            if cliRequest.Body.(string) != config.NullString && util.IsDebug() {
+                fmt.Println("------------------------ debug request body begin ------------------------------")
                 util.PrintPrettyJson(cliRequest.Body.(string))
-                fmt.Println("---------------------------debug info end-----------------------------------")
+                fmt.Println("------------------------- debug request body end -------------------------------")
             }
         }
 
@@ -421,10 +411,10 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
         return fmt.Errorf(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR, config.Language))
     }
 
-    if util.IsDebug() {
-        fmt.Println("---------------------------debug info begin-----------------------------------")
+    if cliRequest.Body.(string) != config.NullString && util.IsDebug() {
+        fmt.Println("------------------------ debug request body begin ------------------------------")
         util.PrintPrettyJson(cliRequest.Body.(string))
-        fmt.Println("---------------------------debug info end-----------------------------------")
+        fmt.Println("------------------------- debug request body end -------------------------------")
     }
 
     return
@@ -464,25 +454,25 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
             continue
         }
 
+        // 对文件名及文件大小进行校验
+        err = util.CheckUpdateFileSize(paramValue, paramKey)
+        if err != nil {
+            return err
+        }
         formFile, formFileErr := mpWriter.CreateFormFile(paramKey, filepath.Base(paramValue))
         if formFileErr != nil {
             return formFileErr
         }
-        // 对文件名进行校验
-        dir, filename, err := GetFileDirAndName(paramValue)
-        if err != nil {
-            return fmt.Errorf(util.GetMessage(util.MSG_GET_CURRENT_FILE_PATH_ERROR, config.Language))
-        }
-        file, fileErr := os.Open(dir + string(os.PathSeparator) + filename)
+        file, fileErr := os.Open(paramValue)
         if fileErr != nil {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, paramKey))
         }
+        defer file.Close()
 
         _, fileCopyErr := io.Copy(formFile, file)
         if fileCopyErr != nil {
             return fileCopyErr
         }
-        _ = file.Close()
     }
 
     err = mpWriter.Close()
@@ -496,11 +486,9 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
 }
 
 func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
-
-    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionheader] != nil {
-        if headerParam, ok := ctx.jsonInput[paramPositionheader].(map[string]interface{}); ok {
+    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionHeader] != nil {
+        if headerParam, ok := ctx.jsonInput[paramPositionHeader].(map[string]interface{}); ok {
             for headerKey, headerValue := range headerParam {
-                // transformParam
                 cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+headerKey+equalSign+headerValue.(string))
             }
         }
@@ -510,24 +498,22 @@ func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
 }
 
 func (ctx *Context) getAuthMode() meta.AuthMode {
-
-    // obs is special, only support ak/sk mode
+    // obs服务只支持特定aksk模式
     if strings.EqualFold(obsServer, ctx.command.service) {
         return meta.ObAkSk
     }
 
-    // input first
-    optionValue := getValueFromOptions(config.Mode, ctx.options)
+    // 默认以用户输入的mode为准
+    optionValue, _ := getReservedItemValueByName(ctx.options, config.Mode)
     if len(optionValue) != 0 {
         return meta.AuthMode(optionValue)
     }
 
-    // profile next
+    // 用户未输入mode时以配置文件中的mode为准
     return ctx.profile.AuthMode
 }
 
 func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
-
     err = ctx.buildHost(cliRequest)
     if err != nil {
         return
@@ -566,12 +552,9 @@ func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest, authMode meta
     // 全局服务的AK/SK模式时，请求头添加 "X-Domain-Id"
     if globalService && authMode == meta.AkSk {
         if len(ctx.authParams) > 0 {
-            for _, value := range ctx.authParams {
-                paramKey, paramValue := getParamDetail(value)
-                if strings.EqualFold(config.DomainId, paramKey) {
-                    cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+xDomainId+equalSign+paramValue)
-                    return nil
-                }
+            if targetValue, _ := getReservedItemValueByName(ctx.authParams, config.DomainId); targetValue != config.NullString {
+                cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+xDomainId+equalSign+targetValue)
+                return nil
             }
         }
         if ctx.profile.DomainId != config.NullString {
@@ -584,7 +567,6 @@ func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest, authMode meta
 }
 
 func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
-
     var cliRequest meta.CLIRequest
     var err error
     cliRequest = ctx.command.definition.Request
@@ -594,8 +576,9 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
     return cliRequest, err
 }
 
+// 获取接口region列表
 func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegionList, error) {
-    split := strings.Split(operation, string(os.PathSeparator))
+    split := strings.Split(operation, refSeparator)
     apiVersion := config.NullString
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
@@ -605,45 +588,45 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
 
     suffix := getTemplateSuffix(meta.RegionListFile, apiVersion)
     fileName := meta.GetServicePath(service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + ".json"
-    fileCache, err := meta.GetTemplateCache(fileName, meta.RegionCacheType)
-    if err == nil && !fileCache.IsExpired() {
+    fileCache := meta.NewFileCache(meta.RegionCacheType, fileName, &meta.ApiRegionList{}, false)
+    fileErr := fileCache.Load()
+    if fileErr == nil && !fileCache.IsExpired() {
         return fileCache.Data.(*meta.ApiRegionList), nil
     }
 
-    remoteRegionList, err := getApiRegionListFromRemote(service, split, isMultiple)
+    remoteRegionList, err := getApiRegionListFromRemote(service, config.RegionListUrl, split, isMultiple)
     if err == nil {
         regionListPath := meta.GetServicePath(service) + meta.RegionList
-        util.MakeDirIfNotExist(regionListPath)
-
-        newCache := meta.NewFileCache(meta.RegionCacheType, fileName)
-        newCache.SetCacheData(remoteRegionList)
-        _ = newCache.UpdateTime()
-
+        if err = util.MakeDirIfNotExist(regionListPath); err == nil {
+            newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
+            _ = newCache.Write()
+        }
         return remoteRegionList, nil
     }
 
-    if fileCache != nil && fileCache.IsExpired() {
-        _ = fileCache.UpdateTime()
+    if fileErr == nil && fileCache.IsExpired() {
+        _ = fileCache.Write()
         return fileCache.Data.(*meta.ApiRegionList), nil
     }
 
     return nil, err
 }
 
+// 证书处理：beta环境自动忽略证书
 func SetInnerRequestFlag() {
-    if strings.EqualFold(meta.EnvType, "beta") {
+    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         InnerRequestFlag = true
     } else {
         InnerRequestFlag = false
     }
 }
 
-func getApiRegionListFromRemote(service string, operation []string, isMultiple bool) (*meta.ApiRegionList, error) {
+func getApiRegionListFromRemote(service, requestUrl string, operation []string, isMultiple bool) (*meta.ApiRegionList, error) {
     if isMultiple && len(operation) == 1 {
         // 如果服务是多版本服务，则接口调用时必须传入版本信息
         return nil, fmt.Errorf(util.GetMessage(util.MSG_NO_API_VERSION_ERROR, config.Language))
     }
-    regionListUrl := fmt.Sprintf("%s?product_short=%s&api_name=%s", config.RegionListUrl, getServiceName(service), operation[0])
+    regionListUrl := fmt.Sprintf("%s?product_short=%s&api_name=%s", requestUrl, getServiceName(service), operation[0])
     if len(operation) == 2 {
         regionListUrl += "&info_version=" + operation[1]
     }
@@ -656,21 +639,19 @@ func getApiRegionListFromRemote(service string, operation []string, isMultiple b
     request.Header.Add("X-language", setFormatLang(config.Language))
     response, err := sendRequest(request)
     if err != nil {
-        if config.RegionListUrl == config.ApiExplorerDomain+"/v4/regions" {
-            config.RegionListUrl = config.ApiExplorerBackup + "/v4/regions"
-            return getApiRegionListFromRemote(service, operation, isMultiple)
+        if requestUrl == config.RegionListUrl {
+            requestUrl = config.RegionListUrlBackup
+            return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
         }
-        config.RegionListUrl = config.ApiExplorerDomain + "/v4/regions"
         return nil, err
     }
 
     bodyByte, err := parseResponseBody(response)
     if err != nil {
-        if config.RegionListUrl == config.ApiExplorerDomain+"/v4/regions" {
-            config.RegionListUrl = config.ApiExplorerBackup + "/v4/regions"
-            return getApiRegionListFromRemote(service, operation, isMultiple)
+        if requestUrl == config.RegionListUrl {
+            requestUrl = config.RegionListUrlBackup
+            return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
         }
-        config.RegionListUrl = config.ApiExplorerDomain + "/v4/regions"
         return nil, err
     }
 
@@ -686,4 +667,120 @@ func getApiRegionListFromRemote(service string, operation []string, isMultiple b
     regionListInfo.UpdateTime = time.Now().Unix()
 
     return &regionListInfo, nil
+}
+
+// 从切片中获取目标预留的OutPut相关CLI系统参数的值，有cli-xx时取cli-xx的值，没有cli-xx时取原预留系统参数的值，两者都有时提示用户cli-xx优先识别
+// tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值;
+func getOutPutParamsFromSlice(paramSlice []string) (tableParam [3]string) {
+    if len(paramSlice) == 0 {
+        return
+    }
+    for _, inputParam := range paramSlice {
+        paramKey, paramValue := getParamDetail(inputParam)
+        for k, v := range config.ConfigureListParam {
+            if paramKey == v {
+                tableParam[k] = paramValue
+            }
+            if paramKey == config.ReservedParamLib[v] {
+                tableParam[k] = paramValue
+                break
+            }
+        }
+    }
+    return
+}
+
+// 检查当前入参是否是CLI系统参数
+func checkIsReservedParam(targetParam string) (cliReservedParam, nonCliReservedParam bool) {
+    for _, v := range config.ConflictReservedParamLib {
+        if targetParam == v {
+            return false, true
+        }
+        if targetParam == config.ReservedParamLib[v] {
+            return true, false
+        }
+    }
+    return false, false
+}
+
+// 校验当前参数是否是带{*}的参数且参数名匹配正确
+func checkIsParamObject(requireAlias, aliasParamKey string) (paramMach, containsParamObject bool) {
+    if strings.Contains(requireAlias, config.ParamObject) {
+        return util.IsParameterMatchAlias(aliasParamKey, requireAlias), true
+    }
+    return aliasParamKey == requireAlias, false
+}
+
+// 判断当前参数是否需要询问用户参数位置信息
+func checkNeedAskUser(requireAlias string, predict, containsParamObject bool) bool {
+    if containsParamObject {
+        return requireAlias == config.ParamObject && predict
+    }
+    return predict
+}
+
+// 从命令行中获取region和profile参数
+// regionAndProfileValue索引位与对应的值: 0.cli-region的值;1.region的值;2.cli-profile的值;3.profile的值
+func getRegionAndProfileValue(paramSlice []string) (regionAndProfileValue [4]string, regionIndex int) {
+    regionIndex = config.IndexInitValue
+    if len(paramSlice) == 0 {
+        return
+    }
+
+    for index, inputParam := range paramSlice {
+        paramKey, paramValue := getParamDetail(inputParam)
+        if paramKey == config.RegionWithCli {
+            // 如果发现有cli-region,将regionIndex的值改为-2，作为标识
+            regionAndProfileValue[0] = paramValue
+            regionIndex = config.CliRegionMark
+            return
+        }
+        if paramKey == config.Region {
+            regionAndProfileValue[1] = paramValue
+            regionIndex = index
+        }
+        if paramKey == config.ProfileFieldWithCli {
+            regionAndProfileValue[2] = paramValue
+        }
+        if paramKey == config.ProfileField {
+            regionAndProfileValue[3] = paramValue
+        }
+    }
+    return
+}
+
+// 判断当前调用的接口是否是特殊接口
+func isSpecialServiceApi(service, operation string) (isSpecialServerApi, isCustomizeBodyApi bool) {
+    operate := service + refSeparator + operation
+    if util.IsContainParam(operate, regionConflictApi) {
+        return true, false
+    }
+    if util.IsContainParam(operate, CustomizeBodyApi) {
+        return true, true
+    }
+    return false, false
+}
+
+// 根据入参target名称从切片中获取相应参数，有cli-xxx的优先考虑cli-xxx
+func getReservedItemValueByName(inputs []string, target string) (targetValue, targetKey string) {
+    for index := 0; index < len(inputs); index++ {
+        inputKey, inputValue := getParamDetail(inputs[index])
+        if inputKey == config.ReservedParamLib[target] {
+            return inputValue, inputKey
+        } else if inputKey == target {
+            targetValue = inputValue
+            targetKey = inputKey
+        }
+    }
+    return
+}
+
+// 参看当前参数是否包含在切片中或是否与切片中的参数加cli-前缀后重名,返回标准参数名（即无前缀参数名）
+func isContainReservedParam(key string, param []string) (string) {
+    for _, v := range param {
+        if key == v || key == config.ReservedParamLib[v] {
+            return v
+        }
+    }
+    return config.NullString
 }

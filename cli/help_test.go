@@ -1,40 +1,15 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package cli
 
 import (
     "github.com/stretchr/testify/assert"
+    "hwcloudcli/config"
     "hwcloudcli/meta"
     "sort"
     "testing"
 )
 
-func TestIsHelp(t *testing.T) {
-
-    meta.SetDefaultPath()
-    serviceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "AddResource",
-    }
-    isHelp := IsHelp(serviceCmd)
-    assert.False(t, isHelp)
-
-    serviceCmd = []string{
-        "hcloud",
-        "--help",
-    }
-    isHelp = IsHelp(serviceCmd)
-    assert.True(t, isHelp)
-
-    serviceCmd = []string{
-        "hcloud",
-    }
-    isHelp = IsHelp(serviceCmd)
-    assert.False(t, isHelp)
-
-}
-
 func TestOptionHelp(t *testing.T) {
-
     optionHelp()
     assert.True(t, true)
 }
@@ -66,26 +41,26 @@ func TestGetUsage(t *testing.T) {
         "CreateDCSInstance/v1",
         "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
         "--mountain=HuaShan",
-        "--region=br-iaas-odin1",
+        "--cli-region=br-iaas-odin1",
         "--marker=dea077a2-2454-4830-96b8-4bcf29bbc04f",
         "--capacity=1",
-        "--access-key=TESTACCESSKEYIDNUM01",
-        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        "--cli-access-key=TESTACCESSKEYIDNUM01",
+        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
-    _, _ = constructCommand(serviceCmd)
+    _, _, _, err := constructCommand(serviceCmd, true)
+    if err == nil {
+        paramsLib := ParamsLib
+        sort.Sort(ParamSlice(paramsLib))
+        // get params
+        for index := 0; index < len(paramsLib); index++ {
 
-    paramsLib := ParamsLib
-    sort.Sort(ParamSlice(paramsLib))
-    // get params
-    for index := 0; index < len(paramsLib); index++ {
+            param := paramsLib[index]
 
-        param := paramsLib[index]
-
-        if isHiddenParam(param.ParamName) {
-            continue
+            if isHiddenParam(param.ParamName) {
+                continue
+            }
+            getUsage(&param)
         }
-
-        getUsage(&param)
     }
 }
 
@@ -156,9 +131,9 @@ func TestWriteLocalCache(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
-    servicesFromRemote, globalService, err := getServicesFromRemote()
+    servicesFromRemote, globalService, err := getServicesFromRemote(config.ServicesUrl)
     assert.Nil(t, err)
-    writeLocalCache(fileName, meta.ServiceCacheType, servicesFromRemote, globalService)
+    writeLocalCache(fileName, servicesFromRemote, globalService)
 
 }
 
@@ -203,7 +178,7 @@ func TestGetApiDetailFromRemote(t *testing.T) {
 func TestGetOperationsFromRemote(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    operations, err := getOperationsFromRemote("HWCloudCliTest")
+    operations, err := getOperationsFromRemote("HWCloudCliTest", config.ApiListUrl)
     assert.Nil(t, err)
     assert.True(t, len(operations.ApiList) > 0)
 }
