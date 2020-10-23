@@ -18,7 +18,7 @@ func TestCommand(t *testing.T) {
         "--help",
     }
 
-    command, _, _, err := constructCommand(serviceCmd)
+    command, _, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     command.help(serviceCmd)
 
@@ -30,7 +30,7 @@ func TestCommand(t *testing.T) {
         "--help",
     }
 
-    command, _, _, err = constructCommand(serviceCmd)
+    command, _, _, err = constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     command.help(serviceCmd)
 
@@ -44,7 +44,7 @@ func TestCommand(t *testing.T) {
         "--project_id=123456",
     }
 
-    command, region, _, err := constructCommand(serviceCmd)
+    command, region, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
 
     inputParams := getCommandParams(serviceCmd)

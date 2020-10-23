@@ -5,6 +5,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/devstar"
     "hwcloudcli/meta"
+    "time"
 )
 
 const (
@@ -121,6 +122,8 @@ var OptionsLib = []string{
     config.OutputCols,
     config.OutputRows,
     config.OutputNum,
+    config.ConnectTimeout,
+    config.ReadTimeout,
 }
 
 var UserAuthentication = []string{
@@ -137,6 +140,7 @@ var AkSkAuthentication = []string{
 var (
     ParamsLib            = make([]meta.InnerParam, maxParamNum)
     ResultMap            = make(map[string]interface{})
+    TimeoutMap           = make(map[string]time.Duration)
     hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}
     denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}
     denyAkSkService      = []string{meetingServer}

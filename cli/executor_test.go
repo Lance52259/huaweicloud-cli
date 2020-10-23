@@ -151,11 +151,10 @@ func TestConstructCommand(t *testing.T) {
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
-    command, _, _, err := constructCommand(serviceCmd)
+    command, _, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     assert.Equal(t, "HWCloudCliTest", command.service)
     assert.Equal(t, "CreateAmberServers", command.operation)
-    assert.Equal(t, "HWCloudCliTest"+string(os.PathSeparator)+"CreateAmberServers.yaml", command.defFile)
     assert.Equal(t, service, command.commandType)
     assert.False(t, command.isHelp)
 }
@@ -171,7 +170,7 @@ func TestCheckRequiredParam(t *testing.T) {
         "--cli-region=br-iaas-odin1",
     }
 
-    command, _, _, err := constructCommand(serviceCmd)
+    command, _, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     inputParams := getCommandParams(serviceCmd)
     err = checkRequiredParam(&command, inputParams)
@@ -192,7 +191,7 @@ func TestCheckRequiredParam(t *testing.T) {
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
-    command, _, _, err = constructCommand(serviceCmd)
+    command, _, _, err = constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     inputParams = getCommandParams(serviceCmd)
     err = checkRequiredParam(&command, inputParams)
@@ -406,7 +405,7 @@ func TestBuildBody(t *testing.T) {
         "--paths.aaaPaths1.bbbPaths2.x_apigateway_access_control.2=x-apigateway-access-control2",
     }
 
-    _, _, _, err := constructCommand(append(params, "--cli-region=br-iaas-odin1"))
+    _, _, _, err := constructCommand(append(params, "--cli-region=br-iaas-odin1"), false)
     assert.Nil(t, err)
 
     inputParams := getCommandParams(params)
@@ -434,10 +433,9 @@ func TestDoConfigureCmd(t *testing.T) {
     _ = os.Remove(configPath)
 
     targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "TESTACCESSKEYIDNUM01",
-        SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
+        SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", ConnectTimeout: 5, ReadTimeout: 10}
     cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-access-key=TESTACCESSKEYIDNUM01", "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     doConfigureCmd(cmd)
-
     profile, err := getCurrentProfile(nil)
     assert.Nil(t, err)
     cipherKey, err := config.LoadCipherKey()
@@ -466,7 +464,7 @@ func TestDoConfigureCmd(t *testing.T) {
     profile.SetConfiguration(nil)
     assert.Equal(t, config.Profile{}, profile)
 
-    targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1"}
+    targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10}
     cmd = []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-x-auth-token=1"}
     doConfigureCmd(cmd)
     conf, err = config.LoadConfiguration(cipherKey)
@@ -737,11 +735,11 @@ func TestCheckRegion(t *testing.T) {
     assert.NotNil(t, err)
 }
 
-func TestSetApiDefinitionOutputWhenTable(t *testing.T) {
+func TestSetTableParams(t *testing.T) {
     apiDef := meta.ApiDefinition{}
     var cliContext Context
     cliContext.options = []string{"--cli-region=cn-north-7", "--cli-output-cols=Name,CreationDate", "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]"}
-    setApiDefinitionOutputWhenTable(&cliContext, &apiDef)
+    setTableParams(&cliContext, &apiDef)
     assert.Equal(t, "ListAllMyBucketsResult.Buckets.Bucket[0]", apiDef.Output.TableFormat.TablePath)
     column1 := util.Column{
         Name:    "NO.",
@@ -1049,6 +1047,34 @@ func TestProcessServiceCommand(t *testing.T) {
     serviceCmd := []string{hCloud, "HWCloudCliTest", "CreateDbUser", paramHelp}
     processServiceCommand(serviceCmd)
     assert.True(t, true)
+
+    serviceCmd = []string{
+        hCloud,
+        "HWCloudCliTest",
+        "ApiexplorerAuthFalse",
+        "--Authorization=Basic xxxxxxxxxxxxxxxxxnMjM0",
+        "--clientType=0",
+        "--account=huuu@cooo",
+        "--connect-timeout=5",
+        "--read-timeout=13",
+        "--cli-read-timeout=13",
+    }
+    processServiceCommand(serviceCmd)
+    assert.True(t, true)
+
+    serviceCmd = []string{
+        hCloud,
+        "HWCloudCliTest",
+        "ApiexplorerAuthFalse",
+        "--Authorization=Basic xxxxxxxxxxxxxxxxxnMjM0",
+        "--clientType=0",
+        "--account=huuu@cooo",
+        "--connect-timeout=5",
+        "--read-timeout=13",
+        "--cli-connect-timeout=0",
+    }
+    processServiceCommand(serviceCmd)
+    assert.True(t, true)
 }
 
 func TestSetCliIsMutual(t *testing.T) {
@@ -1064,3 +1090,4 @@ func TestSetCliIsMutual(t *testing.T) {
     SetCliIsMutual(cmd)
     assert.True(t, config.IsMutual)
 }
+
