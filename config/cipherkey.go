@@ -39,12 +39,12 @@ func LoadCipherKey() (CipherKey, error) {
     if _, err := os.Stat(cipherPath); os.IsNotExist(err) {
         cipherKey, err = createCipherKey()
         if err != nil {
-            util.CLIDebug("cli.loadFiles create config file failed")
+            util.CLIDebug("Create config file failed.")
             return cipherKey, err
         }
         err := saveCipherKey(cipherKey)
         if err != nil {
-            util.CLIDebug("cli.loadFiles save config file failed")
+            util.CLIDebug("Save config file failed.")
             return cipherKey, err
         }
 
@@ -53,7 +53,7 @@ func LoadCipherKey() (CipherKey, error) {
 
     cipherBytes, err := ioutil.ReadFile(cipherPath)
     if err != nil {
-        util.CLIDebug("cli.loadFiles read config file failed")
+        util.CLIDebug("Read config file failed.")
         return cipherKey, err
     }
 
@@ -63,7 +63,7 @@ func LoadCipherKey() (CipherKey, error) {
     }
     roots, err := readRootKeys(cipherKey)
     if err != nil {
-        util.CLIDebug("cli.loadFiles read config path failed")
+        util.CLIDebug("Read config path failed.")
         return cipherKey, err
     }
     cipherKey.roots = roots
@@ -75,24 +75,24 @@ func getCipherKey() (CipherKey, error) {
 
     cipherPath := meta.GetRootPath() + cipherFile
     if _, err := os.Stat(cipherPath); os.IsNotExist(err) {
-        util.CLIDebug("cli.getFiles config file not exist")
+        util.CLIDebug("Config file is not exist.")
         return cipherKey, err
     }
 
     cipherBytes, err := ioutil.ReadFile(cipherPath)
     if err != nil {
-        util.CLIDebug("cli.getFiles read config file failed")
+        util.CLIDebug("Read config file failed.")
         return cipherKey, err
     }
 
     err = json.Unmarshal(cipherBytes, &cipherKey)
     if err != nil {
-        util.CLIDebug("cli.getFiles parser config file failed")
+        util.CLIDebug("Parser config file failed.")
         return cipherKey, err
     }
     roots, err := readRootKeys(cipherKey)
     if err != nil {
-        util.CLIDebug("cli.getFiles read config path failed")
+        util.CLIDebug("Read config path failed.")
         return cipherKey, err
     }
     cipherKey.roots = roots
@@ -251,7 +251,7 @@ func UpdateCipher() {
         defer util.RemovePath(rootPathBak, cipherFilePathBak)
 
         if err = saveConfiguration(configuration); err != nil {
-            util.CLIDebug("cli.UpdateFiles save config file failed")
+            util.CLIDebug("Save config file failed while update.")
             rollback()
             return
         }

@@ -349,7 +349,7 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
             requestUrl = config.ServicesUrlBackup
             return getServicesFromRemote(requestUrl)
         }
-        util.CLIDebug("get services from [" + config.ServicesUrl + "] failed.")
+        util.CLIDebug(fmt.Sprintf("Failed to get services from [%v].", config.ServicesUrl))
         return nil, nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language))
     }
 

@@ -113,7 +113,9 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
     anonymousProfile := config.Profile{
         AuthMode: meta.XAuthToken,
     }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
+    key, err := util.GenerateCryptKey()
+    assert.Nil(t, err)
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key})
     anonymousProfile.SetEncryptToken("abcd")
     paramSlice, err := replaceExchangeTokenParam(true, false, anonymousProfile)
     assert.Nil(t, err)
@@ -144,11 +146,13 @@ func TestGetExchangeUserAuthParam(t *testing.T) {
         ProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
         Region:    "cn-north-7",
     }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
+    key, err := util.GenerateCryptKey()
+    assert.Nil(t, err)
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key})
     anonymousProfile.SetEncryptToken("abcd")
     config.IsGlobalService = false
     var ctx = &Context{}
-    err := getExchangeUserAuthParam(anonymousProfile, ctx, true)
+    err = getExchangeUserAuthParam(anonymousProfile, ctx, true)
     assert.Nil(t, err)
     config.IsGlobalService = regionParam1
 }
@@ -160,7 +164,9 @@ func TestExchangeCurrentToken(t *testing.T) {
     anonymousProfile := config.Profile{
         AuthMode: meta.XAuthToken,
     }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
+    key, err := util.GenerateCryptKey()
+    assert.Nil(t, err)
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key})
     anonymousProfile.SetEncryptToken("abcd")
     serviceCmd := []string{
         "--cli-project-id=projectIdxxxxxxxxxxxxxxxxxxxx001",

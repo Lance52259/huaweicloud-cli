@@ -30,15 +30,19 @@ var (
 )
 
 // 创建Configuration对象
-func CreateConfiguration(profileName string) Configuration {
+func CreateConfiguration(profileName string) (Configuration, error) {
+    key, err := util.GenerateCryptKey()
+    if err != nil {
+        return Configuration{}, err
+    }
     return Configuration{
-        Crypter:        util.GenerateCryptKey(),
+        Crypter:        key,
         CurrentProfile: profileName,
         Language:       LangCn,
         Profiles: []Profile{
             CreateProfile(profileName),
         },
-    }
+    }, nil
 }
 
 // 获取指定的Pfofile
@@ -103,7 +107,7 @@ func saveConfiguration(configuration Configuration) error {
 
     cryptKey, err := getEncryptCryptKey(decryptCryptKey, rootCryptKey)
     if err != nil {
-        util.CLIDebug("configure.saveConfiguration failed to get message")
+        util.CLIDebug("Failed to get message while save configuration.")
         return err
     }
     configuration.Crypter = cryptKey
@@ -146,12 +150,13 @@ func LoadConfiguration(cipherKey CipherKey) (Configuration, error) {
     rootCryptKey := util.CreateCryptKey(cipherKey.roots)
 
     if _, err := os.Stat(configPath); os.IsNotExist(err) {
-
-        configuration = CreateConfiguration(DefaultProfile)
-
+        configuration,err = CreateConfiguration(DefaultProfile)
+        if err != nil {
+            return configuration, err
+        }
         err = saveConfiguration(configuration)
         if err != nil {
-            util.CLIDebug("configure.LoadConfiguration save config failed")
+            util.CLIDebug("Failed to save config while load configuration.")
             return configuration, err
         }
         return configuration, nil
@@ -159,19 +164,19 @@ func LoadConfiguration(cipherKey CipherKey) (Configuration, error) {
 
     configBytes, err := ioutil.ReadFile(configPath)
     if err != nil {
-        util.CLIDebug("configure.LoadConfiguration read config file failed")
+        util.CLIDebug("Failed to read config while load configuration.")
         return configuration, err
     }
 
     err = json.Unmarshal(configBytes, &configuration)
     if err != nil {
-        util.CLIDebug("configure.convert string to configuration failed")
+        util.CLIDebug("Failed to convert string to configuration.")
         return configuration, err
     }
 
     cryptKey, err := getDecryptCryptKey(configuration.Crypter, rootCryptKey)
     if err != nil {
-        util.CLIDebug("configure.LoadConfiguration failed to get message")
+        util.CLIDebug("Failed to get message while load configuration.")
         return configuration, err
     }
 
@@ -333,26 +338,26 @@ func GetConfiguration() (Configuration, error) {
             configuration.Profiles = profilesNew
         }
         if err = saveConfiguration(configuration); err != nil {
-            util.CLIDebug("configure.GetConfiguration save config file failed")
+            util.CLIDebug("Failed to save config while get configuration.")
             return configuration, err
         }
     } else {
         cipherKey, err := getCipherKey()
         if err != nil {
-            util.CLIDebug("configure.GetConfiguration failed to get files")
+            util.CLIDebug("Failed to get files while get configuration.")
             return configuration, err
         }
         rootCryptKey := util.CreateCryptKey(cipherKey.roots)
         cryptKey, err := getDecryptCryptKey(configuration.Crypter, rootCryptKey)
         if err != nil {
-            util.CLIDebug("configure.GetConfiguration failed to get correct message")
+            util.CLIDebug("Failed to get correct message while get configuration.")
             return configuration, err
         }
         // 给configuration的CryptKey字段赋值明文
         configuration.Crypter = cryptKey
         if saveFlag {
             if err = saveConfiguration(configuration); err != nil {
-                util.CLIDebug("configure.GetConfiguration.saveFlag save config file failed")
+                util.CLIDebug("Failed to save config file while save Flag.")
                 return configuration, err
             }
         }
@@ -450,7 +455,7 @@ func IsPathExist(paths ...string) bool {
     for _, path := range paths {
         if _, err := os.Stat(path); !os.IsNotExist(err) {
             if err != nil {
-                util.CLIDebug(fmt.Sprintf("check path exists err"))
+                util.CLIDebug("Check path exists err.")
             }
             return true
         }
@@ -617,15 +622,19 @@ func ModifyConfiguration(paramMap map[string]string) error {
         if paramMap[ProfileField] == NullString {
             paramMap[ProfileField] = DefaultProfile
         }
+        key, err := util.GenerateCryptKey()
+        if err != nil {
+            return err
+        }
         configuration = Configuration{
-            Crypter:        util.GenerateCryptKey(),
+            Crypter:        key,
             CurrentProfile: paramMap[ProfileField],
             Language:       LangCn,
         }
     } else {
         configuration, err = GetConfiguration()
         if err != nil {
-            util.CLIDebug("modify configuration get config file failed")
+            util.CLIDebug("Failed to get config file while modify configuration.")
             return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
         }
         if paramMap[ProfileField] == NullString {
@@ -1061,7 +1070,7 @@ func AutoCompleteHelp() {
 func SetLanguage() {
     c, err := GetConfiguration()
     if err != nil {
-        util.CLIDebug("configure.SetLanguage getConfiguration failed")
+        util.CLIDebug("Failed to get config while set Language")
         return
     }
     if len(c.Language) > 0 {

@@ -82,7 +82,7 @@ func AesDecrypt(cryptData []byte, mode AesMode, CryptKey string) ([]byte, error)
 }
 
 // 生成随机密钥
-func GenerateCryptKey() string {
+func GenerateCryptKey() (string, error) {
 
     // 规则 7.4使用crypto/rand包生成安全随机数
     // crypto/rand包提供了密码学安全伪随机数生成器。crypto/rand包中提供了Reader变量，
@@ -94,11 +94,12 @@ func GenerateCryptKey() string {
     for i := range b {
         index, err := rand.Int(rand.Reader, big.NewInt(62))
         if err != nil {
-            panic("GenerateCryptKey error: " + err.Error())
+            CLIDebug("Failed to generate a random index.")
+            return string(b), fmt.Errorf(GetMessage(MSG_GENERATE_RANDOM_INDEX_ERROR, Language))
         }
         b[i] = letters[index.Int64()]
     }
-    return string(b)
+    return string(b), nil
 }
 // 获取用于加密的根密钥
 func CreateCryptKey(roots [4]string) string {

@@ -467,14 +467,13 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
         if fileErr != nil {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, paramKey))
         }
-        defer file.Close()
 
         _, fileCopyErr := io.Copy(formFile, file)
         if fileCopyErr != nil {
             return fileCopyErr
         }
+        _ = file.Close()
     }
-
     err = mpWriter.Close()
     if err != nil {
         return

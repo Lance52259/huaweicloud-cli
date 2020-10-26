@@ -118,20 +118,20 @@ func RecordCommand(commandStr []string, result string) (err error) {
     var str string
     logPath, err := GetLogPath()
     if err != nil {
-        CLIDebug("make local history log dir err")
+        CLIDebug("Make local history log dir err.")
         return err
     }
     historyPath := logPath + HistoryLogFile
 
     fd, err := os.OpenFile(historyPath, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0666)
     if err != nil {
-        CLIDebug("open local history log file err")
+        CLIDebug("Open local history log file err.")
         return fmt.Errorf(GetMessage(MSG_HISTORY_FILE_RECORD_ERROR, Language))
     }
     defer fd.Close()
     historyCmdBytes, err := ioutil.ReadAll(fd)
     if err != nil {
-        CLIDebug("read local history log file err")
+        CLIDebug("Read local history log file err.")
         return fmt.Errorf(GetMessage(MSG_HISTORY_FILE_RECORD_ERROR, Language))
     }
     var lines int
@@ -157,12 +157,12 @@ func RecordCommand(commandStr []string, result string) (err error) {
     str += fmt.Sprintf("%s    %s\n", buffer.String(), result)
     err = os.Truncate(historyPath, 0)
     if err != nil {
-        CLIDebug("refresh local history log file err")
+        CLIDebug("Refresh local history log file err.")
         return fmt.Errorf(GetMessage(MSG_HISTORY_FILE_RECORD_ERROR, Language))
     }
     _, err = fd.Write([]byte(hisStr + str))
     if err != nil {
-        CLIDebug("write local history log file err")
+        CLIDebug("Write local history log file err.")
         return fmt.Errorf(GetMessage(MSG_HISTORY_FILE_RECORD_ERROR, Language))
     }
     return nil
