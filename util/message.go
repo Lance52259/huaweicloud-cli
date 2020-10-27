@@ -218,7 +218,10 @@ const (
     MSG_CONFIG_PARSE_FAILED_ERROR                            = "CONFIG_PARSE_FAILED_ERROR"
     MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP                    = "INPUT_RESERVED_PARAM_PRIORITY_TIP"
     MSG_PARAMETER_CONVERSION_ERROR                           = "PARAMETER_CONVERSION_ERROR"
-    MSG_CLIENT_TIMEOUT_TIP                                   = "CLIENT_TIMEOUT_TIP"
+    MSG_READ_TIMEOUT_TIP                                     = "READ_TIMEOUT_TIP"
+    MSG_CONNECT_TIMEOUT_TIP                                  = "CONNECT_TIMEOUT_TIP"
+    MSG_INCORRECT_FILE_TYPE_ERROR                            = "INCORRECT_FILE_TYPE_ERROR"
+    MSG_GENERATE_RANDOM_INDEX_ERROR                          = "GENERATE_RANDOM_INDEX_ERROR"
 )
 
 func init() {
@@ -331,8 +334,14 @@ func paramInit() {
     dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_EN_SUFFIX] = "Too many columns to display"
     dict[ MSG_PARAMETER_CONVERSION_ERROR+LANG_CN_SUFFIX] = "参数%s类型转换失败"
     dict[ MSG_PARAMETER_CONVERSION_ERROR+LANG_EN_SUFFIX] = "Parameter %s type conversion error"
-    dict[ MSG_CLIENT_TIMEOUT_TIP+LANG_CN_SUFFIX] = "客户端超时，请先检查配置文件或命令行中的connect-timeout和read-timeout的值"
-    dict[ MSG_CLIENT_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Client.Timeout,Check the values of connect-timeout and read-timeout in the config.json or command line first"
+    dict[ MSG_READ_TIMEOUT_TIP+LANG_CN_SUFFIX] = "请求第三方接口超时，请先检查配置文件或命令行中的readTimeout的值"
+    dict[ MSG_READ_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Requesting the third-party interface timed out. Check the value of readTimeout in the configuration file or command line first."
+    dict[ MSG_CONNECT_TIMEOUT_TIP+LANG_CN_SUFFIX] = "连接超时，请检查网络连通性."
+    dict[ MSG_CONNECT_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Connection timed out. Check the network connectivity."
+    dict[ MSG_INCORRECT_FILE_TYPE_ERROR+LANG_CN_SUFFIX] = "%s文件类型不正确，仅支持%s类型"
+    dict[ MSG_INCORRECT_FILE_TYPE_ERROR+LANG_EN_SUFFIX] = "%s file type is incorrect. Only supported %s file."
+    dict[ MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_CN_SUFFIX] = "生成随机索引失败."
+    dict[ MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_EN_SUFFIX] = "Failed to generate a random index."
 }
 
 func outPutParamInit() {

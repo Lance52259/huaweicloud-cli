@@ -533,7 +533,7 @@ func getRegionValueFromCmdProfile(cliProfileValue, nonCliProfileValue string) (r
     var profileName string
     c, err := config.GetConfiguration()
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.getRegionForYaml getConfiguration failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("Failed to get configuration when get region,err: %v.", err))
         return
     }
     profileName = c.CurrentProfile
@@ -1069,7 +1069,10 @@ func getInputJsonFile(paramSlice []string) (map[string]interface{}, error) {
     if len(inputFilePath) == 0 {
         return nil, nil
     }
-
+    // 校验文件类型
+    if !strings.HasSuffix(inputFilePath, jsonFileType) {
+        return nil, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, config.Language, inputFileKey, jsonFileType))
+    }
     err := util.CheckUpdateFileSize(inputFilePath, inputFileKey)
     if err != nil {
         return nil, err
@@ -1409,8 +1412,13 @@ func sendRequest(request *http.Request) (*http.Response, error) {
     request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
 
     response, err := client.Do(request)
-    if err != nil && strings.Contains(err.Error(), "Client.Timeout") {
-        return response, errors.New(util.GetMessage(util.MSG_CLIENT_TIMEOUT_TIP, config.Language))
+    if err != nil {
+        if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
+            return response, errors.New(util.GetMessage(util.MSG_CONNECT_TIMEOUT_TIP, config.Language))
+        }
+        if strings.Contains(err.Error(), "Client.Timeout") {
+            return response, errors.New(util.GetMessage(util.MSG_READ_TIMEOUT_TIP, config.Language))
+        }
     }
     return response, err
 }
@@ -1653,8 +1661,11 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
     anonymousProfile := config.Profile{
         AuthMode: meta.AkSk,
     }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
-
+    key, err := util.GenerateCryptKey()
+    if err != nil {
+        return err
+    }
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key})
     ak, sk, domainId := cliContext.getAnonymousAKSK()
     if ak == config.NullString {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.Language, config.AccessKey))
@@ -1692,7 +1703,11 @@ func createAndSetUserProfile(cliContext *Context) error {
     anonymousProfile := config.Profile{
         AuthMode: meta.XAuthToken,
     }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
+    key, err := util.GenerateCryptKey()
+    if err != nil {
+        return err
+    }
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key})
 
     // ParamsLib为全局变量，在getIamToken时会被修改。然后执行getLamToken操作后，需要恢复ParamsLib。
     // 所以在做getIamToken之前，使用临时变量apiParamsLib保存paramsLib的值
@@ -1731,11 +1746,11 @@ func setProfileFromConfig(cliContext *Context) error {
 }
 
 func processServiceCommand(serviceCmd []string) {
-    err := checkTimeoutParams(serviceCmd)
-    if err != nil {
+    if err := checkTimeoutParams(serviceCmd); err != nil {
         util.Errorln(err)
         return
     }
+
     flag, isMultiple := checkServiceAndOperation(serviceCmd)
     if !flag {
         return
@@ -1873,53 +1888,63 @@ func SetCliIsMutual(commandStr []string) {
     }
 }
 
-// 预处理readTimeout和connectTimeout的值:默认cli-为预留参数优先处理
+// 预处理readTimeout和connectTimeout的值:默认cli-xxx优先处理
 func checkTimeoutParams(commandStr []string) error {
-    var timeoutMap = make(map[string]string)
-    var profileName string
+    var paramsMap = make(map[string]string)
     for _, v := range commandStr {
         paramKey, paramvalue := getParamDetail(v)
-        if paramKey == config.ReadTimeout || paramKey == config.ConnectTimeout || paramKey == config.ConnectTimeoutWithCli || paramKey == config.ReadTimeoutWithCli {
-            timeoutMap[paramKey] = paramvalue
+        if paramKey == config.ReadTimeout || paramKey == config.ConnectTimeout || paramKey == config.ConnectTimeoutWithCli || paramKey == config.ReadTimeoutWithCli || paramKey == config.ProfileField || paramKey == config.ProfileFieldWithCli {
+            paramsMap[paramKey] = paramvalue
         }
     }
-    profileName, paramKey := getReservedItemValueByName(commandStr, config.ProfileField)
+
     // 设置readTimeoout的值
-    if err := setTimeoutByCondition(timeoutMap, config.ReadTimeout, config.ReadTimeoutWithCli, config.MaxReadTimeout); err != nil {
-        return err
-    }
-
-    // 设置connectTimeoout的值
-    if err := setTimeoutByCondition(timeoutMap, config.ConnectTimeout, config.ConnectTimeoutWithCli, config.MaxConnectTimeout); err != nil {
-        return err
-    }
-
-    // 从配置文件中拿值
-    currentProfile, err := config.GetProfile(profileName, paramKey)
+    isReadTimeoutFromCommand, err := setTimeoutByCondition(paramsMap, config.ReadTimeout, config.ReadTimeoutWithCli, config.MaxReadTimeout)
     if err != nil {
         return err
     }
-    if _, ok := TimeoutMap[config.ConnectTimeout]; !ok {
-        TimeoutMap[config.ConnectTimeout] = time.Duration(currentProfile.ConnectTimeout)
+    // 设置connectTimeoout的值
+    isConnectTimeoutFromCommand, err := setTimeoutByCondition(paramsMap, config.ConnectTimeout, config.ConnectTimeoutWithCli, config.MaxConnectTimeout)
+    if err != nil {
+        return err
     }
-    if _, ok := TimeoutMap[config.ReadTimeout]; !ok {
-        TimeoutMap[config.ReadTimeout] = time.Duration(currentProfile.ReadTimeout)
+
+    if isReadTimeoutFromCommand && isConnectTimeoutFromCommand {
+        util.CLIDebug(fmt.Sprintf("ReadTimeout: %ds , ConnectTimeout: %ds", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
+        return nil
     }
-    util.CLIDebug(fmt.Sprintf("readTimeout : %d s, connectTimeout : %d s", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
+
+    var profileName string
+    var paramKey = config.ProfileField
+    if val, ok := paramsMap[config.ProfileFieldWithCli]; ok {
+        profileName = val
+        paramKey = config.ProfileFieldWithCli
+    } else if val, ok := paramsMap[config.ProfileField]; ok {
+        profileName = val
+    }
+
+    // 从配置文件中取值
+    currentProfile, err := config.GetProfile(profileName, paramKey)
+    if err == nil {
+        if !isConnectTimeoutFromCommand {
+            TimeoutMap[config.ConnectTimeout] = time.Duration(currentProfile.ConnectTimeout)
+        }
+        if !isReadTimeoutFromCommand {
+            TimeoutMap[config.ReadTimeout] = time.Duration(currentProfile.ReadTimeout)
+        }
+    }
+    util.CLIDebug(fmt.Sprintf("ReadTimeout: %ds , ConnectTimeout: %ds", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
     return nil
 }
 
-func setTimeoutByCondition(timeoutMap map[string]string, timeout, timeoutWithCli string, maxTimeout int) error {
+// true代表timeout的值是从命令行输入的参数中获取
+func setTimeoutByCondition(timeoutMap map[string]string, timeout, timeoutWithCli string, maxTimeout int) (bool, error) {
     if timeoutWithCliStr, ok := timeoutMap[timeoutWithCli]; ok {
-        if err := setTimeout(timeout, timeoutWithCliStr, maxTimeout); err != nil {
-            return err
-        }
+        return true, setTimeout(timeoutWithCli, timeoutWithCliStr, maxTimeout)
     } else if timeoutStr, ok := timeoutMap[timeout]; ok {
-        if err := setTimeout(timeout, timeoutStr, maxTimeout); err != nil {
-            return err
-        }
+        return true, setTimeout(timeout, timeoutStr, maxTimeout)
     }
-    return nil
+    return false, nil
 }
 
 func setTimeout(key, value string, maxTimeout int) error {
@@ -1927,6 +1952,7 @@ func setTimeout(key, value string, maxTimeout int) error {
     if err != nil || timeout <= 0 || timeout > maxTimeout {
         return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.Language, key, value, config.SupportUrl))
     }
+    key = strings.TrimPrefix(key, config.CLIParamSuffix)
     TimeoutMap[key] = time.Duration(timeout)
     return nil
 }

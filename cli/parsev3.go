@@ -64,7 +64,7 @@ func getRequestParamV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinit
 func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
     pathsMap, ok := resultMap[tagPaths].(map[string]interface{})
     if !ok {
-        util.CLIDebug("parsev3.getParamObjectV3 failed:paths not exist")
+        util.CLIDebug("Parsing failed because the tag of path does not exist.")
         return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
     }
 
@@ -76,13 +76,13 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
     getRequestParamV3(resultMap, apiDef, pathKey)
     pathMap, ok := pathsMap[pathKey].(map[string]interface{})
     if !ok {
-        util.CLIDebug(fmt.Sprintf("parsev3.getParamObjectV3 failed:path %s parse failed", pathKey))
+        util.CLIDebug(fmt.Sprintf("Failed to parse path %s.", pathKey))
         return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
     }
     // 获取公共参数
     commonParamArr, ok := pathMap[tagParameters].([]interface{})
     if !ok {
-        util.CLIDebug("No common parameters")
+        util.CLIDebug("No common parameters.")
     }
     method, err := getOperationObject(resultMap, pathMap, apiDef)
     if err != nil {
@@ -95,7 +95,7 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
     paramsArr, ok := method[tagParameters].([]interface{})
     if !ok {
         paramsArr = commonParamArr
-        util.CLIDebug("no method parameters tag in result")
+        util.CLIDebug("No method parameters tag in result.")
     } else {
         if commonParamArr != nil {
             // 公共参数存在
