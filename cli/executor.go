@@ -1413,7 +1413,7 @@ func sendRequest(request *http.Request) (*http.Response, error) {
 
     response, err := client.Do(request)
     if err != nil {
-        if strings.Contains(err.Error(), "No connection") {
+        if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
             return response, errors.New(util.GetMessage(util.MSG_CONNECT_TIMEOUT_TIP, config.Language))
         }
         if strings.Contains(err.Error(), "Client.Timeout") {
@@ -1916,12 +1916,13 @@ func checkTimeoutParams(commandStr []string) error {
 
     var profileName string
     var paramKey = config.ProfileField
-    if _, ok := paramsMap[config.ProfileFieldWithCli]; ok {
-        profileName = paramsMap[config.ProfileFieldWithCli]
+    if val, ok := paramsMap[config.ProfileFieldWithCli]; ok {
+        profileName = val
         paramKey = config.ProfileFieldWithCli
-    } else if _, ok := paramsMap[config.ProfileField]; ok {
-        profileName = paramsMap[config.ProfileField]
+    } else if val, ok := paramsMap[config.ProfileField]; ok {
+        profileName = val
     }
+
     // 从配置文件中取值
     currentProfile, err := config.GetProfile(profileName, paramKey)
     if err == nil {
