@@ -48,16 +48,16 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
     }
     jsons, err := json.Marshal(reportInfo)
     if err != nil {
-        util.CLIDebug("cli.SendReportInfoRequest Marshal reportInfo error:" + err.Error())
+        util.CLIDebug("Marshal reportInfo error:" + err.Error())
         return
     }
 
-    util.CLIDebug("report info by url:" + url)
-    util.CLIDebug("report info by body:" + string(jsons))
+    util.CLIDebug("Report info by url:" + url)
+    util.CLIDebug("Report info by body:" + string(jsons))
     body := bytes.NewReader(jsons)
     request, err := http.NewRequest(postMethod, url, body)
     if err != nil {
-        util.CLIDebug("cli.SendReportInfoRequest NewRequest error:" + err.Error())
+        util.CLIDebug("New request error:" + err.Error())
         return
     }
 
@@ -68,7 +68,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
 
     err = getCredential(request, meta.AkSk)
     if err != nil {
-        util.CLIDebug("cli.SendReportInfoRequest getCredential error:" + err.Error())
+        util.CLIDebug("Get credential error:" + err.Error())
         return
     }
     response, err := sendRequest(request)
@@ -78,7 +78,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
             url = config.ReportInfoUrlBack
             SendReportInfoRequest(reportInfo, url)
         }
-        util.CLIDebug("cli.SendReportInfoRequest sendRequest error:" + err.Error())
+        util.CLIDebug("Send request error:" + err.Error())
         return
     }
 
@@ -86,13 +86,13 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
         if url == config.ReportInfoUrl {
             url = config.ReportInfoUrlBack
             SendReportInfoRequest(reportInfo, url)
-            util.CLIDebug(fmt.Sprintf("cli.SendReportInfoRequest response StatusCode is failed: %v", response.StatusCode))
+            util.CLIDebug(fmt.Sprintf("Status code is failed: %v", response.StatusCode))
         }
     } else {
         if err = saveReport(userMessage); err != nil {
-            util.CLIDebug("cli.SendReportInfoRequest save failed")
+            util.CLIDebug("Failed to save report.")
         }
-        util.CLIDebug(fmt.Sprintf("cli.SendReportInfoRequest response StatusCode is success: %v", response.StatusCode))
+        util.CLIDebug(fmt.Sprintf("Status code is success: %v", response.StatusCode))
     }
 }
 
@@ -164,7 +164,7 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
 
     definition, err := getProductTemplate(projectManServer, operation, regionId, isMultiple)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk restInvoke failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("Failed to invoke,err: %v.", err))
         return
     }
 
@@ -172,7 +172,7 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
     cliRequest.XApiexplorerAuth = true
     response, err := restInvoke(cliRequest)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk restInvoke failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("Failed to invoke,err: %v.", err))
         return
     }
 
@@ -181,7 +181,7 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
 
     domainId, isDomainIdFlag := jsonBody[domainIdTag].(string)
     if !isUserIdFlag || !isDomainIdFlag {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk get userId or domainId failed:%v", response.StatusCode))
+        util.CLIDebug(fmt.Sprintf("Failed to get userId or domainId,err: %v.", response.StatusCode))
     }
 
     return
@@ -209,7 +209,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
     definition, err := getProductTemplate(iamServer, operation, regionId, isMultiple)
 
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken getProductTemplate failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("Failed to get product template,err: %v.", err))
         return
     }
 
@@ -221,7 +221,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
 
     response, err := restInvoke(cliRequest)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken restInvoke failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("Failed to invoke,err: %v.", err))
         return
     }
 
@@ -234,11 +234,11 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
 
             if domainMap, ok := userMap[domain].(map[string]interface{}); ok {
                 if domainId, isDomainIdFlag = domainMap[id].(string); !isDomainIdFlag {
-                    util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken get domainId failed:%v", response.StatusCode))
+                    util.CLIDebug(fmt.Sprintf("Failed to get domainId: %v.", response.StatusCode))
                 }
             }
             if userId, isUserIdFlag = userMap[id].(string); !isUserIdFlag {
-                util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken get userId failed:%v", response.StatusCode))
+                util.CLIDebug(fmt.Sprintf("Failed to get userId : %v.", response.StatusCode))
             }
             return
         }
@@ -252,7 +252,7 @@ func getResponseJsonBody(response *http.Response) map[string]interface{} {
     var bodyMap = make(map[string]interface{})
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.getResponseJsonBody Read response failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("Failed to read response: %v.", err))
     }
 
     defer func() {
@@ -268,10 +268,10 @@ func getResponseJsonBody(response *http.Response) map[string]interface{} {
     if isSuccess(response.StatusCode) {
         err := util.ConvertStrToMap(bodyStr, &bodyMap)
         if err != nil {
-            util.CLIDebug(fmt.Sprintf("cli.ConvertStrToMap Read response failed:%v", err))
+            util.CLIDebug(fmt.Sprintf("Failed to conver response body to map: %v.", err))
         }
     } else {
-        util.CLIDebug(fmt.Sprintf("cli.getResponseJsonBody response StatusCode failed:%v", bodyStr))
+        util.CLIDebug(fmt.Sprintf("Status code failed: %v.", bodyStr))
     }
     return bodyMap
 }

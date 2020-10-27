@@ -224,7 +224,7 @@ func checkShaValue(body []byte, url string) error {
     }
 
     if calValue != shaValue {
-        util.CLIDebug("sha256 verification failed")
+        util.CLIDebug("Failed to verify file integrity.")
         return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR, config.Language))
     }
 
@@ -232,7 +232,7 @@ func checkShaValue(body []byte, url string) error {
 }
 
 // cli工具升级：校验sha256文件，替换为最新cli工具
-func upgrade(cmd string) (err error) {
+func upgrade() (err error) {
     systemType, fileType, contentType := getUpdateParam()
     var fileName string
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
@@ -261,7 +261,7 @@ func upgrade(cmd string) (err error) {
     } else if fileType == "tar.gz" {
         err = decompressTargzFile(fileName)
     } else {
-        util.CLIDebug("unsupport format")
+        util.CLIDebug("Unsupport format.")
         err = fmt.Errorf(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR, config.Language))
     }
 
@@ -273,11 +273,11 @@ func upgrade(cmd string) (err error) {
     if !util.IsWindows() && config.CheckCloudShell() && util.CliHome == homePath+"/bin" {
         renameErr := os.Rename(util.CliHome+refSeparator+"README.md", homePath+refSeparator+"README.md")
         if renameErr != nil {
-            util.CLIDebug("remove README failed")
+            util.CLIDebug("Failed to remove README file.")
         }
         renameErr = os.Rename(util.CliHome+refSeparator+"OpenSourceSoftwareNotice.doc", homePath+refSeparator+"OpenSourceSoftwareNotice.doc")
         if renameErr != nil {
-            util.CLIDebug("remove OpenSourceSoftwareNotice failed")
+            util.CLIDebug("Failed to remove OpenSourceSoftwareNotice file.")
         }
     }
 
@@ -332,7 +332,7 @@ func updateCli(singleCmd []string) {
         return
     }
 
-    err := upgrade(singleCmd[0])
+    err := upgrade()
     if err != nil {
         _ = util.RecordCommand(singleCmd, config.Failed)
         util.Errorln(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR, config.Language), err.Error())
@@ -358,6 +358,6 @@ func isLatestVersion() (bool, string) {
     }
     version := strings.ReplaceAll(string(body), util.NewlineSeparator, config.NullString)
     version = strings.ReplaceAll(version, "\r", config.NullString)
-    util.CLIDebug(fmt.Sprintf("currentVersion = %v   toUpdateVersion = %v", config.GetVersion(), version))
+    util.CLIDebug(fmt.Sprintf("CurrentVersion = %v ,  ToUpdateVersion = %v", config.GetVersion(), version))
     return strings.EqualFold(config.GetVersion(), version), version
 }

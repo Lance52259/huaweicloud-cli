@@ -206,12 +206,12 @@ func replaceUnicode(input string) string {
     var bodyMap interface{}
     err := ConvertStrToMap(input, &bodyMap)
     if err != nil {
-        CLIDebug(fmt.Sprintf("executor.ConvertStrToMap error:%v", err))
+        CLIDebug(fmt.Sprintf("Convert string to map err while executor. err: %v.", err))
         return input
     }
     bodyStr, err := ConvertMapToJsonStr(bodyMap)
     if err != nil {
-        CLIDebug(fmt.Sprintf("executor.ConvertMapToJsonStr error:%v", err))
+        CLIDebug(fmt.Sprintf("Convert map to json err while executor. err: %v.", err))
         return input
     }
     return bodyStr
@@ -382,7 +382,7 @@ func RemovePath(paths ...string) {
         if _, err := os.Stat(path); !os.IsNotExist(err) {
             err := os.RemoveAll(path)
             if err != nil {
-                CLIDebug("util.removePath delete file failed")
+                CLIDebug("Failed to delete file.")
             }
         }
     }
@@ -393,7 +393,7 @@ func RenamePath(oldPath, newPath string) {
     if _, err := os.Stat(oldPath); err == nil {
         err := os.Rename(oldPath, newPath)
         if err != nil {
-            CLIDebug("util.renamePath rename file failed")
+            CLIDebug("Failed to rename file.")
         }
     }
 }

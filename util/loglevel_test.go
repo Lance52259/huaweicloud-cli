@@ -73,7 +73,7 @@ func TestIsDebug(t *testing.T) {
 
 func TestCLIDebug(t *testing.T) {
     DebugMode = true
-    CLIDebug("print debug info")
+    CLIDebug("Print debug info.")
     DebugMode = false
     assert.True(t, true)
 }

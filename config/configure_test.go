@@ -21,7 +21,8 @@ func TestCreateConfiguration(t *testing.T) {
         },
     }
 
-    config := CreateConfiguration(profileName)
+    config, err := CreateConfiguration(profileName)
+    assert.Nil(t, err)
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
     assert.Equal(t, config, configuration)
@@ -283,10 +284,11 @@ func TestGetCurrentProfile(t *testing.T) {
 }
 
 func TestCheckOldAksk(t *testing.T) {
-    conf := CreateConfiguration("fefault")
+    conf, err := CreateConfiguration("fefault")
+    assert.Nil(t, err)
     profile := CreateProfile("default")
     profile.config = &conf
-    err := profile.SetEncryptAkAndSk("TESTACCESSKEYIDNUM01", "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
+    err = profile.SetEncryptAkAndSk("TESTACCESSKEYIDNUM01", "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
     assert.Nil(t, err)
     paramMap := map[string]string{
         AccessKey: "TESTACCESSKEYIDNUM01",
@@ -337,8 +339,9 @@ func TestGetProfile(t *testing.T) {
 }
 
 func TestLoadCurrentProfile(t *testing.T) {
-    config := CreateConfiguration("test01")
-    err := saveConfiguration(config)
+    config, err := CreateConfiguration("test01")
+    assert.Nil(t, err)
+    err = saveConfiguration(config)
     assert.Nil(t, err)
     _, err = LoadCurrentProfile()
     assert.Nil(t, err)
@@ -424,9 +427,11 @@ func TestConfiguration_GetProfileIndex(t *testing.T) {
 
 func TestGetInitParam(t *testing.T) {
     profile := CreateProfile("default")
-    configuration := Configuration{Crypter: util.GenerateCryptKey()}
+    key, err := util.GenerateCryptKey()
+    assert.Nil(t, err)
+    configuration := Configuration{Crypter: key}
     profile.SetConfiguration(&configuration)
-    err := profile.SetEncryptAkAndSk("TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    err = profile.SetEncryptAkAndSk("TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     assert.Nil(t, err)
     paramMap := make(map[string]string)
     assert.Error(t, io.EOF, getInitParam(paramMap, AccessKey))
@@ -512,8 +517,9 @@ func TestIsInputKeyEmpty(t *testing.T) {
 }
 
 func TestSetLanguage(t *testing.T) {
-    conf := CreateConfiguration("test01")
-    err := saveConfiguration(conf)
+    conf, err := CreateConfiguration("test01")
+    assert.Nil(t, err)
+    err = saveConfiguration(conf)
     assert.Nil(t, err)
     SetLanguage()
     deleteConfiguration()

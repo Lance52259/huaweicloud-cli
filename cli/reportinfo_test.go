@@ -26,8 +26,8 @@ func TestCreateReportInfo(t *testing.T) {
 func TestConstructReportInfo(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    configure := config.CreateConfiguration(config.NullString)
-
+    configure, err := config.CreateConfiguration(config.NullString)
+    assert.Nil(t, err)
     profile := config.Profile{
         ProfileName: "test",
         AuthMode:    meta.AkSk,
@@ -80,8 +80,8 @@ func TestIsNoParam(t *testing.T) {
 }
 
 func TestGetUserIdAndDomainIdByAk(t *testing.T) {
-    configure := config.CreateConfiguration(config.NullString)
-
+    configure, err := config.CreateConfiguration(config.NullString)
+    assert.Nil(t, err)
     profile := config.Profile{
         ProfileName: "test",
         AuthMode:    meta.AkSk,
@@ -98,8 +98,8 @@ func TestGetUserIdAndDomainIdByAk(t *testing.T) {
 }
 
 func TestGetUserIdAndDomainIdByToken(t *testing.T) {
-    configure := config.CreateConfiguration(config.NullString)
-
+    configure, err := config.CreateConfiguration(config.NullString)
+    assert.Nil(t, err)
     profile := config.Profile{
         ProfileName: "test",
         AuthMode:    meta.XAuthToken,

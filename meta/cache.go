@@ -52,12 +52,12 @@ func (fc *FileCache) Write() error {
 
     dataByte, err := fc.Data.GetBytes()
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("udpate help cache time failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("Failed to update cache time:%v.", err))
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_UPDATETIME_ERROR, Language, fc.filename))
     }
 
     if err = util.WriteFileWithLock(fc.filename, dataByte); err != nil {
-        util.CLIDebug(fmt.Sprintf("udpate cache time failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("Update cache time failed:%v", err))
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_FAILED_ERROR, Language, fc.filename))
     }
     return nil

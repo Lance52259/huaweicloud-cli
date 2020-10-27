@@ -143,7 +143,7 @@ func getUserAuthParam(input []string, ctx *Context) error {
     command.service = iamServer
     flag, isMultiple, operation := isOperationValid(iamServer, getTokenByPassword)
     if !flag {
-        return fmt.Errorf("iam operation KeystoneCreateUserTokenByPassword is not found")
+        return fmt.Errorf("Required operation is not found.")
     }
     command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
     if err != nil {
@@ -177,7 +177,7 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
     command.service = iamServer
     flag, isMultiple, operation := isOperationValid(iamServer, exchangeToken)
     if !flag {
-        return fmt.Errorf("iam operation KeystoneCreateScopedToken is not found")
+        return fmt.Errorf("Required operation is not found.")
     }
     command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
     if err != nil {
@@ -219,7 +219,7 @@ func processUserAuth(ctx *Context) (string, error) {
     if err != nil {
         return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
     }
-    util.CLIDebug("processUserAuth by url:" + url)
+    util.CLIDebug("Request url: " + url)
     response, err := sendRequest(request)
     if err != nil {
         return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
@@ -325,6 +325,6 @@ func exchangeCurrentToken(profile config.Profile, cliContext *Context) (config.P
     }
     profile.SetEncryptToken(token)
     config.SetCurrentProfile(profile)
-    util.CLIDebug("cli.Exchange Current Token successful!")
+    util.CLIDebug("Exchange successful.")
     return profile, nil
 }
