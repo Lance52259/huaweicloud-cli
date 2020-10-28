@@ -105,6 +105,7 @@ const (
     RegionListFile    = "regionlist"
     BetaEnvironment   = "beta"
     YamlSuffix        = ".yaml"
+    JsonSuffix        = ".json"
     BckSuffix         = ".bck"
 )
 

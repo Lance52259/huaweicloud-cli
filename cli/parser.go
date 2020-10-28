@@ -909,8 +909,8 @@ func setApiDefinitionRequest(bodyMap map[string]interface{}, apiDef *meta.ApiDef
         apiDef.Request.Body = bodyMap[tagBody]
     }
 
-    apiDef.Request.Path = strings.Replace(apiDef.Request.Path, "{", "{{", -1)
-    apiDef.Request.Path = strings.Replace(apiDef.Request.Path, "}", "}}", -1)
+    apiDef.Request.Path = strings.Replace(apiDef.Request.Path, "{", "{{", config.IndexInitValue)
+    apiDef.Request.Path = strings.Replace(apiDef.Request.Path, "}", "}}", config.IndexInitValue)
 
     if apiDef.Request.Scheme == util.NullString {
         apiDef.Request.Scheme = tagHttps

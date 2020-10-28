@@ -339,7 +339,7 @@ func paramInit() {
     dict[ MSG_READ_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Requesting the third-party interface timed out. Check the value of readTimeout in the configuration file or command line first."
     dict[ MSG_CONNECT_TIMEOUT_TIP+LANG_CN_SUFFIX] = "连接超时，请检查网络连通性."
     dict[ MSG_CONNECT_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Connection timed out. Check the network connectivity."
-    dict[ MSG_INCORRECT_FILE_TYPE_ERROR+LANG_CN_SUFFIX] = "%s文件类型不正确，仅支持%s类型"
+    dict[ MSG_INCORRECT_FILE_TYPE_ERROR+LANG_CN_SUFFIX] = "%s文件类型不正确,仅支持%s类型"
     dict[ MSG_INCORRECT_FILE_TYPE_ERROR+LANG_EN_SUFFIX] = "%s file type is incorrect. Only supported %s file."
     dict[ MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_CN_SUFFIX] = "生成随机索引失败."
     dict[ MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_EN_SUFFIX] = "Failed to generate a random index."

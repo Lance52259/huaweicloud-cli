@@ -33,21 +33,22 @@ const (
 )
 
 const (
-    EqualSign         = "="
-    ParamPrefix       = "--"
-    anonymousString   = "****"
-    ParamArray        = "[N]"
-    ParamObject       = "{*}"
-    Separator         = "."
-    NewlineSeparator  = "\n"
-    Comma             = ","
-    NullString        = ""
-    SpaceStr          = "  "
-    maxRecordCount    = 99
-    maxUpdateFileSize = int64(20 * 1024 * 1024)
-    CompLine          = "COMP_LINE"
-    CompPoint         = "COMP_POINT"
-    Tabs              = "\t"
+    EqualSign           = "="
+    ParamPrefix         = "--"
+    anonymousString     = "****"
+    ParamArray          = "[N]"
+    ParamObject         = "{*}"
+    Separator           = "."
+    NewlineSeparator    = "\n"
+    Comma               = ","
+    NullString          = ""
+    SpaceStr            = "  "
+    maxRecordCount      = 99
+    maxUpdateFileSize   = int64(20 * 1024 * 1024)
+    maxMetadataFileSize = int64(600 * 1024)
+    CompLine            = "COMP_LINE"
+    CompPoint           = "COMP_POINT"
+    Tabs                = "\t"
 )
 
 var (

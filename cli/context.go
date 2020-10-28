@@ -28,7 +28,7 @@ type Context struct {
     headerParams []string        // 在header中的参数字符串
     formData     []string        // 在formdata中的参数字符串
     authParams   []string        // use Anonymous profile
-    jsonInput    JsonInputMap    // 添加json 输入
+    jsonInput    *JsonInputMap   // 添加json 输入
     profile      *config.Profile // 当前配置
     region       string          // 命令当前region
     projectId    string          // 操作的projectId
@@ -99,13 +99,11 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
         }
     }
 
-    jsonInputMap, err := getInputJsonFile(ctx.options)
-    if err != nil {
+    if err := ctx.getInputJsonFile(); err != nil {
         return err
     }
     // 排序
     sort.Sort(UserParamSlice(ctx.bodyParams))
-    ctx.jsonInput = jsonInputMap
     return
 }
 
@@ -270,7 +268,7 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     }
     var project string
     templateCtx := make(map[string]string, 10)
-    if ctx.jsonInput.Path != nil {
+    if ctx.jsonInput != nil && ctx.jsonInput.Path != nil {
         // 用jsonInput文件中的project_id或project-id处理路径中的{project_id}参数
         project = ctx.buildJsonInputPath(templateCtx)
     } else {
@@ -339,7 +337,7 @@ func addQueryParameters(queryKey string, values []interface{}) (queryStr string,
 func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
     var queryStr string
 
-    if ctx.jsonInput.Query != nil {
+    if ctx.jsonInput != nil && ctx.jsonInput.Query != nil {
         for queryKey, queryValue := range ctx.jsonInput.Query {
             // json中 数据类型有数字 字符串 布尔 Null(匹配字符串转成空字符串"") 数组 和 对象(json对象)
             // query我们这里不支持复杂对象
@@ -376,12 +374,12 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
 }
 
 func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
-    if ctx.jsonInput.Body != nil {
+    if ctx.jsonInput != nil && ctx.jsonInput.Body != nil {
         cliRequest.Body, err = util.ConvertMapToJsonStr(ctx.jsonInput.Body)
         if err != nil {
             return fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, config.Language))
         }
-        if cliRequest.Body.(string) != util.NullString && util.IsDebug() {
+        if cliRequest.Body != nil && cliRequest.Body.(string) != util.NullString && util.IsDebug() {
             fmt.Println("------------------------ debug request body begin ------------------------------")
             util.PrintPrettyJson(cliRequest.Body.(string))
             fmt.Println("------------------------- debug request body end -------------------------------")
@@ -409,7 +407,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
         return fmt.Errorf(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR, config.Language))
     }
 
-    if cliRequest.Body.(string) != util.NullString && util.IsDebug() {
+    if cliRequest.Body != nil && cliRequest.Body.(string) != util.NullString && util.IsDebug() {
         fmt.Println("------------------------ debug request body begin ------------------------------")
         util.PrintPrettyJson(cliRequest.Body.(string))
         fmt.Println("------------------------- debug request body end -------------------------------")
@@ -420,7 +418,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 
 func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
     // 解析jsonInput中的formData字段
-    if ctx.jsonInput.FormData != nil {
+    if ctx.jsonInput != nil && ctx.jsonInput.FormData != nil {
         ctx.formData = ctx.formData[0:0]
         for queryKey, queryValue := range ctx.jsonInput.FormData {
             ctx.formData = append(ctx.formData, util.ParamPrefix+queryKey+util.EqualSign+queryValue)
@@ -482,7 +480,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
 }
 
 func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
-    if ctx.jsonInput.Header != nil {
+    if ctx.jsonInput != nil && ctx.jsonInput.Header != nil {
         for headerKey, headerValue := range ctx.jsonInput.Header {
             cliRequest.Headers = append(cliRequest.Headers, util.ParamPrefix+headerKey+util.EqualSign+headerValue)
         }
@@ -581,7 +579,7 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
     }
 
     suffix := getTemplateSuffix(meta.RegionListFile, apiVersion)
-    fileName := meta.GetServicePath(service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + ".json"
+    fileName := meta.GetServicePath(service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + meta.JsonSuffix
     fileCache := meta.NewFileCache(meta.RegionCacheType, fileName, &meta.ApiRegionList{}, false)
     fileErr := fileCache.Load()
     if fileErr == nil && !fileCache.IsExpired() {

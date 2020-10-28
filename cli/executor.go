@@ -1063,30 +1063,33 @@ func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemPar
     return false, false, false, err
 }
 
-func getInputJsonFile(paramSlice []string) (JsonInputMap, error) {
-    var jsonInputMap JsonInputMap
-    inputFilePath, inputFileKey := getReservedItemValueByName(paramSlice, config.JsonInput)
-    if len(inputFilePath) == 0 {
-        return jsonInputMap, nil
+func (ctx *Context) getInputJsonFile() error {
+    inputFilePath, inputFileKey := getReservedItemValueByName(ctx.options, config.JsonInput)
+    if inputFilePath == util.NullString {
+        return nil
+    }
+    // 校验文件类型
+    if !strings.HasSuffix(inputFilePath, meta.JsonSuffix) {
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, config.Language, inputFileKey, meta.JsonSuffix))
     }
     realPath, err := util.CheckUpdateFileSize(inputFilePath, inputFileKey)
     if err != nil {
-        return jsonInputMap, err
+        return err
     }
     jsonBytes, err := ioutil.ReadFile(realPath)
     if err != nil {
-        return jsonInputMap, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, inputFileKey))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, inputFileKey))
     }
 
-    err = json.Unmarshal(jsonBytes, &jsonInputMap)
+    err = json.Unmarshal(jsonBytes, &ctx.jsonInput)
     if err != nil {
-        return jsonInputMap, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, config.Language, inputFileKey))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, config.Language, inputFileKey))
     }
     // 校验jsonInput文件的格式是否正确
-    if jsonInputMap.Query == nil && jsonInputMap.Header == nil && jsonInputMap.Body == nil && jsonInputMap.FormData == nil && jsonInputMap.Path == nil {
-        return jsonInputMap, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, config.Language, inputFileKey))
+    if ctx.jsonInput.Query == nil && ctx.jsonInput.Header == nil && ctx.jsonInput.Body == nil && ctx.jsonInput.FormData == nil && ctx.jsonInput.Path == nil {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, config.Language, inputFileKey))
     }
-    return jsonInputMap, nil
+    return nil
 }
 
 func getCurrentProfile(options []string) (config.Profile, error) {
@@ -1101,7 +1104,7 @@ func getCurrentProfile(options []string) (config.Profile, error) {
         return profile, nil
     }
 
-    return  config.LoadCurrentProfile()
+    return config.LoadCurrentProfile()
 }
 
 func setObjectParamValue(paramKey, paramValue string, upItem map[string]interface{}) {

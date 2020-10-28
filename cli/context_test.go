@@ -152,15 +152,12 @@ func TestAddDomainIdHeader(t *testing.T) {
 }
 
 func TestBuildJsonInputPath(t *testing.T) {
-    ctx := &Context{}
-    jsonInputMap := JsonInputMap{Path: map[string]string{userProjectId: "test123"}}
-    ctx.jsonInput = jsonInputMap
+    ctx := &Context{jsonInput: &JsonInputMap{Path: map[string]string{userProjectId: "test123"}}}
     templateCtx := make(map[string]string, 10)
     path := ctx.buildJsonInputPath(templateCtx)
     assert.Equal(t, "test123", path)
     assert.Equal(t, "test123", templateCtx[userProjectId])
-    jsonInputMap = JsonInputMap{Path: map[string]string{config.SystemProjectId: "test123"}}
-    ctx.jsonInput = jsonInputMap
+    ctx.jsonInput = &JsonInputMap{Path: map[string]string{config.SystemProjectId: "test123"}}
     templateCtx = make(map[string]string, 10)
     path = ctx.buildJsonInputPath(templateCtx)
     assert.Equal(t, "test123", path)
@@ -237,7 +234,7 @@ func TestBuildQuery(t *testing.T) {
     err := ctx.buildQuery(&cliRequest)
     assert.Nil(t, err)
     assert.True(t, len(cliRequest.Query) > 0)
-    jsonInputMap := JsonInputMap{
+    ctx.jsonInput = &JsonInputMap{
         Query: map[string]interface{}{
             "test1": "test",
             "test2": false,
@@ -247,7 +244,6 @@ func TestBuildQuery(t *testing.T) {
             },
         },
     }
-    ctx.jsonInput = jsonInputMap
     err = ctx.buildQuery(&cliRequest)
     assert.Nil(t, err)
     assert.True(t, len(cliRequest.Query) > 0)

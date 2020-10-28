@@ -1022,13 +1022,11 @@ func TestTransArrayQueryParam(t *testing.T) {
 }
 
 func TestGetInputJsonFile(t *testing.T) {
-    var paramSlice []string
-    file, err := getInputJsonFile(paramSlice)
-    assert.ElementsMatch(t, JsonInputMap{}, file)
+    ctx := &Context{options: []string{}}
+    err := ctx.getInputJsonFile()
     assert.Nil(t, err)
-    paramSlice = append(paramSlice, "--cli-jsonInput=aa.bb")
-    file, err = getInputJsonFile(paramSlice)
-    assert.ElementsMatch(t, JsonInputMap{}, file)
+    ctx.options = append(ctx.options, "--cli-jsonInput=aa.bb")
+    err = ctx.getInputJsonFile()
     assert.NotNil(t, err)
 }
 
