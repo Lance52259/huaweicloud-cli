@@ -2,8 +2,6 @@
 package util
 
 import (
-    "encoding/json"
-    "fmt"
     "github.com/stretchr/testify/assert"
     "io/ioutil"
     "os"
@@ -153,35 +151,6 @@ func TestIsDigits(t *testing.T) {
     assert.False(t, IsDigits(input))
 }
 
-type Movie struct {
-    Title  string
-    Year   int  `json:"released"`
-    Color  bool `json:"color,omitempty"`
-    Actors []string
-}
-
-func TestReadJsonFile(t *testing.T) {
-    var movies = Movie{Title: "Casabanca", Year: 1942, Color: false,
-        Actors: []string{"Humphrey Bogart", "Ingrid Bergman"}}
-
-    configBytes, err := json.MarshalIndent(movies, NullString, Tabs)
-
-    assert.Nil(t, err)
-
-    path := "test.json"
-    err = ioutil.WriteFile(path, configBytes, 0600)
-    assert.Nil(t, err)
-
-    jsonMap, err := ReadJsonFile(path, jsonInput)
-    assert.Nil(t, err)
-    assert.NotNil(t, jsonMap)
-
-    for k, v := range jsonMap {
-        fmt.Printf("%s -> %v\n", k, v)
-    }
-
-    _ = os.Remove(path)
-}
 func TestIsDigit(t *testing.T) {
     var test1 byte
     flag := isDigit(test1)
@@ -388,7 +357,7 @@ func TestCheckUpdateFileSize(t *testing.T) {
     if err == nil {
         err = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
         if err == nil {
-            err = CheckUpdateFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName")
+            _, err = CheckUpdateFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName")
             assert.Nil(t, err)
         }
         _ = os.Remove(filePath + string(os.PathSeparator) + fileName)

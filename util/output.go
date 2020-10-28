@@ -35,7 +35,7 @@ var paramMap = map[reflect.Kind]string{
     reflect.Uint8:   "%c",
 }
 
-var minColWide int = 3
+var minColWide = 3
 
 func getTableFormat(format string) (mode TableMode, outputItems []string) {
 
@@ -172,7 +172,7 @@ func doPrintStandardTable(cols *list.List, values *list.List) {
         if !ok {
             continue
         }
-        var ins int = 1
+        var ins = 1
         for _, v := range row {
             count := strings.Count(v, NewlineSeparator) + 1
             if ins < count {

@@ -82,7 +82,7 @@ var (
     MetadataPath                  = ""
     TemplatePath                  = ""
     CustomPath                    = ""
-    MetaDataName                  = "metaRepo"
+    MetadataName                  = "metaRepo"
     TemplateMeta                  = "template"
     CustomMeta                    = "custom"
     RegionList                    = "region_list"
@@ -104,6 +104,8 @@ const (
     EndpointFile      = "endpoint.json"
     RegionListFile    = "regionlist"
     BetaEnvironment   = "beta"
+    YamlSuffix        = ".yaml"
+    BckSuffix         = ".bck"
 )
 
 type AuthMode string

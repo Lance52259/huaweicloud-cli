@@ -111,7 +111,7 @@ func saveConfiguration(configuration Configuration) error {
         return err
     }
     configuration.Crypter = cryptKey
-    configBytes, err := json.MarshalIndent(configuration, NullString, util.Tabs)
+    configBytes, err := json.MarshalIndent(configuration, util.NullString, util.Tabs)
     if err != nil {
         return err
     }
@@ -128,7 +128,7 @@ func saveConfiguration(configuration Configuration) error {
 func getEncryptCryptKey(workCryptKey, rootCryptKey string) (string, error) {
     cryptData, err := util.AesEncrypt([]byte(workCryptKey), util.GCM, rootCryptKey)
     if err != nil {
-        return NullString, err
+        return util.NullString, err
     }
     return util.Base64Encode(cryptData), nil
 }
@@ -137,7 +137,7 @@ func getEncryptCryptKey(workCryptKey, rootCryptKey string) (string, error) {
 func getDecryptCryptKey(encryptCryptKey, rootCryptKey string) (string, error) {
     plainText, err := util.AesDecrypt(util.Base64Decode(encryptCryptKey), util.GCM, rootCryptKey)
     if err != nil {
-        return NullString, err
+        return util.NullString, err
     }
 
     return string(plainText), nil
@@ -198,7 +198,7 @@ func GetProfile(name, paramKey string) (Profile, error) {
         return profile, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
     }
 
-    if name == NullString {
+    if name == util.NullString {
         name = configuration.CurrentProfile
     }
 
@@ -326,7 +326,7 @@ func GetConfiguration() (Configuration, error) {
         defer util.RemovePath(configPathBak)
 
         configuration.Crypter = configuration.CryptKey
-        configuration.CryptKey = NullString
+        configuration.CryptKey = util.NullString
         // 将projectId转换为明文存储
         if len(configuration.Profiles) > 0 {
             var profilesNew []Profile
@@ -379,7 +379,7 @@ func getInitParam(paramMap map[string]string, key string) error {
     }
 
     inputStr = strings.TrimSpace(string(input))
-    if inputStr != NullString {
+    if inputStr != util.NullString {
         if RegExp, ok := ConfigureInitRegExp[key]; ok {
             isMatch, err := regexp.MatchString(RegExp, inputStr)
             if err != nil || !isMatch {
@@ -387,10 +387,10 @@ func getInitParam(paramMap map[string]string, key string) error {
             }
         }
         paramMap[key] = inputStr
-    } else if (inputStr == NullString) && util.IsContainParam(key, []string{AccessKey, SecretKey}) {
+    } else if (inputStr == util.NullString) && util.IsContainParam(key, []string{AccessKey, SecretKey}) {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, key))
     } else {
-        paramMap[key] = NullString
+        paramMap[key] = util.NullString
     }
 
     return nil
@@ -465,12 +465,12 @@ func IsPathExist(paths ...string) bool {
 
 // 判断AK、SK是否为空
 func IsAkSkEmpty(ak string, sk string) bool {
-    return ak == NullString || sk == NullString
+    return ak == util.NullString || sk == util.NullString
 }
 
 // 判断map中是否存在某个元素
 func IsKeyEmpty(paramMap map[string]string, key string) bool {
-    return paramMap[key] == NullString
+    return paramMap[key] == util.NullString
 }
 
 func getMode(isAkSkEmpty bool) string {
@@ -489,7 +489,7 @@ func checkNewSet(paramMap map[string]string) error {
     }
 
     if (len(paramMap[AccessKey]) == 0 || len(paramMap[SecretKey]) == 0) && paramMap[Mode] == string(meta.AkSk) {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, AccessKey+Comma+SecretKey))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, AccessKey+util.Comma+SecretKey))
     }
 
     if len(paramMap[XAuthToken]) == 0 && paramMap[Mode] == string(meta.XAuthToken) {
@@ -563,11 +563,11 @@ func setProfileValue(paramMap map[string]string, profile *Profile) error {
         }
     }
 
-    if paramMap[Region] != NullString {
+    if paramMap[Region] != util.NullString {
         profile.Region = paramMap[Region]
     }
 
-    if paramMap[XAuthToken] != NullString {
+    if paramMap[XAuthToken] != util.NullString {
         profile.SetEncryptToken(paramMap[XAuthToken])
     }
 
@@ -585,7 +585,7 @@ func setProfileValue(paramMap map[string]string, profile *Profile) error {
         return err
     }
 
-    if paramMap[DomainId] != NullString {
+    if paramMap[DomainId] != util.NullString {
         if profile.AuthMode != meta.AkSk {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, Language, string(profile.AuthMode)))
         }
@@ -619,7 +619,7 @@ func ModifyConfiguration(paramMap map[string]string) error {
     var configuration Configuration
     configPath := meta.GetRootPath() + configFile
     if _, err := os.Stat(configPath); os.IsNotExist(err) {
-        if paramMap[ProfileField] == NullString {
+        if paramMap[ProfileField] == util.NullString {
             paramMap[ProfileField] = DefaultProfile
         }
         key, err := util.GenerateCryptKey()
@@ -637,7 +637,7 @@ func ModifyConfiguration(paramMap map[string]string) error {
             util.CLIDebug("Failed to get config file while modify configuration.")
             return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR, Language))
         }
-        if paramMap[ProfileField] == NullString {
+        if paramMap[ProfileField] == util.NullString {
             paramMap[ProfileField] = configuration.CurrentProfile
         }
     }
@@ -738,7 +738,7 @@ func checkSetParam(paramMap, standardParamMap map[string]string) error {
 func checkParams(paramMap map[string]string, standardParamMap map[string]string) error {
     for _, v := range configureSetParam {
         paramValue, paramKey := getReservedConfigureParam(paramMap, v)
-        if paramValue == NullString {
+        if paramValue == util.NullString {
             continue
         }
         // 获取当前系统参数对应的参数值,cli-xx优先于xx
@@ -801,7 +801,7 @@ func Show(paramMap map[string]string) {
     }
 
     profileName, paramKey := getReservedConfigureParam(paramMap, ProfileField)
-    if profileName == NullString {
+    if profileName == util.NullString {
         util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, ProfileField))
         return
     }
@@ -818,7 +818,7 @@ func Show(paramMap map[string]string) {
         return
     }
     var str bytes.Buffer
-    if err = json.Indent(&str, jsonStr, NullString, "    "); err != nil {
+    if err = json.Indent(&str, jsonStr, util.NullString, "    "); err != nil {
         util.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, ProfileField))
         return
     }
@@ -848,13 +848,13 @@ func List(paramMap map[string]string) {
         util.Errorln(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
         return
     }
-    configuration.Crypter = NullString
+    configuration.Crypter = util.NullString
     jsonStr, err := getJsonByte(configuration)
     if err != nil {
         util.Errorln(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
     }
     var str bytes.Buffer
-    err = json.Indent(&str, jsonStr, SpaceStr, "    ")
+    err = json.Indent(&str, jsonStr, util.SpaceStr, "    ")
     if err != nil {
         util.Errorln(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
         return
@@ -883,8 +883,8 @@ func configTableOutPut(outputValues [3]string, body string) {
         columns = columns[1:]
     }
     format := TableFormat
-    if cols != NullString {
-        varStr := strings.Split(cols, Comma)
+    if cols != util.NullString {
+        varStr := strings.Split(cols, util.Comma)
         for _, v := range varStr {
             column := util.Column{
                 Name:  v,
@@ -900,7 +900,7 @@ func configTableOutPut(outputValues [3]string, body string) {
     }
     tablePrintInfo.Columns = columns
     output := &util.OutputDefinition{
-        PrettyJson:  NullString,
+        PrettyJson:  util.NullString,
         TableFormat: &tablePrintInfo,
     }
 
@@ -915,7 +915,7 @@ func Delete(paramMap map[string]string) {
         return
     }
     profileName, paramKey := getReservedConfigureParam(paramMap, ProfileField)
-    if profileName == NullString {
+    if profileName == util.NullString {
         util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, ProfileField))
         return
     }
@@ -942,40 +942,40 @@ func Delete(paramMap map[string]string) {
     util.Infoln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, Language, profileName))
 }
 
-func foramtPrintWithOutParam(tip, command string) (string) {
-    return fmt.Sprintf(foramtWithOutParam, SpaceStr+tip, Usage+Colon, SpaceStr+command)
+func formatPrintWithOutParam(tip, command string) string {
+    return fmt.Sprintf(foramtWithOutParam, util.SpaceStr+tip, Usage+Colon, util.SpaceStr+command)
 }
 
-func foramtPrint(format, tip, command, prompt string) (string) {
+func formatPrint(format, tip, command, prompt string) string {
     if strings.EqualFold(prompt, Params) {
-        return fmt.Sprintf(format, SpaceStr+tip, Usage+Colon, SpaceStr+command, prompt+Colon)
+        return fmt.Sprintf(format, util.SpaceStr+tip, Usage+Colon, util.SpaceStr+command, prompt+Colon)
     }
-    return fmt.Sprintf(format, Description+Colon, SpaceStr+tip, Usage+Colon, SpaceStr+command, AvailableOperation+Colon)
+    return fmt.Sprintf(format, Description+Colon, util.SpaceStr+tip, Usage+Colon, util.SpaceStr+command, AvailableOperation+Colon)
 
 }
 
 func autoCompleteOnHelp() {
     completeOnTip := util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP, Language)
     completeOnCommand := "hcloud auto-complete on"
-    fmt.Print(foramtPrintWithOutParam(completeOnTip, completeOnCommand))
+    fmt.Print(formatPrintWithOutParam(completeOnTip, completeOnCommand))
 }
 
 func autoCompleteOffHelp() {
     completeOffTip := util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP, Language)
     completeOffCommand := "hcloud auto-complete off"
-    fmt.Print(foramtPrintWithOutParam(completeOffTip, completeOffCommand))
+    fmt.Print(formatPrintWithOutParam(completeOffTip, completeOffCommand))
 }
 
 func configureInitHelp() {
     configureInitTip := util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP, Language)
     configureInitCommand := "hcloud configure init"
-    fmt.Print(foramtPrintWithOutParam(configureInitTip, configureInitCommand))
+    fmt.Print(formatPrintWithOutParam(configureInitTip, configureInitCommand))
 }
 
 func configureSetHelp() {
     configureSetTip := util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP, Language)
     configureSetCommand := "hcloud configure set --profile=profileName --param1=value1 ..."
-    fmt.Print(foramtPrint(foramtWithParams, configureSetTip, configureSetCommand, Params))
+    fmt.Print(formatPrint(foramtWithParams, configureSetTip, configureSetCommand, Params))
     param := configureSetParam
     for index := 0; index < len(param); index++ {
         if param[index] == ReadTimeout || param[index] == ConnectTimeout {
@@ -989,7 +989,7 @@ func configureSetHelp() {
 func configureListHelp() {
     configureListTip := util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP, Language)
     configureListCommand := "hcloud configure list [--output-rows=profiles]"
-    fmt.Print(foramtPrint(foramtWithParams, configureListTip, configureListCommand, Params))
+    fmt.Print(formatPrint(foramtWithParams, configureListTip, configureListCommand, Params))
     param := ConfigureListParam
     for index := 0; index < len(param); index++ {
         fmt.Println(fmt.Sprintf("  --%v <%v>\n    optional    string    %v", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]], Language)))
@@ -999,7 +999,7 @@ func configureListHelp() {
 func configureShowHelp() {
     configureShowTip := util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP, Language)
     configureShowCommand := "hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]"
-    fmt.Print(foramtPrint(foramtWithParams, configureShowTip, configureShowCommand, Params))
+    fmt.Print(formatPrint(foramtWithParams, configureShowTip, configureShowCommand, Params))
     param := configureShowParam
     for index := 0; index < len(param); index++ {
         required := optionalStr
@@ -1013,7 +1013,7 @@ func configureShowHelp() {
 func configureDeleteHelp() {
     configureDeleteTip := util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP, Language)
     configureDeleteCommand := "hcloud configure delete --profile=profileName"
-    fmt.Print(foramtPrint(foramtWithParams, configureDeleteTip, configureDeleteCommand, Params))
+    fmt.Print(formatPrint(foramtWithParams, configureDeleteTip, configureDeleteCommand, Params))
     param := configureDeleteParam
     for index := 0; index < len(param); index++ {
         required := optionalStr
@@ -1049,9 +1049,9 @@ func ConfigureHelp() {
     ShowCliInfo()
     configureTip := util.GetMessage(util.MSG_CONFIG_HELP_TIP, Language)
     configureCommand := "hcloud configure <operation> --param1=value1 ..."
-    fmt.Print(foramtPrint(foramtWithOperations, configureTip, configureCommand, AvailableOperation))
+    fmt.Print(formatPrint(foramtWithOperations, configureTip, configureCommand, AvailableOperation))
     for _, cmd := range ConfigureCmd {
-        util.Noteln(SpaceStr + cmd)
+        util.Noteln(util.SpaceStr + cmd)
     }
 }
 
@@ -1060,9 +1060,9 @@ func AutoCompleteHelp() {
     ShowCliInfo()
     completeTip := util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP, Language)
     completeCommand := "hcloud auto-complete <operation>"
-    fmt.Print(foramtPrint(foramtWithOperations, completeTip, completeCommand, AvailableOperation))
+    fmt.Print(formatPrint(foramtWithOperations, completeTip, completeCommand, AvailableOperation))
     for i := 0; i < len(CompleteCmd); i++ {
-        util.Noteln(SpaceStr + CompleteCmd[i])
+        util.Noteln(util.SpaceStr + CompleteCmd[i])
     }
 }
 
@@ -1114,7 +1114,7 @@ func getOutPutParamsFromMap(paramMap map[string]string) (targetValue [3] string)
             targetValue[i] = targetValueWithoutCli[i]
             continue
         }
-        targetValue[i] = NullString
+        targetValue[i] = util.NullString
 
     }
 

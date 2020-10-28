@@ -19,7 +19,7 @@ func TestRunJob(t *testing.T) {
     templates := listTemplate("spring")
     assert.NotNil(t, templates)
     template := templates.Templates[0]
-    t2 := detialTemplate(template.Id)
+    t2 := detailTemplate(template.Id)
     assert.NotNil(t, t2)
     param := new(JobParam)
     // 先声明map

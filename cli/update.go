@@ -194,7 +194,7 @@ func sendUpdateRequest(url string, contentType string) ([]byte, error) {
 func getShaValue(url, contentType string) (string, error) {
     body, err := sendUpdateRequest(url, contentType)
     if err != nil {
-        return config.NullString, err
+        return util.NullString, err
     }
 
     return strings.Split(string(body), config.OneSpaceStr)[0], nil
@@ -204,7 +204,7 @@ func calShaValue(body []byte) (string, error) {
     h := sha256.New()
     _, err := h.Write(body)
     if err != nil {
-        return config.NullString, err
+        return util.NullString, err
     }
     calValue := hex.EncodeToString(h.Sum(nil))
 
@@ -236,9 +236,9 @@ func upgrade() (err error) {
     systemType, fileType, contentType := getUpdateParam()
     var fileName string
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
-        fileName = "huaweicloud-cli-" + systemType + config.ParamOnePrefix + runtime.GOARCH + config.ParamOnePrefix + meta.EnvType + config.Separator + fileType
+        fileName = "huaweicloud-cli-" + systemType + config.ParamOnePrefix + runtime.GOARCH + config.ParamOnePrefix + meta.EnvType + util.Separator + fileType
     } else {
-        fileName = "huaweicloud-cli-" + systemType + config.ParamOnePrefix + runtime.GOARCH + config.Separator + fileType
+        fileName = "huaweicloud-cli-" + systemType + config.ParamOnePrefix + runtime.GOARCH + util.Separator + fileType
     }
     url := config.DepositoryUrl + "latest/" + fileName
     body, err := sendUpdateRequest(url, contentType)
@@ -354,10 +354,10 @@ func isLatestVersion() (bool, string) {
     body, err := sendUpdateRequest(url, contentType)
     if nil != err {
         util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_UPDATE_REQUEST_FAILED_ERROR, config.Language)))
-        return false, config.NullString
+        return false, util.NullString
     }
-    version := strings.ReplaceAll(string(body), util.NewlineSeparator, config.NullString)
-    version = strings.ReplaceAll(version, "\r", config.NullString)
+    version := strings.ReplaceAll(string(body), util.NewlineSeparator, util.NullString)
+    version = strings.ReplaceAll(version, "\r", util.NullString)
     util.CLIDebug(fmt.Sprintf("CurrentVersion = %v ,  ToUpdateVersion = %v", config.GetVersion(), version))
     return strings.EqualFold(config.GetVersion(), version), version
 }

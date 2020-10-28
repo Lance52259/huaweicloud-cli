@@ -1,8 +1,8 @@
 # 华为云命令行工具
-华为云命令行工具（Huawei Cloud CLI）是基于华为云OpenAPI建立的管理工具。您可以通过此工具调用华为云OpenAPI来管理您的华为云产品。该工具提供的命令与华为云OpenAPI一一对应，灵活性高且易于扩展。
+华为云命令行工具（Huawei Cloud CLI）是基于华为云OpenAPI建立的管理工具，使用时程序会连接至互联网。您可以通过此工具调用华为云OpenAPI来管理您的华为云产品。该工具提供的命令与华为云OpenAPI一一对应，灵活性高且易于扩展。
 
 ## 特性：
-Huawei Cloud CLI基于GO-lang语言开发，以OpenAPI为元数据驱动命令解析与执行，最终以HTTPS协议与华为云OpenAPI交互，具备如下特性：
+Huawei Cloud CLI基于GO-lang语言开发，以OpenAPI为元数据驱动命令解析与执行，以HTTPS协议与华为云OpenAPI交互，具备如下特性：
 1.  采用单一可执行文件发布，绿色免安装，解压后即可使用
 2.  支持多种操作系统，包括Linux、Windows、Mac
 3.  易于扩展，您可基于该工具对华为云OpenAPI进行封装，扩展出您想要的功能
