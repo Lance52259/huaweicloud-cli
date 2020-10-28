@@ -387,7 +387,7 @@ func TestSetConfigure(t *testing.T) {
         currentProfile = configuration.CurrentProfile
         configuration.deleteProfile(profileName)
         profile, isProfileExist := configuration.GetProfile(profileName)
-        assert.Equal(t, NullString, profile.ProfileName)
+        assert.Equal(t, util.NullString, profile.ProfileName)
         assert.False(t, isProfileExist)
     }
     SetConfigure(paramMap)
@@ -445,9 +445,9 @@ func TestIsPathExist(t *testing.T) {
 func TestIsAkSkEmpty(t *testing.T) {
     ak := "TESTACCESSKEYIDXXX01"
     sk := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
-    result := IsAkSkEmpty(ak, NullString)
+    result := IsAkSkEmpty(ak, util.NullString)
     assert.True(t, result)
-    result = IsAkSkEmpty(NullString, sk)
+    result = IsAkSkEmpty(util.NullString, sk)
     assert.True(t, result)
     result = IsAkSkEmpty(ak, sk)
     assert.False(t, result)

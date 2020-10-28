@@ -441,7 +441,7 @@ func TestGetParamstersDuplicate(t *testing.T) {
     paramMap[tagSchema] = schemaMap
     paramArr[1] = paramMap
 
-    //重复参数
+    // 重复参数
     paramMap = make(map[string]interface{})
     paramMap[tagDescription] = "租户的project ID-重复的"
     paramMap[tagIn] = "path"

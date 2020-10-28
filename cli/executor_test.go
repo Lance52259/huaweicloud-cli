@@ -235,7 +235,7 @@ func TestResumeDigits(t *testing.T) {
 
     srcParam = "alias.alias.1.alias"
     dstParam = resumeDigits(srcParam, "servers.nics.[N].grouip.[N].id")
-    assert.Equal(t, config.NullString, dstParam)
+    assert.Equal(t, util.NullString, dstParam)
 
     srcParam = "alias"
     dstParam = resumeDigits(srcParam, "paramName")
@@ -256,7 +256,7 @@ func TestCheckAndSetParamValue(t *testing.T) {
     for index := 0; index < len(params); index++ {
         input := params[index]
         inputKey, inputValue := getParamDetail(input)
-        upItem[inputKey] = config.NullString
+        upItem[inputKey] = util.NullString
         err = checkAndSetParamValue(upItem, indexParam, inputKey, inputValue, innerParam)
         if err != nil {
             break
@@ -421,8 +421,8 @@ func TestBuildBody(t *testing.T) {
     objMap, _ := buildBody(inputParams, templateMap)
     objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
-    targetBody = strings.Replace(targetBody, util.NewlineSeparator, config.NullString, -1)
-    targetBody = strings.Replace(targetBody, config.OneSpaceStr, config.NullString, -1)
+    targetBody = strings.Replace(targetBody, util.NewlineSeparator, util.NullString, -1)
+    targetBody = strings.Replace(targetBody, config.OneSpaceStr, util.NullString, -1)
     assert.Equal(t, targetBody, objBodyStr)
 }
 
@@ -546,7 +546,7 @@ func TestTransformParam(t *testing.T) {
     value := "xxxx"
     objParam, paramPosition, _, err := transformParam(key, value, true, false)
     assert.Nil(t, err)
-    expectParam := "--" + key + "=" + value
+    expectParam := util.ParamPrefix + key + util.EqualSign + value
     assert.Equal(t, expectParam, objParam)
     assert.Equal(t, option, paramPosition)
 }
@@ -722,7 +722,7 @@ func TestGetRegionForYaml(t *testing.T) {
         "--project_id=123",
     }
     region, _ = getRegionForYaml(serviceCmd, "HWCloudCliTest", "CreateDCSInstance", false)
-    assert.Equal(t, config.NullString, region)
+    assert.Equal(t, util.NullString, region)
 }
 
 func TestCheckRegion(t *testing.T) {
@@ -754,7 +754,7 @@ func TestSetTableParams(t *testing.T) {
         Name:  "CreationDate",
         Align: util.AlignCentre,
     }
-    columns := []util.Column{}
+    var columns []util.Column
     columns = append(append(append(columns, column1), column2), column3)
     assert.Equal(t, columns, apiDef.Output.TableFormat.Columns)
 }
@@ -805,7 +805,7 @@ func TestObsReadFile(t *testing.T) {
     _ = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
     cliContext := &Context{}
     pathParams := []string{"--objectName=Test.json"}
-    cliContext.pathParams = pathParams;
+    cliContext.pathParams = pathParams
     cliRequest := &meta.CLIRequest{}
     _ = obsReadFile(cliContext, cliRequest)
     _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
@@ -1022,20 +1022,18 @@ func TestTransArrayQueryParam(t *testing.T) {
 }
 
 func TestGetInputJsonFile(t *testing.T) {
-    paramSlice := []string{}
-    file, err := getInputJsonFile(paramSlice)
-    assert.Nil(t, file)
+    ctx := &Context{options: []string{}}
+    err := ctx.getInputJsonFile()
     assert.Nil(t, err)
-    paramSlice = append(paramSlice, "--cli-jsonInput=aa.bb")
-    file, err = getInputJsonFile(paramSlice)
-    assert.Nil(t, file)
+    ctx.options = append(ctx.options, "--cli-jsonInput=aa.bb")
+    err = ctx.getInputJsonFile()
     assert.NotNil(t, err)
 }
 
 func TestGetItemValueByName(t *testing.T) {
-    inputs := []string{}
+    var inputs []string
     value := getItemValueByName(inputs, paramPositionPath)
-    assert.Equal(t, config.NullString, value)
+    assert.Equal(t, util.NullString, value)
     inputs = append(inputs, "--query=aabb")
     value = getItemValueByName(inputs, paramPositionQuery)
     assert.Equal(t, "aabb", value)
@@ -1090,4 +1088,3 @@ func TestSetCliIsMutual(t *testing.T) {
     SetCliIsMutual(cmd)
     assert.True(t, config.IsMutual)
 }
-

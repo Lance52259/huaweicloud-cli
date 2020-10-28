@@ -118,7 +118,7 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
 }
 
 func saveCipherKey(cipherKey CipherKey) error {
-    cipherBytes, err := json.MarshalIndent(cipherKey, NullString, util.Tabs)
+    cipherBytes, err := json.MarshalIndent(cipherKey, util.NullString, util.Tabs)
     if err != nil {
         return err
     }
@@ -137,11 +137,11 @@ func createRootCipher() (string, [4]string, error) {
     if err == nil {
         err = os.RemoveAll(parentPath)
         if err != nil {
-            return NullString, roots, err
+            return util.NullString, roots, err
         }
     }
     if err = os.Mkdir(parentPath, 0777); err != nil {
-        return NullString, roots, err
+        return util.NullString, roots, err
     }
 
     roots[0] = DefaultRootKey
@@ -149,22 +149,22 @@ func createRootCipher() (string, [4]string, error) {
     for i := 1; i < len(roots); i++ {
         path, err := util.GenerateRandomData(cipherPathLen)
         if err != nil {
-            return NullString, roots, err
+            return util.NullString, roots, err
         }
         rootCipherPath += path + separator
         file, err := util.GenerateRandomData(cipherPathLen)
         if err != nil {
-            return NullString, roots, err
+            return util.NullString, roots, err
         }
         rootCipherPath += file + semicolon
         data, err := util.GenerateRandomData(RootLen)
         if err != nil {
-            return NullString, roots, err
+            return util.NullString, roots, err
         }
         roots[i] = data
         err = createRootFile(parentPath, path, file, data)
         if err != nil {
-            return NullString, roots, err
+            return util.NullString, roots, err
         }
     }
 
