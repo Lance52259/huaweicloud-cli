@@ -132,7 +132,7 @@ func TestCreateRootFile(t *testing.T) {
     }
     err = os.Mkdir(parentPath, 0777)
     if err == nil {
-        err = createRootFile(parentPath, "test", "newFile", NullString)
+        err = createRootFile(parentPath, "test", "newFile", util.NullString)
 
         assert.Nil(t, err)
         var fullPath string

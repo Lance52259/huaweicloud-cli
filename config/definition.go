@@ -6,19 +6,12 @@ import (
 )
 
 const (
-    Separator              = "."
-    ParamPrefix            = "--"
     ParamOnePrefix         = "-"
-    ParamArray             = "[N]"
-    ParamObject            = "{*}"
     configFile             = "config.json"
     DefaultProfile         = "default"
-    SpaceStr               = "  "
     OneSpaceStr            = " "
-    NullString             = ""
     separator              = "/"
     semicolon              = ";"
-    Comma                  = ","
     Colon                  = ":"
     asterisk               = "*"
     requiredStr            = "required"
@@ -114,40 +107,38 @@ const (
     DefaultConnectTimeout  = 5
     MaxReadTimeout         = 60
     MaxConnectTimeout      = 30
-
 )
 
-var IsMutual = false // 是否是无交互模式
-
 var (
-    ApiExplorerBackup           = "https://apiexplorer.alpha.cn-north-7.myhuaweicloud.cn"
-    ApiExplorerDomain           = "https://self.wlcb1api.inhuawei.com/APIExplorerServer"
-    DepositoryUrl               = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
-    ServicesUrl                 = ApiExplorerDomain + "/v4/products?online_cli=true"
-    ServicesUrlBackup           = ApiExplorerBackup + "/v4/products?online_cli=true"
-    ApiListUrl                  = ApiExplorerDomain + "/v2/apis"
-    ApiListUrlBackup            = ApiExplorerBackup + "/v2/apis"
-    RegionListUrl               = ApiExplorerDomain + "/v4/regions"
-    RegionListUrlBackup         = ApiExplorerBackup + "/v4/regions"
-    ApiUrl                      = ApiExplorerDomain + "/v3/apis/detail"
-    ApiUrlBackup                = ApiExplorerBackup + "/v3/apis/detail"
-    ReportInfoUrl               = ApiExplorerDomain + "/v2/apis/actions"
-    ReportInfoUrlBack           = ApiExplorerBackup + "/v2/apis/actions"
-    DevStarDomain               = "https://self.wlcb1api.inhuawei.com"
-    DevStarUrl                  = DevStarDomain + "/DevStarServer"
-    TemplateUrl                 = DevStarDomain + "/template"
-    SupportUrl                  = "https://support.huaweicloud.com/devg-hcli/hcli_01.html"
-    CurrentProfile              = Profile{}
-    Language                    = LangCn
-    IsGlobalService             = false
-    ConflictReservedParamLib    = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, SystemProjectId, ProfileField, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout}
-    ConfigureCmd                = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation}
-    configureInitParam          = []string{AccessKey, SecretKey, SystemProjectId, Region, DomainId}
-    configureSetParam           = []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Mode, SecurityToken, XAuthToken, lang, DomainId, ReadTimeout, ConnectTimeout}
-    configureShowParam          = []string{ProfileField, OutputRows, OutputCols, OutputNum}
-    ConfigureListParam          = []string{OutputRows, OutputCols, OutputNum}
-    configureDeleteParam        = []string{ProfileField}
-    CompleteCmd                 = []string{On, Off}
+    ApiExplorerBackup        = "https://apiexplorer.alpha.cn-north-7.myhuaweicloud.cn"
+    ApiExplorerDomain        = "https://self.wlcb1api.inhuawei.com/APIExplorerServer"
+    DepositoryUrl            = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
+    ServicesUrl              = ApiExplorerDomain + "/v4/products?online_cli=true"
+    ServicesUrlBackup        = ApiExplorerBackup + "/v4/products?online_cli=true"
+    ApiListUrl               = ApiExplorerDomain + "/v2/apis"
+    ApiListUrlBackup         = ApiExplorerBackup + "/v2/apis"
+    RegionListUrl            = ApiExplorerDomain + "/v4/regions"
+    RegionListUrlBackup      = ApiExplorerBackup + "/v4/regions"
+    ApiUrl                   = ApiExplorerDomain + "/v3/apis/detail"
+    ApiUrlBackup             = ApiExplorerBackup + "/v3/apis/detail"
+    ReportInfoUrl            = ApiExplorerDomain + "/v2/apis/actions"
+    ReportInfoUrlBack        = ApiExplorerBackup + "/v2/apis/actions"
+    DevStarDomain            = "https://self.wlcb1api.inhuawei.com"
+    DevStarUrl               = DevStarDomain + "/DevStarServer"
+    TemplateUrl              = DevStarDomain + "/template"
+    SupportUrl               = "https://support.huaweicloud.com/devg-hcli/hcli_01.html"
+    CurrentProfile           = Profile{}
+    Language                 = LangCn
+    IsGlobalService          = false
+    IsMutual                 = false // 是否是无交互模式
+    ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, SystemProjectId, ProfileField, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout}
+    ConfigureCmd             = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation}
+    configureInitParam       = []string{AccessKey, SecretKey, SystemProjectId, Region, DomainId}
+    configureSetParam        = []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Mode, SecurityToken, XAuthToken, lang, DomainId, ReadTimeout, ConnectTimeout}
+    configureShowParam       = []string{ProfileField, OutputRows, OutputCols, OutputNum}
+    ConfigureListParam       = []string{OutputRows, OutputCols, OutputNum}
+    configureDeleteParam     = []string{ProfileField}
+    CompleteCmd              = []string{On, Off}
 )
 
 var (

@@ -101,12 +101,12 @@ func isContainSensitiveWords(key string) bool {
 
 // 敏感数据脱敏处理
 func sensitiveWordsAnonymization(commandStr string) string {
-    if strings.HasPrefix(commandStr, "--") {
-        idx := strings.Index(commandStr, "=")
+    if strings.HasPrefix(commandStr, ParamPrefix) {
+        idx := strings.Index(commandStr, EqualSign)
         if (idx > 2) && (idx < len(commandStr)-1) {
             key := commandStr[2:idx]
             if isContainSensitiveWords(key) {
-                return commandStr[:idx] + "=" + "****"
+                return commandStr[:idx] + EqualSign + anonymousString
             }
         }
     }

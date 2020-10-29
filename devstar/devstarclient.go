@@ -30,8 +30,8 @@ func initHttpClient() *http.Client {
 
 func listTemplate(key string) *Templates {
     keyword := url.QueryEscape(key)
-    url := config.DevStarUrl + "/v1/templates?keyword=" + keyword + "&limit=20&offset=0"
-    get := GetBytes(url)
+    urlStr := config.DevStarUrl + "/v1/templates?keyword=" + keyword + "&limit=20&offset=0"
+    get := GetBytes(urlStr)
     msgs := new(Templates)
     err := json.Unmarshal(get, msgs)
     if err != nil {
@@ -44,9 +44,9 @@ func listTemplate(key string) *Templates {
     return msgs
 }
 
-func detialTemplate(id string) *Template {
-    url := config.TemplateUrl + "/v1/templates/" + id
-    get := GetBytes(url)
+func detailTemplate(id string) *Template {
+    urlStr := config.TemplateUrl + "/v1/templates/" + id
+    get := GetBytes(urlStr)
     msgs := new(Template)
     err := json.Unmarshal(get, msgs)
     if err != nil {
@@ -56,7 +56,7 @@ func detialTemplate(id string) *Template {
 }
 
 func runJob(param JobParam) string {
-	url := config.TemplateUrl + "/v2/jobs/template"
+	urlStr := config.TemplateUrl + "/v2/jobs/template"
 
 	// 超时时间：5秒
 	client := initHttpClient()
@@ -66,7 +66,7 @@ func runJob(param JobParam) string {
 		panic(err)
 	}
 	// 提交请求
-	reqest, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonStr))
+	reqest, err := http.NewRequest("POST", urlStr, bytes.NewBuffer(jsonStr))
 	if err != nil {
 		panic(err)
 	}
@@ -141,8 +141,8 @@ func getInputByScanner() string {
 }
 
 func getJobStatus(job_id string) string {
-    url := config.TemplateUrl + "/v2/jobs/" + job_id
-    get := GetBytes(url)
+    urlStr := config.TemplateUrl + "/v2/jobs/" + job_id
+    get := GetBytes(urlStr)
     msgs := new(Job)
     err := json.Unmarshal(get, msgs)
     if err != nil {
@@ -152,8 +152,8 @@ func getJobStatus(job_id string) string {
 }
 
 func downloadApp(job_id string) bool {
-    url := config.TemplateUrl + "/v1/template-products/zip/download?job_id=" + job_id
-    code := GetBytes(url)
+    urlStr := config.TemplateUrl + "/v1/template-products/zip/download?job_id=" + job_id
+    code := GetBytes(urlStr)
     dir, err := os.Getwd()
     if err != nil {
         panic(err)

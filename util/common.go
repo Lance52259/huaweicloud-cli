@@ -11,6 +11,7 @@ import (
     "io/ioutil"
     "os"
     "os/user"
+    "path/filepath"
     "runtime"
     "strings"
     "unicode"
@@ -35,32 +36,20 @@ func IsMacOS() bool {
     return runtime.GOOS == "darwin"
 }
 
-// 读取文件内容并以map形式返回
-func ReadJsonFile(file, paramKey string) (map[string]interface{}, error) {
-    jsonBytes, err := ioutil.ReadFile(file)
-    if err != nil {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramKey))
-    }
-
-    var jsonMap map[string]interface{}
-    err = json.Unmarshal(jsonBytes, &jsonMap)
-    if err != nil {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_JSONINPUT_FILE_PARSE_ERROR, Language, paramKey))
-    }
-
-    return jsonMap, nil
-}
-
 // 校验被上传文件的大小，不超过20M
-func CheckUpdateFileSize(paramValue, paramName string) error {
-    info, err := os.Stat(paramValue)
+func CheckUpdateFileSize(paramValue, paramName string) (string, error) {
+    realPath, err := filepath.Abs(paramValue)
     if err != nil {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramName))
+        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramName))
+    }
+    info, err := os.Stat(realPath)
+    if err != nil {
+        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramName))
     }
     if info.Size() > maxUpdateFileSize {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR, Language, paramName))
+        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR, Language, paramName))
     }
-    return nil
+    return realPath, nil
 }
 
 // 将字符串转为interface{}类型
@@ -68,7 +57,7 @@ func ConvertStrToMap(str string, v interface{}) error {
     var strData = []byte(str)
     err := json.Unmarshal(strData, v)
     if err != nil {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_CONVERT_STR_TO_MAP_ERROR, Language, str))
+        return fmt.Errorf(GetMessageWithOneParam(MSG_CONVERT_STR_TO_MAP_ERROR, Language, err.Error()))
     }
 
     return nil
@@ -192,7 +181,7 @@ func PrintPrettyJson(input string) {
     }
     replaceUnicode := replaceUnicode(input)
     var prettyJson bytes.Buffer
-    err := json.Indent(&prettyJson, []byte(replaceUnicode), NullString, twoSpace)
+    err := json.Indent(&prettyJson, []byte(replaceUnicode), NullString, SpaceStr)
     if err != nil {
         Errorln(GetMessageWithOneParam(MSG_JSON_PARSE_FAIL_PRINT_ERROR, Language, err.Error()))
         return

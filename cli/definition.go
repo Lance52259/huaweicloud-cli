@@ -23,30 +23,27 @@ const (
     keystoneValidateToken = "KeystoneValidateToken"
 
     // 参数项目id  配置中的项目id systemProjectId 在config包中定义
-    userProjectId      = "project_id"
-    authorization      = "authorization"
-    date               = "date"
-    contentTypeKey     = "content-type"
-    xDomainId          = "X-Domain-Id"
-    userAgentKey       = "User-Agent"
-    userAgentValue     = "HCloud/%s ( %s, %s )"
-    tagHttps           = "https"
-    typeStr            = "type"
-    inStr              = "in"
-    defaultRegionValue = "cn-north-7"
-    maxWaitLoop        = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
-    recordCount        = 50
-    floatCount         = 64
-    maxParamNum        = 100
-    Bash               = "bash"
-    hCloud             = "hcloud"
-    equalSign          = "="
-    addSign            = "&"
-    atSign             = "@"
-    yes                = "-y"
-    clear              = "--clear"
-    regionHelpStr      = "--region <cli-region>\n    required    string    "
-
+    userProjectId         = "project_id"
+    authorization         = "authorization"
+    date                  = "date"
+    contentTypeKey        = "content-type"
+    xDomainId             = "X-Domain-Id"
+    userAgentKey          = "User-Agent"
+    userAgentValue        = "HCloud/%s ( %s, %s )"
+    tagHttps              = "https"
+    typeStr               = "type"
+    inStr                 = "in"
+    defaultRegionValue    = "cn-north-7"
+    maxWaitLoop           = 60 // 5 * 60,  300 seconds, almost 5 minutes
+    recordCount           = 50
+    floatCount            = 64
+    maxParamNum           = 100
+    hCloud                = "hcloud"
+    addSign               = "&"
+    atSign                = "@"
+    yes                   = "-y"
+    clear                 = "--clear"
+    regionHelpStr         = "--region <cli-region>\n    required    string    "
     minLength             = "minLength"
     maxLength             = "maxLength"
     pattern               = "pattern"
@@ -59,6 +56,7 @@ const (
     paramPositionBody     = "body"
     paramPositionFormData = "formData"
     paramPositionHeader   = "header"
+    openApiV3             = "3"
 )
 
 type CmdType string
@@ -146,10 +144,8 @@ var (
     NormalGlobalService  = []string{cdnServer}
     SpecialGlobalService = []string{iamServer}
     InnerRequestFlag     = false
-
-    numberTypeList = []string{string(integerType), string(numberType), string(floatType)}
-
-    arrayParamType = map[string]string{
+    numberTypeList       = []string{string(integerType), string(numberType), string(floatType)}
+    arrayParamType       = map[string]string{
         string(stringType):  string(arrayStringType),
         string(integerType): string(arrayIntegerType),
         string(objectType):  string(arrayObjectType),
@@ -254,6 +250,11 @@ const (
     paramHelp          = "--help"
 )
 
+const (
+    htmlContentType = "text/html"
+    xmlContentType  = "application/xml"
+)
+
 var (
     paramCommand         = []string{paramHelp, paramDebug, paramRegion, paramProjectId, paramProfile, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
     authReservedCommand  = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain, config.XAuthToken, config.SystemProjectId, userProjectId}
@@ -264,7 +265,6 @@ var (
     configureDeleteParam = []string{paramProfile}
     autoCompleteParam    = []string{config.On, config.Off}
     requestMethodList    = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
-    jsonInputTarget      = []string{paramPositionPath, paramPositionQuery, paramPositionBody, paramPositionFormData, paramPositionHeader}
     regionConflictApi    = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0"}
     CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1"}
 )
@@ -291,9 +291,3 @@ var CmdOperations = map[string]func(param []string){
     configureOperate:    doConfigureCmd,
     autoCompleteOperate: doAutoCompleteCmd,
 }
-
-const (
-    htmlContentType = "text/html"
-    xmlContentType  = "application/xml"
-    jsonFileType    = ".json"
-)

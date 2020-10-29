@@ -222,7 +222,7 @@ func replaceReference(refValue interface{}) {
 }
 
 func getAndReplaceReference(refStr string, paramMap map[string]interface{}) {
-    path := strings.ReplaceAll(refStr, refPrefix, config.NullString)
+    path := strings.ReplaceAll(refStr, refPrefix, util.NullString)
     refTmpArr := strings.Split(path, refSeparator)
     refValue := util.GetObject(ResultMap, path, refSeparator)
     paramMap[refTmpArr[len(refTmpArr)-1]] = refValue
@@ -265,11 +265,11 @@ func parseQueryItem(itemMap map[string]interface{}, inParam meta.InnerParam, out
 }
 
 func isParamValid(inPara meta.InnerParam) bool {
-    if inPara.ParamType == config.NullString {
+    if inPara.ParamType == util.NullString {
         return false
     }
 
-    if inPara.Position == config.NullString {
+    if inPara.Position == util.NullString {
         return false
     }
 
@@ -456,12 +456,12 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
             paramMap = schemaMap
         }
     }
-    if paramType == config.NullString {
+    if paramType == util.NullString {
         paramTmp.ParamType = inParamType
         return
     }
 
-    if inParamType == config.NullString || inParamType == string(arrayType) {
+    if inParamType == util.NullString || inParamType == string(arrayType) {
         paramTmp.ParamType = paramType
     }
 
@@ -503,10 +503,10 @@ func setParamEnum(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
 
 func setParamArray(paramMap map[string]interface{}, paramTmp *meta.InnerParam) {
     if paramTmp.ParamType == string(arrayType) {
-        if paramTmp.ParamName == config.NullString {
-            paramTmp.ParamName += config.ParamArray
+        if paramTmp.ParamName == util.NullString {
+            paramTmp.ParamName += util.ParamArray
         } else {
-            paramTmp.ParamName += config.Separator + config.ParamArray
+            paramTmp.ParamName += util.Separator + util.ParamArray
         }
 
         setParamItemRange(paramMap, paramTmp)
@@ -518,7 +518,7 @@ func setParamArray(paramMap map[string]interface{}, paramTmp *meta.InnerParam) {
 
 func setParamRequired(paramMap map[string]interface{}, paramTmp *meta.InnerParam, key string, inParam meta.InnerParam) {
     paramTmp.Required = false
-    if (!inParam.Required) && (inParam.ParamName != config.NullString) {
+    if (!inParam.Required) && (inParam.ParamName != util.NullString) {
         paramTmp.Required = false
     } else if paramRequired, ok := paramMap[tagRequired].([]interface{}); ok {
         paramTmp.Required = isParamRequired(paramRequired, key)
@@ -534,8 +534,8 @@ func setSingleParam(paramMap map[string]interface{}, properMap map[string]interf
     var paramTmp meta.InnerParam
     var namePrefix string
 
-    if inParam.ParamName != config.NullString {
-        namePrefix = inParam.ParamName + config.Separator
+    if inParam.ParamName != util.NullString {
+        namePrefix = inParam.ParamName + util.Separator
     }
     paramTmp.SpecType = inParam.SpecType
 
@@ -581,7 +581,7 @@ func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, k
 }
 
 func isInvalidDefaultValue(defaultValue interface{}) bool {
-    return (defaultValue == nil) || (defaultValue == config.NullString) || (defaultValue == "\"\"") || (defaultValue == "\"'")
+    return (defaultValue == nil) || (defaultValue == util.NullString) || (defaultValue == "\"\"") || (defaultValue == "\"'")
 }
 
 func getDefaultValue(param meta.InnerParam) interface{} {
@@ -590,7 +590,7 @@ func getDefaultValue(param meta.InnerParam) interface{} {
         return param.Default
     }
 
-    return config.NullString
+    return util.NullString
 }
 
 func setParamArrayType(inParam *meta.InnerParam) {
@@ -618,14 +618,14 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
     }
 
     setParamType(paramMap, &inParam, true)
-    if desc, ok := paramMap[tagDescription].(string); (inParam.Usage == config.NullString) && ok {
+    if desc, ok := paramMap[tagDescription].(string); (inParam.Usage == util.NullString) && ok {
         inParam.Usage = desc
     }
 
     pos := tagBody
     if tmpPos, ok := paramMap[tagIn].(string); ok {
         pos = tmpPos
-    } else if inParam.Position != config.NullString { // 为了支持query为数组的解析
+    } else if inParam.Position != util.NullString { // 为了支持query为数组的解析
         pos = inParam.Position
     }
 
@@ -645,7 +645,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
     if isRequired {
         value = getDefaultValue(inParam)
     } else {
-        value = config.NullString
+        value = util.NullString
     }
 
     return value, nil
@@ -689,7 +689,7 @@ func setArrayParamValue(tmpValue interface{}, value interface{}) (interface{}, e
 
 func setItemBody(paramMap map[string]interface{}, key string, value interface{}) interface{} {
     // 这里使用value为string类型来判断是否最后倒数第二层
-    if key == tagItems && paramMap[typeStr].(string) == string(arrayType) {
+    if key == tagItems && paramMap[typeStr] != nil && paramMap[typeStr].(string) == string(arrayType) {
         if str, ok := value.(string); ok {
             tmpValue := make([]interface{}, 1)
             value = tmpValue
@@ -697,7 +697,7 @@ func setItemBody(paramMap map[string]interface{}, key string, value interface{})
         } else if newMap, ok := value.(map[string]interface{}); ok {
             keyFlag := true
             for k := range newMap {
-                if k != config.NullString {
+                if k != util.NullString {
                     keyFlag = false
                 }
             }
@@ -750,7 +750,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
         }
     }
 
-    if name, ok := paramMap[tagName].(string); ok && inParam.ParamName == config.NullString {
+    if name, ok := paramMap[tagName].(string); ok && inParam.ParamName == util.NullString {
         inParam.ParamName = name
     }
     if isHasNextParam {
@@ -770,10 +770,10 @@ func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool,
     if paramType, ok := paramMap[tagType].(string); ok && paramType == tagObject {
         tmpMap := make(map[string]interface{})
         // additionalProperties key，string type
-        if inParam.ParamName == config.NullString {
-            inParam.ParamName = config.ParamObject
+        if inParam.ParamName == util.NullString {
+            inParam.ParamName = util.ParamObject
         } else {
-            inParam.ParamName += config.Separator + config.ParamObject
+            inParam.ParamName += util.Separator + util.ParamObject
         }
         inParam.ParamType = paramType
         value, err := setBodyParams(additionalMap, isRequired, inParam, outParamArr)
@@ -781,7 +781,7 @@ func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool,
             return nil, err
         }
 
-        tmpMap[config.NullString] = value
+        tmpMap[util.NullString] = value
 
         return tmpMap, nil
     }
@@ -801,10 +801,10 @@ func parseAdditionalPropertiesTrue(paramMap map[string]interface{}, isRequired b
         additionalMap := make(map[string]interface{})
 
         // additionalProperties true  自定义格式
-        if inParam.ParamName == config.NullString {
-            inParam.ParamName = config.ParamObject
+        if inParam.ParamName == util.NullString {
+            inParam.ParamName = util.ParamObject
         } else {
-            inParam.ParamName += config.Separator + config.ParamObject
+            inParam.ParamName += util.Separator + util.ParamObject
         }
 
         inParam.ParamType = paramType
@@ -814,7 +814,7 @@ func parseAdditionalPropertiesTrue(paramMap map[string]interface{}, isRequired b
             return nil, err
         }
 
-        tmpMap[config.NullString] = value
+        tmpMap[util.NullString] = value
 
         return tmpMap, nil
     }
@@ -875,7 +875,7 @@ func getBodyParam(paramArr []interface{}, bodyMap map[string]interface{}) ([]met
     }
 
     var tmpParam meta.InnerParam
-    tmpParam.ParamName = config.NullString
+    tmpParam.ParamName = util.NullString
     tmpParam.Required = true
     bodyMap[tagBody], err = setBodyParams(bodyParamMap, tmpParam.Required, tmpParam, &bodyParams)
     if err != nil {
@@ -909,10 +909,10 @@ func setApiDefinitionRequest(bodyMap map[string]interface{}, apiDef *meta.ApiDef
         apiDef.Request.Body = bodyMap[tagBody]
     }
 
-    apiDef.Request.Path = strings.Replace(apiDef.Request.Path, "{", "{{", -1)
-    apiDef.Request.Path = strings.Replace(apiDef.Request.Path, "}", "}}", -1)
+    apiDef.Request.Path = strings.Replace(apiDef.Request.Path, "{", "{{", config.IndexInitValue)
+    apiDef.Request.Path = strings.Replace(apiDef.Request.Path, "}", "}}", config.IndexInitValue)
 
-    if apiDef.Request.Scheme == config.NullString {
+    if apiDef.Request.Scheme == util.NullString {
         apiDef.Request.Scheme = tagHttps
     }
 }
@@ -1000,7 +1000,7 @@ func getMethodFromMap(tmpMap map[string]interface{}) (string, error) {
         return tagRef, nil
     }
     util.CLIDebug("Incorrect data.")
-    return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
+    return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
 }
 
 func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {
@@ -1013,7 +1013,7 @@ func getKeyFromMap(tmpMap map[string]interface{}) (string, error) {
         return keys[0], nil
     }
     util.CLIDebug("Incorrect data.")
-    return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
+    return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
 }
 
 func getOperationObject(resultMap map[string]interface{}, pathValue map[string]interface{}, apiDef *meta.ApiDefinition) (methodValue map[string]interface{}, err error) {
@@ -1276,7 +1276,7 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
     }
     // 校验正则表达式
     isSpeicalRegexp := strings.Contains(paramStruct.Pattern, "?!") || strings.Contains(paramStruct.Pattern, "?=") || strings.Contains(paramStruct.Pattern, "?<=") || strings.Contains(paramStruct.Pattern, "?<!") || strings.Contains(paramStruct.Pattern, "\\u")
-    if paramStruct.Pattern != config.NullString && !isSpeicalRegexp {
+    if paramStruct.Pattern != util.NullString && !isSpeicalRegexp {
         regexpStr, err := regexp.Compile(paramStruct.Pattern)
         if err != nil || !regexpStr.MatchString(paramValue) {
             util.Errorln(util.GetMessageWithThreeParam(util.MSG_PARAM_INVALID_PATTERN_ERROR, config.Language, paramStruct.ParamName, paramValue, paramStruct.Pattern))
@@ -1354,7 +1354,7 @@ func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}) b
 func doOutput(result string, response *http.Response, cliContext *Context) {
 
     if !needPrintBody(cliContext.command.service, cliContext.command.operation) {
-        result = config.NullString
+        result = util.NullString
     }
 
     if cliContext.command.HandleAfterRequest != nil {
@@ -1371,7 +1371,7 @@ func doOutput(result string, response *http.Response, cliContext *Context) {
 
 func getOutputFormat(cliContext *Context) string {
     tableParam := getOutPutParamsFromSlice(cliContext.options)
-    if tableParam[0] != config.NullString || tableParam[1] != config.NullString {
+    if tableParam[0] != util.NullString || tableParam[1] != util.NullString {
         return config.TableFormat
     }
     return config.RawFormat
@@ -1387,14 +1387,4 @@ func processOutput(body string, format string, apiDef *meta.ApiDefinition) {
         return
     }
     util.PrintPrettyJson(body)
-}
-
-// 检查jsonInput参数的格式是否正确
-func checkJsonInputParam(jsonInputMap map[string]interface{}) bool {
-    for jsonInputKey := range jsonInputMap {
-        if util.IsContainParam(jsonInputKey, jsonInputTarget) {
-            return true
-        }
-    }
-    return false
 }

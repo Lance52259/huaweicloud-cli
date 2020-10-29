@@ -61,7 +61,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
         return
     }
 
-    if reportInfo.domainId != config.NullString {
+    if reportInfo.domainId != util.NullString {
         request.Header.Add(xDomainId, reportInfo.domainId)
     }
     request.Header.Add(contentTypeKey, tagApplicationJson)
@@ -103,7 +103,7 @@ func ConstructReportInfo(operation, regionValue string, commandStr []string) Rep
         reportInfo.ProductShort = commandStr[1]
     }
 
-    if operation != config.NullString {
+    if operation != util.NullString {
         split := strings.Split(operation, refSeparator)
         if len(split) == 2 {
             reportInfo.ApiName = split[0]
@@ -117,11 +117,11 @@ func ConstructReportInfo(operation, regionValue string, commandStr []string) Rep
         reportInfo.ActionType = view
     }
 
-    if reportInfo.ApiName == config.NullString || operation == config.NullString {
+    if reportInfo.ApiName == util.NullString || operation == util.NullString {
         reportInfo.ActionType = overview
     }
 
-    if regionValue == config.NullString {
+    if regionValue == util.NullString {
         regionValue, _ = getRegionForYaml(commandStr, reportInfo.ProductShort, operation, true)
     }
     reportInfo.RegionId = regionValue
@@ -135,7 +135,7 @@ func ConstructReportInfo(operation, regionValue string, commandStr []string) Rep
 
 func isNoParam(commandStr []string) bool {
     for _, input := range commandStr {
-        if strings.HasPrefix(input, config.ParamPrefix) {
+        if strings.HasPrefix(input, util.ParamPrefix) {
             return false
         }
     }
@@ -197,7 +197,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         regionId = defaultRegionValue
     } else {
-        if regionId == config.NullString {
+        if regionId == util.NullString {
             regionList, err := GetApiRegionList(iamServer, operation, isMultiple)
             if err != nil || len(regionList.RegionList) < 1 {
                 return
@@ -294,19 +294,19 @@ func SendHelpReportInfo(operation string, commandStr []string) {
         profileName = profileValue
     }
 
-    if config.CurrentProfile.ProfileName == config.NullString {
+    if config.CurrentProfile.ProfileName == util.NullString {
         profile, err := config.GetProfile(profileName, paramKey)
         if err != nil {
             return
         }
         config.CurrentProfile = profile
     }
-    if config.CurrentProfile.XAuthToken == config.NullString && (config.CurrentProfile.AccessKeyId == config.NullString || config.CurrentProfile.SecretAccessKey == config.NullString) {
+    if config.CurrentProfile.XAuthToken == util.NullString && (config.CurrentProfile.AccessKeyId == util.NullString || config.CurrentProfile.SecretAccessKey == util.NullString) {
         return
     }
     debugTemp := util.DebugMode
     util.DebugMode = false
-    reportInfo := ConstructReportInfo(operation, config.NullString, commandStr)
+    reportInfo := ConstructReportInfo(operation, util.NullString, commandStr)
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
     util.DebugMode = debugTemp
 }
@@ -324,7 +324,7 @@ func isNeedSendReportInfo(userMessage map[string]string, userId string) bool {
 }
 
 func saveReport(userMessage map[string]string) (err error) {
-    reportBytes, err := json.MarshalIndent(userMessage, config.NullString, util.Tabs)
+    reportBytes, err := json.MarshalIndent(userMessage, util.NullString, util.Tabs)
     if err != nil {
         return
     }
