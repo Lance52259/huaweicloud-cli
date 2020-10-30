@@ -75,8 +75,6 @@ const (
     LangEn                 = "en"
     On                     = "on"
     Off                    = "off"
-    AccessKeyRegexp        = "^[A-Z0-9]{20}$"
-    secretKeyRegexp        = "^[a-zA-Z0-9]{40}$"
     regionRegexp           = "^[a-z]{2}\\-[a-z]{4,9}\\-[a-z]{0,4}\\d$"
     projectIdRegexp        = "^[a-zA-Z0-9]{32}$"
     domainIdRegexp         = "^[a-zA-Z0-9]{32}$"
@@ -160,9 +158,6 @@ var (
     }
 
     ConfigureInitRegExp = map[string]string{
-        // configure init时做正则校验
-        AccessKey:       AccessKeyRegexp,
-        SecretKey:       secretKeyRegexp,
         Region:          regionRegexp,
         SystemProjectId: projectIdRegexp,
         DomainId:        domainIdRegexp,

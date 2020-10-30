@@ -2,19 +2,13 @@
 package cli
 
 import (
-    "fmt"
-    "hwcloudcli/config"
-    "hwcloudcli/util"
-    "io/ioutil"
     "net/http"
     "strings"
 )
 
-// 判断是否是version、update、history、mate命令
+// 判断是否是version、update、mate命令
 func IsSingleSystemCommand(command string) bool {
-    return strings.EqualFold(command, versionOperate) || strings.EqualFold(command, updateOperate) || strings.EqualFold(command, historyOperate) ||
-        strings.EqualFold(command, metaOperate)
-
+    return strings.EqualFold(command, versionOperate) || strings.EqualFold(command, updateOperate) || strings.EqualFold(command, metaOperate)
 }
 
 // 判断是否是configure、auto-complete命令
@@ -59,44 +53,3 @@ func restInvokeApi(url string, method string, contentType string) (*http.Respons
     return response, err
 }
 
-func getHistoryCommand(singleCmd []string) {
-    operation := singleCmd[1]
-    description := util.GetMessage(util.MSG_HISTORY_USAGE_TIP, config.Language)
-    if util.IsHelp(singleCmd) {
-        config.SingleCmdHelpWithoutParam(operation, description)
-        return
-    }
-
-    if len(singleCmd) > 2 {
-        util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, singleCmd[2]))
-        config.SingleCmdHelpWithoutParam(operation, description)
-        return
-    }
-    logPath, err := util.GetLogPath()
-    if err != nil {
-        util.Errorln(util.GetMessage(util.MSG_GET_HISTORY_LOG_FAILED_ERROR, config.Language))
-        return
-    }
-    historyCmdPath := logPath + util.HistoryLogFile
-    historyCmdBytes, err := ioutil.ReadFile(historyCmdPath)
-    if err != nil {
-        // 文件不存在，认为是没有记录
-        return
-    }
-
-    var lines int
-    indexes := make(map[int]int)
-    for i, d := range historyCmdBytes {
-        if d == '\n' {
-            lines++
-            indexes[lines] = i
-        }
-    }
-
-    if lines > recordCount {
-        begin := indexes[lines-recordCount]
-        fmt.Print(string(historyCmdBytes[begin+1:]))
-    } else {
-        fmt.Print(string(historyCmdBytes[:]))
-    }
-}

@@ -35,7 +35,6 @@ const (
     inStr                 = "in"
     defaultRegionValue    = "cn-north-7"
     maxWaitLoop           = 60 // 5 * 60,  300 seconds, almost 5 minutes
-    recordCount           = 50
     floatCount            = 64
     maxParamNum           = 100
     hCloud                = "hcloud"
@@ -223,7 +222,6 @@ const (
     updateOperate       = "update"
     metaOperate         = "meta"
     versionOperate      = "version"
-    historyOperate      = "history"
     autoCompleteOperate = "auto-complete"
     initializeOperate   = "initializr"
 )
@@ -258,7 +256,7 @@ const (
 var (
     paramCommand         = []string{paramHelp, paramDebug, paramRegion, paramProjectId, paramProfile, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
     authReservedCommand  = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain, config.XAuthToken, config.SystemProjectId, userProjectId}
-    systemCommand        = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
+    systemCommand        = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate}
     configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId}
     configureShowParam   = []string{paramProfile, paramOutputCols, paramOutputRows}
     configureListParam   = []string{paramOutputCols, paramOutputRows}
@@ -286,7 +284,6 @@ var CmdOperations = map[string]func(param []string){
     initializeOperate:   devstar.ProcessInitializrCommand,
     versionOperate:      config.ShowVersion,
     updateOperate:       updateCli,
-    historyOperate:      getHistoryCommand,
     metaOperate:         operatorMeta,
     configureOperate:    doConfigureCmd,
     autoCompleteOperate: doAutoCompleteCmd,

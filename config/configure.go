@@ -276,7 +276,6 @@ func NormalInit(paramMap map[string]string, cipherKey CipherKey) {
         util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, Language)))
         return
     }
-    _ = util.RecordCommand(os.Args, Success)
 
     starStr := strings.Repeat(asterisk, 56)
     ms := strings.Repeat(asterisk, 5) + strings.Repeat(OneSpaceStr, 46) + strings.Repeat(asterisk, 5)
@@ -521,30 +520,8 @@ func checkOldAkSk(paramMap map[string]string, profile *Profile) error {
         return nil
     }
 
-    var accessKey string
-    var secretKey string
-    util.Warn.Printf("Old Access Key: ")
-    reader := bufio.NewReader(os.Stdin)
-    input, _, err := reader.ReadLine()
-    if err != nil {
-        return fmt.Errorf(util.GetMessage(util.MSG_READ_INPUT_MESSAGE_ERROR, Language))
-    }
-
-    accessKey = string(input)
-    if profile.GetEncryptAccessKeyId() != accessKey {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_VERIFY_FAILED_ERROR, Language, AccessKey))
-    }
-
-    util.Warn.Printf("Old Secret Key: ")
-    input, _, err = reader.ReadLine()
-    secretKey = string(input)
-    if err != nil {
-        return fmt.Errorf(util.GetMessage(util.MSG_READ_INPUT_MESSAGE_ERROR, Language))
-    }
-    if profile.GetEncryptSecretAccessKey() != secretKey {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_VERIFY_FAILED_ERROR, Language, SecretKey))
-    }
-
+    accessKey := util.Anonymize(profile.GetEncryptAccessKeyId())
+    util.Warnln(util.GetMessageWithOneParam(util.MSG_AKSK_OVERWRITE_TIP, Language,accessKey))
     return nil
 }
 
@@ -699,7 +676,6 @@ func Set(paramMap map[string]string) error {
                 if err := ModifyConfiguration(standardParamMap); err != nil {
                     return err
                 }
-                _ = util.RecordCommand(os.Args, Success)
                 util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
             } else {
                 util.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
@@ -713,7 +689,6 @@ func Set(paramMap map[string]string) error {
     if err := ModifyConfiguration(standardParamMap); err != nil {
         return err
     }
-    _ = util.RecordCommand(os.Args, Success)
     util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
     return nil
 }
@@ -811,7 +786,7 @@ func Show(paramMap map[string]string) {
         util.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, paramKey, profileName))
         return
     }
-
+    processSensitiveValue(&profile)
     jsonStr, err := json.Marshal(profile)
     if err != nil {
         util.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, paramKey, profileName))
@@ -833,6 +808,22 @@ func Show(paramMap map[string]string) {
     configTableOutPut(outputValues, body)
 }
 
+func processSensitiveValue(profile *Profile) {
+    if profile.AccessKeyId != util.NullString {
+        accessKey := profile.GetEncryptAccessKeyId()
+        profile.AccessKeyId = util.Anonymize(accessKey)
+    }
+    if profile.SecretAccessKey != util.NullString {
+        profile.SecretAccessKey = util.AnonymousString
+    }
+    if profile.XAuthToken != util.NullString {
+        profile.XAuthToken = util.AnonymousString
+    }
+    if profile.SecurityToken != util.NullString {
+        profile.SecurityToken = util.AnonymousString
+    }
+}
+
 func getJsonByte(config Configuration) ([]byte, error) {
     jsonByte, err := json.Marshal(config) // 转换成JSON返回的是byte[]
     if err != nil {
@@ -847,6 +838,11 @@ func List(paramMap map[string]string) {
     if err != nil {
         util.Errorln(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
         return
+    }
+    profiles := configuration.Profiles
+    for i := 0; i < len(profiles); i++ {
+        profiles[i].config = &configuration
+        processSensitiveValue(&profiles[i])
     }
     configuration.Crypter = util.NullString
     jsonStr, err := getJsonByte(configuration)
@@ -938,7 +934,6 @@ func Delete(paramMap map[string]string) {
             return
         }
     }
-    _ = util.RecordCommand(os.Args, Success)
     util.Infoln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, Language, profileName))
 }
 
