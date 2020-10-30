@@ -617,7 +617,6 @@ func operatorMeta(metaCommand []string) {
     }
 
     meta.ClearMeta()
-    _ = util.RecordCommand(metaCommand, util.NullString)
 }
 
 func parseInputParamToMap(commandStr []string, isSystemCommand bool) (paramMap map[string]string) {
@@ -1120,10 +1119,8 @@ func setObjectParamValue(paramKey, paramValue string, upItem map[string]interfac
 }
 
 func checkAndSetParamValue(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    for paramType, paramFunc := range parseParamKeyAndValue {
-        if strings.EqualFold(innerParam.ParamType, paramType) {
-            return paramFunc(upItem, index, paramKey, paramValue, innerParam)
-        }
+    if paramFunc, ok := parseParamKeyAndValue[innerParam.ParamType]; ok {
+        return paramFunc(upItem, index, paramKey, paramValue, innerParam)
     }
     if strings.EqualFold(innerParam.ParamType, string(objectType)) {
         setObjectParamValue(paramKey, paramValue, upItem)
@@ -1554,7 +1551,6 @@ func processResponse(response *http.Response, cliContext *Context) {
     // body maybe read more than one times
     response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
 
-    var commandResult = config.Failed
     bodyStr := string(bodyByte)
 
     contentType := getContentType(response)
@@ -1569,7 +1565,6 @@ func processResponse(response *http.Response, cliContext *Context) {
     util.CLIDebug(fmt.Sprintf("Api response status code:%v", response.StatusCode))
     if isSuccess(response.StatusCode) {
         doOutput(bodyStr, response, cliContext)
-        commandResult = config.Success
     } else if isServerError(response.StatusCode) {
         fmt.Println(response.Status)
     } else {
@@ -1581,8 +1576,6 @@ func processResponse(response *http.Response, cliContext *Context) {
             util.PrintPrettyJson(bodyStr)
         }
     }
-
-    _ = util.RecordCommand(os.Args, commandResult)
 }
 
 func replaceParamAlias(customParams []meta.InnerParam, paramName string, outParamMap *meta.InnerParam) {

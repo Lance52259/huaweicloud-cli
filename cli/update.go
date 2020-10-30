@@ -334,11 +334,9 @@ func updateCli(singleCmd []string) {
 
     err := upgrade()
     if err != nil {
-        _ = util.RecordCommand(singleCmd, config.Failed)
         util.Errorln(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR, config.Language), err.Error())
         return
     }
-    _ = util.RecordCommand(singleCmd, config.Success)
     util.Infoln(util.GetMessage(util.MSG_UPDATE_SUCCESS, config.Language))
 }
 

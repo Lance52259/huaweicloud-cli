@@ -289,23 +289,6 @@ func TestPrintPrettyJson(t *testing.T) {
     assert.True(t, true)
 }
 
-func TestDesensitized(t *testing.T) {
-    s := "123"
-    expected := "***"
-    result := Desensitized(s)
-    assert.Equal(t, expected, result)
-
-    s = "12345"
-    expected = "****5"
-    result = Desensitized(s)
-    assert.Equal(t, expected, result)
-
-    s = "123456"
-    expected = "1****6"
-    result = Desensitized(s)
-    assert.Equal(t, expected, result)
-}
-
 func TestRemovePath(t *testing.T) {
     testPath := "test"
 
@@ -386,4 +369,16 @@ func TestIsHelp(t *testing.T) {
     isHelp = IsHelp(serviceCmd)
     assert.False(t, isHelp)
 
+}
+
+func TestAnonymize(t *testing.T) {
+    assert.Equal(t,"",Anonymize(""))
+    assert.Equal(t,"1",Anonymize("1"))
+    assert.Equal(t,"12",Anonymize("12"))
+    assert.Equal(t,"1*3",Anonymize("123"))
+    assert.Equal(t,"1**4",Anonymize("1234"))
+    assert.Equal(t,"1***5",Anonymize("12345"))
+    assert.Equal(t,"1****6",Anonymize("123456"))
+    assert.Equal(t,"123****567",Anonymize("1234567"))
+    assert.Equal(t,"123****678",Anonymize("12345678"))
 }

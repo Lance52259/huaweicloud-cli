@@ -296,13 +296,12 @@ func TestCheckOldAksk(t *testing.T) {
     }
     err = checkOldAkSk(paramMap, &profile)
     assert.Nil(t, err)
-
     paramMap = map[string]string{
         AccessKey: "TESTACCESSKEYIDNUM02",
         SecretKey: "TESTsecretKEYIDNUM02TESTsecretKEYIDNUM02",
     }
     err = checkOldAkSk(paramMap, &profile)
-    assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_READ_INPUT_MESSAGE_ERROR, Language)), err)
+    assert.Nil(t, err)
 }
 
 func TestCheckConfigureParam(t *testing.T) {
@@ -595,7 +594,7 @@ func TestCheckSetParam(t *testing.T) {
     assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_MUST_ERROR, Language)), err)
     params[SecretKey] = "Test"
     err = checkSetParam(params, standardParamMap)
-    assert.Equal(t, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, SecretKey, "Test", SupportUrl)), err)
+    assert.Nil(t, err)
     params[SecretKey] = "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
     err = checkSetParam(params, standardParamMap)
     assert.Nil(t, err)
