@@ -245,4 +245,11 @@ var (
         ReadTimeout:     util.MSG_READ_TIMEOUT_USAGE_TIP,
         ConnectTimeout:  util.MSG_CONNECT_TIMEOUT_USAGE_TIP,
     }
+    configureParamsLen = map[string]int{
+        AccessKey:     20,
+        SecretKey:     40,
+        SecurityToken: 1704,
+        XAuthToken:    12744,
+        ProfileField:  64,
+    }
 )

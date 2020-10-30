@@ -378,20 +378,35 @@ func getInitParam(paramMap map[string]string, key string) error {
     }
 
     inputStr = strings.TrimSpace(string(input))
-    if inputStr != util.NullString {
-        if RegExp, ok := ConfigureInitRegExp[key]; ok {
-            isMatch, err := regexp.MatchString(RegExp, inputStr)
+
+    if inputStr == util.NullString {
+        if util.IsContainParam(key, []string{AccessKey, SecretKey}) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, key))
+        }
+        paramMap[key] = util.NullString
+    } else {
+        if err := checkAKSKLen(key, inputStr); err != nil {
+            return err
+        }
+        if util.IsContainParam(key, []string{Region, DomainId, SystemProjectId}) {
+            isMatch, err := regexp.MatchString(ConfigureInitRegExp[key], inputStr)
             if err != nil || !isMatch {
                 return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, key, inputStr, SupportUrl))
             }
         }
         paramMap[key] = inputStr
-    } else if (inputStr == util.NullString) && util.IsContainParam(key, []string{AccessKey, SecretKey}) {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, Language, key))
-    } else {
-        paramMap[key] = util.NullString
     }
 
+    return nil
+}
+
+func checkAKSKLen(key string, inputStr string) error {
+    if key == AccessKey && len(inputStr) > configureParamsLen[AccessKey] {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIGURE_PARAM_ERROR, Language, key))
+    }
+    if key == SecretKey && len(inputStr) > configureParamsLen[AccessKey] {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIGURE_PARAM_ERROR, Language, key))
+    }
     return nil
 }
 
@@ -720,6 +735,11 @@ func checkParams(paramMap map[string]string, standardParamMap map[string]string)
         if v == lang && paramValue != LangCn && paramValue != LangEn {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR, Language, paramValue))
         }
+        if keyLen, ok := configureParamsLen[v]; ok {
+            if len(paramValue) > keyLen {
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIGURE_PARAM_ERROR, Language, v))
+            }
+        }
 
         if v == Mode && paramValue != string(meta.XAuthToken) && paramValue != string(meta.AkSk) {
             return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, paramKey, paramValue))
@@ -734,7 +754,6 @@ func checkParams(paramMap map[string]string, standardParamMap map[string]string)
                 return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
             }
         }
-
         standardParamMap[v] = paramValue
     }
     return nil

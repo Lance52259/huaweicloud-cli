@@ -218,6 +218,7 @@ const (
     MSG_INCORRECT_FILE_TYPE_ERROR                            = "INCORRECT_FILE_TYPE_ERROR"
     MSG_GENERATE_RANDOM_INDEX_ERROR                          = "GENERATE_RANDOM_INDEX_ERROR"
     MSG_AKSK_OVERWRITE_TIP                                   = "AKSK_OVERWRITE_TIP"
+    MSG_CONFIGURE_PARAM_ERROR                                = "CONFIGURE_PARAM_ERROR"
 )
 
 func init() {
@@ -258,7 +259,7 @@ func paramInit() {
     dict[MSG_PARAM_MISMATCH_ERROR+LANG_EN_SUFFIX] = "Incorrect parameter format. Actual: %s. Expected: %s."
     dict[MSG_PARAM_JSONINPUT_FORMAT_ERROR+LANG_CN_SUFFIX] = "%s文件内容不符合格式要求, 详情请参考https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912."
     dict[MSG_PARAM_JSONINPUT_FORMAT_ERROR+LANG_EN_SUFFIX] = "The content of the %s file does not meet the format requirements, please refer to https://support.huaweicloud.com/devg-hcli/hcli_05.html#hcli_05__li166771027173912."
-    dict[MSG_PARAM_INVALID_LENGTH_ERROR+LANG_CN_SUFFIX] = "参数:%s的长度不正确，minLength=%s,maxLength=%s"
+    dict[MSG_PARAM_INVALID_LENGTH_ERROR+LANG_CN_SUFFIX] = "参数%s的长度不正确，minLength=%s,maxLength=%s"
     dict[MSG_PARAM_INVALID_LENGTH_ERROR+LANG_EN_SUFFIX] = "Invalid length of the parameter %s. Length allowed: %s - %s"
     dict[MSG_PARAM_INVALID_PATTERN_ERROR+LANG_CN_SUFFIX] = "参数%s的值格式不正确, 必须匹配正则: %s."
     dict[MSG_PARAM_INVALID_PATTERN_ERROR+LANG_EN_SUFFIX] = "The value format of %s is incorrect, it must match the regular pattern: %s."
@@ -437,6 +438,8 @@ func configInit() {
     dict[MSG_READ_INPUT_MESSAGE_ERROR+LANG_EN_SUFFIX] = "The input information cannot be identified."
     dict[MSG_CONFIG_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析config.json文件中数据内容失败."
     dict[MSG_CONFIG_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse data in the config.json file."
+    dict[MSG_CONFIGURE_PARAM_ERROR+LANG_CN_SUFFIX] = "参数%s长度不正确"
+    dict[MSG_CONFIGURE_PARAM_ERROR+LANG_EN_SUFFIX] = "The length of %s is too long."
 
 }
 
