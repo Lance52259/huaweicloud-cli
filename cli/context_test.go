@@ -5,6 +5,7 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
+    "hwcloudcli/util"
     "strings"
     "testing"
 )
@@ -93,7 +94,7 @@ func TestGetRegion(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "br-iaas-odin1", region)
 
-    ctx.profile.Region = config.NullString
+    ctx.profile.Region = util.NullString
     ctx.options = []string{}
     _, err = ctx.getRegion()
     assert.NotNil(t, err)
@@ -151,15 +152,12 @@ func TestAddDomainIdHeader(t *testing.T) {
 }
 
 func TestBuildJsonInputPath(t *testing.T) {
-    ctx := &Context{}
-    jsonInputMap := map[string]interface{}{paramPositionPath: map[string]interface{}{userProjectId: "test123",},}
-    ctx.jsonInput = jsonInputMap
+    ctx := &Context{jsonInput: &JsonInputMap{Path: map[string]string{userProjectId: "test123"}}}
     templateCtx := make(map[string]string, 10)
     path := ctx.buildJsonInputPath(templateCtx)
     assert.Equal(t, "test123", path)
     assert.Equal(t, "test123", templateCtx[userProjectId])
-    jsonInputMap = map[string]interface{}{paramPositionPath: map[string]interface{}{config.SystemProjectId: "test123",},}
-    ctx.jsonInput = jsonInputMap
+    ctx.jsonInput = &JsonInputMap{Path: map[string]string{config.SystemProjectId: "test123"}}
     templateCtx = make(map[string]string, 10)
     path = ctx.buildJsonInputPath(templateCtx)
     assert.Equal(t, "test123", path)
@@ -236,8 +234,8 @@ func TestBuildQuery(t *testing.T) {
     err := ctx.buildQuery(&cliRequest)
     assert.Nil(t, err)
     assert.True(t, len(cliRequest.Query) > 0)
-    jsonInputMap := map[string]interface{}{
-        string(query): map[string]interface{}{
+    ctx.jsonInput = &JsonInputMap{
+        Query: map[string]interface{}{
             "test1": "test",
             "test2": false,
             "test3": 1.5,
@@ -246,7 +244,6 @@ func TestBuildQuery(t *testing.T) {
             },
         },
     }
-    ctx.jsonInput = jsonInputMap
     err = ctx.buildQuery(&cliRequest)
     assert.Nil(t, err)
     assert.True(t, len(cliRequest.Query) > 0)
@@ -332,7 +329,7 @@ func TestCheckIsParamObject(t *testing.T) {
     paramMach, containsParamObject := checkIsParamObject("aa", "bb")
     assert.False(t, paramMach)
     assert.False(t, containsParamObject)
-    paramMach, containsParamObject = checkIsParamObject(config.ParamObject, "bb")
+    paramMach, containsParamObject = checkIsParamObject(util.ParamObject, "bb")
     assert.True(t, paramMach)
     assert.True(t, containsParamObject)
     paramMach, containsParamObject = checkIsParamObject("aa.[N].{*}.bb", "aa.[N].aa.bb")
@@ -344,7 +341,7 @@ func TestCheckIsParamObject(t *testing.T) {
 }
 
 func TestCheckNeedAskUser(t *testing.T) {
-    askUser := checkNeedAskUser(config.ParamObject, false, true)
+    askUser := checkNeedAskUser(util.ParamObject, false, true)
     assert.False(t, askUser)
     askUser = checkNeedAskUser("aa.[N].aa.bb", false, false)
     assert.False(t, askUser)
@@ -404,6 +401,6 @@ func TestIsContainReservedParam(t *testing.T) {
     standardParamKey := isContainReservedParam(config.PasswordWithCli, authReservedCommand)
     assert.Equal(t, config.Password, standardParamKey)
     standardParamKey = isContainReservedParam("aa", authReservedCommand)
-    assert.Equal(t, config.NullString, standardParamKey)
+    assert.Equal(t, util.NullString, standardParamKey)
 
 }

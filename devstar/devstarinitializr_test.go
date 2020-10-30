@@ -2,9 +2,10 @@
 package devstar
 
 import (
-	"github.com/stretchr/testify/assert"
-	"strings"
-	"testing"
+    "github.com/stretchr/testify/assert"
+    "hwcloudcli/util"
+    "strings"
+    "testing"
 )
 
 
@@ -54,15 +55,15 @@ func TestGetParam(t *testing.T)  {
 }
 
 func TestTemplateList(t *testing.T)  {
-	templates := new(Templates)
-	templates.Count = 1;
-	template := new(Template)
-	template.Id = "111"
-	template.Title = "spring"
-	template.Description=""
-	templates.Templates = []Template{*template}
-	showDetail(templates)
-	assert.True(t, true)
+    templates := new(Templates)
+    templates.Count = 1
+    template := new(Template)
+    template.Id = "111"
+    template.Title = "spring"
+    template.Description = util.NullString
+    templates.Templates = []Template{*template}
+    showDetail(templates)
+    assert.True(t, true)
 }
 
 func TestShowDetail(t *testing.T)  {

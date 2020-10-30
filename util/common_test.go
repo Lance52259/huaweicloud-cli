@@ -2,8 +2,6 @@
 package util
 
 import (
-    "encoding/json"
-    "fmt"
     "github.com/stretchr/testify/assert"
     "io/ioutil"
     "os"
@@ -153,35 +151,6 @@ func TestIsDigits(t *testing.T) {
     assert.False(t, IsDigits(input))
 }
 
-type Movie struct {
-    Title  string
-    Year   int  `json:"released"`
-    Color  bool `json:"color,omitempty"`
-    Actors []string
-}
-
-func TestReadJsonFile(t *testing.T) {
-    var movies = Movie{Title: "Casabanca", Year: 1942, Color: false,
-        Actors: []string{"Humphrey Bogart", "Ingrid Bergman"}}
-
-    configBytes, err := json.MarshalIndent(movies, NullString, Tabs)
-
-    assert.Nil(t, err)
-
-    path := "test.json"
-    err = ioutil.WriteFile(path, configBytes, 0600)
-    assert.Nil(t, err)
-
-    jsonMap, err := ReadJsonFile(path, jsonInput)
-    assert.Nil(t, err)
-    assert.NotNil(t, jsonMap)
-
-    for k, v := range jsonMap {
-        fmt.Printf("%s -> %v\n", k, v)
-    }
-
-    _ = os.Remove(path)
-}
 func TestIsDigit(t *testing.T) {
     var test1 byte
     flag := isDigit(test1)
@@ -320,23 +289,6 @@ func TestPrintPrettyJson(t *testing.T) {
     assert.True(t, true)
 }
 
-func TestDesensitized(t *testing.T) {
-    s := "123"
-    expected := "***"
-    result := Desensitized(s)
-    assert.Equal(t, expected, result)
-
-    s = "12345"
-    expected = "****5"
-    result = Desensitized(s)
-    assert.Equal(t, expected, result)
-
-    s = "123456"
-    expected = "1****6"
-    result = Desensitized(s)
-    assert.Equal(t, expected, result)
-}
-
 func TestRemovePath(t *testing.T) {
     testPath := "test"
 
@@ -388,7 +340,7 @@ func TestCheckUpdateFileSize(t *testing.T) {
     if err == nil {
         err = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
         if err == nil {
-            err = CheckUpdateFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName")
+            _, err = CheckUpdateFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName")
             assert.Nil(t, err)
         }
         _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
@@ -417,4 +369,16 @@ func TestIsHelp(t *testing.T) {
     isHelp = IsHelp(serviceCmd)
     assert.False(t, isHelp)
 
+}
+
+func TestAnonymize(t *testing.T) {
+    assert.Equal(t,"",Anonymize(""))
+    assert.Equal(t,"1",Anonymize("1"))
+    assert.Equal(t,"12",Anonymize("12"))
+    assert.Equal(t,"1*3",Anonymize("123"))
+    assert.Equal(t,"1**4",Anonymize("1234"))
+    assert.Equal(t,"1***5",Anonymize("12345"))
+    assert.Equal(t,"1****6",Anonymize("123456"))
+    assert.Equal(t,"123****567",Anonymize("1234567"))
+    assert.Equal(t,"123****678",Anonymize("12345678"))
 }

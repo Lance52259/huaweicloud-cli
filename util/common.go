@@ -11,6 +11,7 @@ import (
     "io/ioutil"
     "os"
     "os/user"
+    "path/filepath"
     "runtime"
     "strings"
     "unicode"
@@ -35,32 +36,20 @@ func IsMacOS() bool {
     return runtime.GOOS == "darwin"
 }
 
-// 读取文件内容并以map形式返回
-func ReadJsonFile(file, paramKey string) (map[string]interface{}, error) {
-    jsonBytes, err := ioutil.ReadFile(file)
-    if err != nil {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramKey))
-    }
-
-    var jsonMap map[string]interface{}
-    err = json.Unmarshal(jsonBytes, &jsonMap)
-    if err != nil {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_JSONINPUT_FILE_PARSE_ERROR, Language, paramKey))
-    }
-
-    return jsonMap, nil
-}
-
 // 校验被上传文件的大小，不超过20M
-func CheckUpdateFileSize(paramValue, paramName string) error {
-    info, err := os.Stat(paramValue)
+func CheckUpdateFileSize(paramValue, paramName string) (string, error) {
+    realPath, err := filepath.Abs(paramValue)
     if err != nil {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramName))
+        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramName))
+    }
+    info, err := os.Stat(realPath)
+    if err != nil {
+        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramName))
     }
     if info.Size() > maxUpdateFileSize {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR, Language, paramName))
+        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR, Language, paramName))
     }
-    return nil
+    return realPath, nil
 }
 
 // 将字符串转为interface{}类型
@@ -68,7 +57,7 @@ func ConvertStrToMap(str string, v interface{}) error {
     var strData = []byte(str)
     err := json.Unmarshal(strData, v)
     if err != nil {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_CONVERT_STR_TO_MAP_ERROR, Language, str))
+        return fmt.Errorf(GetMessageWithOneParam(MSG_CONVERT_STR_TO_MAP_ERROR, Language, err.Error()))
     }
 
     return nil
@@ -192,7 +181,7 @@ func PrintPrettyJson(input string) {
     }
     replaceUnicode := replaceUnicode(input)
     var prettyJson bytes.Buffer
-    err := json.Indent(&prettyJson, []byte(replaceUnicode), NullString, twoSpace)
+    err := json.Indent(&prettyJson, []byte(replaceUnicode), NullString, SpaceStr)
     if err != nil {
         Errorln(GetMessageWithOneParam(MSG_JSON_PARSE_FAIL_PRINT_ERROR, Language, err.Error()))
         return
@@ -206,12 +195,12 @@ func replaceUnicode(input string) string {
     var bodyMap interface{}
     err := ConvertStrToMap(input, &bodyMap)
     if err != nil {
-        CLIDebug(fmt.Sprintf("executor.ConvertStrToMap error:%v", err))
+        CLIDebug(fmt.Sprintf("Convert string to map err while executor. err: %v.", err))
         return input
     }
     bodyStr, err := ConvertMapToJsonStr(bodyMap)
     if err != nil {
-        CLIDebug(fmt.Sprintf("executor.ConvertMapToJsonStr error:%v", err))
+        CLIDebug(fmt.Sprintf("Convert map to json err while executor. err: %v.", err))
         return input
     }
     return bodyStr
@@ -367,22 +356,13 @@ func CopyFile(dstName, srcName string) (written int64, err error) {
     return io.Copy(dst, src)
 }
 
-// 对私密信息进行脱敏处理
-func Desensitized(s string) string {
-    if len(s) > 4 {
-        return s[0:len(s)/2-2] + "****" + s[len(s)/2+2:]
-    } else {
-        return strings.Repeat("*", len(s))
-    }
-}
-
 // 删除文件/文件夹
 func RemovePath(paths ...string) {
     for _, path := range paths {
         if _, err := os.Stat(path); !os.IsNotExist(err) {
             err := os.RemoveAll(path)
             if err != nil {
-                CLIDebug("util.removePath delete file failed")
+                CLIDebug("Failed to delete file.")
             }
         }
     }
@@ -393,7 +373,17 @@ func RenamePath(oldPath, newPath string) {
     if _, err := os.Stat(oldPath); err == nil {
         err := os.Rename(oldPath, newPath)
         if err != nil {
-            CLIDebug("util.renamePath rename file failed")
+            CLIDebug("Failed to rename file.")
         }
     }
+}
+
+// 对私密信息进行脱敏处理
+func Anonymize(str string) string {
+    if len(str) > 6 {
+        return str[0:3] + AnonymousString + str[len(str)-3:]
+    } else if len(str) > 2 {
+        return str[0:1] + strings.Repeat("*", len(str)-2) + str[len(str)-1:]
+    }
+    return str
 }

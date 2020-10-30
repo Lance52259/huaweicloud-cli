@@ -48,27 +48,27 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
     }
     jsons, err := json.Marshal(reportInfo)
     if err != nil {
-        util.CLIDebug("cli.SendReportInfoRequest Marshal reportInfo error:" + err.Error())
+        util.CLIDebug("Marshal reportInfo error:" + err.Error())
         return
     }
 
-    util.CLIDebug("report info by url:" + url)
-    util.CLIDebug("report info by body:" + string(jsons))
+    util.CLIDebug("Report info by url:" + url)
+    util.CLIDebug("Report info by body:" + string(jsons))
     body := bytes.NewReader(jsons)
     request, err := http.NewRequest(postMethod, url, body)
     if err != nil {
-        util.CLIDebug("cli.SendReportInfoRequest NewRequest error:" + err.Error())
+        util.CLIDebug("New request error:" + err.Error())
         return
     }
 
-    if reportInfo.domainId != config.NullString {
+    if reportInfo.domainId != util.NullString {
         request.Header.Add(xDomainId, reportInfo.domainId)
     }
     request.Header.Add(contentTypeKey, tagApplicationJson)
 
     err = getCredential(request, meta.AkSk)
     if err != nil {
-        util.CLIDebug("cli.SendReportInfoRequest getCredential error:" + err.Error())
+        util.CLIDebug("Get credential error:" + err.Error())
         return
     }
     response, err := sendRequest(request)
@@ -78,7 +78,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
             url = config.ReportInfoUrlBack
             SendReportInfoRequest(reportInfo, url)
         }
-        util.CLIDebug("cli.SendReportInfoRequest sendRequest error:" + err.Error())
+        util.CLIDebug("Send request error:" + err.Error())
         return
     }
 
@@ -86,13 +86,13 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
         if url == config.ReportInfoUrl {
             url = config.ReportInfoUrlBack
             SendReportInfoRequest(reportInfo, url)
-            util.CLIDebug(fmt.Sprintf("cli.SendReportInfoRequest response StatusCode is failed: %v", response.StatusCode))
+            util.CLIDebug(fmt.Sprintf("Status code is failed: %v", response.StatusCode))
         }
     } else {
         if err = saveReport(userMessage); err != nil {
-            util.CLIDebug("cli.SendReportInfoRequest save failed")
+            util.CLIDebug("Failed to save report.")
         }
-        util.CLIDebug(fmt.Sprintf("cli.SendReportInfoRequest response StatusCode is success: %v", response.StatusCode))
+        util.CLIDebug(fmt.Sprintf("Status code is success: %v", response.StatusCode))
     }
 }
 
@@ -103,7 +103,7 @@ func ConstructReportInfo(operation, regionValue string, commandStr []string) Rep
         reportInfo.ProductShort = commandStr[1]
     }
 
-    if operation != config.NullString {
+    if operation != util.NullString {
         split := strings.Split(operation, refSeparator)
         if len(split) == 2 {
             reportInfo.ApiName = split[0]
@@ -117,11 +117,11 @@ func ConstructReportInfo(operation, regionValue string, commandStr []string) Rep
         reportInfo.ActionType = view
     }
 
-    if reportInfo.ApiName == config.NullString || operation == config.NullString {
+    if reportInfo.ApiName == util.NullString || operation == util.NullString {
         reportInfo.ActionType = overview
     }
 
-    if regionValue == config.NullString {
+    if regionValue == util.NullString {
         regionValue, _ = getRegionForYaml(commandStr, reportInfo.ProductShort, operation, true)
     }
     reportInfo.RegionId = regionValue
@@ -135,7 +135,7 @@ func ConstructReportInfo(operation, regionValue string, commandStr []string) Rep
 
 func isNoParam(commandStr []string) bool {
     for _, input := range commandStr {
-        if strings.HasPrefix(input, config.ParamPrefix) {
+        if strings.HasPrefix(input, util.ParamPrefix) {
             return false
         }
     }
@@ -164,7 +164,7 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
 
     definition, err := getProductTemplate(projectManServer, operation, regionId, isMultiple)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk restInvoke failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("Failed to invoke,err: %v.", err))
         return
     }
 
@@ -172,7 +172,7 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
     cliRequest.XApiexplorerAuth = true
     response, err := restInvoke(cliRequest)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk restInvoke failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("Failed to invoke,err: %v.", err))
         return
     }
 
@@ -181,7 +181,7 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
 
     domainId, isDomainIdFlag := jsonBody[domainIdTag].(string)
     if !isUserIdFlag || !isDomainIdFlag {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk get userId or domainId failed:%v", response.StatusCode))
+        util.CLIDebug(fmt.Sprintf("Failed to get userId or domainId,err: %v.", response.StatusCode))
     }
 
     return
@@ -197,7 +197,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         regionId = defaultRegionValue
     } else {
-        if regionId == config.NullString {
+        if regionId == util.NullString {
             regionList, err := GetApiRegionList(iamServer, operation, isMultiple)
             if err != nil || len(regionList.RegionList) < 1 {
                 return
@@ -209,7 +209,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
     definition, err := getProductTemplate(iamServer, operation, regionId, isMultiple)
 
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken getProductTemplate failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("Failed to get product template,err: %v.", err))
         return
     }
 
@@ -221,7 +221,7 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
 
     response, err := restInvoke(cliRequest)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken restInvoke failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("Failed to invoke,err: %v.", err))
         return
     }
 
@@ -234,11 +234,11 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
 
             if domainMap, ok := userMap[domain].(map[string]interface{}); ok {
                 if domainId, isDomainIdFlag = domainMap[id].(string); !isDomainIdFlag {
-                    util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken get domainId failed:%v", response.StatusCode))
+                    util.CLIDebug(fmt.Sprintf("Failed to get domainId: %v.", response.StatusCode))
                 }
             }
             if userId, isUserIdFlag = userMap[id].(string); !isUserIdFlag {
-                util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken get userId failed:%v", response.StatusCode))
+                util.CLIDebug(fmt.Sprintf("Failed to get userId : %v.", response.StatusCode))
             }
             return
         }
@@ -252,7 +252,7 @@ func getResponseJsonBody(response *http.Response) map[string]interface{} {
     var bodyMap = make(map[string]interface{})
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.getResponseJsonBody Read response failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("Failed to read response: %v.", err))
     }
 
     defer func() {
@@ -268,10 +268,10 @@ func getResponseJsonBody(response *http.Response) map[string]interface{} {
     if isSuccess(response.StatusCode) {
         err := util.ConvertStrToMap(bodyStr, &bodyMap)
         if err != nil {
-            util.CLIDebug(fmt.Sprintf("cli.ConvertStrToMap Read response failed:%v", err))
+            util.CLIDebug(fmt.Sprintf("Failed to conver response body to map: %v.", err))
         }
     } else {
-        util.CLIDebug(fmt.Sprintf("cli.getResponseJsonBody response StatusCode failed:%v", bodyStr))
+        util.CLIDebug(fmt.Sprintf("Status code failed: %v.", bodyStr))
     }
     return bodyMap
 }
@@ -294,19 +294,19 @@ func SendHelpReportInfo(operation string, commandStr []string) {
         profileName = profileValue
     }
 
-    if config.CurrentProfile.ProfileName == config.NullString {
+    if config.CurrentProfile.ProfileName == util.NullString {
         profile, err := config.GetProfile(profileName, paramKey)
         if err != nil {
             return
         }
         config.CurrentProfile = profile
     }
-    if config.CurrentProfile.XAuthToken == config.NullString && (config.CurrentProfile.AccessKeyId == config.NullString || config.CurrentProfile.SecretAccessKey == config.NullString) {
+    if config.CurrentProfile.XAuthToken == util.NullString && (config.CurrentProfile.AccessKeyId == util.NullString || config.CurrentProfile.SecretAccessKey == util.NullString) {
         return
     }
     debugTemp := util.DebugMode
     util.DebugMode = false
-    reportInfo := ConstructReportInfo(operation, config.NullString, commandStr)
+    reportInfo := ConstructReportInfo(operation, util.NullString, commandStr)
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
     util.DebugMode = debugTemp
 }
@@ -324,7 +324,7 @@ func isNeedSendReportInfo(userMessage map[string]string, userId string) bool {
 }
 
 func saveReport(userMessage map[string]string) (err error) {
-    reportBytes, err := json.MarshalIndent(userMessage, config.NullString, util.Tabs)
+    reportBytes, err := json.MarshalIndent(userMessage, util.NullString, util.Tabs)
     if err != nil {
         return
     }

@@ -39,17 +39,17 @@ func TestIsDomainToken(t *testing.T) {
     result := isDomainToken(config.Mode, "domain", paramMap)
     assert.False(t, result)
 
-    result = isDomainToken(config.NullString, "domain", paramMap)
+    result = isDomainToken(util.NullString, "domain", paramMap)
     assert.True(t, result)
 
-    result = isDomainToken(config.NullString, "test", paramMap)
+    result = isDomainToken(util.NullString, "test", paramMap)
     assert.False(t, result)
 
-    paramMap[scopeDomain] = config.NullString
-    result = isDomainToken(config.NullString, "domain", paramMap)
+    paramMap[scopeDomain] = util.NullString
+    result = isDomainToken(util.NullString, "domain", paramMap)
     assert.False(t, result)
 
-    result = isDomainToken(config.NullString, "test", paramMap)
+    result = isDomainToken(util.NullString, "test", paramMap)
     assert.False(t, result)
 }
 
@@ -90,7 +90,7 @@ func TestGetToken(t *testing.T) {
 
     token, err := getToken(resp)
     assert.NotNil(t, err)
-    assert.Equal(t, config.NullString, token)
+    assert.Equal(t, util.NullString, token)
 }
 
 func TestProcessUserAuth(t *testing.T) {
@@ -104,7 +104,7 @@ func TestProcessUserAuth(t *testing.T) {
     ctx.inputParams = []string{"hcloud", "HWCloudCliTest", "AddResource", "--offset=1", "--cli-username=xxx", "--cli-password=xxx", "--cli-domain=xxx", "--cli-region=xxx"}
     result, err := processUserAuth(ctx)
     assert.NotNil(t, err)
-    assert.Equal(t, config.NullString, result)
+    assert.Equal(t, util.NullString, result)
 }
 
 func TestReplaceExchangeTokenParam(t *testing.T) {
@@ -113,7 +113,9 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
     anonymousProfile := config.Profile{
         AuthMode: meta.XAuthToken,
     }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
+    key, err := util.GenerateCryptKey()
+    assert.Nil(t, err)
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key})
     anonymousProfile.SetEncryptToken("abcd")
     paramSlice, err := replaceExchangeTokenParam(true, false, anonymousProfile)
     assert.Nil(t, err)
@@ -144,11 +146,13 @@ func TestGetExchangeUserAuthParam(t *testing.T) {
         ProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
         Region:    "cn-north-7",
     }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
+    key, err := util.GenerateCryptKey()
+    assert.Nil(t, err)
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key})
     anonymousProfile.SetEncryptToken("abcd")
     config.IsGlobalService = false
     var ctx = &Context{}
-    err := getExchangeUserAuthParam(anonymousProfile, ctx, true)
+    err = getExchangeUserAuthParam(anonymousProfile, ctx, true)
     assert.Nil(t, err)
     config.IsGlobalService = regionParam1
 }
@@ -160,7 +164,9 @@ func TestExchangeCurrentToken(t *testing.T) {
     anonymousProfile := config.Profile{
         AuthMode: meta.XAuthToken,
     }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: util.GenerateCryptKey()})
+    key, err := util.GenerateCryptKey()
+    assert.Nil(t, err)
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key})
     anonymousProfile.SetEncryptToken("abcd")
     serviceCmd := []string{
         "--cli-project-id=projectIdxxxxxxxxxxxxxxxxxxxx001",

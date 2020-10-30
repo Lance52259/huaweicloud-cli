@@ -8,7 +8,8 @@ import (
 )
 
 func TestAesEncrypt(t *testing.T) {
-    cryptKey := GenerateCryptKey()
+    cryptKey, err := GenerateCryptKey()
+    assert.Nil(t, err)
     plainText := "helloWord"
     encryptData, err := AesEncrypt([]byte(plainText), GCM, cryptKey)
     assert.Nil(t, err)
@@ -19,12 +20,13 @@ func TestAesEncrypt(t *testing.T) {
 }
 
 func TestGenerateCryptKey(t *testing.T) {
-    cryptKey1 := GenerateCryptKey()
-    cryptKey2 := GenerateCryptKey()
+    cryptKey1, err := GenerateCryptKey()
+    assert.Nil(t, err)
+    cryptKey2, err := GenerateCryptKey()
+    assert.Nil(t, err)
     assert.Equal(t, 32, len(cryptKey1))
     assert.Equal(t, 32, len(cryptKey2))
     assert.NotEqual(t, cryptKey1, cryptKey2)
-    assert.NotNil(t, GenerateCryptKey())
 }
 
 func TestCreateCryptKey(t *testing.T) {

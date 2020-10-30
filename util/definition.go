@@ -33,21 +33,19 @@ const (
 )
 
 const (
-    ParamArray        = "[N]"
-    ParamObject       = "{*}"
-    Separator         = "."
-    NewlineSeparator  = "\n"
-    Comma             = ","
-    NullString        = ""
-    twoSpace          = "  "
-    maxRecordCount    = 99
-    jsonInput         = "cli-jsonInput"
-    maxUpdateFileSize = int64(20 * 1024 * 1024)
-    CompLine          = "COMP_LINE"
-    CompPoint         = "COMP_POINT"
-    Tabs              = "\t"
-)
-
-var (
-    sensitiveWords = []string{"access-key", "secret-key", "X-Auth-Token", "x-auth-token", "password"}
+    EqualSign           = "="
+    ParamPrefix         = "--"
+    AnonymousString     = "****"
+    ParamArray          = "[N]"
+    ParamObject         = "{*}"
+    Separator           = "."
+    NewlineSeparator    = "\n"
+    Comma               = ","
+    NullString          = ""
+    SpaceStr            = "  "
+    maxUpdateFileSize   = int64(20 * 1024 * 1024)
+    maxMetadataFileSize = int64(600 * 1024)
+    CompLine            = "COMP_LINE"
+    CompPoint           = "COMP_POINT"
+    Tabs                = "\t"
 )

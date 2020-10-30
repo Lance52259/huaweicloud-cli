@@ -20,20 +20,26 @@ import (
 
 type Context struct {
     command      *Command
-    inputParams  []string // 参数列表字符串
-    options      []string // 选项列表字符串
-    pathParams   []string // 在path中的参数字符串
-    bodyParams   []string // 在body中的参数字符串
-    queryParams  []string // 在query中的参数字符串
-    headerParams []string // 在header中的参数字符串
-    formData     []string // 在formdata中的参数字符串
-    authParams   []string // use Anonymous profile
+    inputParams  []string        // 参数列表字符串
+    options      []string        // 选项列表字符串
+    pathParams   []string        // 在path中的参数字符串
+    bodyParams   []string        // 在body中的参数字符串
+    queryParams  []string        // 在query中的参数字符串
+    headerParams []string        // 在header中的参数字符串
+    formData     []string        // 在formdata中的参数字符串
+    authParams   []string        // use Anonymous profile
+    jsonInput    *JsonInputMap   // 添加json 输入
+    profile      *config.Profile // 当前配置
+    region       string          // 命令当前region
+    projectId    string          // 操作的projectId
+}
 
-    jsonInput map[string]interface{} // 添加json 输入
-    profile   *config.Profile        // 当前配置
-
-    region    string // 命令当前region
-    projectId string // 操作的projectId
+type JsonInputMap struct {
+    Path     map[string]string      `json:"path"`     // 请求的query位置上的参数
+    Query    map[string]interface{} `json:"query"`    // 请求的query位置上的参数
+    Body     map[string]interface{} `json:"body"`     // 请求的body位置上的参数
+    FormData map[string]string      `json:"formData"` // 请求的formData位置上的参数
+    Header   map[string]string      `json:"header"`   // 请求的header位置上的参数
 }
 
 // 构建Context对象：处理参数存放位置和profile信息
@@ -61,7 +67,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
     for paramKey, paramValue := range paramMap {
         cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKey)
         if cliReservedParam {
-            if err := ctx.putParamToCtxByPosition(false, option, paramKey, config.ParamPrefix+paramKey+equalSign+paramValue); err != nil {
+            if err := ctx.putParamToCtxByPosition(false, option, paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue); err != nil {
                 return err
             }
             continue
@@ -85,7 +91,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
         if err != nil {
             return err
         }
-        if item == config.NullString {
+        if item == util.NullString {
             continue
         }
         if err := ctx.putParamToCtxByPosition(both, paramPosition, paramKey, item); err != nil {
@@ -93,13 +99,11 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
         }
     }
 
-    jsonInputMap, err := getInputJsonFile(ctx.options)
-    if err != nil {
+    if err := ctx.getInputJsonFile(); err != nil {
         return err
     }
     // 排序
     sort.Sort(UserParamSlice(ctx.bodyParams))
-    ctx.jsonInput = jsonInputMap
     return
 }
 
@@ -180,15 +184,15 @@ func (ctx *Context) getAnonymousAKSK() (accessKey, secretKey, domainId string) {
     for index := 0; index < len(ctx.authParams); index++ {
         authParam := ctx.authParams[index]
         paramKey, paramValue := getParamDetail(authParam)
-        if (accessKey == config.NullString && paramKey == config.AccessKey) || paramKey == config.AccessKeyWithCli {
+        if (accessKey == util.NullString && paramKey == config.AccessKey) || paramKey == config.AccessKeyWithCli {
             accessKey = paramValue
             continue
         }
-        if (secretKey == config.NullString && paramKey == config.SecretKey) || paramKey == config.SecretKeyWithCli {
+        if (secretKey == util.NullString && paramKey == config.SecretKey) || paramKey == config.SecretKeyWithCli {
             secretKey = paramValue
             continue
         }
-        if config.IsGlobalService && ((domainId == config.NullString && paramKey == config.DomainId) || paramKey == config.DomainIdWithCli) {
+        if config.IsGlobalService && ((domainId == util.NullString && paramKey == config.DomainId) || paramKey == config.DomainIdWithCli) {
             domainId = paramValue
             continue
         }
@@ -210,7 +214,7 @@ func (ctx *Context) getRegion() (string, error) {
             if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && isSpecialGlobalService(ctx.command.service) {
                 region = meta.GlobalRegion
             } else {
-                return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP, config.Language))
+                return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP, config.Language))
             }
         }
     }
@@ -236,12 +240,12 @@ func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
     if strings.EqualFold(obsServer, ctx.command.service) {
         bucket := getItemValueByName(ctx.headerParams, "Host")
         if len(bucket) > 0 {
-            strArr := strings.Split(bucket, config.Separator)
+            strArr := strings.Split(bucket, util.Separator)
             if util.IsSelfDefHost(bucket) {
                 cliRequest.Host = strArr[0]
                 return nil
             }
-            cliRequest.Host = strArr[0] + config.Separator + cliRequest.Host
+            cliRequest.Host = strArr[0] + util.Separator + cliRequest.Host
         }
     }
 
@@ -255,7 +259,7 @@ func getValueFromOptions(targetKey string, options []string) string {
             return value
         }
     }
-    return config.NullString
+    return util.NullString
 }
 
 func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
@@ -264,7 +268,7 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     }
     var project string
     templateCtx := make(map[string]string, 10)
-    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionPath] != nil {
+    if ctx.jsonInput != nil && ctx.jsonInput.Path != nil {
         // 用jsonInput文件中的project_id或project-id处理路径中的{project_id}参数
         project = ctx.buildJsonInputPath(templateCtx)
     } else {
@@ -302,18 +306,14 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
 }
 
 func (ctx *Context) buildJsonInputPath(templateCtx map[string]string) string {
-    tempProject := config.NullString
-    if projectPath, ok := ctx.jsonInput[paramPositionPath].(map[string]interface{}); ok {
-        for paramKey, paramValue := range projectPath {
-            if projectStr, ok := paramValue.(string); ok {
-                if paramKey == userProjectId || paramKey == config.SystemProjectId {
-                    templateCtx[userProjectId] = projectStr
-                    tempProject = projectStr
-                    continue
-                }
-                templateCtx[paramKey] = projectStr
-            }
+    tempProject := util.NullString
+    for paramKey, paramValue := range ctx.jsonInput.Path {
+        if paramKey == userProjectId || paramKey == config.SystemProjectId {
+            templateCtx[userProjectId] = paramValue
+            tempProject = paramValue
+            continue
         }
+        templateCtx[paramKey] = paramValue
     }
     return tempProject
 }
@@ -322,11 +322,11 @@ func (ctx *Context) buildJsonInputPath(templateCtx map[string]string) string {
 func addQueryParameters(queryKey string, values []interface{}) (queryStr string, err error) {
     for _, item := range values {
         if v, ok := item.(string); ok {
-            queryStr += addSign + queryKey + equalSign + v
+            queryStr += addSign + queryKey + util.EqualSign + v
         } else if v, ok := item.(float64); ok {
-            queryStr += addSign + queryKey + equalSign + strconv.FormatFloat(v, 'f', -1, 64)
+            queryStr += addSign + queryKey + util.EqualSign + strconv.FormatFloat(v, 'f', -1, 64)
         } else if v, ok := item.(bool); ok {
-            queryStr += addSign + queryKey + equalSign + strconv.FormatBool(v)
+            queryStr += addSign + queryKey + util.EqualSign + strconv.FormatBool(v)
         } else {
             return queryStr, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, config.Language, queryKey))
         }
@@ -337,33 +337,31 @@ func addQueryParameters(queryKey string, values []interface{}) (queryStr string,
 func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
     var queryStr string
 
-    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionQuery] != nil {
-        if queryParam, ok := ctx.jsonInput[paramPositionQuery].(map[string]interface{}); ok {
-            for queryKey, queryValue := range queryParam {
-                // json中 数据类型有数字 字符串 布尔 Null(匹配字符串转成空字符串"") 数组 和 对象(json对象)
-                // query我们这里不支持复杂对象
-                if strValue, ok := queryValue.(string); ok {
-                    queryStr += addSign + queryKey + equalSign + strValue
-                } else if floatValue, ok := queryValue.(float64); ok {
-                    queryStr += addSign + queryKey + equalSign + strconv.FormatFloat(floatValue, 'f', -1, 64)
-                } else if boolValue, ok := queryValue.(bool); ok {
-                    queryStr += addSign + queryKey + equalSign + strconv.FormatBool(boolValue)
-                } else if arrayValue, ok := queryValue.([]interface{}); ok {
-                    paramStr, err := addQueryParameters(queryKey, arrayValue)
-                    if err != nil {
-                        return err
-                    }
-                    queryStr += paramStr
-                } else {
-                    return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, config.Language, queryKey))
+    if ctx.jsonInput != nil && ctx.jsonInput.Query != nil {
+        for queryKey, queryValue := range ctx.jsonInput.Query {
+            // json中 数据类型有数字 字符串 布尔 Null(匹配字符串转成空字符串"") 数组 和 对象(json对象)
+            // query我们这里不支持复杂对象
+            if strValue, ok := queryValue.(string); ok {
+                queryStr += addSign + queryKey + util.EqualSign + strValue
+            } else if floatValue, ok := queryValue.(float64); ok {
+                queryStr += addSign + queryKey + util.EqualSign + strconv.FormatFloat(floatValue, 'f', -1, 64)
+            } else if boolValue, ok := queryValue.(bool); ok {
+                queryStr += addSign + queryKey + util.EqualSign + strconv.FormatBool(boolValue)
+            } else if arrayValue, ok := queryValue.([]interface{}); ok {
+                paramStr, err := addQueryParameters(queryKey, arrayValue)
+                if err != nil {
+                    return err
                 }
+                queryStr += paramStr
+            } else {
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, config.Language, queryKey))
             }
         }
     } else {
         for index := 0; index < len(ctx.queryParams); index++ {
             param := ctx.queryParams[index]
             paramKey, paramValue := getParamDetail(param)
-            queryStr += addSign + paramKey + equalSign + paramValue
+            queryStr += addSign + paramKey + util.EqualSign + paramValue
         }
     }
 
@@ -376,17 +374,15 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
 }
 
 func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
-    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionBody] != nil {
-        if jsonBody, ok := ctx.jsonInput[paramPositionBody].(map[string]interface{}); ok {
-            cliRequest.Body, err = util.ConvertMapToJsonStr(jsonBody)
-            if err != nil {
-                return fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, config.Language))
-            }
-            if cliRequest.Body.(string) != config.NullString && util.IsDebug() {
-                fmt.Println("------------------------ debug request body begin ------------------------------")
-                util.PrintPrettyJson(cliRequest.Body.(string))
-                fmt.Println("------------------------- debug request body end -------------------------------")
-            }
+    if ctx.jsonInput != nil && ctx.jsonInput.Body != nil {
+        cliRequest.Body, err = util.ConvertMapToJsonStr(ctx.jsonInput.Body)
+        if err != nil {
+            return fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, config.Language))
+        }
+        if cliRequest.Body != nil && cliRequest.Body.(string) != util.NullString && util.IsDebug() {
+            fmt.Println("------------------------ debug request body begin ------------------------------")
+            util.PrintPrettyJson(cliRequest.Body.(string))
+            fmt.Println("------------------------- debug request body end -------------------------------")
         }
 
         return
@@ -411,7 +407,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
         return fmt.Errorf(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR, config.Language))
     }
 
-    if cliRequest.Body.(string) != config.NullString && util.IsDebug() {
+    if cliRequest.Body != nil && cliRequest.Body.(string) != util.NullString && util.IsDebug() {
         fmt.Println("------------------------ debug request body begin ------------------------------")
         util.PrintPrettyJson(cliRequest.Body.(string))
         fmt.Println("------------------------- debug request body end -------------------------------")
@@ -420,18 +416,16 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
     return
 }
 
-func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
+func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
     // 解析jsonInput中的formData字段
-    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionFormData] != nil {
-        if queryParam, ok := ctx.jsonInput[paramPositionFormData].(map[string]interface{}); ok {
-            ctx.formData = ctx.formData[0:0]
-            for queryKey, queryValue := range queryParam {
-                ctx.formData = append(ctx.formData, config.ParamPrefix+queryKey+equalSign+queryValue.(string))
-            }
+    if ctx.jsonInput != nil && ctx.jsonInput.FormData != nil {
+        ctx.formData = ctx.formData[0:0]
+        for queryKey, queryValue := range ctx.jsonInput.FormData {
+            ctx.formData = append(ctx.formData, util.ParamPrefix+queryKey+util.EqualSign+queryValue)
         }
     }
     if len(ctx.formData) == 0 {
-        return
+        return nil
     }
 
     formDataBuff := &bytes.Buffer{}
@@ -446,51 +440,49 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) (err error) {
             return err
         }
 
-        if string(fileParamType) != innerParam.ParamType {
+        if innerParam.ParamType != string(fileParamType) {
             err = mpWriter.WriteField(paramKey, paramValue)
             if err != nil {
-                return err
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, err.Error()))
             }
             continue
         }
 
         // 对文件名及文件大小进行校验
-        err = util.CheckUpdateFileSize(paramValue, paramKey)
+        realPath, err := util.CheckUpdateFileSize(paramValue, paramKey)
         if err != nil {
             return err
         }
-        formFile, formFileErr := mpWriter.CreateFormFile(paramKey, filepath.Base(paramValue))
+        formFile, formFileErr := mpWriter.CreateFormFile(paramKey, filepath.Base(realPath))
         if formFileErr != nil {
-            return formFileErr
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, formFileErr.Error()))
         }
-        file, fileErr := os.Open(paramValue)
+        file, fileErr := os.Open(realPath)
         if fileErr != nil {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, paramKey))
         }
-        defer file.Close()
 
         _, fileCopyErr := io.Copy(formFile, file)
         if fileCopyErr != nil {
-            return fileCopyErr
+            _ = file.Close()
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, fileCopyErr.Error()))
         }
+        _ = file.Close()
     }
-
-    err = mpWriter.Close()
+    err := mpWriter.Close()
     if err != nil {
-        return
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, err.Error()))
     }
     cliRequest.ContentType = mpWriter.FormDataContentType()
     cliRequest.Body = formDataBuff
 
-    return
+    return nil
 }
 
 func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
-    if ctx.jsonInput != nil && ctx.jsonInput[paramPositionHeader] != nil {
-        if headerParam, ok := ctx.jsonInput[paramPositionHeader].(map[string]interface{}); ok {
-            for headerKey, headerValue := range headerParam {
-                cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+headerKey+equalSign+headerValue.(string))
-            }
+    if ctx.jsonInput != nil && ctx.jsonInput.Header != nil {
+        for headerKey, headerValue := range ctx.jsonInput.Header {
+            cliRequest.Headers = append(cliRequest.Headers, util.ParamPrefix+headerKey+util.EqualSign+headerValue)
         }
     } else {
         cliRequest.Headers = ctx.headerParams
@@ -552,13 +544,13 @@ func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest, authMode meta
     // 全局服务的AK/SK模式时，请求头添加 "X-Domain-Id"
     if globalService && authMode == meta.AkSk {
         if len(ctx.authParams) > 0 {
-            if targetValue, _ := getReservedItemValueByName(ctx.authParams, config.DomainId); targetValue != config.NullString {
-                cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+xDomainId+equalSign+targetValue)
+            if targetValue, _ := getReservedItemValueByName(ctx.authParams, config.DomainId); targetValue != util.NullString {
+                cliRequest.Headers = append(cliRequest.Headers, util.ParamPrefix+xDomainId+util.EqualSign+targetValue)
                 return nil
             }
         }
-        if ctx.profile.DomainId != config.NullString {
-            cliRequest.Headers = append(cliRequest.Headers, config.ParamPrefix+xDomainId+equalSign+ctx.profile.DomainId)
+        if ctx.profile.DomainId != util.NullString {
+            cliRequest.Headers = append(cliRequest.Headers, util.ParamPrefix+xDomainId+util.EqualSign+ctx.profile.DomainId)
             return nil
         }
         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR, config.Language))
@@ -579,7 +571,7 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
 // 获取接口region列表
 func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegionList, error) {
     split := strings.Split(operation, refSeparator)
-    apiVersion := config.NullString
+    apiVersion := util.NullString
     if len(split) == 2 {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
         // 将版本信息赋值给版本的全局变量
@@ -587,7 +579,7 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
     }
 
     suffix := getTemplateSuffix(meta.RegionListFile, apiVersion)
-    fileName := meta.GetServicePath(service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + ".json"
+    fileName := meta.GetServicePath(service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + meta.JsonSuffix
     fileCache := meta.NewFileCache(meta.RegionCacheType, fileName, &meta.ApiRegionList{}, false)
     fileErr := fileCache.Load()
     if fileErr == nil && !fileCache.IsExpired() {
@@ -705,7 +697,7 @@ func checkIsReservedParam(targetParam string) (cliReservedParam, nonCliReservedP
 
 // 校验当前参数是否是带{*}的参数且参数名匹配正确
 func checkIsParamObject(requireAlias, aliasParamKey string) (paramMach, containsParamObject bool) {
-    if strings.Contains(requireAlias, config.ParamObject) {
+    if strings.Contains(requireAlias, util.ParamObject) {
         return util.IsParameterMatchAlias(aliasParamKey, requireAlias), true
     }
     return aliasParamKey == requireAlias, false
@@ -714,7 +706,7 @@ func checkIsParamObject(requireAlias, aliasParamKey string) (paramMach, contains
 // 判断当前参数是否需要询问用户参数位置信息
 func checkNeedAskUser(requireAlias string, predict, containsParamObject bool) bool {
     if containsParamObject {
-        return requireAlias == config.ParamObject && predict
+        return requireAlias == util.ParamObject && predict
     }
     return predict
 }
@@ -776,11 +768,11 @@ func getReservedItemValueByName(inputs []string, target string) (targetValue, ta
 }
 
 // 参看当前参数是否包含在切片中或是否与切片中的参数加cli-前缀后重名,返回标准参数名（即无前缀参数名）
-func isContainReservedParam(key string, param []string) (string) {
+func isContainReservedParam(key string, param []string) string {
     for _, v := range param {
         if key == v || key == config.ReservedParamLib[v] {
             return v
         }
     }
-    return config.NullString
+    return util.NullString
 }

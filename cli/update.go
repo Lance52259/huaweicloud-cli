@@ -194,7 +194,7 @@ func sendUpdateRequest(url string, contentType string) ([]byte, error) {
 func getShaValue(url, contentType string) (string, error) {
     body, err := sendUpdateRequest(url, contentType)
     if err != nil {
-        return config.NullString, err
+        return util.NullString, err
     }
 
     return strings.Split(string(body), config.OneSpaceStr)[0], nil
@@ -204,7 +204,7 @@ func calShaValue(body []byte) (string, error) {
     h := sha256.New()
     _, err := h.Write(body)
     if err != nil {
-        return config.NullString, err
+        return util.NullString, err
     }
     calValue := hex.EncodeToString(h.Sum(nil))
 
@@ -224,7 +224,7 @@ func checkShaValue(body []byte, url string) error {
     }
 
     if calValue != shaValue {
-        util.CLIDebug("sha256 verification failed")
+        util.CLIDebug("Failed to verify file integrity.")
         return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR, config.Language))
     }
 
@@ -232,13 +232,13 @@ func checkShaValue(body []byte, url string) error {
 }
 
 // cli工具升级：校验sha256文件，替换为最新cli工具
-func upgrade(cmd string) (err error) {
+func upgrade() (err error) {
     systemType, fileType, contentType := getUpdateParam()
     var fileName string
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
-        fileName = "huaweicloud-cli-" + systemType + config.ParamOnePrefix + runtime.GOARCH + config.ParamOnePrefix + meta.EnvType + config.Separator + fileType
+        fileName = "huaweicloud-cli-" + systemType + config.ParamOnePrefix + runtime.GOARCH + config.ParamOnePrefix + meta.EnvType + util.Separator + fileType
     } else {
-        fileName = "huaweicloud-cli-" + systemType + config.ParamOnePrefix + runtime.GOARCH + config.Separator + fileType
+        fileName = "huaweicloud-cli-" + systemType + config.ParamOnePrefix + runtime.GOARCH + util.Separator + fileType
     }
     url := config.DepositoryUrl + "latest/" + fileName
     body, err := sendUpdateRequest(url, contentType)
@@ -261,7 +261,7 @@ func upgrade(cmd string) (err error) {
     } else if fileType == "tar.gz" {
         err = decompressTargzFile(fileName)
     } else {
-        util.CLIDebug("unsupport format")
+        util.CLIDebug("Unsupport format.")
         err = fmt.Errorf(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR, config.Language))
     }
 
@@ -273,11 +273,11 @@ func upgrade(cmd string) (err error) {
     if !util.IsWindows() && config.CheckCloudShell() && util.CliHome == homePath+"/bin" {
         renameErr := os.Rename(util.CliHome+refSeparator+"README.md", homePath+refSeparator+"README.md")
         if renameErr != nil {
-            util.CLIDebug("remove README failed")
+            util.CLIDebug("Failed to remove README file.")
         }
         renameErr = os.Rename(util.CliHome+refSeparator+"OpenSourceSoftwareNotice.doc", homePath+refSeparator+"OpenSourceSoftwareNotice.doc")
         if renameErr != nil {
-            util.CLIDebug("remove OpenSourceSoftwareNotice failed")
+            util.CLIDebug("Failed to remove OpenSourceSoftwareNotice file.")
         }
     }
 
@@ -332,13 +332,11 @@ func updateCli(singleCmd []string) {
         return
     }
 
-    err := upgrade(singleCmd[0])
+    err := upgrade()
     if err != nil {
-        _ = util.RecordCommand(singleCmd, config.Failed)
         util.Errorln(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR, config.Language), err.Error())
         return
     }
-    _ = util.RecordCommand(singleCmd, config.Success)
     util.Infoln(util.GetMessage(util.MSG_UPDATE_SUCCESS, config.Language))
 }
 
@@ -354,10 +352,10 @@ func isLatestVersion() (bool, string) {
     body, err := sendUpdateRequest(url, contentType)
     if nil != err {
         util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_UPDATE_REQUEST_FAILED_ERROR, config.Language)))
-        return false, config.NullString
+        return false, util.NullString
     }
-    version := strings.ReplaceAll(string(body), util.NewlineSeparator, config.NullString)
-    version = strings.ReplaceAll(version, "\r", config.NullString)
-    util.CLIDebug(fmt.Sprintf("currentVersion = %v   toUpdateVersion = %v", config.GetVersion(), version))
+    version := strings.ReplaceAll(string(body), util.NewlineSeparator, util.NullString)
+    version = strings.ReplaceAll(version, "\r", util.NullString)
+    util.CLIDebug(fmt.Sprintf("CurrentVersion = %v ,  ToUpdateVersion = %v", config.GetVersion(), version))
     return strings.EqualFold(config.GetVersion(), version), version
 }

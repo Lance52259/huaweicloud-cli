@@ -27,41 +27,6 @@ func TestMakeDirIfNotExist(t *testing.T) {
     _ = os.Remove(curDir)
 }
 
-func TestIsContainSensitiveWords(t *testing.T) {
-    result := isContainSensitiveWords("cli-access-key")
-    assert.True(t, result)
-    result = isContainSensitiveWords("access-keytest")
-    assert.True(t, result)
-    result = isContainSensitiveWords("testaccess-keytest")
-    assert.True(t, result)
-    result = isContainSensitiveWords("test")
-    assert.False(t, result)
-}
-
-func TestSensitiveWordsAnonymization(t *testing.T) {
-
-    inputStr := "--cli-access-key=TESTACCESSKEYIDNUM01"
-    resultStr := sensitiveWordsAnonymization(inputStr)
-    assert.Equal(t, "--cli-access-key=****", resultStr)
-
-    inputStr = "--name=tom"
-    resultStr = sensitiveWordsAnonymization(inputStr)
-    assert.Equal(t, "--name=tom", resultStr)
-
-}
-
-func TestRecordCommand(t *testing.T) {
-    logPath, err := GetLogPath()
-    if err == nil {
-        historyPath := logPath + HistoryLogFile
-        commandStr := []string{"hcloud", "history"}
-        err := RecordCommand(commandStr, "success")
-        assert.Nil(t, err)
-        _ = os.Remove(historyPath)
-    }
-
-}
-
 func TestIsDebug(t *testing.T) {
     DebugMode = true
     result := IsDebug()
@@ -73,7 +38,7 @@ func TestIsDebug(t *testing.T) {
 
 func TestCLIDebug(t *testing.T) {
     DebugMode = true
-    CLIDebug("print debug info")
+    CLIDebug("Print debug info.")
     DebugMode = false
     assert.True(t, true)
 }

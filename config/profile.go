@@ -23,7 +23,7 @@ type Profile struct {
     DomainId        string        `json:"domainId"`
     ReadTimeout     int           `json:"readTimeout"`
     ConnectTimeout  int           `json:"connectTimeout"`
-    config          *Configuration /* all profile set */
+    config          *Configuration // all profile set
 }
 
 // 创建profile对象
@@ -55,14 +55,14 @@ func (p *Profile) SetEncryptToken(token string) {
 }
 
 func (p *Profile) setExpiredTime(expiredTime string) {
-    if expiredTime != NullString {
+    if expiredTime != util.NullString {
         p.ExpiresAt = expiredTime
     }
 }
 
 // 设置profile的readTimeout值
 func (p *Profile) setReadTimeout(readTimeout string) error {
-    if readTimeout == NullString {
+    if readTimeout == util.NullString {
         if p.ReadTimeout == 0 {
             p.ReadTimeout = DefaultReadTimeout
         }
@@ -78,7 +78,7 @@ func (p *Profile) setReadTimeout(readTimeout string) error {
 
 // 设置profile的connectTimeout值
 func (p *Profile) setConnectTimeout(connectTimeout string) error {
-    if connectTimeout == NullString {
+    if connectTimeout == util.NullString {
         if p.ConnectTimeout == 0 {
             p.ConnectTimeout = DefaultConnectTimeout
         }
@@ -94,7 +94,7 @@ func (p *Profile) setConnectTimeout(connectTimeout string) error {
 
 // 设置profile的project-id
 func (p *Profile) SetProjectId(projectId string) error {
-    if projectId != NullString {
+    if projectId != util.NullString {
         if regExp, err := regexp.MatchString(projectIdRegexp, projectId); err != nil || !regExp {
             return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, SystemProjectId, projectId, SupportUrl))
         }
@@ -111,14 +111,14 @@ func (p Profile) GetProjectId() string {
 
 // 设置profile的名称
 func (p *Profile) setProfileName(profileName string) {
-    if profileName != NullString {
+    if profileName != util.NullString {
         p.ProfileName = profileName
     }
 }
 
 // 设置profile的模式
 func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
-    if string(authMode) != NullString {
+    if string(authMode) != util.NullString {
         if authMode != meta.AkSk && authMode != meta.XAuthToken {
             return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, Mode, string(authMode)))
         }
@@ -129,7 +129,7 @@ func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
 
 // 设置profile的domain-id
 func (p *Profile) SetDomainId(domainId string) error {
-    if domainId != NullString {
+    if domainId != util.NullString {
 
         if regExp, err := regexp.MatchString(domainIdRegexp, domainId); err != nil || !regExp {
             return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, DomainId, domainId, SupportUrl))
@@ -141,7 +141,7 @@ func (p *Profile) SetDomainId(domainId string) error {
 
 // 设置profile的security-token
 func (p *Profile) setEncryptSecurityToken(stsToken string) {
-    if stsToken != NullString {
+    if stsToken != util.NullString {
         cryptData, _ := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.Crypter)
         p.SecurityToken = util.Base64Encode(cryptData)
     }
@@ -161,12 +161,6 @@ func (p Profile) GetEncryptAccessKeyId() string {
 
 // 设置profile的AKSK,校验并加密AK和SK
 func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
-    if regExp, err := regexp.MatchString(AccessKeyRegexp, AccessKeyId); err != nil || !regExp {
-        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, AccessKey, AccessKeyId, SupportUrl))
-    }
-    if regExp, err := regexp.MatchString(secretKeyRegexp, SecretAccessKey); err != nil || !regExp {
-        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, SecretKey, SecretAccessKey, SupportUrl))
-    }
     cryptAk, _ := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.config.Crypter)
     p.AccessKeyId = util.Base64Encode(cryptAk)
     cryptSk, _ := util.AesEncrypt([]byte(SecretAccessKey), util.GCM, p.config.Crypter)
@@ -203,7 +197,7 @@ func (p Profile) IsValid() error {
     switch p.AuthMode {
     case meta.AkSk:
         if !p.IsAKSKValid() {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, AccessKey+Comma+SecretKey))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, AccessKey+util.Comma+SecretKey))
         }
     case meta.XAuthToken:
         if len(p.XAuthToken) == 0 {
@@ -211,7 +205,7 @@ func (p Profile) IsValid() error {
         }
     case meta.SecurityToken:
         if !p.IsAKSKValid() {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, AccessKey+Comma+SecretKey))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, AccessKey+util.Comma+SecretKey))
         }
 
         if len(p.SecurityToken) == 0 {

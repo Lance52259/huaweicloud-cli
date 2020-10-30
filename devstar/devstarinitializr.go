@@ -75,11 +75,11 @@ func getParam(keywords string) string {
 			fmt.Println("The format is incorrect, please re-enter (only uppercase letters, lowercase letters, numbers, underscores and spaces)")
 			keywords = getInputByScanner()
 			if !templateNameReg.MatchString(keywords){
-				return "";
+				return ""
 			}
 		}
 	}
-	return keywords;
+	return keywords
 }
 
 
@@ -127,7 +127,7 @@ func generate(keywords string) {
 	param := new (JobParam)
 	// 先声明map
 	properties := make(map[string]string)
-	t := detialTemplate(template.Id)
+	t := detailTemplate(template.Id)
 	if len(t.Properties) != 0{
 		fmt.Println("Please input values for below parameters:")
 		fmt.Println()
@@ -143,7 +143,7 @@ func generate(keywords string) {
 		}
 		fmt.Print(":")
 		value := getInputByScanner()
-		if(value != ""){
+		if value != "" {
 			properties[s.Key] = value
 		}
 	}
@@ -160,11 +160,11 @@ func generate(keywords string) {
 	for {
 		status = getJobStatus(jobId)
 		if status == "success" || status == "error" {
-			break;
+			break
 		}
 		if i > 60 {
 			fmt.Println("Timeout, task ID ："+ jobId)
-			break;
+			break
 		}
 		fmt.Print(".")
 		time.Sleep(time.Duration(1)*time.Second)
@@ -182,7 +182,7 @@ func generate(keywords string) {
 }
 
 func showDetial(id string)  {
-	t := detialTemplate(id)
+	t := detailTemplate(id)
 	fmt.Println()
 	fmt.Println("parameters:")
 	fmt.Println()

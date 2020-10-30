@@ -19,8 +19,8 @@ const (
 )
 
 func isContainProject(command []string) ([]string, string) {
-    userProjectIdValue := config.NullString
-    systemProjectIdValue := config.NullString
+    userProjectIdValue := util.NullString
+    systemProjectIdValue := util.NullString
     for index := 0; index < len(command); index++ {
         projectIdKey, projectIdValue := getParamDetail(command[index])
         if projectIdKey == config.SystemProjectIdWithCli {
@@ -34,15 +34,15 @@ func isContainProject(command []string) ([]string, string) {
         }
     }
     // 如果 --project-id不存在  但存在 --project_id参数
-    if systemProjectIdValue == config.NullString && userProjectIdValue != config.NullString {
-        command = append(command, config.ParamPrefix+config.SystemProjectId+equalSign+userProjectIdValue)
+    if systemProjectIdValue == util.NullString && userProjectIdValue != util.NullString {
+        command = append(command, util.ParamPrefix+config.SystemProjectId+util.EqualSign+userProjectIdValue)
         return command, userProjectIdValue
     }
     return command, systemProjectIdValue
 }
 
 func getParamByFormat(key string, value string) string {
-    return config.ParamPrefix + key + equalSign + value
+    return util.ParamPrefix + key + util.EqualSign + value
 }
 
 func buildUserAuthMap(paramMap map[string]string) {
@@ -62,14 +62,14 @@ func buildExchangeTokenMap(paramMap map[string]string) {
 }
 
 func isDomainToken(isProject, key string, paramMap map[string]string) bool {
-    return isProject == config.NullString && key == config.Domain && !config.IsKeyEmpty(paramMap, scopeDomain)
+    return isProject == util.NullString && key == config.Domain && !config.IsKeyEmpty(paramMap, scopeDomain)
 }
 
 func replaceParam(inputSlice []string, paramSlice []string) []string {
     paramMap := make(map[string]string)
 
     buildUserAuthMap(paramMap)
-    projectIdTemp := config.NullString
+    projectIdTemp := util.NullString
     userAuthParam := UserAuthentication
 
     if !config.IsGlobalService {
@@ -80,7 +80,7 @@ func replaceParam(inputSlice []string, paramSlice []string) []string {
 
     for index := 0; index < len(inputSlice); index++ {
         key, value := getParamDetail(inputSlice[index])
-        if standardParamKey := isContainReservedParam(key, userAuthParam); standardParamKey != config.NullString {
+        if standardParamKey := isContainReservedParam(key, userAuthParam); standardParamKey != util.NullString {
             // 有cli-xx时取cli-xx的值，没有的话取xx的值
             paramSlice = append(paramSlice, getParamByFormat(paramMap[standardParamKey], value))
             if isDomainToken(projectIdTemp, standardParamKey, paramMap) {
@@ -95,7 +95,7 @@ func replaceParam(inputSlice []string, paramSlice []string) []string {
 func replaceExchangeTokenParam(globalService, hasProjectParam bool, profile config.Profile) ([]string, error) {
     var paramSlice []string
     if len(profile.Region) > 0 {
-        paramSlice = append(paramSlice, paramRegion+equalSign+profile.Region)
+        paramSlice = append(paramSlice, paramRegion+util.EqualSign+profile.Region)
     }
     paramSlice = append(paramSlice, paramAuthIdentityMethods)
     // 添加token信息
@@ -125,7 +125,7 @@ func replaceExchangeTokenParam(globalService, hasProjectParam bool, profile conf
 func getUserAuthParam(input []string, ctx *Context) error {
     var paramSlice []string
     var err error
-    str := config.ParamPrefix + "auth.identity.methods" + equalSign + config.Password
+    str := util.ParamPrefix + "auth.identity.methods" + util.EqualSign + config.Password
     paramSlice = append(paramSlice, str)
     ctx.bodyParams = replaceParam(input, paramSlice)
 
@@ -143,7 +143,7 @@ func getUserAuthParam(input []string, ctx *Context) error {
     command.service = iamServer
     flag, isMultiple, operation := isOperationValid(iamServer, getTokenByPassword)
     if !flag {
-        return fmt.Errorf("iam operation KeystoneCreateUserTokenByPassword is not found")
+        return fmt.Errorf("Required operation is not found.")
     }
     command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
     if err != nil {
@@ -177,7 +177,7 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
     command.service = iamServer
     flag, isMultiple, operation := isOperationValid(iamServer, exchangeToken)
     if !flag {
-        return fmt.Errorf("iam operation KeystoneCreateScopedToken is not found")
+        return fmt.Errorf("Required operation is not found.")
     }
     command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
     if err != nil {
@@ -193,7 +193,7 @@ func getToken(response *http.Response) (string, error) {
         return response.Header[xSubjectToken][0], nil
     }
 
-    return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
+    return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
 }
 
 func processUserAuth(ctx *Context) (string, error) {
@@ -202,27 +202,27 @@ func processUserAuth(ctx *Context) (string, error) {
 
     err := ctx.buildPath(&cliRequest)
     if err != nil {
-        return config.NullString, err
+        return util.NullString, err
     }
 
     bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
     if err != nil {
-        return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
+        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
     }
     body, err := formatRequestData(bodyStr)
     if err != nil {
-        return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
+        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
     }
 
-    url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, config.NullString)
+    url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, util.NullString)
     request, err := http.NewRequest(postMethod, url, body)
     if err != nil {
-        return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
+        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
     }
-    util.CLIDebug("processUserAuth by url:" + url)
+    util.CLIDebug("Request url: " + url)
     response, err := sendRequest(request)
     if err != nil {
-        return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
+        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
     }
     return getToken(response)
 }
@@ -256,7 +256,7 @@ func getAuthBody(params []string) map[string]interface{} {
     outParamMap := make(map[string]interface{})
     for index := 0; index < len(params); index++ {
         paramKey, paramValue := getParamDetail(params[index])
-        strArr := strings.Split(paramKey, config.Separator)
+        strArr := strings.Split(paramKey, util.Separator)
         getBodyMap(strArr, paramValue, outParamMap)
     }
 
@@ -281,12 +281,12 @@ func getIamToken(singleCmd []string, regionId string) (string, error) {
     var ctx = &Context{region: regionId}
     err := getUserAuthParam(singleCmd, ctx)
     if err != nil {
-        return config.NullString, err
+        return util.NullString, err
     }
 
     token, err := processUserAuth(ctx)
     if err != nil {
-        return config.NullString, err
+        return util.NullString, err
     }
 
     return token, nil
@@ -325,6 +325,6 @@ func exchangeCurrentToken(profile config.Profile, cliContext *Context) (config.P
     }
     profile.SetEncryptToken(token)
     config.SetCurrentProfile(profile)
-    util.CLIDebug("cli.Exchange Current Token successful!")
+    util.CLIDebug("Exchange successful.")
     return profile, nil
 }

@@ -121,7 +121,7 @@ func getSystemParam(args []string, currentArgs string, serviceName string) []str
             }
         }
     }
-    if serviceName == configureOperate && (strings.HasPrefix(currentArgs, config.ParamOnePrefix) || (len(args) == 3 && currentArgs == config.NullString)) {
+    if serviceName == configureOperate && (strings.HasPrefix(currentArgs, config.ParamOnePrefix) || (len(args) == 3 && currentArgs == util.NullString)) {
         systemParamSlice = getConfigureParam(args)
     }
 
@@ -139,7 +139,7 @@ func getServiceParameter(args []string, currentArgs string, serviceName string, 
         for apiName, versionList := range operations.ApiList {
             if len(versionList) > 1 && operations.IsMultiple {
                 for _, version := range versionList {
-                    if version != config.NullString {
+                    if version != util.NullString {
                         ServiceParamSlice = append(ServiceParamSlice, apiName+refSeparator+version)
                         continue
                     }
@@ -150,7 +150,7 @@ func getServiceParameter(args []string, currentArgs string, serviceName string, 
             ServiceParamSlice = append(ServiceParamSlice, apiName)
         }
     }
-    if strings.HasPrefix(currentArgs, config.ParamOnePrefix) || (len(args) == 3 && currentArgs == config.NullString) {
+    if strings.HasPrefix(currentArgs, config.ParamOnePrefix) || (len(args) == 3 && currentArgs == util.NullString) {
         serviceParam, err := getServiceParam(args, Parameter)
         if err != nil {
             return nil
@@ -219,7 +219,7 @@ func getServiceParam(args []string, Parameter []string) ([]string, error) {
         if util.IsContainParam(param.ParamName, printHiddenParams) {
             continue
         }
-        paramSlice = append(paramSlice, config.ParamPrefix+param.Alias)
+        paramSlice = append(paramSlice, util.ParamPrefix+param.Alias)
     }
     return paramSlice, nil
 }
@@ -236,7 +236,7 @@ func ParseAutoCompletionForBash() *Complete {
 
 // 解析命令行输入信息并对参数做预处理
 func ParseCompletion(line, point string) *Complete {
-    if line == config.NullString {
+    if line == util.NullString {
         return nil
     }
 
@@ -265,7 +265,7 @@ func ParseCompletion(line, point string) *Complete {
         }
     }
 
-    current := config.NullString
+    current := util.NullString
     if strings.HasSuffix(line, config.OneSpaceStr) {
         if allArgsLen == 1 {
             args = []string{}
@@ -276,7 +276,7 @@ func ParseCompletion(line, point string) *Complete {
         if allArgsLen > 1 {
             current = allArgsCurrent
             if len(args) == 1 {
-                args = []string{config.NullString}
+                args = []string{util.NullString}
             } else {
                 args = args[1:]
             }
@@ -301,14 +301,14 @@ func ParseCompletion(line, point string) *Complete {
 // 去除服务、接口、以及region中的"及'
 func removeQuote(args, paramArgs []string) ([]string, []string) {
     for i, arg := range args {
-        arg = strings.Replace(arg, quoteSeparator, config.NullString, -1)
-        args[i] = strings.Replace(arg, oneQuoteSeparator, config.NullString, -1)
+        arg = strings.Replace(arg, quoteSeparator, util.NullString, -1)
+        args[i] = strings.Replace(arg, oneQuoteSeparator, util.NullString, -1)
     }
 
     for j, paramArg := range paramArgs {
         if strings.HasPrefix(paramArg, paramRegion) {
-            paramArg = strings.Replace(paramArg, quoteSeparator, config.NullString, -1)
-            paramArgs[j] = strings.Replace(paramArg, oneQuoteSeparator, config.NullString, -1)
+            paramArg = strings.Replace(paramArg, quoteSeparator, util.NullString, -1)
+            paramArgs[j] = strings.Replace(paramArg, oneQuoteSeparator, util.NullString, -1)
             break
         }
     }
@@ -339,13 +339,11 @@ func openAutoComplete() {
     s := hCloud
     bin, err := getCliPath()
     if err != nil {
-        _ = util.RecordCommand(os.Args, config.Failed)
         util.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
         return
     }
     installers := getCompleteBash()
     if len(installers) <= 0 {
-        _ = util.RecordCommand(os.Args, config.Failed)
         util.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR, config.Language))
         return
     }
@@ -356,7 +354,6 @@ func openAutoComplete() {
             return
         }
     }
-    _ = util.RecordCommand(os.Args, config.Success)
     util.Infoln(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS, config.Language))
 }
 
@@ -365,13 +362,11 @@ func closeAutoComplete() {
     s := hCloud
     bin, err := getCliPath()
     if err != nil {
-        _ = util.RecordCommand(os.Args, config.Failed)
         util.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
         return
     }
     installers := getCompleteBash()
     if len(installers) <= 0 {
-        _ = util.RecordCommand(os.Args, config.Failed)
         util.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
         return
     }
@@ -382,7 +377,6 @@ func closeAutoComplete() {
             return
         }
     }
-    _ = util.RecordCommand(os.Args, config.Success)
     util.Infoln(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS, config.Language))
 }
 
@@ -429,7 +423,7 @@ func (bashInstaller) cmd(command, bin string) string {
 func getCliPath() (string, error) {
     bin, err := os.Executable()
     if err != nil {
-        return config.NullString, err
+        return util.NullString, err
     }
     return filepath.Abs(bin)
 }
@@ -437,7 +431,7 @@ func getCliPath() (string, error) {
 // 获取bash目录下的.bashrc/.bash_profile/.bash_login/.profile文件
 func getCompleteBash() (i []completionInstaller) {
     for _, rc := range [...]string{".bashrc", ".bash_profile", ".bash_login", ".profile"} {
-        if file := checkFilePath(rc); file != config.NullString {
+        if file := checkFilePath(rc); file != util.NullString {
             i = append(i, bashInstaller{file})
             break
         }
@@ -449,7 +443,7 @@ func getCompleteBash() (i []completionInstaller) {
 func checkFilePath(name string) string {
     path := filepath.Join(util.GetHomePath(), name)
     if _, err := os.Stat(path); err != nil {
-        return config.NullString
+        return util.NullString
     }
     return path
 }
@@ -462,7 +456,7 @@ func lineInFile(name string, lookFor string) bool {
     }
     defer file.Close()
     r := bufio.NewReader(file)
-    prefix := []byte{}
+    var prefix []byte
     for {
         line, isPrefix, err := r.ReadLine()
         if err == io.EOF || err != nil {
@@ -493,7 +487,7 @@ func appendContentToFile(name string, content string) error {
 
 // 将 complete -C </path/to/completion/command> <command> 从文件里删除
 func removeContentFromFile(name string, content string) error {
-    backup := name + ".bck"
+    backup := name + meta.BckSuffix
     // 将文件内容复制到.bck 的备份文件中
     err := copyFile(name, backup)
     if err != nil {
@@ -507,6 +501,9 @@ func removeContentFromFile(name string, content string) error {
     // 将临时文件的内容复制回初始源文件中
     err = copyFile(temp, name)
     if err != nil {
+        if renameErr := os.Rename(backup, name); renameErr != nil {
+            err = renameErr
+        }
         return err
     }
     // 删除备份文件
@@ -538,25 +535,25 @@ func removeContentToTempFile(name, content string) (string, error) {
     backup := name + "_temp.bck"
     rf, err := os.Open(name)
     if err != nil {
-        return config.NullString, err
+        return util.NullString, err
     }
     defer rf.Close()
     // 创建一个新的,使用"_temp.bck"为后缀的临时文件
     wf, err := os.Create(backup)
     if err != nil {
-        return config.NullString, err
+        return util.NullString, err
     }
     defer wf.Close()
 
     r := bufio.NewReader(rf)
-    prefix := []byte{}
+    var prefix []byte
     for {
         line, isPrefix, err := r.ReadLine()
         if err == io.EOF {
             break
         }
         if err != nil {
-            return config.NullString, err
+            return util.NullString, err
         }
         if isPrefix {
             prefix = append(prefix, line...)
@@ -564,12 +561,12 @@ func removeContentToTempFile(name, content string) (string, error) {
         }
         line = append(prefix, line...)
         str := string(line)
-        if str == content || str == config.NullString {
+        if str == content || str == util.NullString {
             continue
         }
         _, err = wf.WriteString(str + util.NewlineSeparator)
         if err != nil {
-            return config.NullString, fmt.Errorf(util.GetMessage(util.MSG_WRITE_CONTENT_TO_FILE_ERROR, config.Language))
+            return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_WRITE_CONTENT_TO_FILE_ERROR, config.Language))
         }
         prefix = prefix[:0]
     }

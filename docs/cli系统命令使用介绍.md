@@ -3,7 +3,7 @@
 ## 简介
 华为云命令行工具提供丰富的产品和API集成能力，支持已上线华为云产品和API，与API一致的命令名和参数格式，支持自动升级保持与云服务开放API同步。
 
-华为云命令行工具提供了以下系统级命令: [使用华为云命令行](#使用华为云命令行)、[配置管理](#配置管理)、[工具版本查询](#工具版本查询)、[自动更新](#自动更新)、[缓存清理](#缓存清理)、[历史命令查询](#历史命令查询)、[帮助命令](#帮助命令)，另附[华为云命令行支持的选项](#华为云命令行支持的选项)，[无配置使用方式](#无配置使用方式)。下面将分别介绍。
+华为云命令行工具提供了以下系统级命令: [使用华为云命令行](#使用华为云命令行)、[配置管理](#配置管理)、[工具版本查询](#工具版本查询)、[自动更新](#自动更新)、[缓存清理](#缓存清理)、[帮助命令](#帮助命令)，另附[华为云命令行支持的选项](#华为云命令行支持的选项)，[无配置使用方式](#无配置使用)。下面将分别介绍。
 
 ## 使用华为云命令行
 
@@ -262,12 +262,13 @@ table 格式需要指定 --output-rows 参数：
  table 格式 需要指定 --output-rows和--output-cols参数：  
   
       示例2.4.2：
-      $ hcloud configure list --output-rows=profiles[0] --output-cols=name,mode,projectId
-        +---+----+----+--------------------------+
-        |NO.|Name|Mode|        ProjectId         |
-        +---+----+----+--------------------------+
-        | 1 | ul |AKSK| 06057682********4588f135 |
-        +---+----+----+--------------------------+
+      $ hcloud configure show --profile=aoding --output-cols=name,mode,projectId
+        +---+------+----+--------------------------------+
+        |NO.| Name |Mode|           ProjectId            |
+        +---+------+----+--------------------------------+
+        | 1 |aoding|AKSK|     06057682********4588f135   |
+        +---+------+----+--------------------------------+
+
 
 ### <span id = "配置项删除">配置项删除</span>
 
@@ -302,21 +303,6 @@ table 格式需要指定 --output-rows 参数：
     $ hcloud meta --clear
     缓存清理成功
 
-
-## <span id = "历史命令查询">历史命令查询</span>
-
-华为云命令行提供了历史命令记录查询功能，便于用户回溯历史命令执行情况，用户可运行hcloud history查询历史命令： 
-
-    示例6.1：
-    $ hcloud  history
-    2020-01-02 14:28:15.720    hcloud ecs ListServersDetails --page=1 --profile=aoding  success
-    2020-01-02 14:47:37.019    hcloud ecs ListServersDetails --page=1 --profile=aoding  success
-    2020-01-02 15:18:30.812    hcloud ecs ListServersDetails --page=1 --profile=aoding  success
-    2020-01-02 15:30:55.770    hcloud ecs ListServersDetails --page=1 --profile=aoding  failed
-    2020-01-02 15:36:58.783    hcloud ecs ListServersDetails --page=1 --profile=aoding  success
-
- 华为云命令行工具会记录已经执行的服务命令信息，包括时间、具体命令、执行结果等三个基本信息。
- 
 
  ## <span id = "帮助命令">帮助命令</span>
  
@@ -563,7 +549,7 @@ json文本的参数输入格式如下，根据参数在请求中的位置形成j
     }
         
  
-## <span id = "无配置使用">无配置使用</span>
+## <span id = "无配置使用">无配置使用方式</span>
 华为云命令行除了可以使用配置文件进行openAPI的远程调用之外，同时也提供了无配置的操作方式，用户可以通过AK/SK或者用户名密码的方式直接进行openAPI的远程调用：
 
 * AK/SK方式

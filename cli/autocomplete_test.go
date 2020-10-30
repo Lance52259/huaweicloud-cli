@@ -180,10 +180,10 @@ func TestGetSystemParam(t *testing.T) {
     args1 := []string{
         configureOperate,
         config.SetOperation,
-        config.NullString,
+        util.NullString,
     }
     serviceName := args1[0]
-    currentArgs := config.NullString
+    currentArgs := util.NullString
     expectResult := configureSetParam
     param1 := getSystemParam(args1, currentArgs, serviceName)
     assert.Equal(t, expectResult, param1)
@@ -199,20 +199,20 @@ func TestGetSystemParam(t *testing.T) {
 
     args3 := []string{
         metaOperate,
-        config.NullString,
+        util.NullString,
     }
     serviceName = args3[0]
-    currentArgs = config.NullString
+    currentArgs = util.NullString
     expectResult = meta.MetaOption
     param3 := getSystemParam(args3, currentArgs, serviceName)
     assert.Equal(t, expectResult, param3)
 
     args4 := []string{
         autoCompleteOperate,
-        config.NullString,
+        util.NullString,
     }
     serviceName = args4[0]
-    currentArgs = config.NullString
+    currentArgs = util.NullString
     expectResult = autoCompleteParam
     param4 := getSystemParam(args4, currentArgs, serviceName)
     assert.Equal(t, expectResult, param4)

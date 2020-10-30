@@ -26,8 +26,8 @@ func TestCreateReportInfo(t *testing.T) {
 func TestConstructReportInfo(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    configure := config.CreateConfiguration(config.NullString)
-
+    configure, err := config.CreateConfiguration(util.NullString)
+    assert.Nil(t, err)
     profile := config.Profile{
         ProfileName: "test",
         AuthMode:    meta.AkSk,
@@ -38,7 +38,7 @@ func TestConstructReportInfo(t *testing.T) {
     config.CurrentProfile = profile
 
     serviceCmd := []string{hCloud, "HWCloudCliTest", "CreateDCSInstance/v1", paramHelp, "--cli-region=br-iaas-odin1"}
-    reportInfo := ConstructReportInfo("CreateDCSInstance/v1", config.NullString, serviceCmd)
+    reportInfo := ConstructReportInfo("CreateDCSInstance/v1", util.NullString, serviceCmd)
 
     expectReportInfo := ReportInfo{
         ActionType:   view,
@@ -54,14 +54,14 @@ func TestConstructReportInfo(t *testing.T) {
     assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
 
     serviceCmd = []string{hCloud, "HWCloudCliTest", "NovaListVersions", "--cli-region=br-iaas-odin1"}
-    reportInfo = ConstructReportInfo("NovaListVersions", config.NullString, serviceCmd)
+    reportInfo = ConstructReportInfo("NovaListVersions", util.NullString, serviceCmd)
 
     expectReportInfo = ReportInfo{
         ActionType:   debug,
         ProductShort: "HWCloudCliTest",
         ApiName:      "NovaListVersions",
         RegionId:     "br-iaas-odin1",
-        InfoVersion:  config.NullString,
+        InfoVersion:  util.NullString,
     }
     assert.Equal(t, expectReportInfo.ProductShort, reportInfo.ProductShort)
     assert.Equal(t, expectReportInfo.ApiName, reportInfo.ApiName)
@@ -80,8 +80,8 @@ func TestIsNoParam(t *testing.T) {
 }
 
 func TestGetUserIdAndDomainIdByAk(t *testing.T) {
-    configure := config.CreateConfiguration(config.NullString)
-
+    configure, err := config.CreateConfiguration(util.NullString)
+    assert.Nil(t, err)
     profile := config.Profile{
         ProfileName: "test",
         AuthMode:    meta.AkSk,
@@ -93,13 +93,13 @@ func TestGetUserIdAndDomainIdByAk(t *testing.T) {
 
     userId, domainId := GetUserIdAndDomainIdByAk()
 
-    assert.Equal(t, config.NullString, userId)
-    assert.Equal(t, config.NullString, domainId)
+    assert.Equal(t, util.NullString, userId)
+    assert.Equal(t, util.NullString, domainId)
 }
 
 func TestGetUserIdAndDomainIdByToken(t *testing.T) {
-    configure := config.CreateConfiguration(config.NullString)
-
+    configure, err := config.CreateConfiguration(util.NullString)
+    assert.Nil(t, err)
     profile := config.Profile{
         ProfileName: "test",
         AuthMode:    meta.XAuthToken,
@@ -109,10 +109,10 @@ func TestGetUserIdAndDomainIdByToken(t *testing.T) {
 
     config.CurrentProfile = profile
 
-    userId, domainId := GetUserIdAndDomainIdByToken(config.NullString)
+    userId, domainId := GetUserIdAndDomainIdByToken(util.NullString)
 
-    assert.Equal(t, config.NullString, userId)
-    assert.Equal(t, config.NullString, domainId)
+    assert.Equal(t, util.NullString, userId)
+    assert.Equal(t, util.NullString, domainId)
 }
 
 func TestGetResponseJsonBody(t *testing.T) {
@@ -193,7 +193,7 @@ func TestSendHelpReportInfo(t *testing.T) {
                 "--help",
             }
             config.CurrentProfile = config.Profile{}
-            SendHelpReportInfo(config.NullString, params)
+            SendHelpReportInfo(util.NullString, params)
 
             assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
 
@@ -202,7 +202,7 @@ func TestSendHelpReportInfo(t *testing.T) {
                 "--help",
             }
             config.CurrentProfile = config.Profile{}
-            SendHelpReportInfo(config.NullString, params)
+            SendHelpReportInfo(util.NullString, params)
 
             assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
 

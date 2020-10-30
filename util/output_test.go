@@ -26,7 +26,7 @@ func TestAlignCell(t *testing.T) {
 }
 
 func TestDuplicate(t *testing.T) {
-    var r rune = 'a'
+    var r = 'a'
     result := duplicate(r, 6)
     assert.Equal(t, "aaaaaa", result)
 }

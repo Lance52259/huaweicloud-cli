@@ -13,6 +13,7 @@ import (
 
 func initCli() error {
     meta.SetDefaultPath()
+    util.RemovePath(meta.GetRootPath() + "history.log")
     meta.SetMetaExpireTime()
     cli.SetInnerRequestFlag()
     util.SetCLIWorkMode(os.Args)
