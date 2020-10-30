@@ -356,15 +356,6 @@ func CopyFile(dstName, srcName string) (written int64, err error) {
     return io.Copy(dst, src)
 }
 
-// 对私密信息进行脱敏处理
-func Desensitized(s string) string {
-    if len(s) > 4 {
-        return s[0:len(s)/2-2] + "****" + s[len(s)/2+2:]
-    } else {
-        return strings.Repeat("*", len(s))
-    }
-}
-
 // 删除文件/文件夹
 func RemovePath(paths ...string) {
     for _, path := range paths {
@@ -385,4 +376,14 @@ func RenamePath(oldPath, newPath string) {
             CLIDebug("Failed to rename file.")
         }
     }
+}
+
+// 对私密信息进行脱敏处理
+func Anonymize(str string) string {
+    if len(str) > 6 {
+        return str[0:3] + AnonymousString + str[len(str)-3:]
+    } else if len(str) > 2 {
+        return str[0:1] + strings.Repeat("*", len(str)-2) + str[len(str)-1:]
+    }
+    return str
 }

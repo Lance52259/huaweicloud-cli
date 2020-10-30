@@ -339,13 +339,11 @@ func openAutoComplete() {
     s := hCloud
     bin, err := getCliPath()
     if err != nil {
-        _ = util.RecordCommand(os.Args, config.Failed)
         util.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
         return
     }
     installers := getCompleteBash()
     if len(installers) <= 0 {
-        _ = util.RecordCommand(os.Args, config.Failed)
         util.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR, config.Language))
         return
     }
@@ -356,7 +354,6 @@ func openAutoComplete() {
             return
         }
     }
-    _ = util.RecordCommand(os.Args, config.Success)
     util.Infoln(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS, config.Language))
 }
 
@@ -365,13 +362,11 @@ func closeAutoComplete() {
     s := hCloud
     bin, err := getCliPath()
     if err != nil {
-        _ = util.RecordCommand(os.Args, config.Failed)
         util.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
         return
     }
     installers := getCompleteBash()
     if len(installers) <= 0 {
-        _ = util.RecordCommand(os.Args, config.Failed)
         util.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
         return
     }
@@ -382,7 +377,6 @@ func closeAutoComplete() {
             return
         }
     }
-    _ = util.RecordCommand(os.Args, config.Success)
     util.Infoln(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS, config.Language))
 }
 

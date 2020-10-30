@@ -929,7 +929,7 @@ func TestCheckNotBodyParam(t *testing.T) {
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
         ParamType: "string",
-        Pattern:   config.AccessKeyRegexp,
+        Pattern:   "^[A-Z0-9]{20}$",
     }
     ok = checkNotBodyParam("123", innerParam)
     assert.False(t, ok)
