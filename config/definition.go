@@ -61,6 +61,7 @@ const (
     ShowOperation          = "show"
     DeleteOperation        = "delete"
     SetOperation           = "set"
+    TestOperation          = "test"
     Operation              = "Operation"
     Description            = "Description"
     Params                 = "Params"
@@ -94,8 +95,6 @@ const (
     CliRegionMark          = -2
     cloudShellKey          = "STACK"
     cloudShellValue        = "cloudshell"
-    Success                = "success"
-    Failed                 = "failed"
     No                     = "n"
     Yes                    = "y"
     ATip                   = "a"
@@ -130,7 +129,7 @@ var (
     IsGlobalService          = false
     IsMutual                 = false // 是否是无交互模式
     ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, SystemProjectId, ProfileField, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout}
-    ConfigureCmd             = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation}
+    ConfigureCmd             = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation}
     configureInitParam       = []string{AccessKey, SecretKey, SystemProjectId, Region, DomainId}
     configureSetParam        = []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Mode, SecurityToken, XAuthToken, lang, DomainId, ReadTimeout, ConnectTimeout}
     configureShowParam       = []string{ProfileField, OutputRows, OutputCols, OutputNum}
@@ -169,6 +168,7 @@ var (
         ShowOperation:   Show,
         ListOperation:   List,
         DeleteOperation: Delete,
+        TestOperation:   TestConfigureFormat,
     }
 
     ConfigureOperationHelpMap = map[string]func(){
@@ -177,6 +177,7 @@ var (
         ShowOperation:   configureShowHelp,
         ListOperation:   configureListHelp,
         DeleteOperation: configureDeleteHelp,
+        TestOperation:   configureTestHelp,
     }
 
     AutoCompleteOperationHelpMap = map[string]func(){
@@ -190,6 +191,7 @@ var (
         ShowOperation:   configureShowParam,
         DeleteOperation: configureDeleteParam,
         ListOperation:   ConfigureListParam,
+        TestOperation:   make([]string, 0),
     }
 
     AKSKConfigureParamMessage = map[string]string{

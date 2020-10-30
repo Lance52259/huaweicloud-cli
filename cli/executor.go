@@ -334,7 +334,7 @@ func GetFileDirAndName(paramValue string) (string, string, error) {
 
 func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
     paramKey, paramValue := getParamDetail(cliContext.pathParams[0])
-    realPath, err := util.CheckUpdateFileSize(paramValue, paramKey)
+    realPath, err := util.CheckUpdateFileSize(paramValue, paramKey, util.MaxUpdateFileSize)
     if err != nil {
         return err
     }
@@ -347,8 +347,10 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
     cliRequest.ContentType = config.ContentType[strings.ToLower(suffix)]
     jsonBytes, err := ioutil.ReadFile(realPath)
     if err != nil {
-        util.Errorln(util.GetMessage(util.MSG_READ_OBJECT_FILE_ERROR, config.Language))
-        return err
+        if os.IsPermission(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_READ_HAS_NO_PERMISSION_ERROR, config.Language, paramKey))
+        }
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, paramKey))
     }
     cliRequest.Body = jsonBytes
     return nil
@@ -1071,12 +1073,15 @@ func (ctx *Context) getInputJsonFile() error {
     if !strings.HasSuffix(inputFilePath, meta.JsonSuffix) {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, config.Language, inputFileKey, meta.JsonSuffix))
     }
-    realPath, err := util.CheckUpdateFileSize(inputFilePath, inputFileKey)
+    realPath, err := util.CheckUpdateFileSize(inputFilePath, inputFileKey, util.MaxMetadataFileSize)
     if err != nil {
         return err
     }
     jsonBytes, err := ioutil.ReadFile(realPath)
     if err != nil {
+        if os.IsPermission(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_READ_HAS_NO_PERMISSION_ERROR, config.Language, inputFileKey))
+        }
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, inputFileKey))
     }
 
@@ -1119,7 +1124,7 @@ func setObjectParamValue(paramKey, paramValue string, upItem map[string]interfac
 }
 
 func checkAndSetParamValue(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    if paramFunc, ok := parseParamKeyAndValue[innerParam.ParamType]; ok {
+    if paramFunc, ok := parseParamKeyAndValue[strings.ToLower(innerParam.ParamType)]; ok {
         return paramFunc(upItem, index, paramKey, paramValue, innerParam)
     }
     if strings.EqualFold(innerParam.ParamType, string(objectType)) {
@@ -1948,7 +1953,7 @@ func setTimeoutByCondition(timeoutMap map[string]string, timeout, timeoutWithCli
 func setTimeout(key, value string, maxTimeout int) error {
     timeout, err := strconv.Atoi(value)
     if err != nil || timeout <= 0 || timeout > maxTimeout {
-        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.Language, key, value, config.SupportUrl))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.Language, key, config.SupportUrl))
     }
     key = strings.TrimPrefix(key, config.CLIParamSuffix)
     TimeoutMap[key] = time.Duration(timeout)

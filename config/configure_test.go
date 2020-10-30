@@ -8,6 +8,7 @@ import (
     "hwcloudcli/util"
     "io"
     "os"
+    "strings"
     "testing"
 )
 
@@ -27,7 +28,8 @@ func TestCreateConfiguration(t *testing.T) {
     configuration.Crypter = config.Crypter
     assert.Equal(t, config, configuration)
 
-    deleteConfiguration()
+    configPath := meta.GetRootPath() + configFile
+    _ = os.Remove(configPath)
 }
 
 func TestGetConfiguration(t *testing.T) {
@@ -128,7 +130,7 @@ func TestNormalInit(t *testing.T) {
     pf.SetConfiguration(nil)
     assert.Equal(t, p, pf)
 
-    deleteConfiguration()
+    _ = os.Remove(configPath)
 }
 
 func TestSet(t *testing.T) {
@@ -184,7 +186,8 @@ func TestSet(t *testing.T) {
     configuration.modifyProfile(testProfile)
     assert.Equal(t, configuration, config)
 
-    deleteConfiguration()
+    configPath := meta.GetRootPath() + configFile
+    _ = os.Remove(configPath)
 }
 
 func TestDelete(t *testing.T) {
@@ -232,7 +235,8 @@ func TestDelete(t *testing.T) {
 
     assert.Equal(t, config, configuration)
 
-    deleteConfiguration()
+    configPath := meta.GetRootPath() + configFile
+    _ = os.Remove(configPath)
 }
 
 func TestConfigureInitHelp(t *testing.T) {
@@ -344,7 +348,8 @@ func TestLoadCurrentProfile(t *testing.T) {
     assert.Nil(t, err)
     _, err = LoadCurrentProfile()
     assert.Nil(t, err)
-    deleteConfiguration()
+    configPath := meta.GetRootPath() + configFile
+    _ = os.Remove(configPath)
 }
 
 func TestSetCurrentProfile(t *testing.T) {
@@ -521,7 +526,8 @@ func TestSetLanguage(t *testing.T) {
     err = saveConfiguration(conf)
     assert.Nil(t, err)
     SetLanguage()
-    deleteConfiguration()
+    configPath := meta.GetRootPath() + configFile
+    _ = os.Remove(configPath)
     assert.True(t, true)
 }
 
@@ -621,4 +627,45 @@ func TestGetOutPutParamsFromMap(t *testing.T) {
     assert.Equal(t, "bb", targetValue[0])
     assert.Equal(t, "aa", targetValue[1])
     assert.Equal(t, "false", targetValue[2])
+}
+
+func TestReadConfigureFile(t *testing.T) {
+    var configuration Configuration
+    meta.SetDefaultPath()
+    configPath := meta.GetRootPath() + configFile
+    _ = os.Remove(configPath)
+    err := readConfigureFile(configPath, &configuration)
+    assert.NotNil(t, err)
+    configuration, err = CreateConfiguration(DefaultProfile)
+    if err == nil {
+        err = saveConfiguration(configuration)
+        if err == nil {
+            err = readConfigureFile(configPath, &configuration)
+            assert.Nil(t, err)
+            _ = os.Remove(configPath)
+        }
+    }
+}
+
+func TestGetConfigFilePath(t *testing.T) {
+    path := getConfigFilePath()
+    assert.True(t, strings.Contains(path, configFile))
+}
+
+func TestTestConfigureFormat(t *testing.T) {
+    meta.SetDefaultPath()
+    var paramMap map[string]string
+    configPath := meta.GetRootPath() + configFile
+    _ = os.Remove(configPath)
+    TestConfigureFormat(paramMap)
+    assert.True(t, true)
+    configuration, err := CreateConfiguration(DefaultProfile)
+    if err == nil {
+        err = saveConfiguration(configuration)
+        if err == nil {
+            TestConfigureFormat(paramMap)
+            assert.True(t, true)
+            _ = os.Remove(configPath)
+        }
+    }
 }

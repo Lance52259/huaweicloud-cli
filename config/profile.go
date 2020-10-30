@@ -44,7 +44,10 @@ func (p Profile) ShowJson() {
 
 // 获取解密后token
 func (p Profile) GetEncryptToken() string {
-    plainText, _ := util.AesDecrypt(util.Base64Decode(p.XAuthToken), util.GCM, p.config.Crypter)
+    plainText, err := util.AesDecrypt(util.Base64Decode(p.XAuthToken), util.GCM, p.config.Crypter)
+    if err != nil {
+        return util.NullString
+    }
     return string(plainText)
 }
 
@@ -96,7 +99,7 @@ func (p *Profile) setConnectTimeout(connectTimeout string) error {
 func (p *Profile) SetProjectId(projectId string) error {
     if projectId != util.NullString {
         if regExp, err := regexp.MatchString(projectIdRegexp, projectId); err != nil || !regExp {
-            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, SystemProjectId, projectId, SupportUrl))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, SystemProjectId, SupportUrl))
         }
         p.ProjectId = projectId
     }
@@ -132,7 +135,7 @@ func (p *Profile) SetDomainId(domainId string) error {
     if domainId != util.NullString {
 
         if regExp, err := regexp.MatchString(domainIdRegexp, domainId); err != nil || !regExp {
-            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, DomainId, domainId, SupportUrl))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, DomainId, SupportUrl))
         }
         p.DomainId = domainId
     }
@@ -149,13 +152,19 @@ func (p *Profile) setEncryptSecurityToken(stsToken string) {
 
 // 获取解密后的临时token
 func (p Profile) GetEncryptSecurityToken() string {
-    plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecurityToken), util.GCM, p.config.Crypter)
+    plainText, err := util.AesDecrypt(util.Base64Decode(p.SecurityToken), util.GCM, p.config.Crypter)
+    if err != nil {
+        return util.NullString
+    }
     return string(plainText)
 }
 
-// 加密AK
+// 获取解密后的AK
 func (p Profile) GetEncryptAccessKeyId() string {
-    plainText, _ := util.AesDecrypt(util.Base64Decode(p.AccessKeyId), util.GCM, p.config.Crypter)
+    plainText, err := util.AesDecrypt(util.Base64Decode(p.AccessKeyId), util.GCM, p.config.Crypter)
+    if err != nil {
+        return util.NullString
+    }
     return string(plainText)
 }
 
@@ -168,9 +177,12 @@ func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
     return nil
 }
 
-// 获取解密后的临时token
+// 获取解密后的SK
 func (p *Profile) GetEncryptSecretAccessKey() string {
-    plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecretAccessKey), util.GCM, p.config.Crypter)
+    plainText, err := util.AesDecrypt(util.Base64Decode(p.SecretAccessKey), util.GCM, p.config.Crypter)
+    if err != nil {
+        return util.NullString
+    }
     return string(plainText)
 }
 

@@ -143,7 +143,7 @@ func getUserAuthParam(input []string, ctx *Context) error {
     command.service = iamServer
     flag, isMultiple, operation := isOperationValid(iamServer, getTokenByPassword)
     if !flag {
-        return fmt.Errorf("Required operation is not found.")
+        return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
     }
     command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
     if err != nil {
@@ -177,7 +177,7 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
     command.service = iamServer
     flag, isMultiple, operation := isOperationValid(iamServer, exchangeToken)
     if !flag {
-        return fmt.Errorf("Required operation is not found.")
+        return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
     }
     command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
     if err != nil {

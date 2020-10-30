@@ -340,7 +340,7 @@ func TestCheckUpdateFileSize(t *testing.T) {
     if err == nil {
         err = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
         if err == nil {
-            _, err = CheckUpdateFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName")
+            _, err = CheckUpdateFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName", MaxMetadataFileSize)
             assert.Nil(t, err)
         }
         _ = os.Remove(filePath + string(os.PathSeparator) + fileName)

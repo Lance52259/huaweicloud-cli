@@ -194,7 +194,7 @@ func Base64Encode(input []byte) string {
 func Base64Decode(input string) []byte {
     output, err := base64.StdEncoding.DecodeString(input)
     if err != nil {
-        Errorln(fmt.Errorf(GetMessage(MSG_CONFIG_PARSE_FAILED_ERROR, Language)))
+        return []byte(NullString)
     }
     return output
 }

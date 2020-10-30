@@ -187,7 +187,7 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
     return
 }
 
-// 通过token获取用户id和doaminId
+// 通过token获取用户id和domainId
 func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
     flag, isMultiple, operation := isOperationValid(iamServer, keystoneValidateToken)
     if !flag {

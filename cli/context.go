@@ -449,7 +449,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
         }
 
         // 对文件名及文件大小进行校验
-        realPath, err := util.CheckUpdateFileSize(paramValue, paramKey)
+        realPath, err := util.CheckUpdateFileSize(paramValue, paramKey, util.MaxUpdateFileSize)
         if err != nil {
             return err
         }
