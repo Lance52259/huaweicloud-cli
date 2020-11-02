@@ -334,7 +334,7 @@ func GetFileDirAndName(paramValue string) (string, string, error) {
 
 func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
     paramKey, paramValue := getParamDetail(cliContext.pathParams[0])
-    realPath, err := util.CheckUpdateFileSize(paramValue, paramKey)
+    realPath, err := util.CheckUploadFileSize(paramValue, paramKey, util.MaxUploadFileSize)
     if err != nil {
         return err
     }
@@ -347,8 +347,10 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
     cliRequest.ContentType = config.ContentType[strings.ToLower(suffix)]
     jsonBytes, err := ioutil.ReadFile(realPath)
     if err != nil {
-        util.Errorln(util.GetMessage(util.MSG_READ_OBJECT_FILE_ERROR, config.Language))
-        return err
+        if os.IsPermission(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_READ_HAS_NO_PERMISSION_ERROR, config.Language, paramKey))
+        }
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, paramKey))
     }
     cliRequest.Body = jsonBytes
     return nil
@@ -1071,12 +1073,15 @@ func (ctx *Context) getInputJsonFile() error {
     if !strings.HasSuffix(inputFilePath, meta.JsonSuffix) {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, config.Language, inputFileKey, meta.JsonSuffix))
     }
-    realPath, err := util.CheckUpdateFileSize(inputFilePath, inputFileKey)
+    realPath, err := util.CheckUploadFileSize(inputFilePath, inputFileKey, util.MaxMetadataFileSize)
     if err != nil {
         return err
     }
     jsonBytes, err := ioutil.ReadFile(realPath)
     if err != nil {
+        if os.IsPermission(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_READ_HAS_NO_PERMISSION_ERROR, config.Language, inputFileKey))
+        }
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, inputFileKey))
     }
 
@@ -1331,18 +1336,29 @@ func getCredential(request *http.Request, authMode meta.AuthMode) (err error) {
 
     switch authMode {
     case meta.XAuthToken:
-        token := currentProfile.GetEncryptToken()
-        if len(token) == 0 {
+        token, err := currentProfile.GetEncryptToken()
+        if err != nil || token == util.NullString {
             return fmt.Errorf(util.GetMessage(util.MSG_INVALID_TOKEN_ERROR, config.Language))
         }
 
         request.Header.Add(config.XAuthToken, token)
     case meta.ObAkSk:
-        err = util.GetCredentialOBSAKSK(request, currentProfile.GetEncryptAccessKeyId(), currentProfile.GetEncryptSecretAccessKey(), currentProfile.GetEncryptSecurityToken())
+        accessKeyId, akErr := currentProfile.GetEncryptAccessKeyId()
+        secretAccessKey, skErr := currentProfile.GetEncryptSecretAccessKey()
+        securityToken, stsTTokenErr := currentProfile.GetEncryptSecurityToken()
+        if akErr != nil || skErr != nil || stsTTokenErr != nil {
+            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, config.Language))
+        }
+        err = util.GetCredentialOBSAKSK(request, accessKeyId, secretAccessKey, securityToken)
     case meta.AkSk:
         fallthrough
     default:
-        err = util.GetCredentialAKSK(request, currentProfile.GetEncryptAccessKeyId(), currentProfile.GetEncryptSecretAccessKey())
+        accessKeyId, akErr := currentProfile.GetEncryptAccessKeyId()
+        secretAccessKey, skErr := currentProfile.GetEncryptSecretAccessKey()
+        if akErr != nil || skErr != nil {
+            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, config.Language))
+        }
+        err = util.GetCredentialAKSK(request, accessKeyId, secretAccessKey)
     }
 
     return err
