@@ -298,11 +298,15 @@ func exchangeCurrentToken(profile config.Profile, cliContext *Context) (config.P
         return profile, nil
     }
     paramCmd := cliContext.inputParams[:]
+    currentToken, err := profile.GetEncryptToken()
+    if err != nil || currentToken == util.NullString {
+        return profile, err
+    }
     tmpProfile := config.Profile{
         AuthMode:   meta.XAuthToken,
         Region:     profile.Region,
         ProjectId:  profile.ProjectId,
-        XAuthToken: profile.GetEncryptToken(),
+        XAuthToken: currentToken,
     }
     // 全局服务获取token时不加projectId
     _, projectId := isContainProject(paramCmd)
@@ -315,7 +319,7 @@ func exchangeCurrentToken(profile config.Profile, cliContext *Context) (config.P
     }
     var ctx = &Context{}
     hasProjectIdParam := cliContext.command.definition.HasProjectIdParam
-    err := getExchangeUserAuthParam(tmpProfile, ctx, hasProjectIdParam)
+    err = getExchangeUserAuthParam(tmpProfile, ctx, hasProjectIdParam)
     if err != nil {
         return profile, err
     }

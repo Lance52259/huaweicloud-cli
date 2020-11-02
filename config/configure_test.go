@@ -652,18 +652,18 @@ func TestGetConfigFilePath(t *testing.T) {
     assert.True(t, strings.Contains(path, configFile))
 }
 
-func TestTestConfigureFormat(t *testing.T) {
+func TestCheckConfigureFormat(t *testing.T) {
     meta.SetDefaultPath()
     var paramMap map[string]string
     configPath := meta.GetRootPath() + configFile
     _ = os.Remove(configPath)
-    TestConfigureFormat(paramMap)
+    CheckConfigureFormat(paramMap)
     assert.True(t, true)
     configuration, err := CreateConfiguration(DefaultProfile)
     if err == nil {
         err = saveConfiguration(configuration)
         if err == nil {
-            TestConfigureFormat(paramMap)
+            CheckConfigureFormat(paramMap)
             assert.True(t, true)
             _ = os.Remove(configPath)
         }

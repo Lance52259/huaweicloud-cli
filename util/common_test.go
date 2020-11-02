@@ -332,7 +332,7 @@ func TestRenamePath(t *testing.T) {
     }
 }
 
-func TestCheckUpdateFileSize(t *testing.T) {
+func TestCheckUploadFileSize(t *testing.T) {
     fileName := "Test.json"
     fileContent := "HUA WEI CLOUD CLI"
     bodyByte := []byte(fileContent)
@@ -340,7 +340,7 @@ func TestCheckUpdateFileSize(t *testing.T) {
     if err == nil {
         err = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
         if err == nil {
-            _, err = CheckUpdateFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName", MaxMetadataFileSize)
+            _, err = CheckUploadFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName", MaxMetadataFileSize)
             assert.Nil(t, err)
         }
         _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
@@ -372,13 +372,13 @@ func TestIsHelp(t *testing.T) {
 }
 
 func TestAnonymize(t *testing.T) {
-    assert.Equal(t,"",Anonymize(""))
-    assert.Equal(t,"1",Anonymize("1"))
-    assert.Equal(t,"12",Anonymize("12"))
-    assert.Equal(t,"1*3",Anonymize("123"))
-    assert.Equal(t,"1**4",Anonymize("1234"))
-    assert.Equal(t,"1***5",Anonymize("12345"))
-    assert.Equal(t,"1****6",Anonymize("123456"))
-    assert.Equal(t,"123****567",Anonymize("1234567"))
-    assert.Equal(t,"123****678",Anonymize("12345678"))
+    assert.Equal(t, "", Anonymize(""))
+    assert.Equal(t, "1", Anonymize("1"))
+    assert.Equal(t, "12", Anonymize("12"))
+    assert.Equal(t, "1*3", Anonymize("123"))
+    assert.Equal(t, "1**4", Anonymize("1234"))
+    assert.Equal(t, "1***5", Anonymize("12345"))
+    assert.Equal(t, "1****6", Anonymize("123456"))
+    assert.Equal(t, "123****567", Anonymize("1234567"))
+    assert.Equal(t, "123****678", Anonymize("12345678"))
 }

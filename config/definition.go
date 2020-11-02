@@ -168,7 +168,7 @@ var (
         ShowOperation:   Show,
         ListOperation:   List,
         DeleteOperation: Delete,
-        TestOperation:   TestConfigureFormat,
+        TestOperation:   CheckConfigureFormat,
     }
 
     ConfigureOperationHelpMap = map[string]func(){

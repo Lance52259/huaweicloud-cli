@@ -191,10 +191,10 @@ func Base64Encode(input []byte) string {
 }
 
 // 进行base64解码
-func Base64Decode(input string) []byte {
+func Base64Decode(input string) ([]byte, error) {
     output, err := base64.StdEncoding.DecodeString(input)
     if err != nil {
-        return []byte(NullString)
+        return []byte(NullString), fmt.Errorf(GetMessage(MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, Language))
     }
-    return output
+    return output, nil
 }

@@ -135,7 +135,11 @@ func getEncryptCryptKey(workCryptKey, rootCryptKey string) (string, error) {
 
 // 获取Crypter字段的明文信息
 func getDecryptCryptKey(encryptCryptKey, rootCryptKey string) (string, error) {
-    plainText, err := util.AesDecrypt(util.Base64Decode(encryptCryptKey), util.GCM, rootCryptKey)
+    decode, err := util.Base64Decode(encryptCryptKey)
+    if err != nil {
+        return util.NullString, err
+    }
+    plainText, err := util.AesDecrypt(decode, util.GCM, rootCryptKey)
     if err != nil {
         return util.NullString, err
     }
@@ -168,8 +172,7 @@ func LoadConfiguration(cipherKey CipherKey) (Configuration, error) {
         return configuration, err
     }
 
-    err = json.Unmarshal(configBytes, &configuration)
-    if err != nil {
+    if err = json.Unmarshal(configBytes, &configuration); err != nil {
         util.CLIDebug("Failed to convert string to configuration.")
         return configuration, err
     }
@@ -326,7 +329,11 @@ func GetConfiguration() (Configuration, error) {
             var profilesNew []Profile
             for _, profile := range configuration.Profiles {
                 profile.config = &configuration
-                profile.ProjectId = profile.GetProjectId()
+                projectId, err := profile.GetProjectId()
+                if err != nil {
+                    return configuration, err
+                }
+                profile.ProjectId = projectId
                 profilesNew = append(profilesNew, profile)
             }
             configuration.Profiles = profilesNew
@@ -386,7 +393,7 @@ func getInitParam(paramMap map[string]string, key string) error {
         if util.IsContainParam(key, []string{Region, DomainId, SystemProjectId}) {
             isMatch, err := regexp.MatchString(ConfigureInitRegExp[key], inputStr)
             if err != nil || !isMatch {
-                return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, key, SupportUrl))
+                return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, key, inputStr, SupportUrl))
             }
         }
         paramMap[key] = inputStr
@@ -525,12 +532,19 @@ func checkOldAkSk(paramMap map[string]string, profile *Profile) error {
     if len(profile.AccessKeyId) == 0 {
         return nil
     }
-
-    if profile.GetEncryptAccessKeyId() == paramMap[AccessKey] && profile.GetEncryptSecretAccessKey() == paramMap[SecretKey] {
+    accessKeyId, err := profile.GetEncryptAccessKeyId()
+    if err != nil {
+        return err
+    }
+    secretAccessKey, err := profile.GetEncryptSecretAccessKey()
+    if err != nil {
+        return err
+    }
+    if accessKeyId == paramMap[AccessKey] && secretAccessKey == paramMap[SecretKey] {
         return nil
     }
 
-    accessKey := util.Anonymize(profile.GetEncryptAccessKeyId())
+    accessKey := util.Anonymize(accessKeyId)
     util.Warnln(util.GetMessageWithOneParam(util.MSG_AKSK_OVERWRITE_TIP, Language, accessKey))
     return nil
 }
@@ -749,7 +763,7 @@ func checkParams(paramMap map[string]string, standardParamMap map[string]string)
 
         if RegExp, ok := ConfigureInitRegExp[v]; ok {
             if isMatch, err := regexp.MatchString(RegExp, paramValue); err != nil || !isMatch {
-                return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, SupportUrl))
+                return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
             }
         }
         standardParamMap[v] = paramValue
@@ -770,7 +784,7 @@ func checkTimeoutParams(v string, paramValue string, paramKey string) error {
 func checkTimeout(paramValue, paramKey string, maxValue int) error {
     timeout, err := strconv.Atoi(paramValue)
     if err != nil || timeout <= 0 || timeout > maxValue {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, SupportUrl))
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
     }
     return nil
 }
@@ -803,7 +817,11 @@ func Show(paramMap map[string]string) {
         util.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, paramKey, profileName))
         return
     }
-    processSensitiveValue(&profile)
+    err = processSensitiveValue(&profile)
+    if err != nil {
+        util.Errorln(err)
+        return
+    }
     jsonStr, err := json.Marshal(profile)
     if err != nil {
         util.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, Language, paramKey, profileName))
@@ -825,9 +843,12 @@ func Show(paramMap map[string]string) {
     configTableOutPut(outputValues, body)
 }
 
-func processSensitiveValue(profile *Profile) {
+func processSensitiveValue(profile *Profile) error {
     if profile.AccessKeyId != util.NullString {
-        accessKey := profile.GetEncryptAccessKeyId()
+        accessKey, err := profile.GetEncryptAccessKeyId()
+        if err != nil {
+            return err
+        }
         profile.AccessKeyId = util.Anonymize(accessKey)
     }
     if profile.SecretAccessKey != util.NullString {
@@ -839,6 +860,7 @@ func processSensitiveValue(profile *Profile) {
     if profile.SecurityToken != util.NullString {
         profile.SecurityToken = util.AnonymousString
     }
+    return nil
 }
 
 func getJsonByte(config Configuration) ([]byte, error) {
@@ -859,7 +881,11 @@ func List(paramMap map[string]string) {
     profiles := configuration.Profiles
     for i := 0; i < len(profiles); i++ {
         profiles[i].config = &configuration
-        processSensitiveValue(&profiles[i])
+        err := processSensitiveValue(&profiles[i])
+        if err != nil {
+            util.Errorln(err)
+            return
+        }
     }
     configuration.Crypter = util.NullString
     jsonStr, err := getJsonByte(configuration)
@@ -955,7 +981,7 @@ func Delete(paramMap map[string]string) {
 }
 
 // 检查配置文件格式是否正确
-func TestConfigureFormat(paramMap map[string]string) {
+func CheckConfigureFormat(paramMap map[string]string) {
     _, err := GetConfiguration()
     if err != nil {
         util.Errorln(err)
@@ -1170,9 +1196,7 @@ func readConfigureFile(filePath string, configuration *Configuration) error {
         }
         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
     }
-
-    err = json.Unmarshal(configBytes, configuration)
-    if err != nil {
+    if err = json.Unmarshal(configBytes, configuration); err != nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_ERROR, Language, getConfigFilePath()))
     }
     return nil

@@ -37,7 +37,7 @@ func IsMacOS() bool {
 }
 
 // 校验被上传文件的大小,不超过20M; jsonInput文件不超过600KB
-func CheckUpdateFileSize(paramValue, paramName string, maxFileSize int64) (string, error) {
+func CheckUploadFileSize(paramValue, paramName string, maxFileSize int64) (string, error) {
     realPath, err := filepath.Abs(paramValue)
     if err != nil {
         return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramName))
