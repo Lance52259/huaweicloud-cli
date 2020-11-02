@@ -115,7 +115,9 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
     }
     key, err := util.GenerateCryptKey()
     assert.Nil(t, err)
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key})
+    nonceStr, err := util.GenerateCryptKey()
+    assert.Nil(t, err)
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
     anonymousProfile.SetEncryptToken("abcd")
     paramSlice, err := replaceExchangeTokenParam(true, false, anonymousProfile)
     assert.Nil(t, err)
@@ -148,7 +150,9 @@ func TestGetExchangeUserAuthParam(t *testing.T) {
     }
     key, err := util.GenerateCryptKey()
     assert.Nil(t, err)
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key})
+    nonceStr, err := util.GenerateCryptKey()
+    assert.Nil(t, err)
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
     anonymousProfile.SetEncryptToken("abcd")
     config.IsGlobalService = false
     var ctx = &Context{}
@@ -166,7 +170,9 @@ func TestExchangeCurrentToken(t *testing.T) {
     }
     key, err := util.GenerateCryptKey()
     assert.Nil(t, err)
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key})
+    nonceStr, err := util.GenerateCryptKey()
+    assert.Nil(t, err)
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
     anonymousProfile.SetEncryptToken("abcd")
     serviceCmd := []string{
         "--cli-project-id=projectIdxxxxxxxxxxxxxxxxxxxx001",

@@ -182,7 +182,7 @@ func TestGetApiRegionList(t *testing.T) {
     meta.SetDefaultPath()
     operations, _, err := getServiceOperations("HWCloudCliTest")
     assert.Nil(t, err)
-    contain, err := GetApiRegionList("HWCloudCliTest", "ImportApiIntoApiGroup/v1", operations.IsMultiple)
+    contain, _, err := GetApiRegionList("HWCloudCliTest", "ImportApiIntoApiGroup/v1", operations.IsMultiple)
     assert.Nil(t, err)
     assert.NotNil(t, contain)
 }
@@ -203,7 +203,7 @@ func TestGetApiRegionListFromRemote(t *testing.T) {
         }
         break
     }
-    apiDef, err := GetApiRegionList("HWCloudCliTest", serviceApi, operations.IsMultiple)
+    apiDef, _, err := GetApiRegionList("HWCloudCliTest", serviceApi, operations.IsMultiple)
     assert.NotNil(t, apiDef)
     assert.Nil(t, err)
 

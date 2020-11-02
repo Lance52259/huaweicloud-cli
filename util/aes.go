@@ -15,7 +15,7 @@ type AesMode string
 
 const (
     GCM            AesMode = "gcm"
-    Nonce          AesMode = "8u2w2v1l2g2n"
+    Nonce          string  = "8u2w2v1l2g2n"
     WorkCrypterLen         = 32
 )
 
@@ -24,6 +24,10 @@ func AesGcmEncrypt(plainText, key, nonce []byte) ([]byte, error) {
     if len(plainText) == 0 {
         return nil, fmt.Errorf("empty plainText")
     }
+    if len(nonce) < 12 {
+        return nil, fmt.Errorf("error nonce")
+    }
+    nonce = nonce[0:12]
     block, err := aes.NewCipher(key)
     if err != nil {
         return nil, err
@@ -42,7 +46,10 @@ func AesGcmDecrypt(cryptData, key, nonce []byte) ([]byte, error) {
     if len(cryptData) == 0 {
         return nil, fmt.Errorf("empty cryptData")
     }
-
+    if len(nonce) < 12 {
+        return nil, fmt.Errorf("error nonce")
+    }
+    nonce = nonce[0:12]
     block, err := aes.NewCipher(key)
     if err != nil {
         return nil, err
@@ -62,20 +69,20 @@ func AesGcmDecrypt(cryptData, key, nonce []byte) ([]byte, error) {
 }
 
 // AES加密不同模式处理
-func AesEncrypt(plainText []byte, mode AesMode, CryptKey string) ([]byte, error) {
+func AesEncrypt(plainText []byte, mode AesMode, CryptKey, nonceStr string) ([]byte, error) {
     switch mode {
     case GCM:
-        return AesGcmEncrypt(plainText, []byte(CryptKey), []byte(Nonce))
+        return AesGcmEncrypt(plainText, []byte(CryptKey), []byte(nonceStr))
     default:
         return plainText, nil
     }
 }
 
 // AES解密不同模式处理
-func AesDecrypt(cryptData []byte, mode AesMode, CryptKey string) ([]byte, error) {
+func AesDecrypt(cryptData []byte, mode AesMode, CryptKey, nonceStr string) ([]byte, error) {
     switch mode {
     case GCM:
-        return AesGcmDecrypt(cryptData, []byte(CryptKey), []byte(Nonce))
+        return AesGcmDecrypt(cryptData, []byte(CryptKey), []byte(nonceStr))
     default:
         return cryptData, nil
     }
@@ -101,13 +108,13 @@ func GenerateCryptKey() (string, error) {
     }
     return string(b), nil
 }
+
 // 获取用于加密的根密钥
-func CreateCryptKey(roots [4]string) string {
+func CreateCryptKey(roots [4]string, nonce string) string {
     cryptKey := xorEncodeStr(roots[0], roots[1])
     cryptKey = xorEncodeStr(cryptKey, roots[2])
     cryptKey = xorEncodeStr(cryptKey, roots[3])
-    return string(pbkdf2.Key([]byte(cryptKey), []byte(Nonce), 10000, 32, sha256.New))
-
+    return string(pbkdf2.Key([]byte(cryptKey), []byte(nonce), 10000, 32, sha256.New))
 }
 
 func xorEncodeStr(msg, key string) string {
