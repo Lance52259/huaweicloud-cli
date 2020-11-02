@@ -467,6 +467,8 @@ func TestDoConfigureCmd(t *testing.T) {
     targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10}
     cmd = []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-x-auth-token=1"}
     doConfigureCmd(cmd)
+    cipherKey, err = config.LoadCipherKey()
+    assert.Nil(t, err)
     conf, err = config.LoadConfiguration(cipherKey)
     assert.Nil(t, err)
     param = []string{"--cli-profile=test"}

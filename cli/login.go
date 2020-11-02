@@ -143,7 +143,7 @@ func getUserAuthParam(input []string, ctx *Context) error {
     command.service = iamServer
     flag, isMultiple, operation := isOperationValid(iamServer, getTokenByPassword)
     if !flag {
-        return fmt.Errorf("Required operation is not found.")
+        return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
     }
     command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
     if err != nil {
@@ -177,7 +177,7 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
     command.service = iamServer
     flag, isMultiple, operation := isOperationValid(iamServer, exchangeToken)
     if !flag {
-        return fmt.Errorf("Required operation is not found.")
+        return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
     }
     command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
     if err != nil {
@@ -298,11 +298,15 @@ func exchangeCurrentToken(profile config.Profile, cliContext *Context) (config.P
         return profile, nil
     }
     paramCmd := cliContext.inputParams[:]
+    currentToken, err := profile.GetEncryptToken()
+    if err != nil || currentToken == util.NullString {
+        return profile, err
+    }
     tmpProfile := config.Profile{
         AuthMode:   meta.XAuthToken,
         Region:     profile.Region,
         ProjectId:  profile.ProjectId,
-        XAuthToken: profile.GetEncryptToken(),
+        XAuthToken: currentToken,
     }
     // 全局服务获取token时不加projectId
     _, projectId := isContainProject(paramCmd)
@@ -315,7 +319,7 @@ func exchangeCurrentToken(profile config.Profile, cliContext *Context) (config.P
     }
     var ctx = &Context{}
     hasProjectIdParam := cliContext.command.definition.HasProjectIdParam
-    err := getExchangeUserAuthParam(tmpProfile, ctx, hasProjectIdParam)
+    err = getExchangeUserAuthParam(tmpProfile, ctx, hasProjectIdParam)
     if err != nil {
         return profile, err
     }

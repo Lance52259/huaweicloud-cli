@@ -180,6 +180,7 @@ func TestBase64Encode(t *testing.T) {
 
 func TestBase64Decode(t *testing.T) {
     expected := []byte{0xb5, 0xeb, 0x2d}
-    result := Base64Decode("test")
+    result, err := Base64Decode("test")
+    assert.Nil(t, err)
     assert.Equal(t, expected, result)
 }

@@ -183,6 +183,10 @@ func TestExchangeCurrentToken(t *testing.T) {
     config.IsGlobalService = false
     targetProfile, err := exchangeCurrentToken(anonymousProfile, &cliContext)
     assert.NotNil(t, err)
-    assert.True(t, targetProfile.GetEncryptToken() == anonymousProfile.GetEncryptToken())
+    encryptToken, err := targetProfile.GetEncryptToken()
+    assert.Nil(t, err)
+    encryptToken1, err := anonymousProfile.GetEncryptToken()
+    assert.Nil(t, err)
+    assert.True(t, encryptToken == encryptToken1)
     config.IsGlobalService = regionParam1
 }

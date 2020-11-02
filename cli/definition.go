@@ -227,25 +227,27 @@ const (
 )
 
 const (
-    paramAccessKey     = "--access-key"
-    paramSecretKey     = "--secret-key"
-    paramRegion        = "--region"
-    paramProjectId     = "--project-id"
-    paramProfile       = "--profile"
-    paramLang          = "--lang"
-    paramXAuthToken    = "--X-Auth-Token"
-    paramMode          = "--mode"
-    paramSecurityToken = "--security-token"
-    paramJsonInput     = "--jsonInput"
-    paramOutputCols    = "--output-cols"
-    paramOutputRows    = "--output-rows"
-    paramOutputNum     = "--output-num"
-    paramUserName      = "--username"
-    paramPassword      = "--password"
-    paramDomain        = "--domain"
-    paramDomainId      = "--domain-id"
-    paramDebug         = "--debug"
-    paramHelp          = "--help"
+    paramAccessKey      = "--access-key"
+    paramSecretKey      = "--secret-key"
+    paramRegion         = "--region"
+    paramProjectId      = "--project-id"
+    paramProfile        = "--profile"
+    paramLang           = "--lang"
+    paramXAuthToken     = "--X-Auth-Token"
+    paramMode           = "--mode"
+    paramSecurityToken  = "--security-token"
+    paramJsonInput      = "--jsonInput"
+    paramOutputCols     = "--output-cols"
+    paramOutputRows     = "--output-rows"
+    paramOutputNum      = "--output-num"
+    paramUserName       = "--username"
+    paramPassword       = "--password"
+    paramDomain         = "--domain"
+    paramDomainId       = "--domain-id"
+    paramConnectTimeOut = "--connect-timeout"
+    paramReadTimeOut    = "--read-timeout"
+    paramDebug          = "--debug"
+    paramHelp           = "--help"
 )
 
 const (
@@ -257,7 +259,7 @@ var (
     paramCommand         = []string{paramHelp, paramDebug, paramRegion, paramProjectId, paramProfile, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
     authReservedCommand  = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain, config.XAuthToken, config.SystemProjectId, userProjectId}
     systemCommand        = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate}
-    configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId}
+    configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId, paramConnectTimeOut, paramReadTimeOut}
     configureShowParam   = []string{paramProfile, paramOutputCols, paramOutputRows}
     configureListParam   = []string{paramOutputCols, paramOutputRows}
     configureDeleteParam = []string{paramProfile}

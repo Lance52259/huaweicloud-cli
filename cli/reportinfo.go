@@ -22,6 +22,7 @@ const (
     userIdTag   = "user_id"
     domainIdTag = "domain_id"
 )
+
 // 上报用户信息对象
 type ReportInfo struct {
     RegionId     string     `json:"region_id,omitempty"`
@@ -187,7 +188,7 @@ func GetUserIdAndDomainIdByAk() (userId, domainId string) {
     return
 }
 
-// 通过token获取用户id和doaminId
+// 通过token获取用户id和domainId
 func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
     flag, isMultiple, operation := isOperationValid(iamServer, keystoneValidateToken)
     if !flag {
@@ -214,8 +215,13 @@ func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
     }
 
     cliRequest := buildRequest(definition.Request.Host, definition.Request.Path, meta.XAuthToken)
+    currentToken, err := config.CurrentProfile.GetEncryptToken()
+    if err != nil || currentToken == util.NullString {
+        util.CLIDebug(fmt.Sprintf("Failed to get current token."))
+        return
+    }
     cliRequest.Headers = []string{
-        fmt.Sprintf("--X-Subject-Token=%v", config.CurrentProfile.GetEncryptToken()),
+        fmt.Sprintf("--X-Subject-Token=%v", currentToken),
     }
     cliRequest.XApiexplorerAuth = true
 

@@ -379,11 +379,6 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
         if err != nil {
             return fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, config.Language))
         }
-        if cliRequest.Body != nil && cliRequest.Body.(string) != util.NullString && util.IsDebug() {
-            fmt.Println("------------------------ debug request body begin ------------------------------")
-            util.PrintPrettyJson(cliRequest.Body.(string))
-            fmt.Println("------------------------- debug request body end -------------------------------")
-        }
 
         return
     }
@@ -405,12 +400,6 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
     cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.BodyMap[paramPositionBody])
     if err != nil {
         return fmt.Errorf(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR, config.Language))
-    }
-
-    if cliRequest.Body != nil && cliRequest.Body.(string) != util.NullString && util.IsDebug() {
-        fmt.Println("------------------------ debug request body begin ------------------------------")
-        util.PrintPrettyJson(cliRequest.Body.(string))
-        fmt.Println("------------------------- debug request body end -------------------------------")
     }
 
     return
@@ -449,7 +438,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
         }
 
         // 对文件名及文件大小进行校验
-        realPath, err := util.CheckUpdateFileSize(paramValue, paramKey)
+        realPath, err := util.CheckUploadFileSize(paramValue, paramKey, util.MaxUploadFileSize)
         if err != nil {
             return err
         }
