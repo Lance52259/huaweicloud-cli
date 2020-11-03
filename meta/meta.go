@@ -152,7 +152,11 @@ func ClearMeta() {
 func SetMetaExpireTime() {
     if EnvType != BetaEnvironment {
         for key := range cliDataExpireTime {
-            cliDataExpireTime[key] = math.MaxInt64 // never
+            if key == ParamCacheType {
+                cliDataExpireTime[key] = math.MaxInt64 // never
+            } else {
+                cliDataExpireTime[key] = 60 * 60 * 24 // one day
+            }
         }
     }
 }

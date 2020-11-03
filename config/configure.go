@@ -18,6 +18,7 @@ import (
 type Configuration struct {
     CryptKey       string    `json:"cryptKey,omitempty"`
     Crypter        string    `json:"crypter,omitempty"`
+    Nonce          string    `json:"nonce,omitempty"`
     Language       string    `json:"language"`
     CurrentProfile string    `json:"current"`
     Profiles       []Profile `json:"profiles"`
@@ -30,18 +31,21 @@ var (
 )
 
 // 创建Configuration对象
-func CreateConfiguration(profileName string) (Configuration, error) {
+func CreateConfiguration() (Configuration, error) {
     key, err := util.GenerateCryptKey()
     if err != nil {
         return Configuration{}, err
     }
+
+    nonceStr, err := util.GenerateCryptKey()
+    if err != nil {
+        return Configuration{}, err
+    }
+
     return Configuration{
-        Crypter:        key,
-        CurrentProfile: profileName,
-        Language:       LangCn,
-        Profiles: []Profile{
-            CreateProfile(profileName),
-        },
+        Crypter:  key,
+        Nonce:    nonceStr,
+        Language: LangCn,
     }, nil
 }
 
@@ -101,11 +105,19 @@ func saveConfiguration(configuration Configuration) error {
     if err != nil {
         return err
     }
-    // 获取用于加密的根密钥
-    rootCryptKey := util.CreateCryptKey(cipherKey.roots)
-    decryptCryptKey := configuration.Crypter
+    nonceStr := configuration.Nonce
+    if nonceStr == util.NullString || nonceStr == util.Nonce {
+        // 使用新的盐值加密AK、SK、Token信息
+        if err := changeNonce(&configuration); err != nil {
+            return err
+        }
+    }
 
-    cryptKey, err := getEncryptCryptKey(decryptCryptKey, rootCryptKey)
+    // 获取用于加密的根密钥
+    nonceStr = configuration.Nonce
+    rootCryptKey := util.CreateCryptKey(cipherKey.roots, nonceStr)
+    decryptCryptKey := configuration.Crypter
+    cryptKey, err := getEncryptCryptKey(decryptCryptKey, rootCryptKey, nonceStr)
     if err != nil {
         util.CLIDebug("Failed to get message while save configuration.")
         return err
@@ -117,16 +129,68 @@ func saveConfiguration(configuration Configuration) error {
     }
 
     path := meta.GetRootPath() + configFile
-    err = ioutil.WriteFile(path, configBytes, 0600)
+    return ioutil.WriteFile(path, configBytes, 0600)
+}
+
+// 切换nonce
+func changeNonce(configuration *Configuration) error {
+    nonceStr, err := util.GenerateCryptKey()
     if err != nil {
         return err
+    }
+
+    if &configuration.Profiles == nil {
+        configuration.Nonce = nonceStr
+        return nil
+    }
+    var newProfiles []Profile
+    for _, profile := range configuration.Profiles {
+        profile.config = configuration
+        newProfile := Profile{
+            config:         configuration,
+            AuthMode:       profile.AuthMode,
+            ProfileName:    profile.ProfileName,
+            ExpiresAt:      profile.ExpiresAt,
+            Region:         profile.Region,
+            ProjectId:      profile.ProjectId,
+            DomainId:       profile.DomainId,
+            ReadTimeout:    profile.ReadTimeout,
+            ConnectTimeout: profile.ConnectTimeout}
+        newProfile.AccessKeyId, err = profile.GetEncryptAccessKeyId()
+        if err != nil {
+            return err
+        }
+        newProfile.SecretAccessKey, err = profile.GetEncryptSecretAccessKey()
+        if err != nil {
+            return err
+        }
+        newProfile.XAuthToken, err = profile.GetEncryptToken()
+        if err != nil {
+            return err
+        }
+        newProfile.SecurityToken, err = profile.GetEncryptSecurityToken()
+        if err != nil {
+            return err
+        }
+        newProfiles = append(newProfiles, newProfile)
+    }
+    configuration.Nonce = nonceStr
+    configuration.Profiles = []Profile{}
+    for _, profile := range newProfiles {
+        profile.config = configuration
+        if err := profile.SetEncryptAkAndSk(profile.AccessKeyId, profile.SecretAccessKey); err != nil {
+            return err
+        }
+        profile.SetEncryptToken(profile.XAuthToken)
+        profile.setEncryptSecurityToken(profile.SecurityToken)
+        configuration.Profiles = append(configuration.Profiles, profile)
     }
     return nil
 }
 
 // 获取Crypter字段的密文信息
-func getEncryptCryptKey(workCryptKey, rootCryptKey string) (string, error) {
-    cryptData, err := util.AesEncrypt([]byte(workCryptKey), util.GCM, rootCryptKey)
+func getEncryptCryptKey(workCryptKey, rootCryptKey, nonceStr string) (string, error) {
+    cryptData, err := util.AesEncrypt([]byte(workCryptKey), util.GCM, rootCryptKey, nonceStr)
     if err != nil {
         return util.NullString, err
     }
@@ -134,58 +198,17 @@ func getEncryptCryptKey(workCryptKey, rootCryptKey string) (string, error) {
 }
 
 // 获取Crypter字段的明文信息
-func getDecryptCryptKey(encryptCryptKey, rootCryptKey string) (string, error) {
+func getDecryptCryptKey(encryptCryptKey, rootCryptKey, nonceStr string) (string, error) {
     decode, err := util.Base64Decode(encryptCryptKey)
     if err != nil {
         return util.NullString, err
     }
-    plainText, err := util.AesDecrypt(decode, util.GCM, rootCryptKey)
+    plainText, err := util.AesDecrypt(decode, util.GCM, rootCryptKey, nonceStr)
     if err != nil {
         return util.NullString, err
     }
 
     return string(plainText), nil
-}
-
-// 加载config文件：不存在时本地新建一个默认的config.json文件
-func LoadConfiguration(cipherKey CipherKey) (Configuration, error) {
-    var configuration Configuration
-    configPath := meta.GetRootPath() + configFile
-    rootCryptKey := util.CreateCryptKey(cipherKey.roots)
-
-    if _, err := os.Stat(configPath); os.IsNotExist(err) {
-        configuration, err = CreateConfiguration(DefaultProfile)
-        if err != nil {
-            return configuration, err
-        }
-        err = saveConfiguration(configuration)
-        if err != nil {
-            util.CLIDebug("Failed to save config while load configuration.")
-            return configuration, err
-        }
-        return configuration, nil
-    }
-
-    configBytes, err := ioutil.ReadFile(configPath)
-    if err != nil {
-        util.CLIDebug("Failed to read config while load configuration.")
-        return configuration, err
-    }
-
-    if err = json.Unmarshal(configBytes, &configuration); err != nil {
-        util.CLIDebug("Failed to convert string to configuration.")
-        return configuration, err
-    }
-
-    cryptKey, err := getDecryptCryptKey(configuration.Crypter, rootCryptKey)
-    if err != nil {
-        util.CLIDebug("Failed to get message while load configuration.")
-        return configuration, err
-    }
-
-    // 给configuration的Crypter字段赋值明文
-    configuration.Crypter = cryptKey
-    return configuration, nil
 }
 
 func deleteConfiguration() {
@@ -262,8 +285,8 @@ func CheckConfigureParam(paramMap map[string]string, operation string) error {
 }
 
 // 将初始化信息缓存至本地并给出操作提示
-func NormalInit(paramMap map[string]string, cipherKey CipherKey) {
-    configuration, err := LoadConfiguration(cipherKey)
+func NormalInit(paramMap map[string]string) {
+    configuration, err := CreateConfiguration()
     if err != nil {
         util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, Language)))
         return
@@ -276,9 +299,13 @@ func NormalInit(paramMap map[string]string, cipherKey CipherKey) {
     }
 
     configuration.modifyProfile(profile)
-    err = saveConfiguration(configuration)
-    if err != nil {
+    configuration.CurrentProfile = DefaultProfile
+    if err = saveConfiguration(configuration); err != nil {
+        configPath := meta.GetRootPath() + configFile
+        cipherPath := meta.GetRootPath() + cipherFile
+        cipherRootPath := meta.GetRootPath() + cipherRoot
         util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, Language)))
+        util.RemovePath(configPath, cipherPath, cipherRootPath)
         return
     }
 
@@ -312,6 +339,13 @@ func GetConfiguration() (Configuration, error) {
 
     _, err = os.Stat(cipherPath)
 
+    // 给盐值赋值安全随机数
+    nonceStr := configuration.Nonce
+    if nonceStr == util.NullString {
+        configuration.Nonce = util.Nonce
+        saveFlag = true
+    }
+
     // 如果字段CryptKey长度为WorkCrypterLen，并且不存在密钥组件，则证明配置文件为升级前旧版本，需要使用根密钥对CryptKey字段进行加密,重新保存配置文件
     if len(configuration.CryptKey) == util.WorkCrypterLen && os.IsNotExist(err) {
         // 将旧的config.json备份
@@ -339,6 +373,7 @@ func GetConfiguration() (Configuration, error) {
             configuration.Profiles = profilesNew
         }
         if err = saveConfiguration(configuration); err != nil {
+            util.RenamePath(configPathBak, configPath)
             util.CLIDebug("Failed to save config while get configuration.")
             return configuration, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_ERROR, Language))
         }
@@ -348,8 +383,9 @@ func GetConfiguration() (Configuration, error) {
             util.CLIDebug("Failed to get files while get configuration.")
             return configuration, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
         }
-        rootCryptKey := util.CreateCryptKey(cipherKey.roots)
-        cryptKey, err := getDecryptCryptKey(configuration.Crypter, rootCryptKey)
+
+        rootCryptKey := util.CreateCryptKey(cipherKey.roots, configuration.Nonce)
+        cryptKey, err := getDecryptCryptKey(configuration.Crypter, rootCryptKey, configuration.Nonce)
         if err != nil {
             util.CLIDebug("Failed to get correct message while get configuration.")
             return configuration, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, Language))
@@ -358,6 +394,7 @@ func GetConfiguration() (Configuration, error) {
         configuration.Crypter = cryptKey
         if saveFlag {
             if err = saveConfiguration(configuration); err != nil {
+                fmt.Println(err.Error())
                 util.CLIDebug("Failed to save config file while save Flag.")
                 return configuration, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_ERROR, Language))
             }
@@ -457,13 +494,8 @@ func InteractiveInitConfig(params map[string]string) {
             return
         }
     }
-    cipherKey, err := LoadCipherKey()
-    if err != nil {
-        util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, Language)))
-        return
-    }
 
-    NormalInit(paramMap, cipherKey)
+    NormalInit(paramMap)
 }
 
 // 判断是否存在该路径
@@ -627,8 +659,13 @@ func ModifyConfiguration(paramMap map[string]string) error {
         if err != nil {
             return err
         }
+        nonceStr, err := util.GenerateCryptKey()
+        if err != nil {
+            return err
+        }
         configuration = Configuration{
             Crypter:        key,
+            Nonce:          nonceStr,
             CurrentProfile: paramMap[ProfileField],
             Language:       LangCn,
         }
@@ -888,6 +925,7 @@ func List(paramMap map[string]string) {
         }
     }
     configuration.Crypter = util.NullString
+    configuration.Nonce = util.NullString
     jsonStr, err := getJsonByte(configuration)
     if err != nil {
         util.Errorln(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))

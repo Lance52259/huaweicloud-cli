@@ -438,9 +438,7 @@ func TestDoConfigureCmd(t *testing.T) {
     doConfigureCmd(cmd)
     profile, err := getCurrentProfile(nil)
     assert.Nil(t, err)
-    cipherKey, err := config.LoadCipherKey()
-    assert.Nil(t, err)
-    conf, err := config.LoadConfiguration(cipherKey)
+    conf, err := config.GetConfiguration()
     assert.Nil(t, err)
 
     targetProfile.SetConfiguration(&conf)
@@ -467,9 +465,7 @@ func TestDoConfigureCmd(t *testing.T) {
     targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10}
     cmd = []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-x-auth-token=1"}
     doConfigureCmd(cmd)
-    cipherKey, err = config.LoadCipherKey()
-    assert.Nil(t, err)
-    conf, err = config.LoadConfiguration(cipherKey)
+    conf, err = config.GetConfiguration()
     assert.Nil(t, err)
     param = []string{"--cli-profile=test"}
     profile, err = getCurrentProfile(param)
@@ -660,25 +656,25 @@ func TestInitIamOperation(t *testing.T) {
 func TestIsServiceValid(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    result, stardardService := isServiceValid("hwcloudclitest")
+    stardardService, result := isServiceValid("hwcloudclitest")
     assert.Equal(t, "HWCloudCliTest", stardardService)
-    assert.True(t, result)
+    assert.Nil(t, result)
 
-    result, stardardService = isServiceValid("HWCloUDCliTest")
+    stardardService, result = isServiceValid("HWCloUDCliTest")
     assert.Equal(t, "HWCloudCliTest", stardardService)
-    assert.True(t, result)
+    assert.Nil(t, result)
 
-    result, stardardService = isServiceValid("hwCloudCliTest")
+    stardardService, result = isServiceValid("hwCloudCliTest")
     assert.Equal(t, "HWCloudCliTest", stardardService)
-    assert.True(t, result)
+    assert.Nil(t, result)
 
-    result, stardardService = isServiceValid("HWCloudCliTest")
+    stardardService, result = isServiceValid("HWCloudCliTest")
     assert.Equal(t, "HWCloudCliTest", stardardService)
-    assert.True(t, result)
+    assert.Nil(t, result)
 
-    result, stardardService = isServiceValid("test")
+    stardardService, result = isServiceValid("test")
     assert.Equal(t, "test", stardardService)
-    assert.False(t, result)
+    assert.NotNil(t, result)
 }
 
 func TestIsOperationValid(t *testing.T) {
@@ -730,6 +726,7 @@ func TestGetRegionForYaml(t *testing.T) {
 func TestCheckRegion(t *testing.T) {
     var command Command
     command.service = "HWCloudCliTest"
+    command.operation = "CreateDCSInstance"
     err := checkRegion(command, "br-iaas-odin1", config.IndexInitValue)
     assert.Nil(t, err)
     command.service = "HWCloudCliTest123"
@@ -1089,4 +1086,14 @@ func TestSetCliIsMutual(t *testing.T) {
     cmd = []string{hCloud, "HWCloudCliTest", "CreateDbUser", "-Y"}
     SetCliIsMutual(cmd)
     assert.True(t, config.IsMutual)
+}
+
+func TestIsRegionInRegionList(t *testing.T) {
+    regionListTemp := []string{"region01", "region02", "region03"}
+    regionTemp := "region01"
+    flag := isRegionInRegionList(regionTemp, regionListTemp)
+    assert.True(t, flag)
+    regionTemp = "region04"
+    flag = isRegionInRegionList(regionTemp, regionListTemp)
+    assert.False(t, flag)
 }

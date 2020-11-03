@@ -43,8 +43,7 @@ func serviceSupport() {
     fmt.Println(util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP, config.Language))
     services, _, _, err := getAllService()
     if err != nil {
-        fmt.Println()
-        util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language)))
+        util.Errorln(fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error())))
         return
     }
 
@@ -350,7 +349,8 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
             return getServicesFromRemote(requestUrl)
         }
         util.CLIDebug(fmt.Sprintf("Failed to get services from [%v].", config.ServicesUrl))
-        return nil, nil, fmt.Errorf(util.GetMessage(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language))
+        return nil, nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error()))
+
     }
 
     var services []string

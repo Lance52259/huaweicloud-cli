@@ -44,6 +44,7 @@ const (
     NullString          = ""
     SpaceStr            = "  "
     MaxUploadFileSize   = int64(20 * 1024 * 1024)
+    MaxUpdateFileSize   = int64(2 * 1024 * 1024)
     MaxMetadataFileSize = int64(600 * 1024)
     CompLine            = "COMP_LINE"
     CompPoint           = "COMP_POINT"
