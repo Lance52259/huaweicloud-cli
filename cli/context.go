@@ -558,7 +558,8 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
 }
 
 // 获取接口region列表
-func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegionList, error) {
+func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegionList, bool, error) {
+    isLocalCache := false
     split := strings.Split(operation, refSeparator)
     apiVersion := util.NullString
     if len(split) == 2 {
@@ -572,7 +573,8 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
     fileCache := meta.NewFileCache(meta.RegionCacheType, fileName, &meta.ApiRegionList{}, false)
     fileErr := fileCache.Load()
     if fileErr == nil && !fileCache.IsExpired() {
-        return fileCache.Data.(*meta.ApiRegionList), nil
+        isLocalCache := true
+        return fileCache.Data.(*meta.ApiRegionList), isLocalCache, nil
     }
 
     remoteRegionList, err := getApiRegionListFromRemote(service, config.RegionListUrl, split, isMultiple)
@@ -582,15 +584,15 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
             newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
             _ = newCache.Write()
         }
-        return remoteRegionList, nil
+        return remoteRegionList, isLocalCache, nil
     }
 
     if fileErr == nil && fileCache.IsExpired() {
         _ = fileCache.Write()
-        return fileCache.Data.(*meta.ApiRegionList), nil
+        return fileCache.Data.(*meta.ApiRegionList), isLocalCache, nil
     }
 
-    return nil, err
+    return nil, isLocalCache, err
 }
 
 // 证书处理：beta环境自动忽略证书

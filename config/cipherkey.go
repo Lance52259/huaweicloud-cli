@@ -123,7 +123,7 @@ func saveCipherKey(cipherKey CipherKey) error {
         return err
     }
     path := meta.GetRootPath() + cipherFile
-    err = ioutil.WriteFile(path, cipherBytes, 0600)
+    err = ioutil.WriteFile(path, cipherBytes, 0400)
     if err != nil {
         return err
     }
@@ -140,7 +140,7 @@ func createRootCipher() (string, [4]string, error) {
             return util.NullString, roots, err
         }
     }
-    if err = os.Mkdir(parentPath, 0777); err != nil {
+    if err = util.MakeDirIfNotExist(parentPath); err != nil {
         return util.NullString, roots, err
     }
 
@@ -173,29 +173,11 @@ func createRootCipher() (string, [4]string, error) {
 
 func createRootFile(parentPath string, dir string, filename string, data string) error {
     path := parentPath + separator + dir
-    err := os.Mkdir(path, 0777)
-    if err != nil {
+    if err := util.MakeDirIfNotExist(path); err != nil {
         return err
     }
     fileName := path + separator + filename
-    fp, err := os.Create(fileName)
-    if err != nil {
-        return err
-    }
-    defer fp.Close()
-    return write(fp, data)
-}
-
-func write(fp *os.File, data string) error {
-    _, err := fp.WriteString(data)
-    if err != nil {
-        return err
-    }
-    err = fp.Sync()
-    if err != nil {
-        return err
-    }
-    return nil
+    return ioutil.WriteFile(fileName, []byte(data), 0400)
 }
 
 // 密匙组件超时时更新密匙
