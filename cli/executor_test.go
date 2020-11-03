@@ -656,23 +656,23 @@ func TestInitIamOperation(t *testing.T) {
 func TestIsServiceValid(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    result, stardardService := isServiceValid("hwcloudclitest")
+    stardardService, result := isServiceValid("hwcloudclitest")
     assert.Equal(t, "HWCloudCliTest", stardardService)
     assert.Nil(t, result)
 
-    result, stardardService = isServiceValid("HWCloUDCliTest")
+    stardardService, result = isServiceValid("HWCloUDCliTest")
     assert.Equal(t, "HWCloudCliTest", stardardService)
     assert.Nil(t, result)
 
-    result, stardardService = isServiceValid("hwCloudCliTest")
+    stardardService, result = isServiceValid("hwCloudCliTest")
     assert.Equal(t, "HWCloudCliTest", stardardService)
     assert.Nil(t, result)
 
-    result, stardardService = isServiceValid("HWCloudCliTest")
+    stardardService, result = isServiceValid("HWCloudCliTest")
     assert.Equal(t, "HWCloudCliTest", stardardService)
     assert.Nil(t, result)
 
-    result, stardardService = isServiceValid("test")
+    stardardService, result = isServiceValid("test")
     assert.Equal(t, "test", stardardService)
     assert.NotNil(t, result)
 }

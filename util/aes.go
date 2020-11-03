@@ -24,15 +24,11 @@ func AesGcmEncrypt(plainText, key, nonce []byte) ([]byte, error) {
     if len(plainText) == 0 {
         return nil, fmt.Errorf("empty plainText")
     }
-    if len(nonce) < 12 {
-        return nil, fmt.Errorf("error nonce")
-    }
-    nonce = nonce[0:12]
     block, err := aes.NewCipher(key)
     if err != nil {
         return nil, err
     }
-    gcmAsm, err := cipher.NewGCM(block)
+    gcmAsm, err := cipher.NewGCMWithNonceSize(block, len(nonce))
     if err != nil {
         return nil, err
     }
@@ -46,16 +42,12 @@ func AesGcmDecrypt(cryptData, key, nonce []byte) ([]byte, error) {
     if len(cryptData) == 0 {
         return nil, fmt.Errorf("empty cryptData")
     }
-    if len(nonce) < 12 {
-        return nil, fmt.Errorf("error nonce")
-    }
-    nonce = nonce[0:12]
     block, err := aes.NewCipher(key)
     if err != nil {
         return nil, err
     }
 
-    gcmAsm, err := cipher.NewGCM(block)
+    gcmAsm, err := cipher.NewGCMWithNonceSize(block, len(nonce))
     if err != nil {
         return nil, err
     }

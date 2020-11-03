@@ -156,12 +156,12 @@ func SendHelpReportInfo(operation string, commandStr []string) {
 
 func isNeedSendReportInfo() bool {
     today := time.Now()
-    yesterday := today.AddDate(0, 0, -1)
+    compareTime := time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, today.Location())
     reportFile, err := getReportMessage()
     if err != nil {
         return true
     }
-    if reportFile.Time.Before(yesterday) {
+    if reportFile.Time.Before(compareTime) {
         return true
     }
     return false

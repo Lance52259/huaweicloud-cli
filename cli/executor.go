@@ -194,24 +194,24 @@ func apiContainParamIgnoreCase(key string, operations map[string][]string) (cont
     return false, key
 }
 
-func isServiceValid(service string) (error, string) {
+func isServiceValid(service string) (string, error) {
     services, globalService, isLocalCache, err := getAllService()
     if err != nil {
-        return err, service
+        return service, err
     }
     valid, standardService := isContainParamIgnoreCase(service, services)
     if valid {
         config.IsGlobalService = util.IsContainParam(service, globalService)
-        return nil, standardService
+        return standardService, nil
     }
 
     if !isLocalCache {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, config.Language, service)), service
+        return service, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, config.Language, service))
     }
 
     remoteServices, globalRegion, err := getServicesFromRemote(config.ServicesUrl)
     if err != nil {
-        return err, service
+        return service, err
     }
 
     // 写入文件前，对服务进行排序
@@ -223,9 +223,9 @@ func isServiceValid(service string) (error, string) {
     valid, standardService = isContainParamIgnoreCase(service, remoteServices)
     if valid {
         config.IsGlobalService = util.IsContainParam(service, globalService)
-        return nil, standardService
+        return standardService, nil
     }
-    return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, config.Language, service)), service
+    return service, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, config.Language, service))
 }
 
 func isOperationValid(service string, operation string) (valid, isMultiple bool, standardOperation string) {
@@ -276,7 +276,7 @@ func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool
         return
     }
 
-    err, standardService := isServiceValid(service)
+    standardService, err := isServiceValid(service)
     if err != nil {
         util.Errorln(err)
         fmt.Println()
