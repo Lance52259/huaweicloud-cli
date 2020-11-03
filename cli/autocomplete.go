@@ -115,10 +115,8 @@ func getSystemParam(args []string, currentArgs string, serviceName string) []str
     var systemParamSlice []string
 
     if len(args) == 2 {
-        for systemCmd, systemOperation := range systemOperations {
-            if strings.EqualFold(systemCmd, serviceName) {
-                systemParamSlice = systemOperation
-            }
+        if systemOperation, ok := systemOperations[strings.ToLower(serviceName)]; ok {
+            systemParamSlice = systemOperation
         }
     }
     if serviceName == configureOperate && (strings.HasPrefix(currentArgs, config.ParamOnePrefix) || (len(args) == 3 && currentArgs == util.NullString)) {
@@ -174,10 +172,8 @@ func addDefaultParam(s []string) []string {
 // 获取configure相关参数
 func getConfigureParam(args []string) []string {
     apiName := args[1]
-    for confCmd, confParameter := range confParameters {
-        if strings.EqualFold(confCmd, apiName) {
-            return confParameter
-        }
+    if confParameter, ok := confParameters[strings.ToLower(apiName)]; ok {
+        return confParameter
     }
     return nil
 }

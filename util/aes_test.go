@@ -10,10 +10,12 @@ import (
 func TestAesEncrypt(t *testing.T) {
     cryptKey, err := GenerateCryptKey()
     assert.Nil(t, err)
-    plainText := "helloWord"
-    encryptData, err := AesEncrypt([]byte(plainText), GCM, cryptKey)
+    nonceStr, err := GenerateCryptKey()
     assert.Nil(t, err)
-    decryptData, err := AesDecrypt(encryptData, GCM, cryptKey)
+    plainText := "helloWord"
+    encryptData, err := AesEncrypt([]byte(plainText), GCM, cryptKey, nonceStr)
+    assert.Nil(t, err)
+    decryptData, err := AesDecrypt(encryptData, GCM, cryptKey, nonceStr)
     assert.Nil(t, err)
     assert.Equal(t, plainText, string(decryptData))
     fmt.Println(decryptData)
@@ -36,7 +38,9 @@ func TestCreateCryptKey(t *testing.T) {
         "test3",
         "test4",
     }
-    value := CreateCryptKey(root)
+    nonceStr, err := GenerateCryptKey()
+    assert.Nil(t, err)
+    value := CreateCryptKey(root, nonceStr)
     assert.True(t, len(value) > 0)
 }
 

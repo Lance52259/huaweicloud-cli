@@ -36,17 +36,23 @@ func IsMacOS() bool {
     return runtime.GOOS == "darwin"
 }
 
-// 校验被上传文件的大小，不超过20M
-func CheckUpdateFileSize(paramValue, paramName string) (string, error) {
+// 校验被上传文件的大小,不超过20M; jsonInput文件不超过600KB
+func CheckUploadFileSize(paramValue, paramName string, maxFileSize int64) (string, error) {
     realPath, err := filepath.Abs(paramValue)
     if err != nil {
         return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramName))
     }
     info, err := os.Stat(realPath)
     if err != nil {
+        if os.IsPermission(err) {
+            return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_READ_HAS_NO_DIR_PERMISSION_ERROR, Language, paramName))
+        }
         return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramName))
     }
-    if info.Size() > maxUpdateFileSize {
+    if info.Size() > maxFileSize {
+        if maxFileSize == MaxMetadataFileSize {
+            return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, Language, paramName))
+        }
         return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR, Language, paramName))
     }
     return realPath, nil
@@ -263,9 +269,16 @@ func IsSelfDefHost(hostStr string) bool {
 
 // 加锁读取文件
 func ReadFileWithLock(filename string) ([]byte, error) {
+    info, err := os.Stat(filename)
+    if err != nil {
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_FAILED, Language, filename))
+    }
+    if info.Size() > MaxMetadataFileSize {
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, Language, filename))
+    }
     fd, err := os.Open(filename)
     if err != nil {
-        return nil, err
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_ERROR, Language, filename))
     }
     defer fd.Close()
 
@@ -281,7 +294,7 @@ func ReadFileWithLock(filename string) ([]byte, error) {
 
     fileByte, err := ioutil.ReadAll(fd)
     if err != nil {
-        return nil, fmt.Errorf(GetMessage(MSG_READ_FILE_FAILED, Language))
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_FAILED, Language, filename))
     }
 
     return fileByte, nil

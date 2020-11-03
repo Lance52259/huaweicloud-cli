@@ -43,14 +43,24 @@ func (p Profile) ShowJson() {
 }
 
 // 获取解密后token
-func (p Profile) GetEncryptToken() string {
-    plainText, _ := util.AesDecrypt(util.Base64Decode(p.XAuthToken), util.GCM, p.config.Crypter)
-    return string(plainText)
+func (p Profile) GetEncryptToken() (string, error) {
+    if p.XAuthToken == util.NullString {
+        return util.NullString, nil
+    }
+    bytes, err := util.Base64Decode(p.XAuthToken)
+    if err != nil {
+        return util.NullString, err
+    }
+    plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
+    if err != nil {
+        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+    }
+    return string(plainText), nil
 }
 
 // 设置profile的token
 func (p *Profile) SetEncryptToken(token string) {
-    cryptData, _ := util.AesEncrypt([]byte(token), util.GCM, p.config.Crypter)
+    cryptData, _ := util.AesEncrypt([]byte(token), util.GCM, p.config.Crypter, p.config.Nonce)
     p.XAuthToken = util.Base64Encode(cryptData)
 }
 
@@ -104,9 +114,19 @@ func (p *Profile) SetProjectId(projectId string) error {
 }
 
 // 工具升级时，将原始配置文件中的projectId解密后重新存储
-func (p Profile) GetProjectId() string {
-    plainText, _ := util.AesDecrypt(util.Base64Decode(p.ProjectId), util.GCM, p.config.Crypter)
-    return string(plainText)
+func (p Profile) GetProjectId() (string, error) {
+    if p.ProjectId == util.NullString {
+        return util.NullString, nil
+    }
+    bytes, err := util.Base64Decode(p.ProjectId)
+    if err != nil {
+        return util.NullString, err
+    }
+    plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
+    if err != nil {
+        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+    }
+    return string(plainText), nil
 }
 
 // 设置profile的名称
@@ -142,36 +162,66 @@ func (p *Profile) SetDomainId(domainId string) error {
 // 设置profile的security-token
 func (p *Profile) setEncryptSecurityToken(stsToken string) {
     if stsToken != util.NullString {
-        cryptData, _ := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.Crypter)
+        cryptData, _ := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.Crypter, p.config.Nonce)
         p.SecurityToken = util.Base64Encode(cryptData)
     }
 }
 
 // 获取解密后的临时token
-func (p Profile) GetEncryptSecurityToken() string {
-    plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecurityToken), util.GCM, p.config.Crypter)
-    return string(plainText)
+func (p Profile) GetEncryptSecurityToken() (string, error) {
+    if p.SecurityToken == util.NullString {
+        return util.NullString, nil
+    }
+    bytes, err := util.Base64Decode(p.SecurityToken)
+    if err != nil {
+        return util.NullString, err
+    }
+    plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
+    if err != nil {
+        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+    }
+    return string(plainText), nil
 }
 
-// 加密AK
-func (p Profile) GetEncryptAccessKeyId() string {
-    plainText, _ := util.AesDecrypt(util.Base64Decode(p.AccessKeyId), util.GCM, p.config.Crypter)
-    return string(plainText)
+// 获取解密后的AK
+func (p Profile) GetEncryptAccessKeyId() (string, error) {
+    if p.AccessKeyId == util.NullString {
+        return util.NullString, nil
+    }
+    bytes, err := util.Base64Decode(p.AccessKeyId)
+    if err != nil {
+        return util.NullString, err
+    }
+    plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
+    if err != nil {
+        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+    }
+    return string(plainText), nil
 }
 
 // 设置profile的AKSK,校验并加密AK和SK
 func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
-    cryptAk, _ := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.config.Crypter)
+    cryptAk, _ := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.config.Crypter, p.config.Nonce)
     p.AccessKeyId = util.Base64Encode(cryptAk)
-    cryptSk, _ := util.AesEncrypt([]byte(SecretAccessKey), util.GCM, p.config.Crypter)
+    cryptSk, _ := util.AesEncrypt([]byte(SecretAccessKey), util.GCM, p.config.Crypter, p.config.Nonce)
     p.SecretAccessKey = util.Base64Encode(cryptSk)
     return nil
 }
 
-// 获取解密后的临时token
-func (p *Profile) GetEncryptSecretAccessKey() string {
-    plainText, _ := util.AesDecrypt(util.Base64Decode(p.SecretAccessKey), util.GCM, p.config.Crypter)
-    return string(plainText)
+// 获取解密后的SK
+func (p *Profile) GetEncryptSecretAccessKey() (string, error) {
+    if p.SecretAccessKey == util.NullString {
+        return util.NullString, nil
+    }
+    bytes, err := util.Base64Decode(p.SecretAccessKey)
+    if err != nil {
+        return util.NullString, err
+    }
+    plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
+    if err != nil {
+        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+    }
+    return string(plainText), nil
 }
 
 // 添加配置信息

@@ -194,24 +194,24 @@ func apiContainParamIgnoreCase(key string, operations map[string][]string) (cont
     return false, key
 }
 
-func isServiceValid(service string) (valid bool, standardService string) {
+func isServiceValid(service string) (string, error) {
     services, globalService, isLocalCache, err := getAllService()
     if err != nil {
-        return false, service
+        return service, err
     }
-    valid, standardService = isContainParamIgnoreCase(service, services)
+    valid, standardService := isContainParamIgnoreCase(service, services)
     if valid {
         config.IsGlobalService = util.IsContainParam(service, globalService)
-        return true, standardService
+        return standardService, nil
     }
 
     if !isLocalCache {
-        return false, service
+        return service, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, config.Language, service))
     }
 
     remoteServices, globalRegion, err := getServicesFromRemote(config.ServicesUrl)
     if err != nil {
-        return false, service
+        return service, err
     }
 
     // 写入文件前，对服务进行排序
@@ -220,8 +220,12 @@ func isServiceValid(service string) (valid bool, standardService string) {
 
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
     writeLocalCache(fileName, remoteServices, globalRegion)
-    config.IsGlobalService = util.IsContainParam(service, globalRegion)
-    return isContainParamIgnoreCase(service, remoteServices)
+    valid, standardService = isContainParamIgnoreCase(service, remoteServices)
+    if valid {
+        config.IsGlobalService = util.IsContainParam(service, globalService)
+        return standardService, nil
+    }
+    return service, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, config.Language, service))
 }
 
 func isOperationValid(service string, operation string) (valid, isMultiple bool, standardOperation string) {
@@ -272,9 +276,9 @@ func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool
         return
     }
 
-    valid, standardService := isServiceValid(service)
-    if !valid {
-        util.Errorln(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, config.Language, service))
+    standardService, err := isServiceValid(service)
+    if err != nil {
+        util.Errorln(err)
         fmt.Println()
         util.Warnln(util.GetMessage(util.MSG_SERVICE_HELP_TIP, config.Language))
         return
@@ -334,7 +338,7 @@ func GetFileDirAndName(paramValue string) (string, string, error) {
 
 func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
     paramKey, paramValue := getParamDetail(cliContext.pathParams[0])
-    realPath, err := util.CheckUpdateFileSize(paramValue, paramKey)
+    realPath, err := util.CheckUploadFileSize(paramValue, paramKey, util.MaxUploadFileSize)
     if err != nil {
         return err
     }
@@ -347,8 +351,10 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
     cliRequest.ContentType = config.ContentType[strings.ToLower(suffix)]
     jsonBytes, err := ioutil.ReadFile(realPath)
     if err != nil {
-        util.Errorln(util.GetMessage(util.MSG_READ_OBJECT_FILE_ERROR, config.Language))
-        return err
+        if os.IsPermission(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_READ_HAS_NO_PERMISSION_ERROR, config.Language, paramKey))
+        }
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, paramKey))
     }
     cliRequest.Body = jsonBytes
     return nil
@@ -460,20 +466,34 @@ func checkRegion(command Command, region string, regionIndex int) error {
     }
 
     var isRegionTrue bool
-    regionList, err := GetApiRegionList(command.service, command.operation, command.isMultiple)
-    if err == nil && len(regionList.RegionList) > 0 {
-        for _, tempRegion := range regionList.RegionList {
-            if region == tempRegion {
-                isRegionTrue = true
-                break
-            }
-        }
-    } else {
+    regionList, isLocal, err := GetApiRegionList(command.service, command.operation, command.isMultiple)
+    if err != nil || len(regionList.RegionList) == 0 {
         return fmt.Errorf(util.GetMessage(util.MSG_GET_API_REGION_LIST_ERROR, config.Language))
     }
 
+    isRegionTrue = isRegionInRegionList(region, regionList.RegionList)
+
     if (isNormalGlobalService(command.service) || isSpecialGlobalService(command.service)) && region == meta.GlobalRegion {
         isRegionTrue = true
+    }
+
+    if !isRegionTrue && isLocal {
+        split := strings.Split(command.operation, refSeparator)
+        apiVersion := util.NullString
+        if len(split) == 2 {
+            apiVersion = strings.ReplaceAll(split[1], config.Colon, atSign)
+        }
+        remoteRegionList, err := getApiRegionListFromRemote(command.service, config.RegionListUrl, split, command.isMultiple)
+        if err == nil && len(regionList.RegionList) != 0 {
+            regionListPath := meta.GetServicePath(command.service) + meta.RegionList
+            if err = util.MakeDirIfNotExist(regionListPath); err == nil {
+                suffix := getTemplateSuffix(meta.RegionListFile, apiVersion)
+                fileName := meta.GetServicePath(command.service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + meta.JsonSuffix
+                newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
+                _ = newCache.Write()
+            }
+            isRegionTrue = isRegionInRegionList(region, remoteRegionList.RegionList)
+        }
     }
     if !isRegionTrue {
         var regionStr string
@@ -487,6 +507,15 @@ func checkRegion(command Command, region string, regionIndex int) error {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Language, region, regionStr))
     }
     return nil
+}
+
+func isRegionInRegionList(regionValue string, regionList []string) bool {
+    for _, tempRegion := range regionList {
+        if regionValue == tempRegion {
+            return true
+        }
+    }
+    return false
 }
 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
@@ -1071,12 +1100,15 @@ func (ctx *Context) getInputJsonFile() error {
     if !strings.HasSuffix(inputFilePath, meta.JsonSuffix) {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, config.Language, inputFileKey, meta.JsonSuffix))
     }
-    realPath, err := util.CheckUpdateFileSize(inputFilePath, inputFileKey)
+    realPath, err := util.CheckUploadFileSize(inputFilePath, inputFileKey, util.MaxMetadataFileSize)
     if err != nil {
         return err
     }
     jsonBytes, err := ioutil.ReadFile(realPath)
     if err != nil {
+        if os.IsPermission(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_READ_HAS_NO_PERMISSION_ERROR, config.Language, inputFileKey))
+        }
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, inputFileKey))
     }
 
@@ -1331,18 +1363,29 @@ func getCredential(request *http.Request, authMode meta.AuthMode) (err error) {
 
     switch authMode {
     case meta.XAuthToken:
-        token := currentProfile.GetEncryptToken()
-        if len(token) == 0 {
+        token, err := currentProfile.GetEncryptToken()
+        if err != nil || token == util.NullString {
             return fmt.Errorf(util.GetMessage(util.MSG_INVALID_TOKEN_ERROR, config.Language))
         }
 
         request.Header.Add(config.XAuthToken, token)
     case meta.ObAkSk:
-        err = util.GetCredentialOBSAKSK(request, currentProfile.GetEncryptAccessKeyId(), currentProfile.GetEncryptSecretAccessKey(), currentProfile.GetEncryptSecurityToken())
+        accessKeyId, akErr := currentProfile.GetEncryptAccessKeyId()
+        secretAccessKey, skErr := currentProfile.GetEncryptSecretAccessKey()
+        securityToken, stsTTokenErr := currentProfile.GetEncryptSecurityToken()
+        if akErr != nil || skErr != nil || stsTTokenErr != nil {
+            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, config.Language))
+        }
+        err = util.GetCredentialOBSAKSK(request, accessKeyId, secretAccessKey, securityToken)
     case meta.AkSk:
         fallthrough
     default:
-        err = util.GetCredentialAKSK(request, currentProfile.GetEncryptAccessKeyId(), currentProfile.GetEncryptSecretAccessKey())
+        accessKeyId, akErr := currentProfile.GetEncryptAccessKeyId()
+        secretAccessKey, skErr := currentProfile.GetEncryptSecretAccessKey()
+        if akErr != nil || skErr != nil {
+            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, config.Language))
+        }
+        err = util.GetCredentialAKSK(request, accessKeyId, secretAccessKey)
     }
 
     return err
@@ -1663,7 +1706,11 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
     if err != nil {
         return err
     }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key})
+    nonceStr, err := util.GenerateCryptKey()
+    if err != nil {
+        return err
+    }
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
     ak, sk, domainId := cliContext.getAnonymousAKSK()
     if ak == util.NullString {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.Language, config.AccessKey))
@@ -1705,7 +1752,11 @@ func createAndSetUserProfile(cliContext *Context) error {
     if err != nil {
         return err
     }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key})
+    nonceStr, err := util.GenerateCryptKey()
+    if err != nil {
+        return err
+    }
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
 
     // ParamsLib为全局变量，在getIamToken时会被修改。然后执行getLamToken操作后，需要恢复ParamsLib。
     // 所以在做getIamToken之前，使用临时变量apiParamsLib保存paramsLib的值

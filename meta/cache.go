@@ -5,6 +5,7 @@ import (
     "encoding/json"
     "fmt"
     "hwcloudcli/util"
+    "path/filepath"
     "time"
 )
 
@@ -35,10 +36,10 @@ func NewFileCache(fcType CacheType, filename string, data CliData, loadFlag bool
 func (fc *FileCache) Load() error {
     dataByte, err := util.ReadFileWithLock(fc.filename)
     if err != nil || fc.Data == nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, fc.filename))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, filepath.Base(fc.filename)))
     }
     if fc.updateTime, err = fc.Data.Parse(dataByte); err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, fc.filename))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_FORMAT_ERROR, Language, filepath.Base(fc.filename)))
     }
     fc.LoadFlag = true
     return nil
@@ -47,18 +48,18 @@ func (fc *FileCache) Load() error {
 // 写本地缓存数据
 func (fc *FileCache) Write() error {
     if !fc.LoadFlag || fc.Data == nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_NOLOAD_ERROR, Language, fc.filename))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_NOLOAD_ERROR, Language, filepath.Base(fc.filename)))
     }
 
     dataByte, err := fc.Data.GetBytes()
     if err != nil {
         util.CLIDebug(fmt.Sprintf("Failed to update cache time:%v.", err))
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_UPDATETIME_ERROR, Language, fc.filename))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_UPDATETIME_ERROR, Language, filepath.Base(fc.filename)))
     }
 
     if err = util.WriteFileWithLock(fc.filename, dataByte); err != nil {
         util.CLIDebug(fmt.Sprintf("Update cache time failed:%v", err))
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_FAILED_ERROR, Language, fc.filename))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_FAILED_ERROR, Language, filepath.Base(fc.filename)))
     }
     return nil
 }
