@@ -11,6 +11,7 @@ import (
 
 var (
     DebugMode      = false
+    DryRunMode     = false
     debugLog       *log.Logger
     CliFileAbsPath = ""
     CliHome        = ""
@@ -19,9 +20,13 @@ var (
 // 设置debug模式
 func SetCLIWorkMode(commandStr []string) {
     for i := 0; i < len(commandStr); i++ {
-        if commandStr[i] == "--debug" {
+        if commandStr[i] == ParamDebug {
             DebugMode = true
-            break
+            continue
+        }
+        if commandStr[i] == ParamDryRun {
+            DryRunMode = true
+            continue
         }
     }
     debugLog = log.New(os.Stdout, "[debug info] ", log.LstdFlags)
@@ -51,8 +56,8 @@ func SetCliAbsPath() error {
     arr := strings.Split(cmd, string(os.PathSeparator))
     cliName := arr[len(arr)-1]
     CLIDebug(fmt.Sprintf("cliname=%s", cliName))
-    if !strings.HasSuffix(cliName, ".exe") && IsWindows() {
-        cliName = cliName + ".exe"
+    if !strings.HasSuffix(cliName, binarySuffix) && IsWindows() {
+        cliName = cliName + binarySuffix
     }
     CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
     // 在cliHome下 查找文件是否存在
@@ -62,7 +67,7 @@ func SetCliAbsPath() error {
     }
     CLIDebug(fmt.Sprintf("%s not exist.", CliFileAbsPath))
     // 不存在则需从path中查找 windows不区分大小写，linux为大写PATH
-    pathArray := strings.Split(os.Getenv("PATH"), string(os.PathListSeparator))
+    pathArray := strings.Split(os.Getenv(pathEnvironmentVar), string(os.PathListSeparator))
     for _, path := range pathArray {
         CliHome = path
         CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
@@ -78,6 +83,11 @@ func SetCliAbsPath() error {
 // 判断是否是debug模式
 func IsDebug() bool {
     return DebugMode
+}
+
+// 判断是否是dry-run模式
+func IsDryRun() bool {
+    return DryRunMode
 }
 
 // debug模式下输出debug信息

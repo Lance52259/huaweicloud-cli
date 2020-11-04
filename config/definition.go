@@ -11,7 +11,7 @@ const (
     DefaultProfile         = "default"
     OneSpaceStr            = " "
     separator              = "/"
-    semicolon              = ";"
+    Semicolon              = ";"
     Colon                  = ":"
     asterisk               = "*"
     requiredStr            = "required"
@@ -69,6 +69,7 @@ const (
     AvailableOperation     = "Available Operations"
     Debug                  = "debug"
     Help                   = "help"
+    DryRun                 = "dryrun"
     RawFormat              = "raw"
     JsonFormat             = "json"
     TableFormat            = "table"
@@ -246,6 +247,7 @@ var (
         XAuthToken:      util.MSG_X_AUTH_TOKEN_USAGE_TIP,
         ReadTimeout:     util.MSG_READ_TIMEOUT_USAGE_TIP,
         ConnectTimeout:  util.MSG_CONNECT_TIMEOUT_USAGE_TIP,
+        DryRun:          util.MSG_DRYRUN_USAGE_TIP,
     }
     configureParamsLen = map[string]int{
         AccessKey:     20,

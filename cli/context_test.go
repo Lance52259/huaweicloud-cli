@@ -6,6 +6,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "net/http"
     "strings"
     "testing"
 )
@@ -403,4 +404,26 @@ func TestIsContainReservedParam(t *testing.T) {
     standardParamKey = isContainReservedParam("aa", authReservedCommand)
     assert.Equal(t, util.NullString, standardParamKey)
 
+}
+
+func TestBuildRequestWhenDryRun(t *testing.T) {
+    headerMap := map[string][]string{
+        "key1": {"value1a","value1b"},
+        "key2": {"value2"},
+        config.XAuthToken: {"value3"},
+    }
+    request := &http.Request{Header: headerMap, Method: postMethod}
+    preRequest := &meta.CLIRequest{Body: `{
+        "az_codes": [
+            "cn-north-7a"
+    ],
+        "capacity": 0.125,
+        "engine": "Redis",
+        "engine_version": "4.0",
+        "name": "abc-008",
+        "no_password_access": true,
+        "security_group_id": "security_group_id"
+    }`}
+    buildRequestWhenDryRun(request, preRequest, config.ApiExplorerDomain)
+    assert.True(t, true)
 }

@@ -98,7 +98,7 @@ func isHelpParam(input string) bool {
 }
 
 func isNoValueParam(input string) bool {
-    return isHelpParam(input) || strings.EqualFold(input, paramDebug) || strings.EqualFold(input, yes) || strings.EqualFold(input, clear)
+    return isHelpParam(input) || strings.EqualFold(input, util.ParamDebug) || strings.EqualFold(input, yes) || strings.EqualFold(input, clear) || strings.EqualFold(input, util.ParamDryRun)
 }
 
 func getCommandParams(input []string) []string {
@@ -1513,6 +1513,10 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
             return nil, err
         }
     }
+    if util.IsDryRun() {
+        buildRequestWhenDryRun(request, preRequest, url)
+        return nil, nil
+    }
 
     response, err := sendRequest(request)
     if err != nil {
@@ -1795,6 +1799,8 @@ func setProfileFromConfig(cliContext *Context) error {
 }
 
 func processServiceCommand(serviceCmd []string) {
+    // 移除某些参数(--dryrun)
+    serviceCmd = removeSystemParam(serviceCmd, util.ParamDryRun)
     if err := checkTimeoutParams(serviceCmd); err != nil {
         util.Errorln(err)
         return
@@ -1882,7 +1888,7 @@ func ProcessCommand(inputCmd []string) {
     }
 
     // 移除某些参数(--debug -y)
-    command = removeSystemParam(command)
+    command = removeSystemParam(command, util.ParamDebug, yes)
 
     // 处理 hcloud 与 hcloud --help
     if !PreCheckInput(command) {
@@ -1906,24 +1912,16 @@ func ProcessCommand(inputCmd []string) {
     processServiceCommand(command)
 }
 
-func removeSystemParam(inputParams []string) []string {
-    // 移除--debug选项
-    for i := 0; i < len(inputParams); i++ {
-        if strings.EqualFold(inputParams[i], paramDebug) {
-            inputParams = append(inputParams[:i], inputParams[i+1:]...)
-            break
+func removeSystemParam(inputParams []string, targetParams ...string) []string {
+    // 移除--debug, -y, --dryrun 选项
+    for i := len(inputParams) - 1; i >= 0; i-- {
+        for _, v := range targetParams {
+            if strings.EqualFold(inputParams[i], v) {
+                inputParams = append(inputParams[:i], inputParams[i+1:]...)
+                break
+            }
         }
     }
-
-    // 移除-y选项
-    for i := 0; i < len(inputParams); i++ {
-        if strings.EqualFold(inputParams[i], yes) {
-            inputParams = append(inputParams[:i], inputParams[i+1:]...)
-            break
-        }
-    }
-
-    os.Args = inputParams
     return inputParams
 }
 
@@ -1959,7 +1957,7 @@ func checkTimeoutParams(commandStr []string) error {
     }
 
     if isReadTimeoutFromCommand && isConnectTimeoutFromCommand {
-        util.CLIDebug(fmt.Sprintf("ReadTimeout: %ds , ConnectTimeout: %ds", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
+        util.CLIDebug(fmt.Sprintf("ReadTimeout: %ds, ConnectTimeout: %ds", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
         return nil
     }
 
@@ -1982,7 +1980,7 @@ func checkTimeoutParams(commandStr []string) error {
             TimeoutMap[config.ReadTimeout] = time.Duration(currentProfile.ReadTimeout)
         }
     }
-    util.CLIDebug(fmt.Sprintf("ReadTimeout: %ds , ConnectTimeout: %ds", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
+    util.CLIDebug(fmt.Sprintf("ReadTimeout: %ds, ConnectTimeout: %ds", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
     return nil
 }
 

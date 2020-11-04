@@ -199,7 +199,9 @@ func (c *Command) execute(cliContext *Context) {
         util.Errorln(err)
         return
     }
-
+    if response == nil {
+        return
+    }
     waitOpera := c.definition.Wait
     if waitOpera != nil && isSuccess(response.StatusCode) {
         waitCtx, err := buildWaitContext(cliContext, response)

@@ -5,6 +5,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/devstar"
     "hwcloudcli/meta"
+    "hwcloudcli/util"
     "time"
 )
 
@@ -14,13 +15,10 @@ const (
     iamServer        = "iam"
     cdnServer        = "cdn"
     meetingServer    = "Meeting"
-    projectManServer = "ProjectMan"
 
     // 接口名称
     getTokenByPassword    = "KeystoneCreateUserTokenByPassword"
     exchangeToken         = "KeystoneCreateScopedToken"
-    currentUserInfo       = "currentUserInfo"
-    keystoneValidateToken = "KeystoneValidateToken"
 
     // 参数项目id  配置中的项目id systemProjectId 在config包中定义
     userProjectId         = "project_id"
@@ -105,6 +103,7 @@ const (
 var OptionsLib = []string{
     config.Help,
     config.Debug,
+    config.DryRun,
     config.Region,
     config.AccessKey,
     config.SecretKey,
@@ -246,7 +245,6 @@ const (
     paramDomainId       = "--domain-id"
     paramConnectTimeOut = "--connect-timeout"
     paramReadTimeOut    = "--read-timeout"
-    paramDebug          = "--debug"
     paramHelp           = "--help"
 )
 
@@ -256,7 +254,7 @@ const (
 )
 
 var (
-    paramCommand         = []string{paramHelp, paramDebug, paramRegion, paramProjectId, paramProfile, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
+    paramCommand         = []string{paramHelp, util.ParamDebug, paramRegion, paramProjectId, paramProfile, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
     authReservedCommand  = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain, config.XAuthToken, config.SystemProjectId, userProjectId}
     systemCommand        = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate}
     configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId, paramConnectTimeOut, paramReadTimeOut}
@@ -265,6 +263,7 @@ var (
     configureDeleteParam = []string{paramProfile}
     autoCompleteParam    = []string{config.On, config.Off}
     requestMethodList    = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
+    authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth}
     regionConflictApi    = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0"}
     CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1"}
 )
