@@ -8,53 +8,51 @@ import (
     "testing"
 )
 
-
-
-func TestProcessInitializrCommand(t *testing.T)  {
-	fields := strings.Fields("hc.exe initializr t Spring Boot官方模板")
-	ProcessInitializrCommand(fields)
-	assert.True(t, true)
+func TestProcessInitializrCommand(t *testing.T) {
+    fields := strings.Fields("hc.exe initializr t Spring Boot官方模板")
+    ProcessInitializrCommand(fields)
+    assert.True(t, true)
 }
 
-func TestProcessInitializrCommand3(t *testing.T)  {
-	fields := strings.Fields("hc.exe initializr h")
-	ProcessInitializrCommand(fields)
-	assert.True(t, true)
+func TestProcessInitializrCommand3(t *testing.T) {
+    fields := strings.Fields("hc.exe initializr h")
+    ProcessInitializrCommand(fields)
+    assert.True(t, true)
 }
 
 func TestGetCmd(t *testing.T) {
-	fields := strings.Fields("hc.exe initializr t spring boot")
-	cmd, _ := getCmd(fields)
-	assert.NotNil(t, cmd)
+    fields := strings.Fields("hc.exe initializr t spring boot")
+    cmd, _ := getCmd(fields)
+    assert.NotNil(t, cmd)
 }
 
 func TestGetCmd2(t *testing.T) {
-	fields := strings.Fields("hc.exe initializr t spring")
-	cmd, _ := getCmd(fields)
-	assert.NotNil(t, cmd)
+    fields := strings.Fields("hc.exe initializr t spring")
+    cmd, _ := getCmd(fields)
+    assert.NotNil(t, cmd)
 }
 
-func TestIsTepmlateCmd(t *testing.T)  {
-	flag := isTepmlateCmd("template")
-	assert.True(t, flag)
+func TestIsTepmlateCmd(t *testing.T) {
+    flag := isTepmlateCmd("template")
+    assert.True(t, flag)
 }
 
-func TestIsGenerateCmd(t *testing.T)  {
-	flag := isGenerateCmd("generate")
-	assert.True(t, flag)
+func TestIsGenerateCmd(t *testing.T) {
+    flag := isGenerateCmd("generate")
+    assert.True(t, flag)
 }
 
-func TestIsHelp(t *testing.T)  {
-	flag := isHelp("help")
-	assert.True(t, flag)
+func TestIsHelp(t *testing.T) {
+    flag := isHelp("help")
+    assert.True(t, flag)
 }
 
-func TestGetParam(t *testing.T)  {
-	param := getParam("spring")
-	assert.Equal(t, param, "spring")
+func TestGetParam(t *testing.T) {
+    param := getParam("spring")
+    assert.Equal(t, param, "spring")
 }
 
-func TestTemplateList(t *testing.T)  {
+func TestTemplateList(t *testing.T) {
     templates := new(Templates)
     templates.Count = 1
     template := new(Template)
@@ -66,7 +64,7 @@ func TestTemplateList(t *testing.T)  {
     assert.True(t, true)
 }
 
-func TestShowDetail(t *testing.T)  {
-	showDetial("sfdsfsdalkjskldfa!!!@@@")
-	assert.True(t, true)
+func TestShowDetail(t *testing.T) {
+    showDetial("sfdsfsdalkjskldfa!!!@@@")
+    assert.True(t, true)
 }
