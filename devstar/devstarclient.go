@@ -79,13 +79,13 @@ func runJob(param JobParam) (string, error) {
     jsonStr, err := json.Marshal(param)
     if err != nil {
         util.Errorln(err)
-        return "", err
+        return util.NullString, err
     }
     // 提交请求
     reqest, err := http.NewRequest(post, urlStr, bytes.NewBuffer(jsonStr))
     if err != nil {
         util.Errorln("response error", err)
-        return "", err
+        return util.NullString, err
     }
 
     setHeader(reqest)
@@ -93,21 +93,21 @@ func runJob(param JobParam) (string, error) {
     resp, resperr := client.Do(reqest)
     if resperr != nil {
         util.Errorln(resperr)
-        return "", err
+        return util.NullString, err
     }
     defer resp.Body.Close()
 
     result, err := ioutil.ReadAll(resp.Body)
     if err != nil {
         util.Errorln("response error", err)
-        return "", err
+        return util.NullString, err
     }
 
     j := new(JobResult)
     err = json.Unmarshal(result, j)
     if err != nil {
         util.Errorln("response error", err)
-        return "", err
+        return util.NullString, err
     }
     return j.JobId, nil
 }
