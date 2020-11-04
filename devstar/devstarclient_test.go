@@ -24,9 +24,9 @@ func TestRunJob(t *testing.T) {
     param := new(JobParam)
     // 先声明map
     properties := make(map[string]string)
-    param.Repo_type = 1
-    param.Application_name = "app"
-    param.Template_id = template.Id
+    param.RepoType = 1
+    param.ApplicationName = "app"
+    param.TemplateId = template.Id
     param.Properties = properties
     id := runJob(*param)
     assert.NotNil(t, id)

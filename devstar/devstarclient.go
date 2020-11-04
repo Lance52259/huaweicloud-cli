@@ -16,6 +16,11 @@ import (
     "time"
 )
 
+const (
+   POST = "POST"
+   GET  = "GET"
+   appzip = "\\app.zip"
+)
 
 func initHttpClient() *http.Client {
 	client := &http.Client{Timeout: 30 * time.Second}
@@ -63,34 +68,34 @@ func runJob(param JobParam) string {
 
 	jsonStr, err := json.Marshal(param)
 	if err != nil {
-		panic(err)
+		util.Errorln(err)
 	}
 	// 提交请求
-	reqest, err := http.NewRequest("POST", urlStr, bytes.NewBuffer(jsonStr))
+	reqest, err := http.NewRequest(POST, urlStr, bytes.NewBuffer(jsonStr))
 	if err != nil {
-		panic(err)
+		util.Errorln("response error", err)
 	}
 
 	setHeader(reqest)
 
 	resp, resperr := client.Do(reqest)
 	if resperr != nil {
-		panic(resperr)
+		util.Errorln(resperr)
 	}
 	defer resp.Body.Close()
 
 	result, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
-		panic(err)
+		util.Errorln("response error", err)
 	}
 
 
 	j := new(JobResult)
 	err = json.Unmarshal(result, j)
 	if err != nil {
-		panic(err)
+		util.Errorln("response error", err)
 	}
-	return j.Job_id
+	return j.JobId
 }
 
 func GetBytes(url string) []byte {
@@ -99,18 +104,18 @@ func GetBytes(url string) []byte {
 	client := initHttpClient()
 
 	// 提交请求
-	reqest, err := http.NewRequest("GET", url, nil)
+	reqest, err := http.NewRequest(GET, url, nil)
 
 	setHeader(reqest)
 
 	if err != nil {
-		panic(err)
+		util.Errorln("reqest error", err)
 	}
 
 	// 处理返回结果
 	response, resperr := client.Do(reqest)
 	if resperr != nil {
-		panic(resperr)
+		util.Errorln("response error", err)
 	}
 	defer response.Body.Close()
 	var buffer [512]byte
@@ -121,7 +126,7 @@ func GetBytes(url string) []byte {
 		if err != nil && err == io.EOF {
 			break
 		} else if err != nil {
-			panic(err)
+			util.Errorln("response error", err)
 		}
 	}
 
@@ -148,7 +153,7 @@ func getJobStatus(job_id string) string {
     if err != nil {
         util.Errorln("Can't decode json message", err)
     }
-    return msgs.Job_result
+    return msgs.JobResult
 }
 
 func downloadApp(job_id string) bool {
@@ -156,16 +161,16 @@ func downloadApp(job_id string) bool {
     code := GetBytes(urlStr)
     dir, err := os.Getwd()
     if err != nil {
-        panic(err)
+        return false
     }
-    dstFile, err := os.Create(dir + "\\app.zip")
+    dstFile, err := os.Create(dir + appzip)
     if err != nil {
         util.Errorln(err.Error())
         return false
     }
     defer dstFile.Close()
     util.Infoln("success")
-    util.Infoln("File has been downloaded to: " + dir + "\\app.zip")
+    util.Infoln("File has been downloaded to: " + dir + appzip)
     written, err := io.Copy(dstFile, bytes.NewReader(code))
     if written != 0 && err == nil {
         return true

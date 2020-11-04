@@ -26,16 +26,16 @@ type Propertie struct {
 }
 
 type JobParam struct {
-	Application_name string `json:"application_name"`
-	Repo_type int `json:"repo_type"`
-	Template_id string `json:"template_id"`
+	ApplicationName string `json:"application_name"`
+	RepoType int `json:"repo_type"`
+	TemplateId string `json:"template_id"`
 	Properties map[string]string `json:"properties"`
 }
 
 type JobResult struct {
-	Job_id string
+	JobId string `json:"job_id"`
 }
 
 type Job struct {
-	Job_result string
+	JobResult string `json:"job_result"`
 }

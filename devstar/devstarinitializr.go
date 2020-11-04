@@ -8,7 +8,20 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"hwcloudcli/util"
 )
+
+const (
+  templateCmd = "template"
+  generateCmd = "generate"
+  helpCmd = "help"
+  emptyString = ""
+  success = "success"
+  failed = "error"
+  timeout = 60
+  obsRepoType = 1
+)
+
 
 var templateNameReg = regexp.MustCompile("[a-zA-Z0-9_ ]{1,32}")
 
@@ -56,19 +69,19 @@ func getCmd(initializrCmd []string) (cmd string, param string) {
 }
 
 func isTepmlateCmd(command string) bool {
-   return strings.EqualFold(command, "t") || strings.EqualFold(command, "template")
+   return strings.EqualFold(command, "t") || strings.EqualFold(command, templateCmd)
 }
 
 func isGenerateCmd(command string) bool {
-	return strings.EqualFold(command, "g") || strings.EqualFold(command, "generate")
+	return strings.EqualFold(command, "g") || strings.EqualFold(command, generateCmd)
 }
 
 func isHelp(command string) bool {
-	return strings.EqualFold(command, "h") || strings.EqualFold(command, "help")
+	return strings.EqualFold(command, "h") || strings.EqualFold(command, helpCmd)
 }
 
 func getParam(keywords string) string {
-	if keywords == ""{
+	if keywords == emptyString{
 		fmt.Println("Please enter a template name to search for keywords")
 		keywords = getInputByScanner()
 		if !templateNameReg.MatchString(keywords){
@@ -96,7 +109,7 @@ func showDetail(list *Templates) {
 		num := getInputByScanner()
 		templateNum, err := strconv.Atoi(num)
 		if err != nil {
-			panic(err)
+			util.Errorln(err)
 		}
 		template = list.Templates[templateNum]
 	}
@@ -117,7 +130,7 @@ func generate(keywords string) {
 		num := getInputByScanner()
 		templateNum, err := strconv.Atoi(num)
 		if err != nil {
-			panic(err)
+			util.Errorln(err)
 		}
 		template = list.Templates[templateNum]
 		fmt.Println()
@@ -147,9 +160,9 @@ func generate(keywords string) {
 			properties[s.Key] = value
 		}
 	}
-	param.Repo_type = 1
-	param.Application_name = "app"
-	param.Template_id = template.Id
+	param.RepoType = obsRepoType
+	param.ApplicationName = "app"
+	param.TemplateId = template.Id
 	param.Properties = properties
 
 	jobId := runJob(*param)
@@ -159,10 +172,10 @@ func generate(keywords string) {
 	var i = 0
 	for {
 		status = getJobStatus(jobId)
-		if status == "success" || status == "error" {
+		if status == success || status == failed {
 			break
 		}
-		if i > 60 {
+		if i > timeout {
 			fmt.Println("Timeout, task ID ："+ jobId)
 			break
 		}
@@ -172,10 +185,10 @@ func generate(keywords string) {
 	}
 
 	fmt.Println()
-	if status == "error" {
+	if status == failed {
 		fmt.Println("failed. Please try again or contact the administrator")
 	}
-	if status == "success"{
+	if status == success{
 		downloadApp(jobId)
 	}
 	os.Exit(0)
