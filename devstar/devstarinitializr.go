@@ -110,6 +110,7 @@ func showDetail(list *Templates) {
 		templateNum, err := strconv.Atoi(num)
 		if err != nil {
 			util.Errorln(err)
+			os.Exit(-1)
 		}
 		template = list.Templates[templateNum]
 	}
@@ -131,6 +132,7 @@ func generate(keywords string) {
 		templateNum, err := strconv.Atoi(num)
 		if err != nil {
 			util.Errorln(err)
+			os.Exit(-1)
 		}
 		template = list.Templates[templateNum]
 		fmt.Println()

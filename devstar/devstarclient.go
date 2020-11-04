@@ -41,6 +41,7 @@ func listTemplate(key string) *Templates {
     err := json.Unmarshal(get, msgs)
     if err != nil {
         util.Errorln("Can't decode json message", err)
+		os.Exit(-1)
     }
     if len(msgs.Templates) == 0 {
         util.Errorln("Template Not found")
@@ -56,6 +57,7 @@ func detailTemplate(id string) *Template {
     err := json.Unmarshal(get, msgs)
     if err != nil {
         util.Errorln("Can't decode json message", err)
+		os.Exit(-1)
     }
     return msgs
 }
@@ -69,11 +71,13 @@ func runJob(param JobParam) string {
 	jsonStr, err := json.Marshal(param)
 	if err != nil {
 		util.Errorln(err)
+		os.Exit(-1)
 	}
 	// 提交请求
 	reqest, err := http.NewRequest(POST, urlStr, bytes.NewBuffer(jsonStr))
 	if err != nil {
 		util.Errorln("response error", err)
+		os.Exit(-1)
 	}
 
 	setHeader(reqest)
@@ -87,6 +91,7 @@ func runJob(param JobParam) string {
 	result, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
 		util.Errorln("response error", err)
+		os.Exit(-1)
 	}
 
 
@@ -94,6 +99,7 @@ func runJob(param JobParam) string {
 	err = json.Unmarshal(result, j)
 	if err != nil {
 		util.Errorln("response error", err)
+		os.Exit(-1)
 	}
 	return j.JobId
 }
@@ -104,18 +110,20 @@ func GetBytes(url string) []byte {
 	client := initHttpClient()
 
 	// 提交请求
-	reqest, err := http.NewRequest(GET, url, nil)
+	request, err := http.NewRequest(GET, url, nil)
 
-	setHeader(reqest)
+	setHeader(request)
 
 	if err != nil {
-		util.Errorln("reqest error", err)
+		util.Errorln("request error", err)
+		os.Exit(-1)
 	}
 
 	// 处理返回结果
-	response, resperr := client.Do(reqest)
+	response, resperr := client.Do(request)
 	if resperr != nil {
 		util.Errorln("response error", err)
+		os.Exit(-1)
 	}
 	defer response.Body.Close()
 	var buffer [512]byte
@@ -127,6 +135,7 @@ func GetBytes(url string) []byte {
 			break
 		} else if err != nil {
 			util.Errorln("response error", err)
+			os.Exit(-1)
 		}
 	}
 
@@ -152,6 +161,7 @@ func getJobStatus(job_id string) string {
     err := json.Unmarshal(get, msgs)
     if err != nil {
         util.Errorln("Can't decode json message", err)
+		os.Exit(-1)
     }
     return msgs.JobResult
 }
