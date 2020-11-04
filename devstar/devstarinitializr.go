@@ -2,12 +2,12 @@
 package devstar
 
 import (
-	"fmt"
-	"hwcloudcli/util"
-	"regexp"
-	"strconv"
-	"strings"
-	"time"
+    "fmt"
+    "hwcloudcli/util"
+    "regexp"
+    "strconv"
+    "strings"
+    "time"
 )
 
 const (
@@ -32,8 +32,8 @@ func ProcessInitializrCommand(initializrCmd []string) {
         keywords := getParam(param)
         list, err:= listTemplate(keywords)
         if err != nil {
-			return
-		}
+            return
+        }
         showDetail(list)
     } else if isHelp(cmd) {
         Help()
@@ -109,7 +109,7 @@ func showDetail(list *Templates) {
         templateNum, err := strconv.Atoi(num)
         if err != nil {
             util.Errorln(err)
-			return
+            return
         }
         template = list.Templates[templateNum]
     }
@@ -118,9 +118,9 @@ func showDetail(list *Templates) {
 
 func generate(keywords string) {
     list, err:= listTemplate(keywords)
-	if err != nil {
-		return
-	}
+    if err != nil {
+        return
+    }
     fmt.Println("Get the following template:")
     for i, s := range list.Templates {
         fmt.Print(" ")
@@ -134,7 +134,7 @@ func generate(keywords string) {
         templateNum, err := strconv.Atoi(num)
         if err != nil {
             util.Errorln(err)
-			return
+            return
         }
         template = list.Templates[templateNum]
         fmt.Println()
@@ -144,9 +144,9 @@ func generate(keywords string) {
     // 先声明map
     properties := make(map[string]string)
     t, err := detailTemplate(template.Id)
-	if err != nil {
-		return
-	}
+    if err != nil {
+        return
+    }
     if len(t.Properties) != 0 {
         fmt.Println("Please input values for below parameters:")
         fmt.Println()
@@ -172,9 +172,9 @@ func generate(keywords string) {
     param.Properties = properties
 
     jobId, err := runJob(*param)
-	if err != nil {
-		return
-	}
+    if err != nil {
+        return
+    }
 
     var status string
     fmt.Print("Generate from template .")
@@ -200,14 +200,14 @@ func generate(keywords string) {
     if status == success {
         downloadApp(jobId)
     }
-	return
+    return
 }
 
 func showDetial(id string) {
     t, err := detailTemplate(id)
-	if err != nil {
-		return
-	}
+    if err != nil {
+        return
+    }
     fmt.Println()
     fmt.Println("parameters:")
     fmt.Println()

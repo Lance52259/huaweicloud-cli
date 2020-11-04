@@ -37,10 +37,10 @@ func listTemplate(key string) (*Templates, error)  {
     keyword := url.QueryEscape(key)
     urlStr := config.DevStarUrl + "/v1/templates?keyword=" + keyword + "&limit=20&offset=0"
     get, err := GetBytes(urlStr)
-	if err != nil {
-		util.Errorln("Can't decode json message", err)
-		return nil, err
-	}
+    if err != nil {
+        util.Errorln("Can't decode json message", err)
+        return nil, err
+    }
     msgs := new(Templates)
     err = json.Unmarshal(get, msgs)
     if err != nil {
@@ -49,7 +49,7 @@ func listTemplate(key string) (*Templates, error)  {
     }
     if len(msgs.Templates) == 0 {
         util.Errorln("Template Not found")
-		return nil, err
+        return nil, err
     }
     return msgs, nil
 }
@@ -57,10 +57,10 @@ func listTemplate(key string) (*Templates, error)  {
 func detailTemplate(id string) (*Template, error) {
     urlStr := config.TemplateUrl + "/v1/templates/" + id
     get, err := GetBytes(urlStr)
-	if err != nil {
-		util.Errorln("Can't decode json message", err)
-		return nil, err
-	}
+    if err != nil {
+        util.Errorln("Can't decode json message", err)
+        return nil, err
+    }
     msgs := new(Template)
     err = json.Unmarshal(get, msgs)
     if err != nil {
@@ -85,7 +85,7 @@ func runJob(param JobParam) (string, error) {
     reqest, err := http.NewRequest(post, urlStr, bytes.NewBuffer(jsonStr))
     if err != nil {
         util.Errorln("response error", err)
-		return "", err
+        return "", err
     }
 
     setHeader(reqest)
@@ -93,21 +93,21 @@ func runJob(param JobParam) (string, error) {
     resp, resperr := client.Do(reqest)
     if resperr != nil {
         util.Errorln(resperr)
-		return "", err
+        return "", err
     }
     defer resp.Body.Close()
 
     result, err := ioutil.ReadAll(resp.Body)
     if err != nil {
         util.Errorln("response error", err)
-		return "", err
+        return "", err
     }
 
     j := new(JobResult)
     err = json.Unmarshal(result, j)
     if err != nil {
         util.Errorln("response error", err)
-		return "", err
+        return "", err
     }
     return j.JobId, nil
 }
@@ -131,7 +131,7 @@ func GetBytes(url string) ([]byte, error) {
     response, resperr := client.Do(request)
     if resperr != nil {
         util.Errorln("response error", err)
-		return nil, err
+        return nil, err
     }
     defer response.Body.Close()
     var buffer [512]byte
@@ -143,7 +143,7 @@ func GetBytes(url string) ([]byte, error) {
             break
         } else if err != nil {
             util.Errorln("response error", err)
-			return nil, err
+            return nil, err
         }
     }
 
@@ -165,9 +165,9 @@ func getInputByScanner() string {
 func getJobStatus(job_id string) string {
     urlStr := config.TemplateUrl + "/v2/jobs/" + job_id
     get, err := GetBytes(urlStr)
-	if err != nil {
-		return failed
-	}
+    if err != nil {
+        return failed
+    }
     msgs := new(Job)
     err = json.Unmarshal(get, msgs)
     if err != nil {
