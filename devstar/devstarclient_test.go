@@ -9,17 +9,16 @@ import (
     "testing"
 )
 
-
-func TestInitHttpClient(t *testing.T){
-	client := initHttpClient()
-	assert.NotNil(t, client)
+func TestInitHttpClient(t *testing.T) {
+    client := initHttpClient()
+    assert.NotNil(t, client)
 }
 
 func TestRunJob(t *testing.T) {
-    templates := listTemplate("spring")
+    templates, _ := listTemplate("spring")
     assert.NotNil(t, templates)
     template := templates.Templates[0]
-    t2 := detailTemplate(template.Id)
+    t2, _ := detailTemplate(template.Id)
     assert.NotNil(t, t2)
     param := new(JobParam)
     // 先声明map
@@ -28,7 +27,7 @@ func TestRunJob(t *testing.T) {
     param.ApplicationName = "app"
     param.TemplateId = template.Id
     param.Properties = properties
-    id := runJob(*param)
+    id, _ := runJob(*param)
     assert.NotNil(t, id)
     status := getJobStatus(id)
     assert.NotNil(t, status)
@@ -36,18 +35,8 @@ func TestRunJob(t *testing.T) {
     _ = os.Remove("app.zip")
 }
 
-
-
-func TestSetHeader(t *testing.T){
-	reqest, _ := http.NewRequest("POST", "url", new(bytes.Buffer))
-	setHeader(reqest)
-	assert.NotNil(t, reqest)
+func TestSetHeader(t *testing.T) {
+    reqest, _ := http.NewRequest("POST", "url", new(bytes.Buffer))
+    setHeader(reqest)
+    assert.NotNil(t, reqest)
 }
-
-
-
-
-
-
-
-
