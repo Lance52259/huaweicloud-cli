@@ -98,7 +98,7 @@ func isHelpParam(input string) bool {
 }
 
 func isNoValueParam(input string) bool {
-    return isHelpParam(input) || strings.EqualFold(input, paramDebug) || strings.EqualFold(input, yes) || strings.EqualFold(input, clear)
+    return util.IsContainParam(input, cliNoValueParamList)
 }
 
 func getCommandParams(input []string) []string {
@@ -1211,9 +1211,9 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int) 
 
         // build new array
         var newItem = util.DeepCopyObjItems(itemSlice[0])
-        if _, ok := (*upItem).(map[string]interface{}); ok {
+        if itemMap, ok := (*upItem).(map[string]interface{}); ok {
             itemSlice = append(itemSlice, newItem)
-            (*upItem).(map[string]interface{})[keys[idx-1]] = itemSlice
+            itemMap[keys[idx-1]] = itemSlice
             *item = itemSlice[arrayIdx-1]
         } else {
             return 0, fmt.Errorf(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR, config.Language))
@@ -1243,7 +1243,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
                 item = val[keys[i]]
                 if item == nil {
                     // 如果是自定义名字的对象 先通过空字符串获取到对象
-                    newItem := upItem.(map[string]interface{})[util.NullString]
+                    newItem := val[util.NullString]
                     item = util.DeepCopyObjItems(newItem)
                     if item == nil {
                         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GETOBJ_BY_META_FAILED_ERROR, config.Language, strings.TrimSuffix(objName, util.Separator)))
@@ -1328,8 +1328,10 @@ func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[st
     if err != nil {
         return nil, err
     }
-
-    return targetBody.(map[string]interface{}), nil
+    if bodyMap, ok := targetBody.(map[string]interface{}); ok {
+        return bodyMap, nil
+    }
+    return nil, fmt.Errorf(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR, config.Language))
 }
 
 // cdn服务仅支持全局局点
@@ -1512,6 +1514,10 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         if err != nil {
             return nil, err
         }
+    }
+    if util.IsDryRun() {
+        buildRequestWhenDryRun(request, preRequest, url)
+        return nil, nil
     }
 
     response, err := sendRequest(request)
@@ -1795,6 +1801,8 @@ func setProfileFromConfig(cliContext *Context) error {
 }
 
 func processServiceCommand(serviceCmd []string) {
+    // 移除某些参数(--dryrun)
+    serviceCmd = removeSystemParam(serviceCmd, util.ParamDryRun)
     if err := checkTimeoutParams(serviceCmd); err != nil {
         util.Errorln(err)
         return
@@ -1882,7 +1890,7 @@ func ProcessCommand(inputCmd []string) {
     }
 
     // 移除某些参数(--debug -y)
-    command = removeSystemParam(command)
+    command = removeSystemParam(command, util.ParamDebug, yes)
 
     // 处理 hcloud 与 hcloud --help
     if !PreCheckInput(command) {
@@ -1906,24 +1914,16 @@ func ProcessCommand(inputCmd []string) {
     processServiceCommand(command)
 }
 
-func removeSystemParam(inputParams []string) []string {
-    // 移除--debug选项
-    for i := 0; i < len(inputParams); i++ {
-        if strings.EqualFold(inputParams[i], paramDebug) {
-            inputParams = append(inputParams[:i], inputParams[i+1:]...)
-            break
+func removeSystemParam(inputParams []string, targetParams ...string) []string {
+    // 移除--debug, -y, --dryrun 选项
+    for i := len(inputParams) - 1; i >= 0; i-- {
+        for _, v := range targetParams {
+            if strings.EqualFold(inputParams[i], v) {
+                inputParams = append(inputParams[:i], inputParams[i+1:]...)
+                break
+            }
         }
     }
-
-    // 移除-y选项
-    for i := 0; i < len(inputParams); i++ {
-        if strings.EqualFold(inputParams[i], yes) {
-            inputParams = append(inputParams[:i], inputParams[i+1:]...)
-            break
-        }
-    }
-
-    os.Args = inputParams
     return inputParams
 }
 

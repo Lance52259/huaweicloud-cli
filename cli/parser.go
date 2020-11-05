@@ -618,7 +618,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
     }
 
     setParamType(paramMap, &inParam, true)
-    if desc, ok := paramMap[tagDescription].(string); (inParam.Usage == util.NullString) && ok {
+    if desc, ok := paramMap[tagDescription].(string); ok && (inParam.Usage == util.NullString) {
         inParam.Usage = desc
     }
 
@@ -689,7 +689,8 @@ func setArrayParamValue(tmpValue interface{}, value interface{}) (interface{}, e
 
 func setItemBody(paramMap map[string]interface{}, key string, value interface{}) interface{} {
     // 这里使用value为string类型来判断是否最后倒数第二层
-    if key == tagItems && paramMap[typeStr] != nil && paramMap[typeStr].(string) == string(arrayType) {
+    paramType, ok := paramMap[typeStr].(string)
+    if key == tagItems && ok && paramType == string(arrayType) {
         if str, ok := value.(string); ok {
             tmpValue := make([]interface{}, 1)
             value = tmpValue

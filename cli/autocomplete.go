@@ -66,7 +66,7 @@ func AutoCompletion(complete *Complete) {
             if !strings.HasPrefix(strings.ToLower(service), strings.ToLower(currentArgs)) {
                 continue
             }
-            _, err := PrintfWithFormat(w, "%s\n", strings.ToLower(service))
+            _, err := PrintfWithFormat(w, "%s\n", service)
             if err != nil {
                 return
             }

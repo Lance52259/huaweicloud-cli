@@ -140,8 +140,8 @@ func TestGetCanonicalizeHeader(t *testing.T) {
     assert.Equal(t, "\n\nSat, 12 Oct 2015 08:12:38 GMT", dstHeader)
 
     inputHeaders[headerDateObs] = []string{"Tue, 15 Oct 2015 07:20:09 GMT"}
-    inputHeaders[headerStsTokenObs] = []string{"YwkaRTbdY8g7q"}
-    inputHeaders[headerHost] = []string{"bucket.obs.cn-north-4.myhuaweicloud.com"}
+    inputHeaders[HeaderStsTokenObs] = []string{"YwkaRTbdY8g7q"}
+    inputHeaders[HeaderHost] = []string{"bucket.obs.cn-north-4.myhuaweicloud.com"}
     inputHeaders["x-obs-meta-name"] = []string{"name1", "name2"}
 
     dstHeader = getCanonicalizeHeader(inputHeaders)
