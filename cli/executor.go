@@ -5,7 +5,6 @@ import (
     "bytes"
     "crypto/tls"
     "encoding/json"
-    "errors"
     "fmt"
     "gopkg.in/yaml.v2"
     "hwcloudcli/config"
@@ -1421,12 +1420,12 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
 func sendRequest(request *http.Request) (*http.Response, error) {
     client := &http.Client{
         // 指定此客户端请求的时间限制。超时包括连接时间、任何重定向和读取响应正文。零表示没有超时
-        Timeout: TimeoutMap[config.ReadTimeout] * time.Second,
+        Timeout: TimeoutMap[config.ReadTimeout],
         Transport: &http.Transport{
             Proxy: http.ProxyFromEnvironment,
             DialContext: (&net.Dialer{
                 // 拨号等待连接完成的最大时间，零表示没有超时
-                Timeout: TimeoutMap[config.ConnectTimeout] * time.Second,
+                Timeout: TimeoutMap[config.ConnectTimeout],
                 // 指定活动网络连接的保活探测间隔。如果为零，则使用默认值（当前为15秒）发送保活探测（如果协议和操作系统支持）。
                 KeepAlive: 30 * time.Second,
                 DualStack: true,
@@ -1445,26 +1444,25 @@ func sendRequest(request *http.Request) (*http.Response, error) {
 
     if InnerRequestFlag {
         client = &http.Client{
-            Timeout: TimeoutMap[config.ReadTimeout] * time.Second,
+            Timeout: TimeoutMap[config.ReadTimeout],
             Transport: &http.Transport{
                 DialContext: (&net.Dialer{
                     // 拨号等待连接完成的最大时间，零表示没有超时
-                    Timeout: TimeoutMap[config.ConnectTimeout] * time.Second,
+                    Timeout: TimeoutMap[config.ConnectTimeout],
                 }).DialContext,
                 TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
             },
         }
     }
-
     request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
 
     response, err := client.Do(request)
     if err != nil {
         if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
-            return response, errors.New(util.GetMessage(util.MSG_CONNECT_TIMEOUT_TIP, config.Language))
+            return response, fmt.Errorf(util.GetMessage(util.MSG_CONNECT_TIMEOUT_TIP, config.Language))
         }
         if strings.Contains(err.Error(), "Client.Timeout") {
-            return response, errors.New(util.GetMessage(util.MSG_READ_TIMEOUT_TIP, config.Language))
+            return response, fmt.Errorf(util.GetMessage(util.MSG_READ_TIMEOUT_TIP, config.Language))
         }
     }
     return response, err
@@ -1959,7 +1957,7 @@ func checkTimeoutParams(commandStr []string) error {
     }
 
     if isReadTimeoutFromCommand && isConnectTimeoutFromCommand {
-        util.CLIDebug(fmt.Sprintf("ReadTimeout: %ds , ConnectTimeout: %ds", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
+        util.CLIDebug(fmt.Sprintf("ReadTimeout: %gs , ConnectTimeout: %gs", TimeoutMap[config.ReadTimeout].Seconds(), TimeoutMap[config.ConnectTimeout].Seconds()))
         return nil
     }
 
@@ -1976,13 +1974,13 @@ func checkTimeoutParams(commandStr []string) error {
     currentProfile, err := config.GetProfile(profileName, paramKey)
     if err == nil {
         if !isConnectTimeoutFromCommand {
-            TimeoutMap[config.ConnectTimeout] = time.Duration(currentProfile.ConnectTimeout)
+            TimeoutMap[config.ConnectTimeout] = time.Duration(currentProfile.ConnectTimeout) * time.Second
         }
         if !isReadTimeoutFromCommand {
-            TimeoutMap[config.ReadTimeout] = time.Duration(currentProfile.ReadTimeout)
+            TimeoutMap[config.ReadTimeout] = time.Duration(currentProfile.ReadTimeout) * time.Second
         }
     }
-    util.CLIDebug(fmt.Sprintf("ReadTimeout: %ds , ConnectTimeout: %ds", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
+    util.CLIDebug(fmt.Sprintf("ReadTimeout: %gs , ConnectTimeout: %gs", TimeoutMap[config.ReadTimeout].Seconds(), TimeoutMap[config.ConnectTimeout].Seconds()))
     return nil
 }
 
@@ -2002,6 +2000,6 @@ func setTimeout(key, value string, maxTimeout int) error {
         return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.Language, key, value, config.SupportUrl))
     }
     key = strings.TrimPrefix(key, config.CLIParamSuffix)
-    TimeoutMap[key] = time.Duration(timeout)
+    TimeoutMap[key] = time.Duration(timeout) * time.Second
     return nil
 }

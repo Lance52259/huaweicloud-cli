@@ -40,7 +40,7 @@ const (
     atSign                = "@"
     yes                   = "-y"
     clear                 = "--clear"
-    regionHelpStr         = "--region <cli-region>\n    required    string    "
+    regionHelpStr         = "--region <cli-region>\n    required    string     当前可调用的地域。"
     minLength             = "minLength"
     maxLength             = "maxLength"
     pattern               = "pattern"
@@ -167,8 +167,8 @@ var (
     }
 
     TimeoutMap = map[string]time.Duration{
-        config.ReadTimeout:    config.DefaultReadTimeout,
-        config.ConnectTimeout: config.DefaultConnectTimeout,
+        config.ReadTimeout:    config.DefaultReadTimeout * time.Second,
+        config.ConnectTimeout: config.DefaultConnectTimeout * time.Second,
     }
 )
 

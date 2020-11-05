@@ -30,6 +30,11 @@ var (
     foramtWithParams     = "%s\n\n%s\n%s\n\n%s\n"
 )
 
+var timeout = map[string]int{
+    ReadTimeout:    MaxReadTimeout,
+    ConnectTimeout: MaxConnectTimeout,
+}
+
 // 创建Configuration对象
 func CreateConfiguration() (Configuration, error) {
     key, err := util.GenerateCryptKey()
@@ -808,20 +813,12 @@ func checkParams(paramMap map[string]string, standardParamMap map[string]string)
     return nil
 }
 
-func checkTimeoutParams(v string, paramValue string, paramKey string) error {
-    if v == ReadTimeout {
-        return checkTimeout(paramValue, paramKey, MaxReadTimeout)
-    }
-    if v == ConnectTimeout {
-        return checkTimeout(paramValue, paramKey, MaxConnectTimeout)
-    }
-    return nil
-}
-
-func checkTimeout(paramValue, paramKey string, maxValue int) error {
-    timeout, err := strconv.Atoi(paramValue)
-    if err != nil || timeout <= 0 || timeout > maxValue {
-        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
+func checkTimeoutParams(v, paramValue, paramKey string) error {
+    if maxValue, ok := timeout[v]; ok {
+        timeout, err := strconv.Atoi(paramValue)
+        if err != nil || timeout <= 0 || timeout > maxValue {
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
+        }
     }
     return nil
 }
