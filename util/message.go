@@ -237,6 +237,7 @@ const (
     MSG_GENERATE_RANDOM_INDEX_ERROR                          = "GENERATE_RANDOM_INDEX_ERROR"
     MSG_AKSK_OVERWRITE_TIP                                   = "AKSK_OVERWRITE_TIP"
     MSG_CONFIGURE_PARAM_ERROR                                = "CONFIGURE_PARAM_ERROR"
+    MSG_INCORRECT_TIMEOUT_ERROR                              = "INCORRECT_TIMEOUT_ERROR"
 )
 
 func init() {
@@ -470,6 +471,8 @@ func configInit() {
     dict[MSG_CONFIG_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse data in the config.json file."
     dict[MSG_CONFIGURE_PARAM_ERROR+LANG_CN_SUFFIX] = "参数%s的值长度限制不超过%s位字符"
     dict[MSG_CONFIGURE_PARAM_ERROR+LANG_EN_SUFFIX] = "The value of parameter %s is limited to no more than %s characters."
+    dict[MSG_INCORRECT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "参数%s的值不合法，min=%s，max=%s."
+    dict[MSG_INCORRECT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "The parameter %s is not within the allowed range (%s - %s)."
 
 }
 

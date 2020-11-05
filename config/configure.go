@@ -817,7 +817,7 @@ func checkTimeoutParams(v, paramValue, paramKey string) error {
     if maxValue, ok := timeout[v]; ok {
         timeout, err := strconv.Atoi(paramValue)
         if err != nil || timeout <= 0 || timeout > maxValue {
-            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_INCORRECT_TIMEOUT_ERROR, Language, paramKey, MinTimeout, strconv.Itoa(maxValue)))
         }
     }
     return nil

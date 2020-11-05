@@ -1997,7 +1997,7 @@ func setTimeoutByCondition(timeoutMap map[string]string, timeout, timeoutWithCli
 func setTimeout(key, value string, maxTimeout int) error {
     timeout, err := strconv.Atoi(value)
     if err != nil || timeout <= 0 || timeout > maxTimeout {
-        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, config.Language, key, value, config.SupportUrl))
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_INCORRECT_TIMEOUT_ERROR, config.Language, key, config.MinTimeout, strconv.Itoa(maxTimeout)))
     }
     key = strings.TrimPrefix(key, config.CLIParamSuffix)
     TimeoutMap[key] = time.Duration(timeout) * time.Second
