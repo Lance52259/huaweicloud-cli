@@ -210,7 +210,7 @@ func isServiceValid(service string) (string, error) {
 
     remoteServices, globalRegion, err := getServicesFromRemote(config.ServicesUrl)
     if err != nil {
-        return service, err
+        return service, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error()))
     }
 
     // 写入文件前，对服务进行排序

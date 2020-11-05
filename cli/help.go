@@ -43,7 +43,7 @@ func serviceSupport() {
     fmt.Println(util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP, config.Language))
     services, _, _, err := getAllService()
     if err != nil {
-        util.Errorln(fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error())))
+        fmt.Println(err)
         return
     }
 
@@ -139,10 +139,7 @@ func AssociationService(commandStr []string, service, input string) {
     }
     operations, _, err := getServiceOperations(service)
     if err != nil {
-        if operations != nil {
-            util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
-        }
-        helpCmd.help(commandStr)
+        util.Errorln(service, util.GetMessage(util.MSG_APIS_GET_FAILED_ERROR, config.Language))
         return
     }
 
@@ -413,7 +410,7 @@ func getAllService() ([]string, []string, bool, error) {
         }
     }
 
-    return nil, nil, isLocalCache, err
+    return nil, nil, isLocalCache, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error()))
 }
 
 // 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
