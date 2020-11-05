@@ -17,7 +17,7 @@ var (
     CliHome        = ""
 )
 
-// 设置debug模式
+// 设置debug, dry-run模式
 func SetCLIWorkMode(commandStr []string) {
     for i := 0; i < len(commandStr); i++ {
         if commandStr[i] == ParamDebug {
@@ -27,6 +27,9 @@ func SetCLIWorkMode(commandStr []string) {
         if commandStr[i] == ParamDryRun {
             DryRunMode = true
             continue
+        }
+        if DebugMode && DryRunMode {
+            break
         }
     }
     debugLog = log.New(os.Stdout, "[debug info] ", log.LstdFlags)

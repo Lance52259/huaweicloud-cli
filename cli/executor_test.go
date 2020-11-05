@@ -852,6 +852,11 @@ func TestRemoveSystemParam(t *testing.T) {
     expectServiceCmd = []string{"hcloud", "configure", "set"}
     serviceCmd = removeSystemParam(serviceCmd, util.ParamDryRun)
     assert.Equal(t, expectServiceCmd, serviceCmd)
+
+    serviceCmd = []string{"hcloud", "configure", "set", "--dryrun", "--debug", "-y"}
+    expectServiceCmd = []string{"hcloud", "configure", "set"}
+    serviceCmd = removeSystemParam(serviceCmd, yes, util.ParamDryRun, util.ParamDebug)
+    assert.Equal(t, expectServiceCmd, serviceCmd)
 }
 
 func TestIsInParamWhitelist(t *testing.T) {

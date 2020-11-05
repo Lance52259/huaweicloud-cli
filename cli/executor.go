@@ -98,7 +98,7 @@ func isHelpParam(input string) bool {
 }
 
 func isNoValueParam(input string) bool {
-    return isHelpParam(input) || strings.EqualFold(input, util.ParamDebug) || strings.EqualFold(input, yes) || strings.EqualFold(input, clear) || strings.EqualFold(input, util.ParamDryRun)
+    return util.IsContainParam(input, cliNoValueParamList)
 }
 
 func getCommandParams(input []string) []string {
@@ -1211,9 +1211,9 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int) 
 
         // build new array
         var newItem = util.DeepCopyObjItems(itemSlice[0])
-        if _, ok := (*upItem).(map[string]interface{}); ok {
+        if itemMap, ok := (*upItem).(map[string]interface{}); ok {
             itemSlice = append(itemSlice, newItem)
-            (*upItem).(map[string]interface{})[keys[idx-1]] = itemSlice
+            itemMap[keys[idx-1]] = itemSlice
             *item = itemSlice[arrayIdx-1]
         } else {
             return 0, fmt.Errorf(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR, config.Language))
@@ -1243,7 +1243,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
                 item = val[keys[i]]
                 if item == nil {
                     // 如果是自定义名字的对象 先通过空字符串获取到对象
-                    newItem := upItem.(map[string]interface{})[util.NullString]
+                    newItem := val[util.NullString]
                     item = util.DeepCopyObjItems(newItem)
                     if item == nil {
                         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GETOBJ_BY_META_FAILED_ERROR, config.Language, strings.TrimSuffix(objName, util.Separator)))
@@ -1328,8 +1328,10 @@ func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[st
     if err != nil {
         return nil, err
     }
-
-    return targetBody.(map[string]interface{}), nil
+    if bodyMap, ok := targetBody.(map[string]interface{}); ok {
+        return bodyMap, nil
+    }
+    return nil, fmt.Errorf(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR, config.Language))
 }
 
 // cdn服务仅支持全局局点
@@ -1957,7 +1959,7 @@ func checkTimeoutParams(commandStr []string) error {
     }
 
     if isReadTimeoutFromCommand && isConnectTimeoutFromCommand {
-        util.CLIDebug(fmt.Sprintf("ReadTimeout: %ds, ConnectTimeout: %ds", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
+        util.CLIDebug(fmt.Sprintf("ReadTimeout: %ds , ConnectTimeout: %ds", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
         return nil
     }
 
@@ -1980,7 +1982,7 @@ func checkTimeoutParams(commandStr []string) error {
             TimeoutMap[config.ReadTimeout] = time.Duration(currentProfile.ReadTimeout)
         }
     }
-    util.CLIDebug(fmt.Sprintf("ReadTimeout: %ds, ConnectTimeout: %ds", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
+    util.CLIDebug(fmt.Sprintf("ReadTimeout: %ds , ConnectTimeout: %ds", TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout]))
     return nil
 }
 
