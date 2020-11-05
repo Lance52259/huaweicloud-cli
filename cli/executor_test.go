@@ -836,39 +836,26 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
     assert.True(t, contain)
     assert.Equal(t, api, strings.Split(value, refSeparator)[0])
 }
+
 func TestRemoveSystemParam(t *testing.T) {
-    serviceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "AddResource",
-        "--debug",
-    }
-
-    expectServiceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "AddResource",
-    }
-
-    serviceCmd = removeSystemParam(serviceCmd)
-
+    serviceCmd := []string{"hcloud", "HWCloudCliTest", "AddResource", "--debug"}
+    expectServiceCmd := []string{"hcloud", "HWCloudCliTest", "AddResource"}
+    serviceCmd = removeSystemParam(serviceCmd, util.ParamDebug)
     assert.Equal(t, expectServiceCmd, serviceCmd)
 
-    serviceCmd = []string{
-        "hcloud",
-        "configure",
-        "set",
-        "-y",
-    }
+    serviceCmd = []string{"hcloud", "configure", "set", "-y"}
+    expectServiceCmd = []string{"hcloud", "configure", "set"}
+    serviceCmd = removeSystemParam(serviceCmd, yes)
+    assert.Equal(t, expectServiceCmd, serviceCmd)
 
-    expectServiceCmd = []string{
-        "hcloud",
-        "configure",
-        "set",
-    }
+    serviceCmd = []string{"hcloud", "configure", "set", "--dryrun"}
+    expectServiceCmd = []string{"hcloud", "configure", "set"}
+    serviceCmd = removeSystemParam(serviceCmd, util.ParamDryRun)
+    assert.Equal(t, expectServiceCmd, serviceCmd)
 
-    serviceCmd = removeSystemParam(serviceCmd)
-
+    serviceCmd = []string{"hcloud", "configure", "set", "--dryrun", "--debug", "-y"}
+    expectServiceCmd = []string{"hcloud", "configure", "set"}
+    serviceCmd = removeSystemParam(serviceCmd, yes, util.ParamDryRun, util.ParamDebug)
     assert.Equal(t, expectServiceCmd, serviceCmd)
 }
 

@@ -304,8 +304,7 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
     fileCache := meta.NewFileCache(meta.OperationCacheType, fileName, &meta.OperationList{}, false)
     FileErr := fileCache.Load()
     if FileErr == nil && !fileCache.IsExpired() {
-        item, ok := fileCache.Data.(*meta.OperationList)
-        if ok && item.ApiList != nil {
+        if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
             isLocalCache = true
             return item, isLocalCache, nil
         }
@@ -326,8 +325,7 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
     if FileErr == nil && fileCache.IsExpired() {
         _ = fileCache.Write()
         isLocalCache = true
-        item, ok := fileCache.Data.(*meta.OperationList)
-        if ok && item.ApiList != nil {
+        if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
             return item, isLocalCache, nil
         }
     }

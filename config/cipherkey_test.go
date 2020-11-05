@@ -98,7 +98,7 @@ func TestCreateRootCipher(t *testing.T) {
     meta.SetDefaultPath()
     paths, _, err := createRootCipher()
     assert.Nil(t, err)
-    pathList := strings.Split(paths, semicolon)
+    pathList := strings.Split(paths, Semicolon)
     var fullPath string
     for _, path := range pathList {
         if util.IsWindows() {

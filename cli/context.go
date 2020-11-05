@@ -238,7 +238,7 @@ func (ctx *Context) setProfile() error {
 
 func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
     if strings.EqualFold(obsServer, ctx.command.service) {
-        bucket := getItemValueByName(ctx.headerParams, "Host")
+        bucket := getItemValueByName(ctx.headerParams, util.HeaderHost)
         if len(bucket) > 0 {
             strArr := strings.Split(bucket, util.Separator)
             if util.IsSelfDefHost(bucket) {
@@ -766,4 +766,21 @@ func isContainReservedParam(key string, param []string) string {
         }
     }
     return util.NullString
+}
+
+// 以dry-run模式调用接口时打印当前request的信息
+func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, url string) {
+    util.Warnln(util.GetMessage(util.MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP, config.Language))
+    fmt.Println(request.Method, url)
+    for k, v := range request.Header {
+        if util.IsContainParam(k, authRequestHeader) {
+            fmt.Println(k + config.Colon + config.OneSpaceStr + util.AnonymousString)
+        } else {
+            fmt.Println(k + config.Colon + config.OneSpaceStr + strings.Join(v, config.Semicolon))
+        }
+    }
+    if bodyStr, ok := preRequest.Body.(string); ok && bodyStr != util.NullString {
+        fmt.Println()
+        util.PrintPrettyJson(bodyStr)
+    }
 }
