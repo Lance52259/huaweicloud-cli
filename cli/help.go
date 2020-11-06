@@ -107,7 +107,7 @@ func getUsage(param *meta.InnerParam) string {
     }
 
     if param.ParamType == string(objectType) {
-        str += prefix + util.GetMessage(util.MSG_PARAM_OBJECT_FORMAT_TIP, config.Language)
+        str += prefix + "格式为--key1=value1 --key2=value2 ..."
     }
 
     return str
@@ -124,7 +124,7 @@ func getRequired(param *meta.InnerParam) (paramValue string) {
 }
 
 func getRegionOrProjectUsage(key string) string {
-    return util.GetMessageWithTwoParam(util.MSG_REGION_OR_PROJECT_TIP, config.Language, key, key)
+    return fmt.Sprintf("若之前在配置里添加过%s,调用时可以不输入,也可以输入特定的%s;若未在配置中添加过,调用时必须输入", key, key)
 }
 
 func isHiddenParam(name string) bool {
