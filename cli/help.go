@@ -43,7 +43,7 @@ func serviceSupport() {
     fmt.Println(util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP, config.Language))
     services, _, _, err := getAllService()
     if err != nil {
-        fmt.Println(err)
+        util.Errorln(err)
         return
     }
 
