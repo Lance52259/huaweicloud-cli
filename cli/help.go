@@ -43,7 +43,7 @@ func serviceSupport() {
     fmt.Println(util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP, config.Language))
     services, _, _, err := getAllService()
     if err != nil {
-        util.Errorln(fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error())))
+        util.Errorln(err)
         return
     }
 
@@ -107,7 +107,7 @@ func getUsage(param *meta.InnerParam) string {
     }
 
     if param.ParamType == string(objectType) {
-        str += prefix + util.GetMessage(util.MSG_PARAM_OBJECT_FORMAT_TIP, config.Language)
+        str += prefix + "格式为--key1=value1 --key2=value2 ..."
     }
 
     return str
@@ -124,7 +124,7 @@ func getRequired(param *meta.InnerParam) (paramValue string) {
 }
 
 func getRegionOrProjectUsage(key string) string {
-    return util.GetMessageWithTwoParam(util.MSG_REGION_OR_PROJECT_TIP, config.Language, key, key)
+    return fmt.Sprintf("若之前在配置里添加过%s,调用时可以不输入,也可以输入特定的%s;若未在配置中添加过,调用时必须输入", key, key)
 }
 
 func isHiddenParam(name string) bool {
@@ -139,8 +139,7 @@ func AssociationService(commandStr []string, service, input string) {
     }
     operations, _, err := getServiceOperations(service)
     if err != nil {
-        util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
-        helpCmd.help(commandStr)
+        util.Errorln(service, util.GetMessage(util.MSG_APIS_GET_FAILED_ERROR, config.Language))
         return
     }
 
@@ -347,7 +346,7 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
             return getServicesFromRemote(requestUrl)
         }
         util.CLIDebug(fmt.Sprintf("Failed to get services from [%v].", config.ServicesUrl))
-        return nil, nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error()))
+        return nil, nil, err
 
     }
 
@@ -411,7 +410,7 @@ func getAllService() ([]string, []string, bool, error) {
         }
     }
 
-    return nil, nil, isLocalCache, err
+    return nil, nil, isLocalCache, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error()))
 }
 
 // 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本

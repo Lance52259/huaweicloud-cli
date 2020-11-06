@@ -105,6 +105,7 @@ const (
     DefaultConnectTimeout  = 5
     MaxReadTimeout         = 60
     MaxConnectTimeout      = 30
+    MinTimeout string      = "1"
 )
 
 var (

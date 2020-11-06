@@ -127,7 +127,6 @@ const (
     MSG_PROFILE_USAGE_TIP                                    = "PROFILE_USAGE_TIP"
     MSG_PROJECTID_USAGE_TIP                                  = "PROJECTID_USAGE_TIP"
     MSG_READ_RESPONSE_FAILED                                 = "READ_RESPONSE_FAILED"
-    MSG_REGION_OR_PROJECT_TIP                                = "REGION_OR_PROJECT_TIP"
     MSG_REGION_USAGE_TIP                                     = "REGION_USAGE_TIP"
     MSG_RESPONSE_PARSE_FAILED_ERROR                          = "RESPONSE_PARSE_FAILED_ERROR"
     MSG_READ_FILE_FAILED                                     = "READ_FILE_FAILED"
@@ -237,6 +236,7 @@ const (
     MSG_GENERATE_RANDOM_INDEX_ERROR                          = "GENERATE_RANDOM_INDEX_ERROR"
     MSG_AKSK_OVERWRITE_TIP                                   = "AKSK_OVERWRITE_TIP"
     MSG_CONFIGURE_PARAM_ERROR                                = "CONFIGURE_PARAM_ERROR"
+    MSG_INCORRECT_TIMEOUT_ERROR                              = "INCORRECT_TIMEOUT_ERROR"
 )
 
 func init() {
@@ -470,6 +470,8 @@ func configInit() {
     dict[MSG_CONFIG_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse data in the config.json file."
     dict[MSG_CONFIGURE_PARAM_ERROR+LANG_CN_SUFFIX] = "参数%s的值长度限制不超过%s位字符"
     dict[MSG_CONFIGURE_PARAM_ERROR+LANG_EN_SUFFIX] = "The value of parameter %s is limited to no more than %s characters."
+    dict[MSG_INCORRECT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "参数%s的值不合法，min=%s，max=%s."
+    dict[MSG_INCORRECT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "The parameter %s is not within the allowed range (%s - %s)."
 
 }
 
@@ -582,8 +584,6 @@ func usageInit() {
 func otherInit() {
     dict[MSG_FIND_HCLOUD_ERROR+LANG_CN_SUFFIX] = "找不到hcloud工具"
     dict[MSG_FIND_HCLOUD_ERROR+LANG_EN_SUFFIX] = "Can't find the hcloud cli tool!"
-    dict[MSG_REGION_OR_PROJECT_TIP+LANG_CN_SUFFIX] = "若之前在配置里添加过%s,调用时可以不输入,也可以输入特定的%s;若未在配置中添加过,调用时必须输入"
-    dict[MSG_REGION_OR_PROJECT_TIP+LANG_EN_SUFFIX] = "Enter a %s if you have not added it during configuration. Otherwise, you can choose not to define the parameter or to specify a specific %s"
     dict[MSG_OPERATION_INVALID_ERROR+LANG_CN_SUFFIX] = "不支持的operation: %s, 可用operation如下 'Available Operations' 所列."
     dict[MSG_OPERATION_INVALID_ERROR+LANG_EN_SUFFIX] = "Unsupported operation: %s, available operations are listed in 'Available Operations' below."
     dict[MSG_OPERATION_HELP_TIP+LANG_CN_SUFFIX] = "运行 hcloud %s <operation> --help 获取更多的关于operation的使用帮助"
@@ -693,8 +693,8 @@ func apiexplorerInit() {
     dict[MSG_READ_RESPONSE_FAILED+LANG_EN_SUFFIX] = "Failed to read the response data."
     dict[MSG_PARSE_RESPONSE_FAILED+LANG_CN_SUFFIX] = "Response数据解析失败"
     dict[MSG_PARSE_RESPONSE_FAILED+LANG_EN_SUFFIX] = "Failed to parse the response data."
-    dict[MSG_SERVICE_GET_FAILED_ERROR+LANG_CN_SUFFIX] = "获取服务列表失败"
-    dict[MSG_SERVICE_GET_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to obtain the service list."
+    dict[MSG_SERVICE_GET_FAILED_ERROR+LANG_CN_SUFFIX] = "获取服务列表失败: %s"
+    dict[MSG_SERVICE_GET_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to obtain the service list: %s."
     dict[MSG_APIS_GET_FAILED_ERROR+LANG_CN_SUFFIX] = "获取API列表失败"
     dict[MSG_APIS_GET_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to obtain the API list."
     dict[MSG_INPUT_VALID_REGION_TIP+LANG_CN_SUFFIX] = "请输入region"

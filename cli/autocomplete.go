@@ -14,6 +14,7 @@ import (
     "sort"
     "strconv"
     "strings"
+    "time"
 )
 
 type Complete struct {
@@ -37,6 +38,8 @@ func AutoCompletion(complete *Complete) {
         return
     }
     w := os.Stdout
+    TimeoutMap[config.ReadTimeout] = 500 * time.Millisecond
+    TimeoutMap[config.ConnectTimeout] = 200 * time.Millisecond
     // hcloud service  && hcloud --help
     if len(args) <= 1 {
         var services []string
