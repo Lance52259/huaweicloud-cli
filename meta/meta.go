@@ -54,12 +54,12 @@ func GetCustomMetaPath() string {
 func SetDefaultPath() {
     if util.IsWindows() {
         setRootPath(util.GetHomePath() + "\\.hcloud\\")
-        setMetadataPath(GetRootPath() + MetaDataName + "\\")
+        setMetadataPath(GetRootPath() + MetadataName + "\\")
         setTemplateMetaPath(GetMetadataPath() + TemplateMeta + "\\")
         setCustomMetaPath(GetMetadataPath() + CustomMeta + "\\")
     } else {
         setRootPath(util.GetHomePath() + "/.hcloud/")
-        setMetadataPath(GetRootPath() + MetaDataName + "/")
+        setMetadataPath(GetRootPath() + MetadataName + "/")
         setTemplateMetaPath(GetMetadataPath() + TemplateMeta + "/")
         setCustomMetaPath(GetMetadataPath() + CustomMeta + "/")
     }
@@ -93,7 +93,7 @@ func removeRegionList(apiPath string) error {
 func removeTemplate() {
     templatePath, err := ioutil.ReadDir(GetTemplateMetaPath())
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("meta.removeTemplate failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("Failed to get template path,err: %v.", err))
         return
     }
     for _, serviceDir := range templatePath {
@@ -104,7 +104,7 @@ func removeTemplate() {
 
         apiPath := GetServicePath(serviceDir.Name())
         for _, apiFile := range servicePath {
-            if !apiFile.IsDir() && strings.HasSuffix(apiFile.Name(), ".yaml") {
+            if !apiFile.IsDir() && strings.HasSuffix(apiFile.Name(), YamlSuffix) {
                 _ = os.Remove(apiPath + apiFile.Name())
             }
 
@@ -119,7 +119,7 @@ func removeTemplate() {
             if apiFile.IsDir() && apiFile.Name() == RegionList {
                 err = removeRegionList(apiPath)
                 if err != nil {
-                    util.CLIDebug(fmt.Sprintf("meta.removeRegionList failed:%v", err))
+                    util.CLIDebug(fmt.Sprintf("Failed to remove regions,err: %v.", err))
                     continue
                 }
             }
@@ -131,7 +131,7 @@ func removeTemplate() {
 func removeSystemCache() {
     metaPath, err := ioutil.ReadDir(GetMetadataPath())
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("meta.removeSystemCache failed:%v", err))
+        util.CLIDebug(fmt.Sprintf("Failed to remove system cache,err: %v.", err))
         return
     }
     for _, subMeta := range metaPath {
@@ -152,7 +152,11 @@ func ClearMeta() {
 func SetMetaExpireTime() {
     if EnvType != BetaEnvironment {
         for key := range cliDataExpireTime {
-            cliDataExpireTime[key] = math.MaxInt64 // never
+            if key == ParamCacheType {
+                cliDataExpireTime[key] = math.MaxInt64 // never
+            } else {
+                cliDataExpireTime[key] = 60 * 60 * 24 // one day
+            }
         }
     }
 }

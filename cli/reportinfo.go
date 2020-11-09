@@ -14,14 +14,6 @@ import (
     "time"
 )
 
-const (
-    id          = "id"
-    user        = "user"
-    token       = "token"
-    domain      = "domain"
-    userIdTag   = "user_id"
-    domainIdTag = "domain_id"
-)
 // 上报用户信息对象
 type ReportInfo struct {
     RegionId     string     `json:"region_id,omitempty"`
@@ -29,8 +21,11 @@ type ReportInfo struct {
     ApiName      string     `json:"api_name,omitempty"`
     InfoVersion  string     `json:"info_version,omitempty"`
     ActionType   ActionType `json:"action_type,omitempty"`
-    domainId     string
-    userId       string
+}
+
+// 上报用户信息本地记录
+type ReportFile struct {
+    Time time.Time `json:"time,omitempty"`
 }
 
 // 构建上报用户信息对象的默认类型
@@ -42,33 +37,29 @@ func CreateReportInfo() ReportInfo {
 
 // 上报用户使用信息
 func SendReportInfoRequest(reportInfo ReportInfo, url string) {
-    userMessage := getReportMessage()
-    if !isNeedSendReportInfo(userMessage, reportInfo.userId) {
+    if !isNeedSendReportInfo() {
         return
     }
     jsons, err := json.Marshal(reportInfo)
     if err != nil {
-        util.CLIDebug("cli.SendReportInfoRequest Marshal reportInfo error:" + err.Error())
+        util.CLIDebug("Marshal reportInfo error:" + err.Error())
         return
     }
 
-    util.CLIDebug("report info by url:" + url)
-    util.CLIDebug("report info by body:" + string(jsons))
+    util.CLIDebug("Report info by url:" + url)
+    util.CLIDebug("Report info by body:" + string(jsons))
     body := bytes.NewReader(jsons)
     request, err := http.NewRequest(postMethod, url, body)
     if err != nil {
-        util.CLIDebug("cli.SendReportInfoRequest NewRequest error:" + err.Error())
+        util.CLIDebug("New request error:" + err.Error())
         return
     }
 
-    if reportInfo.domainId != config.NullString {
-        request.Header.Add(xDomainId, reportInfo.domainId)
-    }
     request.Header.Add(contentTypeKey, tagApplicationJson)
 
     err = getCredential(request, meta.AkSk)
     if err != nil {
-        util.CLIDebug("cli.SendReportInfoRequest getCredential error:" + err.Error())
+        util.CLIDebug("Get credential error:" + err.Error())
         return
     }
     response, err := sendRequest(request)
@@ -78,7 +69,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
             url = config.ReportInfoUrlBack
             SendReportInfoRequest(reportInfo, url)
         }
-        util.CLIDebug("cli.SendReportInfoRequest sendRequest error:" + err.Error())
+        util.CLIDebug("Send request error:" + err.Error())
         return
     }
 
@@ -86,13 +77,13 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
         if url == config.ReportInfoUrl {
             url = config.ReportInfoUrlBack
             SendReportInfoRequest(reportInfo, url)
-            util.CLIDebug(fmt.Sprintf("cli.SendReportInfoRequest response StatusCode is failed: %v", response.StatusCode))
+            util.CLIDebug(fmt.Sprintf("Status code is failed: %v", response.StatusCode))
         }
     } else {
-        if err = saveReport(userMessage); err != nil {
-            util.CLIDebug("cli.SendReportInfoRequest save failed")
+        if err = saveReport(); err != nil {
+            util.CLIDebug("Failed to save report.")
         }
-        util.CLIDebug(fmt.Sprintf("cli.SendReportInfoRequest response StatusCode is success: %v", response.StatusCode))
+        util.CLIDebug(fmt.Sprintf("Status code is success: %v", response.StatusCode))
     }
 }
 
@@ -103,7 +94,7 @@ func ConstructReportInfo(operation, regionValue string, commandStr []string) Rep
         reportInfo.ProductShort = commandStr[1]
     }
 
-    if operation != config.NullString {
+    if operation != util.NullString {
         split := strings.Split(operation, refSeparator)
         if len(split) == 2 {
             reportInfo.ApiName = split[0]
@@ -117,163 +108,15 @@ func ConstructReportInfo(operation, regionValue string, commandStr []string) Rep
         reportInfo.ActionType = view
     }
 
-    if reportInfo.ApiName == config.NullString || operation == config.NullString {
+    if reportInfo.ApiName == util.NullString || operation == util.NullString {
         reportInfo.ActionType = overview
     }
 
-    if regionValue == config.NullString {
+    if regionValue == util.NullString {
         regionValue, _ = getRegionForYaml(commandStr, reportInfo.ProductShort, operation, true)
     }
     reportInfo.RegionId = regionValue
-    if config.CurrentProfile.AuthMode == meta.XAuthToken {
-        reportInfo.userId, reportInfo.domainId = GetUserIdAndDomainIdByToken(reportInfo.RegionId)
-    } else if config.CurrentProfile.AuthMode == meta.AkSk {
-        reportInfo.userId, reportInfo.domainId = GetUserIdAndDomainIdByAk()
-    }
     return reportInfo
-}
-
-func isNoParam(commandStr []string) bool {
-    for _, input := range commandStr {
-        if strings.HasPrefix(input, config.ParamPrefix) {
-            return false
-        }
-    }
-    return true
-}
-
-// 通过AKSK获取用户id和doaminId
-func GetUserIdAndDomainIdByAk() (userId, domainId string) {
-    flag, isMultiple, operation := isOperationValid(projectManServer, currentUserInfo)
-    if !flag {
-        return
-    }
-
-    regionList, err := GetApiRegionList(projectManServer, operation, isMultiple)
-    if err != nil || len(regionList.RegionList) < 1 {
-        return
-    }
-
-    var regionId string
-
-    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
-        regionId = regionList.RegionList[0]
-    } else {
-        regionId = "cn-north-4"
-    }
-
-    definition, err := getProductTemplate(projectManServer, operation, regionId, isMultiple)
-    if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk restInvoke failed:%v", err))
-        return
-    }
-
-    cliRequest := buildRequest(definition.Request.Host, definition.Request.Path, meta.AkSk)
-    cliRequest.XApiexplorerAuth = true
-    response, err := restInvoke(cliRequest)
-    if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk restInvoke failed:%v", err))
-        return
-    }
-
-    jsonBody := getResponseJsonBody(response)
-    userId, isUserIdFlag := jsonBody[userIdTag].(string)
-
-    domainId, isDomainIdFlag := jsonBody[domainIdTag].(string)
-    if !isUserIdFlag || !isDomainIdFlag {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByAk get userId or domainId failed:%v", response.StatusCode))
-    }
-
-    return
-}
-
-// 通过token获取用户id和doaminId
-func GetUserIdAndDomainIdByToken(regionId string) (userId, domainId string) {
-    flag, isMultiple, operation := isOperationValid(iamServer, keystoneValidateToken)
-    if !flag {
-        return
-    }
-
-    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
-        regionId = defaultRegionValue
-    } else {
-        if regionId == config.NullString {
-            regionList, err := GetApiRegionList(iamServer, operation, isMultiple)
-            if err != nil || len(regionList.RegionList) < 1 {
-                return
-            }
-            regionId = regionList.RegionList[0]
-        }
-    }
-
-    definition, err := getProductTemplate(iamServer, operation, regionId, isMultiple)
-
-    if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken getProductTemplate failed:%v", err))
-        return
-    }
-
-    cliRequest := buildRequest(definition.Request.Host, definition.Request.Path, meta.XAuthToken)
-    cliRequest.Headers = []string{
-        fmt.Sprintf("--X-Subject-Token=%v", config.CurrentProfile.GetEncryptToken()),
-    }
-    cliRequest.XApiexplorerAuth = true
-
-    response, err := restInvoke(cliRequest)
-    if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken restInvoke failed:%v", err))
-        return
-    }
-
-    jsonBody := getResponseJsonBody(response)
-
-    if tokenMap, ok := jsonBody[token].(map[string]interface{}); ok {
-        if userMap, ok := tokenMap[user].(map[string]interface{}); ok {
-            var isUserIdFlag bool
-            var isDomainIdFlag bool
-
-            if domainMap, ok := userMap[domain].(map[string]interface{}); ok {
-                if domainId, isDomainIdFlag = domainMap[id].(string); !isDomainIdFlag {
-                    util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken get domainId failed:%v", response.StatusCode))
-                }
-            }
-            if userId, isUserIdFlag = userMap[id].(string); !isUserIdFlag {
-                util.CLIDebug(fmt.Sprintf("cli.GetUserIdAndDomainIdByToken get userId failed:%v", response.StatusCode))
-            }
-            return
-        }
-    }
-
-    return
-}
-
-// 解析response的body
-func getResponseJsonBody(response *http.Response) map[string]interface{} {
-    var bodyMap = make(map[string]interface{})
-    bodyByte, err := ioutil.ReadAll(response.Body)
-    if err != nil {
-        util.CLIDebug(fmt.Sprintf("cli.getResponseJsonBody Read response failed:%v", err))
-    }
-
-    defer func() {
-        if response != nil {
-            err = response.Body.Close()
-        }
-    }()
-
-    // body maybe read more than one times
-    response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
-    bodyStr := string(bodyByte)
-
-    if isSuccess(response.StatusCode) {
-        err := util.ConvertStrToMap(bodyStr, &bodyMap)
-        if err != nil {
-            util.CLIDebug(fmt.Sprintf("cli.ConvertStrToMap Read response failed:%v", err))
-        }
-    } else {
-        util.CLIDebug(fmt.Sprintf("cli.getResponseJsonBody response StatusCode failed:%v", bodyStr))
-    }
-    return bodyMap
 }
 
 func buildRequest(endpoint string, path string, mode meta.AuthMode) *meta.CLIRequest {
@@ -294,55 +137,55 @@ func SendHelpReportInfo(operation string, commandStr []string) {
         profileName = profileValue
     }
 
-    if config.CurrentProfile.ProfileName == config.NullString {
+    if config.CurrentProfile.ProfileName == util.NullString {
         profile, err := config.GetProfile(profileName, paramKey)
         if err != nil {
             return
         }
         config.CurrentProfile = profile
     }
-    if config.CurrentProfile.XAuthToken == config.NullString && (config.CurrentProfile.AccessKeyId == config.NullString || config.CurrentProfile.SecretAccessKey == config.NullString) {
+    if config.CurrentProfile.XAuthToken == util.NullString && (config.CurrentProfile.AccessKeyId == util.NullString || config.CurrentProfile.SecretAccessKey == util.NullString) {
         return
     }
     debugTemp := util.DebugMode
     util.DebugMode = false
-    reportInfo := ConstructReportInfo(operation, config.NullString, commandStr)
+    reportInfo := ConstructReportInfo(operation, util.NullString, commandStr)
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
     util.DebugMode = debugTemp
 }
 
-func isNeedSendReportInfo(userMessage map[string]string, userId string) bool {
-
-    today := time.Now().Format("20060102")
-    if lastReportTime, ok := userMessage[userId]; ok {
-        if lastReportTime >= today {
-            return false
-        }
+func isNeedSendReportInfo() bool {
+    today := time.Now()
+    compareTime := time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, today.Location())
+    reportFile, err := getReportMessage()
+    if err != nil {
+        return true
     }
-    userMessage[userId] = today
-    return true
+    if reportFile.Time.Before(compareTime) {
+        return true
+    }
+    return false
 }
 
-func saveReport(userMessage map[string]string) (err error) {
-    reportBytes, err := json.MarshalIndent(userMessage, config.NullString, util.Tabs)
+func saveReport() error {
+    var reportFile ReportFile
+    reportFile.Time = time.Now()
+    reportBytes, err := json.Marshal(reportFile)
     if err != nil {
-        return
+        return err
     }
     path := meta.GetRootPath() + meta.ReportMessageFile
     return ioutil.WriteFile(path, reportBytes, 0600)
 }
 
-func getReportMessage() map[string]string {
-    userMessage := make(map[string]string)
+func getReportMessage() (ReportFile, error) {
+    var reportFile ReportFile
     fileName := meta.GetRootPath() + meta.ReportMessageFile
     b, err := ioutil.ReadFile(fileName)
     if err != nil {
-        return userMessage
+        return reportFile, err
     }
 
-    err = json.Unmarshal([]byte(string(b)), &userMessage)
-    if err != nil {
-        return userMessage
-    }
-    return userMessage
+    err = json.Unmarshal(b, &reportFile)
+    return reportFile, err
 }

@@ -8,36 +8,31 @@ import (
     "hwcloudcli/util"
     "io"
     "os"
+    "strings"
     "testing"
 )
 
 func TestCreateConfiguration(t *testing.T) {
-    profileName := "default"
     configuration := Configuration{
-        CurrentProfile: profileName,
-        Language:       LangCn,
-        Profiles: []Profile{
-            CreateProfile(profileName),
-        },
+        Language: LangCn,
     }
-
-    config := CreateConfiguration(profileName)
+    config, err := CreateConfiguration()
+    assert.Nil(t, err)
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
+    configuration.Nonce = config.Nonce
     assert.Equal(t, config, configuration)
-
-    deleteConfiguration()
 }
 
 func TestGetConfiguration(t *testing.T) {
+    deleteConfiguration()
     config, err := GetConfiguration()
-    assert.NotNilf(t, err, "error message %s", err)
+    assert.NotNil(t, err)
     assert.Equal(t, Configuration{}, config)
 }
 
 func TestConfiguration_getProfile(t *testing.T) {
     profileName := "default"
-
     defaultProfile := Profile{
         ProfileName: profileName,
     }
@@ -107,17 +102,17 @@ func TestNormalInit(t *testing.T) {
     if isPathExist {
         util.RemovePath(cipherPath, configPath, rootPath)
     }
-    cipherKey, _ := LoadCipherKey()
     // 初始化一个含有default profile的configuration
-    NormalInit(paramMap, cipherKey)
+    NormalInit(paramMap)
 
     config, err := GetConfiguration()
     assert.Nil(t, err)
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
-    cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.Crypter)
+    configuration.Nonce = config.Nonce
+    cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.Crypter, config.Nonce)
     p.AccessKeyId = util.Base64Encode(cryptData)
-    cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.Crypter)
+    cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.Crypter, config.Nonce)
     p.SecretAccessKey = util.Base64Encode(cryptData)
     configuration.modifyProfile(p)
     assert.Equal(t, configuration, config)
@@ -127,7 +122,7 @@ func TestNormalInit(t *testing.T) {
     pf.SetConfiguration(nil)
     assert.Equal(t, p, pf)
 
-    deleteConfiguration()
+    _ = os.Remove(configPath)
 }
 
 func TestSet(t *testing.T) {
@@ -149,9 +144,10 @@ func TestSet(t *testing.T) {
     assert.Nil(t, err)
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
-    cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.Crypter)
+    configuration.Nonce = config.Nonce
+    cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.Crypter, config.Nonce)
     p.AccessKeyId = util.Base64Encode(cryptData)
-    cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.Crypter)
+    cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.Crypter, config.Nonce)
     p.SecretAccessKey = util.Base64Encode(cryptData)
     configuration.modifyProfile(p)
     assert.Equal(t, configuration, config)
@@ -174,16 +170,18 @@ func TestSet(t *testing.T) {
     assert.Nil(t, err)
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
-    cryptData, _ = util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.Crypter)
+    configuration.Nonce = config.Nonce
+    cryptData, _ = util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.Crypter, config.Nonce)
     testProfile.AccessKeyId = util.Base64Encode(cryptData)
-    cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Crypter)
+    cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Crypter, config.Nonce)
     testProfile.SecretAccessKey = util.Base64Encode(cryptData)
     testProfile.ConnectTimeout = 5
     testProfile.ReadTimeout = 10
     configuration.modifyProfile(testProfile)
     assert.Equal(t, configuration, config)
 
-    deleteConfiguration()
+    configPath := meta.GetRootPath() + configFile
+    _ = os.Remove(configPath)
 }
 
 func TestDelete(t *testing.T) {
@@ -221,9 +219,10 @@ func TestDelete(t *testing.T) {
     }
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
-    cryptData, _ := util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.Crypter)
+    configuration.Nonce = config.Nonce
+    cryptData, _ := util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.Crypter, config.Nonce)
     testProfile.AccessKeyId = util.Base64Encode(cryptData)
-    cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Crypter)
+    cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Crypter, config.Nonce)
     testProfile.SecretAccessKey = util.Base64Encode(cryptData)
     testProfile.ConnectTimeout = 5
     testProfile.ReadTimeout = 10
@@ -231,7 +230,8 @@ func TestDelete(t *testing.T) {
 
     assert.Equal(t, config, configuration)
 
-    deleteConfiguration()
+    configPath := meta.GetRootPath() + configFile
+    _ = os.Remove(configPath)
 }
 
 func TestConfigureInitHelp(t *testing.T) {
@@ -283,10 +283,11 @@ func TestGetCurrentProfile(t *testing.T) {
 }
 
 func TestCheckOldAksk(t *testing.T) {
-    conf := CreateConfiguration("fefault")
+    conf, err := CreateConfiguration()
+    assert.Nil(t, err)
     profile := CreateProfile("default")
     profile.config = &conf
-    err := profile.SetEncryptAkAndSk("TESTACCESSKEYIDNUM01", "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
+    err = profile.SetEncryptAkAndSk("TESTACCESSKEYIDNUM01", "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
     assert.Nil(t, err)
     paramMap := map[string]string{
         AccessKey: "TESTACCESSKEYIDNUM01",
@@ -294,13 +295,12 @@ func TestCheckOldAksk(t *testing.T) {
     }
     err = checkOldAkSk(paramMap, &profile)
     assert.Nil(t, err)
-
     paramMap = map[string]string{
         AccessKey: "TESTACCESSKEYIDNUM02",
         SecretKey: "TESTsecretKEYIDNUM02TESTsecretKEYIDNUM02",
     }
     err = checkOldAkSk(paramMap, &profile)
-    assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_READ_INPUT_MESSAGE_ERROR, Language)), err)
+    assert.Nil(t, err)
 }
 
 func TestCheckConfigureParam(t *testing.T) {
@@ -337,21 +337,26 @@ func TestGetProfile(t *testing.T) {
 }
 
 func TestLoadCurrentProfile(t *testing.T) {
-    config := CreateConfiguration("test01")
-    err := saveConfiguration(config)
+    newConfig, err := CreateConfiguration()
+    assert.Nil(t, err)
+    newConfig.CurrentProfile = "test"
+    newProfile := Profile{ProfileName: "test", XAuthToken: "1", AuthMode: meta.XAuthToken}
+    newConfig.Profiles = append(newConfig.Profiles, newProfile)
+    err = saveConfiguration(newConfig)
     assert.Nil(t, err)
     _, err = LoadCurrentProfile()
     assert.Nil(t, err)
-    deleteConfiguration()
+    configPath := meta.GetRootPath() + configFile
+    _ = os.Remove(configPath)
 }
 
 func TestSetCurrentProfile(t *testing.T) {
-    intputProfile := Profile{ProfileName: "test", XAuthToken: "1", AuthMode: meta.XAuthToken}
-    SetCurrentProfile(intputProfile)
+    inputProfile := Profile{ProfileName: "test", XAuthToken: "1", AuthMode: meta.XAuthToken}
+    SetCurrentProfile(inputProfile)
 
     outputProfile := GetCurrentProfile()
 
-    assert.Equal(t, intputProfile, outputProfile)
+    assert.Equal(t, inputProfile, outputProfile)
 }
 
 func TestConfigureHelp(t *testing.T) {
@@ -384,7 +389,7 @@ func TestSetConfigure(t *testing.T) {
         currentProfile = configuration.CurrentProfile
         configuration.deleteProfile(profileName)
         profile, isProfileExist := configuration.GetProfile(profileName)
-        assert.Equal(t, NullString, profile.ProfileName)
+        assert.Equal(t, util.NullString, profile.ProfileName)
         assert.False(t, isProfileExist)
     }
     SetConfigure(paramMap)
@@ -424,9 +429,13 @@ func TestConfiguration_GetProfileIndex(t *testing.T) {
 
 func TestGetInitParam(t *testing.T) {
     profile := CreateProfile("default")
-    configuration := Configuration{Crypter: util.GenerateCryptKey()}
+    key, err := util.GenerateCryptKey()
+    assert.Nil(t, err)
+    nonceStr, err := util.GenerateCryptKey()
+    assert.Nil(t, err)
+    configuration := Configuration{Crypter: key, Nonce: nonceStr}
     profile.SetConfiguration(&configuration)
-    err := profile.SetEncryptAkAndSk("TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    err = profile.SetEncryptAkAndSk("TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     assert.Nil(t, err)
     paramMap := make(map[string]string)
     assert.Error(t, io.EOF, getInitParam(paramMap, AccessKey))
@@ -440,9 +449,9 @@ func TestIsPathExist(t *testing.T) {
 func TestIsAkSkEmpty(t *testing.T) {
     ak := "TESTACCESSKEYIDXXX01"
     sk := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
-    result := IsAkSkEmpty(ak, NullString)
+    result := IsAkSkEmpty(ak, util.NullString)
     assert.True(t, result)
-    result = IsAkSkEmpty(NullString, sk)
+    result = IsAkSkEmpty(util.NullString, sk)
     assert.True(t, result)
     result = IsAkSkEmpty(ak, sk)
     assert.False(t, result)
@@ -512,11 +521,13 @@ func TestIsInputKeyEmpty(t *testing.T) {
 }
 
 func TestSetLanguage(t *testing.T) {
-    conf := CreateConfiguration("test01")
-    err := saveConfiguration(conf)
+    conf, err := CreateConfiguration()
+    assert.Nil(t, err)
+    err = saveConfiguration(conf)
     assert.Nil(t, err)
     SetLanguage()
-    deleteConfiguration()
+    configPath := meta.GetRootPath() + configFile
+    _ = os.Remove(configPath)
     assert.True(t, true)
 }
 
@@ -530,23 +541,33 @@ func TestInteractiveInitConfig(t *testing.T) {
     assert.True(t, true)
 }
 
-func TestShow(t *testing.T) {
+func TestList(t *testing.T) {
     meta.SetDefaultPath()
-    params := map[string]string{
-        AccessKey: "TESTACCESSKEYIDXXX01",
-        SecretKey: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
-    }
-    Show(params)
+    newConfigure, err := CreateConfiguration()
+    assert.Nil(t, err)
+    paramMap := make(map[string]string)
+    paramMap[ProfileField] = "test"
+    paramMap[Region] = "cn-north-7"
+    paramMap[AccessKey] = "H9NNFDXXXXXX3SG65MXW"
+    paramMap[SecretKey] = "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"
+    profile := Profile{config: &newConfigure, AuthMode: meta.AkSk}
+    err = setProfileValue(paramMap, &profile)
+    assert.Nil(t, err)
+    newConfigure.modifyProfile(profile)
+    listParam := make(map[string]string)
+    err = saveConfiguration(newConfigure)
+    assert.Nil(t, err)
+    List(listParam)
     assert.True(t, true)
 }
 
-func TestList(t *testing.T) {
+func TestShow(t *testing.T) {
     meta.SetDefaultPath()
     params := map[string]string{
-        DomainId:        "domainIdxxxxxxxxxxxxxxxxxxxxx001",
-        SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
+        "profile": "test",
     }
-    List(params)
+    Show(params)
+    deleteConfiguration()
     assert.True(t, true)
 }
 
@@ -589,7 +610,7 @@ func TestCheckSetParam(t *testing.T) {
     assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_MUST_ERROR, Language)), err)
     params[SecretKey] = "Test"
     err = checkSetParam(params, standardParamMap)
-    assert.Equal(t, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, SecretKey, "Test", SupportUrl)), err)
+    assert.Nil(t, err)
     params[SecretKey] = "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
     err = checkSetParam(params, standardParamMap)
     assert.Nil(t, err)
@@ -616,4 +637,68 @@ func TestGetOutPutParamsFromMap(t *testing.T) {
     assert.Equal(t, "bb", targetValue[0])
     assert.Equal(t, "aa", targetValue[1])
     assert.Equal(t, "false", targetValue[2])
+}
+
+func TestReadConfigureFile(t *testing.T) {
+    var configuration Configuration
+    meta.SetDefaultPath()
+    configPath := meta.GetRootPath() + configFile
+    _ = os.Remove(configPath)
+    err := readConfigureFile(configPath, &configuration)
+    assert.NotNil(t, err)
+    configuration, err = CreateConfiguration()
+    if err == nil {
+        err = saveConfiguration(configuration)
+        if err == nil {
+            err = readConfigureFile(configPath, &configuration)
+            assert.Nil(t, err)
+            _ = os.Remove(configPath)
+        }
+    }
+}
+
+func TestGetConfigFilePath(t *testing.T) {
+    path := getConfigFilePath()
+    assert.True(t, strings.Contains(path, configFile))
+}
+
+func TestCheckConfigureFormat(t *testing.T) {
+    meta.SetDefaultPath()
+    var paramMap map[string]string
+    configPath := meta.GetRootPath() + configFile
+    _ = os.Remove(configPath)
+    CheckConfigureFormat(paramMap)
+    assert.True(t, true)
+    configuration, err := CreateConfiguration()
+    if err == nil {
+        err = saveConfiguration(configuration)
+        if err == nil {
+            CheckConfigureFormat(paramMap)
+            assert.True(t, true)
+            _ = os.Remove(configPath)
+        }
+    }
+}
+
+func TestChangeNonce(t *testing.T) {
+    newConfigure, err := CreateConfiguration()
+    assert.Nil(t, err)
+    paramMap := make(map[string]string)
+    paramMap[ProfileField] = "test"
+    paramMap[Region] = "cn-north-7"
+    paramMap[AccessKey] = "H9NNFDXXXXXX3SG65MXW"
+    paramMap[SecretKey] = "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"
+    profile := Profile{config: &newConfigure, AuthMode: meta.AkSk}
+    err = setProfileValue(paramMap, &profile)
+    assert.Nil(t, err)
+    newConfigure.modifyProfile(profile)
+    changeNonce(&newConfigure)
+    resultProfile, flag := newConfigure.GetProfile("test")
+    assert.True(t, flag)
+    akTemp, err := resultProfile.GetEncryptAccessKeyId()
+    assert.Nil(t, err)
+    assert.Equal(t, "H9NNFDXXXXXX3SG65MXW", akTemp)
+    skTemp, err := resultProfile.GetEncryptSecretAccessKey()
+    assert.Nil(t, err)
+    assert.Equal(t, "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", skTemp)
 }

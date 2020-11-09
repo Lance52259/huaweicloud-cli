@@ -98,7 +98,7 @@ func TestCreateRootCipher(t *testing.T) {
     meta.SetDefaultPath()
     paths, _, err := createRootCipher()
     assert.Nil(t, err)
-    pathList := strings.Split(paths, semicolon)
+    pathList := strings.Split(paths, Semicolon)
     var fullPath string
     for _, path := range pathList {
         if util.IsWindows() {
@@ -132,7 +132,7 @@ func TestCreateRootFile(t *testing.T) {
     }
     err = os.Mkdir(parentPath, 0777)
     if err == nil {
-        err = createRootFile(parentPath, "test", "newFile", NullString)
+        err = createRootFile(parentPath, "test", "newFile", util.NullString)
 
         assert.Nil(t, err)
         var fullPath string

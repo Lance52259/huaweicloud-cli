@@ -39,12 +39,12 @@ func LoadCipherKey() (CipherKey, error) {
     if _, err := os.Stat(cipherPath); os.IsNotExist(err) {
         cipherKey, err = createCipherKey()
         if err != nil {
-            util.CLIDebug("cli.loadFiles create config file failed")
+            util.CLIDebug("Create config file failed.")
             return cipherKey, err
         }
         err := saveCipherKey(cipherKey)
         if err != nil {
-            util.CLIDebug("cli.loadFiles save config file failed")
+            util.CLIDebug("Save config file failed.")
             return cipherKey, err
         }
 
@@ -53,7 +53,7 @@ func LoadCipherKey() (CipherKey, error) {
 
     cipherBytes, err := ioutil.ReadFile(cipherPath)
     if err != nil {
-        util.CLIDebug("cli.loadFiles read config file failed")
+        util.CLIDebug("Read config file failed.")
         return cipherKey, err
     }
 
@@ -63,7 +63,7 @@ func LoadCipherKey() (CipherKey, error) {
     }
     roots, err := readRootKeys(cipherKey)
     if err != nil {
-        util.CLIDebug("cli.loadFiles read config path failed")
+        util.CLIDebug("Read config path failed.")
         return cipherKey, err
     }
     cipherKey.roots = roots
@@ -75,24 +75,24 @@ func getCipherKey() (CipherKey, error) {
 
     cipherPath := meta.GetRootPath() + cipherFile
     if _, err := os.Stat(cipherPath); os.IsNotExist(err) {
-        util.CLIDebug("cli.getFiles config file not exist")
+        util.CLIDebug("Config file is not exist.")
         return cipherKey, err
     }
 
     cipherBytes, err := ioutil.ReadFile(cipherPath)
     if err != nil {
-        util.CLIDebug("cli.getFiles read config file failed")
+        util.CLIDebug("Read config file failed.")
         return cipherKey, err
     }
 
     err = json.Unmarshal(cipherBytes, &cipherKey)
     if err != nil {
-        util.CLIDebug("cli.getFiles parser config file failed")
+        util.CLIDebug("Parser config file failed.")
         return cipherKey, err
     }
     roots, err := readRootKeys(cipherKey)
     if err != nil {
-        util.CLIDebug("cli.getFiles read config path failed")
+        util.CLIDebug("Read config path failed.")
         return cipherKey, err
     }
     cipherKey.roots = roots
@@ -104,7 +104,7 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
     var roots [4]string
     roots[0] = DefaultRootKey
 
-    rootPaths := strings.Split(cipherKey.CryptComponent, semicolon)
+    rootPaths := strings.Split(cipherKey.CryptComponent, Semicolon)
     for index := 0; index < len(rootPaths); index++ {
         path := rootPaths[index]
         rootFile := meta.GetRootPath() + cipherRoot + separator + path
@@ -118,12 +118,12 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
 }
 
 func saveCipherKey(cipherKey CipherKey) error {
-    cipherBytes, err := json.MarshalIndent(cipherKey, NullString, util.Tabs)
+    cipherBytes, err := json.MarshalIndent(cipherKey, util.NullString, util.Tabs)
     if err != nil {
         return err
     }
     path := meta.GetRootPath() + cipherFile
-    err = ioutil.WriteFile(path, cipherBytes, 0600)
+    err = ioutil.WriteFile(path, cipherBytes, 0400)
     if err != nil {
         return err
     }
@@ -137,11 +137,11 @@ func createRootCipher() (string, [4]string, error) {
     if err == nil {
         err = os.RemoveAll(parentPath)
         if err != nil {
-            return NullString, roots, err
+            return util.NullString, roots, err
         }
     }
-    if err = os.Mkdir(parentPath, 0777); err != nil {
-        return NullString, roots, err
+    if err = util.MakeDirIfNotExist(parentPath); err != nil {
+        return util.NullString, roots, err
     }
 
     roots[0] = DefaultRootKey
@@ -149,22 +149,22 @@ func createRootCipher() (string, [4]string, error) {
     for i := 1; i < len(roots); i++ {
         path, err := util.GenerateRandomData(cipherPathLen)
         if err != nil {
-            return NullString, roots, err
+            return util.NullString, roots, err
         }
         rootCipherPath += path + separator
         file, err := util.GenerateRandomData(cipherPathLen)
         if err != nil {
-            return NullString, roots, err
+            return util.NullString, roots, err
         }
-        rootCipherPath += file + semicolon
+        rootCipherPath += file + Semicolon
         data, err := util.GenerateRandomData(RootLen)
         if err != nil {
-            return NullString, roots, err
+            return util.NullString, roots, err
         }
         roots[i] = data
         err = createRootFile(parentPath, path, file, data)
         if err != nil {
-            return NullString, roots, err
+            return util.NullString, roots, err
         }
     }
 
@@ -173,29 +173,11 @@ func createRootCipher() (string, [4]string, error) {
 
 func createRootFile(parentPath string, dir string, filename string, data string) error {
     path := parentPath + separator + dir
-    err := os.Mkdir(path, 0777)
-    if err != nil {
+    if err := util.MakeDirIfNotExist(path); err != nil {
         return err
     }
     fileName := path + separator + filename
-    fp, err := os.Create(fileName)
-    if err != nil {
-        return err
-    }
-    defer fp.Close()
-    return write(fp, data)
-}
-
-func write(fp *os.File, data string) error {
-    _, err := fp.WriteString(data)
-    if err != nil {
-        return err
-    }
-    err = fp.Sync()
-    if err != nil {
-        return err
-    }
-    return nil
+    return ioutil.WriteFile(fileName, []byte(data), 0400)
 }
 
 // 密匙组件超时时更新密匙
@@ -251,7 +233,7 @@ func UpdateCipher() {
         defer util.RemovePath(rootPathBak, cipherFilePathBak)
 
         if err = saveConfiguration(configuration); err != nil {
-            util.CLIDebug("cli.UpdateFiles save config file failed")
+            util.CLIDebug("Save config file failed while update.")
             rollback()
             return
         }

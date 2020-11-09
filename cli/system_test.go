@@ -3,8 +3,6 @@ package cli
 
 import (
     "github.com/stretchr/testify/assert"
-    "hwcloudcli/util"
-    "os"
     "testing"
 )
 
@@ -49,44 +47,4 @@ func TestPreCheckInput(t *testing.T) {
     input = []string{"hcloud", "ecs", "ListServersDetails", "--offset=1"}
     result = PreCheckInput(input)
     assert.True(t, result)
-}
-
-func TestGetHistoryCommand(t *testing.T) {
-    cmd := []string{"hcloud", "history", "--help"}
-    getHistoryCommand(cmd)
-
-    cmd = []string{"hcloud", "history", "show"}
-    getHistoryCommand(cmd)
-
-    // log file not exist
-    logPath, err := util.GetLogPath()
-    if err == nil {
-        historyCmdPath := logPath + util.HistoryLogFile
-        _ = os.Rename(historyCmdPath, historyCmdPath+".bak")
-        cmd = []string{"hcloud", "history"}
-        getHistoryCommand(cmd)
-
-        // the count of log record is less than recordCount
-        commandStr := []string{"hcloud", "update"}
-        err = util.RecordCommand(commandStr, "success")
-        assert.Nil(t, err)
-        cmd = []string{"hcloud", "history"}
-        getHistoryCommand(cmd)
-
-        // the count of log record is equal to recordCount
-        for index := 0; index < recordCount-1; index++ {
-            err = util.RecordCommand(commandStr, "success")
-            assert.Nil(t, err)
-        }
-        cmd = []string{"hcloud", "history"}
-        getHistoryCommand(cmd)
-
-        // the count of log record is more than recordCount
-        err = util.RecordCommand(commandStr, "success")
-        assert.Nil(t, err)
-        getHistoryCommand(commandStr)
-
-        _ = os.Remove(historyCmdPath)
-        _ = os.Rename(historyCmdPath+".bak", historyCmdPath)
-    }
 }

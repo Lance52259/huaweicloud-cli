@@ -162,7 +162,7 @@ func TestGetApiDetailFromRemote(t *testing.T) {
         }
         break
     }
-    regionList, err := GetApiRegionList("HWCloudCliTest", serviceApi, operations.IsMultiple)
+    regionList, _, err := GetApiRegionList("HWCloudCliTest", serviceApi, operations.IsMultiple)
     assert.Nil(t, err)
     region := regionList.RegionList[0]
 
@@ -196,7 +196,7 @@ func TestGetProductTemplate(t *testing.T) {
     meta.SetDefaultPath()
     operations, _, err := getServiceOperations("HWCloudCliTest")
     assert.Nil(t, err)
-    regionList, err := GetApiRegionList("HWCloudCliTest", "CreateDCSInstance/v1", operations.IsMultiple)
+    regionList, _, err := GetApiRegionList("HWCloudCliTest", "CreateDCSInstance/v1", operations.IsMultiple)
     assert.Nil(t, err)
     region := regionList.RegionList[0]
 

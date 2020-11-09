@@ -5,48 +5,42 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/devstar"
     "hwcloudcli/meta"
+    "hwcloudcli/util"
     "time"
 )
 
 const (
     // 服务名称
-    obsServer        = "obs"
-    iamServer        = "iam"
-    cdnServer        = "cdn"
-    meetingServer    = "Meeting"
-    projectManServer = "ProjectMan"
+    obsServer     = "obs"
+    iamServer     = "iam"
+    cdnServer     = "cdn"
+    meetingServer = "Meeting"
 
     // 接口名称
-    getTokenByPassword    = "KeystoneCreateUserTokenByPassword"
-    exchangeToken         = "KeystoneCreateScopedToken"
-    currentUserInfo       = "currentUserInfo"
-    keystoneValidateToken = "KeystoneValidateToken"
+    getTokenByPassword = "KeystoneCreateUserTokenByPassword"
+    exchangeToken      = "KeystoneCreateScopedToken"
 
     // 参数项目id  配置中的项目id systemProjectId 在config包中定义
-    userProjectId      = "project_id"
-    authorization      = "authorization"
-    date               = "date"
-    contentTypeKey     = "content-type"
-    xDomainId          = "X-Domain-Id"
-    userAgentKey       = "User-Agent"
-    userAgentValue     = "HCloud/%s ( %s, %s )"
-    tagHttps           = "https"
-    typeStr            = "type"
-    inStr              = "in"
-    defaultRegionValue = "cn-north-7"
-    maxWaitLoop        = 60 /* 5 * 60,  300 seconds, almost 5 minutes */
-    recordCount        = 50
-    floatCount         = 64
-    maxParamNum        = 100
-    Bash               = "bash"
-    hCloud             = "hcloud"
-    equalSign          = "="
-    addSign            = "&"
-    atSign             = "@"
-    yes                = "-y"
-    clear              = "--clear"
-    regionHelpStr      = "--region <cli-region>\n    required    string    "
-
+    userProjectId         = "project_id"
+    authorization         = "authorization"
+    date                  = "date"
+    contentTypeKey        = "content-type"
+    xDomainId             = "X-Domain-Id"
+    userAgentKey          = "User-Agent"
+    userAgentValue        = "HCloud/%s ( %s, %s )"
+    tagHttps              = "https"
+    typeStr               = "type"
+    inStr                 = "in"
+    defaultRegionValue    = "cn-north-7"
+    maxWaitLoop           = 60 // 5 * 60,  300 seconds, almost 5 minutes
+    floatCount            = 64
+    maxParamNum           = 100
+    hCloud                = "hcloud"
+    addSign               = "&"
+    atSign                = "@"
+    yes                   = "-y"
+    clear                 = "--clear"
+    regionHelpStr         = "--region <cli-region>\n    required    string    当前可调用的地域。"
     minLength             = "minLength"
     maxLength             = "maxLength"
     pattern               = "pattern"
@@ -59,6 +53,7 @@ const (
     paramPositionBody     = "body"
     paramPositionFormData = "formData"
     paramPositionHeader   = "header"
+    openApiV3             = "3"
 )
 
 type CmdType string
@@ -108,6 +103,7 @@ const (
 var OptionsLib = []string{
     config.Help,
     config.Debug,
+    config.DryRun,
     config.Region,
     config.AccessKey,
     config.SecretKey,
@@ -140,17 +136,14 @@ var AkSkAuthentication = []string{
 var (
     ParamsLib            = make([]meta.InnerParam, maxParamNum)
     ResultMap            = make(map[string]interface{})
-    TimeoutMap           = make(map[string]time.Duration)
     hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}
     denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}
     denyAkSkService      = []string{meetingServer}
     NormalGlobalService  = []string{cdnServer}
     SpecialGlobalService = []string{iamServer}
     InnerRequestFlag     = false
-
-    numberTypeList = []string{string(integerType), string(numberType), string(floatType)}
-
-    arrayParamType = map[string]string{
+    numberTypeList       = []string{string(integerType), string(numberType), string(floatType)}
+    arrayParamType       = map[string]string{
         string(stringType):  string(arrayStringType),
         string(integerType): string(arrayIntegerType),
         string(objectType):  string(arrayObjectType),
@@ -171,6 +164,11 @@ var (
         string(arrayObjectType):  parseArrayLike,
         string(arrayNumberType):  parseArrayLike,
         string(arrayFloatType):   parseArrayLike,
+    }
+
+    TimeoutMap = map[string]time.Duration{
+        config.ReadTimeout:    config.DefaultReadTimeout * time.Second,
+        config.ConnectTimeout: config.DefaultConnectTimeout * time.Second,
     }
 )
 
@@ -223,44 +221,50 @@ const (
     updateOperate       = "update"
     metaOperate         = "meta"
     versionOperate      = "version"
-    historyOperate      = "history"
     autoCompleteOperate = "auto-complete"
     initializeOperate   = "initializr"
 )
 
 const (
-    paramAccessKey     = "--access-key"
-    paramSecretKey     = "--secret-key"
-    paramRegion        = "--region"
-    paramProjectId     = "--project-id"
-    paramProfile       = "--profile"
-    paramLang          = "--lang"
-    paramXAuthToken    = "--X-Auth-Token"
-    paramMode          = "--mode"
-    paramSecurityToken = "--security-token"
-    paramJsonInput     = "--jsonInput"
-    paramOutputCols    = "--output-cols"
-    paramOutputRows    = "--output-rows"
-    paramOutputNum     = "--output-num"
-    paramUserName      = "--username"
-    paramPassword      = "--password"
-    paramDomain        = "--domain"
-    paramDomainId      = "--domain-id"
-    paramDebug         = "--debug"
-    paramHelp          = "--help"
+    paramAccessKey      = "--access-key"
+    paramSecretKey      = "--secret-key"
+    paramRegion         = "--region"
+    paramProjectId      = "--project-id"
+    paramProfile        = "--profile"
+    paramLang           = "--lang"
+    paramXAuthToken     = "--X-Auth-Token"
+    paramMode           = "--mode"
+    paramSecurityToken  = "--security-token"
+    paramJsonInput      = "--jsonInput"
+    paramOutputCols     = "--output-cols"
+    paramOutputRows     = "--output-rows"
+    paramOutputNum      = "--output-num"
+    paramUserName       = "--username"
+    paramPassword       = "--password"
+    paramDomain         = "--domain"
+    paramDomainId       = "--domain-id"
+    paramConnectTimeOut = "--connect-timeout"
+    paramReadTimeOut    = "--read-timeout"
+    paramHelp           = "--help"
+)
+
+const (
+    htmlContentType = "text/html"
+    xmlContentType  = "application/xml"
 )
 
 var (
-    paramCommand         = []string{paramHelp, paramDebug, paramRegion, paramProjectId, paramProfile, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId}
+    paramCommand         = []string{paramHelp, util.ParamDebug, paramRegion, paramProjectId, paramProfile, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId, paramReadTimeOut, paramConnectTimeOut, util.ParamDryRun}
     authReservedCommand  = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain, config.XAuthToken, config.SystemProjectId, userProjectId}
-    systemCommand        = []string{configureOperate, updateOperate, metaOperate, versionOperate, historyOperate, autoCompleteOperate}
-    configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId}
+    systemCommand        = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate}
+    configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId, paramConnectTimeOut, paramReadTimeOut}
     configureShowParam   = []string{paramProfile, paramOutputCols, paramOutputRows}
     configureListParam   = []string{paramOutputCols, paramOutputRows}
     configureDeleteParam = []string{paramProfile}
     autoCompleteParam    = []string{config.On, config.Off}
     requestMethodList    = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
-    jsonInputTarget      = []string{paramPositionPath, paramPositionQuery, paramPositionBody, paramPositionFormData, paramPositionHeader}
+    authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth}
+    cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun}
     regionConflictApi    = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0"}
     CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1"}
 )
@@ -282,13 +286,7 @@ var CmdOperations = map[string]func(param []string){
     initializeOperate:   devstar.ProcessInitializrCommand,
     versionOperate:      config.ShowVersion,
     updateOperate:       updateCli,
-    historyOperate:      getHistoryCommand,
     metaOperate:         operatorMeta,
     configureOperate:    doConfigureCmd,
     autoCompleteOperate: doAutoCompleteCmd,
 }
-
-const (
-    htmlContentType = "text/html"
-    xmlContentType  = "application/xml"
-)

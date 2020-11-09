@@ -2,15 +2,12 @@
 package cli
 
 import (
-    "bytes"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
-    "net/http"
     "os"
     "testing"
-    "time"
 )
 
 func TestCreateReportInfo(t *testing.T) {
@@ -26,8 +23,8 @@ func TestCreateReportInfo(t *testing.T) {
 func TestConstructReportInfo(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    configure := config.CreateConfiguration(config.NullString)
-
+    configure, err := config.CreateConfiguration()
+    assert.Nil(t, err)
     profile := config.Profile{
         ProfileName: "test",
         AuthMode:    meta.AkSk,
@@ -38,7 +35,7 @@ func TestConstructReportInfo(t *testing.T) {
     config.CurrentProfile = profile
 
     serviceCmd := []string{hCloud, "HWCloudCliTest", "CreateDCSInstance/v1", paramHelp, "--cli-region=br-iaas-odin1"}
-    reportInfo := ConstructReportInfo("CreateDCSInstance/v1", config.NullString, serviceCmd)
+    reportInfo := ConstructReportInfo("CreateDCSInstance/v1", util.NullString, serviceCmd)
 
     expectReportInfo := ReportInfo{
         ActionType:   view,
@@ -54,14 +51,14 @@ func TestConstructReportInfo(t *testing.T) {
     assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
 
     serviceCmd = []string{hCloud, "HWCloudCliTest", "NovaListVersions", "--cli-region=br-iaas-odin1"}
-    reportInfo = ConstructReportInfo("NovaListVersions", config.NullString, serviceCmd)
+    reportInfo = ConstructReportInfo("NovaListVersions", util.NullString, serviceCmd)
 
     expectReportInfo = ReportInfo{
         ActionType:   debug,
         ProductShort: "HWCloudCliTest",
         ApiName:      "NovaListVersions",
         RegionId:     "br-iaas-odin1",
-        InfoVersion:  config.NullString,
+        InfoVersion:  util.NullString,
     }
     assert.Equal(t, expectReportInfo.ProductShort, reportInfo.ProductShort)
     assert.Equal(t, expectReportInfo.ApiName, reportInfo.ApiName)
@@ -70,73 +67,7 @@ func TestConstructReportInfo(t *testing.T) {
     assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
 }
 
-func TestIsNoParam(t *testing.T) {
-    serviceCmd := []string{"hcloud", "HWCloudCliTest", "CreateDCSInstance/v1"}
-    flag := isNoParam(serviceCmd)
-    assert.True(t, flag)
-    serviceCmd = append(serviceCmd, "--cli-region=br-iaas-odin1")
-    flag = isNoParam(serviceCmd)
-    assert.False(t, flag)
-}
-
-func TestGetUserIdAndDomainIdByAk(t *testing.T) {
-    configure := config.CreateConfiguration(config.NullString)
-
-    profile := config.Profile{
-        ProfileName: "test",
-        AuthMode:    meta.AkSk,
-    }
-
-    profile.SetConfiguration(&configure)
-
-    config.CurrentProfile = profile
-
-    userId, domainId := GetUserIdAndDomainIdByAk()
-
-    assert.Equal(t, config.NullString, userId)
-    assert.Equal(t, config.NullString, domainId)
-}
-
-func TestGetUserIdAndDomainIdByToken(t *testing.T) {
-    configure := config.CreateConfiguration(config.NullString)
-
-    profile := config.Profile{
-        ProfileName: "test",
-        AuthMode:    meta.XAuthToken,
-    }
-
-    profile.SetConfiguration(&configure)
-
-    config.CurrentProfile = profile
-
-    userId, domainId := GetUserIdAndDomainIdByToken(config.NullString)
-
-    assert.Equal(t, config.NullString, userId)
-    assert.Equal(t, config.NullString, domainId)
-}
-
-func TestGetResponseJsonBody(t *testing.T) {
-    InnerRequestFlag = true
-    meta.SetDefaultPath()
-
-    url := config.ApiUrl + "?productshort=HWCloudCliTest&name=NovaListVersions"
-    request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
-
-    if err == nil {
-        assert.Equal(t, "GET", request.Method)
-        response, err := sendRequest(request)
-        assert.NotNil(t, response)
-        if err == nil {
-            bodyJson := getResponseJsonBody(response)
-            assert.NotNil(t, bodyJson)
-        }
-
-    }
-
-}
-
 func TestBuildRequest(t *testing.T) {
-
     endpoint := "www.test.com"
     path := "/hello"
     mode := meta.AkSk
@@ -193,7 +124,7 @@ func TestSendHelpReportInfo(t *testing.T) {
                 "--help",
             }
             config.CurrentProfile = config.Profile{}
-            SendHelpReportInfo(config.NullString, params)
+            SendHelpReportInfo(util.NullString, params)
 
             assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
 
@@ -202,7 +133,7 @@ func TestSendHelpReportInfo(t *testing.T) {
                 "--help",
             }
             config.CurrentProfile = config.Profile{}
-            SendHelpReportInfo(config.NullString, params)
+            SendHelpReportInfo(util.NullString, params)
 
             assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
 
@@ -217,45 +148,23 @@ func TestSendHelpReportInfo(t *testing.T) {
 func TestSaveReport(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-
-    userMap := map[string]string{
-        "userId01": "20200907",
-        "":         "20200907",
-        "userId02": "20200906",
-    }
-    err := saveReport(userMap)
+    err := saveReport()
     assert.Nil(t, err)
-}
-
-func TestGetReportMessage(t *testing.T) {
-    InnerRequestFlag = true
-    meta.SetDefaultPath()
-
-    result := getReportMessage()
-    expected := map[string]string{
-        "userId01": "20200907",
-        "":         "20200907",
-        "userId02": "20200906",
-    }
-    assert.Equal(t, expected, result)
 }
 
 func TestIsNeedSendReportInfo(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    userMap := getReportMessage()
-    result := isNeedSendReportInfo(userMap, "")
-    assert.True(t, result)
-
-    result = isNeedSendReportInfo(userMap, "userId03")
-    assert.True(t, result)
-
-    today := time.Now().Format("20060102")
-    userMap["userId02"] = today
-    err := saveReport(userMap)
-    assert.Nil(t, err)
-    result = isNeedSendReportInfo(userMap, "userId02")
+    result := isNeedSendReportInfo()
     assert.False(t, result)
-    _ = os.Remove(meta.GetRootPath() + meta.ReportMessageFile)
+}
 
+func TestGetReportMessage(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    result, err := getReportMessage()
+    assert.Nil(t, err)
+    assert.NotNil(t, result)
+    path := meta.GetRootPath() + meta.ReportMessageFile
+    util.RemovePath(path)
 }

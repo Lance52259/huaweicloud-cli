@@ -13,6 +13,7 @@ import (
 
 func initCli() error {
     meta.SetDefaultPath()
+    util.RemovePath(meta.GetRootPath() + "history.log")
     meta.SetMetaExpireTime()
     cli.SetInnerRequestFlag()
     util.SetCLIWorkMode(os.Args)
@@ -24,8 +25,7 @@ func initCli() error {
 }
 
 func main() {
-    err := initCli()
-    if err != nil {
+    if err := initCli(); err != nil {
         util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_FIND_HCLOUD_ERROR, config.Language)))
         return
     }

@@ -235,7 +235,7 @@ func TestResumeDigits(t *testing.T) {
 
     srcParam = "alias.alias.1.alias"
     dstParam = resumeDigits(srcParam, "servers.nics.[N].grouip.[N].id")
-    assert.Equal(t, config.NullString, dstParam)
+    assert.Equal(t, util.NullString, dstParam)
 
     srcParam = "alias"
     dstParam = resumeDigits(srcParam, "paramName")
@@ -256,7 +256,7 @@ func TestCheckAndSetParamValue(t *testing.T) {
     for index := 0; index < len(params); index++ {
         input := params[index]
         inputKey, inputValue := getParamDetail(input)
-        upItem[inputKey] = config.NullString
+        upItem[inputKey] = util.NullString
         err = checkAndSetParamValue(upItem, indexParam, inputKey, inputValue, innerParam)
         if err != nil {
             break
@@ -421,8 +421,8 @@ func TestBuildBody(t *testing.T) {
     objMap, _ := buildBody(inputParams, templateMap)
     objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
-    targetBody = strings.Replace(targetBody, util.NewlineSeparator, config.NullString, -1)
-    targetBody = strings.Replace(targetBody, config.OneSpaceStr, config.NullString, -1)
+    targetBody = strings.Replace(targetBody, util.NewlineSeparator, util.NullString, -1)
+    targetBody = strings.Replace(targetBody, config.OneSpaceStr, util.NullString, -1)
     assert.Equal(t, targetBody, objBodyStr)
 }
 
@@ -438,9 +438,7 @@ func TestDoConfigureCmd(t *testing.T) {
     doConfigureCmd(cmd)
     profile, err := getCurrentProfile(nil)
     assert.Nil(t, err)
-    cipherKey, err := config.LoadCipherKey()
-    assert.Nil(t, err)
-    conf, err := config.LoadConfiguration(cipherKey)
+    conf, err := config.GetConfiguration()
     assert.Nil(t, err)
 
     targetProfile.SetConfiguration(&conf)
@@ -467,7 +465,7 @@ func TestDoConfigureCmd(t *testing.T) {
     targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10}
     cmd = []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-x-auth-token=1"}
     doConfigureCmd(cmd)
-    conf, err = config.LoadConfiguration(cipherKey)
+    conf, err = config.GetConfiguration()
     assert.Nil(t, err)
     param = []string{"--cli-profile=test"}
     profile, err = getCurrentProfile(param)
@@ -546,7 +544,7 @@ func TestTransformParam(t *testing.T) {
     value := "xxxx"
     objParam, paramPosition, _, err := transformParam(key, value, true, false)
     assert.Nil(t, err)
-    expectParam := "--" + key + "=" + value
+    expectParam := util.ParamPrefix + key + util.EqualSign + value
     assert.Equal(t, expectParam, objParam)
     assert.Equal(t, option, paramPosition)
 }
@@ -658,25 +656,25 @@ func TestInitIamOperation(t *testing.T) {
 func TestIsServiceValid(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    result, stardardService := isServiceValid("hwcloudclitest")
+    stardardService, result := isServiceValid("hwcloudclitest")
     assert.Equal(t, "HWCloudCliTest", stardardService)
-    assert.True(t, result)
+    assert.Nil(t, result)
 
-    result, stardardService = isServiceValid("HWCloUDCliTest")
+    stardardService, result = isServiceValid("HWCloUDCliTest")
     assert.Equal(t, "HWCloudCliTest", stardardService)
-    assert.True(t, result)
+    assert.Nil(t, result)
 
-    result, stardardService = isServiceValid("hwCloudCliTest")
+    stardardService, result = isServiceValid("hwCloudCliTest")
     assert.Equal(t, "HWCloudCliTest", stardardService)
-    assert.True(t, result)
+    assert.Nil(t, result)
 
-    result, stardardService = isServiceValid("HWCloudCliTest")
+    stardardService, result = isServiceValid("HWCloudCliTest")
     assert.Equal(t, "HWCloudCliTest", stardardService)
-    assert.True(t, result)
+    assert.Nil(t, result)
 
-    result, stardardService = isServiceValid("test")
+    stardardService, result = isServiceValid("test")
     assert.Equal(t, "test", stardardService)
-    assert.False(t, result)
+    assert.NotNil(t, result)
 }
 
 func TestIsOperationValid(t *testing.T) {
@@ -722,12 +720,13 @@ func TestGetRegionForYaml(t *testing.T) {
         "--project_id=123",
     }
     region, _ = getRegionForYaml(serviceCmd, "HWCloudCliTest", "CreateDCSInstance", false)
-    assert.Equal(t, config.NullString, region)
+    assert.Equal(t, util.NullString, region)
 }
 
 func TestCheckRegion(t *testing.T) {
     var command Command
     command.service = "HWCloudCliTest"
+    command.operation = "CreateDCSInstance"
     err := checkRegion(command, "br-iaas-odin1", config.IndexInitValue)
     assert.Nil(t, err)
     command.service = "HWCloudCliTest123"
@@ -754,7 +753,7 @@ func TestSetTableParams(t *testing.T) {
         Name:  "CreationDate",
         Align: util.AlignCentre,
     }
-    columns := []util.Column{}
+    var columns []util.Column
     columns = append(append(append(columns, column1), column2), column3)
     assert.Equal(t, columns, apiDef.Output.TableFormat.Columns)
 }
@@ -805,7 +804,7 @@ func TestObsReadFile(t *testing.T) {
     _ = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
     cliContext := &Context{}
     pathParams := []string{"--objectName=Test.json"}
-    cliContext.pathParams = pathParams;
+    cliContext.pathParams = pathParams
     cliRequest := &meta.CLIRequest{}
     _ = obsReadFile(cliContext, cliRequest)
     _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
@@ -837,39 +836,26 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
     assert.True(t, contain)
     assert.Equal(t, api, strings.Split(value, refSeparator)[0])
 }
+
 func TestRemoveSystemParam(t *testing.T) {
-    serviceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "AddResource",
-        "--debug",
-    }
-
-    expectServiceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "AddResource",
-    }
-
-    serviceCmd = removeSystemParam(serviceCmd)
-
+    serviceCmd := []string{"hcloud", "HWCloudCliTest", "AddResource", "--debug"}
+    expectServiceCmd := []string{"hcloud", "HWCloudCliTest", "AddResource"}
+    serviceCmd = removeSystemParam(serviceCmd, util.ParamDebug)
     assert.Equal(t, expectServiceCmd, serviceCmd)
 
-    serviceCmd = []string{
-        "hcloud",
-        "configure",
-        "set",
-        "-y",
-    }
+    serviceCmd = []string{"hcloud", "configure", "set", "-y"}
+    expectServiceCmd = []string{"hcloud", "configure", "set"}
+    serviceCmd = removeSystemParam(serviceCmd, yes)
+    assert.Equal(t, expectServiceCmd, serviceCmd)
 
-    expectServiceCmd = []string{
-        "hcloud",
-        "configure",
-        "set",
-    }
+    serviceCmd = []string{"hcloud", "configure", "set", "--dryrun"}
+    expectServiceCmd = []string{"hcloud", "configure", "set"}
+    serviceCmd = removeSystemParam(serviceCmd, util.ParamDryRun)
+    assert.Equal(t, expectServiceCmd, serviceCmd)
 
-    serviceCmd = removeSystemParam(serviceCmd)
-
+    serviceCmd = []string{"hcloud", "configure", "set", "--dryrun", "--debug", "-y"}
+    expectServiceCmd = []string{"hcloud", "configure", "set"}
+    serviceCmd = removeSystemParam(serviceCmd, yes, util.ParamDryRun, util.ParamDebug)
     assert.Equal(t, expectServiceCmd, serviceCmd)
 }
 
@@ -929,7 +915,7 @@ func TestCheckNotBodyParam(t *testing.T) {
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
         ParamType: "string",
-        Pattern:   config.AccessKeyRegexp,
+        Pattern:   "^[A-Z0-9]{20}$",
     }
     ok = checkNotBodyParam("123", innerParam)
     assert.False(t, ok)
@@ -1022,20 +1008,18 @@ func TestTransArrayQueryParam(t *testing.T) {
 }
 
 func TestGetInputJsonFile(t *testing.T) {
-    paramSlice := []string{}
-    file, err := getInputJsonFile(paramSlice)
-    assert.Nil(t, file)
+    ctx := &Context{options: []string{}}
+    err := ctx.getInputJsonFile()
     assert.Nil(t, err)
-    paramSlice = append(paramSlice, "--cli-jsonInput=aa.bb")
-    file, err = getInputJsonFile(paramSlice)
-    assert.Nil(t, file)
+    ctx.options = append(ctx.options, "--cli-jsonInput=aa.bb")
+    err = ctx.getInputJsonFile()
     assert.NotNil(t, err)
 }
 
 func TestGetItemValueByName(t *testing.T) {
-    inputs := []string{}
+    var inputs []string
     value := getItemValueByName(inputs, paramPositionPath)
-    assert.Equal(t, config.NullString, value)
+    assert.Equal(t, util.NullString, value)
     inputs = append(inputs, "--query=aabb")
     value = getItemValueByName(inputs, paramPositionQuery)
     assert.Equal(t, "aabb", value)
@@ -1091,3 +1075,12 @@ func TestSetCliIsMutual(t *testing.T) {
     assert.True(t, config.IsMutual)
 }
 
+func TestIsRegionInRegionList(t *testing.T) {
+    regionListTemp := []string{"region01", "region02", "region03"}
+    regionTemp := "region01"
+    flag := isRegionInRegionList(regionTemp, regionListTemp)
+    assert.True(t, flag)
+    regionTemp = "region04"
+    flag = isRegionInRegionList(regionTemp, regionListTemp)
+    assert.False(t, flag)
+}

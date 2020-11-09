@@ -94,7 +94,7 @@ func TestGetParamArrayValue(t *testing.T) {
     methodKey := postMethod
     pathValue[methodKey] = nil
     dataMap[tagBasePath] = "/test"
-    apiDef.Request.Path = config.NullString
+    apiDef.Request.Path = util.NullString
     _, err = getParamObject(dataMap, &apiDef)
     assert.NotNil(t, err)
     assert.Equal(t, "/test"+pathKey, apiDef.Request.Path)
@@ -808,15 +808,4 @@ func TestGetOutputFormat(t *testing.T) {
     cliContext.options = inputParam
     format = getOutputFormat(cliContext)
     assert.Equal(t, config.TableFormat, format)
-}
-
-func TestCheckJsonInputParam(t *testing.T) {
-    jsonInputMap := map[string]interface{}{
-        "aaa": "bbb",
-    }
-    check := checkJsonInputParam(jsonInputMap)
-    assert.False(t, check)
-    jsonInputMap[paramPositionPath] = "xxx"
-    check = checkJsonInputParam(jsonInputMap)
-    assert.True(t, check)
 }

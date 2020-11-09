@@ -6,19 +6,12 @@ import (
 )
 
 const (
-    Separator              = "."
-    ParamPrefix            = "--"
     ParamOnePrefix         = "-"
-    ParamArray             = "[N]"
-    ParamObject            = "{*}"
     configFile             = "config.json"
     DefaultProfile         = "default"
-    SpaceStr               = "  "
     OneSpaceStr            = " "
-    NullString             = ""
     separator              = "/"
-    semicolon              = ";"
-    Comma                  = ","
+    Semicolon              = ";"
     Colon                  = ":"
     asterisk               = "*"
     requiredStr            = "required"
@@ -68,6 +61,7 @@ const (
     ShowOperation          = "show"
     DeleteOperation        = "delete"
     SetOperation           = "set"
+    TestOperation          = "test"
     Operation              = "Operation"
     Description            = "Description"
     Params                 = "Params"
@@ -75,6 +69,7 @@ const (
     AvailableOperation     = "Available Operations"
     Debug                  = "debug"
     Help                   = "help"
+    DryRun                 = "dryrun"
     RawFormat              = "raw"
     JsonFormat             = "json"
     TableFormat            = "table"
@@ -82,8 +77,6 @@ const (
     LangEn                 = "en"
     On                     = "on"
     Off                    = "off"
-    AccessKeyRegexp        = "^[A-Z0-9]{20}$"
-    secretKeyRegexp        = "^[a-zA-Z0-9]{40}$"
     regionRegexp           = "^[a-z]{2}\\-[a-z]{4,9}\\-[a-z]{0,4}\\d$"
     projectIdRegexp        = "^[a-zA-Z0-9]{32}$"
     domainIdRegexp         = "^[a-zA-Z0-9]{32}$"
@@ -103,8 +96,6 @@ const (
     CliRegionMark          = -2
     cloudShellKey          = "STACK"
     cloudShellValue        = "cloudshell"
-    Success                = "success"
-    Failed                 = "failed"
     No                     = "n"
     Yes                    = "y"
     ATip                   = "a"
@@ -114,40 +105,39 @@ const (
     DefaultConnectTimeout  = 5
     MaxReadTimeout         = 60
     MaxConnectTimeout      = 30
-
+    MinTimeout string      = "1"
 )
 
-var IsMutual = false // 是否是无交互模式
-
 var (
-    ApiExplorerBackup           = "https://apiexplorer.alpha.cn-north-7.myhuaweicloud.cn"
-    ApiExplorerDomain           = "https://self.wlcb1api.inhuawei.com/APIExplorerServer"
-    DepositoryUrl               = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
-    ServicesUrl                 = ApiExplorerDomain + "/v4/products?online_cli=true"
-    ServicesUrlBackup           = ApiExplorerBackup + "/v4/products?online_cli=true"
-    ApiListUrl                  = ApiExplorerDomain + "/v2/apis"
-    ApiListUrlBackup            = ApiExplorerBackup + "/v2/apis"
-    RegionListUrl               = ApiExplorerDomain + "/v4/regions"
-    RegionListUrlBackup         = ApiExplorerBackup + "/v4/regions"
-    ApiUrl                      = ApiExplorerDomain + "/v3/apis/detail"
-    ApiUrlBackup                = ApiExplorerBackup + "/v3/apis/detail"
-    ReportInfoUrl               = ApiExplorerDomain + "/v2/apis/actions"
-    ReportInfoUrlBack           = ApiExplorerBackup + "/v2/apis/actions"
-    DevStarDomain               = "https://self.wlcb1api.inhuawei.com"
-    DevStarUrl                  = DevStarDomain + "/DevStarServer"
-    TemplateUrl                 = DevStarDomain + "/template"
-    SupportUrl                  = "https://support.huaweicloud.com/devg-hcli/hcli_01.html"
-    CurrentProfile              = Profile{}
-    Language                    = LangCn
-    IsGlobalService             = false
-    ConflictReservedParamLib    = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, SystemProjectId, ProfileField, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout}
-    ConfigureCmd                = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation}
-    configureInitParam          = []string{AccessKey, SecretKey, SystemProjectId, Region, DomainId}
-    configureSetParam           = []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Mode, SecurityToken, XAuthToken, lang, DomainId, ReadTimeout, ConnectTimeout}
-    configureShowParam          = []string{ProfileField, OutputRows, OutputCols, OutputNum}
-    ConfigureListParam          = []string{OutputRows, OutputCols, OutputNum}
-    configureDeleteParam        = []string{ProfileField}
-    CompleteCmd                 = []string{On, Off}
+    ApiExplorerBackup        = "https://apiexplorer.alpha.cn-north-7.myhuaweicloud.cn"
+    ApiExplorerDomain        = "https://self.wlcb1api.inhuawei.com/APIExplorerServer"
+    DepositoryUrl            = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
+    ServicesUrl              = ApiExplorerDomain + "/v4/products?online_cli=true"
+    ServicesUrlBackup        = ApiExplorerBackup + "/v4/products?online_cli=true"
+    ApiListUrl               = ApiExplorerDomain + "/v2/apis"
+    ApiListUrlBackup         = ApiExplorerBackup + "/v2/apis"
+    RegionListUrl            = ApiExplorerDomain + "/v4/regions"
+    RegionListUrlBackup      = ApiExplorerBackup + "/v4/regions"
+    ApiUrl                   = ApiExplorerDomain + "/v3/apis/detail"
+    ApiUrlBackup             = ApiExplorerBackup + "/v3/apis/detail"
+    ReportInfoUrl            = ApiExplorerDomain + "/v2/apis/actions"
+    ReportInfoUrlBack        = ApiExplorerBackup + "/v2/apis/actions"
+    DevStarDomain            = "https://self.wlcb1api.inhuawei.com"
+    DevStarUrl               = DevStarDomain + "/DevStarServer"
+    TemplateUrl              = DevStarDomain + "/template"
+    SupportUrl               = "https://support.huaweicloud.com/devg-hcli/hcli_01.html"
+    CurrentProfile           = Profile{}
+    Language                 = LangCn
+    IsGlobalService          = false
+    IsMutual                 = false // 是否是无交互模式
+    ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, SystemProjectId, ProfileField, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout}
+    ConfigureCmd             = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation}
+    configureInitParam       = []string{AccessKey, SecretKey, SystemProjectId, Region, DomainId}
+    configureSetParam        = []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Mode, SecurityToken, XAuthToken, lang, DomainId, ReadTimeout, ConnectTimeout}
+    configureShowParam       = []string{ProfileField, OutputRows, OutputCols, OutputNum}
+    ConfigureListParam       = []string{OutputRows, OutputCols, OutputNum}
+    configureDeleteParam     = []string{ProfileField}
+    CompleteCmd              = []string{On, Off}
 )
 
 var (
@@ -169,9 +159,6 @@ var (
     }
 
     ConfigureInitRegExp = map[string]string{
-        // configure init时做正则校验
-        AccessKey:       AccessKeyRegexp,
-        SecretKey:       secretKeyRegexp,
         Region:          regionRegexp,
         SystemProjectId: projectIdRegexp,
         DomainId:        domainIdRegexp,
@@ -183,6 +170,7 @@ var (
         ShowOperation:   Show,
         ListOperation:   List,
         DeleteOperation: Delete,
+        TestOperation:   CheckConfigureFormat,
     }
 
     ConfigureOperationHelpMap = map[string]func(){
@@ -191,6 +179,7 @@ var (
         ShowOperation:   configureShowHelp,
         ListOperation:   configureListHelp,
         DeleteOperation: configureDeleteHelp,
+        TestOperation:   configureTestHelp,
     }
 
     AutoCompleteOperationHelpMap = map[string]func(){
@@ -204,6 +193,7 @@ var (
         ShowOperation:   configureShowParam,
         DeleteOperation: configureDeleteParam,
         ListOperation:   ConfigureListParam,
+        TestOperation:   make([]string, 0),
     }
 
     AKSKConfigureParamMessage = map[string]string{
@@ -258,5 +248,13 @@ var (
         XAuthToken:      util.MSG_X_AUTH_TOKEN_USAGE_TIP,
         ReadTimeout:     util.MSG_READ_TIMEOUT_USAGE_TIP,
         ConnectTimeout:  util.MSG_CONNECT_TIMEOUT_USAGE_TIP,
+        DryRun:          util.MSG_DRYRUN_USAGE_TIP,
+    }
+    configureParamsLen = map[string]int{
+        AccessKey:     20,
+        SecretKey:     40,
+        SecurityToken: 1704,
+        XAuthToken:    12744,
+        ProfileField:  64,
     }
 )

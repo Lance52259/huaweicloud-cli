@@ -45,7 +45,7 @@ func printServiceOperations(service string) error {
     err = sliceColumnPrint(serviceParamSlice)
     if err != nil {
         for _, serviceParam := range serviceParamSlice {
-            util.Noteln(config.SpaceStr + serviceParam)
+            util.Noteln(util.SpaceStr + serviceParam)
         }
     }
 
@@ -58,7 +58,7 @@ func getParamMessage(operations *meta.OperationList) (serviceParamSlice []string
     for apiName, versionList := range operations.ApiList {
         if len(versionList) > 1 && operations.IsMultiple {
             for _, version := range versionList {
-                if version != config.NullString {
+                if version != util.NullString {
                     serviceParamSlice = append(serviceParamSlice, apiName+refSeparator+version)
                     continue
                 }
@@ -81,7 +81,7 @@ func printOperationDescription(description string) {
     descriptionArr := strings.Split(description, util.NewlineSeparator)
     length := len(descriptionArr)
     for i := 0; i < length; i++ {
-        fmt.Println(config.SpaceStr + descriptionArr[i])
+        fmt.Println(util.SpaceStr + descriptionArr[i])
     }
 
     fmt.Println()
@@ -91,7 +91,7 @@ func printOperationMethod(method string) {
     fmt.Println(config.Method + config.Colon)
     method = strings.Trim(method, config.OneSpaceStr)
     method = strings.Trim(method, util.NewlineSeparator)
-    fmt.Println(config.SpaceStr + method)
+    fmt.Println(util.SpaceStr + method)
     fmt.Println()
 }
 
@@ -123,7 +123,7 @@ func printOperationParams(service string, paramsLib []meta.InnerParam) {
     }
 
     for i := 0; i < len(params); i++ {
-        fmt.Println(config.SpaceStr + params[i])
+        fmt.Println(util.SpaceStr + params[i])
     }
 }
 
@@ -199,7 +199,9 @@ func (c *Command) execute(cliContext *Context) {
         util.Errorln(err)
         return
     }
-
+    if response == nil {
+        return
+    }
     waitOpera := c.definition.Wait
     if waitOpera != nil && isSuccess(response.StatusCode) {
         waitCtx, err := buildWaitContext(cliContext, response)
@@ -274,7 +276,7 @@ func getPrintRowAndCol(paramLen, maxElemLen int) (int, int) {
 }
 
 func appendStrip(v string, i int) string {
-    v = config.SpaceStr + v
+    v = util.SpaceStr + v
     for k := 0; k < i-2; k++ {
         v += config.OneSpaceStr
     }

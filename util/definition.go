@@ -33,21 +33,39 @@ const (
 )
 
 const (
-    ParamArray        = "[N]"
-    ParamObject       = "{*}"
-    Separator         = "."
-    NewlineSeparator  = "\n"
-    Comma             = ","
-    NullString        = ""
-    twoSpace          = "  "
-    maxRecordCount    = 99
-    jsonInput         = "cli-jsonInput"
-    maxUpdateFileSize = int64(20 * 1024 * 1024)
-    CompLine          = "COMP_LINE"
-    CompPoint         = "COMP_POINT"
-    Tabs              = "\t"
+    EqualSign           = "="
+    ParamPrefix         = "--"
+    AnonymousString     = "****"
+    ParamArray          = "[N]"
+    ParamObject         = "{*}"
+    Separator           = "."
+    NewlineSeparator    = "\n"
+    Comma               = ","
+    NullString          = ""
+    SpaceStr            = "  "
+    binarySuffix        = ".exe"
+    pathEnvironmentVar  = "PATH"
+    ParamDebug          = "--debug"
+    ParamDryRun         = "--dryrun"
+    MaxUploadFileSize   = int64(20 * 1024 * 1024)
+    MaxUpdateFileSize   = int64(2 * 1024 * 1024)
+    MaxMetadataFileSize = int64(600 * 1024)
+    CompLine            = "COMP_LINE"
+    CompPoint           = "COMP_POINT"
+    Tabs                = "\t"
 )
 
-var (
-    sensitiveWords = []string{"access-key", "secret-key", "X-Auth-Token", "x-auth-token", "password"}
+const (
+    obsAuthPrefix       = "OBS"
+    headerDate          = "Date"
+    headerDateLower     = "date"
+    headerDateObs       = "x-obs-date"
+    headerContentType   = "content-type"
+    HeaderHost          = "Host"
+    headerContentMd5    = "content-md5"
+    HeaderAuth          = "Authorization"
+    headerPrefixObs     = "x-obs-"
+    headerPrefixMetaObs = "x-obs-meta-"
+    HeaderStsTokenObs   = "x-obs-security-token"
+    obsHostPrefix       = "obs"
 )

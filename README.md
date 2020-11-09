@@ -40,4 +40,4 @@ Huawei Cloud CLI基于GO-lang语言开发，以OpenAPI为元数据驱动命令�
 * Mac系统：/Users/{当前用户名}/.hcloud/config.json
 
 ## 用户指南
-*   [命令行系统命令简介](docs/cli系统命令使用介绍.md)
+*   [用户指南](https://support.huaweicloud.com/devg-hcli/hcli_01.html)

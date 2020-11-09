@@ -140,8 +140,8 @@ func TestGetCanonicalizeHeader(t *testing.T) {
     assert.Equal(t, "\n\nSat, 12 Oct 2015 08:12:38 GMT", dstHeader)
 
     inputHeaders[headerDateObs] = []string{"Tue, 15 Oct 2015 07:20:09 GMT"}
-    inputHeaders[headerStsTokenObs] = []string{"YwkaRTbdY8g7q"}
-    inputHeaders[headerHost] = []string{"bucket.obs.cn-north-4.myhuaweicloud.com"}
+    inputHeaders[HeaderStsTokenObs] = []string{"YwkaRTbdY8g7q"}
+    inputHeaders[HeaderHost] = []string{"bucket.obs.cn-north-4.myhuaweicloud.com"}
     inputHeaders["x-obs-meta-name"] = []string{"name1", "name2"}
 
     dstHeader = getCanonicalizeHeader(inputHeaders)
@@ -180,6 +180,7 @@ func TestBase64Encode(t *testing.T) {
 
 func TestBase64Decode(t *testing.T) {
     expected := []byte{0xb5, 0xeb, 0x2d}
-    result := Base64Decode("test")
+    result, err := Base64Decode("test")
+    assert.Nil(t, err)
     assert.Equal(t, expected, result)
 }
