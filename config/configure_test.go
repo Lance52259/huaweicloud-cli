@@ -265,6 +265,36 @@ func TestPrintVersion(t *testing.T) {
     assert.True(t, true)
 }
 
+func TestCheckTimeoutParams(t *testing.T) {
+    result := checkTimeoutParams(ReadTimeout, "5", ReadTimeout)
+    assert.Nil(t, result)
+    result = checkTimeoutParams(ReadTimeout, "80", ReadTimeout)
+    assert.NotNil(t, result)
+    result = checkTimeoutParams(ReadTimeout, "0", ReadTimeout)
+    assert.NotNil(t, result)
+    result = checkTimeoutParams(ReadTimeout, "abc", ReadTimeout)
+    assert.NotNil(t, result)
+    result = checkTimeoutParams(ConnectTimeout, "5", ConnectTimeout)
+    assert.Nil(t, result)
+    result = checkTimeoutParams(ConnectTimeout, "50", ConnectTimeout)
+    assert.NotNil(t, result)
+    result = checkTimeoutParams(ConnectTimeout, "0", ConnectTimeout)
+    assert.NotNil(t, result)
+    result = checkTimeoutParams(ConnectTimeout, "abc", ConnectTimeout)
+    assert.NotNil(t, result)
+}
+
+func TestCheckRetryCount(t *testing.T) {
+    result := CheckRetryCount(RetryCountWithCli, "1")
+    assert.Nil(t, result)
+    result = CheckRetryCount(RetryCountWithCli, "6")
+    assert.NotNil(t, result)
+    result = CheckRetryCount(RetryCount, "-1")
+    assert.NotNil(t, result)
+    result = CheckRetryCount(RetryCountWithCli, "aa")
+    assert.NotNil(t, result)
+}
+
 func TestCheckCloudShell(t *testing.T) {
     isCloudShell := CheckCloudShell()
     cloudShell := os.Getenv(cloudShellKey)

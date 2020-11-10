@@ -160,7 +160,8 @@ func changeNonce(configuration *Configuration) error {
             ProjectId:      profile.ProjectId,
             DomainId:       profile.DomainId,
             ReadTimeout:    profile.ReadTimeout,
-            ConnectTimeout: profile.ConnectTimeout}
+            ConnectTimeout: profile.ConnectTimeout,
+            RetryCount:     profile.RetryCount}
         newProfile.AccessKeyId, err = profile.GetEncryptAccessKeyId()
         if err != nil {
             return err
@@ -609,6 +610,10 @@ func setProfileValue(paramMap map[string]string, profile *Profile) error {
         profile.SetEncryptToken(paramMap[XAuthToken])
     }
 
+    if paramMap[RetryCount] != util.NullString {
+        profile.SetRetryCount(paramMap[RetryCount])
+    }
+
     profile.setExpiredTime(paramMap[expiresAt])
 
     if err := profile.setReadTimeout(paramMap[ReadTimeout]); err != nil {
@@ -803,6 +808,10 @@ func checkParams(paramMap map[string]string, standardParamMap map[string]string)
             return err
         }
 
+        if v == RetryCount && CheckRetryCount(paramKey, paramValue) != nil {
+            return CheckRetryCount(paramKey, paramValue)
+        }
+
         if RegExp, ok := ConfigureInitRegExp[v]; ok {
             if isMatch, err := regexp.MatchString(RegExp, paramValue); err != nil || !isMatch {
                 return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
@@ -819,6 +828,15 @@ func checkTimeoutParams(v, paramValue, paramKey string) error {
         if err != nil || timeout <= 0 || timeout > maxValue {
             return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_INCORRECT_TIMEOUT_ERROR, Language, paramKey, MinTimeout, strconv.Itoa(maxValue)))
         }
+    }
+    return nil
+}
+
+// 校验retryCount参数是否合法
+func CheckRetryCount(paramKey, paramValue string) error {
+    retryCount, err := strconv.Atoi(paramValue)
+    if err != nil || retryCount < 0 || retryCount > MaxRetryCount {
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUTOFRANGE_ERROR, Language, paramKey, "0", strconv.Itoa(MaxRetryCount)))
     }
     return nil
 }

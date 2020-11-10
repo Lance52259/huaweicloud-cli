@@ -120,6 +120,7 @@ var OptionsLib = []string{
     config.OutputNum,
     config.ConnectTimeout,
     config.ReadTimeout,
+    config.RetryCount,
 }
 
 var UserAuthentication = []string{
@@ -246,6 +247,7 @@ const (
     paramConnectTimeOut = "--connect-timeout"
     paramReadTimeOut    = "--read-timeout"
     paramHelp           = "--help"
+    paramRetryCount     = "--retry-count"
 )
 
 const (
@@ -254,10 +256,14 @@ const (
 )
 
 var (
-    paramCommand         = []string{paramHelp, util.ParamDebug, paramRegion, paramProjectId, paramProfile, paramMode, paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName, paramPassword, paramDomain, paramDomainId, paramReadTimeOut, paramConnectTimeOut, util.ParamDryRun}
-    authReservedCommand  = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password, config.Domain, config.XAuthToken, config.SystemProjectId, userProjectId}
-    systemCommand        = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate}
-    configureSetParam    = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode, paramSecurityToken, paramXAuthToken, paramLang, paramDomainId, paramConnectTimeOut, paramReadTimeOut}
+    paramCommand = []string{paramHelp, util.ParamDebug, paramRegion, paramProjectId, paramProfile, paramMode,
+        paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName,
+        paramPassword, paramDomain, paramDomainId, paramReadTimeOut, paramConnectTimeOut, util.ParamDryRun, paramRetryCount}
+    authReservedCommand = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
+        config.Domain, config.XAuthToken, config.SystemProjectId, userProjectId}
+    systemCommand     = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate}
+    configureSetParam = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode,
+        paramSecurityToken, paramXAuthToken, paramLang, paramDomainId, paramConnectTimeOut, paramReadTimeOut, paramRetryCount}
     configureShowParam   = []string{paramProfile, paramOutputCols, paramOutputRows}
     configureListParam   = []string{paramOutputCols, paramOutputRows}
     configureDeleteParam = []string{paramProfile}

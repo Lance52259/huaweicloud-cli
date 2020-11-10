@@ -1455,17 +1455,20 @@ func sendRequest(request *http.Request) (*http.Response, error) {
         }
     }
     request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
-
-    response, err := client.Do(request)
-    if err != nil {
-        if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
-            return response, fmt.Errorf(util.GetMessage(util.MSG_CONNECT_TIMEOUT_TIP, config.Language))
+    var response *http.Response
+    currentProfile := config.GetCurrentProfile()
+    for i := 0; i < currentProfile.RetryCount+1; i++ {
+        response, err := client.Do(request)
+        if err != nil {
+            if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
+                continue
+            } else if strings.Contains(err.Error(), "Client.Timeout") {
+                return response, fmt.Errorf(util.GetMessage(util.MSG_READ_TIMEOUT_TIP, config.Language))
+            }
         }
-        if strings.Contains(err.Error(), "Client.Timeout") {
-            return response, fmt.Errorf(util.GetMessage(util.MSG_READ_TIMEOUT_TIP, config.Language))
-        }
+        return response, err
     }
-    return response, err
+    return response, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_TIP, config.Language, strconv.Itoa(currentProfile.RetryCount+1), strconv.Itoa(currentProfile.RetryCount)))
 }
 
 func getContentTypeParam(headers []string) bool {
@@ -1483,7 +1486,6 @@ func getContentTypeParam(headers []string) bool {
 func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
     url := constructUrl(preRequest.Scheme, preRequest.Host, preRequest.Path, preRequest.Query)
     util.CLIDebug("url: " + url)
-
     body, err := formatRequestData(preRequest.Body)
     if err != nil {
         return nil, err
@@ -1518,12 +1520,7 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         return nil, nil
     }
 
-    response, err := sendRequest(request)
-    if err != nil {
-        return nil, err
-    }
-
-    return response, err
+    return sendRequest(request)
 }
 
 func isSuccess(statusCode int) bool {

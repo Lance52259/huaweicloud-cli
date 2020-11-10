@@ -23,6 +23,7 @@ type Profile struct {
     DomainId        string        `json:"domainId"`
     ReadTimeout     int           `json:"readTimeout"`
     ConnectTimeout  int           `json:"connectTimeout"`
+    RetryCount      int           `json:"retryCount"`
     config          *Configuration // all profile set
 }
 
@@ -100,6 +101,15 @@ func (p *Profile) setConnectTimeout(connectTimeout string) error {
     }
     p.ConnectTimeout = timeout
     return nil
+}
+
+// 设置profile的retryCount值
+func (p *Profile) SetRetryCount(retryCount string) {
+    retryCountInt, err := strconv.Atoi(retryCount)
+    if err != nil {
+        return
+    }
+    p.RetryCount = retryCountInt
 }
 
 // 设置profile的project-id

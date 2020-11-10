@@ -6,106 +6,109 @@ import (
 )
 
 const (
-    ParamOnePrefix         = "-"
-    configFile             = "config.json"
-    DefaultProfile         = "default"
-    OneSpaceStr            = " "
-    separator              = "/"
-    Semicolon              = ";"
-    Colon                  = ":"
-    asterisk               = "*"
-    requiredStr            = "required"
-    optionalStr            = "optional"
-    FalseStr               = "false"
-    AccessKey              = "access-key"
-    JsonInput              = "jsonInput"
-    SecretKey              = "secret-key"
-    DomainId               = "domain-id"
-    Region                 = "region"
-    OutputRows             = "output-rows"
-    OutputCols             = "output-cols"
-    OutputNum              = "output-num"
-    lang                   = "lang"
-    SecurityToken          = "security-token"
-    Mode                   = "mode"
-    ProfileField           = "profile"
-    SystemProjectId        = "project-id" // 配置项中的项目id 格式和ak sk等统一  cli中定义的userProjectId为参数中使用的项目ID  key
-    UserName               = "username"
-    Password               = "password"
-    Domain                 = "domain"
-    XAuthToken             = "X-Auth-Token"
-    ReadTimeout            = "read-timeout"
-    ConnectTimeout         = "connect-timeout"
-    AccessKeyWithCli       = "cli-access-key"
-    JsonInputWithCli       = "cli-jsonInput"
-    SecretKeyWithCli       = "cli-secret-key"
-    DomainIdWithCli        = "cli-domain-id"
-    RegionWithCli          = "cli-region"
-    OutputRowsWithCli      = "cli-output-rows"
-    OutputColsWithCli      = "cli-output-cols"
-    OutputNumWithCli       = "cli-output-num"
-    langWithCli            = "cli-lang"
-    SecurityTokenWithCli   = "cli-security-token"
-    ModeWithCli            = "cli-mode"
-    ProfileFieldWithCli    = "cli-profile"
-    SystemProjectIdWithCli = "cli-project-id"
-    UserNameWithCli        = "cli-username"
-    PasswordWithCli        = "cli-password"
-    DomainWithCli          = "cli-domain"
-    XAuthTokenWithCli      = "cli-x-auth-token"
-    ReadTimeoutWithCli     = "cli-read-timeout"
-    ConnectTimeoutWithCli  = "cli-connect-timeout"
-    CLIParamSuffix         = "cli-"
-    InitOperation          = "init"
-    ListOperation          = "list"
-    ShowOperation          = "show"
-    DeleteOperation        = "delete"
-    SetOperation           = "set"
-    TestOperation          = "test"
-    Operation              = "Operation"
-    Description            = "Description"
-    Params                 = "Params"
-    Usage                  = "Usage"
-    AvailableOperation     = "Available Operations"
-    Debug                  = "debug"
-    Help                   = "help"
-    DryRun                 = "dryrun"
-    RawFormat              = "raw"
-    JsonFormat             = "json"
-    TableFormat            = "table"
-    LangCn                 = "cn"
-    LangEn                 = "en"
-    On                     = "on"
-    Off                    = "off"
-    regionRegexp           = "^[a-z]{2}\\-[a-z]{4,9}\\-[a-z]{0,4}\\d$"
-    projectIdRegexp        = "^[a-zA-Z0-9]{32}$"
-    domainIdRegexp         = "^[a-zA-Z0-9]{32}$"
-    Method                 = "Method"
-    trademark              = "HCloud (Huawei Cloud CLI) Version %s Copyright(C) 2020 www.huaweicloud.com"
-    cipherRoot             = "root" // add for cipher key
-    cipherFile             = "cipher.json"
-    cipherRootBak          = "root_bak"
-    cipherFileBak          = "cipher_bak.json"
-    configFileBak          = "config_bak.json"
-    DefaultRootKey         = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
-    expiresAt              = "expires_at"
-    RootLen                = 72
-    cipherPathLen          = 8
-    UpdaterDiff            = 31536000
-    IndexInitValue         = -1
-    CliRegionMark          = -2
-    cloudShellKey          = "STACK"
-    cloudShellValue        = "cloudshell"
-    No                     = "n"
-    Yes                    = "y"
-    ATip                   = "a"
-    BTip                   = "b"
-    CTip                   = "c"
-    DefaultReadTimeout     = 10
-    DefaultConnectTimeout  = 5
-    MaxReadTimeout         = 60
-    MaxConnectTimeout      = 30
-    MinTimeout string      = "1"
+    ParamOnePrefix                = "-"
+    configFile                    = "config.json"
+    DefaultProfile                = "default"
+    OneSpaceStr                   = " "
+    separator                     = "/"
+    Semicolon                     = ";"
+    Colon                         = ":"
+    asterisk                      = "*"
+    requiredStr                   = "required"
+    optionalStr                   = "optional"
+    FalseStr                      = "false"
+    AccessKey                     = "access-key"
+    JsonInput                     = "jsonInput"
+    SecretKey                     = "secret-key"
+    DomainId                      = "domain-id"
+    Region                        = "region"
+    OutputRows                    = "output-rows"
+    OutputCols                    = "output-cols"
+    OutputNum                     = "output-num"
+    lang                          = "lang"
+    SecurityToken                 = "security-token"
+    Mode                          = "mode"
+    ProfileField                  = "profile"
+    SystemProjectId               = "project-id" // 配置项中的项目id 格式和ak sk等统一  cli中定义的userProjectId为参数中使用的项目ID  key
+    UserName                      = "username"
+    Password                      = "password"
+    Domain                        = "domain"
+    XAuthToken                    = "X-Auth-Token"
+    ReadTimeout                   = "read-timeout"
+    ConnectTimeout                = "connect-timeout"
+    RetryCount                    = "retry-count"
+    AccessKeyWithCli              = "cli-access-key"
+    JsonInputWithCli              = "cli-jsonInput"
+    SecretKeyWithCli              = "cli-secret-key"
+    DomainIdWithCli               = "cli-domain-id"
+    RegionWithCli                 = "cli-region"
+    OutputRowsWithCli             = "cli-output-rows"
+    OutputColsWithCli             = "cli-output-cols"
+    OutputNumWithCli              = "cli-output-num"
+    langWithCli                   = "cli-lang"
+    SecurityTokenWithCli          = "cli-security-token"
+    ModeWithCli                   = "cli-mode"
+    ProfileFieldWithCli           = "cli-profile"
+    SystemProjectIdWithCli        = "cli-project-id"
+    UserNameWithCli               = "cli-username"
+    PasswordWithCli               = "cli-password"
+    DomainWithCli                 = "cli-domain"
+    XAuthTokenWithCli             = "cli-x-auth-token"
+    ReadTimeoutWithCli            = "cli-read-timeout"
+    ConnectTimeoutWithCli         = "cli-connect-timeout"
+    RetryCountWithCli             = "cli-retry-count"
+    CLIParamSuffix                = "cli-"
+    InitOperation                 = "init"
+    ListOperation                 = "list"
+    ShowOperation                 = "show"
+    DeleteOperation               = "delete"
+    SetOperation                  = "set"
+    TestOperation                 = "test"
+    Operation                     = "Operation"
+    Description                   = "Description"
+    Params                        = "Params"
+    Usage                         = "Usage"
+    AvailableOperation            = "Available Operations"
+    Debug                         = "debug"
+    Help                          = "help"
+    DryRun                        = "dryrun"
+    RawFormat                     = "raw"
+    JsonFormat                    = "json"
+    TableFormat                   = "table"
+    LangCn                        = "cn"
+    LangEn                        = "en"
+    On                            = "on"
+    Off                           = "off"
+    regionRegexp                  = "^[a-z]{2}\\-[a-z]{4,9}\\-[a-z]{0,4}\\d$"
+    projectIdRegexp               = "^[a-zA-Z0-9]{32}$"
+    domainIdRegexp                = "^[a-zA-Z0-9]{32}$"
+    Method                        = "Method"
+    trademark                     = "HCloud (Huawei Cloud CLI) Version %s Copyright(C) 2020 www.huaweicloud.com"
+    cipherRoot                    = "root" // add for cipher key
+    cipherFile                    = "cipher.json"
+    cipherRootBak                 = "root_bak"
+    cipherFileBak                 = "cipher_bak.json"
+    configFileBak                 = "config_bak.json"
+    DefaultRootKey                = "Do9OdQSvYhaoKWpAGax3TrlFrodJ4xMDzXcQ4u7IELIc9hokGNpg2UhXxeIUGGMOdXPRoEIg"
+    expiresAt                     = "expires_at"
+    RootLen                       = 72
+    cipherPathLen                 = 8
+    UpdaterDiff                   = 31536000
+    IndexInitValue                = -1
+    CliRegionMark                 = -2
+    cloudShellKey                 = "STACK"
+    cloudShellValue               = "cloudshell"
+    No                            = "n"
+    Yes                           = "y"
+    ATip                          = "a"
+    BTip                          = "b"
+    CTip                          = "c"
+    DefaultReadTimeout            = 10
+    DefaultConnectTimeout         = 5
+    MaxReadTimeout                = 60
+    MaxConnectTimeout             = 30
+    MaxRetryCount                 = 5
+    MinTimeout             string = "1"
 )
 
 var (
@@ -130,14 +133,16 @@ var (
     Language                 = LangCn
     IsGlobalService          = false
     IsMutual                 = false // 是否是无交互模式
-    ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, SystemProjectId, ProfileField, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout}
-    ConfigureCmd             = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation}
-    configureInitParam       = []string{AccessKey, SecretKey, SystemProjectId, Region, DomainId}
-    configureSetParam        = []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Mode, SecurityToken, XAuthToken, lang, DomainId, ReadTimeout, ConnectTimeout}
-    configureShowParam       = []string{ProfileField, OutputRows, OutputCols, OutputNum}
-    ConfigureListParam       = []string{OutputRows, OutputCols, OutputNum}
-    configureDeleteParam     = []string{ProfileField}
-    CompleteCmd              = []string{On, Off}
+    ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
+        SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount}
+    ConfigureCmd       = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation}
+    configureInitParam = []string{AccessKey, SecretKey, SystemProjectId, Region, DomainId}
+    configureSetParam  = []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Mode, SecurityToken,
+        XAuthToken, lang, DomainId, ReadTimeout, ConnectTimeout, RetryCount}
+    configureShowParam   = []string{ProfileField, OutputRows, OutputCols, OutputNum}
+    ConfigureListParam   = []string{OutputRows, OutputCols, OutputNum}
+    configureDeleteParam = []string{ProfileField}
+    CompleteCmd          = []string{On, Off}
 )
 
 var (
@@ -224,6 +229,7 @@ var (
         XAuthToken:      XAuthTokenWithCli,
         ReadTimeout:     ReadTimeoutWithCli,
         ConnectTimeout:  ConnectTimeoutWithCli,
+        RetryCount:      RetryCountWithCli,
     }
 
     ReservedParamOptions = map[string]string{
@@ -249,6 +255,7 @@ var (
         ReadTimeout:     util.MSG_READ_TIMEOUT_USAGE_TIP,
         ConnectTimeout:  util.MSG_CONNECT_TIMEOUT_USAGE_TIP,
         DryRun:          util.MSG_DRYRUN_USAGE_TIP,
+        RetryCount:      util.MSG_RETRY_COUNT_USAGE_TIP,
     }
     configureParamsLen = map[string]int{
         AccessKey:     20,
