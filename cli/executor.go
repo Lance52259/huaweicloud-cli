@@ -1455,7 +1455,7 @@ func sendRequest(request *http.Request) (*http.Response, error) {
         }
     }
     request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
-    var response *http.Response
+
     currentProfile := config.GetCurrentProfile()
     for i := 0; i < currentProfile.RetryCount+1; i++ {
         response, err := client.Do(request)
@@ -1465,10 +1465,12 @@ func sendRequest(request *http.Request) (*http.Response, error) {
             } else if strings.Contains(err.Error(), "Client.Timeout") {
                 return response, fmt.Errorf(util.GetMessage(util.MSG_READ_TIMEOUT_TIP, config.Language))
             }
+        } else if response != nil && isConnectError(response.StatusCode) {
+            continue
         }
         return response, err
     }
-    return response, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_TIP, config.Language, strconv.Itoa(currentProfile.RetryCount+1), strconv.Itoa(currentProfile.RetryCount)))
+    return nil, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_TIP, config.Language, strconv.Itoa(currentProfile.RetryCount+1), strconv.Itoa(currentProfile.RetryCount)))
 }
 
 func getContentTypeParam(headers []string) bool {
@@ -1528,6 +1530,13 @@ func isSuccess(statusCode int) bool {
         return true
     }
 
+    return false
+}
+
+func isConnectError(statusCode int) bool {
+    if statusCode == 503 {
+        return true
+    }
     return false
 }
 

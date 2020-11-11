@@ -611,7 +611,11 @@ func setProfileValue(paramMap map[string]string, profile *Profile) error {
     }
 
     if paramMap[RetryCount] != util.NullString {
-        profile.SetRetryCount(paramMap[RetryCount])
+        retryCountInt, err := strconv.Atoi(paramMap[RetryCount])
+        if err != nil {
+            return err
+        }
+        profile.SetRetryCount(retryCountInt)
     }
 
     profile.setExpiredTime(paramMap[expiresAt])
@@ -808,8 +812,10 @@ func checkParams(paramMap map[string]string, standardParamMap map[string]string)
             return err
         }
 
-        if v == RetryCount && CheckRetryCount(paramKey, paramValue) != nil {
-            return CheckRetryCount(paramKey, paramValue)
+        if v == RetryCount {
+            if _, err := CheckRetryCount(paramKey, paramValue); err != nil {
+                return err
+            }
         }
 
         if RegExp, ok := ConfigureInitRegExp[v]; ok {
@@ -833,12 +839,12 @@ func checkTimeoutParams(v, paramValue, paramKey string) error {
 }
 
 // 校验retryCount参数是否合法
-func CheckRetryCount(paramKey, paramValue string) error {
+func CheckRetryCount(paramKey, paramValue string) (int, error) {
     retryCount, err := strconv.Atoi(paramValue)
-    if err != nil || retryCount < 0 || retryCount > MaxRetryCount {
-        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUTOFRANGE_ERROR, Language, paramKey, "0", strconv.Itoa(MaxRetryCount)))
+    if err != nil || retryCount < minRetryCount || retryCount > maxRetryCount {
+        return retryCount, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUTOFRANGE_ERROR, Language, paramKey, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount)))
     }
-    return nil
+    return retryCount, nil
 }
 
 // 检查是否为cloud shell环境

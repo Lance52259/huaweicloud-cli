@@ -588,6 +588,14 @@ func TestIsSuccess(t *testing.T) {
     assert.True(t, isSuccess(statusCode))
 }
 
+func TestIsConnectError(t *testing.T) {
+    statusCode := 401
+    assert.False(t, isConnectError(statusCode))
+
+    statusCode = 503
+    assert.True(t, isConnectError(statusCode))
+}
+
 func TestIsAliasRepeat(t *testing.T) {
     params := []meta.InnerParam{{ParamName: "region", Alias: "region"}, {ParamName: "availability_zone", Alias: "region"}}
 

@@ -104,12 +104,8 @@ func (p *Profile) setConnectTimeout(connectTimeout string) error {
 }
 
 // 设置profile的retryCount值
-func (p *Profile) SetRetryCount(retryCount string) {
-    retryCountInt, err := strconv.Atoi(retryCount)
-    if err != nil {
-        return
-    }
-    p.RetryCount = retryCountInt
+func (p *Profile) SetRetryCount(retryCount int) {
+    p.RetryCount = retryCount
 }
 
 // 设置profile的project-id

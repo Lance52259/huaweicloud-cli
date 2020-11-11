@@ -285,13 +285,17 @@ func TestCheckTimeoutParams(t *testing.T) {
 }
 
 func TestCheckRetryCount(t *testing.T) {
-    result := CheckRetryCount(RetryCountWithCli, "1")
+    value, result := CheckRetryCount(RetryCountWithCli, "1")
+    assert.Equal(t, 1, value)
     assert.Nil(t, result)
-    result = CheckRetryCount(RetryCountWithCli, "6")
+    value, result = CheckRetryCount(RetryCountWithCli, "6")
+    assert.Equal(t, 6, value)
     assert.NotNil(t, result)
-    result = CheckRetryCount(RetryCount, "-1")
+    value, result = CheckRetryCount(RetryCount, "-1")
+    assert.Equal(t, -1, value)
     assert.NotNil(t, result)
-    result = CheckRetryCount(RetryCountWithCli, "aa")
+    value, result = CheckRetryCount(RetryCountWithCli, "aa")
+    assert.Equal(t, 0, value)
     assert.NotNil(t, result)
 }
 

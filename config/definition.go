@@ -107,7 +107,8 @@ const (
     DefaultConnectTimeout         = 5
     MaxReadTimeout                = 60
     MaxConnectTimeout             = 30
-    MaxRetryCount                 = 5
+    minRetryCount                 = 0
+    maxRetryCount                 = 5
     MinTimeout             string = "1"
 )
 

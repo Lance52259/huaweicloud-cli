@@ -60,11 +60,12 @@ func NewCLIContext(command *Command, inputParams []string, regionValue string) (
     // 是否需要赋值重试次数
     retryCountValue, retryCountKey := getReservedItemValueByName(inputParams, config.RetryCount)
     if len(retryCountValue) > 0 {
-        if err := config.CheckRetryCount(retryCountKey, retryCountValue); err != nil {
+        retryCountInt, err := config.CheckRetryCount(retryCountKey, retryCountValue)
+        if err != nil {
             return nil, err
         }
         currentProfile := config.GetCurrentProfile()
-        currentProfile.SetRetryCount(retryCountValue)
+        currentProfile.SetRetryCount(retryCountInt)
         config.SetCurrentProfile(currentProfile)
     }
 
