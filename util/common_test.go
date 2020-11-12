@@ -382,3 +382,13 @@ func TestAnonymize(t *testing.T) {
     assert.Equal(t, "123****567", Anonymize("1234567"))
     assert.Equal(t, "123****678", Anonymize("12345678"))
 }
+
+func TestIsElemInSlice(t *testing.T) {
+    regionListTemp := []string{"region01", "region02", "region03"}
+    regionTemp := "region01"
+    flag := IsElemInSlice(regionTemp, regionListTemp)
+    assert.True(t, flag)
+    regionTemp = "region04"
+    flag = IsElemInSlice(regionTemp, regionListTemp)
+    assert.False(t, flag)
+}

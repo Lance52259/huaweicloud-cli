@@ -339,7 +339,7 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
         return nil, nil, err
     }
 
-    response, err := sendRequest(request)
+    response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.ServicesUrl {
             requestUrl = config.ServicesUrlBackup
@@ -444,7 +444,7 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
     }
 
     request.Header.Add("X-language", setFormatLang(config.Language))
-    response, err := sendRequest(request)
+    response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.ApiUrl {
             requestUrl = config.ApiUrlBackup
@@ -487,7 +487,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
             return nil, err
         }
 
-        response, err := sendRequest(request)
+        response, err := sendRequest(request, false)
         if err != nil {
             if requestUrl == config.ApiListUrl {
                 requestUrl = config.ApiListUrlBackup

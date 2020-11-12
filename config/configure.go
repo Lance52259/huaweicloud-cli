@@ -842,7 +842,7 @@ func checkTimeoutParams(v, paramValue, paramKey string) error {
 func CheckRetryCount(paramKey, paramValue string) (int, error) {
     retryCount, err := strconv.Atoi(paramValue)
     if err != nil || retryCount < minRetryCount || retryCount > maxRetryCount {
-        return retryCount, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUTOFRANGE_ERROR, Language, paramKey, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount)))
+        return retryCount, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_INCORRECT_TIMEOUT_ERROR, Language, paramKey, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount)))
     }
     return retryCount, nil
 }
@@ -1086,7 +1086,7 @@ func configureSetHelp() {
     fmt.Print(formatPrint(foramtWithParams, configureSetTip, configureSetCommand, Params))
     param := configureSetParam
     for index := 0; index < len(param); index++ {
-        if param[index] == ReadTimeout || param[index] == ConnectTimeout {
+        if util.IsElemInSlice(param[index], IntTypeParam) {
             fmt.Println(fmt.Sprintf("  --%v <%v>\n    optional    int       %v", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]], Language)))
         } else {
             fmt.Println(fmt.Sprintf("  --%v <%v>\n    optional    string    %v", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]], Language)))

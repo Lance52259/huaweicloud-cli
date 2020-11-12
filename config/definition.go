@@ -144,6 +144,7 @@ var (
     ConfigureListParam   = []string{OutputRows, OutputCols, OutputNum}
     configureDeleteParam = []string{ProfileField}
     CompleteCmd          = []string{On, Off}
+    IntTypeParam         = []string{ReadTimeout, ConnectTimeout, RetryCount}
 )
 
 var (

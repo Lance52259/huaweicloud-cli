@@ -62,7 +62,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
         util.CLIDebug("Get credential error:" + err.Error())
         return
     }
-    response, err := sendRequest(request)
+    response, err := sendRequest(request, false)
 
     if err != nil {
         if url == config.ReportInfoUrl {

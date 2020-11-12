@@ -116,7 +116,6 @@ const (
     MSG_PARAM_MISMATCH_ERROR                                 = "PARAM_MISMATCH_ERROR"
     MSG_PARAM_NO_ERROR                                       = "PARAM_NO_ERROR"
     MSG_PARAM_OBJECT_FORMAT_TIP                              = "PARAM_OBJECT_FORMAT_TIP"
-    MSG_PARAM_OUTOFRANGE_ERROR                               = "PARAM_OUTOFRANGE_ERROR"
     MSG_PARAM_REQUIRED_MISSING_ERROR                         = "PARAM_REQUIRED_MISSING_ERROR"
     MSG_PARAM_REQUIRED_UNVALID_ERROR                         = "PARAM_REQUIRED_UNVALID_ERROR"
     MSG_PARAM_UNKNOW_TYPE_ERROR                              = "PARAM_UNKNOW_TYPE_ERROR"
@@ -238,6 +237,7 @@ const (
     MSG_AKSK_OVERWRITE_TIP                                   = "AKSK_OVERWRITE_TIP"
     MSG_CONFIGURE_PARAM_ERROR                                = "CONFIGURE_PARAM_ERROR"
     MSG_INCORRECT_TIMEOUT_ERROR                              = "INCORRECT_TIMEOUT_ERROR"
+    MSG_CONNECT_TIMEOUT_TIP                                  = "CONNECT_TIMEOUT_TIP"
 )
 
 func init() {
@@ -288,8 +288,6 @@ func paramInit() {
     dict[MSG_PARAM_INVALID_INTEGER_ERROR+LANG_EN_SUFFIX] = "The value of Integer type parameter %s is incorrect."
     dict[MSG_PARAM_INVALID_FLOAT_ERROR+LANG_CN_SUFFIX] = "Float类型参数%s的值不正确"
     dict[MSG_PARAM_INVALID_FLOAT_ERROR+LANG_EN_SUFFIX] = "The value of Float type parameter %s is incorrect."
-    dict[MSG_PARAM_OUTOFRANGE_ERROR+LANG_CN_SUFFIX] = "参数%s的值超出限制,min=%s,max=%s"
-    dict[MSG_PARAM_OUTOFRANGE_ERROR+LANG_EN_SUFFIX] = "Invalid value of the parameter %s. The value is not within the allowed range (%s - %s)."
     dict[MSG_PARAM_ITEMS_OUTOFRANGE_ERROR+LANG_CN_SUFFIX] = "数组类型参数%s元素个数超出限制,min=%s,max=%s"
     dict[MSG_PARAM_ITEMS_OUTOFRANGE_ERROR+LANG_EN_SUFFIX] = "The number of values for the array parameter %s is not within the allowed range (%s - %s)."
     dict[MSG_PARAM_INVALID_VALUE_ERROR+LANG_CN_SUFFIX] = "经校验参数%s（%s）的值不合法"
@@ -350,6 +348,8 @@ func paramInit() {
     dict[ MSG_READ_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Requesting the third-party interface timed out. Check the value of readTimeout in the configuration file or command line first."
     dict[ MSG_CONNECT_TIMEOUT_RETRY_TIP+LANG_CN_SUFFIX] = "连接超时%s次（重试%s次）请检查网络连通性."
     dict[ MSG_CONNECT_TIMEOUT_RETRY_TIP+LANG_EN_SUFFIX] = "Try to connect %s times, but connection timed out. Check the network connectivity."
+    dict[ MSG_CONNECT_TIMEOUT_TIP+LANG_CN_SUFFIX] = "连接超时,请检查网络连通性."
+    dict[ MSG_CONNECT_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Connection timed out. Check the network connectivity."
     dict[ MSG_INCORRECT_FILE_TYPE_ERROR+LANG_CN_SUFFIX] = "%s文件类型不正确,仅支持%s类型"
     dict[ MSG_INCORRECT_FILE_TYPE_ERROR+LANG_EN_SUFFIX] = "%s file type is incorrect. Only supported %s file."
     dict[ MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_CN_SUFFIX] = "生成随机索引失败."

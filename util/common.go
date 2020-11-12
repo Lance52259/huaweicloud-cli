@@ -400,3 +400,13 @@ func Anonymize(str string) string {
     }
     return str
 }
+
+// 判断元素是否在切片中
+func IsElemInSlice(elem string, sliceValue []string) bool {
+    for _, tempElem := range sliceValue {
+        if elem == tempElem {
+            return true
+        }
+    }
+    return false
+}

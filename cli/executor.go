@@ -470,7 +470,7 @@ func checkRegion(command Command, region string, regionIndex int) error {
         return fmt.Errorf(util.GetMessage(util.MSG_GET_API_REGION_LIST_ERROR, config.Language))
     }
 
-    isRegionTrue = isRegionInRegionList(region, regionList.RegionList)
+    isRegionTrue = util.IsElemInSlice(region, regionList.RegionList)
 
     if (isNormalGlobalService(command.service) || isSpecialGlobalService(command.service)) && region == meta.GlobalRegion {
         isRegionTrue = true
@@ -491,7 +491,7 @@ func checkRegion(command Command, region string, regionIndex int) error {
                 newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
                 _ = newCache.Write()
             }
-            isRegionTrue = isRegionInRegionList(region, remoteRegionList.RegionList)
+            isRegionTrue = util.IsElemInSlice(region, remoteRegionList.RegionList)
         }
     }
     if !isRegionTrue {
@@ -506,15 +506,6 @@ func checkRegion(command Command, region string, regionIndex int) error {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Language, region, regionStr))
     }
     return nil
-}
-
-func isRegionInRegionList(regionValue string, regionList []string) bool {
-    for _, tempRegion := range regionList {
-        if regionValue == tempRegion {
-            return true
-        }
-    }
-    return false
 }
 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
@@ -1417,7 +1408,7 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
     return body, nil
 }
 
-func sendRequest(request *http.Request) (*http.Response, error) {
+func sendRequest(request *http.Request, isTargetApi bool) (*http.Response, error) {
     client := &http.Client{
         // 指定此客户端请求的时间限制。超时包括连接时间、任何重定向和读取响应正文。零表示没有超时
         Timeout: TimeoutMap[config.ReadTimeout],
@@ -1470,7 +1461,11 @@ func sendRequest(request *http.Request) (*http.Response, error) {
         }
         return response, err
     }
-    return nil, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_TIP, config.Language, strconv.Itoa(currentProfile.RetryCount+1), strconv.Itoa(currentProfile.RetryCount)))
+    if isTargetApi {
+        return nil, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_TIP, config.Language,
+            strconv.Itoa(currentProfile.RetryCount+1), strconv.Itoa(currentProfile.RetryCount)))
+    }
+    return nil, fmt.Errorf(util.GetMessage(util.MSG_CONNECT_TIMEOUT_TIP, config.Language))
 }
 
 func getContentTypeParam(headers []string) bool {
@@ -1522,7 +1517,7 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         return nil, nil
     }
 
-    return sendRequest(request)
+    return sendRequest(request, true)
 }
 
 func isSuccess(statusCode int) bool {

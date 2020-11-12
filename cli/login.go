@@ -220,7 +220,7 @@ func processUserAuth(ctx *Context) (string, error) {
         return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
     }
     util.CLIDebug("Request url: " + url)
-    response, err := sendRequest(request)
+    response, err := sendRequest(request, false)
     if err != nil {
         return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
     }

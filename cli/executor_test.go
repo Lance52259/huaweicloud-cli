@@ -1082,13 +1082,3 @@ func TestSetCliIsMutual(t *testing.T) {
     SetCliIsMutual(cmd)
     assert.True(t, config.IsMutual)
 }
-
-func TestIsRegionInRegionList(t *testing.T) {
-    regionListTemp := []string{"region01", "region02", "region03"}
-    regionTemp := "region01"
-    flag := isRegionInRegionList(regionTemp, regionListTemp)
-    assert.True(t, flag)
-    regionTemp = "region04"
-    flag = isRegionInRegionList(regionTemp, regionListTemp)
-    assert.False(t, flag)
-}

@@ -1310,7 +1310,7 @@ func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (bool,
     }
 
     if float64(value) < paramStruct.Minimum || float64(value) > paramStruct.Maximum {
-        util.CLIDebug(util.GetMessageWithThreeParam(util.MSG_PARAM_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
+        util.CLIDebug(util.GetMessageWithThreeParam(util.MSG_INCORRECT_TIMEOUT_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
         return false, 0
     }
 
@@ -1330,7 +1330,7 @@ func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, f
     }
 
     if value < paramStruct.Minimum || value > paramStruct.Maximum {
-        util.CLIDebug(util.GetMessageWithThreeParam(util.MSG_PARAM_OUTOFRANGE_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
+        util.CLIDebug(util.GetMessageWithThreeParam(util.MSG_INCORRECT_TIMEOUT_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
         return false, 0
     }
 

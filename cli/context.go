@@ -601,7 +601,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
     }
 
     request.Header.Add("X-language", setFormatLang(config.Language))
-    response, err := sendRequest(request)
+    response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.RegionListUrl {
             requestUrl = config.RegionListUrlBackup
