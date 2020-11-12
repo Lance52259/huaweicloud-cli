@@ -38,7 +38,7 @@ func ProcessInitializrCommand(initializrCmd []string) {
     } else if isHelp(cmd) {
         Help()
     } else {
-        fmt.Println("Input error Please enter the command h help for help ")
+        fmt.Println("Input error Please enter the command initializr help for help ")
     }
 }
 
@@ -51,15 +51,6 @@ func getCmd(initializrCmd []string) (cmd string, param string) {
         }
     } else if len(initializrCmd) == 3 {
         cmd = initializrCmd[2]
-    } else {
-        fmt.Println("Please enter the command: ")
-        line := getInputByScanner()
-        fields := strings.Fields(line)
-        cmd = fields[0]
-        params := strings.Split(initializrCmd[1], util.EqualSign)
-        if len(params) == 2 {
-            param = params[1]
-        }
     }
     return cmd, param
 }
