@@ -138,17 +138,14 @@ func getServiceParameter(args []string, currentArgs string, serviceName string, 
             return nil
         }
         for apiName, versionList := range operations.ApiList {
-            if len(versionList) > 1 && operations.IsMultiple {
-                for _, version := range versionList {
-                    if version != util.NullString {
-                        ServiceParamSlice = append(ServiceParamSlice, apiName+refSeparator+version)
-                        continue
-                    }
-                    ServiceParamSlice = append(ServiceParamSlice, apiName)
-                }
+            if !operations.IsMultiple || len(versionList) == 1 {
+                ServiceParamSlice = append(ServiceParamSlice, apiName)
                 continue
             }
-            ServiceParamSlice = append(ServiceParamSlice, apiName)
+            for _, version := range versionList {
+                targetApiNameAndVersion := spliceApiNameAndVersion(apiName, version)
+                ServiceParamSlice = append(ServiceParamSlice, targetApiNameAndVersion)
+            }
         }
     }
     if strings.HasPrefix(currentArgs, config.ParamOnePrefix) || (len(args) == 3 && currentArgs == util.NullString) {
@@ -162,6 +159,14 @@ func getServiceParameter(args []string, currentArgs string, serviceName string, 
         ServiceParamSlice = serviceParam
     }
     return ServiceParamSlice
+}
+
+// 拼接api接口名和版本号
+func spliceApiNameAndVersion(apiName string, version string) string {
+    if version != util.NullString {
+        return apiName+refSeparator+version
+    }
+    return apiName
 }
 
 // 增加默认参数

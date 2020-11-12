@@ -408,8 +408,8 @@ func TestIsContainReservedParam(t *testing.T) {
 
 func TestBuildRequestWhenDryRun(t *testing.T) {
     headerMap := map[string][]string{
-        "key1": {"value1a","value1b"},
-        "key2": {"value2"},
+        "key1":            {"value1a", "value1b"},
+        "key2":            {"value2"},
         config.XAuthToken: {"value3"},
     }
     request := &http.Request{Header: headerMap, Method: postMethod}

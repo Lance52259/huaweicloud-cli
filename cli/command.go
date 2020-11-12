@@ -56,17 +56,14 @@ func printServiceOperations(service string) error {
 
 func getParamMessage(operations *meta.OperationList) (serviceParamSlice []string) {
     for apiName, versionList := range operations.ApiList {
-        if len(versionList) > 1 && operations.IsMultiple {
-            for _, version := range versionList {
-                if version != util.NullString {
-                    serviceParamSlice = append(serviceParamSlice, apiName+refSeparator+version)
-                    continue
-                }
-                serviceParamSlice = append(serviceParamSlice, apiName)
-            }
+        if !operations.IsMultiple || len(versionList) == 1 {
+            serviceParamSlice = append(serviceParamSlice, apiName)
             continue
         }
-        serviceParamSlice = append(serviceParamSlice, apiName)
+        for _, version := range versionList {
+            apiNameAndVersion := spliceApiNameAndVersion(apiName, version)
+            serviceParamSlice = append(serviceParamSlice, apiNameAndVersion)
+        }
     }
 
     sort.Strings(serviceParamSlice)

@@ -76,8 +76,8 @@ func GetFullFileName(service string, file string) string {
 }
 
 func removeRegionList(apiPath string) error {
-    regionFilePath := apiPath + RegionList + string(os.PathSeparator)
-    regionListPath, err := ioutil.ReadDir(apiPath + RegionList)
+    regionFilePath := apiPath + RegionListDir + string(os.PathSeparator)
+    regionListPath, err := ioutil.ReadDir(apiPath + RegionListDir)
     if err != nil {
         return err
     }
@@ -103,25 +103,31 @@ func removeTemplate() {
         }
 
         apiPath := GetServicePath(serviceDir.Name())
-        for _, apiFile := range servicePath {
-            if !apiFile.IsDir() && strings.HasSuffix(apiFile.Name(), YamlSuffix) {
-                _ = os.Remove(apiPath + apiFile.Name())
-            }
+        removeServiceTemplate(servicePath, apiPath)
+    }
+}
 
-            if !apiFile.IsDir() && apiFile.Name() == ApiListFile {
-                _ = os.Remove(apiPath + ApiListFile)
-            }
+func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) {
+    for _, apiFile := range servicePath {
+        if !apiFile.IsDir() && strings.HasSuffix(apiFile.Name(), YamlSuffix) {
+            _ = os.Remove(apiPath + apiFile.Name())
+            continue
+        }
 
-            if !apiFile.IsDir() && apiFile.Name() == EndpointFile {
-                _ = os.Remove(apiPath + EndpointFile)
-            }
+        if !apiFile.IsDir() && apiFile.Name() == ApiListFile {
+            _ = os.Remove(apiPath + ApiListFile)
+            continue
+        }
 
-            if apiFile.IsDir() && apiFile.Name() == RegionList {
-                err = removeRegionList(apiPath)
-                if err != nil {
-                    util.CLIDebug(fmt.Sprintf("Failed to remove regions,err: %v.", err))
-                    continue
-                }
+        if !apiFile.IsDir() && apiFile.Name() == EndpointFile {
+            _ = os.Remove(apiPath + EndpointFile)
+            continue
+        }
+
+        if apiFile.IsDir() && apiFile.Name() == RegionListDir {
+            err := removeRegionList(apiPath)
+            if err != nil {
+                util.CLIDebug(fmt.Sprintf("Failed to remove regions,err: %v.", err))
             }
         }
     }

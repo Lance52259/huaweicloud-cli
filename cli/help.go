@@ -166,11 +166,8 @@ func AssociationService(commandStr []string, service, input string) {
                 continue
             }
             for _, version := range apiVersions {
-                if version == util.NullString {
-                    serviceParamSlice = append(serviceParamSlice, apiName)
-                    continue
-                }
-                serviceParamSlice = append(serviceParamSlice, apiName+refSeparator+version)
+                targetApiNameAndVersion := spliceApiNameAndVersion(apiName, version)
+                serviceParamSlice = append(serviceParamSlice, targetApiNameAndVersion)
             }
         }
     }
@@ -442,8 +439,8 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
     if err != nil {
         return nil, err
     }
-
-    request.Header.Add("X-language", setFormatLang(config.Language))
+    // 目前接口只支持中文模式，header中写死中文；日后扩展英文时可将参数config.LangCn替换为config.Language
+    request.Header.Add("X-language", setFormatLang(config.LangCn))
     response, err := sendRequest(request)
     if err != nil {
         if requestUrl == config.ApiUrl {

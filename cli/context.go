@@ -72,29 +72,20 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
             }
             continue
         }
-        var item string
-        var paramPosition ParamPosition
-        var both bool
         if nonCliReservedParam {
             if _, ok := paramMap[config.ReservedParamLib[paramKey]]; ok {
                 // 同时存在cli-xx和xx参数时，xx参数默认为接口参数
                 util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, config.Language, config.ReservedParamLib[paramKey], paramKey, config.ReservedParamLib[paramKey]))
-                item, paramPosition, both, err = transformParam(paramKey, paramValue, true, true)
+                err = ctx.transformParam(paramKey, paramValue, true, true)
             } else {
                 // 只存在xx参数时，xx为region时默认为接口参数（此时如果接口中确实有region，参数会放入接口中；如接口无region，参数会轮空），其他参数(如username...)默认为系统参数
-                item, paramPosition, both, err = transformParam(paramKey, paramValue, true, paramKey == config.Region)
+                err = ctx.transformParam(paramKey, paramValue, true, paramKey == config.Region)
             }
         } else {
-            item, paramPosition, both, err = transformParam(paramKey, paramValue, false, false)
+            err = ctx.transformParam(paramKey, paramValue, false, false)
         }
 
         if err != nil {
-            return err
-        }
-        if item == util.NullString {
-            continue
-        }
-        if err := ctx.putParamToCtxByPosition(both, paramPosition, paramKey, item); err != nil {
             return err
         }
     }
@@ -319,18 +310,26 @@ func (ctx *Context) buildJsonInputPath(templateCtx map[string]string) string {
 }
 
 // 如果单个的key对应的是数组 遍历数组拼接query字符串
-func addQueryParameters(queryKey string, values []interface{}) (queryStr string, err error) {
-    for _, item := range values {
-        if v, ok := item.(string); ok {
-            queryStr += addSign + queryKey + util.EqualSign + v
-        } else if v, ok := item.(float64); ok {
-            queryStr += addSign + queryKey + util.EqualSign + strconv.FormatFloat(v, 'f', -1, 64)
-        } else if v, ok := item.(bool); ok {
-            queryStr += addSign + queryKey + util.EqualSign + strconv.FormatBool(v)
-        } else {
-            return queryStr, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, config.Language, queryKey))
+func addQueryParameters(queryKey string, values interface{}) (queryStr string, err error) {
+
+    if v, ok := values.(string); ok {
+        queryStr += addSign + queryKey + util.EqualSign + v
+    } else if v, ok := values.(float64); ok {
+        queryStr += addSign + queryKey + util.EqualSign + strconv.FormatFloat(v, 'f', -1, 64)
+    } else if v, ok := values.(bool); ok {
+        queryStr += addSign + queryKey + util.EqualSign + strconv.FormatBool(v)
+    } else if arrayValue, ok := values.([]interface{}); ok {
+        for _, value := range arrayValue {
+            paramStr, err := addQueryParameters(queryKey, value)
+            if err != nil {
+                return queryStr, err
+            }
+            queryStr += paramStr
         }
+    } else {
+        return queryStr, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, config.Language, queryKey))
     }
+
     return queryStr, nil
 }
 
@@ -341,21 +340,11 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
         for queryKey, queryValue := range ctx.jsonInput.Query {
             // json中 数据类型有数字 字符串 布尔 Null(匹配字符串转成空字符串"") 数组 和 对象(json对象)
             // query我们这里不支持复杂对象
-            if strValue, ok := queryValue.(string); ok {
-                queryStr += addSign + queryKey + util.EqualSign + strValue
-            } else if floatValue, ok := queryValue.(float64); ok {
-                queryStr += addSign + queryKey + util.EqualSign + strconv.FormatFloat(floatValue, 'f', -1, 64)
-            } else if boolValue, ok := queryValue.(bool); ok {
-                queryStr += addSign + queryKey + util.EqualSign + strconv.FormatBool(boolValue)
-            } else if arrayValue, ok := queryValue.([]interface{}); ok {
-                paramStr, err := addQueryParameters(queryKey, arrayValue)
-                if err != nil {
-                    return err
-                }
-                queryStr += paramStr
-            } else {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, config.Language, queryKey))
+            queryStrTemp, err := addQueryParameters(queryKey, queryValue)
+            if err != nil {
+                return err
             }
+            queryStr += queryStrTemp
         }
     } else {
         for index := 0; index < len(ctx.queryParams); index++ {
@@ -569,7 +558,7 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
     }
 
     suffix := getTemplateSuffix(meta.RegionListFile, apiVersion)
-    fileName := meta.GetServicePath(service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + meta.JsonSuffix
+    fileName := meta.GetServicePath(service) + meta.RegionListDir + string(os.PathSeparator) + split[0] + suffix + meta.JsonSuffix
     fileCache := meta.NewFileCache(meta.RegionCacheType, fileName, &meta.ApiRegionList{}, false)
     fileErr := fileCache.Load()
     if fileErr == nil && !fileCache.IsExpired() {
@@ -579,7 +568,7 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
 
     remoteRegionList, err := getApiRegionListFromRemote(service, config.RegionListUrl, split, isMultiple)
     if err == nil {
-        regionListPath := meta.GetServicePath(service) + meta.RegionList
+        regionListPath := meta.GetServicePath(service) + meta.RegionListDir
         if err = util.MakeDirIfNotExist(regionListPath); err == nil {
             newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
             _ = newCache.Write()

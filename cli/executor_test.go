@@ -542,11 +542,12 @@ func TestGetParamMapAndCheck(t *testing.T) {
 func TestTransformParam(t *testing.T) {
     key := "cli-username"
     value := "xxxx"
-    objParam, paramPosition, _, err := transformParam(key, value, true, false)
+    ctx := &Context{}
+    err := ctx.transformParam(key, value, true, false)
     assert.Nil(t, err)
     expectParam := util.ParamPrefix + key + util.EqualSign + value
-    assert.Equal(t, expectParam, objParam)
-    assert.Equal(t, option, paramPosition)
+    assert.True(t, len(ctx.authParams) == 1)
+    assert.Equal(t, expectParam, ctx.authParams[0])
 }
 
 func TestCreateAndSetAnonymousProfile(t *testing.T) {

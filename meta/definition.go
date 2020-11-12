@@ -82,10 +82,6 @@ var (
     MetadataPath                  = ""
     TemplatePath                  = ""
     CustomPath                    = ""
-    MetadataName                  = "metaRepo"
-    TemplateMeta                  = "template"
-    CustomMeta                    = "custom"
-    RegionList                    = "region_list"
     EnvType                       = "beta"
     HelpInfoListExpireTime  int64 = 60
     TemplateExpireTime      int64 = 60
@@ -97,12 +93,16 @@ var (
 var MetaOption = []string{"--clear"}
 
 const (
-    GlobalRegion      = "cn-north-1" /* support global endpoint */
+    GlobalRegion      = "cn-north-1" // support global endpoint
     ServiceListFile   = "services.json"
     ReportMessageFile = "report.json"
     ApiListFile       = "apis.json"
     EndpointFile      = "endpoint.json"
     RegionListFile    = "regionlist"
+    RegionListDir     = "region_list"
+    MetadataName      = "metaRepo"
+    TemplateMeta      = "template"
+    CustomMeta        = "custom"
     BetaEnvironment   = "beta"
     YamlSuffix        = ".yaml"
     JsonSuffix        = ".json"
