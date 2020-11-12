@@ -1448,7 +1448,11 @@ func sendRequest(request *http.Request, isTargetApi bool) (*http.Response, error
     request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
 
     currentProfile := config.GetCurrentProfile()
-    for i := 0; i < currentProfile.RetryCount+1; i++ {
+    var retryCountTemp int
+    if isTargetApi {
+        retryCountTemp = currentProfile.RetryCount
+    }
+    for i := 0; i < retryCountTemp+1; i++ {
         response, err := client.Do(request)
         if err != nil {
             if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
@@ -1462,10 +1466,10 @@ func sendRequest(request *http.Request, isTargetApi bool) (*http.Response, error
         return response, err
     }
     if isTargetApi {
-        return nil, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_TIP, config.Language,
+        return nil, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_ERROR, config.Language,
             strconv.Itoa(currentProfile.RetryCount+1), strconv.Itoa(currentProfile.RetryCount)))
     }
-    return nil, fmt.Errorf(util.GetMessage(util.MSG_CONNECT_TIMEOUT_TIP, config.Language))
+    return nil, fmt.Errorf(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR, config.Language))
 }
 
 func getContentTypeParam(headers []string) bool {
@@ -1998,7 +2002,7 @@ func setTimeoutByCondition(timeoutMap map[string]string, timeout, timeoutWithCli
 func setTimeout(key, value string, maxTimeout int) error {
     timeout, err := strconv.Atoi(value)
     if err != nil || timeout <= 0 || timeout > maxTimeout {
-        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_INCORRECT_TIMEOUT_ERROR, config.Language, key, config.MinTimeout, strconv.Itoa(maxTimeout)))
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.Language, key, config.MinTimeout, strconv.Itoa(maxTimeout)))
     }
     key = strings.TrimPrefix(key, config.CLIParamSuffix)
     TimeoutMap[key] = time.Duration(timeout) * time.Second

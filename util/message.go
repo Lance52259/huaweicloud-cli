@@ -231,13 +231,13 @@ const (
     MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP                    = "INPUT_RESERVED_PARAM_PRIORITY_TIP"
     MSG_PARAMETER_CONVERSION_ERROR                           = "PARAMETER_CONVERSION_ERROR"
     MSG_READ_TIMEOUT_TIP                                     = "READ_TIMEOUT_TIP"
-    MSG_CONNECT_TIMEOUT_RETRY_TIP                            = "CONNECT_TIMEOUT_RETRY_TIP"
+    MSG_CONNECT_TIMEOUT_RETRY_ERROR                          = "CONNECT_TIMEOUT_RETRY_ERROR"
     MSG_INCORRECT_FILE_TYPE_ERROR                            = "INCORRECT_FILE_TYPE_ERROR"
     MSG_GENERATE_RANDOM_INDEX_ERROR                          = "GENERATE_RANDOM_INDEX_ERROR"
     MSG_AKSK_OVERWRITE_TIP                                   = "AKSK_OVERWRITE_TIP"
     MSG_CONFIGURE_PARAM_ERROR                                = "CONFIGURE_PARAM_ERROR"
-    MSG_INCORRECT_TIMEOUT_ERROR                              = "INCORRECT_TIMEOUT_ERROR"
-    MSG_CONNECT_TIMEOUT_TIP                                  = "CONNECT_TIMEOUT_TIP"
+    MSG_PARAM_OUT_OF_RANGE_ERROR                             = "PARAM_OUT_OF_RANGE_ERROR"
+    MSG_CONNECT_TIMEOUT_ERROR                                = "CONNECT_TIMEOUT_ERROR"
 )
 
 func init() {
@@ -338,10 +338,10 @@ func paramInit() {
     dict[ MSG_PARAMETER_CONVERSION_ERROR+LANG_EN_SUFFIX] = "Parameter %s type conversion error."
     dict[ MSG_READ_TIMEOUT_TIP+LANG_CN_SUFFIX] = "请求第三方接口超时,请先检查配置文件或命令行中的readTimeout的值"
     dict[ MSG_READ_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Requesting the third-party interface timed out. Check the value of readTimeout in the configuration file or command line first."
-    dict[ MSG_CONNECT_TIMEOUT_RETRY_TIP+LANG_CN_SUFFIX] = "连接超时%s次（重试%s次）请检查网络连通性."
-    dict[ MSG_CONNECT_TIMEOUT_RETRY_TIP+LANG_EN_SUFFIX] = "Try to connect %s times, but connection timed out. Check the network connectivity."
-    dict[ MSG_CONNECT_TIMEOUT_TIP+LANG_CN_SUFFIX] = "连接超时,请检查网络连通性."
-    dict[ MSG_CONNECT_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Connection timed out. Check the network connectivity."
+    dict[ MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_CN_SUFFIX] = "连接超时%s次（重试%s次）请检查网络连通性."
+    dict[ MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_EN_SUFFIX] = "Try to connect %s times, but connection timed out. Check the network connectivity."
+    dict[ MSG_CONNECT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "连接超时,请检查网络连通性."
+    dict[ MSG_CONNECT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Connection timed out. Check the network connectivity."
     dict[ MSG_INCORRECT_FILE_TYPE_ERROR+LANG_CN_SUFFIX] = "%s文件类型不正确,仅支持%s类型"
     dict[ MSG_INCORRECT_FILE_TYPE_ERROR+LANG_EN_SUFFIX] = "%s file type is incorrect. Only supported %s file."
     dict[ MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_CN_SUFFIX] = "生成随机索引失败."
@@ -471,8 +471,8 @@ func configInit() {
     dict[MSG_CONFIG_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse data in the config.json file."
     dict[MSG_CONFIGURE_PARAM_ERROR+LANG_CN_SUFFIX] = "参数%s的值长度限制不超过%s位字符"
     dict[MSG_CONFIGURE_PARAM_ERROR+LANG_EN_SUFFIX] = "The value of parameter %s is limited to no more than %s characters."
-    dict[MSG_INCORRECT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "参数%s的值不合法，min=%s，max=%s."
-    dict[MSG_INCORRECT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "The parameter %s is not within the allowed range (%s - %s)."
+    dict[MSG_PARAM_OUT_OF_RANGE_ERROR+LANG_CN_SUFFIX] = "参数%s的值不合法，min=%s，max=%s."
+    dict[MSG_PARAM_OUT_OF_RANGE_ERROR+LANG_EN_SUFFIX] = "The parameter %s is not within the allowed range (%s - %s)."
 
 }
 
