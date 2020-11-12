@@ -334,14 +334,6 @@ func paramInit() {
     dict[MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS+LANG_EN_SUFFIX] = "Successfully turn-off! execute `bash` command if the configuration does not take effect."
     dict[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR+LANG_CN_SUFFIX] = "配置失败! 参数自动补全仅支持 bash."
     dict[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR+LANG_EN_SUFFIX] = "Configuration failed! command auto completion only support for bash."
-    dict[MSG_WRITE_CONTENT_TO_FILE_ERROR+LANG_CN_SUFFIX] = "写缓存文件失败."
-    dict[MSG_WRITE_CONTENT_TO_FILE_ERROR+LANG_EN_SUFFIX] = "Failed to write the cache file."
-    dict[MSG_NO_API_VERSION_ERROR+LANG_CN_SUFFIX] = "服务为多版本, 请指定接口版本号!"
-    dict[MSG_NO_API_VERSION_ERROR+LANG_EN_SUFFIX] = "Service is multi-version, Please specify the interface version number!"
-    dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_CN_SUFFIX] = "不是数组,无法规整的表格化打印"
-    dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_EN_SUFFIX] = "Not array or slice, Can not be printed in a regular form."
-    dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_CN_SUFFIX] = "列数太多无法展示"
-    dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_EN_SUFFIX] = "Too many columns to display."
     dict[ MSG_PARAMETER_CONVERSION_ERROR+LANG_CN_SUFFIX] = "参数%s类型转换失败"
     dict[ MSG_PARAMETER_CONVERSION_ERROR+LANG_EN_SUFFIX] = "Parameter %s type conversion error."
     dict[ MSG_READ_TIMEOUT_TIP+LANG_CN_SUFFIX] = "请求第三方接口超时,请先检查配置文件或命令行中的readTimeout的值"
@@ -381,6 +373,14 @@ func outPutParamInit() {
     dict[MSG_DOMAINId_REQUIRED_MISSING_ERROR+LANG_EN_SUFFIX] = "Use input AKSK to access global services, missing required parameter: domain-id."
     dict[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR+LANG_CN_SUFFIX] = "设置失败! 当前profile为%s模式, 仅AKSK模式支持配置domain-id."
     dict[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR+LANG_EN_SUFFIX] = "Setting failed! The current profile is in %s mode, only AKSK mode supports domain-id configuration. "
+    dict[MSG_WRITE_CONTENT_TO_FILE_ERROR+LANG_CN_SUFFIX] = "写缓存文件失败."
+    dict[MSG_WRITE_CONTENT_TO_FILE_ERROR+LANG_EN_SUFFIX] = "Failed to write the cache file."
+    dict[MSG_NO_API_VERSION_ERROR+LANG_CN_SUFFIX] = "服务为多版本, 请指定接口版本号!"
+    dict[MSG_NO_API_VERSION_ERROR+LANG_EN_SUFFIX] = "Service is multi-version, Please specify the interface version number!"
+    dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_CN_SUFFIX] = "不是数组,无法规整的表格化打印"
+    dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_EN_SUFFIX] = "Not array or slice, Can not be printed in a regular form."
+    dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_CN_SUFFIX] = "列数太多无法展示"
+    dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_EN_SUFFIX] = "Too many columns to display."
 }
 
 func updateInit() {
@@ -707,6 +707,7 @@ func apiexplorerInit() {
     dict[MSG_INPUT_VALID_CLI_REGION_FAILED+LANG_CN_SUFFIX] = "cli-region的值:%s不支持,当前支持的区域值如下: %s"
     dict[MSG_INPUT_VALID_CLI_REGION_FAILED+LANG_EN_SUFFIX] = "The value of cli-region: %s is not supported. The currently supported regions are as follows: %s."
 }
+
 func GetMessageWithOneParam(msgCode string, lang string, str string) (message string) {
     message = dict[msgCode+MSG_CODE_LINK+lang]
     message = fmt.Sprintf(message, str)
