@@ -17,6 +17,7 @@ import (
     "os"
     "runtime"
     "strings"
+    "time"
 )
 
 func getUpdateParam() (systemType string, fileType string, contentType string) {
@@ -338,6 +339,8 @@ func updateCli(singleCmd []string) {
     }
 
     config.IsMutual = false
+    TimeoutMap[config.ReadTimeout] = config.MaxReadTimeout * time.Second
+    TimeoutMap[config.ConnectTimeout] = config.MaxConnectTimeout * time.Second
     // 校验版本，最新版本时返回“当前版本已是最新版本”，否则更新
     isLatest, version := isLatestVersion()
     if isLatest {
