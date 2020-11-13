@@ -160,7 +160,8 @@ func changeNonce(configuration *Configuration) error {
             ProjectId:      profile.ProjectId,
             DomainId:       profile.DomainId,
             ReadTimeout:    profile.ReadTimeout,
-            ConnectTimeout: profile.ConnectTimeout}
+            ConnectTimeout: profile.ConnectTimeout,
+            RetryCount:     profile.RetryCount}
         newProfile.AccessKeyId, err = profile.GetEncryptAccessKeyId()
         if err != nil {
             return err
@@ -609,6 +610,14 @@ func setProfileValue(paramMap map[string]string, profile *Profile) error {
         profile.SetEncryptToken(paramMap[XAuthToken])
     }
 
+    if paramMap[RetryCount] != util.NullString {
+        retryCountInt, err := strconv.Atoi(paramMap[RetryCount])
+        if err != nil {
+            return err
+        }
+        profile.SetRetryCount(retryCountInt)
+    }
+
     profile.setExpiredTime(paramMap[expiresAt])
 
     if err := profile.setReadTimeout(paramMap[ReadTimeout]); err != nil {
@@ -803,6 +812,12 @@ func checkParams(paramMap map[string]string, standardParamMap map[string]string)
             return err
         }
 
+        if v == RetryCount {
+            if _, err := CheckRetryCount(paramKey, paramValue); err != nil {
+                return err
+            }
+        }
+
         if RegExp, ok := ConfigureInitRegExp[v]; ok {
             if isMatch, err := regexp.MatchString(RegExp, paramValue); err != nil || !isMatch {
                 return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, paramKey, paramValue, SupportUrl))
@@ -817,10 +832,19 @@ func checkTimeoutParams(v, paramValue, paramKey string) error {
     if maxValue, ok := timeout[v]; ok {
         timeout, err := strconv.Atoi(paramValue)
         if err != nil || timeout <= 0 || timeout > maxValue {
-            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_INCORRECT_TIMEOUT_ERROR, Language, paramKey, MinTimeout, strconv.Itoa(maxValue)))
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, Language, paramKey, MinTimeout, strconv.Itoa(maxValue)))
         }
     }
     return nil
+}
+
+// 校验retryCount参数是否合法
+func CheckRetryCount(paramKey, paramValue string) (int, error) {
+    retryCount, err := strconv.Atoi(paramValue)
+    if err != nil || retryCount < minRetryCount || retryCount > maxRetryCount {
+        return retryCount, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, Language, paramKey, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount)))
+    }
+    return retryCount, nil
 }
 
 // 检查是否为cloud shell环境
@@ -1062,7 +1086,7 @@ func configureSetHelp() {
     fmt.Print(formatPrint(foramtWithParams, configureSetTip, configureSetCommand, Params))
     param := configureSetParam
     for index := 0; index < len(param); index++ {
-        if param[index] == ReadTimeout || param[index] == ConnectTimeout {
+        if util.IsElemInSlice(param[index], IntTypeParam) {
             fmt.Println(fmt.Sprintf("  --%v <%v>\n    optional    int       %v", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]], Language)))
         } else {
             fmt.Println(fmt.Sprintf("  --%v <%v>\n    optional    string    %v", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]], Language)))

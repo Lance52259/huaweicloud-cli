@@ -7,7 +7,6 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "net/http"
-    "strings"
     "testing"
 )
 
@@ -65,64 +64,6 @@ func TestBuildContext(t *testing.T) {
     assert.ElementsMatch(t, authParam, ctx.authParams)
     assert.True(t, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
 
-}
-
-func TestGetRegion(t *testing.T) {
-    SetInnerRequestFlag()
-    meta.SetDefaultPath()
-    serviceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "CreateDCSInstance/v1",
-        "--region=br-iaas-odin1",
-    }
-
-    inputParams := getCommandParams(serviceCmd)
-    command, _, _, err := constructCommand(serviceCmd, true)
-    assert.Nil(t, err)
-
-    ctx := &Context{
-        command: &command,
-    }
-    err = ctx.transformInputParams(inputParams)
-    assert.Nil(t, err)
-
-    ctx.profile = &config.Profile{
-        Region: "br-iaas-odin1",
-    }
-
-    region, err := ctx.getRegion()
-    assert.Nil(t, err)
-    assert.Equal(t, "br-iaas-odin1", region)
-
-    ctx.profile.Region = util.NullString
-    ctx.options = []string{}
-    _, err = ctx.getRegion()
-    assert.NotNil(t, err)
-
-    if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
-        ctx.command.service = iamServer
-        region, err = ctx.getRegion()
-        assert.Nil(t, err)
-        assert.Equal(t, meta.GlobalRegion, region)
-
-        ctx.command.service = cdnServer
-        region, err = ctx.getRegion()
-        assert.Nil(t, err)
-        assert.Equal(t, meta.GlobalRegion, region)
-    }
-
-    ctx.profile.Region = "br-iaas-odin1"
-    region, err = ctx.getRegion()
-    assert.Nil(t, err)
-    assert.Equal(t, "br-iaas-odin1", region)
-}
-
-func TestGetValueFromOptions(t *testing.T) {
-    options := []string{"--region=xxx", "--output=json"}
-    key := "output"
-    value := getValueFromOptions(key, options)
-    assert.Equal(t, config.JsonFormat, value)
 }
 
 func TestUseAnonymousParamCheck(t *testing.T) {
@@ -408,8 +349,8 @@ func TestIsContainReservedParam(t *testing.T) {
 
 func TestBuildRequestWhenDryRun(t *testing.T) {
     headerMap := map[string][]string{
-        "key1": {"value1a","value1b"},
-        "key2": {"value2"},
+        "key1":            {"value1a", "value1b"},
+        "key2":            {"value2"},
         config.XAuthToken: {"value3"},
     }
     request := &http.Request{Header: headerMap, Method: postMethod}

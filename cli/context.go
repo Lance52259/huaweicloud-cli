@@ -57,6 +57,18 @@ func NewCLIContext(command *Command, inputParams []string, regionValue string) (
         return nil, err
     }
 
+    // 是否需要赋值重试次数
+    retryCountValue, retryCountKey := getReservedItemValueByName(inputParams, config.RetryCount)
+    if len(retryCountValue) > 0 {
+        retryCountInt, err := config.CheckRetryCount(retryCountKey, retryCountValue)
+        if err != nil {
+            return nil, err
+        }
+        currentProfile := config.GetCurrentProfile()
+        currentProfile.SetRetryCount(retryCountInt)
+        config.SetCurrentProfile(currentProfile)
+    }
+
     return cliContext, nil
 }
 
@@ -201,27 +213,6 @@ func (ctx *Context) getAnonymousAKSK() (accessKey, secretKey, domainId string) {
     return
 }
 
-func (ctx *Context) getRegion() (string, error) {
-    region := getValueFromOptions(config.Region, ctx.options)
-
-    if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && isNormalGlobalService(ctx.command.service) {
-        region = meta.GlobalRegion
-    }
-
-    if len(region) == 0 {
-        region = ctx.profile.Region
-        if len(region) == 0 {
-            if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && isSpecialGlobalService(ctx.command.service) {
-                region = meta.GlobalRegion
-            } else {
-                return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP, config.Language))
-            }
-        }
-    }
-
-    return region, nil
-}
-
 // 设置profile信息
 func (ctx *Context) setProfile() error {
     var err error
@@ -250,16 +241,6 @@ func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
     }
 
     return nil
-}
-
-func getValueFromOptions(targetKey string, options []string) string {
-    for index := 0; index < len(options); index++ {
-        key, value := getParamDetail(options[index])
-        if key == targetKey {
-            return value
-        }
-    }
-    return util.NullString
 }
 
 func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
@@ -620,7 +601,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
     }
 
     request.Header.Add("X-language", setFormatLang(config.Language))
-    response, err := sendRequest(request)
+    response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.RegionListUrl {
             requestUrl = config.RegionListUrlBackup

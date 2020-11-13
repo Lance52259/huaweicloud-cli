@@ -588,6 +588,14 @@ func TestIsSuccess(t *testing.T) {
     assert.True(t, isSuccess(statusCode))
 }
 
+func TestIsConnectError(t *testing.T) {
+    statusCode := 401
+    assert.False(t, isConnectError(statusCode))
+
+    statusCode = 503
+    assert.True(t, isConnectError(statusCode))
+}
+
 func TestIsAliasRepeat(t *testing.T) {
     params := []meta.InnerParam{{ParamName: "region", Alias: "region"}, {ParamName: "availability_zone", Alias: "region"}}
 
@@ -1073,14 +1081,4 @@ func TestSetCliIsMutual(t *testing.T) {
     cmd = []string{hCloud, "HWCloudCliTest", "CreateDbUser", "-Y"}
     SetCliIsMutual(cmd)
     assert.True(t, config.IsMutual)
-}
-
-func TestIsRegionInRegionList(t *testing.T) {
-    regionListTemp := []string{"region01", "region02", "region03"}
-    regionTemp := "region01"
-    flag := isRegionInRegionList(regionTemp, regionListTemp)
-    assert.True(t, flag)
-    regionTemp = "region04"
-    flag = isRegionInRegionList(regionTemp, regionListTemp)
-    assert.False(t, flag)
 }

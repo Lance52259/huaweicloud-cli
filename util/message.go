@@ -116,7 +116,6 @@ const (
     MSG_PARAM_MISMATCH_ERROR                                 = "PARAM_MISMATCH_ERROR"
     MSG_PARAM_NO_ERROR                                       = "PARAM_NO_ERROR"
     MSG_PARAM_OBJECT_FORMAT_TIP                              = "PARAM_OBJECT_FORMAT_TIP"
-    MSG_PARAM_OUTOFRANGE_ERROR                               = "PARAM_OUTOFRANGE_ERROR"
     MSG_PARAM_REQUIRED_MISSING_ERROR                         = "PARAM_REQUIRED_MISSING_ERROR"
     MSG_PARAM_REQUIRED_UNVALID_ERROR                         = "PARAM_REQUIRED_UNVALID_ERROR"
     MSG_PARAM_UNKNOW_TYPE_ERROR                              = "PARAM_UNKNOW_TYPE_ERROR"
@@ -207,6 +206,7 @@ const (
     MSG_X_AUTH_TOKEN_USAGE_TIP                               = "X_AUTH_TOKEN_USAGE_TIP"
     MSG_READ_TIMEOUT_USAGE_TIP                               = "READ_TIMEOUT_USAGE_TIP"
     MSG_CONNECT_TIMEOUT_USAGE_TIP                            = "CONNECT_TIMEOUT_USAGE_TIP"
+    MSG_RETRY_COUNT_USAGE_TIP                                = "RETRY_COUNT_USAGE_TIP"
     MSG_DRYRUN_USAGE_TIP                                     = "DRYRUN_USAGE_TIP"
     MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP                       = "MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP"
     MSG_JSONINPUT_FILE_PARSE_ERROR                           = "JSONINPUT_FILE_PARSE_ERROR"
@@ -231,12 +231,13 @@ const (
     MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP                    = "INPUT_RESERVED_PARAM_PRIORITY_TIP"
     MSG_PARAMETER_CONVERSION_ERROR                           = "PARAMETER_CONVERSION_ERROR"
     MSG_READ_TIMEOUT_TIP                                     = "READ_TIMEOUT_TIP"
-    MSG_CONNECT_TIMEOUT_TIP                                  = "CONNECT_TIMEOUT_TIP"
+    MSG_CONNECT_TIMEOUT_RETRY_ERROR                          = "CONNECT_TIMEOUT_RETRY_ERROR"
     MSG_INCORRECT_FILE_TYPE_ERROR                            = "INCORRECT_FILE_TYPE_ERROR"
     MSG_GENERATE_RANDOM_INDEX_ERROR                          = "GENERATE_RANDOM_INDEX_ERROR"
     MSG_AKSK_OVERWRITE_TIP                                   = "AKSK_OVERWRITE_TIP"
     MSG_CONFIGURE_PARAM_ERROR                                = "CONFIGURE_PARAM_ERROR"
-    MSG_INCORRECT_TIMEOUT_ERROR                              = "INCORRECT_TIMEOUT_ERROR"
+    MSG_PARAM_OUT_OF_RANGE_ERROR                             = "PARAM_OUT_OF_RANGE_ERROR"
+    MSG_CONNECT_TIMEOUT_ERROR                                = "CONNECT_TIMEOUT_ERROR"
 )
 
 func init() {
@@ -287,8 +288,6 @@ func paramInit() {
     dict[MSG_PARAM_INVALID_INTEGER_ERROR+LANG_EN_SUFFIX] = "The value of Integer type parameter %s is incorrect."
     dict[MSG_PARAM_INVALID_FLOAT_ERROR+LANG_CN_SUFFIX] = "Float类型参数%s的值不正确"
     dict[MSG_PARAM_INVALID_FLOAT_ERROR+LANG_EN_SUFFIX] = "The value of Float type parameter %s is incorrect."
-    dict[MSG_PARAM_OUTOFRANGE_ERROR+LANG_CN_SUFFIX] = "参数%s的值超出限制,min=%s,max=%s"
-    dict[MSG_PARAM_OUTOFRANGE_ERROR+LANG_EN_SUFFIX] = "Invalid value of the parameter %s. The value is not within the allowed range (%s - %s)."
     dict[MSG_PARAM_ITEMS_OUTOFRANGE_ERROR+LANG_CN_SUFFIX] = "数组类型参数%s元素个数超出限制,min=%s,max=%s"
     dict[MSG_PARAM_ITEMS_OUTOFRANGE_ERROR+LANG_EN_SUFFIX] = "The number of values for the array parameter %s is not within the allowed range (%s - %s)."
     dict[MSG_PARAM_INVALID_VALUE_ERROR+LANG_CN_SUFFIX] = "经校验参数%s（%s）的值不合法"
@@ -335,20 +334,14 @@ func paramInit() {
     dict[MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS+LANG_EN_SUFFIX] = "Successfully turn-off! execute `bash` command if the configuration does not take effect."
     dict[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR+LANG_CN_SUFFIX] = "配置失败! 参数自动补全仅支持 bash."
     dict[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR+LANG_EN_SUFFIX] = "Configuration failed! command auto completion only support for bash."
-    dict[MSG_WRITE_CONTENT_TO_FILE_ERROR+LANG_CN_SUFFIX] = "写缓存文件失败."
-    dict[MSG_WRITE_CONTENT_TO_FILE_ERROR+LANG_EN_SUFFIX] = "Failed to write the cache file."
-    dict[MSG_NO_API_VERSION_ERROR+LANG_CN_SUFFIX] = "服务为多版本, 请指定接口版本号!"
-    dict[MSG_NO_API_VERSION_ERROR+LANG_EN_SUFFIX] = "Service is multi-version, Please specify the interface version number!"
-    dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_CN_SUFFIX] = "不是数组,无法规整的表格化打印"
-    dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_EN_SUFFIX] = "Not array or slice, Can not be printed in a regular form."
-    dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_CN_SUFFIX] = "列数太多无法展示"
-    dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_EN_SUFFIX] = "Too many columns to display."
     dict[ MSG_PARAMETER_CONVERSION_ERROR+LANG_CN_SUFFIX] = "参数%s类型转换失败"
     dict[ MSG_PARAMETER_CONVERSION_ERROR+LANG_EN_SUFFIX] = "Parameter %s type conversion error."
     dict[ MSG_READ_TIMEOUT_TIP+LANG_CN_SUFFIX] = "请求第三方接口超时,请先检查配置文件或命令行中的readTimeout的值"
     dict[ MSG_READ_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Requesting the third-party interface timed out. Check the value of readTimeout in the configuration file or command line first."
-    dict[ MSG_CONNECT_TIMEOUT_TIP+LANG_CN_SUFFIX] = "连接超时,请检查网络连通性."
-    dict[ MSG_CONNECT_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Connection timed out. Check the network connectivity."
+    dict[ MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_CN_SUFFIX] = "连接超时%s次（重试%s次）请检查网络连通性."
+    dict[ MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_EN_SUFFIX] = "Try to connect %s times, but connection timed out. Check the network connectivity."
+    dict[ MSG_CONNECT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "连接超时,请检查网络连通性."
+    dict[ MSG_CONNECT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Connection timed out. Check the network connectivity."
     dict[ MSG_INCORRECT_FILE_TYPE_ERROR+LANG_CN_SUFFIX] = "%s文件类型不正确,仅支持%s类型"
     dict[ MSG_INCORRECT_FILE_TYPE_ERROR+LANG_EN_SUFFIX] = "%s file type is incorrect. Only supported %s file."
     dict[ MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_CN_SUFFIX] = "生成随机索引失败."
@@ -380,6 +373,14 @@ func outPutParamInit() {
     dict[MSG_DOMAINId_REQUIRED_MISSING_ERROR+LANG_EN_SUFFIX] = "Use input AKSK to access global services, missing required parameter: domain-id."
     dict[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR+LANG_CN_SUFFIX] = "设置失败! 当前profile为%s模式, 仅AKSK模式支持配置domain-id."
     dict[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR+LANG_EN_SUFFIX] = "Setting failed! The current profile is in %s mode, only AKSK mode supports domain-id configuration. "
+    dict[MSG_WRITE_CONTENT_TO_FILE_ERROR+LANG_CN_SUFFIX] = "写缓存文件失败."
+    dict[MSG_WRITE_CONTENT_TO_FILE_ERROR+LANG_EN_SUFFIX] = "Failed to write the cache file."
+    dict[MSG_NO_API_VERSION_ERROR+LANG_CN_SUFFIX] = "服务为多版本, 请指定接口版本号!"
+    dict[MSG_NO_API_VERSION_ERROR+LANG_EN_SUFFIX] = "Service is multi-version, Please specify the interface version number!"
+    dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_CN_SUFFIX] = "不是数组,无法规整的表格化打印"
+    dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_EN_SUFFIX] = "Not array or slice, Can not be printed in a regular form."
+    dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_CN_SUFFIX] = "列数太多无法展示"
+    dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_EN_SUFFIX] = "Too many columns to display."
 }
 
 func updateInit() {
@@ -470,8 +471,8 @@ func configInit() {
     dict[MSG_CONFIG_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse data in the config.json file."
     dict[MSG_CONFIGURE_PARAM_ERROR+LANG_CN_SUFFIX] = "参数%s的值长度限制不超过%s位字符"
     dict[MSG_CONFIGURE_PARAM_ERROR+LANG_EN_SUFFIX] = "The value of parameter %s is limited to no more than %s characters."
-    dict[MSG_INCORRECT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "参数%s的值不合法，min=%s，max=%s."
-    dict[MSG_INCORRECT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "The parameter %s is not within the allowed range (%s - %s)."
+    dict[MSG_PARAM_OUT_OF_RANGE_ERROR+LANG_CN_SUFFIX] = "参数%s的值不合法，min=%s，max=%s."
+    dict[MSG_PARAM_OUT_OF_RANGE_ERROR+LANG_EN_SUFFIX] = "The parameter %s is not within the allowed range (%s - %s)."
 
 }
 
@@ -571,6 +572,8 @@ func usageInit() {
     dict[MSG_CONNECT_TIMEOUT_USAGE_TIP+LANG_EN_SUFFIX] = "set connect timeout(seconds)"
     dict[MSG_DRYRUN_USAGE_TIP+LANG_CN_SUFFIX] = "执行校验后打印请求包体,跳过实际运行"
     dict[MSG_DRYRUN_USAGE_TIP+LANG_EN_SUFFIX] = "Validate and print request without running"
+    dict[MSG_RETRY_COUNT_USAGE_TIP+LANG_CN_SUFFIX] = "指定请求连接重试次数"
+    dict[MSG_RETRY_COUNT_USAGE_TIP+LANG_EN_SUFFIX] = "set retry count"
     dict[MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP+LANG_CN_SUFFIX] = "---------------------------- dry-run模式跳过实际运行,当前请求为: ----------------------------"
     dict[MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP+LANG_EN_SUFFIX] = "---------------------------- Skip invoke in dry-run mode, request is: ----------------------------"
     dict[MSG_AUTO_COMPLETE_ON_USAGE_TIP+LANG_CN_SUFFIX] = "开启自动补全功能"
@@ -704,6 +707,7 @@ func apiexplorerInit() {
     dict[MSG_INPUT_VALID_CLI_REGION_FAILED+LANG_CN_SUFFIX] = "cli-region的值:%s不支持,当前支持的区域值如下: %s"
     dict[MSG_INPUT_VALID_CLI_REGION_FAILED+LANG_EN_SUFFIX] = "The value of cli-region: %s is not supported. The currently supported regions are as follows: %s."
 }
+
 func GetMessageWithOneParam(msgCode string, lang string, str string) (message string) {
     message = dict[msgCode+MSG_CODE_LINK+lang]
     message = fmt.Sprintf(message, str)
