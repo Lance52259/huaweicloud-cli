@@ -20,8 +20,10 @@ cd ../../
 if [ ${envType} == beta ]
 then
 	zip ${Package_NAME}-windows-amd64-beta.zip hcloud.exe README.md OpenSourceSoftwareNotice.doc
+	sha256sum ${Package_NAME}-windows-amd64-beta.zip > ${Package_NAME}-windows-amd64-beta.zip.sha256
 else
 	zip ${Package_NAME}-windows-amd64.zip hcloud.exe README.md OpenSourceSoftwareNotice.doc
+	sha256sum ${Package_NAME}-windows-amd64.zip > ${Package_NAME}-windows-amd64.zip.sha256
 fi
 rm -f ./hcloud.exe
 
@@ -32,8 +34,10 @@ cd ../../
 if [ ${envType} == beta ]
 then
 	tar zcvf ${Package_NAME}-mac-amd64-beta.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
+	sha256sum ${Package_NAME}-mac-amd64-beta.tar.gz > ${Package_NAME}-mac-amd64-beta.tar.gz.sha256
 else
 	tar zcvf ${Package_NAME}-mac-amd64.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
+	sha256sum ${Package_NAME}-mac-amd64.tar.gz > ${Package_NAME}-mac-amd64.tar.gz.sha256
 fi
 rm -f ./hcloud
 
@@ -44,8 +48,10 @@ cd ../../
 if [ ${envType} == beta ]
 then
 	tar zcvf ${Package_NAME}-linux-amd64-beta.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
+	sha256sum ${Package_NAME}-linux-amd64-beta.tar.gz > ${Package_NAME}-linux-amd64-beta.tar.gz.sha256
 else
 	tar zcvf ${Package_NAME}-linux-amd64.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
+	sha256sum ${Package_NAME}-linux-amd64.tar.gz > ${Package_NAME}-linux-amd64.tar.gz.sha256
 fi
 rm -f ./hcloud
 
@@ -57,10 +63,15 @@ cd ../../
 if [ ${envType} == beta ]
 then
 	tar zcvf ${Package_NAME}-linux-arm64-beta.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
+	sha256sum ${Package_NAME}-linux-arm64-beta.tar.gz > ${Package_NAME}-linux-arm64-beta.tar.gz.sha256
 else
 	tar zcvf ${Package_NAME}-linux-arm64.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
+	sha256sum ${Package_NAME}-linux-arm64.tar.gz > ${Package_NAME}-linux-arm64.tar.gz.sha256
 fi
 rm -f ./hcloud
 
+find ${Package_NAME}* version* > tmp.list
+tar -T tmp.list -zcvf ${Package_NAME}.tar.gz
+rm -rf tmp.list version*  ${Package_NAME}-*
 echo "build project successful"
 ##从GOPATH/bin（GOPATH/pkg)拷贝出生成的构建结果，上传软件包使用
