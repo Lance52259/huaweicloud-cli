@@ -38,32 +38,19 @@ func ProcessInitializrCommand(initializrCmd []string) {
     } else if isHelp(cmd) {
         Help()
     } else {
-        fmt.Println("Input error Please enter the command h help for help ")
+        fmt.Println("Input error Please enter the command 'initializr help' for help ")
     }
 }
 
 func getCmd(initializrCmd []string) (cmd string, param string) {
-    if len(initializrCmd) > 3 {
+    if len(initializrCmd) == 4 {
         cmd = initializrCmd[2]
-        for i, s := range initializrCmd {
-            if i < 3 {
-                continue
-            }
-            param = param + " " + s
+        params := strings.Split(initializrCmd[3], util.EqualSign)
+        if len(params) == 2 {
+            param = params[1]
         }
     } else if len(initializrCmd) == 3 {
         cmd = initializrCmd[2]
-    } else {
-        fmt.Println("Please enter the command: ")
-        line := getInputByScanner()
-        fields := strings.Fields(line)
-        cmd = fields[0]
-        for i, s := range fields {
-            if i < 3 {
-                continue
-            }
-            param = param + " " + s
-        }
     }
     return cmd, param
 }
