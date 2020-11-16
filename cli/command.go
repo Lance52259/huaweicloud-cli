@@ -56,7 +56,7 @@ func printServiceOperations(service string) error {
 
 func getParamMessage(operations *meta.OperationList) (serviceParamSlice []string) {
     for apiName, versionList := range operations.ApiList {
-        if !operations.IsMultiple || len(versionList) == 1 {
+        if !operations.IsMultiple || len(versionList) <= 1 {
             serviceParamSlice = append(serviceParamSlice, apiName)
             continue
         }

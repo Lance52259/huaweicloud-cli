@@ -425,7 +425,14 @@ func constructCommand(commandStr []string, isMultiple bool) (command Command, re
     if command.commandType == service {
         command.defFile = getDefFileName(command.service, command.operation)
         if command.definition, err = getProductTemplate(command.service, command.operation, region, command.isMultiple); err != nil {
-            return
+            if config.ApiDetailLanguage == config.LangCn {
+                return
+            }
+            // 接口如果不支持英文，再换英文调用一次
+            config.ApiDetailLanguage = config.LangCn
+            if command.definition, err = getProductTemplate(command.service, command.operation, region, command.isMultiple); err != nil {
+                return
+            }
         }
     }
 
@@ -504,7 +511,7 @@ func isRegionInRegionList(regionValue string, regionList []string) bool {
 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
 func getRegionForYaml(commandStr []string, service, operation string, isAutoComplete bool) (string, int) {
-    region := util.NullString
+    var region string
     if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && (isNormalGlobalService(service) || isSpecialGlobalService(service)) {
         region = meta.GlobalRegion
     }
@@ -998,12 +1005,12 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 // param为注入参数
 // paramsLib 内存param集合
 // optionLib 内部option集合
-func (ctx *Context) transformParam(paramKey, paramValue string, isReservedParam, isInterfaceParam bool)  error {
+func (ctx *Context) transformParam(paramKey, paramValue string, isReservedParam, isInterfaceParam bool) error {
     var err error
     asOptionParam := false
     // 将参数中数组的索引转为模板中的[N]
     aliasParamKey := replaceDigits(paramKey)
-    // 将参数防抖cli的对应位置
+    // 将参数放到ctx的对应位置
     for index := 0; index < len(ParamsLib); index++ {
         innerParam := ParamsLib[index]
         requireAlias := innerParam.Alias

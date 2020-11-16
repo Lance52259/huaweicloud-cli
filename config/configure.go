@@ -371,6 +371,7 @@ func GetConfiguration() (Configuration, error) {
             return configuration, err
         }
         if err = saveConfiguration(configuration); err != nil {
+            util.RemovePath(meta.GetRootPath()+cipherFile, meta.GetRootPath()+cipherRoot)
             util.RenamePath(configPathBak, configPath)
             return configuration, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_ERROR, Language))
         }
@@ -475,11 +476,11 @@ func InteractiveInitConfig(params map[string]string) {
             }
             reader := bufio.NewReader(os.Stdin)
             input, _, err := reader.ReadLine()
-            flag := string(input)
             if err != nil {
                 util.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
                 return
             }
+            flag := string(input)
             if strings.EqualFold(flag, No) {
                 util.Warnln(util.GetMessage(util.MSG_CANCELED_INITIALIZE, Language))
                 return
@@ -1176,6 +1177,7 @@ func SetLanguage() {
     }
     if len(c.Language) > 0 {
         Language = c.Language
+        ApiDetailLanguage = Language
         meta.Language = Language
         util.Language = Language
     }

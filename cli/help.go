@@ -435,12 +435,11 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
         url += "&info_version=" + operation[1]
     }
     util.CLIDebug(fmt.Sprintf("ApiUrl=%v", url))
-    request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte("")))
+    request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, err
     }
-    // 目前接口只支持中文模式，header中写死中文；日后扩展英文时可将参数config.LangCn替换为config.Language
-    request.Header.Add("X-language", setFormatLang(config.LangCn))
+    request.Header.Add("X-language", setFormatLang(config.ApiDetailLanguage))
     response, err := sendRequest(request)
     if err != nil {
         if requestUrl == config.ApiUrl {

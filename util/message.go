@@ -700,7 +700,7 @@ func apiexplorerInit() {
     dict[MSG_INPUT_VALID_REGION_TIP+LANG_CN_SUFFIX] = "请输入region"
     dict[MSG_INPUT_VALID_REGION_TIP+LANG_EN_SUFFIX] = "Please enter region."
     dict[MSG_INPUT_VALID_REGION_FAILED+LANG_CN_SUFFIX] = "region的值:%s不支持, 当前支持的区域值如下: %s"
-    dict[MSG_INPUT_VALID_REGION_FAILED+LANG_EN_SUFFIX] = "The value of region: %s is not supported., the currently supported regions are as follows: %s"
+    dict[MSG_INPUT_VALID_REGION_FAILED+LANG_EN_SUFFIX] = "The value of region: %s is not supported, the currently supported regions are as follows: %s"
     dict[MSG_INPUT_VALID_CLI_REGION_FAILED+LANG_CN_SUFFIX] = "cli-region的值:%s不支持,当前支持的区域值如下: %s"
     dict[MSG_INPUT_VALID_CLI_REGION_FAILED+LANG_EN_SUFFIX] = "The value of cli-region: %s is not supported. The currently supported regions are as follows: %s."
 }

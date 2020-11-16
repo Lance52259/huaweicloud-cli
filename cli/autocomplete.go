@@ -101,12 +101,10 @@ func serviceAutoComplete(complete *Complete) {
     }
 
     for _, cmd := range paramSlice {
-
         if !strings.HasPrefix(strings.ToLower(cmd), strings.ToLower(currentArgs)) {
             continue
         }
         _, err := PrintfWithFormat(w, "%s\n", cmd)
-
         if err != nil {
             return
         }
@@ -138,7 +136,7 @@ func getServiceParameter(args []string, currentArgs string, serviceName string, 
             return nil
         }
         for apiName, versionList := range operations.ApiList {
-            if !operations.IsMultiple || len(versionList) == 1 {
+            if !operations.IsMultiple || len(versionList) <= 1 {
                 ServiceParamSlice = append(ServiceParamSlice, apiName)
                 continue
             }
@@ -164,7 +162,7 @@ func getServiceParameter(args []string, currentArgs string, serviceName string, 
 // 拼接api接口名和版本号
 func spliceApiNameAndVersion(apiName string, version string) string {
     if version != util.NullString {
-        return apiName+refSeparator+version
+        return apiName + refSeparator + version
     }
     return apiName
 }

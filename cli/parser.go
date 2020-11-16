@@ -474,7 +474,7 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
         paramTmp.ParamType = paramType
     }
 
-    if paramType == string(arrayType) && (inParamType != string(arrayType)) {
+    if paramType == string(arrayType) && inParamType != string(arrayType) {
         // 解决array重复添加[N]
         paramTmp.ParamType = paramType
         setParamArray(paramMap, paramTmp)

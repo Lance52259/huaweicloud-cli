@@ -309,7 +309,7 @@ func (ctx *Context) buildJsonInputPath(templateCtx map[string]string) string {
     return tempProject
 }
 
-// 如果单个的key对应的是数组 遍历数组拼接query字符串
+// 拼接request的query参数；如果单个的key对应的是数组,遍历数组拼接query字符串
 func addQueryParameters(queryKey string, values interface{}) (queryStr string, err error) {
 
     if v, ok := values.(string); ok {
@@ -320,6 +320,10 @@ func addQueryParameters(queryKey string, values interface{}) (queryStr string, e
         queryStr += addSign + queryKey + util.EqualSign + strconv.FormatBool(v)
     } else if arrayValue, ok := values.([]interface{}); ok {
         for _, value := range arrayValue {
+            if _, ok := value.([]interface{}); ok {
+                // 参数不能出现数组嵌套
+                return queryStr, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, config.Language, queryKey))
+            }
             paramStr, err := addQueryParameters(queryKey, value)
             if err != nil {
                 return queryStr, err
@@ -333,7 +337,7 @@ func addQueryParameters(queryKey string, values interface{}) (queryStr string, e
     return queryStr, nil
 }
 
-func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) (err error) {
+func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) error {
     var queryStr string
 
     if ctx.jsonInput != nil && ctx.jsonInput.Query != nil {
