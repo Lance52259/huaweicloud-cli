@@ -73,7 +73,6 @@ const (
     Help                          = "help"
     DryRun                        = "dryrun"
     RawFormat                     = "raw"
-    JsonFormat                    = "json"
     TableFormat                   = "table"
     LangCn                        = "cn"
     LangEn                        = "en"

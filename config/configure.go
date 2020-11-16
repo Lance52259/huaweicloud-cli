@@ -766,10 +766,10 @@ func processUserConfirmation(standardParamMap map[string]string) (bool, error) {
     util.Warnln(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL, Language))
     reader := bufio.NewReader(os.Stdin)
     input, _, err := reader.ReadLine()
-    flag := string(input)
     if err != nil {
         return false, fmt.Errorf(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
     }
+    flag := string(input)
     if strings.EqualFold(flag, No) {
         util.Warnln(util.GetMessage(util.MSG_CANCELED_SET, Language))
     } else if strings.EqualFold(flag, Yes) {
