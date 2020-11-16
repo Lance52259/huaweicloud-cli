@@ -271,14 +271,14 @@ func IsSelfDefHost(hostStr string) bool {
 func ReadFileWithLock(filename string) ([]byte, error) {
     info, err := os.Stat(filename)
     if err != nil {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_FAILED, Language, filename))
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_FAILED, Language, filepath.Base(filename)))
     }
     if info.Size() > MaxMetadataFileSize {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, Language, filename))
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, Language, filepath.Base(filename)))
     }
     fd, err := os.Open(filename)
     if err != nil {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_ERROR, Language, filename))
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_ERROR, Language, filepath.Base(filename)))
     }
     defer fd.Close()
 
@@ -294,7 +294,7 @@ func ReadFileWithLock(filename string) ([]byte, error) {
 
     fileByte, err := ioutil.ReadAll(fd)
     if err != nil {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_FAILED, Language, filename))
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_FAILED, Language, filepath.Base(filename)))
     }
 
     return fileByte, nil

@@ -3,6 +3,7 @@ package meta
 
 import (
     "github.com/stretchr/testify/assert"
+    "io/ioutil"
     "math"
     "testing"
 )
@@ -31,4 +32,23 @@ func TestSetMetaExpireTime(t *testing.T) {
         }
     }
 
+}
+
+func TestRemoveTemplate(t *testing.T) {
+    SetDefaultPath()
+    removeTemplate()
+    assert.True(t, true)
+}
+
+func TestRemoveServiceTemplate(t *testing.T) {
+    SetDefaultPath()
+    templatePath, err := ioutil.ReadDir(GetTemplateMetaPath())
+    if err == nil && len(templatePath) > 0 {
+        serviceDir := templatePath[0]
+        servicePath, err := ioutil.ReadDir(GetTemplateMetaPath() + serviceDir.Name())
+        if err == nil {
+            apiPath := GetServicePath(serviceDir.Name())
+            removeServiceTemplate(servicePath, apiPath)
+        }
+    }
 }

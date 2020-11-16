@@ -103,10 +103,26 @@ func TestGetByIdx(t *testing.T) {
     if ok {
         assert.Equal(t, "bbb1", testValue["testB1"])
     }
+    value, err = getByIdx(paramMap, 4, "testB1")
+    assert.NotNil(t, err)
+    assert.Nil(t, value)
+    value, err = getByIdx(paramMap, 4, NullString)
+    assert.NotNil(t, err)
+    assert.Nil(t, value)
+
     value, err = getByIdx(paramMap, 0, "testA1")
     assert.Nil(t, err)
     testValue, ok = value.(map[string]string)
     if ok {
         assert.Equal(t, "aaa1", testValue["testA1"])
     }
+    value, err = getByIdx(paramMap, -1, "testC1")
+    assert.Nil(t, err)
+    testValue, ok = value.(map[string]string)
+    if ok {
+        assert.Equal(t, "ccc1", testValue["testC1"])
+    }
+    value, err = getByIdx(paramMap, -4, NullString)
+    assert.NotNil(t, err)
+    assert.Nil(t, value)
 }

@@ -54,11 +54,12 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
         return GetObject(result, path[len(current)+1:], pathSeparator)
     }
 }
+
 // 返回string形式的指定位置的值
 func GetString(json JsonData, path string) string {
     data := GetObject(json, path, Separator)
     if data == nil {
-        return ""
+        return NullString
     }
     switch reflect.TypeOf(data).Kind() {
     case reflect.String:
@@ -80,7 +81,7 @@ func getMapValue(jsonMap map[string]interface{}, key string) (interface{}, error
 func getSliceValue(obj interface{}, key string) (interface{}, error) {
     var res []interface{}
     for i := 0; i < reflect.ValueOf(obj).Len(); i++ {
-        tmp, err := getByIdx(obj, i, "")
+        tmp, err := getByIdx(obj, i, NullString)
         if err != nil {
             return res, nil
         }
@@ -125,23 +126,26 @@ func getByIdx(obj interface{}, idx int, param string) (interface{}, error) {
     case reflect.Slice:
         length := reflect.ValueOf(obj).Len()
         if idx >= 0 {
-            if idx >= length {
-                if param == NullString {
-                    return nil, fmt.Errorf(GetMessage(MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, Language))
-                }
-                return nil, fmt.Errorf(GetMessageWithThreeParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, Language, param, strconv.Itoa(length), strconv.Itoa(idx)))
+            if idx < length {
+                return reflect.ValueOf(obj).Index(idx).Interface(), nil
             }
-            return reflect.ValueOf(obj).Index(idx).Interface(), nil
+
+            if param == NullString {
+                return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, Language, strconv.Itoa(length), strconv.Itoa(idx)))
+            }
+            return nil, fmt.Errorf(GetMessageWithThreeParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, Language, param, strconv.Itoa(length), strconv.Itoa(idx)))
         } else {
-            // < 0
+            // 当_idx小于零时
             _idx := length + idx
-            if _idx < 0 {
-                if param == NullString {
-                    return nil, fmt.Errorf(GetMessage(MSG_PARAM_NOT_ARRAY_OR_SLICE_ERROR, Language))
-                }
-                return nil, fmt.Errorf(GetMessageWithThreeParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, Language, param, strconv.Itoa(length), strconv.Itoa(idx)))
+            if _idx >= 0 {
+                return reflect.ValueOf(obj).Index(_idx).Interface(), nil
             }
-            return reflect.ValueOf(obj).Index(_idx).Interface(), nil
+
+            if param == NullString {
+                return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, Language, strconv.Itoa(length), strconv.Itoa(idx)))
+            }
+            return nil, fmt.Errorf(GetMessageWithThreeParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, Language, param, strconv.Itoa(length), strconv.Itoa(idx)))
+
         }
     default:
         if param == NullString {

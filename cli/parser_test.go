@@ -809,3 +809,86 @@ func TestGetOutputFormat(t *testing.T) {
     format = getOutputFormat(cliContext)
     assert.Equal(t, config.TableFormat, format)
 }
+
+func TestCheckMapAllKeyIsEmpty(t *testing.T) {
+    newMap := map[string]interface{}{"test1": "aaa", "": 12, "test3": false}
+    isNotEmpty := mapAllKeyIsNullString(newMap)
+    assert.False(t, isNotEmpty)
+    newMap = map[string]interface{}{"": "aaa"}
+    isNotEmpty = mapAllKeyIsNullString(newMap)
+    assert.True(t, isNotEmpty)
+}
+
+func TestSetItemBody(t *testing.T) {
+    paramMap := map[string]interface{}{typeStr: string(arrayType)}
+    tmpValue := setItemBody(paramMap, tagItems, "value")
+    assert.True(t, tmpValue.([]interface{})[0] == "value")
+    value := map[string]interface{}{"test1": "aaa", "test2": 22.2}
+    tmpValue = setItemBody(paramMap, tagItems, value)
+    assert.True(t, len(tmpValue.(map[string]interface{})) == 2)
+    value = map[string]interface{}{util.NullString: "aaa"}
+    tmpValue = setItemBody(paramMap, tagItems, value)
+    assert.True(t, len(tmpValue.([]interface{})) == 1)
+}
+
+func TestSetArrayParamValue(t *testing.T) {
+    tmpValue := map[string]interface{}{"test1": "aaa", "test2": 22.2}
+    value := map[string]interface{}{util.NullString: tmpValue}
+    targetValue, err := setArrayParamValue(tmpValue, value)
+    assert.Nil(t, err)
+    assert.True(t, len(targetValue.(map[string]interface{})) == 3)
+    tmpValue1 := []interface{}{map[string]interface{}{"test1a": "aaa", "test2a": 22.2}}
+    value1 := []interface{}{map[string]interface{}{util.NullString: tmpValue}}
+    targetValue1, err := setArrayParamValue(tmpValue1, value1)
+    assert.Nil(t, err)
+    assert.True(t, len(targetValue1.([]interface{})[0].(map[string]interface{})) == 3)
+}
+
+func TestSetOtherParamInBody(t *testing.T) {
+    paramMap := map[string]interface{}{tagDescription: "test String", typeStr: string(stringType)}
+    inParam := meta.InnerParam{ParamName: "testParam", Alias: "testParam", Required: true}
+    outParamArr := []meta.InnerParam{}
+    value, err := setOtherParamInBody(paramMap, true, inParam, &outParamArr)
+    assert.Nil(t, err)
+    assert.Equal(t, util.NullString, value.(string))
+    assert.True(t, len(outParamArr) == 1)
+    paramMap = map[string]interface{}{tagDescription: "test Enum", typeStr: string(stringType), tagEnum: []interface{}{"aaa", "bbb"}}
+    inParam = meta.InnerParam{ParamName: "testParam2", Alias: "testParam2", Required: true}
+    value, err = setOtherParamInBody(paramMap, true, inParam, &outParamArr)
+    assert.Nil(t, err)
+    assert.Equal(t, util.NullString, value.(string))
+    assert.True(t, len(outParamArr) == 2)
+    paramMap = map[string]interface{}{tagItems: map[string]interface{}{"testC": "string"}, typeStr: string(arrayType)}
+    inParam = meta.InnerParam{ParamName: "testParam3", Alias: "testParam3", Required: false, ParamType: string(objectType)}
+    value, err = setOtherParamInBody(paramMap, false, inParam, &outParamArr)
+    assert.Nil(t, err)
+    assert.Equal(t, util.NullString, value.([]interface{})[0].(string))
+    assert.True(t, len(outParamArr) == 3)
+    paramMap = map[string]interface{}{
+        tagOneOf: []interface{}{
+            map[string]interface{}{
+                tagRef: "#/components/schemas/code",
+                "code": map[string]interface{}{
+                    tagDescription: "test param three",
+                    tagProperties: map[string]interface{}{
+                        "aaa": map[string]interface{}{tagDescription: "test one", "type": "string"},
+                        "bbb": map[string]interface{}{tagDescription: "test two", "type": "string"},},
+                    tagRequired: []interface{}{"aaa"},
+                    tagType:     tagObject}},
+            map[string]interface{}{
+                tagRef: "#/components/schemas/art",
+                "art": map[string]interface{}{
+                    tagAdditionalProperties: map[string]interface{}{
+                        tagProperties: map[string]interface{}{
+                            "ddd": map[string]interface{}{tagDescription: "test three", "type": "string"},
+                            "eee": map[string]interface{}{tagDescription: "test four", "type": "string"},},
+                        tagRequired: []interface{}{"ddd"},
+                        tagType:     tagObject}},
+            },},
+        tagDescription: "test OneOf"}
+    inParam = meta.InnerParam{ParamName: "testParam4", Alias: "testParam4", Required: true}
+    value, err = setOtherParamInBody(paramMap, false, inParam, &outParamArr)
+    assert.Nil(t, err)
+    assert.True(t, len(value.(map[string]interface{})) == 4)
+    assert.True(t, len(outParamArr) == 7)
+}

@@ -47,13 +47,15 @@ func parseRegionList(RegionListByte []byte) ([]string, error) {
 
     if regionListSlice, ok := regionListMap["regions"].([]interface{}); ok {
         for _, item := range regionListSlice {
-            if itemMap, ok := item.(map[string]interface{}); ok {
-                tempRegion, ret := itemMap["region_id"].(string)
-                if !ret {
-                    return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "region_id"))
-                }
-                regionList = append(regionList, tempRegion)
+            itemMap, ok := item.(map[string]interface{})
+            if !ok {
+                continue
             }
+            tempRegion, ret := itemMap["region_id"].(string)
+            if !ret {
+                return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "region_id"))
+            }
+            regionList = append(regionList, tempRegion)
         }
         return regionList, nil
     }
@@ -97,27 +99,31 @@ func parseOperations(response *http.Response, operationList *meta.OperationList)
 func parseApiArr(apiArr []interface{}, operationList *meta.OperationList) {
     for index := 0; index < len(apiArr); index++ {
         // 接口版本切片
-        if apiMap, ok := apiArr[index].(map[string]interface{}); ok {
-            if operation, ok := apiMap["name"].(string); ok {
-                // 尚无版本信息，就赋值空切片
-                if versions := operationList.ApiList[operation]; versions == nil {
-                    operationList.ApiList[operation] = make([]string, 0)
-                }
-                // 如果没有版本号(旧的返回值), 则接口版本为空切片
-                isMult, ok := apiMap["is_multiple_version"].(bool)
-                if !ok {
-                    continue
-                }
-                // 有版本信息，说明服务为多版本服务
-                if !operationList.IsMultiple && isMult {
-                    operationList.IsMultiple = isMult
-                }
-                // 有版本信息就添加版本信息
-                if infoVersion, ok := apiMap["info_version"].(string); ok {
-                    addApiVersion(operationList, infoVersion, operation)
-                }
+        apiMap, ok := apiArr[index].(map[string]interface{})
+        if !ok {
+            continue
+        }
+
+        if operation, ok := apiMap["name"].(string); ok {
+            // 尚无版本信息，就赋值空切片
+            if versions := operationList.ApiList[operation]; versions == nil {
+                operationList.ApiList[operation] = make([]string, 0)
+            }
+            // 如果没有版本号(旧的返回值), 则接口版本为空切片
+            isMult, ok := apiMap["is_multiple_version"].(bool)
+            if !ok {
+                continue
+            }
+            // 有版本信息，说明服务为多版本服务
+            if !operationList.IsMultiple && isMult {
+                operationList.IsMultiple = isMult
+            }
+            // 有版本信息就添加版本信息
+            if infoVersion, ok := apiMap["info_version"].(string); ok {
+                addApiVersion(operationList, infoVersion, operation)
             }
         }
+
     }
 }
 
@@ -167,12 +173,15 @@ func parseServices(resultMap map[string]interface{}, services, globalServices []
 
     for index := 0; index < len(serviceArr); index++ {
         if serviceMap, ok := serviceArr[index].(map[string]interface{}); ok {
-            if serviceName, isExist := serviceMap["productshort"].(string); isExist {
-                services = append(services, serviceName)
-                // 全球服务添加到 globalServices 中
-                if isGlobal, ok1 := serviceMap["is_global"].(bool); ok1 && isGlobal {
-                    globalServices = append(globalServices, serviceName)
-                }
+            serviceName, isExist := serviceMap["productshort"].(string)
+            if !isExist {
+                continue
+            }
+
+            services = append(services, serviceName)
+            // 全球服务添加到 globalServices 中
+            if isGlobal, ok1 := serviceMap["is_global"].(bool); ok1 && isGlobal {
+                globalServices = append(globalServices, serviceName)
             }
         }
     }
@@ -465,7 +474,8 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
         paramTmp.ParamType = paramType
     }
 
-    if string(arrayType) == paramType && (string(arrayType) != inParamType) { // 解决array重复添加[N]
+    if paramType == string(arrayType) && inParamType != string(arrayType) {
+        // 解决array重复添加[N]
         paramTmp.ParamType = paramType
         setParamArray(paramMap, paramTmp)
     }
@@ -474,7 +484,8 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
         return
     }
 
-    if inParamType == string(arrayType) { // 最后一层才需要将array细化为array<string>、array<object>等
+    if inParamType == string(arrayType) {
+        // 最后一层才需要将array细化为array<string>、array<object>等
         setParamArrayType(paramTmp)
     }
 
@@ -657,24 +668,32 @@ func setItemType(paramMap map[string]interface{}, inParam *meta.InnerParam) {
     }
 }
 
+// 合并参数：把tmpValue的属性合并进value中
 func setArrayParamValue(tmpValue interface{}, value interface{}) (interface{}, error) {
-    if tmpValueArr, ok := tmpValue.([]interface{}); ok { /* allOf ref的参数为array，则allOf properties的必定为array */
-        if valueArr, isExist := value.([]interface{}); isExist {
-            if tmpValueMap, ok := tmpValueArr[0].(map[string]interface{}); ok {
-                for key := range tmpValueMap {
-                    if tmpV, isExist := valueArr[0].(map[string]interface{}); isExist {
-                        tmpV[key] = tmpValueMap[key]
-                    } else {
-                        util.CLIDebug("Parsing failed because there is no item in array.")
-                        return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
-                    }
-                }
-            }
-        } else {
+    if tmpValueArr, ok := tmpValue.([]interface{}); ok {
+        // 合并array类型参数的allOf标签下的参数，构造数据时是长度为1的数组,参见parseProperties()，故只处理层级0；若allOf ref的参数为array，则allOf properties的必定为array
+        valueArr, isExist := value.([]interface{})
+        if !isExist {
             util.CLIDebug("Not a array.")
             return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
         }
+        if len(tmpValueArr) == 0 {
+            return value, nil
+        }
+        tmpValueMap, ok := tmpValueArr[0].(map[string]interface{})
+        if !ok {
+            return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
+        }
+        for key := range tmpValueMap {
+            if tmpV, isExist := valueArr[0].(map[string]interface{}); isExist {
+                tmpV[key] = tmpValueMap[key]
+            } else {
+                util.CLIDebug("Parsing failed because there is no item in array.")
+                return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
+            }
+        }
     } else if tmpValueMap, ok := tmpValue.(map[string]interface{}); ok {
+        // 合并OneOf参数，同层级合并
         for key := range tmpValueMap {
             if tmpV, isExist := value.(map[string]interface{}); isExist {
                 tmpV[key] = tmpValueMap[key]
@@ -690,18 +709,13 @@ func setArrayParamValue(tmpValue interface{}, value interface{}) (interface{}, e
 func setItemBody(paramMap map[string]interface{}, key string, value interface{}) interface{} {
     // 这里使用value为string类型来判断是否最后倒数第二层
     paramType, ok := paramMap[typeStr].(string)
-    if key == tagItems && ok && paramType == string(arrayType) {
+    if ok && key == tagItems && paramType == string(arrayType) {
         if str, ok := value.(string); ok {
             tmpValue := make([]interface{}, 1)
             value = tmpValue
             tmpValue[0] = str
         } else if newMap, ok := value.(map[string]interface{}); ok {
-            keyFlag := true
-            for k := range newMap {
-                if k != util.NullString {
-                    keyFlag = false
-                }
-            }
+            keyFlag := mapAllKeyIsNullString(newMap)
             if keyFlag {
                 tmpValue := make([]interface{}, 1)
                 value = tmpValue
@@ -711,6 +725,15 @@ func setItemBody(paramMap map[string]interface{}, key string, value interface{})
         }
     }
     return value
+}
+
+func mapAllKeyIsNullString(newMap map[string]interface{}) bool {
+    for k := range newMap {
+        if k != util.NullString {
+            return false
+        }
+    }
+    return true
 }
 
 func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
@@ -725,28 +748,31 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
             }
             value = setItemBody(paramMap, key, value)
             isHasNextParam = true
-        } else if tmp, ok := paramMap[key].([]interface{}); ok && (key == tagAllOf || key == tagOneOf) {
-            inParam.SpecType = key
-            for index := 0; index < len(tmp); index++ {
-                tmpMap, isExist := tmp[index].(map[string]interface{})
-                if !isExist {
-                    continue
-                }
-                setParamType(paramMap, &inParam, false)
-                tmpValue, err := setBodyParams(tmpMap, isRequired, inParam, outParamArr)
-                if err != nil {
-                    return nil, err
-                }
-
-                isHasNextParam = true
-                if value == nil {
-                    value = tmpValue
-                    continue
-                }
-                value, err = setArrayParamValue(tmpValue, value)
-                if err != nil {
-                    return nil, err
-                }
+            continue
+        }
+        tmp, ok := paramMap[key].([]interface{})
+        if !ok || (key != tagAllOf && key != tagOneOf) {
+            continue
+        }
+        inParam.SpecType = key
+        for index := 0; index < len(tmp); index++ {
+            tmpMap, isExist := tmp[index].(map[string]interface{})
+            if !isExist {
+                continue
+            }
+            setParamType(paramMap, &inParam, false)
+            tmpValue, err := setBodyParams(tmpMap, isRequired, inParam, outParamArr)
+            if err != nil {
+                return nil, err
+            }
+            isHasNextParam = true
+            if value == nil {
+                value = tmpValue
+                continue
+            }
+            value, err = setArrayParamValue(tmpValue, value)
+            if err != nil {
+                return nil, err
             }
         }
     }
@@ -888,13 +914,14 @@ func getBodyParam(paramArr []interface{}, bodyMap map[string]interface{}) ([]met
 }
 
 func setApiDefinitionParam(paramArr []interface{}, apiDef *meta.ApiDefinition) (map[string]interface{}, error) {
+    // bodyMap是未来的request的body体模板
     bodyMap := make(map[string]interface{})
-
+    // 构造非body体参数
     otherParams, err := getOtherParam(paramArr)
     if err != nil {
         return nil, err
     }
-
+    // 构造body体参数，解析复杂的参数引用关系；并构建request的body体模板
     bodyParams, err := getBodyParam(paramArr, bodyMap)
     if err != nil {
         return nil, err
@@ -1101,7 +1128,7 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
 
     setApiDefinitionDescription(methodValue, apiDef)
 
-    // there can be no parameters
+    // 返回接口参数：接口没有参数时返回公共参数；接口有参数时返回公共参数和接口参数
     paramArr, ok := methodValue[tagParameters].([]interface{})
     if !ok {
         if commonParamArr != nil {
@@ -1137,15 +1164,14 @@ func mergeCommonParameters(commonParamArr, paramArr []interface{}) ([]interface{
         if !ok {
             // name不存在
             comRefName, ok := comParaMap[tagRef].(string)
-            if ok {
-                // 是ref引用的参数
-                duplicate, err = checkParamExists(tagRef, comRefName, paramArr)
-                if err != nil {
-                    return nil, err
-                }
-            } else {
+            if !ok {
                 util.CLIDebug("Ref is not exist.")
                 return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
+            }
+            // 是ref引用的参数
+            duplicate, err = checkParamExists(tagRef, comRefName, paramArr)
+            if err != nil {
+                return nil, err
             }
 
         } else {
@@ -1196,8 +1222,9 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
     }
 
     ResultMap = resultMap
+    // 解析参数中的相互引用
     replaceParamArrayReference(paramArr)
-
+    // 将参数层层解析并赋值给apiDef：所有参数组装完成赋值给apiDef.Params；body体参数组装body模板赋值给apiDef.Request.Body
     err = setApiDefinition(paramArr, &apiDef)
     if err != nil {
         return nil, err
@@ -1265,12 +1292,15 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
     if len(paramStruct.EnumValue) > 0 {
         enumList := make([]string, len(paramStruct.EnumValue))
         for key, value := range paramStruct.EnumValue {
-            if enumStr, ok := value.(string); ok {
-                enumList[key] = enumStr
-                if paramValue == enumStr {
-                    return true
-                }
+            enumStr, ok := value.(string)
+            if !ok {
+                continue
             }
+            enumList[key] = enumStr
+            if paramValue == enumStr {
+                return true
+            }
+
         }
         util.CLIDebug(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, config.Language, paramStruct.ParamName, "["+strings.Join(enumList, "; ")+"]"))
         return false

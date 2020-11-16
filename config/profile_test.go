@@ -84,8 +84,9 @@ func TestProfile_GetEncryptToken(t *testing.T) {
     paramMap[XAuthToken] = tokenValue
     paramMap[Mode] = string(meta.XAuthToken)
 
-    err := Set(paramMap)
+    isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
+    assert.False(t, isSetErr)
 
     p, err := GetProfile(profileName, ProfileField)
     assert.Nil(t, err)
@@ -107,8 +108,9 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
         Region:          "cn-north-1",
         SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
-    err := Set(paramMap)
+    isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
+    assert.False(t, isSetErr)
 
     p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
@@ -141,8 +143,9 @@ func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
         SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
 
-    err := Set(paramMap)
+    isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
+    assert.False(t, isSetErr)
 
     p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
@@ -165,8 +168,9 @@ func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
         SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
 
-    err := Set(paramMap)
+    isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
+    assert.False(t, isSetErr)
 
     p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
@@ -189,8 +193,9 @@ func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
         SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
 
-    err := Set(paramMap)
+    isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
+    assert.False(t, isSetErr)
 
     p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
@@ -216,8 +221,9 @@ func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
         SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
 
-    err := Set(paramMap)
+    isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
+    assert.False(t, isSetErr)
 
     p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
@@ -241,8 +247,9 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
         XAuthToken:      "XAuthToken",
         SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
     }
-    err := Set(paramMap)
+    isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
+    assert.False(t, isSetErr)
 
     p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
@@ -263,8 +270,9 @@ func TestProfile_SetEncryptToken(t *testing.T) {
         Mode:         string(meta.XAuthToken),
         XAuthToken:   "token",
     }
-    err := Set(paramMap)
+    isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
+    assert.False(t, isSetErr)
 
     p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
