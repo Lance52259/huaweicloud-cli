@@ -169,43 +169,57 @@ func doPrintStandardTable(cols *list.List, values *list.List) {
     value := values.Front()
     for value != nil {
         row, ok := value.Value.([]string)
+	// row表示各列表头下的行内容
         if !ok {
             continue
         }
-        var ins = 1
-        for _, v := range row {
-            count := strings.Count(v, NewlineSeparator) + 1
-            if ins < count {
-                ins = count
-            }
-        }
-        frameLines[1].Reset()
-        writeRune(&frameLines[1], '|')
-        for k := 0; k < ins; k++ {
-            i := 0
-            for e := cols.Front(); e != nil; {
-                valueSlice := strings.Split(row[i], NewlineSeparator)
-                if len(valueSlice) > k {
-                    writeString(&frameLines[1], alignCellOfTable(valueSlice[k], e.Value.(*Column).Align, e.Value.(*Column).Width))
-                    writeRune(&frameLines[1], '|')
-                } else {
-                    value := strings.Repeat(" ", e.Value.(*Column).Width)
-                    writeString(&frameLines[1], value)
-                    writeRune(&frameLines[1], '|')
-                }
-                e = e.Next()
-                i++
-            }
-            fmt.Println(frameLines[1].String())
-            frameLines[1].Reset()
-            writeRune(&frameLines[1], '|')
-        }
+        printTableBody(cols, row, frameLines)
         value = value.Next()
         if value != nil {
             fmt.Println(frameLines[0].String())
         }
     }
     fmt.Println(frameLines[0].String())
+}
+
+// 打印表格体内容：cols中包含当前的表头信息，row中包含当前的表格内容信息，frameLines是输出模板；其中frameLines[0]是行分割线，frameLines[1]是各行要打印的内容
+func printTableBody(cols *list.List, row []string, frameLines [2]strings.Builder) {
+    var ins = 1
+    for _, v := range row {
+        // 获取内容打印的最大行数，即总行数
+        count := strings.Count(v, NewlineSeparator) + 1
+        if ins < count {
+            ins = count
+        }
+    }
+    frameLines[1].Reset()
+    writeRune(&frameLines[1], '|')
+    for k := 0; k < ins; k++ {
+        // 遍历表格体内容的总行数，组装表格体中每行要打印的内容
+        i := 0
+        for e := cols.Front(); e != nil; {
+            // 组装当前行的每一列要打印的内容，各列间的内容用竖线隔开
+            valueSlice := strings.Split(row[i], NewlineSeparator)
+            if len(valueSlice) > k {
+                // k表示当前行，如果len(valueSlice) > k表示当前行有内容，则把当前内容按对应的表头的规范追加写入frameLines[1]中
+                writeString(&frameLines[1], alignCellOfTable(valueSlice[k], e.Value.(*Column).Align, e.Value.(*Column).Width))
+            } else {
+                // k表示当前行数，当前行没有内容时，就给frameLines[1]中追加写入与当前表头等宽的空格
+                value := strings.Repeat(" ", e.Value.(*Column).Width)
+                writeString(&frameLines[1], value)
+            }
+            writeRune(&frameLines[1], '|')
+            // e表示表头的各列，i表示表格体各列；e.Next()与i++实际上是一一对应的
+            e = e.Next()
+            i++
+        }
+        // 打印当前行的内容
+        fmt.Println(frameLines[1].String())
+        // 清空当前行的内容
+        frameLines[1].Reset()
+        // 给当前行先写入一个行开始符
+        writeRune(&frameLines[1], '|')
+    }
 }
 
 func doPrintTableExt(mode TableMode, cols *list.List, values *list.List) {
@@ -262,18 +276,20 @@ func getRowValue(colPath string, index int, value interface{}) (string, error) {
     if colPath == "@index" {
         row = strconv.Itoa(index)
     } else if !strings.Contains(colPath, "{{") {
-        if val, ok := value.(map[string]interface{}); ok {
-            if _, ok := val[colPath]; !ok {
-                return row, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_COLS_PARAM_ERROR, Language, colPath))
-            }
-            for i, v := range val {
-                if strings.EqualFold(i, colPath) {
-                    row = typeJudgment(v)
-                    return row, nil
-                }
+        val, ok := value.(map[string]interface{})
+        if !ok {
+            row = typeJudgment(value)
+            return row, nil
+        }
+        if _, ok := val[colPath]; !ok {
+            return row, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_COLS_PARAM_ERROR, Language, colPath))
+        }
+        for i, v := range val {
+            if strings.EqualFold(i, colPath) {
+                row = typeJudgment(v)
+                break
             }
         }
-        row = typeJudgment(value)
     } else {
         key := colPath[7 : len(colPath)-2]
         err := checkParamIsValid(key, value)
@@ -493,27 +509,27 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
                 return nil
             }
             values.PushBack(row)
-        } else {
-            if i > 0 {
-                Errorln(GetMessage(MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR, Language))
-                return nil
-            }
-            count := reflect.ValueOf(colValues).Len()
-            wideMap, err := getWideMapValue(count, colValues, cols)
+            continue
+        }
+        if i > 0 {
+            Errorln(GetMessage(MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR, Language))
+            return nil
+        }
+        count := reflect.ValueOf(colValues).Len()
+        wideMap, err := getWideMapValue(count, colValues, cols)
+        if err != nil {
+            Errorln(err)
+            return nil
+        }
+        resultMap := getColWides(wideMap, terminalWide)
+        for index := 0; index < count; index++ {
+            colValue := reflect.ValueOf(colValues).Index(index)
+            row, err := getRowLineValue(colValue.Interface(), index+1, columnNum, cols, resultMap)
             if err != nil {
                 Errorln(err)
                 return nil
             }
-            resultMap := getColWides(wideMap, terminalWide)
-            for index := 0; index < count; index++ {
-                colValue := reflect.ValueOf(colValues).Index(index)
-                row, err := getRowLineValue(colValue.Interface(), index+1, columnNum, cols, resultMap)
-                if err != nil {
-                    Errorln(err)
-                    return nil
-                }
-                values.PushBack(row)
-            }
+            values.PushBack(row)
         }
     }
     return
@@ -677,6 +693,7 @@ func duplicate(r rune, len int) string {
     }
     return sb.String()
 }
+
 // 表格化输出前准备工作：列字段和位置信息补全
 func TableOutput(body string, outputDef *OutputDefinition, format string) {
     if outputDef == nil || outputDef.TableFormat == nil {

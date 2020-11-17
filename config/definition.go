@@ -73,7 +73,6 @@ const (
     Help                          = "help"
     DryRun                        = "dryrun"
     RawFormat                     = "raw"
-    JsonFormat                    = "json"
     TableFormat                   = "table"
     LangCn                        = "cn"
     LangEn                        = "en"
@@ -132,6 +131,7 @@ var (
     SupportUrl               = "https://support.huaweicloud.com/devg-hcli/hcli_01.html"
     CurrentProfile           = Profile{}
     Language                 = LangCn
+    ApiDetailLanguage        = LangCn
     IsGlobalService          = false
     IsMutual                 = false // 是否是无交互模式
     ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,

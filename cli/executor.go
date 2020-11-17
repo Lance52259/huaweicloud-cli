@@ -160,35 +160,29 @@ func isContainParamIgnoreCase(key string, param []string) (contain bool, value s
 }
 
 // 判断传入的api名称是否存在，存在时返回标准api名称(包含版本信息） 否则返回原数据
-func apiContainParamIgnoreCase(key string, operations map[string][]string) (contain bool, value string) {
+func apiContainParamIgnoreCase(key string, operations map[string][]string) (bool, string) {
     split := strings.Split(key, refSeparator)
-    if len(split) > 2 {
+    if len(split) == 0 || len(split) > 2 {
         return false, key
     }
-    // 输入服务名 + 版本号 ：服务名 & 版本号匹配
-    if len(split) == 2 {
-        for apiName, apiVersions := range operations {
-            lowerOperation := strings.ToLower(apiName)
-            if strings.EqualFold(lowerOperation, split[0]) {
-                for _, version := range apiVersions {
-                    if strings.EqualFold(version, split[1]) {
-                        return true, apiName + refSeparator + version
-                    }
-                }
-                return false, key
-            }
-
+    for apiName, apiVersions := range operations {
+        if !strings.EqualFold(apiName, split[0]) {
+            continue
         }
-    } else {
-        // 输入服务名 ：服务名 & first版本号匹配↓ ? or 提示输入版本 ?
-        for apiName, apiVersions := range operations {
-            if strings.EqualFold(apiName, split[0]) {
-                if len(apiVersions) == 0 {
-                    return true, apiName
-                }
-                return true, apiName + refSeparator + apiVersions[0]
+        if len(split) == 1 {
+            // 输入服务名 ：服务名 & first版本号匹配↓
+            if len(apiVersions) == 0 {
+                return true, apiName
+            }
+            return true, apiName + refSeparator + apiVersions[0]
+        }
+        // 输入服务名 + 版本号 ：服务名 & 版本号匹配
+        for _, version := range apiVersions {
+            if strings.EqualFold(version, split[1]) {
+                return true, apiName + refSeparator + version
             }
         }
+        return false, key
     }
     return false, key
 }
@@ -431,13 +425,11 @@ func constructCommand(commandStr []string, isMultiple bool) (command Command, re
     if command.commandType == service {
         command.defFile = getDefFileName(command.service, command.operation)
         if command.definition, err = getProductTemplate(command.service, command.operation, region, command.isMultiple); err != nil {
-
-            if config.Language == config.LangCn {
+            if config.ApiDetailLanguage == config.LangCn {
                 return
             }
-
-            // operation does`nt support en, try get cn again
-            config.Language = config.LangCn
+            // 接口如果不支持英文，再换英文调用一次
+            config.ApiDetailLanguage = config.LangCn
             if command.definition, err = getProductTemplate(command.service, command.operation, region, command.isMultiple); err != nil {
                 return
             }
@@ -484,10 +476,10 @@ func checkRegion(command Command, region string, regionIndex int) error {
         }
         remoteRegionList, err := getApiRegionListFromRemote(command.service, config.RegionListUrl, split, command.isMultiple)
         if err == nil && len(regionList.RegionList) != 0 {
-            regionListPath := meta.GetServicePath(command.service) + meta.RegionList
+            regionListPath := meta.GetServicePath(command.service) + meta.RegionListDir
             if err = util.MakeDirIfNotExist(regionListPath); err == nil {
                 suffix := getTemplateSuffix(meta.RegionListFile, apiVersion)
-                fileName := meta.GetServicePath(command.service) + meta.RegionList + string(os.PathSeparator) + split[0] + suffix + meta.JsonSuffix
+                fileName := meta.GetServicePath(command.service) + meta.RegionListDir + string(os.PathSeparator) + split[0] + suffix + meta.JsonSuffix
                 newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
                 _ = newCache.Write()
             }
@@ -509,42 +501,46 @@ func checkRegion(command Command, region string, regionIndex int) error {
 }
 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
-func getRegionForYaml(commandStr []string, service, operation string, isAutoComplete bool) (region string, regionIndex int) {
-    regionIndex = config.IndexInitValue
+func getRegionForYaml(commandStr []string, service, operation string, isAutoComplete bool) (string, int) {
+    var region string
     if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && (isNormalGlobalService(service) || isSpecialGlobalService(service)) {
         region = meta.GlobalRegion
     }
     regionAndProfileValue, regionIndexTemp := getRegionAndProfileValue(commandStr)
     // regionAndProfileValue索引位与对应的值: 0.cli-region的值;1.region的值;2.cli-profile的值;3.profile的值
     if regionAndProfileValue[0] != util.NullString {
-        region = regionAndProfileValue[0]
-        regionIndex = regionIndexTemp
-        return
+        // 命令中有cli-region时,直接返回cli-region的值,并获得cli-region的标识值-2,方便校验region时的错误提示
+        return regionAndProfileValue[0], regionIndexTemp
     }
     if regionAndProfileValue[1] != util.NullString {
-        if !isAutoComplete {
-            if isSpecialServerApi, isCustomizeBodyApi := isSpecialServiceApi(service, operation); isSpecialServerApi {
-                systemParam, interfaceParam, _, err := isInCustomizeBody(config.Region, regionAndProfileValue[1], isCustomizeBodyApi)
-                if err != nil {
-                    util.Errorln(err)
-                    return
-                }
-                if systemParam {
-                    // 作为系统命令时，移除当前命令行中的region
-                    return regionAndProfileValue[1], regionIndexTemp
-                }
-                if interfaceParam {
-                    // 作为接口参数时，需要从profile里获取region信息
-                    region = getRegionValueFromCmdProfile(regionAndProfileValue[2], regionAndProfileValue[3])
-                    return
-                }
-            }
+        if isAutoComplete {
+            // 自动补全或--help时,无cli-region参数的情况下,直接返回当前接口中的region值
+            return regionAndProfileValue[1], config.IndexInitValue
         }
-        region = regionAndProfileValue[1]
-        return
+        isSpecialServerApi, isCustomizeBodyApi := isSpecialServiceApi(service, operation)
+        if !isSpecialServerApi {
+            // 非特殊接口不需要询问用户参数位置归属,直接返回region的值
+            return regionAndProfileValue[1], config.IndexInitValue
+        }
+        systemParam, _, both, err := isInCustomizeBody(config.Region, regionAndProfileValue[1], isCustomizeBodyApi)
+        if err != nil {
+            util.Errorln(err)
+            return util.NullString, config.IndexInitValue
+        }
+        if systemParam {
+            // 特殊接口,经用户确认将region作为系统参数,则返回当前region索引位,在获取yaml成功后移除当前命令行中的region,避免transformParam()时再次询问用户
+            return regionAndProfileValue[1], regionIndexTemp
+        }
+        if both {
+            // 特殊接口,经用户确认将region同时作为系统参数和接口参数,则返回当前region,索引位返回-1,表示不移除当前region
+            return regionAndProfileValue[1], config.IndexInitValue
+        }
     }
-    region = getRegionValueFromCmdProfile(regionAndProfileValue[2], regionAndProfileValue[3])
-    return
+    if region == util.NullString {
+        // 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,本方法前文中也未能给region赋值,则需要从profile里获取region信息
+        region = getRegionValueFromCmdProfile(regionAndProfileValue[2], regionAndProfileValue[3])
+    }
+    return region, config.IndexInitValue
 }
 
 // 从入参的profile和cli-profile参数中获取region信息
@@ -795,16 +791,9 @@ func checkRequiredParam(command *Command, inputParams []string) error {
             paramKey, _ := getParamDetail(inputParam)
             aliasParamKey := replaceDigits(paramKey)
             requireAlias := requireParam.Alias
-            if strings.Contains(requireAlias, util.ParamObject) {
-                if util.IsParameterMatchAlias(aliasParamKey, requireAlias) {
-                    isMissRequire = false
-                    break
-                }
-            } else {
-                if aliasParamKey == requireAlias {
-                    isMissRequire = false
-                    break
-                }
+            if paramMach, _ := checkIsParamObject(requireAlias, aliasParamKey); paramMach {
+                isMissRequire = false
+                break
             }
         }
 
@@ -826,16 +815,21 @@ func transformMap(mapInterface map[interface{}]interface{}) map[string]interface
         strKey := fmt.Sprintf("%v", key)
         if next, ok := value.(map[interface{}]interface{}); ok {
             value = transformMap(next)
-        } else if next, ok := value.([]interface{}); ok {
-            tmpValue := make([]interface{}, 1)
-            value = tmpValue
-            for index := 0; index < len(next); index++ {
-                if nextMap, ok := next[index].(map[interface{}]interface{}); ok {
-                    tmpValue[index] = transformMap(nextMap)
-                }
+            mapString[strKey] = value
+            continue
+        }
+        next, ok := value.([]interface{})
+        if !ok {
+            mapString[strKey] = value
+            continue
+        }
+        tmpValue := make([]interface{}, 1)
+        value = tmpValue
+        for index := 0; index < len(next); index++ {
+            if nextMap, ok := next[index].(map[interface{}]interface{}); ok {
+                tmpValue[index] = transformMap(nextMap)
             }
         }
-
         mapString[strKey] = value
     }
 
@@ -1002,65 +996,63 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 // param为注入参数
 // paramsLib 内存param集合
 // optionLib 内部option集合
-func transformParam(paramKey, paramValue string, isReservedParam, isInterfaceParam bool) (objParam string, paramPosition ParamPosition, asOptionParam bool, err error) {
-    // get alias template name
+func (ctx *Context) transformParam(paramKey, paramValue string, isReservedParam, isInterfaceParam bool) error {
+    var err error
+    asOptionParam := false
+    // 将参数中数组的索引转为模板中的[N]
     aliasParamKey := replaceDigits(paramKey)
-
-    // get param
+    // 将参数放到ctx的对应位置
     for index := 0; index < len(ParamsLib); index++ {
-
         innerParam := ParamsLib[index]
         requireAlias := innerParam.Alias
-
-        if paramMach, containsParamObject := checkIsParamObject(requireAlias, aliasParamKey); paramMach {
-            // 当前参数与无cli前缀的CLI系统参数重名，且无法确定为接口参数时，询问用户参数位置归属
-            if checkNeedAskUser(requireAlias, isReservedParam && !isInterfaceParam, containsParamObject) {
-                var systemParam bool
-                systemParam, _, asOptionParam, err = isInCustomizeBody(paramKey, paramValue, containsParamObject)
-                if err != nil {
-                    return
-                }
-                if systemParam {
-                    return util.ParamPrefix + paramKey + util.EqualSign + paramValue, option, false, nil
-                }
+        paramMach, containsParamObject := checkIsParamObject(requireAlias, aliasParamKey)
+        if !paramMach {
+            continue
+        }
+        predictResult := isReservedParam && !isInterfaceParam
+        // 当前参数与无cli前缀的CLI系统参数重名，且无法确定为接口参数时，需询问用户参数位置归属
+        if checkNeedAskUser(requireAlias, predictResult, containsParamObject) {
+            var systemParam bool
+            systemParam, _, asOptionParam, err = isInCustomizeBody(paramKey, paramValue, containsParamObject)
+            if err != nil {
+                return err
             }
-            if !checkNotBodyParam(paramValue, innerParam) {
-                err = fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
-                return
+            if systemParam {
+                return ctx.putParamToCtxByPosition(asOptionParam, option, paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue)
             }
-            if !containsParamObject {
-                tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
-                tmpParamKey, err = transArrayQueryParam(tmpParamKey, paramValue, &innerParam)
-                if err != nil {
-                    return
-                }
-                objParam = util.ParamPrefix + tmpParamKey + util.EqualSign + paramValue
-            } else {
-                objParam = util.ParamPrefix + paramKey + util.EqualSign + paramValue
+        }
+        if !checkNotBodyParam(paramValue, innerParam) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
+        }
+        if !containsParamObject {
+            tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
+            tmpParamKey, err = transArrayQueryParam(tmpParamKey, paramValue, &innerParam)
+            if err != nil {
+                return err
             }
-            return objParam, ParamPosition(innerParam.Position), asOptionParam, nil
+            return ctx.putParamToCtxByPosition(asOptionParam, ParamPosition(innerParam.Position), paramKey, util.ParamPrefix+tmpParamKey+util.EqualSign+paramValue)
+        } else {
+            return ctx.putParamToCtxByPosition(asOptionParam, ParamPosition(innerParam.Position), paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue)
         }
 
     }
     if isInterfaceParam {
         // 接口参数中不存在当前系统参数的同名参数，且入参中有cli-xx和xx时，忽略当前参数
-        return objParam, option, false, nil
+        return nil
     }
     if isReservedParam || paramKey == userProjectId {
-        objParam = util.ParamPrefix + paramKey + util.EqualSign + paramValue
-        return objParam, option, false, nil
+        return ctx.putParamToCtxByPosition(asOptionParam, option, paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue)
     }
-    err = fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
-    return
+    return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
 }
 
 // 交互，让用户判断当前参数是系统参数/接口参数/同时为系统参数&接口参数
 func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemParam, interfaceParam, both bool, err error) {
     var inputStr string
     if isCustomize {
-        util.Warnln(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP, config.Language, paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue))
+        util.Warnln(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP, config.Language, paramKey, util.ParamPrefix+paramKey))
     } else {
-        util.Warnln(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, config.Language, paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue))
+        util.Warnln(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, config.Language, paramKey, util.ParamPrefix+paramKey))
     }
     _, err = fmt.Scanln(&inputStr)
     if err == nil {
@@ -1226,27 +1218,29 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
     upItem = bodyMap
     for i := 0; i < len(keys); i++ {
         objName += keys[i] + util.Separator
-        // normal item
-        if !util.IsDigits(keys[i]) {
-            upItem = item
-            if val, ok := item.(map[string]interface{}); ok {
-                item = val[keys[i]]
-                if item == nil {
-                    // 如果是自定义名字的对象 先通过空字符串获取到对象
-                    newItem := val[util.NullString]
-                    item = util.DeepCopyObjItems(newItem)
-                    if item == nil {
-                        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GETOBJ_BY_META_FAILED_ERROR, config.Language, strings.TrimSuffix(objName, util.Separator)))
-                    }
-                    // 然后将对应的自定义名字设置上
-                    upItem.(map[string]interface{})[keys[i]] = item
-                }
-                continue
+        if util.IsDigits(keys[i]) {
+            if index, err = handleArrayWhenSetParam(&item, &upItem, keys, i); err != nil {
+                return err
             }
+            continue
         }
-        index, err = handleArrayWhenSetParam(&item, &upItem, keys, i)
-        if err != nil {
-            return err
+        upItem = item
+        val, ok := item.(map[string]interface{})
+        if !ok {
+            if index, err = handleArrayWhenSetParam(&item, &upItem, keys, i); err != nil {
+                return err
+            }
+            continue
+        }
+        if item = val[keys[i]]; item == nil {
+            // 如果是自定义名字的对象 先通过空字符串获取到对象
+            newItem := val[util.NullString]
+            item = util.DeepCopyObjItems(newItem)
+            if item == nil {
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GETOBJ_BY_META_FAILED_ERROR, config.Language, strings.TrimSuffix(objName, util.Separator)))
+            }
+            // 然后将对应的自定义名字设置上
+            upItem.(map[string]interface{})[keys[i]] = item
         }
     }
     return checkAndSetParamValue(upItem.(map[string]interface{}), index, getKeyFromKeys(keys), paramValue, innerParam)
@@ -1862,15 +1856,17 @@ func preProcessCommand(commandStr []string) []string {
     // 把非参数字段移动到参数前
     optionIdx := 0
     for index := 0; index < len(commandStr); index++ {
-        if isParam(commandStr[index]) {
-            optionIdx = index
-            for ii := optionIdx + 1; ii < len(commandStr); ii++ {
-                if !isParam(commandStr[ii]) {
-                    commandStr[ii], commandStr[optionIdx] = commandStr[optionIdx], commandStr[ii]
-                    break
-                }
+        if !isParam(commandStr[index]) {
+            continue
+        }
+        optionIdx = index
+        for ii := optionIdx + 1; ii < len(commandStr); ii++ {
+            if !isParam(commandStr[ii]) {
+                commandStr[ii], commandStr[optionIdx] = commandStr[optionIdx], commandStr[ii]
+                break
             }
         }
+
     }
     return commandStr
 }
@@ -1944,18 +1940,18 @@ func SetCliIsMutual(commandStr []string) {
 func checkTimeoutParams(commandStr []string) error {
     var paramsMap = make(map[string]string)
     for _, v := range commandStr {
-        paramKey, paramvalue := getParamDetail(v)
+        paramKey, paramValue := getParamDetail(v)
         if paramKey == config.ReadTimeout || paramKey == config.ConnectTimeout || paramKey == config.ConnectTimeoutWithCli || paramKey == config.ReadTimeoutWithCli || paramKey == config.ProfileField || paramKey == config.ProfileFieldWithCli {
-            paramsMap[paramKey] = paramvalue
+            paramsMap[paramKey] = paramValue
         }
     }
 
-    // 设置readTimeoout的值
+    // 设置readTimeout的值
     isReadTimeoutFromCommand, err := setTimeoutByCondition(paramsMap, config.ReadTimeout, config.ReadTimeoutWithCli, config.MaxReadTimeout)
     if err != nil {
         return err
     }
-    // 设置connectTimeoout的值
+    // 设置connectTimeout的值
     isConnectTimeoutFromCommand, err := setTimeoutByCondition(paramsMap, config.ConnectTimeout, config.ConnectTimeoutWithCli, config.MaxConnectTimeout)
     if err != nil {
         return err

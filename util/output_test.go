@@ -3,6 +3,7 @@ package util
 
 import (
     "container/list"
+    "fmt"
     "github.com/stretchr/testify/assert"
     "strings"
     "testing"
@@ -249,4 +250,50 @@ func TestSubstrByByte(t *testing.T) {
     str = "aasfdasdfafdsafsdfewstwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsdddddffffffffffffffff"
     assert.Equal(t, result, str)
 
+}
+
+func TestPrintTableBody(t *testing.T) {
+    columns := []Column{
+        {
+            Name:    "NO.",
+            ColPath: "@index",
+            Align:   AlignCentre,
+            Width:   3,
+            Max:     0,
+        },
+        {
+            Name:    "domainId",
+            ColPath: "{{this.domainId}}",
+            Align:   AlignCentre,
+            Width:   9,
+            Max:     0,
+        }, {
+            Name:    "readTimeout",
+            ColPath: "{{this.readTimeout}}",
+            Align:   AlignCentre,
+            Width:   9,
+            Max:     0,
+        }}
+    tablePrintInfo := TablePrintInfo{
+        TablePath: "profiles",
+        Columns:   columns,
+    }
+    output := &OutputDefinition{
+        PrettyJson:  NullString,
+        TableFormat: &tablePrintInfo,
+    }
+    cols := list.New()
+    outputColumnDef := output.TableFormat.Columns
+
+    for index := 0; index < len(outputColumnDef); index++ {
+        column := outputColumnDef[index]
+        cols.PushBack(&column)
+    }
+    row := []string{"1", "38735671c\n2*******5\n1*******e\n81228", "10"}
+    frameLines := [2]strings.Builder{}
+    writeString(&frameLines[0], "+---+---------+---------+")
+    fmt.Println(frameLines[0].String())
+    printTableBody(cols, row, frameLines)
+    fmt.Println(frameLines[0].String())
+    assert.True(t, true)
 }

@@ -166,11 +166,8 @@ func AssociationService(commandStr []string, service, input string) {
                 continue
             }
             for _, version := range apiVersions {
-                if version == util.NullString {
-                    serviceParamSlice = append(serviceParamSlice, apiName)
-                    continue
-                }
-                serviceParamSlice = append(serviceParamSlice, apiName+refSeparator+version)
+                targetApiNameAndVersion := spliceApiNameAndVersion(apiName, version)
+                serviceParamSlice = append(serviceParamSlice, targetApiNameAndVersion)
             }
         }
     }
@@ -438,12 +435,11 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
         url += "&info_version=" + operation[1]
     }
     util.CLIDebug(fmt.Sprintf("ApiUrl=%v", url))
-    request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte("")))
+    request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, err
     }
-
-    request.Header.Add("X-language", setFormatLang(config.Language))
+    request.Header.Add("X-language", setFormatLang(config.ApiDetailLanguage))
     response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.ApiUrl {

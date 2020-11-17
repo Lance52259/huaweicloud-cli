@@ -271,23 +271,25 @@ func LoadCurrentProfile() (Profile, error) {
 // 校验configure级命令的参数
 func CheckConfigureParam(paramMap map[string]string, operation string) error {
     var flag bool
-    if paramList, ok := ConfigureParams[operation]; ok {
-        for k := range paramMap {
-            for _, param := range paramList {
-                // 若参数等于系统参数或带cli-前缀的系统参数
-                if k == param || k == ReservedParamLib[param] {
-                    flag = true
-                    break
-                }
-            }
-            if !flag {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, Language, k))
-            }
-            flag = false
-        }
-        return nil
+    paramList, ok := ConfigureParams[operation]
+    if !ok {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_UNKNOW_COMMAND_ERROR, Language, operation))
     }
-    return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_UNKNOW_COMMAND_ERROR, Language, operation))
+
+    for k := range paramMap {
+        for _, param := range paramList {
+            // 若参数等于系统参数或带cli-前缀的系统参数
+            if k == param || k == ReservedParamLib[param] {
+                flag = true
+                break
+            }
+        }
+        if !flag {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, Language, k))
+        }
+        flag = false
+    }
+    return nil
 }
 
 // 将初始化信息缓存至本地并给出操作提示
@@ -365,48 +367,52 @@ func GetConfiguration() (Configuration, error) {
         configuration.Crypter = configuration.CryptKey
         configuration.CryptKey = util.NullString
         // 将projectId转换为明文存储
-        if len(configuration.Profiles) > 0 {
-            var profilesNew []Profile
-            for _, profile := range configuration.Profiles {
-                profile.config = &configuration
-                projectId, err := profile.GetProjectId()
-                if err != nil {
-                    return configuration, err
-                }
-                profile.ProjectId = projectId
-                profilesNew = append(profilesNew, profile)
-            }
-            configuration.Profiles = profilesNew
+        err = decryptProfileProjectId(&configuration)
+        if err != nil {
+            return configuration, err
         }
         if err = saveConfiguration(configuration); err != nil {
+            util.RemovePath(meta.GetRootPath()+cipherFile, meta.GetRootPath()+cipherRoot)
             util.RenamePath(configPathBak, configPath)
-            util.CLIDebug("Failed to save config while get configuration.")
             return configuration, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_ERROR, Language))
         }
     } else {
         cipherKey, err := getCipherKey()
         if err != nil {
-            util.CLIDebug("Failed to get files while get configuration.")
             return configuration, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
         }
 
         rootCryptKey := util.CreateCryptKey(cipherKey.roots, configuration.Nonce)
         cryptKey, err := getDecryptCryptKey(configuration.Crypter, rootCryptKey, configuration.Nonce)
         if err != nil {
-            util.CLIDebug("Failed to get correct message while get configuration.")
             return configuration, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, Language))
         }
         // 给configuration的CryptKey字段赋值明文
         configuration.Crypter = cryptKey
         if saveFlag {
             if err = saveConfiguration(configuration); err != nil {
-                fmt.Println(err.Error())
-                util.CLIDebug("Failed to save config file while save Flag.")
                 return configuration, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_ERROR, Language))
             }
         }
     }
     return configuration, nil
+}
+
+func decryptProfileProjectId(conf *Configuration) error {
+    if len(conf.Profiles) > 0 {
+        var profilesNew []Profile
+        for _, profile := range conf.Profiles {
+            profile.config = conf
+            projectId, err := profile.GetProjectId()
+            if err != nil {
+                return err
+            }
+            profile.ProjectId = projectId
+            profilesNew = append(profilesNew, profile)
+        }
+        conf.Profiles = profilesNew
+    }
+    return nil
 }
 
 func getInitParam(paramMap map[string]string, key string) error {
@@ -471,11 +477,11 @@ func InteractiveInitConfig(params map[string]string) {
             }
             reader := bufio.NewReader(os.Stdin)
             input, _, err := reader.ReadLine()
-            flag := string(input)
             if err != nil {
                 util.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
                 return
             }
+            flag := string(input)
             if strings.EqualFold(flag, No) {
                 util.Warnln(util.GetMessage(util.MSG_CANCELED_INITIALIZE, Language))
                 return
@@ -722,53 +728,59 @@ func ModifyConfiguration(paramMap map[string]string) error {
 
 // 增加或修改配置信息
 func SetConfigure(paramMap map[string]string) {
-    err := Set(paramMap)
+    isSetErr, err := Set(paramMap)
     if err != nil {
         util.Errorln(err)
-        ConfigureOperationHelp(SetOperation)
+        if isSetErr {
+            ConfigureOperationHelp(SetOperation)
+        }
     }
 }
 
 // set分为新建profile和修改profile
-func Set(paramMap map[string]string) error {
+func Set(paramMap map[string]string) (bool, error) {
     standardParamMap := make(map[string]string, len(paramMap))
     if err := checkSetParam(paramMap, standardParamMap); err != nil {
         // 因为入参的混乱,即有可能包含cli-xx和xx的任何数据,在此时对入参进行清理和归整
-        return err
+        return true, err
     }
 
     // 检查是否为cloud shell 环境
     if CheckCloudShell() && standardParamMap[ProfileField] == DefaultProfile {
         if !IsMutual {
-            util.Warnln(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL, Language))
-            reader := bufio.NewReader(os.Stdin)
-            input, _, err := reader.ReadLine()
-            flag := string(input)
-            if err != nil {
-                util.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
-                return nil
-            }
-            if strings.EqualFold(flag, No) {
-                util.Warnln(util.GetMessage(util.MSG_CANCELED_SET, Language))
-            } else if strings.EqualFold(flag, Yes) {
-                if err := ModifyConfiguration(standardParamMap); err != nil {
-                    return err
-                }
-                util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
-            } else {
-                util.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
-            }
-            return nil
+            return processUserConfirmation(standardParamMap)
+
         } else {
             IsMutual = false
         }
     }
 
     if err := ModifyConfiguration(standardParamMap); err != nil {
-        return err
+        return true, err
     }
     util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
-    return nil
+    return false, nil
+}
+
+func processUserConfirmation(standardParamMap map[string]string) (bool, error) {
+    util.Warnln(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL, Language))
+    reader := bufio.NewReader(os.Stdin)
+    input, _, err := reader.ReadLine()
+    if err != nil {
+        return false, fmt.Errorf(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
+    }
+    flag := string(input)
+    if strings.EqualFold(flag, No) {
+        util.Warnln(util.GetMessage(util.MSG_CANCELED_SET, Language))
+    } else if strings.EqualFold(flag, Yes) {
+        if err := ModifyConfiguration(standardParamMap); err != nil {
+            return true, err
+        }
+        util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
+    } else {
+        return false, fmt.Errorf(util.GetMessage(util.MSG_INVALID_PARAMETER, Language))
+    }
+    return false, nil
 }
 
 // 规范入参名称,同时完成相关校验
@@ -1189,13 +1201,14 @@ func SetLanguage() {
     }
     if len(c.Language) > 0 {
         Language = c.Language
+        ApiDetailLanguage = Language
         meta.Language = Language
         util.Language = Language
     }
 }
 
 // 从map中获取目标预留的OutPut相关CLI系统参数的值，有cli-xx时取cli-xx的值，没有cli-xx时取原预留系统参数的值，两者都有时提示用户cli-xx优先识别
-func getOutPutParamsFromMap(paramMap map[string]string) (targetValue [3] string) {
+func getOutPutParamsFromMap(paramMap map[string]string) (targetValue [3]string) {
     if len(paramMap) == 0 {
         return targetValue
     }

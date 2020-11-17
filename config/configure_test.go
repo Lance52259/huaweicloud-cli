@@ -138,8 +138,9 @@ func TestSet(t *testing.T) {
     configuration := getConfigurationWithProfile(profileName, p)
 
     // 创建一个含有default profile的configuration
-    err := Set(paramMap)
+    isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
+    assert.False(t, isSetErr)
     config, err := GetConfiguration()
     assert.Nil(t, err)
     configuration.CryptKey = config.CryptKey
@@ -163,9 +164,9 @@ func TestSet(t *testing.T) {
             testProfile,
         },
     }
-
-    err = Set(paramMap)
+    isSetErr, err = Set(paramMap)
     assert.Nil(t, err)
+    assert.False(t, isSetErr)
     config, err = GetConfiguration()
     assert.Nil(t, err)
     configuration.CryptKey = config.CryptKey
@@ -192,8 +193,9 @@ func TestDelete(t *testing.T) {
     defaultProfile.Region = "cn-north-1"
 
     // 创建只有一个default profile的configuration，然后删除default profile,再判断configuration是否删除
-    err := Set(paramMap)
-    assert.Equal(t, err, nil)
+    isSetErr, err := Set(paramMap)
+    assert.Nil(t, err)
+    assert.False(t, isSetErr)
     deleteMap := make(map[string]string)
     deleteMap[ProfileField] = profileName
     Delete(deleteMap)
@@ -202,11 +204,13 @@ func TestDelete(t *testing.T) {
     assert.Equal(t, config, Configuration{})
 
     // 创建一个包含default profile的configuration, 然后新增一个test profile, 删除default profile，判断configuration是否存在test profile,并且CurrentProfile修改为test
-    err = Set(paramMap)
-    assert.Equal(t, err, nil)
+    isSetErr, err = Set(paramMap)
+    assert.Nil(t, err)
+    assert.False(t, isSetErr)
     testProfile, paramMap := getProfileAndParamMap("test", accessKey, secretKey)
-    err = Set(paramMap)
-    assert.Equal(t, err, nil)
+    isSetErr, err = Set(paramMap)
+    assert.Nil(t, err)
+    assert.False(t, isSetErr)
     Delete(deleteMap)
     config, err = GetConfiguration()
     assert.Equal(t, err, nil)
@@ -735,4 +739,29 @@ func TestChangeNonce(t *testing.T) {
     skTemp, err := resultProfile.GetEncryptSecretAccessKey()
     assert.Nil(t, err)
     assert.Equal(t, "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", skTemp)
+}
+
+func TestDecryptProfileProjectId(t *testing.T) {
+    configuration, err := CreateConfiguration()
+    assert.Nil(t, err)
+    err = decryptProfileProjectId(&configuration)
+    assert.Nil(t, err)
+    profile1 := Profile{ProfileName: "test1", config: &configuration}
+    cryptData, _ := util.AesEncrypt([]byte("projectIdxxxxxxxxxxxxxxxxxxxx001"), util.GCM, profile1.config.Crypter, profile1.config.Nonce)
+    profile1.ProjectId = util.Base64Encode(cryptData)
+    configuration.Profiles = append(configuration.Profiles, profile1)
+    err = decryptProfileProjectId(&configuration)
+    assert.Nil(t, err)
+    assert.Equal(t, "projectIdxxxxxxxxxxxxxxxxxxxx001", configuration.Profiles[0].ProjectId)
+}
+
+func TestProcessUserConfirmation(t *testing.T) {
+    standardParamMap := map[string]string{
+        ProfileField: "test1",
+        AccessKey:    "TESTACCESSKEYIDXXX01",
+        SecretKey:    "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
+    }
+    isSetErr, err := processUserConfirmation(standardParamMap)
+    assert.NotNil(t, err)
+    assert.False(t, isSetErr)
 }
