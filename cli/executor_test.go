@@ -509,8 +509,6 @@ func TestDoLogCmd(t *testing.T) {
     _ = os.Remove(logConfigPath)
     cmd := []string{"hcloud", "log", "set", "--level=info", "--max-file-size=5", "--max-file-num=3", "--retention-period=30"}
     doLogCmd(cmd)
-    _, err := os.Stat(logConfigPath)
-    assert.Nil(t, err)
     cliLogger, err := config.GetLogConfig()
     assert.Nil(t, err)
     assert.Equal(t, logrus.InfoLevel, cliLogger.LogLevel)

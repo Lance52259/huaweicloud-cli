@@ -100,8 +100,10 @@ func TestRemoveUnnecessaryFile(t *testing.T) {
     defaultLogger.removeUnnecessaryFile()
     logFile, err = ioutil.ReadDir(logPath)
     assert.Nil(t, err)
-    assert.Equal(t, 2, len(logFile))
-    RemovePath(logPath)
+    if err == nil {
+        assert.Equal(t, 2, len(logFile))
+        RemovePath(logPath)
+    }
 }
 
 func TestSetCLIWorkMode(t *testing.T) {
