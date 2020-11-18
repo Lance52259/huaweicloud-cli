@@ -238,6 +238,21 @@ const (
     MSG_CONFIGURE_PARAM_ERROR                                = "CONFIGURE_PARAM_ERROR"
     MSG_PARAM_OUT_OF_RANGE_ERROR                             = "PARAM_OUT_OF_RANGE_ERROR"
     MSG_CONNECT_TIMEOUT_ERROR                                = "CONNECT_TIMEOUT_ERROR"
+    MSG_INPUT_VALID_LOG_LEVEL_ERROR                          = "INPUT_VALID_LOG_LEVEL_ERROR"
+    MSG_LOG_CONFIGURATION_NOTEXIST_ERROR                     = "LOG_CONFIGURATION_NOTEXIST_ERROR"
+    MSG_LOG_HELP_TIP                                         = "LOG_HELP_TIP"
+    MSG_LOG_SET_USAGE_TIP                                    = "LOG_SET_USAGE_TIP"
+    MSG_LOG_LEVEL_USAGE_TIP                                  = "LOG_LEVEL_USAGE_TIP"
+    MSG_LOG_MAX_FILE_SIZE_USAGE_TIP                          = "LOG_MAX_FILE_SIZE_USAGE_TIP"
+    MSG_LOG_MAX_FILE_NUM_USAGE_TIP                           = "LOG_MAX_FILE_NUM_USAGE_TIP"
+    MSG_LOG_RETENTION_PERIOD_USAGE_TIP                       = "LOG_ETENTION_PERIOD_USAGE_TIP"
+    MSG_LOG_SHOW_USAGE_TIP                                   = "LOG_SHOW_USAGE_TIP"
+    MSG_PARAM_SHOUD_BE_INT_ERROR                             = "PARAM_SHOUD_BE_INT_ERROR"
+    MSG_WRITE_LOG_TO_FILE_ERROR                              = "WRITE_LOG_TO_FILE_ERROR"
+    MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR              = "MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR"
+    MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR          = "MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR"
+    MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR                = "MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR"
+    MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR                  = "MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR"
 )
 
 func init() {
@@ -247,8 +262,42 @@ func init() {
     configInit()
     metaInit()
     usageInit()
+    logInit()
     apiexplorerInit()
     otherInit()
+}
+
+func logInit() {
+    dict[MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR+LANG_CN_SUFFIX] = "读取日志配置文件失败,请检查文件权限,文件目录:%s"
+    dict[MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR+LANG_EN_SUFFIX] = "Failed to read log configuration file, please check file permissions, File directory: %s."
+    dict[MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR+LANG_CN_SUFFIX] = "读取日志配置文件失败,请检查文件所在文件夹权限,文件目录:%s"
+    dict[MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR+LANG_EN_SUFFIX] = "Failed to read log configuration file, please check file permissions, File directory: %s."
+    dict[MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR+LANG_CN_SUFFIX] = "读取日志配置文件失败,文件大小不能超过600KB,文件目录:%s"
+    dict[MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR+LANG_EN_SUFFIX] = "Failed to read log configuration file, file size cannot exceed 600KB, File directory: %s."
+    dict[MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR+LANG_CN_SUFFIX] = "读取日志配置文件失败,请检查文件格式,文件目录:%s"
+    dict[MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR+LANG_EN_SUFFIX] = "Failed to read log configuration file, please check the file format, File directory: %s."
+    dict[MSG_WRITE_LOG_TO_FILE_ERROR+LANG_CN_SUFFIX] = "写日志文件失败, %s"
+    dict[MSG_WRITE_LOG_TO_FILE_ERROR+LANG_EN_SUFFIX] = "Failed to write the log file, %s"
+    dict[MSG_PARAM_SHOUD_BE_INT_ERROR+LANG_CN_SUFFIX] = "参数%s的值不合法，请输入大于0的整数"
+    dict[MSG_PARAM_SHOUD_BE_INT_ERROR+LANG_EN_SUFFIX] = "The value of %s is invalid. Enter an integer greater than 0"
+    dict[MSG_LOG_LEVEL_USAGE_TIP+LANG_CN_SUFFIX] = "指定日志记录级别[info|warning|error]"
+    dict[MSG_LOG_LEVEL_USAGE_TIP+LANG_EN_SUFFIX] = "Specifies the log level[info|warning|error]"
+    dict[MSG_LOG_MAX_FILE_SIZE_USAGE_TIP+LANG_CN_SUFFIX] = "指定单个日志文件大小(M)（0表示日志不切分）"
+    dict[MSG_LOG_MAX_FILE_SIZE_USAGE_TIP+LANG_EN_SUFFIX] = "Specifies the size of a single log file(M) (0 indicates that logs are not split)"
+    dict[MSG_LOG_MAX_FILE_NUM_USAGE_TIP+LANG_CN_SUFFIX] = "指定日志文件保留个数（0表示保留所有日志文件）"
+    dict[MSG_LOG_MAX_FILE_NUM_USAGE_TIP+LANG_EN_SUFFIX] = "Specifies the number of reserved log files (0 indicates that all log files are retained)"
+    dict[MSG_LOG_RETENTION_PERIOD_USAGE_TIP+LANG_CN_SUFFIX] = "指定日志文件保留时间(天)（0表示永久保留）"
+    dict[MSG_LOG_RETENTION_PERIOD_USAGE_TIP+LANG_EN_SUFFIX] = "Specifies the log file retention period (days) (0 indicates that the log file is retained permanently)"
+    dict[MSG_LOG_SHOW_USAGE_TIP+LANG_CN_SUFFIX] = "列出所有日志相关参数"
+    dict[MSG_LOG_SHOW_USAGE_TIP+LANG_EN_SUFFIX] = "Lists all log parameters"
+    dict[MSG_LOG_SET_USAGE_TIP+LANG_CN_SUFFIX] = "配置日志相关参数"
+    dict[MSG_LOG_SET_USAGE_TIP+LANG_EN_SUFFIX] = "Setting Log Parameters"
+    dict[MSG_LOG_HELP_TIP+LANG_CN_SUFFIX] = "配置或查看日志相关参数"
+    dict[MSG_LOG_HELP_TIP+LANG_EN_SUFFIX] = "Setting or viewing log parameters"
+    dict[MSG_LOG_CONFIGURATION_NOTEXIST_ERROR+LANG_CN_SUFFIX] = "未配置日志相关参数,默认日志级别为error,日志保留时间为90天,可使用`log set`命令进行配置"
+    dict[MSG_LOG_CONFIGURATION_NOTEXIST_ERROR+LANG_EN_SUFFIX] = "Log parameters are not configured. The default log level is info, retention period is 90 days. You can run the `log set` command to configure the log level."
+    dict[MSG_INPUT_VALID_LOG_LEVEL_ERROR+LANG_CN_SUFFIX] = "参数%s的值不合法,当前支持的日志级别如下: %s"
+    dict[MSG_INPUT_VALID_LOG_LEVEL_ERROR+LANG_EN_SUFFIX] = "The value of the %s parameter is invalid. The following log levels are supported: %s"
 }
 
 func paramInit() {

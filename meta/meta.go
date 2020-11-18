@@ -30,6 +30,16 @@ func GetMetadataPath() string {
     return MetadataPath
 }
 
+func setLogPath(logPath string) {
+    _ = util.MakeDirIfNotExist(logPath)
+    LogPath = logPath
+}
+
+// 获取根路径
+func GetLogPath() string {
+    return LogPath
+}
+
 func setTemplateMetaPath(templatePath string) {
     _ = util.MakeDirIfNotExist(templatePath)
     TemplatePath = templatePath
@@ -57,11 +67,13 @@ func SetDefaultPath() {
         setMetadataPath(GetRootPath() + MetadataName + "\\")
         setTemplateMetaPath(GetMetadataPath() + TemplateMeta + "\\")
         setCustomMetaPath(GetMetadataPath() + CustomMeta + "\\")
+        setLogPath(GetRootPath() + logPathName + "\\")
     } else {
         setRootPath(util.GetHomePath() + "/.hcloud/")
         setMetadataPath(GetRootPath() + MetadataName + "/")
         setTemplateMetaPath(GetMetadataPath() + TemplateMeta + "/")
         setCustomMetaPath(GetMetadataPath() + CustomMeta + "/")
+        setLogPath(GetRootPath() + logPathName + "/")
     }
 }
 

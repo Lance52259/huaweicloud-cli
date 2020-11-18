@@ -1,6 +1,8 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package util
 
+import "github.com/sirupsen/logrus"
+
 // 表格一列显示数据的属性
 type Column struct {
     Name    string    `yaml:"column"`
@@ -56,16 +58,29 @@ const (
 )
 
 const (
-    obsAuthPrefix       = "OBS"
-    headerDate          = "Date"
-    headerDateLower     = "date"
-    headerDateObs       = "x-obs-date"
-    headerContentType   = "content-type"
-    HeaderHost          = "Host"
-    headerContentMd5    = "content-md5"
-    HeaderAuth          = "Authorization"
-    headerPrefixObs     = "x-obs-"
-    headerPrefixMetaObs = "x-obs-meta-"
-    HeaderStsTokenObs   = "x-obs-security-token"
-    obsHostPrefix       = "obs"
+    obsAuthPrefix             = "OBS"
+    headerDate                = "Date"
+    headerDateLower           = "date"
+    headerDateObs             = "x-obs-date"
+    headerContentType         = "content-type"
+    HeaderHost                = "Host"
+    headerContentMd5          = "content-md5"
+    HeaderAuth                = "Authorization"
+    headerPrefixObs           = "x-obs-"
+    headerPrefixMetaObs       = "x-obs-meta-"
+    HeaderStsTokenObs         = "x-obs-security-token"
+    obsHostPrefix             = "obs"
+    InfoLevel                 = "info"
+    WarningLevel              = "warning"
+    ErrorLevel                = "error"
+    CliLogFileName            = "hcloud.log"
+    CliLogConfigName          = "logConfig.json"
+    saveAllFiles              = 0
+    notSplitFile        int64 = 0
 )
+
+var levelMap = map[int]logrus.Level{
+    4: logrus.InfoLevel,
+    3: logrus.WarnLevel,
+    2: logrus.ErrorLevel,
+}

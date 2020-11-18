@@ -489,7 +489,7 @@ func checkRegion(command Command, region string, regionIndex int) error {
     if !isRegionTrue {
         var regionStr string
         for _, tempRegion := range regionList.RegionList {
-            regionStr = regionStr + "\n" + tempRegion
+            regionStr = regionStr + util.NewlineSeparator + tempRegion
         }
         if regionIndex == config.CliRegionMark {
             // 如果有cli-region标识，提示cli-region参数不正确
@@ -674,6 +674,34 @@ func checkMultiCmdInput(multiLevelCmd, checkParamSlice []string) bool {
     }
 
     return true
+}
+
+func doLogCmd(multiLevelCmd []string) {
+    if !checkMultiCmdInput(multiLevelCmd, config.LogCmd) {
+        config.LogOperationHelp()
+        return
+    }
+
+    operation := strings.ToLower(multiLevelCmd[2])
+    if util.IsHelp(multiLevelCmd) {
+        config.LogDetailOperationHelp(operation)
+        return
+    }
+
+    if strings.EqualFold(operation, config.ShowOperation) {
+        if len(multiLevelCmd) > 3 {
+            util.Errorln(fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, multiLevelCmd[3])))
+            return
+        }
+        config.ShowLogConfig()
+        return
+    }
+    paramMap := parseInputParamToMap(multiLevelCmd, true)
+
+    err := config.SetLogConfig(paramMap)
+    if err != nil {
+        util.Errorln(err)
+    }
 }
 
 func doConfigureCmd(multiLevelCmd []string) {
@@ -1487,6 +1515,7 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
     }
 
     request, err := http.NewRequest(strings.ToUpper(preRequest.Method), url, body)
+    util.CliLogInfo(url)
     if err != nil {
         return nil, err
     }
@@ -1584,7 +1613,7 @@ func iamPrintToken(result string, response *http.Response, cliContext *Context) 
 func processResponse(response *http.Response, cliContext *Context) {
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        util.Errorln(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
+        util.CliLogErrorAndErrorLn(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
         return
     }
 
@@ -1603,7 +1632,7 @@ func processResponse(response *http.Response, cliContext *Context) {
     if strings.Contains(contentType, xmlContentType) {
         bodyStr, err = util.ConvertXMLtoJson(bodyStr)
         if err != nil {
-            fmt.Println(err)
+            util.CliLogErrorAndPrintLn(err)
             return
         }
     }
@@ -1611,16 +1640,24 @@ func processResponse(response *http.Response, cliContext *Context) {
     util.CLIDebug(fmt.Sprintf("Api response status code:%v", response.StatusCode))
     if isSuccess(response.StatusCode) {
         doOutput(bodyStr, response, cliContext)
-    } else if isServerError(response.StatusCode) {
-        fmt.Println(response.Status)
+        return
+    }
+    if isServerError(response.StatusCode) || strings.Contains(contentType, htmlContentType) {
+        util.CliLogErrorAndPrintLn(response.Status)
+        return
+    }
+    if bodyStr == util.NullString {
+        return
+    }
+    if contentType == util.NullString {
+        util.CliLogErrorAndPrintLn(bodyStr)
     } else {
-        if strings.Contains(contentType, htmlContentType) {
-            fmt.Println(response.Status)
-        } else if contentType == util.NullString {
-            fmt.Println(bodyStr)
-        } else {
-            util.PrintPrettyJson(bodyStr)
+        result, err := util.GetPrettyJson(bodyStr)
+        if err != nil {
+            util.CliLogErrorAndErrorLn(err)
+            return
         }
+        util.CliLogErrorAndPrintLn(result)
     }
 }
 
@@ -1784,6 +1821,7 @@ func setProfileFromConfig(cliContext *Context) error {
     }
     profile, err = exchangeCurrentToken(profile, cliContext)
     if err != nil {
+        util.CliLogWarning(fmt.Sprintf("cli.Exchange Current Token failed:%v", err))
         util.CLIDebug(fmt.Sprintf("cli.Exchange Current Token failed:%v", err))
     }
 
@@ -1836,7 +1874,7 @@ func processServiceCommand(serviceCmd []string) {
 
     cliContext, err := NewCLIContext(&command, inputParams, regionValue)
     if err != nil {
-        util.Errorln(err)
+        util.CliLogErrorAndErrorLn(err)
         command.help(serviceCmd)
         return
     }
@@ -1873,7 +1911,6 @@ func preProcessCommand(commandStr []string) []string {
 
 func ProcessCommand(inputCmd []string) {
     command := preProcessCommand(inputCmd)
-
     // 校验参数是否合法
     inputParams := getCommandParams(command)
     if err := checkParamsFormat(inputParams); err != nil {

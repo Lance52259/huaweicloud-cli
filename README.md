@@ -39,5 +39,20 @@ Huawei Cloud CLI基于GO-lang语言开发，以OpenAPI为元数据驱动命令�
 
 * Mac系统：/Users/{当前用户名}/.hcloud/config.json
 
+## 日志参数
+在使用本工具过程中产生的某些错误日志，会记录在日志文件中，默认日志级别为error，日志文件大小为20M，日志保留时间为90天。
+您可通过以下参数来修改日志相关配置：
+* 1、level：日志记录级别[info|warning|error]
+* 2、max-file-num：日志文件保留个数
+* 3、max-file-size：单个日志文件大小(M)
+* 4、retention-period：日志文件保留时间(天)
+
+日志存放位置：
+* Linux系统: /home/{当前用户名}/.hcloud/log
+
+* Windows系统：C:\Users\{当前用户名}\.hcloud\log
+
+* Mac系统：/Users/{当前用户名}/.hcloud/log
+
 ## 用户指南
 *   [用户指南](https://support.huaweicloud.com/devg-hcli/hcli_01.html)

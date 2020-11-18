@@ -37,6 +37,10 @@ const (
     ReadTimeout                   = "read-timeout"
     ConnectTimeout                = "connect-timeout"
     RetryCount                    = "retry-count"
+    level                         = "level"
+    maxFileSize                   = "max-file-size"
+    maxFileNum                    = "max-file-num"
+    retentionPeriod               = "retention-period"
     AccessKeyWithCli              = "cli-access-key"
     JsonInputWithCli              = "cli-jsonInput"
     SecretKeyWithCli              = "cli-secret-key"
@@ -144,7 +148,10 @@ var (
     ConfigureListParam   = []string{OutputRows, OutputCols, OutputNum}
     configureDeleteParam = []string{ProfileField}
     CompleteCmd          = []string{On, Off}
-    IntTypeParam         = []string{ReadTimeout, ConnectTimeout, RetryCount}
+    IntTypeParam         = []string{ReadTimeout, ConnectTimeout, RetryCount, maxFileSize, maxFileNum, retentionPeriod}
+    LogCmd               = []string{SetOperation, ShowOperation}
+    LogSetParam          = []string{level, maxFileSize, maxFileNum, retentionPeriod}
+    levelList            = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
 )
 
 var (
@@ -258,6 +265,10 @@ var (
         ConnectTimeout:  util.MSG_CONNECT_TIMEOUT_USAGE_TIP,
         DryRun:          util.MSG_DRYRUN_USAGE_TIP,
         RetryCount:      util.MSG_RETRY_COUNT_USAGE_TIP,
+        level:           util.MSG_LOG_LEVEL_USAGE_TIP,
+        maxFileSize:     util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP,
+        maxFileNum:      util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP,
+        retentionPeriod: util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP,
     }
     configureParamsLen = map[string]int{
         AccessKey:     20,
@@ -265,5 +276,23 @@ var (
         SecurityToken: 1704,
         XAuthToken:    12744,
         ProfileField:  64,
+    }
+
+    LogOperationHelpMap = map[string]func(){
+        SetOperation:  logSetHelp,
+        ShowOperation: logShowHelp,
+    }
+
+    LogCheckOperations = map[string]func(key, param string) (int, error){
+        level:           checkLevel,
+        maxFileNum:      checkIntTypeParam,
+        maxFileSize:     checkIntTypeParam,
+        retentionPeriod: checkIntTypeParam,
+    }
+
+    levelParamMap = map[string]int{
+        util.InfoLevel:    4,
+        util.WarningLevel: 3,
+        util.ErrorLevel:   2,
     }
 )
