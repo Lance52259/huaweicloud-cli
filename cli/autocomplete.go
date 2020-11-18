@@ -79,6 +79,9 @@ func serviceAutoComplete(complete *Complete) {
     args := complete.Args
     currentArgs := complete.CurrentArgs
     w := os.Stdout
+    if len(args) < 1 {
+        return
+    }
     serviceName := strings.ToLower(args[0])
     var paramSlice []string
     // 获取系统命令及参数
@@ -108,7 +111,6 @@ func serviceAutoComplete(complete *Complete) {
 // 获取系统命令或参数
 func getSystemParam(args []string, currentArgs string, serviceName string) []string {
     var systemParamSlice []string
-
     if len(args) == 2 {
         if systemOperation, ok := systemOperations[strings.ToLower(serviceName)]; ok {
             systemParamSlice = systemOperation
@@ -175,6 +177,9 @@ func addDefaultParam(s []string) []string {
 
 // 获取configure相关参数
 func getConfigureParam(args []string) []string {
+    if len(args) < 2 {
+        return nil
+    }
     apiName := args[1]
     if confParameter, ok := confParameters[strings.ToLower(apiName)]; ok {
         return confParameter
@@ -184,6 +189,9 @@ func getConfigureParam(args []string) []string {
 
 // 获取log相关参数
 func getLogParam(args []string) []string {
+    if len(args) < 2 {
+        return nil
+    }
     apiName := args[1]
     if logParameter, ok := logParameters[strings.ToLower(apiName)]; ok {
         return logParameter
@@ -193,7 +201,7 @@ func getLogParam(args []string) []string {
 
 // 获取服务参数列表
 func getServiceParam(args []string, Parameter []string) ([]string, error) {
-    if args == nil || len(args) < 2 {
+    if len(args) < 2 {
         return nil, errors.New(util.GetMessage(util.MSG_AUTO_COMPLETE_PARAM_ERROR, config.Language))
     }
     serviceName := args[0]

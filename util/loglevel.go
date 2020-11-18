@@ -40,12 +40,17 @@ func NewDefaultLogger(logPath string) *CliLogger {
     }
 }
 
-type cliLogFormat struct{}
+type cliLogFormat struct {
+    serviceName string
+    apiName     string
+}
 
-func (f *cliLogFormat) Format(entry *logrus.Entry) ([]byte, error) {
-    s := fmt.Sprintf("%s %s - %s\n",
+func (cf *cliLogFormat) Format(entry *logrus.Entry) ([]byte, error) {
+    s := fmt.Sprintf("%s %s [%s][%s] - %s\n",
         entry.Time.Format("2006-01-02 15:04:05.000"),
         strings.ToUpper(entry.Level.String()),
+        cf.serviceName,
+        cf.apiName,
         entry.Message,
     )
     return []byte(s), nil
@@ -64,10 +69,17 @@ func NewCliLogger(outPut *CliLogger) {
     CliLog.SetReportCaller(true)
 }
 
+func SetCliLoggerFormat(serviceName, apiName string) {
+    cliFormat := &cliLogFormat{}
+    cliFormat.serviceName = serviceName
+    cliFormat.apiName = apiName
+    CliLog.SetFormatter(cliFormat)
+}
+
 func (cl *CliLogger) Write(bytes []byte) (int, error) {
     // 创建log目录
     if err := MakeDirIfNotExist(cl.Path); err != nil {
-        Warnln(fmt.Errorf(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, Language, err.Error())))
+        Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, Language, err.Error()))
         return len(bytes), nil
     }
     filename := cl.Path + CliLogFileName
@@ -86,14 +98,14 @@ func (cl *CliLogger) Write(bytes []byte) (int, error) {
     // 追加日志内容
     logfile, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
     if err != nil {
-        Warnln(fmt.Errorf(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, Language, err.Error())))
+        Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, Language, err.Error()))
         return 0, nil
     }
     defer logfile.Close()
 
     _, err = logfile.Write(bytes)
     if err != nil {
-        Warnln(fmt.Errorf(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, Language, err.Error())))
+        Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, Language, err.Error()))
         return 0, nil
     }
 
@@ -107,6 +119,7 @@ func (cl *CliLogger) removeUnnecessaryFile() {
     }
     logFile, err := ioutil.ReadDir(cl.Path)
     if err != nil {
+        Warnln(GetMessageWithOneParam(MSG_REMOVE_LOG_TO_FILE_ERROR, Language, err.Error()))
         return
     }
 
@@ -141,6 +154,12 @@ func CliLogInfo(msg ...interface{}) {
     CliLog.Info(msg...)
 }
 
+// 记录INFO级别日志并且debug打印
+func CliLogInfoAndDebug(msg ...interface{}) {
+    CLIDebug(fmt.Sprintf("%s", msg...))
+    CliLog.Info(msg...)
+}
+
 // 记录WARNING级别日志
 func CliLogWarning(msg ...interface{}) {
     CliLog.Warn(msg...)
@@ -152,13 +171,13 @@ func CliLogError(msg ...interface{}) {
 }
 
 // 记录ERROR级别日志、错误打印
-func CliLogErrorAndErrorLn(msg ...interface{}) {
+func CliLogErrorAndErrorln(msg ...interface{}) {
     Errorln(msg...)
     CliLog.Error(msg...)
 }
 
 // 记录ERROR级别日志、普通打印
-func CliLogErrorAndPrintLn(msg ...interface{}) {
+func CliLogErrorAndPrintln(msg ...interface{}) {
     fmt.Println(msg...)
     CliLog.Error(msg...)
 }

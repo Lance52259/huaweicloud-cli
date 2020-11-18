@@ -166,7 +166,6 @@ func TestUpdateCipher(t *testing.T) {
         _ = saveCipherKey(cipher)
         assert.Nil(t, err)
         UpdateCipher()
-        assert.True(t, true)
     }
 
     if IsPathExist(cipherFile, cipherRoot) {

@@ -62,19 +62,11 @@ func GetCustomMetaPath() string {
 
 // 初始化元数据存放目录
 func SetDefaultPath() {
-    if util.IsWindows() {
-        setRootPath(util.GetHomePath() + "\\.hcloud\\")
-        setMetadataPath(GetRootPath() + MetadataName + "\\")
-        setTemplateMetaPath(GetMetadataPath() + TemplateMeta + "\\")
-        setCustomMetaPath(GetMetadataPath() + CustomMeta + "\\")
-        setLogPath(GetRootPath() + logPathName + "\\")
-    } else {
-        setRootPath(util.GetHomePath() + "/.hcloud/")
-        setMetadataPath(GetRootPath() + MetadataName + "/")
-        setTemplateMetaPath(GetMetadataPath() + TemplateMeta + "/")
-        setCustomMetaPath(GetMetadataPath() + CustomMeta + "/")
-        setLogPath(GetRootPath() + logPathName + "/")
-    }
+    setRootPath(util.GetHomePath() + string(os.PathSeparator) + ".hcloud" + string(os.PathSeparator))
+    setMetadataPath(GetRootPath() + MetadataName + string(os.PathSeparator))
+    setTemplateMetaPath(GetMetadataPath() + TemplateMeta + string(os.PathSeparator))
+    setCustomMetaPath(GetMetadataPath() + CustomMeta + string(os.PathSeparator))
+    setLogPath(GetRootPath() + logPathName + string(os.PathSeparator))
 }
 
 // 获取指定服务的元数据存放路径

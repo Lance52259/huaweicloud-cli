@@ -22,7 +22,6 @@ func initCli() error {
     debug.SetTraceback("crash")
     logConfig, err := config.GetLogConfig()
     if err != nil {
-        // debug 打印错误信息
         logConfig = util.NewDefaultLogger(meta.GetLogPath())
     } else {
         logConfig.Path = meta.GetLogPath()

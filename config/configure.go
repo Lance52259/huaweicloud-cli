@@ -1301,7 +1301,7 @@ func ShowLogConfig() {
 func checkLevel(key, param string) (int, error) {
     i, ok := levelParamMap[param]
     if !ok {
-        return -1, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Language, key, strings.Join(levelList, util.Comma)))
+        return IndexInitValue, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Language, key, strings.Join(levelList, util.Comma)))
     }
     return i, nil
 }
@@ -1309,7 +1309,7 @@ func checkLevel(key, param string) (int, error) {
 func checkIntTypeParam(key, param string) (int, error) {
     value, err := strconv.Atoi(param)
     if err != nil || value < 0 {
-        return -1, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_SHOUD_BE_INT_ERROR, Language, key))
+        return IndexInitValue, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_SHOUD_BE_INT_ERROR, Language, key))
     }
     return value, nil
 }
@@ -1339,7 +1339,14 @@ func SetLogConfig(paramMap map[string]string) error {
     if err != nil {
         return err
     }
-    logFile := util.NewDefaultLogger(meta.GetLogPath())
+    logFile, err := GetLogConfig()
+    if err != nil {
+        if err.Error() != util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, Language) {
+            return err
+        }
+        logFile = util.NewDefaultLogger(meta.GetLogPath())
+    }
+
     if levelValue, ok := newParamMap[level]; ok {
         logFile.SetLevel(levelValue)
     }

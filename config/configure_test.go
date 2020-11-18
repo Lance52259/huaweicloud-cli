@@ -709,11 +709,12 @@ func TestCheckConfigureFormat(t *testing.T) {
     CheckConfigureFormat(paramMap)
     assert.True(t, true)
     configuration, err := CreateConfiguration()
+    assert.Nil(t, err)
     if err == nil {
         err = saveConfiguration(configuration)
+        assert.Nil(t, err)
         if err == nil {
             CheckConfigureFormat(paramMap)
-            assert.True(t, true)
             _ = os.Remove(configPath)
         }
     }
