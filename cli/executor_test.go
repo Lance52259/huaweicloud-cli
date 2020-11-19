@@ -2,6 +2,7 @@
 package cli
 
 import (
+    "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -499,6 +500,22 @@ func TestDoConfigureCmd(t *testing.T) {
     doConfigureCmd(cmd)
 
     _ = os.Remove(configPath)
+}
+
+func TestDoLogCmd(t *testing.T) {
+    SetInnerRequestFlag()
+    meta.SetDefaultPath()
+    logConfigPath := meta.GetRootPath() + util.CliLogConfigName
+    _ = os.Remove(logConfigPath)
+    cmd := []string{"hcloud", "log", "set", "--level=info", "--max-file-size=5", "--max-file-num=3", "--retention-period=30"}
+    doLogCmd(cmd)
+    cliLogger, err := config.GetLogConfig()
+    assert.Nil(t, err)
+    assert.Equal(t, logrus.InfoLevel, cliLogger.LogLevel)
+    assert.Equal(t, int64(5), cliLogger.MaxFileSize)
+    assert.Equal(t, 3, cliLogger.MaxFileNum)
+    assert.Equal(t, 30, cliLogger.LogRetentionPeriod)
+    _ = os.Remove(logConfigPath)
 }
 
 func TestParseCliInputParam(t *testing.T) {

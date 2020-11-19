@@ -2,10 +2,109 @@
 package util
 
 import (
+    "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
+    "io/ioutil"
     "os"
     "testing"
 )
+
+func TestNewDefaultLogger(t *testing.T) {
+    result := NewDefaultLogger(CliLogFileName)
+    assert.Equal(t, CliLogFileName, result.Path)
+    assert.Equal(t, int64(20), result.MaxFileSize)
+    assert.Equal(t, saveAllFiles, result.MaxFileNum)
+    assert.Equal(t, logrus.ErrorLevel, result.LogLevel)
+    assert.Equal(t, 90, result.LogRetentionPeriod)
+}
+
+func TestNewCliLogger(t *testing.T) {
+    defaultLogger := NewDefaultLogger(CliLogFileName)
+    NewCliLogger(defaultLogger)
+    assert.Equal(t, defaultLogger, CliLog.Out)
+    assert.Equal(t, logrus.ErrorLevel, CliLog.Level)
+}
+
+func TestWrite(t *testing.T) {
+    logPath := GetHomePath() + "/.hcloud/log/"
+    if IsWindows() {
+        logPath = GetHomePath() + "\\.hcloud\\log\\"
+    }
+    defaultLogger := NewDefaultLogger(logPath)
+    defaultLogger.MaxFileNum = 3
+    defaultLogger.MaxFileSize = 20
+    value := []byte("1234")
+    lenByte, err := defaultLogger.Write(value)
+    assert.Equal(t, 4, lenByte)
+    assert.Nil(t, err)
+    RemovePath(logPath + CliLogFileName)
+}
+
+func TestCliLogInfo(t *testing.T) {
+    logPath := GetHomePath() + "/.hcloud/log/"
+    if IsWindows() {
+        logPath = GetHomePath() + "\\.hcloud\\log\\"
+    }
+    defaultLogger := NewDefaultLogger(logPath)
+    NewCliLogger(defaultLogger)
+    CliLogInfo("----i am an info----")
+    assert.True(t, true)
+}
+
+func TestCliLogWarning(t *testing.T) {
+    CliLogWarning("----i am a warning----")
+    assert.True(t, true)
+}
+
+func TestCliLogError(t *testing.T) {
+    CliLogError("----i am an error----")
+    assert.True(t, true)
+}
+
+func TestCliLogErrorAndErrorln(t *testing.T) {
+    CliLogErrorAndErrorln("----i am an error----")
+    assert.True(t, true)
+}
+
+func TestCliLogErrorAndPrintln(t *testing.T) {
+    CliLogErrorAndPrintln("----i am an error----")
+    assert.True(t, true)
+}
+
+func TestRemoveUnnecessaryFile(t *testing.T) {
+    logPath := GetHomePath() + "/.hcloud/log/"
+    if IsWindows() {
+        logPath = GetHomePath() + "\\.hcloud\\log\\"
+    }
+    RemovePath(logPath)
+    err := MakeDirIfNotExist(logPath)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    logfile, err := os.OpenFile(logPath+CliLogFileName, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    logfile.Close()
+    logfile, err = os.OpenFile(logPath+CliLogFileName+".1", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    logfile.Close()
+    logfile, err = os.OpenFile(logPath+CliLogFileName+".2", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    logfile.Close()
+    logfile, err = os.OpenFile(logPath+CliLogFileName+".3", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    logfile.Close()
+    defaultLogger := NewDefaultLogger(logPath)
+    defaultLogger.MaxFileNum = 2
+    defaultLogger.MaxFileSize = 20
+    NewCliLogger(defaultLogger)
+    logFile, err := ioutil.ReadDir(logPath)
+    assert.Nil(t, err)
+    assert.Equal(t, 4, len(logFile))
+    defaultLogger.removeUnnecessaryFile()
+    logFile, err = ioutil.ReadDir(logPath)
+    assert.Nil(t, err)
+    if err == nil {
+        assert.Equal(t, 2, len(logFile))
+        RemovePath(logPath)
+    }
+}
 
 func TestSetCLIWorkMode(t *testing.T) {
     DebugMode = false
@@ -17,7 +116,7 @@ func TestSetCLIWorkMode(t *testing.T) {
 func TestMakeDirIfNotExist(t *testing.T) {
 
     curDir := "TestMKDir"
-    _, err := os.Stat(curDir);
+    _, err := os.Stat(curDir)
     assert.True(t, os.IsNotExist(err))
 
     err = MakeDirIfNotExist(curDir)

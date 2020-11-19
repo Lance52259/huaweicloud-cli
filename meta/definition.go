@@ -79,6 +79,7 @@ type ApiRegionList struct {
 
 var (
     RootPath                      = ""
+    LogPath                       = ""
     MetadataPath                  = ""
     TemplatePath                  = ""
     CustomPath                    = ""
@@ -100,6 +101,7 @@ const (
     EndpointFile      = "endpoint.json"
     RegionListFile    = "regionlist"
     RegionListDir     = "region_list"
+    logPathName       = "log"
     MetadataName      = "metaRepo"
     TemplateMeta      = "template"
     CustomMeta        = "custom"

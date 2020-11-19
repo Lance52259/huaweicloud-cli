@@ -196,6 +196,17 @@ func PrintPrettyJson(input string) {
     fmt.Println(prettyJson.String())
 }
 
+// 预处理response信息
+func GetPrettyJson(input string) (string, error) {
+    replaceUnicode := replaceUnicode(input)
+    var prettyJson bytes.Buffer
+    err := json.Indent(&prettyJson, []byte(replaceUnicode), NullString, SpaceStr)
+    if err != nil {
+        return NullString, err
+    }
+    return prettyJson.String(), nil
+}
+
 // 把参数中的中文unicode编码转为中文显示
 func replaceUnicode(input string) string {
     var bodyMap interface{}

@@ -171,6 +171,13 @@ var (
         config.ReadTimeout:    config.DefaultReadTimeout * time.Second,
         config.ConnectTimeout: config.DefaultConnectTimeout * time.Second,
     }
+
+    autoCompleteOperates = []string{
+        configureOperate,
+        metaOperate,
+        autoCompleteOperate,
+        logOperate,
+    }
 )
 
 const (
@@ -219,6 +226,7 @@ const (
 
 const (
     configureOperate    = "configure"
+    logOperate          = "log"
     updateOperate       = "update"
     metaOperate         = "meta"
     versionOperate      = "version"
@@ -227,27 +235,31 @@ const (
 )
 
 const (
-    paramAccessKey      = "--access-key"
-    paramSecretKey      = "--secret-key"
-    paramRegion         = "--region"
-    paramProjectId      = "--project-id"
-    paramProfile        = "--profile"
-    paramLang           = "--lang"
-    paramXAuthToken     = "--X-Auth-Token"
-    paramMode           = "--mode"
-    paramSecurityToken  = "--security-token"
-    paramJsonInput      = "--jsonInput"
-    paramOutputCols     = "--output-cols"
-    paramOutputRows     = "--output-rows"
-    paramOutputNum      = "--output-num"
-    paramUserName       = "--username"
-    paramPassword       = "--password"
-    paramDomain         = "--domain"
-    paramDomainId       = "--domain-id"
-    paramConnectTimeOut = "--connect-timeout"
-    paramReadTimeOut    = "--read-timeout"
-    paramHelp           = "--help"
-    paramRetryCount     = "--retry-count"
+    paramAccessKey       = "--access-key"
+    paramSecretKey       = "--secret-key"
+    paramRegion          = "--region"
+    paramProjectId       = "--project-id"
+    paramProfile         = "--profile"
+    paramLang            = "--lang"
+    paramXAuthToken      = "--X-Auth-Token"
+    paramMode            = "--mode"
+    paramSecurityToken   = "--security-token"
+    paramJsonInput       = "--jsonInput"
+    paramOutputCols      = "--output-cols"
+    paramOutputRows      = "--output-rows"
+    paramOutputNum       = "--output-num"
+    paramUserName        = "--username"
+    paramPassword        = "--password"
+    paramDomain          = "--domain"
+    paramDomainId        = "--domain-id"
+    paramConnectTimeOut  = "--connect-timeout"
+    paramReadTimeOut     = "--read-timeout"
+    paramHelp            = "--help"
+    paramRetryCount      = "--retry-count"
+    paramLevel           = "--level"
+    paramMaxFileSize     = "--max-file-size"
+    paramMaxFileNum      = "--max-file-num"
+    paramRetentionPeriod = "--retention-period"
 )
 
 const (
@@ -261,13 +273,14 @@ var (
         paramPassword, paramDomain, paramDomainId, paramReadTimeOut, paramConnectTimeOut, util.ParamDryRun, paramRetryCount}
     authReservedCommand = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
         config.Domain, config.XAuthToken, config.SystemProjectId, userProjectId}
-    systemCommand     = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate}
+    systemCommand     = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate, logOperate}
     configureSetParam = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode,
         paramSecurityToken, paramXAuthToken, paramLang, paramDomainId, paramConnectTimeOut, paramReadTimeOut, paramRetryCount}
     configureShowParam   = []string{paramProfile, paramOutputCols, paramOutputRows}
     configureListParam   = []string{paramOutputCols, paramOutputRows}
     configureDeleteParam = []string{paramProfile}
     autoCompleteParam    = []string{config.On, config.Off}
+    logParam             = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}
     requestMethodList    = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
     authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth}
     cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun}
@@ -282,10 +295,15 @@ var confParameters = map[string][]string{
     config.DeleteOperation: configureDeleteParam,
 }
 
+var logParameters = map[string][]string{
+    config.SetOperation: logParam,
+}
+
 var systemOperations = map[string][]string{
     configureOperate:    config.ConfigureCmd,
     metaOperate:         meta.MetaOption,
     autoCompleteOperate: autoCompleteParam,
+    logOperate:          config.LogCmd,
 }
 
 var CmdOperations = map[string]func(param []string){
@@ -295,4 +313,5 @@ var CmdOperations = map[string]func(param []string){
     metaOperate:         operatorMeta,
     configureOperate:    doConfigureCmd,
     autoCompleteOperate: doAutoCompleteCmd,
+    logOperate:          doLogCmd,
 }

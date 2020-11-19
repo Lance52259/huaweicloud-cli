@@ -3,6 +3,7 @@ package config
 
 import (
     "fmt"
+    "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -708,11 +709,12 @@ func TestCheckConfigureFormat(t *testing.T) {
     CheckConfigureFormat(paramMap)
     assert.True(t, true)
     configuration, err := CreateConfiguration()
+    assert.Nil(t, err)
     if err == nil {
         err = saveConfiguration(configuration)
+        assert.Nil(t, err)
         if err == nil {
             CheckConfigureFormat(paramMap)
-            assert.True(t, true)
             _ = os.Remove(configPath)
         }
     }
@@ -730,7 +732,8 @@ func TestChangeNonce(t *testing.T) {
     err = setProfileValue(paramMap, &profile)
     assert.Nil(t, err)
     newConfigure.modifyProfile(profile)
-    changeNonce(&newConfigure)
+    err = changeNonce(&newConfigure)
+    assert.Nil(t, err)
     resultProfile, flag := newConfigure.GetProfile("test")
     assert.True(t, flag)
     akTemp, err := resultProfile.GetEncryptAccessKeyId()
@@ -764,4 +767,110 @@ func TestProcessUserConfirmation(t *testing.T) {
     isSetErr, err := processUserConfirmation(standardParamMap)
     assert.NotNil(t, err)
     assert.False(t, isSetErr)
+}
+
+func TestCheckLevel(t *testing.T) {
+    result, err := checkLevel("level", "test")
+    assert.NotNil(t, err)
+    assert.Equal(t, -1, result)
+    result, err = checkLevel("level", "info")
+    assert.Nil(t, err)
+    assert.Equal(t, 4, result)
+}
+
+func TestCheckIntTypeParam(t *testing.T) {
+    result, err := checkIntTypeParam(maxFileSize, "test")
+    assert.NotNil(t, err)
+    assert.Equal(t, -1, result)
+    result, err = checkIntTypeParam(maxFileSize, "-10")
+    assert.NotNil(t, err)
+    assert.Equal(t, -1, result)
+    result, err = checkIntTypeParam(maxFileSize, "10")
+    assert.Nil(t, err)
+    assert.Equal(t, 10, result)
+}
+
+func TestCheckLogSetParam(t *testing.T) {
+    paramMap := make(map[string]string)
+    logMap := make(map[string]int, 4)
+    paramMap[retentionPeriod] = "test"
+    result, err := checkLogSetParam(paramMap)
+    assert.NotNil(t, err)
+    paramMap[retentionPeriod] = "30"
+    result, err = checkLogSetParam(paramMap)
+    assert.Nil(t, err)
+    logMap[retentionPeriod] = 30
+    assert.Equal(t, logMap, result)
+
+    paramMap[maxFileSize] = "test"
+    result, err = checkLogSetParam(paramMap)
+    assert.NotNil(t, err)
+    paramMap[maxFileSize] = "10"
+    result, err = checkLogSetParam(paramMap)
+    assert.Nil(t, err)
+    logMap[maxFileSize] = 10
+    assert.Equal(t, logMap, result)
+
+    paramMap[maxFileNum] = "test"
+    result, err = checkLogSetParam(paramMap)
+    assert.NotNil(t, err)
+    paramMap[maxFileNum] = "10"
+    result, err = checkLogSetParam(paramMap)
+    assert.Nil(t, err)
+    logMap[maxFileNum] = 10
+    assert.Equal(t, logMap, result)
+
+    paramMap[level] = "test"
+    result, err = checkLogSetParam(paramMap)
+    assert.NotNil(t, err)
+    paramMap[level] = "info"
+    result, err = checkLogSetParam(paramMap)
+    assert.Nil(t, err)
+    logMap[level] = 4
+    assert.Equal(t, logMap, result)
+}
+
+func TestSetLogConfig(t *testing.T) {
+    paramMap := make(map[string]string)
+    paramMap[maxFileSize] = "10"
+    paramMap[maxFileNum] = "3"
+    paramMap[level] = "info"
+    paramMap[retentionPeriod] = "30"
+    result := SetLogConfig(paramMap)
+    assert.Nil(t, result)
+}
+
+func TestGetLogConfig(t *testing.T) {
+    result, err := GetLogConfig()
+    assert.Nil(t, err)
+    assert.Equal(t, logrus.InfoLevel, result.LogLevel)
+    assert.Equal(t, int64(10), result.MaxFileSize)
+    assert.Equal(t, 3, result.MaxFileNum)
+    assert.Equal(t, 30, result.LogRetentionPeriod)
+}
+
+func TestShowLogConfig(t *testing.T) {
+    ShowLogConfig()
+    util.RemovePath(meta.GetRootPath() + util.CliLogConfigName)
+    assert.True(t, true)
+}
+
+func TestLogOperationHelp(t *testing.T) {
+    LogOperationHelp()
+    assert.True(t, true)
+}
+
+func TestLogDetailOperationHelp(t *testing.T) {
+    LogDetailOperationHelp(SetOperation)
+    assert.True(t, true)
+}
+
+func TestLogSetHelp(t *testing.T) {
+    logSetHelp()
+    assert.True(t, true)
+}
+
+func TestLogShowHelp(t *testing.T) {
+    logShowHelp()
+    assert.True(t, true)
 }

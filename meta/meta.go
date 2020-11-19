@@ -30,6 +30,16 @@ func GetMetadataPath() string {
     return MetadataPath
 }
 
+func setLogPath(logPath string) {
+    _ = util.MakeDirIfNotExist(logPath)
+    LogPath = logPath
+}
+
+// 获取根路径
+func GetLogPath() string {
+    return LogPath
+}
+
 func setTemplateMetaPath(templatePath string) {
     _ = util.MakeDirIfNotExist(templatePath)
     TemplatePath = templatePath
@@ -52,17 +62,11 @@ func GetCustomMetaPath() string {
 
 // 初始化元数据存放目录
 func SetDefaultPath() {
-    if util.IsWindows() {
-        setRootPath(util.GetHomePath() + "\\.hcloud\\")
-        setMetadataPath(GetRootPath() + MetadataName + "\\")
-        setTemplateMetaPath(GetMetadataPath() + TemplateMeta + "\\")
-        setCustomMetaPath(GetMetadataPath() + CustomMeta + "\\")
-    } else {
-        setRootPath(util.GetHomePath() + "/.hcloud/")
-        setMetadataPath(GetRootPath() + MetadataName + "/")
-        setTemplateMetaPath(GetMetadataPath() + TemplateMeta + "/")
-        setCustomMetaPath(GetMetadataPath() + CustomMeta + "/")
-    }
+    setRootPath(util.GetHomePath() + string(os.PathSeparator) + ".hcloud" + string(os.PathSeparator))
+    setMetadataPath(GetRootPath() + MetadataName + string(os.PathSeparator))
+    setTemplateMetaPath(GetMetadataPath() + TemplateMeta + string(os.PathSeparator))
+    setCustomMetaPath(GetMetadataPath() + CustomMeta + string(os.PathSeparator))
+    setLogPath(GetRootPath() + logPathName + string(os.PathSeparator))
 }
 
 // 获取指定服务的元数据存放路径

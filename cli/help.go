@@ -67,7 +67,7 @@ func SystemHelp(flag bool) {
     fmt.Printf("%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
     optionHelp()
     fmt.Printf("\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP, config.Language))
-    util.Noteln(fmt.Sprintf("%s\n%s\n%s\n%s\n%s\n", util.SpaceStr+configureOperate, util.SpaceStr+autoCompleteOperate, util.SpaceStr+updateOperate, util.SpaceStr+metaOperate, util.SpaceStr+versionOperate))
+    util.Noteln(util.SpaceStr + strings.Join(systemCommand, util.NewlineSeparator+util.SpaceStr))
     if flag {
         serviceSupport()
     } else {
@@ -139,7 +139,7 @@ func AssociationService(commandStr []string, service, input string) {
     }
     operations, _, err := getServiceOperations(service)
     if err != nil {
-        util.Errorln(service, util.GetMessage(util.MSG_APIS_GET_FAILED_ERROR, config.Language))
+        util.CliLogErrorAndErrorln(service, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, config.Language, err.Error()))
         return
     }
 
@@ -489,7 +489,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
                 requestUrl = config.ApiListUrlBackup
                 continue
             }
-            return nil, fmt.Errorf(util.GetMessage(util.MSG_APIS_GET_FAILED_ERROR, config.Language))
+            return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, config.Language, err.Error()))
         }
 
         apiCount, err := parseOperations(response, operationList)
@@ -541,7 +541,7 @@ func getProductTemplate(service string, operation string, region string, isMulti
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
-    return nil, err
+    return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_API_YAML_ERROR, config.Language, err.Error()))
 }
 
 func isOpenApiV3(resultMap map[string]interface{}) bool {

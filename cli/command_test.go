@@ -4,11 +4,14 @@ package cli
 import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
+    "hwcloudcli/util"
     "testing"
 )
 
 func TestCommand(t *testing.T) {
     InnerRequestFlag = true
+    logConfig := util.NewDefaultLogger(meta.GetLogPath())
+    util.NewCliLogger(logConfig)
     meta.SetDefaultPath()
     serviceCmd := []string{
         "hcloud",

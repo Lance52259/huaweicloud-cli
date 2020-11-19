@@ -179,21 +179,21 @@ func (c *Command) processCustomInfo() error {
 func (c *Command) execute(cliContext *Context) {
     cliRequest, err := cliContext.constructCLIRequest()
     if err != nil {
-        util.Errorln(err)
+        util.CliLogErrorAndErrorln(err)
         return
     }
 
     if c.HandleBeforeRequest != nil {
         err = c.HandleBeforeRequest(cliContext, &cliRequest)
         if err != nil {
-            util.Errorln(err)
+            util.CliLogErrorAndErrorln(err)
             return
         }
     }
 
     response, err := restInvoke(&cliRequest)
     if err != nil {
-        util.Errorln(err)
+        util.CliLogErrorAndErrorln(err)
         return
     }
     if response == nil {

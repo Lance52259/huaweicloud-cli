@@ -190,6 +190,7 @@ func apiContainParamIgnoreCase(key string, operations map[string][]string) (bool
 func isServiceValid(service string) (string, error) {
     services, globalService, isLocalCache, err := getAllService()
     if err != nil {
+        util.CliLogError(err)
         return service, err
     }
     valid, standardService := isContainParamIgnoreCase(service, services)
@@ -204,6 +205,7 @@ func isServiceValid(service string) (string, error) {
 
     remoteServices, globalRegion, err := getServicesFromRemote(config.ServicesUrl)
     if err != nil {
+        util.CliLogError(err)
         return service, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error()))
     }
 
@@ -303,6 +305,7 @@ func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool
 
     operationValid, isMultiple, standardOperation := isOperationValid(standardService, operation)
     if !operationValid {
+        util.SetCliLoggerFormat(standardService, util.NullString)
         AssociationService(commandStr, standardService, operation)
         return
     }
@@ -426,9 +429,10 @@ func constructCommand(commandStr []string, isMultiple bool) (command Command, re
         command.defFile = getDefFileName(command.service, command.operation)
         if command.definition, err = getProductTemplate(command.service, command.operation, region, command.isMultiple); err != nil {
             if config.ApiDetailLanguage == config.LangCn {
+                util.CliLogError(err)
                 return
             }
-            // 接口如果不支持英文，再换英文调用一次
+            // 接口如果不支持英文，再换中文调用一次
             config.ApiDetailLanguage = config.LangCn
             if command.definition, err = getProductTemplate(command.service, command.operation, region, command.isMultiple); err != nil {
                 return
@@ -458,8 +462,13 @@ func checkRegion(command Command, region string, regionIndex int) error {
 
     var isRegionTrue bool
     regionList, isLocal, err := GetApiRegionList(command.service, command.operation, command.isMultiple)
-    if err != nil || len(regionList.RegionList) == 0 {
-        return fmt.Errorf(util.GetMessage(util.MSG_GET_API_REGION_LIST_ERROR, config.Language))
+    if err != nil {
+        util.CliLogError(util.GetMessageWithOneParam(util.MSG_GET_API_REGION_LIST_ERROR, config.Language, err.Error()))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_API_REGION_LIST_ERROR, config.Language, err.Error()))
+    }
+    if len(regionList.RegionList) == 0 {
+        util.CliLogError(util.GetMessage(util.MSG_GET_API_REGION_LIST_NULL, config.Language))
+        return fmt.Errorf(util.GetMessage(util.MSG_GET_API_REGION_LIST_NULL, config.Language))
     }
 
     isRegionTrue = util.IsElemInSlice(region, regionList.RegionList)
@@ -489,7 +498,7 @@ func checkRegion(command Command, region string, regionIndex int) error {
     if !isRegionTrue {
         var regionStr string
         for _, tempRegion := range regionList.RegionList {
-            regionStr = regionStr + "\n" + tempRegion
+            regionStr = regionStr + util.NewlineSeparator + tempRegion
         }
         if regionIndex == config.CliRegionMark {
             // 如果有cli-region标识，提示cli-region参数不正确
@@ -674,6 +683,34 @@ func checkMultiCmdInput(multiLevelCmd, checkParamSlice []string) bool {
     }
 
     return true
+}
+
+func doLogCmd(multiLevelCmd []string) {
+    if !checkMultiCmdInput(multiLevelCmd, config.LogCmd) {
+        config.LogOperationHelp()
+        return
+    }
+
+    operation := strings.ToLower(multiLevelCmd[2])
+    if util.IsHelp(multiLevelCmd) {
+        config.LogDetailOperationHelp(operation)
+        return
+    }
+
+    if strings.EqualFold(operation, config.ShowOperation) {
+        if len(multiLevelCmd) > 3 {
+            util.Errorln(fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, multiLevelCmd[3])))
+            return
+        }
+        config.ShowLogConfig()
+        return
+    }
+    paramMap := parseInputParamToMap(multiLevelCmd, true)
+
+    err := config.SetLogConfig(paramMap)
+    if err != nil {
+        util.Errorln(err)
+    }
 }
 
 func doConfigureCmd(multiLevelCmd []string) {
@@ -1480,7 +1517,6 @@ func getContentTypeParam(headers []string) bool {
 
 func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
     url := constructUrl(preRequest.Scheme, preRequest.Host, preRequest.Path, preRequest.Query)
-    util.CLIDebug("url: " + url)
     body, err := formatRequestData(preRequest.Body)
     if err != nil {
         return nil, err
@@ -1514,7 +1550,7 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         buildRequestWhenDryRun(request, preRequest, url)
         return nil, nil
     }
-
+    util.CliLogInfoAndDebug("url: " + url)
     return sendRequest(request, true)
 }
 
@@ -1584,7 +1620,7 @@ func iamPrintToken(result string, response *http.Response, cliContext *Context) 
 func processResponse(response *http.Response, cliContext *Context) {
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        util.Errorln(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
+        util.CliLogErrorAndErrorln(util.GetMessage(util.MSG_READ_RESPONSE_FAILED, config.Language))
         return
     }
 
@@ -1603,7 +1639,7 @@ func processResponse(response *http.Response, cliContext *Context) {
     if strings.Contains(contentType, xmlContentType) {
         bodyStr, err = util.ConvertXMLtoJson(bodyStr)
         if err != nil {
-            fmt.Println(err)
+            util.CliLogErrorAndPrintln(err)
             return
         }
     }
@@ -1611,16 +1647,24 @@ func processResponse(response *http.Response, cliContext *Context) {
     util.CLIDebug(fmt.Sprintf("Api response status code:%v", response.StatusCode))
     if isSuccess(response.StatusCode) {
         doOutput(bodyStr, response, cliContext)
-    } else if isServerError(response.StatusCode) {
-        fmt.Println(response.Status)
+        return
+    }
+    if isServerError(response.StatusCode) || strings.Contains(contentType, htmlContentType) {
+        util.CliLogErrorAndPrintln(response.Status)
+        return
+    }
+    if bodyStr == util.NullString {
+        return
+    }
+    if contentType == util.NullString {
+        util.CliLogErrorAndPrintln(bodyStr)
     } else {
-        if strings.Contains(contentType, htmlContentType) {
-            fmt.Println(response.Status)
-        } else if contentType == util.NullString {
-            fmt.Println(bodyStr)
-        } else {
-            util.PrintPrettyJson(bodyStr)
+        result, err := util.GetPrettyJson(bodyStr)
+        if err != nil {
+            util.CliLogErrorAndErrorln(err)
+            return
         }
+        util.CliLogErrorAndPrintln(result)
     }
 }
 
@@ -1784,6 +1828,7 @@ func setProfileFromConfig(cliContext *Context) error {
     }
     profile, err = exchangeCurrentToken(profile, cliContext)
     if err != nil {
+        util.CliLogWarning(fmt.Sprintf("cli.Exchange Current Token failed:%v", err))
         util.CLIDebug(fmt.Sprintf("cli.Exchange Current Token failed:%v", err))
     }
 
@@ -1817,10 +1862,13 @@ func processServiceCommand(serviceCmd []string) {
         return
     }
 
+    util.SetCliLoggerFormat(command.service, command.operation)
+
     if command.isHelp {
         command.help(serviceCmd)
         return
     }
+
     // 如果是特殊服务且只存在region参数，且region被用户确认为系统参数，在此时删除region，避免后续处理时混淆
     if regionIndex >= 0 {
         serviceCmd = append(serviceCmd[:regionIndex], serviceCmd[regionIndex+1:]...)
@@ -1873,7 +1921,6 @@ func preProcessCommand(commandStr []string) []string {
 
 func ProcessCommand(inputCmd []string) {
     command := preProcessCommand(inputCmd)
-
     // 校验参数是否合法
     inputParams := getCommandParams(command)
     if err := checkParamsFormat(inputParams); err != nil {

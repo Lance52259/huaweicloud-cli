@@ -933,7 +933,7 @@ func processSensitiveValue(profile *Profile) error {
     return nil
 }
 
-func getJsonByte(config Configuration) ([]byte, error) {
+func getJsonByte(config interface{}) ([]byte, error) {
     jsonByte, err := json.Marshal(config) // 转换成JSON返回的是byte[]
     if err != nil {
         return nil, err
@@ -1281,4 +1281,170 @@ func getConfigFilePath() string {
         return util.GetMessage(util.MSG_CONFIG_TEST_MAC_FILE_PATH_TIP, Language)
     }
     return util.GetMessage(util.MSG_CONFIG_TEST_LINUX_FILE_PATH_TIP, Language)
+}
+
+// 查看日志相关参数配置
+func ShowLogConfig() {
+    cliLogger, err := GetLogConfig()
+    if err != nil {
+        util.Errorln(err)
+        return
+    }
+    jsonStr, err := getJsonByte(cliLogger)
+    if err != nil {
+        util.Errorln(util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, Language))
+        return
+    }
+    util.PrintPrettyJson(string(jsonStr))
+}
+
+func checkLevel(key, param string) (int, error) {
+    i, ok := levelParamMap[param]
+    if !ok {
+        return IndexInitValue, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Language, key, strings.Join(levelList, util.Comma)))
+    }
+    return i, nil
+}
+
+func checkIntTypeParam(key, param string) (int, error) {
+    value, err := strconv.Atoi(param)
+    if err != nil || value < 0 {
+        return IndexInitValue, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_SHOUD_BE_INT_ERROR, Language, key))
+    }
+    return value, nil
+}
+
+func checkLogSetParam(paramMap map[string]string) (map[string]int, error) {
+    logMap := make(map[string]int, 4)
+    if len(paramMap) == 0 {
+        return logMap, fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR, Language))
+    }
+    for k, v := range paramMap {
+        operationFunc, ok := LogCheckOperations[k]
+        if !ok {
+            return logMap, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, Language, k))
+        }
+        value, err := operationFunc(k, v)
+        if err != nil {
+            return logMap, err
+        }
+        logMap[k] = value
+    }
+    return logMap, nil
+}
+
+// 设置日志相关参数
+func SetLogConfig(paramMap map[string]string) error {
+    newParamMap, err := checkLogSetParam(paramMap)
+    if err != nil {
+        return err
+    }
+    logFile, err := GetLogConfig()
+    if err != nil {
+        if err.Error() != util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, Language) {
+            return err
+        }
+        logFile = util.NewDefaultLogger(meta.GetLogPath())
+    }
+
+    if levelValue, ok := newParamMap[level]; ok {
+        logFile.SetLevel(levelValue)
+    }
+
+    if numValue, ok := newParamMap[maxFileNum]; ok {
+        logFile.MaxFileNum = numValue
+    }
+
+    if sizeValue, ok := newParamMap[maxFileSize]; ok {
+        logFile.MaxFileSize = int64(sizeValue)
+    }
+
+    if timeValue, ok := newParamMap[retentionPeriod]; ok {
+        logFile.LogRetentionPeriod = timeValue
+    }
+
+    logConfigBytes, err := json.MarshalIndent(logFile, util.NullString, util.Tabs)
+    if err != nil {
+        return err
+    }
+    path := meta.GetRootPath() + util.CliLogConfigName
+    err = ioutil.WriteFile(path, logConfigBytes, 0600)
+    if err == nil {
+        util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS, Language))
+    }
+    return err
+}
+
+// 从根路径获取logConfig文件内容
+func GetLogConfig() (*util.CliLogger, error) {
+    var cliLogger util.CliLogger
+    logPath := meta.GetRootPath() + util.CliLogConfigName
+    err := readLogConfigFile(logPath, &cliLogger)
+    return &cliLogger, err
+}
+
+func readLogConfigFile(filePath string, cliLogger *util.CliLogger) error {
+    info, err := os.Stat(filePath)
+    if err != nil {
+        if os.IsPermission(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR, Language, filePath))
+        }
+        return fmt.Errorf(util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, Language))
+
+    }
+    if info.Size() > util.MaxMetadataFileSize {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR, Language, filePath))
+    }
+    configBytes, err := ioutil.ReadFile(filePath)
+    if err != nil {
+        if os.IsPermission(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR, Language, filePath))
+        }
+        return fmt.Errorf(util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, Language))
+    }
+    if err = json.Unmarshal(configBytes, cliLogger); err != nil {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR, Language, filePath))
+    }
+    return nil
+}
+
+// 日志帮助信息
+func LogOperationHelp() {
+    ShowCliInfo()
+    completeTip := util.GetMessage(util.MSG_LOG_HELP_TIP, Language)
+    completeCommand := "hcloud log <operation>"
+    fmt.Print(formatPrint(foramtWithOperations, completeTip, completeCommand, AvailableOperation))
+    for i := 0; i < len(LogCmd); i++ {
+        util.Noteln(util.SpaceStr + LogCmd[i])
+    }
+}
+
+// 日志命令级帮助信息
+func LogDetailOperationHelp(operation string) {
+    ShowCliInfo()
+    fmt.Println(Description + Colon)
+    if operationFunc, ok := LogOperationHelpMap[operation]; ok {
+        operationFunc()
+        return
+    }
+}
+
+func logSetHelp() {
+    logSetTip := util.GetMessage(util.MSG_LOG_SET_USAGE_TIP, Language)
+    logSetCommand := "hcloud log set --level=info --param1=value1 ..."
+    fmt.Print(formatPrint(foramtWithParams, logSetTip, logSetCommand, Params))
+    param := LogSetParam
+    for index := 0; index < len(param); index++ {
+        if util.IsElemInSlice(param[index], IntTypeParam) {
+            fmt.Println(fmt.Sprintf("  --%v\n    optional    int       %v", param[index], util.GetMessage(ReservedParamOptions[param[index]], Language)))
+        } else {
+            fmt.Println(fmt.Sprintf("  --%v\n    optional    string    %v", param[index], util.GetMessage(ReservedParamOptions[param[index]], Language)))
+        }
+    }
+}
+
+func logShowHelp() {
+    logShowTip := util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP, Language)
+    logShowCommand := "hcloud log show"
+    fmt.Print(formatPrintWithOutParam(logShowTip, logShowCommand))
 }

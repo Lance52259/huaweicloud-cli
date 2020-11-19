@@ -20,6 +20,14 @@ func initCli() error {
     cli.SetCliIsMutual(os.Args)
     config.SetLanguage()
     debug.SetTraceback("crash")
+    logConfig, err := config.GetLogConfig()
+    if err != nil {
+        logConfig = util.NewDefaultLogger(meta.GetLogPath())
+    } else {
+        logConfig.Path = meta.GetLogPath()
+    }
+
+    util.NewCliLogger(logConfig)
     // 设置可执行文件全路径  记录日志用全路径
     return util.SetCliAbsPath()
 }
