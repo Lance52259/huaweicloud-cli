@@ -271,30 +271,39 @@ func IsSelfDefHost(hostStr string) bool {
 func ReadFileWithLock(filename string) ([]byte, error) {
     info, err := os.Stat(filename)
     if err != nil {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_FAILED, Language, filepath.Base(filename)))
+        if os.IsPermission(err) {
+            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_DIR_PERMISSION_ERROR, Language, filepath.Base(filename)))
+        }
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_FILE_ERROR, Language, filepath.Base(filename), err.Error()))
     }
     if info.Size() > MaxMetadataFileSize {
         return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, Language, filepath.Base(filename)))
     }
     fd, err := os.Open(filename)
     if err != nil {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_ERROR, Language, filepath.Base(filename)))
+        if os.IsPermission(err) {
+            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR, Language, filepath.Base(filename)))
+        }
+        if os.IsNotExist(err) {
+            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_DIR_NOT_EXIST_ERROR, Language, filepath.Base(filename)))
+        }
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OPEN_METADATA_FILE_ERROR, Language, filepath.Base(filename), err.Error()))
     }
     defer fd.Close()
 
     if err := GetFileLock(fd); err != nil {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_LOAD_FAILED_ERROR, Language, err.Error()))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_LOAD_FAILED_ERROR, Language, filepath.Base(filename), err.Error()))
     }
 
     defer func() {
         if err := ReleaseFileLock(fd); err != nil {
-            CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, Language, err.Error()))
+            CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filepath.Base(filename), Language, err.Error()))
         }
     }()
 
     fileByte, err := ioutil.ReadAll(fd)
     if err != nil {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_FAILED, Language, filepath.Base(filename)))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_FILE_ERROR, Language, filepath.Base(filename), err.Error()))
     }
 
     return fileByte, nil
@@ -304,26 +313,39 @@ func ReadFileWithLock(filename string) ([]byte, error) {
 func WriteFileWithLock(filename string, data []byte) error {
     fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
     if err != nil {
-        return err
+        if os.IsPermission(err) {
+            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, Language, filepath.Base(filename)))
+        }
+        if os.IsNotExist(err) {
+            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, Language, filepath.Base(filename)))
+        }
+        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, Language, filepath.Base(filename), err.Error()))
     }
     defer fd.Close()
 
     err = GetFileLock(fd)
     if err != nil {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_FAILED_ERROR, Language, err.Error()))
+        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, Language, filepath.Base(filename), err.Error()))
     }
     defer func() {
         if err := ReleaseFileLock(fd); err != nil {
-            CLIDebug(GetMessageWithOneParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, Language, err.Error()))
+            CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filepath.Base(filename), Language, err.Error()))
         }
     }()
 
     n, err := fd.Write(data)
-    if err == nil && n < len(data) {
-        err = fmt.Errorf(GetMessage(MSG_WRITE_CONTENT_TO_FILE_ERROR, Language))
+    if err != nil {
+        if strings.Contains(err.Error(), NoSpaceToWritStr) {
+            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR, Language, filepath.Base(filename)))
+        }
+        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, Language, filepath.Base(filename), err.Error()))
     }
 
-    return err
+    if n < len(data) {
+        return fmt.Errorf(GetMessage(MSG_WRITE_CONTENT_TO_FILE_ERROR, Language))
+    }
+
+    return nil
 }
 
 // 判断数组/切片中是否包含某一元素

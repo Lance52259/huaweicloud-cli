@@ -268,7 +268,13 @@ func upgrade() (err error) {
 
     err = ioutil.WriteFile(fileName, body, 0644)
     if err != nil {
-        return
+        if os.IsPermission(err) {
+            return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, config.Language))
+        }
+        if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
+            return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR, config.Language))
+        }
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, config.Language, err.Error()))
     }
     if fileType == "zip" {
         err = decompressZipFile(fileName)

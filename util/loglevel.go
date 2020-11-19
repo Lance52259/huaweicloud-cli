@@ -41,7 +41,13 @@ func MakeDirIfNotExist(dir string) error {
         // 给当前用户读写执行权限，不给group和other任何权限
         err = os.MkdirAll(dir, 0700)
         if err != nil {
-            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_FAILED_ERROR, Language, dir))
+            if os.IsPermission(err) {
+                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, Language, GetMetadataFilePath()))
+            }
+            if strings.Contains(err.Error(), NoSpaceToWritStr) {
+                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, Language, GetMetadataFilePath()))
+            }
+            return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, Language, GetMetadataFilePath(), err.Error()))
         }
     }
     return nil
@@ -100,4 +106,13 @@ func CLIDebug(str string) {
             debugLog.Println(str)
         }
     }
+}
+
+func GetMetadataFilePath() string {
+    if IsWindows() {
+        return GetMessage(MSG_MEAT_DATA_WINDOWS_FILE_PATH_TIP, Language)
+    } else if IsMacOS() {
+        return GetMessage(MSG_MEAT_DATA_MAC_FILE_PATH_TIP, Language)
+    }
+    return GetMessage(MSG_MEAT_DATA_LINUX_FILE_PATH_TIP, Language)
 }

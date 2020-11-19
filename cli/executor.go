@@ -381,8 +381,16 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
     }
     err = ioutil.WriteFile(dir+string(os.PathSeparator)+objectName, bodyByte, 0600)
     if err != nil {
-        return fmt.Errorf(util.GetMessage(util.MSG_SAVE_FILE_FAILED, config.Language))
-
+        if os.IsPermission(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_PERMISSION_ERROR, config.Language, dir))
+        }
+        if os.IsNotExist(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NOT_EXIST_ERROR, config.Language, dir))
+        }
+        if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NO_SPACE_ERROR, config.Language, dir))
+        }
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_FAILED, config.Language, err.Error()))
     }
     return nil
 }

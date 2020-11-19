@@ -94,12 +94,15 @@ func getUsage(param *meta.InnerParam) string {
         }
         return str
     }
-
-    usageArr := strings.Split(tmpArr[0], "。")
+    splitSymbol := "。"
+    if config.Language == config.LangEn {
+        splitSymbol = util.Separator
+    }
+    usageArr := strings.Split(tmpArr[0], splitSymbol)
     str := usageArr[0]
     var prefix string
     if str != util.NullString {
-        prefix = "。"
+        prefix = splitSymbol
     }
 
     if (param.ParamName == userProjectId) || (param.ParamName == config.SystemProjectId) {
@@ -124,7 +127,10 @@ func getRequired(param *meta.InnerParam) (paramValue string) {
 }
 
 func getRegionOrProjectUsage(key string) string {
-    return fmt.Sprintf("若之前在配置里添加过%s,调用时可以不输入,也可以输入特定的%s;若未在配置中添加过,调用时必须输入", key, key)
+    if key == config.SystemProjectId {
+        return util.GetMessageWithTwoParam(util.MSG_PROJECT_ID_TIP, config.Language, key, key)
+    }
+    return util.GetMessageWithTwoParam(util.MSG_REGION_ID_TIP, config.Language, key, key)
 }
 
 func isHiddenParam(name string) bool {

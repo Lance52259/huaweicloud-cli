@@ -36,7 +36,7 @@ func NewFileCache(fcType CacheType, filename string, data CliData, loadFlag bool
 func (fc *FileCache) Load() error {
     dataByte, err := util.ReadFileWithLock(fc.filename)
     if err != nil || fc.Data == nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_LOAD_FAILED_ERROR, Language, filepath.Base(fc.filename)))
+        return err
     }
     if fc.updateTime, err = fc.Data.Parse(dataByte); err != nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_FORMAT_ERROR, Language, filepath.Base(fc.filename)))
@@ -58,8 +58,8 @@ func (fc *FileCache) Write() error {
     }
 
     if err = util.WriteFileWithLock(fc.filename, dataByte); err != nil {
-        util.CLIDebug(fmt.Sprintf("Update cache time failed:%v", err))
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_WRITE_FAILED_ERROR, Language, filepath.Base(fc.filename)))
+        util.CLIDebug(fmt.Sprintf("Failed to write metadata file:%v", err))
+        return err
     }
     return nil
 }

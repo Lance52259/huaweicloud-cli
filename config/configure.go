@@ -125,23 +125,52 @@ func saveConfiguration(configuration Configuration) error {
     cryptKey, err := getEncryptCryptKey(decryptCryptKey, rootCryptKey, nonceStr)
     if err != nil {
         util.CLIDebug("Failed to get message while save configuration.")
-        return err
+        return fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR, Language))
     }
     configuration.Crypter = cryptKey
     configBytes, err := json.MarshalIndent(configuration, util.NullString, util.Tabs)
     if err != nil {
-        return err
+        return fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR, Language))
     }
 
-    path := meta.GetRootPath() + configFile
-    return ioutil.WriteFile(path, configBytes, 0600)
+    if err = ioutil.WriteFile(meta.GetRootPath()+configFile, configBytes, 0600); err != nil {
+        if os.IsPermission(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, Language, getConfigFilePath()))
+        }
+        if os.IsNotExist(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, Language, getConfigFilePath()))
+        }
+        if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, Language, getConfigFilePath()))
+        }
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, Language, err.Error()))
+    }
+    return nil
+}
+
+// 写入配置问件到本地，并根据异常返回相应信息
+func writeConfigureFileToLocal(filename string, data []byte, perm os.FileMode) error {
+    err := ioutil.WriteFile(filename, data, perm)
+    if err != nil {
+        if os.IsPermission(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, Language, util.GetMetadataFilePath()))
+        }
+        if os.IsNotExist(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, Language, util.GetMetadataFilePath()))
+        }
+        if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, Language, util.GetMetadataFilePath()))
+        }
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, Language, err.Error()))
+    }
+    return nil
 }
 
 // 切换nonce
 func changeNonce(configuration *Configuration) error {
     nonceStr, err := util.GenerateCryptKey()
     if err != nil {
-        return err
+        return fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR, Language))
     }
 
     if &configuration.Profiles == nil {
@@ -374,12 +403,12 @@ func GetConfiguration() (Configuration, error) {
         if err = saveConfiguration(configuration); err != nil {
             util.RemovePath(meta.GetRootPath()+cipherFile, meta.GetRootPath()+cipherRoot)
             util.RenamePath(configPathBak, configPath)
-            return configuration, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_ERROR, Language))
+            return configuration, err
         }
     } else {
         cipherKey, err := getCipherKey()
         if err != nil {
-            return configuration, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+            return configuration, err
         }
 
         rootCryptKey := util.CreateCryptKey(cipherKey.roots, configuration.Nonce)
@@ -391,7 +420,7 @@ func GetConfiguration() (Configuration, error) {
         configuration.Crypter = cryptKey
         if saveFlag {
             if err = saveConfiguration(configuration); err != nil {
-                return configuration, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_ERROR, Language))
+                return configuration, err
             }
         }
     }
@@ -716,14 +745,7 @@ func ModifyConfiguration(paramMap map[string]string) error {
     }
     configuration.modifyProfile(profile)
     configuration.CurrentProfile = profile.ProfileName
-    err := saveConfiguration(configuration)
-    if err != nil {
-        if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_SET_FAILED_BY_PERMISSION, Language, getConfigFilePath()))
-        }
-        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_SET_FAILED, Language))
-    }
-    return nil
+    return saveConfiguration(configuration)
 }
 
 // 增加或修改配置信息
