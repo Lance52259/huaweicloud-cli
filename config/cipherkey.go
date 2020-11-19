@@ -3,6 +3,7 @@ package config
 
 import (
     "encoding/json"
+    "fmt"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io/ioutil"
@@ -53,17 +54,18 @@ func LoadCipherKey() (CipherKey, error) {
 
     cipherBytes, err := ioutil.ReadFile(cipherPath)
     if err != nil {
-        util.CLIDebug("Read config file failed.")
-        return cipherKey, err
+        if os.IsPermission(err) {
+            return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, Language, util.GetMetadataFilePath()))
+        }
+        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
     }
 
     err = json.Unmarshal(cipherBytes, &cipherKey)
     if err != nil {
-        return cipherKey, err
+        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_DESTROYED_ERROR, Language))
     }
     roots, err := readRootKeys(cipherKey)
     if err != nil {
-        util.CLIDebug("Read config path failed.")
         return cipherKey, err
     }
     cipherKey.roots = roots
@@ -74,25 +76,27 @@ func getCipherKey() (CipherKey, error) {
     var cipherKey CipherKey
 
     cipherPath := meta.GetRootPath() + cipherFile
-    if _, err := os.Stat(cipherPath); os.IsNotExist(err) {
-        util.CLIDebug("Config file is not exist.")
-        return cipherKey, err
+    if _, err := os.Stat(cipherPath); err != nil {
+        if os.IsPermission(err) {
+            return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, Language, util.GetMetadataFilePath()))
+        }
+        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
     }
 
     cipherBytes, err := ioutil.ReadFile(cipherPath)
     if err != nil {
-        util.CLIDebug("Read config file failed.")
-        return cipherKey, err
+        if os.IsPermission(err) {
+            return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, Language, util.GetMetadataFilePath()))
+        }
+        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
     }
 
     err = json.Unmarshal(cipherBytes, &cipherKey)
     if err != nil {
-        util.CLIDebug("Parser config file failed.")
-        return cipherKey, err
+        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_DESTROYED_ERROR, util.Language))
     }
     roots, err := readRootKeys(cipherKey)
     if err != nil {
-        util.CLIDebug("Read config path failed.")
         return cipherKey, err
     }
     cipherKey.roots = roots
@@ -110,7 +114,13 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
         rootFile := meta.GetRootPath() + cipherRoot + separator + path
         rootKey, err := ioutil.ReadFile(rootFile)
         if err != nil {
-            return roots, err
+            if os.IsPermission(err) {
+                return roots, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, Language, util.GetMetadataFilePath()))
+            }
+            return roots, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+        }
+        if len(rootKey) != RootLen {
+            return roots, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, Language))
         }
         roots[index+1] = string(rootKey)
     }
@@ -120,14 +130,10 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
 func saveCipherKey(cipherKey CipherKey) error {
     cipherBytes, err := json.MarshalIndent(cipherKey, util.NullString, util.Tabs)
     if err != nil {
-        return err
+        return fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR, Language))
     }
     path := meta.GetRootPath() + cipherFile
-    err = ioutil.WriteFile(path, cipherBytes, 0400)
-    if err != nil {
-        return err
-    }
-    return nil
+    return writeConfigureFileToLocal(path, cipherBytes, 0400)
 }
 
 func createRootCipher() (string, [4]string, error) {
@@ -137,7 +143,10 @@ func createRootCipher() (string, [4]string, error) {
     if err == nil {
         err = os.RemoveAll(parentPath)
         if err != nil {
-            return util.NullString, roots, err
+            if os.IsPermission(err) {
+                return util.NullString, roots, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, Language, util.GetMetadataFilePath()))
+            }
+            return util.NullString, roots, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_DELETE_ERROR, Language, err.Error()))
         }
     }
     if err = util.MakeDirIfNotExist(parentPath); err != nil {
@@ -149,17 +158,17 @@ func createRootCipher() (string, [4]string, error) {
     for i := 1; i < len(roots); i++ {
         path, err := util.GenerateRandomData(cipherPathLen)
         if err != nil {
-            return util.NullString, roots, err
+            return util.NullString, roots, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR, Language))
         }
         rootCipherPath += path + separator
         file, err := util.GenerateRandomData(cipherPathLen)
         if err != nil {
-            return util.NullString, roots, err
+            return util.NullString, roots, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR, Language))
         }
         rootCipherPath += file + Semicolon
         data, err := util.GenerateRandomData(RootLen)
         if err != nil {
-            return util.NullString, roots, err
+            return util.NullString, roots, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR, Language))
         }
         roots[i] = data
         err = createRootFile(parentPath, path, file, data)
@@ -177,7 +186,7 @@ func createRootFile(parentPath string, dir string, filename string, data string)
         return err
     }
     fileName := path + separator + filename
-    return ioutil.WriteFile(fileName, []byte(data), 0400)
+    return writeConfigureFileToLocal(fileName, []byte(data), 0400)
 }
 
 // 密匙组件超时时更新密匙

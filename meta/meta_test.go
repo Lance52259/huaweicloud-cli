@@ -5,6 +5,7 @@ import (
     "github.com/stretchr/testify/assert"
     "io/ioutil"
     "math"
+    "strings"
     "testing"
 )
 
@@ -48,7 +49,16 @@ func TestRemoveServiceTemplate(t *testing.T) {
         servicePath, err := ioutil.ReadDir(GetTemplateMetaPath() + serviceDir.Name())
         if err == nil {
             apiPath := GetServicePath(serviceDir.Name())
-            removeServiceTemplate(servicePath, apiPath)
+            template := removeServiceTemplate(servicePath, apiPath)
+            assert.True(t, template)
         }
     }
+}
+
+func TestReplaceFilePath(t *testing.T) {
+    SetDefaultPath()
+    path := replaceFilePath(GetTemplateMetaPath())
+    assert.True(t, strings.Contains(path, "{"))
+    path = replaceFilePath("C:/aaa/ccc/bbb")
+    assert.True(t, strings.Contains(path, "aaa"))
 }
