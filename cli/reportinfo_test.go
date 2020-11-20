@@ -114,6 +114,7 @@ func TestSendHelpReportInfo(t *testing.T) {
                 "--cli-profile=test01",
             }
 
+            wg.Add(1)
             SendHelpReportInfo("NovaListVersions", params)
 
             assert.Equal(t, "test01", config.CurrentProfile.ProfileName)
@@ -124,6 +125,7 @@ func TestSendHelpReportInfo(t *testing.T) {
                 "--help",
             }
             config.CurrentProfile = config.Profile{}
+            wg.Add(1)
             SendHelpReportInfo(util.NullString, params)
 
             assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
@@ -133,6 +135,7 @@ func TestSendHelpReportInfo(t *testing.T) {
                 "--help",
             }
             config.CurrentProfile = config.Profile{}
+            wg.Add(1)
             SendHelpReportInfo(util.NullString, params)
 
             assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
