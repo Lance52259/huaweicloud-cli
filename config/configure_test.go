@@ -874,3 +874,10 @@ func TestLogShowHelp(t *testing.T) {
     logShowHelp()
     assert.True(t, true)
 }
+
+func TestWriteConfigureFileToLocal(t *testing.T) {
+    meta.SetDefaultPath()
+    err := writeConfigureFileToLocal(meta.GetRootPath()+"test.txt", []byte("testBytes"), 0600)
+    assert.Nil(t, err)
+    util.RemovePath(meta.GetRootPath() + "test.txt")
+}

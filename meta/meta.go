@@ -2,7 +2,6 @@
 package meta
 
 import (
-    "fmt"
     "hwcloudcli/util"
     "io/ioutil"
     "math"
@@ -79,39 +78,69 @@ func GetFullFileName(service string, file string) string {
     return GetServicePath(service) + file
 }
 
-func removeRegionList(apiPath string) error {
+// 移除服务目录下的region_list文件夹
+func removeRegionList(apiPath string) bool {
     regionFilePath := apiPath + RegionListDir + string(os.PathSeparator)
     regionListPath, err := ioutil.ReadDir(apiPath + RegionListDir)
     if err != nil {
-        return err
+        if os.IsNotExist(err) {
+            return true
+        } else if os.IsPermission(err) {
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, Language, replaceFilePath(apiPath+RegionListDir)))
+        } else {
+            util.Warnln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, Language))
+        }
+        return false
     }
     for _, regionFile := range regionListPath {
         if !regionFile.IsDir() && strings.Contains(regionFile.Name(), RegionListFile) {
             _ = os.Remove(regionFilePath + regionFile.Name())
         }
     }
-    return nil
+    return true
 }
 
 // 删除模板元数据目录下的所有缓存数据
-func removeTemplate() {
+func removeTemplate() bool {
+    cleanResult := true
+
     templatePath, err := ioutil.ReadDir(GetTemplateMetaPath())
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("Failed to get template path,err: %v.", err))
-        return
+        if os.IsNotExist(err) {
+            return true
+        } else if os.IsPermission(err) {
+            util.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, Language, replaceFilePath(GetTemplateMetaPath())))
+        } else {
+            util.Errorln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, Language))
+        }
+        return false
     }
+    var tempFilePath string
     for _, serviceDir := range templatePath {
-        servicePath, err := ioutil.ReadDir(GetTemplateMetaPath() + serviceDir.Name())
+        tempFilePath = GetTemplateMetaPath() + serviceDir.Name()
+        servicePath, err := ioutil.ReadDir(tempFilePath)
         if err != nil {
+            if os.IsNotExist(err) {
+                continue
+            } else if os.IsPermission(err) {
+                util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, Language, replaceFilePath(tempFilePath)))
+            } else {
+                util.Warnln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, Language))
+            }
+            cleanResult = false
             continue
         }
 
         apiPath := GetServicePath(serviceDir.Name())
-        removeServiceTemplate(servicePath, apiPath)
+        if !removeServiceTemplate(servicePath, apiPath) && cleanResult {
+            cleanResult = false
+        }
     }
+    return cleanResult
 }
 
-func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) {
+func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
+    cleanResult := true
     for _, apiFile := range servicePath {
         if !apiFile.IsDir() && strings.HasSuffix(apiFile.Name(), YamlSuffix) {
             _ = os.Remove(apiPath + apiFile.Name())
@@ -129,33 +158,53 @@ func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) {
         }
 
         if apiFile.IsDir() && apiFile.Name() == RegionListDir {
-            err := removeRegionList(apiPath)
-            if err != nil {
-                util.CLIDebug(fmt.Sprintf("Failed to remove regions,err: %v.", err))
+            if !removeRegionList(apiPath) && cleanResult {
+                cleanResult = false
             }
         }
     }
+    return cleanResult
+}
+
+func replaceFilePath(originPath string) string {
+    split := strings.Split(originPath, ".hcloud"+string(os.PathSeparator))
+    if len(split) == 2 {
+        return util.GetMetadataFilePath() + split[1]
+    }
+    return originPath
 }
 
 // 删除服务列表缓存数据
-func removeSystemCache() {
+func removeSystemCache() bool {
     metaPath, err := ioutil.ReadDir(GetMetadataPath())
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("Failed to remove system cache,err: %v.", err))
-        return
+        if os.IsNotExist(err) {
+            return true
+        }
+        if os.IsPermission(err) {
+            util.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, Language, replaceFilePath(GetMetadataPath())))
+        } else {
+            util.Errorln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, Language))
+        }
+        return false
     }
     for _, subMeta := range metaPath {
-        if !subMeta.IsDir() && ServiceListFile == subMeta.Name() {
+        if !subMeta.IsDir() && subMeta.Name() == ServiceListFile {
             _ = os.Remove(GetMetadataPath() + ServiceListFile)
         }
     }
+    return true
 }
 
 // 删除服务列表及模板元数据目录下的所有缓存数据
 func ClearMeta() {
-    removeTemplate()
-    removeSystemCache()
-    util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_SUCCESS, Language))
+    cleanTemplateResult := removeTemplate()
+    cleanSystemCacheResult := removeSystemCache()
+    if cleanTemplateResult && cleanSystemCacheResult {
+        util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_SUCCESS, Language))
+    } else {
+        util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_HALF_SUCCESS, Language))
+    }
 }
 
 // 设置元数据过期时间

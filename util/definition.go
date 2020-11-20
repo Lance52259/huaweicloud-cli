@@ -55,6 +55,7 @@ const (
     CompLine            = "COMP_LINE"
     CompPoint           = "COMP_POINT"
     Tabs                = "\t"
+    NoSpaceToWritStr   = "no space left on device"
 )
 
 const (
