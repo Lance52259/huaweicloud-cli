@@ -1,5 +1,5 @@
 # 华为云命令行工具
-华为云命令行工具（Huawei Cloud CLI）是基于华为云OpenAPI建立的管理工具。您可以通过此工具调用华为云OpenAPI来管理您的华为云产品。该工具提供的命令与华为云OpenAPI一一对应，灵活性高且易于扩展。
+华为云命令行工具（Huawei Cloud CLI）是基于华为云OpenAPI建立的管理工具，软件安装完成之后软件的属主为当前用户。您可以通过此工具调用华为云OpenAPI来管理您的华为云产品。该工具提供的命令与华为云OpenAPI一一对应，灵活性高且易于扩展。
 
 ## 特性：
 Huawei Cloud CLI基于GO-lang语言开发，以OpenAPI为元数据驱动命令解析与执行，最终以HTTPS协议与华为云OpenAPI交互，具备如下特性：
@@ -11,11 +11,11 @@ Huawei Cloud CLI基于GO-lang语言开发，以OpenAPI为元数据驱动命令�
 命令行使用举例：
 
     $ hcloud --help                             //系统级帮助，列出使用帮助
-    $ hcloud ecs --help                         //列出ecs服务可用api列表
+    $ hcloud RDS --help                         //列出RDS服务可用api列表
     $ hcloud configure --help                   //配置功能帮助
-    $ hcloud ecs NovaListServers --help         //列出具体API接口参数信息
-    $ hcloud vpc ListVpcs --profile=default     //配置AK/SK或者token后调用api
-    $ hcloud vpc ListVpcs --region=cn-north-1 --project-id=xxx --access-key=xxx --secret-key=xxx //不配置AKSK或者token时调用api
+    $ hcloud ProjectMan createIssue --help      //列出具体API接口参数信息
+    $ hcloud DCS ListAllDCSInstances --profile=default     //配置AK/SK或者token后调用api
+    $ hcloud DCS ListAllDCSInstances --region=cn-north-1 --project-id=xxx --access-key=xxx --secret-key=xxx   //不配置AKSK或者token时调用api
 
 更多帮助请使用--help查询，在线帮助文档请参考：https://support.huaweicloud.com/devg-hcli/hcli_01.html。
 

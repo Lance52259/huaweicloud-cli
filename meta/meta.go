@@ -128,9 +128,8 @@ func removeTemplate() bool {
         }
 
         apiPath := GetServicePath(serviceDir.Name())
-        template := removeServiceTemplate(servicePath, apiPath)
-        if cleanResult && !template {
-            cleanResult = template
+        if !removeServiceTemplate(servicePath, apiPath) && cleanResult {
+            cleanResult = false
         }
     }
     return cleanResult
@@ -155,9 +154,8 @@ func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
         }
 
         if apiFile.IsDir() && apiFile.Name() == RegionListDir {
-            temp := removeRegionList(apiPath)
-            if cleanResult && !temp {
-                cleanResult = temp
+            if !removeRegionList(apiPath) && cleanResult {
+                cleanResult = false
             }
         }
     }

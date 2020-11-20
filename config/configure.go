@@ -148,7 +148,7 @@ func saveConfiguration(configuration Configuration) error {
     return nil
 }
 
-// 写入配置问件到本地，并根据异常返回相应信息
+// 写入配置文件到本地，并根据异常返回相应信息
 func writeConfigureFileToLocal(filename string, data []byte, perm os.FileMode) error {
     err := ioutil.WriteFile(filename, data, perm)
     if err != nil {
