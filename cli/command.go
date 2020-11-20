@@ -126,7 +126,8 @@ func printOperationParams(service string, paramsLib []meta.InnerParam) {
 
 func (c *Command) help(serviceCmd []string) {
     // 上报用户信息
-    SendHelpReportInfo(c.operation, serviceCmd)
+    wg.Add(1)
+    go SendHelpReportInfo(c.operation, serviceCmd)
     service := c.service
     operation := c.operation
 

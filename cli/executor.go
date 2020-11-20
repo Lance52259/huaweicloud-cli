@@ -1439,42 +1439,7 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
 }
 
 func sendRequest(request *http.Request, isTargetApi bool) (*http.Response, error) {
-    client := &http.Client{
-        // 指定此客户端请求的时间限制。超时包括连接时间、任何重定向和读取响应正文。零表示没有超时
-        Timeout: TimeoutMap[config.ReadTimeout],
-        Transport: &http.Transport{
-            Proxy: http.ProxyFromEnvironment,
-            DialContext: (&net.Dialer{
-                // 拨号等待连接完成的最大时间，零表示没有超时
-                Timeout: TimeoutMap[config.ConnectTimeout],
-                // 指定活动网络连接的保活探测间隔。如果为零，则使用默认值（当前为15秒）发送保活探测（如果协议和操作系统支持）。
-                KeepAlive: 30 * time.Second,
-                DualStack: true,
-            }).DialContext,
-            ForceAttemptHTTP2: true,
-            MaxIdleConns:      100,
-            // 空闲（保持活动）连接在关闭它之前保持空闲的最长时间。
-            IdleConnTimeout: 90 * time.Second,
-            // 等待TLS握手的最大时长，零表示没有超时
-            TLSHandshakeTimeout: 10 * time.Second,
-            // 指定在请求具有“Expect: 100-continue”标头时，在完全写入请求标头后等待服务器的第一个响应标头的时间量。零表示没有超时，并导致立即发送正文，而无需等待服务器批准。此时间不包括发送请求头的时间。
-            ExpectContinueTimeout: 1 * time.Second,
-            TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13},
-        },
-    }
-
-    if InnerRequestFlag {
-        client = &http.Client{
-            Timeout: TimeoutMap[config.ReadTimeout],
-            Transport: &http.Transport{
-                DialContext: (&net.Dialer{
-                    // 拨号等待连接完成的最大时间，零表示没有超时
-                    Timeout: TimeoutMap[config.ConnectTimeout],
-                }).DialContext,
-                TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-            },
-        }
-    }
+    client := buildHttpClient(TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout])
     request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
 
     currentProfile := config.GetCurrentProfile()
@@ -1500,6 +1465,46 @@ func sendRequest(request *http.Request, isTargetApi bool) (*http.Response, error
             strconv.Itoa(currentProfile.RetryCount+1), strconv.Itoa(currentProfile.RetryCount)))
     }
     return nil, fmt.Errorf(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR, config.Language))
+}
+
+func buildHttpClient(readTimeout, connectTimeout time.Duration) *http.Client {
+    client := &http.Client{
+        // 指定此客户端请求的时间限制。超时包括连接时间、任何重定向和读取响应正文。零表示没有超时
+        Timeout: readTimeout,
+        Transport: &http.Transport{
+            Proxy: http.ProxyFromEnvironment,
+            DialContext: (&net.Dialer{
+                // 拨号等待连接完成的最大时间，零表示没有超时
+                Timeout: connectTimeout,
+                // 指定活动网络连接的保活探测间隔。如果为零，则使用默认值（当前为15秒）发送保活探测（如果协议和操作系统支持）。
+                KeepAlive: 30 * time.Second,
+                DualStack: true,
+            }).DialContext,
+            ForceAttemptHTTP2: true,
+            MaxIdleConns:      100,
+            // 空闲（保持活动）连接在关闭它之前保持空闲的最长时间。
+            IdleConnTimeout: 90 * time.Second,
+            // 等待TLS握手的最大时长，零表示没有超时
+            TLSHandshakeTimeout: 10 * time.Second,
+            // 指定在请求具有“Expect: 100-continue”标头时，在完全写入请求标头后等待服务器的第一个响应标头的时间量。零表示没有超时，并导致立即发送正文，而无需等待服务器批准。此时间不包括发送请求头的时间。
+            ExpectContinueTimeout: 1 * time.Second,
+            TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13},
+        },
+    }
+
+    if InnerRequestFlag {
+        client = &http.Client{
+            Timeout: readTimeout,
+            Transport: &http.Transport{
+                DialContext: (&net.Dialer{
+                    // 拨号等待连接完成的最大时间，零表示没有超时
+                    Timeout: connectTimeout,
+                }).DialContext,
+                TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+            },
+        }
+    }
+    return client
 }
 
 func getContentTypeParam(headers []string) bool {
@@ -1889,9 +1894,8 @@ func processServiceCommand(serviceCmd []string) {
     }
     setTableParams(cliContext, command.definition)
     // 构建上报用户信息
-    reportInfo := ConstructReportInfo(command.operation, regionValue, serviceCmd)
-    go SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
     wg.Add(1)
+    go SendCmdReportInfo(command.operation, regionValue, serviceCmd)
     command.execute(cliContext)
 }
 
@@ -1936,7 +1940,8 @@ func ProcessCommand(inputCmd []string) {
     // 处理 hcloud 与 hcloud --help
     if !PreCheckInput(command) {
         // 上报用户信息
-        SendHelpReportInfo(util.NullString, command)
+        wg.Add(1)
+        go SendHelpReportInfo(util.NullString, command)
         if len(command) < 2 {
             SystemHelp(false)
         } else {
@@ -1984,7 +1989,7 @@ func checkTimeoutParams(commandStr []string) error {
     var paramsMap = make(map[string]string)
     for _, v := range commandStr {
         paramKey, paramValue := getParamDetail(v)
-        if util.IsElemInSlice(paramKey, getTimeoutParamList) {
+        if util.IsElemInSlice(paramKey, timeoutParamList) {
             paramsMap[paramKey] = paramValue
         }
     }
