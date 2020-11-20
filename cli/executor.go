@@ -1888,15 +1888,11 @@ func processServiceCommand(serviceCmd []string) {
         command.help(serviceCmd)
         return
     }
-
     setTableParams(cliContext, command.definition)
-
     // 构建上报用户信息
-    debugTemp := util.DebugMode
-    util.DebugMode = false
     reportInfo := ConstructReportInfo(command.operation, regionValue, serviceCmd)
-    SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
-    util.DebugMode = debugTemp
+    go SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
+    wg.Add(1)
     command.execute(cliContext)
 }
 
@@ -1940,14 +1936,14 @@ func ProcessCommand(inputCmd []string) {
 
     // 处理 hcloud 与 hcloud --help
     if !PreCheckInput(command) {
+        // 上报用户信息
+        SendHelpReportInfo(util.NullString, command)
         if len(command) < 2 {
             SystemHelp(false)
         } else {
             SystemHelp(true)
         }
-
-        // 上报用户信息
-        SendHelpReportInfo(util.NullString, command)
+        wg.Wait()
         return
     }
 
@@ -1958,6 +1954,7 @@ func ProcessCommand(inputCmd []string) {
         return
     }
     processServiceCommand(command)
+    wg.Wait()
 }
 
 func removeSystemParam(inputParams []string, targetParams ...string) []string {
@@ -1988,7 +1985,7 @@ func checkTimeoutParams(commandStr []string) error {
     var paramsMap = make(map[string]string)
     for _, v := range commandStr {
         paramKey, paramValue := getParamDetail(v)
-        if paramKey == config.ReadTimeout || paramKey == config.ConnectTimeout || paramKey == config.ConnectTimeoutWithCli || paramKey == config.ReadTimeoutWithCli || paramKey == config.ProfileField || paramKey == config.ProfileFieldWithCli {
+        if util.IsElemInSlice(paramKey, getTimeoutParamList) {
             paramsMap[paramKey] = paramValue
         }
     }

@@ -114,7 +114,6 @@ func TestSetCLIWorkMode(t *testing.T) {
 }
 
 func TestMakeDirIfNotExist(t *testing.T) {
-
     curDir := "TestMKDir"
     _, err := os.Stat(curDir)
     assert.True(t, os.IsNotExist(err))
@@ -124,6 +123,20 @@ func TestMakeDirIfNotExist(t *testing.T) {
     _, err = os.Stat(curDir)
     assert.False(t, os.IsNotExist(err))
     _ = os.Remove(curDir)
+}
+
+func TestSetCliAbsPath(t *testing.T) {
+    result := SetCliAbsPath()
+    assert.Nil(t, result)
+}
+
+func TestIsDryRun(t *testing.T) {
+    DryRunMode = true
+    result := IsDryRun()
+    assert.True(t, result)
+    DryRunMode = false
+    result = IsDryRun()
+    assert.False(t, result)
 }
 
 func TestIsDebug(t *testing.T) {

@@ -3,13 +3,16 @@ package cli
 
 import (
     "bytes"
+    "crypto/tls"
     "encoding/json"
     "fmt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io/ioutil"
+    "net"
     "net/http"
+    "runtime"
     "strings"
     "time"
 )
@@ -37,54 +40,89 @@ func CreateReportInfo() ReportInfo {
 
 // 上报用户使用信息
 func SendReportInfoRequest(reportInfo ReportInfo, url string) {
+    defer wg.Done()
     if !isNeedSendReportInfo() {
         return
     }
     jsons, err := json.Marshal(reportInfo)
     if err != nil {
-        util.CLIDebug("Marshal reportInfo error:" + err.Error())
         return
     }
 
-    util.CLIDebug("Report info by url:" + url)
-    util.CLIDebug("Report info by body:" + string(jsons))
     body := bytes.NewReader(jsons)
     request, err := http.NewRequest(postMethod, url, body)
     if err != nil {
-        util.CLIDebug("New request error:" + err.Error())
         return
     }
 
     request.Header.Add(contentTypeKey, tagApplicationJson)
 
-    err = getCredential(request, meta.AkSk)
+    tempProfile := config.GetCurrentProfile()
+    err = getCredential(request, tempProfile.AuthMode)
     if err != nil {
-        util.CLIDebug("Get credential error:" + err.Error())
         return
     }
-    response, err := sendRequest(request, false)
 
+    response, err := sendReportRequest(request)
     if err != nil {
         if url == config.ReportInfoUrl {
             url = config.ReportInfoUrlBack
-            SendReportInfoRequest(reportInfo, url)
+            go SendReportInfoRequest(reportInfo, url)
+            wg.Add(1)
         }
-        util.CLIDebug("Send request error:" + err.Error())
         return
     }
 
     if !isSuccess(response.StatusCode) {
         if url == config.ReportInfoUrl {
             url = config.ReportInfoUrlBack
-            SendReportInfoRequest(reportInfo, url)
-            util.CLIDebug(fmt.Sprintf("Status code is failed: %v", response.StatusCode))
+            go SendReportInfoRequest(reportInfo, url)
+            wg.Add(1)
         }
     } else {
-        if err = saveReport(); err != nil {
-            util.CLIDebug("Failed to save report.")
-        }
-        util.CLIDebug(fmt.Sprintf("Status code is success: %v", response.StatusCode))
+        _ = saveReport()
     }
+}
+
+func sendReportRequest(request *http.Request) (*http.Response, error) {
+    client := &http.Client{
+        // 指定此客户端请求的时间限制。超时包括连接时间、任何重定向和读取响应正文。零表示没有超时
+        Timeout: 500 * time.Millisecond,
+        Transport: &http.Transport{
+            Proxy: http.ProxyFromEnvironment,
+            DialContext: (&net.Dialer{
+                // 拨号等待连接完成的最大时间，零表示没有超时
+                Timeout: 200 * time.Millisecond,
+                // 指定活动网络连接的保活探测间隔。如果为零，则使用默认值（当前为15秒）发送保活探测（如果协议和操作系统支持）。
+                KeepAlive: 30 * time.Second,
+                DualStack: true,
+            }).DialContext,
+            ForceAttemptHTTP2: true,
+            MaxIdleConns:      100,
+            // 空闲（保持活动）连接在关闭它之前保持空闲的最长时间。
+            IdleConnTimeout: 90 * time.Second,
+            // 等待TLS握手的最大时长，零表示没有超时
+            TLSHandshakeTimeout: 10 * time.Second,
+            // 指定在请求具有“Expect: 100-continue”标头时，在完全写入请求标头后等待服务器的第一个响应标头的时间量。零表示没有超时，并导致立即发送正文，而无需等待服务器批准。此时间不包括发送请求头的时间。
+            ExpectContinueTimeout: 1 * time.Second,
+            TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13},
+        },
+    }
+
+    if InnerRequestFlag {
+        client = &http.Client{
+            Timeout: 500 * time.Millisecond,
+            Transport: &http.Transport{
+                DialContext: (&net.Dialer{
+                    // 拨号等待连接完成的最大时间，零表示没有超时
+                    Timeout: 200 * time.Millisecond,
+                }).DialContext,
+                TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+            },
+        }
+    }
+    request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
+    return client.Do(request)
 }
 
 // 构建上报用户信息
@@ -147,11 +185,9 @@ func SendHelpReportInfo(operation string, commandStr []string) {
     if config.CurrentProfile.XAuthToken == util.NullString && (config.CurrentProfile.AccessKeyId == util.NullString || config.CurrentProfile.SecretAccessKey == util.NullString) {
         return
     }
-    debugTemp := util.DebugMode
-    util.DebugMode = false
     reportInfo := ConstructReportInfo(operation, util.NullString, commandStr)
-    SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
-    util.DebugMode = debugTemp
+    go SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
+    wg.Add(1)
 }
 
 func isNeedSendReportInfo() bool {

@@ -126,7 +126,7 @@ func printOperationParams(service string, paramsLib []meta.InnerParam) {
 
 func (c *Command) help(serviceCmd []string) {
     // 上报用户信息
-    defer SendHelpReportInfo(c.operation, serviceCmd)
+    SendHelpReportInfo(c.operation, serviceCmd)
     service := c.service
     operation := c.operation
 
@@ -179,14 +179,14 @@ func (c *Command) processCustomInfo() error {
 func (c *Command) execute(cliContext *Context) {
     cliRequest, err := cliContext.constructCLIRequest()
     if err != nil {
-        util.CliLogErrorAndErrorln(err)
+        util.Errorln(err)
         return
     }
 
     if c.HandleBeforeRequest != nil {
         err = c.HandleBeforeRequest(cliContext, &cliRequest)
         if err != nil {
-            util.CliLogErrorAndErrorln(err)
+            util.Errorln(err)
             return
         }
     }

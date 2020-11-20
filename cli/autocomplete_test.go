@@ -36,7 +36,11 @@ func TestParseCompletion(t *testing.T) {
 func TestAutoCompletion(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    complete := ParseCompletion("hcloud --help css ShowPolicy ", "29")
+    complete := ParseCompletion("hcloud --help ", "14")
+    AutoCompletion(complete)
+    complete = ParseCompletion("hcloud -- ", "10")
+    AutoCompletion(complete)
+    complete = ParseCompletion("hcloud --help css ShowPolicy ", "29")
     AutoCompletion(complete)
     complete = ParseCompletion("hcloud HWCloudCliTest Add ", "26")
     AutoCompletion(complete)
