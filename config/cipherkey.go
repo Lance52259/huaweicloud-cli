@@ -123,11 +123,7 @@ func saveCipherKey(cipherKey CipherKey) error {
         return err
     }
     path := meta.GetRootPath() + cipherFile
-    err = ioutil.WriteFile(path, cipherBytes, 0400)
-    if err != nil {
-        return err
-    }
-    return nil
+    return ioutil.WriteFile(path, cipherBytes, 0400)
 }
 
 func createRootCipher() (string, [4]string, error) {

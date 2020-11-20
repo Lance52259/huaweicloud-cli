@@ -79,8 +79,8 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
             go SendReportInfoRequest(reportInfo, url)
             wg.Add(1)
         }
-    } else {
-        _ = saveReport()
+    } else if err := saveReport(); err != nil {
+        return
     }
 }
 
