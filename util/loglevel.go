@@ -119,7 +119,9 @@ func (cl *CliLogger) removeUnnecessaryFile() {
     }
     logFile, err := ioutil.ReadDir(cl.Path)
     if err != nil {
-        Warnln(GetMessageWithOneParam(MSG_REMOVE_LOG_TO_FILE_ERROR, Language, err.Error()))
+        if !os.IsNotExist(err) {
+            Warnln(GetMessageWithOneParam(MSG_REMOVE_LOG_TO_FILE_ERROR, Language, err.Error()))
+        }
         return
     }
 

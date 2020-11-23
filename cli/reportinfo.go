@@ -10,6 +10,7 @@ import (
     "hwcloudcli/util"
     "io/ioutil"
     "net/http"
+    "runtime"
     "strings"
     "time"
 )
@@ -42,49 +43,37 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
     }
     jsons, err := json.Marshal(reportInfo)
     if err != nil {
-        util.CLIDebug("Marshal reportInfo error:" + err.Error())
         return
     }
 
-    util.CLIDebug("Report info by url:" + url)
-    util.CLIDebug("Report info by body:" + string(jsons))
     body := bytes.NewReader(jsons)
     request, err := http.NewRequest(postMethod, url, body)
     if err != nil {
-        util.CLIDebug("New request error:" + err.Error())
         return
     }
 
     request.Header.Add(contentTypeKey, tagApplicationJson)
 
-    err = getCredential(request, meta.AkSk)
+    tempProfile := config.GetCurrentProfile()
+    err = getCredential(request, tempProfile.AuthMode)
     if err != nil {
-        util.CLIDebug("Get credential error:" + err.Error())
-        return
-    }
-    response, err := sendRequest(request, false)
-
-    if err != nil {
-        if url == config.ReportInfoUrl {
-            url = config.ReportInfoUrlBack
-            SendReportInfoRequest(reportInfo, url)
-        }
-        util.CLIDebug("Send request error:" + err.Error())
         return
     }
 
-    if !isSuccess(response.StatusCode) {
+    response, err := sendReportRequest(request)
+    if err != nil || !isSuccess(response.StatusCode) {
         if url == config.ReportInfoUrl {
-            url = config.ReportInfoUrlBack
-            SendReportInfoRequest(reportInfo, url)
-            util.CLIDebug(fmt.Sprintf("Status code is failed: %v", response.StatusCode))
+            SendReportInfoRequest(reportInfo, config.ReportInfoUrlBack)
         }
-    } else {
-        if err = saveReport(); err != nil {
-            util.CLIDebug("Failed to save report.")
-        }
-        util.CLIDebug(fmt.Sprintf("Status code is success: %v", response.StatusCode))
+    } else if err := saveReport(); err != nil {
+        return
     }
+}
+
+func sendReportRequest(request *http.Request) (*http.Response, error) {
+    client := buildHttpClient(500*time.Millisecond, 200*time.Millisecond)
+    request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
+    return client.Do(request)
 }
 
 // 构建上报用户信息
@@ -129,8 +118,16 @@ func buildRequest(endpoint string, path string, mode meta.AuthMode) *meta.CLIReq
     return cliRequest
 }
 
+// 上报调用接口类信息
+func SendCmdReportInfo(operation, regionValue string, commandStr []string) {
+    defer wg.Done()
+    reportInfo := ConstructReportInfo(operation, regionValue, commandStr)
+    SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
+}
+
 // 上报帮助类信息
 func SendHelpReportInfo(operation string, commandStr []string) {
+    defer wg.Done()
     var profileName string
     profileValue, paramKey := getReservedItemValueByName(commandStr, config.ProfileField)
     if len(profileValue) > 0 {
@@ -147,11 +144,8 @@ func SendHelpReportInfo(operation string, commandStr []string) {
     if config.CurrentProfile.XAuthToken == util.NullString && (config.CurrentProfile.AccessKeyId == util.NullString || config.CurrentProfile.SecretAccessKey == util.NullString) {
         return
     }
-    debugTemp := util.DebugMode
-    util.DebugMode = false
     reportInfo := ConstructReportInfo(operation, util.NullString, commandStr)
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
-    util.DebugMode = debugTemp
 }
 
 func isNeedSendReportInfo() bool {
