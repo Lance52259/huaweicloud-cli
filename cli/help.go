@@ -67,13 +67,13 @@ func SystemHelp(flag bool) {
     fmt.Printf("%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
     optionHelp()
     fmt.Printf("\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP, config.Language))
-    util.Noteln(util.SpaceStr + strings.Join(systemCommand, util.NewlineSeparator+util.SpaceStr))
+    util.Noteln(util.SpaceStr + strings.Join(systemCommand, util.NewlineSeparator+util.SpaceStr) + util.NewlineSeparator)
     if flag {
         serviceSupport()
     } else {
         util.Warnln(util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP, config.Language))
     }
-    util.Warnln(fmt.Sprintf("\n%s\n\n", util.GetMessage(util.MSG_GET_MORE_INFORMATION_TIP, config.Language)))
+    util.Warnln(fmt.Sprintf("\n%s\n", util.GetMessage(util.MSG_GET_MORE_INFORMATION_TIP, config.Language)))
 }
 
 func getUsage(param *meta.InnerParam) string {

@@ -588,7 +588,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
         regionListUrl += "&info_version=" + operation[1]
     }
     util.CLIDebug(fmt.Sprintf("RegionListUrl=%v", regionListUrl))
-    request, err := http.NewRequest("GET", regionListUrl, bytes.NewBuffer([]byte("")))
+    request, err := http.NewRequest(getMethod, regionListUrl, bytes.NewBuffer([]byte("")))
     if err != nil {
         return nil, err
     }

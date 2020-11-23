@@ -55,10 +55,6 @@ func getNewCliFileFromZip(reader *zip.ReadCloser, fileMode os.FileMode) error {
 
         // 如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
         if strings.HasSuffix(rf.Name, ".doc") || strings.HasSuffix(rf.Name, ".md") {
-            // 判断文档文件大小
-            if int64(rf.UncompressedSize64) > util.MaxUpdateFileSize {
-                return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR, config.Language))
-            }
             // 保存在本地
             w, err := os.Create(util.CliHome + string(os.PathSeparator) + rf.Name)
             if err != nil {
@@ -70,11 +66,6 @@ func getNewCliFileFromZip(reader *zip.ReadCloser, fileMode os.FileMode) error {
                 return err
             }
         } else {
-            // 判断可执行文件大小
-            if int64(rf.UncompressedSize64) > util.MaxUploadFileSize {
-                return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR, config.Language))
-            }
-
             // 二进制文件 进行升级
             var opt update.Options
             opt.TargetPath = util.CliFileAbsPath
@@ -104,15 +95,7 @@ func decompressZipFile(zipFileName string) error {
         }
     }()
 
-    if len(reader.File) != 3 {
-        return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR, config.Language))
-    }
-    err = getNewCliFileFromZip(reader, fileMode)
-    if err != nil {
-        return err
-    }
-
-    return nil
+    return getNewCliFileFromZip(reader, fileMode)
 }
 
 func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode) error {
@@ -172,12 +155,7 @@ func decompressTargzFile(fileName string) error {
         }
     }()
 
-    err = getNewCliFileFromGzip(gr, fileMode)
-    if err != nil {
-        return err
-    }
-
-    return nil
+    return getNewCliFileFromGzip(gr, fileMode)
 }
 
 func sendUpdateRequest(url string, contentType string) ([]byte, error) {

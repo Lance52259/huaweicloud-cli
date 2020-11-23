@@ -6,6 +6,7 @@ import (
     "hwcloudcli/devstar"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "sync"
     "time"
 )
 
@@ -55,6 +56,8 @@ const (
     paramPositionHeader   = "header"
     openApiV3             = "3"
 )
+
+var wg sync.WaitGroup
 
 type CmdType string
 
@@ -286,6 +289,8 @@ var (
     cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun}
     regionConflictApi    = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0"}
     CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1"}
+    timeoutParamList  = []string{config.ConnectTimeout, config.ReadTimeout, config.ConnectTimeoutWithCli,
+        config.ReadTimeoutWithCli, config.ProfileField, config.ProfileFieldWithCli}
 )
 
 var confParameters = map[string][]string{
