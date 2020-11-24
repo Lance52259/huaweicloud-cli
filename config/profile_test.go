@@ -77,6 +77,7 @@ func TestProfile_IsValid(t *testing.T) {
 }
 
 func TestProfile_GetEncryptToken(t *testing.T) {
+    meta.SetDefaultPath()
     paramMap := make(map[string]string)
     tokenValue := "1"
     profileName := "test"
@@ -199,7 +200,9 @@ func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
 
     p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
-
+    if err != nil {
+        return
+    }
     err = p.SetEncryptAkAndSk("TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX02")
     assert.Nil(t, err)
     secretAccessKey, err := p.GetEncryptSecretAccessKey()

@@ -261,44 +261,6 @@ func isOperationValid(service string, operation string) (valid, isMultiple bool,
     }
     return
 }
-/*func isOperationValid(service string, operation string) (isMultiple bool, standardOperation string, err error) {
-    operations, isLocalCache, err := getServiceOperations(service)
-    if err != nil {
-        return
-    }
-
-    isMultiple = operations.IsMultiple
-
-    contain, standardOperation := apiContainParamIgnoreCase(operation, operations.ApiList)
-    if contain {
-        return
-    }
-
-    if !isLocalCache {
-        err = util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, operation))
-        return
-    }
-
-    remoteOperations, err := getOperationsFromRemote(service, config.ApiListUrl)
-    if err != nil {
-        return
-    }
-
-    fileName := meta.GetFullFileName(service, meta.ApiListFile)
-    servicePath := meta.GetServicePath(service)
-    err = util.MakeDirIfNotExist(servicePath)
-    if err == nil {
-        newCache := meta.NewFileCache(meta.OperationCacheType, fileName, remoteOperations, true)
-        newCache.Write()
-    }
-
-    isMultiple = remoteOperations.IsMultiple
-    contain, standardOperation = apiContainParamIgnoreCase(operation, operations.ApiList)
-    if !contain {
-        err = util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, operation))
-    }
-    return
-}*/
 
 func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool) {
     service := commandStr[1]
@@ -1718,13 +1680,11 @@ func processResponse(response *http.Response, cliContext *Context) {
     if contentType == util.NullString {
         util.CliLogErrorAndPrintln(bodyStr)
     } else {
-        result, err := util.GetPrettyJson(bodyStr)
-        if err != nil {
-            util.CliError.Errorln(err)
-            util.CliLogError(err)
-            return
-        }
+        result, errorCenterLink := util.GetPrettyJson(bodyStr, cliContext.command.service)
         util.CliLogErrorAndPrintln(result)
+        if errorCenterLink != util.NullString {
+            fmt.Println(errorCenterLink)
+        }
     }
 }
 

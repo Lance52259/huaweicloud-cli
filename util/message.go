@@ -211,14 +211,13 @@ const (
     MSG_OPEN_METADATA_FILE_ERROR                             = "OPEN_METADATA_FILE_ERROR"
     MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR               = "OPEN_METADATA_FILE_BY_PERMISSION_ERROR"
     MSG_OPEN_METADATA_DIR_NOT_EXIST_ERROR                    = "OPEN_METADATA_DIR_NOT_EXIST_ERROR"
-
     MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR                    = "TOO_MANY_COLUMNS_TO_DISPLAY_ERROR"
     MSG_OUTPUT_COLS_USAGE_TIP                                = "OUTPUT_COLS_USAGE_TIP"
     MSG_OUTPUT_ROWS_USAGE_TIP                                = "OUTPUT_ROWS_USAGE_TIP"
     MSG_OUTPUT_COLS_PARAM_ERROR                              = "OUTPUT_COLS_PARAM_ERROR"
     MSG_OUTPUT_ROWS_PARAM_ERROR                              = "OUTPUT_ROWS_PARAM_ERROR"
     MSG_PARAM_NOT_ARRAY_OR_SLICE_ERROR                       = "PARAM_NOT_ARRAY_OR_SLICE_ERROR"
-    MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR              = "MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR"
+    MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR              = "PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR"
     MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_OR_SLICE_ERROR           = "OUTPUT_ROWS_PARAM_NOT_ARRAY_OR_SLICE_ERROR"
     MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR = "OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR"
     MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR         = "OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR"
@@ -242,7 +241,7 @@ const (
     MSG_CONNECT_TIMEOUT_USAGE_TIP                            = "CONNECT_TIMEOUT_USAGE_TIP"
     MSG_RETRY_COUNT_USAGE_TIP                                = "RETRY_COUNT_USAGE_TIP"
     MSG_DRYRUN_USAGE_TIP                                     = "DRYRUN_USAGE_TIP"
-    MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP                       = "MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP"
+    MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP                       = "SKIP_INVOKE_IN_DRYRUN_MODE_TIP"
     MSG_JSONINPUT_FILE_PARSE_ERROR                           = "JSONINPUT_FILE_PARSE_ERROR"
     MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP        = "PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP"
     MSG_PARAMETER_POSITION_CONFIRM_TIP                       = "PARAMETER_POSITION_CONFIRM_TIP"
@@ -283,16 +282,17 @@ const (
     MSG_PARAM_SHOUD_BE_INT_ERROR                             = "PARAM_SHOUD_BE_INT_ERROR"
     MSG_WRITE_LOG_TO_FILE_ERROR                              = "WRITE_LOG_TO_FILE_ERROR"
     MSG_REMOVE_LOG_TO_FILE_ERROR                             = "REMOVE_LOG_TO_FILE_ERROR"
-    MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR              = "MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR"
-    MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR          = "MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR"
-    MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR                = "MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR"
-    MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR                  = "MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR"
+    MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR              = "READ_LOG_CONFIGURATION_PERMISSION_ERROR"
+    MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR          = "READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR"
+    MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR                = "READ_LOG_CONFIGURATION_OVERSIZE_ERROR"
+    MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR                  = "READ_LOG_CONFIGURATION_FORMAT_ERROR"
+    MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS                     = "ERROR_CENTER_LINK_WITH_CODE_TIPS"
+    MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS                  = "ERROR_CENTER_LINK_WITH_NO_CODE_TIPS"
     MSG_TABLE_OUTPUT_ERROR                                   = "TABLE_OUTPUT_ERROR"
     MSG_CHECK_SHA256_VALUE_TIP                               = "CHECK_SHA256_VALUE_TIP"
     MSG_GET_CURRENT_USER_HOME_ERROR                          = "GET_CURRENT_USER_HOME_ERROR"
     MSG_UPDATE_RESPONSE_FAILED_ERROR                         = "UPDATE_RESPONSE_FAILED_ERROR"
     MSG_REQUEST_BODY_PARSE_ERROR                             = "REQUEST_BODY_PARSE_ERROR"
-
 )
 
 func init() {
@@ -436,7 +436,6 @@ func paramInit() {
     dict[ MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_EN_SUFFIX] = "Failed to generate a random index."
     dict[MSG_GET_CURRENT_USER_HOME_ERROR+LANG_CN_SUFFIX] = "获取当前用户家目录失败:%s."
     dict[MSG_GET_CURRENT_USER_HOME_ERROR+LANG_EN_SUFFIX] = "Failed to get the home dir of the current user:%s."
-
 }
 
 func outPutParamInit() {
@@ -474,7 +473,6 @@ func outPutParamInit() {
     dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_EN_SUFFIX] = "Too many columns to display."
     dict[ MSG_TABLE_OUTPUT_ERROR+LANG_CN_SUFFIX] = "表格化输出错误:%s"
     dict[ MSG_TABLE_OUTPUT_ERROR+LANG_EN_SUFFIX] = "An error occurs in the table output:%s."
-
 }
 
 func updateInit() {
@@ -877,6 +875,10 @@ func apiexplorerInit() {
     dict[MSG_INPUT_VALID_REGION_FAILED+LANG_EN_SUFFIX] = "The value of region: %s is not supported, the currently supported regions are as follows: %s"
     dict[MSG_INPUT_VALID_CLI_REGION_FAILED+LANG_CN_SUFFIX] = "cli-region的值:%s不支持,当前支持的区域值如下: %s"
     dict[MSG_INPUT_VALID_CLI_REGION_FAILED+LANG_EN_SUFFIX] = "The value of cli-region: %s is not supported. The currently supported regions are as follows: %s."
+    dict[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS+LANG_CN_SUFFIX] = "错误详情参见API错误中心: https://apierrorcenter.developer.huaweicloud.com/apierrorcenter?keyword=%s&product=%s"
+    dict[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS+LANG_EN_SUFFIX] = "Please refer to API Error Center for error details: https://apierrorcenter.developer.huaweicloud.com/apierrorcenter?keyword=%s&product=%s."
+    dict[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS+LANG_CN_SUFFIX] = "错误详情参见API错误中心: https://apierrorcenter.developer.huaweicloud.com/apierrorcenter/errorcode?product=%s"
+    dict[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS+LANG_EN_SUFFIX] = "Please refer to API Error Center for error details: https://apierrorcenter.developer.huaweicloud.com/apierrorcenter/errorcode?product=%s."
 }
 
 func GetMessageWithOneParam(msgCode string, lang string, str string) (message string) {
