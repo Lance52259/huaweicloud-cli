@@ -60,9 +60,16 @@ func (p Profile) GetEncryptToken() (string, error) {
 }
 
 // 设置profile的token
-func (p *Profile) SetEncryptToken(token string) {
-    cryptData, _ := util.AesEncrypt([]byte(token), util.GCM, p.config.Crypter, p.config.Nonce)
-    p.XAuthToken = util.Base64Encode(cryptData)
+func (p *Profile) SetEncryptToken(token string) error {
+    if token != util.NullString {
+        cryptData, err := util.AesEncrypt([]byte(token), util.GCM, p.config.Crypter, p.config.Nonce)
+        if err != nil {
+            util.CLIDebug("Failed to set encrypt token.")
+            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+        }
+        p.XAuthToken = util.Base64Encode(cryptData)
+    }
+    return nil
 }
 
 func (p *Profile) setExpiredTime(expiredTime string) {
@@ -146,7 +153,7 @@ func (p *Profile) setProfileName(profileName string) {
 func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
     if string(authMode) != util.NullString {
         if authMode != meta.AkSk && authMode != meta.XAuthToken {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, Mode, string(authMode)))
+            return util.UseError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, Mode, string(authMode)))
         }
         p.AuthMode = authMode
     }
@@ -166,11 +173,16 @@ func (p *Profile) SetDomainId(domainId string) error {
 }
 
 // 设置profile的security-token
-func (p *Profile) setEncryptSecurityToken(stsToken string) {
+func (p *Profile) setEncryptSecurityToken(stsToken string)  error {
     if stsToken != util.NullString {
-        cryptData, _ := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.Crypter, p.config.Nonce)
+        cryptData, err := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.Crypter, p.config.Nonce)
+        if err != nil {
+            util.CLIDebug("Failed to set encrypt security token.")
+            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+        }
         p.SecurityToken = util.Base64Encode(cryptData)
     }
+    return nil
 }
 
 // 获取解密后的临时token
@@ -207,10 +219,22 @@ func (p Profile) GetEncryptAccessKeyId() (string, error) {
 
 // 设置profile的AKSK,校验并加密AK和SK
 func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
-    cryptAk, _ := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.config.Crypter, p.config.Nonce)
-    p.AccessKeyId = util.Base64Encode(cryptAk)
-    cryptSk, _ := util.AesEncrypt([]byte(SecretAccessKey), util.GCM, p.config.Crypter, p.config.Nonce)
-    p.SecretAccessKey = util.Base64Encode(cryptSk)
+    if AccessKeyId != util.NullString {
+        cryptAk, err := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.config.Crypter, p.config.Nonce)
+        if err != nil {
+            util.CLIDebug("Failed to set encrypt AK.")
+            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+        }
+        p.AccessKeyId = util.Base64Encode(cryptAk)
+    }
+    if SecretAccessKey != util.NullString {
+        cryptSk, err := util.AesEncrypt([]byte(SecretAccessKey), util.GCM, p.config.Crypter, p.config.Nonce)
+        if err != nil {
+            util.CLIDebug("Failed to set encrypt SK.")
+            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+        }
+        p.SecretAccessKey = util.Base64Encode(cryptSk)
+    }
     return nil
 }
 

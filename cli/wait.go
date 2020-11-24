@@ -30,13 +30,13 @@ func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContex
 
     bodyBytes, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        return waitCtx, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_WAIT_TIMEOUT_ERROR, config.Language, cliContext.command.operation))
+        return waitCtx, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, config.Language, cliContext.command.operation, err.Error()))
     }
 
     var bodyMap = make(map[string]interface{})
     err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
     if err != nil {
-        return waitCtx, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_WAIT_TIMEOUT_ERROR, config.Language, cliContext.command.operation))
+        return waitCtx, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, config.Language, cliContext.command.operation, err.Error()))
     }
 
     response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
@@ -78,13 +78,14 @@ func (wCtx *WaitContext) doWait() {
 
         bodyBytes, err := ioutil.ReadAll(response.Body)
         if err != nil {
+            util.CliError.Errorln(err)
             break
         }
 
         var bodyMap = make(map[string]interface{})
         err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
         if err != nil {
-            util.Errorln(err)
+            util.CliError.Errorln(err)
             break
         }
 
@@ -97,12 +98,12 @@ func (wCtx *WaitContext) doWait() {
 
         err = response.Body.Close()
         if err != nil {
-            util.Errorln(err)
+            util.CliError.Errorln(err)
         }
     }
 
     if leftLoopCount > 0 {
-        util.Errorln(util.GetMessage(util.MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR, config.Language))
+        util.CliError.Errorln(util.GetMessage(util.MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR, config.Language))
     }
-    util.Errorln(util.GetMessage(util.MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR, config.Language))
+    util.CliError.Errorln(util.GetMessage(util.MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR, config.Language))
 }

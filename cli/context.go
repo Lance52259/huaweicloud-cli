@@ -62,7 +62,7 @@ func NewCLIContext(command *Command, inputParams []string, regionValue string) (
     if len(retryCountValue) > 0 {
         retryCountInt, err := config.CheckRetryCount(retryCountKey, retryCountValue)
         if err != nil {
-            return nil, err
+            return nil, util.UseError.FomatError(err)
         }
         currentProfile := config.GetCurrentProfile()
         currentProfile.SetRetryCount(retryCountInt)
@@ -103,7 +103,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
     }
 
     if err := ctx.getInputJsonFile(); err != nil {
-        return err
+        return util.UseError.FomatError(err)
     }
     // 排序
     sort.Sort(UserParamSlice(ctx.bodyParams))
@@ -134,7 +134,7 @@ func (ctx *Context) putParamToCtxByPosition(both bool, paramPosition ParamPositi
     case option:
         return nil
     default:
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, config.Language, item, string(paramPosition)))
+        return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, config.Language, item, string(paramPosition)))
     }
     return nil
 }
@@ -218,20 +218,18 @@ func (ctx *Context) setProfile() error {
     return err
 }
 
-func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) error {
+func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) {
     if strings.EqualFold(obsServer, ctx.command.service) {
         bucket := getItemValueByName(ctx.headerParams, util.HeaderHost)
         if len(bucket) > 0 {
             strArr := strings.Split(bucket, util.Separator)
             if util.IsSelfDefHost(bucket) {
                 cliRequest.Host = strArr[0]
-                return nil
+                return
             }
             cliRequest.Host = strArr[0] + util.Separator + cliRequest.Host
         }
     }
-
-    return nil
 }
 
 func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
@@ -351,7 +349,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
     if ctx.jsonInput != nil && ctx.jsonInput.Body != nil {
         cliRequest.Body, err = util.ConvertMapToJsonStr(ctx.jsonInput.Body)
         if err != nil {
-            return fmt.Errorf(util.GetMessage(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, config.Language))
+            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, config.Language, err.Error()))
         }
 
         return
@@ -359,7 +357,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 
     requestBody, err := getRequestTemplateBody(ctx.command.definition)
     if err != nil {
-        return fmt.Errorf(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR, config.Language))
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, config.Language, err.Error()))
     }
 
     if requestBody == nil {
@@ -373,7 +371,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 
     cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.BodyMap[paramPositionBody])
     if err != nil {
-        return fmt.Errorf(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR, config.Language))
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, config.Language, err.Error()))
     }
 
     return
@@ -400,13 +398,13 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
         paramKey, paramValue := getParamDetail(param)
         innerParam, err := getInnerParam(param)
         if err != nil {
-            return err
+            return util.UseError.FomatError(err)
         }
 
         if innerParam.ParamType != string(fileParamType) {
             err = mpWriter.WriteField(paramKey, paramValue)
             if err != nil {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, err.Error()))
+                return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, err.Error()))
             }
             continue
         }
@@ -414,27 +412,27 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
         // 对文件名及文件大小进行校验
         realPath, err := util.CheckUploadFileSize(paramValue, paramKey, util.MaxUploadFileSize)
         if err != nil {
-            return err
+            return util.UseError.FomatError(err)
         }
         formFile, formFileErr := mpWriter.CreateFormFile(paramKey, filepath.Base(realPath))
         if formFileErr != nil {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, formFileErr.Error()))
+            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, formFileErr.Error()))
         }
         file, fileErr := os.Open(realPath)
         if fileErr != nil {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, paramKey))
+            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, paramKey))
         }
 
         _, fileCopyErr := io.Copy(formFile, file)
         if fileCopyErr != nil {
             _ = file.Close()
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, fileCopyErr.Error()))
+            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, fileCopyErr.Error()))
         }
         _ = file.Close()
     }
     err := mpWriter.Close()
     if err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, err.Error()))
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, err.Error()))
     }
     cliRequest.ContentType = mpWriter.FormDataContentType()
     cliRequest.Body = formDataBuff
@@ -469,19 +467,16 @@ func (ctx *Context) getAuthMode() meta.AuthMode {
 }
 
 func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
-    err = ctx.buildHost(cliRequest)
-    if err != nil {
-        return
-    }
+    ctx.buildHost(cliRequest)
 
     err = ctx.buildPath(cliRequest)
     if err != nil {
-        return
+        return util.UseError.FomatError(err)
     }
 
     err = ctx.buildQuery(cliRequest)
     if err != nil {
-        return
+        return util.CliError.FomatError(err)
     }
     err = ctx.buildRequestBody(cliRequest)
     if err != nil {
@@ -499,8 +494,10 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
     authMode := ctx.getAuthMode()
     cliRequest.AuthMode = authMode
 
-    err = ctx.addDomainIdHeader(cliRequest, authMode, config.IsGlobalService)
-    return err
+    if err := ctx.addDomainIdHeader(cliRequest, authMode, config.IsGlobalService); err != nil {
+        return util.UseError.FomatError(err)
+    }
+    return nil
 }
 
 func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest, authMode meta.AuthMode, globalService bool) error {
@@ -556,13 +553,13 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
         regionListPath := meta.GetServicePath(service) + meta.RegionListDir
         if err = util.MakeDirIfNotExist(regionListPath); err == nil {
             newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
-            _ = newCache.Write()
+            newCache.Write()
         }
         return remoteRegionList, isLocalCache, nil
     }
 
     if fileErr == nil && fileCache.IsExpired() {
-        _ = fileCache.Write()
+        fileCache.Write()
         return fileCache.Data.(*meta.ApiRegionList), isLocalCache, nil
     }
 
@@ -581,7 +578,7 @@ func SetInnerRequestFlag() {
 func getApiRegionListFromRemote(service, requestUrl string, operation []string, isMultiple bool) (*meta.ApiRegionList, error) {
     if isMultiple && len(operation) == 1 {
         // 如果服务是多版本服务，则接口调用时必须传入版本信息
-        return nil, fmt.Errorf(util.GetMessage(util.MSG_NO_API_VERSION_ERROR, config.Language))
+        return nil, util.UseError.FomatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR, config.Language))
     }
     regionListUrl := fmt.Sprintf("%s?product_short=%s&api_name=%s", requestUrl, getServiceName(service), operation[0])
     if len(operation) == 2 {
@@ -590,7 +587,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
     util.CLIDebug(fmt.Sprintf("RegionListUrl=%v", regionListUrl))
     request, err := http.NewRequest(getMethod, regionListUrl, bytes.NewBuffer([]byte("")))
     if err != nil {
-        return nil, err
+        return nil, util.CliError.FomatError(err)
     }
 
     request.Header.Add("X-language", setFormatLang(config.Language))
@@ -600,7 +597,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
             requestUrl = config.RegionListUrlBackup
             return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
         }
-        return nil, err
+        return nil, util.OpenApiError.FomatError(err)
     }
 
     bodyByte, err := parseResponseBody(response)
@@ -609,12 +606,12 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
             requestUrl = config.RegionListUrlBackup
             return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
         }
-        return nil, err
+        return nil, util.CliError.FomatError(err)
     }
 
     regionList, err := parseRegionList(bodyByte)
     if err != nil {
-        return nil, err
+        return nil, util.CliError.FomatError(err)
     }
 
     regionListInfo := meta.ApiRegionList{}

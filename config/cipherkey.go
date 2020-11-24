@@ -66,6 +66,7 @@ func LoadCipherKey() (CipherKey, error) {
     }
     roots, err := readRootKeys(cipherKey)
     if err != nil {
+        util.CLIDebug("Read config path failed.")
         return cipherKey, err
     }
     cipherKey.roots = roots
@@ -207,7 +208,7 @@ func UpdateCipher() {
     if nowTime-createTime < UpdaterDiff {
         return
     }
-
+    util.CLIDebug("Start to update config files.")
     configPath := meta.GetRootPath() + configFile
     configPathBak := meta.GetRootPath() + configFileBak
 
@@ -227,6 +228,7 @@ func UpdateCipher() {
 
     // 备份config.json文件内容
     if _, err = util.CopyFile(configPathBak, configPath); err != nil {
+        util.CLIDebug(fmt.Sprintf("Failed to copy config file: %s.", err.Error()))
         return
     }
     defer util.RemovePath(configPathBak)
@@ -242,7 +244,7 @@ func UpdateCipher() {
         defer util.RemovePath(rootPathBak, cipherFilePathBak)
 
         if err = saveConfiguration(configuration); err != nil {
-            util.CLIDebug("Save config file failed while update.")
+            util.CLIDebug("Failed to save config:" + err.Error())
             rollback()
             return
         }
@@ -273,6 +275,7 @@ func resetRootKey() (CipherKey, error) {
     rootPathBak := meta.GetRootPath() + cipherRootBak
     err := os.Rename(rootPath, rootPathBak)
     if err != nil {
+        util.CLIDebug(fmt.Sprintf("Failed to rename file %s.", cipherRoot))
         return cipherKey, err
     }
 
@@ -280,6 +283,7 @@ func resetRootKey() (CipherKey, error) {
     cipherFilePathBak := meta.GetRootPath() + cipherFileBak
     err = os.Rename(cipherFilePath, cipherFilePathBak)
     if err != nil {
+        util.CLIDebug(fmt.Sprintf("Failed to rename file %s.", cipherFile))
         util.RemovePath(rootPath)
         util.RenamePath(rootPathBak, rootPath)
         return cipherKey, err

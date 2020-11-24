@@ -19,11 +19,11 @@ var obsNecessaryHeader = []string{headerContentMd5, headerContentType, headerDat
 // 生成AKSK模式下凭证
 func GetCredentialAKSK(request *http.Request, AccessKey string, SecretKey string) error {
     if len(AccessKey) == 0 || len(SecretKey) == 0 {
-        return fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR, Language))
+        return fmt.Errorf(GetMessageWithOneParam(MSG_INVALID_AKSK_ERROR, Language, NullString))
     }
     _, err := signer.Sign(request, AccessKey, SecretKey)
     if err != nil {
-        return fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR, Language))
+        return fmt.Errorf(GetMessageWithOneParam(MSG_INVALID_AKSK_ERROR, Language, err.Error()))
     }
     return nil
 }
@@ -180,6 +180,7 @@ func Base64Encode(input []byte) string {
 func Base64Decode(input string) ([]byte, error) {
     output, err := base64.StdEncoding.DecodeString(input)
     if err != nil {
+        CLIDebug("Failed to decode:" + err.Error())
         return []byte(NullString), fmt.Errorf(GetMessage(MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, Language))
     }
     return output, nil

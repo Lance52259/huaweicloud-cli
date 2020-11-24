@@ -153,7 +153,7 @@ func AssociationService(commandStr []string, service, input string) {
 
     split := strings.Split(input, refSeparator)
     if len(split) > 2 {
-        util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
         helpCmd.help(commandStr)
         return
     }
@@ -163,7 +163,7 @@ func AssociationService(commandStr []string, service, input string) {
         lowerOperation := strings.ToLower(apiName)
         if strings.Contains(lowerOperation, strings.ToLower(split[0])) {
             if !isValidInput {
-                util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
+                util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
                 fmt.Printf("\n%s\n\n", util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP, config.Language))
                 isValidInput = true
             }
@@ -189,7 +189,7 @@ func AssociationService(commandStr []string, service, input string) {
     if isValidInput {
         util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, config.Language, service)))
     } else {
-        util.Errorln(service, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
         helpCmd.help(commandStr)
     }
 }
@@ -297,7 +297,7 @@ func writeLocalCache(fileName string, items []string, globalService []string) {
     serviceList.Items = items
     serviceList.GlobalServer = globalService
     newCache := meta.NewFileCache(meta.ServiceCacheType, fileName, serviceList, true)
-    _ = newCache.Write()
+    newCache.Write()
 }
 
 func getServiceOperations(service string) (*meta.OperationList, bool, error) {
@@ -319,13 +319,13 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
         err = util.MakeDirIfNotExist(servicePath)
         if err == nil {
             newCache := meta.NewFileCache(meta.OperationCacheType, fileName, remoteOperations, true)
-            _ = newCache.Write()
+            newCache.Write()
         }
         return remoteOperations, isLocalCache, nil
     }
 
     if FileErr == nil && fileCache.IsExpired() {
-        _ = fileCache.Write()
+        fileCache.Write()
         isLocalCache = true
         if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
             return item, isLocalCache, nil
@@ -336,10 +336,10 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
 }
 
 func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
-    util.CLIDebug(fmt.Sprintf("ServicesUrl=%v", requestUrl))
+    util.CLIDebug("ServicesUrl=" + requestUrl)
     request, err := http.NewRequest(getMethod, requestUrl, bytes.NewBuffer([]byte("")))
     if err != nil {
-        return nil, nil, err
+        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error()))
     }
 
     response, err := sendRequest(request, false)
@@ -349,8 +349,7 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
             return getServicesFromRemote(requestUrl)
         }
         util.CLIDebug(fmt.Sprintf("Failed to get services from [%v].", config.ServicesUrl))
-        return nil, nil, err
-
+        return nil, nil, util.OpenApiError.FomatError(err)
     }
 
     var services []string
@@ -362,15 +361,15 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
             requestUrl = config.ServicesUrlBackup
             return getServicesFromRemote(requestUrl)
         }
-        return nil, nil, err
+        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error()))
     }
 
     if err = util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
-        return nil, nil, err
+        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error()))
     }
     servicesMap, ok := dataMap[groupsStr]
     if !ok {
-        return nil, nil, err
+        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, util.NullString))
     }
 
     if dataArr, ok := servicesMap.([]interface{}); ok {
@@ -405,7 +404,7 @@ func getAllService() ([]string, []string, bool, error) {
     }
 
     if fileErr == nil && fileCache.IsExpired() {
-        _ = fileCache.Write()
+        fileCache.Write()
         isLocalCache = true
         item, ok := fileCache.Data.(*meta.ServiceList)
         if ok && item.GlobalServer != nil {
@@ -413,7 +412,7 @@ func getAllService() ([]string, []string, bool, error) {
         }
     }
 
-    return nil, nil, isLocalCache, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error()))
+    return nil, nil, isLocalCache, err
 }
 
 // 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
@@ -429,7 +428,7 @@ func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, er
 func getApiDetailFromRemote(service, requestUrl string, operation []string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
     if isMultiple && len(operation) == 1 {
         // 如果服务是多版本服务，则接口调用时必须传入版本信息
-        return nil, fmt.Errorf(util.GetMessage(util.MSG_NO_API_VERSION_ERROR, config.Language))
+        return nil, util.UseError.FomatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR, config.Language))
     }
 
     url := fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", requestUrl, service, operation[0], region)
@@ -443,7 +442,7 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
     util.CLIDebug(fmt.Sprintf("ApiUrl=%v", url))
     request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, err
+        return nil, util.CliError.FomatError(err)
     }
     request.Header.Add("X-language", setFormatLang(config.ApiDetailLanguage))
     response, err := sendRequest(request, false)
@@ -452,7 +451,7 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
             requestUrl = config.ApiUrlBackup
             return getApiDetailFromRemote(service, requestUrl, operation, region, isMultiple)
         }
-        return nil, err
+        return nil, util.OpenApiError.FomatError(err)
     }
 
     bodyByte, err := parseResponseBody(response)
@@ -461,13 +460,13 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
             requestUrl = config.ApiUrlBackup
             return getApiDetailFromRemote(service, requestUrl, operation, region, isMultiple)
         }
-        return nil, err
+        return nil, util.CliError.FomatError(err)
     }
 
     var dataMap = make(map[string]interface{})
     err = util.ConvertStrToMap(string(bodyByte), &dataMap)
     if err != nil {
-        return nil, err
+        return nil, util.CliError.FomatError(err)
     }
 
     return getApiDefinition(dataMap)
@@ -486,7 +485,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
         url := fmt.Sprintf("%v?productshort=%v&is_cli_used=true&offset=%v&limit=100", requestUrl, getServiceName(service), offset)
         request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte("")))
         if err != nil {
-            return nil, err
+            return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, config.Language, err.Error()))
         }
 
         response, err := sendRequest(request, false)
@@ -495,7 +494,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
                 requestUrl = config.ApiListUrlBackup
                 continue
             }
-            return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, config.Language, err.Error()))
+            return nil, util.OpenApiError.FomatError(err)
         }
 
         apiCount, err := parseOperations(response, operationList)
@@ -504,7 +503,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
                 requestUrl = config.ApiListUrlBackup
                 continue
             }
-            return nil, err
+            return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, config.Language, err.Error()))
         }
 
         offset = offset + 100
@@ -537,17 +536,17 @@ func getProductTemplate(service string, operation string, region string, isMulti
         err = util.MakeDirIfNotExist(servicePath)
         if err == nil {
             newCache := meta.NewFileCache(meta.ParamCacheType, fileName, remoteApiDef, true)
-            _ = newCache.Write()
+            newCache.Write()
         }
         return remoteApiDef, nil
     }
 
     if fileErr == nil && fileCache.IsExpired() {
-        _ = fileCache.Write()
+        fileCache.Write()
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
-    return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_API_YAML_ERROR, config.Language, err.Error()))
+    return nil, err
 }
 
 func isOpenApiV3(resultMap map[string]interface{}) bool {

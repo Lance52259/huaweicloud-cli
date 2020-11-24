@@ -3,7 +3,6 @@ package cli
 
 import (
     "bufio"
-    "errors"
     "fmt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -202,7 +201,7 @@ func getLogParam(args []string) []string {
 // 获取服务参数列表
 func getServiceParam(args []string, Parameter []string) ([]string, error) {
     if len(args) < 2 {
-        return nil, errors.New(util.GetMessage(util.MSG_AUTO_COMPLETE_PARAM_ERROR, config.Language))
+        return nil, util.CliError.FomatError(util.GetMessage(util.MSG_AUTO_COMPLETE_PARAM_ERROR, config.Language))
     }
     serviceName := args[0]
     operation := args[1]
@@ -214,7 +213,7 @@ func getServiceParam(args []string, Parameter []string) ([]string, error) {
 
     flag, isMultiple, standardOperation := isOperationValid(serviceName, operation)
     if !flag {
-        return nil, err
+        return nil, nil
     }
 
     command.definition, err = getProductTemplate(serviceName, standardOperation, region, isMultiple)
@@ -356,18 +355,18 @@ func openAutoComplete() {
     s := hCloud
     bin, err := getCliPath()
     if err != nil {
-        util.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
+        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
         return
     }
     installers := getCompleteBash()
     if len(installers) <= 0 {
-        util.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR, config.Language))
+        util.CliError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR, config.Language))
         return
     }
     for _, i := range installers {
         err := i.InstallCompletion(s, bin)
         if err != nil {
-            util.Errorln(err)
+            util.CliError.Errorln(err)
             return
         }
     }
@@ -379,18 +378,18 @@ func closeAutoComplete() {
     s := hCloud
     bin, err := getCliPath()
     if err != nil {
-        util.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
+        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
         return
     }
     installers := getCompleteBash()
     if len(installers) <= 0 {
-        util.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
+        util.CliError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
         return
     }
     for _, i := range installers {
         err := i.UninstallCompletion(s, bin)
         if err != nil {
-            util.Errorln(err)
+            util.CliError.Errorln(err)
             return
         }
     }
@@ -412,7 +411,7 @@ func (b bashInstaller) InstallCompletion(cmd, bin string) error {
     }
     err := appendContentToFile(b.shellPath, completeCmd)
     if err != nil {
-        return fmt.Errorf(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR, config.Language))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR, config.Language, err.Error()))
     }
     return err
 }
@@ -458,7 +457,11 @@ func getCompleteBash() (i []completionInstaller) {
 
 // 获取bash工具的路径
 func checkFilePath(name string) string {
-    path := filepath.Join(util.GetHomePath(), name)
+    homePath, err := util.GetHomePath()
+    if err != nil {
+        return util.NullString
+    }
+    path := filepath.Join(homePath, name)
     if _, err := os.Stat(path); err != nil {
         return util.NullString
     }
@@ -469,6 +472,7 @@ func checkFilePath(name string) string {
 func lineInFile(name string, lookFor string) bool {
     file, err := os.Open(name)
     if err != nil {
+        util.CLIDebug(fmt.Sprintf("Failed to open %s for %s.", name, err.Error()))
         return false
     }
     defer file.Close()
@@ -477,6 +481,7 @@ func lineInFile(name string, lookFor string) bool {
     for {
         line, isPrefix, err := r.ReadLine()
         if err == io.EOF || err != nil {
+            util.CLIDebug("Failed to read:" + err.Error())
             return false
         }
         if isPrefix {
@@ -495,6 +500,7 @@ func lineInFile(name string, lookFor string) bool {
 func appendContentToFile(name string, content string) error {
     file, err := os.OpenFile(name, os.O_RDWR|os.O_APPEND, 0)
     if err != nil {
+        util.CLIDebug(fmt.Sprintf("Failed to open %s for %s.", name, err.Error()))
         return err
     }
     defer file.Close()
@@ -508,17 +514,21 @@ func removeContentFromFile(name string, content string) error {
     // 将文件内容复制到.bck 的备份文件中
     err := copyFile(name, backup)
     if err != nil {
+        util.CLIDebug("Failed to copy file:" + err.Error())
         return err
     }
     // 将除content之外的内容复制到临时文件中
     temp, err := removeContentToTempFile(name, content)
     if err != nil {
+        util.CLIDebug("Failed to remove content to temp file:" + err.Error())
         return err
     }
     // 将临时文件的内容复制回初始源文件中
     err = copyFile(temp, name)
     if err != nil {
+        util.CLIDebug("Failed to copy temp file:" + err.Error())
         if renameErr := os.Rename(backup, name); renameErr != nil {
+            util.CLIDebug("Failed to rename file:" + err.Error())
             err = renameErr
         }
         return err
@@ -526,6 +536,7 @@ func removeContentFromFile(name string, content string) error {
     // 删除备份文件
     err = os.Remove(backup)
     if err != nil {
+        util.CLIDebug("Failed to remove file:" + err.Error())
         return err
     }
     return os.Remove(temp)

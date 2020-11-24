@@ -31,6 +31,7 @@ func parseResponseBody(response *http.Response) ([]byte, error) {
     }
 
     if !isSuccess(response.StatusCode) {
+        util.CLIDebug("Status code:" + strconv.Itoa(response.StatusCode))
         return nil, fmt.Errorf(string(bodyByte))
     }
 
@@ -328,6 +329,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
     }
 
     if !isParamValid(paramTmpValue) {
+        util.CLIDebug("Invalid param." + paramTmpValue.ParamName)
         return fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR, config.Language))
     }
 
@@ -367,6 +369,7 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
         case paramPositionFormData:
             formParams = append(formParams, item)
         default:
+            util.CLIDebug("sort params by position.")
             return nil, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, config.Language, item.ParamName, item.Position))
         }
     }
@@ -1218,7 +1221,7 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
 
     paramArr, err := getParamObject(resultMap, &apiDef)
     if err != nil {
-        return nil, err
+        return nil, util.CliError.FomatError(err)
     }
 
     ResultMap = resultMap
@@ -1227,15 +1230,15 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
     // 将参数层层解析并赋值给apiDef：所有参数组装完成赋值给apiDef.Params；body体参数组装body模板赋值给apiDef.Request.Body
     err = setApiDefinition(paramArr, &apiDef)
     if err != nil {
-        return nil, err
+        return nil, util.CliError.FomatError(err)
     }
 
     return &apiDef, nil
 }
 
 func parseStringAndFile(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    if !IsStringValueValid(&innerParam, paramValue) {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, innerParam.ParamType))
+    if err := IsStringValueValid(&innerParam, paramValue); err != nil {
+        return err
     }
 
     upItem[paramKey] = paramValue
@@ -1243,9 +1246,9 @@ func parseStringAndFile(upItem map[string]interface{}, index int, paramKey, para
 }
 
 func parseInteger(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    ok, value := IsIntegerValueValid(&innerParam, paramValue)
-    if !ok {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, string(integerType)))
+    value, err := IsIntegerValueValid(&innerParam, paramValue)
+    if err != nil {
+        return err
     }
 
     upItem[paramKey] = value
@@ -1253,9 +1256,9 @@ func parseInteger(upItem map[string]interface{}, index int, paramKey, paramValue
 }
 
 func parseNumberAndFloat(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    ok, value := IsFloatValueValid(&innerParam, paramValue)
-    if !ok {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_VALUE_ERROR, config.Language, paramKey, innerParam.ParamType))
+    value, err := IsFloatValueValid(&innerParam, paramValue)
+    if err != nil {
+        return err
     }
 
     upItem[paramKey] = value
@@ -1288,7 +1291,7 @@ func parseArrayLike(upItem map[string]interface{}, index int, paramKey, paramVal
 }
 
 // 校验string类型的参数的枚举值、正则和长度
-func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
+func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
     if len(paramStruct.EnumValue) > 0 {
         enumList := make([]string, len(paramStruct.EnumValue))
         for key, value := range paramStruct.EnumValue {
@@ -1298,73 +1301,76 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) bool {
             }
             enumList[key] = enumStr
             if paramValue == enumStr {
-                return true
+                return nil
             }
 
         }
-        util.CLIDebug(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, config.Language, paramStruct.ParamName, "["+strings.Join(enumList, "; ")+"]"))
-        return false
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, config.Language, paramStruct.ParamName, "["+strings.Join(enumList, "; ")+"]"))
     }
+
     // 校验正则表达式
     isSpeicalRegexp := strings.Contains(paramStruct.Pattern, "?!") || strings.Contains(paramStruct.Pattern, "?=") || strings.Contains(paramStruct.Pattern, "?<=") || strings.Contains(paramStruct.Pattern, "?<!") || strings.Contains(paramStruct.Pattern, "\\u")
     if paramStruct.Pattern != util.NullString && !isSpeicalRegexp {
         regexpStr, err := regexp.Compile(paramStruct.Pattern)
         if err != nil || !regexpStr.MatchString(paramValue) {
-            util.CLIDebug(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_PATTERN_ERROR, config.Language, paramStruct.ParamName, paramStruct.Pattern))
-            return false
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_PATTERN_ERROR, config.Language, paramStruct.ParamName, paramStruct.Pattern))
         }
-        return true
+        return nil
     }
 
     if paramStruct.MinLength == 0 && paramStruct.MaxLength == 0 {
-        return true
+        return nil
     }
     valueLen := len(paramValue)
     if float64(valueLen) < paramStruct.MinLength || float64(valueLen) > paramStruct.MaxLength {
-        util.CLIDebug(util.GetMessageWithThreeParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.MinLength), fmt.Sprintf("%v", paramStruct.MaxLength)))
-        return false
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.MinLength), fmt.Sprintf("%v", paramStruct.MaxLength)))
     }
-    return true
+    return nil
 }
 
 // 校验Integer类型参数的最大和最小值
-func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, int) {
+func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (int, error) {
     value, err := strconv.Atoi(paramValue)
     if err != nil || value < 0 {
-        util.CLIDebug(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_INTEGER_ERROR, config.Language, paramStruct.ParamName))
-        return false, 0
+        return 0, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_INTEGER_ERROR, config.Language, paramStruct.ParamName))
     }
 
     if paramStruct.Minimum == 0 && paramStruct.Maximum == 0 {
-        return true, value
+        return value, nil
     }
 
     if float64(value) < paramStruct.Minimum || float64(value) > paramStruct.Maximum {
-        util.CLIDebug(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
-        return false, 0
+        return 0, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
     }
 
-    return true, value
+    return value, nil
 }
 
 // 校验float类型参数的最大和最小值
-func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (bool, float64) {
+func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (float64, error) {
     value, err := strconv.ParseFloat(paramValue, floatCount)
     if err != nil || value < 0 {
-        util.CLIDebug(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_FLOAT_ERROR, config.Language, paramStruct.ParamName))
-        return false, 0
+        return 0, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_FLOAT_ERROR, config.Language, paramStruct.ParamName))
     }
 
     if paramStruct.Minimum == 0 && paramStruct.Maximum == 0 {
-        return true, value
+        return value, nil
     }
 
     if value < paramStruct.Minimum || value > paramStruct.Maximum {
-        util.CLIDebug(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
-        return false, 0
+        return 0, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.Language, paramStruct.ParamName, fmt.Sprintf("%v", paramStruct.Minimum), fmt.Sprintf("%v", paramStruct.Maximum)))
     }
 
-    return true, value
+    return value, nil
+}
+
+// 校验bool类型的参数
+func IsBoolValueValid(paramStruct *meta.InnerParam, paramValue string) error {
+    _, err := strconv.ParseBool(paramValue)
+    if strings.EqualFold(paramValue, "t") || paramValue == "1" || err != nil {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_FLOAT_ERROR, config.Language, paramStruct.ParamName))
+    }
+    return nil
 }
 
 // 数组元素个数校验
@@ -1390,7 +1396,7 @@ func doOutput(result string, response *http.Response, cliContext *Context) {
     if cliContext.command.HandleAfterRequest != nil {
         err := cliContext.command.HandleAfterRequest(result, response, cliContext)
         if err != nil {
-            util.Errorln(err)
+            util.CliError.Errorln(err)
             return
         }
     } else {

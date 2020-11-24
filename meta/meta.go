@@ -60,12 +60,17 @@ func GetCustomMetaPath() string {
 }
 
 // 初始化元数据存放目录
-func SetDefaultPath() {
-    setRootPath(util.GetHomePath() + string(os.PathSeparator) + ".hcloud" + string(os.PathSeparator))
+func SetDefaultPath() error {
+    homePath, err := util.GetHomePath()
+    if err != nil {
+        return err
+    }
+    setRootPath(homePath + string(os.PathSeparator) + ".hcloud" + string(os.PathSeparator))
     setMetadataPath(GetRootPath() + MetadataName + string(os.PathSeparator))
     setTemplateMetaPath(GetMetadataPath() + TemplateMeta + string(os.PathSeparator))
     setCustomMetaPath(GetMetadataPath() + CustomMeta + string(os.PathSeparator))
     setLogPath(GetRootPath() + logPathName + string(os.PathSeparator))
+    return nil
 }
 
 // 获取指定服务的元数据存放路径
@@ -109,9 +114,9 @@ func removeTemplate() bool {
         if os.IsNotExist(err) {
             return true
         } else if os.IsPermission(err) {
-            util.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, Language, replaceFilePath(GetTemplateMetaPath())))
+            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, Language, replaceFilePath(GetTemplateMetaPath())))
         } else {
-            util.Errorln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, Language))
+            util.CliError.Errorln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, Language))
         }
         return false
     }
@@ -182,9 +187,9 @@ func removeSystemCache() bool {
             return true
         }
         if os.IsPermission(err) {
-            util.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, Language, replaceFilePath(GetMetadataPath())))
+            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, Language, replaceFilePath(GetMetadataPath())))
         } else {
-            util.Errorln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, Language))
+            util.CliError.Errorln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, Language))
         }
         return false
     }
