@@ -219,10 +219,7 @@ func replaceUnicode(input, service string) (string, string) {
         }
         return input, NullString
     }
-    var errorCenterLink string
-    if service != NullString {
-        errorCenterLink = contestErrorCenterLink(bodyMap, service)
-    }
+    errorCenterLink := contestErrorCenterLink(bodyMap, service)
     bodyStr, err := ConvertMapToJsonStr(bodyMap)
     if err != nil {
         CLIDebug(fmt.Sprintf("Convert map to json err while executor. err: %v.", err))
@@ -233,6 +230,9 @@ func replaceUnicode(input, service string) (string, string) {
 
 // 根据返回体拼装错误中心访问链接
 func contestErrorCenterLink(body interface{}, service string) string {
+    if service == NullString {
+        return NullString
+    }
     bodyMap, ok := body.(map[string]interface{})
     if !ok {
         return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, Language, service)

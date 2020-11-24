@@ -173,10 +173,15 @@ func TestCheckRequiredParam(t *testing.T) {
 
     command, _, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     inputParams := getCommandParams(serviceCmd)
     err = checkRequiredParam(&command, inputParams)
     assert.Nil(t, err)
-
+    if err != nil {
+        return
+    }
     serviceCmd = []string{
         "hcloud",
         "HWCloudCliTest",
@@ -194,6 +199,9 @@ func TestCheckRequiredParam(t *testing.T) {
 
     command, _, _, err = constructCommand(serviceCmd, false)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     inputParams = getCommandParams(serviceCmd)
     err = checkRequiredParam(&command, inputParams)
     if err != nil {

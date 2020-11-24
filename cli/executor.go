@@ -1674,7 +1674,9 @@ func processResponse(response *http.Response, cliContext *Context) {
     } else {
         result, errorCenterLink := util.GetPrettyJson(bodyStr, cliContext.command.service)
         util.CliLogErrorAndPrintln(result)
-        fmt.Println(errorCenterLink)
+        if errorCenterLink != util.NullString {
+            fmt.Println(errorCenterLink)
+        }
     }
 }
 
