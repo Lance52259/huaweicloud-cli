@@ -71,11 +71,14 @@ func TestUseAnonymousParamCheck(t *testing.T) {
     meta.SetDefaultPath()
     inputParams := getCommandParams(commonServiceCmd)
     command, region, _, err := constructCommand(commonServiceCmd, false)
-    assert.Nil(t, err)
-    ctx, err := NewCLIContext(&command, inputParams, region)
-    assert.Nil(t, err)
-    checked := ctx.useAnonymousParamCheck()
-    assert.Equal(t, 3, len(checked))
+    if err == nil {
+        ctx, err := NewCLIContext(&command, inputParams, region)
+        if err != nil {
+            return
+        }
+        checked := ctx.useAnonymousParamCheck()
+        assert.Equal(t, 3, len(checked))
+    }
 }
 
 func TestAddDomainIdHeader(t *testing.T) {

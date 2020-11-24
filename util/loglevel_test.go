@@ -158,5 +158,5 @@ func TestCLIDebug(t *testing.T) {
 
 func TestGetMetadataFilePath(t *testing.T) {
     path := GetMetadataFilePath()
-    assert.True(t, strings.Contains(path,"hcloud"))
+    assert.True(t, strings.Contains(path, "hcloud"))
 }
