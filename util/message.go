@@ -211,14 +211,13 @@ const (
     MSG_OPEN_METADATA_FILE_ERROR                             = "OPEN_METADATA_FILE_ERROR"
     MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR               = "OPEN_METADATA_FILE_BY_PERMISSION_ERROR"
     MSG_OPEN_METADATA_DIR_NOT_EXIST_ERROR                    = "OPEN_METADATA_DIR_NOT_EXIST_ERROR"
-
     MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR                    = "TOO_MANY_COLUMNS_TO_DISPLAY_ERROR"
     MSG_OUTPUT_COLS_USAGE_TIP                                = "OUTPUT_COLS_USAGE_TIP"
     MSG_OUTPUT_ROWS_USAGE_TIP                                = "OUTPUT_ROWS_USAGE_TIP"
     MSG_OUTPUT_COLS_PARAM_ERROR                              = "OUTPUT_COLS_PARAM_ERROR"
     MSG_OUTPUT_ROWS_PARAM_ERROR                              = "OUTPUT_ROWS_PARAM_ERROR"
     MSG_PARAM_NOT_ARRAY_OR_SLICE_ERROR                       = "PARAM_NOT_ARRAY_OR_SLICE_ERROR"
-    MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR              = "MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR"
+    MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR              = "PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR"
     MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_OR_SLICE_ERROR           = "OUTPUT_ROWS_PARAM_NOT_ARRAY_OR_SLICE_ERROR"
     MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR = "OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR"
     MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR         = "OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR"
@@ -242,7 +241,7 @@ const (
     MSG_CONNECT_TIMEOUT_USAGE_TIP                            = "CONNECT_TIMEOUT_USAGE_TIP"
     MSG_RETRY_COUNT_USAGE_TIP                                = "RETRY_COUNT_USAGE_TIP"
     MSG_DRYRUN_USAGE_TIP                                     = "DRYRUN_USAGE_TIP"
-    MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP                       = "MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP"
+    MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP                       = "SKIP_INVOKE_IN_DRYRUN_MODE_TIP"
     MSG_JSONINPUT_FILE_PARSE_ERROR                           = "JSONINPUT_FILE_PARSE_ERROR"
     MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP        = "PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP"
     MSG_PARAMETER_POSITION_CONFIRM_TIP                       = "PARAMETER_POSITION_CONFIRM_TIP"
@@ -285,10 +284,12 @@ const (
     MSG_PARAM_SHOUD_BE_INT_ERROR                             = "PARAM_SHOUD_BE_INT_ERROR"
     MSG_WRITE_LOG_TO_FILE_ERROR                              = "WRITE_LOG_TO_FILE_ERROR"
     MSG_REMOVE_LOG_TO_FILE_ERROR                             = "REMOVE_LOG_TO_FILE_ERROR"
-    MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR              = "MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR"
-    MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR          = "MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR"
-    MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR                = "MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR"
-    MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR                  = "MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR"
+    MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR              = "READ_LOG_CONFIGURATION_PERMISSION_ERROR"
+    MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR          = "READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR"
+    MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR                = "READ_LOG_CONFIGURATION_OVERSIZE_ERROR"
+    MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR                  = "READ_LOG_CONFIGURATION_FORMAT_ERROR"
+    MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS                     = "ERROR_CENTER_LINK_WITH_CODE_TIPS"
+    MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS                  = "ERROR_CENTER_LINK_WITH_NO_CODE_TIPS"
 )
 
 func init() {
@@ -422,18 +423,18 @@ func paramInit() {
     dict[MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS+LANG_EN_SUFFIX] = "Successfully turn-off! execute `bash` command if the configuration does not take effect."
     dict[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR+LANG_CN_SUFFIX] = "配置失败! 参数自动补全仅支持 bash."
     dict[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR+LANG_EN_SUFFIX] = "Configuration failed! command auto completion only support for bash."
-    dict[ MSG_PARAMETER_CONVERSION_ERROR+LANG_CN_SUFFIX] = "参数%s类型转换失败"
-    dict[ MSG_PARAMETER_CONVERSION_ERROR+LANG_EN_SUFFIX] = "Parameter %s type conversion error."
-    dict[ MSG_READ_TIMEOUT_TIP+LANG_CN_SUFFIX] = "请求第三方接口超时,请先检查配置文件或命令行中的readTimeout的值"
-    dict[ MSG_READ_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Requesting the third-party interface timed out. Check the value of readTimeout in the configuration file or command line first."
-    dict[ MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_CN_SUFFIX] = "连接超时%s次（重试%s次）请检查网络连通性."
-    dict[ MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_EN_SUFFIX] = "Try to connect %s times, but connection timed out. Check the network connectivity."
-    dict[ MSG_CONNECT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "连接超时,请检查网络连通性."
-    dict[ MSG_CONNECT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Connection timed out. Check the network connectivity."
-    dict[ MSG_INCORRECT_FILE_TYPE_ERROR+LANG_CN_SUFFIX] = "%s文件类型不正确,仅支持%s类型"
-    dict[ MSG_INCORRECT_FILE_TYPE_ERROR+LANG_EN_SUFFIX] = "%s file type is incorrect. Only supported %s file."
-    dict[ MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_CN_SUFFIX] = "生成随机索引失败."
-    dict[ MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_EN_SUFFIX] = "Failed to generate a random index."
+    dict[MSG_PARAMETER_CONVERSION_ERROR+LANG_CN_SUFFIX] = "参数%s类型转换失败"
+    dict[MSG_PARAMETER_CONVERSION_ERROR+LANG_EN_SUFFIX] = "Parameter %s type conversion error."
+    dict[MSG_READ_TIMEOUT_TIP+LANG_CN_SUFFIX] = "请求第三方接口超时,请先检查配置文件或命令行中的readTimeout的值"
+    dict[MSG_READ_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Requesting the third-party interface timed out. Check the value of readTimeout in the configuration file or command line first."
+    dict[MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_CN_SUFFIX] = "连接超时%s次（重试%s次）请检查网络连通性."
+    dict[MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_EN_SUFFIX] = "Try to connect %s times, but connection timed out. Check the network connectivity."
+    dict[MSG_CONNECT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "连接超时,请检查网络连通性."
+    dict[MSG_CONNECT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Connection timed out. Check the network connectivity."
+    dict[MSG_INCORRECT_FILE_TYPE_ERROR+LANG_CN_SUFFIX] = "%s文件类型不正确,仅支持%s类型"
+    dict[MSG_INCORRECT_FILE_TYPE_ERROR+LANG_EN_SUFFIX] = "%s file type is incorrect. Only supported %s file."
+    dict[MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_CN_SUFFIX] = "生成随机索引失败."
+    dict[MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_EN_SUFFIX] = "Failed to generate a random index."
 }
 
 func outPutParamInit() {
@@ -465,10 +466,10 @@ func outPutParamInit() {
     dict[MSG_WRITE_CONTENT_TO_FILE_ERROR+LANG_EN_SUFFIX] = "Failed to write the cache file."
     dict[MSG_NO_API_VERSION_ERROR+LANG_CN_SUFFIX] = "服务为多版本, 请指定接口版本号!"
     dict[MSG_NO_API_VERSION_ERROR+LANG_EN_SUFFIX] = "Service is multi-version, Please specify the interface version number!"
-    dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_CN_SUFFIX] = "不是数组,无法规整的表格化打印"
-    dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_EN_SUFFIX] = "Not array or slice, Can not be printed in a regular form."
-    dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_CN_SUFFIX] = "列数太多无法展示"
-    dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_EN_SUFFIX] = "Too many columns to display."
+    dict[MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_CN_SUFFIX] = "不是数组,无法规整的表格化打印"
+    dict[MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_EN_SUFFIX] = "Not array or slice, Can not be printed in a regular form."
+    dict[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_CN_SUFFIX] = "列数太多无法展示"
+    dict[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_EN_SUFFIX] = "Too many columns to display."
 }
 
 func updateInit() {
@@ -864,6 +865,10 @@ func apiexplorerInit() {
     dict[MSG_INPUT_VALID_REGION_FAILED+LANG_EN_SUFFIX] = "The value of region: %s is not supported, the currently supported regions are as follows: %s"
     dict[MSG_INPUT_VALID_CLI_REGION_FAILED+LANG_CN_SUFFIX] = "cli-region的值:%s不支持,当前支持的区域值如下: %s"
     dict[MSG_INPUT_VALID_CLI_REGION_FAILED+LANG_EN_SUFFIX] = "The value of cli-region: %s is not supported. The currently supported regions are as follows: %s."
+    dict[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS+LANG_CN_SUFFIX] = "错误详情参见API错误中心: https://apierrorcenter.developer.huaweicloud.com/apierrorcenter?keyword=%s&product=%s"
+    dict[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS+LANG_EN_SUFFIX] = "Please refer to API Error Center for error details: https://apierrorcenter.developer.huaweicloud.com/apierrorcenter?keyword=%s&product=%s."
+    dict[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS+LANG_CN_SUFFIX] = "错误详情参见API错误中心: https://apierrorcenter.developer.huaweicloud.com/apierrorcenter/errorcode?product=%s"
+    dict[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS+LANG_EN_SUFFIX] = "Please refer to API Error Center for error details: https://apierrorcenter.developer.huaweicloud.com/apierrorcenter/errorcode?product=%s."
 }
 
 func GetMessageWithOneParam(msgCode string, lang string, str string) (message string) {

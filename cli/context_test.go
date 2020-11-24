@@ -43,9 +43,14 @@ func TestBuildContext(t *testing.T) {
     inputParams := getCommandParams(serviceCmd)
     command, region, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     ctx, err := NewCLIContext(&command, inputParams, region)
     assert.Nil(t, err)
-
+    if err != nil {
+        return
+    }
     bodyParam := []string{
         "--identity.methods.1=password",
         "--identity.amber_array_info.async_invoke_request.test01=test01value",
@@ -72,10 +77,15 @@ func TestUseAnonymousParamCheck(t *testing.T) {
     inputParams := getCommandParams(commonServiceCmd)
     command, region, _, err := constructCommand(commonServiceCmd, false)
     assert.Nil(t, err)
-    ctx, err := NewCLIContext(&command, inputParams, region)
-    assert.Nil(t, err)
-    checked := ctx.useAnonymousParamCheck()
-    assert.Equal(t, 3, len(checked))
+    if err == nil {
+        ctx, err := NewCLIContext(&command, inputParams, region)
+        assert.Nil(t, err)
+        if err != nil {
+            return
+        }
+        checked := ctx.useAnonymousParamCheck()
+        assert.Equal(t, 3, len(checked))
+    }
 }
 
 func TestAddDomainIdHeader(t *testing.T) {
@@ -134,8 +144,11 @@ func TestGetApiRegionListFromRemote(t *testing.T) {
     meta.SetDefaultPath()
 
     operations, _, err := getServiceOperations("HWCloudCliTest")
-    assert.NotNil(t, operations)
     assert.Nil(t, err)
+    assert.NotNil(t, operations)
+    if err != nil || operations == nil {
+        return
+    }
     var serviceApi string
     for apiName, version := range operations.ApiList {
         if len(version) == 0 {
@@ -146,9 +159,11 @@ func TestGetApiRegionListFromRemote(t *testing.T) {
         break
     }
     apiDef, _, err := GetApiRegionList("HWCloudCliTest", serviceApi, operations.IsMultiple)
-    assert.NotNil(t, apiDef)
     assert.Nil(t, err)
-
+    assert.NotNil(t, apiDef)
+    if err != nil || apiDef == nil {
+        return
+    }
     helpCmd := []string{hCloud, "HWCloudCliTest", serviceApi, paramHelp}
     processServiceCommand(helpCmd)
 }

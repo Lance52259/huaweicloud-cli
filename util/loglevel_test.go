@@ -96,6 +96,9 @@ func TestRemoveUnnecessaryFile(t *testing.T) {
     defaultLogger.MaxFileSize = 20
     NewCliLogger(defaultLogger)
     logFile, err := ioutil.ReadDir(logPath)
+    if err != nil {
+        return
+    }
     assert.Nil(t, err)
     assert.Equal(t, 4, len(logFile))
     defaultLogger.removeUnnecessaryFile()
@@ -158,5 +161,5 @@ func TestCLIDebug(t *testing.T) {
 
 func TestGetMetadataFilePath(t *testing.T) {
     path := GetMetadataFilePath()
-    assert.True(t, strings.Contains(path,"hcloud"))
+    assert.True(t, strings.Contains(path, "hcloud"))
 }
