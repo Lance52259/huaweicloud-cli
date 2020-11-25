@@ -897,6 +897,7 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
         if err == nil {
             templateBody[tagBody] = body
         }
+        util.CLIDebug("Failed to get request template body.")
     } else if bodyMap, ok := apiDefinition.Request.Body.(map[string]interface{}); ok {
         templateBody[tagBody] = bodyMap
     } else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
@@ -904,7 +905,6 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
     } else if bodyMap, ok := apiDefinition.Request.Body.([]interface{}); ok {
         templateBody[tagBody] = setArray(bodyMap)
     }
-    util.CLIDebug("Failed to get request template body.")
     return templateBody, err
 }
 
@@ -1008,7 +1008,7 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
     paramKeys := strings.Split(paramKey, util.Separator)
     num, err := strconv.Atoi(paramKeys[len(paramKeys)-1])
     if err != nil {
-        return paramKey, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_NOT_ARRAY_OR_SLICE_ERROR, config.Language, paramKey, paramValue))
+        return paramKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, paramKey))
     }
 
     // 数组元素校验
@@ -1026,7 +1026,11 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
     // 数组元素个数校验
     if innerParam.MaxItems != 0 && float64(num) > (innerParam.MaxItems) {
         max := strconv.FormatFloat(innerParam.MaxItems, 'f', -1, floatCount)
-        return paramKey, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, config.Language, "1", max))
+        min := "1"
+        if innerParam.MinItems != 0 {
+            min = strconv.FormatFloat(innerParam.MinItems, 'f', -1, floatCount)
+        }
+        return paramKey, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, config.Language, min, max))
     }
 
     return paramKey[:strings.LastIndex(paramKey, util.Separator)], nil
@@ -1108,7 +1112,7 @@ func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemPar
             util.Warnln(util.GetMessageWithOneParam(util.MSG_AVOID_INTERACTION_ADD_PARAM_TIP, config.Language, util.ParamPrefix+config.ReservedParamLib[paramKey]+util.EqualSign+paramValue))
             return false, false, true, nil
         }
-        return false, false, false, fmt.Errorf(util.GetMessage(util.MSG_INVALID_PARAMETER, config.Language))
+        return false, false, false, util.UseError.FomatError(util.GetMessage(util.MSG_INVALID_PARAMETER, config.Language))
     }
     return false, false, false, util.CliError.FomatError(err)
 }
@@ -1567,7 +1571,7 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
     util.CliLogInfoAndDebug("url: " + url)
     response, err := sendRequest(request, true)
     if err != nil {
-        return nil,util.OpenApiError.FomatError(err)
+        return nil, util.OpenApiError.FomatError(err)
     }
     return response, nil
 

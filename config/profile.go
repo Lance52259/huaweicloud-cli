@@ -65,7 +65,7 @@ func (p *Profile) SetEncryptToken(token string) error {
         cryptData, err := util.AesEncrypt([]byte(token), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
             util.CLIDebug("Failed to set encrypt token.")
-            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+            return fmt.Errorf(util.GetMessage(util.MSG_ENCRYPTION_ERROR, Language))
         }
         p.XAuthToken = util.Base64Encode(cryptData)
     }
@@ -178,7 +178,7 @@ func (p *Profile) setEncryptSecurityToken(stsToken string)  error {
         cryptData, err := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
             util.CLIDebug("Failed to set encrypt security token.")
-            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+            return fmt.Errorf(util.GetMessage(util.MSG_ENCRYPTION_ERROR, Language))
         }
         p.SecurityToken = util.Base64Encode(cryptData)
     }
@@ -223,7 +223,7 @@ func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
         cryptAk, err := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
             util.CLIDebug("Failed to set encrypt AK.")
-            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+            return fmt.Errorf(util.GetMessage(util.MSG_ENCRYPTION_ERROR, Language))
         }
         p.AccessKeyId = util.Base64Encode(cryptAk)
     }

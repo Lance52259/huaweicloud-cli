@@ -1309,7 +1309,14 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
     }
 
     // 校验正则表达式
-    isSpeicalRegexp := strings.Contains(paramStruct.Pattern, "?!") || strings.Contains(paramStruct.Pattern, "?=") || strings.Contains(paramStruct.Pattern, "?<=") || strings.Contains(paramStruct.Pattern, "?<!") || strings.Contains(paramStruct.Pattern, "\\u")
+    speicalRegexp := []string{"?!", "?=", "?<=", "?<!", "\\u"}
+    var isSpeicalRegexp bool
+    for _, v := range speicalRegexp {
+        if strings.Contains(paramStruct.Pattern, v) {
+            isSpeicalRegexp = true
+        }
+    }
+
     if paramStruct.Pattern != util.NullString && !isSpeicalRegexp {
         regexpStr, err := regexp.Compile(paramStruct.Pattern)
         if err != nil || !regexpStr.MatchString(paramValue) {

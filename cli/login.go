@@ -2,10 +2,12 @@
 package cli
 
 import (
+    "bytes"
     "fmt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io/ioutil"
     "net/http"
     "strconv"
     "strings"
@@ -197,8 +199,24 @@ func getToken(response *http.Response) (string, error) {
     if isSuccess(response.StatusCode) && response.Header[xSubjectToken] != nil {
         return response.Header[xSubjectToken][0], nil
     }
+    if response.Body == nil {
+        return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, config.Language, strconv.Itoa(response.StatusCode)))
+    }
+    bodyByte, err := ioutil.ReadAll(response.Body)
+    if err != nil {
+        return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, config.Language, err.Error()))
+    }
 
-    return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, config.Language, strconv.Itoa(response.StatusCode)))
+    defer func() {
+        if response != nil {
+            err = response.Body.Close()
+        }
+    }()
+
+    // body maybe read more than one times
+    response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
+
+    return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, config.Language, string(bodyByte)))
 }
 
 func processUserAuth(ctx *Context) (string, error) {

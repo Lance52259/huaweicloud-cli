@@ -293,6 +293,7 @@ const (
     MSG_GET_CURRENT_USER_HOME_ERROR                          = "GET_CURRENT_USER_HOME_ERROR"
     MSG_UPDATE_RESPONSE_FAILED_ERROR                         = "UPDATE_RESPONSE_FAILED_ERROR"
     MSG_REQUEST_BODY_PARSE_ERROR                             = "REQUEST_BODY_PARSE_ERROR"
+    MSG_ENCRYPTION_ERROR                                     = "ENCRYPTION_ERROR"
 )
 
 func init() {
@@ -344,8 +345,8 @@ func logInit() {
 }
 
 func paramInit() {
-    dict[MSG_INVALID_TOKEN_ERROR+LANG_CN_SUFFIX] = "无效的token"
-    dict[MSG_INVALID_TOKEN_ERROR+LANG_EN_SUFFIX] = "invalid token"
+    dict[MSG_INVALID_TOKEN_ERROR+LANG_CN_SUFFIX] = "无效的token:%s."
+    dict[MSG_INVALID_TOKEN_ERROR+LANG_EN_SUFFIX] = "invalid token:%s."
     dict[MSG_OBS_SERVICE_CREDENTIAL_ERROR+LANG_CN_SUFFIX] = "OBS服务仅支持AKSK方式,请检查您的配置"
     dict[MSG_OBS_SERVICE_CREDENTIAL_ERROR+LANG_EN_SUFFIX] = "OBS server only support AKSK mode, check your profile."
     dict[MSG_INVALID_AKSK_ERROR+LANG_CN_SUFFIX] = "无效的AKSK,请检查您的配置"
@@ -408,8 +409,8 @@ func paramInit() {
     dict[MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR+LANG_EN_SUFFIX] = "Does not support multi-array parse now."
     dict[MSG_GET_BINARY_PATH_ERROR+LANG_CN_SUFFIX] = "二进制文件%s不存在."
     dict[MSG_GET_BINARY_PATH_ERROR+LANG_EN_SUFFIX] = "can't get binary %s."
-    dict[MSG_SET_COMMAND_AUTO_COMPLETE_ERROR+LANG_CN_SUFFIX] = "配置命令自动补全失败:%s."
-    dict[MSG_SET_COMMAND_AUTO_COMPLETE_ERROR+LANG_EN_SUFFIX] = "Failed to configure command auto complete:%s."
+    dict[MSG_SET_COMMAND_AUTO_COMPLETE_ERROR+LANG_CN_SUFFIX] = "配置命令自动补全失败."
+    dict[MSG_SET_COMMAND_AUTO_COMPLETE_ERROR+LANG_EN_SUFFIX] = "Failed to configure command auto complete."
     dict[MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR+LANG_CN_SUFFIX] = "关闭命令自动补全失败."
     dict[MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR+LANG_EN_SUFFIX] = "Failed to disable configure command auto complete."
     dict[MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR+LANG_CN_SUFFIX] = "已配置命令自动补全, 不能重复配置."
@@ -422,18 +423,18 @@ func paramInit() {
     dict[MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS+LANG_EN_SUFFIX] = "Successfully turn-off! execute `bash` command if the configuration does not take effect."
     dict[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR+LANG_CN_SUFFIX] = "配置失败! 参数自动补全仅支持 bash."
     dict[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR+LANG_EN_SUFFIX] = "Configuration failed! command auto completion only support for bash."
-    dict[ MSG_PARAMETER_CONVERSION_ERROR+LANG_CN_SUFFIX] = "参数%s类型转换失败"
-    dict[ MSG_PARAMETER_CONVERSION_ERROR+LANG_EN_SUFFIX] = "Parameter %s type conversion error."
-    dict[ MSG_READ_TIMEOUT_TIP+LANG_CN_SUFFIX] = "请求第三方接口超时,请先检查配置文件或命令行中的readTimeout的值"
-    dict[ MSG_READ_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Requesting the third-party interface timed out. Check the value of readTimeout in the configuration file or command line first."
-    dict[ MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_CN_SUFFIX] = "连接超时%s次（重试%s次）请检查网络连通性."
-    dict[ MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_EN_SUFFIX] = "Try to connect %s times, but connection timed out. Check the network connectivity."
-    dict[ MSG_CONNECT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "连接超时,请检查网络连通性."
-    dict[ MSG_CONNECT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Connection timed out. Check the network connectivity."
-    dict[ MSG_INCORRECT_FILE_TYPE_ERROR+LANG_CN_SUFFIX] = "%s文件类型不正确,仅支持%s类型"
-    dict[ MSG_INCORRECT_FILE_TYPE_ERROR+LANG_EN_SUFFIX] = "%s file type is incorrect. Only supported %s file."
-    dict[ MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_CN_SUFFIX] = "生成随机索引失败."
-    dict[ MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_EN_SUFFIX] = "Failed to generate a random index."
+    dict[MSG_PARAMETER_CONVERSION_ERROR+LANG_CN_SUFFIX] = "参数%s类型转换失败"
+    dict[MSG_PARAMETER_CONVERSION_ERROR+LANG_EN_SUFFIX] = "Parameter %s type conversion error."
+    dict[MSG_READ_TIMEOUT_TIP+LANG_CN_SUFFIX] = "请求第三方接口超时,请先检查配置文件或命令行中的readTimeout的值"
+    dict[MSG_READ_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Requesting the third-party interface timed out. Check the value of readTimeout in the configuration file or command line first."
+    dict[MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_CN_SUFFIX] = "连接超时%s次（重试%s次）请检查网络连通性."
+    dict[MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_EN_SUFFIX] = "Try to connect %s times, but connection timed out. Check the network connectivity."
+    dict[MSG_CONNECT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "连接超时,请检查网络连通性."
+    dict[MSG_CONNECT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Connection timed out. Check the network connectivity."
+    dict[MSG_INCORRECT_FILE_TYPE_ERROR+LANG_CN_SUFFIX] = "%s文件类型不正确,仅支持%s类型"
+    dict[MSG_INCORRECT_FILE_TYPE_ERROR+LANG_EN_SUFFIX] = "%s file type is incorrect. Only supported %s file."
+    dict[MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_CN_SUFFIX] = "生成随机索引失败."
+    dict[MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_EN_SUFFIX] = "Failed to generate a random index."
     dict[MSG_GET_CURRENT_USER_HOME_ERROR+LANG_CN_SUFFIX] = "获取当前用户家目录失败:%s."
     dict[MSG_GET_CURRENT_USER_HOME_ERROR+LANG_EN_SUFFIX] = "Failed to get the home dir of the current user:%s."
 }
@@ -467,12 +468,12 @@ func outPutParamInit() {
     dict[MSG_WRITE_CONTENT_TO_FILE_ERROR+LANG_EN_SUFFIX] = "Failed to write the cache file."
     dict[MSG_NO_API_VERSION_ERROR+LANG_CN_SUFFIX] = "服务为多版本, 请指定接口版本号!"
     dict[MSG_NO_API_VERSION_ERROR+LANG_EN_SUFFIX] = "Service is multi-version, Please specify the interface version number!"
-    dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_CN_SUFFIX] = "不是数组,无法规整的表格化打印"
-    dict[ MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_EN_SUFFIX] = "Not array or slice, Can not be printed in a regular form."
-    dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_CN_SUFFIX] = "列数太多无法展示"
-    dict[ MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_EN_SUFFIX] = "Too many columns to display."
-    dict[ MSG_TABLE_OUTPUT_ERROR+LANG_CN_SUFFIX] = "表格化输出错误:%s"
-    dict[ MSG_TABLE_OUTPUT_ERROR+LANG_EN_SUFFIX] = "An error occurs in the table output:%s."
+    dict[MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_CN_SUFFIX] = "不是数组,无法规整的表格化打印"
+    dict[MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_EN_SUFFIX] = "Not array or slice, Can not be printed in a regular form."
+    dict[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_CN_SUFFIX] = "列数太多无法展示"
+    dict[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_EN_SUFFIX] = "Too many columns to display."
+    dict[MSG_TABLE_OUTPUT_ERROR+LANG_CN_SUFFIX] = "表格化输出错误:%s"
+    dict[MSG_TABLE_OUTPUT_ERROR+LANG_EN_SUFFIX] = "An error occurs in the table output:%s."
 }
 
 func updateInit() {
@@ -794,8 +795,8 @@ func otherInit() {
     dict[MSG_SERVICE_INVALID_ERROR+LANG_EN_SUFFIX] = "Unsupported service:%s."
     dict[MSG_UNKNOW_COMMAND_ERROR+LANG_CN_SUFFIX] = "不支持的命令:%s"
     dict[MSG_UNKNOW_COMMAND_ERROR+LANG_EN_SUFFIX] = "Unsupported comand: %s."
-    dict[MSG_WAIT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "等待命令:%s完成超时"
-    dict[MSG_WAIT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Waiting for the command:%s completion timed out."
+    dict[MSG_WAIT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "等待命令%s完成超时:%s."
+    dict[MSG_WAIT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Waiting for the command %s completion timed out:%s."
     dict[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "等待命令完成超时."
     dict[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Waiting for command completion timed out."
     dict[MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR+LANG_CN_SUFFIX] = "请根据job id检查命令状态."
@@ -856,6 +857,8 @@ func otherInit() {
     dict[MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR+LANG_EN_SUFFIX] = "When calling on this tool, the input parameter %s size cannot exceed 20M, please re-enter it. There is no such input limit when using SDK, code, etc. to call this API."
     dict[MSG_JSONINPUT_FILE_PARSE_ERROR+LANG_CN_SUFFIX] = "%s参数的文件解析失败, 文件中参数有误."
     dict[MSG_JSONINPUT_FILE_PARSE_ERROR+LANG_EN_SUFFIX] = "Parsing of file in %s parameter failed, parameter in file is wrong."
+    dict[MSG_ENCRYPTION_ERROR+LANG_CN_SUFFIX] = "加密失败."
+    dict[MSG_ENCRYPTION_ERROR+LANG_EN_SUFFIX] = "Failed to encrypt."
 }
 
 func apiexplorerInit() {

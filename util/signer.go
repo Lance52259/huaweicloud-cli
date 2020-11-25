@@ -19,11 +19,11 @@ var obsNecessaryHeader = []string{headerContentMd5, headerContentType, headerDat
 // 生成AKSK模式下凭证
 func GetCredentialAKSK(request *http.Request, AccessKey string, SecretKey string) error {
     if len(AccessKey) == 0 || len(SecretKey) == 0 {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_INVALID_AKSK_ERROR, Language, NullString))
+        return fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR, Language))
     }
     _, err := signer.Sign(request, AccessKey, SecretKey)
     if err != nil {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_INVALID_AKSK_ERROR, Language, err.Error()))
+        return fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR, Language))
     }
     return nil
 }

@@ -411,7 +411,7 @@ func (b bashInstaller) InstallCompletion(cmd, bin string) error {
     }
     err := appendContentToFile(b.shellPath, completeCmd)
     if err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR, config.Language, err.Error()))
+        return fmt.Errorf(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR, config.Language))
     }
     return err
 }

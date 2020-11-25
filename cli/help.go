@@ -483,7 +483,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
     operationList.ApiList = apis
     for {
         url := fmt.Sprintf("%v?productshort=%v&is_cli_used=true&offset=%v&limit=100", requestUrl, getServiceName(service), offset)
-        request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte("")))
+        request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
         if err != nil {
             return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, config.Language, err.Error()))
         }
