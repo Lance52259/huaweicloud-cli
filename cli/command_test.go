@@ -23,6 +23,9 @@ func TestCommand(t *testing.T) {
 
     command, _, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     command.help(serviceCmd)
 
     serviceCmd = []string{
@@ -35,6 +38,9 @@ func TestCommand(t *testing.T) {
 
     command, _, _, err = constructCommand(serviceCmd, false)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     command.help(serviceCmd)
 
     serviceCmd = []string{
@@ -49,10 +55,15 @@ func TestCommand(t *testing.T) {
 
     command, region, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
-
+    if err != nil {
+        return
+    }
     inputParams := getCommandParams(serviceCmd)
     ctx, err := NewCLIContext(&command, inputParams, region)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     command.execute(ctx)
 }
 

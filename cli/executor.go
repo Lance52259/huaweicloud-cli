@@ -1672,12 +1672,11 @@ func processResponse(response *http.Response, cliContext *Context) {
     if contentType == util.NullString {
         util.CliLogErrorAndPrintln(bodyStr)
     } else {
-        result, err := util.GetPrettyJson(bodyStr)
-        if err != nil {
-            util.CliLogErrorAndErrorln(err)
-            return
-        }
+        result, errorCenterLink := util.GetPrettyJson(bodyStr, cliContext.command.service)
         util.CliLogErrorAndPrintln(result)
+        if errorCenterLink != util.NullString {
+            fmt.Println(errorCenterLink)
+        }
     }
 }
 

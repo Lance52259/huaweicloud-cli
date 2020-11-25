@@ -88,6 +88,7 @@ func getConfigurationWithProfile(profileName string, p Profile) Configuration {
 }
 
 func TestNormalInit(t *testing.T) {
+    meta.SetDefaultPath()
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
     secretKey := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
@@ -127,6 +128,7 @@ func TestNormalInit(t *testing.T) {
 }
 
 func TestSet(t *testing.T) {
+    meta.SetDefaultPath()
     if CheckCloudShell() {
         IsMutual = true
     }
@@ -187,6 +189,7 @@ func TestSet(t *testing.T) {
 }
 
 func TestDelete(t *testing.T) {
+    meta.SetDefaultPath()
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
     secretKey := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"

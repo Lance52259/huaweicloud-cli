@@ -13,6 +13,7 @@ import (
     "os/user"
     "path/filepath"
     "runtime"
+    "strconv"
     "strings"
     "unicode"
 )
@@ -185,7 +186,7 @@ func PrintPrettyJson(input string) {
     if len(input) == 0 {
         return
     }
-    replaceUnicode := replaceUnicode(input)
+    replaceUnicode, _ := replaceUnicode(input, NullString)
     var prettyJson bytes.Buffer
     err := json.Indent(&prettyJson, []byte(replaceUnicode), NullString, SpaceStr)
     if err != nil {
@@ -197,30 +198,93 @@ func PrintPrettyJson(input string) {
 }
 
 // 预处理response信息
-func GetPrettyJson(input string) (string, error) {
-    replaceUnicode := replaceUnicode(input)
+func GetPrettyJson(input, service string) (string, string) {
+    replaceUnicode, errorCenterLink := replaceUnicode(input, service)
     var prettyJson bytes.Buffer
     err := json.Indent(&prettyJson, []byte(replaceUnicode), NullString, SpaceStr)
     if err != nil {
-        return NullString, err
+        return replaceUnicode, errorCenterLink
     }
-    return prettyJson.String(), nil
+    return prettyJson.String(), errorCenterLink
 }
 
 // 把参数中的中文unicode编码转为中文显示
-func replaceUnicode(input string) string {
+func replaceUnicode(input, service string) (string, string) {
     var bodyMap interface{}
     err := ConvertStrToMap(input, &bodyMap)
     if err != nil {
         CLIDebug(fmt.Sprintf("Convert string to map err while executor. err: %v.", err))
-        return input
+        if service != NullString {
+            return input, GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, Language, service)
+        }
+        return input, NullString
     }
+    errorCenterLink := contestErrorCenterLink(bodyMap, service)
     bodyStr, err := ConvertMapToJsonStr(bodyMap)
     if err != nil {
         CLIDebug(fmt.Sprintf("Convert map to json err while executor. err: %v.", err))
-        return input
+        return input, errorCenterLink
     }
-    return bodyStr
+    return bodyStr, errorCenterLink
+}
+
+// 根据返回体拼装错误中心访问链接
+func contestErrorCenterLink(body interface{}, service string) string {
+    if service == NullString {
+        return NullString
+    }
+    bodyMap, ok := body.(map[string]interface{})
+    if !ok {
+        return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, Language, service)
+    }
+
+    for _, v := range ErrorCodeSlice {
+        split := strings.Split(v, Separator)
+        errorCodeValue, containsOne := bodyMap[split[0]]
+        if !containsOne {
+            continue
+        }
+        if len(split) == 1 {
+            // 长度为1时，不取float类型的数据；如果是字符串类型，即服务名.错误码的格式：
+            errorCodeString, isString := errorCodeValue.(string)
+            if isString {
+                return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, Language, errorCodeString, service)
+            }
+            // 如果是字符串数组类型，如[xxxx]，取数组第一个（一般也只有一个）
+            errorCodeSet, isSet := errorCodeValue.([]interface{})
+            if !isSet {
+                continue
+            }
+            errorCodeSetString, isSetString := errorCodeSet[0].(string)
+            if isSetString {
+                return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, Language, errorCodeSetString, service)
+            }
+            // 都不是的情况下，返回链接为服务的错误中心主页
+            return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, Language, service)
+        }
+        // 长度为2时，从第一次结果中取第二层的参数
+        errorCodeValueMap, isMap := errorCodeValue.(map[string]interface{})
+        if !isMap {
+            return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, Language, service)
+        }
+        errorCodeValue, containsTwo := errorCodeValueMap[split[1]]
+        if !containsTwo {
+            continue
+        }
+        errorCodeString, isString := errorCodeValue.(string)
+        if !isString {
+            // 不是字符串（即标准错误码：服务名.错误编号）的情况下，再取一次float类型（即只有错误编号），float不取三位数
+            errorCodeFloat, isFloat := errorCodeValue.(float64)
+            if isFloat && errorCodeFloat > 999 {
+                return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, Language, strconv.FormatFloat(errorCodeFloat, 'f', -1, 64), service)
+            }
+            continue
+        }
+
+        return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, Language, errorCodeString, service)
+    }
+    // 咩都冇，则返回链接为服务的错误中心主页
+    return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, Language, service)
 }
 
 // 将xml形式的数据转为json形式（obs服务的接口返回为xml形式）
