@@ -145,7 +145,8 @@ func AssociationService(commandStr []string, service, input string) {
     }
     operations, _, err := getServiceOperations(service)
     if err != nil {
-        util.CliLogErrorAndErrorln(service, util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, config.Language, err.Error()))
+        util.Errorln(err)
+        util.CliLogError(err)
         return
     }
 
@@ -349,7 +350,7 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
             return getServicesFromRemote(requestUrl)
         }
         util.CLIDebug(fmt.Sprintf("Failed to get services from [%v].", config.ServicesUrl))
-        return nil, nil, util.OpenApiError.FomatError(err)
+        return nil, nil, err
     }
 
     var services []string
@@ -451,7 +452,7 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
             requestUrl = config.ApiUrlBackup
             return getApiDetailFromRemote(service, requestUrl, operation, region, isMultiple)
         }
-        return nil, util.OpenApiError.FomatError(err)
+        return nil, err
     }
 
     bodyByte, err := parseResponseBody(response)
@@ -494,7 +495,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
                 requestUrl = config.ApiListUrlBackup
                 continue
             }
-            return nil, util.OpenApiError.FomatError(err)
+            return nil, err
         }
 
         apiCount, err := parseOperations(response, operationList)
@@ -503,7 +504,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
                 requestUrl = config.ApiListUrlBackup
                 continue
             }
-            return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, config.Language, err.Error()))
+            return nil, err
         }
 
         offset = offset + 100

@@ -1467,18 +1467,21 @@ func sendRequest(request *http.Request, isTargetApi bool) (*http.Response, error
             if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
                 continue
             } else if strings.Contains(err.Error(), "Client.Timeout") {
-                return response, fmt.Errorf(util.GetMessage(util.MSG_READ_TIMEOUT_TIP, config.Language))
+                return response, util.CliError.FomatError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP, config.Language))
             }
-        } else if response != nil && isConnectError(response.StatusCode) {
+        } else if response != nil && isConnectError(response.StatusCode) && i < retryCountTemp {
             continue
+        }
+        if err != nil {
+            err = util.OpenApiError.FomatError(err)
         }
         return response, err
     }
     if isTargetApi {
-        return nil, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_ERROR, config.Language,
+        return nil, util.OpenApiError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_ERROR, config.Language,
             strconv.Itoa(currentProfile.RetryCount+1), strconv.Itoa(currentProfile.RetryCount)))
     }
-    return nil, fmt.Errorf(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR, config.Language))
+    return nil, util.OpenApiError.FomatError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR, config.Language))
 }
 
 func buildHttpClient(readTimeout, connectTimeout time.Duration) *http.Client {
@@ -1571,7 +1574,7 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
     util.CliLogInfoAndDebug("url: " + url)
     response, err := sendRequest(request, true)
     if err != nil {
-        return nil, util.OpenApiError.FomatError(err)
+        return nil, err
     }
     return response, nil
 

@@ -360,13 +360,13 @@ func openAutoComplete() {
     }
     installers := getCompleteBash()
     if len(installers) <= 0 {
-        util.CliError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR, config.Language))
+        util.UseError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR, config.Language))
         return
     }
     for _, i := range installers {
         err := i.InstallCompletion(s, bin)
         if err != nil {
-            util.CliError.Errorln(err)
+            util.Errorln(err)
             return
         }
     }
@@ -383,13 +383,13 @@ func closeAutoComplete() {
     }
     installers := getCompleteBash()
     if len(installers) <= 0 {
-        util.CliError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
+        util.UseError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
         return
     }
     for _, i := range installers {
         err := i.UninstallCompletion(s, bin)
         if err != nil {
-            util.CliError.Errorln(err)
+            util.Errorln(err)
             return
         }
     }
@@ -407,11 +407,11 @@ type bashInstaller struct {
 func (b bashInstaller) InstallCompletion(cmd, bin string) error {
     completeCmd := b.cmd(cmd, bin)
     if lineInFile(b.shellPath, completeCmd) {
-        return fmt.Errorf(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR, config.Language))
+        return util.UseError.FomatError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR, config.Language))
     }
     err := appendContentToFile(b.shellPath, completeCmd)
     if err != nil {
-        return fmt.Errorf(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR, config.Language))
+        return util.CliError.FomatError(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR, config.Language))
     }
     return err
 }
@@ -420,12 +420,12 @@ func (b bashInstaller) InstallCompletion(cmd, bin string) error {
 func (b bashInstaller) UninstallCompletion(cmd, bin string) error {
     completeCmd := b.cmd(cmd, bin)
     if !lineInFile(b.shellPath, completeCmd) {
-        return fmt.Errorf(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
+        return util.UseError.FomatError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
     }
 
     err := removeContentFromFile(b.shellPath, completeCmd)
     if err != nil {
-        return fmt.Errorf(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR, config.Language))
+        return util.CliError.FomatError(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR, config.Language))
     }
     return err
 

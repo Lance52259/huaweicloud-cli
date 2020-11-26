@@ -49,7 +49,7 @@ func restInvokeApi(url string, method string, contentType string) (*http.Respons
 
     response, err := sendRequest(request, false)
     if err != nil {
-        return nil, util.OpenApiError.FomatError(err)
+        return nil, err
     }
 
     return response, nil

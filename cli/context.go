@@ -476,7 +476,7 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
 
     err = ctx.buildQuery(cliRequest)
     if err != nil {
-        return util.CliError.FomatError(err)
+        return util.UseError.FomatError(err)
     }
     err = ctx.buildRequestBody(cliRequest)
     if err != nil {
@@ -597,7 +597,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
             requestUrl = config.RegionListUrlBackup
             return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
         }
-        return nil, util.OpenApiError.FomatError(err)
+        return nil, err
     }
 
     bodyByte, err := parseResponseBody(response)
@@ -606,7 +606,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
             requestUrl = config.RegionListUrlBackup
             return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
         }
-        return nil, util.CliError.FomatError(err)
+        return nil, err
     }
 
     regionList, err := parseRegionList(bodyByte)

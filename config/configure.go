@@ -278,7 +278,7 @@ func GetProfile(name, paramKey string) (Profile, error) {
 
     profile, ok := configuration.GetProfile(name)
     if !ok {
-        return profile, util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_UNKNOW_ERROR, Language, paramKey, name))
+        return profile, util.UseError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_UNKNOW_ERROR, Language, paramKey, name))
     }
     return profile, nil
 }
@@ -767,7 +767,7 @@ func Set(paramMap map[string]string) (bool, error) {
     standardParamMap := make(map[string]string, len(paramMap))
     if err := checkSetParam(paramMap, standardParamMap); err != nil {
         // 因为入参的混乱,即有可能包含cli-xx和xx的任何数据,在此时对入参进行清理和归整
-        return true, util.CliError.FomatError(err)
+        return true, util.UseError.FomatError(err)
     }
 
     // 检查是否为cloud shell 环境

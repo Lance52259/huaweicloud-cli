@@ -17,7 +17,7 @@ import (
 func parseResponseBody(response *http.Response) ([]byte, error) {
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        return nil, err
+        return nil, util.CliError.FomatError(err)
     }
 
     defer func() {
@@ -27,12 +27,12 @@ func parseResponseBody(response *http.Response) ([]byte, error) {
     }()
 
     if len(string(bodyByte)) == 0 {
-        return nil, fmt.Errorf(util.GetMessage(util.MSG_APIINFO_RESPONSE_BODY_EMPTY_ERROR, config.Language))
+        return nil, util.OpenApiError.FomatError(util.GetMessage(util.MSG_APIINFO_RESPONSE_BODY_EMPTY_ERROR, config.Language))
     }
 
     if !isSuccess(response.StatusCode) {
         util.CLIDebug("Status code:" + strconv.Itoa(response.StatusCode))
-        return nil, fmt.Errorf(string(bodyByte))
+        return nil, util.OpenApiError.FomatError(string(bodyByte))
     }
 
     return bodyByte, nil
@@ -74,23 +74,24 @@ func parseOperations(response *http.Response, operationList *meta.OperationList)
 
     err = util.ConvertStrToMap(string(bodyByte), &dataMap)
     if err != nil {
+        err = util.OpenApiError.FomatError(err)
         return
     }
 
     count, isExist := dataMap["count"].(float64)
     if !isExist {
-        err = fmt.Errorf(util.GetMessageWithOneParam(util.MSG_RESPONSE_PARSE_FAILED_ERROR, config.Language, "count"))
+        err = util.OpenApiError.FomatError(util.GetMessage(util.MSG_SERVICE_NO_API_ERROR, config.Language))
         return
     }
     if count == 0 {
-        err = fmt.Errorf(util.GetMessage(util.MSG_SERVICE_NO_API_ERROR, config.Language))
+        err = util.OpenApiError.FomatError(util.GetMessage(util.MSG_SERVICE_NO_API_ERROR, config.Language))
         return
     }
     apiCount = uint16(count)
 
     apiArr, ok := dataMap["apis"].([]interface{})
     if !ok {
-        err = fmt.Errorf(util.GetMessage(util.MSG_SERVICE_NO_API_ERROR, config.Language))
+        err = util.OpenApiError.FomatError(util.GetMessage(util.MSG_SERVICE_NO_API_ERROR, config.Language))
         return
     }
     parseApiArr(apiArr, operationList)
