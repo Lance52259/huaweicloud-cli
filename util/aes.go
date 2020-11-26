@@ -93,7 +93,6 @@ func GenerateCryptKey() (string, error) {
     for i := range b {
         index, err := rand.Int(rand.Reader, big.NewInt(62))
         if err != nil {
-            CLIDebug("Failed to generate a random index.")
             return string(b), fmt.Errorf(GetMessage(MSG_GENERATE_RANDOM_INDEX_ERROR, Language))
         }
         b[i] = letters[index.Int64()]

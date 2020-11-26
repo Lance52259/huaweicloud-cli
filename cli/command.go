@@ -187,7 +187,7 @@ func (c *Command) execute(cliContext *Context) {
     if c.HandleBeforeRequest != nil {
         err = c.HandleBeforeRequest(cliContext, &cliRequest)
         if err != nil {
-            util.Errorln(err)
+            util.UseError.Errorln(err)
             return
         }
     }
@@ -204,7 +204,7 @@ func (c *Command) execute(cliContext *Context) {
     if waitOpera != nil && isSuccess(response.StatusCode) {
         waitCtx, err := buildWaitContext(cliContext, response)
         if err != nil {
-            fmt.Println(err, " please check the command status by job id")
+            fmt.Println(util.CliError.FomatError(err), " please check the command status by job id")
             processResponse(response, cliContext)
             return
         }
@@ -258,8 +258,8 @@ func getPrintRowAndCol(paramLen, maxElemLen int) (int, int) {
     if maxElemLen == 0 {
         return -1, -1
     }
-    wide := util.GetTermBoxWide()
-    if wide == -1 {
+    wide, err := util.GetTermBoxWide()
+    if err != nil {
         return -1, -1
     }
     cols := wide / maxElemLen

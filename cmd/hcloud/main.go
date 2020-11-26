@@ -12,29 +12,27 @@ import (
 )
 
 func initCli() error {
-    meta.SetDefaultPath()
+    util.SetCLIWorkMode(os.Args)
+    if err := meta.SetDefaultPath(); err != nil {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, config.Language, err.Error()))
+    }
     util.RemovePath(meta.GetRootPath() + "history.log")
     meta.SetMetaExpireTime()
     cli.SetInnerRequestFlag()
-    util.SetCLIWorkMode(os.Args)
     cli.SetCliIsMutual(os.Args)
     config.SetLanguage()
     debug.SetTraceback("crash")
-    logConfig, err := config.GetLogConfig()
-    if err != nil {
-        logConfig = util.NewDefaultLogger(meta.GetLogPath())
-    } else {
-        logConfig.Path = meta.GetLogPath()
-    }
-
-    util.NewCliLogger(logConfig)
+    cli.SetCliLogger()
     // 设置可执行文件全路径  记录日志用全路径
-    return util.SetCliAbsPath()
+    if err := util.SetCliAbsPath(); err != nil {
+        return fmt.Errorf(util.GetMessage(util.MSG_FIND_HCLOUD_ERROR, config.Language))
+    }
+    return nil
 }
 
 func main() {
     if err := initCli(); err != nil {
-        util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_FIND_HCLOUD_ERROR, config.Language)))
+        util.CliError.Errorln(err)
         return
     }
 

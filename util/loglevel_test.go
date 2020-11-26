@@ -27,9 +27,11 @@ func TestNewCliLogger(t *testing.T) {
 }
 
 func TestWrite(t *testing.T) {
-    logPath := GetHomePath() + "/.hcloud/log/"
+    homePath, err := GetHomePath()
+    assert.Nil(t, err)
+    logPath := homePath + "/.hcloud/log/"
     if IsWindows() {
-        logPath = GetHomePath() + "\\.hcloud\\log\\"
+        logPath = homePath + "\\.hcloud\\log\\"
     }
     defaultLogger := NewDefaultLogger(logPath)
     defaultLogger.MaxFileNum = 3
@@ -42,9 +44,11 @@ func TestWrite(t *testing.T) {
 }
 
 func TestCliLogInfo(t *testing.T) {
-    logPath := GetHomePath() + "/.hcloud/log/"
+    homePath, err := GetHomePath()
+    assert.Nil(t, err)
+    logPath := homePath + "/.hcloud/log/"
     if IsWindows() {
-        logPath = GetHomePath() + "\\.hcloud\\log\\"
+        logPath = homePath + "\\.hcloud\\log\\"
     }
     defaultLogger := NewDefaultLogger(logPath)
     NewCliLogger(defaultLogger)
@@ -73,12 +77,14 @@ func TestCliLogErrorAndPrintln(t *testing.T) {
 }
 
 func TestRemoveUnnecessaryFile(t *testing.T) {
-    logPath := GetHomePath() + "/.hcloud/log/"
+    homePath, err := GetHomePath()
+    assert.Nil(t, err)
+    logPath := homePath + "/.hcloud/log/"
     if IsWindows() {
-        logPath = GetHomePath() + "\\.hcloud\\log\\"
+        logPath = homePath + "\\.hcloud\\log\\"
     }
     RemovePath(logPath)
-    err := MakeDirIfNotExist(logPath)
+    err = MakeDirIfNotExist(logPath)
     assert.Nil(t, err)
     if err != nil {
         return

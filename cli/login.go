@@ -6,7 +6,9 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io/ioutil"
     "net/http"
+    "strconv"
     "strings"
 )
 
@@ -119,6 +121,7 @@ func replaceExchangeTokenParam(globalService, hasProjectParam bool, profile conf
     } else {
         return paramSlice, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.Region))
     }
+    util.CLIDebug("Replace exchange params successfully.")
     return paramSlice, nil
 }
 
@@ -135,7 +138,7 @@ func getUserAuthParam(input []string, ctx *Context) error {
     } else {
         region = ctx.region
         if len(region) == 0 {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.Region))
+            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.Region))
         }
     }
 
@@ -143,8 +146,10 @@ func getUserAuthParam(input []string, ctx *Context) error {
     command.service = iamServer
     flag, isMultiple, operation := isOperationValid(iamServer, getTokenByPassword)
     if !flag {
-        return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
+        util.CLIDebug("operation is invalid.")
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, config.Language,util.NullString))
     }
+
     command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
     if err != nil {
         return err
@@ -160,7 +165,7 @@ func getUserAuthParam(input []string, ctx *Context) error {
 func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectIdParam bool) (err error) {
     ctx.bodyParams, err = replaceExchangeTokenParam(config.IsGlobalService, hasProjectIdParam, profile)
     if err != nil {
-        return
+        return util.UseError.FomatError(err)
     }
 
     var region string
@@ -169,7 +174,7 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
     } else {
         region = profile.Region
         if len(region) == 0 {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.Region))
+            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, config.Region))
         }
     }
 
@@ -177,7 +182,8 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
     command.service = iamServer
     flag, isMultiple, operation := isOperationValid(iamServer, exchangeToken)
     if !flag {
-        return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
+        util.CLIDebug("operation is invalid.")
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, config.Language,util.NullString))
     }
     command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
     if err != nil {
@@ -192,8 +198,21 @@ func getToken(response *http.Response) (string, error) {
     if isSuccess(response.StatusCode) && response.Header[xSubjectToken] != nil {
         return response.Header[xSubjectToken][0], nil
     }
+    if response.Body == nil {
+        return util.NullString, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, config.Language, strconv.Itoa(response.StatusCode)))
+    }
+    bodyByte, err := ioutil.ReadAll(response.Body)
+    if err != nil {
+        return util.NullString, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, config.Language, err.Error()))
+    }
 
-    return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
+    defer func() {
+        if response != nil {
+            err = response.Body.Close()
+        }
+    }()
+
+    return util.NullString, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, config.Language, string(bodyByte)))
 }
 
 func processUserAuth(ctx *Context) (string, error) {
@@ -202,27 +221,27 @@ func processUserAuth(ctx *Context) (string, error) {
 
     err := ctx.buildPath(&cliRequest)
     if err != nil {
-        return util.NullString, err
+        return util.NullString, util.UseError.FomatError(err)
     }
 
     bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
+        return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, config.Language, err.Error()))
     }
     body, err := formatRequestData(bodyStr)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
+        return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, config.Language, err.Error()))
     }
 
     url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, util.NullString)
     request, err := http.NewRequest(postMethod, url, body)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
+        return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, config.Language, err.Error()))
     }
     util.CLIDebug("Request url: " + url)
     response, err := sendRequest(request, false)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_ERROR, config.Language))
+        return util.NullString, err
     }
     return getToken(response)
 }
@@ -300,7 +319,7 @@ func exchangeCurrentToken(profile config.Profile, cliContext *Context) (config.P
     paramCmd := cliContext.inputParams[:]
     currentToken, err := profile.GetEncryptToken()
     if err != nil || currentToken == util.NullString {
-        return profile, err
+        return profile, util.CliError.FomatError(err)
     }
     tmpProfile := config.Profile{
         AuthMode:   meta.XAuthToken,
@@ -327,7 +346,9 @@ func exchangeCurrentToken(profile config.Profile, cliContext *Context) (config.P
     if err != nil {
         return profile, err
     }
-    profile.SetEncryptToken(token)
+    if err := profile.SetEncryptToken(token); err != nil {
+        return profile, util.CliError.FomatError(err)
+    }
     config.SetCurrentProfile(profile)
     util.CLIDebug("Exchange successful.")
     return profile, nil

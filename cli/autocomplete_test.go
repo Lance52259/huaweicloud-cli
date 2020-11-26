@@ -254,7 +254,7 @@ func TestInstallCompletion(t *testing.T) {
         assert.Nil(t, err)
 
         err = bashShell.InstallCompletion("testA", "testB")
-        assert.EqualError(t, err, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR, config.Language))
+        assert.EqualError(t, err, "[USE_ERROR]已配置命令自动补全, 不能重复配置.")
 
         _ = os.Remove("testBash.txt")
     }
@@ -271,7 +271,7 @@ func TestUninstallCompletion(t *testing.T) {
         assert.Nil(t, err)
 
         err = bashShell.UninstallCompletion("test2", "test1")
-        assert.EqualError(t, err, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
+        assert.EqualError(t, err, "[USE_ERROR]尚未配置命令自动补全, 请先使用 `hcloud auto-complete on` 配置.")
 
         err = bashShell.UninstallCompletion("test1", "test2")
         assert.Nil(t, err)
@@ -308,11 +308,13 @@ func TestGetCompleteBash(t *testing.T) {
     if runtime.GOOS != "windows" {
         assert.NotNil(t, bashShells)
     } else {
-        path := filepath.Join(util.GetHomePath(), ".bashrc")
-        err := createFile(path, "test")
+        homePath, err := util.GetHomePath()
+        assert.Nil(t, err)
+        path := filepath.Join(homePath, ".bashrc")
+        err = createFile(path, "test")
         if err == nil {
             path = checkFilePath(".bashrc")
-            assert.Equal(t, filepath.Join(util.GetHomePath(), ".bashrc"), path)
+            assert.Equal(t, filepath.Join(homePath, ".bashrc"), path)
             inFile := lineInFile(path, "test")
             assert.Equal(t, true, inFile)
             bashShells = getCompleteBash()
@@ -324,8 +326,10 @@ func TestGetCompleteBash(t *testing.T) {
 }
 
 func TestAppendContentToFile(t *testing.T) {
-    path := filepath.Join(util.GetHomePath(), "test1.txt")
-    err := createFile(path, "hcloud")
+    homePath, err := util.GetHomePath()
+    assert.Nil(t, err)
+    path := filepath.Join(homePath, "test1.txt")
+    err = createFile(path, "hcloud")
     if err == nil {
         err = appendContentToFile(path, "\nhcloud")
         assert.Nil(t, err)
@@ -335,8 +339,10 @@ func TestAppendContentToFile(t *testing.T) {
 }
 
 func TestRemoveContentFromFile(t *testing.T) {
-    path := filepath.Join(util.GetHomePath(), "test2.txt")
-    err := createFile(path, "hcloud")
+    homePath, err := util.GetHomePath()
+    assert.Nil(t, err)
+    path := filepath.Join(homePath, "test2.txt")
+    err = createFile(path, "hcloud")
     if err == nil {
         err = removeContentFromFile(path, "hcloud")
         assert.Nil(t, err)
@@ -345,10 +351,12 @@ func TestRemoveContentFromFile(t *testing.T) {
 }
 
 func TestCopyFile(t *testing.T) {
-    path := filepath.Join(util.GetHomePath(), "test3.txt")
-    err := createFile(path, "hcloud")
+    homePath, err := util.GetHomePath()
+    assert.Nil(t, err)
+    path := filepath.Join(homePath, "test3.txt")
+    err = createFile(path, "hcloud")
     if err == nil {
-        path2 := filepath.Join(util.GetHomePath(), "test4.txt")
+        path2 := filepath.Join(homePath, "test4.txt")
         err = createFile(path2, "hcloud")
         if err == nil {
             err = copyFile(path, path2)

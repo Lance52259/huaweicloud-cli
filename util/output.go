@@ -282,7 +282,7 @@ func getRowValue(colPath string, index int, value interface{}) (string, error) {
             return row, nil
         }
         if _, ok := val[colPath]; !ok {
-            return row, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_COLS_PARAM_ERROR, Language, colPath))
+            return row, UseError.FomatError(GetMessageWithOneParam(MSG_OUTPUT_COLS_PARAM_ERROR, Language, colPath))
         }
         for i, v := range val {
             if strings.EqualFold(i, colPath) {
@@ -294,12 +294,12 @@ func getRowValue(colPath string, index int, value interface{}) (string, error) {
         key := colPath[7 : len(colPath)-2]
         err := checkParamIsValid(key, value)
         if err != nil {
-            return row, err
+            return row, UseError.FomatError(err)
         }
         s, err := raymond.Render(colPath, value)
         s = strings.ReplaceAll(s, "&quot;", "\"")
         if err != nil {
-            return row, err
+            return row, CliError.FomatError(err)
         } else {
             row = s
         }
@@ -475,6 +475,7 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
     columnNum := cols.Len()
     terminalWide, err := checkColValues(columnNum, outputCtx)
     if err != nil {
+        CliError.Errorln(err)
         return nil
     }
     values = list.New()
@@ -483,9 +484,8 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
         var colValues interface{}
         decoder := json.NewDecoder(bytes.NewBufferString(outputCtx))
         decoder.UseNumber()
-        err := decoder.Decode(&colValues)
-        if err != nil {
-            Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
+        if err := decoder.Decode(&colValues); err != nil {
+            CliError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, Language, err.Error()))
             return nil
         }
         if v != NullString {
@@ -497,8 +497,7 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
         colValueKind := reflect.TypeOf(colValues).Kind()
         if colValueKind != reflect.Slice && colValueKind != reflect.Array {
             wideMap := make(map[string]int)
-            err = getWideMap(colValues, 1+i, cols, wideMap)
-            if err != nil {
+            if err = getWideMap(colValues, 1+i, cols, wideMap); err != nil {
                 Errorln(err)
                 return nil
             }
@@ -512,7 +511,7 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
             continue
         }
         if i > 0 {
-            Errorln(GetMessage(MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR, Language))
+            CliError.Errorln(GetMessage(MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR, Language))
             return nil
         }
         count := reflect.ValueOf(colValues).Len()
@@ -549,15 +548,12 @@ func getWideMapValue(count int, colValues interface{}, cols *list.List) (map[str
 
 func checkColValues(columnNum int, outputCtx string) (int, error) {
     if columnNum+1+columnNum*minColWide > 120 {
-        Errorln(GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR, Language))
         return -1, fmt.Errorf(GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR, Language))
     }
-    terminalWide := GetTermBoxWide()
-    if terminalWide == -1 {
+    terminalWide, err := GetTermBoxWide()
+    if err != nil {
         if !IsWindows() {
-            Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
-            PrintPrettyJson(outputCtx)
-            return -1, fmt.Errorf(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
+            return -1, fmt.Errorf(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, Language, err.Error()))
         }
         Warnln(GetMessage(MSG_OUTPUT_CHANGE_TERMINAL_ERROR, Language))
         terminalWide = 120
@@ -706,11 +702,11 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
     isEmptyColumns := (len(columns) == 1 && strings.EqualFold(columns[0].Name, "NO.")) || len(columns) == 0
     // 表格化输出整个body体
     if isEmptyColumns && len(tablePath) == 0 {
+        CLIDebug("Outputs the whole body in a table.")
         var data interface{}
         err := json.Unmarshal([]byte(body), &data)
         if err != nil {
-            Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
-            PrintPrettyJson(body)
+            CliError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, Language, err.Error()))
             return
         }
         if completeColumns(data, outputDef) {
@@ -719,15 +715,15 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
     }
     // 表格化输出body体内的部分内容
     if isEmptyColumns && len(tablePath) != 0 {
+        CLIDebug("Outputs part of body in a table.")
         if len(strings.Split(tablePath, Comma)) > 1 || strings.HasSuffix(tablePath, "]") {
-            Errorln(GetMessage(MSG_MISS_TABLE_PARAM_ERROR, Language))
+            UseError.Errorln(GetMessage(MSG_MISS_TABLE_PARAM_ERROR, Language))
             return
         }
         var bodyMap = make(map[string]interface{})
         err := ConvertStrToMap(body, &bodyMap)
         if err != nil {
-            Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
-            PrintPrettyJson(body)
+            CliError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, Language, err.Error()))
             return
         }
         result := GetObject(bodyMap, tablePath, Separator)
@@ -755,7 +751,7 @@ func completeColumns(data interface{}, outputDef *OutputDefinition) bool {
     case reflect.Slice, reflect.Array:
         obj, ok := data.([]interface{})
         if !ok {
-            Errorln(GetMessage(MSG_NOT_ARRAY_OR_SLICE_ERROR, Language))
+            CliError.Errorln(GetMessage(MSG_NOT_ARRAY_OR_SLICE_ERROR, Language))
             return true
         }
         jsonMap, ok := obj[0].(map[string]interface{})
@@ -777,7 +773,7 @@ func completeColumns(data interface{}, outputDef *OutputDefinition) bool {
         }
         return false
     default:
-        Errorln(GetMessage(MSG_NOT_ARRAY_OR_SLICE_ERROR, Language))
+        CliError.Errorln(GetMessage(MSG_NOT_ARRAY_OR_SLICE_ERROR, Language))
         return true
     }
 }
@@ -797,12 +793,11 @@ func writeRune(b *strings.Builder, r rune) {
 }
 
 // 获取终端宽度
-func GetTermBoxWide() int {
+func GetTermBoxWide() (int, error) {
     termID := int(os.Stdout.Fd())
     termWidth, _, termSizeErr := terminal.GetSize(termID)
-
     if termSizeErr != nil {
-        return -1
+        return 0, termSizeErr
     }
-    return termWidth
+    return termWidth, nil
 }
