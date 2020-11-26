@@ -294,6 +294,7 @@ const (
     MSG_UPDATE_RESPONSE_FAILED_ERROR                         = "UPDATE_RESPONSE_FAILED_ERROR"
     MSG_REQUEST_BODY_PARSE_ERROR                             = "REQUEST_BODY_PARSE_ERROR"
     MSG_ENCRYPTION_ERROR                                     = "ENCRYPTION_ERROR"
+    MSG_SERVICE_RETRY_ERROR                                  = "SERVICE_RETRY_ERROR"
 )
 
 func init() {
@@ -428,7 +429,7 @@ func paramInit() {
     dict[MSG_READ_TIMEOUT_TIP+LANG_CN_SUFFIX] = "请求第三方接口超时,请先检查配置文件或命令行中的readTimeout的值"
     dict[MSG_READ_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Requesting the third-party interface timed out. Check the value of readTimeout in the configuration file or command line first."
     dict[MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_CN_SUFFIX] = "连接超时%s次（重试%s次）请检查网络连通性."
-    dict[MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_EN_SUFFIX] = "Try to connect %s times, but connection timed out. Check the network connectivity."
+    dict[MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_EN_SUFFIX] = "Try to connect %s times(connection timed out %s times). Check the network connectivity."
     dict[MSG_CONNECT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "连接超时,请检查网络连通性."
     dict[MSG_CONNECT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Connection timed out. Check the network connectivity."
     dict[MSG_INCORRECT_FILE_TYPE_ERROR+LANG_CN_SUFFIX] = "%s文件类型不正确,仅支持%s类型"
@@ -437,6 +438,8 @@ func paramInit() {
     dict[MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_EN_SUFFIX] = "Failed to generate a random index."
     dict[MSG_GET_CURRENT_USER_HOME_ERROR+LANG_CN_SUFFIX] = "获取当前用户家目录失败:%s."
     dict[MSG_GET_CURRENT_USER_HOME_ERROR+LANG_EN_SUFFIX] = "Failed to get the home dir of the current user:%s."
+    dict[MSG_SERVICE_RETRY_ERROR+LANG_CN_SUFFIX] = "连接超时%s次（重试%s次）:%s."
+    dict[MSG_SERVICE_RETRY_ERROR+LANG_EN_SUFFIX] = "Try to connect %s times(connection timed out %s times):%s."
 }
 
 func outPutParamInit() {

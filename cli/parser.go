@@ -79,14 +79,11 @@ func parseOperations(response *http.Response, operationList *meta.OperationList)
     }
 
     count, isExist := dataMap["count"].(float64)
-    if !isExist {
+    if !isExist || count == 0 {
         err = util.OpenApiError.FomatError(util.GetMessage(util.MSG_SERVICE_NO_API_ERROR, config.Language))
         return
     }
-    if count == 0 {
-        err = util.OpenApiError.FomatError(util.GetMessage(util.MSG_SERVICE_NO_API_ERROR, config.Language))
-        return
-    }
+
     apiCount = uint16(count)
 
     apiArr, ok := dataMap["apis"].([]interface{})

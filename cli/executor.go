@@ -1467,9 +1467,16 @@ func sendRequest(request *http.Request, isTargetApi bool) (*http.Response, error
             if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
                 continue
             } else if strings.Contains(err.Error(), "Client.Timeout") {
-                return response, util.CliError.FomatError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP, config.Language))
+                return response, util.UseError.FomatError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP, config.Language))
             }
-        } else if response != nil && isConnectError(response.StatusCode) && i < retryCountTemp {
+        } else if response != nil && isConnectError(response.StatusCode) {
+            if i == retryCountTemp {
+                if isTargetApi {
+                    return nil, util.OpenApiError.FomatError(util.GetMessageWithThreeParam(util.MSG_SERVICE_RETRY_ERROR, config.Language,
+                        strconv.Itoa(i+1), strconv.Itoa(i), response.Status))
+                }
+                return response, nil
+            }
             continue
         }
         if err != nil {
