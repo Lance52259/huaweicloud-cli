@@ -259,7 +259,7 @@ func TestCheckAndSetParamValue(t *testing.T) {
     }
     upItem := make(map[string]interface{}, len(params))
     var indexParam int
-    innerParam := meta.InnerParam{ParamName: "external_fields.{*}", Alias: "external_fields.{*}", Required: false,
+    innerParam := meta.InnerParam{ParamName: "external_fields.{*}", Required: false,
         Position: paramPositionBody, ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}
     var err error
     for index := 0; index < len(params); index++ {
@@ -622,27 +622,6 @@ func TestIsConnectError(t *testing.T) {
     assert.True(t, isConnectError(statusCode))
 }
 
-func TestIsAliasRepeat(t *testing.T) {
-    params := []meta.InnerParam{{ParamName: "region", Alias: "region"}, {ParamName: "availability_zone", Alias: "region"}}
-
-    err := isAliasRepeat(params)
-    assert.NotNil(t, err)
-
-    params = []meta.InnerParam{{ParamName: "region", Alias: "region"}, {ParamName: "availability_zone", Alias: "availability_zone"}}
-    err = isAliasRepeat(params)
-    assert.Nil(t, err)
-}
-
-func TestReplaceParamAlias(t *testing.T) {
-    serverName := "server.Name"
-    serverNameAlias := "name"
-    customMeta := []meta.InnerParam{{ParamName: serverName, Alias: serverNameAlias}, {ParamName: "server.availability_zone", Alias: "zone"}}
-    param := meta.InnerParam{ParamName: serverName}
-    replaceParamAlias(customMeta, serverName, &param)
-
-    assert.Equal(t, serverNameAlias, param.Alias)
-}
-
 func TestNeedPrintBody(t *testing.T) {
     result := needPrintBody("obs", "GetObject")
     assert.False(t, result)
@@ -1001,7 +980,7 @@ func TestCheckNotBodyParam(t *testing.T) {
 
 func TestTransArrayQueryParam(t *testing.T) {
     innerParam := meta.InnerParam{
-        Alias:     "a.b.[N]",
+        ParamName: "a.b.[N]",
         Position:  paramPositionQuery,
         ParamType: "array<string>",
         MinItems:  0,
@@ -1014,7 +993,7 @@ func TestTransArrayQueryParam(t *testing.T) {
     assert.NotNil(t, err)
     assert.Equal(t, "a.b.4", paramKey)
     innerParam = meta.InnerParam{
-        Alias:     "a.b.[N]",
+        ParamName: "a.b.[N]",
         Position:  paramPositionQuery,
         ParamType: "array<number>",
         MinItems:  0,
@@ -1027,7 +1006,7 @@ func TestTransArrayQueryParam(t *testing.T) {
     assert.NotNil(t, err)
     assert.Equal(t, "a.b.4", paramKey)
     innerParam = meta.InnerParam{
-        Alias:     "a.[N]",
+        ParamName: "a.[N]",
         Position:  paramPositionQuery,
         ParamType: "array<integer>",
         MinItems:  0,

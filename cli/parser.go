@@ -552,7 +552,6 @@ func setSingleParam(paramMap map[string]interface{}, properMap map[string]interf
     paramTmp.SpecType = inParam.SpecType
 
     paramTmp.ParamName = namePrefix + key
-    paramTmp.Alias = paramTmp.ParamName
     setParamUsage(nextParam, &paramTmp)
     setParamType(nextParam, &paramTmp, false)
     setParamDefault(nextParam, &paramTmp)
@@ -644,7 +643,6 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
     setParamEnum(paramMap, &inParam)
     setParamDefault(paramMap, &inParam)
     inParam.Position = pos
-    inParam.Alias = inParam.ParamName
 
     if !isParamValid(inParam) {
         util.CLIDebug("Invalid parameter.")
@@ -968,7 +966,6 @@ func setParamInfo(paramMap map[string]interface{}, inParam *meta.InnerParam) {
         inParam.ParamName = name
     }
 
-    inParam.Alias = inParam.ParamName
     setParamUsage(paramMap, inParam)
     setParamType(paramMap, inParam, true)
     setParamDefault(paramMap, inParam)

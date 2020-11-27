@@ -17,20 +17,6 @@ func TestIsSingleSystemCommand(t *testing.T) {
     assert.False(t, isSingleSystemCmd)
 }
 
-func TestIsMultiLevelSystemCommand(t *testing.T) {
-    isMultiSystemCmd := IsMultiLevelSystemCommand(versionOperate)
-    assert.False(t, isMultiSystemCmd)
-
-    isMultiSystemCmd = IsMultiLevelSystemCommand(configureOperate)
-    assert.True(t, isMultiSystemCmd)
-
-    isMultiSystemCmd = IsMultiLevelSystemCommand("ecs")
-    assert.False(t, isMultiSystemCmd)
-
-    isMultiSystemCmd = IsMultiLevelSystemCommand(autoCompleteOperate)
-    assert.True(t, isMultiSystemCmd)
-}
-
 func TestPreCheckInput(t *testing.T) {
     input := []string{hCloud}
     result := PreCheckInput(input)

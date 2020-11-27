@@ -17,6 +17,7 @@ func initCli() error {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, config.Language, err.Error()))
     }
     util.RemovePath(meta.GetRootPath() + "history.log")
+    util.RemovePath(meta.GetMetadataPath() + "custom" + string(os.PathSeparator))
     meta.SetMetaExpireTime()
     cli.SetInnerRequestFlag()
     cli.SetCliIsMutual(os.Args)

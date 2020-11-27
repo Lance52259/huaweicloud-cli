@@ -130,7 +130,7 @@ func TestPrintOperationMethod(t *testing.T) {
 }
 
 func TestPrintOperationParams(t *testing.T) {
-    params := []meta.InnerParam{{ParamName: "region", Alias: "region"}, {ParamName: "availability_zone", Alias: "availability_zone"}}
+    params := []meta.InnerParam{{ParamName: "region"}, {ParamName: "availability_zone"}}
     printOperationParams("HWCloudCliTest", params)
     assert.True(t, true)
 }

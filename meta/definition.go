@@ -26,7 +26,6 @@ type WaitDefinition struct {
 
 type InnerParam struct {
     ParamName string        `yaml:"paramName"` // 内部参数名
-    Alias     string        `yaml:"alias"`     // 别名, cli输入使用
     Required  bool          `yaml:"required"`  // 是否必须
     Position  string        `yaml:"position"`  // 参数位置 head, path, query, body
     ParamType string        `yaml:"paramType"` // 参数类型 string integer boolean array object
@@ -104,7 +103,6 @@ const (
     logPathName       = "log"
     MetadataName      = "metaRepo"
     TemplateMeta      = "template"
-    CustomMeta        = "custom"
     BetaEnvironment   = "beta"
     YamlSuffix        = ".yaml"
     JsonSuffix        = ".json"

@@ -332,7 +332,7 @@ func TestParseQueryItem(t *testing.T) {
     var outParamsArr []meta.InnerParam
     err := parseQueryItem(paramMap, inParam, &outParamsArr)
     assert.Nil(t, err)
-    expect := []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+    expect := []meta.InnerParam{{ParamName: "job_type", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
         ParamType: "array<string>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 
@@ -344,7 +344,7 @@ func TestParseQueryItem(t *testing.T) {
     itemsMap[maximum] = float64(63)
     err = parseQueryItem(paramMap, inParam, &outParamsArr)
     assert.Nil(t, err)
-    expect = []meta.InnerParam{{ParamName: "job_type", Alias: "job_type", Position: paramPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
+    expect = []meta.InnerParam{{ParamName: "job_type", Position: paramPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
         ParamType: "array<float>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 }
@@ -366,7 +366,7 @@ func TestSetSingleLevelParamValue(t *testing.T) {
     var outParamsArr []meta.InnerParam
     err := setSingleLevelParamValue(paramMap, &outParamsArr)
     assert.Nil(t, err)
-    expect := []meta.InnerParam{{ParamName: "job_type.[N]", Alias: "job_type.[N]", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+    expect := []meta.InnerParam{{ParamName: "job_type.[N]", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
         ParamType: "array<string>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 }
@@ -846,20 +846,20 @@ func TestSetArrayParamValue(t *testing.T) {
 
 func TestSetOtherParamInBody(t *testing.T) {
     paramMap := map[string]interface{}{tagDescription: "test String", typeStr: string(stringType)}
-    inParam := meta.InnerParam{ParamName: "testParam", Alias: "testParam", Required: true}
+    inParam := meta.InnerParam{ParamName: "testParam", Required: true}
     outParamArr := []meta.InnerParam{}
     value, err := setOtherParamInBody(paramMap, true, inParam, &outParamArr)
     assert.Nil(t, err)
     assert.Equal(t, util.NullString, value.(string))
     assert.True(t, len(outParamArr) == 1)
     paramMap = map[string]interface{}{tagDescription: "test Enum", typeStr: string(stringType), tagEnum: []interface{}{"aaa", "bbb"}}
-    inParam = meta.InnerParam{ParamName: "testParam2", Alias: "testParam2", Required: true}
+    inParam = meta.InnerParam{ParamName: "testParam2", Required: true}
     value, err = setOtherParamInBody(paramMap, true, inParam, &outParamArr)
     assert.Nil(t, err)
     assert.Equal(t, util.NullString, value.(string))
     assert.True(t, len(outParamArr) == 2)
     paramMap = map[string]interface{}{tagItems: map[string]interface{}{"testC": "string"}, typeStr: string(arrayType)}
-    inParam = meta.InnerParam{ParamName: "testParam3", Alias: "testParam3", Required: false, ParamType: string(objectType)}
+    inParam = meta.InnerParam{ParamName: "testParam3", Required: false, ParamType: string(objectType)}
     value, err = setOtherParamInBody(paramMap, false, inParam, &outParamArr)
     assert.Nil(t, err)
     assert.Equal(t, util.NullString, value.([]interface{})[0].(string))
@@ -886,7 +886,7 @@ func TestSetOtherParamInBody(t *testing.T) {
                         tagType:     tagObject}},
             },},
         tagDescription: "test OneOf"}
-    inParam = meta.InnerParam{ParamName: "testParam4", Alias: "testParam4", Required: true}
+    inParam = meta.InnerParam{ParamName: "testParam4", Required: true}
     value, err = setOtherParamInBody(paramMap, false, inParam, &outParamArr)
     assert.Nil(t, err)
     assert.True(t, len(value.(map[string]interface{})) == 4)

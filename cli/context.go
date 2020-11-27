@@ -134,7 +134,7 @@ func (ctx *Context) putParamToCtxByPosition(both bool, paramPosition ParamPositi
     case option:
         return nil
     default:
-        return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, config.Language, item, string(paramPosition)))
+        return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, config.Language, paramKey, string(paramPosition)))
     }
     return nil
 }
@@ -658,17 +658,17 @@ func checkIsReservedParam(targetParam string) (cliReservedParam, nonCliReservedP
 }
 
 // 校验当前参数是否是带{*}的参数且参数名匹配正确
-func checkIsParamObject(requireAlias, aliasParamKey string) (paramMach, containsParamObject bool) {
-    if strings.Contains(requireAlias, util.ParamObject) {
-        return util.IsParameterMatchAlias(aliasParamKey, requireAlias), true
+func checkIsParamObject(requireParam, originParamKey string) (paramMach, containsParamObject bool) {
+    if strings.Contains(requireParam, util.ParamObject) {
+        return util.IsParameterMatchName(originParamKey, requireParam), true
     }
-    return aliasParamKey == requireAlias, false
+    return originParamKey == requireParam, false
 }
 
 // 判断当前参数是否需要询问用户参数位置信息
-func checkNeedAskUser(requireAlias string, predict, containsParamObject bool) bool {
+func checkNeedAskUser(requireParam string, predict, containsParamObject bool) bool {
     if containsParamObject {
-        return requireAlias == util.ParamObject && predict
+        return requireParam == util.ParamObject && predict
     }
     return predict
 }
