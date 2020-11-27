@@ -19,12 +19,12 @@ import (
 )
 
 // 获取当前用户的家路径
-func GetHomePath() string {
+func GetHomePath() (string, error) {
     usr, err := user.Current()
     if err != nil {
-        Errorln(err)
+        return NullString, err
     }
-    return usr.HomeDir
+    return usr.HomeDir, nil
 }
 
 // 判断是否是windows系统
@@ -64,7 +64,7 @@ func ConvertStrToMap(str string, v interface{}) error {
     var strData = []byte(str)
     err := json.Unmarshal(strData, v)
     if err != nil {
-        return fmt.Errorf(GetMessageWithOneParam(MSG_CONVERT_STR_TO_MAP_ERROR, Language, err.Error()))
+        return err
     }
 
     return nil
@@ -78,7 +78,7 @@ func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
 
     jsonStr, err := json.Marshal(srcMap)
     if err != nil {
-        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_JSON_MARSHAL_ERROR, Language, err.Error()))
+        return NullString, err
     }
 
     return string(jsonStr), nil
@@ -190,7 +190,7 @@ func PrintPrettyJson(input string) {
     var prettyJson bytes.Buffer
     err := json.Indent(&prettyJson, []byte(replaceUnicode), NullString, SpaceStr)
     if err != nil {
-        Errorln(GetMessageWithOneParam(MSG_JSON_PARSE_FAIL_PRINT_ERROR, Language, err.Error()))
+        CliError.Errorln(GetMessageWithOneParam(MSG_JSON_PARSE_FAIL_PRINT_ERROR, Language, err.Error()))
         return
     }
 
@@ -472,7 +472,7 @@ func RemovePath(paths ...string) {
         if _, err := os.Stat(path); !os.IsNotExist(err) {
             err := os.RemoveAll(path)
             if err != nil {
-                CLIDebug("Failed to delete file.")
+                CLIDebug(fmt.Sprintf("Failed to delete file : %s.", filepath.Base(path)))
             }
         }
     }
@@ -481,9 +481,8 @@ func RemovePath(paths ...string) {
 // 重命名文件/文件夹
 func RenamePath(oldPath, newPath string) {
     if _, err := os.Stat(oldPath); err == nil {
-        err := os.Rename(oldPath, newPath)
-        if err != nil {
-            CLIDebug("Failed to rename file.")
+        if err := os.Rename(oldPath, newPath); err != nil {
+            CLIDebug(fmt.Sprintf("Failed to rename file %s.", filepath.Base(oldPath)))
         }
     }
 }

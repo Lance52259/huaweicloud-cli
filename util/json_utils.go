@@ -23,12 +23,12 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
     if strings.HasSuffix(current, "]") {
         start := strings.IndexByte(current, '[')
         if start == -1 {
-            Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR, Language, current[0:start]))
+            UseError.Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR, Language, current[0:start]))
             return nil
         }
         idx, err := strconv.Atoi(current[start+1 : len(current)-1])
         if err != nil {
-            Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR, Language, current[start+1:len(current)-1]))
+            UseError.Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR, Language, current[start+1:len(current)-1]))
             return nil
         }
         subj := GetObject(json, current[0:start], pathSeparator)
@@ -37,14 +37,14 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
         }
         result, err = getByIdx(subj, idx, current[0:start])
         if err != nil {
-            Errorln(err.Error())
+            UseError.Errorln(err.Error())
             return nil
         }
     } else {
         var err error
         result, err = getByKey(json, current)
         if err != nil {
-            Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_ERROR, Language, current))
+            UseError.Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_ERROR, Language, current))
             return nil
         }
     }

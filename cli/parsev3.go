@@ -22,7 +22,7 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
     }
     paramArr, err := getParamObjectV3(resultMap, &apiDefinition)
     if err != nil {
-        return nil, err
+        return nil, util.CliError.FomatError(err)
     }
 
     ResultMap = resultMap
@@ -35,7 +35,7 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
 
     err = setApiDefinition(paramArr, &apiDefinition)
     if err != nil {
-        return nil, err
+        return nil, util.CliError.FomatError(err)
     }
 
     return &apiDefinition, nil

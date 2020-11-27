@@ -3,7 +3,6 @@ package meta
 
 import (
     "encoding/json"
-    "fmt"
     "hwcloudcli/util"
     "path/filepath"
     "time"
@@ -39,29 +38,28 @@ func (fc *FileCache) Load() error {
         return err
     }
     if fc.updateTime, err = fc.Data.Parse(dataByte); err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_FORMAT_ERROR, Language, filepath.Base(fc.filename)))
+        return err
     }
     fc.LoadFlag = true
     return nil
 }
 
 // 写本地缓存数据
-func (fc *FileCache) Write() error {
+func (fc *FileCache) Write() {
     if !fc.LoadFlag || fc.Data == nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_NOLOAD_ERROR, Language, filepath.Base(fc.filename)))
+        util.CLIDebug("The cache is not loaded:"+filepath.Base(fc.filename))
+        return
     }
 
     dataByte, err := fc.Data.GetBytes()
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("Failed to update cache time:%v.", err))
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CACHE_UPDATETIME_ERROR, Language, filepath.Base(fc.filename)))
+        util.CLIDebug("Failed to update the cache:"+ err.Error())
+        return
     }
 
     if err = util.WriteFileWithLock(fc.filename, dataByte); err != nil {
-        util.CLIDebug(fmt.Sprintf("Failed to write metadata file:%v", err))
-        return err
+        util.CLIDebug("Failed to write file:%v" + err.Error())
     }
-    return nil
 }
 
 // 校验本地缓存数据是否过期

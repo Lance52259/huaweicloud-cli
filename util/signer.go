@@ -180,6 +180,7 @@ func Base64Encode(input []byte) string {
 func Base64Decode(input string) ([]byte, error) {
     output, err := base64.StdEncoding.DecodeString(input)
     if err != nil {
+        CLIDebug("Failed to decode:" + err.Error())
         return []byte(NullString), fmt.Errorf(GetMessage(MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, Language))
     }
     return output, nil

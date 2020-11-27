@@ -254,13 +254,11 @@ const (
     MSG_FIND_HCLOUD_ERROR                                    = "FIND_HCLOUD_ERROR"
     MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR                  = "WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR"
     MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR             = "CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR"
-    MSG_JSON_MARSHAL_ERROR                                   = "JSON_MARSHAL_ERROR"
     MSG_JSON_PARSE_FAIL_PRINT_ERROR                          = "JSON_PARSE_FAIL_PRINT_ERROR"
     MSG_RELEASE_FILE_LOCK_FAILED_ERROR                       = "RELEASE_FILE_LOCK_FAILED_ERROR"
     MSG_OBS_SERVICE_CREDENTIAL_ERROR                         = "OBS_SERVICE_CREDENTIAL_ERROR"
     MSG_INVALID_AKSK_ERROR                                   = "INVALID_AKSK_ERROR"
     MSG_INVALID_TOKEN_ERROR                                  = "INVALID_TOKEN_ERROR"
-    MSG_CONVERT_STR_TO_MAP_ERROR                             = "CONVERT_STR_TO_MAP_ERROR"
     MSG_CONFIG_PARSE_FAILED_ERROR                            = "CONFIG_PARSE_FAILED_ERROR"
     MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP                    = "INPUT_RESERVED_PARAM_PRIORITY_TIP"
     MSG_PARAMETER_CONVERSION_ERROR                           = "PARAMETER_CONVERSION_ERROR"
@@ -290,6 +288,13 @@ const (
     MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR                  = "READ_LOG_CONFIGURATION_FORMAT_ERROR"
     MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS                     = "ERROR_CENTER_LINK_WITH_CODE_TIPS"
     MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS                  = "ERROR_CENTER_LINK_WITH_NO_CODE_TIPS"
+    MSG_TABLE_OUTPUT_ERROR                                   = "TABLE_OUTPUT_ERROR"
+    MSG_CHECK_SHA256_VALUE_TIP                               = "CHECK_SHA256_VALUE_TIP"
+    MSG_GET_CURRENT_USER_HOME_ERROR                          = "GET_CURRENT_USER_HOME_ERROR"
+    MSG_UPDATE_RESPONSE_FAILED_ERROR                         = "UPDATE_RESPONSE_FAILED_ERROR"
+    MSG_REQUEST_BODY_PARSE_ERROR                             = "REQUEST_BODY_PARSE_ERROR"
+    MSG_ENCRYPTION_ERROR                                     = "ENCRYPTION_ERROR"
+    MSG_SERVICE_RETRY_ERROR                                  = "SERVICE_RETRY_ERROR"
 )
 
 func init() {
@@ -341,20 +346,16 @@ func logInit() {
 }
 
 func paramInit() {
-    dict[MSG_INVALID_TOKEN_ERROR+LANG_CN_SUFFIX] = "无效的token"
-    dict[MSG_INVALID_TOKEN_ERROR+LANG_EN_SUFFIX] = "invalid token"
+    dict[MSG_INVALID_TOKEN_ERROR+LANG_CN_SUFFIX] = "无效的token:%s."
+    dict[MSG_INVALID_TOKEN_ERROR+LANG_EN_SUFFIX] = "invalid token:%s."
     dict[MSG_OBS_SERVICE_CREDENTIAL_ERROR+LANG_CN_SUFFIX] = "OBS服务仅支持AKSK方式,请检查您的配置"
     dict[MSG_OBS_SERVICE_CREDENTIAL_ERROR+LANG_EN_SUFFIX] = "OBS server only support AKSK mode, check your profile."
     dict[MSG_INVALID_AKSK_ERROR+LANG_CN_SUFFIX] = "无效的AKSK,请检查您的配置"
     dict[MSG_INVALID_AKSK_ERROR+LANG_EN_SUFFIX] = "invalid AKSK, check your profile."
     dict[MSG_PARAM_UNKNOW_TYPE_ERROR+LANG_CN_SUFFIX] = "不支持参数%s的值的类型"
     dict[MSG_PARAM_UNKNOW_TYPE_ERROR+LANG_EN_SUFFIX] = "The value type of the parameter %s is not supported."
-    dict[MSG_PARAM_JSON_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析JSON文件构建请求body体参数失败"
-    dict[MSG_PARAM_JSON_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse JSON file to construct request body parameters."
-    dict[MSG_JSON_MARSHAL_ERROR+LANG_CN_SUFFIX] = "参数转换为json失败: %s."
-    dict[MSG_JSON_MARSHAL_ERROR+LANG_EN_SUFFIX] = "Parameter conversion to json failed: %s."
-    dict[MSG_CONVERT_STR_TO_MAP_ERROR+LANG_CN_SUFFIX] = "参数转换为map失败: %s."
-    dict[MSG_CONVERT_STR_TO_MAP_ERROR+LANG_EN_SUFFIX] = "Parameter conversion to map failed: %s."
+    dict[MSG_PARAM_JSON_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析JSON文件构建请求body体参数失败:%s."
+    dict[MSG_PARAM_JSON_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse JSON file to construct request body parameters:%s."
     dict[MSG_JSON_PARSE_FAIL_PRINT_ERROR+LANG_CN_SUFFIX] = "解析json失败: %s, 无法正常输出."
     dict[MSG_JSON_PARSE_FAIL_PRINT_ERROR+LANG_EN_SUFFIX] = "Failed to parse json: %s, unable to print output normally."
     dict[MSG_PARAM_FORMAT_ERROR+LANG_CN_SUFFIX] = "参数:%s的格式错误,正确格式为: --param=value"
@@ -428,13 +429,17 @@ func paramInit() {
     dict[MSG_READ_TIMEOUT_TIP+LANG_CN_SUFFIX] = "请求第三方接口超时,请先检查配置文件或命令行中的readTimeout的值"
     dict[MSG_READ_TIMEOUT_TIP+LANG_EN_SUFFIX] = "Requesting the third-party interface timed out. Check the value of readTimeout in the configuration file or command line first."
     dict[MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_CN_SUFFIX] = "连接超时%s次（重试%s次）请检查网络连通性."
-    dict[MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_EN_SUFFIX] = "Try to connect %s times, but connection timed out. Check the network connectivity."
+    dict[MSG_CONNECT_TIMEOUT_RETRY_ERROR+LANG_EN_SUFFIX] = "Try to connect %s times(connection timed out %s times). Check the network connectivity."
     dict[MSG_CONNECT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "连接超时,请检查网络连通性."
     dict[MSG_CONNECT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Connection timed out. Check the network connectivity."
     dict[MSG_INCORRECT_FILE_TYPE_ERROR+LANG_CN_SUFFIX] = "%s文件类型不正确,仅支持%s类型"
     dict[MSG_INCORRECT_FILE_TYPE_ERROR+LANG_EN_SUFFIX] = "%s file type is incorrect. Only supported %s file."
     dict[MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_CN_SUFFIX] = "生成随机索引失败."
     dict[MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_EN_SUFFIX] = "Failed to generate a random index."
+    dict[MSG_GET_CURRENT_USER_HOME_ERROR+LANG_CN_SUFFIX] = "获取当前用户家目录失败:%s."
+    dict[MSG_GET_CURRENT_USER_HOME_ERROR+LANG_EN_SUFFIX] = "Failed to get the home dir of the current user:%s."
+    dict[MSG_SERVICE_RETRY_ERROR+LANG_CN_SUFFIX] = "连接超时%s次（重试%s次）:%s."
+    dict[MSG_SERVICE_RETRY_ERROR+LANG_EN_SUFFIX] = "Try to connect %s times(connection timed out %s times):%s."
 }
 
 func outPutParamInit() {
@@ -470,15 +475,17 @@ func outPutParamInit() {
     dict[MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_EN_SUFFIX] = "Not array or slice, Can not be printed in a regular form."
     dict[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_CN_SUFFIX] = "列数太多无法展示"
     dict[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_EN_SUFFIX] = "Too many columns to display."
+    dict[MSG_TABLE_OUTPUT_ERROR+LANG_CN_SUFFIX] = "表格化输出错误:%s"
+    dict[MSG_TABLE_OUTPUT_ERROR+LANG_EN_SUFFIX] = "An error occurs in the table output:%s."
 }
 
 func updateInit() {
-    dict[MSG_UPDATE_REQUEST_FAILED_ERROR+LANG_CN_SUFFIX] = "发送升级请求失败"
-    dict[MSG_UPDATE_REQUEST_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to send the upgrade request."
+    dict[MSG_UPDATE_REQUEST_FAILED_ERROR+LANG_CN_SUFFIX] = "发送升级请求失败:%s"
+    dict[MSG_UPDATE_REQUEST_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to send the upgrade request:%s."
     dict[MSG_UPDATE_USAGE_TIP+LANG_CN_SUFFIX] = "将CLI工具升级到最新版本"
     dict[MSG_UPDATE_USAGE_TIP+LANG_EN_SUFFIX] = "Upgrade the CLI tool to the latest version."
-    dict[MSG_UPDATE_FAILED_ERROR+LANG_CN_SUFFIX] = "升级失败"
-    dict[MSG_UPDATE_FAILED_ERROR+LANG_EN_SUFFIX] = "Upgrade failed."
+    dict[MSG_UPDATE_FAILED_ERROR+LANG_CN_SUFFIX] = "升级失败:%s"
+    dict[MSG_UPDATE_FAILED_ERROR+LANG_EN_SUFFIX] = "Upgrade failed:%s."
     dict[MSG_UPDATE_FAILED_WRITE_ERROR+LANG_CN_SUFFIX] = "写入下载文件失败:%s"
     dict[MSG_UPDATE_FAILED_WRITE_ERROR+LANG_EN_SUFFIX] = "Failed to write download file: %s."
     dict[MSG_UPDATE_FAILED_PERMISSION_ERROR+LANG_CN_SUFFIX] = "写入下载文件失败:请检查当前用户在当前目录下的读写权限"
@@ -495,6 +502,11 @@ func updateInit() {
     dict[MSG_VERSION_USAGE_TIP+LANG_EN_SUFFIX] = "Print CLI version"
     dict[MSG_THE_LATEST_VERSION_TIP+LANG_CN_SUFFIX] = "当前版本 %s 已是最新版本,无需更新"
     dict[MSG_THE_LATEST_VERSION_TIP+LANG_EN_SUFFIX] = "Current version %s is the latest version, no need to update."
+    dict[MSG_CHECK_SHA256_VALUE_TIP+LANG_CN_SUFFIX] = "升级失败:校验sha256文件失败."
+    dict[MSG_CHECK_SHA256_VALUE_TIP+LANG_EN_SUFFIX] = "The upgrade fails because the SHA256 file fails to be verified."
+    dict[MSG_UPDATE_RESPONSE_FAILED_ERROR+LANG_CN_SUFFIX] = "获取的最新版本CLI工具异常"
+    dict[MSG_UPDATE_RESPONSE_FAILED_ERROR+LANG_EN_SUFFIX] = "The latest CLI tool is abnormal."
+
 }
 
 func configInit() {
@@ -528,8 +540,8 @@ func configInit() {
     dict[MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR+LANG_EN_SUFFIX] = "Unsupported language:%s."
     dict[MSG_CONFIG_PROFILE_DELETE_SUCCESS+LANG_CN_SUFFIX] = "删除配置成功:%s"
     dict[MSG_CONFIG_PROFILE_DELETE_SUCCESS+LANG_EN_SUFFIX] = "Delete the profile successfully: %s."
-    dict[MSG_CONFIG_PROFILE_DELETE_ERROR+LANG_CN_SUFFIX] = "删除配置失败:%s"
-    dict[MSG_CONFIG_PROFILE_DELETE_ERROR+LANG_EN_SUFFIX] = "Failed to delete the profile:%s."
+    dict[MSG_CONFIG_PROFILE_DELETE_ERROR+LANG_CN_SUFFIX] = "删除配置%s失败:%s"
+    dict[MSG_CONFIG_PROFILE_DELETE_ERROR+LANG_EN_SUFFIX] = "Failed to delete the profile %s :%s."
     dict[MSG_CONFIG_HELP_TIP+LANG_CN_SUFFIX] = "配置管理, 进行profile配置添加、删除和修改等操作"
     dict[MSG_CONFIG_HELP_TIP+LANG_EN_SUFFIX] = "Configuration management, including adding, deleting, and modifying profiles"
     dict[MSG_AUTO_COMPLETE_PARAM_ERROR+LANG_CN_SUFFIX] = "参数长度不正确"
@@ -638,7 +650,7 @@ func metaInit() {
     dict[MSG_META_BODY_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse the metadata file body."
     dict[MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "构造请求formData参数失败:%s"
     dict[MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to construct request formData parameter: %s."
-    dict[MSG_META_BODY_STR_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析请求中body体内容失败"
+    dict[MSG_META_BODY_STR_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析请求中body体内容失败."
     dict[MSG_META_BODY_STR_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "parse body str failed."
     dict[MSG_META_PARAM_NOT_ARRAY_ERROR+LANG_CN_SUFFIX] = "body中%s不是数组"
     dict[MSG_META_PARAM_NOT_ARRAY_ERROR+LANG_EN_SUFFIX] = "The %s in the body is not an array."
@@ -688,6 +700,8 @@ func metaInit() {
     dict[MSG_GET_API_YAML_ERROR+LANG_EN_SUFFIX] = "Failed to obtain interface parameter details: %s"
     dict[MSG_META_USAGE_TIP+LANG_CN_SUFFIX] = "清除本地缓存"
     dict[MSG_META_USAGE_TIP+LANG_EN_SUFFIX] = "Clear local meta cache"
+    dict[MSG_REQUEST_BODY_PARSE_ERROR+LANG_CN_SUFFIX] = "构造请求体失败:%s"
+    dict[MSG_REQUEST_BODY_PARSE_ERROR+LANG_EN_SUFFIX] = "Failed to construct request body: %s."
 }
 
 func usageInit() {
@@ -784,8 +798,8 @@ func otherInit() {
     dict[MSG_SERVICE_INVALID_ERROR+LANG_EN_SUFFIX] = "Unsupported service:%s."
     dict[MSG_UNKNOW_COMMAND_ERROR+LANG_CN_SUFFIX] = "不支持的命令:%s"
     dict[MSG_UNKNOW_COMMAND_ERROR+LANG_EN_SUFFIX] = "Unsupported comand: %s."
-    dict[MSG_WAIT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "等待命令:%s完成超时"
-    dict[MSG_WAIT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Waiting for the command:%s completion timed out."
+    dict[MSG_WAIT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "等待命令%s完成超时:%s."
+    dict[MSG_WAIT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Waiting for the command %s completion timed out:%s."
     dict[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "等待命令完成超时."
     dict[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Waiting for command completion timed out."
     dict[MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR+LANG_CN_SUFFIX] = "请根据job id检查命令状态."
@@ -794,8 +808,8 @@ func otherInit() {
     dict[MSG_RELEASE_FILE_LOCK_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to release the lock of file %s: %s."
     dict[MSG_ASSOCIATION_OPERATIONS_TIP+LANG_CN_SUFFIX] = "你可能是需要如下操作:"
     dict[MSG_ASSOCIATION_OPERATIONS_TIP+LANG_EN_SUFFIX] = "You may be looking for one of the following APIs:"
-    dict[MSG_AUTH_FAILED_ERROR+LANG_CN_SUFFIX] = "鉴权失败"
-    dict[MSG_AUTH_FAILED_ERROR+LANG_EN_SUFFIX] = "Authentication failed."
+    dict[MSG_AUTH_FAILED_ERROR+LANG_CN_SUFFIX] = "鉴权失败:%s."
+    dict[MSG_AUTH_FAILED_ERROR+LANG_EN_SUFFIX] = "Authentication failed:%s."
     dict[MSG_OUTPUT_UNKNOW_ERROR+LANG_CN_SUFFIX] = "表格化输出错误,将以json形式展示"
     dict[MSG_OUTPUT_UNKNOW_ERROR+LANG_EN_SUFFIX] = "The table output is incorrect and will be displayed in JSON format."
     dict[MSG_OUTPUT_CHANGE_TERMINAL_ERROR+LANG_CN_SUFFIX] = "如果打印信息出现错乱情况,请调整终端宽度"
@@ -840,12 +854,14 @@ func otherInit() {
     dict[MSG_ASK_SURE_SET_CLOUDSHELL+LANG_EN_SUFFIX] = "It is not recommended to modify the default configuration default, please confirm whether you want to modify (Y/N) (It is recommended to use other profile for configuration)"
     dict[MSG_DOWNLOAD_FILE_STATEMENT+LANG_CN_SUFFIX] = "当前目录存在同名文件,下载文件将会覆盖同名文件,请您确认是否继续(Y/N)"
     dict[MSG_DOWNLOAD_FILE_STATEMENT+LANG_EN_SUFFIX] = "There is a file with the same name in the current directory, The downloaded file will overwrite the file with the same name, Please confirm whether to continue (Y/N)"
-    dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_CN_SUFFIX] = "获取当前文件目录失败"
-    dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_EN_SUFFIX] = "Failed to get the current file directory."
+    dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_CN_SUFFIX] = "获取当前文件目录失败:%s"
+    dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_EN_SUFFIX] = "Failed to get the current file directory:%s."
     dict[MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR+LANG_CN_SUFFIX] = "在本工具上调用时,输入参数%s的大小不能超过20M,请重新输入.利用SDK、代码等方式调用此API时则无此输入限制."
     dict[MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR+LANG_EN_SUFFIX] = "When calling on this tool, the input parameter %s size cannot exceed 20M, please re-enter it. There is no such input limit when using SDK, code, etc. to call this API."
     dict[MSG_JSONINPUT_FILE_PARSE_ERROR+LANG_CN_SUFFIX] = "%s参数的文件解析失败, 文件中参数有误."
     dict[MSG_JSONINPUT_FILE_PARSE_ERROR+LANG_EN_SUFFIX] = "Parsing of file in %s parameter failed, parameter in file is wrong."
+    dict[MSG_ENCRYPTION_ERROR+LANG_CN_SUFFIX] = "加密失败."
+    dict[MSG_ENCRYPTION_ERROR+LANG_EN_SUFFIX] = "Failed to encrypt."
 }
 
 func apiexplorerInit() {
@@ -853,10 +869,10 @@ func apiexplorerInit() {
     dict[MSG_APIINFO_RESPONSE_BODY_EMPTY_ERROR+LANG_EN_SUFFIX] = "The response body is empty."
     dict[MSG_RESPONSE_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析%s失败"
     dict[MSG_RESPONSE_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse %s."
-    dict[MSG_SERVICE_NO_API_ERROR+LANG_CN_SUFFIX] = "接口数为0"
-    dict[MSG_SERVICE_NO_API_ERROR+LANG_EN_SUFFIX] = "The count of api is 0."
-    dict[MSG_READ_RESPONSE_FAILED+LANG_CN_SUFFIX] = "Response数据读取失败"
-    dict[MSG_READ_RESPONSE_FAILED+LANG_EN_SUFFIX] = "Failed to read the response data."
+    dict[MSG_SERVICE_NO_API_ERROR+LANG_CN_SUFFIX] = "获取API列表失败:接口数为0."
+    dict[MSG_SERVICE_NO_API_ERROR+LANG_EN_SUFFIX] = "Failed to obtain the API list:the count of api is 0."
+    dict[MSG_READ_RESPONSE_FAILED+LANG_CN_SUFFIX] = "Response数据读取失败:%s."
+    dict[MSG_READ_RESPONSE_FAILED+LANG_EN_SUFFIX] = "Failed to read the response data:%s."
     dict[MSG_PARSE_RESPONSE_FAILED+LANG_CN_SUFFIX] = "Response数据解析失败"
     dict[MSG_PARSE_RESPONSE_FAILED+LANG_EN_SUFFIX] = "Failed to parse the response data."
     dict[MSG_INPUT_VALID_REGION_TIP+LANG_CN_SUFFIX] = "请输入region"
@@ -913,3 +929,21 @@ func Warnln(a ...interface{}) {
 func Noteln(a ...interface{}) {
     Note.Println(a...)
 }
+
+// 控制台日志打印标识
+type ErrTag string
+
+const (
+    OpenApiError ErrTag = "[OPENAPI_ERROR]"
+    CliError     ErrTag = "[CLI_ERROR]"
+    UseError     ErrTag = "[USE_ERROR]"
+)
+
+func (errTag ErrTag) Errorln(a interface{}) {
+    Error.Println(fmt.Sprint(errTag, a))
+}
+
+func (errTag ErrTag) FomatError(a interface{}) error {
+    return fmt.Errorf(fmt.Sprint(errTag, a))
+}
+

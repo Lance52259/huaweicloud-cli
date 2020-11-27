@@ -698,52 +698,52 @@ func TestIsStringValueValid(t *testing.T) {
         EnumValue: []interface{}{"testKey", "testValue", "test"},
         MaxLength: 10,}
     valid := IsStringValueValid(&tmpParam, "testKey")
-    assert.True(t, valid)
+    assert.Nil(t, valid)
     valid = IsStringValueValid(&tmpParam, "testKey1")
-    assert.False(t, valid)
+    assert.NotNil(t, valid)
     tmpParam.EnumValue = nil
     valid = IsStringValueValid(&tmpParam, "testValueOne")
-    assert.False(t, valid)
+    assert.NotNil(t, valid)
     tmpParam.Pattern = "^([0-9]+)(.[0-9]+){2,3}$"
     valid = IsStringValueValid(&tmpParam, "111")
-    assert.False(t, valid)
+    assert.NotNil(t, valid)
     valid = IsStringValueValid(&tmpParam, "1.1.1")
-    assert.True(t, valid)
+    assert.Nil(t, valid)
 }
 
 func TestIsIntegerValueValid(t *testing.T) {
     tmpParam := meta.InnerParam{
         ParamType: string(integerType),}
-    valid, value := IsIntegerValueValid(&tmpParam, "22")
-    assert.True(t, valid)
+    value, err := IsIntegerValueValid(&tmpParam, "22")
+    assert.Nil(t, err)
     assert.Equal(t, 22, value)
     tmpParam = meta.InnerParam{
         ParamType: string(integerType),
         Minimum:   10,
         Maximum:   30,}
-    valid, value = IsIntegerValueValid(&tmpParam, "22")
-    assert.True(t, valid)
+    value, err = IsIntegerValueValid(&tmpParam, "22")
+    assert.Nil(t, err)
     assert.Equal(t, 22, value)
-    valid, value = IsIntegerValueValid(&tmpParam, "2")
-    assert.False(t, valid)
+    value, err = IsIntegerValueValid(&tmpParam, "2")
+    assert.NotNil(t, err)
     assert.Equal(t, 0, value)
 }
 
 func TestIsFloatValueValid(t *testing.T) {
     tmpParam := meta.InnerParam{
         ParamType: string(numberType),}
-    valid, value := IsFloatValueValid(&tmpParam, "22.2")
-    assert.True(t, valid)
+    value, err := IsFloatValueValid(&tmpParam, "22.2")
+    assert.Nil(t, err)
     assert.Equal(t, 22.2, value)
     tmpParam = meta.InnerParam{
         ParamType: string(floatType),
         Minimum:   10.0,
         Maximum:   30.0,}
-    valid, value = IsFloatValueValid(&tmpParam, "22.2")
-    assert.True(t, valid)
+    value, err = IsFloatValueValid(&tmpParam, "22.2")
+    assert.Nil(t, err)
     assert.Equal(t, 22.2, value)
-    valid, value = IsFloatValueValid(&tmpParam, "2.2")
-    assert.False(t, valid)
+    value, err = IsFloatValueValid(&tmpParam, "2.2")
+    assert.NotNil(t, err)
     assert.Equal(t, float64(0), value)
 }
 

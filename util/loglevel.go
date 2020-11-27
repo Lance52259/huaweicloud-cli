@@ -227,6 +227,7 @@ func SetCliAbsPath() error {
     // 执行命令时的绝对路径
     CliHome, err = filepath.Abs(filepath.Dir(cmd))
     if err != nil {
+        CLIDebug("Failed to get cli home.")
         return err
     }
     arr := strings.Split(cmd, string(os.PathSeparator))

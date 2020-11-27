@@ -944,59 +944,59 @@ func TestCheckNotBodyParam(t *testing.T) {
     innerParam := meta.InnerParam{
         Position: paramPositionBody,
     }
-    ok := checkNotBodyParam("123", innerParam)
-    assert.True(t, ok)
+    err := checkNotBodyParam("123", innerParam)
+    assert.Nil(t, err)
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
         ParamType: "string",
         Pattern:   "^[A-Z0-9]{20}$",
     }
-    ok = checkNotBodyParam("123", innerParam)
-    assert.False(t, ok)
-    ok = checkNotBodyParam("8NVTMTXXXXXXXXRCKIOV", innerParam)
-    assert.True(t, ok)
+    err = checkNotBodyParam("123", innerParam)
+    assert.NotNil(t, err)
+    err = checkNotBodyParam("8NVTMTXXXXXXXXRCKIOV", innerParam)
+    assert.Nil(t, err)
     enum := []interface{}{"aaa", "bbb", "ccc"}
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
         ParamType: "string",
         EnumValue: enum,
     }
-    ok = checkNotBodyParam("123", innerParam)
-    assert.False(t, ok)
-    ok = checkNotBodyParam("aaa", innerParam)
-    assert.True(t, ok)
+    err = checkNotBodyParam("123", innerParam)
+    assert.NotNil(t, err)
+    err = checkNotBodyParam("aaa", innerParam)
+    assert.Nil(t, err)
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
         ParamType: "integer",
         Maximum:   8,
         Minimum:   3,
     }
-    ok = checkNotBodyParam("1", innerParam)
-    assert.False(t, ok)
-    ok = checkNotBodyParam("5", innerParam)
-    assert.True(t, ok)
+    err = checkNotBodyParam("1", innerParam)
+    assert.NotNil(t, err)
+    err = checkNotBodyParam("5", innerParam)
+    assert.Nil(t, err)
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
         ParamType: "number",
         Maximum:   8.8,
         Minimum:   3.3,
     }
-    ok = checkNotBodyParam("1.1", innerParam)
-    assert.False(t, ok)
-    ok = checkNotBodyParam("5.5", innerParam)
-    assert.True(t, ok)
+    err = checkNotBodyParam("1.1", innerParam)
+    assert.NotNil(t, err)
+    err = checkNotBodyParam("5.5", innerParam)
+    assert.Nil(t, err)
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
         ParamType: "boolean",
     }
-    ok = checkNotBodyParam("abc", innerParam)
-    assert.False(t, ok)
-    ok = checkNotBodyParam("false", innerParam)
-    assert.True(t, ok)
-    ok = checkNotBodyParam("1.1", innerParam)
-    assert.False(t, ok)
-    ok = checkNotBodyParam("1", innerParam)
-    assert.True(t, ok)
+    err = checkNotBodyParam("abc", innerParam)
+    assert.NotNil(t, err)
+    err = checkNotBodyParam("false", innerParam)
+    assert.Nil(t, err)
+    err = checkNotBodyParam("1.1", innerParam)
+    assert.NotNil(t, err)
+    err = checkNotBodyParam("1", innerParam)
+    assert.NotNil(t, err)
 }
 
 func TestTransArrayQueryParam(t *testing.T) {

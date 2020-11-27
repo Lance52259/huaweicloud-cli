@@ -15,7 +15,9 @@ import (
     "io"
     "io/ioutil"
     "os"
+    "path/filepath"
     "runtime"
+    "strconv"
     "strings"
     "time"
 )
@@ -91,7 +93,7 @@ func decompressZipFile(zipFileName string) error {
     defer func() {
         err := reader.Close()
         if err != nil {
-            util.Errorln(err)
+            util.CliError.Errorln(err)
         }
     }()
 
@@ -141,7 +143,7 @@ func decompressTargzFile(fileName string) error {
     }
     defer func() {
         if err := srcFile.Close(); err != nil {
-            util.Errorln(err)
+            util.CliError.Errorln(err)
         }
     }()
 
@@ -151,7 +153,7 @@ func decompressTargzFile(fileName string) error {
     }
     defer func() {
         if err := gr.Close(); err != nil {
-            util.Errorln(err)
+            util.CliError.Errorln(err)
         }
     }()
 
@@ -166,7 +168,7 @@ func sendUpdateRequest(url string, contentType string) ([]byte, error) {
 
     body, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        return nil, err
+        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, config.Language, err.Error()))
     }
 
     defer func() {
@@ -176,8 +178,7 @@ func sendUpdateRequest(url string, contentType string) ([]byte, error) {
     }()
 
     if !isSuccess(response.StatusCode) {
-        fmt.Println(response.StatusCode)
-        return nil, fmt.Errorf(util.GetMessage(util.MSG_UPDATE_REQUEST_FAILED_ERROR, config.Language))
+        return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, config.Language, strconv.Itoa(response.StatusCode)))
     }
 
     return body, nil
@@ -212,19 +213,18 @@ func checkShaValue(body []byte, url string) error {
 
     calValue, err := calShaValue(body)
     if err != nil {
-        return err
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, config.Language, err.Error()))
     }
 
     if calValue != shaValue {
-        util.CLIDebug("Failed to verify file integrity.")
-        return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR, config.Language))
+        return util.CliError.FomatError(util.GetMessage(util.MSG_CHECK_SHA256_VALUE_TIP, config.Language))
     }
 
     return nil
 }
 
 // cli工具升级：校验sha256文件，替换为最新cli工具
-func upgrade() (err error) {
+func upgrade() error {
     systemType, fileType, contentType := getUpdateParam()
     var fileName string
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
@@ -235,40 +235,40 @@ func upgrade() (err error) {
     url := config.DepositoryUrl + "latest/" + fileName
     body, err := sendUpdateRequest(url, contentType)
     if err != nil {
-        err = fmt.Errorf(util.GetMessage(util.MSG_UPDATE_REQUEST_FAILED_ERROR, config.Language))
-        return
+        return err
     }
 
-    err = checkShaValue(body, url+".sha256")
-    if err != nil {
-        return
+    if err = checkShaValue(body, url+".sha256"); err != nil {
+        return err
     }
 
     err = ioutil.WriteFile(fileName, body, 0644)
     if err != nil {
         if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, config.Language))
+            return util.CliError.FomatError(util.GetMessage(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, config.Language))
         }
         if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return fmt.Errorf(util.GetMessage(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR, config.Language))
+            return util.CliError.FomatError(util.GetMessage(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR, config.Language))
         }
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, config.Language, err.Error()))
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, config.Language, err.Error()))
     }
     if fileType == "zip" {
         err = decompressZipFile(fileName)
     } else if fileType == "tar.gz" {
         err = decompressTargzFile(fileName)
     } else {
-        util.CLIDebug("Unsupport format.")
-        err = fmt.Errorf(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR, config.Language))
+        err = fmt.Errorf(util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR, config.Language))
     }
 
+    if err != nil {
+        err = util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, config.Language, err.Error()))
+    }
     // 删除压缩包
     _ = os.Remove(fileName)
 
     // CLOUD IDE场景下移动除hcloud之外的文件到用户目录下
-    homePath := util.GetHomePath()
-    if !util.IsWindows() && config.CheckCloudShell() && util.CliHome == homePath+"/bin" {
+    homePath, _ := util.GetHomePath()
+    if !util.IsWindows() && config.CheckCloudShell() && util.CliHome == filepath.Join(homePath, "bin") {
         renameErr := os.Rename(util.CliHome+refSeparator+"README.md", homePath+refSeparator+"README.md")
         if renameErr != nil {
             util.CLIDebug("Failed to remove README file.")
@@ -287,7 +287,7 @@ func isNeedUpdate() bool {
     var inputStr string
     util.Warnln(util.GetMessage(util.MSG_UPDATE_STATEMENT, config.Language))
     if _, err := fmt.Scanln(&inputStr); err != nil {
-        util.Errorln(err)
+        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, config.Language, err.Error()))
         return false
     }
 
@@ -295,7 +295,7 @@ func isNeedUpdate() bool {
         return true
     }
 
-    util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_UPDATE_USER_DISAGREE, config.Language)))
+    util.Warnln(util.GetMessage(util.MSG_UPDATE_USER_DISAGREE, config.Language))
     return false
 }
 
@@ -313,35 +313,33 @@ func updateCli(singleCmd []string) {
     }
 
     if len(singleCmd) > 2 {
-        util.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, singleCmd[2]))
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, config.Language, singleCmd[2]))
         config.SingleCmdHelpWithoutParam(operation, description)
+        return
+    }
+
+    TimeoutMap[config.ReadTimeout] = config.MaxReadTimeout * time.Second
+    TimeoutMap[config.ConnectTimeout] = config.MaxConnectTimeout * time.Second
+    // 校验版本，最新版本时返回“当前版本已是最新版本”，否则更新
+    isLatest, err := isLatestVersion()
+    if err != nil || isLatest {
         return
     }
 
     if !config.IsMutual && !isNeedUpdate() {
         return
     }
-
     config.IsMutual = false
-    TimeoutMap[config.ReadTimeout] = config.MaxReadTimeout * time.Second
-    TimeoutMap[config.ConnectTimeout] = config.MaxConnectTimeout * time.Second
-    // 校验版本，最新版本时返回“当前版本已是最新版本”，否则更新
-    isLatest, version := isLatestVersion()
-    if isLatest {
-        util.Warnln(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, config.Language, version))
-        return
-    }
 
-    err := upgrade()
-    if err != nil {
-        util.Errorln(util.GetMessage(util.MSG_UPDATE_FAILED_ERROR, config.Language), err.Error())
+    if err = upgrade(); err != nil {
+        util.Errorln(err)
         return
     }
     util.Infoln(util.GetMessage(util.MSG_UPDATE_SUCCESS, config.Language))
 }
 
 // 判断当前工具是否是最新版本
-func isLatestVersion() (bool, string) {
+func isLatestVersion() (bool, error) {
     url := config.DepositoryUrl + "latest/version.txt"
     var contentType string
     if util.IsWindows() {
@@ -349,13 +347,18 @@ func isLatestVersion() (bool, string) {
     } else {
         contentType = "application/gzip"
     }
+    util.CLIDebug("Start to verify the current tool version.")
     body, err := sendUpdateRequest(url, contentType)
     if nil != err {
-        util.Errorln(fmt.Errorf(util.GetMessage(util.MSG_UPDATE_REQUEST_FAILED_ERROR, config.Language)))
-        return false, util.NullString
+        util.Errorln(err)
+        return false, err
     }
     version := strings.ReplaceAll(string(body), util.NewlineSeparator, util.NullString)
     version = strings.ReplaceAll(version, "\r", util.NullString)
     util.CLIDebug(fmt.Sprintf("CurrentVersion = %v ,  ToUpdateVersion = %v", config.GetVersion(), version))
-    return strings.EqualFold(config.GetVersion(), version), version
+    if strings.EqualFold(config.GetVersion(), version) {
+        util.Warnln(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, config.Language, version))
+        return true, nil
+    }
+    return false, nil
 }
