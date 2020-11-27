@@ -267,7 +267,7 @@ func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool
     if isParam(service) {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_UNKNOW_COMMAND_ERROR, config.Language, service))
         fmt.Println()
-        util.Warnln(util.GetMessage(util.MSG_SERVICE_HELP_TIP, config.Language))
+        util.Warnln(util.GetMessage(util.MSG_HCLOUD_HELP_TIP, config.Language))
         return
     }
 
@@ -275,7 +275,7 @@ func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool
     if err != nil {
         util.Errorln(err)
         fmt.Println()
-        util.Warnln(util.GetMessage(util.MSG_SERVICE_HELP_TIP, config.Language))
+        util.Warnln(util.GetMessage(util.MSG_HCLOUD_HELP_TIP, config.Language))
         return
     }
 
@@ -297,7 +297,9 @@ func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool
     // hcloud service --help
     if isParam(operation) {
         if !isHelpParam(operation) {
-            util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, operation))
+            util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, operation))
+            util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, config.Language, standardService)))
+            return
         }
         helpCmd.help(commandStr)
         return
@@ -1918,14 +1920,13 @@ func processServiceCommand(serviceCmd []string) {
     // 校验必填参数
     if err := checkRequiredParam(&command, inputParams); err != nil {
         util.UseError.Errorln(err)
-        command.help(serviceCmd)
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_API_HELP_TIP, config.Language, command.service, command.operation)))
         return
     }
 
     cliContext, err := NewCLIContext(&command, inputParams, regionValue)
     if err != nil {
         util.Errorln(err)
-        command.help(serviceCmd)
         return
     }
     setTableParams(cliContext, command.definition)

@@ -181,7 +181,7 @@ const (
     MSG_CANCELED_SET                                         = "CANCELED_SET"
     MSG_INVALID_PARAMETER                                    = "INVALID_PARAMETER"
     MSG_ASK_SURE_INITIALIZE                                  = "ASK_SURE_INITIALIZE"
-    MSG_SERVICE_HELP_TIP                                     = "SERVICE_HELP_TIP"
+    MSG_HCLOUD_HELP_TIP                                      = "HCLOUD_HELP_TIP"
     MSG_OPERATION_INVALID_NOTIP_ERROR                        = "OPERATION_INVALID_NOTIP_ERROR"
     MSG_ASK_SURE_INITIALIZE_CLOUDSHELL                       = "ASK_SURE_INITIALIZE_CLOUDSHELL"
     MSG_ASK_SURE_SET_CLOUDSHELL                              = "ASK_SURE_SET_CLOUDSHELL"
@@ -295,6 +295,8 @@ const (
     MSG_REQUEST_BODY_PARSE_ERROR                             = "REQUEST_BODY_PARSE_ERROR"
     MSG_ENCRYPTION_ERROR                                     = "ENCRYPTION_ERROR"
     MSG_SERVICE_RETRY_ERROR                                  = "SERVICE_RETRY_ERROR"
+    MSG_SERVICE_HELP_TIP                                     = "SERVICE_HELP_TIP"
+    MSG_API_HELP_TIP                                         = "API_HELP_TIP"
 )
 
 func init() {
@@ -790,8 +792,12 @@ func otherInit() {
     dict[MSG_GET_MORE_INFORMATION_TIP+LANG_EN_SUFFIX] = "Visit https://support.huaweicloud.com/devg-hcli/hcli_01.html for more help information"
     dict[MSG_OPERATION_INVALID_NOTIP_ERROR+LANG_CN_SUFFIX] = "不支持的operation: %s"
     dict[MSG_OPERATION_INVALID_NOTIP_ERROR+LANG_EN_SUFFIX] = "Unsupported operation: %s."
-    dict[MSG_SERVICE_HELP_TIP+LANG_CN_SUFFIX] = "运行 `hcloud --help` 获取更多的关于hcloud的使用帮助"
-    dict[MSG_SERVICE_HELP_TIP+LANG_EN_SUFFIX] = "Run `hcloud --help` to obtain the detailed hcloud guide."
+    dict[MSG_HCLOUD_HELP_TIP+LANG_CN_SUFFIX] = "运行 `hcloud --help` 获取更多的关于hcloud的使用帮助"
+    dict[MSG_HCLOUD_HELP_TIP+LANG_EN_SUFFIX] = "Run `hcloud --help` to obtain the detailed hcloud guide."
+    dict[MSG_SERVICE_HELP_TIP+LANG_CN_SUFFIX] = "运行 `hcloud %s --help` 获取有关此服务的详细信息"
+    dict[MSG_SERVICE_HELP_TIP+LANG_EN_SUFFIX] = "Run `hcloud %s --help` to get more information about this Service."
+    dict[MSG_API_HELP_TIP+LANG_CN_SUFFIX] = "运行 `hcloud %s %s --help` 获取有关此接口的详细信息."
+    dict[MSG_API_HELP_TIP+LANG_EN_SUFFIX] = "Run `hcloud %s %s --help` to get more information about this API."
     dict[MSG_OPERATION_NO_ERROR+LANG_CN_SUFFIX] = "请添加operation, 可用operation如下 'Available Operations' 所列."
     dict[MSG_OPERATION_NO_ERROR+LANG_EN_SUFFIX] = "Please add operation, available operations are listed in 'Available Operations' below."
     dict[MSG_SERVICE_INVALID_ERROR+LANG_CN_SUFFIX] = "不支持的服务名称:%s"
