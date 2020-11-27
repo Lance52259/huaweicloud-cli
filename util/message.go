@@ -796,7 +796,7 @@ func otherInit() {
     dict[MSG_HCLOUD_HELP_TIP+LANG_EN_SUFFIX] = "Run `hcloud --help` to obtain the detailed hcloud guide."
     dict[MSG_SERVICE_HELP_TIP+LANG_CN_SUFFIX] = "运行 `hcloud %s --help` 获取有关此服务的详细信息"
     dict[MSG_SERVICE_HELP_TIP+LANG_EN_SUFFIX] = "Run `hcloud %s --help` to get more information about this Service."
-    dict[MSG_API_HELP_TIP+LANG_CN_SUFFIX] = "运行 `hcloud %s %s --help` 获取有关此接口的详细信息."
+    dict[MSG_API_HELP_TIP+LANG_CN_SUFFIX] = "运行 `hcloud %s %s --help` 获取有关此接口的详细信息"
     dict[MSG_API_HELP_TIP+LANG_EN_SUFFIX] = "Run `hcloud %s %s --help` to get more information about this API."
     dict[MSG_OPERATION_NO_ERROR+LANG_CN_SUFFIX] = "请添加operation, 可用operation如下 'Available Operations' 所列."
     dict[MSG_OPERATION_NO_ERROR+LANG_EN_SUFFIX] = "Please add operation, available operations are listed in 'Available Operations' below."
