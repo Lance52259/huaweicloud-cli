@@ -139,10 +139,6 @@ func isHiddenParam(name string) bool {
 
 // 当operation无效时给出关联性的提示
 func AssociationService(commandStr []string, service, input string) {
-    helpCmd := &Command{
-        service: service,
-        isHelp:  true,
-    }
     operations, _, err := getServiceOperations(service)
     if err != nil {
         util.Errorln(err)
@@ -154,8 +150,8 @@ func AssociationService(commandStr []string, service, input string) {
 
     split := strings.Split(input, refSeparator)
     if len(split) > 2 {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
-        helpCmd.help(commandStr)
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, config.Language, service)))
         return
     }
 
@@ -190,8 +186,8 @@ func AssociationService(commandStr []string, service, input string) {
     if isValidInput {
         util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, config.Language, service)))
     } else {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, config.Language, input))
-        helpCmd.help(commandStr)
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, config.Language, service)))
     }
 }
 
