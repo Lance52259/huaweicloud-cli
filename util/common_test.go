@@ -244,25 +244,25 @@ func TestIsContainParam(t *testing.T) {
     assert.False(t, result)
 }
 
-func TestIsParameterMatchAlias(t *testing.T) {
+func TestIsParameterMatchName(t *testing.T) {
     param := "paths.key1.key2.operationId"
-    alias := "paths.{*}.{*}.operationId"
-    valid := IsParameterMatchAlias(param, alias)
+    paramName := "paths.{*}.{*}.operationId"
+    valid := IsParameterMatchName(param, paramName)
     assert.True(t, valid)
 
     param = "paths.key1.key2.operationId"
-    alias = "paths.{*}.operationId.{*}"
-    valid = IsParameterMatchAlias(param, alias)
+    paramName = "paths.{*}.operationId.{*}"
+    valid = IsParameterMatchName(param, paramName)
     assert.False(t, valid)
 
     param = "paths.key1.operationId"
-    alias = "paths.{*}.{*}.operationId"
-    valid = IsParameterMatchAlias(param, alias)
+    paramName = "paths.{*}.{*}.operationId"
+    valid = IsParameterMatchName(param, paramName)
     assert.False(t, valid)
 
     param = "paths.key1.name.operationId.1"
-    alias = "paths.{*}.{*}.operationId.[N]"
-    valid = IsParameterMatchAlias(param, alias)
+    paramName = "paths.{*}.{*}.operationId.[N]"
+    valid = IsParameterMatchName(param, paramName)
     assert.True(t, valid)
 }
 

@@ -54,7 +54,7 @@ const (
     CompLine            = "COMP_LINE"
     CompPoint           = "COMP_POINT"
     Tabs                = "\t"
-    NoSpaceToWritStr   = "no space left on device"
+    NoSpaceToWritStr    = "no space left on device"
 )
 
 const (
@@ -84,5 +84,5 @@ var (
         3: logrus.WarnLevel,
         2: logrus.ErrorLevel,
     }
-    ErrorCodeSlice = []string{"error_code", "error.code", "Error.Code", "errorCode", "errCode", "errorcode", "error.error_code", "details.code", "code"}
+    ErrorCodeSlice = []string{"error_code", "error.code", "Error.Code", "errorCode", "errCode", "errorcode", "error.error_code", "details.code", "badRequest.code", "code"}
 )

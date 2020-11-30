@@ -6,7 +6,6 @@ import (
     "crypto/tls"
     "encoding/json"
     "fmt"
-    "gopkg.in/yaml.v2"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -33,25 +32,6 @@ func getTemplateSuffix(region, apiVersion string) (suffix string) {
     }
     suffix += underLine + config.Language
     return
-}
-
-func getProductCustom(fileName string) (*meta.ApiDefinition, error) {
-    var apiDef meta.ApiDefinition
-
-    serverData, err := ioutil.ReadFile(meta.GetCustomMetaPath() + fileName)
-    if err != nil {
-        return nil, err
-    }
-
-    if err := yaml.Unmarshal(serverData, &apiDef); err != nil {
-        return nil, err
-    }
-
-    return &apiDef, nil
-}
-
-func getDefFileName(product, operation string) (fileName string) {
-    return product + string(os.PathSeparator) + strings.ReplaceAll(operation, string(os.PathSeparator), underLine) + meta.YamlSuffix
 }
 
 func checkParamFormat(param string) bool {
@@ -206,7 +186,7 @@ func isServiceValid(service string) (string, error) {
     remoteServices, globalRegion, err := getServicesFromRemote(config.ServicesUrl)
     if err != nil {
         util.CliLogError(err)
-        return service,err
+        return service, err
     }
 
     // 写入文件前，对服务进行排序
@@ -421,12 +401,7 @@ func constructCommand(commandStr []string, isMultiple bool) (command Command, re
     command.operation = commandStr[2]
     command.isMultiple = isMultiple
     command.isHelp = util.IsHelp(commandStr)
-
-    if IsSystemCommand(command.service) {
-        command.commandType = system
-    } else {
-        command.commandType = service
-    }
+    command.commandType = service
 
     region, regionIndex = getRegionForYaml(commandStr, command.service, command.operation, command.isHelp)
 
@@ -434,28 +409,20 @@ func constructCommand(commandStr []string, isMultiple bool) (command Command, re
         return
     }
 
-    if command.commandType == service {
-        command.defFile = getDefFileName(command.service, command.operation)
+    if command.definition, err = getProductTemplate(command.service, command.operation, region, command.isMultiple); err != nil {
+        if config.ApiDetailLanguage == config.LangCn {
+            util.CliLogError(err)
+            return
+        }
+        // 接口如果不支持英文，再换中文调用一次
+        config.ApiDetailLanguage = config.LangCn
         if command.definition, err = getProductTemplate(command.service, command.operation, region, command.isMultiple); err != nil {
-            if config.ApiDetailLanguage == config.LangCn {
-                util.CliLogError(err)
-                return
-            }
-            // 接口如果不支持英文，再换中文调用一次
-            config.ApiDetailLanguage = config.LangCn
-            if command.definition, err = getProductTemplate(command.service, command.operation, region, command.isMultiple); err != nil {
-                return
-            }
+            return
         }
     }
 
     command.setServiceCustomOperation()
     ParamsLib = getParamsLib(command.definition)
-    err = command.processCustomInfo()
-    if err != nil {
-        return
-    }
-
     return
 }
 
@@ -542,6 +509,7 @@ func getRegionForYaml(commandStr []string, service, operation string, isAutoComp
         }
         systemParam, _, both, err := isInCustomizeBody(config.Region, regionAndProfileValue[1], isCustomizeBodyApi)
         if err != nil {
+            util.Errorln(err)
             return util.NullString, config.IndexInitValue
         }
         if systemParam {
@@ -831,16 +799,16 @@ func checkRequiredParam(command *Command, inputParams []string) error {
         for jj := 0; jj < len(inputParams); jj++ {
             inputParam := inputParams[jj]
             paramKey, _ := getParamDetail(inputParam)
-            aliasParamKey := replaceDigits(paramKey)
-            requireAlias := requireParam.Alias
-            if paramMach, _ := checkIsParamObject(requireAlias, aliasParamKey); paramMach {
+            originParamKey := replaceDigits(paramKey)
+            requireParam := requireParam.ParamName
+            if paramMach, _ := checkIsParamObject(requireParam, originParamKey); paramMach {
                 isMissRequire = false
                 break
             }
         }
 
         if isMissRequire {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, requireParam.Alias))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, requireParam.ParamName))
         }
     }
 
@@ -1004,7 +972,7 @@ func resumeDigits(srcString string, templateString string) (dstString string) {
 }
 
 func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.InnerParam) (string, error) {
-    if !strings.Contains(innerParam.Alias, util.ParamArray) || ParamPosition(innerParam.Position) != query {
+    if !strings.Contains(innerParam.ParamName, util.ParamArray) || ParamPosition(innerParam.Position) != query {
         return paramKey, nil
     }
     paramKeys := strings.Split(paramKey, util.Separator)
@@ -1032,7 +1000,7 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
         if innerParam.MinItems != 0 {
             min = strconv.FormatFloat(innerParam.MinItems, 'f', -1, floatCount)
         }
-        return paramKey, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, config.Language, min, max))
+        return paramKey, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, config.Language, paramKey, min, max))
     }
 
     return paramKey[:strings.LastIndex(paramKey, util.Separator)], nil
@@ -1046,18 +1014,18 @@ func (ctx *Context) transformParam(paramKey, paramValue string, isReservedParam,
     var err error
     asOptionParam := false
     // 将参数中数组的索引转为模板中的[N]
-    aliasParamKey := replaceDigits(paramKey)
+    originParamKey := replaceDigits(paramKey)
     // 将参数放到ctx的对应位置
     for index := 0; index < len(ParamsLib); index++ {
         innerParam := ParamsLib[index]
-        requireAlias := innerParam.Alias
-        paramMach, containsParamObject := checkIsParamObject(requireAlias, aliasParamKey)
+        requireParam := innerParam.ParamName
+        paramMach, containsParamObject := checkIsParamObject(requireParam, originParamKey)
         if !paramMach {
             continue
         }
         predictResult := isReservedParam && !isInterfaceParam
         // 当前参数与无cli前缀的CLI系统参数重名，且无法确定为接口参数时，需询问用户参数位置归属
-        if checkNeedAskUser(requireAlias, predictResult, containsParamObject) {
+        if checkNeedAskUser(requireParam, predictResult, containsParamObject) {
             var systemParam bool
             systemParam, _, asOptionParam, err = isInCustomizeBody(paramKey, paramValue, containsParamObject)
             if err != nil {
@@ -1312,7 +1280,7 @@ func getInnerParam(param string) (meta.InnerParam, error) {
             paramNameTemp = addBodyPrefix(paramName)
         }
         if strings.Contains(innerParam.ParamName, util.ParamObject) {
-            if util.IsParameterMatchAlias(paramNameTemp, addBodyPrefix(innerParam.ParamName)) {
+            if util.IsParameterMatchName(paramNameTemp, addBodyPrefix(innerParam.ParamName)) {
                 return innerParam, nil
             }
         } else {
@@ -1702,54 +1670,6 @@ func processResponse(response *http.Response, cliContext *Context) {
             fmt.Println(errorCenterLink)
         }
     }
-}
-
-func replaceParamAlias(customParams []meta.InnerParam, paramName string, outParamMap *meta.InnerParam) {
-    for index := 0; index < len(customParams); index++ {
-        paramMap := customParams[index]
-        if paramName == paramMap.ParamName {
-            outParamMap.Alias = paramMap.Alias
-            return
-        }
-    }
-}
-
-func getCustomAlias(customParams []meta.InnerParam) (str []string) {
-    for index := 0; index < len(customParams); index++ {
-        param := customParams[index]
-        str = append(str, param.Alias)
-    }
-    return
-}
-
-func isAliasRepeat(customParams []meta.InnerParam) error {
-    paramAlias := getCustomAlias(customParams)
-
-    sort.Strings(paramAlias)
-    for index := 0; index < len(paramAlias)-1; index++ {
-        if paramAlias[index] == paramAlias[index+1] {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, config.Language, paramAlias[index]))
-        }
-    }
-
-    return nil
-}
-
-func replaceCustomInfo(customInfo *meta.ApiDefinition, command *Command) error {
-    customParams := getParamsLib(customInfo)
-    if err := isAliasRepeat(customParams); err != nil {
-        return err
-    }
-
-    for index := 0; index < len(ParamsLib); index++ {
-        paramMap := &ParamsLib[index]
-        replaceParamAlias(customParams, paramMap.ParamName, paramMap)
-    }
-
-    command.definition.Wait = customInfo.Wait
-    command.definition.Output = customInfo.Output
-
-    return nil
 }
 
 func hasDuplicateParam(inputParams []string) error {

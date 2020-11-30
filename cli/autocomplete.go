@@ -235,7 +235,7 @@ func getServiceParam(args []string, Parameter []string) ([]string, error) {
         if util.IsContainParam(param.ParamName, printHiddenParams) {
             continue
         }
-        paramSlice = append(paramSlice, util.ParamPrefix+param.Alias)
+        paramSlice = append(paramSlice, util.ParamPrefix+param.ParamName)
     }
     return paramSlice, nil
 }

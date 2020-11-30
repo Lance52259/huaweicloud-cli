@@ -17,7 +17,6 @@ type Command struct {
     isMultiple  bool                // 服务是否是多版本
     operation   string              // 具体操作
     definition  *meta.ApiDefinition // 命令模板
-    defFile     string              // 定义模板文件
     isHelp      bool                // 是否是 帮助命令
 
     // context解析后接口调用前调用
@@ -111,7 +110,7 @@ func printOperationParams(service string, paramsLib []meta.InnerParam) {
             continue
         }
 
-        paramInfo = fmt.Sprintf("--%s\n    %s    %s    %s", param.Alias, getRequired(&param), param.ParamType, getUsage(&param))
+        paramInfo = fmt.Sprintf("--%s\n    %s    %s    %s", param.ParamName, getRequired(&param), param.ParamType, getUsage(&param))
         params = append(params, paramInfo)
     }
 
@@ -165,16 +164,6 @@ func (c *Command) setServiceCustomOperation() {
     case obsServer:
         initObsOperation(c)
     }
-}
-
-func (c *Command) processCustomInfo() error {
-    customDefFile := getDefFileName(c.service, c.operation)
-    customInfo, err := getProductCustom(customDefFile)
-    if err == nil {
-        return replaceCustomInfo(customInfo, c)
-    }
-
-    return nil
 }
 
 func (c *Command) execute(cliContext *Context) {

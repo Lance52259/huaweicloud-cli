@@ -49,16 +49,6 @@ func GetTemplateMetaPath() string {
     return TemplatePath
 }
 
-func setCustomMetaPath(customPath string) {
-    _ = util.MakeDirIfNotExist(customPath)
-    CustomPath = customPath
-}
-
-// 获取自定义元数据路径
-func GetCustomMetaPath() string {
-    return CustomPath
-}
-
 // 初始化元数据存放目录
 func SetDefaultPath() error {
     homePath, err := util.GetHomePath()
@@ -68,7 +58,6 @@ func SetDefaultPath() error {
     setRootPath(homePath + string(os.PathSeparator) + ".hcloud" + string(os.PathSeparator))
     setMetadataPath(GetRootPath() + MetadataName + string(os.PathSeparator))
     setTemplateMetaPath(GetMetadataPath() + TemplateMeta + string(os.PathSeparator))
-    setCustomMetaPath(GetMetadataPath() + CustomMeta + string(os.PathSeparator))
     setLogPath(GetRootPath() + logPathName + string(os.PathSeparator))
     return nil
 }

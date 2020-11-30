@@ -434,17 +434,17 @@ func IsContainParam(key string, param []string) bool {
 }
 
 // 用于自定义参数输入判断paths.{*}.{*}.operationId
-// param 输入参数
-// alias 包含{*}的自定义参数项
-// 判断对于参数param是否满足alias描述的自定义参数要求
-func IsParameterMatchAlias(param, alias string) bool {
-    paramArr := strings.Split(param, Separator)
-    aliasArr := strings.Split(alias, Separator)
-    if len(paramArr) != len(aliasArr) {
+// originParamKey 输入参数
+// targetParamArr 包含{*}的自定义参数项
+// 判断对于参数originParamKey是否满足targetParamArr描述的自定义参数要求
+func IsParameterMatchName(originParamKey, targetParam string) bool {
+    inputParamArr := strings.Split(originParamKey, Separator)
+    targetParamArr := strings.Split(targetParam, Separator)
+    if len(inputParamArr) != len(targetParamArr) {
         return false
     }
-    for index, value := range aliasArr {
-        if (value != ParamObject && value != ParamArray) && value != paramArr[index] {
+    for index, value := range targetParamArr {
+        if (value != ParamObject && value != ParamArray) && value != inputParamArr[index] {
             return false
         }
     }
