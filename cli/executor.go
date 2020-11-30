@@ -507,6 +507,7 @@ func getRegionForYaml(commandStr []string, service, operation string, isAutoComp
         }
         systemParam, _, both, err := isInCustomizeBody(config.Region, regionAndProfileValue[1], isCustomizeBodyApi)
         if err != nil {
+            util.Errorln(err)
             return util.NullString, config.IndexInitValue
         }
         if systemParam {
