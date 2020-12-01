@@ -241,8 +241,19 @@ func upgrade() error {
     if err = checkShaValue(body, url+".sha256"); err != nil {
         return err
     }
-
-    err = ioutil.WriteFile(fileName, body, 0644)
+    // 下载压缩包至临时文件
+    randomString, err := util.GenerateRandomData(12)
+    if err != nil {
+        randomString = hCloud
+    }
+    tempDir := filepath.Join(os.TempDir(), randomString)
+    if err = os.MkdirAll(tempDir, 0755); err != nil {
+        tempDir = os.TempDir()
+    } else {
+        defer os.Remove(tempDir)
+    }
+    tempPath := filepath.Join(tempDir, fileName)
+    err = ioutil.WriteFile(tempPath, body, 0644)
     if err != nil {
         if os.IsPermission(err) {
             return util.CliError.FomatError(util.GetMessage(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, config.Language))
@@ -253,9 +264,9 @@ func upgrade() error {
         return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, config.Language, err.Error()))
     }
     if fileType == "zip" {
-        err = decompressZipFile(fileName)
+        err = decompressZipFile(tempPath)
     } else if fileType == "tar.gz" {
-        err = decompressTargzFile(fileName)
+        err = decompressTargzFile(tempPath)
     } else {
         err = fmt.Errorf(util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR, config.Language))
     }
@@ -264,7 +275,7 @@ func upgrade() error {
         err = util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, config.Language, err.Error()))
     }
     // 删除压缩包
-    _ = os.Remove(fileName)
+    _ = os.Remove(tempPath)
 
     // CLOUD IDE场景下移动除hcloud之外的文件到用户目录下
     homePath, _ := util.GetHomePath()
