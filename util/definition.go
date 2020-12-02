@@ -24,7 +24,7 @@ type OutputDefinition struct {
     TableFormat *TablePrintInfo `yaml:"tableFormat"` // 表格打印
 }
 
-var Language = "cn"
+var Language = LangCn
 
 type AlignMode int
 
@@ -55,6 +55,8 @@ const (
     CompPoint           = "COMP_POINT"
     Tabs                = "\t"
     NoSpaceToWritStr    = "no space left on device"
+    LangCn              = "cn"
+    LangEn              = "en"
 )
 
 const (

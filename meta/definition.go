@@ -87,16 +87,19 @@ var (
     TemplateExpireTime      int64 = 60
     RegionListExpireTime    int64 = 60
     OperationListExpireTime int64 = 60
-    Language                      = "cn"
 )
 
 var MetaOption = []string{"--clear"}
 
 const (
     GlobalRegion      = "cn-north-1" // support global endpoint
-    ServiceListFile   = "services"
+    ServiceListFile   = "services.json"
+    ServiceListCnFile = "services_cn.json"
+    ServiceListEnFile = "services_en.json"
     ReportMessageFile = "report.json"
-    ApiListFile       = "apis"
+    ApiListFile       = "apis.json"
+    ApiListCnFile     = "apis_cn.json"
+    ApiListEnFile     = "apis_en.json"
     EndpointFile      = "endpoint.json"
     RegionListFile    = "regionlist"
     RegionListDir     = "region_list"
@@ -134,4 +137,7 @@ var (
         ParamCacheType:     TemplateExpireTime,
         RegionCacheType:    RegionListExpireTime,
     }
+
+    apiNeedClearFileList     = []string{ApiListFile, ApiListCnFile, ApiListEnFile, EndpointFile}
+    serviceNeedClearFileList = []string{ServiceListFile, ServiceListCnFile, ServiceListEnFile}
 )

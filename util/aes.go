@@ -93,7 +93,7 @@ func GenerateCryptKey() (string, error) {
     for i := range b {
         index, err := rand.Int(rand.Reader, big.NewInt(62))
         if err != nil {
-            return string(b), fmt.Errorf(GetMessage(MSG_GENERATE_RANDOM_INDEX_ERROR, Language))
+            return string(b), fmt.Errorf(GetMessage(MSG_GENERATE_RANDOM_INDEX_ERROR))
         }
         b[i] = letters[index.Int64()]
     }
@@ -132,7 +132,7 @@ func GenerateRandomData(length int) (string, error) {
     for i := range b {
         index, err := rand.Int(rand.Reader, big.NewInt(62))
         if err != nil {
-            return NullString, fmt.Errorf(GetMessage(MSG_CONFIG_SET_FAILED, Language))
+            return NullString, fmt.Errorf(GetMessage(MSG_CONFIG_SET_FAILED))
         }
         b[i] = letters[index.Int64()]
     }

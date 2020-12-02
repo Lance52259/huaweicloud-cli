@@ -15,7 +15,7 @@ import (
 
 func TestCreateConfiguration(t *testing.T) {
     configuration := Configuration{
-        Language: LangCn,
+        Language: util.LangCn,
     }
     config, err := CreateConfiguration()
     assert.Nil(t, err)
@@ -79,7 +79,7 @@ func getProfileWithParam(profileName string, accessKey string, secretKey string)
 
 func getConfigurationWithProfile(profileName string, p Profile) Configuration {
     return Configuration{
-        Language:       LangCn,
+        Language:       util.LangCn,
         CurrentProfile: profileName,
         Profiles: []Profile{
             p,
@@ -161,7 +161,7 @@ func TestSet(t *testing.T) {
     testProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
     configuration = Configuration{
         CurrentProfile: "test",
-        Language:       LangCn,
+        Language:       util.LangCn,
         Profiles: []Profile{
             p,
             testProfile,
@@ -220,7 +220,7 @@ func TestDelete(t *testing.T) {
     assert.Equal(t, err, nil)
     configuration := Configuration{
         CurrentProfile: "test",
-        Language:       LangCn,
+        Language:       util.LangCn,
         Profiles: []Profile{
             testProfile,
         },
@@ -617,7 +617,7 @@ func TestGetJsonByte(t *testing.T) {
     profileName := "default"
     configuration := Configuration{
         CurrentProfile: profileName,
-        Language:       LangCn,
+        Language:       util.LangCn,
         Profiles: []Profile{
             CreateProfile(profileName),
         },
@@ -642,14 +642,14 @@ func TestCheckSetParam(t *testing.T) {
     params := map[string]string{}
     standardParamMap := make(map[string]string, 10)
     err := checkSetParam(params, standardParamMap)
-    assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR, Language)), err)
+    assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR)), err)
     params[Mode] = "test"
     err = checkSetParam(params, standardParamMap)
-    assert.Equal(t, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, Mode, params[Mode])), err)
+    assert.Equal(t, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Mode, params[Mode])), err)
     params[Mode] = "AKSK"
     params[AccessKey] = "TESTACCESSKEYIDXXX01"
     err = checkSetParam(params, standardParamMap)
-    assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_MUST_ERROR, Language)), err)
+    assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_MUST_ERROR)), err)
     params[SecretKey] = "Test"
     err = checkSetParam(params, standardParamMap)
     assert.Nil(t, err)
@@ -664,7 +664,7 @@ func TestCheckSetParam(t *testing.T) {
     assert.Nil(t, err)
     params[lang] = "test"
     err = checkSetParam(params, standardParamMap)
-    assert.Equal(t, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR, Language, params[lang])), err)
+    assert.Equal(t, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR, params[lang])), err)
 }
 
 func TestGetOutPutParamsFromMap(t *testing.T) {

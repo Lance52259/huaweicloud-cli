@@ -787,8 +787,8 @@ func otherInit() {
     dict[MSG_GET_MORE_INFORMATION_TIP+LANG_EN_SUFFIX] = "Visit https://support.huaweicloud.com/devg-hcli/hcli_01.html for more help information"
     dict[MSG_OPERATION_INVALID_NOTIP_ERROR+LANG_CN_SUFFIX] = "不支持的operation: %s"
     dict[MSG_OPERATION_INVALID_NOTIP_ERROR+LANG_EN_SUFFIX] = "Unsupported operation: %s"
-    dict[MSG_NO_API_VERSION_ERROR+LANG_CN_SUFFIX] = "服务为多版本, 请指定接口版本号!"
-    dict[MSG_NO_API_VERSION_ERROR+LANG_EN_SUFFIX] = "Service is multi-version, Please specify the interface version number!"
+    dict[MSG_NO_API_VERSION_ERROR+LANG_CN_SUFFIX] = "服务为多版本, 请指定接口版本号"
+    dict[MSG_NO_API_VERSION_ERROR+LANG_EN_SUFFIX] = "Service is multi-version, Please specify the interface version number."
     dict[MSG_HCLOUD_HELP_TIP+LANG_CN_SUFFIX] = "运行 `hcloud --help` 获取更多的关于hcloud的使用帮助"
     dict[MSG_HCLOUD_HELP_TIP+LANG_EN_SUFFIX] = "Run `hcloud --help` to obtain the detailed hcloud guide."
     dict[MSG_SERVICE_HELP_TIP+LANG_CN_SUFFIX] = "运行 `hcloud %s --help` 获取有关此服务的详细信息"
@@ -890,25 +890,25 @@ func apiexplorerInit() {
     dict[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS+LANG_EN_SUFFIX] = "Please refer to API Error Center for error details: https://apierrorcenter.developer.huaweicloud.com/apierrorcenter/errorcode?product=%s"
 }
 
-func GetMessageWithOneParam(msgCode string, lang string, str string) (message string) {
-    message = dict[msgCode+MSG_CODE_LINK+lang]
+func GetMessage(msgCode string) (message string) {
+    message = dict[msgCode+MSG_CODE_LINK+Language]
+    return
+}
+
+func GetMessageWithOneParam(msgCode string, str string) (message string) {
+    message = dict[msgCode+MSG_CODE_LINK+Language]
     message = fmt.Sprintf(message, str)
     return
 }
 
-func GetMessage(msgCode string, lang string) (message string) {
-    message = dict[msgCode+MSG_CODE_LINK+lang]
-    return
-}
-
-func GetMessageWithTwoParam(msgCode string, lang string, str1, str2 string) (message string) {
-    message = dict[msgCode+MSG_CODE_LINK+lang]
+func GetMessageWithTwoParam(msgCode string, str1, str2 string) (message string) {
+    message = dict[msgCode+MSG_CODE_LINK+Language]
     message = fmt.Sprintf(message, str1, str2)
     return
 }
 
-func GetMessageWithThreeParam(msgCode string, lang string, str1, str2, str3 string) (message string) {
-    message = dict[msgCode+MSG_CODE_LINK+lang]
+func GetMessageWithThreeParam(msgCode string, str1, str2, str3 string) (message string) {
+    message = dict[msgCode+MSG_CODE_LINK+Language]
     message = fmt.Sprintf(message, str1, str2, str3)
     return
 }

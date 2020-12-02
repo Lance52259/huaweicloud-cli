@@ -54,7 +54,7 @@ func (p Profile) GetEncryptToken() (string, error) {
     }
     plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
     return string(plainText), nil
 }
@@ -65,7 +65,7 @@ func (p *Profile) SetEncryptToken(token string) error {
         cryptData, err := util.AesEncrypt([]byte(token), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
             util.CLIDebug("Failed to set encrypt token.")
-            return fmt.Errorf(util.GetMessage(util.MSG_ENCRYPTION_ERROR, Language))
+            return fmt.Errorf(util.GetMessage(util.MSG_ENCRYPTION_ERROR))
         }
         p.XAuthToken = util.Base64Encode(cryptData)
     }
@@ -88,7 +88,7 @@ func (p *Profile) setReadTimeout(readTimeout string) error {
     }
     timeout, err := strconv.Atoi(readTimeout)
     if err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, Language, fmt.Sprintf(" %s <%s> ", ReadTimeout, ReadTimeoutWithCli)))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, fmt.Sprintf(" %s <%s> ", ReadTimeout, ReadTimeoutWithCli)))
     }
     p.ReadTimeout = timeout
     return nil
@@ -104,7 +104,7 @@ func (p *Profile) setConnectTimeout(connectTimeout string) error {
     }
     timeout, err := strconv.Atoi(connectTimeout)
     if err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, Language, fmt.Sprintf(" %s <%s> ", ConnectTimeout, ConnectTimeoutWithCli)))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, fmt.Sprintf(" %s <%s> ", ConnectTimeout, ConnectTimeoutWithCli)))
     }
     p.ConnectTimeout = timeout
     return nil
@@ -119,7 +119,7 @@ func (p *Profile) SetRetryCount(retryCount int) {
 func (p *Profile) SetProjectId(projectId string) error {
     if projectId != util.NullString {
         if regExp, err := regexp.MatchString(projectIdRegexp, projectId); err != nil || !regExp {
-            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, SystemProjectId, projectId, SupportUrl))
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, projectId, SupportUrl))
         }
         p.ProjectId = projectId
     }
@@ -137,7 +137,7 @@ func (p Profile) GetProjectId() (string, error) {
     }
     plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
     return string(plainText), nil
 }
@@ -153,7 +153,7 @@ func (p *Profile) setProfileName(profileName string) {
 func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
     if string(authMode) != util.NullString {
         if authMode != meta.AkSk && authMode != meta.XAuthToken {
-            return util.UseError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, Mode, string(authMode)))
+            return util.UseError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Mode, string(authMode)))
         }
         p.AuthMode = authMode
     }
@@ -165,7 +165,7 @@ func (p *Profile) SetDomainId(domainId string) error {
     if domainId != util.NullString {
 
         if regExp, err := regexp.MatchString(domainIdRegexp, domainId); err != nil || !regExp {
-            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, Language, DomainId, domainId, SupportUrl))
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, domainId, SupportUrl))
         }
         p.DomainId = domainId
     }
@@ -173,12 +173,12 @@ func (p *Profile) SetDomainId(domainId string) error {
 }
 
 // 设置profile的security-token
-func (p *Profile) setEncryptSecurityToken(stsToken string)  error {
+func (p *Profile) setEncryptSecurityToken(stsToken string) error {
     if stsToken != util.NullString {
         cryptData, err := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
             util.CLIDebug("Failed to set encrypt security token.")
-            return fmt.Errorf(util.GetMessage(util.MSG_ENCRYPTION_ERROR, Language))
+            return fmt.Errorf(util.GetMessage(util.MSG_ENCRYPTION_ERROR))
         }
         p.SecurityToken = util.Base64Encode(cryptData)
     }
@@ -196,7 +196,7 @@ func (p Profile) GetEncryptSecurityToken() (string, error) {
     }
     plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
     return string(plainText), nil
 }
@@ -212,7 +212,7 @@ func (p Profile) GetEncryptAccessKeyId() (string, error) {
     }
     plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
     return string(plainText), nil
 }
@@ -223,7 +223,7 @@ func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
         cryptAk, err := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
             util.CLIDebug("Failed to set encrypt AK.")
-            return fmt.Errorf(util.GetMessage(util.MSG_ENCRYPTION_ERROR, Language))
+            return fmt.Errorf(util.GetMessage(util.MSG_ENCRYPTION_ERROR))
         }
         p.AccessKeyId = util.Base64Encode(cryptAk)
     }
@@ -231,7 +231,7 @@ func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
         cryptSk, err := util.AesEncrypt([]byte(SecretAccessKey), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
             util.CLIDebug("Failed to set encrypt SK.")
-            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
         }
         p.SecretAccessKey = util.Base64Encode(cryptSk)
     }
@@ -249,7 +249,7 @@ func (p *Profile) GetEncryptSecretAccessKey() (string, error) {
     }
     plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
     return string(plainText), nil
 }
@@ -271,28 +271,28 @@ func (p Profile) IsAKSKValid() bool {
 // 校验各模式下的参数
 func (p Profile) IsValid() error {
     if len(p.AuthMode) == 0 {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, Language, p.ProfileName, p.ProfileName))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, p.ProfileName, p.ProfileName))
     }
 
     switch p.AuthMode {
     case meta.AkSk:
         if !p.IsAKSKValid() {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, AccessKey+util.Comma+SecretKey))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, AccessKey+util.Comma+SecretKey))
         }
     case meta.XAuthToken:
         if len(p.XAuthToken) == 0 {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, string(meta.XAuthToken)))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken)))
         }
     case meta.SecurityToken:
         if !p.IsAKSKValid() {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, AccessKey+util.Comma+SecretKey))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, AccessKey+util.Comma+SecretKey))
         }
 
         if len(p.SecurityToken) == 0 {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, Language, SecurityToken))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, SecurityToken))
         }
     default:
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Language, Mode, string(p.AuthMode)))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Mode, string(p.AuthMode)))
     }
 
     return nil

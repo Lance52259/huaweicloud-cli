@@ -169,7 +169,7 @@ func doPrintStandardTable(cols *list.List, values *list.List) {
     value := values.Front()
     for value != nil {
         row, ok := value.Value.([]string)
-	// row表示各列表头下的行内容
+        // row表示各列表头下的行内容
         if !ok {
             continue
         }
@@ -282,7 +282,7 @@ func getRowValue(colPath string, index int, value interface{}) (string, error) {
             return row, nil
         }
         if _, ok := val[colPath]; !ok {
-            return row, UseError.FomatError(GetMessageWithOneParam(MSG_OUTPUT_COLS_PARAM_ERROR, Language, colPath))
+            return row, UseError.FomatError(GetMessageWithOneParam(MSG_OUTPUT_COLS_PARAM_ERROR, colPath))
         }
         for i, v := range val {
             if strings.EqualFold(i, colPath) {
@@ -321,7 +321,7 @@ func checkParamIsValid(colPath string, value interface{}) error {
             }
         }
     }
-    return fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_COLS_PARAM_ERROR, Language, current))
+    return fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_COLS_PARAM_ERROR, current))
 }
 
 func typeJudgment(str interface{}) (row string) {
@@ -485,7 +485,7 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
         decoder := json.NewDecoder(bytes.NewBufferString(outputCtx))
         decoder.UseNumber()
         if err := decoder.Decode(&colValues); err != nil {
-            CliError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, Language, err.Error()))
+            CliError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
             return nil
         }
         if v != NullString {
@@ -511,7 +511,7 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
             continue
         }
         if i > 0 {
-            CliError.Errorln(GetMessage(MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR, Language))
+            CliError.Errorln(GetMessage(MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR))
             return nil
         }
         count := reflect.ValueOf(colValues).Len()
@@ -548,14 +548,14 @@ func getWideMapValue(count int, colValues interface{}, cols *list.List) (map[str
 
 func checkColValues(columnNum int, outputCtx string) (int, error) {
     if columnNum+1+columnNum*minColWide > 120 {
-        return -1, fmt.Errorf(GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR, Language))
+        return -1, fmt.Errorf(GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR))
     }
     terminalWide, err := GetTermBoxWide()
     if err != nil {
         if !IsWindows() {
-            return -1, fmt.Errorf(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, Language, err.Error()))
+            return -1, fmt.Errorf(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
         }
-        Warnln(GetMessage(MSG_OUTPUT_CHANGE_TERMINAL_ERROR, Language))
+        Warnln(GetMessage(MSG_OUTPUT_CHANGE_TERMINAL_ERROR))
         terminalWide = 120
     }
     return terminalWide, nil
@@ -693,7 +693,7 @@ func duplicate(r rune, len int) string {
 // 表格化输出前准备工作：列字段和位置信息补全
 func TableOutput(body string, outputDef *OutputDefinition, format string) {
     if outputDef == nil || outputDef.TableFormat == nil {
-        Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR, Language))
+        Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR))
         PrintPrettyJson(body)
         return
     }
@@ -706,7 +706,7 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
         var data interface{}
         err := json.Unmarshal([]byte(body), &data)
         if err != nil {
-            CliError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, Language, err.Error()))
+            CliError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
             return
         }
         if completeColumns(data, outputDef) {
@@ -717,13 +717,13 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
     if isEmptyColumns && len(tablePath) != 0 {
         CLIDebug("Outputs part of body in a table.")
         if len(strings.Split(tablePath, Comma)) > 1 || strings.HasSuffix(tablePath, "]") {
-            UseError.Errorln(GetMessage(MSG_MISS_TABLE_PARAM_ERROR, Language))
+            UseError.Errorln(GetMessage(MSG_MISS_TABLE_PARAM_ERROR))
             return
         }
         var bodyMap = make(map[string]interface{})
         err := ConvertStrToMap(body, &bodyMap)
         if err != nil {
-            CliError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, Language, err.Error()))
+            CliError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
             return
         }
         result := GetObject(bodyMap, tablePath, Separator)
@@ -751,7 +751,7 @@ func completeColumns(data interface{}, outputDef *OutputDefinition) bool {
     case reflect.Slice, reflect.Array:
         obj, ok := data.([]interface{})
         if !ok {
-            CliError.Errorln(GetMessage(MSG_NOT_ARRAY_OR_SLICE_ERROR, Language))
+            CliError.Errorln(GetMessage(MSG_NOT_ARRAY_OR_SLICE_ERROR))
             return true
         }
         jsonMap, ok := obj[0].(map[string]interface{})
@@ -773,7 +773,7 @@ func completeColumns(data interface{}, outputDef *OutputDefinition) bool {
         }
         return false
     default:
-        CliError.Errorln(GetMessage(MSG_NOT_ARRAY_OR_SLICE_ERROR, Language))
+        CliError.Errorln(GetMessage(MSG_NOT_ARRAY_OR_SLICE_ERROR))
         return true
     }
 }

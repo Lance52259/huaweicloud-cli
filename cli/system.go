@@ -2,7 +2,6 @@
 package cli
 
 import (
-    "hwcloudcli/config"
     "hwcloudcli/util"
     "net/http"
     "strings"
@@ -31,7 +30,7 @@ func PreCheckInput(input []string) bool {
 func restInvokeApi(url string, method string, contentType string) (*http.Response, error) {
     request, err := http.NewRequest(strings.ToUpper(method), url, nil)
     if err != nil {
-        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, config.Language, err.Error()))
+        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
     }
 
     request.URL.Scheme = tagHttps

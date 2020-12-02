@@ -79,7 +79,7 @@ func SetCliLoggerFormat(serviceName, apiName string) {
 func (cl *CliLogger) Write(bytes []byte) (int, error) {
     // 创建log目录
     if err := MakeDirIfNotExist(cl.Path); err != nil {
-        Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, Language, err.Error()))
+        Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, err.Error()))
         return len(bytes), nil
     }
     filename := cl.Path + CliLogFileName
@@ -98,14 +98,14 @@ func (cl *CliLogger) Write(bytes []byte) (int, error) {
     // 追加日志内容
     logfile, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
     if err != nil {
-        Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, Language, err.Error()))
+        Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, err.Error()))
         return 0, nil
     }
     defer logfile.Close()
 
     _, err = logfile.Write(bytes)
     if err != nil {
-        Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, Language, err.Error()))
+        Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, err.Error()))
         return 0, nil
     }
 
@@ -120,7 +120,7 @@ func (cl *CliLogger) removeUnnecessaryFile() {
     logFile, err := ioutil.ReadDir(cl.Path)
     if err != nil {
         if !os.IsNotExist(err) {
-            Warnln(GetMessageWithOneParam(MSG_REMOVE_LOG_TO_FILE_ERROR, Language, err.Error()))
+            Warnln(GetMessageWithOneParam(MSG_REMOVE_LOG_TO_FILE_ERROR, err.Error()))
         }
         return
     }
@@ -209,12 +209,12 @@ func MakeDirIfNotExist(dir string) error {
         err = os.MkdirAll(dir, 0700)
         if err != nil {
             if os.IsPermission(err) {
-                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, Language, GetMetadataFilePath()))
+                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, GetMetadataFilePath()))
             }
             if strings.Contains(err.Error(), NoSpaceToWritStr) {
-                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, Language, GetMetadataFilePath()))
+                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, GetMetadataFilePath()))
             }
-            return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, Language, GetMetadataFilePath(), err.Error()))
+            return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, GetMetadataFilePath(), err.Error()))
         }
     }
     return nil
@@ -277,9 +277,9 @@ func CLIDebug(str string) {
 
 func GetMetadataFilePath() string {
     if IsWindows() {
-        return GetMessage(MSG_MEAT_DATA_WINDOWS_FILE_PATH_TIP, Language)
+        return GetMessage(MSG_MEAT_DATA_WINDOWS_FILE_PATH_TIP)
     } else if IsMacOS() {
-        return GetMessage(MSG_MEAT_DATA_MAC_FILE_PATH_TIP, Language)
+        return GetMessage(MSG_MEAT_DATA_MAC_FILE_PATH_TIP)
     }
-    return GetMessage(MSG_MEAT_DATA_LINUX_FILE_PATH_TIP, Language)
+    return GetMessage(MSG_MEAT_DATA_LINUX_FILE_PATH_TIP)
 }

@@ -49,7 +49,7 @@ func printServiceOperations(service string) error {
     }
 
     fmt.Println()
-    util.Warnln(util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, config.Language, service))
+    util.Warnln(util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, service))
     return nil
 }
 

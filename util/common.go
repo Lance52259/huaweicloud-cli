@@ -41,20 +41,20 @@ func IsMacOS() bool {
 func CheckUploadFileSize(paramValue, paramName string, maxFileSize int64) (string, error) {
     realPath, err := filepath.Abs(paramValue)
     if err != nil {
-        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramName))
+        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, paramName))
     }
     info, err := os.Stat(realPath)
     if err != nil {
         if os.IsPermission(err) {
-            return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_READ_HAS_NO_DIR_PERMISSION_ERROR, Language, paramName))
+            return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_READ_HAS_NO_DIR_PERMISSION_ERROR, paramName))
         }
-        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, Language, paramName))
+        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, paramName))
     }
     if info.Size() > maxFileSize {
         if maxFileSize == MaxMetadataFileSize {
-            return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, Language, paramName))
+            return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, paramName))
         }
-        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR, Language, paramName))
+        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR, paramName))
     }
     return realPath, nil
 }
@@ -190,7 +190,7 @@ func PrintPrettyJson(input string) {
     var prettyJson bytes.Buffer
     err := json.Indent(&prettyJson, []byte(replaceUnicode), NullString, SpaceStr)
     if err != nil {
-        CliError.Errorln(GetMessageWithOneParam(MSG_JSON_PARSE_FAIL_PRINT_ERROR, Language, err.Error()))
+        CliError.Errorln(GetMessageWithOneParam(MSG_JSON_PARSE_FAIL_PRINT_ERROR, err.Error()))
         return
     }
 
@@ -215,7 +215,7 @@ func replaceUnicode(input, service string) (string, string) {
     if err != nil {
         CLIDebug(fmt.Sprintf("Convert string to map err while executor. err: %v.", err))
         if service != NullString {
-            return input, GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, Language, service)
+            return input, GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
         }
         return input, NullString
     }
@@ -235,7 +235,7 @@ func contestErrorCenterLink(body interface{}, service string) string {
     }
     bodyMap, ok := body.(map[string]interface{})
     if !ok {
-        return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, Language, service)
+        return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
     }
 
     for _, v := range ErrorCodeSlice {
@@ -248,7 +248,7 @@ func contestErrorCenterLink(body interface{}, service string) string {
             // 长度为1时，不取float类型的数据；如果是字符串类型，即服务名.错误码的格式：
             errorCodeString, isString := errorCodeValue.(string)
             if isString {
-                return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, Language, errorCodeString, service)
+                return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCodeString, service)
             }
             // 如果是字符串数组类型，如[xxxx]，取数组第一个（一般也只有一个）
             errorCodeSet, isSet := errorCodeValue.([]interface{})
@@ -257,15 +257,15 @@ func contestErrorCenterLink(body interface{}, service string) string {
             }
             errorCodeSetString, isSetString := errorCodeSet[0].(string)
             if isSetString {
-                return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, Language, errorCodeSetString, service)
+                return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCodeSetString, service)
             }
             // 都不是的情况下，返回链接为服务的错误中心主页
-            return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, Language, service)
+            return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
         }
         // 长度为2时，从第一次结果中取第二层的参数
         errorCodeValueMap, isMap := errorCodeValue.(map[string]interface{})
         if !isMap {
-            return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, Language, service)
+            return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
         }
         errorCodeValue, containsTwo := errorCodeValueMap[split[1]]
         if !containsTwo {
@@ -276,15 +276,15 @@ func contestErrorCenterLink(body interface{}, service string) string {
             // 不是字符串（即标准错误码：服务名.错误编号）的情况下，再取一次float类型（即只有错误编号），float不取三位数
             errorCodeFloat, isFloat := errorCodeValue.(float64)
             if isFloat && errorCodeFloat > 999 {
-                return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, Language, strconv.FormatFloat(errorCodeFloat, 'f', -1, 64), service)
+                return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, strconv.FormatFloat(errorCodeFloat, 'f', -1, 64), service)
             }
             continue
         }
 
-        return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, Language, errorCodeString, service)
+        return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCodeString, service)
     }
     // 咩都冇，则返回链接为服务的错误中心主页
-    return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, Language, service)
+    return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
 }
 
 // 将xml形式的数据转为json形式（obs服务的接口返回为xml形式）
@@ -347,38 +347,38 @@ func ReadFileWithLock(filename string) ([]byte, error) {
     info, err := os.Stat(filename)
     if err != nil {
         if os.IsPermission(err) {
-            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_DIR_PERMISSION_ERROR, Language, filepath.Base(filename)))
+            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_DIR_PERMISSION_ERROR, filepath.Base(filename)))
         }
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_FILE_ERROR, Language, filepath.Base(filename), err.Error()))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_FILE_ERROR, filepath.Base(filename), err.Error()))
     }
     if info.Size() > MaxMetadataFileSize {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, Language, filepath.Base(filename)))
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, filepath.Base(filename)))
     }
     fd, err := os.Open(filename)
     if err != nil {
         if os.IsPermission(err) {
-            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR, Language, filepath.Base(filename)))
+            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR, filepath.Base(filename)))
         }
         if os.IsNotExist(err) {
-            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_DIR_NOT_EXIST_ERROR, Language, filepath.Base(filename)))
+            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_DIR_NOT_EXIST_ERROR, filepath.Base(filename)))
         }
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OPEN_METADATA_FILE_ERROR, Language, filepath.Base(filename), err.Error()))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OPEN_METADATA_FILE_ERROR, filepath.Base(filename), err.Error()))
     }
     defer fd.Close()
 
     if err := GetFileLock(fd); err != nil {
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_LOAD_FAILED_ERROR, Language, filepath.Base(filename), err.Error()))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_LOAD_FAILED_ERROR, filepath.Base(filename), err.Error()))
     }
 
     defer func() {
         if err := ReleaseFileLock(fd); err != nil {
-            CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filepath.Base(filename), Language, err.Error()))
+            CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filepath.Base(filename), err.Error()))
         }
     }()
 
     fileByte, err := ioutil.ReadAll(fd)
     if err != nil {
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_FILE_ERROR, Language, filepath.Base(filename), err.Error()))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_FILE_ERROR, filepath.Base(filename), err.Error()))
     }
 
     return fileByte, nil
@@ -389,35 +389,35 @@ func WriteFileWithLock(filename string, data []byte) error {
     fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
     if err != nil {
         if os.IsPermission(err) {
-            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, Language, filepath.Base(filename)))
+            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, filepath.Base(filename)))
         }
         if os.IsNotExist(err) {
-            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, Language, filepath.Base(filename)))
+            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, filepath.Base(filename)))
         }
-        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, Language, filepath.Base(filename), err.Error()))
+        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filepath.Base(filename), err.Error()))
     }
     defer fd.Close()
 
     err = GetFileLock(fd)
     if err != nil {
-        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, Language, filepath.Base(filename), err.Error()))
+        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filepath.Base(filename), err.Error()))
     }
     defer func() {
         if err := ReleaseFileLock(fd); err != nil {
-            CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filepath.Base(filename), Language, err.Error()))
+            CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filepath.Base(filename), err.Error()))
         }
     }()
 
     n, err := fd.Write(data)
     if err != nil {
         if strings.Contains(err.Error(), NoSpaceToWritStr) {
-            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR, Language, filepath.Base(filename)))
+            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR, filepath.Base(filename)))
         }
-        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, Language, filepath.Base(filename), err.Error()))
+        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filepath.Base(filename), err.Error()))
     }
 
     if n < len(data) {
-        return fmt.Errorf(GetMessage(MSG_WRITE_CONTENT_TO_FILE_ERROR, Language))
+        return fmt.Errorf(GetMessage(MSG_WRITE_CONTENT_TO_FILE_ERROR))
     }
 
     return nil
