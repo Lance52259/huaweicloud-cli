@@ -298,7 +298,7 @@ func writeLocalCache(fileName string, items []string, globalService []string) {
 }
 
 func getServiceOperations(service string) (*meta.OperationList, bool, error) {
-    fileName := meta.GetFullFileName(service, meta.ApiListFile)
+    fileName := meta.GetFullFileName(service, meta.ApiListFile+underLine+config.Language+meta.JsonSuffix)
     isLocalCache := false
     fileCache := meta.NewFileCache(meta.OperationCacheType, fileName, &meta.OperationList{}, false)
     FileErr := fileCache.Load()
@@ -339,6 +339,7 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
         return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error()))
     }
 
+    request.Header.Add(xLanguage, setFormatLang(config.Language))
     response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.ServicesUrl {
@@ -382,7 +383,7 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
 
 func getAllService() ([]string, []string, bool, error) {
     isLocalCache := false
-    fileName := meta.GetMetadataPath() + meta.ServiceListFile
+    fileName := meta.GetMetadataPath() + meta.ServiceListFile + underLine + config.Language + meta.JsonSuffix
 
     fileCache := meta.NewFileCache(meta.ServiceCacheType, fileName, &meta.ServiceList{}, false)
     fileErr := fileCache.Load()
@@ -441,7 +442,7 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
     if err != nil {
         return nil, util.CliError.FomatError(err)
     }
-    request.Header.Add("X-language", setFormatLang(config.ApiDetailLanguage))
+    request.Header.Add(xLanguage, setFormatLang(config.Language))
     response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.ApiUrl {
@@ -470,8 +471,6 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
 }
 
 func getOperationsFromRemote(service, requestUrl string) (operationList *meta.OperationList, err error) {
-    util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", requestUrl))
-
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
     // one page 100 api info, one request one page
@@ -480,11 +479,12 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
     operationList.ApiList = apis
     for {
         url := fmt.Sprintf("%v?productshort=%v&is_cli_used=true&offset=%v&limit=100", requestUrl, getServiceName(service), offset)
+        util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", url))
         request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
         if err != nil {
             return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, config.Language, err.Error()))
         }
-
+        request.Header.Add(xLanguage, setFormatLang(config.Language))
         response, err := sendRequest(request, false)
         if err != nil {
             if requestUrl == config.ApiListUrl {
@@ -555,9 +555,9 @@ func isOpenApiV3(resultMap map[string]interface{}) bool {
 }
 
 func setFormatLang(lang string) string {
-    if lang == config.LangCn {
-        return "zh-cn"
+    if lang == config.LangEn {
+        return "en-us"
     }
 
-    return "en-us"
+    return "zh-cn"
 }

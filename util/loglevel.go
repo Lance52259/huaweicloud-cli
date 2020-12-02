@@ -230,8 +230,7 @@ func SetCliAbsPath() error {
         CLIDebug("Failed to get cli home.")
         return err
     }
-    arr := strings.Split(cmd, string(os.PathSeparator))
-    cliName := arr[len(arr)-1]
+    cliName := filepath.Base(cmd)
     CLIDebug(fmt.Sprintf("cliname=%s", cliName))
     if !strings.HasSuffix(cliName, binarySuffix) && IsWindows() {
         cliName = cliName + binarySuffix

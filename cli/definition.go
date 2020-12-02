@@ -27,6 +27,7 @@ const (
     date                  = "date"
     contentTypeKey        = "content-type"
     xDomainId             = "X-Domain-Id"
+    xLanguage             = "X-language"
     userAgentKey          = "User-Agent"
     userAgentValue        = "HCloud/%s ( %s, %s )"
     tagHttps              = "https"
@@ -289,7 +290,7 @@ var (
     cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun}
     regionConflictApi    = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0"}
     CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1"}
-    timeoutParamList  = []string{config.ConnectTimeout, config.ReadTimeout, config.ConnectTimeoutWithCli,
+    timeoutParamList     = []string{config.ConnectTimeout, config.ReadTimeout, config.ConnectTimeoutWithCli,
         config.ReadTimeoutWithCli, config.ProfileField, config.ProfileFieldWithCli}
 )
 

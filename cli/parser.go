@@ -176,7 +176,9 @@ func parseServices(resultMap map[string]interface{}, services, globalServices []
             if !isExist {
                 continue
             }
-
+            if hasData, ok1 := serviceMap["has_data"].(bool); !ok1 || !hasData {
+                continue
+            }
             services = append(services, serviceName)
             // 全球服务添加到 globalServices 中
             if isGlobal, ok1 := serviceMap["is_global"].(bool); ok1 && isGlobal {

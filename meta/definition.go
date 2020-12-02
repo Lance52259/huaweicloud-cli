@@ -94,9 +94,9 @@ var MetaOption = []string{"--clear"}
 
 const (
     GlobalRegion      = "cn-north-1" // support global endpoint
-    ServiceListFile   = "services.json"
+    ServiceListFile   = "services"
     ReportMessageFile = "report.json"
-    ApiListFile       = "apis.json"
+    ApiListFile       = "apis"
     EndpointFile      = "endpoint.json"
     RegionListFile    = "regionlist"
     RegionListDir     = "region_list"

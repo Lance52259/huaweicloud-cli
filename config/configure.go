@@ -372,6 +372,17 @@ func GetConfiguration() (Configuration, error) {
     if err != nil {
         return configuration, err
     }
+    var saveFlag bool
+    for i, v := range configuration.Profiles {
+        if v.ConnectTimeout == 0 {
+            configuration.Profiles[i].ConnectTimeout = DefaultConnectTimeout
+            saveFlag = true
+        }
+        if v.ReadTimeout == 0 {
+            configuration.Profiles[i].ReadTimeout = DefaultReadTimeout
+            saveFlag = true
+        }
+    }
     cipherPath := meta.GetRootPath() + cipherFile
 
     _, err = os.Stat(cipherPath)
@@ -380,6 +391,7 @@ func GetConfiguration() (Configuration, error) {
     nonceStr := configuration.Nonce
     if nonceStr == util.NullString {
         configuration.Nonce = util.Nonce
+        saveFlag = true
     }
 
     // 如果字段CryptKey长度为WorkCrypterLen，并且不存在密钥组件，则证明配置文件为升级前旧版本，需要使用根密钥对CryptKey字段进行加密,重新保存配置文件
@@ -419,6 +431,11 @@ func GetConfiguration() (Configuration, error) {
         }
         // 给configuration的CryptKey字段赋值明文
         configuration.Crypter = cryptKey
+        if saveFlag {
+            if err = saveConfiguration(configuration); err != nil {
+                return configuration, err
+            }
+        }
     }
     return configuration, nil
 }
@@ -1227,9 +1244,8 @@ func SetLanguage() {
     if err != nil {
         return
     }
-    if len(c.Language) > 0 {
+    if len(c.Language) > 0 && util.IsElemInSlice(c.Language, langList) {
         Language = c.Language
-        ApiDetailLanguage = Language
         meta.Language = Language
         util.Language = Language
     }

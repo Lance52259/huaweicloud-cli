@@ -590,7 +590,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
         return nil, util.CliError.FomatError(err)
     }
 
-    request.Header.Add("X-language", setFormatLang(config.Language))
+    request.Header.Add(xLanguage, setFormatLang(config.Language))
     response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.RegionListUrl {

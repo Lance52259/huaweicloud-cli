@@ -141,9 +141,19 @@ func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
             continue
         }
 
-        if !apiFile.IsDir() && apiFile.Name() == ApiListFile {
-            _ = os.Remove(apiPath + ApiListFile)
-            continue
+        if !apiFile.IsDir() {
+            if apiFile.Name() == ApiListFile+JsonSuffix {
+                _ = os.Remove(apiPath + ApiListFile + JsonSuffix)
+                continue
+            }
+            if apiFile.Name() == ApiListFile+util.LANG_CN_SUFFIX+JsonSuffix {
+                _ = os.Remove(apiPath + ApiListFile + util.LANG_CN_SUFFIX + JsonSuffix)
+                continue
+            }
+            if apiFile.Name() == ApiListFile+util.LANG_EN_SUFFIX+JsonSuffix {
+                _ = os.Remove(apiPath + ApiListFile + util.LANG_EN_SUFFIX + JsonSuffix)
+                continue
+            }
         }
 
         if !apiFile.IsDir() && apiFile.Name() == EndpointFile {
@@ -183,8 +193,19 @@ func removeSystemCache() bool {
         return false
     }
     for _, subMeta := range metaPath {
-        if !subMeta.IsDir() && subMeta.Name() == ServiceListFile {
-            _ = os.Remove(GetMetadataPath() + ServiceListFile)
+        if !subMeta.IsDir() {
+            if subMeta.Name() == ServiceListFile+JsonSuffix {
+                _ = os.Remove(GetMetadataPath() + ApiListFile + JsonSuffix)
+                continue
+            }
+            if subMeta.Name() == ServiceListFile+util.LANG_CN_SUFFIX+JsonSuffix {
+                _ = os.Remove(GetMetadataPath() + ApiListFile + util.LANG_CN_SUFFIX + JsonSuffix)
+                continue
+            }
+            if subMeta.Name() == ServiceListFile+util.LANG_EN_SUFFIX+JsonSuffix {
+                _ = os.Remove(GetMetadataPath() + ApiListFile + util.LANG_EN_SUFFIX + JsonSuffix)
+                continue
+            }
         }
     }
     return true

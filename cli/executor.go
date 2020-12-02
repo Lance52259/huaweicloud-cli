@@ -193,7 +193,7 @@ func isServiceValid(service string) (string, error) {
     sort.Strings(remoteServices)
     sort.Strings(globalRegion)
 
-    fileName := meta.GetMetadataPath() + meta.ServiceListFile
+    fileName := meta.GetMetadataPath() + meta.ServiceListFile + underLine + config.Language + meta.JsonSuffix
     writeLocalCache(fileName, remoteServices, globalRegion)
     valid, standardService = isContainParamIgnoreCase(service, remoteServices)
     if valid {
@@ -226,7 +226,7 @@ func isOperationValid(service string, operation string) (valid, isMultiple bool,
         return
     }
 
-    fileName := meta.GetFullFileName(service, meta.ApiListFile)
+    fileName := meta.GetFullFileName(service, meta.ApiListFile+underLine+config.Language+meta.JsonSuffix)
     servicePath := meta.GetServicePath(service)
     err = util.MakeDirIfNotExist(servicePath)
     if err == nil {
@@ -410,15 +410,8 @@ func constructCommand(commandStr []string, isMultiple bool) (command Command, re
     }
 
     if command.definition, err = getProductTemplate(command.service, command.operation, region, command.isMultiple); err != nil {
-        if config.ApiDetailLanguage == config.LangCn {
-            util.CliLogError(err)
-            return
-        }
-        // 接口如果不支持英文，再换中文调用一次
-        config.ApiDetailLanguage = config.LangCn
-        if command.definition, err = getProductTemplate(command.service, command.operation, region, command.isMultiple); err != nil {
-            return
-        }
+        util.CliLogError(err)
+        return
     }
 
     command.setServiceCustomOperation()
