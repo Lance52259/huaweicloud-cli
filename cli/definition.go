@@ -63,7 +63,6 @@ var wg sync.WaitGroup
 type CmdType string
 
 const (
-    system  CmdType = "SYSTEM"
     service CmdType = "SERVICE"
 )
 

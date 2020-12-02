@@ -591,11 +591,11 @@ func checkNewSet(paramMap map[string]string) error {
     }
 
     if (len(paramMap[AccessKey]) == 0 || len(paramMap[SecretKey]) == 0) && paramMap[Mode] == string(meta.AkSk) {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, AccessKey+util.Comma+SecretKey))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.AkSk), AccessKey+util.Comma+SecretKey))
     }
 
     if len(paramMap[XAuthToken]) == 0 && paramMap[Mode] == string(meta.XAuthToken) {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, XAuthToken))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthToken))
     }
 
     if len(paramMap[Mode]) == 0 {

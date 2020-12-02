@@ -14,4 +14,5 @@ func TestDeleteProfileSuccess(t *testing.T) {
     Language = LangEn
     mesg = GetMessageWithOneParam(MSG_CONFIG_PROFILE_DELETE_SUCCESS, paramMap["profile"])
     assert.Equal(t, "Delete the profile successfully: default.", mesg)
+    Language = LangCn
 }

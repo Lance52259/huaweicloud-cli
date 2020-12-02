@@ -338,7 +338,7 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
 
 func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
     util.CLIDebug("ServicesUrl=" + requestUrl)
-    request, err := http.NewRequest(getMethod, requestUrl, bytes.NewBuffer([]byte("")))
+    request, err := http.NewRequest(getMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
     }

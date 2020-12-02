@@ -146,8 +146,7 @@ func getUserAuthParam(input []string, ctx *Context) error {
     command.service = iamServer
     flag, isMultiple, operation := isOperationValid(iamServer, getTokenByPassword)
     if !flag {
-        util.CLIDebug("operation is invalid.")
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, getTokenByPassword))
     }
 
     command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
@@ -182,8 +181,7 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
     command.service = iamServer
     flag, isMultiple, operation := isOperationValid(iamServer, exchangeToken)
     if !flag {
-        util.CLIDebug("operation is invalid.")
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, exchangeToken))
     }
     command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
     if err != nil {

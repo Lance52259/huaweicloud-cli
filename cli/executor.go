@@ -1414,7 +1414,7 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
             return nil, fmt.Errorf("request data is invalid io.Reader")
         }
     } else {
-        body = ioutil.NopCloser(bytes.NewBuffer([]byte("")))
+        body = ioutil.NopCloser(bytes.NewBuffer([]byte(util.NullString)))
     }
 
     return body, nil

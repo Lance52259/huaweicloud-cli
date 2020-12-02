@@ -277,19 +277,19 @@ func (p Profile) IsValid() error {
     switch p.AuthMode {
     case meta.AkSk:
         if !p.IsAKSKValid() {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, AccessKey+util.Comma+SecretKey))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.AkSk), AccessKey+util.Comma+SecretKey))
         }
     case meta.XAuthToken:
         if len(p.XAuthToken) == 0 {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken)))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), string(meta.XAuthToken)))
         }
     case meta.SecurityToken:
         if !p.IsAKSKValid() {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, AccessKey+util.Comma+SecretKey))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.SecurityToken), AccessKey+util.Comma+SecretKey))
         }
 
         if len(p.SecurityToken) == 0 {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, SecurityToken))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.SecurityToken), SecurityToken))
         }
     default:
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Mode, string(p.AuthMode)))

@@ -81,7 +81,6 @@ var (
     LogPath                       = ""
     MetadataPath                  = ""
     TemplatePath                  = ""
-    CustomPath                    = ""
     EnvType                       = "beta"
     HelpInfoListExpireTime  int64 = 60
     TemplateExpireTime      int64 = 60
