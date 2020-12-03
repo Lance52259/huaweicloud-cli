@@ -87,7 +87,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
         if nonCliReservedParam {
             if _, ok := paramMap[config.ReservedParamLib[paramKey]]; ok {
                 // 同时存在cli-xx和xx参数时，xx参数默认为接口参数
-                util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, config.Language, config.ReservedParamLib[paramKey], paramKey, config.ReservedParamLib[paramKey]))
+                util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, config.ReservedParamLib[paramKey], paramKey, config.ReservedParamLib[paramKey]))
                 err = ctx.transformParam(paramKey, paramValue, true, true)
             } else {
                 // 只存在xx参数时，xx为region时默认为接口参数（此时如果接口中确实有region，参数会放入接口中；如接口无region，参数会轮空），其他参数(如username...)默认为系统参数
@@ -134,7 +134,7 @@ func (ctx *Context) putParamToCtxByPosition(both bool, paramPosition ParamPositi
     case option:
         return nil
     default:
-        return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, config.Language, paramKey, string(paramPosition)))
+        return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, paramKey, string(paramPosition)))
     }
     return nil
 }
@@ -265,7 +265,7 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
             project = ctx.profile.ProjectId
             templateCtx[userProjectId] = project
             if len(project) == 0 {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Language, userProjectId))
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userProjectId))
             }
         }
     }
@@ -301,7 +301,7 @@ func addQueryParameters(queryKey string, values interface{}) (queryStr string, e
         for _, value := range arrayValue {
             if _, ok := value.([]interface{}); ok {
                 // 参数不能出现数组嵌套
-                return queryStr, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, config.Language, queryKey))
+                return queryStr, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, queryKey))
             }
             paramStr, err := addQueryParameters(queryKey, value)
             if err != nil {
@@ -310,7 +310,7 @@ func addQueryParameters(queryKey string, values interface{}) (queryStr string, e
             queryStr += paramStr
         }
     } else {
-        return queryStr, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, config.Language, queryKey))
+        return queryStr, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, queryKey))
     }
 
     return queryStr, nil
@@ -349,7 +349,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
     if ctx.jsonInput != nil && ctx.jsonInput.Body != nil {
         cliRequest.Body, err = util.ConvertMapToJsonStr(ctx.jsonInput.Body)
         if err != nil {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, config.Language, err.Error()))
+            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, err.Error()))
         }
 
         return
@@ -357,7 +357,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 
     requestBody, err := getRequestTemplateBody(ctx.command.definition)
     if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, config.Language, err.Error()))
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
     }
 
     if requestBody == nil {
@@ -371,7 +371,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 
     cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.BodyMap[paramPositionBody])
     if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, config.Language, err.Error()))
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
     }
 
     return
@@ -404,7 +404,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
         if innerParam.ParamType != string(fileParamType) {
             err = mpWriter.WriteField(paramKey, paramValue)
             if err != nil {
-                return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, err.Error()))
+                return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, err.Error()))
             }
             continue
         }
@@ -416,23 +416,23 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
         }
         formFile, formFileErr := mpWriter.CreateFormFile(paramKey, filepath.Base(realPath))
         if formFileErr != nil {
-            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, formFileErr.Error()))
+            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, formFileErr.Error()))
         }
         file, fileErr := os.Open(realPath)
         if fileErr != nil {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, config.Language, paramKey))
+            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, paramKey))
         }
 
         _, fileCopyErr := io.Copy(formFile, file)
         if fileCopyErr != nil {
             _ = file.Close()
-            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, fileCopyErr.Error()))
+            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, fileCopyErr.Error()))
         }
         _ = file.Close()
     }
     err := mpWriter.Close()
     if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, config.Language, err.Error()))
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, err.Error()))
     }
     cliRequest.ContentType = mpWriter.FormDataContentType()
     cliRequest.Body = formDataBuff
@@ -513,7 +513,7 @@ func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest, authMode meta
             cliRequest.Headers = append(cliRequest.Headers, util.ParamPrefix+xDomainId+util.EqualSign+ctx.profile.DomainId)
             return nil
         }
-        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR, config.Language))
+        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR))
     }
     return nil
 }
@@ -578,19 +578,19 @@ func SetInnerRequestFlag() {
 func getApiRegionListFromRemote(service, requestUrl string, operation []string, isMultiple bool) (*meta.ApiRegionList, error) {
     if isMultiple && len(operation) == 1 {
         // 如果服务是多版本服务，则接口调用时必须传入版本信息
-        return nil, util.UseError.FomatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR, config.Language))
+        return nil, util.UseError.FomatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
     }
     regionListUrl := fmt.Sprintf("%s?product_short=%s&api_name=%s", requestUrl, getServiceName(service), operation[0])
     if len(operation) == 2 {
         regionListUrl += "&info_version=" + operation[1]
     }
     util.CLIDebug(fmt.Sprintf("RegionListUrl=%v", regionListUrl))
-    request, err := http.NewRequest(getMethod, regionListUrl, bytes.NewBuffer([]byte("")))
+    request, err := http.NewRequest(getMethod, regionListUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, util.CliError.FomatError(err)
     }
 
-    request.Header.Add("X-language", setFormatLang(config.Language))
+    request.Header.Add(xLanguage, setFormatLang(util.Language))
     response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.RegionListUrl {
@@ -741,7 +741,7 @@ func isContainReservedParam(key string, param []string) string {
 
 // 以dry-run模式调用接口时打印当前request的信息
 func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, url string) {
-    util.Warnln(util.GetMessage(util.MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP, config.Language))
+    util.Warnln(util.GetMessage(util.MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP))
     fmt.Println(request.Method, url)
     for k, v := range request.Header {
         if util.IsContainParam(k, authRequestHeader) {

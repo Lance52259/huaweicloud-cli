@@ -10,7 +10,6 @@ import (
 )
 
 func TestGetChineseWordCount(t *testing.T) {
-
     str1 := "test中国"
     var count int
     count = GetChineseWordCount(str1)

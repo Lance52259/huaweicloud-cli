@@ -201,7 +201,7 @@ func getLogParam(args []string) []string {
 // 获取服务参数列表
 func getServiceParam(args []string, Parameter []string) ([]string, error) {
     if len(args) < 2 {
-        return nil, util.CliError.FomatError(util.GetMessage(util.MSG_AUTO_COMPLETE_PARAM_ERROR, config.Language))
+        return nil, util.CliError.FomatError(util.GetMessage(util.MSG_AUTO_COMPLETE_PARAM_ERROR))
     }
     serviceName := args[0]
     operation := args[1]
@@ -218,13 +218,7 @@ func getServiceParam(args []string, Parameter []string) ([]string, error) {
 
     command.definition, err = getProductTemplate(serviceName, standardOperation, region, isMultiple)
     if err != nil {
-        if config.LangCn == config.Language {
-            return nil, err
-        }
-        config.Language = config.LangCn
-        if command.definition, err = getProductTemplate(serviceName, standardOperation, region, isMultiple); err != nil {
-            return nil, err
-        }
+        return nil, err
     }
     // 处理参数，非必要参数不展示
     for _, param := range command.definition.Params {
@@ -355,12 +349,12 @@ func openAutoComplete() {
     s := hCloud
     bin, err := getCliPath()
     if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
+        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s))
         return
     }
     installers := getCompleteBash()
     if len(installers) <= 0 {
-        util.UseError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR, config.Language))
+        util.UseError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR))
         return
     }
     for _, i := range installers {
@@ -370,7 +364,7 @@ func openAutoComplete() {
             return
         }
     }
-    util.Infoln(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS, config.Language))
+    util.Infoln(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS))
 }
 
 // 关闭自动补全命令
@@ -378,12 +372,12 @@ func closeAutoComplete() {
     s := hCloud
     bin, err := getCliPath()
     if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, config.Language, s))
+        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s))
         return
     }
     installers := getCompleteBash()
     if len(installers) <= 0 {
-        util.UseError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
+        util.UseError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR))
         return
     }
     for _, i := range installers {
@@ -393,7 +387,7 @@ func closeAutoComplete() {
             return
         }
     }
-    util.Infoln(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS, config.Language))
+    util.Infoln(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS))
 }
 
 // (un)install in bashInstaller
@@ -407,11 +401,11 @@ type bashInstaller struct {
 func (b bashInstaller) InstallCompletion(cmd, bin string) error {
     completeCmd := b.cmd(cmd, bin)
     if lineInFile(b.shellPath, completeCmd) {
-        return util.UseError.FomatError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR, config.Language))
+        return util.UseError.FomatError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR))
     }
     err := appendContentToFile(b.shellPath, completeCmd)
     if err != nil {
-        return util.CliError.FomatError(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR, config.Language))
+        return util.CliError.FomatError(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR))
     }
     return err
 }
@@ -420,12 +414,12 @@ func (b bashInstaller) InstallCompletion(cmd, bin string) error {
 func (b bashInstaller) UninstallCompletion(cmd, bin string) error {
     completeCmd := b.cmd(cmd, bin)
     if !lineInFile(b.shellPath, completeCmd) {
-        return util.UseError.FomatError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, config.Language))
+        return util.UseError.FomatError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR))
     }
 
     err := removeContentFromFile(b.shellPath, completeCmd)
     if err != nil {
-        return util.CliError.FomatError(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR, config.Language))
+        return util.CliError.FomatError(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR))
     }
     return err
 
@@ -594,7 +588,7 @@ func removeContentToTempFile(name, content string) (string, error) {
         }
         _, err = wf.WriteString(str + util.NewlineSeparator)
         if err != nil {
-            return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_WRITE_CONTENT_TO_FILE_ERROR, config.Language))
+            return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_WRITE_CONTENT_TO_FILE_ERROR))
         }
         prefix = prefix[:0]
     }

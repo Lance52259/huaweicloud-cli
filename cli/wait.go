@@ -4,7 +4,6 @@ package cli
 import (
     "bytes"
     "fmt"
-    "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io/ioutil"
@@ -30,13 +29,13 @@ func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContex
 
     bodyBytes, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        return waitCtx, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, config.Language, cliContext.command.operation, err.Error()))
+        return waitCtx, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.command.operation, err.Error()))
     }
 
     var bodyMap = make(map[string]interface{})
     err = util.ConvertStrToMap(string(bodyBytes), &bodyMap)
     if err != nil {
-        return waitCtx, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, config.Language, cliContext.command.operation, err.Error()))
+        return waitCtx, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.command.operation, err.Error()))
     }
 
     response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyBytes))
@@ -103,7 +102,7 @@ func (wCtx *WaitContext) doWait() {
     }
 
     if leftLoopCount > 0 {
-        util.CliError.Errorln(util.GetMessage(util.MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR, config.Language))
+        util.CliError.Errorln(util.GetMessage(util.MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR))
     }
-    util.CliError.Errorln(util.GetMessage(util.MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR, config.Language))
+    util.CliError.Errorln(util.GetMessage(util.MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR))
 }

@@ -242,17 +242,18 @@ func TestParseServices(t *testing.T) {
     resultMap := make(map[string]interface{})
     serviceList := make([]interface{}, 2)
     resultMap["products"] = serviceList
-
     cliTestMap := make(map[string]interface{})
     cliTestMap[tagName] = "xxx"
     cliTestMap["productshort"] = "HWCloudCliTest"
     cliTestMap["is_global"] = false
+    cliTestMap["has_data"] = true
     serviceList[0] = cliTestMap
 
     imsMap := make(map[string]interface{})
     imsMap[tagName] = "yyy"
     imsMap["productshort"] = "IMS"
     imsMap["is_global"] = true
+    imsMap["has_data"] = true
     serviceList[1] = imsMap
 
     expect := []string{"HWCloudCliTest", "IMS"}

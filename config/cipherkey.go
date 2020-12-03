@@ -55,14 +55,14 @@ func LoadCipherKey() (CipherKey, error) {
     cipherBytes, err := ioutil.ReadFile(cipherPath)
     if err != nil {
         if os.IsPermission(err) {
-            return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, Language, util.GetMetadataFilePath()))
+            return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, util.GetMetadataFilePath()))
         }
-        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
 
     err = json.Unmarshal(cipherBytes, &cipherKey)
     if err != nil {
-        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_DESTROYED_ERROR, Language))
+        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_DESTROYED_ERROR))
     }
     roots, err := readRootKeys(cipherKey)
     if err != nil {
@@ -79,22 +79,22 @@ func getCipherKey() (CipherKey, error) {
     cipherPath := meta.GetRootPath() + cipherFile
     if _, err := os.Stat(cipherPath); err != nil {
         if os.IsPermission(err) {
-            return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, Language, util.GetMetadataFilePath()))
+            return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, util.GetMetadataFilePath()))
         }
-        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
+        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR))
     }
 
     cipherBytes, err := ioutil.ReadFile(cipherPath)
     if err != nil {
         if os.IsPermission(err) {
-            return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, Language, util.GetMetadataFilePath()))
+            return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, util.GetMetadataFilePath()))
         }
-        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR, Language))
+        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR))
     }
 
     err = json.Unmarshal(cipherBytes, &cipherKey)
     if err != nil {
-        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_DESTROYED_ERROR, util.Language))
+        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_DESTROYED_ERROR))
     }
     roots, err := readRootKeys(cipherKey)
     if err != nil {
@@ -116,12 +116,12 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
         rootKey, err := ioutil.ReadFile(rootFile)
         if err != nil {
             if os.IsPermission(err) {
-                return roots, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, Language, util.GetMetadataFilePath()))
+                return roots, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, util.GetMetadataFilePath()))
             }
-            return roots, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, Language))
+            return roots, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
         }
         if len(rootKey) != RootLen {
-            return roots, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, Language))
+            return roots, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR))
         }
         roots[index+1] = string(rootKey)
     }
@@ -131,7 +131,7 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
 func saveCipherKey(cipherKey CipherKey) error {
     cipherBytes, err := json.MarshalIndent(cipherKey, util.NullString, util.Tabs)
     if err != nil {
-        return fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR, Language))
+        return fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
     }
     path := meta.GetRootPath() + cipherFile
     return writeConfigureFileToLocal(path, cipherBytes, 0400)
@@ -145,9 +145,9 @@ func createRootCipher() (string, [4]string, error) {
         err = os.RemoveAll(parentPath)
         if err != nil {
             if os.IsPermission(err) {
-                return util.NullString, roots, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, Language, util.GetMetadataFilePath()))
+                return util.NullString, roots, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, util.GetMetadataFilePath()))
             }
-            return util.NullString, roots, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_DELETE_ERROR, Language, err.Error()))
+            return util.NullString, roots, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_DELETE_ERROR, err.Error()))
         }
     }
     if err = util.MakeDirIfNotExist(parentPath); err != nil {
@@ -159,17 +159,17 @@ func createRootCipher() (string, [4]string, error) {
     for i := 1; i < len(roots); i++ {
         path, err := util.GenerateRandomData(cipherPathLen)
         if err != nil {
-            return util.NullString, roots, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR, Language))
+            return util.NullString, roots, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
         }
         rootCipherPath += path + separator
         file, err := util.GenerateRandomData(cipherPathLen)
         if err != nil {
-            return util.NullString, roots, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR, Language))
+            return util.NullString, roots, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
         }
         rootCipherPath += file + Semicolon
         data, err := util.GenerateRandomData(RootLen)
         if err != nil {
-            return util.NullString, roots, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR, Language))
+            return util.NullString, roots, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
         }
         roots[i] = data
         err = createRootFile(parentPath, path, file, data)

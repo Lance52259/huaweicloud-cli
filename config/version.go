@@ -28,13 +28,13 @@ func ShowCliInfo() {
 // 打印版本号
 func ShowVersion(singleCmd []string) {
     operation := singleCmd[1]
-    description := util.GetMessage(util.MSG_VERSION_USAGE_TIP, Language)
+    description := util.GetMessage(util.MSG_VERSION_USAGE_TIP)
     if util.IsHelp(singleCmd) {
         SingleCmdHelpWithoutParam(operation, description)
         return
     }
     if len(singleCmd) != 2 {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, Language, singleCmd[2]))
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, singleCmd[2]))
         SingleCmdHelpWithoutParam(operation, description)
         return
     }

@@ -78,8 +78,6 @@ const (
     DryRun                        = "dryrun"
     RawFormat                     = "raw"
     TableFormat                   = "table"
-    LangCn                        = "cn"
-    LangEn                        = "en"
     On                            = "on"
     Off                           = "off"
     regionRegexp                  = "^[a-z]{2}\\-[a-z]{4,9}\\-[a-z]{0,4}\\d$"
@@ -134,8 +132,6 @@ var (
     TemplateUrl              = DevStarDomain + "/template"
     SupportUrl               = "https://support.huaweicloud.com/devg-hcli/hcli_01.html"
     CurrentProfile           = Profile{}
-    Language                 = LangCn
-    ApiDetailLanguage        = LangCn
     IsGlobalService          = false
     IsMutual                 = false // 是否是无交互模式
     ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
@@ -152,6 +148,7 @@ var (
     LogCmd               = []string{SetOperation, ShowOperation}
     LogSetParam          = []string{level, maxFileSize, maxFileNum, retentionPeriod}
     levelList            = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
+    langList             = []string{util.LangCn, util.LangEn}
 )
 
 var (

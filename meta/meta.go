@@ -80,9 +80,9 @@ func removeRegionList(apiPath string) bool {
         if os.IsNotExist(err) {
             return true
         } else if os.IsPermission(err) {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, Language, replaceFilePath(apiPath+RegionListDir)))
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, replaceFilePath(apiPath+RegionListDir)))
         } else {
-            util.Warnln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, Language))
+            util.Warnln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR))
         }
         return false
     }
@@ -103,9 +103,9 @@ func removeTemplate() bool {
         if os.IsNotExist(err) {
             return true
         } else if os.IsPermission(err) {
-            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, Language, replaceFilePath(GetTemplateMetaPath())))
+            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, replaceFilePath(GetTemplateMetaPath())))
         } else {
-            util.CliError.Errorln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, Language))
+            util.CliError.Errorln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR))
         }
         return false
     }
@@ -117,9 +117,9 @@ func removeTemplate() bool {
             if os.IsNotExist(err) {
                 continue
             } else if os.IsPermission(err) {
-                util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, Language, replaceFilePath(tempFilePath)))
+                util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, replaceFilePath(tempFilePath)))
             } else {
-                util.Warnln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, Language))
+                util.Warnln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR))
             }
             cleanResult = false
             continue
@@ -136,22 +136,11 @@ func removeTemplate() bool {
 func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
     cleanResult := true
     for _, apiFile := range servicePath {
-        if !apiFile.IsDir() && strings.HasSuffix(apiFile.Name(), YamlSuffix) {
-            _ = os.Remove(apiPath + apiFile.Name())
-            continue
-        }
-
-        if !apiFile.IsDir() && apiFile.Name() == ApiListFile {
-            _ = os.Remove(apiPath + ApiListFile)
-            continue
-        }
-
-        if !apiFile.IsDir() && apiFile.Name() == EndpointFile {
-            _ = os.Remove(apiPath + EndpointFile)
-            continue
-        }
-
-        if apiFile.IsDir() && apiFile.Name() == RegionListDir {
+        if !apiFile.IsDir() {
+            if strings.HasSuffix(apiFile.Name(), YamlSuffix) || util.IsElemInSlice(apiFile.Name(), apiNeedClearFileList) {
+                _ = os.Remove(apiPath + apiFile.Name())
+            }
+        } else if apiFile.Name() == RegionListDir {
             if !removeRegionList(apiPath) && cleanResult {
                 cleanResult = false
             }
@@ -176,15 +165,15 @@ func removeSystemCache() bool {
             return true
         }
         if os.IsPermission(err) {
-            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, Language, replaceFilePath(GetMetadataPath())))
+            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, replaceFilePath(GetMetadataPath())))
         } else {
-            util.CliError.Errorln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, Language))
+            util.CliError.Errorln(util.GetMessage(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR))
         }
         return false
     }
     for _, subMeta := range metaPath {
-        if !subMeta.IsDir() && subMeta.Name() == ServiceListFile {
-            _ = os.Remove(GetMetadataPath() + ServiceListFile)
+        if !subMeta.IsDir() && util.IsElemInSlice(subMeta.Name(), serviceNeedClearFileList) {
+            _ = os.Remove(GetMetadataPath() + subMeta.Name())
         }
     }
     return true
@@ -195,9 +184,9 @@ func ClearMeta() {
     cleanTemplateResult := removeTemplate()
     cleanSystemCacheResult := removeSystemCache()
     if cleanTemplateResult && cleanSystemCacheResult {
-        util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_SUCCESS, Language))
+        util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_SUCCESS))
     } else {
-        util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_HALF_SUCCESS, Language))
+        util.Infoln(util.GetMessage(util.MSG_CACHE_CLEAR_HALF_SUCCESS))
     }
 }
 

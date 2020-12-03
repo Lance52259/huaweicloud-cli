@@ -18,7 +18,7 @@ const groupsStr = "groups"
 
 func optionHelp() {
     nextSpaceStr := util.SpaceStr + util.SpaceStr
-    fmt.Println(util.GetMessage(util.MSG_OPTIONS_TIP, config.Language))
+    fmt.Println(util.GetMessage(util.MSG_OPTIONS_TIP))
     params := OptionsLib
     for index := 0; index < len(params); index++ {
         param := params[index]
@@ -36,11 +36,11 @@ func optionHelp() {
 }
 
 func printTip(str, messageTip string) {
-    fmt.Println(str + util.GetMessage(messageTip, config.Language))
+    fmt.Println(str + util.GetMessage(messageTip))
 }
 
 func serviceSupport() {
-    fmt.Println(util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP, config.Language))
+    fmt.Println(util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP))
     services, _, _, err := getAllService()
     if err != nil {
         util.Errorln(err)
@@ -60,20 +60,20 @@ func serviceSupport() {
 // 系统级帮助信息
 func SystemHelp(flag bool) {
     config.ShowCliInfo()
-    tip := util.GetMessage(util.MSG_USAGE_TIP, config.Language)
+    tip := util.GetMessage(util.MSG_USAGE_TIP)
     command := util.SpaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]"
-    simple := util.GetMessage(util.MSG_SIMPLE_TIP, config.Language)
+    simple := util.GetMessage(util.MSG_SIMPLE_TIP)
     simpleDetail := util.SpaceStr + "hcloud DCS ListAvailableZones --region=xxx"
     fmt.Printf("%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
     optionHelp()
-    fmt.Printf("\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP, config.Language))
+    fmt.Printf("\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
     util.Noteln(util.SpaceStr + strings.Join(systemCommand, util.NewlineSeparator+util.SpaceStr) + util.NewlineSeparator)
     if flag {
         serviceSupport()
     } else {
-        util.Warnln(util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP, config.Language))
+        util.Warnln(util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP))
     }
-    util.Warnln(fmt.Sprintf("\n%s\n", util.GetMessage(util.MSG_GET_MORE_INFORMATION_TIP, config.Language)))
+    util.Warnln(fmt.Sprintf("\n%s\n", util.GetMessage(util.MSG_GET_MORE_INFORMATION_TIP)))
 }
 
 func getUsage(param *meta.InnerParam) string {
@@ -95,7 +95,7 @@ func getUsage(param *meta.InnerParam) string {
         return str
     }
     splitSymbol := "。"
-    if config.Language == config.LangEn {
+    if util.Language == util.LangEn {
         splitSymbol = util.Separator
     }
     usageArr := strings.Split(tmpArr[0], splitSymbol)
@@ -128,9 +128,9 @@ func getRequired(param *meta.InnerParam) (paramValue string) {
 
 func getRegionOrProjectUsage(key string) string {
     if key == config.SystemProjectId {
-        return util.GetMessageWithTwoParam(util.MSG_PROJECT_ID_TIP, config.Language, key, key)
+        return util.GetMessageWithTwoParam(util.MSG_PROJECT_ID_TIP, key, key)
     }
-    return util.GetMessageWithTwoParam(util.MSG_REGION_ID_TIP, config.Language, key, key)
+    return util.GetMessageWithTwoParam(util.MSG_REGION_ID_TIP, key, key)
 }
 
 func isHiddenParam(name string) bool {
@@ -150,8 +150,8 @@ func AssociationService(commandStr []string, service, input string) {
 
     split := strings.Split(input, refSeparator)
     if len(split) > 2 {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, config.Language, service)))
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, input))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, service)))
         return
     }
 
@@ -160,8 +160,8 @@ func AssociationService(commandStr []string, service, input string) {
         lowerOperation := strings.ToLower(apiName)
         if strings.Contains(lowerOperation, strings.ToLower(split[0])) {
             if !isValidInput {
-                util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
-                fmt.Printf("\n%s\n\n", util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP, config.Language))
+                util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, input))
+                fmt.Printf("\n%s\n\n", util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP))
                 isValidInput = true
             }
             if len(apiVersions) <= 1 || !operations.IsMultiple {
@@ -184,10 +184,10 @@ func AssociationService(commandStr []string, service, input string) {
     }
 
     if isValidInput {
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, config.Language, service)))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, service)))
     } else {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, config.Language, input))
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, config.Language, service)))
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, input))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, service)))
     }
 }
 
@@ -280,7 +280,7 @@ func MetaCmdHelp() {
     fmt.Println(config.Operation + config.Colon)
     util.Noteln(util.SpaceStr + metaOperate)
     desc := config.Description + config.Colon
-    tip := util.SpaceStr + util.GetMessage(util.MSG_META_USAGE_TIP, config.Language)
+    tip := util.SpaceStr + util.GetMessage(util.MSG_META_USAGE_TIP)
     usage := config.Usage + config.Colon
     command := util.SpaceStr + "hcloud meta --clear"
     param := config.Params + config.Colon
@@ -298,7 +298,11 @@ func writeLocalCache(fileName string, items []string, globalService []string) {
 }
 
 func getServiceOperations(service string) (*meta.OperationList, bool, error) {
-    fileName := meta.GetFullFileName(service, meta.ApiListFile)
+    apiListName := meta.ApiListCnFile
+    if util.Language == util.LangEn {
+        apiListName = meta.ApiListEnFile
+    }
+    fileName := meta.GetFullFileName(service, apiListName)
     isLocalCache := false
     fileCache := meta.NewFileCache(meta.OperationCacheType, fileName, &meta.OperationList{}, false)
     FileErr := fileCache.Load()
@@ -334,11 +338,12 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
 
 func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
     util.CLIDebug("ServicesUrl=" + requestUrl)
-    request, err := http.NewRequest(getMethod, requestUrl, bytes.NewBuffer([]byte("")))
+    request, err := http.NewRequest(getMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error()))
+        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
     }
 
+    request.Header.Add(xLanguage, setFormatLang(util.Language))
     response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.ServicesUrl {
@@ -358,15 +363,15 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
             requestUrl = config.ServicesUrlBackup
             return getServicesFromRemote(requestUrl)
         }
-        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error()))
+        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
     }
 
     if err = util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
-        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, err.Error()))
+        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
     }
     servicesMap, ok := dataMap[groupsStr]
     if !ok {
-        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, config.Language, util.NullString))
+        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, util.NullString))
     }
 
     if dataArr, ok := servicesMap.([]interface{}); ok {
@@ -382,7 +387,10 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
 
 func getAllService() ([]string, []string, bool, error) {
     isLocalCache := false
-    fileName := meta.GetMetadataPath() + meta.ServiceListFile
+    fileName := meta.GetMetadataPath() + meta.ServiceListCnFile
+    if util.Language == util.LangEn {
+        fileName = meta.GetMetadataPath() + meta.ServiceListEnFile
+    }
 
     fileCache := meta.NewFileCache(meta.ServiceCacheType, fileName, &meta.ServiceList{}, false)
     fileErr := fileCache.Load()
@@ -425,7 +433,7 @@ func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, er
 func getApiDetailFromRemote(service, requestUrl string, operation []string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
     if isMultiple && len(operation) == 1 {
         // 如果服务是多版本服务，则接口调用时必须传入版本信息
-        return nil, util.UseError.FomatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR, config.Language))
+        return nil, util.UseError.FomatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
     }
 
     url := fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", requestUrl, service, operation[0], region)
@@ -441,7 +449,7 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
     if err != nil {
         return nil, util.CliError.FomatError(err)
     }
-    request.Header.Add("X-language", setFormatLang(config.ApiDetailLanguage))
+    request.Header.Add(xLanguage, setFormatLang(util.Language))
     response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.ApiUrl {
@@ -470,8 +478,6 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
 }
 
 func getOperationsFromRemote(service, requestUrl string) (operationList *meta.OperationList, err error) {
-    util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", requestUrl))
-
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
     // one page 100 api info, one request one page
@@ -480,11 +486,12 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
     operationList.ApiList = apis
     for {
         url := fmt.Sprintf("%v?productshort=%v&is_cli_used=true&offset=%v&limit=100", requestUrl, getServiceName(service), offset)
+        util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", url))
         request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
         if err != nil {
-            return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, config.Language, err.Error()))
+            return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
         }
-
+        request.Header.Add(xLanguage, setFormatLang(util.Language))
         response, err := sendRequest(request, false)
         if err != nil {
             if requestUrl == config.ApiListUrl {
@@ -555,9 +562,9 @@ func isOpenApiV3(resultMap map[string]interface{}) bool {
 }
 
 func setFormatLang(lang string) string {
-    if lang == config.LangCn {
-        return "zh-cn"
+    if lang == util.LangEn {
+        return "en-us"
     }
 
-    return "en-us"
+    return "zh-cn"
 }

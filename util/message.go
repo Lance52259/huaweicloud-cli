@@ -30,9 +30,9 @@ const (
     MSG_GET_HELP_COMMAND_INFO_TIP                            = "GET_HELP_COMMAND_INFO_TIP"
     MSG_APIINFO_RESPONSE_BODY_EMPTY_ERROR                    = "APIINFO_RESPONSE_BODY_EMPTY_ERROR"
     MSG_APIS_GET_FAILED_ERROR                                = "APIS_GET_FAILED_ERROR"
-    MSG_GET_API_YAML_ERROR                                   = "GET_API_YAML_ERROR"
     MSG_ASSOCIATION_OPERATIONS_TIP                           = "ASSOCIATION_OPERATIONS_TIP"
     MSG_AUTH_FAILED_ERROR                                    = "AUTH_FAILED_ERROR"
+    MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR                = "AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR"
     MSG_CACHE_CLEAR_SUCCESS                                  = "CACHE_CLEAR_SUCCESS"
     MSG_CACHE_CLEAR_HALF_SUCCESS                             = "CACHE_CLEAR_HALF_SUCCESS"
     MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR               = "CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR"
@@ -303,8 +303,8 @@ func init() {
     outPutParamInit()
     updateInit()
     configInit()
-    fileReadAndWrite()
     metaInit()
+    fileReadAndWrite()
     usageInit()
     logInit()
     apiexplorerInit()
@@ -437,10 +437,10 @@ func paramInit() {
     dict[MSG_INCORRECT_FILE_TYPE_ERROR+LANG_EN_SUFFIX] = "%s file type is incorrect. Only supported %s file."
     dict[MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_CN_SUFFIX] = "生成随机索引失败."
     dict[MSG_GENERATE_RANDOM_INDEX_ERROR+LANG_EN_SUFFIX] = "Failed to generate a random index."
-    dict[MSG_GET_CURRENT_USER_HOME_ERROR+LANG_CN_SUFFIX] = "获取当前用户家目录失败:%s."
-    dict[MSG_GET_CURRENT_USER_HOME_ERROR+LANG_EN_SUFFIX] = "Failed to get the home dir of the current user:%s."
-    dict[MSG_SERVICE_RETRY_ERROR+LANG_CN_SUFFIX] = "连接超时%s次（重试%s次）:%s."
-    dict[MSG_SERVICE_RETRY_ERROR+LANG_EN_SUFFIX] = "Try to connect %s times(connection timed out %s times):%s."
+    dict[MSG_GET_CURRENT_USER_HOME_ERROR+LANG_CN_SUFFIX] = "获取当前用户家目录失败:%s"
+    dict[MSG_GET_CURRENT_USER_HOME_ERROR+LANG_EN_SUFFIX] = "Failed to get the home dir of the current user: %s"
+    dict[MSG_SERVICE_RETRY_ERROR+LANG_CN_SUFFIX] = "连接超时%s次（重试%s次）:%s"
+    dict[MSG_SERVICE_RETRY_ERROR+LANG_EN_SUFFIX] = "Try to connect %s times(connection timed out %s times): %s"
 }
 
 func outPutParamInit() {
@@ -470,8 +470,6 @@ func outPutParamInit() {
     dict[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR+LANG_EN_SUFFIX] = "Setting failed! The current profile is in %s mode, only AKSK mode supports domain-id configuration. "
     dict[MSG_WRITE_CONTENT_TO_FILE_ERROR+LANG_CN_SUFFIX] = "写缓存文件失败."
     dict[MSG_WRITE_CONTENT_TO_FILE_ERROR+LANG_EN_SUFFIX] = "Failed to write the cache file."
-    dict[MSG_NO_API_VERSION_ERROR+LANG_CN_SUFFIX] = "服务为多版本, 请指定接口版本号!"
-    dict[MSG_NO_API_VERSION_ERROR+LANG_EN_SUFFIX] = "Service is multi-version, Please specify the interface version number!"
     dict[MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_CN_SUFFIX] = "不是数组,无法规整的表格化打印"
     dict[MSG_NOT_ARRAY_OR_SLICE_ERROR+LANG_EN_SUFFIX] = "Not array or slice, Can not be printed in a regular form."
     dict[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR+LANG_CN_SUFFIX] = "列数太多无法展示"
@@ -486,7 +484,7 @@ func updateInit() {
     dict[MSG_UPDATE_USAGE_TIP+LANG_CN_SUFFIX] = "将CLI工具升级到最新版本"
     dict[MSG_UPDATE_USAGE_TIP+LANG_EN_SUFFIX] = "Upgrade the CLI tool to the latest version."
     dict[MSG_UPDATE_FAILED_ERROR+LANG_CN_SUFFIX] = "升级失败:%s"
-    dict[MSG_UPDATE_FAILED_ERROR+LANG_EN_SUFFIX] = "Upgrade failed:%s."
+    dict[MSG_UPDATE_FAILED_ERROR+LANG_EN_SUFFIX] = "Upgrade failed: %s"
     dict[MSG_UPDATE_FAILED_WRITE_ERROR+LANG_CN_SUFFIX] = "写入下载文件失败:%s"
     dict[MSG_UPDATE_FAILED_WRITE_ERROR+LANG_EN_SUFFIX] = "Failed to write download file: %s"
     dict[MSG_UPDATE_FAILED_PERMISSION_ERROR+LANG_CN_SUFFIX] = "写入下载文件失败:请检查当前用户在当前目录下的读写权限"
@@ -551,8 +549,8 @@ func configInit() {
     dict[MSG_AUTO_COMPLETE_HELP_TIP+LANG_EN_SUFFIX] = "Command line automatic completion switch, includes auto-completion on and off"
     dict[MSG_CONFIG_PROFILE_INVALID_ERROR+LANG_CN_SUFFIX] = "profile配置不正确:%s. 您可以运行 hcloud configure show --profile=%s 进行检查"
     dict[MSG_CONFIG_PROFILE_INVALID_ERROR+LANG_EN_SUFFIX] = "The profile: %s is incorrect. Run hcloud configure show --profile=%s to check the profile."
-    dict[MSG_CONFIG_PARAM_EMPTY_ERROR+LANG_CN_SUFFIX] = "参数不能为空:%s"
-    dict[MSG_CONFIG_PARAM_EMPTY_ERROR+LANG_EN_SUFFIX] = "Parameter can not be empty: %s."
+    dict[MSG_CONFIG_PARAM_EMPTY_ERROR+LANG_CN_SUFFIX] = "当前profile模式为:%s, 其中%s参数不能为空"
+    dict[MSG_CONFIG_PARAM_EMPTY_ERROR+LANG_EN_SUFFIX] = "The current profile mode is %s. The %s parameter cannot be empty."
     dict[MSG_PROFILE_FORBID_ERROR+LANG_CN_SUFFIX] = "当输入AKSK的时候, 选项%s不能使用"
     dict[MSG_PROFILE_FORBID_ERROR+LANG_EN_SUFFIX] = "The %s option cannot be used when AKSK is entered."
     dict[MSG_PROFILE_FORBID_WHEN_USERNAME_ERROR+LANG_CN_SUFFIX] = "当输入用户名密码的时候, 选项%s不能使用"
@@ -581,9 +579,9 @@ func fileReadAndWrite() {
     dict[MSG_MEAT_DATA_MAC_FILE_PATH_TIP+LANG_CN_SUFFIX] = "/Users/{当前用户名}/.hcloud/"
     dict[MSG_MEAT_DATA_MAC_FILE_PATH_TIP+LANG_EN_SUFFIX] = "/Users/{Current Username}/.hcloud/"
     dict[MSG_READ_CONFIG_CONFIGURATION_PERMISSION_ERROR+LANG_CN_SUFFIX] = "读取配置文件失败:请检查当前用户的读写权限,文件目录:%s"
-    dict[MSG_READ_CONFIG_CONFIGURATION_PERMISSION_ERROR+LANG_EN_SUFFIX] = "Failed to read the configuration file: please check the read and write permissions of the current user, file directory: %s."
+    dict[MSG_READ_CONFIG_CONFIGURATION_PERMISSION_ERROR+LANG_EN_SUFFIX] = "Failed to read the configuration file: please check the read and write permissions of the current user, file directory: %s"
     dict[MSG_READ_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR+LANG_CN_SUFFIX] = "读取配置文件失败:请检查当前用户对文件夹的读写权限,文件目录:%s"
-    dict[MSG_READ_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR+LANG_EN_SUFFIX] = "Failed to read the configuration file: please check the read and write permissions of the current user to the folder, file directory: %s."
+    dict[MSG_READ_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR+LANG_EN_SUFFIX] = "Failed to read the configuration file: please check the read and write permissions of the current user to the folder, file directory: %s"
     dict[MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR+LANG_CN_SUFFIX] = "读取配置文件失败:请检查当前用户对%s文件夹下文件及文件夹的读写权限"
     dict[MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR+LANG_EN_SUFFIX] = "Failed to read configuration file: please check the current user's read and write permissions for files and folders in the %s folder."
     dict[MSG_READ_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR+LANG_CN_SUFFIX] = "读取配置文件失败:请检查当前用户对%s文件夹的读写权限"
@@ -594,14 +592,14 @@ func fileReadAndWrite() {
     dict[MSG_READ_CONFIG_CONFIGURATION_FORMAT_ERROR+LANG_EN_SUFFIX] = "Failed to read configuration file: please check the file format, File directory: %s"
     dict[MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR+LANG_CN_SUFFIX] = "读取配置文件失败:文件可能已被破坏,请您使用 `configure init` 命令重新配置后再使用"
     dict[MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR+LANG_EN_SUFFIX] = "Failed to read the configuration file: The file may have been corrupted, please use the `configure init` command to reconfigure before using."
-    dict[MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR+LANG_CN_SUFFIX] = "读取配置文件失败:文件内容可能已被篡改,请您使用 `configure init` 命令重新配置后再使用."
+    dict[MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR+LANG_CN_SUFFIX] = "读取配置文件失败:文件内容可能已被篡改,请您使用 `configure init` 命令重新配置后再使用"
     dict[MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR+LANG_EN_SUFFIX] = "Failed to read the configuration file: The contents of the file may have been tampered with, please use the `configure init` command to reconfigure before using."
     dict[MSG_READ_CONFIG_CONFIGURATION_FORMAT_DESTROYED_ERROR+LANG_CN_SUFFIX] = "读取配置文件失败:原文件格式错误,文件可能已被破坏,请您使用 `configure init` 命令重新配置"
     dict[MSG_READ_CONFIG_CONFIGURATION_FORMAT_DESTROYED_ERROR+LANG_EN_SUFFIX] = "Failed to read the configuration file: the original file format is wrong, the file may have been damaged, please use the `configure init` command to reconfigure."
     dict[MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR+LANG_CN_SUFFIX] = "保存配置文件失败:创建文件失败,请重试"
     dict[MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR+LANG_EN_SUFFIX] = "Failed to save configuration file: failed to create file, please try again."
     dict[MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR+LANG_CN_SUFFIX] = "保存配置文件失败:请检查当前用户对文件夹的读写权限,文件目录:%s"
-    dict[MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR+LANG_EN_SUFFIX] = "Failed to save the configuration file: please check the current user's read and write permissions for the folder, file directory: %s."
+    dict[MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR+LANG_EN_SUFFIX] = "Failed to save the configuration file: please check the current user's read and write permissions for the folder, file directory: %s"
     dict[MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR+LANG_CN_SUFFIX] = "保存配置文件失败:请检查当前用户对%s文件夹下文件及文件夹的读写权限"
     dict[MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR+LANG_EN_SUFFIX] = "Failed to save configuration file: please check the current user's read and write permissions for files and folders in the %s folder."
     dict[MSG_SAVE_CONFIG_CONFIGURATION_DIR_DELETE_ERROR+LANG_CN_SUFFIX] = "保存配置文件失败:删除原配置文件失败:%s"
@@ -660,10 +658,10 @@ func metaInit() {
     dict[MSG_CACHE_LOAD_FAILED_ERROR+LANG_CN_SUFFIX] = "加载%s文件的缓存数据失败:%s"
     dict[MSG_CACHE_LOAD_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to load cached data of %s file: %s"
     dict[MSG_CACHE_UNKNOW_TYPE_ERROR+LANG_CN_SUFFIX] = "未知的缓存类型:%s"
-    dict[MSG_CACHE_UNKNOW_TYPE_ERROR+LANG_EN_SUFFIX] = "Unknown cache type: %s."
+    dict[MSG_CACHE_UNKNOW_TYPE_ERROR+LANG_EN_SUFFIX] = "Unknown cache type: %s"
     dict[MSG_CACHE_UPDATETIME_ERROR+LANG_CN_SUFFIX] = "更新缓存失败:%s"
     dict[MSG_CACHE_UPDATETIME_ERROR+LANG_EN_SUFFIX] = "Failed to update the cache: %s"
-    dict[MSG_CACHE_WRITE_TO_LOCAL_ERROR+LANG_CN_SUFFIX] = "写缓存文件%s失败:%s"
+    dict[MSG_CACHE_WRITE_TO_LOCAL_ERROR+LANG_CN_SUFFIX] = "写缓存文件%s失败: %s"
     dict[MSG_CACHE_WRITE_TO_LOCAL_ERROR+LANG_EN_SUFFIX] = "Failed to write the cache file %s: %s"
     dict[MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR+LANG_CN_SUFFIX] = "写缓存文件%s失败:请检查当前用户对文件的读写权限"
     dict[MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR+LANG_EN_SUFFIX] = "Failed to write cache file %s: please check the current user's read and write permissions to the file."
@@ -695,8 +693,6 @@ func metaInit() {
     dict[MSG_SERVICE_GET_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to obtain the service list: %s"
     dict[MSG_APIS_GET_FAILED_ERROR+LANG_CN_SUFFIX] = "获取API列表失败: %s"
     dict[MSG_APIS_GET_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to obtain the API list: %s"
-    dict[MSG_GET_API_YAML_ERROR+LANG_CN_SUFFIX] = "获取接口参数详情失败: %s"
-    dict[MSG_GET_API_YAML_ERROR+LANG_EN_SUFFIX] = "Failed to obtain interface parameter details: %s"
     dict[MSG_META_USAGE_TIP+LANG_CN_SUFFIX] = "清除本地缓存"
     dict[MSG_META_USAGE_TIP+LANG_EN_SUFFIX] = "Clear local meta cache"
     dict[MSG_REQUEST_BODY_PARSE_ERROR+LANG_CN_SUFFIX] = "构造请求体失败:%s"
@@ -776,7 +772,7 @@ func usageInit() {
 
 func otherInit() {
     dict[MSG_FIND_HCLOUD_ERROR+LANG_CN_SUFFIX] = "找不到hcloud工具"
-    dict[MSG_FIND_HCLOUD_ERROR+LANG_EN_SUFFIX] = "Can't find the hcloud cli tool!"
+    dict[MSG_FIND_HCLOUD_ERROR+LANG_EN_SUFFIX] = "Can't find the hcloud cli tool."
     dict[MSG_REGION_ID_TIP+LANG_CN_SUFFIX] = "当前可调用的地域。若之前在配置里添加过%s,调用时可以不输入,也可以输入特定的%s;若未在配置中添加过,调用时必须输入"
     dict[MSG_REGION_ID_TIP+LANG_EN_SUFFIX] = "The region that can be called currently. Enter a %s if you have not added it during configuration. Otherwise, you can choose not to define the parameter or to specify a specific %s"
     dict[MSG_PROJECT_ID_TIP+LANG_CN_SUFFIX] = "若之前在配置里添加过%s,调用时可以不输入,也可以输入特定的%s;若未在配置中添加过,调用时必须输入"
@@ -788,7 +784,9 @@ func otherInit() {
     dict[MSG_GET_MORE_INFORMATION_TIP+LANG_CN_SUFFIX] = "访问 https://support.huaweicloud.com/devg-hcli/hcli_01.html 获取更多信息"
     dict[MSG_GET_MORE_INFORMATION_TIP+LANG_EN_SUFFIX] = "Visit https://support.huaweicloud.com/devg-hcli/hcli_01.html for more help information"
     dict[MSG_OPERATION_INVALID_NOTIP_ERROR+LANG_CN_SUFFIX] = "不支持的operation: %s"
-    dict[MSG_OPERATION_INVALID_NOTIP_ERROR+LANG_EN_SUFFIX] = "Unsupported operation: %s."
+    dict[MSG_OPERATION_INVALID_NOTIP_ERROR+LANG_EN_SUFFIX] = "Unsupported operation: %s"
+    dict[MSG_NO_API_VERSION_ERROR+LANG_CN_SUFFIX] = "服务为多版本, 请指定接口版本号"
+    dict[MSG_NO_API_VERSION_ERROR+LANG_EN_SUFFIX] = "Service is multi-version, Please specify the interface version number."
     dict[MSG_HCLOUD_HELP_TIP+LANG_CN_SUFFIX] = "运行 `hcloud --help` 获取更多的关于hcloud的使用帮助"
     dict[MSG_HCLOUD_HELP_TIP+LANG_EN_SUFFIX] = "Run `hcloud --help` to obtain the detailed hcloud guide."
     dict[MSG_SERVICE_HELP_TIP+LANG_CN_SUFFIX] = "运行 `hcloud %s --help` 获取有关此服务的详细信息"
@@ -798,21 +796,23 @@ func otherInit() {
     dict[MSG_OPERATION_NO_ERROR+LANG_CN_SUFFIX] = "请添加operation, 可用operation如下 'Available Operations' 所列."
     dict[MSG_OPERATION_NO_ERROR+LANG_EN_SUFFIX] = "Please add operation, available operations are listed in 'Available Operations' below."
     dict[MSG_SERVICE_INVALID_ERROR+LANG_CN_SUFFIX] = "不支持的服务名称:%s"
-    dict[MSG_SERVICE_INVALID_ERROR+LANG_EN_SUFFIX] = "Unsupported service:%s."
+    dict[MSG_SERVICE_INVALID_ERROR+LANG_EN_SUFFIX] = "Unsupported service: %s"
     dict[MSG_UNKNOW_COMMAND_ERROR+LANG_CN_SUFFIX] = "不支持的命令:%s"
     dict[MSG_UNKNOW_COMMAND_ERROR+LANG_EN_SUFFIX] = "Unsupported comand: %s"
-    dict[MSG_WAIT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "等待命令%s完成超时:%s."
-    dict[MSG_WAIT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Waiting for the command %s completion timed out:%s."
+    dict[MSG_WAIT_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "等待命令%s完成超时: %s"
+    dict[MSG_WAIT_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Waiting for the command %s completion timed out: %s"
     dict[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR+LANG_CN_SUFFIX] = "等待命令完成超时."
     dict[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR+LANG_EN_SUFFIX] = "Waiting for command completion timed out."
     dict[MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR+LANG_CN_SUFFIX] = "请根据job id检查命令状态."
     dict[MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR+LANG_EN_SUFFIX] = "please check the command status by job id."
-    dict[MSG_RELEASE_FILE_LOCK_FAILED_ERROR+LANG_CN_SUFFIX] = "释放文件%s的锁失败:%s"
+    dict[MSG_RELEASE_FILE_LOCK_FAILED_ERROR+LANG_CN_SUFFIX] = "释放文件%s的锁失败: %s"
     dict[MSG_RELEASE_FILE_LOCK_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to release the lock of file %s: %s"
     dict[MSG_ASSOCIATION_OPERATIONS_TIP+LANG_CN_SUFFIX] = "你可能是需要如下操作:"
     dict[MSG_ASSOCIATION_OPERATIONS_TIP+LANG_EN_SUFFIX] = "You may be looking for one of the following APIs:"
     dict[MSG_AUTH_FAILED_ERROR+LANG_CN_SUFFIX] = "鉴权失败:%s"
     dict[MSG_AUTH_FAILED_ERROR+LANG_EN_SUFFIX] = "Authentication failed: %s"
+    dict[MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR+LANG_CN_SUFFIX] = "鉴权失败:IAM服务%s接口不存在"
+    dict[MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR+LANG_EN_SUFFIX] = "Authentication failed: IAM service api %s does not exist."
     dict[MSG_OUTPUT_UNKNOW_ERROR+LANG_CN_SUFFIX] = "表格化输出错误,将以json形式展示"
     dict[MSG_OUTPUT_UNKNOW_ERROR+LANG_EN_SUFFIX] = "The table output is incorrect and will be displayed in JSON format."
     dict[MSG_OUTPUT_CHANGE_TERMINAL_ERROR+LANG_CN_SUFFIX] = "如果打印信息出现错乱情况,请调整终端宽度"
@@ -858,7 +858,7 @@ func otherInit() {
     dict[MSG_DOWNLOAD_FILE_STATEMENT+LANG_CN_SUFFIX] = "当前目录存在同名文件,下载文件将会覆盖同名文件,请您确认是否继续(Y/N)"
     dict[MSG_DOWNLOAD_FILE_STATEMENT+LANG_EN_SUFFIX] = "There is a file with the same name in the current directory, The downloaded file will overwrite the file with the same name, Please confirm whether to continue (Y/N)"
     dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_CN_SUFFIX] = "获取当前文件目录失败:%s"
-    dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_EN_SUFFIX] = "Failed to get the current file directory:%s."
+    dict[MSG_GET_CURRENT_FILE_PATH_ERROR+LANG_EN_SUFFIX] = "Failed to get the current file directory: %s"
     dict[MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR+LANG_CN_SUFFIX] = "在本工具上调用时,输入参数%s的大小不能超过20M,请重新输入.利用SDK、代码等方式调用此API时则无此输入限制."
     dict[MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR+LANG_EN_SUFFIX] = "When calling on this tool, the input parameter %s size cannot exceed 20M, please re-enter it. There is no such input limit when using SDK, code, etc. to call this API."
     dict[MSG_JSONINPUT_FILE_PARSE_ERROR+LANG_CN_SUFFIX] = "%s参数的文件解析失败, 文件中参数有误."
@@ -872,10 +872,10 @@ func apiexplorerInit() {
     dict[MSG_APIINFO_RESPONSE_BODY_EMPTY_ERROR+LANG_EN_SUFFIX] = "The response body is empty."
     dict[MSG_RESPONSE_PARSE_FAILED_ERROR+LANG_CN_SUFFIX] = "解析%s失败"
     dict[MSG_RESPONSE_PARSE_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to parse %s."
-    dict[MSG_SERVICE_NO_API_ERROR+LANG_CN_SUFFIX] = "获取API列表失败:接口数为0."
-    dict[MSG_SERVICE_NO_API_ERROR+LANG_EN_SUFFIX] = "Failed to obtain the API list:the count of api is 0."
-    dict[MSG_READ_RESPONSE_FAILED+LANG_CN_SUFFIX] = "Response数据读取失败:%s."
-    dict[MSG_READ_RESPONSE_FAILED+LANG_EN_SUFFIX] = "Failed to read the response data:%s."
+    dict[MSG_SERVICE_NO_API_ERROR+LANG_CN_SUFFIX] = "获取API列表失败:接口数为0"
+    dict[MSG_SERVICE_NO_API_ERROR+LANG_EN_SUFFIX] = "Failed to obtain the API list: the count of api is 0."
+    dict[MSG_READ_RESPONSE_FAILED+LANG_CN_SUFFIX] = "Response数据读取失败:%s"
+    dict[MSG_READ_RESPONSE_FAILED+LANG_EN_SUFFIX] = "Failed to read the response data: %s"
     dict[MSG_PARSE_RESPONSE_FAILED+LANG_CN_SUFFIX] = "Response数据解析失败"
     dict[MSG_PARSE_RESPONSE_FAILED+LANG_EN_SUFFIX] = "Failed to parse the response data."
     dict[MSG_INPUT_VALID_REGION_TIP+LANG_CN_SUFFIX] = "请输入region"
@@ -885,30 +885,30 @@ func apiexplorerInit() {
     dict[MSG_INPUT_VALID_CLI_REGION_FAILED+LANG_CN_SUFFIX] = "cli-region的值:%s不支持,当前支持的区域值如下: %s"
     dict[MSG_INPUT_VALID_CLI_REGION_FAILED+LANG_EN_SUFFIX] = "The value of cli-region: %s is not supported. The currently supported regions are as follows: %s"
     dict[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS+LANG_CN_SUFFIX] = "错误详情参见API错误中心: https://apierrorcenter.developer.huaweicloud.com/apierrorcenter?keyword=%s&product=%s"
-    dict[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS+LANG_EN_SUFFIX] = "Please refer to API Error Center for error details: https://apierrorcenter.developer.huaweicloud.com/apierrorcenter?keyword=%s&product=%s."
+    dict[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS+LANG_EN_SUFFIX] = "Please refer to API Error Center for error details: https://apierrorcenter.developer.huaweicloud.com/apierrorcenter?keyword=%s&product=%s"
     dict[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS+LANG_CN_SUFFIX] = "错误详情参见API错误中心: https://apierrorcenter.developer.huaweicloud.com/apierrorcenter/errorcode?product=%s"
-    dict[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS+LANG_EN_SUFFIX] = "Please refer to API Error Center for error details: https://apierrorcenter.developer.huaweicloud.com/apierrorcenter/errorcode?product=%s."
+    dict[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS+LANG_EN_SUFFIX] = "Please refer to API Error Center for error details: https://apierrorcenter.developer.huaweicloud.com/apierrorcenter/errorcode?product=%s"
 }
 
-func GetMessageWithOneParam(msgCode string, lang string, str string) (message string) {
-    message = dict[msgCode+MSG_CODE_LINK+lang]
+func GetMessage(msgCode string) (message string) {
+    message = dict[msgCode+MSG_CODE_LINK+Language]
+    return
+}
+
+func GetMessageWithOneParam(msgCode string, str string) (message string) {
+    message = dict[msgCode+MSG_CODE_LINK+Language]
     message = fmt.Sprintf(message, str)
     return
 }
 
-func GetMessage(msgCode string, lang string) (message string) {
-    message = dict[msgCode+MSG_CODE_LINK+lang]
-    return
-}
-
-func GetMessageWithTwoParam(msgCode string, lang string, str1, str2 string) (message string) {
-    message = dict[msgCode+MSG_CODE_LINK+lang]
+func GetMessageWithTwoParam(msgCode string, str1, str2 string) (message string) {
+    message = dict[msgCode+MSG_CODE_LINK+Language]
     message = fmt.Sprintf(message, str1, str2)
     return
 }
 
-func GetMessageWithThreeParam(msgCode string, lang string, str1, str2, str3 string) (message string) {
-    message = dict[msgCode+MSG_CODE_LINK+lang]
+func GetMessageWithThreeParam(msgCode string, str1, str2, str3 string) (message string) {
+    message = dict[msgCode+MSG_CODE_LINK+Language]
     message = fmt.Sprintf(message, str1, str2, str3)
     return
 }
@@ -949,4 +949,3 @@ func (errTag ErrTag) Errorln(a interface{}) {
 func (errTag ErrTag) FomatError(a interface{}) error {
     return fmt.Errorf(fmt.Sprint(errTag, a))
 }
-
