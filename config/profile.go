@@ -281,7 +281,7 @@ func (p Profile) IsValid() error {
         }
     case meta.XAuthToken:
         if len(p.XAuthToken) == 0 {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), string(meta.XAuthToken)))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthToken))
         }
     case meta.SecurityToken:
         if !p.IsAKSKValid() {
