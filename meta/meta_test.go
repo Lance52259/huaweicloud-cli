@@ -5,15 +5,16 @@ import (
     "github.com/stretchr/testify/assert"
     "io/ioutil"
     "math"
+    "path/filepath"
     "strings"
     "testing"
 )
 
 func TestSetDefaultPath(t *testing.T) {
-
-    SetDefaultPath()
-    GetTemplateMetaPath()
-    assert.True(t, true)
+    err := SetDefaultPath()
+    assert.Nil(t, err)
+    assert.Contains(t, GetLogPath(), filepath.Join(".hcloud", "log"))
+    assert.Contains(t, GetTemplateMetaPath(), filepath.Join(".hcloud", "metaRepo", "template"))
 }
 
 func TestClearMeta(t *testing.T) {
@@ -36,8 +37,8 @@ func TestSetMetaExpireTime(t *testing.T) {
 
 func TestRemoveTemplate(t *testing.T) {
     SetDefaultPath()
-    removeTemplate()
-    assert.True(t, true)
+    result := removeTemplate()
+    assert.True(t, result)
 }
 
 func TestRemoveServiceTemplate(t *testing.T) {

@@ -3,6 +3,7 @@ package config
 
 import (
     "hwcloudcli/util"
+    "io"
 )
 
 const (
@@ -184,7 +185,7 @@ var (
         TestOperation:   CheckConfigureFormat,
     }
 
-    ConfigureOperationHelpMap = map[string]func(){
+    ConfigureOperationHelpMap = map[string]func(io.Writer){
         InitOperation:   configureInitHelp,
         SetOperation:    configureSetHelp,
         ShowOperation:   configureShowHelp,
@@ -193,7 +194,7 @@ var (
         TestOperation:   configureTestHelp,
     }
 
-    AutoCompleteOperationHelpMap = map[string]func(){
+    AutoCompleteOperationHelpMap = map[string]func(io.Writer){
         On:  autoCompleteOnHelp,
         Off: autoCompleteOffHelp,
     }
@@ -275,7 +276,7 @@ var (
         ProfileField:  64,
     }
 
-    LogOperationHelpMap = map[string]func(){
+    LogOperationHelpMap = map[string]func(io.Writer){
         SetOperation:  logSetHelp,
         ShowOperation: logShowHelp,
     }

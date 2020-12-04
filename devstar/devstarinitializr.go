@@ -4,6 +4,7 @@ package devstar
 import (
     "fmt"
     "hwcloudcli/util"
+    "io"
     "regexp"
     "strconv"
     "strings"
@@ -22,7 +23,7 @@ const (
 
 var templateNameReg = regexp.MustCompile("[a-zA-Z0-9_ ]{1,32}")
 
-func ProcessInitializrCommand(initializrCmd []string) {
+func ProcessInitializrCommand(initializrCmd []string, write io.Writer) {
     // hc.exe initializr --t spring boot
     cmd, param := getCmd(initializrCmd)
     if isGenerateCmd(cmd) {
@@ -30,7 +31,7 @@ func ProcessInitializrCommand(initializrCmd []string) {
         generate(keywords)
     } else if isTepmlateCmd(cmd) {
         keywords := getParam(param)
-        list, err:= listTemplate(keywords)
+        list, err := listTemplate(keywords)
         if err != nil {
             return
         }
@@ -38,7 +39,7 @@ func ProcessInitializrCommand(initializrCmd []string) {
     } else if isHelp(cmd) {
         Help()
     } else {
-        fmt.Println("Input error Please enter the command 'initializr help' for help ")
+        fmt.Fprintf(write, "%s\n", "Input error Please enter the command 'initializr help' for help ")
     }
 }
 

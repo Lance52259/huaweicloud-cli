@@ -267,13 +267,15 @@ func TestPrintTableBody(t *testing.T) {
             Align:   AlignCentre,
             Width:   9,
             Max:     0,
-        }, {
+        },
+        {
             Name:    "readTimeout",
             ColPath: "{{this.readTimeout}}",
             Align:   AlignCentre,
             Width:   9,
             Max:     0,
-        }}
+        },
+    }
     tablePrintInfo := TablePrintInfo{
         TablePath: "profiles",
         Columns:   columns,

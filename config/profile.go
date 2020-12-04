@@ -2,7 +2,6 @@
 package config
 
 import (
-    "encoding/json"
     "fmt"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -32,15 +31,6 @@ func CreateProfile(profileName string) Profile {
     return Profile{
         ProfileName: profileName,
     }
-}
-
-// json形式输出配置信息
-func (p Profile) ShowJson() {
-    jsonByte, err := json.Marshal(p) // 转换成JSON返回的是byte[]
-    if err != nil {
-        return
-    }
-    util.PrintPrettyJson(string(jsonByte))
 }
 
 // 获取解密后token

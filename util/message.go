@@ -4,6 +4,7 @@ package util
 import (
     "fmt"
     "github.com/gookit/color"
+    "io"
 )
 
 var (
@@ -942,10 +943,30 @@ const (
     UseError     ErrTag = "[USE_ERROR]"
 )
 
+// 错误日志分类打印
 func (errTag ErrTag) Errorln(a interface{}) {
     Error.Println(fmt.Sprint(errTag, a))
 }
 
+// 错误日志加标签分类
 func (errTag ErrTag) FomatError(a interface{}) error {
     return fmt.Errorf(fmt.Sprint(errTag, a))
+}
+
+// 以流的形式打印日志
+func WarnWrite(write io.Writer, a ...interface{}) {
+    if IsWindows() {
+        Warnln(a...)
+    } else {
+        fmt.Fprintf(write, "%s\n", color.New(color.OpBold, color.FgYellow).Sprint(a...))
+    }
+}
+
+// 以流的形式打印日志
+func NoteWrite(write io.Writer, a ...interface{}) {
+    if IsWindows() {
+        Noteln(a...)
+    } else {
+        fmt.Fprintf(write, "%s\n", color.New(color.OpBold, color.FgLightCyan).Sprint(a...))
+    }
 }

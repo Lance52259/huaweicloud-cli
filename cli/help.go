@@ -7,6 +7,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io"
     "net/http"
     "sort"
     "strconv"
@@ -16,31 +17,31 @@ import (
 
 const groupsStr = "groups"
 
-func optionHelp() {
+func optionHelp(write io.Writer) {
     nextSpaceStr := util.SpaceStr + util.SpaceStr
-    fmt.Println(util.GetMessage(util.MSG_OPTIONS_TIP))
+    fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
     params := OptionsLib
     for index := 0; index < len(params); index++ {
         param := params[index]
         if isNoValueParam(util.ParamPrefix + param) {
-            fmt.Println(util.SpaceStr + util.ParamPrefix + param)
+            fmt.Fprintf(write, "%s%s%s\n", util.SpaceStr, util.ParamPrefix, param)
         } else {
-            fmt.Println(fmt.Sprintf("  --%v <%v>", param, config.ReservedParamLib[param]))
+            fmt.Fprintf(write, "  --%v <%v>\n", param, config.ReservedParamLib[param])
         }
         if val, ok := config.ReservedParamOptions[param]; ok {
-            printTip(nextSpaceStr, val)
+            printTip(nextSpaceStr, val, write)
         } else {
-            fmt.Println(nextSpaceStr + param)
+            fmt.Fprintf(write, "%s%s\n", nextSpaceStr, param)
         }
     }
 }
 
-func printTip(str, messageTip string) {
-    fmt.Println(str + util.GetMessage(messageTip))
+func printTip(str, messageTip string, write io.Writer) {
+    fmt.Fprintf(write, "%s%s\n", str, util.GetMessage(messageTip))
 }
 
-func serviceSupport() {
-    fmt.Println(util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP))
+func serviceSupport(write io.Writer) {
+    fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP))
     services, _, _, err := getAllService()
     if err != nil {
         util.Errorln(err)
@@ -52,28 +53,28 @@ func serviceSupport() {
     err = sliceColumnPrint(services)
     if err != nil {
         for index := 0; index < len(services); index++ {
-            fmt.Println(util.SpaceStr + services[index])
+            fmt.Fprintf(write, "%s%s\n", util.SpaceStr, services[index])
         }
     }
 }
 
 // 系统级帮助信息
-func SystemHelp(flag bool) {
-    config.ShowCliInfo()
+func SystemHelp(flag bool, write io.Writer) {
+    config.ShowCliInfo(write)
     tip := util.GetMessage(util.MSG_USAGE_TIP)
     command := util.SpaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]"
     simple := util.GetMessage(util.MSG_SIMPLE_TIP)
     simpleDetail := util.SpaceStr + "hcloud DCS ListAvailableZones --region=xxx"
-    fmt.Printf("%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
-    optionHelp()
-    fmt.Printf("\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
-    util.Noteln(util.SpaceStr + strings.Join(systemCommand, util.NewlineSeparator+util.SpaceStr) + util.NewlineSeparator)
+    fmt.Fprintf(write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
+    optionHelp(write)
+    fmt.Fprintf(write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
+    util.NoteWrite(write, util.SpaceStr+strings.Join(systemCommand, util.NewlineSeparator+util.SpaceStr)+util.NewlineSeparator)
     if flag {
-        serviceSupport()
+        serviceSupport(write)
     } else {
-        util.Warnln(util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP))
+        util.WarnWrite(write, util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP))
     }
-    util.Warnln(fmt.Sprintf("\n%s\n", util.GetMessage(util.MSG_GET_MORE_INFORMATION_TIP)))
+    util.WarnWrite(write, fmt.Sprintf("\n%s\n", util.GetMessage(util.MSG_GET_MORE_INFORMATION_TIP)))
 }
 
 func getUsage(param *meta.InnerParam) string {
@@ -138,7 +139,7 @@ func isHiddenParam(name string) bool {
 }
 
 // 当operation无效时给出关联性的提示
-func AssociationService(commandStr []string, service, input string) {
+func AssociationService(write io.Writer, service, input string) {
     operations, _, err := getServiceOperations(service)
     if err != nil {
         util.Errorln(err)
@@ -179,7 +180,7 @@ func AssociationService(commandStr []string, service, input string) {
     err = sliceColumnPrint(serviceParamSlice)
     if err != nil {
         for _, serviceParam := range serviceParamSlice {
-            util.Noteln(util.SpaceStr + serviceParam)
+            util.NoteWrite(write, util.SpaceStr+serviceParam)
         }
     }
 
@@ -275,17 +276,17 @@ func getMinValue(a, b int) int {
 }
 
 // 输出meta命令的帮助信息
-func MetaCmdHelp() {
-    config.ShowCliInfo()
-    fmt.Println(config.Operation + config.Colon)
-    util.Noteln(util.SpaceStr + metaOperate)
+func MetaCmdHelp(write io.Writer) {
+    config.ShowCliInfo(write)
+    fmt.Fprintf(write, "%s%s\n", config.Operation, config.Colon)
+    util.NoteWrite(write, util.SpaceStr+metaOperate)
     desc := config.Description + config.Colon
     tip := util.SpaceStr + util.GetMessage(util.MSG_META_USAGE_TIP)
     usage := config.Usage + config.Colon
     command := util.SpaceStr + "hcloud meta --clear"
     param := config.Params + config.Colon
     clear := util.SpaceStr + clear
-    fmt.Printf("\n%s\n%s\n\n%s\n%s\n\n%s\n%s\n", desc, tip, usage, command, param, clear)
+    fmt.Fprintf(write, "\n%s\n%s\n\n%s\n%s\n\n%s\n%s\n", desc, tip, usage, command, param, clear)
 }
 
 func writeLocalCache(fileName string, items []string, globalService []string) {

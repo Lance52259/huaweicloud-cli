@@ -6,6 +6,7 @@ import (
     "hwcloudcli/devstar"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io"
     "sync"
     "time"
 )
@@ -311,7 +312,7 @@ var systemOperations = map[string][]string{
     logOperate:          config.LogCmd,
 }
 
-var CmdOperations = map[string]func(param []string){
+var CmdOperations = map[string]func(param []string, write io.Writer){
     initializeOperate:   devstar.ProcessInitializrCommand,
     versionOperate:      config.ShowVersion,
     updateOperate:       updateCli,

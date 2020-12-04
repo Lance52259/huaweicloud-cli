@@ -6,6 +6,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io"
     "net/http"
     "sort"
     "strings"
@@ -25,16 +26,16 @@ type Command struct {
     HandleAfterRequest func(string, *http.Response, *Context) error
 }
 
-func printServiceUsage(service string) {
-    fmt.Printf("%s\n  %s %s%s\n\n", config.Usage, hCloud, service, " <operation> --param1=value1 --param2=value2 ...")
+func printServiceUsage(service string, write io.Writer) {
+    fmt.Fprintf(write, "%s\n  %s %s%s\n\n", config.Usage, hCloud, service, " <operation> --param1=value1 --param2=value2 ...")
 }
 
-func printServiceInfo(service string) {
-    fmt.Printf("%s\n  %s\n\n", "Service:", service)
+func printServiceInfo(service string, write io.Writer) {
+    fmt.Fprintf(write, "%s\n  %s\n\n", "Service:", service)
 }
 
-func printServiceOperations(service string) error {
-    fmt.Println("Available Operations:")
+func printServiceOperations(service string, write io.Writer) error {
+    fmt.Fprintf(write, "%s\n", "Available Operations:")
     operations, _, err := getServiceOperations(service)
     if err != nil {
         return err
@@ -44,12 +45,12 @@ func printServiceOperations(service string) error {
     err = sliceColumnPrint(serviceParamSlice)
     if err != nil {
         for _, serviceParam := range serviceParamSlice {
-            util.Noteln(util.SpaceStr + serviceParam)
+            util.NoteWrite(write, util.SpaceStr+serviceParam)
         }
     }
 
     fmt.Println()
-    util.Warnln(util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, service))
+    util.WarnWrite(write, util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, service))
     return nil
 }
 
@@ -70,28 +71,27 @@ func getParamMessage(operations *meta.OperationList) (serviceParamSlice []string
     return
 }
 
-func printOperationDescription(description string) {
-    fmt.Println(config.Description + config.Colon)
+func printOperationDescription(description string, write io.Writer) {
+    fmt.Fprintf(write, "%s%s\n", config.Description, config.Colon)
     description = strings.Trim(description, config.OneSpaceStr)
     description = strings.Trim(description, util.NewlineSeparator)
     descriptionArr := strings.Split(description, util.NewlineSeparator)
     length := len(descriptionArr)
     for i := 0; i < length; i++ {
-        fmt.Println(util.SpaceStr + descriptionArr[i])
+        fmt.Fprintf(write, "%s%s\n", util.SpaceStr, descriptionArr[i])
     }
 
     fmt.Println()
 }
 
-func printOperationMethod(method string) {
-    fmt.Println(config.Method + config.Colon)
+func printOperationMethod(method string, write io.Writer) {
+    fmt.Fprintf(write, "%s%s\n", config.Method, config.Colon)
     method = strings.Trim(method, config.OneSpaceStr)
     method = strings.Trim(method, util.NewlineSeparator)
-    fmt.Println(util.SpaceStr + method)
-    fmt.Println()
+    fmt.Fprintf(write, "%s%s\n\n", util.SpaceStr, method)
 }
 
-func printOperationParams(service string, paramsLib []meta.InnerParam) {
+func printOperationParams(service string, paramsLib []meta.InnerParam, write io.Writer) {
     var params []string
     paramInfo := regionHelpStr + getRegionOrProjectUsage(config.Region)
     params = append(params, paramInfo)
@@ -115,15 +115,15 @@ func printOperationParams(service string, paramsLib []meta.InnerParam) {
     }
 
     if len(params) != 0 {
-        fmt.Println(config.Params + config.Colon)
+        fmt.Fprintf(write, "%s%s\n", config.Params, config.Colon)
     }
 
     for i := 0; i < len(params); i++ {
-        fmt.Println(util.SpaceStr + params[i])
+        fmt.Fprintf(write, "%s%s\n", util.SpaceStr, params[i])
     }
 }
 
-func (c *Command) help(serviceCmd []string) {
+func (c *Command) help(serviceCmd []string, write io.Writer) {
     // 上报用户信息
     wg.Add(1)
     go SendHelpReportInfo(c.operation, serviceCmd)
@@ -131,27 +131,27 @@ func (c *Command) help(serviceCmd []string) {
     operation := c.operation
 
     if len(service) == 0 {
-        config.ShowCliInfo()
+        config.ShowCliInfo(write)
         return
     }
 
     if len(operation) == 0 {
         // service帮助信息
-        config.ShowCliInfo()
-        printServiceUsage(service)
-        printServiceInfo(service)
-        err := printServiceOperations(service)
+        config.ShowCliInfo(write)
+        printServiceUsage(service, write)
+        printServiceInfo(service, write)
+        err := printServiceOperations(service, write)
         if err != nil {
             fmt.Println()
             util.Errorln(err)
         }
     } else {
         // operation帮助信息
-        config.ShowCliInfo()
-        printServiceInfo(service)
-        printOperationDescription(c.definition.Description)
-        printOperationMethod(c.definition.Request.Method)
-        printOperationParams(service, c.definition.Params)
+        config.ShowCliInfo(write)
+        printServiceInfo(service, write)
+        printOperationDescription(c.definition.Description, write)
+        printOperationMethod(c.definition.Request.Method, write)
+        printOperationParams(service, c.definition.Params, write)
     }
 }
 
@@ -181,7 +181,7 @@ func (c *Command) execute(cliContext *Context) {
         }
     }
 
-    response, err := restInvoke(&cliRequest)
+    response, err := restInvoke(&cliRequest, cliContext.Write)
     if err != nil {
         util.CliLogErrorAndErrorln(err)
         return
@@ -200,7 +200,7 @@ func (c *Command) execute(cliContext *Context) {
 
         waitCtx.WaitOpera = waitOpera
         waitCtx.WaitRequest.Host = cliRequest.Host
-        waitCtx.doWait()
+        waitCtx.doWait(cliContext.Write)
         if waitCtx.Response != nil {
             _ = response.Body.Close()
             processResponse(waitCtx.Response, cliContext)

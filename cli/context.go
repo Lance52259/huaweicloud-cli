@@ -32,6 +32,7 @@ type Context struct {
     profile      *config.Profile // 当前配置
     region       string          // 命令当前region
     projectId    string          // 操作的projectId
+    Write        io.Writer
 }
 
 type JsonInputMap struct {
@@ -740,18 +741,18 @@ func isContainReservedParam(key string, param []string) string {
 }
 
 // 以dry-run模式调用接口时打印当前request的信息
-func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, url string) {
-    util.Warnln(util.GetMessage(util.MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP))
-    fmt.Println(request.Method, url)
+func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, url string, write io.Writer) {
+    util.WarnWrite(write, util.GetMessage(util.MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP))
+    fmt.Fprintf(write, "%s %s\n", request.Method, url)
     for k, v := range request.Header {
         if util.IsContainParam(k, authRequestHeader) {
-            fmt.Println(k + config.Colon + config.OneSpaceStr + util.AnonymousString)
+            fmt.Fprintf(write, "%s%s %s\n", k, config.Colon, util.AnonymousString)
         } else {
-            fmt.Println(k + config.Colon + config.OneSpaceStr + strings.Join(v, config.Semicolon))
+            fmt.Fprintf(write, "%s%s %s\n", k, config.Colon, strings.Join(v, config.Semicolon))
         }
     }
     if bodyStr, ok := preRequest.Body.(string); ok && bodyStr != util.NullString {
         fmt.Println()
-        util.PrintPrettyJson(bodyStr)
+        util.PrintJson(bodyStr, write)
     }
 }

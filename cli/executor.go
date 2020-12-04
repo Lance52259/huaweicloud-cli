@@ -247,7 +247,7 @@ func isOperationValid(service string, operation string) (valid, isMultiple bool,
     return
 }
 
-func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool) {
+func checkServiceAndOperation(commandStr []string, write io.Writer) (checkResult, isMultiple bool) {
     service := commandStr[1]
     if isParam(service) {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_UNKNOW_COMMAND_ERROR, service))
@@ -273,7 +273,7 @@ func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool
 
     // hcloud service
     if len(commandStr) == 2 {
-        helpCmd.help(commandStr)
+        helpCmd.help(commandStr, write)
         return
     }
 
@@ -286,14 +286,14 @@ func checkServiceAndOperation(commandStr []string) (checkResult, isMultiple bool
             util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, standardService)))
             return
         }
-        helpCmd.help(commandStr)
+        helpCmd.help(commandStr, write)
         return
     }
 
     operationValid, isMultiple, standardOperation := isOperationValid(standardService, operation)
     if !operationValid {
         util.SetCliLoggerFormat(standardService, util.NullString)
-        AssociationService(commandStr, standardService, operation)
+        AssociationService(write, standardService, operation)
         return
     }
 
@@ -608,9 +608,9 @@ func isMetaCmdValid(metaCommand []string) bool {
     return true
 }
 
-func operatorMeta(metaCommand []string) {
+func operatorMeta(metaCommand []string, write io.Writer) {
     if len(metaCommand) == 2 || util.IsHelp(metaCommand) || !isMetaCmdValid(metaCommand) {
-        MetaCmdHelp()
+        MetaCmdHelp(write)
         return
     }
 
@@ -659,15 +659,15 @@ func checkMultiCmdInput(multiLevelCmd, checkParamSlice []string) bool {
     return true
 }
 
-func doLogCmd(multiLevelCmd []string) {
+func doLogCmd(multiLevelCmd []string, write io.Writer) {
     if !checkMultiCmdInput(multiLevelCmd, config.LogCmd) {
-        config.LogOperationHelp()
+        config.LogOperationHelp(write)
         return
     }
 
     operation := strings.ToLower(multiLevelCmd[2])
     if util.IsHelp(multiLevelCmd) {
-        config.LogDetailOperationHelp(operation)
+        config.LogDetailOperationHelp(operation, write)
         return
     }
 
@@ -676,7 +676,7 @@ func doLogCmd(multiLevelCmd []string) {
             util.UseError.Errorln(fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, multiLevelCmd[3])))
             return
         }
-        config.ShowLogConfig()
+        config.ShowLogConfig(write)
         return
     }
     paramMap := parseInputParamToMap(multiLevelCmd, true)
@@ -687,22 +687,22 @@ func doLogCmd(multiLevelCmd []string) {
     }
 }
 
-func doConfigureCmd(multiLevelCmd []string) {
+func doConfigureCmd(multiLevelCmd []string, write io.Writer) {
     if !checkMultiCmdInput(multiLevelCmd, config.ConfigureCmd) {
-        config.ConfigureHelp()
+        config.ConfigureHelp(write)
         return
     }
 
     operation := strings.ToLower(multiLevelCmd[2])
     if util.IsHelp(multiLevelCmd) {
-        config.ConfigureOperationHelp(operation)
+        config.ConfigureOperationHelp(operation, write)
         return
     }
 
     paramMap, err := getParamMapAndCheck(operation, multiLevelCmd)
     if err != nil {
         util.UseError.Errorln(err)
-        config.ConfigureOperationHelp(operation)
+        config.ConfigureOperationHelp(operation, write)
         return
     }
     if operationFunc, ok := config.ConfigureOperations[operation]; ok {
@@ -710,18 +710,18 @@ func doConfigureCmd(multiLevelCmd []string) {
         return
     }
     util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, operation))
-    config.ConfigureHelp()
+    config.ConfigureHelp(write)
 }
 
-func doAutoCompleteCmd(multiLevelCmd []string) {
+func doAutoCompleteCmd(multiLevelCmd []string, write io.Writer) {
     if !checkMultiCmdInput(multiLevelCmd, config.CompleteCmd) {
-        config.AutoCompleteHelp()
+        config.AutoCompleteHelp(write)
         return
     }
 
     operation := strings.ToLower(multiLevelCmd[2])
     if util.IsHelp(multiLevelCmd) {
-        config.AutoCompleteOperationHelp(operation)
+        config.AutoCompleteOperationHelp(operation, write)
         return
     }
 
@@ -1511,7 +1511,7 @@ func getContentTypeParam(headers []string) bool {
     return false
 }
 
-func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
+func restInvoke(preRequest *meta.CLIRequest, write io.Writer) (*http.Response, error) {
     url := constructUrl(preRequest.Scheme, preRequest.Host, preRequest.Path, preRequest.Query)
     body, err := formatRequestData(preRequest.Body)
     if err != nil {
@@ -1543,7 +1543,7 @@ func restInvoke(preRequest *meta.CLIRequest) (*http.Response, error) {
         }
     }
     if util.IsDryRun() {
-        buildRequestWhenDryRun(request, preRequest, url)
+        buildRequestWhenDryRun(request, preRequest, url, write)
         return nil, nil
     }
     util.CliLogInfoAndDebug("url: " + url)
@@ -1802,7 +1802,7 @@ func setProfileFromConfig(cliContext *Context) error {
     return nil
 }
 
-func processServiceCommand(serviceCmd []string) {
+func processServiceCommand(serviceCmd []string, write io.Writer) {
     // 移除某些参数(--dryrun)
     serviceCmd = removeSystemParam(serviceCmd, util.ParamDryRun)
     if err := checkTimeoutParams(serviceCmd); err != nil {
@@ -1810,7 +1810,7 @@ func processServiceCommand(serviceCmd []string) {
         return
     }
 
-    flag, isMultiple := checkServiceAndOperation(serviceCmd)
+    flag, isMultiple := checkServiceAndOperation(serviceCmd, write)
     if !flag {
         return
     }
@@ -1825,7 +1825,7 @@ func processServiceCommand(serviceCmd []string) {
     util.SetCliLoggerFormat(command.service, command.operation)
 
     if command.isHelp {
-        command.help(serviceCmd)
+        command.help(serviceCmd, write)
         return
     }
 
@@ -1847,6 +1847,7 @@ func processServiceCommand(serviceCmd []string) {
         util.Errorln(err)
         return
     }
+    cliContext.Write = write
     setTableParams(cliContext, command.definition)
     // 构建上报用户信息
     wg.Add(1)
@@ -1891,16 +1892,16 @@ func ProcessCommand(inputCmd []string) {
 
     // 移除某些参数(--debug -y)
     command = removeSystemParam(command, util.ParamDebug, yes)
-
+    write := io.Writer(os.Stdout)
     // 处理 hcloud 与 hcloud --help
     if !PreCheckInput(command) {
         // 上报用户信息
         wg.Add(1)
         go SendHelpReportInfo(util.NullString, command)
         if len(command) < 2 {
-            SystemHelp(false)
+            SystemHelp(false, write)
         } else {
-            SystemHelp(true)
+            SystemHelp(true, write)
         }
         wg.Wait()
         return
@@ -1909,10 +1910,10 @@ func ProcessCommand(inputCmd []string) {
     product := strings.ToLower(command[1])
 
     if operationFunc, ok := CmdOperations[product]; ok {
-        operationFunc(command)
+        operationFunc(command, write)
         return
     }
-    processServiceCommand(command)
+    processServiceCommand(command, write)
     wg.Wait()
 }
 

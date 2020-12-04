@@ -182,6 +182,21 @@ func IsDigits(input string) bool {
 }
 
 // 以json形式输出
+func PrintJson(input string, write io.Writer) {
+    if len(input) == 0 {
+        return
+    }
+    replaceUnicode, _ := replaceUnicode(input, NullString)
+    var prettyJson bytes.Buffer
+    err := json.Indent(&prettyJson, []byte(replaceUnicode), NullString, SpaceStr)
+    if err != nil {
+        CliError.Errorln(GetMessageWithOneParam(MSG_JSON_PARSE_FAIL_PRINT_ERROR, err.Error()))
+        return
+    }
+
+    fmt.Fprintf(write, "%s\n", prettyJson.String())
+}
+
 func PrintPrettyJson(input string) {
     if len(input) == 0 {
         return

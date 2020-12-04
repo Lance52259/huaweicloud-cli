@@ -687,10 +687,10 @@ func TestParseArrayLike(t *testing.T) {
 }
 
 func TestSetParamDefault(t *testing.T) {
-    nextParam := map[string]interface{}{"default": nil,}
+    nextParam := map[string]interface{}{"default": nil}
     var paramTmp *meta.InnerParam
     setParamDefault(nextParam, paramTmp)
-    assert.True(t, true)
+    assert.Nil(t, paramTmp)
 }
 
 func TestIsStringValueValid(t *testing.T) {
