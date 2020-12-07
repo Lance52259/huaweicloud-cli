@@ -2,6 +2,7 @@
 package util
 
 import (
+    "bytes"
     "github.com/stretchr/testify/assert"
     "io/ioutil"
     "os"
@@ -122,7 +123,7 @@ func TestJsonOperator(t *testing.T) {
     mapStr, err := ConvertMapToJsonStr(jsonMap)
     assert.Nil(t, err)
 
-    PrintPrettyJson(mapStr)
+    PrintPrettyJson(mapStr, nil)
 
     emptyMap := DeepCopyObjItems(jsonMap)
     assert.True(t, isEmpty(emptyMap))
@@ -287,8 +288,17 @@ func TestPrintPrettyJson(t *testing.T) {
         "name": "\u5927哈哈\u53d1fd\u6253\u94b1100"
     }
 }`
-    PrintPrettyJson(input)
-    assert.True(t, true)
+    write := new(bytes.Buffer)
+    PrintPrettyJson(input, write)
+    expect := `{
+  "test": {
+    "description": "laster大发fd打钱sd",
+    "item": "12345大发fd打钱sd",
+    "name": "大哈哈发fd打钱100"
+  }
+}
+`
+    assert.Equal(t, expect, write.String())
 }
 
 func TestRemovePath(t *testing.T) {

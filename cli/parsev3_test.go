@@ -92,7 +92,7 @@ func TestPrseAndReturnApiDefinitionV3(t *testing.T) {
     urlMap["maxLength"] = 512
 
     jsonByte, _ := json.Marshal(resultMap)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
     assert.Nil(t, err)
@@ -100,7 +100,7 @@ func TestPrseAndReturnApiDefinitionV3(t *testing.T) {
     assert.Equal(t, 6, len(apiDefinition.Params))
 
     jsonByte, _ = json.Marshal(apiDefinition)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 }
 
 func TestGetBodyParameterV3(t *testing.T) {

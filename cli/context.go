@@ -753,6 +753,6 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
     }
     if bodyStr, ok := preRequest.Body.(string); ok && bodyStr != util.NullString {
         fmt.Println()
-        util.PrintJson(bodyStr, write)
+        util.PrintPrettyJson(bodyStr, write)
     }
 }

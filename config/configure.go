@@ -1339,7 +1339,7 @@ func ShowLogConfig(write io.Writer) {
         util.CliError.Errorln(util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR))
         return
     }
-    util.PrintJson(string(jsonStr), write)
+    util.PrintPrettyJson(string(jsonStr), write)
 }
 
 func checkLevel(key, param string) (int, error) {

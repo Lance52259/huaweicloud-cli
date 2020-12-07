@@ -2,7 +2,6 @@
 package config
 
 import (
-    "bytes"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/util"
     "testing"
@@ -18,14 +17,13 @@ func TestGetCopyright(t *testing.T) {
     assert.NotNil(t, copyright)
 }
 func TestShowCliInfo(t *testing.T) {
-    w := new(bytes.Buffer)
-    ShowCliInfo(w)
+    write.Reset()
+    ShowCliInfo(write)
     expect := "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\n"
-    assert.Equal(t, expect, w.String())
+    assert.Equal(t, expect, write.String())
 }
 
 func TestShowVersion(t *testing.T) {
-    w := new(bytes.Buffer)
     expect := "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\nOperation:\n\nDescription:\n  打印CLI版本\n"
     result := "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\nOperation:\n  version\n\nDescription:\n  打印CLI版本\n"
     params := map[string][]string{
@@ -33,32 +31,32 @@ func TestShowVersion(t *testing.T) {
         "xxx":  []string{"hcloud", "version", "--XXX"},
     }
     for _, value := range params {
-        w.Reset()
-        ShowVersion(value, w)
+        write.Reset()
+        ShowVersion(value, write)
         if util.IsWindows() {
-            assert.Equal(t, expect, w.String())
+            assert.Equal(t, expect, write.String())
         } else {
-            assert.Equal(t, result, w.String())
+            assert.Equal(t, result, write.String())
         }
     }
 
     singleCmd := []string{"hcloud", "version"}
-    w.Reset()
-    ShowVersion(singleCmd, w)
+    write.Reset()
+    ShowVersion(singleCmd, write)
     if !util.IsWindows() {
-        assert.Equal(t, GetVersion()+"\n", w.String())
+        assert.Equal(t, GetVersion()+"\n", write.String())
     }
 }
 
 func TestSingleCmdHelpWithoutParam(t *testing.T) {
     description := "打印CLI版本"
-    w := new(bytes.Buffer)
-    SingleCmdHelpWithoutParam("version", description, w)
+    write.Reset()
+    SingleCmdHelpWithoutParam("version", description, write)
     var expect string
     if util.IsWindows() {
         expect = "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\nOperation:\n\nDescription:\n  打印CLI版本\n"
     } else {
         expect = "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\nOperation:\n  version\n\nDescription:\n  打印CLI版本\n"
     }
-    assert.Equal(t, expect, w.String())
+    assert.Equal(t, expect, write.String())
 }

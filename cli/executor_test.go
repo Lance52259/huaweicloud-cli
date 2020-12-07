@@ -2,7 +2,6 @@
 package cli
 
 import (
-    "bytes"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
@@ -100,7 +99,7 @@ func TestGetCommandParams(t *testing.T) {
 }
 
 func TestCheckServiceCommand(t *testing.T) {
-    write := new(bytes.Buffer)
+    write.Reset()
     InnerRequestFlag = true
     serviceCmd := []string{"hcloud", "--cli-profile"}
     flag, isMultiple := checkServiceAndOperation(serviceCmd, write)
@@ -446,7 +445,7 @@ func TestDoConfigureCmd(t *testing.T) {
     targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "TESTACCESSKEYIDNUM01",
         SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", ConnectTimeout: 5, ReadTimeout: 10}
     cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-access-key=TESTACCESSKEYIDNUM01", "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
-    write := new(bytes.Buffer)
+    write.Reset()
     doConfigureCmd(cmd, write)
     profile, err := getCurrentProfile(nil)
     assert.Nil(t, err)
@@ -514,12 +513,25 @@ func TestDoConfigureCmd(t *testing.T) {
     cmd = []string{"hcloud", "configure", "show", "--help"}
     write.Reset()
     doConfigureCmd(cmd, write)
-    expet = "\nHCloud (Huawei Cloud CLI) Version 0.1 Copyright(C) 2020 www.huaweicloud.com\n\nDescription:\n  打印特定profile" +
-        "信息\n\nUsage:\n  hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]" +
-        "\n\nParams:\n  --profile <cli-profile>\n    required    string    指定profile\n  --output-rows <cli-output-rows>\n" +
-        "    optional    string    表格化输出时,指定需要打印的层级\n  --output-cols <cli-output-cols>\n    optional    string" +
-        "    表格化输出时,指定需要打印的字段\n  --output-num <cli-output-num>\n    optional    string    表格化输出时,是否打印行" +
-        "号\n"
+    expet = `
+HCloud (Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020 www.huaweicloud.com
+
+Description:
+  打印特定profile信息
+
+Usage:
+  hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]
+
+Params:
+  --profile <cli-profile>
+    required    string    指定profile
+  --output-rows <cli-output-rows>
+    optional    string    表格化输出时,指定需要打印的层级
+  --output-cols <cli-output-cols>
+    optional    string    表格化输出时,指定需要打印的字段
+  --output-num <cli-output-num>
+    optional    string    表格化输出时,是否打印行号
+`
     assert.Equal(t, expet, write.String())
 
     _ = os.Remove(configPath)
@@ -531,7 +543,7 @@ func TestDoLogCmd(t *testing.T) {
     logConfigPath := meta.GetRootPath() + util.CliLogConfigName
     _ = os.Remove(logConfigPath)
     cmd := []string{"hcloud", "log", "set", "--level=info", "--max-file-size=5", "--max-file-num=3", "--retention-period=30"}
-    write := new(bytes.Buffer)
+    write.Reset()
     doLogCmd(cmd, write)
     cliLogger, err := config.GetLogConfig()
     assert.Nil(t, err)
@@ -542,7 +554,13 @@ func TestDoLogCmd(t *testing.T) {
     cmd = []string{"hcloud", "log", "show"}
     write.Reset()
     doLogCmd(cmd, write)
-    expect := "{\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30,\n  \"maxFileNum\": 3,\n  \"maxFileSize\": 5\n}\n"
+    expect := `{
+  "logLevel": "info",
+  "logRetentionPeriod": 30,
+  "maxFileNum": 3,
+  "maxFileSize": 5
+}
+`
     assert.Equal(t, expect, write.String())
     _ = os.Remove(logConfigPath)
 }
@@ -805,23 +823,20 @@ func TestIsMetaCmdValid(t *testing.T) {
 }
 
 func TestOperatorMeta(t *testing.T) {
-    write := new(bytes.Buffer)
+    write.Reset()
     paramMap := map[string][]string{
         "meta": []string{"hcloud", "meta"},
         "help": []string{"hcloud", "meta", "--help", "--clear"},
         "a":    []string{"hcloud", "meta", "--a", "--clear"},
     }
-    expect := "\nHCloud (Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\n" +
-        "Operation:\n\nDescription:\n  清除本地缓存\n\nUsage:\n  hcloud meta --clear\n\nParams:\n  --clear\n"
     for _, value := range paramMap {
         write.Reset()
         operatorMeta(value, write)
-        if util.IsWindows() {
-            assert.Equal(t, expect, write.String())
-        } else {
-            expect = "\nHCloud (Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\n" +
-                "Operation:\n  meta\n\nDescription:\n  清除本地缓存\n\nUsage:\n  hcloud meta --clear\n\nParams:\n  --clear\n"
-            assert.Equal(t, expect, write.String())
+        assert.Contains(t, write.String(), "Description:\n  清除本地缓存")
+        assert.Contains(t, write.String(), "Usage:\n  hcloud meta --clear")
+        assert.Contains(t, write.String(), "Params:\n  --clear")
+        if !util.IsWindows() {
+            assert.Contains(t, write.String(), "Operation:\n  meta")
         }
     }
 
@@ -832,23 +847,19 @@ func TestOperatorMeta(t *testing.T) {
 }
 
 func TestDoAutoCompleteCmd(t *testing.T) {
-    write := new(bytes.Buffer)
+    write.Reset()
     paramMap := map[string][]string{
         "meta": []string{"hcloud", "auto-complete"},
         "help": []string{"hcloud", "auto-complete", "--help"},
         "a":    []string{"hcloud", "auto-complete", "--clear"},
     }
-    expect := "\nHCloud (Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\n" +
-        "Description:\n  命令行自动补全开关, 包含自动补全的开启和关闭\n\nUsage:\n  hcloud auto-complete <operation>\n\nAvailable Operations:\n"
     for _, value := range paramMap {
         write.Reset()
         doAutoCompleteCmd(value, write)
-        if util.IsWindows() {
-            assert.Equal(t, expect, write.String())
-        } else {
-            expect = "\nHCloud (Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\n" +
-                "Description:\n  命令行自动补全开关, 包含自动补全的开启和关闭\n\nUsage:\n  hcloud auto-complete <operation>\n\nAvailable Operations:\n  on\n  off\n"
-            assert.Equal(t, expect, write.String())
+        assert.Contains(t, write.String(), "命令行自动补全开关, 包含自动补全的开启和关闭")
+        assert.Contains(t, write.String(), "hcloud auto-complete <operation>")
+        if !util.IsWindows() {
+            assert.Contains(t, write.String(), "on\n  off\n")
         }
     }
 
@@ -865,16 +876,14 @@ func TestDoAutoCompleteCmd(t *testing.T) {
     write.Reset()
     pathParams = []string{"hcloud", "auto-complete", "on", "--help"}
     doAutoCompleteCmd(pathParams, write)
-    expect = "\nHCloud (Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\n" +
-        "Description:\n  开启自动补全功能\n\nUsage:\n  hcloud auto-complete on\n"
-    assert.Equal(t, expect, write.String())
+    assert.Contains(t, write.String(), "开启自动补全功能")
+    assert.Contains(t, write.String(), "hcloud auto-complete on")
 
     write.Reset()
     pathParams = []string{"hcloud", "auto-complete", "off", "--help"}
     doAutoCompleteCmd(pathParams, write)
-    expect = "\nHCloud (Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\n" +
-        "Description:\n  关闭自动补全功能\n\nUsage:\n  hcloud auto-complete off\n"
-    assert.Equal(t, expect, write.String())
+    assert.Contains(t, write.String(), "关闭自动补全功能")
+    assert.Contains(t, write.String(), "hcloud auto-complete off")
 }
 
 func TestObsReadFile(t *testing.T) {
@@ -1110,7 +1119,7 @@ func TestProcessServiceCommand(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     serviceCmd := []string{hCloud, "HWCloudCliTest", "CreateDbUser", paramHelp}
-    write := new(bytes.Buffer)
+    write.Reset()
     processServiceCommand(serviceCmd, write)
     assert.True(t, true)
 

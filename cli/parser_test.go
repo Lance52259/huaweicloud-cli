@@ -211,12 +211,12 @@ func TestReplaceParamReference(t *testing.T) {
     propertiesMap["availability_zone"] = zoneMap
 
     jsonByte, _ := json.Marshal(resultMap)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 
     replaceParamReference(bodyParamMap)
 
     jsonByte, _ = json.Marshal(resultMap)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 }
 
 func TestSetApiDefinitionRequest(t *testing.T) {
@@ -435,7 +435,7 @@ func TestGetParamtersV2(t *testing.T) {
     propertiesMap[tagName] = paramMap
 
     jsonByte, _ := json.Marshal(resultMap)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
     assert.Nil(t, err)
@@ -443,7 +443,7 @@ func TestGetParamtersV2(t *testing.T) {
     assert.Equal(t, 4, len(apiDefinition.Params))
 
     jsonByte, _ = json.Marshal(apiDefinition)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 }
 
 func TestGetParamtersNoParaV2(t *testing.T) {
@@ -476,7 +476,7 @@ func TestGetParamtersNoParaV2(t *testing.T) {
     pathValue[postMethod] = methodValue
 
     jsonByte, _ := json.Marshal(resultMap)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
     assert.Nil(t, err)
@@ -484,7 +484,7 @@ func TestGetParamtersNoParaV2(t *testing.T) {
     assert.Equal(t, 2, len(apiDefinition.Params))
 
     jsonByte, _ = json.Marshal(apiDefinition)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 }
 
 func TestGetParamtersDuplicateV2(t *testing.T) {
@@ -559,7 +559,7 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
     propertiesMap[tagName] = paramMap
 
     jsonByte, _ := json.Marshal(resultMap)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
     assert.Nil(t, err)
@@ -567,7 +567,7 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
     assert.Equal(t, 4, len(apiDefinition.Params))
 
     jsonByte, _ = json.Marshal(apiDefinition)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 }
 
 func TestParseOperations(t *testing.T) {

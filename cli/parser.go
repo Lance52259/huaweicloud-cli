@@ -1426,5 +1426,5 @@ func processOutput(body string, format string, apiDef *meta.ApiDefinition) {
         util.TableOutput(body, apiDef.Output, format)
         return
     }
-    util.PrintPrettyJson(body)
+    util.PrintPrettyJson(body, nil)
 }
