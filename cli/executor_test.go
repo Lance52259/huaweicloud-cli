@@ -856,10 +856,10 @@ func TestDoAutoCompleteCmd(t *testing.T) {
     for _, value := range paramMap {
         write.Reset()
         doAutoCompleteCmd(value, write)
-        assert.Contains(t, write.String(), "命令行自动补全开关, 包含自动补全的开启和关闭")
-        assert.Contains(t, write.String(), "hcloud auto-complete <operation>")
+        assert.Contains(t, write.String(), "Description:\n  命令行自动补全开关, 包含自动补全的开启和关闭")
+        assert.Contains(t, write.String(), "Usage:\n  hcloud auto-complete <operation>")
         if !util.IsWindows() {
-            assert.Contains(t, write.String(), "on\n  off\n")
+            assert.Contains(t, write.String(), "Available Operations:\n  on\n  off\n")
         }
     }
 
@@ -876,14 +876,14 @@ func TestDoAutoCompleteCmd(t *testing.T) {
     write.Reset()
     pathParams = []string{"hcloud", "auto-complete", "on", "--help"}
     doAutoCompleteCmd(pathParams, write)
-    assert.Contains(t, write.String(), "开启自动补全功能")
-    assert.Contains(t, write.String(), "hcloud auto-complete on")
+    assert.Contains(t, write.String(), "Description:\n  开启自动补全功能")
+    assert.Contains(t, write.String(), "Usage:\n  hcloud auto-complete on")
 
     write.Reset()
     pathParams = []string{"hcloud", "auto-complete", "off", "--help"}
     doAutoCompleteCmd(pathParams, write)
-    assert.Contains(t, write.String(), "关闭自动补全功能")
-    assert.Contains(t, write.String(), "hcloud auto-complete off")
+    assert.Contains(t, write.String(), "Description:\n  关闭自动补全功能")
+    assert.Contains(t, write.String(), "Usage:\n  hcloud auto-complete off")
 }
 
 func TestObsReadFile(t *testing.T) {

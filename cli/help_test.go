@@ -174,7 +174,7 @@ func TestMetaCmdHelp(t *testing.T) {
     expect := "Description:\n  清除本地缓存\n\nUsage:\n  hcloud meta --clear\n\nParams:\n  --clear\n"
     assert.Contains(t, write.String(), expect)
     if !util.IsWindows() {
-        assert.Contains(t, write.String(), "Operation:\n    meta")
+        assert.Contains(t, write.String(), "Operation:\n  meta")
     }
 }
 

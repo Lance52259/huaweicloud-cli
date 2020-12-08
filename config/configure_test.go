@@ -701,7 +701,7 @@ func TestAutoCompleteHelp(t *testing.T) {
     assert.Contains(t, write.String(), "Description:\n  命令行自动补全开关, 包含自动补全的开启和关闭")
     assert.Contains(t, write.String(), "Usage:\n  hcloud auto-complete <operation>")
     if !util.IsWindows() {
-        assert.Equal(t, write.String(), "Available Operations:\n  on\n  off\n", write.String())
+        assert.Contains(t, write.String(), "Available Operations:\n  on\n  off\n")
     }
 }
 
