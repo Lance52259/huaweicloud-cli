@@ -1316,10 +1316,13 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
 
     if paramStruct.Pattern != util.NullString && !isSpeicalRegexp {
         regexpStr, err := regexp.Compile(paramStruct.Pattern)
-        if err != nil || !regexpStr.MatchString(paramValue) {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_PATTERN_ERROR, paramStruct.ParamName, paramStruct.Pattern))
+        if err == nil {
+            result := regexpStr.FindAllString(paramValue, -1)
+            if len(result) == 1 && result[0] == paramValue {
+                return nil
+            }
         }
-        return nil
+        return util.NewError(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_PATTERN_ERROR, paramStruct.ParamName, paramStruct.Pattern))
     }
 
     if paramStruct.MinLength == 0 && paramStruct.MaxLength == 0 {

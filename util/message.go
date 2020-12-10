@@ -953,6 +953,22 @@ func (errTag ErrTag) FomatError(a interface{}) error {
     return fmt.Errorf(fmt.Sprint(errTag, a))
 }
 
+type CustomError struct {
+    ErrMsg string
+}
+
+func (err *CustomError) Error() string {
+    return err.ErrMsg
+}
+
+func NewError(msg string) *CustomError {
+    return &CustomError{ErrMsg: msg}
+}
+
+func (errTag ErrTag) FomatErrorMsg(a string) error {
+    return NewError(string(errTag) + a)
+}
+
 // 以流的形式打印日志
 func WarnWrite(write io.Writer, a ...interface{}) {
     if IsWindows() {
