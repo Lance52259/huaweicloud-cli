@@ -5,63 +5,118 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
+    "hwcloudcli/util"
     "sort"
     "testing"
 )
 
 func TestOptionHelp(t *testing.T) {
-    optionHelp()
-    assert.True(t, true)
-}
-
-func TestPrintTip(t *testing.T) {
-    printTip("test", "tips")
-    assert.True(t, true)
+    write.Reset()
+    optionHelp(write)
+    expect := `参数选项:
+  --help
+    打印帮助信息
+  --debug
+    开启调试模式,打印调试信息
+  --dryrun
+    执行校验后打印请求包体,跳过实际运行
+  --region <cli-region>
+    指定区域
+  --access-key <cli-access-key>
+    AKSK模式时需要的参数Access Key Id,可使用 ` + "`hcloud configure set`" + ` 命令配置在文件中
+  --secret-key <cli-secret-key>
+    AKSK模式时需要的参数Secret Access Key,可使用 ` + "`hcloud configure set`" + ` 命令配置在文件中
+  --username <cli-username>
+    用户名
+  --password <cli-password>
+    用户密码
+  --domain <cli-domain>
+    账号名称
+  --domain-id <cli-domain-id>
+    账号ID
+  --project-id <cli-project-id>
+    指定项目ID
+  --profile <cli-profile>
+    指定profile
+  --mode <cli-mode>
+    指定鉴权模式,AKSK或者token
+  --jsonInput <cli-jsonInput>
+    指定JSON文件的方式设置参数
+  --output-cols <cli-output-cols>
+    表格化输出时,指定需要打印的字段
+  --output-rows <cli-output-rows>
+    表格化输出时,指定需要打印的层级
+  --output-num <cli-output-num>
+    表格化输出时,是否打印行号
+  --connect-timeout <cli-connect-timeout>
+    指定请求连接超时时间(秒)
+  --read-timeout <cli-read-timeout>
+    指定I/O超时时间(秒)
+  --retry-count <cli-retry-count>
+    指定请求连接重试次数
+`
+    assert.Equal(t, expect, write.String())
 }
 
 func TestServiceSupport(t *testing.T) {
     InnerRequestFlag = true
-    serviceSupport()
-    assert.True(t, true)
+    write.Reset()
+    serviceSupport(write)
+    assert.Contains(t, write.String(), "IoTDA")
+    assert.Contains(t, write.String(), "ELB")
 }
 
 func TestSystemHelp(t *testing.T) {
+    write.Reset()
+    SystemHelp(false, write)
+    assert.Contains(t, write.String(), "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]")
+    assert.Contains(t, write.String(), "hcloud DCS ListAvailableZones --region=xxx")
+    if !util.IsWindows() {
+        assert.Contains(t, write.String(), `请使用 `+"`hcloud --help`"+` 获取更多信息`)
+        assert.Contains(t, write.String(), `访问 https://support.huaweicloud.com/devg-hcli/hcli_01.html 获取更多信息`)
+    }
 
-    SystemHelp(true)
-    SystemHelp(false)
-    assert.True(t, true)
-
+    write.Reset()
+    SystemHelp(true, write)
+    assert.Contains(t, write.String(), "APIExplorer")
+    assert.Contains(t, write.String(), "APIG")
+    assert.Contains(t, write.String(), "ProjectMan")
 }
 
 func TestGetUsage(t *testing.T) {
-    InnerRequestFlag = true
-    serviceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "CreateDCSInstance/v1",
-        "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
-        "--mountain=HuaShan",
-        "--cli-region=br-iaas-odin1",
-        "--marker=dea077a2-2454-4830-96b8-4bcf29bbc04f",
-        "--capacity=1",
-        "--cli-access-key=TESTACCESSKEYIDNUM01",
-        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+    param := meta.InnerParam{
+        Usage:     "校验query中枚举适配的参数",
+        ParamName: "mountain",
+        ParamType: "string",
     }
-    _, _, _, err := constructCommand(serviceCmd, true)
-    if err == nil {
-        paramsLib := ParamsLib
-        sort.Sort(ParamSlice(paramsLib))
-        // get params
-        for index := 0; index < len(paramsLib); index++ {
+    result := getUsage(&param)
+    assert.Equal(t, "校验query中枚举适配的参数", result)
 
-            param := paramsLib[index]
-
-            if isHiddenParam(param.ParamName) {
-                continue
-            }
-            getUsage(&param)
-        }
+    param = meta.InnerParam{
+        Usage:     "项目ID",
+        ParamName: "project_id",
+        ParamType: "string",
     }
+    result = getUsage(&param)
+    assert.Equal(t, "项目ID。若之前在配置里添加过project-id,调用时可以不输入,也可以输入特定的project-id;若未在配置中添加过,调用时必须输入", result)
+
+    param = meta.InnerParam{
+        Usage:     "仅适用于SQL Server引擎,当有此参数时表示支持局部恢复和重命名恢复,恢复数据以局部恢复为主",
+        ParamName: "restore_point.database_name.{*}",
+        ParamType: "object",
+    }
+    result = getUsage(&param)
+    assert.Equal(t, param.Usage+"。格式为--key1=value1 --key2=value2 ...", result)
+
+    param = meta.InnerParam{
+        Usage:     "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
+        ParamName: "charge_info.charge_mode",
+        ParamType: "string",
+        EnumValue: []interface{}{"prePaid", "postPaid"},
+    }
+    result = getUsage(&param)
+    expect := "计费模式。\n    \n    取值范围:\n    \n    - prePaid:预付费,即包年/包月。\n    - postPaid:后付费,即按需付费"
+    assert.Equal(t, expect, result)
 }
 
 func TestGetRequired(t *testing.T) {
@@ -88,27 +143,18 @@ func TestIsHiddenParam(t *testing.T) {
 func TestAssociationService(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    serviceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "Add",
+    write.Reset()
+    AssociationService(write, "HWCloudCliTest", "Add")
+    if !util.IsWindows() {
+        assert.Contains(t, write.String(), "AddCorpPattern")
+        assert.Contains(t, write.String(), "AddFacesByBase64")
     }
-    AssociationService(serviceCmd, "HWCloudCliTest", "Add")
 
-    serviceCmd = []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "help",
+    AssociationService(write, "HWCloudCliTest", "ShowKeystone")
+    if !util.IsWindows() {
+        assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v1")
+        assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v2")
     }
-    AssociationService(serviceCmd, "HWCloudCliTest", "help")
-
-    serviceCmd = []string{
-        "hcloud",
-        "HWCloudCliTests",
-        "help",
-    }
-    AssociationService(serviceCmd, "HWCloudCliTests", "help")
-    assert.True(t, true)
 }
 
 func TestGetMinValue(t *testing.T) {
@@ -123,8 +169,13 @@ func TestGetMinValue(t *testing.T) {
 }
 
 func TestMetaCmdHelp(t *testing.T) {
-    MetaCmdHelp()
-    assert.True(t, true)
+    write.Reset()
+    MetaCmdHelp(write)
+    expect := "Description:\n  清除本地缓存\n\nUsage:\n  hcloud meta --clear\n\nParams:\n  --clear\n"
+    assert.Contains(t, write.String(), expect)
+    if !util.IsWindows() {
+        assert.Contains(t, write.String(), "Operation:\n  meta")
+    }
 }
 
 func TestWriteLocalCache(t *testing.T) {
@@ -147,32 +198,13 @@ func TestGetServiceOperations(t *testing.T) {
 }
 
 func TestGetApiDetailFromRemote(t *testing.T) {
-    InnerRequestFlag = true
-    meta.SetDefaultPath()
-
-    operations, _, err := getServiceOperations("HWCloudCliTest")
-    assert.NotNil(t, operations)
+    url := "https://self.wlcb1api.inhuawei.com/APIExplorerServer/v3/apis/detail"
+    result, err := getApiDetailFromRemote("HWCloudCliTest", url, []string{"ApiexplorerAuthFalse", "v1"}, "", true)
     assert.Nil(t, err)
-    var serviceApi string
-    for apiName, version := range operations.ApiList {
-        if len(version) == 0 {
-            serviceApi = apiName
-        } else {
-            serviceApi = apiName + refSeparator + version[0]
-        }
-        break
-    }
-    regionList, _, err := GetApiRegionList("HWCloudCliTest", serviceApi, operations.IsMultiple)
-    assert.Nil(t, err)
-    region := regionList.RegionList[0]
-
-    apiDef, err := getProductTemplate("HWCloudCliTest", serviceApi, region, operations.IsMultiple)
-    assert.NotNil(t, apiDef)
-    assert.Nil(t, err)
-
-    helpCmd := []string{hCloud, "HWCloudCliTest", serviceApi, paramHelp}
-    processServiceCommand(helpCmd)
-
+    assert.Equal(t, 4, len(result.Params))
+    assert.Equal(t, "x-apiexplorer-auth=false 无需鉴权", result.Description)
+    assert.Equal(t, ":8443/HWCloudCliTest/v1/usg/acs/auth/account", result.Request.Path)
+    assert.Equal(t, "hwcloudclitest.br-iaas-odin1.huaweicloud.com", result.Request.Host)
 }
 
 func TestGetOperationsFromRemote(t *testing.T) {

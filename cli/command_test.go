@@ -2,11 +2,15 @@
 package cli
 
 import (
+    "bytes"
     "github.com/stretchr/testify/assert"
+    "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "testing"
 )
+
+var write = new(bytes.Buffer)
 
 func TestCommand(t *testing.T) {
     InnerRequestFlag = true
@@ -16,32 +20,65 @@ func TestCommand(t *testing.T) {
     serviceCmd := []string{
         "hcloud",
         "HWCloudCliTest",
-        "AddResource",
+        "ApiexplorerAuthFalse",
         "--region=br-iaas-odin1",
         "--help",
     }
-
     command, _, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    command.help(serviceCmd)
+    write.Reset()
+    command.help(serviceCmd, write)
+    expect := `
+HCloud (Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020 www.huaweicloud.com
 
+Service:
+  HWCloudCliTest
+
+Description:
+  x-apiexplorer-auth=false 无需鉴权
+Method:
+  POST
+
+Params:
+  --region <cli-region>
+    required    string    当前可调用的地域。若之前在配置里添加过region,调用时可以不输入,也可以输入特定的region;若未在配置中添加过,调用时必须输入
+  --account
+    required    string    用户账号(华为云会议账号)
+  --clientType
+    required    integer    登录客户端类型
+`
+    assert.Equal(t, expect, write.String())
     serviceCmd = []string{
         "hcloud",
         "HWCloudCliTest",
-        "AddResource",
+        "KeystoneAssociateGroupWithProjectPermission/v1",
         "--region=br-iaas-odin1",
         "--help",
     }
 
-    command, _, _, err = constructCommand(serviceCmd, false)
+    command, _, _, err = constructCommand(serviceCmd, true)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    command.help(serviceCmd)
+    write.Reset()
+    command.help(serviceCmd, write)
+    expect = `
+Description:
+  测试全局token,以及需要projectId的全局服务接口
+Method:
+  PUT
+
+Params:
+  --region <cli-region>
+    required    string    当前可调用的地域。若之前在配置里添加过region,调用时可以不输入,也可以输入特定的region;若未在配置中添加过,调用时必须输入
+  --project_id
+    required    string    项目ID,获取方式请参见:[获取项目名称、项目ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)。若之前在配置里添加过project-id,调用时可以不输入,也可以输入特定的project-id;若未在配置中添加过,调用时必须输入
+`
+    assert.Contains(t, write.String(), expect)
 
     serviceCmd = []string{
         "hcloud",
@@ -68,20 +105,27 @@ func TestCommand(t *testing.T) {
 }
 
 func TestPrintServiceUsage(t *testing.T) {
-    printServiceUsage("HWCloudCliTest")
-    assert.True(t, true)
+    write.Reset()
+    printServiceUsage("HWCloudCliTest", write)
+    assert.Equal(t, "Usage\n  hcloud HWCloudCliTest <operation> --param1=value1 --param2=value2 ...\n\n", write.String())
 }
 
 func TestPrintServiceInfo(t *testing.T) {
-    printServiceInfo("HWCloudCliTest")
-    assert.True(t, true)
+    write.Reset()
+    printServiceInfo("HWCloudCliTest", write)
+    assert.Equal(t, "Service:\n  HWCloudCliTest\n\n", write.String())
 }
 
 func TestPrintServiceOperations(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    err := printServiceOperations("HWCloudCliTest")
+    write.Reset()
+    err := printServiceOperations("HWCloudCliTest", write)
     assert.Nil(t, err)
+    if !util.IsWindows() {
+        assert.Contains(t, write.String(), "ApiexplorerAuthFalse")
+        assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v2")
+    }
 }
 
 func TestGetParamMessage(t *testing.T) {
@@ -119,20 +163,24 @@ func TestGetParamMessage(t *testing.T) {
 }
 
 func TestPrintOperationDescription(t *testing.T) {
+    write.Reset()
     describe := "用户自定义键值对\n 格式为 --key1=value1 --key2=value2 ..."
-    printOperationDescription(describe)
-    assert.True(t, true)
+    printOperationDescription(describe, write)
+    assert.Equal(t, "Description:\n  用户自定义键值对\n   格式为 --key1=value1 --key2=value2 ...\n", write.String())
 }
 
 func TestPrintOperationMethod(t *testing.T) {
-    printOperationMethod("GET")
-    assert.True(t, true)
+    write.Reset()
+    printOperationMethod("GET", write)
+    assert.Equal(t, "Method:\n  GET\n\n", write.String())
 }
 
 func TestPrintOperationParams(t *testing.T) {
+    write.Reset()
     params := []meta.InnerParam{{ParamName: "region"}, {ParamName: "availability_zone"}}
-    printOperationParams("HWCloudCliTest", params)
-    assert.True(t, true)
+    printOperationParams("HWCloudCliTest", params, write)
+    assert.Contains(t, write.String(), "--region <cli-region>\n    required    string    当前可调用的地域。若之前在配置里添加过region,调用时可以不输入,也可以输入特定的region;若未在配置中添加过,调用时必须输入")
+    assert.Contains(t, write.String(), "--availability_zone\n    optional")
 }
 
 func TestAppendStrip(t *testing.T) {

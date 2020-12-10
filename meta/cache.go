@@ -47,13 +47,13 @@ func (fc *FileCache) Load() error {
 // 写本地缓存数据
 func (fc *FileCache) Write() {
     if !fc.LoadFlag || fc.Data == nil {
-        util.CLIDebug("The cache is not loaded:"+filepath.Base(fc.filename))
+        util.CLIDebug("The cache is not loaded:" + filepath.Base(fc.filename))
         return
     }
 
     dataByte, err := fc.Data.GetBytes()
     if err != nil {
-        util.CLIDebug("Failed to update the cache:"+ err.Error())
+        util.CLIDebug("Failed to update the cache:" + err.Error())
         return
     }
 

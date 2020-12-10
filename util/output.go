@@ -694,7 +694,7 @@ func duplicate(r rune, len int) string {
 func TableOutput(body string, outputDef *OutputDefinition, format string) {
     if outputDef == nil || outputDef.TableFormat == nil {
         Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR))
-        PrintPrettyJson(body)
+        PrintPrettyJson(body, nil)
         return
     }
     tablePath := outputDef.TableFormat.TablePath

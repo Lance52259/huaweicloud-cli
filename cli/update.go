@@ -311,7 +311,7 @@ func isNeedUpdate() bool {
 }
 
 // cli工具版本更新
-func updateCli(singleCmd []string) {
+func updateCli(singleCmd []string, write io.Writer) {
     util.CLIDebug(fmt.Sprintf("DepositoryUrl=%v", config.DepositoryUrl))
     util.CLIDebug(fmt.Sprintf("cliHome=%v", util.CliHome))
     util.CLIDebug(fmt.Sprintf("cliFilePath=%v", util.CliFileAbsPath))
@@ -319,13 +319,13 @@ func updateCli(singleCmd []string) {
     description := util.GetMessage(util.MSG_UPDATE_USAGE_TIP)
 
     if util.IsHelp(singleCmd) {
-        config.SingleCmdHelpWithoutParam(operation, description)
+        config.SingleCmdHelpWithoutParam(operation, description, write)
         return
     }
 
     if len(singleCmd) > 2 {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, singleCmd[2]))
-        config.SingleCmdHelpWithoutParam(operation, description)
+        config.SingleCmdHelpWithoutParam(operation, description, write)
         return
     }
 

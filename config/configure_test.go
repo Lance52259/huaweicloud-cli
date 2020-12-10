@@ -2,6 +2,7 @@
 package config
 
 import (
+    "bytes"
     "fmt"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
@@ -12,6 +13,8 @@ import (
     "strings"
     "testing"
 )
+
+var write = new(bytes.Buffer)
 
 func TestCreateConfiguration(t *testing.T) {
     configuration := Configuration{
@@ -243,34 +246,87 @@ func TestDelete(t *testing.T) {
 }
 
 func TestConfigureInitHelp(t *testing.T) {
-    configureInitHelp()
-    assert.True(t, true)
+    write.Reset()
+    configureInitHelp(write)
+    expect := "  初始化并且添加一个默认的profile\n\nUsage:\n  hcloud configure init\n"
+    assert.Equal(t, expect, write.String())
 }
 
 func TestConfigureSetHelp(t *testing.T) {
-    configureSetHelp()
-    assert.True(t, true)
+    write.Reset()
+    configureSetHelp(write)
+    expect := `
+Params:
+  --profile <cli-profile>
+    optional    string    指定profile
+  --access-key <cli-access-key>
+    optional    string    AKSK模式时需要的参数Access Key Id,可使用 ` + "`hcloud configure set`" + ` 命令配置在文件中
+  --secret-key <cli-secret-key>
+    optional    string    AKSK模式时需要的参数Secret Access Key,可使用 ` + "`hcloud configure set`" + ` 命令配置在文件中
+  --project-id <cli-project-id>
+    optional    string    指定项目ID
+  --region <cli-region>
+    optional    string    指定区域
+  --mode <cli-mode>
+    optional    string    指定鉴权模式,AKSK或者token
+  --security-token <cli-security-token>
+    optional    string    用户获取的临时token,必须和临时AKSK同时使用
+  --X-Auth-Token <cli-x-auth-token>
+    optional    string    系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
+  --lang <cli-lang>
+    optional    string    指定语言[cn|en]
+  --domain-id <cli-domain-id>
+    optional    string    账号ID
+  --read-timeout <cli-read-timeout>
+    optional    int       指定I/O超时时间(秒)
+  --connect-timeout <cli-connect-timeout>
+    optional    int       指定请求连接超时时间(秒)
+  --retry-count <cli-retry-count>
+    optional    int       指定请求连接重试次数
+`
+    assert.Contains(t, write.String(), "hcloud configure set --profile=profileName --param1=value1 ...")
+    assert.Contains(t, write.String(), expect)
 }
 
 func TestConfigureListHelp(t *testing.T) {
-    configureListHelp()
-    assert.True(t, true)
+    write.Reset()
+    configureListHelp(write)
+    expect := `
+Params:
+  --output-rows <cli-output-rows>
+    optional    string    表格化输出时,指定需要打印的层级
+  --output-cols <cli-output-cols>
+    optional    string    表格化输出时,指定需要打印的字段
+  --output-num <cli-output-num>
+    optional    string    表格化输出时,是否打印行号
+`
+    assert.Contains(t, write.String(), "hcloud configure list [--output-rows=profiles]")
+    assert.Contains(t, write.String(), expect)
 }
 
 func TestConfigureShowHelp(t *testing.T) {
-    configureShowHelp()
-    assert.True(t, true)
+    write.Reset()
+    configureShowHelp(write)
+    expect := `
+Params:
+  --profile <cli-profile>
+    required    string    指定profile
+  --output-rows <cli-output-rows>
+    optional    string    表格化输出时,指定需要打印的层级
+  --output-cols <cli-output-cols>
+    optional    string    表格化输出时,指定需要打印的字段
+  --output-num <cli-output-num>
+    optional    string    表格化输出时,是否打印行号
+`
+    assert.Contains(t, write.String(), "hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]")
+    assert.Contains(t, write.String(), expect)
 }
 
 func TestConfigureDeleteHelp(t *testing.T) {
-    configureDeleteHelp()
-    assert.True(t, true)
-}
-
-func TestPrintVersion(t *testing.T) {
-    inputCommandStr := []string{"hcloud", " version"}
-    ShowVersion(inputCommandStr)
-    assert.True(t, true)
+    write.Reset()
+    configureDeleteHelp(write)
+    assert.Contains(t, write.String(), "hcloud configure delete --profile=profileName")
+    assert.Contains(t, write.String(), "--profile <cli-profile>\n    required    string    指定profile")
 }
 
 func TestCheckTimeoutParams(t *testing.T) {
@@ -321,7 +377,6 @@ func TestCheckCloudShell(t *testing.T) {
 func TestGetCurrentProfile(t *testing.T) {
     p := GetCurrentProfile()
     assert.NotNil(t, p)
-    assert.True(t, true)
 }
 
 func TestCheckOldAksk(t *testing.T) {
@@ -402,17 +457,40 @@ func TestSetCurrentProfile(t *testing.T) {
 }
 
 func TestConfigureHelp(t *testing.T) {
-    ConfigureHelp()
-    assert.True(t, true)
+    write.Reset()
+    ConfigureHelp(write)
+    assert.Contains(t, write.String(), "Description:\n  配置管理, 进行profile配置添加、删除和修改等操作")
+    assert.Contains(t, write.String(), "Usage:\n  hcloud configure <operation> --param1=value1 ...")
+    if !util.IsWindows() {
+        assert.Contains(t, write.String(), "Available Operations:\n  init\n  set\n  list\n  show\n  delete\n  test\n")
+    }
 }
 
 func TestConfigureOperationHelp(t *testing.T) {
-    ConfigureOperationHelp(InitOperation)
-    ConfigureOperationHelp(SetOperation)
-    ConfigureOperationHelp(ShowOperation)
-    ConfigureOperationHelp(ListOperation)
-    ConfigureOperationHelp(DeleteOperation)
-    assert.True(t, true)
+    write.Reset()
+    ConfigureOperationHelp(InitOperation, write)
+    assert.Contains(t, write.String(), "初始化并且添加一个默认的profile")
+    assert.Contains(t, write.String(), "hcloud configure init")
+
+    write.Reset()
+    ConfigureOperationHelp(SetOperation, write)
+    assert.Contains(t, write.String(), "--retry-count <cli-retry-count>\n    optional    int       指定请求连接重试次数")
+    assert.Contains(t, write.String(), "--lang <cli-lang>\n    optional    string    指定语言[cn|en]")
+
+    write.Reset()
+    ConfigureOperationHelp(ShowOperation, write)
+    assert.Contains(t, write.String(), "hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]")
+    assert.Contains(t, write.String(), "--output-rows <cli-output-rows>\n    optional    string    表格化输出时,指定需要打印的层级")
+
+    write.Reset()
+    ConfigureOperationHelp(ListOperation, write)
+    assert.Contains(t, write.String(), "hcloud configure list [--output-rows=profiles]")
+    assert.Contains(t, write.String(), "--output-cols <cli-output-cols>\n    optional    string    表格化输出时,指定需要打印的字段")
+
+    write.Reset()
+    ConfigureOperationHelp(DeleteOperation, write)
+    assert.Contains(t, write.String(), "hcloud configure delete --profile=profileName")
+    assert.Contains(t, write.String(), "--profile <cli-profile>\n    required    string    指定profile")
 }
 
 func TestSetConfigure(t *testing.T) {
@@ -568,19 +646,9 @@ func TestSetLanguage(t *testing.T) {
     err = saveConfiguration(conf)
     assert.Nil(t, err)
     SetLanguage()
+    assert.Equal(t, util.LangCn, util.Language)
     configPath := meta.GetRootPath() + configFile
     _ = os.Remove(configPath)
-    assert.True(t, true)
-}
-
-func TestInteractiveInitConfig(t *testing.T) {
-    meta.SetDefaultPath()
-    params := map[string]string{
-        AccessKey: "TESTACCESSKEYIDXXX01",
-        SecretKey: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
-    }
-    InteractiveInitConfig(params)
-    assert.True(t, true)
 }
 
 func TestList(t *testing.T) {
@@ -628,14 +696,25 @@ func TestGetJsonByte(t *testing.T) {
 }
 
 func TestAutoCompleteHelp(t *testing.T) {
-    AutoCompleteHelp()
-    assert.True(t, true)
+    write.Reset()
+    AutoCompleteHelp(write)
+    assert.Contains(t, write.String(), "Description:\n  命令行自动补全开关, 包含自动补全的开启和关闭")
+    assert.Contains(t, write.String(), "Usage:\n  hcloud auto-complete <operation>")
+    if !util.IsWindows() {
+        assert.Contains(t, write.String(), "Available Operations:\n  on\n  off\n")
+    }
 }
 
 func TestAutoCompleteOperationHelp(t *testing.T) {
-    AutoCompleteOperationHelp(On)
-    AutoCompleteOperationHelp(Off)
-    assert.True(t, true)
+    write.Reset()
+    AutoCompleteOperationHelp(On, write)
+    assert.Contains(t, write.String(), "开启自动补全功能")
+    assert.Contains(t, write.String(), "hcloud auto-complete on")
+
+    write.Reset()
+    AutoCompleteOperationHelp(Off, write)
+    assert.Contains(t, write.String(), "关闭自动补全功能")
+    assert.Contains(t, write.String(), "hcloud auto-complete off")
 }
 
 func TestCheckSetParam(t *testing.T) {
@@ -853,29 +932,48 @@ func TestGetLogConfig(t *testing.T) {
 }
 
 func TestShowLogConfig(t *testing.T) {
-    ShowLogConfig()
+    write.Reset()
+    ShowLogConfig(write)
+    expect := "{\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30,\n  \"maxFileNum\": 3,\n  \"maxFileSize\": 10\n}\n"
+    assert.Equal(t, expect, write.String())
     util.RemovePath(meta.GetRootPath() + util.CliLogConfigName)
-    assert.True(t, true)
 }
 
 func TestLogOperationHelp(t *testing.T) {
-    LogOperationHelp()
-    assert.True(t, true)
+    write.Reset()
+    LogOperationHelp(write)
+    expect := "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\nDescription:\n  配置或查看日志相关参数\n\nUsage:\n" +
+        "  hcloud log <operation>\n\nAvailable Operations:\n"
+    if util.IsWindows() {
+        assert.Equal(t, expect, write.String())
+    } else {
+        assert.Equal(t, expect+"  set\n  show\n", write.String())
+    }
+
 }
 
 func TestLogDetailOperationHelp(t *testing.T) {
-    LogDetailOperationHelp(SetOperation)
-    assert.True(t, true)
-}
+    write.Reset()
+    LogDetailOperationHelp(SetOperation, write)
+    expect := `
+Params:
+  --level
+    optional    string    指定日志记录级别[info|warning|error]
+  --max-file-size
+    optional    int       指定单个日志文件大小(M)（0表示日志不切分）
+  --max-file-num
+    optional    int       指定日志文件保留个数（0表示保留所有日志文件）
+  --retention-period
+    optional    int       指定日志文件保留时间(天)（0表示永久保留）
+`
+    assert.Contains(t, write.String(), "Description:\n  配置日志相关参数")
+    assert.Contains(t, write.String(), "Usage:\n  hcloud log set --level=info --param1=value1 ...")
+    assert.Contains(t, write.String(), expect)
 
-func TestLogSetHelp(t *testing.T) {
-    logSetHelp()
-    assert.True(t, true)
-}
-
-func TestLogShowHelp(t *testing.T) {
-    logShowHelp()
-    assert.True(t, true)
+    write.Reset()
+    LogDetailOperationHelp(ShowOperation, write)
+    assert.Contains(t, write.String(), "Description:\n  列出所有日志相关参数")
+    assert.Contains(t, write.String(), "Usage:\n  hcloud log show")
 }
 
 func TestWriteConfigureFileToLocal(t *testing.T) {

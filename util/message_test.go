@@ -6,7 +6,7 @@ import (
     "testing"
 )
 
-func TestDeleteProfileSuccess(t *testing.T) {
+func TestGetMessageWithOneParam(t *testing.T) {
     paramMap := make(map[string]string)
     paramMap["profile"] = "default"
     mesg := GetMessageWithOneParam(MSG_CONFIG_PROFILE_DELETE_SUCCESS, paramMap["profile"])

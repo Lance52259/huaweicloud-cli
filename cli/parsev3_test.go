@@ -91,7 +91,7 @@ func TestPrseAndReturnApiDefinitionV3(t *testing.T) {
     urlMap["maxLength"] = 512
 
     jsonByte, _ := json.Marshal(resultMap)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
     assert.Nil(t, err)
@@ -99,7 +99,7 @@ func TestPrseAndReturnApiDefinitionV3(t *testing.T) {
     assert.Equal(t, 6, len(apiDefinition.Params))
 
     jsonByte, _ = json.Marshal(apiDefinition)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 }
 
 func TestGetParamsters(t *testing.T) {
@@ -188,7 +188,7 @@ func TestGetParamsters(t *testing.T) {
     urlMap["maxLength"] = 512
 
     jsonByte, _ := json.Marshal(resultMap)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
     assert.Nil(t, err)
@@ -196,7 +196,7 @@ func TestGetParamsters(t *testing.T) {
     assert.Equal(t, 6, len(apiDefinition.Params))
 
     jsonByte, _ = json.Marshal(apiDefinition)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 }
 
 func TestGetParamstersNoParameters(t *testing.T) {
@@ -262,7 +262,7 @@ func TestGetParamstersNoParameters(t *testing.T) {
     urlMap["maxLength"] = 512
 
     jsonByte, _ := json.Marshal(resultMap)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
     assert.Nil(t, err)
@@ -270,7 +270,7 @@ func TestGetParamstersNoParameters(t *testing.T) {
     assert.Equal(t, 4, len(apiDefinition.Params))
 
     jsonByte, _ = json.Marshal(apiDefinition)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 }
 
 func TestGetParamstersNoParaAndBody(t *testing.T) {
@@ -307,7 +307,7 @@ func TestGetParamstersNoParaAndBody(t *testing.T) {
     pathValue["POST"] = methodValue
 
     jsonByte, _ := json.Marshal(resultMap)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
     assert.Nil(t, err)
@@ -315,7 +315,7 @@ func TestGetParamstersNoParaAndBody(t *testing.T) {
     assert.Equal(t, 2, len(apiDefinition.Params))
 
     jsonByte, _ = json.Marshal(apiDefinition)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 }
 
 func TestGetParamstersNoBody(t *testing.T) {
@@ -374,7 +374,7 @@ func TestGetParamstersNoBody(t *testing.T) {
     paramMap[tagSchema] = schemaMap
     paramArr[1] = paramMap
     jsonByte, _ := json.Marshal(resultMap)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
     assert.Nil(t, err)
@@ -382,7 +382,7 @@ func TestGetParamstersNoBody(t *testing.T) {
     assert.Equal(t, 4, len(apiDefinition.Params))
 
     jsonByte, _ = json.Marshal(apiDefinition)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 }
 
 func TestGetParamstersDuplicate(t *testing.T) {
@@ -482,7 +482,7 @@ func TestGetParamstersDuplicate(t *testing.T) {
     urlMap["maxLength"] = 512
 
     jsonByte, _ := json.Marshal(resultMap)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
     assert.Nil(t, err)
@@ -490,5 +490,5 @@ func TestGetParamstersDuplicate(t *testing.T) {
     assert.Equal(t, 5, len(apiDefinition.Params))
 
     jsonByte, _ = json.Marshal(apiDefinition)
-    util.PrintPrettyJson(string(jsonByte))
+    util.PrintPrettyJson(string(jsonByte), nil)
 }

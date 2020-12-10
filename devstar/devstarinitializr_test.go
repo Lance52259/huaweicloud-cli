@@ -2,6 +2,7 @@
 package devstar
 
 import (
+    "bytes"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/util"
     "strings"
@@ -10,13 +11,15 @@ import (
 
 func TestProcessInitializrCommand(t *testing.T) {
     fields := strings.Fields("hc.exe initializr t Spring Boot官方模板")
-    ProcessInitializrCommand(fields)
+    w := new(bytes.Buffer)
+    ProcessInitializrCommand(fields, w)
     assert.True(t, true)
 }
 
 func TestProcessInitializrCommand3(t *testing.T) {
     fields := strings.Fields("hc.exe initializr h")
-    ProcessInitializrCommand(fields)
+    w := new(bytes.Buffer)
+    ProcessInitializrCommand(fields, w)
     assert.True(t, true)
 }
 

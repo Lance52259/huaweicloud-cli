@@ -6,6 +6,7 @@ import (
     "fmt"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io"
     "io/ioutil"
     "log"
     "net/http"
@@ -55,7 +56,7 @@ func (wCtx *WaitContext) setWaitRequest() {
     wCtx.WaitRequest.Method = wCtx.WaitOpera.Method
 }
 
-func (wCtx *WaitContext) doWait() {
+func (wCtx *WaitContext) doWait(write io.Writer) {
 
     wCtx.setWaitRequest()
 
@@ -64,7 +65,7 @@ func (wCtx *WaitContext) doWait() {
         // wait 5s
         time.Sleep(5 * time.Second)
 
-        response, err := restInvoke(&wCtx.WaitRequest)
+        response, err := restInvoke(&wCtx.WaitRequest, write)
         if err != nil {
             util.Errorln(err)
             break

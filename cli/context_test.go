@@ -2,6 +2,7 @@
 package cli
 
 import (
+    "bytes"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -141,31 +142,11 @@ func TestGetApiRegionList(t *testing.T) {
 
 func TestGetApiRegionListFromRemote(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
-
-    operations, _, err := getServiceOperations("HWCloudCliTest")
+    requestUrl := "https://self.wlcb1api.inhuawei.com/APIExplorerServer/v4/regions"
+    operation := []string{"ApiexplorerAuthFalse", "v1"}
+    regionList, err := getApiRegionListFromRemote("HWCloudCliTest", requestUrl, operation, true)
     assert.Nil(t, err)
-    assert.NotNil(t, operations)
-    if err != nil || operations == nil {
-        return
-    }
-    var serviceApi string
-    for apiName, version := range operations.ApiList {
-        if len(version) == 0 {
-            serviceApi = apiName
-        } else {
-            serviceApi = apiName + refSeparator + version[0]
-        }
-        break
-    }
-    apiDef, _, err := GetApiRegionList("HWCloudCliTest", serviceApi, operations.IsMultiple)
-    assert.Nil(t, err)
-    assert.NotNil(t, apiDef)
-    if err != nil || apiDef == nil {
-        return
-    }
-    helpCmd := []string{hCloud, "HWCloudCliTest", serviceApi, paramHelp}
-    processServiceCommand(helpCmd)
+    assert.Contains(t, regionList.RegionList, "br-iaas-odin1")
 }
 
 func TestAddQueryParameters(t *testing.T) {
@@ -380,6 +361,11 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
         "no_password_access": true,
         "security_group_id": "security_group_id"
     }`}
-    buildRequestWhenDryRun(request, preRequest, config.ApiExplorerDomain)
-    assert.True(t, true)
+    write := new(bytes.Buffer)
+    buildRequestWhenDryRun(request, preRequest, config.ApiExplorerDomain, write)
+
+    assert.Contains(t, write.String(), "POST https://self.wlcb1api.inhuawei.com/APIExplorerServer")
+    assert.Contains(t, write.String(), "key1: value1a;value1b")
+    assert.Contains(t, write.String(), "X-Auth-Token: ****")
+    assert.Contains(t, write.String(), "\"security_group_id\": \"security_group_id\"")
 }

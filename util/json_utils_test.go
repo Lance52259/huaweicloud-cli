@@ -40,7 +40,7 @@ func TestGetObject(t *testing.T) {
     result = GetObject(resultMap, "components#schemas#HookCreate", "#")
     assert.NotNil(t, result)
     jsonByte, _ := json.Marshal(result)
-    PrintPrettyJson(string(jsonByte))
+    PrintPrettyJson(string(jsonByte), nil)
 
     result = GetObject(resultMap, "components#schemas#HookCreate", ".")
     assert.Nil(t, result)

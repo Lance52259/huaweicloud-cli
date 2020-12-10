@@ -8,6 +8,7 @@ import (
     "fmt"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io"
     "io/ioutil"
     "os"
     "regexp"
@@ -774,7 +775,7 @@ func SetConfigure(paramMap map[string]string) {
     if err != nil {
         util.Errorln(err)
         if isSetErr {
-            ConfigureOperationHelp(SetOperation)
+            ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
         }
     }
 }
@@ -1120,121 +1121,122 @@ func formatPrint(format, tip, command, prompt string) string {
 
 }
 
-func autoCompleteOnHelp() {
+func autoCompleteOnHelp(write io.Writer) {
     completeOnTip := util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)
     completeOnCommand := "hcloud auto-complete on"
-    fmt.Print(formatPrintWithOutParam(completeOnTip, completeOnCommand))
+    fmt.Fprint(write, formatPrintWithOutParam(completeOnTip, completeOnCommand))
 }
 
-func autoCompleteOffHelp() {
+func autoCompleteOffHelp(write io.Writer) {
     completeOffTip := util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP)
     completeOffCommand := "hcloud auto-complete off"
-    fmt.Print(formatPrintWithOutParam(completeOffTip, completeOffCommand))
+    fmt.Fprint(write, formatPrintWithOutParam(completeOffTip, completeOffCommand))
 }
 
-func configureInitHelp() {
+func configureInitHelp(write io.Writer) {
     configureInitTip := util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)
     configureInitCommand := "hcloud configure init"
-    fmt.Print(formatPrintWithOutParam(configureInitTip, configureInitCommand))
+    fmt.Fprint(write, formatPrintWithOutParam(configureInitTip, configureInitCommand))
 }
 
-func configureSetHelp() {
+func configureSetHelp(write io.Writer) {
     configureSetTip := util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)
     configureSetCommand := "hcloud configure set --profile=profileName --param1=value1 ..."
-    fmt.Print(formatPrint(foramtWithParams, configureSetTip, configureSetCommand, Params))
+    fmt.Fprint(write, formatPrint(foramtWithParams, configureSetTip, configureSetCommand, Params))
     param := configureSetParam
     for index := 0; index < len(param); index++ {
         if util.IsElemInSlice(param[index], IntTypeParam) {
-            fmt.Println(fmt.Sprintf("  --%v <%v>\n    optional    int       %v", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]])))
+            fmt.Fprintf(write, "  --%v <%v>\n    optional    int       %v\n", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]]))
         } else {
-            fmt.Println(fmt.Sprintf("  --%v <%v>\n    optional    string    %v", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]])))
+            fmt.Fprintf(write, "  --%v <%v>\n    optional    string    %v\n", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]]))
         }
     }
 }
 
-func configureListHelp() {
+func configureListHelp(write io.Writer) {
     configureListTip := util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)
     configureListCommand := "hcloud configure list [--output-rows=profiles]"
-    fmt.Print(formatPrint(foramtWithParams, configureListTip, configureListCommand, Params))
+    fmt.Fprint(write, formatPrint(foramtWithParams, configureListTip, configureListCommand, Params))
     param := ConfigureListParam
     for index := 0; index < len(param); index++ {
-        fmt.Println(fmt.Sprintf("  --%v <%v>\n    optional    string    %v", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]])))
+        fmt.Fprintf(write, "  --%v <%v>\n    optional    string    %v\n", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]]))
     }
 }
 
-func configureTestHelp() {
+func configureTestHelp(write io.Writer) {
     configureTestTip := util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIP)
     configureTestCommand := "hcloud configure test"
-    fmt.Print(formatPrintWithOutParam(configureTestTip, configureTestCommand))
+    fmt.Fprint(write, formatPrintWithOutParam(configureTestTip, configureTestCommand))
 }
 
-func configureShowHelp() {
+func configureShowHelp(write io.Writer) {
     configureShowTip := util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)
     configureShowCommand := "hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]"
-    fmt.Print(formatPrint(foramtWithParams, configureShowTip, configureShowCommand, Params))
+    fmt.Fprint(write, formatPrint(foramtWithParams, configureShowTip, configureShowCommand, Params))
     param := configureShowParam
     for index := 0; index < len(param); index++ {
         required := optionalStr
         if param[index] == ProfileField {
             required = requiredStr
         }
-        fmt.Println(fmt.Sprintf("  --%v <%v>\n    %v    string    %v", param[index], ReservedParamLib[param[index]], required, util.GetMessage(ReservedParamOptions[param[index]])))
+        fmt.Fprintf(write, "  --%v <%v>\n    %v    string    %v\n", param[index], ReservedParamLib[param[index]], required, util.GetMessage(ReservedParamOptions[param[index]]))
     }
 }
 
-func configureDeleteHelp() {
+func configureDeleteHelp(write io.Writer) {
     configureDeleteTip := util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)
     configureDeleteCommand := "hcloud configure delete --profile=profileName"
-    fmt.Print(formatPrint(foramtWithParams, configureDeleteTip, configureDeleteCommand, Params))
+    fmt.Fprint(write, formatPrint(foramtWithParams, configureDeleteTip, configureDeleteCommand, Params))
     param := configureDeleteParam
     for index := 0; index < len(param); index++ {
         required := optionalStr
         if ProfileField == param[index] {
             required = requiredStr
         }
-        fmt.Println(fmt.Sprintf("  --%v <%v>\n    %v    string    %v", param[index], ReservedParamLib[param[index]], required, util.GetMessage(ReservedParamOptions[param[index]])))
+        fmt.Fprintf(write, "  --%v <%v>\n    %v    string    %v\n", param[index], ReservedParamLib[param[index]], required, util.GetMessage(ReservedParamOptions[param[index]]))
     }
 }
 
 // configure级命令的帮助信息
-func ConfigureOperationHelp(operation string) {
-    ShowCliInfo()
-    fmt.Println(Description + Colon)
+func ConfigureOperationHelp(operation string, write io.Writer) {
+    ShowCliInfo(write)
+    fmt.Fprintf(write, "%s%s\n", Description, Colon)
     if operationFunc, ok := ConfigureOperationHelpMap[operation]; ok {
-        operationFunc()
+        operationFunc(write)
         return
     }
 }
 
 // 自动补全级命令帮助信息
-func AutoCompleteOperationHelp(operation string) {
-    ShowCliInfo()
-    fmt.Println(Description + Colon)
+func AutoCompleteOperationHelp(operation string, write io.Writer) {
+    ShowCliInfo(write)
+    fmt.Fprintf(write, "%s%s\n", Description, Colon)
     if operationFunc, ok := AutoCompleteOperationHelpMap[operation]; ok {
-        operationFunc()
+        operationFunc(write)
         return
     }
 }
 
 // configure帮助信息
-func ConfigureHelp() {
-    ShowCliInfo()
+func ConfigureHelp(write io.Writer) {
+    ShowCliInfo(write)
     configureTip := util.GetMessage(util.MSG_CONFIG_HELP_TIP)
     configureCommand := "hcloud configure <operation> --param1=value1 ..."
-    fmt.Print(formatPrint(foramtWithOperations, configureTip, configureCommand, AvailableOperation))
+    fmt.Fprint(write, formatPrint(foramtWithOperations, configureTip, configureCommand, AvailableOperation))
     for _, cmd := range ConfigureCmd {
-        util.Noteln(util.SpaceStr + cmd)
+        util.NoteWrite(write, util.SpaceStr+cmd)
     }
+
 }
 
 // 自动补全帮助信息
-func AutoCompleteHelp() {
-    ShowCliInfo()
+func AutoCompleteHelp(write io.Writer) {
+    ShowCliInfo(write)
     completeTip := util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP)
     completeCommand := "hcloud auto-complete <operation>"
-    fmt.Print(formatPrint(foramtWithOperations, completeTip, completeCommand, AvailableOperation))
+    fmt.Fprint(write, formatPrint(foramtWithOperations, completeTip, completeCommand, AvailableOperation))
     for i := 0; i < len(CompleteCmd); i++ {
-        util.Noteln(util.SpaceStr + CompleteCmd[i])
+        util.NoteWrite(write, util.SpaceStr+CompleteCmd[i])
     }
 }
 
@@ -1326,7 +1328,7 @@ func getConfigFilePath() string {
 }
 
 // 查看日志相关参数配置
-func ShowLogConfig() {
+func ShowLogConfig(write io.Writer) {
     cliLogger, err := GetLogConfig()
     if err != nil {
         util.CliError.Errorln(err)
@@ -1337,7 +1339,7 @@ func ShowLogConfig() {
         util.CliError.Errorln(util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR))
         return
     }
-    util.PrintPrettyJson(string(jsonStr))
+    util.PrintPrettyJson(string(jsonStr), write)
 }
 
 func checkLevel(key, param string) (int, error) {
@@ -1452,42 +1454,42 @@ func readLogConfigFile(filePath string, cliLogger *util.CliLogger) error {
 }
 
 // 日志帮助信息
-func LogOperationHelp() {
-    ShowCliInfo()
+func LogOperationHelp(write io.Writer) {
+    ShowCliInfo(write)
     completeTip := util.GetMessage(util.MSG_LOG_HELP_TIP)
     completeCommand := "hcloud log <operation>"
-    fmt.Print(formatPrint(foramtWithOperations, completeTip, completeCommand, AvailableOperation))
+    fmt.Fprint(write, formatPrint(foramtWithOperations, completeTip, completeCommand, AvailableOperation))
     for i := 0; i < len(LogCmd); i++ {
-        util.Noteln(util.SpaceStr + LogCmd[i])
+        util.NoteWrite(write, util.SpaceStr+LogCmd[i])
     }
 }
 
 // 日志命令级帮助信息
-func LogDetailOperationHelp(operation string) {
-    ShowCliInfo()
-    fmt.Println(Description + Colon)
+func LogDetailOperationHelp(operation string, write io.Writer) {
+    ShowCliInfo(write)
+    fmt.Fprintf(write, "%s%s\n", Description, Colon)
     if operationFunc, ok := LogOperationHelpMap[operation]; ok {
-        operationFunc()
+        operationFunc(write)
         return
     }
 }
 
-func logSetHelp() {
+func logSetHelp(write io.Writer) {
     logSetTip := util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)
     logSetCommand := "hcloud log set --level=info --param1=value1 ..."
-    fmt.Print(formatPrint(foramtWithParams, logSetTip, logSetCommand, Params))
+    fmt.Fprint(write, formatPrint(foramtWithParams, logSetTip, logSetCommand, Params))
     param := LogSetParam
     for index := 0; index < len(param); index++ {
         if util.IsElemInSlice(param[index], IntTypeParam) {
-            fmt.Println(fmt.Sprintf("  --%v\n    optional    int       %v", param[index], util.GetMessage(ReservedParamOptions[param[index]])))
+            fmt.Fprintf(write, "  --%v\n    optional    int       %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))
         } else {
-            fmt.Println(fmt.Sprintf("  --%v\n    optional    string    %v", param[index], util.GetMessage(ReservedParamOptions[param[index]])))
+            fmt.Fprintf(write, "  --%v\n    optional    string    %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))
         }
     }
 }
 
-func logShowHelp() {
+func logShowHelp(write io.Writer) {
     logShowTip := util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)
     logShowCommand := "hcloud log show"
-    fmt.Print(formatPrintWithOutParam(logShowTip, logShowCommand))
+    fmt.Fprint(write, formatPrintWithOutParam(logShowTip, logShowCommand))
 }

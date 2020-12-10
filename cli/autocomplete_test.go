@@ -12,7 +12,6 @@ import (
     "runtime"
     "strconv"
     "testing"
-    "time"
 )
 
 func TestParseCompletion(t *testing.T) {
@@ -46,8 +45,6 @@ func TestAutoCompletion(t *testing.T) {
     complete = ParseCompletion("hcloud HWCloudCliTest Add ", "26")
     AutoCompletion(complete)
     assert.True(t, true)
-    TimeoutMap[config.ReadTimeout] = config.DefaultReadTimeout * time.Second
-    TimeoutMap[config.ConnectTimeout] = config.DefaultConnectTimeout * time.Second
 }
 
 func TestParseLineForAutoCompletion(t *testing.T) {
