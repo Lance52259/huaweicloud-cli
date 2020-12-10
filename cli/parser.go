@@ -2,6 +2,7 @@
 package cli
 
 import (
+    "errors"
     "fmt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -1322,7 +1323,7 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
                 return nil
             }
         }
-        return util.NewError(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_PATTERN_ERROR, paramStruct.ParamName, paramStruct.Pattern))
+        return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_PATTERN_ERROR, paramStruct.ParamName, paramStruct.Pattern))
     }
 
     if paramStruct.MinLength == 0 && paramStruct.MaxLength == 0 {

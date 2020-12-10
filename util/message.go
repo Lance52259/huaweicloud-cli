@@ -2,6 +2,7 @@
 package util
 
 import (
+    "errors"
     "fmt"
     "github.com/gookit/color"
     "io"
@@ -950,23 +951,7 @@ func (errTag ErrTag) Errorln(a interface{}) {
 
 // 错误日志加标签分类
 func (errTag ErrTag) FomatError(a interface{}) error {
-    return fmt.Errorf(fmt.Sprint(errTag, a))
-}
-
-type CustomError struct {
-    ErrMsg string
-}
-
-func (err *CustomError) Error() string {
-    return err.ErrMsg
-}
-
-func NewError(msg string) *CustomError {
-    return &CustomError{ErrMsg: msg}
-}
-
-func (errTag ErrTag) FomatErrorMsg(a string) error {
-    return NewError(string(errTag) + a)
+    return errors.New(fmt.Sprint(errTag, a))
 }
 
 // 以流的形式打印日志

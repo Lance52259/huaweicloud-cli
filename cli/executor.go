@@ -1258,7 +1258,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
         }
     }
     if err := checkAndSetParamValue(upItem.(map[string]interface{}), index, getKeyFromKeys(keys), paramValue, innerParam); err != nil {
-        return util.UseError.FomatErrorMsg(err.Error())
+        return util.UseError.FomatError(err)
     }
     return nil
 }
