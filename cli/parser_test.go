@@ -710,6 +710,11 @@ func TestIsStringValueValid(t *testing.T) {
     assert.NotNil(t, valid)
     valid = IsStringValueValid(&tmpParam, "1.1.1")
     assert.Nil(t, valid)
+    tmpParam.Pattern = "[0-9a-fA-F]{32}"
+    valid = IsStringValueValid(&tmpParam, "e2da96a5d2c845e284f0ad47f8ca8cb1f")
+    assert.NotNil(t, valid)
+    valid = IsStringValueValid(&tmpParam, "e2da96a5d2c845e284f0ad47f8ca8cb1")
+    assert.Nil(t, valid)
 }
 
 func TestIsIntegerValueValid(t *testing.T) {
