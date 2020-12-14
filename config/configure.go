@@ -38,13 +38,13 @@ var timeout = map[string]int{
 
 // 创建Configuration对象
 func CreateConfiguration() (Configuration, error) {
-    key, err := util.GenerateCryptKey()
+    key, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
         util.CLIDebug("Failed to generate key.")
         return Configuration{}, err
     }
 
-    nonceStr, err := util.GenerateCryptKey()
+    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
         util.CLIDebug("Failed to generate nonce.")
         return Configuration{}, err
@@ -171,7 +171,7 @@ func writeConfigureFileToLocal(filename string, data []byte, perm os.FileMode) e
 
 // 切换nonce
 func changeNonce(configuration *Configuration) error {
-    nonceStr, err := util.GenerateCryptKey()
+    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
         util.CLIDebug("Failed to generate nonce.")
         return fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
@@ -359,8 +359,8 @@ func NormalInit(paramMap map[string]string) {
         return
     }
 
-    starStr := strings.Repeat(asterisk, 56)
-    ms := strings.Repeat(asterisk, 5) + strings.Repeat(OneSpaceStr, 46) + strings.Repeat(asterisk, 5)
+    starStr := strings.Repeat(util.Asterisk, 56)
+    ms := strings.Repeat(util.Asterisk, 5) + strings.Repeat(util.OneSpaceStr, 46) + strings.Repeat(util.Asterisk, 5)
     tip := util.GetMessage(util.MSG_CONFIG_INIT_SUCCESS)
     util.Infoln(fmt.Sprintf("\n%s\n%s\n%s\n%s\n%s\n", starStr, ms, tip, ms, starStr))
 }
@@ -720,12 +720,12 @@ func ModifyConfiguration(paramMap map[string]string) error {
         if paramMap[ProfileField] == util.NullString {
             paramMap[ProfileField] = DefaultProfile
         }
-        key, err := util.GenerateCryptKey()
+        key, err := util.GenerateRandomData(util.WorkCrypterLen)
         if err != nil {
             util.CLIDebug("Failed to generate key.")
             return util.CliError.FomatError(err)
         }
-        nonceStr, err := util.GenerateCryptKey()
+        nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
         if err != nil {
             util.CLIDebug("Failed to generate nonce.")
             return util.CliError.FomatError(err)
@@ -1310,7 +1310,7 @@ func readConfigureFile(filePath string, configuration *Configuration) error {
         if os.IsPermission(err) {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_PERMISSION_ERROR, getConfigFilePath()))
         }
-        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_CONFIG_CONFIGURATION_ERROR, err.Error(), getConfigFilePath()))
     }
     if err = json.Unmarshal(configBytes, configuration); err != nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_ERROR, getConfigFilePath()))

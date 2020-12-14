@@ -80,26 +80,6 @@ func AesDecrypt(cryptData []byte, mode AesMode, CryptKey, nonceStr string) ([]by
     }
 }
 
-// 生成随机密钥
-func GenerateCryptKey() (string, error) {
-
-    // 规则 7.4使用crypto/rand包生成安全随机数
-    // crypto/rand包提供了密码学安全伪随机数生成器。crypto/rand包中提供了Reader变量，
-    // 在Unix-like系统中，Reader读取/dev/urandom生成随机数；
-    // 在Linux系统中，Reader使用getrandom生成随机数；
-    // 在Windows系统中，Reader使用CryptGenRandom API生成随机数。
-    var letters = []rune("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
-    b := make([]rune, WorkCrypterLen)
-    for i := range b {
-        index, err := rand.Int(rand.Reader, big.NewInt(62))
-        if err != nil {
-            return string(b), fmt.Errorf(GetMessage(MSG_GENERATE_RANDOM_INDEX_ERROR))
-        }
-        b[i] = letters[index.Int64()]
-    }
-    return string(b), nil
-}
-
 // 获取用于加密的根密钥
 func CreateCryptKey(roots [4]string, nonce string) string {
     cryptKey := xorEncodeStr(roots[0], roots[1])

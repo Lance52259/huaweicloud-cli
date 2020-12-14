@@ -79,12 +79,12 @@ func sendReportRequest(request *http.Request) (*http.Response, error) {
 // 构建上报用户信息
 func ConstructReportInfo(operation, regionValue string, commandStr []string) ReportInfo {
     reportInfo := CreateReportInfo()
-    if len(commandStr) > 1 && !strings.HasPrefix(commandStr[1], config.ParamOnePrefix) {
+    if len(commandStr) > 1 && !strings.HasPrefix(commandStr[1], util.ParamOnePrefix) {
         reportInfo.ProductShort = commandStr[1]
     }
 
     if operation != util.NullString {
-        split := strings.Split(operation, refSeparator)
+        split := strings.Split(operation, util.RefSeparator)
         if len(split) == 2 {
             reportInfo.ApiName = split[0]
             reportInfo.InfoVersion = split[1]

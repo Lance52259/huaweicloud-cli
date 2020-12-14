@@ -182,6 +182,13 @@ var (
         autoCompleteOperate,
         logOperate,
     }
+
+    responseBodyErrorPrefix = map[meta.CacheType]string{
+        meta.ServiceCacheType:   util.MSG_SERVICE_GET_FAILED_ERROR,
+        meta.OperationCacheType: util.MSG_APIS_GET_FAILED_ERROR,
+        meta.ParamCacheType:     util.MSG_API_DETAILS_GET_FAILED_ERROR,
+        meta.RegionCacheType:    util.MSG_GET_API_REGION_LIST_ERROR,
+    }
 )
 
 const (
@@ -210,8 +217,8 @@ const (
     tagOneOf                = "oneOf"
     tagAllOf                = "allOf"
     tagName                 = "name"
+    tagMethod               = "method"
     refPrefix               = "#/"
-    refSeparator            = "/"
     quoteSeparator          = "\""
     oneQuoteSeparator       = "'"
     underLine               = "_"

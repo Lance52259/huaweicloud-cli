@@ -603,7 +603,7 @@ func TestParseApiArr(t *testing.T) {
     assert.Nil(t, err)
 
     var dataMap = make(map[string]interface{})
-    bodyByte, err := parseResponseBody(response)
+    bodyByte, err := parseResponseBody(response, meta.OperationCacheType)
     assert.Nil(t, err)
 
     err = util.ConvertStrToMap(string(bodyByte), &dataMap)

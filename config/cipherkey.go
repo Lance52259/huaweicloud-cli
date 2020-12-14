@@ -8,6 +8,7 @@ import (
     "hwcloudcli/util"
     "io/ioutil"
     "os"
+    "path/filepath"
     "strings"
     "time"
 )
@@ -89,7 +90,7 @@ func getCipherKey() (CipherKey, error) {
         if os.IsPermission(err) {
             return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, util.GetMetadataFilePath()))
         }
-        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR))
+        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
 
     err = json.Unmarshal(cipherBytes, &cipherKey)
@@ -112,7 +113,7 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
     rootPaths := strings.Split(cipherKey.CryptComponent, Semicolon)
     for index := 0; index < len(rootPaths); index++ {
         path := rootPaths[index]
-        rootFile := meta.GetRootPath() + cipherRoot + separator + path
+        rootFile := filepath.Join(meta.GetRootPath(), cipherRoot, path)
         rootKey, err := ioutil.ReadFile(rootFile)
         if err != nil {
             if os.IsPermission(err) {
@@ -161,7 +162,7 @@ func createRootCipher() (string, [4]string, error) {
         if err != nil {
             return util.NullString, roots, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
         }
-        rootCipherPath += path + separator
+        rootCipherPath += path + util.RefSeparator
         file, err := util.GenerateRandomData(cipherPathLen)
         if err != nil {
             return util.NullString, roots, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
@@ -182,11 +183,11 @@ func createRootCipher() (string, [4]string, error) {
 }
 
 func createRootFile(parentPath string, dir string, filename string, data string) error {
-    path := parentPath + separator + dir
+    path := filepath.Join(parentPath, dir)
     if err := util.MakeDirIfNotExist(path); err != nil {
         return err
     }
-    fileName := path + separator + filename
+    fileName := filepath.Join(path, filename)
     return writeConfigureFileToLocal(fileName, []byte(data), 0400)
 }
 

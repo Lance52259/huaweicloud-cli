@@ -7,14 +7,10 @@ import (
 )
 
 const (
-    ParamOnePrefix                = "-"
     configFile                    = "config.json"
     DefaultProfile                = "default"
-    OneSpaceStr                   = " "
-    separator                     = "/"
     Semicolon                     = ";"
     Colon                         = ":"
-    asterisk                      = "*"
     requiredStr                   = "required"
     optionalStr                   = "optional"
     FalseStr                      = "false"
@@ -131,7 +127,7 @@ var (
     DevStarDomain            = "https://self.wlcb1api.inhuawei.com"
     DevStarUrl               = DevStarDomain + "/DevStarServer"
     TemplateUrl              = DevStarDomain + "/template"
-    SupportUrl               = "https://support.huaweicloud.com/devg-hcli/hcli_01.html"
+    SupportUrl               = "https://support.huaweicloud.com/devg-hcli/hcli_09.html"
     CurrentProfile           = Profile{}
     IsGlobalService          = false
     IsMutual                 = false // 是否是无交互模式

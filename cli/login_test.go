@@ -113,9 +113,9 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
     anonymousProfile := config.Profile{
         AuthMode: meta.XAuthToken,
     }
-    key, err := util.GenerateCryptKey()
+    key, err := util.GenerateRandomData(util.WorkCrypterLen)
     assert.Nil(t, err)
-    nonceStr, err := util.GenerateCryptKey()
+    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
     assert.Nil(t, err)
     anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
     anonymousProfile.SetEncryptToken("abcd")
@@ -148,9 +148,9 @@ func TestGetExchangeUserAuthParam(t *testing.T) {
         ProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
         Region:    "cn-north-7",
     }
-    key, err := util.GenerateCryptKey()
+    key, err := util.GenerateRandomData(util.WorkCrypterLen)
     assert.Nil(t, err)
-    nonceStr, err := util.GenerateCryptKey()
+    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
     assert.Nil(t, err)
     anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
     anonymousProfile.SetEncryptToken("abcd")
@@ -168,9 +168,9 @@ func TestExchangeCurrentToken(t *testing.T) {
     anonymousProfile := config.Profile{
         AuthMode: meta.XAuthToken,
     }
-    key, err := util.GenerateCryptKey()
+    key, err := util.GenerateRandomData(util.WorkCrypterLen)
     assert.Nil(t, err)
-    nonceStr, err := util.GenerateCryptKey()
+    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
     assert.Nil(t, err)
     anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
     anonymousProfile.SetEncryptToken("abcd")

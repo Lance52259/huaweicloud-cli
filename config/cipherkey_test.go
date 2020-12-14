@@ -6,6 +6,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "os"
+    "path/filepath"
     "strings"
     "testing"
 )
@@ -101,16 +102,7 @@ func TestCreateRootCipher(t *testing.T) {
     pathList := strings.Split(paths, Semicolon)
     var fullPath string
     for _, path := range pathList {
-        if util.IsWindows() {
-            fullPath = meta.GetRootPath() + cipherRoot
-            fileList := strings.Split(path, separator)
-            for _, file := range fileList {
-                fullPath = fullPath + "\\" + file
-            }
-        } else {
-            fullPath = meta.GetRootPath() + cipherRoot + separator + path
-        }
-
+        fullPath = filepath.Join(meta.GetRootPath(), cipherRoot, path)
         _, err = os.Stat(fullPath)
         if err == nil {
             assert.False(t, os.IsNotExist(err))
@@ -135,13 +127,7 @@ func TestCreateRootFile(t *testing.T) {
         err = createRootFile(parentPath, "test", "newFile", util.NullString)
 
         assert.Nil(t, err)
-        var fullPath string
-        if util.IsWindows() {
-            fullPath = parentPath + "\\test\\newFile"
-        } else {
-            fullPath = parentPath + "/test/newFile"
-        }
-
+        fullPath := filepath.Join(parentPath, "test", "newFile")
         _, err = os.Stat(fullPath)
         if err == nil {
             assert.False(t, os.IsNotExist(err))

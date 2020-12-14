@@ -78,7 +78,7 @@ func SystemHelp(flag bool, write io.Writer) {
 }
 
 func getUsage(param *meta.InnerParam) string {
-    param.Usage = strings.Trim(param.Usage, config.OneSpaceStr)
+    param.Usage = strings.Trim(param.Usage, util.OneSpaceStr)
     param.Usage = strings.Trim(param.Usage, util.NewlineSeparator)
     tmpArr := strings.Split(param.Usage, util.NewlineSeparator)
     // 枚举值不为空的，则把所有的描述信息都打印出来；枚举值为空的，默认只打印第一句描述信息，防止描述信息太长，凌乱
@@ -139,32 +139,16 @@ func isHiddenParam(name string) bool {
 }
 
 // 当operation无效时给出关联性的提示
-func AssociationService(write io.Writer, service, input string) {
-    operations, _, err := getServiceOperations(service)
-    if err != nil {
-        util.Errorln(err)
-        util.CliLogError(err)
+func AssociationService(write io.Writer, operations *meta.OperationList, service, input string) {
+    if operations == nil || len(operations.ApiList) == 0 {
         return
     }
-
-    isValidInput := false
-
-    split := strings.Split(input, refSeparator)
-    if len(split) > 2 {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, input))
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, service)))
-        return
-    }
+    split := strings.Split(input, util.RefSeparator)
 
     var serviceParamSlice []string
     for apiName, apiVersions := range operations.ApiList {
         lowerOperation := strings.ToLower(apiName)
         if strings.Contains(lowerOperation, strings.ToLower(split[0])) {
-            if !isValidInput {
-                util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, input))
-                fmt.Printf("\n%s\n\n", util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP))
-                isValidInput = true
-            }
             if len(apiVersions) <= 1 || !operations.IsMultiple {
                 serviceParamSlice = append(serviceParamSlice, apiName)
                 continue
@@ -175,21 +159,19 @@ func AssociationService(write io.Writer, service, input string) {
             }
         }
     }
-
-    sort.Strings(serviceParamSlice)
-    err = sliceColumnPrint(serviceParamSlice)
+    if len(serviceParamSlice) > 0 {
+        fmt.Printf("%s\n\n", util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP))
+        sort.Strings(serviceParamSlice)
+        err := sliceColumnPrint(serviceParamSlice)
     if err != nil {
         for _, serviceParam := range serviceParamSlice {
             util.NoteWrite(write, util.SpaceStr+serviceParam)
         }
     }
-
-    if isValidInput {
         util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, service)))
-    } else {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, input))
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, service)))
+        return
     }
+    util.Warnln(util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, service))
 }
 
 type ParamSlice []meta.InnerParam
@@ -328,8 +310,8 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
 
     if FileErr == nil && fileCache.IsExpired() {
         fileCache.Write()
-        isLocalCache = true
         if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
+            isLocalCache = true
             return item, isLocalCache, nil
         }
     }
@@ -358,13 +340,13 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
     var services []string
     var globalServices []string
     var dataMap map[string]interface{}
-    bodyByte, err := parseResponseBody(response)
+    bodyByte, err := parseResponseBody(response, meta.ServiceCacheType)
     if err != nil {
         if requestUrl == config.ServicesUrl {
             requestUrl = config.ServicesUrlBackup
             return getServicesFromRemote(requestUrl)
         }
-        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
+        return nil, nil, err
     }
 
     if err = util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
@@ -372,7 +354,7 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
     }
     servicesMap, ok := dataMap[groupsStr]
     if !ok {
-        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, util.NullString))
+        return nil, nil, util.OpenApiError.FomatError(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR))
     }
 
     if dataArr, ok := servicesMap.([]interface{}); ok {
@@ -411,9 +393,9 @@ func getAllService() ([]string, []string, bool, error) {
 
     if fileErr == nil && fileCache.IsExpired() {
         fileCache.Write()
-        isLocalCache = true
         item, ok := fileCache.Data.(*meta.ServiceList)
         if ok && item.GlobalServer != nil {
+            isLocalCache = true
             return item.Items, item.GlobalServer, isLocalCache, nil
         }
     }
@@ -448,7 +430,7 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
     util.CLIDebug(fmt.Sprintf("ApiUrl=%v", url))
     request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FomatError(err)
+        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(xLanguage, setFormatLang(util.Language))
     response, err := sendRequest(request, false)
@@ -460,25 +442,27 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
         return nil, err
     }
 
-    bodyByte, err := parseResponseBody(response)
+    bodyByte, err := parseResponseBody(response, meta.ParamCacheType)
     if err != nil {
         if requestUrl == config.ApiUrl {
             requestUrl = config.ApiUrlBackup
             return getApiDetailFromRemote(service, requestUrl, operation, region, isMultiple)
         }
-        return nil, util.CliError.FomatError(err)
+        return nil, err
     }
 
     var dataMap = make(map[string]interface{})
     err = util.ConvertStrToMap(string(bodyByte), &dataMap)
     if err != nil {
-        return nil, util.CliError.FomatError(err)
+        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
     }
 
     return getApiDefinition(dataMap)
 }
 
 func getOperationsFromRemote(service, requestUrl string) (operationList *meta.OperationList, err error) {
+    util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", requestUrl))
+
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
     // one page 100 api info, one request one page
@@ -487,7 +471,6 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
     operationList.ApiList = apis
     for {
         url := fmt.Sprintf("%v?productshort=%v&is_cli_used=true&offset=%v&limit=100", requestUrl, getServiceName(service), offset)
-        util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", url))
         request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
         if err != nil {
             return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
@@ -520,15 +503,9 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
 }
 
 func getProductTemplate(service string, operation string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
-    split := strings.Split(operation, refSeparator)
-    apiVersion := util.NullString
-    if len(split) == 2 {
-        // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
-        // 将版本信息赋值给版本的全局变量
-        apiVersion = strings.ReplaceAll(split[1], config.Colon, atSign)
-    }
-    suffix := getTemplateSuffix(region, apiVersion)
-    fileName := meta.GetFullFileName(service, split[0]+suffix+meta.YamlSuffix)
+    split := strings.Split(operation, util.RefSeparator)
+    suffix := getTemplateNamePrefix(region, split)
+    fileName := meta.GetFullFileName(service, suffix+meta.YamlSuffix)
     fileCache := meta.NewFileCache(meta.ParamCacheType, fileName, &meta.ApiDefinition{}, false)
     fileErr := fileCache.Load()
     if fileErr == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != util.NullString) {

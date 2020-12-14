@@ -549,9 +549,9 @@ func TestConfiguration_GetProfileIndex(t *testing.T) {
 
 func TestGetInitParam(t *testing.T) {
     profile := CreateProfile("default")
-    key, err := util.GenerateCryptKey()
+    key, err := util.GenerateRandomData(util.WorkCrypterLen)
     assert.Nil(t, err)
-    nonceStr, err := util.GenerateCryptKey()
+    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
     assert.Nil(t, err)
     configuration := Configuration{Crypter: key, Nonce: nonceStr}
     profile.SetConfiguration(&configuration)

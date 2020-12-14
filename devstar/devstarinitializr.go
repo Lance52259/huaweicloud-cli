@@ -87,7 +87,7 @@ func showDetail(list *Templates) {
     template := list.Templates[0]
     fmt.Println("Get the following template:")
     for i, s := range list.Templates {
-        fmt.Print(" ")
+        fmt.Print(util.OneSpaceStr)
         fmt.Println(i, " Name: "+s.Title, " Description: "+s.Description)
     }
     fmt.Println()
@@ -111,7 +111,7 @@ func generate(keywords string) {
     }
     fmt.Println("Get the following template:")
     for i, s := range list.Templates {
-        fmt.Print(" ")
+        fmt.Print(util.OneSpaceStr)
         fmt.Println(i, " Name: "+s.Title)
     }
     fmt.Println()
@@ -140,11 +140,11 @@ func generate(keywords string) {
         fmt.Println()
     }
     for i, s := range t.Properties {
-        fmt.Print(i+1, " "+s.Label+"["+s.DefaultValue+"]")
+        fmt.Print(i+1, util.OneSpaceStr+s.Label+"["+s.DefaultValue+"]")
         if len(s.Options) != 0 {
             fmt.Print("(Only accept: ")
             for _, o := range s.Options {
-                fmt.Print(o.Value + " ")
+                fmt.Print(o.Value + util.OneSpaceStr)
             }
             fmt.Print(")")
         }
@@ -201,6 +201,6 @@ func showDetial(id string) {
     fmt.Println()
     for i, s := range t.Properties {
         fmt.Print(i + 1)
-        fmt.Println(" " + s.Label + "[" + s.DefaultValue + "]")
+        fmt.Println(util.OneSpaceStr + s.Label + "[" + s.DefaultValue + "]")
     }
 }

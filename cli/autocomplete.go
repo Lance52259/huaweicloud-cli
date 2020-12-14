@@ -42,7 +42,7 @@ func AutoCompletion(complete *Complete) {
     // hcloud service  && hcloud --help
     if len(args) <= 1 {
         var services []string
-        if strings.HasPrefix(currentArgs, config.ParamOnePrefix) {
+        if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
             // --help时补全参数
             services = paramCommand
         } else {
@@ -115,7 +115,7 @@ func getSystemParam(args []string, currentArgs string, serviceName string) []str
             systemParamSlice = systemOperation
         }
     }
-    if strings.HasPrefix(currentArgs, config.ParamOnePrefix) || (len(args) == 3 && currentArgs == util.NullString) {
+    if strings.HasPrefix(currentArgs, util.ParamOnePrefix) || (len(args) == 3 && currentArgs == util.NullString) {
         if serviceName == configureOperate {
             systemParamSlice = getConfigureParam(args)
         } else if serviceName == logOperate {
@@ -145,7 +145,7 @@ func getServiceParameter(args []string, currentArgs string, serviceName string, 
             }
         }
     }
-    if strings.HasPrefix(currentArgs, config.ParamOnePrefix) || (len(args) == 3 && currentArgs == util.NullString) {
+    if strings.HasPrefix(currentArgs, util.ParamOnePrefix) || (len(args) == 3 && currentArgs == util.NullString) {
         serviceParam, err := getServiceParam(args, Parameter)
         if err != nil {
             return nil
@@ -161,7 +161,7 @@ func getServiceParameter(args []string, currentArgs string, serviceName string, 
 // 拼接api接口名和版本号
 func spliceApiNameAndVersion(apiName string, version string) string {
     if version != util.NullString {
-        return apiName + refSeparator + version
+        return apiName + util.RefSeparator + version
     }
     return apiName
 }
@@ -211,12 +211,12 @@ func getServiceParam(args []string, Parameter []string) ([]string, error) {
 
     region, _ := getRegionForYaml(Parameter, serviceName, operation, true)
 
-    flag, isMultiple, standardOperation := isOperationValid(serviceName, operation)
-    if !flag {
+    standardOperation, operationList, opeErr := isOperationValid(serviceName, operation)
+    if opeErr != nil {
         return nil, nil
     }
 
-    command.definition, err = getProductTemplate(serviceName, standardOperation, region, isMultiple)
+    command.definition, err = getProductTemplate(serviceName, standardOperation, region, operationList.IsMultiple)
     if err != nil {
         return nil, err
     }
@@ -269,14 +269,14 @@ func ParseCompletion(line, point string) *Complete {
     var paramArgs []string
 
     for i := len(args) - 1; i >= 0; i-- {
-        if strings.HasPrefix(args[i], config.ParamOnePrefix) {
+        if strings.HasPrefix(args[i], util.ParamOnePrefix) {
             paramArgs = append(paramArgs, args[i])
             args = append(args[:i], args[i+1:]...)
         }
     }
 
     current := util.NullString
-    if strings.HasSuffix(line, config.OneSpaceStr) {
+    if strings.HasSuffix(line, util.OneSpaceStr) {
         if allArgsLen == 1 {
             args = []string{}
         } else {

@@ -197,7 +197,7 @@ func TestGetSystemParam(t *testing.T) {
         config.SetOperation,
     }
     serviceName = args2[0]
-    currentArgs = config.ParamOnePrefix
+    currentArgs = util.ParamOnePrefix
     param2 := getSystemParam(args2, currentArgs, serviceName)
     assert.Equal(t, expectResult, param2)
 

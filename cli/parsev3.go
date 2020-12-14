@@ -21,7 +21,7 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
     }
     paramArr, err := getParamObjectV3(resultMap, &apiDefinition)
     if err != nil {
-        return nil, util.CliError.FomatError(err)
+        return nil, err
     }
 
     ResultMap = resultMap
@@ -34,14 +34,14 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
 
     err = setApiDefinition(paramArr, &apiDefinition)
     if err != nil {
-        return nil, util.CliError.FomatError(err)
+        return nil, err
     }
 
     return &apiDefinition, nil
 }
 
 func getRequestParamV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinition, pathKey string) {
-    if basePath, ok := resultMap[tagBasePath].(string); ok && basePath != refSeparator {
+    if basePath, ok := resultMap[tagBasePath].(string); ok && basePath != util.RefSeparator {
         // 若base_path有值且不为“/”，则路径先拼接base_path的值
         apiDef.Request.Path = basePath
     }
@@ -63,8 +63,7 @@ func getRequestParamV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinit
 func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
     pathsMap, ok := resultMap[tagPaths].(map[string]interface{})
     if !ok {
-        util.CLIDebug("Parsing failed because the tag of path does not exist.")
-        return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR))
+        return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR, tagPaths))
     }
 
     pathKey, err := getKeyFromMap(pathsMap)
@@ -76,7 +75,7 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
     pathMap, ok := pathsMap[pathKey].(map[string]interface{})
     if !ok {
         util.CLIDebug(fmt.Sprintf("Failed to parse path %s.", pathKey))
-        return nil, fmt.Errorf(util.GetMessage(util.MSG_META_CONSTRUCT_ERROR))
+        return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagPaths))
     }
     // 获取公共参数
     commonParamArr, ok := pathMap[tagParameters].([]interface{})

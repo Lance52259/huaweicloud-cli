@@ -55,7 +55,7 @@ func (p *Profile) SetEncryptToken(token string) error {
         cryptData, err := util.AesEncrypt([]byte(token), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
             util.CLIDebug("Failed to set encrypt token.")
-            return fmt.Errorf(util.GetMessage(util.MSG_ENCRYPTION_ERROR))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, XAuthToken+util.RefSeparator+XAuthTokenWithCli))
         }
         p.XAuthToken = util.Base64Encode(cryptData)
     }
@@ -155,7 +155,7 @@ func (p *Profile) SetDomainId(domainId string) error {
     if domainId != util.NullString {
 
         if regExp, err := regexp.MatchString(domainIdRegexp, domainId); err != nil || !regExp {
-            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId, domainId, SupportUrl))
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId+util.RefSeparator+DomainIdWithCli, domainId, SupportUrl))
         }
         p.DomainId = domainId
     }
@@ -168,7 +168,7 @@ func (p *Profile) setEncryptSecurityToken(stsToken string) error {
         cryptData, err := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
             util.CLIDebug("Failed to set encrypt security token.")
-            return fmt.Errorf(util.GetMessage(util.MSG_ENCRYPTION_ERROR))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, SecurityToken+util.RefSeparator+SecurityTokenWithCli))
         }
         p.SecurityToken = util.Base64Encode(cryptData)
     }
@@ -213,7 +213,7 @@ func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
         cryptAk, err := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
             util.CLIDebug("Failed to set encrypt AK.")
-            return fmt.Errorf(util.GetMessage(util.MSG_ENCRYPTION_ERROR))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, AccessKey+util.RefSeparator+AccessKeyWithCli))
         }
         p.AccessKeyId = util.Base64Encode(cryptAk)
     }
@@ -221,7 +221,7 @@ func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
         cryptSk, err := util.AesEncrypt([]byte(SecretAccessKey), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
             util.CLIDebug("Failed to set encrypt SK.")
-            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, SecretKey+util.RefSeparator+SecretKeyWithCli))
         }
         p.SecretAccessKey = util.Base64Encode(cryptSk)
     }
@@ -286,4 +286,31 @@ func (p Profile) IsValid() error {
     }
 
     return nil
+}
+
+func (p Profile) GetProfileEncryptAKSK() (accessKeyId, secretAccessKey string, err error) {
+    accessKeyId, err = p.GetEncryptAccessKeyId()
+    if err != nil {
+        err = util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKey, err.Error()))
+        return
+    }
+    secretAccessKey, err = p.GetEncryptSecretAccessKey()
+    if err != nil {
+        err = util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKey, err.Error()))
+        return
+    }
+    return
+}
+
+func (p Profile) GetProfileEncryptAKSKSecToken() (accessKeyId, secretAccessKey, securityToken string, err error) {
+    accessKeyId, secretAccessKey, err = p.GetProfileEncryptAKSK()
+    if err != nil {
+        return
+    }
+    securityToken, err = p.GetEncryptSecurityToken()
+    if err != nil {
+        err = util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityToken, err.Error()))
+        return
+    }
+    return
 }

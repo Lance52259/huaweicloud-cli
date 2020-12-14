@@ -78,7 +78,7 @@ func getStandardTableFrameLines(cols *list.List) (frameLines [2]strings.Builder,
         writeRune(&frameLines[1], '|')
         for e := cols.Front(); e != nil; {
             if k == maxCount-1 {
-                writeString(&frameLines[0], strings.Repeat("-", e.Value.(*Column).Width))
+                writeString(&frameLines[0], strings.Repeat(ParamOnePrefix, e.Value.(*Column).Width))
             }
             value := alignCellOfTable(e.Value.(*Column).Label, AlignCentre, e.Value.(*Column).Width)
             valueSlice := strings.Split(value, NewlineSeparator)
@@ -86,7 +86,7 @@ func getStandardTableFrameLines(cols *list.List) (frameLines [2]strings.Builder,
                 writeString(&frameLines[1], alignCellOfTable(valueSlice[k], AlignCentre, e.Value.(*Column).Width))
                 writeRune(&frameLines[1], '|')
             } else {
-                value := strings.Repeat(" ", e.Value.(*Column).Width)
+                value := strings.Repeat(OneSpaceStr, e.Value.(*Column).Width)
                 writeString(&frameLines[1], value)
                 writeRune(&frameLines[1], '|')
             }
@@ -120,11 +120,9 @@ func alignCellOfTable(val string, mode AlignMode, width int) (result string) {
         if width > valueLen {
             padding := getPadding(mode, width, valueLen)
             result = duplicate(' ', padding) + val + duplicate(' ', width-valueLen-padding)
-        }
-        if width == valueLen {
+        } else if width == valueLen {
             result = val
-        }
-        if width < valueLen {
+        } else {
             valueSlice := splitValue(val, width)
             result = strings.Join(valueSlice, NewlineSeparator)
         }
@@ -205,7 +203,7 @@ func printTableBody(cols *list.List, row []string, frameLines [2]strings.Builder
                 writeString(&frameLines[1], alignCellOfTable(valueSlice[k], e.Value.(*Column).Align, e.Value.(*Column).Width))
             } else {
                 // k表示当前行数，当前行没有内容时，就给frameLines[1]中追加写入与当前表头等宽的空格
-                value := strings.Repeat(" ", e.Value.(*Column).Width)
+                value := strings.Repeat(OneSpaceStr, e.Value.(*Column).Width)
                 writeString(&frameLines[1], value)
             }
             writeRune(&frameLines[1], '|')
@@ -299,7 +297,7 @@ func getRowValue(colPath string, index int, value interface{}) (string, error) {
         s, err := raymond.Render(colPath, value)
         s = strings.ReplaceAll(s, "&quot;", "\"")
         if err != nil {
-            return row, CliError.FomatError(err)
+            return row, CliError.FomatError(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, "Failed replacing quotes in parameter values in the table:"+err.Error()))
         } else {
             row = s
         }
@@ -485,7 +483,7 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
         decoder := json.NewDecoder(bytes.NewBufferString(outputCtx))
         decoder.UseNumber()
         if err := decoder.Decode(&colValues); err != nil {
-            CliError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
+            CliError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, "Failed to deserialize the content of response.body:"+err.Error()))
             return nil
         }
         if v != NullString {
@@ -517,7 +515,7 @@ func getColValues(cols *list.List, outputCtx string, tablePath string) (values *
         count := reflect.ValueOf(colValues).Len()
         wideMap, err := getWideMapValue(count, colValues, cols)
         if err != nil {
-            Errorln(err)
+            CliError.Errorln(GetMessageWithOneParam(MSG_GET_TABLE_COLUMN_WIDTH_DEPEND_ON_RESPONSE_ERROR, err.Error()))
             return nil
         }
         resultMap := getColWides(wideMap, terminalWide)
@@ -553,7 +551,7 @@ func checkColValues(columnNum int, outputCtx string) (int, error) {
     terminalWide, err := GetTermBoxWide()
     if err != nil {
         if !IsWindows() {
-            return -1, fmt.Errorf(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
+            return -1, fmt.Errorf(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, "Failed to get terminal width:"+err.Error()))
         }
         Warnln(GetMessage(MSG_OUTPUT_CHANGE_TERMINAL_ERROR))
         terminalWide = 120
@@ -624,7 +622,7 @@ func doTableOutput(outputCtx string, outputDef *TablePrintInfo, format string) {
             column.Max = 0
         }
         if len(column.ColPath) == 0 {
-            if strings.Contains(column.Name, "-") {
+            if strings.Contains(column.Name, ParamOnePrefix) {
                 column.ColPath = column.Name
             } else {
                 column.ColPath = "{{this." + column.Name + "}}"
@@ -706,7 +704,7 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
         var data interface{}
         err := json.Unmarshal([]byte(body), &data)
         if err != nil {
-            CliError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
+            CliError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, "Failed to parse response.body content:"+err.Error()))
             return
         }
         if completeColumns(data, outputDef) {
@@ -723,7 +721,7 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
         var bodyMap = make(map[string]interface{})
         err := ConvertStrToMap(body, &bodyMap)
         if err != nil {
-            CliError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
+            CliError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, "Failed to parse response.body content into map:"+err.Error()))
             return
         }
         result := GetObject(bodyMap, tablePath, Separator)
@@ -781,14 +779,14 @@ func completeColumns(data interface{}, outputDef *OutputDefinition) bool {
 func writeString(b *strings.Builder, s string) {
     _, err := b.WriteString(s)
     if err != nil {
-        Errorln(err)
+        CliError.Errorln(err)
     }
 }
 
 func writeRune(b *strings.Builder, r rune) {
     _, err := b.WriteRune(r)
     if err != nil {
-        Errorln(err)
+        CliError.Errorln(err)
     }
 }
 
