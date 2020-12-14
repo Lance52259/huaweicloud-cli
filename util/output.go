@@ -298,9 +298,8 @@ func getRowValue(colPath string, index int, value interface{}) (string, error) {
         s = strings.ReplaceAll(s, "&quot;", "\"")
         if err != nil {
             return row, CliError.FomatError(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, "Failed replacing quotes in parameter values in the table:"+err.Error()))
-        } else {
-            row = s
         }
+        row = s
     }
     return row, nil
 }

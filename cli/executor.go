@@ -25,10 +25,9 @@ import (
 // 根据region，接口名，语言拼接本地文件的文件名
 func getTemplateNamePrefix(region string, operation []string) (suffix string) {
     suffix = operation[0]
-    var apiVersion string
     if len(operation) == 2 && operation[1] != util.NullString {
         // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
-        apiVersion = strings.ReplaceAll(operation[1], config.Colon, atSign)
+        apiVersion := strings.ReplaceAll(operation[1], config.Colon, atSign)
         suffix += underLine + apiVersion
     }
     if region != util.NullString {

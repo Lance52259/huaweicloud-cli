@@ -1308,23 +1308,19 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
     if paramStruct.Pattern != util.NullString {
         // 校验正则表达式
         specialRegexp := []string{"?!", "?=", "?<=", "?<!", "\\u"}
-        var isSpecialRegexp bool
         for _, v := range specialRegexp {
             if strings.Contains(paramStruct.Pattern, v) {
-                isSpecialRegexp = true
-                break
+                return nil
             }
         }
-        if !isSpecialRegexp {
-            regexpStr, err := regexp.Compile(paramStruct.Pattern)
-            if err == nil {
-                result := regexpStr.FindAllString(paramValue, -1)
-                if len(result) == 1 && result[0] == paramValue {
-                    return nil
-                }
+        regexpStr, err := regexp.Compile(paramStruct.Pattern)
+        if err == nil {
+            result := regexpStr.FindAllString(paramValue, -1)
+            if len(result) == 1 && result[0] == paramValue {
+                return nil
             }
-            return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_PATTERN_ERROR, paramStruct.ParamName, paramStruct.Pattern))
         }
+        return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_PATTERN_ERROR, paramStruct.ParamName, paramStruct.Pattern))
     }
 
     if paramStruct.MinLength == 0 && paramStruct.MaxLength == 0 {

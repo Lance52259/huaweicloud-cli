@@ -345,7 +345,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
     if ctx.jsonInput != nil && ctx.jsonInput.Body != nil {
         cliRequest.Body, err = util.ConvertMapToJsonStr(ctx.jsonInput.Body)
         if err != nil {
-            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, err.Error()))
+            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, err.Error()))
         }
 
         return
@@ -535,7 +535,7 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
     if fileErr == nil && !fileCache.IsExpired() {
         if item, ok := fileCache.Data.(*meta.ApiRegionList); ok && item.RegionList != nil {
             isLocalCache = true
-            return fileCache.Data.(*meta.ApiRegionList), isLocalCache, nil
+            return item, isLocalCache, nil
         }
     }
 
@@ -553,7 +553,7 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
         fileCache.Write()
         if item, ok := fileCache.Data.(*meta.ApiRegionList); ok && item.RegionList != nil {
             isLocalCache = true
-            return fileCache.Data.(*meta.ApiRegionList), isLocalCache, nil
+            return item, isLocalCache, nil
         }
     }
 

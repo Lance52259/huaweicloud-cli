@@ -163,11 +163,11 @@ func AssociationService(write io.Writer, operations *meta.OperationList, service
         fmt.Printf("%s\n\n", util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP))
         sort.Strings(serviceParamSlice)
         err := sliceColumnPrint(serviceParamSlice)
-    if err != nil {
-        for _, serviceParam := range serviceParamSlice {
-            util.NoteWrite(write, util.SpaceStr+serviceParam)
+        if err != nil {
+            for _, serviceParam := range serviceParamSlice {
+                util.NoteWrite(write, util.SpaceStr+serviceParam)
+            }
         }
-    }
         util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, service)))
         return
     }
