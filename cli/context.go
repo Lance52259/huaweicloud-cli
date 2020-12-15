@@ -190,15 +190,10 @@ func (ctx *Context) getAnonymousAKSK() (accessKey, secretKey, domainId string) {
         paramKey, paramValue := getParamDetail(authParam)
         if (accessKey == util.NullString && paramKey == config.AccessKey) || paramKey == config.AccessKeyWithCli {
             accessKey = paramValue
-            continue
-        }
-        if (secretKey == util.NullString && paramKey == config.SecretKey) || paramKey == config.SecretKeyWithCli {
+        } else if (secretKey == util.NullString && paramKey == config.SecretKey) || paramKey == config.SecretKeyWithCli {
             secretKey = paramValue
-            continue
-        }
-        if config.IsGlobalService && ((domainId == util.NullString && paramKey == config.DomainId) || paramKey == config.DomainIdWithCli) {
+        } else if config.IsGlobalService && ((domainId == util.NullString && paramKey == config.DomainId) || paramKey == config.DomainIdWithCli) {
             domainId = paramValue
-            continue
         }
     }
 
@@ -405,7 +400,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
         if innerParam.ParamType != string(fileParamType) {
             err = mpWriter.WriteField(paramKey, paramValue)
             if err != nil {
-                return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, err.Error()))
+                return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, err.Error()))
             }
             continue
         }
@@ -417,23 +412,23 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
         }
         formFile, formFileErr := mpWriter.CreateFormFile(paramKey, filepath.Base(realPath))
         if formFileErr != nil {
-            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, formFileErr.Error()))
+            return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, formFileErr.Error()))
         }
         file, fileErr := os.Open(realPath)
         if fileErr != nil {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, paramKey))
+            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramKey))
         }
 
         _, fileCopyErr := io.Copy(formFile, file)
         if fileCopyErr != nil {
             _ = file.Close()
-            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, fileCopyErr.Error()))
+            return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, fileCopyErr.Error()))
         }
         _ = file.Close()
     }
     err := mpWriter.Close()
     if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, err.Error()))
+        return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, util.NullString, err.Error()))
     }
     cliRequest.ContentType = mpWriter.FormDataContentType()
     cliRequest.Body = formDataBuff
@@ -532,21 +527,16 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
 // 获取接口region列表
 func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegionList, bool, error) {
     isLocalCache := false
-    split := strings.Split(operation, refSeparator)
-    apiVersion := util.NullString
-    if len(split) == 2 {
-        // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
-        // 将版本信息赋值给版本的全局变量
-        apiVersion = strings.ReplaceAll(split[1], config.Colon, atSign)
-    }
-
-    suffix := getTemplateSuffix(meta.RegionListFile, apiVersion)
-    fileName := meta.GetServicePath(service) + meta.RegionListDir + string(os.PathSeparator) + split[0] + suffix + meta.JsonSuffix
+    split := strings.Split(operation, util.RefSeparator)
+    suffix := getTemplateNamePrefix(meta.RegionListFile, split)
+    fileName := filepath.Join(meta.GetServicePath(service), meta.RegionListDir, suffix+meta.JsonSuffix)
     fileCache := meta.NewFileCache(meta.RegionCacheType, fileName, &meta.ApiRegionList{}, false)
     fileErr := fileCache.Load()
     if fileErr == nil && !fileCache.IsExpired() {
-        isLocalCache := true
-        return fileCache.Data.(*meta.ApiRegionList), isLocalCache, nil
+        if item, ok := fileCache.Data.(*meta.ApiRegionList); ok && item.RegionList != nil {
+            isLocalCache = true
+            return item, isLocalCache, nil
+        }
     }
 
     remoteRegionList, err := getApiRegionListFromRemote(service, config.RegionListUrl, split, isMultiple)
@@ -561,7 +551,10 @@ func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegi
 
     if fileErr == nil && fileCache.IsExpired() {
         fileCache.Write()
-        return fileCache.Data.(*meta.ApiRegionList), isLocalCache, nil
+        if item, ok := fileCache.Data.(*meta.ApiRegionList); ok && item.RegionList != nil {
+            isLocalCache = true
+            return item, isLocalCache, nil
+        }
     }
 
     return nil, isLocalCache, err
@@ -588,7 +581,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
     util.CLIDebug(fmt.Sprintf("RegionListUrl=%v", regionListUrl))
     request, err := http.NewRequest(getMethod, regionListUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FomatError(err)
+        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_GET_API_REGION_LIST_ERROR, err.Error()))
     }
 
     request.Header.Add(xLanguage, setFormatLang(util.Language))
@@ -601,7 +594,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
         return nil, err
     }
 
-    bodyByte, err := parseResponseBody(response)
+    bodyByte, err := parseResponseBody(response, meta.RegionCacheType)
     if err != nil {
         if requestUrl == config.RegionListUrl {
             requestUrl = config.RegionListUrlBackup
@@ -612,7 +605,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
 
     regionList, err := parseRegionList(bodyByte)
     if err != nil {
-        return nil, util.CliError.FomatError(err)
+        return nil, err
     }
 
     regionListInfo := meta.ApiRegionList{}
@@ -706,7 +699,7 @@ func getRegionAndProfileValue(paramSlice []string) (regionAndProfileValue [4]str
 
 // 判断当前调用的接口是否是特殊接口
 func isSpecialServiceApi(service, operation string) (isSpecialServerApi, isCustomizeBodyApi bool) {
-    operate := service + refSeparator + operation
+    operate := service + util.RefSeparator + operation
     if util.IsContainParam(operate, regionConflictApi) {
         return true, false
     }

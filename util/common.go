@@ -41,20 +41,20 @@ func IsMacOS() bool {
 func CheckUploadFileSize(paramValue, paramName string, maxFileSize int64) (string, error) {
     realPath, err := filepath.Abs(paramValue)
     if err != nil {
-        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, paramName))
+        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramName))
     }
     info, err := os.Stat(realPath)
     if err != nil {
         if os.IsPermission(err) {
-            return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_READ_HAS_NO_DIR_PERMISSION_ERROR, paramName))
+            return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_READ_PARAM_FILE_DIR_PERMISSION_ERROR, paramName))
         }
-        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_FILE_CANNOT_FIND_ERROR, paramName))
+        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramName))
     }
     if info.Size() > maxFileSize {
         if maxFileSize == MaxMetadataFileSize {
             return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, paramName))
         }
-        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_CURRENT_UPDATE_FILE_OVERSIZED_ERROR, paramName))
+        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, paramName))
     }
     return realPath, nil
 }
@@ -163,11 +163,7 @@ func CopyValidObjItem(value interface{}) interface{} {
 }
 
 func isDigit(char byte) bool {
-    if (char <= '9') && (char >= '0') {
-        return true
-    }
-
-    return false
+    return (char <= '9') && (char >= '0')
 }
 
 // 判断字符串中字符是否全为数字
@@ -190,7 +186,8 @@ func PrintPrettyJson(input string, write io.Writer) {
     var prettyJson bytes.Buffer
     err := json.Indent(&prettyJson, []byte(replaceUnicode), NullString, SpaceStr)
     if err != nil {
-        CliError.Errorln(GetMessageWithOneParam(MSG_JSON_PARSE_FAIL_PRINT_ERROR, err.Error()))
+        CliError.Errorln(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
+        fmt.Println(replaceUnicode)
         return
     }
     if write == nil {
@@ -352,6 +349,9 @@ func ReadFileWithLock(filename string) ([]byte, error) {
         if os.IsPermission(err) {
             return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_DIR_PERMISSION_ERROR, filepath.Base(filename)))
         }
+        if os.IsNotExist(err) {
+            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_NOT_EXIST_ERROR, filepath.Base(filename)))
+        }
         return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_FILE_ERROR, filepath.Base(filename), err.Error()))
     }
     if info.Size() > MaxMetadataFileSize {
@@ -361,9 +361,6 @@ func ReadFileWithLock(filename string) ([]byte, error) {
     if err != nil {
         if os.IsPermission(err) {
             return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR, filepath.Base(filename)))
-        }
-        if os.IsNotExist(err) {
-            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_DIR_NOT_EXIST_ERROR, filepath.Base(filename)))
         }
         return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OPEN_METADATA_FILE_ERROR, filepath.Base(filename), err.Error()))
     }
@@ -495,7 +492,7 @@ func Anonymize(str string) string {
     if len(str) > 6 {
         return str[0:3] + AnonymousString + str[len(str)-3:]
     } else if len(str) > 2 {
-        return str[0:1] + strings.Repeat("*", len(str)-2) + str[len(str)-1:]
+        return str[0:1] + strings.Repeat(Asterisk, len(str)-2) + str[len(str)-1:]
     }
     return str
 }

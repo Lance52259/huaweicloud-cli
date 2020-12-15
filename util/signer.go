@@ -19,11 +19,11 @@ var obsNecessaryHeader = []string{headerContentMd5, headerContentType, headerDat
 // 生成AKSK模式下凭证
 func GetCredentialAKSK(request *http.Request, AccessKey string, SecretKey string) error {
     if len(AccessKey) == 0 || len(SecretKey) == 0 {
-        return fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR))
+        return UseError.FomatError(GetMessageWithTwoParam(MSG_CONFIG_PARAM_EMPTY_ERROR, "AKSK", "access-key,secret-key"))
     }
     _, err := signer.Sign(request, AccessKey, SecretKey)
     if err != nil {
-        return fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR))
+        return CliError.FomatError(fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR)))
     }
     return nil
 }
@@ -58,13 +58,13 @@ func getBucketName(host string) (bucketName string) {
 
 func getCanonicalizeResource(URL *url.URL) (canonicalizeUrl string) {
     if IsSelfDefHost(URL.Host) {
-        canonicalizeUrl = "/" + URL.Host + "/"
+        canonicalizeUrl = RefSeparator + URL.Host + RefSeparator
     } else {
         bucketName := getBucketName(URL.String())
         if len(bucketName) == 0 {
-            canonicalizeUrl = "/"
+            canonicalizeUrl = RefSeparator
         } else {
-            canonicalizeUrl = "/" + bucketName + "/"
+            canonicalizeUrl = RefSeparator + bucketName + RefSeparator
         }
     }
     // path中不存在桶或对象信息时直接返回
@@ -153,7 +153,7 @@ func doSignature(secretKey, method, canonicalizeHeader, canonicalizeUrl string) 
 // 生成OBS_AKSK模式下凭证
 func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, stsTToken string) error {
     if len(accessKey) == 0 || len(secretKey) == 0 {
-        return fmt.Errorf(GetMessage(MSG_OBS_SERVICE_CREDENTIAL_ERROR))
+        return UseError.FomatError(GetMessage(MSG_OBS_SERVICE_CREDENTIAL_ERROR))
     }
     Date := FormatUtcToRfc1123(time.Now().UTC())
     request.Header.Add(headerDate, Date)
@@ -180,7 +180,6 @@ func Base64Encode(input []byte) string {
 func Base64Decode(input string) ([]byte, error) {
     output, err := base64.StdEncoding.DecodeString(input)
     if err != nil {
-        CLIDebug("Failed to decode:" + err.Error())
         return []byte(NullString), fmt.Errorf(GetMessage(MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR))
     }
     return output, nil

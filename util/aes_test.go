@@ -8,9 +8,9 @@ import (
 )
 
 func TestAesEncrypt(t *testing.T) {
-    cryptKey, err := GenerateCryptKey()
+    cryptKey, err := GenerateRandomData(WorkCrypterLen)
     assert.Nil(t, err)
-    nonceStr, err := GenerateCryptKey()
+    nonceStr, err := GenerateRandomData(WorkCrypterLen)
     assert.Nil(t, err)
     plainText := "helloWord"
     encryptData, err := AesEncrypt([]byte(plainText), GCM, cryptKey, nonceStr)
@@ -21,16 +21,6 @@ func TestAesEncrypt(t *testing.T) {
     fmt.Println(decryptData)
 }
 
-func TestGenerateCryptKey(t *testing.T) {
-    cryptKey1, err := GenerateCryptKey()
-    assert.Nil(t, err)
-    cryptKey2, err := GenerateCryptKey()
-    assert.Nil(t, err)
-    assert.Equal(t, 32, len(cryptKey1))
-    assert.Equal(t, 32, len(cryptKey2))
-    assert.NotEqual(t, cryptKey1, cryptKey2)
-}
-
 func TestCreateCryptKey(t *testing.T) {
     root := [4]string{
         "test1",
@@ -38,7 +28,7 @@ func TestCreateCryptKey(t *testing.T) {
         "test3",
         "test4",
     }
-    nonceStr, err := GenerateCryptKey()
+    nonceStr, err := GenerateRandomData(WorkCrypterLen)
     assert.Nil(t, err)
     value := CreateCryptKey(root, nonceStr)
     assert.True(t, len(value) > 0)

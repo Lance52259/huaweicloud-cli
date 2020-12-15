@@ -124,7 +124,7 @@ func TestCheckServiceCommand(t *testing.T) {
     serviceCmd = []string{"hcloud", "HWCloudCliTest", "BindServerVirtualIp"}
     flag, isMultiple = checkServiceAndOperation(serviceCmd, write)
     assert.False(t, flag)
-    assert.True(t, isMultiple)
+    assert.False(t, isMultiple)
 
     serviceCmd = []string{"hcloud", "HWCloudCliTest", "AddResource"}
     flag, isMultiple = checkServiceAndOperation(serviceCmd, write)
@@ -432,7 +432,7 @@ func TestBuildBody(t *testing.T) {
     objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
     targetBody = strings.Replace(targetBody, util.NewlineSeparator, util.NullString, -1)
-    targetBody = strings.Replace(targetBody, config.OneSpaceStr, util.NullString, -1)
+    targetBody = strings.Replace(targetBody, util.OneSpaceStr, util.NullString, -1)
     assert.Equal(t, targetBody, objBodyStr)
 }
 
@@ -731,27 +731,27 @@ func TestIsServiceValid(t *testing.T) {
 
 func TestIsOperationValid(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
-    result, isMultiple, stardardOperation := isOperationValid("HWCloudCliTest", "CreateDCSInstance")
-    assert.Equal(t, "CreateDCSInstance", strings.Split(stardardOperation, "/")[0])
-    assert.True(t, result)
-    assert.True(t, isMultiple)
-    result, isMultiple, stardardOperation = isOperationValid("HWCloudCliTest", "CreatedCSInstance")
-    assert.Equal(t, "CreateDCSInstance", strings.Split(stardardOperation, "/")[0])
-    assert.True(t, result)
-    assert.True(t, isMultiple)
-    result, isMultiple, stardardOperation = isOperationValid("HWCloudCliTest", "crEAtedCSInstance")
-    assert.Equal(t, "CreateDCSInstance", strings.Split(stardardOperation, "/")[0])
-    assert.True(t, result)
-    assert.True(t, isMultiple)
-    result, isMultiple, stardardOperation = isOperationValid("HWCloudCliTest", "CREATEDCSINSTANCE")
-    assert.Equal(t, "CreateDCSInstance", strings.Split(stardardOperation, "/")[0])
-    assert.True(t, result)
-    assert.True(t, isMultiple)
-    result, isMultiple, stardardOperation = isOperationValid("HWCloudCliTest", "CreateDCSInstanceTEST")
-    assert.Equal(t, "CreateDCSInstanceTEST", strings.Split(stardardOperation, "/")[0])
-    assert.False(t, result)
-    assert.True(t, isMultiple)
+    _ = meta.SetDefaultPath()
+    standardOperation, operationList, err := isOperationValid("HWCloudCliTest", "CreateDCSInstance")
+    assert.Nil(t, err)
+    assert.Equal(t, "CreateDCSInstance", strings.Split(standardOperation, "/")[0])
+    assert.True(t, operationList.IsMultiple)
+    standardOperation, operationList, err = isOperationValid("HWCloudCliTest", "CreatedCSInstance")
+    assert.Nil(t, err)
+    assert.Equal(t, "CreateDCSInstance", strings.Split(standardOperation, "/")[0])
+    assert.True(t, operationList.IsMultiple)
+    standardOperation, operationList, err = isOperationValid("HWCloudCliTest", "crEAtedCSInstance")
+    assert.Nil(t, err)
+    assert.Equal(t, "CreateDCSInstance", strings.Split(standardOperation, "/")[0])
+    assert.True(t, operationList.IsMultiple)
+    standardOperation, operationList, err = isOperationValid("HWCloudCliTest", "CREATEDCSINSTANCE")
+    assert.Nil(t, err)
+    assert.Equal(t, "CreateDCSInstance", strings.Split(standardOperation, "/")[0])
+    assert.True(t, operationList.IsMultiple)
+    standardOperation, operationList, err = isOperationValid("HWCloudCliTest", "CreateDCSInstanceTEST")
+    assert.NotNil(t, err)
+    assert.Equal(t, "CreateDCSInstanceTEST", strings.Split(standardOperation, "/")[0])
+    assert.True(t, operationList.IsMultiple)
 }
 
 func TestGetRegionForYaml(t *testing.T) {
@@ -924,7 +924,7 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
     }
     contain, value := apiContainParamIgnoreCase(api, operations.ApiList)
     assert.True(t, contain)
-    assert.Equal(t, api, strings.Split(value, refSeparator)[0])
+    assert.Equal(t, api, strings.Split(value, util.RefSeparator)[0])
 }
 
 func TestRemoveSystemParam(t *testing.T) {
@@ -1052,7 +1052,7 @@ func TestCheckNotBodyParam(t *testing.T) {
     err = checkNotBodyParam("1.1", innerParam)
     assert.NotNil(t, err)
     err = checkNotBodyParam("1", innerParam)
-    assert.NotNil(t, err)
+    assert.Nil(t, err)
 }
 
 func TestTransArrayQueryParam(t *testing.T) {

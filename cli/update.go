@@ -190,7 +190,7 @@ func getShaValue(url, contentType string) (string, error) {
         return util.NullString, err
     }
 
-    return strings.Split(string(body), config.OneSpaceStr)[0], nil
+    return strings.Split(string(body), util.OneSpaceStr)[0], nil
 }
 
 func calShaValue(body []byte) (string, error) {
@@ -228,9 +228,9 @@ func upgrade() error {
     systemType, fileType, contentType := getUpdateParam()
     var fileName string
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
-        fileName = "huaweicloud-cli-" + systemType + config.ParamOnePrefix + runtime.GOARCH + config.ParamOnePrefix + meta.EnvType + util.Separator + fileType
+        fileName = "huaweicloud-cli-" + systemType + util.ParamOnePrefix + runtime.GOARCH + util.ParamOnePrefix + meta.EnvType + util.Separator + fileType
     } else {
-        fileName = "huaweicloud-cli-" + systemType + config.ParamOnePrefix + runtime.GOARCH + util.Separator + fileType
+        fileName = "huaweicloud-cli-" + systemType + util.ParamOnePrefix + runtime.GOARCH + util.Separator + fileType
     }
     url := config.DepositoryUrl + "latest/" + fileName
     body, err := sendUpdateRequest(url, contentType)
@@ -280,11 +280,11 @@ func upgrade() error {
     // CLOUD IDE场景下移动除hcloud之外的文件到用户目录下
     homePath, _ := util.GetHomePath()
     if !util.IsWindows() && config.CheckCloudShell() && util.CliHome == filepath.Join(homePath, "bin") {
-        renameErr := os.Rename(util.CliHome+refSeparator+"README.md", homePath+refSeparator+"README.md")
+        renameErr := os.Rename(filepath.Join(util.CliHome, "README.md"), filepath.Join(homePath, "README.md"))
         if renameErr != nil {
             util.CLIDebug("Failed to remove README file.")
         }
-        renameErr = os.Rename(util.CliHome+refSeparator+"OpenSourceSoftwareNotice.doc", homePath+refSeparator+"OpenSourceSoftwareNotice.doc")
+        renameErr = os.Rename(filepath.Join(util.CliHome, "OpenSourceSoftwareNotice.doc"), filepath.Join(homePath, "OpenSourceSoftwareNotice.doc"))
         if renameErr != nil {
             util.CLIDebug("Failed to remove OpenSourceSoftwareNotice file.")
         }

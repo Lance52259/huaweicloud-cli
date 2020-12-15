@@ -121,7 +121,6 @@ func replaceExchangeTokenParam(globalService, hasProjectParam bool, profile conf
     } else {
         return paramSlice, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Region))
     }
-    util.CLIDebug("Replace exchange params successfully.")
     return paramSlice, nil
 }
 
@@ -144,12 +143,12 @@ func getUserAuthParam(input []string, ctx *Context) error {
 
     var command Command
     command.service = iamServer
-    flag, isMultiple, operation := isOperationValid(iamServer, getTokenByPassword)
-    if !flag {
+    operation, operationList, opeErr := isOperationValid(iamServer, getTokenByPassword)
+    if opeErr != nil {
         return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, getTokenByPassword))
     }
 
-    command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
+    command.definition, err = getProductTemplate(command.service, operation, region, operationList.IsMultiple)
     if err != nil {
         return err
     }
@@ -179,11 +178,11 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
 
     var command Command
     command.service = iamServer
-    flag, isMultiple, operation := isOperationValid(iamServer, exchangeToken)
-    if !flag {
+    operation, operationList, opeErr := isOperationValid(iamServer, exchangeToken)
+    if opeErr != nil {
         return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, exchangeToken))
     }
-    command.definition, err = getProductTemplate(command.service, operation, region, isMultiple)
+    command.definition, err = getProductTemplate(command.service, operation, region, operationList.IsMultiple)
     if err != nil {
         return err
     }

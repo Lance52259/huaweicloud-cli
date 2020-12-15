@@ -22,9 +22,12 @@ import (
     "time"
 )
 
-func getTemplateSuffix(region, apiVersion string) (suffix string) {
-
-    if len(apiVersion) != 0 {
+// 根据region，接口名，语言拼接本地文件的文件名
+func getTemplateNamePrefix(region string, operation []string) (suffix string) {
+    suffix = operation[0]
+    if len(operation) == 2 && operation[1] != util.NullString {
+        // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
+        apiVersion := strings.ReplaceAll(operation[1], config.Colon, atSign)
         suffix += underLine + apiVersion
     }
     if region != util.NullString {
@@ -141,7 +144,7 @@ func isContainParamIgnoreCase(key string, param []string) (contain bool, value s
 
 // 判断传入的api名称是否存在，存在时返回标准api名称(包含版本信息） 否则返回原数据
 func apiContainParamIgnoreCase(key string, operations map[string][]string) (bool, string) {
-    split := strings.Split(key, refSeparator)
+    split := strings.Split(key, util.RefSeparator)
     if len(split) == 0 || len(split) > 2 {
         return false, key
     }
@@ -154,12 +157,12 @@ func apiContainParamIgnoreCase(key string, operations map[string][]string) (bool
             if len(apiVersions) == 0 {
                 return true, apiName
             }
-            return true, apiName + refSeparator + apiVersions[0]
+            return true, apiName + util.RefSeparator + apiVersions[0]
         }
         // 输入服务名 + 版本号 ：服务名 & 版本号匹配
         for _, version := range apiVersions {
             if strings.EqualFold(version, split[1]) {
-                return true, apiName + refSeparator + version
+                return true, apiName + util.RefSeparator + version
             }
         }
         return false, key
@@ -205,27 +208,26 @@ func isServiceValid(service string) (string, error) {
     return service, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, service))
 }
 
-func isOperationValid(service string, operation string) (valid, isMultiple bool, standardOperation string) {
+func isOperationValid(service string, operation string) (string, *meta.OperationList, error) {
     operations, isLocalCache, err := getServiceOperations(service)
     if err != nil {
-        return
+        util.CliLogError(err)
+        return operation, nil, err
     }
-
-    isMultiple = operations.IsMultiple
 
     contain, standardOperation := apiContainParamIgnoreCase(operation, operations.ApiList)
     if contain {
-        valid = true
-        return
+        return standardOperation, operations, nil
     }
 
     if !isLocalCache {
-        return
+        return operation, operations, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
     }
 
     remoteOperations, err := getOperationsFromRemote(service, config.ApiListUrl)
     if err != nil {
-        return
+        util.CliLogError(err)
+        return operation, nil, err
     }
     apiListName := meta.ApiListCnFile
     if util.Language == util.LangEn {
@@ -239,21 +241,20 @@ func isOperationValid(service string, operation string) (valid, isMultiple bool,
         newCache.Write()
     }
 
-    isMultiple = remoteOperations.IsMultiple
     contain, standardOperation = apiContainParamIgnoreCase(operation, operations.ApiList)
     if contain {
-        valid = true
+        return standardOperation, remoteOperations, nil
     }
-    return
+    return operation, remoteOperations, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
 }
 
-func checkServiceAndOperation(commandStr []string, write io.Writer) (checkResult, isMultiple bool) {
+func checkServiceAndOperation(commandStr []string, write io.Writer) (bool, bool) {
     service := commandStr[1]
     if isParam(service) {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_UNKNOW_COMMAND_ERROR, service))
         fmt.Println()
         util.Warnln(util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
-        return
+        return false, false
     }
 
     standardService, err := isServiceValid(service)
@@ -261,7 +262,7 @@ func checkServiceAndOperation(commandStr []string, write io.Writer) (checkResult
         util.Errorln(err)
         fmt.Println()
         util.Warnln(util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
-        return
+        return false, false
     }
 
     commandStr[1] = standardService
@@ -271,10 +272,11 @@ func checkServiceAndOperation(commandStr []string, write io.Writer) (checkResult
         isHelp:  true,
     }
 
+    util.SetCliLoggerFormat(standardService, util.NullString)
     // hcloud service
     if len(commandStr) == 2 {
         helpCmd.help(commandStr, write)
-        return
+        return false, false
     }
 
     operation := commandStr[2]
@@ -284,22 +286,23 @@ func checkServiceAndOperation(commandStr []string, write io.Writer) (checkResult
         if !isHelpParam(operation) {
             util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
             util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, standardService)))
-            return
+            return false, false
         }
         helpCmd.help(commandStr, write)
-        return
+        return false, false
     }
 
-    operationValid, isMultiple, standardOperation := isOperationValid(standardService, operation)
-    if !operationValid {
-        util.SetCliLoggerFormat(standardService, util.NullString)
-        AssociationService(write, standardService, operation)
-        return
+    standardOperation, operationList, err := isOperationValid(standardService, operation)
+    if err != nil {
+        util.Errorln(err)
+        fmt.Println()
+        AssociationService(write, operationList, standardService, operation)
+        return false, false
     }
 
     commandStr[2] = standardOperation
-    checkResult = true
-    return
+    util.SetCliLoggerFormat(standardService, standardOperation)
+    return true, operationList.IsMultiple
 }
 
 // 获取文件目录和文件名
@@ -311,7 +314,7 @@ func GetFileDirAndName(paramValue string) (string, string, error) {
     if dir == util.Separator {
         filePathTemp, err := os.Getwd()
         if err != nil {
-            return dir, fileName, err
+            return dir, fileName, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_FILE_PATH_ERROR, err.Error()))
         }
         return filePathTemp, fileName, nil
     }
@@ -334,9 +337,9 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
     jsonBytes, err := ioutil.ReadFile(realPath)
     if err != nil {
         if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_READ_HAS_NO_PERMISSION_ERROR, paramKey))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_PARAM_FILE_PERMISSION_ERROR, paramKey))
         }
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, paramKey))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, paramKey, err.Error()))
     }
     cliRequest.Body = jsonBytes
     return nil
@@ -349,7 +352,7 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
     _, paramValue := getParamDetail(cliContext.pathParams[0])
     dir, objectName, err := GetFileDirAndName(paramValue)
     if err != nil {
-        return err
+        return util.UseError.FomatError(err)
     }
 
     if config.IsPathExist(dir+string(os.PathSeparator)+objectName) && !config.IsMutual {
@@ -357,7 +360,7 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
         util.Warnln(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT))
         _, err = fmt.Scanln(&inputStr)
         if err != nil {
-            return err
+            return util.UseError.FomatError(err)
         }
         if !strings.EqualFold(inputStr, config.Yes) {
             return nil
@@ -366,33 +369,33 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
     config.IsMutual = false
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
     }
     err = ioutil.WriteFile(dir+string(os.PathSeparator)+objectName, bodyByte, 0600)
     if err != nil {
         if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_PERMISSION_ERROR, dir))
+            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_PERMISSION_ERROR, dir))
         }
         if os.IsNotExist(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NOT_EXIST_ERROR, dir))
+            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NOT_EXIST_ERROR, dir))
         }
         if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NO_SPACE_ERROR, dir))
+            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_NO_SPACE_ERROR, dir))
         }
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_FAILED, err.Error()))
+        return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_FAILED, err.Error()))
     }
     return nil
 }
 
 func initIamOperation(command *Command) {
     operations := []string{"KeystoneCreateUserTokenByPassword", "KeystoneCreateAgencyToken", "KeystoneCreateUserTokenByPasswordAndMFA"}
-    if util.IsContainParam(strings.Split(command.operation, refSeparator)[0], operations) {
+    if util.IsContainParam(strings.Split(command.operation, util.RefSeparator)[0], operations) {
         command.HandleAfterRequest = iamPrintToken
     }
 }
 
 func initObsOperation(command *Command) {
-    splits := strings.Split(command.operation, refSeparator)
+    splits := strings.Split(command.operation, util.RefSeparator)
     if strings.EqualFold(splits[0], "GetObject") {
         command.HandleAfterRequest = obsSaveFile
     } else if strings.EqualFold(splits[0], "PutObject") {
@@ -440,47 +443,51 @@ func checkRegion(command Command, region string, regionIndex int) error {
         util.CliLogError(err)
         return err
     }
-    if len(regionList.RegionList) == 0 {
-        util.CliLogError(util.GetMessage(util.MSG_GET_API_REGION_LIST_NULL))
-        return util.OpenApiError.FomatError(util.GetMessage(util.MSG_GET_API_REGION_LIST_NULL))
-    }
 
     isRegionTrue = util.IsElemInSlice(region, regionList.RegionList)
 
     if (isNormalGlobalService(command.service) || isSpecialGlobalService(command.service)) && region == meta.GlobalRegion {
         isRegionTrue = true
     }
+    if isRegionTrue {
+        return nil
+    }
+    if !isLocal {
+        return getRegionErrorMessage(regionList.RegionList, region, regionIndex)
+    }
 
-    if !isRegionTrue && isLocal {
-        split := strings.Split(command.operation, refSeparator)
-        apiVersion := util.NullString
-        if len(split) == 2 {
-            apiVersion = strings.ReplaceAll(split[1], config.Colon, atSign)
-        }
-        remoteRegionList, err := getApiRegionListFromRemote(command.service, config.RegionListUrl, split, command.isMultiple)
-        if err == nil && len(regionList.RegionList) != 0 {
-            regionListPath := meta.GetServicePath(command.service) + meta.RegionListDir
-            if err = util.MakeDirIfNotExist(regionListPath); err == nil {
-                suffix := getTemplateSuffix(meta.RegionListFile, apiVersion)
-                fileName := meta.GetServicePath(command.service) + meta.RegionListDir + string(os.PathSeparator) + split[0] + suffix + meta.JsonSuffix
-                newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
-                newCache.Write()
-            }
-            isRegionTrue = util.IsElemInSlice(region, remoteRegionList.RegionList)
-        }
+    split := strings.Split(command.operation, util.RefSeparator)
+    remoteRegionList, err := getApiRegionListFromRemote(command.service, config.RegionListUrl, split, command.isMultiple)
+    if err != nil {
+        util.CliLogError(err)
+        return err
     }
-    if !isRegionTrue {
-        var regionStr string
-        for _, tempRegion := range regionList.RegionList {
-            regionStr = regionStr + util.NewlineSeparator + tempRegion
-        }
-        if regionIndex == config.CliRegionMark {
-            // 如果有cli-region标识，提示cli-region参数不正确
-            return util.UseError.FomatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_CLI_REGION_FAILED, region, regionStr))
-        }
-        return util.UseError.FomatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, region, regionStr))
+
+    regionListPath := meta.GetServicePath(command.service) + meta.RegionListDir
+    if err = util.MakeDirIfNotExist(regionListPath); err == nil {
+        suffix := getTemplateNamePrefix(meta.RegionListFile, split)
+        fileName := filepath.Join(meta.GetServicePath(command.service), meta.RegionListDir, suffix+meta.JsonSuffix)
+        newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
+        newCache.Write()
     }
-    return nil
+    isRegionTrue = util.IsElemInSlice(region, remoteRegionList.RegionList)
+    if isRegionTrue {
+        return nil
+    }
+    return getRegionErrorMessage(remoteRegionList.RegionList, region, regionIndex)
+}
+
+// 获取region报错信息
+func getRegionErrorMessage(regionList []string, region string, regionIndex int) error {
+    var regionStr string
+    for _, tempRegion := range regionList {
+        regionStr = regionStr + util.NewlineSeparator + tempRegion
+    }
+    if regionIndex == config.CliRegionMark {
+        // 如果有cli-region标识，提示cli-region参数不正确
+        return util.UseError.FomatError(util.GetMessageWithThreeParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, region, regionStr))
+    }
+    return util.UseError.FomatError(util.GetMessageWithThreeParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region, region, regionStr))
 }
 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
@@ -567,7 +574,7 @@ func setTableParams(cliContext *Context, apiDef *meta.ApiDefinition) {
     if len(tableParam[1]) > 0 {
         varStr := strings.Split(tableParam[1], util.Comma)
         for _, v := range varStr {
-            v = strings.Trim(v, config.OneSpaceStr)
+            v = strings.Trim(v, util.OneSpaceStr)
             if len(v) > 0 {
                 column := util.Column{
                     Name:  v,
@@ -578,7 +585,7 @@ func setTableParams(cliContext *Context, apiDef *meta.ApiDefinition) {
         }
     }
     if len(tableParam[0]) > 0 {
-        tablePath = strings.ReplaceAll(tableParam[0], config.OneSpaceStr, util.NullString)
+        tablePath = strings.ReplaceAll(tableParam[0], util.OneSpaceStr, util.NullString)
     }
     if strings.EqualFold(tableParam[2], config.FalseStr) {
         numFlag = true
@@ -993,12 +1000,7 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 
     // 数组元素个数校验
     if innerParam.MaxItems != 0 && float64(num) > (innerParam.MaxItems) {
-        max := strconv.FormatFloat(innerParam.MaxItems, 'f', -1, floatCount)
-        min := "1"
-        if innerParam.MinItems != 0 {
-            min = strconv.FormatFloat(innerParam.MinItems, 'f', -1, floatCount)
-        }
-        return paramKey, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, min, max))
+        return paramKey, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, fmt.Sprintf("%v", innerParam.MinItems), fmt.Sprintf("%v", innerParam.MaxItems)))
     }
 
     return paramKey[:strings.LastIndex(paramKey, util.Separator)], nil
@@ -1101,9 +1103,9 @@ func (ctx *Context) getInputJsonFile() error {
     jsonBytes, err := ioutil.ReadFile(realPath)
     if err != nil {
         if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_READ_HAS_NO_PERMISSION_ERROR, inputFileKey))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_PARAM_FILE_PERMISSION_ERROR, inputFileKey))
         }
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FILE_CANNOT_FIND_ERROR, inputFileKey))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, inputFileKey, err.Error()))
     }
 
     err = json.Unmarshal(jsonBytes, &ctx.jsonInput)
@@ -1186,12 +1188,12 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int) 
     }
     itemSlice, ok := (*item).([]interface{})
     if !ok {
-        return 0, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_META_PARAM_NOT_ARRAY_ERROR, param))
+        return 0, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_META_PARAM_NOT_ARRAY_ERROR, param))
     }
     arrayLen := len(itemSlice)
     arrayIdx, err := getAndCheckArrayIdx(param, keys[idx])
     if err != nil {
-        return 0, err
+        return 0, util.UseError.FomatError(err.Error())
     }
 
     if arrayIdx <= arrayLen {
@@ -1199,19 +1201,19 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int) 
         *item = itemSlice[arrayIdx-1]
     } else {
         if (arrayIdx - arrayLen) > 1 {
-            // can not skip index
-            return 0, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_NOCONTINUOUS_ERROR, param))
+            // 如果当前索引与已有的数组长度差异大于1，说明入参不连续，索引位出现跳跃式增长，不允许
+            return 0, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_NOCONTINUOUS_ERROR, param))
         }
 
-        // build new array
+        // 以数组中索引为为0的内容为模板，克隆一份其空内容（value值清空），作为待添加的新索引位的目标参数
         var newItem = util.DeepCopyObjItems(itemSlice[0])
         if itemMap, ok := (*upItem).(map[string]interface{}); ok {
             itemSlice = append(itemSlice, newItem)
             itemMap[keys[idx-1]] = itemSlice
             *item = itemSlice[arrayIdx-1]
         } else {
-            util.CLIDebug("upItem is not map.")
-            return 0, fmt.Errorf(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
+            util.CLIDebug("set request body err: upItem is not map.")
+            return 0, util.CliError.FomatError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
         }
     }
     return arrayIdx, nil
@@ -1234,7 +1236,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
         objName += keys[i] + util.Separator
         if util.IsDigits(keys[i]) {
             if index, err = handleArrayWhenSetParam(&item, &upItem, keys, i); err != nil {
-                return util.UseError.FomatError(err)
+                return err
             }
             continue
         }
@@ -1242,7 +1244,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
         val, ok := item.(map[string]interface{})
         if !ok {
             if index, err = handleArrayWhenSetParam(&item, &upItem, keys, i); err != nil {
-                return util.UseError.FomatError(err)
+                return err
             }
             continue
         }
@@ -1251,7 +1253,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
             newItem := val[util.NullString]
             item = util.DeepCopyObjItems(newItem)
             if item == nil {
-                return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_GETOBJ_BY_META_FAILED_ERROR, strings.TrimSuffix(objName, util.Separator)))
+                return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_GETOBJ_BY_META_FAILED_ERROR, strings.TrimPrefix(paramKey, "body."), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
             }
             // 然后将对应的自定义名字设置上
             upItem.(map[string]interface{})[keys[i]] = item
@@ -1308,7 +1310,7 @@ func buildBodyInner(bodyParams []string, bodyMap map[string]interface{}) (interf
             return nil, err
         }
     }
-
+    // 清理body中的因自定义参数key即{*}而添加的模板空值参数，这些参数在模板填充过程中并未被赋值，入参中的具体key及value被追加其后
     validBody = util.CopyValidObjItem(bodyMap)
 
     return validBody, nil
@@ -1332,7 +1334,7 @@ func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[st
     if bodyMap, ok := targetBody.(map[string]interface{}); ok {
         return bodyMap, nil
     }
-    util.CLIDebug("target body is not map.")
+    util.CLIDebug("target request body is not a map.")
     return nil, util.CliError.FomatError(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR))
 }
 
@@ -1368,26 +1370,25 @@ func getCredential(request *http.Request, authMode meta.AuthMode) (err error) {
     switch authMode {
     case meta.XAuthToken:
         token, err := currentProfile.GetEncryptToken()
-        if err != nil || token == util.NullString {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_INVALID_TOKEN_ERROR, err.Error()))
+        if err != nil {
+            return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, err.Error()))
         }
-
+        if token == util.NullString {
+            return util.UseError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthToken))
+        }
         request.Header.Add(config.XAuthToken, token)
     case meta.ObAkSk:
-        accessKeyId, akErr := currentProfile.GetEncryptAccessKeyId()
-        secretAccessKey, skErr := currentProfile.GetEncryptSecretAccessKey()
-        securityToken, stsTTokenErr := currentProfile.GetEncryptSecurityToken()
-        if akErr != nil || skErr != nil || stsTTokenErr != nil {
-            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
+        accessKeyId, secretAccessKey, securityToken, obsAkSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
+        if obsAkSkErr != nil {
+            return obsAkSkErr
         }
         err = util.GetCredentialOBSAKSK(request, accessKeyId, secretAccessKey, securityToken)
     case meta.AkSk:
         fallthrough
     default:
-        accessKeyId, akErr := currentProfile.GetEncryptAccessKeyId()
-        secretAccessKey, skErr := currentProfile.GetEncryptSecretAccessKey()
-        if akErr != nil || skErr != nil {
-            return fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
+        accessKeyId, secretAccessKey, AkSkErr := currentProfile.GetProfileEncryptAKSK()
+        if AkSkErr != nil {
+            return AkSkErr
         }
         err = util.GetCredentialAKSK(request, accessKeyId, secretAccessKey)
     }
@@ -1436,21 +1437,19 @@ func sendRequest(request *http.Request, isTargetApi bool) (*http.Response, error
                 continue
             } else if strings.Contains(err.Error(), "Client.Timeout") {
                 return response, util.UseError.FomatError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP))
+            } else {
+                return response, util.OpenApiError.FomatError(err)
             }
         } else if response != nil && isConnectError(response.StatusCode) {
-            if i == retryCountTemp {
-                if isTargetApi {
-                    return nil, util.OpenApiError.FomatError(util.GetMessageWithThreeParam(util.MSG_SERVICE_RETRY_ERROR,
-                        strconv.Itoa(i+1), strconv.Itoa(i), response.Status))
-                }
-                return response, nil
+            if i < retryCountTemp {
+                continue
             }
-            continue
+            if isTargetApi {
+                return nil, util.OpenApiError.FomatError(util.GetMessageWithThreeParam(util.MSG_SERVICE_RETRY_ERROR,
+                    strconv.Itoa(i+1), strconv.Itoa(i), response.Status))
+            }
         }
-        if err != nil {
-            err = util.OpenApiError.FomatError(err)
-        }
-        return response, err
+        return response, nil
     }
     if isTargetApi {
         return nil, util.OpenApiError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_ERROR,
@@ -1515,12 +1514,12 @@ func restInvoke(preRequest *meta.CLIRequest, write io.Writer) (*http.Response, e
     url := constructUrl(preRequest.Scheme, preRequest.Host, preRequest.Path, preRequest.Query)
     body, err := formatRequestData(preRequest.Body)
     if err != nil {
-        return nil, util.CliError.FomatError(err)
+        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
     }
 
     request, err := http.NewRequest(strings.ToUpper(preRequest.Method), url, body)
     if err != nil {
-        return nil, util.CliError.FomatError(err)
+        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
     }
 
     if !getContentTypeParam(preRequest.Headers) {
@@ -1539,7 +1538,7 @@ func restInvoke(preRequest *meta.CLIRequest, write io.Writer) (*http.Response, e
     if preRequest.XApiexplorerAuth {
         err = getCredential(request, preRequest.AuthMode)
         if err != nil {
-            return nil, util.CliError.FomatError(err)
+            return nil, err
         }
     }
     if util.IsDryRun() {
@@ -1589,7 +1588,7 @@ func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinitio
 }
 
 func needPrintBody(service, operation string) bool {
-    splits := strings.Split(operation, refSeparator)
+    splits := strings.Split(operation, util.RefSeparator)
     if strings.EqualFold(obsServer, service) && strings.EqualFold("GetObject", splits[0]) {
         return false
     }
@@ -1608,13 +1607,18 @@ func getContentType(response *http.Response) string {
 func iamPrintToken(result string, response *http.Response, cliContext *Context) error {
     headerByte, err := json.Marshal(response.Header)
     if err != nil {
-        return fmt.Errorf(util.GetMessage(util.MSG_PARSE_RESPONSE_FAILED))
+        util.CliError.Errorln(util.GetMessage(util.MSG_PARSE_RESPONSE_FAILED))
+        for k, v := range response.Header {
+            fmt.Println(k + config.Colon + util.OneSpaceStr + strings.Join(v, config.Semicolon))
+        }
+        util.PrintPrettyJson(result, nil)
+    } else {
+        headerStr := string(headerByte)
+        result = "{\"response_body\":" + result + ",\"response_header\":" + headerStr + "}"
+        format := getOutputFormat(cliContext)
+        processOutput(result, format, cliContext.command.definition)
     }
-    headerStr := string(headerByte)
-    result = "{\"response_body\":" + result + ",\"response_header\":" + headerStr + "}"
 
-    format := getOutputFormat(cliContext)
-    processOutput(result, format, cliContext.command.definition)
     return nil
 }
 
@@ -1638,16 +1642,17 @@ func processResponse(response *http.Response, cliContext *Context) {
     bodyStr := string(bodyByte)
 
     contentType := getContentType(response)
+    util.CLIDebug(fmt.Sprintf("Api response status code:%v", response.StatusCode))
     if strings.Contains(contentType, xmlContentType) {
         bodyStr, err = util.ConvertXMLtoJson(bodyStr)
         if err != nil {
-            util.CliError.Errorln(err)
-            util.CliLogError(err)
+            util.CliError.Errorln(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "xml", err.Error()))
+            util.CliLogError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "xml", err.Error()))
+            fmt.Println(bodyStr)
             return
         }
     }
 
-    util.CLIDebug(fmt.Sprintf("Api response status code:%v", response.StatusCode))
     if isSuccess(response.StatusCode) {
         doOutput(bodyStr, response, cliContext)
         return
@@ -1703,15 +1708,15 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
     anonymousProfile := config.Profile{
         AuthMode: meta.AkSk,
     }
-    key, err := util.GenerateCryptKey()
+    key, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
         util.CLIDebug("Failed to generate key.")
-        return util.CliError.FomatError(err)
+        return util.CliError.FomatError(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
     }
-    nonceStr, err := util.GenerateCryptKey()
+    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
         util.CLIDebug("Failed to generate nonce.")
-        return util.CliError.FomatError(err)
+        return util.CliError.FomatError(util.GetMessage(util.MSG_AUTH_FAILED_ERROR))
     }
     anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
     ak, sk, domainId := cliContext.getAnonymousAKSK()
@@ -1725,10 +1730,10 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
         return util.UseError.FomatError(util.GetMessage(util.MSG_DOMAINId_REQUIRED_MISSING_ERROR))
     }
     if err := anonymousProfile.SetEncryptAkAndSk(ak, sk); err != nil {
-        return util.CliError.FomatError(err)
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     if err := anonymousProfile.SetDomainId(domainId); err != nil {
-        return util.UseError.FomatError(err)
+        return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     cliContext.profile = &anonymousProfile
     config.SetCurrentProfile(anonymousProfile)
@@ -1751,15 +1756,15 @@ func createAndSetUserProfile(cliContext *Context) error {
     anonymousProfile := config.Profile{
         AuthMode: meta.XAuthToken,
     }
-    key, err := util.GenerateCryptKey()
+    key, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
         util.CLIDebug("Failed to generate key.")
-        return util.CliError.FomatError(err)
+        return util.CliError.FomatError(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
     }
-    nonceStr, err := util.GenerateCryptKey()
+    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
         util.CLIDebug("Failed to generate nonce.")
-        return util.CliError.FomatError(err)
+        return util.CliError.FomatError(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
     }
     anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
 
@@ -1773,7 +1778,7 @@ func createAndSetUserProfile(cliContext *Context) error {
 
     ParamsLib = apiParamsLib
     if err := anonymousProfile.SetEncryptToken(token); err != nil {
-        return util.CliError.FomatError(err)
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     cliContext.profile = &anonymousProfile
     config.SetCurrentProfile(anonymousProfile)
@@ -1821,8 +1826,6 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
         util.Errorln(err)
         return
     }
-
-    util.SetCliLoggerFormat(command.service, command.operation)
 
     if command.isHelp {
         command.help(serviceCmd, write)

@@ -3,6 +3,7 @@ package meta
 
 import (
     "encoding/json"
+    "fmt"
     "hwcloudcli/util"
     "path/filepath"
     "time"
@@ -38,7 +39,7 @@ func (fc *FileCache) Load() error {
         return err
     }
     if fc.updateTime, err = fc.Data.Parse(dataByte); err != nil {
-        return err
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_FORMAT_ERROR, filepath.Base(fc.filename)))
     }
     fc.LoadFlag = true
     return nil

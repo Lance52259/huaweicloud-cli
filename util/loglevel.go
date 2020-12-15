@@ -73,7 +73,9 @@ func SetCliLoggerFormat(serviceName, apiName string) {
     cliFormat := &cliLogFormat{}
     cliFormat.serviceName = serviceName
     cliFormat.apiName = apiName
-    CliLog.SetFormatter(cliFormat)
+    if CliLog != nil {
+        CliLog.SetFormatter(cliFormat)
+    }
 }
 
 func (cl *CliLogger) Write(bytes []byte) (int, error) {
@@ -235,18 +237,18 @@ func SetCliAbsPath() error {
     if !strings.HasSuffix(cliName, binarySuffix) && IsWindows() {
         cliName = cliName + binarySuffix
     }
-    CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
+    CliFileAbsPath = filepath.Join(CliHome, cliName)
     // 在cliHome下 查找文件是否存在
     _, err = os.Stat(CliFileAbsPath)
     if err == nil || !os.IsNotExist(err) {
         return nil
     }
-    CLIDebug(fmt.Sprintf("%s not exist.", CliFileAbsPath))
+    CLIDebug(fmt.Sprintf("%s is not exist.", CliFileAbsPath))
     // 不存在则需从path中查找 windows不区分大小写，linux为大写PATH
     pathArray := strings.Split(os.Getenv(pathEnvironmentVar), string(os.PathListSeparator))
     for _, path := range pathArray {
         CliHome = path
-        CliFileAbsPath = CliHome + string(os.PathSeparator) + cliName
+        CliFileAbsPath = filepath.Join(CliHome, cliName)
         _, err := os.Stat(CliFileAbsPath)
 
         if err == nil || !os.IsNotExist(err) {

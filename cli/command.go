@@ -73,7 +73,7 @@ func getParamMessage(operations *meta.OperationList) (serviceParamSlice []string
 
 func printOperationDescription(description string, write io.Writer) {
     fmt.Fprintf(write, "%s%s\n", config.Description, config.Colon)
-    description = strings.Trim(description, config.OneSpaceStr)
+    description = strings.Trim(description, util.OneSpaceStr)
     description = strings.Trim(description, util.NewlineSeparator)
     descriptionArr := strings.Split(description, util.NewlineSeparator)
     length := len(descriptionArr)
@@ -86,7 +86,7 @@ func printOperationDescription(description string, write io.Writer) {
 
 func printOperationMethod(method string, write io.Writer) {
     fmt.Fprintf(write, "%s%s\n", config.Method, config.Colon)
-    method = strings.Trim(method, config.OneSpaceStr)
+    method = strings.Trim(method, util.OneSpaceStr)
     method = strings.Trim(method, util.NewlineSeparator)
     fmt.Fprintf(write, "%s%s\n\n", util.SpaceStr, method)
 }
@@ -265,7 +265,7 @@ func getPrintRowAndCol(paramLen, maxElemLen int) (int, int) {
 func appendStrip(v string, i int) string {
     v = util.SpaceStr + v
     for k := 0; k < i-2; k++ {
-        v += config.OneSpaceStr
+        v += util.OneSpaceStr
     }
     return v
 }

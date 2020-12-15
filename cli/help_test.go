@@ -144,13 +144,14 @@ func TestAssociationService(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     write.Reset()
-    AssociationService(write, "HWCloudCliTest", "Add")
+    operationList := meta.OperationList{ApiList: map[string][]string{"AddCorpPattern": {"v1"}, "AddFacesByBase64": {"v2"}}, IsMultiple: true}
+    AssociationService(write, &operationList, "HWCloudCliTest", "Add")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "AddCorpPattern")
         assert.Contains(t, write.String(), "AddFacesByBase64")
     }
-
-    AssociationService(write, "HWCloudCliTest", "ShowKeystone")
+    operationList = meta.OperationList{ApiList: map[string][]string{"ShowKeystoneMetadataFile": {"v1", "v2"}}, IsMultiple: true}
+    AssociationService(write, &operationList, "HWCloudCliTest", "ShowKeystone")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v1")
         assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v2")
