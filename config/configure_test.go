@@ -641,14 +641,17 @@ func TestIsInputKeyEmpty(t *testing.T) {
 }
 
 func TestSetLanguage(t *testing.T) {
+    configPath := meta.GetRootPath() + configFile
+    _ = os.Remove(configPath)
     conf, err := CreateConfiguration()
     assert.Nil(t, err)
     err = saveConfiguration(conf)
     assert.Nil(t, err)
     SetLanguage()
     assert.Equal(t, util.LangCn, util.Language)
-    configPath := meta.GetRootPath() + configFile
     _ = os.Remove(configPath)
+    SetLanguage()
+    assert.Equal(t, util.LangCn, util.Language)
 }
 
 func TestList(t *testing.T) {

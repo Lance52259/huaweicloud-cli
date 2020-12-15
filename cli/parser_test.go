@@ -696,6 +696,7 @@ func TestSetParamDefault(t *testing.T) {
 func TestIsStringValueValid(t *testing.T) {
     tmpParam := meta.InnerParam{
         ParamType: string(stringType),
+        ParamName: "adminpass",
         EnumValue: []interface{}{"testKey", "testValue", "test"},
         MaxLength: 10,}
     valid := IsStringValueValid(&tmpParam, "testKey")
@@ -715,6 +716,9 @@ func TestIsStringValueValid(t *testing.T) {
     assert.NotNil(t, valid)
     valid = IsStringValueValid(&tmpParam, "e2da96a5d2c845e284f0ad47f8ca8cb1")
     assert.Nil(t, valid)
+    tmpParam.Pattern = "[A-Za-z0-9!@$%^-_=+[{}]:,./?]*$"
+    valid = IsStringValueValid(&tmpParam, "e2da96a5d2")
+    assert.Equal(t, "参数adminpass的值格式不正确, 必须匹配正则: [A-Za-z0-9!@$%^-_=+[{}]:,./?]*$.", valid.Error())
 }
 
 func TestIsIntegerValueValid(t *testing.T) {

@@ -14,6 +14,7 @@ import (
     "regexp"
     "strconv"
     "strings"
+    "time"
 )
 
 type Configuration struct {
@@ -53,7 +54,7 @@ func CreateConfiguration() (Configuration, error) {
     return Configuration{
         Crypter:  key,
         Nonce:    nonceStr,
-        Language: util.LangCn,
+        Language: util.Language,
     }, nil
 }
 
@@ -734,7 +735,7 @@ func ModifyConfiguration(paramMap map[string]string) error {
             Crypter:        key,
             Nonce:          nonceStr,
             CurrentProfile: paramMap[ProfileField],
-            Language:       util.LangCn,
+            Language:       util.Language,
         }
     } else {
         configuration, err = GetConfiguration()
@@ -1243,11 +1244,16 @@ func AutoCompleteHelp(write io.Writer) {
 // 配置语言
 func SetLanguage() {
     c, err := GetConfiguration()
-    if err != nil {
-        return
-    }
-    if len(c.Language) > 0 && util.IsElemInSlice(c.Language, langList) {
+    if err == nil && len(c.Language) > 0 && util.IsElemInSlice(c.Language, langList) {
         util.Language = c.Language
+    } else {
+        // 根据时区设置默认lang
+        localTime := time.Now().Local().String()
+        if strings.HasSuffix(localTime, "+0800 CST") {
+            util.Language = util.LangCn
+        } else {
+            util.Language = util.LangEn
+        }
     }
 }
 
