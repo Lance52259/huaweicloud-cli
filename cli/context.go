@@ -15,7 +15,6 @@ import (
     "sort"
     "strconv"
     "strings"
-    "time"
 )
 
 type Context struct {
@@ -75,7 +74,7 @@ func NewCLIContext(command *Command, inputParams []string, regionValue string) (
 
 func (ctx *Context) transformInputParams(inputParams []string) (err error) {
     // 入参转换为map,方便后续处理
-    paramMap := parseInputParamToMap(inputParams, false)
+    paramMap := parseInputParamToMap(inputParams)
     // parse params and options
     for paramKey, paramValue := range paramMap {
         cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKey)
@@ -524,6 +523,75 @@ func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
     return cliRequest, err
 }
 
+// 将cli输入参数转换为内部API可识别参数
+// param为注入参数
+// paramsLib 内存param集合
+// optionLib 内部option集合
+func (ctx *Context) transformParam(paramKey, paramValue string, isReservedParam, isInterfaceParam bool) error {
+    var err error
+    asOptionParam := false
+    // 将参数中数组的索引转为模板中的[N]
+    originParamKey := replaceDigits(paramKey)
+    // 将参数放到ctx的对应位置
+    for index := 0; index < len(ParamsLib); index++ {
+        innerParam := ParamsLib[index]
+        requireParam := innerParam.ParamName
+        paramMach, containsParamObject := checkIsParamObject(requireParam, originParamKey)
+        if !paramMach {
+            continue
+        }
+        predictResult := isReservedParam && !isInterfaceParam
+        // 当前参数与无cli前缀的CLI系统参数重名，且无法确定为接口参数时，需询问用户参数位置归属
+        if checkNeedAskUser(requireParam, predictResult, containsParamObject) {
+            var systemParam bool
+            systemParam, _, asOptionParam, err = isInCustomizeBody(paramKey, paramValue, containsParamObject)
+            if err != nil {
+                return err
+            }
+            if systemParam {
+                return ctx.putParamToCtxByPosition(asOptionParam, option, paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue)
+            }
+        }
+        if err = checkNotBodyParam(paramValue, innerParam); err != nil {
+            return util.UseError.FomatError(err)
+        }
+        if !containsParamObject {
+            tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
+            tmpParamKey, err = transArrayQueryParam(tmpParamKey, paramValue, &innerParam)
+            if err != nil {
+                return util.UseError.FomatError(err)
+            }
+            return ctx.putParamToCtxByPosition(asOptionParam, ParamPosition(innerParam.Position), paramKey, util.ParamPrefix+tmpParamKey+util.EqualSign+paramValue)
+        } else {
+            return ctx.putParamToCtxByPosition(asOptionParam, ParamPosition(innerParam.Position), paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue)
+        }
+
+    }
+    if isInterfaceParam {
+        // 接口参数中不存在当前系统参数的同名参数，且入参中有cli-xx和xx时，忽略当前参数
+        return nil
+    }
+    if isReservedParam || paramKey == userProjectId {
+        return ctx.putParamToCtxByPosition(asOptionParam, option, paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue)
+    }
+    return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+}
+
+// 根据region，接口名，语言拼接本地文件的文件名
+func getTemplateNamePrefix(region string, operation []string) (suffix string) {
+    suffix = operation[0]
+    if len(operation) == 2 && operation[1] != util.NullString {
+        // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
+        apiVersion := strings.ReplaceAll(operation[1], config.Colon, atSign)
+        suffix += underLine + apiVersion
+    }
+    if region != util.NullString {
+        suffix += underLine + region
+    }
+    suffix += underLine + util.Language
+    return
+}
+
 // 获取接口region列表
 func GetApiRegionList(service, operation string, isMultiple bool) (*meta.ApiRegionList, bool, error) {
     isLocalCache := false
@@ -567,54 +635,6 @@ func SetInnerRequestFlag() {
     } else {
         InnerRequestFlag = false
     }
-}
-
-func getApiRegionListFromRemote(service, requestUrl string, operation []string, isMultiple bool) (*meta.ApiRegionList, error) {
-    if isMultiple && len(operation) == 1 {
-        // 如果服务是多版本服务，则接口调用时必须传入版本信息
-        return nil, util.UseError.FomatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
-    }
-    regionListUrl := fmt.Sprintf("%s?product_short=%s&api_name=%s", requestUrl, getServiceName(service), operation[0])
-    if len(operation) == 2 {
-        regionListUrl += "&info_version=" + operation[1]
-    }
-    util.CLIDebug(fmt.Sprintf("RegionListUrl=%v", regionListUrl))
-    request, err := http.NewRequest(getMethod, regionListUrl, bytes.NewBuffer([]byte(util.NullString)))
-    if err != nil {
-        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_GET_API_REGION_LIST_ERROR, err.Error()))
-    }
-
-    request.Header.Add(xLanguage, setFormatLang(util.Language))
-    response, err := sendRequest(request, false)
-    if err != nil {
-        if requestUrl == config.RegionListUrl {
-            requestUrl = config.RegionListUrlBackup
-            return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
-        }
-        return nil, err
-    }
-
-    bodyByte, err := parseResponseBody(response, meta.RegionCacheType)
-    if err != nil {
-        if requestUrl == config.RegionListUrl {
-            requestUrl = config.RegionListUrlBackup
-            return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
-        }
-        return nil, err
-    }
-
-    regionList, err := parseRegionList(bodyByte)
-    if err != nil {
-        return nil, err
-    }
-
-    regionListInfo := meta.ApiRegionList{}
-    regionListInfo.Service = service
-    regionListInfo.ApiName = operation[0]
-    regionListInfo.RegionList = regionList
-    regionListInfo.UpdateTime = time.Now().Unix()
-
-    return &regionListInfo, nil
 }
 
 // 从切片中获取目标预留的OutPut相关CLI系统参数的值，有cli-xx时取cli-xx的值，没有cli-xx时取原预留系统参数的值，两者都有时提示用户cli-xx优先识别
@@ -748,4 +768,15 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
         fmt.Println()
         util.PrintPrettyJson(bodyStr, write)
     }
+}
+
+func parseInputParamToMap(commandStr []string) map[string]string {
+    paramMap := make(map[string]string)
+    for i := 0; i < len(commandStr); i++ {
+        paramKey, paramValue := getParamDetail(commandStr[i])
+        if paramKey != util.NullString {
+            paramMap[paramKey] = paramValue
+        }
+    }
+    return paramMap
 }

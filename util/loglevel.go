@@ -233,7 +233,7 @@ func SetCliAbsPath() error {
         return err
     }
     cliName := filepath.Base(cmd)
-    CLIDebug(fmt.Sprintf("cliname=%s", cliName))
+    CLIDebug(fmt.Sprintf("cliName=%s", cliName))
     if !strings.HasSuffix(cliName, binarySuffix) && IsWindows() {
         cliName = cliName + binarySuffix
     }

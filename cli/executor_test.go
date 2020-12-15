@@ -14,18 +14,17 @@ import (
 )
 
 func TestPreProcessCommand(t *testing.T) {
-
     inputCommandStr1 := []string{"hcloud", "--debug", "--cli-region=XXX", "HWCloudCliTest", "ShowServer", "--server_id=XXXX"}
-    commandStr1 := preProcessCommand(inputCommandStr1)
-    assert.Equal(t, []string{"hcloud", "HWCloudCliTest", "ShowServer", "--debug", "--cli-region=XXX", "--server_id=XXXX"}, commandStr1)
+    preProcessCommand(inputCommandStr1)
+    assert.Equal(t, []string{"hcloud", "HWCloudCliTest", "ShowServer", "--debug", "--cli-region=XXX", "--server_id=XXXX"}, inputCommandStr1)
 
     inputCommandStr2 := []string{"hcloud", "--debug", "--cli-region=XXX", "--output=XXX", "HWCloudCliTest", "ShowServer", "--server_id=XXXX"}
-    commandStr2 := preProcessCommand(inputCommandStr2)
-    assert.Equal(t, []string{"hcloud", "HWCloudCliTest", "ShowServer", "--output=XXX", "--debug", "--cli-region=XXX", "--server_id=XXXX"}, commandStr2)
+    preProcessCommand(inputCommandStr2)
+    assert.Equal(t, []string{"hcloud", "HWCloudCliTest", "ShowServer", "--output=XXX", "--debug", "--cli-region=XXX", "--server_id=XXXX"}, inputCommandStr2)
 
     inputCommandStr3 := []string{"hcloud", "--debug", "--cli-region=XXX", "--cli-project-id=XXX"}
-    commandStr3 := preProcessCommand(inputCommandStr3)
-    assert.Equal(t, []string{"hcloud", "--debug", "--cli-region=XXX", "--cli-project-id=XXX"}, commandStr3)
+    preProcessCommand(inputCommandStr3)
+    assert.Equal(t, []string{"hcloud", "--debug", "--cli-region=XXX", "--cli-project-id=XXX"}, inputCommandStr3)
 }
 
 func TestCheckParamFormat(t *testing.T) {
@@ -62,40 +61,12 @@ func TestCheckParamFormat(t *testing.T) {
 }
 
 func TestHasDuplicateParam(t *testing.T) {
-
     params := []string{"--cli-region=XXX", "--cli-project-id=XXX"}
     err := hasDuplicateParam(params)
     assert.Nil(t, err)
     params = []string{"--cli-region=region2", "--cli-project-id=project", "--cli-region=region1"}
     err = hasDuplicateParam(params)
     assert.NotNil(t, err)
-}
-
-func TestGetCommandParams(t *testing.T) {
-
-    inputParams := []string{"hcloud", "update"}
-    commandParams := getCommandParams(inputParams)
-    assert.Equal(t, 0, len(commandParams))
-
-    inputParams = []string{"hcloud", "update", "--help"}
-    commandParams = getCommandParams(inputParams)
-    assert.Equal(t, []string{"--help"}, commandParams)
-
-    inputParams = []string{"hcloud", "configure", "set"}
-    commandParams = getCommandParams(inputParams)
-    assert.Equal(t, 0, len(commandParams))
-
-    inputParams = []string{"hcloud", "configure", "set", "--cli-profile=test", "--output=table"}
-    commandParams = getCommandParams(inputParams)
-    assert.Equal(t, []string{"--cli-profile=test", "--output=table"}, commandParams)
-
-    inputParams = []string{"hcloud", "HWCloudCliTest", "AddResource", "--page=2", "--cli-profile=test", "--output=table"}
-    commandParams = getCommandParams(inputParams)
-    assert.Equal(t, []string{"--page=2", "--cli-profile=test", "--output=table"}, commandParams)
-
-    inputParams = []string{"hcloud", "AddResource", "AddResource"}
-    commandParams = getCommandParams(inputParams)
-    assert.Equal(t, 0, len(commandParams))
 }
 
 func TestCheckServiceCommand(t *testing.T) {
@@ -177,8 +148,7 @@ func TestCheckRequiredParam(t *testing.T) {
     if err != nil {
         return
     }
-    inputParams := getCommandParams(serviceCmd)
-    err = checkRequiredParam(&command, inputParams)
+    err = checkRequiredParam(&command, serviceCmd[3:])
     assert.Nil(t, err)
     if err != nil {
         return
@@ -203,8 +173,7 @@ func TestCheckRequiredParam(t *testing.T) {
     if err != nil {
         return
     }
-    inputParams = getCommandParams(serviceCmd)
-    err = checkRequiredParam(&command, inputParams)
+    err = checkRequiredParam(&command, serviceCmd[3:])
     if err != nil {
         assert.Equal(t, "缺少必填参数: server.name", err.Error())
     }
@@ -418,9 +387,6 @@ func TestBuildBody(t *testing.T) {
     _, _, _, err := constructCommand(append(params, "--cli-region=br-iaas-odin1"), false)
     assert.Nil(t, err)
 
-    inputParams := getCommandParams(params)
-    assert.Nil(t, err)
-
     bodyMap := make(map[string]interface{})
     err = util.ConvertStrToMap(templateStr, &bodyMap)
     assert.Nil(t, err)
@@ -428,7 +394,7 @@ func TestBuildBody(t *testing.T) {
     templateMap := make(map[string]interface{})
     templateMap[paramPositionBody] = bodyMap
 
-    objMap, _ := buildBody(inputParams, templateMap)
+    objMap, _ := buildBody(params[3:], templateMap)
     objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
     targetBody = strings.Replace(targetBody, util.NewlineSeparator, util.NullString, -1)
@@ -572,11 +538,11 @@ func TestParseCliInputParam(t *testing.T) {
     targetMap[config.Mode] = "token"
     targetMap[config.ProfileField] = "test"
 
-    paramMap := parseInputParamToMap(cmd, true)
+    paramMap := parseInputParamToMap(cmd[3:])
     assert.Equal(t, targetMap, paramMap)
 
     cmd = []string{"hcloud", "configure", "set", "--cli-profile=", "--cli-mode=token", "--cli-x-auth-token=1"}
-    paramMap = parseInputParamToMap(cmd, true)
+    paramMap = parseInputParamToMap(cmd[3:])
     assert.Equal(t, map[string]string{config.ModeWithCli: "token", config.XAuthTokenWithCli: "1"}, paramMap)
 }
 
@@ -593,25 +559,14 @@ func TestGetParamMapAndCheck(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, targetMap, paramMap)
 
-    cmd = []string{"hcloud", "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1", "--region"}
+    cmd = []string{"hcloud", "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1"}
     paramMap, err = getParamMapAndCheck(operation, cmd)
     assert.Nil(t, err)
     assert.Equal(t, map[string]string{config.Mode: "token", config.ProfileField: "test", config.XAuthToken: "1"}, paramMap)
 
-    cmd = []string{"hcloud", "configure"}
+    cmd = []string{"hcloud", "configure", "set"}
     paramMap, _ = getParamMapAndCheck(operation, cmd)
-    assert.Nil(t, paramMap)
-}
-
-func TestTransformParam(t *testing.T) {
-    key := "cli-username"
-    value := "xxxx"
-    ctx := &Context{}
-    err := ctx.transformParam(key, value, true, false)
-    assert.Nil(t, err)
-    expectParam := util.ParamPrefix + key + util.EqualSign + value
-    assert.True(t, len(ctx.authParams) == 1)
-    assert.Equal(t, expectParam, ctx.authParams[0])
+    assert.Equal(t, map[string]string{}, paramMap)
 }
 
 func TestCreateAndSetAnonymousProfile(t *testing.T) {
@@ -962,13 +917,13 @@ func TestIsInParamWhitelist(t *testing.T) {
 func TestGetFileDirAndName(t *testing.T) {
     paramValue := "test.json"
     filePathTemp, _ := os.Getwd()
-    dir, fileName, err := GetFileDirAndName(paramValue)
+    dir, fileName, err := getFileDirAndName(paramValue)
     assert.Nil(t, err)
     assert.Equal(t, dir, filePathTemp)
     assert.Equal(t, fileName, paramValue)
 
     paramValue2 := "D:/TEST/test.json"
-    dir, fileName, err = GetFileDirAndName(paramValue2)
+    dir, fileName, err = getFileDirAndName(paramValue2)
     assert.Nil(t, err)
     splits := strings.Split(dir, string(os.PathSeparator))
     assert.Equal(t, splits[0], "D:")
@@ -1150,6 +1105,24 @@ func TestProcessServiceCommand(t *testing.T) {
     }
     processServiceCommand(serviceCmd, write)
     assert.True(t, true)
+}
+
+func TestPreCheckHelp(t *testing.T) {
+    input := []string{hCloud}
+    result := preCheckHelp(input)
+    assert.True(t, result)
+
+    input = []string{"hcloud", "--help"}
+    result = preCheckHelp(input)
+    assert.True(t, result)
+
+    input = []string{"hcloud", "--xxx", "--region"}
+    result = preCheckHelp(input)
+    assert.False(t, result)
+
+    input = []string{"hcloud", "ecs", "ListServersDetails", "--offset=1"}
+    result = preCheckHelp(input)
+    assert.False(t, result)
 }
 
 func TestSetCliIsMutual(t *testing.T) {

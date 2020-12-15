@@ -509,7 +509,7 @@ func TestSetConfigure(t *testing.T) {
         currentProfile = configuration.CurrentProfile
         configuration.deleteProfile(profileName)
         profile, isProfileExist := configuration.GetProfile(profileName)
-        assert.Equal(t, util.NullString, profile.ProfileName)
+        assert.Equal(t, profileName, profile.ProfileName)
         assert.False(t, isProfileExist)
     }
     SetConfigure(paramMap)

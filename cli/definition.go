@@ -328,3 +328,17 @@ var CmdOperations = map[string]func(param []string, write io.Writer){
     autoCompleteOperate: doAutoCompleteCmd,
     logOperate:          doLogCmd,
 }
+
+type updateStep int
+
+const (
+    checkVersion updateStep = iota
+    downloadTool
+    checkSha
+)
+
+var updateErrorPrefix = map[updateStep]string{
+    checkVersion: util.MSG_UPDATE_GET_NEW_VERSION_ERROR,
+    downloadTool: util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR,
+    checkSha:     util.MSG_UPDATE_GET_SHA_VALUE_ERROR,
+}

@@ -312,13 +312,9 @@ func LoadCurrentProfile() (Profile, error) {
 // 校验configure级命令的参数
 func CheckConfigureParam(paramMap map[string]string, operation string) error {
     var flag bool
-    paramList, ok := ConfigureParams[operation]
-    if !ok {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_UNKNOW_COMMAND_ERROR, operation))
-    }
-
     for k := range paramMap {
-        for _, param := range paramList {
+        flag = false
+        for _, param := range ConfigureParams[operation] {
             // 若参数等于系统参数或带cli-前缀的系统参数
             if k == param || k == ReservedParamLib[param] {
                 flag = true
@@ -328,7 +324,6 @@ func CheckConfigureParam(paramMap map[string]string, operation string) error {
         if !flag {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, k))
         }
-        flag = false
     }
     return nil
 }
@@ -337,13 +332,13 @@ func CheckConfigureParam(paramMap map[string]string, operation string) error {
 func NormalInit(paramMap map[string]string) {
     configuration, err := CreateConfiguration()
     if err != nil {
-        util.CliError.Errorln(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR))
+        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, err.Error()))
         return
     }
 
     profile := Profile{config: &configuration, AuthMode: meta.AkSk, ProfileName: DefaultProfile}
     if err := setProfileValue(paramMap, &profile); err != nil {
-        util.Errorln(err)
+        util.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, err.Error()))
         return
     }
 
@@ -353,8 +348,7 @@ func NormalInit(paramMap map[string]string) {
         configPath := meta.GetRootPath() + configFile
         cipherPath := meta.GetRootPath() + cipherFile
         cipherRootPath := meta.GetRootPath() + cipherRoot
-        util.CLIDebug("Failed to save config:" + err.Error())
-        util.CliError.Errorln(fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR)))
+        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, err.Error()))
         util.RemovePath(configPath, cipherPath, cipherRootPath)
         return
     }
@@ -477,7 +471,6 @@ func getInitParam(paramMap map[string]string, key string) error {
         if util.IsContainParam(key, []string{AccessKey, SecretKey}) {
             return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, key))
         }
-        paramMap[key] = util.NullString
     } else {
         if err := checkAKSKLen(key, inputStr); err != nil {
             return util.UseError.FomatError(err)
@@ -1336,7 +1329,7 @@ func ShowLogConfig(write io.Writer) {
     }
     jsonStr, err := getJsonByte(cliLogger)
     if err != nil {
-        util.CliError.Errorln(util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR))
+        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
         return
     }
     util.PrintPrettyJson(string(jsonStr), write)
@@ -1409,7 +1402,7 @@ func SetLogConfig(paramMap map[string]string) error {
 
     logConfigBytes, err := json.MarshalIndent(logFile, util.NullString, util.Tabs)
     if err != nil {
-        return util.CliError.FomatError(err)
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
     }
     path := meta.GetRootPath() + util.CliLogConfigName
     err = ioutil.WriteFile(path, logConfigBytes, 0600)
@@ -1417,7 +1410,7 @@ func SetLogConfig(paramMap map[string]string) error {
         util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
         return nil
     }
-    return util.CliError.FomatError(err)
+    return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
 }
 
 // 从根路径获取logConfig文件内容
@@ -1433,9 +1426,11 @@ func readLogConfigFile(filePath string, cliLogger *util.CliLogger) error {
     if err != nil {
         if os.IsPermission(err) {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR, filePath))
+        } else if os.IsNotExist(err) {
+            return fmt.Errorf(util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR))
+        } else {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
         }
-        return fmt.Errorf(util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR))
-
     }
     if info.Size() > util.MaxMetadataFileSize {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR, filePath))
@@ -1444,8 +1439,11 @@ func readLogConfigFile(filePath string, cliLogger *util.CliLogger) error {
     if err != nil {
         if os.IsPermission(err) {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR, filePath))
+        } else if os.IsNotExist(err) {
+            return fmt.Errorf(util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR))
+        } else {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
         }
-        return fmt.Errorf(util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR))
     }
     if err = json.Unmarshal(configBytes, cliLogger); err != nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR, filePath))

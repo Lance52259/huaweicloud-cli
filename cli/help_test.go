@@ -238,6 +238,15 @@ func TestGetProductTemplate(t *testing.T) {
     assert.NotNil(t, contain)
 }
 
+func TestGetApiRegionListFromRemote(t *testing.T) {
+    InnerRequestFlag = true
+    requestUrl := "https://self.wlcb1api.inhuawei.com/APIExplorerServer/v4/regions"
+    operation := []string{"ApiexplorerAuthFalse", "v1"}
+    regionList, err := getApiRegionListFromRemote("HWCloudCliTest", requestUrl, operation, true)
+    assert.Nil(t, err)
+    assert.Contains(t, regionList.RegionList, "br-iaas-odin1")
+}
+
 func TestSetFormatLang(t *testing.T) {
     result := setFormatLang("cn")
     assert.Equal(t, "zh-cn", result)

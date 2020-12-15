@@ -22,23 +22,7 @@ import (
     "time"
 )
 
-// 根据region，接口名，语言拼接本地文件的文件名
-func getTemplateNamePrefix(region string, operation []string) (suffix string) {
-    suffix = operation[0]
-    if len(operation) == 2 && operation[1] != util.NullString {
-        // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
-        apiVersion := strings.ReplaceAll(operation[1], config.Colon, atSign)
-        suffix += underLine + apiVersion
-    }
-    if region != util.NullString {
-        suffix += underLine + region
-    }
-    suffix += underLine + util.Language
-    return
-}
-
 func checkParamFormat(param string) bool {
-
     if isNoValueParam(param) {
         return true
     }
@@ -81,27 +65,6 @@ func isHelpParam(input string) bool {
 
 func isNoValueParam(input string) bool {
     return util.IsContainParam(input, cliNoValueParamList)
-}
-
-func getCommandParams(input []string) []string {
-    if len(input) < 2 {
-        return nil
-    }
-    product := input[1]
-
-    if isParam(product) {
-        return input[1:]
-    }
-
-    if IsSingleSystemCommand(product) && (len(input) > 2) {
-        return input[2:]
-    }
-
-    if len(input) > 3 {
-        return input[3:]
-    }
-
-    return nil
 }
 
 func getParamDetail(param string) (paramKey, paramValue string) {
@@ -306,7 +269,7 @@ func checkServiceAndOperation(commandStr []string, write io.Writer) (bool, bool)
 }
 
 // 获取文件目录和文件名
-func GetFileDirAndName(paramValue string) (string, string, error) {
+func getFileDirAndName(paramValue string) (string, string, error) {
     paramValue = filepath.FromSlash(paramValue)
     dir := filepath.Dir(paramValue)
     fileName := filepath.Base(paramValue)
@@ -327,7 +290,7 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
     if err != nil {
         return err
     }
-    _, filename, err := GetFileDirAndName(realPath)
+    _, filename, err := getFileDirAndName(realPath)
     if err != nil {
         return err
     }
@@ -350,7 +313,7 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
     processOutput(result, format, cliContext.command.definition)
 
     _, paramValue := getParamDetail(cliContext.pathParams[0])
-    dir, objectName, err := GetFileDirAndName(paramValue)
+    dir, objectName, err := getFileDirAndName(paramValue)
     if err != nil {
         return util.UseError.FomatError(err)
     }
@@ -624,28 +587,12 @@ func operatorMeta(metaCommand []string, write io.Writer) {
     meta.ClearMeta()
 }
 
-func parseInputParamToMap(commandStr []string, isSystemCommand bool) (paramMap map[string]string) {
-    paramSlice := commandStr[:]
-    if isSystemCommand {
-        if len(commandStr) <= 3 {
-            return nil
-        }
-        paramSlice = commandStr[3:]
-    }
-
-    paramMap = make(map[string]string)
-    for index := 0; index < len(paramSlice); index++ {
-        paramKey, paramValue := getParamDetail(paramSlice[index])
-        if paramKey != util.NullString {
-            paramMap[paramKey] = paramValue
-        }
-    }
-
-    return paramMap
-}
-
 func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, error) {
-    paramMap := parseInputParamToMap(cmdStr, true)
+    err := checkParamsFormat(cmdStr[3:])
+    if err != nil {
+        return nil, err
+    }
+    paramMap := parseInputParamToMap(cmdStr[3:])
     return paramMap, config.CheckConfigureParam(paramMap, operation)
 }
 
@@ -681,14 +628,22 @@ func doLogCmd(multiLevelCmd []string, write io.Writer) {
     if strings.EqualFold(operation, config.ShowOperation) {
         if len(multiLevelCmd) > 3 {
             util.UseError.Errorln(fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, multiLevelCmd[3])))
+            config.LogDetailOperationHelp(operation, write)
             return
         }
         config.ShowLogConfig(write)
         return
     }
-    paramMap := parseInputParamToMap(multiLevelCmd, true)
 
-    err := config.SetLogConfig(paramMap)
+    err := checkParamsFormat(multiLevelCmd[3:])
+    if err != nil {
+        util.Errorln(err)
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, logOperate, operation)))
+        return
+    }
+
+    paramMap := parseInputParamToMap(multiLevelCmd[3:])
+    err = config.SetLogConfig(paramMap)
     if err != nil {
         util.Errorln(err)
     }
@@ -709,7 +664,7 @@ func doConfigureCmd(multiLevelCmd []string, write io.Writer) {
     paramMap, err := getParamMapAndCheck(operation, multiLevelCmd)
     if err != nil {
         util.UseError.Errorln(err)
-        config.ConfigureOperationHelp(operation, write)
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, configureOperate, operation)))
         return
     }
     if operationFunc, ok := config.ConfigureOperations[operation]; ok {
@@ -1004,60 +959,6 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
     }
 
     return paramKey[:strings.LastIndex(paramKey, util.Separator)], nil
-}
-
-// 将cli输入参数转换为内部API可识别参数
-// param为注入参数
-// paramsLib 内存param集合
-// optionLib 内部option集合
-func (ctx *Context) transformParam(paramKey, paramValue string, isReservedParam, isInterfaceParam bool) error {
-    var err error
-    asOptionParam := false
-    // 将参数中数组的索引转为模板中的[N]
-    originParamKey := replaceDigits(paramKey)
-    // 将参数放到ctx的对应位置
-    for index := 0; index < len(ParamsLib); index++ {
-        innerParam := ParamsLib[index]
-        requireParam := innerParam.ParamName
-        paramMach, containsParamObject := checkIsParamObject(requireParam, originParamKey)
-        if !paramMach {
-            continue
-        }
-        predictResult := isReservedParam && !isInterfaceParam
-        // 当前参数与无cli前缀的CLI系统参数重名，且无法确定为接口参数时，需询问用户参数位置归属
-        if checkNeedAskUser(requireParam, predictResult, containsParamObject) {
-            var systemParam bool
-            systemParam, _, asOptionParam, err = isInCustomizeBody(paramKey, paramValue, containsParamObject)
-            if err != nil {
-                return err
-            }
-            if systemParam {
-                return ctx.putParamToCtxByPosition(asOptionParam, option, paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue)
-            }
-        }
-        if err = checkNotBodyParam(paramValue, innerParam); err != nil {
-            return util.UseError.FomatError(err)
-        }
-        if !containsParamObject {
-            tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
-            tmpParamKey, err = transArrayQueryParam(tmpParamKey, paramValue, &innerParam)
-            if err != nil {
-                return util.UseError.FomatError(err)
-            }
-            return ctx.putParamToCtxByPosition(asOptionParam, ParamPosition(innerParam.Position), paramKey, util.ParamPrefix+tmpParamKey+util.EqualSign+paramValue)
-        } else {
-            return ctx.putParamToCtxByPosition(asOptionParam, ParamPosition(innerParam.Position), paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue)
-        }
-
-    }
-    if isInterfaceParam {
-        // 接口参数中不存在当前系统参数的同名参数，且入参中有cli-xx和xx时，忽略当前参数
-        return nil
-    }
-    if isReservedParam || paramKey == userProjectId {
-        return ctx.putParamToCtxByPosition(asOptionParam, option, paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue)
-    }
-    return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 }
 
 // 交互，让用户判断当前参数是系统参数/接口参数/同时为系统参数&接口参数
@@ -1676,13 +1577,18 @@ func processResponse(response *http.Response, cliContext *Context) {
 }
 
 func hasDuplicateParam(inputParams []string) error {
-    sort.Strings(inputParams)
-    for index := 0; index < len(inputParams)-1; index++ {
-        if strings.EqualFold(inputParams[index], inputParams[index+1]) && isNoValueParam(inputParams[index]) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, inputParams[index]))
+    tempParams := make([]string, len(inputParams))
+    copy(tempParams, inputParams)
+    sort.Strings(tempParams)
+    for index := 0; index < len(tempParams)-1; index++ {
+        if !isParam(tempParams[index]) || !isParam(tempParams[index+1]) {
+            continue
         }
-        paramKeyCur, _ := getParamDetail(inputParams[index])
-        paramKeyPost, _ := getParamDetail(inputParams[index+1])
+        if strings.EqualFold(tempParams[index], tempParams[index+1]) && isNoValueParam(tempParams[index]) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, tempParams[index]))
+        }
+        paramKeyCur, _ := getParamDetail(tempParams[index])
+        paramKeyPost, _ := getParamDetail(tempParams[index+1])
         if paramKeyCur == paramKeyPost {
             cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKeyCur)
             if cliReservedParam {
@@ -1836,16 +1742,15 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
     if regionIndex >= 0 {
         serviceCmd = append(serviceCmd[:regionIndex], serviceCmd[regionIndex+1:]...)
     }
-    inputParams := getCommandParams(serviceCmd)
 
     // 校验必填参数
-    if err := checkRequiredParam(&command, inputParams); err != nil {
+    if err := checkRequiredParam(&command, serviceCmd[3:]); err != nil {
         util.UseError.Errorln(err)
         util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_API_HELP_TIP, command.service, command.operation)))
         return
     }
 
-    cliContext, err := NewCLIContext(&command, inputParams, regionValue)
+    cliContext, err := NewCLIContext(&command, serviceCmd[3:], regionValue)
     if err != nil {
         util.Errorln(err)
         return
@@ -1858,7 +1763,7 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
     command.execute(cliContext)
 }
 
-func preProcessCommand(commandStr []string) []string {
+func preProcessCommand(commandStr []string) {
     // 把非参数字段移动到参数前
     optionIdx := 0
     for index := 0; index < len(commandStr); index++ {
@@ -1872,36 +1777,27 @@ func preProcessCommand(commandStr []string) []string {
                 break
             }
         }
-
     }
-    return commandStr
 }
 
 func ProcessCommand(inputCmd []string) {
-    command := preProcessCommand(inputCmd)
-    // 校验参数是否合法
-    inputParams := getCommandParams(command)
-    if err := checkParamsFormat(inputParams); err != nil {
-        util.UseError.Errorln(err)
-        return
-    }
+    // 把非参数字段移动到参数前
+    preProcessCommand(inputCmd)
 
     // 校验参数是否重复
-    err := hasDuplicateParam(inputParams)
+    err := hasDuplicateParam(inputCmd)
     if err != nil {
         util.UseError.Errorln(err)
         return
     }
-
-    // 移除某些参数(--debug -y)
-    command = removeSystemParam(command, util.ParamDebug, yes)
     write := io.Writer(os.Stdout)
-    // 处理 hcloud 与 hcloud --help
-    if !PreCheckInput(command) {
+
+    // 处理 hcloud(command长度小于2的情况) 与 hcloud --help
+    if preCheckHelp(inputCmd) {
         // 上报用户信息
         wg.Add(1)
-        go SendHelpReportInfo(util.NullString, command)
-        if len(command) < 2 {
+        go SendHelpReportInfo(util.NullString, inputCmd)
+        if len(inputCmd) < 2 {
             SystemHelp(false, write)
         } else {
             SystemHelp(true, write)
@@ -1910,14 +1806,44 @@ func ProcessCommand(inputCmd []string) {
         return
     }
 
-    product := strings.ToLower(command[1])
+    // 移除某些参数(--debug -y)
+    inputCmd = removeSystemParam(inputCmd, util.ParamDebug, yes)
 
+    product := strings.ToLower(inputCmd[1])
+    // 处理系统命令
     if operationFunc, ok := CmdOperations[product]; ok {
-        operationFunc(command, write)
+        operationFunc(inputCmd, write)
         return
     }
-    processServiceCommand(command, write)
+
+    // 校验参数是否合法
+    if isParam(inputCmd[1]) {
+        err = checkParamsFormat(inputCmd[1:])
+    } else {
+        err = checkParamsFormat(inputCmd[3:])
+    }
+    if err != nil {
+        util.UseError.Errorln(err)
+        return
+    }
+
+    processServiceCommand(inputCmd, write)
     wg.Wait()
+}
+
+// 校验传入的命令是否是hcloud和hcloud --help
+func preCheckHelp(input []string) bool {
+    // hcloud
+    if len(input) < 2 {
+        return true
+    }
+
+    // hcloud --help
+    if len(input) == 2 && input[1] == paramHelp {
+        return true
+    }
+
+    return false
 }
 
 func removeSystemParam(inputParams []string, targetParams ...string) []string {

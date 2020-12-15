@@ -95,8 +95,7 @@ Params:
     if err != nil {
         return
     }
-    inputParams := getCommandParams(serviceCmd)
-    ctx, err := NewCLIContext(&command, inputParams, region)
+    ctx, err := NewCLIContext(&command, serviceCmd[3:], region)
     assert.Nil(t, err)
     if err != nil {
         return

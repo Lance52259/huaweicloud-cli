@@ -184,7 +184,15 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
     }
     command.definition, err = getProductTemplate(command.service, operation, region, operationList.IsMultiple)
     if err != nil {
-        return err
+        if util.Language != util.LangEn {
+            return
+        }
+        util.Language = util.LangCn
+        command.definition, err = getProductTemplate(command.service, operation, region, operationList.IsMultiple)
+        util.Language = util.LangEn
+        if err != nil {
+            return
+        }
     }
     getAuthTemplate(command.definition, ctx.bodyParams)
     ctx.command = &command
