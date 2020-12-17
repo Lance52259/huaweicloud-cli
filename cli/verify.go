@@ -145,8 +145,12 @@ func isMetaCmdValid(metaCommand []string) bool {
 }
 
 func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, error) {
-    err := checkParamsFormat(cmdStr[3:])
-    if err != nil {
+    if strings.EqualFold(operation, config.TestOperation) || strings.EqualFold(operation, config.InitOperation) {
+        if len(cmdStr) > 3 {
+            return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, cmdStr[3]))
+        }
+        return nil, nil
+    } else if err := checkParamsFormat(cmdStr[3:]); err != nil {
         return nil, err
     }
     paramMap := parseInputParamToMap(cmdStr[3:])

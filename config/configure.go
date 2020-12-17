@@ -1351,31 +1351,8 @@ func checkIntTypeParam(key, param string) (int, error) {
     return value, nil
 }
 
-func checkLogSetParam(paramMap map[string]string) (map[string]int, error) {
-    logMap := make(map[string]int, 4)
-    if len(paramMap) == 0 {
-        return logMap, fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR))
-    }
-    for k, v := range paramMap {
-        operationFunc, ok := LogCheckOperations[k]
-        if !ok {
-            return logMap, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, k))
-        }
-        value, err := operationFunc(k, v)
-        if err != nil {
-            return logMap, err
-        }
-        logMap[k] = value
-    }
-    return logMap, nil
-}
-
 // 设置日志相关参数
-func SetLogConfig(paramMap map[string]string) error {
-    newParamMap, err := checkLogSetParam(paramMap)
-    if err != nil {
-        return util.UseError.FomatError(err)
-    }
+func SetLogConfig(paramMap map[string]int) error {
     logFile, err := GetLogConfig()
     if err != nil {
         if err.Error() != util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR) {
@@ -1384,19 +1361,19 @@ func SetLogConfig(paramMap map[string]string) error {
         logFile = util.NewDefaultLogger(meta.GetLogPath())
     }
 
-    if levelValue, ok := newParamMap[level]; ok {
+    if levelValue, ok := paramMap[level]; ok {
         logFile.SetLevel(levelValue)
     }
 
-    if numValue, ok := newParamMap[maxFileNum]; ok {
+    if numValue, ok := paramMap[maxFileNum]; ok {
         logFile.MaxFileNum = numValue
     }
 
-    if sizeValue, ok := newParamMap[maxFileSize]; ok {
+    if sizeValue, ok := paramMap[maxFileSize]; ok {
         logFile.MaxFileSize = int64(sizeValue)
     }
 
-    if timeValue, ok := newParamMap[retentionPeriod]; ok {
+    if timeValue, ok := paramMap[retentionPeriod]; ok {
         logFile.LogRetentionPeriod = timeValue
     }
 
@@ -1439,11 +1416,9 @@ func readLogConfigFile(filePath string, cliLogger *util.CliLogger) error {
     if err != nil {
         if os.IsPermission(err) {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR, filePath))
-        } else if os.IsNotExist(err) {
-            return fmt.Errorf(util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR))
-        } else {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
         }
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
+
     }
     if err = json.Unmarshal(configBytes, cliLogger); err != nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR, filePath))

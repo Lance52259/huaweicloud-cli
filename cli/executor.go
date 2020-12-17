@@ -483,11 +483,36 @@ func doLogCmd(multiLevelCmd []string, write io.Writer) {
         return
     }
 
-    paramMap := parseInputParamToMap(multiLevelCmd[3:])
+    paramMap, err := checkLogSetParam(parseInputParamToMap(multiLevelCmd[3:]))
+    if err != nil {
+        util.Errorln(err)
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, logOperate, operation)))
+        return
+    }
+
     err = config.SetLogConfig(paramMap)
     if err != nil {
         util.Errorln(err)
     }
+}
+
+func checkLogSetParam(paramMap map[string]string) (map[string]int, error) {
+    logMap := make(map[string]int, 4)
+    if len(paramMap) == 0 {
+        return logMap, fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR))
+    }
+    for k, v := range paramMap {
+        operationFunc, ok := config.LogCheckOperations[k]
+        if !ok {
+            return logMap, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, k))
+        }
+        value, err := operationFunc(k, v)
+        if err != nil {
+            return logMap, err
+        }
+        logMap[k] = value
+    }
+    return logMap, nil
 }
 
 func doConfigureCmd(multiLevelCmd []string, write io.Writer) {

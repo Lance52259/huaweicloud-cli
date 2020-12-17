@@ -739,3 +739,43 @@ func TestProcessServiceCommand(t *testing.T) {
     processServiceCommand(serviceCmd, write)
     assert.True(t, true)
 }
+
+func TestCheckLogSetParam(t *testing.T) {
+    paramMap := make(map[string]string)
+    logMap := make(map[string]int, 4)
+    paramMap["retention-period"] = "test"
+    result, err := checkLogSetParam(paramMap)
+    assert.NotNil(t, err)
+    paramMap["retention-period"] = "30"
+    result, err = checkLogSetParam(paramMap)
+    assert.Nil(t, err)
+    logMap["retention-period"] = 30
+    assert.Equal(t, logMap, result)
+
+    paramMap["max-file-size"] = "test"
+    result, err = checkLogSetParam(paramMap)
+    assert.NotNil(t, err)
+    paramMap["max-file-size"] = "10"
+    result, err = checkLogSetParam(paramMap)
+    assert.Nil(t, err)
+    logMap["max-file-size"] = 10
+    assert.Equal(t, logMap, result)
+
+    paramMap["max-file-num"] = "test"
+    result, err = checkLogSetParam(paramMap)
+    assert.NotNil(t, err)
+    paramMap["max-file-num"] = "10"
+    result, err = checkLogSetParam(paramMap)
+    assert.Nil(t, err)
+    logMap["max-file-num"] = 10
+    assert.Equal(t, logMap, result)
+
+    paramMap["level"] = "test"
+    result, err = checkLogSetParam(paramMap)
+    assert.NotNil(t, err)
+    paramMap["level"] = "info"
+    result, err = checkLogSetParam(paramMap)
+    assert.Nil(t, err)
+    logMap["level"] = 4
+    assert.Equal(t, logMap, result)
+}

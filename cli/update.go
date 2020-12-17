@@ -244,11 +244,9 @@ func checkShaValue(body []byte, url string) error {
 // cli工具升级：校验sha256文件，替换为最新cli工具
 func upgrade() error {
     systemType, fileType, contentType := getUpdateParam()
-    var fileName string
+    fileName := "huaweicloud-cli-" + systemType + util.ParamOnePrefix + runtime.GOARCH + util.Separator + fileType
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         fileName = "huaweicloud-cli-" + systemType + util.ParamOnePrefix + runtime.GOARCH + util.ParamOnePrefix + meta.EnvType + util.Separator + fileType
-    } else {
-        fileName = "huaweicloud-cli-" + systemType + util.ParamOnePrefix + runtime.GOARCH + util.Separator + fileType
     }
     url := config.DepositoryUrl + "latest/" + fileName
     util.CLIDebug("Downloading the CLI Tool of the New Version.")
@@ -261,7 +259,18 @@ func upgrade() error {
         return err
     }
 
-    tempPath, err := writeNewHcloudTool(body, fileName)
+    randomString, err := util.GenerateRandomData(12)
+    if err != nil {
+        randomString = hCloud
+    }
+    tempDir := filepath.Join(os.TempDir(), randomString)
+    if err = os.MkdirAll(tempDir, 0755); err != nil {
+        tempDir = os.TempDir()
+    } else {
+        defer os.Remove(tempDir)
+    }
+
+    tempPath, err := writeNewHcloudTool(body, tempDir, fileName)
     if err != nil {
         return err
     }
@@ -296,19 +305,9 @@ func upgrade() error {
 }
 
 // 下载压缩包至临时目录
-func writeNewHcloudTool(body []byte, fileName string) (string, error) {
-    randomString, err := util.GenerateRandomData(12)
-    if err != nil {
-        randomString = hCloud
-    }
-    tempDir := filepath.Join(os.TempDir(), randomString)
-    if err = os.MkdirAll(tempDir, 0755); err != nil {
-        tempDir = os.TempDir()
-    } else {
-        defer os.Remove(tempDir)
-    }
+func writeNewHcloudTool(body []byte, tempDir, fileName string) (string, error) {
     tempPath := filepath.Join(tempDir, fileName)
-    err = ioutil.WriteFile(tempPath, body, 0644)
+    err := ioutil.WriteFile(tempPath, body, 0644)
     if err != nil {
         if os.IsPermission(err) {
             return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, tempDir))

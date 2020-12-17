@@ -126,7 +126,6 @@ func replaceExchangeTokenParam(globalService, hasProjectParam bool, profile conf
 
 func getUserAuthParam(input []string, ctx *Context) error {
     var paramSlice []string
-    var err error
     str := util.ParamPrefix + "auth.identity.methods" + util.EqualSign + config.Password
     paramSlice = append(paramSlice, str)
     ctx.bodyParams = replaceParam(input, paramSlice)
@@ -140,31 +139,7 @@ func getUserAuthParam(input []string, ctx *Context) error {
             return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Region))
         }
     }
-
-    var command Command
-    tempLang := util.Language
-    command.service = iamServer
-    operation, operationList, opeErr := isOperationValid(iamServer, getTokenByPassword)
-    if opeErr != nil {
-        if util.Language != util.LangEn {
-            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, getTokenByPassword))
-        }
-        util.Language = util.LangCn
-        operation, operationList, opeErr = isOperationValid(iamServer, getTokenByPassword)
-        if opeErr != nil {
-            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, getTokenByPassword))
-        }
-    }
-
-    command.definition, err = getProductTemplate(command.service, operation, region, operationList.IsMultiple)
-    if err != nil {
-        return err
-    }
-    util.Language = tempLang
-    getAuthTemplate(command.definition, ctx.bodyParams)
-    ctx.command = &command
-
-    return nil
+    return checkAndGetAuthYaml(getTokenByPassword, region, ctx)
 }
 
 // 构建用原有token换取调用接口的token时需要的参数
@@ -184,18 +159,22 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
         }
     }
 
+    return checkAndGetAuthYaml(exchangeToken, region, ctx)
+}
+
+func checkAndGetAuthYaml(operation, region string, ctx *Context) (err error) {
     var command Command
     command.service = iamServer
-    tempLang := util.Language
-    operation, operationList, opeErr := isOperationValid(iamServer, exchangeToken)
+    tempLang := requestHeaderLang
+    operation, operationList, opeErr := isOperationValid(iamServer, operation)
     if opeErr != nil {
-        if util.Language != util.LangEn {
-            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, exchangeToken))
+        if requestHeaderLang == requestHeaderCn {
+            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, operation))
         }
-        util.Language = util.LangCn
-        operation, operationList, opeErr = isOperationValid(iamServer, exchangeToken)
+        requestHeaderLang = requestHeaderCn
+        operation, operationList, opeErr = isOperationValid(iamServer, operation)
         if opeErr != nil {
-            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, exchangeToken))
+            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, operation))
         }
     }
 
@@ -203,10 +182,10 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
     if err != nil {
         return
     }
-    util.Language = tempLang
+    requestHeaderLang = tempLang
     getAuthTemplate(command.definition, ctx.bodyParams)
     ctx.command = &command
-    return nil
+    return
 }
 
 func getToken(response *http.Response) (string, error) {

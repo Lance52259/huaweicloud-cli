@@ -58,6 +58,8 @@ const (
     paramPositionFormData = "formData"
     paramPositionHeader   = "header"
     openApiV3             = "3"
+    requestHeaderCn       = "zh-cn"
+    requestHeaderEn       = "en-us"
 )
 
 var wg sync.WaitGroup
@@ -148,6 +150,7 @@ var (
     NormalGlobalService  = []string{cdnServer}
     SpecialGlobalService = []string{iamServer}
     InnerRequestFlag     = false
+    requestHeaderLang    = requestHeaderCn
     numberTypeList       = []string{string(integerType), string(numberType), string(floatType)}
     arrayParamType       = map[string]string{
         string(stringType):  string(arrayStringType),

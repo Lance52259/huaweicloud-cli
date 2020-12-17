@@ -361,7 +361,7 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
         return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
     }
 
-    request.Header.Add(xLanguage, setFormatLang(util.Language))
+    request.Header.Add(xLanguage, requestHeaderLang)
     response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.ServicesUrl {
@@ -432,7 +432,7 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
     if err != nil {
         return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
     }
-    request.Header.Add(xLanguage, setFormatLang(util.Language))
+    request.Header.Add(xLanguage, requestHeaderLang)
     response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.ApiUrl {
@@ -475,7 +475,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
         if err != nil {
             return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
         }
-        request.Header.Add(xLanguage, setFormatLang(util.Language))
+        request.Header.Add(xLanguage, requestHeaderLang)
         response, err := sendRequest(request, false)
         if err != nil {
             if requestUrl == config.ApiListUrl {
@@ -517,7 +517,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
         return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_GET_API_REGION_LIST_ERROR, err.Error()))
     }
 
-    request.Header.Add(xLanguage, setFormatLang(util.Language))
+    request.Header.Add(xLanguage, requestHeaderLang)
     response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.RegionListUrl {
@@ -586,9 +586,8 @@ func isOpenApiV3(resultMap map[string]interface{}) bool {
     return false
 }
 
-func setFormatLang(lang string) string {
-    if lang == util.LangEn {
-        return "en-us"
+func SetRequestHeaderLang() {
+    if util.Language == util.LangEn {
+        requestHeaderLang = requestHeaderEn
     }
-    return "zh-cn"
 }

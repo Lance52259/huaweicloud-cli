@@ -872,52 +872,12 @@ func TestCheckIntTypeParam(t *testing.T) {
     assert.Equal(t, 10, result)
 }
 
-func TestCheckLogSetParam(t *testing.T) {
-    paramMap := make(map[string]string)
-    logMap := make(map[string]int, 4)
-    paramMap[retentionPeriod] = "test"
-    result, err := checkLogSetParam(paramMap)
-    assert.NotNil(t, err)
-    paramMap[retentionPeriod] = "30"
-    result, err = checkLogSetParam(paramMap)
-    assert.Nil(t, err)
-    logMap[retentionPeriod] = 30
-    assert.Equal(t, logMap, result)
-
-    paramMap[maxFileSize] = "test"
-    result, err = checkLogSetParam(paramMap)
-    assert.NotNil(t, err)
-    paramMap[maxFileSize] = "10"
-    result, err = checkLogSetParam(paramMap)
-    assert.Nil(t, err)
-    logMap[maxFileSize] = 10
-    assert.Equal(t, logMap, result)
-
-    paramMap[maxFileNum] = "test"
-    result, err = checkLogSetParam(paramMap)
-    assert.NotNil(t, err)
-    paramMap[maxFileNum] = "10"
-    result, err = checkLogSetParam(paramMap)
-    assert.Nil(t, err)
-    logMap[maxFileNum] = 10
-    assert.Equal(t, logMap, result)
-
-    paramMap[level] = "test"
-    result, err = checkLogSetParam(paramMap)
-    assert.NotNil(t, err)
-    paramMap[level] = "info"
-    result, err = checkLogSetParam(paramMap)
-    assert.Nil(t, err)
-    logMap[level] = 4
-    assert.Equal(t, logMap, result)
-}
-
 func TestSetLogConfig(t *testing.T) {
-    paramMap := make(map[string]string)
-    paramMap[maxFileSize] = "10"
-    paramMap[maxFileNum] = "3"
-    paramMap[level] = "info"
-    paramMap[retentionPeriod] = "30"
+    paramMap := make(map[string]int)
+    paramMap[maxFileSize] = 10
+    paramMap[maxFileNum] = 3
+    paramMap[level] = 3
+    paramMap[retentionPeriod] = 30
     result := SetLogConfig(paramMap)
     assert.Nil(t, result)
 }
