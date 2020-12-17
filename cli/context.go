@@ -3,11 +3,13 @@ package cli
 
 import (
     "bytes"
+    "encoding/json"
     "fmt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
+    "io/ioutil"
     "mime/multipart"
     "net/http"
     "os"
@@ -179,6 +181,38 @@ func (ctx *Context) useAnonymousParamCheck() []string {
         }
     }
     return targetParamTemp
+}
+
+func (ctx *Context) getInputJsonFile() error {
+    inputFilePath, inputFileKey := getReservedItemValueByName(ctx.options, config.JsonInput)
+    if inputFilePath == util.NullString {
+        return nil
+    }
+    // 校验文件类型
+    if !strings.HasSuffix(inputFilePath, meta.JsonSuffix) {
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, inputFileKey, meta.JsonSuffix))
+    }
+    realPath, err := util.CheckUploadFileSize(inputFilePath, inputFileKey, util.MaxMetadataFileSize)
+    if err != nil {
+        return err
+    }
+    jsonBytes, err := ioutil.ReadFile(realPath)
+    if err != nil {
+        if os.IsPermission(err) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_PARAM_FILE_PERMISSION_ERROR, inputFileKey))
+        }
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, inputFileKey, err.Error()))
+    }
+
+    err = json.Unmarshal(jsonBytes, &ctx.jsonInput)
+    if err != nil {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, inputFileKey))
+    }
+    // 校验jsonInput文件的格式是否正确
+    if ctx.jsonInput.Query == nil && ctx.jsonInput.Header == nil && ctx.jsonInput.Body == nil && ctx.jsonInput.FormData == nil && ctx.jsonInput.Path == nil {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, inputFileKey))
+    }
+    return nil
 }
 
 // 从ctx.authParams获取AK,SK,domain-id

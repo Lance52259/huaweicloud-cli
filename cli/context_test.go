@@ -366,3 +366,12 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
     assert.Contains(t, write.String(), "X-Auth-Token: ****")
     assert.Contains(t, write.String(), "\"security_group_id\": \"security_group_id\"")
 }
+
+func TestGetInputJsonFile(t *testing.T) {
+    ctx := &Context{options: []string{}}
+    err := ctx.getInputJsonFile()
+    assert.Nil(t, err)
+    ctx.options = append(ctx.options, "--cli-jsonInput=aa.bb")
+    err = ctx.getInputJsonFile()
+    assert.NotNil(t, err)
+}

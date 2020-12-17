@@ -196,3 +196,25 @@ func TestExchangeCurrentToken(t *testing.T) {
     assert.True(t, encryptToken == encryptToken1)
     config.IsGlobalService = regionParam1
 }
+
+func TestCreateAndSetAnonymousProfile(t *testing.T) {
+    cliContext := &Context{}
+    option := []string{"--cli-profile=test"}
+    authParam := []string{"--cli-access-key=TESTACCESSKEYIDNUM01", "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
+    cliContext.options = option
+    cliContext.authParams = authParam
+
+    err := createAndSetAnonymousProfile(cliContext)
+    assert.NotNil(t, err)
+
+    expectProfile := &config.Profile{
+        AuthMode:        meta.AkSk,
+        AccessKeyId:     "x",
+        SecretAccessKey: "xxx",
+    }
+
+    cliContext.options = []string{}
+    err = createAndSetAnonymousProfile(cliContext)
+    assert.Nil(t, err)
+    assert.Equal(t, expectProfile.AuthMode, cliContext.profile.AuthMode)
+}
