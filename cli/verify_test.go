@@ -130,7 +130,6 @@ func TestCheckRequiredParam(t *testing.T) {
         "--X-Access-Token=v2",
         "--cli-region=br-iaas-odin1",
     }
-
     command, _, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     if err != nil {

@@ -587,6 +587,7 @@ func isOpenApiV3(resultMap map[string]interface{}) bool {
 }
 
 func SetRequestHeaderLang() {
+    requestHeaderLang = requestHeaderCn
     if util.Language == util.LangEn {
         requestHeaderLang = requestHeaderEn
     }

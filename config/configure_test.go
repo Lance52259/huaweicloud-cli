@@ -876,7 +876,7 @@ func TestSetLogConfig(t *testing.T) {
     paramMap := make(map[string]int)
     paramMap[maxFileSize] = 10
     paramMap[maxFileNum] = 3
-    paramMap[level] = 3
+    paramMap[level] = 4
     paramMap[retentionPeriod] = 30
     result := SetLogConfig(paramMap)
     assert.Nil(t, result)

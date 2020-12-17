@@ -248,10 +248,14 @@ func TestGetApiRegionListFromRemote(t *testing.T) {
 }
 
 func TestSetFormatLang(t *testing.T) {
-    result := setFormatLang("cn")
-    assert.Equal(t, "zh-cn", result)
-    result = setFormatLang("en")
-    assert.Equal(t, "en-us", result)
+    tempLang := util.Language
+    util.Language = "en"
+    SetRequestHeaderLang()
+    assert.Equal(t, requestHeaderEn, requestHeaderLang)
+    util.Language = "cn"
+    SetRequestHeaderLang()
+    assert.Equal(t, requestHeaderCn, requestHeaderLang)
+    util.Language = tempLang
 }
 
 func TestUserParamSliceLess(t *testing.T) {
