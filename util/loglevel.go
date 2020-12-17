@@ -241,6 +241,7 @@ func SetCliAbsPath() error {
     // 在cliHome下 查找文件是否存在
     _, err = os.Stat(CliFileAbsPath)
     if err == nil || !os.IsNotExist(err) {
+        RemovePath(filepath.Join(CliHome, hCloudOld))
         return nil
     }
     CLIDebug(fmt.Sprintf("%s is not exist.", CliFileAbsPath))
@@ -252,6 +253,7 @@ func SetCliAbsPath() error {
         _, err := os.Stat(CliFileAbsPath)
 
         if err == nil || !os.IsNotExist(err) {
+            RemovePath(filepath.Join(CliHome, hCloudOld))
             return nil
         }
     }
