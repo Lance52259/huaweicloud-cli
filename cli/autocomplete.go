@@ -405,7 +405,7 @@ func (b bashInstaller) InstallCompletion(cmd, bin string) error {
     }
     err := appendContentToFile(b.shellPath, completeCmd)
     if err != nil {
-        return util.CliError.FomatError(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR))
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR, err.Error()))
     }
     return err
 }
@@ -419,7 +419,7 @@ func (b bashInstaller) UninstallCompletion(cmd, bin string) error {
 
     err := removeContentFromFile(b.shellPath, completeCmd)
     if err != nil {
-        return util.CliError.FomatError(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR))
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR, err.Error()))
     }
     return err
 
@@ -494,7 +494,6 @@ func lineInFile(name string, lookFor string) bool {
 func appendContentToFile(name string, content string) error {
     file, err := os.OpenFile(name, os.O_RDWR|os.O_APPEND, 0)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("Failed to open %s for %s.", name, err.Error()))
         return err
     }
     defer file.Close()
@@ -508,21 +507,17 @@ func removeContentFromFile(name string, content string) error {
     // 将文件内容复制到.bck 的备份文件中
     err := copyFile(name, backup)
     if err != nil {
-        util.CLIDebug("Failed to copy file:" + err.Error())
         return err
     }
     // 将除content之外的内容复制到临时文件中
     temp, err := removeContentToTempFile(name, content)
     if err != nil {
-        util.CLIDebug("Failed to remove content to temp file:" + err.Error())
         return err
     }
     // 将临时文件的内容复制回初始源文件中
     err = copyFile(temp, name)
     if err != nil {
-        util.CLIDebug("Failed to copy temp file:" + err.Error())
         if renameErr := os.Rename(backup, name); renameErr != nil {
-            util.CLIDebug("Failed to rename file:" + err.Error())
             err = renameErr
         }
         return err
@@ -530,7 +525,6 @@ func removeContentFromFile(name string, content string) error {
     // 删除备份文件
     err = os.Remove(backup)
     if err != nil {
-        util.CLIDebug("Failed to remove file:" + err.Error())
         return err
     }
     return os.Remove(temp)

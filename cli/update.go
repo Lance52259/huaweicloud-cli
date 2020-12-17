@@ -177,6 +177,9 @@ func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte,
 
     response, err := sendRequest(request, false)
     if err != nil {
+        if err.Error() == fmt.Sprint(util.UseError, util.GetMessage(util.MSG_READ_TIMEOUT_TIP)) {
+            return nil, util.CliError.FomatError(util.GetMessageWithOneParam(messageStr, "read timeout."))
+        }
         return nil, err
     }
 
@@ -257,28 +260,12 @@ func upgrade() error {
     if err = checkShaValue(body, url+".sha256"); err != nil {
         return err
     }
-    // 下载压缩包至临时文件
-    randomString, err := util.GenerateRandomData(12)
+
+    tempPath, err := writeNewHcloudTool(body, fileName)
     if err != nil {
-        randomString = hCloud
+        return err
     }
-    tempDir := filepath.Join(os.TempDir(), randomString)
-    if err = os.MkdirAll(tempDir, 0755); err != nil {
-        tempDir = os.TempDir()
-    } else {
-        defer os.Remove(tempDir)
-    }
-    tempPath := filepath.Join(tempDir, fileName)
-    err = ioutil.WriteFile(tempPath, body, 0644)
-    if err != nil {
-        if os.IsPermission(err) {
-            return util.CliError.FomatError(util.GetMessage(util.MSG_UPDATE_FAILED_PERMISSION_ERROR))
-        }
-        if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.UseError.FomatError(util.GetMessage(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR))
-        }
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, err.Error()))
-    }
+
     if fileType == "zip" {
         err = decompressZipFile(tempPath)
     } else if fileType == "tar.gz" {
@@ -306,6 +293,32 @@ func upgrade() error {
         }
     }
     return err
+}
+
+// 下载压缩包至临时目录
+func writeNewHcloudTool(body []byte, fileName string) (string, error) {
+    randomString, err := util.GenerateRandomData(12)
+    if err != nil {
+        randomString = hCloud
+    }
+    tempDir := filepath.Join(os.TempDir(), randomString)
+    if err = os.MkdirAll(tempDir, 0755); err != nil {
+        tempDir = os.TempDir()
+    } else {
+        defer os.Remove(tempDir)
+    }
+    tempPath := filepath.Join(tempDir, fileName)
+    err = ioutil.WriteFile(tempPath, body, 0644)
+    if err != nil {
+        if os.IsPermission(err) {
+            return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, tempDir))
+        }
+        if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
+            return util.NullString, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR, tempDir))
+        }
+        return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, err.Error()))
+    }
+    return tempPath, nil
 }
 
 // 交互式判断是否需要升级
@@ -344,7 +357,7 @@ func updateCli(singleCmd []string, write io.Writer) {
         return
     }
 
-    TimeoutMap[config.ReadTimeout] = config.MaxReadTimeout * time.Second
+    TimeoutMap[config.ReadTimeout] = updateReadTimeout * time.Second
     TimeoutMap[config.ConnectTimeout] = config.MaxConnectTimeout * time.Second
     // 校验版本，最新版本时返回“当前版本已是最新版本”，否则更新
     isLatest, err := isLatestVersion()

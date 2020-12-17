@@ -38,6 +38,7 @@ const (
     maxWaitLoop           = 60 // 5 * 60,  300 seconds, almost 5 minutes
     floatCount            = 64
     maxParamNum           = 100
+    updateReadTimeout     = 0
     hCloud                = "hcloud"
     addSign               = "&"
     atSign                = "@"

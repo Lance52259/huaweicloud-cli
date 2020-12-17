@@ -72,7 +72,7 @@ func TestSystemHelp(t *testing.T) {
     assert.Contains(t, write.String(), "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]")
     assert.Contains(t, write.String(), "hcloud DCS ListAvailableZones --region=xxx")
     if !util.IsWindows() {
-        assert.Contains(t, write.String(), `请使用 `+"`hcloud --help`"+` 获取更多信息`)
+        assert.Contains(t, write.String(), `运行 `+"`hcloud --help`"+` 获取更多的关于hcloud的使用帮助`)
         assert.Contains(t, write.String(), `访问 https://support.huaweicloud.com/devg-hcli/hcli_01.html 获取更多信息`)
     }
 

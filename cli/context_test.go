@@ -147,12 +147,12 @@ func TestAddQueryParameters(t *testing.T) {
 }
 
 func TestTransformParam(t *testing.T) {
-    key := "cli-username"
-    value := "xxxx"
+    paramKey := "cli-username"
+    paramValue := "xxxx"
     ctx := &Context{}
-    err := ctx.transformParam(key, value, true, false)
+    err := ctx.transformParam(paramKey, paramValue, true, false)
     assert.Nil(t, err)
-    expectParam := util.ParamPrefix + key + util.EqualSign + value
+    expectParam := util.ParamPrefix + paramKey + util.EqualSign + paramValue
     assert.True(t, len(ctx.authParams) == 1)
     assert.Equal(t, expectParam, ctx.authParams[0])
 }

@@ -245,9 +245,8 @@ func TestCheckAndSetParamValue(t *testing.T) {
     assert.Equal(t, upItem["body.external_fields.paramjson"].(map[string]interface{})["id"], "123")
 }
 
-func TestBuildBody(t *testing.T) {
-    SetInnerRequestFlag()
-    templateStr := `{
+var (
+    buildBodyTemplateStr = `{
     "paths": {
         "": {
             "": {
@@ -285,7 +284,7 @@ func TestBuildBody(t *testing.T) {
     }
     }`
 
-    targetBody := `{
+    buildBodyTargetBody = `{
     "body": {
         "paths": {
             "aaaPaths1": {
@@ -351,7 +350,10 @@ func TestBuildBody(t *testing.T) {
         }
     }
     }`
+)
 
+func TestBuildBody(t *testing.T) {
+    SetInnerRequestFlag()
     params := []string{
         "hcloud",
         "HWCloudCliTest",
@@ -383,12 +385,11 @@ func TestBuildBody(t *testing.T) {
         "--paths.aaaPaths1.bbbPaths2.x_apigateway_access_control.1=x-apigateway-access-control1",
         "--paths.aaaPaths1.bbbPaths2.x_apigateway_access_control.2=x-apigateway-access-control2",
     }
-
     _, _, _, err := constructCommand(append(params, "--cli-region=br-iaas-odin1"), false)
     assert.Nil(t, err)
 
     bodyMap := make(map[string]interface{})
-    err = util.ConvertStrToMap(templateStr, &bodyMap)
+    err = util.ConvertStrToMap(buildBodyTemplateStr, &bodyMap)
     assert.Nil(t, err)
 
     templateMap := make(map[string]interface{})
@@ -397,10 +398,30 @@ func TestBuildBody(t *testing.T) {
     objMap, _ := buildBody(params[3:], templateMap)
     objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
-    targetBody = strings.Replace(targetBody, util.NewlineSeparator, util.NullString, -1)
-    targetBody = strings.Replace(targetBody, util.OneSpaceStr, util.NullString, -1)
-    assert.Equal(t, targetBody, objBodyStr)
+    buildBodyTargetBody = strings.Replace(buildBodyTargetBody, util.NewlineSeparator, util.NullString, -1)
+    buildBodyTargetBody = strings.Replace(buildBodyTargetBody, util.OneSpaceStr, util.NullString, -1)
+    assert.Equal(t, buildBodyTargetBody, objBodyStr)
 }
+
+var doConfigureCmdExpect = `
+HCloud (Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020 www.huaweicloud.com
+
+Description:
+  打印特定profile信息
+
+Usage:
+  hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]
+
+Params:
+  --profile <cli-profile>
+    required    string    指定profile
+  --output-rows <cli-output-rows>
+    optional    string    表格化输出时,指定需要打印的层级
+  --output-cols <cli-output-cols>
+    optional    string    表格化输出时,指定需要打印的字段
+  --output-num <cli-output-num>
+    optional    string    表格化输出时,是否打印行号
+`
 
 func TestDoConfigureCmd(t *testing.T) {
     SetInnerRequestFlag()
@@ -479,26 +500,7 @@ func TestDoConfigureCmd(t *testing.T) {
     cmd = []string{"hcloud", "configure", "show", "--help"}
     write.Reset()
     doConfigureCmd(cmd, write)
-    expet = `
-HCloud (Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020 www.huaweicloud.com
-
-Description:
-  打印特定profile信息
-
-Usage:
-  hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]
-
-Params:
-  --profile <cli-profile>
-    required    string    指定profile
-  --output-rows <cli-output-rows>
-    optional    string    表格化输出时,指定需要打印的层级
-  --output-cols <cli-output-cols>
-    optional    string    表格化输出时,指定需要打印的字段
-  --output-num <cli-output-num>
-    optional    string    表格化输出时,是否打印行号
-`
-    assert.Equal(t, expet, write.String())
+    assert.Equal(t, doConfigureCmdExpect, write.String())
 
     _ = os.Remove(configPath)
 }

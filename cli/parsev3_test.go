@@ -8,11 +8,9 @@ import (
     "testing"
 )
 
-func TestPrseAndReturnApiDefinitionV3(t *testing.T) {
-    resultMap := make(map[string]interface{})
+func TestParseAndReturnApiDefinitionV3(t *testing.T) {
     pathMap := make(map[string]interface{})
-    resultMap[tagPaths] = pathMap
-    resultMap["version"] = "3.0.1"
+    resultMap := map[string]interface{}{tagPaths: pathMap, "version": "3.0.1"}
     pathValue := make(map[string]interface{})
     pathMap["/v1/{project_id}/git/repos/{namespace}/{project}/hooks"] = pathValue
 
@@ -21,31 +19,19 @@ func TestPrseAndReturnApiDefinitionV3(t *testing.T) {
 
     paramArr := make([]interface{}, 4)
     methodValue[tagParameters] = paramArr
-    paramMap := make(map[string]interface{})
-    paramMap[tagDescription] = "授权名称"
-    paramMap[tagIn] = "header"
-    paramMap["name"] = "X-Repo-Auth"
-    paramMap[tagRequired] = true
+    paramMap := map[string]interface{}{tagDescription: "授权名称", tagIn: "header", "name": "X-Repo-Auth", tagRequired: true}
     schemaMap := make(map[string]interface{})
     schemaMap[tagType] = "string"
     paramMap[tagSchema] = schemaMap
     paramArr[0] = paramMap
 
-    paramMap = make(map[string]interface{})
-    paramMap[tagDescription] = "租户的project ID"
-    paramMap[tagIn] = "path"
-    paramMap["name"] = "project_id"
-    paramMap[tagRequired] = true
+    paramMap = map[string]interface{}{tagDescription: "租户的project ID", tagIn: "path", "name": "project_id", tagRequired: true}
     schemaMap = make(map[string]interface{})
     schemaMap[tagType] = "string"
     paramMap[tagSchema] = schemaMap
     paramArr[1] = paramMap
 
-    paramMap = make(map[string]interface{})
-    paramMap[tagDescription] = "组织ID"
-    paramMap[tagIn] = "path"
-    paramMap["name"] = "namespace"
-    paramMap[tagRequired] = true
+    paramMap = map[string]interface{}{tagDescription: "组织ID", tagIn: "path", "name": "namespace", tagRequired: true}
     schemaMap = make(map[string]interface{})
     schemaMap[tagType] = "string"
     paramMap[tagSchema] = schemaMap
@@ -90,7 +76,11 @@ func TestPrseAndReturnApiDefinitionV3(t *testing.T) {
     urlMap[tagType] = "string"
     urlMap["maxLength"] = 512
 
-    jsonByte, _ := json.Marshal(resultMap)
+    jsonByte, err := json.Marshal(resultMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
@@ -98,11 +88,15 @@ func TestPrseAndReturnApiDefinitionV3(t *testing.T) {
     assert.NotNil(t, apiDefinition)
     assert.Equal(t, 6, len(apiDefinition.Params))
 
-    jsonByte, _ = json.Marshal(apiDefinition)
+    jsonByte, err = json.Marshal(apiDefinition)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 }
 
-func TestGetParamsters(t *testing.T) {
+func TestGetParameters(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
     resultMap[tagPaths] = pathMap
@@ -112,21 +106,13 @@ func TestGetParamsters(t *testing.T) {
 
     comParamArr := make([]interface{}, 2)
     pathValue[tagParameters] = comParamArr
-    paramMap := make(map[string]interface{})
-    paramMap[tagDescription] = "授权名称"
-    paramMap[tagIn] = "header"
-    paramMap["name"] = "X-Repo-Auth"
-    paramMap[tagRequired] = true
+    paramMap := map[string]interface{}{tagDescription: "授权名称", tagIn: "header", "name": "X-Repo-Auth", tagRequired: true}
     schemaMap := make(map[string]interface{})
     schemaMap[tagType] = "string"
     paramMap[tagSchema] = schemaMap
     comParamArr[0] = paramMap
 
-    paramMap = make(map[string]interface{})
-    paramMap[tagDescription] = "租户的project ID"
-    paramMap[tagIn] = "path"
-    paramMap["name"] = "project_id"
-    paramMap[tagRequired] = true
+    paramMap = map[string]interface{}{tagDescription: "租户的project ID", tagIn: "path", "name": "project_id", tagRequired: true}
     schemaMap = make(map[string]interface{})
     schemaMap[tagType] = "string"
     paramMap[tagSchema] = schemaMap
@@ -138,21 +124,13 @@ func TestGetParamsters(t *testing.T) {
     paramArr := make([]interface{}, 2)
     methodValue[tagParameters] = paramArr
 
-    paramMap = make(map[string]interface{})
-    paramMap[tagDescription] = "组织ID"
-    paramMap[tagIn] = "path"
-    paramMap["name"] = "namespace"
-    paramMap[tagRequired] = true
+    paramMap = map[string]interface{}{tagDescription: "组织ID", tagIn: "path", "name": "namespace", tagRequired: true}
     schemaMap = make(map[string]interface{})
     schemaMap[tagType] = "string"
     paramMap[tagSchema] = schemaMap
     paramArr[0] = paramMap
 
-    paramMap = make(map[string]interface{})
-    paramMap[tagDescription] = "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。"
-    paramMap[tagIn] = "path"
-    paramMap["name"] = "project"
-    paramMap[tagRequired] = true
+    paramMap = map[string]interface{}{tagDescription: "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。", tagIn: "path", "name": "project", tagRequired: true}
     schemaMap = make(map[string]interface{})
     schemaMap[tagType] = "string"
     paramMap[tagSchema] = schemaMap
@@ -187,7 +165,11 @@ func TestGetParamsters(t *testing.T) {
     urlMap[tagType] = "string"
     urlMap["maxLength"] = 512
 
-    jsonByte, _ := json.Marshal(resultMap)
+    jsonByte, err := json.Marshal(resultMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
@@ -195,11 +177,15 @@ func TestGetParamsters(t *testing.T) {
     assert.NotNil(t, apiDefinition)
     assert.Equal(t, 6, len(apiDefinition.Params))
 
-    jsonByte, _ = json.Marshal(apiDefinition)
+    jsonByte, err = json.Marshal(apiDefinition)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 }
 
-func TestGetParamstersNoParameters(t *testing.T) {
+func TestGetParametersNoParameters(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
     resultMap[tagPaths] = pathMap
@@ -261,7 +247,11 @@ func TestGetParamstersNoParameters(t *testing.T) {
     urlMap[tagType] = "string"
     urlMap["maxLength"] = 512
 
-    jsonByte, _ := json.Marshal(resultMap)
+    jsonByte, err := json.Marshal(resultMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
@@ -269,11 +259,15 @@ func TestGetParamstersNoParameters(t *testing.T) {
     assert.NotNil(t, apiDefinition)
     assert.Equal(t, 4, len(apiDefinition.Params))
 
-    jsonByte, _ = json.Marshal(apiDefinition)
+    jsonByte, err = json.Marshal(apiDefinition)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 }
 
-func TestGetParamstersNoParaAndBody(t *testing.T) {
+func TestGetParametersNoParaAndBody(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
     resultMap[tagPaths] = pathMap
@@ -306,7 +300,11 @@ func TestGetParamstersNoParaAndBody(t *testing.T) {
     methodValue := make(map[string]interface{})
     pathValue["POST"] = methodValue
 
-    jsonByte, _ := json.Marshal(resultMap)
+    jsonByte, err := json.Marshal(resultMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
@@ -314,7 +312,11 @@ func TestGetParamstersNoParaAndBody(t *testing.T) {
     assert.NotNil(t, apiDefinition)
     assert.Equal(t, 2, len(apiDefinition.Params))
 
-    jsonByte, _ = json.Marshal(apiDefinition)
+    jsonByte, err = json.Marshal(apiDefinition)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 }
 
@@ -373,7 +375,11 @@ func TestGetParamstersNoBody(t *testing.T) {
     schemaMap[tagType] = "string"
     paramMap[tagSchema] = schemaMap
     paramArr[1] = paramMap
-    jsonByte, _ := json.Marshal(resultMap)
+    jsonByte, err := json.Marshal(resultMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
@@ -381,11 +387,15 @@ func TestGetParamstersNoBody(t *testing.T) {
     assert.NotNil(t, apiDefinition)
     assert.Equal(t, 4, len(apiDefinition.Params))
 
-    jsonByte, _ = json.Marshal(apiDefinition)
+    jsonByte, err = json.Marshal(apiDefinition)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 }
 
-func TestGetParamstersDuplicate(t *testing.T) {
+func TestGetParametersDuplicate(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
     resultMap[tagPaths] = pathMap
@@ -395,21 +405,13 @@ func TestGetParamstersDuplicate(t *testing.T) {
 
     comParamArr := make([]interface{}, 2)
     pathValue[tagParameters] = comParamArr
-    paramMap := make(map[string]interface{})
-    paramMap[tagDescription] = "授权名称"
-    paramMap[tagIn] = "header"
-    paramMap["name"] = "X-Repo-Auth"
-    paramMap[tagRequired] = true
+    paramMap := map[string]interface{}{tagDescription: "授权名称", tagIn: "header", "name": "X-Repo-Auth", tagRequired: true}
     schemaMap := make(map[string]interface{})
     schemaMap[tagType] = "string"
     paramMap[tagSchema] = schemaMap
     comParamArr[0] = paramMap
 
-    paramMap = make(map[string]interface{})
-    paramMap[tagDescription] = "租户的project ID"
-    paramMap[tagIn] = "path"
-    paramMap["name"] = "project_id"
-    paramMap[tagRequired] = true
+    paramMap = map[string]interface{}{tagDescription: "租户的project ID", tagIn: "path", "name": "project_id", tagRequired: true}
     schemaMap = make(map[string]interface{})
     schemaMap[tagType] = "string"
     paramMap[tagSchema] = schemaMap
@@ -421,32 +423,20 @@ func TestGetParamstersDuplicate(t *testing.T) {
     paramArr := make([]interface{}, 2)
     methodValue[tagParameters] = paramArr
 
-    paramMap = make(map[string]interface{})
-    paramMap[tagDescription] = "组织ID"
-    paramMap[tagIn] = "path"
-    paramMap["name"] = "namespace"
-    paramMap[tagRequired] = true
+    paramMap = map[string]interface{}{tagDescription: "组织ID", tagIn: "path", "name": "namespace", tagRequired: true}
     schemaMap = make(map[string]interface{})
     schemaMap[tagType] = "string"
     paramMap[tagSchema] = schemaMap
     paramArr[0] = paramMap
 
-    paramMap = make(map[string]interface{})
-    paramMap[tagDescription] = "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。"
-    paramMap[tagIn] = "path"
-    paramMap["name"] = "project"
-    paramMap[tagRequired] = true
+    paramMap = map[string]interface{}{tagDescription: "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。", tagIn: "path", "name": "project", tagRequired: true}
     schemaMap = make(map[string]interface{})
     schemaMap[tagType] = "string"
     paramMap[tagSchema] = schemaMap
     paramArr[1] = paramMap
 
     // 重复参数
-    paramMap = make(map[string]interface{})
-    paramMap[tagDescription] = "租户的project ID-重复的"
-    paramMap[tagIn] = "path"
-    paramMap["name"] = "project_id"
-    paramMap[tagRequired] = true
+    paramMap = map[string]interface{}{tagDescription: "租户的project ID-重复的", tagIn: "path", "name": "project_id", tagRequired: true}
     schemaMap = make(map[string]interface{})
     schemaMap[tagType] = "string"
     paramMap[tagSchema] = schemaMap
@@ -470,10 +460,7 @@ func TestGetParamstersDuplicate(t *testing.T) {
     schemasMap["HookCreate"] = hookCreateMap
     propertiesMap := make(map[string]interface{})
     hookCreateMap[tagProperties] = propertiesMap
-    secretMap := make(map[string]interface{})
-    secretMap[tagDescription] = "无法猜测的随机字符串,用于验证接收到的payloads。"
-    secretMap[tagType] = "string"
-    secretMap["maxLength"] = 256
+    secretMap := map[string]interface{}{tagDescription: "无法猜测的随机字符串,用于验证接收到的payloads。", tagType: "string", "maxLength": 256}
     propertiesMap["secret"] = secretMap
     urlMap := make(map[string]interface{})
     propertiesMap["url"] = urlMap
@@ -481,7 +468,11 @@ func TestGetParamstersDuplicate(t *testing.T) {
     urlMap[tagType] = "string"
     urlMap["maxLength"] = 512
 
-    jsonByte, _ := json.Marshal(resultMap)
+    jsonByte, err := json.Marshal(resultMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
@@ -489,6 +480,10 @@ func TestGetParamstersDuplicate(t *testing.T) {
     assert.NotNil(t, apiDefinition)
     assert.Equal(t, 5, len(apiDefinition.Params))
 
-    jsonByte, _ = json.Marshal(apiDefinition)
+    jsonByte, err = json.Marshal(apiDefinition)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 }

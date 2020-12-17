@@ -142,17 +142,25 @@ func getUserAuthParam(input []string, ctx *Context) error {
     }
 
     var command Command
+    tempLang := util.Language
     command.service = iamServer
     operation, operationList, opeErr := isOperationValid(iamServer, getTokenByPassword)
     if opeErr != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, getTokenByPassword))
+        if util.Language != util.LangEn {
+            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, getTokenByPassword))
+        }
+        util.Language = util.LangCn
+        operation, operationList, opeErr = isOperationValid(iamServer, getTokenByPassword)
+        if opeErr != nil {
+            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, getTokenByPassword))
+        }
     }
 
     command.definition, err = getProductTemplate(command.service, operation, region, operationList.IsMultiple)
     if err != nil {
         return err
     }
-
+    util.Language = tempLang
     getAuthTemplate(command.definition, ctx.bodyParams)
     ctx.command = &command
 
@@ -178,22 +186,24 @@ func getExchangeUserAuthParam(profile config.Profile, ctx *Context, hasProjectId
 
     var command Command
     command.service = iamServer
+    tempLang := util.Language
     operation, operationList, opeErr := isOperationValid(iamServer, exchangeToken)
     if opeErr != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, exchangeToken))
-    }
-    command.definition, err = getProductTemplate(command.service, operation, region, operationList.IsMultiple)
-    if err != nil {
         if util.Language != util.LangEn {
-            return
+            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, exchangeToken))
         }
         util.Language = util.LangCn
-        command.definition, err = getProductTemplate(command.service, operation, region, operationList.IsMultiple)
-        util.Language = util.LangEn
-        if err != nil {
-            return
+        operation, operationList, opeErr = isOperationValid(iamServer, exchangeToken)
+        if opeErr != nil {
+            return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, exchangeToken))
         }
     }
+
+    command.definition, err = getProductTemplate(command.service, operation, region, operationList.IsMultiple)
+    if err != nil {
+        return
+    }
+    util.Language = tempLang
     getAuthTemplate(command.definition, ctx.bodyParams)
     ctx.command = &command
     return nil
