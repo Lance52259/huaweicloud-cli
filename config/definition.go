@@ -196,12 +196,10 @@ var (
     }
 
     ConfigureParams = map[string][]string{
-        InitOperation:   make([]string, 0),
         SetOperation:    configureSetParam,
         ShowOperation:   configureShowParam,
         DeleteOperation: configureDeleteParam,
         ListOperation:   ConfigureListParam,
-        TestOperation:   make([]string, 0),
     }
 
     AKSKConfigureParamMessage = map[string]string{

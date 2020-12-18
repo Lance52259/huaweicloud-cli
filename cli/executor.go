@@ -22,116 +22,6 @@ import (
     "time"
 )
 
-// 根据region，接口名，语言拼接本地文件的文件名
-func getTemplateNamePrefix(region string, operation []string) (suffix string) {
-    suffix = operation[0]
-    if len(operation) == 2 && operation[1] != util.NullString {
-        // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
-        apiVersion := strings.ReplaceAll(operation[1], config.Colon, atSign)
-        suffix += underLine + apiVersion
-    }
-    if region != util.NullString {
-        suffix += underLine + region
-    }
-    suffix += underLine + util.Language
-    return
-}
-
-func checkParamFormat(param string) bool {
-
-    if isNoValueParam(param) {
-        return true
-    }
-
-    if isParam(param) {
-        idx := strings.Index(param, util.EqualSign)
-        if (idx > 2) && (idx < len(param)-1) {
-            key := param[2:idx]
-            value := param[idx+1:]
-            if len(key) > 0 && len(value) > 0 {
-                return true
-            }
-        }
-    }
-
-    return false
-}
-
-func checkParamsFormat(params []string) error {
-    if util.IsHelp(params) {
-        return nil
-    }
-    for index := 0; index < len(params); index++ {
-        if !checkParamFormat(params[index]) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, params[index]))
-        }
-    }
-
-    return nil
-}
-
-// 参数格式 --param
-func isParam(input string) bool {
-    return strings.HasPrefix(input, util.ParamPrefix)
-}
-
-func isHelpParam(input string) bool {
-    return strings.EqualFold(input, paramHelp)
-}
-
-func isNoValueParam(input string) bool {
-    return util.IsContainParam(input, cliNoValueParamList)
-}
-
-func getCommandParams(input []string) []string {
-    if len(input) < 2 {
-        return nil
-    }
-    product := input[1]
-
-    if isParam(product) {
-        return input[1:]
-    }
-
-    if IsSingleSystemCommand(product) && (len(input) > 2) {
-        return input[2:]
-    }
-
-    if len(input) > 3 {
-        return input[3:]
-    }
-
-    return nil
-}
-
-func getParamDetail(param string) (paramKey, paramValue string) {
-    if isNoValueParam(param) {
-        return param[2:], util.NullString
-    }
-
-    if isParam(param) {
-        idx := strings.Index(param, util.EqualSign)
-        if (idx > 2) && (idx < len(param)-1) {
-            paramKey = param[2:idx]
-            paramValue = param[idx+1:]
-        }
-    }
-
-    return
-}
-
-func getItemValueByName(inputs []string, target string) string {
-    for index := 0; index < len(inputs); index++ {
-        input := inputs[index]
-        inputKey, inputValue := getParamDetail(input)
-        if strings.EqualFold(inputKey, target) {
-            return inputValue
-        }
-    }
-
-    return util.NullString
-}
-
 // 判断传入的service名称是否存在，存在时返回标准service名称 否则返回原数据
 func isContainParamIgnoreCase(key string, param []string) (contain bool, value string) {
     for index := 0; index < len(param); index++ {
@@ -306,7 +196,7 @@ func checkServiceAndOperation(commandStr []string, write io.Writer) (bool, bool)
 }
 
 // 获取文件目录和文件名
-func GetFileDirAndName(paramValue string) (string, string, error) {
+func getFileDirAndName(paramValue string) (string, string, error) {
     paramValue = filepath.FromSlash(paramValue)
     dir := filepath.Dir(paramValue)
     fileName := filepath.Base(paramValue)
@@ -327,7 +217,7 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
     if err != nil {
         return err
     }
-    _, filename, err := GetFileDirAndName(realPath)
+    _, filename, err := getFileDirAndName(realPath)
     if err != nil {
         return err
     }
@@ -350,7 +240,7 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
     processOutput(result, format, cliContext.command.definition)
 
     _, paramValue := getParamDetail(cliContext.pathParams[0])
-    dir, objectName, err := GetFileDirAndName(paramValue)
+    dir, objectName, err := getFileDirAndName(paramValue)
     if err != nil {
         return util.UseError.FomatError(err)
     }
@@ -555,66 +445,6 @@ func getRegionValueFromCmdProfile(cliProfileValue, nonCliProfileValue string) (r
     return
 }
 
-func setTableParams(cliContext *Context, apiDef *meta.ApiDefinition) {
-
-    tableParam := getOutPutParamsFromSlice(cliContext.options)
-    // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值;
-    if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
-        return
-    }
-    columns := make([]util.Column, 1)
-    numColum := util.Column{
-        Name:    "NO.",
-        ColPath: "@index",
-        Align:   util.AlignCentre,
-    }
-    columns[0] = numColum
-    var tablePath string
-    var numFlag bool
-    if len(tableParam[1]) > 0 {
-        varStr := strings.Split(tableParam[1], util.Comma)
-        for _, v := range varStr {
-            v = strings.Trim(v, util.OneSpaceStr)
-            if len(v) > 0 {
-                column := util.Column{
-                    Name:  v,
-                    Align: util.AlignCentre,
-                }
-                columns = append(columns, column)
-            }
-        }
-    }
-    if len(tableParam[0]) > 0 {
-        tablePath = strings.ReplaceAll(tableParam[0], util.OneSpaceStr, util.NullString)
-    }
-    if strings.EqualFold(tableParam[2], config.FalseStr) {
-        numFlag = true
-    }
-    if numFlag {
-        columns = columns[1:]
-    }
-    tablePrintInfo := util.TablePrintInfo{
-        TablePath: tablePath,
-        Columns:   columns,
-    }
-    apiDef.Output = &util.OutputDefinition{
-        PrettyJson:  util.NullString,
-        TableFormat: &tablePrintInfo,
-    }
-}
-
-func isMetaCmdValid(metaCommand []string) bool {
-    metaParam := metaCommand[2:]
-    for _, param := range metaParam {
-        if !strings.EqualFold(param, clear) {
-            util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, param))
-            return false
-        }
-    }
-
-    return true
-}
-
 func operatorMeta(metaCommand []string, write io.Writer) {
     if len(metaCommand) == 2 || util.IsHelp(metaCommand) || !isMetaCmdValid(metaCommand) {
         MetaCmdHelp(write)
@@ -622,48 +452,6 @@ func operatorMeta(metaCommand []string, write io.Writer) {
     }
 
     meta.ClearMeta()
-}
-
-func parseInputParamToMap(commandStr []string, isSystemCommand bool) (paramMap map[string]string) {
-    paramSlice := commandStr[:]
-    if isSystemCommand {
-        if len(commandStr) <= 3 {
-            return nil
-        }
-        paramSlice = commandStr[3:]
-    }
-
-    paramMap = make(map[string]string)
-    for index := 0; index < len(paramSlice); index++ {
-        paramKey, paramValue := getParamDetail(paramSlice[index])
-        if paramKey != util.NullString {
-            paramMap[paramKey] = paramValue
-        }
-    }
-
-    return paramMap
-}
-
-func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, error) {
-    paramMap := parseInputParamToMap(cmdStr, true)
-    return paramMap, config.CheckConfigureParam(paramMap, operation)
-}
-
-func checkMultiCmdInput(multiLevelCmd, checkParamSlice []string) bool {
-    if len(multiLevelCmd) < 3 {
-        util.UseError.Errorln(util.GetMessage(util.MSG_OPERATION_NO_ERROR))
-        return false
-    }
-    operation := multiLevelCmd[2]
-    if isHelpParam(operation) {
-        return false
-    }
-    if !util.IsContainParam(operation, checkParamSlice) {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, operation))
-        return false
-    }
-
-    return true
 }
 
 func doLogCmd(multiLevelCmd []string, write io.Writer) {
@@ -681,17 +469,50 @@ func doLogCmd(multiLevelCmd []string, write io.Writer) {
     if strings.EqualFold(operation, config.ShowOperation) {
         if len(multiLevelCmd) > 3 {
             util.UseError.Errorln(fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, multiLevelCmd[3])))
+            config.LogDetailOperationHelp(operation, write)
             return
         }
         config.ShowLogConfig(write)
         return
     }
-    paramMap := parseInputParamToMap(multiLevelCmd, true)
 
-    err := config.SetLogConfig(paramMap)
+    err := checkParamsFormat(multiLevelCmd[3:])
+    if err != nil {
+        util.Errorln(err)
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, logOperate, operation)))
+        return
+    }
+
+    paramMap, err := checkLogSetParam(parseInputParamToMap(multiLevelCmd[3:]))
+    if err != nil {
+        util.Errorln(err)
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, logOperate, operation)))
+        return
+    }
+
+    err = config.SetLogConfig(paramMap)
     if err != nil {
         util.Errorln(err)
     }
+}
+
+func checkLogSetParam(paramMap map[string]string) (map[string]int, error) {
+    logMap := make(map[string]int, 4)
+    if len(paramMap) == 0 {
+        return logMap, fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR))
+    }
+    for k, v := range paramMap {
+        operationFunc, ok := config.LogCheckOperations[k]
+        if !ok {
+            return logMap, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, k))
+        }
+        value, err := operationFunc(k, v)
+        if err != nil {
+            return logMap, err
+        }
+        logMap[k] = value
+    }
+    return logMap, nil
 }
 
 func doConfigureCmd(multiLevelCmd []string, write io.Writer) {
@@ -709,7 +530,7 @@ func doConfigureCmd(multiLevelCmd []string, write io.Writer) {
     paramMap, err := getParamMapAndCheck(operation, multiLevelCmd)
     if err != nil {
         util.UseError.Errorln(err)
-        config.ConfigureOperationHelp(operation, write)
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, configureOperate, operation)))
         return
     }
     if operationFunc, ok := config.ConfigureOperations[operation]; ok {
@@ -747,77 +568,6 @@ func doAutoCompleteCmd(multiLevelCmd []string, write io.Writer) {
 // 获取API所有命令参数集合，部分API可能没有参数
 func getParamsLib(serverDefinition *meta.ApiDefinition) []meta.InnerParam {
     return serverDefinition.Params
-}
-
-func getRequiredParams(command *Command) []meta.InnerParam {
-    var requiredParams []meta.InnerParam
-    for index := 0; index < len(ParamsLib); index++ {
-        innerParam := ParamsLib[index]
-        if strings.EqualFold(innerParam.ParamName, userProjectId) {
-            command.definition.HasProjectIdParam = true
-        }
-        if innerParam.Required && innerParam.SpecType != tagOneOf {
-            requiredParams = append(requiredParams, innerParam)
-        }
-    }
-
-    return requiredParams
-}
-
-// 判断当前参数是否是白名单参数
-func isInParamWhitelist(param string) bool {
-    whiteList := []string{userProjectId, config.XAuthToken, authorization, date, contentTypeKey}
-
-    return util.IsContainParam(param, whiteList)
-}
-
-func isJsonInput(inputParams []string) bool {
-    for jj := 0; jj < len(inputParams); jj++ {
-        inputParam := inputParams[jj]
-        paramKey, _ := getParamDetail(inputParam)
-        if paramKey == config.JsonInput || paramKey == config.JsonInputWithCli {
-            return true
-        }
-    }
-
-    return false
-}
-
-func checkRequiredParam(command *Command, inputParams []string) error {
-    requiredParams := getRequiredParams(command)
-
-    if len(requiredParams) == 0 || isJsonInput(inputParams) {
-        return nil
-    }
-
-    var isMissRequire bool
-    for ii := 0; ii < len(requiredParams); ii++ {
-
-        isMissRequire = true
-        requireParam := requiredParams[ii]
-
-        // project id in profile
-        if isInParamWhitelist(requireParam.ParamName) {
-            continue
-        }
-
-        for jj := 0; jj < len(inputParams); jj++ {
-            inputParam := inputParams[jj]
-            paramKey, _ := getParamDetail(inputParam)
-            originParamKey := replaceDigits(paramKey)
-            requireParam := requireParam.ParamName
-            if paramMach, _ := checkIsParamObject(requireParam, originParamKey); paramMach {
-                isMissRequire = false
-                break
-            }
-        }
-
-        if isMissRequire {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requireParam.ParamName))
-        }
-    }
-
-    return nil
 }
 
 func transformMap(mapInterface map[interface{}]interface{}) map[string]interface{} {
@@ -897,85 +647,6 @@ func setArray(bodyMap []interface{}) interface{} {
     }
 }
 
-// 将参数中数组的索引转为模板中的N
-func replaceDigits(srcString string) (dstString string) {
-
-    keys := strings.Split(srcString, util.Separator)
-    for index := 0; index < len(keys); index++ {
-        if util.IsDigits(keys[index]) {
-            dstString += util.Separator + util.ParamArray
-        } else {
-            dstString += util.Separator + keys[index]
-        }
-    }
-
-    return dstString[1:]
-}
-
-func checkNotBodyParam(paramValue string, innerParam meta.InnerParam) (err error) {
-    // 非body体参数校验
-    if ParamPosition(innerParam.Position) != body {
-        if innerParam.ParamType == string(stringType) {
-            err = IsStringValueValid(&innerParam, paramValue)
-        } else if innerParam.ParamType == string(integerType) {
-            _, err = IsIntegerValueValid(&innerParam, paramValue)
-        } else if innerParam.ParamType == string(floatType) || innerParam.ParamType == string(numberType) {
-            _, err = IsFloatValueValid(&innerParam, paramValue)
-        } else if innerParam.ParamType == string(booleanType) {
-            err = IsBoolValueValid(&innerParam, paramValue)
-        }
-    }
-    return
-}
-
-// 还原参数中的数组索引
-// srcString为带索引的参数
-// templateString为待替换的模板参数
-func resumeDigits(srcString string, templateString string) (dstString string) {
-
-    srcKeys := strings.Split(srcString, util.Separator)
-    templateKeys := strings.Split(templateString, util.Separator)
-
-    // 没有数字，说明没有数组，不用处理
-    if len(srcKeys) == 1 {
-        dstString = srcString
-        return
-    }
-
-    // 按顺序保存数组索引
-    var digits []string
-    for index := 0; index < len(srcKeys); index++ {
-        if util.IsDigits(srcKeys[index]) {
-            digits = append(digits, srcKeys[index])
-        }
-    }
-
-    // 没有数组索引
-    if len(digits) == 0 {
-        dstString = templateString
-        return
-    }
-
-    var counts = 0
-    var digitsIdx = 0
-    for index := 0; index < len(templateKeys); index++ {
-        if templateKeys[index] == util.ParamArray {
-            counts++
-            if len(digits) < counts {
-                util.Errorln(util.GetMessageWithTwoParam(util.MSG_PARAM_MISMATCH_ERROR, srcString, templateString))
-                return util.NullString
-            }
-            dstString += util.Separator + digits[digitsIdx]
-            digitsIdx++
-
-        } else {
-            dstString += util.Separator + templateKeys[index]
-        }
-    }
-
-    return dstString[1:]
-}
-
 func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.InnerParam) (string, error) {
     if !strings.Contains(innerParam.ParamName, util.ParamArray) || ParamPosition(innerParam.Position) != query {
         return paramKey, nil
@@ -1006,60 +677,6 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
     return paramKey[:strings.LastIndex(paramKey, util.Separator)], nil
 }
 
-// 将cli输入参数转换为内部API可识别参数
-// param为注入参数
-// paramsLib 内存param集合
-// optionLib 内部option集合
-func (ctx *Context) transformParam(paramKey, paramValue string, isReservedParam, isInterfaceParam bool) error {
-    var err error
-    asOptionParam := false
-    // 将参数中数组的索引转为模板中的[N]
-    originParamKey := replaceDigits(paramKey)
-    // 将参数放到ctx的对应位置
-    for index := 0; index < len(ParamsLib); index++ {
-        innerParam := ParamsLib[index]
-        requireParam := innerParam.ParamName
-        paramMach, containsParamObject := checkIsParamObject(requireParam, originParamKey)
-        if !paramMach {
-            continue
-        }
-        predictResult := isReservedParam && !isInterfaceParam
-        // 当前参数与无cli前缀的CLI系统参数重名，且无法确定为接口参数时，需询问用户参数位置归属
-        if checkNeedAskUser(requireParam, predictResult, containsParamObject) {
-            var systemParam bool
-            systemParam, _, asOptionParam, err = isInCustomizeBody(paramKey, paramValue, containsParamObject)
-            if err != nil {
-                return err
-            }
-            if systemParam {
-                return ctx.putParamToCtxByPosition(asOptionParam, option, paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue)
-            }
-        }
-        if err = checkNotBodyParam(paramValue, innerParam); err != nil {
-            return util.UseError.FomatError(err)
-        }
-        if !containsParamObject {
-            tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
-            tmpParamKey, err = transArrayQueryParam(tmpParamKey, paramValue, &innerParam)
-            if err != nil {
-                return util.UseError.FomatError(err)
-            }
-            return ctx.putParamToCtxByPosition(asOptionParam, ParamPosition(innerParam.Position), paramKey, util.ParamPrefix+tmpParamKey+util.EqualSign+paramValue)
-        } else {
-            return ctx.putParamToCtxByPosition(asOptionParam, ParamPosition(innerParam.Position), paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue)
-        }
-
-    }
-    if isInterfaceParam {
-        // 接口参数中不存在当前系统参数的同名参数，且入参中有cli-xx和xx时，忽略当前参数
-        return nil
-    }
-    if isReservedParam || paramKey == userProjectId {
-        return ctx.putParamToCtxByPosition(asOptionParam, option, paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue)
-    }
-    return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
-}
-
 // 交互，让用户判断当前参数是系统参数/接口参数/同时为系统参数&接口参数
 func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemParam, interfaceParam, both bool, err error) {
     var inputStr string
@@ -1085,38 +702,6 @@ func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemPar
         return false, false, false, util.UseError.FomatError(util.GetMessage(util.MSG_INVALID_PARAMETER))
     }
     return false, false, false, util.CliError.FomatError(err)
-}
-
-func (ctx *Context) getInputJsonFile() error {
-    inputFilePath, inputFileKey := getReservedItemValueByName(ctx.options, config.JsonInput)
-    if inputFilePath == util.NullString {
-        return nil
-    }
-    // 校验文件类型
-    if !strings.HasSuffix(inputFilePath, meta.JsonSuffix) {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, inputFileKey, meta.JsonSuffix))
-    }
-    realPath, err := util.CheckUploadFileSize(inputFilePath, inputFileKey, util.MaxMetadataFileSize)
-    if err != nil {
-        return err
-    }
-    jsonBytes, err := ioutil.ReadFile(realPath)
-    if err != nil {
-        if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_PARAM_FILE_PERMISSION_ERROR, inputFileKey))
-        }
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, inputFileKey, err.Error()))
-    }
-
-    err = json.Unmarshal(jsonBytes, &ctx.jsonInput)
-    if err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, inputFileKey))
-    }
-    // 校验jsonInput文件的格式是否正确
-    if ctx.jsonInput.Query == nil && ctx.jsonInput.Header == nil && ctx.jsonInput.Body == nil && ctx.jsonInput.FormData == nil && ctx.jsonInput.Path == nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, inputFileKey))
-    }
-    return nil
 }
 
 func getCurrentProfile(options []string) (config.Profile, error) {
@@ -1146,37 +731,12 @@ func setObjectParamValue(paramKey, paramValue string, upItem map[string]interfac
     }
 }
 
-func checkAndSetParamValue(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    if paramFunc, ok := parseParamKeyAndValue[innerParam.ParamType]; ok {
-        return paramFunc(upItem, index, paramKey, paramValue, innerParam)
-    }
-    if strings.EqualFold(innerParam.ParamType, string(objectType)) {
-        setObjectParamValue(paramKey, paramValue, upItem)
-        return nil
-    }
-    return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, paramKey, innerParam.ParamType))
-
-}
-
 func getKeyFromKeys(keys []string) string {
     tempKey := keys[len(keys)-1]
     if util.IsDigits(tempKey) {
         tempKey = keys[len(keys)-2]
     }
     return tempKey
-}
-
-func getAndCheckArrayIdx(paraName, key string) (int, error) {
-    arrayIdx, err := strconv.Atoi(key)
-    if err != nil {
-        return arrayIdx, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_INVALID_ERROR, paraName))
-    }
-
-    if arrayIdx == 0 {
-        return arrayIdx, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_0_ERROR, paraName))
-    }
-
-    return arrayIdx, nil
 }
 
 // 遇到数值时 构造数组对象处理
@@ -1364,38 +924,6 @@ func constructUrl(scheme, host, path, query string) string {
     return scheme + "://" + host + path + query
 }
 
-func getCredential(request *http.Request, authMode meta.AuthMode) (err error) {
-    currentProfile := config.GetCurrentProfile()
-
-    switch authMode {
-    case meta.XAuthToken:
-        token, err := currentProfile.GetEncryptToken()
-        if err != nil {
-            return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, err.Error()))
-        }
-        if token == util.NullString {
-            return util.UseError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthToken))
-        }
-        request.Header.Add(config.XAuthToken, token)
-    case meta.ObAkSk:
-        accessKeyId, secretAccessKey, securityToken, obsAkSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
-        if obsAkSkErr != nil {
-            return obsAkSkErr
-        }
-        err = util.GetCredentialOBSAKSK(request, accessKeyId, secretAccessKey, securityToken)
-    case meta.AkSk:
-        fallthrough
-    default:
-        accessKeyId, secretAccessKey, AkSkErr := currentProfile.GetProfileEncryptAKSK()
-        if AkSkErr != nil {
-            return AkSkErr
-        }
-        err = util.GetCredentialAKSK(request, accessKeyId, secretAccessKey)
-    }
-
-    return err
-}
-
 func buildHeader(headers []string, addHeader func(string)) {
     headerLen := len(headers)
     for index := 0; index < headerLen; index++ {
@@ -1496,18 +1024,6 @@ func buildHttpClient(readTimeout, connectTimeout time.Duration) *http.Client {
         }
     }
     return client
-}
-
-func getContentTypeParam(headers []string) bool {
-    headerLen := len(headers)
-    for index := 0; index < headerLen; index++ {
-        itemKey, _ := getParamDetail(headers[index])
-        if strings.EqualFold(contentTypeKey, itemKey) {
-            return true
-        }
-    }
-
-    return false
 }
 
 func restInvoke(preRequest *meta.CLIRequest, write io.Writer) (*http.Response, error) {
@@ -1675,116 +1191,6 @@ func processResponse(response *http.Response, cliContext *Context) {
     }
 }
 
-func hasDuplicateParam(inputParams []string) error {
-    sort.Strings(inputParams)
-    for index := 0; index < len(inputParams)-1; index++ {
-        if strings.EqualFold(inputParams[index], inputParams[index+1]) && isNoValueParam(inputParams[index]) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, inputParams[index]))
-        }
-        paramKeyCur, _ := getParamDetail(inputParams[index])
-        paramKeyPost, _ := getParamDetail(inputParams[index+1])
-        if paramKeyCur == paramKeyPost {
-            cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKeyCur)
-            if cliReservedParam {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, paramKeyCur))
-            }
-            if nonCliReservedParam {
-                return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, paramKeyCur, paramKeyCur, paramKeyCur))
-            }
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, paramKeyCur))
-        }
-    }
-
-    return nil
-}
-
-// 当传入AKSK进行授权时，构建mode为AKSK的profile
-func createAndSetAnonymousProfile(cliContext *Context) error {
-    inputProfile, profileKey := getReservedItemValueByName(cliContext.options, config.ProfileField)
-    if len(inputProfile) > 0 {
-        return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PROFILE_FORBID_ERROR, profileKey))
-    }
-
-    anonymousProfile := config.Profile{
-        AuthMode: meta.AkSk,
-    }
-    key, err := util.GenerateRandomData(util.WorkCrypterLen)
-    if err != nil {
-        util.CLIDebug("Failed to generate key.")
-        return util.CliError.FomatError(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
-    }
-    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
-    if err != nil {
-        util.CLIDebug("Failed to generate nonce.")
-        return util.CliError.FomatError(util.GetMessage(util.MSG_AUTH_FAILED_ERROR))
-    }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
-    ak, sk, domainId := cliContext.getAnonymousAKSK()
-    if ak == util.NullString {
-        return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.AccessKey))
-    }
-    if sk == util.NullString {
-        return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.SecretKey))
-    }
-    if config.IsGlobalService && len(domainId) == 0 {
-        return util.UseError.FomatError(util.GetMessage(util.MSG_DOMAINId_REQUIRED_MISSING_ERROR))
-    }
-    if err := anonymousProfile.SetEncryptAkAndSk(ak, sk); err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-    }
-    if err := anonymousProfile.SetDomainId(domainId); err != nil {
-        return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-    }
-    cliContext.profile = &anonymousProfile
-    config.SetCurrentProfile(anonymousProfile)
-
-    return nil
-}
-
-// 当传入username,password,domain进行授权时，构建mode为token的profile
-func createAndSetUserProfile(cliContext *Context) error {
-    paramCheck := cliContext.useAnonymousParamCheck()
-    if len(paramCheck) != 0 {
-        return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_USERNAME_REQUIRED_MISSING_ERROR, strings.Join(paramCheck, util.Comma)))
-    }
-
-    inputProfile, profileKey := getReservedItemValueByName(cliContext.options, config.ProfileField)
-    if len(inputProfile) > 0 {
-        return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PROFILE_FORBID_WHEN_USERNAME_ERROR, profileKey))
-    }
-
-    anonymousProfile := config.Profile{
-        AuthMode: meta.XAuthToken,
-    }
-    key, err := util.GenerateRandomData(util.WorkCrypterLen)
-    if err != nil {
-        util.CLIDebug("Failed to generate key.")
-        return util.CliError.FomatError(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
-    }
-    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
-    if err != nil {
-        util.CLIDebug("Failed to generate nonce.")
-        return util.CliError.FomatError(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
-    }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
-
-    // ParamsLib为全局变量，在getIamToken时会被修改。然后执行getLamToken操作后，需要恢复ParamsLib。
-    // 所以在做getIamToken之前，使用临时变量apiParamsLib保存paramsLib的值
-    apiParamsLib := ParamsLib
-    token, err := getIamToken(cliContext.authParams, cliContext.region)
-    if err != nil {
-        return err
-    }
-
-    ParamsLib = apiParamsLib
-    if err := anonymousProfile.SetEncryptToken(token); err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-    }
-    cliContext.profile = &anonymousProfile
-    config.SetCurrentProfile(anonymousProfile)
-    return nil
-}
-
 func setProfileFromConfig(cliContext *Context) error {
     // 根据命令行输入的--profile字段的值加载profile信息
     profile, err := getCurrentProfile(cliContext.options)
@@ -1836,16 +1242,15 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
     if regionIndex >= 0 {
         serviceCmd = append(serviceCmd[:regionIndex], serviceCmd[regionIndex+1:]...)
     }
-    inputParams := getCommandParams(serviceCmd)
 
     // 校验必填参数
-    if err := checkRequiredParam(&command, inputParams); err != nil {
+    if err := checkRequiredParam(&command, serviceCmd[3:]); err != nil {
         util.UseError.Errorln(err)
         util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_API_HELP_TIP, command.service, command.operation)))
         return
     }
 
-    cliContext, err := NewCLIContext(&command, inputParams, regionValue)
+    cliContext, err := NewCLIContext(&command, serviceCmd[3:], regionValue)
     if err != nil {
         util.Errorln(err)
         return
@@ -1858,50 +1263,24 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
     command.execute(cliContext)
 }
 
-func preProcessCommand(commandStr []string) []string {
-    // 把非参数字段移动到参数前
-    optionIdx := 0
-    for index := 0; index < len(commandStr); index++ {
-        if !isParam(commandStr[index]) {
-            continue
-        }
-        optionIdx = index
-        for ii := optionIdx + 1; ii < len(commandStr); ii++ {
-            if !isParam(commandStr[ii]) {
-                commandStr[ii], commandStr[optionIdx] = commandStr[optionIdx], commandStr[ii]
-                break
-            }
-        }
-
-    }
-    return commandStr
-}
-
 func ProcessCommand(inputCmd []string) {
-    command := preProcessCommand(inputCmd)
-    // 校验参数是否合法
-    inputParams := getCommandParams(command)
-    if err := checkParamsFormat(inputParams); err != nil {
-        util.UseError.Errorln(err)
-        return
-    }
+    // 把非参数字段移动到参数前
+    preProcessCommand(inputCmd)
 
     // 校验参数是否重复
-    err := hasDuplicateParam(inputParams)
+    err := hasDuplicateParam(inputCmd)
     if err != nil {
         util.UseError.Errorln(err)
         return
     }
-
-    // 移除某些参数(--debug -y)
-    command = removeSystemParam(command, util.ParamDebug, yes)
     write := io.Writer(os.Stdout)
-    // 处理 hcloud 与 hcloud --help
-    if !PreCheckInput(command) {
+
+    // 处理 hcloud(command长度小于2的情况) 与 hcloud --help
+    if preCheckHelp(inputCmd) {
         // 上报用户信息
         wg.Add(1)
-        go SendHelpReportInfo(util.NullString, command)
-        if len(command) < 2 {
+        go SendHelpReportInfo(util.NullString, inputCmd)
+        if len(inputCmd) < 2 {
             SystemHelp(false, write)
         } else {
             SystemHelp(true, write)
@@ -1910,40 +1289,32 @@ func ProcessCommand(inputCmd []string) {
         return
     }
 
-    product := strings.ToLower(command[1])
+    // 移除某些参数(--debug -y)
+    inputCmd = removeSystemParam(inputCmd, util.ParamDebug, yes)
 
+    product := strings.ToLower(inputCmd[1])
+    // 处理系统命令
     if operationFunc, ok := CmdOperations[product]; ok {
-        operationFunc(command, write)
+        operationFunc(inputCmd, write)
         return
     }
-    processServiceCommand(command, write)
+
+    // 校验参数是否合法
+    if isParam(inputCmd[1]) {
+        err = checkParamsFormat(inputCmd[1:])
+    } else {
+        err = checkParamsFormat(inputCmd[3:])
+    }
+    if err != nil {
+        util.UseError.Errorln(err)
+        return
+    }
+
+    processServiceCommand(inputCmd, write)
     wg.Wait()
 }
 
-func removeSystemParam(inputParams []string, targetParams ...string) []string {
-    // 移除--debug, -y, --dryrun 选项
-    for i := len(inputParams) - 1; i >= 0; i-- {
-        for _, v := range targetParams {
-            if strings.EqualFold(inputParams[i], v) {
-                inputParams = append(inputParams[:i], inputParams[i+1:]...)
-                break
-            }
-        }
-    }
-    return inputParams
-}
-
-// 判断是否为交互模式（默认为非交互模式）
-func SetCliIsMutual(commandStr []string) {
-    for i := 0; i < len(commandStr); i++ {
-        if strings.EqualFold(commandStr[i], yes) {
-            config.IsMutual = true
-            break
-        }
-    }
-}
-
-// 判断是否为交互模式（默认为非交互模式）
+// 初始化CliLog对象
 func SetCliLogger() {
     logConfig, err := config.GetLogConfig()
     if err != nil {
@@ -1953,73 +1324,4 @@ func SetCliLogger() {
     }
 
     util.NewCliLogger(logConfig)
-}
-
-// 预处理readTimeout和connectTimeout的值:默认cli-xxx优先处理
-func checkTimeoutParams(commandStr []string) error {
-    var paramsMap = make(map[string]string)
-    for _, v := range commandStr {
-        paramKey, paramValue := getParamDetail(v)
-        if util.IsElemInSlice(paramKey, timeoutParamList) {
-            paramsMap[paramKey] = paramValue
-        }
-    }
-
-    // 设置readTimeout的值
-    isReadTimeoutFromCommand, err := setTimeoutByCondition(paramsMap, config.ReadTimeout, config.ReadTimeoutWithCli, config.MaxReadTimeout)
-    if err != nil {
-        return err
-    }
-    // 设置connectTimeout的值
-    isConnectTimeoutFromCommand, err := setTimeoutByCondition(paramsMap, config.ConnectTimeout, config.ConnectTimeoutWithCli, config.MaxConnectTimeout)
-    if err != nil {
-        return err
-    }
-
-    if isReadTimeoutFromCommand && isConnectTimeoutFromCommand {
-        util.CLIDebug(fmt.Sprintf("ReadTimeout: %gs , ConnectTimeout: %gs", TimeoutMap[config.ReadTimeout].Seconds(), TimeoutMap[config.ConnectTimeout].Seconds()))
-        return nil
-    }
-
-    var profileName string
-    var paramKey = config.ProfileField
-    if val, ok := paramsMap[config.ProfileFieldWithCli]; ok {
-        profileName = val
-        paramKey = config.ProfileFieldWithCli
-    } else if val, ok := paramsMap[config.ProfileField]; ok {
-        profileName = val
-    }
-
-    // 从配置文件中取值
-    currentProfile, err := config.GetProfile(profileName, paramKey)
-    if err == nil {
-        if !isConnectTimeoutFromCommand && currentProfile.ConnectTimeout > 0 {
-            TimeoutMap[config.ConnectTimeout] = time.Duration(currentProfile.ConnectTimeout) * time.Second
-        }
-        if !isReadTimeoutFromCommand && currentProfile.ReadTimeout > 0 {
-            TimeoutMap[config.ReadTimeout] = time.Duration(currentProfile.ReadTimeout) * time.Second
-        }
-    }
-    util.CLIDebug(fmt.Sprintf("ReadTimeout: %gs , ConnectTimeout: %gs", TimeoutMap[config.ReadTimeout].Seconds(), TimeoutMap[config.ConnectTimeout].Seconds()))
-    return nil
-}
-
-// true代表timeout的值是从命令行输入的参数中获取
-func setTimeoutByCondition(timeoutMap map[string]string, timeout, timeoutWithCli string, maxTimeout int) (bool, error) {
-    if timeoutWithCliStr, ok := timeoutMap[timeoutWithCli]; ok {
-        return true, setTimeout(timeoutWithCli, timeoutWithCliStr, maxTimeout)
-    } else if timeoutStr, ok := timeoutMap[timeout]; ok {
-        return true, setTimeout(timeout, timeoutStr, maxTimeout)
-    }
-    return false, nil
-}
-
-func setTimeout(key, value string, maxTimeout int) error {
-    timeout, err := strconv.Atoi(value)
-    if err != nil || timeout <= 0 || timeout > maxTimeout {
-        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, key, config.MinTimeout, strconv.Itoa(maxTimeout)))
-    }
-    key = strings.TrimPrefix(key, config.CLIParamSuffix)
-    TimeoutMap[key] = time.Duration(timeout) * time.Second
-    return nil
 }

@@ -22,6 +22,7 @@ func initCli() error {
     cli.SetInnerRequestFlag()
     cli.SetCliIsMutual(os.Args)
     config.SetLanguage()
+    cli.SetRequestHeaderLang()
     debug.SetTraceback("crash")
     cli.SetCliLogger()
     // 设置可执行文件全路径  记录日志用全路径

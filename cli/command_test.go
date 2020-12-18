@@ -17,13 +17,7 @@ func TestCommand(t *testing.T) {
     logConfig := util.NewDefaultLogger(meta.GetLogPath())
     util.NewCliLogger(logConfig)
     meta.SetDefaultPath()
-    serviceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "ApiexplorerAuthFalse",
-        "--region=br-iaas-odin1",
-        "--help",
-    }
+    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ApiexplorerAuthFalse", "--region=br-iaas-odin1", "--help",}
     command, _, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     if err != nil {
@@ -51,13 +45,7 @@ Params:
     required    integer    登录客户端类型
 `
     assert.Equal(t, expect, write.String())
-    serviceCmd = []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "KeystoneAssociateGroupWithProjectPermission/v1",
-        "--region=br-iaas-odin1",
-        "--help",
-    }
+    serviceCmd = []string{"hcloud", "HWCloudCliTest", "KeystoneAssociateGroupWithProjectPermission/v1", "--region=br-iaas-odin1", "--help",}
 
     command, _, _, err = constructCommand(serviceCmd, true)
     assert.Nil(t, err)
@@ -95,8 +83,7 @@ Params:
     if err != nil {
         return
     }
-    inputParams := getCommandParams(serviceCmd)
-    ctx, err := NewCLIContext(&command, inputParams, region)
+    ctx, err := NewCLIContext(&command, serviceCmd[3:], region)
     assert.Nil(t, err)
     if err != nil {
         return

@@ -72,7 +72,7 @@ func SystemHelp(flag bool, write io.Writer) {
     if flag {
         serviceSupport(write)
     } else {
-        util.WarnWrite(write, util.GetMessage(util.MSG_GET_HELP_COMMAND_INFO_TIP))
+        util.WarnWrite(write, util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
     }
     util.WarnWrite(write, fmt.Sprintf("\n%s\n", util.GetMessage(util.MSG_GET_MORE_INFORMATION_TIP)))
 }
@@ -319,6 +319,41 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
     return nil, isLocalCache, err
 }
 
+func getAllService() ([]string, []string, bool, error) {
+    isLocalCache := false
+    fileName := meta.GetMetadataPath() + meta.ServiceListCnFile
+    if util.Language == util.LangEn {
+        fileName = meta.GetMetadataPath() + meta.ServiceListEnFile
+    }
+
+    fileCache := meta.NewFileCache(meta.ServiceCacheType, fileName, &meta.ServiceList{}, false)
+    fileErr := fileCache.Load()
+    if fileErr == nil && !fileCache.IsExpired() {
+        item, ok := fileCache.Data.(*meta.ServiceList)
+        if ok && item.GlobalServer != nil && item.Items != nil {
+            isLocalCache = true
+            return item.Items, item.GlobalServer, isLocalCache, nil
+        }
+    }
+
+    remoteServices, globalService, err := getServicesFromRemote(config.ServicesUrl)
+    if err == nil {
+        writeLocalCache(fileName, remoteServices, globalService)
+        return remoteServices, globalService, isLocalCache, nil
+    }
+
+    if fileErr == nil && fileCache.IsExpired() {
+        fileCache.Write()
+        item, ok := fileCache.Data.(*meta.ServiceList)
+        if ok && item.GlobalServer != nil {
+            isLocalCache = true
+            return item.Items, item.GlobalServer, isLocalCache, nil
+        }
+    }
+
+    return nil, nil, isLocalCache, err
+}
+
 func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
     util.CLIDebug("ServicesUrl=" + requestUrl)
     request, err := http.NewRequest(getMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
@@ -326,7 +361,7 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
         return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
     }
 
-    request.Header.Add(xLanguage, setFormatLang(util.Language))
+    request.Header.Add(xLanguage, requestHeaderLang)
     response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.ServicesUrl {
@@ -368,41 +403,6 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
     return services, globalServices, nil
 }
 
-func getAllService() ([]string, []string, bool, error) {
-    isLocalCache := false
-    fileName := meta.GetMetadataPath() + meta.ServiceListCnFile
-    if util.Language == util.LangEn {
-        fileName = meta.GetMetadataPath() + meta.ServiceListEnFile
-    }
-
-    fileCache := meta.NewFileCache(meta.ServiceCacheType, fileName, &meta.ServiceList{}, false)
-    fileErr := fileCache.Load()
-    if fileErr == nil && !fileCache.IsExpired() {
-        item, ok := fileCache.Data.(*meta.ServiceList)
-        if ok && item.GlobalServer != nil && item.Items != nil {
-            isLocalCache = true
-            return item.Items, item.GlobalServer, isLocalCache, nil
-        }
-    }
-
-    remoteServices, globalService, err := getServicesFromRemote(config.ServicesUrl)
-    if err == nil {
-        writeLocalCache(fileName, remoteServices, globalService)
-        return remoteServices, globalService, isLocalCache, nil
-    }
-
-    if fileErr == nil && fileCache.IsExpired() {
-        fileCache.Write()
-        item, ok := fileCache.Data.(*meta.ServiceList)
-        if ok && item.GlobalServer != nil {
-            isLocalCache = true
-            return item.Items, item.GlobalServer, isLocalCache, nil
-        }
-    }
-
-    return nil, nil, isLocalCache, err
-}
-
 // 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
 // 最新的为 createInstance， 旧版本分别为createInstanceV2, createInstanceV1
 func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, error) {
@@ -432,7 +432,7 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
     if err != nil {
         return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
     }
-    request.Header.Add(xLanguage, setFormatLang(util.Language))
+    request.Header.Add(xLanguage, requestHeaderLang)
     response, err := sendRequest(request, false)
     if err != nil {
         if requestUrl == config.ApiUrl {
@@ -475,7 +475,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
         if err != nil {
             return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
         }
-        request.Header.Add(xLanguage, setFormatLang(util.Language))
+        request.Header.Add(xLanguage, requestHeaderLang)
         response, err := sendRequest(request, false)
         if err != nil {
             if requestUrl == config.ApiListUrl {
@@ -500,6 +500,54 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
         }
     }
     return operationList, nil
+}
+
+func getApiRegionListFromRemote(service, requestUrl string, operation []string, isMultiple bool) (*meta.ApiRegionList, error) {
+    if isMultiple && len(operation) == 1 {
+        // 如果服务是多版本服务，则接口调用时必须传入版本信息
+        return nil, util.UseError.FomatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
+    }
+    regionListUrl := fmt.Sprintf("%s?product_short=%s&api_name=%s", requestUrl, getServiceName(service), operation[0])
+    if len(operation) == 2 {
+        regionListUrl += "&info_version=" + operation[1]
+    }
+    util.CLIDebug(fmt.Sprintf("RegionListUrl=%v", regionListUrl))
+    request, err := http.NewRequest(getMethod, regionListUrl, bytes.NewBuffer([]byte(util.NullString)))
+    if err != nil {
+        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_GET_API_REGION_LIST_ERROR, err.Error()))
+    }
+
+    request.Header.Add(xLanguage, requestHeaderLang)
+    response, err := sendRequest(request, false)
+    if err != nil {
+        if requestUrl == config.RegionListUrl {
+            requestUrl = config.RegionListUrlBackup
+            return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
+        }
+        return nil, err
+    }
+
+    bodyByte, err := parseResponseBody(response, meta.RegionCacheType)
+    if err != nil {
+        if requestUrl == config.RegionListUrl {
+            requestUrl = config.RegionListUrlBackup
+            return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
+        }
+        return nil, err
+    }
+
+    regionList, err := parseRegionList(bodyByte)
+    if err != nil {
+        return nil, err
+    }
+
+    regionListInfo := meta.ApiRegionList{}
+    regionListInfo.Service = service
+    regionListInfo.ApiName = operation[0]
+    regionListInfo.RegionList = regionList
+    regionListInfo.UpdateTime = time.Now().Unix()
+
+    return &regionListInfo, nil
 }
 
 func getProductTemplate(service string, operation string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
@@ -535,14 +583,12 @@ func isOpenApiV3(resultMap map[string]interface{}) bool {
     if version, ok := resultMap[versionOperate].(string); ok && strings.Split(version, util.Separator)[0] == openApiV3 {
         return true
     }
-
     return false
 }
 
-func setFormatLang(lang string) string {
-    if lang == util.LangEn {
-        return "en-us"
+func SetRequestHeaderLang() {
+    requestHeaderLang = requestHeaderCn
+    if util.Language == util.LangEn {
+        requestHeaderLang = requestHeaderEn
     }
-
-    return "zh-cn"
 }

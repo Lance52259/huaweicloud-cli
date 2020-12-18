@@ -38,6 +38,7 @@ const (
     maxWaitLoop           = 60 // 5 * 60,  300 seconds, almost 5 minutes
     floatCount            = 64
     maxParamNum           = 100
+    updateReadTimeout     = 0
     hCloud                = "hcloud"
     addSign               = "&"
     atSign                = "@"
@@ -57,6 +58,8 @@ const (
     paramPositionFormData = "formData"
     paramPositionHeader   = "header"
     openApiV3             = "3"
+    requestHeaderCn       = "zh-cn"
+    requestHeaderEn       = "en-us"
 )
 
 var wg sync.WaitGroup
@@ -147,6 +150,7 @@ var (
     NormalGlobalService  = []string{cdnServer}
     SpecialGlobalService = []string{iamServer}
     InnerRequestFlag     = false
+    requestHeaderLang    = requestHeaderCn
     numberTypeList       = []string{string(integerType), string(numberType), string(floatType)}
     arrayParamType       = map[string]string{
         string(stringType):  string(arrayStringType),
@@ -327,4 +331,18 @@ var CmdOperations = map[string]func(param []string, write io.Writer){
     configureOperate:    doConfigureCmd,
     autoCompleteOperate: doAutoCompleteCmd,
     logOperate:          doLogCmd,
+}
+
+type updateStep int
+
+const (
+    checkVersion updateStep = iota
+    downloadTool
+    checkSha
+)
+
+var updateErrorPrefix = map[updateStep]string{
+    checkVersion: util.MSG_UPDATE_GET_NEW_VERSION_ERROR,
+    downloadTool: util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR,
+    checkSha:     util.MSG_UPDATE_GET_SHA_VALUE_ERROR,
 }

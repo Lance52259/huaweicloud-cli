@@ -72,7 +72,7 @@ func TestSystemHelp(t *testing.T) {
     assert.Contains(t, write.String(), "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]")
     assert.Contains(t, write.String(), "hcloud DCS ListAvailableZones --region=xxx")
     if !util.IsWindows() {
-        assert.Contains(t, write.String(), `请使用 `+"`hcloud --help`"+` 获取更多信息`)
+        assert.Contains(t, write.String(), `运行 `+"`hcloud --help`"+` 获取更多的关于hcloud的使用帮助`)
         assert.Contains(t, write.String(), `访问 https://support.huaweicloud.com/devg-hcli/hcli_01.html 获取更多信息`)
     }
 
@@ -238,11 +238,24 @@ func TestGetProductTemplate(t *testing.T) {
     assert.NotNil(t, contain)
 }
 
+func TestGetApiRegionListFromRemote(t *testing.T) {
+    InnerRequestFlag = true
+    requestUrl := "https://self.wlcb1api.inhuawei.com/APIExplorerServer/v4/regions"
+    operation := []string{"ApiexplorerAuthFalse", "v1"}
+    regionList, err := getApiRegionListFromRemote("HWCloudCliTest", requestUrl, operation, true)
+    assert.Nil(t, err)
+    assert.Contains(t, regionList.RegionList, "br-iaas-odin1")
+}
+
 func TestSetFormatLang(t *testing.T) {
-    result := setFormatLang("cn")
-    assert.Equal(t, "zh-cn", result)
-    result = setFormatLang("en")
-    assert.Equal(t, "en-us", result)
+    tempLang := util.Language
+    util.Language = "en"
+    SetRequestHeaderLang()
+    assert.Equal(t, requestHeaderEn, requestHeaderLang)
+    util.Language = "cn"
+    SetRequestHeaderLang()
+    assert.Equal(t, requestHeaderCn, requestHeaderLang)
+    util.Language = tempLang
 }
 
 func TestUserParamSliceLess(t *testing.T) {

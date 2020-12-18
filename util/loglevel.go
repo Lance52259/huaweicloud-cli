@@ -233,7 +233,7 @@ func SetCliAbsPath() error {
         return err
     }
     cliName := filepath.Base(cmd)
-    CLIDebug(fmt.Sprintf("cliname=%s", cliName))
+    CLIDebug(fmt.Sprintf("cliName=%s", cliName))
     if !strings.HasSuffix(cliName, binarySuffix) && IsWindows() {
         cliName = cliName + binarySuffix
     }
@@ -241,6 +241,7 @@ func SetCliAbsPath() error {
     // 在cliHome下 查找文件是否存在
     _, err = os.Stat(CliFileAbsPath)
     if err == nil || !os.IsNotExist(err) {
+        RemovePath(filepath.Join(CliHome, hCloudOld))
         return nil
     }
     CLIDebug(fmt.Sprintf("%s is not exist.", CliFileAbsPath))
@@ -252,6 +253,7 @@ func SetCliAbsPath() error {
         _, err := os.Stat(CliFileAbsPath)
 
         if err == nil || !os.IsNotExist(err) {
+            RemovePath(filepath.Join(CliHome, hCloudOld))
             return nil
         }
     }

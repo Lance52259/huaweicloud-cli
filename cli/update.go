@@ -14,7 +14,9 @@ import (
     "hwcloudcli/util"
     "io"
     "io/ioutil"
+    "net/http"
     "os"
+    "os/exec"
     "path/filepath"
     "runtime"
     "strconv"
@@ -160,15 +162,30 @@ func decompressTargzFile(fileName string) error {
     return getNewCliFileFromGzip(gr, fileMode)
 }
 
-func sendUpdateRequest(url string, contentType string) ([]byte, error) {
-    response, err := restInvokeApi(url, getMethod, contentType)
+func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte, error) {
+    messageStr, ok := updateErrorPrefix[step]
+    if !ok {
+        messageStr = util.MSG_UPDATE_FAILED_ERROR
+    }
+    request, err := http.NewRequest(getMethod, url, nil)
     if err != nil {
+        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(messageStr, err.Error()))
+    }
+
+    request.URL.Scheme = tagHttps
+    request.Header.Add(contentTypeKey, contentType)
+
+    response, err := sendRequest(request, false)
+    if err != nil {
+        if err.Error() == fmt.Sprint(util.UseError, util.GetMessage(util.MSG_READ_TIMEOUT_TIP)) {
+            return nil, util.CliError.FomatError(util.GetMessageWithOneParam(messageStr, "read timeout."))
+        }
         return nil, err
     }
 
     body, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
+        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(messageStr, err.Error()))
     }
 
     defer func() {
@@ -178,14 +195,15 @@ func sendUpdateRequest(url string, contentType string) ([]byte, error) {
     }()
 
     if !isSuccess(response.StatusCode) {
-        return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, strconv.Itoa(response.StatusCode)))
+        return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(messageStr, "Error statusCode is "+strconv.Itoa(response.StatusCode)))
     }
 
     return body, nil
 }
 
 func getShaValue(url, contentType string) (string, error) {
-    body, err := sendUpdateRequest(url, contentType)
+    util.CLIDebug("Verifying the CLI Tool of the New Version")
+    body, err := sendUpdateRequest(url, contentType, checkSha)
     if err != nil {
         return util.NullString, err
     }
@@ -213,7 +231,7 @@ func checkShaValue(body []byte, url string) error {
 
     calValue, err := calShaValue(body)
     if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
+        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, err.Error()))
     }
 
     if calValue != shaValue {
@@ -226,14 +244,13 @@ func checkShaValue(body []byte, url string) error {
 // cli工具升级：校验sha256文件，替换为最新cli工具
 func upgrade() error {
     systemType, fileType, contentType := getUpdateParam()
-    var fileName string
+    fileName := "huaweicloud-cli-" + systemType + util.ParamOnePrefix + runtime.GOARCH + util.Separator + fileType
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         fileName = "huaweicloud-cli-" + systemType + util.ParamOnePrefix + runtime.GOARCH + util.ParamOnePrefix + meta.EnvType + util.Separator + fileType
-    } else {
-        fileName = "huaweicloud-cli-" + systemType + util.ParamOnePrefix + runtime.GOARCH + util.Separator + fileType
     }
     url := config.DepositoryUrl + "latest/" + fileName
-    body, err := sendUpdateRequest(url, contentType)
+    util.CLIDebug("Downloading the CLI Tool of the New Version.")
+    body, err := sendUpdateRequest(url, contentType, downloadTool)
     if err != nil {
         return err
     }
@@ -241,7 +258,7 @@ func upgrade() error {
     if err = checkShaValue(body, url+".sha256"); err != nil {
         return err
     }
-    // 下载压缩包至临时文件
+
     randomString, err := util.GenerateRandomData(12)
     if err != nil {
         randomString = hCloud
@@ -252,17 +269,12 @@ func upgrade() error {
     } else {
         defer os.Remove(tempDir)
     }
-    tempPath := filepath.Join(tempDir, fileName)
-    err = ioutil.WriteFile(tempPath, body, 0644)
+
+    tempPath, err := writeNewHcloudTool(body, tempDir, fileName)
     if err != nil {
-        if os.IsPermission(err) {
-            return util.CliError.FomatError(util.GetMessage(util.MSG_UPDATE_FAILED_PERMISSION_ERROR))
-        }
-        if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.CliError.FomatError(util.GetMessage(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR))
-        }
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, err.Error()))
+        return err
     }
+
     if fileType == "zip" {
         err = decompressZipFile(tempPath)
     } else if fileType == "tar.gz" {
@@ -289,8 +301,23 @@ func upgrade() error {
             util.CLIDebug("Failed to remove OpenSourceSoftwareNotice file.")
         }
     }
-
     return err
+}
+
+// 下载压缩包至临时目录
+func writeNewHcloudTool(body []byte, tempDir, fileName string) (string, error) {
+    tempPath := filepath.Join(tempDir, fileName)
+    err := ioutil.WriteFile(tempPath, body, 0644)
+    if err != nil {
+        if os.IsPermission(err) {
+            return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, tempDir))
+        }
+        if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
+            return util.NullString, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR, tempDir))
+        }
+        return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, err.Error()))
+    }
+    return tempPath, nil
 }
 
 // 交互式判断是否需要升级
@@ -329,11 +356,16 @@ func updateCli(singleCmd []string, write io.Writer) {
         return
     }
 
-    TimeoutMap[config.ReadTimeout] = config.MaxReadTimeout * time.Second
+    TimeoutMap[config.ReadTimeout] = updateReadTimeout * time.Second
     TimeoutMap[config.ConnectTimeout] = config.MaxConnectTimeout * time.Second
     // 校验版本，最新版本时返回“当前版本已是最新版本”，否则更新
     isLatest, err := isLatestVersion()
-    if err != nil || isLatest {
+    if err != nil {
+        util.Errorln(err)
+        return
+    }
+    if isLatest {
+        util.Warnln(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, config.GetVersion()))
         return
     }
 
@@ -347,28 +379,32 @@ func updateCli(singleCmd []string, write io.Writer) {
         return
     }
     util.Infoln(util.GetMessage(util.MSG_UPDATE_SUCCESS))
+    if util.IsWindows() {
+        command := exec.Command(util.CliFileAbsPath)
+        err = command.Start()
+        if err != nil {
+            util.CliLogWarning(util.GetMessage(util.MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED))
+        }
+    }
 }
 
 // 判断当前工具是否是最新版本
 func isLatestVersion() (bool, error) {
     url := config.DepositoryUrl + "latest/version.txt"
-    var contentType string
+    contentType := "application/gzip"
     if util.IsWindows() {
         contentType = "application/zip"
-    } else {
-        contentType = "application/gzip"
     }
+
     util.CLIDebug("Start to verify the current tool version.")
-    body, err := sendUpdateRequest(url, contentType)
+    body, err := sendUpdateRequest(url, contentType, checkVersion)
     if nil != err {
-        util.Errorln(err)
         return false, err
     }
     version := strings.ReplaceAll(string(body), util.NewlineSeparator, util.NullString)
     version = strings.ReplaceAll(version, "\r", util.NullString)
     util.CLIDebug(fmt.Sprintf("CurrentVersion = %v ,  ToUpdateVersion = %v", config.GetVersion(), version))
     if strings.EqualFold(config.GetVersion(), version) {
-        util.Warnln(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, version))
         return true, nil
     }
     return false, nil

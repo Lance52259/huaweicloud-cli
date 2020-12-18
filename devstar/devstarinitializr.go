@@ -105,7 +105,7 @@ func showDetail(list *Templates) {
 }
 
 func generate(keywords string) {
-    list, err:= listTemplate(keywords)
+    list, err := listTemplate(keywords)
     if err != nil {
         return
     }
@@ -149,8 +149,7 @@ func generate(keywords string) {
             fmt.Print(")")
         }
         fmt.Print(":")
-        value := getInputByScanner()
-        if value != "" {
+        if value := getInputByScanner(); value != util.NullString {
             properties[s.Key] = value
         }
     }
@@ -184,8 +183,7 @@ func generate(keywords string) {
     fmt.Println()
     if status == failed {
         fmt.Println("failed. Please try again or contact the administrator")
-    }
-    if status == success {
+    } else if status == success {
         downloadApp(jobId)
     }
     return

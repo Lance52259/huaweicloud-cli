@@ -41,13 +41,12 @@ func TestBuildContext(t *testing.T) {
         "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
 
-    inputParams := getCommandParams(serviceCmd)
     command, region, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    ctx, err := NewCLIContext(&command, inputParams, region)
+    ctx, err := NewCLIContext(&command, serviceCmd, region)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -75,11 +74,10 @@ func TestBuildContext(t *testing.T) {
 func TestUseAnonymousParamCheck(t *testing.T) {
     SetInnerRequestFlag()
     meta.SetDefaultPath()
-    inputParams := getCommandParams(commonServiceCmd)
     command, region, _, err := constructCommand(commonServiceCmd, false)
     assert.Nil(t, err)
     if err == nil {
-        ctx, err := NewCLIContext(&command, inputParams, region)
+        ctx, err := NewCLIContext(&command, commonServiceCmd, region)
         assert.Nil(t, err)
         if err != nil {
             return
@@ -93,10 +91,9 @@ func TestAddDomainIdHeader(t *testing.T) {
     SetInnerRequestFlag()
     meta.SetDefaultPath()
     serviceCmd := append(commonServiceCmd, "--domain-id=TESTdomainId")
-    inputParams := getCommandParams(serviceCmd)
     command, region, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
-    ctx, err := NewCLIContext(&command, inputParams, region)
+    ctx, err := NewCLIContext(&command, serviceCmd, region)
     assert.Nil(t, err)
     cliRequest, _ := ctx.constructCLIRequest()
     err = ctx.addDomainIdHeader(&cliRequest, meta.AkSk, true)
@@ -120,10 +117,9 @@ func TestBuildJsonInputPath(t *testing.T) {
 func TestUseAnonymousProfile(t *testing.T) {
     SetInnerRequestFlag()
     meta.SetDefaultPath()
-    inputParams := getCommandParams(commonServiceCmd)
     command, region, _, err := constructCommand(commonServiceCmd, false)
     assert.Nil(t, err)
-    ctx, err := NewCLIContext(&command, inputParams, region)
+    ctx, err := NewCLIContext(&command, commonServiceCmd, region)
     assert.Nil(t, err)
     authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--project_id=06057688bxxxxxxxxxxfc01fb35c740d", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     assert.ElementsMatch(t, authParam, ctx.authParams)
@@ -140,15 +136,6 @@ func TestGetApiRegionList(t *testing.T) {
     assert.NotNil(t, contain)
 }
 
-func TestGetApiRegionListFromRemote(t *testing.T) {
-    InnerRequestFlag = true
-    requestUrl := "https://self.wlcb1api.inhuawei.com/APIExplorerServer/v4/regions"
-    operation := []string{"ApiexplorerAuthFalse", "v1"}
-    regionList, err := getApiRegionListFromRemote("HWCloudCliTest", requestUrl, operation, true)
-    assert.Nil(t, err)
-    assert.Contains(t, regionList.RegionList, "br-iaas-odin1")
-}
-
 func TestAddQueryParameters(t *testing.T) {
     values := []interface{}{"test1", 66.6, false}
     queryStr, err := addQueryParameters("test1", values)
@@ -157,6 +144,17 @@ func TestAddQueryParameters(t *testing.T) {
     values = []interface{}{22}
     _, err = addQueryParameters("test1", values)
     assert.NotNil(t, err)
+}
+
+func TestTransformParam(t *testing.T) {
+    paramKey := "cli-username"
+    paramValue := "xxxx"
+    ctx := &Context{}
+    err := ctx.transformParam(paramKey, paramValue, true, false)
+    assert.Nil(t, err)
+    expectParam := util.ParamPrefix + paramKey + util.EqualSign + paramValue
+    assert.True(t, len(ctx.authParams) == 1)
+    assert.Equal(t, expectParam, ctx.authParams[0])
 }
 
 func TestBuildQuery(t *testing.T) {
@@ -220,10 +218,9 @@ func TestIsAuthParamWithCli(t *testing.T) {
 func TestGetAnonymousAKSK(t *testing.T) {
     SetInnerRequestFlag()
     meta.SetDefaultPath()
-    inputParams := getCommandParams(commonServiceCmd)
     command, region, _, err := constructCommand(commonServiceCmd, false)
     assert.Nil(t, err)
-    ctx, err := NewCLIContext(&command, inputParams, region)
+    ctx, err := NewCLIContext(&command, commonServiceCmd, region)
     assert.Nil(t, err)
     accessKey, secretKey, domainId := ctx.getAnonymousAKSK()
     assert.True(t, len(accessKey) > 0)
@@ -368,4 +365,13 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
     assert.Contains(t, write.String(), "key1: value1a;value1b")
     assert.Contains(t, write.String(), "X-Auth-Token: ****")
     assert.Contains(t, write.String(), "\"security_group_id\": \"security_group_id\"")
+}
+
+func TestGetInputJsonFile(t *testing.T) {
+    ctx := &Context{options: []string{}}
+    err := ctx.getInputJsonFile()
+    assert.Nil(t, err)
+    ctx.options = append(ctx.options, "--cli-jsonInput=aa.bb")
+    err = ctx.getInputJsonFile()
+    assert.NotNil(t, err)
 }
