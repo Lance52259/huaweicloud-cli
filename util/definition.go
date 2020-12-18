@@ -61,7 +61,7 @@ const (
     NoSpaceToWritStr    = "no space left on device"
     LangCn              = "cn"
     LangEn              = "en"
-    hCloudOld             = ".hcloud.exe.old"
+    hCloudOld           = ".hcloud.exe.old"
 )
 
 const (
