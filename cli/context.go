@@ -622,8 +622,15 @@ func getTemplateNamePrefix(region string, operation []string) (suffix string) {
     if region != util.NullString {
         suffix += underLine + region
     }
-    suffix += underLine + util.Language
+    suffix += underLine + getLangFormHeaderLang()
     return
+}
+
+func getLangFormHeaderLang() string {
+    if requestHeaderLang == requestHeaderEn {
+        return util.LangEn
+    }
+    return util.LangCn
 }
 
 // 获取接口region列表

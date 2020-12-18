@@ -77,7 +77,6 @@ type ApiRegionList struct {
 }
 
 var (
-    RootPath                      = ""
     LogPath                       = ""
     MetadataPath                  = ""
     TemplatePath                  = ""

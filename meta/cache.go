@@ -5,7 +5,6 @@ import (
     "encoding/json"
     "fmt"
     "hwcloudcli/util"
-    "path/filepath"
     "time"
 )
 
@@ -35,11 +34,11 @@ func NewFileCache(fcType CacheType, filename string, data CliData, loadFlag bool
 // 获取本地缓存数据
 func (fc *FileCache) Load() error {
     dataByte, err := util.ReadFileWithLock(fc.filename)
-    if err != nil || fc.Data == nil {
+    if err != nil {
         return err
     }
     if fc.updateTime, err = fc.Data.Parse(dataByte); err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_FORMAT_ERROR, filepath.Base(fc.filename)))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_FORMAT_ERROR, fc.filename))
     }
     fc.LoadFlag = true
     return nil
@@ -48,7 +47,7 @@ func (fc *FileCache) Load() error {
 // 写本地缓存数据
 func (fc *FileCache) Write() {
     if !fc.LoadFlag || fc.Data == nil {
-        util.CLIDebug("The cache is not loaded:" + filepath.Base(fc.filename))
+        util.CLIDebug("The cache is not loaded:" + fc.filename)
         return
     }
 
@@ -59,7 +58,7 @@ func (fc *FileCache) Write() {
     }
 
     if err = util.WriteFileWithLock(fc.filename, dataByte); err != nil {
-        util.CLIDebug("Failed to write file:%v" + err.Error())
+        util.CLIDebug(err.Error())
     }
 }
 

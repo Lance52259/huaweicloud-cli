@@ -6,7 +6,6 @@ import (
     "io/ioutil"
     "math"
     "path/filepath"
-    "strings"
     "testing"
 )
 
@@ -53,12 +52,4 @@ func TestRemoveServiceTemplate(t *testing.T) {
             assert.True(t, template)
         }
     }
-}
-
-func TestReplaceFilePath(t *testing.T) {
-    SetDefaultPath()
-    path := replaceFilePath(GetTemplateMetaPath())
-    assert.True(t, strings.Contains(path, "{"))
-    path = replaceFilePath("C:/aaa/ccc/bbb")
-    assert.True(t, strings.Contains(path, "aaa"))
 }

@@ -582,7 +582,7 @@ func removeContentToTempFile(name, content string) (string, error) {
         }
         _, err = wf.WriteString(str + util.NewlineSeparator)
         if err != nil {
-            return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_WRITE_CONTENT_TO_FILE_ERROR))
+            return util.NullString, err
         }
         prefix = prefix[:0]
     }

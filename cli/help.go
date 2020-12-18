@@ -282,7 +282,7 @@ func writeLocalCache(fileName string, items []string, globalService []string) {
 
 func getServiceOperations(service string) (*meta.OperationList, bool, error) {
     apiListName := meta.ApiListCnFile
-    if util.Language == util.LangEn {
+    if requestHeaderLang == requestHeaderEn {
         apiListName = meta.ApiListEnFile
     }
     fileName := meta.GetFullFileName(service, apiListName)
@@ -322,7 +322,7 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
 func getAllService() ([]string, []string, bool, error) {
     isLocalCache := false
     fileName := meta.GetMetadataPath() + meta.ServiceListCnFile
-    if util.Language == util.LangEn {
+    if requestHeaderLang == requestHeaderEn {
         fileName = meta.GetMetadataPath() + meta.ServiceListEnFile
     }
 

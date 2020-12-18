@@ -347,38 +347,38 @@ func ReadFileWithLock(filename string) ([]byte, error) {
     info, err := os.Stat(filename)
     if err != nil {
         if os.IsPermission(err) {
-            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_DIR_PERMISSION_ERROR, filepath.Base(filename)))
+            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_DIR_PERMISSION_ERROR, filename))
         }
         if os.IsNotExist(err) {
-            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_NOT_EXIST_ERROR, filepath.Base(filename)))
+            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_NOT_EXIST_ERROR, filename))
         }
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_FILE_ERROR, filepath.Base(filename), err.Error()))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_FILE_ERROR, filename, err.Error()))
     }
     if info.Size() > MaxMetadataFileSize {
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, filepath.Base(filename)))
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, filename))
     }
     fd, err := os.Open(filename)
     if err != nil {
         if os.IsPermission(err) {
-            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR, filepath.Base(filename)))
+            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR, filename))
         }
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OPEN_METADATA_FILE_ERROR, filepath.Base(filename), err.Error()))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OPEN_METADATA_FILE_ERROR, filename, err.Error()))
     }
     defer fd.Close()
 
     if err := GetFileLock(fd); err != nil {
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_LOAD_FAILED_ERROR, filepath.Base(filename), err.Error()))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_LOAD_FAILED_ERROR, filename, err.Error()))
     }
 
     defer func() {
         if err := ReleaseFileLock(fd); err != nil {
-            CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filepath.Base(filename), err.Error()))
+            CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filename, err.Error()))
         }
     }()
 
     fileByte, err := ioutil.ReadAll(fd)
     if err != nil {
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_FILE_ERROR, filepath.Base(filename), err.Error()))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_FILE_ERROR, filename, err.Error()))
     }
 
     return fileByte, nil
@@ -389,35 +389,35 @@ func WriteFileWithLock(filename string, data []byte) error {
     fd, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
     if err != nil {
         if os.IsPermission(err) {
-            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, filepath.Base(filename)))
+            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR, filename))
         }
         if os.IsNotExist(err) {
-            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, filepath.Base(filename)))
+            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR, filename))
         }
-        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filepath.Base(filename), err.Error()))
+        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
     }
     defer fd.Close()
 
     err = GetFileLock(fd)
     if err != nil {
-        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filepath.Base(filename), err.Error()))
+        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
     }
     defer func() {
         if err := ReleaseFileLock(fd); err != nil {
-            CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filepath.Base(filename), err.Error()))
+            CLIDebug(GetMessageWithTwoParam(MSG_RELEASE_FILE_LOCK_FAILED_ERROR, filename, err.Error()))
         }
     }()
 
     n, err := fd.Write(data)
     if err != nil {
         if strings.Contains(err.Error(), NoSpaceToWritStr) {
-            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR, filepath.Base(filename)))
+            return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR, filename))
         }
-        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filepath.Base(filename), err.Error()))
+        return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_WRITE_TO_LOCAL_ERROR, filename, err.Error()))
     }
 
     if n < len(data) {
-        return fmt.Errorf(GetMessage(MSG_WRITE_CONTENT_TO_FILE_ERROR))
+        return fmt.Errorf(GetMessageWithOneParam(MSG_WRITE_CONTENT_TO_FILE_ERROR, filename))
     }
 
     return nil
@@ -472,7 +472,7 @@ func RemovePath(paths ...string) {
         if _, err := os.Stat(path); !os.IsNotExist(err) {
             err := os.RemoveAll(path)
             if err != nil {
-                CLIDebug(fmt.Sprintf("Failed to delete file : %s.", filepath.Base(path)))
+                CLIDebug(fmt.Sprintf("Failed to delete file : %s.", path))
             }
         }
     }
@@ -482,7 +482,7 @@ func RemovePath(paths ...string) {
 func RenamePath(oldPath, newPath string) {
     if _, err := os.Stat(oldPath); err == nil {
         if err := os.Rename(oldPath, newPath); err != nil {
-            CLIDebug(fmt.Sprintf("Failed to rename file %s.", filepath.Base(oldPath)))
+            CLIDebug(fmt.Sprintf("Failed to rename file %s.", oldPath))
         }
     }
 }

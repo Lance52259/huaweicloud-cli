@@ -10,7 +10,6 @@ import (
     "hwcloudcli/util"
     "io"
     "os"
-    "strings"
     "testing"
 )
 
@@ -779,11 +778,6 @@ func TestReadConfigureFile(t *testing.T) {
             _ = os.Remove(configPath)
         }
     }
-}
-
-func TestGetConfigFilePath(t *testing.T) {
-    path := getConfigFilePath()
-    assert.True(t, strings.Contains(path, configFile))
 }
 
 func TestCheckConfigureFormat(t *testing.T) {

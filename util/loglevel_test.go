@@ -6,7 +6,6 @@ import (
     "github.com/stretchr/testify/assert"
     "io/ioutil"
     "os"
-    "strings"
     "testing"
 )
 
@@ -163,9 +162,4 @@ func TestCLIDebug(t *testing.T) {
     CLIDebug("Print debug info.")
     DebugMode = false
     assert.True(t, true)
-}
-
-func TestGetMetadataFilePath(t *testing.T) {
-    path := GetMetadataFilePath()
-    assert.True(t, strings.Contains(path, "hcloud"))
 }
