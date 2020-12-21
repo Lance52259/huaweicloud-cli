@@ -37,6 +37,9 @@ func (fc *FileCache) Load() error {
     if err != nil {
         return err
     }
+    if fc.Data == nil {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_ERROR, "File Cache template err"))
+    }
     if fc.updateTime, err = fc.Data.Parse(dataByte); err != nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_FORMAT_ERROR, fc.filename))
     }

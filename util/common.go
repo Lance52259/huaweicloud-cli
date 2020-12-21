@@ -347,12 +347,12 @@ func ReadFileWithLock(filename string) ([]byte, error) {
     info, err := os.Stat(filename)
     if err != nil {
         if os.IsPermission(err) {
-            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_DIR_PERMISSION_ERROR, filename))
+            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_DIR_PERMISSION_ERROR, filename))
         }
         if os.IsNotExist(err) {
-            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_FILE_NOT_EXIST_ERROR, filename))
+            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_NOT_EXIST_ERROR, filename))
         }
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_FILE_ERROR, filename, err.Error()))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, filename, err.Error()))
     }
     if info.Size() > MaxMetadataFileSize {
         return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, filename))
@@ -378,7 +378,7 @@ func ReadFileWithLock(filename string) ([]byte, error) {
 
     fileByte, err := ioutil.ReadAll(fd)
     if err != nil {
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_FILE_ERROR, filename, err.Error()))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, filename, err.Error()))
     }
 
     return fileByte, nil
