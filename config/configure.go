@@ -136,16 +136,16 @@ func saveConfiguration(configuration Configuration) error {
     if err != nil {
         return fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
     }
-
-    if err = ioutil.WriteFile(meta.GetRootPath()+configFile, configBytes, 0600); err != nil {
+    configPath := meta.GetRootPath() + configFile
+    if err = ioutil.WriteFile(configPath, configBytes, 0600); err != nil {
         if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, getConfigFilePath()))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, configPath))
         }
         if os.IsNotExist(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, getConfigFilePath()))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, configPath))
         }
         if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, getConfigFilePath()))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, configPath))
         }
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
     }
@@ -157,13 +157,13 @@ func writeConfigureFileToLocal(filename string, data []byte, perm os.FileMode) e
     err := ioutil.WriteFile(filename, data, perm)
     if err != nil {
         if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, util.GetMetadataFilePath()))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.GetRootPath()))
         }
         if os.IsNotExist(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, util.GetMetadataFilePath()))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.GetRootPath()))
         }
         if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, util.GetMetadataFilePath()))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.GetRootPath()))
         }
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
     }
@@ -1296,34 +1296,26 @@ func readConfigureFile(filePath string, configuration *Configuration) error {
     info, err := os.Stat(filePath)
     if err != nil {
         if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, getConfigFilePath()))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, filePath))
+        } else if os.IsNotExist(err) {
+            return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR))
         }
-        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR))
-
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_CONFIG_CONFIGURATION_ERROR, err.Error(), filePath))
     }
     if info.Size() > util.MaxMetadataFileSize {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_OVERSIZE_ERROR, getConfigFilePath()))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_OVERSIZE_ERROR, filePath))
     }
     configBytes, err := ioutil.ReadFile(filePath)
     if err != nil {
         if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_PERMISSION_ERROR, getConfigFilePath()))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_PERMISSION_ERROR, filePath))
         }
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_CONFIG_CONFIGURATION_ERROR, err.Error(), getConfigFilePath()))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_CONFIG_CONFIGURATION_ERROR, err.Error(), filePath))
     }
     if err = json.Unmarshal(configBytes, configuration); err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_ERROR, getConfigFilePath()))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_ERROR, filePath))
     }
     return nil
-}
-
-func getConfigFilePath() string {
-    if util.IsWindows() {
-        return util.GetMessage(util.MSG_CONFIG_TEST_WINDOWS_FILE_PATH_TIP)
-    } else if util.IsMacOS() {
-        return util.GetMessage(util.MSG_CONFIG_TEST_MAC_FILE_PATH_TIP)
-    }
-    return util.GetMessage(util.MSG_CONFIG_TEST_LINUX_FILE_PATH_TIP)
 }
 
 // 查看日志相关参数配置

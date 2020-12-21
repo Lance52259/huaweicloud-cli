@@ -191,11 +191,8 @@ func SetCLIWorkMode(commandStr []string) {
     for i := 0; i < len(commandStr); i++ {
         if commandStr[i] == ParamDebug {
             DebugMode = true
-            continue
-        }
-        if commandStr[i] == ParamDryRun {
+        } else if commandStr[i] == ParamDryRun {
             DryRunMode = true
-            continue
         }
         if DebugMode && DryRunMode {
             break
@@ -211,12 +208,12 @@ func MakeDirIfNotExist(dir string) error {
         err = os.MkdirAll(dir, 0700)
         if err != nil {
             if os.IsPermission(err) {
-                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, GetMetadataFilePath()))
+                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, RootPath))
             }
             if strings.Contains(err.Error(), NoSpaceToWritStr) {
-                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, GetMetadataFilePath()))
+                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, RootPath))
             }
-            return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, GetMetadataFilePath(), err.Error()))
+            return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, RootPath, err.Error()))
         }
     }
     return nil
@@ -277,13 +274,4 @@ func CLIDebug(str string) {
             debugLog.Println(str)
         }
     }
-}
-
-func GetMetadataFilePath() string {
-    if IsWindows() {
-        return GetMessage(MSG_MEAT_DATA_WINDOWS_FILE_PATH_TIP)
-    } else if IsMacOS() {
-        return GetMessage(MSG_MEAT_DATA_MAC_FILE_PATH_TIP)
-    }
-    return GetMessage(MSG_MEAT_DATA_LINUX_FILE_PATH_TIP)
 }

@@ -86,7 +86,7 @@ func isServiceValid(service string) (string, error) {
     sort.Strings(remoteServices)
     sort.Strings(globalRegion)
     fileName := meta.GetMetadataPath() + meta.ServiceListCnFile
-    if util.Language == util.LangEn {
+    if requestHeaderLang == requestHeaderEn {
         fileName = meta.GetMetadataPath() + meta.ServiceListEnFile
     }
     writeLocalCache(fileName, remoteServices, globalRegion)
@@ -120,7 +120,7 @@ func isOperationValid(service string, operation string) (string, *meta.Operation
         return operation, nil, err
     }
     apiListName := meta.ApiListCnFile
-    if util.Language == util.LangEn {
+    if requestHeaderLang == requestHeaderEn {
         apiListName = meta.ApiListEnFile
     }
     fileName := meta.GetFullFileName(service, apiListName)

@@ -56,7 +56,7 @@ func LoadCipherKey() (CipherKey, error) {
     cipherBytes, err := ioutil.ReadFile(cipherPath)
     if err != nil {
         if os.IsPermission(err) {
-            return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, util.GetMetadataFilePath()))
+            return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, meta.GetRootPath()))
         }
         return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
@@ -80,7 +80,7 @@ func getCipherKey() (CipherKey, error) {
     cipherPath := meta.GetRootPath() + cipherFile
     if _, err := os.Stat(cipherPath); err != nil {
         if os.IsPermission(err) {
-            return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, util.GetMetadataFilePath()))
+            return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.GetRootPath()))
         }
         return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR))
     }
@@ -88,7 +88,7 @@ func getCipherKey() (CipherKey, error) {
     cipherBytes, err := ioutil.ReadFile(cipherPath)
     if err != nil {
         if os.IsPermission(err) {
-            return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, util.GetMetadataFilePath()))
+            return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, meta.GetRootPath()))
         }
         return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
@@ -117,7 +117,7 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
         rootKey, err := ioutil.ReadFile(rootFile)
         if err != nil {
             if os.IsPermission(err) {
-                return roots, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, util.GetMetadataFilePath()))
+                return roots, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, meta.GetRootPath()))
             }
             return roots, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
         }
@@ -146,7 +146,7 @@ func createRootCipher() (string, [4]string, error) {
         err = os.RemoveAll(parentPath)
         if err != nil {
             if os.IsPermission(err) {
-                return util.NullString, roots, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, util.GetMetadataFilePath()))
+                return util.NullString, roots, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, meta.GetRootPath()))
             }
             return util.NullString, roots, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_DELETE_ERROR, err.Error()))
         }

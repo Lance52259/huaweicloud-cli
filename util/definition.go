@@ -86,6 +86,7 @@ const (
 )
 
 var (
+    RootPath = ""
     levelMap = map[int]logrus.Level{
         4: logrus.InfoLevel,
         3: logrus.WarnLevel,

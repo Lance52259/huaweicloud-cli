@@ -11,12 +11,12 @@ import (
 
 func setRootPath(rootPath string) {
     _ = util.MakeDirIfNotExist(rootPath)
-    RootPath = rootPath
+    util.RootPath = rootPath
 }
 
 // 获取根路径
 func GetRootPath() string {
-    return RootPath
+    return util.RootPath
 }
 
 func setMetadataPath(metadataPath string) {
@@ -72,7 +72,7 @@ func GetFullFileName(service string, file string) string {
     return GetServicePath(service) + file
 }
 
-// 移除服务目录下的region_list文件夹
+// 移除服务目录下的\.hcloud\metaRepo\template\xxx\region_list\目录下的xxx_xx_regionlist[_xx].json
 func removeRegionList(apiPath string) bool {
     regionFilePath := apiPath + RegionListDir + string(os.PathSeparator)
     regionListPath, err := ioutil.ReadDir(apiPath + RegionListDir)
@@ -80,7 +80,7 @@ func removeRegionList(apiPath string) bool {
         if os.IsNotExist(err) {
             return true
         } else if os.IsPermission(err) {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, replaceFilePath(apiPath+RegionListDir)))
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, regionFilePath))
         } else {
             util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, err.Error()))
         }
@@ -103,7 +103,7 @@ func removeTemplate() bool {
         if os.IsNotExist(err) {
             return true
         } else if os.IsPermission(err) {
-            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, replaceFilePath(GetTemplateMetaPath())))
+            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, GetTemplateMetaPath()))
         } else {
             util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, err.Error()))
         }
@@ -117,7 +117,7 @@ func removeTemplate() bool {
             if os.IsNotExist(err) {
                 continue
             } else if os.IsPermission(err) {
-                util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, replaceFilePath(tempFilePath)))
+                util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, tempFilePath))
             } else {
                 util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, err.Error()))
             }
@@ -133,6 +133,7 @@ func removeTemplate() bool {
     return cleanResult
 }
 
+// 删除服务列表缓存数据\.hcloud\metaRepo\template\xxx\目录下的 xxx_xx_regionxx_xx.yaml; apis[_xx].json; region_list文件夹下的文件
 func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
     cleanResult := true
     for _, apiFile := range servicePath {
@@ -149,15 +150,7 @@ func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
     return cleanResult
 }
 
-func replaceFilePath(originPath string) string {
-    split := strings.Split(originPath, ".hcloud"+string(os.PathSeparator))
-    if len(split) == 2 {
-        return util.GetMetadataFilePath() + split[1]
-    }
-    return originPath
-}
-
-// 删除服务列表缓存数据
+// 删除服务列表缓存数据\.hcloud\metaRepo\service[_xx].json
 func removeSystemCache() bool {
     metaPath, err := ioutil.ReadDir(GetMetadataPath())
     if err != nil {
@@ -165,7 +158,7 @@ func removeSystemCache() bool {
             return true
         }
         if os.IsPermission(err) {
-            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, replaceFilePath(GetMetadataPath())))
+            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, GetMetadataPath()))
         } else {
             util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, err.Error()))
         }
