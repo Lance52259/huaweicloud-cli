@@ -565,21 +565,20 @@ func InteractiveInitConfig(params map[string]string) {
     if err == nil {
         defer instance.Close()
     }
-    var preParameter string
+
     for index := 0; index < length; index++ {
-        err := getInitParam(instance, paramMap, key[index])
-        if err == nil {
-            preParameter = key[index]
-            continue
-        } else if strings.Contains(err.Error(), "Interrupt") {
-            return
+        for flag := 0; flag < 2; flag++ {
+            err := getInitParam(instance, paramMap, key[index])
+            if err == nil {
+                break
+            } else if strings.Contains(err.Error(), "Interrupt") {
+                return
+            }
+            util.Errorln(err)
+            if flag == 1 {
+                return
+            }
         }
-        util.Errorln(err)
-        if key[index] == preParameter {
-            return
-        }
-        preParameter = key[index]
-        index--
     }
     NormalInit(paramMap)
 }
