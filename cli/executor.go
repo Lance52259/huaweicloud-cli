@@ -1226,6 +1226,14 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
         return
     }
 
+    // 校验参数是否合法
+    err := checkParamsFormat(serviceCmd[3:])
+
+    if err != nil {
+        util.UseError.Errorln(err)
+        return
+    }
+
     command, regionValue, regionIndex, err := constructCommand(serviceCmd, isMultiple)
 
     if err != nil {
@@ -1275,8 +1283,16 @@ func ProcessCommand(inputCmd []string) {
     }
     write := io.Writer(os.Stdout)
 
+    // 移除某些参数(--debug -y)
+    inputCmd = removeSystemParam(inputCmd, util.ParamDebug, yes)
+
     // 处理 hcloud(command长度小于2的情况) 与 hcloud --help
-    if preCheckHelp(inputCmd) {
+    isHelp, err := preCheckHelp(inputCmd)
+    if err != nil {
+        util.UseError.Errorln(err)
+        return
+    }
+    if isHelp {
         // 上报用户信息
         wg.Add(1)
         go SendHelpReportInfo(util.NullString, inputCmd)
@@ -1289,24 +1305,10 @@ func ProcessCommand(inputCmd []string) {
         return
     }
 
-    // 移除某些参数(--debug -y)
-    inputCmd = removeSystemParam(inputCmd, util.ParamDebug, yes)
-
     product := strings.ToLower(inputCmd[1])
     // 处理系统命令
     if operationFunc, ok := CmdOperations[product]; ok {
         operationFunc(inputCmd, write)
-        return
-    }
-
-    // 校验参数是否合法
-    if isParam(inputCmd[1]) {
-        err = checkParamsFormat(inputCmd[1:])
-    } else {
-        err = checkParamsFormat(inputCmd[3:])
-    }
-    if err != nil {
-        util.UseError.Errorln(err)
         return
     }
 

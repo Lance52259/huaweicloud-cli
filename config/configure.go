@@ -6,6 +6,8 @@ import (
     "bytes"
     "encoding/json"
     "fmt"
+    "github.com/chzyer/readline"
+    "golang.org/x/crypto/ssh/terminal"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
@@ -453,36 +455,57 @@ func decryptProfileProjectId(conf *Configuration) error {
     return nil
 }
 
-func getInitParam(paramMap map[string]string, key string) error {
+func getInitParam(instance *readline.Instance, paramMap map[string]string, paramKey string) error {
     var inputStr string
-
-    if value, ok := AKSKConfigureParamMessage[key]; ok {
-        fmt.Print(value)
+    var input []byte
+    var err error
+    if util.IsContainParam(paramKey, []string{AccessKey, SecretKey}) {
+        if instance != nil {
+            passwordConfig := instance.GenPasswordConfig()
+            passwordConfig.MaskRune = '*'
+            passwordConfig.SetListener(func(line []rune, pos int, key rune) (newLine []rune, newPos int, ok bool) {
+                if value, ok := AKSKConfigureParamMessage[paramKey]; ok {
+                    instance.SetPrompt(value)
+                }
+                instance.Refresh()
+                return nil, 0, false
+            })
+            input, err = instance.ReadPasswordWithConfig(passwordConfig)
+        } else {
+            if value, ok := AKSKConfigureParamMessage[paramKey]; ok {
+                fmt.Print(value)
+            }
+            input, err = terminal.ReadPassword(int(os.Stdin.Fd()))
+            fmt.Println()
+        }
+    } else {
+        if value, ok := AKSKConfigureParamMessage[paramKey]; ok {
+            fmt.Print(value)
+        }
+        reader := bufio.NewReader(os.Stdin)
+        input, _, err = reader.ReadLine()
     }
 
-    reader := bufio.NewReader(os.Stdin)
-    input, _, err := reader.ReadLine()
     if err != nil {
         return util.CliError.FomatError(err)
     }
 
     inputStr = strings.TrimSpace(string(input))
-
     if inputStr == util.NullString {
-        if util.IsContainParam(key, []string{AccessKey, SecretKey}) {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, key))
+        if util.IsContainParam(paramKey, []string{AccessKey, SecretKey}) {
+            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, paramKey))
         }
     } else {
-        if err := checkAKSKLen(key, inputStr); err != nil {
+        if err := checkAKSKLen(paramKey, inputStr); err != nil {
             return util.UseError.FomatError(err)
         }
-        if util.IsContainParam(key, []string{Region, DomainId, SystemProjectId}) {
-            isMatch, err := regexp.MatchString(ConfigureInitRegExp[key], inputStr)
+        if util.IsContainParam(paramKey, []string{Region, DomainId, SystemProjectId}) {
+            isMatch, err := regexp.MatchString(ConfigureInitRegExp[paramKey], inputStr)
             if err != nil || !isMatch {
-                return util.UseError.FomatError(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, key, inputStr, SupportUrl))
+                return util.UseError.FomatError(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, inputStr, SupportUrl))
             }
         }
-        paramMap[key] = inputStr
+        paramMap[paramKey] = inputStr
     }
 
     return nil
@@ -534,16 +557,30 @@ func InteractiveInitConfig(params map[string]string) {
         }
     }
 
+    util.Warnln(util.GetMessage(util.MSG_CONFIGURE_INIT_TIP))
     key := configureInitParam
     length := len(key)
     paramMap := make(map[string]string, length)
+    instance, err := readline.NewEx(&readline.Config{})
+    if err == nil {
+        defer instance.Close()
+    }
+    var preParameter string
     for index := 0; index < length; index++ {
-        if err := getInitParam(paramMap, key[index]); err != nil {
-            util.Errorln(err)
+        err := getInitParam(instance, paramMap, key[index])
+        if err == nil {
+            preParameter = key[index]
+            continue
+        } else if strings.Contains(err.Error(), "Interrupt") {
             return
         }
+        util.Errorln(err)
+        if key[index] == preParameter {
+            return
+        }
+        preParameter = key[index]
+        index--
     }
-
     NormalInit(paramMap)
 }
 
@@ -656,7 +693,7 @@ func setProfileValue(paramMap map[string]string, profile *Profile) error {
     if paramMap[RetryCount] != util.NullString {
         retryCountInt, err := strconv.Atoi(paramMap[RetryCount])
         if err != nil {
-            return util.CliError.FomatError(err)
+            return util.CliError.FomatError(fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount))))
         }
         profile.SetRetryCount(retryCountInt)
     }
@@ -845,7 +882,7 @@ func checkParams(paramMap map[string]string, standardParamMap map[string]string)
         }
         // 获取当前系统参数对应的参数值,cli-xx优先于xx
         if v == lang && paramValue != util.LangCn && paramValue != util.LangEn {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR, paramValue))
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, paramValue, langOptions))
         }
         if keyLen, ok := configureParamsLen[v]; ok {
             if len(paramValue) > keyLen {
@@ -854,7 +891,7 @@ func checkParams(paramMap map[string]string, standardParamMap map[string]string)
         }
 
         if v == Mode && paramValue != string(meta.XAuthToken) && paramValue != string(meta.AkSk) {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, paramKey, paramValue))
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, paramValue, modeOptions))
         }
 
         if err := checkTimeoutParams(v, paramValue, paramKey); err != nil {
@@ -988,6 +1025,7 @@ func List(paramMap map[string]string) {
         util.CliError.Errorln(err)
         return
     }
+
     profiles := configuration.Profiles
     for i := 0; i < len(profiles); i++ {
         profiles[i].config = &configuration
@@ -997,17 +1035,18 @@ func List(paramMap map[string]string) {
             return
         }
     }
+
     configuration.Crypter = util.NullString
     configuration.Nonce = util.NullString
     jsonStr, err := getJsonByte(configuration)
     if err != nil {
-        util.CliError.Errorln(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR))
+        util.CliError.Errorln(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR))
     }
     var str bytes.Buffer
     err = json.Indent(&str, jsonStr, util.SpaceStr, "    ")
     if err != nil {
         util.CLIDebug("Indent profile error:" + err.Error())
-        util.CliError.Errorln(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR))
+        util.CliError.Errorln(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR))
         return
     }
     body := str.String()
