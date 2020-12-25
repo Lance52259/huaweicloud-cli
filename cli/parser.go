@@ -28,7 +28,7 @@ func parseResponseBody(response *http.Response, target meta.CacheType) ([]byte, 
     }()
 
     if len(string(bodyByte)) == 0 {
-        return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], util.GetMessage(util.MSG_APIINFO_RESPONSE_BODY_EMPTY_ERROR)))
+        return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR)))
     }
 
     if !isSuccess(response.StatusCode) {

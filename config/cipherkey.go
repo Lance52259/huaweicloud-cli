@@ -82,7 +82,7 @@ func getCipherKey() (CipherKey, error) {
         if os.IsPermission(err) {
             return cipherKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, util.GetMetadataFilePath()))
         }
-        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR))
+        return cipherKey, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR))
     }
 
     cipherBytes, err := ioutil.ReadFile(cipherPath)

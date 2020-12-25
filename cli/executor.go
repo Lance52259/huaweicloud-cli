@@ -813,7 +813,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
             newItem := val[util.NullString]
             item = util.DeepCopyObjItems(newItem)
             if item == nil {
-                return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_GETOBJ_BY_META_FAILED_ERROR, strings.TrimPrefix(paramKey, "body."), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
+                return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, strings.TrimPrefix(paramKey, "body."), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
             }
             // 然后将对应的自定义名字设置上
             upItem.(map[string]interface{})[keys[i]] = item
@@ -1227,9 +1227,7 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
     }
 
     // 校验参数是否合法
-    err := checkParamsFormat(serviceCmd[3:])
-
-    if err != nil {
+    if err := checkParamsFormat(serviceCmd[3:]); err != nil {
         util.UseError.Errorln(err)
         return
     }

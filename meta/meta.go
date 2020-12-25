@@ -82,7 +82,7 @@ func removeRegionList(apiPath string) bool {
         } else if os.IsPermission(err) {
             util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, replaceFilePath(apiPath+RegionListDir)))
         } else {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, err.Error()))
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
         }
         return false
     }
@@ -105,7 +105,7 @@ func removeTemplate() bool {
         } else if os.IsPermission(err) {
             util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, replaceFilePath(GetTemplateMetaPath())))
         } else {
-            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, err.Error()))
+            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
         }
         return false
     }
@@ -119,7 +119,7 @@ func removeTemplate() bool {
             } else if os.IsPermission(err) {
                 util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, replaceFilePath(tempFilePath)))
             } else {
-                util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, err.Error()))
+                util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
             }
             cleanResult = false
             continue
@@ -167,7 +167,7 @@ func removeSystemCache() bool {
         if os.IsPermission(err) {
             util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, replaceFilePath(GetMetadataPath())))
         } else {
-            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOW_ERROR, err.Error()))
+            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
         }
         return false
     }

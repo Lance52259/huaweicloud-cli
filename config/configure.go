@@ -282,7 +282,7 @@ func GetProfile(name, paramKey string) (Profile, error) {
 
     profile, ok := configuration.GetProfile(name)
     if !ok {
-        return profile, util.UseError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_UNKNOW_ERROR, paramKey, name))
+        return profile, util.UseError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_UNKNOWN_ERROR, paramKey, name))
     }
     return profile, nil
 }
@@ -306,7 +306,7 @@ func LoadCurrentProfile() (Profile, error) {
     }
     profile, ok := configuration.GetProfile(configuration.CurrentProfile)
     if !ok {
-        return profile, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_CONFIG_CURRENT_PROFILE_NOSET_ERROR, configuration.CurrentProfile))
+        return profile, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_CONFIG_CURRENT_PROFILE_NO_SET_ERROR, configuration.CurrentProfile))
     }
     SetCurrentProfile(profile)
     return profile, nil
@@ -567,7 +567,7 @@ func InteractiveInitConfig(params map[string]string) {
     }
 
     for index := 0; index < length; index++ {
-        for flag := 0; flag < 2; flag++ {
+        for flag := 0; ; flag++ {
             err := getInitParam(instance, paramMap, key[index])
             if err == nil {
                 break
@@ -618,7 +618,7 @@ func checkNewSet(paramMap map[string]string) error {
     isAkSkEmpty := isInputKeyEmpty(paramMap, []string{AccessKey, SecretKey})
     isTokenEmpty := isInputKeyEmpty(paramMap, []string{XAuthToken})
     if isAkSkEmpty && isTokenEmpty {
-        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSKORTOKEN_MUST_ERROR))
+        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR))
     }
 
     if (len(paramMap[AccessKey]) == 0 || len(paramMap[SecretKey]) == 0) && paramMap[Mode] == string(meta.AkSk) {
@@ -957,7 +957,7 @@ func Show(paramMap map[string]string) {
 
     profile, ok := configuration.GetProfile(profileName)
     if !ok {
-        util.UseError.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, paramKey, profileName))
+        util.UseError.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, paramKey, profileName))
         return
     }
     err = processSensitiveValue(&profile)
@@ -1111,7 +1111,7 @@ func Delete(paramMap map[string]string) {
 
     // 若该profile不存在，直接返回，并且输出提示信息，该profile不存在
     if configuration.getProfileIndex(profileName) == IndexInitValue {
-        util.UseError.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_NOTEXIST_ERROR, paramKey, profileName))
+        util.UseError.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, paramKey, profileName))
         return
     }
 
@@ -1336,7 +1336,7 @@ func readConfigureFile(filePath string, configuration *Configuration) error {
         if os.IsPermission(err) {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, getConfigFilePath()))
         }
-        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOTEXIST_ERROR))
+        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR))
 
     }
     if info.Size() > util.MaxMetadataFileSize {
@@ -1390,7 +1390,7 @@ func checkLevel(key, param string) (int, error) {
 func checkIntTypeParam(key, param string) (int, error) {
     value, err := strconv.Atoi(param)
     if err != nil || value < 0 {
-        return IndexInitValue, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_SHOUD_BE_INT_ERROR, key))
+        return IndexInitValue, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, key))
     }
     return value, nil
 }
