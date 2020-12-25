@@ -326,20 +326,24 @@ func TestPreProcessCommand(t *testing.T) {
 
 func TestPreCheckHelp(t *testing.T) {
     input := []string{hCloud}
-    result := preCheckHelp(input)
+    result, err := preCheckHelp(input)
     assert.True(t, result)
+    assert.Nil(t, err)
 
     input = []string{"hcloud", "--help"}
-    result = preCheckHelp(input)
+    result, err = preCheckHelp(input)
     assert.True(t, result)
+    assert.Nil(t, err)
 
     input = []string{"hcloud", "--xxx", "--region"}
-    result = preCheckHelp(input)
+    result, err = preCheckHelp(input)
     assert.False(t, result)
+    assert.NotNil(t, err)
 
     input = []string{"hcloud", "ecs", "ListServersDetails", "--offset=1"}
-    result = preCheckHelp(input)
+    result, err = preCheckHelp(input)
     assert.False(t, result)
+    assert.Nil(t, err)
 }
 
 func TestRemoveSystemParam(t *testing.T) {

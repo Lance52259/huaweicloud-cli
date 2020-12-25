@@ -4,6 +4,7 @@ package config
 import (
     "bytes"
     "fmt"
+    "github.com/chzyer/readline"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
@@ -557,7 +558,11 @@ func TestGetInitParam(t *testing.T) {
     err = profile.SetEncryptAkAndSk("TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     assert.Nil(t, err)
     paramMap := make(map[string]string)
-    assert.Error(t, io.EOF, getInitParam(paramMap, AccessKey))
+    instance, err := readline.NewEx(&readline.Config{})
+    if err == nil {
+        defer instance.Close()
+    }
+    assert.Error(t, io.EOF, getInitParam(instance, paramMap, AccessKey))
 }
 
 func TestIsPathExist(t *testing.T) {
@@ -726,7 +731,7 @@ func TestCheckSetParam(t *testing.T) {
     assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR)), err)
     params[Mode] = "test"
     err = checkSetParam(params, standardParamMap)
-    assert.Equal(t, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Mode, params[Mode])), err)
+    assert.Equal(t, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, params[Mode], modeOptions)), err)
     params[Mode] = "AKSK"
     params[AccessKey] = "TESTACCESSKEYIDXXX01"
     err = checkSetParam(params, standardParamMap)
@@ -745,7 +750,7 @@ func TestCheckSetParam(t *testing.T) {
     assert.Nil(t, err)
     params[lang] = "test"
     err = checkSetParam(params, standardParamMap)
-    assert.Equal(t, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_LANGUAGE_UNSUPPORT_ERROR, params[lang])), err)
+    assert.Equal(t, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, lang, params[lang], langOptions)), err)
 }
 
 func TestGetOutPutParamsFromMap(t *testing.T) {

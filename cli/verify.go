@@ -67,6 +67,8 @@ func getParamDetail(param string) (paramKey, paramValue string) {
         if (idx > 2) && (idx < len(param)-1) {
             paramKey = param[2:idx]
             paramValue = param[idx+1:]
+        } else if idx == -1 {
+            paramKey = param[2:]
         }
     }
 
@@ -404,19 +406,19 @@ func preProcessCommand(commandStr []string) {
     }
 }
 
-// 校验传入的命令是否是hcloud和hcloud --help
-func preCheckHelp(input []string) bool {
-    // hcloud
+// 校验只有hcloud或只有hcloud和参数的命令
+func preCheckHelp(input []string) (bool, error) {
     if len(input) < 2 {
-        return true
+        return true, nil
     }
 
-    // hcloud --help
-    if len(input) == 2 && input[1] == paramHelp {
-        return true
+    if len(input) >= 2 && isParam(input[1]) {
+        if util.IsHelp(input) {
+            return true, nil
+        }
+        return false, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_UNKNOW_COMMAND_ERROR, input[1]))
     }
-
-    return false
+    return false, nil
 }
 
 func removeSystemParam(inputParams []string, targetParams ...string) []string {

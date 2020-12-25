@@ -143,7 +143,7 @@ func (p *Profile) setProfileName(profileName string) {
 func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
     if string(authMode) != util.NullString {
         if authMode != meta.AkSk && authMode != meta.XAuthToken {
-            return util.UseError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Mode, string(authMode)))
+            return util.UseError.FomatError(util.GetMessageWithThreeParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, string(authMode), modeOptions))
         }
         p.AuthMode = authMode
     }
@@ -282,7 +282,7 @@ func (p Profile) IsValid() error {
             return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.SecurityToken), SecurityToken))
         }
     default:
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_MODE_UNSUPPORT_ERROR, Mode, string(p.AuthMode)))
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, string(p.AuthMode), modeOptions))
     }
 
     return nil

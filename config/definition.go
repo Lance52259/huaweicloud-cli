@@ -108,6 +108,8 @@ const (
     minRetryCount                 = 0
     maxRetryCount                 = 5
     MinTimeout             string = "1"
+    langOptions                   = "[cn|en]"
+    modeOptions                   = "[AKSK|token]"
 )
 
 var (
@@ -203,11 +205,11 @@ var (
     }
 
     AKSKConfigureParamMessage = map[string]string{
-        AccessKey:       "Access Key[]: ",
-        SecretKey:       "Secret Key[]: ",
-        SystemProjectId: "Project ID[]: ",
-        Region:          "Region Name[]: ",
-        DomainId:        "Domain ID[]: ",
+        AccessKey:       "Access Key [required]: ",
+        SecretKey:       "Secret Key [required]: ",
+        SystemProjectId: "Project ID: ",
+        Region:          "Region Name: ",
+        DomainId:        "Domain ID: ",
     }
 
     ReservedParamLib = map[string]string{
