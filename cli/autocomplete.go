@@ -43,8 +43,14 @@ func AutoCompletion(complete *Complete) {
     if len(args) <= 1 {
         var services []string
         if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
-            // --help时补全参数
-            services = paramCommand
+            if len(args) == 0 {
+                // --help时补全参数
+                services = paramCommand
+            }
+            if len(args) == 1 && strings.EqualFold(args[0], metaOperate) {
+                // meta --clear时补全参数
+                services = meta.MetaOption
+            }
         } else {
             // 获取所有服务
             serviceList, _, _, err := getAllService()
@@ -89,7 +95,6 @@ func serviceAutoComplete(complete *Complete) {
     } else {
         // 获取服务及接口参数
         paramSlice = getServiceParameter(args, currentArgs, serviceName, complete.Parameter)
-
     }
 
     if len(paramSlice) == 0 {
@@ -201,7 +206,7 @@ func getLogParam(args []string) []string {
 // 获取服务参数列表
 func getServiceParam(args []string, Parameter []string) ([]string, error) {
     if len(args) < 2 {
-        return nil, util.CliError.FomatError(util.GetMessage(util.MSG_AUTO_COMPLETE_PARAM_ERROR))
+        return nil, fmt.Errorf("getServiceParam failed")
     }
     serviceName := args[0]
     operation := args[1]

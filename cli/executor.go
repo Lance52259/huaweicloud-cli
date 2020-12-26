@@ -813,7 +813,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
             newItem := val[util.NullString]
             item = util.DeepCopyObjItems(newItem)
             if item == nil {
-                return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_GETOBJ_BY_META_FAILED_ERROR, strings.TrimPrefix(paramKey, "body."), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
+                return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_GET_OBJ_BY_META_FAILED_ERROR, strings.TrimPrefix(paramKey, "body."), strings.TrimPrefix(strings.TrimSuffix(objName, util.Separator), "body.")))
             }
             // 然后将对应的自定义名字设置上
             upItem.(map[string]interface{})[keys[i]] = item
@@ -1226,6 +1226,12 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
         return
     }
 
+    // 校验参数是否合法
+    if err := checkParamsFormat(serviceCmd[3:]); err != nil {
+        util.UseError.Errorln(err)
+        return
+    }
+
     command, regionValue, regionIndex, err := constructCommand(serviceCmd, isMultiple)
 
     if err != nil {
@@ -1275,8 +1281,16 @@ func ProcessCommand(inputCmd []string) {
     }
     write := io.Writer(os.Stdout)
 
+    // 移除某些参数(--debug -y)
+    inputCmd = removeSystemParam(inputCmd, util.ParamDebug, yes)
+
     // 处理 hcloud(command长度小于2的情况) 与 hcloud --help
-    if preCheckHelp(inputCmd) {
+    isHelp, err := preCheckHelp(inputCmd)
+    if err != nil {
+        util.UseError.Errorln(err)
+        return
+    }
+    if isHelp {
         // 上报用户信息
         wg.Add(1)
         go SendHelpReportInfo(util.NullString, inputCmd)
@@ -1289,24 +1303,10 @@ func ProcessCommand(inputCmd []string) {
         return
     }
 
-    // 移除某些参数(--debug -y)
-    inputCmd = removeSystemParam(inputCmd, util.ParamDebug, yes)
-
     product := strings.ToLower(inputCmd[1])
     // 处理系统命令
     if operationFunc, ok := CmdOperations[product]; ok {
         operationFunc(inputCmd, write)
-        return
-    }
-
-    // 校验参数是否合法
-    if isParam(inputCmd[1]) {
-        err = checkParamsFormat(inputCmd[1:])
-    } else {
-        err = checkParamsFormat(inputCmd[3:])
-    }
-    if err != nil {
-        util.UseError.Errorln(err)
         return
     }
 
