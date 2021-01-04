@@ -303,6 +303,7 @@ const (
     MSG_API_HELP_TIP                                         = "API_HELP_TIP"
     MSG_SYSTEM_HELP_TIP                                      = "SYSTEM_HELP_TIP"
     MSG_CONFIGURE_INIT_TIP                                   = "CONFIGURE_INIT_TIP"
+    MSG_MULTIPLE_VERSION_OPERATION_TIP                       = "MULTIPLE_VERSION_OPERATION_TIP"
 )
 
 func init() {
@@ -354,7 +355,9 @@ func openApiInit() {
     dict[MSG_META_PARAM_NOT_ARRAY_ERROR+LANG_CN_SUFFIX] = "body中%s不是数组"
     dict[MSG_META_PARAM_NOT_ARRAY_ERROR+LANG_EN_SUFFIX] = "The %s in the body is not an array."
     dict[MSG_GET_OBJ_BY_META_FAILED_ERROR+LANG_CN_SUFFIX] = "构造请求体失败:解析%s参数的%s层级时异常,请清除缓存文件后重试"
-    dict[MSG_GET_OBJ_BY_META_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to construct request body: An exception occurred while parsing the  %s parameter's %s level , please clear the cache file and try again."
+    dict[MSG_GET_OBJ_BY_META_FAILED_ERROR+LANG_EN_SUFFIX] = "Failed to construct request body: An exception occurred while parsing the %s parameter's %s level, please clear the cache file and try again."
+    dict[MSG_MULTIPLE_VERSION_OPERATION_TIP+LANG_CN_SUFFIX] = "命令行中%s是多版本接口,默认使用该接口最新版本%s.若需指定其他版本,请将接口名修改为\"%s/版本号\"."
+    dict[MSG_MULTIPLE_VERSION_OPERATION_TIP+LANG_EN_SUFFIX] = "%s in the command line is a multi-version API, and the latest version %s of the API is used by default. To specify another version, Please modify the API name to \"%s/versionNumber\"."
 }
 
 func logInit() {

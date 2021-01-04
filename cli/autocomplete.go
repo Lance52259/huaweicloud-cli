@@ -165,10 +165,7 @@ func getServiceParameter(args []string, currentArgs string, serviceName string, 
 
 // 拼接api接口名和版本号
 func spliceApiNameAndVersion(apiName string, version string) string {
-    if version != util.NullString {
-        return apiName + util.RefSeparator + version
-    }
-    return apiName
+    return apiName + util.RefSeparator + version
 }
 
 // 增加默认参数
@@ -291,7 +288,7 @@ func ParseCompletion(line, point string) *Complete {
         if allArgsLen > 1 {
             current = allArgsCurrent
             if len(args) == 1 {
-                args = []string{util.NullString}
+                args = []string{}
             } else {
                 args = args[1:]
             }

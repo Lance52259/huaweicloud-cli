@@ -728,19 +728,27 @@ func TableOutput(body string, outputDef *OutputDefinition, format string) {
             return
         }
     }
-    modifyTablePath(tablePath, outputDef)
+    err := modifyTablePath(tablePath, outputDef)
+    if err != nil {
+        Errorln(err.Error())
+        return
+    }
     doTableOutput(body, outputDef.TableFormat, format)
 }
 
-func modifyTablePath(tablePath string, outputDef *OutputDefinition) {
+func modifyTablePath(tablePath string, outputDef *OutputDefinition) error {
     if strings.Contains(tablePath, ",[") {
         paths := strings.Split(tablePath, Comma)
         index := strings.Index(paths[0], "[")
+        if index == -1 {
+            return UseError.FomatError(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR, paths[0]))
+        }
         for i := 1; i < len(paths); i++ {
             paths[i] = paths[0][:index] + paths[i]
         }
         outputDef.TableFormat.TablePath = strings.Join(paths, Comma)
     }
+    return nil
 }
 
 func completeColumns(data interface{}, outputDef *OutputDefinition) bool {

@@ -113,13 +113,13 @@ func parseApiArr(apiArr []interface{}, operationList *meta.OperationList) {
                 operationList.ApiList[operation] = make([]string, 0)
             }
             // 如果没有版本号(旧的返回值), 则接口版本为空切片
-            isMult, ok := apiMap["is_multiple_version"].(bool)
+            isMulti, ok := apiMap["is_multiple_version"].(bool)
             if !ok {
                 continue
             }
             // 有版本信息，说明服务为多版本服务
-            if !operationList.IsMultiple && isMult {
-                operationList.IsMultiple = isMult
+            if !operationList.IsMultiple && isMulti {
+                operationList.IsMultiple = isMulti
             }
             // 有版本信息就添加版本信息
             if infoVersion, ok := apiMap["info_version"].(string); ok {

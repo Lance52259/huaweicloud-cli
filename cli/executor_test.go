@@ -374,7 +374,7 @@ func TestParseCliInputParam(t *testing.T) {
     paramMap := parseInputParamToMap(cmd[3:])
     assert.Equal(t, targetMap, paramMap)
 
-    cmd = []string{"hcloud", "configure", "set", "--cli-profile=", "--cli-mode=token", "--cli-x-auth-token=1"}
+    cmd = []string{"hcloud", "configure", "set", "--cli-mode=token", "--cli-x-auth-token=1"}
     paramMap = parseInputParamToMap(cmd[3:])
     assert.Equal(t, map[string]string{config.ModeWithCli: "token", config.XAuthTokenWithCli: "1"}, paramMap)
 }
@@ -629,7 +629,7 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
         api = operation
         break
     }
-    contain, value := apiContainParamIgnoreCase(api, operations.ApiList)
+    contain, value := apiContainParamIgnoreCase(api, operations)
     assert.True(t, contain)
     assert.Equal(t, api, strings.Split(value, util.RefSeparator)[0])
 }
