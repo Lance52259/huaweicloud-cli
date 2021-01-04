@@ -69,6 +69,8 @@ func getParamDetail(param string) (paramKey, paramValue string) {
             paramValue = param[idx+1:]
         } else if idx == -1 {
             paramKey = param[2:]
+        } else if idx == len(param)-1 {
+            paramKey = param
         }
     }
 

@@ -33,26 +33,33 @@ func isContainParamIgnoreCase(key string, param []string) (contain bool, value s
 }
 
 // 判断传入的api名称是否存在，存在时返回标准api名称(包含版本信息） 否则返回原数据
-func apiContainParamIgnoreCase(key string, operations map[string][]string) (bool, string) {
+func apiContainParamIgnoreCase(key string, operations *meta.OperationList) (bool, string) {
+    if operations == nil || len(operations.ApiList) == 0 {
+        return false, key
+    }
     split := strings.Split(key, util.RefSeparator)
     if len(split) == 0 || len(split) > 2 {
         return false, key
     }
-    for apiName, apiVersions := range operations {
+    for apiName, apiVersions := range operations.ApiList {
         if !strings.EqualFold(apiName, split[0]) {
             continue
         }
         if len(split) == 1 {
-            // 输入服务名 ：服务名 & first版本号匹配↓
+            // 输入服务名 ：服务名 & first版本号匹配
             if len(apiVersions) == 0 {
                 return true, apiName
             }
-            return true, apiName + util.RefSeparator + apiVersions[0]
+            if operations.IsMultiple && len(apiVersions) > 1 {
+                util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, split[0], apiVersions[len(apiVersions)-1], split[0]))
+            }
+            // 接口为多版本时返回其最后一个版本号，即最新的版本号
+            return true, apiName + util.RefSeparator + apiVersions[len(apiVersions)-1]
         }
         // 输入服务名 + 版本号 ：服务名 & 版本号匹配
         for _, version := range apiVersions {
             if strings.EqualFold(version, split[1]) {
-                return true, apiName + util.RefSeparator + version
+                return true, spliceApiNameAndVersion(apiName, version)
             }
         }
         return false, key
@@ -105,7 +112,7 @@ func isOperationValid(service string, operation string) (string, *meta.Operation
         return operation, nil, err
     }
 
-    contain, standardOperation := apiContainParamIgnoreCase(operation, operations.ApiList)
+    contain, standardOperation := apiContainParamIgnoreCase(operation, operations)
     if contain {
         return standardOperation, operations, nil
     }
@@ -131,7 +138,7 @@ func isOperationValid(service string, operation string) (string, *meta.Operation
         newCache.Write()
     }
 
-    contain, standardOperation = apiContainParamIgnoreCase(operation, operations.ApiList)
+    contain, standardOperation = apiContainParamIgnoreCase(operation, operations)
     if contain {
         return standardOperation, remoteOperations, nil
     }

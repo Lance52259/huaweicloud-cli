@@ -23,7 +23,7 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
     if strings.HasSuffix(current, "]") {
         start := strings.IndexByte(current, '[')
         if start == -1 {
-            UseError.Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR, current[0:start]))
+            UseError.Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR, current))
             return nil
         }
         idx, err := strconv.Atoi(current[start+1 : len(current)-1])

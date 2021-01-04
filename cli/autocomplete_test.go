@@ -370,5 +370,5 @@ func TestSpliceApiNameAndVersion(t *testing.T) {
     version := spliceApiNameAndVersion("aa", "bb")
     assert.Equal(t, "aa/bb", version)
     version = spliceApiNameAndVersion("aa", util.NullString)
-    assert.Equal(t, "aa", version)
+    assert.Equal(t, "aa/", version)
 }
