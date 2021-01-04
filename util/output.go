@@ -417,32 +417,32 @@ func substrByByte(str string, wide int) string {
     if len([]rune(temp)) == len(temp) {
         return temp
     }
-    bs := substr(temp, wide, str)
+    newTemp := substr(temp, wide, str)
     bl := 0
-    for i := len(bs) - 1; i >= 0; i-- {
+    for i := len(newTemp) - 1; i >= 0; i-- {
         switch {
-        case bs[i] <= 127:
-            return string(bs[:i+1])
-        case bs[i] >= 128 && bs[i] <= 191:
+        case newTemp[i] <= 127:
+            return string(newTemp[:i+1])
+        case newTemp[i] >= 128 && newTemp[i] <= 191:
             bl++
-        case bs[i] >= 192 && bs[i] <= 253:
-            cl := 0
+        case newTemp[i] >= 192 && newTemp[i] <= 253:
+            kk := 0
             switch {
-            case bs[i]&252 == 252:
-                cl = 6
-            case bs[i]&248 == 248:
-                cl = 5
-            case bs[i]&240 == 240:
-                cl = 4
-            case bs[i]&224 == 224:
-                cl = 3
+            case newTemp[i]&252 == 252:
+                kk = 6
+            case newTemp[i]&248 == 248:
+                kk = 5
+            case newTemp[i]&240 == 240:
+                kk = 4
+            case newTemp[i]&224 == 224:
+                kk = 3
             default:
-                cl = 2
+                kk = 2
             }
-            if bl+1 == cl {
-                return string(bs[:i+cl])
+            if bl+1 == kk {
+                return string(newTemp[:i+kk])
             }
-            return string(bs[:i])
+            return string(newTemp[:i])
         }
     }
     return NullString
