@@ -162,7 +162,7 @@ func TestCheckRequiredParam(t *testing.T) {
     }
     err = checkRequiredParam(&command, serviceCmd[3:])
     if err != nil {
-        assert.Equal(t, "缺少必填参数: server.name", err.Error())
+        assert.Equal(t, "缺少必填参数:server.name", err.Error())
     }
 }
 

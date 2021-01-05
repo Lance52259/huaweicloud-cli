@@ -270,7 +270,7 @@ Params:
   --mode <cli-mode>
     optional    string    指定鉴权模式,AKSK或者token
   --security-token <cli-security-token>
-    optional    string    用户获取的临时token,必须和临时AKSK同时使用
+    optional    string    用户获取的临时token,必须和临时AK/SK同时使用
   --X-Auth-Token <cli-x-auth-token>
     optional    string    系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
   --lang <cli-lang>
@@ -459,7 +459,7 @@ func TestSetCurrentProfile(t *testing.T) {
 func TestConfigureHelp(t *testing.T) {
     write.Reset()
     ConfigureHelp(write)
-    assert.Contains(t, write.String(), "Description:\n  配置管理, 进行profile配置添加、删除和修改等操作")
+    assert.Contains(t, write.String(), "Description:\n  配置管理,进行profile配置添加、删除和修改等操作")
     assert.Contains(t, write.String(), "Usage:\n  hcloud configure <operation> --param1=value1 ...")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "Available Operations:\n  init\n  set\n  list\n  show\n  delete\n  test\n")
@@ -705,7 +705,7 @@ func TestGetJsonByte(t *testing.T) {
 func TestAutoCompleteHelp(t *testing.T) {
     write.Reset()
     AutoCompleteHelp(write)
-    assert.Contains(t, write.String(), "Description:\n  命令行自动补全开关, 包含自动补全的开启和关闭")
+    assert.Contains(t, write.String(), "Description:\n  命令行自动补全开关,包含自动补全的开启和关闭")
     assert.Contains(t, write.String(), "Usage:\n  hcloud auto-complete <operation>")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "Available Operations:\n  on\n  off\n")

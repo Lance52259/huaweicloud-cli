@@ -417,32 +417,32 @@ func substrByByte(str string, wide int) string {
     if len([]rune(temp)) == len(temp) {
         return temp
     }
-    newTemp := substr(temp, wide, str)
-    bl := 0
-    for i := len(newTemp) - 1; i >= 0; i-- {
+    newTempStrToSub := substr(temp, wide, str)
+    offset := 0
+    for i := len(newTempStrToSub) - 1; i >= 0; i-- {
         switch {
-        case newTemp[i] <= 127:
-            return string(newTemp[:i+1])
-        case newTemp[i] >= 128 && newTemp[i] <= 191:
-            bl++
-        case newTemp[i] >= 192 && newTemp[i] <= 253:
-            kk := 0
+        case newTempStrToSub[i] >= 0 && newTempStrToSub[i] <= 127:
+            return string(newTempStrToSub[:i+1])
+        case newTempStrToSub[i] >= 128 && newTempStrToSub[i] <= 191:
+            offset++
+        case newTempStrToSub[i] >= 192 && newTempStrToSub[i] <= 253:
+            length := 0
             switch {
-            case newTemp[i]&252 == 252:
-                kk = 6
-            case newTemp[i]&248 == 248:
-                kk = 5
-            case newTemp[i]&240 == 240:
-                kk = 4
-            case newTemp[i]&224 == 224:
-                kk = 3
+            case newTempStrToSub[i]&252 == 252:
+                length = 6
+            case newTempStrToSub[i]&248 == 248:
+                length = 5
+            case newTempStrToSub[i]&240 == 240:
+                length = 4
+            case newTempStrToSub[i]&224 == 224:
+                length = 3
             default:
-                kk = 2
+                length = 2
             }
-            if bl+1 == kk {
-                return string(newTemp[:i+kk])
+            if offset+1 == length {
+                return string(newTempStrToSub[:i+length])
             }
-            return string(newTemp[:i])
+            return string(newTempStrToSub[:i])
         }
     }
     return NullString
