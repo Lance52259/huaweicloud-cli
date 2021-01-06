@@ -157,7 +157,7 @@ func metaInitEN() {
 	dictEN[MSG_CACHE_CLEAR_HALF_SUCCESS] = "The cache has been cleared. Manually delete the files in the preceding abnormal directories."
 	dictEN[MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR] = "An exception occurred during cache clearing. Check your read and write permissions on the directory %s."
 	dictEN[MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR] = "An exception occurred during cache clearing. Reason: %s"
-	dictEN[MSG_META_USAGE_TIP] = "Clear the local cache."
+	dictEN[MSG_META_USAGE_TIP] = "Clear the local cache"
 }
 
 func fileReadAndWriteEN() {
@@ -238,13 +238,13 @@ func logInitEN() {
 	dictEN[MSG_WRITE_LOG_TO_FILE_ERROR] = "Failed to record logs. Reason: %s"
 	dictEN[MSG_REMOVE_LOG_TO_FILE_ERROR] = "Failed to clear logs. Reason: %s"
 	dictEN[MSG_PARAM_SHOULD_BE_INT_ERROR] = "Invalid value of the %s parameter. Enter an integer greater than 0."
-	dictEN[MSG_LOG_LEVEL_USAGE_TIP] = "Log level. The value can be info, warning, or error."
-	dictEN[MSG_LOG_MAX_FILE_SIZE_USAGE_TIP] = "Size of a single log file, in MB. The value 0 indicates that all logs are saved in one file."
-	dictEN[MSG_LOG_MAX_FILE_NUM_USAGE_TIP] = "Number of reserved log files. The value 0 indicates that all log files are reserved."
-	dictEN[MSG_LOG_RETENTION_PERIOD_USAGE_TIP] = "Number of days for retaining log files. The value 0 indicates that log files are retained permanently."
-	dictEN[MSG_LOG_SHOW_USAGE_TIP] = "List all log parameters."
-	dictEN[MSG_LOG_SET_USAGE_TIP] = "Configure log parameters."
-	dictEN[MSG_LOG_HELP_TIP] = "Configure or query log parameters."
+	dictEN[MSG_LOG_LEVEL_USAGE_TIP] = "Log level. The value can be info, warning, or error"
+	dictEN[MSG_LOG_MAX_FILE_SIZE_USAGE_TIP] = "Size of a single log file, in MB. The value 0 indicates that all logs are saved in one file"
+	dictEN[MSG_LOG_MAX_FILE_NUM_USAGE_TIP] = "Number of reserved log files. The value 0 indicates that all log files are reserved"
+	dictEN[MSG_LOG_RETENTION_PERIOD_USAGE_TIP] = "Number of days for retaining log files. The value 0 indicates that log files are retained permanently"
+	dictEN[MSG_LOG_SHOW_USAGE_TIP] = "List all log parameters"
+	dictEN[MSG_LOG_SET_USAGE_TIP] = "Configure log parameters"
+	dictEN[MSG_LOG_HELP_TIP] = "Configure or query log parameters"
 	dictEN[MSG_LOG_CONFIGURATION_NOTEXIST_ERROR] = "Log parameters are not configured. The default log level is error, and the log retention period is 90 days. You can run `hcloud log set` to set the log level and retention period."
 	dictEN[MSG_INPUT_VALID_LOG_LEVEL_ERROR] = "Invalid value of the %s parameter. The supported log levels are as follows: %s"
 }

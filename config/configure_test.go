@@ -260,9 +260,9 @@ Params:
   --profile <cli-profile>
     optional    string    指定profile
   --access-key <cli-access-key>
-    optional    string    AKSK模式时需要的参数Access Key Id,可使用 ` + "`hcloud configure set`" + ` 命令配置在文件中
+    optional    string    AKSK模式时需要的参数Access Key Id,可使用` + "`hcloud configure set`" + `命令配置在文件中
   --secret-key <cli-secret-key>
-    optional    string    AKSK模式时需要的参数Secret Access Key,可使用 ` + "`hcloud configure set`" + ` 命令配置在文件中
+    optional    string    AKSK模式时需要的参数Secret Access Key,可使用` + "`hcloud configure set`" + `命令配置在文件中
   --project-id <cli-project-id>
     optional    string    指定项目ID
   --region <cli-region>

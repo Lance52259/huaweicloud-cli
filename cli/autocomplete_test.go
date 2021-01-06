@@ -268,7 +268,7 @@ func TestUninstallCompletion(t *testing.T) {
         assert.Nil(t, err)
 
         err = bashShell.UninstallCompletion("test2", "test1")
-        assert.EqualError(t, err, "[USE_ERROR]尚未配置命令自动补全,请先使用 `hcloud auto-complete on` 配置")
+        assert.EqualError(t, err, "[USE_ERROR]尚未配置命令自动补全,请先使用`hcloud auto-complete on`配置")
 
         err = bashShell.UninstallCompletion("test1", "test2")
         assert.Nil(t, err)
