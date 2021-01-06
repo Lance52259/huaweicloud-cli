@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package util
 
 import (
@@ -223,7 +223,7 @@ const (
     MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR  = "OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR"
     MSG_USERNAME_REQUIRED_MISSING_ERROR                      = "USERNAME_REQUIRED_MISSING_ERROR"
     MSG_AKSK_REQUIRED_MISSING_ERROR                          = "AKSK_REQUIRED_MISSING_ERROR"
-    MSG_DOMAINId_REQUIRED_MISSING_ERROR                      = "DOMAINId_REQUIRED_MISSING_ERROR"
+    MSG_DOMAINID_REQUIRED_MISSING_ERROR                      = "DOMAINId_REQUIRED_MISSING_ERROR"
     MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR                        = "CONFIG_AKSK_GLOBAL_MUST_ERROR"
     MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR                       = "CONFIG_NOT_AKSK_DOMAINID_ERROR"
     MSG_OUTPUT_NUM_USAGE_TIP                                 = "OUTPUT_NUM_USAGE_TIP"

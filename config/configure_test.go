@@ -922,11 +922,11 @@ Params:
   --level
     optional    string    指定日志记录级别[info|warning|error]
   --max-file-size
-    optional    int       指定单个日志文件大小(M)（0表示日志不切分）
+    optional    int       指定单个日志文件大小(M)(0表示日志不切分)
   --max-file-num
-    optional    int       指定日志文件保留个数（0表示保留所有日志文件）
+    optional    int       指定日志文件保留个数(0表示保留所有日志文件)
   --retention-period
-    optional    int       指定日志文件保留时间(天)（0表示永久保留）
+    optional    int       指定日志文件保留时间(天)(0表示永久保留)
 `
     assert.Contains(t, write.String(), "Description:\n  配置日志相关参数")
     assert.Contains(t, write.String(), "Usage:\n  hcloud log set --level=info --param1=value1 ...")
