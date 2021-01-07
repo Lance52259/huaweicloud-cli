@@ -315,7 +315,7 @@ func TestDoConfigureCmd(t *testing.T) {
     cmd = []string{"hcloud", "configure"}
     write.Reset()
     doConfigureCmd(cmd, write)
-    expet := "配置管理, 进行profile配置添加、删除和修改等操作\n\nUsage:\n  hcloud configure <operation> --param1=value1 ..."
+    expet := "配置管理,进行profile配置添加、删除和修改等操作\n\nUsage:\n  hcloud configure <operation> --param1=value1 ..."
     assert.Contains(t, write.String(), expet)
 
     cmd = []string{"hcloud", "configure", "--help"}
@@ -563,7 +563,7 @@ func TestDoAutoCompleteCmd(t *testing.T) {
     for _, value := range paramMap {
         write.Reset()
         doAutoCompleteCmd(value, write)
-        assert.Contains(t, write.String(), "Description:\n  命令行自动补全开关, 包含自动补全的开启和关闭")
+        assert.Contains(t, write.String(), "Description:\n  命令行自动补全开关,包含自动补全的开启和关闭")
         assert.Contains(t, write.String(), "Usage:\n  hcloud auto-complete <operation>")
         if !util.IsWindows() {
             assert.Contains(t, write.String(), "Available Operations:\n  on\n  off\n")

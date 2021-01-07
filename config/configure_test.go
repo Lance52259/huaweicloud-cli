@@ -260,9 +260,9 @@ Params:
   --profile <cli-profile>
     optional    string    指定profile
   --access-key <cli-access-key>
-    optional    string    AKSK模式时需要的参数Access Key Id,可使用 ` + "`hcloud configure set`" + ` 命令配置在文件中
+    optional    string    AKSK模式时需要的参数Access Key Id,可使用` + "`hcloud configure set`" + `命令配置在文件中
   --secret-key <cli-secret-key>
-    optional    string    AKSK模式时需要的参数Secret Access Key,可使用 ` + "`hcloud configure set`" + ` 命令配置在文件中
+    optional    string    AKSK模式时需要的参数Secret Access Key,可使用` + "`hcloud configure set`" + `命令配置在文件中
   --project-id <cli-project-id>
     optional    string    指定项目ID
   --region <cli-region>
@@ -270,7 +270,7 @@ Params:
   --mode <cli-mode>
     optional    string    指定鉴权模式,AKSK或者token
   --security-token <cli-security-token>
-    optional    string    用户获取的临时token,必须和临时AKSK同时使用
+    optional    string    用户获取的临时token,必须和临时AK/SK同时使用
   --X-Auth-Token <cli-x-auth-token>
     optional    string    系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
   --lang <cli-lang>
@@ -459,7 +459,7 @@ func TestSetCurrentProfile(t *testing.T) {
 func TestConfigureHelp(t *testing.T) {
     write.Reset()
     ConfigureHelp(write)
-    assert.Contains(t, write.String(), "Description:\n  配置管理, 进行profile配置添加、删除和修改等操作")
+    assert.Contains(t, write.String(), "Description:\n  配置管理,进行profile配置添加、删除和修改等操作")
     assert.Contains(t, write.String(), "Usage:\n  hcloud configure <operation> --param1=value1 ...")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "Available Operations:\n  init\n  set\n  list\n  show\n  delete\n  test\n")
@@ -705,7 +705,7 @@ func TestGetJsonByte(t *testing.T) {
 func TestAutoCompleteHelp(t *testing.T) {
     write.Reset()
     AutoCompleteHelp(write)
-    assert.Contains(t, write.String(), "Description:\n  命令行自动补全开关, 包含自动补全的开启和关闭")
+    assert.Contains(t, write.String(), "Description:\n  命令行自动补全开关,包含自动补全的开启和关闭")
     assert.Contains(t, write.String(), "Usage:\n  hcloud auto-complete <operation>")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "Available Operations:\n  on\n  off\n")
@@ -922,11 +922,11 @@ Params:
   --level
     optional    string    指定日志记录级别[info|warning|error]
   --max-file-size
-    optional    int       指定单个日志文件大小(M)（0表示日志不切分）
+    optional    int       指定单个日志文件大小(M)(0表示日志不切分)
   --max-file-num
-    optional    int       指定日志文件保留个数（0表示保留所有日志文件）
+    optional    int       指定日志文件保留个数(0表示保留所有日志文件)
   --retention-period
-    optional    int       指定日志文件保留时间(天)（0表示永久保留）
+    optional    int       指定日志文件保留时间(天)(0表示永久保留)
 `
     assert.Contains(t, write.String(), "Description:\n  配置日志相关参数")
     assert.Contains(t, write.String(), "Usage:\n  hcloud log set --level=info --param1=value1 ...")

@@ -718,7 +718,7 @@ func TestIsStringValueValid(t *testing.T) {
     assert.Nil(t, valid)
     tmpParam.Pattern = "[A-Za-z0-9!@$%^-_=+[{}]:,./?]*$"
     valid = IsStringValueValid(&tmpParam, "e2da96a5d2")
-    assert.Equal(t, "参数adminpass的值格式不正确, 必须匹配正则: [A-Za-z0-9!@$%^-_=+[{}]:,./?]*$.", valid.Error())
+    assert.Equal(t, "参数adminpass的值格式不正确,必须匹配正则:[A-Za-z0-9!@$%^-_=+[{}]:,./?]*$", valid.Error())
 }
 
 func TestIsIntegerValueValid(t *testing.T) {

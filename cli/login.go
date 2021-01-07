@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -409,7 +409,7 @@ func createAndSetAnonymousProfile(cliContext *Context) error {
         return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.SecretKey))
     }
     if config.IsGlobalService && len(domainId) == 0 {
-        return util.UseError.FomatError(util.GetMessage(util.MSG_DOMAINId_REQUIRED_MISSING_ERROR))
+        return util.UseError.FomatError(util.GetMessage(util.MSG_DOMAINID_REQUIRED_MISSING_ERROR))
     }
     if err := anonymousProfile.SetEncryptAkAndSk(ak, sk); err != nil {
         return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
