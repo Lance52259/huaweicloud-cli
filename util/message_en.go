@@ -222,7 +222,7 @@ func usageInitEN() {
     dictEN[MSG_CONNECT_TIMEOUT_USAGE_TIP] = "Request connection timeout duration, in seconds"
     dictEN[MSG_DRYRUN_USAGE_TIP] = "Print the request body after verification. The execution process is skipped"
     dictEN[MSG_RETRY_COUNT_USAGE_TIP] = "Number of connection retry times"
-    dictEN[MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP] = "----------------- In dry-run mode, the execution process is skipped. The current request is as follows: ----------------"
+    dictEN[MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP] = "-------- In dry-run mode, the execution process is skipped. The current request is as follows: --------"
     dictEN[MSG_AKSK_OVERWRITE_TIP] = "The original AK/SK (AK:%s) will be overwritten."
     dictEN[MSG_REGION_ID_TIP] = "Regions where the API can be called. Enter a %s if you have not added a %s during configuration. Otherwise, you can leave the field blank or specify a different one"
     dictEN[MSG_PROJECT_ID_TIP] = "Enter a %s if you have not added a %s during configuration. Otherwise, you can leave the field blank or specify a different one"

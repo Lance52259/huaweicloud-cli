@@ -46,7 +46,7 @@ func apiContainParamIgnoreCase(key string, operations *meta.OperationList) (bool
             continue
         }
         if len(split) == 1 {
-            // 输入服务名 ：服务名匹配，返回服务名 & 最新版本号
+            // 输入服务名：服务名匹配，返回"服务名/最新版本号"
             if len(apiVersions) == 0 {
                 return true, apiName
             }
@@ -56,7 +56,7 @@ func apiContainParamIgnoreCase(key string, operations *meta.OperationList) (bool
             // 接口为多版本时返回其最后一个版本号，即最新的版本号
             return true, apiName + util.RefSeparator + apiVersions[len(apiVersions)-1]
         }
-        // 输入服务名 + 版本号 ：服务名 & 版本号匹配
+        // 输入服务名+版本号：服务名&版本号匹配，返回"服务名/最新版本号"
         for _, version := range apiVersions {
             if strings.EqualFold(version, split[1]) {
                 return true, spliceApiNameAndVersion(apiName, version)
