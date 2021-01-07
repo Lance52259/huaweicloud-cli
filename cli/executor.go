@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -46,7 +46,7 @@ func apiContainParamIgnoreCase(key string, operations *meta.OperationList) (bool
             continue
         }
         if len(split) == 1 {
-            // 输入服务名 ：服务名 & first版本号匹配
+            // 输入服务名 ：服务名匹配，返回服务名 & 最新版本号
             if len(apiVersions) == 0 {
                 return true, apiName
             }
@@ -699,7 +699,7 @@ func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemPar
             return true, false, false, nil
         }
         if strings.EqualFold(inputStr, config.BTip) {
-            util.Warnln(util.GetMessage(util.MSG_JSONINPUT_INVOKE_TIP))
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, supportJsonInputUrl))
             return false, true, false, nil
         }
         if strings.EqualFold(inputStr, config.CTip) {
@@ -1227,7 +1227,7 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
         util.UseError.Errorln(err)
         return
     }
-
+    originOperation := serviceCmd[2]
     flag, isMultiple := checkServiceAndOperation(serviceCmd, write)
     if !flag {
         return
@@ -1255,11 +1255,15 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
     if regionIndex >= 0 {
         serviceCmd = append(serviceCmd[:regionIndex], serviceCmd[regionIndex+1:]...)
     }
-
     // 校验必填参数
     if err := checkRequiredParam(&command, serviceCmd[3:]); err != nil {
         util.UseError.Errorln(err)
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_API_HELP_TIP, command.service, command.operation)))
+        // 根据用户命令行中传入的接口名中是否有版本号，判断提示中是否添加版本信息
+        if len(strings.Split(originOperation, util.RefSeparator)) == 1 {
+            util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_API_HELP_TIP, command.service, strings.Split(command.operation, util.RefSeparator)[0])))
+        } else {
+            util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_API_HELP_TIP, command.service, command.operation)))
+        }
         return
     }
 

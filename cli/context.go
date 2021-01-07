@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -210,7 +210,7 @@ func (ctx *Context) getInputJsonFile() error {
     }
     // 校验jsonInput文件的格式是否正确
     if ctx.jsonInput.Query == nil && ctx.jsonInput.Header == nil && ctx.jsonInput.Body == nil && ctx.jsonInput.FormData == nil && ctx.jsonInput.Path == nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, inputFileKey))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, inputFileKey, supportJsonInputUrl))
     }
     return nil
 }

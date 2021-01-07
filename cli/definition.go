@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -60,6 +60,9 @@ const (
     openApiV3             = "3"
     requestHeaderCn       = "zh-cn"
     requestHeaderEn       = "en-us"
+    // 用户手册链接
+    supportHomeUrl      = "https://support.huaweicloud.com/productdesc-hcli/hcli_01.html"
+    supportJsonInputUrl = "https://support.huaweicloud.com/usermanual-hcli/hcli_05.html#hcli_05__li166771027173912"
 )
 
 var wg sync.WaitGroup
@@ -107,52 +110,18 @@ const (
     fileParamType    ParamType = "file"
 )
 
-var OptionsLib = []string{
-    config.Help,
-    config.Debug,
-    config.DryRun,
-    config.Region,
-    config.AccessKey,
-    config.SecretKey,
-    config.UserName,
-    config.Password,
-    config.Domain,
-    config.DomainId,
-    config.SystemProjectId,
-    config.ProfileField,
-    config.Mode,
-    config.JsonInput,
-    config.OutputCols,
-    config.OutputRows,
-    config.OutputNum,
-    config.ConnectTimeout,
-    config.ReadTimeout,
-    config.RetryCount,
-}
-
-var UserAuthentication = []string{
-    config.UserName,
-    config.Password,
-    config.Domain,
-}
-
-var AkSkAuthentication = []string{
-    config.AccessKey,
-    config.SecretKey,
-}
-
 var (
-    ParamsLib            = make([]meta.InnerParam, maxParamNum)
-    ResultMap            = make(map[string]interface{})
-    hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}
-    denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}
-    denyAkSkService      = []string{meetingServer}
-    NormalGlobalService  = []string{cdnServer}
-    SpecialGlobalService = []string{iamServer}
-    InnerRequestFlag     = false
-    requestHeaderLang    = requestHeaderCn
-    numberTypeList       = []string{string(integerType), string(numberType), string(floatType)}
-    arrayParamType       = map[string]string{
+    ParamsLib             = make([]meta.InnerParam, maxParamNum)
+    ResultMap             = make(map[string]interface{})
+    hiddenParams          = []string{config.XAuthToken, authorization, date, contentTypeKey}
+    denyAkSkHiddenParams  = []string{config.XAuthToken, date, contentTypeKey}
+    denyAkSkService       = []string{meetingServer}
+    NormalGlobalService   = []string{cdnServer}
+    SpecialGlobalService  = []string{iamServer}
+    InnerRequestFlag      = false
+    requestHeaderLang     = requestHeaderCn
+    numberTypeList        = []string{string(integerType), string(numberType), string(floatType)}
+    arrayParamType        = map[string]string{
         string(stringType):  string(arrayStringType),
         string(integerType): string(arrayIntegerType),
         string(objectType):  string(arrayObjectType),
@@ -193,7 +162,49 @@ var (
         meta.ParamCacheType:     util.MSG_API_DETAILS_GET_FAILED_ERROR,
         meta.RegionCacheType:    util.MSG_GET_API_REGION_LIST_ERROR,
     }
+
+    confParameters = map[string][]string{
+        config.SetOperation:    configureSetParam,
+        config.ListOperation:   configureListParam,
+        config.ShowOperation:   configureShowParam,
+        config.DeleteOperation: configureDeleteParam,
+    }
+
+    logParameters = map[string][]string{
+        config.SetOperation: logParam,
+    }
+
+    systemOperations = map[string][]string{
+        configureOperate:    config.ConfigureCmd,
+        metaOperate:         meta.MetaOption,
+        autoCompleteOperate: autoCompleteParam,
+        logOperate:          config.LogCmd,
+    }
+
+    CmdOperations = map[string]func(param []string, write io.Writer){
+        initializeOperate:   devstar.ProcessInitializrCommand,
+        versionOperate:      config.ShowVersion,
+        updateOperate:       updateCli,
+        metaOperate:         operatorMeta,
+        configureOperate:    doConfigureCmd,
+        autoCompleteOperate: doAutoCompleteCmd,
+        logOperate:          doLogCmd,
+    }
 )
+
+type updateStep int
+
+const (
+    checkVersion updateStep = iota
+    downloadTool
+    checkSha
+)
+
+var updateErrorPrefix = map[updateStep]string{
+    checkVersion: util.MSG_UPDATE_GET_NEW_VERSION_ERROR,
+    downloadTool: util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR,
+    checkSha:     util.MSG_UPDATE_GET_SHA_VALUE_ERROR,
+}
 
 const (
     tagPaths                = "paths"
@@ -301,48 +312,12 @@ var (
     cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun}
     regionConflictApi    = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0"}
     CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1"}
+    AkSkAuthentication   = []string{config.AccessKey, config.SecretKey}
+    UserAuthentication   = []string{config.UserName, config.Password, config.Domain}
     timeoutParamList     = []string{config.ConnectTimeout, config.ReadTimeout, config.ConnectTimeoutWithCli,
         config.ReadTimeoutWithCli, config.ProfileField, config.ProfileFieldWithCli}
+    OptionsLib = []string{config.Help, config.Debug, config.DryRun, config.Region, config.AccessKey,
+        config.SecretKey, config.UserName, config.Password, config.Domain, config.DomainId, config.SystemProjectId,
+        config.ProfileField, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum,
+        config.ConnectTimeout, config.ReadTimeout, config.RetryCount}
 )
-
-var confParameters = map[string][]string{
-    config.SetOperation:    configureSetParam,
-    config.ListOperation:   configureListParam,
-    config.ShowOperation:   configureShowParam,
-    config.DeleteOperation: configureDeleteParam,
-}
-
-var logParameters = map[string][]string{
-    config.SetOperation: logParam,
-}
-
-var systemOperations = map[string][]string{
-    configureOperate:    config.ConfigureCmd,
-    metaOperate:         meta.MetaOption,
-    autoCompleteOperate: autoCompleteParam,
-    logOperate:          config.LogCmd,
-}
-
-var CmdOperations = map[string]func(param []string, write io.Writer){
-    initializeOperate:   devstar.ProcessInitializrCommand,
-    versionOperate:      config.ShowVersion,
-    updateOperate:       updateCli,
-    metaOperate:         operatorMeta,
-    configureOperate:    doConfigureCmd,
-    autoCompleteOperate: doAutoCompleteCmd,
-    logOperate:          doLogCmd,
-}
-
-type updateStep int
-
-const (
-    checkVersion updateStep = iota
-    downloadTool
-    checkSha
-)
-
-var updateErrorPrefix = map[updateStep]string{
-    checkVersion: util.MSG_UPDATE_GET_NEW_VERSION_ERROR,
-    downloadTool: util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR,
-    checkSha:     util.MSG_UPDATE_GET_SHA_VALUE_ERROR,
-}

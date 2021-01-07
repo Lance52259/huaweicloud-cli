@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package config
 
 import (
@@ -502,7 +502,7 @@ func getInitParam(instance *readline.Instance, paramMap map[string]string, param
         if util.IsContainParam(paramKey, []string{Region, DomainId, SystemProjectId}) {
             isMatch, err := regexp.MatchString(ConfigureInitRegExp[paramKey], inputStr)
             if err != nil || !isMatch {
-                return util.UseError.FomatError(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, inputStr, SupportUrl))
+                return util.UseError.FomatError(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, inputStr, SupportAuthUrl))
             }
         }
         paramMap[paramKey] = inputStr
@@ -557,7 +557,7 @@ func InteractiveInitConfig(params map[string]string) {
         }
     }
 
-    util.Warnln(util.GetMessage(util.MSG_CONFIGURE_INIT_TIP))
+    util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, SupportAuthUrl))
     key := configureInitParam
     length := len(key)
     paramMap := make(map[string]string, length)
@@ -905,7 +905,7 @@ func checkParams(paramMap map[string]string, standardParamMap map[string]string)
 
         if RegExp, ok := ConfigureInitRegExp[v]; ok {
             if isMatch, err := regexp.MatchString(RegExp, paramValue); err != nil || !isMatch {
-                return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, paramValue, SupportUrl))
+                return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, paramValue, SupportAuthUrl))
             }
         }
         standardParamMap[v] = paramValue

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -74,7 +74,7 @@ func SystemHelp(flag bool, write io.Writer) {
     } else {
         util.WarnWrite(write, util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
     }
-    util.WarnWrite(write, fmt.Sprintf("\n%s\n", util.GetMessage(util.MSG_GET_MORE_INFORMATION_TIP)))
+    util.WarnWrite(write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, supportHomeUrl)))
 }
 
 func getUsage(param *meta.InnerParam) string {
