@@ -1227,7 +1227,10 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
         util.UseError.Errorln(err)
         return
     }
-    originOperation := serviceCmd[2]
+    var originOperation string
+    if len(serviceCmd) > 2 {
+        originOperation = serviceCmd[2]
+    }
     flag, isMultiple := checkServiceAndOperation(serviceCmd, write)
     if !flag {
         return
