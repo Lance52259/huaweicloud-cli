@@ -17,7 +17,7 @@ Huawei Cloud CLI基于GO-lang语言开发，以OpenAPI为元数据驱动命令�
     $ hcloud DCS ListAllDCSInstances --profile=default     //配置AK/SK或者token后调用api
     $ hcloud DCS ListAllDCSInstances --region=cn-north-1 --project-id=xxx --access-key=xxx --secret-key=xxx   //不配置AKSK或者token时调用api
 
-更多帮助请使用--help查询，在线帮助文档请参考：https://support.huaweicloud.com/devg-hcli/hcli_01.html。
+更多帮助请使用--help查询，在线帮助文档请参考：https://support.huaweicloud.com/productdesc-hcli/hcli_01.html。
 
 ## 配置参数
 按照华为云OpenAPI使用规范，为保证本工具的正常使用需要配置以下个人数据：
@@ -55,4 +55,4 @@ Huawei Cloud CLI基于GO-lang语言开发，以OpenAPI为元数据驱动命令�
 * Mac系统：/Users/{当前用户名}/.hcloud/log
 
 ## 用户指南
-*   [用户指南](https://support.huaweicloud.com/devg-hcli/hcli_01.html)
+*   [用户指南](https://support.huaweicloud.com/productdesc-hcli/hcli_01.html)

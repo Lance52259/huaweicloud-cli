@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package config
 
 import (
@@ -129,7 +129,7 @@ var (
     DevStarDomain            = "https://self.wlcb1api.inhuawei.com"
     DevStarUrl               = DevStarDomain + "/DevStarServer"
     TemplateUrl              = DevStarDomain + "/template"
-    SupportUrl               = "https://support.huaweicloud.com/devg-hcli/hcli_09.html"
+    SupportAuthUrl           = "https://support.huaweicloud.com/usermanual-hcli/hcli_09.html"
     CurrentProfile           = Profile{}
     IsGlobalService          = false
     IsMutual                 = false // 是否是无交互模式

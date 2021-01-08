@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package config
 
 import (
@@ -109,7 +109,7 @@ func (p *Profile) SetRetryCount(retryCount int) {
 func (p *Profile) SetProjectId(projectId string) error {
     if projectId != util.NullString {
         if regExp, err := regexp.MatchString(projectIdRegexp, projectId); err != nil || !regExp {
-            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, projectId, SupportUrl))
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, projectId, SupportAuthUrl))
         }
         p.ProjectId = projectId
     }
@@ -155,7 +155,7 @@ func (p *Profile) SetDomainId(domainId string) error {
     if domainId != util.NullString {
 
         if regExp, err := regexp.MatchString(domainIdRegexp, domainId); err != nil || !regExp {
-            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId+util.RefSeparator+DomainIdWithCli, domainId, SupportUrl))
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId+util.RefSeparator+DomainIdWithCli, domainId, SupportAuthUrl))
         }
         p.DomainId = domainId
     }
