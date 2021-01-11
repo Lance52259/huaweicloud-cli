@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -737,6 +737,7 @@ func TestProcessServiceCommand(t *testing.T) {
         "--cli-connect-timeout=0",
     }
     processServiceCommand(serviceCmd, write)
+    processServiceCommand([]string{hCloud, "HWCloudCliTest"}, write)
     assert.True(t, true)
 }
 
