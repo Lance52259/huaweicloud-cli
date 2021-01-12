@@ -6,8 +6,6 @@ import (
     "bytes"
     "encoding/json"
     "fmt"
-    "github.com/chzyer/readline"
-    "golang.org/x/crypto/ssh/terminal"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
@@ -287,16 +285,6 @@ func GetProfile(name, paramKey string) (Profile, error) {
     return profile, nil
 }
 
-// 获取当前的profile信息
-func GetCurrentProfile() Profile {
-    return CurrentProfile
-}
-
-// 指定当前的profile信息
-func SetCurrentProfile(profile Profile) {
-    CurrentProfile = profile
-}
-
 // 加载当前的profile信息
 func LoadCurrentProfile() (Profile, error) {
     var profile Profile
@@ -308,7 +296,6 @@ func LoadCurrentProfile() (Profile, error) {
     if !ok {
         return profile, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_CONFIG_CURRENT_PROFILE_NO_SET_ERROR, configuration.CurrentProfile))
     }
-    SetCurrentProfile(profile)
     return profile, nil
 }
 
@@ -455,59 +442,36 @@ func decryptProfileProjectId(conf *Configuration) error {
     return nil
 }
 
-func getInitParam(instance *readline.Instance, paramMap map[string]string, paramKey string) error {
+func getInitParam(paramMap map[string]string, paramKey string) error {
     var inputStr string
     var input []byte
     var err error
-    if util.IsContainParam(paramKey, []string{AccessKey, SecretKey}) {
-        if instance != nil {
-            passwordConfig := instance.GenPasswordConfig()
-            passwordConfig.MaskRune = '*'
-            passwordConfig.SetListener(func(line []rune, pos int, key rune) (newLine []rune, newPos int, ok bool) {
-                if value, ok := AKSKConfigureParamMessage[paramKey]; ok {
-                    instance.SetPrompt(value)
-                }
-                instance.Refresh()
-                return nil, 0, false
-            })
-            input, err = instance.ReadPasswordWithConfig(passwordConfig)
-        } else {
-            if value, ok := AKSKConfigureParamMessage[paramKey]; ok {
-                fmt.Print(value)
-            }
-            input, err = terminal.ReadPassword(int(os.Stdin.Fd()))
-            fmt.Println()
-        }
-    } else {
-        if value, ok := AKSKConfigureParamMessage[paramKey]; ok {
-            fmt.Print(value)
-        }
-        reader := bufio.NewReader(os.Stdin)
-        input, _, err = reader.ReadLine()
+    if value, ok := AKSKConfigureParamMessage[paramKey]; ok {
+        fmt.Print(value)
     }
+    reader := bufio.NewReader(os.Stdin)
+    input, _, err = reader.ReadLine()
 
     if err != nil {
         return util.CliError.FomatError(err)
     }
 
     inputStr = strings.TrimSpace(string(input))
-    if inputStr == util.NullString {
-        if util.IsContainParam(paramKey, []string{AccessKey, SecretKey}) {
+    if paramKey == Region {
+        isMatch, err := regexp.MatchString(ConfigureInitRegExp[paramKey], inputStr)
+        if err != nil || !isMatch {
+            return util.UseError.FomatError(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, inputStr, SupportAuthUrl))
+        }
+    }
+    if util.IsElemInSlice(paramKey, []string{AccessKey, SecretKey}) {
+        if inputStr == util.NullString {
             return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, paramKey))
         }
-    } else {
         if err := checkAKSKLen(paramKey, inputStr); err != nil {
             return util.UseError.FomatError(err)
         }
-        if util.IsContainParam(paramKey, []string{Region, DomainId, SystemProjectId}) {
-            isMatch, err := regexp.MatchString(ConfigureInitRegExp[paramKey], inputStr)
-            if err != nil || !isMatch {
-                return util.UseError.FomatError(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, inputStr, SupportAuthUrl))
-            }
-        }
-        paramMap[paramKey] = inputStr
     }
-
+    paramMap[paramKey] = inputStr
     return nil
 }
 
@@ -561,17 +525,12 @@ func InteractiveInitConfig(params map[string]string) {
     key := configureInitParam
     length := len(key)
     paramMap := make(map[string]string, length)
-    instance, err := readline.NewEx(&readline.Config{})
-    if err == nil {
-        defer instance.Close()
-    }
-
     for index := 0; index < length; index++ {
         for flag := 0; ; flag++ {
-            err := getInitParam(instance, paramMap, key[index])
+            err := getInitParam(paramMap, key[index])
             if err == nil {
                 break
-            } else if strings.Contains(err.Error(), "Interrupt") {
+            } else if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
                 return
             }
             util.Errorln(err)
@@ -601,9 +560,10 @@ func IsAkSkEmpty(ak string, sk string) bool {
     return ak == util.NullString || sk == util.NullString
 }
 
-// 判断map中是否存在某个元素
+// 判断map中某个key是否存在及它的值是否为空
 func IsKeyEmpty(paramMap map[string]string, key string) bool {
-    return paramMap[key] == util.NullString
+    paramValue, ok := paramMap[key]
+    return !ok || paramValue == util.NullString
 }
 
 func getMode(isAkSkEmpty bool) string {

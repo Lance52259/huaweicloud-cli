@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -39,7 +39,6 @@ func AutoCompletion(complete *Complete) {
     w := os.Stdout
     TimeoutMap[config.ReadTimeout] = 500 * time.Millisecond
     TimeoutMap[config.ConnectTimeout] = 200 * time.Millisecond
-    // hcloud service  && hcloud --help
     if len(args) <= 1 {
         var services []string
         if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
@@ -84,17 +83,16 @@ func serviceAutoComplete(complete *Complete) {
     args := complete.Args
     currentArgs := complete.CurrentArgs
     w := os.Stdout
-    if len(args) < 1 {
+    if len(args) < 2 {
         return
     }
-    serviceName := strings.ToLower(args[0])
     var paramSlice []string
     // 获取系统命令及参数
-    if util.IsElemInSlice(serviceName, autoCompleteOperates) {
-        paramSlice = getSystemParam(args, currentArgs, serviceName)
+    if util.IsElemInSlice(strings.ToLower(args[0]), autoCompleteOperates) {
+        paramSlice = getSystemParam(args, currentArgs)
     } else {
         // 获取服务及接口参数
-        paramSlice = getServiceParameter(args, currentArgs, serviceName, complete.Parameter)
+        paramSlice = getServiceParameter(args, currentArgs, complete.Parameter)
     }
 
     if len(paramSlice) == 0 {
@@ -113,18 +111,19 @@ func serviceAutoComplete(complete *Complete) {
 }
 
 // 获取系统命令或参数
-func getSystemParam(args []string, currentArgs string, serviceName string) []string {
+func getSystemParam(args []string, currentArgs string) []string {
     var systemParamSlice []string
+    serviceName := strings.ToLower(args[0])
     if len(args) == 2 {
-        if systemOperation, ok := systemOperations[strings.ToLower(serviceName)]; ok {
+        if systemOperation, ok := systemOperations[serviceName]; ok {
             systemParamSlice = systemOperation
         }
     }
     if strings.HasPrefix(currentArgs, util.ParamOnePrefix) || (len(args) == 3 && currentArgs == util.NullString) {
         if serviceName == configureOperate {
-            systemParamSlice = getConfigureParam(args)
+            systemParamSlice = getConfigureParam(args[1])
         } else if serviceName == logOperate {
-            systemParamSlice = getLogParam(args)
+            systemParamSlice = getLogParam(args[1])
         }
     }
 
@@ -132,8 +131,10 @@ func getSystemParam(args []string, currentArgs string, serviceName string) []str
 }
 
 // 获取服务接口或参数
-func getServiceParameter(args []string, currentArgs string, serviceName string, Parameter []string) []string {
+func getServiceParameter(args []string, currentArgs string, Parameter []string) []string {
     var ServiceParamSlice []string
+    serviceName := strings.ToLower(args[0])
+    operation := args[1]
     if len(args) == 2 {
         operations, _, err := getServiceOperations(serviceName)
         if err != nil {
@@ -151,7 +152,7 @@ func getServiceParameter(args []string, currentArgs string, serviceName string, 
         }
     }
     if strings.HasPrefix(currentArgs, util.ParamOnePrefix) || (len(args) == 3 && currentArgs == util.NullString) {
-        serviceParam, err := getServiceParam(args, Parameter)
+        serviceParam, err := getServiceParam(serviceName, operation, Parameter)
         if err != nil {
             return nil
         }
@@ -177,36 +178,23 @@ func addDefaultParam(s []string) []string {
 }
 
 // 获取configure相关参数
-func getConfigureParam(args []string) []string {
-    if len(args) < 2 {
-        return nil
-    }
-    apiName := args[1]
-    if confParameter, ok := confParameters[strings.ToLower(apiName)]; ok {
+func getConfigureParam(apiName string) []string {
+    if confParameter, ok := confParameters[apiName]; ok {
         return confParameter
     }
     return nil
 }
 
 // 获取log相关参数
-func getLogParam(args []string) []string {
-    if len(args) < 2 {
-        return nil
-    }
-    apiName := args[1]
-    if logParameter, ok := logParameters[strings.ToLower(apiName)]; ok {
+func getLogParam(apiName string) []string {
+    if logParameter, ok := logParameters[apiName]; ok {
         return logParameter
     }
     return nil
 }
 
 // 获取服务参数列表
-func getServiceParam(args []string, Parameter []string) ([]string, error) {
-    if len(args) < 2 {
-        return nil, fmt.Errorf("getServiceParam failed")
-    }
-    serviceName := args[0]
-    operation := args[1]
+func getServiceParam(serviceName, operation string, Parameter []string) ([]string, error) {
     var command Command
     var err error
     var paramSlice []string
@@ -263,9 +251,11 @@ func ParseCompletion(line, point string) *Complete {
     }
 
     args := parseLineForAutoCompletion(line, p)
-
+    if len(args) == 0 {
+        return nil
+    }
     allArgsLen := len(args)
-    allArgsCurrent := args[len(args)-1]
+    current := args[len(args)-1]
 
     // 将args中以"-"为前缀的参数放至参数列表
     var paramArgs []string
@@ -277,25 +267,14 @@ func ParseCompletion(line, point string) *Complete {
         }
     }
 
-    current := util.NullString
     if strings.HasSuffix(line, util.OneSpaceStr) {
-        if allArgsLen == 1 {
-            args = []string{}
-        } else {
-            args = args[1:]
-        }
+        current = util.NullString
+        args = args[1:]
     } else {
         if allArgsLen > 1 {
-            current = allArgsCurrent
-            if len(args) == 1 {
-                args = []string{}
-            } else {
-                args = args[1:]
-            }
-
+            args = args[1:]
         } else {
-            fmt.Printf("Unexcepted args %v for line '%s'", args, line)
-            return nil
+            return &Complete{}
         }
     }
 

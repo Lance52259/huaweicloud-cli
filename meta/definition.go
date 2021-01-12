@@ -50,7 +50,6 @@ type ApiDefinition struct {
     Output            *util.OutputDefinition `yaml:"output"`
     GroupId           string                 `yaml:"groupId"`
     UpdateTime        int64                  `yaml:"updateTime"`
-    HasProjectIdParam bool
 }
 
 type ServiceList struct {

@@ -182,8 +182,8 @@ func getRequiredParams(command *Command) []meta.InnerParam {
     var requiredParams []meta.InnerParam
     for index := 0; index < len(ParamsLib); index++ {
         innerParam := ParamsLib[index]
-        if strings.EqualFold(innerParam.ParamName, userProjectId) {
-            command.definition.HasProjectIdParam = true
+        if innerParam.Position == string(path) && strings.EqualFold(innerParam.ParamName, userProjectId) {
+            command.hasProjectIdParam = true
         }
         if innerParam.Required && innerParam.SpecType != tagOneOf {
             requiredParams = append(requiredParams, innerParam)

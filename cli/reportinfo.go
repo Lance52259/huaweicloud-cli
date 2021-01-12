@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -37,7 +37,7 @@ func CreateReportInfo() ReportInfo {
 }
 
 // 上报用户使用信息
-func SendReportInfoRequest(reportInfo ReportInfo, url string) {
+func SendReportInfoRequest(reportInfo ReportInfo, url string, tempProfile config.Profile) {
     if !isNeedSendReportInfo() {
         return
     }
@@ -54,8 +54,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
 
     request.Header.Add(contentTypeKey, tagApplicationJson)
 
-    tempProfile := config.GetCurrentProfile()
-    err = getCredential(request, tempProfile.AuthMode)
+    err = getCredential(request, tempProfile, tempProfile.AuthMode)
     if err != nil {
         return
     }
@@ -63,7 +62,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string) {
     response, err := sendReportRequest(request)
     if err != nil || !isSuccess(response.StatusCode) {
         if url == config.ReportInfoUrl {
-            SendReportInfoRequest(reportInfo, config.ReportInfoUrlBack)
+            SendReportInfoRequest(reportInfo, config.ReportInfoUrlBackup, tempProfile)
         }
     } else if err := saveReport(); err != nil {
         return
@@ -119,10 +118,10 @@ func buildRequest(endpoint string, path string, mode meta.AuthMode) *meta.CLIReq
 }
 
 // 上报调用接口类信息
-func SendCmdReportInfo(operation, regionValue string, commandStr []string) {
+func SendCmdReportInfo(operation string, profile config.Profile, commandStr []string) {
     defer wg.Done()
-    reportInfo := ConstructReportInfo(operation, regionValue, commandStr)
-    SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
+    reportInfo := ConstructReportInfo(operation, profile.Region, commandStr)
+    SendReportInfoRequest(reportInfo, config.ReportInfoUrl, profile)
 }
 
 // 上报帮助类信息
@@ -134,18 +133,23 @@ func SendHelpReportInfo(operation string, commandStr []string) {
         profileName = profileValue
     }
 
-    if config.CurrentProfile.ProfileName == util.NullString {
-        profile, err := config.GetProfile(profileName, paramKey)
-        if err != nil {
-            return
-        }
-        config.CurrentProfile = profile
-    }
-    if config.CurrentProfile.XAuthToken == util.NullString && (config.CurrentProfile.AccessKeyId == util.NullString || config.CurrentProfile.SecretAccessKey == util.NullString) {
+    profile, err := config.GetProfile(profileName, paramKey)
+    if err != nil || !isProfileValid(profile) {
         return
     }
+
     reportInfo := ConstructReportInfo(operation, util.NullString, commandStr)
-    SendReportInfoRequest(reportInfo, config.ReportInfoUrl)
+    SendReportInfoRequest(reportInfo, config.ReportInfoUrl, profile)
+}
+
+func isProfileValid(profile config.Profile) bool {
+    if profile.AuthMode == meta.AkSk && profile.AccessKeyId != util.NullString && profile.SecretAccessKey != util.NullString {
+        return true
+    }
+    if profile.AuthMode == meta.XAuthToken && profile.XAuthToken != util.NullString {
+        return true
+    }
+    return false
 }
 
 func isNeedSendReportInfo() bool {

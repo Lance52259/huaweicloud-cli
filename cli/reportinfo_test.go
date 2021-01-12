@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -31,8 +31,6 @@ func TestConstructReportInfo(t *testing.T) {
     }
 
     profile.SetConfiguration(&configure)
-
-    config.CurrentProfile = profile
 
     serviceCmd := []string{hCloud, "HWCloudCliTest", "CreateDCSInstance/v1", paramHelp, "--cli-region=br-iaas-odin1"}
     reportInfo := ConstructReportInfo("CreateDCSInstance/v1", util.NullString, serviceCmd)
@@ -90,7 +88,6 @@ func TestSendHelpReportInfo(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     _ = os.Remove(meta.GetRootPath() + meta.ReportMessageFile)
-    config.CurrentProfile = config.Profile{}
     paramMap := map[string]string{
         config.AccessKey:    "TESTACCESSKEYIDXXX01",
         config.SecretKey:    "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
@@ -98,54 +95,47 @@ func TestSendHelpReportInfo(t *testing.T) {
     }
 
     // 创建一个含有default profile的configuration
-
-    if err := config.ModifyConfiguration(paramMap); err == nil {
-        paramMap = map[string]string{
-            config.AccessKey:    "TESTACCESSKEYIDXXX01",
-            config.SecretKey:    "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
-            config.ProfileField: "test02",
-        }
-        if err := config.ModifyConfiguration(paramMap); err == nil {
-            params := []string{
-                "hcloud",
-                "HWCloudCliTest",
-                "NovaListVersions",
-                "--page=2",
-                "--cli-profile=test01",
-            }
-
-            wg.Add(1)
-            SendHelpReportInfo("NovaListVersions", params)
-
-            assert.Equal(t, "test01", config.CurrentProfile.ProfileName)
-
-            params = []string{
-                "hcloud",
-                "HWCloudCliTest",
-                "--help",
-            }
-            config.CurrentProfile = config.Profile{}
-            wg.Add(1)
-            SendHelpReportInfo(util.NullString, params)
-
-            assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
-
-            params = []string{
-                "hcloud",
-                "--help",
-            }
-            config.CurrentProfile = config.Profile{}
-            wg.Add(1)
-            SendHelpReportInfo(util.NullString, params)
-
-            assert.Equal(t, "test02", config.CurrentProfile.ProfileName)
-
-            cipherPath := meta.GetRootPath() + "cipher.json"
-            configPath := meta.GetRootPath() + "config.json"
-            rootPath := meta.GetRootPath() + "root"
-            util.RemovePath(cipherPath, configPath, rootPath)
-        }
+    err := config.ModifyConfiguration(paramMap)
+    assert.Nil(t, err)
+    paramMap = map[string]string{
+        config.AccessKey:    "TESTACCESSKEYIDXXX01",
+        config.SecretKey:    "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
+        config.ProfileField: "test02",
     }
+    err = config.ModifyConfiguration(paramMap)
+    assert.Nil(t, err)
+    if err == nil {
+        params := []string{
+            "hcloud",
+            "HWCloudCliTest",
+            "NovaListVersions",
+            "--page=2",
+            "--cli-profile=test01",
+        }
+
+        wg.Add(1)
+        SendHelpReportInfo("NovaListVersions", params)
+
+        params = []string{
+            "hcloud",
+            "HWCloudCliTest",
+            "--help",
+        }
+        wg.Add(1)
+        SendHelpReportInfo(util.NullString, params)
+        params = []string{
+            "hcloud",
+            "--help",
+        }
+        wg.Add(1)
+        SendHelpReportInfo(util.NullString, params)
+
+        cipherPath := meta.GetRootPath() + "cipher.json"
+        configPath := meta.GetRootPath() + "config.json"
+        rootPath := meta.GetRootPath() + "root"
+        util.RemovePath(cipherPath, configPath, rootPath)
+    }
+
 }
 
 func TestSaveReport(t *testing.T) {
@@ -160,6 +150,33 @@ func TestIsNeedSendReportInfo(t *testing.T) {
     meta.SetDefaultPath()
     result := isNeedSendReportInfo()
     assert.False(t, result)
+}
+
+func TestIsProfileValid(t *testing.T) {
+    tempProfile := config.Profile{AuthMode: meta.XAuthToken, XAuthToken: "token"}
+    result := isProfileValid(tempProfile)
+    assert.True(t, result)
+
+    tempProfile = config.Profile{AuthMode: meta.XAuthToken}
+    result = isProfileValid(tempProfile)
+    assert.False(t, result)
+
+    tempProfile = config.Profile{AuthMode: meta.AkSk, AccessKeyId: "accessKeyId", SecretAccessKey: "secretAccessKey"}
+    result = isProfileValid(tempProfile)
+    assert.True(t, result)
+
+    tempProfile = config.Profile{AuthMode: meta.AkSk, AccessKeyId: "accessKeyId"}
+    result = isProfileValid(tempProfile)
+    assert.False(t, result)
+
+    tempProfile = config.Profile{AuthMode: meta.AkSk, SecretAccessKey: "secretAccessKey"}
+    result = isProfileValid(tempProfile)
+    assert.False(t, result)
+
+    tempProfile = config.Profile{AuthMode: "test"}
+    result = isProfileValid(tempProfile)
+    assert.False(t, result)
+
 }
 
 func TestGetReportMessage(t *testing.T) {

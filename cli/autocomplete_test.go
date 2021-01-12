@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -125,38 +125,27 @@ func TestRemoveQuote(t *testing.T) {
 func TestGetServiceParam(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    args := []string{
-        "HWCloudCliTest",
-        "AddResource",
-        "--help",
-    }
     param := []string{
         "--region=br-iaas-odin1",
     }
-    _, err := getServiceParam(args, param)
+    _, err := getServiceParam("HWCloudCliTest", "AddResource", param)
     assert.Nil(t, err)
 }
 
 func TestGetConfigureParam(t *testing.T) {
-    argSet := []string{configureOperate, config.SetOperation}
-    setResult := getConfigureParam(argSet)
+    setResult := getConfigureParam(config.SetOperation)
     assert.Equal(t, configureSetParam, setResult)
 
-    argList := []string{configureOperate, config.ListOperation}
-    listResult := getConfigureParam(argList)
+    listResult := getConfigureParam(config.ListOperation)
     assert.Equal(t, configureListParam, listResult)
 
-    argShow := []string{configureOperate, config.ShowOperation}
-    showResult := getConfigureParam(argShow)
+    showResult := getConfigureParam(config.ShowOperation)
     assert.Equal(t, configureShowParam, showResult)
 
-    argDelete := []string{configureOperate, config.DeleteOperation}
-    deleteResult := getConfigureParam(argDelete)
+    deleteResult := getConfigureParam(config.DeleteOperation)
     assert.Equal(t, configureDeleteParam, deleteResult)
 
-    argDefault := []string{configureOperate, config.DefaultProfile}
-    defaultResult := getConfigureParam(argDefault)
-
+    defaultResult := getConfigureParam(config.DefaultProfile)
     var expected []string
     assert.Equal(t, expected, defaultResult)
 }
@@ -186,39 +175,35 @@ func TestGetSystemParam(t *testing.T) {
         config.SetOperation,
         util.NullString,
     }
-    serviceName := args1[0]
     currentArgs := util.NullString
     expectResult := configureSetParam
-    param1 := getSystemParam(args1, currentArgs, serviceName)
+    param1 := getSystemParam(args1, currentArgs)
     assert.Equal(t, expectResult, param1)
 
     args2 := []string{
         configureOperate,
         config.SetOperation,
     }
-    serviceName = args2[0]
     currentArgs = util.ParamOnePrefix
-    param2 := getSystemParam(args2, currentArgs, serviceName)
+    param2 := getSystemParam(args2, currentArgs)
     assert.Equal(t, expectResult, param2)
 
     args3 := []string{
         metaOperate,
         util.NullString,
     }
-    serviceName = args3[0]
     currentArgs = util.NullString
     expectResult = meta.MetaOption
-    param3 := getSystemParam(args3, currentArgs, serviceName)
+    param3 := getSystemParam(args3, currentArgs)
     assert.Equal(t, expectResult, param3)
 
     args4 := []string{
         autoCompleteOperate,
         util.NullString,
     }
-    serviceName = args4[0]
     currentArgs = util.NullString
     expectResult = autoCompleteParam
-    param4 := getSystemParam(args4, currentArgs, serviceName)
+    param4 := getSystemParam(args4, currentArgs)
     assert.Equal(t, expectResult, param4)
 }
 

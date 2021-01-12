@@ -31,8 +31,6 @@ type Context struct {
     authParams   []string        // use Anonymous profile
     jsonInput    *JsonInputMap   // 添加json 输入
     profile      *config.Profile // 当前配置
-    region       string          // 命令当前region
-    projectId    string          // 操作的projectId
     Write        io.Writer
 }
 
@@ -47,14 +45,15 @@ type JsonInputMap struct {
 // 构建Context对象：处理参数存放位置和profile信息
 func NewCLIContext(command *Command, inputParams []string, regionValue string) (*Context, error) {
 
-    cliContext := &Context{command: command, region: regionValue}
+    cliContext := &Context{command: command}
 
     err := cliContext.transformInputParams(inputParams)
     if err != nil {
         return nil, err
     }
 
-    err = cliContext.setProfile()
+    projectId := getInputProjectId(cliContext, inputParams)
+    err = cliContext.setProfile(regionValue, projectId)
     if err != nil {
         return nil, err
     }
@@ -66,9 +65,7 @@ func NewCLIContext(command *Command, inputParams []string, regionValue string) (
         if err != nil {
             return nil, util.UseError.FomatError(err)
         }
-        currentProfile := config.GetCurrentProfile()
-        currentProfile.SetRetryCount(retryCountInt)
-        config.SetCurrentProfile(currentProfile)
+        cliContext.profile.RetryCount = retryCountInt
     }
 
     return cliContext, nil
@@ -234,14 +231,14 @@ func (ctx *Context) getAnonymousAKSK() (accessKey, secretKey, domainId string) {
 }
 
 // 设置profile信息
-func (ctx *Context) setProfile() error {
+func (ctx *Context) setProfile(regionValue, projectId string) error {
     var err error
     if ctx.useAnonymousProfile(AkSkAuthentication) {
-        err = createAndSetAnonymousProfile(ctx)
+        err = createAndSetAnonymousProfile(ctx, regionValue, projectId)
     } else if ctx.useAnonymousProfile(UserAuthentication) {
-        err = createAndSetUserProfile(ctx)
+        err = createAndSetUserProfile(ctx, regionValue, projectId)
     } else {
-        err = setProfileFromConfig(ctx)
+        err = setProfileFromConfig(ctx, regionValue, projectId)
     }
 
     return err
@@ -265,13 +262,10 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     if !strings.Contains(cliRequest.Path, "{{") {
         return nil
     }
-    var project string
     templateCtx := make(map[string]string, 10)
     if ctx.jsonInput != nil && ctx.jsonInput.Path != nil {
-        // 用jsonInput文件中的project_id或project-id处理路径中的{project_id}参数
-        project = ctx.buildJsonInputPath(templateCtx)
+        templateCtx = ctx.jsonInput.Path
     } else {
-        // 根据用户输入的project_id处理路径中的{project_id}参数
         for index := 0; index < len(ctx.pathParams); index++ {
             param := ctx.pathParams[index]
             paramKey, paramValue := getParamDetail(param)
@@ -279,42 +273,34 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
                 paramValue = filepath.Base(paramValue)
             }
             templateCtx[paramKey] = paramValue
-            if strings.EqualFold(paramKey, userProjectId) {
-                project = paramValue
-            }
         }
     }
 
-    // 用用户输入的project-id或配置文件中的project_id处理路径中的{{project_id}}参数
-    if strings.Contains(cliRequest.Path, "{{project_id}}") && (len(templateCtx[userProjectId]) == 0) {
-        project, _ = getReservedItemValueByName(ctx.authParams, config.SystemProjectId)
-        if len(project) != 0 {
-            templateCtx[userProjectId] = project
-        } else {
-            project = ctx.profile.ProjectId
-            templateCtx[userProjectId] = project
-            if len(project) == 0 {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userProjectId))
-            }
+    // 使用用户输入的project-id或配置文件中的project_id处理路径中的{{project_id}}参数
+    if strings.Contains(cliRequest.Path, "{{project_id}}") && config.IsKeyEmpty(templateCtx, userProjectId) {
+        if len(ctx.profile.ProjectId) == 0 {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userProjectId))
         }
+        templateCtx[userProjectId] = ctx.profile.ProjectId
     }
 
-    ctx.projectId = project
     cliRequest.Path = util.Render(cliRequest.Path, templateCtx)
     return nil
 }
 
-func (ctx *Context) buildJsonInputPath(templateCtx map[string]string) string {
-    tempProject := util.NullString
-    for paramKey, paramValue := range ctx.jsonInput.Path {
-        if paramKey == userProjectId || paramKey == config.SystemProjectId {
-            templateCtx[userProjectId] = paramValue
-            tempProject = paramValue
-            continue
-        }
-        templateCtx[paramKey] = paramValue
+func (ctx *Context) getJsonInputProjectId() string {
+    var projectId string
+    if ctx.jsonInput == nil || ctx.jsonInput.Path == nil {
+        return projectId
     }
-    return tempProject
+    for paramKey, paramValue := range ctx.jsonInput.Path {
+        if paramKey == userProjectId {
+            return paramValue
+        } else if paramKey == config.SystemProjectId {
+            projectId = paramValue
+        }
+    }
+    return projectId
 }
 
 // 拼接request的query参数；如果单个的key对应的是数组,遍历数组拼接query字符串

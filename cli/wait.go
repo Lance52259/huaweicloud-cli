@@ -1,9 +1,10 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
     "bytes"
     "fmt"
+    "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
@@ -15,8 +16,7 @@ import (
 
 type WaitContext struct {
     WaitRequest meta.CLIRequest
-    Region      string
-    Project     string
+    profile     *config.Profile
     JobId       string
     Response    *http.Response
     WaitOpera   *meta.WaitDefinition
@@ -25,8 +25,7 @@ type WaitContext struct {
 func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContext, error) {
 
     waitCtx := new(WaitContext)
-    waitCtx.Region = cliContext.region
-    waitCtx.Project = cliContext.projectId
+    waitCtx.profile = cliContext.profile
 
     bodyBytes, err := ioutil.ReadAll(response.Body)
     if err != nil {
@@ -46,10 +45,9 @@ func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContex
 }
 
 func (wCtx *WaitContext) setWaitRequest() {
-
     waitMap := make(map[string]string)
-    waitMap["region"] = wCtx.Region
-    waitMap["project_id"] = wCtx.Project
+    waitMap["region"] = wCtx.profile.Region
+    waitMap["project_id"] = wCtx.profile.Region
     waitMap["job_id"] = wCtx.JobId
     wCtx.WaitRequest.Path = util.Render(wCtx.WaitOpera.Path, waitMap)
     wCtx.WaitRequest.Scheme = wCtx.WaitOpera.Scheme
@@ -65,7 +63,7 @@ func (wCtx *WaitContext) doWait(write io.Writer) {
         // wait 5s
         time.Sleep(5 * time.Second)
 
-        response, err := restInvoke(&wCtx.WaitRequest, write)
+        response, err := restInvoke(&wCtx.WaitRequest, *wCtx.profile, write)
         if err != nil {
             util.Errorln(err)
             break

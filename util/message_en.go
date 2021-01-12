@@ -51,7 +51,6 @@ func paramInitEN() {
     dictEN[MSG_PARAMETER_CONVERSION_ERROR] = "Failed to convert the type of the %s parameter."
     dictEN[MSG_USERNAME_REQUIRED_MISSING_ERROR] = "The mandatory parameter %s is missing when the username and password are used for access."
     dictEN[MSG_AKSK_REQUIRED_MISSING_ERROR] = "The mandatory parameter %s is missing when the AKSK mode is used for access."
-    dictEN[MSG_DOMAINID_REQUIRED_MISSING_ERROR] = "The mandatory parameter domain-id is missing when the AKSK mode is used to access the global service."
     dictEN[MSG_OPERATION_INVALID_ERROR] = "The operation %s is not supported. The available operations are listed in the 'Available Operations' column."
     dictEN[MSG_OPERATION_INVALID_NOTIP_ERROR] = "The operation %s is not supported."
 }
@@ -119,7 +118,7 @@ func configInitEN() {
     dictEN[MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR] = "No configuration file. Run `hcloud configure init` to make configurations first."
     dictEN[MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR] = "Failed to read the configuration file. The file content cannot be parsed. Run `hcloud configure init` to reconfigure the file first."
     dictEN[MSG_CONFIG_AKSK_MUST_ERROR] = "Both access-key<cli-access-key> and secret-key<cli-secret-key> parameters must be specified."
-    dictEN[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR] = "To access the global service in AKSK mode, the domain-id parameter must be specified. Add the domain-id parameter, or run `hcloud configure set` to configure the domain-id parameter."
+    dictEN[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR] = "The mandatory parameter domain-id is missing when the AKSK mode is used to access the global service. Add the parameter, or run `hcloud configure set` to configure the domain-id parameter."
     dictEN[MSG_CONFIG_INIT_SUCCESS] = "*****   Initializing the configuration succeeded   *****"
     dictEN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "You must enter AK/SK or X-Auth-Token when adding a configuration."
     dictEN[MSG_CONFIG_ENUM_UNSUPPORT_ERROR] = "%s does not support the value %s. The value can be %s."

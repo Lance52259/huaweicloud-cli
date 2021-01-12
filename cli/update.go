@@ -175,7 +175,7 @@ func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte,
     request.URL.Scheme = tagHttps
     request.Header.Add(contentTypeKey, contentType)
 
-    response, err := sendRequest(request, false)
+    response, err := sendRequest(request, -1)
     if err != nil {
         if err.Error() == fmt.Sprint(util.UseError, util.GetMessage(util.MSG_READ_TIMEOUT_TIP)) {
             return nil, util.CliError.FomatError(util.GetMessageWithOneParam(messageStr, "read timeout."))

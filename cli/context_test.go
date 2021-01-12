@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -99,19 +99,6 @@ func TestAddDomainIdHeader(t *testing.T) {
     err = ctx.addDomainIdHeader(&cliRequest, meta.AkSk, true)
     assert.Equal(t, 1, len(cliRequest.Headers))
     assert.Nil(t, err)
-}
-
-func TestBuildJsonInputPath(t *testing.T) {
-    ctx := &Context{jsonInput: &JsonInputMap{Path: map[string]string{userProjectId: "test123"}}}
-    templateCtx := make(map[string]string, 10)
-    path := ctx.buildJsonInputPath(templateCtx)
-    assert.Equal(t, "test123", path)
-    assert.Equal(t, "test123", templateCtx[userProjectId])
-    ctx.jsonInput = &JsonInputMap{Path: map[string]string{config.SystemProjectId: "test123"}}
-    templateCtx = make(map[string]string, 10)
-    path = ctx.buildJsonInputPath(templateCtx)
-    assert.Equal(t, "test123", path)
-    assert.Equal(t, "test123", templateCtx[userProjectId])
 }
 
 func TestUseAnonymousProfile(t *testing.T) {
