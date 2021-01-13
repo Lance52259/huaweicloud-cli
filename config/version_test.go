@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package config
 
 import (
@@ -27,8 +27,8 @@ func TestShowVersion(t *testing.T) {
     expect := "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\nOperation:\n\nDescription:\n  打印CLI版本\n"
     result := "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\nOperation:\n  version\n\nDescription:\n  打印CLI版本\n"
     params := map[string][]string{
-        "help": []string{"hcloud", "version", "--help"},
-        "xxx":  []string{"hcloud", "version", "--XXX"},
+        "help": {"hcloud", "version", "--help"},
+        "xxx":  {"hcloud", "version", "--XXX"},
     }
     for _, value := range params {
         write.Reset()

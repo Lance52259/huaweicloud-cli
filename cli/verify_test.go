@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -224,12 +224,36 @@ func TestGetRequiredParams(t *testing.T) {
 }
 
 func TestIsInParamWhitelist(t *testing.T) {
-    InnerRequestFlag = true
-    meta.SetDefaultPath()
-    config.SetLanguage()
-    whitelist := isInParamWhitelist("x-auth-token")
+    innerParam := meta.InnerParam{ParamName: "x-auth-token", Position: "header"}
+    whitelist := isInParamWhitelist(innerParam)
     assert.True(t, whitelist)
-    whitelist = isInParamWhitelist("value")
+
+    innerParam = meta.InnerParam{ParamName: "authorization", Position: "header"}
+    whitelist = isInParamWhitelist(innerParam)
+    assert.True(t, whitelist)
+
+    innerParam = meta.InnerParam{ParamName: "date", Position: "header"}
+    whitelist = isInParamWhitelist(innerParam)
+    assert.True(t, whitelist)
+
+    innerParam = meta.InnerParam{ParamName: "content-type", Position: "header"}
+    whitelist = isInParamWhitelist(innerParam)
+    assert.True(t, whitelist)
+
+    innerParam = meta.InnerParam{ParamName: "x-auth-token", Position: "path"}
+    whitelist = isInParamWhitelist(innerParam)
+    assert.False(t, whitelist)
+
+    innerParam = meta.InnerParam{ParamName: "project_id", Position: "path"}
+    whitelist = isInParamWhitelist(innerParam)
+    assert.True(t, whitelist)
+
+    innerParam = meta.InnerParam{ParamName: "project_id", Position: "header"}
+    whitelist = isInParamWhitelist(innerParam)
+    assert.False(t, whitelist)
+
+    innerParam = meta.InnerParam{ParamName: "project-id", Position: "path"}
+    whitelist = isInParamWhitelist(innerParam)
     assert.False(t, whitelist)
 }
 
@@ -568,6 +592,10 @@ func TestCheckTimeoutParams(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, 7*time.Second, TimeoutMap[config.ReadTimeout])
     assert.Equal(t, 8*time.Second, TimeoutMap[config.ConnectTimeout])
+    cmd = []string{"hcloud", "configure", "delete", "--cli-profile=testTime01"}
+    doConfigureCmd(cmd, write)
+    cmd = []string{"hcloud", "configure", "delete", "--cli-profile=testTime02"}
+    doConfigureCmd(cmd, write)
 }
 
 func TestSetTimeoutByCondition(t *testing.T) {

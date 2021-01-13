@@ -76,15 +76,16 @@ func TestUseAnonymousParamCheck(t *testing.T) {
     meta.SetDefaultPath()
     command, region, _, err := constructCommand(commonServiceCmd, false)
     assert.Nil(t, err)
-    if err == nil {
-        ctx, err := NewCLIContext(&command, commonServiceCmd, region)
-        assert.Nil(t, err)
-        if err != nil {
-            return
-        }
-        checked := ctx.useAnonymousParamCheck()
-        assert.Equal(t, 3, len(checked))
+    if err != nil {
+        return
     }
+    ctx, err := NewCLIContext(&command, commonServiceCmd, region)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    checked := ctx.useAnonymousParamCheck()
+    assert.Equal(t, 3, len(checked))
 }
 
 func TestAddDomainIdHeader(t *testing.T) {
@@ -361,4 +362,16 @@ func TestGetInputJsonFile(t *testing.T) {
     ctx.options = append(ctx.options, "--cli-jsonInput=aa.bb")
     err = ctx.getInputJsonFile()
     assert.NotNil(t, err)
+}
+
+func TestGetJsonInputProjectId(t *testing.T) {
+    pathJsonInput := map[string]string{"project-id": "test01"}
+    ctx := &Context{jsonInput: &JsonInputMap{Path: pathJsonInput}}
+    value := ctx.getJsonInputProjectId()
+    assert.Equal(t, "test01", value)
+
+    pathJsonInput["project_id"] = "test02"
+    ctx.jsonInput.Path = pathJsonInput
+    value = ctx.getJsonInputProjectId()
+    assert.Equal(t, "test02", value)
 }

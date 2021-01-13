@@ -468,7 +468,7 @@ func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
 func (ctx *Context) getAuthMode() meta.AuthMode {
     // obs服务只支持特定aksk模式
     if strings.EqualFold(obsServer, ctx.command.service) {
-        return meta.ObAkSk
+        return meta.ObsAkSk
     }
 
     // 默认以用户输入的mode为准

@@ -37,7 +37,7 @@ func CreateReportInfo() ReportInfo {
 }
 
 // 上报用户使用信息
-func SendReportInfoRequest(reportInfo ReportInfo, url string, tempProfile config.Profile) {
+func SendReportInfoRequest(reportInfo ReportInfo, url string, profile config.Profile) {
     if !isNeedSendReportInfo() {
         return
     }
@@ -54,7 +54,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string, tempProfile config
 
     request.Header.Add(contentTypeKey, tagApplicationJson)
 
-    err = getCredential(request, tempProfile, tempProfile.AuthMode)
+    err = getCredential(request, profile, profile.AuthMode)
     if err != nil {
         return
     }
@@ -62,7 +62,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string, tempProfile config
     response, err := sendReportRequest(request)
     if err != nil || !isSuccess(response.StatusCode) {
         if url == config.ReportInfoUrl {
-            SendReportInfoRequest(reportInfo, config.ReportInfoUrlBackup, tempProfile)
+            SendReportInfoRequest(reportInfo, config.ReportInfoUrlBackup, profile)
         }
     } else if err := saveReport(); err != nil {
         return
@@ -134,22 +134,12 @@ func SendHelpReportInfo(operation string, commandStr []string) {
     }
 
     profile, err := config.GetProfile(profileName, paramKey)
-    if err != nil || !isProfileValid(profile) {
+    if err != nil || profile.IsValid() != nil {
         return
     }
 
     reportInfo := ConstructReportInfo(operation, util.NullString, commandStr)
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl, profile)
-}
-
-func isProfileValid(profile config.Profile) bool {
-    if profile.AuthMode == meta.AkSk && profile.AccessKeyId != util.NullString && profile.SecretAccessKey != util.NullString {
-        return true
-    }
-    if profile.AuthMode == meta.XAuthToken && profile.XAuthToken != util.NullString {
-        return true
-    }
-    return false
 }
 
 func isNeedSendReportInfo() bool {

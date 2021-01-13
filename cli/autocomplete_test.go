@@ -36,6 +36,7 @@ func TestParseCompletion(t *testing.T) {
 func TestAutoCompletion(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
+    SetCliLogger()
     complete := ParseCompletion("hcloud --help ", "14")
     AutoCompletion(complete)
     complete = ParseCompletion("hcloud -- ", "10")
@@ -298,7 +299,7 @@ func TestGetCompleteBash(t *testing.T) {
             path = checkFilePath(".bashrc")
             assert.Equal(t, filepath.Join(homePath, ".bashrc"), path)
             inFile := lineInFile(path, "test")
-            assert.Equal(t, true, inFile)
+            assert.True(t, inFile)
             bashShells = getCompleteBash()
             assert.Len(t, bashShells, 1)
             err = os.Remove(path)

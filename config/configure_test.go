@@ -220,7 +220,7 @@ func TestDelete(t *testing.T) {
     assert.False(t, isSetErr)
     Delete(deleteMap)
     config, err = GetConfiguration()
-    assert.Equal(t, err, nil)
+    assert.Nil(t, err)
     configuration := Configuration{
         CurrentProfile: "test",
         Language:       util.LangCn,

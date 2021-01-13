@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -202,7 +202,7 @@ func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte,
 }
 
 func getShaValue(url, contentType string) (string, error) {
-    util.CLIDebug("Verifying the CLI Tool of the New Version")
+    util.CLIDebug("Verifying the CLI Tool of the New Version.")
     body, err := sendUpdateRequest(url, contentType, checkSha)
     if err != nil {
         return util.NullString, err

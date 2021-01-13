@@ -152,33 +152,6 @@ func TestIsNeedSendReportInfo(t *testing.T) {
     assert.False(t, result)
 }
 
-func TestIsProfileValid(t *testing.T) {
-    tempProfile := config.Profile{AuthMode: meta.XAuthToken, XAuthToken: "token"}
-    result := isProfileValid(tempProfile)
-    assert.True(t, result)
-
-    tempProfile = config.Profile{AuthMode: meta.XAuthToken}
-    result = isProfileValid(tempProfile)
-    assert.False(t, result)
-
-    tempProfile = config.Profile{AuthMode: meta.AkSk, AccessKeyId: "accessKeyId", SecretAccessKey: "secretAccessKey"}
-    result = isProfileValid(tempProfile)
-    assert.True(t, result)
-
-    tempProfile = config.Profile{AuthMode: meta.AkSk, AccessKeyId: "accessKeyId"}
-    result = isProfileValid(tempProfile)
-    assert.False(t, result)
-
-    tempProfile = config.Profile{AuthMode: meta.AkSk, SecretAccessKey: "secretAccessKey"}
-    result = isProfileValid(tempProfile)
-    assert.False(t, result)
-
-    tempProfile = config.Profile{AuthMode: "test"}
-    result = isProfileValid(tempProfile)
-    assert.False(t, result)
-
-}
-
 func TestGetReportMessage(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()

@@ -251,16 +251,16 @@ func ParseCompletion(line, point string) *Complete {
     }
 
     args := parseLineForAutoCompletion(line, p)
-    if len(args) == 0 {
+    allArgsLen := len(args)
+    if allArgsLen == 0 {
         return nil
     }
-    allArgsLen := len(args)
-    current := args[len(args)-1]
+    current := args[allArgsLen-1]
 
     // 将args中以"-"为前缀的参数放至参数列表
     var paramArgs []string
 
-    for i := len(args) - 1; i >= 0; i-- {
+    for i := allArgsLen - 1; i >= 0; i-- {
         if strings.HasPrefix(args[i], util.ParamOnePrefix) {
             paramArgs = append(paramArgs, args[i])
             args = append(args[:i], args[i+1:]...)

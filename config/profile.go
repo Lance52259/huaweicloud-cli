@@ -263,7 +263,6 @@ func (p Profile) IsValid() error {
     if len(p.AuthMode) == 0 {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, p.ProfileName, p.ProfileName))
     }
-
     switch p.AuthMode {
     case meta.AkSk:
         if !p.IsAKSKValid() {
@@ -272,14 +271,6 @@ func (p Profile) IsValid() error {
     case meta.XAuthToken:
         if len(p.XAuthToken) == 0 {
             return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthToken))
-        }
-    case meta.SecurityToken:
-        if !p.IsAKSKValid() {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.SecurityToken), AccessKey+util.Comma+SecretKey))
-        }
-
-        if len(p.SecurityToken) == 0 {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.SecurityToken), SecurityToken))
         }
     default:
         return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, string(p.AuthMode), modeOptions))

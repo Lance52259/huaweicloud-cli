@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package config
 
 import (
@@ -10,70 +10,29 @@ import (
 )
 
 func TestProfile_IsValid(t *testing.T) {
-
-    p := &Profile{
-        ProfileName:     "test",
-        AuthMode:        meta.AkSk,
-        AccessKeyId:     "AccessKeyId",
-        SecretAccessKey: "SecretAccessKey",
-        Region:          "cn-north-1",
-    }
-
+    p := &Profile{AuthMode: meta.AkSk, AccessKeyId: "AccessKeyId", SecretAccessKey: "SecretAccessKey"}
     err := p.IsValid()
-    assert.Equal(t, err, nil)
+    assert.Nil(t, err)
 
-    p = &Profile{
-        ProfileName: "test",
-        AuthMode:    meta.XAuthToken,
-        XAuthToken:  "XAuthToken",
-        Region:      "cn-north-1",
-    }
-
+    p = &Profile{AuthMode: meta.AkSk, AccessKeyId: "AccessKeyId"}
     err = p.IsValid()
-    assert.Equal(t, err, nil)
+    assert.NotNil(t, err)
 
-    p = &Profile{
-        ProfileName: "test",
-        AuthMode:    meta.XAuthToken,
-        XAuthToken:  "",
-        Region:      "cn-north-1",
-    }
-
+    p = &Profile{AuthMode: meta.AkSk, SecretAccessKey: "SecretAccessKey"}
     err = p.IsValid()
-    assert.NotNilf(t, err, "error message %s", err)
+    assert.NotNil(t, err)
 
-    p = &Profile{
-        ProfileName:     "test",
-        AuthMode:        meta.AkSk,
-        AccessKeyId:     "",
-        SecretAccessKey: "SecretAccessKey",
-        Region:          "cn-north-1",
-    }
-
-    err = p.IsValid()
-    assert.NotNilf(t, err, "error message %s", err)
-
-    p = &Profile{
-        ProfileName:     "test",
-        AuthMode:        meta.AkSk,
-        AccessKeyId:     "AccessKeyId",
-        SecretAccessKey: "",
-        Region:          "cn-north-1",
-    }
-
-    err = p.IsValid()
-    assert.NotNilf(t, err, "error message %s", err)
-
-    p = &Profile{
-        ProfileName:     "test",
-        AuthMode:        meta.AkSk,
-        AccessKeyId:     "AccessKeyId",
-        SecretAccessKey: "SecretAccessKey",
-        Region:          "",
-    }
-
+    p = &Profile{AuthMode: meta.XAuthToken, XAuthToken: "XAuthToken"}
     err = p.IsValid()
     assert.Nil(t, err)
+
+    p = &Profile{AuthMode: meta.XAuthToken}
+    err = p.IsValid()
+    assert.NotNil(t, err)
+
+    p = &Profile{AuthMode: meta.ObsAkSk}
+    err = p.IsValid()
+    assert.NotNil(t, err)
 }
 
 func TestProfile_GetEncryptToken(t *testing.T) {
@@ -131,7 +90,7 @@ func TestProfile_IsAKSKValid(t *testing.T) {
         SecretAccessKey: "SecretAccessKey",
         Region:          "cn-north-1",
     }
-    assert.Equal(t, true, p.IsAKSKValid())
+    assert.True(t, p.IsAKSKValid())
 }
 func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
     meta.SetDefaultPath()
@@ -259,7 +218,7 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
     securityToken, err := p.GetEncryptSecurityToken()
     assert.Nil(t, err)
     assert.Equal(t, "securityToken", securityToken)
-    p.setEncryptSecurityToken("securityTokenNew")
+    _ = p.setEncryptSecurityToken("securityTokenNew")
     securityToken, err = p.GetEncryptSecurityToken()
     assert.Nil(t, err)
     assert.Equal(t, "securityTokenNew", securityToken)
@@ -280,7 +239,7 @@ func TestProfile_SetEncryptToken(t *testing.T) {
     p, err := GetProfile(paramMap[ProfileField], ProfileField)
     assert.Nil(t, err)
 
-    p.SetEncryptToken("tokenNew")
+    _ = p.SetEncryptToken("tokenNew")
     token, err := p.GetEncryptToken()
     assert.Nil(t, err)
     assert.Equal(t, "tokenNew", token)
@@ -298,7 +257,7 @@ func TestSetExpiredTime(t *testing.T) {
     profile := CreateProfile("default")
     profile.setExpiredTime(time.Now().Format(time.RFC3339Nano))
     time.Sleep(time.Nanosecond)
-    assert.Equal(t, true, time.Now().Format(time.RFC3339Nano) > profile.ExpiresAt)
+    assert.True(t, time.Now().Format(time.RFC3339Nano) > profile.ExpiresAt)
 }
 
 func TestSetDomainId(t *testing.T) {

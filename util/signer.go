@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package util
 
 import (
@@ -151,7 +151,7 @@ func doSignature(secretKey, method, canonicalizeHeader, canonicalizeUrl string) 
 }
 
 // 生成OBS_AKSK模式下凭证
-func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, stsTToken string) error {
+func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, securityToken string) error {
     if len(accessKey) == 0 || len(secretKey) == 0 {
         return UseError.FomatError(GetMessage(MSG_OBS_SERVICE_CREDENTIAL_ERROR))
     }
@@ -159,9 +159,9 @@ func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, stsTToken
     request.Header.Add(headerDate, Date)
     // 如果之前之前buildHeader()中根据入参的Host值添加了Host的header,则在此处重新根据request.Host添加
     request.Header.Set(HeaderHost, request.Host)
-    if len(stsTToken) > 0 {
+    if len(securityToken) > 0 {
         // 添加临时token：临时token必须和临时AKSK同时使用
-        request.Header.Add(HeaderStsTokenObs, stsTToken)
+        request.Header.Add(HeaderStsTokenObs, securityToken)
     }
     canonicalizeHeader := getCanonicalizeHeader(request.Header)
     CanonicalizeResource := getCanonicalizeResource(request.URL)

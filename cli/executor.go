@@ -777,7 +777,7 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int) 
             itemMap[keys[idx-1]] = itemSlice
             *item = itemSlice[arrayIdx-1]
         } else {
-            util.CLIDebug("set request body err: upItem is not map.")
+            util.CLIDebug("Set request body err: upItem is not a map.")
             return 0, util.CliError.FomatError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
         }
     }
@@ -792,7 +792,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
     paramKey, paramValue := getParamDetail(param)
     keys := strings.Split(paramKey, util.Separator)
     if bodyMap == nil {
-        util.CLIDebug("bodyMap is nil.")
+        util.CLIDebug("BodyMap is nil.")
         return util.CliError.FomatError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
     }
     item = bodyMap
@@ -899,7 +899,7 @@ func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[st
     if bodyMap, ok := targetBody.(map[string]interface{}); ok {
         return bodyMap, nil
     }
-    util.CLIDebug("target request body is not a map.")
+    util.CLIDebug("Target request body is not a map.")
     return nil, util.CliError.FomatError(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR))
 }
 
@@ -1163,7 +1163,7 @@ func processResponse(response *http.Response, cliContext *Context) {
     bodyStr := string(bodyByte)
 
     contentType := getContentType(response)
-    util.CLIDebug(fmt.Sprintf("Api response status code:%v", response.StatusCode))
+    util.CLIDebug(fmt.Sprintf("Api response status code: %v", response.StatusCode))
     if strings.Contains(contentType, xmlContentType) {
         bodyStr, err = util.ConvertXMLtoJson(bodyStr)
         if err != nil {
@@ -1216,8 +1216,8 @@ func setProfileFromConfig(cliContext *Context, regionValue, projectId string) er
     }
     err = exchangeCurrentToken(cliContext.command.hasProjectIdParam, &profile)
     if err != nil {
-        util.CliLogWarning(fmt.Sprintf("cli.Exchange Current Token failed:%v", err))
-        util.CLIDebug(fmt.Sprintf("cli.Exchange Current Token failed:%v", err))
+        util.CliLogWarning(fmt.Sprintf("exchange current Token failed: %v", err))
+        util.CLIDebug(fmt.Sprintf("exchange current Token failed: %v", err))
     }
 
     err = profile.IsValid()

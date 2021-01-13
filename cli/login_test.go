@@ -45,18 +45,6 @@ func TestGetInputProjectId(t *testing.T) {
     assert.Equal(t, "test05", value)
 }
 
-func TestGetJsonInputProjectId(t *testing.T) {
-    pathJsonInput := map[string]string{"project-id": "test01"}
-    ctx := &Context{jsonInput: &JsonInputMap{Path: pathJsonInput}}
-    value := ctx.getJsonInputProjectId()
-    assert.Equal(t, "test01", value)
-
-    pathJsonInput["project_id"] = "test02"
-    ctx.jsonInput.Path = pathJsonInput
-    value = ctx.getJsonInputProjectId()
-    assert.Equal(t, "test02", value)
-}
-
 func TestGetParamByFormat(t *testing.T) {
     result := getParamByFormat("cli-region", "xxx")
     assert.Equal(t, "--cli-region=xxx", result)
@@ -255,4 +243,30 @@ func TestCreateAndSetAnonymousProfile(t *testing.T) {
     err = createAndSetAnonymousProfile(cliContext, "", "")
     assert.Nil(t, err)
     assert.Equal(t, expectProfile.AuthMode, cliContext.profile.AuthMode)
+}
+
+func TestGetProjectIdFromRemote(t *testing.T) {
+    SetInnerRequestFlag()
+    meta.SetDefaultPath()
+    profile := config.Profile{
+        AuthMode:        meta.AkSk,
+        AccessKeyId:     "x",
+        SecretAccessKey: "xxx",
+        Region:          "xxx",
+    }
+    projectId := getProjectIdFromRemote(profile)
+    assert.Equal(t, util.NullString, projectId)
+}
+
+func TestGetDomainIdFromRemote(t *testing.T) {
+    SetInnerRequestFlag()
+    meta.SetDefaultPath()
+    profile := config.Profile{
+        AuthMode:        meta.AkSk,
+        AccessKeyId:     "x",
+        SecretAccessKey: "xxx",
+        Region:          "xxx",
+    }
+    domainId := getDomainIdFromRemote(profile)
+    assert.Equal(t, util.NullString, domainId)
 }

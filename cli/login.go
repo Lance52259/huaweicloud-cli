@@ -86,7 +86,7 @@ func replaceExchangeTokenParam(globalService, hasProjectParam bool, profile conf
             paramSlice = append(paramSlice, getParamByFormat(paramMap[config.SystemProjectId], profile.ProjectId))
             return paramSlice, nil
         } else {
-            return paramSlice, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.SystemProjectId))
+            return paramSlice, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userProjectId))
         }
     }
     if len(profile.Region) > 0 {
@@ -108,10 +108,10 @@ func getUserAuthParam(input []string, hasProjectIdParam bool, ctx *Context) erro
 
 func buildExchangeTokenCtx(hasProjectIdParam bool, changeTokenCtx *Context) error {
     bodyParam, err := replaceExchangeTokenParam(config.IsGlobalService, hasProjectIdParam, *changeTokenCtx.profile)
-    changeTokenCtx.bodyParams = bodyParam
     if err != nil {
         return util.UseError.FomatError(err)
     }
+    changeTokenCtx.bodyParams = bodyParam
 
     region := changeTokenCtx.profile.Region
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
@@ -216,14 +216,14 @@ func processUserAuth(ctx *Context) (string, error) {
 
 func parseProjectOrDomainId(response *http.Response, key string) (string, error) {
     if !isSuccess(response.StatusCode) {
-        return util.NullString, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, strconv.Itoa(response.StatusCode)))
+        return util.NullString, fmt.Errorf("api response status code: %v", response.StatusCode)
     }
     if response.Body == nil {
-        return util.NullString, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, strconv.Itoa(response.StatusCode)))
+        return util.NullString, fmt.Errorf("response body is empty")
     }
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        return util.NullString, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+        return util.NullString, err
     }
 
     defer func() {
@@ -233,18 +233,24 @@ func parseProjectOrDomainId(response *http.Response, key string) (string, error)
     }()
     var dataMap map[string]interface{}
     if err = util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
-        return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
+        return util.NullString, err
     }
-    if idInterface, ok := dataMap[key]; ok {
-        if idList, ok := idInterface.([]interface{}); ok {
-            if len(idList) > 0 {
-                if idMap, ok := idList[0].(map[string]interface{}); ok {
-                    return idMap["id"].(string), nil
-                }
-            }
-        }
+    idInterface, ok := dataMap[key]
+    if !ok {
+        return util.NullString, fmt.Errorf("response body is incorrect")
     }
-    return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
+    idList, ok := idInterface.([]interface{})
+    if !ok || len(idList) == 0 {
+        return util.NullString, fmt.Errorf("response body not have project id")
+    }
+    idMap, ok := idList[0].(map[string]interface{})
+    if !ok {
+        return util.NullString, fmt.Errorf("response body not have project id")
+    }
+    if idStr, ok := idMap["id"].(string); ok {
+        return idStr, nil
+    }
+    return util.NullString, fmt.Errorf("response body not have project id")
 }
 
 func getBodyMap(strArr []string, value string, outParamMap map[string]interface{}) {
@@ -356,7 +362,7 @@ func getCredential(request *http.Request, currentProfile config.Profile, authMod
             return util.UseError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthToken))
         }
         request.Header.Add(config.XAuthToken, token)
-    case meta.ObAkSk:
+    case meta.ObsAkSk:
         accessKeyId, secretAccessKey, securityToken, obsAkSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
         if obsAkSkErr != nil {
             return obsAkSkErr
@@ -494,15 +500,15 @@ func getProjectIdFromRemote(profile config.Profile) string {
         region = defaultRegionValue
     }
     if err := checkAndGetAuthYaml(getProjectId, region, getProjectIdCtx); err != nil {
-        util.CLIDebug("get project id failed:" + err.Error())
+        util.CLIDebug("Get project id failed: " + err.Error())
         return util.NullString
     }
     projectId, err := processUserAuth(getProjectIdCtx)
     if err != nil {
-        util.CLIDebug("get project id failed:" + err.Error())
+        util.CLIDebug("Get project id failed: " + err.Error())
         return util.NullString
     }
-    util.CLIDebug("get project id succeeded")
+    util.CLIDebug("Get project id succeeded.")
     return projectId
 }
 
@@ -513,14 +519,14 @@ func getDomainIdFromRemote(profile config.Profile) string {
         region = defaultRegionValue
     }
     if err := checkAndGetAuthYaml(getDomainId, region, getDomainIdCtx); err != nil {
-        util.CLIDebug("get domain id failed:" + err.Error())
+        util.CLIDebug("Get domain id failed: " + err.Error())
         return util.NullString
     }
     domainId, err := processUserAuth(getDomainIdCtx)
     if err != nil {
-        util.CLIDebug("get domain id failed:" + err.Error())
+        util.CLIDebug("Get domain id failed: " + err.Error())
         return util.NullString
     }
-    util.CLIDebug("get domain id succeeded")
+    util.CLIDebug("Get domain id succeeded.")
     return domainId
 }

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package meta
 
 import (
@@ -23,15 +23,20 @@ func TestClearMeta(t *testing.T) {
 }
 
 func TestSetMetaExpireTime(t *testing.T) {
+    EnvType = "prod"
     SetMetaExpireTime()
     for key := range cliDataExpireTime {
-        if EnvType == BetaEnvironment {
-            assert.Equal(t, int64(60), cliDataExpireTime[key])
+        if key == ParamCacheType {
+            assert.Equal(t, int64(math.MaxInt64), cliDataExpireTime[key])
         } else {
-            assert.Equal(t, math.MaxInt64, cliDataExpireTime[key])
+            assert.Equal(t, int64(60*60*24), cliDataExpireTime[key])
         }
     }
 
+    EnvType = BetaEnvironment
+    for key := range cliDataExpireTime {
+        cliDataExpireTime[key] = 60
+    }
 }
 
 func TestRemoveTemplate(t *testing.T) {

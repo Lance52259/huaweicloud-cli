@@ -381,8 +381,8 @@ func TestParseCliInputParam(t *testing.T) {
 
 func TestCreateUserProfile(t *testing.T) {
     cliContext := &Context{}
-    intPutParam := []string{"hcloud", "HWCloudCliTest", "--offset=1", "--cli-domain=xxx", "--cli-username=x", "--cli-password=xx", "--cli-region=x", "--project_id=xxx"}
-    cliContext.inputParams = intPutParam
+    inputParam := []string{"hcloud", "HWCloudCliTest", "--offset=1", "--cli-domain=xxx", "--cli-username=x", "--cli-password=xx", "--cli-region=x", "--project_id=xxx"}
+    cliContext.inputParams = inputParam
 
     err := createAndSetUserProfile(cliContext, "x", "xxx")
     assert.NotNil(t, err)

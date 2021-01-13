@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package meta
 
 import (
@@ -50,13 +50,13 @@ func (fc *FileCache) Load() error {
 // 写本地缓存数据
 func (fc *FileCache) Write() {
     if !fc.LoadFlag || fc.Data == nil {
-        util.CLIDebug("The cache is not loaded:" + fc.filename)
+        util.CLIDebug("The cache is not loaded: " + fc.filename)
         return
     }
 
     dataByte, err := fc.Data.GetBytes()
     if err != nil {
-        util.CLIDebug("Failed to update the cache:" + err.Error())
+        util.CLIDebug("Failed to update the cache: " + err.Error())
         return
     }
 
