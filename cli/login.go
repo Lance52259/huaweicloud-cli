@@ -41,16 +41,13 @@ func isDomainToken(key string) bool {
 }
 
 func buildAuthScopeParam(hasProjectIdParam bool, paramMap map[string]string, profile *config.Profile) (string, error) {
-    if hasProjectIdParam {
-        if len(profile.ProjectId) > 0 {
-            return getParamByFormat(paramMap[config.SystemProjectId], profile.ProjectId), nil
-        }
+    if hasProjectIdParam && profile.ProjectId != util.NullString {
+        return getParamByFormat(paramMap[config.SystemProjectId], profile.ProjectId), nil
     }
-    if len(profile.Region) > 0 {
+    if profile.Region != util.NullString {
         return getParamByFormat(paramMap[config.Region], profile.Region), nil
-    } else {
-        return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Region))
     }
+    return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Region))
 }
 
 func replaceObtainTokenParam(inputSlice []string, hasProjectIdParam bool, profile *config.Profile) ([]string, error) {
@@ -77,8 +74,7 @@ func replaceObtainTokenParam(inputSlice []string, hasProjectIdParam bool, profil
 }
 
 func replaceExchangeTokenParam(hasProjectIdParam bool, profile *config.Profile) ([]string, error) {
-    var paramSlice []string
-    paramSlice = append(paramSlice, exchangeTokenMethods)
+    paramSlice := []string{exchangeTokenMethods}
     // 添加token信息
     tempToken, err := profile.GetEncryptToken()
     if err != nil {
@@ -510,7 +506,7 @@ func getInputProjectId(cliContext *Context, command []string) string {
 func setProjectIdByRemote(profile *config.Profile) {
     region := profile.Region
     if region == util.NullString {
-        util.CLIDebug("Get project id failed.")
+        util.CLIDebug("Get project id failed: The region parameter is empty.")
         return
     }
     var getProjectIdCtx = &Context{queryParams: []string{"--name=" + region}, profile: profile}
