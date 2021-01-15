@@ -196,14 +196,13 @@ func getLogParam(apiName string) []string {
 // 获取服务参数列表
 func getServiceParam(serviceName, operation string, Parameter []string) ([]string, error) {
     var command Command
-    var err error
     var paramSlice []string
 
     region, _ := getRegionForYaml(Parameter, serviceName, operation, true)
 
-    standardOperation, operationList, opeErr := isOperationValid(serviceName, operation)
-    if opeErr != nil {
-        return nil, nil
+    standardOperation, operationList, err := isOperationValid(serviceName, operation)
+    if err != nil {
+        return nil, err
     }
 
     command.definition, err = getProductTemplate(serviceName, standardOperation, region, operationList.IsMultiple)

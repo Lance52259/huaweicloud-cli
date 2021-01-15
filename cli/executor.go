@@ -1203,17 +1203,14 @@ func setProfileFromConfig(cliContext *Context, regionValue, projectId string) er
         return err
     }
 
-    if projectId == util.NullString && profile.ProjectId == util.NullString && cliContext.command.hasProjectIdParam {
-        projectId = getProjectIdFromRemote(profile)
-    }
-
-    if projectId != util.NullString {
-        profile.ProjectId = projectId
-    }
-
     if regionValue != util.NullString {
         profile.Region = regionValue
     }
+
+    if projectId == util.NullString && profile.ProjectId == util.NullString && cliContext.command.hasProjectIdParam {
+        setProjectIdByRemote(&profile)
+    }
+
     err = exchangeCurrentToken(cliContext.command.hasProjectIdParam, &profile)
     if err != nil {
         util.CliLogWarning(fmt.Sprintf("exchange current Token failed: %v", err))

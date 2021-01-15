@@ -13,10 +13,9 @@ import (
 )
 
 const (
-    scopeDomain              = "scope_domain"
-    paramAuthIdentityMethods = "--auth.identity.methods=token"
-    paramAuthTokenEqual      = "--auth.identity.token.id="
-    xSubjectToken            = "X-Subject-Token"
+    exchangeTokenMethods = "--auth.identity.methods=token"
+    getTokenMethods      = "--auth.identity.methods=password"
+    xSubjectToken        = "X-Subject-Token"
 )
 
 func getParamByFormat(key string, value string) string {
@@ -27,13 +26,12 @@ func buildUserAuthMap(paramMap map[string]string) {
     paramMap[config.UserName] = "auth.identity.password.user.name"
     paramMap[config.Password] = "auth.identity.password.user.password"
     paramMap[config.Domain] = "auth.identity.password.user.domain.name"
-    paramMap[scopeDomain] = "auth.scope.domain.name"
     paramMap[config.SystemProjectId] = "auth.scope.project.id"
+    paramMap[config.Region] = "auth.scope.project.name"
 }
 
 func buildExchangeTokenMap(paramMap map[string]string) {
     paramMap[config.XAuthToken] = "auth.identity.token.id"
-    paramMap[config.DomainId] = "auth.scope.domain.id"
     paramMap[config.Region] = "auth.scope.project.name"
     paramMap[config.SystemProjectId] = "auth.scope.project.id"
 }
@@ -42,9 +40,22 @@ func isDomainToken(key string) bool {
     return config.IsGlobalService && key == config.Domain
 }
 
-func replaceParam(inputSlice []string, hasProjectIdParam bool, projectId string) []string {
+func buildAuthScopeParam(hasProjectIdParam bool, paramMap map[string]string, profile *config.Profile) (string, error) {
+    if hasProjectIdParam {
+        if len(profile.ProjectId) > 0 {
+            return getParamByFormat(paramMap[config.SystemProjectId], profile.ProjectId), nil
+        }
+    }
+    if len(profile.Region) > 0 {
+        return getParamByFormat(paramMap[config.Region], profile.Region), nil
+    } else {
+        return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Region))
+    }
+}
+
+func replaceObtainTokenParam(inputSlice []string, hasProjectIdParam bool, profile *config.Profile) ([]string, error) {
     paramMap := make(map[string]string)
-    paramSlice := []string{util.ParamPrefix + "auth.identity.methods" + util.EqualSign + config.Password}
+    paramSlice := []string{getTokenMethods}
 
     buildUserAuthMap(paramMap)
     for index := 0; index < len(inputSlice); index++ {
@@ -52,62 +63,61 @@ func replaceParam(inputSlice []string, hasProjectIdParam bool, projectId string)
         if standardParamKey := isContainReservedParam(key, UserAuthentication); standardParamKey != util.NullString {
             // 有cli-xx时取cli-xx的值，没有的话取xx的值
             paramSlice = append(paramSlice, getParamByFormat(paramMap[standardParamKey], value))
-            if isDomainToken(standardParamKey) {
-                paramSlice = append(paramSlice, getParamByFormat(paramMap[scopeDomain], value))
-            }
         }
     }
-    if !config.IsGlobalService && hasProjectIdParam && projectId != util.NullString {
-        paramSlice = append(paramSlice, getParamByFormat(paramMap[config.SystemProjectId], projectId))
+    if config.IsGlobalService {
+        return paramSlice, nil
     }
-    return paramSlice
+    authScopeParam, err := buildAuthScopeParam(hasProjectIdParam, paramMap, profile)
+    if err != nil {
+        return paramSlice, err
+    }
+    paramSlice = append(paramSlice, authScopeParam)
+    return paramSlice, nil
 }
 
-func replaceExchangeTokenParam(globalService, hasProjectParam bool, profile config.Profile) ([]string, error) {
+func replaceExchangeTokenParam(hasProjectIdParam bool, profile *config.Profile) ([]string, error) {
     var paramSlice []string
-    if len(profile.Region) > 0 {
-        paramSlice = append(paramSlice, paramRegion+util.EqualSign+profile.Region)
-    }
-    paramSlice = append(paramSlice, paramAuthIdentityMethods)
+    paramSlice = append(paramSlice, exchangeTokenMethods)
     // 添加token信息
     tempToken, err := profile.GetEncryptToken()
     if err != nil {
         return paramSlice, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, err.Error()))
     }
-    paramSlice = append(paramSlice, paramAuthTokenEqual+tempToken)
-    if globalService {
-        return paramSlice, nil
+
+    if tempToken == util.NullString {
+        return paramSlice, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthToken))
     }
 
     paramMap := make(map[string]string)
     buildExchangeTokenMap(paramMap)
-    if hasProjectParam {
-        if len(profile.ProjectId) > 0 {
-            paramSlice = append(paramSlice, getParamByFormat(paramMap[config.SystemProjectId], profile.ProjectId))
-            return paramSlice, nil
-        } else {
-            return paramSlice, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userProjectId))
-        }
+    paramSlice = append(paramSlice, getParamByFormat(paramMap[config.XAuthToken], tempToken))
+    if config.IsGlobalService {
+        return paramSlice, nil
     }
-    if len(profile.Region) > 0 {
-        paramSlice = append(paramSlice, getParamByFormat(paramMap[config.Region], profile.Region))
-    } else {
-        return paramSlice, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Region))
+    authScopeParam, err := buildAuthScopeParam(hasProjectIdParam, paramMap, profile)
+    if err != nil {
+        return paramSlice, err
     }
+    paramSlice = append(paramSlice, authScopeParam)
     return paramSlice, nil
 }
 
-func getUserAuthParam(input []string, hasProjectIdParam bool, ctx *Context) error {
-    ctx.bodyParams = replaceParam(input, hasProjectIdParam, ctx.profile.ProjectId)
-    region := ctx.profile.Region
+func getUserAuthParam(input []string, hasProjectIdParam bool, getTokenCtx *Context) error {
+    bodyParams, err := replaceObtainTokenParam(input, hasProjectIdParam, getTokenCtx.profile)
+    if err != nil {
+        return util.UseError.FomatError(err)
+    }
+    getTokenCtx.bodyParams = bodyParams
+    region := getTokenCtx.profile.Region
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         region = defaultRegionValue
     }
-    return checkAndGetAuthYaml(getTokenByPassword, region, ctx)
+    return checkAndGetAuthYaml(getTokenByPassword, region, getTokenCtx)
 }
 
 func buildExchangeTokenCtx(hasProjectIdParam bool, changeTokenCtx *Context) error {
-    bodyParam, err := replaceExchangeTokenParam(config.IsGlobalService, hasProjectIdParam, *changeTokenCtx.profile)
+    bodyParam, err := replaceExchangeTokenParam(hasProjectIdParam, changeTokenCtx.profile)
     if err != nil {
         return util.UseError.FomatError(err)
     }
@@ -120,7 +130,7 @@ func buildExchangeTokenCtx(hasProjectIdParam bool, changeTokenCtx *Context) erro
     return checkAndGetAuthYaml(exchangeToken, region, changeTokenCtx)
 }
 
-func checkAndGetAuthYaml(operation, region string, ctx *Context) (err error) {
+func checkAndGetAuthYaml(operation, region string, ctx *Context) error {
     var command Command
     command.service = iamServer
     command.operation = operation
@@ -137,22 +147,26 @@ func checkAndGetAuthYaml(operation, region string, ctx *Context) (err error) {
         }
     }
 
-    command.definition, err = getProductTemplate(command.service, operation, region, operationList.IsMultiple)
+    definition, err := getProductTemplate(command.service, operation, region, operationList.IsMultiple)
     if err != nil {
-        return
+        return err
     }
+    command.definition = definition
     requestHeaderLang = tempLang
     getAuthTemplate(command.definition, ctx.bodyParams)
     ctx.command = &command
-    return
+    return nil
 }
 
 func getToken(response *http.Response) (string, error) {
-    if isSuccess(response.StatusCode) && response.Header[xSubjectToken] != nil {
-        return response.Header[xSubjectToken][0], nil
+    if isSuccess(response.StatusCode) && len(response.Header[xSubjectToken]) > 0 {
+        if response.Header[xSubjectToken][0] != util.NullString {
+            return response.Header[xSubjectToken][0], nil
+        }
+        return util.NullString, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response token is empty."))
     }
     if response.Body == nil {
-        return util.NullString, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, strconv.Itoa(response.StatusCode)))
+        return util.NullString, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "api response status code: "+strconv.Itoa(response.StatusCode)))
     }
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
@@ -211,6 +225,7 @@ func processUserAuth(ctx *Context) (string, error) {
     if ctx.command.operation == getDomainId {
         return parseProjectOrDomainId(response, "domains")
     }
+
     return getToken(response)
 }
 
@@ -241,16 +256,19 @@ func parseProjectOrDomainId(response *http.Response, key string) (string, error)
     }
     idList, ok := idInterface.([]interface{})
     if !ok || len(idList) == 0 {
-        return util.NullString, fmt.Errorf("response body not have project id")
+        return util.NullString, fmt.Errorf("response body not contain project id")
+    }
+    if len(idList) > 1 {
+        return util.NullString, fmt.Errorf("response body has multiple project IDs")
     }
     idMap, ok := idList[0].(map[string]interface{})
     if !ok {
-        return util.NullString, fmt.Errorf("response body not have project id")
+        return util.NullString, fmt.Errorf("response body not contain project id")
     }
     if idStr, ok := idMap["id"].(string); ok {
         return idStr, nil
     }
-    return util.NullString, fmt.Errorf("response body not have project id")
+    return util.NullString, fmt.Errorf("response body not contain project id")
 }
 
 func getBodyMap(strArr []string, value string, outParamMap map[string]interface{}) {
@@ -316,11 +334,10 @@ func getIamToken(singleCmd []string, hasProjectIdParam bool, profile *config.Pro
         return err
     }
     if hasProjectIdParam && getTokenCtx.profile.ProjectId == util.NullString {
-        projectId := getProjectIdFromRemote(*getTokenCtx.profile)
-        if projectId == util.NullString {
+        setProjectIdByRemote(getTokenCtx.profile)
+        if getTokenCtx.profile.ProjectId == util.NullString {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.SystemProjectId))
         }
-        profile.ProjectId = projectId
         if config.IsGlobalService {
             return nil
         }
@@ -388,7 +405,7 @@ func createAndSetAnonymousProfile(cliContext *Context, regionValue, projectId st
         return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PROFILE_FORBID_ERROR, profileKey))
     }
 
-    anonymousProfile := config.Profile{
+    anonymousProfile := &config.Profile{
         AuthMode:  meta.AkSk,
         Region:    regionValue,
         ProjectId: projectId,
@@ -415,18 +432,15 @@ func createAndSetAnonymousProfile(cliContext *Context, regionValue, projectId st
         return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     if config.IsGlobalService && len(domainId) == 0 {
-        domainId = getDomainIdFromRemote(anonymousProfile)
-        if domainId == util.NullString {
+        setDomainIdByRemote(anonymousProfile)
+        if anonymousProfile.DomainId == util.NullString {
             return util.UseError.FomatError(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR))
         }
     }
-    if err := anonymousProfile.SetDomainId(domainId); err != nil {
-        return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-    }
     if cliContext.command.hasProjectIdParam && projectId == util.NullString {
-        anonymousProfile.ProjectId = getProjectIdFromRemote(anonymousProfile)
+        setProjectIdByRemote(anonymousProfile)
     }
-    cliContext.profile = &anonymousProfile
+    cliContext.profile = anonymousProfile
 
     return nil
 }
@@ -493,40 +507,53 @@ func getInputProjectId(cliContext *Context, command []string) string {
     return systemProjectIdValue
 }
 
-func getProjectIdFromRemote(profile config.Profile) string {
+func setProjectIdByRemote(profile *config.Profile) {
     region := profile.Region
-    var getProjectIdCtx = &Context{queryParams: []string{"--name=" + region}, profile: &profile}
+    if region == util.NullString {
+        util.CLIDebug("Get project id failed.")
+        return
+    }
+    var getProjectIdCtx = &Context{queryParams: []string{"--name=" + region}, profile: profile}
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         region = defaultRegionValue
     }
     if err := checkAndGetAuthYaml(getProjectId, region, getProjectIdCtx); err != nil {
         util.CLIDebug("Get project id failed: " + err.Error())
-        return util.NullString
+        return
     }
     projectId, err := processUserAuth(getProjectIdCtx)
     if err != nil {
         util.CLIDebug("Get project id failed: " + err.Error())
-        return util.NullString
+        return
+    }
+    if err = profile.SetProjectId(projectId); err != nil {
+        util.CLIDebug("Get project id failed: " + err.Error())
+        return
     }
     util.CLIDebug("Get project id succeeded.")
-    return projectId
+    return
 }
 
-func getDomainIdFromRemote(profile config.Profile) string {
-    var getDomainIdCtx = &Context{profile: &profile}
+func setDomainIdByRemote(profile *config.Profile) {
+    var getDomainIdCtx = &Context{profile: profile}
     region := profile.Region
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         region = defaultRegionValue
     }
     if err := checkAndGetAuthYaml(getDomainId, region, getDomainIdCtx); err != nil {
         util.CLIDebug("Get domain id failed: " + err.Error())
-        return util.NullString
+        return
     }
     domainId, err := processUserAuth(getDomainIdCtx)
     if err != nil {
         util.CLIDebug("Get domain id failed: " + err.Error())
-        return util.NullString
+        return
+    }
+
+    if err = profile.SetDomainId(domainId); err != nil {
+        util.CLIDebug("Get domain id failed: " + err.Error())
+        return
     }
     util.CLIDebug("Get domain id succeeded.")
-    return domainId
+    return
 }
