@@ -211,7 +211,7 @@ func processUserAuth(ctx *Context) (string, error) {
     }
     util.CLIDebug("Request url: " + url)
     if ctx.command.operation == getProjectId || ctx.command.operation == getDomainId {
-        if err := getCredential(request, *ctx.profile, ctx.profile.AuthMode); err != nil {
+        if err := getCredential(request, ctx.profile, ctx.profile.AuthMode); err != nil {
             return util.NullString, err
         }
     }
@@ -336,7 +336,7 @@ func getIamToken(singleCmd []string, hasProjectIdParam bool, profile *config.Pro
     if hasProjectIdParam && getTokenCtx.profile.ProjectId == util.NullString {
         setProjectIdByRemote(getTokenCtx.profile)
         if getTokenCtx.profile.ProjectId == util.NullString {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.SystemProjectId))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userProjectId))
         }
         if config.IsGlobalService {
             return nil
@@ -368,7 +368,7 @@ func exchangeCurrentToken(hasProjectId bool, profile *config.Profile) error {
     return nil
 }
 
-func getCredential(request *http.Request, currentProfile config.Profile, authMode meta.AuthMode) (err error) {
+func getCredential(request *http.Request, currentProfile *config.Profile, authMode meta.AuthMode) (err error) {
     switch authMode {
     case meta.XAuthToken:
         token, err := currentProfile.GetEncryptToken()

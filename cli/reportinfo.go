@@ -37,7 +37,7 @@ func CreateReportInfo() ReportInfo {
 }
 
 // 上报用户使用信息
-func SendReportInfoRequest(reportInfo ReportInfo, url string, profile config.Profile) {
+func SendReportInfoRequest(reportInfo ReportInfo, url string, profile *config.Profile) {
     if !isNeedSendReportInfo() {
         return
     }
@@ -118,7 +118,7 @@ func buildRequest(endpoint string, path string, mode meta.AuthMode) *meta.CLIReq
 }
 
 // 上报调用接口类信息
-func SendCmdReportInfo(operation string, profile config.Profile, commandStr []string) {
+func SendCmdReportInfo(operation string, profile *config.Profile, commandStr []string) {
     defer wg.Done()
     reportInfo := ConstructReportInfo(operation, profile.Region, commandStr)
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl, profile)
@@ -139,7 +139,7 @@ func SendHelpReportInfo(operation string, commandStr []string) {
     }
 
     reportInfo := ConstructReportInfo(operation, util.NullString, commandStr)
-    SendReportInfoRequest(reportInfo, config.ReportInfoUrl, profile)
+    SendReportInfoRequest(reportInfo, config.ReportInfoUrl, &profile)
 }
 
 func isNeedSendReportInfo() bool {

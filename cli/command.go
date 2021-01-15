@@ -182,7 +182,7 @@ func (c *Command) execute(cliContext *Context) {
         }
     }
 
-    response, err := restInvoke(&cliRequest, *cliContext.profile, cliContext.Write)
+    response, err := restInvoke(&cliRequest, cliContext.profile, cliContext.Write)
     if err != nil {
         util.CliLogErrorAndErrorln(err)
         return

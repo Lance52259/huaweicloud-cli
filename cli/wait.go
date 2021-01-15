@@ -63,7 +63,7 @@ func (wCtx *WaitContext) doWait(write io.Writer) {
         // wait 5s
         time.Sleep(5 * time.Second)
 
-        response, err := restInvoke(&wCtx.WaitRequest, *wCtx.profile, write)
+        response, err := restInvoke(&wCtx.WaitRequest, wCtx.profile, write)
         if err != nil {
             util.Errorln(err)
             break

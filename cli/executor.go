@@ -1032,7 +1032,7 @@ func buildHttpClient(readTimeout, connectTimeout time.Duration) *http.Client {
     return client
 }
 
-func restInvoke(preRequest *meta.CLIRequest, profile config.Profile, write io.Writer) (*http.Response, error) {
+func restInvoke(preRequest *meta.CLIRequest, profile *config.Profile, write io.Writer) (*http.Response, error) {
     url := constructUrl(preRequest.Scheme, preRequest.Host, preRequest.Path, preRequest.Query)
     body, err := formatRequestData(preRequest.Body)
     if err != nil {
@@ -1207,18 +1207,22 @@ func setProfileFromConfig(cliContext *Context, regionValue, projectId string) er
         profile.Region = regionValue
     }
 
-    if projectId == util.NullString && profile.ProjectId == util.NullString && cliContext.command.hasProjectIdParam {
-        setProjectIdByRemote(&profile)
+    if projectId == util.NullString {
+        if profile.ProjectId == util.NullString && cliContext.command.hasProjectIdParam {
+            setProjectIdByRemote(&profile)
+        }
+    } else {
+        if err = profile.SetProjectId(projectId); err != nil {
+            return err
+        }
     }
 
-    err = exchangeCurrentToken(cliContext.command.hasProjectIdParam, &profile)
-    if err != nil {
+    if err = exchangeCurrentToken(cliContext.command.hasProjectIdParam, &profile); err != nil {
         util.CliLogWarning(fmt.Sprintf("exchange current Token failed: %v", err))
         util.CLIDebug(fmt.Sprintf("exchange current Token failed: %v", err))
     }
 
-    err = profile.IsValid()
-    if err != nil {
+    if err = profile.IsValid(); err != nil {
         return util.UseError.FomatError(err)
     }
 
@@ -1282,7 +1286,7 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
     setTableParams(cliContext, command.definition)
     // 构建上报用户信息
     wg.Add(1)
-    go SendCmdReportInfo(command.operation, *cliContext.profile, serviceCmd)
+    go SendCmdReportInfo(command.operation, cliContext.profile, serviceCmd)
     command.execute(cliContext)
 }
 
