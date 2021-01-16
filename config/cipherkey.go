@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package config
 
 import (
@@ -245,7 +245,7 @@ func UpdateCipher() {
         defer util.RemovePath(rootPathBak, cipherFilePathBak)
 
         if err = saveConfiguration(configuration); err != nil {
-            util.CLIDebug("Failed to save config:" + err.Error())
+            util.CLIDebug("Failed to save config: " + err.Error())
             rollback()
             return
         }

@@ -182,8 +182,8 @@ func getRequiredParams(command *Command) []meta.InnerParam {
     var requiredParams []meta.InnerParam
     for index := 0; index < len(ParamsLib); index++ {
         innerParam := ParamsLib[index]
-        if strings.EqualFold(innerParam.ParamName, userProjectId) {
-            command.definition.HasProjectIdParam = true
+        if innerParam.Position == string(path) && strings.EqualFold(innerParam.ParamName, userProjectId) {
+            command.hasProjectIdParam = true
         }
         if innerParam.Required && innerParam.SpecType != tagOneOf {
             requiredParams = append(requiredParams, innerParam)
@@ -194,10 +194,12 @@ func getRequiredParams(command *Command) []meta.InnerParam {
 }
 
 // 判断当前参数是否是白名单参数
-func isInParamWhitelist(param string) bool {
-    whiteList := []string{userProjectId, config.XAuthToken, authorization, date, contentTypeKey}
-
-    return util.IsContainParam(param, whiteList)
+func isInParamWhitelist(param meta.InnerParam) bool {
+    whiteList := []string{config.XAuthToken, authorization, date, contentTypeKey}
+    if param.ParamName == userProjectId && param.Position == string(path) {
+        return true
+    }
+    return util.IsContainParam(param.ParamName, whiteList) && param.Position == string(header)
 }
 
 func isJsonInput(inputParams []string) bool {
@@ -225,8 +227,7 @@ func checkRequiredParam(command *Command, inputParams []string) error {
         isMissRequire = true
         requireParam := requiredParams[ii]
 
-        // project id in profile
-        if isInParamWhitelist(requireParam.ParamName) {
+        if isInParamWhitelist(requireParam) {
             continue
         }
 

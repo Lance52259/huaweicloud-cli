@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -6,7 +6,9 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "strconv"
     "testing"
+    "time"
 )
 
 func TestCheckParamFormat(t *testing.T) {
@@ -40,6 +42,75 @@ func TestCheckParamFormat(t *testing.T) {
     param = "--  ="
     result = checkParamFormat(param)
     assert.False(t, result)
+}
+
+func TestCheckParamsFormat(t *testing.T) {
+    param := []string{"--help", "--debug",}
+    result := checkParamsFormat(param)
+    assert.Nil(t, result)
+    param = []string{util.ParamDryRun, "--debug",}
+    result = checkParamsFormat(param)
+    assert.Nil(t, result)
+    param = []string{util.ParamDryRun, "--test",}
+    result = checkParamsFormat(param)
+    assert.NotNil(t, result)
+    param = []string{util.ParamDryRun, "--test=test",}
+    result = checkParamsFormat(param)
+    assert.Nil(t, result)
+}
+
+func TestIsParam(t *testing.T) {
+    result := isParam("--debug")
+    assert.True(t, result)
+    result = isParam("---debug")
+    assert.True(t, result)
+    result = isParam("-debug")
+    assert.False(t, result)
+}
+
+func TestIsHelpParam(t *testing.T) {
+    result := isHelpParam("--HELP")
+    assert.True(t, result)
+    result = isHelpParam("--help")
+    assert.True(t, result)
+    result = isHelpParam("--Help")
+    assert.True(t, result)
+    result = isHelpParam("--debug")
+    assert.False(t, result)
+}
+
+func TestIsNoValueParam(t *testing.T) {
+    result := isNoValueParam("--HELP")
+    assert.True(t, result)
+    result = isNoValueParam("-y")
+    assert.True(t, result)
+    result = isNoValueParam("--Clear")
+    assert.True(t, result)
+    result = isNoValueParam("--debug")
+    assert.True(t, result)
+    result = isNoValueParam("--test")
+    assert.False(t, result)
+}
+
+func TestGetParamDetail(t *testing.T) {
+    paramKey, paramValue := getParamDetail("--HELP")
+    assert.Equal(t, "HELP", paramKey)
+    assert.Equal(t, util.NullString, paramValue)
+    paramKey, paramValue = getParamDetail("-y")
+    assert.Equal(t, util.NullString, paramKey)
+    assert.Equal(t, util.NullString, paramValue)
+    paramKey, paramValue = getParamDetail("--key=")
+    assert.Equal(t, "--key=", paramKey)
+    assert.Equal(t, util.NullString, paramValue)
+    paramKey, paramValue = getParamDetail("--key=\"\"")
+    assert.Equal(t, "key", paramKey)
+    assert.Equal(t, "\"\"", paramValue)
+    paramKey, paramValue = getParamDetail("--key=value")
+    assert.Equal(t, "key", paramKey)
+    assert.Equal(t, "value", paramValue)
+    paramKey, paramValue = getParamDetail("--key= value")
+    assert.Equal(t, "key", paramKey)
+    assert.Equal(t, " value", paramValue)
 }
 
 func TestGetItemValueByName(t *testing.T) {
@@ -110,14 +181,98 @@ func TestGetParamMapAndCheck(t *testing.T) {
     assert.Equal(t, map[string]string{}, paramMap)
 }
 
-func TestIsInParamWhitelist(t *testing.T) {
-    InnerRequestFlag = true
+func TestCheckMultiCmdInput(t *testing.T) {
+    pathParams := []string{"hcloud", "configure"}
+    result := checkMultiCmdInput(pathParams, config.ConfigureCmd)
+    assert.False(t, result)
+    pathParams = []string{"hcloud", "configure", "--help"}
+    result = checkMultiCmdInput(pathParams, config.ConfigureCmd)
+    assert.False(t, result)
+    pathParams = []string{"hcloud", "configure", "--help", "--clear"}
+    result = checkMultiCmdInput(pathParams, config.ConfigureCmd)
+    assert.False(t, result)
+    pathParams = []string{"hcloud", "configure", "aa"}
+    result = checkMultiCmdInput(pathParams, config.ConfigureCmd)
+    assert.False(t, result)
+    pathParams = []string{"hcloud", "configure", "set"}
+    result = checkMultiCmdInput(pathParams, config.ConfigureCmd)
+    assert.True(t, result)
+    pathParams = []string{"hcloud", "configure", "set", "--help"}
+    result = checkMultiCmdInput(pathParams, config.ConfigureCmd)
+    assert.True(t, result)
+}
+
+func TestGetRequiredParams(t *testing.T) {
+    SetInnerRequestFlag()
     meta.SetDefaultPath()
-    config.SetLanguage()
-    whitelist := isInParamWhitelist("x-auth-token")
+    serviceCmd := []string{
+        "hcloud",
+        "HWCloudCliTest",
+        "ListVpcs",
+        "--X-Access-Token=v2",
+        "--cli-region=br-iaas-odin1",
+    }
+    command, _, _, err := constructCommand(serviceCmd, false)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.False(t, command.hasProjectIdParam)
+    params := getRequiredParams(&command)
+    assert.Equal(t, 2, len(params))
+    assert.True(t, command.hasProjectIdParam)
+}
+
+func TestIsInParamWhitelist(t *testing.T) {
+    innerParam := meta.InnerParam{ParamName: "x-auth-token", Position: "header"}
+    whitelist := isInParamWhitelist(innerParam)
     assert.True(t, whitelist)
-    whitelist = isInParamWhitelist("value")
+
+    innerParam = meta.InnerParam{ParamName: "authorization", Position: "header"}
+    whitelist = isInParamWhitelist(innerParam)
+    assert.True(t, whitelist)
+
+    innerParam = meta.InnerParam{ParamName: "date", Position: "header"}
+    whitelist = isInParamWhitelist(innerParam)
+    assert.True(t, whitelist)
+
+    innerParam = meta.InnerParam{ParamName: "content-type", Position: "header"}
+    whitelist = isInParamWhitelist(innerParam)
+    assert.True(t, whitelist)
+
+    innerParam = meta.InnerParam{ParamName: "x-auth-token", Position: "path"}
+    whitelist = isInParamWhitelist(innerParam)
     assert.False(t, whitelist)
+
+    innerParam = meta.InnerParam{ParamName: "project_id", Position: "path"}
+    whitelist = isInParamWhitelist(innerParam)
+    assert.True(t, whitelist)
+
+    innerParam = meta.InnerParam{ParamName: "project_id", Position: "header"}
+    whitelist = isInParamWhitelist(innerParam)
+    assert.False(t, whitelist)
+
+    innerParam = meta.InnerParam{ParamName: "project-id", Position: "path"}
+    whitelist = isInParamWhitelist(innerParam)
+    assert.False(t, whitelist)
+}
+
+func TestIsJsonInput(t *testing.T) {
+    pathParams := []string{"hcloud", "--jsonInput=test.json"}
+    result := isJsonInput(pathParams)
+    assert.True(t, result)
+    pathParams = []string{"hcloud", "--jsonInPut=test.json"}
+    result = isJsonInput(pathParams)
+    assert.False(t, result)
+    pathParams = []string{"hcloud", "--cli-jsonInput=test.json"}
+    result = isJsonInput(pathParams)
+    assert.True(t, result)
+    pathParams = []string{"hcloud", "--cli-jsonInput="}
+    result = isJsonInput(pathParams)
+    assert.False(t, result)
+    pathParams = []string{"hcloud", "--key=value"}
+    result = isJsonInput(pathParams)
+    assert.False(t, result)
 }
 
 func TestCheckRequiredParam(t *testing.T) {
@@ -291,6 +446,24 @@ func TestCheckAndSetParamValue(t *testing.T) {
     assert.Equal(t, upItem["body.external_fields.paramjson"].(map[string]interface{})["id"], "123")
 }
 
+func TestGetAndCheckArrayIdx(t *testing.T) {
+    result, err := getAndCheckArrayIdx("pathParams", "1")
+    assert.Nil(t, err)
+    assert.Equal(t, 1, result)
+    result, err = getAndCheckArrayIdx("pathParams", "-1")
+    assert.Nil(t, err)
+    assert.Equal(t, -1, result)
+    result, err = getAndCheckArrayIdx("pathParams", "0")
+    assert.NotNil(t, err)
+    assert.Equal(t, 0, result)
+    result, err = getAndCheckArrayIdx("pathParams", "000010")
+    assert.Nil(t, err)
+    assert.Equal(t, 10, result)
+    result, err = getAndCheckArrayIdx("pathParams", "test")
+    assert.NotNil(t, err)
+    assert.Equal(t, 0, result)
+}
+
 func TestGetContentTypeParam(t *testing.T) {
     headersParams := []string{"--Content-Type=\"application/json\"", "--X-Domain-Id=1232456789990998"}
 
@@ -380,4 +553,66 @@ func TestSetCliIsMutual(t *testing.T) {
     cmd = []string{hCloud, "HWCloudCliTest", "CreateDbUser", "-Y"}
     SetCliIsMutual(cmd)
     assert.True(t, config.IsMutual)
+}
+
+func TestCheckTimeoutParams(t *testing.T) {
+    cmd := []string{"--cli-profile=testTime", "--read-timeout=1", "--connect-timeout=2"}
+    err := checkTimeoutParams(cmd)
+    assert.Nil(t, err)
+    assert.Equal(t, 1*time.Second, TimeoutMap[config.ReadTimeout])
+    assert.Equal(t, 2*time.Second, TimeoutMap[config.ConnectTimeout])
+    cmd = []string{"--cli-read-timeout=3", "--cli-connect-timeout=4"}
+    err = checkTimeoutParams(cmd)
+    assert.Nil(t, err)
+    assert.Equal(t, 3*time.Second, TimeoutMap[config.ReadTimeout])
+    assert.Equal(t, 4*time.Second, TimeoutMap[config.ConnectTimeout])
+    cmd = []string{"--read-timeout=1", "--connect-timeout=2", "--cli-read-timeout=3", "--cli-connect-timeout=4"}
+    err = checkTimeoutParams(cmd)
+    assert.Nil(t, err)
+    assert.Equal(t, 3*time.Second, TimeoutMap[config.ReadTimeout])
+    assert.Equal(t, 4*time.Second, TimeoutMap[config.ConnectTimeout])
+    cmd = []string{"hcloud", "configure", "set", "--cli-profile=testTime01", "--access-key=TESTACCESSKEY",
+        "--secret-key=TESTSECRETKEY", "--read-timeout=5", "--connect-timeout=6"}
+    doConfigureCmd(cmd, write)
+    cmd = []string{"hcloud", "configure", "set", "--cli-profile=testTime02", "--access-key=TESTACCESSKEY",
+        "--secret-key=TESTSECRETKEY", "--read-timeout=7", "--connect-timeout=8"}
+    doConfigureCmd(cmd, write)
+    cmd = []string{"--profile=testTime01", "--cli-read-timeout=3", "--cli-connect-timeout=4"}
+    err = checkTimeoutParams(cmd)
+    assert.Nil(t, err)
+    assert.Equal(t, 3*time.Second, TimeoutMap[config.ReadTimeout])
+    assert.Equal(t, 4*time.Second, TimeoutMap[config.ConnectTimeout])
+    cmd = []string{"--profile=testTime01"}
+    err = checkTimeoutParams(cmd)
+    assert.Nil(t, err)
+    assert.Equal(t, 5*time.Second, TimeoutMap[config.ReadTimeout])
+    assert.Equal(t, 6*time.Second, TimeoutMap[config.ConnectTimeout])
+    cmd = []string{"--profile=testTime01", "--cli-profile=testTime02"}
+    err = checkTimeoutParams(cmd)
+    assert.Nil(t, err)
+    assert.Equal(t, 7*time.Second, TimeoutMap[config.ReadTimeout])
+    assert.Equal(t, 8*time.Second, TimeoutMap[config.ConnectTimeout])
+    cmd = []string{"hcloud", "configure", "delete", "--cli-profile=testTime01"}
+    doConfigureCmd(cmd, write)
+    cmd = []string{"hcloud", "configure", "delete", "--cli-profile=testTime02"}
+    doConfigureCmd(cmd, write)
+}
+
+func TestSetTimeoutByCondition(t *testing.T) {
+    paramsMap := map[string]string{}
+    isConnectTimeoutFromCommand, err := setTimeoutByCondition(paramsMap, config.ConnectTimeout, config.ConnectTimeoutWithCli, config.MaxConnectTimeout)
+    assert.Nil(t, err)
+    assert.False(t, isConnectTimeoutFromCommand)
+    paramsMap[config.ConnectTimeout] = "1"
+    isConnectTimeoutFromCommand, err = setTimeoutByCondition(paramsMap, config.ConnectTimeout, config.ConnectTimeoutWithCli, config.MaxConnectTimeout)
+    assert.Nil(t, err)
+    assert.True(t, isConnectTimeoutFromCommand)
+    paramsMap[config.ConnectTimeout] = "-1"
+    isConnectTimeoutFromCommand, err = setTimeoutByCondition(paramsMap, config.ConnectTimeout, config.ConnectTimeoutWithCli, config.MaxConnectTimeout)
+    assert.NotNil(t, err)
+    if err == nil {
+        return
+    }
+    assert.Equal(t, util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.ConnectTimeout, config.MinTimeout, strconv.Itoa(config.MaxConnectTimeout)), err.Error())
+    assert.True(t, isConnectTimeoutFromCommand)
 }

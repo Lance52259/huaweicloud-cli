@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package meta
 
 import "hwcloudcli/util"
@@ -43,14 +43,13 @@ type InnerParam struct {
 }
 
 type ApiDefinition struct {
-    Params            []InnerParam           `yaml:"params"`
-    Description       string                 `yaml:"description"`
-    Request           CLIRequest             `yaml:"request"`
-    Wait              *WaitDefinition        `yaml:"wait"`
-    Output            *util.OutputDefinition `yaml:"output"`
-    GroupId           string                 `yaml:"groupId"`
-    UpdateTime        int64                  `yaml:"updateTime"`
-    HasProjectIdParam bool
+    Params      []InnerParam           `yaml:"params"`
+    Description string                 `yaml:"description"`
+    Request     CLIRequest             `yaml:"request"`
+    Wait        *WaitDefinition        `yaml:"wait"`
+    Output      *util.OutputDefinition `yaml:"output"`
+    GroupId     string                 `yaml:"groupId"`
+    UpdateTime  int64                  `yaml:"updateTime"`
 }
 
 type ServiceList struct {
@@ -113,10 +112,9 @@ const (
 type AuthMode string
 
 const (
-    AkSk          AuthMode = "AKSK"
-    XAuthToken    AuthMode = "token"
-    ObAkSk        AuthMode = "OBS_AKSK"
-    SecurityToken AuthMode = "SecurityToken"
+    AkSk       AuthMode = "AKSK"
+    XAuthToken AuthMode = "token"
+    ObsAkSk    AuthMode = "OBS_AKSK"
 )
 
 type CacheType string

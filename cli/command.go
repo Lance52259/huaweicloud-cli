@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -13,12 +13,13 @@ import (
 )
 
 type Command struct {
-    commandType CmdType             // 命令类型 系统命令 业务命令
-    service     string              // 服务名称
-    isMultiple  bool                // 服务是否是多版本
-    operation   string              // 具体操作
-    definition  *meta.ApiDefinition // 命令模板
-    isHelp      bool                // 是否是 帮助命令
+    commandType       CmdType             // 命令类型 系统命令 业务命令
+    service           string              // 服务名称
+    isMultiple        bool                // 服务是否是多版本
+    operation         string              // 具体操作
+    hasProjectIdParam bool                // 接口的project_id参数是否位于path位置
+    definition        *meta.ApiDefinition // 命令模板
+    isHelp            bool                // 是否是 帮助命令
 
     // context解析后接口调用前调用
     HandleBeforeRequest func(*Context, *meta.CLIRequest) error
@@ -181,7 +182,7 @@ func (c *Command) execute(cliContext *Context) {
         }
     }
 
-    response, err := restInvoke(&cliRequest, cliContext.Write)
+    response, err := restInvoke(&cliRequest, cliContext.profile, cliContext.Write)
     if err != nil {
         util.CliLogErrorAndErrorln(err)
         return

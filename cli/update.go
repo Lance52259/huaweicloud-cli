@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -175,7 +175,7 @@ func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte,
     request.URL.Scheme = tagHttps
     request.Header.Add(contentTypeKey, contentType)
 
-    response, err := sendRequest(request, false)
+    response, err := sendRequest(request, -1)
     if err != nil {
         if err.Error() == fmt.Sprint(util.UseError, util.GetMessage(util.MSG_READ_TIMEOUT_TIP)) {
             return nil, util.CliError.FomatError(util.GetMessageWithOneParam(messageStr, "read timeout."))
@@ -195,14 +195,14 @@ func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte,
     }()
 
     if !isSuccess(response.StatusCode) {
-        return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(messageStr, "Error statusCode is "+strconv.Itoa(response.StatusCode)))
+        return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(messageStr, "api response status code: "+strconv.Itoa(response.StatusCode)))
     }
 
     return body, nil
 }
 
 func getShaValue(url, contentType string) (string, error) {
-    util.CLIDebug("Verifying the CLI Tool of the New Version")
+    util.CLIDebug("Verifying the CLI Tool of the New Version.")
     body, err := sendUpdateRequest(url, contentType, checkSha)
     if err != nil {
         return util.NullString, err

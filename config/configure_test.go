@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package config
 
 import (
@@ -220,7 +220,7 @@ func TestDelete(t *testing.T) {
     assert.False(t, isSetErr)
     Delete(deleteMap)
     config, err = GetConfiguration()
-    assert.Equal(t, err, nil)
+    assert.Nil(t, err)
     configuration := Configuration{
         CurrentProfile: "test",
         Language:       util.LangCn,
@@ -374,11 +374,6 @@ func TestCheckCloudShell(t *testing.T) {
 
 }
 
-func TestGetCurrentProfile(t *testing.T) {
-    p := GetCurrentProfile()
-    assert.NotNil(t, p)
-}
-
 func TestCheckOldAksk(t *testing.T) {
     conf, err := CreateConfiguration()
     assert.Nil(t, err)
@@ -445,15 +440,6 @@ func TestLoadCurrentProfile(t *testing.T) {
     assert.Nil(t, err)
     configPath := meta.GetRootPath() + configFile
     _ = os.Remove(configPath)
-}
-
-func TestSetCurrentProfile(t *testing.T) {
-    inputProfile := Profile{ProfileName: "test", XAuthToken: "1", AuthMode: meta.XAuthToken}
-    SetCurrentProfile(inputProfile)
-
-    outputProfile := GetCurrentProfile()
-
-    assert.Equal(t, inputProfile, outputProfile)
 }
 
 func TestConfigureHelp(t *testing.T) {
@@ -562,7 +548,7 @@ func TestGetInitParam(t *testing.T) {
     if err == nil {
         defer instance.Close()
     }
-    assert.Error(t, io.EOF, getInitParam(instance, paramMap, AccessKey))
+    assert.Error(t, io.EOF, getInitParam(paramMap, AccessKey))
 }
 
 func TestIsPathExist(t *testing.T) {

@@ -718,8 +718,6 @@ func getCurrentProfile(options []string) (config.Profile, error) {
         if err != nil {
             return profile, err
         }
-
-        config.SetCurrentProfile(profile)
         return profile, nil
     }
 
@@ -779,7 +777,7 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int) 
             itemMap[keys[idx-1]] = itemSlice
             *item = itemSlice[arrayIdx-1]
         } else {
-            util.CLIDebug("set request body err: upItem is not map.")
+            util.CLIDebug("Set request body err: upItem is not a map.")
             return 0, util.CliError.FomatError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
         }
     }
@@ -794,7 +792,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
     paramKey, paramValue := getParamDetail(param)
     keys := strings.Split(paramKey, util.Separator)
     if bodyMap == nil {
-        util.CLIDebug("bodyMap is nil.")
+        util.CLIDebug("BodyMap is nil.")
         return util.CliError.FomatError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
     }
     item = bodyMap
@@ -901,7 +899,7 @@ func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[st
     if bodyMap, ok := targetBody.(map[string]interface{}); ok {
         return bodyMap, nil
     }
-    util.CLIDebug("target request body is not a map.")
+    util.CLIDebug("Target request body is not a map.")
     return nil, util.CliError.FomatError(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR))
 }
 
@@ -956,16 +954,17 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
     return body, nil
 }
 
-func sendRequest(request *http.Request, isTargetApi bool) (*http.Response, error) {
+func sendRequest(request *http.Request, retryCount int) (*http.Response, error) {
+    var isTargetApi bool
+    if retryCount != -1 {
+        isTargetApi = true
+    } else {
+        retryCount = 0
+    }
+
     client := buildHttpClient(TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout])
     request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
-
-    currentProfile := config.GetCurrentProfile()
-    var retryCountTemp int
-    if isTargetApi {
-        retryCountTemp = currentProfile.RetryCount
-    }
-    for i := 0; i < retryCountTemp+1; i++ {
+    for i := 0; i < retryCount+1; i++ {
         response, err := client.Do(request)
         if err != nil {
             if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
@@ -976,7 +975,7 @@ func sendRequest(request *http.Request, isTargetApi bool) (*http.Response, error
                 return response, util.OpenApiError.FomatError(err)
             }
         } else if response != nil && isConnectError(response.StatusCode) {
-            if i < retryCountTemp {
+            if i < retryCount {
                 continue
             }
             if isTargetApi {
@@ -988,7 +987,7 @@ func sendRequest(request *http.Request, isTargetApi bool) (*http.Response, error
     }
     if isTargetApi {
         return nil, util.OpenApiError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_ERROR,
-            strconv.Itoa(currentProfile.RetryCount+1), strconv.Itoa(currentProfile.RetryCount)))
+            strconv.Itoa(retryCount+1), strconv.Itoa(retryCount)))
     }
     return nil, util.OpenApiError.FomatError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
 }
@@ -1033,7 +1032,7 @@ func buildHttpClient(readTimeout, connectTimeout time.Duration) *http.Client {
     return client
 }
 
-func restInvoke(preRequest *meta.CLIRequest, write io.Writer) (*http.Response, error) {
+func restInvoke(preRequest *meta.CLIRequest, profile *config.Profile, write io.Writer) (*http.Response, error) {
     url := constructUrl(preRequest.Scheme, preRequest.Host, preRequest.Path, preRequest.Query)
     body, err := formatRequestData(preRequest.Body)
     if err != nil {
@@ -1057,9 +1056,8 @@ func restInvoke(preRequest *meta.CLIRequest, write io.Writer) (*http.Response, e
         itemKey, itemValue := getParamDetail(headerParam)
         request.Header.Add(itemKey, itemValue)
     })
-
     if preRequest.XApiexplorerAuth {
-        err = getCredential(request, preRequest.AuthMode)
+        err = getCredential(request, profile, preRequest.AuthMode)
         if err != nil {
             return nil, err
         }
@@ -1069,7 +1067,7 @@ func restInvoke(preRequest *meta.CLIRequest, write io.Writer) (*http.Response, e
         return nil, nil
     }
     util.CliLogInfoAndDebug("url: " + url)
-    response, err := sendRequest(request, true)
+    response, err := sendRequest(request, profile.RetryCount)
     if err != nil {
         return nil, err
     }
@@ -1165,7 +1163,7 @@ func processResponse(response *http.Response, cliContext *Context) {
     bodyStr := string(bodyByte)
 
     contentType := getContentType(response)
-    util.CLIDebug(fmt.Sprintf("Api response status code:%v", response.StatusCode))
+    util.CLIDebug(fmt.Sprintf("Api response status code: %v", response.StatusCode))
     if strings.Contains(contentType, xmlContentType) {
         bodyStr, err = util.ConvertXMLtoJson(bodyStr)
         if err != nil {
@@ -1198,25 +1196,37 @@ func processResponse(response *http.Response, cliContext *Context) {
     }
 }
 
-func setProfileFromConfig(cliContext *Context) error {
+func setProfileFromConfig(cliContext *Context, regionValue, projectId string) error {
     // 根据命令行输入的--profile字段的值加载profile信息
     profile, err := getCurrentProfile(cliContext.options)
     if err != nil {
         return err
     }
-    profile, err = exchangeCurrentToken(profile, cliContext)
-    if err != nil {
-        util.CliLogWarning(fmt.Sprintf("cli.Exchange Current Token failed:%v", err))
-        util.CLIDebug(fmt.Sprintf("cli.Exchange Current Token failed:%v", err))
+
+    if regionValue != util.NullString {
+        profile.Region = regionValue
     }
 
-    err = profile.IsValid()
-    if err != nil {
+    if projectId == util.NullString {
+        if profile.ProjectId == util.NullString && cliContext.command.hasProjectIdParam {
+            setProjectIdByRemote(&profile)
+        }
+    } else {
+        if err = profile.SetProjectId(projectId); err != nil {
+            return err
+        }
+    }
+
+    if err = exchangeCurrentToken(cliContext.command.hasProjectIdParam, &profile); err != nil {
+        util.CliLogWarning(fmt.Sprintf("exchange current Token failed: %v", err))
+        util.CLIDebug(fmt.Sprintf("exchange current Token failed: %v", err))
+    }
+
+    if err = profile.IsValid(); err != nil {
         return util.UseError.FomatError(err)
     }
 
     cliContext.profile = &profile
-
     return nil
 }
 
@@ -1279,7 +1289,7 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
     setTableParams(cliContext, command.definition)
     // 构建上报用户信息
     wg.Add(1)
-    go SendCmdReportInfo(command.operation, regionValue, serviceCmd)
+    go SendCmdReportInfo(command.operation, cliContext.profile, serviceCmd)
     command.execute(cliContext)
 }
 

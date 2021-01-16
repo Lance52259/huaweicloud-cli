@@ -125,18 +125,17 @@ var (
     ApiUrl                   = ApiExplorerDomain + "/v3/apis/detail"
     ApiUrlBackup             = ApiExplorerBackup + "/v3/apis/detail"
     ReportInfoUrl            = ApiExplorerDomain + "/v2/apis/actions"
-    ReportInfoUrlBack        = ApiExplorerBackup + "/v2/apis/actions"
+    ReportInfoUrlBackup      = ApiExplorerBackup + "/v2/apis/actions"
     DevStarDomain            = "https://self.wlcb1api.inhuawei.com"
     DevStarUrl               = DevStarDomain + "/DevStarServer"
     TemplateUrl              = DevStarDomain + "/template"
     SupportAuthUrl           = "https://support.huaweicloud.com/usermanual-hcli/hcli_09.html"
-    CurrentProfile           = Profile{}
     IsGlobalService          = false
     IsMutual                 = false // 是否是无交互模式
     ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
         SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount}
     ConfigureCmd       = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation}
-    configureInitParam = []string{AccessKey, SecretKey, SystemProjectId, Region, DomainId}
+    configureInitParam = []string{AccessKey, SecretKey, Region}
     configureSetParam  = []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Mode, SecurityToken,
         XAuthToken, lang, DomainId, ReadTimeout, ConnectTimeout, RetryCount}
     configureShowParam   = []string{ProfileField, OutputRows, OutputCols, OutputNum}

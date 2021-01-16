@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -76,15 +76,16 @@ func TestUseAnonymousParamCheck(t *testing.T) {
     meta.SetDefaultPath()
     command, region, _, err := constructCommand(commonServiceCmd, false)
     assert.Nil(t, err)
-    if err == nil {
-        ctx, err := NewCLIContext(&command, commonServiceCmd, region)
-        assert.Nil(t, err)
-        if err != nil {
-            return
-        }
-        checked := ctx.useAnonymousParamCheck()
-        assert.Equal(t, 3, len(checked))
+    if err != nil {
+        return
     }
+    ctx, err := NewCLIContext(&command, commonServiceCmd, region)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    checked := ctx.useAnonymousParamCheck()
+    assert.Equal(t, 3, len(checked))
 }
 
 func TestAddDomainIdHeader(t *testing.T) {
@@ -99,19 +100,6 @@ func TestAddDomainIdHeader(t *testing.T) {
     err = ctx.addDomainIdHeader(&cliRequest, meta.AkSk, true)
     assert.Equal(t, 1, len(cliRequest.Headers))
     assert.Nil(t, err)
-}
-
-func TestBuildJsonInputPath(t *testing.T) {
-    ctx := &Context{jsonInput: &JsonInputMap{Path: map[string]string{userProjectId: "test123"}}}
-    templateCtx := make(map[string]string, 10)
-    path := ctx.buildJsonInputPath(templateCtx)
-    assert.Equal(t, "test123", path)
-    assert.Equal(t, "test123", templateCtx[userProjectId])
-    ctx.jsonInput = &JsonInputMap{Path: map[string]string{config.SystemProjectId: "test123"}}
-    templateCtx = make(map[string]string, 10)
-    path = ctx.buildJsonInputPath(templateCtx)
-    assert.Equal(t, "test123", path)
-    assert.Equal(t, "test123", templateCtx[userProjectId])
 }
 
 func TestUseAnonymousProfile(t *testing.T) {
@@ -374,4 +362,16 @@ func TestGetInputJsonFile(t *testing.T) {
     ctx.options = append(ctx.options, "--cli-jsonInput=aa.bb")
     err = ctx.getInputJsonFile()
     assert.NotNil(t, err)
+}
+
+func TestGetJsonInputProjectId(t *testing.T) {
+    pathJsonInput := map[string]string{"project-id": "test01"}
+    ctx := &Context{jsonInput: &JsonInputMap{Path: pathJsonInput}}
+    value := ctx.getJsonInputProjectId()
+    assert.Equal(t, "test01", value)
+
+    pathJsonInput["project_id"] = "test02"
+    ctx.jsonInput.Path = pathJsonInput
+    value = ctx.getJsonInputProjectId()
+    assert.Equal(t, "test02", value)
 }

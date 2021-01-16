@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -32,7 +32,7 @@ func parseResponseBody(response *http.Response, target meta.CacheType) ([]byte, 
     }
 
     if !isSuccess(response.StatusCode) {
-        util.CLIDebug("Status code:" + strconv.Itoa(response.StatusCode))
+        util.CLIDebug("Api response status code: " + strconv.Itoa(response.StatusCode))
         return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], string(bodyByte)))
     }
 

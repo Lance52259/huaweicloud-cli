@@ -21,6 +21,8 @@ const (
     // 接口名称
     getTokenByPassword = "KeystoneCreateUserTokenByPassword"
     exchangeToken      = "KeystoneCreateScopedToken"
+    getProjectId       = "KeystoneListProjects"
+    getDomainId        = "KeystoneListAuthDomains"
 
     // 参数项目id  配置中的项目id systemProjectId 在config包中定义
     userProjectId         = "project_id"
@@ -111,17 +113,17 @@ const (
 )
 
 var (
-    ParamsLib             = make([]meta.InnerParam, maxParamNum)
-    ResultMap             = make(map[string]interface{})
-    hiddenParams          = []string{config.XAuthToken, authorization, date, contentTypeKey}
-    denyAkSkHiddenParams  = []string{config.XAuthToken, date, contentTypeKey}
-    denyAkSkService       = []string{meetingServer}
-    NormalGlobalService   = []string{cdnServer}
-    SpecialGlobalService  = []string{iamServer}
-    InnerRequestFlag      = false
-    requestHeaderLang     = requestHeaderCn
-    numberTypeList        = []string{string(integerType), string(numberType), string(floatType)}
-    arrayParamType        = map[string]string{
+    ParamsLib            = make([]meta.InnerParam, maxParamNum)
+    ResultMap            = make(map[string]interface{})
+    hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}
+    denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}
+    denyAkSkService      = []string{meetingServer}
+    NormalGlobalService  = []string{cdnServer}
+    SpecialGlobalService = []string{iamServer}
+    InnerRequestFlag     = false
+    requestHeaderLang    = requestHeaderCn
+    numberTypeList       = []string{string(integerType), string(numberType), string(floatType)}
+    arrayParamType       = map[string]string{
         string(stringType):  string(arrayStringType),
         string(integerType): string(arrayIntegerType),
         string(objectType):  string(arrayObjectType),
@@ -302,8 +304,8 @@ var (
     systemCommand     = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate, logOperate}
     configureSetParam = []string{paramProfile, paramAccessKey, paramSecretKey, paramProjectId, paramRegion, paramMode,
         paramSecurityToken, paramXAuthToken, paramLang, paramDomainId, paramConnectTimeOut, paramReadTimeOut, paramRetryCount}
-    configureShowParam   = []string{paramProfile, paramOutputCols, paramOutputRows}
-    configureListParam   = []string{paramOutputCols, paramOutputRows}
+    configureShowParam   = []string{paramProfile, paramOutputRows, paramOutputCols, paramOutputNum}
+    configureListParam   = []string{paramOutputRows, paramOutputCols, paramOutputNum}
     configureDeleteParam = []string{paramProfile}
     autoCompleteParam    = []string{config.On, config.Off}
     logParam             = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}

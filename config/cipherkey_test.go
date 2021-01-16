@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package config
 
 import (
@@ -158,4 +158,27 @@ func TestUpdateCipher(t *testing.T) {
         util.RemovePath(cipherFile, cipherRoot)
     }
 
+}
+
+func TestResetRootKey(t *testing.T) {
+    meta.SetDefaultPath()
+    cipherOld, err := LoadCipherKey()
+    assert.Nil(t, err)
+    assert.NotNil(t, cipherOld)
+    cipherNew, err := resetRootKey()
+    assert.Nil(t, err)
+    assert.NotNil(t, cipherNew)
+    assert.NotEqual(t, cipherOld.CryptComponent, cipherNew.CryptComponent)
+}
+
+func TestRollback(t *testing.T) {
+    meta.SetDefaultPath()
+    cipherOld, err := LoadCipherKey()
+    assert.Nil(t, err)
+    assert.NotNil(t, cipherOld)
+    rollback()
+    cipherNew, err := LoadCipherKey()
+    assert.Nil(t, err)
+    assert.NotNil(t, cipherNew)
+    assert.NotEqual(t, cipherOld.CryptComponent, cipherNew.CryptComponent)
 }

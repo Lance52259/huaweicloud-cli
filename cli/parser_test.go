@@ -579,7 +579,7 @@ func TestParseOperations(t *testing.T) {
     url := config.ApiListUrl + "?productshort=" + getServiceName("HWCloudCliTest") + "&is_cli_used=true&offset=0&limit=100"
     request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
     assert.Nil(t, err)
-    response, err := sendRequest(request, false)
+    response, err := sendRequest(request, -1)
     assert.Nil(t, err)
     apiCount, err := parseOperations(response, operationList)
     assert.Nil(t, err)
@@ -599,7 +599,7 @@ func TestParseApiArr(t *testing.T) {
     url := config.ApiListUrl + "?productshort=" + getServiceName(services[0]) + "&is_cli_used=true&offset=0&limit=100"
     request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
     assert.Nil(t, err)
-    response, err := sendRequest(request, false)
+    response, err := sendRequest(request, -1)
     assert.Nil(t, err)
 
     var dataMap = make(map[string]interface{})
@@ -786,7 +786,7 @@ func TestDoOutput(t *testing.T) {
     request, err := http.NewRequest(getMethod, config.ServicesUrl, bytes.NewBuffer([]byte("")))
     if err == nil {
         assert.Nil(t, err)
-        response, err := sendRequest(request, false)
+        response, err := sendRequest(request, -1)
         assert.Nil(t, err)
         cliContext := &Context{}
         cliContext.inputParams = []string{}

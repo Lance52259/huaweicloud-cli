@@ -362,7 +362,7 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
     }
 
     request.Header.Add(xLanguage, requestHeaderLang)
-    response, err := sendRequest(request, false)
+    response, err := sendRequest(request, -1)
     if err != nil {
         if requestUrl == config.ServicesUrl {
             requestUrl = config.ServicesUrlBackup
@@ -433,7 +433,7 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
         return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(xLanguage, requestHeaderLang)
-    response, err := sendRequest(request, false)
+    response, err := sendRequest(request, -1)
     if err != nil {
         if requestUrl == config.ApiUrl {
             requestUrl = config.ApiUrlBackup
@@ -476,7 +476,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
             return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
         }
         request.Header.Add(xLanguage, requestHeaderLang)
-        response, err := sendRequest(request, false)
+        response, err := sendRequest(request, -1)
         if err != nil {
             if requestUrl == config.ApiListUrl {
                 requestUrl = config.ApiListUrlBackup
@@ -518,7 +518,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
     }
 
     request.Header.Add(xLanguage, requestHeaderLang)
-    response, err := sendRequest(request, false)
+    response, err := sendRequest(request, -1)
     if err != nil {
         if requestUrl == config.RegionListUrl {
             requestUrl = config.RegionListUrlBackup
