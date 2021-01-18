@@ -628,7 +628,7 @@ func checkOldAkSk(paramMap map[string]string, profile *Profile) error {
 
 func setProfileValue(paramMap map[string]string, profile *Profile) error {
     profile.setProfileName(paramMap[ProfileField])
-    if err := profile.setAuthMode(meta.AuthMode(paramMap[Mode])); err != nil {
+    if err := profile.SetAuthMode(paramMap[Mode], Mode); err != nil {
         return err
     }
 

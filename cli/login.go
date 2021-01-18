@@ -417,22 +417,17 @@ func createAndSetAnonymousProfile(cliContext *Context, regionValue, projectId st
         return util.CliError.FomatError(util.GetMessage(util.MSG_AUTH_FAILED_ERROR))
     }
     anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
-    ak, sk, domainId := cliContext.getAnonymousAKSK()
+    ak, sk := cliContext.getAnonymousAKSK()
     if ak == util.NullString {
         return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.AccessKey))
     }
     if sk == util.NullString {
         return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.SecretKey))
     }
-    if err := anonymousProfile.SetEncryptAkAndSk(ak, sk); err != nil {
+    if err = anonymousProfile.SetEncryptAkAndSk(ak, sk); err != nil {
         return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
-    if config.IsGlobalService && len(domainId) == 0 {
-        setDomainIdByRemote(anonymousProfile)
-        if anonymousProfile.DomainId == util.NullString {
-            return util.UseError.FomatError(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR))
-        }
-    }
+
     if cliContext.command.hasProjectIdParam && projectId == util.NullString {
         setProjectIdByRemote(anonymousProfile)
     }

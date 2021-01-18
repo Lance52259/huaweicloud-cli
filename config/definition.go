@@ -147,6 +147,7 @@ var (
     LogSetParam          = []string{level, maxFileSize, maxFileNum, retentionPeriod}
     levelList            = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
     langList             = []string{util.LangCn, util.LangEn}
+    modeList             = []string{"AKSK", "token"}
 )
 
 var (

@@ -140,12 +140,12 @@ func (p *Profile) setProfileName(profileName string) {
 }
 
 // 设置profile的模式
-func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
-    if string(authMode) != util.NullString {
-        if authMode != meta.AkSk && authMode != meta.XAuthToken {
-            return util.UseError.FomatError(util.GetMessageWithThreeParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, string(authMode), modeOptions))
+func (p *Profile) SetAuthMode(authMode, modeKey string) error {
+    if authMode != util.NullString {
+        if !util.IsElemInSlice(authMode, modeList) {
+            return util.UseError.FomatError(util.GetMessageWithThreeParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, modeKey, authMode, modeOptions))
         }
-        p.AuthMode = authMode
+        p.AuthMode = meta.AuthMode(authMode)
     }
     return nil
 }
@@ -153,7 +153,6 @@ func (p *Profile) setAuthMode(authMode meta.AuthMode) error {
 // 设置profile的domain-id
 func (p *Profile) SetDomainId(domainId string) error {
     if domainId != util.NullString {
-
         if regExp, err := regexp.MatchString(domainIdRegexp, domainId); err != nil || !regExp {
             return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, DomainId+util.RefSeparator+DomainIdWithCli, domainId, SupportAuthUrl))
         }
