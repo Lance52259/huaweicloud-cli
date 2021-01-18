@@ -500,7 +500,7 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
     cliRequest.AuthMode = authMode
     if config.IsGlobalService && ctx.profile.AuthMode == meta.AkSk {
         if err = ctx.addDomainIdHeader(cliRequest); err != nil {
-            return util.UseError.FomatError(err)
+            return err
         }
     }
     return nil
