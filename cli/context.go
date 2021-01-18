@@ -498,31 +498,30 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
     cliRequest.Scheme = tagHttps
     authMode := ctx.getAuthMode()
     cliRequest.AuthMode = authMode
-    if err := ctx.addDomainIdHeader(cliRequest); err != nil {
-        return util.UseError.FomatError(err)
+    if config.IsGlobalService && ctx.profile.AuthMode == meta.AkSk {
+        if err = ctx.addDomainIdHeader(cliRequest); err != nil {
+            return util.UseError.FomatError(err)
+        }
     }
     return nil
 }
 
+// 全局服务的AK/SK模式时，请求头添加 "X-Domain-Id"
 func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest) error {
-    // 全局服务的AK/SK模式时，请求头添加 "X-Domain-Id"
-    if config.IsGlobalService && ctx.profile.AuthMode == meta.AkSk {
-        if len(ctx.authParams) > 0 {
-            domainId, _ := getReservedItemValueByName(ctx.authParams, config.DomainId)
-            if err := ctx.profile.SetDomainId(domainId); err != nil {
-                return util.UseError.FomatError(err)
-            }
+    if len(ctx.authParams) > 0 {
+        domainId, _ := getReservedItemValueByName(ctx.authParams, config.DomainId)
+        if err := ctx.profile.SetDomainId(domainId); err != nil {
+            return util.UseError.FomatError(err)
         }
-        if ctx.profile.DomainId == util.NullString {
-            setDomainIdByRemote(ctx.profile)
-        }
-        if ctx.profile.DomainId != util.NullString {
-            cliRequest.Headers = append(cliRequest.Headers, util.ParamPrefix+xDomainId+util.EqualSign+ctx.profile.DomainId)
-            return nil
-        }
-        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR))
     }
-    return nil
+    if ctx.profile.DomainId == util.NullString {
+        setDomainIdByRemote(ctx.profile)
+    }
+    if ctx.profile.DomainId != util.NullString {
+        cliRequest.Headers = append(cliRequest.Headers, util.ParamPrefix+xDomainId+util.EqualSign+ctx.profile.DomainId)
+        return nil
+    }
+    return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR))
 }
 
 func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
