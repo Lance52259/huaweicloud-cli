@@ -127,30 +127,27 @@ func buildExchangeTokenCtx(hasProjectIdParam bool, changeTokenCtx *Context) erro
 }
 
 func checkAndGetAuthYaml(operation, region string, ctx *Context) error {
-    var command Command
-    command.service = iamServer
-    command.operation = operation
+    command := &Command{service: iamServer}
     tempLang := requestHeaderLang
-    operation, operationList, opeErr := isOperationValid(iamServer, operation)
-    if opeErr != nil {
+    operationList, err := isOperationValid(command, operation)
+    if err != nil {
         if requestHeaderLang == requestHeaderCn {
             return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, operation))
         }
         requestHeaderLang = requestHeaderCn
-        operation, operationList, opeErr = isOperationValid(iamServer, operation)
-        if opeErr != nil {
+        operationList, err = isOperationValid(command, operation)
+        if err != nil {
             return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, operation))
         }
     }
-
-    definition, err := getProductTemplate(command.service, operation, region, operationList.IsMultiple)
+    command.isMultiple = operationList.IsMultiple
+    command.definition, err = getProductTemplate(command, region)
     if err != nil {
         return err
     }
-    command.definition = definition
     requestHeaderLang = tempLang
     getAuthTemplate(command.definition, ctx.bodyParams)
-    ctx.command = &command
+    ctx.command = command
     return nil
 }
 

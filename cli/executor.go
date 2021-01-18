@@ -32,39 +32,34 @@ func isContainParamIgnoreCase(key string, param []string) (contain bool, value s
     return false, key
 }
 
-// 判断传入的api名称是否存在，存在时返回标准api名称(包含版本信息） 否则返回原数据
-func apiContainParamIgnoreCase(key string, operations *meta.OperationList) (bool, string) {
+// 判断传入的api名称是否存在，存在时返回标准api名称(包含版本信息） 否则返回空字符串
+func apiContainParamIgnoreCase(key string, operations *meta.OperationList) (string, map[string][]string) {
     if operations == nil || len(operations.ApiList) == 0 {
-        return false, key
+        return util.NullString, nil
     }
     split := strings.Split(key, util.RefSeparator)
     if len(split) == 0 || len(split) > 2 {
-        return false, key
+        return util.NullString, nil
     }
     for apiName, apiVersions := range operations.ApiList {
         if !strings.EqualFold(apiName, split[0]) {
             continue
         }
         if len(split) == 1 {
-            // 输入服务名：服务名匹配，返回"服务名/最新版本号"
-            if len(apiVersions) == 0 {
-                return true, apiName
-            }
-            if operations.IsMultiple && len(apiVersions) > 1 {
-                util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, split[0], apiVersions[len(apiVersions)-1], split[0]))
-            }
-            // 接口为多版本时返回其最后一个版本号，即最新的版本号
-            return true, apiName + util.RefSeparator + apiVersions[len(apiVersions)-1]
+            // 输入服务名：服务名匹配，返回"服务名"
+            return apiName, apiVersions
         }
         // 输入服务名+版本号：服务名&版本号匹配，返回"服务名/最新版本号"
-        for _, version := range apiVersions {
-            if strings.EqualFold(version, split[1]) {
-                return true, spliceApiNameAndVersion(apiName, version)
+        for _, versions := range apiVersions {
+            for _, version := range versions {
+                if strings.EqualFold(version, split[1]) {
+                    return spliceApiNameAndVersion(apiName, version), apiVersions
+                }
             }
         }
-        return false, key
+        break
     }
-    return false, key
+    return util.NullString, nil
 }
 
 func isServiceValid(service string) (string, error) {
@@ -75,7 +70,7 @@ func isServiceValid(service string) (string, error) {
     }
     valid, standardService := isContainParamIgnoreCase(service, services)
     if valid {
-        config.IsGlobalService = util.IsContainParam(service, globalService)
+        config.IsGlobalService = util.IsElemInSlice(standardService, globalService)
         return standardService, nil
     }
 
@@ -105,53 +100,57 @@ func isServiceValid(service string) (string, error) {
     return service, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, service))
 }
 
-func isOperationValid(service string, operation string) (string, *meta.OperationList, error) {
-    operations, isLocalCache, err := getServiceOperations(service)
+func isOperationValid(command *Command, operation string) (*meta.OperationList, error) {
+    operations, isLocalCache, err := getServiceOperations(command.service)
     if err != nil {
         util.CliLogError(err)
-        return operation, nil, err
+        return nil, err
     }
 
-    contain, standardOperation := apiContainParamIgnoreCase(operation, operations)
-    if contain {
-        return standardOperation, operations, nil
+    standardOperation, operationMap := apiContainParamIgnoreCase(operation, operations)
+    if standardOperation != util.NullString {
+        command.operation = standardOperation
+        command.operationMap = operationMap
+        return operations, nil
     }
 
     if !isLocalCache {
-        return operation, operations, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
+        return operations, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
     }
 
-    remoteOperations, err := getOperationsFromRemote(service, config.ApiListUrl)
+    remoteOperations, err := getOperationsFromRemote(command.service, config.ApiListUrl)
     if err != nil {
         util.CliLogError(err)
-        return operation, nil, err
+        return nil, err
     }
     apiListName := meta.ApiListCnFile
     if requestHeaderLang == requestHeaderEn {
         apiListName = meta.ApiListEnFile
     }
-    fileName := meta.GetFullFileName(service, apiListName)
-    servicePath := meta.GetServicePath(service)
+    fileName := meta.GetFullFileName(command.service, apiListName)
+    servicePath := meta.GetServicePath(command.service)
     err = util.MakeDirIfNotExist(servicePath)
     if err == nil {
         newCache := meta.NewFileCache(meta.OperationCacheType, fileName, remoteOperations, true)
         newCache.Write()
     }
 
-    contain, standardOperation = apiContainParamIgnoreCase(operation, operations)
-    if contain {
-        return standardOperation, remoteOperations, nil
+    standardOperation, operationMap = apiContainParamIgnoreCase(operation, operations)
+    if standardOperation != util.NullString {
+        command.operation = standardOperation
+        command.operationMap = operationMap
+        return operations, nil
     }
-    return operation, remoteOperations, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
+    return remoteOperations, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
 }
 
-func checkServiceAndOperation(commandStr []string, write io.Writer) (bool, bool) {
+func checkServiceAndOperation(commandStr []string, command *Command, write io.Writer) bool {
     service := commandStr[1]
     if isParam(service) {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_UNKNOW_COMMAND_ERROR, service))
         fmt.Println()
         util.Warnln(util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
-        return false, false
+        return false
     }
 
     standardService, err := isServiceValid(service)
@@ -159,21 +158,14 @@ func checkServiceAndOperation(commandStr []string, write io.Writer) (bool, bool)
         util.Errorln(err)
         fmt.Println()
         util.Warnln(util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
-        return false, false
+        return false
     }
-
-    commandStr[1] = standardService
-
-    helpCmd := &Command{
-        service: standardService,
-        isHelp:  true,
-    }
-
+    command.service = standardService
     util.SetCliLoggerFormat(standardService, util.NullString)
     // hcloud service
     if len(commandStr) == 2 {
-        helpCmd.help(commandStr, write)
-        return false, false
+        command.help(commandStr, write)
+        return false
     }
 
     operation := commandStr[2]
@@ -183,23 +175,22 @@ func checkServiceAndOperation(commandStr []string, write io.Writer) (bool, bool)
         if !isHelpParam(operation) {
             util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
             util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, standardService)))
-            return false, false
+            return false
         }
-        helpCmd.help(commandStr, write)
-        return false, false
+        command.help(commandStr, write)
+        return false
     }
 
-    standardOperation, operationList, err := isOperationValid(standardService, operation)
+    operationList, err := isOperationValid(command, operation)
     if err != nil {
         util.Errorln(err)
         fmt.Println()
         AssociationService(write, operationList, standardService, operation)
-        return false, false
+        return false
     }
-
-    commandStr[2] = standardOperation
-    util.SetCliLoggerFormat(standardService, standardOperation)
-    return true, operationList.IsMultiple
+    util.SetCliLoggerFormat(command.service, command.operation)
+    command.isMultiple = operationList.IsMultiple
+    return true
 }
 
 // 获取文件目录和文件名
@@ -300,11 +291,8 @@ func initObsOperation(command *Command) {
     }
 }
 
-func constructCommand(commandStr []string, isMultiple bool) (command Command, region string, regionIndex int, err error) {
+func constructCommand(commandStr []string, command *Command) (region string, regionIndex int, err error) {
     regionIndex = config.IndexInitValue
-    command.service = commandStr[1]
-    command.operation = commandStr[2]
-    command.isMultiple = isMultiple
     command.isHelp = util.IsHelp(commandStr)
     command.commandType = service
 
@@ -314,7 +302,7 @@ func constructCommand(commandStr []string, isMultiple bool) (command Command, re
         return
     }
 
-    if command.definition, err = getProductTemplate(command.service, command.operation, region, command.isMultiple); err != nil {
+    if command.definition, err = getProductTemplate(command, region); err != nil {
         util.CliLogError(err)
         return
     }
@@ -325,35 +313,29 @@ func constructCommand(commandStr []string, isMultiple bool) (command Command, re
 }
 
 // 校验获取的region是否当前接口可用
-func checkRegion(command Command, region string, regionIndex int) error {
-
+func checkRegion(command *Command, region string, regionIndex int) error {
+    split := strings.Split(command.operation, util.RefSeparator)
     if region == util.NullString {
         if !command.isHelp {
             return util.UseError.FomatError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
         }
+        addApiVersionInfo(command, region, split)
         return nil
     }
 
-    var isRegionTrue bool
-    regionList, isLocal, err := GetApiRegionList(command.service, command.operation, command.isMultiple)
+    regionList, isLocal, err := GetApiRegionList(command.service, split, command.isMultiple)
     if err != nil {
         util.CliLogError(err)
         return err
     }
 
-    isRegionTrue = util.IsElemInSlice(region, regionList.RegionList)
-
-    if (isNormalGlobalService(command.service) || isSpecialGlobalService(command.service)) && region == meta.GlobalRegion {
-        isRegionTrue = true
-    }
-    if isRegionTrue {
+    if util.IsElemInSlice(region, regionList.RegionList) {
+        addApiVersionInfo(command, region, split)
         return nil
     }
     if !isLocal {
         return getRegionErrorMessage(regionList.RegionList, region, regionIndex)
     }
-
-    split := strings.Split(command.operation, util.RefSeparator)
     remoteRegionList, err := getApiRegionListFromRemote(command.service, config.RegionListUrl, split, command.isMultiple)
     if err != nil {
         util.CliLogError(err)
@@ -367,11 +349,44 @@ func checkRegion(command Command, region string, regionIndex int) error {
         newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
         newCache.Write()
     }
-    isRegionTrue = util.IsElemInSlice(region, remoteRegionList.RegionList)
-    if isRegionTrue {
+    if util.IsElemInSlice(region, remoteRegionList.RegionList) {
+        addApiVersionInfo(command, region, split)
         return nil
     }
     return getRegionErrorMessage(remoteRegionList.RegionList, region, regionIndex)
+}
+
+// 根据用户输入的接口名和region，拼接接口的版本信息
+func addApiVersionInfo(command *Command, region string, split []string) {
+    if len(split) != 1 || command.operationMap == nil {
+        return
+    }
+    var targetVersion string
+    if region == util.NullString {
+        for _, apiVersions := range command.operationMap {
+            if len(apiVersions) == 0 {
+                continue
+            }
+            targetVersion = apiVersions[len(apiVersions)-1]
+            if !command.isAutoComplete && command.isMultiple {
+                util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, split[0], targetVersion, split[0]))
+            }
+            // 用户未传入region时，拼接该接口的版本map中第一个region下的最新版本号
+            command.operation += util.RefSeparator + targetVersion
+            util.SetCliLoggerFormat(command.service, command.operation)
+            return
+        }
+    } else {
+        if apiVersions, ok := command.operationMap[region]; ok && len(apiVersions) > 0 {
+            targetVersion = apiVersions[len(apiVersions)-1]
+            if !command.isAutoComplete && command.isMultiple && len(apiVersions) > 1 {
+                util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, split[0], targetVersion, split[0]))
+            }
+            // 用户未传入版本号时，拼接其最后一个版本号，即最新的版本号
+            command.operation += util.RefSeparator + targetVersion
+            util.SetCliLoggerFormat(command.service, command.operation)
+        }
+    }
 }
 
 // 获取region报错信息
@@ -390,9 +405,6 @@ func getRegionErrorMessage(regionList []string, region string, regionIndex int) 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
 func getRegionForYaml(commandStr []string, service, operation string, isAutoComplete bool) (string, int) {
     var region string
-    if !strings.EqualFold(meta.EnvType, meta.BetaEnvironment) && (isNormalGlobalService(service) || isSpecialGlobalService(service)) {
-        region = meta.GlobalRegion
-    }
     regionAndProfileValue, regionIndexTemp := getRegionAndProfileValue(commandStr)
     // regionAndProfileValue索引位与对应的值: 0.cli-region的值;1.region的值;2.cli-profile的值;3.profile的值
     if regionAndProfileValue[0] != util.NullString {
@@ -903,28 +915,6 @@ func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[st
     return nil, util.CliError.FomatError(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR))
 }
 
-// cdn服务仅支持全局局点
-func isNormalGlobalService(service string) bool {
-    for index := 0; index < len(NormalGlobalService); index++ {
-        if strings.EqualFold(service, NormalGlobalService[index]) {
-            return true
-        }
-    }
-
-    return false
-}
-
-// iam服务既支持全局局点又支持region局点
-func isSpecialGlobalService(service string) bool {
-    for index := 0; index < len(SpecialGlobalService); index++ {
-        if strings.EqualFold(service, SpecialGlobalService[index]) {
-            return true
-        }
-    }
-
-    return false
-}
-
 func constructUrl(scheme, host, path, query string) string {
     return scheme + "://" + host + path + query
 }
@@ -1241,22 +1231,19 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
         util.UseError.Errorln(err)
         return
     }
-    var originOperation string
-    if len(serviceCmd) > 2 {
-        originOperation = serviceCmd[2]
-    }
-    flag, isMultiple := checkServiceAndOperation(serviceCmd, write)
+    command := &Command{}
+    flag := checkServiceAndOperation(serviceCmd, command, write)
     if !flag {
         return
     }
-
+    originOperation := command.operation
     // 校验参数是否合法
     if err := checkParamsFormat(serviceCmd[3:]); err != nil {
         util.UseError.Errorln(err)
         return
     }
 
-    command, regionValue, regionIndex, err := constructCommand(serviceCmd, isMultiple)
+    regionValue, regionIndex, err := constructCommand(serviceCmd, command)
 
     if err != nil {
         util.Errorln(err)
@@ -1273,7 +1260,7 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
         serviceCmd = append(serviceCmd[:regionIndex], serviceCmd[regionIndex+1:]...)
     }
     // 校验必填参数
-    if err := checkRequiredParam(&command, serviceCmd[3:]); err != nil {
+    if err := checkRequiredParam(command, serviceCmd[3:]); err != nil {
         util.UseError.Errorln(err)
         // 根据用户命令行中传入的接口名中是否有版本号，判断提示中是否添加版本信息
         if len(strings.Split(originOperation, util.RefSeparator)) == 1 {
@@ -1284,7 +1271,7 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
         return
     }
 
-    cliContext, err := NewCLIContext(&command, serviceCmd[3:], regionValue)
+    cliContext, err := NewCLIContext(command, serviceCmd[3:], regionValue)
     if err != nil {
         util.Errorln(err)
         return

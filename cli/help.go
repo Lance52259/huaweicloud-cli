@@ -146,18 +146,25 @@ func AssociationService(write io.Writer, operations *meta.OperationList, service
     split := strings.Split(input, util.RefSeparator)
 
     var serviceParamSlice []string
+    var apiVersionList []string
     for apiName, apiVersions := range operations.ApiList {
-        lowerOperation := strings.ToLower(apiName)
-        if strings.Contains(lowerOperation, strings.ToLower(split[0])) {
-            if len(apiVersions) <= 1 || !operations.IsMultiple {
-                serviceParamSlice = append(serviceParamSlice, apiName)
-                continue
-            }
-            for _, version := range apiVersions {
+        if !strings.Contains(strings.ToLower(apiName), strings.ToLower(split[0])) {
+            continue
+        }
+        if !operations.IsMultiple {
+            serviceParamSlice = append(serviceParamSlice, apiName)
+            continue
+        }
+        apiVersionList = getApiVersionList(apiVersions, apiVersionList)
+        if len(apiVersionList) <= 1 {
+            serviceParamSlice = append(serviceParamSlice, apiName)
+        } else {
+            for _, version := range apiVersionList {
                 targetApiNameAndVersion := spliceApiNameAndVersion(apiName, version)
                 serviceParamSlice = append(serviceParamSlice, targetApiNameAndVersion)
             }
         }
+        apiVersionList = apiVersionList[0:0]
     }
     if len(serviceParamSlice) > 0 {
         fmt.Printf("%s\n\n", util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP))
@@ -288,8 +295,8 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
     fileName := meta.GetFullFileName(service, apiListName)
     isLocalCache := false
     fileCache := meta.NewFileCache(meta.OperationCacheType, fileName, &meta.OperationList{}, false)
-    FileErr := fileCache.Load()
-    if FileErr == nil && !fileCache.IsExpired() {
+    fileErr := fileCache.Load()
+    if fileErr == nil && !fileCache.IsExpired() {
         if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
             isLocalCache = true
             return item, isLocalCache, nil
@@ -308,7 +315,7 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
         return remoteOperations, isLocalCache, nil
     }
 
-    if FileErr == nil && fileCache.IsExpired() {
+    if fileErr == nil && fileCache.IsExpired() {
         fileCache.Write()
         if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
             isLocalCache = true
@@ -413,15 +420,16 @@ func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, er
     return parseAndReturnApiDefinitionV2(apiDefMap)
 }
 
-func getApiDetailFromRemote(service, requestUrl string, operation []string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
-    if isMultiple && len(operation) == 1 {
+func getApiDetailFromRemote(command *Command, requestUrl string, operation []string, region string) (*meta.ApiDefinition, error) {
+    if command.isMultiple && len(operation) == 1 {
         // 如果服务是多版本服务，则接口调用时必须传入版本信息
         return nil, util.UseError.FomatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
     }
-
-    url := fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", requestUrl, service, operation[0], region)
+    var url string
     if region == util.NullString {
-        url = fmt.Sprintf("%v?productshort=%v&name=%v", requestUrl, service, operation[0])
+        url = fmt.Sprintf("%v?productshort=%v&name=%v", requestUrl, command.service, operation[0])
+    } else {
+        url = fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", requestUrl, command.service, operation[0], region)
     }
 
     if len(operation) == 2 {
@@ -437,7 +445,7 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
     if err != nil {
         if requestUrl == config.ApiUrl {
             requestUrl = config.ApiUrlBackup
-            return getApiDetailFromRemote(service, requestUrl, operation, region, isMultiple)
+            return getApiDetailFromRemote(command, requestUrl, operation, region)
         }
         return nil, err
     }
@@ -446,7 +454,7 @@ func getApiDetailFromRemote(service, requestUrl string, operation []string, regi
     if err != nil {
         if requestUrl == config.ApiUrl {
             requestUrl = config.ApiUrlBackup
-            return getApiDetailFromRemote(service, requestUrl, operation, region, isMultiple)
+            return getApiDetailFromRemote(command, requestUrl, operation, region)
         }
         return nil, err
     }
@@ -466,9 +474,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
     // one page 100 api info, one request one page
-    operationList = &meta.OperationList{}
-    apis := make(map[string][]string)
-    operationList.ApiList = apis
+    operationList = &meta.OperationList{ApiList: make(map[string]map[string][]string)}
     for {
         url := fmt.Sprintf("%v?productshort=%v&is_cli_used=true&offset=%v&limit=100", requestUrl, getServiceName(service), offset)
         request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
@@ -503,10 +509,6 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
 }
 
 func getApiRegionListFromRemote(service, requestUrl string, operation []string, isMultiple bool) (*meta.ApiRegionList, error) {
-    if isMultiple && len(operation) == 1 {
-        // 如果服务是多版本服务，则接口调用时必须传入版本信息
-        return nil, util.UseError.FomatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
-    }
     regionListUrl := fmt.Sprintf("%s?product_short=%s&api_name=%s", requestUrl, getServiceName(service), operation[0])
     if len(operation) == 2 {
         regionListUrl += "&info_version=" + operation[1]
@@ -550,19 +552,19 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
     return &regionListInfo, nil
 }
 
-func getProductTemplate(service string, operation string, region string, isMultiple bool) (*meta.ApiDefinition, error) {
-    split := strings.Split(operation, util.RefSeparator)
+func getProductTemplate(command *Command, region string) (*meta.ApiDefinition, error) {
+    split := strings.Split(command.operation, util.RefSeparator)
     suffix := getTemplateNamePrefix(region, split)
-    fileName := meta.GetFullFileName(service, suffix+meta.YamlSuffix)
+    fileName := meta.GetFullFileName(command.service, suffix+meta.YamlSuffix)
     fileCache := meta.NewFileCache(meta.ParamCacheType, fileName, &meta.ApiDefinition{}, false)
     fileErr := fileCache.Load()
     if fileErr == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != util.NullString) {
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
-    remoteApiDef, err := getApiDetailFromRemote(service, config.ApiUrl, split, region, isMultiple)
+    remoteApiDef, err := getApiDetailFromRemote(command, config.ApiUrl, split, region)
     if err == nil {
-        servicePath := meta.GetServicePath(service)
+        servicePath := meta.GetServicePath(command.service)
         err = util.MakeDirIfNotExist(servicePath)
         if err == nil {
             newCache := meta.NewFileCache(meta.ParamCacheType, fileName, remoteApiDef, true)

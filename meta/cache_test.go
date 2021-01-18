@@ -72,7 +72,7 @@ func TestFileCacheUpdateTime(t *testing.T) {
         Description: "huawei cloud cli support open service",
         UpdateTime:  158,
         IsMultiple:  false,
-        ApiList:     map[string][]string{"CreateAmberServers": {"v1", "v2"}},
+        ApiList:     map[string]map[string][]string{"CreateAmberServers": {"cn-xx-2": {"v1", "v2"}}},
     }
 
     operationBytes, err := json.MarshalIndent(operation, util.NullString, util.Tabs)
@@ -99,7 +99,7 @@ func TestFileCacheUpdateTime(t *testing.T) {
         _ = os.Remove(filePath)
         return
     }
-    assert.Equal(t, []string{"v1", "v2"}, operationInfo.ApiList["CreateAmberServers"])
+    assert.Equal(t, []string{"v1", "v2"}, operationInfo.ApiList["CreateAmberServers"]["cn-xx-2"])
     assert.True(t, fCache.IsExpired())
     fCache.Write()
 
@@ -109,7 +109,7 @@ func TestFileCacheUpdateTime(t *testing.T) {
     newOperationInfo, ok := fCache.Data.(*OperationList)
     assert.True(t, ok)
     if ok {
-        assert.Equal(t, []string{"v1", "v2"}, newOperationInfo.ApiList["CreateAmberServers"])
+        assert.Equal(t, []string{"v1", "v2"}, newOperationInfo.ApiList["CreateAmberServers"]["cn-xx-2"])
         assert.False(t, fCache.IsExpired())
     }
     _ = os.Remove(filePath)
