@@ -1203,18 +1203,22 @@ func setProfileFromConfig(cliContext *Context, regionValue, projectId string) er
         return err
     }
 
+    modeValue, modeKey := getReservedItemValueByName(cliContext.options, config.Mode)
+    if err = profile.SetAuthMode(modeValue, modeKey); err != nil {
+        return err
+    }
     if regionValue != util.NullString {
         profile.Region = regionValue
     }
 
-    if projectId == util.NullString {
-        if profile.ProjectId == util.NullString && cliContext.command.hasProjectIdParam {
-            setProjectIdByRemote(&profile)
-        }
-    } else {
+    if projectId != util.NullString {
         if err = profile.SetProjectId(projectId); err != nil {
             return err
         }
+    }
+
+    if profile.ProjectId == util.NullString && cliContext.command.hasProjectIdParam {
+        setProjectIdByRemote(&profile)
     }
 
     if err = exchangeCurrentToken(cliContext.command.hasProjectIdParam, &profile); err != nil {

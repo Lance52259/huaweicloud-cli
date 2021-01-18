@@ -91,15 +91,17 @@ func TestUseAnonymousParamCheck(t *testing.T) {
 func TestAddDomainIdHeader(t *testing.T) {
     SetInnerRequestFlag()
     meta.SetDefaultPath()
-    serviceCmd := append(commonServiceCmd, "--domain-id=TESTdomainId")
+    serviceCmd := append(commonServiceCmd, "--domain-id=38xxxxxxxxxxxxxxxxxxxxxxxxxxxx28")
     command, region, _, err := constructCommand(serviceCmd, false)
     assert.Nil(t, err)
     ctx, err := NewCLIContext(&command, serviceCmd, region)
     assert.Nil(t, err)
     cliRequest, _ := ctx.constructCLIRequest()
-    err = ctx.addDomainIdHeader(&cliRequest, meta.AkSk, true)
+    config.IsGlobalService = true
+    err = ctx.addDomainIdHeader(&cliRequest)
     assert.Equal(t, 1, len(cliRequest.Headers))
     assert.Nil(t, err)
+    config.IsGlobalService = false
 }
 
 func TestUseAnonymousProfile(t *testing.T) {
@@ -210,10 +212,9 @@ func TestGetAnonymousAKSK(t *testing.T) {
     assert.Nil(t, err)
     ctx, err := NewCLIContext(&command, commonServiceCmd, region)
     assert.Nil(t, err)
-    accessKey, secretKey, domainId := ctx.getAnonymousAKSK()
+    accessKey, secretKey := ctx.getAnonymousAKSK()
     assert.True(t, len(accessKey) > 0)
     assert.True(t, len(secretKey) > 0)
-    assert.True(t, len(domainId) == 0)
 }
 
 func TestGetOutPutParamsFromSlice(t *testing.T) {
@@ -362,6 +363,18 @@ func TestGetInputJsonFile(t *testing.T) {
     ctx.options = append(ctx.options, "--cli-jsonInput=aa.bb")
     err = ctx.getInputJsonFile()
     assert.NotNil(t, err)
+}
+
+func TestGetAuthMode(t *testing.T) {
+    command := &Command{service: "obs"}
+    ctx := &Context{command: command}
+    authMode := ctx.getAuthMode()
+    assert.Equal(t, meta.ObsAkSk, authMode)
+    profile := &config.Profile{AuthMode: meta.AkSk}
+    ctx.profile = profile
+    ctx.command.service = "iam"
+    authMode = ctx.getAuthMode()
+    assert.Equal(t, meta.AkSk, authMode)
 }
 
 func TestGetJsonInputProjectId(t *testing.T) {

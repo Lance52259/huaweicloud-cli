@@ -52,7 +52,10 @@ func NewCLIContext(command *Command, inputParams []string, regionValue string) (
         return nil, err
     }
 
-    projectId := getInputProjectId(cliContext, inputParams)
+    var projectId string
+    if cliContext.command.hasProjectIdParam {
+        projectId = getInputProjectId(cliContext, inputParams)
+    }
     err = cliContext.setProfile(regionValue, projectId)
     if err != nil {
         return nil, err
@@ -212,9 +215,8 @@ func (ctx *Context) getInputJsonFile() error {
     return nil
 }
 
-// 从ctx.authParams获取AK,SK,domain-id
-func (ctx *Context) getAnonymousAKSK() (accessKey, secretKey, domainId string) {
-
+// 从ctx.authParams获取AK,SK
+func (ctx *Context) getAnonymousAKSK() (accessKey, secretKey string) {
     for index := 0; index < len(ctx.authParams); index++ {
         authParam := ctx.authParams[index]
         paramKey, paramValue := getParamDetail(authParam)
@@ -222,11 +224,8 @@ func (ctx *Context) getAnonymousAKSK() (accessKey, secretKey, domainId string) {
             accessKey = paramValue
         } else if (secretKey == util.NullString && paramKey == config.SecretKey) || paramKey == config.SecretKeyWithCli {
             secretKey = paramValue
-        } else if config.IsGlobalService && ((domainId == util.NullString && paramKey == config.DomainId) || paramKey == config.DomainIdWithCli) {
-            domainId = paramValue
         }
     }
-
     return
 }
 
@@ -240,7 +239,6 @@ func (ctx *Context) setProfile(regionValue, projectId string) error {
     } else {
         err = setProfileFromConfig(ctx, regionValue, projectId)
     }
-
     return err
 }
 
@@ -470,14 +468,6 @@ func (ctx *Context) getAuthMode() meta.AuthMode {
     if strings.EqualFold(obsServer, ctx.command.service) {
         return meta.ObsAkSk
     }
-
-    // 默认以用户输入的mode为准
-    optionValue, _ := getReservedItemValueByName(ctx.options, config.Mode)
-    if len(optionValue) != 0 {
-        return meta.AuthMode(optionValue)
-    }
-
-    // 用户未输入mode时以配置文件中的mode为准
     return ctx.profile.AuthMode
 }
 
@@ -508,21 +498,23 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
     cliRequest.Scheme = tagHttps
     authMode := ctx.getAuthMode()
     cliRequest.AuthMode = authMode
-
-    if err := ctx.addDomainIdHeader(cliRequest, authMode, config.IsGlobalService); err != nil {
+    if err := ctx.addDomainIdHeader(cliRequest); err != nil {
         return util.UseError.FomatError(err)
     }
     return nil
 }
 
-func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest, authMode meta.AuthMode, globalService bool) error {
+func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest) error {
     // 全局服务的AK/SK模式时，请求头添加 "X-Domain-Id"
-    if globalService && authMode == meta.AkSk {
+    if config.IsGlobalService && ctx.profile.AuthMode == meta.AkSk {
         if len(ctx.authParams) > 0 {
-            if targetValue, _ := getReservedItemValueByName(ctx.authParams, config.DomainId); targetValue != util.NullString {
-                cliRequest.Headers = append(cliRequest.Headers, util.ParamPrefix+xDomainId+util.EqualSign+targetValue)
-                return nil
+            domainId, _ := getReservedItemValueByName(ctx.authParams, config.DomainId)
+            if err := ctx.profile.SetDomainId(domainId); err != nil {
+                return util.UseError.FomatError(err)
             }
+        }
+        if ctx.profile.DomainId == util.NullString {
+            setDomainIdByRemote(ctx.profile)
         }
         if ctx.profile.DomainId != util.NullString {
             cliRequest.Headers = append(cliRequest.Headers, util.ParamPrefix+xDomainId+util.EqualSign+ctx.profile.DomainId)
