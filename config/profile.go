@@ -263,7 +263,7 @@ func (p Profile) IsValid() error {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, p.ProfileName, p.ProfileName))
     }
     switch p.AuthMode {
-    case meta.AkSk, meta.ObsAkSk:
+    case meta.AkSk:
         if !p.IsAKSKValid() {
             return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.AkSk), AccessKey+util.Comma+SecretKey))
         }

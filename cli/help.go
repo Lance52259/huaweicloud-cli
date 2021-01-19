@@ -155,16 +155,12 @@ func AssociationService(write io.Writer, operations *meta.OperationList, service
             serviceParamSlice = append(serviceParamSlice, apiName)
             continue
         }
-        apiVersionList = getApiVersionList(apiVersions, apiVersionList)
+        apiVersionList = getApiVersionList(apiVersions, apiName)
         if len(apiVersionList) <= 1 {
             serviceParamSlice = append(serviceParamSlice, apiName)
         } else {
-            for _, version := range apiVersionList {
-                targetApiNameAndVersion := spliceApiNameAndVersion(apiName, version)
-                serviceParamSlice = append(serviceParamSlice, targetApiNameAndVersion)
-            }
+            serviceParamSlice = append(serviceParamSlice, apiVersionList...)
         }
-        apiVersionList = apiVersionList[0:0]
     }
     if len(serviceParamSlice) > 0 {
         fmt.Printf("%s\n\n", util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP))

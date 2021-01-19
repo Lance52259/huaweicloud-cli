@@ -614,10 +614,10 @@ func TestAddApiVersion(t *testing.T) {
     versionList := operationList.ApiList["testApi"]["cn-xx-2"]
     versionList = addApiVersion(versionList, "v1")
     assert.Equal(t, 1, len(versionList))
-    assert.True(t, "v1" == versionList[0])
+    assert.Equal(t, "v1", versionList[0])
     versionList = addApiVersion(versionList, "v1")
     versionList = addApiVersion(versionList, "v2")
-    assert.True(t, "v2" == versionList[1])
+    assert.Equal(t, "v2", versionList[1])
     assert.Equal(t, 2, len(versionList))
 
 }

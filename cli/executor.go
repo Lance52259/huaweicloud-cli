@@ -301,7 +301,9 @@ func constructCommand(commandStr []string, command *Command) (region string, reg
     if err = checkRegion(command, region, regionIndex); err != nil {
         return
     }
-
+    // 根据region信息添加接口版本信息
+    addApiVersionInfo(command, region)
+    util.SetCliLoggerFormat(command.service, command.operation)
     if command.definition, err = getProductTemplate(command, region); err != nil {
         util.CliLogError(err)
         return
@@ -314,29 +316,27 @@ func constructCommand(commandStr []string, command *Command) (region string, reg
 
 // 校验获取的region是否当前接口可用
 func checkRegion(command *Command, region string, regionIndex int) error {
-    split := strings.Split(command.operation, util.RefSeparator)
     if region == util.NullString {
         if !command.isHelp {
             return util.UseError.FomatError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
         }
-        addApiVersionInfo(command, region, split)
         return nil
     }
 
-    regionList, isLocal, err := GetApiRegionList(command.service, split, command.isMultiple)
+    operationSplit := strings.Split(command.operation, util.RefSeparator)
+    regionList, isLocal, err := GetApiRegionList(command.service, operationSplit, command.isMultiple)
     if err != nil {
         util.CliLogError(err)
         return err
     }
 
     if util.IsElemInSlice(region, regionList.RegionList) {
-        addApiVersionInfo(command, region, split)
         return nil
     }
     if !isLocal {
         return getRegionErrorMessage(regionList.RegionList, region, regionIndex)
     }
-    remoteRegionList, err := getApiRegionListFromRemote(command.service, config.RegionListUrl, split, command.isMultiple)
+    remoteRegionList, err := getApiRegionListFromRemote(command.service, config.RegionListUrl, operationSplit, command.isMultiple)
     if err != nil {
         util.CliLogError(err)
         return err
@@ -344,20 +344,20 @@ func checkRegion(command *Command, region string, regionIndex int) error {
 
     regionListPath := meta.GetServicePath(command.service) + meta.RegionListDir
     if err = util.MakeDirIfNotExist(regionListPath); err == nil {
-        suffix := getTemplateNamePrefix(meta.RegionListFile, split)
+        suffix := getTemplateNamePrefix(meta.RegionListFile, operationSplit)
         fileName := filepath.Join(meta.GetServicePath(command.service), meta.RegionListDir, suffix+meta.JsonSuffix)
         newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
         newCache.Write()
     }
     if util.IsElemInSlice(region, remoteRegionList.RegionList) {
-        addApiVersionInfo(command, region, split)
         return nil
     }
     return getRegionErrorMessage(remoteRegionList.RegionList, region, regionIndex)
 }
 
 // 根据用户输入的接口名和region，拼接接口的版本信息
-func addApiVersionInfo(command *Command, region string, split []string) {
+func addApiVersionInfo(command *Command, region string) {
+    split := strings.Split(command.operation, util.RefSeparator)
     if len(split) != 1 || command.operationMap == nil {
         return
     }
@@ -373,7 +373,6 @@ func addApiVersionInfo(command *Command, region string, split []string) {
             }
             // 用户未传入region时，拼接该接口的版本map中第一个region下的最新版本号
             command.operation += util.RefSeparator + targetVersion
-            util.SetCliLoggerFormat(command.service, command.operation)
             return
         }
     } else {
@@ -384,7 +383,6 @@ func addApiVersionInfo(command *Command, region string, split []string) {
             }
             // 用户未传入版本号时，拼接其最后一个版本号，即最新的版本号
             command.operation += util.RefSeparator + targetVersion
-            util.SetCliLoggerFormat(command.service, command.operation)
         }
     }
 }
@@ -497,14 +495,14 @@ func doLogCmd(multiLevelCmd []string, write io.Writer) {
 
     err := checkParamsFormat(multiLevelCmd[3:])
     if err != nil {
-        util.Errorln(err)
+        util.UseError.Errorln(err)
         util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, logOperate, operation)))
         return
     }
 
     paramMap, err := checkLogSetParam(parseInputParamToMap(multiLevelCmd[3:]))
     if err != nil {
-        util.Errorln(err)
+        util.UseError.Errorln(err)
         util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, logOperate, operation)))
         return
     }
@@ -1232,8 +1230,7 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
         return
     }
     command := &Command{}
-    flag := checkServiceAndOperation(serviceCmd, command, write)
-    if !flag {
+    if !checkServiceAndOperation(serviceCmd, command, write) {
         return
     }
     originOperation := command.operation

@@ -186,23 +186,22 @@ func getLogParam(apiName string) []string {
 
 // 获取服务参数列表
 func getServiceParam(serviceName, operation string, parameter []string) ([]string, error) {
-    command := &Command{service: serviceName, isAutoComplete: true}
+    authCompleteCommand := &Command{service: serviceName, isAutoComplete: true}
     var paramSlice []string
-    operationList, err := isOperationValid(command, operation)
+    operationList, err := isOperationValid(authCompleteCommand, operation)
     if err != nil {
         return nil, err
     }
-    command.isMultiple = operationList.IsMultiple
-    region, regionIndex := getRegionForYaml(parameter, command.service, command.operation, command.isAutoComplete)
-    if err = checkRegion(command, region, regionIndex); err != nil {
-        return nil, err
-    }
-    command.definition, err = getProductTemplate(command, region)
+    authCompleteCommand.isMultiple = operationList.IsMultiple
+    region, _ := getRegionForYaml(parameter, authCompleteCommand.service, authCompleteCommand.operation, true)
+    // 根据region信息添加接口版本信息
+    addApiVersionInfo(authCompleteCommand, region)
+    authCompleteCommand.definition, err = getProductTemplate(authCompleteCommand, region)
     if err != nil {
         return nil, err
     }
     // 处理参数，非必要参数不展示
-    for _, param := range command.definition.Params {
+    for _, param := range authCompleteCommand.definition.Params {
         printHiddenParams := hiddenParams
         if util.IsContainParam(serviceName, denyAkSkService) {
             printHiddenParams = denyAkSkHiddenParams

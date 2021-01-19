@@ -127,27 +127,28 @@ func buildExchangeTokenCtx(hasProjectIdParam bool, changeTokenCtx *Context) erro
 }
 
 func checkAndGetAuthYaml(operation, region string, ctx *Context) error {
-    command := &Command{service: iamServer}
+    authCommand := &Command{service: iamServer}
     tempLang := requestHeaderLang
-    operationList, err := isOperationValid(command, operation)
+    operationList, err := isOperationValid(authCommand, operation)
     if err != nil {
         if requestHeaderLang == requestHeaderCn {
             return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, operation))
         }
         requestHeaderLang = requestHeaderCn
-        operationList, err = isOperationValid(command, operation)
+        operationList, err = isOperationValid(authCommand, operation)
         if err != nil {
             return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, operation))
         }
     }
-    command.isMultiple = operationList.IsMultiple
-    command.definition, err = getProductTemplate(command, region)
+    authCommand.isMultiple = operationList.IsMultiple
+    addApiVersionInfo(authCommand, region)
+    authCommand.definition, err = getProductTemplate(authCommand, region)
     if err != nil {
         return err
     }
     requestHeaderLang = tempLang
-    getAuthTemplate(command.definition, ctx.bodyParams)
-    ctx.command = command
+    getAuthTemplate(authCommand.definition, ctx.bodyParams)
+    ctx.command = authCommand
     return nil
 }
 
@@ -203,7 +204,8 @@ func processUserAuth(ctx *Context) (string, error) {
         return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     util.CLIDebug("Request url: " + url)
-    if ctx.command.operation == getProjectId || ctx.command.operation == getDomainId {
+    originApiWithoutVersion := strings.Split(ctx.command.operation, util.RefSeparator)[0]
+    if originApiWithoutVersion == getProjectId || originApiWithoutVersion == getDomainId {
         if err := getCredential(request, ctx.profile, ctx.profile.AuthMode); err != nil {
             return util.NullString, err
         }
@@ -212,10 +214,10 @@ func processUserAuth(ctx *Context) (string, error) {
     if err != nil {
         return util.NullString, err
     }
-    if ctx.command.operation == getProjectId {
+    if originApiWithoutVersion == getProjectId {
         return parseProjectOrDomainId(response, "projects")
     }
-    if ctx.command.operation == getDomainId {
+    if originApiWithoutVersion == getDomainId {
         return parseProjectOrDomainId(response, "domains")
     }
 

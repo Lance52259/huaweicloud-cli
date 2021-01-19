@@ -7,6 +7,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "sort"
     "testing"
 )
 
@@ -124,7 +125,8 @@ func TestGetParamMessage(t *testing.T) {
     apis := map[string]map[string][]string{
         "get":    {"cn-xx-2": {"v1", "v2"}},
         "delete": {"cn-xx-2": {"v2", "v1"}},
-        "post":   {"cn-xx-2": {"v1"}}}
+        "post":   {"cn-xx-2": {"v1"}},
+    }
     operationList.ApiList = apis
 
     result := getParamMessage(operationList)
@@ -194,9 +196,9 @@ func TestRemoveDuplicateParams(t *testing.T) {
 }
 
 func TestGetApiVersionList(t *testing.T) {
-    apiList := map[string][]string{"test1": {"v1", ""}, "test2": {"v2"}}
-    var versionList []string
-    apiVersionList := getApiVersionList(apiList, versionList)
+    apiList := map[string][]string{"cn-xx-1": {"v1", ""}, "cn-xx-2": {"v2"}}
+    apiVersionList := getApiVersionList(apiList, "testApi")
+    sort.Strings(apiVersionList)
     assert.Equal(t, 3, len(apiVersionList))
-    assert.Equal(t, "", apiVersionList[0])
+    assert.Equal(t, "testApi/", apiVersionList[0])
 }

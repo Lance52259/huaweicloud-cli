@@ -15,7 +15,6 @@ const (
     // 服务名称
     obsServer     = "obs"
     iamServer     = "iam"
-    cdnServer     = "cdn"
     meetingServer = "Meeting"
 
     // 接口名称

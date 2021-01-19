@@ -631,7 +631,6 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
     meta.SetDefaultPath()
     operations, _, err := getServiceOperations("HWCloudCliTest")
 
-
     assert.Nil(t, err)
     assert.NotNil(t, operations)
     if err != nil || operations == nil {
@@ -644,13 +643,13 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
     }
     standApi, versionMap := apiContainParamIgnoreCase(api, operations)
     assert.Equal(t, api, standApi)
-    assert.True(t, versionMap != nil)
+    assert.NotNil(t, versionMap)
     versionList, ok := versionMap["br-iaas-odin1"]
     assert.True(t, ok)
     api += util.RefSeparator + versionList[len(versionList)-1]
     standApi, versionMap = apiContainParamIgnoreCase(api, operations)
     assert.Equal(t, api, standApi)
-    assert.True(t, versionMap != nil)
+    assert.NotNil(t, versionMap)
 }
 
 func TestGetFileDirAndName(t *testing.T) {
@@ -807,13 +806,13 @@ func TestAddApiVersionInfo(t *testing.T) {
         operationMap: map[string][]string{"cn-xx-2": {"v0", "v1"}},
         isMultiple:   false,
     }
-    addApiVersionInfo(command, "cn-xx-2", []string{"apiTest"})
+    addApiVersionInfo(command, "cn-xx-2")
     assert.Equal(t, "apiTest/v1", command.operation)
     command.operation = "apiTest"
-    addApiVersionInfo(command, "", []string{"apiTest"})
+    addApiVersionInfo(command, "")
     assert.Equal(t, "apiTest/v1", command.operation)
     command.operationMap = map[string][]string{"cn-xx-2": {""}}
     command.operation = "apiTest"
-    addApiVersionInfo(command, "cn-xx-2", []string{"apiTest"})
+    addApiVersionInfo(command, "cn-xx-2")
     assert.Equal(t, "apiTest/", command.operation)
 }
