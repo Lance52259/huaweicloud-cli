@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -7,6 +7,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "sort"
     "testing"
 )
 
@@ -18,7 +19,8 @@ func TestCommand(t *testing.T) {
     util.NewCliLogger(logConfig)
     meta.SetDefaultPath()
     serviceCmd := []string{"hcloud", "HWCloudCliTest", "ApiexplorerAuthFalse", "--region=br-iaas-odin1", "--help",}
-    command, _, _, err := constructCommand(serviceCmd, false)
+    command := &Command{isMultiple: false, service: "HWCloudCliTest", operation: "ApiexplorerAuthFalse"}
+    _, _, err := constructCommand(serviceCmd, command)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -46,8 +48,8 @@ Params:
 `
     assert.Equal(t, expect, write.String())
     serviceCmd = []string{"hcloud", "HWCloudCliTest", "KeystoneAssociateGroupWithProjectPermission/v1", "--region=br-iaas-odin1", "--help",}
-
-    command, _, _, err = constructCommand(serviceCmd, true)
+    command = &Command{isMultiple: true, service: "HWCloudCliTest", operation: "KeystoneAssociateGroupWithProjectPermission/v1"}
+    _, _, err = constructCommand(serviceCmd, command)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -77,13 +79,13 @@ Params:
         "--region=br-iaas-odin1",
         "--project_id=123456",
     }
-
-    command, region, _, err := constructCommand(serviceCmd, false)
+    command = &Command{isMultiple: false, service: "HWCloudCliTest", operation: "AddResource"}
+    region, _, err := constructCommand(serviceCmd, command)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    ctx, err := NewCLIContext(&command, serviceCmd[3:], region)
+    ctx, err := NewCLIContext(command, serviceCmd[3:], region)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -120,10 +122,10 @@ func TestGetParamMessage(t *testing.T) {
         IsMultiple: true,
     }
 
-    apis := map[string][]string{
-        "get":    {"v1", "v2"},
-        "delete": {"v2", "v1"},
-        "post":   {"v1"},
+    apis := map[string]map[string][]string{
+        "get":    {"cn-xx-2": {"v1", "v2"}},
+        "delete": {"cn-xx-2": {"v2", "v1"}},
+        "post":   {"cn-xx-2": {"v1"}},
     }
     operationList.ApiList = apis
 
@@ -191,4 +193,12 @@ func TestRemoveDuplicateParams(t *testing.T) {
     serviceCmd = append(serviceCmd, "CreateDbUser")
     result = removeDuplicateParams(serviceCmd)
     assert.Equal(t, expected, result)
+}
+
+func TestGetApiVersionList(t *testing.T) {
+    apiList := map[string][]string{"cn-xx-1": {"v1", ""}, "cn-xx-2": {"v2"}}
+    apiVersionList := getApiVersionList(apiList, "testApi")
+    sort.Strings(apiVersionList)
+    assert.Equal(t, 3, len(apiVersionList))
+    assert.Equal(t, "testApi/", apiVersionList[0])
 }

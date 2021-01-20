@@ -15,7 +15,6 @@ const (
     // 服务名称
     obsServer     = "obs"
     iamServer     = "iam"
-    cdnServer     = "cdn"
     meetingServer = "Meeting"
 
     // 接口名称
@@ -118,8 +117,6 @@ var (
     hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}
     denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}
     denyAkSkService      = []string{meetingServer}
-    NormalGlobalService  = []string{cdnServer}
-    SpecialGlobalService = []string{iamServer}
     InnerRequestFlag     = false
     requestHeaderLang    = requestHeaderCn
     numberTypeList       = []string{string(integerType), string(numberType), string(floatType)}
@@ -312,8 +309,8 @@ var (
     requestMethodList    = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
     authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth}
     cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun}
-    regionConflictApi    = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0"}
-    CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1"}
+    regionConflictApi    = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0", "RDS/CreateInstance"}
+    CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1", "Meeting/ShowMeetingFileList"}
     AkSkAuthentication   = []string{config.AccessKey, config.SecretKey}
     UserAuthentication   = []string{config.UserName, config.Password, config.Domain}
     timeoutParamList     = []string{config.ConnectTimeout, config.ReadTimeout, config.ConnectTimeoutWithCli,

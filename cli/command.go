@@ -20,6 +20,8 @@ type Command struct {
     hasProjectIdParam bool                // 接口的project_id参数是否位于path位置
     definition        *meta.ApiDefinition // 命令模板
     isHelp            bool                // 是否是 帮助命令
+    isAutoComplete    bool                // 是否是 自动补全
+    operationMap      map[string][]string // 目标接口的region和版本信息
 
     // context解析后接口调用前调用
     HandleBeforeRequest func(*Context, *meta.CLIRequest) error
@@ -55,21 +57,40 @@ func printServiceOperations(service string, write io.Writer) error {
     return nil
 }
 
-func getParamMessage(operations *meta.OperationList) (serviceParamSlice []string) {
-    for apiName, versionList := range operations.ApiList {
-        if !operations.IsMultiple || len(versionList) <= 1 {
-            serviceParamSlice = append(serviceParamSlice, apiName)
-            continue
+func getParamMessage(operations *meta.OperationList) []string {
+    var serviceApiList []string
+    if !operations.IsMultiple {
+        for apiName := range operations.ApiList {
+            serviceApiList = append(serviceApiList, apiName)
         }
-        for _, version := range versionList {
-            apiNameAndVersion := spliceApiNameAndVersion(apiName, version)
-            serviceParamSlice = append(serviceParamSlice, apiNameAndVersion)
+        sort.Strings(serviceApiList)
+        return serviceApiList
+    }
+    var apiVersionList []string
+    for apiName, versionList := range operations.ApiList {
+        apiVersionList = getApiVersionList(versionList, apiName)
+        if len(apiVersionList) <= 1 {
+            serviceApiList = append(serviceApiList, apiName)
+        } else {
+            serviceApiList = append(serviceApiList, apiVersionList...)
         }
     }
+    sort.Strings(serviceApiList)
+    return serviceApiList
+}
 
-    sort.Strings(serviceParamSlice)
-
-    return
+// 获取api的所有version信息列表
+func getApiVersionList(apiList map[string][]string, apiName string) []string {
+    var apiVersionLists []string
+    for _, versionList := range apiList {
+        for _, version := range versionList {
+            targetApiNameAndVersion := spliceApiNameAndVersion(apiName, version)
+            if !util.IsElemInSlice(targetApiNameAndVersion, apiVersionLists) {
+                apiVersionLists = append(apiVersionLists, targetApiNameAndVersion)
+            }
+        }
+    }
+    return apiVersionLists
 }
 
 func printOperationDescription(description string, write io.Writer) {

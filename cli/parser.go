@@ -100,53 +100,58 @@ func parseOperations(response *http.Response, operationList *meta.OperationList)
 }
 
 func parseApiArr(apiArr []interface{}, operationList *meta.OperationList) {
+    var operationMap map[string][]string
+    var regionId string
+    var infoVersion string
+    var isMulti bool
     for index := 0; index < len(apiArr); index++ {
         // 接口版本切片
         apiMap, ok := apiArr[index].(map[string]interface{})
         if !ok {
             continue
         }
-
         if operation, ok := apiMap["name"].(string); ok {
-            // 尚无版本信息，就赋值空切片
-            if versions := operationList.ApiList[operation]; versions == nil {
-                operationList.ApiList[operation] = make([]string, 0)
-            }
-            // 如果没有版本号(旧的返回值), 则接口版本为空切片
-            isMulti, ok := apiMap["is_multiple_version"].(bool)
+            regionId, ok = apiMap["region_id"].(string)
             if !ok {
                 continue
             }
-            // 有版本信息，说明服务为多版本服务
+            infoVersion, ok = apiMap["info_version"].(string)
+            if !ok {
+                continue
+            }
+            isMulti, ok = apiMap["is_multiple_version"].(bool)
+            if !ok {
+                continue
+            }
+            // 尚无region信息，就赋值空map
+            operationMap, ok = operationList.ApiList[operation]
+            if !ok || operationMap == nil {
+                operationMap = map[string][]string{regionId: make([]string, 0)}
+                operationList.ApiList[operation] = operationMap
+            }
+            // 在接口该region对应的切片中添加版本信息
+            operationMap[regionId] = addApiVersion(operationMap[regionId], infoVersion)
+            // "is_multiple_version"的值为true，说明服务为多版本服务
             if !operationList.IsMultiple && isMulti {
                 operationList.IsMultiple = isMulti
-            }
-            // 有版本信息就添加版本信息
-            if infoVersion, ok := apiMap["info_version"].(string); ok {
-                addApiVersion(operationList, infoVersion, operation)
             }
         }
 
     }
 }
 
-func addApiVersion(operationList *meta.OperationList, infoVersion, operation string) {
-    if len(operationList.ApiList[operation]) == 0 {
-        operationList.ApiList[operation] = append(operationList.ApiList[operation], infoVersion)
+// 将接口的版本号信息保存在接口下的切片中
+func addApiVersion(operationVersionList []string, infoVersion string) []string {
+    if len(operationVersionList) == 0 {
+        operationVersionList = append(operationVersionList, infoVersion)
     } else {
-        repeat := false
-        for i := 0; i < len(operationList.ApiList[operation]); i++ {
-            if operationList.ApiList[operation][i] == infoVersion {
-                repeat = true
-                break
-            }
-        }
-        if !repeat {
-            operationList.ApiList[operation] = append(operationList.ApiList[operation], infoVersion)
+        if !util.IsElemInSlice(infoVersion, operationVersionList) {
+            operationVersionList = append(operationVersionList, infoVersion)
             // 按字母顺序保存
-            sort.Strings(operationList.ApiList[operation])
+            sort.Strings(operationVersionList)
         }
     }
+    return operationVersionList
 }
 
 func getServiceName(service string) string {

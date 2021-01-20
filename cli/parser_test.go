@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
@@ -571,9 +571,7 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
 }
 
 func TestParseOperations(t *testing.T) {
-    operationList := &meta.OperationList{}
-    apis := make(map[string][]string)
-    operationList.ApiList = apis
+    operationList := &meta.OperationList{ApiList: make(map[string]map[string][]string, 0)}
     InnerRequestFlag = true
     meta.SetDefaultPath()
     url := config.ApiListUrl + "?productshort=" + getServiceName("HWCloudCliTest") + "&is_cli_used=true&offset=0&limit=100"
@@ -588,9 +586,7 @@ func TestParseOperations(t *testing.T) {
 }
 
 func TestParseApiArr(t *testing.T) {
-    operationList := &meta.OperationList{}
-    apis := make(map[string][]string)
-    operationList.ApiList = apis
+    operationList := &meta.OperationList{ApiList: make(map[string]map[string][]string, 0)}
     InnerRequestFlag = true
     meta.SetDefaultPath()
     services, _, _, err := getAllService()
@@ -614,16 +610,15 @@ func TestParseApiArr(t *testing.T) {
 }
 
 func TestAddApiVersion(t *testing.T) {
-    operationList := &meta.OperationList{}
-    apis := make(map[string][]string)
-    operationList.ApiList = apis
-    addApiVersion(operationList, "v1", "test")
-    assert.Equal(t, 1, len(operationList.ApiList["test"]))
-    assert.True(t, "v1" == operationList.ApiList["test"][0])
-    addApiVersion(operationList, "v1", "test")
-    addApiVersion(operationList, "v2", "test")
-    assert.True(t, "v2" == operationList.ApiList["test"][1])
-    assert.Equal(t, 2, len(operationList.ApiList["test"]))
+    operationList := &meta.OperationList{ApiList: map[string]map[string][]string{"testApi": {"cn-xx-2": make([]string, 0)}}}
+    versionList := operationList.ApiList["testApi"]["cn-xx-2"]
+    versionList = addApiVersion(versionList, "v1")
+    assert.Equal(t, 1, len(versionList))
+    assert.Equal(t, "v1", versionList[0])
+    versionList = addApiVersion(versionList, "v1")
+    versionList = addApiVersion(versionList, "v2")
+    assert.Equal(t, "v2", versionList[1])
+    assert.Equal(t, 2, len(versionList))
 
 }
 

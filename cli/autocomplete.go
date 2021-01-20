@@ -132,7 +132,7 @@ func getSystemParam(args []string, currentArgs string) []string {
 
 // 获取服务接口或参数
 func getServiceParameter(args []string, currentArgs string, Parameter []string) []string {
-    var ServiceParamSlice []string
+    var serviceParamSlice []string
     serviceName := strings.ToLower(args[0])
     operation := args[1]
     if len(args) == 2 {
@@ -140,16 +140,7 @@ func getServiceParameter(args []string, currentArgs string, Parameter []string) 
         if err != nil {
             return nil
         }
-        for apiName, versionList := range operations.ApiList {
-            if !operations.IsMultiple || len(versionList) <= 1 {
-                ServiceParamSlice = append(ServiceParamSlice, apiName)
-                continue
-            }
-            for _, version := range versionList {
-                targetApiNameAndVersion := spliceApiNameAndVersion(apiName, version)
-                ServiceParamSlice = append(ServiceParamSlice, targetApiNameAndVersion)
-            }
-        }
+        serviceParamSlice = getParamMessage(operations)
     }
     if strings.HasPrefix(currentArgs, util.ParamOnePrefix) || (len(args) == 3 && currentArgs == util.NullString) {
         serviceParam, err := getServiceParam(serviceName, operation, Parameter)
@@ -159,9 +150,9 @@ func getServiceParameter(args []string, currentArgs string, Parameter []string) 
 
         // 添加默认参数
         serviceParam = addDefaultParam(serviceParam)
-        ServiceParamSlice = serviceParam
+        serviceParamSlice = serviceParam
     }
-    return ServiceParamSlice
+    return serviceParamSlice
 }
 
 // 拼接api接口名和版本号
@@ -194,23 +185,23 @@ func getLogParam(apiName string) []string {
 }
 
 // 获取服务参数列表
-func getServiceParam(serviceName, operation string, Parameter []string) ([]string, error) {
-    var command Command
+func getServiceParam(serviceName, operation string, parameter []string) ([]string, error) {
+    authCompleteCommand := &Command{service: serviceName, isAutoComplete: true}
     var paramSlice []string
-
-    region, _ := getRegionForYaml(Parameter, serviceName, operation, true)
-
-    standardOperation, operationList, err := isOperationValid(serviceName, operation)
+    operationList, err := isOperationValid(authCompleteCommand, operation)
     if err != nil {
         return nil, err
     }
-
-    command.definition, err = getProductTemplate(serviceName, standardOperation, region, operationList.IsMultiple)
+    authCompleteCommand.isMultiple = operationList.IsMultiple
+    region, _ := getRegionForYaml(parameter, authCompleteCommand.service, authCompleteCommand.operation, true)
+    // 根据region信息添加接口版本信息
+    addApiVersionInfo(authCompleteCommand, region)
+    authCompleteCommand.definition, err = getProductTemplate(authCompleteCommand, region)
     if err != nil {
         return nil, err
     }
     // 处理参数，非必要参数不展示
-    for _, param := range command.definition.Params {
+    for _, param := range authCompleteCommand.definition.Params {
         printHiddenParams := hiddenParams
         if util.IsContainParam(serviceName, denyAkSkService) {
             printHiddenParams = denyAkSkHiddenParams

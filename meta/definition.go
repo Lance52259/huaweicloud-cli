@@ -62,10 +62,10 @@ type ServiceList struct {
 }
 
 type OperationList struct {
-    Description string              `json:"description"`
-    UpdateTime  int64               `json:"updateTime"`
-    IsMultiple  bool                `json:"isMultiple"`
-    ApiList     map[string][]string `json:"apiList,omitempty"`
+    Description string                         `json:"description"`
+    UpdateTime  int64                          `json:"updateTime"`
+    IsMultiple  bool                           `json:"isMultiple"`
+    ApiList     map[string]map[string][]string `json:"apiList,omitempty"`
 }
 
 type ApiRegionList struct {

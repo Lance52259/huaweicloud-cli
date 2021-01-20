@@ -17,39 +17,46 @@ func TestCheckServiceCommand(t *testing.T) {
     write.Reset()
     InnerRequestFlag = true
     serviceCmd := []string{"hcloud", "--cli-profile"}
-    flag, isMultiple := checkServiceAndOperation(serviceCmd, write)
+    command := &Command{}
+    flag := checkServiceAndOperation(serviceCmd, command, write)
     assert.False(t, flag)
-    assert.False(t, isMultiple)
+    assert.False(t, command.isMultiple)
 
     serviceCmd = []string{"hcloud", "asdf"}
-    flag, isMultiple = checkServiceAndOperation(serviceCmd, write)
+    command.isMultiple = false
+    flag = checkServiceAndOperation(serviceCmd, command, write)
     assert.False(t, flag)
-    assert.False(t, isMultiple)
+    assert.False(t, command.isMultiple)
 
     serviceCmd = []string{"hcloud", "HWCloudCliTest"}
-    flag, isMultiple = checkServiceAndOperation(serviceCmd, write)
+    command.isMultiple = false
+    flag = checkServiceAndOperation(serviceCmd, command, write)
     assert.False(t, flag)
-    assert.False(t, isMultiple)
+    assert.False(t, command.isMultiple)
 
     serviceCmd = []string{"hcloud", "HWCloudCliTest", "--help"}
-    flag, isMultiple = checkServiceAndOperation(serviceCmd, write)
+    command.isMultiple = false
+    flag = checkServiceAndOperation(serviceCmd, command, write)
     assert.False(t, flag)
-    assert.False(t, isMultiple)
+    assert.False(t, command.isMultiple)
 
     serviceCmd = []string{"hcloud", "HWCloudCliTest", "BindServerVirtualIp"}
-    flag, isMultiple = checkServiceAndOperation(serviceCmd, write)
+    command.isMultiple = false
+    flag = checkServiceAndOperation(serviceCmd, command, write)
     assert.False(t, flag)
-    assert.False(t, isMultiple)
+    assert.False(t, command.isMultiple)
 
     serviceCmd = []string{"hcloud", "HWCloudCliTest", "AddResource"}
-    flag, isMultiple = checkServiceAndOperation(serviceCmd, write)
+    command.isMultiple = false
+    flag = checkServiceAndOperation(serviceCmd, command, write)
     assert.True(t, flag)
-    assert.True(t, isMultiple)
+    assert.True(t, command.isMultiple)
 
     serviceCmd = []string{"hcloud", "HWCloudCliTest", "--output=json"}
-    flag, isMultiple = checkServiceAndOperation(serviceCmd, write)
+    command.isMultiple = false
+    flag = checkServiceAndOperation(serviceCmd, command, write)
     assert.False(t, flag)
-    assert.False(t, isMultiple)
+    assert.False(t, command.isMultiple)
 }
 
 func TestConstructCommand(t *testing.T) {
@@ -67,8 +74,8 @@ func TestConstructCommand(t *testing.T) {
         "--cli-access-key=TESTACCESSKEYIDNUM01",
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
-
-    command, _, _, err := constructCommand(serviceCmd, false)
+    command := &Command{service: "HWCloudCliTest", operation: "CreateAmberServers", isMultiple: false}
+    _, _, err := constructCommand(serviceCmd, command)
     assert.Nil(t, err)
     assert.Equal(t, "HWCloudCliTest", command.service)
     assert.Equal(t, "CreateAmberServers", command.operation)
@@ -216,7 +223,8 @@ func TestBuildBody(t *testing.T) {
         "--paths.aaaPaths1.bbbPaths2.x_apigateway_access_control.1=x-apigateway-access-control1",
         "--paths.aaaPaths1.bbbPaths2.x_apigateway_access_control.2=x-apigateway-access-control2",
     }
-    _, _, _, err := constructCommand(append(params, "--cli-region=br-iaas-odin1"), false)
+    command := &Command{service: "HWCloudCliTest", operation: "ImportApiIntoApiGroup", isMultiple: false}
+    _, _, err := constructCommand(append(params, "--cli-region=br-iaas-odin1"), command)
     assert.Nil(t, err)
 
     bodyMap := make(map[string]interface{})
@@ -475,25 +483,26 @@ func TestIsServiceValid(t *testing.T) {
 func TestIsOperationValid(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    standardOperation, operationList, err := isOperationValid("HWCloudCliTest", "CreateDCSInstance")
+    command := &Command{service: "HWCloudCliTest"}
+    operationList, err := isOperationValid(command, "CreateDCSInstance")
     assert.Nil(t, err)
-    assert.Equal(t, "CreateDCSInstance", strings.Split(standardOperation, "/")[0])
+    assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
-    standardOperation, operationList, err = isOperationValid("HWCloudCliTest", "CreatedCSInstance")
+    operationList, err = isOperationValid(command, "CreatedCSInstance")
     assert.Nil(t, err)
-    assert.Equal(t, "CreateDCSInstance", strings.Split(standardOperation, "/")[0])
+    assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
-    standardOperation, operationList, err = isOperationValid("HWCloudCliTest", "crEAtedCSInstance")
+    operationList, err = isOperationValid(command, "crEAtedCSInstance")
     assert.Nil(t, err)
-    assert.Equal(t, "CreateDCSInstance", strings.Split(standardOperation, "/")[0])
+    assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
-    standardOperation, operationList, err = isOperationValid("HWCloudCliTest", "CREATEDCSINSTANCE")
+    operationList, err = isOperationValid(command, "CREATEDCSINSTANCE")
     assert.Nil(t, err)
-    assert.Equal(t, "CreateDCSInstance", strings.Split(standardOperation, "/")[0])
+    assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
-    standardOperation, operationList, err = isOperationValid("HWCloudCliTest", "CreateDCSInstanceTEST")
+    operationList, err = isOperationValid(command, "CreateDCSInstanceTEST")
     assert.NotNil(t, err)
-    assert.Equal(t, "CreateDCSInstanceTEST", strings.Split(standardOperation, "/")[0])
+    assert.NotEqual(t, "CreateDCSInstanceTEST", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
 }
 
@@ -519,9 +528,7 @@ func TestGetRegionForYaml(t *testing.T) {
 }
 
 func TestCheckRegion(t *testing.T) {
-    var command Command
-    command.service = "HWCloudCliTest"
-    command.operation = "CreateDCSInstance"
+    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
     err := checkRegion(command, "br-iaas-odin1", config.IndexInitValue)
     assert.Nil(t, err)
     command.service = "HWCloudCliTest123"
@@ -623,15 +630,26 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     operations, _, err := getServiceOperations("HWCloudCliTest")
+
     assert.Nil(t, err)
+    assert.NotNil(t, operations)
+    if err != nil || operations == nil {
+        return
+    }
     var api string
     for operation := range operations.ApiList {
         api = operation
         break
     }
-    contain, value := apiContainParamIgnoreCase(api, operations)
-    assert.True(t, contain)
-    assert.Equal(t, api, strings.Split(value, util.RefSeparator)[0])
+    standApi, versionMap := apiContainParamIgnoreCase(api, operations)
+    assert.Equal(t, api, standApi)
+    assert.NotNil(t, versionMap)
+    versionList, ok := versionMap["br-iaas-odin1"]
+    assert.True(t, ok)
+    api += util.RefSeparator + versionList[len(versionList)-1]
+    standApi, versionMap = apiContainParamIgnoreCase(api, operations)
+    assert.Equal(t, api, standApi)
+    assert.NotNil(t, versionMap)
 }
 
 func TestGetFileDirAndName(t *testing.T) {
@@ -779,4 +797,22 @@ func TestCheckLogSetParam(t *testing.T) {
     assert.Nil(t, err)
     logMap["level"] = 4
     assert.Equal(t, logMap, result)
+}
+
+func TestAddApiVersionInfo(t *testing.T) {
+    command := &Command{
+        service:      "HWCloudCliTest",
+        operation:    "apiTest",
+        operationMap: map[string][]string{"cn-xx-2": {"v0", "v1"}},
+        isMultiple:   false,
+    }
+    addApiVersionInfo(command, "cn-xx-2")
+    assert.Equal(t, "apiTest/v1", command.operation)
+    command.operation = "apiTest"
+    addApiVersionInfo(command, "")
+    assert.Equal(t, "apiTest/v1", command.operation)
+    command.operationMap = map[string][]string{"cn-xx-2": {""}}
+    command.operation = "apiTest"
+    addApiVersionInfo(command, "cn-xx-2")
+    assert.Equal(t, "apiTest/", command.operation)
 }

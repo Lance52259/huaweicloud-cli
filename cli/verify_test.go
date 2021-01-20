@@ -212,13 +212,14 @@ func TestGetRequiredParams(t *testing.T) {
         "--X-Access-Token=v2",
         "--cli-region=br-iaas-odin1",
     }
-    command, _, _, err := constructCommand(serviceCmd, false)
+    command := &Command{service: "HWCloudCliTest", operation: "ListVpcs", isMultiple: false}
+    _, _, err := constructCommand(serviceCmd, command)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     assert.False(t, command.hasProjectIdParam)
-    params := getRequiredParams(&command)
+    params := getRequiredParams(command)
     assert.Equal(t, 2, len(params))
     assert.True(t, command.hasProjectIdParam)
 }
@@ -285,12 +286,13 @@ func TestCheckRequiredParam(t *testing.T) {
         "--X-Access-Token=v2",
         "--cli-region=br-iaas-odin1",
     }
-    command, _, _, err := constructCommand(serviceCmd, false)
+    command := &Command{service: "HWCloudCliTest", operation: "ListVpcs", isMultiple: false}
+    _, _, err := constructCommand(serviceCmd, command)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    err = checkRequiredParam(&command, serviceCmd[3:])
+    err = checkRequiredParam(command, serviceCmd[3:])
     assert.Nil(t, err)
     if err != nil {
         return
@@ -309,13 +311,14 @@ func TestCheckRequiredParam(t *testing.T) {
         "--cli-access-key=TESTACCESSKEYIDNUM01",
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
-
-    command, _, _, err = constructCommand(serviceCmd, false)
+    command = &Command{service: "HWCloudCliTest", operation: "CreateCloudServers", isMultiple: false}
+    _, _, err = constructCommand(serviceCmd, command)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    err = checkRequiredParam(&command, serviceCmd[3:])
+
+    err = checkRequiredParam(command, serviceCmd[3:])
     if err != nil {
         assert.Equal(t, "缺少必填参数:server.name", err.Error())
     }
