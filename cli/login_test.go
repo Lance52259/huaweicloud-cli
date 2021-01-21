@@ -70,7 +70,7 @@ func TestBuildAuthScopeParam(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, getParamByFormat(paramMap[config.SystemProjectId], "xxx"), param)
 
-    profile.ProjectId = ""
+    profile.ProjectId = util.NullString
     param, err = buildAuthScopeParam(false, paramMap, profile)
     assert.NotNil(t, err)
     assert.Equal(t, util.NullString, param)
@@ -194,7 +194,7 @@ func TestGetUserAuthParam(t *testing.T) {
     profile.ProjectId = "xxx"
     err = getUserAuthParam(input, true, ctx)
     assert.Nil(t, err)
-    profile.ProjectId = ""
+    profile.ProjectId = util.NullString
     err = getUserAuthParam(input, false, ctx)
     assert.NotNil(t, err)
     profile.Region = "xxx"
@@ -321,8 +321,8 @@ func TestGetInputProjectId(t *testing.T) {
 
     cmd = []string{"hcloud", "xxx", "--cli-region=xxx"}
     key, value = getInputProjectId(ctx, cmd)
-    assert.Equal(t, "", value)
-    assert.Equal(t, "", key)
+    assert.Equal(t, util.NullString, value)
+    assert.Equal(t, util.NullString, key)
 
     cmd = []string{"hcloud", "xxx", "--cli-project-id=test01", "--project-id=test02"}
     key, value = getInputProjectId(ctx, cmd)

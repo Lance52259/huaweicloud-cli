@@ -234,7 +234,7 @@ func (ctx *Context) setProfile(regionValue, projectIdKey, projectIdValue string)
     var err error
     tempProfile := &config.Profile{Region: regionValue}
     if err = tempProfile.SetProjectId(projectIdKey, projectIdValue); err != nil {
-        return err
+        return util.UseError.FomatError(err)
     }
     if ctx.useAnonymousProfile(AkSkAuthentication) {
         err = createAndSetAnonymousProfile(ctx, tempProfile)
