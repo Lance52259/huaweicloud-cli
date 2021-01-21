@@ -383,12 +383,17 @@ func TestGetAuthMode(t *testing.T) {
 
 func TestGetJsonInputProjectId(t *testing.T) {
     pathJsonInput := map[string]string{"project-id": "test01"}
-    ctx := &Context{jsonInput: &JsonInputMap{Path: pathJsonInput}}
-    value := ctx.getJsonInputProjectId()
+    ctx := &Context{}
+    key, value := ctx.getJsonInputProjectId()
+    assert.Equal(t, util.NullString, key)
+    assert.Equal(t, util.NullString, value)
+    ctx.jsonInput = &JsonInputMap{Path: pathJsonInput}
+    key, value = ctx.getJsonInputProjectId()
+    assert.Equal(t, "project-id", key)
     assert.Equal(t, "test01", value)
-
     pathJsonInput["project_id"] = "test02"
     ctx.jsonInput.Path = pathJsonInput
-    value = ctx.getJsonInputProjectId()
+    key, value = ctx.getJsonInputProjectId()
+    assert.Equal(t, "project_id", key)
     assert.Equal(t, "test02", value)
 }

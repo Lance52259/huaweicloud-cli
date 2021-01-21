@@ -64,7 +64,7 @@ func SystemHelp(flag bool, write io.Writer) {
     tip := util.GetMessage(util.MSG_USAGE_TIP)
     command := util.SpaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]"
     simple := util.GetMessage(util.MSG_SIMPLE_TIP)
-    simpleDetail := util.SpaceStr + "hcloud DCS ListAvailableZones --region=xxx"
+    simpleDetail := util.SpaceStr + "hcloud Anti-DDoS ListDDosStatus --region=xxx"
     fmt.Fprintf(write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
     optionHelp(write)
     fmt.Fprintf(write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
@@ -466,7 +466,6 @@ func getApiDetailFromRemote(command *Command, requestUrl string, operation []str
 
 func getOperationsFromRemote(service, requestUrl string) (operationList *meta.OperationList, err error) {
     util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", requestUrl))
-
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
     // one page 100 api info, one request one page

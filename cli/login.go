@@ -394,17 +394,13 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
 }
 
 // 当传入AKSK进行授权时，构建mode为AKSK的profile
-func createAndSetAnonymousProfile(cliContext *Context, regionValue, projectId string) error {
+func createAndSetAnonymousProfile(cliContext *Context, tempProfile *config.Profile) error {
     inputProfile, profileKey := getReservedItemValueByName(cliContext.options, config.ProfileField)
     if len(inputProfile) > 0 {
         return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PROFILE_FORBID_ERROR, profileKey))
     }
 
-    anonymousProfile := &config.Profile{
-        AuthMode:  meta.AkSk,
-        Region:    regionValue,
-        ProjectId: projectId,
-    }
+    tempProfile.AuthMode = meta.AkSk
     key, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
         util.CLIDebug("Failed to generate key.")
@@ -415,7 +411,7 @@ func createAndSetAnonymousProfile(cliContext *Context, regionValue, projectId st
         util.CLIDebug("Failed to generate nonce.")
         return util.CliError.FomatError(util.GetMessage(util.MSG_AUTH_FAILED_ERROR))
     }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
+    tempProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
     ak, sk := cliContext.getAnonymousAKSK()
     if ak == util.NullString {
         return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.AccessKey))
@@ -423,20 +419,20 @@ func createAndSetAnonymousProfile(cliContext *Context, regionValue, projectId st
     if sk == util.NullString {
         return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.SecretKey))
     }
-    if err = anonymousProfile.SetEncryptAkAndSk(ak, sk); err != nil {
+    if err = tempProfile.SetEncryptAkAndSk(ak, sk); err != nil {
         return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
 
-    if cliContext.command.hasProjectIdParam && projectId == util.NullString {
-        setProjectIdByRemote(anonymousProfile)
+    if cliContext.command.hasProjectIdParam && tempProfile.ProjectId == util.NullString {
+        setProjectIdByRemote(tempProfile)
     }
-    cliContext.profile = anonymousProfile
+    cliContext.profile = tempProfile
 
     return nil
 }
 
 // 当传入username,password,domain进行授权时，构建mode为token的profile
-func createAndSetUserProfile(cliContext *Context, regionValue, projectId string) error {
+func createAndSetUserProfile(cliContext *Context, tempProfile *config.Profile) error {
     paramCheck := cliContext.useAnonymousParamCheck()
     if len(paramCheck) != 0 {
         return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_USERNAME_REQUIRED_MISSING_ERROR, strings.Join(paramCheck, util.Comma)))
@@ -447,11 +443,7 @@ func createAndSetUserProfile(cliContext *Context, regionValue, projectId string)
         return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PROFILE_FORBID_WHEN_USERNAME_ERROR, profileKey))
     }
 
-    anonymousProfile := config.Profile{
-        AuthMode:  meta.XAuthToken,
-        Region:    regionValue,
-        ProjectId: projectId,
-    }
+    tempProfile.AuthMode = meta.XAuthToken
     key, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
         util.CLIDebug("Failed to generate key.")
@@ -462,39 +454,39 @@ func createAndSetUserProfile(cliContext *Context, regionValue, projectId string)
         util.CLIDebug("Failed to generate nonce.")
         return util.CliError.FomatError(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
     }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
+    tempProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
 
     // ParamsLib为全局变量，在getIamToken时会被修改。然后执行getLamToken操作后，需要恢复ParamsLib。
     // 所以在做getIamToken之前，使用临时变量apiParamsLib保存paramsLib的值
     apiParamsLib := ParamsLib
 
-    if err = getIamToken(cliContext.authParams, cliContext.command.hasProjectIdParam, &anonymousProfile); err != nil {
+    if err = getIamToken(cliContext.authParams, cliContext.command.hasProjectIdParam, tempProfile); err != nil {
         return err
     }
 
     ParamsLib = apiParamsLib
-    cliContext.profile = &anonymousProfile
+    cliContext.profile = tempProfile
     return nil
 }
 
-func getInputProjectId(cliContext *Context, command []string) string {
-    systemProjectIdValue := util.NullString
+func getInputProjectId(cliContext *Context, command []string) (string, string) {
     // 从jsonInput获取project_id,project-id
-    projectId := cliContext.getJsonInputProjectId()
-    if projectId != util.NullString {
-        return projectId
+    systemProjectIdKey, systemProjectIdValue := cliContext.getJsonInputProjectId()
+    if systemProjectIdValue != util.NullString {
+        return systemProjectIdKey, systemProjectIdValue
     }
 
-    // 从命令行获取project_id,project-id
+    // 从命令行获取project_id,project-id,cli-project-id
     for index := 0; index < len(command); index++ {
         projectIdKey, projectIdValue := getParamDetail(command[index])
         if cliContext.command.hasProjectIdParam && projectIdKey == userProjectId {
-            return projectIdValue
+            return projectIdKey, projectIdValue
         } else if projectIdKey == config.SystemProjectIdWithCli || (projectIdKey == config.SystemProjectId && systemProjectIdValue == util.NullString) {
+            systemProjectIdKey = projectIdKey
             systemProjectIdValue = projectIdValue
         }
     }
-    return systemProjectIdValue
+    return systemProjectIdKey, systemProjectIdValue
 }
 
 func setProjectIdByRemote(profile *config.Profile) {
@@ -516,8 +508,8 @@ func setProjectIdByRemote(profile *config.Profile) {
         util.CLIDebug("Get project id failed: " + err.Error())
         return
     }
-    if err = profile.SetProjectId(projectId); err != nil {
-        util.CLIDebug("Get project id failed: " + err.Error())
+    if err = profile.SetProjectId(userProjectId, projectId); err != nil {
+        util.CLIDebug("Get project id failed: project id incorrect.")
         return
     }
     util.CLIDebug("Get project id succeeded.")

@@ -18,7 +18,7 @@
 例如：
 
     示例1.1：
-    $ hcloud vpc ListVpcs --access-key=****** --secret-key=****** --region=cn-north-1 --project-id=06057682********4588f135
+    $ hcloud vpc ListVpcs --access-key=****** --secret-key=****** --region=cn-north-1
     {
         "vpcs": [
             {
@@ -105,10 +105,9 @@ AK/SK方式 用户可以直接输入 ak/sk 进行openAPI的远程调用：
      $ hcloud obs Get
      你可能是需要如下操作:
      
-       GetAllMyBucket
-       GetObject
+       GetAllMyBucket  GetObject     
      
-     运行 hcloud ECS <operation> --help 获取更多的关于operation的使用帮助
+     运行`hcloud OBS <operation> --help`获取更多的关于operation的使用帮助
     
   命令自动补全华为云支持的参数级命令：
  
@@ -138,11 +137,9 @@ AK/SK方式 用户可以直接输入 ak/sk 进行openAPI的远程调用：
 
     示例2.1：
     $ hcloud configure init
-    Access Key[]: ******
-    Secret Key[]: ******
-    Default Project ID[]: 06057682********4588f135
-    Default Region Name[cn-north-1]: cn-north-1
-    Default Domain ID[]: 43565482********768678945 
+    Access Key [required]: ******
+    Secret Key [required]: ******
+    Region Name: cn-north-1
 
 ### <span id = "配置项增加或修改">配置项增加或修改</span>
 
@@ -195,30 +192,34 @@ AK/SK方式 用户可以直接输入 ak/sk 进行openAPI的远程调用：
          "current": "default",
          "profiles": [
              {
-                 "name": "ul",
+                "name": "ul",
                  "mode": "AKSK",
-                 "accessKeyId": "******",
-                 "secretAccessKey": "******",
+                 "accessKeyId": "TES****TAK",
+                 "secretAccessKey": "****",
                  "securityToken": "",
                  "xAuthToken": "",
                  "expiresAt": "",
                  "region": "cn-north-1",
                  "projectId": "06057682********4588f135",
                  "domainId": "",
-                 "output": "json"
+                 "readTimeout": 10,
+                 "connectTimeout": 5,
+                 "retryCount": 0
              },
              {
                  "name": "default",
                  "mode": "AKSK",
-                 "accessKeyId": "******",
-                 "secretAccessKey": "******",
+                 "accessKeyId": "TES****TAK",
+                 "secretAccessKey": "****",
                  "securityToken": "",
                  "xAuthToken": "",
                  "expiresAt": "",
                  "region": "cn-north-1",
-                 "projectId": "06057682********4588f135",
+                 "projectId": "060******************135",
                  "domainId": "",
-                 "output": "json"
+                 "readTimeout": 10,
+                 "connectTimeout": 5,
+                 "retryCount": 0
              }
          ]
      }
@@ -226,18 +227,23 @@ table 格式需要指定 --output-rows 参数：
     
     示例2.3.2：
     $ hcloud configure list  --output-rows=profiles
-    +---+----------+----------+--------+-------+----+----------+----------+------+----------+----------+---------+
-    |NO.|SecurityTo|ProjectId |DomainId| Name  |Mode|AccessKeyI|  Region  |Output|SecretAcce|XAuthToken|ExpiresAt|
-    |   |   ken    |          |        |       |    |    d     |          |      |  ssKey   |          |         |
-    +---+----------+----------+--------+-------+----+----------+----------+------+----------+----------+---------+
-    | 1 |          |06057682**|        |  ul   |AKSK|  ******  |cn-north-1| json |  ******  |          |         |
-    |   |          |******4588|        |       |    |          |          |      |          |          |         |
-    |   |          |f135      |        |       |    |          |          |      |          |          |         |
-    +---+----------+----------+--------+-------+----+----------+----------+------+----------+----------+---------+
-    | 2 |          |06057682**|        |default|AKSK|  ******  |cn-north-1| json |  ******  |          |         |
-    |   |          |******4588|        |       |    |          |          |      |          |          |         |
-    |   |          |f135      |        |       |    |          |          |      |          |          |         |
-    +---+----------+----------+--------+-------+----+----------+----------+------+----------+----------+---------+
+    +---+-------+-------+-------+-------+-------+-------+----+-------+-------+-------+-------+-------+-------+
+    |NO.|Securit|Expires|Region |DomainI|ReadTim| Name  |Mode|AccessK|RetryCo|Connect|SecretA|XAuthTo|Project|
+    |   |yToken |  At   |       |   d   | eout  |       |    | eyId  |  unt  |Timeout|ccessKe|  ken  |  Id   |
+    |   |       |       |       |       |       |       |    |       |       |       |   y   |       |       |
+    +---+-------+-------+-------+-------+-------+-------+----+-------+-------+-------+-------+-------+-------+
+    | 1 |       |       |cn-nort|       |  10   |default|AKSK|TES****|   0   |   5   | ****  |       |060****|
+    |   |       |       |  h-1  |       |       |       |    |  TAK  |       |       |       |       |*******|
+    |   |       |       |       |       |       |       |    |       |       |       |       |       |*******|
+    |   |       |       |       |       |       |       |    |       |       |       |       |       |*******|
+    |   |       |       |       |       |       |       |    |       |       |       |       |       | *135  |
+    +---+-------+-------+-------+-------+-------+-------+----+-------+-------+-------+-------+-------+-------+
+    | 2 |       |       |cn-nort|       |  10   |   ul  |AKSK|TES****|   0   |   5   | ****  |       |060****|
+    |   |       |       |  h-1  |       |       |       |    |  TAK  |       |       |       |       |*******|
+    |   |       |       |       |       |       |       |    |       |       |       |       |       |*******|
+    |   |       |       |       |       |       |       |    |       |       |       |       |       |*******|
+    |   |       |       |       |       |       |       |    |       |       |       |       |       | *135  |
+    +---+-------+-------+-------+-------+-------+-------+----+-------+-------+-------+-------+-------+-------+
 
 ### <span id = "配置项查看">配置项查看</span>
 
@@ -256,7 +262,9 @@ table 格式需要指定 --output-rows 参数：
           "region": "cn-north-1",
           "projectId": "06057682********4588f135",
           "language": "cn",
-          "output": "json"
+          "readTimeout": 10,
+          "connectTimeout": 5,
+          "retryCount": 0
         }
         
  table 格式 需要指定 --output-rows和--output-cols参数：  
@@ -428,7 +436,7 @@ json 格式输出：
        
 *   --mode 选项
 
-华为云支持 token 和 AK/SK 两种认证模式，默认推荐使用 AK/SK。用户也可以显示指定命令使用哪一种认证模式：
+华为云支持 token 和 AKSK 两种认证模式，默认推荐使用 AKSK。用户也可以显示指定命令使用哪一种认证模式：
 
     
     示例8.5：

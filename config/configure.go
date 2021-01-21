@@ -667,7 +667,7 @@ func setProfileValue(paramMap map[string]string, profile *Profile) error {
         return util.CliError.FomatError(err)
     }
 
-    if err := profile.SetProjectId(paramMap[SystemProjectId]); err != nil {
+    if err := profile.SetProjectId(SystemProjectId+util.RefSeparator+SystemProjectIdWithCli, paramMap[SystemProjectId]); err != nil {
         return util.UseError.FomatError(err)
     }
 

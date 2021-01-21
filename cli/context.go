@@ -52,11 +52,11 @@ func NewCLIContext(command *Command, inputParams []string, regionValue string) (
         return nil, err
     }
 
-    var projectId string
+    var projectIdKey, projectIdValue string
     if cliContext.command.hasProjectIdParam {
-        projectId = getInputProjectId(cliContext, inputParams)
+        projectIdKey, projectIdValue = getInputProjectId(cliContext, inputParams)
     }
-    err = cliContext.setProfile(regionValue, projectId)
+    err = cliContext.setProfile(regionValue, projectIdKey, projectIdValue)
     if err != nil {
         return nil, err
     }
@@ -230,14 +230,18 @@ func (ctx *Context) getAnonymousAKSK() (accessKey, secretKey string) {
 }
 
 // 设置profile信息
-func (ctx *Context) setProfile(regionValue, projectId string) error {
+func (ctx *Context) setProfile(regionValue, projectIdKey, projectIdValue string) error {
     var err error
+    tempProfile := &config.Profile{Region: regionValue}
+    if err = tempProfile.SetProjectId(projectIdKey, projectIdValue); err != nil {
+        return err
+    }
     if ctx.useAnonymousProfile(AkSkAuthentication) {
-        err = createAndSetAnonymousProfile(ctx, regionValue, projectId)
+        err = createAndSetAnonymousProfile(ctx, tempProfile)
     } else if ctx.useAnonymousProfile(UserAuthentication) {
-        err = createAndSetUserProfile(ctx, regionValue, projectId)
+        err = createAndSetUserProfile(ctx, tempProfile)
     } else {
-        err = setProfileFromConfig(ctx, regionValue, projectId)
+        err = setProfileFromConfig(ctx, tempProfile)
     }
     return err
 }
@@ -286,19 +290,20 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     return nil
 }
 
-func (ctx *Context) getJsonInputProjectId() string {
-    var projectId string
+func (ctx *Context) getJsonInputProjectId() (string, string) {
+    var projectIdKey, projectIdValue string
     if ctx.jsonInput == nil || ctx.jsonInput.Path == nil {
-        return projectId
+        return projectIdKey, projectIdValue
     }
     for paramKey, paramValue := range ctx.jsonInput.Path {
         if paramKey == userProjectId {
-            return paramValue
+            return paramKey, paramValue
         } else if paramKey == config.SystemProjectId {
-            projectId = paramValue
+            projectIdKey = paramKey
+            projectIdValue = paramValue
         }
     }
-    return projectId
+    return projectIdKey, projectIdValue
 }
 
 // 拼接request的query参数；如果单个的key对应的是数组,遍历数组拼接query字符串

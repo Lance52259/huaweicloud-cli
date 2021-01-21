@@ -106,12 +106,12 @@ func (p *Profile) SetRetryCount(retryCount int) {
 }
 
 // 设置profile的project-id
-func (p *Profile) SetProjectId(projectId string) error {
-    if projectId != util.NullString {
-        if regExp, err := regexp.MatchString(projectIdRegexp, projectId); err != nil || !regExp {
-            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, SystemProjectId, projectId, SupportAuthUrl))
+func (p *Profile) SetProjectId(projectIdKey, projectIdValue string) error {
+    if projectIdValue != util.NullString {
+        if regExp, err := regexp.MatchString(projectIdRegexp, projectIdValue); err != nil || !regExp {
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, projectIdKey, projectIdValue, SupportAuthUrl))
         }
-        p.ProjectId = projectId
+        p.ProjectId = projectIdValue
     }
     return nil
 }
