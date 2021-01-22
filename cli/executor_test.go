@@ -391,8 +391,8 @@ func TestCreateUserProfile(t *testing.T) {
     cliContext := &Context{}
     inputParam := []string{"hcloud", "HWCloudCliTest", "--offset=1", "--cli-domain=xxx", "--cli-username=x", "--cli-password=xx", "--cli-region=x", "--project_id=xxx"}
     cliContext.inputParams = inputParam
-
-    err := createAndSetUserProfile(cliContext, "x", "xxx")
+    profile := &config.Profile{Region: "x", ProjectId: "xxx"}
+    err := createAndSetUserProfile(cliContext, profile)
     assert.NotNil(t, err)
 }
 

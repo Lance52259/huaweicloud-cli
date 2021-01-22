@@ -10,12 +10,13 @@ Huawei Cloud CLI基于GO-lang语言开发，以OpenAPI为元数据驱动命令�
 ## 使用说明
 命令行使用举例：
 
-    $ hcloud --help                             //系统级帮助，列出使用帮助
-    $ hcloud RDS --help                         //列出RDS服务可用api列表
-    $ hcloud configure --help                   //配置功能帮助
-    $ hcloud ProjectMan createIssue --help      //列出具体API接口参数信息
-    $ hcloud DCS ListAllDCSInstances --profile=default     //配置AK/SK或者token后调用api
-    $ hcloud DCS ListAllDCSInstances --region=cn-north-1 --project-id=xxx --access-key=xxx --secret-key=xxx   //不配置AKSK或者token时调用api
+    $ hcloud --help                               //系统级帮助，列出使用帮助
+    $ hcloud Anti-DDoS --help                     //列出Anti-DDoS服务可用api列表
+    $ hcloud configure --help                     //配置功能帮助
+    $ hcloud configure init                       //初始化配置项
+    $ hcloud Anti-DDoS ListDDosStatus --help      //列出具体API接口参数信息
+    $ hcloud Anti-DDoS ListDDosStatus --profile=default     //初始化配置项后调用api
+    $ hcloud Anti-DDoS ListDDosStatus --region=xxx --access-key=xxx --secret-key=xxx   //未初始化配置项时调用api
 
 更多帮助请使用--help查询，在线帮助文档请参考：https://support.huaweicloud.com/productdesc-hcli/hcli_01.html。
 

@@ -1184,7 +1184,7 @@ func processResponse(response *http.Response, cliContext *Context) {
     }
 }
 
-func setProfileFromConfig(cliContext *Context, regionValue, projectId string) error {
+func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile) error {
     // 根据命令行输入的--profile字段的值加载profile信息
     profile, err := getCurrentProfile(cliContext.options)
     if err != nil {
@@ -1195,14 +1195,12 @@ func setProfileFromConfig(cliContext *Context, regionValue, projectId string) er
     if err = profile.SetAuthMode(modeValue, modeKey); err != nil {
         return err
     }
-    if regionValue != util.NullString {
-        profile.Region = regionValue
+    if tempProfile.Region != util.NullString {
+        profile.Region = tempProfile.Region
     }
 
-    if projectId != util.NullString {
-        if err = profile.SetProjectId(projectId); err != nil {
-            return err
-        }
+    if tempProfile.ProjectId != util.NullString {
+        profile.ProjectId = tempProfile.ProjectId
     }
 
     if profile.ProjectId == util.NullString && cliContext.command.hasProjectIdParam {

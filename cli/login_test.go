@@ -70,7 +70,7 @@ func TestBuildAuthScopeParam(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, getParamByFormat(paramMap[config.SystemProjectId], "xxx"), param)
 
-    profile.ProjectId = ""
+    profile.ProjectId = util.NullString
     param, err = buildAuthScopeParam(false, paramMap, profile)
     assert.NotNil(t, err)
     assert.Equal(t, util.NullString, param)
@@ -164,7 +164,7 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
     assert.NotNil(t, err)
     assert.Equal(t, 2, len(paramSlice))
 
-    err = anonymousProfile.SetProjectId("projectIdxxxxxxxxxxxxxxxxxxxx001")
+    err = anonymousProfile.SetProjectId(userProjectId, "projectIdxxxxxxxxxxxxxxxxxxxx001")
     assert.Nil(t, err)
     if err != nil {
         return
@@ -194,7 +194,7 @@ func TestGetUserAuthParam(t *testing.T) {
     profile.ProjectId = "xxx"
     err = getUserAuthParam(input, true, ctx)
     assert.Nil(t, err)
-    profile.ProjectId = ""
+    profile.ProjectId = util.NullString
     err = getUserAuthParam(input, false, ctx)
     assert.NotNil(t, err)
     profile.Region = "xxx"
@@ -296,7 +296,7 @@ func TestCreateAndSetAnonymousProfile(t *testing.T) {
     cliContext.options = option
     cliContext.authParams = authParam
 
-    err := createAndSetAnonymousProfile(cliContext, "", "")
+    err := createAndSetAnonymousProfile(cliContext, &config.Profile{})
     assert.NotNil(t, err)
 
     expectProfile := &config.Profile{
@@ -306,7 +306,7 @@ func TestCreateAndSetAnonymousProfile(t *testing.T) {
     }
 
     cliContext.options = []string{}
-    err = createAndSetAnonymousProfile(cliContext, "", "")
+    err = createAndSetAnonymousProfile(cliContext, &config.Profile{})
     assert.Nil(t, err)
     assert.Equal(t, expectProfile.AuthMode, cliContext.profile.AuthMode)
 }
@@ -315,35 +315,42 @@ func TestGetInputProjectId(t *testing.T) {
     cmd := []string{"hcloud", "xx", "--project-id=xxx"}
     command := Command{hasProjectIdParam: true}
     ctx := &Context{command: &command}
-    value := getInputProjectId(ctx, cmd)
+    key, value := getInputProjectId(ctx, cmd)
     assert.Equal(t, "xxx", value)
+    assert.Equal(t, "project-id", key)
 
     cmd = []string{"hcloud", "xxx", "--cli-region=xxx"}
-    value = getInputProjectId(ctx, cmd)
-    assert.Equal(t, "", value)
+    key, value = getInputProjectId(ctx, cmd)
+    assert.Equal(t, util.NullString, value)
+    assert.Equal(t, util.NullString, key)
 
     cmd = []string{"hcloud", "xxx", "--cli-project-id=test01", "--project-id=test02"}
-    value = getInputProjectId(ctx, cmd)
+    key, value = getInputProjectId(ctx, cmd)
     assert.Equal(t, "test01", value)
+    assert.Equal(t, "cli-project-id", key)
 
     cmd = []string{"hcloud", "xxx", "--project_id=test01", "--cli-project-id=test02"}
-    value = getInputProjectId(ctx, cmd)
+    key, value = getInputProjectId(ctx, cmd)
     assert.Equal(t, "test01", value)
+    assert.Equal(t, "project_id", key)
 
     cmd = []string{"hcloud", "xxx", "--project_id=test01", "--cli-project-id=test02", "--project-id=test03"}
-    value = getInputProjectId(ctx, cmd)
+    key, value = getInputProjectId(ctx, cmd)
     assert.Equal(t, "test01", value)
+    assert.Equal(t, "project_id", key)
 
     pathJsonInput := map[string]string{"project-id": "test04"}
     jsonInput := &JsonInputMap{Path: pathJsonInput}
     ctx.jsonInput = jsonInput
-    value = getInputProjectId(ctx, cmd)
+    key, value = getInputProjectId(ctx, cmd)
     assert.Equal(t, "test04", value)
+    assert.Equal(t, "project-id", key)
 
     pathJsonInput["project_id"] = "test05"
     ctx.jsonInput.Path = pathJsonInput
-    value = getInputProjectId(ctx, cmd)
+    key, value = getInputProjectId(ctx, cmd)
     assert.Equal(t, "test05", value)
+    assert.Equal(t, "project_id", key)
 }
 
 func TestGetProjectIdFromRemote(t *testing.T) {
