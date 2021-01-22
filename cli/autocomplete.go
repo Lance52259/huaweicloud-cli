@@ -39,43 +39,42 @@ func AutoCompletion(complete *Complete) {
     w := os.Stdout
     TimeoutMap[config.ReadTimeout] = 500 * time.Millisecond
     TimeoutMap[config.ConnectTimeout] = 200 * time.Millisecond
-    if len(args) <= 1 {
-        var services []string
-        if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
-            if len(args) == 0 {
-                // --help时补全参数
-                services = paramCommand
-            }
-            if len(args) == 1 && strings.EqualFold(args[0], metaOperate) {
-                // meta --clear时补全参数
-                services = meta.MetaOption
-            }
-        } else {
-            // 获取所有服务
-            serviceList, _, _, err := getAllService()
-            if err != nil {
-                services = systemCommand
-            } else {
-                // 追加系统命令
-                services = append(serviceList, systemCommand...)
-            }
-        }
-
-        sort.Strings(services)
-
-        for _, service := range services {
-            if !strings.HasPrefix(strings.ToLower(service), strings.ToLower(currentArgs)) {
-                continue
-            }
-            _, err := PrintfWithFormat(w, "%s\n", service)
-            if err != nil {
-                return
-            }
-        }
+    if len(args) > 1 {
+        serviceAutoComplete(complete)
         return
     }
+    var services []string
+    if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
+        if len(args) == 0 {
+            // --help时补全参数
+            services = paramCommand
+        }
+        if len(args) == 1 && strings.EqualFold(args[0], metaOperate) {
+            // meta --clear时补全参数
+            services = meta.MetaOption
+        }
+    } else {
+        // 获取所有服务
+        serviceDefinitionList, _, err := getAllService()
+        services = systemCommand
+        if err == nil {
+            // 追加系统命令
+            for _, serviceDefinition := range serviceDefinitionList {
+                services = append(services, serviceDefinition.Service.Text)
+            }
+        }
+    }
 
-    serviceAutoComplete(complete)
+    sort.Strings(services)
+
+    for _, service := range services {
+        if !strings.HasPrefix(strings.ToLower(service), strings.ToLower(currentArgs)) {
+            continue
+        }
+        if _, err := PrintfWithFormat(w, "%s\n", service); err != nil {
+            return
+        }
+    }
 }
 
 // 自动补全系统命令或服务接口参数

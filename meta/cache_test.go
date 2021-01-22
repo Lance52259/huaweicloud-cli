@@ -3,6 +3,7 @@ package meta
 
 import (
     "encoding/json"
+    "github.com/c-bata/go-prompt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/util"
     "io/ioutil"
@@ -25,7 +26,11 @@ func TestFileCacheLoad(t *testing.T) {
     service := ServiceList{
         Description: "huawei cloud cli support open service",
         UpdateTime:  158,
-        Items:       []string{"aom", "HWCloudCliTest", "evs"},
+        Items: []ServiceDefinition{
+            {Service: prompt.Suggest{Text: "HWCloudCliTest"}, Category: "Test", IsGlobal: false},
+            {Service: prompt.Suggest{Text: "VPC"}, Category: "网络", IsGlobal: false},
+            {Service: prompt.Suggest{Text: "IAM"}, Category: "管理与部署", IsGlobal: true},
+        },
     }
 
     serviceBytes, err := json.MarshalIndent(service, util.NullString, util.Tabs)
@@ -51,7 +56,10 @@ func TestFileCacheLoad(t *testing.T) {
         _ = os.Remove(filePath)
         return
     }
-    assert.Equal(t, "aom", serviceInfo.Items[0])
+    assert.Equal(t, "HWCloudCliTest", serviceInfo.Items[0].Service.Text)
+    assert.False(t, serviceInfo.Items[0].IsGlobal)
+    assert.Equal(t, "Test", serviceInfo.Items[0].Category)
+    assert.True(t, serviceInfo.Items[2].IsGlobal)
     assert.True(t, fCache.IsExpired())
     fCache.Write()
 
@@ -61,7 +69,10 @@ func TestFileCacheLoad(t *testing.T) {
     newServiceInfo, ok := fCache.Data.(*ServiceList)
     assert.True(t, ok)
     if ok {
-        assert.Equal(t, "aom", newServiceInfo.Items[0])
+        assert.Equal(t, "HWCloudCliTest", newServiceInfo.Items[0].Service.Text)
+        assert.False(t, newServiceInfo.Items[0].IsGlobal)
+        assert.Equal(t, "Test", newServiceInfo.Items[0].Category)
+        assert.True(t, newServiceInfo.Items[2].IsGlobal)
         assert.False(t, fCache.IsExpired())
     }
     _ = os.Remove(filePath)

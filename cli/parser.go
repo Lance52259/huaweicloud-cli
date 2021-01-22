@@ -4,6 +4,7 @@ package cli
 import (
     "errors"
     "fmt"
+    "github.com/c-bata/go-prompt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -173,30 +174,40 @@ func getServiceName(service string) string {
     return name
 }
 
-func parseServices(resultMap map[string]interface{}, services, globalServices []string) ([]string, []string) {
+func parseServices(resultMap map[string]interface{}) []meta.ServiceDefinition {
     serviceArr, ok := resultMap["products"].([]interface{})
     if !ok {
-        return nil, nil
+        return nil
     }
-
+    category, _ := resultMap["name"].(string)
+    serviceDefinition := meta.ServiceDefinition{Category: category}
+    var serviceDefinitionList []meta.ServiceDefinition
+    var serviceSuggest prompt.Suggest
     for index := 0; index < len(serviceArr); index++ {
         if serviceMap, ok := serviceArr[index].(map[string]interface{}); ok {
-            serviceName, isExist := serviceMap["productshort"].(string)
-            if !isExist {
+            serviceShortName, ok := serviceMap["productshort"].(string)
+            if !ok || serviceShortName == util.NullString {
                 continue
             }
             if hasData, ok1 := serviceMap["has_data"].(bool); !ok1 || !hasData {
                 continue
             }
-            services = append(services, serviceName)
+            serviceDescription, ok := serviceMap["name"].(string)
+            if !ok || serviceDescription == util.NullString {
+                serviceDescription = serviceShortName
+            }
+            serviceSuggest.Text = serviceShortName
+            serviceSuggest.Description = serviceDescription
+            serviceDefinition.Service = serviceSuggest
             // 全球服务添加到 globalServices 中
             if isGlobal, ok1 := serviceMap["is_global"].(bool); ok1 && isGlobal {
-                globalServices = append(globalServices, serviceName)
+                serviceDefinition.IsGlobal = true
             }
+            serviceDefinitionList = append(serviceDefinitionList, serviceDefinition)
         }
     }
 
-    return services, globalServices
+    return serviceDefinitionList
 }
 
 func replaceReference(refValue interface{}) {

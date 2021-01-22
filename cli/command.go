@@ -15,6 +15,7 @@ import (
 type Command struct {
     commandType       CmdType             // 命令类型 系统命令 业务命令
     service           string              // 服务名称
+    serviceCategory   string              // 服务类别
     isMultiple        bool                // 服务是否是多版本
     operation         string              // 具体操作
     hasProjectIdParam bool                // 接口的project_id参数是否位于path位置

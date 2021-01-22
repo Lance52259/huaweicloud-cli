@@ -1,7 +1,10 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package meta
 
-import "hwcloudcli/util"
+import (
+    "github.com/c-bata/go-prompt"
+    "hwcloudcli/util"
+)
 
 type CLIRequest struct {
     Scheme           string      `yaml:"scheme"` // 传输协议 HTTP HTTPS
@@ -52,12 +55,16 @@ type ApiDefinition struct {
     UpdateTime  int64                  `yaml:"updateTime"`
 }
 
+type ServiceDefinition struct {
+    Service  prompt.Suggest
+    Category string
+    IsGlobal bool
+}
+
 type ServiceList struct {
     Description  string              `json:"description"`
     UpdateTime   int64               `json:"updateTime"`
-    IsMultiple   bool                `json:"isMultiple,omitempty"`
-    Items        []string            `json:"items,omitempty"`
-    ApiList      map[string][]string `json:"apiList,omitempty"`
+    Items        []ServiceDefinition `json:"items,omitempty"`
     GlobalServer []string            `json:"globalServer,omitempty"`
 }
 
