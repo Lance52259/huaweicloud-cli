@@ -503,11 +503,15 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
     cliRequest.Scheme = tagHttps
     authMode := ctx.getAuthMode()
     cliRequest.AuthMode = authMode
-    if config.IsGlobalService && ctx.profile.AuthMode == meta.AkSk {
-        if err = ctx.addDomainIdHeader(cliRequest); err != nil {
-            return err
-        }
+    if ctx.profile.AuthMode != meta.AkSk {
+        return nil
     }
+
+    if config.IsGlobalService {
+        return ctx.addDomainIdHeader(cliRequest)
+    }
+
+    ctx.addProjectIdHeader(cliRequest)
     return nil
 }
 
@@ -527,6 +531,16 @@ func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest) error {
         return nil
     }
     return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR))
+}
+
+// 非全局服务的AK/SK模式时，请求头添加 "X-Project-Id"
+func (ctx *Context) addProjectIdHeader(cliRequest *meta.CLIRequest) {
+    if !ctx.command.hasProjectIdParam {
+        setProjectIdByRemote(ctx.profile)
+    }
+    if ctx.profile.ProjectId != util.NullString {
+        cliRequest.Headers = append(cliRequest.Headers, util.ParamPrefix+xProjectId+util.EqualSign+ctx.profile.ProjectId)
+    }
 }
 
 func (ctx *Context) constructCLIRequest() (meta.CLIRequest, error) {
