@@ -179,7 +179,10 @@ func parseServices(resultMap map[string]interface{}) []meta.ServiceDefinition {
     if !ok {
         return nil
     }
-    category, _ := resultMap["name"].(string)
+    category, ok := resultMap["name"].(string)
+    if !ok {
+        category = util.NullString
+    }
     serviceDefinition := meta.ServiceDefinition{Category: category}
     var serviceDefinitionList []meta.ServiceDefinition
     var serviceSuggest prompt.Suggest

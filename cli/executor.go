@@ -84,19 +84,13 @@ func isServiceValid(service string) (string, string, error) {
 }
 
 func checkServiceValid(service string, serviceDefinitionList []meta.ServiceDefinition) (string, string, bool) {
-    var valid bool
-    var standardService string
-    var category string
     for _, serviceDefinition := range serviceDefinitionList {
         if strings.EqualFold(service, serviceDefinition.Service.Text) {
-            valid = true
-            standardService = serviceDefinition.Service.Text
             config.IsGlobalService = serviceDefinition.IsGlobal
-            category = serviceDefinition.Category
-            break
+            return serviceDefinition.Service.Text, serviceDefinition.Category, true
         }
     }
-    return standardService, category, valid
+    return util.NullString, util.NullString, false
 }
 
 func isOperationValid(command *Command, operation string) (*meta.OperationList, error) {
