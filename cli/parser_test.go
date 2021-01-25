@@ -261,7 +261,6 @@ func TestParseServices(t *testing.T) {
     }
     result := parseServices(resultMap)
     assert.ElementsMatch(t, expect, result)
-    assert.Equal(t, 2, len(result))
 
     expect = []meta.ServiceDefinition{
         {Service: prompt.Suggest{Text: "IMS", Description: "yyy"}, Category: "test", IsGlobal: true},
@@ -270,7 +269,6 @@ func TestParseServices(t *testing.T) {
     resultMap["name"] = "test"
     result = parseServices(resultMap)
     assert.ElementsMatch(t, expect, result)
-    assert.Equal(t, 2, len(result))
 }
 
 func TestGetKeyFromMap(t *testing.T) {
