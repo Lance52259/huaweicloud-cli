@@ -106,6 +106,24 @@ func TestAddDomainIdHeader(t *testing.T) {
     config.IsGlobalService = false
 }
 
+func TestAddProjectIdHeader(t *testing.T) {
+    SetInnerRequestFlag()
+    meta.SetDefaultPath()
+    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
+    region, _, err := constructCommand(commonServiceCmd, command)
+    assert.Nil(t, err)
+    ctx, err := NewCLIContext(command, commonServiceCmd, region)
+    assert.Nil(t, err)
+    config.IsGlobalService = true
+    cliRequest, _ := ctx.constructCLIRequest()
+    config.IsGlobalService = false
+    ctx.command.hasProjectIdParam = true
+    ctx.profile.SetProjectId(config.SystemProjectId, "38xxxxxxxxxxxxxxxxxxxxxxxxxxxx28")
+    ctx.addProjectIdHeader(&cliRequest)
+    assert.Equal(t, 1, len(cliRequest.Headers))
+    assert.Nil(t, err)
+}
+
 func TestUseAnonymousProfile(t *testing.T) {
     SetInnerRequestFlag()
     meta.SetDefaultPath()

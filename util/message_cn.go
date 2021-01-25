@@ -118,7 +118,7 @@ func configInitCN() {
     dictCN[MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR] = "配置文件不存在,请您先使用`hcloud configure init`命令进行配置后再使用"
     dictCN[MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR] = "读取配置文件失败,文件内容无法解析,请您使用`hcloud configure init`命令重新配置后再使用"
     dictCN[MSG_CONFIG_AKSK_MUST_ERROR] = "参数access-key<cli-access-key>与secret-key<cli-secret-key>必须同时输入"
-    dictCN[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR] = "使用传入AKSK模式访问全局服务,缺少必填参数domain-id.请添加该参数,或使用`hcloud configure set`配置domain-id"
+    dictCN[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR] = "使用AKSK模式访问全局服务,缺少必填参数domain-id.请添加该参数,或使用`hcloud configure set`配置domain-id"
     dictCN[MSG_CONFIG_INIT_SUCCESS] = "*****                初始化配置成功                *****"
     dictCN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "新增配置时,必须输入AK/SK或者X-Auth-Token"
     dictCN[MSG_CONFIG_ENUM_UNSUPPORT_ERROR] = "不支持的%s:%s,支持的值为:%s"

@@ -29,6 +29,7 @@ const (
     date                  = "date"
     contentTypeKey        = "content-type"
     xDomainId             = "X-Domain-Id"
+    xProjectId            = "X-Project-Id"
     xLanguage             = "X-language"
     userAgentKey          = "User-Agent"
     userAgentValue        = "HCloud/%s ( %s, %s )"
