@@ -186,24 +186,27 @@ func parseServices(resultMap map[string]interface{}) []meta.ServiceDefinition {
     serviceDefinition := meta.ServiceDefinition{Category: category}
     var serviceDefinitionList []meta.ServiceDefinition
     var serviceSuggest prompt.Suggest
+    var serviceShortName string
+    var serviceDescription string
+    var hasData bool
+    var isGlobal bool
     for index := 0; index < len(serviceArr); index++ {
         if serviceMap, ok := serviceArr[index].(map[string]interface{}); ok {
-            serviceShortName, ok := serviceMap["productshort"].(string)
+            serviceShortName, ok = serviceMap["productshort"].(string)
             if !ok || serviceShortName == util.NullString {
                 continue
             }
-            if hasData, ok1 := serviceMap["has_data"].(bool); !ok1 || !hasData {
+            if hasData, ok = serviceMap["has_data"].(bool); !ok || !hasData {
                 continue
             }
-            serviceDescription, ok := serviceMap["name"].(string)
+            serviceDescription, ok = serviceMap["name"].(string)
             if !ok || serviceDescription == util.NullString {
                 serviceDescription = serviceShortName
             }
             serviceSuggest.Text = serviceShortName
             serviceSuggest.Description = serviceDescription
             serviceDefinition.Service = serviceSuggest
-            // 全球服务添加到 globalServices 中
-            if isGlobal, ok1 := serviceMap["is_global"].(bool); ok1 && isGlobal {
+            if isGlobal, ok = serviceMap["is_global"].(bool); ok && isGlobal {
                 serviceDefinition.IsGlobal = true
             }
             serviceDefinitionList = append(serviceDefinitionList, serviceDefinition)
