@@ -2,18 +2,16 @@
 package cli
 
 import (
-    "errors"
     "fmt"
-    "github.com/c-bata/go-prompt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io/ioutil"
     "net/http"
-    "regexp"
     "sort"
     "strconv"
     "strings"
+    "github.com/c-bata/go-prompt"
 )
 
 func parseResponseBody(response *http.Response, target meta.CacheType) ([]byte, error) {
@@ -1327,24 +1325,6 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramStruct.ParamName, "["+strings.Join(enumList, "; ")+"]"))
     }
 
-    if paramStruct.Pattern != util.NullString {
-        // 校验正则表达式
-        specialRegexp := []string{"?!", "?=", "?<=", "?<!", "\\u"}
-        for _, v := range specialRegexp {
-            if strings.Contains(paramStruct.Pattern, v) {
-                return nil
-            }
-        }
-        regexpStr, err := regexp.Compile(paramStruct.Pattern)
-        if err == nil {
-            result := regexpStr.FindAllString(paramValue, -1)
-            if len(result) == 1 && result[0] == paramValue {
-                return nil
-            }
-        }
-        return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_PATTERN_ERROR, paramStruct.ParamName, paramStruct.Pattern))
-    }
-
     if paramStruct.MinLength == 0 && paramStruct.MaxLength == 0 {
         return nil
     }
@@ -1446,7 +1426,7 @@ func processOutput(body string, format string, apiDef *meta.ApiDefinition) {
         return
     }
     if format == config.TableFormat {
-        util.TableOutput(body, apiDef.Output, format)
+        util.TableOutput(body, apiDef.Output)
         return
     }
     util.PrintPrettyJson(body, nil)

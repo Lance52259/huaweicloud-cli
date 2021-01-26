@@ -316,7 +316,7 @@ func parseLineForAutoCompletion(line string, point int) []string {
 
 // 开启自动补全命令
 func openAutoComplete() {
-    s := hCloud
+    s := util.HCloud
     bin, err := getCliPath()
     if err != nil {
         util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s))
@@ -339,7 +339,7 @@ func openAutoComplete() {
 
 // 关闭自动补全命令
 func closeAutoComplete() {
-    s := hCloud
+    s := util.HCloud
     bin, err := getCliPath()
     if err != nil {
         util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s))

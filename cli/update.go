@@ -261,7 +261,7 @@ func upgrade() error {
 
     randomString, err := util.GenerateRandomData(12)
     if err != nil {
-        randomString = hCloud
+        randomString = util.HCloud
     }
     tempDir := filepath.Join(os.TempDir(), randomString)
     if err = os.MkdirAll(tempDir, 0755); err != nil {

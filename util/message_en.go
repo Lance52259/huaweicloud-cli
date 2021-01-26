@@ -58,21 +58,16 @@ func paramInitEN() {
 func outPutParamInitEN() {
     dictEN[MSG_OUTPUT_UNKNOW_ERROR] = "An error occurred when outputting the data in a table. The data will be displayed in JSON format."
     dictEN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "If the displayed information contains garbled characters, adjust the command window width."
-    dictEN[MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR] = "Multi-array parsing is not supported."
-    dictEN[MSG_GET_TABLE_COLUMN_WIDTH_DEPEND_ON_RESPONSE_ERROR] = "An error occurred when obtaining the width of each column in the table. Reason: %s"
-    dictEN[MSG_MISS_TABLE_PARAM_ERROR] = "The --output-cols parameter is missing."
-    dictEN[MSG_OUTPUT_COLS_PARAM_ERROR] = "The %s parameter in --output-cols<cli-output-cols> does not exist."
-    dictEN[MSG_OUTPUT_ROWS_PARAM_ERROR] = "The %s parameter in --output-rows<cli-output-rows> does not exist."
-    dictEN[MSG_PARAM_NOT_ARRAY_OR_SLICE_ERROR] = "The parameter is not an array."
-    dictEN[MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_OR_SLICE_ERROR] = "The %s parameter in --output-rows<cli-output-rows> is not an array."
-    dictEN[MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR] = "The value %s of --output-rows<cli-output-rows> is incorrect. The array lacks the left bracket ([)."
-    dictEN[MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR] = "The value %s of --output-rows<cli-output-rows> is incorrect. The array index is out of range. The array length is %s, and the entered index is %s."
-    dictEN[MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR] = "The array index is out of range. The array length is %s, and the entered index is %s."
-    dictEN[MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR] = "The array index %s is not an integer."
-    dictEN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "Configuration failed. The current profile is in %s mode. domain-id can be configured only in AKSK mode. "
-    dictEN[MSG_NOT_ARRAY_OR_SLICE_ERROR] = "It is not an array and cannot be printed in a table."
+    dictEN[MSG_MISS_TABLE_PARAM_ERROR] = "An error occurred when outputting the data in a table. Reason: The %s parameter is missing."
     dictEN[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR] = "The number of columns is too large to be displayed."
     dictEN[MSG_TABLE_OUTPUT_ERROR] = "An error occurred when outputting the data in a table. Reason: %s"
+    dictEN[MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR] = "In the %s parameter, the %s field is incorrect."
+    dictEN[MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR] = "In the %s parameter, the %s field is not an array."
+    dictEN[MSG_UNSUPPORTED_PRINT_ERROR] = "Unsupported print type: %s."
+    dictEN[MSG_UNSUPPORTED_ARRAY_ERROR] = "Only the element type in the key-value format is supported during array printing."
+    dictEN[MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR] = "In the %s parameter, the %s field is not an array. You need to specify the column field to be printed."
+    dictEN[MSG_NOT_ROOT_ELEMENT_ERROR] = "In the %s parameter, the %s field is not a root element. Enter the output-rows parameter to specify the printing level."
+    dictEN[MSG_ROWS_PARAM_OUT_RANGE_ERROR] = "In the %s parameter, the %s field is incorrect. The array index is out of range. The array length is %s, and the entered index is %s."
 }
 
 func autoCompleteInitEN() {
@@ -133,6 +128,7 @@ func configInitEN() {
     dictEN[MSG_PARAM_OUT_OF_RANGE_ERROR] = "The value of the %s parameter is not within the allowed range (%s - %s)."
     dictEN[MSG_CONFIGURE_INIT_TIP] = "Start initial configuration. For details about how to obtain parameters, see '%s'."
     dictEN[MSG_CONFIG_TEST_SUCCESS] = "The configuration file is in the correct format."
+    dictEN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "Configuration failed. The current profile is in %s mode. domain-id can be configured only in AKSK mode. "
 }
 
 func metaInitEN() {

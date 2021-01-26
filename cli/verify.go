@@ -95,44 +95,37 @@ func setTableParams(cliContext *Context, apiDef *meta.ApiDefinition) {
     if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
         return
     }
-    columns := make([]util.Column, 1)
-    numColum := util.Column{
-        Name:    "NO.",
-        ColPath: "@index",
-        Align:   util.AlignCentre,
+    var cols string
+    if !strings.EqualFold(tableParam[2], config.FalseStr) {
+        cols = util.TableNum
     }
-    columns[0] = numColum
-    var tablePath string
-    var numFlag bool
     if len(tableParam[1]) > 0 {
-        varStr := strings.Split(tableParam[1], util.Comma)
-        for _, v := range varStr {
-            v = strings.Trim(v, util.OneSpaceStr)
-            if len(v) > 0 {
-                column := util.Column{
-                    Name:  v,
-                    Align: util.AlignCentre,
-                }
-                columns = append(columns, column)
-            }
+        if len(cols) > 0 {
+            cols = fmt.Sprintf("%s,%s", cols, strings.ReplaceAll(tableParam[1], util.OneSpaceStr, util.NullString))
+        } else {
+            cols = strings.ReplaceAll(tableParam[1], util.OneSpaceStr, util.NullString)
         }
     }
+
+    var rows string
     if len(tableParam[0]) > 0 {
-        tablePath = strings.ReplaceAll(tableParam[0], util.OneSpaceStr, util.NullString)
+        rows = strings.ReplaceAll(tableParam[0], util.OneSpaceStr, util.NullString)
     }
-    if strings.EqualFold(tableParam[2], config.FalseStr) {
-        numFlag = true
+
+    for _, inputParam := range cliContext.options {
+        paramKey, _ := getParamDetail(inputParam)
+        if paramKey == config.OutputColsWithCli {
+            util.ColsParamKey = config.OutputColsWithCli
+        }
+
+        if paramKey == config.OutputRowsWithCli {
+            util.RowParamKey = config.OutputRowsWithCli
+        }
     }
-    if numFlag {
-        columns = columns[1:]
-    }
-    tablePrintInfo := util.TablePrintInfo{
-        TablePath: tablePath,
-        Columns:   columns,
-    }
-    apiDef.Output = &util.OutputDefinition{
-        PrettyJson:  util.NullString,
-        TableFormat: &tablePrintInfo,
+
+    apiDef.Output = &util.TablePrintInfo{
+        TablePath: rows,
+        Fileds:    cols,
     }
 }
 

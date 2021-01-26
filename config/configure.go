@@ -945,7 +945,7 @@ func Show(paramMap map[string]string) {
         return
     }
     // 表格化打印
-    configTableOutPut(outputValues, body)
+    configTableOutPut(outputValues, body, paramMap)
 }
 
 func processSensitiveValue(profile *Profile) error {
@@ -1016,44 +1016,40 @@ func List(paramMap map[string]string) {
         return
     }
     // 表格化打印
-    configTableOutPut(outputValues, body)
+    configTableOutPut(outputValues, body, paramMap)
 }
 
-func configTableOutPut(outputValues [3]string, body string) {
-    columns := make([]util.Column, 1)
-    columns[0] = util.Column{
-        Name:    "NO.",
-        ColPath: "@index",
-        Align:   util.AlignCentre,
+func configTableOutPut(outputValues [3]string, body string, paramMap map[string]string) {
+    var cols string
+    if !strings.EqualFold(outputValues[2], FalseStr) {
+        cols = util.TableNum
     }
-    rows := outputValues[0]
-    cols := outputValues[1]
-    if strings.EqualFold(outputValues[2], FalseStr) {
-        columns = columns[1:]
-    }
-    format := TableFormat
-    if cols != util.NullString {
-        varStr := strings.Split(cols, util.Comma)
-        for _, v := range varStr {
-            column := util.Column{
-                Name:  v,
-                Align: util.AlignCentre,
-            }
-            columns = append(columns, column)
+    if len(outputValues[1]) > 0 {
+        if len(cols) > 0 {
+            cols = fmt.Sprintf("%s,%s", cols, strings.ReplaceAll(outputValues[1], util.OneSpaceStr, util.NullString))
+        } else {
+            cols = strings.ReplaceAll(outputValues[1], util.OneSpaceStr, util.NullString)
         }
     }
 
-    tablePrintInfo := util.TablePrintInfo{
-        TablePath: rows,
-        Columns:   columns,
-    }
-    tablePrintInfo.Columns = columns
-    output := &util.OutputDefinition{
-        PrettyJson:  util.NullString,
-        TableFormat: &tablePrintInfo,
+    var rows string
+    if len(outputValues[0]) > 0 {
+        rows = strings.ReplaceAll(outputValues[0], util.OneSpaceStr, util.NullString)
     }
 
-    util.TableOutput(body, output, format)
+    if _, ok := paramMap[OutputColsWithCli]; ok {
+        util.ColsParamKey = paramMap[OutputColsWithCli]
+    }
+
+    if _, ok := paramMap[OutputRowsWithCli]; ok {
+        util.RowParamKey = paramMap[OutputRowsWithCli]
+    }
+
+    output := &util.TablePrintInfo{
+        TablePath: rows,
+        Fileds:    cols,
+    }
+    util.TableOutput(body, output)
 }
 
 // 删除配置项

@@ -13,6 +13,7 @@ require (
 	github.com/gookit/color v1.2.8
 	github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.0.2-beta
 	github.com/inconshreveable/go-update v0.0.0-20160112193335-8152e7eb6ccf
+	github.com/jmespath/go-jmespath v0.4.0
 	github.com/sirupsen/logrus v1.7.0
 	github.com/stretchr/testify v1.5.1
 	golang.org/x/crypto v0.0.0-20200604202706-70a84ac30bf9

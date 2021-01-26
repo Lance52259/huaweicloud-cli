@@ -58,21 +58,16 @@ func paramInitCN() {
 func outPutParamInitCN() {
     dictCN[MSG_OUTPUT_UNKNOW_ERROR] = "表格化输出错误,将以json形式展示"
     dictCN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "如果打印信息出现错乱情况,请调整终端宽度"
-    dictCN[MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR] = "暂不支持多数组解析"
-    dictCN[MSG_GET_TABLE_COLUMN_WIDTH_DEPEND_ON_RESPONSE_ERROR] = "获取表格各列列宽错误:%s"
-    dictCN[MSG_MISS_TABLE_PARAM_ERROR] = "缺少--output-cols参数"
-    dictCN[MSG_OUTPUT_COLS_PARAM_ERROR] = "--output-cols<cli-output-cols>中参数%s不存在"
-    dictCN[MSG_OUTPUT_ROWS_PARAM_ERROR] = "--output-rows<cli-output-rows>中参数%s不存在"
-    dictCN[MSG_PARAM_NOT_ARRAY_OR_SLICE_ERROR] = "参数不是数组"
-    dictCN[MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_OR_SLICE_ERROR] = "--output-rows<cli-output-rows>中参数:%s不是数组"
-    dictCN[MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR] = "--output-rows<cli-output-rows>中参数:%s输入错误,数组中缺少'['"
-    dictCN[MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR] = "--output-rows<cli-output-rows>中参数:%s输入错误,数组下标越界,数组长度为:%s,输入的下标为:%s"
-    dictCN[MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR] = "数组下标越界,数组长度为:%s,输入的下标为:%s"
-    dictCN[MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR] = "数组下标不是整数,输入的下标为:%s"
-    dictCN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "设置失败!当前profile为%s模式,仅AKSK模式支持配置domain-id"
-    dictCN[MSG_NOT_ARRAY_OR_SLICE_ERROR] = "不是数组,无法规整地表格化打印"
+    dictCN[MSG_MISS_TABLE_PARAM_ERROR] = "表格化输出错误:缺少%s参数"
     dictCN[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR] = "列数太多无法展示"
     dictCN[MSG_TABLE_OUTPUT_ERROR] = "表格化输出错误:%s"
+    dictCN[MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR] = "参数%s中字段%s不正确"
+    dictCN[MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR] = "参数%s中字段%s不是数组"
+    dictCN[MSG_UNSUPPORTED_PRINT_ERROR] = "不支持的打印类型:%s"
+    dictCN[MSG_UNSUPPORTED_ARRAY_ERROR] = "数组打印时仅支持元素类型为key-value形式的"
+    dictCN[MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR] = "参数%s中的%s不是数组,需指定要打印的列字段"
+    dictCN[MSG_NOT_ROOT_ELEMENT_ERROR] = "参数%s中的字段%s不是根元素，请输入output-rows参数来指定打印的层级"
+    dictCN[MSG_ROWS_PARAM_OUT_RANGE_ERROR] = "参数%s中的字段%s输入错误:数组下标越界,数组长度为%s,输入的下标为%s"
 }
 
 func autoCompleteInitCN() {
@@ -133,6 +128,7 @@ func configInitCN() {
     dictCN[MSG_PARAM_OUT_OF_RANGE_ERROR] = "参数%s的值不合法,min=%s,max=%s"
     dictCN[MSG_CONFIGURE_INIT_TIP] = "开始初始化配置,获取参数可参考'%s'"
     dictCN[MSG_CONFIG_TEST_SUCCESS] = "配置文件格式正确"
+    dictCN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "设置失败!当前profile为%s模式,仅AKSK模式支持配置domain-id"
 }
 
 func metaInitCN() {

@@ -174,8 +174,6 @@ const (
     MSG_WAIT_TIMEOUT_ERROR                                   = "WAIT_TIMEOUT_ERROR"
     MSG_UNKNOW_COMMAND_ERROR                                 = "UNKNOW_COMMAND_ERROR"
     MSG_MISS_TABLE_PARAM_ERROR                               = "MISS_TABLE_PARAM_ERROR"
-    MSG_DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_ERROR           = "DOES_NOT_SUPPORT_MULTI_ARRAY_PARSING_NOW"
-    MSG_GET_TABLE_COLUMN_WIDTH_DEPEND_ON_RESPONSE_ERROR      = "GET_TABLE_COLUMN_WIDTH_DEPEND_ON_RESPONSE_ERROR"
     MSG_CANCELED_INITIALIZE                                  = "CANCELED_INITIALIZE"
     MSG_CANCELED_SET                                         = "CANCELED_SET"
     MSG_INVALID_PARAMETER                                    = "INVALID_PARAMETER"
@@ -213,14 +211,6 @@ const (
     MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR                    = "TOO_MANY_COLUMNS_TO_DISPLAY_ERROR"
     MSG_OUTPUT_COLS_USAGE_TIP                                = "OUTPUT_COLS_USAGE_TIP"
     MSG_OUTPUT_ROWS_USAGE_TIP                                = "OUTPUT_ROWS_USAGE_TIP"
-    MSG_OUTPUT_COLS_PARAM_ERROR                              = "OUTPUT_COLS_PARAM_ERROR"
-    MSG_OUTPUT_ROWS_PARAM_ERROR                              = "OUTPUT_ROWS_PARAM_ERROR"
-    MSG_PARAM_NOT_ARRAY_OR_SLICE_ERROR                       = "PARAM_NOT_ARRAY_OR_SLICE_ERROR"
-    MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR              = "PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR"
-    MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_OR_SLICE_ERROR           = "OUTPUT_ROWS_PARAM_NOT_ARRAY_OR_SLICE_ERROR"
-    MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR = "OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR"
-    MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR         = "OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR"
-    MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR  = "OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR"
     MSG_USERNAME_REQUIRED_MISSING_ERROR                      = "USERNAME_REQUIRED_MISSING_ERROR"
     MSG_AKSK_REQUIRED_MISSING_ERROR                          = "AKSK_REQUIRED_MISSING_ERROR"
     MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR                        = "CONFIG_AKSK_GLOBAL_MUST_ERROR"
@@ -299,6 +289,13 @@ const (
     MSG_SYSTEM_HELP_TIP                                      = "SYSTEM_HELP_TIP"
     MSG_CONFIGURE_INIT_TIP                                   = "CONFIGURE_INIT_TIP"
     MSG_MULTIPLE_VERSION_OPERATION_TIP                       = "MULTIPLE_VERSION_OPERATION_TIP"
+    MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR                    = "OUTPUT_ROWS_PARAM_INCORRECT_ERROR"
+    MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR                    = "OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR"
+    MSG_UNSUPPORTED_PRINT_ERROR                              = "UNSUPPORTED_PRINT_ERROR"
+    MSG_UNSUPPORTED_ARRAY_ERROR                              = "UNSUPPORTED_ARRAY_ERROR"
+    MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR                       = "NOT_SPECIFY_COLUMN_FIELD_ERROR"
+    MSG_NOT_ROOT_ELEMENT_ERROR                               = "NOT_ROOT_ELEMENT_ERROR"
+    MSG_ROWS_PARAM_OUT_RANGE_ERROR                           = "ROWS_PARAM_OUT_RANGE_ERROR"
 )
 
 func GetMessage(msgCode string) (message string) {
@@ -320,6 +317,10 @@ func GetMessageWithTwoParam(msgCode string, str1, str2 string) string {
 
 func GetMessageWithThreeParam(msgCode string, str1, str2, str3 string) string {
     return fmt.Sprintf(GetMessage(msgCode), str1, str2, str3)
+}
+
+func GetMessageWithFourParam(msgCode string, str1, str2, str3, str4 string) string {
+    return fmt.Sprintf(GetMessage(msgCode), str1, str2, str3, str4)
 }
 
 // Errorln 以 Error style 打印信息
