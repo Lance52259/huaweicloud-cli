@@ -42,12 +42,15 @@ func printTip(str, messageTip string, write io.Writer) {
 
 func serviceSupport(write io.Writer) {
     fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP))
-    services, _, _, err := getAllService()
+    serviceDefinitionList, _, err := getAllService()
     if err != nil {
         util.Errorln(err)
         return
     }
-
+    var services []string
+    for _, serviceDefinition := range serviceDefinitionList {
+        services = append(services, serviceDefinition.Service.Text)
+    }
     sort.Strings(services)
     services = removeDuplicateParams(services)
     err = sliceColumnPrint(services)
@@ -274,11 +277,10 @@ func MetaCmdHelp(write io.Writer) {
     fmt.Fprintf(write, "\n%s\n%s\n\n%s\n%s\n\n%s\n%s\n", desc, tip, usage, command, param, clear)
 }
 
-func writeLocalCache(fileName string, items []string, globalService []string) {
+func writeLocalCache(fileName string, items []meta.ServiceDefinition) {
     serviceList := &meta.ServiceList{}
     serviceList.UpdateTime = time.Now().Unix()
     serviceList.Items = items
-    serviceList.GlobalServer = globalService
     newCache := meta.NewFileCache(meta.ServiceCacheType, fileName, serviceList, true)
     newCache.Write()
 }
@@ -322,7 +324,7 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
     return nil, isLocalCache, err
 }
 
-func getAllService() ([]string, []string, bool, error) {
+func getAllService() ([]meta.ServiceDefinition, bool, error) {
     isLocalCache := false
     fileName := meta.GetMetadataPath() + meta.ServiceListCnFile
     if requestHeaderLang == requestHeaderEn {
@@ -335,14 +337,14 @@ func getAllService() ([]string, []string, bool, error) {
         item, ok := fileCache.Data.(*meta.ServiceList)
         if ok && item.GlobalServer != nil && item.Items != nil {
             isLocalCache = true
-            return item.Items, item.GlobalServer, isLocalCache, nil
+            return item.Items, isLocalCache, nil
         }
     }
 
-    remoteServices, globalService, err := getServicesFromRemote(config.ServicesUrl)
+    remoteServices, err := getServicesFromRemote(config.ServicesUrl)
     if err == nil {
-        writeLocalCache(fileName, remoteServices, globalService)
-        return remoteServices, globalService, isLocalCache, nil
+        writeLocalCache(fileName, remoteServices)
+        return remoteServices, isLocalCache, nil
     }
 
     if fileErr == nil && fileCache.IsExpired() {
@@ -350,18 +352,18 @@ func getAllService() ([]string, []string, bool, error) {
         item, ok := fileCache.Data.(*meta.ServiceList)
         if ok && item.GlobalServer != nil {
             isLocalCache = true
-            return item.Items, item.GlobalServer, isLocalCache, nil
+            return item.Items, isLocalCache, nil
         }
     }
 
-    return nil, nil, isLocalCache, err
+    return nil, isLocalCache, err
 }
 
-func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
+func getServicesFromRemote(requestUrl string) ([]meta.ServiceDefinition, error) {
     util.CLIDebug("ServicesUrl=" + requestUrl)
     request, err := http.NewRequest(getMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
+        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
     }
 
     request.Header.Add(xLanguage, requestHeaderLang)
@@ -372,11 +374,10 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
             return getServicesFromRemote(requestUrl)
         }
         util.CLIDebug(fmt.Sprintf("Failed to get services from [%v].", config.ServicesUrl))
-        return nil, nil, err
+        return nil, err
     }
 
-    var services []string
-    var globalServices []string
+    var services []meta.ServiceDefinition
     var dataMap map[string]interface{}
     bodyByte, err := parseResponseBody(response, meta.ServiceCacheType)
     if err != nil {
@@ -384,26 +385,26 @@ func getServicesFromRemote(requestUrl string) ([]string, []string, error) {
             requestUrl = config.ServicesUrlBackup
             return getServicesFromRemote(requestUrl)
         }
-        return nil, nil, err
+        return nil, err
     }
 
     if err = util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
-        return nil, nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
+        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
     }
     servicesMap, ok := dataMap[groupsStr]
     if !ok {
-        return nil, nil, util.OpenApiError.FomatError(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR))
+        return nil, util.OpenApiError.FomatError(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR))
     }
 
     if dataArr, ok := servicesMap.([]interface{}); ok {
         for i := 0; i < len(dataArr); i++ {
             if resultMap, ok := dataArr[i].(map[string]interface{}); ok {
-                services, globalServices = parseServices(resultMap, services, globalServices)
+                services = append(services, parseServices(resultMap)...)
             }
         }
     }
 
-    return services, globalServices, nil
+    return services, nil
 }
 
 // 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
@@ -466,6 +467,7 @@ func getApiDetailFromRemote(command *Command, requestUrl string, operation []str
 
 func getOperationsFromRemote(service, requestUrl string) (operationList *meta.OperationList, err error) {
     util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", requestUrl))
+
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
     // one page 100 api info, one request one page

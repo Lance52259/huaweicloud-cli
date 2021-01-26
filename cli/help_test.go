@@ -183,9 +183,9 @@ func TestWriteLocalCache(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
-    servicesFromRemote, globalService, err := getServicesFromRemote(config.ServicesUrl)
+    servicesFromRemote, err := getServicesFromRemote(config.ServicesUrl)
     assert.Nil(t, err)
-    writeLocalCache(fileName, servicesFromRemote, globalService)
+    writeLocalCache(fileName, servicesFromRemote)
 
 }
 
@@ -220,7 +220,7 @@ func TestGetOperationsFromRemote(t *testing.T) {
 func TestGetAllService(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, _, err := getAllService()
+    services, _, err := getAllService()
     assert.NotNil(t, services)
     assert.Nil(t, err)
 }

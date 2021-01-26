@@ -619,3 +619,12 @@ func TestSetTimeoutByCondition(t *testing.T) {
     assert.Equal(t, util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.ConnectTimeout, config.MinTimeout, strconv.Itoa(config.MaxConnectTimeout)), err.Error())
     assert.True(t, isConnectTimeoutFromCommand)
 }
+
+func TestIsSpecialCategory(t *testing.T) {
+    result := isSpecialCategory("test")
+    assert.False(t, result)
+    result = isSpecialCategory("软件开发服务")
+    assert.True(t, result)
+    result = isSpecialCategory("DevCloud")
+    assert.True(t, result)
+}

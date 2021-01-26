@@ -16,21 +16,10 @@ import (
     "os"
     "path/filepath"
     "runtime"
-    "sort"
     "strconv"
     "strings"
     "time"
 )
-
-// 判断传入的service名称是否存在，存在时返回标准service名称 否则返回原数据
-func isContainParamIgnoreCase(key string, param []string) (contain bool, value string) {
-    for index := 0; index < len(param); index++ {
-        if strings.EqualFold(param[index], key) {
-            return true, param[index]
-        }
-    }
-    return false, key
-}
 
 // 判断传入的api名称是否存在，存在时返回标准api名称(包含版本信息） 否则返回空字符串
 func apiContainParamIgnoreCase(key string, operations *meta.OperationList) (string, map[string][]string) {
@@ -62,42 +51,46 @@ func apiContainParamIgnoreCase(key string, operations *meta.OperationList) (stri
     return util.NullString, nil
 }
 
-func isServiceValid(service string) (string, error) {
-    services, globalService, isLocalCache, err := getAllService()
+func isServiceValid(service string) (string, string, error) {
+    serviceDefinitionList, isLocalCache, err := getAllService()
     if err != nil {
         util.CliLogError(err)
-        return service, err
+        return service, util.NullString, err
     }
-    valid, standardService := isContainParamIgnoreCase(service, services)
+    standardService, category, valid := checkServiceValid(service, serviceDefinitionList)
     if valid {
-        config.IsGlobalService = util.IsElemInSlice(standardService, globalService)
-        return standardService, nil
+        return standardService, category, nil
     }
-
     if !isLocalCache {
-        return service, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, service))
+        return service, category, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, service))
     }
 
-    remoteServices, globalRegion, err := getServicesFromRemote(config.ServicesUrl)
+    serviceDefinitionList, err = getServicesFromRemote(config.ServicesUrl)
     if err != nil {
         util.CliLogError(err)
-        return service, err
+        return service, category, err
     }
 
-    // 写入文件前，对服务进行排序
-    sort.Strings(remoteServices)
-    sort.Strings(globalRegion)
     fileName := meta.GetMetadataPath() + meta.ServiceListCnFile
     if requestHeaderLang == requestHeaderEn {
         fileName = meta.GetMetadataPath() + meta.ServiceListEnFile
     }
-    writeLocalCache(fileName, remoteServices, globalRegion)
-    valid, standardService = isContainParamIgnoreCase(service, remoteServices)
+    writeLocalCache(fileName, serviceDefinitionList)
+    standardService, category, valid = checkServiceValid(service, serviceDefinitionList)
     if valid {
-        config.IsGlobalService = util.IsContainParam(service, globalService)
-        return standardService, nil
+        return standardService, category, nil
     }
-    return service, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, service))
+    return service, category, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, service))
+}
+
+func checkServiceValid(service string, serviceDefinitionList []meta.ServiceDefinition) (string, string, bool) {
+    for _, serviceDefinition := range serviceDefinitionList {
+        if strings.EqualFold(service, serviceDefinition.Service.Text) {
+            config.IsGlobalService = serviceDefinition.IsGlobal
+            return serviceDefinition.Service.Text, serviceDefinition.Category, true
+        }
+    }
+    return util.NullString, util.NullString, false
 }
 
 func isOperationValid(command *Command, operation string) (*meta.OperationList, error) {
@@ -153,7 +146,7 @@ func checkServiceAndOperation(commandStr []string, command *Command, write io.Wr
         return false
     }
 
-    standardService, err := isServiceValid(service)
+    standardService, category, err := isServiceValid(service)
     if err != nil {
         util.Errorln(err)
         fmt.Println()
@@ -161,6 +154,7 @@ func checkServiceAndOperation(commandStr []string, command *Command, write io.Wr
         return false
     }
     command.service = standardService
+    command.serviceCategory = category
     util.SetCliLoggerFormat(standardService, util.NullString)
     // hcloud service
     if len(commandStr) == 2 {

@@ -4,6 +4,7 @@ package cli
 import (
     "bytes"
     "encoding/json"
+    "github.com/c-bata/go-prompt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -238,7 +239,6 @@ func TestSetApiDefinitionRequest(t *testing.T) {
 }
 
 func TestParseServices(t *testing.T) {
-    var services []string
     resultMap := make(map[string]interface{})
     serviceList := make([]interface{}, 2)
     resultMap["products"] = serviceList
@@ -248,19 +248,27 @@ func TestParseServices(t *testing.T) {
     cliTestMap["is_global"] = false
     cliTestMap["has_data"] = true
     serviceList[0] = cliTestMap
+    cliTestMap = make(map[string]interface{})
+    cliTestMap[tagName] = "yyy"
+    cliTestMap["productshort"] = "IMS"
+    cliTestMap["is_global"] = true
+    cliTestMap["has_data"] = true
+    serviceList[1] = cliTestMap
 
-    imsMap := make(map[string]interface{})
-    imsMap[tagName] = "yyy"
-    imsMap["productshort"] = "IMS"
-    imsMap["is_global"] = true
-    imsMap["has_data"] = true
-    serviceList[1] = imsMap
+    expect := []meta.ServiceDefinition{
+        {Service: prompt.Suggest{Text: "HWCloudCliTest", Description: "xxx"}, Category: "", IsGlobal: false},
+        {Service: prompt.Suggest{Text: "IMS", Description: "yyy"}, Category: "", IsGlobal: true},
+    }
+    result := parseServices(resultMap)
+    assert.ElementsMatch(t, expect, result)
 
-    expect := []string{"HWCloudCliTest", "IMS"}
-    var globalServices []string
-    result, globalService := parseServices(resultMap, services, globalServices)
-    assert.Equal(t, expect, result)
-    assert.Equal(t, 1, len(globalService))
+    expect = []meta.ServiceDefinition{
+        {Service: prompt.Suggest{Text: "IMS", Description: "yyy"}, Category: "test", IsGlobal: true},
+        {Service: prompt.Suggest{Text: "HWCloudCliTest", Description: "xxx"}, Category: "test", IsGlobal: false},
+    }
+    resultMap["name"] = "test"
+    result = parseServices(resultMap)
+    assert.ElementsMatch(t, expect, result)
 }
 
 func TestGetKeyFromMap(t *testing.T) {
@@ -280,7 +288,6 @@ func TestGetKeyFromMap(t *testing.T) {
 }
 
 func TestGetOperationObject(t *testing.T) {
-
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
     resultMap[tagPaths] = pathMap
@@ -589,10 +596,13 @@ func TestParseApiArr(t *testing.T) {
     operationList := &meta.OperationList{ApiList: make(map[string]map[string][]string, 0)}
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    services, _, _, err := getAllService()
+    services, _, err := getAllService()
     assert.NotNil(t, services)
     assert.Nil(t, err)
-    url := config.ApiListUrl + "?productshort=" + getServiceName(services[0]) + "&is_cli_used=true&offset=0&limit=100"
+    if err != nil {
+        return
+    }
+    url := config.ApiListUrl + "?productshort=" + getServiceName(services[0].Service.Text) + "&is_cli_used=true&offset=0&limit=100"
     request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
     assert.Nil(t, err)
     response, err := sendRequest(request, -1)

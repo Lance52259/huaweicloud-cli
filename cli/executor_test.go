@@ -2,6 +2,7 @@
 package cli
 
 import (
+    "github.com/c-bata/go-prompt"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
@@ -459,25 +460,56 @@ func TestInitIamOperation(t *testing.T) {
 func TestIsServiceValid(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    stardardService, result := isServiceValid("hwcloudclitest")
-    assert.Equal(t, "HWCloudCliTest", stardardService)
+    standardService, category, result := isServiceValid("hwcloudclitest")
+    assert.Equal(t, "HWCloudCliTest", standardService)
+    assert.Equal(t, "Test", category)
     assert.Nil(t, result)
 
-    stardardService, result = isServiceValid("HWCloUDCliTest")
-    assert.Equal(t, "HWCloudCliTest", stardardService)
+    standardService, category, result = isServiceValid("HWCloUDCliTest")
+    assert.Equal(t, "HWCloudCliTest", standardService)
+    assert.Equal(t, "Test", category)
     assert.Nil(t, result)
 
-    stardardService, result = isServiceValid("hwCloudCliTest")
-    assert.Equal(t, "HWCloudCliTest", stardardService)
+    standardService, category, result = isServiceValid("hwCloudCliTest")
+    assert.Equal(t, "HWCloudCliTest", standardService)
+    assert.Equal(t, "Test", category)
     assert.Nil(t, result)
 
-    stardardService, result = isServiceValid("HWCloudCliTest")
-    assert.Equal(t, "HWCloudCliTest", stardardService)
+    standardService, category, result = isServiceValid("HWCloudCliTest")
+    assert.Equal(t, "HWCloudCliTest", standardService)
+    assert.Equal(t, "Test", category)
     assert.Nil(t, result)
 
-    stardardService, result = isServiceValid("test")
-    assert.Equal(t, "test", stardardService)
+    standardService, category, result = isServiceValid("test")
+    assert.Equal(t, "", category)
+    assert.Equal(t, "test", standardService)
     assert.NotNil(t, result)
+}
+
+func TestCheckServiceValid(t *testing.T) {
+    serviceDefinition :=
+        []meta.ServiceDefinition{
+            {Service: prompt.Suggest{Text: "HWCloudCliTest"}, Category: "Test", IsGlobal: false},
+            {Service: prompt.Suggest{Text: "VPC"}, Category: "网络", IsGlobal: false},
+            {Service: prompt.Suggest{Text: "IAM"}, Category: "管理与部署", IsGlobal: true},
+        }
+    tempGlobal := config.IsGlobalService
+    standardService, category, valid := checkServiceValid("hwcloudclitest", serviceDefinition)
+    assert.Equal(t, "HWCloudCliTest", standardService)
+    assert.Equal(t, "Test", category)
+    assert.True(t, valid)
+    assert.False(t, config.IsGlobalService)
+    standardService, category, valid = checkServiceValid("hwcloud", serviceDefinition)
+    assert.Equal(t, util.NullString, standardService)
+    assert.Equal(t, util.NullString, category)
+    assert.False(t, valid)
+    assert.False(t, config.IsGlobalService)
+    standardService, category, valid = checkServiceValid("IAM", serviceDefinition)
+    assert.Equal(t, "IAM", standardService)
+    assert.Equal(t, "管理与部署", category)
+    assert.True(t, valid)
+    assert.True(t, config.IsGlobalService)
+    config.IsGlobalService = tempGlobal
 }
 
 func TestIsOperationValid(t *testing.T) {
@@ -614,16 +646,6 @@ func TestObsReadFile(t *testing.T) {
     _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
     assert.Equal(t, bodyByte, cliRequest.Body)
     assert.Equal(t, "application/json", cliRequest.ContentType)
-}
-
-func TestIsContainParamIgnoreCase(t *testing.T) {
-    InnerRequestFlag = true
-    meta.SetDefaultPath()
-    remoteServices, _, _, err := getAllService()
-    assert.Nil(t, err)
-    contain, value := isContainParamIgnoreCase(remoteServices[0], remoteServices)
-    assert.True(t, contain)
-    assert.Equal(t, remoteServices[0], value)
 }
 
 func TestApiContainParamIgnoreCase(t *testing.T) {

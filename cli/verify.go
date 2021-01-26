@@ -182,7 +182,7 @@ func getRequiredParams(command *Command) []meta.InnerParam {
     var requiredParams []meta.InnerParam
     for index := 0; index < len(ParamsLib); index++ {
         innerParam := ParamsLib[index]
-        if innerParam.Position == string(path) && strings.EqualFold(innerParam.ParamName, userProjectId) {
+        if innerParam.Position == string(path) && strings.EqualFold(innerParam.ParamName, userProjectId) && !isSpecialCategory(command.serviceCategory) {
             command.hasProjectIdParam = true
         }
         if innerParam.Required && innerParam.SpecType != tagOneOf {
@@ -191,6 +191,11 @@ func getRequiredParams(command *Command) []meta.InnerParam {
     }
 
     return requiredParams
+}
+
+// 判断服务的类别是否为软件开发服务类
+func isSpecialCategory(category string) bool {
+    return category == "软件开发服务" || category == "DevCloud"
 }
 
 // 判断当前参数是否是白名单参数
