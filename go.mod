@@ -19,5 +19,4 @@ require (
 	golang.org/x/crypto v0.0.0-20200604202706-70a84ac30bf9
 	golang.org/x/net v0.0.0-20200324143707-d3edc9973b7e // indirect
 	golang.org/x/text v0.3.4-0.20200826142016-a8b467125457 // indirect
-	gopkg.in/yaml.v2 v2.2.8 // indirect
 )

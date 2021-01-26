@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package util
 
 import (
@@ -34,10 +34,10 @@ func TableOutput(body string, outputDef *TablePrintInfo) {
     var value interface{}
     if err := json.Unmarshal([]byte(body), &value); err != nil {
         CLIDebug("An error occurred when outputting the data in a table. Reason:" + err.Error())
-        CliError.Errorln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR))
+        Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR))
+        PrintPrettyJson(body, nil)
         return
     }
-
     // 根元素处理
     if outputDef.TablePath == NullString {
         colLen := strings.Split(outputDef.Fileds, Comma)
@@ -56,7 +56,9 @@ func TableOutput(body string, outputDef *TablePrintInfo) {
             HCloud: value,
         }
         outputDef.TablePath = HCloud
-        value = valueTemp
+        if valueTemp != nil {
+            value = valueTemp
+        }
     }
 
     // 获取指定层级的值
@@ -521,7 +523,9 @@ func getBasicKindRowValue(lineCols *list.List, specifiedValue interface{}, colLe
         if cur.Name == TableNum {
             fieldValues = strconv.Itoa(1)
         } else {
-            fieldValues = specifiedValue
+            if specifiedValue != nil {
+                fieldValues = specifiedValue
+            }
         }
         cur.Width = colLengthMap[cur.Name]
         rowValue := fmt.Sprint(fieldValues)
