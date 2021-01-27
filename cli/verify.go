@@ -90,30 +90,23 @@ func getItemValueByName(inputs []string, target string) string {
 }
 
 func setTableParams(cliContext *Context, apiDef *meta.ApiDefinition) {
-    tableParam := getOutPutParamsFromSlice(cliContext.options)
-    // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值;
-    if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
+    paramSlice := cliContext.options
+    if len(paramSlice) == 0 {
         return
     }
-    var cols string
-    if !strings.EqualFold(tableParam[2], config.FalseStr) {
-        cols = util.TableNum
-    }
-    if len(tableParam[1]) > 0 {
-        if len(cols) > 0 {
-            cols = fmt.Sprintf("%s,%s", cols, strings.ReplaceAll(tableParam[1], util.OneSpaceStr, util.NullString))
-        } else {
-            cols = strings.ReplaceAll(tableParam[1], util.OneSpaceStr, util.NullString)
+    var tableParam [3]string
+    // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值;
+    for _, inputParam := range paramSlice {
+        paramKey, paramValue := getParamDetail(inputParam)
+        for k, v := range config.ConfigureListParam {
+            if paramKey == v {
+                tableParam[k] = paramValue
+            }
+            if paramKey == config.ReservedParamLib[v] {
+                tableParam[k] = paramValue
+                break
+            }
         }
-    }
-
-    var rows string
-    if len(tableParam[0]) > 0 {
-        rows = strings.ReplaceAll(tableParam[0], util.OneSpaceStr, util.NullString)
-    }
-
-    for _, inputParam := range cliContext.options {
-        paramKey, _ := getParamDetail(inputParam)
         if paramKey == config.OutputColsWithCli {
             util.ColsParamKey = config.OutputColsWithCli
         }
@@ -123,6 +116,11 @@ func setTableParams(cliContext *Context, apiDef *meta.ApiDefinition) {
         }
     }
 
+    if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
+        return
+    }
+
+    cols, rows := config.GetColAndRowValues(tableParam)
     apiDef.Output = &util.TablePrintInfo{
         TablePath: rows,
         Fileds:    cols,

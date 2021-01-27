@@ -33,7 +33,6 @@ func paramInitEN() {
     dictEN[MSG_PARAM_MISMATCH_ERROR] = "Inconsistent parameter formats. Actual: %s. Expected: %s."
     dictEN[MSG_PARAM_JSONINPUT_FORMAT_ERROR] = "The %s file content does not meet the format requirements. For details, see '%s'."
     dictEN[MSG_PARAM_INVALID_LENGTH_ERROR] = "Incorrect length of the %s parameter. Minimum characters: %s. Maximum characters: %s."
-    dictEN[MSG_PARAM_INVALID_PATTERN_ERROR] = "Incorrect value format of the %s parameter. The value must match the regular expression %s"
     dictEN[MSG_PARAM_INVALID_ENUM_ERROR] = "The %s parameter is not one of the enumeration values: %s."
     dictEN[MSG_PARAM_INVALID_TYPE_VALUE_ERROR] = "Incorrect value for the %s parameter %s."
     dictEN[MSG_PARAM_ITEMS_OUTOFRANGE_ERROR] = "Incorrect number of elements in the %s parameter of the array type. Number of elements allowed: %s - %s."
@@ -68,6 +67,7 @@ func outPutParamInitEN() {
     dictEN[MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR] = "In the %s parameter, the %s field is not an array. You need to specify the column field to be printed."
     dictEN[MSG_NOT_ROOT_ELEMENT_ERROR] = "In the %s parameter, the %s field is not a root element. Enter the output-rows parameter to specify the printing level."
     dictEN[MSG_ROWS_PARAM_OUT_RANGE_ERROR] = "In the %s parameter, the %s field is incorrect. The array index is out of range. The array length is %s, and the entered index is %s."
+    dictEN[MSG_OUTPUT_ROWS_EXPRESSION_ERROR] = "The %s parameter is incorrect. The expression does not contain '%s'."
 }
 
 func autoCompleteInitEN() {

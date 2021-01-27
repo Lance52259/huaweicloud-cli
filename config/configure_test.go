@@ -930,3 +930,24 @@ func TestWriteConfigureFileToLocal(t *testing.T) {
     assert.Nil(t, err)
     util.RemovePath(meta.GetRootPath() + "test.txt")
 }
+
+func TestGetColAndRowValues(t *testing.T) {
+    var tableParam = [3]string{"vpcs[0:2"}
+    cols, rows := GetColAndRowValues(tableParam)
+    assert.Equal(t, 1, len(cols))
+    assert.Equal(t, "vpcs[0:2", rows)
+
+    tableParam = [3]string{"vpcs[0].routes", "destination,nexthop"}
+    cols, rows = GetColAndRowValues(tableParam)
+    assert.Equal(t, 3, len(cols))
+    assert.Equal(t, "vpcs[0].routes", rows)
+
+    tableParam = [3]string{"", "name,mode,projectId", ""}
+    cols, rows = GetColAndRowValues(tableParam)
+    assert.Equal(t, 4, len(cols))
+    assert.Equal(t, util.NullString, rows)
+
+    tableParam = [3]string{"", "name,mode,projectId", "false"}
+    cols, rows = GetColAndRowValues(tableParam)
+    assert.Equal(t, 3, len(cols))
+}

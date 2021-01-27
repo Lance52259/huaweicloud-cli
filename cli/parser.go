@@ -3,6 +3,7 @@ package cli
 
 import (
     "fmt"
+    "github.com/c-bata/go-prompt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -11,7 +12,6 @@ import (
     "sort"
     "strconv"
     "strings"
-    "github.com/c-bata/go-prompt"
 )
 
 func parseResponseBody(response *http.Response, target meta.CacheType) ([]byte, error) {
@@ -1307,7 +1307,7 @@ func parseArrayLike(upItem map[string]interface{}, index int, paramKey, paramVal
     return nil
 }
 
-// 校验string类型的参数的枚举值、正则和长度
+// 校验string类型的参数的枚举值和长度
 func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
     if len(paramStruct.EnumValue) > 0 {
         enumList := make([]string, len(paramStruct.EnumValue))

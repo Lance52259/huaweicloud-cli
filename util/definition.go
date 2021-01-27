@@ -18,7 +18,7 @@ type Column struct {
 }
 
 type TablePrintInfo struct {
-    Fileds    string   //表格化输出指定的字段
+    Fileds    []string //表格化输出指定的字段
     TablePath string   // 表格化输出指定的层级
     Columns   []Column // 展示在表格中的属性
 }

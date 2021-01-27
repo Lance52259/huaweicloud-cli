@@ -1020,23 +1020,6 @@ func List(paramMap map[string]string) {
 }
 
 func configTableOutPut(outputValues [3]string, body string, paramMap map[string]string) {
-    var cols string
-    if !strings.EqualFold(outputValues[2], FalseStr) {
-        cols = util.TableNum
-    }
-    if len(outputValues[1]) > 0 {
-        if len(cols) > 0 {
-            cols = fmt.Sprintf("%s,%s", cols, strings.ReplaceAll(outputValues[1], util.OneSpaceStr, util.NullString))
-        } else {
-            cols = strings.ReplaceAll(outputValues[1], util.OneSpaceStr, util.NullString)
-        }
-    }
-
-    var rows string
-    if len(outputValues[0]) > 0 {
-        rows = strings.ReplaceAll(outputValues[0], util.OneSpaceStr, util.NullString)
-    }
-
     if _, ok := paramMap[OutputColsWithCli]; ok {
         util.ColsParamKey = paramMap[OutputColsWithCli]
     }
@@ -1045,6 +1028,7 @@ func configTableOutPut(outputValues [3]string, body string, paramMap map[string]
         util.RowParamKey = paramMap[OutputRowsWithCli]
     }
 
+    cols, rows := GetColAndRowValues(outputValues)
     output := &util.TablePrintInfo{
         TablePath: rows,
         Fileds:    cols,
@@ -1457,4 +1441,23 @@ func logShowHelp(write io.Writer) {
     logShowTip := util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)
     logShowCommand := "hcloud log show"
     fmt.Fprint(write, formatPrintWithOutParam(logShowTip, logShowCommand))
+}
+
+// 从入参中获取表格打印的字段和层级数据
+func GetColAndRowValues(tableParam [3]string) ([]string, string) {
+    var cols []string
+    if !strings.EqualFold(tableParam[2], FalseStr) {
+        cols = append(cols, util.TableNum)
+    }
+    if len(tableParam[1]) > 0 {
+        colParamSlice := strings.Split(tableParam[1], util.Comma)
+        for _, v := range colParamSlice {
+            cols = append(cols, v)
+        }
+    }
+    var rows string
+    if len(tableParam[0]) > 0 {
+        rows = strings.ReplaceAll(tableParam[0], util.OneSpaceStr, util.NullString)
+    }
+    return cols, rows
 }

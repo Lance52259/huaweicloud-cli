@@ -33,20 +33,23 @@ var minColWide = 3
 func TableOutput(body string, outputDef *TablePrintInfo) {
     var value interface{}
     if err := json.Unmarshal([]byte(body), &value); err != nil {
-        CLIDebug("An error occurred when outputting the data in a table. Reason:" + err.Error())
+        CLIDebug("An error occurred when outputting the data in a table. Reason: " + err.Error())
         Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR))
         PrintPrettyJson(body, nil)
         return
     }
     // 根元素处理
     if outputDef.TablePath == NullString {
-        colLen := strings.Split(outputDef.Fileds, Comma)
-        for _, col := range colLen {
+        for _, col := range outputDef.Fileds {
             if col == TableNum {
                 continue
             }
             colValue, err := jmespath.Search(col, value)
-            if colValue == nil && err == nil {
+            if err != nil {
+                UseError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, "Failed to get root element:"+err.Error()))
+                return
+            }
+            if colValue == nil {
                 UseError.Errorln(GetMessageWithTwoParam(MSG_NOT_ROOT_ELEMENT_ERROR, ColsParamKey, col))
                 return
             }
@@ -87,23 +90,18 @@ func TableOutput(body string, outputDef *TablePrintInfo) {
 func getMapKind(outputDef *TablePrintInfo, specifiedValue interface{}, terminalWide int) {
     CLIDebug("Start printing map data.")
     lineCols := list.New()
-    var colArray []string
-    if outputDef.Fileds != NullString {
-        colArray = strings.Split(outputDef.Fileds, Comma)
-    }
-
     // 组装表头信息
-    if err := tableHeaderAssembl(lineCols, colArray, terminalWide, ColsParamKey); err != nil {
+    if err := tableHeaderAssembl(lineCols, outputDef.Fileds, terminalWide, ColsParamKey); err != nil {
         UseError.Errorln(err)
         return
     }
 
     // 获取列宽
-    colParam:=ColDefinition{
+    colParam := ColDefinition{
         cols:  lineCols,
         value: specifiedValue,
         count: 0,
-        path: NullString,
+        path:  NullString,
     }
     maxLengthMap := getMaxLength(colParam, ColsParamKey)
     if maxLengthMap == nil {
@@ -130,8 +128,7 @@ func getMapKind(outputDef *TablePrintInfo, specifiedValue interface{}, terminalW
 func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, terminalWide int) {
     CLIDebug("Start printing data of the array or slice type.")
     // 补全待打印的列
-    isEmptyColumns := strings.EqualFold(outputDef.Fileds, TableNum) || len(outputDef.Fileds) == 0
-    if isEmptyColumns {
+    if len(outputDef.Fileds) == 0 || len(outputDef.Fileds) == 1 && strings.EqualFold(outputDef.Fileds[0], TableNum) {
         if err := completeColumns(outputDef, specifiedValue); err != nil {
             CliError.Errorln(err)
             return
@@ -139,12 +136,8 @@ func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
     }
 
     lineCols := list.New()
-    var colArray []string
-    if outputDef.Fileds != NullString {
-        colArray = strings.Split(outputDef.Fileds, Comma)
-    }
     // 组装表头信息
-    if err := tableHeaderAssembl(lineCols, colArray, terminalWide, ColsParamKey); err != nil {
+    if err := tableHeaderAssembl(lineCols, outputDef.Fileds, terminalWide, ColsParamKey); err != nil {
         UseError.Errorln(err)
         return
     }
@@ -154,7 +147,7 @@ func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
     values[HCloud] = specifiedValue
 
     // 获取列宽
-    colParam:=ColDefinition{
+    colParam := ColDefinition{
         cols:  lineCols,
         value: values,
         count: count,
@@ -168,13 +161,13 @@ func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
 
     // 组装表格内容
     lineValues := list.New()
+    rowParam := RowDefinition{
+        cols:   lineCols,
+        colLen: colLengthMap,
+    }
     for index := 0; index < count; index++ {
-        rowParam := RowDefinition{
-            cols: lineCols,
-            value:    specifiedValue.([]interface{})[index],
-            num:    index,
-            colLen:   colLengthMap,
-        }
+        rowParam.value = specifiedValue.([]interface{})[index]
+        rowParam.num = index
         rowValue := getColsRowValue(rowParam, ColsParamKey)
         if rowValue == nil {
             return
@@ -184,24 +177,20 @@ func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
     doPrintStandardTable(lineCols, lineValues)
 }
 
-
 // 打印普通类型数据
 func getBasicKind(outputDef *TablePrintInfo, specifiedValue interface{}, terminalWide int) {
     CLIDebug("Start printing data of the basic type.")
     lineCols := list.New()
-    colArray := strings.Split(outputDef.Fileds, Comma)
-    colums := strings.TrimPrefix(outputDef.Fileds, TableNum)
-    colums = strings.TrimPrefix(colums, Comma)
-    if colums == NullString {
+    if len(outputDef.Fileds) == 0 {
         UseError.Errorln(GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, ColsParamKey))
         return
-    } else if colums != outputDef.TablePath {
+    } else if outputDef.Fileds[0] != outputDef.TablePath {
         UseError.Errorln(GetMessageWithOneParam(MSG_PARAM_INVALID_ERROR, ColsParamKey))
         return
     }
 
     // 组装表头信息
-    if err := tableHeaderAssembl(lineCols, colArray, terminalWide, ColsParamKey); err != nil {
+    if err := tableHeaderAssembl(lineCols, outputDef.Fileds, terminalWide, ColsParamKey); err != nil {
         CliError.Errorln(err)
         return
     }
@@ -210,7 +199,7 @@ func getBasicKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
     colLengthMap := getColWides(maxLengthMap, terminalWide)
 
     // 组装表格内容
-    row := make([]string, len(colArray))
+    row := make([]string, len(outputDef.Fileds))
     getBasicKindRowValue(lineCols, specifiedValue, colLengthMap, row)
     lineValues := list.New()
     lineValues.PushBack(row)
@@ -250,7 +239,7 @@ func getSpecifiedValue(tablePath string, value interface{}, paramKey string) int
         return colValues
     }
 
-    paths := strings.Split(tablePath, ".")
+    paths := strings.Split(tablePath, Separator)
     for _, path := range paths {
         val, err := jmespath.Search(path, value)
         if err != nil {
@@ -261,7 +250,7 @@ func getSpecifiedValue(tablePath string, value interface{}, paramKey string) int
             value = val
             continue
         }
-        if !strings.Contains(path, "]") {
+        if !strings.Contains(path, "]") && !strings.Contains(path, "[") {
             UseError.Errorln(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
             return nil
         } else {
@@ -276,6 +265,9 @@ func getSpecifiedValue(tablePath string, value interface{}, paramKey string) int
 
 func handleIncorrectFiled(path string, value interface{}, paramKey string) error {
     indexOfLeft := strings.Index(path, "[")
+    if indexOfLeft <= 0 {
+        return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "["))
+    }
     // 检查数组字段是否正确
     tempPath := path[:indexOfLeft]
     val, err := jmespath.Search(tempPath, value)
@@ -288,33 +280,21 @@ func handleIncorrectFiled(path string, value interface{}, paramKey string) error
     // 检查数组字段索引是否正确
     if valArray, ok := val.([]interface{}); ok {
         indexOfRight := strings.Index(path, "]")
-        indexOfPath := path[indexOfLeft+1 : indexOfRight]
-        index, err := strconv.Atoi(indexOfPath)
+        if indexOfRight <= 0 {
+            return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "]"))
+        }
+        pathValue := path[indexOfLeft+1 : indexOfRight]
+        index, err := strconv.Atoi(pathValue)
         if err != nil {
             return fmt.Errorf(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
         }
         if index > len(valArray) {
-            return fmt.Errorf(GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, paramKey, tempPath, strconv.Itoa(len(valArray)), indexOfPath))
+            return fmt.Errorf(GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, paramKey, tempPath, strconv.Itoa(len(valArray)), pathValue))
         }
-    } else {
-        return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR, paramKey, tempPath))
+        return nil
     }
-    return nil
+    return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR, paramKey, tempPath))
 }
-
-// 获取终端宽度
-/*func GetTermBoxWide() (int, error) {
-    termID := int(os.Stdout.Fd())
-    termWidth, _, termSizeErr := terminal.GetSize(termID)
-    if termSizeErr != nil {
-        if !IsWindows() {
-            return -1, fmt.Errorf(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, "Failed to get terminal width:"+termSizeErr.Error()))
-        }
-        Warnln(GetMessage(MSG_OUTPUT_CHANGE_TERMINAL_ERROR))
-        termWidth = 120
-    }
-    return termWidth, nil
-}*/
 
 // 获取终端宽度
 func GetTermBoxWide() (int, error) {
@@ -346,11 +326,11 @@ func getColWides(wideMap map[string]int, terminalWide int) (resultMap map[string
         return
     }
     resultMap = make(map[string]int)
-    getWides(wideMap, terminalWide, resultMap)
+    getWides(wideMap, resultMap, terminalWide, )
     return
 }
 
-func getWides(wideMap map[string]int, totalWide int, resultMap map[string]int) {
+func getWides(wideMap, resultMap map[string]int, totalWide int) {
     if len(wideMap) <= 0 {
         return
     }
@@ -372,7 +352,7 @@ func getWides(wideMap map[string]int, totalWide int, resultMap map[string]int) {
         return
     }
     totalWide = totalWide - lens - len(resultMap) - 1
-    getWides(wideMap, totalWide, resultMap)
+    getWides(wideMap, resultMap, totalWide)
 }
 
 // 获取最大列宽
@@ -510,7 +490,6 @@ func getPadding(mode AlignMode, width int, valueLen int) (padding int) {
     return
 }
 
-
 func getBasicKindRowValue(lineCols *list.List, specifiedValue interface{}, colLengthMap map[string]int, row []string) {
     col := lineCols.Front()
     offset := 0
@@ -522,10 +501,8 @@ func getBasicKindRowValue(lineCols *list.List, specifiedValue interface{}, colLe
         var fieldValues interface{}
         if cur.Name == TableNum {
             fieldValues = strconv.Itoa(1)
-        } else {
-            if specifiedValue != nil {
-                fieldValues = specifiedValue
-            }
+        } else if specifiedValue != nil {
+            fieldValues = specifiedValue
         }
         cur.Width = colLengthMap[cur.Name]
         rowValue := fmt.Sprint(fieldValues)
@@ -542,11 +519,12 @@ func getBasicKindRowValue(lineCols *list.List, specifiedValue interface{}, colLe
 func getBasicKindMaxLen(outputDef *TablePrintInfo, specifiedValue interface{}) map[string]int {
     var maxLengthMap = make(map[string]int)
     var totalLen int
-    if strings.Contains(outputDef.Fileds, TableNum) {
+    fileds := strings.Join(outputDef.Fileds, Comma)
+    if strings.Contains(fileds, TableNum) {
         maxLengthMap[TableNum] = len(TableNum)
         totalLen += len(TableNum)
     }
-    index := strings.LastIndex(outputDef.TablePath, ".")
+    index := strings.LastIndex(outputDef.TablePath, Separator)
     colsFiled := outputDef.TablePath[index+1:]
     maxLengthMap[colsFiled] = len(fmt.Sprint(specifiedValue))
     totalLen += len(fmt.Sprint(specifiedValue))
@@ -587,25 +565,20 @@ func getColsRowValue(rowParam RowDefinition, colsParamKey string) []string {
 
 func completeColumns(outputDef *TablePrintInfo, specifiedValue interface{}) error {
     obj, ok := specifiedValue.([]interface{})
-    if !ok {
+    if !ok || len(obj) == 0 {
         // 不是数组需指定要打印的列字段
-        index := strings.LastIndex(outputDef.TablePath, ".")
+        index := strings.LastIndex(outputDef.TablePath, Separator)
         col := outputDef.TablePath[index+1:]
-        return fmt.Errorf(GetMessageWithTwoParam(MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR,RowParamKey, col))
+        return fmt.Errorf(GetMessageWithTwoParam(MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR, RowParamKey, col))
     }
     jsonMap, ok := obj[0].(map[string]interface{})
     if !ok {
         // 不支持的数组打印
         return fmt.Errorf(GetMessage(MSG_UNSUPPORTED_ARRAY_ERROR))
     }
-    var fileds []string
-    if outputDef.Fileds != NullString {
-        fileds = append(fileds, outputDef.Fileds)
-    }
     for key := range jsonMap {
-        fileds = append(fileds, key)
+        outputDef.Fileds = append(outputDef.Fileds, key)
     }
-    outputDef.Fileds = strings.Join(fileds, Comma)
     return nil
 }
 
@@ -759,4 +732,3 @@ func writeRune(b *strings.Builder, r rune) {
         CliError.Errorln(err)
     }
 }
-

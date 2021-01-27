@@ -161,10 +161,10 @@ func TestGetSpecifiedValue(t *testing.T) {
     var param = map[string]interface{}{
         "vpcs": val,
     }
-    assert.Equal(t, nil, getSpecifiedValue("vpcs[0,2]", param, "output-rows"))
-    assert.Equal(t, nil, getSpecifiedValue("vpcs[12]", param, "output-rows"))
-    assert.Equal(t, nil, getSpecifiedValue("vpcs[1.2]", param, "output-rows"))
-    assert.Equal(t, nil, getSpecifiedValue("vpcC[1]", param, "output-rows"))
+    assert.Nil(t, getSpecifiedValue("vpcs[0,2]", param, "output-rows"))
+    assert.Nil(t, getSpecifiedValue("vpcs[12]", param, "output-rows"))
+    assert.Nil(t, getSpecifiedValue("vpcs[1.2]", param, "output-rows"))
+    assert.Nil(t, getSpecifiedValue("vpcC[1]", param, "output-rows"))
     result := getSpecifiedValue("vpcs[0:2]", param, "output-rows")
     assert.Equal(t, val[:2], result)
 }

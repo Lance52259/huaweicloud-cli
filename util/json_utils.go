@@ -130,14 +130,12 @@ func getByIdx(obj interface{}, idx int) (interface{}, error) {
                 return nil, fmt.Errorf("index out of range: len: %v, idx: %v", length, idx)
             }
             return reflect.ValueOf(obj).Index(idx).Interface(), nil
-        } else {
-            // < 0
-            _idx := length + idx
-            if _idx < 0 {
-                return nil, fmt.Errorf("index out of range: len: %v, idx: %v", length, idx)
-            }
-            return reflect.ValueOf(obj).Index(_idx).Interface(), nil
         }
+        _idx := length + idx
+        if _idx < 0 {
+            return nil, fmt.Errorf("index out of range: len: %v, idx: %v", length, idx)
+        }
+        return reflect.ValueOf(obj).Index(_idx).Interface(), nil
     default:
         return nil, fmt.Errorf("object is not Slice")
     }

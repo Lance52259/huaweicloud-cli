@@ -116,7 +116,6 @@ const (
     MSG_PARAM_INVALID_ERROR                                  = "PARAM_INVALID_ERROR"
     MSG_PARAM_INVALID_TYPE_VALUE_ERROR                       = "PARAM_INVALID_TYPE_VALUE_ERROR"
     MSG_PARAM_INVALID_LENGTH_ERROR                           = "PARAM_INVALID_LENGTH_ERROR"
-    MSG_PARAM_INVALID_PATTERN_ERROR                          = "PARAM_INVALID_PATTERN_ERROR"
     MSG_PARAM_INVALID_ENUM_ERROR                             = "PARAM_INVALID_ENUM_ERROR"
     MSG_PARAM_INVALID_POSITION_ERROR                         = "PARAM_INVALID_POSITION_ERROR"
     MSG_PARAM_ITEMS_OUTOFRANGE_ERROR                         = "PARAM_ITEMS_OUTOFRANGE_ERROR"
@@ -296,6 +295,7 @@ const (
     MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR                       = "NOT_SPECIFY_COLUMN_FIELD_ERROR"
     MSG_NOT_ROOT_ELEMENT_ERROR                               = "NOT_ROOT_ELEMENT_ERROR"
     MSG_ROWS_PARAM_OUT_RANGE_ERROR                           = "ROWS_PARAM_OUT_RANGE_ERROR"
+    MSG_OUTPUT_ROWS_EXPRESSION_ERROR                         = "OUTPUT_ROWS_EXPRESSION_ERROR"
 )
 
 func GetMessage(msgCode string) (message string) {

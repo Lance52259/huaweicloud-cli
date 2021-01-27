@@ -33,7 +33,6 @@ func paramInitCN() {
     dictCN[MSG_PARAM_MISMATCH_ERROR] = "参数格式不一致,实际输入:%s,期待:%s"
     dictCN[MSG_PARAM_JSONINPUT_FORMAT_ERROR] = "%s文件内容不符合格式要求,详情请参考'%s'"
     dictCN[MSG_PARAM_INVALID_LENGTH_ERROR] = "参数%s的长度不正确,minLength=%s,maxLength=%s"
-    dictCN[MSG_PARAM_INVALID_PATTERN_ERROR] = "参数%s的值格式不正确,必须匹配正则:%s"
     dictCN[MSG_PARAM_INVALID_ENUM_ERROR] = "参数%s不匹配枚举内容,enum:%s"
     dictCN[MSG_PARAM_INVALID_TYPE_VALUE_ERROR] = "%s类型参数%s的值不正确"
     dictCN[MSG_PARAM_ITEMS_OUTOFRANGE_ERROR] = "数组类型参数%s元素个数超出限制,min=%s,max=%s"
@@ -68,6 +67,8 @@ func outPutParamInitCN() {
     dictCN[MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR] = "参数%s中的%s不是数组,需指定要打印的列字段"
     dictCN[MSG_NOT_ROOT_ELEMENT_ERROR] = "参数%s中的字段%s不是根元素，请输入output-rows参数来指定打印的层级"
     dictCN[MSG_ROWS_PARAM_OUT_RANGE_ERROR] = "参数%s中的字段%s输入错误:数组下标越界,数组长度为%s,输入的下标为%s"
+    dictCN[MSG_OUTPUT_ROWS_EXPRESSION_ERROR] = "参数%s输入错误,表达式缺少'%s'"
+
 }
 
 func autoCompleteInitCN() {
