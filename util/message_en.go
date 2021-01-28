@@ -70,11 +70,11 @@ func outPutParamInitEN() {
     dictEN[MSG_EMPTY_SLICE_ERROR] = "An error occurred when outputting the data in a table. Reason: The data to be printed is an empty array."
     dictEN[MSG_PARAM_INVALID_VALUE_ERROR] = "An error occurred when outputting the data in a table. Reason: The value of the %s parameter is incorrect."
     dictEN[MSG_ROWS_PARAM_INDEX_ERROR] = "In the %s parameter, The %s field's index %s is incorrect."
-    dictEN[MSG_OUTPUT_ROWS_SYNTAX_ERROR] = "The value of %s is incorrect. Change commas (,) to colons (:)."
+    dictEN[MSG_OUTPUT_ROWS_SYNTAX_ERROR] = "The value of %s is incorrect.  The expression is incorrect."
     dictEN[MSG_OUTPUT_ROWS_CN_COLON_ERROR] = "The value of the %s parameter is incorrect. The expression contains Chinese characters."
-    dictEN[MSG_OUTPUT_ROWS_BRACKET_ERROR] = "The value of the %s parameter is incorrect. The expression does not contain the left bracket or contains the right bracket."
-    dictEN[MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR] = "The value of the %s parameter is incorrect. The expression does not contain the left or right bracket."
-    dictEN[MSG_OLD_INPUT_ROWS_SYNTAX_ERROR] = "The value of the %s parameter is incorrect. The expression contains characters other than commas (,), periods (.), and square brackets."
+    dictEN[MSG_OUTPUT_ROWS_BRACKET_ERROR] = "The value of the %s parameter is incorrect. The expression does not contain ([) or contains (])."
+    dictEN[MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR] = "The value of the %s parameter is incorrect. The expression does not contain the ([) or (])."
+    dictEN[MSG_OLD_INPUT_ROWS_SYNTAX_ERROR] = "The value of the %s parameter is incorrect. The expression contains characters other than commas (,), periods (.), and square brackets([])."
     dictEN[MSG_ROOT_ELEMENT_EXPLAIN_ERROR] = "If only output-cols<cli-output-cols> is specified, only the root element can be printed."
 }
 

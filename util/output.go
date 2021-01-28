@@ -89,15 +89,14 @@ func TableOutput(body string, outputDef *TablePrintInfo) {
 
 // 兼容旧版本--output-rows="vpcs[2],[5]"格式的输入
 func compatibleInput(outputDef *TablePrintInfo, value interface{}) interface{} {
-    oldInput := strings.Index(outputDef.TablePath, "],[")
     var indexArray []string
     var tempPath = outputDef.TablePath
-    if oldInput > 0 {
+    if oldInput := strings.Index(outputDef.TablePath, "],["); oldInput > 0 {
         dots := 0
         if strings.Contains(outputDef.TablePath, Separator) {
             lastDots := strings.LastIndex(outputDef.TablePath, Separator)
             dots = lastDots + 1
-            tempPath = outputDef.TablePath[lastDots+1:]
+            tempPath = outputDef.TablePath[dots:]
         }
         tempPathBrackets := strings.Index(tempPath, "[")
         indexStr := tempPath[tempPathBrackets:]
@@ -298,11 +297,14 @@ func tableHeaderAssembl(lineCols *list.List, colArray []string, terminalWide int
 }
 
 func getSpecifiedValue(tablePath string, value interface{}, paramKey string) interface{} {
-    colValues, done := getPathValue(tablePath, value, paramKey)
-    if !done {
+    colValues, err := getPathValue(tablePath, value, paramKey)
+    if err != nil {
+        UseError.Errorln(err)
+        return nil
+    }
+    if colValues != nil {
         return colValues
     }
-
     paths := strings.Split(tablePath, Separator)
     if len(paths) == 1 && (strings.Contains(paths[0], "]") || strings.Contains(paths[0], "[")) {
         if err := handleIncorrectFiled(paths[0], value, paramKey); err != nil {
@@ -310,21 +312,21 @@ func getSpecifiedValue(tablePath string, value interface{}, paramKey string) int
             return nil
         }
     }
-
     for _, path := range paths {
         val, err := jmespath.Search(path, value)
         if err != nil {
-            if strings.Contains(err.Error(), "tNumber") {
-                if valMap, ok := value.(map[string]interface{}); ok {
-                    value = valMap[path]
-                } else {
-                    value = fmt.Sprint(value)
-                }
-                continue
+            if !strings.Contains(err.Error(), "tNumber") {
+                UseError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
+                return nil
             }
-            UseError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
-            return nil
+            if valMap, ok := value.(map[string]interface{}); ok {
+                value = valMap[path]
+            } else {
+                value = fmt.Sprint(value)
+            }
+            continue
         }
+
         if val != nil {
             value = val
             continue
@@ -342,39 +344,33 @@ func getSpecifiedValue(tablePath string, value interface{}, paramKey string) int
     return value
 }
 
-func getPathValue(tablePath string, value interface{}, paramKey string) (interface{}, bool) {
+func getPathValue(tablePath string, value interface{}, paramKey string) (interface{}, error) {
     colValues, err := jmespath.Search(tablePath, value)
     if err == nil {
         if colValues == nil {
-            return nil, true
+            return nil, nil
         }
-        return colValues, false
+        return colValues, nil
     }
     if strings.Contains(err.Error(), "Expected tRbracket, received: tComma") {
-        UseError.Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, paramKey))
-        return nil, false
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, paramKey))
     }
     if strings.Contains(err.Error(), "SyntaxError: Unknown char:") {
-        UseError.Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_CN_COLON_ERROR, paramKey))
-        return nil, false
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_CN_COLON_ERROR, paramKey))
     }
     if strings.Contains(err.Error(), "Unexpected token at the end of the expression: tRbracket") {
-        UseError.Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_ERROR, paramKey))
-        return nil, false
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_ERROR, paramKey))
     }
     if strings.Contains(err.Error(), "Unexpected token at the end of the expression: tComma") {
-        UseError.Errorln(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "["))
-        return nil, false
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "["))
     }
     if strings.Contains(err.Error(), "Expected tRbracket, received: tEOF") {
-        UseError.Errorln(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "]"))
-        return nil, false
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "]"))
     }
     if strings.Contains(err.Error(), "tNumber") || strings.Contains(err.Error(), "Expected identifier, lbracket, or lbrace") {
-        return nil, true
+        return nil, nil
     }
-    UseError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
-    return nil, false
+    return nil, fmt.Errorf(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
 }
 
 func handleIncorrectFiled(path string, value interface{}, paramKey string) error {
@@ -691,7 +687,6 @@ func completeColumns(outputDef *TablePrintInfo, specifiedValue interface{}) erro
             outputDef.Fileds = append(outputDef.Fileds, key)
         }
     } else {
-        // 不支持的数组打印
         currentField := outputDef.TablePath[strings.LastIndex(outputDef.TablePath, Separator)+1:]
         outputDef.Fileds = append(outputDef.Fileds, currentField)
     }

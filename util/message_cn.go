@@ -70,11 +70,11 @@ func outPutParamInitCN() {
     dictCN[MSG_EMPTY_SLICE_ERROR] = "表格化输出错误:待打印的数据为空数组"
     dictCN[MSG_PARAM_INVALID_VALUE_ERROR] = "表格化输出错误:参数%s的值不正确"
     dictCN[MSG_ROWS_PARAM_INDEX_ERROR] = "参数%s中的%s字段的索引%s不正确"
-    dictCN[MSG_OUTPUT_ROWS_SYNTAX_ERROR] = "参数%s输入错误,请将','改为':'"
+    dictCN[MSG_OUTPUT_ROWS_SYNTAX_ERROR] = "参数%s输入错误,表达式不正确"
     dictCN[MSG_OUTPUT_ROWS_CN_COLON_ERROR] = "参数%s输入错误,表达式包含中文符号"
-    dictCN[MSG_OUTPUT_ROWS_BRACKET_ERROR] = "参数%s输入错误,表达式缺少左中括号或者多了右中括号"
-    dictCN[MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR] = "参数%s输入错误,表达式缺少左中括号或者右中括号"
-    dictCN[MSG_OLD_INPUT_ROWS_SYNTAX_ERROR] = "参数%s输入错误,表达式包含英文逗号、点和中括号之外的其他字符"
+    dictCN[MSG_OUTPUT_ROWS_BRACKET_ERROR] = "参数%s输入错误,表达式缺少'['或者多了']'"
+    dictCN[MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR] = "参数%s输入错误,表达式缺少'['或者']'"
+    dictCN[MSG_OLD_INPUT_ROWS_SYNTAX_ERROR] = "参数%s输入错误,表达式包含',','.','['和']'之外的其他字符"
     dictCN[MSG_ROOT_ELEMENT_EXPLAIN_ERROR] = "只输入output-cols<cli-output-cols>参数时，只能打印根元素"
 }
 
