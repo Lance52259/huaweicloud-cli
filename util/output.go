@@ -38,22 +38,17 @@ func TableOutput(body string, outputDef *TablePrintInfo) {
         PrintPrettyJson(body, nil)
         return
     }
+
     // 根元素处理
     if outputDef.TablePath == NullString {
+        Warnln(GetMessage(MSG_ROOT_ELEMENT_EXPLAIN_ERROR))
         for _, col := range outputDef.Fileds {
             if col == TableNum {
                 continue
             }
-            colValue, err := jmespath.Search(col, value)
-            if err != nil {
-                UseError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, "Failed to get root element:"+err.Error()))
+            if colValue := getSpecifiedValue(col, value, ColsParamKey); colValue == nil {
                 return
             }
-            if colValue == nil {
-                UseError.Errorln(GetMessageWithTwoParam(MSG_NOT_ROOT_ELEMENT_ERROR, ColsParamKey, col))
-                return
-            }
-
         }
         valueTemp := map[string]interface{}{
             HCloud: value,
@@ -65,7 +60,13 @@ func TableOutput(body string, outputDef *TablePrintInfo) {
     }
 
     // 获取指定层级的值
-    specifiedValue := getSpecifiedValue(outputDef.TablePath, value, RowParamKey)
+    var specifiedValue interface{}
+    if strings.Contains(outputDef.TablePath, "],[") {
+        // 兼容旧版本--output-rows="vpcs[2],[5]"格式的输入
+        specifiedValue = compatibleInput(outputDef, value)
+    } else {
+        specifiedValue = getSpecifiedValue(outputDef.TablePath, value, RowParamKey)
+    }
     if specifiedValue == nil {
         return
     }
@@ -84,6 +85,60 @@ func TableOutput(body string, outputDef *TablePrintInfo) {
         // 不支持的类型
         CliError.Errorln(GetMessageWithOneParam(MSG_UNSUPPORTED_PRINT_ERROR, colValueKind.String()))
     }
+}
+
+// 兼容旧版本--output-rows="vpcs[2],[5]"格式的输入
+func compatibleInput(outputDef *TablePrintInfo, value interface{}) interface{} {
+    oldInput := strings.Index(outputDef.TablePath, "],[")
+    var indexArray []string
+    var tempPath = outputDef.TablePath
+    if oldInput > 0 {
+        dots := 0
+        if strings.Contains(outputDef.TablePath, Separator) {
+            lastDots := strings.LastIndex(outputDef.TablePath, Separator)
+            dots = lastDots + 1
+            tempPath = outputDef.TablePath[lastDots+1:]
+        }
+        tempPathBrackets := strings.Index(tempPath, "[")
+        indexStr := tempPath[tempPathBrackets:]
+        indexNumbers := strings.ReplaceAll(strings.ReplaceAll(indexStr, "[", NullString), "]", NullString)
+        if (len(indexStr)-len(indexNumbers))%2 != 0 {
+            UseError.Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR, RowParamKey))
+            return nil
+        }
+        indexArray = strings.Split(indexNumbers, Comma)
+        if (len(indexStr)-len(indexNumbers))/2 != len(indexArray) {
+            UseError.Errorln(GetMessageWithOneParam(MSG_OLD_INPUT_ROWS_SYNTAX_ERROR, RowParamKey))
+            return nil
+        }
+        outputDef.TablePath = outputDef.TablePath[:dots+tempPathBrackets]
+    }
+    specifiedValue := getSpecifiedValue(outputDef.TablePath, value, RowParamKey)
+    if specifiedValue == nil {
+        return nil
+    }
+    if reflect.TypeOf(specifiedValue).Kind() != reflect.Array && reflect.TypeOf(specifiedValue).Kind() != reflect.Slice {
+        UseError.Errorln(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR, RowParamKey, tempPath))
+        return nil
+    }
+    var tempValues []interface{}
+    if specValues, ok := specifiedValue.([]interface{}); ok {
+        currentField := tempPath[:strings.Index(tempPath, "[")]
+        for _, v := range indexArray {
+            index, err := strconv.Atoi(v)
+            if err != nil {
+                UseError.Errorln(GetMessageWithThreeParam(MSG_ROWS_PARAM_INDEX_ERROR, RowParamKey, currentField, v))
+                return nil
+            }
+            currentFieldLen := reflect.ValueOf(specifiedValue).Len()
+            if index >= currentFieldLen {
+                UseError.Errorln(GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, RowParamKey, currentField, strconv.Itoa(currentFieldLen), v))
+                return nil
+            }
+            tempValues = append(tempValues, specValues[index])
+        }
+    }
+    return tempValues
 }
 
 // 打印map类型数据
@@ -143,6 +198,10 @@ func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
     }
     // 获取列宽
     count := reflect.ValueOf(specifiedValue).Len()
+    if count <= 0 {
+        UseError.Errorln(GetMessage(MSG_EMPTY_SLICE_ERROR))
+        return
+    }
     var values = make(map[string]interface{})
     values[HCloud] = specifiedValue
 
@@ -181,17 +240,27 @@ func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
 func getBasicKind(outputDef *TablePrintInfo, specifiedValue interface{}, terminalWide int) {
     CLIDebug("Start printing data of the basic type.")
     lineCols := list.New()
+    paths := strings.Split(outputDef.TablePath, Separator)
     if len(outputDef.Fileds) == 0 {
         UseError.Errorln(GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, ColsParamKey))
         return
-    } else if outputDef.Fileds[0] != outputDef.TablePath {
-        UseError.Errorln(GetMessageWithOneParam(MSG_PARAM_INVALID_ERROR, ColsParamKey))
+    }
+    if len(outputDef.Fileds) == 1 && outputDef.Fileds[0] != TableNum && outputDef.Fileds[0] != paths[len(paths)-1] {
+        UseError.Errorln(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, ColsParamKey, outputDef.Fileds[0]))
+        return
+    }
+    if len(outputDef.Fileds) == 2 && outputDef.Fileds[0] == TableNum && outputDef.Fileds[1] != paths[len(paths)-1] {
+        UseError.Errorln(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, ColsParamKey, outputDef.Fileds[1]))
+        return
+    }
+    if len(outputDef.Fileds) == 2 && outputDef.Fileds[0] != TableNum || len(outputDef.Fileds) > 2 {
+        UseError.Errorln(GetMessageWithOneParam(MSG_PARAM_INVALID_VALUE_ERROR, ColsParamKey))
         return
     }
 
     // 组装表头信息
     if err := tableHeaderAssembl(lineCols, outputDef.Fileds, terminalWide, ColsParamKey); err != nil {
-        CliError.Errorln(err)
+        UseError.Errorln(err)
         return
     }
 
@@ -229,20 +298,30 @@ func tableHeaderAssembl(lineCols *list.List, colArray []string, terminalWide int
 }
 
 func getSpecifiedValue(tablePath string, value interface{}, paramKey string) interface{} {
-    colValues, err := jmespath.Search(tablePath, value)
-    if err != nil {
-        UseError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
-        return nil
-    }
-
-    if colValues != nil {
+    colValues, done := getPathValue(tablePath, value, paramKey)
+    if !done {
         return colValues
     }
 
     paths := strings.Split(tablePath, Separator)
+    if len(paths) == 1 && (strings.Contains(paths[0], "]") || strings.Contains(paths[0], "[")) {
+        if err := handleIncorrectFiled(paths[0], value, paramKey); err != nil {
+            UseError.Errorln(err)
+            return nil
+        }
+    }
+
     for _, path := range paths {
         val, err := jmespath.Search(path, value)
         if err != nil {
+            if strings.Contains(err.Error(), "tNumber") {
+                if valMap, ok := value.(map[string]interface{}); ok {
+                    value = valMap[path]
+                } else {
+                    value = fmt.Sprint(value)
+                }
+                continue
+            }
             UseError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
             return nil
         }
@@ -260,7 +339,42 @@ func getSpecifiedValue(tablePath string, value interface{}, paramKey string) int
             }
         }
     }
-    return nil
+    return value
+}
+
+func getPathValue(tablePath string, value interface{}, paramKey string) (interface{}, bool) {
+    colValues, err := jmespath.Search(tablePath, value)
+    if err == nil {
+        if colValues == nil {
+            return nil, true
+        }
+        return colValues, false
+    }
+    if strings.Contains(err.Error(), "Expected tRbracket, received: tComma") {
+        UseError.Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, paramKey))
+        return nil, false
+    }
+    if strings.Contains(err.Error(), "SyntaxError: Unknown char:") {
+        UseError.Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_CN_COLON_ERROR, paramKey))
+        return nil, false
+    }
+    if strings.Contains(err.Error(), "Unexpected token at the end of the expression: tRbracket") {
+        UseError.Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_ERROR, paramKey))
+        return nil, false
+    }
+    if strings.Contains(err.Error(), "Unexpected token at the end of the expression: tComma") {
+        UseError.Errorln(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "["))
+        return nil, false
+    }
+    if strings.Contains(err.Error(), "Expected tRbracket, received: tEOF") {
+        UseError.Errorln(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "]"))
+        return nil, false
+    }
+    if strings.Contains(err.Error(), "tNumber") || strings.Contains(err.Error(), "Expected identifier, lbracket, or lbrace") {
+        return nil, true
+    }
+    UseError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
+    return nil, false
 }
 
 func handleIncorrectFiled(path string, value interface{}, paramKey string) error {
@@ -288,7 +402,7 @@ func handleIncorrectFiled(path string, value interface{}, paramKey string) error
         if err != nil {
             return fmt.Errorf(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
         }
-        if index > len(valArray) {
+        if index >= len(valArray) {
             return fmt.Errorf(GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, paramKey, tempPath, strconv.Itoa(len(valArray)), pathValue))
         }
         return nil
@@ -572,13 +686,16 @@ func completeColumns(outputDef *TablePrintInfo, specifiedValue interface{}) erro
         return fmt.Errorf(GetMessageWithTwoParam(MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR, RowParamKey, col))
     }
     jsonMap, ok := obj[0].(map[string]interface{})
-    if !ok {
+    if ok {
+        for key := range jsonMap {
+            outputDef.Fileds = append(outputDef.Fileds, key)
+        }
+    } else {
         // 不支持的数组打印
-        return fmt.Errorf(GetMessage(MSG_UNSUPPORTED_ARRAY_ERROR))
+        currentField := outputDef.TablePath[strings.LastIndex(outputDef.TablePath, Separator)+1:]
+        outputDef.Fileds = append(outputDef.Fileds, currentField)
     }
-    for key := range jsonMap {
-        outputDef.Fileds = append(outputDef.Fileds, key)
-    }
+
     return nil
 }
 

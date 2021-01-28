@@ -1021,11 +1021,11 @@ func List(paramMap map[string]string) {
 
 func configTableOutPut(outputValues [3]string, body string, paramMap map[string]string) {
     if _, ok := paramMap[OutputColsWithCli]; ok {
-        util.ColsParamKey = paramMap[OutputColsWithCli]
+        util.ColsParamKey = OutputColsWithCli
     }
 
     if _, ok := paramMap[OutputRowsWithCli]; ok {
-        util.RowParamKey = paramMap[OutputRowsWithCli]
+        util.RowParamKey = OutputRowsWithCli
     }
 
     cols, rows := GetColAndRowValues(outputValues)
