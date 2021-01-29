@@ -16,6 +16,7 @@ import (
     "os"
     "path/filepath"
     "runtime"
+    "sort"
     "strconv"
     "strings"
     "time"
@@ -42,7 +43,7 @@ func apiContainParamIgnoreCase(key string, operations *meta.OperationList) (stri
     // 输入服务名+版本号：服务名&版本号匹配，返回"服务名/最新版本号"
     for _, version := range opeDef.Versions {
         if strings.EqualFold(version, split[1]) {
-            return combOpeAndVersion(opeDef.Name, version), opeDef
+            return combApiAndVersion(opeDef.Name, version), opeDef
         }
     }
     return util.NullString, opeDef
@@ -349,20 +350,28 @@ func checkRegion(command *Command, region string, regionIndex int) error {
 // 根据用户输入的接口名和region，拼接接口的版本信息
 func addApiVersionInfo(command *Command, region string) {
     split := strings.Split(command.operation, util.RefSeparator)
-    if len(split) != 1 || command.operationDefinition.Versions == nil || command.operationDefinition.RegionVersionMap == nil {
+    if len(split) != 1 {
         return
     }
     var targetVersion string
     if region == util.NullString {
+        if len(command.operationDefinition.Versions) == 0 {
+            return
+        }
+        sort.Sort(sort.Reverse(sort.StringSlice(command.operationDefinition.Versions)))
         targetVersion = command.operationDefinition.Versions[0]
         if !command.isAutoComplete && command.isMultiple {
             util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, split[0], targetVersion, split[0]))
         }
-        // 用户未传入region时，拼接该接口的Versions中第一个一个版本号，即最新的版本号
+        // 用户未传入region时，拼接该接口的Versions中第一个版本号，即最新的版本号
         command.operation += util.RefSeparator + targetVersion
         return
     } else {
+        if len(command.operationDefinition.RegionVersionMap) == 0 {
+            return
+        }
         if regions, ok := command.operationDefinition.RegionVersionMap[region]; ok && len(regions) > 0 {
+            sort.Sort(sort.Reverse(sort.StringSlice(regions)))
             targetVersion = regions[0]
             if !command.isAutoComplete && command.isMultiple && len(regions) > 1 {
                 util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, split[0], targetVersion, split[0]))

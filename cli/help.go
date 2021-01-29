@@ -160,7 +160,7 @@ func AssociationService(write io.Writer, operations *meta.OperationList, service
             serviceParamSlice = append(serviceParamSlice, opeDef.Name)
         } else {
             for _, version := range opeDef.Versions {
-                serviceParamSlice = append(serviceParamSlice, combOpeAndVersion(opeDef.Name, version))
+                serviceParamSlice = append(serviceParamSlice, combApiAndVersion(opeDef.Name, version))
             }
         }
     }

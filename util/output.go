@@ -341,6 +341,9 @@ func getSpecifiedValue(tablePath string, value interface{}, paramKey string) int
             }
         }
     }
+    if value == nil {
+        UseError.Errorln(GetMessageWithOneParam(MSG_NOT_ROOT_ELEMENT_ERROR, paramKey))
+    }
     return value
 }
 

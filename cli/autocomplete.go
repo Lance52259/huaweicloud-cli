@@ -156,7 +156,7 @@ func (complete *Complete) getServiceParameter(args []string) []string {
 }
 
 // 拼接api接口名和版本号
-func combOpeAndVersion(apiName string, version string) string {
+func combApiAndVersion(apiName string, version string) string {
     return apiName + util.RefSeparator + version
 }
 

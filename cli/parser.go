@@ -99,7 +99,7 @@ func parseOperations(response *http.Response, operationList *meta.OperationList)
 }
 
 func parseApiArr(apiArr []interface{}, operationList *meta.OperationList) {
-    var definition meta.OperationDefinition
+    var opeDef meta.OperationDefinition
     var opeToLow string
     var region string
     var version string
@@ -112,7 +112,6 @@ func parseApiArr(apiArr []interface{}, operationList *meta.OperationList) {
             continue
         }
         if operation, ok := apiMap["name"].(string); ok {
-            opeToLow = strings.ToLower(operation)
             region, ok = apiMap["region_id"].(string)
             if !ok {
                 continue
@@ -129,18 +128,19 @@ func parseApiArr(apiArr []interface{}, operationList *meta.OperationList) {
             if !ok {
                 continue
             }
-            // 尚无region信息，就赋值空map
-            definition, ok = operationList.ApiList[opeToLow]
+            // 尚无api信息，就构造一个并赋值当前值
+            opeToLow = strings.ToLower(operation)
+            opeDef, ok = operationList.ApiList[opeToLow]
             if !ok {
-                definition.Name = operation
-                definition.Versions = []string{version}
-                definition.Suggests = map[string]string{version: desc}
-                definition.RegionVersionMap = map[string][]string{region: {version}}
+                opeDef.Name = operation
+                opeDef.Versions = []string{version}
+                opeDef.Suggests = map[string]string{version: desc}
+                opeDef.RegionVersionMap = map[string][]string{region: {version}}
             } else {
-                // 在接口operationDefinition结构体的ApiRegionMap中添加Suggest,结构体的ApiVersions中添加版本
-                compOperationDefinition(&definition, region, version, desc)
+                // 在接口opeDef结构体的ApiRegionMap中添加{region:版本}；ApiVersions中添加接口所有版本；Suggests中添加{版本:描述}
+                compOperationDefinition(&opeDef, region, version, desc)
             }
-            operationList.ApiList[opeToLow] = definition
+            operationList.ApiList[opeToLow] = opeDef
             // "is_multiple_version"的值为true，说明服务为多版本服务
             if !operationList.IsMultiple && isMulti {
                 operationList.IsMultiple = isMulti
@@ -150,29 +150,25 @@ func parseApiArr(apiArr []interface{}, operationList *meta.OperationList) {
     }
 }
 
-func compOperationDefinition(definition *meta.OperationDefinition, region, version, desc string) {
-    definition.Versions = addApiVersion(definition.Versions, version)
+func compOperationDefinition(opeDef *meta.OperationDefinition, region, version, desc string) {
+    opeDef.Versions = addApiVersion(opeDef.Versions, version)
 
-    if _, ok := definition.Suggests[version]; !ok {
-        definition.Suggests[version] = desc
+    if _, ok := opeDef.Suggests[version]; !ok {
+        opeDef.Suggests[version] = desc
     }
-    if versions, ok := definition.RegionVersionMap[region]; ok {
-        definition.RegionVersionMap[region] = addApiVersion(versions, version)
+    if versions, ok := opeDef.RegionVersionMap[region]; ok {
+        opeDef.RegionVersionMap[region] = addApiVersion(versions, version)
     } else {
-        definition.RegionVersionMap[region] = []string{version}
+        opeDef.RegionVersionMap[region] = []string{version}
     }
 }
 
 // 将接口的版本号信息保存在接口下的切片中
 func addApiVersion(versionLists []string, version string) []string {
-    if len(versionLists) == 0 {
+    if !util.IsElemInSlice(version, versionLists) {
         versionLists = append(versionLists, version)
-    } else {
-        if !util.IsElemInSlice(version, versionLists) {
-            versionLists = append(versionLists, version)
-            // 按字母顺序倒序保存
-            sort.Sort(sort.Reverse(sort.StringSlice(versionLists)))
-        }
+        // 按字母顺序倒序保存
+        sort.Sort(sort.Reverse(sort.StringSlice(versionLists)))
     }
     return versionLists
 }

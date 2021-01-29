@@ -354,8 +354,8 @@ func TestCopyFile(t *testing.T) {
 }
 
 func TestCombOpeAndVersion(t *testing.T) {
-    version := combOpeAndVersion("aa", "bb")
+    version := combApiAndVersion("aa", "bb")
     assert.Equal(t, "aa/bb", version)
-    version = combOpeAndVersion("aa", util.NullString)
+    version = combApiAndVersion("aa", util.NullString)
     assert.Equal(t, "aa/", version)
 }

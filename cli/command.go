@@ -59,24 +59,24 @@ func printServiceOperations(service string, write io.Writer) error {
 
 func getParamMessage(operations *meta.OperationList) []string {
     var version string
-    var operationLists []string
+    var operationList []string
     if !operations.IsMultiple {
         for _, opeDef := range operations.ApiList {
-            operationLists = append(operationLists, opeDef.Name)
+            operationList = append(operationList, opeDef.Name)
         }
     } else {
         for _, opeDef := range operations.ApiList {
             if len(opeDef.Versions) <= 1 {
-                operationLists = append(operationLists, opeDef.Name)
+                operationList = append(operationList, opeDef.Name)
                 continue
             }
             for _, version = range opeDef.Versions {
-                operationLists = append(operationLists, opeDef.Name+util.RefSeparator+version)
+                operationList = append(operationList, combApiAndVersion(opeDef.Name, version))
             }
         }
     }
-    sort.Strings(operationLists)
-    return operationLists
+    sort.Strings(operationList)
+    return operationList
 }
 
 func printOperationDescription(description string, write io.Writer) {
