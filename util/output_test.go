@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package util
 
 import (
@@ -9,122 +9,31 @@ import (
     "testing"
 )
 
-func TestSliceIndex(t *testing.T) {
-    fcs := []string{"test", "slice", "index"}
-    result := sliceIndex(fcs, "test")
-    assert.Equal(t, 0, result)
-}
-
-func TestAlignCell(t *testing.T) {
-    result := alignCell("NO.", AlignCentre, 3)
-    assert.Equal(t, "NO.", result)
-
-    result = alignCell("CreationDate", AlignCentre, 24)
-    assert.Equal(t, "      CreationDate      ", result)
-
-    result = alignCell("Location", AlignCentre, 7)
-    assert.Equal(t, "Loca...", result)
-}
+var(
+    paramMap1 = map[string]interface{}{
+        "enterprise_project_id": "0",
+        "id":                    "572f8f24-b416-4e75-9664-b6d992ca2907",
+        "name":                  "vpcTemp",
+        "status":                "OK",
+    }
+    paramMap2 = map[string]interface{}{
+        "enterprise_project_id": "0",
+        "id":                    "8ebec58f-e06c-4bba-865c-ce8383df85c7",
+        "name":                  "amber",
+        "status":                "OK",
+    }
+    paramMap3 = map[string]interface{}{
+        "enterprise_project_id": "0",
+        "id":                    "dea077a2-2454-4830-96b8-4bcf29bbc04f",
+        "name":                  "vpc-default",
+        "status":                "OK",
+    }
+)
 
 func TestDuplicate(t *testing.T) {
     var r = 'a'
     result := duplicate(r, 6)
     assert.Equal(t, "aaaaaa", result)
-}
-
-func TestTypeJudgment(t *testing.T) {
-    result := typeJudgment(123)
-    assert.Equal(t, "123", result)
-
-    result = typeJudgment(123.6)
-    assert.Equal(t, "123.6", result)
-
-    result = typeJudgment(false)
-    assert.Equal(t, "false", result)
-
-    result = typeJudgment('a')
-    assert.Equal(t, "97", result)
-}
-
-func TestGetTableFormat(t *testing.T) {
-    format := "table(Id,Name)"
-    mode, outputItems := getTableFormat(format)
-    assert.Equal(t, TABLE, mode)
-    assert.Equal(t, []string{"Id", "Name"}, outputItems)
-
-    format = "csv(Id,Name)"
-    mode, outputItems = getTableFormat(format)
-    assert.Equal(t, CSV, mode)
-    assert.Equal(t, []string{"Id", "Name"}, outputItems)
-
-    format = "value(Id,Name)"
-    mode, outputItems = getTableFormat(format)
-    assert.Equal(t, VALUE, mode)
-    assert.Equal(t, []string{"Id", "Name"}, outputItems)
-}
-
-func TestGetRowLineValue(t *testing.T) {
-    value := map[string]interface{}{
-        "Name":         "abt",
-        "CreationDate": "2020-06-03T08:29:03.202Z",
-        "Location":     "cn-north-7",
-    }
-    cols := list.New()
-    column := Column{
-        Name:    "Name",
-        Align:   AlignCentre,
-        ColPath: "{{this.Name}}",
-        Max:     0,
-        Label:   strings.Title("Name"),
-        Width:   4,
-    }
-    cols.PushBack(&column)
-    wideMap := map[string]int{
-        "Name":         4,
-        "CreationDate": 24,
-        "Location":     10,
-    }
-    result, err := getRowLineValue(value, 1, 1, cols, wideMap)
-    assert.Equal(t, []string{"abt"}, result)
-    assert.Nil(t, err)
-
-    column = Column{
-        Name:    "Location",
-        Align:   AlignCentre,
-        ColPath: "{{this.Location}}",
-        Max:     0,
-        Label:   strings.Title("Location"),
-        Width:   4,
-    }
-    result, _ = getRowLineValue(value, 1, 1, cols, wideMap)
-    assert.Equal(t, []string{"cn-north-7"}, result)
-}
-func TestGetRowValue(t *testing.T) {
-    value := map[string]interface{}{
-        "Name":         "abt",
-        "CreationDate": "2020-06-03T08:29:03.202Z",
-        "Location":     "cn-north-7",
-    }
-    result, err := getRowValue("@index", 1, value)
-    assert.Equal(t, "1", result)
-    assert.Nil(t, err)
-
-    result, err = getRowValue("{{this.Name}}", 1, value)
-    assert.Equal(t, "abt", result)
-    assert.Nil(t, err)
-
-    result, err = getRowValue("{{this.CreationDate}}", 1, value)
-    assert.Equal(t, "2020-06-03T08:29:03.202Z", result)
-    assert.Nil(t, err)
-
-    value = map[string]interface{}{
-        "-xmlns":  "http://obs.myhwclouds.com/doc/2015-06-30/",
-        "Owner":   "{\"ID\": \"f5283fc157604ee7b7073a7a346714f7\"}",
-        "Buckets": "{\"Bucket\": [{ \"Location\": \"cn-north-7\", \"Name\": \"abt\", \"CreationDate\": \"2020-06-03T08:29:03.202Z\"},{ \"Name\": \"abv\", \"CreationDate\": \"2020-06-08T06:48:59.912Z\", \"Location\": \"cn-north-7\"},{ \"Name\": \"aosblueprints-cn-north-7-f5283fc157604ee7b7073a7a346714f7\", \"CreationDate\": \"2019-05-13T06:18:35.720Z\", \"Location\": \"cn-north-7\"}]}",
-    }
-    result, err = getRowValue("-xmlns", 1, value)
-    assert.Equal(t, "http://obs.myhwclouds.com/doc/2015-06-30/", result)
-    assert.Nil(t, err)
 }
 
 func TestAlignCellOfTable(t *testing.T) {
@@ -158,44 +67,6 @@ func TestGetPadding(t *testing.T) {
     assert.Equal(t, 2, result)
 }
 
-func TestGetWideMap(t *testing.T) {
-    wideMap := make(map[string]int)
-    ownerValue := make(map[string]interface{})
-    ownerValue["ID"] = "f5283fc157604ee7b7073a7a346714f7"
-    value := map[string]interface{}{
-        "-xmlns":  "http://obs.myhwclouds.com/doc/2015-06-30/",
-        "Owner":   ownerValue,
-        "Buckets": "{\"Bucket\": [{ \"Location\": \"cn-north-7\", \"Name\": \"abt\", \"CreationDate\": \"2020-06-03T08:29:03.202Z\"},{ \"Name\": \"abv\", \"CreationDate\": \"2020-06-08T06:48:59.912Z\", \"Location\": \"cn-north-7\"},{ \"Name\": \"aosblueprints-cn-north-7-f5283fc157604ee7b7073a7a346714f7\", \"CreationDate\": \"2019-05-13T06:18:35.720Z\", \"Location\": \"cn-north-7\"}]}",
-    }
-    cols := list.New()
-    column1 := Column{
-        Name:    "-xmlns",
-        Align:   AlignCentre,
-        ColPath: "-xmlns",
-        Max:     0,
-        Label:   strings.Title("-xmlns"),
-        Width:   4,
-    }
-    cols.PushBack(&column1)
-    column2 := Column{
-        Name:    "Owner.ID",
-        Align:   AlignCentre,
-        ColPath: "{{this.Owner.ID}}",
-        Max:     0,
-        Label:   strings.Title("Owner.ID"),
-        Width:   4,
-    }
-    cols.PushBack(&column2)
-    err := getWideMap(value, 1, cols, wideMap)
-    assert.Nil(t, err)
-    result := map[string]int{
-        "-xmlns":   41,
-        "Owner.ID": 32,
-        "lineLen":  73,
-    }
-    assert.Equal(t, result, wideMap)
-}
-
 func TestSplitValue(t *testing.T) {
     value := "f5283fc1576dREsdADME.mdREsdfADMsdE.mdREsdgADME.mdREsdgADME.mdREADME.mdREADME.mdRsdgEADME.mdREADME.md04ee7b7073a7a346714f7"
     strs := splitValue(value, 10)
@@ -220,18 +91,6 @@ func TestGetColWides(t *testing.T) {
     }
     resultMap = getColWides(wideMap, 120)
     assert.Equal(t, 102, resultMap["CreationDate"])
-}
-
-func TestModifyTablePath(t *testing.T) {
-    path := "ListAllMyBucketsResult.Buckets.Bucket[1],[2]"
-    outputDef := OutputDefinition{
-        TableFormat: &TablePrintInfo{
-            TablePath: NullString,
-        },
-    }
-    modifyTablePath(path, &outputDef)
-    result := "ListAllMyBucketsResult.Buckets.Bucket[1],ListAllMyBucketsResult.Buckets.Bucket[2]"
-    assert.Equal(t, result, outputDef.TableFormat.TablePath)
 }
 
 func TestSubstrByByte(t *testing.T) {
@@ -280,12 +139,8 @@ func TestPrintTableBody(t *testing.T) {
         TablePath: "profiles",
         Columns:   columns,
     }
-    output := &OutputDefinition{
-        PrettyJson:  NullString,
-        TableFormat: &tablePrintInfo,
-    }
     cols := list.New()
-    outputColumnDef := output.TableFormat.Columns
+    outputColumnDef := tablePrintInfo.Columns
 
     for index := 0; index < len(outputColumnDef); index++ {
         column := outputColumnDef[index]
@@ -298,4 +153,95 @@ func TestPrintTableBody(t *testing.T) {
     printTableBody(cols, row, frameLines)
     fmt.Println(frameLines[0].String())
     assert.True(t, true)
+}
+
+func TestGetSpecifiedValue(t *testing.T) {
+    var val []interface{}
+    val = append(append(append(val, paramMap1), paramMap2), paramMap3)
+    var param = map[string]interface{}{
+        "vpcs": val,
+    }
+    assert.Nil(t, getSpecifiedValue("vpcs[0,2]", param, "output-rows"))
+    assert.Nil(t, getSpecifiedValue("vpcs[12]", param, "output-rows"))
+    assert.Nil(t, getSpecifiedValue("vpcs[1.2]", param, "output-rows"))
+    assert.Nil(t, getSpecifiedValue("vpcC[1]", param, "output-rows"))
+    result := getSpecifiedValue("vpcs[0:2]", param, "output-rows")
+    assert.Equal(t, val[:2], result)
+}
+
+func TestTableHeaderAssembl(t *testing.T) {
+    colArray := []string{"cidr", "description", "enterprise_project_id", "id", "name", "routes", "status"}
+    err := tableHeaderAssembl(list.New(), colArray, 120, "output-cols")
+    assert.Nil(t, err)
+    err = tableHeaderAssembl(nil, colArray, 12, "output-cols")
+    assert.NotNil(t, err)
+    err = tableHeaderAssembl(nil, nil, 12, "output-cols")
+    assert.NotNil(t, err)
+    err = tableHeaderAssembl(nil, []string{"No."}, 12, "output-cols")
+    assert.NotNil(t, err)
+}
+
+func TestGetMaxLength(t *testing.T) {
+    var val []interface{}
+    val = append(append(val, paramMap1), paramMap2)
+    var param = map[string]interface{}{
+        "hcloud": val,
+    }
+    lineCols := list.New()
+    for _, val := range []string{"id", "name", "enterprise_project_id", "status"} {
+        column := Column{
+            Name:  val,
+            Label: strings.Title(val),
+            Width: len(val),
+            Align: AlignCentre,
+        }
+        lineCols.PushBack(&column)
+    }
+    colParam := ColDefinition{
+        cols:  lineCols,
+        value: param,
+        count: 2,
+        path:  "hcloud[*].",
+    }
+    resultMap := getMaxLength(colParam, "output-cols")
+    expectMap := map[string]int{
+        "id":                    36,
+        "name":                  7,
+        "enterprise_project_id": 21,
+        "status":                6,
+        "lineLen":               70,
+    }
+    assert.Equal(t, expectMap, resultMap)
+}
+
+func TestGetColsRowValue(t *testing.T) {
+    lineCols := list.New()
+    column1 := Column{
+        Name:  "Name",
+        Width: 4,
+    }
+    lineCols.PushBack(&column1)
+    column2 := Column{
+        Name:  "Location",
+        Width: 7,
+    }
+    lineCols.PushBack(&column2)
+    //var validBody interface{}
+    val := map[string]interface{}{
+        "Name":     "abv202006180909",
+        "Location": "cn-north-7",
+    }
+    colLengthMap := map[string]int{
+        "No.":      3,
+        "Name":     15,
+        "Location": 10,
+    }
+    rowParam := RowDefinition{
+        cols:   lineCols,
+        value:  val,
+        num:    1,
+        colLen: colLengthMap,
+    }
+    rowValue := getColsRowValue(rowParam, ColsParamKey)
+    assert.Equal(t, []string{"abv202006180909", "cn-north-7"}, rowValue)
 }

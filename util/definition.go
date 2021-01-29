@@ -1,7 +1,11 @@
 // Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
 package util
 
-import "github.com/sirupsen/logrus"
+import (
+    "container/list"
+    "github.com/sirupsen/logrus"
+    "reflect"
+)
 
 // 表格一列显示数据的属性
 type Column struct {
@@ -13,15 +17,24 @@ type Column struct {
     Max     int       `yaml:"max"`
 }
 
-// table 打印格式
 type TablePrintInfo struct {
-    TablePath string   `yaml:"tablePath"` // 数据源
-    Columns   []Column `yaml:"columns"`   // 展示在表格中的属性
+    Fileds    []string //表格化输出指定的字段
+    TablePath string   // 表格化输出指定的层级
+    Columns   []Column // 展示在表格中的属性
 }
 
-type OutputDefinition struct {
-    PrettyJson  string          `yaml:"prettyJson"`  // 简化json打印
-    TableFormat *TablePrintInfo `yaml:"tableFormat"` // 表格打印
+type RowDefinition struct {
+    cols   *list.List     //表格的列属性
+    value  interface{}    // 待打印的数据
+    num    int            // 行值
+    colLen map[string]int // 各列的列宽
+}
+
+type ColDefinition struct {
+    cols  *list.List  //表格的列属性
+    value interface{} // 待打印的数据
+    count int         // 总行数
+    path  string      // 待打印的层级
 }
 
 var Language = LangCn
@@ -35,6 +48,7 @@ const (
 )
 
 const (
+    TableNum            = "No."
     EqualSign           = "="
     ParamPrefix         = "--"
     AnonymousString     = "****"
@@ -62,6 +76,7 @@ const (
     LangCn              = "cn"
     LangEn              = "en"
     hCloudOld           = ".hcloud.exe.old"
+    HCloud              = "hcloud"
 )
 
 const (
@@ -93,4 +108,21 @@ var (
         2: logrus.ErrorLevel,
     }
     ErrorCodeSlice = []string{"error_code", "error.code", "Error.Code", "errorCode", "errCode", "errorcode", "error.error_code", "details.code", "badRequest.code", "code"}
+    getLineColsAndValues = map[reflect.Kind]func(*TablePrintInfo, interface{}, int){
+        reflect.Map:     getMapKind,
+        reflect.Array:   getArrayKind,
+        reflect.Slice:   getArrayKind,
+        reflect.String:  getBasicKind,
+        reflect.Int:     getBasicKind,
+        reflect.Int8:    getBasicKind,
+        reflect.Int16:   getBasicKind,
+        reflect.Int32:   getBasicKind,
+        reflect.Int64:   getBasicKind,
+        reflect.Bool:    getBasicKind,
+        reflect.Float32: getBasicKind,
+        reflect.Float64: getBasicKind,
+        reflect.Uint8:   getBasicKind,
+    }
+    RowParamKey  = "output-rows"
+    ColsParamKey = "output-cols"
 )

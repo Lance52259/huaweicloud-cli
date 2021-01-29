@@ -404,8 +404,8 @@ json 格式输出：
        | 3 |amber|2020-06-08T09:57:05.390Z|cn-north-1|
        +---+-----+------------------------+----------+
 
-    示例8.4.2：打印数组：output-rows指定到数组的某几个元素，output-cols指定自定义展示的列
-     $ hcloud OBS GetAllMyBucket --region=cn-north-1 --output-rows=ListAllMyBucketsResult.Buckets.Bucket[0],[2] --output-cols=CreationDate,Name
+    示例8.4.2：打印数组：output-rows指定到数组的某几个元素，output-cols指定自定义展示的列（不指定时展示全部列）
+     $ hcloud OBS GetAllMyBucket --region=cn-north-1 --output-rows=ListAllMyBucketsResult.Buckets.Bucket[0:2] --output-cols=CreationDate,Name
         +---+------------------------+-----+
         |NO.|      CreationDate      |Name |
         +---+------------------------+-----+
@@ -415,12 +415,12 @@ json 格式输出：
         +---+------------------------+-----+
         
      示例8.4.3：打印 Map：output-rows指定到 Map 层级，必须用output-cols指定自定义展示的列
-      $ hcloud OBS GetAllMyBucket --region=cn-north-1 --output-rows=ListAllMyBucketsResult --output-cols=-xmlns,Owner.ID
-        +---+-----------------------------------------+--------------------------------+
-        |NO.|                 -Xmlns                  |            Owner.ID            |
-        +---+-----------------------------------------+--------------------------------+
-        | 1 |http://obs.myhwclouds.com/doc/2015-06-30/|088bdbf***********53c01a8cc3d640|
-        +---+-----------------------------------------+--------------------------------+
+      $ hcloud vpc ListVpcs --output-rows="vpcs[2]"  --output-cols="id,name" 
+        +---+------------------------------------+-----------+
+        |No.|                 Id                 |   Name    |
+        +---+------------------------------------+-----------+
+        | 1 |dea077a2-2454***********4bcf29bbc04f|vpc-default|
+        +---+------------------------------------+-----------+
         
       示例8.4.4：取消行号打印 ：指定--output-num=false
        $ hcloud OBS GetAllMyBucket --region=cn-north-1 --output-rows=ListAllMyBucketsResult.Buckets.Bucket --output-num=false

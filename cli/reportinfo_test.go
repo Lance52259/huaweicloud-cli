@@ -32,7 +32,7 @@ func TestConstructReportInfo(t *testing.T) {
 
     profile.SetConfiguration(&configure)
 
-    serviceCmd := []string{hCloud, "HWCloudCliTest", "CreateDCSInstance/v1", paramHelp, "--cli-region=br-iaas-odin1"}
+    serviceCmd := []string{util.HCloud, "HWCloudCliTest", "CreateDCSInstance/v1", paramHelp, "--cli-region=br-iaas-odin1"}
     reportInfo := ConstructReportInfo("CreateDCSInstance/v1", util.NullString, serviceCmd)
 
     expectReportInfo := ReportInfo{
@@ -48,7 +48,7 @@ func TestConstructReportInfo(t *testing.T) {
     assert.Equal(t, expectReportInfo.InfoVersion, reportInfo.InfoVersion)
     assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
 
-    serviceCmd = []string{hCloud, "HWCloudCliTest", "NovaListVersions", "--cli-region=br-iaas-odin1"}
+    serviceCmd = []string{util.HCloud, "HWCloudCliTest", "NovaListVersions", "--cli-region=br-iaas-odin1"}
     reportInfo = ConstructReportInfo("NovaListVersions", util.NullString, serviceCmd)
 
     expectReportInfo = ReportInfo{

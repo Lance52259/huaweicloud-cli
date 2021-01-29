@@ -746,13 +746,13 @@ func TestTransArrayQueryParam(t *testing.T) {
 func TestProcessServiceCommand(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
-    serviceCmd := []string{hCloud, "HWCloudCliTest", "CreateDbUser", paramHelp}
+    serviceCmd := []string{util.HCloud, "HWCloudCliTest", "CreateDbUser", paramHelp}
     write.Reset()
     processServiceCommand(serviceCmd, write)
     assert.True(t, true)
 
     serviceCmd = []string{
-        hCloud,
+        util.HCloud,
         "HWCloudCliTest",
         "ApiexplorerAuthFalse",
         "--Authorization=Basic xxxxxxxxxxxxxxxxxnMjM0",
@@ -766,7 +766,7 @@ func TestProcessServiceCommand(t *testing.T) {
     assert.True(t, true)
 
     serviceCmd = []string{
-        hCloud,
+        util.HCloud,
         "HWCloudCliTest",
         "ApiexplorerAuthFalse",
         "--Authorization=Basic xxxxxxxxxxxxxxxxxnMjM0",
@@ -777,7 +777,7 @@ func TestProcessServiceCommand(t *testing.T) {
         "--cli-connect-timeout=0",
     }
     processServiceCommand(serviceCmd, write)
-    processServiceCommand([]string{hCloud, "HWCloudCliTest"}, write)
+    processServiceCommand([]string{util.HCloud, "HWCloudCliTest"}, write)
     assert.True(t, true)
 }
 

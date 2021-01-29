@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package util
 
 import (
@@ -23,28 +23,28 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
     if strings.HasSuffix(current, "]") {
         start := strings.IndexByte(current, '[')
         if start == -1 {
-            UseError.Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_EXPRESSION_ERROR, current))
+            CLIDebug("Bad expression, without [ for array. Current is" + current)
             return nil
         }
         idx, err := strconv.Atoi(current[start+1 : len(current)-1])
         if err != nil {
-            UseError.Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_IDX_NOT_INT_ERROR, current[start+1:len(current)-1]))
+            CLIDebug("The array index %s is not an integer, and the entered index is" + current[start+1:len(current)-1])
             return nil
         }
         subj := GetObject(json, current[0:start], pathSeparator)
         if subj == nil {
             return nil
         }
-        result, err = getByIdx(subj, idx, current[0:start])
+        result, err = getByIdx(subj, idx)
         if err != nil {
-            UseError.Errorln(err.Error())
+            CLIDebug(err.Error())
             return nil
         }
     } else {
         var err error
         result, err = getByKey(json, current)
         if err != nil {
-            UseError.Errorln(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_ERROR, current))
+            CLIDebug(err.Error())
             return nil
         }
     }
@@ -81,7 +81,7 @@ func getMapValue(jsonMap map[string]interface{}, key string) (interface{}, error
 func getSliceValue(obj interface{}, key string) (interface{}, error) {
     var res []interface{}
     for i := 0; i < reflect.ValueOf(obj).Len(); i++ {
-        tmp, err := getByIdx(obj, i, NullString)
+        tmp, err := getByIdx(obj, i)
         if err != nil {
             return res, nil
         }
@@ -121,36 +121,22 @@ func getByKey(obj interface{}, key string) (interface{}, error) {
     }
 }
 
-func getByIdx(obj interface{}, idx int, param string) (interface{}, error) {
+func getByIdx(obj interface{}, idx int) (interface{}, error) {
     switch reflect.TypeOf(obj).Kind() {
     case reflect.Slice:
         length := reflect.ValueOf(obj).Len()
         if idx >= 0 {
-            if idx < length {
-                return reflect.ValueOf(obj).Index(idx).Interface(), nil
+            if idx >= length {
+                return nil, fmt.Errorf("index out of range: len: %v, idx: %v", length, idx)
             }
-
-            if param == NullString {
-                return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, strconv.Itoa(length), strconv.Itoa(idx)))
-            }
-            return nil, fmt.Errorf(GetMessageWithThreeParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, param, strconv.Itoa(length), strconv.Itoa(idx)))
-        } else {
-            // 当_idx小于零时
-            _idx := length + idx
-            if _idx >= 0 {
-                return reflect.ValueOf(obj).Index(_idx).Interface(), nil
-            }
-
-            if param == NullString {
-                return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, strconv.Itoa(length), strconv.Itoa(idx)))
-            }
-            return nil, fmt.Errorf(GetMessageWithThreeParam(MSG_OUTPUT_ROWS_PARAM_OF_ARRAY_OR_SLICE_OUT_RANGE_ERROR, param, strconv.Itoa(length), strconv.Itoa(idx)))
-
+            return reflect.ValueOf(obj).Index(idx).Interface(), nil
         }
+        _idx := length + idx
+        if _idx < 0 {
+            return nil, fmt.Errorf("index out of range: len: %v, idx: %v", length, idx)
+        }
+        return reflect.ValueOf(obj).Index(_idx).Interface(), nil
     default:
-        if param == NullString {
-            return nil, fmt.Errorf(GetMessage(MSG_PARAM_NOT_ARRAY_OR_SLICE_ERROR))
-        }
-        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_OR_SLICE_ERROR, param))
+        return nil, fmt.Errorf("object is not Slice")
     }
 }

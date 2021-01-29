@@ -31,7 +31,7 @@ type Command struct {
 }
 
 func printServiceUsage(service string, write io.Writer) {
-    fmt.Fprintf(write, "%s\n  %s %s%s\n\n", config.Usage, hCloud, service, " <operation> --param1=value1 --param2=value2 ...")
+    fmt.Fprintf(write, "%s\n  %s %s%s\n\n", config.Usage, util.HCloud, service, " <operation> --param1=value1 --param2=value2 ...")
 }
 
 func printServiceInfo(service string, write io.Writer) {

@@ -90,49 +90,40 @@ func getItemValueByName(inputs []string, target string) string {
 }
 
 func setTableParams(cliContext *Context, apiDef *meta.ApiDefinition) {
-    tableParam := getOutPutParamsFromSlice(cliContext.options)
+    paramSlice := cliContext.options
+    if len(paramSlice) == 0 {
+        return
+    }
+    var tableParam [3]string
     // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值;
+    for _, inputParam := range paramSlice {
+        paramKey, paramValue := getParamDetail(inputParam)
+        for k, v := range config.ConfigureListParam {
+            if paramKey == v {
+                tableParam[k] = paramValue
+            }
+            if paramKey == config.ReservedParamLib[v] {
+                tableParam[k] = paramValue
+                break
+            }
+        }
+        if paramKey == config.OutputColsWithCli {
+            util.ColsParamKey = config.OutputColsWithCli
+        }
+
+        if paramKey == config.OutputRowsWithCli {
+            util.RowParamKey = config.OutputRowsWithCli
+        }
+    }
+
     if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
         return
     }
-    columns := make([]util.Column, 1)
-    numColum := util.Column{
-        Name:    "NO.",
-        ColPath: "@index",
-        Align:   util.AlignCentre,
-    }
-    columns[0] = numColum
-    var tablePath string
-    var numFlag bool
-    if len(tableParam[1]) > 0 {
-        varStr := strings.Split(tableParam[1], util.Comma)
-        for _, v := range varStr {
-            v = strings.Trim(v, util.OneSpaceStr)
-            if len(v) > 0 {
-                column := util.Column{
-                    Name:  v,
-                    Align: util.AlignCentre,
-                }
-                columns = append(columns, column)
-            }
-        }
-    }
-    if len(tableParam[0]) > 0 {
-        tablePath = strings.ReplaceAll(tableParam[0], util.OneSpaceStr, util.NullString)
-    }
-    if strings.EqualFold(tableParam[2], config.FalseStr) {
-        numFlag = true
-    }
-    if numFlag {
-        columns = columns[1:]
-    }
-    tablePrintInfo := util.TablePrintInfo{
-        TablePath: tablePath,
-        Columns:   columns,
-    }
-    apiDef.Output = &util.OutputDefinition{
-        PrettyJson:  util.NullString,
-        TableFormat: &tablePrintInfo,
+
+    cols, rows := config.GetColAndRowValues(tableParam)
+    apiDef.Output = &util.TablePrintInfo{
+        TablePath: rows,
+        Fileds:    cols,
     }
 }
 

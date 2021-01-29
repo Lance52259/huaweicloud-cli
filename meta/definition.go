@@ -50,7 +50,7 @@ type ApiDefinition struct {
     Description string                 `yaml:"description"`
     Request     CLIRequest             `yaml:"request"`
     Wait        *WaitDefinition        `yaml:"wait"`
-    Output      *util.OutputDefinition `yaml:"output"`
+    Output      *util.TablePrintInfo   `yaml:"output"`
     GroupId     string                 `yaml:"groupId"`
     UpdateTime  int64                  `yaml:"updateTime"`
 }

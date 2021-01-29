@@ -2,7 +2,6 @@
 package cli
 
 import (
-    "errors"
     "fmt"
     "github.com/c-bata/go-prompt"
     "hwcloudcli/config"
@@ -10,7 +9,6 @@ import (
     "hwcloudcli/util"
     "io/ioutil"
     "net/http"
-    "regexp"
     "sort"
     "strconv"
     "strings"
@@ -1309,7 +1307,7 @@ func parseArrayLike(upItem map[string]interface{}, index int, paramKey, paramVal
     return nil
 }
 
-// 校验string类型的参数的枚举值、正则和长度
+// 校验string类型的参数的枚举值和长度
 func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
     if len(paramStruct.EnumValue) > 0 {
         enumList := make([]string, len(paramStruct.EnumValue))
@@ -1325,24 +1323,6 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
 
         }
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramStruct.ParamName, "["+strings.Join(enumList, "; ")+"]"))
-    }
-
-    if paramStruct.Pattern != util.NullString {
-        // 校验正则表达式
-        specialRegexp := []string{"?!", "?=", "?<=", "?<!", "\\u"}
-        for _, v := range specialRegexp {
-            if strings.Contains(paramStruct.Pattern, v) {
-                return nil
-            }
-        }
-        regexpStr, err := regexp.Compile(paramStruct.Pattern)
-        if err == nil {
-            result := regexpStr.FindAllString(paramValue, -1)
-            if len(result) == 1 && result[0] == paramValue {
-                return nil
-            }
-        }
-        return errors.New(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_PATTERN_ERROR, paramStruct.ParamName, paramStruct.Pattern))
     }
 
     if paramStruct.MinLength == 0 && paramStruct.MaxLength == 0 {
@@ -1446,7 +1426,7 @@ func processOutput(body string, format string, apiDef *meta.ApiDefinition) {
         return
     }
     if format == config.TableFormat {
-        util.TableOutput(body, apiDef.Output, format)
+        util.TableOutput(body, apiDef.Output)
         return
     }
     util.PrintPrettyJson(body, nil)

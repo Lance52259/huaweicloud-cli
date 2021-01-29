@@ -41,7 +41,6 @@ const (
     floatCount            = 64
     maxParamNum           = 100
     updateReadTimeout     = 0
-    hCloud                = "hcloud"
     addSign               = "&"
     atSign                = "@"
     yes                   = "-y"

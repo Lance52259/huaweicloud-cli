@@ -711,19 +711,6 @@ func TestIsStringValueValid(t *testing.T) {
     tmpParam.EnumValue = nil
     valid = IsStringValueValid(&tmpParam, "testValueOne")
     assert.NotNil(t, valid)
-    tmpParam.Pattern = "^([0-9]+)(.[0-9]+){2,3}$"
-    valid = IsStringValueValid(&tmpParam, "111")
-    assert.NotNil(t, valid)
-    valid = IsStringValueValid(&tmpParam, "1.1.1")
-    assert.Nil(t, valid)
-    tmpParam.Pattern = "[0-9a-fA-F]{32}"
-    valid = IsStringValueValid(&tmpParam, "e2da96a5d2c845e284f0ad47f8ca8cb1f")
-    assert.NotNil(t, valid)
-    valid = IsStringValueValid(&tmpParam, "e2da96a5d2c845e284f0ad47f8ca8cb1")
-    assert.Nil(t, valid)
-    tmpParam.Pattern = "[A-Za-z0-9!@$%^-_=+[{}]:,./?]*$"
-    valid = IsStringValueValid(&tmpParam, "e2da96a5d2")
-    assert.Equal(t, "参数adminpass的值格式不正确,必须匹配正则:[A-Za-z0-9!@$%^-_=+[{}]:,./?]*$", valid.Error())
 }
 
 func TestIsIntegerValueValid(t *testing.T) {

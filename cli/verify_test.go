@@ -127,23 +127,8 @@ func TestSetTableParams(t *testing.T) {
     var cliContext Context
     cliContext.options = []string{"--cli-region=cn-north-7", "--cli-output-cols=Name,CreationDate", "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]"}
     setTableParams(&cliContext, &apiDef)
-    assert.Equal(t, "ListAllMyBucketsResult.Buckets.Bucket[0]", apiDef.Output.TableFormat.TablePath)
-    column1 := util.Column{
-        Name:    "NO.",
-        ColPath: "@index",
-        Align:   util.AlignCentre,
-    }
-    column2 := util.Column{
-        Name:  "Name",
-        Align: util.AlignCentre,
-    }
-    column3 := util.Column{
-        Name:  "CreationDate",
-        Align: util.AlignCentre,
-    }
-    var columns []util.Column
-    columns = append(append(append(columns, column1), column2), column3)
-    assert.Equal(t, columns, apiDef.Output.TableFormat.Columns)
+    assert.Equal(t, "ListAllMyBucketsResult.Buckets.Bucket[0]", apiDef.Output.TablePath)
+    assert.Equal(t, 3, len(apiDef.Output.Fileds))
 }
 
 func TestIsMetaCmdValid(t *testing.T) {
@@ -344,16 +329,19 @@ func TestCheckNotBodyParam(t *testing.T) {
         Position: paramPositionBody,
     }
     err := checkNotBodyParam("123", innerParam)
+
     assert.Nil(t, err)
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
         ParamType: "string",
-        Pattern:   "^[A-Z0-9]{20}$",
+        MinLength:  3,
+        MaxLength:  8,
     }
-    err = checkNotBodyParam("123", innerParam)
+    err = checkNotBodyParam("12", innerParam)
     assert.NotNil(t, err)
-    err = checkNotBodyParam("8NVTMTXXXXXXXXRCKIOV", innerParam)
+    err = checkNotBodyParam("NVTMTXKI", innerParam)
     assert.Nil(t, err)
+
     enum := []interface{}{"aaa", "bbb", "ccc"}
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
@@ -364,6 +352,7 @@ func TestCheckNotBodyParam(t *testing.T) {
     assert.NotNil(t, err)
     err = checkNotBodyParam("aaa", innerParam)
     assert.Nil(t, err)
+
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
         ParamType: "integer",
@@ -374,6 +363,7 @@ func TestCheckNotBodyParam(t *testing.T) {
     assert.NotNil(t, err)
     err = checkNotBodyParam("5", innerParam)
     assert.Nil(t, err)
+
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
         ParamType: "number",
@@ -384,6 +374,7 @@ func TestCheckNotBodyParam(t *testing.T) {
     assert.NotNil(t, err)
     err = checkNotBodyParam("5.5", innerParam)
     assert.Nil(t, err)
+
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
         ParamType: "boolean",
@@ -501,7 +492,7 @@ func TestPreProcessCommand(t *testing.T) {
 }
 
 func TestPreCheckHelp(t *testing.T) {
-    input := []string{hCloud}
+    input := []string{util.HCloud}
     result, err := preCheckHelp(input)
     assert.True(t, result)
     assert.Nil(t, err)
@@ -545,15 +536,15 @@ func TestRemoveSystemParam(t *testing.T) {
 }
 
 func TestSetCliIsMutual(t *testing.T) {
-    cmd := []string{hCloud, "HWCloudCliTest", "CreateDbUser"}
+    cmd := []string{util.HCloud, "HWCloudCliTest", "CreateDbUser"}
     SetCliIsMutual(cmd)
     assert.False(t, config.IsMutual)
 
-    cmd = []string{hCloud, "HWCloudCliTest", "CreateDbUser", "-y"}
+    cmd = []string{util.HCloud, "HWCloudCliTest", "CreateDbUser", "-y"}
     SetCliIsMutual(cmd)
     assert.True(t, config.IsMutual)
 
-    cmd = []string{hCloud, "HWCloudCliTest", "CreateDbUser", "-Y"}
+    cmd = []string{util.HCloud, "HWCloudCliTest", "CreateDbUser", "-Y"}
     SetCliIsMutual(cmd)
     assert.True(t, config.IsMutual)
 }

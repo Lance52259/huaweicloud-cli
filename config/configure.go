@@ -945,7 +945,7 @@ func Show(paramMap map[string]string) {
         return
     }
     // 表格化打印
-    configTableOutPut(outputValues, body)
+    configTableOutPut(outputValues, body, paramMap)
 }
 
 func processSensitiveValue(profile *Profile) error {
@@ -1016,44 +1016,24 @@ func List(paramMap map[string]string) {
         return
     }
     // 表格化打印
-    configTableOutPut(outputValues, body)
+    configTableOutPut(outputValues, body, paramMap)
 }
 
-func configTableOutPut(outputValues [3]string, body string) {
-    columns := make([]util.Column, 1)
-    columns[0] = util.Column{
-        Name:    "NO.",
-        ColPath: "@index",
-        Align:   util.AlignCentre,
-    }
-    rows := outputValues[0]
-    cols := outputValues[1]
-    if strings.EqualFold(outputValues[2], FalseStr) {
-        columns = columns[1:]
-    }
-    format := TableFormat
-    if cols != util.NullString {
-        varStr := strings.Split(cols, util.Comma)
-        for _, v := range varStr {
-            column := util.Column{
-                Name:  v,
-                Align: util.AlignCentre,
-            }
-            columns = append(columns, column)
-        }
+func configTableOutPut(outputValues [3]string, body string, paramMap map[string]string) {
+    if _, ok := paramMap[OutputColsWithCli]; ok {
+        util.ColsParamKey = OutputColsWithCli
     }
 
-    tablePrintInfo := util.TablePrintInfo{
+    if _, ok := paramMap[OutputRowsWithCli]; ok {
+        util.RowParamKey = OutputRowsWithCli
+    }
+
+    cols, rows := GetColAndRowValues(outputValues)
+    output := &util.TablePrintInfo{
         TablePath: rows,
-        Columns:   columns,
+        Fileds:    cols,
     }
-    tablePrintInfo.Columns = columns
-    output := &util.OutputDefinition{
-        PrettyJson:  util.NullString,
-        TableFormat: &tablePrintInfo,
-    }
-
-    util.TableOutput(body, output, format)
+    util.TableOutput(body, output)
 }
 
 // 删除配置项
@@ -1461,4 +1441,23 @@ func logShowHelp(write io.Writer) {
     logShowTip := util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)
     logShowCommand := "hcloud log show"
     fmt.Fprint(write, formatPrintWithOutParam(logShowTip, logShowCommand))
+}
+
+// 从入参中获取表格打印的字段和层级数据
+func GetColAndRowValues(tableParam [3]string) ([]string, string) {
+    var cols []string
+    if !strings.EqualFold(tableParam[2], FalseStr) {
+        cols = append(cols, util.TableNum)
+    }
+    if len(tableParam[1]) > 0 {
+        colParamSlice := strings.Split(tableParam[1], util.Comma)
+        for _, v := range colParamSlice {
+            cols = append(cols, v)
+        }
+    }
+    var rows string
+    if len(tableParam[0]) > 0 {
+        rows = strings.ReplaceAll(tableParam[0], util.OneSpaceStr, util.NullString)
+    }
+    return cols, rows
 }
