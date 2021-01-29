@@ -30,7 +30,7 @@ type completionInstaller interface {
 }
 
 // 进行命令自动补全
-func AutoCompletion(complete *Complete) {
+func (complete *Complete) AutoCompletion() {
     args := complete.Args
     currentArgs := complete.CurrentArgs
     if args == nil {
@@ -40,7 +40,7 @@ func AutoCompletion(complete *Complete) {
     TimeoutMap[config.ReadTimeout] = 500 * time.Millisecond
     TimeoutMap[config.ConnectTimeout] = 200 * time.Millisecond
     if len(args) > 1 {
-        serviceAutoComplete(complete)
+        complete.serviceAutoComplete()
         return
     }
     var services []string
@@ -78,7 +78,7 @@ func AutoCompletion(complete *Complete) {
 }
 
 // 自动补全系统命令或服务接口参数
-func serviceAutoComplete(complete *Complete) {
+func (complete *Complete) serviceAutoComplete() {
     args := complete.Args
     currentArgs := complete.CurrentArgs
     w := os.Stdout
@@ -91,7 +91,7 @@ func serviceAutoComplete(complete *Complete) {
         paramSlice = getSystemParam(args, currentArgs)
     } else {
         // 获取服务及接口参数
-        paramSlice = getServiceParameter(args, currentArgs, complete.Parameter)
+        paramSlice = complete.getServiceParameter(args)
     }
 
     if len(paramSlice) == 0 {
@@ -130,7 +130,7 @@ func getSystemParam(args []string, currentArgs string) []string {
 }
 
 // 获取服务接口或参数
-func getServiceParameter(args []string, currentArgs string, Parameter []string) []string {
+func (complete *Complete) getServiceParameter(args []string) []string {
     var serviceParamSlice []string
     serviceName := strings.ToLower(args[0])
     operation := args[1]
@@ -141,8 +141,9 @@ func getServiceParameter(args []string, currentArgs string, Parameter []string) 
         }
         serviceParamSlice = getParamMessage(operations)
     }
+    currentArgs := complete.CurrentArgs
     if strings.HasPrefix(currentArgs, util.ParamOnePrefix) || (len(args) == 3 && currentArgs == util.NullString) {
-        serviceParam, err := getServiceParam(serviceName, operation, Parameter)
+        serviceParam, err := complete.getServiceParam(serviceName, operation)
         if err != nil {
             return nil
         }
@@ -155,7 +156,7 @@ func getServiceParameter(args []string, currentArgs string, Parameter []string) 
 }
 
 // 拼接api接口名和版本号
-func spliceApiNameAndVersion(apiName string, version string) string {
+func combOpeAndVersion(apiName string, version string) string {
     return apiName + util.RefSeparator + version
 }
 
@@ -184,23 +185,23 @@ func getLogParam(apiName string) []string {
 }
 
 // 获取服务参数列表
-func getServiceParam(serviceName, operation string, parameter []string) ([]string, error) {
-    authCompleteCommand := &Command{service: serviceName, isAutoComplete: true}
+func (complete *Complete) getServiceParam(serviceName, operation string) ([]string, error) {
+    compCommand := &Command{service: serviceName, isAutoComplete: true}
     var paramSlice []string
-    operationList, err := isOperationValid(authCompleteCommand, operation)
+    operationList, err := isOperationValid(compCommand, operation)
     if err != nil {
         return nil, err
     }
-    authCompleteCommand.isMultiple = operationList.IsMultiple
-    region, _ := getRegionForYaml(parameter, authCompleteCommand.service, authCompleteCommand.operation, true)
+    compCommand.isMultiple = operationList.IsMultiple
+    region, _ := getRegionForYaml(complete.Parameter, compCommand.service, compCommand.operation, true)
     // 根据region信息添加接口版本信息
-    addApiVersionInfo(authCompleteCommand, region)
-    authCompleteCommand.definition, err = getProductTemplate(authCompleteCommand, region)
+    addApiVersionInfo(compCommand, region)
+    compCommand.definition, err = getProductTemplate(compCommand, region)
     if err != nil {
         return nil, err
     }
     // 处理参数，非必要参数不展示
-    for _, param := range authCompleteCommand.definition.Params {
+    for _, param := range compCommand.definition.Params {
         printHiddenParams := hiddenParams
         if util.IsContainParam(serviceName, denyAkSkService) {
             printHiddenParams = denyAkSkHiddenParams

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package util
 
 import (
@@ -110,6 +110,9 @@ func DeepCopyObjItems(srcObj interface{}) interface{} {
 
 func isEmpty(obj interface{}) bool {
     if objMap, ok := obj.(map[string]interface{}); ok {
+        if len(objMap) == 0 {
+            return true
+        }
         for _, v := range objMap {
             if !isEmpty(v) {
                 return false
@@ -118,6 +121,9 @@ func isEmpty(obj interface{}) bool {
 
         return true
     } else if objSlice, ok := obj.([]interface{}); ok {
+        if len(objSlice) == 0 {
+            return true
+        }
         for _, v := range objSlice {
             if !isEmpty(v) {
                 return false
@@ -133,7 +139,7 @@ func isEmpty(obj interface{}) bool {
 // 拷贝非空值
 func CopyValidObjItem(value interface{}) interface{} {
     if valueMap, ok := value.(map[string]interface{}); ok {
-        newMap := make(map[string]interface{})
+        newMap := make(map[string]interface{}, 0)
         for k, v := range valueMap {
             // 去除key值为空的 value中存在填充的默认值情况
             if k == NullString {
@@ -147,11 +153,11 @@ func CopyValidObjItem(value interface{}) interface{} {
 
         return newMap
     } else if valueSlice, ok := value.([]interface{}); ok {
-        newSlice := make([]interface{}, len(valueSlice))
-        for k, v := range valueSlice {
+        newSlice := make([]interface{}, 0)
+        for _, v := range valueSlice {
             var tmpvar = CopyValidObjItem(v)
             if !isEmpty(tmpvar) {
-                newSlice[k] = tmpvar
+                newSlice = append(newSlice, tmpvar)
             }
         }
 

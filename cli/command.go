@@ -13,16 +13,16 @@ import (
 )
 
 type Command struct {
-    commandType       CmdType             // 命令类型 系统命令 业务命令
-    service           string              // 服务名称
-    serviceCategory   string              // 服务类别
-    isMultiple        bool                // 服务是否是多版本
-    operation         string              // 具体操作
-    hasProjectIdParam bool                // 接口的project_id参数是否位于path位置
-    definition        *meta.ApiDefinition // 命令模板
-    isHelp            bool                // 是否是 帮助命令
-    isAutoComplete    bool                // 是否是 自动补全
-    operationMap      map[string][]string // 目标接口的region和版本信息
+    commandType         CmdType                  // 命令类型 系统命令 业务命令
+    service             string                   // 服务名称
+    serviceCategory     string                   // 服务类别
+    isMultiple          bool                     // 服务是否是多版本
+    operation           string                   // 具体操作
+    hasProjectIdParam   bool                     // 接口的project_id参数是否位于path位置
+    definition          *meta.ApiDefinition      // 命令模板
+    isHelp              bool                     // 是否是 帮助命令
+    isAutoComplete      bool                     // 是否是 自动补全
+    operationDefinition meta.OperationDefinition // 目标接口的region和版本信息
 
     // context解析后接口调用前调用
     HandleBeforeRequest func(*Context, *meta.CLIRequest) error
@@ -44,11 +44,10 @@ func printServiceOperations(service string, write io.Writer) error {
     if err != nil {
         return err
     }
-
-    serviceParamSlice := getParamMessage(operations)
-    err = sliceColumnPrint(serviceParamSlice)
+    operationLists := getParamMessage(operations)
+    err = sliceColumnPrint(operationLists)
     if err != nil {
-        for _, serviceParam := range serviceParamSlice {
+        for _, serviceParam := range operationLists {
             util.NoteWrite(write, util.SpaceStr+serviceParam)
         }
     }
@@ -59,39 +58,25 @@ func printServiceOperations(service string, write io.Writer) error {
 }
 
 func getParamMessage(operations *meta.OperationList) []string {
-    var serviceApiList []string
+    var version string
+    var operationLists []string
     if !operations.IsMultiple {
-        for apiName := range operations.ApiList {
-            serviceApiList = append(serviceApiList, apiName)
+        for _, opeDef := range operations.ApiList {
+            operationLists = append(operationLists, opeDef.Name)
         }
-        sort.Strings(serviceApiList)
-        return serviceApiList
-    }
-    var apiVersionList []string
-    for apiName, versionList := range operations.ApiList {
-        apiVersionList = getApiVersionList(versionList, apiName)
-        if len(apiVersionList) <= 1 {
-            serviceApiList = append(serviceApiList, apiName)
-        } else {
-            serviceApiList = append(serviceApiList, apiVersionList...)
-        }
-    }
-    sort.Strings(serviceApiList)
-    return serviceApiList
-}
-
-// 获取api的所有version信息列表
-func getApiVersionList(apiList map[string][]string, apiName string) []string {
-    var apiVersionLists []string
-    for _, versionList := range apiList {
-        for _, version := range versionList {
-            targetApiNameAndVersion := spliceApiNameAndVersion(apiName, version)
-            if !util.IsElemInSlice(targetApiNameAndVersion, apiVersionLists) {
-                apiVersionLists = append(apiVersionLists, targetApiNameAndVersion)
+    } else {
+        for _, opeDef := range operations.ApiList {
+            if len(opeDef.Versions) <= 1 {
+                operationLists = append(operationLists, opeDef.Name)
+                continue
+            }
+            for _, version = range opeDef.Versions {
+                operationLists = append(operationLists, opeDef.Name+util.RefSeparator+version)
             }
         }
     }
-    return apiVersionLists
+    sort.Strings(operationLists)
+    return operationLists
 }
 
 func printOperationDescription(description string, write io.Writer) {

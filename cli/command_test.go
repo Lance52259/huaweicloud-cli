@@ -7,7 +7,6 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
-    "sort"
     "testing"
 )
 
@@ -120,14 +119,12 @@ func TestPrintServiceOperations(t *testing.T) {
 func TestGetParamMessage(t *testing.T) {
     operationList := &meta.OperationList{
         IsMultiple: true,
+        ApiList:map[string]meta.OperationDefinition{
+            "get":    {Name: "get", Versions: []string{"v1", "v2"}, RegionVersionMap: map[string][]string{"cn-xx-2": {"v1", "v2"}}},
+            "delete": {Name: "delete", Versions: []string{"v2", "v1"}, RegionVersionMap: map[string][]string{"cn-xx-2": {"v2", "v1"}}},
+            "post":   {Name: "post", Versions: []string{"v1"}, RegionVersionMap: map[string][]string{"cn-xx-2": {"v1"}}},
+        },
     }
-
-    apis := map[string]map[string][]string{
-        "get":    {"cn-xx-2": {"v1", "v2"}},
-        "delete": {"cn-xx-2": {"v2", "v1"}},
-        "post":   {"cn-xx-2": {"v1"}},
-    }
-    operationList.ApiList = apis
 
     result := getParamMessage(operationList)
 
@@ -193,12 +190,4 @@ func TestRemoveDuplicateParams(t *testing.T) {
     serviceCmd = append(serviceCmd, "CreateDbUser")
     result = removeDuplicateParams(serviceCmd)
     assert.Equal(t, expected, result)
-}
-
-func TestGetApiVersionList(t *testing.T) {
-    apiList := map[string][]string{"cn-xx-1": {"v1", ""}, "cn-xx-2": {"v2"}}
-    apiVersionList := getApiVersionList(apiList, "testApi")
-    sort.Strings(apiVersionList)
-    assert.Equal(t, 3, len(apiVersionList))
-    assert.Equal(t, "testApi/", apiVersionList[0])
 }

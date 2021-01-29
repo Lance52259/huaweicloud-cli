@@ -264,6 +264,7 @@ var (
         maxFileNum:      util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP,
         retentionPeriod: util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP,
     }
+
     configureParamsLen = map[string]int{
         AccessKey:     20,
         SecretKey:     40,

@@ -38,13 +38,13 @@ func TestAutoCompletion(t *testing.T) {
     meta.SetDefaultPath()
     SetCliLogger()
     complete := ParseCompletion("hcloud --help ", "14")
-    AutoCompletion(complete)
+    complete.AutoCompletion()
     complete = ParseCompletion("hcloud -- ", "10")
-    AutoCompletion(complete)
+    complete.AutoCompletion()
     complete = ParseCompletion("hcloud --help css ShowPolicy ", "29")
-    AutoCompletion(complete)
+    complete.AutoCompletion()
     complete = ParseCompletion("hcloud HWCloudCliTest Add ", "26")
-    AutoCompletion(complete)
+    complete.AutoCompletion()
     assert.True(t, true)
 }
 
@@ -129,7 +129,8 @@ func TestGetServiceParam(t *testing.T) {
     param := []string{
         "--region=br-iaas-odin1",
     }
-    _, err := getServiceParam("HWCloudCliTest", "AddResource", param)
+    complete := &Complete{Parameter: param}
+    _, err := complete.getServiceParam("HWCloudCliTest", "AddResource")
     assert.Nil(t, err)
 }
 
@@ -352,9 +353,9 @@ func TestCopyFile(t *testing.T) {
 
 }
 
-func TestSpliceApiNameAndVersion(t *testing.T) {
-    version := spliceApiNameAndVersion("aa", "bb")
+func TestCombOpeAndVersion(t *testing.T) {
+    version := combOpeAndVersion("aa", "bb")
     assert.Equal(t, "aa/bb", version)
-    version = spliceApiNameAndVersion("aa", util.NullString)
+    version = combOpeAndVersion("aa", util.NullString)
     assert.Equal(t, "aa/", version)
 }

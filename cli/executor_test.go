@@ -462,22 +462,22 @@ func TestIsServiceValid(t *testing.T) {
     meta.SetDefaultPath()
     standardService, category, result := isServiceValid("hwcloudclitest")
     assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Equal(t, "Test", category)
+    assert.Equal(t, "测试", category)
     assert.Nil(t, result)
 
     standardService, category, result = isServiceValid("HWCloUDCliTest")
     assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Equal(t, "Test", category)
+    assert.Equal(t, "测试", category)
     assert.Nil(t, result)
 
     standardService, category, result = isServiceValid("hwCloudCliTest")
     assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Equal(t, "Test", category)
+    assert.Equal(t, "测试", category)
     assert.Nil(t, result)
 
     standardService, category, result = isServiceValid("HWCloudCliTest")
     assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Equal(t, "Test", category)
+    assert.Equal(t, "测试", category)
     assert.Nil(t, result)
 
     standardService, category, result = isServiceValid("test")
@@ -663,15 +663,17 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
         api = operation
         break
     }
-    standApi, versionMap := apiContainParamIgnoreCase(api, operations)
-    assert.Equal(t, api, standApi)
-    assert.NotNil(t, versionMap)
-    versionList, ok := versionMap["br-iaas-odin1"]
+    standApi, definition := apiContainParamIgnoreCase(api, operations)
+    assert.Equal(t, api, strings.ToLower(standApi))
+    assert.NotNil(t, definition)
+    assert.NotNil(t, definition.RegionVersionMap)
+    versionList, ok := definition.RegionVersionMap["br-iaas-odin1"]
     assert.True(t, ok)
     api += util.RefSeparator + versionList[len(versionList)-1]
-    standApi, versionMap = apiContainParamIgnoreCase(api, operations)
-    assert.Equal(t, api, standApi)
-    assert.NotNil(t, versionMap)
+    standApi, definition = apiContainParamIgnoreCase(api, operations)
+    assert.Equal(t, api, strings.ToLower(standApi))
+    assert.NotNil(t, definition)
+    assert.NotNil(t, definition.RegionVersionMap)
 }
 
 func TestGetFileDirAndName(t *testing.T) {
@@ -823,17 +825,21 @@ func TestCheckLogSetParam(t *testing.T) {
 
 func TestAddApiVersionInfo(t *testing.T) {
     command := &Command{
-        service:      "HWCloudCliTest",
-        operation:    "apiTest",
-        operationMap: map[string][]string{"cn-xx-2": {"v0", "v1"}},
-        isMultiple:   false,
+        service:   "HWCloudCliTest",
+        operation: "apiTest",
+        operationDefinition: meta.OperationDefinition{
+            Name: "apiTest",
+            Versions:         []string{"v1", "v0"},
+            RegionVersionMap: map[string][]string{"cn-xx-2": {"v1", "v0"}},
+        },
+        isMultiple: false,
     }
     addApiVersionInfo(command, "cn-xx-2")
     assert.Equal(t, "apiTest/v1", command.operation)
     command.operation = "apiTest"
     addApiVersionInfo(command, "")
     assert.Equal(t, "apiTest/v1", command.operation)
-    command.operationMap = map[string][]string{"cn-xx-2": {""}}
+    command.operationDefinition.RegionVersionMap = map[string][]string{"cn-xx-2": {""}}
     command.operation = "apiTest"
     addApiVersionInfo(command, "cn-xx-2")
     assert.Equal(t, "apiTest/", command.operation)

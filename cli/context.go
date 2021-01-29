@@ -630,7 +630,7 @@ func getLangFormHeaderLang() string {
 }
 
 // 获取接口region列表
-func GetApiRegionList(service string, split []string, isMultiple bool) (*meta.ApiRegionList, bool, error) {
+func GetApiRegionList(service string, split []string) (*meta.ApiRegionList, bool, error) {
     isLocalCache := false
     suffix := getTemplateNamePrefix(meta.RegionListFile, split)
     fileName := filepath.Join(meta.GetServicePath(service), meta.RegionListDir, suffix+meta.JsonSuffix)
@@ -643,7 +643,7 @@ func GetApiRegionList(service string, split []string, isMultiple bool) (*meta.Ap
         }
     }
 
-    remoteRegionList, err := getApiRegionListFromRemote(service, config.RegionListUrl, split, isMultiple)
+    remoteRegionList, err := getApiRegionListFromRemote(service, config.RegionListUrl, split)
     if err == nil {
         regionListPath := meta.GetServicePath(service) + meta.RegionListDir
         if err = util.MakeDirIfNotExist(regionListPath); err == nil {

@@ -144,13 +144,35 @@ func TestAssociationService(t *testing.T) {
     InnerRequestFlag = true
     meta.SetDefaultPath()
     write.Reset()
-    operationList := &meta.OperationList{ApiList: map[string]map[string][]string{"AddCorpPattern": {"cn-xx-2": {"v1"}}, "AddFacesByBase64": {"cn-xx-2": {"v2"}}}, IsMultiple: true}
+    operationList := &meta.OperationList{
+        ApiList: map[string]meta.OperationDefinition{
+            "addcorppattern": {
+                Name:             "AddCorpPattern",
+                Versions:         []string{"v1"},
+                RegionVersionMap: map[string][]string{"cn-xx-2": {"v1"}},
+            },
+            "addfacesbybase64": {
+                Name:             "AddFacesByBase64",
+                Versions:         []string{"v2"},
+                RegionVersionMap: map[string][]string{"cn-xx-2": {"v2"}},
+            },
+        },
+        IsMultiple: true,
+    }
+
     AssociationService(write, operationList, "HWCloudCliTest", "Add")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "AddCorpPattern")
         assert.Contains(t, write.String(), "AddFacesByBase64")
     }
-    operationList = &meta.OperationList{ApiList: map[string]map[string][]string{"ShowKeystoneMetadataFile": {"cn-xx-2": {"v1", "v2"}}}, IsMultiple: true}
+    operationList.ApiList = map[string]meta.OperationDefinition{
+        "showkeystonemetadatafile": {
+            Name:             "ShowKeystoneMetadataFile",
+            Versions:         []string{"v2", "v1"},
+            RegionVersionMap: map[string][]string{"cn-xx-2": {"v1", "v2"}},
+        },
+    }
+    operationList.IsMultiple = true
     AssociationService(write, operationList, "HWCloudCliTest", "ShowKeystone")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v1")
@@ -230,7 +252,7 @@ func TestGetProductTemplate(t *testing.T) {
     meta.SetDefaultPath()
     operations, _, err := getServiceOperations("HWCloudCliTest")
     assert.Nil(t, err)
-    regionList, _, err := GetApiRegionList("HWCloudCliTest", []string{"CreateDCSInstance", "v1"}, operations.IsMultiple)
+    regionList, _, err := GetApiRegionList("HWCloudCliTest", []string{"CreateDCSInstance", "v1"})
     assert.Nil(t, err)
     region := regionList.RegionList[0]
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: operations.IsMultiple}
@@ -243,7 +265,7 @@ func TestGetApiRegionListFromRemote(t *testing.T) {
     InnerRequestFlag = true
     requestUrl := "https://self.wlcb1api.inhuawei.com/APIExplorerServer/v4/regions"
     operation := []string{"ApiexplorerAuthFalse", "v1"}
-    regionList, err := getApiRegionListFromRemote("HWCloudCliTest", requestUrl, operation, true)
+    regionList, err := getApiRegionListFromRemote("HWCloudCliTest", requestUrl, operation)
     assert.Nil(t, err)
     assert.Contains(t, regionList.RegionList, "br-iaas-odin1")
 }

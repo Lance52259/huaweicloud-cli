@@ -578,7 +578,7 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
 }
 
 func TestParseOperations(t *testing.T) {
-    operationList := &meta.OperationList{ApiList: make(map[string]map[string][]string, 0)}
+    operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition, 0)}
     InnerRequestFlag = true
     meta.SetDefaultPath()
     url := config.ApiListUrl + "?productshort=" + getServiceName("HWCloudCliTest") + "&is_cli_used=true&offset=0&limit=100"
@@ -593,7 +593,7 @@ func TestParseOperations(t *testing.T) {
 }
 
 func TestParseApiArr(t *testing.T) {
-    operationList := &meta.OperationList{ApiList: make(map[string]map[string][]string, 0)}
+    operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition, 0)}
     InnerRequestFlag = true
     meta.SetDefaultPath()
     services, _, err := getAllService()
@@ -620,14 +620,21 @@ func TestParseApiArr(t *testing.T) {
 }
 
 func TestAddApiVersion(t *testing.T) {
-    operationList := &meta.OperationList{ApiList: map[string]map[string][]string{"testApi": {"cn-xx-2": make([]string, 0)}}}
-    versionList := operationList.ApiList["testApi"]["cn-xx-2"]
+    operationList := &meta.OperationList{
+        ApiList: map[string]meta.OperationDefinition{
+            "testapi": {
+                Name:             "testApi",
+                RegionVersionMap: map[string][]string{"cn-xx-2": make([]string, 0)},
+            },
+        },
+    }
+    versionList := operationList.ApiList["testapi"].RegionVersionMap["cn-xx-2"]
     versionList = addApiVersion(versionList, "v1")
     assert.Equal(t, 1, len(versionList))
     assert.Equal(t, "v1", versionList[0])
     versionList = addApiVersion(versionList, "v1")
     versionList = addApiVersion(versionList, "v2")
-    assert.Equal(t, "v2", versionList[1])
+    assert.Equal(t, "v2", versionList[0])
     assert.Equal(t, 2, len(versionList))
 
 }
@@ -893,4 +900,21 @@ func TestSetOtherParamInBody(t *testing.T) {
     assert.Nil(t, err)
     assert.True(t, len(value.(map[string]interface{})) == 4)
     assert.True(t, len(outParamArr) == 7)
+}
+
+func TestCompOperationDefinition(t *testing.T) {
+    opeDef := &meta.OperationDefinition{
+        Name: "Test", Versions: []string{"v1"},
+        Suggests:         map[string]string{"v1": "v1-version"},
+        RegionVersionMap: map[string][]string{"cn-xx-1": {"v1"}},
+    }
+    compOperationDefinition(opeDef, "cn-xx-2", "v2", "v2-version")
+    assert.Equal(t, 2, len(opeDef.Versions))
+    assert.Equal(t, "v2", opeDef.Versions[0])
+    assert.Equal(t, "v2-version", opeDef.Suggests["v2"])
+    assert.Equal(t, "v2", opeDef.RegionVersionMap["cn-xx-2"][0])
+    compOperationDefinition(opeDef, "cn-xx-2", "v3", "v3-version")
+    assert.Equal(t, "v3", opeDef.Versions[0])
+    assert.Equal(t, "v3-version", opeDef.Suggests["v3"])
+    assert.Equal(t, "v3", opeDef.RegionVersionMap["cn-xx-2"][0])
 }

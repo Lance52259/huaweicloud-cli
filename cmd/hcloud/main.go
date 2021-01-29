@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package main
 
 import (
@@ -41,7 +41,7 @@ func main() {
     // 进行命令自动补全
     complete := cli.ParseAutoCompletionForBash()
     if complete != nil {
-        cli.AutoCompletion(complete)
+        complete.AutoCompletion()
         return
     }
 

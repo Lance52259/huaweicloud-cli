@@ -22,33 +22,30 @@ import (
 )
 
 // 判断传入的api名称是否存在，存在时返回标准api名称(包含版本信息） 否则返回空字符串
-func apiContainParamIgnoreCase(key string, operations *meta.OperationList) (string, map[string][]string) {
+func apiContainParamIgnoreCase(key string, operations *meta.OperationList) (string, meta.OperationDefinition) {
+    var opeDef meta.OperationDefinition
     if operations == nil || len(operations.ApiList) == 0 {
-        return util.NullString, nil
+        return util.NullString, opeDef
     }
     split := strings.Split(key, util.RefSeparator)
     if len(split) == 0 || len(split) > 2 {
-        return util.NullString, nil
+        return util.NullString, opeDef
     }
-    for apiName, apiVersions := range operations.ApiList {
-        if !strings.EqualFold(apiName, split[0]) {
-            continue
-        }
-        if len(split) == 1 {
-            // 输入服务名：服务名匹配，返回"服务名"
-            return apiName, apiVersions
-        }
-        // 输入服务名+版本号：服务名&版本号匹配，返回"服务名/最新版本号"
-        for _, versions := range apiVersions {
-            for _, version := range versions {
-                if strings.EqualFold(version, split[1]) {
-                    return spliceApiNameAndVersion(apiName, version), apiVersions
-                }
-            }
-        }
-        break
+    var ok bool
+    opeDef, ok = operations.ApiList[strings.ToLower(split[0])]
+    if !ok {
+        return util.NullString, opeDef
     }
-    return util.NullString, nil
+    if len(split) == 1 {
+        return opeDef.Name, opeDef
+    }
+    // 输入服务名+版本号：服务名&版本号匹配，返回"服务名/最新版本号"
+    for _, version := range opeDef.Versions {
+        if strings.EqualFold(version, split[1]) {
+            return combOpeAndVersion(opeDef.Name, version), opeDef
+        }
+    }
+    return util.NullString, opeDef
 }
 
 func isServiceValid(service string) (string, string, error) {
@@ -100,10 +97,10 @@ func isOperationValid(command *Command, operation string) (*meta.OperationList, 
         return nil, err
     }
 
-    standardOperation, operationMap := apiContainParamIgnoreCase(operation, operations)
+    standardOperation, opeDef := apiContainParamIgnoreCase(operation, operations)
     if standardOperation != util.NullString {
         command.operation = standardOperation
-        command.operationMap = operationMap
+        command.operationDefinition = opeDef
         return operations, nil
     }
 
@@ -128,10 +125,10 @@ func isOperationValid(command *Command, operation string) (*meta.OperationList, 
         newCache.Write()
     }
 
-    standardOperation, operationMap = apiContainParamIgnoreCase(operation, operations)
+    standardOperation, opeDef = apiContainParamIgnoreCase(operation, operations)
     if standardOperation != util.NullString {
         command.operation = standardOperation
-        command.operationMap = operationMap
+        command.operationDefinition = opeDef
         return operations, nil
     }
     return remoteOperations, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
@@ -318,7 +315,7 @@ func checkRegion(command *Command, region string, regionIndex int) error {
     }
 
     operationSplit := strings.Split(command.operation, util.RefSeparator)
-    regionList, isLocal, err := GetApiRegionList(command.service, operationSplit, command.isMultiple)
+    regionList, isLocal, err := GetApiRegionList(command.service, operationSplit)
     if err != nil {
         util.CliLogError(err)
         return err
@@ -330,7 +327,7 @@ func checkRegion(command *Command, region string, regionIndex int) error {
     if !isLocal {
         return getRegionErrorMessage(regionList.RegionList, region, regionIndex)
     }
-    remoteRegionList, err := getApiRegionListFromRemote(command.service, config.RegionListUrl, operationSplit, command.isMultiple)
+    remoteRegionList, err := getApiRegionListFromRemote(command.service, config.RegionListUrl, operationSplit)
     if err != nil {
         util.CliLogError(err)
         return err
@@ -352,30 +349,25 @@ func checkRegion(command *Command, region string, regionIndex int) error {
 // 根据用户输入的接口名和region，拼接接口的版本信息
 func addApiVersionInfo(command *Command, region string) {
     split := strings.Split(command.operation, util.RefSeparator)
-    if len(split) != 1 || command.operationMap == nil {
+    if len(split) != 1 || command.operationDefinition.Versions == nil || command.operationDefinition.RegionVersionMap == nil {
         return
     }
     var targetVersion string
     if region == util.NullString {
-        for _, apiVersions := range command.operationMap {
-            if len(apiVersions) == 0 {
-                continue
-            }
-            targetVersion = apiVersions[len(apiVersions)-1]
-            if !command.isAutoComplete && command.isMultiple {
-                util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, split[0], targetVersion, split[0]))
-            }
-            // 用户未传入region时，拼接该接口的版本map中第一个region下的最新版本号
-            command.operation += util.RefSeparator + targetVersion
-            return
+        targetVersion = command.operationDefinition.Versions[0]
+        if !command.isAutoComplete && command.isMultiple {
+            util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, split[0], targetVersion, split[0]))
         }
+        // 用户未传入region时，拼接该接口的Versions中第一个一个版本号，即最新的版本号
+        command.operation += util.RefSeparator + targetVersion
+        return
     } else {
-        if apiVersions, ok := command.operationMap[region]; ok && len(apiVersions) > 0 {
-            targetVersion = apiVersions[len(apiVersions)-1]
-            if !command.isAutoComplete && command.isMultiple && len(apiVersions) > 1 {
+        if regions, ok := command.operationDefinition.RegionVersionMap[region]; ok && len(regions) > 0 {
+            targetVersion = regions[0]
+            if !command.isAutoComplete && command.isMultiple && len(regions) > 1 {
                 util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, split[0], targetVersion, split[0]))
             }
-            // 用户未传入版本号时，拼接其最后一个版本号，即最新的版本号
+            // 用户未传入版本号时，拼接其第一个版本号，即最新的版本号
             command.operation += util.RefSeparator + targetVersion
         }
     }
