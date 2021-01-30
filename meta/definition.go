@@ -46,13 +46,13 @@ type InnerParam struct {
 }
 
 type ApiDefinition struct {
-    Params      []InnerParam           `yaml:"params"`
-    Description string                 `yaml:"description"`
-    Request     CLIRequest             `yaml:"request"`
-    Wait        *WaitDefinition        `yaml:"wait"`
-    Output      *util.TablePrintInfo   `yaml:"output"`
-    GroupId     string                 `yaml:"groupId"`
-    UpdateTime  int64                  `yaml:"updateTime"`
+    Params      []InnerParam         `yaml:"params"`
+    Description string               `yaml:"description"`
+    Request     CLIRequest           `yaml:"request"`
+    Wait        *WaitDefinition      `yaml:"wait"`
+    Output      *util.TablePrintInfo `yaml:"output"`
+    GroupId     string               `yaml:"groupId"`
+    UpdateTime  int64                `yaml:"updateTime"`
 }
 
 type ServiceDefinition struct {
@@ -69,10 +69,16 @@ type ServiceList struct {
 }
 
 type OperationList struct {
-    Description string                         `json:"description"`
-    UpdateTime  int64                          `json:"updateTime"`
-    IsMultiple  bool                           `json:"isMultiple"`
-    ApiList     map[string]map[string][]string `json:"apiList,omitempty"`
+    UpdateTime int64                          `json:"updateTime"`
+    IsMultiple bool                           `json:"isMultiple"`
+    ApiList    map[string]OperationDefinition `json:"apiList,omitempty"`
+}
+
+type OperationDefinition struct {
+    Name             string
+    Versions         []string
+    Suggests         map[string]string
+    RegionVersionMap map[string][]string
 }
 
 type ApiRegionList struct {

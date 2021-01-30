@@ -8,6 +8,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "net/http"
+    "strings"
     "testing"
 )
 
@@ -142,7 +143,12 @@ func TestGetApiRegionList(t *testing.T) {
     meta.SetDefaultPath()
     operations, _, err := getServiceOperations("HWCloudCliTest")
     assert.Nil(t, err)
-    contain, _, err := GetApiRegionList("HWCloudCliTest", []string{"ImportApiIntoApiGroup", "v1"}, operations.IsMultiple)
+    standardOperation, _ := apiContainParamIgnoreCase("ImportApiIntoApiGroup/v1", operations)
+    assert.True(t, standardOperation != util.NullString)
+    if standardOperation == util.NullString {
+        return
+    }
+    contain, _, err := GetApiRegionList("HWCloudCliTest", strings.Split(standardOperation, util.RefSeparator))
     assert.Nil(t, err)
     assert.NotNil(t, contain)
 }

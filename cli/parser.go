@@ -99,9 +99,11 @@ func parseOperations(response *http.Response, operationList *meta.OperationList)
 }
 
 func parseApiArr(apiArr []interface{}, operationList *meta.OperationList) {
-    var operationMap map[string][]string
-    var regionId string
-    var infoVersion string
+    var opeDef meta.OperationDefinition
+    var opeToLow string
+    var region string
+    var version string
+    var desc string
     var isMulti bool
     for index := 0; index < len(apiArr); index++ {
         // 接口版本切片
@@ -110,26 +112,35 @@ func parseApiArr(apiArr []interface{}, operationList *meta.OperationList) {
             continue
         }
         if operation, ok := apiMap["name"].(string); ok {
-            regionId, ok = apiMap["region_id"].(string)
+            region, ok = apiMap["region_id"].(string)
             if !ok {
                 continue
             }
-            infoVersion, ok = apiMap["info_version"].(string)
+            version, ok = apiMap["info_version"].(string)
             if !ok {
                 continue
+            }
+            desc, ok = apiMap["summary"].(string)
+            if !ok {
+                desc = operation
             }
             isMulti, ok = apiMap["is_multiple_version"].(bool)
             if !ok {
                 continue
             }
-            // 尚无region信息，就赋值空map
-            operationMap, ok = operationList.ApiList[operation]
-            if !ok || operationMap == nil {
-                operationMap = map[string][]string{regionId: make([]string, 0)}
-                operationList.ApiList[operation] = operationMap
+            // 尚无api信息，就构造一个并赋值当前值
+            opeToLow = strings.ToLower(operation)
+            opeDef, ok = operationList.ApiList[opeToLow]
+            if !ok {
+                opeDef.Name = operation
+                opeDef.Versions = []string{version}
+                opeDef.Suggests = map[string]string{version: desc}
+                opeDef.RegionVersionMap = map[string][]string{region: {version}}
+            } else {
+                // 在接口opeDef结构体的ApiRegionMap中添加{region:版本}；ApiVersions中添加接口所有版本；Suggests中添加{版本:描述}
+                compOperationDefinition(&opeDef, region, version, desc)
             }
-            // 在接口该region对应的切片中添加版本信息
-            operationMap[regionId] = addApiVersion(operationMap[regionId], infoVersion)
+            operationList.ApiList[opeToLow] = opeDef
             // "is_multiple_version"的值为true，说明服务为多版本服务
             if !operationList.IsMultiple && isMulti {
                 operationList.IsMultiple = isMulti
@@ -139,18 +150,27 @@ func parseApiArr(apiArr []interface{}, operationList *meta.OperationList) {
     }
 }
 
-// 将接口的版本号信息保存在接口下的切片中
-func addApiVersion(operationVersionList []string, infoVersion string) []string {
-    if len(operationVersionList) == 0 {
-        operationVersionList = append(operationVersionList, infoVersion)
-    } else {
-        if !util.IsElemInSlice(infoVersion, operationVersionList) {
-            operationVersionList = append(operationVersionList, infoVersion)
-            // 按字母顺序保存
-            sort.Strings(operationVersionList)
-        }
+func compOperationDefinition(opeDef *meta.OperationDefinition, region, version, desc string) {
+    opeDef.Versions = addApiVersion(opeDef.Versions, version)
+
+    if _, ok := opeDef.Suggests[version]; !ok {
+        opeDef.Suggests[version] = desc
     }
-    return operationVersionList
+    if versions, ok := opeDef.RegionVersionMap[region]; ok {
+        opeDef.RegionVersionMap[region] = addApiVersion(versions, version)
+    } else {
+        opeDef.RegionVersionMap[region] = []string{version}
+    }
+}
+
+// 将接口的版本号信息保存在接口下的切片中
+func addApiVersion(versionLists []string, version string) []string {
+    if !util.IsElemInSlice(version, versionLists) {
+        versionLists = append(versionLists, version)
+        // 按字母顺序倒序保存
+        sort.Sort(sort.Reverse(sort.StringSlice(versionLists)))
+    }
+    return versionLists
 }
 
 func getServiceName(service string) string {
@@ -251,6 +271,8 @@ func replaceReference(refValue interface{}) {
         for index := 0; index < len(oneOfArr); index++ {
             replaceReference(oneOfArr[index])
         }
+    } else if schemaMap, ok := refValueMap[tagSchema].(map[string]interface{}); ok {
+        replaceReference(schemaMap)
     }
 
 }

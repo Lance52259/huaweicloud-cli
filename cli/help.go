@@ -143,26 +143,25 @@ func isHiddenParam(name string) bool {
 
 // 当operation无效时给出关联性的提示
 func AssociationService(write io.Writer, operations *meta.OperationList, service, input string) {
-    if operations == nil || len(operations.ApiList) == 0 {
+    if operations == nil || operations.ApiList == nil {
         return
     }
     split := strings.Split(input, util.RefSeparator)
-
     var serviceParamSlice []string
-    var apiVersionList []string
-    for apiName, apiVersions := range operations.ApiList {
-        if !strings.Contains(strings.ToLower(apiName), strings.ToLower(split[0])) {
+    for apiName, opeDef := range operations.ApiList {
+        if !strings.Contains(apiName, strings.ToLower(split[0])) {
             continue
         }
         if !operations.IsMultiple {
-            serviceParamSlice = append(serviceParamSlice, apiName)
+            serviceParamSlice = append(serviceParamSlice, opeDef.Name)
             continue
         }
-        apiVersionList = getApiVersionList(apiVersions, apiName)
-        if len(apiVersionList) <= 1 {
-            serviceParamSlice = append(serviceParamSlice, apiName)
+        if len(opeDef.Versions) <= 1 {
+            serviceParamSlice = append(serviceParamSlice, opeDef.Name)
         } else {
-            serviceParamSlice = append(serviceParamSlice, apiVersionList...)
+            for _, version := range opeDef.Versions {
+                serviceParamSlice = append(serviceParamSlice, combApiAndVersion(opeDef.Name, version))
+            }
         }
     }
     if len(serviceParamSlice) > 0 {
@@ -471,7 +470,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
     // one page 100 api info, one request one page
-    operationList = &meta.OperationList{ApiList: make(map[string]map[string][]string)}
+    operationList = &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition, 0)}
     for {
         url := fmt.Sprintf("%v?productshort=%v&is_cli_used=true&offset=%v&limit=100", requestUrl, getServiceName(service), offset)
         request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
@@ -505,7 +504,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
     return operationList, nil
 }
 
-func getApiRegionListFromRemote(service, requestUrl string, operation []string, isMultiple bool) (*meta.ApiRegionList, error) {
+func getApiRegionListFromRemote(service, requestUrl string, operation []string) (*meta.ApiRegionList, error) {
     regionListUrl := fmt.Sprintf("%s?product_short=%s&api_name=%s", requestUrl, getServiceName(service), operation[0])
     if len(operation) == 2 {
         regionListUrl += "&info_version=" + operation[1]
@@ -521,7 +520,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
     if err != nil {
         if requestUrl == config.RegionListUrl {
             requestUrl = config.RegionListUrlBackup
-            return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
+            return getApiRegionListFromRemote(service, requestUrl, operation)
         }
         return nil, err
     }
@@ -530,7 +529,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string, 
     if err != nil {
         if requestUrl == config.RegionListUrl {
             requestUrl = config.RegionListUrlBackup
-            return getApiRegionListFromRemote(service, requestUrl, operation, isMultiple)
+            return getApiRegionListFromRemote(service, requestUrl, operation)
         }
         return nil, err
     }

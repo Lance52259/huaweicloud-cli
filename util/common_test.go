@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package util
 
 import (
@@ -70,11 +70,13 @@ var jsonStr = `{
 var jsonEmptyStr = `{
     "Address": {
         "City": "New York",
+        "Test": "",
         "Street": "Carlton Rd"
     },
     "Citizenship": [
         "China",
         "USA",
+        "",
         "Canada"
     ],
     "Name": "Barron Trump",
@@ -83,6 +85,10 @@ var jsonEmptyStr = `{
         {
             "first": "Melania",
             "last": "Trump"
+        },
+        {
+            "first": "",
+            "last": ""
         },
         {
             "Fist": "Donald",
