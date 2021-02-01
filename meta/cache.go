@@ -98,6 +98,14 @@ func (operationList *OperationList) GetBytes() ([]byte, error) {
 // 将byte数组解析成OperationList类型
 func (operationList *OperationList) Parse(dataByte []byte) (updateTime int64, err error) {
     if err = json.Unmarshal(dataByte, operationList); err == nil {
+        if len(operationList.ApiList) == 0 {
+            return updateTime, fmt.Errorf("ApiList in cache metadata is empty.")
+        }
+        for _, v := range operationList.ApiList {
+            if v.Name == util.NullString || v.RegionVersionMap == nil {
+                return updateTime, fmt.Errorf("API cache metadata format error.")
+            }
+        }
         updateTime = operationList.UpdateTime
     }
     return updateTime, err
