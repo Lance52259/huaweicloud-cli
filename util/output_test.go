@@ -81,6 +81,7 @@ func TestGetColWides(t *testing.T) {
         "lineLen":      38,
     }
     resultMap := getColWides(wideMap, 120)
+    delete(wideMap, "lineLen")
     assert.Equal(t, wideMap, resultMap)
 
     wideMap = map[string]int{
@@ -90,7 +91,7 @@ func TestGetColWides(t *testing.T) {
         "lineLen":      253,
     }
     resultMap = getColWides(wideMap, 120)
-    assert.Equal(t, 102, resultMap["CreationDate"])
+    assert.Equal(t, 103, resultMap["CreationDate"])
 }
 
 func TestSubstrByByte(t *testing.T) {
@@ -161,11 +162,15 @@ func TestGetSpecifiedValue(t *testing.T) {
     var param = map[string]interface{}{
         "vpcs": val,
     }
-    assert.Nil(t, getSpecifiedValue("vpcs[0,2]", param, "output-rows"))
-    assert.Nil(t, getSpecifiedValue("vpcs[12]", param, "output-rows"))
-    assert.Nil(t, getSpecifiedValue("vpcs[1.2]", param, "output-rows"))
-    assert.Nil(t, getSpecifiedValue("vpcC[1]", param, "output-rows"))
-    result := getSpecifiedValue("vpcs[0:2]", param, "output-rows")
+    result, err := getSpecifiedValue("vpcs[0,2]", param, "output-rows")
+    assert.Equal(t, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, "output-rows")), err)
+    result, err = getSpecifiedValue("vpcs[12]", param, "output-rows")
+    assert.NotNil(t, err)
+    result, err = getSpecifiedValue("vpcs[1.2]", param, "output-rows")
+    assert.NotNil(t, err)
+    result, err = getSpecifiedValue("vpcC[1]", param, "output-rows")
+    assert.Equal(t, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "vpcC")), err)
+    result, err = getSpecifiedValue("vpcs[0:2]", param, "output-rows")
     assert.Equal(t, val[:2], result)
 }
 
