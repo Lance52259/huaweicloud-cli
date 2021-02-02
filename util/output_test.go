@@ -9,7 +9,7 @@ import (
     "testing"
 )
 
-var(
+var (
     paramMap1 = map[string]interface{}{
         "enterprise_project_id": "0",
         "id":                    "572f8f24-b416-4e75-9664-b6d992ca2907",
@@ -169,7 +169,7 @@ func TestGetSpecifiedValue(t *testing.T) {
     result, err = getSpecifiedValue("vpcs[1.2]", param, "output-rows")
     assert.NotNil(t, err)
     result, err = getSpecifiedValue("vpcC[1]", param, "output-rows")
-    assert.Equal(t, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "vpcC")), err)
+    assert.Equal(t, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "vpcC"), err.Error())
     result, err = getSpecifiedValue("vpcs[0:2]", param, "output-rows")
     assert.Equal(t, val[:2], result)
 }

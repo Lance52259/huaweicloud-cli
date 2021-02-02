@@ -150,17 +150,11 @@ func compatibleInput(outputDef *TablePrintInfo, value interface{}) interface{} {
 func getMapKind(outputDef *TablePrintInfo, specifiedValue interface{}, terminalWide int) {
     CLIDebug("Start printing map data.")
     // 校验cols中字段
-    if val, ok := specifiedValue.(map[string]interface{}); ok {
-        for _, v := range outputDef.Fileds {
-            if v == TableNum {
-                continue
-            }
-            if _, ok := val[v]; !ok {
-                UseError.Errorln(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, ColsParamKey, v))
-                return
-            }
-        }
+    if err := checkCols(specifiedValue, outputDef); err != nil {
+        UseError.Errorln(err)
+        return
     }
+
     lineCols := list.New()
     // 组装表头信息
     if err := tableHeaderAssembl(lineCols, outputDef.Fileds, terminalWide, ColsParamKey); err != nil {
@@ -213,16 +207,9 @@ func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
     } else {
         // 校验cols中字段
         value := specifiedValue.([]interface{})[0]
-        if valMap, ok := value.(map[string]interface{}); ok {
-            for _, v := range outputDef.Fileds {
-                if v == TableNum {
-                    continue
-                }
-                if _, ok := valMap[v]; !ok {
-                    UseError.Errorln(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, ColsParamKey, v))
-                    return
-                }
-            }
+        if err := checkCols(value, outputDef); err != nil {
+            UseError.Errorln(err)
+            return
         }
     }
     lineCols := list.New()
@@ -264,6 +251,20 @@ func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
         lineValues.PushBack(rowValue)
     }
     doPrintStandardTable(lineCols, lineValues)
+}
+
+func checkCols(value interface{}, outputDef *TablePrintInfo) error {
+    if valMap, ok := value.(map[string]interface{}); ok {
+        for _, v := range outputDef.Fileds {
+            if v == TableNum {
+                continue
+            }
+            if _, ok := valMap[v]; !ok {
+                return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, ColsParamKey, v))
+            }
+        }
+    }
+    return nil
 }
 
 // 打印普通类型数据
@@ -363,11 +364,11 @@ func getSpecifiedValue(tablePath string, value interface{}, paramKey string) (in
         }
         if !strings.Contains(path, "]") && !strings.Contains(path, "[") {
             return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
-        } else {
-            if err := handleIncorrectFiled(path, value, paramKey); err != nil {
-                return nil, err
-            }
         }
+        if err := handleIncorrectFiled(path, value, paramKey); err != nil {
+            return nil, err
+        }
+
     }
     if value == nil {
         return nil, fmt.Errorf(GetMessageWithOneParam(MSG_NOT_ROOT_ELEMENT_ERROR, paramKey))
@@ -524,21 +525,7 @@ func getMaxLength(colParam ColDefinition, colsParamKey string) map[string]int {
             col = col.Next()
             continue
         }
-        length := cur.Width
-        if slice, ok := filedValue.([]interface{}); ok {
-            for _, v := range slice {
-                value := fmt.Sprint(v)
-                if len(value) > length {
-                    length = len(value)
-                }
-            }
-        } else {
-            valstr := fmt.Sprint(filedValue)
-            if len(valstr) > length {
-                length = len(valstr)
-            }
-        }
-        resultMap[cur.Name] = length
+        resultMap[cur.Name] = getCurLen(cur, filedValue)
         lineLen += resultMap[cur.Name]
         col = col.Next()
     }
@@ -546,6 +533,24 @@ func getMaxLength(colParam ColDefinition, colsParamKey string) map[string]int {
         resultMap ["lineLen"] += lineLen
     }
     return resultMap
+}
+
+func getCurLen(cur *Column, filedValue interface{}) int {
+    length := cur.Width
+    if slice, ok := filedValue.([]interface{}); ok {
+        for _, v := range slice {
+            value := fmt.Sprint(v)
+            if len(value) > length {
+                length = len(value)
+            }
+        }
+    } else {
+        valstr := fmt.Sprint(filedValue)
+        if len(valstr) > length {
+            length = len(valstr)
+        }
+    }
+    return length
 }
 
 // 组装表格头部信息
@@ -762,19 +767,7 @@ func substrByByte(str string, wide int) string {
         case tempStrToSub[i] >= 128 && tempStrToSub[i] <= 191:
             offset++
         case tempStrToSub[i] >= 192 && tempStrToSub[i] <= 253:
-            length := 0
-            switch {
-            case tempStrToSub[i]&252 == 252:
-                length = 6
-            case tempStrToSub[i]&248 == 248:
-                length = 5
-            case tempStrToSub[i]&240 == 240:
-                length = 4
-            case tempStrToSub[i]&224 == 224:
-                length = 3
-            default:
-                length = 2
-            }
+            length := getTempLen(tempStrToSub, i)
             if offset+1 == length {
                 return string(tempStrToSub[:i+length])
             }
@@ -782,6 +775,23 @@ func substrByByte(str string, wide int) string {
         }
     }
     return NullString
+}
+
+func getTempLen(tempStrToSub []byte, i int) int {
+    length := 0
+    switch {
+    case tempStrToSub[i]&252 == 252:
+        length = 6
+    case tempStrToSub[i]&248 == 248:
+        length = 5
+    case tempStrToSub[i]&240 == 240:
+        length = 4
+    case tempStrToSub[i]&224 == 224:
+        length = 3
+    default:
+        length = 2
+    }
+    return length
 }
 
 // 按指定宽度切割字符串

@@ -75,7 +75,7 @@ func outPutParamInitCN() {
     dictCN[MSG_OUTPUT_ROWS_BRACKET_ERROR] = "参数%s输入错误,表达式缺少'['或者多出']'"
     dictCN[MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR] = "参数%s输入错误,表达式缺少'['或者']'"
     dictCN[MSG_OLD_INPUT_ROWS_SYNTAX_ERROR] = "参数%s输入错误,表达式包含',.[]'之外的其他字符"
-    dictCN[MSG_ROOT_ELEMENT_EXPLAIN_ERROR] = "只输入output-cols<cli-output-cols>参数时，只能打印根元素"
+    dictCN[MSG_ROOT_ELEMENT_EXPLAIN_ERROR] = "只输入output-cols<cli-output-cols>参数时,只能打印根元素"
 }
 
 func autoCompleteInitCN() {
