@@ -21,7 +21,7 @@ var minColWide = 3
     *  hcloud OBS GetAllMyBucket --region="cn-north-7"  --output-cols="Name,CreationDate,Location"  --output-rows="ListAllMyBucketsResult.Buckets.Bucket"
     *  Example:
    	┌───┬─────────────────────────────────────────────────────────┬────────────────────────┬──────────┐
-   	│NO.│                          Name                           │      CreationDate      │ Location │
+   	│No.│                          Name                           │      CreationDate      │ Location │
    	├───┼─────────────────────────────────────────────────────────┼────────────────────────┼──────────┤
    	│ 1 │                           abt                           │2020-06-03T08:29:03.202Z│cn-north-7│
    	├ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┼─ ─ ─ ─ ─ ┤
@@ -46,7 +46,8 @@ func TableOutput(body string, outputDef *TablePrintInfo) {
             if col == TableNum {
                 continue
             }
-            if colValue := getSpecifiedValue(col, value, ColsParamKey); colValue == nil {
+            if _, err := getSpecifiedValue(col, value, ColsParamKey); err != nil {
+                UseError.Errorln(err)
                 return
             }
         }
@@ -65,7 +66,12 @@ func TableOutput(body string, outputDef *TablePrintInfo) {
         // 兼容旧版本--output-rows="vpcs[2],[5]"格式的输入
         specifiedValue = compatibleInput(outputDef, value)
     } else {
-        specifiedValue = getSpecifiedValue(outputDef.TablePath, value, RowParamKey)
+        var err error
+        specifiedValue, err = getSpecifiedValue(outputDef.TablePath, value, RowParamKey)
+        if err != nil {
+            UseError.Errorln(err)
+            return
+        }
     }
     if specifiedValue == nil {
         return
@@ -77,7 +83,6 @@ func TableOutput(body string, outputDef *TablePrintInfo) {
         CliError.Errorln(err)
         return
     }
-
     colValueKind := reflect.TypeOf(specifiedValue).Kind()
     if operationFunc, ok := getLineColsAndValues[colValueKind]; ok {
         operationFunc(outputDef, specifiedValue, terminalWide)
@@ -112,8 +117,9 @@ func compatibleInput(outputDef *TablePrintInfo, value interface{}) interface{} {
         }
         outputDef.TablePath = outputDef.TablePath[:dots+tempPathBrackets]
     }
-    specifiedValue := getSpecifiedValue(outputDef.TablePath, value, RowParamKey)
-    if specifiedValue == nil {
+    specifiedValue, err := getSpecifiedValue(outputDef.TablePath, value, RowParamKey)
+    if err != nil {
+        UseError.Errorln(err)
         return nil
     }
     if reflect.TypeOf(specifiedValue).Kind() != reflect.Array && reflect.TypeOf(specifiedValue).Kind() != reflect.Slice {
@@ -143,6 +149,12 @@ func compatibleInput(outputDef *TablePrintInfo, value interface{}) interface{} {
 // 打印map类型数据
 func getMapKind(outputDef *TablePrintInfo, specifiedValue interface{}, terminalWide int) {
     CLIDebug("Start printing map data.")
+    // 校验cols中字段
+    if err := checkCols(specifiedValue, outputDef); err != nil {
+        UseError.Errorln(err)
+        return
+    }
+
     lineCols := list.New()
     // 组装表头信息
     if err := tableHeaderAssembl(lineCols, outputDef.Fileds, terminalWide, ColsParamKey); err != nil {
@@ -181,14 +193,25 @@ func getMapKind(outputDef *TablePrintInfo, specifiedValue interface{}, terminalW
 // 打印数组或切片类型的数据
 func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, terminalWide int) {
     CLIDebug("Start printing data of the array or slice type.")
+    count := reflect.ValueOf(specifiedValue).Len()
+    if count <= 0 {
+        UseError.Errorln(GetMessage(MSG_EMPTY_SLICE_ERROR))
+        return
+    }
     // 补全待打印的列
     if len(outputDef.Fileds) == 0 || len(outputDef.Fileds) == 1 && strings.EqualFold(outputDef.Fileds[0], TableNum) {
         if err := completeColumns(outputDef, specifiedValue); err != nil {
-            CliError.Errorln(err)
+            UseError.Errorln(err)
+            return
+        }
+    } else {
+        // 校验cols中字段
+        value := specifiedValue.([]interface{})[0]
+        if err := checkCols(value, outputDef); err != nil {
+            UseError.Errorln(err)
             return
         }
     }
-
     lineCols := list.New()
     // 组装表头信息
     if err := tableHeaderAssembl(lineCols, outputDef.Fileds, terminalWide, ColsParamKey); err != nil {
@@ -196,11 +219,6 @@ func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
         return
     }
     // 获取列宽
-    count := reflect.ValueOf(specifiedValue).Len()
-    if count <= 0 {
-        UseError.Errorln(GetMessage(MSG_EMPTY_SLICE_ERROR))
-        return
-    }
     var values = make(map[string]interface{})
     values[HCloud] = specifiedValue
 
@@ -225,7 +243,7 @@ func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
     }
     for index := 0; index < count; index++ {
         rowParam.value = specifiedValue.([]interface{})[index]
-        rowParam.num = index
+        rowParam.num = index + 1
         rowValue := getColsRowValue(rowParam, ColsParamKey)
         if rowValue == nil {
             return
@@ -233,6 +251,20 @@ func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
         lineValues.PushBack(rowValue)
     }
     doPrintStandardTable(lineCols, lineValues)
+}
+
+func checkCols(value interface{}, outputDef *TablePrintInfo) error {
+    if valMap, ok := value.(map[string]interface{}); ok {
+        for _, v := range outputDef.Fileds {
+            if v == TableNum {
+                continue
+            }
+            if _, ok := valMap[v]; !ok {
+                return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, ColsParamKey, v))
+            }
+        }
+    }
+    return nil
 }
 
 // 打印普通类型数据
@@ -296,28 +328,27 @@ func tableHeaderAssembl(lineCols *list.List, colArray []string, terminalWide int
     return nil
 }
 
-func getSpecifiedValue(tablePath string, value interface{}, paramKey string) interface{} {
+func getSpecifiedValue(tablePath string, value interface{}, paramKey string) (interface{}, error) {
     colValues, err := getPathValue(tablePath, value, paramKey)
     if err != nil {
-        UseError.Errorln(err)
-        return nil
+        return nil, err
     }
     if colValues != nil {
-        return colValues
+        return colValues, nil
     }
     paths := strings.Split(tablePath, Separator)
     if len(paths) == 1 && (strings.Contains(paths[0], "]") || strings.Contains(paths[0], "[")) {
         if err := handleIncorrectFiled(paths[0], value, paramKey); err != nil {
-            UseError.Errorln(err)
-            return nil
+            return nil, err
         }
     }
     for _, path := range paths {
         val, err := jmespath.Search(path, value)
         if err != nil {
-            if !strings.Contains(err.Error(), "tNumber") {
-                UseError.Errorln(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
-                return nil
+            if strings.Contains(path, "]") || strings.Contains(path, "[") {
+                if err := handleIncorrectFiled(path, value, paramKey); err != nil {
+                    return nil, err
+                }
             }
             if valMap, ok := value.(map[string]interface{}); ok {
                 value = valMap[path]
@@ -332,19 +363,17 @@ func getSpecifiedValue(tablePath string, value interface{}, paramKey string) int
             continue
         }
         if !strings.Contains(path, "]") && !strings.Contains(path, "[") {
-            UseError.Errorln(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
-            return nil
-        } else {
-            if err := handleIncorrectFiled(path, value, paramKey); err != nil {
-                UseError.Errorln(err)
-                return nil
-            }
+            return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
         }
+        if err := handleIncorrectFiled(path, value, paramKey); err != nil {
+            return nil, err
+        }
+
     }
     if value == nil {
-        UseError.Errorln(GetMessageWithOneParam(MSG_NOT_ROOT_ELEMENT_ERROR, paramKey))
+        return nil, fmt.Errorf(GetMessageWithOneParam(MSG_NOT_ROOT_ELEMENT_ERROR, paramKey))
     }
-    return value
+    return value, nil
 }
 
 func getPathValue(tablePath string, value interface{}, paramKey string) (interface{}, error) {
@@ -355,6 +384,9 @@ func getPathValue(tablePath string, value interface{}, paramKey string) (interfa
         }
         return colValues, nil
     }
+    if strings.Contains(err.Error(), "tNumber") || strings.Contains(err.Error(), "Expected identifier, lbracket, or lbrace") {
+        return nil, nil
+    }
     if strings.Contains(err.Error(), "Expected tRbracket, received: tComma") {
         return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, paramKey))
     }
@@ -364,14 +396,11 @@ func getPathValue(tablePath string, value interface{}, paramKey string) (interfa
     if strings.Contains(err.Error(), "Unexpected token at the end of the expression: tRbracket") {
         return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_ERROR, paramKey))
     }
-    if strings.Contains(err.Error(), "Unexpected token at the end of the expression: tComma") {
+    if strings.Contains(err.Error(), "Unexpected token at the end of the expression") {
         return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "["))
     }
     if strings.Contains(err.Error(), "Expected tRbracket, received: tEOF") {
         return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "]"))
-    }
-    if strings.Contains(err.Error(), "tNumber") || strings.Contains(err.Error(), "Expected identifier, lbracket, or lbrace") {
-        return nil, nil
     }
     return nil, fmt.Errorf(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, err.Error()))
 }
@@ -448,7 +477,8 @@ func getWides(wideMap, resultMap map[string]int, totalWide int) {
         return
     }
     var lens int
-    avg := (totalWide - lens - len(wideMap) - 1) / len(wideMap)
+    var colCount int
+    avg := (totalWide - len(wideMap) - 1) / len(wideMap)
     flag := true
     for j, k := range wideMap {
         if k <= avg {
@@ -456,6 +486,7 @@ func getWides(wideMap, resultMap map[string]int, totalWide int) {
             lens += k
             delete(wideMap, j)
             flag = false
+            colCount++
         }
     }
     if flag {
@@ -464,7 +495,7 @@ func getWides(wideMap, resultMap map[string]int, totalWide int) {
         }
         return
     }
-    totalWide = totalWide - lens - len(resultMap) - 1
+    totalWide = totalWide - lens - colCount
     getWides(wideMap, resultMap, totalWide)
 }
 
@@ -487,25 +518,14 @@ func getMaxLength(colParam ColDefinition, colsParamKey string) map[string]int {
             col = col.Next()
             continue
         }
-        filedvalue := getSpecifiedValue(colParam.path+cur.Name, colParam.value, colsParamKey)
-        if filedvalue == nil {
-            return nil
+        filedValue, err := getSpecifiedValue(colParam.path+cur.Name, colParam.value, colsParamKey)
+        if err != nil {
+            resultMap[cur.Name] = cur.Width
+            lineLen += resultMap[cur.Name]
+            col = col.Next()
+            continue
         }
-        lang := cur.Width
-        if slice, ok := filedvalue.([]interface{}); ok {
-            for _, v := range slice {
-                value := fmt.Sprint(v)
-                if len(value) > lang {
-                    lang = len(value)
-                }
-            }
-        } else {
-            valstr := fmt.Sprint(filedvalue)
-            if len(valstr) > lang {
-                lang = len(valstr)
-            }
-        }
-        resultMap[cur.Name] = lang
+        resultMap[cur.Name] = getCurLen(cur, filedValue)
         lineLen += resultMap[cur.Name]
         col = col.Next()
     }
@@ -513,6 +533,24 @@ func getMaxLength(colParam ColDefinition, colsParamKey string) map[string]int {
         resultMap ["lineLen"] += lineLen
     }
     return resultMap
+}
+
+func getCurLen(cur *Column, filedValue interface{}) int {
+    length := cur.Width
+    if slice, ok := filedValue.([]interface{}); ok {
+        for _, v := range slice {
+            value := fmt.Sprint(v)
+            if len(value) > length {
+                length = len(value)
+            }
+        }
+    } else {
+        valstr := fmt.Sprint(filedValue)
+        if len(valstr) > length {
+            length = len(valstr)
+        }
+    }
+    return length
 }
 
 // 组装表格头部信息
@@ -640,6 +678,9 @@ func getBasicKindMaxLen(outputDef *TablePrintInfo, specifiedValue interface{}) m
     index := strings.LastIndex(outputDef.TablePath, Separator)
     colsFiled := outputDef.TablePath[index+1:]
     maxLengthMap[colsFiled] = len(fmt.Sprint(specifiedValue))
+    if len(colsFiled) > maxLengthMap[colsFiled] {
+        maxLengthMap[colsFiled] = len(colsFiled)
+    }
     totalLen += len(fmt.Sprint(specifiedValue))
     maxLengthMap ["lineLen"] = totalLen
     return maxLengthMap
@@ -658,9 +699,13 @@ func getColsRowValue(rowParam RowDefinition, colsParamKey string) []string {
         if cur.Name == TableNum {
             fieldValues = strconv.Itoa(rowParam.num)
         } else {
-            fieldValues = getSpecifiedValue(cur.Name, rowParam.value, colsParamKey)
-            if fieldValues == nil {
-                return nil
+            var err error
+            fieldValues, err = getSpecifiedValue(cur.Name, rowParam.value, colsParamKey)
+            if err != nil {
+                row[offset] = NullString
+                col = col.Next()
+                offset++
+                continue
             }
         }
         cur.Width = rowParam.colLen[cur.Name]
@@ -713,39 +758,40 @@ func substr(value string, wide int, str string) (result []byte) {
 }
 
 func substrByByte(str string, wide int) string {
-    temp := str[:wide]
-    if len([]rune(temp)) == len(temp) {
-        return temp
-    }
-    newTempStrToSub := substr(temp, wide, str)
+    tempStrToSub := substr(str[:wide], wide, str)
     offset := 0
-    for i := len(newTempStrToSub) - 1; i >= 0; i-- {
+    for i := len(tempStrToSub) - 1; i >= 0; i-- {
         switch {
-        case newTempStrToSub[i] >= 0 && newTempStrToSub[i] <= 127:
-            return string(newTempStrToSub[:i+1])
-        case newTempStrToSub[i] >= 128 && newTempStrToSub[i] <= 191:
+        case tempStrToSub[i] >= 0 && tempStrToSub[i] <= 127:
+            return string(tempStrToSub[:i+1])
+        case tempStrToSub[i] >= 128 && tempStrToSub[i] <= 191:
             offset++
-        case newTempStrToSub[i] >= 192 && newTempStrToSub[i] <= 253:
-            length := 0
-            switch {
-            case newTempStrToSub[i]&252 == 252:
-                length = 6
-            case newTempStrToSub[i]&248 == 248:
-                length = 5
-            case newTempStrToSub[i]&240 == 240:
-                length = 4
-            case newTempStrToSub[i]&224 == 224:
-                length = 3
-            default:
-                length = 2
-            }
+        case tempStrToSub[i] >= 192 && tempStrToSub[i] <= 253:
+            length := getTempLen(tempStrToSub, i)
             if offset+1 == length {
-                return string(newTempStrToSub[:i+length])
+                return string(tempStrToSub[:i+length])
             }
-            return string(newTempStrToSub[:i])
+            return string(tempStrToSub[:i])
         }
     }
     return NullString
+}
+
+func getTempLen(tempStrToSub []byte, i int) int {
+    length := 0
+    switch {
+    case tempStrToSub[i]&252 == 252:
+        length = 6
+    case tempStrToSub[i]&248 == 248:
+        length = 5
+    case tempStrToSub[i]&240 == 240:
+        length = 4
+    case tempStrToSub[i]&224 == 224:
+        length = 3
+    default:
+        length = 2
+    }
+    return length
 }
 
 // 按指定宽度切割字符串
