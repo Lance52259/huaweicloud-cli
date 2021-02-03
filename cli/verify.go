@@ -190,9 +190,9 @@ func isSpecialCategory(category string) bool {
 }
 
 // 判断当前参数是否是白名单参数
-func isInParamWhitelist(param meta.InnerParam) bool {
+func isInParamWhitelist(param meta.InnerParam, serviceCategory string) bool {
     whiteList := []string{config.XAuthToken, authorization, date, contentTypeKey}
-    if param.ParamName == userProjectId && param.Position == string(path) {
+    if param.ParamName == userProjectId && param.Position == string(path) && !isSpecialCategory(serviceCategory) {
         return true
     }
     return util.IsContainParam(param.ParamName, whiteList) && param.Position == string(header)
@@ -223,7 +223,7 @@ func checkRequiredParam(command *Command, inputParams []string) error {
         isMissRequire = true
         requireParam := requiredParams[ii]
 
-        if isInParamWhitelist(requireParam) {
+        if isInParamWhitelist(requireParam, command.serviceCategory) {
             continue
         }
 

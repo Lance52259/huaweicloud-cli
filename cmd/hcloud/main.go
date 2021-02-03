@@ -41,7 +41,8 @@ func main() {
     // 进行命令自动补全
     complete := cli.ParseAutoCompletionForBash()
     if complete != nil {
-        complete.AutoCompletion()
+        completion := complete.AutoCompletion()
+        cli.PrintAutoComplete(completion, complete.CurrentArgs)
         return
     }
 

@@ -211,35 +211,39 @@ func TestGetRequiredParams(t *testing.T) {
 
 func TestIsInParamWhitelist(t *testing.T) {
     innerParam := meta.InnerParam{ParamName: "x-auth-token", Position: "header"}
-    whitelist := isInParamWhitelist(innerParam)
+    whitelist := isInParamWhitelist(innerParam, "Test")
     assert.True(t, whitelist)
 
     innerParam = meta.InnerParam{ParamName: "authorization", Position: "header"}
-    whitelist = isInParamWhitelist(innerParam)
+    whitelist = isInParamWhitelist(innerParam, "Test")
     assert.True(t, whitelist)
 
     innerParam = meta.InnerParam{ParamName: "date", Position: "header"}
-    whitelist = isInParamWhitelist(innerParam)
+    whitelist = isInParamWhitelist(innerParam, "Test")
     assert.True(t, whitelist)
 
     innerParam = meta.InnerParam{ParamName: "content-type", Position: "header"}
-    whitelist = isInParamWhitelist(innerParam)
+    whitelist = isInParamWhitelist(innerParam, "Test")
     assert.True(t, whitelist)
 
     innerParam = meta.InnerParam{ParamName: "x-auth-token", Position: "path"}
-    whitelist = isInParamWhitelist(innerParam)
+    whitelist = isInParamWhitelist(innerParam, "Test")
     assert.False(t, whitelist)
 
     innerParam = meta.InnerParam{ParamName: "project_id", Position: "path"}
-    whitelist = isInParamWhitelist(innerParam)
+    whitelist = isInParamWhitelist(innerParam, "Test")
     assert.True(t, whitelist)
 
+    innerParam = meta.InnerParam{ParamName: "project_id", Position: "path"}
+    whitelist = isInParamWhitelist(innerParam, "DevCloud")
+    assert.False(t, whitelist)
+
     innerParam = meta.InnerParam{ParamName: "project_id", Position: "header"}
-    whitelist = isInParamWhitelist(innerParam)
+    whitelist = isInParamWhitelist(innerParam, "Test")
     assert.False(t, whitelist)
 
     innerParam = meta.InnerParam{ParamName: "project-id", Position: "path"}
-    whitelist = isInParamWhitelist(innerParam)
+    whitelist = isInParamWhitelist(innerParam, "Test")
     assert.False(t, whitelist)
 }
 
@@ -334,8 +338,8 @@ func TestCheckNotBodyParam(t *testing.T) {
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
         ParamType: "string",
-        MinLength:  3,
-        MaxLength:  8,
+        MinLength: 3,
+        MaxLength: 8,
     }
     err = checkNotBodyParam("12", innerParam)
     assert.NotNil(t, err)

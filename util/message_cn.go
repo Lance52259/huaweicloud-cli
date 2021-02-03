@@ -90,6 +90,7 @@ func autoCompleteInitCN() {
     dictCN[MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS] = "关闭成功!若修改未生效请执行`bash`命令"
     dictCN[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR] = "配置失败!参数自动补全仅支持bash"
     dictCN[MSG_AUTO_COMPLETE_HELP_TIP] = "命令行自动补全开关,包含自动补全的开启和关闭"
+    dictCN[MSG_INTERACTIVE_UNKNOWN_ERROR] = "未知错误"
 }
 
 func updateInitCN() {
@@ -199,6 +200,7 @@ func usageInitCN() {
     dictCN[MSG_PROFILE_USAGE_TIP] = "指定profile"
     dictCN[MSG_MODE_USAGE_TIP] = "指定鉴权模式,AKSK或者token"
     dictCN[MSG_DEBUG_USAGE_TIP] = "开启调试模式,打印调试信息"
+    dictCN[MSG_INTERACTIVE_USAGE_TIP] = "开启交互式模式"
     dictCN[MSG_REGION_USAGE_TIP] = "指定区域"
     dictCN[MSG_PROJECTID_USAGE_TIP] = "指定项目ID"
     dictCN[MSG_JSONINPUT_USAGE_TIP] = "指定JSON文件的方式设置参数"

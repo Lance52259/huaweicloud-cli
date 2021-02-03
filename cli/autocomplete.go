@@ -4,6 +4,7 @@ package cli
 import (
     "bufio"
     "fmt"
+    "github.com/c-bata/go-prompt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -20,8 +21,6 @@ type Complete struct {
     CurrentArgs string
     Args        []string
     Parameter   []string
-    compPoint   int
-    compLine    string
 }
 
 type completionInstaller interface {
@@ -30,129 +29,135 @@ type completionInstaller interface {
 }
 
 // 进行命令自动补全
-func (complete *Complete) AutoCompletion() {
+func (complete *Complete) AutoCompletion() []prompt.Suggest {
     args := complete.Args
     currentArgs := complete.CurrentArgs
-    if args == nil {
-        return
-    }
-    w := os.Stdout
     TimeoutMap[config.ReadTimeout] = 500 * time.Millisecond
     TimeoutMap[config.ConnectTimeout] = 200 * time.Millisecond
     if len(args) > 1 {
-        complete.serviceAutoComplete()
-        return
+        return complete.serviceAutoComplete()
     }
-    var services []string
     if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
         if len(args) == 0 {
             // --help时补全参数
-            services = paramCommand
+            return getPromptSuggest(paramCommand)
         }
-        if len(args) == 1 && strings.EqualFold(args[0], metaOperate) {
+        if strings.EqualFold(args[0], metaOperate) {
             // meta --clear时补全参数
-            services = meta.MetaOption
+            return []prompt.Suggest{{Text: clear, Description: util.GetMessage(util.MSG_META_USAGE_TIP)}}
         }
-    } else {
-        // 获取所有服务
-        serviceDefinitionList, _, err := getAllService()
-        services = systemCommand
-        if err == nil {
-            // 追加系统命令
-            for _, serviceDefinition := range serviceDefinitionList {
-                services = append(services, serviceDefinition.Service.Text)
-            }
+        return nil
+    }
+    // 获取所有服务
+    var resultList []prompt.Suggest
+    if serviceDefinitionList, _, err := getAllService(); err == nil {
+        resultList = removeDupServiceSuggest(serviceDefinitionList)
+    }
+    resultList = append(resultList, systemCommandSuggest...)
+    sortPromptSuggest(resultList)
+    return resultList
+}
+
+func sortPromptSuggest(result []prompt.Suggest) {
+    sort.Slice(result, func(i, j int) bool {
+        return result[i].Text < result[j].Text
+    })
+}
+
+func getPromptSuggest(paramCommand []string) []prompt.Suggest {
+    var suggestList []prompt.Suggest
+    for _, param := range paramCommand {
+        if paramDescription, ok := config.ReservedParamOptions[param[2:]]; ok {
+            suggestList = append(suggestList, prompt.Suggest{Text: param, Description: util.GetMessage(paramDescription)})
         }
     }
+    return suggestList
+}
 
-    sort.Strings(services)
-
+func PrintAutoComplete(services []prompt.Suggest, currentArgs string) {
+    w := os.Stdout
     for _, service := range services {
-        if !strings.HasPrefix(strings.ToLower(service), strings.ToLower(currentArgs)) {
+        if !strings.HasPrefix(strings.ToLower(service.Text), strings.ToLower(currentArgs)) {
             continue
         }
-        if _, err := PrintfWithFormat(w, "%s\n", service); err != nil {
+        if _, err := PrintfWithFormat(w, "%s\n", service.Text); err != nil {
             return
         }
     }
 }
 
 // 自动补全系统命令或服务接口参数
-func (complete *Complete) serviceAutoComplete() {
-    args := complete.Args
-    currentArgs := complete.CurrentArgs
-    w := os.Stdout
-    if len(args) < 2 {
-        return
+func (complete *Complete) serviceAutoComplete() []prompt.Suggest {
+    if len(complete.Args) < 2 {
+        return nil
     }
-    var paramSlice []string
     // 获取系统命令及参数
-    if util.IsElemInSlice(strings.ToLower(args[0]), autoCompleteOperates) {
-        paramSlice = getSystemParam(args, currentArgs)
-    } else {
-        // 获取服务及接口参数
-        paramSlice = complete.getServiceParameter(args)
+    if util.IsElemInSlice(strings.ToLower(complete.Args[0]), systemOperates) {
+        return complete.getSystemParam()
     }
-
-    if len(paramSlice) == 0 {
-        return
-    }
-
-    for _, cmd := range paramSlice {
-        if !strings.HasPrefix(strings.ToLower(cmd), strings.ToLower(currentArgs)) {
-            continue
-        }
-        _, err := PrintfWithFormat(w, "%s\n", cmd)
-        if err != nil {
-            return
-        }
-    }
+    // 获取服务及接口参数
+    return complete.getServiceParameter()
 }
 
 // 获取系统命令或参数
-func getSystemParam(args []string, currentArgs string) []string {
-    var systemParamSlice []string
+func (complete *Complete) getSystemParam() []prompt.Suggest {
+    args := complete.Args
+    currentArgs := complete.CurrentArgs
     serviceName := strings.ToLower(args[0])
+    operationName := strings.ToLower(args[1])
     if len(args) == 2 {
-        if systemOperation, ok := systemOperations[serviceName]; ok {
-            systemParamSlice = systemOperation
+        if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
+            return getConfigureOrLogParam(serviceName, operationName)
         }
-    }
-    if strings.HasPrefix(currentArgs, util.ParamOnePrefix) || (len(args) == 3 && currentArgs == util.NullString) {
-        if serviceName == configureOperate {
-            systemParamSlice = getConfigureParam(args[1])
-        } else if serviceName == logOperate {
-            systemParamSlice = getLogParam(args[1])
+        if systemOperationSuggest, ok := systemOperationSuggests[serviceName]; ok {
+            return systemOperationSuggest
         }
     }
 
-    return systemParamSlice
+    if len(args) == 3 && currentArgs == util.NullString {
+        return getConfigureOrLogParam(serviceName, operationName)
+    }
+    return nil
+}
+
+// 获取configure或log的相关参数
+func getConfigureOrLogParam(serviceName, apiName string) []prompt.Suggest {
+    if serviceName == configureOperate {
+        if confParameter, ok := confParameters[apiName]; ok {
+            return getPromptSuggest(confParameter)
+        }
+    }
+    if serviceName == logOperate {
+        if logParameter, ok := logParameters[apiName]; ok {
+            return getPromptSuggest(logParameter)
+        }
+    }
+    return nil
 }
 
 // 获取服务接口或参数
-func (complete *Complete) getServiceParameter(args []string) []string {
-    var serviceParamSlice []string
-    serviceName := strings.ToLower(args[0])
-    operation := args[1]
-    if len(args) == 2 {
-        operations, _, err := getServiceOperations(serviceName)
-        if err != nil {
-            return nil
-        }
-        serviceParamSlice = getParamMessage(operations)
-    }
-    currentArgs := complete.CurrentArgs
-    if strings.HasPrefix(currentArgs, util.ParamOnePrefix) || (len(args) == 3 && currentArgs == util.NullString) {
-        serviceParam, err := complete.getServiceParam(serviceName, operation)
-        if err != nil {
-            return nil
-        }
+func (complete *Complete) getServiceParameter() []prompt.Suggest {
 
-        // 添加默认参数
-        serviceParam = addDefaultParam(serviceParam)
-        serviceParamSlice = serviceParam
+    serviceName := strings.ToLower(complete.Args[0])
+    currentArgs := complete.CurrentArgs
+    operation := complete.Args[1]
+    if len(complete.Args) == 2 {
+        if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
+            return complete.getServiceParam(serviceName, operation)
+        }
+        operationList, _, err := getServiceOperations(serviceName)
+        if err != nil {
+            return nil
+        }
+        serviceParamSlice := getParamSuggests(operationList)
+        sortPromptSuggest(serviceParamSlice)
+        return serviceParamSlice
     }
-    return serviceParamSlice
+
+    if len(complete.Args) == 3 && currentArgs == util.NullString {
+        return complete.getServiceParam(serviceName, operation)
+    }
+    return nil
 }
 
 // 拼接api接口名和版本号
@@ -160,37 +165,16 @@ func combApiAndVersion(apiName string, version string) string {
     return apiName + util.RefSeparator + version
 }
 
-// 增加默认参数
-func addDefaultParam(s []string) []string {
-    var defaultParam []string
-    // add param region
-    defaultParam = append(defaultParam, paramRegion)
-    return append(s, defaultParam...)
-}
-
-// 获取configure相关参数
-func getConfigureParam(apiName string) []string {
-    if confParameter, ok := confParameters[apiName]; ok {
-        return confParameter
-    }
-    return nil
-}
-
-// 获取log相关参数
-func getLogParam(apiName string) []string {
-    if logParameter, ok := logParameters[apiName]; ok {
-        return logParameter
-    }
-    return nil
-}
-
 // 获取服务参数列表
-func (complete *Complete) getServiceParam(serviceName, operation string) ([]string, error) {
-    compCommand := &Command{service: serviceName, isAutoComplete: true}
-    var paramSlice []string
+func (complete *Complete) getServiceParam(serviceName, operation string) []prompt.Suggest {
+    standardService, category, err := isServiceValid(serviceName)
+    if err != nil {
+        return nil
+    }
+    compCommand := &Command{service: standardService, serviceCategory: category, isAutoComplete: true}
     operationList, err := isOperationValid(compCommand, operation)
     if err != nil {
-        return nil, err
+        return nil
     }
     compCommand.isMultiple = operationList.IsMultiple
     region, _ := getRegionForYaml(complete.Parameter, compCommand.service, compCommand.operation, true)
@@ -198,20 +182,50 @@ func (complete *Complete) getServiceParam(serviceName, operation string) ([]stri
     addApiVersionInfo(compCommand, region)
     compCommand.definition, err = getProductTemplate(compCommand, region)
     if err != nil {
-        return nil, err
+        return nil
     }
+
+    // 排序
+    sort.Sort(ParamSlice(compCommand.definition.Params))
     // 处理参数，非必要参数不展示
+    var description string
+    printHiddenParams := hiddenParams
+    if util.IsContainParam(serviceName, denyAkSkService) {
+        printHiddenParams = denyAkSkHiddenParams
+    }
+    var paramSlice []prompt.Suggest
     for _, param := range compCommand.definition.Params {
-        printHiddenParams := hiddenParams
-        if util.IsContainParam(serviceName, denyAkSkService) {
-            printHiddenParams = denyAkSkHiddenParams
-        }
-        if util.IsContainParam(param.ParamName, printHiddenParams) {
+        if param.ParamName == util.NullString || util.IsContainParam(param.ParamName, printHiddenParams) {
             continue
         }
-        paramSlice = append(paramSlice, util.ParamPrefix+param.ParamName)
+        description = param.Usage
+        if isNeedChangeDescription(&param, category) {
+            description = getRegionOrProjectUsage(config.SystemProjectId)
+        }
+        if description != util.NullString && param.ParamType != util.NullString {
+            description = "[" + param.ParamType + "] " + description
+        }
+        if description != util.NullString && param.Required {
+            description = "(required) " + description
+        }
+        paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + param.ParamName, Description: description})
     }
-    return paramSlice, nil
+    // 添加默认参数
+    defaultPromptSuggest := []prompt.Suggest{
+        {
+            Text:        paramRegion,
+            Description: "(required) [string] " + getRegionOrProjectUsage(config.Region),
+        },
+    }
+    paramSlice = append(defaultPromptSuggest, paramSlice...)
+    return paramSlice
+}
+
+func isNeedChangeDescription(param *meta.InnerParam, category string) bool {
+    if param.ParamName == config.SystemProjectId {
+        return true
+    }
+    return param.ParamName == userProjectId && param.Position == string(path) && !isSpecialCategory(category)
 }
 
 // 格式化输出
@@ -274,8 +288,6 @@ func ParseCompletion(line, point string) *Complete {
         CurrentArgs: current,
         Args:        args,
         Parameter:   paramArgs,
-        compPoint:   p,
-        compLine:    line,
     }
 }
 
@@ -400,7 +412,7 @@ func (bashInstaller) cmd(command, bin string) string {
     return fmt.Sprintf("complete -C %s %s", bin, command)
 }
 
-// 获取hcloud文件路径
+// 获取util.HCloud文件路径
 func getCliPath() (string, error) {
     bin, err := os.Executable()
     if err != nil {
@@ -558,4 +570,25 @@ func removeContentToTempFile(name, content string) (string, error) {
         prefix = prefix[:0]
     }
     return wf.Name(), nil
+}
+
+func Executor(s string) {
+    cmdStr := util.HCloud
+    if s != util.NullString {
+        cmdStr = util.HCloud + util.OneSpaceStr + strings.Trim(s, util.OneSpaceStr)
+    }
+
+    args := parseLineForAutoCompletion(cmdStr, len(cmdStr))
+    ProcessCommand(args)
+}
+
+func PromptComplete(d prompt.Document) []prompt.Suggest {
+    var result []prompt.Suggest
+    text := util.HCloud + util.OneSpaceStr + d.Text
+    complete := ParseCompletion(text, strconv.Itoa(len(text)))
+    if complete != nil {
+        completionList := complete.AutoCompletion()
+        result = prompt.FilterHasPrefix(completionList, d.GetWordBeforeCursor(), true)
+    }
+    return result
 }

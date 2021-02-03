@@ -90,6 +90,7 @@ func autoCompleteInitEN() {
     dictEN[MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS] = "Autocomplete disabled. If the configuration does not take effect, run the `bash` command."
     dictEN[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR] = "Failed to enable autocomplete. Only bash is supported for autocomplete of parameters."
     dictEN[MSG_AUTO_COMPLETE_HELP_TIP] = "Autocomplete for command lines. You can enable or disable autocomplete."
+    dictCN[MSG_INTERACTIVE_UNKNOWN_ERROR] = "Unknown error."
 }
 
 func updateInitEN() {
@@ -199,6 +200,7 @@ func usageInitEN() {
     dictEN[MSG_PROFILE_USAGE_TIP] = "Profile"
     dictEN[MSG_MODE_USAGE_TIP] = "Authentication mode, which can be AKSK or token"
     dictEN[MSG_DEBUG_USAGE_TIP] = "Enable debugging and print debugging information"
+    dictEN[MSG_INTERACTIVE_USAGE_TIP] = "Enable interactive mode"
     dictEN[MSG_REGION_USAGE_TIP] = "Region"
     dictEN[MSG_PROJECTID_USAGE_TIP] = "Project ID"
     dictEN[MSG_JSONINPUT_USAGE_TIP] = "Set parameters by specifying a JSON file"

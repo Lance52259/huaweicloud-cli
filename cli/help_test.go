@@ -20,6 +20,8 @@ func TestOptionHelp(t *testing.T) {
     开启调试模式,打印调试信息
   --dryrun
     执行校验后打印请求包体,跳过实际运行
+  --interactive
+    开启交互式模式
   --region <cli-region>
     指定区域
   --access-key <cli-access-key>
@@ -89,7 +91,7 @@ func TestGetUsage(t *testing.T) {
         ParamName: "mountain",
         ParamType: "string",
     }
-    result := getUsage(&param)
+    result := getUsage(&param, "Test")
     assert.Equal(t, "校验query中枚举适配的参数", result)
 
     param = meta.InnerParam{
@@ -97,15 +99,32 @@ func TestGetUsage(t *testing.T) {
         ParamName: "project_id",
         ParamType: "string",
     }
-    result = getUsage(&param)
+    result = getUsage(&param, "Test")
+    assert.Equal(t, "项目ID", result)
+
+    param = meta.InnerParam{
+        Usage:     "项目ID",
+        ParamName: "project_id",
+        ParamType: "string",
+        Position:  string(path),
+    }
+    result = getUsage(&param, "Test")
     assert.Equal(t, "项目ID。若之前在配置里添加过project-id,调用时可以不输入,也可以输入特定的project-id;若未在配置中添加过,调用时必须输入", result)
+
+    param = meta.InnerParam{
+        Usage:     "项目ID",
+        ParamName: "project_id",
+        ParamType: "string",
+    }
+    result = getUsage(&param, "DevCloud")
+    assert.Equal(t, "项目ID", result)
 
     param = meta.InnerParam{
         Usage:     "仅适用于SQL Server引擎,当有此参数时表示支持局部恢复和重命名恢复,恢复数据以局部恢复为主",
         ParamName: "restore_point.database_name.{*}",
         ParamType: "object",
     }
-    result = getUsage(&param)
+    result = getUsage(&param, "Test")
     assert.Equal(t, param.Usage+"。格式为--key1=value1 --key2=value2 ...", result)
 
     param = meta.InnerParam{
@@ -114,7 +133,7 @@ func TestGetUsage(t *testing.T) {
         ParamType: "string",
         EnumValue: []interface{}{"prePaid", "postPaid"},
     }
-    result = getUsage(&param)
+    result = getUsage(&param, "Test")
     expect := "计费模式。\n    \n    取值范围:\n    \n    - prePaid:预付费,即包年/包月。\n    - postPaid:后付费,即按需付费"
     assert.Equal(t, expect, result)
 }

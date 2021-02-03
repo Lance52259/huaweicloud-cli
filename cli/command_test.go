@@ -3,6 +3,7 @@ package cli
 
 import (
     "bytes"
+    "github.com/c-bata/go-prompt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -119,7 +120,7 @@ func TestPrintServiceOperations(t *testing.T) {
 func TestGetParamMessage(t *testing.T) {
     operationList := &meta.OperationList{
         IsMultiple: true,
-        ApiList:map[string]meta.OperationDefinition{
+        ApiList: map[string]meta.OperationDefinition{
             "get":    {Name: "get", Versions: []string{"v1", "v2"}, RegionVersionMap: map[string][]string{"cn-xx-2": {"v1", "v2"}}},
             "delete": {Name: "delete", Versions: []string{"v2", "v1"}, RegionVersionMap: map[string][]string{"cn-xx-2": {"v2", "v1"}}},
             "post":   {Name: "post", Versions: []string{"v1"}, RegionVersionMap: map[string][]string{"cn-xx-2": {"v1"}}},
@@ -148,6 +149,66 @@ func TestGetParamMessage(t *testing.T) {
 
 }
 
+func TestGetParamSuggests(t *testing.T) {
+    operationList := &meta.OperationList{
+        IsMultiple: true,
+        ApiList: map[string]meta.OperationDefinition{
+            "get": {
+                Name:             "get",
+                Versions:         []string{"v1", "v2"},
+                RegionVersionMap: map[string][]string{"cn-xx-2": {"v1", "v2"}},
+            },
+            "delete": {
+                Name:             "delete",
+                Versions:         []string{"v2", "v1"},
+                Suggests:         map[string]string{"v2": "delete v2 function", "v1": "delete v1 function"},
+                RegionVersionMap: map[string][]string{"cn-xx-2": {"v2", "v1"}},
+            },
+            "post": {
+                Name:             "post",
+                Versions:         []string{"v1"},
+                Suggests:         map[string]string{"v1": "post v1 function"},
+                RegionVersionMap: map[string][]string{"cn-xx-2": {"v1"}},
+            },
+        },
+    }
+
+    result := getParamSuggests(operationList)
+    expected := []prompt.Suggest{
+        {Text: "delete/v2", Description: "delete v2 function"},
+        {Text: "delete/v1", Description: "delete v1 function"},
+        {Text: "post", Description: "post v1 function"},
+        {Text: "get/v1", Description: "get/v1"},
+        {Text: "get/v2", Description: "get/v2"},
+    }
+    assert.ElementsMatch(t, expected, result)
+
+    operationList.IsMultiple = false
+    result = getParamSuggests(operationList)
+    expected = []prompt.Suggest{
+        {Text: "get", Description: "get"},
+        {Text: "delete", Description: "delete v2 function"},
+        {Text: "post", Description: "post v1 function"},
+    }
+    assert.ElementsMatch(t, expected, result)
+}
+
+func TestGetParamDescription(t *testing.T) {
+    operationList := meta.OperationDefinition{Name: "delete"}
+    result := getParamDescription(operationList)
+    assert.Equal(t, "delete", result)
+    operationList = meta.OperationDefinition{Name: "delete", Versions: []string{"v2", "v1"}}
+    result = getParamDescription(operationList)
+    assert.Equal(t, "delete", result)
+    operationList = meta.OperationDefinition{
+        Name:     "delete",
+        Versions: []string{"v2", "v1"},
+        Suggests: map[string]string{"v2": "delete v2 function", "v1": "delete v1 function"},
+    }
+    result = getParamDescription(operationList)
+    assert.Equal(t, "delete v2 function", result)
+}
+
 func TestPrintOperationDescription(t *testing.T) {
     write.Reset()
     describe := "用户自定义键值对\n 格式为 --key1=value1 --key2=value2 ..."
@@ -164,7 +225,7 @@ func TestPrintOperationMethod(t *testing.T) {
 func TestPrintOperationParams(t *testing.T) {
     write.Reset()
     params := []meta.InnerParam{{ParamName: "region"}, {ParamName: "availability_zone"}}
-    printOperationParams("HWCloudCliTest", params, write)
+    printOperationParams("HWCloudCliTest", "Test", params, write)
     assert.Contains(t, write.String(), "--region <cli-region>\n    required    string    当前可调用的地域.若之前在配置里添加过region,调用时可以不输入,也可以输入特定的region;若未在配置中添加过,调用时必须输入")
     assert.Contains(t, write.String(), "--availability_zone\n    optional")
 }
@@ -183,11 +244,32 @@ func TestGetSliceElemMaxLen(t *testing.T) {
 }
 
 func TestRemoveDuplicateParams(t *testing.T) {
-    serviceCmd := []string{"hcloud", "CreateDbUser", "HWCloudCliTest", "CreateDbUser", "--help"}
-    result := removeDuplicateParams(serviceCmd)
-    expected := []string{"hcloud", "CreateDbUser", "HWCloudCliTest", "--help"}
-    assert.Equal(t, expected, result)
-    serviceCmd = append(serviceCmd, "CreateDbUser")
-    result = removeDuplicateParams(serviceCmd)
-    assert.Equal(t, expected, result)
+    serviceCmd := []meta.ServiceDefinition{
+        {Service: prompt.Suggest{Text: "vpc", Description: "vpc v1"}},
+        {Service: prompt.Suggest{Text: "vpc", Description: "vpc v2"}},
+        {Service: prompt.Suggest{Text: "iam"}},
+    }
+    result := removeDupService(serviceCmd)
+    expectedResult := []string{"vpc", "iam"}
+    assert.Equal(t, expectedResult, result)
+    serviceCmd = append(serviceCmd, meta.ServiceDefinition{Service: prompt.Suggest{Text: "vpc"}})
+    result = removeDupService(serviceCmd)
+    assert.Equal(t, expectedResult, result)
+}
+
+func TestRemoveDupServiceSuggest(t *testing.T) {
+    serviceCmd := []meta.ServiceDefinition{
+        {Service: prompt.Suggest{Text: "vpc", Description: "vpc v1"}},
+        {Service: prompt.Suggest{Text: "vpc", Description: "vpc v2"}},
+        {Service: prompt.Suggest{Text: "iam"}},
+    }
+    result := removeDupServiceSuggest(serviceCmd)
+    expectedResult := []prompt.Suggest{
+        {Text: "vpc", Description: "vpc v1"},
+        {Text: "iam"},
+    }
+    assert.Equal(t, expectedResult, result)
+    serviceCmd = append(serviceCmd, meta.ServiceDefinition{Service: prompt.Suggest{Text: "vpc"}})
+    result = removeDupServiceSuggest(serviceCmd)
+    assert.Equal(t, expectedResult, result)
 }

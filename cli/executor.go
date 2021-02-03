@@ -6,6 +6,7 @@ import (
     "crypto/tls"
     "encoding/json"
     "fmt"
+    "github.com/c-bata/go-prompt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -1284,6 +1285,13 @@ func ProcessCommand(inputCmd []string) {
         util.UseError.Errorln(err)
         return
     }
+
+    // 判断是否进入交互式模式
+    if util.IsContainParam(ParamInteractive, inputCmd) {
+        execPrompt()
+        return
+    }
+
     write := io.Writer(os.Stdout)
 
     // 移除某些参数(--debug -y)
@@ -1317,6 +1325,22 @@ func ProcessCommand(inputCmd []string) {
 
     processServiceCommand(inputCmd, write)
     wg.Wait()
+}
+
+// 进入交互式模式
+func execPrompt() {
+    p := prompt.New(Executor,
+        PromptComplete,
+        prompt.OptionPrefix("> hcloud "),
+        prompt.OptionShowCompletionAtStart(),
+        prompt.OptionCompletionOnDown(),
+    )
+    defer func() {
+        if r := recover(); r != nil {
+            fmt.Println(util.NewlineSeparator + util.GetMessage(util.MSG_INTERACTIVE_UNKNOWN_ERROR))
+        }
+    }()
+    p.Run()
 }
 
 // 初始化CliLog对象
