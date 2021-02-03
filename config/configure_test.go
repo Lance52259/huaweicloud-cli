@@ -259,22 +259,22 @@ func TestConfigureSetHelp(t *testing.T) {
 Params:
   --profile <cli-profile>
     optional    string    指定profile
+  --mode <cli-mode>
+    optional    string    指定鉴权模式,AKSK或者token
+  --region <cli-region>
+    optional    string    指定区域
   --access-key <cli-access-key>
     optional    string    AKSK模式时需要的参数Access Key Id,可使用` + "`hcloud configure set`" + `命令配置在文件中
   --secret-key <cli-secret-key>
     optional    string    AKSK模式时需要的参数Secret Access Key,可使用` + "`hcloud configure set`" + `命令配置在文件中
-  --project-id <cli-project-id>
-    optional    string    指定项目ID
-  --region <cli-region>
-    optional    string    指定区域
-  --mode <cli-mode>
-    optional    string    指定鉴权模式,AKSK或者token
-  --security-token <cli-security-token>
-    optional    string    用户获取的临时token,必须和临时AK/SK同时使用
   --X-Auth-Token <cli-x-auth-token>
     optional    string    系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
+  --security-token <cli-security-token>
+    optional    string    用户获取的临时token,必须和临时AK/SK同时使用
   --lang <cli-lang>
     optional    string    指定语言[cn|en]
+  --project-id <cli-project-id>
+    optional    string    指定项目ID
   --domain-id <cli-domain-id>
     optional    string    账号ID
   --read-timeout <cli-read-timeout>

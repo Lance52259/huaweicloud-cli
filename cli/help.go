@@ -47,14 +47,9 @@ func serviceSupport(write io.Writer) {
         util.Errorln(err)
         return
     }
-    var services []string
-    for _, serviceDefinition := range serviceDefinitionList {
-        services = append(services, serviceDefinition.Service.Text)
-    }
+    services := removeDupService(serviceDefinitionList)
     sort.Strings(services)
-    services = removeDuplicateParams(services)
-    err = sliceColumnPrint(services)
-    if err != nil {
+    if err = sliceColumnPrint(services); err != nil {
         for index := 0; index < len(services); index++ {
             fmt.Fprintf(write, "%s%s\n", util.SpaceStr, services[index])
         }
@@ -80,7 +75,7 @@ func SystemHelp(flag bool, write io.Writer) {
     util.WarnWrite(write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, supportHomeUrl)))
 }
 
-func getUsage(param *meta.InnerParam) string {
+func getUsage(param *meta.InnerParam, serviceCategory string) string {
     param.Usage = strings.Trim(param.Usage, util.OneSpaceStr)
     param.Usage = strings.Trim(param.Usage, util.NewlineSeparator)
     tmpArr := strings.Split(param.Usage, util.NewlineSeparator)
@@ -109,7 +104,7 @@ func getUsage(param *meta.InnerParam) string {
         prefix = splitSymbol
     }
 
-    if (param.ParamName == userProjectId) || (param.ParamName == config.SystemProjectId) {
+    if isNeedChangeDescription(param, serviceCategory) {
         str += prefix + getRegionOrProjectUsage(config.SystemProjectId)
     }
 
@@ -334,7 +329,7 @@ func getAllService() ([]meta.ServiceDefinition, bool, error) {
     fileErr := fileCache.Load()
     if fileErr == nil && !fileCache.IsExpired() {
         item, ok := fileCache.Data.(*meta.ServiceList)
-        if ok && item.GlobalServer != nil && item.Items != nil {
+        if ok && item.Items != nil {
             isLocalCache = true
             return item.Items, isLocalCache, nil
         }

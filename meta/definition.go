@@ -99,10 +99,7 @@ var (
     OperationListExpireTime int64 = 60
 )
 
-var MetaOption = []string{"--clear"}
-
 const (
-    GlobalRegion      = "cn-north-1" // support global endpoint
     ServiceListFile   = "services.json"
     ServiceListCnFile = "services_cn.json"
     ServiceListEnFile = "services_en.json"

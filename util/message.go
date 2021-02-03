@@ -90,6 +90,7 @@ const (
     MSG_CONFIG_SET_USAGE_TIP                                 = "CONFIG_SET_USAGE_TIP"
     MSG_CONFIG_SHOW_USAGE_TIP                                = "CONFIG_SHOW_USAGE_TIP"
     MSG_DEBUG_USAGE_TIP                                      = "DEBUG_USAGE_TIP"
+    MSG_INTERACTIVE_USAGE_TIP                                = "INTERACTIVE_USAGE_TIP"
     MSG_GET_OBJ_BY_META_FAILED_ERROR                         = "GET_OBJ_BY_META_FAILED_ERROR"
     MSG_HELP_USAGE_TIP                                       = "HELP_USAGE_TIP"
     MSG_INPUT_VALID_REGION_TIP                               = "INPUT_VALID_REGION"
@@ -194,7 +195,6 @@ const (
     MSG_AUTO_COMPLETE_HELP_TIP                               = "AUTO_COMPLETE_HELP_TIP"
     MSG_AUTO_COMPLETE_ON_USAGE_TIP                           = "AUTO_COMPLETE_ON_USAGE_TIP"
     MSG_AUTO_COMPLETE_OFF_USAGE_TIP                          = "AUTO_COMPLETE_Off_USAGE_TIP"
-    MSG_NOT_ARRAY_OR_SLICE_ERROR                             = "NOT_ARRAY_OR_SLICE"
     MSG_DOWNLOAD_FILE_STATEMENT                              = "DOWNLOAD_FILE_STATEMENT"
     MSG_GET_CURRENT_FILE_PATH_ERROR                          = "GET_CURRENT_FILE_PATH_ERROR"
     MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR                  = "CURRENT_UPLOAD_FILE_OVERSIZED_ERROR"
@@ -300,10 +300,11 @@ const (
     MSG_ROWS_PARAM_INDEX_ERROR                               = "ROWS_PARAM_INDEX_ERROR"
     MSG_OUTPUT_ROWS_SYNTAX_ERROR                             = "OUTPUT_ROWS_SYNTAX_ERROR"
     MSG_OUTPUT_ROWS_CN_COLON_ERROR                           = "OUTPUT_ROWS_CN_COLON_ERROR"
-    MSG_OUTPUT_ROWS_BRACKET_ERROR                            = "=OUTPUT_ROWS_BRACKET_ERROR"
+    MSG_OUTPUT_ROWS_BRACKET_ERROR                            = "OUTPUT_ROWS_BRACKET_ERROR"
     MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR                    = "OUTPUT_ROWS_BRACKET_MISSING_ERROR"
     MSG_OLD_INPUT_ROWS_SYNTAX_ERROR                          = "OLD_INPUT_ROWS_SYNTAX_ERROR"
-    MSG_ROOT_ELEMENT_EXPLAIN_ERROR                           = "sROOT_ELEMENT_EXPLAIN_ERROR"
+    MSG_ROOT_ELEMENT_EXPLAIN_ERROR                           = "ROOT_ELEMENT_EXPLAIN_ERROR"
+    MSG_INTERACTIVE_UNKNOWN_ERROR                            = "INTERACTIVE_UNKNOWN_ERROR"
 )
 
 func GetMessage(msgCode string) (message string) {

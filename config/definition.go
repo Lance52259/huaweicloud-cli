@@ -38,6 +38,7 @@ const (
     maxFileSize                   = "max-file-size"
     maxFileNum                    = "max-file-num"
     retentionPeriod               = "retention-period"
+    Interactive                   = "interactive"
     AccessKeyWithCli              = "cli-access-key"
     JsonInputWithCli              = "cli-jsonInput"
     SecretKeyWithCli              = "cli-secret-key"
@@ -136,8 +137,8 @@ var (
         SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount}
     ConfigureCmd       = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation}
     configureInitParam = []string{AccessKey, SecretKey, Region}
-    configureSetParam  = []string{ProfileField, AccessKey, SecretKey, SystemProjectId, Region, Mode, SecurityToken,
-        XAuthToken, lang, DomainId, ReadTimeout, ConnectTimeout, RetryCount}
+    configureSetParam  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
+        lang, SystemProjectId, DomainId, ReadTimeout, ConnectTimeout, RetryCount}
     configureShowParam   = []string{ProfileField, OutputRows, OutputCols, OutputNum}
     ConfigureListParam   = []string{OutputRows, OutputCols, OutputNum}
     configureDeleteParam = []string{ProfileField}
@@ -239,6 +240,7 @@ var (
         ProfileField:    util.MSG_PROFILE_USAGE_TIP,
         Mode:            util.MSG_MODE_USAGE_TIP,
         Debug:           util.MSG_DEBUG_USAGE_TIP,
+        Interactive:     util.MSG_INTERACTIVE_USAGE_TIP,
         Region:          util.MSG_REGION_USAGE_TIP,
         SystemProjectId: util.MSG_PROJECTID_USAGE_TIP,
         Help:            util.MSG_HELP_USAGE_TIP,
