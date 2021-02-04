@@ -70,6 +70,10 @@ func getParamDetail(param string) (paramKey, paramValue string) {
         } else if idx == -1 {
             paramKey = param[2:]
         } else if idx == len(param)-1 {
+            if param != "--=" {
+                paramKey = param[2:idx]
+                return
+            }
             paramKey = param
         }
     }

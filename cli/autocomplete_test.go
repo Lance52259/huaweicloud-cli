@@ -152,10 +152,9 @@ func TestGetServiceParam(t *testing.T) {
     meta.SetDefaultPath()
     tempLang := util.Language
     util.Language = util.LangCn
-    complete := &Complete{}
+    complete := &Complete{Parameter: []string{"--region=br-iaas-odin1"}}
     result := complete.getServiceParam("HWCloudCliTest", "AddResource")
     expectedResult := []prompt.Suggest{
-        {Text: "--region", Description: "(required) [string] 当前可调用的地域.若之前在配置里添加过region,调用时可以不输入,也可以输入特定的region;若未在配置中添加过,调用时必须输入"},
         {Text: "--X-Access-Token", Description: "(required) [string] token鉴权"},
         {Text: "--[N].count", Description: "(required) [integer] 资源数量"},
         {Text: "--[N].expireDate", Description: "(required) [integer] 到期时间,utc时间戳"},
@@ -506,16 +505,198 @@ func TestCombApiAndVersion(t *testing.T) {
     assert.Equal(t, "aa/", version)
 }
 
-func TestPromptComplete(t *testing.T) {
-    document := prompt.Document{Text: "configure "}
-    complete := PromptComplete(document)
-    expectedResult := []prompt.Suggest{
-        {Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)},
-        {Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)},
-        {Text: config.ListOperation, Description: util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)},
-        {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)},
-        {Text: config.DeleteOperation, Description: util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)},
-        {Text: config.TestOperation, Description: util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIP)},
+func TestGetHiddenParams(t *testing.T) {
+    complete := Complete{Parameter: []string{"--aa=bb", "--id.1=cc", "--id.{*}=vv", "--group.[N].id=rr"}}
+    hidden, hasRegion, err := complete.getHiddenParams("HWCloudCliTest")
+    assert.Nil(t, err)
+    assert.False(t, hasRegion)
+    except := append(hiddenParams, "aa", "id.1")
+    assert.Equal(t, except, hidden)
+    hidden, hasRegion, err = complete.getHiddenParams(meetingServer)
+    assert.Nil(t, err)
+    assert.False(t, hasRegion)
+    except = append(denyAkSkHiddenParams, "aa", "id.1")
+    assert.Equal(t, except, hidden)
+    complete.Parameter = []string{"--region=cc", "--id.1=cc", "--id.{*}=vv", "--group.[N].id=rr", "--test.test1=uu"}
+    hidden, hasRegion, err = complete.getHiddenParams("HWCloudCliTest")
+    assert.Nil(t, err)
+    assert.True(t, hasRegion)
+    except = append(hiddenParams, "region", "id.1", "test.test1")
+    assert.Equal(t, except, hidden)
+    complete.Parameter = []string{"--region=cc", "--id.1=cc", "--id.{*}=", "--group.[N].id=rr", "--test.test1=uu"}
+    hidden, hasRegion, err = complete.getHiddenParams("HWCloudCliTest")
+    assert.NotNil(t, err)
+    complete.Parameter = []string{"--region=cc", "--id.1=cc", "--id.{*}=", "--help", "--dryrun"}
+    hidden, hasRegion, err = complete.getHiddenParams("HWCloudCliTest")
+    assert.Nil(t, err)
+    assert.True(t, hasRegion)
+    except = append(hiddenParams, "region", "id.1", "help", "dryrun")
+    assert.Equal(t, except, hidden)
+    complete.Parameter = []string{"--region=cc", "--id.1=cc", "--id.{*}=ss", "--help", "--dryrun"}
+    hidden, hasRegion, err = complete.getHiddenParams("HWCloudCliTest")
+    assert.Nil(t, err)
+    assert.True(t, hasRegion)
+    except = append(hiddenParams, "region", "id.1", "help", "dryrun")
+    assert.Equal(t, except, hidden)
+}
+
+func TestCompleteParamValues(t *testing.T) {
+    InnerRequestFlag = true
+    meta.SetDefaultPath()
+    complete := Complete{CurrentArgs: "--flavor_id="}
+    command := &Command{service: "HWCloudCliTest", operation: "CreateAppsV1NamespacedDeployment/v1", isMultiple: true}
+    var err error
+    command.definition, err = getProductTemplate(command, "br-iaas-odin1")
+    assert.Nil(t, err)
+    paramValues := complete.completeParamValues(command)
+    except := []prompt.Suggest{
+        {Text: "--flavor_id=CUSTOM-XG:X-X:X-X"},
+        {Text: "--flavor_id=LARGE-50G:4.0C:8G"},
+        {Text: "--flavor_id=MICRO-5G:0.5C:1G"},
+        {Text: "--flavor_id=SMALL-10G:1.0C:2G"},
+        {Text: "--flavor_id=STANDARD-30G:2.0C:4G"},
+        {Text: "--flavor_id=XLARGE-100G:4.0C:16G"},
     }
-    assert.Equal(t, expectedResult, complete)
+    assert.Equal(t, except, paramValues)
+    complete.CurrentArgs = "--region="
+    command = &Command{service: "vpc", operation: "listvpcs", isMultiple: false}
+    command.definition, err = getProductTemplate(command, "br-iaas-odin1")
+    assert.Nil(t, err)
+    paramValues = complete.completeParamValues(command)
+    except = []prompt.Suggest{
+        {Text: "--region=br-iaas-odin1"},
+        {Text: "--region=cn-north-7"},
+    }
+    assert.Equal(t, except, paramValues)
+    complete.CurrentArgs = "--sendNotify="
+    command = &Command{service: "HWCloudCliTest", operation: "AddCorpPattern/v1", isMultiple: true}
+    command.definition, err = getProductTemplate(command, "br-iaas-odin1")
+    assert.Nil(t, err)
+    paramValues = complete.completeParamValues(command)
+    except = []prompt.Suggest{
+        {Text: "--sendNotify=true"},
+        {Text: "--sendNotify=false"},
+    }
+    assert.Equal(t, except, paramValues)
+    complete.CurrentArgs = "--country="
+    paramValues = complete.completeParamValues(command)
+    except = []prompt.Suggest{
+        {Text: "--country=chinaPR"},
+    }
+    assert.Equal(t, except, paramValues)
+}
+
+func TestGetParamValueFromYaml(t *testing.T) {
+    param := meta.InnerParam{
+        ParamName: "test",
+        ParamType: string(booleanType),
+    }
+    paramValues := getParamValueFromYaml(param, "--test=")
+    except := []prompt.Suggest{
+        {Text: "--test=true"},
+        {Text: "--test=false"},
+    }
+    assert.Equal(t, except, paramValues)
+    param = meta.InnerParam{
+        ParamName: "test",
+        ParamType: string(stringType),
+        EnumValue: []interface{}{"zh-CN", "en-US"},
+    }
+    paramValues = getParamValueFromYaml(param, "--test=")
+    except = []prompt.Suggest{
+        {Text: "--test=en-US"},
+        {Text: "--test=zh-CN"},
+    }
+    assert.Equal(t, except, paramValues)
+    param = meta.InnerParam{
+        ParamName: "test",
+        ParamType: string(stringType),
+        Default:   "chinaPR",
+    }
+    paramValues = getParamValueFromYaml(param, "--test=")
+    except = []prompt.Suggest{
+        {Text: "--test=chinaPR"},
+    }
+    assert.Equal(t, except, paramValues)
+}
+
+func TestCompleteRegionValue(t *testing.T) {
+    complete := Complete{
+        CurrentArgs: util.NullString,
+        Parameter:   []string{"--region=cn-xx-2"},
+    }
+    regionList := &meta.ApiRegionList{
+        RegionList: []string{
+            "cn-north-7",
+        },
+    }
+    suggests := complete.completeRegionValue(0, "cn-xx-2", regionList)
+    assert.Nil(t, suggests)
+    complete.CurrentArgs = "--re"
+    complete.Parameter = []string{"--cc=vv", "--region=cn-xx-3", "--test.1=vv"}
+    regionList.RegionList = []string{"cn-xx-4", "cn-xx-2"}
+    suggests = complete.completeRegionValue(1, "cn-xx-3", regionList)
+    assert.Nil(t, suggests)
+    complete.CurrentArgs = "--reg"
+    complete.Parameter = []string{"--reg"}
+    regionList.RegionList = []string{"cn-xx-7", "cn-xx-1"}
+    suggests = complete.completeRegionValue(-1, "cn-xx-2", regionList)
+    except := []prompt.Suggest{
+        {Text: "--region=cn-xx-1"},
+        {Text: "--region=cn-xx-7"},
+    }
+    assert.Equal(t, except, suggests)
+    complete.CurrentArgs = "--cli-region=c"
+    complete.Parameter = []string{"--region=cn-xx-2", "--cli-region=c"}
+    regionList.RegionList = []string{"cn-xx-7", "cn-xx-1"}
+    suggests = complete.completeRegionValue(-2, "c", regionList)
+    except = []prompt.Suggest{
+        {Text: "--cli-region=cn-xx-1"},
+        {Text: "--cli-region=cn-xx-7"},
+    }
+    assert.Equal(t, except, suggests)
+}
+
+func TestIsWrongRegionInLine(t *testing.T) {
+    complete := Complete{
+        CurrentArgs: "--cli-region=",
+        Parameter:   []string{"--cli-region="},
+    }
+    inLine := complete.isWrongRegionInLine(config.IndexInitValue, "cn-xx-2")
+    assert.False(t, inLine)
+
+    complete.CurrentArgs = "--reg"
+    complete.Parameter = []string{"--reg"}
+    inLine = complete.isWrongRegionInLine(config.IndexInitValue, "cn-xx-2")
+    assert.False(t, inLine)
+
+    complete.CurrentArgs = "--region=cn-x"
+    complete.Parameter = []string{"--region=cn-x"}
+    inLine = complete.isWrongRegionInLine(0, "cn-x")
+    assert.False(t, inLine)
+
+    complete.CurrentArgs = "--cli-region=cn-x"
+    complete.Parameter = []string{"--cli-region=cn-x"}
+    inLine = complete.isWrongRegionInLine(config.CliRegionMark, "cn-x")
+    assert.False(t, inLine)
+
+    complete.CurrentArgs = util.NullString
+    complete.Parameter = []string{"--region=cn-xx-2"}
+    inLine = complete.isWrongRegionInLine(0, "cn-xx-2")
+    assert.True(t, inLine)
+
+    complete.CurrentArgs = util.NullString
+    complete.Parameter = []string{"--cli-region=cn-xx-2"}
+    inLine = complete.isWrongRegionInLine(config.CliRegionMark, "cn-xx-2")
+    assert.True(t, inLine)
+
+    complete.CurrentArgs = "--cli-region=cn-x"
+    complete.Parameter = []string{"--cli-region=cn-x", "--cli-region=cn-xx-3"}
+    inLine = complete.isWrongRegionInLine(config.CliRegionMark, "cn-xx-3")
+    assert.True(t, inLine)
+
+    complete.CurrentArgs = "--cli-region=cn-x"
+    complete.Parameter = []string{"--cli-region=cn-x", "--region=cn-xx-3"}
+    inLine = complete.isWrongRegionInLine(config.CliRegionMark, "cn-x")
+    assert.False(t, inLine)
 }
