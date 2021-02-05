@@ -243,12 +243,13 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
 // 当前region不正确时，提示正确的region值
 func (complete *Complete) completeRegionValue(regionIndex int, region string, regionList *meta.ApiRegionList) []prompt.Suggest {
     var paramSlice []prompt.Suggest
-    if complete.isWrongRegionInLine(regionIndex, region) {
-        // 若错误的region来自于当前输入行，则不再提示补全任何参数
+    if regionIndex == config.CliRegionMark && paramRegionWithCliEqual+region != complete.CurrentArgs {
+        // 若错误的region来自于当前输入行的cli-region，则不再提示补全任何参数
         return paramSlice
     }
+
     regionKey := paramRegionEqual
-    if regionIndex == config.CliRegionMark || strings.HasPrefix(paramRegionWithCliEqual, complete.CurrentArgs) {
+    if (regionIndex == config.CliRegionMark || (regionIndex > 0 && len(complete.Parameter) > 1)) || strings.HasPrefix(paramRegionWithCliEqual, complete.CurrentArgs) {
         regionKey = paramRegionWithCliEqual
     }
     for _, value := range regionList.RegionList {
@@ -256,12 +257,6 @@ func (complete *Complete) completeRegionValue(regionIndex int, region string, re
     }
     sortPromptSuggest(paramSlice)
     return paramSlice
-}
-
-// 判断当前的错误的region是否是从当前命令行中获取的
-func (complete *Complete) isWrongRegionInLine(regionIndex int, region string) bool {
-    return (regionIndex >= 0 && paramRegionEqual+region != complete.CurrentArgs) ||
-        (regionIndex == config.CliRegionMark && paramRegionWithCliEqual+region != complete.CurrentArgs)
 }
 
 // 自动补全当前参数的value值
@@ -272,11 +267,11 @@ func (complete *Complete) completeParamValues(compCommand *Command) []prompt.Sug
     }
     idx := strings.Index(complete.CurrentArgs, util.EqualSign)
     currentParamKey := complete.CurrentArgs[2:idx]
-    if currentParamKey == config.Region {
+    if currentParamKey == config.Region || currentParamKey == config.RegionWithCli {
         regionList, _, err := GetApiRegionList(compCommand.service, strings.Split(compCommand.operation, util.RefSeparator))
         if err == nil {
             for _, value := range regionList.RegionList {
-                paramSlice = append(paramSlice, prompt.Suggest{Text: paramRegionEqual + value})
+                paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + value})
             }
             sortPromptSuggest(paramSlice)
         }

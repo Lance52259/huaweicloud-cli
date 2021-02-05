@@ -631,21 +631,31 @@ func TestCompleteRegionValue(t *testing.T) {
         },
     }
     suggests := complete.completeRegionValue(0, "cn-xx-2", regionList)
-    assert.Nil(t, suggests)
+    except := []prompt.Suggest{
+        {Text: "--cli-region=cn-north-7"},
+    }
+    assert.Equal(t, except, suggests)
+
     complete.CurrentArgs = "--re"
     complete.Parameter = []string{"--cc=vv", "--region=cn-xx-3", "--test.1=vv"}
     regionList.RegionList = []string{"cn-xx-4", "cn-xx-2"}
     suggests = complete.completeRegionValue(1, "cn-xx-3", regionList)
-    assert.Nil(t, suggests)
+    except = []prompt.Suggest{
+        {Text: "--cli-region=cn-xx-2"},
+        {Text: "--cli-region=cn-xx-4"},
+    }
+    assert.Equal(t, except, suggests)
+
     complete.CurrentArgs = "--reg"
     complete.Parameter = []string{"--reg"}
     regionList.RegionList = []string{"cn-xx-7", "cn-xx-1"}
     suggests = complete.completeRegionValue(-1, "cn-xx-2", regionList)
-    except := []prompt.Suggest{
+    except = []prompt.Suggest{
         {Text: "--region=cn-xx-1"},
         {Text: "--region=cn-xx-7"},
     }
     assert.Equal(t, except, suggests)
+
     complete.CurrentArgs = "--cli-region=c"
     complete.Parameter = []string{"--region=cn-xx-2", "--cli-region=c"}
     regionList.RegionList = []string{"cn-xx-7", "cn-xx-1"}
@@ -655,48 +665,10 @@ func TestCompleteRegionValue(t *testing.T) {
         {Text: "--cli-region=cn-xx-7"},
     }
     assert.Equal(t, except, suggests)
-}
 
-func TestIsWrongRegionInLine(t *testing.T) {
-    complete := Complete{
-        CurrentArgs: "--cli-region=",
-        Parameter:   []string{"--cli-region="},
-    }
-    inLine := complete.isWrongRegionInLine(config.IndexInitValue, "cn-xx-2")
-    assert.False(t, inLine)
-
-    complete.CurrentArgs = "--reg"
-    complete.Parameter = []string{"--reg"}
-    inLine = complete.isWrongRegionInLine(config.IndexInitValue, "cn-xx-2")
-    assert.False(t, inLine)
-
-    complete.CurrentArgs = "--region=cn-x"
-    complete.Parameter = []string{"--region=cn-x"}
-    inLine = complete.isWrongRegionInLine(0, "cn-x")
-    assert.False(t, inLine)
-
-    complete.CurrentArgs = "--cli-region=cn-x"
-    complete.Parameter = []string{"--cli-region=cn-x"}
-    inLine = complete.isWrongRegionInLine(config.CliRegionMark, "cn-x")
-    assert.False(t, inLine)
-
-    complete.CurrentArgs = util.NullString
-    complete.Parameter = []string{"--region=cn-xx-2"}
-    inLine = complete.isWrongRegionInLine(0, "cn-xx-2")
-    assert.True(t, inLine)
-
-    complete.CurrentArgs = util.NullString
-    complete.Parameter = []string{"--cli-region=cn-xx-2"}
-    inLine = complete.isWrongRegionInLine(config.CliRegionMark, "cn-xx-2")
-    assert.True(t, inLine)
-
-    complete.CurrentArgs = "--cli-region=cn-x"
-    complete.Parameter = []string{"--cli-region=cn-x", "--cli-region=cn-xx-3"}
-    inLine = complete.isWrongRegionInLine(config.CliRegionMark, "cn-xx-3")
-    assert.True(t, inLine)
-
-    complete.CurrentArgs = "--cli-region=cn-x"
-    complete.Parameter = []string{"--cli-region=cn-x", "--region=cn-xx-3"}
-    inLine = complete.isWrongRegionInLine(config.CliRegionMark, "cn-x")
-    assert.False(t, inLine)
+    complete.CurrentArgs = "--r"
+    complete.Parameter = []string{"--r", "--cli-region=cn-xx-2"}
+    regionList.RegionList = []string{"cn-xx-7", "cn-xx-1"}
+    suggests = complete.completeRegionValue(-2, "cn-xx-2", regionList)
+    assert.Nil(t, suggests)
 }
