@@ -315,6 +315,7 @@ const (
 )
 const (
     paramRegionEqual        = "--region="
+    paramRegionWithCli      = "--cli-region"
     paramRegionWithCliEqual = "--cli-region="
 )
 

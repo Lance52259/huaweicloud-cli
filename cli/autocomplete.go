@@ -218,7 +218,7 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
     }
     if !hasRegion {
         // 添加默认参数region
-        paramSlice = append(paramSlice, prompt.Suggest{Text: paramRegion, Description: "(required) [string] " + getRegionOrProjectUsage(config.Region)})
+        paramSlice = append(paramSlice, prompt.Suggest{Text: paramRegionWithCli, Description: "(required) [string] " + getRegionOrProjectUsage(config.Region)})
     }
     var description string
     for _, param := range compCommand.definition.Params {
