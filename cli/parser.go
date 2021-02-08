@@ -1409,11 +1409,7 @@ func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}) b
     }
 
     itemLen := len(paramValue)
-    if float64(itemLen) > paramStruct.MaxItems {
-        return false
-    }
-
-    return true
+    return float64(itemLen) <= paramStruct.MaxItems
 }
 
 func doOutput(result string, response *http.Response, cliContext *Context) {

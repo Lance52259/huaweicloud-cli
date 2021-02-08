@@ -91,7 +91,7 @@ func getConfigurationWithProfile(profileName string, p Profile) Configuration {
 }
 
 func TestNormalInit(t *testing.T) {
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
     secretKey := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
@@ -131,7 +131,7 @@ func TestNormalInit(t *testing.T) {
 }
 
 func TestSet(t *testing.T) {
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     if CheckCloudShell() {
         IsMutual = true
     }
@@ -192,7 +192,7 @@ func TestSet(t *testing.T) {
 }
 
 func TestDelete(t *testing.T) {
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
     secretKey := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
@@ -480,7 +480,7 @@ func TestConfigureOperationHelp(t *testing.T) {
 }
 
 func TestSetConfigure(t *testing.T) {
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     profileName := "testdnc6b2pQvjomf"
     configuration, err := GetConfiguration()
     paramMap := make(map[string]string)
@@ -645,7 +645,7 @@ func TestSetLanguage(t *testing.T) {
 }
 
 func TestList(t *testing.T) {
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     newConfigure, err := CreateConfiguration()
     assert.Nil(t, err)
     paramMap := make(map[string]string)
@@ -665,7 +665,7 @@ func TestList(t *testing.T) {
 }
 
 func TestShow(t *testing.T) {
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     params := map[string]string{
         "profile": "test",
     }
@@ -683,9 +683,9 @@ func TestGetJsonByte(t *testing.T) {
             CreateProfile(profileName),
         },
     }
-    bytes, err := getJsonByte(configuration)
+    bytesValue, err := getJsonByte(configuration)
     assert.Nil(t, err)
-    assert.True(t, len(bytes) > 0)
+    assert.True(t, len(bytesValue) > 0)
 }
 
 func TestAutoCompleteHelp(t *testing.T) {
@@ -755,7 +755,7 @@ func TestGetOutPutParamsFromMap(t *testing.T) {
 
 func TestReadConfigureFile(t *testing.T) {
     var configuration Configuration
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     configPath := meta.GetRootPath() + configFile
     _ = os.Remove(configPath)
     err := readConfigureFile(configPath, &configuration)
@@ -772,7 +772,7 @@ func TestReadConfigureFile(t *testing.T) {
 }
 
 func TestCheckConfigureFormat(t *testing.T) {
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     var paramMap map[string]string
     configPath := meta.GetRootPath() + configFile
     _ = os.Remove(configPath)
@@ -925,7 +925,7 @@ Params:
 }
 
 func TestWriteConfigureFileToLocal(t *testing.T) {
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     err := writeConfigureFileToLocal(meta.GetRootPath()+"test.txt", []byte("testBytes"), 0600)
     assert.Nil(t, err)
     util.RemovePath(meta.GetRootPath() + "test.txt")
@@ -948,6 +948,6 @@ func TestGetColAndRowValues(t *testing.T) {
     assert.Equal(t, util.NullString, rows)
 
     tableParam = [3]string{"", "name,mode,projectId", "false"}
-    cols, rows = GetColAndRowValues(tableParam)
+    cols, _ = GetColAndRowValues(tableParam)
     assert.Equal(t, 3, len(cols))
 }

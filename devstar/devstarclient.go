@@ -180,6 +180,9 @@ func getJobStatus(job_id string) string {
 func downloadApp(job_id string) bool {
     urlStr := config.TemplateUrl + "/v1/template-products/zip/download?job_id=" + job_id
     code, err := GetBytes(urlStr)
+    if err != nil {
+        return false
+    }
     dir, err := os.Getwd()
     if err != nil {
         return false

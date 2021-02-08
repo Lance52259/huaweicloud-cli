@@ -139,7 +139,7 @@ func isEmpty(obj interface{}) bool {
 // 拷贝非空值
 func CopyValidObjItem(value interface{}) interface{} {
     if valueMap, ok := value.(map[string]interface{}); ok {
-        newMap := make(map[string]interface{}, 0)
+        newMap := make(map[string]interface{})
         for k, v := range valueMap {
             // 去除key值为空的 value中存在填充的默认值情况
             if k == NullString {

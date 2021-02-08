@@ -36,7 +36,7 @@ func TestProfile_IsValid(t *testing.T) {
 }
 
 func TestProfile_GetEncryptToken(t *testing.T) {
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     paramMap := make(map[string]string)
     tokenValue := "1"
     profileName := "test"
@@ -59,7 +59,7 @@ func TestProfile_GetEncryptToken(t *testing.T) {
 }
 
 func TestProfile_GetEncryptSecurityToken(t *testing.T) {
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     paramMap := map[string]string{
         ProfileField:    "test",
         Mode:            string(meta.XAuthToken),
@@ -93,7 +93,7 @@ func TestProfile_IsAKSKValid(t *testing.T) {
     assert.True(t, p.IsAKSKValid())
 }
 func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     paramMap := map[string]string{
         ProfileField:    "test",
         Mode:            string(meta.AkSk),
@@ -118,7 +118,7 @@ func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
 }
 
 func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     paramMap := map[string]string{
         ProfileField:    "test",
         Mode:            string(meta.AkSk),
@@ -143,7 +143,7 @@ func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
 }
 
 func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     paramMap := map[string]string{
         ProfileField:    "test",
         Mode:            string(meta.AkSk),
@@ -173,7 +173,7 @@ func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
 }
 
 func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     paramMap := map[string]string{
         ProfileField:    "test",
         Mode:            string(meta.AkSk),
@@ -200,7 +200,7 @@ func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
 }
 
 func TestProfile_setEncryptSecurityToken(t *testing.T) {
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     paramMap := map[string]string{
         ProfileField:    "test",
         Mode:            string(meta.XAuthToken),

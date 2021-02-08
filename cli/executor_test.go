@@ -62,7 +62,7 @@ func TestCheckServiceCommand(t *testing.T) {
 
 func TestConstructCommand(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     serviceCmd := []string{
         "hcloud",
         "HWCloudCliTest",
@@ -265,7 +265,7 @@ Params:
 
 func TestDoConfigureCmd(t *testing.T) {
     SetInnerRequestFlag()
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     configPath := meta.GetRootPath() + "config.json"
     _ = os.Remove(configPath)
 
@@ -309,7 +309,8 @@ func TestDoConfigureCmd(t *testing.T) {
     profile, err = getCurrentProfile(param)
     assert.Nil(t, err)
     targetProfile.SetConfiguration(&conf)
-    targetProfile.SetEncryptToken(targetProfile.XAuthToken)
+    err = targetProfile.SetEncryptToken(targetProfile.XAuthToken)
+    assert.Nil(t, err)
     targetProfile.SetConfiguration(nil)
     profile.SetConfiguration(nil)
     assert.Equal(t, targetProfile, profile)
@@ -347,7 +348,7 @@ func TestDoConfigureCmd(t *testing.T) {
 
 func TestDoLogCmd(t *testing.T) {
     SetInnerRequestFlag()
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     logConfigPath := meta.GetRootPath() + util.CliLogConfigName
     _ = os.Remove(logConfigPath)
     cmd := []string{"hcloud", "log", "set", "--level=info", "--max-file-size=5", "--max-file-num=3", "--retention-period=30"}
@@ -459,7 +460,7 @@ func TestInitIamOperation(t *testing.T) {
 
 func TestIsServiceValid(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     standardService, category, result := isServiceValid("hwcloudclitest")
     assert.Equal(t, "HWCloudCliTest", standardService)
     assert.Equal(t, "测试", category)
@@ -650,7 +651,7 @@ func TestObsReadFile(t *testing.T) {
 
 func TestApiContainParamIgnoreCase(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     operations, _, err := getServiceOperations("HWCloudCliTest")
 
     assert.Nil(t, err)
@@ -747,7 +748,7 @@ func TestTransArrayQueryParam(t *testing.T) {
 
 func TestProcessServiceCommand(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     serviceCmd := []string{util.HCloud, "HWCloudCliTest", "CreateDbUser", paramHelp}
     write.Reset()
     processServiceCommand(serviceCmd, write)
@@ -787,16 +788,16 @@ func TestCheckLogSetParam(t *testing.T) {
     paramMap := make(map[string]string)
     logMap := make(map[string]int, 4)
     paramMap["retention-period"] = "test"
-    result, err := checkLogSetParam(paramMap)
+    _, err := checkLogSetParam(paramMap)
     assert.NotNil(t, err)
     paramMap["retention-period"] = "30"
-    result, err = checkLogSetParam(paramMap)
+    result, err := checkLogSetParam(paramMap)
     assert.Nil(t, err)
     logMap["retention-period"] = 30
     assert.Equal(t, logMap, result)
 
     paramMap["max-file-size"] = "test"
-    result, err = checkLogSetParam(paramMap)
+    _, err = checkLogSetParam(paramMap)
     assert.NotNil(t, err)
     paramMap["max-file-size"] = "10"
     result, err = checkLogSetParam(paramMap)
@@ -805,7 +806,7 @@ func TestCheckLogSetParam(t *testing.T) {
     assert.Equal(t, logMap, result)
 
     paramMap["max-file-num"] = "test"
-    result, err = checkLogSetParam(paramMap)
+    _, err = checkLogSetParam(paramMap)
     assert.NotNil(t, err)
     paramMap["max-file-num"] = "10"
     result, err = checkLogSetParam(paramMap)
@@ -814,7 +815,7 @@ func TestCheckLogSetParam(t *testing.T) {
     assert.Equal(t, logMap, result)
 
     paramMap["level"] = "test"
-    result, err = checkLogSetParam(paramMap)
+    _, err = checkLogSetParam(paramMap)
     assert.NotNil(t, err)
     paramMap["level"] = "info"
     result, err = checkLogSetParam(paramMap)
@@ -828,7 +829,7 @@ func TestAddApiVersionInfo(t *testing.T) {
         service:   "HWCloudCliTest",
         operation: "apiTest",
         operationDefinition: meta.OperationDefinition{
-            Name: "apiTest",
+            Name:             "apiTest",
             Versions:         []string{"v1", "v0"},
             RegionVersionMap: map[string][]string{"cn-xx-2": {"v1", "v0"}},
         },

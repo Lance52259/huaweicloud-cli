@@ -513,7 +513,6 @@ func setProjectIdByRemote(profile *config.Profile) {
         return
     }
     util.CLIDebug("Get project id succeeded.")
-    return
 }
 
 func setDomainIdByRemote(profile *config.Profile) {
@@ -537,5 +536,4 @@ func setDomainIdByRemote(profile *config.Profile) {
         return
     }
     util.CLIDebug("Get domain id succeeded.")
-    return
 }

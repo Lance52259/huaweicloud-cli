@@ -17,7 +17,7 @@ func TestCommand(t *testing.T) {
     InnerRequestFlag = true
     logConfig := util.NewDefaultLogger(meta.GetLogPath())
     util.NewCliLogger(logConfig)
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     serviceCmd := []string{"hcloud", "HWCloudCliTest", "ApiexplorerAuthFalse", "--region=br-iaas-odin1", "--help",}
     command := &Command{isMultiple: false, service: "HWCloudCliTest", operation: "ApiexplorerAuthFalse"}
     _, _, err := constructCommand(serviceCmd, command)
@@ -107,7 +107,7 @@ func TestPrintServiceInfo(t *testing.T) {
 
 func TestPrintServiceOperations(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     write.Reset()
     err := printServiceOperations("HWCloudCliTest", write)
     assert.Nil(t, err)

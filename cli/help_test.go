@@ -161,7 +161,7 @@ func TestIsHiddenParam(t *testing.T) {
 
 func TestAssociationService(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     write.Reset()
     operationList := &meta.OperationList{
         ApiList: map[string]meta.OperationDefinition{
@@ -222,7 +222,7 @@ func TestMetaCmdHelp(t *testing.T) {
 
 func TestWriteLocalCache(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     fileName := meta.GetMetadataPath() + meta.ServiceListFile
     servicesFromRemote, err := getServicesFromRemote(config.ServicesUrl)
     assert.Nil(t, err)
@@ -232,7 +232,7 @@ func TestWriteLocalCache(t *testing.T) {
 
 func TestGetServiceOperations(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     service := "HWCloudCliTest"
     result, _, err := getServiceOperations(service)
     assert.NotNil(t, result)
@@ -252,7 +252,7 @@ func TestGetApiDetailFromRemote(t *testing.T) {
 
 func TestGetOperationsFromRemote(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     operations, err := getOperationsFromRemote("HWCloudCliTest", config.ApiListUrl)
     assert.Nil(t, err)
     assert.True(t, len(operations.ApiList) > 0)
@@ -260,7 +260,7 @@ func TestGetOperationsFromRemote(t *testing.T) {
 
 func TestGetAllService(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     services, _, err := getAllService()
     assert.NotNil(t, services)
     assert.Nil(t, err)
@@ -268,7 +268,7 @@ func TestGetAllService(t *testing.T) {
 
 func TestGetProductTemplate(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     operations, _, err := getServiceOperations("HWCloudCliTest")
     assert.Nil(t, err)
     regionList, _, err := GetApiRegionList("HWCloudCliTest", []string{"CreateDCSInstance", "v1"})

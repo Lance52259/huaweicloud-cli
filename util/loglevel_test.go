@@ -88,13 +88,13 @@ func TestRemoveUnnecessaryFile(t *testing.T) {
     if err != nil {
         return
     }
-    logfile, err := os.OpenFile(logPath+CliLogFileName, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    logfile, _ := os.OpenFile(logPath+CliLogFileName, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
     logfile.Close()
-    logfile, err = os.OpenFile(logPath+CliLogFileName+".1", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    logfile, _ = os.OpenFile(logPath+CliLogFileName+".1", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
     logfile.Close()
-    logfile, err = os.OpenFile(logPath+CliLogFileName+".2", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    logfile, _ = os.OpenFile(logPath+CliLogFileName+".2", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
     logfile.Close()
-    logfile, err = os.OpenFile(logPath+CliLogFileName+".3", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    logfile, _ = os.OpenFile(logPath+CliLogFileName+".3", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
     logfile.Close()
     defaultLogger := NewDefaultLogger(logPath)
     defaultLogger.MaxFileNum = 2

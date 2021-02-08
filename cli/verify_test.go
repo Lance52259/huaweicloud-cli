@@ -99,7 +99,7 @@ func TestGetParamDetail(t *testing.T) {
     paramKey, paramValue = getParamDetail("-y")
     assert.Equal(t, util.NullString, paramKey)
     assert.Equal(t, util.NullString, paramValue)
-    paramKey, paramValue = getParamDetail("--key=")
+    paramKey, _ = getParamDetail("--key=")
     assert.Equal(t, "key", paramKey)
     paramKey, paramValue = getParamDetail("--=")
     assert.Equal(t, "--=", paramKey)
@@ -191,7 +191,7 @@ func TestCheckMultiCmdInput(t *testing.T) {
 
 func TestGetRequiredParams(t *testing.T) {
     SetInnerRequestFlag()
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     serviceCmd := []string{
         "hcloud",
         "HWCloudCliTest",
@@ -269,7 +269,7 @@ func TestIsJsonInput(t *testing.T) {
 
 func TestCheckRequiredParam(t *testing.T) {
     SetInnerRequestFlag()
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     serviceCmd := []string{
         "hcloud",
         "HWCloudCliTest",

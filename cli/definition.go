@@ -336,7 +336,6 @@ var (
     configureShowParam   = []string{paramProfile, paramOutputRows, paramOutputCols, paramOutputNum}
     configureListParam   = []string{paramOutputRows, paramOutputCols, paramOutputNum}
     configureDeleteParam = []string{paramProfile}
-    autoCompleteParam    = []string{config.On, config.Off}
     logParam             = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}
     requestMethodList    = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
     authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth}

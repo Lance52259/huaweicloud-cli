@@ -465,7 +465,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
     // one page 100 api info, one request one page
-    operationList = &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition, 0)}
+    operationList = &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
     for {
         url := fmt.Sprintf("%v?productshort=%v&is_cli_used=true&offset=%v&limit=100", requestUrl, getServiceName(service), offset)
         request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))

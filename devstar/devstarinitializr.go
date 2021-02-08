@@ -186,7 +186,6 @@ func generate(keywords string) {
     } else if status == success {
         downloadApp(jobId)
     }
-    return
 }
 
 func showDetial(id string) {
