@@ -100,7 +100,9 @@ func TestGetParamDetail(t *testing.T) {
     assert.Equal(t, util.NullString, paramKey)
     assert.Equal(t, util.NullString, paramValue)
     paramKey, paramValue = getParamDetail("--key=")
-    assert.Equal(t, "--key=", paramKey)
+    assert.Equal(t, "key", paramKey)
+    paramKey, paramValue = getParamDetail("--=")
+    assert.Equal(t, "--=", paramKey)
     assert.Equal(t, util.NullString, paramValue)
     paramKey, paramValue = getParamDetail("--key=\"\"")
     assert.Equal(t, "key", paramKey)
@@ -259,7 +261,7 @@ func TestIsJsonInput(t *testing.T) {
     assert.True(t, result)
     pathParams = []string{"hcloud", "--cli-jsonInput="}
     result = isJsonInput(pathParams)
-    assert.False(t, result)
+    assert.True(t, result)
     pathParams = []string{"hcloud", "--key=value"}
     result = isJsonInput(pathParams)
     assert.False(t, result)

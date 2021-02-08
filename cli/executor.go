@@ -6,7 +6,6 @@ import (
     "crypto/tls"
     "encoding/json"
     "fmt"
-    "github.com/c-bata/go-prompt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -408,7 +407,7 @@ func getRegionForYaml(commandStr []string, service, operation string, isAutoComp
     if regionAndProfileValue[1] != util.NullString {
         if isAutoComplete {
             // 自动补全或--help时,无cli-region参数的情况下,直接返回当前接口中的region值
-            return regionAndProfileValue[1], config.IndexInitValue
+            return regionAndProfileValue[1], regionIndexTemp
         }
         isSpecialServerApi, isCustomizeBodyApi := isSpecialServiceApi(service, operation)
         if !isSpecialServerApi {
@@ -1325,22 +1324,6 @@ func ProcessCommand(inputCmd []string) {
 
     processServiceCommand(inputCmd, write)
     wg.Wait()
-}
-
-// 进入交互式模式
-func execPrompt() {
-    p := prompt.New(Executor,
-        PromptComplete,
-        prompt.OptionPrefix("> hcloud "),
-        prompt.OptionShowCompletionAtStart(),
-        prompt.OptionCompletionOnDown(),
-    )
-    defer func() {
-        if r := recover(); r != nil {
-            fmt.Println(util.NewlineSeparator + util.GetMessage(util.MSG_INTERACTIVE_UNKNOWN_ERROR))
-        }
-    }()
-    p.Run()
 }
 
 // 初始化CliLog对象

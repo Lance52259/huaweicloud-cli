@@ -733,6 +733,9 @@ func getRegionAndProfileValue(paramSlice []string) (regionAndProfileValue [4]str
 
     for index, inputParam := range paramSlice {
         paramKey, paramValue := getParamDetail(inputParam)
+        if paramValue == util.NullString {
+            continue
+        }
         if paramKey == config.RegionWithCli {
             // 如果发现有cli-region,将regionIndex的值改为-2，作为标识
             regionAndProfileValue[0] = paramValue

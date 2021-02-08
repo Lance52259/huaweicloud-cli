@@ -231,7 +231,6 @@ func TestGetColsRowValue(t *testing.T) {
         Width: 7,
     }
     lineCols.PushBack(&column2)
-    //var validBody interface{}
     val := map[string]interface{}{
         "Name":     "abv202006180909",
         "Location": "cn-north-7",

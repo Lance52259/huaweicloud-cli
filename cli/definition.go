@@ -313,6 +313,11 @@ const (
     paramRetentionPeriod = "--retention-period"
     ParamInteractive     = "--interactive"
 )
+const (
+    paramRegionEqual        = "--region="
+    paramRegionWithCli      = "--cli-region"
+    paramRegionWithCliEqual = "--cli-region="
+)
 
 const (
     htmlContentType = "text/html"
