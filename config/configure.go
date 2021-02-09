@@ -1078,7 +1078,6 @@ func CheckConfigureFormat(paramMap map[string]string) {
         return
     }
     util.Infoln(util.GetMessage(util.MSG_CONFIG_TEST_SUCCESS))
-    return
 }
 
 func formatPrintWithOutParam(tip, command string) string {
@@ -1451,9 +1450,7 @@ func GetColAndRowValues(tableParam [3]string) ([]string, string) {
     }
     if len(tableParam[1]) > 0 {
         colParamSlice := strings.Split(tableParam[1], util.Comma)
-        for _, v := range colParamSlice {
-            cols = append(cols, v)
-        }
+        cols = append(cols, colParamSlice...)
     }
     var rows string
     if len(tableParam[0]) > 0 {

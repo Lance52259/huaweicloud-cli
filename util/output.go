@@ -762,7 +762,7 @@ func substrByByte(str string, wide int) string {
     offset := 0
     for i := len(tempStrToSub) - 1; i >= 0; i-- {
         switch {
-        case tempStrToSub[i] >= 0 && tempStrToSub[i] <= 127:
+        case tempStrToSub[i] <= 127:
             return string(tempStrToSub[:i+1])
         case tempStrToSub[i] >= 128 && tempStrToSub[i] <= 191:
             offset++

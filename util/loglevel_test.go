@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package util
 
 import (
@@ -89,12 +89,28 @@ func TestRemoveUnnecessaryFile(t *testing.T) {
         return
     }
     logfile, err := os.OpenFile(logPath+CliLogFileName, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     logfile.Close()
     logfile, err = os.OpenFile(logPath+CliLogFileName+".1", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     logfile.Close()
     logfile, err = os.OpenFile(logPath+CliLogFileName+".2", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     logfile.Close()
     logfile, err = os.OpenFile(logPath+CliLogFileName+".3", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     logfile.Close()
     defaultLogger := NewDefaultLogger(logPath)
     defaultLogger.MaxFileNum = 2

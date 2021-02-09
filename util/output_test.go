@@ -158,19 +158,21 @@ func TestPrintTableBody(t *testing.T) {
 
 func TestGetSpecifiedValue(t *testing.T) {
     var val []interface{}
-    val = append(append(append(val, paramMap1), paramMap2), paramMap3)
+    val = append(val, paramMap1, paramMap2, paramMap3)
     var param = map[string]interface{}{
         "vpcs": val,
     }
-    result, err := getSpecifiedValue("vpcs[0,2]", param, "output-rows")
-    assert.Equal(t, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, "output-rows")), err)
-    result, err = getSpecifiedValue("vpcs[12]", param, "output-rows")
+    if _, err := getSpecifiedValue("vpcs[0,2]", param, "output-rows"); err != nil {
+        assert.Equal(t, GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, "output-rows"), err.Error())
+    }
+    _, err := getSpecifiedValue("vpcs[12]", param, "output-rows")
     assert.NotNil(t, err)
-    result, err = getSpecifiedValue("vpcs[1.2]", param, "output-rows")
+    _, err = getSpecifiedValue("vpcs[1.2]", param, "output-rows")
     assert.NotNil(t, err)
-    result, err = getSpecifiedValue("vpcC[1]", param, "output-rows")
-    assert.Equal(t, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "vpcC"), err.Error())
-    result, err = getSpecifiedValue("vpcs[0:2]", param, "output-rows")
+    if _, err = getSpecifiedValue("vpcC[1]", param, "output-rows"); err != nil {
+        assert.Equal(t, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "vpcC"), err.Error())
+    }
+    result, _ := getSpecifiedValue("vpcs[0:2]", param, "output-rows")
     assert.Equal(t, val[:2], result)
 }
 

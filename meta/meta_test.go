@@ -17,7 +17,8 @@ func TestSetDefaultPath(t *testing.T) {
 }
 
 func TestClearMeta(t *testing.T) {
-    SetDefaultPath()
+    err := SetDefaultPath()
+    assert.Nil(t, err)
     ClearMeta()
     assert.True(t, true)
 }
@@ -40,13 +41,15 @@ func TestSetMetaExpireTime(t *testing.T) {
 }
 
 func TestRemoveTemplate(t *testing.T) {
-    SetDefaultPath()
+    err := SetDefaultPath()
+    assert.Nil(t, err)
     result := removeTemplate()
     assert.True(t, result)
 }
 
 func TestRemoveServiceTemplate(t *testing.T) {
-    SetDefaultPath()
+    err := SetDefaultPath()
+    assert.Nil(t, err)
     templatePath, err := ioutil.ReadDir(GetTemplateMetaPath())
     if err == nil && len(templatePath) > 0 {
         serviceDir := templatePath[0]

@@ -185,7 +185,7 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
 
 func TestGetUserAuthParam(t *testing.T) {
     SetInnerRequestFlag()
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     input := []string{"hcloud", "HWCloudCliTest", "AddResource", "--offset=1", "--cli-username=xxx", "--cli-password=xxx", "--cli-domain=xxx", "--cli-region=xxx"}
     profile := &config.Profile{}
     var ctx = &Context{profile: profile}
@@ -204,7 +204,7 @@ func TestGetUserAuthParam(t *testing.T) {
 
 func TestBuildExchangeTokenCtx(t *testing.T) {
     SetInnerRequestFlag()
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     regionParam1 := config.IsGlobalService
     anonymousProfile := config.Profile{
         AuthMode:  meta.XAuthToken,
@@ -259,7 +259,7 @@ func TestProcessUserAuth(t *testing.T) {
 
 func TestExchangeCurrentToken(t *testing.T) {
     SetInnerRequestFlag()
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     regionParam1 := config.IsGlobalService
     anonymousProfile := config.Profile{
         AuthMode: meta.XAuthToken,
@@ -355,7 +355,7 @@ func TestGetInputProjectId(t *testing.T) {
 
 func TestGetProjectIdFromRemote(t *testing.T) {
     SetInnerRequestFlag()
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     profile := &config.Profile{
         AuthMode:        meta.AkSk,
         AccessKeyId:     "x",
@@ -368,7 +368,7 @@ func TestGetProjectIdFromRemote(t *testing.T) {
 
 func TestGetDomainIdFromRemote(t *testing.T) {
     SetInnerRequestFlag()
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     profile := &config.Profile{
         AuthMode:        meta.AkSk,
         AccessKeyId:     "x",

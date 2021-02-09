@@ -1067,10 +1067,7 @@ func isSuccess(statusCode int) bool {
 }
 
 func isConnectError(statusCode int) bool {
-    if statusCode == 503 {
-        return true
-    }
-    return false
+    return statusCode == 503
 }
 
 func isServerError(statusCode int) bool {

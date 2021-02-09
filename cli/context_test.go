@@ -27,7 +27,7 @@ var commonServiceCmd = []string{
 
 func TestBuildContext(t *testing.T) {
     SetInnerRequestFlag()
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
 
     serviceCmd := []string{
         "hcloud",
@@ -74,7 +74,7 @@ func TestBuildContext(t *testing.T) {
 
 func TestUseAnonymousParamCheck(t *testing.T) {
     SetInnerRequestFlag()
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
     region, _, err := constructCommand(commonServiceCmd, command)
     assert.Nil(t, err)
@@ -92,7 +92,7 @@ func TestUseAnonymousParamCheck(t *testing.T) {
 
 func TestAddDomainIdHeader(t *testing.T) {
     SetInnerRequestFlag()
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     serviceCmd := append(commonServiceCmd, "--domain-id=38xxxxxxxxxxxxxxxxxxxxxxxxxxxx28")
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
     region, _, err := constructCommand(serviceCmd, command)
@@ -109,7 +109,7 @@ func TestAddDomainIdHeader(t *testing.T) {
 
 func TestAddProjectIdHeader(t *testing.T) {
     SetInnerRequestFlag()
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
     region, _, err := constructCommand(commonServiceCmd, command)
     assert.Nil(t, err)
@@ -119,7 +119,8 @@ func TestAddProjectIdHeader(t *testing.T) {
     cliRequest, _ := ctx.constructCLIRequest()
     config.IsGlobalService = false
     ctx.command.hasProjectIdParam = true
-    ctx.profile.SetProjectId(config.SystemProjectId, "38xxxxxxxxxxxxxxxxxxxxxxxxxxxx28")
+    err = ctx.profile.SetProjectId(config.SystemProjectId, "38xxxxxxxxxxxxxxxxxxxxxxxxxxxx28")
+    assert.Nil(t, err)
     ctx.addProjectIdHeader(&cliRequest)
     assert.Equal(t, 1, len(cliRequest.Headers))
     assert.Nil(t, err)
@@ -127,7 +128,7 @@ func TestAddProjectIdHeader(t *testing.T) {
 
 func TestUseAnonymousProfile(t *testing.T) {
     SetInnerRequestFlag()
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
     region, _, err := constructCommand(commonServiceCmd, command)
     assert.Nil(t, err)
@@ -140,7 +141,7 @@ func TestUseAnonymousProfile(t *testing.T) {
 
 func TestGetApiRegionList(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     operations, _, err := getServiceOperations("HWCloudCliTest")
     assert.Nil(t, err)
     standardOperation, _ := apiContainParamIgnoreCase("ImportApiIntoApiGroup/v1", operations)
@@ -234,7 +235,7 @@ func TestIsAuthParamWithCli(t *testing.T) {
 
 func TestGetAnonymousAKSK(t *testing.T) {
     SetInnerRequestFlag()
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
     region, _, err := constructCommand(commonServiceCmd, command)
     assert.Nil(t, err)

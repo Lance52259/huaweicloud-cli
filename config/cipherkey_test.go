@@ -12,7 +12,8 @@ import (
 )
 
 func TestCreateCipherKey(t *testing.T) {
-    meta.SetDefaultPath()
+    err := meta.SetDefaultPath()
+    assert.Nil(t, err)
     var cipher CipherKey
 
     cipherKey, err := createCipherKey()
@@ -27,7 +28,8 @@ func TestCreateCipherKey(t *testing.T) {
 }
 
 func TestLoadCipherKey(t *testing.T) {
-    meta.SetDefaultPath()
+    err := meta.SetDefaultPath()
+    assert.Nil(t, err)
     var cipher CipherKey
 
     cipherFile := meta.GetRootPath() + cipherFile
@@ -47,10 +49,11 @@ func TestLoadCipherKey(t *testing.T) {
 }
 
 func TestGetCipherKey(t *testing.T) {
-    meta.SetDefaultPath()
+    err := meta.SetDefaultPath()
+    assert.Nil(t, err)
     var cipher CipherKey
     cipherKey, _ := LoadCipherKey()
-    cipherKey, err := getCipherKey()
+    cipherKey, err = getCipherKey()
     assert.Nil(t, err)
     cipher.CreateTime = cipherKey.CreateTime
     cipher.roots = cipherKey.roots
@@ -63,7 +66,8 @@ func TestGetCipherKey(t *testing.T) {
 }
 
 func TestReadRootKeys(t *testing.T) {
-    meta.SetDefaultPath()
+    err := meta.SetDefaultPath()
+    assert.Nil(t, err)
     cipherKey, _ := LoadCipherKey()
 
     result, err := readRootKeys(cipherKey)
@@ -75,12 +79,13 @@ func TestReadRootKeys(t *testing.T) {
 }
 
 func TestSaveCipherKey(t *testing.T) {
-    meta.SetDefaultPath()
+    err := meta.SetDefaultPath()
+    assert.Nil(t, err)
     cipherKey, _ := createCipherKey()
 
     cipherPath := meta.GetRootPath() + cipherFile
 
-    _, err := os.Stat(cipherPath)
+    _, err = os.Stat(cipherPath)
     if err != nil {
         assert.True(t, os.IsNotExist(err))
     }
@@ -96,7 +101,8 @@ func TestSaveCipherKey(t *testing.T) {
 }
 
 func TestCreateRootCipher(t *testing.T) {
-    meta.SetDefaultPath()
+    err := meta.SetDefaultPath()
+    assert.Nil(t, err)
     paths, _, err := createRootCipher()
     assert.Nil(t, err)
     pathList := strings.Split(paths, Semicolon)
@@ -115,10 +121,11 @@ func TestCreateRootCipher(t *testing.T) {
 }
 
 func TestCreateRootFile(t *testing.T) {
-    meta.SetDefaultPath()
+    err := meta.SetDefaultPath()
+    assert.Nil(t, err)
 
     parentPath := meta.GetRootPath() + cipherRoot
-    _, err := os.Stat(parentPath)
+    _, err = os.Stat(parentPath)
     if err == nil {
         util.RemovePath(parentPath)
     }
@@ -138,7 +145,8 @@ func TestCreateRootFile(t *testing.T) {
 
 }
 func TestUpdateCipher(t *testing.T) {
-    meta.SetDefaultPath()
+    err := meta.SetDefaultPath()
+    assert.Nil(t, err)
     var cipher CipherKey
     cipherFile := meta.GetRootPath() + cipherFile
     cipherRoot := meta.GetRootPath() + cipherRoot
@@ -146,7 +154,7 @@ func TestUpdateCipher(t *testing.T) {
         util.RemovePath(cipherFile, cipherRoot)
     }
 
-    cipher, err := LoadCipherKey()
+    cipher, err = LoadCipherKey()
     if err == nil {
         cipher.CreateTime = 159
         _ = saveCipherKey(cipher)
@@ -161,7 +169,8 @@ func TestUpdateCipher(t *testing.T) {
 }
 
 func TestResetRootKey(t *testing.T) {
-    meta.SetDefaultPath()
+    err := meta.SetDefaultPath()
+    assert.Nil(t, err)
     cipherOld, err := LoadCipherKey()
     assert.Nil(t, err)
     assert.NotNil(t, cipherOld)
@@ -172,7 +181,8 @@ func TestResetRootKey(t *testing.T) {
 }
 
 func TestRollback(t *testing.T) {
-    meta.SetDefaultPath()
+    err := meta.SetDefaultPath()
+    assert.Nil(t, err)
     cipherOld, err := LoadCipherKey()
     assert.Nil(t, err)
     assert.NotNil(t, cipherOld)

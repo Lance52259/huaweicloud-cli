@@ -22,7 +22,7 @@ func TestCreateReportInfo(t *testing.T) {
 
 func TestConstructReportInfo(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     configure, err := config.CreateConfiguration()
     assert.Nil(t, err)
     profile := config.Profile{
@@ -86,7 +86,7 @@ func TestBuildRequest(t *testing.T) {
 
 func TestSendHelpReportInfo(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     _ = os.Remove(meta.GetRootPath() + meta.ReportMessageFile)
     paramMap := map[string]string{
         config.AccessKey:    "TESTACCESSKEYIDXXX01",
@@ -140,21 +140,21 @@ func TestSendHelpReportInfo(t *testing.T) {
 
 func TestSaveReport(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     err := saveReport()
     assert.Nil(t, err)
 }
 
 func TestIsNeedSendReportInfo(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     result := isNeedSendReportInfo()
     assert.False(t, result)
 }
 
 func TestGetReportMessage(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     result, err := getReportMessage()
     assert.Nil(t, err)
     assert.NotNil(t, result)

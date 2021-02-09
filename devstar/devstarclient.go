@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package devstar
 
 import (
@@ -180,6 +180,9 @@ func getJobStatus(job_id string) string {
 func downloadApp(job_id string) bool {
     urlStr := config.TemplateUrl + "/v1/template-products/zip/download?job_id=" + job_id
     code, err := GetBytes(urlStr)
+    if err != nil {
+        return false
+    }
     dir, err := os.Getwd()
     if err != nil {
         return false

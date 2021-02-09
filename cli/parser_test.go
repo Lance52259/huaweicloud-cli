@@ -578,9 +578,9 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
 }
 
 func TestParseOperations(t *testing.T) {
-    operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition, 0)}
+    operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     url := config.ApiListUrl + "?productshort=" + getServiceName("HWCloudCliTest") + "&is_cli_used=true&offset=0&limit=100"
     request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
     assert.Nil(t, err)
@@ -593,9 +593,9 @@ func TestParseOperations(t *testing.T) {
 }
 
 func TestParseApiArr(t *testing.T) {
-    operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition, 0)}
+    operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     services, _, err := getAllService()
     assert.NotNil(t, services)
     assert.Nil(t, err)

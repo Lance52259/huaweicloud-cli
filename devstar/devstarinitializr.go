@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package devstar
 
 import (
@@ -186,7 +186,6 @@ func generate(keywords string) {
     } else if status == success {
         downloadApp(jobId)
     }
-    return
 }
 
 func showDetial(id string) {

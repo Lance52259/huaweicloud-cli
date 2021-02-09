@@ -30,7 +30,7 @@ func TestParseCompletion(t *testing.T) {
 
 func TestAutoCompletion(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     SetCliLogger()
     complete := ParseCompletion("hcloud --help ", "14")
     complete.AutoCompletion()
@@ -149,7 +149,7 @@ func TestRemoveQuote(t *testing.T) {
 
 func TestGetServiceParam(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     tempLang := util.Language
     util.Language = util.LangCn
     complete := &Complete{Parameter: []string{"--region=br-iaas-odin1"}}
@@ -486,6 +486,7 @@ func TestCopyFile(t *testing.T) {
         return
     }
     err = copyFile(pathSrc, pathDst)
+    assert.Nil(t, err)
     result, err := ioutil.ReadFile(pathDst)
     assert.Nil(t, err)
     if err != nil {
@@ -524,7 +525,7 @@ func TestGetHiddenParams(t *testing.T) {
     except = append(hiddenParams, "region", "id.1", "test.test1")
     assert.Equal(t, except, hidden)
     complete.Parameter = []string{"--region=cc", "--id.1=cc", "--id.{*}=", "--group.[N].id=rr", "--test.test1=uu"}
-    hidden, hasRegion, err = complete.getHiddenParams("HWCloudCliTest")
+    _, _, err = complete.getHiddenParams("HWCloudCliTest")
     assert.NotNil(t, err)
     complete.Parameter = []string{"--region=cc", "--id.1=cc", "--id.{*}=", "--help", "--dryrun"}
     hidden, hasRegion, err = complete.getHiddenParams("HWCloudCliTest")
@@ -542,7 +543,7 @@ func TestGetHiddenParams(t *testing.T) {
 
 func TestCompleteParamValues(t *testing.T) {
     InnerRequestFlag = true
-    meta.SetDefaultPath()
+    _ = meta.SetDefaultPath()
     complete := Complete{CurrentArgs: "--flavor_id="}
     command := &Command{service: "HWCloudCliTest", operation: "CreateAppsV1NamespacedDeployment/v1", isMultiple: true}
     var err error
