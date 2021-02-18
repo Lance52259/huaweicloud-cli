@@ -469,36 +469,6 @@ func TestRemoveContentFromFile(t *testing.T) {
 
 }
 
-func TestCopyFile(t *testing.T) {
-    homePath, err := util.GetHomePath()
-    assert.Nil(t, err)
-    pathSrc := filepath.Join(homePath, "test3.txt")
-    err = createFile(pathSrc, "test3")
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    pathDst := filepath.Join(homePath, "test4.txt")
-    err = createFile(pathDst, "test4")
-    assert.Nil(t, err)
-    if err != nil {
-        _ = os.Remove(pathSrc)
-        return
-    }
-    err = copyFile(pathSrc, pathDst)
-    assert.Nil(t, err)
-    result, err := ioutil.ReadFile(pathDst)
-    assert.Nil(t, err)
-    if err != nil {
-        _ = os.Remove(pathDst)
-        _ = os.Remove(pathSrc)
-        return
-    }
-    assert.Equal(t, "test3\n", string(result))
-    _ = os.Remove(pathDst)
-    _ = os.Remove(pathSrc)
-}
-
 func TestCombApiAndVersion(t *testing.T) {
     version := combApiAndVersion("aa", "bb")
     assert.Equal(t, "aa/bb", version)

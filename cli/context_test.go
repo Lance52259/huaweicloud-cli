@@ -406,6 +406,44 @@ func TestGetAuthMode(t *testing.T) {
     assert.Equal(t, meta.AkSk, authMode)
 }
 
+func TestAssignmentToPath(t *testing.T) {
+    srcTemplate := "/v3/projects/{{project_id}}/{{domain_id}}"
+    ctx := make(map[string]string, 2)
+    ctx["project_id"] = "project"
+    dstSrc := assignmentToPath(srcTemplate, ctx)
+    assert.Equal(t, "/v3/projects/project/{{domain_id}}", dstSrc)
+    ctx["domain_id"] = "domain"
+    dstSrc = assignmentToPath(srcTemplate, ctx)
+    assert.Equal(t, "/v3/projects/project/domain", dstSrc)
+    srcTemplate = "/v3/projects/{{project_id}}/{{domain_id}}/{{project_id}}"
+    dstSrc = assignmentToPath(srcTemplate, ctx)
+    assert.Equal(t, "/v3/projects/project/domain/project", dstSrc)
+}
+
+func TestIsPathValid(t *testing.T) {
+    path := "/v3/projects/{{project_id}}/{{domain_id}}"
+    err := isPathValid(path)
+    assert.NotNil(t, err)
+    if err != nil {
+        assert.Equal(t, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "project_id"), err.Error())
+    }
+    path = "/v3/projects/{{project_id"
+    err = isPathValid(path)
+    assert.NotNil(t, err)
+    if err != nil {
+        assert.Equal(t, util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path), err.Error())
+    }
+    path = "/v3/projects/{project_id}"
+    err = isPathValid(path)
+    assert.NotNil(t, err)
+    if err != nil {
+        assert.Equal(t, util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path), err.Error())
+    }
+    path = "/v3/projects/project/domain"
+    err = isPathValid(path)
+    assert.Nil(t, err)
+}
+
 func TestGetJsonInputProjectId(t *testing.T) {
     pathJsonInput := map[string]string{"project-id": "test01"}
     ctx := &Context{}

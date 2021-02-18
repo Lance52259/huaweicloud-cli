@@ -603,7 +603,7 @@ func appendContentToFile(name string, content string) error {
 func removeContentFromFile(name string, content string) error {
     backup := name + meta.BckSuffix
     // 将文件内容复制到.bck 的备份文件中
-    err := copyFile(name, backup)
+    err := util.CopyFile(name, backup)
     if err != nil {
         return err
     }
@@ -613,7 +613,7 @@ func removeContentFromFile(name string, content string) error {
         return err
     }
     // 将临时文件的内容复制回初始源文件中
-    err = copyFile(temp, name)
+    err = util.CopyFile(temp, name)
     if err != nil {
         if renameErr := os.Rename(backup, name); renameErr != nil {
             err = renameErr
@@ -626,22 +626,6 @@ func removeContentFromFile(name string, content string) error {
         return err
     }
     return os.Remove(temp)
-}
-
-// 文件内容拷贝
-func copyFile(src string, dst string) error {
-    in, err := os.Open(src)
-    if err != nil {
-        return err
-    }
-    defer in.Close()
-    out, err := os.Create(dst)
-    if err != nil {
-        return err
-    }
-    defer out.Close()
-    _, err = io.Copy(out, in)
-    return err
 }
 
 // 将原文件中的内容复制到临时文件里

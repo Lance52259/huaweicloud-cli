@@ -286,8 +286,34 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
         templateCtx[userProjectId] = ctx.profile.ProjectId
     }
 
-    cliRequest.Path = util.Render(cliRequest.Path, templateCtx)
-    return nil
+    cliRequest.Path = assignmentToPath(cliRequest.Path, templateCtx)
+
+    return isPathValid(cliRequest.Path)
+}
+
+// 给path中的变量赋值
+func assignmentToPath(source string, context map[string]string) string {
+    for key, value := range context {
+        if strings.Contains(source, "{{"+key+"}}") {
+            source = strings.Replace(source, "{{"+key+"}}", value, -1)
+        }
+    }
+    return source
+}
+
+func isPathValid(path string) error {
+    split := strings.Split(path, "{{")
+    if len(split) <= 1 {
+        if strings.Contains(path, "{") {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path))
+        }
+        return nil
+    }
+    key := strings.Split(split[1], "}}")
+    if len(key) > 1 {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, key[0]))
+    }
+    return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path))
 }
 
 func (ctx *Context) getJsonInputProjectId() (string, string) {

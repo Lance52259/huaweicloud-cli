@@ -49,7 +49,7 @@ func (wCtx *WaitContext) setWaitRequest() {
     waitMap["region"] = wCtx.profile.Region
     waitMap["project_id"] = wCtx.profile.Region
     waitMap["job_id"] = wCtx.JobId
-    wCtx.WaitRequest.Path = util.Render(wCtx.WaitOpera.Path, waitMap)
+    wCtx.WaitRequest.Path = assignmentToPath(wCtx.WaitOpera.Path, waitMap)
     wCtx.WaitRequest.Scheme = wCtx.WaitOpera.Scheme
     wCtx.WaitRequest.Method = wCtx.WaitOpera.Method
 }

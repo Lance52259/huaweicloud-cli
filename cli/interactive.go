@@ -2,7 +2,6 @@
 package cli
 
 import (
-    "fmt"
     "github.com/c-bata/go-prompt"
     "hwcloudcli/util"
     "strconv"
@@ -20,7 +19,7 @@ func execPrompt() {
     )
     defer func() {
         if r := recover(); r != nil {
-            fmt.Println(util.NewlineSeparator + util.GetMessage(util.MSG_INTERACTIVE_UNKNOWN_ERROR))
+            util.CliError.FomatError(util.NewlineSeparator + util.GetMessage(util.MSG_INTERACTIVE_UNKNOWN_ERROR))
         }
     }()
     p.Run()

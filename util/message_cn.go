@@ -27,6 +27,7 @@ func paramInitCN() {
     dictCN[MSG_PARAM_UNKNOW_TYPE_ERROR] = "不支持JSON文件中参数%s的值的类型"
     dictCN[MSG_PARAM_JSON_PARSE_FAILED_ERROR] = "解析JSON文件构建请求body体参数失败:%s"
     dictCN[MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR] = "格式化%s数据失败:%s,其结果将会被原样输出:"
+    dictCN[MSG_PARSE_PATH_FAILED_ERROR] = "构建请求path失败:%s"
     dictCN[MSG_PARAM_FORMAT_ERROR] = "参数%s的格式错误,正确格式为:--param=value"
     dictCN[MSG_PARAM_REQUIRED_MISSING_ERROR] = "缺少必填参数:%s"
     dictCN[MSG_PARAM_REQUIRED_UNVALID_ERROR] = "参数%s的值%s不合法,正确获取参数请参考'%s'"

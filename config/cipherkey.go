@@ -228,7 +228,7 @@ func UpdateCipher() {
     }
 
     // 备份config.json文件内容
-    if _, err = util.CopyFile(configPathBak, configPath); err != nil {
+    if err = util.CopyFile(configPath, configPathBak); err != nil {
         util.CLIDebug(fmt.Sprintf("Failed to copy config file: %s.", err.Error()))
         return
     }

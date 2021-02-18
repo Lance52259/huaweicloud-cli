@@ -3,7 +3,6 @@ module hwcloudcli
 go 1.13
 
 require (
-	github.com/aymerick/raymond v2.0.2+incompatible
 	github.com/basgys/goxml2json v1.1.1-0.20181031222924-996d9fc8d313
 	github.com/bitly/go-simplejson v0.5.1-0.20200416141419-39a59b1b2866 // indirect
 	github.com/c-bata/go-prompt v0.2.5
