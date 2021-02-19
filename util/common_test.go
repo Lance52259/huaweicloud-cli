@@ -3,9 +3,11 @@ package util
 
 import (
     "bytes"
+    "fmt"
     "github.com/stretchr/testify/assert"
     "io/ioutil"
     "os"
+    "path/filepath"
     "strings"
     "testing"
 )
@@ -31,16 +33,6 @@ func TestGetChineseWordCount(t *testing.T) {
     str5 := NullString
     count = GetChineseWordCount(str5)
     assert.Equal(t, 0, count)
-}
-
-func TestRender(t *testing.T) {
-
-    srcTemplate := "my name is {{name}}, form {{city}}"
-    ctx := make(map[string]string, 2)
-    ctx["name"] = "kangkang"
-    ctx["city"] = "beijing"
-    dstSrc := Render(srcTemplate, ctx)
-    assert.Equal(t, "my name is kangkang, form beijing", dstSrc)
 }
 
 var jsonStr = `{
@@ -309,45 +301,60 @@ func TestPrintPrettyJson(t *testing.T) {
 
 func TestRemovePath(t *testing.T) {
     testPath := "test"
-
-    if err := os.Mkdir(testPath, 0777); err == nil {
-
-        _, err = os.Stat(testPath)
-        if err == nil {
-            assert.False(t, os.IsNotExist(err))
-        }
-
-        RemovePath(testPath)
-        _, err = os.Stat(testPath)
-        if err != nil {
-            assert.True(t, os.IsNotExist(err))
-        }
-
+    err := os.Mkdir(testPath, 0777)
+    assert.Nil(t, err)
+    if err != nil {
+        return
     }
-
+    _, err = os.Stat(testPath)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    RemovePath(testPath)
+    _, err = os.Stat(testPath)
+    assert.NotNil(t, err)
+    if err == nil {
+        return
+    }
+    assert.True(t, os.IsNotExist(err))
 }
 
 func TestRenamePath(t *testing.T) {
     testPath := "test"
     newTestPath := "newTest"
-
-    if err := os.Mkdir(testPath, 0777); err == nil {
-        _, err = os.Stat(testPath)
-        assert.False(t, os.IsNotExist(err))
-        _, err = os.Stat(newTestPath)
-        assert.True(t, os.IsNotExist(err))
-        RenamePath(testPath, newTestPath)
-        _, err = os.Stat(testPath)
-        if err != nil {
-            assert.True(t, os.IsNotExist(err))
-        }
-        _, err = os.Stat(newTestPath)
-        if err == nil {
-            assert.False(t, os.IsNotExist(err))
-        }
-        RemovePath(newTestPath)
-
+    err := os.Mkdir(testPath, 0777)
+    assert.Nil(t, err)
+    if err != nil {
+        return
     }
+    _, err = os.Stat(testPath)
+    assert.Nil(t, err)
+    if err != nil {
+        RemovePath(testPath)
+        return
+    }
+    _, err = os.Stat(newTestPath)
+    assert.NotNil(t, err)
+    if err == nil {
+        RemovePath(testPath)
+        return
+    }
+    assert.True(t, os.IsNotExist(err))
+    RenamePath(testPath, newTestPath)
+    _, err = os.Stat(testPath)
+    assert.NotNil(t, err)
+    if err == nil {
+        RemovePath(testPath)
+        return
+    }
+    assert.True(t, os.IsNotExist(err))
+    _, err = os.Stat(newTestPath)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    RemovePath(newTestPath)
 }
 
 func TestCheckUploadFileSize(t *testing.T) {
@@ -355,14 +362,18 @@ func TestCheckUploadFileSize(t *testing.T) {
     fileContent := "HUA WEI CLOUD CLI"
     bodyByte := []byte(fileContent)
     filePath, err := os.Getwd()
-    if err == nil {
-        err = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
-        if err == nil {
-            _, err = CheckUploadFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName", MaxMetadataFileSize)
-            assert.Nil(t, err)
-        }
-        _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
+    assert.Nil(t, err)
+    if err != nil {
+        return
     }
+    err = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    _, err = CheckUploadFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName", MaxMetadataFileSize)
+    assert.Nil(t, err)
+    _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
 }
 
 func TestIsHelp(t *testing.T) {
@@ -387,6 +398,50 @@ func TestIsHelp(t *testing.T) {
     isHelp = IsHelp(serviceCmd)
     assert.False(t, isHelp)
 
+}
+
+func createFile(fileName, fileContent string) error {
+    f, err := os.Create(fileName)
+    if err != nil {
+        return err
+    }
+    defer f.Close()
+    _, err = f.WriteString(fmt.Sprintf("%s\n", fileContent))
+    return err
+}
+
+func TestCopyFile(t *testing.T) {
+    homePath, err := GetHomePath()
+    assert.Nil(t, err)
+    pathSrc := filepath.Join(homePath, "test3.txt")
+    err = createFile(pathSrc, "test3")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    pathDst := filepath.Join(homePath, "test4.txt")
+    err = createFile(pathDst, "test4")
+    assert.Nil(t, err)
+    if err != nil {
+        _ = os.Remove(pathSrc)
+        return
+    }
+    err = CopyFile(pathSrc, pathDst)
+    assert.Nil(t, err)
+    if err != nil {
+        _ = os.Remove(pathSrc)
+        return
+    }
+    result, err := ioutil.ReadFile(pathDst)
+    assert.Nil(t, err)
+    if err != nil {
+        _ = os.Remove(pathDst)
+        _ = os.Remove(pathSrc)
+        return
+    }
+    assert.Equal(t, "test3\n", string(result))
+    _ = os.Remove(pathDst)
+    _ = os.Remove(pathSrc)
 }
 
 func TestAnonymize(t *testing.T) {

@@ -383,7 +383,7 @@ func GetConfiguration() (Configuration, error) {
     if len(configuration.CryptKey) == util.WorkCrypterLen && os.IsNotExist(err) {
         // 将旧的config.json备份
         configPathBak := meta.GetRootPath() + configFileBak
-        _, err = util.CopyFile(configPathBak, configPath)
+        err = util.CopyFile(configPath, configPathBak)
         if err != nil {
             util.CLIDebug("Failed to copy file: " + err.Error())
             return configuration, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR))

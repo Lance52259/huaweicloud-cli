@@ -20,7 +20,8 @@ func execPrompt() {
     )
     defer func() {
         if r := recover(); r != nil {
-            fmt.Println(util.NewlineSeparator + util.GetMessage(util.MSG_INTERACTIVE_UNKNOWN_ERROR))
+            fmt.Println()
+            util.CliError.Errorln(util.GetMessage(util.MSG_INTERACTIVE_UNKNOWN_ERROR))
         }
     }()
     p.Run()

@@ -5,7 +5,6 @@ import (
     "bytes"
     "encoding/json"
     "fmt"
-    "github.com/aymerick/raymond"
     x2j "github.com/basgys/goxml2json"
     "io"
     "io/ioutil"
@@ -303,18 +302,6 @@ func ConvertXMLtoJson(xmlStr string) (string, error) {
     return jsonStr.String(), nil
 }
 
-// 递归渲染（限制5次以避免死循环）
-func Render(source string, context interface{}) string {
-    var err error
-    for i := 0; i < 5 && strings.Contains(source, "{{"); i++ {
-        source, err = raymond.Render(source, context)
-        if err != nil {
-            Errorln("Render request failed: ", err)
-        }
-    }
-    return source
-}
-
 // 判断是否包含--help参数
 func IsHelp(commandStr []string) bool {
     for index := 0; index < len(commandStr); index++ {
@@ -458,18 +445,19 @@ func IsParameterMatchName(originParamKey, targetParam string) bool {
 }
 
 // 拷贝文件
-func CopyFile(dstName, srcName string) (written int64, err error) {
-    src, err := os.Open(srcName)
+func CopyFile(srcPath, dstPath string) error {
+    in, err := os.Open(srcPath)
     if err != nil {
-        return
+        return err
     }
-    defer src.Close()
-    dst, err := os.OpenFile(dstName, os.O_WRONLY|os.O_CREATE, 0600)
+    defer in.Close()
+    out, err := os.OpenFile(dstPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0600)
     if err != nil {
-        return
+        return err
     }
-    defer dst.Close()
-    return io.Copy(dst, src)
+    defer out.Close()
+    _, err = io.Copy(out, in)
+    return err
 }
 
 // 删除文件/文件夹
