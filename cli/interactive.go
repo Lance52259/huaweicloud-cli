@@ -16,6 +16,7 @@ func execPrompt() {
         PromptComplete,
         prompt.OptionPrefix("> hcloud "),
         prompt.OptionShowCompletionAtStart(),
+        prompt.OptionTitle(util.HCloud),
         prompt.OptionCompletionOnDown(),
     )
     defer func() {

@@ -882,7 +882,7 @@ func TestGetLogConfig(t *testing.T) {
 func TestShowLogConfig(t *testing.T) {
     write.Reset()
     ShowLogConfig(write)
-    expect := "{\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30,\n  \"maxFileNum\": 3,\n  \"maxFileSize\": 10\n}\n"
+    expect := "{\n  \"maxFileSize\": 10,\n  \"maxFileNum\": 3,\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30\n}\n"
     assert.Equal(t, expect, write.String())
     util.RemovePath(meta.GetRootPath() + util.CliLogConfigName)
 }

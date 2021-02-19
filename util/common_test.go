@@ -271,11 +271,35 @@ func TestReplaceUnicode(t *testing.T) {
         "name": "\u5927哈哈\u53d1fd\u6253\u94b1100"
     }
 }`
-    output := `{"test":{"description":"laster大发fd打钱sd","name":"大哈哈发fd打钱100"}}`
+    output := `{
+    "test": {
+        "description": "laster大发fd打钱sd",
+        "name": "大哈哈发fd打钱100"
+    }
+}`
     unicodeStr, _ := replaceUnicode(input, NullString)
     assert.Equal(t, output, unicodeStr)
     _, errorCenterStr := replaceUnicode(input, "HWCloudCliTest")
     assert.True(t, strings.Contains(errorCenterStr, "apierrorcenter"))
+
+    input = `{
+    "list": [
+        {
+            "file_l ink": "https://testUrl?AWSAccessKeyId=TESTACCESSKEYIDNUM01&bbb=5655555&response-cache-control=no-cache%2Cno-store&Signature=GL7c%2FPOySMxFhnFSiLtCoXtx3iY%3D",
+        }
+    ],
+    "status": "FINISH"
+}`
+    output = `{
+    "list": [
+        {
+            "file_l ink": "https://testUrl?AWSAccessKeyId=TESTACCESSKEYIDNUM01&bbb=5655555&response-cache-control=no-cache%2Cno-store&Signature=GL7c%2FPOySMxFhnFSiLtCoXtx3iY%3D",
+        }
+    ],
+    "status": "FINISH"
+}`
+    unicodeStr, _ = replaceUnicode(input, NullString)
+    assert.Equal(t, output, unicodeStr)
 }
 
 func TestPrintPrettyJson(t *testing.T) {
@@ -533,4 +557,37 @@ func TestContestErrorCenterLink(t *testing.T) {
     assert.Nil(t, err)
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
     assert.True(t, strings.Contains(errorCenterLink, "errorcode"))
+}
+
+func TestUnicodeToChinese(t *testing.T) {
+    input := `{
+  "agency": {
+    "description1": "last33\u8001\u677ffd\u6d88\u8d39\u5417s2ud",
+    "description2": "\u4e5f\u50cfu7262狱\u91cc\u671f\u671b\u6709\u6551\u4e16\u4e3b\u591a兴奋&\u96be\u5f97\u548c枷锁\u5408\u79f0",
+    "description3": "\u6ce5\u5c18\u4e0b*\u5982\u877c\u8681\u5fc3\u96be\u85cf?\u65e0\u6cd5\u968f\u56de\u5fc6\u4e00\u8d77\u6b89\u846c\u0026\u9694\u4e16\u60c5\u7eea"
+  }
+}`
+
+    chinese, err := unicodeToChinese(input)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    exception := `{
+  "agency": {
+    "description1": "last33老板fd消费吗s2ud",
+    "description2": "也像u7262狱里期望有救世主多兴奋&难得和枷锁合称",
+    "description3": "泥尘下*如蝼蚁心难藏?无法随回忆一起殉葬&隔世情绪"
+  }
+}`
+    assert.Equal(t, exception, chinese)
+    input = `{
+  "agency": {
+    "description1": "last33\u8001\u677ffd\u6d88\u8d39\u5417s2\ud"
+}
+}`
+
+    chinese, err = unicodeToChinese(input)
+    assert.NotNil(t, err)
+    assert.Equal(t, NullString, chinese)
 }
