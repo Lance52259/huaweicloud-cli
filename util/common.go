@@ -215,11 +215,7 @@ func GetPrettyJson(input, service string) (string, string) {
 
 // 将response.Body中的unicode编码转成中文显示
 func unicodeToChinese(raw string) (string, error) {
-    str, err := strconv.Unquote(strings.Replace(strconv.Quote(raw), `\\u`, `\u`, -1))
-    if err != nil {
-        return NullString, err
-    }
-    return str, nil
+    return strconv.Unquote(strings.Replace(strconv.Quote(raw), `\\u`, `\u`, -1))
 }
 
 // 把参数中的中文unicode编码转为中文显示，同时根据该返回值构造错误中心链接
@@ -231,7 +227,7 @@ func replaceUnicode(input, service string) (string, string) {
     var bodyMap interface{}
     err = ConvertStrToMap(input, &bodyMap)
     if err != nil {
-        CLIDebug(fmt.Sprintf("Convert string to map err while executor. err: %v.", err))
+        CLIDebug(fmt.Sprintf("Convert string to map err while executor. err: %v", err))
         if service != NullString {
             return value, GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
         }

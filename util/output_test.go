@@ -91,7 +91,7 @@ func TestGetColWides(t *testing.T) {
         "lineLen":      253,
     }
     resultMap = getColWides(wideMap, 120)
-    assert.Equal(t, 103, resultMap["CreationDate"])
+    assert.Equal(t, 102, resultMap["CreationDate"])
 }
 
 func TestSubstrByByte(t *testing.T) {
