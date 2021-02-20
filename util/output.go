@@ -495,7 +495,7 @@ func getWides(wideMap, resultMap map[string]int, totalWide int) {
         }
         return
     }
-    totalWide = totalWide - lens - colCount
+    totalWide = totalWide - lens - colCount - 1
     getWides(wideMap, resultMap, totalWide)
 }
 

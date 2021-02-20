@@ -1307,7 +1307,13 @@ func ShowLogConfig(write io.Writer) {
         util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
         return
     }
-    util.PrintPrettyJson(string(jsonStr), write)
+    var logConfigStr bytes.Buffer
+    err = json.Indent(&logConfigStr, jsonStr, util.NullString, util.SpaceStr)
+    if err != nil {
+        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
+        return
+    }
+    fmt.Fprintf(write, "%s\n", logConfigStr.String())
 }
 
 func checkLevel(key, param string) (int, error) {

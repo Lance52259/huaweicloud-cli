@@ -187,12 +187,12 @@ func PrintPrettyJson(input string, write io.Writer) {
     if len(input) == 0 {
         return
     }
-    replaceUnicode, _ := replaceUnicode(input, NullString)
+    replacedInput, _ := replaceUnicode(input, NullString)
     var prettyJson bytes.Buffer
-    err := json.Indent(&prettyJson, []byte(replaceUnicode), NullString, SpaceStr)
+    err := json.Indent(&prettyJson, []byte(replacedInput), NullString, SpaceStr)
     if err != nil {
         CliError.Errorln(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
-        fmt.Println(replaceUnicode)
+        fmt.Println(replacedInput)
         return
     }
     if write == nil {
@@ -213,24 +213,28 @@ func GetPrettyJson(input, service string) (string, string) {
     return prettyJson.String(), errorCenterLink
 }
 
-// 把参数中的中文unicode编码转为中文显示
+// 将response.Body中的unicode编码转成中文显示
+func unicodeToChinese(raw string) (string, error) {
+    return strconv.Unquote(strings.Replace(strconv.Quote(raw), `\\u`, `\u`, -1))
+}
+
+// 把参数中的中文unicode编码转为中文显示，同时根据该返回值构造错误中心链接
 func replaceUnicode(input, service string) (string, string) {
-    var bodyMap interface{}
-    err := ConvertStrToMap(input, &bodyMap)
+    value, err := unicodeToChinese(input)
     if err != nil {
-        CLIDebug(fmt.Sprintf("Convert string to map err while executor. err: %v.", err))
+        value = input
+    }
+    var bodyMap interface{}
+    err = ConvertStrToMap(input, &bodyMap)
+    if err != nil {
+        CLIDebug(fmt.Sprintf("Convert string to map err while executor. err: %v", err))
         if service != NullString {
-            return input, GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
+            return value, GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
         }
-        return input, NullString
+        return value, NullString
     }
     errorCenterLink := contestErrorCenterLink(bodyMap, service)
-    bodyStr, err := ConvertMapToJsonStr(bodyMap)
-    if err != nil {
-        CLIDebug(fmt.Sprintf("Convert map to json err while executor. err: %v.", err))
-        return input, errorCenterLink
-    }
-    return bodyStr, errorCenterLink
+    return value, errorCenterLink
 }
 
 // 根据返回体拼装错误中心访问链接

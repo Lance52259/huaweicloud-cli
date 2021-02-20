@@ -364,10 +364,10 @@ func TestDoLogCmd(t *testing.T) {
     write.Reset()
     doLogCmd(cmd, write)
     expect := `{
-  "logLevel": "info",
-  "logRetentionPeriod": 30,
+  "maxFileSize": 5,
   "maxFileNum": 3,
-  "maxFileSize": 5
+  "logLevel": "info",
+  "logRetentionPeriod": 30
 }
 `
     assert.Equal(t, expect, write.String())

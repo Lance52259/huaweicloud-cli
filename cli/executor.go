@@ -758,7 +758,7 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int) 
     }
     itemSlice, ok := (*item).([]interface{})
     if !ok {
-        return 0, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_META_PARAM_NOT_ARRAY_ERROR, param))
+        return 0, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_META_PARAM_NOT_ARRAY_ERROR, strings.TrimPrefix(param, "body.")))
     }
     arrayLen := len(itemSlice)
     arrayIdx, err := getAndCheckArrayIdx(param, keys[idx])
