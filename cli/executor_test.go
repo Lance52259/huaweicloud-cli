@@ -374,21 +374,6 @@ func TestDoLogCmd(t *testing.T) {
     _ = os.Remove(logConfigPath)
 }
 
-func TestParseCliInputParam(t *testing.T) {
-    cmd := []string{"hcloud", "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1"}
-    targetMap := make(map[string]string)
-    targetMap[config.XAuthToken] = "1"
-    targetMap[config.Mode] = "token"
-    targetMap[config.ProfileField] = "test"
-
-    paramMap := parseInputParamToMap(cmd[3:])
-    assert.Equal(t, targetMap, paramMap)
-
-    cmd = []string{"hcloud", "configure", "set", "--cli-mode=token", "--cli-x-auth-token=1"}
-    paramMap = parseInputParamToMap(cmd[3:])
-    assert.Equal(t, map[string]string{config.ModeWithCli: "token", config.XAuthTokenWithCli: "1"}, paramMap)
-}
-
 func TestCreateUserProfile(t *testing.T) {
     cliContext := &Context{}
     inputParam := []string{"hcloud", "HWCloudCliTest", "--offset=1", "--cli-domain=xxx", "--cli-username=x", "--cli-password=xx", "--cli-region=x", "--project_id=xxx"}

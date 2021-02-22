@@ -248,6 +248,14 @@ func TestIsInParamWhitelist(t *testing.T) {
     innerParam = meta.InnerParam{ParamName: "project-id", Position: "path"}
     whitelist = isInParamWhitelist(innerParam, "Test")
     assert.False(t, whitelist)
+
+    innerParam = meta.InnerParam{ParamName: "domain_id", Position: "path"}
+    whitelist = isInParamWhitelist(innerParam, "Test")
+    assert.True(t, whitelist)
+
+    innerParam = meta.InnerParam{ParamName: "domain_id", Position: "header"}
+    whitelist = isInParamWhitelist(innerParam, "Test")
+    assert.False(t, whitelist)
 }
 
 func TestIsJsonInput(t *testing.T) {

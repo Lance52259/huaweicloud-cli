@@ -262,9 +262,9 @@ func TestSetExpiredTime(t *testing.T) {
 
 func TestSetDomainId(t *testing.T) {
     profile := CreateProfile("default")
-    err := profile.SetDomainId("domainIdxxxxxxxxxxxxxxxxxxxxx001")
+    err := profile.SetDomainId(DomainId, "domainIdxxxxxxxxxxxxxxxxxxxxx001")
     assert.Nil(t, err)
     assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", profile.DomainId)
-    err = profile.SetDomainId("123")
+    err = profile.SetDomainId(DomainId, "123")
     assert.NotNil(t, err)
 }

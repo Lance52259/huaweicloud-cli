@@ -180,6 +180,9 @@ func getRequiredParams(command *Command) []meta.InnerParam {
         if innerParam.Position == string(path) && strings.EqualFold(innerParam.ParamName, userProjectId) && !isSpecialCategory(command.serviceCategory) {
             command.hasProjectIdParam = true
         }
+        if innerParam.Position == string(path) && strings.EqualFold(innerParam.ParamName, userDomainId) {
+            command.hasDomainIdParam = true
+        }
         if innerParam.Required && innerParam.SpecType != tagOneOf {
             requiredParams = append(requiredParams, innerParam)
         }
@@ -197,6 +200,9 @@ func isSpecialCategory(category string) bool {
 func isInParamWhitelist(param meta.InnerParam, serviceCategory string) bool {
     whiteList := []string{config.XAuthToken, authorization, date, contentTypeKey}
     if param.ParamName == userProjectId && param.Position == string(path) && !isSpecialCategory(serviceCategory) {
+        return true
+    }
+    if param.ParamName == userDomainId && param.Position == string(path) {
         return true
     }
     return util.IsContainParam(param.ParamName, whiteList) && param.Position == string(header)

@@ -628,7 +628,7 @@ func checkOldAkSk(paramMap map[string]string, profile *Profile) error {
 
 func setProfileValue(paramMap map[string]string, profile *Profile) error {
     profile.setProfileName(paramMap[ProfileField])
-    if err := profile.SetAuthMode(paramMap[Mode], Mode); err != nil {
+    if err := profile.SetAuthMode(Mode, paramMap[Mode]); err != nil {
         return err
     }
 
@@ -675,7 +675,7 @@ func setProfileValue(paramMap map[string]string, profile *Profile) error {
         if profile.AuthMode != meta.AkSk {
             return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, string(profile.AuthMode)))
         }
-        if err := profile.SetDomainId(paramMap[DomainId]); err != nil {
+        if err := profile.SetDomainId(DomainId+util.RefSeparator+DomainIdWithCli, paramMap[DomainId]); err != nil {
             return util.UseError.FomatError(err)
         }
     }

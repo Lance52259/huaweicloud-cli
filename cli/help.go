@@ -9,6 +9,7 @@ import (
     "hwcloudcli/util"
     "io"
     "net/http"
+    "path/filepath"
     "sort"
     "strconv"
     "strings"
@@ -499,6 +500,41 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
     return operationList, nil
 }
 
+// 获取接口region列表
+func GetApiRegionList(service string, split []string) (*meta.ApiRegionList, bool, error) {
+    isLocalCache := false
+    suffix := getTemplateNamePrefix(meta.RegionListFile, split)
+    fileName := filepath.Join(meta.GetServicePath(service), meta.RegionListDir, suffix+meta.JsonSuffix)
+    fileCache := meta.NewFileCache(meta.RegionCacheType, fileName, &meta.ApiRegionList{}, false)
+    fileErr := fileCache.Load()
+    if fileErr == nil && !fileCache.IsExpired() {
+        if item, ok := fileCache.Data.(*meta.ApiRegionList); ok && item.RegionList != nil {
+            isLocalCache = true
+            return item, isLocalCache, nil
+        }
+    }
+
+    remoteRegionList, err := getApiRegionListFromRemote(service, config.RegionListUrl, split)
+    if err == nil {
+        regionListPath := meta.GetServicePath(service) + meta.RegionListDir
+        if err = util.MakeDirIfNotExist(regionListPath); err == nil {
+            newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
+            newCache.Write()
+        }
+        return remoteRegionList, isLocalCache, nil
+    }
+
+    if fileErr == nil && fileCache.IsExpired() {
+        fileCache.Write()
+        if item, ok := fileCache.Data.(*meta.ApiRegionList); ok && item.RegionList != nil {
+            isLocalCache = true
+            return item, isLocalCache, nil
+        }
+    }
+
+    return nil, isLocalCache, err
+}
+
 func getApiRegionListFromRemote(service, requestUrl string, operation []string) (*meta.ApiRegionList, error) {
     regionListUrl := fmt.Sprintf("%s?product_short=%s&api_name=%s", requestUrl, getServiceName(service), operation[0])
     if len(operation) == 2 {
@@ -570,6 +606,28 @@ func getProductTemplate(command *Command, region string) (*meta.ApiDefinition, e
     }
 
     return nil, err
+}
+
+// 根据region，接口名，语言拼接本地文件的文件名
+func getTemplateNamePrefix(region string, operation []string) (suffix string) {
+    suffix = operation[0]
+    if len(operation) == 2 && operation[1] != util.NullString {
+        // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
+        apiVersion := strings.ReplaceAll(operation[1], config.Colon, atSign)
+        suffix += underLine + apiVersion
+    }
+    if region != util.NullString {
+        suffix += underLine + region
+    }
+    suffix += underLine + getLangFormHeaderLang()
+    return
+}
+
+func getLangFormHeaderLang() string {
+    if requestHeaderLang == requestHeaderEn {
+        return util.LangEn
+    }
+    return util.LangCn
 }
 
 func isOpenApiV3(resultMap map[string]interface{}) bool {

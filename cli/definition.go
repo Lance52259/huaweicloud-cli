@@ -26,6 +26,7 @@ const (
 
     // 参数项目id  配置中的项目id systemProjectId 在config包中定义
     userProjectId         = "project_id"
+    userDomainId          = "domain_id"
     authorization         = "authorization"
     date                  = "date"
     contentTypeKey        = "content-type"
