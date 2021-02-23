@@ -35,7 +35,7 @@ type Context struct {
 }
 
 type JsonInputMap struct {
-    Path     map[string]string      `json:"path"`     // 请求的query位置上的参数
+    Path     map[string]string      `json:"path"`     // 请求的path位置上的参数
     Query    map[string]interface{} `json:"query"`    // 请求的query位置上的参数
     Body     map[string]interface{} `json:"body"`     // 请求的body位置上的参数
     FormData map[string]string      `json:"formData"` // 请求的formData位置上的参数
@@ -234,8 +234,8 @@ func (ctx *Context) setProfile(regionValue string) error {
             return util.UseError.FomatError(err)
         }
     }
-    if ctx.command.hasDomainIdParam {
-        domainIdKey, domainIdValue := ctx.getInputDomainId()
+    if ctx.command.hasDomainIdParam || config.IsGlobalService {
+        domainIdValue, domainIdKey := getReservedItemValueByName(ctx.authParams, config.DomainId)
         if err = tempProfile.SetDomainId(domainIdKey, domainIdValue); err != nil {
             return util.UseError.FomatError(err)
         }
@@ -284,29 +284,6 @@ func (ctx *Context) getJsonInputProjectId() (string, string) {
         }
     }
     return projectIdKey, projectIdValue
-}
-
-func (ctx *Context) getInputDomainId() (string, string) {
-    // 从jsonInput获取domain-id
-    systemDomainIdValue := ctx.getJsonInputDomainId()
-    if systemDomainIdValue != util.NullString {
-        return systemDomainIdValue, config.DomainId
-    }
-
-    // 从命令行获取domain-id,cli-domain-id
-    return getReservedItemValueByName(ctx.authParams, config.DomainId)
-}
-
-func (ctx *Context) getJsonInputDomainId() string {
-    if ctx.jsonInput == nil || ctx.jsonInput.Path == nil {
-        return util.NullString
-    }
-    for paramKey, paramValue := range ctx.jsonInput.Path {
-        if paramKey == config.DomainId {
-            return paramValue
-        }
-    }
-    return util.NullString
 }
 
 func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) {
@@ -602,12 +579,6 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
 
 // 全局服务的AK/SK模式时，请求头添加 "X-Domain-Id"
 func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest) error {
-    if len(ctx.authParams) > 0 {
-        domainId, _ := getReservedItemValueByName(ctx.authParams, config.DomainId)
-        if err := ctx.profile.SetDomainId(config.DomainId, domainId); err != nil {
-            return util.UseError.FomatError(err)
-        }
-    }
     if ctx.profile.DomainId == util.NullString {
         setDomainIdByRemote(ctx.profile)
     }

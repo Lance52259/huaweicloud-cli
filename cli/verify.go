@@ -177,12 +177,14 @@ func getRequiredParams(command *Command) []meta.InnerParam {
     var requiredParams []meta.InnerParam
     for index := 0; index < len(ParamsLib); index++ {
         innerParam := ParamsLib[index]
-        if innerParam.Position == string(path) && strings.EqualFold(innerParam.ParamName, userProjectId) && !isSpecialCategory(command.serviceCategory) {
-            command.hasProjectIdParam = true
+        if innerParam.Position == string(path) {
+            if strings.EqualFold(innerParam.ParamName, userProjectId) && !isSpecialCategory(command.serviceCategory) {
+                command.hasProjectIdParam = true
+            } else if strings.EqualFold(innerParam.ParamName, userDomainId) {
+                command.hasDomainIdParam = true
+            }
         }
-        if innerParam.Position == string(path) && strings.EqualFold(innerParam.ParamName, userDomainId) {
-            command.hasDomainIdParam = true
-        }
+
         if innerParam.Required && innerParam.SpecType != tagOneOf {
             requiredParams = append(requiredParams, innerParam)
         }

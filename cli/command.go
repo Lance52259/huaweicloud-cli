@@ -20,7 +20,7 @@ type Command struct {
     isMultiple          bool                     // 服务是否是多版本
     operation           string                   // 具体操作
     hasProjectIdParam   bool                     // 接口的project_id参数含义是否与系统参数project-id相同
-    hasDomainIdParam      bool                     // 接口的domain_id参数含义是否与系统参数domain-id相同
+    hasDomainIdParam    bool                     // 接口的domain_id参数含义是否与系统参数domain-id相同
     definition          *meta.ApiDefinition      // 命令模板
     isHelp              bool                     // 是否是 帮助命令
     isAutoComplete      bool                     // 是否是 自动补全
