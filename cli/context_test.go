@@ -8,7 +8,6 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "net/http"
-    "strings"
     "testing"
 )
 
@@ -25,7 +24,7 @@ var commonServiceCmd = []string{
     "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
 }
 
-func TestBuildContext(t *testing.T) {
+func TestNewCLIContext(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
 
@@ -72,6 +71,55 @@ func TestBuildContext(t *testing.T) {
 
 }
 
+func TestPutParamToCtxByPosition(t *testing.T) {
+    ctx := &Context{}
+    err := ctx.putParamToCtxByPosition(false, option, config.UserName, "--username=bb")
+    assert.Nil(t, err)
+    assert.True(t, len(ctx.inputParams) == len(ctx.authParams))
+    err = ctx.putParamToCtxByPosition(false, option, userProjectId, "--project_id=cc")
+    assert.Nil(t, err)
+    assert.Equal(t, 2, len(ctx.authParams))
+    err = ctx.putParamToCtxByPosition(true, body, config.Mode, "--mode=AKSK")
+    assert.Nil(t, err)
+    assert.Equal(t, 1, len(ctx.options))
+    err = ctx.putParamToCtxByPosition(true, "aaa", "test", "--test=AKSK")
+    assert.NotNil(t, err)
+}
+
+func TestIsAuthParamWithCli(t *testing.T) {
+    authParam, authParamWithCli := isAuthParamWithCli("aa")
+    assert.False(t, authParam)
+    assert.False(t, authParamWithCli)
+    authParam, authParamWithCli = isAuthParamWithCli(config.UserName)
+    assert.True(t, authParam)
+    assert.False(t, authParamWithCli)
+    authParam, authParamWithCli = isAuthParamWithCli(config.UserNameWithCli)
+    assert.True(t, authParam)
+    assert.True(t, authParamWithCli)
+    authParam, authParamWithCli = isAuthParamWithCli(config.Mode)
+    assert.False(t, authParam)
+    assert.False(t, authParamWithCli)
+}
+
+func TestUseAnonymousProfile(t *testing.T) {
+    SetInnerRequestFlag()
+    _ = meta.SetDefaultPath()
+    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
+    region, _, err := constructCommand(commonServiceCmd, command)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    ctx, err := NewCLIContext(command, commonServiceCmd, region)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--project_id=06057688bxxxxxxxxxxfc01fb35c740d", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
+    assert.ElementsMatch(t, authParam, ctx.authParams)
+    assert.True(t, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
+}
+
 func TestUseAnonymousParamCheck(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
@@ -90,24 +138,16 @@ func TestUseAnonymousParamCheck(t *testing.T) {
     assert.Equal(t, 3, len(checked))
 }
 
-func TestAddDomainIdHeader(t *testing.T) {
-    SetInnerRequestFlag()
-    _ = meta.SetDefaultPath()
-    serviceCmd := append(commonServiceCmd, "--domain-id=38xxxxxxxxxxxxxxxxxxxxxxxxxxxx28")
-    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
-    region, _, err := constructCommand(serviceCmd, command)
+func TestGetInputJsonFile(t *testing.T) {
+    ctx := &Context{options: []string{}}
+    err := ctx.getInputJsonFile()
     assert.Nil(t, err)
-    ctx, err := NewCLIContext(command, serviceCmd, region)
-    assert.Nil(t, err)
-    cliRequest, _ := ctx.constructCLIRequest()
-    config.IsGlobalService = true
-    err = ctx.addDomainIdHeader(&cliRequest)
-    assert.Equal(t, 1, len(cliRequest.Headers))
-    assert.Nil(t, err)
-    config.IsGlobalService = false
+    ctx.options = append(ctx.options, "--cli-jsonInput=aa.bb")
+    err = ctx.getInputJsonFile()
+    assert.NotNil(t, err)
 }
 
-func TestAddProjectIdHeader(t *testing.T) {
+func TestGetAnonymousAKSK(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
@@ -115,43 +155,105 @@ func TestAddProjectIdHeader(t *testing.T) {
     assert.Nil(t, err)
     ctx, err := NewCLIContext(command, commonServiceCmd, region)
     assert.Nil(t, err)
-    config.IsGlobalService = true
-    cliRequest, _ := ctx.constructCLIRequest()
-    config.IsGlobalService = false
-    ctx.command.hasProjectIdParam = true
-    err = ctx.profile.SetProjectId(config.SystemProjectId, "38xxxxxxxxxxxxxxxxxxxxxxxxxxxx28")
-    assert.Nil(t, err)
-    ctx.addProjectIdHeader(&cliRequest)
-    assert.Equal(t, 1, len(cliRequest.Headers))
-    assert.Nil(t, err)
+    accessKey, secretKey := ctx.getAnonymousAKSK()
+    assert.True(t, len(accessKey) > 0)
+    assert.True(t, len(secretKey) > 0)
 }
 
-func TestUseAnonymousProfile(t *testing.T) {
-    SetInnerRequestFlag()
-    _ = meta.SetDefaultPath()
-    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
-    region, _, err := constructCommand(commonServiceCmd, command)
-    assert.Nil(t, err)
-    ctx, err := NewCLIContext(command, commonServiceCmd, region)
-    assert.Nil(t, err)
-    authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--project_id=06057688bxxxxxxxxxxfc01fb35c740d", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
-    assert.ElementsMatch(t, authParam, ctx.authParams)
-    assert.True(t, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
+func TestGetInputProjectId(t *testing.T) {
+    command := Command{hasProjectIdParam: true}
+    ctx := &Context{command: &command, authParams: []string{"--project-id=xxx"}}
+    key, value := ctx.getInputProjectId()
+    assert.Equal(t, "xxx", value)
+    assert.Equal(t, "project-id", key)
+
+    ctx.authParams = []string{"--domain-id=xxx"}
+    key, value = ctx.getInputProjectId()
+    assert.Equal(t, util.NullString, value)
+    assert.Equal(t, util.NullString, key)
+
+    ctx.authParams = []string{"--cli-project-id=test01", "--project-id=test02"}
+    key, value = ctx.getInputProjectId()
+    assert.Equal(t, "test01", value)
+    assert.Equal(t, "cli-project-id", key)
+
+    ctx.authParams = []string{"--project_id=test01", "--cli-project-id=test02"}
+    key, value = ctx.getInputProjectId()
+    assert.Equal(t, "test01", value)
+    assert.Equal(t, "project_id", key)
+
+    ctx.authParams = []string{"--project_id=test01", "--cli-project-id=test02", "--project-id=test03"}
+    key, value = ctx.getInputProjectId()
+    assert.Equal(t, "test01", value)
+    assert.Equal(t, "project_id", key)
+
+    pathJsonInput := map[string]string{"project-id": "test04"}
+    jsonInput := &JsonInputMap{Path: pathJsonInput}
+    ctx.jsonInput = jsonInput
+    key, value = ctx.getInputProjectId()
+    assert.Equal(t, "test04", value)
+    assert.Equal(t, "project-id", key)
+
+    pathJsonInput["project_id"] = "test05"
+    ctx.jsonInput.Path = pathJsonInput
+    key, value = ctx.getInputProjectId()
+    assert.Equal(t, "test05", value)
+    assert.Equal(t, "project_id", key)
 }
 
-func TestGetApiRegionList(t *testing.T) {
-    InnerRequestFlag = true
-    _ = meta.SetDefaultPath()
-    operations, _, err := getServiceOperations("HWCloudCliTest")
-    assert.Nil(t, err)
-    standardOperation, _ := apiContainParamIgnoreCase("ImportApiIntoApiGroup/v1", operations)
-    assert.True(t, standardOperation != util.NullString)
-    if standardOperation == util.NullString {
-        return
+func TestGetJsonInputProjectId(t *testing.T) {
+    pathJsonInput := map[string]string{"project-id": "test01"}
+    ctx := &Context{}
+    key, value := ctx.getJsonInputProjectId()
+    assert.Equal(t, util.NullString, key)
+    assert.Equal(t, util.NullString, value)
+    ctx.jsonInput = &JsonInputMap{Path: pathJsonInput}
+    key, value = ctx.getJsonInputProjectId()
+    assert.Equal(t, "project-id", key)
+    assert.Equal(t, "test01", value)
+    pathJsonInput["project_id"] = "test02"
+    ctx.jsonInput.Path = pathJsonInput
+    key, value = ctx.getJsonInputProjectId()
+    assert.Equal(t, "project_id", key)
+    assert.Equal(t, "test02", value)
+}
+
+func TestAssignmentToPath(t *testing.T) {
+    srcTemplate := "/v3/projects/{{project_id}}/{{domain_id}}"
+    ctx := make(map[string]string, 2)
+    ctx["project_id"] = "project"
+    dstSrc := assignmentToPath(srcTemplate, ctx)
+    assert.Equal(t, "/v3/projects/project/{{domain_id}}", dstSrc)
+    ctx["domain_id"] = "domain"
+    dstSrc = assignmentToPath(srcTemplate, ctx)
+    assert.Equal(t, "/v3/projects/project/domain", dstSrc)
+    srcTemplate = "/v3/projects/{{project_id}}/{{domain_id}}/{{project_id}}"
+    dstSrc = assignmentToPath(srcTemplate, ctx)
+    assert.Equal(t, "/v3/projects/project/domain/project", dstSrc)
+}
+
+func TestIsPathValid(t *testing.T) {
+    path := "/v3/projects/{{project_id}}/{{domain_id}}"
+    err := isPathValid(path)
+    assert.NotNil(t, err)
+    if err != nil {
+        assert.Equal(t, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "project_id"), err.Error())
     }
-    contain, _, err := GetApiRegionList("HWCloudCliTest", strings.Split(standardOperation, util.RefSeparator))
+    path = "/v3/projects/{{project_id"
+    err = isPathValid(path)
+    assert.NotNil(t, err)
+    if err != nil {
+        assert.Equal(t, util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path), err.Error())
+    }
+    path = "/v3/projects/{project_id}"
+    err = isPathValid(path)
+    assert.NotNil(t, err)
+    if err != nil {
+        assert.Equal(t, util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path), err.Error())
+    }
+    path = "/v3/projects/project/domain"
+    err = isPathValid(path)
     assert.Nil(t, err)
-    assert.NotNil(t, contain)
 }
 
 func TestAddQueryParameters(t *testing.T) {
@@ -162,17 +264,6 @@ func TestAddQueryParameters(t *testing.T) {
     values = []interface{}{22}
     _, err = addQueryParameters("test1", values)
     assert.NotNil(t, err)
-}
-
-func TestTransformParam(t *testing.T) {
-    paramKey := "cli-username"
-    paramValue := "xxxx"
-    ctx := &Context{}
-    err := ctx.transformParam(paramKey, paramValue, true, false)
-    assert.Nil(t, err)
-    expectParam := util.ParamPrefix + paramKey + util.EqualSign + paramValue
-    assert.True(t, len(ctx.authParams) == 1)
-    assert.Equal(t, expectParam, ctx.authParams[0])
 }
 
 func TestBuildQuery(t *testing.T) {
@@ -203,37 +294,27 @@ func TestBuildQuery(t *testing.T) {
     assert.True(t, len(cliRequest.Query) > 0)
 }
 
-func TestPutParamToCtxByPosition(t *testing.T) {
-    ctx := &Context{}
-    err := ctx.putParamToCtxByPosition(false, option, config.UserName, "--username=bb")
-    assert.Nil(t, err)
-    assert.True(t, len(ctx.inputParams) == len(ctx.authParams))
-    err = ctx.putParamToCtxByPosition(false, option, userProjectId, "--project_id=cc")
-    assert.Nil(t, err)
-    assert.True(t, len(ctx.authParams) == 2)
-    err = ctx.putParamToCtxByPosition(true, body, config.Mode, "--mode=AKSK")
-    assert.Nil(t, err)
-    assert.True(t, len(ctx.options) == 1)
-    err = ctx.putParamToCtxByPosition(true, "aaa", "test", "--test=AKSK")
-    assert.NotNil(t, err)
+func TestGetAuthMode(t *testing.T) {
+    command := &Command{service: "obs"}
+    ctx := &Context{command: command}
+    authMode := ctx.getAuthMode()
+    assert.Equal(t, meta.ObsAkSk, authMode)
+    profile := &config.Profile{AuthMode: meta.AkSk}
+    ctx.profile = profile
+    ctx.command.service = "iam"
+    authMode = ctx.getAuthMode()
+    assert.Equal(t, meta.AkSk, authMode)
 }
 
-func TestIsAuthParamWithCli(t *testing.T) {
-    authParam, authParamWithCli := isAuthParamWithCli("aa")
-    assert.False(t, authParam)
-    assert.False(t, authParamWithCli)
-    authParam, authParamWithCli = isAuthParamWithCli(config.UserName)
-    assert.True(t, authParam)
-    assert.False(t, authParamWithCli)
-    authParam, authParamWithCli = isAuthParamWithCli(config.UserNameWithCli)
-    assert.True(t, authParam)
-    assert.True(t, authParamWithCli)
-    authParam, authParamWithCli = isAuthParamWithCli(config.Mode)
-    assert.False(t, authParam)
-    assert.False(t, authParamWithCli)
+func TestAddDomainIdHeader(t *testing.T) {
+    contextTemp := Context{profile: &config.Profile{DomainId: "TESTxxxxxxxxxxxxxxxxxxxxxxDOMAINID"}}
+    cliRequest := meta.CLIRequest{}
+    err := contextTemp.addDomainIdHeader(&cliRequest)
+    assert.Equal(t, 1, len(cliRequest.Headers))
+    assert.Nil(t, err)
 }
 
-func TestGetAnonymousAKSK(t *testing.T) {
+func TestAddProjectIdHeader(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
@@ -241,9 +322,26 @@ func TestGetAnonymousAKSK(t *testing.T) {
     assert.Nil(t, err)
     ctx, err := NewCLIContext(command, commonServiceCmd, region)
     assert.Nil(t, err)
-    accessKey, secretKey := ctx.getAnonymousAKSK()
-    assert.True(t, len(accessKey) > 0)
-    assert.True(t, len(secretKey) > 0)
+    config.IsGlobalService = true
+    cliRequest, _ := ctx.constructCLIRequest()
+    config.IsGlobalService = false
+    ctx.command.hasProjectIdParam = true
+    err = ctx.profile.SetProjectId(config.SystemProjectId, "38xxxxxxxxxxxxxxxxxxxxxxxxxxxx28")
+    assert.Nil(t, err)
+    ctx.addProjectIdHeader(&cliRequest)
+    assert.Equal(t, 1, len(cliRequest.Headers))
+    assert.Nil(t, err)
+}
+
+func TestTransformParam(t *testing.T) {
+    paramKey := "cli-username"
+    paramValue := "xxxx"
+    ctx := &Context{}
+    err := ctx.transformParam(paramKey, paramValue, true, false)
+    assert.Nil(t, err)
+    expectParam := util.ParamPrefix + paramKey + util.EqualSign + paramValue
+    assert.True(t, len(ctx.authParams) == 1)
+    assert.Equal(t, expectParam, ctx.authParams[0])
 }
 
 func TestGetOutPutParamsFromSlice(t *testing.T) {
@@ -385,78 +483,17 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
     assert.Contains(t, write.String(), "\"security_group_id\": \"security_group_id\"")
 }
 
-func TestGetInputJsonFile(t *testing.T) {
-    ctx := &Context{options: []string{}}
-    err := ctx.getInputJsonFile()
-    assert.Nil(t, err)
-    ctx.options = append(ctx.options, "--cli-jsonInput=aa.bb")
-    err = ctx.getInputJsonFile()
-    assert.NotNil(t, err)
-}
+func TestParseCliInputParam(t *testing.T) {
+    cmd := []string{"hcloud", "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1"}
+    targetMap := make(map[string]string)
+    targetMap[config.XAuthToken] = "1"
+    targetMap[config.Mode] = "token"
+    targetMap[config.ProfileField] = "test"
 
-func TestGetAuthMode(t *testing.T) {
-    command := &Command{service: "obs"}
-    ctx := &Context{command: command}
-    authMode := ctx.getAuthMode()
-    assert.Equal(t, meta.ObsAkSk, authMode)
-    profile := &config.Profile{AuthMode: meta.AkSk}
-    ctx.profile = profile
-    ctx.command.service = "iam"
-    authMode = ctx.getAuthMode()
-    assert.Equal(t, meta.AkSk, authMode)
-}
+    paramMap := parseInputParamToMap(cmd[3:])
+    assert.Equal(t, targetMap, paramMap)
 
-func TestAssignmentToPath(t *testing.T) {
-    srcTemplate := "/v3/projects/{{project_id}}/{{domain_id}}"
-    ctx := make(map[string]string, 2)
-    ctx["project_id"] = "project"
-    dstSrc := assignmentToPath(srcTemplate, ctx)
-    assert.Equal(t, "/v3/projects/project/{{domain_id}}", dstSrc)
-    ctx["domain_id"] = "domain"
-    dstSrc = assignmentToPath(srcTemplate, ctx)
-    assert.Equal(t, "/v3/projects/project/domain", dstSrc)
-    srcTemplate = "/v3/projects/{{project_id}}/{{domain_id}}/{{project_id}}"
-    dstSrc = assignmentToPath(srcTemplate, ctx)
-    assert.Equal(t, "/v3/projects/project/domain/project", dstSrc)
-}
-
-func TestIsPathValid(t *testing.T) {
-    path := "/v3/projects/{{project_id}}/{{domain_id}}"
-    err := isPathValid(path)
-    assert.NotNil(t, err)
-    if err != nil {
-        assert.Equal(t, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "project_id"), err.Error())
-    }
-    path = "/v3/projects/{{project_id"
-    err = isPathValid(path)
-    assert.NotNil(t, err)
-    if err != nil {
-        assert.Equal(t, util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path), err.Error())
-    }
-    path = "/v3/projects/{project_id}"
-    err = isPathValid(path)
-    assert.NotNil(t, err)
-    if err != nil {
-        assert.Equal(t, util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path), err.Error())
-    }
-    path = "/v3/projects/project/domain"
-    err = isPathValid(path)
-    assert.Nil(t, err)
-}
-
-func TestGetJsonInputProjectId(t *testing.T) {
-    pathJsonInput := map[string]string{"project-id": "test01"}
-    ctx := &Context{}
-    key, value := ctx.getJsonInputProjectId()
-    assert.Equal(t, util.NullString, key)
-    assert.Equal(t, util.NullString, value)
-    ctx.jsonInput = &JsonInputMap{Path: pathJsonInput}
-    key, value = ctx.getJsonInputProjectId()
-    assert.Equal(t, "project-id", key)
-    assert.Equal(t, "test01", value)
-    pathJsonInput["project_id"] = "test02"
-    ctx.jsonInput.Path = pathJsonInput
-    key, value = ctx.getJsonInputProjectId()
-    assert.Equal(t, "project_id", key)
-    assert.Equal(t, "test02", value)
+    cmd = []string{"hcloud", "configure", "set", "--cli-mode=token", "--cli-x-auth-token=1"}
+    paramMap = parseInputParamToMap(cmd[3:])
+    assert.Equal(t, map[string]string{config.ModeWithCli: "token", config.XAuthTokenWithCli: "1"}, paramMap)
 }

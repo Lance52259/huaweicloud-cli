@@ -7,6 +7,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "sort"
+    "strings"
     "testing"
 )
 
@@ -276,6 +277,21 @@ func TestGetProductTemplate(t *testing.T) {
     command.definition, err = getProductTemplate(command, region)
     assert.Nil(t, err)
     assert.NotNil(t, command.definition)
+}
+
+func TestGetApiRegionList(t *testing.T) {
+    InnerRequestFlag = true
+    _ = meta.SetDefaultPath()
+    operations, _, err := getServiceOperations("HWCloudCliTest")
+    assert.Nil(t, err)
+    standardOperation, _ := apiContainParamIgnoreCase("ImportApiIntoApiGroup/v1", operations)
+    assert.True(t, standardOperation != util.NullString)
+    if standardOperation == util.NullString {
+        return
+    }
+    contain, _, err := GetApiRegionList("HWCloudCliTest", strings.Split(standardOperation, util.RefSeparator))
+    assert.Nil(t, err)
+    assert.NotNil(t, contain)
 }
 
 func TestGetApiRegionListFromRemote(t *testing.T) {

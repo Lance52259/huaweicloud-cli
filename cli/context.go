@@ -35,7 +35,7 @@ type Context struct {
 }
 
 type JsonInputMap struct {
-    Path     map[string]string      `json:"path"`     // 请求的query位置上的参数
+    Path     map[string]string      `json:"path"`     // 请求的path位置上的参数
     Query    map[string]interface{} `json:"query"`    // 请求的query位置上的参数
     Body     map[string]interface{} `json:"body"`     // 请求的body位置上的参数
     FormData map[string]string      `json:"formData"` // 请求的formData位置上的参数
@@ -52,11 +52,7 @@ func NewCLIContext(command *Command, inputParams []string, regionValue string) (
         return nil, err
     }
 
-    var projectIdKey, projectIdValue string
-    if cliContext.command.hasProjectIdParam {
-        projectIdKey, projectIdValue = getInputProjectId(cliContext, inputParams)
-    }
-    err = cliContext.setProfile(regionValue, projectIdKey, projectIdValue)
+    err = cliContext.setProfile(regionValue)
     if err != nil {
         return nil, err
     }
@@ -112,7 +108,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
     return
 }
 
-// 按位置信息将参数方入ctx对象的指定位置
+// 按位置信息将参数放入ctx对象的指定位置
 func (ctx *Context) putParamToCtxByPosition(both bool, paramPosition ParamPosition, paramKey, item string) error {
     if both || paramPosition == option || paramKey == userProjectId {
         if authParam, _ := isAuthParamWithCli(paramKey); authParam {
@@ -169,7 +165,6 @@ func (ctx *Context) useAnonymousProfile(targetParam []string) bool {
 
 // 校验入参是否缺少获取权限信息相关的参数
 func (ctx *Context) useAnonymousParamCheck() []string {
-
     targetParamTemp := []string{config.UserName, config.Password, config.Domain}
     for _, v := range ctx.authParams {
         paramKey, _ := getParamDetail(v)
@@ -230,12 +225,22 @@ func (ctx *Context) getAnonymousAKSK() (accessKey, secretKey string) {
 }
 
 // 设置profile信息
-func (ctx *Context) setProfile(regionValue, projectIdKey, projectIdValue string) error {
+func (ctx *Context) setProfile(regionValue string) error {
     var err error
     tempProfile := &config.Profile{Region: regionValue}
-    if err = tempProfile.SetProjectId(projectIdKey, projectIdValue); err != nil {
-        return util.UseError.FomatError(err)
+    if ctx.command.hasProjectIdParam {
+        projectIdKey, projectIdValue := ctx.getInputProjectId()
+        if err = tempProfile.SetProjectId(projectIdKey, projectIdValue); err != nil {
+            return util.UseError.FomatError(err)
+        }
     }
+    if ctx.command.hasDomainIdParam || config.IsGlobalService {
+        domainIdValue, domainIdKey := getReservedItemValueByName(ctx.authParams, config.DomainId)
+        if err = tempProfile.SetDomainId(domainIdKey, domainIdValue); err != nil {
+            return util.UseError.FomatError(err)
+        }
+    }
+
     if ctx.useAnonymousProfile(AkSkAuthentication) {
         err = createAndSetAnonymousProfile(ctx, tempProfile)
     } else if ctx.useAnonymousProfile(UserAuthentication) {
@@ -246,17 +251,53 @@ func (ctx *Context) setProfile(regionValue, projectIdKey, projectIdValue string)
     return err
 }
 
-func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) {
-    if strings.EqualFold(obsServer, ctx.command.service) {
-        bucket := getItemValueByName(ctx.headerParams, util.HeaderHost)
-        if len(bucket) > 0 {
-            strArr := strings.Split(bucket, util.Separator)
-            if util.IsSelfDefHost(bucket) {
-                cliRequest.Host = strArr[0]
-                return
-            }
-            cliRequest.Host = strArr[0] + util.Separator + cliRequest.Host
+func (ctx *Context) getInputProjectId() (string, string) {
+    // 从jsonInput获取project_id,project-id
+    systemProjectIdKey, systemProjectIdValue := ctx.getJsonInputProjectId()
+    if systemProjectIdValue != util.NullString {
+        return systemProjectIdKey, systemProjectIdValue
+    }
+    // 从命令行获取project_id,project-id,cli-project-id
+    for index := 0; index < len(ctx.authParams); index++ {
+        projectIdKey, projectIdValue := getParamDetail(ctx.authParams[index])
+        if ctx.command.hasProjectIdParam && projectIdKey == userProjectId {
+            return projectIdKey, projectIdValue
+        } else if projectIdKey == config.SystemProjectIdWithCli || (projectIdKey == config.SystemProjectId && systemProjectIdValue == util.NullString) {
+            systemProjectIdKey = projectIdKey
+            systemProjectIdValue = projectIdValue
         }
+    }
+    return systemProjectIdKey, systemProjectIdValue
+}
+
+func (ctx *Context) getJsonInputProjectId() (string, string) {
+    var projectIdKey, projectIdValue string
+    if ctx.jsonInput == nil || ctx.jsonInput.Path == nil {
+        return projectIdKey, projectIdValue
+    }
+    for paramKey, paramValue := range ctx.jsonInput.Path {
+        if paramKey == userProjectId {
+            return paramKey, paramValue
+        } else if paramKey == config.SystemProjectId {
+            projectIdKey = paramKey
+            projectIdValue = paramValue
+        }
+    }
+    return projectIdKey, projectIdValue
+}
+
+func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) {
+    if !strings.EqualFold(obsServer, ctx.command.service) {
+        return
+    }
+    bucket := getItemValueByName(ctx.headerParams, util.HeaderHost)
+    if len(bucket) > 0 {
+        strArr := strings.Split(bucket, util.Separator)
+        if util.IsSelfDefHost(bucket) {
+            cliRequest.Host = strArr[0]
+            return
+        }
+        cliRequest.Host = strArr[0] + util.Separator + cliRequest.Host
     }
 }
 
@@ -284,6 +325,17 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userProjectId))
         }
         templateCtx[userProjectId] = ctx.profile.ProjectId
+    }
+
+    // 使用用户输入的domain-id或配置文件中的domain_id处理路径中的{{domain_id}}参数
+    if strings.Contains(cliRequest.Path, "{{domain_id}}") && config.IsKeyEmpty(templateCtx, userDomainId) {
+        if len(ctx.profile.DomainId) == 0 {
+            setDomainIdByRemote(ctx.profile)
+            if len(ctx.profile.DomainId) == 0 {
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userDomainId))
+            }
+        }
+        templateCtx[userDomainId] = ctx.profile.DomainId
     }
 
     cliRequest.Path = assignmentToPath(cliRequest.Path, templateCtx)
@@ -314,22 +366,6 @@ func isPathValid(path string) error {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, key[0]))
     }
     return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path))
-}
-
-func (ctx *Context) getJsonInputProjectId() (string, string) {
-    var projectIdKey, projectIdValue string
-    if ctx.jsonInput == nil || ctx.jsonInput.Path == nil {
-        return projectIdKey, projectIdValue
-    }
-    for paramKey, paramValue := range ctx.jsonInput.Path {
-        if paramKey == userProjectId {
-            return paramKey, paramValue
-        } else if paramKey == config.SystemProjectId {
-            projectIdKey = paramKey
-            projectIdValue = paramValue
-        }
-    }
-    return projectIdKey, projectIdValue
 }
 
 // 拼接request的query参数；如果单个的key对应的是数组,遍历数组拼接query字符串
@@ -543,12 +579,6 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
 
 // 全局服务的AK/SK模式时，请求头添加 "X-Domain-Id"
 func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest) error {
-    if len(ctx.authParams) > 0 {
-        domainId, _ := getReservedItemValueByName(ctx.authParams, config.DomainId)
-        if err := ctx.profile.SetDomainId(domainId); err != nil {
-            return util.UseError.FomatError(err)
-        }
-    }
     if ctx.profile.DomainId == util.NullString {
         setDomainIdByRemote(ctx.profile)
     }
@@ -631,63 +661,6 @@ func (ctx *Context) transformParam(paramKey, paramValue string, isReservedParam,
         return ctx.putParamToCtxByPosition(asOptionParam, option, paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue)
     }
     return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
-}
-
-// 根据region，接口名，语言拼接本地文件的文件名
-func getTemplateNamePrefix(region string, operation []string) (suffix string) {
-    suffix = operation[0]
-    if len(operation) == 2 && operation[1] != util.NullString {
-        // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
-        apiVersion := strings.ReplaceAll(operation[1], config.Colon, atSign)
-        suffix += underLine + apiVersion
-    }
-    if region != util.NullString {
-        suffix += underLine + region
-    }
-    suffix += underLine + getLangFormHeaderLang()
-    return
-}
-
-func getLangFormHeaderLang() string {
-    if requestHeaderLang == requestHeaderEn {
-        return util.LangEn
-    }
-    return util.LangCn
-}
-
-// 获取接口region列表
-func GetApiRegionList(service string, split []string) (*meta.ApiRegionList, bool, error) {
-    isLocalCache := false
-    suffix := getTemplateNamePrefix(meta.RegionListFile, split)
-    fileName := filepath.Join(meta.GetServicePath(service), meta.RegionListDir, suffix+meta.JsonSuffix)
-    fileCache := meta.NewFileCache(meta.RegionCacheType, fileName, &meta.ApiRegionList{}, false)
-    fileErr := fileCache.Load()
-    if fileErr == nil && !fileCache.IsExpired() {
-        if item, ok := fileCache.Data.(*meta.ApiRegionList); ok && item.RegionList != nil {
-            isLocalCache = true
-            return item, isLocalCache, nil
-        }
-    }
-
-    remoteRegionList, err := getApiRegionListFromRemote(service, config.RegionListUrl, split)
-    if err == nil {
-        regionListPath := meta.GetServicePath(service) + meta.RegionListDir
-        if err = util.MakeDirIfNotExist(regionListPath); err == nil {
-            newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
-            newCache.Write()
-        }
-        return remoteRegionList, isLocalCache, nil
-    }
-
-    if fileErr == nil && fileCache.IsExpired() {
-        fileCache.Write()
-        if item, ok := fileCache.Data.(*meta.ApiRegionList); ok && item.RegionList != nil {
-            isLocalCache = true
-            return item, isLocalCache, nil
-        }
-    }
-
-    return nil, isLocalCache, err
 }
 
 // 证书处理：beta环境自动忽略证书

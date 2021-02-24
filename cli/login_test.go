@@ -311,48 +311,6 @@ func TestCreateAndSetAnonymousProfile(t *testing.T) {
     assert.Equal(t, expectProfile.AuthMode, cliContext.profile.AuthMode)
 }
 
-func TestGetInputProjectId(t *testing.T) {
-    cmd := []string{"hcloud", "xx", "--project-id=xxx"}
-    command := Command{hasProjectIdParam: true}
-    ctx := &Context{command: &command}
-    key, value := getInputProjectId(ctx, cmd)
-    assert.Equal(t, "xxx", value)
-    assert.Equal(t, "project-id", key)
-
-    cmd = []string{"hcloud", "xxx", "--cli-region=xxx"}
-    key, value = getInputProjectId(ctx, cmd)
-    assert.Equal(t, util.NullString, value)
-    assert.Equal(t, util.NullString, key)
-
-    cmd = []string{"hcloud", "xxx", "--cli-project-id=test01", "--project-id=test02"}
-    key, value = getInputProjectId(ctx, cmd)
-    assert.Equal(t, "test01", value)
-    assert.Equal(t, "cli-project-id", key)
-
-    cmd = []string{"hcloud", "xxx", "--project_id=test01", "--cli-project-id=test02"}
-    key, value = getInputProjectId(ctx, cmd)
-    assert.Equal(t, "test01", value)
-    assert.Equal(t, "project_id", key)
-
-    cmd = []string{"hcloud", "xxx", "--project_id=test01", "--cli-project-id=test02", "--project-id=test03"}
-    key, value = getInputProjectId(ctx, cmd)
-    assert.Equal(t, "test01", value)
-    assert.Equal(t, "project_id", key)
-
-    pathJsonInput := map[string]string{"project-id": "test04"}
-    jsonInput := &JsonInputMap{Path: pathJsonInput}
-    ctx.jsonInput = jsonInput
-    key, value = getInputProjectId(ctx, cmd)
-    assert.Equal(t, "test04", value)
-    assert.Equal(t, "project-id", key)
-
-    pathJsonInput["project_id"] = "test05"
-    ctx.jsonInput.Path = pathJsonInput
-    key, value = getInputProjectId(ctx, cmd)
-    assert.Equal(t, "test05", value)
-    assert.Equal(t, "project_id", key)
-}
-
 func TestGetProjectIdFromRemote(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()

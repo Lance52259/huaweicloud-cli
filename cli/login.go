@@ -469,26 +469,6 @@ func createAndSetUserProfile(cliContext *Context, tempProfile *config.Profile) e
     return nil
 }
 
-func getInputProjectId(cliContext *Context, command []string) (string, string) {
-    // 从jsonInput获取project_id,project-id
-    systemProjectIdKey, systemProjectIdValue := cliContext.getJsonInputProjectId()
-    if systemProjectIdValue != util.NullString {
-        return systemProjectIdKey, systemProjectIdValue
-    }
-
-    // 从命令行获取project_id,project-id,cli-project-id
-    for index := 0; index < len(command); index++ {
-        projectIdKey, projectIdValue := getParamDetail(command[index])
-        if cliContext.command.hasProjectIdParam && projectIdKey == userProjectId {
-            return projectIdKey, projectIdValue
-        } else if projectIdKey == config.SystemProjectIdWithCli || (projectIdKey == config.SystemProjectId && systemProjectIdValue == util.NullString) {
-            systemProjectIdKey = projectIdKey
-            systemProjectIdValue = projectIdValue
-        }
-    }
-    return systemProjectIdKey, systemProjectIdValue
-}
-
 func setProjectIdByRemote(profile *config.Profile) {
     region := profile.Region
     if region == util.NullString {
@@ -531,7 +511,7 @@ func setDomainIdByRemote(profile *config.Profile) {
         return
     }
 
-    if err = profile.SetDomainId(domainId); err != nil {
+    if err = profile.SetDomainId(config.DomainId, domainId); err != nil {
         util.CLIDebug("Get domain id failed: " + err.Error())
         return
     }
