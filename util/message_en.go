@@ -92,6 +92,9 @@ func autoCompleteInitEN() {
     dictEN[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR] = "Failed to enable autocomplete. Only bash is supported for autocomplete of parameters."
     dictEN[MSG_AUTO_COMPLETE_HELP_TIP] = "Autocomplete for command lines. You can enable or disable autocomplete."
     dictEN[MSG_INTERACTIVE_UNKNOWN_ERROR] = "Unknown error."
+    dictEN[MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR] = "Command parsing error: %s"
+    dictEN[MSG_INTERACTIVE_WINDOWS_QUIT_TIPS] = "Use `Ctrl+C` to exit interactive mode."
+    dictEN[MSG_INTERACTIVE_LINUX_QUIT_TIPS] = "Use `Ctrl+C` to switch to the new command line, and then use `Ctrl+D` to exit the interactive mode."
 }
 
 func updateInitEN() {
@@ -280,6 +283,7 @@ func apiExplorerInitEN() {
     dictEN[MSG_INPUT_VALID_REGION_FAILED] = "%s does not support the value %s. The following region values are supported: %s"
     dictEN[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS] = "For details about the error, see the API error center at 'https://apierrorcenter.developer.huaweicloud.com/en-us/apierrorcenter?keyword=%s&product=%s'."
     dictEN[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS] = "For details about the error, see the API error center at 'https://apierrorcenter.developer.huaweicloud.com/apierrorcenter/errorcode?product=%s'."
+    dictEN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "Invoked failed, status code: %s"
 }
 
 func openApiInitEN() {

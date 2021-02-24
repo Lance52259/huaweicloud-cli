@@ -741,10 +741,11 @@ func setObjectParamValue(paramKey, paramValue string, upItem map[string]interfac
     }
 }
 
-func getKeyFromKeys(keys []string) string {
-    tempKey := keys[len(keys)-1]
-    if util.IsDigits(tempKey) {
-        tempKey = keys[len(keys)-2]
+func getKeyFromKeys(keys, paramKey []string) string {
+    keysLen := len(keys)
+    tempKey := keys[keysLen-1]
+    if util.IsDigits(tempKey) && len(paramKey) >= keysLen && paramKey[keysLen-1] == util.ParamArray {
+        tempKey = keys[keysLen-2]
     }
     return tempKey
 }
@@ -800,11 +801,12 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
         util.CLIDebug("BodyMap is nil.")
         return util.CliError.FomatError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
     }
+    splitParamKey := strings.Split("body."+innerParam.ParamName, util.Separator)
     item = bodyMap
     upItem = bodyMap
     for i := 0; i < len(keys); i++ {
         objName += keys[i] + util.Separator
-        if util.IsDigits(keys[i]) {
+        if util.IsDigits(keys[i]) && len(splitParamKey) > i && splitParamKey[i] == util.ParamArray {
             if index, err = handleArrayWhenSetParam(&item, &upItem, keys, i); err != nil {
                 return err
             }
@@ -829,7 +831,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
             upItem.(map[string]interface{})[keys[i]] = item
         }
     }
-    if err := checkAndSetParamValue(upItem.(map[string]interface{}), index, getKeyFromKeys(keys), paramValue, innerParam); err != nil {
+    if err := checkAndSetParamValue(upItem.(map[string]interface{}), index, getKeyFromKeys(keys, splitParamKey), paramValue, innerParam); err != nil {
         return util.UseError.FomatError(err)
     }
     return nil
@@ -1059,11 +1061,7 @@ func restInvoke(preRequest *meta.CLIRequest, profile *config.Profile, write io.W
 }
 
 func isSuccess(statusCode int) bool {
-    if statusCode >= 200 && statusCode < 300 {
-        return true
-    }
-
-    return false
+    return statusCode >= 200 && statusCode < 400
 }
 
 func isConnectError(statusCode int) bool {
@@ -1071,11 +1069,7 @@ func isConnectError(statusCode int) bool {
 }
 
 func isServerError(statusCode int) bool {
-    if statusCode >= 500 && statusCode < 600 {
-        return true
-    }
-
-    return false
+    return statusCode >= 500 && statusCode < 600
 }
 
 func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinition) bool {
@@ -1159,7 +1153,7 @@ func processResponse(response *http.Response, cliContext *Context) {
         return
     }
     if isServerError(response.StatusCode) || strings.Contains(contentType, htmlContentType) {
-        util.CliLogErrorAndPrintln(response.Status)
+        util.CliLogErrorAndErrorln(util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(response.StatusCode))))
         return
     }
     if bodyStr == util.NullString {
@@ -1286,13 +1280,12 @@ func ProcessCommand(inputCmd []string) {
         return
     }
 
+    write := io.Writer(os.Stdout)
     // 判断是否进入交互式模式
     if util.IsContainParam(ParamInteractive, inputCmd) {
-        execPrompt()
+        execPrompt(write)
         return
     }
-
-    write := io.Writer(os.Stdout)
 
     // 移除某些参数(--debug -y)
     inputCmd = removeSystemParam(inputCmd, util.ParamDebug, yes)
