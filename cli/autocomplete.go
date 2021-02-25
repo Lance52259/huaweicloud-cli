@@ -111,8 +111,7 @@ func (complete *Complete) getSystemParam() []prompt.Suggest {
         if systemOperationSuggest, ok := systemOperationSuggests[serviceName]; ok {
             return systemOperationSuggest
         }
-    }
-    if len(args) == 2 {
+    } else if len(args) == 2 {
         return getConfigureOrLogParam(serviceName, strings.ToLower(args[1]))
     }
     return nil
@@ -145,9 +144,7 @@ func (complete *Complete) getServiceParameter() []prompt.Suggest {
         serviceParamSlice := getParamSuggests(operationList)
         sortPromptSuggest(serviceParamSlice)
         return serviceParamSlice
-    }
-
-    if argsLen == 2 {
+    } else if argsLen == 2 {
         return complete.getServiceParam(serviceName, complete.Args[1])
     }
     return nil
@@ -215,10 +212,10 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
         if isNeedChangeDescription(&param, category) {
             description = getRegionOrProjectUsage(config.SystemProjectId)
         }
-        if description != util.NullString && param.ParamType != util.NullString {
+        if param.ParamType != util.NullString {
             description = "[" + param.ParamType + "] " + description
         }
-        if description != util.NullString && param.Required {
+        if param.Required {
             description = "(required) " + description
         }
         paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + param.ParamName, Description: description})
@@ -239,7 +236,7 @@ func (c *Command) getCommandRegion(allParam []string) (string, int) {
 // 当前region不正确时，提示正确的region值
 func (complete *Complete) completeRegionValue(regionIndex int, region string, regionList *meta.ApiRegionList) []prompt.Suggest {
     var paramSlice []prompt.Suggest
-    // region的值来自于cli-region的时候，切当前输入的参数非“--cli-region=x”时，不再提示region参数值
+    // region的值来自于cli-region的时候，且当前输入的参数非“--cli-region=x”时，不再提示region参数值
     if regionIndex == config.CliRegionMark && paramRegionWithCliEqual+region != complete.CurrentArgs {
         // 若错误的region来自于当前输入行的cli-region，则不再提示补全任何参数
         return paramSlice
@@ -289,7 +286,7 @@ func (complete *Complete) completeParamValues(compCommand *Command) []prompt.Sug
 // 自动补全时提示参数的value值选项，包括：bool类型，枚举类型，默认值
 func getParamValueFromYaml(param meta.InnerParam, paramKey string) []prompt.Suggest {
     if param.ParamType == string(booleanType) {
-        return []prompt.Suggest{{Text: paramKey + strconv.Quote("true")}, {Text: paramKey + strconv.Quote("false")}}
+        return []prompt.Suggest{{Text: paramKey + "true"}, {Text: paramKey + "false"}}
     }
     var paramSlice []prompt.Suggest
     if len(param.EnumValue) > 0 {
@@ -302,9 +299,16 @@ func getParamValueFromYaml(param meta.InnerParam, paramKey string) []prompt.Sugg
         sortPromptSuggest(paramSlice)
         return paramSlice
     }
-    if defaultStr, ok := param.Default.(string); ok && len(defaultStr) > 0 {
-        return append(paramSlice, prompt.Suggest{Text: paramKey + strconv.Quote(defaultStr)})
+    if param.Default != nil {
+        if param.ParamType == string(stringType) || param.ParamType == string(arrayStringType) {
+            if defaultStr, ok := param.Default.(string); ok {
+                return append(paramSlice, prompt.Suggest{Text: paramKey + strconv.Quote(defaultStr)})
+            }
+        } else {
+            return append(paramSlice, prompt.Suggest{Text: paramKey + fmt.Sprint(param.Default)})
+        }
     }
+
     return paramSlice
 }
 
@@ -395,23 +399,6 @@ func ParseCompletion(line, point string) *Complete {
     }
 }
 
-// 去除服务、接口、以及region中的"及'
-func removeQuote(args, paramArgs []string) ([]string, []string) {
-    for i, arg := range args {
-        arg = strings.Replace(arg, quoteSeparator, util.NullString, -1)
-        args[i] = strings.Replace(arg, oneQuoteSeparator, util.NullString, -1)
-    }
-
-    for j, paramArg := range paramArgs {
-        if strings.HasPrefix(paramArg, paramRegion) {
-            paramArg = strings.Replace(paramArg, quoteSeparator, util.NullString, -1)
-            paramArgs[j] = strings.Replace(paramArg, oneQuoteSeparator, util.NullString, -1)
-            break
-        }
-    }
-    return args, paramArgs
-}
-
 // 解析命令行信息
 func parseLineForAutoCompletion(line string, point int) []string {
     var param []rune
@@ -430,7 +417,7 @@ func parseLineForAutoCompletion(line string, point int) []string {
             param = nil
         case '"':
             param = append(param, char)
-            if line[index-1] == '\\' {
+            if index > 0 && line[index-1] == '\\' {
                 continue
             }
             inQuote = !inQuote

@@ -188,6 +188,8 @@ func CliLogErrorAndPrintln(msg ...interface{}) {
 
 // 设置debug, dry-run模式
 func SetCLIWorkMode(commandStr []string) {
+    DebugMode = false
+    DryRunMode = false
     for i := 0; i < len(commandStr); i++ {
         if commandStr[i] == ParamDebug {
             DebugMode = true

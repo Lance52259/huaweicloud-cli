@@ -318,6 +318,7 @@ const (
     paramRegionEqual        = "--region="
     paramRegionWithCli      = "--cli-region"
     paramRegionWithCliEqual = "--cli-region="
+    promptDefaultInitLen    = 7
 )
 
 const (

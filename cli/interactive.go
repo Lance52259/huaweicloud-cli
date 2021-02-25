@@ -47,17 +47,18 @@ func Executor(s string) {
     }
     args, err := shlex.Split(cmdStr)
     if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR, err.Error()))
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR, err.Error()))
         return
     }
-
+    util.SetCLIWorkMode(args)
+    SetCliIsMutual(args)
     ProcessCommand(args)
 }
 
 func PromptComplete(d prompt.Document) []prompt.Suggest {
     var result []prompt.Suggest
     text := util.HCloud + util.OneSpaceStr + d.Text
-    complete := ParseCompletion(text, strconv.Itoa(7+d.DisplayCursorPosition()))
+    complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+d.DisplayCursorPosition()))
     if complete != nil {
         completionList := complete.AutoCompletion()
         result = prompt.FilterHasPrefix(completionList, complete.CurrentArgs, true)

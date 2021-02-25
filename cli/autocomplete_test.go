@@ -122,54 +122,6 @@ func TestParseLineForAutoCompletion(t *testing.T) {
 
 }
 
-func TestRemoveQuote(t *testing.T) {
-    args := []string{
-        "\"hcloud\"",
-        "\"iam\"",
-        "\"UpdateDomain\"LoginPolicy\"",
-    }
-
-    paramArgs := []string{
-        "--region=\"cn-north-7\"",
-        "--test=\"cn-north-7\"",
-    }
-
-    args, paramArgs = removeQuote(args, paramArgs)
-    expectArgs := []string{
-        "hcloud",
-        "iam",
-        "UpdateDomainLoginPolicy",
-    }
-    expectParamArgs := []string{
-        "--region=cn-north-7",
-        "--test=\"cn-north-7\"",
-    }
-
-    assert.Equal(t, expectArgs, args)
-    assert.Equal(t, expectParamArgs, paramArgs)
-
-    args = []string{
-        "'hcloud",
-        "'iam'",
-        "'UpdateDomain\"LoginPolicy\"",
-    }
-
-    paramArgs = []string{
-        "--region='cn-north-7'",
-        "--test='cn-north-7'",
-    }
-
-    args, paramArgs = removeQuote(args, paramArgs)
-
-    expectParamArgs = []string{
-        "--region=cn-north-7",
-        "--test='cn-north-7'",
-    }
-
-    assert.Equal(t, expectArgs, args)
-    assert.Equal(t, expectParamArgs, paramArgs)
-}
-
 func TestGetServiceParam(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
@@ -568,8 +520,8 @@ func TestCompleteParamValues(t *testing.T) {
     assert.Nil(t, err)
     paramValues = complete.completeParamValues(command)
     except = []prompt.Suggest{
-        {Text: "--sendNotify=\"true\""},
-        {Text: "--sendNotify=\"false\""},
+        {Text: "--sendNotify=true"},
+        {Text: "--sendNotify=false"},
     }
     assert.Equal(t, except, paramValues)
     complete.CurrentArgs = "--country="
@@ -587,8 +539,8 @@ func TestGetParamValueFromYaml(t *testing.T) {
     }
     paramValues := getParamValueFromYaml(param, "--test=")
     except := []prompt.Suggest{
-        {Text: "--test=\"true\""},
-        {Text: "--test=\"false\""},
+        {Text: "--test=true"},
+        {Text: "--test=false"},
     }
     assert.Equal(t, except, paramValues)
     param = meta.InnerParam{
