@@ -9,6 +9,7 @@ require (
 	github.com/chzyer/logex v1.1.11-0.20170329064859-445be9e134b2 // indirect
 	github.com/chzyer/readline v0.0.0-20180603132655-2972be24d48e
 	github.com/chzyer/test v0.0.0-20180213035817-a1ea475d72b1 // indirect
+	github.com/google/shlex v0.0.0-20191202100458-e7afc7fbc510
 	github.com/gookit/color v1.2.8
 	github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.0.2-beta
 	github.com/inconshreveable/go-update v0.0.0-20160112193335-8152e7eb6ccf

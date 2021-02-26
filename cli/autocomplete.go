@@ -34,17 +34,13 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
     currentArgs := complete.CurrentArgs
     TimeoutMap[config.ReadTimeout] = 500 * time.Millisecond
     TimeoutMap[config.ConnectTimeout] = 200 * time.Millisecond
-    if len(args) > 1 {
+    if len(args) >= 1 {
         return complete.serviceAutoComplete()
     }
     if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
         if len(args) == 0 {
             // --help时补全参数
             return getPromptSuggest(paramCommand)
-        }
-        if strings.EqualFold(args[0], metaOperate) {
-            // meta --clear时补全参数
-            return []prompt.Suggest{{Text: clear, Description: util.GetMessage(util.MSG_META_USAGE_TIP)}}
         }
         return nil
     }
@@ -96,7 +92,7 @@ func PrintAutoComplete(services []prompt.Suggest, currentArgs string) {
 
 // 自动补全系统命令或服务接口参数
 func (complete *Complete) serviceAutoComplete() []prompt.Suggest {
-    if len(complete.Args) < 2 {
+    if len(complete.Args) < 1 {
         return nil
     }
     // 获取系统命令及参数
@@ -110,20 +106,13 @@ func (complete *Complete) serviceAutoComplete() []prompt.Suggest {
 // 获取系统命令或参数
 func (complete *Complete) getSystemParam() []prompt.Suggest {
     args := complete.Args
-    currentArgs := complete.CurrentArgs
     serviceName := strings.ToLower(args[0])
-    operationName := strings.ToLower(args[1])
-    if len(args) == 2 {
-        if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
-            return getConfigureOrLogParam(serviceName, operationName)
-        }
+    if len(args) == 1 {
         if systemOperationSuggest, ok := systemOperationSuggests[serviceName]; ok {
             return systemOperationSuggest
         }
-    }
-
-    if len(args) == 3 && currentArgs == util.NullString {
-        return getConfigureOrLogParam(serviceName, operationName)
+    } else if len(args) == 2 {
+        return getConfigureOrLogParam(serviceName, strings.ToLower(args[1]))
     }
     return nil
 }
@@ -145,14 +134,9 @@ func getConfigureOrLogParam(serviceName, apiName string) []prompt.Suggest {
 
 // 获取服务接口或参数
 func (complete *Complete) getServiceParameter() []prompt.Suggest {
-
+    argsLen := len(complete.Args)
     serviceName := strings.ToLower(complete.Args[0])
-    currentArgs := complete.CurrentArgs
-    operation := complete.Args[1]
-    if len(complete.Args) == 2 {
-        if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
-            return complete.getServiceParam(serviceName, operation)
-        }
+    if argsLen == 1 {
         operationList, _, err := getServiceOperations(serviceName)
         if err != nil {
             return nil
@@ -160,10 +144,8 @@ func (complete *Complete) getServiceParameter() []prompt.Suggest {
         serviceParamSlice := getParamSuggests(operationList)
         sortPromptSuggest(serviceParamSlice)
         return serviceParamSlice
-    }
-
-    if len(complete.Args) == 3 && currentArgs == util.NullString {
-        return complete.getServiceParam(serviceName, operation)
+    } else if argsLen == 2 {
+        return complete.getServiceParam(serviceName, complete.Args[1])
     }
     return nil
 }
@@ -186,7 +168,8 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
         return paramSlice
     }
     compCommand.isMultiple = operationList.IsMultiple
-    err = hasDuplicateParam(complete.Parameter)
+    allParam := append(complete.Parameter, complete.CurrentArgs)
+    err = hasDuplicateParam(allParam)
     if err != nil {
         return paramSlice
     }
@@ -194,7 +177,7 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
     if err != nil || regionList == nil {
         return paramSlice
     }
-    region, regionIndex := getRegionForYaml(complete.Parameter, compCommand.service, compCommand.operation, true)
+    region, regionIndex := compCommand.getCommandRegion(allParam)
     if !util.IsElemInSlice(region, regionList.RegionList) {
         return complete.completeRegionValue(regionIndex, region, regionList)
     }
@@ -229,10 +212,10 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
         if isNeedChangeDescription(&param, category) {
             description = getRegionOrProjectUsage(config.SystemProjectId)
         }
-        if description != util.NullString && param.ParamType != util.NullString {
+        if param.ParamType != util.NullString {
             description = "[" + param.ParamType + "] " + description
         }
-        if description != util.NullString && param.Required {
+        if param.Required {
             description = "(required) " + description
         }
         paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + param.ParamName, Description: description})
@@ -240,20 +223,32 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
     return paramSlice
 }
 
+// 获取当前region值,并去除值中的引号
+func (c *Command) getCommandRegion(allParam []string) (string, int) {
+    region, regionIndex := getRegionForYaml(allParam, c.service, c.operation, true)
+    unquoteRegion, err := strconv.Unquote(region)
+    if err == nil {
+        region = unquoteRegion
+    }
+    return region, regionIndex
+}
+
 // 当前region不正确时，提示正确的region值
 func (complete *Complete) completeRegionValue(regionIndex int, region string, regionList *meta.ApiRegionList) []prompt.Suggest {
     var paramSlice []prompt.Suggest
+    // region的值来自于cli-region的时候，且当前输入的参数非“--cli-region=x”时，不再提示region参数值
     if regionIndex == config.CliRegionMark && paramRegionWithCliEqual+region != complete.CurrentArgs {
         // 若错误的region来自于当前输入行的cli-region，则不再提示补全任何参数
         return paramSlice
     }
 
     regionKey := paramRegionEqual
+    // 命令行中已输入“--cli-region=x”/已存在“--region=xx”/正在输入“--cli-region=”时，提示“--cli-region=xxx”
     if (regionIndex == config.CliRegionMark || (regionIndex > 0 && len(complete.Parameter) > 1)) || strings.HasPrefix(paramRegionWithCliEqual, complete.CurrentArgs) {
         regionKey = paramRegionWithCliEqual
     }
     for _, value := range regionList.RegionList {
-        paramSlice = append(paramSlice, prompt.Suggest{Text: regionKey + value})
+        paramSlice = append(paramSlice, prompt.Suggest{Text: regionKey + strconv.Quote(value)})
     }
     sortPromptSuggest(paramSlice)
     return paramSlice
@@ -271,7 +266,7 @@ func (complete *Complete) completeParamValues(compCommand *Command) []prompt.Sug
         regionList, _, err := GetApiRegionList(compCommand.service, strings.Split(compCommand.operation, util.RefSeparator))
         if err == nil {
             for _, value := range regionList.RegionList {
-                paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + value})
+                paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(value)})
             }
             sortPromptSuggest(paramSlice)
         }
@@ -298,15 +293,22 @@ func getParamValueFromYaml(param meta.InnerParam, paramKey string) []prompt.Sugg
         for _, value := range param.EnumValue {
             enumStr, ok := value.(string)
             if ok {
-                paramSlice = append(paramSlice, prompt.Suggest{Text: paramKey + enumStr})
+                paramSlice = append(paramSlice, prompt.Suggest{Text: paramKey + strconv.Quote(enumStr)})
             }
         }
         sortPromptSuggest(paramSlice)
         return paramSlice
     }
-    if defaultStr, ok := param.Default.(string); ok && len(defaultStr) > 0 {
-        return append(paramSlice, prompt.Suggest{Text: paramKey + defaultStr})
+    if param.Default != nil {
+        if param.ParamType == string(stringType) || param.ParamType == string(arrayStringType) {
+            if defaultStr, ok := param.Default.(string); ok {
+                return append(paramSlice, prompt.Suggest{Text: paramKey + strconv.Quote(defaultStr)})
+            }
+        } else {
+            return append(paramSlice, prompt.Suggest{Text: paramKey + fmt.Sprint(param.Default)})
+        }
     }
+
     return paramSlice
 }
 
@@ -322,7 +324,7 @@ func (complete *Complete) getHiddenParams(service string) ([]string, bool, error
     for _, inputParam := range complete.Parameter {
         paramKey, paramValue := getParamDetail(inputParam)
         // 若当前输入行中有不规范参数，不再自动提示补全参数
-        if paramValue == util.NullString && !isHelp && !isNoValueParam(inputParam) && inputParam != complete.CurrentArgs {
+        if paramValue == util.NullString && !isHelp && !isNoValueParam(inputParam) {
             return nil, hasRegion, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, paramKey))
         }
         if strings.Contains(paramKey, util.ParamArray) || strings.Contains(paramKey, util.ParamObject) {
@@ -373,32 +375,23 @@ func ParseCompletion(line, point string) *Complete {
     allArgsLen := len(args)
     if allArgsLen == 0 {
         return nil
+    } else if allArgsLen == 1 {
+        return &Complete{}
     }
-    current := args[allArgsLen-1]
+    var current string
+    current = args[allArgsLen-1]
+    args = args[:allArgsLen-1]
 
     // 将args中以"-"为前缀的参数放至参数列表
     var paramArgs []string
-
-    for i := allArgsLen - 1; i >= 0; i-- {
+    for i := allArgsLen - 2; i >= 0; i-- {
         if strings.HasPrefix(args[i], util.ParamOnePrefix) {
             paramArgs = append(paramArgs, args[i])
             args = append(args[:i], args[i+1:]...)
         }
     }
-
-    if strings.HasSuffix(line, util.OneSpaceStr) {
-        current = util.NullString
-        args = args[1:]
-    } else {
-        if allArgsLen > 1 {
-            args = args[1:]
-        } else {
-            return &Complete{}
-        }
-    }
-
-    args, paramArgs = removeQuote(args, paramArgs)
-
+    // 去除命令行中的“hcloud”
+    args = args[1:]
     return &Complete{
         CurrentArgs: current,
         Args:        args,
@@ -406,34 +399,28 @@ func ParseCompletion(line, point string) *Complete {
     }
 }
 
-// 去除服务、接口、以及region中的"及'
-func removeQuote(args, paramArgs []string) ([]string, []string) {
-    for i, arg := range args {
-        arg = strings.Replace(arg, quoteSeparator, util.NullString, -1)
-        args[i] = strings.Replace(arg, oneQuoteSeparator, util.NullString, -1)
-    }
-
-    for j, paramArg := range paramArgs {
-        if strings.HasPrefix(paramArg, paramRegion) {
-            paramArg = strings.Replace(paramArg, quoteSeparator, util.NullString, -1)
-            paramArgs[j] = strings.Replace(paramArg, oneQuoteSeparator, util.NullString, -1)
-            break
-        }
-    }
-    return args, paramArgs
-}
-
 // 解析命令行信息
 func parseLineForAutoCompletion(line string, point int) []string {
     var param []rune
     args := make([]string, 0)
-    for _, char := range line[:point] {
+    var inQuote bool
+    for index, char := range line[:point] {
         switch char {
         case ' ', '\t':
+            if inQuote {
+                param = append(param, char)
+                continue
+            }
             if param != nil {
                 args = append(args, string(param))
             }
             param = nil
+        case '"':
+            param = append(param, char)
+            if index > 0 && line[index-1] == '\\' {
+                continue
+            }
+            inQuote = !inQuote
         default:
             param = append(param, char)
         }

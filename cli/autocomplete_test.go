@@ -21,7 +21,7 @@ func TestParseCompletion(t *testing.T) {
     completion := &Complete{
         Args: []string{"css",
             "ShowPolicy",
-            "",},
+        },
         CurrentArgs: "",
         Parameter:   []string{"--help"},
     }
@@ -73,78 +73,53 @@ func TestGetPromptSuggest(t *testing.T) {
 }
 
 func TestParseLineForAutoCompletion(t *testing.T) {
-    line1 := "hcloud css ShowPolicy "
-    point1 := 22
-    result1 := parseLineForAutoCompletion(line1, point1)
-
-    expectResult1 := []string{
+    line := "hcloud css ShowPolicy "
+    point := 22
+    result := parseLineForAutoCompletion(line, point)
+    expectResult := []string{
         "hcloud",
         "css",
         "ShowPolicy",
         "",
     }
-    assert.Equal(t, expectResult1, result1)
+    assert.Equal(t, expectResult, result)
 
-    line2 := "hcloud    configure set "
-    point2 := 24
-    result2 := parseLineForAutoCompletion(line2, point2)
-
-    expectResult2 := []string{
+    line = "hcloud    configure set "
+    point = 24
+    result = parseLineForAutoCompletion(line, point)
+    expectResult = []string{
         "hcloud",
         "configure",
         "set",
         "",
     }
-    assert.Equal(t, expectResult2, result2)
+    assert.Equal(t, expectResult, result)
 
-}
-
-func TestRemoveQuote(t *testing.T) {
-    args := []string{
-        "\"hcloud\"",
-        "\"iam\"",
-        "\"UpdateDomain\"LoginPolicy\"",
-    }
-
-    paramArgs := []string{
-        "--region=\"cn-north-7\"",
-        "--test=\"cn-north-7\"",
-    }
-
-    args, paramArgs = removeQuote(args, paramArgs)
-    expectArgs := []string{
+    line = `hcloud vpc "listvpcs" --project_name="\" ="\"" " --project_id="\" ="\"" `
+    point = 72
+    result = parseLineForAutoCompletion(line, point)
+    expectResult = []string{
         "hcloud",
-        "iam",
-        "UpdateDomainLoginPolicy",
+        "vpc",
+        "\"listvpcs\"",
+        "--project_name=\"\\\" =\"\\\"\" \"",
+        "--project_id=\"\\\" =\"\\\"\" ",
     }
-    expectParamArgs := []string{
-        "--region=cn-north-7",
-        "--test=\"cn-north-7\"",
+    assert.Equal(t, expectResult, result)
+
+    line = `hcloud SMN PublishMessage --message_structure="{ \"hps\": { \"msg\": { \"type\": 1, \"body\": { \"key\": \"value\" } } } }" --mess_struct="{ "hps": { "msg": { "type": 1, "body": { "key": "value" } } } }" `
+    point = 204
+    result = parseLineForAutoCompletion(line, point)
+    expectResult = []string{
+        "hcloud",
+        "SMN",
+        "PublishMessage",
+        "--message_structure=\"{ \\\"hps\\\": { \\\"msg\\\": { \\\"type\\\": 1, \\\"body\\\": { \\\"key\\\": \\\"value\\\" } } } }\"",
+        "--mess_struct=\"{ \"hps\": { \"msg\": { \"type\": 1, \"body\": { \"key\": \"value\" } } } }\"",
+        "",
     }
+    assert.Equal(t, expectResult, result)
 
-    assert.Equal(t, expectArgs, args)
-    assert.Equal(t, expectParamArgs, paramArgs)
-
-    args = []string{
-        "'hcloud",
-        "'iam'",
-        "'UpdateDomain\"LoginPolicy\"",
-    }
-
-    paramArgs = []string{
-        "--region='cn-north-7'",
-        "--test='cn-north-7'",
-    }
-
-    args, paramArgs = removeQuote(args, paramArgs)
-
-    expectParamArgs = []string{
-        "--region=cn-north-7",
-        "--test='cn-north-7'",
-    }
-
-    assert.Equal(t, expectArgs, args)
-    assert.Equal(t, expectParamArgs, paramArgs)
 }
 
 func TestGetServiceParam(t *testing.T) {
@@ -306,7 +281,7 @@ func TestPrintfWithFormat(t *testing.T) {
 }
 
 func TestGetSystemParam(t *testing.T) {
-    complete := Complete{Args: []string{configureOperate, util.NullString}, CurrentArgs: util.NullString}
+    complete := Complete{Args: []string{configureOperate}, CurrentArgs: util.NullString}
     param := complete.getSystemParam()
     expectResult := []prompt.Suggest{
         {Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)},
@@ -318,12 +293,12 @@ func TestGetSystemParam(t *testing.T) {
     }
     assert.Equal(t, expectResult, param)
 
-    complete = Complete{Args: []string{metaOperate, util.NullString}, CurrentArgs: util.NullString}
+    complete = Complete{Args: []string{metaOperate}, CurrentArgs: util.NullString}
     expectResult = []prompt.Suggest{{Text: clear, Description: util.GetMessage(util.MSG_META_USAGE_TIP)}}
     param = complete.getSystemParam()
     assert.Equal(t, expectResult, param)
 
-    complete = Complete{Args: []string{autoCompleteOperate, util.NullString}, CurrentArgs: util.NullString}
+    complete = Complete{Args: []string{autoCompleteOperate}, CurrentArgs: util.NullString}
     expectResult = []prompt.Suggest{
         {Text: config.On, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)},
         {Text: config.Off, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP)},
@@ -331,7 +306,7 @@ func TestGetSystemParam(t *testing.T) {
     param = complete.getSystemParam()
     assert.Equal(t, expectResult, param)
 
-    complete = Complete{Args: []string{logOperate, util.NullString}, CurrentArgs: util.NullString}
+    complete = Complete{Args: []string{logOperate}, CurrentArgs: util.NullString}
     expectResult = []prompt.Suggest{
         {Text: config.SetOperation, Description: util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)},
         {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)},
@@ -521,12 +496,12 @@ func TestCompleteParamValues(t *testing.T) {
     assert.Nil(t, err)
     paramValues := complete.completeParamValues(command)
     except := []prompt.Suggest{
-        {Text: "--flavor_id=CUSTOM-XG:X-X:X-X"},
-        {Text: "--flavor_id=LARGE-50G:4.0C:8G"},
-        {Text: "--flavor_id=MICRO-5G:0.5C:1G"},
-        {Text: "--flavor_id=SMALL-10G:1.0C:2G"},
-        {Text: "--flavor_id=STANDARD-30G:2.0C:4G"},
-        {Text: "--flavor_id=XLARGE-100G:4.0C:16G"},
+        {Text: "--flavor_id=\"CUSTOM-XG:X-X:X-X\""},
+        {Text: "--flavor_id=\"LARGE-50G:4.0C:8G\""},
+        {Text: "--flavor_id=\"MICRO-5G:0.5C:1G\""},
+        {Text: "--flavor_id=\"SMALL-10G:1.0C:2G\""},
+        {Text: "--flavor_id=\"STANDARD-30G:2.0C:4G\""},
+        {Text: "--flavor_id=\"XLARGE-100G:4.0C:16G\""},
     }
     assert.Equal(t, except, paramValues)
     complete.CurrentArgs = "--region="
@@ -535,8 +510,8 @@ func TestCompleteParamValues(t *testing.T) {
     assert.Nil(t, err)
     paramValues = complete.completeParamValues(command)
     except = []prompt.Suggest{
-        {Text: "--region=br-iaas-odin1"},
-        {Text: "--region=cn-north-7"},
+        {Text: "--region=\"br-iaas-odin1\""},
+        {Text: "--region=\"cn-north-7\""},
     }
     assert.Equal(t, except, paramValues)
     complete.CurrentArgs = "--sendNotify="
@@ -552,7 +527,7 @@ func TestCompleteParamValues(t *testing.T) {
     complete.CurrentArgs = "--country="
     paramValues = complete.completeParamValues(command)
     except = []prompt.Suggest{
-        {Text: "--country=chinaPR"},
+        {Text: "--country=\"chinaPR\""},
     }
     assert.Equal(t, except, paramValues)
 }
@@ -575,8 +550,8 @@ func TestGetParamValueFromYaml(t *testing.T) {
     }
     paramValues = getParamValueFromYaml(param, "--test=")
     except = []prompt.Suggest{
-        {Text: "--test=en-US"},
-        {Text: "--test=zh-CN"},
+        {Text: "--test=\"en-US\""},
+        {Text: "--test=\"zh-CN\""},
     }
     assert.Equal(t, except, paramValues)
     param = meta.InnerParam{
@@ -586,7 +561,7 @@ func TestGetParamValueFromYaml(t *testing.T) {
     }
     paramValues = getParamValueFromYaml(param, "--test=")
     except = []prompt.Suggest{
-        {Text: "--test=chinaPR"},
+        {Text: "--test=\"chinaPR\""},
     }
     assert.Equal(t, except, paramValues)
 }
@@ -603,7 +578,7 @@ func TestCompleteRegionValue(t *testing.T) {
     }
     suggests := complete.completeRegionValue(0, "cn-xx-2", regionList)
     except := []prompt.Suggest{
-        {Text: "--cli-region=cn-north-7"},
+        {Text: "--cli-region=\"cn-north-7\""},
     }
     assert.Equal(t, except, suggests)
 
@@ -612,8 +587,8 @@ func TestCompleteRegionValue(t *testing.T) {
     regionList.RegionList = []string{"cn-xx-4", "cn-xx-2"}
     suggests = complete.completeRegionValue(1, "cn-xx-3", regionList)
     except = []prompt.Suggest{
-        {Text: "--cli-region=cn-xx-2"},
-        {Text: "--cli-region=cn-xx-4"},
+        {Text: "--cli-region=\"cn-xx-2\""},
+        {Text: "--cli-region=\"cn-xx-4\""},
     }
     assert.Equal(t, except, suggests)
 
@@ -622,8 +597,8 @@ func TestCompleteRegionValue(t *testing.T) {
     regionList.RegionList = []string{"cn-xx-7", "cn-xx-1"}
     suggests = complete.completeRegionValue(-1, "cn-xx-2", regionList)
     except = []prompt.Suggest{
-        {Text: "--region=cn-xx-1"},
-        {Text: "--region=cn-xx-7"},
+        {Text: "--region=\"cn-xx-1\""},
+        {Text: "--region=\"cn-xx-7\""},
     }
     assert.Equal(t, except, suggests)
 
@@ -632,8 +607,8 @@ func TestCompleteRegionValue(t *testing.T) {
     regionList.RegionList = []string{"cn-xx-7", "cn-xx-1"}
     suggests = complete.completeRegionValue(-2, "c", regionList)
     except = []prompt.Suggest{
-        {Text: "--cli-region=cn-xx-1"},
-        {Text: "--cli-region=cn-xx-7"},
+        {Text: "--cli-region=\"cn-xx-1\""},
+        {Text: "--cli-region=\"cn-xx-7\""},
     }
     assert.Equal(t, except, suggests)
 
@@ -642,4 +617,31 @@ func TestCompleteRegionValue(t *testing.T) {
     regionList.RegionList = []string{"cn-xx-7", "cn-xx-1"}
     suggests = complete.completeRegionValue(-2, "cn-xx-2", regionList)
     assert.Nil(t, suggests)
+}
+
+func TestGetCommandRegion(t *testing.T) {
+    InnerRequestFlag = true
+    _ = meta.SetDefaultPath()
+    command := &Command{service: "HWCloudCliTest", serviceCategory: "测试", isAutoComplete: true}
+    operationList, err := isOperationValid(command, "AddResource")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    command.isMultiple = operationList.IsMultiple
+    region, index := command.getCommandRegion([]string{"--region=rr", "--cli-region=cc"})
+    assert.Equal(t, "cc", region)
+    assert.Equal(t, config.CliRegionMark, index)
+
+    region, index = command.getCommandRegion([]string{"--region=cc"})
+    assert.Equal(t, "cc", region)
+    assert.Equal(t, 0, index)
+
+    region, index = command.getCommandRegion([]string{"--vv=xx", "--region=\"cc\""})
+    assert.Equal(t, "cc", region)
+    assert.Equal(t, 1, index)
+
+    region, index = command.getCommandRegion([]string{"--vv=xx", "--name=vivian", "--region=\"cc "})
+    assert.Equal(t, "\"cc ", region)
+    assert.Equal(t, 2, index)
 }

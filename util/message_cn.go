@@ -92,6 +92,9 @@ func autoCompleteInitCN() {
     dictCN[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR] = "配置失败!参数自动补全仅支持bash"
     dictCN[MSG_AUTO_COMPLETE_HELP_TIP] = "命令行自动补全开关,包含自动补全的开启和关闭"
     dictCN[MSG_INTERACTIVE_UNKNOWN_ERROR] = "未知错误"
+    dictCN[MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR] = "命令解析错误:%s"
+    dictCN[MSG_INTERACTIVE_WINDOWS_QUIT_TIPS] = "使用`Ctrl+C`可退出交互模式"
+    dictCN[MSG_INTERACTIVE_LINUX_QUIT_TIPS] = "使用`Ctrl+C`可切换至新命令行,再使用`Ctrl+D`可退出交互模式"
 }
 
 func updateInitCN() {
@@ -301,6 +304,7 @@ func openApiInitCN() {
     dictCN[MSG_META_PARAM_NOT_ARRAY_ERROR] = "body中%s不是数组"
     dictCN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "构造请求体失败:解析%s参数的%s层级时异常,请清除缓存文件后重试"
     dictCN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "命令行中%s是多版本接口,默认使用该接口最新版本%s.若需指定其他版本,请将接口名修改为\"%s/版本号\""
+    dictCN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "调用失败,状态码:%s"
 }
 
 func otherInitCN() {
