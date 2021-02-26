@@ -23,30 +23,34 @@ import (
 )
 
 // 判断传入的api名称是否存在，存在时返回标准api名称(包含版本信息） 否则返回空字符串
-func apiContainParamIgnoreCase(key string, operations *meta.OperationList) (string, meta.OperationDefinition) {
+func apiContainParamIgnoreCase(operation string, operations *meta.OperationList) (string, meta.OperationDefinition, error) {
     var opeDef meta.OperationDefinition
     if operations == nil || len(operations.ApiList) == 0 {
-        return util.NullString, opeDef
+        return util.NullString, opeDef, util.CliError.FomatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
     }
-    split := strings.Split(key, util.RefSeparator)
+    split := strings.Split(operation, util.RefSeparator)
     if len(split) == 0 || len(split) > 2 {
-        return util.NullString, opeDef
+        return util.NullString, opeDef, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
     }
     var ok bool
     opeDef, ok = operations.ApiList[strings.ToLower(split[0])]
     if !ok {
-        return util.NullString, opeDef
+        return util.NullString, opeDef, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
     }
     if len(split) == 1 {
-        return opeDef.Name, opeDef
+        if operations.IsMultiple {
+            // 如果服务是多版本服务，则接口调用时必须传入版本信息
+            return opeDef.Name, opeDef, util.UseError.FomatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
+        }
+        return opeDef.Name, opeDef, nil
     }
-    // 输入服务名+版本号：服务名&版本号匹配，返回"服务名/最新版本号"
+    // 输入接口名+版本号：接口名&版本号匹配，返回"接口名/版本号"
     for _, version := range opeDef.Versions {
         if strings.EqualFold(version, split[1]) {
-            return combApiAndVersion(opeDef.Name, version), opeDef
+            return combApiAndVersion(opeDef.Name, version), opeDef, nil
         }
     }
-    return util.NullString, opeDef
+    return util.NullString, opeDef, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
 }
 
 func isServiceValid(service string) (string, string, error) {
@@ -98,15 +102,15 @@ func isOperationValid(command *Command, operation string) (*meta.OperationList, 
         return nil, err
     }
 
-    standardOperation, opeDef := apiContainParamIgnoreCase(operation, operations)
-    if standardOperation != util.NullString {
+    standardOperation, opeDef, opeErr := apiContainParamIgnoreCase(operation, operations)
+    if opeErr == nil {
         command.operation = standardOperation
         command.operationDefinition = opeDef
         return operations, nil
     }
 
     if !isLocalCache {
-        return operations, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
+        return operations, opeErr
     }
 
     remoteOperations, err := getOperationsFromRemote(command.service, config.ApiListUrl)
@@ -126,13 +130,13 @@ func isOperationValid(command *Command, operation string) (*meta.OperationList, 
         newCache.Write()
     }
 
-    standardOperation, opeDef = apiContainParamIgnoreCase(operation, operations)
-    if standardOperation != util.NullString {
+    standardOperation, opeDef, opeErr = apiContainParamIgnoreCase(operation, operations)
+    if opeErr == nil {
         command.operation = standardOperation
         command.operationDefinition = opeDef
         return operations, nil
     }
-    return remoteOperations, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
+    return remoteOperations, opeErr
 }
 
 func checkServiceAndOperation(commandStr []string, command *Command, write io.Writer) bool {
@@ -360,12 +364,8 @@ func addApiVersionInfo(command *Command, region string) {
         }
         sort.Sort(sort.Reverse(sort.StringSlice(command.operationDefinition.Versions)))
         targetVersion = command.operationDefinition.Versions[0]
-        if !command.isAutoComplete && command.isMultiple {
-            util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, split[0], targetVersion, split[0]))
-        }
         // 用户未传入region时，拼接该接口的Versions中第一个版本号，即最新的版本号
         command.operation += util.RefSeparator + targetVersion
-        return
     } else {
         if len(command.operationDefinition.RegionVersionMap) == 0 {
             return
@@ -373,9 +373,6 @@ func addApiVersionInfo(command *Command, region string) {
         if regions, ok := command.operationDefinition.RegionVersionMap[region]; ok && len(regions) > 0 {
             sort.Sort(sort.Reverse(sort.StringSlice(regions)))
             targetVersion = regions[0]
-            if !command.isAutoComplete && command.isMultiple && len(regions) > 1 {
-                util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, split[0], targetVersion, split[0]))
-            }
             // 用户未传入版本号时，拼接其第一个版本号，即最新的版本号
             command.operation += util.RefSeparator + targetVersion
         }

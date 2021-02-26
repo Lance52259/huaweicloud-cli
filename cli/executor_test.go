@@ -47,7 +47,7 @@ func TestCheckServiceCommand(t *testing.T) {
     assert.False(t, flag)
     assert.False(t, command.isMultiple)
 
-    serviceCmd = []string{"hcloud", "HWCloudCliTest", "AddResource"}
+    serviceCmd = []string{"hcloud", "HWCloudCliTest", "AddResource/v1"}
     command.isMultiple = false
     flag = checkServiceAndOperation(serviceCmd, command, write)
     assert.True(t, flag)
@@ -503,22 +503,24 @@ func TestIsOperationValid(t *testing.T) {
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest"}
     operationList, err := isOperationValid(command, "CreateDCSInstance")
+    assert.NotNil(t, err)
+    operationList, err = isOperationValid(command, "CreateDCSInstance/v1")
     assert.Nil(t, err)
     assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
-    operationList, err = isOperationValid(command, "CreatedCSInstance")
+    operationList, err = isOperationValid(command, "CreatedCSInstance/v1")
     assert.Nil(t, err)
     assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
-    operationList, err = isOperationValid(command, "crEAtedCSInstance")
+    operationList, err = isOperationValid(command, "crEAtedCSInstance/v1")
     assert.Nil(t, err)
     assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
-    operationList, err = isOperationValid(command, "CREATEDCSINSTANCE")
+    operationList, err = isOperationValid(command, "CREATEDCSINSTANCE/v1")
     assert.Nil(t, err)
     assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
-    operationList, err = isOperationValid(command, "CreateDCSInstanceTEST")
+    operationList, err = isOperationValid(command, "CreateDCSInstanceTEST/v1")
     assert.NotNil(t, err)
     assert.NotEqual(t, "CreateDCSInstanceTEST", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
@@ -649,14 +651,19 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
         api = operation
         break
     }
-    standApi, definition := apiContainParamIgnoreCase(api, operations)
+    standApi, definition, opeErr := apiContainParamIgnoreCase(api, operations)
+    assert.NotNil(t, opeErr)
     assert.Equal(t, api, strings.ToLower(standApi))
     assert.NotNil(t, definition)
     assert.NotNil(t, definition.RegionVersionMap)
     versionList, ok := definition.RegionVersionMap["br-iaas-odin1"]
     assert.True(t, ok)
     api += util.RefSeparator + versionList[len(versionList)-1]
-    standApi, definition = apiContainParamIgnoreCase(api, operations)
+    standApi, definition, opeErr = apiContainParamIgnoreCase(api, operations)
+    assert.Nil(t, opeErr)
+    if opeErr != nil {
+        return
+    }
     assert.Equal(t, api, strings.ToLower(standApi))
     assert.NotNil(t, definition)
     assert.NotNil(t, definition.RegionVersionMap)

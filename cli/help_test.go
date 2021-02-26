@@ -284,7 +284,11 @@ func TestGetApiRegionList(t *testing.T) {
     _ = meta.SetDefaultPath()
     operations, _, err := getServiceOperations("HWCloudCliTest")
     assert.Nil(t, err)
-    standardOperation, _ := apiContainParamIgnoreCase("ImportApiIntoApiGroup/v1", operations)
+    standardOperation, _, opeErr := apiContainParamIgnoreCase("ImportApiIntoApiGroup/v1", operations)
+    assert.Nil(t, opeErr)
+    if opeErr != nil {
+        return
+    }
     assert.True(t, standardOperation != util.NullString)
     if standardOperation == util.NullString {
         return

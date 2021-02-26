@@ -304,7 +304,6 @@ func openApiInitEN() {
     dictEN[MSG_META_BODY_STR_PARSE_FAILED_ERROR] = "Failed to parse the request body."
     dictEN[MSG_META_PARAM_NOT_ARRAY_ERROR] = "The %s parameter in the message body is not an array."
     dictEN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "Failed to construct the request body. An exception occurred when parsing the %s parameter's % level. Clear the cache and try again."
-    dictEN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "%s in the command line is a multi-version API, and the latest version %s of the API is used by default. To specify another version, please modify the API name to \"%s/versionNumber\"."
 }
 
 func otherInitEN() {

@@ -23,7 +23,6 @@ type Command struct {
     hasDomainIdParam    bool                     // 接口的domain_id参数含义是否与系统参数domain-id相同
     definition          *meta.ApiDefinition      // 命令模板
     isHelp              bool                     // 是否是 帮助命令
-    isAutoComplete      bool                     // 是否是 自动补全
     operationDefinition meta.OperationDefinition // 目标接口的region和版本信息
 
     // context解析后接口调用前调用
@@ -68,10 +67,6 @@ func getParamMessage(operations *meta.OperationList) []string {
         }
     } else {
         for _, opeDef := range operations.ApiList {
-            if len(opeDef.Versions) <= 1 {
-                operationList = append(operationList, opeDef.Name)
-                continue
-            }
             for _, version = range opeDef.Versions {
                 operationList = append(operationList, combApiAndVersion(opeDef.Name, version))
             }
@@ -91,10 +86,6 @@ func getParamSuggests(operations *meta.OperationList) []prompt.Suggest {
         return operationList
     }
     for _, opeDef := range operations.ApiList {
-        if len(opeDef.Versions) <= 1 {
-            operationList = append(operationList, prompt.Suggest{Text: opeDef.Name, Description: getParamDescription(opeDef)})
-            continue
-        }
         for _, version = range opeDef.Versions {
             name := combApiAndVersion(opeDef.Name, version)
             if desc, ok := opeDef.Suggests[version]; ok {
