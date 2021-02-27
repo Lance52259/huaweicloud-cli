@@ -303,7 +303,6 @@ func openApiInitCN() {
     dictCN[MSG_META_BODY_STR_PARSE_FAILED_ERROR] = "解析请求中body体内容失败"
     dictCN[MSG_META_PARAM_NOT_ARRAY_ERROR] = "body中%s不是数组"
     dictCN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "构造请求体失败:解析%s参数的%s层级时异常,请清除缓存文件后重试"
-    dictCN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "命令行中%s是多版本接口,默认使用该接口最新版本%s.若需指定其他版本,请将接口名修改为\"%s/版本号\""
     dictCN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "调用失败,状态码:%s"
 }
 

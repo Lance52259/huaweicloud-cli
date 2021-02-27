@@ -128,7 +128,7 @@ func TestGetServiceParam(t *testing.T) {
     tempLang := util.Language
     util.Language = util.LangCn
     complete := &Complete{Parameter: []string{"--region=br-iaas-odin1"}}
-    result := complete.getServiceParam("HWCloudCliTest", "AddResource")
+    result := complete.getServiceParam("HWCloudCliTest", "AddResource/v1")
     expectedResult := []prompt.Suggest{
         {Text: "--X-Access-Token", Description: "(required) [string] token鉴权"},
         {Text: "--[N].count", Description: "(required) [integer] 资源数量"},
@@ -622,8 +622,8 @@ func TestCompleteRegionValue(t *testing.T) {
 func TestGetCommandRegion(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    command := &Command{service: "HWCloudCliTest", serviceCategory: "测试", isAutoComplete: true}
-    operationList, err := isOperationValid(command, "AddResource")
+    command := &Command{service: "HWCloudCliTest", serviceCategory: "测试"}
+    operationList, err := isOperationValid(command, "AddResource/v1")
     assert.Nil(t, err)
     if err != nil {
         return

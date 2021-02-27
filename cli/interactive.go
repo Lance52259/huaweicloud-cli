@@ -34,9 +34,9 @@ func execPrompt(write io.Writer) {
 // 打印退出交互模式的方法
 func printExitPromptMessage(write io.Writer) {
     if util.IsWindows() {
-        fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_INTERACTIVE_WINDOWS_QUIT_TIPS))
+        util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_WINDOWS_QUIT_TIPS))
     } else if !util.IsMacOS() {
-        fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_INTERACTIVE_LINUX_QUIT_TIPS))
+        util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_LINUX_QUIT_TIPS))
     }
 }
 

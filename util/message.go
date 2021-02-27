@@ -288,7 +288,6 @@ const (
     MSG_API_HELP_TIP                                         = "API_HELP_TIP"
     MSG_SYSTEM_HELP_TIP                                      = "SYSTEM_HELP_TIP"
     MSG_CONFIGURE_INIT_TIP                                   = "CONFIGURE_INIT_TIP"
-    MSG_MULTIPLE_VERSION_OPERATION_TIP                       = "MULTIPLE_VERSION_OPERATION_TIP"
     MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR                    = "OUTPUT_ROWS_PARAM_INCORRECT_ERROR"
     MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR                    = "OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR"
     MSG_UNSUPPORTED_PRINT_ERROR                              = "UNSUPPORTED_PRINT_ERROR"

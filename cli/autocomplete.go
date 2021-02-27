@@ -162,7 +162,7 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
     if err != nil {
         return paramSlice
     }
-    compCommand := &Command{service: standardService, serviceCategory: category, isAutoComplete: true}
+    compCommand := &Command{service: standardService, serviceCategory: category}
     operationList, err := isOperationValid(compCommand, operation)
     if err != nil {
         return paramSlice
