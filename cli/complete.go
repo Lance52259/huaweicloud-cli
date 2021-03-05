@@ -30,7 +30,7 @@ func openAutoComplete() {
         return
     }
     for _, i := range installers {
-        err := i.InstallCompletion(s, bin)
+        err = i.InstallCompletion(s, bin)
         if err != nil {
             util.Errorln(err)
             return
@@ -53,7 +53,7 @@ func closeAutoComplete() {
         return
     }
     for _, i := range installers {
-        err := i.UninstallCompletion(s, bin)
+        err = i.UninstallCompletion(s, bin)
         if err != nil {
             util.Errorln(err)
             return
@@ -115,7 +115,7 @@ func getCompleteBash() (i []completionInstaller) {
     for _, rc := range [...]string{".bashrc", ".bash_profile", ".bash_login", ".profile"} {
         if file := checkFilePath(rc); file != util.NullString {
             i = append(i, bashInstaller{file})
-            break
+            return
         }
     }
     return
@@ -128,7 +128,7 @@ func checkFilePath(name string) string {
         return util.NullString
     }
     path := filepath.Join(homePath, name)
-    if _, err := os.Stat(path); err != nil {
+    if _, err = os.Stat(path); err != nil {
         return util.NullString
     }
     return path
@@ -146,7 +146,7 @@ func lineInFile(name string, lookFor string) bool {
     var prefix []byte
     for {
         line, isPrefix, err := r.ReadLine()
-        if err == io.EOF || err != nil {
+        if err != nil {
             util.CLIDebug("Failed to read:" + err.Error())
             return false
         }

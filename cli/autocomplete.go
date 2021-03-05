@@ -159,16 +159,7 @@ func (complete *Complete) getSystemParam() []prompt.Suggest {
     var suggestList []prompt.Suggest
     if len(args) == 1 {
         if serviceName == metaOperate {
-            // 校验当前已输入meta命令系统参数的合法性
-            for _, param := range complete.Parameter {
-                if strings.EqualFold(paramHelp, param) || strings.EqualFold(clear, param) {
-                    return suggestList
-                }
-                if !util.IsContainParam(param, cliSysParamWhiteList) {
-                    return suggestList
-                }
-            }
-            return []prompt.Suggest{{Text: clear, Description: util.GetMessage(util.MSG_META_USAGE_TIP)}}
+            return completeMetaParam(complete.Parameter)
         } else if systemOperationSuggest, ok := systemOperationSuggests[serviceName]; ok {
             return systemOperationSuggest
         }
@@ -176,6 +167,20 @@ func (complete *Complete) getSystemParam() []prompt.Suggest {
         return complete.getConfigureOrLogParam(serviceName, strings.ToLower(args[1]))
     }
     return suggestList
+}
+
+// 校验和补全meta命令的参数
+func completeMetaParam(params []string) []prompt.Suggest {
+    // 校验当前已输入meta命令系统参数的合法性
+    for _, param := range params {
+        if strings.EqualFold(paramHelp, param) || strings.EqualFold(clear, param) {
+            return nil
+        }
+        if !util.IsContainParam(param, cliSysParamWhiteList) {
+            return nil
+        }
+    }
+    return []prompt.Suggest{{Text: clear, Description: util.GetMessage(util.MSG_META_USAGE_TIP)}}
 }
 
 // 获取configure或log的相关参数
@@ -191,9 +196,8 @@ func (complete *Complete) getConfigureOrLogParam(serviceName, apiName string) []
         }
         if strings.Contains(complete.CurrentArgs, util.EqualSign) {
             return complete.completeSysParamValues()
-        } else {
-            return complete.getPromptSuggest(confParameter)
         }
+        return complete.getPromptSuggest(confParameter)
     } else if serviceName == logOperate {
         logParameter, ok := logParameters[apiName]
         if !ok {
@@ -205,9 +209,8 @@ func (complete *Complete) getConfigureOrLogParam(serviceName, apiName string) []
         }
         if strings.Contains(complete.CurrentArgs, util.EqualSign) {
             return complete.completeSysParamValues()
-        } else {
-            return complete.getPromptSuggest(logParameter)
         }
+        return complete.getPromptSuggest(logParameter)
     }
     return nil
 }
@@ -235,8 +238,7 @@ func buildSysParamValueSuggest(currentParamKey string) []prompt.Suggest {
         for _, value := range sysParamValue {
             paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(value)})
         }
-    }
-    if currentParamKey == config.ProfileField {
+    } else if currentParamKey == config.ProfileField {
         configuration, err := config.GetConfiguration()
         if err != nil || len(configuration.Profiles) == 0 {
             return paramSlice

@@ -644,7 +644,7 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
 }
 
 func TestCheckInputParamAllow(t *testing.T) {
-    innerParams := []meta.InnerParam{}
+    var innerParams []meta.InnerParam
     allow := checkInputParamAllow("--hElp", innerParams)
     assert.True(t, allow)
 
@@ -671,4 +671,18 @@ func TestCheckInputParamAllow(t *testing.T) {
 
     allow = checkInputParamAllow("a.cc.b.3", innerParams)
     assert.False(t, allow)
+}
+
+func TestCompleteMetaParam(t *testing.T) {
+    suggest := completeMetaParam([]string{"-Y", "--deBug"})
+    assert.Equal(t, 1, len(suggest))
+
+    suggest = completeMetaParam([]string{"--Help"})
+    assert.Equal(t, 0, len(suggest))
+
+    suggest = completeMetaParam([]string{"--aa"})
+    assert.Equal(t, 0, len(suggest))
+
+    suggest = completeMetaParam([]string{"--clear"})
+    assert.Equal(t, 0, len(suggest))
 }

@@ -23,7 +23,7 @@ func execPrompt(write io.Writer) {
         prompt.OptionShowCompletionAtStart(),
         prompt.OptionTitle(util.HCloud),
         prompt.OptionCompletionOnDown(),
-        prompt.OptionMaxSuggestion(14),
+        prompt.OptionMaxSuggestion(promptDefaultMaxNum),
     )
     defer func() {
         if r := recover(); r != nil {

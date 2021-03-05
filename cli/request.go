@@ -186,7 +186,7 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) error {
         }
     }
 
-    if 0 == len(queryStr) {
+    if len(queryStr) == 0 {
         return nil
     }
 

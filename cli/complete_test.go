@@ -19,18 +19,20 @@ func TestOpenAutoComplete(t *testing.T) {
 
 func TestInstallCompletion(t *testing.T) {
     var bashShell bashInstaller
-
     err := createFile("testBash.txt", "hcloud")
-    if err == nil {
-        bashShell.shellPath = "testBash.txt"
-        err = bashShell.InstallCompletion("testA", "testB")
-        assert.Nil(t, err)
-
-        err = bashShell.InstallCompletion("testA", "testB")
-        assert.EqualError(t, err, "[USE_ERROR]已配置命令自动补全,不能重复配置")
-
-        _ = os.Remove("testBash.txt")
+    assert.Nil(t, err)
+    if err != nil {
+        return
     }
+    bashShell.shellPath = "testBash.txt"
+    err = bashShell.InstallCompletion("testA", "testB")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    err = bashShell.InstallCompletion("testA", "testB")
+    assert.EqualError(t, err, "[USE_ERROR]已配置命令自动补全,不能重复配置")
+    _ = os.Remove("testBash.txt")
 
 }
 
