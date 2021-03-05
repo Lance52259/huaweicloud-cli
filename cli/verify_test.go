@@ -94,10 +94,10 @@ func TestIsNoValueParam(t *testing.T) {
 
 func TestGetParamDetail(t *testing.T) {
     paramKey, paramValue := getParamDetail("--HELP")
-    assert.Equal(t, "HELP", paramKey)
+    assert.Equal(t, "--HELP", paramKey)
     assert.Equal(t, util.NullString, paramValue)
     paramKey, paramValue = getParamDetail("-y")
-    assert.Equal(t, util.NullString, paramKey)
+    assert.Equal(t, "-y", paramKey)
     assert.Equal(t, util.NullString, paramValue)
     paramKey, paramValue = getParamDetail("--key=")
     assert.Equal(t, paramValue, util.NullString)
@@ -633,4 +633,23 @@ func TestIsSpecialCategory(t *testing.T) {
     assert.True(t, result)
     result = isSpecialCategory("DevCloud")
     assert.True(t, result)
+}
+
+func TestCheckCompParamFormatAndDup(t *testing.T) {
+    complete := &Complete{Parameter: []string{"--lang=", "--help"}, CurrentArgs: "--lang"}
+    dup := checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs)
+    assert.True(t, dup)
+
+    complete.CurrentArgs = "--lang="
+    dup = checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs)
+    assert.False(t, dup)
+
+    complete.Parameter = []string{"--lang=en", "--help=rr"}
+    dup = checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs)
+    assert.False(t, dup)
+
+    complete.Parameter = []string{"--lang=en", "--debuG", "--mode=AKSK"}
+    complete.CurrentArgs = "--profile="
+    dup = checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs)
+    assert.True(t, dup)
 }

@@ -1,0 +1,131 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+package cli
+
+import (
+    "github.com/stretchr/testify/assert"
+    "hwcloudcli/util"
+    "io/ioutil"
+    "os"
+    "path/filepath"
+    "runtime"
+    "testing"
+)
+
+func TestOpenAutoComplete(t *testing.T) {
+    openAutoComplete()
+    closeAutoComplete()
+    assert.True(t, true)
+}
+
+func TestInstallCompletion(t *testing.T) {
+    var bashShell bashInstaller
+
+    err := createFile("testBash.txt", "hcloud")
+    if err == nil {
+        bashShell.shellPath = "testBash.txt"
+        err = bashShell.InstallCompletion("testA", "testB")
+        assert.Nil(t, err)
+
+        err = bashShell.InstallCompletion("testA", "testB")
+        assert.EqualError(t, err, "[USE_ERROR]已配置命令自动补全,不能重复配置")
+
+        _ = os.Remove("testBash.txt")
+    }
+
+}
+
+func TestUninstallCompletion(t *testing.T) {
+    var bashShell bashInstaller
+
+    err := createFile("bashTest.txt", "hcloud")
+    if err == nil {
+        bashShell.shellPath = "bashTest.txt"
+        err = bashShell.InstallCompletion("test1", "test2")
+        assert.Nil(t, err)
+
+        err = bashShell.UninstallCompletion("test2", "test1")
+        assert.EqualError(t, err, "[USE_ERROR]尚未配置命令自动补全,请先使用`hcloud auto-complete on`配置")
+
+        err = bashShell.UninstallCompletion("test1", "test2")
+        assert.Nil(t, err)
+
+        _ = os.Remove("bashTest.txt")
+    }
+
+}
+
+func TestCmd(t *testing.T) {
+    var bashShell bashInstaller
+    assert.Equal(t, bashShell.cmd("testA", "testB"), "complete -C testB testA")
+}
+
+func TestGetCliPath(t *testing.T) {
+    cliPath, err := getCliPath()
+    assert.Nil(t, err)
+    assert.NotNil(t, cliPath)
+}
+
+func TestGetCompleteBash(t *testing.T) {
+    bashShells := getCompleteBash()
+    if runtime.GOOS != "windows" {
+        assert.NotNil(t, bashShells)
+    } else {
+        homePath, err := util.GetHomePath()
+        assert.Nil(t, err)
+        path := filepath.Join(homePath, ".bashrc")
+        err = createFile(path, "test")
+        if err == nil {
+            path = checkFilePath(".bashrc")
+            assert.Equal(t, filepath.Join(homePath, ".bashrc"), path)
+            inFile := lineInFile(path, "test")
+            assert.True(t, inFile)
+            bashShells = getCompleteBash()
+            assert.Len(t, bashShells, 1)
+            err = os.Remove(path)
+            assert.Nil(t, err)
+        }
+    }
+}
+
+func TestAppendContentToFile(t *testing.T) {
+    homePath, err := util.GetHomePath()
+    assert.Nil(t, err)
+    path := filepath.Join(homePath, "test1.txt")
+    err = createFile(path, "test1")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    err = appendContentToFile(path, "test1")
+    assert.Nil(t, err)
+    result, err := ioutil.ReadFile(path)
+    assert.Nil(t, err)
+    if err != nil {
+        _ = os.Remove(path)
+        return
+    }
+    assert.Equal(t, "test1\n\ntest1\n", string(result))
+    _ = os.Remove(path)
+}
+
+func TestRemoveContentFromFile(t *testing.T) {
+    homePath, err := util.GetHomePath()
+    assert.Nil(t, err)
+    path := filepath.Join(homePath, "test2.txt")
+    err = createFile(path, "test2")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    err = removeContentFromFile(path, "test2")
+    assert.Nil(t, err)
+    result, err := ioutil.ReadFile(path)
+    assert.Nil(t, err)
+    if err != nil {
+        _ = os.Remove(path)
+        return
+    }
+    assert.Equal(t, util.NullString, string(result))
+    _ = os.Remove(path)
+
+}

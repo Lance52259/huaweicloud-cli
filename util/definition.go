@@ -18,20 +18,20 @@ type Column struct {
 }
 
 type TablePrintInfo struct {
-    Fileds    []string //表格化输出指定的字段
+    Fileds    []string // 表格化输出指定的字段
     TablePath string   // 表格化输出指定的层级
     Columns   []Column // 展示在表格中的属性
 }
 
 type RowDefinition struct {
-    cols   *list.List     //表格的列属性
+    cols   *list.List     // 表格的列属性
     value  interface{}    // 待打印的数据
     num    int            // 行值
     colLen map[string]int // 各列的列宽
 }
 
 type ColDefinition struct {
-    cols  *list.List  //表格的列属性
+    cols  *list.List  // 表格的列属性
     value interface{} // 待打印的数据
     count int         // 总行数
     path  string      // 待打印的层级
@@ -107,7 +107,7 @@ var (
         3: logrus.WarnLevel,
         2: logrus.ErrorLevel,
     }
-    ErrorCodeSlice = []string{"error_code", "error.code", "Error.Code", "errorCode", "errCode", "errorcode", "error.error_code", "details.code", "badRequest.code", "code"}
+    ErrorCodeSlice       = []string{"error_code", "error.code", "Error.Code", "errorCode", "errCode", "errorcode", "error.error_code", "details.code", "badRequest.code", "code"}
     getLineColsAndValues = map[reflect.Kind]func(*TablePrintInfo, interface{}, int){
         reflect.Map:     getMapKind,
         reflect.Array:   getArrayKind,

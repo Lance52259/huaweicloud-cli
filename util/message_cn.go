@@ -94,7 +94,7 @@ func autoCompleteInitCN() {
     dictCN[MSG_INTERACTIVE_UNKNOWN_ERROR] = "未知错误"
     dictCN[MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR] = "命令解析错误:%s"
     dictCN[MSG_INTERACTIVE_WINDOWS_QUIT_TIPS] = "使用`Ctrl+C`可退出交互模式"
-    dictCN[MSG_INTERACTIVE_LINUX_QUIT_TIPS] = "使用`Ctrl+C`可切换至新命令行,再使用`Ctrl+D`可退出交互模式"
+    dictCN[MSG_INTERACTIVE_LINUX_OR_MAC_QUIT_TIPS] = "使用`Ctrl+C`可切换至新命令行,再使用`Ctrl+D`可退出交互模式"
 }
 
 func updateInitCN() {
@@ -327,8 +327,8 @@ func otherInitCN() {
     dictCN[MSG_AVAILABLE_SERVICES_TIP] = "可用服务:"
     dictCN[MSG_PARAMETER_POSITION_CONFIRM_TIP] = "目标接口中存在与CLI系统参数%s同名的参数,无法识别命令行中%s的位置.请确认该参数为:CLI系统参数(A);目标接口参数(B);CLI系统参数&目标接口参数(C):"
     dictCN[MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP] = "目标接口中可自定义与CLI系统参数%s同名的参数,无法识别命令行中%s的位置.请确认该参数为:CLI系统参数(A);目标接口参数(B);CLI系统参数&目标接口参数(C):"
-    dictCN[MSG_AVOID_INTERACTION_CHANGE_PARAM_TIP] = "为避免交互,可使用%s代替当前命令中的%s"
-    dictCN[MSG_AVOID_INTERACTION_ADD_PARAM_TIP] = "为避免交互,可在当前命令中添加%s"
+    dictCN[MSG_AVOID_INTERACTION_CHANGE_PARAM_TIP] = "为避免交互,可使用`%s`代替当前命令中的`%s`"
+    dictCN[MSG_AVOID_INTERACTION_ADD_PARAM_TIP] = "为避免交互,可在当前命令中添加`%s`"
     dictCN[MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP] = "命令行中同时存在%s和%s,优先识别%s的值为CLI系统参数值"
     dictCN[MSG_JSONINPUT_INVOKE_TIP] = "为避免交互,可使用--jsonInput=xx输入当前接口参数,详情请参考'%s'"
     dictCN[MSG_CANCELED_SET] = "取消修改default配置"

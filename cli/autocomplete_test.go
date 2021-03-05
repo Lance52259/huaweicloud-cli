@@ -8,10 +8,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
-    "io/ioutil"
     "os"
-    "path/filepath"
-    "runtime"
     "testing"
     "time"
 )
@@ -64,12 +61,28 @@ func TestSortPromptSuggest(t *testing.T) {
 
 func TestGetPromptSuggest(t *testing.T) {
     paramList := []string{paramProfile, ParamInteractive}
-    result := getPromptSuggest(paramList)
+    complete := &Complete{}
+    result := complete.getPromptSuggest(paramList)
     expectedResult := []prompt.Suggest{
         {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
         {Text: ParamInteractive, Description: util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP)},
     }
     assert.Equal(t, expectedResult, result)
+
+    complete.Parameter = []string{"--deBug", "--region=xx"}
+    result = complete.getPromptSuggest(paramCommand)
+    assert.Equal(t, 18, len(result))
+    assert.NotContains(t, result, prompt.Suggest{Text: util.ParamDebug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIP)})
+    assert.NotContains(t, result, prompt.Suggest{Text: paramRegion, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)})
+    assert.Contains(t, result, prompt.Suggest{Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
+
+    complete.Parameter = []string{"--help", "--region=xx"}
+    result = complete.getPromptSuggest(paramCommand)
+    assert.Equal(t, 0, len(result))
+
+    complete.Parameter = []string{"--Debug", "--level=ss", "--profile=xx"}
+    result = complete.getPromptSuggest(paramCommand)
+    assert.Equal(t, 18, len(result))
 }
 
 func TestParseLineForAutoCompletion(t *testing.T) {
@@ -200,63 +213,64 @@ func forGetConfigOrLogParamTest() {
 func TestGetConfigureOrLogParam(t *testing.T) {
     tempLang := util.Language
     util.Language = util.LangCn
+    complete := &Complete{}
     forGetConfigOrLogParamTest()
-    result := getConfigureOrLogParam(configureOperate, config.SetOperation)
+    result := complete.getConfigureOrLogParam(configureOperate, config.SetOperation)
 
     assert.Equal(t, configSetResult, result)
-    result = getConfigureOrLogParam(configureOperate, config.ListOperation)
+    result = complete.getConfigureOrLogParam(configureOperate, config.ListOperation)
     assert.Equal(t, configListResult, result)
 
-    result = getConfigureOrLogParam(configureOperate, config.ShowOperation)
+    result = complete.getConfigureOrLogParam(configureOperate, config.ShowOperation)
     assert.Equal(t, configShowResult, result)
 
     expectedResult := []prompt.Suggest{{Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)}}
-    result = getConfigureOrLogParam(configureOperate, config.DeleteOperation)
+    result = complete.getConfigureOrLogParam(configureOperate, config.DeleteOperation)
     assert.Equal(t, expectedResult, result)
 
-    result = getConfigureOrLogParam(configureOperate, config.InitOperation)
+    result = complete.getConfigureOrLogParam(configureOperate, config.InitOperation)
     assert.Nil(t, result)
 
-    result = getConfigureOrLogParam(configureOperate, config.TestOperation)
+    result = complete.getConfigureOrLogParam(configureOperate, config.TestOperation)
     assert.Nil(t, result)
 
-    result = getConfigureOrLogParam(configureOperate, config.DefaultProfile)
+    result = complete.getConfigureOrLogParam(configureOperate, config.DefaultProfile)
     assert.Nil(t, result)
 
-    result = getConfigureOrLogParam(logOperate, config.SetOperation)
+    result = complete.getConfigureOrLogParam(logOperate, config.SetOperation)
 
     assert.Equal(t, logSetResult, result)
-    result = getConfigureOrLogParam(logOperate, config.ShowOperation)
+    result = complete.getConfigureOrLogParam(logOperate, config.ShowOperation)
     assert.Nil(t, result)
 
     util.Language = util.LangEn
     forGetConfigOrLogParamTest()
-    result = getConfigureOrLogParam(configureOperate, config.SetOperation)
+    result = complete.getConfigureOrLogParam(configureOperate, config.SetOperation)
     assert.Equal(t, configSetResult, result)
 
-    result = getConfigureOrLogParam(configureOperate, config.ListOperation)
+    result = complete.getConfigureOrLogParam(configureOperate, config.ListOperation)
     assert.Equal(t, configListResult, result)
 
-    result = getConfigureOrLogParam(configureOperate, config.ShowOperation)
+    result = complete.getConfigureOrLogParam(configureOperate, config.ShowOperation)
     assert.Equal(t, configShowResult, result)
 
     expectedResult = []prompt.Suggest{{Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)}}
-    result = getConfigureOrLogParam(configureOperate, config.DeleteOperation)
+    result = complete.getConfigureOrLogParam(configureOperate, config.DeleteOperation)
     assert.Equal(t, expectedResult, result)
 
-    result = getConfigureOrLogParam(configureOperate, config.InitOperation)
+    result = complete.getConfigureOrLogParam(configureOperate, config.InitOperation)
     assert.Nil(t, result)
 
-    result = getConfigureOrLogParam(configureOperate, config.TestOperation)
+    result = complete.getConfigureOrLogParam(configureOperate, config.TestOperation)
     assert.Nil(t, result)
 
-    result = getConfigureOrLogParam(configureOperate, config.DefaultProfile)
+    result = complete.getConfigureOrLogParam(configureOperate, config.DefaultProfile)
     assert.Nil(t, result)
 
-    result = getConfigureOrLogParam(logOperate, config.SetOperation)
+    result = complete.getConfigureOrLogParam(logOperate, config.SetOperation)
     assert.Equal(t, logSetResult, result)
 
-    result = getConfigureOrLogParam(logOperate, config.ShowOperation)
+    result = complete.getConfigureOrLogParam(logOperate, config.ShowOperation)
     assert.Nil(t, result)
     util.Language = tempLang
 }
@@ -315,54 +329,6 @@ func TestGetSystemParam(t *testing.T) {
     assert.Equal(t, expectResult, param)
 }
 
-func TestCmd(t *testing.T) {
-    var bashShell bashInstaller
-    assert.Equal(t, bashShell.cmd("testA", "testB"), "complete -C testB testA")
-}
-
-func TestInstallCompletion(t *testing.T) {
-    var bashShell bashInstaller
-
-    err := createFile("testBash.txt", "hcloud")
-    if err == nil {
-        bashShell.shellPath = "testBash.txt"
-        err = bashShell.InstallCompletion("testA", "testB")
-        assert.Nil(t, err)
-
-        err = bashShell.InstallCompletion("testA", "testB")
-        assert.EqualError(t, err, "[USE_ERROR]已配置命令自动补全,不能重复配置")
-
-        _ = os.Remove("testBash.txt")
-    }
-
-}
-
-func TestUninstallCompletion(t *testing.T) {
-    var bashShell bashInstaller
-
-    err := createFile("bashTest.txt", "hcloud")
-    if err == nil {
-        bashShell.shellPath = "bashTest.txt"
-        err = bashShell.InstallCompletion("test1", "test2")
-        assert.Nil(t, err)
-
-        err = bashShell.UninstallCompletion("test2", "test1")
-        assert.EqualError(t, err, "[USE_ERROR]尚未配置命令自动补全,请先使用`hcloud auto-complete on`配置")
-
-        err = bashShell.UninstallCompletion("test1", "test2")
-        assert.Nil(t, err)
-
-        _ = os.Remove("bashTest.txt")
-    }
-
-}
-
-func TestOpenAutoComplete(t *testing.T) {
-    openAutoComplete()
-    closeAutoComplete()
-    assert.True(t, true)
-}
-
 func createFile(name string, content string) error {
     f, err := os.Create(name)
     if err != nil {
@@ -373,77 +339,6 @@ func createFile(name string, content string) error {
     return err
 }
 
-func TestGetCliPath(t *testing.T) {
-    cliPath, err := getCliPath()
-    assert.Nil(t, err)
-    assert.NotNil(t, cliPath)
-}
-
-func TestGetCompleteBash(t *testing.T) {
-    bashShells := getCompleteBash()
-    if runtime.GOOS != "windows" {
-        assert.NotNil(t, bashShells)
-    } else {
-        homePath, err := util.GetHomePath()
-        assert.Nil(t, err)
-        path := filepath.Join(homePath, ".bashrc")
-        err = createFile(path, "test")
-        if err == nil {
-            path = checkFilePath(".bashrc")
-            assert.Equal(t, filepath.Join(homePath, ".bashrc"), path)
-            inFile := lineInFile(path, "test")
-            assert.True(t, inFile)
-            bashShells = getCompleteBash()
-            assert.Len(t, bashShells, 1)
-            err = os.Remove(path)
-            assert.Nil(t, err)
-        }
-    }
-}
-
-func TestAppendContentToFile(t *testing.T) {
-    homePath, err := util.GetHomePath()
-    assert.Nil(t, err)
-    path := filepath.Join(homePath, "test1.txt")
-    err = createFile(path, "test1")
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    err = appendContentToFile(path, "test1")
-    assert.Nil(t, err)
-    result, err := ioutil.ReadFile(path)
-    assert.Nil(t, err)
-    if err != nil {
-        _ = os.Remove(path)
-        return
-    }
-    assert.Equal(t, "test1\n\ntest1\n", string(result))
-    _ = os.Remove(path)
-}
-
-func TestRemoveContentFromFile(t *testing.T) {
-    homePath, err := util.GetHomePath()
-    assert.Nil(t, err)
-    path := filepath.Join(homePath, "test2.txt")
-    err = createFile(path, "test2")
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    err = removeContentFromFile(path, "test2")
-    assert.Nil(t, err)
-    result, err := ioutil.ReadFile(path)
-    assert.Nil(t, err)
-    if err != nil {
-        _ = os.Remove(path)
-        return
-    }
-    assert.Equal(t, util.NullString, string(result))
-    _ = os.Remove(path)
-
-}
-
 func TestCombApiAndVersion(t *testing.T) {
     version := combApiAndVersion("aa", "bb")
     assert.Equal(t, "aa/bb", version)
@@ -452,37 +347,42 @@ func TestCombApiAndVersion(t *testing.T) {
 }
 
 func TestGetHiddenParams(t *testing.T) {
+    innerParams := []meta.InnerParam{
+        {ParamName: "aa"},
+        {ParamName: "id.[N]"},
+        {ParamName: "id.{*}"},
+        {ParamName: "group.[N].id"},
+        {ParamName: "test.test1"},
+    }
     complete := Complete{Parameter: []string{"--aa=bb", "--id.1=cc", "--id.{*}=vv", "--group.[N].id=rr"}}
-    hidden, hasRegion, err := complete.getHiddenParams("HWCloudCliTest")
+    hidden, hasRegion, err := complete.getHiddenParams("HWCloudCliTest", innerParams)
     assert.Nil(t, err)
     assert.False(t, hasRegion)
     except := append(hiddenParams, "aa", "id.1")
     assert.Equal(t, except, hidden)
-    hidden, hasRegion, err = complete.getHiddenParams(meetingServer)
+
+    hidden, hasRegion, err = complete.getHiddenParams(meetingServer, innerParams)
     assert.Nil(t, err)
     assert.False(t, hasRegion)
     except = append(denyAkSkHiddenParams, "aa", "id.1")
     assert.Equal(t, except, hidden)
+
     complete.Parameter = []string{"--region=cc", "--id.1=cc", "--id.{*}=vv", "--group.[N].id=rr", "--test.test1=uu"}
-    hidden, hasRegion, err = complete.getHiddenParams("HWCloudCliTest")
+    hidden, hasRegion, err = complete.getHiddenParams("HWCloudCliTest", innerParams)
     assert.Nil(t, err)
     assert.True(t, hasRegion)
     except = append(hiddenParams, "region", "id.1", "test.test1")
     assert.Equal(t, except, hidden)
-    complete.Parameter = []string{"--region=cc", "--id.1=cc", "--id.{*}=", "--group.[N].id=rr", "--test.test1=uu"}
-    _, _, err = complete.getHiddenParams("HWCloudCliTest")
+
+    complete.Parameter = []string{"--region=cc", "--id.1=cc", "--idd.aa=ww", "--group.[N].id=rr", "--test.test1=uu"}
+    _, _, err = complete.getHiddenParams("HWCloudCliTest", innerParams)
     assert.NotNil(t, err)
-    complete.Parameter = []string{"--region=cc", "--id.1=cc", "--id.{*}=", "--help", "--dryrun"}
-    hidden, hasRegion, err = complete.getHiddenParams("HWCloudCliTest")
-    assert.Nil(t, err)
-    assert.True(t, hasRegion)
-    except = append(hiddenParams, "region", "id.1", "help", "dryrun")
-    assert.Equal(t, except, hidden)
+
     complete.Parameter = []string{"--region=cc", "--id.1=cc", "--id.{*}=ss", "--help", "--dryrun"}
-    hidden, hasRegion, err = complete.getHiddenParams("HWCloudCliTest")
+    hidden, hasRegion, err = complete.getHiddenParams("HWCloudCliTest", innerParams)
     assert.Nil(t, err)
     assert.True(t, hasRegion)
-    except = append(hiddenParams, "region", "id.1", "help", "dryrun")
+    except = append(hiddenParams, "region", "id.1", "--help", "--dryrun")
     assert.Equal(t, except, hidden)
 }
 
@@ -644,4 +544,131 @@ func TestGetCommandRegion(t *testing.T) {
     region, index = command.getCommandRegion([]string{"--vv=xx", "--name=vivian", "--region=\"cc "})
     assert.Equal(t, "\"cc ", region)
     assert.Equal(t, 2, index)
+}
+
+func TestCompleteSysParamValues(t *testing.T) {
+    complete := &Complete{Args: []string{"configure", "set"}, CurrentArgs: "--lang"}
+    suggests := complete.completeSysParamValues()
+    assert.Equal(t, 0, len(suggests))
+    complete = &Complete{Args: []string{"configure", "set"}, CurrentArgs: "--="}
+    suggests = complete.completeSysParamValues()
+    assert.Equal(t, 0, len(suggests))
+    complete = &Complete{Args: []string{"configure", "set"}, CurrentArgs: "--lang="}
+    suggests = complete.completeSysParamValues()
+    assert.Equal(t, 2, len(suggests))
+    assert.Equal(t, "--lang=\"cn\"", suggests[0].Text)
+    assert.Equal(t, "--lang=\"en\"", suggests[1].Text)
+}
+
+func TestCheckSysParamLegal(t *testing.T) {
+    complete := &Complete{Parameter: []string{"--access-key=", "--Help"}, CurrentArgs: "--lang"}
+    legal := complete.checkSysParamLegal(paramCommand)
+    assert.True(t, legal)
+
+    complete.CurrentArgs = "--lang="
+    legal = complete.checkSysParamLegal(paramCommand)
+    assert.False(t, legal)
+
+    complete.Parameter = []string{"--access-key=ss", "--help", "--level=info"}
+    complete.CurrentArgs = "--profile="
+    legal = complete.checkSysParamLegal(paramCommand)
+    assert.False(t, legal)
+
+    complete.Parameter = []string{"-Y", "--debug"}
+    complete.CurrentArgs = "--c"
+    legal = complete.checkSysParamLegal([]string{clear})
+    assert.True(t, legal)
+
+    complete.Parameter = []string{"--access-key=ss", "--help", "--region=xx"}
+    complete.CurrentArgs = "--profile="
+    confParameter, ok := confParameters["set"]
+    assert.True(t, ok)
+    if !ok {
+        return
+    }
+    legal = complete.checkSysParamLegal(confParameter)
+    assert.True(t, legal)
+}
+
+func TestServiceAutoComplete(t *testing.T) {
+    complete := &Complete{Args: []string{"log", "set"}}
+    suggest := complete.serviceAutoComplete()
+    assert.Equal(t, 4, len(suggest))
+
+    complete = &Complete{Args: []string{"log", "set"}, Parameter: []string{"--level=info", "--Help"}, CurrentArgs: "--max-"}
+    suggest = complete.serviceAutoComplete()
+    assert.Equal(t, 0, len(suggest))
+
+    complete = &Complete{Args: []string{"log", "set"}, Parameter: []string{"--level=info", "--deBug", "--max-file-num=ss"}, CurrentArgs: "--max-"}
+    suggest = complete.serviceAutoComplete()
+    assert.Equal(t, 2, len(suggest))
+
+    complete = &Complete{Args: []string{"meta"}, Parameter: []string{"-Y", "--deBug"}, CurrentArgs: "--c"}
+    suggest = complete.serviceAutoComplete()
+    assert.Equal(t, 1, len(suggest))
+
+    complete = &Complete{Args: []string{"meta"}, Parameter: []string{"-Y", "--deBug", "--clear"}, CurrentArgs: "--c"}
+    suggest = complete.serviceAutoComplete()
+    assert.Equal(t, 0, len(suggest))
+}
+
+func TestParamEqualsSysCommandParam(t *testing.T) {
+    equal := paramEqualsSysCommandParam("--hElp", "--help")
+    assert.True(t, equal)
+
+    equal = paramEqualsSysCommandParam("--help=cc", "--help")
+    assert.False(t, equal)
+
+    equal = paramEqualsSysCommandParam("-Y", "-y")
+    assert.True(t, equal)
+
+    equal = paramEqualsSysCommandParam("--region=rr", "--region")
+    assert.True(t, equal)
+
+    equal = paramEqualsSysCommandParam("--Region=rr", "--region")
+    assert.False(t, equal)
+}
+
+func TestBuildSysParamValueSuggest(t *testing.T) {
+    suggests := buildSysParamValueSuggest("hElp")
+    assert.Equal(t, 0, len(suggests))
+
+    suggests = buildSysParamValueSuggest("level")
+    assert.Equal(t, 3, len(suggests))
+
+    suggests = buildSysParamValueSuggest("lang")
+    assert.Equal(t, 2, len(suggests))
+
+    suggests = buildSysParamValueSuggest("Lang")
+    assert.Equal(t, 0, len(suggests))
+}
+
+func TestCheckInputParamAllow(t *testing.T) {
+    innerParams := []meta.InnerParam{}
+    allow := checkInputParamAllow("--hElp", innerParams)
+    assert.True(t, allow)
+
+    allow = checkInputParamAllow("-Y", innerParams)
+    assert.True(t, allow)
+
+    allow = checkInputParamAllow("--dryRun", innerParams)
+    assert.True(t, allow)
+
+    allow = checkInputParamAllow("dryRun", innerParams)
+    assert.False(t, allow)
+
+    allow = checkInputParamAllow("region", innerParams)
+    assert.True(t, allow)
+    innerParams = []meta.InnerParam{
+        {ParamName: "a.[N].b"},
+        {ParamName: "a.{*}.b"},
+    }
+    allow = checkInputParamAllow("a.1.b", innerParams)
+    assert.True(t, allow)
+
+    allow = checkInputParamAllow("a.cc.b", innerParams)
+    assert.True(t, allow)
+
+    allow = checkInputParamAllow("a.cc.b.3", innerParams)
+    assert.False(t, allow)
 }

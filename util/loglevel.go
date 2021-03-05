@@ -191,9 +191,9 @@ func SetCLIWorkMode(commandStr []string) {
     DebugMode = false
     DryRunMode = false
     for i := 0; i < len(commandStr); i++ {
-        if commandStr[i] == ParamDebug {
+        if strings.EqualFold(commandStr[i], ParamDebug) {
             DebugMode = true
-        } else if commandStr[i] == ParamDryRun {
+        } else if strings.EqualFold(commandStr[i], ParamDryRun) {
             DryRunMode = true
         }
         if DebugMode && DryRunMode {

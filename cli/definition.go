@@ -193,9 +193,6 @@ var (
             {Text: config.SetOperation, Description: util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)},
             {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)},
         },
-        metaOperate: {
-            {Text: clear, Description: util.GetMessage(util.MSG_META_USAGE_TIP)},
-        },
     }
 
     systemCommandSuggest = []prompt.Suggest{
@@ -261,7 +258,6 @@ const (
     tagMethod               = "method"
     refPrefix               = "#/"
     quoteSeparator          = "\""
-    oneQuoteSeparator       = "'"
     underLine               = "_"
 )
 
@@ -342,8 +338,10 @@ var (
     requestMethodList    = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
     authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth}
     cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun, ParamInteractive}
+    apiNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, util.ParamDryRun, ParamInteractive}
+    cliSysParamWhiteList = []string{util.ParamDebug, yes, paramHelp}
     regionConflictApi    = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0", "RDS/CreateInstance"}
-    CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1", "Meeting/ShowMeetingFileList"}
+    CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/AddToPersonalSpace", "Meeting/ShowMeetingFileList/v1", "Meeting/ShowMeetingFileList"}
     AkSkAuthentication   = []string{config.AccessKey, config.SecretKey}
     UserAuthentication   = []string{config.UserName, config.Password, config.Domain}
     timeoutParamList     = []string{config.ConnectTimeout, config.ReadTimeout, config.ConnectTimeoutWithCli,

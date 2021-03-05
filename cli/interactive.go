@@ -11,6 +11,8 @@ import (
     "strings"
 )
 
+var currentComLen int
+
 // 进入交互式模式
 func execPrompt(write io.Writer) {
     printExitPromptMessage(write)
@@ -21,6 +23,7 @@ func execPrompt(write io.Writer) {
         prompt.OptionShowCompletionAtStart(),
         prompt.OptionTitle(util.HCloud),
         prompt.OptionCompletionOnDown(),
+        prompt.OptionMaxSuggestion(14),
     )
     defer func() {
         if r := recover(); r != nil {
@@ -35,8 +38,8 @@ func execPrompt(write io.Writer) {
 func printExitPromptMessage(write io.Writer) {
     if util.IsWindows() {
         util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_WINDOWS_QUIT_TIPS))
-    } else if !util.IsMacOS() {
-        util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_LINUX_QUIT_TIPS))
+    } else {
+        util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_LINUX_OR_MAC_QUIT_TIPS))
     }
 }
 
@@ -58,10 +61,20 @@ func Executor(s string) {
 func PromptComplete(d prompt.Document) []prompt.Suggest {
     var result []prompt.Suggest
     text := util.HCloud + util.OneSpaceStr + d.Text
-    complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+d.DisplayCursorPosition()))
+    if len(d.TextBeforeCursor()) < currentComLen {
+        if len(d.TextBeforeCursor()) != 0 {
+            currentComLen = len(d.TextBeforeCursor())
+        }
+        return result
+    }
+    currentComLen = len(d.TextBeforeCursor())
+    complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+currentComLen))
     if complete != nil {
+        util.DebugMode = false
         completionList := complete.AutoCompletion()
-        result = prompt.FilterHasPrefix(completionList, complete.CurrentArgs, true)
+        if len(completionList) > 0 {
+            result = prompt.FilterHasPrefix(completionList, complete.CurrentArgs, true)
+        }
     }
     return result
 }

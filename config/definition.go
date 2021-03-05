@@ -292,4 +292,10 @@ var (
         util.WarningLevel: 3,
         util.ErrorLevel:   2,
     }
+
+    SystemParamValue = map[string][]string{
+        Mode:  modeList,
+        lang:  langList,
+        level: levelList,
+    }
 )

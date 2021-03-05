@@ -2,7 +2,6 @@
 package cli
 
 import (
-    "bytes"
     "encoding/json"
     "fmt"
     "hwcloudcli/config"
@@ -10,10 +9,7 @@ import (
     "hwcloudcli/util"
     "io"
     "io/ioutil"
-    "mime/multipart"
-    "net/http"
     "os"
-    "path/filepath"
     "sort"
     "strconv"
     "strings"
@@ -286,63 +282,6 @@ func (ctx *Context) getJsonInputProjectId() (string, string) {
     return projectIdKey, projectIdValue
 }
 
-func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) {
-    if !strings.EqualFold(obsServer, ctx.command.service) {
-        return
-    }
-    bucket := getItemValueByName(ctx.headerParams, util.HeaderHost)
-    if len(bucket) > 0 {
-        strArr := strings.Split(bucket, util.Separator)
-        if util.IsSelfDefHost(bucket) {
-            cliRequest.Host = strArr[0]
-            return
-        }
-        cliRequest.Host = strArr[0] + util.Separator + cliRequest.Host
-    }
-}
-
-func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
-    if !strings.Contains(cliRequest.Path, "{{") {
-        return nil
-    }
-    templateCtx := make(map[string]string, 10)
-    if ctx.jsonInput != nil && ctx.jsonInput.Path != nil {
-        templateCtx = ctx.jsonInput.Path
-    } else {
-        for index := 0; index < len(ctx.pathParams); index++ {
-            param := ctx.pathParams[index]
-            paramKey, paramValue := getParamDetail(param)
-            if strings.EqualFold(ctx.command.service, obsServer) {
-                paramValue = filepath.Base(paramValue)
-            }
-            templateCtx[paramKey] = paramValue
-        }
-    }
-
-    // 使用用户输入的project-id或配置文件中的project_id处理路径中的{{project_id}}参数
-    if strings.Contains(cliRequest.Path, "{{project_id}}") && config.IsKeyEmpty(templateCtx, userProjectId) {
-        if isSpecialCategory(ctx.command.serviceCategory) || len(ctx.profile.ProjectId) == 0 {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userProjectId))
-        }
-        templateCtx[userProjectId] = ctx.profile.ProjectId
-    }
-
-    // 使用用户输入的domain-id或配置文件中的domain_id处理路径中的{{domain_id}}参数
-    if strings.Contains(cliRequest.Path, "{{domain_id}}") && config.IsKeyEmpty(templateCtx, userDomainId) {
-        if len(ctx.profile.DomainId) == 0 {
-            setDomainIdByRemote(ctx.profile)
-            if len(ctx.profile.DomainId) == 0 {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userDomainId))
-            }
-        }
-        templateCtx[userDomainId] = ctx.profile.DomainId
-    }
-
-    cliRequest.Path = assignmentToPath(cliRequest.Path, templateCtx)
-
-    return isPathValid(cliRequest.Path)
-}
-
 // 给path中的变量赋值
 func assignmentToPath(source string, context map[string]string) string {
     for key, value := range context {
@@ -394,140 +333,6 @@ func addQueryParameters(queryKey string, values interface{}) (queryStr string, e
     }
 
     return queryStr, nil
-}
-
-func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) error {
-    var queryStr string
-
-    if ctx.jsonInput != nil && ctx.jsonInput.Query != nil {
-        for queryKey, queryValue := range ctx.jsonInput.Query {
-            // json中 数据类型有数字 字符串 布尔 Null(匹配字符串转成空字符串"") 数组 和 对象(json对象)
-            // query我们这里不支持复杂对象
-            queryStrTemp, err := addQueryParameters(queryKey, queryValue)
-            if err != nil {
-                return err
-            }
-            queryStr += queryStrTemp
-        }
-    } else {
-        for index := 0; index < len(ctx.queryParams); index++ {
-            param := ctx.queryParams[index]
-            paramKey, paramValue := getParamDetail(param)
-            queryStr += addSign + paramKey + util.EqualSign + paramValue
-        }
-    }
-
-    if 0 == len(queryStr) {
-        return nil
-    }
-
-    cliRequest.Query = "?" + queryStr[1:]
-    return nil
-}
-
-func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
-    if ctx.jsonInput != nil && ctx.jsonInput.Body != nil {
-        cliRequest.Body, err = util.ConvertMapToJsonStr(ctx.jsonInput.Body)
-        if err != nil {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, err.Error()))
-        }
-
-        return
-    }
-
-    requestBody, err := getRequestTemplateBody(ctx.command.definition)
-    if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
-    }
-
-    if requestBody == nil {
-        return
-    }
-
-    cliRequest.BodyMap, err = buildBody(ctx.bodyParams, requestBody)
-    if err != nil {
-        return err
-    }
-
-    cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.BodyMap[paramPositionBody])
-    if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
-    }
-
-    return
-}
-
-func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
-    // 解析jsonInput中的formData字段
-    if ctx.jsonInput != nil && ctx.jsonInput.FormData != nil {
-        ctx.formData = ctx.formData[0:0]
-        for queryKey, queryValue := range ctx.jsonInput.FormData {
-            ctx.formData = append(ctx.formData, util.ParamPrefix+queryKey+util.EqualSign+queryValue)
-        }
-    }
-    if len(ctx.formData) == 0 {
-        return nil
-    }
-
-    formDataBuff := &bytes.Buffer{}
-    mpWriter := multipart.NewWriter(formDataBuff)
-
-    for index := 0; index < len(ctx.formData); index++ {
-
-        param := ctx.formData[index]
-        paramKey, paramValue := getParamDetail(param)
-        innerParam, err := getInnerParam(param)
-        if err != nil {
-            return util.UseError.FomatError(err)
-        }
-
-        if innerParam.ParamType != string(fileParamType) {
-            err = mpWriter.WriteField(paramKey, paramValue)
-            if err != nil {
-                return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, err.Error()))
-            }
-            continue
-        }
-
-        // 对文件名及文件大小进行校验
-        realPath, err := util.CheckUploadFileSize(paramValue, paramKey, util.MaxUploadFileSize)
-        if err != nil {
-            return util.UseError.FomatError(err)
-        }
-        formFile, formFileErr := mpWriter.CreateFormFile(paramKey, filepath.Base(realPath))
-        if formFileErr != nil {
-            return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, formFileErr.Error()))
-        }
-        file, fileErr := os.Open(realPath)
-        if fileErr != nil {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramKey))
-        }
-
-        _, fileCopyErr := io.Copy(formFile, file)
-        if fileCopyErr != nil {
-            _ = file.Close()
-            return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, fileCopyErr.Error()))
-        }
-        _ = file.Close()
-    }
-    err := mpWriter.Close()
-    if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, util.NullString, err.Error()))
-    }
-    cliRequest.ContentType = mpWriter.FormDataContentType()
-    cliRequest.Body = formDataBuff
-
-    return nil
-}
-
-func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
-    if ctx.jsonInput != nil && ctx.jsonInput.Header != nil {
-        for headerKey, headerValue := range ctx.jsonInput.Header {
-            cliRequest.Headers = append(cliRequest.Headers, util.ParamPrefix+headerKey+util.EqualSign+headerValue)
-        }
-    } else {
-        cliRequest.Headers = ctx.headerParams
-    }
 }
 
 func (ctx *Context) getAuthMode() meta.AuthMode {
@@ -789,23 +594,6 @@ func isContainReservedParam(key string, param []string) string {
         }
     }
     return util.NullString
-}
-
-// 以dry-run模式调用接口时打印当前request的信息
-func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, url string, write io.Writer) {
-    util.WarnWrite(write, util.GetMessage(util.MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP))
-    fmt.Fprintf(write, "%s %s\n", request.Method, url)
-    for k, v := range request.Header {
-        if util.IsContainParam(k, authRequestHeader) {
-            fmt.Fprintf(write, "%s%s %s\n", k, config.Colon, util.AnonymousString)
-        } else {
-            fmt.Fprintf(write, "%s%s %s\n", k, config.Colon, strings.Join(v, config.Semicolon))
-        }
-    }
-    if bodyStr, ok := preRequest.Body.(string); ok && bodyStr != util.NullString {
-        fmt.Println()
-        util.PrintPrettyJson(bodyStr, write)
-    }
 }
 
 func parseInputParamToMap(commandStr []string) map[string]string {

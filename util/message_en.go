@@ -94,7 +94,7 @@ func autoCompleteInitEN() {
     dictEN[MSG_INTERACTIVE_UNKNOWN_ERROR] = "Unknown error."
     dictEN[MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR] = "Command parsing error: %s"
     dictEN[MSG_INTERACTIVE_WINDOWS_QUIT_TIPS] = "Use `Ctrl+C` to exit interactive mode."
-    dictEN[MSG_INTERACTIVE_LINUX_QUIT_TIPS] = "Use `Ctrl+C` to switch to the new command line, and then use `Ctrl+D` to exit the interactive mode."
+    dictEN[MSG_INTERACTIVE_LINUX_OR_MAC_QUIT_TIPS] = "Use `Ctrl+C` to switch to the new command line, and then use `Ctrl+D` to exit the interactive mode."
 }
 
 func updateInitEN() {
@@ -327,8 +327,8 @@ func otherInitEN() {
     dictEN[MSG_AVAILABLE_SERVICES_TIP] = "Available services:"
     dictEN[MSG_PARAMETER_POSITION_CONFIRM_TIP] = "%s can be either a parameter in the target API or a CLI system parameter. The location of %s in the command line cannot be identified. Confirm whether this parameter is a CLI system parameter (A), a target API parameter (B), or both a CLI system parameter and a target API parameter (C):"
     dictEN[MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP] = "%s can be either a custom parameter in the target API or a CLI system parameter. The location of %s in the command line cannot be identified. Confirm whether this parameter is a CLI system parameter (A), a target API parameter (B), or both a CLI system parameter and a target API parameter (C):"
-    dictEN[MSG_AVOID_INTERACTION_CHANGE_PARAM_TIP] = "To avoid interaction, %s can be used to replace %s in the current command."
-    dictEN[MSG_AVOID_INTERACTION_ADD_PARAM_TIP] = "To avoid interaction, you can add %s to the current command."
+    dictEN[MSG_AVOID_INTERACTION_CHANGE_PARAM_TIP] = "To avoid interaction, `%s` can be used to replace `%s` in the current command."
+    dictEN[MSG_AVOID_INTERACTION_ADD_PARAM_TIP] = "To avoid interaction, you can add `%s` to the current command."
     dictEN[MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP] = "If both %s and %s exist in the command line, the value of %s is preferentially identified as the value of the CLI system parameter."
     dictEN[MSG_JSONINPUT_INVOKE_TIP] = "To avoid interaction, you can enter API parameters in the format of --jsonInput=xx. For details, see '%s'."
     dictEN[MSG_CANCELED_SET] = "Cancel the modification of the default configuration."

@@ -2,7 +2,6 @@
 package cli
 
 import (
-    "bufio"
     "fmt"
     "github.com/c-bata/go-prompt"
     "hwcloudcli/config"
@@ -10,7 +9,6 @@ import (
     "hwcloudcli/util"
     "io"
     "os"
-    "path/filepath"
     "sort"
     "strconv"
     "strings"
@@ -23,29 +21,32 @@ type Complete struct {
     Parameter   []string
 }
 
-type completionInstaller interface {
-    InstallCompletion(cmd string, bin string) error
-    UninstallCompletion(cmd string, bin string) error
-}
-
 // 进行命令自动补全
 func (complete *Complete) AutoCompletion() []prompt.Suggest {
     args := complete.Args
     currentArgs := complete.CurrentArgs
     TimeoutMap[config.ReadTimeout] = 500 * time.Millisecond
     TimeoutMap[config.ConnectTimeout] = 200 * time.Millisecond
+    var resultList []prompt.Suggest
+    // 校验参数是否重复及各参数的格式是否合法
+    if !checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs) {
+        return resultList
+    }
     if len(args) >= 1 {
         return complete.serviceAutoComplete()
     }
-    if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
-        if len(args) == 0 {
-            // --help时补全参数
-            return getPromptSuggest(paramCommand)
-        }
-        return nil
+    // 校验当前已输入系统参数的合法性
+    if !complete.checkSysParamLegal(paramCommand) {
+        return resultList
+    }
+    if strings.Contains(currentArgs, util.EqualSign) {
+        // 有等号时补全参数的value
+        return complete.completeSysParamValues()
+    } else if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
+        // 补全系统参数
+        return complete.getPromptSuggest(paramCommand)
     }
     // 获取所有服务
-    var resultList []prompt.Suggest
     if serviceDefinitionList, _, err := getAllService(); err == nil {
         resultList = removeDupServiceSuggest(serviceDefinitionList)
     }
@@ -60,14 +61,62 @@ func sortPromptSuggest(result []prompt.Suggest) {
     })
 }
 
-func getPromptSuggest(paramCommand []string) []prompt.Suggest {
-    var suggestList []prompt.Suggest
+// 补全系统命令参数，对已输入参数key校验（即当前命令是否允许输入该参数）
+func (complete *Complete) checkSysParamLegal(paramCommand []string) bool {
+    inputParam := make([]string, len(complete.Parameter))
+    copy(inputParam, complete.Parameter)
+    if isParam(complete.CurrentArgs) && strings.Contains(complete.CurrentArgs, util.EqualSign) {
+        inputParam = append(inputParam, complete.CurrentArgs)
+    }
     for _, param := range paramCommand {
-        if paramDescription, ok := config.ReservedParamOptions[param[2:]]; ok {
-            suggestList = append(suggestList, prompt.Suggest{Text: param, Description: util.GetMessage(paramDescription)})
+        for i := len(inputParam) - 1; i >= 0; i-- {
+            if paramEqualsSysCommandParam(inputParam[i], param) || util.IsContainParam(inputParam[i], cliSysParamWhiteList) {
+                inputParam = append(inputParam[:i], inputParam[i+1:]...)
+            }
+        }
+    }
+    if len(inputParam) > 0 {
+        return false
+    }
+    return true
+}
+
+// 补全系统命令参数时不重复提示已输入参数
+func (complete *Complete) getPromptSuggest(paramCommand []string) []prompt.Suggest {
+    var suggestList []prompt.Suggest
+    var flag bool
+    if util.IsHelp(complete.Parameter) {
+        return suggestList
+    }
+    for _, suggestParam := range paramCommand {
+        for _, param := range complete.Parameter {
+            if paramEqualsSysCommandParam(param, suggestParam) {
+                flag = true
+                break
+            }
+        }
+        if flag {
+            flag = false
+            continue
+        }
+        if paramDescription, ok := config.ReservedParamOptions[suggestParam[2:]]; ok {
+            suggestList = append(suggestList, prompt.Suggest{Text: suggestParam, Description: util.GetMessage(paramDescription)})
         }
     }
     return suggestList
+}
+
+// 判断当前参数与待补全的参数是否相等
+func paramEqualsSysCommandParam(inputParam, param string) bool {
+    inputParamKey, _ := getParamDetail(inputParam)
+    if isNoValueParam(param) {
+        if strings.EqualFold(inputParamKey, param) {
+            return true
+        }
+    } else if inputParamKey == param[2:] {
+        return true
+    }
+    return false
 }
 
 func PrintAutoComplete(services []prompt.Suggest, currentArgs string) {
@@ -107,29 +156,96 @@ func (complete *Complete) serviceAutoComplete() []prompt.Suggest {
 func (complete *Complete) getSystemParam() []prompt.Suggest {
     args := complete.Args
     serviceName := strings.ToLower(args[0])
+    var suggestList []prompt.Suggest
     if len(args) == 1 {
-        if systemOperationSuggest, ok := systemOperationSuggests[serviceName]; ok {
+        if serviceName == metaOperate {
+            // 校验当前已输入meta命令系统参数的合法性
+            for _, param := range complete.Parameter {
+                if strings.EqualFold(paramHelp, param) || strings.EqualFold(clear, param) {
+                    return suggestList
+                }
+                if !util.IsContainParam(param, cliSysParamWhiteList) {
+                    return suggestList
+                }
+            }
+            return []prompt.Suggest{{Text: clear, Description: util.GetMessage(util.MSG_META_USAGE_TIP)}}
+        } else if systemOperationSuggest, ok := systemOperationSuggests[serviceName]; ok {
             return systemOperationSuggest
         }
     } else if len(args) == 2 {
-        return getConfigureOrLogParam(serviceName, strings.ToLower(args[1]))
+        return complete.getConfigureOrLogParam(serviceName, strings.ToLower(args[1]))
+    }
+    return suggestList
+}
+
+// 获取configure或log的相关参数
+func (complete *Complete) getConfigureOrLogParam(serviceName, apiName string) []prompt.Suggest {
+    if serviceName == configureOperate {
+        confParameter, ok := confParameters[apiName]
+        if !ok {
+            return nil
+        }
+        // 校验当前已输入的configure命令参数的合法性
+        if !complete.checkSysParamLegal(confParameter) {
+            return nil
+        }
+        if strings.Contains(complete.CurrentArgs, util.EqualSign) {
+            return complete.completeSysParamValues()
+        } else {
+            return complete.getPromptSuggest(confParameter)
+        }
+    } else if serviceName == logOperate {
+        logParameter, ok := logParameters[apiName]
+        if !ok {
+            return nil
+        }
+        // 校验当前已输入的log命令参数的合法性
+        if !complete.checkSysParamLegal(logParameter) {
+            return nil
+        }
+        if strings.Contains(complete.CurrentArgs, util.EqualSign) {
+            return complete.completeSysParamValues()
+        } else {
+            return complete.getPromptSuggest(logParameter)
+        }
     }
     return nil
 }
 
-// 获取configure或log的相关参数
-func getConfigureOrLogParam(serviceName, apiName string) []prompt.Suggest {
-    if serviceName == configureOperate {
-        if confParameter, ok := confParameters[apiName]; ok {
-            return getPromptSuggest(confParameter)
+// 根据当前系统参数判断是否要补全参数的value值
+func (complete *Complete) completeSysParamValues() []prompt.Suggest {
+    var paramSlice []prompt.Suggest
+    if !isParam(complete.CurrentArgs) {
+        return paramSlice
+    }
+    idx := strings.Index(complete.CurrentArgs, util.EqualSign)
+    if idx <= 2 {
+        return paramSlice
+    }
+    currentParamKey := complete.CurrentArgs[2:idx]
+    paramSlice = buildSysParamValueSuggest(currentParamKey)
+    sortPromptSuggest(paramSlice)
+    return paramSlice
+}
+
+// 补全系统参数的value值，例如：--lang，--level，--mode，--profile
+func buildSysParamValueSuggest(currentParamKey string) []prompt.Suggest {
+    var paramSlice []prompt.Suggest
+    if sysParamValue, ok := config.SystemParamValue[currentParamKey]; ok {
+        for _, value := range sysParamValue {
+            paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(value)})
         }
     }
-    if serviceName == logOperate {
-        if logParameter, ok := logParameters[apiName]; ok {
-            return getPromptSuggest(logParameter)
+    if currentParamKey == config.ProfileField {
+        configuration, err := config.GetConfiguration()
+        if err != nil || len(configuration.Profiles) == 0 {
+            return paramSlice
+        }
+        for _, pf := range configuration.Profiles {
+            paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(pf.ProfileName)})
         }
     }
-    return nil
+    return paramSlice
 }
 
 // 获取服务接口或参数
@@ -168,15 +284,11 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
         return paramSlice
     }
     compCommand.isMultiple = operationList.IsMultiple
-    allParam := append(complete.Parameter, complete.CurrentArgs)
-    err = hasDuplicateParam(allParam)
-    if err != nil {
-        return paramSlice
-    }
     regionList, _, err := GetApiRegionList(compCommand.service, strings.Split(compCommand.operation, util.RefSeparator))
     if err != nil || regionList == nil {
         return paramSlice
     }
+    allParam := append(complete.Parameter, complete.CurrentArgs)
     region, regionIndex := compCommand.getCommandRegion(allParam)
     if !util.IsElemInSlice(region, regionList.RegionList) {
         return complete.completeRegionValue(regionIndex, region, regionList)
@@ -194,8 +306,11 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
     if strings.Contains(complete.CurrentArgs, util.EqualSign) {
         return complete.completeParamValues(compCommand)
     }
+    if util.IsHelp(complete.Parameter) {
+        return paramSlice
+    }
     // 处理参数，非必要参数不展示
-    printHiddenParams, hasRegion, err := complete.getHiddenParams(compCommand.service)
+    printHiddenParams, hasRegion, err := complete.getHiddenParams(compCommand.service, compCommand.definition.Params)
     if err != nil {
         return paramSlice
     }
@@ -205,7 +320,7 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
     }
     var description string
     for _, param := range compCommand.definition.Params {
-        if param.ParamName == util.NullString || util.IsContainParam(param.ParamName, printHiddenParams) {
+        if param.ParamName == util.NullString || util.IsElemInSlice(param.ParamName, printHiddenParams) {
             continue
         }
         description = param.Usage
@@ -261,6 +376,9 @@ func (complete *Complete) completeParamValues(compCommand *Command) []prompt.Sug
         return paramSlice
     }
     idx := strings.Index(complete.CurrentArgs, util.EqualSign)
+    if idx <= 2 {
+        return paramSlice
+    }
     currentParamKey := complete.CurrentArgs[2:idx]
     if currentParamKey == config.Region || currentParamKey == config.RegionWithCli {
         regionList, _, err := GetApiRegionList(compCommand.service, strings.Split(compCommand.operation, util.RefSeparator))
@@ -270,6 +388,12 @@ func (complete *Complete) completeParamValues(compCommand *Command) []prompt.Sug
             }
             sortPromptSuggest(paramSlice)
         }
+        return paramSlice
+    }
+    if util.IsHelp(complete.Parameter) {
+        return paramSlice
+    }
+    if paramSlice = buildSysParamValueSuggest(currentParamKey); len(paramSlice) > 0 {
         return paramSlice
     }
     if compCommand.definition == nil || compCommand.definition.Params == nil {
@@ -312,21 +436,21 @@ func getParamValueFromYaml(param meta.InnerParam, paramKey string) []prompt.Sugg
     return paramSlice
 }
 
-// 自动补全时避免提示已输入参数
-func (complete *Complete) getHiddenParams(service string) ([]string, bool, error) {
+// 获取当前已输入的参数，后续补全时不重复提示 & 对已输入的参数key做校验（校验已输入参数是否允许在当前接口中输入）
+func (complete *Complete) getHiddenParams(service string, apiParams []meta.InnerParam) ([]string, bool, error) {
     var hasRegion bool
     printHiddenParams := hiddenParams
     if util.IsContainParam(service, denyAkSkService) {
         printHiddenParams = denyAkSkHiddenParams
     }
     // 命令行中已有参数不重复提示
-    isHelp := util.IsHelp(complete.Parameter)
     for _, inputParam := range complete.Parameter {
-        paramKey, paramValue := getParamDetail(inputParam)
-        // 若当前输入行中有不规范参数，不再自动提示补全参数
-        if paramValue == util.NullString && !isHelp && !isNoValueParam(inputParam) {
-            return nil, hasRegion, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, paramKey))
+        paramKey, _ := getParamDetail(inputParam)
+        // 校验已输入参数是否是允许输入的系统参数/接口参数
+        if !checkInputParamAllow(paramKey, apiParams) {
+            return nil, hasRegion, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
         }
+        // 自定义map和数组类型的参数可重复提示
         if strings.Contains(paramKey, util.ParamArray) || strings.Contains(paramKey, util.ParamObject) {
             continue
         }
@@ -336,6 +460,29 @@ func (complete *Complete) getHiddenParams(service string) ([]string, bool, error
         }
     }
     return printHiddenParams, hasRegion, nil
+}
+
+// 校验自动补全时已输入参数是否是允许输入的系统参数/接口参数
+func checkInputParamAllow(paramKey string, apiParams []meta.InnerParam) bool {
+    if util.IsContainParam(paramKey, apiNoValueParamList) {
+        return true
+    }
+    cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKey)
+    if cliReservedParam || nonCliReservedParam {
+        return true
+    }
+    originParamKey := replaceDigits(paramKey)
+    for index := 0; index < len(apiParams); index++ {
+        innerParam := apiParams[index]
+        requireParam := innerParam.ParamName
+        if paramMach, _ := checkIsParamObject(requireParam, originParamKey); paramMach {
+            return true
+        }
+    }
+    if paramKey == userProjectId {
+        return true
+    }
+    return false
 }
 
 func isNeedChangeDescription(param *meta.InnerParam, category string) bool {
@@ -361,17 +508,17 @@ func ParseCompletion(line, point string) *Complete {
         return nil
     }
 
-    p, err := strconv.Atoi(point)
+    compPoint, err := strconv.Atoi(point)
 
     if err != nil {
         return nil
     }
 
-    if p >= len(line) {
-        p = len(line)
+    if compPoint >= len(line) {
+        compPoint = len(line)
     }
 
-    args := parseLineForAutoCompletion(line, p)
+    args := parseLineForAutoCompletion(line, compPoint)
     allArgsLen := len(args)
     if allArgsLen == 0 {
         return nil
@@ -427,233 +574,4 @@ func parseLineForAutoCompletion(line string, point int) []string {
     }
 
     return append(args, string(param))
-}
-
-// 开启自动补全命令
-func openAutoComplete() {
-    s := util.HCloud
-    bin, err := getCliPath()
-    if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s))
-        return
-    }
-    installers := getCompleteBash()
-    if len(installers) <= 0 {
-        util.UseError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR))
-        return
-    }
-    for _, i := range installers {
-        err := i.InstallCompletion(s, bin)
-        if err != nil {
-            util.Errorln(err)
-            return
-        }
-    }
-    util.Infoln(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS))
-}
-
-// 关闭自动补全命令
-func closeAutoComplete() {
-    s := util.HCloud
-    bin, err := getCliPath()
-    if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s))
-        return
-    }
-    installers := getCompleteBash()
-    if len(installers) <= 0 {
-        util.UseError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR))
-        return
-    }
-    for _, i := range installers {
-        err := i.UninstallCompletion(s, bin)
-        if err != nil {
-            util.Errorln(err)
-            return
-        }
-    }
-    util.Infoln(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS))
-}
-
-// (un)install in bashInstaller
-// basically adds/remove from .bashrc:
-// complete -C </path/to/completion/command> <command>
-type bashInstaller struct {
-    shellPath string
-}
-
-// 开启自动补全
-func (b bashInstaller) InstallCompletion(cmd, bin string) error {
-    completeCmd := b.cmd(cmd, bin)
-    if lineInFile(b.shellPath, completeCmd) {
-        return util.UseError.FomatError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR))
-    }
-    err := appendContentToFile(b.shellPath, completeCmd)
-    if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR, err.Error()))
-    }
-    return err
-}
-
-// 关闭自动补全
-func (b bashInstaller) UninstallCompletion(cmd, bin string) error {
-    completeCmd := b.cmd(cmd, bin)
-    if !lineInFile(b.shellPath, completeCmd) {
-        return util.UseError.FomatError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR))
-    }
-
-    err := removeContentFromFile(b.shellPath, completeCmd)
-    if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR, err.Error()))
-    }
-    return err
-
-}
-
-func (bashInstaller) cmd(command, bin string) string {
-    return fmt.Sprintf("complete -C %s %s", bin, command)
-}
-
-// 获取util.HCloud文件路径
-func getCliPath() (string, error) {
-    bin, err := os.Executable()
-    if err != nil {
-        return util.NullString, err
-    }
-    return filepath.Abs(bin)
-}
-
-// 获取bash目录下的.bashrc/.bash_profile/.bash_login/.profile文件
-func getCompleteBash() (i []completionInstaller) {
-    for _, rc := range [...]string{".bashrc", ".bash_profile", ".bash_login", ".profile"} {
-        if file := checkFilePath(rc); file != util.NullString {
-            i = append(i, bashInstaller{file})
-            break
-        }
-    }
-    return
-}
-
-// 获取bash工具的路径
-func checkFilePath(name string) string {
-    homePath, err := util.GetHomePath()
-    if err != nil {
-        return util.NullString
-    }
-    path := filepath.Join(homePath, name)
-    if _, err := os.Stat(path); err != nil {
-        return util.NullString
-    }
-    return path
-}
-
-// 判断 complete -C </path/to/completion/command> <command> 命令是否已经在文件里
-func lineInFile(name string, lookFor string) bool {
-    file, err := os.Open(name)
-    if err != nil {
-        util.CLIDebug(fmt.Sprintf("Failed to open %s for %s.", name, err.Error()))
-        return false
-    }
-    defer file.Close()
-    r := bufio.NewReader(file)
-    var prefix []byte
-    for {
-        line, isPrefix, err := r.ReadLine()
-        if err == io.EOF || err != nil {
-            util.CLIDebug("Failed to read:" + err.Error())
-            return false
-        }
-        if isPrefix {
-            prefix = append(prefix, line...)
-            continue
-        }
-        line = append(prefix, line...)
-        if string(line) == lookFor {
-            return true
-        }
-        prefix = prefix[:0]
-    }
-}
-
-// 将 complete -C </path/to/completion/command> <command> 写入到文件里
-func appendContentToFile(name string, content string) error {
-    file, err := os.OpenFile(name, os.O_RDWR|os.O_APPEND, 0)
-    if err != nil {
-        return err
-    }
-    defer file.Close()
-    _, err = file.WriteString(fmt.Sprintf("\n%s\n", content))
-    return err
-}
-
-// 将 complete -C </path/to/completion/command> <command> 从文件里删除
-func removeContentFromFile(name string, content string) error {
-    backup := name + meta.BckSuffix
-    // 将文件内容复制到.bck 的备份文件中
-    err := util.CopyFile(name, backup)
-    if err != nil {
-        return err
-    }
-    // 将除content之外的内容复制到临时文件中
-    temp, err := removeContentToTempFile(name, content)
-    if err != nil {
-        return err
-    }
-    // 将临时文件的内容复制回初始源文件中
-    err = util.CopyFile(temp, name)
-    if err != nil {
-        if renameErr := os.Rename(backup, name); renameErr != nil {
-            err = renameErr
-        }
-        return err
-    }
-    // 删除备份文件
-    err = os.Remove(backup)
-    if err != nil {
-        return err
-    }
-    return os.Remove(temp)
-}
-
-// 将原文件中的内容复制到临时文件里
-func removeContentToTempFile(name, content string) (string, error) {
-    backup := name + "_temp.bck"
-    rf, err := os.Open(name)
-    if err != nil {
-        return util.NullString, err
-    }
-    defer rf.Close()
-    // 创建一个新的,使用"_temp.bck"为后缀的临时文件
-    wf, err := os.Create(backup)
-    if err != nil {
-        return util.NullString, err
-    }
-    defer wf.Close()
-
-    r := bufio.NewReader(rf)
-    var prefix []byte
-    for {
-        line, isPrefix, err := r.ReadLine()
-        if err == io.EOF {
-            break
-        }
-        if err != nil {
-            return util.NullString, err
-        }
-        if isPrefix {
-            prefix = append(prefix, line...)
-            continue
-        }
-        line = append(prefix, line...)
-        str := string(line)
-        if str == content || str == util.NullString {
-            continue
-        }
-        _, err = wf.WriteString(str + util.NewlineSeparator)
-        if err != nil {
-            return util.NullString, err
-        }
-        prefix = prefix[:0]
-    }
-    return wf.Name(), nil
 }

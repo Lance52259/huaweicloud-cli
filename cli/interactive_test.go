@@ -38,7 +38,8 @@ func TestPrintExitPromptMessage(t *testing.T) {
     printExitPromptMessage(write)
     if runtime.GOOS == "windows" {
         assert.Equal(t, util.NullString, write.String())
-    } else if runtime.GOOS != "darwin" {
-        assert.Equal(t, util.GetMessage(util.MSG_INTERACTIVE_LINUX_QUIT_TIPS)+"\n", write.String())
+    } else {
+        assert.Equal(t, util.GetMessage(util.MSG_INTERACTIVE_LINUX_OR_MAC_QUIT_TIPS)+"\n", write.String())
     }
+
 }
