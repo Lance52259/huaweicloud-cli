@@ -424,13 +424,13 @@ func TestIsHelp(t *testing.T) {
 
 }
 
-func createFile(fileName, fileContent string) error {
-    f, err := os.Create(fileName)
+func createFile(path, documentContent string) error {
+    f, err := os.Create(path)
     if err != nil {
         return err
     }
     defer f.Close()
-    _, err = f.WriteString(fmt.Sprintf("%s\n", fileContent))
+    _, err = f.WriteString(fmt.Sprintf("%s\n", documentContent))
     return err
 }
 

@@ -50,7 +50,7 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
     if serviceDefinitionList, _, err := getAllService(); err == nil {
         resultList = removeDupServiceSuggest(serviceDefinitionList)
     }
-    resultList = append(resultList, systemCommandSuggest...)
+    resultList = append(resultList, buildSystemCommandSuggest()...)
     sortPromptSuggest(resultList)
     return resultList
 }
@@ -161,7 +161,7 @@ func (complete *Complete) getSystemParam() []prompt.Suggest {
         if serviceName == metaOperate {
             return completeMetaParam(complete.Parameter)
         } else if systemOperationSuggest, ok := systemOperationSuggests[serviceName]; ok {
-            return systemOperationSuggest
+            return systemOperationSuggest()
         }
     } else if len(args) == 2 {
         return complete.getConfigureOrLogParam(serviceName, strings.ToLower(args[1]))
@@ -576,4 +576,40 @@ func parseLineForAutoCompletion(line string, point int) []string {
     }
 
     return append(args, string(param))
+}
+
+func buildConfigureOperateSuggests() []prompt.Suggest {
+    return []prompt.Suggest{
+        {Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)},
+        {Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)},
+        {Text: config.ListOperation, Description: util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)},
+        {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)},
+        {Text: config.DeleteOperation, Description: util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)},
+        {Text: config.TestOperation, Description: util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIP)},
+    }
+}
+
+func buildAutoCompleteOperateSuggests() []prompt.Suggest {
+    return []prompt.Suggest{
+        {Text: config.On, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)},
+        {Text: config.Off, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP)},
+    }
+}
+
+func buildLogOperateMap() []prompt.Suggest {
+    return []prompt.Suggest{
+        {Text: config.SetOperation, Description: util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)},
+        {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)},
+    }
+}
+
+func buildSystemCommandSuggest() []prompt.Suggest {
+    return []prompt.Suggest{
+        {Text: configureOperate, Description: util.GetMessage(util.MSG_CONFIG_HELP_TIP)},
+        {Text: updateOperate, Description: util.GetMessage(util.MSG_UPDATE_USAGE_TIP)},
+        {Text: metaOperate, Description: util.GetMessage(util.MSG_META_USAGE_TIP)},
+        {Text: versionOperate, Description: util.GetMessage(util.MSG_VERSION_USAGE_TIP)},
+        {Text: autoCompleteOperate, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP)},
+        {Text: logOperate, Description: util.GetMessage(util.MSG_LOG_HELP_TIP)},
+    }
 }

@@ -175,33 +175,10 @@ var (
         config.SetOperation: logParam,
     }
 
-    systemOperationSuggests = map[string][]prompt.Suggest{
-        configureOperate: {
-            {Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)},
-            {Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)},
-            {Text: config.ListOperation, Description: util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)},
-            {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)},
-            {Text: config.DeleteOperation, Description: util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)},
-            {Text: config.TestOperation, Description: util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIP)},
-        },
-        autoCompleteOperate:
-        {
-            {Text: config.On, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)},
-            {Text: config.Off, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP)},
-        },
-        logOperate: {
-            {Text: config.SetOperation, Description: util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)},
-            {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)},
-        },
-    }
-
-    systemCommandSuggest = []prompt.Suggest{
-        {Text: configureOperate, Description: util.GetMessage(util.MSG_CONFIG_HELP_TIP)},
-        {Text: updateOperate, Description: util.GetMessage(util.MSG_UPDATE_USAGE_TIP)},
-        {Text: metaOperate, Description: util.GetMessage(util.MSG_META_USAGE_TIP)},
-        {Text: versionOperate, Description: util.GetMessage(util.MSG_VERSION_USAGE_TIP)},
-        {Text: autoCompleteOperate, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP)},
-        {Text: logOperate, Description: util.GetMessage(util.MSG_LOG_HELP_TIP)},
+    systemOperationSuggests = map[string]func() []prompt.Suggest{
+        configureOperate:    buildConfigureOperateSuggests,
+        autoCompleteOperate: buildAutoCompleteOperateSuggests,
+        logOperate:          buildLogOperateMap,
     }
 
     CmdOperations = map[string]func(param []string, write io.Writer){

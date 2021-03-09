@@ -686,3 +686,24 @@ func TestCompleteMetaParam(t *testing.T) {
     suggest = completeMetaParam([]string{"--clear"})
     assert.Equal(t, 0, len(suggest))
 }
+
+func TestBuildConfigureOperateSuggests(t *testing.T) {
+    suggest := buildConfigureOperateSuggests()
+    assert.Equal(t, 6, len(suggest))
+    assert.Equal(t, config.InitOperation, suggest[0].Text)
+    assert.Equal(t, util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP), suggest[0].Description)
+}
+
+func TestBuildAutoCompleteOperateSuggests(t *testing.T) {
+    suggest := buildAutoCompleteOperateSuggests()
+    assert.Equal(t, 2, len(suggest))
+    assert.Equal(t, config.On, suggest[0].Text)
+    assert.Equal(t, util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP), suggest[0].Description)
+}
+
+func TestBuildSystemCommandSuggest(t *testing.T) {
+    suggest := buildSystemCommandSuggest()
+    assert.Equal(t, 6, len(suggest))
+    assert.Equal(t, configureOperate, suggest[0].Text)
+    assert.Equal(t, util.GetMessage(util.MSG_CONFIG_HELP_TIP), suggest[0].Description)
+}
