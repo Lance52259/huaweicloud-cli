@@ -59,7 +59,7 @@ func isNoValueParam(input string) bool {
 
 func getParamDetail(param string) (paramKey, paramValue string) {
     if isNoValueParam(param) {
-        return param[2:], util.NullString
+        return param, util.NullString
     }
 
     if isParam(param) {
@@ -398,6 +398,51 @@ func hasDuplicateParam(inputParams []string) error {
     }
 
     return nil
+}
+
+// 校验补全时的参数格式和是否重复
+func checkCompParamFormatAndDup(inputParams []string, currentParam string) bool {
+    var currentParamKey string
+    if isParam(currentParam) && strings.Contains(currentParam, util.EqualSign) {
+        currentParamKey, _ = getParamDetail(currentParam)
+    }
+    sort.Strings(inputParams)
+    var param string
+    var preParam string
+    isHelp := util.IsHelp(inputParams)
+    for index := 0; index < len(inputParams); index++ {
+        // 若当前输入行中有不规范参数，不再自动提示补全参数
+        param = inputParams[index]
+        if index > 0 {
+            preParam = inputParams[index-1]
+        }
+        if !isParam(param) {
+            if strings.EqualFold(param, yes) && !strings.EqualFold(preParam, param) {
+                continue
+            }
+            return false
+        }
+        paramKeyCur, paramValue := getParamDetail(param)
+        if paramValue == util.NullString && !isHelp && !isNoValueParam(param) {
+            return false
+        }
+        // 判断重复参数
+        if paramKeyCur == currentParamKey {
+            return false
+        }
+        if index == 0 {
+            continue
+        }
+        if strings.EqualFold(param, preParam) && isNoValueParam(param) {
+            return false
+        }
+        preParamKey, _ := getParamDetail(preParam)
+        if paramKeyCur == preParamKey {
+            return false
+        }
+    }
+
+    return true
 }
 
 func preProcessCommand(commandStr []string) {

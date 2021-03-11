@@ -2,12 +2,10 @@
 package cli
 
 import (
-    "bytes"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
-    "net/http"
     "testing"
 )
 
@@ -266,34 +264,6 @@ func TestAddQueryParameters(t *testing.T) {
     assert.NotNil(t, err)
 }
 
-func TestBuildQuery(t *testing.T) {
-    ctx := &Context{
-        queryParams: []string{
-            "--test1=test11",
-            "--test2=test22",
-        },
-    }
-    cliRequest := meta.CLIRequest{
-        Query: "query",
-    }
-    err := ctx.buildQuery(&cliRequest)
-    assert.Nil(t, err)
-    assert.True(t, len(cliRequest.Query) > 0)
-    ctx.jsonInput = &JsonInputMap{
-        Query: map[string]interface{}{
-            "test1": "test",
-            "test2": false,
-            "test3": 1.5,
-            "test4": []interface{}{
-                "testAA", true, 2.2,
-            },
-        },
-    }
-    err = ctx.buildQuery(&cliRequest)
-    assert.Nil(t, err)
-    assert.True(t, len(cliRequest.Query) > 0)
-}
-
 func TestGetAuthMode(t *testing.T) {
     command := &Command{service: "obs"}
     ctx := &Context{command: command}
@@ -454,33 +424,6 @@ func TestIsContainReservedParam(t *testing.T) {
     standardParamKey = isContainReservedParam("aa", authReservedCommand)
     assert.Equal(t, util.NullString, standardParamKey)
 
-}
-
-func TestBuildRequestWhenDryRun(t *testing.T) {
-    headerMap := map[string][]string{
-        "key1":            {"value1a", "value1b"},
-        "key2":            {"value2"},
-        config.XAuthToken: {"value3"},
-    }
-    request := &http.Request{Header: headerMap, Method: postMethod}
-    preRequest := &meta.CLIRequest{Body: `{
-        "az_codes": [
-            "cn-north-7a"
-    ],
-        "capacity": 0.125,
-        "engine": "Redis",
-        "engine_version": "4.0",
-        "name": "abc-008",
-        "no_password_access": true,
-        "security_group_id": "security_group_id"
-    }`}
-    write := new(bytes.Buffer)
-    buildRequestWhenDryRun(request, preRequest, config.ApiExplorerDomain, write)
-
-    assert.Contains(t, write.String(), "POST https://self.wlcb1api.inhuawei.com/APIExplorerServer")
-    assert.Contains(t, write.String(), "key1: value1a;value1b")
-    assert.Contains(t, write.String(), "X-Auth-Token: ****")
-    assert.Contains(t, write.String(), "\"security_group_id\": \"security_group_id\"")
 }
 
 func TestParseCliInputParam(t *testing.T) {

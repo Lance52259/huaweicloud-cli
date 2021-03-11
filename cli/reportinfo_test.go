@@ -65,25 +65,6 @@ func TestConstructReportInfo(t *testing.T) {
     assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
 }
 
-func TestBuildRequest(t *testing.T) {
-    endpoint := "www.test.com"
-    path := "/hello"
-    mode := meta.AkSk
-    expectCliRequest := &meta.CLIRequest{
-        AuthMode: meta.AkSk,
-        Method:   getMethod,
-        Scheme:   tagHttps,
-        Host:     endpoint,
-        Path:     path,
-    }
-
-    cliRequest := buildRequest(endpoint, path, mode)
-
-    assert.Equal(t, expectCliRequest.Host, cliRequest.Host)
-    assert.Equal(t, expectCliRequest.Path, cliRequest.Path)
-    assert.Equal(t, expectCliRequest.AuthMode, cliRequest.AuthMode)
-}
-
 func TestSendHelpReportInfo(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()

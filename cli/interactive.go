@@ -5,11 +5,18 @@ import (
     "fmt"
     "github.com/c-bata/go-prompt"
     "github.com/google/shlex"
+    "hwcloudcli/config"
     "hwcloudcli/util"
     "io"
     "strconv"
     "strings"
 )
+
+var previousTextLen int
+var currentTextLen int
+var currentBeforeCursorLen int
+var previousBeforeCursor string
+var previousText string
 
 // 进入交互式模式
 func execPrompt(write io.Writer) {
@@ -21,6 +28,7 @@ func execPrompt(write io.Writer) {
         prompt.OptionShowCompletionAtStart(),
         prompt.OptionTitle(util.HCloud),
         prompt.OptionCompletionOnDown(),
+        prompt.OptionMaxSuggestion(promptDefaultMaxNum),
     )
     defer func() {
         if r := recover(); r != nil {
@@ -35,12 +43,15 @@ func execPrompt(write io.Writer) {
 func printExitPromptMessage(write io.Writer) {
     if util.IsWindows() {
         util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_WINDOWS_QUIT_TIPS))
-    } else if !util.IsMacOS() {
-        util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_LINUX_QUIT_TIPS))
+    } else {
+        util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_LINUX_OR_MAC_QUIT_TIPS))
     }
 }
 
 func Executor(s string) {
+    previousTextLen = 0
+    previousBeforeCursor = util.NullString
+    previousText = util.NullString
     cmdStr := util.HCloud
     if s != util.NullString {
         cmdStr = util.HCloud + util.OneSpaceStr + strings.Trim(s, util.OneSpaceStr)
@@ -52,16 +63,50 @@ func Executor(s string) {
     }
     util.SetCLIWorkMode(args)
     SetCliIsMutual(args)
+    config.SetLanguage()
+    SetRequestHeaderLang()
+    SetCliLogger()
     ProcessCommand(args)
 }
 
 func PromptComplete(d prompt.Document) []prompt.Suggest {
     var result []prompt.Suggest
     text := util.HCloud + util.OneSpaceStr + d.Text
-    complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+d.DisplayCursorPosition()))
+    currentTextLen = len(d.Text)
+    currentBeforeCursorLen = len(d.TextBeforeCursor())
+    // 删除时不补全
+    if currentTextLen < previousTextLen {
+        if currentTextLen != 0 || (previousTextLen == 1 && currentTextLen == 0) {
+            previousTextLen = currentTextLen
+            previousText = d.Text
+            previousBeforeCursor = d.TextBeforeCursor()
+        }
+        return result
+    }
+    // 光标左右移动时不补全
+    if currentTextLen > 0 && previousText == d.Text && d.TextBeforeCursor() != previousBeforeCursor {
+        if currentBeforeCursorLen > 0 || (len(previousBeforeCursor) == 1 && currentBeforeCursorLen == 0) {
+            previousBeforeCursor = d.TextBeforeCursor()
+        }
+        return result
+    }
+    if currentTextLen > 0 {
+        previousTextLen = currentTextLen
+        previousText = d.Text
+    }
+    if currentBeforeCursorLen > 0 {
+        previousBeforeCursor = d.TextBeforeCursor()
+    }
+    complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+currentBeforeCursorLen))
     if complete != nil {
+        util.DebugMode = false
+        config.SetLanguage()
+        SetRequestHeaderLang()
+        SetCliLogger()
         completionList := complete.AutoCompletion()
-        result = prompt.FilterHasPrefix(completionList, complete.CurrentArgs, true)
+        if len(completionList) > 0 {
+            result = prompt.FilterHasPrefix(completionList, complete.CurrentArgs, true)
+        }
     }
     return result
 }

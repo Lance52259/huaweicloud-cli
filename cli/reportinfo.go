@@ -107,16 +107,6 @@ func ConstructReportInfo(operation, regionValue string, commandStr []string) Rep
     return reportInfo
 }
 
-func buildRequest(endpoint string, path string, mode meta.AuthMode) *meta.CLIRequest {
-    cliRequest := new(meta.CLIRequest)
-    cliRequest.Method = getMethod
-    cliRequest.Scheme = tagHttps
-    cliRequest.Host = endpoint
-    cliRequest.Path = path
-    cliRequest.AuthMode = mode
-    return cliRequest
-}
-
 // 上报调用接口类信息
 func SendCmdReportInfo(operation string, profile *config.Profile, commandStr []string) {
     defer wg.Done()

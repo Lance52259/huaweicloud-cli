@@ -3,7 +3,6 @@ package cli
 
 import (
     "bytes"
-    "crypto/tls"
     "encoding/json"
     "fmt"
     "hwcloudcli/config"
@@ -11,15 +10,12 @@ import (
     "hwcloudcli/util"
     "io"
     "io/ioutil"
-    "net"
     "net/http"
     "os"
     "path/filepath"
-    "runtime"
     "sort"
     "strconv"
     "strings"
-    "time"
 )
 
 // 判断传入的api名称是否存在，存在时返回标准api名称(包含版本信息） 否则返回空字符串
@@ -445,6 +441,10 @@ func getRegionValueFromCmdProfile(cliProfileValue, nonCliProfileValue string) (r
         profileName = cliProfileValue
     } else if cliProfileValue == util.NullString && nonCliProfileValue != util.NullString {
         profileName = nonCliProfileValue
+    }
+    unquoteProfileName, err := strconv.Unquote(profileName)
+    if err == nil {
+        profileName = unquoteProfileName
     }
     for _, profile := range c.Profiles {
         if profile.ProfileName == profileName {
@@ -934,84 +934,6 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
     }
 
     return body, nil
-}
-
-func sendRequest(request *http.Request, retryCount int) (*http.Response, error) {
-    var isTargetApi bool
-    if retryCount != -1 {
-        isTargetApi = true
-    } else {
-        retryCount = 0
-    }
-
-    client := buildHttpClient(TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout])
-    request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
-    for i := 0; i < retryCount+1; i++ {
-        response, err := client.Do(request)
-        if err != nil {
-            if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
-                continue
-            } else if strings.Contains(err.Error(), "Client.Timeout") {
-                return response, util.UseError.FomatError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP))
-            } else {
-                return response, util.OpenApiError.FomatError(err)
-            }
-        } else if response != nil && isConnectError(response.StatusCode) {
-            if i < retryCount {
-                continue
-            }
-            if isTargetApi {
-                return nil, util.OpenApiError.FomatError(util.GetMessageWithThreeParam(util.MSG_SERVICE_RETRY_ERROR,
-                    strconv.Itoa(i+1), strconv.Itoa(i), response.Status))
-            }
-        }
-        return response, nil
-    }
-    if isTargetApi {
-        return nil, util.OpenApiError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_ERROR,
-            strconv.Itoa(retryCount+1), strconv.Itoa(retryCount)))
-    }
-    return nil, util.OpenApiError.FomatError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
-}
-
-func buildHttpClient(readTimeout, connectTimeout time.Duration) *http.Client {
-    client := &http.Client{
-        // 指定此客户端请求的时间限制。超时包括连接时间、任何重定向和读取响应正文。零表示没有超时
-        Timeout: readTimeout,
-        Transport: &http.Transport{
-            Proxy: http.ProxyFromEnvironment,
-            DialContext: (&net.Dialer{
-                // 拨号等待连接完成的最大时间，零表示没有超时
-                Timeout: connectTimeout,
-                // 指定活动网络连接的保活探测间隔。如果为零，则使用默认值（当前为15秒）发送保活探测（如果协议和操作系统支持）。
-                KeepAlive: 30 * time.Second,
-                DualStack: true,
-            }).DialContext,
-            ForceAttemptHTTP2: true,
-            MaxIdleConns:      100,
-            // 空闲（保持活动）连接在关闭它之前保持空闲的最长时间。
-            IdleConnTimeout: 90 * time.Second,
-            // 等待TLS握手的最大时长，零表示没有超时
-            TLSHandshakeTimeout: 10 * time.Second,
-            // 指定在请求具有“Expect: 100-continue”标头时，在完全写入请求标头后等待服务器的第一个响应标头的时间量。零表示没有超时，并导致立即发送正文，而无需等待服务器批准。此时间不包括发送请求头的时间。
-            ExpectContinueTimeout: 1 * time.Second,
-            TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13},
-        },
-    }
-
-    if InnerRequestFlag {
-        client = &http.Client{
-            Timeout: readTimeout,
-            Transport: &http.Transport{
-                DialContext: (&net.Dialer{
-                    // 拨号等待连接完成的最大时间，零表示没有超时
-                    Timeout: connectTimeout,
-                }).DialContext,
-                TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-            },
-        }
-    }
-    return client
 }
 
 func restInvoke(preRequest *meta.CLIRequest, profile *config.Profile, write io.Writer) (*http.Response, error) {

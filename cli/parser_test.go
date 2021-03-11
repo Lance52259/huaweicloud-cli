@@ -584,10 +584,19 @@ func TestParseOperations(t *testing.T) {
     url := config.ApiListUrl + "?productshort=" + getServiceName("HWCloudCliTest") + "&is_cli_used=true&offset=0&limit=100"
     request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     response, err := sendRequest(request, -1)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     apiCount, err := parseOperations(response, operationList)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.True(t, apiCount > 0)
     assert.True(t, len(operationList.ApiList) > 0)
 }

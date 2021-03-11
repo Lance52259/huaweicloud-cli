@@ -175,36 +175,10 @@ var (
         config.SetOperation: logParam,
     }
 
-    systemOperationSuggests = map[string][]prompt.Suggest{
-        configureOperate: {
-            {Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)},
-            {Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)},
-            {Text: config.ListOperation, Description: util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)},
-            {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)},
-            {Text: config.DeleteOperation, Description: util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)},
-            {Text: config.TestOperation, Description: util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIP)},
-        },
-        autoCompleteOperate:
-        {
-            {Text: config.On, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)},
-            {Text: config.Off, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP)},
-        },
-        logOperate: {
-            {Text: config.SetOperation, Description: util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)},
-            {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)},
-        },
-        metaOperate: {
-            {Text: clear, Description: util.GetMessage(util.MSG_META_USAGE_TIP)},
-        },
-    }
-
-    systemCommandSuggest = []prompt.Suggest{
-        {Text: configureOperate, Description: util.GetMessage(util.MSG_CONFIG_HELP_TIP)},
-        {Text: updateOperate, Description: util.GetMessage(util.MSG_UPDATE_USAGE_TIP)},
-        {Text: metaOperate, Description: util.GetMessage(util.MSG_META_USAGE_TIP)},
-        {Text: versionOperate, Description: util.GetMessage(util.MSG_VERSION_USAGE_TIP)},
-        {Text: autoCompleteOperate, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP)},
-        {Text: logOperate, Description: util.GetMessage(util.MSG_LOG_HELP_TIP)},
+    systemOperationSuggests = map[string]func() []prompt.Suggest{
+        configureOperate:    buildConfigureOperateSuggests,
+        autoCompleteOperate: buildAutoCompleteOperateSuggests,
+        logOperate:          buildLogOperateMap,
     }
 
     CmdOperations = map[string]func(param []string, write io.Writer){
@@ -261,7 +235,6 @@ const (
     tagMethod               = "method"
     refPrefix               = "#/"
     quoteSeparator          = "\""
-    oneQuoteSeparator       = "'"
     underLine               = "_"
 )
 
@@ -319,6 +292,7 @@ const (
     paramRegionWithCli      = "--cli-region"
     paramRegionWithCliEqual = "--cli-region="
     promptDefaultInitLen    = 7
+    promptDefaultMaxNum     = 10
 )
 
 const (
@@ -327,7 +301,7 @@ const (
 )
 
 var (
-    paramCommand = []string{paramHelp, util.ParamDebug, paramRegion, util.ParamDryRun, paramProjectId, paramProfile, paramMode,
+    paramCommand = []string{paramHelp, util.ParamDebug, paramRegion, ParamInteractive, util.ParamDryRun, paramProjectId, paramProfile, paramMode,
         paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName,
         paramPassword, paramDomain, paramDomainId, paramReadTimeOut, paramConnectTimeOut, paramRetryCount}
     authReservedCommand = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
@@ -342,13 +316,15 @@ var (
     requestMethodList    = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
     authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth}
     cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun, ParamInteractive}
+    apiNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, util.ParamDryRun, ParamInteractive}
+    cliSysParamWhiteList = []string{util.ParamDebug, yes, paramHelp}
     regionConflictApi    = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0", "RDS/CreateInstance"}
-    CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1", "Meeting/ShowMeetingFileList"}
+    CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/AddToPersonalSpace", "Meeting/ShowMeetingFileList/v1", "Meeting/ShowMeetingFileList"}
     AkSkAuthentication   = []string{config.AccessKey, config.SecretKey}
     UserAuthentication   = []string{config.UserName, config.Password, config.Domain}
     timeoutParamList     = []string{config.ConnectTimeout, config.ReadTimeout, config.ConnectTimeoutWithCli,
         config.ReadTimeoutWithCli, config.ProfileField, config.ProfileFieldWithCli}
-    OptionsLib = []string{config.Help, config.Debug, config.DryRun, config.Region, config.AccessKey,
+    OptionsLib = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.Region, config.AccessKey,
         config.SecretKey, config.UserName, config.Password, config.Domain, config.DomainId, config.SystemProjectId,
         config.ProfileField, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum,
         config.ConnectTimeout, config.ReadTimeout, config.RetryCount}
