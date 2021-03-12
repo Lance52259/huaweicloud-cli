@@ -1108,7 +1108,7 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile) erro
         profile.ProjectId = tempProfile.ProjectId
     }
 
-    if profile.ProjectId == util.NullString && cliContext.command.hasProjectIdParam {
+    if profile.ProjectId == util.NullString && cliContext.command.hasProjectIdParam && profile.AuthMode == meta.AkSk {
         setProjectIdByRemote(&profile)
     }
 

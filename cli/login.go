@@ -109,7 +109,7 @@ func getUserAuthParam(input []string, hasProjectIdParam bool, getTokenCtx *Conte
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         region = defaultRegionValue
     }
-    return checkAndGetAuthYaml(getTokenByPassword, region, getTokenCtx)
+    return checkAndGetAuthYaml(getTokenByPasswordApi, region, getTokenCtx)
 }
 
 func buildExchangeTokenCtx(hasProjectIdParam bool, changeTokenCtx *Context) error {
@@ -123,7 +123,7 @@ func buildExchangeTokenCtx(hasProjectIdParam bool, changeTokenCtx *Context) erro
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         region = defaultRegionValue
     }
-    return checkAndGetAuthYaml(exchangeToken, region, changeTokenCtx)
+    return checkAndGetAuthYaml(exchangeTokenApi, region, changeTokenCtx)
 }
 
 func checkAndGetAuthYaml(operation, region string, ctx *Context) error {
@@ -167,11 +167,7 @@ func getToken(response *http.Response) (string, error) {
         return util.NullString, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
 
-    defer func() {
-        if response != nil {
-            err = response.Body.Close()
-        }
-    }()
+    defer response.Body.Close()
 
     return util.NullString, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, string(bodyByte)))
 }
@@ -181,10 +177,6 @@ func processUserAuth(ctx *Context) (string, error) {
     cliRequest := ctx.command.definition.Request
 
     err := ctx.buildPath(&cliRequest)
-    if err != nil {
-        return util.NullString, util.UseError.FomatError(err)
-    }
-    err = ctx.buildQuery(&cliRequest)
     if err != nil {
         return util.NullString, util.UseError.FomatError(err)
     }
@@ -204,66 +196,11 @@ func processUserAuth(ctx *Context) (string, error) {
         return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     util.CLIDebug("Request url: " + url)
-    originApiWithoutVersion := strings.Split(ctx.command.operation, util.RefSeparator)[0]
-    if originApiWithoutVersion == getProjectId || originApiWithoutVersion == getDomainId {
-        if err := getCredential(request, ctx.profile, ctx.profile.AuthMode); err != nil {
-            return util.NullString, err
-        }
-    }
     response, err := sendRequest(request, -1)
     if err != nil {
         return util.NullString, err
     }
-    if originApiWithoutVersion == getProjectId {
-        return parseProjectOrDomainId(response, "projects")
-    }
-    if originApiWithoutVersion == getDomainId {
-        return parseProjectOrDomainId(response, "domains")
-    }
-
     return getToken(response)
-}
-
-func parseProjectOrDomainId(response *http.Response, key string) (string, error) {
-    if !isSuccess(response.StatusCode) {
-        return util.NullString, fmt.Errorf("api response status code: %v", response.StatusCode)
-    }
-    if response.Body == nil {
-        return util.NullString, fmt.Errorf("response body is empty")
-    }
-    bodyByte, err := ioutil.ReadAll(response.Body)
-    if err != nil {
-        return util.NullString, err
-    }
-
-    defer func() {
-        if response != nil {
-            err = response.Body.Close()
-        }
-    }()
-    var dataMap map[string]interface{}
-    if err = util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
-        return util.NullString, err
-    }
-    idInterface, ok := dataMap[key]
-    if !ok {
-        return util.NullString, fmt.Errorf("response body is incorrect")
-    }
-    idList, ok := idInterface.([]interface{})
-    if !ok || len(idList) == 0 {
-        return util.NullString, fmt.Errorf("response body not contain project id")
-    }
-    if len(idList) > 1 {
-        return util.NullString, fmt.Errorf("response body has multiple project IDs")
-    }
-    idMap, ok := idList[0].(map[string]interface{})
-    if !ok {
-        return util.NullString, fmt.Errorf("response body not contain project id")
-    }
-    if idStr, ok := idMap["id"].(string); ok {
-        return idStr, nil
-    }
-    return util.NullString, fmt.Errorf("response body not contain project id")
 }
 
 func getBodyMap(strArr []string, value string, outParamMap map[string]interface{}) {
@@ -328,18 +265,6 @@ func getIamToken(singleCmd []string, hasProjectIdParam bool, profile *config.Pro
     if err := getTokenCtx.profile.SetEncryptToken(token); err != nil {
         return err
     }
-    if hasProjectIdParam && getTokenCtx.profile.ProjectId == util.NullString {
-        setProjectIdByRemote(getTokenCtx.profile)
-        if getTokenCtx.profile.ProjectId == util.NullString {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userProjectId))
-        }
-        if config.IsGlobalService {
-            return nil
-        }
-        if err = exchangeCurrentToken(hasProjectIdParam, getTokenCtx.profile); err != nil {
-            return err
-        }
-    }
     return nil
 }
 
@@ -383,9 +308,9 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
     case meta.AkSk:
         fallthrough
     default:
-        accessKeyId, secretAccessKey, AkSkErr := currentProfile.GetProfileEncryptAKSK()
-        if AkSkErr != nil {
-            return AkSkErr
+        accessKeyId, secretAccessKey, akSkErr := currentProfile.GetProfileEncryptAKSK()
+        if akSkErr != nil {
+            return akSkErr
         }
         err = util.GetCredentialAKSK(request, accessKeyId, secretAccessKey)
     }
@@ -467,53 +392,4 @@ func createAndSetUserProfile(cliContext *Context, tempProfile *config.Profile) e
     ParamsLib = apiParamsLib
     cliContext.profile = tempProfile
     return nil
-}
-
-func setProjectIdByRemote(profile *config.Profile) {
-    region := profile.Region
-    if region == util.NullString {
-        util.CLIDebug("Get project id failed: The region parameter is empty.")
-        return
-    }
-    var getProjectIdCtx = &Context{queryParams: []string{"--name=" + region}, profile: profile}
-    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
-        region = defaultRegionValue
-    }
-    if err := checkAndGetAuthYaml(getProjectId, region, getProjectIdCtx); err != nil {
-        util.CLIDebug("Get project id failed: " + err.Error())
-        return
-    }
-    projectId, err := processUserAuth(getProjectIdCtx)
-    if err != nil {
-        util.CLIDebug("Get project id failed: " + err.Error())
-        return
-    }
-    if err = profile.SetProjectId(userProjectId, projectId); err != nil {
-        util.CLIDebug("Get project id failed: project id incorrect.")
-        return
-    }
-    util.CLIDebug("Get project id succeeded.")
-}
-
-func setDomainIdByRemote(profile *config.Profile) {
-    var getDomainIdCtx = &Context{profile: profile}
-    region := profile.Region
-    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
-        region = defaultRegionValue
-    }
-    if err := checkAndGetAuthYaml(getDomainId, region, getDomainIdCtx); err != nil {
-        util.CLIDebug("Get domain id failed: " + err.Error())
-        return
-    }
-    domainId, err := processUserAuth(getDomainIdCtx)
-    if err != nil {
-        util.CLIDebug("Get domain id failed: " + err.Error())
-        return
-    }
-
-    if err = profile.SetDomainId(config.DomainId, domainId); err != nil {
-        util.CLIDebug("Get domain id failed: " + err.Error())
-        return
-    }
-    util.CLIDebug("Get domain id succeeded.")
 }
