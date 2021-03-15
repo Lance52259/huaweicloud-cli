@@ -153,6 +153,9 @@ func checkAndGetAuthYaml(operation, region string, ctx *Context) error {
 }
 
 func getToken(response *http.Response) (string, error) {
+    if response == nil {
+        return util.NullString, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is nil."))
+    }
     if isSuccess(response.StatusCode) && len(response.Header[xSubjectToken]) > 0 {
         if response.Header[xSubjectToken][0] != util.NullString {
             return response.Header[xSubjectToken][0], nil
@@ -174,6 +177,9 @@ func getToken(response *http.Response) (string, error) {
 
 func processUserAuth(ctx *Context) (string, error) {
     // 构建api请求
+    if ctx == nil || ctx.command == nil || ctx.command.definition == nil {
+        return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "get API details failed"))
+    }
     cliRequest := ctx.command.definition.Request
 
     err := ctx.buildPath(&cliRequest)

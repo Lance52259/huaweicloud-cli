@@ -18,27 +18,29 @@ const (
 )
 
 func sendRequestForId(ctx *Context) (*http.Response, error) {
-    // 构建api请求
+    if ctx == nil || ctx.command == nil || ctx.command.definition == nil {
+        return nil, fmt.Errorf("get API details failed")
+    }
     cliRequest := ctx.command.definition.Request
 
     err := ctx.buildQuery(&cliRequest)
     if err != nil {
-        return nil, util.UseError.FomatError(err)
+        return nil, err
     }
 
     bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
     if err != nil {
-        return nil, fmt.Errorf("build request failed: " + err.Error())
+        return nil, fmt.Errorf("build request body failed: " + err.Error())
     }
     body, err := formatRequestData(bodyStr)
     if err != nil {
-        return nil, fmt.Errorf("build request failed: " + err.Error())
+        return nil, fmt.Errorf("build request body failed: " + err.Error())
     }
 
     url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, cliRequest.Query)
     request, err := http.NewRequest(cliRequest.Method, url, body)
     if err != nil {
-        return nil, fmt.Errorf("send request failed: " + err.Error())
+        return nil, fmt.Errorf("build request failed: " + err.Error())
     }
     util.CLIDebug("Request url: " + url)
     if err := getCredential(request, ctx.profile, ctx.profile.AuthMode); err != nil {
@@ -52,6 +54,9 @@ func sendRequestForId(ctx *Context) (*http.Response, error) {
 }
 
 func parseResponseToMap(response *http.Response) (map[string]interface{}, error) {
+    if response == nil {
+        return nil, fmt.Errorf("response is nil")
+    }
     if !isSuccess(response.StatusCode) {
         return nil, fmt.Errorf("api response status code: %v", response.StatusCode)
     }
@@ -83,16 +88,16 @@ func setDomainIdByRemote(profile *config.Profile) {
     }
     response, err := sendRequestForId(getDomainIdCtx)
     if err != nil {
-        util.CLIDebug("Send Request failed when get domain id: " + err.Error())
+        util.CLIDebug("Send request failed when get domain id: " + err.Error())
         return
     }
     domainId, err := parseDomainId(response)
     if err != nil {
-        util.CLIDebug("Get domain id failed: " + err.Error())
+        util.CLIDebug("Parse response failed when get domain id: " + err.Error())
         return
     }
     if err = profile.SetDomainId(config.DomainId, domainId); err != nil {
-        util.CLIDebug("Get domain id failed: " + err.Error())
+        util.CLIDebug("Set domain id failed: domain id incorrect.")
         return
     }
     util.CLIDebug("Get domain id succeeded.")
@@ -114,7 +119,7 @@ func setProjectIdByRemote(profile *config.Profile) {
     }
     response, err := sendRequestForId(getProjectIdCtx)
     if err != nil {
-        util.CLIDebug("Send Request failed when get project id: " + err.Error())
+        util.CLIDebug("Send request failed when get project id: " + err.Error())
         return
     }
     projectId, isNeedCreateProject, err := parseProjectId(response)
@@ -132,7 +137,7 @@ func setProjectIdByRemote(profile *config.Profile) {
         }
     }
     if err = profile.SetProjectId(userProjectId, projectId); err != nil {
-        util.CLIDebug("Get project id failed: project id incorrect.")
+        util.CLIDebug("Set project id failed: project id incorrect.")
         return
     }
     util.CLIDebug("Get project id succeeded.")
@@ -223,7 +228,7 @@ func parseProjectId(response *http.Response) (string, bool, error) {
 
     projectIdList, ok := projectIdInterface.([]interface{})
     if !ok {
-        return util.NullString, false, err
+        return util.NullString, false, fmt.Errorf("response body not an array")
     }
     if len(projectIdList) == 0 {
         return util.NullString, true, fmt.Errorf("response body has no project id")
