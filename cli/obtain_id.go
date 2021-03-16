@@ -131,16 +131,18 @@ func setProjectIdByRemote(profile *config.Profile) {
                 util.CLIDebug("Create project id failed: " + err.Error())
                 return
             }
+            util.CLIDebug("Create project id succeeded.")
         } else {
             util.CLIDebug("Get project id failed: " + err.Error())
             return
         }
+    } else {
+        util.CLIDebug("Get project id succeeded.")
     }
     if err = profile.SetProjectId(userProjectId, projectId); err != nil {
         util.CLIDebug("Set project id failed: project id incorrect.")
         return
     }
-    util.CLIDebug("Get project id succeeded.")
 }
 
 func createProjectId(profile *config.Profile, region string) (string, error) {
