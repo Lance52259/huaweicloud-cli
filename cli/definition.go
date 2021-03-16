@@ -19,10 +19,8 @@ const (
     meetingServer = "Meeting"
 
     // 接口名称
-    getTokenByPassword = "KeystoneCreateUserTokenByPassword"
-    exchangeToken      = "KeystoneCreateScopedToken"
-    getProjectId       = "KeystoneListProjects"
-    getDomainId        = "KeystoneListAuthDomains"
+    getTokenByPasswordApi = "KeystoneCreateUserTokenByPassword/v3"
+    exchangeTokenApi      = "KeystoneCreateScopedToken/v3"
 
     // 参数项目id  配置中的项目id systemProjectId 在config包中定义
     userProjectId         = "project_id"
@@ -301,7 +299,7 @@ const (
 )
 
 var (
-    paramCommand = []string{paramHelp, util.ParamDebug, paramRegion, ParamInteractive, util.ParamDryRun, paramProjectId, paramProfile, paramMode,
+    paramCommand = []string{paramHelp, util.ParamDebug, paramRegion, util.ParamDryRun, paramProjectId, paramProfile, paramMode,
         paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName,
         paramPassword, paramDomain, paramDomainId, paramReadTimeOut, paramConnectTimeOut, paramRetryCount}
     authReservedCommand = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
@@ -324,7 +322,7 @@ var (
     UserAuthentication   = []string{config.UserName, config.Password, config.Domain}
     timeoutParamList     = []string{config.ConnectTimeout, config.ReadTimeout, config.ConnectTimeoutWithCli,
         config.ReadTimeoutWithCli, config.ProfileField, config.ProfileFieldWithCli}
-    OptionsLib = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.Region, config.AccessKey,
+    OptionsLib = []string{config.Help, config.Debug, config.DryRun, config.Region, config.AccessKey,
         config.SecretKey, config.UserName, config.Password, config.Domain, config.DomainId, config.SystemProjectId,
         config.ProfileField, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum,
         config.ConnectTimeout, config.ReadTimeout, config.RetryCount}

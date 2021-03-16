@@ -21,8 +21,6 @@ func TestOptionHelp(t *testing.T) {
     开启调试模式,打印调试信息
   --dryrun
     执行校验后打印请求包体,跳过实际运行
-  --interactive
-    开启交互式模式
   --region <cli-region>
     指定区域
   --access-key <cli-access-key>

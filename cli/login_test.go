@@ -310,29 +310,3 @@ func TestCreateAndSetAnonymousProfile(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, expectProfile.AuthMode, cliContext.profile.AuthMode)
 }
-
-func TestGetProjectIdFromRemote(t *testing.T) {
-    SetInnerRequestFlag()
-    _ = meta.SetDefaultPath()
-    profile := &config.Profile{
-        AuthMode:        meta.AkSk,
-        AccessKeyId:     "x",
-        SecretAccessKey: "xxx",
-        Region:          "xxx",
-    }
-    setDomainIdByRemote(profile)
-    assert.Equal(t, util.NullString, profile.ProjectId)
-}
-
-func TestGetDomainIdFromRemote(t *testing.T) {
-    SetInnerRequestFlag()
-    _ = meta.SetDefaultPath()
-    profile := &config.Profile{
-        AuthMode:        meta.AkSk,
-        AccessKeyId:     "x",
-        SecretAccessKey: "xxx",
-        Region:          "xxx",
-    }
-    setDomainIdByRemote(profile)
-    assert.Equal(t, util.NullString, profile.DomainId)
-}

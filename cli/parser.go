@@ -15,16 +15,15 @@ import (
 )
 
 func parseResponseBody(response *http.Response, target meta.CacheType) ([]byte, error) {
+    if response == nil {
+        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], "response is nil"))
+    }
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
         return nil, util.CliError.FomatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], err.Error()))
     }
 
-    defer func() {
-        if response != nil {
-            err = response.Body.Close()
-        }
-    }()
+    defer response.Body.Close()
 
     if len(string(bodyByte)) == 0 {
         return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR)))

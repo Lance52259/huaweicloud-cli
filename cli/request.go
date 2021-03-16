@@ -143,7 +143,14 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
 
     // 使用用户输入的project-id或配置文件中的project_id处理路径中的{{project_id}}参数
     if strings.Contains(cliRequest.Path, "{{project_id}}") && config.IsKeyEmpty(templateCtx, userProjectId) {
-        if isSpecialCategory(ctx.command.serviceCategory) || len(ctx.profile.ProjectId) == 0 {
+        if isSpecialCategory(ctx.command.serviceCategory) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userProjectId))
+        }
+        // token模式、用户名密码模式调用时，在生成token或切换token的过程中生成projectId，所以在此处获取
+        if len(ctx.profile.ProjectId) == 0 && ctx.profile.AuthMode == meta.XAuthToken {
+            setProjectIdByRemote(ctx.profile)
+        }
+        if len(ctx.profile.ProjectId) == 0 {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userProjectId))
         }
         templateCtx[userProjectId] = ctx.profile.ProjectId

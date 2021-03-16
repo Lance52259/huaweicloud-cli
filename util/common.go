@@ -72,7 +72,7 @@ func ConvertStrToMap(str string, v interface{}) error {
 // 将interface{}转为字符串类型
 func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
     if srcMap == nil {
-        return NullString, nil
+        return "{}", nil
     }
 
     jsonStr, err := json.Marshal(srcMap)

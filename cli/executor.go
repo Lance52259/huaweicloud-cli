@@ -1037,18 +1037,17 @@ func iamPrintToken(result string, response *http.Response, cliContext *Context) 
 }
 
 func processResponse(response *http.Response, cliContext *Context) {
+    if response == nil {
+        util.CliLogErrorAndErrorln(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is nil"))
+        return
+    }
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        util.CliLogError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
+        util.CliLogErrorAndErrorln(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
         return
     }
 
-    defer func() {
-        if response != nil {
-            err = response.Body.Close()
-        }
-    }()
+    defer response.Body.Close()
 
     // body maybe read more than one times
     response.Body = ioutil.NopCloser(bytes.NewBuffer(bodyByte))
@@ -1108,7 +1107,7 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile) erro
         profile.ProjectId = tempProfile.ProjectId
     }
 
-    if profile.ProjectId == util.NullString && cliContext.command.hasProjectIdParam {
+    if profile.ProjectId == util.NullString && cliContext.command.hasProjectIdParam && profile.AuthMode == meta.AkSk {
         setProjectIdByRemote(&profile)
     }
 
