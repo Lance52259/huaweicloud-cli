@@ -2,7 +2,10 @@
 package cli
 
 import (
+    "bytes"
     "github.com/stretchr/testify/assert"
+    "hwcloudcli/config"
+    "hwcloudcli/util"
     "os"
     "runtime"
     "testing"
@@ -37,4 +40,18 @@ func TestCalShaValue(t *testing.T) {
 func TestGetFileMode(t *testing.T) {
     result := getFileMode("hcloud.exe")
     assert.Equal(t, os.FileMode(0x1ed), result)
+}
+
+func TestUpdateCli(t *testing.T) {
+    SetInnerRequestFlag()
+    err := util.SetCliAbsPath()
+    assert.Nil(t, err)
+    tempIsMutual := config.IsMutual
+    cmd := []string{"hcloud", "update"}
+    config.IsMutual = true
+    write := new(bytes.Buffer)
+    updateCli(cmd, write)
+    assert.Equal(t, util.NullString, write.String())
+    config.IsMutual = tempIsMutual
+
 }

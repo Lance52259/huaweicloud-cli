@@ -8,7 +8,6 @@ import (
     "crypto/sha256"
     "encoding/hex"
     "fmt"
-    "github.com/inconshreveable/go-update"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -60,28 +59,63 @@ func getNewCliFileFromZip(reader *zip.ReadCloser, fileMode os.FileMode) error {
         // 如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
         if strings.HasSuffix(rf.Name, ".doc") || strings.HasSuffix(rf.Name, ".md") {
             // 保存在本地
-            w, err := os.Create(util.CliHome + string(os.PathSeparator) + rf.Name)
+            var w *os.File
+            w, err = os.Create(util.CliHome + string(os.PathSeparator) + rf.Name)
             if err != nil {
                 return err
             }
             _, err = io.Copy(w, r)
-            e := r.Close()
-            if err != nil || e != nil {
-                return err
-            }
         } else {
-            // 二进制文件 进行升级
-            var opt update.Options
-            opt.TargetPath = util.CliFileAbsPath
-            opt.TargetMode = fileMode
-            err = update.Apply(r, opt)
-            e := r.Close()
-            if err != nil || e != nil {
-                return err
-            }
-
+            err = fileUpdate(r, fileMode, util.CliFileAbsPath)
+        }
+        closeErr := r.Close()
+        if err != nil || closeErr != nil {
+            return err
         }
     }
+    return nil
+}
+
+// 二进制文件进行升级
+func fileUpdate(fileContent io.Reader, targetFileMode os.FileMode, targetFilePath string) error {
+    cliDir := filepath.Dir(targetFilePath)
+    cliName := filepath.Base(targetFilePath)
+    newCliPath := filepath.Join(cliDir, fmt.Sprintf(".%s.new", cliName))
+    cliFile, err := os.OpenFile(newCliPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, targetFileMode)
+    if err != nil {
+        return err
+    }
+    _, err = io.Copy(cliFile, fileContent)
+    cliFile.Close()
+    if err != nil {
+        return err
+    }
+
+    oldCliPath := filepath.Join(cliDir, fmt.Sprintf(".%s.old", cliName))
+    _ = os.Remove(oldCliPath)
+    // 备份文件
+    if err = os.Rename(targetFilePath, oldCliPath); err != nil {
+        return err
+    }
+
+    if err = os.Rename(newCliPath, targetFilePath); err != nil {
+        if rollbackErr := os.Rename(oldCliPath, targetFilePath); rollbackErr != nil {
+            return rollbackErr
+        }
+        return err
+    }
+
+    if os.Remove(oldCliPath) != nil {
+        if util.IsWindows() {
+            command := exec.Command(util.CliFileAbsPath)
+            if command.Start() != nil {
+                util.CliLogWarning(util.GetMessage(util.MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED))
+            }
+        } else {
+            util.CliLogWarning(util.GetMessage(util.MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED))
+        }
+    }
+
     return nil
 }
 
@@ -123,12 +157,7 @@ func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode) error {
                 return err
             }
         } else {
-            // 二进制文件 进行升级
-            var opt update.Options
-            opt.TargetPath = util.CliFileAbsPath
-            opt.TargetMode = fileMode
-            err = update.Apply(tr, opt)
-            if err != nil {
+            if err = fileUpdate(tr, fileMode, util.CliFileAbsPath); err != nil {
                 return err
             }
         }
@@ -379,13 +408,6 @@ func updateCli(singleCmd []string, write io.Writer) {
         return
     }
     util.Infoln(util.GetMessage(util.MSG_UPDATE_SUCCESS))
-    if util.IsWindows() {
-        command := exec.Command(util.CliFileAbsPath)
-        err = command.Start()
-        if err != nil {
-            util.CliLogWarning(util.GetMessage(util.MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED))
-        }
-    }
 }
 
 // 判断当前工具是否是最新版本
