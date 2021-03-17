@@ -59,22 +59,18 @@ func getNewCliFileFromZip(reader *zip.ReadCloser, fileMode os.FileMode) error {
         // 如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
         if strings.HasSuffix(rf.Name, ".doc") || strings.HasSuffix(rf.Name, ".md") {
             // 保存在本地
-            w, err := os.Create(util.CliHome + string(os.PathSeparator) + rf.Name)
+            var w *os.File
+            w, err = os.Create(util.CliHome + string(os.PathSeparator) + rf.Name)
             if err != nil {
                 return err
             }
             _, err = io.Copy(w, r)
-            e := r.Close()
-            if err != nil || e != nil {
-                return err
-            }
         } else {
             err = fileUpdate(r, fileMode, util.CliFileAbsPath)
-            e := r.Close()
-            if err != nil || e != nil {
-                return err
-            }
-
+        }
+        closeErr := r.Close()
+        if err != nil || closeErr != nil {
+            return err
         }
     }
     return nil
