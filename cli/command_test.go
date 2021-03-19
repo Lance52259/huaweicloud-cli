@@ -134,7 +134,7 @@ func TestGetParamMessage(t *testing.T) {
         "delete/v2",
         "get/v1",
         "get/v2",
-        "post/v1",
+        "post",
     }
     assert.Equal(t, expected, result)
 
@@ -177,7 +177,7 @@ func TestGetParamSuggests(t *testing.T) {
     expected := []prompt.Suggest{
         {Text: "delete/v2", Description: "delete v2 function"},
         {Text: "delete/v1", Description: "delete v1 function"},
-        {Text: "post/v1", Description: "post v1 function"},
+        {Text: "post", Description: "post v1 function"},
         {Text: "get/v1", Description: "get/v1"},
         {Text: "get/v2", Description: "get/v2"},
     }

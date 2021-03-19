@@ -12,7 +12,7 @@ import (
 func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
     var apiDefinition meta.ApiDefinition
     // 设置consumes
-    if consumers, ok := resultMap[tagConsumes].(string); ok && len(consumers) > 0 {
+    if consumers, ok := resultMap[tagConsumes].(string); ok && len(consumers) > 0 && consumers != "*/*" {
         apiDefinition.Request.ContentType = strings.Split(consumers, quoteSeparator)[1]
     }
     // 设置groupId
@@ -87,7 +87,7 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
         return nil, err
     }
 
-    setApiDefinitionDescription(method, apiDef)
+    setApiDefDescriptionAndPathConsumers(method, apiDef)
 
     // 首先从 parameters 数组中拿到非body参数
     paramsArr, ok := method[tagParameters].([]interface{})

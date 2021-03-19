@@ -67,6 +67,7 @@ const (
     pathEnvironmentVar  = "PATH"
     ParamDebug          = "--debug"
     ParamDryRun         = "--dryrun"
+    ParamInteractive    = "--interactive"
     MaxUploadFileSize   = int64(20 * 1024 * 1024)
     MaxMetadataFileSize = int64(600 * 1024)
     CompLine            = "COMP_LINE"

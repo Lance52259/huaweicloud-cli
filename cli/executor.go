@@ -34,10 +34,6 @@ func apiContainParamIgnoreCase(operation string, operations *meta.OperationList)
         return util.NullString, opeDef, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
     }
     if len(split) == 1 {
-        if operations.IsMultiple {
-            // 如果服务是多版本服务，则接口调用时必须传入版本信息
-            return opeDef.Name, opeDef, util.UseError.FomatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
-        }
         return opeDef.Name, opeDef, nil
     }
     // 输入接口名+版本号：接口名&版本号匹配，返回"接口名/版本号"
@@ -361,6 +357,9 @@ func addApiVersionInfo(command *Command, region string) {
         sort.Sort(sort.Reverse(sort.StringSlice(command.operationDefinition.Versions)))
         targetVersion = command.operationDefinition.Versions[0]
         // 用户未传入region时，拼接该接口的Versions中第一个版本号，即最新的版本号
+        if !command.isAutoComplete && command.isMultiple {
+            util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, split[0], targetVersion, split[0]))
+        }
         command.operation += util.RefSeparator + targetVersion
     } else {
         if len(command.operationDefinition.RegionVersionMap) == 0 {
@@ -370,6 +369,9 @@ func addApiVersionInfo(command *Command, region string) {
             sort.Sort(sort.Reverse(sort.StringSlice(regions)))
             targetVersion = regions[0]
             // 用户未传入版本号时，拼接其第一个版本号，即最新的版本号
+            if !command.isAutoComplete && command.isMultiple && len(regions) > 1 {
+                util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, split[0], targetVersion, split[0]))
+            }
             command.operation += util.RefSeparator + targetVersion
         }
     }
@@ -1200,7 +1202,8 @@ func ProcessCommand(inputCmd []string) {
 
     write := io.Writer(os.Stdout)
     // 判断是否进入交互式模式
-    if util.IsContainParam(ParamInteractive, inputCmd) {
+    if util.IsContainParam(util.ParamInteractive, inputCmd) {
+        util.InteractiveMode = true
         execPrompt(write)
         return
     }
