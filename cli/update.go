@@ -408,6 +408,10 @@ func updateCli(singleCmd []string, write io.Writer) {
         return
     }
     util.Infoln(util.GetMessage(util.MSG_UPDATE_SUCCESS))
+    if util.InteractiveMode {
+        util.Warnln(util.GetMessage(util.MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS))
+        os.Exit(0)
+    }
 }
 
 // 判断当前工具是否是最新版本

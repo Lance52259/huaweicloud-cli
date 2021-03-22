@@ -60,12 +60,12 @@ func TestSortPromptSuggest(t *testing.T) {
 }
 
 func TestGetPromptSuggest(t *testing.T) {
-    paramList := []string{paramProfile, ParamInteractive}
+    paramList := []string{paramProfile, util.ParamInteractive}
     complete := &Complete{}
     result := complete.getPromptSuggest(paramList)
     expectedResult := []prompt.Suggest{
         {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
-        {Text: ParamInteractive, Description: util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP)},
+        {Text: util.ParamInteractive, Description: util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP)},
     }
     assert.Equal(t, expectedResult, result)
 
@@ -522,7 +522,7 @@ func TestCompleteRegionValue(t *testing.T) {
 func TestGetCommandRegion(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    command := &Command{service: "HWCloudCliTest", serviceCategory: "测试"}
+    command := &Command{service: "HWCloudCliTest", serviceCategory: "测试", isAutoComplete: true}
     operationList, err := isOperationValid(command, "AddResource/v1")
     assert.Nil(t, err)
     if err != nil {

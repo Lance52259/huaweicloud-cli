@@ -114,6 +114,7 @@ func updateInitEN() {
     dictEN[MSG_CHECK_SHA256_VALUE_TIP] = "Upgrade failed. Failed to verify the integrity of the upgrade package."
     dictEN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "The obtained CLI tool of the latest version is abnormal."
     dictEN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "Failed to delete the file .hcloud.exe.old."
+    dictEN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "Please re-enter interactive mode."
 }
 
 func configInitEN() {
@@ -303,6 +304,7 @@ func openApiInitEN() {
     dictEN[MSG_SERVICE_RETRY_ERROR] = "Connection timed out for consecutive %s times (reattempts: %s)."
     dictEN[MSG_META_BODY_STR_PARSE_FAILED_ERROR] = "Failed to parse the request body."
     dictEN[MSG_META_PARAM_NOT_ARRAY_ERROR] = "The %s parameter in the message body is not an array."
+    dictEN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "%s in the command line is a multi-version API, and the latest version %s of the API is used by default. To specify another version, please modify the API name to \"%s/versionNumber\"."
     dictEN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "Failed to construct the request body. An exception occurred when parsing the %s parameter's % level. Clear the cache and try again."
 }
 

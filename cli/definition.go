@@ -283,7 +283,6 @@ const (
     paramMaxFileSize     = "--max-file-size"
     paramMaxFileNum      = "--max-file-num"
     paramRetentionPeriod = "--retention-period"
-    ParamInteractive     = "--interactive"
 )
 const (
     paramRegionEqual        = "--region="
@@ -313,8 +312,8 @@ var (
     logParam             = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}
     requestMethodList    = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
     authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth}
-    cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun, ParamInteractive}
-    apiNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, util.ParamDryRun, ParamInteractive}
+    cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun, util.ParamInteractive}
+    apiNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, util.ParamDryRun, util.ParamInteractive}
     cliSysParamWhiteList = []string{util.ParamDebug, yes, paramHelp}
     regionConflictApi    = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0", "RDS/CreateInstance"}
     CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/AddToPersonalSpace", "Meeting/ShowMeetingFileList/v1", "Meeting/ShowMeetingFileList"}

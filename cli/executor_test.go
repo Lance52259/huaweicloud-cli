@@ -503,8 +503,6 @@ func TestIsOperationValid(t *testing.T) {
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest"}
     operationList, err := isOperationValid(command, "CreateDCSInstance")
-    assert.NotNil(t, err)
-    operationList, err = isOperationValid(command, "CreateDCSInstance/v1")
     assert.Nil(t, err)
     assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
@@ -652,7 +650,7 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
         break
     }
     standApi, definition, opeErr := apiContainParamIgnoreCase(api, operations)
-    assert.NotNil(t, opeErr)
+    assert.Nil(t, opeErr)
     assert.Equal(t, api, strings.ToLower(standApi))
     assert.NotNil(t, definition)
     assert.NotNil(t, definition.RegionVersionMap)

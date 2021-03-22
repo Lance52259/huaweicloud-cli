@@ -13,12 +13,13 @@ import (
 )
 
 var (
-    DebugMode      = false
-    DryRunMode     = false
-    debugLog       *log.Logger
-    CliLog         *logrus.Logger
-    CliFileAbsPath = ""
-    CliHome        = ""
+    DebugMode       = false
+    DryRunMode      = false
+    InteractiveMode = false
+    debugLog        *log.Logger
+    CliLog          *logrus.Logger
+    CliFileAbsPath  = ""
+    CliHome         = ""
 )
 
 type CliLogger struct {

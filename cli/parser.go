@@ -937,7 +937,7 @@ func getOtherParam(paramArr []interface{}) ([]meta.InnerParam, error) {
 
 func getBodyParam(paramArr []interface{}, bodyMap map[string]interface{}) ([]meta.InnerParam, error) {
     var bodyParams []meta.InnerParam
-
+    // 拿到body参数对应的schema的map内容
     bodyParamMap, err := getBodyParamMap(paramArr)
     if err != nil {
         return nil, err
@@ -990,9 +990,15 @@ func setApiDefinitionRequest(bodyMap map[string]interface{}, apiDef *meta.ApiDef
     }
 }
 
-func setApiDefinitionDescription(methodValue map[string]interface{}, apiDef *meta.ApiDefinition) {
+func setApiDefDescriptionAndPathConsumers(methodValue map[string]interface{}, apiDef *meta.ApiDefinition) {
     if desc, ok := methodValue[tagDescription].(string); ok {
         apiDef.Description = desc
+    }
+    // 根据path中的consumes参数设置ContentType
+    if consumers, ok := methodValue[tagConsumes].([]interface{}); ok && len(consumers) > 0 {
+        if consumer, ok := consumers[0].(string); ok && len(consumer) > 0 && consumer != "*/*" {
+            apiDef.Request.ContentType = consumer
+        }
     }
 }
 
@@ -1167,7 +1173,7 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
         apiDef.Request.XApiexplorerAuth = xApiexplorerAuth
     }
 
-    setApiDefinitionDescription(methodValue, apiDef)
+    setApiDefDescriptionAndPathConsumers(methodValue, apiDef)
 
     // 返回接口参数：接口没有参数时返回公共参数；接口有参数时返回公共参数和接口参数
     paramArr, ok := methodValue[tagParameters].([]interface{})
@@ -1249,7 +1255,7 @@ func checkParamExists(key string, value string, paramArr []interface{}) (bool, e
 func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
     var apiDef meta.ApiDefinition
     // 设置consumes
-    if consumers, ok := resultMap[tagConsumes].(string); ok && len(consumers) > 0 {
+    if consumers, ok := resultMap[tagConsumes].(string); ok && len(consumers) > 0 && consumers != "*/*" {
         apiDef.Request.ContentType = strings.Split(consumers, quoteSeparator)[1]
     }
     // 设置groupId
