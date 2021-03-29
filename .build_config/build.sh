@@ -9,6 +9,13 @@ DevStarDomain=${DevStarDomain}
 flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExplorerDomain=${Api_Url} -X hwcloudcli/config.ApiExplorerBackup=${Api_Url_BackUp} -X hwcloudcli/meta.EnvType=${envType} -X hwcloudcli/config.DevStarDomain=${DevStarDomain}"
 ##export GO111MODULE=off
 export GOPROXY=http://cmc.centralrepo.rnd.huawei.com/cbu-go,direct
+export GONOSUMDB=*
+
+echo "building hcloud.syso ..."
+go get github.com/akavel/rsrc@v0.8.0
+/root/go/bin/rsrc -manifest ${WORK_SPACE}/cmd/hcloud/ico.manifest -o ${WORK_SPACE}/cmd/hcloud/hcloud.syso -ico ${WORK_SPACE}/cmd/hcloud/hcloud.ico
+rm -rf ${WORK_SPACE}/cmd/hcloud/hcloud.ico
+rm -rf ${WORK_SPACE}/cmd/hcloud/ico.manifest
 
 echo "building version.txt ..."
 echo "${Release_Version}" >> version.txt

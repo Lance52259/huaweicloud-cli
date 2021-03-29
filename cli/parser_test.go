@@ -792,19 +792,23 @@ func TestDoOutput(t *testing.T) {
     }`
     InnerRequestFlag = true
     request, err := http.NewRequest(getMethod, config.ServicesUrl, bytes.NewBuffer([]byte("")))
-    if err == nil {
-        assert.Nil(t, err)
-        response, err := sendRequest(request, -1)
-        assert.Nil(t, err)
-        cliContext := &Context{}
-        cliContext.inputParams = []string{}
-        command := Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx"}
-        cliContext.command = &command
-        optionsParam := []string{"--output=raw"}
-        cliContext.options = optionsParam
-        doOutput(result, response, cliContext)
-        assert.True(t, true)
+    assert.Nil(t, err)
+    if err != nil {
+        return
     }
+    response, err := sendRequest(request, -1)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    cliContext := &Context{}
+    cliContext.inputParams = []string{}
+    command := Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx"}
+    cliContext.command = &command
+    optionsParam := []string{"--output=raw"}
+    cliContext.options = optionsParam
+    doOutput(result, response, cliContext)
+    assert.True(t, true)
 
 }
 
