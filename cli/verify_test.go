@@ -7,6 +7,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "strconv"
+    "strings"
     "testing"
     "time"
 )
@@ -437,7 +438,8 @@ func TestCheckAndSetParamValue(t *testing.T) {
         "--external_fields.timestamps=7",
         "--external_fields.id=\"home\"",
     }
-    upItem := make(map[string]interface{}, len(params))
+    var upItem interface{}
+    upItemMap := make(map[string]interface{}, len(params))
     var indexParam int
     innerParam := meta.InnerParam{ParamName: "external_fields.{*}", Required: false,
         Position: paramPositionBody, ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}
@@ -445,14 +447,55 @@ func TestCheckAndSetParamValue(t *testing.T) {
     for index := 0; index < len(params); index++ {
         input := params[index]
         inputKey, inputValue := getParamDetail(input)
-        upItem[inputKey] = util.NullString
-        err = checkAndSetParamValue(upItem, indexParam, inputKey, inputValue, innerParam)
+        if upItemMap != nil {
+            upItem = upItemMap
+        }
+        upItemMap[inputKey] = util.NullString
+        err = checkAndSetParamValue(&upItem, indexParam, inputKey, inputValue, innerParam)
         if err != nil {
             break
         }
     }
     assert.Nil(t, err)
-    assert.Equal(t, upItem["body.external_fields.paramjson"].(map[string]interface{})["id"], "123")
+    assert.Equal(t, upItemMap["body.external_fields.paramjson"].(map[string]interface{})["id"], "123")
+
+    params = []string{"--1.1=hahaha", "--1.2=hahahahha", "--1.3=爱咋咋地吧", "--2.1=啥呀这是"}
+    upItemArray := make([]interface{}, 2)
+    upItemArray[0] = []interface{}{util.NullString, util.NullString, util.NullString}
+    upItemArray[1] = []interface{}{util.NullString}
+    innerParam = meta.InnerParam{ParamName: "[N].[N]", Required: false,
+        Position: paramPositionBody, ParamType: "array<array<string>>", Usage: "数组嵌套参数类型。"}
+    var keys []string
+    var splitParamKey []string
+    var lastIndex int
+    var currentIndex int
+    var lastKey string
+    for index := 0; index < len(params); index++ {
+        input := params[index]
+        inputKey, inputValue := getParamDetail(input)
+        keys = strings.Split(inputKey, util.Separator)
+        splitParamKey = strings.Split("body."+innerParam.ParamName, util.Separator)
+        lastKey = getKeyFromKeys(keys, splitParamKey)
+        lastIndex, err = strconv.Atoi(lastKey)
+        assert.Nil(t, err)
+        if err != nil {
+            return
+        }
+        if upItemArray != nil {
+            upItem = upItemArray[lastIndex-1]
+        }
+        currentIndex, err = strconv.Atoi(keys[len(keys)-1])
+        assert.Nil(t, err)
+        if err != nil {
+            return
+        }
+        err = checkAndSetParamValue(&upItem, currentIndex, lastKey, inputValue, innerParam)
+        if err != nil {
+            break
+        }
+    }
+    assert.Nil(t, err)
+    assert.Equal(t, upItemArray[0].([]interface{})[0], "hahaha")
 }
 
 func TestGetAndCheckArrayIdx(t *testing.T) {

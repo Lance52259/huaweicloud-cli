@@ -26,6 +26,7 @@ func paramInitCN() {
     dictCN[MSG_INVALID_AKSK_ERROR] = "无效的AK/SK,请检查您的入参或配置文件"
     dictCN[MSG_PARAM_UNKNOW_TYPE_ERROR] = "不支持JSON文件中参数%s的值的类型"
     dictCN[MSG_PARAM_JSON_PARSE_FAILED_ERROR] = "解析JSON文件构建请求body体参数失败:%s"
+    dictCN[MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR] = "构建请求body体参数失败:数组参数索引越界,请重试"
     dictCN[MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR] = "格式化%s数据失败:%s,其结果将会被原样输出:"
     dictCN[MSG_PARSE_PATH_FAILED_ERROR] = "构建请求path失败:%s"
     dictCN[MSG_PARAM_FORMAT_ERROR] = "参数%s的格式错误,正确格式为:--param=value"

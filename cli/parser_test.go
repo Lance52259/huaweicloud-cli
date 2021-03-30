@@ -4,6 +4,7 @@ package cli
 import (
     "bytes"
     "encoding/json"
+    "fmt"
     "github.com/c-bata/go-prompt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
@@ -334,13 +335,13 @@ func TestParseQueryItem(t *testing.T) {
     inParam.ParamName = "job_type"
     inParam.Position = "query"
     inParam.Usage = "this is job_type description"
-    inParam.ParamType = "array"
+    inParam.ParamType = "object"
     inParam.Required = true
 
     var outParamsArr []meta.InnerParam
     err := parseQueryItem(paramMap, inParam, &outParamsArr)
     assert.Nil(t, err)
-    expect := []meta.InnerParam{{ParamName: "job_type", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
+    expect := []meta.InnerParam{{ParamName: "job_type.[N]", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
         ParamType: "array<string>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 
@@ -352,7 +353,7 @@ func TestParseQueryItem(t *testing.T) {
     itemsMap[maximum] = float64(63)
     err = parseQueryItem(paramMap, inParam, &outParamsArr)
     assert.Nil(t, err)
-    expect = []meta.InnerParam{{ParamName: "job_type", Position: paramPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
+    expect = []meta.InnerParam{{ParamName: "job_type.[N]", Position: paramPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
         ParamType: "array<float>", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 }
@@ -847,7 +848,7 @@ func TestSetItemBody(t *testing.T) {
     assert.True(t, tmpValue.([]interface{})[0] == "value")
     value := map[string]interface{}{"test1": "aaa", "test2": 22.2}
     tmpValue = setItemBody(paramMap, tagItems, value)
-    assert.True(t, len(tmpValue.(map[string]interface{})) == 2)
+    assert.True(t, len(tmpValue.([]interface{})[0].(map[string]interface{})) == 2)
     value = map[string]interface{}{util.NullString: "aaa"}
     tmpValue = setItemBody(paramMap, tagItems, value)
     assert.True(t, len(tmpValue.([]interface{})) == 1)
@@ -930,4 +931,35 @@ func TestCompOperationDefinition(t *testing.T) {
     assert.Equal(t, "v3", opeDef.Versions[0])
     assert.Equal(t, "v3-version", opeDef.Suggests["v3"])
     assert.Equal(t, "v3", opeDef.RegionVersionMap["cn-xx-2"][0])
+}
+
+func TestParseSliceArrayLike(t *testing.T) {
+    item := &[]interface{}{util.NullString}
+    innerParam := meta.InnerParam{ParamName: "haha.[N]", ParamType: "array<string>", MinItems: 1, MaxItems: 2}
+    err := parseSliceArrayLike(item, 1, "1", "test1", innerParam)
+    assert.Nil(t, err)
+    assert.Equal(t, 1, len(*item))
+    assert.Equal(t, "test1", (*item)[0])
+    err = parseSliceArrayLike(item, 2, "1", "test1", innerParam)
+    assert.NotNil(t, err)
+    *item = append(*item, util.NullString)
+    err = parseSliceArrayLike(item, 2, "1", "test2", innerParam)
+    assert.Nil(t, err)
+    assert.Equal(t, 2, len(*item))
+    assert.Equal(t, "test2", (*item)[1])
+}
+
+func TestParamTypeIsItem(t *testing.T) {
+    isItem := paramTypeIsItem(util.NullString)
+    assert.False(t, isItem)
+    isItem = paramTypeIsItem("test")
+    assert.False(t, isItem)
+    isItem = paramTypeIsItem(string(arrayType))
+    assert.True(t, isItem)
+    isItem = paramTypeIsItem(string(arrayTempType))
+    assert.True(t, isItem)
+    isItem = paramTypeIsItem(string(arrayFloatType))
+    assert.True(t, isItem)
+    isItem = paramTypeIsItem(fmt.Sprintf(string(arrayTempType), stringType))
+    assert.True(t, isItem)
 }
