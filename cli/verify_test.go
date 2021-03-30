@@ -434,7 +434,7 @@ func TestResumeDigits(t *testing.T) {
 
 func TestCheckAndSetParamValue(t *testing.T) {
     params := []string{
-        "--body.external_fields.paramjson={\"id\":\"123\",\"name\":\"123\"}",
+        "--body.external_fields.paramJson={\"id\":\"123\",\"name\":\"123\"}",
         "--external_fields.timestamps=7",
         "--external_fields.id=\"home\"",
     }
@@ -457,7 +457,10 @@ func TestCheckAndSetParamValue(t *testing.T) {
         }
     }
     assert.Nil(t, err)
-    assert.Equal(t, upItemMap["body.external_fields.paramjson"].(map[string]interface{})["id"], "123")
+    if err != nil {
+        return
+    }
+    assert.Equal(t, "123", upItemMap["body.external_fields.paramJson"].(map[string]interface{})["id"])
 
     params = []string{"--1.1=hahaha", "--1.2=hahahahha", "--1.3=爱咋咋地吧", "--2.1=啥呀这是"}
     upItemArray := make([]interface{}, 2)
@@ -495,7 +498,10 @@ func TestCheckAndSetParamValue(t *testing.T) {
         }
     }
     assert.Nil(t, err)
-    assert.Equal(t, upItemArray[0].([]interface{})[0], "hahaha")
+    if err != nil {
+        return
+    }
+    assert.Equal(t, "hahaha", upItemArray[0].([]interface{})[0])
 }
 
 func TestGetAndCheckArrayIdx(t *testing.T) {
@@ -503,7 +509,7 @@ func TestGetAndCheckArrayIdx(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, 1, result)
     result, err = getAndCheckArrayIdx("pathParams", "-1")
-    assert.Nil(t, err)
+    assert.NotNil(t, err)
     assert.Equal(t, -1, result)
     result, err = getAndCheckArrayIdx("pathParams", "0")
     assert.NotNil(t, err)

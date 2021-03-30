@@ -4,7 +4,6 @@ package config
 import (
     "bytes"
     "fmt"
-    "github.com/chzyer/readline"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
@@ -544,10 +543,6 @@ func TestGetInitParam(t *testing.T) {
     err = profile.SetEncryptAkAndSk("TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     assert.Nil(t, err)
     paramMap := make(map[string]string)
-    instance, err := readline.NewEx(&readline.Config{})
-    if err == nil {
-        defer instance.Close()
-    }
     assert.Error(t, io.EOF, getInitParam(paramMap, AccessKey))
 }
 

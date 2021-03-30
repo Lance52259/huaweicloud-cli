@@ -845,13 +845,13 @@ func TestCheckMapAllKeyIsEmpty(t *testing.T) {
 func TestSetItemBody(t *testing.T) {
     paramMap := map[string]interface{}{typeStr: string(arrayType)}
     tmpValue := setItemBody(paramMap, tagItems, "value")
-    assert.True(t, tmpValue.([]interface{})[0] == "value")
+    assert.Equal(t, "value", tmpValue.([]interface{})[0])
     value := map[string]interface{}{"test1": "aaa", "test2": 22.2}
     tmpValue = setItemBody(paramMap, tagItems, value)
-    assert.True(t, len(tmpValue.([]interface{})[0].(map[string]interface{})) == 2)
+    assert.Equal(t, 2, len(tmpValue.([]interface{})[0].(map[string]interface{})))
     value = map[string]interface{}{util.NullString: "aaa"}
     tmpValue = setItemBody(paramMap, tagItems, value)
-    assert.True(t, len(tmpValue.([]interface{})) == 1)
+    assert.Equal(t, 1, len(tmpValue.([]interface{})))
 }
 
 func TestSetArrayParamValue(t *testing.T) {
@@ -859,18 +859,18 @@ func TestSetArrayParamValue(t *testing.T) {
     value := map[string]interface{}{util.NullString: tmpValue}
     targetValue, err := setArrayParamValue(tmpValue, value)
     assert.Nil(t, err)
-    assert.True(t, len(targetValue.(map[string]interface{})) == 3)
+    assert.Equal(t, 3, len(targetValue.(map[string]interface{})))
     tmpValue1 := []interface{}{map[string]interface{}{"test1a": "aaa", "test2a": 22.2}}
     value1 := []interface{}{map[string]interface{}{util.NullString: tmpValue}}
     targetValue1, err := setArrayParamValue(tmpValue1, value1)
     assert.Nil(t, err)
-    assert.True(t, len(targetValue1.([]interface{})[0].(map[string]interface{})) == 3)
+    assert.Equal(t, 3, len(targetValue1.([]interface{})[0].(map[string]interface{})))
 }
 
 func TestSetOtherParamInBody(t *testing.T) {
     paramMap := map[string]interface{}{tagDescription: "test String", typeStr: string(stringType)}
     inParam := meta.InnerParam{ParamName: "testParam", Required: true}
-    outParamArr := []meta.InnerParam{}
+    var outParamArr []meta.InnerParam
     value, err := setOtherParamInBody(paramMap, true, inParam, &outParamArr)
     assert.Nil(t, err)
     assert.Equal(t, util.NullString, value.(string))

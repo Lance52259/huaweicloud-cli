@@ -354,7 +354,7 @@ func checkAndSetParamValue(upItem *interface{}, index int, paramKey, paramValue 
 
 func getAndCheckArrayIdx(paraName, key string) (int, error) {
     arrayIdx, err := strconv.Atoi(key)
-    if err != nil {
+    if err != nil || arrayIdx < 0 {
         return arrayIdx, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_INVALID_ERROR, paraName))
     }
 
