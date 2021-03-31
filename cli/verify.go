@@ -335,13 +335,18 @@ func resumeDigits(srcString string, templateString string) (dstString string) {
     return dstString[1:]
 }
 
-func checkAndSetParamValue(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    if paramFunc, ok := parseParamKeyAndValue[innerParam.ParamType]; ok {
-        return paramFunc(upItem, index, paramKey, paramValue, innerParam)
-    }
-    if strings.EqualFold(innerParam.ParamType, string(objectType)) {
-        setObjectParamValue(paramKey, paramValue, upItem)
-        return nil
+func checkAndSetParamValue(upItem *interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+    if upItemMap, ok := (*upItem).(map[string]interface{}); ok {
+        if paramFunc, ok := parseParamKeyAndValue[innerParam.ParamType]; ok {
+            return paramFunc(upItemMap, index, paramKey, paramValue, innerParam)
+        } else if paramTypeIsItem(innerParam.ParamType) {
+            return parseArrayLike(upItemMap, index, paramKey, paramValue, innerParam)
+        } else if strings.EqualFold(innerParam.ParamType, string(objectType)) {
+            setObjectParamValue(paramKey, paramValue, upItemMap)
+            return nil
+        }
+    } else if itemArray, ok := (*upItem).([]interface{}); ok && paramTypeIsItem(innerParam.ParamType) {
+        return parseSliceArrayLike(&itemArray, index, paramKey, paramValue, innerParam)
     }
     return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_UNSUPPORT_TYPE_ERROR, paramKey, innerParam.ParamType))
 
@@ -349,7 +354,7 @@ func checkAndSetParamValue(upItem map[string]interface{}, index int, paramKey, p
 
 func getAndCheckArrayIdx(paraName, key string) (int, error) {
     arrayIdx, err := strconv.Atoi(key)
-    if err != nil {
+    if err != nil || arrayIdx < 0 {
         return arrayIdx, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_INVALID_ERROR, paraName))
     }
 

@@ -102,6 +102,7 @@ const (
     floatType        ParamType = "float"
     booleanType      ParamType = "boolean"
     arrayType        ParamType = "array"
+    arrayTempType    ParamType = "array<%v>"
     arrayStringType  ParamType = "array<string>"
     arrayIntegerType ParamType = "array<integer>"
     arrayObjectType  ParamType = "array<object>"
@@ -120,13 +121,7 @@ var (
     InnerRequestFlag     = false
     requestHeaderLang    = requestHeaderCn
     numberTypeList       = []string{string(integerType), string(numberType), string(floatType)}
-    arrayParamType       = map[string]string{
-        string(stringType):  string(arrayStringType),
-        string(integerType): string(arrayIntegerType),
-        string(objectType):  string(arrayObjectType),
-        string(numberType):  string(arrayNumberType),
-        string(floatType):   string(arrayFloatType),
-    }
+    arrayParamType       = []string{string(stringType), string(integerType), string(objectType), string(numberType), string(floatType)}
 
     parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error{
         string(stringType):       parseStringAndFile,
@@ -135,12 +130,6 @@ var (
         string(numberType):       parseNumberAndFloat,
         string(floatType):        parseNumberAndFloat,
         string(booleanType):      parseBoolean,
-        string(arrayType):        parseArrayLike,
-        string(arrayStringType):  parseArrayLike,
-        string(arrayIntegerType): parseArrayLike,
-        string(arrayObjectType):  parseArrayLike,
-        string(arrayNumberType):  parseArrayLike,
-        string(arrayFloatType):   parseArrayLike,
     }
 
     TimeoutMap = map[string]time.Duration{

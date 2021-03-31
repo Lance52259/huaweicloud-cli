@@ -26,6 +26,7 @@ func paramInitEN() {
     dictEN[MSG_INVALID_AKSK_ERROR] = "Invalid AK/SK. Check the input parameters or configuration file."
     dictEN[MSG_PARAM_UNKNOW_TYPE_ERROR] = "Unsupported value type of the %s parameter in the JSON file."
     dictEN[MSG_PARAM_JSON_PARSE_FAILED_ERROR] = "Failed to parse the JSON file to construct parameters in the request body. Reason: %s"
+    dictEN[MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR] = "Failed to construct the request body parameter: the array parameter index is out of bounds, please try again."
     dictEN[MSG_PARSE_PATH_FAILED_ERROR] = "Failed to construct the request path: %s"
     dictEN[MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR] = "Failed to format %s data. Reason: %s The data will be output as it is."
     dictEN[MSG_PARAM_FORMAT_ERROR] = "Incorrect format of the %s parameter. The correct format is --param=value."

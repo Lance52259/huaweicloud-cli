@@ -515,23 +515,28 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
         return
     }
 
-    if inParamType == util.NullString || inParamType == string(arrayType) {
-        paramTmp.ParamType = paramType
+    if inParamType == util.NullString {
+        if paramType == string(arrayType) {
+            paramTmp.ParamType = string(arrayTempType)
+            setParamArray(paramMap, paramTmp)
+        } else {
+            paramTmp.ParamType = paramType
+        }
+    } else {
+        if paramTypeIsItem(inParamType) {
+            // 拼接array类型的参数类型
+            setParamArrayType(paramTmp, strings.ToLower(paramType))
+        }
+        if paramType == string(arrayType) && !isLastLevel {
+            if !paramTypeIsItem(inParamType) {
+                paramTmp.ParamType = string(arrayTempType)
+            }
+            // 拼接array类型的参数名称及其取值范围
+            setParamArray(paramMap, paramTmp)
+        }
     }
-
-    if paramType == string(arrayType) && inParamType != string(arrayType) {
-        // 解决array重复添加[N]
-        paramTmp.ParamType = paramType
-        setParamArray(paramMap, paramTmp)
-    }
-
     if !isLastLevel {
         return
-    }
-
-    if inParamType == string(arrayType) {
-        // 最后一层才需要将array细化为array<string>、array<object>等
-        setParamArrayType(paramTmp)
     }
 
     if paramType == string(stringType) {
@@ -539,6 +544,11 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
     } else if util.IsContainParam(paramType, numberTypeList) {
         setParamNumRange(paramMap, paramTmp)
     }
+}
+
+// 判断当前参数是否是数组类型的参数
+func paramTypeIsItem(paramType string) bool {
+    return strings.Contains(paramType, string(arrayType))
 }
 
 func setParamDefault(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
@@ -558,7 +568,7 @@ func setParamEnum(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
 }
 
 func setParamArray(paramMap map[string]interface{}, paramTmp *meta.InnerParam) {
-    if paramTmp.ParamType == string(arrayType) {
+    if paramTypeIsItem(paramTmp.ParamType) {
         if paramTmp.ParamName == util.NullString {
             paramTmp.ParamName += util.ParamArray
         } else {
@@ -597,7 +607,10 @@ func setSingleParam(paramMap map[string]interface{}, properMap map[string]interf
 
     paramTmp.ParamName = namePrefix + key
     setParamUsage(nextParam, &paramTmp)
-    setParamType(nextParam, &paramTmp, false)
+    if _, ok := nextParam[tagItems].(map[string]interface{}); !ok {
+        // 解析properties时，不处理item的参数类型组装；解决array重复添加[N]
+        setParamType(nextParam, &paramTmp, false)
+    }
     setParamDefault(nextParam, &paramTmp)
     setParamEnum(nextParam, &paramTmp)
     setParamRequired(paramMap, &paramTmp, key, inParam)
@@ -610,26 +623,12 @@ func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, k
     if !ok {
         return
     }
-
-    if inParam.ParamType == string(arrayType) {
-        valueArr := make([]interface{}, 1)
-        value = valueArr
-        tmpValue := make(map[string]interface{})
-        valueArr[0] = tmpValue
-        for key := range properMap {
-            tmpValue[key], err = setSingleParam(paramMap, properMap, key, inParam, outParamArr)
-            if err != nil {
-                return nil, err
-            }
-        }
-    } else {
-        valueArr := make(map[string]interface{}, len(properMap))
-        value = valueArr
-        for key := range properMap {
-            valueArr[key], err = setSingleParam(paramMap, properMap, key, inParam, outParamArr)
-            if err != nil {
-                return nil, err
-            }
+    valueArr := make(map[string]interface{}, len(properMap))
+    value = valueArr
+    for key := range properMap {
+        valueArr[key], err = setSingleParam(paramMap, properMap, key, inParam, outParamArr)
+        if err != nil {
+            return nil, err
         }
     }
     return
@@ -648,12 +647,19 @@ func getDefaultValue(param meta.InnerParam) interface{} {
     return util.NullString
 }
 
-func setParamArrayType(inParam *meta.InnerParam) {
+func setParamArrayType(inParam *meta.InnerParam, paramType string) {
+    if inParam.ParamType == string(arrayType) {
+        return
+    }
+    if paramType == string(arrayType) {
+        inParam.ParamType = fmt.Sprintf(inParam.ParamType, arrayTempType)
+        return
+    }
     matched := false
-    for paramType, arrayParamType := range arrayParamType {
-        if strings.EqualFold(paramType, inParam.ParamType) {
+    for _, allowParamType := range arrayParamType {
+        if strings.EqualFold(allowParamType, paramType) {
             matched = true
-            inParam.ParamType = arrayParamType
+            inParam.ParamType = fmt.Sprintf(inParam.ParamType, allowParamType)
             break
         }
     }
@@ -758,13 +764,13 @@ func setItemBody(paramMap map[string]interface{}, key string, value interface{})
             value = tmpValue
             tmpValue[0] = str
         } else if newMap, ok := value.(map[string]interface{}); ok {
-            keyFlag := mapAllKeyIsNullString(newMap)
-            if keyFlag {
-                tmpValue := make([]interface{}, 1)
-                value = tmpValue
-                tmpValue[0] = newMap
-            }
-
+            tmpValue := make([]interface{}, 1)
+            value = tmpValue
+            tmpValue[0] = newMap
+        } else if newArray, ok := value.([]interface{}); ok {
+            tmpValue := make([]interface{}, 1)
+            value = tmpValue
+            tmpValue[0] = newArray
         }
     }
     return value
@@ -1019,7 +1025,9 @@ func setParamInfo(paramMap map[string]interface{}, inParam *meta.InnerParam) {
     }
 
     setParamUsage(paramMap, inParam)
-    setParamType(paramMap, inParam, true)
+    if _, ok := paramMap[tagItems].(map[string]interface{}); !ok {
+        setParamType(paramMap, inParam, true)
+    }
     setParamDefault(paramMap, inParam)
     setParamEnum(paramMap, inParam)
     if pos, ok := paramMap[tagIn].(string); ok {
@@ -1319,6 +1327,7 @@ func parseBoolean(upItem map[string]interface{}, index int, paramKey, paramValue
     return nil
 }
 
+// 给map中的数组类型参数的对应索引位赋值
 func parseArrayLike(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
     if !IsArrayValueValid(&innerParam, upItem[paramKey].([]interface{})) {
         return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, fmt.Sprintf("%v", innerParam.MinItems), fmt.Sprintf("%v", innerParam.MaxItems)))
@@ -1331,6 +1340,18 @@ func parseArrayLike(upItem map[string]interface{}, index int, paramKey, paramVal
     } else {
         (upItem[paramKey].([]interface{}))[index-1] = paramValue
     }
+    return nil
+}
+
+// 给预留索引位的数组中的对应索引位赋值
+func parseSliceArrayLike(upItem *[]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+    if !IsArrayValueValid(&innerParam, *upItem) {
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, fmt.Sprintf("%v", innerParam.MinItems), fmt.Sprintf("%v", innerParam.MaxItems)))
+    }
+    if index > len(*upItem) {
+        return fmt.Errorf(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
+    }
+    (*upItem)[index-1] = paramValue
     return nil
 }
 

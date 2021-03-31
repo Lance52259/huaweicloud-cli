@@ -649,6 +649,8 @@ func setArray(bodyMap []interface{}) interface{} {
     for _, val := range bodyMap {
         if valMap, ok := val.(map[interface{}]interface{}); ok {
             res = append(res, transformMap(valMap))
+        } else if valArray, ok := val.([]interface{}); ok {
+            res = append(res, valArray)
         }
     }
     if len(res) == 0 {
@@ -750,15 +752,12 @@ func getKeyFromKeys(keys, paramKey []string) string {
 }
 
 // 遇到数值时 构造数组对象处理
-func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int) (arrayIndex int, err error) {
+func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int, previousItem *[]interface{}) (int, error) {
     // 遇到数字表示当前项目为数组
-    param := keys[0]
-    for i := 1; i <= idx; i++ {
-        param += util.Separator + keys[i]
-    }
+    param := strings.TrimPrefix(strings.Join(keys, util.Separator), "body.")
     itemSlice, ok := (*item).([]interface{})
     if !ok {
-        return 0, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_META_PARAM_NOT_ARRAY_ERROR, strings.TrimPrefix(param, "body.")))
+        return 0, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_META_PARAM_NOT_ARRAY_ERROR, param))
     }
     arrayLen := len(itemSlice)
     arrayIdx, err := getAndCheckArrayIdx(param, keys[idx])
@@ -768,6 +767,7 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int) 
 
     if arrayIdx <= arrayLen {
         // array has been build
+        *previousItem = itemSlice
         *item = itemSlice[arrayIdx-1]
     } else {
         if (arrayIdx - arrayLen) > 1 {
@@ -781,8 +781,15 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int) 
             itemSlice = append(itemSlice, newItem)
             itemMap[keys[idx-1]] = itemSlice
             *item = itemSlice[arrayIdx-1]
+        } else if _, ok := (*upItem).([]interface{}); ok {
+            itemSlice = append(itemSlice, newItem)
+            *upItem = itemSlice
+            if preItemLen := len(*previousItem); preItemLen > 0 {
+                (*previousItem)[preItemLen-1] = *upItem
+            }
+            *item = itemSlice[arrayIdx-1]
         } else {
-            util.CLIDebug("Set request body err: upItem is not a map.")
+            util.CLIDebug("Set request body err: upItem is not a map or array.")
             return 0, util.CliError.FomatError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
         }
     }
@@ -793,6 +800,7 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int) 
 func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta.InnerParam) (err error) {
     objName := util.NullString
     var item, upItem interface{}
+    var previousItem []interface{}
     var index int
     paramKey, paramValue := getParamDetail(param)
     keys := strings.Split(paramKey, util.Separator)
@@ -806,15 +814,18 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
     for i := 0; i < len(keys); i++ {
         objName += keys[i] + util.Separator
         if util.IsDigits(keys[i]) && len(splitParamKey) > i && splitParamKey[i] == util.ParamArray {
-            if index, err = handleArrayWhenSetParam(&item, &upItem, keys, i); err != nil {
+            if index, err = handleArrayWhenSetParam(&item, &upItem, keys, i, &previousItem); err != nil {
                 return err
+            }
+            if i != len(keys)-1 {
+                upItem = item
             }
             continue
         }
         upItem = item
         val, ok := item.(map[string]interface{})
         if !ok {
-            if index, err = handleArrayWhenSetParam(&item, &upItem, keys, i); err != nil {
+            if index, err = handleArrayWhenSetParam(&item, &upItem, keys, i, &previousItem); err != nil {
                 return err
             }
             continue
@@ -830,7 +841,7 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
             upItem.(map[string]interface{})[keys[i]] = item
         }
     }
-    if err := checkAndSetParamValue(upItem.(map[string]interface{}), index, getKeyFromKeys(keys, splitParamKey), paramValue, innerParam); err != nil {
+    if err := checkAndSetParamValue(&upItem, index, getKeyFromKeys(keys, splitParamKey), paramValue, innerParam); err != nil {
         return util.UseError.FomatError(err)
     }
     return nil
