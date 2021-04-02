@@ -1019,13 +1019,30 @@ func setApiDefinition(paramArr []interface{}, apiDef *meta.ApiDefinition) error 
     return nil
 }
 
+func whetherSetParamType(paramMap map[string]interface{}) bool {
+    // v2.0不在此处处理item的参数类型组装；解决array重复添加[N]
+    if _, ok := paramMap[tagItems].(map[string]interface{}); ok {
+        return false
+    }
+    // v3.0不在此处处理query位置有item的参数类型组装；解决array重复添加[N]
+    if schemaMap, v3 := paramMap[tagSchema].(map[string]interface{}); v3 {
+        if pos, ok := paramMap[inStr].(string); !ok || pos != string(query) {
+            return true
+        }
+        if _, ok := schemaMap[tagItems].(map[string]interface{}); ok {
+            return false
+        }
+    }
+    return true
+}
+
 func setParamInfo(paramMap map[string]interface{}, inParam *meta.InnerParam) {
     if name, ok := paramMap[tagName].(string); ok {
         inParam.ParamName = name
     }
 
     setParamUsage(paramMap, inParam)
-    if _, ok := paramMap[tagItems].(map[string]interface{}); !ok {
+    if whetherSetParamType(paramMap) {
         setParamType(paramMap, inParam, true)
     }
     setParamDefault(paramMap, inParam)

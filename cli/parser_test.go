@@ -963,3 +963,33 @@ func TestParamTypeIsItem(t *testing.T) {
     isItem = paramTypeIsItem(fmt.Sprintf(string(arrayTempType), stringType))
     assert.True(t, isItem)
 }
+
+func TestWhetherSetParamType(t *testing.T) {
+    paramMap := map[string]interface{}{
+        tagItems: map[string]interface{}{
+            tagRef:  "#/components/schemas/CreateMeetingResourceItem",
+            typeStr: "object",
+        },
+        typeStr: "array",
+    }
+    setParamType := whetherSetParamType(paramMap)
+    assert.False(t, setParamType)
+    paramMap = map[string]interface{}{
+        inStr:   "query",
+        typeStr: "array",
+    }
+    setParamType = whetherSetParamType(paramMap)
+    assert.True(t, setParamType)
+    paramMap = map[string]interface{}{
+        inStr: "query",
+        tagSchema: map[string]interface{}{
+            tagItems: map[string]interface{}{
+                tagRef:  "#/components/schemas/CreateMeetingResourceItem",
+                typeStr: "object",
+            },
+            typeStr: "array",
+        },
+    }
+    setParamType = whetherSetParamType(paramMap)
+    assert.False(t, setParamType)
+}
