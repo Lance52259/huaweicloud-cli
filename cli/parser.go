@@ -270,6 +270,14 @@ func replaceReference(refValue interface{}) {
         for index := 0; index < len(oneOfArr); index++ {
             replaceReference(oneOfArr[index])
         }
+    } else if refValueMap[tagAnyOf] != nil {
+        anyOfArr, ok := refValueMap[tagAnyOf].([]interface{})
+        if !ok {
+            return
+        }
+        for index := 0; index < len(anyOfArr); index++ {
+            replaceReference(anyOfArr[index])
+        }
     } else if schemaMap, ok := refValueMap[tagSchema].(map[string]interface{}); ok {
         replaceReference(schemaMap)
     }
@@ -742,7 +750,7 @@ func setArrayParamValue(tmpValue interface{}, value interface{}) (interface{}, e
             }
         }
     } else if tmpValueMap, ok := tmpValue.(map[string]interface{}); ok {
-        // 合并OneOf参数，同层级合并
+        // 合并OneOf，AnyOf参数，同层级合并
         for key := range tmpValueMap {
             if tmpV, isExist := value.(map[string]interface{}); isExist {
                 tmpV[key] = tmpValueMap[key]
@@ -800,7 +808,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
             continue
         }
         tmp, ok := paramMap[key].([]interface{})
-        if !ok || (key != tagAllOf && key != tagOneOf) {
+        if !ok || (key != tagAllOf && key != tagOneOf && key != tagAnyOf) {
             continue
         }
         inParam.SpecType = key

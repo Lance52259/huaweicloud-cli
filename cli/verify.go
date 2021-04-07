@@ -185,7 +185,7 @@ func getRequiredParams(command *Command) []meta.InnerParam {
             }
         }
 
-        if innerParam.Required && innerParam.SpecType != tagOneOf {
+        if innerParam.Required && innerParam.SpecType != tagOneOf && innerParam.SpecType != tagAnyOf {
             requiredParams = append(requiredParams, innerParam)
         }
     }

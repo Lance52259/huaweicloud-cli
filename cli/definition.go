@@ -218,6 +218,7 @@ const (
     tagRequired             = "required"
     tagOneOf                = "oneOf"
     tagAllOf                = "allOf"
+    tagAnyOf                = "anyOf"
     tagName                 = "name"
     tagMethod               = "method"
     refPrefix               = "#/"
