@@ -507,13 +507,21 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
     inParamType := paramTmp.ParamType
     paramType, ok := paramMap[typeStr].(string)
     if !ok {
-        // swagger v3处理
+        // swagger v3非body体参数处理
         schemaMap, v3 := paramMap[tagSchema].(map[string]interface{})
         if v3 {
+            // 认为“not”字段只存在于参数叶子节点“type”的上一级
+            notMap, tagNotOk := schemaMap[tagNot].(map[string]interface{})
+            if tagNotOk {
+                schemaMap = notMap
+            }
             paramType, ok = schemaMap[tagType].(string)
             if !ok {
                 paramTmp.ParamType = inParamType
                 return
+            }
+            if tagNotOk {
+                paramType = util.ParamTypeNonFlag + paramType
             }
             paramMap = schemaMap
         }
@@ -556,7 +564,7 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
 
 // 判断当前参数是否是数组类型的参数
 func paramTypeIsItem(paramType string) bool {
-    return strings.Contains(paramType, string(arrayType))
+    return strings.HasPrefix(paramType, string(arrayType))
 }
 
 func setParamDefault(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
@@ -668,6 +676,10 @@ func setParamArrayType(inParam *meta.InnerParam, paramType string) {
         if strings.EqualFold(allowParamType, paramType) {
             matched = true
             inParam.ParamType = fmt.Sprintf(inParam.ParamType, allowParamType)
+            break
+        } else if strings.EqualFold(util.ParamTypeNonFlag+allowParamType, paramType) {
+            matched = true
+            inParam.ParamType = fmt.Sprintf(inParam.ParamType, util.ParamTypeNonFlag+allowParamType)
             break
         }
     }
@@ -799,6 +811,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 
     for key := range paramMap {
         if tmp, ok := paramMap[key].(map[string]interface{}); ok {
+            changeParamType(key, tmp)
             value, err = setBodyParams(tmp, isRequired, inParam, outParamArr)
             if err != nil {
                 return nil, err
@@ -842,6 +855,16 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
     }
 
     return setOtherParamValueInBody(paramMap, isRequired, inParam, outParamArr)
+}
+
+// 如果参数上一层是“not”，这一层的type取反
+func changeParamType(key string, paramMap map[string]interface{}) {
+    if key == tagNot {
+        paramType, ok := paramMap[typeStr].(string)
+        if ok {
+            paramMap[typeStr] = util.ParamTypeNonFlag + paramType
+        }
+    }
 }
 
 func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {

@@ -148,16 +148,20 @@ func printOperationParams(service, serviceCategory string, paramsLib []meta.Inne
     if util.IsContainParam(service, denyAkSkService) {
         printHiddenParams = denyAkSkHiddenParams
     }
+    var paramType string
+    var param meta.InnerParam
     for index := 0; index < len(paramsLib); index++ {
-
-        param := paramsLib[index]
-
+        param = paramsLib[index]
         // 若为不需要用户输入的参数，则help命令不显示该参数
         if util.IsContainParam(param.ParamName, printHiddenParams) {
             continue
         }
-
-        paramInfo = fmt.Sprintf("--%s\n    %s    %s    %s", param.ParamName, getRequired(&param), param.ParamType, getUsage(&param, serviceCategory))
+        if strings.Contains(param.ParamType, util.ParamTypeNonFlag) {
+            paramType = strings.ReplaceAll(param.ParamType, util.ParamTypeNonFlag, util.GetMessage(util.MSG_PARAM_TYPE_NOT_DECLARED_TIP))
+        } else {
+            paramType = param.ParamType
+        }
+        paramInfo = fmt.Sprintf("--%s\n    %s    %s    %s", param.ParamName, getRequired(&param), paramType, getUsage(&param, serviceCategory))
         params = append(params, paramInfo)
     }
 

@@ -139,6 +139,7 @@ const (
     MSG_REGION_ID_TIP                                        = "REGION_ID_TIP"
     MSG_PROJECT_ID_TIP                                       = "PROJECT_ID_TIP"
     MSG_REGION_USAGE_TIP                                     = "REGION_USAGE_TIP"
+    MSG_PARAM_TYPE_NOT_DECLARED_TIP                          = "PARAM_TYPE_NOT_DECLARED_TIP"
     MSG_RESPONSE_PARSE_FAILED_ERROR                          = "RESPONSE_PARSE_FAILED_ERROR"
     MSG_READ_METADATA_FILE_ERROR                             = "READ_METADATA_FILE_ERROR"
     MSG_READ_METADATA_FILE_DIR_PERMISSION_ERROR              = "READ_METADATA_FILE_DIR_PERMISSION_ERROR"

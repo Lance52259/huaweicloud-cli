@@ -208,6 +208,7 @@ func usageInitCN() {
     dictCN[MSG_DEBUG_USAGE_TIP] = "开启调试模式,打印调试信息"
     dictCN[MSG_INTERACTIVE_USAGE_TIP] = "开启交互式模式"
     dictCN[MSG_REGION_USAGE_TIP] = "指定区域"
+    dictCN[MSG_PARAM_TYPE_NOT_DECLARED_TIP] = "非"
     dictCN[MSG_PROJECTID_USAGE_TIP] = "指定项目ID"
     dictCN[MSG_JSONINPUT_USAGE_TIP] = "指定JSON文件的方式设置参数"
     dictCN[MSG_HELP_USAGE_TIP] = "打印帮助信息"

@@ -275,6 +275,9 @@ func replaceDigits(srcString string) (dstString string) {
 func checkNotBodyParam(paramValue string, innerParam meta.InnerParam) (err error) {
     // 非body体参数校验
     if ParamPosition(innerParam.Position) != body {
+        if strings.HasPrefix(innerParam.ParamType, util.ParamTypeNonFlag) {
+            return nil
+        }
         if innerParam.ParamType == string(stringType) {
             err = IsStringValueValid(&innerParam, paramValue)
         } else if innerParam.ParamType == string(integerType) {
@@ -337,6 +340,11 @@ func resumeDigits(srcString string, templateString string) (dstString string) {
 
 func checkAndSetParamValue(upItem *interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
     if upItemMap, ok := (*upItem).(map[string]interface{}); ok {
+        if strings.HasPrefix(innerParam.ParamType, util.ParamTypeNonFlag) {
+            // 此处为处理“not”下的参数类型赋值，包括“!array”和“!object”；参数类型有“not”标记，即不确定其类型时，直接赋值，不做类型转换
+            upItemMap[paramKey] = paramValue
+            return nil
+        }
         if paramFunc, ok := parseParamKeyAndValue[innerParam.ParamType]; ok {
             return paramFunc(upItemMap, index, paramKey, paramValue, innerParam)
         } else if paramTypeIsItem(innerParam.ParamType) {

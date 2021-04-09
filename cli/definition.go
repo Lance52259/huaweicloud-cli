@@ -124,12 +124,12 @@ var (
     arrayParamType       = []string{string(stringType), string(integerType), string(objectType), string(numberType), string(floatType)}
 
     parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error{
-        string(stringType):       parseStringAndFile,
-        string(fileParamType):    parseStringAndFile,
-        string(integerType):      parseInteger,
-        string(numberType):       parseNumberAndFloat,
-        string(floatType):        parseNumberAndFloat,
-        string(booleanType):      parseBoolean,
+        string(stringType):    parseStringAndFile,
+        string(fileParamType): parseStringAndFile,
+        string(integerType):   parseInteger,
+        string(numberType):    parseNumberAndFloat,
+        string(floatType):     parseNumberAndFloat,
+        string(booleanType):   parseBoolean,
     }
 
     TimeoutMap = map[string]time.Duration{
@@ -219,6 +219,7 @@ const (
     tagOneOf                = "oneOf"
     tagAllOf                = "allOf"
     tagAnyOf                = "anyOf"
+    tagNot                  = "not"
     tagName                 = "name"
     tagMethod               = "method"
     refPrefix               = "#/"
