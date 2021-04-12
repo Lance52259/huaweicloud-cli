@@ -873,20 +873,29 @@ func TestSetOtherParamInBody(t *testing.T) {
     var outParamArr []meta.InnerParam
     value, err := setOtherParamInBody(paramMap, true, inParam, &outParamArr)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, util.NullString, value.(string))
-    assert.True(t, len(outParamArr) == 1)
+    assert.Equal(t, 1, len(outParamArr))
     paramMap = map[string]interface{}{tagDescription: "test Enum", typeStr: string(stringType), tagEnum: []interface{}{"aaa", "bbb"}}
     inParam = meta.InnerParam{ParamName: "testParam2", Required: true}
     value, err = setOtherParamInBody(paramMap, true, inParam, &outParamArr)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, util.NullString, value.(string))
-    assert.True(t, len(outParamArr) == 2)
+    assert.Equal(t, 2, len(outParamArr))
     paramMap = map[string]interface{}{tagItems: map[string]interface{}{"testC": "string"}, typeStr: string(arrayType)}
     inParam = meta.InnerParam{ParamName: "testParam3", Required: false, ParamType: string(objectType)}
     value, err = setOtherParamInBody(paramMap, false, inParam, &outParamArr)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, util.NullString, value.([]interface{})[0].(string))
-    assert.True(t, len(outParamArr) == 3)
+    assert.Equal(t, 3, len(outParamArr))
     paramMap = map[string]interface{}{
         tagOneOf: []interface{}{
             map[string]interface{}{
@@ -912,8 +921,40 @@ func TestSetOtherParamInBody(t *testing.T) {
     inParam = meta.InnerParam{ParamName: "testParam4", Required: true}
     value, err = setOtherParamInBody(paramMap, false, inParam, &outParamArr)
     assert.Nil(t, err)
-    assert.True(t, len(value.(map[string]interface{})) == 4)
-    assert.True(t, len(outParamArr) == 7)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, 4, len(value.(map[string]interface{})))
+    assert.Equal(t, 7, len(outParamArr))
+    paramMap = map[string]interface{}{
+        tagAnyOf: []interface{}{
+            map[string]interface{}{
+                tagRef: "#/components/schemas/action",
+                "action": map[string]interface{}{
+                    tagDescription: "test param three",
+                    tagProperties: map[string]interface{}{
+                        "eee": map[string]interface{}{tagDescription: "test one", "type": "string"},
+                        "fff": map[string]interface{}{tagDescription: "test two", "type": "string"},},
+                    tagRequired: []interface{}{"eee"},
+                    tagType:     tagObject}},
+            map[string]interface{}{
+                tagRef: "#/components/schemas/volume",
+                "volume": map[string]interface{}{
+                    tagAdditionalProperties: map[string]interface{}{
+                        tagProperties: map[string]interface{}{
+                            "ggg": map[string]interface{}{tagDescription: "test three", "type": "string"}},
+                        tagRequired: []interface{}{"ggg"},
+                        tagType:     tagObject}},
+            },},
+        tagDescription: "test AnyOf"}
+    inParam = meta.InnerParam{ParamName: "testParam5", Required: true}
+    value, err = setOtherParamInBody(paramMap, false, inParam, &outParamArr)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, 3, len(value.(map[string]interface{})))
+    assert.Equal(t, 10, len(outParamArr))
 }
 
 func TestCompOperationDefinition(t *testing.T) {
@@ -992,4 +1033,53 @@ func TestWhetherSetParamType(t *testing.T) {
     }
     setParamType = whetherSetParamType(paramMap)
     assert.False(t, setParamType)
+}
+
+func TestReplaceReference(t *testing.T) {
+    InnerRequestFlag = true
+    _ = meta.SetDefaultPath()
+    url := fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", config.ApiUrl, "HWCloudCliTestTriple", "StartInstance", "br-iaas-odin1")
+    request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    request.Header.Add(xLanguage, requestHeaderLang)
+    response, err := sendRequest(request, -1)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    bodyByte, err := parseResponseBody(response, meta.ParamCacheType)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    var dataMap = make(map[string]interface{})
+    err = util.ConvertStrToMap(string(bodyByte), &dataMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    ResultMap = dataMap
+    paramMap := map[string]interface{}{
+        tagItems: map[string]interface{}{
+            tagRef:  "#/components/parameters/auth-token",
+            typeStr: "object",
+        },
+        typeStr: "array",
+    }
+    replaceReference(paramMap)
+    assert.Equal(t, 3, len(paramMap[tagItems].(map[string]interface{})))
+    assert.NotNil(t, paramMap[tagItems].(map[string]interface{})["auth-token"])
+    assert.Equal(t, 5, len(paramMap[tagItems].(map[string]interface{})["auth-token"].(map[string]interface{})))
+    paramMap = map[string]interface{}{
+        tagSchema: map[string]interface{}{
+            tagRef: "#/components/schemas/instance_action",
+        },
+    }
+    replaceReference(paramMap)
+    assert.Equal(t, 2, len(paramMap[tagSchema].(map[string]interface{})))
+    assert.NotNil(t, paramMap[tagSchema].(map[string]interface{})["instance_action"])
+    assert.Equal(t, 3, len(paramMap[tagSchema].(map[string]interface{})["instance_action"].(map[string]interface{})))
 }

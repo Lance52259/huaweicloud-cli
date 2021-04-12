@@ -60,6 +60,7 @@ const (
     Comma               = ","
     RefSeparator        = "/"
     ParamOnePrefix      = "-"
+    ParamTypeNonFlag    = "!"
     NullString          = ""
     OneSpaceStr         = " "
     SpaceStr            = "  "
