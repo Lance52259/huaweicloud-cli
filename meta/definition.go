@@ -28,21 +28,24 @@ type WaitDefinition struct {
 }
 
 type InnerParam struct {
-    ParamName  string        `yaml:"paramName"`  // 内部参数名
-    Required   bool          `yaml:"required"`   // 是否必须
-    Position   string        `yaml:"position"`   // 参数位置 head, path, query, body
-    ParamType  string        `yaml:"paramType"`  // 参数类型 string integer boolean array object
-    Default    interface{}   `yaml:"default"`    // 默认值
-    EnumValue  []interface{} `yaml:"enumValue"`  // 枚举值
-    MinLength  float64       `yaml:"minLength"`  // string 类型 字符串最小长度
-    MaxLength  float64       `yaml:"maxLength"`  // string 类型 字符串最大长度
-    MinItems   float64       `yaml:"minItems"`   // array 类型 数组成员的最小个数
-    MaxItems   float64       `yaml:"maxItems"`   // array 类型 数组成员的最大个数
-    Minimum    float64       `yaml:"minimum"`    // integer 类型 整型最小数值
-    Maximum    float64       `yaml:"maximum"`    // integer 类型 整型最大数值
-    Usage      string        `yaml:"usage"`      // 使用说明
-    Pattern    string        `yaml:"pattern"`    // string 类型 校验规则
-    SpecType   string        `yaml:"specType"`   // string 类型 标识当前参数是oneOf，allOf，anyOf中的一种
+    ParamName        string        `yaml:"paramName"`        // 内部参数名
+    Required         bool          `yaml:"required"`         // 是否必须
+    Position         string        `yaml:"position"`         // 参数位置 head, path, query, body
+    ParamType        string        `yaml:"paramType"`        // 参数类型 string integer boolean array object
+    Default          interface{}   `yaml:"default"`          // 默认值
+    EnumValue        []interface{} `yaml:"enumValue"`        // 枚举值
+    MinLength        float64       `yaml:"minLength"`        // string 类型 字符串最小长度
+    MaxLength        float64       `yaml:"maxLength"`        // string 类型 字符串最大长度
+    MinItems         float64       `yaml:"minItems"`         // array 类型 数组成员的最小个数
+    MaxItems         float64       `yaml:"maxItems"`         // array 类型 数组成员的最大个数
+    Minimum          float64       `yaml:"minimum"`          // integer 类型 整型最小数值
+    Maximum          float64       `yaml:"maximum"`          // integer 类型 整型最大数值
+    Usage            string        `yaml:"usage"`            // 使用说明
+    Pattern          string        `yaml:"pattern"`          // string 类型 校验规则
+    SpecType         string        `yaml:"specType"`         // string 类型 标识当前参数是oneOf，allOf，anyOf中的一种
+    CollectionFormat string        `yaml:"collectionFormat"` //2.0数组类型的格式
+    Style            string        `yaml:"style"`            //3.0数组类型的格式
+    Explode          bool          `yaml:"explode"`          //3.数组的每个值是否生成单独的参数
 }
 
 type ApiDefinition struct {
@@ -53,6 +56,7 @@ type ApiDefinition struct {
     Output      *util.TablePrintInfo `yaml:"output"`
     GroupId     string               `yaml:"groupId"`
     UpdateTime  int64                `yaml:"updateTime"`
+    Version     string               `yaml:"version"`
 }
 
 type ServiceDefinition struct {

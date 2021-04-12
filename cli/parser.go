@@ -366,7 +366,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 
     setParamInfo(paramMapTmp, &paramTmpValue)
 
-    if pos == string(query) {
+    if pos == paramPositionQuery || pos == paramPositionPath || pos == paramPositionHeader {
         // swagger v2
         if _, ok := paramMapTmp[tagItems].(map[string]interface{}); ok {
             return parseQueryItem(paramMapTmp, paramTmpValue, outParamArr)
@@ -1057,7 +1057,7 @@ func whetherSetParamType(paramMap map[string]interface{}) bool {
     }
     // v3.0不在此处处理query位置有item的参数类型组装；解决array重复添加[N]
     if schemaMap, v3 := paramMap[tagSchema].(map[string]interface{}); v3 {
-        if pos, ok := paramMap[inStr].(string); !ok || pos != string(query) {
+        if pos, ok := paramMap[inStr].(string); !ok || (pos != paramPositionQuery && pos != paramPositionPath && pos != paramPositionHeader) {
             return true
         }
         if _, ok := schemaMap[tagItems].(map[string]interface{}); ok {
@@ -1084,6 +1084,39 @@ func setParamInfo(paramMap map[string]interface{}, inParam *meta.InnerParam) {
 
     if required, ok := paramMap[tagRequired].(bool); ok {
         inParam.Required = required
+    }
+
+    if collectionFormat, ok := paramMap[tagCollectionFormat].(string); ok {
+        inParam.CollectionFormat = collectionFormat
+    } else {
+        inParam.CollectionFormat = util.CollectionFormatCSV
+    }
+
+    swaggerStyle(paramMap, inParam)
+}
+
+func swaggerStyle(paramMap map[string]interface{}, inParam *meta.InnerParam) {
+    if !util.IsSwaggerThree {
+        return
+    }
+    if style, ok := paramMap[tagStyle].(string); ok {
+        inParam.Style = style
+    } else {
+        if inParam.Position == paramPositionPath || inParam.Position == paramPositionHeader {
+            inParam.Style = util.SwaggerThreeSimpleStyle
+        }
+        if inParam.Position == paramPositionQuery || inParam.Position == paramPositionCookie {
+            inParam.Style = util.SwaggerThreeFormStyle
+        }
+    }
+    if explode, ok := paramMap[tagExplode].(bool); ok {
+        inParam.Explode = explode
+    } else {
+        if inParam.Style == util.SwaggerThreeFormStyle {
+            inParam.Explode = true
+        } else {
+            inParam.Explode = false
+        }
     }
 }
 
@@ -1318,7 +1351,10 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
     if groupId, ok := resultMap[tagGroupId].(string); ok && len(groupId) > 0 {
         apiDef.GroupId = groupId
     }
-
+    // 设置version
+    if version, ok := resultMap[tagVersion].(string); ok && len(version) > 0 {
+        apiDef.Version = version
+    }
     paramArr, err := getParamObject(resultMap, &apiDef)
     if err != nil {
         return nil, err

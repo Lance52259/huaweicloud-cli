@@ -296,7 +296,9 @@ func constructCommand(commandStr []string, command *Command) (region string, reg
         util.CliLogError(err)
         return
     }
-
+    if strings.Split(command.definition.Version, util.Separator)[0] == openApiV3 {
+        util.IsSwaggerThree = true
+    }
     command.setServiceCustomOperation()
     ParamsLib = getParamsLib(command.definition)
     return
@@ -1036,7 +1038,7 @@ func iamPrintToken(result string, response *http.Response, cliContext *Context) 
     if err != nil {
         util.CliError.Errorln(util.GetMessage(util.MSG_PARSE_RESPONSE_FAILED))
         for k, v := range response.Header {
-            fmt.Println(k + config.Colon + util.OneSpaceStr + strings.Join(v, config.Semicolon))
+            fmt.Println(k + config.Colon + util.OneSpaceStr + strings.Join(v, util.Semicolon))
         }
         util.PrintPrettyJson(result, nil)
     } else {

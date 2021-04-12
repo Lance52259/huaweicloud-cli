@@ -9,7 +9,6 @@ import (
 const (
     configFile                    = "config.json"
     DefaultProfile                = "default"
-    Semicolon                     = ";"
     Colon                         = ":"
     requiredStr                   = "required"
     optionalStr                   = "optional"

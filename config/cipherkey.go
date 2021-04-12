@@ -110,7 +110,7 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
     var roots [4]string
     roots[0] = DefaultRootKey
 
-    rootPaths := strings.Split(cipherKey.CryptComponent, Semicolon)
+    rootPaths := strings.Split(cipherKey.CryptComponent, util.Semicolon)
     for index := 0; index < len(rootPaths); index++ {
         path := rootPaths[index]
         rootFile := filepath.Join(meta.GetRootPath(), cipherRoot, path)
@@ -167,7 +167,7 @@ func createRootCipher() (string, [4]string, error) {
         if err != nil {
             return util.NullString, roots, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
         }
-        rootCipherPath += file + Semicolon
+        rootCipherPath += file + util.Semicolon
         data, err := util.GenerateRandomData(RootLen)
         if err != nil {
             return util.NullString, roots, fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))

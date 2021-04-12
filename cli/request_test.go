@@ -6,6 +6,7 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
+    "hwcloudcli/util"
     "net/http"
     "testing"
 )
@@ -89,11 +90,14 @@ func TestBuildHost(t *testing.T) {
 func TestBuildPath(t *testing.T) {
     ctx := &Context{
         command: &Command{
-            service: "HWCloudCliTest",
+            service:    "HWCloudCliTest",
+            definition: &meta.ApiDefinition{},
         },
         jsonInput: &JsonInputMap{
-            Path: map[string]string{
+            Path: map[string]interface{}{
                 "project_id": "123xx456",
+                "csvMod":     []interface{}{"black", "brown"},
+                "tsvMod":     []interface{}{"blue", "red"},
             },
         },
         pathParams: []string{
@@ -112,25 +116,96 @@ func TestBuildPath(t *testing.T) {
     assert.Nil(t, err)
 
     cliRequest.Path = "v1/path/{{project_id}}"
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName:        "project_id",
+        Required:         true,
+        Position:         "path",
+        ParamType:        "string",
+        CollectionFormat: "csv",
+        Style:            "simple",
+        Explode:          false,
+    })
     err = ctx.buildPath(cliRequest)
     assert.Nil(t, err)
     assert.Equal(t, "v1/path/123xx456", cliRequest.Path)
 
     ctx.jsonInput.Path = nil
     cliRequest.Path = "v1/path/{{level}}/{{service_id}}"
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName:        "level",
+        Required:         true,
+        Position:         "path",
+        ParamType:        "string",
+        CollectionFormat: "csv",
+        Style:            "simple",
+        Explode:          false,
+    })
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName:        "service_id",
+        Required:         true,
+        Position:         "path",
+        ParamType:        "string",
+        CollectionFormat: "csv",
+        Style:            "simple",
+        Explode:          false,
+    })
     err = ctx.buildPath(cliRequest)
     assert.Nil(t, err)
     assert.Equal(t, "v1/path/create/112233", cliRequest.Path)
 
     cliRequest.Path = "v1/path/{{level}}/{{service_id}}/{{is_multi}}"
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName:        "is_multi",
+        Required:         true,
+        Position:         "path",
+        ParamType:        "string",
+        CollectionFormat: "csv",
+        Style:            "simple",
+        Explode:          false,
+    })
     err = ctx.buildPath(cliRequest)
     assert.NotNil(t, err)
     assert.Equal(t, "v1/path/create/112233/{{is_multi}}", cliRequest.Path)
 
     cliRequest.Path = "v1/path/{{level}}/{{service_id}}/{{domain_id}}"
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName:        "domain_id",
+        Required:         true,
+        Position:         "path",
+        ParamType:        "string",
+        CollectionFormat: "csv",
+        Style:            "simple",
+        Explode:          false,
+    })
     err = ctx.buildPath(cliRequest)
     assert.Nil(t, err)
     assert.Equal(t, "v1/path/create/112233/654321", cliRequest.Path)
+
+    util.IsSwaggerThree = true
+    cliRequest.Path = "v1/path/{{tsvMod}}"
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName: "tsvMod.[N]",
+        Required:  true,
+        Position:  "path",
+        ParamType: "array",
+        Style:     "label",
+    })
+    err = ctx.buildPath(cliRequest)
+    assert.Nil(t, err)
+    assert.Equal(t, "v1/path/blue.red", cliRequest.Path)
+
+    util.IsSwaggerThree = false
+    cliRequest.Path = "v1/path/{{project_id}}/{{csvMod}}"
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName:        "csvMod.[N]",
+        Required:         true,
+        Position:         "path",
+        ParamType:        "array",
+        CollectionFormat: "pipes",
+    })
+    err = ctx.buildPath(cliRequest)
+    assert.Nil(t, err)
+    assert.Equal(t, "v1/path/123xx456/black|brown", cliRequest.Path)
 }
 
 func TestBuildRequestWhenDryRun(t *testing.T) {
@@ -158,4 +233,58 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
     assert.Contains(t, write.String(), "key1: value1a;value1b")
     assert.Contains(t, write.String(), "X-Auth-Token: ****")
     assert.Contains(t, write.String(), "\"security_group_id\": \"security_group_id\"")
+}
+func TestBuildhHeader(t *testing.T) {
+    ctx := &Context{
+        command: &Command{
+            service:    "HWCloudCliTest",
+            definition: &meta.ApiDefinition{},
+        },
+        jsonInput: &JsonInputMap{
+            Header: map[string]interface{}{
+                "csvMod":     []interface{}{111, 222},
+                "tsvMod":     []interface{}{333, 444},
+                "X-Language": "zh-cn",
+            },
+        },
+        pathParams: []string{
+            "--level=create",
+            "--service_id=112233",
+        },
+        profile: &config.Profile{
+            DomainId: "654321",
+        },
+    }
+    cliRequest := &meta.CLIRequest{}
+    util.IsSwaggerThree = true
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName: "csvMod.[N]",
+        Required:  true,
+        Position:  "header",
+        ParamType: "array",
+        Style:     "simple",
+        Explode:   false,
+    })
+    ctx.buildHeader(cliRequest)
+    assert.Equal(t, []string{"--csvMod=111,222"}, cliRequest.Headers)
+
+    util.IsSwaggerThree = false
+    ctx.command.definition = &meta.ApiDefinition{}
+    cliRequest = &meta.CLIRequest{}
+    ctx.headerParams = nil
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName:        "tsvMod.[N]",
+        Required:         true,
+        Position:         "header",
+        ParamType:        "array",
+        CollectionFormat: "pipes",
+    })
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName: "X-Language",
+        Required:  true,
+        Position:  "header",
+        ParamType: "string",
+    })
+    ctx.buildHeader(cliRequest)
+    assert.Equal(t, []string{"--tsvMod=333|444", "--X-Language=zh-cn"}, cliRequest.Headers)
 }

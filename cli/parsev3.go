@@ -19,6 +19,11 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
     if groupId, ok := resultMap[tagGroupId].(string); ok && len(groupId) > 0 {
         apiDefinition.GroupId = groupId
     }
+    // 设置version
+    if version, ok := resultMap[tagVersion].(string); ok && len(version) > 0 {
+        apiDefinition.Version = version
+    }
+
     paramArr, err := getParamObjectV3(resultMap, &apiDefinition)
     if err != nil {
         return nil, err

@@ -105,7 +105,7 @@ func TestCreateRootCipher(t *testing.T) {
     assert.Nil(t, err)
     paths, _, err := createRootCipher()
     assert.Nil(t, err)
-    pathList := strings.Split(paths, Semicolon)
+    pathList := strings.Split(paths, util.Semicolon)
     var fullPath string
     for _, path := range pathList {
         fullPath = filepath.Join(meta.GetRootPath(), cipherRoot, path)
