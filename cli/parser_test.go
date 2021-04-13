@@ -373,7 +373,7 @@ func TestSetSingleLevelParamValue(t *testing.T) {
     itemsMap[maxLength] = float64(63)
 
     var outParamsArr []meta.InnerParam
-    err := setSingleLevelParamValue(paramMap, &outParamsArr)
+    err := setSingleLevelParamValue(paramMap, &outParamsArr, false)
     assert.Nil(t, err)
     expect := []meta.InnerParam{{ParamName: "job_type.[N]", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
         ParamType: "array<string>", Usage: "this is job_type description", CollectionFormat: "csv", Explode: false}}
@@ -1086,11 +1086,11 @@ func TestReplaceReference(t *testing.T) {
 
 func TestSetParamInfo(t *testing.T) {
     paramMap := map[string]interface{}{
-        "in":          "header",
-        "name":        "key",
-        "description": "本地专辑课程id",
-        "required":    true,
-        "style":       "simple",
+        "in":               "header",
+        "name":             "key",
+        "description":      "本地专辑课程id",
+        "required":         true,
+        "collectionFormat": "csv",
         "schema": map[string]interface{}{
             "type": "array",
             "items": map[string]interface{}{
@@ -1099,14 +1099,12 @@ func TestSetParamInfo(t *testing.T) {
             },
         },
     }
-    param := &meta.InnerParam{Explode: false,
-        Required: false}
-    setParamInfo(paramMap, param)
+    param := &meta.InnerParam{Required: false}
+    setParamInfo(paramMap, param, false)
     assert.Equal(t, "key", param.ParamName)
-    assert.Equal(t, true, param.Required)
+    assert.True(t, param.Required)
     assert.Equal(t, "csv", param.CollectionFormat)
 
-    util.IsSwaggerThree = true
     paramMap = map[string]interface{}{
         "in":          "path",
         "name":        "id",
@@ -1120,10 +1118,9 @@ func TestSetParamInfo(t *testing.T) {
         },
         "style": "form",
     }
-    setParamInfo(paramMap, param)
+    setParamInfo(paramMap, param, true)
     assert.Equal(t, "id", param.ParamName)
     assert.Equal(t, "path", param.Position)
     assert.Equal(t, "form", param.Style)
     assert.True(t, param.Explode)
-    util.IsSwaggerThree = false
 }

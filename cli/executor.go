@@ -296,9 +296,6 @@ func constructCommand(commandStr []string, command *Command) (region string, reg
         util.CliLogError(err)
         return
     }
-    if strings.Split(command.definition.Version, util.Separator)[0] == openApiV3 {
-        util.IsSwaggerThree = true
-    }
     command.setServiceCustomOperation()
     ParamsLib = getParamsLib(command.definition)
     return

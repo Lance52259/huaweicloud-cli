@@ -6,7 +6,6 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
-    "hwcloudcli/util"
     "net/http"
     "testing"
 )
@@ -181,7 +180,6 @@ func TestBuildPath(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "v1/path/create/112233/654321", cliRequest.Path)
 
-    util.IsSwaggerThree = true
     cliRequest.Path = "v1/path/{{tsvMod}}"
     ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
         ParamName: "tsvMod.[N]",
@@ -194,7 +192,6 @@ func TestBuildPath(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "v1/path/blue.red", cliRequest.Path)
 
-    util.IsSwaggerThree = false
     cliRequest.Path = "v1/path/{{project_id}}/{{csvMod}}"
     ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
         ParamName:        "csvMod.[N]",
@@ -256,7 +253,6 @@ func TestBuildhHeader(t *testing.T) {
         },
     }
     cliRequest := &meta.CLIRequest{}
-    util.IsSwaggerThree = true
     ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
         ParamName: "csvMod.[N]",
         Required:  true,
@@ -268,7 +264,6 @@ func TestBuildhHeader(t *testing.T) {
     ctx.buildHeader(cliRequest)
     assert.Equal(t, []string{"--csvMod=111,222"}, cliRequest.Headers)
 
-    util.IsSwaggerThree = false
     ctx.command.definition = &meta.ApiDefinition{}
     cliRequest = &meta.CLIRequest{}
     ctx.headerParams = nil

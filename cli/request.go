@@ -128,19 +128,21 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
         return nil
     }
     templateCtx := make(map[string]string, 10)
-    if ctx.jsonInput != nil && ctx.jsonInput.Path != nil {
+    if ctx.jsonInput == nil || ctx.jsonInput.Path == nil {
+        ctx.buildPathParams(cliRequest, templateCtx)
+    } else {
         for pathKey, pathValue := range ctx.jsonInput.Path {
             arrayParam, ok := pathValue.([]interface{})
             if !ok {
-                ctx.pathParams = append(ctx.pathParams, util.ParamPrefix+pathKey+util.EqualSign+util.InterfaceToString(pathValue))
+                ctx.pathParams = append(ctx.pathParams, fmt.Sprintf("--%s=%s", pathKey, util.InterfaceToString(pathValue)))
                 continue
             }
             for i, v := range arrayParam {
-                ctx.pathParams = append(ctx.pathParams, util.ParamPrefix+pathKey+util.Separator+fmt.Sprint(i+1)+util.EqualSign+util.InterfaceToString(v))
+                ctx.pathParams = append(ctx.pathParams, fmt.Sprintf("--%s.%v=%s", pathKey, i+1, util.InterfaceToString(v)))
             }
         }
+        ctx.buildPathParams(cliRequest, templateCtx)
     }
-    ctx.buildPathParams(cliRequest, templateCtx)
 
     // 使用用户输入的project-id或配置文件中的project_id处理路径中的{{project_id}}参数
     if strings.Contains(cliRequest.Path, "{{project_id}}") && config.IsKeyEmpty(templateCtx, userProjectId) {
@@ -315,19 +317,21 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
 }
 
 func (ctx *Context) buildHeader(cliRequest *meta.CLIRequest) {
-    if ctx.jsonInput != nil && ctx.jsonInput.Header != nil {
+    if ctx.jsonInput == nil || ctx.jsonInput.Header == nil {
+        ctx.getRequestHeader(cliRequest)
+    } else {
         for headerKey, headerValue := range ctx.jsonInput.Header {
             arrayParam, ok := headerValue.([]interface{})
             if !ok {
-                ctx.headerParams = append(ctx.headerParams, util.ParamPrefix+headerKey+util.EqualSign+util.InterfaceToString(headerValue))
+                ctx.headerParams = append(ctx.headerParams, fmt.Sprintf("--%s=%s", headerKey, util.InterfaceToString(headerValue)))
                 continue
             }
             for i, v := range arrayParam {
-                ctx.headerParams = append(ctx.headerParams, util.ParamPrefix+headerKey+util.Separator+fmt.Sprint(i+1)+util.EqualSign+util.InterfaceToString(v))
+                ctx.headerParams = append(ctx.headerParams, fmt.Sprintf("--%s.%v=%s", headerKey, i+1, util.InterfaceToString(v)))
             }
         }
+        ctx.getRequestHeader(cliRequest)
     }
-    ctx.getRequestHeader(cliRequest)
 }
 
 func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
@@ -344,7 +348,7 @@ func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
 }
 
 func (ctx *Context) assembleHeaderArrayParam(v meta.InnerParam, cliRequest *meta.CLIRequest) {
-    if util.IsSwaggerThree {
+    if len(v.Style) > 0 && len(v.CollectionFormat) == 0 {
         ctx.assembleHeader(v, cliRequest, util.Comma)
     } else {
         ctx.assembleHeader(v, cliRequest, util.CollectionFormat[v.CollectionFormat])
@@ -390,7 +394,7 @@ func (ctx *Context) buildPathParams(cliRequest *meta.CLIRequest, templateCtx map
 }
 
 func (ctx *Context) assemblePathArrayParam(v meta.InnerParam, templateCtx map[string]string) {
-    if util.IsSwaggerThree {
+    if len(v.Style) > 0 && len(v.CollectionFormat) == 0 {
         ctx.assemblePathSwaggerThree(v, templateCtx)
     } else {
         ctx.assemblePathSwaggerTwo(v, templateCtx)
@@ -446,11 +450,13 @@ func (ctx *Context) assemblePathSwaggerThree(v meta.InnerParam, templateCtx map[
             templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)] = strings.TrimSuffix(headerArrayParam, val)
         }
     }
-    if v.Style == util.SwaggerThreeMatrixStyle && !v.Explode {
-        templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)] = strings.TrimSuffix(v.ParamName, util.ArraySuffx) + util.EqualSign + strings.TrimSuffix(headerArrayParam, util.Comma)
-    }
-    if v.Style == util.SwaggerThreeMatrixStyle && v.Explode {
-        templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)] = strings.TrimSuffix(headerArrayParam, util.Semicolon)
+
+    if v.Style == util.SwaggerThreeMatrixStyle {
+        if v.Explode {
+            templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)] = strings.TrimSuffix(headerArrayParam, util.Semicolon)
+        } else {
+            templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)] = strings.TrimSuffix(v.ParamName, util.ArraySuffx) + util.EqualSign + strings.TrimSuffix(headerArrayParam, util.Comma)
+        }
     }
 }
 

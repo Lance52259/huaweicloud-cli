@@ -339,7 +339,7 @@ func isParamValid(inPara meta.InnerParam) bool {
     return true
 }
 
-func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[]meta.InnerParam) error {
+func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[]meta.InnerParam, isSwaggerThree bool) error {
     var paramTmpValue meta.InnerParam
 
     // 非body参数当前认为只有一层$ref
@@ -351,7 +351,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
             util.CLIDebug(fmt.Sprintf("Failed to get ref param because of %s is not exist.", refStr))
             return util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagRef))
         }
-        return setSingleLevelParamValue(refMap, outParamArr)
+        return setSingleLevelParamValue(refMap, outParamArr, isSwaggerThree)
     }
 
     pos, ok := paramMapTmp[inStr].(string)
@@ -364,7 +364,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
         return nil
     }
 
-    setParamInfo(paramMapTmp, &paramTmpValue)
+    setParamInfo(paramMapTmp, &paramTmpValue, isSwaggerThree)
 
     if pos == paramPositionQuery || pos == paramPositionPath || pos == paramPositionHeader {
         // swagger v2
@@ -948,7 +948,7 @@ func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam met
     }
 }
 
-func getOtherParam(paramArr []interface{}) ([]meta.InnerParam, error) {
+func getOtherParam(paramArr []interface{}, isSwaggerThree bool) ([]meta.InnerParam, error) {
     var otherParams []meta.InnerParam
 
     for i := 0; i < len(paramArr); i++ {
@@ -958,7 +958,7 @@ func getOtherParam(paramArr []interface{}) ([]meta.InnerParam, error) {
             return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
         }
 
-        err := setSingleLevelParamValue(paramMapTmp, &otherParams)
+        err := setSingleLevelParamValue(paramMapTmp, &otherParams, isSwaggerThree)
         if err != nil {
             return nil, err
         }
@@ -995,11 +995,11 @@ func getBodyParam(paramArr []interface{}, bodyMap map[string]interface{}) ([]met
     return bodyParams, nil
 }
 
-func setApiDefinitionParam(paramArr []interface{}, apiDef *meta.ApiDefinition) (map[string]interface{}, error) {
+func setApiDefinitionParam(paramArr []interface{}, apiDef *meta.ApiDefinition, isSwaggerThree bool) (map[string]interface{}, error) {
     // bodyMap是未来的request的body体模板
     bodyMap := make(map[string]interface{})
     // 构造非body体参数
-    otherParams, err := getOtherParam(paramArr)
+    otherParams, err := getOtherParam(paramArr, isSwaggerThree)
     if err != nil {
         return nil, err
     }
@@ -1039,8 +1039,8 @@ func setApiDefDescriptionAndPathConsumers(methodValue map[string]interface{}, ap
     }
 }
 
-func setApiDefinition(paramArr []interface{}, apiDef *meta.ApiDefinition) error {
-    bodyMap, err := setApiDefinitionParam(paramArr, apiDef)
+func setApiDefinition(paramArr []interface{}, apiDef *meta.ApiDefinition, isSwaggerThree bool) error {
+    bodyMap, err := setApiDefinitionParam(paramArr, apiDef, isSwaggerThree)
     if err != nil {
         return err
     }
@@ -1067,7 +1067,7 @@ func whetherSetParamType(paramMap map[string]interface{}) bool {
     return true
 }
 
-func setParamInfo(paramMap map[string]interface{}, inParam *meta.InnerParam) {
+func setParamInfo(paramMap map[string]interface{}, inParam *meta.InnerParam, isSwaggerThree bool) {
     if name, ok := paramMap[tagName].(string); ok {
         inParam.ParamName = name
     }
@@ -1086,37 +1086,35 @@ func setParamInfo(paramMap map[string]interface{}, inParam *meta.InnerParam) {
         inParam.Required = required
     }
 
-    if collectionFormat, ok := paramMap[tagCollectionFormat].(string); ok {
-        inParam.CollectionFormat = collectionFormat
+    if isSwaggerThree {
+        swaggerStyle(paramMap, inParam)
     } else {
-        inParam.CollectionFormat = util.CollectionFormatCSV
+        swaggerCollectionFormat(paramMap, inParam)
     }
-
-    swaggerStyle(paramMap, inParam)
 }
 
 func swaggerStyle(paramMap map[string]interface{}, inParam *meta.InnerParam) {
-    if !util.IsSwaggerThree {
-        return
-    }
     if style, ok := paramMap[tagStyle].(string); ok {
         inParam.Style = style
     } else {
         if inParam.Position == paramPositionPath || inParam.Position == paramPositionHeader {
             inParam.Style = util.SwaggerThreeSimpleStyle
-        }
-        if inParam.Position == paramPositionQuery || inParam.Position == paramPositionCookie {
+        } else if inParam.Position == paramPositionQuery || inParam.Position == paramPositionCookie {
             inParam.Style = util.SwaggerThreeFormStyle
         }
     }
     if explode, ok := paramMap[tagExplode].(bool); ok {
         inParam.Explode = explode
     } else {
-        if inParam.Style == util.SwaggerThreeFormStyle {
-            inParam.Explode = true
-        } else {
-            inParam.Explode = false
-        }
+        inParam.Explode = inParam.Style == util.SwaggerThreeFormStyle
+    }
+}
+
+func swaggerCollectionFormat(paramMap map[string]interface{}, inParam *meta.InnerParam) {
+    if collectionFormat, ok := paramMap[tagCollectionFormat].(string); ok {
+        inParam.CollectionFormat = collectionFormat
+    } else {
+        inParam.CollectionFormat = util.CollectionFormatCSV
     }
 }
 
@@ -1351,10 +1349,7 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
     if groupId, ok := resultMap[tagGroupId].(string); ok && len(groupId) > 0 {
         apiDef.GroupId = groupId
     }
-    // 设置version
-    if version, ok := resultMap[tagVersion].(string); ok && len(version) > 0 {
-        apiDef.Version = version
-    }
+
     paramArr, err := getParamObject(resultMap, &apiDef)
     if err != nil {
         return nil, err
@@ -1364,7 +1359,7 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
     // 解析参数中的相互引用
     replaceParamArrayReference(paramArr)
     // 将参数层层解析并赋值给apiDef：所有参数组装完成赋值给apiDef.Params；body体参数组装body模板赋值给apiDef.Request.Body
-    err = setApiDefinition(paramArr, &apiDef)
+    err = setApiDefinition(paramArr, &apiDef, false)
     if err != nil {
         return nil, err
     }

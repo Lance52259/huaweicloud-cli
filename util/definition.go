@@ -143,7 +143,6 @@ const (
 )
 
 var (
-    IsSwaggerThree   = false
     CollectionFormat = map[string]string{
         CollectionFormatCSV:   Comma,
         collectionFormatSSV:   SpaceStr,

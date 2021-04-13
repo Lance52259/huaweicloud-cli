@@ -633,7 +633,6 @@ func getLangFormHeaderLang() string {
 
 func isOpenApiV3(resultMap map[string]interface{}) bool {
     if version, ok := resultMap[versionOperate].(string); ok && strings.Split(version, util.Separator)[0] == openApiV3 {
-        util.IsSwaggerThree = true
         return true
     }
     return false
