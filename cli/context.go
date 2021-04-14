@@ -31,11 +31,11 @@ type Context struct {
 }
 
 type JsonInputMap struct {
-    Path     map[string]string      `json:"path"`     // 请求的path位置上的参数
+    Path     map[string]interface{} `json:"path"`     // 请求的path位置上的参数
     Query    map[string]interface{} `json:"query"`    // 请求的query位置上的参数
     Body     map[string]interface{} `json:"body"`     // 请求的body位置上的参数
     FormData map[string]string      `json:"formData"` // 请求的formData位置上的参数
-    Header   map[string]string      `json:"header"`   // 请求的header位置上的参数
+    Header   map[string]interface{} `json:"header"`   // 请求的header位置上的参数
 }
 
 // 构建Context对象：处理参数存放位置和profile信息
@@ -272,11 +272,14 @@ func (ctx *Context) getJsonInputProjectId() (string, string) {
         return projectIdKey, projectIdValue
     }
     for paramKey, paramValue := range ctx.jsonInput.Path {
+        if _, ok := paramValue.([]interface{}); ok {
+            continue
+        }
         if paramKey == userProjectId {
-            return paramKey, paramValue
+            return paramKey, util.InterfaceToString(paramValue)
         } else if paramKey == config.SystemProjectId {
             projectIdKey = paramKey
-            projectIdValue = paramValue
+            projectIdValue = util.InterfaceToString(paramValue)
         }
     }
     return projectIdKey, projectIdValue
@@ -365,7 +368,7 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
         return
     }
 
-    ctx.getRequestHeader(cliRequest)
+    ctx.buildHeader(cliRequest)
 
     cliRequest.Scheme = tagHttps
     authMode := ctx.getAuthMode()

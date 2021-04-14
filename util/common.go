@@ -11,6 +11,7 @@ import (
     "os"
     "os/user"
     "path/filepath"
+    "reflect"
     "runtime"
     "strconv"
     "strings"
@@ -503,4 +504,21 @@ func IsElemInSlice(elem string, sliceValue []string) bool {
         }
     }
     return false
+}
+
+var paramMap = map[reflect.Kind]string{
+    reflect.String:  "%v",
+    reflect.Int:     "%d",
+    reflect.Int8:    "%d",
+    reflect.Int16:   "%d",
+    reflect.Int32:   "%d",
+    reflect.Int64:   "%d",
+    reflect.Bool:    "%t",
+    reflect.Float32: "%.f",
+    reflect.Float64: "%.f",
+    reflect.Uint8:   "%c",
+}
+
+func InterfaceToString(val interface{}) string {
+    return fmt.Sprintf(paramMap[reflect.TypeOf(val).Kind()], val)
 }

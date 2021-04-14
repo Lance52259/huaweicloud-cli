@@ -185,7 +185,7 @@ func TestGetInputProjectId(t *testing.T) {
     assert.Equal(t, "test01", value)
     assert.Equal(t, "project_id", key)
 
-    pathJsonInput := map[string]string{"project-id": "test04"}
+    pathJsonInput := map[string]interface{}{"project-id": "test04"}
     jsonInput := &JsonInputMap{Path: pathJsonInput}
     ctx.jsonInput = jsonInput
     key, value = ctx.getInputProjectId()
@@ -200,7 +200,7 @@ func TestGetInputProjectId(t *testing.T) {
 }
 
 func TestGetJsonInputProjectId(t *testing.T) {
-    pathJsonInput := map[string]string{"project-id": "test01"}
+    pathJsonInput := map[string]interface{}{"project-id": "test01"}
     ctx := &Context{}
     key, value := ctx.getJsonInputProjectId()
     assert.Equal(t, util.NullString, key)

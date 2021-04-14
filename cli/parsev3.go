@@ -19,6 +19,7 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
     if groupId, ok := resultMap[tagGroupId].(string); ok && len(groupId) > 0 {
         apiDefinition.GroupId = groupId
     }
+
     paramArr, err := getParamObjectV3(resultMap, &apiDefinition)
     if err != nil {
         return nil, err
@@ -32,7 +33,7 @@ func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiD
         }
     }
 
-    err = setApiDefinition(paramArr, &apiDefinition)
+    err = setApiDefinition(paramArr, &apiDefinition, true)
     if err != nil {
         return nil, err
     }

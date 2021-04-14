@@ -128,17 +128,20 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
         return nil
     }
     templateCtx := make(map[string]string, 10)
-    if ctx.jsonInput != nil && ctx.jsonInput.Path != nil {
-        templateCtx = ctx.jsonInput.Path
+    if ctx.jsonInput == nil || ctx.jsonInput.Path == nil {
+        ctx.buildPathParams(cliRequest, templateCtx)
     } else {
-        for index := 0; index < len(ctx.pathParams); index++ {
-            param := ctx.pathParams[index]
-            paramKey, paramValue := getParamDetail(param)
-            if strings.EqualFold(ctx.command.service, obsServer) {
-                paramValue = filepath.Base(paramValue)
+        for pathKey, pathValue := range ctx.jsonInput.Path {
+            arrayParam, ok := pathValue.([]interface{})
+            if !ok {
+                ctx.pathParams = append(ctx.pathParams, fmt.Sprintf("--%s=%s", pathKey, util.InterfaceToString(pathValue)))
+                continue
             }
-            templateCtx[paramKey] = paramValue
+            for i, v := range arrayParam {
+                ctx.pathParams = append(ctx.pathParams, fmt.Sprintf("--%s.%v=%s", pathKey, i+1, util.InterfaceToString(v)))
+            }
         }
+        ctx.buildPathParams(cliRequest, templateCtx)
     }
 
     // 使用用户输入的project-id或配置文件中的project_id处理路径中的{{project_id}}参数
@@ -304,7 +307,7 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
         if util.IsContainParam(k, authRequestHeader) {
             fmt.Fprintf(write, "%s%s %s\n", k, config.Colon, util.AnonymousString)
         } else {
-            fmt.Fprintf(write, "%s%s %s\n", k, config.Colon, strings.Join(v, config.Semicolon))
+            fmt.Fprintf(write, "%s%s %s\n", k, config.Colon, strings.Join(v, util.Semicolon))
         }
     }
     if bodyStr, ok := preRequest.Body.(string); ok && bodyStr != util.NullString {
@@ -313,12 +316,155 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
     }
 }
 
-func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
-    if ctx.jsonInput != nil && ctx.jsonInput.Header != nil {
-        for headerKey, headerValue := range ctx.jsonInput.Header {
-            cliRequest.Headers = append(cliRequest.Headers, util.ParamPrefix+headerKey+util.EqualSign+headerValue)
-        }
+func (ctx *Context) buildHeader(cliRequest *meta.CLIRequest) {
+    if ctx.jsonInput == nil || ctx.jsonInput.Header == nil {
+        ctx.getRequestHeader(cliRequest)
     } else {
-        cliRequest.Headers = ctx.headerParams
+        for headerKey, headerValue := range ctx.jsonInput.Header {
+            arrayParam, ok := headerValue.([]interface{})
+            if !ok {
+                ctx.headerParams = append(ctx.headerParams, fmt.Sprintf("--%s=%s", headerKey, util.InterfaceToString(headerValue)))
+                continue
+            }
+            for i, v := range arrayParam {
+                ctx.headerParams = append(ctx.headerParams, fmt.Sprintf("--%s.%v=%s", headerKey, i+1, util.InterfaceToString(v)))
+            }
+        }
+        ctx.getRequestHeader(cliRequest)
     }
+}
+
+func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
+    for _, v := range ctx.command.definition.Params {
+        if v.Position != paramPositionHeader {
+            continue
+        }
+        if paramTypeIsItem(v.ParamType) {
+            ctx.assembleHeaderArrayParam(v, cliRequest)
+        } else {
+            ctx.assembleHeaderBasicParam(v, cliRequest)
+        }
+    }
+}
+
+func (ctx *Context) assembleHeaderArrayParam(v meta.InnerParam, cliRequest *meta.CLIRequest) {
+    if len(v.Style) > 0 && len(v.CollectionFormat) == 0 {
+        ctx.assembleHeader(v, cliRequest, util.Comma)
+    } else {
+        ctx.assembleHeader(v, cliRequest, util.CollectionFormat[v.CollectionFormat])
+    }
+}
+
+func (ctx *Context) assembleHeader(v meta.InnerParam, cliRequest *meta.CLIRequest, symbol string) {
+    headerArrayParam := util.ParamPrefix + strings.TrimSuffix(v.ParamName, util.ArraySuffx) + util.EqualSign
+    flag := false
+    for i := 0; i < len(ctx.headerParams); i++ {
+        paramKey, paramValue := getParamDetail(ctx.headerParams[i])
+        tempKey := replaceLastDigits(paramKey)
+        if tempKey == v.ParamName {
+            headerArrayParam += paramValue + symbol
+            flag = true
+        }
+    }
+    if flag {
+        cliRequest.Headers = append(cliRequest.Headers, strings.TrimSuffix(headerArrayParam, symbol))
+    }
+}
+
+func (ctx *Context) assembleHeaderBasicParam(v meta.InnerParam, cliRequest *meta.CLIRequest) {
+    for i := 0; i < len(ctx.headerParams); i++ {
+        paramKey, _ := getParamDetail(ctx.headerParams[i])
+        if paramKey == v.ParamName {
+            cliRequest.Headers = append(cliRequest.Headers, ctx.headerParams[i])
+        }
+    }
+}
+
+func (ctx *Context) buildPathParams(cliRequest *meta.CLIRequest, templateCtx map[string]string) {
+    for _, v := range ctx.command.definition.Params {
+        if v.Position != paramPositionPath {
+            continue
+        }
+        if paramTypeIsItem(v.ParamType) {
+            ctx.assemblePathArrayParam(v, templateCtx)
+        } else {
+            ctx.assemblePathBasicParam(v, templateCtx)
+        }
+    }
+}
+
+func (ctx *Context) assemblePathArrayParam(v meta.InnerParam, templateCtx map[string]string) {
+    if len(v.Style) > 0 && len(v.CollectionFormat) == 0 {
+        ctx.assemblePathSwaggerThree(v, templateCtx)
+    } else {
+        ctx.assemblePathSwaggerTwo(v, templateCtx)
+    }
+}
+
+func (ctx *Context) assemblePathBasicParam(v meta.InnerParam, templateCtx map[string]string) {
+    for i := 0; i < len(ctx.pathParams); i++ {
+        paramKey, paramValue := getParamDetail(ctx.pathParams[i])
+        if paramKey == v.ParamName {
+            if strings.EqualFold(ctx.command.service, obsServer) {
+                paramValue = filepath.Base(paramValue)
+            }
+            templateCtx[v.ParamName] = paramValue
+        }
+    }
+}
+
+func (ctx *Context) assemblePathSwaggerTwo(v meta.InnerParam, templateCtx map[string]string) {
+    var headerArrayParam string
+    for i := 0; i < len(ctx.pathParams); i++ {
+        paramKey, paramValue := getParamDetail(ctx.pathParams[i])
+        tempKey := replaceLastDigits(paramKey)
+        if tempKey == v.ParamName {
+            headerArrayParam += paramValue + util.CollectionFormat[v.CollectionFormat]
+        }
+    }
+    templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)] = strings.TrimSuffix(headerArrayParam, util.CollectionFormat[v.CollectionFormat])
+}
+
+func (ctx *Context) assemblePathSwaggerThree(v meta.InnerParam, templateCtx map[string]string) {
+    var headerArrayParam string
+    for i := 0; i < len(ctx.pathParams); i++ {
+        paramKey, paramValue := getParamDetail(ctx.pathParams[i])
+        tempKey := replaceLastDigits(paramKey)
+        if tempKey != v.ParamName {
+            continue
+        }
+        for key, val := range util.StyleMap {
+            if v.Style == key {
+                headerArrayParam += paramValue + val
+            }
+        }
+        if v.Style == util.SwaggerThreeMatrixStyle && v.Explode {
+            headerArrayParam += strings.TrimSuffix(tempKey, util.ArraySuffx) + util.EqualSign + paramValue + util.Semicolon
+        }
+        if v.Style == util.SwaggerThreeMatrixStyle && !v.Explode {
+            headerArrayParam += paramValue + util.Comma
+        }
+    }
+    for key, val := range util.StyleMap {
+        if v.Style == key {
+            templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)] = strings.TrimSuffix(headerArrayParam, val)
+        }
+    }
+
+    if v.Style == util.SwaggerThreeMatrixStyle {
+        if v.Explode {
+            templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)] = strings.TrimSuffix(headerArrayParam, util.Semicolon)
+        } else {
+            templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)] = strings.TrimSuffix(v.ParamName, util.ArraySuffx) + util.EqualSign + strings.TrimSuffix(headerArrayParam, util.Comma)
+        }
+    }
+}
+
+// 将参数中最后一个字段为数组的索引转为模板中的N
+func replaceLastDigits(srcString string) string {
+    lastField := srcString[strings.LastIndex(srcString, util.Separator)+1:]
+    if util.IsDigits(lastField) {
+        return srcString[:strings.LastIndex(srcString, util.Separator)+1] + util.ParamArray
+    }
+    return srcString
 }

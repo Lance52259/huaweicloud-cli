@@ -51,6 +51,7 @@ const (
     TableNum            = "No."
     EqualSign           = "="
     ParamPrefix         = "--"
+    ArraySuffx          = ".[N]"
     AnonymousString     = "****"
     Asterisk            = "*"
     ParamArray          = "[N]"
@@ -58,6 +59,7 @@ const (
     Separator           = "."
     NewlineSeparator    = "\n"
     Comma               = ","
+    Semicolon           = ";"
     RefSeparator        = "/"
     ParamOnePrefix      = "-"
     ParamTypeNonFlag    = "!"
@@ -82,24 +84,28 @@ const (
 )
 
 const (
-    obsAuthPrefix       = "OBS"
-    headerDate          = "Date"
-    headerDateLower     = "date"
-    headerDateObs       = "x-obs-date"
-    headerContentType   = "content-type"
-    HeaderHost          = "Host"
-    headerContentMd5    = "content-md5"
-    HeaderAuth          = "Authorization"
-    headerPrefixObs     = "x-obs-"
-    headerPrefixMetaObs = "x-obs-meta-"
-    HeaderStsTokenObs   = "x-obs-security-token"
-    obsHostPrefix       = "obs"
-    InfoLevel           = "info"
-    WarningLevel        = "warning"
-    ErrorLevel          = "error"
-    CliLogFileName      = "hcloud.log"
-    CliLogConfigName    = "logConfig.json"
-    saveAllFiles        = 0
+    obsAuthPrefix           = "OBS"
+    headerDate              = "Date"
+    headerDateLower         = "date"
+    headerDateObs           = "x-obs-date"
+    headerContentType       = "content-type"
+    HeaderHost              = "Host"
+    headerContentMd5        = "content-md5"
+    HeaderAuth              = "Authorization"
+    headerPrefixObs         = "x-obs-"
+    headerPrefixMetaObs     = "x-obs-meta-"
+    HeaderStsTokenObs       = "x-obs-security-token"
+    obsHostPrefix           = "obs"
+    InfoLevel               = "info"
+    WarningLevel            = "warning"
+    ErrorLevel              = "error"
+    CliLogFileName          = "hcloud.log"
+    CliLogConfigName        = "logConfig.json"
+    saveAllFiles            = 0
+    SwaggerThreeSimpleStyle = "simple"
+    SwaggerThreeLabelStyle  = "label"
+    SwaggerThreeMatrixStyle = "matrix"
+    SwaggerThreeFormStyle   = "form"
 )
 
 var (
@@ -127,4 +133,24 @@ var (
     }
     RowParamKey  = "output-rows"
     ColsParamKey = "output-cols"
+)
+
+const (
+    CollectionFormatCSV   string = "csv"
+    collectionFormatSSV   string = "ssv"
+    collectionFormatTSV   string = "tsv"
+    collectionFormatPipes string = "pipes"
+)
+
+var (
+    CollectionFormat = map[string]string{
+        CollectionFormatCSV:   Comma,
+        collectionFormatSSV:   SpaceStr,
+        collectionFormatTSV:   "\\",
+        collectionFormatPipes: "|",
+    }
+    StyleMap = map[string]string{
+        SwaggerThreeSimpleStyle: Comma,
+        SwaggerThreeLabelStyle:  Separator,
+    }
 )
