@@ -145,8 +145,8 @@ const (
 var (
     CollectionFormat = map[string]string{
         CollectionFormatCSV:   Comma,
-        collectionFormatSSV:   SpaceStr,
-        collectionFormatTSV:   "\\",
+        collectionFormatSSV:   OneSpaceStr,
+        collectionFormatTSV:   "\t",
         collectionFormatPipes: "|",
     }
     StyleMap = map[string]string{

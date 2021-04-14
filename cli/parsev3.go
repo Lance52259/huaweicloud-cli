@@ -2,9 +2,11 @@
 package cli
 
 import (
+    "encoding/xml"
     "fmt"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "reflect"
     "strings"
 )
 
@@ -106,7 +108,7 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
 
     }
     // 然后从requestBody里拿body参数
-    bodyMap := getBodyParameterV3(method)
+    bodyMap := getBodyParameterV3(method, &(apiDef.Request))
     if bodyMap == nil {
         // 没有body参数
         return paramsArr, nil
@@ -116,22 +118,36 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
 }
 
 // requestBody->content->application/json->schema 这个顺序获取body定义
-func getBodyParameterV3(method map[string]interface{}) map[string]interface{} {
+func getBodyParameterV3(method map[string]interface{}, request *meta.CLIRequest) map[string]interface{} {
     requestBodyMap, ok := method[tagRequestBody].(map[string]interface{})
     if !ok {
         // 没有body参数
         return nil
     }
     contentMap, ok := requestBodyMap[tagContent].(map[string]interface{})
-    if !ok {
+    if !ok || len(contentMap) == 0 {
         // 没有body参数
+        util.CLIDebug("No body parameter in this openApi.")
         return nil
     }
-    jsonTag := tagApplicationJson
+    var jsonTag string
+    // 优先处理media type为：application/json；*/*次之；application/xml再次之；其他情况下，consumer将按application/json处理
     for k := range contentMap {
         if strings.Contains(k, tagApplicationJson) {
             jsonTag = k
+            request.ContentType = k
             break
+        } else if k == "*/*" {
+            jsonTag = k
+            request.ContentType = tagApplicationJson
+        } else if strings.Contains(k, xmlContentType) {
+            if jsonTag == "*/*" {
+                continue
+            }
+            jsonTag = k
+            request.ContentType = k
+        } else if jsonTag == util.NullString {
+            jsonTag = k
         }
     }
     applicationMap, ok := contentMap[jsonTag].(map[string]interface{})
@@ -162,4 +178,96 @@ func setReference(paramMap map[string]interface{}) {
         }
         getAndReplaceReference(refStr, schemaMap)
     }
+}
+
+type ApiRequestBodyMap map[string]interface{}
+
+type ApiRequestBodyItem []interface{}
+
+type xmlMapEntry struct {
+    XMLName xml.Name
+    Value   string `xml:",chardata"`
+}
+
+func (bodyMap ApiRequestBodyMap) MarshalXML(encoder *xml.Encoder, startElement xml.StartElement) error {
+    if len(bodyMap) == 0 {
+        return nil
+    }
+    err := encoder.EncodeToken(startElement)
+    if err != nil {
+        return err
+    }
+    for k, v := range bodyMap {
+        switch reflect.TypeOf(v).Kind() {
+        case reflect.Map:
+            bodies, ok := v.(map[string]interface{})
+            if !ok {
+                continue
+            }
+            ps := xml.StartElement{Name: xml.Name{Local: k}}
+            err = ApiRequestBodyMap(bodies).MarshalXML(encoder, ps)
+            if err != nil {
+                return err
+            }
+        case reflect.Slice, reflect.Array:
+            bodies, ok := v.([]interface{})
+            if !ok {
+                continue
+            }
+            ps := xml.StartElement{Name: xml.Name{Local: k}}
+            err = ApiRequestBodyItem(bodies).MarshalXML(encoder, ps)
+            if err != nil {
+                return err
+            }
+        default:
+            err = encoder.Encode(xmlMapEntry{XMLName: xml.Name{Local: k}, Value: fmt.Sprintf("%v", v)})
+            if err != nil {
+                return err
+            }
+        }
+
+    }
+    return encoder.EncodeToken(startElement.End())
+}
+
+func (bodyItem ApiRequestBodyItem) MarshalXML(encoder *xml.Encoder, startElement xml.StartElement) error {
+    if len(bodyItem) == 0 {
+        return nil
+    }
+    err := encoder.EncodeToken(startElement)
+    if err != nil {
+        return err
+    }
+    for _, v := range bodyItem {
+        switch reflect.TypeOf(v).Kind() {
+        case reflect.Map:
+            bodies, ok := v.(map[string]interface{})
+            if !ok {
+                continue
+            }
+            ps := xml.StartElement{Name: xml.Name{Local: startElement.Name.Local}}
+            err = ApiRequestBodyMap(bodies).MarshalXML(encoder, ps)
+            if err != nil {
+                return err
+            }
+        case reflect.Slice, reflect.Array:
+            bodies, ok := v.([]interface{})
+            if !ok {
+                continue
+            }
+            ps := xml.StartElement{Name: xml.Name{Local: startElement.Name.Local}}
+            err = ApiRequestBodyItem(bodies).MarshalXML(encoder, ps)
+            if err != nil {
+                return err
+            }
+        case reflect.String:
+            err = encoder.Encode(xmlMapEntry{XMLName: xml.Name{Local: startElement.Name.Local}, Value: v.(string)})
+            if err != nil {
+                return err
+            }
+        }
+
+    }
+
+    return encoder.EncodeToken(startElement.End())
 }

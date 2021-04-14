@@ -328,6 +328,9 @@ func parseQueryItem(itemMap map[string]interface{}, inParam meta.InnerParam, out
 }
 
 func isParamValid(inPara meta.InnerParam) bool {
+    if inPara.ParamName == util.NullString {
+        return false
+    }
     if inPara.ParamType == util.NullString {
         return false
     }
@@ -621,7 +624,7 @@ func setSingleParam(paramMap map[string]interface{}, properMap map[string]interf
     }
     paramTmp.SpecType = inParam.SpecType
 
-    paramTmp.ParamName = namePrefix + key
+    paramTmp.ParamName = namePrefix + changeParamName(nextParam, key)
     setParamUsage(nextParam, &paramTmp)
     if _, ok := nextParam[tagItems].(map[string]interface{}); !ok {
         // 解析properties时，不处理item的参数类型组装；解决array重复添加[N]
@@ -642,7 +645,12 @@ func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, k
     valueArr := make(map[string]interface{}, len(properMap))
     value = valueArr
     for key := range properMap {
-        valueArr[key], err = setSingleParam(paramMap, properMap, key, inParam, outParamArr)
+        nextParam, ok := properMap[key].(map[string]interface{})
+        if !ok {
+            return
+        }
+        tmpKey := changeParamName(nextParam, key)
+        valueArr[tmpKey], err = setSingleParam(paramMap, properMap, key, inParam, outParamArr)
         if err != nil {
             return nil, err
         }
@@ -811,6 +819,9 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 
     for key := range paramMap {
         if tmp, ok := paramMap[key].(map[string]interface{}); ok {
+            if key == "xml" {
+                continue
+            }
             changeParamType(key, tmp)
             value, err = setBodyParams(tmp, isRequired, inParam, outParamArr)
             if err != nil {
@@ -865,6 +876,17 @@ func changeParamType(key string, paramMap map[string]interface{}) {
             paramMap[typeStr] = util.ParamTypeNonFlag + paramType
         }
     }
+}
+
+// 如果参数上一层是“xml”，这一层的参数名称做修改
+func changeParamName(paramMap map[string]interface{}, key string) string {
+    if nameMap, ok := paramMap["xml"].(map[string]interface{}); ok {
+        paramName, ok := nameMap["name"].(string)
+        if ok {
+            return paramName
+        }
+    }
+    return key
 }
 
 func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {

@@ -4,6 +4,7 @@ package cli
 import (
     "bytes"
     "crypto/tls"
+    "encoding/xml"
     "fmt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -227,8 +228,17 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
     if err != nil {
         return err
     }
-
-    cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.BodyMap[paramPositionBody])
+    if strings.Contains(cliRequest.ContentType, xmlContentType) {
+        if bodyMap, ok := cliRequest.BodyMap[paramPositionBody].(map[string]interface{}); ok {
+            cliRequest.Body, err = xml.MarshalIndent(ApiRequestBodyMap(bodyMap), util.NullString, util.Tabs)
+        } else if bodyMap, ok := cliRequest.BodyMap[paramPositionBody].([]interface{}); ok {
+            cliRequest.Body, err = xml.MarshalIndent(ApiRequestBodyItem(bodyMap), util.NullString, util.Tabs)
+        } else {
+            return util.CliError.FomatError(util.GetMessage(util.MSG_XML_REQUEST_BODY_PARSE_UNKNOW_BODY_TYPE_ERROR))
+        }
+    } else {
+        cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.BodyMap[paramPositionBody])
+    }
     if err != nil {
         return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
     }
@@ -313,6 +323,9 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
     if bodyStr, ok := preRequest.Body.(string); ok && bodyStr != util.NullString {
         fmt.Println()
         util.PrintPrettyJson(bodyStr, write)
+    } else if bodyStr, ok := preRequest.Body.([]uint8); ok && len(bodyStr) > 0 {
+        fmt.Println()
+        fmt.Println(string(bodyStr))
     }
 }
 
