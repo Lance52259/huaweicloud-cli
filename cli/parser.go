@@ -819,7 +819,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 
     for key := range paramMap {
         if tmp, ok := paramMap[key].(map[string]interface{}); ok {
-            if key == "xml" {
+            if key == tagXml {
                 continue
             }
             changeParamType(key, tmp)
@@ -880,8 +880,8 @@ func changeParamType(key string, paramMap map[string]interface{}) {
 
 // 如果参数上一层是“xml”，这一层的参数名称做修改
 func changeParamName(paramMap map[string]interface{}, key string) string {
-    if nameMap, ok := paramMap["xml"].(map[string]interface{}); ok {
-        paramName, ok := nameMap["name"].(string)
+    if nameMap, ok := paramMap[tagXml].(map[string]interface{}); ok {
+        paramName, ok := nameMap[tagName].(string)
         if ok {
             return paramName
         }

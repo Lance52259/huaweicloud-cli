@@ -10,6 +10,15 @@ import (
     "strings"
 )
 
+type ApiRequestBodyMap map[string]interface{}
+
+type ApiRequestBodyItem []interface{}
+
+type xmlMapEntry struct {
+    XMLName xml.Name
+    Value   string `xml:",chardata"`
+}
+
 // 根据swagger3.0规范  解析APIExplorer返回的api详情数据
 func parseAndReturnApiDefinitionV3(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
     var apiDefinition meta.ApiDefinition
@@ -180,15 +189,7 @@ func setReference(paramMap map[string]interface{}) {
     }
 }
 
-type ApiRequestBodyMap map[string]interface{}
-
-type ApiRequestBodyItem []interface{}
-
-type xmlMapEntry struct {
-    XMLName xml.Name
-    Value   string `xml:",chardata"`
-}
-
+// 将Map序列化为XML格式的字符串
 func (bodyMap ApiRequestBodyMap) MarshalXML(encoder *xml.Encoder, startElement xml.StartElement) error {
     if len(bodyMap) == 0 {
         return nil
@@ -230,6 +231,7 @@ func (bodyMap ApiRequestBodyMap) MarshalXML(encoder *xml.Encoder, startElement x
     return encoder.EncodeToken(startElement.End())
 }
 
+// 将数组序列化为XML格式的字符串
 func (bodyItem ApiRequestBodyItem) MarshalXML(encoder *xml.Encoder, startElement xml.StartElement) error {
     if len(bodyItem) == 0 {
         return nil
@@ -260,8 +262,8 @@ func (bodyItem ApiRequestBodyItem) MarshalXML(encoder *xml.Encoder, startElement
             if err != nil {
                 return err
             }
-        case reflect.String:
-            err = encoder.Encode(xmlMapEntry{XMLName: xml.Name{Local: startElement.Name.Local}, Value: v.(string)})
+        default:
+            err = encoder.Encode(xmlMapEntry{XMLName: xml.Name{Local: startElement.Name.Local}, Value: fmt.Sprintf("%v", v)})
             if err != nil {
                 return err
             }

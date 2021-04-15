@@ -6,7 +6,6 @@ import (
     "encoding/xml"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/util"
-    "strings"
     "testing"
 )
 
@@ -535,10 +534,10 @@ func TestMarshalXML(t *testing.T) {
         return
     }
     assert.Equal(t, 499, len(string(body)))
-    assert.True(t, strings.Contains(string(body), `	<autumns>
+    assert.Contains(t, string(body), `	<autumns>
 		<autumns>2.2</autumns>
 		<autumns>3.9</autumns>
-	</autumns>`))
+	</autumns>`)
 
     newTestMap := map[string]interface{}{paramPositionBody: testMap}
     body, err = xml.MarshalIndent(ApiRequestBodyMap(newTestMap), util.NullString, util.Tabs)
@@ -547,8 +546,8 @@ func TestMarshalXML(t *testing.T) {
         return
     }
     assert.Equal(t, 535, len(string(body)))
-    assert.True(t, strings.Contains(string(body), "<body>"))
-    assert.True(t, strings.Contains(string(body), "</body>"))
+    assert.Contains(t, string(body), "<body>")
+    assert.Contains(t, string(body), "</body>")
 
     testMap = map[string]interface{}{
         "app_name": "app",
@@ -582,6 +581,6 @@ func TestMarshalXML(t *testing.T) {
         return
     }
     assert.Equal(t, 794, len(string(body)))
-    assert.True(t, strings.Contains(string(body), "<complexMap>"))
-    assert.True(t, strings.Contains(string(body), "<xiaoxixi>"))
+    assert.Contains(t, string(body), "<complexMap>")
+    assert.Contains(t, string(body), "<xiaoxixi>")
 }
