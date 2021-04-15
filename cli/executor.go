@@ -1071,8 +1071,8 @@ func processResponse(response *http.Response, cliContext *Context) {
     if strings.Contains(contentType, xmlContentType) {
         bodyStr, err = util.ConvertXMLtoJson(bodyStr)
         if err != nil {
-            util.CliError.Errorln(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "xml", err.Error()))
-            util.CliLogError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "xml", err.Error()))
+            util.CliError.Errorln(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, tagXml, err.Error()))
+            util.CliLogError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, tagXml, err.Error()))
             fmt.Println(bodyStr)
             return
         }

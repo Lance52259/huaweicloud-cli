@@ -3,6 +3,7 @@ package cli
 
 import (
     "encoding/json"
+    "encoding/xml"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/util"
     "testing"
@@ -486,4 +487,100 @@ func TestGetParametersDuplicate(t *testing.T) {
         return
     }
     util.PrintPrettyJson(string(jsonByte), nil)
+}
+
+func TestMarshalXML(t *testing.T) {
+    testItem := []interface{}{
+        []interface{}{
+            []interface{}{
+                "ss", "bb", "rr",
+            },
+        },
+    }
+    body, err := xml.MarshalIndent(ApiRequestBodyItem(testItem), util.NullString, util.Tabs)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    except := `<ApiRequestBodyItem>
+	<ApiRequestBodyItem>
+		<ApiRequestBodyItem>
+			<ApiRequestBodyItem>ss</ApiRequestBodyItem>
+			<ApiRequestBodyItem>bb</ApiRequestBodyItem>
+			<ApiRequestBodyItem>rr</ApiRequestBodyItem>
+		</ApiRequestBodyItem>
+	</ApiRequestBodyItem>
+</ApiRequestBodyItem>`
+    assert.Equal(t, except, string(body))
+
+    testMap := map[string]interface{}{
+        "app_name": "app",
+        "autumns": []interface{}{
+            "2.2", "3.9",
+        },
+        "calm": []interface{}{
+            "false", "true", "true",
+        },
+        "checkpoint_type": "LAST_READ",
+        "indifferent_style": []interface{}{
+            "1", "2",
+        }, "spring_type": []interface{}{
+            "spring01", "spring02",
+        },
+    }
+    body, err = xml.MarshalIndent(ApiRequestBodyMap(testMap), util.NullString, util.Tabs)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, 499, len(string(body)))
+    assert.Contains(t, string(body), `	<autumns>
+		<autumns>2.2</autumns>
+		<autumns>3.9</autumns>
+	</autumns>`)
+
+    newTestMap := map[string]interface{}{paramPositionBody: testMap}
+    body, err = xml.MarshalIndent(ApiRequestBodyMap(newTestMap), util.NullString, util.Tabs)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, 535, len(string(body)))
+    assert.Contains(t, string(body), "<body>")
+    assert.Contains(t, string(body), "</body>")
+
+    testMap = map[string]interface{}{
+        "app_name": "app",
+        "wintertime": []interface{}{
+            "2.2", "3.9",
+        },
+        "zest_style": []interface{}{
+            "false", "true", "false",
+        },
+        "checkpoint_type": "LAST_READ",
+        "indifferent_style": []interface{}{
+            "11", "12",
+        }, "springtime": []interface{}{
+            "test1", "test2",
+        },
+        "complexItem": []interface{}{
+            []interface{}{
+                "我是001", "我是002",
+            },
+        },
+        "complexMap": map[string]interface{}{
+            "xiaoxixi": map[string]interface{}{
+                "size":  2,
+                "total": 9,
+            },
+        },
+    }
+    body, err = xml.MarshalIndent(ApiRequestBodyMap(testMap), util.NullString, util.Tabs)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, 794, len(string(body)))
+    assert.Contains(t, string(body), "<complexMap>")
+    assert.Contains(t, string(body), "<xiaoxixi>")
 }

@@ -122,7 +122,7 @@ var (
     InnerRequestFlag     = false
     requestHeaderLang    = requestHeaderCn
     numberTypeList       = []string{string(integerType), string(numberType), string(floatType)}
-    arrayParamType       = []string{string(stringType), string(integerType), string(objectType), string(numberType), string(floatType)}
+    arrayParamType       = []string{string(stringType), string(integerType), string(objectType), string(numberType), string(floatType), string(booleanType)}
 
     parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error{
         string(stringType):    parseStringAndFile,
@@ -223,10 +223,10 @@ const (
     tagNot                  = "not"
     tagName                 = "name"
     tagMethod               = "method"
+    tagXml                  = "xml"
     tagCollectionFormat     = "collectionFormat"
     tagStyle                = "style"
     tagExplode              = "explode"
-    tagVersion              = "version"
     refPrefix               = "#/"
     quoteSeparator          = "\""
     underLine               = "_"
