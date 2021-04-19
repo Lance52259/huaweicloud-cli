@@ -406,6 +406,7 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
     queryParams := make([]meta.InnerParam, 0)
     bodyParams := make([]meta.InnerParam, 0)
     formParams := make([]meta.InnerParam, 0)
+    cookieParams := make([]meta.InnerParam, 0)
 
     for index := 0; index < len(inputParams); index++ {
         item := inputParams[index]
@@ -422,6 +423,8 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
             headerParams = append(headerParams, item)
         case paramPositionFormData:
             formParams = append(formParams, item)
+        case paramPositionCookie:
+            cookieParams = append(cookieParams, item)
         default:
             return nil, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR, item.ParamName, item.Position))
         }
@@ -445,6 +448,10 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
 
     if len(bodyParams) != 0 {
         outputParams = sortByPosition(outputParams, bodyParams)
+    }
+
+    if len(cookieParams) != 0 {
+        outputParams = sortByPosition(outputParams, cookieParams)
     }
 
     return outputParams, nil
@@ -1277,9 +1284,9 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
         return nil, err
     }
     // 设置x-apiexplorer-auth
-    apiDef.Request.XApiexplorerAuth = true
+    apiDef.Request.XApiExplorerAuth = true
     if xApiexplorerAuth, ok := methodValue[tagXApiExplorerAuth].(bool); ok {
-        apiDef.Request.XApiexplorerAuth = xApiexplorerAuth
+        apiDef.Request.XApiExplorerAuth = xApiexplorerAuth
     }
 
     setApiDefDescriptionAndPathConsumers(methodValue, apiDef)

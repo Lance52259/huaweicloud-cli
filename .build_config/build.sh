@@ -6,6 +6,7 @@ Api_Url=${Api_Url}
 Api_Url_BackUp=${Api_Url_BackUp}
 envType=${envType}
 DevStarDomain=${DevStarDomain}
+CID_BUILD_TIME=${CID_BUILD_TIME}
 flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExplorerDomain=${Api_Url} -X hwcloudcli/config.ApiExplorerBackup=${Api_Url_BackUp} -X hwcloudcli/meta.EnvType=${envType} -X hwcloudcli/config.DevStarDomain=${DevStarDomain}"
 ##export GO111MODULE=off
 export GOPROXY=http://cmc.centralrepo.rnd.huawei.com/cbu-go,direct
@@ -78,7 +79,7 @@ fi
 rm -f ./hcloud
 
 find ${Package_NAME}* version* > tmp.list
-tar -T tmp.list -zcvf ${Package_NAME}.tar.gz
-rm -rf tmp.list version*  ${Package_NAME}-*
+tar -T tmp.list -zcvf ${Package_NAME}-${CID_BUILD_TIME}.tar.gz
+rm -rf tmp.list version.txt  ${Package_NAME}-windows* ${Package_NAME}-mac* ${Package_NAME}-linux*
 echo "build project successful"
 ##从GOPATH/bin（GOPATH/pkg)拷贝出生成的构建结果，上传软件包使用

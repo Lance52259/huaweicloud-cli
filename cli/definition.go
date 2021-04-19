@@ -92,6 +92,7 @@ const (
     header   ParamPosition = "header"
     option   ParamPosition = "option"
     formData ParamPosition = "formData"
+    cookie   ParamPosition = "cookie"
 )
 
 type ParamType string
