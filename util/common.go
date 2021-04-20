@@ -515,5 +515,5 @@ func InterfaceToString(key string, value interface{}) (string, error) {
     } else if v, ok := value.(int); ok {
         return strconv.Itoa(v), nil
     }
-    return "", fmt.Errorf(GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, key))
+    return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, key))
 }

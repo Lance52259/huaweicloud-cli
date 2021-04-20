@@ -208,17 +208,12 @@ func (ctx *Context) getInputJsonFile() error {
     }
 
     // 校验jsonInput文件的格式是否正确
-    isEmpty := true
     for _, v := range jsonInputParamPosition {
         if reflect.Indirect(reflect.ValueOf(ctx.jsonInput)).FieldByName(v).Len() > 0 {
-            isEmpty = false
-            break
+            return nil
         }
     }
-    if isEmpty {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, inputFileKey, supportJsonInputUrl))
-    }
-    return nil
+    return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, inputFileKey, supportJsonInputUrl))
 }
 
 // 从ctx.authParams获取AK,SK

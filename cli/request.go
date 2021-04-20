@@ -193,9 +193,6 @@ func assembleJsonInputParams(params map[string]interface{}) ([]string, error) {
             continue
         }
         for i, v := range arrayParam {
-            if _, ok := v.([]interface{}); ok {
-                return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, key))
-            }
             val, err := util.InterfaceToString(key, v)
             if err != nil {
                 return nil, err
@@ -533,9 +530,8 @@ func (ctx *Context) getRequestCookie(cliRequest *meta.CLIRequest) error {
         }
         if paramTypeIsItem(v.ParamType) {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, v.ParamName))
-        } else {
-            ctx.assembleCookieBasicParam(v, cliRequest)
         }
+        ctx.assembleCookieBasicParam(v, cliRequest)
     }
     return nil
 }

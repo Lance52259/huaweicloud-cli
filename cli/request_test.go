@@ -126,6 +126,9 @@ func TestBuildPath(t *testing.T) {
     })
     err = ctx.buildPath(cliRequest)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "v1/path/123xx456", cliRequest.Path)
 
     ctx.jsonInput.Path = nil
@@ -150,6 +153,9 @@ func TestBuildPath(t *testing.T) {
     })
     err = ctx.buildPath(cliRequest)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "v1/path/create/112233", cliRequest.Path)
 
     cliRequest.Path = "v1/path/{{level}}/{{service_id}}/{{is_multi}}"
@@ -178,6 +184,9 @@ func TestBuildPath(t *testing.T) {
     })
     err = ctx.buildPath(cliRequest)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "v1/path/create/112233/654321", cliRequest.Path)
 
     cliRequest.Path = "v1/path/{{tsvMod}}"
@@ -190,6 +199,9 @@ func TestBuildPath(t *testing.T) {
     })
     err = ctx.buildPath(cliRequest)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "v1/path/blue.red", cliRequest.Path)
 
     cliRequest.Path = "v1/path/{{project_id}}/{{csvMod}}"
@@ -202,6 +214,9 @@ func TestBuildPath(t *testing.T) {
     })
     err = ctx.buildPath(cliRequest)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "v1/path/123xx456/black|brown", cliRequest.Path)
 }
 
@@ -264,6 +279,9 @@ func TestBuildhHeader(t *testing.T) {
     })
     err := ctx.buildHeader(cliRequest)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, []string{"--csvMod=111,222"}, cliRequest.Headers)
 
     ctx.command.definition = &meta.ApiDefinition{}
@@ -284,6 +302,9 @@ func TestBuildhHeader(t *testing.T) {
     })
     err = ctx.buildHeader(cliRequest)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, []string{"--tsvMod=333|444", "--X-Language=zh-cn"}, cliRequest.Headers)
 }
 
@@ -301,6 +322,9 @@ func TestBuildCookie(t *testing.T) {
     cliRequest := &meta.CLIRequest{}
     err := ctx.buildCookie(cliRequest)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, 4, len(cliRequest.Cookie))
     assert.Contains(t, cliRequest.Cookie, "--sidString=blue")
 
@@ -328,6 +352,9 @@ func TestBuildCookie(t *testing.T) {
     cliRequest = &meta.CLIRequest{}
     err = ctx.buildCookie(cliRequest)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, 2, len(cliRequest.Cookie))
     assert.Contains(t, cliRequest.Cookie, "--sidNumber=2222.555")
 

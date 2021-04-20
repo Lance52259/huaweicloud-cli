@@ -997,7 +997,7 @@ func restInvoke(preRequest *meta.CLIRequest, profile *config.Profile, write io.W
 func buildCookie(cookies []string, r *http.Request) {
     for _, cookie := range cookies {
         cookieKey, cookieValue := getParamDetail(cookie)
-        r.AddCookie(&http.Cookie{Name: cookieKey, Value: cookieValue})
+        r.AddCookie(&http.Cookie{Name: cookieKey, Value: cookieValue, HttpOnly: true})
     }
 }
 
