@@ -70,7 +70,10 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string, profile *config.Pr
 }
 
 func sendReportRequest(request *http.Request) (*http.Response, error) {
-    client := buildHttpClient(500*time.Millisecond, 200*time.Millisecond)
+    client, err := buildHttpClient(500*time.Millisecond, 200*time.Millisecond)
+    if err != nil {
+        return nil, err
+    }
     request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
     return client.Do(request)
 }

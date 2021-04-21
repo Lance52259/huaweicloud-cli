@@ -13,6 +13,7 @@ import (
     "mime/multipart"
     "net"
     "net/http"
+    "net/http/cookiejar"
     "os"
     "path/filepath"
     "runtime"
@@ -29,7 +30,10 @@ func sendRequest(request *http.Request, retryCount int) (*http.Response, error) 
         retryCount = 0
     }
 
-    client := buildHttpClient(TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout])
+    client, err := buildHttpClient(TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout])
+    if err != nil {
+        return nil, util.CliError.FomatError(err.Error())
+    }
     request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
     for i := 0; i < retryCount+1; i++ {
         response, err := client.Do(request)
@@ -59,7 +63,11 @@ func sendRequest(request *http.Request, retryCount int) (*http.Response, error) 
     return nil, util.OpenApiError.FomatError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
 }
 
-func buildHttpClient(readTimeout, connectTimeout time.Duration) *http.Client {
+func buildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, error) {
+    jar, err := cookiejar.New(nil)
+    if err != nil {
+        return nil, err
+    }
     client := &http.Client{
         // 指定此客户端请求的时间限制。超时包括连接时间、任何重定向和读取响应正文。零表示没有超时
         Timeout: readTimeout,
@@ -82,6 +90,7 @@ func buildHttpClient(readTimeout, connectTimeout time.Duration) *http.Client {
             ExpectContinueTimeout: 1 * time.Second,
             TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13},
         },
+        Jar: jar,
     }
 
     if InnerRequestFlag {
@@ -96,7 +105,7 @@ func buildHttpClient(readTimeout, connectTimeout time.Duration) *http.Client {
             },
         }
     }
-    return client
+    return client, nil
 }
 
 func buildRequest(endpoint string, path string, mode meta.AuthMode) *meta.CLIRequest {
@@ -132,16 +141,11 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     if ctx.jsonInput == nil || ctx.jsonInput.Path == nil {
         ctx.buildPathParams(cliRequest, templateCtx)
     } else {
-        for pathKey, pathValue := range ctx.jsonInput.Path {
-            arrayParam, ok := pathValue.([]interface{})
-            if !ok {
-                ctx.pathParams = append(ctx.pathParams, fmt.Sprintf("--%s=%s", pathKey, util.InterfaceToString(pathValue)))
-                continue
-            }
-            for i, v := range arrayParam {
-                ctx.pathParams = append(ctx.pathParams, fmt.Sprintf("--%s.%v=%s", pathKey, i+1, util.InterfaceToString(v)))
-            }
+        result, err := assembleJsonInputParams(ctx.jsonInput.Path)
+        if err != nil {
+            return err
         }
+        ctx.pathParams = append(ctx.pathParams, result...)
         ctx.buildPathParams(cliRequest, templateCtx)
     }
 
@@ -174,6 +178,29 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
     cliRequest.Path = assignmentToPath(cliRequest.Path, templateCtx)
 
     return isPathValid(cliRequest.Path)
+}
+
+func assembleJsonInputParams(params map[string]interface{}) ([]string, error) {
+    var result []string
+    for key, value := range params {
+        arrayParam, ok := value.([]interface{})
+        if !ok {
+            val, err := util.InterfaceToString(key, value)
+            if err != nil {
+                return nil, err
+            }
+            result = append(result, fmt.Sprintf("--%s=%s", key, val))
+            continue
+        }
+        for i, v := range arrayParam {
+            val, err := util.InterfaceToString(key, v)
+            if err != nil {
+                return nil, err
+            }
+            result = append(result, fmt.Sprintf("--%s.%v=%s", key, i+1, val))
+        }
+    }
+    return result, nil
 }
 
 func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) error {
@@ -329,22 +356,18 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
     }
 }
 
-func (ctx *Context) buildHeader(cliRequest *meta.CLIRequest) {
+func (ctx *Context) buildHeader(cliRequest *meta.CLIRequest) error {
     if ctx.jsonInput == nil || ctx.jsonInput.Header == nil {
         ctx.getRequestHeader(cliRequest)
     } else {
-        for headerKey, headerValue := range ctx.jsonInput.Header {
-            arrayParam, ok := headerValue.([]interface{})
-            if !ok {
-                ctx.headerParams = append(ctx.headerParams, fmt.Sprintf("--%s=%s", headerKey, util.InterfaceToString(headerValue)))
-                continue
-            }
-            for i, v := range arrayParam {
-                ctx.headerParams = append(ctx.headerParams, fmt.Sprintf("--%s.%v=%s", headerKey, i+1, util.InterfaceToString(v)))
-            }
+        result, err := assembleJsonInputParams(ctx.jsonInput.Header)
+        if err != nil {
+            return err
         }
+        ctx.headerParams = append(ctx.headerParams, result...)
         ctx.getRequestHeader(cliRequest)
     }
+    return nil
 }
 
 func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
@@ -480,4 +503,44 @@ func replaceLastDigits(srcString string) string {
         return srcString[:strings.LastIndex(srcString, util.Separator)+1] + util.ParamArray
     }
     return srcString
+}
+
+func (ctx *Context) buildCookie(cliRequest *meta.CLIRequest) error {
+    if ctx.jsonInput == nil || ctx.jsonInput.Cookie == nil {
+        return ctx.getRequestCookie(cliRequest)
+    } else {
+        for cookieKey, cookieValue := range ctx.jsonInput.Cookie {
+            if _, ok := cookieValue.([]interface{}); ok {
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, cookieKey))
+            }
+            val, err := util.InterfaceToString(cookieKey, cookieValue)
+            if err != nil {
+                return err
+            }
+            cliRequest.Cookie = append(cliRequest.Cookie, fmt.Sprintf("--%s=%s", cookieKey, val))
+        }
+    }
+    return nil
+}
+
+func (ctx *Context) getRequestCookie(cliRequest *meta.CLIRequest) error {
+    for _, v := range ctx.command.definition.Params {
+        if v.Position != paramPositionCookie {
+            continue
+        }
+        if paramTypeIsItem(v.ParamType) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, v.ParamName))
+        }
+        ctx.assembleCookieBasicParam(v, cliRequest)
+    }
+    return nil
+}
+
+func (ctx *Context) assembleCookieBasicParam(v meta.InnerParam, cliRequest *meta.CLIRequest) {
+    for _, cookieValue := range ctx.cookieParams {
+        paramKey, _ := getParamDetail(cookieValue)
+        if paramKey == v.ParamName {
+            cliRequest.Cookie = append(cliRequest.Cookie, cookieValue)
+        }
+    }
 }

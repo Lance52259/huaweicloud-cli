@@ -11,7 +11,6 @@ import (
     "os"
     "os/user"
     "path/filepath"
-    "reflect"
     "runtime"
     "strconv"
     "strings"
@@ -506,19 +505,15 @@ func IsElemInSlice(elem string, sliceValue []string) bool {
     return false
 }
 
-var paramMap = map[reflect.Kind]string{
-    reflect.String:  "%v",
-    reflect.Int:     "%d",
-    reflect.Int8:    "%d",
-    reflect.Int16:   "%d",
-    reflect.Int32:   "%d",
-    reflect.Int64:   "%d",
-    reflect.Bool:    "%t",
-    reflect.Float32: "%.f",
-    reflect.Float64: "%.f",
-    reflect.Uint8:   "%c",
-}
-
-func InterfaceToString(val interface{}) string {
-    return fmt.Sprintf(paramMap[reflect.TypeOf(val).Kind()], val)
+func InterfaceToString(key string, value interface{}) (string, error) {
+    if result, ok := value.(string); ok {
+        return result, nil
+    } else if v, ok := value.(float64); ok {
+        return strconv.FormatFloat(v, 'f', -1, 64), nil
+    } else if v, ok := value.(bool); ok {
+        return strconv.FormatBool(v), nil
+    } else if v, ok := value.(int); ok {
+        return strconv.Itoa(v), nil
+    }
+    return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, key))
 }

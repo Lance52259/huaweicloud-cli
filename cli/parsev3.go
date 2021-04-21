@@ -64,9 +64,9 @@ func getRequestParamV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinit
     }
 
     // 设置x-apiexplorer-auth
-    apiDef.Request.XApiexplorerAuth = true
+    apiDef.Request.XApiExplorerAuth = true
     if xApiexplorerAuth, ok := resultMap[tagXApiExplorerAuth].(bool); ok {
-        apiDef.Request.XApiexplorerAuth = xApiexplorerAuth
+        apiDef.Request.XApiExplorerAuth = xApiexplorerAuth
     }
 }
 

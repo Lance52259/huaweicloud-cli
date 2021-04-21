@@ -13,9 +13,10 @@ type CLIRequest struct {
     Method           string      `yaml:"method"` // 请求方法
     Query            string      `yaml:"query"`  // 查询参数
     Body             interface{} `yaml:"body"`   // body 体
-    XApiexplorerAuth bool        `yaml:"x-apiexplorer-auth"`
+    XApiExplorerAuth bool        `yaml:"x-apiexplorer-auth"`
     AuthMode         AuthMode
     Headers          []string
+    Cookie           []string
     ContentType      string                 // 内容格式 默认application/json
     BodyMap          map[string]interface{} // body体的json map 格式
 }

@@ -126,6 +126,9 @@ func TestBuildPath(t *testing.T) {
     })
     err = ctx.buildPath(cliRequest)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "v1/path/123xx456", cliRequest.Path)
 
     ctx.jsonInput.Path = nil
@@ -150,6 +153,9 @@ func TestBuildPath(t *testing.T) {
     })
     err = ctx.buildPath(cliRequest)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "v1/path/create/112233", cliRequest.Path)
 
     cliRequest.Path = "v1/path/{{level}}/{{service_id}}/{{is_multi}}"
@@ -178,6 +184,9 @@ func TestBuildPath(t *testing.T) {
     })
     err = ctx.buildPath(cliRequest)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "v1/path/create/112233/654321", cliRequest.Path)
 
     cliRequest.Path = "v1/path/{{tsvMod}}"
@@ -190,6 +199,9 @@ func TestBuildPath(t *testing.T) {
     })
     err = ctx.buildPath(cliRequest)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "v1/path/blue.red", cliRequest.Path)
 
     cliRequest.Path = "v1/path/{{project_id}}/{{csvMod}}"
@@ -202,6 +214,9 @@ func TestBuildPath(t *testing.T) {
     })
     err = ctx.buildPath(cliRequest)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "v1/path/123xx456/black|brown", cliRequest.Path)
 }
 
@@ -231,6 +246,7 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
     assert.Contains(t, write.String(), "X-Auth-Token: ****")
     assert.Contains(t, write.String(), "\"security_group_id\": \"security_group_id\"")
 }
+
 func TestBuildhHeader(t *testing.T) {
     ctx := &Context{
         command: &Command{
@@ -261,7 +277,11 @@ func TestBuildhHeader(t *testing.T) {
         Style:     "simple",
         Explode:   false,
     })
-    ctx.buildHeader(cliRequest)
+    err := ctx.buildHeader(cliRequest)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, []string{"--csvMod=111,222"}, cliRequest.Headers)
 
     ctx.command.definition = &meta.ApiDefinition{}
@@ -280,6 +300,91 @@ func TestBuildhHeader(t *testing.T) {
         Position:  "header",
         ParamType: "string",
     })
-    ctx.buildHeader(cliRequest)
+    err = ctx.buildHeader(cliRequest)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, []string{"--tsvMod=333|444", "--X-Language=zh-cn"}, cliRequest.Headers)
+}
+
+func TestBuildCookie(t *testing.T) {
+    ctx := &Context{
+        jsonInput: &JsonInputMap{
+            Cookie: map[string]interface{}{
+                "sidString":  "blue",
+                "sidBoolean": false,
+                "sidInt":     111111,
+                "sidNumber":  2222.555,
+            },
+        },
+    }
+    cliRequest := &meta.CLIRequest{}
+    err := ctx.buildCookie(cliRequest)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, 4, len(cliRequest.Cookie))
+    assert.Contains(t, cliRequest.Cookie, "--sidString=blue")
+
+    ctx = &Context{
+        command: &Command{
+            service: "HWCloudCliTestTriple",
+            definition: &meta.ApiDefinition{
+
+            },
+        },
+        cookieParams: []string{"--sidString=blue", "--sidBoolean=false", "--sidInt=111111", "--sidNumber=2222.555"},
+    }
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName: "sidInt",
+        Required:  true,
+        Position:  "cookie",
+        ParamType: "integer",
+    })
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName: "sidNumber",
+        Required:  true,
+        Position:  "cookie",
+        ParamType: "number",
+    })
+    cliRequest = &meta.CLIRequest{}
+    err = ctx.buildCookie(cliRequest)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, 2, len(cliRequest.Cookie))
+    assert.Contains(t, cliRequest.Cookie, "--sidNumber=2222.555")
+
+    ctx = &Context{
+        jsonInput: &JsonInputMap{
+            Cookie: map[string]interface{}{
+                "sidString": []string{"blue", "black"},
+            },
+        },
+    }
+    cliRequest = &meta.CLIRequest{}
+    err = ctx.buildCookie(cliRequest)
+    assert.NotNil(t, err)
+
+    ctx = &Context{
+        command: &Command{
+            service: "HWCloudCliTestTriple",
+            definition: &meta.ApiDefinition{
+
+            },
+        },
+        cookieParams: []string{"--sidString=blue", "--sidBoolean=false", "--sidInt=111111", "--sidNumber=2222.555"},
+    }
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName: "sidInt",
+        Required:  true,
+        Position:  "cookie",
+        ParamType: "array",
+    })
+    cliRequest = &meta.CLIRequest{}
+    err = ctx.buildCookie(cliRequest)
+    assert.NotNil(t, err)
 }

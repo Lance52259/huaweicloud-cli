@@ -10,6 +10,7 @@ import (
     "io"
     "io/ioutil"
     "os"
+    "reflect"
     "sort"
     "strconv"
     "strings"
@@ -24,6 +25,7 @@ type Context struct {
     queryParams  []string        // 在query中的参数字符串
     headerParams []string        // 在header中的参数字符串
     formData     []string        // 在formdata中的参数字符串
+    cookieParams []string        // 在cookie中的参数字符串
     authParams   []string        // use Anonymous profile
     jsonInput    *JsonInputMap   // 添加json 输入
     profile      *config.Profile // 当前配置
@@ -36,7 +38,10 @@ type JsonInputMap struct {
     Body     map[string]interface{} `json:"body"`     // 请求的body位置上的参数
     FormData map[string]string      `json:"formData"` // 请求的formData位置上的参数
     Header   map[string]interface{} `json:"header"`   // 请求的header位置上的参数
+    Cookie   map[string]interface{} `json:"cookie"`   // 请求的cookie位置上的参数
 }
+
+var jsonInputParamPosition = []string{"Path", "Header", "FormData", "Query", "Body", "Cookie"}
 
 // 构建Context对象：处理参数存放位置和profile信息
 func NewCLIContext(command *Command, inputParams []string, regionValue string) (*Context, error) {
@@ -125,6 +130,8 @@ func (ctx *Context) putParamToCtxByPosition(both bool, paramPosition ParamPositi
         ctx.headerParams = append(ctx.headerParams, item)
     case formData:
         ctx.formData = append(ctx.formData, item)
+    case cookie:
+        ctx.cookieParams = append(ctx.cookieParams, item)
     case option:
         return nil
     default:
@@ -199,11 +206,14 @@ func (ctx *Context) getInputJsonFile() error {
     if err != nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, inputFileKey))
     }
+
     // 校验jsonInput文件的格式是否正确
-    if ctx.jsonInput.Query == nil && ctx.jsonInput.Header == nil && ctx.jsonInput.Body == nil && ctx.jsonInput.FormData == nil && ctx.jsonInput.Path == nil {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, inputFileKey, supportJsonInputUrl))
+    for _, v := range jsonInputParamPosition {
+        if reflect.Indirect(reflect.ValueOf(ctx.jsonInput)).FieldByName(v).Len() > 0 {
+            return nil
+        }
     }
-    return nil
+    return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, inputFileKey, supportJsonInputUrl))
 }
 
 // 从ctx.authParams获取AK,SK
@@ -275,11 +285,15 @@ func (ctx *Context) getJsonInputProjectId() (string, string) {
         if _, ok := paramValue.([]interface{}); ok {
             continue
         }
+        val, err := util.InterfaceToString(paramKey, paramValue)
+        if err != nil {
+            continue
+        }
         if paramKey == userProjectId {
-            return paramKey, util.InterfaceToString(paramValue)
+            return paramKey, val
         } else if paramKey == config.SystemProjectId {
             projectIdKey = paramKey
-            projectIdValue = util.InterfaceToString(paramValue)
+            projectIdValue = val
         }
     }
     return projectIdKey, projectIdValue
@@ -368,7 +382,15 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
         return
     }
 
-    ctx.buildHeader(cliRequest)
+    err = ctx.buildHeader(cliRequest)
+    if err != nil {
+        return
+    }
+
+    err = ctx.buildCookie(cliRequest)
+    if err != nil {
+        return
+    }
 
     cliRequest.Scheme = tagHttps
     authMode := ctx.getAuthMode()

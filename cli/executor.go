@@ -960,6 +960,8 @@ func restInvoke(preRequest *meta.CLIRequest, profile *config.Profile, write io.W
         return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
     }
 
+    buildCookie(preRequest.Cookie, request)
+
     if !getContentTypeParam(preRequest.Headers) {
         if len(preRequest.ContentType) == 0 {
             request.Header.Add(contentTypeKey, tagApplicationJson)
@@ -972,7 +974,7 @@ func restInvoke(preRequest *meta.CLIRequest, profile *config.Profile, write io.W
         itemKey, itemValue := getParamDetail(headerParam)
         request.Header.Add(itemKey, itemValue)
     })
-    if preRequest.XApiexplorerAuth {
+    if preRequest.XApiExplorerAuth {
         err = getCredential(request, profile, preRequest.AuthMode)
         if err != nil {
             return nil, err
@@ -982,6 +984,7 @@ func restInvoke(preRequest *meta.CLIRequest, profile *config.Profile, write io.W
         buildRequestWhenDryRun(request, preRequest, url, write)
         return nil, nil
     }
+
     util.CliLogInfoAndDebug("url: " + url)
     response, err := sendRequest(request, profile.RetryCount)
     if err != nil {
@@ -989,6 +992,13 @@ func restInvoke(preRequest *meta.CLIRequest, profile *config.Profile, write io.W
     }
     return response, nil
 
+}
+
+func buildCookie(cookies []string, r *http.Request) {
+    for _, cookie := range cookies {
+        cookieKey, cookieValue := getParamDetail(cookie)
+        r.AddCookie(&http.Cookie{Name: cookieKey, Value: cookieValue, HttpOnly: true})
+    }
 }
 
 func isSuccess(statusCode int) bool {
