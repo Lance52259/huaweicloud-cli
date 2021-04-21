@@ -527,7 +527,7 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
             }
             paramType, ok = schemaMap[tagType].(string)
             if !ok {
-                paramTmp.ParamType = inParamType
+                getTypeFromRefV3(schemaMap, paramTmp, inParamType)
                 return
             }
             if tagNotOk {
@@ -1084,7 +1084,7 @@ func whetherSetParamType(paramMap map[string]interface{}) bool {
     if _, ok := paramMap[tagItems].(map[string]interface{}); ok {
         return false
     }
-    // v3.0不在此处处理query位置有item的参数类型组装；解决array重复添加[N]
+    // v3.0不在此处处理query/path/header位置有item的参数类型组装；解决array重复添加[N]
     if schemaMap, v3 := paramMap[tagSchema].(map[string]interface{}); v3 {
         if pos, ok := paramMap[inStr].(string); !ok || (pos != paramPositionQuery && pos != paramPositionPath && pos != paramPositionHeader) {
             return true
