@@ -274,11 +274,8 @@ func (bodyItem ApiRequestBodyItem) MarshalXML(encoder *xml.Encoder, startElement
     return encoder.EncodeToken(startElement.End())
 }
 
-// 处理parameter中引用schema的简单类型场景
-func getTypeFromRefV3(schemaMap map[string]interface{}, paramTmp *meta.InnerParam, inParamType string) {
-    if inParamType != util.NullString && paramTmp.ParamType == util.NullString {
-        paramTmp.ParamType = inParamType
-    }
+// 处理parameter中引用schema/definitions的简单类型场景
+func getTypeFromRef(schemaMap map[string]interface{}, paramTmp *meta.InnerParam) {
     if refStr, ok := schemaMap[tagRef].(string); ok {
         refTmpArr := strings.Split(refStr, util.RefSeparator)
         refMap, ok := schemaMap[refTmpArr[len(refTmpArr)-1]].(map[string]interface{})

@@ -298,12 +298,7 @@ func replaceParamReference(paramMap map[string]interface{}) {
         return
     }
 
-    pos, ok := paramMap[tagIn].(string)
-    if !ok {
-        return
-    }
-
-    if schemaMap, ok := paramMap[tagSchema].(map[string]interface{}); ok && pos == tagBody {
+    if schemaMap, ok := paramMap[tagSchema].(map[string]interface{}); ok {
         replaceReference(schemaMap)
     }
 
@@ -328,18 +323,7 @@ func parseQueryItem(itemMap map[string]interface{}, inParam meta.InnerParam, out
 }
 
 func isParamValid(inPara meta.InnerParam) bool {
-    if inPara.ParamName == util.NullString {
-        return false
-    }
-    if inPara.ParamType == util.NullString {
-        return false
-    }
-
-    if inPara.Position == util.NullString {
-        return false
-    }
-
-    return true
+    return inPara.ParamName != util.NullString && inPara.ParamType != util.NullString && inPara.Position != util.NullString
 }
 
 func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[]meta.InnerParam, isSwaggerThree bool) error {
@@ -469,7 +453,7 @@ func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam meta.
 
 func isParamRequired(paramRequiredArr []interface{}, key string) bool {
     for i := 0; i < len(paramRequiredArr); i++ {
-        if str, isExist := paramRequiredArr[i].(string); isExist && (key == str) {
+        if str, isExist := paramRequiredArr[i].(string); isExist && key == str {
             return true
         }
     }
@@ -517,9 +501,9 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
     inParamType := paramTmp.ParamType
     paramType, ok := paramMap[typeStr].(string)
     if !ok {
-        // swagger v3非body体参数处理
-        schemaMap, v3 := paramMap[tagSchema].(map[string]interface{})
-        if v3 {
+        // 非body体参数处理外层未定义参数类型情况
+        schemaMap, schemaOk := paramMap[tagSchema].(map[string]interface{})
+        if schemaOk {
             // 认为“not”字段只存在于参数叶子节点“type”的上一级
             notMap, tagNotOk := schemaMap[tagNot].(map[string]interface{})
             if tagNotOk {
@@ -527,7 +511,7 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
             }
             paramType, ok = schemaMap[tagType].(string)
             if !ok {
-                getTypeFromRefV3(schemaMap, paramTmp, inParamType)
+                getTypeFromRef(schemaMap, paramTmp)
                 return
             }
             if tagNotOk {
@@ -537,7 +521,6 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
         }
     }
     if paramType == util.NullString {
-        paramTmp.ParamType = inParamType
         return
     }
 
@@ -686,21 +669,18 @@ func setParamArrayType(inParam *meta.InnerParam, paramType string) {
         inParam.ParamType = fmt.Sprintf(inParam.ParamType, arrayTempType)
         return
     }
-    matched := false
+
     for _, allowParamType := range arrayParamType {
         if strings.EqualFold(allowParamType, paramType) {
-            matched = true
             inParam.ParamType = fmt.Sprintf(inParam.ParamType, allowParamType)
-            break
+            return
         } else if strings.EqualFold(util.ParamTypeNonFlag+allowParamType, paramType) {
-            matched = true
             inParam.ParamType = fmt.Sprintf(inParam.ParamType, util.ParamTypeNonFlag+allowParamType)
-            break
+            return
         }
     }
-    if !matched {
-        inParam.ParamType = string(arrayType)
-    }
+    inParam.ParamType = string(arrayType)
+    return
 }
 
 func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
