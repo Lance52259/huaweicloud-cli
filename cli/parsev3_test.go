@@ -5,6 +5,7 @@ import (
     "encoding/json"
     "encoding/xml"
     "github.com/stretchr/testify/assert"
+    "hwcloudcli/meta"
     "hwcloudcli/util"
     "testing"
 )
@@ -583,4 +584,37 @@ func TestMarshalXML(t *testing.T) {
     assert.Equal(t, 794, len(string(body)))
     assert.Contains(t, string(body), "<complexMap>")
     assert.Contains(t, string(body), "<xiaoxixi>")
+}
+
+func TestGetTypeFromRef(t *testing.T) {
+    paramTmp := &meta.InnerParam{
+        ParamType: "string",
+    }
+    schemaMap := map[string]interface{}{}
+
+    getTypeFromRef(schemaMap, paramTmp)
+    assert.Equal(t, "string", paramTmp.ParamType)
+
+    paramTmp.ParamType = util.NullString
+    getTypeFromRef(schemaMap, paramTmp)
+    assert.Equal(t, util.NullString, paramTmp.ParamType)
+
+    paramTmp.ParamType = util.NullString
+    schemaMap[tagRef] = "#/components/schemas/UpdateSchemaBody"
+    getTypeFromRef(schemaMap, paramTmp)
+    assert.Equal(t, util.NullString, paramTmp.ParamType)
+
+    paramTmp.ParamType = "string"
+    getTypeFromRef(schemaMap, paramTmp)
+    assert.Equal(t, "string", paramTmp.ParamType)
+
+    schemaMap["UpdateSchemaBody"] = map[string]interface{}{
+        typeStr: "int",
+    }
+    getTypeFromRef(schemaMap, paramTmp)
+    assert.Equal(t, "int", paramTmp.ParamType)
+
+    paramTmp.ParamType = util.NullString
+    getTypeFromRef(schemaMap, paramTmp)
+    assert.Equal(t, "int", paramTmp.ParamType)
 }

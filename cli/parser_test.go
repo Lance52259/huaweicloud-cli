@@ -17,11 +17,11 @@ import (
 func TestGetServiceName(t *testing.T) {
     serviceName := "HWCloudCliTest"
     result := getServiceName(serviceName)
-    assert.Equal(t, result, serviceName)
+    assert.Equal(t, serviceName, result)
 
     serviceName = "X X"
     result = getServiceName(serviceName)
-    assert.Equal(t, result, "X%20X")
+    assert.Equal(t, "X%20X", result)
 }
 
 func TestParseRegionList(t *testing.T) {
@@ -48,6 +48,10 @@ func TestParseRegionList(t *testing.T) {
     }`
     regionList, err := parseRegionList([]byte(regionListStr))
     assert.Nil(t, err)
+    assert.True(t, len(regionList) > 0)
+    if err != nil || len(regionList) == 0 {
+        return
+    }
     assert.Equal(t, "cn-south-1", regionList[0])
 }
 
@@ -69,12 +73,14 @@ func TestParseAndReturnApiDefinition(t *testing.T) {
     assert.NotNil(t, err)
 
     methodMap := make(map[string]interface{})
-    methodKey := postMethod
-    pathValue[methodKey] = methodMap
+    pathValue[postMethod] = methodMap
     apiDef, err := parseAndReturnApiDefinitionV2(resultMap)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "/v1.1/{{project_id}}/cloudservers", apiDef.Request.Path)
-    assert.Equal(t, methodKey, apiDef.Request.Method)
+    assert.Equal(t, postMethod, apiDef.Request.Method)
 }
 
 func TestGetParamArrayValue(t *testing.T) {
@@ -93,8 +99,7 @@ func TestGetParamArrayValue(t *testing.T) {
     _, err = getParamObject(dataMap, &apiDef)
     assert.NotNil(t, err)
 
-    methodKey := postMethod
-    pathValue[methodKey] = nil
+    pathValue[postMethod] = nil
     dataMap[tagBasePath] = "/test"
     apiDef.Request.Path = util.NullString
     _, err = getParamObject(dataMap, &apiDef)
@@ -103,10 +108,10 @@ func TestGetParamArrayValue(t *testing.T) {
 
     // no param array
     methodMap := make(map[string]interface{})
-    pathValue[methodKey] = methodMap
+    pathValue[postMethod] = methodMap
     paramArrValue, err := getParamObject(dataMap, &apiDef)
     assert.Nil(t, err)
-    assert.Equal(t, methodKey, apiDef.Request.Method)
+    assert.Equal(t, postMethod, apiDef.Request.Method)
     assert.Nil(t, paramArrValue)
 
     // param array
@@ -1033,6 +1038,55 @@ func TestWhetherSetParamType(t *testing.T) {
     }
     setParamType = whetherSetParamType(paramMap)
     assert.False(t, setParamType)
+}
+
+func TestSetParamType(t *testing.T) {
+    paramTmp := &meta.InnerParam{}
+    paramMap := map[string]interface{}{
+        tagSchema: map[string]interface{}{
+            typeStr: "object",
+        },
+    }
+    setParamType(paramMap, paramTmp, true)
+    assert.Equal(t, "object", paramTmp.ParamType)
+    paramTmp.ParamType = util.NullString
+    paramMap = map[string]interface{}{
+        tagSchema: map[string]interface{}{
+            tagRef: "#/components/schemas/CreateMeetingResourceItem",
+            "CreateMeetingResourceItem": map[string]interface{}{
+                typeStr: "string",
+            },
+        },
+    }
+    setParamType(paramMap, paramTmp, true)
+    assert.Equal(t, "string", paramTmp.ParamType)
+
+    paramTmp.ParamType = util.NullString
+    paramMap = map[string]interface{}{
+        tagSchema: map[string]interface{}{
+            tagRef: "#/components/schemas/CreateMeetingResourceItem",
+        },
+    }
+    setParamType(paramMap, paramTmp, true)
+    assert.Equal(t, util.NullString, paramTmp.ParamType)
+
+    paramTmp.ParamType = "array"
+    setParamType(paramMap, paramTmp, true)
+    assert.Equal(t, "array", paramTmp.ParamType)
+
+    paramTmp.ParamType = "array"
+    paramMap = map[string]interface{}{
+        typeStr: util.NullString,
+    }
+    setParamType(paramMap, paramTmp, true)
+    assert.Equal(t, "array", paramTmp.ParamType)
+
+    paramTmp.ParamType = util.NullString
+    paramMap = map[string]interface{}{
+        typeStr: "array",
+    }
+    setParamType(paramMap, paramTmp, true)
+    assert.Equal(t, "array<%v>", paramTmp.ParamType)
 }
 
 func TestReplaceReference(t *testing.T) {
