@@ -1,0 +1,202 @@
+package cli
+
+import (
+    "github.com/c-bata/go-prompt"
+    "github.com/stretchr/testify/assert"
+    "hwcloudcli/meta"
+    "hwcloudcli/util"
+    "testing"
+)
+
+func TestGetHiddenParams(t *testing.T) {
+    compCommand := &Command{service: "HWCloudCliTest", definition: &meta.ApiDefinition{Params: currentInnerParams}, isAutoComplete: true}
+    complete := Complete{Parameter: []string{"--aa=bb", "--id.1=cc", "--id.{*}=vv", "--group.1.id=rr", "--group.2.id=rr"}}
+    itemParamMap := make(map[string]string, len(complete.Parameter))
+    hidden, hasRegion, err := complete.getHiddenParams(compCommand, &itemParamMap)
+    assert.Nil(t, err)
+    assert.False(t, hasRegion)
+    except := append(hiddenParams, "aa")
+    assert.ElementsMatch(t, except, hidden)
+    assert.Equal(t, 2, len(itemParamMap))
+    assert.Equal(t, "id.1", itemParamMap["id.[N]"])
+    assert.Equal(t, "group.2.id", itemParamMap["group.[N].id"])
+
+    complete.Parameter = []string{"--aa=bb", "--id.1=cc", "--id.{*}=vv", "--group.[N].id=rr"}
+    itemParamMap = make(map[string]string, len(complete.Parameter))
+    hidden, hasRegion, err = complete.getHiddenParams(compCommand, &itemParamMap)
+    assert.NotNil(t, err)
+
+    complete.Parameter = []string{"--aa=bb", "--id.1=cc", "--id.2=rc", "--id.{*}=vv", "--id.nn=vv", "--test.bb.1=mm"}
+    itemParamMap = make(map[string]string, len(complete.Parameter))
+    compCommand.service = meetingServer
+    hidden, hasRegion, err = complete.getHiddenParams(compCommand, &itemParamMap)
+    assert.Nil(t, err)
+    assert.False(t, hasRegion)
+    except = append(denyAkSkHiddenParams, "aa")
+    assert.ElementsMatch(t, except, hidden)
+    assert.Equal(t, 1, len(itemParamMap))
+    assert.Equal(t, "id.2", itemParamMap["id.[N]"])
+
+    compCommand.service = "HWCloudCliTest"
+    complete.Parameter = []string{"--region=cc", "--group.2.id=rr", "--group.1.id=rr", "--group.3.id=rr", "--id.{*}=vv", "--test.test1=uu"}
+    itemParamMap = make(map[string]string, len(complete.Parameter))
+    hidden, hasRegion, err = complete.getHiddenParams(compCommand, &itemParamMap)
+    assert.Nil(t, err)
+    assert.True(t, hasRegion)
+    except = append(hiddenParams, "region", "test.test1")
+    assert.ElementsMatch(t, except, hidden)
+    assert.Equal(t, 1, len(itemParamMap))
+    assert.Equal(t, "group.3.id", itemParamMap["group.[N].id"])
+
+    complete.Parameter = []string{"--region=cc", "--id.1=cc", "--idd.aa=ww", "--test.test1=uu"}
+    itemParamMap = make(map[string]string, len(complete.Parameter))
+    _, _, err = complete.getHiddenParams(compCommand, &itemParamMap)
+    assert.NotNil(t, err)
+
+    complete.Parameter = []string{"--region=cc", "--id.{*}=ss", "--help", "--dryrun"}
+    itemParamMap = make(map[string]string, len(complete.Parameter))
+    hidden, hasRegion, err = complete.getHiddenParams(compCommand, &itemParamMap)
+    assert.Nil(t, err)
+    assert.True(t, hasRegion)
+    except = append(hiddenParams, "region", "--help", "--dryrun")
+    assert.ElementsMatch(t, except, hidden)
+    assert.Equal(t, 0, len(itemParamMap))
+}
+
+func TestItemParamKey(t *testing.T) {
+    itemParamMap := map[string]string{}
+    param := meta.InnerParam{
+        ParamName: "a.[N].b",
+        ParamType: string(arrayStringType),
+        MaxItems:  3,
+    }
+    suggests := ItemParamKey(itemParamMap, param, "test description")
+    assert.Equal(t, 1, len(suggests))
+    assert.Equal(t, "--a.1.b", suggests[0].Text)
+
+    itemParamMap["a.[N].b"] = "a.1.b"
+    suggests = ItemParamKey(itemParamMap, param, "test description")
+    assert.Equal(t, 1, len(suggests))
+    assert.Equal(t, "--a.2.b", suggests[0].Text)
+
+    itemParamMap["a.[N].b"] = "a.3.b"
+    suggests = ItemParamKey(itemParamMap, param, "test description")
+    assert.Equal(t, 0, len(suggests))
+
+    itemParamMap = map[string]string{"a.[N].b.[N]": "a.1.b.2"}
+    param.ParamName = "a.[N].b.[N]"
+    suggests = ItemParamKey(itemParamMap, param, "test description")
+    assert.Equal(t, 2, len(suggests))
+    assert.Equal(t, "--a.1.b.3", suggests[0].Text)
+    assert.Equal(t, "--a.2.b.1", suggests[1].Text)
+
+    itemParamMap = map[string]string{"[N].a.[N].b.[N]": "1.a.1.b.3"}
+    param.ParamName = "[N].a.[N].b.[N]"
+    suggests = ItemParamKey(itemParamMap, param, "test description")
+    assert.Equal(t, 2, len(suggests))
+    assert.Equal(t, "--1.a.2.b.1", suggests[0].Text)
+    assert.Equal(t, "--2.a.1.b.1", suggests[1].Text)
+}
+
+func TestGetApiParamPrompts(t *testing.T) {
+    complete := &Complete{Parameter: []string{}}
+    compCommand := &Command{service: "HWCloudCliTest", definition: &meta.ApiDefinition{Params: currentInnerParams}, isAutoComplete: true}
+    prompts := complete.getApiParamPrompts(compCommand, []prompt.Suggest{}, "category")
+    assert.Equal(t, 8, len(prompts))
+
+    complete.Parameter = []string{"--cli-region=aa"}
+    prompts = complete.getApiParamPrompts(compCommand, []prompt.Suggest{}, "category")
+    assert.Equal(t, 7, len(prompts))
+
+    complete.Parameter = []string{"--region=aa"}
+    prompts = complete.getApiParamPrompts(compCommand, []prompt.Suggest{}, "category")
+    assert.Equal(t, 7, len(prompts))
+
+    complete.Parameter = []string{"--region=aa", "--id.1=cc"}
+    prompts = complete.getApiParamPrompts(compCommand, []prompt.Suggest{}, "category")
+    assert.Equal(t, 7, len(prompts))
+
+    complete.Parameter = []string{"--region=aa", "--id.1.1=cc"}
+    prompts = complete.getApiParamPrompts(compCommand, []prompt.Suggest{}, "category")
+    assert.Equal(t, 8, len(prompts))
+
+    complete.Parameter = []string{"--region=aa", "--aa=bb", "--id.1.1=cc", "--id.1.2=cc"}
+    prompts = complete.getApiParamPrompts(compCommand, []prompt.Suggest{}, "category")
+    assert.Equal(t, 6, len(prompts))
+
+    complete.Parameter = []string{"--region=aa", "--aa=bb", "--id.1.1=cc", "--id.1.2=cc", "--test.{*}.1=yy"}
+    prompts = complete.getApiParamPrompts(compCommand, []prompt.Suggest{}, "category")
+    assert.Equal(t, 6, len(prompts))
+
+    complete.Parameter = []string{"--region=aa", "--aa=bb", "--id.1.1=cc", "--id.1.2=cc", "--test.{*}.bb=yy"}
+    prompts = complete.getApiParamPrompts(compCommand, []prompt.Suggest{}, "category")
+    assert.Equal(t, 0, len(prompts))
+}
+
+func TestCheckInputParamAllow(t *testing.T) {
+    var innerParams []meta.InnerParam
+    matchedParam, isItemParam := checkInputParamAllow("--hElp", innerParams)
+    assert.Equal(t, "--hElp", matchedParam)
+    assert.False(t, isItemParam)
+
+    matchedParam, isItemParam = checkInputParamAllow("-Y", innerParams)
+    assert.Equal(t, "-Y", matchedParam)
+    assert.False(t, isItemParam)
+
+    matchedParam, isItemParam = checkInputParamAllow("--dryRun", innerParams)
+    assert.Equal(t, "--dryRun", matchedParam)
+    assert.False(t, isItemParam)
+
+    matchedParam, isItemParam = checkInputParamAllow("dryRun", innerParams)
+    assert.Equal(t, util.NullString, matchedParam)
+    assert.False(t, isItemParam)
+
+    matchedParam, isItemParam = checkInputParamAllow("region", innerParams)
+    innerParams = []meta.InnerParam{
+        {ParamName: "a.[N].b", ParamType: string(arrayStringType)},
+        {ParamName: "a.{*}.b"},
+    }
+    matchedParam, isItemParam = checkInputParamAllow("a.1.b", innerParams)
+    assert.Equal(t, "a.[N].b", matchedParam)
+    assert.True(t, isItemParam)
+
+    matchedParam, isItemParam = checkInputParamAllow("a.[N].b", innerParams)
+    assert.Equal(t, util.NullString, matchedParam)
+    assert.False(t, isItemParam)
+
+    matchedParam, isItemParam = checkInputParamAllow("a.cc.b", innerParams)
+    assert.Equal(t, "a.{*}.b", matchedParam)
+    assert.False(t, isItemParam)
+
+    matchedParam, isItemParam = checkInputParamAllow("a.cc.b.3", innerParams)
+    assert.Equal(t, util.NullString, matchedParam)
+    assert.False(t, isItemParam)
+}
+
+func TestCheckItemParamKeyValid(t *testing.T) {
+    param := meta.InnerParam{ParamName: "{*}.[N].bb"}
+    paramKey, isItemParam := checkItemParamKeyValid("aa.[N].bb", param)
+    assert.Equal(t, util.NullString, paramKey)
+    assert.False(t, isItemParam)
+
+    paramKey, isItemParam = checkItemParamKeyValid("aa.2.bb", param)
+    assert.Equal(t, "{*}.[N].bb", paramKey)
+    assert.False(t, isItemParam)
+
+    param.ParamName = "{*}.{*}.bb"
+    paramKey, isItemParam = checkItemParamKeyValid("aa.[N].bb", param)
+    assert.Equal(t, "{*}.{*}.bb", paramKey)
+    assert.False(t, isItemParam)
+
+    param.ParamName = "[N].[N].bb"
+    paramKey, isItemParam = checkItemParamKeyValid("1.2.bb", param)
+    assert.Equal(t, "[N].[N].bb", paramKey)
+    assert.True(t, isItemParam)
+
+    param.ParamName = "aa.cc.bb"
+    paramKey, isItemParam = checkItemParamKeyValid("aa.cc.bb", param)
+    assert.Equal(t, "aa.cc.bb", paramKey)
+    assert.False(t, isItemParam)
+
+
+}

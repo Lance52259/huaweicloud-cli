@@ -692,7 +692,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
             break
         }
     }
-
+    // 声明array类型参数的数组元素类型/声明参数的普通类型
     setParamType(paramMap, &inParam, true)
     if desc, ok := paramMap[tagDescription].(string); ok && (inParam.Usage == util.NullString) {
         inParam.Usage = desc

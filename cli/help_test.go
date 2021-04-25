@@ -319,7 +319,7 @@ func TestSetFormatLang(t *testing.T) {
 }
 
 func TestUserParamSliceLess(t *testing.T) {
-    paramCmd := []string{
+    userParamCmd := UserParamSlice{
         "--mapping.rules.1.local.1.user.name=LocalUser",
         "--mapping.rules.1.local.2.user.name=LocalUser",
         "--mapping.rules.1.remote.1.type=orgPersonType",
@@ -335,7 +335,7 @@ func TestUserParamSliceLess(t *testing.T) {
         "--mapping.rules.3.local.12.user.22=LocalUser",
     }
 
-    expected := []string{
+    expected := UserParamSlice{
         "--21.rules.1.local.5.user.name=LocalUser",
         "--22.rules.1.local1.4.user.name=LocalUser",
         "--mapping.rules.1.local.1.user.name=LocalUser",
@@ -350,15 +350,13 @@ func TestUserParamSliceLess(t *testing.T) {
         "--mapping1.rules.1.local.7.user.name=LocalUser",
         "--test.rules.1.local.3.user.name=LocalUser"}
 
-    UserParamCmd := UserParamSlice(paramCmd)
-
-    result := UserParamCmd.Len()
+    result := userParamCmd.Len()
     assert.Equal(t, 13, result)
 
-    flag := UserParamCmd.Less(2, 3)
+    flag := userParamCmd.Less(2, 3)
     assert.True(t, flag)
 
-    sort.Sort(UserParamCmd)
+    sort.Sort(userParamCmd)
 
-    assert.Equal(t, expected, paramCmd)
+    assert.Equal(t, expected, userParamCmd)
 }

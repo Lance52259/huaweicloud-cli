@@ -13,6 +13,18 @@ import (
     "time"
 )
 
+var (
+    currentInnerParams = []meta.InnerParam{
+        {ParamName: "aa"},
+        {ParamName: "id.[N]", ParamType: string(arrayStringType)},
+        {ParamName: "id.[N].[N]", ParamType: string(arrayStringType), MaxItems: 2},
+        {ParamName: "id.{*}"},
+        {ParamName: "test.{*}.[N]", ParamType: string(arrayStringType)},
+        {ParamName: "group.[N].id", ParamType: string(arrayStringType)},
+        {ParamName: "test.test1"},
+    }
+)
+
 func TestParseCompletion(t *testing.T) {
     complete := ParseCompletion("hcloud --help css ShowPolicy ", "29")
     completion := &Complete{
@@ -144,9 +156,9 @@ func TestGetServiceParam(t *testing.T) {
     result := complete.getServiceParam("HWCloudCliTest", "AddResource/v1")
     expectedResult := []prompt.Suggest{
         {Text: "--X-Access-Token", Description: "(required) [string] token鉴权"},
-        {Text: "--[N].count", Description: "(required) [integer] 资源数量"},
-        {Text: "--[N].expireDate", Description: "(required) [integer] 到期时间,utc时间戳"},
-        {Text: "--[N].type", Description: "(required) [string] 资源类型,前台通过查询接口返回该sp支持售卖的资源在界面上做相应屏蔽,当前为枚举类型."},
+        {Text: "--1.count", Description: "(required) [integer] 资源数量"},
+        {Text: "--1.expireDate", Description: "(required) [integer] 到期时间,utc时间戳"},
+        {Text: "--1.type", Description: "(required) [string] 资源类型,前台通过查询接口返回该sp支持售卖的资源在界面上做相应屏蔽,当前为枚举类型."},
         {Text: "--corp_id", Description: "(required) [string] 企业id"},
     }
     assert.Equal(t, expectedResult, result)
@@ -344,46 +356,6 @@ func TestCombApiAndVersion(t *testing.T) {
     assert.Equal(t, "aa/bb", version)
     version = combApiAndVersion("aa", util.NullString)
     assert.Equal(t, "aa/", version)
-}
-
-func TestGetHiddenParams(t *testing.T) {
-    innerParams := []meta.InnerParam{
-        {ParamName: "aa"},
-        {ParamName: "id.[N]"},
-        {ParamName: "id.{*}"},
-        {ParamName: "group.[N].id"},
-        {ParamName: "test.test1"},
-    }
-    complete := Complete{Parameter: []string{"--aa=bb", "--id.1=cc", "--id.{*}=vv", "--group.[N].id=rr"}}
-    hidden, hasRegion, err := complete.getHiddenParams("HWCloudCliTest", innerParams)
-    assert.Nil(t, err)
-    assert.False(t, hasRegion)
-    except := append(hiddenParams, "aa", "id.1")
-    assert.Equal(t, except, hidden)
-
-    hidden, hasRegion, err = complete.getHiddenParams(meetingServer, innerParams)
-    assert.Nil(t, err)
-    assert.False(t, hasRegion)
-    except = append(denyAkSkHiddenParams, "aa", "id.1")
-    assert.Equal(t, except, hidden)
-
-    complete.Parameter = []string{"--region=cc", "--id.1=cc", "--id.{*}=vv", "--group.[N].id=rr", "--test.test1=uu"}
-    hidden, hasRegion, err = complete.getHiddenParams("HWCloudCliTest", innerParams)
-    assert.Nil(t, err)
-    assert.True(t, hasRegion)
-    except = append(hiddenParams, "region", "id.1", "test.test1")
-    assert.Equal(t, except, hidden)
-
-    complete.Parameter = []string{"--region=cc", "--id.1=cc", "--idd.aa=ww", "--group.[N].id=rr", "--test.test1=uu"}
-    _, _, err = complete.getHiddenParams("HWCloudCliTest", innerParams)
-    assert.NotNil(t, err)
-
-    complete.Parameter = []string{"--region=cc", "--id.1=cc", "--id.{*}=ss", "--help", "--dryrun"}
-    hidden, hasRegion, err = complete.getHiddenParams("HWCloudCliTest", innerParams)
-    assert.Nil(t, err)
-    assert.True(t, hasRegion)
-    except = append(hiddenParams, "region", "id.1", "--help", "--dryrun")
-    assert.Equal(t, except, hidden)
 }
 
 func TestCompleteParamValues(t *testing.T) {
@@ -641,36 +613,6 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
 
     suggests = buildSysParamValueSuggest("Lang")
     assert.Equal(t, 0, len(suggests))
-}
-
-func TestCheckInputParamAllow(t *testing.T) {
-    var innerParams []meta.InnerParam
-    allow := checkInputParamAllow("--hElp", innerParams)
-    assert.True(t, allow)
-
-    allow = checkInputParamAllow("-Y", innerParams)
-    assert.True(t, allow)
-
-    allow = checkInputParamAllow("--dryRun", innerParams)
-    assert.True(t, allow)
-
-    allow = checkInputParamAllow("dryRun", innerParams)
-    assert.False(t, allow)
-
-    allow = checkInputParamAllow("region", innerParams)
-    assert.True(t, allow)
-    innerParams = []meta.InnerParam{
-        {ParamName: "a.[N].b"},
-        {ParamName: "a.{*}.b"},
-    }
-    allow = checkInputParamAllow("a.1.b", innerParams)
-    assert.True(t, allow)
-
-    allow = checkInputParamAllow("a.cc.b", innerParams)
-    assert.True(t, allow)
-
-    allow = checkInputParamAllow("a.cc.b.3", innerParams)
-    assert.False(t, allow)
 }
 
 func TestCompleteMetaParam(t *testing.T) {

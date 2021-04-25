@@ -60,6 +60,7 @@ const (
     paramPositionHeader   = "header"
     paramPositionCookie   = "cookie"
     openApiV3             = "3"
+    itemInitIndex         = "1"
     requestHeaderCn       = "zh-cn"
     requestHeaderEn       = "en-us"
     // 用户手册链接
@@ -106,6 +107,7 @@ const (
     arrayType        ParamType = "array"
     arrayTempType    ParamType = "array<%v>"
     arrayStringType  ParamType = "array<string>"
+    arrayBooleanType ParamType = "array<boolean>"
     arrayIntegerType ParamType = "array<integer>"
     arrayObjectType  ParamType = "array<object>"
     arrayNumberType  ParamType = "array<number>"

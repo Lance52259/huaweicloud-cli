@@ -311,33 +311,8 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
     if util.IsHelp(complete.Parameter) {
         return paramSlice
     }
-    // 处理参数，非必要参数不展示
-    printHiddenParams, hasRegion, err := complete.getHiddenParams(compCommand.service, compCommand.definition.Params)
-    if err != nil {
-        return paramSlice
-    }
-    if !hasRegion {
-        // 添加默认参数region
-        paramSlice = append(paramSlice, prompt.Suggest{Text: paramRegionWithCli, Description: "(required) [string] " + getRegionOrProjectUsage(config.Region)})
-    }
-    var description string
-    for _, param := range compCommand.definition.Params {
-        if param.ParamName == util.NullString || util.IsElemInSlice(param.ParamName, printHiddenParams) {
-            continue
-        }
-        description = param.Usage
-        if isNeedChangeDescription(&param, category) {
-            description = getRegionOrProjectUsage(config.SystemProjectId)
-        }
-        if param.ParamType != util.NullString {
-            description = "[" + param.ParamType + "] " + description
-        }
-        if param.Required {
-            description = "(required) " + description
-        }
-        paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + param.ParamName, Description: description})
-    }
-    return paramSlice
+    // 校验参数合法性；非必要参数不展示；纯数组类型参数直接提示数字
+    return complete.getApiParamPrompts(compCommand, paramSlice, category)
 }
 
 // 获取当前region值,并去除值中的引号
@@ -436,55 +411,6 @@ func getParamValueFromYaml(param meta.InnerParam, paramKey string) []prompt.Sugg
     }
 
     return paramSlice
-}
-
-// 获取当前已输入的参数，后续补全时不重复提示 & 对已输入的参数key做校验（校验已输入参数是否允许在当前接口中输入）
-func (complete *Complete) getHiddenParams(service string, apiParams []meta.InnerParam) ([]string, bool, error) {
-    var hasRegion bool
-    printHiddenParams := hiddenParams
-    if util.IsContainParam(service, denyAkSkService) {
-        printHiddenParams = denyAkSkHiddenParams
-    }
-    // 命令行中已有参数不重复提示
-    for _, inputParam := range complete.Parameter {
-        paramKey, _ := getParamDetail(inputParam)
-        // 校验已输入参数是否是允许输入的系统参数/接口参数
-        if !checkInputParamAllow(paramKey, apiParams) {
-            return nil, hasRegion, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
-        }
-        // 自定义map和数组类型的参数可重复提示
-        if strings.Contains(paramKey, util.ParamArray) || strings.Contains(paramKey, util.ParamObject) {
-            continue
-        }
-        printHiddenParams = append(printHiddenParams, paramKey)
-        if paramKey == config.Region || paramKey == config.RegionWithCli {
-            hasRegion = true
-        }
-    }
-    return printHiddenParams, hasRegion, nil
-}
-
-// 校验自动补全时已输入参数是否是允许输入的系统参数/接口参数
-func checkInputParamAllow(paramKey string, apiParams []meta.InnerParam) bool {
-    if util.IsContainParam(paramKey, apiNoValueParamList) {
-        return true
-    }
-    cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKey)
-    if cliReservedParam || nonCliReservedParam {
-        return true
-    }
-    originParamKey := replaceDigits(paramKey)
-    for index := 0; index < len(apiParams); index++ {
-        innerParam := apiParams[index]
-        requireParam := innerParam.ParamName
-        if paramMach, _ := checkIsParamObject(requireParam, originParamKey); paramMach {
-            return true
-        }
-    }
-    if paramKey == userProjectId {
-        return true
-    }
-    return false
 }
 
 func isNeedChangeDescription(param *meta.InnerParam, category string) bool {
