@@ -28,10 +28,11 @@ func (complete *Complete) getHiddenParams(compCommand *Command, itemParamMap *ma
             return nil, hasRegion, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
         }
         if isItemParam {
+            // 数组类型的参数可重复提示
             (*itemParamMap)[originParamKey] = paramKey
             continue
         }
-        // 自定义map和数组类型的参数可重复提示
+        // 自定义map类型的参数可重复提示
         if strings.Contains(originParamKey, util.ParamObject) {
             continue
         }

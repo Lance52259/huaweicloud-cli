@@ -13,18 +13,6 @@ import (
     "time"
 )
 
-var (
-    currentInnerParams = []meta.InnerParam{
-        {ParamName: "aa"},
-        {ParamName: "id.[N]", ParamType: string(arrayStringType)},
-        {ParamName: "id.[N].[N]", ParamType: string(arrayStringType), MaxItems: 2},
-        {ParamName: "id.{*}"},
-        {ParamName: "test.{*}.[N]", ParamType: string(arrayStringType)},
-        {ParamName: "group.[N].id", ParamType: string(arrayStringType)},
-        {ParamName: "test.test1"},
-    }
-)
-
 func TestParseCompletion(t *testing.T) {
     complete := ParseCompletion("hcloud --help css ShowPolicy ", "29")
     completion := &Complete{

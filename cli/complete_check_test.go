@@ -8,6 +8,18 @@ import (
     "testing"
 )
 
+var (
+    currentInnerParams = []meta.InnerParam{
+        {ParamName: "aa"},
+        {ParamName: "id.[N]", ParamType: string(arrayStringType)},
+        {ParamName: "id.[N].[N]", ParamType: string(arrayStringType), MaxItems: 2},
+        {ParamName: "id.{*}"},
+        {ParamName: "test.{*}.[N]", ParamType: string(arrayStringType)},
+        {ParamName: "group.[N].id", ParamType: string(arrayStringType)},
+        {ParamName: "test.test1"},
+    }
+)
+
 func TestGetHiddenParams(t *testing.T) {
     compCommand := &Command{service: "HWCloudCliTest", definition: &meta.ApiDefinition{Params: currentInnerParams}, isAutoComplete: true}
     complete := Complete{Parameter: []string{"--aa=bb", "--id.1=cc", "--id.{*}=vv", "--group.1.id=rr", "--group.2.id=rr"}}
