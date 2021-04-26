@@ -147,7 +147,9 @@ func checkAndGetAuthYaml(operation, region string, ctx *Context) error {
         return err
     }
     requestHeaderLang = tempLang
-    getAuthTemplate(authCommand.definition, ctx.bodyParams)
+    if ctx.bodyParams != nil {
+        getAuthTemplate(authCommand.definition, ctx.bodyParams)
+    }
     ctx.command = authCommand
     return nil
 }

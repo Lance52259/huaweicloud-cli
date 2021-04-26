@@ -1122,7 +1122,7 @@ func swaggerStyle(paramMap map[string]interface{}, inParam *meta.InnerParam) {
 func swaggerCollectionFormat(paramMap map[string]interface{}, inParam *meta.InnerParam) {
     if collectionFormat, ok := paramMap[tagCollectionFormat].(string); ok {
         inParam.CollectionFormat = collectionFormat
-    } else {
+    } else if paramType, ok := paramMap[tagType].(string); ok && paramTypeIsItem(paramType) {
         inParam.CollectionFormat = util.CollectionFormatCSV
     }
 }

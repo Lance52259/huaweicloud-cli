@@ -31,30 +31,77 @@ func TestBuildRequest(t *testing.T) {
 
 func TestBuildQuery(t *testing.T) {
     ctx := &Context{
+        command: &Command{
+            service:    "HWCloudCliTest",
+            definition: &meta.ApiDefinition{},
+        },
         queryParams: []string{
             "--test1=test11",
             "--test2=test22",
+            "--test3.1=aaaaa",
+            "--test3.2=bbbbbb",
         },
     }
-    cliRequest := meta.CLIRequest{
-        Query: "query",
-    }
-    err := ctx.buildQuery(&cliRequest)
+    cliRequest := &meta.CLIRequest{}
+    ctx.command.definition.Params = []meta.InnerParam{{
+        ParamName:        "test3.[N]",
+        Required:         true,
+        Position:         "query",
+        ParamType:        "array",
+        CollectionFormat: "csv",
+    }, {
+        ParamName: "test1",
+        Required:  true,
+        Position:  "query",
+        ParamType: "string",
+    },}
+    err := ctx.buildQuery(cliRequest)
     assert.Nil(t, err)
-    assert.True(t, len(cliRequest.Query) > 0)
+    assert.Equal(t, "?test3=aaaaa,bbbbbb&test1=test11", cliRequest.Query)
+
+    ctx.queryParams = []string{}
     ctx.jsonInput = &JsonInputMap{
         Query: map[string]interface{}{
             "test1": "test",
             "test2": false,
-            "test3": 1.5,
-            "test4": []interface{}{
-                "testAA", true, 2.2,
-            },
+            "test3": []interface{}{1.5, 1.6},
+            "test4": []interface{}{false, true},
         },
     }
-    err = ctx.buildQuery(&cliRequest)
+    ctx.command.definition.Params = []meta.InnerParam{{
+        ParamName: "test3.[N]",
+        Required:  true,
+        Position:  "query",
+        ParamType: "array",
+        Style:     "form",
+    }, {
+        ParamName: "test2",
+        Required:  true,
+        Position:  "query",
+        ParamType: "boolean",
+    }, {
+        ParamName: "test4.[N]",
+        Required:  true,
+        Position:  "query",
+        ParamType: "array",
+        Style:     "form",
+        Explode:   true,
+    },}
+    cliRequest = &meta.CLIRequest{}
+    err = ctx.buildQuery(cliRequest)
     assert.Nil(t, err)
-    assert.True(t, len(cliRequest.Query) > 0)
+    assert.Equal(t, "?test3=1.5,1.6&test2=false&test4=false&test4=true", cliRequest.Query)
+
+    ctx.queryParams = []string{}
+    ctx.jsonInput = &JsonInputMap{
+        Query: map[string]interface{}{
+            "test1": "test",
+            "test2": []interface{}{[]string{"Aa", "cc"}, []string{"ff", "kk"}},
+        },
+    }
+    cliRequest = &meta.CLIRequest{}
+    err = ctx.buildQuery(cliRequest)
+    assert.NotNil(t, err)
 }
 
 func TestBuildHost(t *testing.T) {
@@ -247,7 +294,7 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
     assert.Contains(t, write.String(), "\"security_group_id\": \"security_group_id\"")
 }
 
-func TestBuildhHeader(t *testing.T) {
+func TestBuildHeader(t *testing.T) {
     ctx := &Context{
         command: &Command{
             service:    "HWCloudCliTest",

@@ -254,16 +254,6 @@ func TestIsPathValid(t *testing.T) {
     assert.Nil(t, err)
 }
 
-func TestAddQueryParameters(t *testing.T) {
-    values := []interface{}{"test1", 66.6, false}
-    queryStr, err := addQueryParameters("test1", values)
-    assert.Nil(t, err)
-    assert.Equal(t, "&test1=test1&test1=66.6&test1=false", queryStr)
-    values = []interface{}{22}
-    _, err = addQueryParameters("test1", values)
-    assert.NotNil(t, err)
-}
-
 func TestGetAuthMode(t *testing.T) {
     command := &Command{service: "obs"}
     ctx := &Context{command: command}

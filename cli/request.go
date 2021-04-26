@@ -206,22 +206,15 @@ func assembleJsonInputParams(params map[string]interface{}) ([]string, error) {
 func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) error {
     var queryStr string
 
-    if ctx.jsonInput != nil && ctx.jsonInput.Query != nil {
-        for queryKey, queryValue := range ctx.jsonInput.Query {
-            // json中 数据类型有数字 字符串 布尔 Null(匹配字符串转成空字符串"") 数组 和 对象(json对象)
-            // query我们这里不支持复杂对象
-            queryStrTemp, err := addQueryParameters(queryKey, queryValue)
-            if err != nil {
-                return err
-            }
-            queryStr += queryStrTemp
-        }
+    if ctx.jsonInput == nil || ctx.jsonInput.Query == nil {
+        queryStr = ctx.getRequestQuery()
     } else {
-        for index := 0; index < len(ctx.queryParams); index++ {
-            param := ctx.queryParams[index]
-            paramKey, paramValue := getParamDetail(param)
-            queryStr += addSign + paramKey + util.EqualSign + paramValue
+        result, err := assembleJsonInputParams(ctx.jsonInput.Query)
+        if err != nil {
+            return err
         }
+        ctx.queryParams = append(ctx.queryParams, result...)
+        queryStr = ctx.getRequestQuery()
     }
 
     if len(queryStr) == 0 {
@@ -230,6 +223,59 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) error {
 
     cliRequest.Query = "?" + queryStr[1:]
     return nil
+}
+
+func (ctx *Context) getRequestQuery() string {
+    var result string
+    for _, v := range ctx.command.definition.Params {
+        if v.Position != paramPositionQuery {
+            continue
+        }
+        if paramTypeIsItem(v.ParamType) {
+            result += ctx.assembleQueryArrayParam(v)
+        } else {
+            result += ctx.assembleQueryBasicParam(v)
+        }
+    }
+    return result
+}
+
+func (ctx *Context) assembleQueryArrayParam(v meta.InnerParam) string {
+    isSpecialArray := (v.Style == util.SwaggerThreeFormStyle && v.Explode == false) || v.CollectionFormat == util.CollectionFormatCSV
+    return ctx.assembleSpecialsQueryArrayParams(v, isSpecialArray)
+}
+
+func (ctx *Context) assembleQueryBasicParam(v meta.InnerParam) string {
+    var queryStr string
+    for _, param := range ctx.queryParams {
+        paramKey, paramValue := getParamDetail(param)
+        if paramKey == v.ParamName {
+            queryStr += addSign + paramKey + util.EqualSign + paramValue
+            break
+        }
+    }
+    return queryStr
+}
+
+func (ctx *Context) assembleSpecialsQueryArrayParams(v meta.InnerParam, isSpecialArray bool) string {
+    var queryStr string
+    isSpecialsFlag := false
+    for _, param := range ctx.queryParams {
+        paramKey, paramValue := getParamDetail(param)
+        tempKey := replaceLastDigits(paramKey)
+        if v.ParamName == tempKey {
+            if isSpecialArray {
+                queryStr += paramValue + util.Comma
+                isSpecialsFlag = true
+                continue
+            }
+            queryStr += addSign + strings.TrimSuffix(v.ParamName, util.ArraySuffx) + util.EqualSign + paramValue
+        }
+    }
+    if isSpecialsFlag && len(queryStr) > 0 {
+        queryStr = addSign + strings.TrimSuffix(v.ParamName, util.ArraySuffx) + util.EqualSign + strings.TrimSuffix(queryStr, util.Comma)
+    }
+    return queryStr
 }
 
 func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
@@ -510,9 +556,6 @@ func (ctx *Context) buildCookie(cliRequest *meta.CLIRequest) error {
         return ctx.getRequestCookie(cliRequest)
     } else {
         for cookieKey, cookieValue := range ctx.jsonInput.Cookie {
-            if _, ok := cookieValue.([]interface{}); ok {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, cookieKey))
-            }
             val, err := util.InterfaceToString(cookieKey, cookieValue)
             if err != nil {
                 return err

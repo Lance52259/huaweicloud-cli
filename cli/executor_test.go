@@ -702,12 +702,10 @@ func TestTransArrayQueryParam(t *testing.T) {
         MinItems:  0,
         MaxItems:  3,
     }
-    paramKey, err := transArrayQueryParam("a.b.2", "Java", &innerParam)
+    err := transArrayQueryParam("a.b.2", "Java", &innerParam)
     assert.Nil(t, err)
-    assert.Equal(t, "a.b", paramKey)
-    paramKey, err = transArrayQueryParam("a.b.4", "Java", &innerParam)
+    err = transArrayQueryParam("a.b.4", "Java", &innerParam)
     assert.NotNil(t, err)
-    assert.Equal(t, "a.b.4", paramKey)
     innerParam = meta.InnerParam{
         ParamName: "a.b.[N]",
         Position:  paramPositionQuery,
@@ -715,12 +713,10 @@ func TestTransArrayQueryParam(t *testing.T) {
         MinItems:  0,
         MaxItems:  3,
     }
-    paramKey, err = transArrayQueryParam("a.b.2", "10.9", &innerParam)
+    err = transArrayQueryParam("a.b.2", "10.9", &innerParam)
     assert.Nil(t, err)
-    assert.Equal(t, "a.b", paramKey)
-    paramKey, err = transArrayQueryParam("a.b.4", "10.9", &innerParam)
+    err = transArrayQueryParam("a.b.4", "10.9", &innerParam)
     assert.NotNil(t, err)
-    assert.Equal(t, "a.b.4", paramKey)
     innerParam = meta.InnerParam{
         ParamName: "a.[N]",
         Position:  paramPositionQuery,
@@ -728,12 +724,10 @@ func TestTransArrayQueryParam(t *testing.T) {
         MinItems:  0,
         MaxItems:  3,
     }
-    paramKey, err = transArrayQueryParam("a.2", "100", &innerParam)
+    err = transArrayQueryParam("a.2", "100", &innerParam)
     assert.Nil(t, err)
-    assert.Equal(t, "a", paramKey)
-    paramKey, err = transArrayQueryParam("a.4", "100", &innerParam)
+    err = transArrayQueryParam("a.4", "100", &innerParam)
     assert.NotNil(t, err)
-    assert.Equal(t, "a.4", paramKey)
 }
 
 func TestProcessServiceCommand(t *testing.T) {

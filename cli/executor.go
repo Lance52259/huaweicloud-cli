@@ -659,14 +659,14 @@ func setArray(bodyMap []interface{}) interface{} {
     }
 }
 
-func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.InnerParam) (string, error) {
+func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.InnerParam) error {
     if !strings.Contains(innerParam.ParamName, util.ParamArray) || ParamPosition(innerParam.Position) != query {
-        return paramKey, nil
+        return nil
     }
     paramKeys := strings.Split(paramKey, util.Separator)
     num, err := strconv.Atoi(paramKeys[len(paramKeys)-1])
     if err != nil {
-        return paramKey, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
     }
 
     // 数组元素校验
@@ -680,15 +680,15 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
         _, err = IsFloatValueValid(innerParam, paramValue)
     }
     if err != nil {
-        return paramKey, err
+        return err
     }
 
     // 数组元素个数校验
     if innerParam.MaxItems != 0 && float64(num) > (innerParam.MaxItems) {
-        return paramKey, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, fmt.Sprintf("%v", innerParam.MinItems), fmt.Sprintf("%v", innerParam.MaxItems)))
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, fmt.Sprintf("%v", innerParam.MinItems), fmt.Sprintf("%v", innerParam.MaxItems)))
     }
 
-    return paramKey[:strings.LastIndex(paramKey, util.Separator)], nil
+    return nil
 }
 
 // 交互，让用户判断当前参数是系统参数/接口参数/同时为系统参数&接口参数
