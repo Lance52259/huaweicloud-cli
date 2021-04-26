@@ -441,7 +441,10 @@ func IsParameterMatchName(originParamKey, targetParam string) bool {
         return false
     }
     for index, value := range targetParamArr {
-        if (value != ParamObject && value != ParamArray) && value != inputParamArr[index] {
+        if value != inputParamArr[index] {
+            if value == ParamObject || (value == ParamArray && IsDigits(inputParamArr[index])) {
+                continue
+            }
             return false
         }
     }

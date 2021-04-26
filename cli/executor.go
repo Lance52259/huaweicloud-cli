@@ -674,6 +674,8 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
         err = IsStringValueValid(innerParam, paramValue)
     } else if innerParam.ParamType == string(arrayIntegerType) {
         _, err = IsIntegerValueValid(innerParam, paramValue)
+    } else if innerParam.ParamType == string(arrayBooleanType) {
+        err = IsBoolValueValid(innerParam, paramValue)
     } else if innerParam.ParamType == string(arrayNumberType) || innerParam.ParamType == string(arrayFloatType) {
         _, err = IsFloatValueValid(innerParam, paramValue)
     }
