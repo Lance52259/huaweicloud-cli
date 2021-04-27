@@ -138,15 +138,15 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest) error {
         return nil
     }
     templateCtx := make(map[string]string, 10)
-    if ctx.jsonInput == nil || ctx.jsonInput.Path == nil {
-        ctx.buildPathParams(cliRequest, templateCtx)
-    } else {
+    if ctx.jsonInput != nil && ctx.jsonInput.Path != nil {
         result, err := assembleJsonInputParams(ctx.jsonInput.Path)
         if err != nil {
             return err
         }
-        ctx.pathParams = append(ctx.pathParams, result...)
-        ctx.buildPathParams(cliRequest, templateCtx)
+        ctx.pathParams = result
+    }
+    if err := ctx.buildPathParams(cliRequest, templateCtx); err != nil {
+        return err
     }
 
     // 使用用户输入的project-id或配置文件中的project_id处理路径中的{{project_id}}参数
@@ -204,17 +204,16 @@ func assembleJsonInputParams(params map[string]interface{}) ([]string, error) {
 }
 
 func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) error {
-    var queryStr string
-
-    if ctx.jsonInput == nil || ctx.jsonInput.Query == nil {
-        queryStr = ctx.getRequestQuery()
-    } else {
+    if ctx.jsonInput != nil && ctx.jsonInput.Query != nil {
         result, err := assembleJsonInputParams(ctx.jsonInput.Query)
         if err != nil {
             return err
         }
-        ctx.queryParams = append(ctx.queryParams, result...)
-        queryStr = ctx.getRequestQuery()
+        ctx.queryParams = result
+    }
+    queryStr, err := ctx.getRequestQuery()
+    if err != nil {
+        return err
     }
 
     if len(queryStr) == 0 {
@@ -225,19 +224,27 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) error {
     return nil
 }
 
-func (ctx *Context) getRequestQuery() string {
+func (ctx *Context) getRequestQuery() (string, error) {
     var result string
+    var queryStr string
     for _, v := range ctx.command.definition.Params {
         if v.Position != paramPositionQuery {
             continue
         }
-        if paramTypeIsItem(v.ParamType) {
-            result += ctx.assembleQueryArrayParam(v)
-        } else {
-            result += ctx.assembleQueryBasicParam(v)
+        if len(ctx.queryParams) <= 0 && v.Required && !isInParamWhitelist(v, ctx.command.serviceCategory) {
+            return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
         }
+        if paramTypeIsItem(v.ParamType) {
+            queryStr = ctx.assembleQueryArrayParam(v)
+        } else {
+            queryStr = ctx.assembleQueryBasicParam(v)
+        }
+        if len(queryStr) <= 0 && v.Required && !isInParamWhitelist(v, ctx.command.serviceCategory) {
+            return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+        }
+        result += queryStr
     }
-    return result
+    return result, nil
 }
 
 func (ctx *Context) assembleQueryArrayParam(v meta.InnerParam) string {
@@ -403,41 +410,42 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
 }
 
 func (ctx *Context) buildHeader(cliRequest *meta.CLIRequest) error {
-    if ctx.jsonInput == nil || ctx.jsonInput.Header == nil {
-        ctx.getRequestHeader(cliRequest)
-    } else {
+    if ctx.jsonInput != nil && ctx.jsonInput.Header != nil {
         result, err := assembleJsonInputParams(ctx.jsonInput.Header)
         if err != nil {
             return err
         }
-        ctx.headerParams = append(ctx.headerParams, result...)
-        ctx.getRequestHeader(cliRequest)
+        ctx.headerParams = result
     }
-    return nil
+    return ctx.getRequestHeader(cliRequest)
 }
 
-func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) {
+func (ctx *Context) getRequestHeader(cliRequest *meta.CLIRequest) error {
+    var err error
     for _, v := range ctx.command.definition.Params {
         if v.Position != paramPositionHeader {
             continue
         }
         if paramTypeIsItem(v.ParamType) {
-            ctx.assembleHeaderArrayParam(v, cliRequest)
+            err = ctx.assembleHeaderArrayParam(v, cliRequest)
         } else {
-            ctx.assembleHeaderBasicParam(v, cliRequest)
+            err = ctx.assembleHeaderBasicParam(v, cliRequest)
+        }
+        if err != nil {
+            return err
         }
     }
+    return nil
 }
 
-func (ctx *Context) assembleHeaderArrayParam(v meta.InnerParam, cliRequest *meta.CLIRequest) {
+func (ctx *Context) assembleHeaderArrayParam(v meta.InnerParam, cliRequest *meta.CLIRequest) error {
     if len(v.Style) > 0 && len(v.CollectionFormat) == 0 {
-        ctx.assembleHeader(v, cliRequest, util.Comma)
-    } else {
-        ctx.assembleHeader(v, cliRequest, util.CollectionFormat[v.CollectionFormat])
+        return ctx.assembleHeader(v, cliRequest, util.Comma)
     }
+    return ctx.assembleHeader(v, cliRequest, util.CollectionFormat[v.CollectionFormat])
 }
 
-func (ctx *Context) assembleHeader(v meta.InnerParam, cliRequest *meta.CLIRequest, symbol string) {
+func (ctx *Context) assembleHeader(v meta.InnerParam, cliRequest *meta.CLIRequest, symbol string) error {
     headerArrayParam := util.ParamPrefix + strings.TrimSuffix(v.ParamName, util.ArraySuffx) + util.EqualSign
     flag := false
     for i := 0; i < len(ctx.headerParams); i++ {
@@ -451,18 +459,29 @@ func (ctx *Context) assembleHeader(v meta.InnerParam, cliRequest *meta.CLIReques
     if flag {
         cliRequest.Headers = append(cliRequest.Headers, strings.TrimSuffix(headerArrayParam, symbol))
     }
+    if !flag && v.Required && !isInParamWhitelist(v, ctx.command.serviceCategory) {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+    }
+    return nil
 }
 
-func (ctx *Context) assembleHeaderBasicParam(v meta.InnerParam, cliRequest *meta.CLIRequest) {
+func (ctx *Context) assembleHeaderBasicParam(v meta.InnerParam, cliRequest *meta.CLIRequest) error {
+    isMissRequiredParams := true
     for i := 0; i < len(ctx.headerParams); i++ {
         paramKey, _ := getParamDetail(ctx.headerParams[i])
         if paramKey == v.ParamName {
             cliRequest.Headers = append(cliRequest.Headers, ctx.headerParams[i])
+            isMissRequiredParams = false
+            break
         }
     }
+    if isMissRequiredParams && v.Required && !isInParamWhitelist(v, ctx.command.serviceCategory) {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+    }
+    return nil
 }
 
-func (ctx *Context) buildPathParams(cliRequest *meta.CLIRequest, templateCtx map[string]string) {
+func (ctx *Context) buildPathParams(cliRequest *meta.CLIRequest, templateCtx map[string]string) error {
     for _, v := range ctx.command.definition.Params {
         if v.Position != paramPositionPath {
             continue
@@ -472,7 +491,11 @@ func (ctx *Context) buildPathParams(cliRequest *meta.CLIRequest, templateCtx map
         } else {
             ctx.assemblePathBasicParam(v, templateCtx)
         }
+        if _, ok := templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)]; !ok && v.Required && !isInParamWhitelist(v, ctx.command.serviceCategory) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
+        }
     }
+    return nil
 }
 
 func (ctx *Context) assemblePathArrayParam(v meta.InnerParam, templateCtx map[string]string) {
@@ -491,6 +514,7 @@ func (ctx *Context) assemblePathBasicParam(v meta.InnerParam, templateCtx map[st
                 paramValue = filepath.Base(paramValue)
             }
             templateCtx[v.ParamName] = paramValue
+            break
         }
     }
 }
@@ -504,7 +528,9 @@ func (ctx *Context) assemblePathSwaggerTwo(v meta.InnerParam, templateCtx map[st
             headerArrayParam += paramValue + util.CollectionFormat[v.CollectionFormat]
         }
     }
-    templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)] = strings.TrimSuffix(headerArrayParam, util.CollectionFormat[v.CollectionFormat])
+    if headerArrayParam != util.NullString {
+        templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)] = strings.TrimSuffix(headerArrayParam, util.CollectionFormat[v.CollectionFormat])
+    }
 }
 
 func (ctx *Context) assemblePathSwaggerThree(v meta.InnerParam, templateCtx map[string]string) {
@@ -526,6 +552,9 @@ func (ctx *Context) assemblePathSwaggerThree(v meta.InnerParam, templateCtx map[
         if v.Style == util.SwaggerThreeMatrixStyle && !v.Explode {
             headerArrayParam += paramValue + util.Comma
         }
+    }
+    if headerArrayParam == util.NullString {
+        return
     }
     for key, val := range util.StyleMap {
         if v.Style == key {
@@ -567,6 +596,9 @@ func (ctx *Context) buildCookie(cliRequest *meta.CLIRequest) error {
 }
 
 func (ctx *Context) getRequestCookie(cliRequest *meta.CLIRequest) error {
+    if len(ctx.cookieParams) <= 0 {
+        return nil
+    }
     for _, v := range ctx.command.definition.Params {
         if v.Position != paramPositionCookie {
             continue
@@ -584,6 +616,7 @@ func (ctx *Context) assembleCookieBasicParam(v meta.InnerParam, cliRequest *meta
         paramKey, _ := getParamDetail(cookieValue)
         if paramKey == v.ParamName {
             cliRequest.Cookie = append(cliRequest.Cookie, cookieValue)
+            break
         }
     }
 }

@@ -54,6 +54,7 @@ func paramInitEN() {
     dictEN[MSG_AKSK_REQUIRED_MISSING_ERROR] = "The mandatory parameter %s is missing when the AKSK mode is used for access."
     dictEN[MSG_OPERATION_INVALID_ERROR] = "The operation %s is not supported. The available operations are listed in the 'Available Operations' column."
     dictEN[MSG_OPERATION_INVALID_NOTIP_ERROR] = "The operation %s is not supported."
+    dictEN[MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS] = "When the interface parameters of the same location (such as path, query, body, formData, header, cookie) are passed in the jsonInput parameter and the command line at the same time, the interface parameters passed in the jsonInput parameter shall prevail."
 }
 
 func outPutParamInitEN() {

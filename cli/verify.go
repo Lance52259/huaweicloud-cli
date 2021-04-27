@@ -215,6 +215,7 @@ func isJsonInput(inputParams []string) bool {
         inputParam := inputParams[jj]
         paramKey, _ := getParamDetail(inputParam)
         if paramKey == config.JsonInput || paramKey == config.JsonInputWithCli {
+            util.Warnln(util.GetMessage(util.MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS))
             return true
         }
     }
