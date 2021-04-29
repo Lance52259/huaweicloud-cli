@@ -36,7 +36,7 @@ func TestGetHiddenParams(t *testing.T) {
 
     complete.Parameter = []string{"--aa=bb", "--id.1=cc", "--id.{*}=vv", "--group.[N].id=rr"}
     itemParamMap = make(map[string]string, len(complete.Parameter))
-    hidden, hasRegion, err = complete.getHiddenParams(compCommand, &itemParamMap)
+    _, _, err = complete.getHiddenParams(compCommand, &itemParamMap)
     assert.NotNil(t, err)
 
     complete.Parameter = []string{"--aa=bb", "--id.1=cc", "--id.2=rc", "--id.{*}=vv", "--id.nn=vv", "--test.bb.1=mm"}
@@ -165,6 +165,9 @@ func TestCheckInputParamAllow(t *testing.T) {
     assert.False(t, isItemParam)
 
     matchedParam, isItemParam = checkInputParamAllow("region", innerParams)
+    assert.Equal(t, "region", matchedParam)
+    assert.False(t, isItemParam)
+
     innerParams = []meta.InnerParam{
         {ParamName: "a.[N].b", ParamType: string(arrayStringType)},
         {ParamName: "a.{*}.b"},
@@ -210,6 +213,5 @@ func TestCheckItemParamKeyValid(t *testing.T) {
     paramKey, isItemParam = checkItemParamKeyValid("aa.cc.bb", param)
     assert.Equal(t, "aa.cc.bb", paramKey)
     assert.False(t, isItemParam)
-
 
 }

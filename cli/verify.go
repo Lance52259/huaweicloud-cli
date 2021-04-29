@@ -347,7 +347,7 @@ func checkAndSetParamValue(upItem *interface{}, index int, paramKey, paramValue 
             return nil
         }
         if paramFunc, ok := parseParamKeyAndValue[innerParam.ParamType]; ok {
-            return paramFunc(upItemMap, index, paramKey, paramValue, innerParam)
+            return paramFunc(upItemMap, paramKey, paramValue, innerParam)
         } else if paramTypeIsItem(innerParam.ParamType) {
             return parseArrayLike(upItemMap, index, paramKey, paramValue, innerParam)
         } else if strings.EqualFold(innerParam.ParamType, string(objectType)) {

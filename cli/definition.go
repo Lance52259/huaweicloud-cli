@@ -109,7 +109,6 @@ const (
     arrayStringType  ParamType = "array<string>"
     arrayBooleanType ParamType = "array<boolean>"
     arrayIntegerType ParamType = "array<integer>"
-    arrayObjectType  ParamType = "array<object>"
     arrayNumberType  ParamType = "array<number>"
     arrayFloatType   ParamType = "array<float>"
     objectType       ParamType = "object"
@@ -127,7 +126,7 @@ var (
     numberTypeList       = []string{string(integerType), string(numberType), string(floatType)}
     arrayParamType       = []string{string(stringType), string(integerType), string(objectType), string(numberType), string(floatType), string(booleanType)}
 
-    parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error{
+    parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, paramKey, paramValue string, innerParam meta.InnerParam) error{
         string(stringType):    parseStringAndFile,
         string(fileParamType): parseStringAndFile,
         string(integerType):   parseInteger,

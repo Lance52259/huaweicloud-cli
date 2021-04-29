@@ -659,10 +659,10 @@ func TestParseStringAndFile(t *testing.T) {
     tmpParam := meta.InnerParam{
         EnumValue: []interface{}{"testKey", "testValue", "test"},
     }
-    err := parseStringAndFile(upItem, 0, "testKey", "testValue", tmpParam)
+    err := parseStringAndFile(upItem, "testKey", "testValue", tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, "testValue", upItem["testKey"].(string))
-    err = parseStringAndFile(upItem, 0, "testKey", "0.125", tmpParam)
+    err = parseStringAndFile(upItem, "testKey", "0.125", tmpParam)
     assert.NotNil(t, err)
 }
 
@@ -670,20 +670,20 @@ func TestParseInteger(t *testing.T) {
     upItem := make(map[string]interface{}, 1)
     tmpParam := meta.InnerParam{
         ParamName: "IntegerParam",}
-    err := parseInteger(upItem, 0, "testKey", "233", tmpParam)
+    err := parseInteger(upItem, "testKey", "233", tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, 233, upItem["testKey"])
-    err = parseInteger(upItem, 0, "testKey", "0.25", tmpParam)
+    err = parseInteger(upItem, "testKey", "0.25", tmpParam)
     assert.NotNil(t, err)
 }
 
 func TestParseNumberAndFloat(t *testing.T) {
     upItem := make(map[string]interface{}, 1)
     var tmpParam meta.InnerParam
-    err := parseNumberAndFloat(upItem, 0, "testKey", "0.125", tmpParam)
+    err := parseNumberAndFloat(upItem, "testKey", "0.125", tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, 0.125, upItem["testKey"])
-    err = parseNumberAndFloat(upItem, 0, "testKey", "1", tmpParam)
+    err = parseNumberAndFloat(upItem, "testKey", "1", tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, float64(1), upItem["testKey"])
 }
@@ -691,10 +691,10 @@ func TestParseNumberAndFloat(t *testing.T) {
 func TestParseBoolean(t *testing.T) {
     upItem := make(map[string]interface{}, 1)
     var tmpParam meta.InnerParam
-    err := parseBoolean(upItem, 0, "testKey", "false", tmpParam)
+    err := parseBoolean(upItem, "testKey", "false", tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, false, upItem["testKey"])
-    err = parseBoolean(upItem, 0, "testKey", "test", tmpParam)
+    err = parseBoolean(upItem, "testKey", "test", tmpParam)
     assert.NotNil(t, err)
 }
 
