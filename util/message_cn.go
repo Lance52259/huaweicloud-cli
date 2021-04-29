@@ -54,6 +54,7 @@ func paramInitCN() {
     dictCN[MSG_AKSK_REQUIRED_MISSING_ERROR] = "使用传入AKSK方式访问,缺少必填参数:%s"
     dictCN[MSG_OPERATION_INVALID_ERROR] = "不支持的operation:%s,可用operation如下'Available Operations'所列"
     dictCN[MSG_OPERATION_INVALID_NOTIP_ERROR] = "不支持的operation:%s"
+    dictCN[MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS] = "在jsonInput参数和命令行中同时传入同一位置(如path、query、body、formData、header、cookie)的接口参数时,以jsonInput参数中传入的接口参数为准"
 }
 
 func outPutParamInitCN() {

@@ -12,7 +12,6 @@ import (
     "os"
     "reflect"
     "sort"
-    "strconv"
     "strings"
 )
 
@@ -324,34 +323,6 @@ func isPathValid(path string) error {
     return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path))
 }
 
-// 拼接request的query参数；如果单个的key对应的是数组,遍历数组拼接query字符串
-func addQueryParameters(queryKey string, values interface{}) (queryStr string, err error) {
-
-    if v, ok := values.(string); ok {
-        queryStr += addSign + queryKey + util.EqualSign + v
-    } else if v, ok := values.(float64); ok {
-        queryStr += addSign + queryKey + util.EqualSign + strconv.FormatFloat(v, 'f', -1, 64)
-    } else if v, ok := values.(bool); ok {
-        queryStr += addSign + queryKey + util.EqualSign + strconv.FormatBool(v)
-    } else if arrayValue, ok := values.([]interface{}); ok {
-        for _, value := range arrayValue {
-            if _, ok := value.([]interface{}); ok {
-                // 参数不能出现数组嵌套
-                return queryStr, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, queryKey))
-            }
-            paramStr, err := addQueryParameters(queryKey, value)
-            if err != nil {
-                return queryStr, err
-            }
-            queryStr += paramStr
-        }
-    } else {
-        return queryStr, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, queryKey))
-    }
-
-    return queryStr, nil
-}
-
 func (ctx *Context) getAuthMode() meta.AuthMode {
     // obs服务只支持特定aksk模式
     if strings.EqualFold(obsServer, ctx.command.service) {
@@ -384,12 +355,12 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
 
     err = ctx.buildHeader(cliRequest)
     if err != nil {
-        return
+        return util.UseError.FomatError(err)
     }
 
     err = ctx.buildCookie(cliRequest)
     if err != nil {
-        return
+        return util.UseError.FomatError(err)
     }
 
     cliRequest.Scheme = tagHttps
@@ -473,8 +444,7 @@ func (ctx *Context) transformParam(paramKey, paramValue string, isReservedParam,
         }
         if !containsParamObject {
             tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
-            tmpParamKey, err = transArrayQueryParam(tmpParamKey, paramValue, &innerParam)
-            if err != nil {
+            if err = transArrayQueryParam(tmpParamKey, paramValue, &innerParam); err != nil {
                 return util.UseError.FomatError(err)
             }
             return ctx.putParamToCtxByPosition(asOptionParam, ParamPosition(innerParam.Position), paramKey, util.ParamPrefix+tmpParamKey+util.EqualSign+paramValue)

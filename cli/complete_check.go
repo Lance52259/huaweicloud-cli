@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
 package cli
 
 import (
@@ -66,6 +67,9 @@ func (complete *Complete) getApiParamPrompts(compCommand *Command, paramSlice []
             description = getRegionOrProjectUsage(config.SystemProjectId)
         }
         if param.ParamType != util.NullString {
+            if strings.Contains(param.ParamType, util.ParamTypeNonFlag) {
+                param.ParamType = strings.ReplaceAll(param.ParamType, util.ParamTypeNonFlag, util.GetMessage(util.MSG_PARAM_TYPE_NOT_DECLARED_TIP))
+            }
             description = "[" + param.ParamType + "] " + description
         }
         if param.Required {

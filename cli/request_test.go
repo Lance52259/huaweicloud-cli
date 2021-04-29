@@ -31,30 +31,83 @@ func TestBuildRequest(t *testing.T) {
 
 func TestBuildQuery(t *testing.T) {
     ctx := &Context{
+        command: &Command{
+            service:    "HWCloudCliTest",
+            definition: &meta.ApiDefinition{},
+        },
         queryParams: []string{
             "--test1=test11",
             "--test2=test22",
+            "--test3.1=aaaaa",
+            "--test3.2=bbbbbb",
         },
     }
-    cliRequest := meta.CLIRequest{
-        Query: "query",
-    }
-    err := ctx.buildQuery(&cliRequest)
+    cliRequest := &meta.CLIRequest{}
+    ctx.command.definition.Params = []meta.InnerParam{{
+        ParamName:        "test3.[N]",
+        Required:         true,
+        Position:         "query",
+        ParamType:        "array",
+        CollectionFormat: "csv",
+    }, {
+        ParamName: "test1",
+        Required:  true,
+        Position:  "query",
+        ParamType: "string",
+    },}
+    err := ctx.buildQuery(cliRequest)
     assert.Nil(t, err)
-    assert.True(t, len(cliRequest.Query) > 0)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, "?test3=aaaaa,bbbbbb&test1=test11", cliRequest.Query)
+
+    ctx.queryParams = []string{}
     ctx.jsonInput = &JsonInputMap{
         Query: map[string]interface{}{
             "test1": "test",
             "test2": false,
-            "test3": 1.5,
-            "test4": []interface{}{
-                "testAA", true, 2.2,
-            },
+            "test3": []interface{}{1.5, 1.6},
+            "test4": []interface{}{false, true},
         },
     }
-    err = ctx.buildQuery(&cliRequest)
+    ctx.command.definition.Params = []meta.InnerParam{{
+        ParamName: "test3.[N]",
+        Required:  true,
+        Position:  "query",
+        ParamType: "array",
+        Style:     "form",
+    }, {
+        ParamName: "test2",
+        Required:  true,
+        Position:  "query",
+        ParamType: "boolean",
+    }, {
+        ParamName: "test4.[N]",
+        Required:  true,
+        Position:  "query",
+        ParamType: "array",
+        Style:     "form",
+        Explode:   true,
+    },}
+    cliRequest = &meta.CLIRequest{}
+    err = ctx.buildQuery(cliRequest)
     assert.Nil(t, err)
-    assert.True(t, len(cliRequest.Query) > 0)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, "?test3=1.5,1.6&test2=false&test4=false&test4=true", cliRequest.Query)
+
+    ctx.queryParams = []string{}
+    ctx.jsonInput = &JsonInputMap{
+        Query: map[string]interface{}{
+            "test1": "test",
+            "test2": []interface{}{[]string{"Aa", "cc"}, []string{"ff", "kk"}},
+        },
+    }
+    cliRequest = &meta.CLIRequest{}
+    err = ctx.buildQuery(cliRequest)
+    assert.NotNil(t, err)
 }
 
 func TestBuildHost(t *testing.T) {
@@ -92,20 +145,6 @@ func TestBuildPath(t *testing.T) {
             service:    "HWCloudCliTest",
             definition: &meta.ApiDefinition{},
         },
-        jsonInput: &JsonInputMap{
-            Path: map[string]interface{}{
-                "project_id": "123xx456",
-                "csvMod":     []interface{}{"black", "brown"},
-                "tsvMod":     []interface{}{"blue", "red"},
-            },
-        },
-        pathParams: []string{
-            "--level=create",
-            "--service_id=112233",
-        },
-        profile: &config.Profile{
-            DomainId: "654321",
-        },
     }
 
     cliRequest := &meta.CLIRequest{
@@ -113,6 +152,14 @@ func TestBuildPath(t *testing.T) {
     }
     err := ctx.buildPath(cliRequest)
     assert.Nil(t, err)
+
+    ctx.jsonInput = &JsonInputMap{
+        Path: map[string]interface{}{
+            "project_id": "123xx456",
+            "csvMod":     []interface{}{"black", "brown"},
+            "tsvMod":     []interface{}{"blue", "red"},
+        },
+    }
 
     cliRequest.Path = "v1/path/{{project_id}}"
     ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
@@ -130,64 +177,6 @@ func TestBuildPath(t *testing.T) {
         return
     }
     assert.Equal(t, "v1/path/123xx456", cliRequest.Path)
-
-    ctx.jsonInput.Path = nil
-    cliRequest.Path = "v1/path/{{level}}/{{service_id}}"
-    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
-        ParamName:        "level",
-        Required:         true,
-        Position:         "path",
-        ParamType:        "string",
-        CollectionFormat: "csv",
-        Style:            "simple",
-        Explode:          false,
-    })
-    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
-        ParamName:        "service_id",
-        Required:         true,
-        Position:         "path",
-        ParamType:        "string",
-        CollectionFormat: "csv",
-        Style:            "simple",
-        Explode:          false,
-    })
-    err = ctx.buildPath(cliRequest)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.Equal(t, "v1/path/create/112233", cliRequest.Path)
-
-    cliRequest.Path = "v1/path/{{level}}/{{service_id}}/{{is_multi}}"
-    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
-        ParamName:        "is_multi",
-        Required:         true,
-        Position:         "path",
-        ParamType:        "string",
-        CollectionFormat: "csv",
-        Style:            "simple",
-        Explode:          false,
-    })
-    err = ctx.buildPath(cliRequest)
-    assert.NotNil(t, err)
-    assert.Equal(t, "v1/path/create/112233/{{is_multi}}", cliRequest.Path)
-
-    cliRequest.Path = "v1/path/{{level}}/{{service_id}}/{{domain_id}}"
-    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
-        ParamName:        "domain_id",
-        Required:         true,
-        Position:         "path",
-        ParamType:        "string",
-        CollectionFormat: "csv",
-        Style:            "simple",
-        Explode:          false,
-    })
-    err = ctx.buildPath(cliRequest)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.Equal(t, "v1/path/create/112233/654321", cliRequest.Path)
 
     cliRequest.Path = "v1/path/{{tsvMod}}"
     ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
@@ -218,6 +207,68 @@ func TestBuildPath(t *testing.T) {
         return
     }
     assert.Equal(t, "v1/path/123xx456/black|brown", cliRequest.Path)
+
+    ctx.jsonInput.Path = nil
+    ctx.pathParams = []string{
+        "--level=create",
+        "--service_id=112233",
+    }
+    cliRequest.Path = "v1/path/{{level}}/{{service_id}}"
+    ctx.command.definition.Params = []meta.InnerParam{{
+        ParamName:        "level",
+        Required:         true,
+        Position:         "path",
+        ParamType:        "string",
+        CollectionFormat: "csv",
+        Style:            "simple",
+        Explode:          false,
+    }}
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName:        "service_id",
+        Required:         true,
+        Position:         "path",
+        ParamType:        "string",
+        CollectionFormat: "csv",
+        Style:            "simple",
+        Explode:          false,
+    })
+    err = ctx.buildPath(cliRequest)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, "v1/path/create/112233", cliRequest.Path)
+
+    ctx.pathParams = append(ctx.pathParams, "--domain_id=654321")
+    cliRequest.Path = "v1/path/{{level}}/{{service_id}}/{{domain_id}}"
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName:        "domain_id",
+        Required:         true,
+        Position:         "path",
+        ParamType:        "string",
+        CollectionFormat: "csv",
+        Style:            "simple",
+        Explode:          false,
+    })
+    err = ctx.buildPath(cliRequest)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, "v1/path/create/112233/654321", cliRequest.Path)
+
+    cliRequest.Path = "v1/path/{{level}}/{{service_id}}/{{is_multi}}"
+    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
+        ParamName:        "is_multi",
+        Required:         true,
+        Position:         "path",
+        ParamType:        "string",
+        CollectionFormat: "csv",
+        Style:            "simple",
+        Explode:          false,
+    })
+    err = ctx.buildPath(cliRequest)
+    assert.NotNil(t, err)
 }
 
 func TestBuildRequestWhenDryRun(t *testing.T) {
@@ -247,7 +298,7 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
     assert.Contains(t, write.String(), "\"security_group_id\": \"security_group_id\"")
 }
 
-func TestBuildhHeader(t *testing.T) {
+func TestBuildHeader(t *testing.T) {
     ctx := &Context{
         command: &Command{
             service:    "HWCloudCliTest",
