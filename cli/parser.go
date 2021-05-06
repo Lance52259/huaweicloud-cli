@@ -680,7 +680,6 @@ func setParamArrayType(inParam *meta.InnerParam, paramType string) {
         }
     }
     inParam.ParamType = string(arrayType)
-    return
 }
 
 func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
@@ -1376,7 +1375,7 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
     return &apiDef, nil
 }
 
-func parseStringAndFile(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+func parseStringAndFile(upItem map[string]interface{}, paramKey, paramValue string, innerParam meta.InnerParam) error {
     if err := IsStringValueValid(&innerParam, paramValue); err != nil {
         return err
     }
@@ -1385,7 +1384,7 @@ func parseStringAndFile(upItem map[string]interface{}, index int, paramKey, para
     return nil
 }
 
-func parseInteger(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+func parseInteger(upItem map[string]interface{}, paramKey, paramValue string, innerParam meta.InnerParam) error {
     value, err := IsIntegerValueValid(&innerParam, paramValue)
     if err != nil {
         return err
@@ -1395,7 +1394,7 @@ func parseInteger(upItem map[string]interface{}, index int, paramKey, paramValue
     return nil
 }
 
-func parseNumberAndFloat(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+func parseNumberAndFloat(upItem map[string]interface{}, paramKey, paramValue string, innerParam meta.InnerParam) error {
     value, err := IsFloatValueValid(&innerParam, paramValue)
     if err != nil {
         return err
@@ -1405,7 +1404,7 @@ func parseNumberAndFloat(upItem map[string]interface{}, index int, paramKey, par
     return nil
 }
 
-func parseBoolean(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+func parseBoolean(upItem map[string]interface{}, paramKey, paramValue string, innerParam meta.InnerParam) error {
     boolValue, err := strconv.ParseBool(paramValue)
     if err != nil {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, innerParam.ParamType, paramKey))

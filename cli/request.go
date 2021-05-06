@@ -248,7 +248,7 @@ func (ctx *Context) getRequestQuery() (string, error) {
 }
 
 func (ctx *Context) assembleQueryArrayParam(v meta.InnerParam) string {
-    isSpecialArray := (v.Style == util.SwaggerThreeFormStyle && v.Explode == false) || v.CollectionFormat == util.CollectionFormatCSV
+    isSpecialArray := (v.Style == util.SwaggerThreeFormStyle && !v.Explode) || v.CollectionFormat == util.CollectionFormatCSV
     return ctx.assembleSpecialsQueryArrayParams(v, isSpecialArray)
 }
 

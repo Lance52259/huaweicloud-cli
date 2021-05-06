@@ -75,10 +75,7 @@ func (complete *Complete) checkSysParamLegal(paramCommand []string) bool {
             }
         }
     }
-    if len(inputParam) > 0 {
-        return false
-    }
-    return true
+    return len(inputParam) <= 0
 }
 
 // 补全系统命令参数时不重复提示已输入参数
@@ -453,8 +450,7 @@ func ParseCompletion(line, point string) *Complete {
     } else if allArgsLen == 1 {
         return &Complete{}
     }
-    var current string
-    current = args[allArgsLen-1]
+    current := args[allArgsLen-1]
     args = args[:allArgsLen-1]
 
     // 将args中以"-"为前缀的参数放至参数列表
