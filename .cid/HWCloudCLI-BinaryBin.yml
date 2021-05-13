@@ -21,5 +21,5 @@ scripts:
 artifacts:
   go_deploy:
       - go_mod_path：go.mod
-        version：v1.8.6 
+        version：${Release_Version}
     
