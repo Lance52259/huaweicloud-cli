@@ -211,12 +211,12 @@ func MakeDirIfNotExist(dir string) error {
         err = os.MkdirAll(dir, 0700)
         if err != nil {
             if os.IsPermission(err) {
-                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, RootPath))
+                return UseError.FomatError(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, RootPath))
             }
             if strings.Contains(err.Error(), NoSpaceToWritStr) {
-                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, RootPath))
+                return UseError.FomatError(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, RootPath))
             }
-            return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, RootPath, err.Error()))
+            return UseError.FomatError(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, RootPath, err.Error()))
         }
     }
     return nil

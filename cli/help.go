@@ -24,6 +24,9 @@ func optionHelp(write io.Writer) {
     params := OptionsLib
     for index := 0; index < len(params); index++ {
         param := params[index]
+        if param == config.Interactive && config.CheckCloudShell() {
+            continue
+        }
         if isNoValueParam(util.ParamPrefix + param) {
             fmt.Fprintf(write, "%s%s%s\n", util.SpaceStr, util.ParamPrefix, param)
         } else {
@@ -313,6 +316,7 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
         fileCache.Write()
         if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
             isLocalCache = true
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_METADATA_FROM_REMOTE_FAILED_TIP, strings.TrimSuffix(err.Error(), util.Separator)))
             return item, isLocalCache, nil
         }
     }
@@ -348,6 +352,7 @@ func getAllService() ([]meta.ServiceDefinition, bool, error) {
         item, ok := fileCache.Data.(*meta.ServiceList)
         if ok && item.GlobalServer != nil {
             isLocalCache = true
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_METADATA_FROM_REMOTE_FAILED_TIP, strings.TrimSuffix(err.Error(), util.Separator)))
             return item.Items, isLocalCache, nil
         }
     }
@@ -529,6 +534,7 @@ func GetApiRegionList(service string, split []string) (*meta.ApiRegionList, bool
         fileCache.Write()
         if item, ok := fileCache.Data.(*meta.ApiRegionList); ok && item.RegionList != nil {
             isLocalCache = true
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_METADATA_FROM_REMOTE_FAILED_TIP, strings.TrimSuffix(err.Error(), util.Separator)))
             return item, isLocalCache, nil
         }
     }
@@ -603,6 +609,7 @@ func getProductTemplate(command *Command, region string) (*meta.ApiDefinition, e
 
     if fileErr == nil && fileCache.IsExpired() {
         fileCache.Write()
+        util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_METADATA_FROM_REMOTE_FAILED_TIP, strings.TrimSuffix(err.Error(), util.Separator)))
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 

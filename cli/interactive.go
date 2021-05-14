@@ -12,11 +12,13 @@ import (
     "strings"
 )
 
-var previousTextLen int
-var currentTextLen int
-var currentBeforeCursorLen int
-var previousBeforeCursor string
-var previousText string
+var (
+    previousTextLen        = 0
+    currentTextLen         = 0
+    currentBeforeCursorLen = 0
+    previousBeforeCursor   = util.NullString
+    previousText           = util.NullString
+)
 
 // 进入交互式模式
 func execPrompt(write io.Writer) {

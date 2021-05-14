@@ -117,6 +117,7 @@ func updateInitEN() {
     dictEN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "The obtained CLI tool of the latest version is abnormal."
     dictEN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "Failed to delete the file .hcloud.exe.old."
     dictEN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "Please re-enter interactive mode."
+    dictEN[MSG_INTERACTIVE_MODE_NOT_SUPPORTED_IN_CLOUDSHELL] = "This environment does not support the interactive mode."
 }
 
 func configInitEN() {
@@ -310,6 +311,8 @@ func openApiInitEN() {
     dictEN[MSG_META_PARAM_NOT_ARRAY_ERROR] = "The %s parameter in the message body is not an array."
     dictEN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "%s in the command line is a multi-version API, and the latest version %s of the API is used by default. To specify another version, please modify the API name to \"%s/versionNumber\"."
     dictEN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "Failed to construct the request body. An exception occurred when parsing the %s parameter's % level. Clear the cache and try again."
+    dictEN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "Failed to exchange the current token: %s"
+    dictEN[MSG_GET_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain remote data: %s. Expired local data will be used."
 }
 
 func otherInitEN() {

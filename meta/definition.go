@@ -44,9 +44,9 @@ type InnerParam struct {
     Usage            string        `yaml:"usage"`            // 使用说明
     Pattern          string        `yaml:"pattern"`          // string 类型 校验规则
     SpecType         string        `yaml:"specType"`         // string 类型 标识当前参数是oneOf，allOf，anyOf中的一种
-    CollectionFormat string        `yaml:"collectionFormat"` //2.0数组类型的格式
-    Style            string        `yaml:"style"`            //3.0数组类型的格式
-    Explode          bool          `yaml:"explode"`          //3.数组的每个值是否生成单独的参数
+    CollectionFormat string        `yaml:"collectionFormat"` // 2.0数组类型的格式
+    Style            string        `yaml:"style"`            // 3.0数组类型的格式
+    Explode          bool          `yaml:"explode"`          // 3.0数组的每个值是否生成单独的参数
 }
 
 type ApiDefinition struct {
