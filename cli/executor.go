@@ -434,7 +434,7 @@ func getRegionValueFromCmdProfile(cliProfileValue, nonCliProfileValue string) (r
     var profileName string
     c, err := config.GetConfiguration()
     if err != nil {
-        util.CLIDebug(err.Error())
+        util.CLIDebug("Get region from profile err: " + err.Error())
         return
     }
     profileName = c.CurrentProfile

@@ -2,6 +2,7 @@
 package config
 
 import (
+    "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -147,6 +148,13 @@ func TestCreateRootFile(t *testing.T) {
 func TestUpdateCipher(t *testing.T) {
     err := meta.SetDefaultPath()
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    if util.CliLog == nil {
+        util.CliLog = logrus.New()
+    }
+    util.SetCliLoggerFormat("configure", SetOperation)
     var cipher CipherKey
     cipherFile := meta.GetRootPath() + cipherFile
     cipherRoot := meta.GetRootPath() + cipherRoot

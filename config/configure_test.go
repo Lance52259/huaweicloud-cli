@@ -115,6 +115,9 @@ func TestNormalInit(t *testing.T) {
 
     config, err := GetConfiguration()
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
     configuration.Nonce = config.Nonce

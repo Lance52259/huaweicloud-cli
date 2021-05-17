@@ -215,3 +215,12 @@ func TestCheckItemParamKeyValid(t *testing.T) {
     assert.False(t, isItemParam)
 
 }
+
+func TestReplaceSpecialCharacters(t *testing.T) {
+    characters := replaceSpecialCharacters("测试特殊符号替换")
+    assert.Equal(t, "测试特殊符号替换", characters)
+    characters = replaceSpecialCharacters("测试\t特殊\t符号\t替换\t")
+    assert.Equal(t, "测试特殊符号替换", characters)
+    characters = replaceSpecialCharacters("•测试特殊符号替换1,•测试特殊符号替换2")
+    assert.Equal(t, "测试特殊符号替换1,测试特殊符号替换2", characters)
+}

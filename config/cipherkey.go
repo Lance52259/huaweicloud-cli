@@ -155,7 +155,7 @@ func createRootCipher() (string, [4]string, error) {
         }
     }
     if err = util.MakeDirIfNotExist(parentPath); err != nil {
-        return util.NullString, roots, err
+        return util.NullString, roots, util.UseError.FomatError(err)
     }
 
     roots[0] = DefaultRootKey
@@ -191,7 +191,7 @@ func createRootCipher() (string, [4]string, error) {
 func createRootFile(parentPath string, dir string, filename string, data string) error {
     path := filepath.Join(parentPath, dir)
     if err := util.MakeDirIfNotExist(path); err != nil {
-        return err
+        return util.UseError.FomatError(err)
     }
     fileName := filepath.Join(path, filename)
     return writeConfigureFileToLocal(fileName, []byte(data), 0400)
