@@ -91,6 +91,10 @@ func getConfigurationWithProfile(profileName string, p Profile) Configuration {
 
 func TestNormalInit(t *testing.T) {
     _ = meta.SetDefaultPath()
+    if util.CliLog == nil {
+        util.CliLog = logrus.New()
+    }
+    util.SetCliLoggerFormat("configure", InitOperation)
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
     secretKey := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
@@ -111,6 +115,9 @@ func TestNormalInit(t *testing.T) {
 
     config, err := GetConfiguration()
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
     configuration.Nonce = config.Nonce

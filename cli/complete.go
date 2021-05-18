@@ -22,6 +22,7 @@ func openAutoComplete() {
     bin, err := getCliPath()
     if err != nil {
         util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s))
+        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s)))
         return
     }
     installers := getCompleteBash()
@@ -37,6 +38,7 @@ func openAutoComplete() {
         }
     }
     util.Infoln(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS))
+    util.CliLogInfo(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS))
 }
 
 // 关闭自动补全命令
@@ -45,6 +47,7 @@ func closeAutoComplete() {
     bin, err := getCliPath()
     if err != nil {
         util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s))
+        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s)))
         return
     }
     installers := getCompleteBash()
@@ -60,6 +63,7 @@ func closeAutoComplete() {
         }
     }
     util.Infoln(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS))
+    util.CliLogInfo(util.GetMessage(util.MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS))
 }
 
 // (un)install in bashInstaller

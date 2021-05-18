@@ -62,7 +62,7 @@ func (complete *Complete) getApiParamPrompts(compCommand *Command, paramSlice []
         if param.ParamName == util.NullString || util.IsElemInSlice(param.ParamName, printHiddenParams) {
             continue
         }
-        description = param.Usage
+        description = replaceSpecialCharacters(param.Usage)
         if isNeedChangeDescription(&param, category) {
             description = getRegionOrProjectUsage(config.SystemProjectId)
         }
@@ -82,6 +82,14 @@ func (complete *Complete) getApiParamPrompts(compCommand *Command, paramSlice []
         paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + param.ParamName, Description: description})
     }
     return paramSlice
+}
+
+// 替换描述信息中的特殊字符
+func replaceSpecialCharacters(desc string) string {
+    for _, v := range []string{util.Tabs, "•"} {
+        desc = strings.ReplaceAll(desc, v, util.NullString)
+    }
+    return desc
 }
 
 // 根据数组类型参数的名称构建提示时的参数key

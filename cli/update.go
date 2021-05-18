@@ -281,10 +281,12 @@ func upgrade() error {
     util.CLIDebug("Downloading the CLI Tool of the New Version.")
     body, err := sendUpdateRequest(url, contentType, downloadTool)
     if err != nil {
+        util.CliLogError(err)
         return err
     }
 
     if err = checkShaValue(body, url+".sha256"); err != nil {
+        util.CliLogError(err)
         return err
     }
 
@@ -310,6 +312,7 @@ func upgrade() error {
         err = decompressTargzFile(tempPath)
     } else {
         err = fmt.Errorf(util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR))
+        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR)))
     }
 
     if err != nil {
@@ -391,10 +394,12 @@ func updateCli(singleCmd []string, write io.Writer) {
     isLatest, err := isLatestVersion()
     if err != nil {
         util.Errorln(err)
+        util.CliLogError(err)
         return
     }
     if isLatest {
         util.Warnln(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, config.GetVersion()))
+        util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, config.GetVersion()))
         return
     }
 
@@ -408,8 +413,10 @@ func updateCli(singleCmd []string, write io.Writer) {
         return
     }
     util.Infoln(util.GetMessage(util.MSG_UPDATE_SUCCESS))
+    util.CliLogInfo(util.GetMessage(util.MSG_UPDATE_SUCCESS))
     if util.InteractiveMode {
         util.Warnln(util.GetMessage(util.MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS))
+        util.CliLogWarning(util.GetMessage(util.MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS))
         os.Exit(0)
     }
 }

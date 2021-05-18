@@ -71,7 +71,7 @@ func TestGetPromptSuggest(t *testing.T) {
 
     complete.Parameter = []string{"--deBug", "--region=xx"}
     result = complete.getPromptSuggest(paramCommand)
-    assert.Equal(t, 18, len(result))
+    assert.Equal(t, 19, len(result))
     assert.NotContains(t, result, prompt.Suggest{Text: util.ParamDebug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIP)})
     assert.NotContains(t, result, prompt.Suggest{Text: paramRegion, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)})
     assert.Contains(t, result, prompt.Suggest{Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
@@ -82,7 +82,7 @@ func TestGetPromptSuggest(t *testing.T) {
 
     complete.Parameter = []string{"--Debug", "--level=ss", "--profile=xx"}
     result = complete.getPromptSuggest(paramCommand)
-    assert.Equal(t, 18, len(result))
+    assert.Equal(t, 19, len(result))
 }
 
 func TestParseLineForAutoCompletion(t *testing.T) {

@@ -117,6 +117,7 @@ func updateInitCN() {
     dictCN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "获取的最新版本CLI工具异常"
     dictCN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "删除文件.hcloud.exe.old失败"
     dictCN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "请重新进入交互模式"
+    dictCN[MSG_INTERACTIVE_MODE_NOT_SUPPORTED_IN_CLOUDSHELL] = "此环境暂不支持交互模式"
 }
 
 func configInitCN() {
@@ -310,6 +311,8 @@ func openApiInitCN() {
     dictCN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "构造请求体失败:解析%s参数的%s层级时异常,请清除缓存文件后重试"
     dictCN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "命令行中%s是多版本接口,默认使用该接口最新版本%s.若需指定其他版本,请将接口名修改为\"%s/版本号\""
     dictCN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "调用失败,状态码:%s"
+    dictCN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "切换当前token失败:%s"
+    dictCN[MSG_GET_METADATA_FROM_REMOTE_FAILED_TIP] = "获取远程数据失败:%s,将使用已过期的本地数据"
 }
 
 func otherInitCN() {

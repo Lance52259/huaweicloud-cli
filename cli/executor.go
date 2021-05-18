@@ -434,7 +434,7 @@ func getRegionValueFromCmdProfile(cliProfileValue, nonCliProfileValue string) (r
     var profileName string
     c, err := config.GetConfiguration()
     if err != nil {
-        util.CLIDebug(err.Error())
+        util.CLIDebug("Get region from profile err: " + err.Error())
         return
     }
     profileName = c.CurrentProfile
@@ -482,10 +482,11 @@ func doLogCmd(multiLevelCmd []string, write io.Writer) {
             config.LogDetailOperationHelp(operation, write)
             return
         }
+        util.SetCliLoggerFormat(logOperate, config.ShowOperation)
         config.ShowLogConfig(write)
         return
     }
-
+    util.SetCliLoggerFormat(logOperate, config.SetOperation)
     err := checkParamsFormat(multiLevelCmd[3:])
     if err != nil {
         util.UseError.Errorln(err)
@@ -544,6 +545,7 @@ func doConfigureCmd(multiLevelCmd []string, write io.Writer) {
         return
     }
     if operationFunc, ok := config.ConfigureOperations[operation]; ok {
+        util.SetCliLoggerFormat(configureOperate, operation)
         operationFunc(paramMap)
         return
     }
@@ -569,9 +571,11 @@ func doAutoCompleteCmd(multiLevelCmd []string, write io.Writer) {
     }
 
     if strings.EqualFold(operation, config.On) {
+        util.SetCliLoggerFormat(autoCompleteOperate, config.On)
         openAutoComplete()
         return
     }
+    util.SetCliLoggerFormat(autoCompleteOperate, config.Off)
     closeAutoComplete()
 }
 
@@ -685,7 +689,7 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 
     // 数组元素个数校验
     if innerParam.MaxItems != 0 && float64(num) > (innerParam.MaxItems) {
-        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, fmt.Sprintf("%v", innerParam.MinItems), fmt.Sprintf("%v", innerParam.MaxItems)))
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(innerParam.MinItems, 'f', -1, 64), strconv.FormatFloat(innerParam.MaxItems, 'f', -1, 64)))
     }
 
     return nil
@@ -1141,7 +1145,7 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile) erro
 
     if err = exchangeCurrentToken(cliContext.command.hasProjectIdParam, &profile); err != nil {
         util.CliLogWarning(fmt.Sprintf("exchange current Token failed: %v", err))
-        util.CLIDebug(fmt.Sprintf("exchange current Token failed: %v", err))
+        util.Warnln(util.GetMessageWithOneParam(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP, err.Error()))
     }
 
     if err = profile.IsValid(); err != nil {
@@ -1190,10 +1194,9 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
     if err := checkRequiredParam(command, serviceCmd[3:]); err != nil {
         util.UseError.Errorln(err)
         // 根据用户命令行中传入的接口名中是否有版本号，判断提示中是否添加版本信息
-        if len(strings.Split(originOperation, util.RefSeparator)) == 1 {
-            util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_API_HELP_TIP, command.service, strings.Split(command.operation, util.RefSeparator)[0])))
-        } else {
-            util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_API_HELP_TIP, command.service, command.operation)))
+        if len(command.operation) >= len(originOperation) {
+            fmt.Println()
+            util.Warnln(util.GetMessageWithTwoParam(util.MSG_API_HELP_TIP, command.service, command.operation[:len(originOperation)]))
         }
         return
     }
@@ -1225,8 +1228,12 @@ func ProcessCommand(inputCmd []string) {
     write := io.Writer(os.Stdout)
     // 判断是否进入交互式模式
     if util.IsContainParam(util.ParamInteractive, inputCmd) {
-        util.InteractiveMode = true
-        execPrompt(write)
+        if config.CheckCloudShell() {
+            util.Warnln(util.GetMessage(util.MSG_INTERACTIVE_MODE_NOT_SUPPORTED_IN_CLOUDSHELL))
+        } else {
+            util.InteractiveMode = true
+            execPrompt(write)
+        }
         return
     }
 
@@ -1243,11 +1250,7 @@ func ProcessCommand(inputCmd []string) {
         // 上报用户信息
         wg.Add(1)
         go SendHelpReportInfo(util.NullString, inputCmd)
-        if len(inputCmd) < 2 {
-            SystemHelp(false, write)
-        } else {
-            SystemHelp(true, write)
-        }
+        SystemHelp(len(inputCmd) >= 2, write)
         wg.Wait()
         return
     }
@@ -1255,6 +1258,7 @@ func ProcessCommand(inputCmd []string) {
     product := strings.ToLower(inputCmd[1])
     // 处理系统命令
     if operationFunc, ok := CmdOperations[product]; ok {
+        util.SetCliLoggerFormat(product, util.NullString)
         operationFunc(inputCmd, write)
         return
     }

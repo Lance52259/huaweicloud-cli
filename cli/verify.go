@@ -482,7 +482,7 @@ func preCheckHelp(input []string) (bool, error) {
         return true, nil
     }
 
-    if len(input) >= 2 && isParam(input[1]) {
+    if isParam(input[1]) {
         if util.IsHelp(input) {
             return true, nil
         }

@@ -221,7 +221,11 @@ func (bodyMap ApiRequestBodyMap) MarshalXML(encoder *xml.Encoder, startElement x
                 return err
             }
         default:
-            err = encoder.Encode(xmlMapEntry{XMLName: xml.Name{Local: k}, Value: fmt.Sprintf("%v", v)})
+            valueStr, err := util.InterfaceToString(k, v)
+            if err != nil {
+                return err
+            }
+            err = encoder.Encode(xmlMapEntry{XMLName: xml.Name{Local: k}, Value: valueStr})
             if err != nil {
                 return err
             }
@@ -263,7 +267,11 @@ func (bodyItem ApiRequestBodyItem) MarshalXML(encoder *xml.Encoder, startElement
                 return err
             }
         default:
-            err = encoder.Encode(xmlMapEntry{XMLName: xml.Name{Local: startElement.Name.Local}, Value: fmt.Sprintf("%v", v)})
+            valueStr, err := util.InterfaceToString(startElement.Name.Local, v)
+            if err != nil {
+                return err
+            }
+            err = encoder.Encode(xmlMapEntry{XMLName: xml.Name{Local: startElement.Name.Local}, Value: valueStr})
             if err != nil {
                 return err
             }
