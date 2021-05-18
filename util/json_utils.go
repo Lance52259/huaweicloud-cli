@@ -11,7 +11,7 @@ import (
 
 type JsonData = interface{}
 
-var ErrGetFromNullObj = errors.New("get attribute from null object")
+var ErrGetFromNullObj = errors.New("obtain attributes from a null object")
 
 // 返回object形式的指定位置的值
 func GetObject(json JsonData, path, pathSeparator string) interface{} {
@@ -23,12 +23,12 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
     if strings.HasSuffix(current, "]") {
         start := strings.IndexByte(current, '[')
         if start == -1 {
-            CLIDebug("Bad expression, without [ for array. Current is" + current)
+            CLIDebug("Incorrect expression. The array does not contain '['. Entered expression: " + current)
             return nil
         }
         idx, err := strconv.Atoi(current[start+1 : len(current)-1])
         if err != nil {
-            CLIDebug("The array index %s is not an integer, and the entered index is" + current[start+1:len(current)-1])
+            CLIDebug("The array index %s is not an integer. Entered index: " + current[start+1:len(current)-1])
             return nil
         }
         subj := GetObject(json, current[0:start], pathSeparator)
@@ -73,7 +73,7 @@ func getMapValue(jsonMap map[string]interface{}, key string) (interface{}, error
     val, exists := jsonMap[key]
 
     if !exists {
-        return nil, fmt.Errorf("key error: %s not found in object", key)
+        return nil, fmt.Errorf("key error. %s is not found in the object", key)
     }
     return val, nil
 }
@@ -112,12 +112,12 @@ func getByKey(obj interface{}, key string) (interface{}, error) {
             }
         }
 
-        return nil, fmt.Errorf("key error: %s not found in object", key)
+        return nil, fmt.Errorf("key error. %s is not found in the object", key)
     case reflect.Slice:
         // slice we should get from all objects in it.
         return getSliceValue(obj, key)
     default:
-        return nil, fmt.Errorf("object is not map")
+        return nil, fmt.Errorf("the object is not a map")
     }
 }
 
@@ -127,16 +127,16 @@ func getByIdx(obj interface{}, idx int) (interface{}, error) {
         length := reflect.ValueOf(obj).Len()
         if idx >= 0 {
             if idx >= length {
-                return nil, fmt.Errorf("index out of range: len: %v, idx: %v", length, idx)
+                return nil, fmt.Errorf("the index is out of range. Length: %v; index: %v", length, idx)
             }
             return reflect.ValueOf(obj).Index(idx).Interface(), nil
         }
         _idx := length + idx
         if _idx < 0 {
-            return nil, fmt.Errorf("index out of range: len: %v, idx: %v", length, idx)
+            return nil, fmt.Errorf("the index is out of range. Length: %v; index: %v", length, idx)
         }
         return reflect.ValueOf(obj).Index(_idx).Interface(), nil
     default:
-        return nil, fmt.Errorf("object is not Slice")
+        return nil, fmt.Errorf("the object is not a slice")
     }
 }

@@ -19,7 +19,7 @@ const (
 
 func sendRequestForId(ctx *Context) (*http.Response, error) {
     if ctx == nil || ctx.command == nil || ctx.command.definition == nil {
-        return nil, fmt.Errorf("get API details failed")
+        return nil, fmt.Errorf("failed to obtain API details")
     }
     cliRequest := ctx.command.definition.Request
 
@@ -30,19 +30,19 @@ func sendRequestForId(ctx *Context) (*http.Response, error) {
 
     bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
     if err != nil {
-        return nil, fmt.Errorf("build request body failed: " + err.Error())
+        return nil, fmt.Errorf("Failed to generate the request body: " + err.Error())
     }
     body, err := formatRequestData(bodyStr)
     if err != nil {
-        return nil, fmt.Errorf("build request body failed: " + err.Error())
+        return nil, fmt.Errorf("Failed to generate the request body: " + err.Error())
     }
 
     url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, cliRequest.Query)
     request, err := http.NewRequest(cliRequest.Method, url, body)
     if err != nil {
-        return nil, fmt.Errorf("build request failed: " + err.Error())
+        return nil, fmt.Errorf("Failed to generate the request body: " + err.Error())
     }
-    util.CLIDebug("Request url: " + url)
+    util.CLIDebug("Request url is " + url)
     if err := getCredential(request, ctx.profile, ctx.profile.AuthMode); err != nil {
         return nil, err
     }
@@ -58,10 +58,10 @@ func parseResponseToMap(response *http.Response) (map[string]interface{}, error)
         return nil, fmt.Errorf("response is nil")
     }
     if !isSuccess(response.StatusCode) {
-        return nil, fmt.Errorf("api response status code: %v", response.StatusCode)
+        return nil, fmt.Errorf("API response status code is %v", response.StatusCode)
     }
     if response.Body == nil {
-        return nil, fmt.Errorf("response body is empty")
+        return nil, fmt.Errorf("the response body is empty")
     }
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
@@ -83,30 +83,30 @@ func setDomainIdByRemote(profile *config.Profile) {
         region = defaultRegionValue
     }
     if err := checkAndGetAuthYaml(getDomainIdApi, region, getDomainIdCtx); err != nil {
-        util.CLIDebug("Get domain id failed: " + err.Error())
+        util.CLIDebug("Failed to obtain the domain ID: " + err.Error())
         return
     }
     response, err := sendRequestForId(getDomainIdCtx)
     if err != nil {
-        util.CLIDebug("Send request failed when get domain id: " + err.Error())
+        util.CLIDebug("Failed to send request when obtaining the domain ID: " + err.Error())
         return
     }
     domainId, err := parseDomainId(response)
     if err != nil {
-        util.CLIDebug("Parse response failed when get domain id: " + err.Error())
+        util.CLIDebug("Failed to parse the response when obtaining the domain ID. Reason: " + err.Error())
         return
     }
     if err = profile.SetDomainId(config.DomainId, domainId); err != nil {
-        util.CLIDebug("Set domain id failed: domain id incorrect.")
+        util.CLIDebug("Incorrect domain ID.")
         return
     }
-    util.CLIDebug("Get domain id succeeded.")
+    util.CLIDebug("Domain ID obtained.")
 }
 
 func setProjectIdByRemote(profile *config.Profile) {
     region := profile.Region
     if region == util.NullString {
-        util.CLIDebug("Get project id failed: The region parameter is empty.")
+        util.CLIDebug("Failed to obtain the project ID because the region parameter is empty.")
         return
     }
     var getProjectIdCtx = &Context{queryParams: []string{"--name=" + region}, profile: profile}
@@ -114,33 +114,33 @@ func setProjectIdByRemote(profile *config.Profile) {
         region = defaultRegionValue
     }
     if err := checkAndGetAuthYaml(getProjectIdApi, region, getProjectIdCtx); err != nil {
-        util.CLIDebug("Get project id failed: " + err.Error())
+        util.CLIDebug("Failed to obtain the project ID: " + err.Error())
         return
     }
     response, err := sendRequestForId(getProjectIdCtx)
     if err != nil {
-        util.CLIDebug("Send request failed when get project id: " + err.Error())
+        util.CLIDebug("Failed to send request when obtaining the project ID: " + err.Error())
         return
     }
     projectId, isNeedCreateProject, err := parseProjectId(response)
     if err != nil {
         if isNeedCreateProject && profile.AuthMode == meta.XAuthToken && config.IsGlobalService {
-            util.CLIDebug("Has no project id, try create it.")
+            util.CLIDebug("No project ID is available. Create a project ID.")
             projectId, err = createProjectId(profile, region)
             if err != nil {
-                util.CLIDebug("Create project id failed: " + err.Error())
+                util.CLIDebug("Failed to create project ID: " + err.Error())
                 return
             }
-            util.CLIDebug("Create project id succeeded.")
+            util.CLIDebug("Project ID created.")
         } else {
-            util.CLIDebug("Get project id failed: " + err.Error())
+            util.CLIDebug("Failed to obtain the project ID. Reason: " + err.Error())
             return
         }
     } else {
-        util.CLIDebug("Get project id succeeded.")
+        util.CLIDebug("Project ID created.")
     }
     if err = profile.SetProjectId(userProjectId, projectId); err != nil {
-        util.CLIDebug("Set project id failed: project id incorrect.")
+        util.CLIDebug("Incorrect project ID.")
         return
     }
 }
@@ -151,7 +151,7 @@ func createProjectId(profile *config.Profile, region string) (string, error) {
         return util.NullString, err
     }
     if !util.IsElemInSlice(region, publicRegionList) {
-        return util.NullString, fmt.Errorf("no permission to create project id in %s", region)
+        return util.NullString, fmt.Errorf("no permission to create project ID in %s", region)
     }
 
     if profile.DomainId == util.NullString {
@@ -163,15 +163,15 @@ func createProjectId(profile *config.Profile, region string) (string, error) {
         profile:    profile,
     }
     if err := checkAndGetAuthYaml(createProjectIdApi, region, createProjectIdCtx); err != nil {
-        return util.NullString, fmt.Errorf("Create project id failed: " + err.Error())
+        return util.NullString, fmt.Errorf("Failed to create the project ID: " + err.Error())
     }
     response, err := sendRequestForId(createProjectIdCtx)
     if err != nil {
-        return util.NullString, fmt.Errorf("Create project id failed: " + err.Error())
+        return util.NullString, fmt.Errorf("Failed to create the project ID: " + err.Error())
     }
     projectId, err := parseNewProjectId(response)
     if err != nil {
-        return util.NullString, fmt.Errorf("Create project id failed: " + err.Error())
+        return util.NullString, fmt.Errorf("Failed to create the project ID. Reason: " + err.Error())
     }
     return projectId, err
 }
@@ -179,15 +179,15 @@ func createProjectId(profile *config.Profile, region string) (string, error) {
 func getPublicRegionList(profile *config.Profile, region string) ([]string, error) {
     listRegionCtx := &Context{profile: profile}
     if err := checkAndGetAuthYaml(listRegionsApi, region, listRegionCtx); err != nil {
-        return nil, fmt.Errorf("get public region failed: " + err.Error())
+        return nil, fmt.Errorf("Failed to obtain the public region: " + err.Error())
     }
     response, err := sendRequestForId(listRegionCtx)
     if err != nil {
-        return nil, fmt.Errorf("get public region failed: " + err.Error())
+        return nil, fmt.Errorf("Failed to obtain the public region: " + err.Error())
     }
     publicRegionList, err := parsePublicRegionList(response)
     if err != nil {
-        return nil, fmt.Errorf("get public region failed: " + err.Error())
+        return nil, fmt.Errorf("Failed to obtain the public region. Reason: " + err.Error())
     }
     return publicRegionList, err
 }
@@ -199,14 +199,14 @@ func parseDomainId(response *http.Response) (string, error) {
     }
     domainIdInterface, ok := dataMap["domains"]
     if !ok {
-        return util.NullString, fmt.Errorf("response body is incorrect")
+        return util.NullString, fmt.Errorf("incorrect response body")
     }
     domainIdList, ok := domainIdInterface.([]interface{})
     if !ok || len(domainIdList) == 0 {
-        return util.NullString, fmt.Errorf("response body has no domain id")
+        return util.NullString, fmt.Errorf("the response body does not contain a domain ID")
     }
     if len(domainIdList) > 1 {
-        return util.NullString, fmt.Errorf("response body has multiple domain IDs")
+        return util.NullString, fmt.Errorf("the response body contains multiple domain IDs")
     }
     domainIdMap, ok := domainIdList[0].(map[string]interface{})
     if !ok {
@@ -225,27 +225,27 @@ func parseProjectId(response *http.Response) (string, bool, error) {
     }
     projectIdInterface, ok := dataMap["projects"]
     if !ok {
-        return util.NullString, false, fmt.Errorf("response body is incorrect")
+        return util.NullString, false, fmt.Errorf("incorrect response body")
     }
 
     projectIdList, ok := projectIdInterface.([]interface{})
     if !ok {
-        return util.NullString, false, fmt.Errorf("response body not an array")
+        return util.NullString, false, fmt.Errorf("the response body is not an array")
     }
     if len(projectIdList) == 0 {
-        return util.NullString, true, fmt.Errorf("response body has no project id")
+        return util.NullString, true, fmt.Errorf("the response body does not contain a project ID")
     }
     if len(projectIdList) > 1 {
-        return util.NullString, false, fmt.Errorf("response body has multiple project IDs")
+        return util.NullString, false, fmt.Errorf("the response body contains multiple project IDs")
     }
     projectIdMap, ok := projectIdList[0].(map[string]interface{})
     if !ok {
-        return util.NullString, false, fmt.Errorf("response body has no project id")
+        return util.NullString, false, fmt.Errorf("the response body does not contain a project ID")
     }
     if projectIdStr, ok := projectIdMap["id"].(string); ok {
         return projectIdStr, false, nil
     }
-    return util.NullString, false, fmt.Errorf("response body has no project id")
+    return util.NullString, false, fmt.Errorf("the response body does not contain a project ID")
 }
 
 func parseNewProjectId(response *http.Response) (string, error) {
@@ -255,16 +255,16 @@ func parseNewProjectId(response *http.Response) (string, error) {
     }
     idInterface, ok := dataMap["project"]
     if !ok {
-        return util.NullString, fmt.Errorf("response body is incorrect")
+        return util.NullString, fmt.Errorf("incorrect response body")
     }
 
     idList, ok := idInterface.(map[string]interface{})
     if !ok {
-        return util.NullString, fmt.Errorf("response body has no project id")
+        return util.NullString, fmt.Errorf("the response body does not contain a project ID")
     }
     projectId, ok := idList["id"].(string)
     if !ok {
-        return util.NullString, fmt.Errorf("response body has no project id")
+        return util.NullString, fmt.Errorf("the response body does not contain a project ID")
     }
     return projectId, err
 }
@@ -273,18 +273,18 @@ func parsePublicRegionList(response *http.Response) ([]string, error) {
     dataMap, err := parseResponseToMap(response)
     idInterface, ok := dataMap["regions"]
     if !ok {
-        return nil, fmt.Errorf("response body is incorrect")
+        return nil, fmt.Errorf("incorrect response body")
     }
     regionList, ok := idInterface.([]interface{})
     if !ok || len(regionList) == 0 {
-        return nil, fmt.Errorf("response body is incorrect")
+        return nil, fmt.Errorf("incorrect response body")
     }
     var publicRegionList []string
     var publicRegionStr string
     for _, region := range regionList {
         regionMap, ok := region.(map[string]interface{})
         if !ok {
-            return nil, fmt.Errorf("response body is incorrect")
+            return nil, fmt.Errorf("incorrect response body")
         }
         if publicRegionStr, ok = regionMap["id"].(string); !ok || publicRegionStr == util.NullString {
             continue

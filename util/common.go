@@ -227,7 +227,7 @@ func replaceUnicode(input, service string) (string, string) {
     var bodyMap interface{}
     err = ConvertStrToMap(input, &bodyMap)
     if err != nil {
-        CLIDebug(fmt.Sprintf("Convert string to map err while executor. err: %v", err))
+        CLIDebug("Failed to convert a string to a map. Reason: " + err.Error())
         if service != NullString {
             return value, GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
         }
@@ -473,7 +473,7 @@ func RemovePath(paths ...string) {
         if _, err := os.Stat(path); !os.IsNotExist(err) {
             err := os.RemoveAll(path)
             if err != nil {
-                CLIDebug(fmt.Sprintf("Failed to delete file : %s.", path))
+                CLIDebug("Failed to delete the file named " + path)
             }
         }
     }
@@ -483,7 +483,7 @@ func RemovePath(paths ...string) {
 func RenamePath(oldPath, newPath string) {
     if _, err := os.Stat(oldPath); err == nil {
         if err := os.Rename(oldPath, newPath); err != nil {
-            CLIDebug(fmt.Sprintf("Failed to rename file %s.", oldPath))
+            CLIDebug("Failed to rename the file named " + oldPath)
         }
     }
 }

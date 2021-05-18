@@ -231,6 +231,7 @@ func checkRequiredParam(command *Command, inputParams []string) error {
     }
 
     var isMissRequire bool
+    var missedRequiredParam string
     for ii := 0; ii < len(requiredParams); ii++ {
 
         isMissRequire = true
@@ -252,8 +253,11 @@ func checkRequiredParam(command *Command, inputParams []string) error {
         }
 
         if isMissRequire {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requireParam.ParamName))
+            missedRequiredParam += requireParam.ParamName + util.Tabs
         }
+    }
+    if len(missedRequiredParam) > 0 {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, missedRequiredParam))
     }
 
     return nil
@@ -536,7 +540,7 @@ func checkTimeoutParams(commandStr []string) error {
     }
 
     if isReadTimeoutFromCommand && isConnectTimeoutFromCommand {
-        util.CLIDebug(fmt.Sprintf("ReadTimeout: %gs , ConnectTimeout: %gs", TimeoutMap[config.ReadTimeout].Seconds(), TimeoutMap[config.ConnectTimeout].Seconds()))
+        util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %gs and %gs respectively.", TimeoutMap[config.ReadTimeout].Seconds(), TimeoutMap[config.ConnectTimeout].Seconds()))
         return nil
     }
 
@@ -559,7 +563,7 @@ func checkTimeoutParams(commandStr []string) error {
             TimeoutMap[config.ReadTimeout] = time.Duration(currentProfile.ReadTimeout) * time.Second
         }
     }
-    util.CLIDebug(fmt.Sprintf("ReadTimeout: %gs , ConnectTimeout: %gs", TimeoutMap[config.ReadTimeout].Seconds(), TimeoutMap[config.ConnectTimeout].Seconds()))
+    util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %gs and %gs respectively.", TimeoutMap[config.ReadTimeout].Seconds(), TimeoutMap[config.ConnectTimeout].Seconds()))
     return nil
 }
 

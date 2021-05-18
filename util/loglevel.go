@@ -229,11 +229,11 @@ func SetCliAbsPath() error {
     // 执行命令时的绝对路径
     CliHome, err = filepath.Abs(filepath.Dir(cmd))
     if err != nil {
-        CLIDebug("Failed to get cli home.")
+        CLIDebug("Failed to obtain the CLI path.")
         return err
     }
     cliName := filepath.Base(cmd)
-    CLIDebug(fmt.Sprintf("cliName=%s", cliName))
+    CLIDebug("CliName is " + cliName)
     if !strings.HasSuffix(cliName, binarySuffix) && IsWindows() {
         cliName = cliName + binarySuffix
     }
@@ -244,7 +244,7 @@ func SetCliAbsPath() error {
         RemovePath(filepath.Join(CliHome, hCloudOld))
         return nil
     }
-    CLIDebug(fmt.Sprintf("%s is not exist.", CliFileAbsPath))
+    CLIDebug(CliFileAbsPath + " does not exist.")
     // 不存在则需从path中查找 windows不区分大小写，linux为大写PATH
     pathArray := strings.Split(os.Getenv(pathEnvironmentVar), string(os.PathListSeparator))
     for _, path := range pathArray {

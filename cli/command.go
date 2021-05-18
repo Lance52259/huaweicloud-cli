@@ -244,7 +244,7 @@ func (c *Command) execute(cliContext *Context) {
     if waitOpera != nil && isSuccess(response.StatusCode) {
         waitCtx, err := buildWaitContext(cliContext, response)
         if err != nil {
-            fmt.Println(util.CliError.FomatError(err), " please check the command status by job id")
+            fmt.Println(util.CliError.FomatError(err), " ,please check the command status by job id.")
             processResponse(response, cliContext)
             return
         }
@@ -266,7 +266,7 @@ func sliceColumnPrint(services []string) error {
     maxElemLen := getSliceElemMaxLen(services) + 2
     row, cols := getPrintRowAndCol(len(services), maxElemLen)
     if row == -1 && cols == -1 {
-        return fmt.Errorf("sliceColumnPrint failed")
+        return fmt.Errorf("failed to get row and cols")
     }
 
     result := make([][]string, row)

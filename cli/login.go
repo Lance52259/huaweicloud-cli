@@ -203,7 +203,7 @@ func processUserAuth(ctx *Context) (string, error) {
     if err != nil {
         return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
-    util.CLIDebug("Request url: " + url)
+    util.CLIDebug("Request url is " + url)
     response, err := sendRequest(request, -1)
     if err != nil {
         return util.NullString, err
@@ -336,12 +336,12 @@ func createAndSetAnonymousProfile(cliContext *Context, tempProfile *config.Profi
     tempProfile.AuthMode = meta.AkSk
     key, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
-        util.CLIDebug("Failed to generate key.")
+        util.CLIDebug("Failed to generate a key.")
         return util.CliError.FomatError(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
     }
     nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
-        util.CLIDebug("Failed to generate nonce.")
+        util.CLIDebug("Failed to generate a nonce.")
         return util.CliError.FomatError(util.GetMessage(util.MSG_AUTH_FAILED_ERROR))
     }
     tempProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
@@ -379,12 +379,12 @@ func createAndSetUserProfile(cliContext *Context, tempProfile *config.Profile) e
     tempProfile.AuthMode = meta.XAuthToken
     key, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
-        util.CLIDebug("Failed to generate key.")
+        util.CLIDebug("Failed to generate a key.")
         return util.CliError.FomatError(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
     }
     nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
-        util.CLIDebug("Failed to generate nonce.")
+        util.CLIDebug("Failed to generate a nonce.")
         return util.CliError.FomatError(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
     }
     tempProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})

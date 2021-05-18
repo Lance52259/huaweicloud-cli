@@ -387,7 +387,7 @@ func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest) error {
         cliRequest.Headers = append(cliRequest.Headers, util.ParamPrefix+xDomainId+util.EqualSign+ctx.profile.DomainId)
         return nil
     }
-    return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR))
+    return util.UseError.FomatError(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR))
 }
 
 // 非全局服务的AK/SK模式时，请求头添加 "X-Project-Id"
