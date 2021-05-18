@@ -227,7 +227,7 @@ func replaceUnicode(input, service string) (string, string) {
     var bodyMap interface{}
     err = ConvertStrToMap(input, &bodyMap)
     if err != nil {
-        CLIDebug("Failed to convert a string to a map. Reason: " + err.Error())
+        CLIDebug("Failed to convert a string to a map: " + err.Error())
         if service != NullString {
             return value, GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
         }

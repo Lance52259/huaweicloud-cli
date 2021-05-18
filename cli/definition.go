@@ -324,3 +324,5 @@ var (
         config.ProfileField, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum,
         config.ConnectTimeout, config.ReadTimeout, config.RetryCount}
 )
+
+const maxParamPrintCount = 10

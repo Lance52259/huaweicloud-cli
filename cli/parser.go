@@ -731,27 +731,28 @@ func setItemType(paramMap map[string]interface{}, inParam *meta.InnerParam) {
 }
 
 // 合并参数：把tmpValue的属性合并进value中
-func setArrayParamValue(tmpValue interface{}, value interface{}) (interface{}, error) {
+func setArrayParamValue(tmpValue, value interface{}, key string) (interface{}, error) {
     if tmpValueArr, ok := tmpValue.([]interface{}); ok {
         // 合并array类型参数的allOf标签下的参数，构造数据时是长度为1的数组,参见parseProperties()，故只处理层级0；若allOf ref的参数为array，则allOf properties的必定为array
         valueArr, isExist := value.([]interface{})
         if !isExist {
-            util.CLIDebug("Failed to merge the allOf parameters because the merging parties are not an array.")
+            util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameters because the merging parties are not an array.", key))
             return nil, util.OpenApiError.FomatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
         }
         if len(tmpValueArr) == 0 {
             return value, nil
         }
         tmpValueMap, ok := tmpValueArr[0].(map[string]interface{})
+
         if !ok {
-            util.CLIDebug("Failed to merge the allOf parameters because the merging parties are not a map.")
+            util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameters because the merging parties are not a map.", key))
             return nil, util.OpenApiError.FomatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
         }
         for key := range tmpValueMap {
             if tmpV, isExist := valueArr[0].(map[string]interface{}); isExist {
                 tmpV[key] = tmpValueMap[key]
             } else {
-                util.CLIDebug("Failed to merge the allOf parameters because the merging parties are an empty array.")
+                util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameters because the merging parties are an empty array.", key))
                 return nil, util.OpenApiError.FomatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
             }
         }
@@ -761,7 +762,7 @@ func setArrayParamValue(tmpValue interface{}, value interface{}) (interface{}, e
             if tmpV, isExist := value.(map[string]interface{}); isExist {
                 tmpV[key] = tmpValueMap[key]
             } else {
-                util.CLIDebug("Failed to merge the oneOf parameters because the merging parties are not a map.")
+                util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameters because the merging parties are not a map.", key))
                 return nil, util.OpenApiError.FomatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
             }
         }
@@ -837,7 +838,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
                 value = tmpValue
                 continue
             }
-            value, err = setArrayParamValue(tmpValue, value)
+            value, err = setArrayParamValue(tmpValue, value, inParam.SpecType)
             if err != nil {
                 return nil, err
             }

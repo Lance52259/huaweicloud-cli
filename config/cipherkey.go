@@ -235,7 +235,7 @@ func UpdateCipher() {
 
     // 备份config.json文件内容
     if err = util.CopyFile(configPath, configPathBak); err != nil {
-        util.CLIDebug("Failed to copy the configuration file. Reason: " + err.Error())
+        util.CLIDebug("Failed to copy the configuration file: " + err.Error())
         return
     }
     defer util.RemovePath(configPathBak)

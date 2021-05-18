@@ -56,7 +56,7 @@ func (fc *FileCache) Write() {
 
     dataByte, err := fc.Data.GetBytes()
     if err != nil {
-        util.CLIDebug("Failed to obtain the cached bytes. Reason: " + err.Error())
+        util.CLIDebug("Failed to obtain the cached bytes: " + err.Error())
         return
     }
 

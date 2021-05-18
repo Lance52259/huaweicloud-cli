@@ -33,7 +33,7 @@ var minColWide = 3
 func TableOutput(body string, outputDef *TablePrintInfo) {
     var value interface{}
     if err := json.Unmarshal([]byte(body), &value); err != nil {
-        CLIDebug("An error occurred when outputting table data. Reason: " + err.Error())
+        CLIDebug("An error occurred when outputting table data: " + err.Error())
         Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR))
         PrintPrettyJson(body, nil)
         return

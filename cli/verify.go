@@ -231,7 +231,7 @@ func checkRequiredParam(command *Command, inputParams []string) error {
     }
 
     var isMissRequire bool
-    var missedRequiredParam string
+    var missedRequiredParam []string
     for ii := 0; ii < len(requiredParams); ii++ {
 
         isMissRequire = true
@@ -253,14 +253,21 @@ func checkRequiredParam(command *Command, inputParams []string) error {
         }
 
         if isMissRequire {
-            missedRequiredParam += requireParam.ParamName + util.Tabs
+            missedRequiredParam = append(missedRequiredParam, requireParam.ParamName)
         }
     }
-    if len(missedRequiredParam) > 0 {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, missedRequiredParam))
-    }
 
-    return nil
+    if len(missedRequiredParam) < 1 {
+        return nil
+    }
+    if len(missedRequiredParam) == 1 {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, missedRequiredParam[0]))
+    }
+    if len(missedRequiredParam) > maxParamPrintCount {
+        missedRequiredParam = append(missedRequiredParam[:maxParamPrintCount], "...")
+    }
+    requiredParamStr := util.NewlineSeparator + strings.Join(missedRequiredParam, util.NewlineSeparator)
+    return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requiredParamStr))
 }
 
 // 将参数中数组的索引转为模板中的N

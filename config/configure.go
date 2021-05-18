@@ -390,7 +390,7 @@ func GetConfiguration() (Configuration, error) {
         configPathBak := meta.GetRootPath() + configFileBak
         err = util.CopyFile(configPath, configPathBak)
         if err != nil {
-            util.CLIDebug("Failed to copy the file. Reason: " + err.Error())
+            util.CLIDebug("Failed to copy the file: " + err.Error())
             return configuration, util.UseError.FomatError(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR))
         }
         defer util.RemovePath(configPathBak)
@@ -400,7 +400,7 @@ func GetConfiguration() (Configuration, error) {
         // 将projectId转换为明文存储
         err = decryptProfileProjectId(&configuration)
         if err != nil {
-            util.CLIDebug("Failed to obtain the project ID. Reason: " + err.Error())
+            util.CLIDebug("Failed to obtain the project ID: " + err.Error())
             util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
             return configuration, util.CliError.FomatError(err)
         }
@@ -943,14 +943,14 @@ func Show(paramMap map[string]string) {
     }
     jsonStr, err := json.Marshal(profile)
     if err != nil {
-        util.CLIDebug("Failed to marshal the profile. Reason: " + err.Error())
+        util.CLIDebug("Failed to marshal the profile: " + err.Error())
         util.CliError.Errorln(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR))
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR)))
         return
     }
     var str bytes.Buffer
     if err = json.Indent(&str, jsonStr, util.NullString, "    "); err != nil {
-        util.CLIDebug("Failed to indent the bytes. Reason: " + err.Error())
+        util.CLIDebug("Failed to indent the bytes: " + err.Error())
         util.CliError.Errorln(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR))
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR)))
         return
@@ -989,7 +989,7 @@ func processSensitiveValue(profile *Profile) error {
 func getJsonByte(config interface{}) ([]byte, error) {
     jsonByte, err := json.Marshal(config) // 转换成JSON返回的是byte[]
     if err != nil {
-        util.CLIDebug("Failed to marshal the profile. Reason: " + err.Error())
+        util.CLIDebug("Failed to marshal the profile: " + err.Error())
         return nil, err
     }
     return jsonByte, nil
@@ -1024,7 +1024,7 @@ func List(paramMap map[string]string) {
     var str bytes.Buffer
     err = json.Indent(&str, jsonStr, util.SpaceStr, util.Tabs)
     if err != nil {
-        util.CLIDebug("Failed to indent the bytes. Reason: " + err.Error())
+        util.CLIDebug("Failed to indent the bytes: " + err.Error())
         util.CliError.Errorln(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR))
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR)))
         return

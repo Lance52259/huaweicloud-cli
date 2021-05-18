@@ -28,7 +28,7 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
         }
         idx, err := strconv.Atoi(current[start+1 : len(current)-1])
         if err != nil {
-            CLIDebug("The array index %s is not an integer. Entered index: " + current[start+1:len(current)-1])
+            CLIDebug(fmt.Sprintf("The array index %s is not an integer." + current[start+1:len(current)-1]))
             return nil
         }
         subj := GetObject(json, current[0:start], pathSeparator)
