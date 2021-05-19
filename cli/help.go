@@ -316,7 +316,6 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
         fileCache.Write()
         if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
             isLocalCache = true
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_METADATA_FROM_REMOTE_FAILED_TIP, strings.TrimSuffix(err.Error(), util.Separator)))
             return item, isLocalCache, nil
         }
     }
@@ -352,7 +351,6 @@ func getAllService() ([]meta.ServiceDefinition, bool, error) {
         item, ok := fileCache.Data.(*meta.ServiceList)
         if ok && item.GlobalServer != nil {
             isLocalCache = true
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_METADATA_FROM_REMOTE_FAILED_TIP, strings.TrimSuffix(err.Error(), util.Separator)))
             return item.Items, isLocalCache, nil
         }
     }
@@ -361,7 +359,7 @@ func getAllService() ([]meta.ServiceDefinition, bool, error) {
 }
 
 func getServicesFromRemote(requestUrl string) ([]meta.ServiceDefinition, error) {
-    util.CLIDebug("ServicesUrl=" + requestUrl)
+    util.CLIDebug("ServicesUrl is " + requestUrl)
     request, err := http.NewRequest(getMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
@@ -374,7 +372,7 @@ func getServicesFromRemote(requestUrl string) ([]meta.ServiceDefinition, error) 
             requestUrl = config.ServicesUrlBackup
             return getServicesFromRemote(requestUrl)
         }
-        util.CLIDebug(fmt.Sprintf("Failed to get services from [%v].", config.ServicesUrl))
+        util.CLIDebug(fmt.Sprintf("Failed to obtain the service from [%v].", config.ServicesUrl))
         return nil, err
     }
 
@@ -433,7 +431,7 @@ func getApiDetailFromRemote(command *Command, requestUrl string, operation []str
     if len(operation) == 2 {
         url += "&info_version=" + operation[1]
     }
-    util.CLIDebug(fmt.Sprintf("ApiUrl=%v", url))
+    util.CLIDebug("ApiUrl is " + url)
     request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
@@ -467,7 +465,7 @@ func getApiDetailFromRemote(command *Command, requestUrl string, operation []str
 }
 
 func getOperationsFromRemote(service, requestUrl string) (operationList *meta.OperationList, err error) {
-    util.CLIDebug(fmt.Sprintf("ApiListUrl=%v", requestUrl))
+    util.CLIDebug("ApiListUrl is " + requestUrl)
 
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
@@ -534,7 +532,6 @@ func GetApiRegionList(service string, split []string) (*meta.ApiRegionList, bool
         fileCache.Write()
         if item, ok := fileCache.Data.(*meta.ApiRegionList); ok && item.RegionList != nil {
             isLocalCache = true
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_METADATA_FROM_REMOTE_FAILED_TIP, strings.TrimSuffix(err.Error(), util.Separator)))
             return item, isLocalCache, nil
         }
     }
@@ -547,7 +544,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string) 
     if len(operation) == 2 {
         regionListUrl += "&info_version=" + operation[1]
     }
-    util.CLIDebug(fmt.Sprintf("RegionListUrl=%v", regionListUrl))
+    util.CLIDebug("RegionListUrl is " + regionListUrl)
     request, err := http.NewRequest(getMethod, regionListUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_GET_API_REGION_LIST_ERROR, err.Error()))
@@ -609,7 +606,6 @@ func getProductTemplate(command *Command, region string) (*meta.ApiDefinition, e
 
     if fileErr == nil && fileCache.IsExpired() {
         fileCache.Write()
-        util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_METADATA_FROM_REMOTE_FAILED_TIP, strings.TrimSuffix(err.Error(), util.Separator)))
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 

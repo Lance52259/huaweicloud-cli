@@ -33,7 +33,7 @@ var minColWide = 3
 func TableOutput(body string, outputDef *TablePrintInfo) {
     var value interface{}
     if err := json.Unmarshal([]byte(body), &value); err != nil {
-        CLIDebug("An error occurred when outputting the data in a table. Reason: " + err.Error())
+        CLIDebug("An error occurred when outputting table data: " + err.Error())
         Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR))
         PrintPrettyJson(body, nil)
         return
@@ -148,7 +148,7 @@ func compatibleInput(outputDef *TablePrintInfo, value interface{}) interface{} {
 
 // 打印map类型数据
 func getMapKind(outputDef *TablePrintInfo, specifiedValue interface{}, terminalWide int) {
-    CLIDebug("Start printing map data.")
+    CLIDebug("Starting to print the data of the map type…")
     // 校验cols中字段
     if err := checkCols(specifiedValue, outputDef); err != nil {
         UseError.Errorln(err)
@@ -157,7 +157,7 @@ func getMapKind(outputDef *TablePrintInfo, specifiedValue interface{}, terminalW
 
     lineCols := list.New()
     // 组装表头信息
-    if err := tableHeaderAssembl(lineCols, outputDef.Fileds, terminalWide, ColsParamKey); err != nil {
+    if err := tableHeaderAssemble(lineCols, outputDef.Fileds, terminalWide, ColsParamKey); err != nil {
         UseError.Errorln(err)
         return
     }
@@ -192,7 +192,7 @@ func getMapKind(outputDef *TablePrintInfo, specifiedValue interface{}, terminalW
 
 // 打印数组或切片类型的数据
 func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, terminalWide int) {
-    CLIDebug("Start printing data of the array or slice type.")
+    CLIDebug("Starting to print the data of the array or slice type…")
     count := reflect.ValueOf(specifiedValue).Len()
     if count <= 0 {
         UseError.Errorln(GetMessage(MSG_EMPTY_SLICE_ERROR))
@@ -214,7 +214,7 @@ func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
     }
     lineCols := list.New()
     // 组装表头信息
-    if err := tableHeaderAssembl(lineCols, outputDef.Fileds, terminalWide, ColsParamKey); err != nil {
+    if err := tableHeaderAssemble(lineCols, outputDef.Fileds, terminalWide, ColsParamKey); err != nil {
         UseError.Errorln(err)
         return
     }
@@ -269,7 +269,7 @@ func checkCols(value interface{}, outputDef *TablePrintInfo) error {
 
 // 打印普通类型数据
 func getBasicKind(outputDef *TablePrintInfo, specifiedValue interface{}, terminalWide int) {
-    CLIDebug("Start printing data of the basic type.")
+    CLIDebug("Starting to print the data of the basic type…")
     lineCols := list.New()
     paths := strings.Split(outputDef.TablePath, Separator)
     if len(outputDef.Fileds) == 0 {
@@ -290,7 +290,7 @@ func getBasicKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
     }
 
     // 组装表头信息
-    if err := tableHeaderAssembl(lineCols, outputDef.Fileds, terminalWide, ColsParamKey); err != nil {
+    if err := tableHeaderAssemble(lineCols, outputDef.Fileds, terminalWide, ColsParamKey); err != nil {
         UseError.Errorln(err)
         return
     }
@@ -308,7 +308,7 @@ func getBasicKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
 }
 
 // 组装表头信息
-func tableHeaderAssembl(lineCols *list.List, colArray []string, terminalWide int, colsParamKey string) error {
+func tableHeaderAssemble(lineCols *list.List, colArray []string, terminalWide int, colsParamKey string) error {
     if len(colArray) == 1 && colArray[0] == TableNum || colArray == nil {
         return fmt.Errorf(GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, colsParamKey))
     }
@@ -452,7 +452,7 @@ func getTerminalWide() (int, error) {
     terminalWide, err := GetTermBoxWide()
     if err != nil {
         if !IsWindows() {
-            return -1, fmt.Errorf(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, "Failed to get terminal width:"+err.Error()))
+            return -1, fmt.Errorf(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, "failed to get terminal width, "+err.Error()))
         }
         Warnln(GetMessage(MSG_OUTPUT_CHANGE_TERMINAL_ERROR))
         terminalWide = 120

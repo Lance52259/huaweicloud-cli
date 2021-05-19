@@ -312,7 +312,6 @@ func openApiInitCN() {
     dictCN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "命令行中%s是多版本接口,默认使用该接口最新版本%s.若需指定其他版本,请将接口名修改为\"%s/版本号\""
     dictCN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "调用失败,状态码:%s"
     dictCN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "切换当前token失败:%s"
-    dictCN[MSG_GET_METADATA_FROM_REMOTE_FAILED_TIP] = "获取远程数据失败:%s,将使用已过期的本地数据"
 }
 
 func otherInitCN() {

@@ -862,12 +862,12 @@ func TestSetItemBody(t *testing.T) {
 func TestSetArrayParamValue(t *testing.T) {
     tmpValue := map[string]interface{}{"test1": "aaa", "test2": 22.2}
     value := map[string]interface{}{util.NullString: tmpValue}
-    targetValue, err := setArrayParamValue(tmpValue, value)
+    targetValue, err := setArrayParamValue(tmpValue, value, util.NullString)
     assert.Nil(t, err)
     assert.Equal(t, 3, len(targetValue.(map[string]interface{})))
     tmpValue1 := []interface{}{map[string]interface{}{"test1a": "aaa", "test2a": 22.2}}
     value1 := []interface{}{map[string]interface{}{util.NullString: tmpValue}}
-    targetValue1, err := setArrayParamValue(tmpValue1, value1)
+    targetValue1, err := setArrayParamValue(tmpValue1, value1, util.NullString)
     assert.Nil(t, err)
     assert.Equal(t, 3, len(targetValue1.([]interface{})[0].(map[string]interface{})))
 }

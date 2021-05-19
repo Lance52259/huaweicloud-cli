@@ -231,7 +231,6 @@ func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte,
 }
 
 func getShaValue(url, contentType string) (string, error) {
-    util.CLIDebug("Verifying the CLI Tool of the New Version.")
     body, err := sendUpdateRequest(url, contentType, checkSha)
     if err != nil {
         return util.NullString, err
@@ -253,6 +252,7 @@ func calShaValue(body []byte) (string, error) {
 
 // 升级前校验
 func checkShaValue(body []byte, url string) error {
+    util.CLIDebug("Starting to check the integrity of the tool…")
     shaValue, err := getShaValue(url, tagApplicationJson)
     if err != nil {
         return err
@@ -278,7 +278,7 @@ func upgrade() error {
         fileName = "huaweicloud-cli-" + systemType + util.ParamOnePrefix + runtime.GOARCH + util.ParamOnePrefix + meta.EnvType + util.Separator + fileType
     }
     url := config.DepositoryUrl + "latest/" + fileName
-    util.CLIDebug("Downloading the CLI Tool of the New Version.")
+    util.CLIDebug("Downloading the CLI tool of the new version…")
     body, err := sendUpdateRequest(url, contentType, downloadTool)
     if err != nil {
         util.CliLogError(err)
@@ -326,11 +326,11 @@ func upgrade() error {
     if !util.IsWindows() && config.CheckCloudShell() && util.CliHome == filepath.Join(homePath, "bin") {
         renameErr := os.Rename(filepath.Join(util.CliHome, "README.md"), filepath.Join(homePath, "README.md"))
         if renameErr != nil {
-            util.CLIDebug("Failed to remove README file.")
+            util.CLIDebug("Failed to move the README file.")
         }
         renameErr = os.Rename(filepath.Join(util.CliHome, "OpenSourceSoftwareNotice.doc"), filepath.Join(homePath, "OpenSourceSoftwareNotice.doc"))
         if renameErr != nil {
-            util.CLIDebug("Failed to remove OpenSourceSoftwareNotice file.")
+            util.CLIDebug("Failed to move the OpenSourceSoftwareNotice file.")
         }
     }
     return err
@@ -371,9 +371,9 @@ func isNeedUpdate() bool {
 
 // cli工具版本更新
 func updateCli(singleCmd []string, write io.Writer) {
-    util.CLIDebug(fmt.Sprintf("DepositoryUrl=%v", config.DepositoryUrl))
-    util.CLIDebug(fmt.Sprintf("cliHome=%v", util.CliHome))
-    util.CLIDebug(fmt.Sprintf("cliFilePath=%v", util.CliFileAbsPath))
+    util.CLIDebug("DepositoryUrl is " + config.DepositoryUrl)
+    util.CLIDebug("CliHome is " + util.CliHome)
+    util.CLIDebug("CliFilePath is " + util.CliFileAbsPath)
     operation := singleCmd[1]
     description := util.GetMessage(util.MSG_UPDATE_USAGE_TIP)
 
@@ -429,14 +429,14 @@ func isLatestVersion() (bool, error) {
         contentType = "application/zip"
     }
 
-    util.CLIDebug("Start to verify the current tool version.")
+    util.CLIDebug("Starting to verify the current tool version…")
     body, err := sendUpdateRequest(url, contentType, checkVersion)
     if nil != err {
         return false, err
     }
     version := strings.ReplaceAll(string(body), util.NewlineSeparator, util.NullString)
     version = strings.ReplaceAll(version, "\r", util.NullString)
-    util.CLIDebug(fmt.Sprintf("CurrentVersion = %v ,  ToUpdateVersion = %v", config.GetVersion(), version))
+    util.CLIDebug(fmt.Sprintf("The current version is %v, and the latest version is %v", config.GetVersion(), version))
     if strings.EqualFold(config.GetVersion(), version) {
         return true, nil
     }

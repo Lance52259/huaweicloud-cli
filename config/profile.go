@@ -10,19 +10,19 @@ import (
 )
 
 type Profile struct {
-    ProfileName     string        `json:"name"`
-    AuthMode        meta.AuthMode `json:"mode"`
-    AccessKeyId     string        `json:"accessKeyId"`
-    SecretAccessKey string        `json:"secretAccessKey"`
-    SecurityToken   string        `json:"securityToken"`
-    XAuthToken      string        `json:"xAuthToken"`
-    ExpiresAt       string        `json:"expiresAt"`
-    Region          string        `json:"region"`
-    ProjectId       string        `json:"projectId"`
-    DomainId        string        `json:"domainId"`
-    ReadTimeout     int           `json:"readTimeout"`
-    ConnectTimeout  int           `json:"connectTimeout"`
-    RetryCount      int           `json:"retryCount"`
+    ProfileName     string         `json:"name"`
+    AuthMode        meta.AuthMode  `json:"mode"`
+    AccessKeyId     string         `json:"accessKeyId"`
+    SecretAccessKey string         `json:"secretAccessKey"`
+    SecurityToken   string         `json:"securityToken"`
+    XAuthToken      string         `json:"xAuthToken"`
+    ExpiresAt       string         `json:"expiresAt"`
+    Region          string         `json:"region"`
+    ProjectId       string         `json:"projectId"`
+    DomainId        string         `json:"domainId"`
+    ReadTimeout     int            `json:"readTimeout"`
+    ConnectTimeout  int            `json:"connectTimeout"`
+    RetryCount      int            `json:"retryCount"`
     config          *Configuration // all profile set
 }
 
@@ -54,7 +54,7 @@ func (p *Profile) SetEncryptToken(token string) error {
     if token != util.NullString {
         cryptData, err := util.AesEncrypt([]byte(token), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
-            util.CLIDebug("Failed to set encrypt token.")
+            util.CLIDebug("Failed to encrypt the token.")
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, XAuthToken+util.RefSeparator+XAuthTokenWithCli))
         }
         p.XAuthToken = util.Base64Encode(cryptData)
@@ -166,7 +166,7 @@ func (p *Profile) setEncryptSecurityToken(stsToken string) error {
     if stsToken != util.NullString {
         cryptData, err := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
-            util.CLIDebug("Failed to set encrypt security token.")
+            util.CLIDebug("Failed to encrypt the security token.")
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, SecurityToken+util.RefSeparator+SecurityTokenWithCli))
         }
         p.SecurityToken = util.Base64Encode(cryptData)
@@ -211,7 +211,7 @@ func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
     if AccessKeyId != util.NullString {
         cryptAk, err := util.AesEncrypt([]byte(AccessKeyId), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
-            util.CLIDebug("Failed to set encrypt AK.")
+            util.CLIDebug("Failed to encrypt the AK.")
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, AccessKey+util.RefSeparator+AccessKeyWithCli))
         }
         p.AccessKeyId = util.Base64Encode(cryptAk)
@@ -219,7 +219,7 @@ func (p *Profile) SetEncryptAkAndSk(AccessKeyId, SecretAccessKey string) error {
     if SecretAccessKey != util.NullString {
         cryptSk, err := util.AesEncrypt([]byte(SecretAccessKey), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
-            util.CLIDebug("Failed to set encrypt SK.")
+            util.CLIDebug("Failed to encrypt the SK.")
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, SecretKey+util.RefSeparator+SecretKeyWithCli))
         }
         p.SecretAccessKey = util.Base64Encode(cryptSk)

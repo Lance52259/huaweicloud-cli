@@ -176,15 +176,15 @@ func TestGetSpecifiedValue(t *testing.T) {
     assert.Equal(t, val[:2], result)
 }
 
-func TestTableHeaderAssembl(t *testing.T) {
+func TestTableHeaderAssemble(t *testing.T) {
     colArray := []string{"cidr", "description", "enterprise_project_id", "id", "name", "routes", "status"}
-    err := tableHeaderAssembl(list.New(), colArray, 120, "output-cols")
+    err := tableHeaderAssemble(list.New(), colArray, 120, "output-cols")
     assert.Nil(t, err)
-    err = tableHeaderAssembl(nil, colArray, 12, "output-cols")
+    err = tableHeaderAssemble(nil, colArray, 12, "output-cols")
     assert.NotNil(t, err)
-    err = tableHeaderAssembl(nil, nil, 12, "output-cols")
+    err = tableHeaderAssemble(nil, nil, 12, "output-cols")
     assert.NotNil(t, err)
-    err = tableHeaderAssembl(nil, []string{"No."}, 12, "output-cols")
+    err = tableHeaderAssemble(nil, []string{"No."}, 12, "output-cols")
     assert.NotNil(t, err)
 }
 

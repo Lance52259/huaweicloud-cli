@@ -38,7 +38,7 @@ func (fc *FileCache) Load() error {
         return err
     }
     if fc.Data == nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_ERROR, "File Cache template err"))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_ERROR, "the file cache template is incorrect."))
     }
     if fc.updateTime, err = fc.Data.Parse(dataByte); err != nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_FORMAT_ERROR, fc.filename))
@@ -50,18 +50,18 @@ func (fc *FileCache) Load() error {
 // 写本地缓存数据
 func (fc *FileCache) Write() {
     if !fc.LoadFlag || fc.Data == nil {
-        util.CLIDebug("The cache is not loaded: " + fc.filename)
+        util.CLIDebug("The cache cannot be loaded. The file name is " + fc.filename)
         return
     }
 
     dataByte, err := fc.Data.GetBytes()
     if err != nil {
-        util.CLIDebug("Failed to update the cache: " + err.Error())
+        util.CLIDebug("Failed to obtain the cached bytes: " + err.Error())
         return
     }
 
     if err = util.WriteFileWithLock(fc.filename, dataByte); err != nil {
-        util.CLIDebug("Error: " + err.Error())
+        util.CLIDebug(err.Error())
     }
 }
 
@@ -99,11 +99,11 @@ func (operationList *OperationList) GetBytes() ([]byte, error) {
 func (operationList *OperationList) Parse(dataByte []byte) (updateTime int64, err error) {
     if err = json.Unmarshal(dataByte, operationList); err == nil {
         if len(operationList.ApiList) == 0 {
-            return updateTime, fmt.Errorf("ApiList in cache metadata is empty.")
+            return updateTime, fmt.Errorf("apis in cached metadata is empty")
         }
         for _, v := range operationList.ApiList {
             if v.Name == util.NullString || v.RegionVersionMap == nil {
-                return updateTime, fmt.Errorf("API cache metadata format error.")
+                return updateTime, fmt.Errorf("the API metadata format is incorrect")
             }
         }
         updateTime = operationList.UpdateTime

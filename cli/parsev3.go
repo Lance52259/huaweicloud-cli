@@ -86,7 +86,7 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
     getRequestParamV3(resultMap, apiDef, pathKey)
     pathMap, ok := pathsMap[pathKey].(map[string]interface{})
     if !ok {
-        util.CLIDebug(fmt.Sprintf("Failed to parse path %s.", pathKey))
+        util.CLIDebug("Failed to parse the path " + pathKey)
         return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagPaths))
     }
     // 获取公共参数
@@ -105,7 +105,7 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
     paramsArr, ok := method[tagParameters].([]interface{})
     if !ok {
         paramsArr = commonParamArr
-        util.CLIDebug("No method parameters tag in result.")
+        util.CLIDebug("There is no tag for the method parameter in the result.")
     } else {
         if commonParamArr != nil {
             // 公共参数存在
@@ -136,7 +136,7 @@ func getBodyParameterV3(method map[string]interface{}, request *meta.CLIRequest)
     contentMap, ok := requestBodyMap[tagContent].(map[string]interface{})
     if !ok || len(contentMap) == 0 {
         // 没有body参数
-        util.CLIDebug("No body parameter in this openApi.")
+        util.CLIDebug("There is no body parameter in this openApi.")
         return nil
     }
     var jsonTag string
@@ -288,7 +288,7 @@ func getTypeFromRef(schemaMap map[string]interface{}, paramTmp *meta.InnerParam)
         refTmpArr := strings.Split(refStr, util.RefSeparator)
         refMap, ok := schemaMap[refTmpArr[len(refTmpArr)-1]].(map[string]interface{})
         if !ok {
-            util.CLIDebug(fmt.Sprintf("Failed to get ref param because of %s is not exist.", refStr))
+            util.CLIDebug(fmt.Sprintf("Failed to obtain the ref parameter because %s does not exist.", refStr))
             return
         }
         if paramType, ok := refMap[typeStr].(string); ok {

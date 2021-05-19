@@ -231,6 +231,7 @@ func checkRequiredParam(command *Command, inputParams []string) error {
     }
 
     var isMissRequire bool
+    var missedRequiredParam []string
     for ii := 0; ii < len(requiredParams); ii++ {
 
         isMissRequire = true
@@ -252,11 +253,21 @@ func checkRequiredParam(command *Command, inputParams []string) error {
         }
 
         if isMissRequire {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requireParam.ParamName))
+            missedRequiredParam = append(missedRequiredParam, requireParam.ParamName)
         }
     }
 
-    return nil
+    if len(missedRequiredParam) < 1 {
+        return nil
+    }
+    if len(missedRequiredParam) == 1 {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, missedRequiredParam[0]))
+    }
+    if len(missedRequiredParam) > maxParamPrintCount {
+        missedRequiredParam = append(missedRequiredParam[:maxParamPrintCount], "...")
+    }
+    requiredParamStr := util.NewlineSeparator + strings.Join(missedRequiredParam, util.NewlineSeparator)
+    return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requiredParamStr))
 }
 
 // 将参数中数组的索引转为模板中的N
@@ -536,7 +547,7 @@ func checkTimeoutParams(commandStr []string) error {
     }
 
     if isReadTimeoutFromCommand && isConnectTimeoutFromCommand {
-        util.CLIDebug(fmt.Sprintf("ReadTimeout: %gs , ConnectTimeout: %gs", TimeoutMap[config.ReadTimeout].Seconds(), TimeoutMap[config.ConnectTimeout].Seconds()))
+        util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %gs and %gs respectively.", TimeoutMap[config.ReadTimeout].Seconds(), TimeoutMap[config.ConnectTimeout].Seconds()))
         return nil
     }
 
@@ -559,7 +570,7 @@ func checkTimeoutParams(commandStr []string) error {
             TimeoutMap[config.ReadTimeout] = time.Duration(currentProfile.ReadTimeout) * time.Second
         }
     }
-    util.CLIDebug(fmt.Sprintf("ReadTimeout: %gs , ConnectTimeout: %gs", TimeoutMap[config.ReadTimeout].Seconds(), TimeoutMap[config.ConnectTimeout].Seconds()))
+    util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %gs and %gs respectively.", TimeoutMap[config.ReadTimeout].Seconds(), TimeoutMap[config.ConnectTimeout].Seconds()))
     return nil
 }
 

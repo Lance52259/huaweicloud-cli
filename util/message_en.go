@@ -26,9 +26,9 @@ func paramInitEN() {
     dictEN[MSG_INVALID_AKSK_ERROR] = "Invalid AK/SK. Check the input parameters or configuration file."
     dictEN[MSG_PARAM_UNKNOW_TYPE_ERROR] = "Unsupported value type of the %s parameter in the JSON file."
     dictEN[MSG_PARAM_JSON_PARSE_FAILED_ERROR] = "Failed to parse the JSON file to construct parameters in the request body. Reason: %s"
-    dictEN[MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR] = "Failed to construct the request body parameter: the array parameter index is out of bounds, please try again."
-    dictEN[MSG_PARSE_PATH_FAILED_ERROR] = "Failed to construct the request path: %s"
+    dictEN[MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR] = "Failed to construct the request body parameters. The array parameter index is out of range. Try again."
     dictEN[MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR] = "Failed to format %s data. Reason: %s The data will be output as it is."
+    dictEN[MSG_PARSE_PATH_FAILED_ERROR] = "Failed to construct the request path: %s"
     dictEN[MSG_PARAM_FORMAT_ERROR] = "Incorrect format of the %s parameter. The correct format is --param=value."
     dictEN[MSG_PARAM_REQUIRED_MISSING_ERROR] = "The mandatory parameter %s is missing."
     dictEN[MSG_PARAM_REQUIRED_UNVALID_ERROR] = "The %s parameter is set to an invalid value: %s. For details on how to obtain the valid values, see '%s'."
@@ -54,31 +54,31 @@ func paramInitEN() {
     dictEN[MSG_AKSK_REQUIRED_MISSING_ERROR] = "The mandatory parameter %s is missing when the AKSK mode is used for access."
     dictEN[MSG_OPERATION_INVALID_ERROR] = "The operation %s is not supported. The available operations are listed in the 'Available Operations' column."
     dictEN[MSG_OPERATION_INVALID_NOTIP_ERROR] = "The operation %s is not supported."
-    dictEN[MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS] = "When the interface parameters of the same location (such as path, query, body, formData, header, cookie) are passed in the jsonInput parameter and the command line at the same time, the interface parameters passed in the jsonInput parameter shall prevail."
+    dictEN[MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS] = "If an API parameter in the same position (such as path, query, body, formData, header and cookie) is transferred in both the jsonInput parameter and the command line, the API parameter transferred in the jsonInput parameter is used."
 }
 
 func outPutParamInitEN() {
     dictEN[MSG_OUTPUT_UNKNOW_ERROR] = "An error occurred when outputting the data in a table. The data will be displayed in JSON format."
     dictEN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "If the displayed information contains garbled characters, adjust the command window width."
-    dictEN[MSG_MISS_TABLE_PARAM_ERROR] = "An error occurred when outputting the data in a table. Reason: The %s parameter is missing."
+    dictEN[MSG_MISS_TABLE_PARAM_ERROR] = "Table output error. The %s parameter is missing."
     dictEN[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR] = "The number of columns is too large to be displayed."
     dictEN[MSG_TABLE_OUTPUT_ERROR] = "An error occurred when outputting the data in a table. Reason: %s"
     dictEN[MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR] = "In the %s parameter, the %s field is incorrect."
     dictEN[MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR] = "In the %s parameter, the %s field is not an array."
-    dictEN[MSG_UNSUPPORTED_PRINT_ERROR] = "Unsupported print type: %s."
-    dictEN[MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR] = "In the %s parameter, the %s field is not an array. You need to specify the column field to be printed."
-    dictEN[MSG_NOT_ROOT_ELEMENT_ERROR] = "The field in parameter %s is not root element. Enter the output-rows parameter to specify the printing level."
-    dictEN[MSG_ROWS_PARAM_OUT_RANGE_ERROR] = "In the %s parameter, the %s field is incorrect. The array index is out of range. The array length is %s, and the entered index is %s."
-    dictEN[MSG_OUTPUT_ROWS_EXPRESSION_ERROR] = "The %s parameter is incorrect. The expression does not contain '%s'."
-    dictEN[MSG_EMPTY_SLICE_ERROR] = "An error occurred when outputting the data in a table. Reason: The data to be printed is an empty array."
-    dictEN[MSG_PARAM_INVALID_VALUE_ERROR] = "An error occurred when outputting the data in a table. Reason: The value of the %s parameter is incorrect."
-    dictEN[MSG_ROWS_PARAM_INDEX_ERROR] = "In the %s parameter, The %s field's index %s is incorrect."
-    dictEN[MSG_OUTPUT_ROWS_SYNTAX_ERROR] = "The value of %s is incorrect.  The expression is incorrect."
-    dictEN[MSG_OUTPUT_ROWS_CN_COLON_ERROR] = "The value of the %s parameter is incorrect. The expression contains invalid characters."
-    dictEN[MSG_OUTPUT_ROWS_BRACKET_ERROR] = "The value of the %s parameter is incorrect. The expression does not contain ([) or contains (])."
-    dictEN[MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR] = "The value of the %s parameter is incorrect. The expression does not contain the ([) or (])."
-    dictEN[MSG_OLD_INPUT_ROWS_SYNTAX_ERROR] = "The value of the %s parameter is incorrect. The expression contains characters other than commas (,), periods (.), and square brackets([])."
-    dictEN[MSG_ROOT_ELEMENT_EXPLAIN_ERROR] = "If only output-cols<cli-output-cols> is specified, only the root element can be printed."
+    dictEN[MSG_UNSUPPORTED_PRINT_ERROR] = "Unsupported print type: %s"
+    dictEN[MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR] = "In the %s parameter, the %s field is not an array. You must specify the column field to print."
+    dictEN[MSG_NOT_ROOT_ELEMENT_ERROR] = "The field in the %s parameter is not the root element. Enter the output-rows parameter to specify the print level."
+    dictEN[MSG_ROWS_PARAM_OUT_RANGE_ERROR] = "In the %s parameter, the value of the %s field is incorrect. The array index is out of range. The array length is %s, and the entered index is %s."
+    dictEN[MSG_OUTPUT_ROWS_EXPRESSION_ERROR] = "The expression of the %s parameter does not contain (%s)."
+    dictEN[MSG_EMPTY_SLICE_ERROR] = "Table output error. The data to be printed is an empty array."
+    dictEN[MSG_PARAM_INVALID_VALUE_ERROR] = "Table output error. The value of the %s parameter is incorrect."
+    dictEN[MSG_ROWS_PARAM_INDEX_ERROR] = "In the %s parameter, the %s field has an incorrect index (%s)."
+    dictEN[MSG_OUTPUT_ROWS_SYNTAX_ERROR] = "The expression of the %s parameter is incorrect."
+    dictEN[MSG_OUTPUT_ROWS_CN_COLON_ERROR] = "The expression of the %s parameter contains invalid characters."
+    dictEN[MSG_OUTPUT_ROWS_BRACKET_ERROR] = "The expression of the %s parameter does not contain ([) or contains an extra (])."
+    dictEN[MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR] = "The expression of the %s parameter does not contain ([) or (])."
+    dictEN[MSG_OLD_INPUT_ROWS_SYNTAX_ERROR] = "The expression of the %s parameter contains characters other than commas (,), periods (.), and square brackets([])."
+    dictEN[MSG_ROOT_ELEMENT_EXPLAIN_ERROR] = "When only the output-cols<cli-output-cols> parameter is specified, only the root element can be printed."
 }
 
 func autoCompleteInitEN() {
@@ -94,9 +94,9 @@ func autoCompleteInitEN() {
     dictEN[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR] = "Failed to enable autocomplete. Only bash is supported for autocomplete of parameters."
     dictEN[MSG_AUTO_COMPLETE_HELP_TIP] = "Autocomplete for command lines. You can enable or disable autocomplete."
     dictEN[MSG_INTERACTIVE_UNKNOWN_ERROR] = "Unknown error."
-    dictEN[MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR] = "Command parsing error: %s"
-    dictEN[MSG_INTERACTIVE_WINDOWS_QUIT_TIPS] = "Use `Ctrl+C` to exit interactive mode."
-    dictEN[MSG_INTERACTIVE_LINUX_OR_MAC_QUIT_TIPS] = "Use `Ctrl+C` to switch to the new command line, and then use `Ctrl+D` to exit the interactive mode."
+    dictEN[MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR] = "Command parsing failed. Reason: %s"
+    dictEN[MSG_INTERACTIVE_WINDOWS_QUIT_TIPS] = "Press `Ctrl+C` to exit the interactive mode."
+    dictEN[MSG_INTERACTIVE_LINUX_OR_MAC_QUIT_TIPS] = "Press `Ctrl+C` to switch to the new command line, and then press `Ctrl+D` to exit the interactive mode."
 }
 
 func updateInitEN() {
@@ -116,7 +116,7 @@ func updateInitEN() {
     dictEN[MSG_CHECK_SHA256_VALUE_TIP] = "Upgrade failed. Failed to verify the integrity of the upgrade package."
     dictEN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "The obtained CLI tool of the latest version is abnormal."
     dictEN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "Failed to delete the file .hcloud.exe.old."
-    dictEN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "Please re-enter interactive mode."
+    dictEN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "Enter the interactive mode again."
     dictEN[MSG_INTERACTIVE_MODE_NOT_SUPPORTED_IN_CLOUDSHELL] = "This environment does not support the interactive mode."
 }
 
@@ -130,7 +130,7 @@ func configInitEN() {
     dictEN[MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR] = "No configuration file. Run `hcloud configure init` to make configurations first."
     dictEN[MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR] = "Failed to read the configuration file. The file content cannot be parsed. Run `hcloud configure init` to reconfigure the file first."
     dictEN[MSG_CONFIG_AKSK_MUST_ERROR] = "Both access-key<cli-access-key> and secret-key<cli-secret-key> parameters must be specified."
-    dictEN[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR] = "The mandatory parameter domain-id is missing when the AKSK mode is used to access the global service. Add the parameter, or run `hcloud configure set` to configure the domain-id parameter."
+    dictEN[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR] = "When the AKSK mode is used to access the global service, the mandatory parameter domain-id is missing. Add this parameter or run the `hcloud configure set` command to configure domain-id."
     dictEN[MSG_CONFIG_INIT_SUCCESS] = "*****   Initializing the configuration succeeded   *****"
     dictEN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "You must enter AK/SK or X-Auth-Token when adding a configuration."
     dictEN[MSG_CONFIG_ENUM_UNSUPPORT_ERROR] = "%s does not support the value %s. The value can be %s."
@@ -145,7 +145,7 @@ func configInitEN() {
     dictEN[MSG_PARAM_OUT_OF_RANGE_ERROR] = "The value of the %s parameter is not within the allowed range (%s - %s)."
     dictEN[MSG_CONFIGURE_INIT_TIP] = "Start initial configuration. For details about how to obtain parameters, see '%s'."
     dictEN[MSG_CONFIG_TEST_SUCCESS] = "The configuration file is in the correct format."
-    dictEN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "Configuration failed. The current profile is in %s mode. domain-id can be configured only in AKSK mode. "
+    dictEN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "Configuration failed. The current profile is in %s mode. domain-id can be configured only in AKSK mode."
 }
 
 func metaInitEN() {
@@ -208,7 +208,7 @@ func usageInitEN() {
     dictEN[MSG_PROFILE_USAGE_TIP] = "Profile"
     dictEN[MSG_MODE_USAGE_TIP] = "Authentication mode, which can be AKSK or token"
     dictEN[MSG_DEBUG_USAGE_TIP] = "Enable debugging and print debugging information"
-    dictEN[MSG_INTERACTIVE_USAGE_TIP] = "Enable interactive mode"
+    dictEN[MSG_INTERACTIVE_USAGE_TIP] = "Enter the interactive mode."
     dictEN[MSG_REGION_USAGE_TIP] = "Region"
     dictEN[MSG_PARAM_TYPE_NOT_DECLARED_TIP] = "not "
     dictEN[MSG_PROJECTID_USAGE_TIP] = "Project ID"
@@ -272,7 +272,7 @@ func apiExplorerInitEN() {
     dictEN[MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR] = "Failed to obtain the API details. The %s parameter does not exist in the response body."
     dictEN[MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR] = "Failed to obtain the API details. The value of %s in the response body is incorrect."
     dictEN[MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR] = "Failed to obtain the API details. The %s parameter is missing in the response body."
-    dictEN[MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR] = "Failed to obtain the API details. The name/type/position information is missing for the %s parameter in the response body."
+    dictEN[MSG_API_DETAILS_GET_FAILED_PARAM_INVALID_ERROR] = "Failed to obtain the API details. The name, type, or location information is missing for the %s parameter in the response body."
     dictEN[MSG_API_DETAILS_GET_FAILED_PARAM_POSITION_ERROR] = "Failed to obtain the API details. The %s parameter in the response body has incorrect location information %s."
     dictEN[MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR] = "Failed to obtain the API details. The parameters fail to be combined because of incorrect parameter format."
     dictEN[MSG_API_DETAILS_GET_FAILED_PARAM_NOT_OBJECT_ERROR] = "Failed to obtain the API details. If the value of additionalProperties in the response body is true, the parameter type must be object."
@@ -288,7 +288,6 @@ func apiExplorerInitEN() {
     dictEN[MSG_INPUT_VALID_REGION_FAILED] = "%s does not support the value %s. The following region values are supported: %s"
     dictEN[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS] = "For details about the error, see the API error center at 'https://apierrorcenter.developer.huaweicloud.com/en-us/apierrorcenter?keyword=%s&product=%s'."
     dictEN[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS] = "For details about the error, see the API error center at 'https://apierrorcenter.developer.huaweicloud.com/apierrorcenter/errorcode?product=%s'."
-    dictEN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "Invoked failed, status code: %s"
 }
 
 func openApiInitEN() {
@@ -298,8 +297,8 @@ func openApiInitEN() {
     dictEN[MSG_ACCESS_TARGET_API_FAILED_ERROR] = "Failed to access the target API. Reason: %s"
     dictEN[MSG_AUTH_FAILED_PARAM_SET_ERROR] = "Authentication failed. An error occurred during parameter processing. Try again."
     dictEN[MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR] = "Authentication failed. The %s API of the IAM service does not exist."
+    dictEN[MSG_XML_REQUEST_BODY_PARSE_UNKNOW_BODY_TYPE_ERROR] = "Failed to construct the request body of the XML type. The body is neither of the map type nor the array type."
     dictEN[MSG_REQUEST_BODY_PARSE_ERROR] = "Failed to construct the request body. Reason: %s"
-    dictEN[MSG_XML_REQUEST_BODY_PARSE_UNKNOW_BODY_TYPE_ERROR] = "Failed to construct the XML type request body. Reason: The body is neither a map nor an array."
     dictEN[MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR] = "Failed to construct formData by %. Reason: %s"
     dictEN[MSG_READ_TIMEOUT_TIP] = "Requesting the third-party API timed out. Check the value of readTimeout in the configuration file or command line first."
     dictEN[MSG_CONNECT_TIMEOUT_RETRY_ERROR] = "Connection timed out for consecutive %s times (reattempts: %s). Check the network connectivity."
@@ -309,10 +308,10 @@ func openApiInitEN() {
     dictEN[MSG_SERVICE_RETRY_ERROR] = "Connection timed out for consecutive %s times (reattempts: %s)."
     dictEN[MSG_META_BODY_STR_PARSE_FAILED_ERROR] = "Failed to parse the request body."
     dictEN[MSG_META_PARAM_NOT_ARRAY_ERROR] = "The %s parameter in the message body is not an array."
-    dictEN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "%s in the command line is a multi-version API, and the latest version %s of the API is used by default. To specify another version, please modify the API name to \"%s/versionNumber\"."
     dictEN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "Failed to construct the request body. An exception occurred when parsing the %s parameter's % level. Clear the cache and try again."
+    dictEN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "%s in the command line is a multi-version API, and the latest version %s of the API is used by default. To specify another version, please modify the API name to \"%s/versionNumber\"."
+    dictEN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "Calling failed. Status code: %s."
     dictEN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "Failed to exchange the current token: %s"
-    dictEN[MSG_GET_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain remote data: %s. Expired local data will be used."
 }
 
 func otherInitEN() {
