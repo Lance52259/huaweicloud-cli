@@ -19,7 +19,7 @@ func checkParamFormat(param string) bool {
 
     if isParam(param) {
         idx := strings.Index(param, util.EqualSign)
-        if (idx > 2) && (idx < len(param)-1) {
+        if idx > 2 && idx < len(param)-1 {
             key := param[2:idx]
             value := param[idx+1:]
             if len(key) > 0 && len(value) > 0 {

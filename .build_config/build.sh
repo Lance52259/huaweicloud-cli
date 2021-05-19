@@ -6,8 +6,9 @@ Api_Url=${Api_Url}
 Api_Url_BackUp=${Api_Url_BackUp}
 envType=${envType}
 DevStarDomain=${DevStarDomain}
+Report_Info_Flag=${Report_Info_Flag}
 CID_BUILD_TIME=${CID_BUILD_TIME}
-flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExplorerDomain=${Api_Url} -X hwcloudcli/config.ApiExplorerBackup=${Api_Url_BackUp} -X hwcloudcli/meta.EnvType=${envType} -X hwcloudcli/config.DevStarDomain=${DevStarDomain}"
+flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExplorerDomain=${Api_Url} -X hwcloudcli/config.ApiExplorerBackup=${Api_Url_BackUp} -X hwcloudcli/meta.EnvType=${envType} -X hwcloudcli/config.DevStarDomain=${DevStarDomain} -X hwcloudcli/config.ReportInfoFlag=${Report_Info_Flag}"
 ##export GO111MODULE=off
 export GOPROXY=http://cmc.centralrepo.rnd.huawei.com/cbu-go,direct
 export GONOSUMDB=*

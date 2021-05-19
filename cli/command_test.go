@@ -28,7 +28,7 @@ func TestCommand(t *testing.T) {
     write.Reset()
     command.help(serviceCmd, write)
     expect := `
-HCloud (Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020 www.huaweicloud.com
+HCloud (Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020-2021 www.huaweicloud.com
 
 Service:
   HWCloudCliTest

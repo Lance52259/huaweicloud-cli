@@ -38,9 +38,6 @@ func CreateReportInfo() ReportInfo {
 
 // 上报用户使用信息
 func SendReportInfoRequest(reportInfo ReportInfo, url string, profile *config.Profile) {
-    if !isNeedSendReportInfo() {
-        return
-    }
     jsons, err := json.Marshal(reportInfo)
     if err != nil {
         return
@@ -136,6 +133,9 @@ func SendHelpReportInfo(operation string, commandStr []string) {
 }
 
 func isNeedSendReportInfo() bool {
+    if config.ReportInfoFlag == "false" {
+        return false
+    }
     today := time.Now()
     compareTime := time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, today.Location())
     reportFile, err := getReportMessage()

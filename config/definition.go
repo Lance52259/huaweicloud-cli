@@ -81,7 +81,7 @@ const (
     projectIdRegexp               = "^[a-zA-Z0-9]{32}$"
     domainIdRegexp                = "^[a-zA-Z0-9]{16,32}$"
     Method                        = "Method"
-    trademark                     = "HCloud (Huawei Cloud CLI) Version %s Copyright(C) 2020 www.huaweicloud.com"
+    trademark                     = "HCloud (Huawei Cloud CLI) Version %s Copyright(C) 2020-2021 www.huaweicloud.com"
     cipherRoot                    = "root" // add for cipher key
     cipherFile                    = "cipher.json"
     cipherRootBak                 = "root_bak"
@@ -94,8 +94,6 @@ const (
     UpdaterDiff                   = 31536000
     IndexInitValue                = -1
     CliRegionMark                 = -2
-    cloudShellKey                 = "STACK"
-    cloudShellValue               = "cloudshell"
     No                            = "n"
     Yes                           = "y"
     ATip                          = "a"
@@ -124,6 +122,7 @@ var (
     RegionListUrlBackup      = ApiExplorerBackup + "/v4/regions"
     ApiUrl                   = ApiExplorerDomain + "/v3/apis/detail"
     ApiUrlBackup             = ApiExplorerBackup + "/v3/apis/detail"
+    ReportInfoFlag           = "false"
     ReportInfoUrl            = ApiExplorerDomain + "/v2/apis/actions"
     ReportInfoUrlBackup      = ApiExplorerBackup + "/v2/apis/actions"
     DevStarDomain            = "https://self.wlcb1api.inhuawei.com"
