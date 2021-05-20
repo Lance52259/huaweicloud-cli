@@ -17,7 +17,7 @@ import (
 func ShowLogConfig(write io.Writer) {
     cliLogger, err := GetLogConfig()
     if err != nil {
-        util.CliError.Errorln(err)
+        util.UseError.Errorln(err)
         return
     }
     jsonStr, err := getJsonByte(cliLogger)
@@ -57,7 +57,7 @@ func SetLogConfig(paramMap map[string]int) error {
     logFile, err := GetLogConfig()
     if err != nil {
         if err.Error() != util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR) {
-            return util.CliError.FomatError(err)
+            return util.UseError.FomatError(err)
         }
         logFile = util.NewDefaultLogger(meta.GetLogPath())
     }

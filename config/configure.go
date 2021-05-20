@@ -435,6 +435,7 @@ func upgradeOldConf(configuration Configuration, configPath string) (Configurati
     }
     return configuration, err
 }
+
 func decryptProfileProjectId(conf *Configuration) error {
     if len(conf.Profiles) > 0 {
         var profilesNew []Profile
@@ -554,10 +555,9 @@ func isNeedInit(cipherPath, configPath, rootPath string) bool {
     } else if strings.EqualFold(flag, Yes) {
         util.RemovePath(cipherPath, configPath, rootPath)
         return true
-    } else {
-        util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
-        return false
     }
+    util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
+    return false
 }
 
 // 判断是否存在该路径
@@ -730,6 +730,8 @@ func ModifyConfiguration(paramMap map[string]string) error {
         }
         if paramMap[ProfileField] != util.NullString {
             configuration.CurrentProfile = paramMap[ProfileField]
+        } else {
+            configuration.CurrentProfile = DefaultProfile
         }
     } else {
         configuration, err = GetConfiguration()

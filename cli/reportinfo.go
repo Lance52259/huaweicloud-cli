@@ -133,7 +133,7 @@ func SendHelpReportInfo(operation string, commandStr []string) {
 }
 
 func isNeedSendReportInfo() bool {
-    if config.ReportInfoFlag == "false" {
+    if config.ReportInfoFlag == "false" || config.ReportInfoFlag == util.NullString {
         return false
     }
     today := time.Now()
