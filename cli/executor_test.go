@@ -244,7 +244,7 @@ func TestBuildBody(t *testing.T) {
 }
 
 var doConfigureCmdExpect = `
-HCloud (Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020 www.huaweicloud.com
+HCloud (Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020-2021 www.huaweicloud.com
 
 Description:
   打印特定profile信息
@@ -325,18 +325,18 @@ func TestDoConfigureCmd(t *testing.T) {
     cmd = []string{"hcloud", "configure"}
     write.Reset()
     doConfigureCmd(cmd, write)
-    expet := "配置管理,进行profile配置添加、删除和修改等操作\n\nUsage:\n  hcloud configure <operation> --param1=value1 ..."
-    assert.Contains(t, write.String(), expet)
+    expect := "配置管理,进行profile配置添加、删除和修改等操作\n\nUsage:\n  hcloud configure <operation> --param1=value1 ..."
+    assert.Contains(t, write.String(), expect)
 
     cmd = []string{"hcloud", "configure", "--help"}
     write.Reset()
     doConfigureCmd(cmd, write)
-    assert.Contains(t, write.String(), expet)
+    assert.Contains(t, write.String(), expect)
 
     cmd = []string{"hcloud", "configure", "selp"}
     write.Reset()
     doConfigureCmd(cmd, write)
-    assert.Contains(t, write.String(), expet)
+    assert.Contains(t, write.String(), expect)
 
     cmd = []string{"hcloud", "configure", "show", "--help"}
     write.Reset()

@@ -19,13 +19,13 @@ func TestGetCopyright(t *testing.T) {
 func TestShowCliInfo(t *testing.T) {
     write.Reset()
     ShowCliInfo(write)
-    expect := "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\n"
+    expect := "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020-2021 www.huaweicloud.com\n\n"
     assert.Equal(t, expect, write.String())
 }
 
 func TestShowVersion(t *testing.T) {
-    expect := "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\nOperation:\n\nDescription:\n  打印CLI版本\n"
-    result := "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\nOperation:\n  version\n\nDescription:\n  打印CLI版本\n"
+    expect := "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020-2021 www.huaweicloud.com\n\nOperation:\n\nDescription:\n  打印CLI版本\n"
+    result := "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020-2021 www.huaweicloud.com\n\nOperation:\n  version\n\nDescription:\n  打印CLI版本\n"
     params := map[string][]string{
         "help": {"hcloud", "version", "--help"},
         "xxx":  {"hcloud", "version", "--XXX"},
@@ -54,9 +54,9 @@ func TestSingleCmdHelpWithoutParam(t *testing.T) {
     SingleCmdHelpWithoutParam("version", description, write)
     var expect string
     if util.IsWindows() {
-        expect = "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\nOperation:\n\nDescription:\n  打印CLI版本\n"
+        expect = "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020-2021 www.huaweicloud.com\n\nOperation:\n\nDescription:\n  打印CLI版本\n"
     } else {
-        expect = "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020 www.huaweicloud.com\n\nOperation:\n  version\n\nDescription:\n  打印CLI版本\n"
+        expect = "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020-2021 www.huaweicloud.com\n\nOperation:\n  version\n\nDescription:\n  打印CLI版本\n"
     }
     assert.Equal(t, expect, write.String())
 }

@@ -1209,8 +1209,13 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
     cliContext.Write = write
     setTableParams(cliContext, command.definition)
     // 构建上报用户信息
-    wg.Add(1)
-    go SendCmdReportInfo(command.operation, cliContext.profile, serviceCmd)
+    if isNeedSendReportInfo() {
+        wg.Add(1)
+        go SendCmdReportInfo(command.operation, cliContext.profile, serviceCmd)
+        command.execute(cliContext)
+        wg.Wait()
+        return
+    }
     command.execute(cliContext)
 }
 
@@ -1228,7 +1233,7 @@ func ProcessCommand(inputCmd []string) {
     write := io.Writer(os.Stdout)
     // 判断是否进入交互式模式
     if util.IsContainParam(util.ParamInteractive, inputCmd) {
-        if config.CheckCloudShell() {
+        if util.CheckCloudShell() {
             util.Warnln(util.GetMessage(util.MSG_INTERACTIVE_MODE_NOT_SUPPORTED_IN_CLOUDSHELL))
         } else {
             util.InteractiveMode = true
@@ -1248,10 +1253,14 @@ func ProcessCommand(inputCmd []string) {
     }
     if isHelp {
         // 上报用户信息
-        wg.Add(1)
-        go SendHelpReportInfo(util.NullString, inputCmd)
-        SystemHelp(len(inputCmd) >= 2, write)
-        wg.Wait()
+        if isNeedSendReportInfo() {
+            wg.Add(1)
+            go SendHelpReportInfo(util.NullString, inputCmd)
+            SystemHelp(len(inputCmd) >= 2, write)
+            wg.Wait()
+        } else {
+            SystemHelp(len(inputCmd) >= 2, write)
+        }
         return
     }
 
@@ -1264,7 +1273,6 @@ func ProcessCommand(inputCmd []string) {
     }
 
     processServiceCommand(inputCmd, write)
-    wg.Wait()
 }
 
 // 初始化CliLog对象

@@ -323,7 +323,7 @@ func upgrade() error {
 
     // CLOUD IDE场景下移动除hcloud之外的文件到用户目录下
     homePath, _ := util.GetHomePath()
-    if !util.IsWindows() && config.CheckCloudShell() && util.CliHome == filepath.Join(homePath, "bin") {
+    if !util.IsWindows() && util.CheckCloudShell() && util.CliHome == filepath.Join(homePath, "bin") {
         renameErr := os.Rename(filepath.Join(util.CliHome, "README.md"), filepath.Join(homePath, "README.md"))
         if renameErr != nil {
             util.CLIDebug("Failed to move the README file.")

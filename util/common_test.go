@@ -591,3 +591,14 @@ func TestUnicodeToChinese(t *testing.T) {
     assert.NotNil(t, err)
     assert.Equal(t, NullString, chinese)
 }
+
+func TestCheckCloudShell(t *testing.T) {
+    isCloudShell := CheckCloudShell()
+    cloudShell := os.Getenv(cloudShellKey)
+    if cloudShell == cloudShellValue {
+        assert.True(t, isCloudShell)
+    } else {
+        assert.False(t, isCloudShell)
+    }
+
+}

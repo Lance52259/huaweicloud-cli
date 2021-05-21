@@ -176,8 +176,11 @@ func printOperationParams(service, serviceCategory string, paramsLib []meta.Inne
 
 func (c *Command) help(serviceCmd []string, write io.Writer) {
     // 上报用户信息
-    wg.Add(1)
-    go SendHelpReportInfo(c.operation, serviceCmd)
+    reportInfoFlag := isNeedSendReportInfo()
+    if reportInfoFlag {
+        wg.Add(1)
+        go SendHelpReportInfo(c.operation, serviceCmd)
+    }
     service := c.service
     operation := c.operation
 
@@ -203,6 +206,9 @@ func (c *Command) help(serviceCmd []string, write io.Writer) {
         printOperationDescription(c.definition.Description, write)
         printOperationMethod(c.definition.Request.Method, write)
         printOperationParams(service, c.serviceCategory, c.definition.Params, write)
+    }
+    if reportInfoFlag {
+        wg.Wait()
     }
 }
 

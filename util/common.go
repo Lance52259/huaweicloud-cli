@@ -520,3 +520,9 @@ func InterfaceToString(key string, value interface{}) (string, error) {
     }
     return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, key))
 }
+
+// 检查是否为cloud shell环境
+func CheckCloudShell() bool {
+    cloudShell := os.Getenv(cloudShellKey)
+    return cloudShell == cloudShellValue
+}

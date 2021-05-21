@@ -106,6 +106,8 @@ const (
     SwaggerThreeLabelStyle  = "label"
     SwaggerThreeMatrixStyle = "matrix"
     SwaggerThreeFormStyle   = "form"
+    cloudShellKey           = "STACK"
+    cloudShellValue         = "cloudshell"
 )
 
 var (

@@ -386,50 +386,54 @@ func GetConfiguration() (Configuration, error) {
 
     // 如果字段CryptKey长度为WorkCrypterLen，并且不存在密钥组件，则证明配置文件为升级前旧版本，需要使用根密钥对CryptKey字段进行加密,重新保存配置文件
     if len(configuration.CryptKey) == util.WorkCrypterLen && os.IsNotExist(err) {
-        // 将旧的config.json备份
-        configPathBak := meta.GetRootPath() + configFileBak
-        err = util.CopyFile(configPath, configPathBak)
-        if err != nil {
-            util.CLIDebug("Failed to copy the file: " + err.Error())
-            return configuration, util.UseError.FomatError(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR))
-        }
-        defer util.RemovePath(configPathBak)
+        return upgradeOldConf(configuration, configPath)
+    }
 
-        configuration.Crypter = configuration.CryptKey
-        configuration.CryptKey = util.NullString
-        // 将projectId转换为明文存储
-        err = decryptProfileProjectId(&configuration)
-        if err != nil {
-            util.CLIDebug("Failed to obtain the project ID: " + err.Error())
-            util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-            return configuration, util.CliError.FomatError(err)
-        }
+    cipherKey, err := getCipherKey()
+    if err != nil {
+        return configuration, err
+    }
+
+    rootCryptKey := util.CreateCryptKey(cipherKey.roots, configuration.Nonce)
+    cryptKey, err := getDecryptCryptKey(configuration.Crypter, rootCryptKey, configuration.Nonce)
+    if err != nil {
+        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR)))
+        return configuration, util.CliError.FomatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR))
+    }
+    // 给configuration的CryptKey字段赋值明文
+    configuration.Crypter = cryptKey
+    if saveFlag {
         if err = saveConfiguration(configuration); err != nil {
-            util.RemovePath(meta.GetRootPath()+cipherFile, meta.GetRootPath()+cipherRoot)
-            util.RenamePath(configPathBak, configPath)
             return configuration, err
-        }
-    } else {
-        cipherKey, err := getCipherKey()
-        if err != nil {
-            return configuration, err
-        }
-
-        rootCryptKey := util.CreateCryptKey(cipherKey.roots, configuration.Nonce)
-        cryptKey, err := getDecryptCryptKey(configuration.Crypter, rootCryptKey, configuration.Nonce)
-        if err != nil {
-            util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR)))
-            return configuration, util.CliError.FomatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR))
-        }
-        // 给configuration的CryptKey字段赋值明文
-        configuration.Crypter = cryptKey
-        if saveFlag {
-            if err = saveConfiguration(configuration); err != nil {
-                return configuration, err
-            }
         }
     }
     return configuration, nil
+}
+
+func upgradeOldConf(configuration Configuration, configPath string) (Configuration, error) {
+    // 将旧的config.json备份
+    configPathBak := meta.GetRootPath() + configFileBak
+    err := util.CopyFile(configPath, configPathBak)
+    if err != nil {
+        util.CLIDebug("Failed to copy the file: " + err.Error())
+        return configuration, util.UseError.FomatError(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR))
+    }
+    defer util.RemovePath(configPathBak)
+
+    configuration.Crypter = configuration.CryptKey
+    configuration.CryptKey = util.NullString
+    // 将projectId转换为明文存储
+    err = decryptProfileProjectId(&configuration)
+    if err != nil {
+        util.CLIDebug("Failed to obtain the project ID: " + err.Error())
+        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
+        return configuration, util.CliError.FomatError(err)
+    }
+    if err = saveConfiguration(configuration); err != nil {
+        util.RemovePath(meta.GetRootPath()+cipherFile, meta.GetRootPath()+cipherRoot)
+        util.RenamePath(configPathBak, configPath)
+    }
+    return configuration, err
 }
 
 func decryptProfileProjectId(conf *Configuration) error {
@@ -499,28 +503,9 @@ func InteractiveInitConfig(params map[string]string) {
     configPath := meta.GetRootPath() + configFile
     rootPath := meta.GetRootPath() + cipherRoot
 
-    isPathExist := IsPathExist(cipherPath, configPath, rootPath)
-    if isPathExist {
+    if IsPathExist(cipherPath, configPath, rootPath) {
         if !IsMutual {
-            if CheckCloudShell() {
-                util.Warnln(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE_CLOUDSHELL))
-            } else {
-                util.Warnln(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE))
-            }
-            reader := bufio.NewReader(os.Stdin)
-            input, _, err := reader.ReadLine()
-            if err != nil {
-                util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
-                return
-            }
-            flag := string(input)
-            if strings.EqualFold(flag, No) {
-                util.Warnln(util.GetMessage(util.MSG_CANCELED_INITIALIZE))
-                return
-            } else if strings.EqualFold(flag, Yes) {
-                util.RemovePath(cipherPath, configPath, rootPath)
-            } else {
-                util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
+            if !isNeedInit(cipherPath, configPath, rootPath) {
                 return
             }
         } else {
@@ -551,6 +536,30 @@ func InteractiveInitConfig(params map[string]string) {
     NormalInit(paramMap)
 }
 
+func isNeedInit(cipherPath, configPath, rootPath string) bool {
+    if util.CheckCloudShell() {
+        util.Warnln(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE_CLOUDSHELL))
+    } else {
+        util.Warnln(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE))
+    }
+    reader := bufio.NewReader(os.Stdin)
+    input, _, err := reader.ReadLine()
+    if err != nil {
+        util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
+        return false
+    }
+    flag := string(input)
+    if strings.EqualFold(flag, No) {
+        util.Warnln(util.GetMessage(util.MSG_CANCELED_INITIALIZE))
+        return false
+    } else if strings.EqualFold(flag, Yes) {
+        util.RemovePath(cipherPath, configPath, rootPath)
+        return true
+    }
+    util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
+    return false
+}
+
 // 判断是否存在该路径
 func IsPathExist(paths ...string) bool {
     for _, path := range paths {
@@ -562,11 +571,6 @@ func IsPathExist(paths ...string) bool {
         }
     }
     return false
-}
-
-// 判断AK、SK是否为空
-func IsAkSkEmpty(ak string, sk string) bool {
-    return ak == util.NullString || sk == util.NullString
 }
 
 // 判断map中某个key是否存在及它的值是否为空
@@ -640,8 +644,7 @@ func setProfileValue(paramMap map[string]string, profile *Profile) error {
     if err := profile.SetAuthMode(Mode, paramMap[Mode]); err != nil {
         return err
     }
-
-    if !IsAkSkEmpty(paramMap[AccessKey], paramMap[SecretKey]) {
+    if paramMap[AccessKey] != util.NullString && paramMap[SecretKey] != util.NullString {
         if err := checkOldAkSk(paramMap, profile); err != nil {
             util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
             return util.CliError.FomatError(err)
@@ -720,26 +723,15 @@ func ModifyConfiguration(paramMap map[string]string) error {
     var configuration Configuration
     configPath := meta.GetRootPath() + configFile
     if _, err := os.Stat(configPath); os.IsNotExist(err) {
-        if paramMap[ProfileField] == util.NullString {
-            paramMap[ProfileField] = DefaultProfile
-        }
-        key, err := util.GenerateRandomData(util.WorkCrypterLen)
+        configuration, err = CreateConfiguration()
         if err != nil {
-            util.CLIDebug("Failed to generate a key when modifying the configuration.")
             util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
             return util.CliError.FomatError(err)
         }
-        nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
-        if err != nil {
-            util.CLIDebug("Failed to generate a nonce when modifying the configuration.")
-            util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-            return util.CliError.FomatError(err)
-        }
-        configuration = Configuration{
-            Crypter:        key,
-            Nonce:          nonceStr,
-            CurrentProfile: paramMap[ProfileField],
-            Language:       util.Language,
+        if paramMap[ProfileField] != util.NullString {
+            configuration.CurrentProfile = paramMap[ProfileField]
+        } else {
+            configuration.CurrentProfile = DefaultProfile
         }
     } else {
         configuration, err = GetConfiguration()
@@ -747,9 +739,10 @@ func ModifyConfiguration(paramMap map[string]string) error {
             util.CLIDebug("Failed to obtain the configuration file when modifying the configuration.")
             return err
         }
-        if paramMap[ProfileField] == util.NullString {
-            paramMap[ProfileField] = configuration.CurrentProfile
-        }
+    }
+
+    if paramMap[ProfileField] == util.NullString {
+        paramMap[ProfileField] = configuration.CurrentProfile
     }
 
     if len(paramMap[lang]) > 0 {
@@ -768,10 +761,7 @@ func ModifyConfiguration(paramMap map[string]string) error {
     }
     configuration.modifyProfile(profile)
     configuration.CurrentProfile = profile.ProfileName
-    if err := saveConfiguration(configuration); err != nil {
-        return err
-    }
-    return nil
+    return saveConfiguration(configuration)
 }
 
 // 增加或修改配置信息
@@ -794,13 +784,11 @@ func Set(paramMap map[string]string) (bool, error) {
     }
 
     // 检查是否为cloud shell 环境
-    if CheckCloudShell() && standardParamMap[ProfileField] == DefaultProfile {
+    if util.CheckCloudShell() && standardParamMap[ProfileField] == DefaultProfile {
         if !IsMutual {
             return processUserConfirmation(standardParamMap)
-
-        } else {
-            IsMutual = false
         }
+        IsMutual = false
     }
 
     if err := ModifyConfiguration(standardParamMap); err != nil {
@@ -908,12 +896,6 @@ func CheckRetryCount(paramKey, paramValue string) (int, error) {
         return retryCount, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount)))
     }
     return retryCount, nil
-}
-
-// 检查是否为cloud shell环境
-func CheckCloudShell() bool {
-    cloudShell := os.Getenv(cloudShellKey)
-    return cloudShell == cloudShellValue
 }
 
 // 查看配置项
@@ -1316,163 +1298,6 @@ func readConfigureFile(filePath string, configuration *Configuration) error {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_ERROR, filePath))
     }
     return nil
-}
-
-// 查看日志相关参数配置
-func ShowLogConfig(write io.Writer) {
-    cliLogger, err := GetLogConfig()
-    if err != nil {
-        util.CliError.Errorln(err)
-        return
-    }
-    jsonStr, err := getJsonByte(cliLogger)
-    if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error())))
-        return
-    }
-    var logConfigStr bytes.Buffer
-    err = json.Indent(&logConfigStr, jsonStr, util.NullString, util.SpaceStr)
-    if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error())))
-        return
-    }
-    fmt.Fprintf(write, "%s\n", logConfigStr.String())
-}
-
-func checkLevel(key, param string) (int, error) {
-    i, ok := levelParamMap[param]
-    if !ok {
-        return IndexInitValue, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, key, strings.Join(levelList, util.Comma)))
-    }
-    return i, nil
-}
-
-func checkIntTypeParam(key, param string) (int, error) {
-    value, err := strconv.Atoi(param)
-    if err != nil || value < 0 {
-        return IndexInitValue, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, key))
-    }
-    return value, nil
-}
-
-// 设置日志相关参数
-func SetLogConfig(paramMap map[string]int) error {
-    logFile, err := GetLogConfig()
-    if err != nil {
-        if err.Error() != util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR) {
-            return util.CliError.FomatError(err)
-        }
-        logFile = util.NewDefaultLogger(meta.GetLogPath())
-    }
-
-    if levelValue, ok := paramMap[level]; ok {
-        logFile.SetLevel(levelValue)
-    }
-
-    if numValue, ok := paramMap[maxFileNum]; ok {
-        logFile.MaxFileNum = numValue
-    }
-
-    if sizeValue, ok := paramMap[maxFileSize]; ok {
-        logFile.MaxFileSize = int64(sizeValue)
-    }
-
-    if timeValue, ok := paramMap[retentionPeriod]; ok {
-        logFile.LogRetentionPeriod = timeValue
-    }
-
-    logConfigBytes, err := json.MarshalIndent(logFile, util.NullString, util.Tabs)
-    if err != nil {
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error())))
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
-    }
-    path := meta.GetRootPath() + util.CliLogConfigName
-    err = ioutil.WriteFile(path, logConfigBytes, 0600)
-    if err == nil {
-        util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-        util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-        return nil
-    }
-    return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
-}
-
-// 从根路径获取logConfig文件内容
-func GetLogConfig() (*util.CliLogger, error) {
-    var cliLogger util.CliLogger
-    logPath := meta.GetRootPath() + util.CliLogConfigName
-    err := readLogConfigFile(logPath, &cliLogger)
-    return &cliLogger, err
-}
-
-func readLogConfigFile(filePath string, cliLogger *util.CliLogger) error {
-    info, err := os.Stat(filePath)
-    if err != nil {
-        if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR, filePath))
-        } else if os.IsNotExist(err) {
-            return fmt.Errorf(util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR))
-        } else {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
-        }
-    }
-    if info.Size() > util.MaxMetadataFileSize {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OVERSIZE_ERROR, filePath))
-    }
-    configBytes, err := ioutil.ReadFile(filePath)
-    if err != nil {
-        if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR, filePath))
-        }
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
-
-    }
-    if err = json.Unmarshal(configBytes, cliLogger); err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_FORMAT_ERROR, filePath))
-    }
-    return nil
-}
-
-// 日志帮助信息
-func LogOperationHelp(write io.Writer) {
-    ShowCliInfo(write)
-    completeTip := util.GetMessage(util.MSG_LOG_HELP_TIP)
-    completeCommand := "hcloud log <operation>"
-    fmt.Fprint(write, formatPrint(formatWithOperations, completeTip, completeCommand, AvailableOperation))
-    for i := 0; i < len(LogCmd); i++ {
-        util.NoteWrite(write, util.SpaceStr+LogCmd[i])
-    }
-}
-
-// 日志命令级帮助信息
-func LogDetailOperationHelp(operation string, write io.Writer) {
-    ShowCliInfo(write)
-    fmt.Fprintf(write, "%s%s\n", Description, Colon)
-    if operationFunc, ok := LogOperationHelpMap[operation]; ok {
-        operationFunc(write)
-        return
-    }
-}
-
-func logSetHelp(write io.Writer) {
-    logSetTip := util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)
-    logSetCommand := "hcloud log set --level=info --param1=value1 ..."
-    fmt.Fprint(write, formatPrint(formatWithParams, logSetTip, logSetCommand, Params))
-    param := LogSetParam
-    for index := 0; index < len(param); index++ {
-        if util.IsElemInSlice(param[index], IntTypeParam) {
-            fmt.Fprintf(write, "  --%v\n    optional    int       %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))
-        } else {
-            fmt.Fprintf(write, "  --%v\n    optional    string    %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))
-        }
-    }
-}
-
-func logShowHelp(write io.Writer) {
-    logShowTip := util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)
-    logShowCommand := "hcloud log show"
-    fmt.Fprint(write, formatPrintWithOutParam(logShowTip, logShowCommand))
 }
 
 // 从入参中获取表格打印的字段和层级数据
