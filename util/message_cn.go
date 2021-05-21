@@ -6,21 +6,21 @@ var (
 )
 
 func init() {
-    paramInitCN()
-    outPutParamInitCN()
-    autoCompleteInitCN()
-    updateInitCN()
-    configInitCN()
-    metaInitCN()
-    fileReadAndWriteCN()
-    usageInitCN()
-    logInitCN()
-    apiExplorerInitCN()
-    openApiInitCN()
-    otherInitCN()
+    paramDictCN()
+    outPutParamDictCN()
+    autoCompleteDictCN()
+    updateDictCN()
+    configDictCN()
+    metaDictCN()
+    fileReadAndWriteDictCN()
+    usageDictCN()
+    logDictCN()
+    apiExplorerDictCN()
+    openApiDictCN()
+    otherDictCN()
 }
 
-func paramInitCN() {
+func paramDictCN() {
     dictCN[MSG_INVALID_PROFILE_VALUE_ERROR] = "无效的%s:%s"
     dictCN[MSG_OBS_SERVICE_CREDENTIAL_ERROR] = "OBS服务仅支持以AKSK模式调用,请检查您的入参或配置文件"
     dictCN[MSG_INVALID_AKSK_ERROR] = "无效的AK/SK,请检查您的入参或配置文件"
@@ -57,7 +57,7 @@ func paramInitCN() {
     dictCN[MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS] = "在jsonInput参数和命令行中同时传入同一位置(如path、query、body、formData、header、cookie)的接口参数时,以jsonInput参数中传入的接口参数为准"
 }
 
-func outPutParamInitCN() {
+func outPutParamDictCN() {
     dictCN[MSG_OUTPUT_UNKNOW_ERROR] = "表格化输出错误,将以json形式展示"
     dictCN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "如果打印信息出现错乱情况,请调整终端宽度"
     dictCN[MSG_MISS_TABLE_PARAM_ERROR] = "表格化输出错误:缺少%s参数"
@@ -81,7 +81,7 @@ func outPutParamInitCN() {
     dictCN[MSG_ROOT_ELEMENT_EXPLAIN_ERROR] = "只输入output-cols<cli-output-cols>参数时,只能打印根元素"
 }
 
-func autoCompleteInitCN() {
+func autoCompleteDictCN() {
     dictCN[MSG_AUTO_COMPLETE_ON_USAGE_TIP] = "开启自动补全功能"
     dictCN[MSG_AUTO_COMPLETE_OFF_USAGE_TIP] = "关闭自动补全功能"
     dictCN[MSG_GET_BINARY_PATH_ERROR] = "二进制文件%s不存在"
@@ -99,7 +99,7 @@ func autoCompleteInitCN() {
     dictCN[MSG_INTERACTIVE_LINUX_OR_MAC_QUIT_TIPS] = "使用`Ctrl+C`可切换至新命令行,再使用`Ctrl+D`可退出交互模式"
 }
 
-func updateInitCN() {
+func updateDictCN() {
     dictCN[MSG_UPDATE_USAGE_TIP] = "将CLI工具升级到最新版本"
     dictCN[MSG_UPDATE_FAILED_ERROR] = "升级失败:%s"
     dictCN[MSG_UPDATE_GET_NEW_VERSION_ERROR] = "获取CLI工具最新版本号失败:%s"
@@ -120,7 +120,7 @@ func updateInitCN() {
     dictCN[MSG_INTERACTIVE_MODE_NOT_SUPPORTED_IN_CLOUDSHELL] = "此环境暂不支持交互模式"
 }
 
-func configInitCN() {
+func configDictCN() {
     dictCN[MSG_CONFIG_SET_SUCCESS] = "设置配置成功"
     dictCN[MSG_CONFIG_PROFILE_NOT_EXIST_ERROR] = "%s配置不存在:%s"
     dictCN[MSG_CONFIG_CONFIGURATION_INIT_ERROR] = "配置文件初始化失败:%s"
@@ -148,7 +148,7 @@ func configInitCN() {
     dictCN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "设置失败!当前profile为%s模式,仅AKSK模式支持配置domain-id"
 }
 
-func metaInitCN() {
+func metaDictCN() {
     dictCN[MSG_READ_METADATA_FILE_ERROR] = "读取元数据缓存文件%s失败:%s"
     dictCN[MSG_READ_METADATA_FILE_DIR_PERMISSION_ERROR] = "读取元数据缓存文件%s失败:请检查当前用户对该文件所在目录的读写权限"
     dictCN[MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR] = "打开元数据缓存文件%s失败:请检查当前用户对该文件的读写权限"
@@ -172,7 +172,7 @@ func metaInitCN() {
     dictCN[MSG_META_USAGE_TIP] = "清除本地缓存"
 }
 
-func fileReadAndWriteCN() {
+func fileReadAndWriteDictCN() {
     dictCN[MSG_READ_CONFIG_CONFIGURATION_PERMISSION_ERROR] = "读取配置文件失败:请检查当前用户的读写权限,文件目录:%s"
     dictCN[MSG_READ_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR] = "读取配置文件失败:请检查当前用户对文件夹的读写权限,文件目录:%s"
     dictCN[MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR] = "读取配置文件失败:请检查当前用户对%s目录下文件及文件夹的读写权限"
@@ -204,7 +204,7 @@ func fileReadAndWriteCN() {
     dictCN[MSG_WRITE_CONTENT_TO_FILE_ERROR] = "写缓存文件失败"
 }
 
-func usageInitCN() {
+func usageDictCN() {
     dictCN[MSG_PROFILE_USAGE_TIP] = "指定profile"
     dictCN[MSG_MODE_USAGE_TIP] = "指定鉴权模式,AKSK或者token"
     dictCN[MSG_DEBUG_USAGE_TIP] = "开启调试模式,打印调试信息"
@@ -242,7 +242,7 @@ func usageInitCN() {
     dictCN[MSG_PROJECT_ID_TIP] = "若之前在配置里添加过%s,调用时可以不输入,也可以输入特定的%s;若未在配置中添加过,调用时必须输入"
 }
 
-func logInitCN() {
+func logDictCN() {
     dictCN[MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR] = "读取日志配置文件失败,请检查文件权限,文件目录:%s"
     dictCN[MSG_READ_LOG_CONFIGURATION_OTHER_ERROR] = "读取日志配置文件失败:%s"
     dictCN[MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR] = "读取日志配置文件失败,请检查文件所在文件夹权限,文件目录:%s"
@@ -263,7 +263,7 @@ func logInitCN() {
     dictCN[MSG_INPUT_VALID_LOG_LEVEL_ERROR] = "参数%s的值不合法,当前支持的日志级别如下:%s"
 }
 
-func apiExplorerInitCN() {
+func apiExplorerDictCN() {
     dictCN[MSG_NO_API_VERSION_ERROR] = "服务为多版本,请指定接口版本号"
     dictCN[MSG_GET_API_REGION_LIST_ERROR] = "获取接口region列表失败:%s"
     dictCN[MSG_GET_API_REGION_LIST_NULL] = "接口支持的region数为0"
@@ -290,7 +290,7 @@ func apiExplorerInitCN() {
     dictCN[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS] = "错误详情参见错误中心'https://apierrorcenter.developer.huaweicloud.com/apierrorcenter/errorcode?product=%s'"
 }
 
-func openApiInitCN() {
+func openApiDictCN() {
     dictCN[MSG_WAIT_TIMEOUT_ERROR] = "等待命令%s完成超时:%s"
     dictCN[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR] = "等待命令完成超时"
     dictCN[MSG_AUTH_FAILED_ERROR] = "鉴权失败:%s"
@@ -314,7 +314,7 @@ func openApiInitCN() {
     dictCN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "切换当前token失败:%s"
 }
 
-func otherInitCN() {
+func otherDictCN() {
     dictCN[MSG_FIND_HCLOUD_ERROR] = "找不到hcloud工具"
     dictCN[MSG_OPERATION_HELP_TIP] = "运行`hcloud %s <operation> --help`获取更多的关于operation的使用帮助"
     dictCN[MSG_GET_MORE_INFORMATION_TIP] = "访问'%s'获取更多信息"

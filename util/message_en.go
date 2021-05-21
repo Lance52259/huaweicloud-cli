@@ -6,21 +6,21 @@ var (
 )
 
 func init() {
-    paramInitEN()
-    outPutParamInitEN()
-    autoCompleteInitEN()
-    updateInitEN()
-    configInitEN()
-    metaInitEN()
-    fileReadAndWriteEN()
-    usageInitEN()
-    logInitEN()
-    apiExplorerInitEN()
-    openApiInitEN()
-    otherInitEN()
+    paramDictEN()
+    outPutParamDictEN()
+    autoCompleteDictEN()
+    updateDictEN()
+    configDictEN()
+    metaDictEN()
+    fileReadAndWriteDictEN()
+    usageDictEN()
+    logDictEN()
+    apiExplorerDictEN()
+    openApiDictEN()
+    otherDictEN()
 }
 
-func paramInitEN() {
+func paramDictEN() {
     dictEN[MSG_INVALID_PROFILE_VALUE_ERROR] = "invalid %s. Reason: %s"
     dictEN[MSG_OBS_SERVICE_CREDENTIAL_ERROR] = "OBS can be invoked only in AKSK mode. Check the input parameters or configuration file."
     dictEN[MSG_INVALID_AKSK_ERROR] = "Invalid AK/SK. Check the input parameters or configuration file."
@@ -57,7 +57,7 @@ func paramInitEN() {
     dictEN[MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS] = "If an API parameter in the same position (such as path, query, body, formData, header and cookie) is transferred in both the jsonInput parameter and the command line, the API parameter transferred in the jsonInput parameter is used."
 }
 
-func outPutParamInitEN() {
+func outPutParamDictEN() {
     dictEN[MSG_OUTPUT_UNKNOW_ERROR] = "An error occurred when outputting the data in a table. The data will be displayed in JSON format."
     dictEN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "If the displayed information contains garbled characters, adjust the command window width."
     dictEN[MSG_MISS_TABLE_PARAM_ERROR] = "Table output error. The %s parameter is missing."
@@ -81,7 +81,7 @@ func outPutParamInitEN() {
     dictEN[MSG_ROOT_ELEMENT_EXPLAIN_ERROR] = "When only the output-cols<cli-output-cols> parameter is specified, only the root element can be printed."
 }
 
-func autoCompleteInitEN() {
+func autoCompleteDictEN() {
     dictEN[MSG_AUTO_COMPLETE_ON_USAGE_TIP] = "Enable autocomplete."
     dictEN[MSG_AUTO_COMPLETE_OFF_USAGE_TIP] = "Disable autocomplete."
     dictEN[MSG_GET_BINARY_PATH_ERROR] = "The binary file %s does not exist."
@@ -99,7 +99,7 @@ func autoCompleteInitEN() {
     dictEN[MSG_INTERACTIVE_LINUX_OR_MAC_QUIT_TIPS] = "Press `Ctrl+C` to switch to the new command line, and then press `Ctrl+D` to exit the interactive mode."
 }
 
-func updateInitEN() {
+func updateDictEN() {
     dictEN[MSG_UPDATE_USAGE_TIP] = "Upgrade the CLI tool to the latest version."
     dictEN[MSG_UPDATE_FAILED_ERROR] = "Upgrade failed. Reason: %s"
     dictEN[MSG_UPDATE_GET_NEW_VERSION_ERROR] = "Failed to obtain the latest version of the CLI tool. Reason: %s"
@@ -120,7 +120,7 @@ func updateInitEN() {
     dictEN[MSG_INTERACTIVE_MODE_NOT_SUPPORTED_IN_CLOUDSHELL] = "This environment does not support the interactive mode."
 }
 
-func configInitEN() {
+func configDictEN() {
     dictEN[MSG_CONFIG_SET_SUCCESS] = "Configuration succeeded."
     dictEN[MSG_CONFIG_PROFILE_NOT_EXIST_ERROR] = "In the %s, %s does not exist."
     dictEN[MSG_CONFIG_CONFIGURATION_INIT_ERROR] = "Failed to initialize the configuration file. Reason: %s"
@@ -148,7 +148,7 @@ func configInitEN() {
     dictEN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "Configuration failed. The current profile is in %s mode. domain-id can be configured only in AKSK mode."
 }
 
-func metaInitEN() {
+func metaDictEN() {
     dictEN[MSG_READ_METADATA_FILE_ERROR] = "Failed to read the metadata cache file %s. Reason: %s"
     dictEN[MSG_READ_METADATA_FILE_DIR_PERMISSION_ERROR] = "Failed to read the metadata cache file %s. Check your read and write permissions on the directory."
     dictEN[MSG_OPEN_METADATA_FILE_BY_PERMISSION_ERROR] = "Failed to open the metadata cache file %s. Check your read and write permissions on the file."
@@ -172,7 +172,7 @@ func metaInitEN() {
     dictEN[MSG_META_USAGE_TIP] = "Clear the local cache"
 }
 
-func fileReadAndWriteEN() {
+func fileReadAndWriteDictEN() {
     dictEN[MSG_READ_CONFIG_CONFIGURATION_PERMISSION_ERROR] = "Failed to read the configuration file. Check your read and write permissions on the file %s."
     dictEN[MSG_READ_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR] = "Failed to read the configuration file %s. Check your read and write permissions on the folder where the file is located."
     dictEN[MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR] = "Failed to read the configuration file. Check your read and write permissions on the files and folders in the directory %s."
@@ -204,7 +204,7 @@ func fileReadAndWriteEN() {
     dictEN[MSG_WRITE_CONTENT_TO_FILE_ERROR] = "Failed to write the cache file."
 }
 
-func usageInitEN() {
+func usageDictEN() {
     dictEN[MSG_PROFILE_USAGE_TIP] = "Profile"
     dictEN[MSG_MODE_USAGE_TIP] = "Authentication mode, which can be AKSK or token"
     dictEN[MSG_DEBUG_USAGE_TIP] = "Enable debugging and print debugging information"
@@ -242,7 +242,7 @@ func usageInitEN() {
     dictEN[MSG_PROJECT_ID_TIP] = "Enter a %s if you have not added a %s during configuration. Otherwise, you can leave the field blank or specify a different one"
 }
 
-func logInitEN() {
+func logDictEN() {
     dictEN[MSG_READ_LOG_CONFIGURATION_PERMISSION_ERROR] = "Failed to read the log configuration file %s. Check the permissions on the file."
     dictEN[MSG_READ_LOG_CONFIGURATION_OTHER_ERROR] = "Failed to read the log configuration file. Reason: %s "
     dictEN[MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR] = "Failed to read the log configuration file %s. Check the permissions on the directory where the file is located."
@@ -263,7 +263,7 @@ func logInitEN() {
     dictEN[MSG_INPUT_VALID_LOG_LEVEL_ERROR] = "Invalid value of the %s parameter. The supported log levels are as follows: %s"
 }
 
-func apiExplorerInitEN() {
+func apiExplorerDictEN() {
     dictEN[MSG_NO_API_VERSION_ERROR] = "The API has multiple versions. Specify the API version."
     dictEN[MSG_GET_API_REGION_LIST_ERROR] = "Failed to obtain the region list. Reason: %s"
     dictEN[MSG_GET_API_REGION_LIST_NULL] = "The number of regions supported by the API is 0."
@@ -290,7 +290,7 @@ func apiExplorerInitEN() {
     dictEN[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS] = "For details about the error, see the API error center at 'https://apierrorcenter.developer.huaweicloud.com/apierrorcenter/errorcode?product=%s'."
 }
 
-func openApiInitEN() {
+func openApiDictEN() {
     dictEN[MSG_WAIT_TIMEOUT_ERROR] = "Waiting for completion of command %s timed out. Reason: %s"
     dictEN[MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR] = "Waiting for command completion timed out."
     dictEN[MSG_AUTH_FAILED_ERROR] = "Authentication failed. Reason: %s"
@@ -314,7 +314,7 @@ func openApiInitEN() {
     dictEN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "Failed to exchange the current token: %s"
 }
 
-func otherInitEN() {
+func otherDictEN() {
     dictEN[MSG_FIND_HCLOUD_ERROR] = "The hcloud tool cannot be found."
     dictEN[MSG_OPERATION_HELP_TIP] = "Run `hcloud %s <operation> --help` to obtain the detailed operation guide."
     dictEN[MSG_GET_MORE_INFORMATION_TIP] = "Visit '%s' to obtain more information."

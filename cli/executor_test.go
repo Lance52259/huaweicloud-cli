@@ -557,9 +557,9 @@ func TestCheckRegion(t *testing.T) {
 func TestOperatorMeta(t *testing.T) {
     write.Reset()
     paramMap := map[string][]string{
-        "meta": []string{"hcloud", "meta"},
-        "help": []string{"hcloud", "meta", "--help", "--clear"},
-        "a":    []string{"hcloud", "meta", "--a", "--clear"},
+        "meta": {"hcloud", "meta"},
+        "help": {"hcloud", "meta", "--help", "--clear"},
+        "a":    {"hcloud", "meta", "--a", "--clear"},
     }
     for _, value := range paramMap {
         write.Reset()

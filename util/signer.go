@@ -133,12 +133,12 @@ func getObsHeader(tempHeader map[string][]string, signMember string) (value stri
 // 生成规范化头部信息
 func getCanonicalizeHeader(header map[string][]string) string {
     tempHeader, signMembers := getSignHeader(header)
-    CanonicalizeHeader := make([]string, 0, len(signMembers))
+    canonicalizeHeader := make([]string, 0, len(signMembers))
     for _, signMember := range signMembers {
         value := getObsHeader(tempHeader, signMember)
-        CanonicalizeHeader = append(CanonicalizeHeader, value)
+        canonicalizeHeader = append(canonicalizeHeader, value)
     }
-    return strings.Join(CanonicalizeHeader, NewlineSeparator)
+    return strings.Join(canonicalizeHeader, NewlineSeparator)
 }
 
 func getStringToSign(method, canonicalizeHeader, canonicalizeUrl string) string {
@@ -155,8 +155,7 @@ func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, securityT
     if len(accessKey) == 0 || len(secretKey) == 0 {
         return UseError.FomatError(GetMessage(MSG_OBS_SERVICE_CREDENTIAL_ERROR))
     }
-    Date := FormatUtcToRfc1123(time.Now().UTC())
-    request.Header.Add(headerDate, Date)
+    request.Header.Add(headerDate, FormatUtcToRfc1123(time.Now().UTC()))
     // 如果之前之前buildHeader()中根据入参的Host值添加了Host的header,则在此处重新根据request.Host添加
     request.Header.Set(HeaderHost, request.Host)
     if len(securityToken) > 0 {
@@ -164,9 +163,9 @@ func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, securityT
         request.Header.Add(HeaderStsTokenObs, securityToken)
     }
     canonicalizeHeader := getCanonicalizeHeader(request.Header)
-    CanonicalizeResource := getCanonicalizeResource(request.URL)
-    Signature := doSignature(secretKey, request.Method, canonicalizeHeader, CanonicalizeResource)
-    authorization := fmt.Sprintf("%s %s:%s", obsAuthPrefix, accessKey, Signature)
+    canonicalizeResource := getCanonicalizeResource(request.URL)
+    signature := doSignature(secretKey, request.Method, canonicalizeHeader, canonicalizeResource)
+    authorization := fmt.Sprintf("%s %s:%s", obsAuthPrefix, accessKey, signature)
     request.Header.Add(HeaderAuth, authorization)
     return nil
 }
