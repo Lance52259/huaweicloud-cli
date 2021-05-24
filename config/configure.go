@@ -531,7 +531,11 @@ func InteractiveInitConfig(params map[string]string) {
             err := getInitParam(paramMap, key[index])
             if err == nil {
                 break
-            } else if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
+            }
+            if key[index] == SecretKey {
+                fmt.Println()
+            }
+            if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
                 return
             }
             util.Errorln(err)
