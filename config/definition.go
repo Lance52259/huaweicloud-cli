@@ -204,11 +204,9 @@ var (
     }
 
     AKSKConfigureParamMessage = map[string]string{
-        AccessKey:       "Access Key [required]: ",
-        SecretKey:       "Secret Key [required]: ",
-        SystemProjectId: "Project ID: ",
-        Region:          "Region Name: ",
-        DomainId:        "Domain ID: ",
+        AccessKey: "Access Key [required]: ",
+        SecretKey: "Secret Key [required]: ",
+        Region:    "Region Name: ",
     }
 
     ReservedParamLib = map[string]string{

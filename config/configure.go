@@ -6,6 +6,7 @@ import (
     "bytes"
     "encoding/json"
     "fmt"
+    "golang.org/x/crypto/ssh/terminal"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
@@ -457,17 +458,20 @@ func getInitParam(paramMap map[string]string, paramKey string) error {
     var inputStr string
     var input []byte
     var err error
+
     if value, ok := AKSKConfigureParamMessage[paramKey]; ok {
         fmt.Print(value)
     }
-    reader := bufio.NewReader(os.Stdin)
-    input, _, err = reader.ReadLine()
-
+    if paramKey == SecretKey {
+        input, err = terminal.ReadPassword(int(os.Stdin.Fd()))
+    } else {
+        reader := bufio.NewReader(os.Stdin)
+        input, _, err = reader.ReadLine()
+    }
     if err != nil {
         util.CliLogError(err)
         return util.CliError.FomatError(err)
     }
-
     inputStr = strings.TrimSpace(string(input))
     if paramKey == Region && inputStr != util.NullString {
         isMatch, err := regexp.MatchString(ConfigureInitRegExp[paramKey], inputStr)
@@ -484,6 +488,9 @@ func getInitParam(paramMap map[string]string, paramKey string) error {
         }
     }
     paramMap[paramKey] = inputStr
+    if paramKey == SecretKey {
+        fmt.Println(strings.Repeat("*", len(inputStr)))
+    }
     return nil
 }
 
@@ -524,7 +531,11 @@ func InteractiveInitConfig(params map[string]string) {
             err := getInitParam(paramMap, key[index])
             if err == nil {
                 break
-            } else if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
+            }
+            if key[index] == SecretKey {
+                fmt.Println()
+            }
+            if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
                 return
             }
             util.Errorln(err)
@@ -869,8 +880,8 @@ func checkParams(paramMap map[string]string, standardParamMap map[string]string)
             }
         }
 
-        if RegExp, ok := ConfigureInitRegExp[v]; ok {
-            if isMatch, err := regexp.MatchString(RegExp, paramValue); err != nil || !isMatch {
+        if regExp, ok := ConfigureInitRegExp[v]; ok {
+            if isMatch, err := regexp.MatchString(regExp, paramValue); err != nil || !isMatch {
                 return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, paramValue, SupportAuthUrl))
             }
         }

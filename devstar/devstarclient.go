@@ -33,7 +33,7 @@ func initHttpClient() *http.Client {
     return client
 }
 
-func listTemplate(key string) (*Templates, error)  {
+func listTemplate(key string) (*Templates, error) {
     keyword := url.QueryEscape(key)
     urlStr := config.DevStarUrl + "/v1/templates?keyword=" + keyword + "&limit=20&offset=0"
     get, err := GetBytes(urlStr)
@@ -82,17 +82,17 @@ func runJob(param JobParam) (string, error) {
         return util.NullString, err
     }
     // 提交请求
-    reqest, err := http.NewRequest(post, urlStr, bytes.NewBuffer(jsonStr))
+    request, err := http.NewRequest(post, urlStr, bytes.NewBuffer(jsonStr))
     if err != nil {
         util.Errorln("response error", err)
         return util.NullString, err
     }
 
-    setHeader(reqest)
+    setHeader(request)
 
-    resp, resperr := client.Do(reqest)
-    if resperr != nil {
-        util.Errorln(resperr)
+    resp, respErr := client.Do(request)
+    if respErr != nil {
+        util.Errorln(respErr)
         return util.NullString, err
     }
     defer resp.Body.Close()
@@ -128,8 +128,8 @@ func GetBytes(url string) ([]byte, error) {
     }
 
     // 处理返回结果
-    response, resperr := client.Do(request)
-    if resperr != nil {
+    response, respErr := client.Do(request)
+    if respErr != nil {
         util.Errorln("response error", err)
         return nil, err
     }
@@ -162,8 +162,8 @@ func getInputByScanner() string {
     return str
 }
 
-func getJobStatus(job_id string) string {
-    urlStr := config.TemplateUrl + "/v2/jobs/" + job_id
+func getJobStatus(jobId string) string {
+    urlStr := config.TemplateUrl + "/v2/jobs/" + jobId
     get, err := GetBytes(urlStr)
     if err != nil {
         return failed
@@ -177,8 +177,8 @@ func getJobStatus(job_id string) string {
     return msgs.JobResult
 }
 
-func downloadApp(job_id string) bool {
-    urlStr := config.TemplateUrl + "/v1/template-products/zip/download?job_id=" + job_id
+func downloadApp(jobId string) bool {
+    urlStr := config.TemplateUrl + "/v1/template-products/zip/download?job_id=" + jobId
     code, err := GetBytes(urlStr)
     if err != nil {
         return false
@@ -202,7 +202,7 @@ func downloadApp(job_id string) bool {
     return false
 }
 
-func setHeader(reqest *http.Request) {
+func setHeader(request *http.Request) {
     // 增加header选项
-    reqest.Header.Add("Content-Type", "application/json")
+    request.Header.Add("Content-Type", "application/json")
 }

@@ -437,10 +437,10 @@ func TestGetParamtersV2(t *testing.T) {
 
     definitionsMap := make(map[string]interface{})
     resultMap["definitions"] = definitionsMap
-    NovaAddSecurityGroupReq := make(map[string]interface{})
-    definitionsMap["NovaAddSecurityGroupReq"] = NovaAddSecurityGroupReq
+    novaAddSecurityGroupReq := make(map[string]interface{})
+    definitionsMap["NovaAddSecurityGroupReq"] = novaAddSecurityGroupReq
     propertiesMap := make(map[string]interface{})
-    NovaAddSecurityGroupReq[tagProperties] = propertiesMap
+    novaAddSecurityGroupReq[tagProperties] = propertiesMap
     paramMap = make(map[string]interface{})
     paramMap[tagDescription] = "安全组名称"
     paramMap[tagName] = "project_id"
@@ -561,10 +561,10 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
 
     definitionsMap := make(map[string]interface{})
     resultMap["definitions"] = definitionsMap
-    NovaAddSecurityGroupReq := make(map[string]interface{})
-    definitionsMap["NovaAddSecurityGroupReq"] = NovaAddSecurityGroupReq
+    novaAddSecurityGroupReq := make(map[string]interface{})
+    definitionsMap["NovaAddSecurityGroupReq"] = novaAddSecurityGroupReq
     propertiesMap := make(map[string]interface{})
-    NovaAddSecurityGroupReq[tagProperties] = propertiesMap
+    novaAddSecurityGroupReq[tagProperties] = propertiesMap
     paramMap = make(map[string]interface{})
     paramMap[tagDescription] = "安全组名称"
     paramMap[tagName] = "project_id"
