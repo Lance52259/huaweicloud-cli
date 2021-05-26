@@ -17,7 +17,7 @@ func TestGetCredentialAKSK(t *testing.T) {
         assert.NotNil(t, err)
         err = GetCredentialAKSK(request, "test", "test")
         assert.Nil(t, err)
-        assert.Equal(t, 2, len(request.Header))
+        assert.Len(t, request.Header, 2)
     }
 }
 

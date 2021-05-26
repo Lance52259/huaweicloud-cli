@@ -138,7 +138,7 @@ func setProjectIdByRemote(profile *config.Profile) {
             return
         }
     } else {
-        util.CLIDebug("Project ID created.")
+        util.CLIDebug("Project ID obtained.")
     }
     if err = profile.SetProjectId(userProjectId, projectId); err != nil {
         util.CLIDebug("Incorrect project ID.")

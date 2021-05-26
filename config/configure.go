@@ -12,6 +12,7 @@ import (
     "io"
     "io/ioutil"
     "os"
+    "path/filepath"
     "regexp"
     "strconv"
     "strings"
@@ -140,7 +141,7 @@ func saveConfiguration(configuration Configuration) error {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR)))
         return util.CliError.FomatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
     }
-    configPath := meta.GetRootPath() + configFile
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
     if err = ioutil.WriteFile(configPath, configBytes, 0600); err != nil {
         if os.IsPermission(err) {
             return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, configPath))
@@ -264,9 +265,9 @@ func getDecryptCryptKey(encryptCryptKey, rootCryptKey, nonceStr string) (string,
 }
 
 func deleteConfiguration() {
-    cipherPath := meta.GetRootPath() + cipherFile
-    configPath := meta.GetRootPath() + configFile
-    rootPath := meta.GetRootPath() + cipherRoot
+    cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    rootPath := filepath.Join(meta.GetRootPath(), cipherRoot)
     util.RemovePath(cipherPath, configPath, rootPath)
 }
 
@@ -340,9 +341,9 @@ func NormalInit(paramMap map[string]string) {
     configuration.modifyProfile(profile)
     configuration.CurrentProfile = DefaultProfile
     if err = saveConfiguration(configuration); err != nil {
-        configPath := meta.GetRootPath() + configFile
-        cipherPath := meta.GetRootPath() + cipherFile
-        cipherRootPath := meta.GetRootPath() + cipherRoot
+        configPath := filepath.Join(meta.GetRootPath(), configFile)
+        cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
+        cipherRootPath := filepath.Join(meta.GetRootPath(), cipherRoot)
         util.Errorln(err.Error())
         util.RemovePath(configPath, cipherPath, cipherRootPath)
         return
@@ -358,7 +359,7 @@ func NormalInit(paramMap map[string]string) {
 // 从根路径获取config文件内容
 func GetConfiguration() (Configuration, error) {
     var configuration Configuration
-    configPath := meta.GetRootPath() + configFile
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
     err := readConfigureFile(configPath, &configuration)
     if err != nil {
         return configuration, util.UseError.FomatError(err)
@@ -374,7 +375,7 @@ func GetConfiguration() (Configuration, error) {
             saveFlag = true
         }
     }
-    cipherPath := meta.GetRootPath() + cipherFile
+    cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
 
     _, err = os.Stat(cipherPath)
 
@@ -413,7 +414,7 @@ func GetConfiguration() (Configuration, error) {
 
 func upgradeOldConf(configuration Configuration, configPath string) (Configuration, error) {
     // 将旧的config.json备份
-    configPathBak := meta.GetRootPath() + configFileBak
+    configPathBak := filepath.Join(meta.GetRootPath(), configFileBak)
     err := util.CopyFile(configPath, configPathBak)
     if err != nil {
         util.CLIDebug("Failed to copy the file: " + err.Error())
@@ -431,7 +432,7 @@ func upgradeOldConf(configuration Configuration, configPath string) (Configurati
         return configuration, util.CliError.FomatError(err)
     }
     if err = saveConfiguration(configuration); err != nil {
-        util.RemovePath(meta.GetRootPath()+cipherFile, meta.GetRootPath()+cipherRoot)
+        util.RemovePath(filepath.Join(meta.GetRootPath(), cipherFile), filepath.Join(meta.GetRootPath(), cipherRoot))
         util.RenamePath(configPathBak, configPath)
     }
     return configuration, err
@@ -506,9 +507,9 @@ func checkAKSKLen(key string, inputStr string) error {
 
 // 交互式初始化配置
 func InteractiveInitConfig(params map[string]string) {
-    cipherPath := meta.GetRootPath() + cipherFile
-    configPath := meta.GetRootPath() + configFile
-    rootPath := meta.GetRootPath() + cipherRoot
+    cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    rootPath := filepath.Join(meta.GetRootPath(), cipherRoot)
 
     if IsPathExist(cipherPath, configPath, rootPath) {
         if !IsMutual {
@@ -732,7 +733,7 @@ func getReservedConfigureParam(paramMap map[string]string, targetKey string) (pa
 // 修改配置文件
 func ModifyConfiguration(paramMap map[string]string) error {
     var configuration Configuration
-    configPath := meta.GetRootPath() + configFile
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
     if _, err := os.Stat(configPath); os.IsNotExist(err) {
         configuration, err = CreateConfiguration()
         if err != nil {

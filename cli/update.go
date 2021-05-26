@@ -60,7 +60,7 @@ func getNewCliFileFromZip(reader *zip.ReadCloser, fileMode os.FileMode) error {
         if strings.HasSuffix(rf.Name, ".doc") || strings.HasSuffix(rf.Name, ".md") {
             // 保存在本地
             var w *os.File
-            w, err = os.Create(util.CliHome + string(os.PathSeparator) + rf.Name)
+            w, err = os.Create(filepath.Join(util.CliHome, rf.Name))
             if err != nil {
                 return err
             }
@@ -148,7 +148,7 @@ func getNewCliFileFromGzip(gr *gzip.Reader, fileMode os.FileMode) error {
         // 如果是.doc结尾的开源软件使用声明 或者是.md结尾的用户使用说明则解压到 命令行安装目录
         if strings.HasSuffix(heard.Name, ".doc") || strings.HasSuffix(heard.Name, ".md") {
             // 保存在本地
-            w, err := os.Create(util.CliHome + string(os.PathSeparator) + heard.Name)
+            w, err := os.Create(filepath.Join(util.CliHome, heard.Name))
             if err != nil {
                 return err
             }
@@ -437,8 +437,5 @@ func isLatestVersion() (bool, error) {
     version := strings.ReplaceAll(string(body), util.NewlineSeparator, util.NullString)
     version = strings.ReplaceAll(version, "\r", util.NullString)
     util.CLIDebug(fmt.Sprintf("The current version is %v, and the latest version is %v", config.GetVersion(), version))
-    if strings.EqualFold(config.GetVersion(), version) {
-        return true, nil
-    }
-    return false, nil
+    return strings.EqualFold(config.GetVersion(), version), nil
 }

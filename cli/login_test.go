@@ -141,7 +141,7 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
     config.IsGlobalService = true
     paramSlice, err := replaceExchangeTokenParam(false, anonymousProfile)
     assert.NotNil(t, err)
-    assert.Equal(t, 1, len(paramSlice))
+    assert.Len(t, paramSlice, 1)
     err = anonymousProfile.SetEncryptToken("abcd")
     assert.Nil(t, err)
     if err != nil {
@@ -149,20 +149,20 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
     }
     paramSlice, err = replaceExchangeTokenParam(false, anonymousProfile)
     assert.Nil(t, err)
-    assert.Equal(t, 2, len(paramSlice))
+    assert.Len(t, paramSlice, 2)
 
     paramSlice, err = replaceExchangeTokenParam(true, anonymousProfile)
     assert.Nil(t, err)
-    assert.Equal(t, 2, len(paramSlice))
+    assert.Len(t, paramSlice, 2)
 
     config.IsGlobalService = false
     paramSlice, err = replaceExchangeTokenParam(true, anonymousProfile)
     assert.NotNil(t, err)
-    assert.Equal(t, 2, len(paramSlice))
+    assert.Len(t, paramSlice, 2)
 
     paramSlice, err = replaceExchangeTokenParam(false, anonymousProfile)
     assert.NotNil(t, err)
-    assert.Equal(t, 2, len(paramSlice))
+    assert.Len(t, paramSlice, 2)
 
     err = anonymousProfile.SetProjectId(userProjectId, "projectIdxxxxxxxxxxxxxxxxxxxx001")
     assert.Nil(t, err)
@@ -171,16 +171,16 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
     }
     paramSlice, err = replaceExchangeTokenParam(true, anonymousProfile)
     assert.Nil(t, err)
-    assert.Equal(t, 3, len(paramSlice))
+    assert.Len(t, paramSlice, 3)
 
     paramSlice, err = replaceExchangeTokenParam(false, anonymousProfile)
     assert.NotNil(t, err)
-    assert.Equal(t, 2, len(paramSlice))
+    assert.Len(t, paramSlice, 2)
 
     anonymousProfile.Region = "cn-north-7"
     paramSlice, err = replaceExchangeTokenParam(true, anonymousProfile)
     assert.Nil(t, err)
-    assert.Equal(t, 3, len(paramSlice))
+    assert.Len(t, paramSlice, 3)
 }
 
 func TestGetUserAuthParam(t *testing.T) {

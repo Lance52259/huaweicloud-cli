@@ -69,8 +69,8 @@ func TestGetPadding(t *testing.T) {
 
 func TestSplitValue(t *testing.T) {
     value := "f5283fc1576dREsdADME.mdREsdfADMsdE.mdREsdgADME.mdREsdgADME.mdREADME.mdREADME.mdRsdgEADME.mdREADME.md04ee7b7073a7a346714f7"
-    strs := splitValue(value, 10)
-    assert.Equal(t, 13, len(strs))
+    str := splitValue(value, 10)
+    assert.Len(t, str, 13)
 }
 
 func TestGetColWides(t *testing.T) {

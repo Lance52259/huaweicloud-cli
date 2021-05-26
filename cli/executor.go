@@ -45,8 +45,8 @@ func apiContainParamIgnoreCase(operation string, operations *meta.OperationList)
     return util.NullString, opeDef, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
 }
 
-func isServiceValid(service string) (string, string, error) {
-    serviceDefinitionList, isLocalCache, err := getAllService()
+func isServiceValid(service string, isAutoComplete bool) (string, string, error) {
+    serviceDefinitionList, isLocalCache, err := getAllService(isAutoComplete)
     if err != nil {
         util.CliLogError(err)
         return service, util.NullString, err
@@ -65,9 +65,9 @@ func isServiceValid(service string) (string, string, error) {
         return service, category, err
     }
 
-    fileName := meta.GetMetadataPath() + meta.ServiceListCnFile
+    fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListCnFile)
     if requestHeaderLang == requestHeaderEn {
-        fileName = meta.GetMetadataPath() + meta.ServiceListEnFile
+        fileName = filepath.Join(meta.GetMetadataPath(), meta.ServiceListEnFile)
     }
     writeLocalCache(fileName, serviceDefinitionList)
     standardService, category, valid = checkServiceValid(service, serviceDefinitionList)
@@ -88,7 +88,7 @@ func checkServiceValid(service string, serviceDefinitionList []meta.ServiceDefin
 }
 
 func isOperationValid(command *Command, operation string) (*meta.OperationList, error) {
-    operations, isLocalCache, err := getServiceOperations(command.service)
+    operations, isLocalCache, err := getServiceOperations(command.service, command.isAutoComplete)
     if err != nil {
         util.CliLogError(err)
         return nil, err
@@ -140,7 +140,7 @@ func checkServiceAndOperation(commandStr []string, command *Command, write io.Wr
         return false
     }
 
-    standardService, category, err := isServiceValid(service)
+    standardService, category, err := isServiceValid(service, command.isAutoComplete)
     if err != nil {
         util.Errorln(err)
         fmt.Println()
@@ -231,7 +231,7 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
         return util.UseError.FomatError(err)
     }
 
-    if config.IsPathExist(dir+string(os.PathSeparator)+objectName) && !config.IsMutual {
+    if config.IsPathExist(filepath.Join(dir, objectName)) && !config.IsMutual {
         var inputStr string
         util.Warnln(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT))
         _, err = fmt.Scanln(&inputStr)
@@ -247,7 +247,7 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
     if err != nil {
         return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, err.Error()))
     }
-    err = ioutil.WriteFile(dir+string(os.PathSeparator)+objectName, bodyByte, 0600)
+    err = ioutil.WriteFile(filepath.Join(dir, objectName), bodyByte, 0600)
     if err != nil {
         if os.IsPermission(err) {
             return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SAVE_FILE_DIR_PERMISSION_ERROR, dir))
@@ -310,8 +310,7 @@ func checkRegion(command *Command, region string, regionIndex int) error {
         return nil
     }
 
-    operationSplit := strings.Split(command.operation, util.RefSeparator)
-    regionList, isLocal, err := GetApiRegionList(command.service, operationSplit)
+    regionList, isLocal, err := GetApiRegionList(command)
     if err != nil {
         util.CliLogError(err)
         return err
@@ -323,15 +322,15 @@ func checkRegion(command *Command, region string, regionIndex int) error {
     if !isLocal {
         return getRegionErrorMessage(regionList.RegionList, region, regionIndex)
     }
-    remoteRegionList, err := getApiRegionListFromRemote(command.service, config.RegionListUrl, operationSplit)
+    remoteRegionList, err := getApiRegionListFromRemote(command.service, config.RegionListUrl, strings.Split(command.operation, util.RefSeparator))
     if err != nil {
         util.CliLogError(err)
         return err
     }
 
-    regionListPath := meta.GetServicePath(command.service) + meta.RegionListDir
+    regionListPath := filepath.Join(meta.GetServicePath(command.service), meta.RegionListDir)
     if err = util.MakeDirIfNotExist(regionListPath); err == nil {
-        suffix := getTemplateNamePrefix(meta.RegionListFile, operationSplit)
+        suffix := getTemplateNamePrefix(meta.RegionListFile, strings.Split(command.operation, util.RefSeparator))
         fileName := filepath.Join(meta.GetServicePath(command.service), meta.RegionListDir, suffix+meta.JsonSuffix)
         newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
         newCache.Write()
@@ -1145,7 +1144,8 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile) erro
 
     if err = exchangeCurrentToken(cliContext.command.hasProjectIdParam, &profile); err != nil {
         util.CliLogWarning("Failed to exchange the current token: " + err.Error())
-        util.Warnln(util.GetMessageWithOneParam(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP, err.Error()))
+        util.CLIDebug("Failed to exchange the current token: " + err.Error())
+        util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
     }
 
     if err = profile.IsValid(); err != nil {

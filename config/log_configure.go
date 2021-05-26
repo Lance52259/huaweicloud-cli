@@ -10,6 +10,7 @@ import (
     "io"
     "io/ioutil"
     "os"
+    "path/filepath"
     "strconv"
     "strings"
 )
@@ -84,7 +85,7 @@ func SetLogConfig(paramMap map[string]int) error {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error())))
         return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
     }
-    path := meta.GetRootPath() + util.CliLogConfigName
+    path := filepath.Join(meta.GetRootPath(), util.CliLogConfigName)
     err = ioutil.WriteFile(path, logConfigBytes, 0600)
     if err == nil {
         util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
@@ -97,7 +98,7 @@ func SetLogConfig(paramMap map[string]int) error {
 // 从根路径获取logConfig文件内容
 func GetLogConfig() (*util.CliLogger, error) {
     var cliLogger util.CliLogger
-    logPath := meta.GetRootPath() + util.CliLogConfigName
+    logPath := filepath.Join(meta.GetRootPath(), util.CliLogConfigName)
     err := readLogConfigFile(logPath, &cliLogger)
     return &cliLogger, err
 }

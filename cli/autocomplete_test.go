@@ -71,18 +71,18 @@ func TestGetPromptSuggest(t *testing.T) {
 
     complete.Parameter = []string{"--deBug", "--region=xx"}
     result = complete.getPromptSuggest(paramCommand)
-    assert.Equal(t, 19, len(result))
+    assert.Len(t, result, 19)
     assert.NotContains(t, result, prompt.Suggest{Text: util.ParamDebug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIP)})
     assert.NotContains(t, result, prompt.Suggest{Text: paramRegion, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)})
     assert.Contains(t, result, prompt.Suggest{Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
 
     complete.Parameter = []string{"--help", "--region=xx"}
     result = complete.getPromptSuggest(paramCommand)
-    assert.Equal(t, 0, len(result))
+    assert.Len(t, result, 0)
 
     complete.Parameter = []string{"--Debug", "--level=ss", "--profile=xx"}
     result = complete.getPromptSuggest(paramCommand)
-    assert.Equal(t, 19, len(result))
+    assert.Len(t, result, 19)
 }
 
 func TestParseLineForAutoCompletion(t *testing.T) {
@@ -144,10 +144,10 @@ func TestGetServiceParam(t *testing.T) {
     result := complete.getServiceParam("HWCloudCliTest", "AddResource/v1")
     expectedResult := []prompt.Suggest{
         {Text: "--X-Access-Token", Description: "(required) [string] token鉴权"},
+        {Text: "--corp_id", Description: "(required) [string] 企业id"},
         {Text: "--1.count", Description: "(required) [integer] 资源数量"},
         {Text: "--1.expireDate", Description: "(required) [integer] 到期时间,utc时间戳"},
         {Text: "--1.type", Description: "(required) [string] 资源类型,前台通过查询接口返回该sp支持售卖的资源在界面上做相应屏蔽,当前为枚举类型."},
-        {Text: "--corp_id", Description: "(required) [string] 企业id"},
     }
     assert.Equal(t, expectedResult, result)
     util.Language = tempLang
@@ -350,7 +350,7 @@ func TestCompleteParamValues(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     complete := Complete{CurrentArgs: "--flavor_id="}
-    command := &Command{service: "HWCloudCliTest", operation: "CreateAppsV1NamespacedDeployment/v1", isMultiple: true}
+    command := &Command{service: "HWCloudCliTest", operation: "CreateAppsV1NamespacedDeployment/v1", isMultiple: true, isAutoComplete: false}
     var err error
     command.definition, err = getProductTemplate(command, "br-iaas-odin1")
     assert.Nil(t, err)
@@ -509,13 +509,13 @@ func TestGetCommandRegion(t *testing.T) {
 func TestCompleteSysParamValues(t *testing.T) {
     complete := &Complete{Args: []string{"configure", "set"}, CurrentArgs: "--lang"}
     suggests := complete.completeSysParamValues()
-    assert.Equal(t, 0, len(suggests))
+    assert.Len(t, suggests, 0)
     complete = &Complete{Args: []string{"configure", "set"}, CurrentArgs: "--="}
     suggests = complete.completeSysParamValues()
-    assert.Equal(t, 0, len(suggests))
+    assert.Len(t, suggests, 0)
     complete = &Complete{Args: []string{"configure", "set"}, CurrentArgs: "--lang="}
     suggests = complete.completeSysParamValues()
-    assert.Equal(t, 2, len(suggests))
+    assert.Len(t, suggests, 2)
     assert.Equal(t, "--lang=\"cn\"", suggests[0].Text)
     assert.Equal(t, "--lang=\"en\"", suggests[1].Text)
 }
@@ -553,23 +553,23 @@ func TestCheckSysParamLegal(t *testing.T) {
 func TestServiceAutoComplete(t *testing.T) {
     complete := &Complete{Args: []string{"log", "set"}}
     suggest := complete.serviceAutoComplete()
-    assert.Equal(t, 4, len(suggest))
+    assert.Len(t, suggest, 4)
 
     complete = &Complete{Args: []string{"log", "set"}, Parameter: []string{"--level=info", "--Help"}, CurrentArgs: "--max-"}
     suggest = complete.serviceAutoComplete()
-    assert.Equal(t, 0, len(suggest))
+    assert.Len(t, suggest, 0)
 
     complete = &Complete{Args: []string{"log", "set"}, Parameter: []string{"--level=info", "--deBug", "--max-file-num=ss"}, CurrentArgs: "--max-"}
     suggest = complete.serviceAutoComplete()
-    assert.Equal(t, 2, len(suggest))
+    assert.Len(t, suggest, 2)
 
     complete = &Complete{Args: []string{"meta"}, Parameter: []string{"-Y", "--deBug"}, CurrentArgs: "--c"}
     suggest = complete.serviceAutoComplete()
-    assert.Equal(t, 1, len(suggest))
+    assert.Len(t, suggest, 1)
 
     complete = &Complete{Args: []string{"meta"}, Parameter: []string{"-Y", "--deBug", "--clear"}, CurrentArgs: "--c"}
     suggest = complete.serviceAutoComplete()
-    assert.Equal(t, 0, len(suggest))
+    assert.Len(t, suggest, 0)
 }
 
 func TestParamEqualsSysCommandParam(t *testing.T) {
@@ -591,49 +591,49 @@ func TestParamEqualsSysCommandParam(t *testing.T) {
 
 func TestBuildSysParamValueSuggest(t *testing.T) {
     suggests := buildSysParamValueSuggest("hElp")
-    assert.Equal(t, 0, len(suggests))
+    assert.Len(t, suggests, 0)
 
     suggests = buildSysParamValueSuggest("level")
-    assert.Equal(t, 3, len(suggests))
+    assert.Len(t, suggests, 3)
 
     suggests = buildSysParamValueSuggest("lang")
-    assert.Equal(t, 2, len(suggests))
+    assert.Len(t, suggests, 2)
 
     suggests = buildSysParamValueSuggest("Lang")
-    assert.Equal(t, 0, len(suggests))
+    assert.Len(t, suggests, 0)
 }
 
 func TestCompleteMetaParam(t *testing.T) {
     suggest := completeMetaParam([]string{"-Y", "--deBug"})
-    assert.Equal(t, 1, len(suggest))
+    assert.Len(t, suggest, 1)
 
     suggest = completeMetaParam([]string{"--Help"})
-    assert.Equal(t, 0, len(suggest))
+    assert.Len(t, suggest, 0)
 
     suggest = completeMetaParam([]string{"--aa"})
-    assert.Equal(t, 0, len(suggest))
+    assert.Len(t, suggest, 0)
 
     suggest = completeMetaParam([]string{"--clear"})
-    assert.Equal(t, 0, len(suggest))
+    assert.Len(t, suggest, 0)
 }
 
 func TestBuildConfigureOperateSuggests(t *testing.T) {
     suggest := buildConfigureOperateSuggests()
-    assert.Equal(t, 6, len(suggest))
+    assert.Len(t, suggest, 6)
     assert.Equal(t, config.InitOperation, suggest[0].Text)
     assert.Equal(t, util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP), suggest[0].Description)
 }
 
 func TestBuildAutoCompleteOperateSuggests(t *testing.T) {
     suggest := buildAutoCompleteOperateSuggests()
-    assert.Equal(t, 2, len(suggest))
+    assert.Len(t, suggest, 2)
     assert.Equal(t, config.On, suggest[0].Text)
     assert.Equal(t, util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP), suggest[0].Description)
 }
 
 func TestBuildSystemCommandSuggest(t *testing.T) {
     suggest := buildSystemCommandSuggest()
-    assert.Equal(t, 6, len(suggest))
+    assert.Len(t, suggest, 6)
     assert.Equal(t, configureOperate, suggest[0].Text)
     assert.Equal(t, util.GetMessage(util.MSG_CONFIG_HELP_TIP), suggest[0].Description)
 }

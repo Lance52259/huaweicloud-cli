@@ -47,7 +47,7 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
         return complete.getPromptSuggest(paramCommand)
     }
     // 获取所有服务
-    if serviceDefinitionList, _, err := getAllService(); err == nil {
+    if serviceDefinitionList, _, err := getAllService(true); err == nil {
         resultList = removeDupServiceSuggest(serviceDefinitionList)
     }
     resultList = append(resultList, buildSystemCommandSuggest()...)
@@ -57,6 +57,26 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
 
 func sortPromptSuggest(result []prompt.Suggest) {
     sort.Slice(result, func(i, j int) bool {
+        if result[i].Text == util.ParamPrefix+config.RegionWithCli {
+            return true
+        }
+        if result[j].Text == util.ParamPrefix+config.RegionWithCli {
+            return false
+        }
+        iHasPrefix := strings.HasPrefix(result[i].Description, "(required) ")
+        jHasPrefix := strings.HasPrefix(result[j].Description, "(required) ")
+        if iHasPrefix && jHasPrefix {
+            return result[i].Text < result[j].Text
+        }
+
+        if iHasPrefix {
+            return true
+        }
+
+        if jHasPrefix {
+            return false
+        }
+
         return result[i].Text < result[j].Text
     })
 }
@@ -251,18 +271,18 @@ func buildSysParamValueSuggest(currentParamKey string) []prompt.Suggest {
 func (complete *Complete) getServiceParameter() []prompt.Suggest {
     argsLen := len(complete.Args)
     serviceName := strings.ToLower(complete.Args[0])
+    serviceParamSlice := make([]prompt.Suggest, 0)
     if argsLen == 1 {
-        operationList, _, err := getServiceOperations(serviceName)
+        operationList, _, err := getServiceOperations(serviceName, true)
         if err != nil {
-            return nil
+            return serviceParamSlice
         }
-        serviceParamSlice := getParamSuggests(operationList)
-        sortPromptSuggest(serviceParamSlice)
-        return serviceParamSlice
+        serviceParamSlice = getParamSuggests(operationList)
     } else if argsLen == 2 {
-        return complete.getServiceParam(serviceName, complete.Args[1])
+        serviceParamSlice = complete.getServiceParam(serviceName, complete.Args[1])
     }
-    return nil
+    sortPromptSuggest(serviceParamSlice)
+    return serviceParamSlice
 }
 
 // 拼接api接口名和版本号
@@ -273,7 +293,7 @@ func combApiAndVersion(apiName string, version string) string {
 // 获取服务参数列表
 func (complete *Complete) getServiceParam(serviceName, operation string) []prompt.Suggest {
     var paramSlice []prompt.Suggest
-    standardService, category, err := isServiceValid(serviceName)
+    standardService, category, err := isServiceValid(serviceName, true)
     if err != nil {
         return paramSlice
     }
@@ -283,7 +303,7 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
         return paramSlice
     }
     compCommand.isMultiple = operationList.IsMultiple
-    regionList, _, err := GetApiRegionList(compCommand.service, strings.Split(compCommand.operation, util.RefSeparator))
+    regionList, _, err := GetApiRegionList(compCommand)
     if err != nil || regionList == nil {
         return paramSlice
     }
@@ -298,9 +318,6 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
     if err != nil {
         return paramSlice
     }
-    // 排序
-    sort.Sort(ParamSlice(compCommand.definition.Params))
-
     // 输入等号时提示参数值
     if strings.Contains(complete.CurrentArgs, util.EqualSign) {
         return complete.completeParamValues(compCommand)
@@ -355,7 +372,7 @@ func (complete *Complete) completeParamValues(compCommand *Command) []prompt.Sug
     }
     currentParamKey := complete.CurrentArgs[2:idx]
     if currentParamKey == config.Region || currentParamKey == config.RegionWithCli {
-        regionList, _, err := GetApiRegionList(compCommand.service, strings.Split(compCommand.operation, util.RefSeparator))
+        regionList, _, err := GetApiRegionList(compCommand)
         if err == nil {
             for _, value := range regionList.RegionList {
                 paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(value)})

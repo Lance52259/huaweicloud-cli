@@ -88,7 +88,7 @@ func TestParseAndReturnApiDefinitionV3(t *testing.T) {
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
     assert.Nil(t, err)
     assert.NotNil(t, apiDefinition)
-    assert.Equal(t, 6, len(apiDefinition.Params))
+    assert.Len(t, apiDefinition.Params, 6)
 
     jsonByte, err = json.Marshal(apiDefinition)
     assert.Nil(t, err)
@@ -177,7 +177,7 @@ func TestGetParameters(t *testing.T) {
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
     assert.Nil(t, err)
     assert.NotNil(t, apiDefinition)
-    assert.Equal(t, 6, len(apiDefinition.Params))
+    assert.Len(t, apiDefinition.Params, 6)
 
     jsonByte, err = json.Marshal(apiDefinition)
     assert.Nil(t, err)
@@ -259,7 +259,7 @@ func TestGetParametersNoParameters(t *testing.T) {
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
     assert.Nil(t, err)
     assert.NotNil(t, apiDefinition)
-    assert.Equal(t, 4, len(apiDefinition.Params))
+    assert.Len(t, apiDefinition.Params, 4)
 
     jsonByte, err = json.Marshal(apiDefinition)
     assert.Nil(t, err)
@@ -312,7 +312,7 @@ func TestGetParametersNoParaAndBody(t *testing.T) {
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
     assert.Nil(t, err)
     assert.NotNil(t, apiDefinition)
-    assert.Equal(t, 2, len(apiDefinition.Params))
+    assert.Len(t, apiDefinition.Params, 2)
 
     jsonByte, err = json.Marshal(apiDefinition)
     assert.Nil(t, err)
@@ -387,7 +387,7 @@ func TestGetParamstersNoBody(t *testing.T) {
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
     assert.Nil(t, err)
     assert.NotNil(t, apiDefinition)
-    assert.Equal(t, 4, len(apiDefinition.Params))
+    assert.Len(t, apiDefinition.Params, 4)
 
     jsonByte, err = json.Marshal(apiDefinition)
     assert.Nil(t, err)
@@ -480,7 +480,7 @@ func TestGetParametersDuplicate(t *testing.T) {
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
     assert.Nil(t, err)
     assert.NotNil(t, apiDefinition)
-    assert.Equal(t, 5, len(apiDefinition.Params))
+    assert.Len(t, apiDefinition.Params, 5)
 
     jsonByte, err = json.Marshal(apiDefinition)
     assert.Nil(t, err)
@@ -534,7 +534,7 @@ func TestMarshalXML(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Equal(t, 499, len(string(body)))
+    assert.Len(t, body, 499)
     assert.Contains(t, string(body), `	<autumns>
 		<autumns>2.2</autumns>
 		<autumns>3.9</autumns>
@@ -546,7 +546,7 @@ func TestMarshalXML(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Equal(t, 535, len(string(body)))
+    assert.Len(t, body, 535)
     assert.Contains(t, string(body), "<body>")
     assert.Contains(t, string(body), "</body>")
 
@@ -581,7 +581,7 @@ func TestMarshalXML(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Equal(t, 794, len(string(body)))
+    assert.Len(t, body, 794)
     assert.Contains(t, string(body), "<complexMap>")
     assert.Contains(t, string(body), "<xiaoxixi>")
 }

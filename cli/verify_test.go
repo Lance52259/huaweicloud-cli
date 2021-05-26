@@ -132,7 +132,7 @@ func TestSetTableParams(t *testing.T) {
     cliContext.options = []string{"--cli-region=cn-north-7", "--cli-output-cols=Name,CreationDate", "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]"}
     setTableParams(&cliContext, &apiDef)
     assert.Equal(t, "ListAllMyBucketsResult.Buckets.Bucket[0]", apiDef.Output.TablePath)
-    assert.Equal(t, 3, len(apiDef.Output.Fileds))
+    assert.Len(t, apiDef.Output.Fileds, 3)
 }
 
 func TestIsMetaCmdValid(t *testing.T) {
@@ -209,7 +209,7 @@ func TestGetRequiredParams(t *testing.T) {
     }
     assert.False(t, command.hasProjectIdParam)
     params := getRequiredParams(command)
-    assert.Equal(t, 2, len(params))
+    assert.Len(t, params, 2)
     assert.True(t, command.hasProjectIdParam)
 }
 

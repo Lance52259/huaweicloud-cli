@@ -390,14 +390,17 @@ func TestCheckUploadFileSize(t *testing.T) {
     if err != nil {
         return
     }
-    err = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
+    err = ioutil.WriteFile(filepath.Join(filePath, fileName), bodyByte, 0600)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    _, err = CheckUploadFileSize(filePath+string(os.PathSeparator)+fileName, "--objectName", MaxMetadataFileSize)
+    _, err = CheckUploadFileSize(filepath.Join(filePath, fileName), "--objectName", MaxMetadataFileSize)
     assert.Nil(t, err)
-    _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
+    if err != nil {
+        return
+    }
+    _ = os.Remove(filepath.Join(filePath, fileName))
 }
 
 func TestIsHelp(t *testing.T) {

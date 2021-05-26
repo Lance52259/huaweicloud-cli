@@ -85,7 +85,7 @@ func (cl *CliLogger) Write(bytes []byte) (int, error) {
         Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, err.Error()))
         return len(bytes), nil
     }
-    filename := cl.Path + CliLogFileName
+    filename := filepath.Join(cl.Path, CliLogFileName)
 
     // 检查 log.file的大小是否超过限制
     if info, err := os.Stat(filename); err == nil {
@@ -137,9 +137,9 @@ func (cl *CliLogger) removeUnnecessaryFile() {
         if len(nameList) == 3 {
             oldTime := time.Now().AddDate(0, 0, -cl.LogRetentionPeriod)
             if fi.ModTime().Before(oldTime) {
-                RemovePath(cl.Path + fi.Name())
+                RemovePath(filepath.Join(cl.Path, fi.Name()))
             } else {
-                fileList = append(fileList, cl.Path+fi.Name())
+                fileList = append(fileList, filepath.Join(cl.Path, fi.Name()))
             }
         }
     }
@@ -156,34 +156,52 @@ func (cl *CliLogger) SetLevel(level int) {
 
 // 记录INFO级别日志
 func CliLogInfo(msg ...interface{}) {
+    if CliLog == nil {
+        return
+    }
     CliLog.Info(msg...)
 }
 
 // 记录INFO级别日志并且debug打印
 func CliLogInfoAndDebug(msg ...interface{}) {
     CLIDebug(fmt.Sprintf("%s", msg...))
+    if CliLog == nil {
+        return
+    }
     CliLog.Info(msg...)
 }
 
 // 记录WARNING级别日志
 func CliLogWarning(msg ...interface{}) {
+    if CliLog == nil {
+        return
+    }
     CliLog.Warn(msg...)
 }
 
 // 记录ERROR级别日志
 func CliLogError(msg ...interface{}) {
+    if CliLog == nil {
+        return
+    }
     CliLog.Error(msg...)
 }
 
 // 记录ERROR级别日志、错误打印
 func CliLogErrorAndErrorln(msg ...interface{}) {
     Errorln(msg...)
+    if CliLog == nil {
+        return
+    }
     CliLog.Error(msg...)
 }
 
 // 记录ERROR级别日志、普通打印
 func CliLogErrorAndPrintln(msg ...interface{}) {
     fmt.Println(msg...)
+    if CliLog == nil {
+        return
+    }
     CliLog.Error(msg...)
 }
 
@@ -211,12 +229,12 @@ func MakeDirIfNotExist(dir string) error {
         err = os.MkdirAll(dir, 0700)
         if err != nil {
             if os.IsPermission(err) {
-                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, RootPath))
+                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, dir))
             }
             if strings.Contains(err.Error(), NoSpaceToWritStr) {
-                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, RootPath))
+                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, dir))
             }
-            return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, RootPath, err.Error()))
+            return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, dir, err.Error()))
         }
     }
     return nil

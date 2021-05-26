@@ -24,7 +24,7 @@ func TestCreateCipherKey(t *testing.T) {
     cipher.CryptComponent = cipherKey.CryptComponent
 
     assert.Equal(t, cipher, cipherKey)
-    cipherRoot := meta.GetRootPath() + cipherRoot
+    cipherRoot := filepath.Join(meta.GetRootPath(), cipherRoot)
     util.RemovePath(cipherRoot)
 }
 
@@ -33,8 +33,8 @@ func TestLoadCipherKey(t *testing.T) {
     assert.Nil(t, err)
     var cipher CipherKey
 
-    cipherFile := meta.GetRootPath() + cipherFile
-    cipherRoot := meta.GetRootPath() + cipherRoot
+    cipherFile := filepath.Join(meta.GetRootPath(), cipherFile)
+    cipherRoot := filepath.Join(meta.GetRootPath(), cipherRoot)
     if IsPathExist(cipherFile, cipherRoot) {
         util.RemovePath(cipherFile, cipherRoot)
     }
@@ -61,8 +61,8 @@ func TestGetCipherKey(t *testing.T) {
     cipher.CryptComponent = cipherKey.CryptComponent
 
     assert.Equal(t, cipher, cipherKey)
-    cipherPath := meta.GetRootPath() + cipherFile
-    cipherRoot := meta.GetRootPath() + cipherRoot
+    cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
+    cipherRoot := filepath.Join(meta.GetRootPath(), cipherRoot)
     util.RemovePath(cipherPath, cipherRoot)
 }
 
@@ -74,8 +74,8 @@ func TestReadRootKeys(t *testing.T) {
     result, err := readRootKeys(cipherKey)
     assert.Nil(t, err)
     assert.NotNil(t, result)
-    configPath := meta.GetRootPath() + cipherFile
-    cipherRoot := meta.GetRootPath() + cipherRoot
+    configPath := filepath.Join(meta.GetRootPath(), cipherFile)
+    cipherRoot := filepath.Join(meta.GetRootPath(), cipherRoot)
     util.RemovePath(configPath, cipherRoot)
 }
 
@@ -84,7 +84,7 @@ func TestSaveCipherKey(t *testing.T) {
     assert.Nil(t, err)
     cipherKey, _ := createCipherKey()
 
-    cipherPath := meta.GetRootPath() + cipherFile
+    cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
 
     _, err = os.Stat(cipherPath)
     if err != nil {
@@ -116,7 +116,7 @@ func TestCreateRootCipher(t *testing.T) {
         }
     }
 
-    cipherRoot := meta.GetRootPath() + cipherRoot
+    cipherRoot := filepath.Join(meta.GetRootPath(), cipherRoot)
     util.RemovePath(cipherRoot)
 
 }
@@ -125,7 +125,7 @@ func TestCreateRootFile(t *testing.T) {
     err := meta.SetDefaultPath()
     assert.Nil(t, err)
 
-    parentPath := meta.GetRootPath() + cipherRoot
+    parentPath := filepath.Join(meta.GetRootPath(), cipherRoot)
     _, err = os.Stat(parentPath)
     if err == nil {
         util.RemovePath(parentPath)
@@ -156,8 +156,8 @@ func TestUpdateCipher(t *testing.T) {
     }
     util.SetCliLoggerFormat("configure", SetOperation)
     var cipher CipherKey
-    cipherFile := meta.GetRootPath() + cipherFile
-    cipherRoot := meta.GetRootPath() + cipherRoot
+    cipherFile := filepath.Join(meta.GetRootPath(), cipherFile)
+    cipherRoot := filepath.Join(meta.GetRootPath(), cipherRoot)
     if IsPathExist(cipherFile, cipherRoot) {
         util.RemovePath(cipherFile, cipherRoot)
     }

@@ -76,10 +76,10 @@ func TestPutParamToCtxByPosition(t *testing.T) {
     assert.True(t, len(ctx.inputParams) == len(ctx.authParams))
     err = ctx.putParamToCtxByPosition(false, option, userProjectId, "--project_id=cc")
     assert.Nil(t, err)
-    assert.Equal(t, 2, len(ctx.authParams))
+    assert.Len(t, ctx.authParams, 2)
     err = ctx.putParamToCtxByPosition(true, body, config.Mode, "--mode=AKSK")
     assert.Nil(t, err)
-    assert.Equal(t, 1, len(ctx.options))
+    assert.Len(t, ctx.options, 1)
     err = ctx.putParamToCtxByPosition(true, "aaa", "test", "--test=AKSK")
     assert.NotNil(t, err)
 }
@@ -133,7 +133,7 @@ func TestUseAnonymousParamCheck(t *testing.T) {
         return
     }
     checked := ctx.useAnonymousParamCheck()
-    assert.Equal(t, 3, len(checked))
+    assert.Len(t, checked, 3)
 }
 
 func TestGetInputJsonFile(t *testing.T) {
@@ -270,8 +270,11 @@ func TestAddDomainIdHeader(t *testing.T) {
     contextTemp := Context{profile: &config.Profile{DomainId: "TESTxxxxxxxxxxxxxxxxxxxxxxDOMAINID"}}
     cliRequest := meta.CLIRequest{}
     err := contextTemp.addDomainIdHeader(&cliRequest)
-    assert.Equal(t, 1, len(cliRequest.Headers))
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Len(t, cliRequest.Headers, 1)
 }
 
 func TestAddProjectIdHeader(t *testing.T) {
@@ -280,17 +283,29 @@ func TestAddProjectIdHeader(t *testing.T) {
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
     region, _, err := constructCommand(commonServiceCmd, command)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     ctx, err := NewCLIContext(command, commonServiceCmd, region)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     config.IsGlobalService = true
     cliRequest, _ := ctx.constructCLIRequest()
     config.IsGlobalService = false
     ctx.command.hasProjectIdParam = true
     err = ctx.profile.SetProjectId(config.SystemProjectId, "38xxxxxxxxxxxxxxxxxxxxxxxxxxxx28")
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     ctx.addProjectIdHeader(&cliRequest)
-    assert.Equal(t, 1, len(cliRequest.Headers))
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Len(t, cliRequest.Headers, 1)
 }
 
 func TestTransformParam(t *testing.T) {
@@ -299,8 +314,11 @@ func TestTransformParam(t *testing.T) {
     ctx := &Context{}
     err := ctx.transformParam(paramKey, paramValue, true, false)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     expectParam := util.ParamPrefix + paramKey + util.EqualSign + paramValue
-    assert.True(t, len(ctx.authParams) == 1)
+    assert.Len(t, ctx.authParams, 1)
     assert.Equal(t, expectParam, ctx.authParams[0])
 }
 

@@ -6,6 +6,7 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "path/filepath"
     "testing"
 )
 
@@ -54,7 +55,7 @@ func TestShowLogConfig(t *testing.T) {
     ShowLogConfig(write)
     expect := "{\n  \"maxFileSize\": 10,\n  \"maxFileNum\": 3,\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30\n}\n"
     assert.Equal(t, expect, write.String())
-    util.RemovePath(meta.GetRootPath() + util.CliLogConfigName)
+    util.RemovePath(filepath.Join(meta.GetRootPath(), util.CliLogConfigName))
 }
 
 func TestLogOperationHelp(t *testing.T) {

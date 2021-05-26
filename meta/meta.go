@@ -6,6 +6,7 @@ import (
     "io/ioutil"
     "math"
     "os"
+    "path/filepath"
     "strings"
 )
 
@@ -55,27 +56,27 @@ func SetDefaultPath() error {
     if err != nil {
         return err
     }
-    setRootPath(homePath + string(os.PathSeparator) + ".hcloud" + string(os.PathSeparator))
-    setMetadataPath(GetRootPath() + MetadataName + string(os.PathSeparator))
-    setTemplateMetaPath(GetMetadataPath() + TemplateMeta + string(os.PathSeparator))
-    setLogPath(GetRootPath() + logPathName + string(os.PathSeparator))
+    setRootPath(filepath.Join(homePath, ".hcloud"))
+    setMetadataPath(filepath.Join(GetRootPath(), MetadataName))
+    setTemplateMetaPath(filepath.Join(GetMetadataPath(), TemplateMeta))
+    setLogPath(filepath.Join(GetRootPath(), logPathName))
     return nil
 }
 
 // 获取指定服务的元数据存放路径
 func GetServicePath(service string) string {
-    return GetTemplateMetaPath() + strings.ToLower(service) + string(os.PathSeparator)
+    return filepath.Join(GetTemplateMetaPath(), strings.ToLower(service))
 }
 
 // 获取指定服务的接口列表文件路径
 func GetFullFileName(service string, file string) string {
-    return GetServicePath(service) + file
+    return filepath.Join(GetServicePath(service), file)
 }
 
 // 移除服务目录下的\.hcloud\metaRepo\template\xxx\region_list\目录下的xxx_xx_regionlist[_xx].json
 func removeRegionList(apiPath string) bool {
-    regionFilePath := apiPath + RegionListDir + string(os.PathSeparator)
-    regionListPath, err := ioutil.ReadDir(apiPath + RegionListDir)
+    regionFilePath := filepath.Join(apiPath, RegionListDir)
+    regionListPath, err := ioutil.ReadDir(regionFilePath)
     if err != nil {
         if os.IsNotExist(err) {
             return true
@@ -88,7 +89,7 @@ func removeRegionList(apiPath string) bool {
     }
     for _, regionFile := range regionListPath {
         if !regionFile.IsDir() && strings.Contains(regionFile.Name(), RegionListFile) {
-            _ = os.Remove(regionFilePath + regionFile.Name())
+            _ = os.Remove(filepath.Join(regionFilePath, regionFile.Name()))
         }
     }
     return true
@@ -111,7 +112,7 @@ func removeTemplate() bool {
     }
     var tempFilePath string
     for _, serviceDir := range templatePath {
-        tempFilePath = GetTemplateMetaPath() + serviceDir.Name()
+        tempFilePath = filepath.Join(GetTemplateMetaPath(), serviceDir.Name())
         servicePath, err := ioutil.ReadDir(tempFilePath)
         if err != nil {
             if os.IsNotExist(err) {
@@ -139,7 +140,7 @@ func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
     for _, apiFile := range servicePath {
         if !apiFile.IsDir() {
             if strings.HasSuffix(apiFile.Name(), YamlSuffix) || util.IsElemInSlice(apiFile.Name(), apiNeedClearFileList) {
-                _ = os.Remove(apiPath + apiFile.Name())
+                _ = os.Remove(filepath.Join(apiPath, apiFile.Name()))
             }
         } else if apiFile.Name() == RegionListDir {
             if !removeRegionList(apiPath) && cleanResult {
@@ -158,15 +159,15 @@ func removeSystemCache() bool {
             return true
         }
         if os.IsPermission(err) {
-            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, GetMetadataPath()))
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR, GetMetadataPath()))
         } else {
-            util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR, err.Error()))
         }
         return false
     }
     for _, subMeta := range metaPath {
         if !subMeta.IsDir() && util.IsElemInSlice(subMeta.Name(), serviceNeedClearFileList) {
-            _ = os.Remove(GetMetadataPath() + subMeta.Name())
+            _ = os.Remove(filepath.Join(GetMetadataPath(), subMeta.Name()))
         }
     }
     return true

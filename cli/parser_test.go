@@ -453,7 +453,7 @@ func TestGetParamtersV2(t *testing.T) {
     apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
     assert.Nil(t, err)
     assert.NotNil(t, apiDefinition)
-    assert.Equal(t, 4, len(apiDefinition.Params))
+    assert.Len(t, apiDefinition.Params, 4)
 
     jsonByte, _ = json.Marshal(apiDefinition)
     util.PrintPrettyJson(string(jsonByte), nil)
@@ -494,7 +494,7 @@ func TestGetParamtersNoParaV2(t *testing.T) {
     apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
     assert.Nil(t, err)
     assert.NotNil(t, apiDefinition)
-    assert.Equal(t, 2, len(apiDefinition.Params))
+    assert.Len(t, apiDefinition.Params, 2)
 
     jsonByte, _ = json.Marshal(apiDefinition)
     util.PrintPrettyJson(string(jsonByte), nil)
@@ -577,7 +577,7 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
     apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
     assert.Nil(t, err)
     assert.NotNil(t, apiDefinition)
-    assert.Equal(t, 4, len(apiDefinition.Params))
+    assert.Len(t, apiDefinition.Params, 4)
 
     jsonByte, _ = json.Marshal(apiDefinition)
     util.PrintPrettyJson(string(jsonByte), nil)
@@ -611,7 +611,7 @@ func TestParseApiArr(t *testing.T) {
     operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    services, _, err := getAllService()
+    services, _, err := getAllService(false)
     assert.NotNil(t, services)
     assert.Nil(t, err)
     if err != nil {
@@ -645,12 +645,12 @@ func TestAddApiVersion(t *testing.T) {
     }
     versionList := operationList.ApiList["testapi"].RegionVersionMap["cn-xx-2"]
     versionList = addApiVersion(versionList, "v1")
-    assert.Equal(t, 1, len(versionList))
+    assert.Len(t, versionList, 1)
     assert.Equal(t, "v1", versionList[0])
     versionList = addApiVersion(versionList, "v1")
     versionList = addApiVersion(versionList, "v2")
     assert.Equal(t, "v2", versionList[0])
-    assert.Equal(t, 2, len(versionList))
+    assert.Len(t, versionList, 2)
 
 }
 
@@ -853,10 +853,10 @@ func TestSetItemBody(t *testing.T) {
     assert.Equal(t, "value", tmpValue.([]interface{})[0])
     value := map[string]interface{}{"test1": "aaa", "test2": 22.2}
     tmpValue = setItemBody(paramMap, tagItems, value)
-    assert.Equal(t, 2, len(tmpValue.([]interface{})[0].(map[string]interface{})))
+    assert.Len(t, tmpValue.([]interface{})[0].(map[string]interface{}), 2)
     value = map[string]interface{}{util.NullString: "aaa"}
     tmpValue = setItemBody(paramMap, tagItems, value)
-    assert.Equal(t, 1, len(tmpValue.([]interface{})))
+    assert.Len(t, tmpValue.([]interface{}), 1)
 }
 
 func TestSetArrayParamValue(t *testing.T) {
@@ -864,12 +864,12 @@ func TestSetArrayParamValue(t *testing.T) {
     value := map[string]interface{}{util.NullString: tmpValue}
     targetValue, err := setArrayParamValue(tmpValue, value, util.NullString)
     assert.Nil(t, err)
-    assert.Equal(t, 3, len(targetValue.(map[string]interface{})))
+    assert.Len(t, targetValue.(map[string]interface{}), 3)
     tmpValue1 := []interface{}{map[string]interface{}{"test1a": "aaa", "test2a": 22.2}}
     value1 := []interface{}{map[string]interface{}{util.NullString: tmpValue}}
     targetValue1, err := setArrayParamValue(tmpValue1, value1, util.NullString)
     assert.Nil(t, err)
-    assert.Equal(t, 3, len(targetValue1.([]interface{})[0].(map[string]interface{})))
+    assert.Len(t, targetValue1.([]interface{})[0].(map[string]interface{}), 3)
 }
 
 func TestSetOtherParamInBody(t *testing.T) {
@@ -882,7 +882,7 @@ func TestSetOtherParamInBody(t *testing.T) {
         return
     }
     assert.Equal(t, util.NullString, value.(string))
-    assert.Equal(t, 1, len(outParamArr))
+    assert.Len(t, outParamArr, 1)
     paramMap = map[string]interface{}{tagDescription: "test Enum", typeStr: string(stringType), tagEnum: []interface{}{"aaa", "bbb"}}
     inParam = meta.InnerParam{ParamName: "testParam2", Required: true}
     value, err = setOtherParamInBody(paramMap, true, inParam, &outParamArr)
@@ -891,7 +891,7 @@ func TestSetOtherParamInBody(t *testing.T) {
         return
     }
     assert.Equal(t, util.NullString, value.(string))
-    assert.Equal(t, 2, len(outParamArr))
+    assert.Len(t, outParamArr, 2)
     paramMap = map[string]interface{}{tagItems: map[string]interface{}{"testC": "string"}, typeStr: string(arrayType)}
     inParam = meta.InnerParam{ParamName: "testParam3", Required: false, ParamType: string(objectType)}
     value, err = setOtherParamInBody(paramMap, false, inParam, &outParamArr)
@@ -900,7 +900,7 @@ func TestSetOtherParamInBody(t *testing.T) {
         return
     }
     assert.Equal(t, util.NullString, value.([]interface{})[0].(string))
-    assert.Equal(t, 3, len(outParamArr))
+    assert.Len(t, outParamArr, 3)
     paramMap = map[string]interface{}{
         tagOneOf: []interface{}{
             map[string]interface{}{
@@ -929,8 +929,8 @@ func TestSetOtherParamInBody(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Equal(t, 4, len(value.(map[string]interface{})))
-    assert.Equal(t, 7, len(outParamArr))
+    assert.Len(t, value.(map[string]interface{}), 4)
+    assert.Len(t, outParamArr, 7)
     paramMap = map[string]interface{}{
         tagAnyOf: []interface{}{
             map[string]interface{}{
@@ -958,8 +958,8 @@ func TestSetOtherParamInBody(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Equal(t, 3, len(value.(map[string]interface{})))
-    assert.Equal(t, 10, len(outParamArr))
+    assert.Len(t, value.(map[string]interface{}), 3)
+    assert.Len(t, outParamArr, 10)
 }
 
 func TestCompOperationDefinition(t *testing.T) {
@@ -969,7 +969,7 @@ func TestCompOperationDefinition(t *testing.T) {
         RegionVersionMap: map[string][]string{"cn-xx-1": {"v1"}},
     }
     compOperationDefinition(opeDef, "cn-xx-2", "v2", "v2-version")
-    assert.Equal(t, 2, len(opeDef.Versions))
+    assert.Len(t, opeDef.Versions, 2)
     assert.Equal(t, "v2", opeDef.Versions[0])
     assert.Equal(t, "v2-version", opeDef.Suggests["v2"])
     assert.Equal(t, "v2", opeDef.RegionVersionMap["cn-xx-2"][0])
@@ -984,14 +984,14 @@ func TestParseSliceArrayLike(t *testing.T) {
     innerParam := meta.InnerParam{ParamName: "haha.[N]", ParamType: "array<string>", MinItems: 1, MaxItems: 2}
     err := parseSliceArrayLike(item, 1, "1", "test1", innerParam)
     assert.Nil(t, err)
-    assert.Equal(t, 1, len(*item))
+    assert.Len(t, *item, 1)
     assert.Equal(t, "test1", (*item)[0])
     err = parseSliceArrayLike(item, 2, "1", "test1", innerParam)
     assert.NotNil(t, err)
     *item = append(*item, util.NullString)
     err = parseSliceArrayLike(item, 2, "1", "test2", innerParam)
     assert.Nil(t, err)
-    assert.Equal(t, 2, len(*item))
+    assert.Len(t, *item, 2)
     assert.Equal(t, "test2", (*item)[1])
 }
 
@@ -1124,18 +1124,18 @@ func TestReplaceReference(t *testing.T) {
         typeStr: "array",
     }
     replaceReference(paramMap)
-    assert.Equal(t, 3, len(paramMap[tagItems].(map[string]interface{})))
+    assert.Len(t, paramMap[tagItems].(map[string]interface{}), 3)
     assert.NotNil(t, paramMap[tagItems].(map[string]interface{})["auth-token"])
-    assert.Equal(t, 5, len(paramMap[tagItems].(map[string]interface{})["auth-token"].(map[string]interface{})))
+    assert.Len(t, paramMap[tagItems].(map[string]interface{})["auth-token"].(map[string]interface{}), 5)
     paramMap = map[string]interface{}{
         tagSchema: map[string]interface{}{
             tagRef: "#/components/schemas/instance_action",
         },
     }
     replaceReference(paramMap)
-    assert.Equal(t, 2, len(paramMap[tagSchema].(map[string]interface{})))
+    assert.Len(t, paramMap[tagSchema].(map[string]interface{}), 2)
     assert.NotNil(t, paramMap[tagSchema].(map[string]interface{})["instance_action"])
-    assert.Equal(t, 3, len(paramMap[tagSchema].(map[string]interface{})["instance_action"].(map[string]interface{})))
+    assert.Len(t, paramMap[tagSchema].(map[string]interface{})["instance_action"].(map[string]interface{}), 3)
 }
 
 func TestSetParamInfo(t *testing.T) {

@@ -162,9 +162,9 @@ func metaDictEN() {
     dictEN[MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR] = "Failed to write the metadata cache file %s. Check your read and write permissions on the file."
     dictEN[MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR] = "Failed to write the metadata cache file %s. Check whether the directory where the file is located exists."
     dictEN[MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR] = "Failed to write the metadata cache file %s. The disk space is insufficient."
-    dictEN[MSG_CACHE_MAKE_DIR_PERMISSION_ERROR] = "Failed to create a folder in %s. Check your read and write permissions on the folder."
-    dictEN[MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR] = "Failed to create a folder in %s. The disk space is insufficient."
-    dictEN[MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR] = "Failed to create a folder in %s. Reason: %s"
+    dictEN[MSG_CACHE_MAKE_DIR_PERMISSION_ERROR] = "Failed to create folder %s. Check your read and write permissions on the folder."
+    dictEN[MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR] = "Failed to create folder %s. The disk space is insufficient."
+    dictEN[MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR] = "Failed to create folder %s. Reason: %s"
     dictEN[MSG_CACHE_CLEAR_SUCCESS] = "Cache cleared."
     dictEN[MSG_CACHE_CLEAR_HALF_SUCCESS] = "The cache has been cleared. Manually delete the files in the preceding abnormal directories."
     dictEN[MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR] = "An exception occurred during cache clearing. Check your read and write permissions on the directory %s."
@@ -288,6 +288,10 @@ func apiExplorerDictEN() {
     dictEN[MSG_INPUT_VALID_REGION_FAILED] = "%s does not support the value %s. The following region values are supported: %s"
     dictEN[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS] = "For details about the error, see the API error center at 'https://apierrorcenter.developer.huaweicloud.com/en-us/apierrorcenter?keyword=%s&product=%s'."
     dictEN[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS] = "For details about the error, see the API error center at 'https://apierrorcenter.developer.huaweicloud.com/apierrorcenter/errorcode?product=%s'."
+    dictEN[MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain the service list from remote server. Expired local cached data will be used."
+    dictEN[MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain the API list from remote server. Expired local cached data will be used."
+    dictEN[MSG_GET_REGION_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain the region list from remote server. Expired local cached data will be used."
+    dictEN[MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain the API details from remote server. Expired local cached data will be used."
 }
 
 func openApiDictEN() {

@@ -68,7 +68,11 @@ func TestGetCliPath(t *testing.T) {
 }
 
 func TestGetCompleteBash(t *testing.T) {
-    bashShells := getCompleteBash()
+    bashShells, err := getCompleteBash()
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     if runtime.GOOS != "windows" {
         assert.NotNil(t, bashShells)
     } else {
@@ -77,11 +81,15 @@ func TestGetCompleteBash(t *testing.T) {
         path := filepath.Join(homePath, ".bashrc")
         err = createFile(path, "test")
         if err == nil {
-            path = checkFilePath(".bashrc")
+            path = checkFilePath(homePath, ".bashrc")
             assert.Equal(t, filepath.Join(homePath, ".bashrc"), path)
             inFile := lineInFile(path, "test")
             assert.True(t, inFile)
-            bashShells = getCompleteBash()
+            bashShells, err = getCompleteBash()
+            assert.Nil(t, err)
+            if err != nil {
+                return
+            }
             assert.Len(t, bashShells, 1)
             err = os.Remove(path)
             assert.Nil(t, err)

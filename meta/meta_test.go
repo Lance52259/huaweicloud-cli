@@ -53,7 +53,7 @@ func TestRemoveServiceTemplate(t *testing.T) {
     templatePath, err := ioutil.ReadDir(GetTemplateMetaPath())
     if err == nil && len(templatePath) > 0 {
         serviceDir := templatePath[0]
-        servicePath, err := ioutil.ReadDir(GetTemplateMetaPath() + serviceDir.Name())
+        servicePath, err := ioutil.ReadDir(filepath.Join(GetTemplateMetaPath(), serviceDir.Name()))
         if err == nil {
             apiPath := GetServicePath(serviceDir.Name())
             template := removeServiceTemplate(servicePath, apiPath)
