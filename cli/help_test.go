@@ -245,6 +245,9 @@ func TestGetApiDetailFromRemote(t *testing.T) {
     command := &Command{service: "HWCloudCliTest", operation: "ApiexplorerAuthFalse/v1", isMultiple: true}
     result, err := getApiDetailFromRemote(command, url, []string{"ApiexplorerAuthFalse", "v1"}, util.NullString)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Len(t, result.Params, 4)
     assert.Equal(t, "x-apiexplorer-auth=false 无需鉴权", result.Description)
     assert.Equal(t, ":8443/HWCloudCliTest/v1/usg/acs/auth/account", result.Request.Path)

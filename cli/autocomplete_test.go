@@ -440,7 +440,7 @@ func TestCompleteRegionValue(t *testing.T) {
     except := []prompt.Suggest{
         {Text: "--cli-region=\"cn-north-7\""},
     }
-    assert.Equal(t, except, suggests)
+    assert.ElementsMatch(t, except, suggests)
 
     complete.CurrentArgs = "--re"
     complete.Parameter = []string{"--cc=vv", "--region=cn-xx-3", "--test.1=vv"}
@@ -450,7 +450,7 @@ func TestCompleteRegionValue(t *testing.T) {
         {Text: "--cli-region=\"cn-xx-2\""},
         {Text: "--cli-region=\"cn-xx-4\""},
     }
-    assert.Equal(t, except, suggests)
+    assert.ElementsMatch(t, except, suggests)
 
     complete.CurrentArgs = "--reg"
     complete.Parameter = []string{"--reg"}
@@ -460,7 +460,7 @@ func TestCompleteRegionValue(t *testing.T) {
         {Text: "--region=\"cn-xx-1\""},
         {Text: "--region=\"cn-xx-7\""},
     }
-    assert.Equal(t, except, suggests)
+    assert.ElementsMatch(t, except, suggests)
 
     complete.CurrentArgs = "--cli-region=c"
     complete.Parameter = []string{"--region=cn-xx-2", "--cli-region=c"}
@@ -470,7 +470,7 @@ func TestCompleteRegionValue(t *testing.T) {
         {Text: "--cli-region=\"cn-xx-1\""},
         {Text: "--cli-region=\"cn-xx-7\""},
     }
-    assert.Equal(t, except, suggests)
+    assert.ElementsMatch(t, except, suggests)
 
     complete.CurrentArgs = "--r"
     complete.Parameter = []string{"--r", "--cli-region=cn-xx-2"}

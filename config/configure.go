@@ -537,6 +537,7 @@ func InteractiveInitConfig(params map[string]string) {
                 fmt.Println()
             }
             if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
+                fmt.Println()
                 return
             }
             util.Errorln(err)

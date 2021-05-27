@@ -68,7 +68,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string, profile *config.Pr
 }
 
 func sendReportRequest(request *http.Request) (*http.Response, error) {
-    client, err := buildHttpClient(500*time.Millisecond, 200*time.Millisecond)
+    client, err := buildHttpClient(800*time.Millisecond, 500*time.Millisecond)
     if err != nil {
         return nil, err
     }

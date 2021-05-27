@@ -23,6 +23,7 @@ type Complete struct {
 
 // 进行命令自动补全
 func (complete *Complete) AutoCompletion() []prompt.Suggest {
+    util.DebugMode = false
     args := complete.Args
     currentArgs := complete.CurrentArgs
     TimeoutMap[config.ReadTimeout] = 500 * time.Millisecond
@@ -356,7 +357,6 @@ func (complete *Complete) completeRegionValue(regionIndex int, region string, re
     for _, value := range regionList.RegionList {
         paramSlice = append(paramSlice, prompt.Suggest{Text: regionKey + strconv.Quote(value)})
     }
-    sortPromptSuggest(paramSlice)
     return paramSlice
 }
 
@@ -377,7 +377,6 @@ func (complete *Complete) completeParamValues(compCommand *Command) []prompt.Sug
             for _, value := range regionList.RegionList {
                 paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(value)})
             }
-            sortPromptSuggest(paramSlice)
         }
         return paramSlice
     }

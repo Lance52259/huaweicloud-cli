@@ -143,7 +143,7 @@ func configDictCN() {
     dictCN[MSG_PROFILE_FORBID_WHEN_USERNAME_ERROR] = "当输入用户名密码的时候,选项%s不能使用"
     dictCN[MSG_CONFIGURE_PARAM_ERROR] = "参数%s的值长度限制不超过%s位字符"
     dictCN[MSG_PARAM_OUT_OF_RANGE_ERROR] = "参数%s的值不合法,min=%s,max=%s"
-    dictCN[MSG_CONFIGURE_INIT_TIP] = "开始初始化配置,获取参数可参考'%s'"
+    dictCN[MSG_CONFIGURE_INIT_TIP] = "开始初始化配置,其中\"Secret Key\"输入内容匿名化处理,获取参数可参考'%s'"
     dictCN[MSG_CONFIG_TEST_SUCCESS] = "配置文件格式正确"
     dictCN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "设置失败!当前profile为%s模式,仅AKSK模式支持配置domain-id"
 }

@@ -143,7 +143,7 @@ func configDictEN() {
     dictEN[MSG_PROFILE_FORBID_WHEN_USERNAME_ERROR] = "The %s option cannot be used when the username and password mode is used."
     dictEN[MSG_CONFIGURE_PARAM_ERROR] = "The value length of the %s parameter cannot exceed %s characters."
     dictEN[MSG_PARAM_OUT_OF_RANGE_ERROR] = "The value of the %s parameter is not within the allowed range (%s - %s)."
-    dictEN[MSG_CONFIGURE_INIT_TIP] = "Start initial configuration. For details about how to obtain parameters, see '%s'."
+    dictEN[MSG_CONFIGURE_INIT_TIP] = "Start initial configuration. The value of \"Secret Key\" is anonymized. For details on how to obtain parameters, see '%s'."
     dictEN[MSG_CONFIG_TEST_SUCCESS] = "The configuration file is in the correct format."
     dictEN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "Configuration failed. The current profile is in %s mode. domain-id can be configured only in AKSK mode."
 }
@@ -315,7 +315,7 @@ func openApiDictEN() {
     dictEN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "Failed to construct the request body. An exception occurred when parsing the %s parameter's % level. Clear the cache and try again."
     dictEN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "%s in the command line is a multi-version API, and the latest version %s of the API is used by default. To specify another version, please modify the API name to \"%s/versionNumber\"."
     dictEN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "Calling failed. Status code: %s."
-    dictEN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "Failed to exchange the current token: %s"
+    dictEN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "Failed to exchange the current token. The original token will be used to access the target API."
 }
 
 func otherDictEN() {

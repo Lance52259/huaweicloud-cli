@@ -468,7 +468,7 @@ func TestIsServiceValid(t *testing.T) {
     assert.Nil(t, result)
 
     standardService, category, result = isServiceValid("test", false)
-    assert.Equal(t, "", category)
+    assert.Equal(t, util.NullString, category)
     assert.Equal(t, "test", standardService)
     assert.NotNil(t, result)
 }
