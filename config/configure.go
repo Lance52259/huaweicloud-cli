@@ -470,8 +470,7 @@ func getInitParam(paramMap map[string]string, paramKey string) error {
         input, _, err = reader.ReadLine()
     }
     if err != nil {
-        util.CliLogError(err)
-        return util.CliError.FomatError(err)
+        return util.UseError.FomatError(err)
     }
     inputStr = strings.TrimSpace(string(input))
     if paramKey == Region && inputStr != util.NullString {
