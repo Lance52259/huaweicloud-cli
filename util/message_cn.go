@@ -143,7 +143,7 @@ func configDictCN() {
     dictCN[MSG_PROFILE_FORBID_WHEN_USERNAME_ERROR] = "当输入用户名密码的时候,选项%s不能使用"
     dictCN[MSG_CONFIGURE_PARAM_ERROR] = "参数%s的值长度限制不超过%s位字符"
     dictCN[MSG_PARAM_OUT_OF_RANGE_ERROR] = "参数%s的值不合法,min=%s,max=%s"
-    dictCN[MSG_CONFIGURE_INIT_TIP] = "开始初始化配置,获取参数可参考'%s'"
+    dictCN[MSG_CONFIGURE_INIT_TIP] = "开始初始化配置,其中\"Secret Key\"输入内容匿名化处理,获取参数可参考'%s'"
     dictCN[MSG_CONFIG_TEST_SUCCESS] = "配置文件格式正确"
     dictCN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "设置失败!当前profile为%s模式,仅AKSK模式支持配置domain-id"
 }
@@ -162,9 +162,9 @@ func metaDictCN() {
     dictCN[MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR] = "写入元数据缓存文件%s失败:请检查当前用户对文件的读写权限"
     dictCN[MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR] = "写入元数据缓存文件%s失败:请检查文件所在目录是否存在"
     dictCN[MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR] = "写入元数据缓存文件%s失败:磁盘空间不足"
-    dictCN[MSG_CACHE_MAKE_DIR_PERMISSION_ERROR] = "在%s下创建文件夹失败:请检查当前用户对文件夹的读写权限"
-    dictCN[MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR] = "在%s下创建文件夹失败:磁盘空间不足"
-    dictCN[MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR] = "在%s下创建文件夹失败:%s"
+    dictCN[MSG_CACHE_MAKE_DIR_PERMISSION_ERROR] = "创建文件夹%s失败:请检查当前用户对文件夹的读写权限"
+    dictCN[MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR] = "创建文件夹%s失败:磁盘空间不足"
+    dictCN[MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR] = "创建文件夹%s失败:%s"
     dictCN[MSG_CACHE_CLEAR_SUCCESS] = "缓存清理成功"
     dictCN[MSG_CACHE_CLEAR_HALF_SUCCESS] = "缓存清理完成,请手动删除如上异常目录下的文件"
     dictCN[MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR] = "缓存清理过程中出现异常:请检查当前用户对%s目录的读写权限"
@@ -288,6 +288,10 @@ func apiExplorerDictCN() {
     dictCN[MSG_INPUT_VALID_REGION_FAILED] = "%s的值:%s不支持,当前支持的区域值如下:%s"
     dictCN[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS] = "错误详情参见错误中心'https://apierrorcenter.developer.huaweicloud.com/apierrorcenter?keyword=%s&product=%s'"
     dictCN[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS] = "错误详情参见错误中心'https://apierrorcenter.developer.huaweicloud.com/apierrorcenter/errorcode?product=%s'"
+    dictCN[MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIP] = "远程获取服务列表失败,将使用已过期的本地缓存数据"
+    dictCN[MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP] = "远程获取接口列表失败,将使用已过期的本地缓存数据"
+    dictCN[MSG_GET_REGION_METADATA_FROM_REMOTE_FAILED_TIP] = "远程获取region列表失败,将使用已过期的本地缓存数据"
+    dictCN[MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP] = "远程获取接口详情信息失败,将使用已过期的本地缓存数据"
 }
 
 func openApiDictCN() {
@@ -311,7 +315,7 @@ func openApiDictCN() {
     dictCN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "构造请求体失败:解析%s参数的%s层级时异常,请清除缓存文件后重试"
     dictCN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "命令行中%s是多版本接口,默认使用该接口最新版本%s.若需指定其他版本,请将接口名修改为\"%s/版本号\""
     dictCN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "调用失败,状态码:%s"
-    dictCN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "切换当前token失败:%s"
+    dictCN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "切换当前token失败,将使用原token访问目标接口"
 }
 
 func otherDictCN() {

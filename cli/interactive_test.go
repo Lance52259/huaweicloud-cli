@@ -8,6 +8,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "os"
+    "path/filepath"
     "runtime"
     "testing"
 )
@@ -15,9 +16,9 @@ import (
 func TestPromptComplete(t *testing.T) {
     InnerRequestFlag = false
     _ = meta.SetDefaultPath()
-    fileName := meta.GetMetadataPath() + meta.ServiceListCnFile
+    fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListCnFile)
     if requestHeaderLang == requestHeaderEn {
-        fileName = meta.GetMetadataPath() + meta.ServiceListEnFile
+        fileName = filepath.Join(meta.GetMetadataPath(), meta.ServiceListEnFile)
     }
     _ = os.Remove(fileName)
     document := prompt.Document{Text: util.NullString}

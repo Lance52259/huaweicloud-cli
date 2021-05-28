@@ -6,8 +6,8 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "path/filepath"
     "sort"
-    "strings"
     "testing"
 )
 
@@ -224,7 +224,7 @@ func TestMetaCmdHelp(t *testing.T) {
 func TestWriteLocalCache(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    fileName := meta.GetMetadataPath() + meta.ServiceListFile
+    fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListFile)
     servicesFromRemote, err := getServicesFromRemote(config.ServicesUrl)
     assert.Nil(t, err)
     writeLocalCache(fileName, servicesFromRemote)
@@ -235,7 +235,7 @@ func TestGetServiceOperations(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     service := "HWCloudCliTest"
-    result, _, err := getServiceOperations(service)
+    result, _, err := getServiceOperations(service, false)
     assert.NotNil(t, result)
     assert.Nil(t, err)
 }
@@ -243,9 +243,12 @@ func TestGetServiceOperations(t *testing.T) {
 func TestGetApiDetailFromRemote(t *testing.T) {
     url := "https://self.wlcb1api.inhuawei.com/APIExplorerServer/v3/apis/detail"
     command := &Command{service: "HWCloudCliTest", operation: "ApiexplorerAuthFalse/v1", isMultiple: true}
-    result, err := getApiDetailFromRemote(command, url, []string{"ApiexplorerAuthFalse", "v1"}, "")
+    result, err := getApiDetailFromRemote(command, url, []string{"ApiexplorerAuthFalse", "v1"}, util.NullString)
     assert.Nil(t, err)
-    assert.Equal(t, 4, len(result.Params))
+    if err != nil {
+        return
+    }
+    assert.Len(t, result.Params, 4)
     assert.Equal(t, "x-apiexplorer-auth=false 无需鉴权", result.Description)
     assert.Equal(t, ":8443/HWCloudCliTest/v1/usg/acs/auth/account", result.Request.Path)
     assert.Equal(t, "hwcloudclitest.br-iaas-odin1.huaweicloud.com", result.Request.Host)
@@ -262,7 +265,7 @@ func TestGetOperationsFromRemote(t *testing.T) {
 func TestGetAllService(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    services, _, err := getAllService()
+    services, _, err := getAllService(false)
     assert.NotNil(t, services)
     assert.Nil(t, err)
 }
@@ -270,12 +273,13 @@ func TestGetAllService(t *testing.T) {
 func TestGetProductTemplate(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    operations, _, err := getServiceOperations("HWCloudCliTest")
+    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isAutoComplete: false}
+    operations, _, err := getServiceOperations(command.service, false)
     assert.Nil(t, err)
-    regionList, _, err := GetApiRegionList("HWCloudCliTest", []string{"CreateDCSInstance", "v1"})
+    regionList, _, err := GetApiRegionList(command)
     assert.Nil(t, err)
     region := regionList.RegionList[0]
-    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: operations.IsMultiple}
+    command.isMultiple = operations.IsMultiple
     command.definition, err = getProductTemplate(command, region)
     assert.Nil(t, err)
     assert.NotNil(t, command.definition)
@@ -284,9 +288,13 @@ func TestGetProductTemplate(t *testing.T) {
 func TestGetApiRegionList(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    operations, _, err := getServiceOperations("HWCloudCliTest")
+    command := &Command{service: "HWCloudCliTest", operation: "importapiintoapigroup/v1", isAutoComplete: false}
+    operations, _, err := getServiceOperations(command.service, false)
     assert.Nil(t, err)
-    standardOperation, _, opeErr := apiContainParamIgnoreCase("ImportApiIntoApiGroup/v1", operations)
+    if err != nil {
+        return
+    }
+    standardOperation, _, opeErr := apiContainParamIgnoreCase(command.operation, operations)
     assert.Nil(t, opeErr)
     if opeErr != nil {
         return
@@ -295,8 +303,12 @@ func TestGetApiRegionList(t *testing.T) {
     if standardOperation == util.NullString {
         return
     }
-    contain, _, err := GetApiRegionList("HWCloudCliTest", strings.Split(standardOperation, util.RefSeparator))
+    command.operation = standardOperation
+    contain, _, err := GetApiRegionList(command)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.NotNil(t, contain)
 }
 

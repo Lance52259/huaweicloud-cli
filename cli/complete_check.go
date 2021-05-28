@@ -13,7 +13,7 @@ import (
 )
 
 // 获取当前已输入的参数，后续补全时不重复提示 & 对已输入的参数key做校验（校验已输入参数是否允许在当前接口中输入）
-func (complete *Complete) getHiddenParams(compCommand *Command, itemParamMap *map[string]string) ([]string, bool, error) {
+func (complete *Complete) getHiddenParams(compCommand *Command, itemParamMap, userDefinedParamMap *map[string]string) ([]string, bool, error) {
     var hasRegion bool
     printHiddenParams := hiddenParams
     if util.IsContainParam(compCommand.service, denyAkSkService) {
@@ -35,6 +35,7 @@ func (complete *Complete) getHiddenParams(compCommand *Command, itemParamMap *ma
         }
         // 自定义map类型的参数可重复提示
         if strings.Contains(originParamKey, util.ParamObject) {
+            (*userDefinedParamMap)[originParamKey] = paramKey
             continue
         }
         printHiddenParams = append(printHiddenParams, originParamKey)
@@ -48,8 +49,9 @@ func (complete *Complete) getHiddenParams(compCommand *Command, itemParamMap *ma
 // 获取当前接口待补全的参数：同时完成：1.校验参数合法性；2.非必要参数不展示；3.纯数组类型参数直接提示数字
 func (complete *Complete) getApiParamPrompts(compCommand *Command, paramSlice []prompt.Suggest, category string) []prompt.Suggest {
     itemParamMap := make(map[string]string, len(complete.Parameter))
+    userDefinedParamMap := make(map[string]string, len(complete.Parameter))
     // 处理参数，非必要参数不展示
-    printHiddenParams, hasRegion, err := complete.getHiddenParams(compCommand, &itemParamMap)
+    printHiddenParams, hasRegion, err := complete.getHiddenParams(compCommand, &itemParamMap, &userDefinedParamMap)
     if err != nil {
         return paramSlice
     }
@@ -72,7 +74,9 @@ func (complete *Complete) getApiParamPrompts(compCommand *Command, paramSlice []
             }
             description = "[" + param.ParamType + "] " + description
         }
-        if param.Required {
+        _, itemInputted := itemParamMap[param.ParamName]
+        _, userDefinedInputted := userDefinedParamMap[param.ParamName]
+        if !itemInputted && !userDefinedInputted && param.Required {
             description = "(required) " + description
         }
         if strings.Contains(param.ParamName, util.ParamArray) && !strings.Contains(param.ParamName, util.ParamObject) {

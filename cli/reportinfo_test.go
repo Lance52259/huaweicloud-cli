@@ -7,6 +7,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "os"
+    "path/filepath"
     "testing"
 )
 
@@ -68,7 +69,7 @@ func TestConstructReportInfo(t *testing.T) {
 func TestSendHelpReportInfo(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    _ = os.Remove(meta.GetRootPath() + meta.ReportMessageFile)
+    _ = os.Remove(filepath.Join(meta.GetRootPath(), meta.ReportMessageFile))
     paramMap := map[string]string{
         config.AccessKey:    "TESTACCESSKEYIDXXX01",
         config.SecretKey:    "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
@@ -111,9 +112,9 @@ func TestSendHelpReportInfo(t *testing.T) {
         wg.Add(1)
         SendHelpReportInfo(util.NullString, params)
 
-        cipherPath := meta.GetRootPath() + "cipher.json"
-        configPath := meta.GetRootPath() + "config.json"
-        rootPath := meta.GetRootPath() + "root"
+        cipherPath := filepath.Join(meta.GetRootPath(), "cipher.json")
+        configPath := filepath.Join(meta.GetRootPath(), "config.json")
+        rootPath := filepath.Join(meta.GetRootPath(), "root")
         util.RemovePath(cipherPath, configPath, rootPath)
     }
 
@@ -139,6 +140,6 @@ func TestGetReportMessage(t *testing.T) {
     result, err := getReportMessage()
     assert.Nil(t, err)
     assert.NotNil(t, result)
-    path := meta.GetRootPath() + meta.ReportMessageFile
+    path := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
     util.RemovePath(path)
 }

@@ -10,6 +10,7 @@ import (
     "hwcloudcli/util"
     "io/ioutil"
     "net/http"
+    "path/filepath"
     "runtime"
     "strings"
     "time"
@@ -67,7 +68,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string, profile *config.Pr
 }
 
 func sendReportRequest(request *http.Request) (*http.Response, error) {
-    client, err := buildHttpClient(500*time.Millisecond, 200*time.Millisecond)
+    client, err := buildHttpClient(800*time.Millisecond, 500*time.Millisecond)
     if err != nil {
         return nil, err
     }
@@ -155,13 +156,13 @@ func saveReport() error {
     if err != nil {
         return err
     }
-    path := meta.GetRootPath() + meta.ReportMessageFile
+    path := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
     return ioutil.WriteFile(path, reportBytes, 0600)
 }
 
 func getReportMessage() (ReportFile, error) {
     var reportFile ReportFile
-    fileName := meta.GetRootPath() + meta.ReportMessageFile
+    fileName := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
     b, err := ioutil.ReadFile(fileName)
     if err != nil {
         return reportFile, err

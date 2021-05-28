@@ -25,7 +25,12 @@ func openAutoComplete() {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s)))
         return
     }
-    installers := getCompleteBash()
+    installers, err := getCompleteBash()
+    if err != nil {
+        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error()))
+        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error())))
+        return
+    }
     if len(installers) <= 0 {
         util.UseError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR))
         return
@@ -50,7 +55,12 @@ func closeAutoComplete() {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s)))
         return
     }
-    installers := getCompleteBash()
+    installers, err := getCompleteBash()
+    if err != nil {
+        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error()))
+        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error())))
+        return
+    }
     if len(installers) <= 0 {
         util.UseError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR))
         return
@@ -115,9 +125,14 @@ func getCliPath() (string, error) {
 }
 
 // 获取bash目录下的.bashrc/.bash_profile/.bash_login/.profile文件
-func getCompleteBash() (i []completionInstaller) {
+func getCompleteBash() (i []completionInstaller, err error) {
+    homePath := util.NullString
+    homePath, err = util.GetHomePath()
+    if err != nil {
+        return
+    }
     for _, rc := range [...]string{".bashrc", ".bash_profile", ".bash_login", ".profile"} {
-        if file := checkFilePath(rc); file != util.NullString {
+        if file := checkFilePath(homePath, rc); file != util.NullString {
             i = append(i, bashInstaller{file})
             return
         }
@@ -126,13 +141,9 @@ func getCompleteBash() (i []completionInstaller) {
 }
 
 // 获取bash工具的路径
-func checkFilePath(name string) string {
-    homePath, err := util.GetHomePath()
-    if err != nil {
-        return util.NullString
-    }
+func checkFilePath(homePath, name string) string {
     path := filepath.Join(homePath, name)
-    if _, err = os.Stat(path); err != nil {
+    if _, err := os.Stat(path); err != nil {
         return util.NullString
     }
     return path

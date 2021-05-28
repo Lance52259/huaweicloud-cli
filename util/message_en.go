@@ -143,7 +143,7 @@ func configDictEN() {
     dictEN[MSG_PROFILE_FORBID_WHEN_USERNAME_ERROR] = "The %s option cannot be used when the username and password mode is used."
     dictEN[MSG_CONFIGURE_PARAM_ERROR] = "The value length of the %s parameter cannot exceed %s characters."
     dictEN[MSG_PARAM_OUT_OF_RANGE_ERROR] = "The value of the %s parameter is not within the allowed range (%s - %s)."
-    dictEN[MSG_CONFIGURE_INIT_TIP] = "Start initial configuration. For details about how to obtain parameters, see '%s'."
+    dictEN[MSG_CONFIGURE_INIT_TIP] = "Start initial configuration. The value of \"Secret Key\" is anonymized. For details on how to obtain parameters, see '%s'."
     dictEN[MSG_CONFIG_TEST_SUCCESS] = "The configuration file is in the correct format."
     dictEN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "Configuration failed. The current profile is in %s mode. domain-id can be configured only in AKSK mode."
 }
@@ -162,9 +162,9 @@ func metaDictEN() {
     dictEN[MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR] = "Failed to write the metadata cache file %s. Check your read and write permissions on the file."
     dictEN[MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR] = "Failed to write the metadata cache file %s. Check whether the directory where the file is located exists."
     dictEN[MSG_CACHE_WRITE_TO_LOCAL_NO_SPACE_ERROR] = "Failed to write the metadata cache file %s. The disk space is insufficient."
-    dictEN[MSG_CACHE_MAKE_DIR_PERMISSION_ERROR] = "Failed to create a folder in %s. Check your read and write permissions on the folder."
-    dictEN[MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR] = "Failed to create a folder in %s. The disk space is insufficient."
-    dictEN[MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR] = "Failed to create a folder in %s. Reason: %s"
+    dictEN[MSG_CACHE_MAKE_DIR_PERMISSION_ERROR] = "Failed to create folder %s. Check your read and write permissions on the folder."
+    dictEN[MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR] = "Failed to create folder %s. The disk space is insufficient."
+    dictEN[MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR] = "Failed to create folder %s. Reason: %s"
     dictEN[MSG_CACHE_CLEAR_SUCCESS] = "Cache cleared."
     dictEN[MSG_CACHE_CLEAR_HALF_SUCCESS] = "The cache has been cleared. Manually delete the files in the preceding abnormal directories."
     dictEN[MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR] = "An exception occurred during cache clearing. Check your read and write permissions on the directory %s."
@@ -288,6 +288,10 @@ func apiExplorerDictEN() {
     dictEN[MSG_INPUT_VALID_REGION_FAILED] = "%s does not support the value %s. The following region values are supported: %s"
     dictEN[MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS] = "For details about the error, see the API error center at 'https://apierrorcenter.developer.huaweicloud.com/en-us/apierrorcenter?keyword=%s&product=%s'."
     dictEN[MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS] = "For details about the error, see the API error center at 'https://apierrorcenter.developer.huaweicloud.com/apierrorcenter/errorcode?product=%s'."
+    dictEN[MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain the service list from remote server. Expired local cached data will be used."
+    dictEN[MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain the API list from remote server. Expired local cached data will be used."
+    dictEN[MSG_GET_REGION_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain the region list from remote server. Expired local cached data will be used."
+    dictEN[MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain the API details from remote server. Expired local cached data will be used."
 }
 
 func openApiDictEN() {
@@ -311,7 +315,7 @@ func openApiDictEN() {
     dictEN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "Failed to construct the request body. An exception occurred when parsing the %s parameter's % level. Clear the cache and try again."
     dictEN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "%s in the command line is a multi-version API, and the latest version %s of the API is used by default. To specify another version, please modify the API name to \"%s/versionNumber\"."
     dictEN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "Calling failed. Status code: %s."
-    dictEN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "Failed to exchange the current token: %s"
+    dictEN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "Failed to exchange the current token. The original token will be used to access the target API."
 }
 
 func otherDictEN() {

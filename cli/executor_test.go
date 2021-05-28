@@ -10,6 +10,7 @@ import (
     "hwcloudcli/util"
     "io/ioutil"
     "os"
+    "path/filepath"
     "strings"
     "testing"
 )
@@ -266,7 +267,7 @@ Params:
 func TestDoConfigureCmd(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    configPath := meta.GetRootPath() + "config.json"
+    configPath := filepath.Join(meta.GetRootPath(), "config.json")
     _ = os.Remove(configPath)
 
     targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "TESTACCESSKEYIDNUM01",
@@ -349,7 +350,7 @@ func TestDoConfigureCmd(t *testing.T) {
 func TestDoLogCmd(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    logConfigPath := meta.GetRootPath() + util.CliLogConfigName
+    logConfigPath := filepath.Join(meta.GetRootPath(), util.CliLogConfigName)
     _ = os.Remove(logConfigPath)
     cmd := []string{"hcloud", "log", "set", "--level=info", "--max-file-size=5", "--max-file-num=3", "--retention-period=30"}
     write.Reset()
@@ -446,28 +447,28 @@ func TestInitIamOperation(t *testing.T) {
 func TestIsServiceValid(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    standardService, category, result := isServiceValid("hwcloudclitest")
+    standardService, category, result := isServiceValid("hwcloudclitest", false)
     assert.Equal(t, "HWCloudCliTest", standardService)
     assert.Equal(t, "测试", category)
     assert.Nil(t, result)
 
-    standardService, category, result = isServiceValid("HWCloUDCliTest")
+    standardService, category, result = isServiceValid("HWCloUDCliTest", false)
     assert.Equal(t, "HWCloudCliTest", standardService)
     assert.Equal(t, "测试", category)
     assert.Nil(t, result)
 
-    standardService, category, result = isServiceValid("hwCloudCliTest")
+    standardService, category, result = isServiceValid("hwCloudCliTest", false)
     assert.Equal(t, "HWCloudCliTest", standardService)
     assert.Equal(t, "测试", category)
     assert.Nil(t, result)
 
-    standardService, category, result = isServiceValid("HWCloudCliTest")
+    standardService, category, result = isServiceValid("HWCloudCliTest", false)
     assert.Equal(t, "HWCloudCliTest", standardService)
     assert.Equal(t, "测试", category)
     assert.Nil(t, result)
 
-    standardService, category, result = isServiceValid("test")
-    assert.Equal(t, "", category)
+    standardService, category, result = isServiceValid("test", false)
+    assert.Equal(t, util.NullString, category)
     assert.Equal(t, "test", standardService)
     assert.NotNil(t, result)
 }
@@ -623,13 +624,13 @@ func TestObsReadFile(t *testing.T) {
     fileContent := "HUA WEI CLOUD CLI"
     bodyByte := []byte(fileContent)
     filePath, _ := os.Getwd()
-    _ = ioutil.WriteFile(filePath+string(os.PathSeparator)+fileName, bodyByte, 0600)
+    _ = ioutil.WriteFile(filepath.Join(filePath, fileName), bodyByte, 0600)
     cliContext := &Context{}
     pathParams := []string{"--objectName=Test.json"}
     cliContext.pathParams = pathParams
     cliRequest := &meta.CLIRequest{}
     _ = obsReadFile(cliContext, cliRequest)
-    _ = os.Remove(filePath + string(os.PathSeparator) + fileName)
+    _ = os.Remove(filepath.Join(filePath, fileName))
     assert.Equal(t, bodyByte, cliRequest.Body)
     assert.Equal(t, "application/json", cliRequest.ContentType)
 }
@@ -637,7 +638,7 @@ func TestObsReadFile(t *testing.T) {
 func TestApiContainParamIgnoreCase(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    operations, _, err := getServiceOperations("HWCloudCliTest")
+    operations, _, err := getServiceOperations("HWCloudCliTest", false)
 
     assert.Nil(t, err)
     assert.NotNil(t, operations)

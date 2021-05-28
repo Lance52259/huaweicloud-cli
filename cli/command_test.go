@@ -109,7 +109,7 @@ func TestPrintServiceOperations(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     write.Reset()
-    err := printServiceOperations("HWCloudCliTest", write)
+    err := printServiceOperations("HWCloudCliTest", false, write)
     assert.Nil(t, err)
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "ApiexplorerAuthFalse")

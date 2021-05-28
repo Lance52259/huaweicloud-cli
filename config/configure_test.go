@@ -10,6 +10,7 @@ import (
     "hwcloudcli/util"
     "io"
     "os"
+    "path/filepath"
     "testing"
 )
 
@@ -102,9 +103,9 @@ func TestNormalInit(t *testing.T) {
     p.ConnectTimeout = 5
     p.ReadTimeout = 10
     configuration := getConfigurationWithProfile(profileName, p)
-    cipherPath := meta.GetRootPath() + cipherFile
-    configPath := meta.GetRootPath() + configFile
-    rootPath := meta.GetRootPath() + cipherRoot
+    cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    rootPath := filepath.Join(meta.GetRootPath(), cipherRoot)
 
     isPathExist := IsPathExist(cipherPath, configPath, rootPath)
     if isPathExist {
@@ -193,7 +194,7 @@ func TestSet(t *testing.T) {
     configuration.modifyProfile(testProfile)
     assert.Equal(t, configuration, config)
 
-    configPath := meta.GetRootPath() + configFile
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
 }
 
@@ -247,7 +248,7 @@ func TestDelete(t *testing.T) {
 
     assert.Equal(t, config, configuration)
 
-    configPath := meta.GetRootPath() + configFile
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
 }
 
@@ -433,7 +434,7 @@ func TestLoadCurrentProfile(t *testing.T) {
     assert.Nil(t, err)
     _, err = LoadCurrentProfile()
     assert.Nil(t, err)
-    configPath := meta.GetRootPath() + configFile
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
 }
 
@@ -543,7 +544,7 @@ func TestGetInitParam(t *testing.T) {
 }
 
 func TestIsPathExist(t *testing.T) {
-    path := meta.GetRootPath() + cipherRoot
+    path := filepath.Join(meta.GetRootPath(), cipherRoot)
     assert.True(t, IsPathExist(path))
 }
 
@@ -611,7 +612,7 @@ func TestIsInputKeyEmpty(t *testing.T) {
 }
 
 func TestSetLanguage(t *testing.T) {
-    configPath := meta.GetRootPath() + configFile
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
     conf, err := CreateConfiguration()
     assert.Nil(t, err)
@@ -736,7 +737,7 @@ func TestGetOutPutParamsFromMap(t *testing.T) {
 func TestReadConfigureFile(t *testing.T) {
     var configuration Configuration
     _ = meta.SetDefaultPath()
-    configPath := meta.GetRootPath() + configFile
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
     err := readConfigureFile(configPath, &configuration)
     assert.NotNil(t, err)
@@ -754,7 +755,7 @@ func TestReadConfigureFile(t *testing.T) {
 func TestCheckConfigureFormat(t *testing.T) {
     _ = meta.SetDefaultPath()
     var paramMap map[string]string
-    configPath := meta.GetRootPath() + configFile
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
     CheckConfigureFormat(paramMap)
     assert.True(t, true)
@@ -821,28 +822,28 @@ func TestProcessUserConfirmation(t *testing.T) {
 
 func TestWriteConfigureFileToLocal(t *testing.T) {
     _ = meta.SetDefaultPath()
-    err := writeConfigureFileToLocal(meta.GetRootPath()+"test.txt", []byte("testBytes"), 0600)
+    err := writeConfigureFileToLocal(filepath.Join(meta.GetRootPath(), "test.txt"), []byte("testBytes"), 0600)
     assert.Nil(t, err)
-    util.RemovePath(meta.GetRootPath() + "test.txt")
+    util.RemovePath(filepath.Join(meta.GetRootPath(), "test.txt"))
 }
 
 func TestGetColAndRowValues(t *testing.T) {
     var tableParam = [3]string{"vpcs[0:2"}
     cols, rows := GetColAndRowValues(tableParam)
-    assert.Equal(t, 1, len(cols))
+    assert.Len(t, cols, 1)
     assert.Equal(t, "vpcs[0:2", rows)
 
     tableParam = [3]string{"vpcs[0].routes", "destination,nexthop"}
     cols, rows = GetColAndRowValues(tableParam)
-    assert.Equal(t, 3, len(cols))
+    assert.Len(t, cols, 3)
     assert.Equal(t, "vpcs[0].routes", rows)
 
     tableParam = [3]string{"", "name,mode,projectId", ""}
     cols, rows = GetColAndRowValues(tableParam)
-    assert.Equal(t, 4, len(cols))
+    assert.Len(t, cols, 4)
     assert.Equal(t, util.NullString, rows)
 
     tableParam = [3]string{"", "name,mode,projectId", "false"}
     cols, _ = GetColAndRowValues(tableParam)
-    assert.Equal(t, 3, len(cols))
+    assert.Len(t, cols, 3)
 }

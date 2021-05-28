@@ -40,9 +40,9 @@ func printServiceInfo(service string, write io.Writer) {
     fmt.Fprintf(write, "%s\n  %s\n\n", "Service:", service)
 }
 
-func printServiceOperations(service string, write io.Writer) error {
+func printServiceOperations(service string, isAutoComplete bool, write io.Writer) error {
     fmt.Fprintf(write, "%s\n", "Available Operations:")
-    operations, _, err := getServiceOperations(service)
+    operations, _, err := getServiceOperations(service, isAutoComplete)
     if err != nil {
         return err
     }
@@ -194,7 +194,7 @@ func (c *Command) help(serviceCmd []string, write io.Writer) {
         config.ShowCliInfo(write)
         printServiceUsage(service, write)
         printServiceInfo(service, write)
-        err := printServiceOperations(service, write)
+        err := printServiceOperations(service, c.isAutoComplete, write)
         if err != nil {
             fmt.Println()
             util.Errorln(err)

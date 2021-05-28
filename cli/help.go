@@ -46,7 +46,7 @@ func printTip(str, messageTip string, write io.Writer) {
 
 func serviceSupport(write io.Writer) {
     fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP))
-    serviceDefinitionList, _, err := getAllService()
+    serviceDefinitionList, _, err := getAllService(false)
     if err != nil {
         util.Errorln(err)
         return
@@ -284,7 +284,7 @@ func writeLocalCache(fileName string, items []meta.ServiceDefinition) {
     newCache.Write()
 }
 
-func getServiceOperations(service string) (*meta.OperationList, bool, error) {
+func getServiceOperations(service string, isAutoComplete bool) (*meta.OperationList, bool, error) {
     apiListName := meta.ApiListCnFile
     if requestHeaderLang == requestHeaderEn {
         apiListName = meta.ApiListEnFile
@@ -316,6 +316,10 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
         fileCache.Write()
         if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
             isLocalCache = true
+            util.CLIDebug(err.Error())
+            if !isAutoComplete {
+                util.Warnln(util.GetMessage(util.MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP))
+            }
             return item, isLocalCache, nil
         }
     }
@@ -323,11 +327,11 @@ func getServiceOperations(service string) (*meta.OperationList, bool, error) {
     return nil, isLocalCache, err
 }
 
-func getAllService() ([]meta.ServiceDefinition, bool, error) {
+func getAllService(isAutoComplete bool) ([]meta.ServiceDefinition, bool, error) {
     isLocalCache := false
-    fileName := meta.GetMetadataPath() + meta.ServiceListCnFile
+    fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListCnFile)
     if requestHeaderLang == requestHeaderEn {
-        fileName = meta.GetMetadataPath() + meta.ServiceListEnFile
+        fileName = filepath.Join(meta.GetMetadataPath(), meta.ServiceListEnFile)
     }
 
     fileCache := meta.NewFileCache(meta.ServiceCacheType, fileName, &meta.ServiceList{}, false)
@@ -349,8 +353,12 @@ func getAllService() ([]meta.ServiceDefinition, bool, error) {
     if fileErr == nil && fileCache.IsExpired() {
         fileCache.Write()
         item, ok := fileCache.Data.(*meta.ServiceList)
-        if ok && item.GlobalServer != nil {
+        if ok && len(item.Items) > 0 {
             isLocalCache = true
+            util.CLIDebug(err.Error())
+            if !isAutoComplete {
+                util.Warnln(util.GetMessage(util.MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIP))
+            }
             return item.Items, isLocalCache, nil
         }
     }
@@ -505,10 +513,11 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
 }
 
 // 获取接口region列表
-func GetApiRegionList(service string, split []string) (*meta.ApiRegionList, bool, error) {
+func GetApiRegionList(command *Command) (*meta.ApiRegionList, bool, error) {
+    split := strings.Split(command.operation, util.RefSeparator)
     isLocalCache := false
     suffix := getTemplateNamePrefix(meta.RegionListFile, split)
-    fileName := filepath.Join(meta.GetServicePath(service), meta.RegionListDir, suffix+meta.JsonSuffix)
+    fileName := filepath.Join(meta.GetServicePath(command.service), meta.RegionListDir, suffix+meta.JsonSuffix)
     fileCache := meta.NewFileCache(meta.RegionCacheType, fileName, &meta.ApiRegionList{}, false)
     fileErr := fileCache.Load()
     if fileErr == nil && !fileCache.IsExpired() {
@@ -518,9 +527,9 @@ func GetApiRegionList(service string, split []string) (*meta.ApiRegionList, bool
         }
     }
 
-    remoteRegionList, err := getApiRegionListFromRemote(service, config.RegionListUrl, split)
+    remoteRegionList, err := getApiRegionListFromRemote(command.service, config.RegionListUrl, split)
     if err == nil {
-        regionListPath := meta.GetServicePath(service) + meta.RegionListDir
+        regionListPath := filepath.Join(meta.GetServicePath(command.service), meta.RegionListDir)
         if err = util.MakeDirIfNotExist(regionListPath); err == nil {
             newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
             newCache.Write()
@@ -532,6 +541,10 @@ func GetApiRegionList(service string, split []string) (*meta.ApiRegionList, bool
         fileCache.Write()
         if item, ok := fileCache.Data.(*meta.ApiRegionList); ok && item.RegionList != nil {
             isLocalCache = true
+            util.CLIDebug(err.Error())
+            if !command.isAutoComplete {
+                util.Warnln(util.GetMessage(util.MSG_GET_REGION_METADATA_FROM_REMOTE_FAILED_TIP))
+            }
             return item, isLocalCache, nil
         }
     }
@@ -606,6 +619,10 @@ func getProductTemplate(command *Command, region string) (*meta.ApiDefinition, e
 
     if fileErr == nil && fileCache.IsExpired() {
         fileCache.Write()
+        util.CLIDebug(err.Error())
+        if !command.isAutoComplete {
+            util.Warnln(util.GetMessage(util.MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP))
+        }
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 

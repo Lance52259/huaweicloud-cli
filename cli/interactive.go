@@ -101,7 +101,6 @@ func PromptComplete(d prompt.Document) []prompt.Suggest {
     }
     complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+currentBeforeCursorLen))
     if complete != nil {
-        util.DebugMode = false
         config.SetLanguage()
         SetRequestHeaderLang()
         SetCliLogger()

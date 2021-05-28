@@ -376,7 +376,7 @@ func TestBuildCookie(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Equal(t, 4, len(cliRequest.Cookie))
+    assert.Len(t, cliRequest.Cookie, 4)
     assert.Contains(t, cliRequest.Cookie, "--sidString=blue")
 
     ctx = &Context{
@@ -406,7 +406,7 @@ func TestBuildCookie(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Equal(t, 2, len(cliRequest.Cookie))
+    assert.Len(t, cliRequest.Cookie, 2)
     assert.Contains(t, cliRequest.Cookie, "--sidNumber=2222.555")
 
     ctx = &Context{

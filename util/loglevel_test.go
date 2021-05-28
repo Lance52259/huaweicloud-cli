@@ -6,6 +6,7 @@ import (
     "github.com/stretchr/testify/assert"
     "io/ioutil"
     "os"
+    "path/filepath"
     "testing"
 )
 
@@ -28,27 +29,30 @@ func TestNewCliLogger(t *testing.T) {
 func TestWrite(t *testing.T) {
     homePath, err := GetHomePath()
     assert.Nil(t, err)
-    logPath := homePath + "/.hcloud/log/"
-    if IsWindows() {
-        logPath = homePath + "\\.hcloud\\log\\"
+    if err != nil {
+        return
     }
+    logPath := filepath.Join(homePath, ".hcloud", "log")
     defaultLogger := NewDefaultLogger(logPath)
     defaultLogger.MaxFileNum = 3
     defaultLogger.MaxFileSize = 20
     value := []byte("1234")
     lenByte, err := defaultLogger.Write(value)
-    assert.Equal(t, 4, lenByte)
     assert.Nil(t, err)
-    RemovePath(logPath + CliLogFileName)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, 4, lenByte)
+    RemovePath(filepath.Join(logPath, CliLogFileName))
 }
 
 func TestCliLogInfo(t *testing.T) {
     homePath, err := GetHomePath()
     assert.Nil(t, err)
-    logPath := homePath + "/.hcloud/log/"
-    if IsWindows() {
-        logPath = homePath + "\\.hcloud\\log\\"
+    if err != nil {
+        return
     }
+    logPath := filepath.Join(homePath, ".hcloud", "log")
     defaultLogger := NewDefaultLogger(logPath)
     NewCliLogger(defaultLogger)
     CliLogInfo("----i am an info----")
@@ -78,35 +82,32 @@ func TestCliLogErrorAndPrintln(t *testing.T) {
 func TestRemoveUnnecessaryFile(t *testing.T) {
     homePath, err := GetHomePath()
     assert.Nil(t, err)
-    logPath := homePath + "/.hcloud/log/"
-    if IsWindows() {
-        logPath = homePath + "\\.hcloud\\log\\"
-    }
+    logPath := filepath.Join(homePath, ".hcloud", "log")
     RemovePath(logPath)
     err = MakeDirIfNotExist(logPath)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    logfile, err := os.OpenFile(logPath+CliLogFileName, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    logfile, err := os.OpenFile(filepath.Join(logPath, CliLogFileName), os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     logfile.Close()
-    logfile, err = os.OpenFile(logPath+CliLogFileName+".1", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    logfile, err = os.OpenFile(filepath.Join(logPath, CliLogFileName+".1"), os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     logfile.Close()
-    logfile, err = os.OpenFile(logPath+CliLogFileName+".2", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    logfile, err = os.OpenFile(filepath.Join(logPath, CliLogFileName+".2"), os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     logfile.Close()
-    logfile, err = os.OpenFile(logPath+CliLogFileName+".3", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+    logfile, err = os.OpenFile(filepath.Join(logPath, CliLogFileName+".3"), os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -121,12 +122,12 @@ func TestRemoveUnnecessaryFile(t *testing.T) {
         return
     }
     assert.Nil(t, err)
-    assert.Equal(t, 4, len(logFile))
+    assert.Len(t, logFile, 4)
     defaultLogger.removeUnnecessaryFile()
     logFile, err = ioutil.ReadDir(logPath)
     assert.Nil(t, err)
     if err == nil {
-        assert.Equal(t, 2, len(logFile))
+        assert.Len(t, logFile, 2)
         RemovePath(logPath)
     }
 }
