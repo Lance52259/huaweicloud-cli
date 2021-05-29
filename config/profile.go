@@ -143,7 +143,7 @@ func (p *Profile) setProfileName(profileName string) {
 func (p *Profile) SetAuthMode(authModeKey, authModeValue string) error {
     if authModeValue != util.NullString {
         if !util.IsElemInSlice(authModeValue, modeList) {
-            return util.UseError.FomatError(util.GetMessageWithThreeParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authModeKey, authModeValue, modeOptions))
+            return util.UseError.FormatError(util.GetMessageWithThreeParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authModeKey, authModeValue, modeOptions))
         }
         p.AuthMode = meta.AuthMode(authModeValue)
     }
@@ -281,12 +281,12 @@ func (p Profile) IsValid() error {
 func (p Profile) GetProfileEncryptAKSK() (accessKeyId, secretAccessKey string, err error) {
     accessKeyId, err = p.GetEncryptAccessKeyId()
     if err != nil {
-        err = util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKey, err.Error()))
+        err = util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKey, err.Error()))
         return
     }
     secretAccessKey, err = p.GetEncryptSecretAccessKey()
     if err != nil {
-        err = util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKey, err.Error()))
+        err = util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKey, err.Error()))
         return
     }
     return
@@ -299,7 +299,7 @@ func (p Profile) GetProfileEncryptAKSKSecToken() (accessKeyId, secretAccessKey, 
     }
     securityToken, err = p.GetEncryptSecurityToken()
     if err != nil {
-        err = util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityToken, err.Error()))
+        err = util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityToken, err.Error()))
         return
     }
     return

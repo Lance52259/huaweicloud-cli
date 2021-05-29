@@ -217,12 +217,20 @@ func TestReplaceParamReference(t *testing.T) {
     zoneMap[tagType] = "string"
     propertiesMap["availability_zone"] = zoneMap
 
-    jsonByte, _ := json.Marshal(resultMap)
+    jsonByte, err := json.Marshal(resultMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 
     replaceParamReference(bodyParamMap)
 
-    jsonByte, _ = json.Marshal(resultMap)
+    jsonByte, err = json.Marshal(resultMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 }
 
@@ -447,7 +455,11 @@ func TestGetParamtersV2(t *testing.T) {
     paramMap[tagType] = "string"
     propertiesMap[tagName] = paramMap
 
-    jsonByte, _ := json.Marshal(resultMap)
+    jsonByte, err := json.Marshal(resultMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
@@ -455,7 +467,11 @@ func TestGetParamtersV2(t *testing.T) {
     assert.NotNil(t, apiDefinition)
     assert.Len(t, apiDefinition.Params, 4)
 
-    jsonByte, _ = json.Marshal(apiDefinition)
+    jsonByte, err = json.Marshal(apiDefinition)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 }
 
@@ -488,7 +504,11 @@ func TestGetParamtersNoParaV2(t *testing.T) {
     methodValue := make(map[string]interface{})
     pathValue[postMethod] = methodValue
 
-    jsonByte, _ := json.Marshal(resultMap)
+    jsonByte, err := json.Marshal(resultMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
@@ -496,11 +516,15 @@ func TestGetParamtersNoParaV2(t *testing.T) {
     assert.NotNil(t, apiDefinition)
     assert.Len(t, apiDefinition.Params, 2)
 
-    jsonByte, _ = json.Marshal(apiDefinition)
+    jsonByte, err = json.Marshal(apiDefinition)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 }
 
-func TestGetParamtersDuplicateV2(t *testing.T) {
+func TestGetParametersDuplicateV2(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
     resultMap[tagPaths] = pathMap
@@ -571,7 +595,11 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
     paramMap[tagType] = "string"
     propertiesMap[tagName] = paramMap
 
-    jsonByte, _ := json.Marshal(resultMap)
+    jsonByte, err := json.Marshal(resultMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
@@ -579,7 +607,11 @@ func TestGetParamtersDuplicateV2(t *testing.T) {
     assert.NotNil(t, apiDefinition)
     assert.Len(t, apiDefinition.Params, 4)
 
-    jsonByte, _ = json.Marshal(apiDefinition)
+    jsonByte, err = json.Marshal(apiDefinition)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     util.PrintPrettyJson(string(jsonByte), nil)
 }
 
@@ -620,15 +652,25 @@ func TestParseApiArr(t *testing.T) {
     url := config.ApiListUrl + "?productshort=" + getServiceName(services[0].Service.Text) + "&is_cli_used=true&offset=0&limit=100"
     request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     response, err := sendRequest(request, -1)
     assert.Nil(t, err)
-
+    if err != nil {
+        return
+    }
     var dataMap = make(map[string]interface{})
     bodyByte, err := parseResponseBody(response, meta.OperationCacheType)
     assert.Nil(t, err)
-
+    if err != nil {
+        return
+    }
     err = util.ConvertStrToMap(string(bodyByte), &dataMap)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     apiArr, ok := dataMap["apis"].([]interface{})
     assert.True(t, ok)
     parseApiArr(apiArr, operationList)

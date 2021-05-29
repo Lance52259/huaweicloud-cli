@@ -38,12 +38,12 @@ func TestProfile_IsValid(t *testing.T) {
 
 func TestProfile_GetEncryptToken(t *testing.T) {
     _ = meta.SetDefaultPath()
-    paramMap := make(map[string]string)
-    tokenValue := "1"
     profileName := "test"
-    paramMap[ProfileField] = profileName
-    paramMap[XAuthToken] = tokenValue
-    paramMap[Mode] = string(meta.XAuthToken)
+    paramMap := map[string]string{
+        ProfileField: profileName,
+        XAuthToken:   "1",
+        Mode:         string(meta.XAuthToken),
+    }
 
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
@@ -51,9 +51,12 @@ func TestProfile_GetEncryptToken(t *testing.T) {
 
     p, err := GetProfile(profileName, ProfileField)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     token, err := p.GetEncryptToken()
     assert.Nil(t, err)
-    assert.Equal(t, tokenValue, token)
+    assert.Equal(t, "1", token)
 
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)

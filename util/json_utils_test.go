@@ -8,6 +8,20 @@ import (
 )
 
 func TestGetObject(t *testing.T) {
+    urlMap := map[string]interface{}{
+        "description": "hook触发时的回调URL。",
+        "type":        "string",
+        "maxLength":   512,
+    }
+    secretMap := map[string]interface{}{
+        "description": "无法猜测的随机字符串,用于验证接收到的payloads。",
+        "type":        "string",
+        "maxLength":   256,
+    }
+    propertiesMap := map[string]interface{}{
+        "secret": secretMap,
+        "url":    urlMap,
+    }
     resultMap := make(map[string]interface{})
     componentsMap := make(map[string]interface{})
     resultMap["components"] = componentsMap
@@ -15,18 +29,7 @@ func TestGetObject(t *testing.T) {
     componentsMap["schemas"] = schemasMap
     hookCreateMap := make(map[string]interface{})
     schemasMap["HookCreate"] = hookCreateMap
-    propertiesMap := make(map[string]interface{})
     hookCreateMap["properties"] = propertiesMap
-    secretMap := make(map[string]interface{})
-    secretMap["description"] = "无法猜测的随机字符串,用于验证接收到的payloads。"
-    secretMap["type"] = "string"
-    secretMap["maxLength"] = 256
-    propertiesMap["secret"] = secretMap
-    urlMap := make(map[string]interface{})
-    propertiesMap["url"] = urlMap
-    urlMap["description"] = "hook触发时的回调URL。"
-    urlMap["type"] = "string"
-    urlMap["maxLength"] = 512
 
     result := GetObject(resultMap, "components.schemas.HookCreate", ".")
     assert.NotNil(t, result)
@@ -39,7 +42,11 @@ func TestGetObject(t *testing.T) {
 
     result = GetObject(resultMap, "components#schemas#HookCreate", "#")
     assert.NotNil(t, result)
-    jsonByte, _ := json.Marshal(result)
+    jsonByte, err := json.Marshal(result)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     PrintPrettyJson(string(jsonByte), nil)
 
     result = GetObject(resultMap, "components#schemas#HookCreate", ".")

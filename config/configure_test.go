@@ -98,8 +98,7 @@ func TestNormalInit(t *testing.T) {
     util.SetCliLoggerFormat("configure", InitOperation)
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
-    secretKey := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
-    p, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
+    p, paramMap := getProfileWithParam(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     p.ConnectTimeout = 5
     p.ReadTimeout = 10
     configuration := getConfigurationWithProfile(profileName, p)
@@ -144,8 +143,7 @@ func TestSet(t *testing.T) {
     }
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
-    secretKey := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
-    p, paramMap := getProfileWithParam(profileName, accessKey, secretKey)
+    p, paramMap := getProfileWithParam(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     p.ConnectTimeout = 5
     p.ReadTimeout = 10
     configuration := getConfigurationWithProfile(profileName, p)
@@ -168,7 +166,7 @@ func TestSet(t *testing.T) {
 
     // 新增一个test profile
     profileName = "test"
-    testProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
+    testProfile, paramMap := getProfileAndParamMap(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     configuration = Configuration{
         CurrentProfile: "test",
         Language:       util.LangCn,
@@ -202,8 +200,7 @@ func TestDelete(t *testing.T) {
     _ = meta.SetDefaultPath()
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
-    secretKey := "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
-    defaultProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
+    defaultProfile, paramMap := getProfileAndParamMap(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     defaultProfile.Region = "cn-north-1"
 
     // 创建只有一个default profile的configuration，然后删除default profile,再判断configuration是否删除
@@ -221,7 +218,7 @@ func TestDelete(t *testing.T) {
     isSetErr, err = Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
-    testProfile, paramMap := getProfileAndParamMap("test", accessKey, secretKey)
+    testProfile, paramMap := getProfileAndParamMap("test", accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     isSetErr, err = Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)

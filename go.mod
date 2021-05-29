@@ -8,7 +8,7 @@ require (
 	github.com/c-bata/go-prompt v0.2.5
 	github.com/google/shlex v0.0.0-20191202100458-e7afc7fbc510
 	github.com/gookit/color v1.2.8
-	github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.0.2-beta
+	github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.0.36-rc
 	github.com/jmespath/go-jmespath v0.4.0
 	github.com/sirupsen/logrus v1.7.0
 	github.com/stretchr/testify v1.5.1

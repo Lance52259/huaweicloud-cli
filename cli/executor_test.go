@@ -623,8 +623,16 @@ func TestObsReadFile(t *testing.T) {
     fileName := "Test.json"
     fileContent := "HUA WEI CLOUD CLI"
     bodyByte := []byte(fileContent)
-    filePath, _ := os.Getwd()
-    _ = ioutil.WriteFile(filepath.Join(filePath, fileName), bodyByte, 0600)
+    filePath, err := os.Getwd()
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    err = ioutil.WriteFile(filepath.Join(filePath, fileName), bodyByte, 0600)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     cliContext := &Context{}
     pathParams := []string{"--objectName=Test.json"}
     cliContext.pathParams = pathParams
@@ -670,7 +678,11 @@ func TestApiContainParamIgnoreCase(t *testing.T) {
 
 func TestGetFileDirAndName(t *testing.T) {
     paramValue := "test.json"
-    filePathTemp, _ := os.Getwd()
+    filePathTemp, err := os.Getwd()
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     dir, fileName, err := getFileDirAndName(paramValue)
     assert.Nil(t, err)
     assert.Equal(t, dir, filePathTemp)
