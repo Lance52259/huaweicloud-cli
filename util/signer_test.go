@@ -49,36 +49,54 @@ func TestGetCanonicalizeResource(t *testing.T) {
     url = "https://bucket.obs.cn-north-1.myhuaweicloud.com/object.txt"
     request, err := http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     dstUrl := getCanonicalizeResource(request.URL)
     assert.Equal(t, "/bucket/object.txt", dstUrl)
 
     url = "https://bucket.obs.cn-north-1.myhuaweicloud.com"
     request, err = http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     dstUrl = getCanonicalizeResource(request.URL)
     assert.Equal(t, "/bucket/", dstUrl)
 
     url = "https://obs.cn-north-1.myhuaweicloud.com"
     request, err = http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     dstUrl = getCanonicalizeResource(request.URL)
     assert.Equal(t, "/", dstUrl)
 
     url = "https://bucket.obs.cn-north-1.myhuaweicloud.com/object.txt?acl"
     request, err = http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     dstUrl = getCanonicalizeResource(request.URL)
     assert.Equal(t, "/bucket/object.txt?acl", dstUrl)
 
     url = "https://bucket.obs.cn-north-1.myhuaweicloud.com/object.txt?key1=value1&key2=value2"
     request, err = http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     dstUrl = getCanonicalizeResource(request.URL)
     assert.Equal(t, "/bucket/object.txt?key1=value1&key2=value2", dstUrl)
 
     url = "https://obs.ccc.com/object.txt"
     request, err = http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     dstUrl = getCanonicalizeResource(request.URL)
     assert.Equal(t, "/obs.ccc.com/object.txt", dstUrl)
 }
@@ -163,7 +181,9 @@ func TestGetCredentialOBSAKSK(t *testing.T) {
     url := "https://cli-test2.obs.cn-north-1.myhuaweicloud.com/"
     request, err := http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
-
+    if err != nil {
+        return
+    }
     err = GetCredentialOBSAKSK(request, "accessKey", "secretKey", NullString)
     assert.Nil(t, err)
 
