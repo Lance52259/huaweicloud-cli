@@ -75,7 +75,7 @@ func getRequestParamV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinit
 func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefinition) ([]interface{}, error) {
     pathsMap, ok := resultMap[tagPaths].(map[string]interface{})
     if !ok {
-        return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR, tagPaths))
+        return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR, tagPaths))
     }
 
     pathKey, err := getKeyFromMap(pathsMap)
@@ -87,7 +87,7 @@ func getParamObjectV3(resultMap map[string]interface{}, apiDef *meta.ApiDefiniti
     pathMap, ok := pathsMap[pathKey].(map[string]interface{})
     if !ok {
         util.CLIDebug("Failed to parse the path " + pathKey)
-        return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagPaths))
+        return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagPaths))
     }
     // 获取公共参数
     commonParamArr, ok := pathMap[tagParameters].([]interface{})

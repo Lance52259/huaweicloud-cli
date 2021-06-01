@@ -87,11 +87,11 @@ type bashInstaller struct {
 func (b bashInstaller) InstallCompletion(cmd, bin string) error {
     completeCmd := b.cmd(cmd, bin)
     if lineInFile(b.shellPath, completeCmd) {
-        return util.UseError.FomatError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR))
+        return util.UseError.FormatError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR))
     }
     err := appendContentToFile(b.shellPath, completeCmd)
     if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR, err.Error()))
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_SET_COMMAND_AUTO_COMPLETE_ERROR, err.Error()))
     }
     return err
 }
@@ -100,12 +100,12 @@ func (b bashInstaller) InstallCompletion(cmd, bin string) error {
 func (b bashInstaller) UninstallCompletion(cmd, bin string) error {
     completeCmd := b.cmd(cmd, bin)
     if !lineInFile(b.shellPath, completeCmd) {
-        return util.UseError.FomatError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR))
+        return util.UseError.FormatError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR))
     }
 
     err := removeContentFromFile(b.shellPath, completeCmd)
     if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR, err.Error()))
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR, err.Error()))
     }
     return err
 

@@ -32,7 +32,7 @@ func sendRequest(request *http.Request, retryCount int) (*http.Response, error) 
 
     client, err := buildHttpClient(TimeoutMap[config.ReadTimeout], TimeoutMap[config.ConnectTimeout])
     if err != nil {
-        return nil, util.CliError.FomatError(err.Error())
+        return nil, util.CliError.FormatError(err.Error())
     }
     request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
     for i := 0; i < retryCount+1; i++ {
@@ -41,26 +41,26 @@ func sendRequest(request *http.Request, retryCount int) (*http.Response, error) 
             if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
                 continue
             } else if strings.Contains(err.Error(), "Client.Timeout") {
-                return response, util.UseError.FomatError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP))
+                return response, util.UseError.FormatError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP))
             } else {
-                return response, util.OpenApiError.FomatError(err)
+                return response, util.OpenApiError.FormatError(err)
             }
         } else if response != nil && isConnectError(response.StatusCode) {
             if i < retryCount {
                 continue
             }
             if isTargetApi {
-                return nil, util.OpenApiError.FomatError(util.GetMessageWithThreeParam(util.MSG_SERVICE_RETRY_ERROR,
+                return nil, util.OpenApiError.FormatError(util.GetMessageWithThreeParam(util.MSG_SERVICE_RETRY_ERROR,
                     strconv.Itoa(i+1), strconv.Itoa(i), response.Status))
             }
         }
         return response, nil
     }
     if isTargetApi {
-        return nil, util.OpenApiError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_ERROR,
+        return nil, util.OpenApiError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_RETRY_ERROR,
             strconv.Itoa(retryCount+1), strconv.Itoa(retryCount)))
     }
-    return nil, util.OpenApiError.FomatError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
+    return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_CONNECT_TIMEOUT_ERROR))
 }
 
 func buildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, error) {
@@ -289,7 +289,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
     if ctx.jsonInput != nil && ctx.jsonInput.Body != nil {
         cliRequest.Body, err = util.ConvertMapToJsonStr(ctx.jsonInput.Body)
         if err != nil {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, err.Error()))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, err.Error()))
         }
 
         return
@@ -297,7 +297,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 
     requestBody, err := getRequestTemplateBody(ctx.command.definition)
     if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
     }
 
     if requestBody == nil {
@@ -314,13 +314,13 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
         } else if bodyMap, ok := cliRequest.BodyMap[paramPositionBody].([]interface{}); ok {
             cliRequest.Body, err = xml.MarshalIndent(ApiRequestBodyItem(bodyMap), util.NullString, util.Tabs)
         } else {
-            return util.CliError.FomatError(util.GetMessage(util.MSG_XML_REQUEST_BODY_PARSE_UNKNOW_BODY_TYPE_ERROR))
+            return util.CliError.FormatError(util.GetMessage(util.MSG_XML_REQUEST_BODY_PARSE_UNKNOW_BODY_TYPE_ERROR))
         }
     } else {
         cliRequest.Body, err = util.ConvertMapToJsonStr(cliRequest.BodyMap[paramPositionBody])
     }
     if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_REQUEST_BODY_PARSE_ERROR, err.Error()))
     }
 
     return
@@ -347,13 +347,13 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
         paramKey, paramValue := getParamDetail(param)
         innerParam, err := getInnerParam(param)
         if err != nil {
-            return util.UseError.FomatError(err)
+            return util.UseError.FormatError(err)
         }
 
         if innerParam.ParamType != string(fileParamType) {
             err = mpWriter.WriteField(paramKey, paramValue)
             if err != nil {
-                return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, err.Error()))
+                return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, err.Error()))
             }
             continue
         }
@@ -361,27 +361,27 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
         // 对文件名及文件大小进行校验
         realPath, err := util.CheckUploadFileSize(paramValue, paramKey, util.MaxUploadFileSize)
         if err != nil {
-            return util.UseError.FomatError(err)
+            return util.UseError.FormatError(err)
         }
         formFile, formFileErr := mpWriter.CreateFormFile(paramKey, filepath.Base(realPath))
         if formFileErr != nil {
-            return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, formFileErr.Error()))
+            return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, formFileErr.Error()))
         }
         file, fileErr := os.Open(realPath)
         if fileErr != nil {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramKey))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramKey))
         }
 
         _, fileCopyErr := io.Copy(formFile, file)
         if fileCopyErr != nil {
             _ = file.Close()
-            return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, fileCopyErr.Error()))
+            return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, fileCopyErr.Error()))
         }
         _ = file.Close()
     }
     err := mpWriter.Close()
     if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, util.NullString, err.Error()))
+        return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, util.NullString, err.Error()))
     }
     cliRequest.ContentType = mpWriter.FormDataContentType()
     cliRequest.Body = formDataBuff

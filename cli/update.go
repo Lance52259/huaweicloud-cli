@@ -198,7 +198,7 @@ func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte,
     }
     request, err := http.NewRequest(getMethod, url, nil)
     if err != nil {
-        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(messageStr, err.Error()))
+        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(messageStr, err.Error()))
     }
 
     request.URL.Scheme = tagHttps
@@ -207,14 +207,14 @@ func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte,
     response, err := sendRequest(request, -1)
     if err != nil {
         if err.Error() == fmt.Sprint(util.UseError, util.GetMessage(util.MSG_READ_TIMEOUT_TIP)) {
-            return nil, util.CliError.FomatError(util.GetMessageWithOneParam(messageStr, "read timeout."))
+            return nil, util.CliError.FormatError(util.GetMessageWithOneParam(messageStr, "read timeout."))
         }
         return nil, err
     }
 
     body, err := ioutil.ReadAll(response.Body)
     if err != nil {
-        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(messageStr, err.Error()))
+        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(messageStr, err.Error()))
     }
 
     defer func() {
@@ -224,7 +224,7 @@ func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte,
     }()
 
     if !isSuccess(response.StatusCode) {
-        return nil, util.OpenApiError.FomatError(util.GetMessageWithOneParam(messageStr, "api response status code: "+strconv.Itoa(response.StatusCode)))
+        return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(messageStr, "api response status code: "+strconv.Itoa(response.StatusCode)))
     }
 
     return body, nil
@@ -260,11 +260,11 @@ func checkShaValue(body []byte, url string) error {
 
     calValue, err := calShaValue(body)
     if err != nil {
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, err.Error()))
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR, err.Error()))
     }
 
     if calValue != shaValue {
-        return util.CliError.FomatError(util.GetMessage(util.MSG_CHECK_SHA256_VALUE_TIP))
+        return util.CliError.FormatError(util.GetMessage(util.MSG_CHECK_SHA256_VALUE_TIP))
     }
 
     return nil
@@ -316,7 +316,7 @@ func upgrade() error {
     }
 
     if err != nil {
-        err = util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
+        err = util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
     }
     // 删除压缩包
     _ = os.Remove(tempPath)
@@ -342,12 +342,12 @@ func writeNewHcloudTool(body []byte, tempDir, fileName string) (string, error) {
     err := ioutil.WriteFile(tempPath, body, 0644)
     if err != nil {
         if os.IsPermission(err) {
-            return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, tempDir))
+            return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, tempDir))
         }
         if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.NullString, util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR, tempDir))
+            return util.NullString, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_NO_SPACE_ERROR, tempDir))
         }
-        return util.NullString, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, err.Error()))
+        return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_WRITE_ERROR, err.Error()))
     }
     return tempPath, nil
 }

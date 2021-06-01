@@ -62,7 +62,7 @@ func NewCLIContext(command *Command, inputParams []string, regionValue string) (
     if len(retryCountValue) > 0 {
         retryCountInt, err := config.CheckRetryCount(retryCountKey, retryCountValue)
         if err != nil {
-            return nil, util.UseError.FomatError(err)
+            return nil, util.UseError.FormatError(err)
         }
         cliContext.profile.RetryCount = retryCountInt
     }
@@ -101,7 +101,7 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
     }
 
     if err := ctx.getInputJsonFile(); err != nil {
-        return util.UseError.FomatError(err)
+        return util.UseError.FormatError(err)
     }
     // 排序
     sort.Sort(UserParamSlice(ctx.bodyParams))
@@ -134,7 +134,7 @@ func (ctx *Context) putParamToCtxByPosition(both bool, paramPosition ParamPositi
     case option:
         return nil
     default:
-        return util.CliError.FomatError(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, paramKey, string(paramPosition)))
+        return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_POSITION_ERROR, paramKey, string(paramPosition)))
     }
     return nil
 }
@@ -236,13 +236,13 @@ func (ctx *Context) setProfile(regionValue string) error {
     if ctx.command.hasProjectIdParam {
         projectIdKey, projectIdValue := ctx.getInputProjectId()
         if err = tempProfile.SetProjectId(projectIdKey, projectIdValue); err != nil {
-            return util.UseError.FomatError(err)
+            return util.UseError.FormatError(err)
         }
     }
     if ctx.command.hasDomainIdParam || config.IsGlobalService {
         domainIdValue, domainIdKey := getReservedItemValueByName(ctx.authParams, config.DomainId)
         if err = tempProfile.SetDomainId(domainIdKey, domainIdValue); err != nil {
-            return util.UseError.FomatError(err)
+            return util.UseError.FormatError(err)
         }
     }
 
@@ -336,12 +336,12 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
 
     err = ctx.buildPath(cliRequest)
     if err != nil {
-        return util.UseError.FomatError(err)
+        return util.UseError.FormatError(err)
     }
 
     err = ctx.buildQuery(cliRequest)
     if err != nil {
-        return util.UseError.FomatError(err)
+        return util.UseError.FormatError(err)
     }
     err = ctx.buildRequestBody(cliRequest)
     if err != nil {
@@ -355,12 +355,12 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
 
     err = ctx.buildHeader(cliRequest)
     if err != nil {
-        return util.UseError.FomatError(err)
+        return util.UseError.FormatError(err)
     }
 
     err = ctx.buildCookie(cliRequest)
     if err != nil {
-        return util.UseError.FomatError(err)
+        return util.UseError.FormatError(err)
     }
 
     cliRequest.Scheme = tagHttps
@@ -387,7 +387,7 @@ func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest) error {
         cliRequest.Headers = append(cliRequest.Headers, util.ParamPrefix+xDomainId+util.EqualSign+ctx.profile.DomainId)
         return nil
     }
-    return util.UseError.FomatError(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR))
+    return util.UseError.FormatError(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR))
 }
 
 // 非全局服务的AK/SK模式时，请求头添加 "X-Project-Id"
@@ -440,12 +440,12 @@ func (ctx *Context) transformParam(paramKey, paramValue string, isReservedParam,
             }
         }
         if err = checkNotBodyParam(paramValue, innerParam); err != nil {
-            return util.UseError.FomatError(err)
+            return util.UseError.FormatError(err)
         }
         if !containsParamObject {
             tmpParamKey := resumeDigits(paramKey, innerParam.ParamName)
             if err = transArrayQueryParam(tmpParamKey, paramValue, &innerParam); err != nil {
-                return util.UseError.FomatError(err)
+                return util.UseError.FormatError(err)
             }
             return ctx.putParamToCtxByPosition(asOptionParam, ParamPosition(innerParam.Position), paramKey, util.ParamPrefix+tmpParamKey+util.EqualSign+paramValue)
         } else {
@@ -460,7 +460,7 @@ func (ctx *Context) transformParam(paramKey, paramValue string, isReservedParam,
     if isReservedParam || paramKey == userProjectId {
         return ctx.putParamToCtxByPosition(asOptionParam, option, paramKey, util.ParamPrefix+paramKey+util.EqualSign+paramValue)
     }
-    return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+    return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 }
 
 // 证书处理：beta环境自动忽略证书

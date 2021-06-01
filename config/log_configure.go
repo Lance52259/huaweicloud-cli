@@ -59,7 +59,7 @@ func SetLogConfig(paramMap map[string]int) error {
     logFile, err := GetLogConfig()
     if err != nil {
         if err.Error() != util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR) {
-            return util.UseError.FomatError(err)
+            return util.UseError.FormatError(err)
         }
         logFile = util.NewDefaultLogger(meta.GetLogPath())
     }
@@ -83,7 +83,7 @@ func SetLogConfig(paramMap map[string]int) error {
     logConfigBytes, err := json.MarshalIndent(logFile, util.NullString, util.Tabs)
     if err != nil {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error())))
-        return util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
     }
     path := filepath.Join(meta.GetRootPath(), util.CliLogConfigName)
     err = ioutil.WriteFile(path, logConfigBytes, 0600)
@@ -92,7 +92,7 @@ func SetLogConfig(paramMap map[string]int) error {
         util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
         return nil
     }
-    return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
+    return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
 }
 
 // 从根路径获取logConfig文件内容

@@ -383,7 +383,7 @@ func (errTag ErrTag) Errorln(a interface{}) {
 }
 
 // 错误日志加标签分类
-func (errTag ErrTag) FomatError(a interface{}) error {
+func (errTag ErrTag) FormatError(a interface{}) error {
     return errors.New(fmt.Sprint(errTag, a))
 }
 

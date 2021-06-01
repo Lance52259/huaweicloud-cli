@@ -121,7 +121,7 @@ func saveConfiguration(configuration Configuration) error {
         // 使用新的盐值加密AK、SK、Token信息
         if err := changeNonce(&configuration); err != nil {
             util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-            return util.CliError.FomatError(err)
+            return util.CliError.FormatError(err)
         }
     }
 
@@ -133,26 +133,26 @@ func saveConfiguration(configuration Configuration) error {
     if err != nil {
         util.CLIDebug("Failed to obtain the message when saving the configuration.")
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR)))
-        return util.CliError.FomatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
+        return util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
     }
     configuration.Crypter = cryptKey
     configBytes, err := json.MarshalIndent(configuration, util.NullString, util.Tabs)
     if err != nil {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR)))
-        return util.CliError.FomatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
+        return util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
     }
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     if err = ioutil.WriteFile(configPath, configBytes, 0600); err != nil {
         if os.IsPermission(err) {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, configPath))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, configPath))
         }
         if os.IsNotExist(err) {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, configPath))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, configPath))
         }
         if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, configPath))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, configPath))
         }
-        return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
     }
     return nil
 }
@@ -162,15 +162,15 @@ func writeConfigureFileToLocal(filename string, data []byte, perm os.FileMode) e
     err := ioutil.WriteFile(filename, data, perm)
     if err != nil {
         if os.IsPermission(err) {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.GetRootPath()))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.GetRootPath()))
         }
         if os.IsNotExist(err) {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.GetRootPath()))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.GetRootPath()))
         }
         if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.GetRootPath()))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.GetRootPath()))
         }
-        return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
     }
     return nil
 }
@@ -285,7 +285,7 @@ func GetProfile(name, paramKey string) (Profile, error) {
 
     profile, ok := configuration.GetProfile(name)
     if !ok {
-        return profile, util.UseError.FomatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_UNKNOWN_ERROR, paramKey, name))
+        return profile, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_UNKNOWN_ERROR, paramKey, name))
     }
     return profile, nil
 }
@@ -299,7 +299,7 @@ func LoadCurrentProfile() (Profile, error) {
     }
     profile, ok := configuration.GetProfile(configuration.CurrentProfile)
     if !ok {
-        return profile, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_CONFIG_CURRENT_PROFILE_NO_SET_ERROR, configuration.CurrentProfile))
+        return profile, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_CURRENT_PROFILE_NO_SET_ERROR, configuration.CurrentProfile))
     }
     return profile, nil
 }
@@ -362,7 +362,7 @@ func GetConfiguration() (Configuration, error) {
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     err := readConfigureFile(configPath, &configuration)
     if err != nil {
-        return configuration, util.UseError.FomatError(err)
+        return configuration, util.UseError.FormatError(err)
     }
     var saveFlag bool
     for i, v := range configuration.Profiles {
@@ -400,7 +400,7 @@ func GetConfiguration() (Configuration, error) {
     cryptKey, err := getDecryptCryptKey(configuration.Crypter, rootCryptKey, configuration.Nonce)
     if err != nil {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR)))
-        return configuration, util.CliError.FomatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR))
+        return configuration, util.CliError.FormatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR))
     }
     // 给configuration的CryptKey字段赋值明文
     configuration.Crypter = cryptKey
@@ -418,7 +418,7 @@ func upgradeOldConf(configuration Configuration, configPath string) (Configurati
     err := util.CopyFile(configPath, configPathBak)
     if err != nil {
         util.CLIDebug("Failed to copy the file: " + err.Error())
-        return configuration, util.UseError.FomatError(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR))
+        return configuration, util.UseError.FormatError(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR))
     }
     defer util.RemovePath(configPathBak)
 
@@ -429,7 +429,7 @@ func upgradeOldConf(configuration Configuration, configPath string) (Configurati
     if err != nil {
         util.CLIDebug("Failed to obtain the project ID: " + err.Error())
         util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-        return configuration, util.CliError.FomatError(err)
+        return configuration, util.CliError.FormatError(err)
     }
     if err = saveConfiguration(configuration); err != nil {
         util.RemovePath(filepath.Join(meta.GetRootPath(), cipherFile), filepath.Join(meta.GetRootPath(), cipherRoot))
@@ -470,21 +470,21 @@ func getInitParam(paramMap map[string]string, paramKey string) error {
         input, _, err = reader.ReadLine()
     }
     if err != nil {
-        return util.UseError.FomatError(err)
+        return util.UseError.FormatError(err)
     }
     inputStr = strings.TrimSpace(string(input))
     if paramKey == Region && inputStr != util.NullString {
         isMatch, err := regexp.MatchString(ConfigureInitRegExp[paramKey], inputStr)
         if err != nil || !isMatch {
-            return util.UseError.FomatError(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, inputStr, SupportAuthUrl))
+            return util.UseError.FormatError(util.GetMessageWithThreeParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, inputStr, SupportAuthUrl))
         }
     }
     if util.IsElemInSlice(paramKey, []string{AccessKey, SecretKey}) {
         if inputStr == util.NullString {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, paramKey))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, paramKey))
         }
         if err := checkAKSKLen(paramKey, inputStr); err != nil {
-            return util.UseError.FomatError(err)
+            return util.UseError.FormatError(err)
         }
     }
     paramMap[paramKey] = inputStr
@@ -659,11 +659,11 @@ func setProfileValue(paramMap map[string]string, profile *Profile) error {
     if paramMap[AccessKey] != util.NullString && paramMap[SecretKey] != util.NullString {
         if err := checkOldAkSk(paramMap, profile); err != nil {
             util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-            return util.CliError.FomatError(err)
+            return util.CliError.FormatError(err)
         }
         if err := profile.SetEncryptAkAndSk(paramMap[AccessKey], paramMap[SecretKey]); err != nil {
             util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-            return util.CliError.FomatError(err)
+            return util.CliError.FormatError(err)
         }
     }
 
@@ -673,13 +673,13 @@ func setProfileValue(paramMap map[string]string, profile *Profile) error {
 
     if err := profile.SetEncryptToken(paramMap[XAuthToken]); err != nil {
         util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-        return util.CliError.FomatError(err)
+        return util.CliError.FormatError(err)
     }
 
     if paramMap[RetryCount] != util.NullString {
         retryCountInt, err := strconv.Atoi(paramMap[RetryCount])
         if err != nil {
-            return util.CliError.FomatError(fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount))))
+            return util.CliError.FormatError(fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount))))
         }
         profile.SetRetryCount(retryCountInt)
     }
@@ -687,29 +687,29 @@ func setProfileValue(paramMap map[string]string, profile *Profile) error {
     profile.setExpiredTime(paramMap[expiresAt])
 
     if err := profile.setReadTimeout(paramMap[ReadTimeout]); err != nil {
-        return util.CliError.FomatError(err)
+        return util.CliError.FormatError(err)
     }
 
     if err := profile.setConnectTimeout(paramMap[ConnectTimeout]); err != nil {
-        return util.CliError.FomatError(err)
+        return util.CliError.FormatError(err)
     }
 
     if err := profile.SetProjectId(SystemProjectId+util.RefSeparator+SystemProjectIdWithCli, paramMap[SystemProjectId]); err != nil {
-        return util.UseError.FomatError(err)
+        return util.UseError.FormatError(err)
     }
 
     if paramMap[DomainId] != util.NullString {
         if profile.AuthMode != meta.AkSk {
-            return util.UseError.FomatError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, string(profile.AuthMode)))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, string(profile.AuthMode)))
         }
         if err := profile.SetDomainId(DomainId+util.RefSeparator+DomainIdWithCli, paramMap[DomainId]); err != nil {
-            return util.UseError.FomatError(err)
+            return util.UseError.FormatError(err)
         }
     }
 
     if err := profile.setEncryptSecurityToken(paramMap[SecurityToken]); err != nil {
         util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-        return util.CliError.FomatError(err)
+        return util.CliError.FormatError(err)
     }
 
     return nil
@@ -738,7 +738,7 @@ func ModifyConfiguration(paramMap map[string]string) error {
         configuration, err = CreateConfiguration()
         if err != nil {
             util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-            return util.CliError.FomatError(err)
+            return util.CliError.FormatError(err)
         }
         if paramMap[ProfileField] != util.NullString {
             configuration.CurrentProfile = paramMap[ProfileField]
@@ -764,7 +764,7 @@ func ModifyConfiguration(paramMap map[string]string) error {
     profile, isExist := configuration.GetProfile(paramMap[ProfileField])
     if !isExist {
         if err := checkNewSet(paramMap); err != nil {
-            return util.UseError.FomatError(err)
+            return util.UseError.FormatError(err)
         }
     }
 
@@ -792,7 +792,7 @@ func Set(paramMap map[string]string) (bool, error) {
     standardParamMap := make(map[string]string, len(paramMap))
     if err := checkSetParam(paramMap, standardParamMap); err != nil {
         // 因为入参的混乱,即有可能包含cli-xx和xx的任何数据,在此时对入参进行清理和归整
-        return true, util.UseError.FomatError(err)
+        return true, util.UseError.FormatError(err)
     }
 
     // 检查是否为cloud shell 环境
@@ -816,7 +816,7 @@ func processUserConfirmation(standardParamMap map[string]string) (bool, error) {
     reader := bufio.NewReader(os.Stdin)
     input, _, err := reader.ReadLine()
     if err != nil {
-        return false, util.UseError.FomatError(util.GetMessage(util.MSG_INVALID_PARAMETER))
+        return false, util.UseError.FormatError(util.GetMessage(util.MSG_INVALID_PARAMETER))
     }
     flag := string(input)
     if strings.EqualFold(flag, No) {
@@ -829,7 +829,7 @@ func processUserConfirmation(standardParamMap map[string]string) (bool, error) {
         util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
         util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
     } else {
-        return false, util.UseError.FomatError(util.GetMessage(util.MSG_INVALID_PARAMETER))
+        return false, util.UseError.FormatError(util.GetMessage(util.MSG_INVALID_PARAMETER))
     }
     return false, nil
 }

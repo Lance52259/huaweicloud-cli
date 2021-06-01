@@ -146,9 +146,14 @@ func TestMakeDirIfNotExist(t *testing.T) {
 
     err = MakeDirIfNotExist(curDir)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     _, err = os.Stat(curDir)
     assert.False(t, os.IsNotExist(err))
-    _ = os.Remove(curDir)
+    if err == nil || !os.IsNotExist(err) {
+        _ = os.Remove(curDir)
+    }
 }
 
 func TestSetCliAbsPath(t *testing.T) {

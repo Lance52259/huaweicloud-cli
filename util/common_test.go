@@ -207,6 +207,9 @@ func TestReadFileWithLock(t *testing.T) {
     path := "test.txt"
     err := ioutil.WriteFile(path, []byte(text), 0600)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
 
     textByte, err := ReadFileWithLock(path)
     assert.Nil(t, err)
@@ -220,12 +223,19 @@ func TestWriteFileWithLock(t *testing.T) {
     path := "test.txt"
     err := ioutil.WriteFile(path, []byte(text), 0600)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
 
     err = WriteFileWithLock(path, []byte("hello cli"))
     assert.Nil(t, err)
 
     textByte, err := ioutil.ReadFile(path)
     assert.Nil(t, err)
+    if err != nil {
+        _ = os.Remove(path)
+        return
+    }
     assert.Equal(t, "hello cli", string(textByte))
 
     _ = os.Remove(path)

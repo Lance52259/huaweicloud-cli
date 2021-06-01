@@ -36,7 +36,10 @@ func TestRunJob(t *testing.T) {
 }
 
 func TestSetHeader(t *testing.T) {
-    reqest, _ := http.NewRequest("POST", "url", new(bytes.Buffer))
-    setHeader(reqest)
-    assert.NotNil(t, reqest)
+    request, err := http.NewRequest("POST", "url", new(bytes.Buffer))
+    assert.Nil(t, err)
+    if err == nil {
+        setHeader(request)
+        assert.NotNil(t, request)
+    }
 }

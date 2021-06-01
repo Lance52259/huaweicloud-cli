@@ -370,7 +370,7 @@ func getServicesFromRemote(requestUrl string) ([]meta.ServiceDefinition, error) 
     util.CLIDebug("ServicesUrl is " + requestUrl)
     request, err := http.NewRequest(getMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
+        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
     }
 
     request.Header.Add(xLanguage, requestHeaderLang)
@@ -396,11 +396,11 @@ func getServicesFromRemote(requestUrl string) ([]meta.ServiceDefinition, error) 
     }
 
     if err = util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
-        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
+        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
     }
     servicesMap, ok := dataMap[groupsStr]
     if !ok {
-        return nil, util.OpenApiError.FomatError(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR))
+        return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR))
     }
 
     if dataArr, ok := servicesMap.([]interface{}); ok {
@@ -427,7 +427,7 @@ func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, er
 func getApiDetailFromRemote(command *Command, requestUrl string, operation []string, region string) (*meta.ApiDefinition, error) {
     if command.isMultiple && len(operation) == 1 {
         // 如果服务是多版本服务，则接口调用时必须传入版本信息
-        return nil, util.UseError.FomatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
+        return nil, util.UseError.FormatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
     }
     var url string
     if region == util.NullString {
@@ -442,7 +442,7 @@ func getApiDetailFromRemote(command *Command, requestUrl string, operation []str
     util.CLIDebug("ApiUrl is " + url)
     request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
+        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(xLanguage, requestHeaderLang)
     response, err := sendRequest(request, -1)
@@ -466,7 +466,7 @@ func getApiDetailFromRemote(command *Command, requestUrl string, operation []str
     var dataMap = make(map[string]interface{})
     err = util.ConvertStrToMap(string(bodyByte), &dataMap)
     if err != nil {
-        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
+        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
     }
 
     return getApiDefinition(dataMap)
@@ -483,7 +483,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
         url := fmt.Sprintf("%v?productshort=%v&is_cli_used=true&offset=%v&limit=100", requestUrl, getServiceName(service), offset)
         request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
         if err != nil {
-            return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
+            return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
         }
         request.Header.Add(xLanguage, requestHeaderLang)
         response, err := sendRequest(request, -1)
@@ -560,7 +560,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string) 
     util.CLIDebug("RegionListUrl is " + regionListUrl)
     request, err := http.NewRequest(getMethod, regionListUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return nil, util.CliError.FomatError(util.GetMessageWithOneParam(util.MSG_GET_API_REGION_LIST_ERROR, err.Error()))
+        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_API_REGION_LIST_ERROR, err.Error()))
     }
 
     request.Header.Add(xLanguage, requestHeaderLang)
