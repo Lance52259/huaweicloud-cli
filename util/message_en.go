@@ -5,21 +5,6 @@ var (
     dictEN = make(map[string]string)
 )
 
-func init() {
-    paramDictEN()
-    outPutParamDictEN()
-    autoCompleteDictEN()
-    updateDictEN()
-    configDictEN()
-    metaDictEN()
-    fileReadAndWriteDictEN()
-    usageDictEN()
-    logDictEN()
-    apiExplorerDictEN()
-    openApiDictEN()
-    otherDictEN()
-}
-
 func paramDictEN() {
     dictEN[MSG_INVALID_PROFILE_VALUE_ERROR] = "invalid %s. Reason: %s"
     dictEN[MSG_OBS_SERVICE_CREDENTIAL_ERROR] = "OBS can be invoked only in AKSK mode. Check the input parameters or configuration file."
@@ -85,13 +70,13 @@ func autoCompleteDictEN() {
     dictEN[MSG_AUTO_COMPLETE_ON_USAGE_TIP] = "Enable autocomplete."
     dictEN[MSG_AUTO_COMPLETE_OFF_USAGE_TIP] = "Disable autocomplete."
     dictEN[MSG_GET_BINARY_PATH_ERROR] = "The binary file %s does not exist."
-    dictEN[MSG_SET_COMMAND_AUTO_COMPLETE_ERROR] = "Failed to enable autocomplete for commands. Reason: %s"
-    dictEN[MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR] = "Failed to disable autocomplete for commands. Reason: %s"
-    dictEN[MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR] = "Autocomplete has been enabled for commands and cannot be enabled again."
+    dictEN[MSG_SET_COMMAND_AUTO_COMPLETE_ERROR] = "Failed to enable autocomplete. Reason: %s"
+    dictEN[MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR] = "Failed to disable autocomplete. Reason: %s"
+    dictEN[MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR] = "Autocomplete has been enabled and cannot be enabled again."
     dictEN[MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR] = "Autocomplete is not enabled. Run `hcloud auto-complete on` to enable it first."
-    dictEN[MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS] = "Autocomplete enabled. Only bash is supported for autocomplete of parameters. If the configuration does not take effect, run the `bash` command."
+    dictEN[MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS] = "Autocomplete enabled. Only bash is supported for autocomplete. If the configuration does not take effect, run the `bash` command."
     dictEN[MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS] = "Autocomplete disabled. If the configuration does not take effect, run the `bash` command."
-    dictEN[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR] = "Failed to enable autocomplete. Only bash is supported for autocomplete of parameters."
+    dictEN[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR] = "Failed to enable autocomplete. Only bash is supported for autocomplete."
     dictEN[MSG_AUTO_COMPLETE_HELP_TIP] = "Autocomplete for command lines. You can enable or disable autocomplete."
     dictEN[MSG_INTERACTIVE_UNKNOWN_ERROR] = "Unknown error."
     dictEN[MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR] = "Command parsing failed. Reason: %s"
@@ -118,6 +103,7 @@ func updateDictEN() {
     dictEN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "Failed to delete the file .hcloud.exe.old."
     dictEN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "Enter the interactive mode again."
     dictEN[MSG_INTERACTIVE_MODE_NOT_SUPPORTED_IN_CLOUDSHELL] = "This environment does not support the interactive mode."
+    dictEN[MSG_CAN_UPDATE_TIP] = "You can run `hcloud update` to upgrade the tool to the latest version (%s)."
 }
 
 func configDictEN() {
@@ -142,7 +128,6 @@ func configDictEN() {
     dictEN[MSG_PROFILE_FORBID_ERROR] = "The %s option cannot be used when the AK/SK is specified in the command line."
     dictEN[MSG_PROFILE_FORBID_WHEN_USERNAME_ERROR] = "The %s option cannot be used when the username and password mode is used."
     dictEN[MSG_CONFIGURE_PARAM_ERROR] = "The value length of the %s parameter cannot exceed %s characters."
-    dictEN[MSG_PARAM_OUT_OF_RANGE_ERROR] = "The value of the %s parameter is not within the allowed range (%s - %s)."
     dictEN[MSG_CONFIGURE_INIT_TIP] = "Start initial configuration. The value of \"Secret Key\" is anonymized. For details on how to obtain parameters, see '%s'."
     dictEN[MSG_CONFIG_TEST_SUCCESS] = "The configuration file is in the correct format."
     dictEN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "Configuration failed. The current profile is in %s mode. domain-id can be configured only in AKSK mode."
@@ -312,6 +297,7 @@ func openApiDictEN() {
     dictEN[MSG_SERVICE_RETRY_ERROR] = "Connection timed out for consecutive %s times (reattempts: %s)."
     dictEN[MSG_META_BODY_STR_PARSE_FAILED_ERROR] = "Failed to parse the request body."
     dictEN[MSG_META_PARAM_NOT_ARRAY_ERROR] = "The %s parameter in the message body is not an array."
+    dictEN[MSG_PARAM_OUT_OF_RANGE_ERROR] = "The value of the %s parameter is not within the allowed range (%s - %s)."
     dictEN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "Failed to construct the request body. An exception occurred when parsing the %s parameter's % level. Clear the cache and try again."
     dictEN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "%s in the command line is a multi-version API, and the latest version %s of the API is used by default. To specify another version, please modify the API name to \"%s/versionNumber\"."
     dictEN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "Calling failed. Status code: %s."

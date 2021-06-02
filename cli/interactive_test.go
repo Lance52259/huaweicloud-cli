@@ -31,7 +31,7 @@ func TestPromptComplete(t *testing.T) {
         {Text: updateOperate, Description: util.GetMessage(util.MSG_UPDATE_USAGE_TIP)},
         {Text: versionOperate, Description: util.GetMessage(util.MSG_VERSION_USAGE_TIP)},
     }
-    assert.Equal(t, expectedResult, complete)
+    assert.ElementsMatch(t, complete, expectedResult)
 }
 
 func TestPrintExitPromptMessage(t *testing.T) {

@@ -288,6 +288,8 @@ const (
     paramRegionWithCliEqual = "--cli-region="
     promptDefaultInitLen    = 7
     promptDefaultMaxNum     = 10
+    promptUpdateTag        = "promptUpdate"
+    reportInfoTag          = "time"
 )
 
 const (

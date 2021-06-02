@@ -345,10 +345,9 @@ func getSpecifiedValue(tablePath string, value interface{}, paramKey string) (in
     for _, path := range paths {
         val, err := jmespath.Search(path, value)
         if err != nil {
-            if strings.Contains(path, "]") || strings.Contains(path, "[") {
-                if err := handleIncorrectFiled(path, value, paramKey); err != nil {
-                    return nil, err
-                }
+            if err := handleIncorrectFiled(path, value, paramKey); err != nil &&
+                (strings.Contains(path, "]") || strings.Contains(path, "[")) {
+                return nil, err
             }
             if valMap, ok := value.(map[string]interface{}); ok {
                 value = valMap[path]

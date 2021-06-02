@@ -123,23 +123,40 @@ func TestSendHelpReportInfo(t *testing.T) {
 func TestSaveReport(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    err := saveReport()
+    saveReport(reportInfoTag)
+    _, err := getReportMessage()
     assert.Nil(t, err)
+    if err == nil {
+        fileName := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+        os.Remove(fileName)
+    }
+    saveReport(promptUpdateTag)
+    _, err = getReportMessage()
+    assert.Nil(t, err)
+    if err == nil {
+        fileName := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+        os.Remove(fileName)
+    }
 }
 
-func TestIsNeedSendReportInfo(t *testing.T) {
+func TestIsAlreadyTimeOut(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    result := isNeedSendReportInfo()
+    result := isAlreadyTimeOut(reportInfoTag)
     assert.False(t, result)
+    result = isAlreadyTimeOut(promptUpdateTag)
+    assert.True(t, result)
 }
 
 func TestGetReportMessage(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
+    saveReport(reportInfoTag)
     result, err := getReportMessage()
     assert.Nil(t, err)
     assert.NotNil(t, result)
-    path := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
-    util.RemovePath(path)
+    if err == nil {
+        path := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+        util.RemovePath(path)
+    }
 }

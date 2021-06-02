@@ -320,8 +320,12 @@ func upgrade() error {
     }
     // 删除压缩包
     _ = os.Remove(tempPath)
+    moveFileToUserPath()
+    return err
+}
 
-    // CLOUD IDE场景下移动除hcloud之外的文件到用户目录下
+// CLOUD IDE场景下移动除hcloud之外的文件到用户目录下
+func moveFileToUserPath() {
     homePath, _ := util.GetHomePath()
     if !util.IsWindows() && util.CheckCloudShell() && util.CliHome == filepath.Join(homePath, "bin") {
         renameErr := os.Rename(filepath.Join(util.CliHome, "README.md"), filepath.Join(homePath, "README.md"))
@@ -333,7 +337,6 @@ func upgrade() error {
             util.CLIDebug("Failed to move the OpenSourceSoftwareNotice file.")
         }
     }
-    return err
 }
 
 // 下载压缩包至临时目录
@@ -423,6 +426,16 @@ func updateCli(singleCmd []string, write io.Writer) {
 
 // 判断当前工具是否是最新版本
 func isLatestVersion() (bool, error) {
+    version, err := getLatestVersion()
+    if err != nil {
+        return false, err
+    }
+    util.CLIDebug(fmt.Sprintf("The current version is %v, and the latest version is %v", config.GetVersion(), version))
+    return strings.EqualFold(config.GetVersion(), version), nil
+}
+
+func getLatestVersion() (string, error) {
+    var version string
     url := config.DepositoryUrl + "latest/version.txt"
     contentType := "application/gzip"
     if util.IsWindows() {
@@ -432,10 +445,9 @@ func isLatestVersion() (bool, error) {
     util.CLIDebug("Starting to verify the current tool version…")
     body, err := sendUpdateRequest(url, contentType, checkVersion)
     if nil != err {
-        return false, err
+        return version, err
     }
-    version := strings.ReplaceAll(string(body), util.NewlineSeparator, util.NullString)
+    version = strings.ReplaceAll(string(body), util.NewlineSeparator, util.NullString)
     version = strings.ReplaceAll(version, "\r", util.NullString)
-    util.CLIDebug(fmt.Sprintf("The current version is %v, and the latest version is %v", config.GetVersion(), version))
-    return strings.EqualFold(config.GetVersion(), version), nil
+    return version, nil
 }

@@ -582,9 +582,9 @@ func TestOperatorMeta(t *testing.T) {
 func TestDoAutoCompleteCmd(t *testing.T) {
     write.Reset()
     paramMap := map[string][]string{
-        "meta": []string{"hcloud", "auto-complete"},
-        "help": []string{"hcloud", "auto-complete", "--help"},
-        "a":    []string{"hcloud", "auto-complete", "--clear"},
+        "meta": {"hcloud", "auto-complete"},
+        "help": {"hcloud", "auto-complete", "--help"},
+        "a":    {"hcloud", "auto-complete", "--clear"},
     }
     for _, value := range paramMap {
         write.Reset()
@@ -685,16 +685,16 @@ func TestGetFileDirAndName(t *testing.T) {
     }
     dir, fileName, err := getFileDirAndName(paramValue)
     assert.Nil(t, err)
-    assert.Equal(t, dir, filePathTemp)
-    assert.Equal(t, fileName, paramValue)
+    assert.Equal(t, filePathTemp, dir)
+    assert.Equal(t, paramValue, fileName)
 
     paramValue2 := "D:/TEST/test.json"
     dir, fileName, err = getFileDirAndName(paramValue2)
     assert.Nil(t, err)
     splits := strings.Split(dir, string(os.PathSeparator))
-    assert.Equal(t, splits[0], "D:")
-    assert.Equal(t, splits[1], "TEST")
-    assert.Equal(t, fileName, "test.json")
+    assert.Equal(t, "D:", splits[0])
+    assert.Equal(t, "TEST", splits[1])
+    assert.Equal(t, "test.json", fileName)
 }
 
 func TestSetArray(t *testing.T) {

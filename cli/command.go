@@ -176,8 +176,8 @@ func printOperationParams(service, serviceCategory string, paramsLib []meta.Inne
 
 func (c *Command) help(serviceCmd []string, write io.Writer) {
     // 上报用户信息
-    reportInfoFlag := isNeedSendReportInfo()
-    if reportInfoFlag {
+    needReportInfo := isAlreadyTimeOut(reportInfoTag)
+    if needReportInfo {
         wg.Add(1)
         go SendHelpReportInfo(c.operation, serviceCmd)
     }
@@ -207,7 +207,7 @@ func (c *Command) help(serviceCmd []string, write io.Writer) {
         printOperationMethod(c.definition.Request.Method, write)
         printOperationParams(service, c.serviceCategory, c.definition.Params, write)
     }
-    if reportInfoFlag {
+    if needReportInfo {
         wg.Wait()
     }
 }

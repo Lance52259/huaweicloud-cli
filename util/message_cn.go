@@ -5,21 +5,6 @@ var (
     dictCN = make(map[string]string)
 )
 
-func init() {
-    paramDictCN()
-    outPutParamDictCN()
-    autoCompleteDictCN()
-    updateDictCN()
-    configDictCN()
-    metaDictCN()
-    fileReadAndWriteDictCN()
-    usageDictCN()
-    logDictCN()
-    apiExplorerDictCN()
-    openApiDictCN()
-    otherDictCN()
-}
-
 func paramDictCN() {
     dictCN[MSG_INVALID_PROFILE_VALUE_ERROR] = "无效的%s:%s"
     dictCN[MSG_OBS_SERVICE_CREDENTIAL_ERROR] = "OBS服务仅支持以AKSK模式调用,请检查您的入参或配置文件"
@@ -85,13 +70,13 @@ func autoCompleteDictCN() {
     dictCN[MSG_AUTO_COMPLETE_ON_USAGE_TIP] = "开启自动补全功能"
     dictCN[MSG_AUTO_COMPLETE_OFF_USAGE_TIP] = "关闭自动补全功能"
     dictCN[MSG_GET_BINARY_PATH_ERROR] = "二进制文件%s不存在"
-    dictCN[MSG_SET_COMMAND_AUTO_COMPLETE_ERROR] = "配置命令自动补全失败:%s"
-    dictCN[MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR] = "关闭命令自动补全失败:%s"
-    dictCN[MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR] = "已配置命令自动补全,不能重复配置"
-    dictCN[MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR] = "尚未配置命令自动补全,请先使用`hcloud auto-complete on`配置"
-    dictCN[MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS] = "配置成功!参数自动补全仅支持bash,若配置未生效请执行`bash`命令"
+    dictCN[MSG_SET_COMMAND_AUTO_COMPLETE_ERROR] = "配置自动补全失败:%s"
+    dictCN[MSG_DIS_COMMAND_AUTO_COMPLETE_ERROR] = "关闭自动补全失败:%s"
+    dictCN[MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR] = "已配置自动补全,不能重复配置"
+    dictCN[MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR] = "尚未配置自动补全,请先使用`hcloud auto-complete on`配置"
+    dictCN[MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS] = "配置成功!自动补全仅支持bash,若配置未生效请执行`bash`命令"
     dictCN[MSG_DIS_COMMAND_AUTO_COMPLETE_SUCCESS] = "关闭成功!若修改未生效请执行`bash`命令"
-    dictCN[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR] = "配置失败!参数自动补全仅支持bash"
+    dictCN[MSG_COMMAND_AUTO_COMPLETE_ENV_ERROR] = "配置失败!自动补全仅支持bash"
     dictCN[MSG_AUTO_COMPLETE_HELP_TIP] = "命令行自动补全开关,包含自动补全的开启和关闭"
     dictCN[MSG_INTERACTIVE_UNKNOWN_ERROR] = "未知错误"
     dictCN[MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR] = "命令解析错误:%s"
@@ -118,6 +103,7 @@ func updateDictCN() {
     dictCN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "删除文件.hcloud.exe.old失败"
     dictCN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "请重新进入交互模式"
     dictCN[MSG_INTERACTIVE_MODE_NOT_SUPPORTED_IN_CLOUDSHELL] = "此环境暂不支持交互模式"
+    dictCN[MSG_CAN_UPDATE_TIP] = "可执行`hcloud update`升级本工具至最新版本%s"
 }
 
 func configDictCN() {
@@ -142,7 +128,6 @@ func configDictCN() {
     dictCN[MSG_PROFILE_FORBID_ERROR] = "当命令行中传入AK/SK的时候,选项%s不能使用"
     dictCN[MSG_PROFILE_FORBID_WHEN_USERNAME_ERROR] = "当输入用户名密码的时候,选项%s不能使用"
     dictCN[MSG_CONFIGURE_PARAM_ERROR] = "参数%s的值长度限制不超过%s位字符"
-    dictCN[MSG_PARAM_OUT_OF_RANGE_ERROR] = "参数%s的值不合法,min=%s,max=%s"
     dictCN[MSG_CONFIGURE_INIT_TIP] = "开始初始化配置,其中\"Secret Key\"输入内容匿名化处理,获取参数可参考'%s'"
     dictCN[MSG_CONFIG_TEST_SUCCESS] = "配置文件格式正确"
     dictCN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "设置失败!当前profile为%s模式,仅AKSK模式支持配置domain-id"
@@ -312,6 +297,7 @@ func openApiDictCN() {
     dictCN[MSG_SERVICE_RETRY_ERROR] = "连接超时%s次(重试%s次):%s"
     dictCN[MSG_META_BODY_STR_PARSE_FAILED_ERROR] = "解析请求中body体内容失败"
     dictCN[MSG_META_PARAM_NOT_ARRAY_ERROR] = "body中%s不是数组"
+    dictCN[MSG_PARAM_OUT_OF_RANGE_ERROR] = "参数%s的值不合法,min=%s,max=%s"
     dictCN[MSG_GET_OBJ_BY_META_FAILED_ERROR] = "构造请求体失败:解析%s参数的%s层级时异常,请清除缓存文件后重试"
     dictCN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "命令行中%s是多版本接口,默认使用该接口最新版本%s.若需指定其他版本,请将接口名修改为\"%s/版本号\""
     dictCN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "调用失败,状态码:%s"

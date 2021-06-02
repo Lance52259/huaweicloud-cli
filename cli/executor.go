@@ -122,7 +122,7 @@ func isOperationValid(command *Command, operation string) (*meta.OperationList, 
         newCache.Write()
     }
 
-    standardOperation, opeDef, opeErr = apiContainParamIgnoreCase(operation, operations)
+    standardOperation, opeDef, opeErr = apiContainParamIgnoreCase(operation, remoteOperations)
     if opeErr == nil {
         command.operation = standardOperation
         command.operationDefinition = opeDef
@@ -1209,7 +1209,7 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
     cliContext.Write = write
     setTableParams(cliContext, command.definition)
     // 构建上报用户信息
-    if isNeedSendReportInfo() {
+    if isAlreadyTimeOut(reportInfoTag) {
         wg.Add(1)
         go SendCmdReportInfo(command.operation, cliContext.profile, serviceCmd)
         command.execute(cliContext)
@@ -1222,6 +1222,12 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
 func ProcessCommand(inputCmd []string) {
     // 把非参数字段移动到参数前
     preProcessCommand(inputCmd)
+    if !util.InteractiveMode && isAlreadyTimeOut(promptUpdateTag) {
+        if latestVersion, err := getLatestVersion(); err == nil {
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_CAN_UPDATE_TIP, latestVersion))
+            saveReport(promptUpdateTag)
+        }
+    }
 
     // 校验参数是否重复
     err := hasDuplicateParam(inputCmd)
@@ -1253,7 +1259,7 @@ func ProcessCommand(inputCmd []string) {
     }
     if isHelp {
         // 上报用户信息
-        if isNeedSendReportInfo() {
+        if isAlreadyTimeOut(reportInfoTag) {
             wg.Add(1)
             go SendHelpReportInfo(util.NullString, inputCmd)
             SystemHelp(len(inputCmd) >= 2, write)

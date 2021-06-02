@@ -321,7 +321,35 @@ const (
     MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP        = "GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP"
     MSG_GET_REGION_METADATA_FROM_REMOTE_FAILED_TIP           = "GET_REGION_METADATA_FROM_REMOTE_FAILED_TIP"
     MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP       = "GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP"
+    MSG_CAN_UPDATE_TIP                                       = "CAN_UPDATE_TIP"
 )
+
+func init() {
+    paramDictCN()
+    outPutParamDictCN()
+    autoCompleteDictCN()
+    updateDictCN()
+    configDictCN()
+    metaDictCN()
+    fileReadAndWriteDictCN()
+    usageDictCN()
+    logDictCN()
+    apiExplorerDictCN()
+    openApiDictCN()
+    otherDictCN()
+    paramDictEN()
+    outPutParamDictEN()
+    autoCompleteDictEN()
+    updateDictEN()
+    configDictEN()
+    metaDictEN()
+    fileReadAndWriteDictEN()
+    usageDictEN()
+    logDictEN()
+    apiExplorerDictEN()
+    openApiDictEN()
+    otherDictEN()
+}
 
 func GetMessage(msgCode string) (message string) {
     if strings.EqualFold(Language, LangCn) {
