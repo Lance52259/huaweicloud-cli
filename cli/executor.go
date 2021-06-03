@@ -1220,14 +1220,11 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
 }
 
 func ProcessCommand(inputCmd []string) {
+    // 提示用户更新工具
+    promptUpdate()
+
     // 把非参数字段移动到参数前
     preProcessCommand(inputCmd)
-    if !util.InteractiveMode && isAlreadyTimeOut(promptUpdateTag) {
-        if latestVersion, err := getLatestVersion(); err == nil {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_CAN_UPDATE_TIP, latestVersion))
-            saveReport(promptUpdateTag)
-        }
-    }
 
     // 校验参数是否重复
     err := hasDuplicateParam(inputCmd)
@@ -1291,4 +1288,15 @@ func SetCliLogger() {
     }
 
     util.NewCliLogger(logConfig)
+}
+
+func promptUpdate() {
+    if !util.InteractiveMode && isAlreadyTimeOut(promptUpdateTag) {
+        if latestVersion, err := getLatestVersion(); err == nil {
+            if !strings.EqualFold(config.GetVersion(), latestVersion) {
+                util.Warnln(util.GetMessageWithOneParam(util.MSG_CAN_UPDATE_TIP, latestVersion))
+            }
+            saveReport(promptUpdateTag)
+        }
+    }
 }

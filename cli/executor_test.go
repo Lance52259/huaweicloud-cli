@@ -842,3 +842,17 @@ func TestAddApiVersionInfo(t *testing.T) {
     addApiVersionInfo(command, "cn-xx-2")
     assert.Equal(t, "apiTest/", command.operation)
 }
+
+func TestPromptUpdate(t *testing.T) {
+    InnerRequestFlag = true
+    _ = meta.SetDefaultPath()
+    path := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+    util.RemovePath(path)
+    promptUpdate()
+    _, err := getReportMessage()
+    assert.Nil(t, err)
+    if err == nil {
+        fileName := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+        os.Remove(fileName)
+    }
+}

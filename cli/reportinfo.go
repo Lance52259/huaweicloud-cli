@@ -146,8 +146,10 @@ func isAlreadyTimeOut(flag string) bool {
     }
     if flag == reportInfoTag {
         return reportFile.Time.Before(compareTime)
+    } else if flag == promptUpdateTag {
+        return reportFile.PromptUpdate.Before(compareTime)
     }
-    return reportFile.PromptUpdate.Before(compareTime)
+    return false
 }
 
 func saveReport(flag string) {
@@ -159,6 +161,8 @@ func saveReport(flag string) {
         reportFile.Time = time.Now()
     } else if flag == promptUpdateTag {
         reportFile.PromptUpdate = time.Now()
+    } else {
+        return
     }
 
     reportBytes, err := json.Marshal(reportFile)

@@ -465,11 +465,7 @@ func (ctx *Context) transformParam(paramKey, paramValue string, isReservedParam,
 
 // 证书处理：beta环境自动忽略证书
 func SetInnerRequestFlag() {
-    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
-        InnerRequestFlag = true
-    } else {
-        InnerRequestFlag = false
-    }
+    InnerRequestFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
 }
 
 // 从切片中获取目标预留的OutPut相关CLI系统参数的值，有cli-xx时取cli-xx的值，没有cli-xx时取原预留系统参数的值，两者都有时提示用户cli-xx优先识别

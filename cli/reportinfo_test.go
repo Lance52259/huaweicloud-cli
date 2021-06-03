@@ -2,13 +2,16 @@
 package cli
 
 import (
+    "encoding/json"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io/ioutil"
     "os"
     "path/filepath"
     "testing"
+    "time"
 )
 
 func TestCreateReportInfo(t *testing.T) {
@@ -142,10 +145,32 @@ func TestSaveReport(t *testing.T) {
 func TestIsAlreadyTimeOut(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
+    reportFilePath := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
     result := isAlreadyTimeOut(reportInfoTag)
     assert.False(t, result)
+    _, err := getReportMessage()
+    assert.NotNil(t, err)
+    if err == nil {
+        os.Remove(reportFilePath)
+    }
     result = isAlreadyTimeOut(promptUpdateTag)
     assert.True(t, result)
+    reportFile := ReportFile{
+        PromptUpdate: time.Now(),
+    }
+    reportBytes, err := json.Marshal(reportFile)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    err = ioutil.WriteFile(reportFilePath, reportBytes, 0600)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    result = isAlreadyTimeOut(promptUpdateTag)
+    assert.False(t, result)
+    os.Remove(reportFilePath)
 }
 
 func TestGetReportMessage(t *testing.T) {
