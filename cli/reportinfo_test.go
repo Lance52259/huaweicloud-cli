@@ -2,13 +2,16 @@
 package cli
 
 import (
+    "encoding/json"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io/ioutil"
     "os"
     "path/filepath"
     "testing"
+    "time"
 )
 
 func TestCreateReportInfo(t *testing.T) {
@@ -123,23 +126,62 @@ func TestSendHelpReportInfo(t *testing.T) {
 func TestSaveReport(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    err := saveReport()
+    saveReport(reportInfoTag)
+    _, err := getReportMessage()
     assert.Nil(t, err)
+    if err == nil {
+        fileName := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+        os.Remove(fileName)
+    }
+    saveReport(promptUpdateTag)
+    _, err = getReportMessage()
+    assert.Nil(t, err)
+    if err == nil {
+        fileName := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+        os.Remove(fileName)
+    }
 }
 
-func TestIsNeedSendReportInfo(t *testing.T) {
+func TestIsAlreadyTimeOut(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    result := isNeedSendReportInfo()
+    reportFilePath := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+    result := isAlreadyTimeOut(reportInfoTag)
     assert.False(t, result)
+    _, err := getReportMessage()
+    assert.NotNil(t, err)
+    if err == nil {
+        os.Remove(reportFilePath)
+    }
+    result = isAlreadyTimeOut(promptUpdateTag)
+    assert.True(t, result)
+    reportFile := ReportFile{
+        PromptUpdate: time.Now(),
+    }
+    reportBytes, err := json.Marshal(reportFile)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    err = ioutil.WriteFile(reportFilePath, reportBytes, 0600)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    result = isAlreadyTimeOut(promptUpdateTag)
+    assert.False(t, result)
+    os.Remove(reportFilePath)
 }
 
 func TestGetReportMessage(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
+    saveReport(reportInfoTag)
     result, err := getReportMessage()
     assert.Nil(t, err)
     assert.NotNil(t, result)
-    path := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
-    util.RemovePath(path)
+    if err == nil {
+        path := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+        util.RemovePath(path)
+    }
 }

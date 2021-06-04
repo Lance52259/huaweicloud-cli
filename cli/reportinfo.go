@@ -27,7 +27,8 @@ type ReportInfo struct {
 
 // 上报用户信息本地记录
 type ReportFile struct {
-    Time time.Time `json:"time,omitempty"`
+    Time         time.Time `json:"time,omitempty"`
+    PromptUpdate time.Time `json:"prompt_update,omitempty"`
 }
 
 // 构建上报用户信息对象的默认类型
@@ -56,19 +57,18 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string, profile *config.Pr
     if err != nil {
         return
     }
-
     response, err := sendReportRequest(request)
     if err != nil || !isSuccess(response.StatusCode) {
         if url == config.ReportInfoUrl {
             SendReportInfoRequest(reportInfo, config.ReportInfoUrlBackup, profile)
         }
-    } else if err := saveReport(); err != nil {
-        return
+    } else {
+        saveReport("time")
     }
 }
 
 func sendReportRequest(request *http.Request) (*http.Response, error) {
-    client, err := buildHttpClient(800*time.Millisecond, 500*time.Millisecond)
+    client, err := buildHttpClient(time.Second, 500*time.Millisecond)
     if err != nil {
         return nil, err
     }
@@ -133,31 +133,47 @@ func SendHelpReportInfo(operation string, commandStr []string) {
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl, &profile)
 }
 
-func isNeedSendReportInfo() bool {
-    if config.ReportInfoFlag == "false" || config.ReportInfoFlag == util.NullString {
+func isAlreadyTimeOut(flag string) bool {
+    if flag == reportInfoTag && config.ReportInfoFlag != "true" {
         return false
     }
     today := time.Now()
     compareTime := time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, today.Location())
+
     reportFile, err := getReportMessage()
     if err != nil {
         return true
     }
-    if reportFile.Time.Before(compareTime) {
-        return true
+    if flag == reportInfoTag {
+        return reportFile.Time.Before(compareTime)
+    } else if flag == promptUpdateTag {
+        return reportFile.PromptUpdate.Before(compareTime)
     }
     return false
 }
 
-func saveReport() error {
-    var reportFile ReportFile
-    reportFile.Time = time.Now()
+func saveReport(flag string) {
+    reportFile, err := getReportMessage()
+    if err != nil {
+        reportFile = ReportFile{}
+    }
+    if flag == reportInfoTag {
+        reportFile.Time = time.Now()
+    } else if flag == promptUpdateTag {
+        reportFile.PromptUpdate = time.Now()
+    } else {
+        return
+    }
+
     reportBytes, err := json.Marshal(reportFile)
     if err != nil {
-        return err
+        return
     }
     path := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
-    return ioutil.WriteFile(path, reportBytes, 0600)
+    err = ioutil.WriteFile(path, reportBytes, 0600)
+    if err != nil {
+        return
+    }
 }
 
 func getReportMessage() (ReportFile, error) {

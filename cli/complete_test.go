@@ -31,7 +31,14 @@ func TestInstallCompletion(t *testing.T) {
         return
     }
     err = bashShell.InstallCompletion("testA", "testB")
-    assert.EqualError(t, err, "[USE_ERROR]已配置命令自动补全,不能重复配置")
+    assert.EqualError(t, err, "[USE_ERROR]已配置自动补全,不能重复配置")
+
+    langTemp := util.Language
+    util.Language = util.LangEn
+    err = bashShell.InstallCompletion("testA", "testB")
+    util.Language = langTemp
+    assert.EqualError(t, err, "[USE_ERROR]Autocomplete has been enabled and cannot be enabled again.")
+
     _ = os.Remove("testBash.txt")
 
 }
@@ -40,25 +47,31 @@ func TestUninstallCompletion(t *testing.T) {
     var bashShell bashInstaller
 
     err := createFile("bashTest.txt", "hcloud")
+    assert.Nil(t, err)
     if err == nil {
         bashShell.shellPath = "bashTest.txt"
         err = bashShell.InstallCompletion("test1", "test2")
         assert.Nil(t, err)
 
         err = bashShell.UninstallCompletion("test2", "test1")
-        assert.EqualError(t, err, "[USE_ERROR]尚未配置命令自动补全,请先使用`hcloud auto-complete on`配置")
+        assert.EqualError(t, err, "[USE_ERROR]尚未配置自动补全,请先使用`hcloud auto-complete on`配置")
+
+        langTemp := util.Language
+        util.Language = util.LangEn
+        err = bashShell.UninstallCompletion("test2", "test1")
+        util.Language = langTemp
+        assert.EqualError(t, err, "[USE_ERROR]Autocomplete is not enabled. Run `hcloud auto-complete on` to enable it first.")
 
         err = bashShell.UninstallCompletion("test1", "test2")
         assert.Nil(t, err)
 
         _ = os.Remove("bashTest.txt")
     }
-
 }
 
 func TestCmd(t *testing.T) {
     var bashShell bashInstaller
-    assert.Equal(t, bashShell.cmd("testA", "testB"), "complete -C testB testA")
+    assert.Equal(t, "complete -C testB testA", bashShell.cmd("testA", "testB"))
 }
 
 func TestGetCliPath(t *testing.T) {
@@ -80,6 +93,7 @@ func TestGetCompleteBash(t *testing.T) {
         assert.Nil(t, err)
         path := filepath.Join(homePath, ".bashrc")
         err = createFile(path, "test")
+        assert.Nil(t, err)
         if err == nil {
             path = checkFilePath(homePath, ".bashrc")
             assert.Equal(t, filepath.Join(homePath, ".bashrc"), path)

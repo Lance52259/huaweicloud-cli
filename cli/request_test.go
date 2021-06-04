@@ -292,7 +292,7 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
     write := new(bytes.Buffer)
     buildRequestWhenDryRun(request, preRequest, config.ApiExplorerDomain, write)
 
-    assert.Contains(t, write.String(), "POST https://self.wlcb1api.inhuawei.com/APIExplorerServer")
+    assert.Contains(t, write.String(), "POST https://apiexplorer.cn-north-7.myhuaweicloud.com")
     assert.Contains(t, write.String(), "key1: value1a;value1b")
     assert.Contains(t, write.String(), "X-Auth-Token: ****")
     assert.Contains(t, write.String(), "\"security_group_id\": \"security_group_id\"")

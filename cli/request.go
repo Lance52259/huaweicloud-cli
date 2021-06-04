@@ -351,8 +351,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
         }
 
         if innerParam.ParamType != string(fileParamType) {
-            err = mpWriter.WriteField(paramKey, paramValue)
-            if err != nil {
+            if mpWriter.WriteField(paramKey, paramValue) != nil {
                 return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, err.Error()))
             }
             continue
@@ -372,15 +371,14 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
             return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramKey))
         }
 
-        _, fileCopyErr := io.Copy(formFile, file)
-        if fileCopyErr != nil {
+        if _, fileCopyErr := io.Copy(formFile, file); fileCopyErr != nil {
             _ = file.Close()
             return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, fileCopyErr.Error()))
         }
         _ = file.Close()
     }
-    err := mpWriter.Close()
-    if err != nil {
+
+    if err := mpWriter.Close(); err != nil {
         return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, util.NullString, err.Error()))
     }
     cliRequest.ContentType = mpWriter.FormDataContentType()

@@ -111,8 +111,8 @@ const (
 )
 
 var (
-    ApiExplorerBackup        = "https://apiexplorer.alpha.cn-north-7.myhuaweicloud.cn"
-    ApiExplorerDomain        = "https://self.wlcb1api.inhuawei.com/APIExplorerServer"
+    ApiExplorerBackup        = "https://apiexplorer.cn-north-7.myhuaweicloud.cn"
+    ApiExplorerDomain        = "https://apiexplorer.cn-north-7.myhuaweicloud.com"
     DepositoryUrl            = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
     ServicesUrl              = ApiExplorerDomain + "/v4/products?online_cli=true"
     ServicesUrlBackup        = ApiExplorerBackup + "/v4/products?online_cli=true"

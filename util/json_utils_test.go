@@ -68,7 +68,9 @@ func TestGetSliceValue(t *testing.T) {
     value, err := getSliceValue(paramMap, "testA1")
     assert.Nil(t, err)
     testValue, ok := value.([]interface{})
+    assert.True(t, ok)
     if ok {
+        assert.True(t, len(testValue) > 0)
         assert.Equal(t, "aaa1", testValue[0])
     }
 }
@@ -90,6 +92,7 @@ func TestGetByKey(t *testing.T) {
     value, err = getByKey(paramSlice, "testA1")
     assert.Nil(t, err)
     testValue, ok := value.([]interface{})
+    assert.True(t, ok)
     if ok {
         assert.Equal(t, "aaa1", testValue[0])
     }
@@ -107,6 +110,7 @@ func TestGetByIdx(t *testing.T) {
     value, err = getByIdx(paramMap, 1)
     assert.Nil(t, err)
     testValue, ok := value.(map[string]string)
+    assert.True(t, ok)
     if ok {
         assert.Equal(t, "bbb1", testValue["testB1"])
     }
@@ -117,12 +121,14 @@ func TestGetByIdx(t *testing.T) {
     value, err = getByIdx(paramMap, 0)
     assert.Nil(t, err)
     testValue, ok = value.(map[string]string)
+    assert.True(t, ok)
     if ok {
         assert.Equal(t, "aaa1", testValue["testA1"])
     }
     value, err = getByIdx(paramMap, -1)
     assert.Nil(t, err)
     testValue, ok = value.(map[string]string)
+    assert.True(t, ok)
     if ok {
         assert.Equal(t, "ccc1", testValue["testC1"])
     }

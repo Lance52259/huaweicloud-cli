@@ -241,7 +241,7 @@ func TestGetServiceOperations(t *testing.T) {
 }
 
 func TestGetApiDetailFromRemote(t *testing.T) {
-    url := "https://self.wlcb1api.inhuawei.com/APIExplorerServer/v3/apis/detail"
+    url := "https://apiexplorer.cn-north-7.myhuaweicloud.com/v3/apis/detail"
     command := &Command{service: "HWCloudCliTest", operation: "ApiexplorerAuthFalse/v1", isMultiple: true}
     result, err := getApiDetailFromRemote(command, url, []string{"ApiexplorerAuthFalse", "v1"}, util.NullString)
     assert.Nil(t, err)
@@ -314,7 +314,7 @@ func TestGetApiRegionList(t *testing.T) {
 
 func TestGetApiRegionListFromRemote(t *testing.T) {
     InnerRequestFlag = true
-    requestUrl := "https://self.wlcb1api.inhuawei.com/APIExplorerServer/v4/regions"
+    requestUrl := "https://apiexplorer.cn-north-7.myhuaweicloud.com/v4/regions"
     operation := []string{"ApiexplorerAuthFalse", "v1"}
     regionList, err := getApiRegionListFromRemote("HWCloudCliTest", requestUrl, operation)
     assert.Nil(t, err)
