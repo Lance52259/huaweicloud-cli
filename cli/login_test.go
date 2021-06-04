@@ -127,12 +127,7 @@ func TestReplaceParam(t *testing.T) {
 
 func TestReplaceExchangeTokenParam(t *testing.T) {
     anonymousProfile := &config.Profile{}
-    key, err := util.GenerateRandomData(util.WorkCrypterLen)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
+    key, nonceStr, err := getCrypterAndNonce()
     assert.Nil(t, err)
     if err != nil {
         return
@@ -211,12 +206,7 @@ func TestBuildExchangeTokenCtx(t *testing.T) {
         ProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
         Region:    "cn-north-7",
     }
-    key, err := util.GenerateRandomData(util.WorkCrypterLen)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
+    key, nonceStr, err := getCrypterAndNonce()
     assert.Nil(t, err)
     if err != nil {
         return
@@ -261,15 +251,9 @@ func TestExchangeCurrentToken(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
     regionParam1 := config.IsGlobalService
-    anonymousProfile := config.Profile{
-        AuthMode: meta.XAuthToken,
-    }
-    key, err := util.GenerateRandomData(util.WorkCrypterLen)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
+    anonymousProfile := config.Profile{AuthMode: meta.XAuthToken}
+
+    key, nonceStr, err := getCrypterAndNonce()
     assert.Nil(t, err)
     if err != nil {
         return
@@ -287,6 +271,18 @@ func TestExchangeCurrentToken(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "abcd", encryptToken1)
     config.IsGlobalService = regionParam1
+}
+
+func getCrypterAndNonce() (string, string, error) {
+    cryptStr, err := util.GenerateRandomData(util.WorkCrypterLen)
+    if err != nil {
+        return cryptStr, util.NullString, err
+    }
+    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
+    if err != nil {
+        return cryptStr, nonceStr, err
+    }
+    return cryptStr, nonceStr, nil
 }
 
 func TestCreateAndSetAnonymousProfile(t *testing.T) {

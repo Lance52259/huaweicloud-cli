@@ -234,8 +234,7 @@ func TestWriteLocalCache(t *testing.T) {
 func TestGetServiceOperations(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    service := "HWCloudCliTest"
-    result, _, err := getServiceOperations(service, false)
+    result, _, err := getServiceOperations("HWCloudCliTest", false)
     assert.NotNil(t, result)
     assert.Nil(t, err)
 }
@@ -323,10 +322,10 @@ func TestGetApiRegionListFromRemote(t *testing.T) {
 
 func TestSetFormatLang(t *testing.T) {
     tempLang := util.Language
-    util.Language = "en"
+    util.Language = util.LangEn
     SetRequestHeaderLang()
     assert.Equal(t, requestHeaderEn, requestHeaderLang)
-    util.Language = "cn"
+    util.Language = util.LangCn
     SetRequestHeaderLang()
     assert.Equal(t, requestHeaderCn, requestHeaderLang)
     util.Language = tempLang

@@ -1236,12 +1236,8 @@ func ProcessCommand(inputCmd []string) {
     write := io.Writer(os.Stdout)
     // 判断是否进入交互式模式
     if util.IsContainParam(util.ParamInteractive, inputCmd) {
-        if util.CheckCloudShell() {
-            util.Warnln(util.GetMessage(util.MSG_INTERACTIVE_MODE_NOT_SUPPORTED_IN_CLOUDSHELL))
-        } else {
-            util.InteractiveMode = true
-            execPrompt(write)
-        }
+        util.InteractiveMode = true
+        execPrompt(write)
         return
     }
 
