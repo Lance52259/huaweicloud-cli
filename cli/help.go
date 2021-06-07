@@ -24,9 +24,6 @@ func optionHelp(write io.Writer) {
     params := OptionsLib
     for index := 0; index < len(params); index++ {
         param := params[index]
-        if param == config.Interactive && util.CheckCloudShell() {
-            continue
-        }
         if isNoValueParam(util.ParamPrefix + param) {
             fmt.Fprintf(write, "%s%s%s\n", util.SpaceStr, util.ParamPrefix, param)
         } else {

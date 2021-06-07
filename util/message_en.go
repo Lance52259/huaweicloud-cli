@@ -102,7 +102,6 @@ func updateDictEN() {
     dictEN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "The obtained CLI tool of the latest version is abnormal."
     dictEN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "Failed to delete the file .hcloud.exe.old."
     dictEN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "Enter the interactive mode again."
-    dictEN[MSG_INTERACTIVE_MODE_NOT_SUPPORTED_IN_CLOUDSHELL] = "This environment does not support the interactive mode."
     dictEN[MSG_CAN_UPDATE_TIP] = "You can run `hcloud update` to upgrade the tool to the latest version (%s)."
 }
 

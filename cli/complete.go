@@ -18,11 +18,10 @@ type completionInstaller interface {
 
 // 开启自动补全命令
 func openAutoComplete() {
-    s := util.HCloud
     bin, err := getCliPath()
     if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s)))
+        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, util.HCloud))
+        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, util.HCloud)))
         return
     }
     installers, err := getCompleteBash()
@@ -36,7 +35,7 @@ func openAutoComplete() {
         return
     }
     for _, i := range installers {
-        err = i.InstallCompletion(s, bin)
+        err = i.InstallCompletion(util.HCloud, bin)
         if err != nil {
             util.Errorln(err)
             return
@@ -48,11 +47,10 @@ func openAutoComplete() {
 
 // 关闭自动补全命令
 func closeAutoComplete() {
-    s := util.HCloud
     bin, err := getCliPath()
     if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, s)))
+        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, util.HCloud))
+        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, util.HCloud)))
         return
     }
     installers, err := getCompleteBash()
@@ -66,7 +64,7 @@ func closeAutoComplete() {
         return
     }
     for _, i := range installers {
-        err = i.UninstallCompletion(s, bin)
+        err = i.UninstallCompletion(util.HCloud, bin)
         if err != nil {
             util.Errorln(err)
             return

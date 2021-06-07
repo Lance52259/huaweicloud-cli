@@ -765,17 +765,8 @@ func TestProcessServiceCommand(t *testing.T) {
     processServiceCommand(serviceCmd, write)
     assert.True(t, true)
 
-    serviceCmd = []string{
-        util.HCloud,
-        "HWCloudCliTest",
-        "ApiexplorerAuthFalse",
-        "--Authorization=Basic xxxxxxxxxxxxxxxxxnMjM0",
-        "--clientType=0",
-        "--account=huuu@cooo",
-        "--connect-timeout=5",
-        "--read-timeout=13",
-        "--cli-connect-timeout=0",
-    }
+    serviceCmd[8] = "--cli-connect-timeout=0"
+
     processServiceCommand(serviceCmd, write)
     processServiceCommand([]string{util.HCloud, "HWCloudCliTest"}, write)
     assert.True(t, true)

@@ -102,7 +102,6 @@ func updateDictCN() {
     dictCN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "获取的最新版本CLI工具异常"
     dictCN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "删除文件.hcloud.exe.old失败"
     dictCN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "请重新进入交互模式"
-    dictCN[MSG_INTERACTIVE_MODE_NOT_SUPPORTED_IN_CLOUDSHELL] = "此环境暂不支持交互模式"
     dictCN[MSG_CAN_UPDATE_TIP] = "可执行`hcloud update`升级本工具至最新版本%s"
 }
 
