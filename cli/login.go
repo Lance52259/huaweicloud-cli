@@ -301,7 +301,7 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
     case meta.XAuthToken:
         token, err := currentProfile.GetEncryptToken()
         if err != nil {
-            return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, err.Error()))
+            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, err.Error()))
         }
         if token == util.NullString {
             return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthToken))
@@ -310,7 +310,7 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
     case meta.ObsAkSk:
         accessKeyId, secretAccessKey, securityToken, obsAkSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
         if obsAkSkErr != nil {
-            return obsAkSkErr
+            return util.UseError.FormatError(obsAkSkErr)
         }
         err = util.GetCredentialOBSAKSK(request, accessKeyId, secretAccessKey, securityToken)
     case meta.AkSk:
@@ -318,7 +318,7 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
     default:
         accessKeyId, secretAccessKey, akSkErr := currentProfile.GetProfileEncryptAKSK()
         if akSkErr != nil {
-            return akSkErr
+            return util.UseError.FormatError(akSkErr)
         }
         err = util.GetCredentialAKSK(request, accessKeyId, secretAccessKey)
     }

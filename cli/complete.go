@@ -124,8 +124,7 @@ func getCliPath() (string, error) {
 
 // 获取bash目录下的.bashrc/.bash_profile/.bash_login/.profile文件
 func getCompleteBash() (i []completionInstaller, err error) {
-    homePath := util.NullString
-    homePath, err = util.GetHomePath()
+    homePath, err := util.GetHomePath()
     if err != nil {
         return
     }
