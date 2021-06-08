@@ -287,7 +287,6 @@ func (p Profile) GetProfileEncryptAKSK() (accessKeyId, secretAccessKey string, e
     secretAccessKey, err = p.GetEncryptSecretAccessKey()
     if err != nil {
         err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKey, err.Error()))
-        return
     }
     return
 }
@@ -300,7 +299,6 @@ func (p Profile) GetProfileEncryptAKSKSecToken() (accessKeyId, secretAccessKey, 
     securityToken, err = p.GetEncryptSecurityToken()
     if err != nil {
         err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityToken, err.Error()))
-        return
     }
     return
 }

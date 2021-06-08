@@ -20,7 +20,7 @@ go get github.com/akavel/rsrc@v0.8.0
 rm -rf ${WORK_SPACE}/cmd/hcloud/hcloud.ico
 rm -rf ${WORK_SPACE}/cmd/hcloud/ico.manifest
 
-if [ ${International_Flag} ]
+if [ ${International_Flag} == true ]
 then
   mv README-EN.md README.md
 else

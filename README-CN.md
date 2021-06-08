@@ -35,7 +35,7 @@ Huawei Cloud CLI基于GO语言开发，以OpenAPI为元数据驱动命令解析�
  * profile：配置列表的名称，工具支持多份配置数据，按配置列表的名称进行区分
  * mode：华为云支持token和AKSK两种认证模式，推荐使用AKSK
  * [project-id](https://support.huaweicloud.com/api-projectman/projectman_api_1005.html)：项目ID
- * [region](https://support.huaweicloud.com/intl/iam_faq/iam_01_0011.html)：所属区域
+ * [region](https://support.huaweicloud.com/iam_faq/iam_01_0011.html)：所属区域
  * [security-token](https://support.huaweicloud.com/api-iam/iam_04_0002.html)：用户获取的临时token，必须和临时AK/SK同时使用
  * [X-Auth-Token](https://support.huaweicloud.com/api-iam/iam_30_0000.html)：系统颁发给IAM用户的访问令牌，承载用户的身份、权限等信息
  * [domain-id](https://support.huaweicloud.com/api-iam/iam_17_0002.html)：IAM用户所属账号ID
