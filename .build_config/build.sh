@@ -7,6 +7,7 @@ Api_Url_BackUp=${Api_Url_BackUp}
 envType=${envType}
 DevStarDomain=${DevStarDomain}
 Report_Info_Flag=${Report_Info_Flag}
+International_Flag=${International_Flag}
 CID_BUILD_TIME=${CID_BUILD_TIME}
 flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExplorerDomain=${Api_Url} -X hwcloudcli/config.ApiExplorerBackup=${Api_Url_BackUp} -X hwcloudcli/meta.EnvType=${envType} -X hwcloudcli/config.DevStarDomain=${DevStarDomain} -X hwcloudcli/config.ReportInfoFlag=${Report_Info_Flag}"
 ##export GO111MODULE=off
@@ -18,6 +19,13 @@ go get github.com/akavel/rsrc@v0.8.0
 /root/go/bin/rsrc -manifest ${WORK_SPACE}/cmd/hcloud/ico.manifest -o ${WORK_SPACE}/cmd/hcloud/hcloud.syso -ico ${WORK_SPACE}/cmd/hcloud/hcloud.ico
 rm -rf ${WORK_SPACE}/cmd/hcloud/hcloud.ico
 rm -rf ${WORK_SPACE}/cmd/hcloud/ico.manifest
+
+if [ ${International_Flag} == true ]
+then
+  mv README-EN.md README.md
+else
+  mv README-CN.md README.md
+fi
 
 echo "building version.txt ..."
 echo "${Release_Version}" >> version.txt

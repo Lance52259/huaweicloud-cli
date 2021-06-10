@@ -281,13 +281,12 @@ func (p Profile) IsValid() error {
 func (p Profile) GetProfileEncryptAKSK() (accessKeyId, secretAccessKey string, err error) {
     accessKeyId, err = p.GetEncryptAccessKeyId()
     if err != nil {
-        err = util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKey, err.Error()))
+        err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKey, err.Error()))
         return
     }
     secretAccessKey, err = p.GetEncryptSecretAccessKey()
     if err != nil {
-        err = util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKey, err.Error()))
-        return
+        err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKey, err.Error()))
     }
     return
 }
@@ -299,8 +298,7 @@ func (p Profile) GetProfileEncryptAKSKSecToken() (accessKeyId, secretAccessKey, 
     }
     securityToken, err = p.GetEncryptSecurityToken()
     if err != nil {
-        err = util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityToken, err.Error()))
-        return
+        err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityToken, err.Error()))
     }
     return
 }

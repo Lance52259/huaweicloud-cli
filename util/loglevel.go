@@ -290,9 +290,16 @@ func IsDryRun() bool {
 
 // debug模式下输出debug信息
 func CLIDebug(str string) {
-    if IsDebug() {
-        if os.Getenv(CompLine) == NullString && os.Getenv(CompPoint) == NullString {
-            debugLog.Println(str)
+    if !IsDebug() {
+        return
+    }
+    for _, tag := range []string{string(OpenApiError), string(UseError), string(CliError)} {
+        if strings.Contains(str, tag) {
+            str = tag + strings.ReplaceAll(str, tag, NullString)
+            break
         }
+    }
+    if os.Getenv(CompLine) == NullString && os.Getenv(CompPoint) == NullString {
+        debugLog.Println(str)
     }
 }

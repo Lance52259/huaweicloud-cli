@@ -238,7 +238,7 @@ func logDictEN() {
     dictEN[MSG_PARAM_SHOULD_BE_INT_ERROR] = "Invalid value of the %s parameter. Enter an integer greater than 0."
     dictEN[MSG_LOG_LEVEL_USAGE_TIP] = "Log level. The value can be info, warning, or error"
     dictEN[MSG_LOG_MAX_FILE_SIZE_USAGE_TIP] = "Size of a single log file, in MB. The value 0 indicates that all logs are saved in one file"
-    dictEN[MSG_LOG_MAX_FILE_NUM_USAGE_TIP] = "Number of reserved log files. The value 0 indicates that all log files are reserved"
+    dictEN[MSG_LOG_MAX_FILE_NUM_USAGE_TIP] = "Number of retained log files. The value 0 indicates that all log files are retained"
     dictEN[MSG_LOG_RETENTION_PERIOD_USAGE_TIP] = "Number of days for retaining log files. The value 0 indicates that log files are retained permanently"
     dictEN[MSG_LOG_SHOW_USAGE_TIP] = "List all log parameters"
     dictEN[MSG_LOG_SET_USAGE_TIP] = "Configure log parameters"
