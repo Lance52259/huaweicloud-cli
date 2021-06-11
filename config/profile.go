@@ -101,8 +101,15 @@ func (p *Profile) setConnectTimeout(connectTimeout string) error {
 }
 
 // 设置profile的retryCount值
-func (p *Profile) SetRetryCount(retryCount int) {
-    p.RetryCount = retryCount
+func (p *Profile) SetRetryCount(retryCount string) error {
+    if retryCount != util.NullString {
+        retryCountInt, err := strconv.Atoi(retryCount)
+        if err != nil {
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount)))
+        }
+        p.RetryCount = retryCountInt
+    }
+    return nil
 }
 
 // 设置profile的project-id

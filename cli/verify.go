@@ -127,7 +127,7 @@ func setTableParams(cliContext *Context, apiDef *meta.ApiDefinition) {
     cols, rows := config.GetColAndRowValues(tableParam)
     apiDef.Output = &util.TablePrintInfo{
         TablePath: rows,
-        Fileds:    cols,
+        Fields:    cols,
     }
 }
 

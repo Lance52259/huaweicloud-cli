@@ -74,12 +74,6 @@ func getProfileAndParamMap(profileName string, accessKey string, secretKey strin
     return p, paramMap
 }
 
-func getProfileWithParam(profileName string, accessKey string, secretKey string) (Profile, map[string]string) {
-    defaultProfile, paramMap := getProfileAndParamMap(profileName, accessKey, secretKey)
-
-    return defaultProfile, paramMap
-}
-
 func getConfigurationWithProfile(profileName string, p Profile) Configuration {
     return Configuration{
         Language:       util.LangCn,
@@ -98,7 +92,7 @@ func TestNormalInit(t *testing.T) {
     util.SetCliLoggerFormat("configure", InitOperation)
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
-    p, paramMap := getProfileWithParam(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    p, paramMap := getProfileAndParamMap(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     p.ConnectTimeout = 5
     p.ReadTimeout = 10
     configuration := getConfigurationWithProfile(profileName, p)
@@ -143,12 +137,28 @@ func TestSet(t *testing.T) {
     }
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
-    p, paramMap := getProfileWithParam(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    p, paramMap := getProfileAndParamMap(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     p.ConnectTimeout = 5
     p.ReadTimeout = 10
-    configuration := getConfigurationWithProfile(profileName, p)
+    configuration := getConfigurationWithProfile("default", p)
 
     // 创建一个含有default profile的configuration
+    checkSetResult(paramMap, configuration, p, t)
+
+    // 新增一个test profile
+    profileName ="test"
+    testProfile, paramMap := getProfileAndParamMap(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    testProfile.ConnectTimeout = 5
+    testProfile.ReadTimeout = 10
+    configuration.Profiles = append(configuration.Profiles,testProfile)
+    configuration.CurrentProfile = profileName
+    checkSetResult(paramMap, configuration, testProfile, t)
+
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    _ = os.Remove(configPath)
+}
+
+func checkSetResult(paramMap map[string]string, configuration Configuration, profile Profile, t *testing.T) {
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
@@ -157,43 +167,12 @@ func TestSet(t *testing.T) {
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
     configuration.Nonce = config.Nonce
-    cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.Crypter, config.Nonce)
-    p.AccessKeyId = util.Base64Encode(cryptData)
-    cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.Crypter, config.Nonce)
-    p.SecretAccessKey = util.Base64Encode(cryptData)
-    configuration.modifyProfile(p)
+    cryptData, _ := util.AesEncrypt([]byte(profile.AccessKeyId), util.GCM, config.Crypter, config.Nonce)
+    profile.AccessKeyId = util.Base64Encode(cryptData)
+    cryptData, _ = util.AesEncrypt([]byte(profile.SecretAccessKey), util.GCM, config.Crypter, config.Nonce)
+    profile.SecretAccessKey = util.Base64Encode(cryptData)
+    configuration.modifyProfile(profile)
     assert.Equal(t, configuration, config)
-
-    // 新增一个test profile
-    profileName = "test"
-    testProfile, paramMap := getProfileAndParamMap(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
-    configuration = Configuration{
-        CurrentProfile: "test",
-        Language:       util.LangCn,
-        Profiles: []Profile{
-            p,
-            testProfile,
-        },
-    }
-    isSetErr, err = Set(paramMap)
-    assert.Nil(t, err)
-    assert.False(t, isSetErr)
-    config, err = GetConfiguration()
-    assert.Nil(t, err)
-    configuration.CryptKey = config.CryptKey
-    configuration.Crypter = config.Crypter
-    configuration.Nonce = config.Nonce
-    cryptData, _ = util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.Crypter, config.Nonce)
-    testProfile.AccessKeyId = util.Base64Encode(cryptData)
-    cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Crypter, config.Nonce)
-    testProfile.SecretAccessKey = util.Base64Encode(cryptData)
-    testProfile.ConnectTimeout = 5
-    testProfile.ReadTimeout = 10
-    configuration.modifyProfile(testProfile)
-    assert.Equal(t, configuration, config)
-
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    _ = os.Remove(configPath)
 }
 
 func TestDelete(t *testing.T) {
