@@ -363,7 +363,7 @@ func (ctx *Context) buildFormDataParams(mpWriter *multipart.Writer) error {
         }
 
         if innerParam.ParamType != string(fileParamType) {
-            if err := mpWriter.WriteField(paramKey, paramValue); err != nil {
+            if err = mpWriter.WriteField(paramKey, paramValue); err != nil {
                 return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, err.Error()))
             }
             continue

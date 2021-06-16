@@ -146,11 +146,11 @@ func TestSet(t *testing.T) {
     checkSetResult(paramMap, configuration, p, t)
 
     // 新增一个test profile
-    profileName ="test"
+    profileName = "test"
     testProfile, paramMap := getProfileAndParamMap(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     testProfile.ConnectTimeout = 5
     testProfile.ReadTimeout = 10
-    configuration.Profiles = append(configuration.Profiles,testProfile)
+    configuration.Profiles = append(configuration.Profiles, testProfile)
     configuration.CurrentProfile = profileName
     checkSetResult(paramMap, configuration, testProfile, t)
 

@@ -307,9 +307,10 @@ func upgrade() error {
     if err != nil {
         err = util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
     }
+    moveFileToUserPath()
     // 删除压缩包
     _ = os.Remove(tempPath)
-    moveFileToUserPath()
+    _ = os.Remove(filepath.Dir(tempPath))
     return err
 }
 
@@ -337,12 +338,11 @@ func writeNewHcloudTool(body []byte, fileName string) (string, error) {
     tempDir := filepath.Join(os.TempDir(), randomString)
     if err = os.MkdirAll(tempDir, 0755); err != nil {
         tempDir = os.TempDir()
-    } else {
-        defer os.Remove(tempDir)
     }
     tempPath := filepath.Join(tempDir, fileName)
     err = ioutil.WriteFile(tempPath, body, 0644)
     if err != nil {
+        _ = os.Remove(tempDir)
         if os.IsPermission(err) {
             return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, tempDir))
         }

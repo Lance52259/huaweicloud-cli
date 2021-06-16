@@ -84,21 +84,25 @@ func setDomainIdByRemote(profile *config.Profile) {
         region = defaultRegionValue
     }
     if err := checkAndGetAuthYaml(getDomainIdApi, region, getDomainIdCtx); err != nil {
-        util.CLIDebug("Failed to obtain the domain ID: " + err.Error())
+        util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
+        util.DebugAndLog("Failed to obtain the domain ID: " + err.Error())
         return
     }
     response, err := sendRequestForId(getDomainIdCtx)
     if err != nil {
-        util.CLIDebug("Failed to send request when obtaining the domain ID: " + err.Error())
+        util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
+        util.DebugAndLog("Failed to send request when obtaining the domain ID: " + err.Error())
         return
     }
     domainId, err := parseDomainId(response)
     if err != nil {
-        util.CLIDebug("Failed to parse the response when obtaining the domain ID: " + err.Error())
+        util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
+        util.DebugAndLog("Failed to parse the response when obtaining the domain ID: " + err.Error())
         return
     }
     if err = profile.SetDomainId(config.DomainId, domainId); err != nil {
-        util.CLIDebug("Incorrect domain ID.")
+        util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
+        util.DebugAndLog("Incorrect domain ID.")
         return
     }
     util.CLIDebug("Domain ID obtained.")
@@ -107,7 +111,8 @@ func setDomainIdByRemote(profile *config.Profile) {
 func setProjectIdByRemote(profile *config.Profile) {
     region := profile.Region
     if region == util.NullString {
-        util.CLIDebug("Failed to obtain the project ID because the region parameter is empty.")
+        util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
+        util.DebugAndLog("Failed to obtain the project ID because the region parameter is empty.")
         return
     }
     var getProjectIdCtx = &Context{queryParams: []string{"--name=" + region}, profile: profile}
@@ -115,33 +120,38 @@ func setProjectIdByRemote(profile *config.Profile) {
         region = defaultRegionValue
     }
     if err := checkAndGetAuthYaml(getProjectIdApi, region, getProjectIdCtx); err != nil {
-        util.CLIDebug("Failed to obtain the project ID: " + err.Error())
+        util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
+        util.DebugAndLog("Failed to obtain the project ID: " + err.Error())
         return
     }
     response, err := sendRequestForId(getProjectIdCtx)
     if err != nil {
-        util.CLIDebug("Failed to send request when obtaining the project ID: " + err.Error())
+        util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
+        util.DebugAndLog("Failed to send request when obtaining the project ID: " + err.Error())
         return
     }
     projectId, isNeedCreateProject, err := parseProjectId(response)
     if err != nil {
         if isNeedCreateProject && profile.AuthMode == meta.XAuthToken && config.IsGlobalService {
-            util.CLIDebug("No project ID is available. Create a project ID.")
+            util.DebugAndLog("No project ID is available. Create a project ID.")
             projectId, err = createProjectId(profile, region)
             if err != nil {
-                util.CLIDebug("Failed to create project ID: " + err.Error())
+                util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
+                util.DebugAndLog("Failed to create project ID: " + err.Error())
                 return
             }
             util.CLIDebug("Project ID created.")
         } else {
-            util.CLIDebug("Failed to obtain the project ID: " + err.Error())
+            util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
+            util.DebugAndLog("Failed to obtain the project ID: " + err.Error())
             return
         }
     } else {
         util.CLIDebug("Project ID obtained.")
     }
     if err = profile.SetProjectId(userProjectId, projectId); err != nil {
-        util.CLIDebug("Incorrect project ID.")
+        util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
+        util.DebugAndLog("Incorrect project ID.")
         return
     }
 }

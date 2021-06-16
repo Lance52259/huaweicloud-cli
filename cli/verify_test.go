@@ -469,13 +469,19 @@ func checkArrayParamValue(upItem interface{}, t *testing.T) {
     upItemArray[1] = []interface{}{util.NullString}
     innerParam := meta.InnerParam{ParamName: "[N].[N]", Required: false,
         Position: paramPositionBody, ParamType: "array<array<string>>", Usage: "数组嵌套参数类型。"}
+    var keys []string
+    var splitParamKey []string
+    var lastIndex int
+    var currentIndex int
+    var lastKey string
+    var err error
     for index := 0; index < len(params); index++ {
         input := params[index]
         inputKey, inputValue := getParamDetail(input)
-        keys := strings.Split(inputKey, util.Separator)
-        splitParamKey := strings.Split("body."+innerParam.ParamName, util.Separator)
-        lastKey := getKeyFromKeys(keys, splitParamKey)
-        lastIndex, err := strconv.Atoi(lastKey)
+        keys = strings.Split(inputKey, util.Separator)
+        splitParamKey = strings.Split("body."+innerParam.ParamName, util.Separator)
+        lastKey = getKeyFromKeys(keys, splitParamKey)
+        lastIndex, err = strconv.Atoi(lastKey)
         assert.Nil(t, err)
         if err != nil {
             return
@@ -483,7 +489,7 @@ func checkArrayParamValue(upItem interface{}, t *testing.T) {
         if upItemArray != nil {
             upItem = upItemArray[lastIndex-1]
         }
-        currentIndex, err := strconv.Atoi(keys[len(keys)-1])
+        currentIndex, err = strconv.Atoi(keys[len(keys)-1])
         assert.Nil(t, err)
         if err != nil {
             return

@@ -204,8 +204,8 @@ var (
     }
 
     AKSKConfigureParamMessage = map[string]string{
-        AccessKey: "Access Key [required]: ",
-        SecretKey: "Secret Key [required]: ",
+        AccessKey: "Access Key ID [required]: ",
+        SecretKey: "Secret Access Key [required]: ",
         Region:    "Region Name: ",
     }
 

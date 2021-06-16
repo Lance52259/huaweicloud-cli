@@ -321,6 +321,8 @@ const (
     MSG_GET_REGION_METADATA_FROM_REMOTE_FAILED_TIP           = "GET_REGION_METADATA_FROM_REMOTE_FAILED_TIP"
     MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP       = "GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP"
     MSG_CAN_UPDATE_TIP                                       = "CAN_UPDATE_TIP"
+    MSG_GET_PROJECT_ID_FAILED                                = "GET_PROJECT_ID_FAILED"
+    MSG_GET_DOMAIN_ID_FAILED                                 = "GET_DOMAIN_ID_FAILED"
 )
 
 func init() {
@@ -430,4 +432,9 @@ func NoteWrite(write io.Writer, a ...interface{}) {
     } else {
         fmt.Fprintf(write, "%s\n", color.New(color.OpBold, color.FgLightCyan).Sprint(a...))
     }
+}
+
+func DebugAndLog(str string) {
+    CLIDebug(str)
+    CliLogError(str)
 }

@@ -294,7 +294,7 @@ func TestGetParametersDuplicate(t *testing.T) {
 }
 
 func TestMarshalXML(t *testing.T) {
-    if done := marshalArrayTypeXml(t); done {
+    if marshalArrayTypeXml(t) {
         return
     }
 
