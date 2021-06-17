@@ -132,7 +132,7 @@ func TestSetTableParams(t *testing.T) {
     cliContext.options = []string{"--cli-region=cn-north-7", "--cli-output-cols=Name,CreationDate", "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]"}
     setTableParams(&cliContext, &apiDef)
     assert.Equal(t, "ListAllMyBucketsResult.Buckets.Bucket[0]", apiDef.Output.TablePath)
-    assert.Len(t, apiDef.Output.Fileds, 3)
+    assert.Len(t, apiDef.Output.Fields, 3)
 }
 
 func TestIsMetaCmdValid(t *testing.T) {
@@ -345,8 +345,8 @@ func TestCheckNotBodyParam(t *testing.T) {
         Position: paramPositionBody,
     }
     err := checkNotBodyParam("123", innerParam)
-
     assert.Nil(t, err)
+
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
         ParamType: "string",
@@ -369,27 +369,7 @@ func TestCheckNotBodyParam(t *testing.T) {
     err = checkNotBodyParam("aaa", innerParam)
     assert.Nil(t, err)
 
-    innerParam = meta.InnerParam{
-        Position:  paramPositionQuery,
-        ParamType: "integer",
-        Maximum:   8,
-        Minimum:   3,
-    }
-    err = checkNotBodyParam("1", innerParam)
-    assert.NotNil(t, err)
-    err = checkNotBodyParam("5", innerParam)
-    assert.Nil(t, err)
-
-    innerParam = meta.InnerParam{
-        Position:  paramPositionQuery,
-        ParamType: "number",
-        Maximum:   8.8,
-        Minimum:   3.3,
-    }
-    err = checkNotBodyParam("1.1", innerParam)
-    assert.NotNil(t, err)
-    err = checkNotBodyParam("5.5", innerParam)
-    assert.Nil(t, err)
+    checkMaxAndMinValue(t)
 
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
@@ -402,6 +382,29 @@ func TestCheckNotBodyParam(t *testing.T) {
     err = checkNotBodyParam("1.1", innerParam)
     assert.NotNil(t, err)
     err = checkNotBodyParam("1", innerParam)
+    assert.Nil(t, err)
+}
+
+func checkMaxAndMinValue(t *testing.T) {
+    innerParam := meta.InnerParam{
+        Position:  paramPositionQuery,
+        ParamType: "integer",
+        Maximum:   8,
+        Minimum:   3,
+    }
+    err := checkNotBodyParam("1", innerParam)
+    assert.NotNil(t, err)
+    err = checkNotBodyParam("5", innerParam)
+    assert.Nil(t, err)
+    innerParam = meta.InnerParam{
+        Position:  paramPositionQuery,
+        ParamType: "number",
+        Maximum:   8.8,
+        Minimum:   3.3,
+    }
+    err = checkNotBodyParam("1.1", innerParam)
+    assert.NotNil(t, err)
+    err = checkNotBodyParam("5.5", innerParam)
     assert.Nil(t, err)
 }
 
@@ -440,39 +443,38 @@ func TestCheckAndSetParamValue(t *testing.T) {
     }
     var upItem interface{}
     upItemMap := make(map[string]interface{}, len(params))
-    var indexParam int
     innerParam := meta.InnerParam{ParamName: "external_fields.{*}", Required: false,
         Position: paramPositionBody, ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}
-    var err error
     for index := 0; index < len(params); index++ {
-        input := params[index]
-        inputKey, inputValue := getParamDetail(input)
+        inputKey, inputValue := getParamDetail(params[index])
         if upItemMap != nil {
             upItem = upItemMap
         }
         upItemMap[inputKey] = util.NullString
-        err = checkAndSetParamValue(&upItem, indexParam, inputKey, inputValue, innerParam)
+        err := checkAndSetParamValue(&upItem, 0, inputKey, inputValue, innerParam)
+        assert.Nil(t, err)
         if err != nil {
-            break
+            return
         }
-    }
-    assert.Nil(t, err)
-    if err != nil {
-        return
     }
     assert.Equal(t, "123", upItemMap["body.external_fields.paramJson"].(map[string]interface{})["id"])
 
-    params = []string{"--1.1=hahaha", "--1.2=hahahahha", "--1.3=爱咋咋地吧", "--2.1=啥呀这是"}
+    checkArrayParamValue(upItem, t)
+}
+
+func checkArrayParamValue(upItem interface{}, t *testing.T) {
+    params := []string{"--1.1=hahaha", "--1.2=hahahahha", "--1.3=爱咋咋地吧", "--2.1=啥呀这是"}
     upItemArray := make([]interface{}, 2)
     upItemArray[0] = []interface{}{util.NullString, util.NullString, util.NullString}
     upItemArray[1] = []interface{}{util.NullString}
-    innerParam = meta.InnerParam{ParamName: "[N].[N]", Required: false,
+    innerParam := meta.InnerParam{ParamName: "[N].[N]", Required: false,
         Position: paramPositionBody, ParamType: "array<array<string>>", Usage: "数组嵌套参数类型。"}
     var keys []string
     var splitParamKey []string
     var lastIndex int
     var currentIndex int
     var lastKey string
+    var err error
     for index := 0; index < len(params); index++ {
         input := params[index]
         inputKey, inputValue := getParamDetail(input)
@@ -493,13 +495,10 @@ func TestCheckAndSetParamValue(t *testing.T) {
             return
         }
         err = checkAndSetParamValue(&upItem, currentIndex, lastKey, inputValue, innerParam)
+        assert.Nil(t, err)
         if err != nil {
-            break
+            return
         }
-    }
-    assert.Nil(t, err)
-    if err != nil {
-        return
     }
     assert.Equal(t, "hahaha", upItemArray[0].([]interface{})[0])
 }

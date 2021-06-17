@@ -9,7 +9,7 @@ func paramDictEN() {
     dictEN[MSG_INVALID_PROFILE_VALUE_ERROR] = "invalid %s. Reason: %s"
     dictEN[MSG_OBS_SERVICE_CREDENTIAL_ERROR] = "OBS can be invoked only in AKSK mode. Check the input parameters or configuration file."
     dictEN[MSG_INVALID_AKSK_ERROR] = "Invalid AK/SK. Check the input parameters or configuration file."
-    dictEN[MSG_PARAM_UNKNOW_TYPE_ERROR] = "Unsupported value type of the %s parameter in the JSON file."
+    dictEN[MSG_PARAM_UNKNOW_TYPE_ERROR] = "Unsupported value type of the %s parameter."
     dictEN[MSG_PARAM_JSON_PARSE_FAILED_ERROR] = "Failed to parse the JSON file to construct parameters in the request body. Reason: %s"
     dictEN[MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR] = "Failed to construct the request body parameters. The array parameter index is out of range. Try again."
     dictEN[MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR] = "Failed to format %s data. Reason: %s The data will be output as it is."
@@ -127,7 +127,7 @@ func configDictEN() {
     dictEN[MSG_PROFILE_FORBID_ERROR] = "The %s option cannot be used when the AK/SK is specified in the command line."
     dictEN[MSG_PROFILE_FORBID_WHEN_USERNAME_ERROR] = "The %s option cannot be used when the username and password mode is used."
     dictEN[MSG_CONFIGURE_PARAM_ERROR] = "The value length of the %s parameter cannot exceed %s characters."
-    dictEN[MSG_CONFIGURE_INIT_TIP] = "Start initial configuration. The value of \"Secret Key\" is anonymized. For details on how to obtain parameters, see '%s'."
+    dictEN[MSG_CONFIGURE_INIT_TIP] = "Start initial configuration. The value of \"Secret Access Key\" is anonymized. For details on how to obtain parameters, see '%s'."
     dictEN[MSG_CONFIG_TEST_SUCCESS] = "The configuration file is in the correct format."
     dictEN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "Configuration failed. The current profile is in %s mode. domain-id can be configured only in AKSK mode."
 }
@@ -301,6 +301,8 @@ func openApiDictEN() {
     dictEN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "%s in the command line is a multi-version API, and the latest version %s of the API is used by default. To specify another version, please modify the API name to \"%s/versionNumber\"."
     dictEN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "Calling failed. Status code: %s."
     dictEN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "Failed to exchange the current token. The original token will be used to access the target API."
+    dictEN[MSG_GET_PROJECT_ID_FAILED] = "Failed to obtain the project ID."
+    dictEN[MSG_GET_DOMAIN_ID_FAILED] = "Failed to obtain the domain ID."
 }
 
 func otherDictEN() {

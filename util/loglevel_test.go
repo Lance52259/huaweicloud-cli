@@ -89,30 +89,15 @@ func TestRemoveUnnecessaryFile(t *testing.T) {
     if err != nil {
         return
     }
-    logfile, err := os.OpenFile(filepath.Join(logPath, CliLogFileName), os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
-    assert.Nil(t, err)
-    if err != nil {
-        return
+    fileNames := []string{filepath.Join(logPath, CliLogFileName), filepath.Join(logPath, CliLogFileName+".1"), filepath.Join(logPath, CliLogFileName+".2"), filepath.Join(logPath, CliLogFileName+".3")}
+    for _, file := range fileNames {
+        logfile, err := os.OpenFile(file, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+        assert.Nil(t, err)
+        if err != nil {
+            return
+        }
+        logfile.Close()
     }
-    logfile.Close()
-    logfile, err = os.OpenFile(filepath.Join(logPath, CliLogFileName+".1"), os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    logfile.Close()
-    logfile, err = os.OpenFile(filepath.Join(logPath, CliLogFileName+".2"), os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    logfile.Close()
-    logfile, err = os.OpenFile(filepath.Join(logPath, CliLogFileName+".3"), os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    logfile.Close()
     defaultLogger := NewDefaultLogger(logPath)
     defaultLogger.MaxFileNum = 2
     defaultLogger.MaxFileSize = 20

@@ -341,9 +341,21 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
     formDataBuff := &bytes.Buffer{}
     mpWriter := multipart.NewWriter(formDataBuff)
 
-    for index := 0; index < len(ctx.formData); index++ {
+    if err := ctx.buildFormDataParams(mpWriter); err != nil {
+        return err
+    }
 
-        param := ctx.formData[index]
+    if err := mpWriter.Close(); err != nil {
+        return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, util.NullString, err.Error()))
+    }
+    cliRequest.ContentType = mpWriter.FormDataContentType()
+    cliRequest.Body = formDataBuff
+
+    return nil
+}
+
+func (ctx *Context) buildFormDataParams(mpWriter *multipart.Writer) error {
+    for _, param := range ctx.formData {
         paramKey, paramValue := getParamDetail(param)
         innerParam, err := getInnerParam(param)
         if err != nil {
@@ -351,7 +363,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
         }
 
         if innerParam.ParamType != string(fileParamType) {
-            if mpWriter.WriteField(paramKey, paramValue) != nil {
+            if err = mpWriter.WriteField(paramKey, paramValue); err != nil {
                 return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, err.Error()))
             }
             continue
@@ -377,13 +389,6 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
         }
         _ = file.Close()
     }
-
-    if err := mpWriter.Close(); err != nil {
-        return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, util.NullString, err.Error()))
-    }
-    cliRequest.ContentType = mpWriter.FormDataContentType()
-    cliRequest.Body = formDataBuff
-
     return nil
 }
 

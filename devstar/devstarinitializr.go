@@ -105,35 +105,58 @@ func showDetail(list *Templates) {
 }
 
 func generate(keywords string) {
-    list, err := listTemplate(keywords)
+    template, err := displayAndSelectTemplate(keywords)
     if err != nil {
         return
     }
-    fmt.Println("Get the following template:")
-    for i, s := range list.Templates {
-        fmt.Print(util.OneSpaceStr)
-        fmt.Println(i, " Name: "+s.Title)
-    }
-    fmt.Println()
-    template := list.Templates[0]
-    if len(list.Templates) > 1 {
-        fmt.Print("Select serial number: ")
-        num := getInputByScanner()
-        templateNum, err := strconv.Atoi(num)
-        if err != nil {
-            util.Errorln(err)
-            return
-        }
-        template = list.Templates[templateNum]
-        fmt.Println()
+
+    properties, err := getDetailTemplate(template)
+    if err != nil {
+        return
     }
 
+    generateTemplate(template, properties)
+}
+
+func generateTemplate(template Template, properties map[string]string) {
     param := new(JobParam)
-    // 先声明map
+    param.RepoType = obsRepoType
+    param.ApplicationName = "app"
+    param.TemplateId = template.Id
+    param.Properties = properties
+    jobId, err := runJob(*param)
+    if err != nil {
+        return
+    }
+    var status string
+    fmt.Print("Generate from template .")
+    var i = 0
+    for {
+        status = getJobStatus(jobId)
+        if status == success || status == failed {
+            break
+        }
+        if i > timeout {
+            fmt.Println("Timeout, task ID ：" + jobId)
+            break
+        }
+        fmt.Print(".")
+        time.Sleep(time.Duration(1) * time.Second)
+        i++
+    }
+    fmt.Println()
+    if status == failed {
+        fmt.Println("failed. Please try again or contact the administrator")
+    } else if status == success {
+        downloadApp(jobId)
+    }
+}
+
+func getDetailTemplate(template Template) (map[string]string, error) {
     properties := make(map[string]string)
     t, err := detailTemplate(template.Id)
     if err != nil {
-        return
+        return properties, err
     }
     if len(t.Properties) != 0 {
         fmt.Println("Please input values for below parameters:")
@@ -153,39 +176,33 @@ func generate(keywords string) {
             properties[s.Key] = value
         }
     }
-    param.RepoType = obsRepoType
-    param.ApplicationName = "app"
-    param.TemplateId = template.Id
-    param.Properties = properties
+    return properties, nil
+}
 
-    jobId, err := runJob(*param)
+func displayAndSelectTemplate(keywords string) (Template, error) {
+    list, err := listTemplate(keywords)
     if err != nil {
-        return
+        return Template{}, err
     }
-
-    var status string
-    fmt.Print("Generate from template .")
-    var i = 0
-    for {
-        status = getJobStatus(jobId)
-        if status == success || status == failed {
-            break
-        }
-        if i > timeout {
-            fmt.Println("Timeout, task ID ：" + jobId)
-            break
-        }
-        fmt.Print(".")
-        time.Sleep(time.Duration(1) * time.Second)
-        i++
+    fmt.Println("Get the following template:")
+    for i, s := range list.Templates {
+        fmt.Print(util.OneSpaceStr)
+        fmt.Println(i, " Name: "+s.Title)
     }
-
     fmt.Println()
-    if status == failed {
-        fmt.Println("failed. Please try again or contact the administrator")
-    } else if status == success {
-        downloadApp(jobId)
+    template := list.Templates[0]
+    if len(list.Templates) > 1 {
+        fmt.Print("Select serial number: ")
+        num := getInputByScanner()
+        templateNum, err := strconv.Atoi(num)
+        if err != nil {
+            util.Errorln(err)
+            return Template{}, err
+        }
+        template = list.Templates[templateNum]
+        fmt.Println()
     }
+    return template, nil
 }
 
 func showDetial(id string) {

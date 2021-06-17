@@ -13,21 +13,7 @@ import (
 
 var write = new(bytes.Buffer)
 
-func TestCommand(t *testing.T) {
-    InnerRequestFlag = true
-    logConfig := util.NewDefaultLogger(meta.GetLogPath())
-    util.NewCliLogger(logConfig)
-    _ = meta.SetDefaultPath()
-    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ApiexplorerAuthFalse", "--region=br-iaas-odin1", "--help",}
-    command := &Command{isMultiple: false, service: "HWCloudCliTest", operation: "ApiexplorerAuthFalse"}
-    _, _, err := constructCommand(serviceCmd, command)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    write.Reset()
-    command.help(serviceCmd, write)
-    expect := `
+var expect1 = `
 HCloud (Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020-2021 www.huaweicloud.com
 
 Service:
@@ -46,17 +32,8 @@ Params:
   --clientType
     required    integer    登录客户端类型
 `
-    assert.Equal(t, expect, write.String())
-    serviceCmd = []string{"hcloud", "HWCloudCliTest", "KeystoneAssociateGroupWithProjectPermission/v1", "--region=br-iaas-odin1", "--help",}
-    command = &Command{isMultiple: true, service: "HWCloudCliTest", operation: "KeystoneAssociateGroupWithProjectPermission/v1"}
-    _, _, err = constructCommand(serviceCmd, command)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    write.Reset()
-    command.help(serviceCmd, write)
-    expect = `
+
+var expect2 = `
 Description:
   测试全局token,以及需要projectId的全局服务接口
 Method:
@@ -68,7 +45,33 @@ Params:
   --project_id
     required    string    项目ID,获取方式请参见:[获取项目名称、项目ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)。若之前在配置里添加过project-id,调用时可以不输入,也可以输入特定的project-id;若未在配置中添加过,调用时必须输入
 `
-    assert.Contains(t, write.String(), expect)
+
+func TestCommand(t *testing.T) {
+    InnerRequestFlag = true
+    logConfig := util.NewDefaultLogger(meta.GetLogPath())
+    util.NewCliLogger(logConfig)
+    _ = meta.SetDefaultPath()
+    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ApiexplorerAuthFalse", "--region=br-iaas-odin1", "--help",}
+    command := &Command{isMultiple: false, service: "HWCloudCliTest", operation: "ApiexplorerAuthFalse"}
+    _, _, err := constructCommand(serviceCmd, command)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    write.Reset()
+    command.help(serviceCmd, write)
+    assert.Equal(t, expect1, write.String())
+
+    serviceCmd = []string{"hcloud", "HWCloudCliTest", "KeystoneAssociateGroupWithProjectPermission/v1", "--region=br-iaas-odin1", "--help",}
+    command = &Command{isMultiple: true, service: "HWCloudCliTest", operation: "KeystoneAssociateGroupWithProjectPermission/v1"}
+    _, _, err = constructCommand(serviceCmd, command)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    write.Reset()
+    command.help(serviceCmd, write)
+    assert.Contains(t, write.String(), expect2)
 
     serviceCmd = []string{
         "hcloud",

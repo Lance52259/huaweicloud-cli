@@ -187,41 +187,9 @@ func changeNonce(configuration *Configuration) error {
         configuration.Nonce = nonceStr
         return nil
     }
-    var newProfiles []Profile
-    for _, profile := range configuration.Profiles {
-        profile.config = configuration
-        newProfile := Profile{
-            config:         configuration,
-            AuthMode:       profile.AuthMode,
-            ProfileName:    profile.ProfileName,
-            ExpiresAt:      profile.ExpiresAt,
-            Region:         profile.Region,
-            ProjectId:      profile.ProjectId,
-            DomainId:       profile.DomainId,
-            ReadTimeout:    profile.ReadTimeout,
-            ConnectTimeout: profile.ConnectTimeout,
-            RetryCount:     profile.RetryCount}
-        newProfile.AccessKeyId, err = profile.GetEncryptAccessKeyId()
-        if err != nil {
-            util.CLIDebug("Failed to decrypt the AK when changing the nonce.")
-            return err
-        }
-        newProfile.SecretAccessKey, err = profile.GetEncryptSecretAccessKey()
-        if err != nil {
-            util.CLIDebug("Failed to decrypt the SK when changing the nonce.")
-            return err
-        }
-        newProfile.XAuthToken, err = profile.GetEncryptToken()
-        if err != nil {
-            util.CLIDebug("Failed to decrypt the token when changing the nonce.")
-            return err
-        }
-        newProfile.SecurityToken, err = profile.GetEncryptSecurityToken()
-        if err != nil {
-            util.CLIDebug("Failed to decrypt the security token when changing the nonce.")
-            return err
-        }
-        newProfiles = append(newProfiles, newProfile)
+    newProfiles, err := changeProfiles(configuration)
+    if err != nil {
+        return err
     }
     configuration.Nonce = nonceStr
     configuration.Profiles = []Profile{}
@@ -239,6 +207,45 @@ func changeNonce(configuration *Configuration) error {
         configuration.Profiles = append(configuration.Profiles, profile)
     }
     return nil
+}
+
+func changeProfiles(configuration *Configuration) (newProfiles []Profile, err error) {
+    for _, profile := range configuration.Profiles {
+        profile.config = configuration
+        newProfile := Profile{
+            config:         configuration,
+            AuthMode:       profile.AuthMode,
+            ProfileName:    profile.ProfileName,
+            ExpiresAt:      profile.ExpiresAt,
+            Region:         profile.Region,
+            ProjectId:      profile.ProjectId,
+            DomainId:       profile.DomainId,
+            ReadTimeout:    profile.ReadTimeout,
+            ConnectTimeout: profile.ConnectTimeout,
+            RetryCount:     profile.RetryCount}
+        newProfile.AccessKeyId, err = profile.GetEncryptAccessKeyId()
+        if err != nil {
+            util.CLIDebug("Failed to decrypt the AK when changing the nonce.")
+            return nil, err
+        }
+        newProfile.SecretAccessKey, err = profile.GetEncryptSecretAccessKey()
+        if err != nil {
+            util.CLIDebug("Failed to decrypt the SK when changing the nonce.")
+            return nil, err
+        }
+        newProfile.XAuthToken, err = profile.GetEncryptToken()
+        if err != nil {
+            util.CLIDebug("Failed to decrypt the token when changing the nonce.")
+            return nil, err
+        }
+        newProfile.SecurityToken, err = profile.GetEncryptSecurityToken()
+        if err != nil {
+            util.CLIDebug("Failed to decrypt the security token when changing the nonce.")
+            return nil, err
+        }
+        newProfiles = append(newProfiles, newProfile)
+    }
+    return newProfiles, nil
 }
 
 // 获取Crypter字段的密文信息
@@ -676,22 +683,18 @@ func setProfileValue(paramMap map[string]string, profile *Profile) error {
         return util.CliError.FormatError(err)
     }
 
-    if paramMap[RetryCount] != util.NullString {
-        retryCountInt, err := strconv.Atoi(paramMap[RetryCount])
-        if err != nil {
-            return util.CliError.FormatError(fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount))))
-        }
-        profile.SetRetryCount(retryCountInt)
+    if err := profile.SetRetryCount(paramMap[RetryCount]); err != nil {
+        return util.UseError.FormatError(err)
     }
 
     profile.setExpiredTime(paramMap[expiresAt])
 
     if err := profile.setReadTimeout(paramMap[ReadTimeout]); err != nil {
-        return util.CliError.FormatError(err)
+        return util.UseError.FormatError(err)
     }
 
     if err := profile.setConnectTimeout(paramMap[ConnectTimeout]); err != nil {
-        return util.CliError.FormatError(err)
+        return util.UseError.FormatError(err)
     }
 
     if err := profile.SetProjectId(SystemProjectId+util.RefSeparator+SystemProjectIdWithCli, paramMap[SystemProjectId]); err != nil {
@@ -1046,7 +1049,7 @@ func configTableOutPut(outputValues [3]string, body string, paramMap map[string]
     cols, rows := GetColAndRowValues(outputValues)
     output := &util.TablePrintInfo{
         TablePath: rows,
-        Fileds:    cols,
+        Fields:    cols,
     }
     util.TableOutput(body, output)
 }

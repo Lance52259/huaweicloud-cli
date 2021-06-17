@@ -10,73 +10,94 @@ import (
     "testing"
 )
 
+const (
+    componentsKey = "components"
+    versionKey    = "version"
+    versionVal    = "3.0.1"
+    pathKey       = "/v1/{project_id}/git/repos/{namespace}/{project}/hooks"
+)
+
+var tempParameter1InV3 = []interface{}{
+    map[string]interface{}{
+        "description": "授权名称",
+        "in":          "header",
+        "name":        "X-Repo-Auth",
+        "required":    true,
+        "schema": map[string]interface{}{
+            "type": "string",
+        },
+    },
+    map[string]interface{}{
+        "description": "租户的project ID",
+        "in":          "path",
+        "name":        "project_id",
+        "required":    true,
+        "schema": map[string]interface{}{
+            "type": "string",
+        },
+    },
+}
+
+var tempParameter2InV3 = []interface{}{
+    map[string]interface{}{
+        "description": "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。",
+        "in":          "path",
+        "name":        "project",
+        "required":    true,
+        "schema": map[string]interface{}{
+            "type": "string",
+        },
+    },
+    map[string]interface{}{
+        "description": "组织ID",
+        "in":          "path",
+        "name":        "namespace",
+        "required":    true,
+        "schema": map[string]interface{}{
+            "type": "string",
+        },
+    },
+}
+
+var tempParameter3InV3 = map[string]interface{}{
+    "content": map[string]interface{}{
+        "application/json": map[string]interface{}{
+            "schema": map[string]interface{}{
+                "$ref": "#/components/schema/HookCreate",
+            },
+        },
+    },
+}
+
+var tempParameter4InV3 = map[string]interface{}{
+    "schema": map[string]interface{}{
+        "HookCreate": map[string]interface{}{
+            "properties": map[string]interface{}{
+                "secret": map[string]interface{}{
+                    "description": "无法猜测的随机字符串,用于验证接收到的payloads。",
+                    "type":        "string",
+                    "maxLength":   256,
+                },
+                "url": map[string]interface{}{
+                    "description": "hook触发时的回调URL。",
+                    "type":        "string",
+                    "maxLength":   512,
+                },
+            },
+        },
+    },
+}
+
 func TestParseAndReturnApiDefinitionV3(t *testing.T) {
     pathMap := make(map[string]interface{})
-    resultMap := map[string]interface{}{tagPaths: pathMap, "version": "3.0.1"}
+    resultMap := map[string]interface{}{tagPaths: pathMap, versionKey: versionVal}
     pathValue := make(map[string]interface{})
-    pathMap["/v1/{project_id}/git/repos/{namespace}/{project}/hooks"] = pathValue
-
+    pathMap[pathKey] = pathValue
     methodValue := make(map[string]interface{})
-    pathValue["POST"] = methodValue
-
-    paramArr := make([]interface{}, 4)
-    methodValue[tagParameters] = paramArr
-    paramMap := map[string]interface{}{tagDescription: "授权名称", tagIn: "header", "name": "X-Repo-Auth", tagRequired: true}
-    schemaMap := make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    paramArr[0] = paramMap
-
-    paramMap = map[string]interface{}{tagDescription: "租户的project ID", tagIn: "path", "name": "project_id", tagRequired: true}
-    schemaMap = make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    paramArr[1] = paramMap
-
-    paramMap = map[string]interface{}{tagDescription: "组织ID", tagIn: "path", "name": "namespace", tagRequired: true}
-    schemaMap = make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    paramArr[2] = paramMap
-
-    paramMap = make(map[string]interface{})
-    paramMap[tagDescription] = "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。"
-    paramMap[tagIn] = "path"
-    paramMap["name"] = "project"
-    paramMap[tagRequired] = true
-    schemaMap = make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    paramArr[3] = paramMap
-
-    requestBodyMap := make(map[string]interface{})
-    methodValue[tagRequestBody] = requestBodyMap
-    contentMap := make(map[string]interface{})
-    requestBodyMap[tagContent] = contentMap
-    applicationMap := make(map[string]interface{})
-    contentMap[tagApplicationJson] = applicationMap
-    schemaMap = make(map[string]interface{})
-    applicationMap[tagSchema] = schemaMap
-    schemaMap[tagRef] = "#/components/schemas/HookCreate"
-
-    componentsMap := make(map[string]interface{})
-    resultMap["components"] = componentsMap
-    schemasMap := make(map[string]interface{})
-    componentsMap["schemas"] = schemasMap
-    hookCreateMap := make(map[string]interface{})
-    schemasMap["HookCreate"] = hookCreateMap
-    propertiesMap := make(map[string]interface{})
-    hookCreateMap[tagProperties] = propertiesMap
-    secretMap := make(map[string]interface{})
-    secretMap[tagDescription] = "无法猜测的随机字符串,用于验证接收到的payloads。"
-    secretMap[tagType] = "string"
-    secretMap["maxLength"] = 256
-    propertiesMap["secret"] = secretMap
-    urlMap := make(map[string]interface{})
-    propertiesMap["url"] = urlMap
-    urlMap[tagDescription] = "hook触发时的回调URL。"
-    urlMap[tagType] = "string"
-    urlMap["maxLength"] = 512
+    pathValue[postMethod] = methodValue
+    methodValue[tagParameters] = append(tempParameter1InV3, tempParameter2InV3...)
+    methodValue[tagRequestBody] = tempParameter3InV3
+    resultMap[componentsKey] = tempParameter4InV3
 
     jsonByte, err := json.Marshal(resultMap)
     assert.Nil(t, err)
@@ -102,70 +123,15 @@ func TestGetParameters(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
     resultMap[tagPaths] = pathMap
-    resultMap["version"] = "3.0.1"
+    resultMap[versionKey] = versionVal
     pathValue := make(map[string]interface{})
-    pathMap["/v1/{project_id}/git/repos/{namespace}/{project}/hooks"] = pathValue
-
-    comParamArr := make([]interface{}, 2)
-    pathValue[tagParameters] = comParamArr
-    paramMap := map[string]interface{}{tagDescription: "授权名称", tagIn: "header", "name": "X-Repo-Auth", tagRequired: true}
-    schemaMap := make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    comParamArr[0] = paramMap
-
-    paramMap = map[string]interface{}{tagDescription: "租户的project ID", tagIn: "path", "name": "project_id", tagRequired: true}
-    schemaMap = make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    comParamArr[1] = paramMap
-
+    pathMap[pathKey] = pathValue
+    pathValue[tagParameters] = tempParameter1InV3
     methodValue := make(map[string]interface{})
-    pathValue["POST"] = methodValue
-
-    paramArr := make([]interface{}, 2)
-    methodValue[tagParameters] = paramArr
-
-    paramMap = map[string]interface{}{tagDescription: "组织ID", tagIn: "path", "name": "namespace", tagRequired: true}
-    schemaMap = make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    paramArr[0] = paramMap
-
-    paramMap = map[string]interface{}{tagDescription: "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。", tagIn: "path", "name": "project", tagRequired: true}
-    schemaMap = make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    paramArr[1] = paramMap
-
-    requestBodyMap := make(map[string]interface{})
-    methodValue[tagRequestBody] = requestBodyMap
-    contentMap := make(map[string]interface{})
-    requestBodyMap[tagContent] = contentMap
-    applicationMap := make(map[string]interface{})
-    contentMap[tagApplicationJson] = applicationMap
-    schemaMap = make(map[string]interface{})
-    applicationMap[tagSchema] = schemaMap
-    schemaMap[tagRef] = "#/components/schemas/HookCreate"
-
-    componentsMap := make(map[string]interface{})
-    resultMap["components"] = componentsMap
-    schemasMap := make(map[string]interface{})
-    componentsMap["schemas"] = schemasMap
-    hookCreateMap := make(map[string]interface{})
-    schemasMap["HookCreate"] = hookCreateMap
-    propertiesMap := make(map[string]interface{})
-    hookCreateMap[tagProperties] = propertiesMap
-    secretMap := make(map[string]interface{})
-    secretMap[tagDescription] = "无法猜测的随机字符串,用于验证接收到的payloads。"
-    secretMap[tagType] = "string"
-    secretMap["maxLength"] = 256
-    propertiesMap["secret"] = secretMap
-    urlMap := make(map[string]interface{})
-    propertiesMap["url"] = urlMap
-    urlMap[tagDescription] = "hook触发时的回调URL。"
-    urlMap[tagType] = "string"
-    urlMap["maxLength"] = 512
+    pathValue[postMethod] = methodValue
+    methodValue[tagParameters] = tempParameter2InV3
+    methodValue[tagRequestBody] = tempParameter3InV3
+    resultMap[componentsKey] = tempParameter4InV3
 
     jsonByte, err := json.Marshal(resultMap)
     assert.Nil(t, err)
@@ -191,64 +157,14 @@ func TestGetParametersNoParameters(t *testing.T) {
     resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
     resultMap[tagPaths] = pathMap
-    resultMap["version"] = "3.0.1"
+    resultMap[versionKey] = versionVal
     pathValue := make(map[string]interface{})
-    pathMap["/v1/{project_id}/git/repos/{namespace}/{project}/hooks"] = pathValue
-
-    comParamArr := make([]interface{}, 2)
-    pathValue[tagParameters] = comParamArr
-    paramMap := make(map[string]interface{})
-    paramMap[tagDescription] = "授权名称"
-    paramMap[tagIn] = "header"
-    paramMap["name"] = "X-Repo-Auth"
-    paramMap[tagRequired] = true
-    schemaMap := make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    comParamArr[0] = paramMap
-
-    paramMap = make(map[string]interface{})
-    paramMap[tagDescription] = "租户的project ID"
-    paramMap[tagIn] = "path"
-    paramMap["name"] = "project_id"
-    paramMap[tagRequired] = true
-    schemaMap = make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    comParamArr[1] = paramMap
-
+    pathMap[pathKey] = pathValue
+    pathValue[tagParameters] = tempParameter1InV3
     methodValue := make(map[string]interface{})
-    pathValue["POST"] = methodValue
-
-    requestBodyMap := make(map[string]interface{})
-    methodValue[tagRequestBody] = requestBodyMap
-    contentMap := make(map[string]interface{})
-    requestBodyMap[tagContent] = contentMap
-    applicationMap := make(map[string]interface{})
-    contentMap[tagApplicationJson] = applicationMap
-    schemaMap = make(map[string]interface{})
-    applicationMap[tagSchema] = schemaMap
-    schemaMap[tagRef] = "#/components/schemas/HookCreate"
-
-    componentsMap := make(map[string]interface{})
-    resultMap["components"] = componentsMap
-    schemasMap := make(map[string]interface{})
-    componentsMap["schemas"] = schemasMap
-    hookCreateMap := make(map[string]interface{})
-    schemasMap["HookCreate"] = hookCreateMap
-    propertiesMap := make(map[string]interface{})
-    hookCreateMap[tagProperties] = propertiesMap
-    secretMap := make(map[string]interface{})
-    secretMap[tagDescription] = "无法猜测的随机字符串,用于验证接收到的payloads。"
-    secretMap[tagType] = "string"
-    secretMap["maxLength"] = 256
-    propertiesMap["secret"] = secretMap
-    urlMap := make(map[string]interface{})
-    propertiesMap["url"] = urlMap
-    urlMap[tagDescription] = "hook触发时的回调URL。"
-    urlMap[tagType] = "string"
-    urlMap["maxLength"] = 512
-
+    pathValue[postMethod] = methodValue
+    methodValue[tagRequestBody] = tempParameter3InV3
+    resultMap[componentsKey] = tempParameter4InV3
     jsonByte, err := json.Marshal(resultMap)
     assert.Nil(t, err)
     if err != nil {
@@ -270,37 +186,13 @@ func TestGetParametersNoParameters(t *testing.T) {
 }
 
 func TestGetParametersNoParaAndBody(t *testing.T) {
-    resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
-    resultMap[tagPaths] = pathMap
-    resultMap["version"] = "3.0.1"
+    resultMap := map[string]interface{}{tagPaths: pathMap, versionKey: versionVal}
     pathValue := make(map[string]interface{})
-    pathMap["/v1/{project_id}/git/repos/{namespace}/{project}/hooks"] = pathValue
-
-    comParamArr := make([]interface{}, 2)
-    pathValue[tagParameters] = comParamArr
-    paramMap := make(map[string]interface{})
-    paramMap[tagDescription] = "授权名称"
-    paramMap[tagIn] = "header"
-    paramMap["name"] = "X-Repo-Auth"
-    paramMap[tagRequired] = true
-    schemaMap := make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    comParamArr[0] = paramMap
-
-    paramMap = make(map[string]interface{})
-    paramMap[tagDescription] = "租户的project ID"
-    paramMap[tagIn] = "path"
-    paramMap["name"] = "project_id"
-    paramMap[tagRequired] = true
-    schemaMap = make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    comParamArr[1] = paramMap
-
+    pathMap[pathKey] = pathValue
+    pathValue[tagParameters] = tempParameter1InV3
     methodValue := make(map[string]interface{})
-    pathValue["POST"] = methodValue
+    pathValue[postMethod] = methodValue
 
     jsonByte, err := json.Marshal(resultMap)
     assert.Nil(t, err)
@@ -322,61 +214,16 @@ func TestGetParametersNoParaAndBody(t *testing.T) {
     util.PrintPrettyJson(string(jsonByte), nil)
 }
 
-func TestGetParamstersNoBody(t *testing.T) {
-    resultMap := make(map[string]interface{})
+func TestGetParametersNoBody(t *testing.T) {
     pathMap := make(map[string]interface{})
-    resultMap[tagPaths] = pathMap
-    resultMap["version"] = "3.0.1"
+    resultMap := map[string]interface{}{tagPaths: pathMap, versionKey: versionVal}
     pathValue := make(map[string]interface{})
-    pathMap["/v1/{project_id}/git/repos/{namespace}/{project}/hooks"] = pathValue
-
-    comParamArr := make([]interface{}, 2)
-    pathValue[tagParameters] = comParamArr
-    paramMap := make(map[string]interface{})
-    paramMap[tagDescription] = "授权名称"
-    paramMap[tagIn] = "header"
-    paramMap["name"] = "X-Repo-Auth"
-    paramMap[tagRequired] = true
-    schemaMap := make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    comParamArr[0] = paramMap
-
-    paramMap = make(map[string]interface{})
-    paramMap[tagDescription] = "租户的project ID"
-    paramMap[tagIn] = "path"
-    paramMap["name"] = "project_id"
-    paramMap[tagRequired] = true
-    schemaMap = make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    comParamArr[1] = paramMap
-
+    pathMap[pathKey] = pathValue
+    pathValue[tagParameters] = tempParameter1InV3
     methodValue := make(map[string]interface{})
-    pathValue["POST"] = methodValue
+    pathValue[postMethod] = methodValue
+    methodValue[tagParameters] = tempParameter2InV3
 
-    paramArr := make([]interface{}, 2)
-    methodValue[tagParameters] = paramArr
-
-    paramMap = make(map[string]interface{})
-    paramMap[tagDescription] = "组织ID"
-    paramMap[tagIn] = "path"
-    paramMap["name"] = "namespace"
-    paramMap[tagRequired] = true
-    schemaMap = make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    paramArr[0] = paramMap
-
-    paramMap = make(map[string]interface{})
-    paramMap[tagDescription] = "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。"
-    paramMap[tagIn] = "path"
-    paramMap["name"] = "project"
-    paramMap[tagRequired] = true
-    schemaMap = make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    paramArr[1] = paramMap
     jsonByte, err := json.Marshal(resultMap)
     assert.Nil(t, err)
     if err != nil {
@@ -398,77 +245,33 @@ func TestGetParamstersNoBody(t *testing.T) {
 }
 
 func TestGetParametersDuplicate(t *testing.T) {
-    resultMap := make(map[string]interface{})
     pathMap := make(map[string]interface{})
-    resultMap[tagPaths] = pathMap
-    resultMap["version"] = "3.0.1"
+    resultMap := map[string]interface{}{tagPaths: pathMap, versionKey: versionVal}
     pathValue := make(map[string]interface{})
-    pathMap["/v1/{project_id}/git/repos/{namespace}/{project}/hooks"] = pathValue
-
-    comParamArr := make([]interface{}, 2)
-    pathValue[tagParameters] = comParamArr
-    paramMap := map[string]interface{}{tagDescription: "授权名称", tagIn: "header", "name": "X-Repo-Auth", tagRequired: true}
-    schemaMap := make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    comParamArr[0] = paramMap
-
-    paramMap = map[string]interface{}{tagDescription: "租户的project ID", tagIn: "path", "name": "project_id", tagRequired: true}
-    schemaMap = make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    comParamArr[1] = paramMap
+    pathMap[pathKey] = pathValue
+    pathValue[tagParameters] = tempParameter1InV3
 
     methodValue := make(map[string]interface{})
-    pathValue["POST"] = methodValue
+    pathValue[postMethod] = methodValue
 
-    paramArr := make([]interface{}, 2)
+    paramArr := tempParameter2InV3
     methodValue[tagParameters] = paramArr
 
-    paramMap = map[string]interface{}{tagDescription: "组织ID", tagIn: "path", "name": "namespace", tagRequired: true}
-    schemaMap = make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    paramArr[0] = paramMap
-
-    paramMap = map[string]interface{}{tagDescription: "仓库项目ID,如果含有“/”,需要将“/”替换为“:”。", tagIn: "path", "name": "project", tagRequired: true}
-    schemaMap = make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    paramArr[1] = paramMap
-
     // 重复参数
-    paramMap = map[string]interface{}{tagDescription: "租户的project ID-重复的", tagIn: "path", "name": "project_id", tagRequired: true}
-    schemaMap = make(map[string]interface{})
-    schemaMap[tagType] = "string"
-    paramMap[tagSchema] = schemaMap
-    paramArr[1] = paramMap
+    paramArr[0] = map[string]interface{}{
+        "description": "租户的project ID-重复的",
+        "in":          "path",
+        "name":        "project_id",
+        "required":    true,
+        "schema": map[string]interface{}{
+            "type": "string",
+        },
+    }
+    methodValue[tagParameters] = paramArr
 
-    requestBodyMap := make(map[string]interface{})
-    methodValue[tagRequestBody] = requestBodyMap
-    contentMap := make(map[string]interface{})
-    requestBodyMap[tagContent] = contentMap
-    applicationMap := make(map[string]interface{})
-    contentMap[tagApplicationJson] = applicationMap
-    schemaMap = make(map[string]interface{})
-    applicationMap[tagSchema] = schemaMap
-    schemaMap[tagRef] = "#/components/schemas/HookCreate"
+    methodValue[tagRequestBody] = tempParameter3InV3
 
-    componentsMap := make(map[string]interface{})
-    resultMap["components"] = componentsMap
-    schemasMap := make(map[string]interface{})
-    componentsMap["schemas"] = schemasMap
-    hookCreateMap := make(map[string]interface{})
-    schemasMap["HookCreate"] = hookCreateMap
-    propertiesMap := make(map[string]interface{})
-    hookCreateMap[tagProperties] = propertiesMap
-    secretMap := map[string]interface{}{tagDescription: "无法猜测的随机字符串,用于验证接收到的payloads。", tagType: "string", "maxLength": 256}
-    propertiesMap["secret"] = secretMap
-    urlMap := make(map[string]interface{})
-    propertiesMap["url"] = urlMap
-    urlMap[tagDescription] = "hook触发时的回调URL。"
-    urlMap[tagType] = "string"
-    urlMap["maxLength"] = 512
+    resultMap[componentsKey] = tempParameter4InV3
 
     jsonByte, err := json.Marshal(resultMap)
     assert.Nil(t, err)
@@ -491,28 +294,9 @@ func TestGetParametersDuplicate(t *testing.T) {
 }
 
 func TestMarshalXML(t *testing.T) {
-    testItem := []interface{}{
-        []interface{}{
-            []interface{}{
-                "ss", "bb", "rr",
-            },
-        },
-    }
-    body, err := xml.MarshalIndent(ApiRequestBodyItem(testItem), util.NullString, util.Tabs)
-    assert.Nil(t, err)
-    if err != nil {
+    if marshalArrayTypeXml(t) {
         return
     }
-    except := `<ApiRequestBodyItem>
-	<ApiRequestBodyItem>
-		<ApiRequestBodyItem>
-			<ApiRequestBodyItem>ss</ApiRequestBodyItem>
-			<ApiRequestBodyItem>bb</ApiRequestBodyItem>
-			<ApiRequestBodyItem>rr</ApiRequestBodyItem>
-		</ApiRequestBodyItem>
-	</ApiRequestBodyItem>
-</ApiRequestBodyItem>`
-    assert.Equal(t, except, string(body))
 
     testMap := map[string]interface{}{
         "app_name": "app",
@@ -529,7 +313,7 @@ func TestMarshalXML(t *testing.T) {
             "spring01", "spring02",
         },
     }
-    body, err = xml.MarshalIndent(ApiRequestBodyMap(testMap), util.NullString, util.Tabs)
+    body, err := xml.MarshalIndent(ApiRequestBodyMap(testMap), util.NullString, util.Tabs)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -550,7 +334,11 @@ func TestMarshalXML(t *testing.T) {
     assert.Contains(t, string(body), "<body>")
     assert.Contains(t, string(body), "</body>")
 
-    testMap = map[string]interface{}{
+    marshalComplexeXml(t)
+}
+
+func marshalComplexeXml(t *testing.T) {
+    testMap := map[string]interface{}{
         "app_name": "app",
         "wintertime": []interface{}{
             "2.2", "3.9",
@@ -576,7 +364,7 @@ func TestMarshalXML(t *testing.T) {
             },
         },
     }
-    body, err = xml.MarshalIndent(ApiRequestBodyMap(testMap), util.NullString, util.Tabs)
+    body, err := xml.MarshalIndent(ApiRequestBodyMap(testMap), util.NullString, util.Tabs)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -584,6 +372,32 @@ func TestMarshalXML(t *testing.T) {
     assert.Len(t, body, 794)
     assert.Contains(t, string(body), "<complexMap>")
     assert.Contains(t, string(body), "<xiaoxixi>")
+}
+
+func marshalArrayTypeXml(t *testing.T) bool {
+    testItem := []interface{}{
+        []interface{}{
+            []interface{}{
+                "ss", "bb", "rr",
+            },
+        },
+    }
+    body, err := xml.MarshalIndent(ApiRequestBodyItem(testItem), util.NullString, util.Tabs)
+    assert.Nil(t, err)
+    if err != nil {
+        return true
+    }
+    except := `<ApiRequestBodyItem>
+	<ApiRequestBodyItem>
+		<ApiRequestBodyItem>
+			<ApiRequestBodyItem>ss</ApiRequestBodyItem>
+			<ApiRequestBodyItem>bb</ApiRequestBodyItem>
+			<ApiRequestBodyItem>rr</ApiRequestBodyItem>
+		</ApiRequestBodyItem>
+	</ApiRequestBodyItem>
+</ApiRequestBodyItem>`
+    assert.Equal(t, except, string(body))
+    return false
 }
 
 func TestGetTypeFromRef(t *testing.T) {

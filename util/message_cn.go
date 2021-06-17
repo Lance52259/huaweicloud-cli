@@ -9,7 +9,7 @@ func paramDictCN() {
     dictCN[MSG_INVALID_PROFILE_VALUE_ERROR] = "无效的%s:%s"
     dictCN[MSG_OBS_SERVICE_CREDENTIAL_ERROR] = "OBS服务仅支持以AKSK模式调用,请检查您的入参或配置文件"
     dictCN[MSG_INVALID_AKSK_ERROR] = "无效的AK/SK,请检查您的入参或配置文件"
-    dictCN[MSG_PARAM_UNKNOW_TYPE_ERROR] = "不支持JSON文件中参数%s的值的类型"
+    dictCN[MSG_PARAM_UNKNOW_TYPE_ERROR] = "不支持参数%s的值的类型"
     dictCN[MSG_PARAM_JSON_PARSE_FAILED_ERROR] = "解析JSON文件构建请求body体参数失败:%s"
     dictCN[MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR] = "构建请求body体参数失败:数组参数索引越界,请重试"
     dictCN[MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR] = "格式化%s数据失败:%s,其结果将会被原样输出:"
@@ -127,7 +127,7 @@ func configDictCN() {
     dictCN[MSG_PROFILE_FORBID_ERROR] = "当命令行中传入AK/SK的时候,选项%s不能使用"
     dictCN[MSG_PROFILE_FORBID_WHEN_USERNAME_ERROR] = "当输入用户名密码的时候,选项%s不能使用"
     dictCN[MSG_CONFIGURE_PARAM_ERROR] = "参数%s的值长度限制不超过%s位字符"
-    dictCN[MSG_CONFIGURE_INIT_TIP] = "开始初始化配置,其中\"Secret Key\"输入内容匿名化处理,获取参数可参考'%s'"
+    dictCN[MSG_CONFIGURE_INIT_TIP] = "开始初始化配置,其中\"Secret Access Key\"输入内容匿名化处理,获取参数可参考'%s'"
     dictCN[MSG_CONFIG_TEST_SUCCESS] = "配置文件格式正确"
     dictCN[MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR] = "设置失败!当前profile为%s模式,仅AKSK模式支持配置domain-id"
 }
@@ -301,6 +301,8 @@ func openApiDictCN() {
     dictCN[MSG_MULTIPLE_VERSION_OPERATION_TIP] = "命令行中%s是多版本接口,默认使用该接口最新版本%s.若需指定其他版本,请将接口名修改为\"%s/版本号\""
     dictCN[MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS] = "调用失败,状态码:%s"
     dictCN[MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP] = "切换当前token失败,将使用原token访问目标接口"
+    dictCN[MSG_GET_PROJECT_ID_FAILED] = "获取项目ID失败"
+    dictCN[MSG_GET_DOMAIN_ID_FAILED] = "获取账号ID失败"
 }
 
 func otherDictCN() {

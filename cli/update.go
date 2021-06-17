@@ -290,18 +290,7 @@ func upgrade() error {
         return err
     }
 
-    randomString, err := util.GenerateRandomData(12)
-    if err != nil {
-        randomString = util.HCloud
-    }
-    tempDir := filepath.Join(os.TempDir(), randomString)
-    if err = os.MkdirAll(tempDir, 0755); err != nil {
-        tempDir = os.TempDir()
-    } else {
-        defer os.Remove(tempDir)
-    }
-
-    tempPath, err := writeNewHcloudTool(body, tempDir, fileName)
+    tempPath, err := writeNewHcloudTool(body, fileName)
     if err != nil {
         return err
     }
@@ -318,9 +307,10 @@ func upgrade() error {
     if err != nil {
         err = util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
     }
+    moveFileToUserPath()
     // 删除压缩包
     _ = os.Remove(tempPath)
-    moveFileToUserPath()
+    _ = os.Remove(filepath.Dir(tempPath))
     return err
 }
 
@@ -340,10 +330,19 @@ func moveFileToUserPath() {
 }
 
 // 下载压缩包至临时目录
-func writeNewHcloudTool(body []byte, tempDir, fileName string) (string, error) {
-    tempPath := filepath.Join(tempDir, fileName)
-    err := ioutil.WriteFile(tempPath, body, 0644)
+func writeNewHcloudTool(body []byte, fileName string) (string, error) {
+    randomString, err := util.GenerateRandomData(12)
     if err != nil {
+        randomString = util.HCloud
+    }
+    tempDir := filepath.Join(os.TempDir(), randomString)
+    if err = os.MkdirAll(tempDir, 0755); err != nil {
+        tempDir = os.TempDir()
+    }
+    tempPath := filepath.Join(tempDir, fileName)
+    err = ioutil.WriteFile(tempPath, body, 0644)
+    if err != nil {
+        _ = os.Remove(tempDir)
         if os.IsPermission(err) {
             return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, tempDir))
         }

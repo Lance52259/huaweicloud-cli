@@ -316,35 +316,29 @@ func TestDoConfigureCmd(t *testing.T) {
     profile.SetConfiguration(nil)
     assert.Equal(t, targetProfile, profile)
 
-    cmd = []string{"hcloud", "configure", "delete", "--cli-profile=test"}
-    doConfigureCmd(cmd, write)
-    profile, err = getCurrentProfile(param)
-    assert.NotNil(t, err)
-    profile.SetConfiguration(nil)
-    assert.Equal(t, config.Profile{}, profile)
+    configureHelp(t)
 
-    cmd = []string{"hcloud", "configure"}
+    _ = os.Remove(configPath)
+}
+
+func configureHelp(t *testing.T) {
+    cmd := []string{"hcloud", "configure"}
     write.Reset()
     doConfigureCmd(cmd, write)
     expect := "配置管理,进行profile配置添加、删除和修改等操作\n\nUsage:\n  hcloud configure <operation> --param1=value1 ..."
     assert.Contains(t, write.String(), expect)
-
     cmd = []string{"hcloud", "configure", "--help"}
     write.Reset()
     doConfigureCmd(cmd, write)
     assert.Contains(t, write.String(), expect)
-
     cmd = []string{"hcloud", "configure", "selp"}
     write.Reset()
     doConfigureCmd(cmd, write)
     assert.Contains(t, write.String(), expect)
-
     cmd = []string{"hcloud", "configure", "show", "--help"}
     write.Reset()
     doConfigureCmd(cmd, write)
     assert.Equal(t, doConfigureCmdExpect, write.String())
-
-    _ = os.Remove(configPath)
 }
 
 func TestDoLogCmd(t *testing.T) {

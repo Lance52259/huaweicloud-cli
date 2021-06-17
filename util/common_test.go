@@ -516,60 +516,63 @@ func TestGetPrettyJson(t *testing.T) {
 }
 
 func TestContestErrorCenterLink(t *testing.T) {
-    input := `{"error_msg": "Invalid instance ID format.","error_code": "DCS.4061", "error_ext_msg": null}`
     var bodyMap interface{}
-    err := ConvertStrToMap(input, &bodyMap)
+    err := ConvertStrToMap(`{"error_msg": "Invalid instance ID format.","error_code": "DCS.4061", "error_ext_msg": null}`, &bodyMap)
     assert.Nil(t, err)
     errorCenterLink := contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-    assert.True(t, strings.Contains(errorCenterLink, "DCS.4061"))
-    input = `{"error": {"code": 400,"message": "Access Key is invalid","title": "Bad Request"}}`
-    err = ConvertStrToMap(input, &bodyMap)
+    assert.Contains(t, errorCenterLink, "DCS.4061")
+
+    err = ConvertStrToMap(`{"error": {"code": 400,"message": "Access Key is invalid","title": "Bad Request"}}`, &bodyMap)
     assert.Nil(t, err)
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-    assert.True(t, strings.Contains(errorCenterLink, "errorcode"))
-    input = `{"code": 400,"element": "Bad Request","message": "The system received a request which cannot be recognized",
+    assert.Contains(t, errorCenterLink, "errorcode")
+
+    input := `{"code": 400,"element": "Bad Request","message": "The system received a request which cannot be recognized",
              "details": {"details": "The request is invalid.","code": "ces.0011"}}`
     err = ConvertStrToMap(input, &bodyMap)
     assert.Nil(t, err)
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-    assert.True(t, strings.Contains(errorCenterLink, "ces.0011"))
-    input = `{"errorCode": "DIS.4332","message": "app not found. "}`
-    err = ConvertStrToMap(input, &bodyMap)
+    assert.Contains(t, errorCenterLink, "ces.0011")
+
+    err = ConvertStrToMap(`{"errorCode": "DIS.4332","message": "app not found. "}`, &bodyMap)
     assert.Nil(t, err)
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-    assert.True(t, strings.Contains(errorCenterLink, "DIS.4332"))
-    input = `{"errCode": "DWS.0001","externalMessage": "Parameter error!"}`
-    err = ConvertStrToMap(input, &bodyMap)
+    assert.Contains(t, errorCenterLink, "DIS.4332")
+
+    err = ConvertStrToMap(`{"errCode": "DWS.0001","externalMessage": "Parameter error!"}`, &bodyMap)
     assert.Nil(t, err)
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-    assert.True(t, strings.Contains(errorCenterLink, "DWS.0001"))
+    assert.Contains(t, errorCenterLink, "DWS.0001")
+
     input = `{"result": null,"error": {"code": "DEV-31-50010","reason": "权限不足，请核对后再试。","url": null},"status": "error"}`
     err = ConvertStrToMap(input, &bodyMap)
     assert.Nil(t, err)
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-    assert.True(t, strings.Contains(errorCenterLink, "DEV-31-50010"))
-    input = `{"error": {"error_code": "CDN.0105","error_msg": "The acceleration domain name does not exist."}}`
-    err = ConvertStrToMap(input, &bodyMap)
+    assert.Contains(t, errorCenterLink, "DEV-31-50010")
+
+    err = ConvertStrToMap(`{"error": {"error_code": "CDN.0105","error_msg": "The acceleration domain name does not exist."}}`, &bodyMap)
     assert.Nil(t, err)
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-    assert.True(t, strings.Contains(errorCenterLink, "CDN.0105"))
+    assert.Contains(t, errorCenterLink, "CDN.0105")
+
     input = `{"request_id": "3324ce1d8e8f22e182f3908d0e8cb32b","code": "SMN.0005","message": "Parameter: TopicUrn is invalid."}`
     err = ConvertStrToMap(input, &bodyMap)
     assert.Nil(t, err)
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-    assert.True(t, strings.Contains(errorCenterLink, "SMN.0005"))
-    input = `{"errorcode": ["1109"]}`
-    err = ConvertStrToMap(input, &bodyMap)
+    assert.Contains(t, errorCenterLink, "SMN.0005")
+
+    err = ConvertStrToMap(`{"errorcode": ["1109"]}`, &bodyMap)
     assert.Nil(t, err)
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-    assert.True(t, strings.Contains(errorCenterLink, "1109"))
+    assert.Contains(t, errorCenterLink, "1109")
+
     input = `{"timestamp": "2020-11-23T01:52:46.900+0000","status": 500,"error": "Internal Server Error","message": 
              "IOTDA.000021-Operation not allowed. User not found by IAM token or the authorized user has not subscribed IOTDA service.",
              "path": "/v5/iot/08e382873800f38b2f19c01d69d28228/amqp-queues/08e38287-3800-f38b-2f19-c01d69d28228"}`
     err = ConvertStrToMap(input, &bodyMap)
     assert.Nil(t, err)
     errorCenterLink = contestErrorCenterLink(bodyMap, "HWCloudCliTest")
-    assert.True(t, strings.Contains(errorCenterLink, "errorcode"))
+    assert.Contains(t, errorCenterLink, "errorcode")
 }
 
 func TestUnicodeToChinese(t *testing.T) {
