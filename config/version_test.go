@@ -44,7 +44,7 @@ func TestShowVersion(t *testing.T) {
     write.Reset()
     ShowVersion(singleCmd, write)
     if !util.IsWindows() {
-        assert.Equal(t, GetVersion()+"\n", write.String())
+        assert.Equal(t, util.GetMessageWithOneParam(util.MSG_THE_CURRENT_VERSION_TIP, GetVersion())+"\n", write.String())
     }
 }
 

@@ -430,22 +430,18 @@ func getRegionForYaml(commandStr []string, service, operation string, isAutoComp
 
 // 从入参的profile和cli-profile参数中获取region信息
 func getRegionValueFromCmdProfile(cliProfileValue, nonCliProfileValue string) (region string) {
-    var profileName string
     c, err := config.GetConfiguration()
     if err != nil {
         util.CLIDebug("Get region from profile err: " + err.Error())
         return
     }
-    profileName = c.CurrentProfile
+    profileName := c.CurrentProfile
     if cliProfileValue != util.NullString {
         profileName = cliProfileValue
-    } else if cliProfileValue == util.NullString && nonCliProfileValue != util.NullString {
+    } else if nonCliProfileValue != util.NullString {
         profileName = nonCliProfileValue
     }
-    unquoteProfileName, err := strconv.Unquote(profileName)
-    if err == nil {
-        profileName = unquoteProfileName
-    }
+    profileName = unquoteValue(profileName)
     for _, profile := range c.Profiles {
         if profile.ProfileName == profileName {
             return profile.Region

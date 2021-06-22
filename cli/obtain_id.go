@@ -108,50 +108,77 @@ func setDomainIdByRemote(profile *config.Profile) {
     util.CLIDebug("Domain ID obtained.")
 }
 
-func setProjectIdByRemote(profile *config.Profile) {
+// 根据profile中的认证信息获取父级project
+func getParentProjectIdFromRemote(profile *config.Profile) (string, *Context) {
     region := profile.Region
     if region == util.NullString {
-        util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
         util.DebugAndLog("Failed to obtain the project ID because the region parameter is empty.")
-        return
+        return util.NullString, nil
     }
-    var getProjectIdCtx = &Context{queryParams: []string{"--name=" + region}, profile: profile}
+    getProjectIdCtx := &Context{queryParams: []string{"--name=" + region}, profile: profile}
     if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
         region = defaultRegionValue
     }
     if err := checkAndGetAuthYaml(getProjectIdApi, region, getProjectIdCtx); err != nil {
-        util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
         util.DebugAndLog("Failed to obtain the project ID: " + err.Error())
-        return
+        return util.NullString, nil
     }
     response, err := sendRequestForId(getProjectIdCtx)
     if err != nil {
-        util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
         util.DebugAndLog("Failed to send request when obtaining the project ID: " + err.Error())
-        return
+        return util.NullString, nil
     }
-    projectId, isNeedCreateProject, err := parseProjectId(response)
+    projectId, isNeedCreateProject, err := parseParentProjectId(response)
     if err != nil {
         if isNeedCreateProject && profile.AuthMode == meta.XAuthToken && config.IsGlobalService {
             util.DebugAndLog("No project ID is available. Create a project ID.")
             projectId, err = createProjectId(profile, region)
             if err != nil {
-                util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
                 util.DebugAndLog("Failed to create project ID: " + err.Error())
-                return
+                return util.NullString, nil
             }
             util.CLIDebug("Project ID created.")
         } else {
-            util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
             util.DebugAndLog("Failed to obtain the project ID: " + err.Error())
-            return
+            return util.NullString, nil
         }
     } else {
         util.CLIDebug("Project ID obtained.")
     }
-    if err = profile.SetProjectId(userProjectId, projectId); err != nil {
+    return projectId, getProjectIdCtx
+}
+
+// 获取父级project_id,再根据父级project_id获取子project_id
+func getProjectIdsFromRemote(profile *config.Profile) map[string]string {
+    projectIds := make(map[string]string, 0)
+    parentProjectId, parentProjectIdCtx := getParentProjectIdFromRemote(profile)
+    if parentProjectId != util.NullString {
+        projectIds[parentProjectId] = profile.Region
+    }
+    if parentProjectIdCtx == nil || parentProjectIdCtx.command == nil || parentProjectIdCtx.command.definition == nil {
+        return projectIds
+    }
+    parentProjectIdCtx.queryParams = []string{"--parent_id=" + parentProjectId, "--per_page=30", "--page=1"}
+    if parentProjectIdCtx.bodyParams != nil {
+        getAuthTemplate(parentProjectIdCtx.command.definition, parentProjectIdCtx.bodyParams)
+    }
+    response, err := sendRequestForId(parentProjectIdCtx)
+    if err != nil {
+        util.CLIDebug("Failed to send request when obtaining the project ID: " + err.Error())
+        return projectIds
+    }
+    parseChildProjectIds(response, &projectIds)
+    return projectIds
+}
+
+func setProjectIdByRemote(profile *config.Profile) {
+    projectId, _ := getParentProjectIdFromRemote(profile)
+    if projectId == util.NullString {
         util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
-        util.DebugAndLog("Incorrect project ID.")
+        return
+    }
+    if err := profile.SetProjectId(userProjectId, projectId); err != nil {
+        util.CLIDebug("Incorrect project ID.")
         return
     }
 }
@@ -229,19 +256,51 @@ func parseDomainId(response *http.Response) (string, error) {
     return util.NullString, err
 }
 
-func parseProjectId(response *http.Response) (string, bool, error) {
+func parseProjectIdResponse(response *http.Response) ([]interface{}, error) {
     dataMap, err := parseResponseToMap(response)
     if err != nil {
-        return util.NullString, false, err
+        return nil, err
     }
     projectIdInterface, ok := dataMap["projects"]
     if !ok {
-        return util.NullString, false, fmt.Errorf("incorrect response body")
+        return nil, fmt.Errorf("incorrect response body")
     }
 
     projectIdList, ok := projectIdInterface.([]interface{})
     if !ok {
-        return util.NullString, false, fmt.Errorf("the response body is not an array")
+        return nil, fmt.Errorf("the response body is not an array")
+    }
+    return projectIdList, nil
+}
+
+func parseChildProjectIds(response *http.Response, projectIds *map[string]string) {
+    projectIdList, err := parseProjectIdResponse(response)
+    if err != nil {
+        return
+    }
+    if len(projectIdList) == 0 {
+        return
+    }
+    for _, SingleProjectId := range projectIdList {
+        projectIdMap, ok := SingleProjectId.(map[string]interface{})
+        if !ok {
+            continue
+        }
+        if projectIdStr, ok := projectIdMap["id"].(string); ok {
+            if projectName, ok := projectIdMap["name"].(string); ok {
+                (*projectIds)[projectIdStr] = projectName
+            } else {
+                (*projectIds)[projectIdStr] = util.NullString
+            }
+        }
+    }
+    return
+}
+
+func parseParentProjectId(response *http.Response) (string, bool, error) {
+    projectIdList, err := parseProjectIdResponse(response)
+    if err != nil {
+        return util.NullString, false, err
     }
     if len(projectIdList) == 0 {
         return util.NullString, true, fmt.Errorf("the response body does not contain a project ID")

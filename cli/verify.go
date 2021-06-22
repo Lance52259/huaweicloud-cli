@@ -103,10 +103,7 @@ func setTableParams(cliContext *Context, apiDef *meta.ApiDefinition) {
     for _, inputParam := range paramSlice {
         paramKey, paramValue := getParamDetail(inputParam)
         for k, v := range config.ConfigureListParam {
-            if paramKey == v {
-                tableParam[k] = paramValue
-            }
-            if paramKey == config.ReservedParamLib[v] {
+            if paramKey == v || paramKey == config.ReservedParamLib[v] {
                 tableParam[k] = paramValue
                 break
             }

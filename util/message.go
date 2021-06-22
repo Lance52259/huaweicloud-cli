@@ -240,6 +240,7 @@ const (
     MSG_GET_API_REGION_LIST_ERROR                            = "GET_API_REGION_LIST_ERROR"
     MSG_GET_API_REGION_LIST_NULL                             = "GET_API_REGION_LIST_NULL"
     MSG_THE_LATEST_VERSION_TIP                               = "THE_LATEST_VERSION_TIP"
+    MSG_THE_CURRENT_VERSION_TIP                              = "THE_CURRENT_VERSION_TIP"
     MSG_FIND_HCLOUD_ERROR                                    = "FIND_HCLOUD_ERROR"
     MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR                  = "WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR"
     MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR             = "CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR"
@@ -408,6 +409,11 @@ const (
 
 // 错误日志分类打印
 func (errTag ErrTag) Errorln(a interface{}) {
+    defer func() {
+        if r := recover(); r != nil {
+            return
+        }
+    }()
     Error.Println(fmt.Sprint(errTag, a))
 }
 
