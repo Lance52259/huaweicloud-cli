@@ -55,7 +55,6 @@ func Executor(s string) {
     previousTextLen = 0
     previousBeforeCursor = util.NullString
     previousText = util.NullString
-    promptProjectIDs = false
     cmdStr := util.HCloud
     if s != util.NullString {
         cmdStr = util.HCloud + util.OneSpaceStr + strings.Trim(s, util.OneSpaceStr)

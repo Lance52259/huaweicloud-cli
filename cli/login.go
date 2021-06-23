@@ -127,7 +127,7 @@ func buildExchangeTokenCtx(hasProjectIdParam bool, changeTokenCtx *Context) erro
 }
 
 func checkAndGetAuthYaml(operation, region string, ctx *Context) error {
-    authCommand := &Command{service: iamServer}
+    authCommand := &Command{service: iamServer, isAutoComplete: util.InteractiveMode}
     tempLang := requestHeaderLang
     operationList, err := isOperationValid(authCommand, operation)
     if err != nil {

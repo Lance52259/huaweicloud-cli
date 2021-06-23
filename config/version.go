@@ -39,7 +39,7 @@ func ShowVersion(singleCmd []string, write io.Writer) {
         SingleCmdHelpWithoutParam(operation, description, write)
         return
     }
-    util.WarnWrite(write, util.GetMessageWithOneParam(util.MSG_THE_CURRENT_VERSION_TIP, GetVersion()))
+    util.InfoWrite(write, util.GetMessageWithOneParam(util.MSG_THE_CURRENT_VERSION_TIP, GetVersion()))
 }
 
 func SingleCmdHelpWithoutParam(operation string, description string, write io.Writer) {

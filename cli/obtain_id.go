@@ -178,6 +178,7 @@ func setProjectIdByRemote(profile *config.Profile) {
         return
     }
     if err := profile.SetProjectId(userProjectId, projectId); err != nil {
+        util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
         util.CLIDebug("Incorrect project ID.")
         return
     }
@@ -275,10 +276,7 @@ func parseProjectIdResponse(response *http.Response) ([]interface{}, error) {
 
 func parseChildProjectIds(response *http.Response, projectIds *map[string]string) {
     projectIdList, err := parseProjectIdResponse(response)
-    if err != nil {
-        return
-    }
-    if len(projectIdList) == 0 {
+    if err != nil || len(projectIdList) == 0 {
         return
     }
     for _, SingleProjectId := range projectIdList {

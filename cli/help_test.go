@@ -258,6 +258,9 @@ func TestGetOperationsFromRemote(t *testing.T) {
     _ = meta.SetDefaultPath()
     operations, err := getOperationsFromRemote("HWCloudCliTest", config.ApiListUrl)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.True(t, len(operations.ApiList) > 0)
 }
 

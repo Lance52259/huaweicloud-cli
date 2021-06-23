@@ -33,6 +33,9 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
     if !checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs) {
         return resultList
     }
+    if projectIdValue, _ := getReservedItemValueByName(complete.Parameter, userProjectId); projectIdValue == util.NullString {
+        promptProjectIDs = false
+    }
     if len(args) >= 1 {
         return complete.serviceAutoComplete()
     }
@@ -272,8 +275,7 @@ func (complete *Complete) buildSysParamValueSuggest(currentParamKey string, apiC
                 return paramSlice, true
             }
         }
-        paramValue, _ = getReservedItemValueByName(complete.Parameter, userProjectId)
-        if promptProjectIDs && paramValue != util.NullString {
+        if promptProjectIDs {
             return []prompt.Suggest{{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(configuration.CurrentProfile)}}, true
         }
     }
@@ -383,9 +385,8 @@ func (complete *Complete) completeParamValues(compCommand *Command, regionValue 
         return paramSlice
     }
     currentParamKey := complete.CurrentArgs[2:idx]
-    projectIdValue, _ := getReservedItemValueByName(complete.Parameter, userProjectId)
     if currentParamKey == config.Region || currentParamKey == config.RegionWithCli {
-        if promptProjectIDs && projectIdValue != util.NullString {
+        if promptProjectIDs {
             return []prompt.Suggest{{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(regionValue)}}
         }
         regionList, _, err := GetApiRegionList(compCommand)

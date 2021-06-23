@@ -1261,9 +1261,11 @@ func getOutPutParamsFromMap(paramMap map[string]string) (targetValue [3]string) 
         for k, v := range ConfigureListParam {
             if inputParamKey == v {
                 targetValueWithoutCli[k] = inputParamValue
+                break
             }
-            if inputParamKey == CLIParamSuffix+v {
+            if inputParamKey == ReservedParamLib[v] {
                 targetValueWithCli[k] = inputParamValue
+                break
             }
         }
 

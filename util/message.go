@@ -422,7 +422,7 @@ func (errTag ErrTag) FormatError(a interface{}) error {
     return errors.New(fmt.Sprint(errTag, a))
 }
 
-// 以流的形式打印日志
+// 以流的形式打印Warn日志
 func WarnWrite(write io.Writer, a ...interface{}) {
     if IsWindows() {
         Warnln(a...)
@@ -431,12 +431,21 @@ func WarnWrite(write io.Writer, a ...interface{}) {
     }
 }
 
-// 以流的形式打印日志
+// 以流的形式打印Note日志
 func NoteWrite(write io.Writer, a ...interface{}) {
     if IsWindows() {
         Noteln(a...)
     } else {
         fmt.Fprintf(write, "%s\n", color.New(color.OpBold, color.FgLightCyan).Sprint(a...))
+    }
+}
+
+// 以流的形式打印Info日志
+func InfoWrite(write io.Writer, a ...interface{}) {
+    if IsWindows() {
+        Infoln(a...)
+    } else {
+        fmt.Fprintf(write, "%s\n", color.New(color.OpBold, color.FgGreen).Sprint(a...))
     }
 }
 
