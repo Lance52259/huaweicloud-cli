@@ -240,6 +240,7 @@ const (
     MSG_GET_API_REGION_LIST_ERROR                            = "GET_API_REGION_LIST_ERROR"
     MSG_GET_API_REGION_LIST_NULL                             = "GET_API_REGION_LIST_NULL"
     MSG_THE_LATEST_VERSION_TIP                               = "THE_LATEST_VERSION_TIP"
+    MSG_THE_CURRENT_VERSION_TIP                              = "THE_CURRENT_VERSION_TIP"
     MSG_FIND_HCLOUD_ERROR                                    = "FIND_HCLOUD_ERROR"
     MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR                  = "WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR"
     MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR             = "CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR"
@@ -408,6 +409,11 @@ const (
 
 // 错误日志分类打印
 func (errTag ErrTag) Errorln(a interface{}) {
+    defer func() {
+        if r := recover(); r != nil {
+            return
+        }
+    }()
     Error.Println(fmt.Sprint(errTag, a))
 }
 
@@ -416,7 +422,7 @@ func (errTag ErrTag) FormatError(a interface{}) error {
     return errors.New(fmt.Sprint(errTag, a))
 }
 
-// 以流的形式打印日志
+// 以流的形式打印Warn日志
 func WarnWrite(write io.Writer, a ...interface{}) {
     if IsWindows() {
         Warnln(a...)
@@ -425,12 +431,21 @@ func WarnWrite(write io.Writer, a ...interface{}) {
     }
 }
 
-// 以流的形式打印日志
+// 以流的形式打印Note日志
 func NoteWrite(write io.Writer, a ...interface{}) {
     if IsWindows() {
         Noteln(a...)
     } else {
         fmt.Fprintf(write, "%s\n", color.New(color.OpBold, color.FgLightCyan).Sprint(a...))
+    }
+}
+
+// 以流的形式打印Info日志
+func InfoWrite(write io.Writer, a ...interface{}) {
+    if IsWindows() {
+        Infoln(a...)
+    } else {
+        fmt.Fprintf(write, "%s\n", color.New(color.OpBold, color.FgGreen).Sprint(a...))
     }
 }
 

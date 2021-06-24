@@ -65,7 +65,7 @@ func TestNewCLIContext(t *testing.T) {
 
     authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", "--project_id=2b31ed520xxxxxxebedb6e57xxxxxxxx"}
     assert.ElementsMatch(t, authParam, ctx.authParams)
-    assert.True(t, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
+    assert.True(t, useAnonymousProfile([]string{"access-key", "secret-key"}, ctx.authParams))
 
 }
 
@@ -115,7 +115,7 @@ func TestUseAnonymousProfile(t *testing.T) {
     }
     authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--project_id=06057688bxxxxxxxxxxfc01fb35c740d", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     assert.ElementsMatch(t, authParam, ctx.authParams)
-    assert.True(t, ctx.useAnonymousProfile([]string{"access-key", "secret-key"}))
+    assert.True(t, useAnonymousProfile([]string{"access-key", "secret-key"}, ctx.authParams))
 }
 
 func TestUseAnonymousParamCheck(t *testing.T) {
@@ -132,7 +132,7 @@ func TestUseAnonymousParamCheck(t *testing.T) {
     if err != nil {
         return
     }
-    checked := ctx.useAnonymousParamCheck()
+    checked := useAnonymousParamCheck(ctx.authParams)
     assert.Len(t, checked, 3)
 }
 
@@ -153,7 +153,7 @@ func TestGetAnonymousAKSK(t *testing.T) {
     assert.Nil(t, err)
     ctx, err := NewCLIContext(command, commonServiceCmd, region)
     assert.Nil(t, err)
-    accessKey, secretKey := ctx.getAnonymousAKSK()
+    accessKey, secretKey := getAnonymousAKSK(ctx.authParams)
     assert.True(t, len(accessKey) > 0)
     assert.True(t, len(secretKey) > 0)
 }

@@ -9,42 +9,49 @@ import (
     "testing"
 )
 
-func TestSetDomainIdByRemote(t *testing.T) {
-    SetInnerRequestFlag()
-    _ = meta.SetDefaultPath()
-    profile := &config.Profile{
+var (
+    tmpProfile = &config.Profile{
         AuthMode:        meta.AkSk,
         AccessKeyId:     "x",
         SecretAccessKey: "xxx",
         Region:          "xxx",
     }
-    setDomainIdByRemote(profile)
-    assert.Equal(t, util.NullString, profile.DomainId)
+)
+
+func TestSetDomainIdByRemote(t *testing.T) {
+    SetInnerRequestFlag()
+    _ = meta.SetDefaultPath()
+    setDomainIdByRemote(tmpProfile)
+    assert.Equal(t, util.NullString, tmpProfile.DomainId)
 }
 
 func TestSetProjectIdByRemote(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    profile := &config.Profile{
-        AuthMode:        meta.AkSk,
-        AccessKeyId:     "x",
-        SecretAccessKey: "xxx",
-        Region:          "xxx",
-    }
-    setProjectIdByRemote(profile)
-    assert.Equal(t, util.NullString, profile.ProjectId)
+    setProjectIdByRemote(tmpProfile)
+    assert.Equal(t, util.NullString, tmpProfile.ProjectId)
+}
+
+func TestGetParentProjectIdFromRemote(t *testing.T) {
+    SetInnerRequestFlag()
+    _ = meta.SetDefaultPath()
+    projectIdFromRemote, context := getParentProjectIdFromRemote(tmpProfile)
+    assert.Equal(t, util.NullString, projectIdFromRemote)
+    assert.Nil(t, context)
+}
+
+func TestGetProjectIdsFromRemote(t *testing.T) {
+    SetInnerRequestFlag()
+    _ = meta.SetDefaultPath()
+    projectIdsFromRemote, context := getParentProjectIdFromRemote(tmpProfile)
+    assert.Len(t, projectIdsFromRemote, 0)
+    assert.Nil(t, context)
 }
 
 func TestCreateProjectId(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    profile := &config.Profile{
-        AuthMode:        meta.AkSk,
-        AccessKeyId:     "x",
-        SecretAccessKey: "xxx",
-        Region:          "xxx",
-    }
-    projectId, err := createProjectId(profile, "cn-north-7")
+    projectId, err := createProjectId(tmpProfile, "cn-north-7")
     assert.NotNil(t, err)
     assert.Equal(t, util.NullString, projectId)
 }
@@ -52,13 +59,7 @@ func TestCreateProjectId(t *testing.T) {
 func TestGetPublicRegionList(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    profile := &config.Profile{
-        AuthMode:        meta.AkSk,
-        AccessKeyId:     "x",
-        SecretAccessKey: "xxx",
-        Region:          "xxx",
-    }
-    publicRegionList, err := getPublicRegionList(profile, "cn-north-7")
+    publicRegionList, err := getPublicRegionList(tmpProfile, "cn-north-7")
     assert.NotNil(t, err)
     assert.Nil(t, publicRegionList)
 }

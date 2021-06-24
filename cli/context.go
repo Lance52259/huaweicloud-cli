@@ -153,9 +153,9 @@ func isAuthParamWithCli(input string) (authParam, authParamWithCli bool) {
 }
 
 // 查看ctx.authParams的参数中是否有目标参数
-func (ctx *Context) useAnonymousProfile(targetParam []string) bool {
-    for index := 0; index < len(ctx.authParams); index++ {
-        paramKey, _ := getParamDetail(ctx.authParams[index])
+func useAnonymousProfile(targetParam, authParams []string) bool {
+    for index := 0; index < len(authParams); index++ {
+        paramKey, _ := getParamDetail(authParams[index])
         for _, v := range targetParam {
             if paramKey == v || paramKey == config.ReservedParamLib[v] {
                 return true
@@ -166,9 +166,9 @@ func (ctx *Context) useAnonymousProfile(targetParam []string) bool {
 }
 
 // 校验入参是否缺少获取权限信息相关的参数
-func (ctx *Context) useAnonymousParamCheck() []string {
+func useAnonymousParamCheck(authParams []string) []string {
     targetParamTemp := []string{config.UserName, config.Password, config.Domain}
-    for _, v := range ctx.authParams {
+    for _, v := range authParams {
         paramKey, _ := getParamDetail(v)
         for k, v := range targetParamTemp {
             if paramKey == v || paramKey == config.ReservedParamLib[v] {
@@ -216,9 +216,9 @@ func (ctx *Context) getInputJsonFile() error {
 }
 
 // 从ctx.authParams获取AK,SK
-func (ctx *Context) getAnonymousAKSK() (accessKey, secretKey string) {
-    for index := 0; index < len(ctx.authParams); index++ {
-        authParam := ctx.authParams[index]
+func getAnonymousAKSK(authParams []string) (accessKey, secretKey string) {
+    for index := 0; index < len(authParams); index++ {
+        authParam := authParams[index]
         paramKey, paramValue := getParamDetail(authParam)
         if (accessKey == util.NullString && paramKey == config.AccessKey) || paramKey == config.AccessKeyWithCli {
             accessKey = paramValue
@@ -246,9 +246,9 @@ func (ctx *Context) setProfile(regionValue string) error {
         }
     }
 
-    if ctx.useAnonymousProfile(AkSkAuthentication) {
+    if useAnonymousProfile(AkSkAuthentication, ctx.authParams) {
         err = createAndSetAnonymousProfile(ctx, tempProfile)
-    } else if ctx.useAnonymousProfile(UserAuthentication) {
+    } else if useAnonymousProfile(UserAuthentication, ctx.authParams) {
         err = createAndSetUserProfile(ctx, tempProfile)
     } else {
         err = setProfileFromConfig(ctx, tempProfile)
@@ -468,7 +468,7 @@ func SetInnerRequestFlag() {
     InnerRequestFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
 }
 
-// 从切片中获取目标预留的OutPut相关CLI系统参数的值，有cli-xx时取cli-xx的值，没有cli-xx时取原预留系统参数的值，两者都有时提示用户cli-xx优先识别
+// 从切片中获取与表格化输出相关的CLI系统参数的值,入参的切片参数已做优先级筛选：cli-xx优先于xx
 // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值;
 func getOutPutParamsFromSlice(paramSlice []string) (tableParam [3]string) {
     if len(paramSlice) == 0 {
@@ -477,10 +477,7 @@ func getOutPutParamsFromSlice(paramSlice []string) (tableParam [3]string) {
     for _, inputParam := range paramSlice {
         paramKey, paramValue := getParamDetail(inputParam)
         for k, v := range config.ConfigureListParam {
-            if paramKey == v {
-                tableParam[k] = paramValue
-            }
-            if paramKey == config.ReservedParamLib[v] {
+            if paramKey == v || paramKey == config.ReservedParamLib[v] {
                 tableParam[k] = paramValue
                 break
             }

@@ -18,6 +18,7 @@ var (
     currentBeforeCursorLen = 0
     previousBeforeCursor   = util.NullString
     previousText           = util.NullString
+    promptProjectIDs       = []string{}
 )
 
 // 进入交互式模式
