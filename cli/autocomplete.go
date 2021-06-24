@@ -33,9 +33,6 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
     if !checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs) {
         return resultList
     }
-    if projectIdValue, _ := getReservedItemValueByName(complete.Parameter, userProjectId); projectIdValue == util.NullString {
-        promptProjectIDs = false
-    }
     if len(args) >= 1 {
         return complete.serviceAutoComplete()
     }
@@ -275,7 +272,7 @@ func (complete *Complete) buildSysParamValueSuggest(currentParamKey string, apiC
                 return paramSlice, true
             }
         }
-        if promptProjectIDs {
+        if projectIdIsPrompted(complete.Parameter) {
             return []prompt.Suggest{{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(configuration.CurrentProfile)}}, true
         }
     }
@@ -386,7 +383,7 @@ func (complete *Complete) completeParamValues(compCommand *Command, regionValue 
     }
     currentParamKey := complete.CurrentArgs[2:idx]
     if currentParamKey == config.Region || currentParamKey == config.RegionWithCli {
-        if promptProjectIDs {
+        if projectIdIsPrompted(complete.Parameter) {
             return []prompt.Suggest{{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(regionValue)}}
         }
         regionList, _, err := GetApiRegionList(compCommand)
@@ -418,6 +415,31 @@ func (complete *Complete) completeParamValues(compCommand *Command, regionValue 
     return paramSlice
 }
 
+// 根据当前命令中的内容判断project_id的值是否来自于交互式提示
+func projectIdIsPrompted(params []string) bool {
+    if len(promptProjectIDs) == 0 {
+        return false
+    }
+    projectIdValue := util.NullString
+    for _, v := range params {
+        inputKey, inputValue := getParamDetail(v)
+        if inputKey == userProjectId {
+            projectIdValue = inputValue
+            break
+        }
+    }
+    if projectIdValue == util.NullString {
+        promptProjectIDs = []string{}
+        return false
+    }
+    for _, projectId := range promptProjectIDs {
+        if unquoteValue(projectIdValue) == projectId {
+            return true
+        }
+    }
+    return false
+}
+
 // 仅交互式模式下支持补全projectID值
 func completeProjectID(serviceCategory string, innerParam meta.InnerParam) bool {
     return util.InteractiveMode && innerParam.Position == string(path) && strings.EqualFold(innerParam.ParamName, userProjectId) && !isSpecialCategory(serviceCategory)
@@ -426,6 +448,7 @@ func completeProjectID(serviceCategory string, innerParam meta.InnerParam) bool 
 // 自动补全projectID值
 func (complete *Complete) completeProjectIDValue(regionValue string) []prompt.Suggest {
     var paramSlice []prompt.Suggest
+    promptProjectIDs = []string{}
     currentProfile := config.Profile{Region: regionValue}
     if err := buildPromptProjectIdProfile(&currentProfile, complete.Parameter); err != nil {
         return paramSlice
@@ -433,8 +456,8 @@ func (complete *Complete) completeProjectIDValue(regionValue string) []prompt.Su
     projectIds := getProjectIdsFromRemote(&currentProfile)
     for projectId, projectName := range projectIds {
         paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + userProjectId + util.EqualSign + strconv.Quote(projectId), Description: "ProjectName: " + projectName})
+        promptProjectIDs = append(promptProjectIDs, projectId)
     }
-    promptProjectIDs = len(paramSlice) > 0
     return paramSlice
 }
 

@@ -742,3 +742,28 @@ func TestBuildPromptProjectIdProfile(t *testing.T) {
     err = buildPromptProjectIdProfile(&currentProfile, params)
     assert.NotNil(t, err)
 }
+
+func TestProjectIdIsPrompted(t *testing.T) {
+    tmpProjectIDs := promptProjectIDs
+    promptProjectIDs = []string{}
+    params := []string{
+        "--project_id=\"sss\"",
+    }
+    hasPrompted := projectIdIsPrompted(params)
+    assert.False(t, hasPrompted)
+
+    hasPrompted = projectIdIsPrompted([]string{})
+    assert.False(t, hasPrompted)
+
+    promptProjectIDs = append(promptProjectIDs, "sss")
+    hasPrompted = projectIdIsPrompted(params)
+    assert.True(t, hasPrompted)
+
+    hasPrompted = projectIdIsPrompted([]string{"--project_id=sss"})
+    assert.True(t, hasPrompted)
+
+    hasPrompted = projectIdIsPrompted([]string{})
+    assert.False(t, hasPrompted)
+    assert.Len(t, promptProjectIDs, 0)
+    promptProjectIDs = tmpProjectIDs
+}
