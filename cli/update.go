@@ -322,7 +322,7 @@ func moveFileToUserPath() {
         if renameErr != nil {
             util.CLIDebug("Failed to move the README file.")
         }
-        renameErr = os.Rename(filepath.Join(util.CliHome, "OpenSourceSoftwareNotice.doc"), filepath.Join(homePath, "OpenSourceSoftwareNotice.doc"))
+        renameErr = os.Rename(filepath.Join(util.CliHome, "OpenSourceSoftwareNotice.md"), filepath.Join(homePath, "OpenSourceSoftwareNotice.md"))
         if renameErr != nil {
             util.CLIDebug("Failed to move the OpenSourceSoftwareNotice file.")
         }
