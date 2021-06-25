@@ -98,7 +98,7 @@ func updateDictEN() {
     dictEN[MSG_UPDATE_USER_DISAGREE] = "Upgrade canceled."
     dictEN[MSG_VERSION_USAGE_TIP] = "Print the CLI version."
     dictEN[MSG_THE_LATEST_VERSION_TIP] = "The current version %s is the latest version. No upgrade is required."
-    dictEN[MSG_THE_CURRENT_VERSION_TIP] = "The current version is %s."
+    dictEN[MSG_THE_CURRENT_VERSION_TIP] = "The current version is %s"
     dictEN[MSG_CHECK_SHA256_VALUE_TIP] = "Upgrade failed. Failed to verify the integrity of the upgrade package."
     dictEN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "The obtained CLI tool of the latest version is abnormal."
     dictEN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "Failed to delete the file .hcloud.exe.old."
