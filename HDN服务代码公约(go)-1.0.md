@@ -27,7 +27,7 @@
 | git          | .gitignore                    | 包含忽略的文件内容，必须将IDE的配置，二进制文件，临时文件排除 |
 | 说明         | doc                           | 项目说明文件，详细说明项目的功能等信息                      |  
 | 说明         | README.md                     | 项目说明文件，随二进制文件打包进压缩包供用户使用             |  
-| 说明         | OpenSourceSoftwareNotice.doc  | 首层依赖的版权声明和许可文本                               |
+| 说明         | OpenSourceSoftwareNotice.md   | 依赖包的版权声明和许可文本                               |
 | 依赖包管理   | go.mod                         | 主动依赖包的坐标信息                                      |
 | 依赖包管理   | go.sum                         | 所有依赖包的坐标信息和hash值                              |
 

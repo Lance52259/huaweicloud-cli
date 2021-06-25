@@ -36,10 +36,10 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build  -ldflags "${flags}" -o ../../h
 cd ../../
 if [ ${envType} == beta ]
 then
-	zip ${Package_NAME}-windows-amd64-beta.zip hcloud.exe README.md OpenSourceSoftwareNotice.doc
+	zip ${Package_NAME}-windows-amd64-beta.zip hcloud.exe README.md OpenSourceSoftwareNotice.md
 	sha256sum ${Package_NAME}-windows-amd64-beta.zip > ${Package_NAME}-windows-amd64-beta.zip.sha256
 else
-	zip ${Package_NAME}-windows-amd64.zip hcloud.exe README.md OpenSourceSoftwareNotice.doc
+	zip ${Package_NAME}-windows-amd64.zip hcloud.exe README.md OpenSourceSoftwareNotice.md
 	sha256sum ${Package_NAME}-windows-amd64.zip > ${Package_NAME}-windows-amd64.zip.sha256
 fi
 rm -f ./hcloud.exe
@@ -50,10 +50,10 @@ CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build  -ldflags "${flags}" -o ../../hc
 cd ../../
 if [ ${envType} == beta ]
 then
-	tar zcvf ${Package_NAME}-mac-amd64-beta.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
+	tar zcvf ${Package_NAME}-mac-amd64-beta.tar.gz hcloud README.md OpenSourceSoftwareNotice.md
 	sha256sum ${Package_NAME}-mac-amd64-beta.tar.gz > ${Package_NAME}-mac-amd64-beta.tar.gz.sha256
 else
-	tar zcvf ${Package_NAME}-mac-amd64.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
+	tar zcvf ${Package_NAME}-mac-amd64.tar.gz hcloud README.md OpenSourceSoftwareNotice.md
 	sha256sum ${Package_NAME}-mac-amd64.tar.gz > ${Package_NAME}-mac-amd64.tar.gz.sha256
 fi
 rm -f ./hcloud
@@ -64,10 +64,10 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build  -ldflags "${flags}" -o ../../hcl
 cd ../../
 if [ ${envType} == beta ]
 then
-	tar zcvf ${Package_NAME}-linux-amd64-beta.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
+	tar zcvf ${Package_NAME}-linux-amd64-beta.tar.gz hcloud README.md OpenSourceSoftwareNotice.md
 	sha256sum ${Package_NAME}-linux-amd64-beta.tar.gz > ${Package_NAME}-linux-amd64-beta.tar.gz.sha256
 else
-	tar zcvf ${Package_NAME}-linux-amd64.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
+	tar zcvf ${Package_NAME}-linux-amd64.tar.gz hcloud README.md OpenSourceSoftwareNotice.md
 	sha256sum ${Package_NAME}-linux-amd64.tar.gz > ${Package_NAME}-linux-amd64.tar.gz.sha256
 fi
 rm -f ./hcloud
@@ -79,10 +79,10 @@ CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build  -ldflags "${flags}" -o ../../hcl
 cd ../../
 if [ ${envType} == beta ]
 then
-	tar zcvf ${Package_NAME}-linux-arm64-beta.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
+	tar zcvf ${Package_NAME}-linux-arm64-beta.tar.gz hcloud README.md OpenSourceSoftwareNotice.md
 	sha256sum ${Package_NAME}-linux-arm64-beta.tar.gz > ${Package_NAME}-linux-arm64-beta.tar.gz.sha256
 else
-	tar zcvf ${Package_NAME}-linux-arm64.tar.gz hcloud README.md OpenSourceSoftwareNotice.doc
+	tar zcvf ${Package_NAME}-linux-arm64.tar.gz hcloud README.md OpenSourceSoftwareNotice.md
 	sha256sum ${Package_NAME}-linux-arm64.tar.gz > ${Package_NAME}-linux-arm64.tar.gz.sha256
 fi
 rm -f ./hcloud

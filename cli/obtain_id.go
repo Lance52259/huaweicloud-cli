@@ -150,7 +150,7 @@ func getParentProjectIdFromRemote(profile *config.Profile) (string, *Context) {
 
 // 获取父级project_id,再根据父级project_id获取子project_id
 func getProjectIdsFromRemote(profile *config.Profile) map[string]string {
-    projectIds := make(map[string]string, 0)
+    projectIds := make(map[string]string)
     parentProjectId, parentProjectIdCtx := getParentProjectIdFromRemote(profile)
     if parentProjectId != util.NullString {
         projectIds[parentProjectId] = profile.Region
@@ -292,7 +292,6 @@ func parseChildProjectIds(response *http.Response, projectIds *map[string]string
             }
         }
     }
-    return
 }
 
 func parseParentProjectId(response *http.Response) (string, bool, error) {
