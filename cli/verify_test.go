@@ -460,7 +460,7 @@ func TestCheckAndSetParamValue(t *testing.T) {
 
 func TestCheckAndSetParamValueArray(t *testing.T) {
     var upItem interface{}
-    params := []string{"--1.1=test01", "--1.2=test02", "--1.3=爱咋咋地吧", "--2.1=啥呀这是"}
+    params := []string{"--1.1=test01", "--1.2=test02", "--1.3=数组嵌套测试01", "--2.1=数组嵌套测试02"}
     upItemArray := []interface{}{
         []interface{}{util.NullString, util.NullString, util.NullString},
         []interface{}{util.NullString},
@@ -499,6 +499,9 @@ func TestCheckAndSetParamValueArray(t *testing.T) {
         }
     }
     assert.Equal(t, "test01", upItemArray[0].([]interface{})[0])
+    assert.Equal(t, "test02", upItemArray[0].([]interface{})[1])
+    assert.Equal(t, "数组嵌套测试01", upItemArray[0].([]interface{})[2])
+    assert.Equal(t, "数组嵌套测试02", upItemArray[1].([]interface{})[0])
 }
 
 func TestGetAndCheckArrayIdx(t *testing.T) {
