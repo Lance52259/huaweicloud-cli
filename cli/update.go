@@ -450,3 +450,14 @@ func getLatestVersion() (string, error) {
     version = strings.ReplaceAll(version, "\r", util.NullString)
     return version, nil
 }
+
+func promptUpdate() {
+    if !util.InteractiveMode && isAlreadyTimeOut(promptUpdateTag) {
+        if latestVersion, err := getLatestVersion(); err == nil {
+            if !strings.EqualFold(config.GetVersion(), latestVersion) {
+                util.Warnln(util.GetMessageWithOneParam(util.MSG_CAN_UPDATE_TIP, latestVersion))
+            }
+            saveReport(promptUpdateTag)
+        }
+    }
+}

@@ -6,6 +6,7 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
+    "hwcloudcli/util"
     "net/http"
     "testing"
 )
@@ -29,25 +30,6 @@ var contextToTestHeaderParam = &Context{
     profile: &config.Profile{
         DomainId: "654321",
     },
-}
-
-func TestBuildRequest(t *testing.T) {
-    endpoint := "www.test.com"
-    path := "/hello"
-    mode := meta.AkSk
-    expectCliRequest := &meta.CLIRequest{
-        AuthMode: meta.AkSk,
-        Method:   getMethod,
-        Scheme:   tagHttps,
-        Host:     endpoint,
-        Path:     path,
-    }
-
-    cliRequest := buildRequest(endpoint, path, mode)
-
-    assert.Equal(t, expectCliRequest.Host, cliRequest.Host)
-    assert.Equal(t, expectCliRequest.Path, cliRequest.Path)
-    assert.Equal(t, expectCliRequest.AuthMode, cliRequest.AuthMode)
 }
 
 func TestBuildQuery(t *testing.T) {
@@ -379,8 +361,7 @@ func TestBuildHeader(t *testing.T) {
     assert.Equal(t, []string{"--tsvMod=333|444", "--X-Language=zh-cn"}, cliRequest.Headers)
 }
 
-func TestBuildCookie(t *testing.T) {
-    // cookie参数以jsonInput形式传入
+func TestBuildCookieJsonInput(t *testing.T) {
     ctx := &Context{
         jsonInput: &JsonInputMap{
             Cookie: map[string]interface{}{
@@ -399,15 +380,9 @@ func TestBuildCookie(t *testing.T) {
     }
     assert.Len(t, cliRequest.Cookie, 4)
     assert.Contains(t, cliRequest.Cookie, "--sidString=blue")
-    // cookie参数以普通形式传入
-    if err = paramsInCookie(t); err != nil {
-        return
-    }
-    // 不支持的参数类型
-    unsupportedParamTypeInCookie(t)
 }
 
-func unsupportedParamTypeInCookie(t *testing.T) {
+func TestBuildCookieNoSupport(t *testing.T) {
     ctx := &Context{
         jsonInput: &JsonInputMap{
             Cookie: map[string]interface{}{
@@ -436,7 +411,7 @@ func unsupportedParamTypeInCookie(t *testing.T) {
     assert.NotNil(t, err)
 }
 
-func paramsInCookie(t *testing.T) error {
+func TestBuildCookieOrdinary(t *testing.T) {
     ctx := &Context{
         command: &Command{
             service: "HWCloudCliTestTriple",
@@ -461,10 +436,46 @@ func paramsInCookie(t *testing.T) error {
     cliRequest := &meta.CLIRequest{}
     err := ctx.buildCookie(cliRequest)
     assert.Nil(t, err)
-    if err != nil {
-        return err
+    if err == nil {
+        assert.Len(t, cliRequest.Cookie, 2)
+        assert.Contains(t, cliRequest.Cookie, "--sidNumber=2222.555")
     }
-    assert.Len(t, cliRequest.Cookie, 2)
-    assert.Contains(t, cliRequest.Cookie, "--sidNumber=2222.555")
-    return nil
+}
+
+func TestAssignmentToPath(t *testing.T) {
+    srcTemplate := "/v3/projects/{{project_id}}/{{domain_id}}"
+    ctx := make(map[string]string, 2)
+    ctx["project_id"] = "project"
+    dstSrc := assignmentToPath(srcTemplate, ctx)
+    assert.Equal(t, "/v3/projects/project/{{domain_id}}", dstSrc)
+    ctx["domain_id"] = "domain"
+    dstSrc = assignmentToPath(srcTemplate, ctx)
+    assert.Equal(t, "/v3/projects/project/domain", dstSrc)
+    srcTemplate = "/v3/projects/{{project_id}}/{{domain_id}}/{{project_id}}"
+    dstSrc = assignmentToPath(srcTemplate, ctx)
+    assert.Equal(t, "/v3/projects/project/domain/project", dstSrc)
+}
+
+func TestIsPathValid(t *testing.T) {
+    path := "/v3/projects/{{project_id}}/{{domain_id}}"
+    err := isPathValid(path)
+    assert.NotNil(t, err)
+    if err != nil {
+        assert.Equal(t, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, "project_id"), err.Error())
+    }
+    path = "/v3/projects/{{project_id"
+    err = isPathValid(path)
+    assert.NotNil(t, err)
+    if err != nil {
+        assert.Equal(t, util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path), err.Error())
+    }
+    path = "/v3/projects/{project_id}"
+    err = isPathValid(path)
+    assert.NotNil(t, err)
+    if err != nil {
+        assert.Equal(t, util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path), err.Error())
+    }
+    path = "/v3/projects/project/domain"
+    err = isPathValid(path)
+    assert.Nil(t, err)
 }

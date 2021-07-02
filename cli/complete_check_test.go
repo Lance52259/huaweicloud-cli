@@ -23,6 +23,28 @@ var (
 
 func TestGetHiddenParams(t *testing.T) {
     compCommand := &Command{service: "HWCloudCliTest", definition: &meta.ApiDefinition{Params: currentInnerParams}, isAutoComplete: true}
+    complete := Complete{Parameter: []string{"--region=cc", "--id.1=cc", "--idd.aa=ww", "--test.test1=uu"}}
+    itemParamMap := make(map[string]string, len(complete.Parameter))
+    userDefinedParamMap := make(map[string]string, len(complete.Parameter))
+    _, _, err := complete.getHiddenParams(compCommand, &itemParamMap, &userDefinedParamMap)
+    assert.NotNil(t, err)
+
+    complete.Parameter = []string{"--region=cc", "--id.{*}=ss", "--help", "--dryrun"}
+    itemParamMap = make(map[string]string, len(complete.Parameter))
+    userDefinedParamMap = make(map[string]string, len(complete.Parameter))
+    hidden, hasRegion, err := complete.getHiddenParams(compCommand, &itemParamMap, &userDefinedParamMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.True(t, hasRegion)
+    assert.ElementsMatch(t, append(hiddenParams, "region", "--help", "--dryrun"), hidden)
+    assert.Len(t, itemParamMap, 0)
+    assert.Len(t, userDefinedParamMap, 1)
+}
+
+func TestGetHiddenParamsArray(t *testing.T) {
+    compCommand := &Command{service: "HWCloudCliTest", definition: &meta.ApiDefinition{Params: currentInnerParams}, isAutoComplete: true}
     complete := Complete{Parameter: []string{"--aa=bb", "--id.1=cc", "--id.{*}=vv", "--group.1.id=rr", "--group.2.id=rr"}}
     itemParamMap := make(map[string]string, len(complete.Parameter))
     userDefinedParamMap := make(map[string]string, len(complete.Parameter))
@@ -32,15 +54,17 @@ func TestGetHiddenParams(t *testing.T) {
         return
     }
     assert.False(t, hasRegion)
-    except := append(hiddenParams, "aa")
-    assert.ElementsMatch(t, except, hidden)
+    assert.ElementsMatch(t, append(hiddenParams, "aa"), hidden)
     assert.Len(t, itemParamMap, 2)
     assert.Equal(t, "id.1", itemParamMap["id.[N]"])
     assert.Equal(t, "group.2.id", itemParamMap["group.[N].id"])
     assert.Len(t, userDefinedParamMap, 1)
 
     complete.Parameter = []string{"--aa=bb", "--id.1=cc", "--id.{*}=vv", "--group.[N].id=rr"}
-    inCorrectParam(complete, compCommand, t)
+    itemParamMap = make(map[string]string, len(complete.Parameter))
+    userDefinedParamMap = make(map[string]string, len(complete.Parameter))
+    _, _, err = complete.getHiddenParams(compCommand, &itemParamMap, &userDefinedParamMap)
+    assert.NotNil(t, err)
 
     complete.Parameter = []string{"--region=cc", "--group.2.id=rr", "--group.1.id=rr", "--group.3.id=rr", "--id.{*}=vv", "--test.test1=uu"}
     itemParamMap = make(map[string]string, len(complete.Parameter))
@@ -51,55 +75,24 @@ func TestGetHiddenParams(t *testing.T) {
         return
     }
     assert.True(t, hasRegion)
-    except = append(hiddenParams, "region", "test.test1")
-    assert.ElementsMatch(t, except, hidden)
+    assert.ElementsMatch(t, append(hiddenParams, "region", "test.test1"), hidden)
     assert.Len(t, itemParamMap, 1)
     assert.Equal(t, "group.3.id", itemParamMap["group.[N].id"])
     assert.Len(t, userDefinedParamMap, 1)
 
-    complete.Parameter = []string{"--region=cc", "--id.1=cc", "--idd.aa=ww", "--test.test1=uu"}
-    inCorrectParam(complete, compCommand, t)
-
-    complete.Parameter = []string{"--region=cc", "--id.{*}=ss", "--help", "--dryrun"}
+    compCommand.service = meetingServer
+    complete.Parameter = []string{"--aa=bb", "--id.1=cc", "--id.2=rc", "--id.{*}=vv", "--id.nn=vv", "--test.bb.1=mm"}
     itemParamMap = make(map[string]string, len(complete.Parameter))
     userDefinedParamMap = make(map[string]string, len(complete.Parameter))
     hidden, hasRegion, err = complete.getHiddenParams(compCommand, &itemParamMap, &userDefinedParamMap)
     assert.Nil(t, err)
-    if err != nil {
-        return
+    if err == nil {
+        assert.False(t, hasRegion)
+        assert.ElementsMatch(t, append(denyAkSkHiddenParams, "aa"), hidden)
+        assert.Len(t, itemParamMap, 1)
+        assert.Equal(t, "id.2", itemParamMap["id.[N]"])
+        assert.Len(t, userDefinedParamMap, 2)
     }
-    assert.True(t, hasRegion)
-    except = append(hiddenParams, "region", "--help", "--dryrun")
-    assert.ElementsMatch(t, except, hidden)
-    assert.Len(t, itemParamMap, 0)
-    assert.Len(t, userDefinedParamMap, 1)
-
-    getHiddenParamsFromSpecialService(complete, compCommand, t)
-}
-
-func getHiddenParamsFromSpecialService(complete Complete, compCommand *Command, t *testing.T) {
-    complete.Parameter = []string{"--aa=bb", "--id.1=cc", "--id.2=rc", "--id.{*}=vv", "--id.nn=vv", "--test.bb.1=mm"}
-    itemParamMap := make(map[string]string, len(complete.Parameter))
-    userDefinedParamMap := make(map[string]string, len(complete.Parameter))
-    compCommand.service = meetingServer
-    hidden, hasRegion, err := complete.getHiddenParams(compCommand, &itemParamMap, &userDefinedParamMap)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    assert.False(t, hasRegion)
-    except := append(denyAkSkHiddenParams, "aa")
-    assert.ElementsMatch(t, except, hidden)
-    assert.Len(t, itemParamMap, 1)
-    assert.Equal(t, "id.2", itemParamMap["id.[N]"])
-    assert.Len(t, userDefinedParamMap, 2)
-}
-
-func inCorrectParam(complete Complete, compCommand *Command, t *testing.T) {
-    itemParamMap := make(map[string]string, len(complete.Parameter))
-    userDefinedParamMap := make(map[string]string, len(complete.Parameter))
-    _, _, err := complete.getHiddenParams(compCommand, &itemParamMap, &userDefinedParamMap)
-    assert.NotNil(t, err)
 }
 
 func TestItemParamKey(t *testing.T) {

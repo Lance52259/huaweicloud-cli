@@ -369,8 +369,6 @@ func TestCheckNotBodyParam(t *testing.T) {
     err = checkNotBodyParam("aaa", innerParam)
     assert.Nil(t, err)
 
-    checkMaxAndMinValue(t)
-
     innerParam = meta.InnerParam{
         Position:  paramPositionQuery,
         ParamType: "boolean",
@@ -385,7 +383,7 @@ func TestCheckNotBodyParam(t *testing.T) {
     assert.Nil(t, err)
 }
 
-func checkMaxAndMinValue(t *testing.T) {
+func TestCheckNotBodyParamMaxAndMin(t *testing.T) {
     innerParam := meta.InnerParam{
         Position:  paramPositionQuery,
         ParamType: "integer",
@@ -458,15 +456,15 @@ func TestCheckAndSetParamValue(t *testing.T) {
         }
     }
     assert.Equal(t, "123", upItemMap["body.external_fields.paramJson"].(map[string]interface{})["id"])
-
-    checkArrayParamValue(upItem, t)
 }
 
-func checkArrayParamValue(upItem interface{}, t *testing.T) {
-    params := []string{"--1.1=hahaha", "--1.2=hahahahha", "--1.3=爱咋咋地吧", "--2.1=啥呀这是"}
-    upItemArray := make([]interface{}, 2)
-    upItemArray[0] = []interface{}{util.NullString, util.NullString, util.NullString}
-    upItemArray[1] = []interface{}{util.NullString}
+func TestCheckAndSetParamValueArray(t *testing.T) {
+    var upItem interface{}
+    params := []string{"--1.1=test01", "--1.2=test02", "--1.3=数组嵌套测试01", "--2.1=数组嵌套测试02"}
+    upItemArray := []interface{}{
+        []interface{}{util.NullString, util.NullString, util.NullString},
+        []interface{}{util.NullString},
+    }
     innerParam := meta.InnerParam{ParamName: "[N].[N]", Required: false,
         Position: paramPositionBody, ParamType: "array<array<string>>", Usage: "数组嵌套参数类型。"}
     var keys []string
@@ -500,7 +498,10 @@ func checkArrayParamValue(upItem interface{}, t *testing.T) {
             return
         }
     }
-    assert.Equal(t, "hahaha", upItemArray[0].([]interface{})[0])
+    assert.Equal(t, "test01", upItemArray[0].([]interface{})[0])
+    assert.Equal(t, "test02", upItemArray[0].([]interface{})[1])
+    assert.Equal(t, "数组嵌套测试01", upItemArray[0].([]interface{})[2])
+    assert.Equal(t, "数组嵌套测试02", upItemArray[1].([]interface{})[0])
 }
 
 func TestGetAndCheckArrayIdx(t *testing.T) {
@@ -700,4 +701,44 @@ func TestCheckCompParamFormatAndDup(t *testing.T) {
     complete.CurrentArgs = "--profile="
     dup = checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs)
     assert.True(t, dup)
+}
+
+func TestCheckLogSetParam(t *testing.T) {
+    paramMap := make(map[string]string)
+    logMap := make(map[string]int, 4)
+    paramMap["retention-period"] = "test"
+    _, err := checkLogSetParam(paramMap)
+    assert.NotNil(t, err)
+    paramMap["retention-period"] = "30"
+    result, err := checkLogSetParam(paramMap)
+    assert.Nil(t, err)
+    logMap["retention-period"] = 30
+    assert.Equal(t, logMap, result)
+
+    paramMap["max-file-size"] = "test"
+    _, err = checkLogSetParam(paramMap)
+    assert.NotNil(t, err)
+    paramMap["max-file-size"] = "10"
+    result, err = checkLogSetParam(paramMap)
+    assert.Nil(t, err)
+    logMap["max-file-size"] = 10
+    assert.Equal(t, logMap, result)
+
+    paramMap["max-file-num"] = "test"
+    _, err = checkLogSetParam(paramMap)
+    assert.NotNil(t, err)
+    paramMap["max-file-num"] = "10"
+    result, err = checkLogSetParam(paramMap)
+    assert.Nil(t, err)
+    logMap["max-file-num"] = 10
+    assert.Equal(t, logMap, result)
+
+    paramMap["level"] = "test"
+    _, err = checkLogSetParam(paramMap)
+    assert.NotNil(t, err)
+    paramMap["level"] = "info"
+    result, err = checkLogSetParam(paramMap)
+    assert.Nil(t, err)
+    logMap["level"] = 4
+    assert.Equal(t, logMap, result)
 }

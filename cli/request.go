@@ -108,16 +108,6 @@ func buildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, e
     return client, nil
 }
 
-func buildRequest(endpoint string, path string, mode meta.AuthMode) *meta.CLIRequest {
-    cliRequest := new(meta.CLIRequest)
-    cliRequest.Method = getMethod
-    cliRequest.Scheme = tagHttps
-    cliRequest.Host = endpoint
-    cliRequest.Path = path
-    cliRequest.AuthMode = mode
-    return cliRequest
-}
-
 func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) {
     if !strings.EqualFold(obsServer, ctx.command.service) {
         return
@@ -222,6 +212,38 @@ func (ctx *Context) buildQuery(cliRequest *meta.CLIRequest) error {
 
     cliRequest.Query = "?" + queryStr[1:]
     return nil
+}
+
+func buildHeader(headers []string, addHeader func(string)) {
+    headerLen := len(headers)
+    for index := 0; index < headerLen; index++ {
+        addHeader(headers[index])
+    }
+}
+
+func buildCookie(cookies []string, r *http.Request) {
+    for _, cookie := range cookies {
+        cookieKey, cookieValue := getParamDetail(cookie)
+        r.AddCookie(&http.Cookie{Name: cookieKey, Value: cookieValue, HttpOnly: true})
+    }
+}
+
+func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[string]interface{}, error) {
+    var tempParams []string
+    for index := 0; index < len(bodyParams); index++ {
+        tempParam := util.ParamPrefix + addBodyPrefix(bodyParams[index][2:])
+        tempParams = append(tempParams, tempParam)
+    }
+
+    targetBody, err := buildBodyInner(tempParams, bodyTemplate)
+    if err != nil {
+        return nil, err
+    }
+    if bodyMap, ok := targetBody.(map[string]interface{}); ok {
+        return bodyMap, nil
+    }
+    util.CLIDebug("The target request body is not a map.")
+    return nil, util.CliError.FormatError(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR))
 }
 
 func (ctx *Context) getRequestQuery() (string, error) {
@@ -622,4 +644,29 @@ func (ctx *Context) assembleCookieBasicParam(v meta.InnerParam, cliRequest *meta
             break
         }
     }
+}
+
+// 给path中的变量赋值
+func assignmentToPath(source string, context map[string]string) string {
+    for key, value := range context {
+        if strings.Contains(source, "{{"+key+"}}") {
+            source = strings.Replace(source, "{{"+key+"}}", value, -1)
+        }
+    }
+    return source
+}
+
+func isPathValid(path string) error {
+    split := strings.Split(path, "{{")
+    if len(split) <= 1 {
+        if strings.Contains(path, "{") {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path))
+        }
+        return nil
+    }
+    key := strings.Split(split[1], "}}")
+    if len(key) > 1 {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, key[0]))
+    }
+    return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARSE_PATH_FAILED_ERROR, path))
 }

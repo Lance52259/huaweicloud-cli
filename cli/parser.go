@@ -1528,7 +1528,7 @@ func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}) b
 
 func doOutput(result string, response *http.Response, cliContext *Context) {
 
-    if !needPrintBody(cliContext.command.service, cliContext.command.operation) {
+    if notNeedPrintBody(cliContext.command.service, cliContext.command.operation) {
         result = util.NullString
     }
 

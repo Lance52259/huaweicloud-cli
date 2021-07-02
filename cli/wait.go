@@ -55,7 +55,6 @@ func (wCtx *WaitContext) setWaitRequest() {
 }
 
 func (wCtx *WaitContext) doWait(write io.Writer) {
-
     wCtx.setWaitRequest()
 
     var leftLoopCount = maxWaitLoop
@@ -104,4 +103,14 @@ func (wCtx *WaitContext) doWait(write io.Writer) {
         util.CliError.Errorln(util.GetMessage(util.MSG_WAIT_COMMAND_COMPLETE_TIMEOUT_ERROR))
     }
     util.CliError.Errorln(util.GetMessage(util.MSG_CHECK_THE_COMMAND_STATUS_BY_JOB_ID_ERROR))
+}
+
+func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinition) bool {
+    for index := 0; index < len(waitOpera.Status); index++ {
+        if statusMap["status"] == waitOpera.Status[index] {
+            return false
+        }
+    }
+
+    return true
 }

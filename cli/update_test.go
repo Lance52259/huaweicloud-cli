@@ -1,12 +1,14 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package cli
 
 import (
     "bytes"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
+    "hwcloudcli/meta"
     "hwcloudcli/util"
     "os"
+    "path/filepath"
     "runtime"
     "testing"
 )
@@ -30,8 +32,7 @@ func TestGetUpdateParam(t *testing.T) {
 }
 
 func TestCalShaValue(t *testing.T) {
-    str := "1234"
-    result, err := calShaValue([]byte(str))
+    result, err := calShaValue([]byte("1234"))
     assert.Nil(t, err)
     expectValue := "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"
     assert.Equal(t, expectValue, result)
@@ -47,11 +48,23 @@ func TestUpdateCli(t *testing.T) {
     err := util.SetCliAbsPath()
     assert.Nil(t, err)
     tempIsMutual := config.IsMutual
-    cmd := []string{"hcloud", "update"}
     config.IsMutual = true
     write := new(bytes.Buffer)
-    updateCli(cmd, write)
+    updateCli([]string{"hcloud", "update"}, write)
     assert.Equal(t, util.NullString, write.String())
     config.IsMutual = tempIsMutual
+}
 
+func TestPromptUpdate(t *testing.T) {
+    InnerRequestFlag = true
+    _ = meta.SetDefaultPath()
+    path := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+    util.RemovePath(path)
+    promptUpdate()
+    _, err := getReportMessage()
+    assert.Nil(t, err)
+    if err == nil {
+        fileName := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+        os.Remove(fileName)
+    }
 }

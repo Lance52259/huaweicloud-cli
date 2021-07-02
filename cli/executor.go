@@ -502,25 +502,6 @@ func doLogCmd(multiLevelCmd []string, write io.Writer) {
     }
 }
 
-func checkLogSetParam(paramMap map[string]string) (map[string]int, error) {
-    logMap := make(map[string]int, 4)
-    if len(paramMap) == 0 {
-        return logMap, fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR))
-    }
-    for k, v := range paramMap {
-        operationFunc, ok := config.LogCheckOperations[k]
-        if !ok {
-            return logMap, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, k))
-        }
-        value, err := operationFunc(k, v)
-        if err != nil {
-            return logMap, err
-        }
-        logMap[k] = value
-    }
-    return logMap, nil
-}
-
 func doConfigureCmd(multiLevelCmd []string, write io.Writer) {
     if !checkMultiCmdInput(multiLevelCmd, config.ConfigureCmd) {
         config.ConfigureHelp(write)
@@ -612,7 +593,6 @@ func transformMap(mapInterface map[interface{}]interface{}) map[string]interface
 
 // 获取API请求的模板body体， 部分API可能没有body体
 func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]interface{}, error) {
-
     var templateBody = make(map[string]interface{})
     var err error
 
@@ -733,9 +713,8 @@ func getCurrentProfile(options []string) (config.Profile, error) {
 func setObjectParamValue(paramKey, paramValue string, upItem map[string]interface{}) {
     var paramMap = make(map[string]interface{})
     var strData = []byte(paramValue)
-    err := json.Unmarshal(strData, &paramMap)
     // 如果不是json字符串，转换失败，直接作为字符串赋给对应key
-    if err != nil {
+    if json.Unmarshal(strData, &paramMap) != nil {
         upItem[paramKey] = paramValue
     } else {
         upItem[paramKey] = paramMap
@@ -902,33 +881,8 @@ func addBodyPrefix(inParam string) string {
     return "body." + inParam
 }
 
-func buildBody(bodyParams []string, bodyTemplate map[string]interface{}) (map[string]interface{}, error) {
-    var tempParams []string
-    for index := 0; index < len(bodyParams); index++ {
-        tempParam := util.ParamPrefix + addBodyPrefix(bodyParams[index][2:])
-        tempParams = append(tempParams, tempParam)
-    }
-
-    targetBody, err := buildBodyInner(tempParams, bodyTemplate)
-    if err != nil {
-        return nil, err
-    }
-    if bodyMap, ok := targetBody.(map[string]interface{}); ok {
-        return bodyMap, nil
-    }
-    util.CLIDebug("The target request body is not a map.")
-    return nil, util.CliError.FormatError(util.GetMessage(util.MSG_META_BODY_STR_PARSE_FAILED_ERROR))
-}
-
 func constructUrl(scheme, host, path, query string) string {
     return scheme + "://" + host + path + query
-}
-
-func buildHeader(headers []string, addHeader func(string)) {
-    headerLen := len(headers)
-    for index := 0; index < headerLen; index++ {
-        addHeader(headers[index])
-    }
 }
 
 func formatRequestData(data interface{}) (body io.Reader, err error) {
@@ -985,7 +939,6 @@ func restInvoke(preRequest *meta.CLIRequest, profile *config.Profile, write io.W
         buildRequestWhenDryRun(request, preRequest, url, write)
         return nil, nil
     }
-
     util.CliLogInfoAndDebug("Url is " + url)
     response, err := sendRequest(request, profile.RetryCount)
     if err != nil {
@@ -993,13 +946,6 @@ func restInvoke(preRequest *meta.CLIRequest, profile *config.Profile, write io.W
     }
     return response, nil
 
-}
-
-func buildCookie(cookies []string, r *http.Request) {
-    for _, cookie := range cookies {
-        cookieKey, cookieValue := getParamDetail(cookie)
-        r.AddCookie(&http.Cookie{Name: cookieKey, Value: cookieValue, HttpOnly: true})
-    }
 }
 
 func isSuccess(statusCode int) bool {
@@ -1014,30 +960,15 @@ func isServerError(statusCode int) bool {
     return statusCode >= 500 && statusCode < 600
 }
 
-func isJobFinish(statusMap map[string]interface{}, waitOpera *meta.WaitDefinition) bool {
-    for index := 0; index < len(waitOpera.Status); index++ {
-        if statusMap["status"] == waitOpera.Status[index] {
-            return false
-        }
-    }
-
-    return true
-}
-
-func needPrintBody(service, operation string) bool {
+func notNeedPrintBody(service, operation string) bool {
     splits := strings.Split(operation, util.RefSeparator)
-    if strings.EqualFold(obsServer, service) && strings.EqualFold("GetObject", splits[0]) {
-        return false
-    }
-
-    return true
+    return strings.EqualFold(obsServer, service) && strings.EqualFold("GetObject", splits[0])
 }
 
 func getContentType(response *http.Response) string {
     if len(response.Header["Content-Type"]) > 0 {
         return response.Header["Content-Type"][0]
     }
-
     return util.NullString
 }
 
@@ -1280,15 +1211,4 @@ func SetCliLogger() {
     }
 
     util.NewCliLogger(logConfig)
-}
-
-func promptUpdate() {
-    if !util.InteractiveMode && isAlreadyTimeOut(promptUpdateTag) {
-        if latestVersion, err := getLatestVersion(); err == nil {
-            if !strings.EqualFold(config.GetVersion(), latestVersion) {
-                util.Warnln(util.GetMessageWithOneParam(util.MSG_CAN_UPDATE_TIP, latestVersion))
-            }
-            saveReport(promptUpdateTag)
-        }
-    }
 }

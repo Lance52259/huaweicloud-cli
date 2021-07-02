@@ -4,7 +4,6 @@ package devstar
 import (
     "bytes"
     "github.com/stretchr/testify/assert"
-    "hwcloudcli/util"
     "strings"
     "testing"
 )
@@ -35,8 +34,8 @@ func TestGetCmd2(t *testing.T) {
     assert.NotNil(t, cmd)
 }
 
-func TestIsTepmlateCmd(t *testing.T) {
-    flag := isTepmlateCmd("template")
+func TestIsTemplateCmd(t *testing.T) {
+    flag := isTemplateCmd("template")
     assert.True(t, flag)
 }
 
@@ -53,21 +52,4 @@ func TestIsHelp(t *testing.T) {
 func TestGetParam(t *testing.T) {
     param := getParam("spring")
     assert.Equal(t, param, "spring")
-}
-
-func TestTemplateList(t *testing.T) {
-    templates := new(Templates)
-    templates.Count = 1
-    template := new(Template)
-    template.Id = "111"
-    template.Title = "spring"
-    template.Description = util.NullString
-    templates.Templates = []Template{*template}
-    showDetail(templates)
-    assert.True(t, true)
-}
-
-func TestShowDetail(t *testing.T) {
-    showDetial("sfdsfsdalkjskldfa!!!@@@")
-    assert.True(t, true)
 }
