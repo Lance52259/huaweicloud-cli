@@ -590,3 +590,22 @@ func setTimeout(key, value string, maxTimeout int) error {
     TimeoutMap[key] = time.Duration(timeout) * time.Second
     return nil
 }
+
+func checkLogSetParam(paramMap map[string]string) (map[string]int, error) {
+    logMap := make(map[string]int, 4)
+    if len(paramMap) == 0 {
+        return logMap, fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR))
+    }
+    for k, v := range paramMap {
+        operationFunc, ok := config.LogCheckOperations[k]
+        if !ok {
+            return logMap, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, k))
+        }
+        value, err := operationFunc(k, v)
+        if err != nil {
+            return logMap, err
+        }
+        logMap[k] = value
+    }
+    return logMap, nil
+}

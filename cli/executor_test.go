@@ -270,58 +270,78 @@ func TestDoConfigureCmd(t *testing.T) {
     configPath := filepath.Join(meta.GetRootPath(), "config.json")
     _ = os.Remove(configPath)
 
-    targetProfile := config.Profile{ProfileName: "test", AuthMode: "AKSK", AccessKeyId: "TESTACCESSKEYIDNUM01",
-        SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", ConnectTimeout: 5, ReadTimeout: 10}
     cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-access-key=TESTACCESSKEYIDNUM01", "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     write.Reset()
     doConfigureCmd(cmd, write)
     profile, err := getCurrentProfile(nil)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.NotNil(t, profile)
     conf, err := config.GetConfiguration()
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
 
-    targetProfile.SetConfiguration(&conf)
-    err = targetProfile.SetEncryptAkAndSk(targetProfile.AccessKeyId, targetProfile.SecretAccessKey)
+    expectProfile := config.Profile{
+        ProfileName:     "test",
+        AuthMode:        "AKSK",
+        AccessKeyId:     "TESTACCESSKEYIDNUM01",
+        SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        ConnectTimeout:  5,
+        ReadTimeout:     10,
+    }
+    expectProfile.SetConfiguration(&conf)
+    err = expectProfile.SetEncryptAkAndSk(expectProfile.AccessKeyId, expectProfile.SecretAccessKey)
     assert.Nil(t, err)
-    targetProfile.SetConfiguration(nil)
+    if err != nil {
+        return
+    }
+    expectProfile.SetConfiguration(nil)
     profile.SetConfiguration(nil)
-    assert.Equal(t, targetProfile, profile)
+    assert.Equal(t, expectProfile, profile)
 
-    param := []string{"--cli-profile=test"}
-    profile, err = getCurrentProfile(param)
+    profile, err = getCurrentProfile([]string{"--cli-profile=test"})
     assert.Nil(t, err)
-    profile.SetConfiguration(nil)
-    assert.Equal(t, targetProfile, profile)
-
-    cmd = []string{"hcloud", "configure", "delete", "--cli-profile=test"}
-    doConfigureCmd(cmd, write)
-    profile, err = getCurrentProfile(param)
-    assert.NotNil(t, err)
-
-    profile.SetConfiguration(nil)
-    assert.Equal(t, config.Profile{}, profile)
-
-    targetProfile = config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10}
-    cmd = []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-x-auth-token=1"}
-    doConfigureCmd(cmd, write)
-    conf, err = config.GetConfiguration()
-    assert.Nil(t, err)
-    param = []string{"--cli-profile=test"}
-    profile, err = getCurrentProfile(param)
-    assert.Nil(t, err)
-    targetProfile.SetConfiguration(&conf)
-    err = targetProfile.SetEncryptToken(targetProfile.XAuthToken)
-    assert.Nil(t, err)
-    targetProfile.SetConfiguration(nil)
-    profile.SetConfiguration(nil)
-    assert.Equal(t, targetProfile, profile)
-
-    configureHelp(t)
-
+    if err == nil {
+        profile.SetConfiguration(nil)
+        assert.Equal(t, expectProfile, profile)
+    }
     _ = os.Remove(configPath)
 }
 
-func configureHelp(t *testing.T) {
+func TestDoConfigureCmdDelete(t *testing.T) {
+    SetInnerRequestFlag()
+    _ = meta.SetDefaultPath()
+    configPath := filepath.Join(meta.GetRootPath(), "config.json")
+    cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-x-auth-token=1"}
+    doConfigureCmd(cmd, write)
+    conf, err := config.GetConfiguration()
+    assert.Nil(t, err)
+    profile, err := getCurrentProfile([]string{"--cli-profile=test"})
+    assert.Nil(t, err)
+    expectProfile := config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10}
+    expectProfile.SetConfiguration(&conf)
+    err = expectProfile.SetEncryptToken(expectProfile.XAuthToken)
+    assert.Nil(t, err)
+    expectProfile.SetConfiguration(nil)
+    profile.SetConfiguration(nil)
+    assert.Equal(t, expectProfile, profile)
+
+    cmd = []string{"hcloud", "configure", "delete", "--cli-profile=test"}
+    doConfigureCmd(cmd, write)
+    profile, err = getCurrentProfile([]string{"--cli-profile=test"})
+    assert.NotNil(t, err)
+    profile.SetConfiguration(nil)
+    assert.Equal(t, config.Profile{}, profile)
+    _ = os.Remove(configPath)
+}
+
+func TestDoConfigureCmdHelp(t *testing.T) {
+    SetInnerRequestFlag()
+    _ = meta.SetDefaultPath()
     cmd := []string{"hcloud", "configure"}
     write.Reset()
     doConfigureCmd(cmd, write)
@@ -394,12 +414,13 @@ func TestIsConnectError(t *testing.T) {
     assert.True(t, isConnectError(statusCode))
 }
 
-func TestNeedPrintBody(t *testing.T) {
-    result := needPrintBody("obs", "GetObject")
-    assert.False(t, result)
-
-    result = needPrintBody("HWCloudCliTest", "AddResource")
+func TestNotNeedPrintBody(t *testing.T) {
+    result := notNeedPrintBody("obs", "GetObject")
     assert.True(t, result)
+    result = notNeedPrintBody("obs", "AddResource")
+    assert.False(t, result)
+    result = notNeedPrintBody("HWCloudCliTest", "AddResource")
+    assert.False(t, result)
 }
 
 func TestIsServerError(t *testing.T) {
@@ -766,46 +787,6 @@ func TestProcessServiceCommand(t *testing.T) {
     assert.True(t, true)
 }
 
-func TestCheckLogSetParam(t *testing.T) {
-    paramMap := make(map[string]string)
-    logMap := make(map[string]int, 4)
-    paramMap["retention-period"] = "test"
-    _, err := checkLogSetParam(paramMap)
-    assert.NotNil(t, err)
-    paramMap["retention-period"] = "30"
-    result, err := checkLogSetParam(paramMap)
-    assert.Nil(t, err)
-    logMap["retention-period"] = 30
-    assert.Equal(t, logMap, result)
-
-    paramMap["max-file-size"] = "test"
-    _, err = checkLogSetParam(paramMap)
-    assert.NotNil(t, err)
-    paramMap["max-file-size"] = "10"
-    result, err = checkLogSetParam(paramMap)
-    assert.Nil(t, err)
-    logMap["max-file-size"] = 10
-    assert.Equal(t, logMap, result)
-
-    paramMap["max-file-num"] = "test"
-    _, err = checkLogSetParam(paramMap)
-    assert.NotNil(t, err)
-    paramMap["max-file-num"] = "10"
-    result, err = checkLogSetParam(paramMap)
-    assert.Nil(t, err)
-    logMap["max-file-num"] = 10
-    assert.Equal(t, logMap, result)
-
-    paramMap["level"] = "test"
-    _, err = checkLogSetParam(paramMap)
-    assert.NotNil(t, err)
-    paramMap["level"] = "info"
-    result, err = checkLogSetParam(paramMap)
-    assert.Nil(t, err)
-    logMap["level"] = 4
-    assert.Equal(t, logMap, result)
-}
-
 func TestAddApiVersionInfo(t *testing.T) {
     command := &Command{
         service:   "HWCloudCliTest",
@@ -826,18 +807,4 @@ func TestAddApiVersionInfo(t *testing.T) {
     command.operation = "apiTest"
     addApiVersionInfo(command, "cn-xx-2")
     assert.Equal(t, "apiTest/", command.operation)
-}
-
-func TestPromptUpdate(t *testing.T) {
-    InnerRequestFlag = true
-    _ = meta.SetDefaultPath()
-    path := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
-    util.RemovePath(path)
-    promptUpdate()
-    _, err := getReportMessage()
-    assert.Nil(t, err)
-    if err == nil {
-        fileName := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
-        os.Remove(fileName)
-    }
 }

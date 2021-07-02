@@ -154,7 +154,7 @@ func metaDictEN() {
     dictEN[MSG_CACHE_CLEAR_HALF_SUCCESS] = "The cache has been cleared. Manually delete the files in the preceding abnormal directories."
     dictEN[MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR] = "An exception occurred during cache clearing. Check your read and write permissions on the directory %s."
     dictEN[MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR] = "An exception occurred during cache clearing. Reason: %s"
-    dictEN[MSG_META_USAGE_TIP] = "Clear the local cache"
+    dictEN[MSG_META_USAGE_TIP] = "Clear the local cache."
 }
 
 func fileReadAndWriteDictEN() {

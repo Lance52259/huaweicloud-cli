@@ -873,16 +873,9 @@ func TestSetOtherParamInBody(t *testing.T) {
     }
     assert.Equal(t, util.NullString, value.([]interface{})[0].(string))
     assert.Len(t, outParamArr, 3)
-
-    outParams, done := setOneOfParamInBody(outParamArr, t)
-    if done {
-        return
-    }
-
-    setAnyOfParamInBody(outParams, t)
 }
 
-func setOneOfParamInBody(outParamArr []meta.InnerParam, t *testing.T) ([]meta.InnerParam, bool) {
+func TestSetOtherParamInBodyOneOf(t *testing.T) {
     paramMap := map[string]interface{}{
         tagOneOf: []interface{}{
             map[string]interface{}{
@@ -906,17 +899,17 @@ func setOneOfParamInBody(outParamArr []meta.InnerParam, t *testing.T) ([]meta.In
             },},
         tagDescription: "test OneOf"}
     inParam := meta.InnerParam{ParamName: "testParam4", Required: true}
-    value, err := setOtherParamInBody(paramMap, false, inParam, &outParamArr)
+    var oneOfOutParamArr []meta.InnerParam
+    value, err := setOtherParamInBody(paramMap, false, inParam, &oneOfOutParamArr)
     assert.Nil(t, err)
     if err != nil {
-        return []meta.InnerParam{}, true
+        return
     }
     assert.Len(t, value.(map[string]interface{}), 4)
-    assert.Len(t, outParamArr, 7)
-    return outParamArr, false
+    assert.Len(t, oneOfOutParamArr, 4)
 }
 
-func setAnyOfParamInBody(outParamArr []meta.InnerParam, t *testing.T) {
+func TestSetOtherParamInBodyAnyOf(t *testing.T) {
     paramMap := map[string]interface{}{
         tagAnyOf: []interface{}{
             map[string]interface{}{
@@ -939,13 +932,14 @@ func setAnyOfParamInBody(outParamArr []meta.InnerParam, t *testing.T) {
             },},
         tagDescription: "test AnyOf"}
     inParam := meta.InnerParam{ParamName: "testParam5", Required: true}
-    value, err := setOtherParamInBody(paramMap, false, inParam, &outParamArr)
+    var allOfOutParamArr []meta.InnerParam
+    value, err := setOtherParamInBody(paramMap, false, inParam, &allOfOutParamArr)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     assert.Len(t, value.(map[string]interface{}), 3)
-    assert.Len(t, outParamArr, 10)
+    assert.Len(t, allOfOutParamArr, 3)
 }
 
 func TestCompOperationDefinition(t *testing.T) {
@@ -970,6 +964,9 @@ func TestParseSliceArrayLike(t *testing.T) {
     innerParam := meta.InnerParam{ParamName: "haha.[N]", ParamType: "array<string>", MinItems: 1, MaxItems: 2}
     err := parseSliceArrayLike(item, 1, "1", "test1", innerParam)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Len(t, *item, 1)
     assert.Equal(t, "test1", (*item)[0])
     err = parseSliceArrayLike(item, 2, "1", "test1", innerParam)
@@ -977,23 +974,19 @@ func TestParseSliceArrayLike(t *testing.T) {
     *item = append(*item, util.NullString)
     err = parseSliceArrayLike(item, 2, "1", "test2", innerParam)
     assert.Nil(t, err)
-    assert.Len(t, *item, 2)
-    assert.Equal(t, "test2", (*item)[1])
+    if err == nil {
+        assert.Len(t, *item, 2)
+        assert.Equal(t, "test2", (*item)[1])
+    }
 }
 
 func TestParamTypeIsItem(t *testing.T) {
-    isItem := paramTypeIsItem(util.NullString)
-    assert.False(t, isItem)
-    isItem = paramTypeIsItem("test")
-    assert.False(t, isItem)
-    isItem = paramTypeIsItem(string(arrayType))
-    assert.True(t, isItem)
-    isItem = paramTypeIsItem(string(arrayTempType))
-    assert.True(t, isItem)
-    isItem = paramTypeIsItem(string(arrayFloatType))
-    assert.True(t, isItem)
-    isItem = paramTypeIsItem(fmt.Sprintf(string(arrayTempType), stringType))
-    assert.True(t, isItem)
+    assert.False(t, paramTypeIsItem(util.NullString))
+    assert.False(t, paramTypeIsItem("test"))
+    assert.True(t, paramTypeIsItem(string(arrayType)))
+    assert.True(t, paramTypeIsItem(string(arrayTempType)))
+    assert.True(t, paramTypeIsItem(string(arrayFloatType)))
+    assert.True(t, paramTypeIsItem(fmt.Sprintf(string(arrayTempType), stringType)))
 }
 
 func TestWhetherSetParamType(t *testing.T) {

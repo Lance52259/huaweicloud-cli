@@ -28,8 +28,8 @@ var tempParameter1InV3 = []interface{}{
         },
     },
     map[string]interface{}{
-        "description": "租户的project ID",
-        "in":          "path",
+        "description": "租户的project ID in parameter",
+        "in":          "header",
         "name":        "project_id",
         "required":    true,
         "schema": map[string]interface{}{
@@ -89,16 +89,18 @@ var tempParameter4InV3 = map[string]interface{}{
 }
 
 func TestParseAndReturnApiDefinitionV3(t *testing.T) {
-    pathMap := make(map[string]interface{})
-    resultMap := map[string]interface{}{tagPaths: pathMap, versionKey: versionVal}
-    pathValue := make(map[string]interface{})
-    pathMap[pathKey] = pathValue
-    methodValue := make(map[string]interface{})
-    pathValue[postMethod] = methodValue
-    methodValue[tagParameters] = append(tempParameter1InV3, tempParameter2InV3...)
-    methodValue[tagRequestBody] = tempParameter3InV3
-    resultMap[componentsKey] = tempParameter4InV3
-
+    resultMap := map[string]interface{}{
+        tagPaths: map[string]interface{}{
+            pathKey: map[string]interface{}{
+                postMethod: map[string]interface{}{
+                    tagParameters:  append(tempParameter1InV3, tempParameter2InV3...),
+                    tagRequestBody: tempParameter3InV3,
+                },
+            },
+        },
+        versionKey:    versionVal,
+        componentsKey: tempParameter4InV3,
+    }
     jsonByte, err := json.Marshal(resultMap)
     assert.Nil(t, err)
     if err != nil {
@@ -113,25 +115,26 @@ func TestParseAndReturnApiDefinitionV3(t *testing.T) {
 
     jsonByte, err = json.Marshal(apiDefinition)
     assert.Nil(t, err)
-    if err != nil {
-        return
+    if err == nil {
+        util.PrintPrettyJson(string(jsonByte), nil)
     }
-    util.PrintPrettyJson(string(jsonByte), nil)
+
 }
 
 func TestGetParameters(t *testing.T) {
-    resultMap := make(map[string]interface{})
-    pathMap := make(map[string]interface{})
-    resultMap[tagPaths] = pathMap
-    resultMap[versionKey] = versionVal
-    pathValue := make(map[string]interface{})
-    pathMap[pathKey] = pathValue
-    pathValue[tagParameters] = tempParameter1InV3
-    methodValue := make(map[string]interface{})
-    pathValue[postMethod] = methodValue
-    methodValue[tagParameters] = tempParameter2InV3
-    methodValue[tagRequestBody] = tempParameter3InV3
-    resultMap[componentsKey] = tempParameter4InV3
+    resultMap := map[string]interface{}{
+        tagPaths: map[string]interface{}{
+            pathKey: map[string]interface{}{
+                tagParameters: tempParameter1InV3,
+                postMethod: map[string]interface{}{
+                    tagParameters:  tempParameter2InV3,
+                    tagRequestBody: tempParameter3InV3,
+                },
+            },
+        },
+        versionKey:    versionVal,
+        componentsKey: tempParameter4InV3,
+    }
 
     jsonByte, err := json.Marshal(resultMap)
     assert.Nil(t, err)
@@ -154,17 +157,19 @@ func TestGetParameters(t *testing.T) {
 }
 
 func TestGetParametersNoParameters(t *testing.T) {
-    resultMap := make(map[string]interface{})
-    pathMap := make(map[string]interface{})
-    resultMap[tagPaths] = pathMap
-    resultMap[versionKey] = versionVal
-    pathValue := make(map[string]interface{})
-    pathMap[pathKey] = pathValue
-    pathValue[tagParameters] = tempParameter1InV3
-    methodValue := make(map[string]interface{})
-    pathValue[postMethod] = methodValue
-    methodValue[tagRequestBody] = tempParameter3InV3
-    resultMap[componentsKey] = tempParameter4InV3
+    resultMap := map[string]interface{}{
+        tagPaths: map[string]interface{}{
+            pathKey: map[string]interface{}{
+                tagParameters: tempParameter1InV3,
+                postMethod: map[string]interface{}{
+                    tagRequestBody: tempParameter3InV3,
+                },
+            },
+        },
+        versionKey:    versionVal,
+        componentsKey: tempParameter4InV3,
+    }
+
     jsonByte, err := json.Marshal(resultMap)
     assert.Nil(t, err)
     if err != nil {
@@ -186,13 +191,15 @@ func TestGetParametersNoParameters(t *testing.T) {
 }
 
 func TestGetParametersNoParaAndBody(t *testing.T) {
-    pathMap := make(map[string]interface{})
-    resultMap := map[string]interface{}{tagPaths: pathMap, versionKey: versionVal}
-    pathValue := make(map[string]interface{})
-    pathMap[pathKey] = pathValue
-    pathValue[tagParameters] = tempParameter1InV3
-    methodValue := make(map[string]interface{})
-    pathValue[postMethod] = methodValue
+    resultMap := map[string]interface{}{
+        tagPaths: map[string]interface{}{
+            pathKey: map[string]interface{}{
+                tagParameters: tempParameter1InV3,
+                postMethod:    make(map[string]interface{}),
+            },
+        },
+        versionKey: versionVal,
+    }
 
     jsonByte, err := json.Marshal(resultMap)
     assert.Nil(t, err)
@@ -215,14 +222,17 @@ func TestGetParametersNoParaAndBody(t *testing.T) {
 }
 
 func TestGetParametersNoBody(t *testing.T) {
-    pathMap := make(map[string]interface{})
-    resultMap := map[string]interface{}{tagPaths: pathMap, versionKey: versionVal}
-    pathValue := make(map[string]interface{})
-    pathMap[pathKey] = pathValue
-    pathValue[tagParameters] = tempParameter1InV3
-    methodValue := make(map[string]interface{})
-    pathValue[postMethod] = methodValue
-    methodValue[tagParameters] = tempParameter2InV3
+    resultMap := map[string]interface{}{
+        tagPaths: map[string]interface{}{
+            pathKey: map[string]interface{}{
+                tagParameters: tempParameter1InV3,
+                postMethod: map[string]interface{}{
+                    tagParameters: tempParameter2InV3,
+                },
+            },
+        },
+        versionKey: versionVal,
+    }
 
     jsonByte, err := json.Marshal(resultMap)
     assert.Nil(t, err)
@@ -245,33 +255,30 @@ func TestGetParametersNoBody(t *testing.T) {
 }
 
 func TestGetParametersDuplicate(t *testing.T) {
-    pathMap := make(map[string]interface{})
-    resultMap := map[string]interface{}{tagPaths: pathMap, versionKey: versionVal}
-    pathValue := make(map[string]interface{})
-    pathMap[pathKey] = pathValue
-    pathValue[tagParameters] = tempParameter1InV3
-
-    methodValue := make(map[string]interface{})
-    pathValue[postMethod] = methodValue
-
-    paramArr := tempParameter2InV3
-    methodValue[tagParameters] = paramArr
-
-    // 重复参数
-    paramArr[0] = map[string]interface{}{
-        "description": "租户的project ID-重复的",
-        "in":          "path",
-        "name":        "project_id",
-        "required":    true,
-        "schema": map[string]interface{}{
-            "type": "string",
+    paramArr := []interface{}{
+        map[string]interface{}{
+            "description": "租户的project ID-重复的",
+            "in":          "path",
+            "name":        "project_id",
+            "required":    true,
+            "schema": map[string]interface{}{
+                "type": "string",
+            },
         },
     }
-    methodValue[tagParameters] = paramArr
-
-    methodValue[tagRequestBody] = tempParameter3InV3
-
-    resultMap[componentsKey] = tempParameter4InV3
+    resultMap := map[string]interface{}{
+        tagPaths: map[string]interface{}{
+            pathKey: map[string]interface{}{
+                tagParameters: tempParameter1InV3,
+                postMethod: map[string]interface{}{
+                    tagParameters:  paramArr,
+                    tagRequestBody: tempParameter3InV3,
+                },
+            },
+        },
+        componentsKey: tempParameter4InV3,
+        versionKey:    versionVal,
+    }
 
     jsonByte, err := json.Marshal(resultMap)
     assert.Nil(t, err)
@@ -283,21 +290,18 @@ func TestGetParametersDuplicate(t *testing.T) {
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
     assert.Nil(t, err)
     assert.NotNil(t, apiDefinition)
-    assert.Len(t, apiDefinition.Params, 5)
+    assert.Len(t, apiDefinition.Params, 4)
+    // path下的参数与method下的参数同名时(未考虑参数所处位置)，method下的参数优先级高
+    assert.Equal(t, "租户的project ID-重复的", apiDefinition.Params[1].Usage)
 
     jsonByte, err = json.Marshal(apiDefinition)
     assert.Nil(t, err)
-    if err != nil {
-        return
+    if err == nil {
+        util.PrintPrettyJson(string(jsonByte), nil)
     }
-    util.PrintPrettyJson(string(jsonByte), nil)
 }
 
 func TestMarshalXML(t *testing.T) {
-    if marshalArrayTypeXml(t) {
-        return
-    }
-
     testMap := map[string]interface{}{
         "app_name": "app",
         "autumns": []interface{}{
@@ -327,17 +331,14 @@ func TestMarshalXML(t *testing.T) {
     newTestMap := map[string]interface{}{paramPositionBody: testMap}
     body, err = xml.MarshalIndent(ApiRequestBodyMap(newTestMap), util.NullString, util.Tabs)
     assert.Nil(t, err)
-    if err != nil {
-        return
+    if err == nil {
+        assert.Len(t, body, 535)
+        assert.Contains(t, string(body), "<body>")
+        assert.Contains(t, string(body), "</body>")
     }
-    assert.Len(t, body, 535)
-    assert.Contains(t, string(body), "<body>")
-    assert.Contains(t, string(body), "</body>")
-
-    marshalComplexeXml(t)
 }
 
-func marshalComplexeXml(t *testing.T) {
+func TestMarshalIndentComplex(t *testing.T) {
     testMap := map[string]interface{}{
         "app_name": "app",
         "wintertime": []interface{}{
@@ -358,7 +359,7 @@ func marshalComplexeXml(t *testing.T) {
             },
         },
         "complexMap": map[string]interface{}{
-            "xiaoxixi": map[string]interface{}{
+            "app_num": map[string]interface{}{
                 "size":  2,
                 "total": 9,
             },
@@ -369,12 +370,12 @@ func marshalComplexeXml(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Len(t, body, 794)
+    assert.Len(t, body, 792)
     assert.Contains(t, string(body), "<complexMap>")
-    assert.Contains(t, string(body), "<xiaoxixi>")
+    assert.Contains(t, string(body), "<app_num>")
 }
 
-func marshalArrayTypeXml(t *testing.T) bool {
+func TestMarshalIndentArray(t *testing.T) {
     testItem := []interface{}{
         []interface{}{
             []interface{}{
@@ -384,10 +385,8 @@ func marshalArrayTypeXml(t *testing.T) bool {
     }
     body, err := xml.MarshalIndent(ApiRequestBodyItem(testItem), util.NullString, util.Tabs)
     assert.Nil(t, err)
-    if err != nil {
-        return true
-    }
-    except := `<ApiRequestBodyItem>
+    if err == nil {
+        except := `<ApiRequestBodyItem>
 	<ApiRequestBodyItem>
 		<ApiRequestBodyItem>
 			<ApiRequestBodyItem>ss</ApiRequestBodyItem>
@@ -396,8 +395,9 @@ func marshalArrayTypeXml(t *testing.T) bool {
 		</ApiRequestBodyItem>
 	</ApiRequestBodyItem>
 </ApiRequestBodyItem>`
-    assert.Equal(t, except, string(body))
-    return false
+        assert.Equal(t, except, string(body))
+    }
+
 }
 
 func TestGetTypeFromRef(t *testing.T) {

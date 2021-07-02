@@ -29,7 +29,7 @@ func ProcessInitializrCommand(initializrCmd []string, write io.Writer) {
     if isGenerateCmd(cmd) {
         keywords := getParam(param)
         generate(keywords)
-    } else if isTepmlateCmd(cmd) {
+    } else if isTemplateCmd(cmd) {
         keywords := getParam(param)
         list, err := listTemplate(keywords)
         if err != nil {
@@ -56,7 +56,7 @@ func getCmd(initializrCmd []string) (cmd string, param string) {
     return cmd, param
 }
 
-func isTepmlateCmd(command string) bool {
+func isTemplateCmd(command string) bool {
     return strings.EqualFold(command, "t") || strings.EqualFold(command, templateCmd)
 }
 

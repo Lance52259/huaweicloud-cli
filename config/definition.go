@@ -125,9 +125,10 @@ var (
     ReportInfoFlag           = "false"
     ReportInfoUrl            = ApiExplorerDomain + "/v2/apis/actions"
     ReportInfoUrlBackup      = ApiExplorerBackup + "/v2/apis/actions"
-    DevStarDomain            = "https://self.wlcb1api.inhuawei.com"
+    DevStarTemplateDomain    = "https://devcloud-backend.cn-north-7.myhuaweicloud.com:7645"
+    DevStarDomain            = "https://devcloud-backend.cn-north-7.myhuaweicloud.com:7644"
     DevStarUrl               = DevStarDomain + "/DevStarServer"
-    TemplateUrl              = DevStarDomain + "/template"
+    TemplateUrl              = DevStarTemplateDomain + "/template"
     SupportAuthUrl           = "https://support.huaweicloud.com/usermanual-hcli/hcli_09.html"
     IsGlobalService          = false
     IsMutual                 = false // 是否是无交互模式
