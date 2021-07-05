@@ -88,7 +88,7 @@ else
 fi
 rm -f ./hcloud
 
-find ${Package_NAME}* version* > tmp.list
+find ${Package_NAME}* version* hcloud_install.sh > tmp.list
 tar -T tmp.list -zcvf ${Package_NAME}-${CID_BUILD_TIME}.tar.gz
 rm -rf tmp.list version.txt  ${Package_NAME}-windows* ${Package_NAME}-mac* ${Package_NAME}-linux*
 echo "build project successful"

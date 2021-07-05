@@ -420,7 +420,11 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
     fmt.Fprintf(write, "%s %s\n", request.Method, url)
     for k, v := range request.Header {
         if util.IsContainParam(k, authRequestHeader) {
-            fmt.Fprintf(write, "%s%s %s\n", k, config.Colon, util.AnonymousString)
+            if len(v) == 1 {
+                fmt.Fprintf(write, "%s%s %s\n", k, config.Colon, util.AnonymousString)
+            } else {
+                fmt.Fprintf(write, "%s%s %s\n", k, config.Colon, strings.TrimSuffix(strings.Repeat(util.AnonymousString+util.Semicolon, len(v)), util.Semicolon))
+            }
         } else {
             fmt.Fprintf(write, "%s%s %s\n", k, config.Colon, strings.Join(v, util.Semicolon))
         }
