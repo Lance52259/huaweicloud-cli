@@ -53,25 +53,30 @@ func LoadCipherKey() (CipherKey, error) {
         return cipherKey, nil
     }
 
+    err := setCipherKeyRoots(cipherPath, &cipherKey)
+    return cipherKey, err
+}
+
+func setCipherKeyRoots(cipherPath string, cipherKey *CipherKey) error {
     cipherBytes, err := ioutil.ReadFile(cipherPath)
     if err != nil {
         if os.IsPermission(err) {
-            return cipherKey, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, meta.GetRootPath()))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, meta.GetRootPath()))
         }
-        return cipherKey, util.UseError.FormatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
+        return util.UseError.FormatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
 
     err = json.Unmarshal(cipherBytes, &cipherKey)
     if err != nil {
-        return cipherKey, util.UseError.FormatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_DESTROYED_ERROR))
+        return util.UseError.FormatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_DESTROYED_ERROR))
     }
-    roots, err := readRootKeys(cipherKey)
+    roots, err := readRootKeys(*cipherKey)
     if err != nil {
         util.CLIDebug("Failed to read the configuration path.")
-        return cipherKey, err
+        return err
     }
     cipherKey.roots = roots
-    return cipherKey, nil
+    return nil
 }
 
 func getCipherKey() (CipherKey, error) {
@@ -85,24 +90,8 @@ func getCipherKey() (CipherKey, error) {
         return cipherKey, util.UseError.FormatError(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR))
     }
 
-    cipherBytes, err := ioutil.ReadFile(cipherPath)
-    if err != nil {
-        if os.IsPermission(err) {
-            return cipherKey, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, meta.GetRootPath()))
-        }
-        return cipherKey, util.UseError.FormatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
-    }
-
-    err = json.Unmarshal(cipherBytes, &cipherKey)
-    if err != nil {
-        return cipherKey, util.UseError.FormatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_FORMAT_DESTROYED_ERROR))
-    }
-    roots, err := readRootKeys(cipherKey)
-    if err != nil {
-        return cipherKey, err
-    }
-    cipherKey.roots = roots
-    return cipherKey, nil
+    err := setCipherKeyRoots(cipherPath, &cipherKey)
+    return cipherKey, err
 }
 
 // 读取root文件夹下的密钥对roots字段进行赋值

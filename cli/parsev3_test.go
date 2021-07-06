@@ -90,6 +90,8 @@ var tempParameter4InV3 = map[string]interface{}{
 
 func TestParseAndReturnApiDefinitionV3(t *testing.T) {
     resultMap := map[string]interface{}{
+        versionKey:    versionVal,
+        componentsKey: tempParameter4InV3,
         tagPaths: map[string]interface{}{
             pathKey: map[string]interface{}{
                 postMethod: map[string]interface{}{
@@ -98,66 +100,40 @@ func TestParseAndReturnApiDefinitionV3(t *testing.T) {
                 },
             },
         },
-        versionKey:    versionVal,
-        componentsKey: tempParameter4InV3,
     }
-    jsonByte, err := json.Marshal(resultMap)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    util.PrintPrettyJson(string(jsonByte), nil)
-
-    apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
-    assert.Nil(t, err)
-    assert.NotNil(t, apiDefinition)
-    assert.Len(t, apiDefinition.Params, 6)
-
-    jsonByte, err = json.Marshal(apiDefinition)
+    apiDefinition, err := printApiDefinitionJson(resultMap)
     assert.Nil(t, err)
     if err == nil {
-        util.PrintPrettyJson(string(jsonByte), nil)
+        assert.NotNil(t, apiDefinition)
+        assert.Len(t, apiDefinition.Params, 6)
     }
-
 }
 
 func TestGetParameters(t *testing.T) {
     resultMap := map[string]interface{}{
         tagPaths: map[string]interface{}{
             pathKey: map[string]interface{}{
-                tagParameters: tempParameter1InV3,
                 postMethod: map[string]interface{}{
                     tagParameters:  tempParameter2InV3,
                     tagRequestBody: tempParameter3InV3,
                 },
+                tagParameters: tempParameter1InV3,
             },
         },
         versionKey:    versionVal,
         componentsKey: tempParameter4InV3,
     }
-
-    jsonByte, err := json.Marshal(resultMap)
+    apiDefinition, err := printApiDefinitionJson(resultMap)
     assert.Nil(t, err)
-    if err != nil {
-        return
+    if err == nil {
+        assert.NotNil(t, apiDefinition)
+        assert.Len(t, apiDefinition.Params, 6)
     }
-    util.PrintPrettyJson(string(jsonByte), nil)
-
-    apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
-    assert.Nil(t, err)
-    assert.NotNil(t, apiDefinition)
-    assert.Len(t, apiDefinition.Params, 6)
-
-    jsonByte, err = json.Marshal(apiDefinition)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    util.PrintPrettyJson(string(jsonByte), nil)
 }
 
 func TestGetParametersNoParameters(t *testing.T) {
     resultMap := map[string]interface{}{
+        versionKey: versionVal,
         tagPaths: map[string]interface{}{
             pathKey: map[string]interface{}{
                 tagParameters: tempParameter1InV3,
@@ -166,59 +142,52 @@ func TestGetParametersNoParameters(t *testing.T) {
                 },
             },
         },
-        versionKey:    versionVal,
         componentsKey: tempParameter4InV3,
     }
-
-    jsonByte, err := json.Marshal(resultMap)
+    apiDefinition, err := printApiDefinitionJson(resultMap)
     assert.Nil(t, err)
-    if err != nil {
-        return
+    if err == nil {
+        assert.NotNil(t, apiDefinition)
+        assert.Len(t, apiDefinition.Params, 4)
     }
-    util.PrintPrettyJson(string(jsonByte), nil)
-
-    apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
-    assert.Nil(t, err)
-    assert.NotNil(t, apiDefinition)
-    assert.Len(t, apiDefinition.Params, 4)
-
-    jsonByte, err = json.Marshal(apiDefinition)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    util.PrintPrettyJson(string(jsonByte), nil)
 }
 
 func TestGetParametersNoParaAndBody(t *testing.T) {
     resultMap := map[string]interface{}{
+        versionKey: versionVal,
         tagPaths: map[string]interface{}{
             pathKey: map[string]interface{}{
                 tagParameters: tempParameter1InV3,
                 postMethod:    make(map[string]interface{}),
             },
         },
-        versionKey: versionVal,
     }
 
-    jsonByte, err := json.Marshal(resultMap)
+    apiDefinition, err := printApiDefinitionJson(resultMap)
     assert.Nil(t, err)
+    if err == nil {
+        assert.NotNil(t, apiDefinition)
+        assert.Len(t, apiDefinition.Params, 2)
+    }
+}
+
+func printApiDefinitionJson(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
+    jsonByte, err := json.Marshal(resultMap)
     if err != nil {
-        return
+        return nil, err
     }
     util.PrintPrettyJson(string(jsonByte), nil)
-
     apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
-    assert.Nil(t, err)
-    assert.NotNil(t, apiDefinition)
-    assert.Len(t, apiDefinition.Params, 2)
+    if err != nil {
+        return apiDefinition, err
+    }
 
     jsonByte, err = json.Marshal(apiDefinition)
-    assert.Nil(t, err)
     if err != nil {
-        return
+        return apiDefinition, err
     }
     util.PrintPrettyJson(string(jsonByte), nil)
+    return apiDefinition, nil
 }
 
 func TestGetParametersNoBody(t *testing.T) {
@@ -234,24 +203,13 @@ func TestGetParametersNoBody(t *testing.T) {
         versionKey: versionVal,
     }
 
-    jsonByte, err := json.Marshal(resultMap)
+    apiDefinition, err := printApiDefinitionJson(resultMap)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    util.PrintPrettyJson(string(jsonByte), nil)
-
-    apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
-    assert.Nil(t, err)
     assert.NotNil(t, apiDefinition)
     assert.Len(t, apiDefinition.Params, 4)
-
-    jsonByte, err = json.Marshal(apiDefinition)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    util.PrintPrettyJson(string(jsonByte), nil)
 }
 
 func TestGetParametersDuplicate(t *testing.T) {
@@ -280,25 +238,15 @@ func TestGetParametersDuplicate(t *testing.T) {
         versionKey:    versionVal,
     }
 
-    jsonByte, err := json.Marshal(resultMap)
+    apiDefinition, err := printApiDefinitionJson(resultMap)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    util.PrintPrettyJson(string(jsonByte), nil)
-
-    apiDefinition, err := parseAndReturnApiDefinitionV3(resultMap)
-    assert.Nil(t, err)
     assert.NotNil(t, apiDefinition)
     assert.Len(t, apiDefinition.Params, 4)
     // path下的参数与method下的参数同名时(未考虑参数所处位置)，method下的参数优先级高
     assert.Equal(t, "租户的project ID-重复的", apiDefinition.Params[1].Usage)
-
-    jsonByte, err = json.Marshal(apiDefinition)
-    assert.Nil(t, err)
-    if err == nil {
-        util.PrintPrettyJson(string(jsonByte), nil)
-    }
 }
 
 func TestMarshalXML(t *testing.T) {

@@ -59,16 +59,16 @@ function assert_download_path {
 function check_system {
     if [ "$(uname)" == "Darwin" ]; then
         if [ $(echo $HOSTTYPE) == 'x86_64' ]; then
-            download_url='https://hwcloudcli.obs.cn-north-1.myhuaweicloud.com/cli/latest/huaweicloud-cli-mac-amd64.tar.gz'
+            download_url="DEPOSITORYlatest/huaweicloud-cli-mac-amd64.tar.gz"
         else
             echo -e "\033[31mInstallation failed. Cause: HCloud CLI is not supported in this environment. \033[0m"
             exit 1
         fi
     elif  [ "$(uname)" == "Linux" ]; then
         if [ $(echo $HOSTTYPE) == 'aarch64' ]; then
-            download_url='https://hwcloudcli.obs.cn-north-1.myhuaweicloud.com/cli/latest/huaweicloud-cli-linux-arm64.tar.gz'
+            download_url="DEPOSITORYlatest/huaweicloud-cli-linux-arm64.tar.gz"
         elif [ $(echo $HOSTTYPE) == 'x86_64' ]; then
-            download_url='https://hwcloudcli.obs.cn-north-1.myhuaweicloud.com/cli/latest/huaweicloud-cli-linux-amd64.tar.gz'
+            download_url="DEPOSITORYlatest/huaweicloud-cli-linux-amd64.tar.gz"
         fi
     else
         echo -e "\033[31mInstallation failed. Cause: HCloud CLI is not supported in this environment. \033[0m"
@@ -104,7 +104,7 @@ setup() {
     if [ ! -d ${hcloud_path} ]; then
         mkdir -p ${hcloud_path}
     fi
-    curl -#L ${download_url} -o ${hcloud_path}huaweicloud-cli.tar.gz
+    curl -L ${download_url} -o ${hcloud_path}huaweicloud-cli.tar.gz
     tar -zxvf ${hcloud_path}huaweicloud-cli.tar.gz -C ${hcloud_path}
     rm -rf ${hcloud_path}huaweicloud-cli.tar.gz
 

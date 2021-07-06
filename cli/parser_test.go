@@ -471,10 +471,9 @@ func TestGetParametersV2(t *testing.T) {
 
     jsonByte, err = json.Marshal(apiDefinition)
     assert.Nil(t, err)
-    if err != nil {
-        return
+    if err == nil {
+        util.PrintPrettyJson(string(jsonByte), nil)
     }
-    util.PrintPrettyJson(string(jsonByte), nil)
 }
 
 func TestGetParametersNoParaV2(t *testing.T) {
@@ -537,23 +536,25 @@ func TestGetParametersDuplicateV2(t *testing.T) {
 
     jsonByte, err = json.Marshal(apiDefinition)
     assert.Nil(t, err)
-    if err != nil {
-        return
+    if err == nil {
+        util.PrintPrettyJson(string(jsonByte), nil)
     }
-    util.PrintPrettyJson(string(jsonByte), nil)
+}
+
+func prepareResponseForTest(url string) (*http.Response, error) {
+    request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
+    if err != nil {
+        return nil, err
+    }
+    return sendRequest(request, -1)
 }
 
 func TestParseOperations(t *testing.T) {
     operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    url := config.ApiListUrl + "?productshort=" + getServiceName("HWCloudCliTest") + "&is_cli_used=true&offset=0&limit=100"
-    request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    response, err := sendRequest(request, -1)
+    response, err := prepareResponseForTest(config.ApiListUrl + "?productshort=" +
+        getServiceName("HWCloudCliTest") + "&is_cli_used=true&offset=0&limit=100")
     assert.Nil(t, err)
     if err != nil {
         return
@@ -577,13 +578,8 @@ func TestParseApiArr(t *testing.T) {
     if err != nil {
         return
     }
-    url := config.ApiListUrl + "?productshort=" + getServiceName(services[0].Service.Text) + "&is_cli_used=true&offset=0&limit=100"
-    request, err := http.NewRequest("GET", url, bytes.NewBuffer([]byte("")))
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    response, err := sendRequest(request, -1)
+    response, err := prepareResponseForTest(config.ApiListUrl + "?productshort=" +
+        getServiceName(services[0].Service.Text) + "&is_cli_used=true&offset=0&limit=100")
     assert.Nil(t, err)
     if err != nil {
         return

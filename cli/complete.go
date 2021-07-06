@@ -18,16 +18,10 @@ type completionInstaller interface {
 
 // 开启自动补全命令
 func openAutoComplete() {
-    bin, err := getCliPath()
+    installers, bin, err := getInstallers()
     if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, util.HCloud))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, util.HCloud)))
-        return
-    }
-    installers, err := getCompleteBash()
-    if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error()))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error())))
+        util.CliError.Errorln(err)
+        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
         return
     }
     if len(installers) <= 0 {
@@ -45,18 +39,28 @@ func openAutoComplete() {
     util.CliLogInfo(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS))
 }
 
+// 获取hcloud的绝对路径和用户的环境文件
+func getInstallers() ([]completionInstaller, string, error) {
+    var err error
+    var installers []completionInstaller
+    var bin string
+    bin, err = getCliPath()
+    if err != nil {
+        return installers, bin, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, util.HCloud))
+    }
+    installers, err = getCompleteBash()
+    if err != nil {
+        return installers, bin, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error()))
+    }
+    return installers, bin, nil
+}
+
 // 关闭自动补全命令
 func closeAutoComplete() {
-    bin, err := getCliPath()
+    installers, bin, err := getInstallers()
     if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, util.HCloud))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, util.HCloud)))
-        return
-    }
-    installers, err := getCompleteBash()
-    if err != nil {
-        util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error()))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error())))
+        util.CliError.Errorln(err)
+        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
         return
     }
     if len(installers) <= 0 {

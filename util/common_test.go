@@ -35,7 +35,7 @@ func TestGetChineseWordCount(t *testing.T) {
     assert.Equal(t, 0, count)
 }
 
-var jsonStr = `{
+var jsonPrefixStr = `
     "Address": {
         "City": "New York",
         "Street": "Carlton Rd"
@@ -46,7 +46,9 @@ var jsonStr = `{
         "Canada"
     ],
     "Name": "Barron Trump",
-    "Age": 12,
+`
+
+var jsonSuffixStr = `
     "Parents": [
         {
             "first": "Melania",
@@ -57,7 +59,9 @@ var jsonStr = `{
             "Last": "Trump"
         }
     ]
-}`
+`
+var jsonStr = `{` + jsonPrefixStr + `
+    "Age": 12,` + jsonSuffixStr + `}`
 
 var jsonEmptyStr = `{
     "Address": {
@@ -89,28 +93,7 @@ var jsonEmptyStr = `{
     ]
 }`
 
-var jsonFullStr = `{
-    "Address": {
-        "City": "New York",
-        "Street": "Carlton Rd"
-    },
-    "Citizenship": [
-        "China",
-        "USA",
-        "Canada"
-    ],
-    "Name": "Barron Trump",
-    "Parents": [
-        {
-            "first": "Melania",
-            "last": "Trump"
-        },
-        {
-            "Fist": "Donald",
-            "Last": "Trump"
-        }
-    ]
-}`
+var jsonFullStr = `{` + jsonPrefixStr + jsonSuffixStr + `}`
 
 func TestJsonOperator(t *testing.T) {
 
@@ -392,15 +375,13 @@ func TestRenamePath(t *testing.T) {
 }
 
 func TestCheckUploadFileSize(t *testing.T) {
-    fileName := "Test.json"
-    fileContent := "HUA WEI CLOUD CLI"
-    bodyByte := []byte(fileContent)
     filePath, err := os.Getwd()
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    err = ioutil.WriteFile(filepath.Join(filePath, fileName), bodyByte, 0600)
+    fileName := "Test.json"
+    err = ioutil.WriteFile(filepath.Join(filePath, fileName), []byte("HUA WEI CLOUD CLI"), 0600)
     assert.Nil(t, err)
     if err != nil {
         return

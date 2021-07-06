@@ -88,6 +88,12 @@ else
 fi
 rm -f ./hcloud
 
+sed -i "s/DEPOSITORY/$(echo ${Depository//\//\\\/})/g" ./hcloud_install.sh
+if [ ${envType} == beta ]
+then
+	sed -i "s/64.tar/64-beta.tar/g" ./hcloud_install.sh
+	sed -i "s/curl/curl --insecure/g" ./hcloud_install.sh
+fi
 find ${Package_NAME}* version* hcloud_install.sh > tmp.list
 tar -T tmp.list -zcvf ${Package_NAME}-${CID_BUILD_TIME}.tar.gz
 rm -rf tmp.list version.txt  ${Package_NAME}-windows* ${Package_NAME}-mac* ${Package_NAME}-linux*

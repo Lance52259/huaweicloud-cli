@@ -37,17 +37,8 @@ func TestGetConfiguration(t *testing.T) {
 
 func TestConfiguration_getProfile(t *testing.T) {
     profileName := "default"
-    defaultProfile := Profile{
-        ProfileName: profileName,
-    }
-
-    configuration := &Configuration{
-        CurrentProfile: profileName,
-        Profiles: []Profile{
-            defaultProfile,
-        },
-    }
-
+    defaultProfile := Profile{ProfileName: profileName}
+    configuration := &Configuration{CurrentProfile: profileName, Profiles: []Profile{defaultProfile}}
     defaultProfile.config = configuration
     p, isExist := configuration.GetProfile(profileName)
     assert.True(t, isExist)
@@ -289,19 +280,11 @@ Params:
 func TestConfigureShowHelp(t *testing.T) {
     write.Reset()
     configureShowHelp(write)
-    expect := `
-Params:
-  --profile <cli-profile>
-    required    string    指定profile
-  --output-rows <cli-output-rows>
-    optional    string    表格化输出时,指定需要打印的层级
-  --output-cols <cli-output-cols>
-    optional    string    表格化输出时,指定需要打印的字段
-  --output-num <cli-output-num>
-    optional    string    表格化输出时,是否打印行号
-`
     assert.Contains(t, write.String(), "hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]")
-    assert.Contains(t, write.String(), expect)
+    assert.Contains(t, write.String(), "--profile <cli-profile>")
+    assert.Contains(t, write.String(), "--output-rows <cli-output-rows>")
+    assert.Contains(t, write.String(), "--output-cols <cli-output-cols>")
+    assert.Contains(t, write.String(), "--output-num <cli-output-num>")
 }
 
 func TestConfigureDeleteHelp(t *testing.T) {
@@ -483,18 +466,8 @@ func TestSetConfigure(t *testing.T) {
 
 func TestConfiguration_GetProfileIndex(t *testing.T) {
     profileName := "default"
-
-    defaultProfile := Profile{
-        ProfileName: profileName,
-    }
-
-    configuration := &Configuration{
-        CurrentProfile: profileName,
-        Profiles: []Profile{
-            defaultProfile,
-        },
-    }
-
+    defaultProfile := Profile{ProfileName: profileName}
+    configuration := &Configuration{CurrentProfile: profileName, Profiles: []Profile{defaultProfile}}
     defaultProfile.config = configuration
     idx := configuration.getProfileIndex(profileName)
     assert.Equal(t, 0, idx)
@@ -604,11 +577,8 @@ func TestList(t *testing.T) {
     _ = meta.SetDefaultPath()
     newConfigure, err := CreateConfiguration()
     assert.Nil(t, err)
-    paramMap := make(map[string]string)
-    paramMap[ProfileField] = "test"
-    paramMap[Region] = "cn-north-7"
-    paramMap[AccessKey] = "H9NNFDXXXXXX3SG65MXW"
-    paramMap[SecretKey] = "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"
+    paramMap := map[string]string{ProfileField: "test", Region: "cn-north-7",
+        AccessKey: "H9NNFDXXXXXX3SG65MXW", SecretKey: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"}
     profile := Profile{config: &newConfigure, AuthMode: meta.AkSk}
     err = setProfileValue(paramMap, &profile)
     assert.Nil(t, err)
@@ -749,11 +719,8 @@ func TestCheckConfigureFormat(t *testing.T) {
 func TestChangeNonce(t *testing.T) {
     newConfigure, err := CreateConfiguration()
     assert.Nil(t, err)
-    paramMap := make(map[string]string)
-    paramMap[ProfileField] = "test"
-    paramMap[Region] = "cn-north-7"
-    paramMap[AccessKey] = "H9NNFDXXXXXX3SG65MXW"
-    paramMap[SecretKey] = "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"
+    paramMap := map[string]string{ProfileField: "test", Region: "cn-north-7",
+        AccessKey: "H9NNFDXXXXXX3SG65MXW", SecretKey: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"}
     profile := Profile{config: &newConfigure, AuthMode: meta.AkSk}
     err = setProfileValue(paramMap, &profile)
     assert.Nil(t, err)

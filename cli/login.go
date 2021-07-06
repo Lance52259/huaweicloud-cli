@@ -66,11 +66,10 @@ func replaceObtainTokenParam(inputSlice []string, hasProjectIdParam bool, profil
         return paramSlice, nil
     }
     authScopeParam, err := buildAuthScopeParam(hasProjectIdParam, paramMap, profile)
-    if err != nil {
-        return paramSlice, err
+    if err == nil {
+        paramSlice = append(paramSlice, authScopeParam)
     }
-    paramSlice = append(paramSlice, authScopeParam)
-    return paramSlice, nil
+    return paramSlice, err
 }
 
 func replaceExchangeTokenParam(hasProjectIdParam bool, profile *config.Profile) ([]string, error) {
@@ -92,11 +91,10 @@ func replaceExchangeTokenParam(hasProjectIdParam bool, profile *config.Profile) 
         return paramSlice, nil
     }
     authScopeParam, err := buildAuthScopeParam(hasProjectIdParam, paramMap, profile)
-    if err != nil {
-        return paramSlice, err
+    if err == nil {
+        paramSlice = append(paramSlice, authScopeParam)
     }
-    paramSlice = append(paramSlice, authScopeParam)
-    return paramSlice, nil
+    return paramSlice, err
 }
 
 func getUserAuthParam(input []string, hasProjectIdParam bool, getTokenCtx *Context) error {
