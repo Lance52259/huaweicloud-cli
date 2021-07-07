@@ -324,6 +324,7 @@ const (
     MSG_CAN_UPDATE_TIP                                       = "CAN_UPDATE_TIP"
     MSG_GET_PROJECT_ID_FAILED                                = "GET_PROJECT_ID_FAILED"
     MSG_GET_DOMAIN_ID_FAILED                                 = "GET_DOMAIN_ID_FAILED"
+    MSG_PARAM_VALUE_IS_EMPTY_ERROR                           = "PARAM_VALUE_IS_EMPTY_ERROR"
 )
 
 func init() {

@@ -334,24 +334,46 @@ func TestCheckNeedAskUser(t *testing.T) {
 }
 
 func TestGetRegionAndProfileValue(t *testing.T) {
-    paramSlice := []string{"--cli-region=aa", "--region=aa", "--bb=aa"}
-    regionAndProfileValue, regionIndex := getRegionAndProfileValue(paramSlice)
-    assert.True(t, regionIndex == config.CliRegionMark)
-    assert.True(t, len(regionAndProfileValue[0]) > 0)
-    paramSlice = []string{"--region=aa", "--cli-profile=aa", "--profile=aa", "--bb=aa"}
-    regionAndProfileValue, regionIndex = getRegionAndProfileValue(paramSlice)
-    assert.True(t, regionIndex == 0)
-    assert.True(t, len(regionAndProfileValue[1]) > 0)
-    assert.True(t, len(regionAndProfileValue[2]) > 0)
-    paramSlice = []string{"--cli-profile=aa", "--profile=aaa"}
-    regionAndProfileValue, regionIndex = getRegionAndProfileValue(paramSlice)
-    assert.True(t, regionIndex == config.IndexInitValue)
+    regionAndProfileValue, regionIndex, err := getRegionAndProfileValue([]string{})
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Len(t, regionAndProfileValue[0], 0)
+    assert.Equal(t, config.IndexInitValue, regionIndex)
+
+    _, _, err = getRegionAndProfileValue([]string{"--cli-region=", "--region=aa", "--bb=aa", "vpc", "listVpcs"})
+    assert.NotNil(t, err)
+
+    regionAndProfileValue, regionIndex, err = getRegionAndProfileValue([]string{"--cli-region=aa", "--region=aaa", "--cli-profile=aaa", "--profile=aaa", "--bb=aaa"})
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, config.CliRegionMark, regionIndex)
+    assert.Equal(t, "aa", regionAndProfileValue[0])
+    assert.Len(t, regionAndProfileValue[1], 0)
+    assert.Len(t, regionAndProfileValue[2], 0)
+    assert.Len(t, regionAndProfileValue[3], 0)
+
+    regionAndProfileValue, regionIndex, err = getRegionAndProfileValue([]string{"--region=aa", "--cli-profile=aaa", "--profile=aaaa", "--bb=aa"})
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, 0, regionIndex)
+    assert.Equal(t, "aa", regionAndProfileValue[1])
+    assert.Equal(t, "aaa", regionAndProfileValue[2])
+    assert.Equal(t, "aaaa", regionAndProfileValue[3])
+
+    regionAndProfileValue, regionIndex, err = getRegionAndProfileValue([]string{"--cli-profile=aa", "--profile=aaa"})
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, config.IndexInitValue, regionIndex)
     assert.Equal(t, "aa", regionAndProfileValue[2])
     assert.Equal(t, "aaa", regionAndProfileValue[3])
-    paramSlice = []string{"--cli-region=aa"}
-    regionAndProfileValue, regionIndex = getRegionAndProfileValue(paramSlice)
-    assert.True(t, regionIndex == config.CliRegionMark)
-    assert.Equal(t, "aa", regionAndProfileValue[0])
 }
 
 func TestIsSpecialServiceApi(t *testing.T) {
