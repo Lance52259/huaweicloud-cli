@@ -9,24 +9,21 @@ import (
     "testing"
 )
 
-var commonServiceCmd = []string{
-    "hcloud",
-    "HWCloudCliTest",
-    "CreateDCSInstance/v1",
-    "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
-    "--mountain=HuaShan",
-    "--region=br-iaas-odin1",
-    "--marker=dea077a2-2454-xxxx-xxxx-4bcf29bbc04f",
-    "--capacity=1",
-    "--access-key=TESTACCESSKEYIDNUM01",
-    "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-}
+var (
+    commonServiceCmd = []string{
+        "hcloud",
+        "HWCloudCliTest",
+        "CreateDCSInstance/v1",
+        "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
+        "--mountain=HuaShan",
+        "--region=br-iaas-odin1",
+        "--marker=dea077a2-2454-xxxx-xxxx-4bcf29bbc04f",
+        "--capacity=1",
+        "--access-key=TESTACCESSKEYIDNUM01",
+        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+    }
 
-func TestNewCLIContext(t *testing.T) {
-    SetInnerRequestFlag()
-    _ = meta.SetDefaultPath()
-
-    serviceCmd := []string{
+    tempServiceCmd = []string{
         "hcloud",
         "HWCloudCliTest",
         "CreateAmberServers",
@@ -35,9 +32,15 @@ func TestNewCLIContext(t *testing.T) {
         "--identity.methods.1=password",
         "--identity.amber_array_info.async_invoke_request.test01=test01value",
         "--identity.amber_array_info.nics.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
-        "--access-key=TESTACCESSKEYIDNUM01",
-        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
+)
+
+func TestNewCLIContext(t *testing.T) {
+    SetInnerRequestFlag()
+    _ = meta.SetDefaultPath()
+
+    serviceCmd := append(tempServiceCmd, "--access-key=TESTACCESSKEYIDNUM01",
+        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
     command := &Command{service: "HWCloudCliTest", operation: "CreateAmberServers", isMultiple: false}
     region, _, err := constructCommand(serviceCmd, command)
     assert.Nil(t, err)
@@ -99,16 +102,20 @@ func TestIsAuthParamWithCli(t *testing.T) {
     assert.False(t, authParamWithCli)
 }
 
-func TestUseAnonymousProfile(t *testing.T) {
+func prepareContextForTest() (*Context, error) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
     region, _, err := constructCommand(commonServiceCmd, command)
-    assert.Nil(t, err)
     if err != nil {
-        return
+        return nil, err
     }
     ctx, err := NewCLIContext(command, commonServiceCmd, region)
+    return ctx, err
+}
+
+func TestUseAnonymousProfile(t *testing.T) {
+    ctx, err := prepareContextForTest()
     assert.Nil(t, err)
     if err != nil {
         return
@@ -119,15 +126,7 @@ func TestUseAnonymousProfile(t *testing.T) {
 }
 
 func TestUseAnonymousParamCheck(t *testing.T) {
-    SetInnerRequestFlag()
-    _ = meta.SetDefaultPath()
-    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
-    region, _, err := constructCommand(commonServiceCmd, command)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    ctx, err := NewCLIContext(command, commonServiceCmd, region)
+    ctx, err := prepareContextForTest()
     assert.Nil(t, err)
     if err != nil {
         return
@@ -146,13 +145,11 @@ func TestGetInputJsonFile(t *testing.T) {
 }
 
 func TestGetAnonymousAKSK(t *testing.T) {
-    SetInnerRequestFlag()
-    _ = meta.SetDefaultPath()
-    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
-    region, _, err := constructCommand(commonServiceCmd, command)
+    ctx, err := prepareContextForTest()
     assert.Nil(t, err)
-    ctx, err := NewCLIContext(command, commonServiceCmd, region)
-    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     accessKey, secretKey := getAnonymousAKSK(ctx.authParams)
     assert.True(t, len(accessKey) > 0)
     assert.True(t, len(secretKey) > 0)
@@ -240,15 +237,7 @@ func TestAddDomainIdHeader(t *testing.T) {
 }
 
 func TestAddProjectIdHeader(t *testing.T) {
-    SetInnerRequestFlag()
-    _ = meta.SetDefaultPath()
-    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
-    region, _, err := constructCommand(commonServiceCmd, command)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    ctx, err := NewCLIContext(command, commonServiceCmd, region)
+    ctx, err := prepareContextForTest()
     assert.Nil(t, err)
     if err != nil {
         return

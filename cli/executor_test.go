@@ -64,18 +64,8 @@ func TestCheckServiceCommand(t *testing.T) {
 func TestConstructCommand(t *testing.T) {
     InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    serviceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "CreateAmberServers",
-        "--cli-region=br-iaas-odin1",
-        "--project_id=2b31ed520xxxxxxebedb6e57xxxxxxxx",
-        "--identity.methods.1=password",
-        "--identity.amber_array_info.async_invoke_request.test01=test01value",
-        "--identity.amber_array_info.nics.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
-        "--cli-access-key=TESTACCESSKEYIDNUM01",
-        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-    }
+    serviceCmd := append(tempServiceCmd, "--cli-access-key=TESTACCESSKEYIDNUM01",
+        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", )
     command := &Command{service: "HWCloudCliTest", operation: "CreateAmberServers", isMultiple: false}
     _, _, err := constructCommand(serviceCmd, command)
     assert.Nil(t, err)
@@ -636,8 +626,7 @@ func TestDoAutoCompleteCmd(t *testing.T) {
 
 func TestObsReadFile(t *testing.T) {
     fileName := "Test.json"
-    fileContent := "HUA WEI CLOUD CLI"
-    bodyByte := []byte(fileContent)
+    bodyByte := []byte("HUA WEI CLOUD CLI")
     filePath, err := os.Getwd()
     assert.Nil(t, err)
     if err != nil {

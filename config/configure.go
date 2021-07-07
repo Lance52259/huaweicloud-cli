@@ -915,15 +915,15 @@ func CheckRetryCount(paramKey, paramValue string) (int, error) {
 
 // 查看配置项
 func Show(paramMap map[string]string) {
-    configuration, err := GetConfiguration()
-    if err != nil {
-        util.Errorln(err)
-        return
-    }
-
     profileName, paramKey := getReservedConfigureParam(paramMap, ProfileField)
     if profileName == util.NullString {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileField))
+        return
+    }
+
+    configuration, err := GetConfiguration()
+    if err != nil {
+        util.Errorln(err)
         return
     }
 
@@ -952,15 +952,7 @@ func Show(paramMap map[string]string) {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR)))
         return
     }
-    body := str.String()
-
-    outputValues := getOutPutParamsFromMap(paramMap)
-    if len(outputValues[0]) == 0 && len(outputValues[1]) == 0 {
-        fmt.Println(body)
-        return
-    }
-    // 表格化打印
-    configTableOutPut(outputValues, body, paramMap)
+    printConfigureInfo(str, paramMap)
 }
 
 func processSensitiveValue(profile *Profile) error {
@@ -1026,11 +1018,14 @@ func List(paramMap map[string]string) {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR)))
         return
     }
-    body := str.String()
+    printConfigureInfo(str, paramMap)
+}
 
+func printConfigureInfo(configStr bytes.Buffer, paramMap map[string]string) {
+    body := configStr.String()
     outputValues := getOutPutParamsFromMap(paramMap)
     if len(outputValues[0]) == 0 && len(outputValues[1]) == 0 {
-        fmt.Println(body)
+        fmt.Println(configStr.String())
         return
     }
     // 表格化打印
@@ -1066,7 +1061,6 @@ func Delete(paramMap map[string]string) {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileField))
         return
     }
-
     // 若该profile不存在，直接返回，并且输出提示信息，该profile不存在
     if configuration.getProfileIndex(profileName) == IndexInitValue {
         util.UseError.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, paramKey, profileName))

@@ -186,39 +186,15 @@ func TestBuildPath(t *testing.T) {
     }
     // 缺少路径参数
     cliRequest.Path = "v1/path/{{level}}/{{service_id}}/{{is_multi}}"
-    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
-        ParamName:        "is_multi",
-        Required:         true,
-        Position:         "path",
-        ParamType:        "string",
-        CollectionFormat: "csv",
-        Style:            "simple",
-        Explode:          false,
-    })
+    ctx.command.definition.Params = append(ctx.command.definition.Params, buildNewParamForTest("is_multi"))
     err = ctx.buildPath(cliRequest)
     assert.NotNil(t, err)
 }
 
 func pathParamsNoInJsonInput(cliRequest *meta.CLIRequest, ctx *Context, t *testing.T) error {
     cliRequest.Path = "v1/path/{{level}}/{{service_id}}"
-    ctx.command.definition.Params = []meta.InnerParam{{
-        ParamName:        "level",
-        Required:         true,
-        Position:         "path",
-        ParamType:        "string",
-        CollectionFormat: "csv",
-        Style:            "simple",
-        Explode:          false,
-    }}
-    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
-        ParamName:        "service_id",
-        Required:         true,
-        Position:         "path",
-        ParamType:        "string",
-        CollectionFormat: "csv",
-        Style:            "simple",
-        Explode:          false,
-    })
+    ctx.command.definition.Params = []meta.InnerParam{buildNewParamForTest("level")}
+    ctx.command.definition.Params = append(ctx.command.definition.Params, buildNewParamForTest("service_id"))
     err := ctx.buildPath(cliRequest)
     assert.Nil(t, err)
     if err != nil {
@@ -227,15 +203,7 @@ func pathParamsNoInJsonInput(cliRequest *meta.CLIRequest, ctx *Context, t *testi
     assert.Equal(t, "v1/path/create/112233", cliRequest.Path)
     ctx.pathParams = append(ctx.pathParams, "--domain_id=654321")
     cliRequest.Path = "v1/path/{{level}}/{{service_id}}/{{domain_id}}"
-    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
-        ParamName:        "domain_id",
-        Required:         true,
-        Position:         "path",
-        ParamType:        "string",
-        CollectionFormat: "csv",
-        Style:            "simple",
-        Explode:          false,
-    })
+    ctx.command.definition.Params = append(ctx.command.definition.Params, buildNewParamForTest("domain_id"))
     err = ctx.buildPath(cliRequest)
     assert.Nil(t, err)
     if err != nil {
@@ -245,17 +213,21 @@ func pathParamsNoInJsonInput(cliRequest *meta.CLIRequest, ctx *Context, t *testi
     return nil
 }
 
-func pathParamsInJsonInput(cliRequest *meta.CLIRequest, ctx *Context, t *testing.T) error {
-    cliRequest.Path = "v1/path/{{project_id}}"
-    ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
-        ParamName:        "project_id",
+func buildNewParamForTest(name string) meta.InnerParam {
+    return meta.InnerParam{
+        ParamName:        name,
         Required:         true,
         Position:         "path",
         ParamType:        "string",
         CollectionFormat: "csv",
         Style:            "simple",
         Explode:          false,
-    })
+    }
+}
+
+func pathParamsInJsonInput(cliRequest *meta.CLIRequest, ctx *Context, t *testing.T) error {
+    cliRequest.Path = "v1/path/{{project_id}}"
+    ctx.command.definition.Params = append(ctx.command.definition.Params, buildNewParamForTest("project_id"))
     err := ctx.buildPath(cliRequest)
     assert.Nil(t, err)
     if err != nil {

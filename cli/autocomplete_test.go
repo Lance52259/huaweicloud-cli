@@ -212,66 +212,41 @@ func forGetConfigOrLogParamTest() {
 
 func TestGetConfigureOrLogParam(t *testing.T) {
     tempLang := util.Language
-    util.Language = util.LangCn
     complete := &Complete{}
-    forGetConfigOrLogParamTest()
-    result := complete.getConfigureOrLogParam(configureOperate, config.SetOperation)
+    util.Language = util.LangCn
+    var result []prompt.Suggest
+    var expectedResult []prompt.Suggest
+    for _, v := range []string{util.LangCn, util.LangEn} {
+        util.Language = v
+        forGetConfigOrLogParamTest()
+        result = complete.getConfigureOrLogParam(configureOperate, config.SetOperation)
+        assert.Equal(t, configSetResult, result)
 
-    assert.Equal(t, configSetResult, result)
-    result = complete.getConfigureOrLogParam(configureOperate, config.ListOperation)
-    assert.Equal(t, configListResult, result)
+        result = complete.getConfigureOrLogParam(configureOperate, config.ListOperation)
+        assert.Equal(t, configListResult, result)
 
-    result = complete.getConfigureOrLogParam(configureOperate, config.ShowOperation)
-    assert.Equal(t, configShowResult, result)
+        result = complete.getConfigureOrLogParam(configureOperate, config.ShowOperation)
+        assert.Equal(t, configShowResult, result)
 
-    expectedResult := []prompt.Suggest{{Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)}}
-    result = complete.getConfigureOrLogParam(configureOperate, config.DeleteOperation)
-    assert.Equal(t, expectedResult, result)
+        expectedResult = []prompt.Suggest{{Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)}}
+        result = complete.getConfigureOrLogParam(configureOperate, config.DeleteOperation)
+        assert.Equal(t, expectedResult, result)
 
-    result = complete.getConfigureOrLogParam(configureOperate, config.InitOperation)
-    assert.Nil(t, result)
+        result = complete.getConfigureOrLogParam(configureOperate, config.InitOperation)
+        assert.Nil(t, result)
 
-    result = complete.getConfigureOrLogParam(configureOperate, config.TestOperation)
-    assert.Nil(t, result)
+        result = complete.getConfigureOrLogParam(configureOperate, config.TestOperation)
+        assert.Nil(t, result)
 
-    result = complete.getConfigureOrLogParam(configureOperate, config.DefaultProfile)
-    assert.Nil(t, result)
+        result = complete.getConfigureOrLogParam(configureOperate, config.DefaultProfile)
+        assert.Nil(t, result)
 
-    result = complete.getConfigureOrLogParam(logOperate, config.SetOperation)
+        result = complete.getConfigureOrLogParam(logOperate, config.SetOperation)
 
-    assert.Equal(t, logSetResult, result)
-    result = complete.getConfigureOrLogParam(logOperate, config.ShowOperation)
-    assert.Nil(t, result)
-
-    util.Language = util.LangEn
-    forGetConfigOrLogParamTest()
-    result = complete.getConfigureOrLogParam(configureOperate, config.SetOperation)
-    assert.Equal(t, configSetResult, result)
-
-    result = complete.getConfigureOrLogParam(configureOperate, config.ListOperation)
-    assert.Equal(t, configListResult, result)
-
-    result = complete.getConfigureOrLogParam(configureOperate, config.ShowOperation)
-    assert.Equal(t, configShowResult, result)
-
-    expectedResult = []prompt.Suggest{{Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)}}
-    result = complete.getConfigureOrLogParam(configureOperate, config.DeleteOperation)
-    assert.Equal(t, expectedResult, result)
-
-    result = complete.getConfigureOrLogParam(configureOperate, config.InitOperation)
-    assert.Nil(t, result)
-
-    result = complete.getConfigureOrLogParam(configureOperate, config.TestOperation)
-    assert.Nil(t, result)
-
-    result = complete.getConfigureOrLogParam(configureOperate, config.DefaultProfile)
-    assert.Nil(t, result)
-
-    result = complete.getConfigureOrLogParam(logOperate, config.SetOperation)
-    assert.Equal(t, logSetResult, result)
-
-    result = complete.getConfigureOrLogParam(logOperate, config.ShowOperation)
-    assert.Nil(t, result)
+        assert.Equal(t, logSetResult, result)
+        result = complete.getConfigureOrLogParam(logOperate, config.ShowOperation)
+        assert.Nil(t, result)
+    }
     util.Language = tempLang
 }
 

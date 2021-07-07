@@ -194,13 +194,7 @@ func TestCheckMultiCmdInput(t *testing.T) {
 func TestGetRequiredParams(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    serviceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "ListVpcs",
-        "--X-Access-Token=v2",
-        "--cli-region=br-iaas-odin1",
-    }
+    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ListVpcs", "--X-Access-Token=v2", "--cli-region=br-iaas-odin1"}
     command := &Command{service: "HWCloudCliTest", operation: "ListVpcs", isMultiple: false}
     _, _, err := constructCommand(serviceCmd, command)
     assert.Nil(t, err)
@@ -280,13 +274,7 @@ func TestIsJsonInput(t *testing.T) {
 func TestCheckRequiredParam(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    serviceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "ListVpcs",
-        "--X-Access-Token=v2",
-        "--cli-region=br-iaas-odin1",
-    }
+    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ListVpcs", "--X-Access-Token=v2", "--cli-region=br-iaas-odin1"}
     command := &Command{service: "HWCloudCliTest", operation: "ListVpcs", isMultiple: false}
     _, _, err := constructCommand(serviceCmd, command)
     assert.Nil(t, err)

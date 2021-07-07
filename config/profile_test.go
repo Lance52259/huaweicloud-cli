@@ -10,6 +10,15 @@ import (
     "time"
 )
 
+var paramMap = map[string]string{
+    ProfileField:    "test",
+    Mode:            string(meta.AkSk),
+    AccessKey:       "TESTACCESSKEYIDNUM01",
+    SecretKey:       "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+    Region:          "cn-north-1",
+    SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
+}
+
 func TestProfile_IsValid(t *testing.T) {
     p := &Profile{AuthMode: meta.AkSk, AccessKeyId: "AccessKeyId", SecretAccessKey: "SecretAccessKey"}
     err := p.IsValid()
@@ -98,15 +107,6 @@ func TestProfile_IsAKSKValid(t *testing.T) {
 }
 func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
     _ = meta.SetDefaultPath()
-    paramMap := map[string]string{
-        ProfileField:    "test",
-        Mode:            string(meta.AkSk),
-        AccessKey:       "TESTACCESSKEYIDNUM01",
-        SecretKey:       "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-        Region:          "cn-north-1",
-        SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
-    }
-
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
@@ -123,15 +123,6 @@ func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
 
 func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
     _ = meta.SetDefaultPath()
-    paramMap := map[string]string{
-        ProfileField:    "test",
-        Mode:            string(meta.AkSk),
-        AccessKey:       "TESTACCESSKEYIDNUM01",
-        SecretKey:       "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-        Region:          "cn-north-1",
-        SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
-    }
-
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
@@ -148,15 +139,6 @@ func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
 
 func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
     _ = meta.SetDefaultPath()
-    paramMap := map[string]string{
-        ProfileField:    "test",
-        Mode:            string(meta.AkSk),
-        AccessKey:       "TESTACCESSKEYIDNUM01",
-        SecretKey:       "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-        Region:          "cn-north-1",
-        SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
-    }
-
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
@@ -178,15 +160,6 @@ func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
 
 func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
     _ = meta.SetDefaultPath()
-    paramMap := map[string]string{
-        ProfileField:    "test",
-        Mode:            string(meta.AkSk),
-        AccessKey:       "TESTACCESSKEYIDNUM01",
-        SecretKey:       "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-        Region:          "cn-north-1",
-        SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
-    }
-
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)

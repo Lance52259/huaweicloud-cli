@@ -197,6 +197,15 @@ func TestGetUserAuthParam(t *testing.T) {
     assert.Nil(t, err)
 }
 
+func prepareProfileForTest(anonymousProfile *config.Profile) error {
+    key, nonceStr, err := getCrypterAndNonce()
+    if err != nil {
+        return err
+    }
+    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
+    return anonymousProfile.SetEncryptToken("abcd")
+}
+
 func TestBuildExchangeTokenCtx(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
@@ -206,13 +215,7 @@ func TestBuildExchangeTokenCtx(t *testing.T) {
         ProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
         Region:    "cn-north-7",
     }
-    key, nonceStr, err := getCrypterAndNonce()
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
-    err = anonymousProfile.SetEncryptToken("abcd")
+    err := prepareProfileForTest(&anonymousProfile)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -252,14 +255,7 @@ func TestExchangeCurrentToken(t *testing.T) {
     _ = meta.SetDefaultPath()
     regionParam1 := config.IsGlobalService
     anonymousProfile := config.Profile{AuthMode: meta.XAuthToken}
-
-    key, nonceStr, err := getCrypterAndNonce()
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
-    err = anonymousProfile.SetEncryptToken("abcd")
+    err := prepareProfileForTest(&anonymousProfile)
     assert.Nil(t, err)
     if err != nil {
         return
