@@ -500,7 +500,7 @@ func checkNeedAskUser(requireParam string, predict, containsParamObject bool) bo
 
 // 从命令行中获取region和profile参数
 // regionAndProfileValue索引位与对应的值: 0.cli-region的值;1.region的值;2.cli-profile的值;3.profile的值
-func getRegionAndProfileValue(paramSlice []string) (regionAndProfileValue [4]string, regionIndex int, err error) {
+func getRegionAndProfileValue(paramSlice []string) (regionAndProfileValue [4]string, regionIndex int) {
     regionIndex = config.IndexInitValue
     if len(paramSlice) == 0 {
         return
@@ -508,13 +508,6 @@ func getRegionAndProfileValue(paramSlice []string) (regionAndProfileValue [4]str
 
     for index, inputParam := range paramSlice {
         paramKey, paramValue := getParamDetail(inputParam)
-        if paramKey == util.NullString {
-            continue
-        }
-        if util.IsElemInSlice(paramKey, config.RegionRelatedParameters) && paramValue == util.NullString {
-            err = util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
-            return
-        }
         if paramKey == config.RegionWithCli {
             // 如果发现有cli-region,将regionIndex的值改为-2，作为标识
             regionAndProfileValue[0] = paramValue

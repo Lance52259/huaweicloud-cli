@@ -392,15 +392,13 @@ func getRegionErrorMessage(regionList []string, region string, regionIndex int) 
 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
 func getRegionForYaml(commandStr []string, service, operation string, isAutoComplete bool) (string, int, error) {
-    var region string
-    regionAndProfileValue, regionIndexTemp, err := getRegionAndProfileValue(commandStr)
-    if err != nil {
-        return util.NullString, config.IndexInitValue, err
-    }
+    regionAndProfileValue, regionIndexTemp := getRegionAndProfileValue(commandStr)
     // regionAndProfileValue索引位与对应的值: 0.cli-region的值;1.region的值;2.cli-profile的值;3.profile的值
     if regionAndProfileValue[0] != util.NullString {
         // 命令中有cli-region时,直接返回cli-region的值,并获得cli-region的标识值-2,方便校验region时的错误提示
         return regionAndProfileValue[0], regionIndexTemp, nil
+    } else if regionIndexTemp == config.CliRegionMark {
+        return regionAndProfileValue[0], regionIndexTemp, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.RegionWithCli))
     }
     if regionAndProfileValue[1] != util.NullString {
         if isAutoComplete {
@@ -425,11 +423,11 @@ func getRegionForYaml(commandStr []string, service, operation string, isAutoComp
             // 特殊接口,经用户确认将region同时作为系统参数和接口参数,则返回当前region,索引位返回-1,表示不移除当前region
             return regionAndProfileValue[1], config.IndexInitValue, nil
         }
+    } else if regionIndexTemp != config.IndexInitValue {
+        return regionAndProfileValue[1], regionIndexTemp, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.Region))
     }
-    if region == util.NullString {
-        // 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,本方法前文中也未能给region赋值,则需要从profile里获取region信息
-        region = getRegionValueFromCmdProfile(regionAndProfileValue[2], regionAndProfileValue[3])
-    }
+    // 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,本方法前文中也未能给region赋值,则需要从profile里获取region信息
+    region := getRegionValueFromCmdProfile(regionAndProfileValue[2], regionAndProfileValue[3])
     return region, config.IndexInitValue, nil
 }
 
@@ -1127,7 +1125,7 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
         return
     }
 
-    regionValue, regionIndex, err := constructCommand(serviceCmd, command)
+    regionValue, regionIndex, err := constructCommand(serviceCmd[3:], command)
 
     if err != nil {
         util.Errorln(err)

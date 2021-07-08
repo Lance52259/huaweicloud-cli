@@ -77,7 +77,7 @@ func sendReportRequest(request *http.Request) (*http.Response, error) {
 }
 
 // 构建上报用户信息
-func ConstructReportInfo(operation, regionValue string, commandStr []string) (ReportInfo, error) {
+func ConstructReportInfo(operation, regionValue string, commandStr []string) ReportInfo {
     reportInfo := CreateReportInfo()
     if len(commandStr) > 1 && !strings.HasPrefix(commandStr[1], util.ParamOnePrefix) {
         reportInfo.ProductShort = commandStr[1]
@@ -100,24 +100,17 @@ func ConstructReportInfo(operation, regionValue string, commandStr []string) (Re
     if reportInfo.ApiName == util.NullString || operation == util.NullString {
         reportInfo.ActionType = overview
     }
-    var err error
     if regionValue == util.NullString {
-        regionValue, _, err = getRegionForYaml(commandStr, reportInfo.ProductShort, operation, true)
-        if err != nil {
-            return reportInfo, err
-        }
+        regionValue, _, _ = getRegionForYaml(commandStr, reportInfo.ProductShort, operation, true)
     }
     reportInfo.RegionId = regionValue
-    return reportInfo, nil
+    return reportInfo
 }
 
 // 上报调用接口类信息
 func SendCmdReportInfo(operation string, profile *config.Profile, commandStr []string) {
     defer wg.Done()
-    reportInfo, err := ConstructReportInfo(operation, profile.Region, commandStr)
-    if err != nil {
-        return
-    }
+    reportInfo := ConstructReportInfo(operation, profile.Region, commandStr)
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl, profile)
 }
 
@@ -135,10 +128,7 @@ func SendHelpReportInfo(operation string, commandStr []string) {
         return
     }
 
-    reportInfo, err := ConstructReportInfo(operation, util.NullString, commandStr)
-    if err != nil {
-        return
-    }
+    reportInfo := ConstructReportInfo(operation, util.NullString, commandStr)
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl, &profile)
 }
 

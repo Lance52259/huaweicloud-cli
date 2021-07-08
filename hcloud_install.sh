@@ -111,10 +111,10 @@ setup() {
 
     hcloud_link_path="/usr/local/bin/hcloud"
     if [ -e ${hcloud_link_path} ] || [ -L ${hcloud_link_path} ]; then
-        assert_flag "Delete the existing '/usr/local/bin/hcloud' file and create a symbolic link for HCloud CLI in the '/usr/local/bin/' directory?" ${global_flag} "HCloud CLI installed. Run \`export PATH=${hcloud_path}:\$PATH\` to add HCloud CLI as a PATH environment variable."
+        assert_flag "Delete the existing '/usr/local/bin/hcloud' file and create a symbolic link for HCloud CLI in the '/usr/local/bin/' directory?" ${global_flag} "HCloud CLI installed. Run \`export PATH=\$PATH:${hcloud_path}\` to add HCloud CLI as a PATH environment variable."
         rm -rf ${hcloud_link_path}
     else
-        assert_flag "Create a symbolic link for HCloud CLI in the '/usr/local/bin/' directory?" ${global_flag} "HCloud CLI installed. Run \`export PATH=${hcloud_path}:\$PATH\` to add HCloud CLI as a PATH environment variable."
+        assert_flag "Create a symbolic link for HCloud CLI in the '/usr/local/bin/' directory?" ${global_flag} "HCloud CLI installed. Run \`export PATH=\$PATH:${hcloud_path}\` to add HCloud CLI as a PATH environment variable."
         if [ ! -d /usr/local/bin/ ]; then
             mkdir -p /usr/local/bin/
         fi
