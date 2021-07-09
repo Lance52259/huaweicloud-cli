@@ -26,15 +26,12 @@ func checkParamFormat(param string) bool {
 }
 
 func checkParamsFormat(params []string) error {
-    if util.IsHelp(params) {
-        return nil
-    }
     for index := 0; index < len(params); index++ {
         if !checkParamFormat(params[index]) {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, params[index]))
         }
     }
-    return checkTimeoutParams(params)
+    return nil
 }
 
 // 参数格式 --param
@@ -605,4 +602,14 @@ func checkLogSetParam(paramMap map[string]string) (map[string]int, error) {
         logMap[k] = value
     }
     return logMap, nil
+}
+
+func checkParams(serviceCmd []string) error {
+    if util.IsHelp(serviceCmd) {
+        return nil
+    }
+    if err := checkParamsFormat(serviceCmd); err != nil {
+        return err
+    }
+    return checkTimeoutParams(serviceCmd)
 }

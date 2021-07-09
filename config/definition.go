@@ -138,17 +138,16 @@ var (
     configureInitParam = []string{AccessKey, SecretKey, Region}
     configureSetParam  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
         lang, SystemProjectId, DomainId, ReadTimeout, ConnectTimeout, RetryCount}
-    configureShowParam      = []string{ProfileField, OutputRows, OutputCols, OutputNum}
-    ConfigureListParam      = []string{OutputRows, OutputCols, OutputNum}
-    configureDeleteParam    = []string{ProfileField}
-    CompleteCmd             = []string{On, Off}
-    IntTypeParam            = []string{ReadTimeout, ConnectTimeout, RetryCount, maxFileSize, maxFileNum, retentionPeriod}
-    LogCmd                  = []string{SetOperation, ShowOperation}
-    LogSetParam             = []string{level, maxFileSize, maxFileNum, retentionPeriod}
-    levelList               = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
-    langList                = []string{util.LangCn, util.LangEn}
-    modeList                = []string{"AKSK", "token"}
-    RegionRelatedParameters = []string{Region, RegionWithCli, ProfileField, ProfileFieldWithCli}
+    configureShowParam   = []string{ProfileField, OutputRows, OutputCols, OutputNum}
+    ConfigureListParam   = []string{OutputRows, OutputCols, OutputNum}
+    configureDeleteParam = []string{ProfileField}
+    CompleteCmd          = []string{On, Off}
+    IntTypeParam         = []string{ReadTimeout, ConnectTimeout, RetryCount, maxFileSize, maxFileNum, retentionPeriod}
+    LogCmd               = []string{SetOperation, ShowOperation}
+    LogSetParam          = []string{level, maxFileSize, maxFileNum, retentionPeriod}
+    levelList            = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
+    langList             = []string{util.LangCn, util.LangEn}
+    modeList             = []string{"AKSK", "token"}
 )
 
 var (

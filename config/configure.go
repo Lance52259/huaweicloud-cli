@@ -328,7 +328,12 @@ func CheckConfigureParam(paramMap map[string]string, operation string) error {
         }
 
         if paramMap[k] == util.NullString {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, k))
+            cliKey, ok := paramMap[ReservedParamLib[k]]
+            if !ok {
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, k))
+            } else if cliKey == util.NullString {
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, ReservedParamLib[k]))
+            }
         }
     }
     return nil

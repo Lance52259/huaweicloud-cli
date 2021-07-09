@@ -1120,11 +1120,10 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
     }
     originOperation := command.operation
     // 校验参数是否合法
-    if err := checkParamsFormat(serviceCmd[3:]); err != nil {
+    if err := checkParams(serviceCmd[3:]); err != nil {
         util.UseError.Errorln(err)
         return
     }
-
     regionValue, regionIndex, err := constructCommand(serviceCmd[3:], command)
 
     if err != nil {
