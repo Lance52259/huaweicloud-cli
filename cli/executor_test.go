@@ -538,11 +538,7 @@ func TestGetRegionForYaml(t *testing.T) {
         "--project_id=123",
         "--cli-region=br-iaas-odin1",
     }
-    region, _, err := getRegionForYaml(serviceCmd, "HWCloudCliTest", "CreateDCSInstance", false)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
+    region, _ := getRegionForYaml(serviceCmd, "HWCloudCliTest", "CreateDCSInstance", false)
     assert.Equal(t, "br-iaas-odin1", region)
 
     serviceCmd = []string{
@@ -551,11 +547,7 @@ func TestGetRegionForYaml(t *testing.T) {
         "CreateDCSInstance",
         "--project_id=123",
     }
-    region, _, err = getRegionForYaml(serviceCmd, "HWCloudCliTest", "CreateDCSInstance", false)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
+    region, _ = getRegionForYaml(serviceCmd, "HWCloudCliTest", "CreateDCSInstance", false)
     assert.Equal(t, util.NullString, region)
 }
 

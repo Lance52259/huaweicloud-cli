@@ -465,35 +465,19 @@ func TestGetCommandRegion(t *testing.T) {
         return
     }
     command.isMultiple = operationList.IsMultiple
-    region, index, err := command.getCommandRegion([]string{"--region=rr", "--cli-region=cc"})
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
+    region, index := command.getCommandRegion([]string{"--region=rr", "--cli-region=cc"})
     assert.Equal(t, "cc", region)
     assert.Equal(t, config.CliRegionMark, index)
 
-    region, index, err = command.getCommandRegion([]string{"--region=cc"})
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
+    region, index = command.getCommandRegion([]string{"--region=cc"})
     assert.Equal(t, "cc", region)
     assert.Equal(t, 0, index)
 
-    region, index, err = command.getCommandRegion([]string{"--vv=xx", "--region=\"cc\""})
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
+    region, index = command.getCommandRegion([]string{"--vv=xx", "--region=\"cc\""})
     assert.Equal(t, "cc", region)
     assert.Equal(t, 1, index)
 
-    region, index, err = command.getCommandRegion([]string{"--vv=xx", "--name=vivian", "--region=\"cc "})
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
+    region, index = command.getCommandRegion([]string{"--vv=xx", "--name=vivian", "--region=\"cc "})
     assert.Equal(t, "\"cc ", region)
     assert.Equal(t, 2, index)
 }

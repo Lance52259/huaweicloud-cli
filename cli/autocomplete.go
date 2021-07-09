@@ -323,10 +323,7 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
         return paramSlice
     }
     allParam := append(complete.Parameter, complete.CurrentArgs)
-    region, regionIndex, err := compCommand.getCommandRegion(allParam)
-    if err != nil {
-        return paramSlice
-    }
+    region, regionIndex := compCommand.getCommandRegion(allParam)
     if !util.IsElemInSlice(region, regionList.RegionList) {
         return complete.completeRegionValue(regionIndex, region, regionList)
     }
@@ -348,10 +345,10 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
 }
 
 // 获取当前region值,并去除值中的引号
-func (c *Command) getCommandRegion(allParam []string) (string, int, error) {
-    region, regionIndex, err := getRegionForYaml(allParam, c.service, c.operation, true)
+func (c *Command) getCommandRegion(allParam []string) (string, int) {
+    region, regionIndex := getRegionForYaml(allParam, c.service, c.operation, true)
     region = unquoteValue(region)
-    return region, regionIndex, err
+    return region, regionIndex
 }
 
 // 当前region不正确时，提示正确的region值

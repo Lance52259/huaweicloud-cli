@@ -101,7 +101,7 @@ func ConstructReportInfo(operation, regionValue string, commandStr []string) Rep
         reportInfo.ActionType = overview
     }
     if regionValue == util.NullString {
-        regionValue, _, _ = getRegionForYaml(commandStr, reportInfo.ProductShort, operation, true)
+        regionValue, _ = getRegionForYaml(commandStr, reportInfo.ProductShort, operation, true)
     }
     reportInfo.RegionId = regionValue
     return reportInfo
