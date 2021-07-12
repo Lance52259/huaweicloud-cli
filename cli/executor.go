@@ -312,9 +312,8 @@ func checkRegion(command *Command, region string, regionIndex int) error {
         }
         if regionIndex != config.IndexInitValue {
             return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.Region))
-        } else {
-            return util.UseError.FormatError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
         }
+        return util.UseError.FormatError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
     }
 
     regionList, isLocal, err := GetApiRegionList(command)
@@ -403,7 +402,7 @@ func getRegionForYaml(commandStr []string, service, operation string, isAutoComp
         // 命令中有cli-region时,直接返回cli-region的值,并获得cli-region的标识值-2,方便校验region时的错误提示
         return regionAndProfileValue[0], regionIndexTemp
     } else if regionIndexTemp == config.CliRegionMark && !isAutoComplete {
-        return regionAndProfileValue[0], regionIndexTemp
+        return util.NullString, regionIndexTemp
     }
     if regionAndProfileValue[1] != util.NullString {
         if isAutoComplete {
