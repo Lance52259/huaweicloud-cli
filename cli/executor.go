@@ -402,6 +402,8 @@ func getRegionForYaml(commandStr []string, service, operation string, isAutoComp
     if regionAndProfileValue[0] != util.NullString {
         // 命令中有cli-region时,直接返回cli-region的值,并获得cli-region的标识值-2,方便校验region时的错误提示
         return regionAndProfileValue[0], regionIndexTemp
+    } else if regionIndexTemp == config.CliRegionMark && !isAutoComplete {
+        return regionAndProfileValue[0], regionIndexTemp
     }
     if regionAndProfileValue[1] != util.NullString {
         if isAutoComplete {
@@ -426,13 +428,15 @@ func getRegionForYaml(commandStr []string, service, operation string, isAutoComp
             // 特殊接口,经用户确认将region同时作为系统参数和接口参数,则返回当前region,索引位返回-1,表示不移除当前region
             return regionAndProfileValue[1], config.IndexInitValue
         }
+    } else if regionIndexTemp != config.IndexInitValue && !isAutoComplete {
+        return regionAndProfileValue[1], regionIndexTemp
     }
     // 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,本方法前文中也未能给region赋值,则需要从profile里获取region信息
-    region := getRegionValueFromCmdProfile(regionAndProfileValue[2], regionAndProfileValue[3])
-    if region == util.NullString {
-        return util.NullString, regionIndexTemp
+    var region string
+    if regionIndexTemp == config.IndexInitValue {
+        region = getRegionValueFromCmdProfile(regionAndProfileValue[2], regionAndProfileValue[3])
     }
-    return region, config.IndexInitValue
+    return region, regionIndexTemp
 }
 
 // 从入参的profile和cli-profile参数中获取region信息
