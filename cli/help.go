@@ -20,16 +20,14 @@ const groupsStr = "groups"
 
 func optionHelp(write io.Writer, flag bool) {
     nextSpaceStr := util.SpaceStr + util.SpaceStr
-    if flag {
-        fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
-    } else {
-        fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_COMMON_OPTIONS_TIP))
-    }
     params := commonOptions
     splitTag := util.Tabs
     if flag {
+        fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
         params = OptionsLib
         splitTag = util.NewlineSeparator
+    } else {
+        fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_COMMON_OPTIONS_TIP))
     }
     for index := 0; index < len(params); index++ {
         param := params[index]

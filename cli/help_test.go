@@ -42,7 +42,7 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
   --profile <cli-profile>
     指定profile
   --mode <cli-mode>
-    指定鉴权模式,AKSK或者token
+    指定认证模式,AKSK或者token
   --jsonInput <cli-jsonInput>
     指定JSON文件的方式设置参数
   --output-cols <cli-output-cols>
