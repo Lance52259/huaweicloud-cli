@@ -81,7 +81,7 @@ const (
     projectIdRegexp               = "^[a-zA-Z0-9]{32}$"
     domainIdRegexp                = "^[a-zA-Z0-9]{16,32}$"
     Method                        = "Method"
-    trademark                     = "HCloud (Huawei Cloud CLI) Version %s Copyright(C) 2020-2021 www.huaweicloud.com"
+    trademark                     = "HCloud CLI(Huawei Cloud CLI) Version %s Copyright(C) 2020-2021 www.huaweicloud.com"
     cipherRoot                    = "root" // add for cipher key
     cipherFile                    = "cipher.json"
     cipherRootBak                 = "root_bak"

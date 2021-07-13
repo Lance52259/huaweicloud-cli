@@ -61,7 +61,7 @@ func TestShowLogConfig(t *testing.T) {
 func TestLogOperationHelp(t *testing.T) {
     write.Reset()
     LogOperationHelp(write)
-    expect := "\nHCloud (Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020-2021 www.huaweicloud.com\n\nDescription:\n  配置或查看日志相关参数\n\nUsage:\n" +
+    expect := "\nHCloud CLI(Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020-2021 www.huaweicloud.com\n\nDescription:\n  配置或查看日志相关参数\n\nUsage:\n" +
         "  hcloud log <operation>\n\nAvailable Operations:\n"
     if util.IsWindows() {
         assert.Equal(t, expect, write.String())

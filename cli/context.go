@@ -513,15 +513,12 @@ func getRegionAndProfileValue(paramSlice []string) (regionAndProfileValue [4]str
             regionAndProfileValue[0] = paramValue
             regionIndex = config.CliRegionMark
             return
-        }
-        if paramKey == config.Region {
+        } else if paramKey == config.Region {
             regionAndProfileValue[1] = paramValue
             regionIndex = index
-        }
-        if paramKey == config.ProfileFieldWithCli {
+        } else if paramKey == config.ProfileFieldWithCli {
             regionAndProfileValue[2] = paramValue
-        }
-        if paramKey == config.ProfileField {
+        } else if paramKey == config.ProfileField {
             regionAndProfileValue[3] = paramValue
         }
     }

@@ -18,16 +18,25 @@ import (
 
 const groupsStr = "groups"
 
-func optionHelp(write io.Writer) {
+func optionHelp(write io.Writer, flag bool) {
     nextSpaceStr := util.SpaceStr + util.SpaceStr
-    fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
-    params := OptionsLib
+    if flag {
+        fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
+    } else {
+        fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_COMMON_OPTIONS_TIP))
+    }
+    params := commonOptions
+    splitTag := util.Tabs
+    if flag {
+        params = OptionsLib
+        splitTag = util.NewlineSeparator
+    }
     for index := 0; index < len(params); index++ {
         param := params[index]
         if isNoValueParam(util.ParamPrefix + param) {
-            fmt.Fprintf(write, "%s%s%s\n", util.SpaceStr, util.ParamPrefix, param)
+            fmt.Fprintf(write, "%s%s%s"+splitTag, util.SpaceStr, util.ParamPrefix, param)
         } else {
-            fmt.Fprintf(write, "  --%v <%v>\n", param, config.ReservedParamLib[param])
+            fmt.Fprintf(write, "  --%v <%v>"+splitTag, param, config.ReservedParamLib[param])
         }
         if val, ok := config.ReservedParamOptions[param]; ok {
             printTip(nextSpaceStr, val, write)
@@ -60,20 +69,41 @@ func serviceSupport(write io.Writer) {
 // 系统级帮助信息
 func SystemHelp(flag bool, write io.Writer) {
     config.ShowCliInfo(write)
+    if !flag {
+        printCLILogo(write)
+    }
     tip := util.GetMessage(util.MSG_USAGE_TIP)
-    command := util.SpaceStr + "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]"
+    command := util.SpaceStr + "hcloud [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]"
     simple := util.GetMessage(util.MSG_SIMPLE_TIP)
     simpleDetail := util.SpaceStr + "hcloud Anti-DDoS ListDDosStatus --region=xxx"
     fmt.Fprintf(write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
-    optionHelp(write)
-    fmt.Fprintf(write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
-    util.NoteWrite(write, util.SpaceStr+strings.Join(systemCommand, util.NewlineSeparator+util.SpaceStr)+util.NewlineSeparator)
     if flag {
-        serviceSupport(write)
+        optionHelp(write, flag)
+        fmt.Fprintf(write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
+        util.NoteWrite(write, util.SpaceStr+strings.Join(systemCommand, util.NewlineSeparator+util.SpaceStr)+util.NewlineSeparator)
     } else {
+        fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
+        util.NoteWrite(write, util.SpaceStr+strings.Join(systemCommand, util.OneSpaceStr+util.VerticalLine+util.OneSpaceStr)+util.NewlineSeparator)
+        optionHelp(write, flag)
+        fmt.Fprintf(write, "%s", util.NewlineSeparator)
+    }
+    serviceSupport(write)
+    if !flag {
+        fmt.Fprintf(write, "%s", util.NewlineSeparator)
+        util.WarnWrite(write, util.GetMessage(util.MSG_CONFIGURE_INIT_FIRST_TIP))
+        fmt.Fprintf(write, "%s", util.NewlineSeparator)
         util.WarnWrite(write, util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
     }
     util.WarnWrite(write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, supportHomeUrl)))
+}
+
+func printCLILogo(write io.Writer) {
+    fmt.Fprintf(write, "%s\n", " _   _  ___ _                   _     ___ _    _____")
+    fmt.Fprintf(write, "%s\n", "| |_| |/ __| \\   ___  _   _  __| |   / __| |  |_ _ _|")
+    fmt.Fprintf(write, "%s\n", "|  _  | /  | |  / _ \\| | | |/ _` |  | /  | |    | |")
+    fmt.Fprintf(write, "%s\n", "| | | | \\__| |_( (_) ) |_| | (_| |  | \\__| |__ _|_|_")
+    fmt.Fprintf(write, "%s\n\n", "|_| |_|\\___|___/\\___/\\___,_|\\___/|   \\___|____|_____|")
+    fmt.Fprintf(write, "%s\n\n", "Welcome to HCloud CLI!")
 }
 
 func getUsage(param *meta.InnerParam, serviceCategory string) string {

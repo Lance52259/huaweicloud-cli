@@ -325,6 +325,7 @@ var (
         config.SecretKey, config.UserName, config.Password, config.Domain, config.DomainId, config.SystemProjectId,
         config.ProfileField, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum,
         config.ConnectTimeout, config.ReadTimeout, config.RetryCount}
+    commonOptions = []string{config.Help, config.Debug, config.Interactive}
 )
 
 const maxParamPrintCount = 10

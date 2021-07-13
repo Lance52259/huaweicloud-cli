@@ -414,30 +414,11 @@ func sortParams(inputParams []meta.InnerParam) ([]meta.InnerParam, error) {
         }
     }
 
-    if len(headerParams) != 0 {
-        outputParams = sortByPosition(outputParams, headerParams)
+    for _, params := range [][]meta.InnerParam{headerParams, pathParams, queryParams, formParams, bodyParams, cookieParams} {
+        if len(params) > 0 {
+            outputParams = sortByPosition(outputParams, params)
+        }
     }
-
-    if len(pathParams) != 0 {
-        outputParams = sortByPosition(outputParams, pathParams)
-    }
-
-    if len(queryParams) != 0 {
-        outputParams = sortByPosition(outputParams, queryParams)
-    }
-
-    if len(formParams) != 0 {
-        outputParams = sortByPosition(outputParams, formParams)
-    }
-
-    if len(bodyParams) != 0 {
-        outputParams = sortByPosition(outputParams, bodyParams)
-    }
-
-    if len(cookieParams) != 0 {
-        outputParams = sortByPosition(outputParams, cookieParams)
-    }
-
     return outputParams, nil
 }
 

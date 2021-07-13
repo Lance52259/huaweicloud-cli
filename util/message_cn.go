@@ -308,10 +308,11 @@ func openApiDictCN() {
 }
 
 func otherDictCN() {
-    dictCN[MSG_FIND_HCLOUD_ERROR] = "找不到hcloud工具"
+    dictCN[MSG_FIND_HCLOUD_ERROR] = "无法获取CLI工具所在目录"
     dictCN[MSG_OPERATION_HELP_TIP] = "运行`hcloud %s <operation> --help`获取更多的关于operation的使用帮助"
     dictCN[MSG_GET_MORE_INFORMATION_TIP] = "访问'%s'获取更多信息"
-    dictCN[MSG_HCLOUD_HELP_TIP] = "运行`hcloud --help`获取更多的关于hcloud的使用帮助"
+    dictCN[MSG_CONFIGURE_INIT_FIRST_TIP] = "初次使用,可执行`hcloud configure init`完成初始化配置"
+    dictCN[MSG_HCLOUD_HELP_TIP] = "运行`hcloud --help`获取更多的关于HCloud CLI的使用帮助"
     dictCN[MSG_SERVICE_HELP_TIP] = "运行`hcloud %s --help`获取有关此服务的详细信息"
     dictCN[MSG_API_HELP_TIP] = "运行`hcloud %s %s --help`获取有关此接口的详细信息"
     dictCN[MSG_SYSTEM_HELP_TIP] = "运行`hcloud %s %s --help`获取帮助信息"
@@ -324,6 +325,7 @@ func otherDictCN() {
     dictCN[MSG_USAGE_TIP] = "用法:"
     dictCN[MSG_SIMPLE_TIP] = "示例:"
     dictCN[MSG_OPTIONS_TIP] = "参数选项:"
+    dictCN[MSG_COMMON_OPTIONS_TIP] = "常用参数选项:"
     dictCN[MSG_SYSTEM_COMMAND_TIP] = "系统命令:"
     dictCN[MSG_AVAILABLE_SERVICES_TIP] = "可用服务:"
     dictCN[MSG_PARAMETER_POSITION_CONFIRM_TIP] = "目标接口中存在与CLI系统参数%s同名的参数,无法识别命令行中%s的位置.请确认该参数为:CLI系统参数(A);目标接口参数(B);CLI系统参数&目标接口参数(C):"

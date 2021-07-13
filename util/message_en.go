@@ -200,7 +200,7 @@ func usageDictEN() {
     dictEN[MSG_PROJECTID_USAGE_TIP] = "Project ID"
     dictEN[MSG_JSONINPUT_USAGE_TIP] = "Set parameters by specifying a JSON file"
     dictEN[MSG_HELP_USAGE_TIP] = "Display help information"
-    dictEN[MSG_CONFIG_INIT_USAGE_TIP] = "Initialize and add a default profile"
+    dictEN[MSG_CONFIG_INIT_USAGE_TIP] = "Complete initialization to add a default profile"
     dictEN[MSG_CONFIG_SET_USAGE_TIP] = "Modify profile attributes or add a profile"
     dictEN[MSG_CONFIG_LIST_USAGE_TIP] = "List information about all profiles"
     dictEN[MSG_CONFIG_TEST_USAGE_TIP] = "Check the configuration file format"
@@ -308,10 +308,11 @@ func openApiDictEN() {
 }
 
 func otherDictEN() {
-    dictEN[MSG_FIND_HCLOUD_ERROR] = "The hcloud tool cannot be found."
+    dictEN[MSG_FIND_HCLOUD_ERROR] = "The directory of the CLI tool cannot be obtained."
     dictEN[MSG_OPERATION_HELP_TIP] = "Run `hcloud %s <operation> --help` to obtain the detailed operation guide."
     dictEN[MSG_GET_MORE_INFORMATION_TIP] = "Visit '%s' to obtain more information."
-    dictEN[MSG_HCLOUD_HELP_TIP] = "Run `hcloud --help` to obtain the hcloud operation guide."
+    dictEN[MSG_CONFIGURE_INIT_FIRST_TIP] = "If this is your first time using HCloud CLI, run `hcloud configure init` to complete initialization and add a default profile."
+    dictEN[MSG_HCLOUD_HELP_TIP] = "Run `hcloud --help` to obtain the HCloud CLI operation guide."
     dictEN[MSG_SERVICE_HELP_TIP] = "Run `hcloud %s --help` to obtain detailed information about the service."
     dictEN[MSG_API_HELP_TIP] = "Run `hcloud %s %s --help` to obtain detailed information about this API."
     dictEN[MSG_SYSTEM_HELP_TIP] = "Run `hcloud %s %s--help` to obtain help information."
@@ -324,6 +325,7 @@ func otherDictEN() {
     dictEN[MSG_USAGE_TIP] = "Usage:"
     dictEN[MSG_SIMPLE_TIP] = "Simple:"
     dictEN[MSG_OPTIONS_TIP] = "Options:"
+    dictEN[MSG_COMMON_OPTIONS_TIP] = "Common options:"
     dictEN[MSG_SYSTEM_COMMAND_TIP] = "System commands:"
     dictEN[MSG_AVAILABLE_SERVICES_TIP] = "Available services:"
     dictEN[MSG_PARAMETER_POSITION_CONFIRM_TIP] = "%s can be either a parameter in the target API or a CLI system parameter. The location of %s in the command line cannot be identified. Confirm whether this parameter is a CLI system parameter (A), a target API parameter (B), or both a CLI system parameter and a target API parameter (C):"

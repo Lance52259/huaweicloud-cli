@@ -6,6 +6,7 @@ import (
     "bytes"
     "crypto/tls"
     "encoding/json"
+    "fmt"
     "hwcloudcli/config"
     "hwcloudcli/util"
     "io"
@@ -48,8 +49,8 @@ func listTemplate(key string) (*Templates, error) {
         return nil, err
     }
     if len(msgs.Templates) == 0 {
-        util.Errorln("Template Not found")
-        return nil, err
+        util.Errorln("Template not found")
+        return nil, fmt.Errorf("template not found")
     }
     return msgs, nil
 }

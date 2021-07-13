@@ -76,6 +76,7 @@ const (
     CompLine            = "COMP_LINE"
     CompPoint           = "COMP_POINT"
     Tabs                = "\t"
+    VerticalLine        = "|"
     NoSpaceToWritStr    = "no space left on device"
     LangCn              = "cn"
     LangEn              = "en"
@@ -149,8 +150,8 @@ var (
     CollectionFormat = map[string]string{
         CollectionFormatCSV:   Comma,
         collectionFormatSSV:   OneSpaceStr,
-        collectionFormatTSV:   "\t",
-        collectionFormatPipes: "|",
+        collectionFormatTSV:   Tabs,
+        collectionFormatPipes: VerticalLine,
     }
     StyleMap = map[string]string{
         SwaggerThreeSimpleStyle: Comma,
