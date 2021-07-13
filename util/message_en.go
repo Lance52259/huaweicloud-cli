@@ -40,6 +40,7 @@ func paramDictEN() {
     dictEN[MSG_OPERATION_INVALID_ERROR] = "The operation %s is not supported. The available operations are listed in the 'Available Operations' column."
     dictEN[MSG_OPERATION_INVALID_NOTIP_ERROR] = "The operation %s is not supported."
     dictEN[MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS] = "If an API parameter in the same position (such as path, query, body, formData, header and cookie) is transferred in both the jsonInput parameter and the command line, the API parameter transferred in the jsonInput parameter is used."
+    dictEN[MSG_PARAM_VALUE_IS_EMPTY_ERROR] = "The value of parameter %s is empty."
 }
 
 func outPutParamDictEN() {

@@ -19,28 +19,18 @@ func checkParamFormat(param string) bool {
 
     if isParam(param) {
         idx := strings.Index(param, util.EqualSign)
-        if idx > 2 && idx < len(param)-1 {
-            key := param[2:idx]
-            value := param[idx+1:]
-            if len(key) > 0 && len(value) > 0 {
-                return true
-            }
-        }
+        return idx > 2 && idx <= len(param)-1
     }
 
     return false
 }
 
 func checkParamsFormat(params []string) error {
-    if util.IsHelp(params) {
-        return nil
-    }
     for index := 0; index < len(params); index++ {
         if !checkParamFormat(params[index]) {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, params[index]))
         }
     }
-
     return nil
 }
 
@@ -93,16 +83,19 @@ func getItemValueByName(inputs []string, target string) string {
     return util.NullString
 }
 
-func setTableParams(cliContext *Context, apiDef *meta.ApiDefinition) {
+func setTableParams(cliContext *Context, apiDef *meta.ApiDefinition) error {
     paramSlice := cliContext.options
     if len(paramSlice) == 0 {
-        return
+        return nil
     }
     var tableParam [3]string
     // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值;
     for _, inputParam := range paramSlice {
         paramKey, paramValue := getParamDetail(inputParam)
         for k, v := range config.ConfigureListParam {
+            if strings.Trim(paramValue, util.OneSpaceStr) == util.NullString {
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+            }
             if paramKey == v || paramKey == config.ReservedParamLib[v] {
                 tableParam[k] = paramValue
                 break
@@ -118,7 +111,7 @@ func setTableParams(cliContext *Context, apiDef *meta.ApiDefinition) {
     }
 
     if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
-        return
+        return nil
     }
 
     cols, rows := config.GetColAndRowValues(tableParam)
@@ -126,6 +119,7 @@ func setTableParams(cliContext *Context, apiDef *meta.ApiDefinition) {
         TablePath: rows,
         Fields:    cols,
     }
+    return nil
 }
 
 func isMetaCmdValid(metaCommand []string) bool {
@@ -608,4 +602,14 @@ func checkLogSetParam(paramMap map[string]string) (map[string]int, error) {
         logMap[k] = value
     }
     return logMap, nil
+}
+
+func checkParams(serviceCmd []string) error {
+    if util.IsHelp(serviceCmd) {
+        return nil
+    }
+    if err := checkParamsFormat(serviceCmd); err != nil {
+        return err
+    }
+    return checkTimeoutParams(serviceCmd)
 }

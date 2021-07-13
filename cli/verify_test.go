@@ -26,7 +26,7 @@ func TestCheckParamFormat(t *testing.T) {
 
     param = "--cli-region="
     result = checkParamFormat(param)
-    assert.False(t, result)
+    assert.True(t, result)
 
     param = "--region"
     result = checkParamFormat(param)
@@ -42,7 +42,7 @@ func TestCheckParamFormat(t *testing.T) {
 
     param = "--  ="
     result = checkParamFormat(param)
-    assert.False(t, result)
+    assert.True(t, result)
 }
 
 func TestCheckParamsFormat(t *testing.T) {
@@ -129,10 +129,36 @@ func TestGetItemValueByName(t *testing.T) {
 func TestSetTableParams(t *testing.T) {
     apiDef := meta.ApiDefinition{}
     var cliContext Context
+    err := setTableParams(&cliContext, &apiDef)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+
     cliContext.options = []string{"--cli-region=cn-north-7", "--cli-output-cols=Name,CreationDate", "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]"}
-    setTableParams(&cliContext, &apiDef)
+    err = setTableParams(&cliContext, &apiDef)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "ListAllMyBucketsResult.Buckets.Bucket[0]", apiDef.Output.TablePath)
     assert.Len(t, apiDef.Output.Fields, 3)
+
+    cliContext.options = []string{"--cli-region=cn-north-7", "--cli-output-cols=Name,CreationDate", "--cli-output-rows="}
+    err = setTableParams(&cliContext, &apiDef)
+    assert.NotNil(t, err)
+
+    cliContext.options = []string{"--cli-region=cn-north-7", "--cli-output-cols= ", "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]"}
+    err = setTableParams(&cliContext, &apiDef)
+    assert.NotNil(t, err)
+
+    cliContext.options = []string{"--cli-output-cols=Name,CreationDate", "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]", "--output-num="}
+    err = setTableParams(&cliContext, &apiDef)
+    assert.NotNil(t, err)
+
+    cliContext.options = []string{"--output-num=false"}
+    err = setTableParams(&cliContext, &apiDef)
+    assert.Nil(t, err)
 }
 
 func TestIsMetaCmdValid(t *testing.T) {

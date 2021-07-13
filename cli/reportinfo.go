@@ -100,7 +100,6 @@ func ConstructReportInfo(operation, regionValue string, commandStr []string) Rep
     if reportInfo.ApiName == util.NullString || operation == util.NullString {
         reportInfo.ActionType = overview
     }
-
     if regionValue == util.NullString {
         regionValue, _ = getRegionForYaml(commandStr, reportInfo.ProductShort, operation, true)
     }

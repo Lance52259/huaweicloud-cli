@@ -1464,6 +1464,9 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
     if paramStruct.MinLength == 0 && paramStruct.MaxLength == 0 {
         return nil
     }
+    if paramValue == util.ParamWithEmptyValue {
+        paramValue = util.NullString
+    }
     valueLen := len(paramValue)
     if float64(valueLen) < paramStruct.MinLength || float64(valueLen) > paramStruct.MaxLength {
         return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramStruct.ParamName, strconv.FormatFloat(paramStruct.MinLength, 'f', -1, 64), strconv.FormatFloat(paramStruct.MaxLength, 'f', -1, 64)))

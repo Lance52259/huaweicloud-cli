@@ -81,6 +81,7 @@ const (
     LangEn              = "en"
     hCloudOld           = ".hcloud.exe.old"
     HCloud              = "hcloud"
+    ParamWithEmptyValue = "$"
 )
 
 const (

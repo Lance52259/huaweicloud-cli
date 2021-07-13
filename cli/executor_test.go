@@ -797,3 +797,29 @@ func TestAddApiVersionInfo(t *testing.T) {
     addApiVersionInfo(command, "cn-xx-2")
     assert.Equal(t, "apiTest/", command.operation)
 }
+
+func TestRestoringEmptyValue(t *testing.T) {
+    param := map[string]interface{}{
+        "body": map[string]interface{}{
+            "port": map[string]interface{}{
+                "network_id": "a7d98f3c-b42f-460b-96a1-07601e145961",
+                "binding:profile": map[string]interface{}{
+                    "key": "$",
+                },
+            },
+        },
+    }
+    expect := map[string]interface{}{
+        "body": map[string]interface{}{
+            "port": map[string]interface{}{
+                "network_id": "a7d98f3c-b42f-460b-96a1-07601e145961",
+                "binding:profile": map[string]interface{}{
+                    "key": "",
+                },
+            },
+        },
+    }
+    result := restoringEmptyValue(param)
+    assert.Equal(t, expect, result)
+    assert.Equal(t, expect, restoringEmptyValue(expect))
+}

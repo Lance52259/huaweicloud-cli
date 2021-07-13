@@ -110,6 +110,13 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
 
 // 按位置信息将参数放入ctx对象的指定位置
 func (ctx *Context) putParamToCtxByPosition(both bool, paramPosition ParamPosition, paramKey, item string) error {
+    if item == util.ParamPrefix+paramKey+util.EqualSign {
+        if paramPosition == body {
+            item += util.ParamWithEmptyValue
+        } else {
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+        }
+    }
     if both || paramPosition == option || paramKey == userProjectId {
         if authParam, _ := isAuthParamWithCli(paramKey); authParam {
             ctx.authParams = append(ctx.authParams, item)
@@ -118,6 +125,7 @@ func (ctx *Context) putParamToCtxByPosition(both bool, paramPosition ParamPositi
         }
     }
     ctx.inputParams = append(ctx.inputParams, item)
+
     switch paramPosition {
     case body:
         ctx.bodyParams = append(ctx.bodyParams, item)
@@ -500,9 +508,6 @@ func getRegionAndProfileValue(paramSlice []string) (regionAndProfileValue [4]str
 
     for index, inputParam := range paramSlice {
         paramKey, paramValue := getParamDetail(inputParam)
-        if paramValue == util.NullString {
-            continue
-        }
         if paramKey == config.RegionWithCli {
             // 如果发现有cli-region,将regionIndex的值改为-2，作为标识
             regionAndProfileValue[0] = paramValue

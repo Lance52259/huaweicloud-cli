@@ -304,10 +304,16 @@ func constructCommand(commandStr []string, command *Command) (region string, reg
 // 校验获取的region是否当前接口可用
 func checkRegion(command *Command, region string, regionIndex int) error {
     if region == util.NullString {
-        if !command.isHelp {
-            return util.UseError.FormatError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
+        if command.isHelp {
+            return nil
         }
-        return nil
+        if regionIndex == config.CliRegionMark {
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.RegionWithCli))
+        }
+        if regionIndex != config.IndexInitValue {
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.Region))
+        }
+        return util.UseError.FormatError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
     }
 
     regionList, isLocal, err := GetApiRegionList(command)
@@ -390,12 +396,13 @@ func getRegionErrorMessage(regionList []string, region string, regionIndex int) 
 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
 func getRegionForYaml(commandStr []string, service, operation string, isAutoComplete bool) (string, int) {
-    var region string
     regionAndProfileValue, regionIndexTemp := getRegionAndProfileValue(commandStr)
     // regionAndProfileValue索引位与对应的值: 0.cli-region的值;1.region的值;2.cli-profile的值;3.profile的值
     if regionAndProfileValue[0] != util.NullString {
         // 命令中有cli-region时,直接返回cli-region的值,并获得cli-region的标识值-2,方便校验region时的错误提示
         return regionAndProfileValue[0], regionIndexTemp
+    } else if regionIndexTemp == config.CliRegionMark && !isAutoComplete {
+        return util.NullString, regionIndexTemp
     }
     if regionAndProfileValue[1] != util.NullString {
         if isAutoComplete {
@@ -420,12 +427,15 @@ func getRegionForYaml(commandStr []string, service, operation string, isAutoComp
             // 特殊接口,经用户确认将region同时作为系统参数和接口参数,则返回当前region,索引位返回-1,表示不移除当前region
             return regionAndProfileValue[1], config.IndexInitValue
         }
+    } else if regionIndexTemp != config.IndexInitValue && !isAutoComplete {
+        return regionAndProfileValue[1], regionIndexTemp
     }
-    if region == util.NullString {
-        // 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,本方法前文中也未能给region赋值,则需要从profile里获取region信息
+    // 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,本方法前文中也未能给region赋值,则需要从profile里获取region信息
+    var region string
+    if regionIndexTemp == config.IndexInitValue {
         region = getRegionValueFromCmdProfile(regionAndProfileValue[2], regionAndProfileValue[3])
     }
-    return region, config.IndexInitValue
+    return region, regionIndexTemp
 }
 
 // 从入参的profile和cli-profile参数中获取region信息
@@ -859,7 +869,6 @@ func buildBodyInner(bodyParams []string, bodyMap map[string]interface{}) (interf
     var param string
 
     for index := 0; index < len(bodyParams); index++ {
-
         param = bodyParams[index]
         innerParam, err := getInnerParam(param)
         if err != nil {
@@ -874,7 +883,33 @@ func buildBodyInner(bodyParams []string, bodyMap map[string]interface{}) (interf
     // 清理body中的因自定义参数key即{*}而添加的模板空值参数，这些参数在模板填充过程中并未被赋值，入参中的具体key及value被追加其后
     validBody = util.CopyValidObjItem(bodyMap)
 
-    return validBody, nil
+    return restoringEmptyValue(validBody), nil
+}
+
+func restoringEmptyValue(value interface{}) interface{} {
+    if valueMap, ok := value.(map[string]interface{}); ok {
+        newMap := make(map[string]interface{})
+        for k, v := range valueMap {
+            var tmpVar = restoringEmptyValue(v)
+            if tmpVar == util.ParamWithEmptyValue {
+                tmpVar = util.NullString
+            }
+            newMap[k] = tmpVar
+        }
+        return newMap
+    } else if valueSlice, ok := value.([]interface{}); ok {
+        newSlice := make([]interface{}, 0)
+        for _, v := range valueSlice {
+            var tmpVar = restoringEmptyValue(v)
+            if tmpVar == util.ParamWithEmptyValue {
+                tmpVar = util.NullString
+            }
+            newSlice = append(newSlice, tmpVar)
+        }
+        return newSlice
+    }
+    // 普通类型
+    return value
 }
 
 func addBodyPrefix(inParam string) string {
@@ -1086,22 +1121,17 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile) erro
 func processServiceCommand(serviceCmd []string, write io.Writer) {
     // 移除某些参数(--dryrun)
     serviceCmd = removeSystemParam(serviceCmd, util.ParamDryRun)
-    if err := checkTimeoutParams(serviceCmd); err != nil {
-        util.UseError.Errorln(err)
-        return
-    }
     command := &Command{}
     if !checkServiceAndOperation(serviceCmd, command, write) {
         return
     }
     originOperation := command.operation
     // 校验参数是否合法
-    if err := checkParamsFormat(serviceCmd[3:]); err != nil {
+    if err := checkParams(serviceCmd[3:]); err != nil {
         util.UseError.Errorln(err)
         return
     }
-
-    regionValue, regionIndex, err := constructCommand(serviceCmd, command)
+    regionValue, regionIndex, err := constructCommand(serviceCmd[3:], command)
 
     if err != nil {
         util.Errorln(err)
@@ -1134,7 +1164,10 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
         return
     }
     cliContext.Write = write
-    setTableParams(cliContext, command.definition)
+    if err := setTableParams(cliContext, command.definition); err != nil {
+        util.UseError.Errorln(err)
+        return
+    }
     // 构建上报用户信息
     if isAlreadyTimeOut(reportInfoTag) {
         wg.Add(1)

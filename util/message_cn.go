@@ -40,6 +40,7 @@ func paramDictCN() {
     dictCN[MSG_OPERATION_INVALID_ERROR] = "不支持的operation:%s,可用operation如下'Available Operations'所列"
     dictCN[MSG_OPERATION_INVALID_NOTIP_ERROR] = "不支持的operation:%s"
     dictCN[MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS] = "在jsonInput参数和命令行中同时传入同一位置(如path、query、body、formData、header、cookie)的接口参数时,以jsonInput参数中传入的接口参数为准"
+    dictCN[MSG_PARAM_VALUE_IS_EMPTY_ERROR] = "参数%s的值为空"
 }
 
 func outPutParamDictCN() {

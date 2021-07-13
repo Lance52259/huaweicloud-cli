@@ -144,9 +144,9 @@ func CopyValidObjItem(value interface{}) interface{} {
             if k == NullString {
                 continue
             }
-            var tmpvar = CopyValidObjItem(v)
-            if !isEmpty(tmpvar) {
-                newMap[k] = tmpvar
+            var tmpVar = CopyValidObjItem(v)
+            if !isEmpty(tmpVar) {
+                newMap[k] = tmpVar
             }
         }
 
@@ -154,9 +154,9 @@ func CopyValidObjItem(value interface{}) interface{} {
     } else if valueSlice, ok := value.([]interface{}); ok {
         newSlice := make([]interface{}, 0)
         for _, v := range valueSlice {
-            var tmpvar = CopyValidObjItem(v)
-            if !isEmpty(tmpvar) {
-                newSlice = append(newSlice, tmpvar)
+            var tmpVar = CopyValidObjItem(v)
+            if !isEmpty(tmpVar) {
+                newSlice = append(newSlice, tmpVar)
             }
         }
 
