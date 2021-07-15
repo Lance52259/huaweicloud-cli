@@ -41,6 +41,7 @@ func paramDictEN() {
     dictEN[MSG_OPERATION_INVALID_NOTIP_ERROR] = "The operation %s is not supported."
     dictEN[MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS] = "If an API parameter in the same position (such as path, query, body, formData, header and cookie) is transferred in both the jsonInput parameter and the command, the API parameter transferred in the jsonInput parameter is used."
     dictEN[MSG_PARAM_VALUE_IS_EMPTY_ERROR] = "The value of parameter %s is empty."
+    dictEN[MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR] = "Only one authentication mode can be used when API is called in non-configuration mode. The command contains parameters related to [%s] authentication modes."
 }
 
 func outPutParamDictEN() {
@@ -126,7 +127,7 @@ func configDictEN() {
     dictEN[MSG_CONFIG_HELP_TIP] = "Configuration management, including adding, deleting, and modifying profile configurations."
     dictEN[MSG_CONFIG_PROFILE_INVALID_ERROR] = "Incorrect profile configuration: %s. You can run `hcloud configure show --profile=%s` to check the configuration."
     dictEN[MSG_CONFIG_PARAM_EMPTY_ERROR] = "The current profile mode is %s. The %s parameter cannot be empty."
-    dictEN[MSG_PROFILE_FORBID_ERROR] = "The %s option cannot be used when the AK/SK is specified in the command."
+    dictEN[MSG_PROFILE_FORBID_ERROR] = "When the %s is specified in the command line, the %s option cannot be used."
     dictEN[MSG_PROFILE_FORBID_WHEN_USERNAME_ERROR] = "The %s option cannot be used when the username and password mode is used."
     dictEN[MSG_CONFIGURE_PARAM_ERROR] = "The value length of the %s parameter cannot exceed %s characters."
     dictEN[MSG_CONFIGURE_INIT_TIP] = "Start initial configuration. The value of \"Secret Access Key\" is anonymized. For details on how to obtain parameters, see '%s'."

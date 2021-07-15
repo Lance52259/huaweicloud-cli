@@ -325,7 +325,7 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
 }
 
 // 当传入AK/SK进行授权时，构建mode为AKSK的profile
-func createAndSetAnonymousProfile(cliContext *Context, tempProfile *config.Profile) error {
+func createAndSetProfileWithAKSK(cliContext *Context, tempProfile *config.Profile) error {
     if err := buildTempAKSKProfile(cliContext, tempProfile); err != nil {
         return err
     }
@@ -341,7 +341,7 @@ func createAndSetAnonymousProfile(cliContext *Context, tempProfile *config.Profi
 func buildTempAKSKProfile(cliContext *Context, tempProfile *config.Profile) error {
     inputProfile, profileKey := getReservedItemValueByName(cliContext.options, config.ProfileField)
     if len(inputProfile) > 0 {
-        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PROFILE_FORBID_ERROR, profileKey))
+        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PROFILE_FORBID_ERROR, "AK/SK", profileKey))
     }
     ak, sk := getAnonymousAKSK(cliContext.authParams)
     if ak == util.NullString {
@@ -351,18 +351,10 @@ func buildTempAKSKProfile(cliContext *Context, tempProfile *config.Profile) erro
         return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.SecretKey))
     }
     tempProfile.AuthMode = meta.AkSk
-    key, err := util.GenerateRandomData(util.WorkCrypterLen)
-    if err != nil {
-        util.CLIDebug("Failed to generate a key.")
-        return util.CliError.FormatError(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
+    if err := setConfigKeyAndNonce(tempProfile); err != nil {
+        return util.CliError.FormatError(err)
     }
-    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
-    if err != nil {
-        util.CLIDebug("Failed to generate a nonce.")
-        return util.CliError.FormatError(util.GetMessage(util.MSG_AUTH_FAILED_ERROR))
-    }
-    tempProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
-    if err = tempProfile.SetEncryptAkAndSk(ak, sk); err != nil {
+    if err := tempProfile.SetEncryptAkAndSk(ak, sk); err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     return nil
@@ -380,22 +372,14 @@ func buildTempTokenProfile(cliContext *Context, tempProfile *config.Profile) err
     }
 
     tempProfile.AuthMode = meta.XAuthToken
-    key, err := util.GenerateRandomData(util.WorkCrypterLen)
-    if err != nil {
-        util.CLIDebug("Failed to generate a key.")
-        return util.CliError.FormatError(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
+    if err := setConfigKeyAndNonce(tempProfile); err != nil {
+        return util.CliError.FormatError(err)
     }
-    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
-    if err != nil {
-        util.CLIDebug("Failed to generate a nonce.")
-        return util.CliError.FormatError(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
-    }
-    tempProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
     return nil
 }
 
 // 当传入username,password,domain进行授权时,构建mode为token的profile
-func createAndSetUserProfile(cliContext *Context, tempProfile *config.Profile) error {
+func createAndSetProfileWithUsername(cliContext *Context, tempProfile *config.Profile) error {
     if err := buildTempTokenProfile(cliContext, tempProfile); err != nil {
         return err
     }
@@ -409,5 +393,47 @@ func createAndSetUserProfile(cliContext *Context, tempProfile *config.Profile) e
 
     ParamsLib = apiParamsLib
     cliContext.profile = tempProfile
+    return nil
+}
+
+// 当传入X-Auth-Token进行授权时，构建mode为token的profile
+func createAndSetProfileWithToken(cliContext *Context, tempProfile *config.Profile) error {
+    var token, inputKey string
+    for _, authParam := range cliContext.authParams {
+        paramKey, paramValue := getParamDetail(authParam)
+        if paramKey == config.XAuthToken || paramKey == config.XAuthTokenWithCli {
+            token = paramValue
+            inputKey = paramKey
+        }
+    }
+    // 不能命令行中传入鉴权信息的同时指定profile
+    inputProfile, profileKey := getReservedItemValueByName(cliContext.options, config.ProfileField)
+    if len(inputProfile) > 0 {
+        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PROFILE_FORBID_ERROR, inputKey, profileKey))
+    }
+    if err := setConfigKeyAndNonce(tempProfile); err != nil {
+        return util.CliError.FormatError(err)
+    }
+
+    if err := tempProfile.SetEncryptToken(token); err != nil {
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+    }
+    tempProfile.AuthMode = meta.XAuthToken
+    cliContext.profile = tempProfile
+    return nil
+}
+
+func setConfigKeyAndNonce(tempProfile *config.Profile) error {
+    key, err := util.GenerateRandomData(util.WorkCrypterLen)
+    if err != nil {
+        util.CLIDebug("Failed to generate a key.")
+        return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
+    }
+    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
+    if err != nil {
+        util.CLIDebug("Failed to generate a nonce.")
+        return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
+    }
+    tempProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
     return nil
 }

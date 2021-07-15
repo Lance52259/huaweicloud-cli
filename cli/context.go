@@ -99,13 +99,43 @@ func (ctx *Context) transformInputParams(inputParams []string) (err error) {
             return err
         }
     }
+    if err = ctx.checkAuthTypes(); err != nil {
+        return util.UseError.FormatError(err)
+    }
 
-    if err := ctx.getInputJsonFile(); err != nil {
+    if err = ctx.getInputJsonFile(); err != nil {
         return util.UseError.FormatError(err)
     }
     // 排序
     sort.Sort(UserParamSlice(ctx.bodyParams))
     return
+}
+
+func (ctx *Context) checkAuthTypes() error {
+    var errMessage string
+    for _, v := range ctx.authParams {
+        key, _ := getParamDetail(v)
+        if key == config.XAuthToken || key == config.XAuthTokenWithCli {
+            if !strings.Contains(errMessage, util.TokenAuthMode) {
+                errMessage += util.TokenAuthMode + util.VerticalLine
+            }
+            continue
+        }
+        key = strings.TrimPrefix(key, config.CLIParamSuffix)
+        if util.IsElemInSlice(key, AkSkAuthentication) {
+            if !strings.Contains(errMessage, util.AKSKAuthMode) {
+                errMessage += util.AKSKAuthMode + util.VerticalLine
+            }
+            continue
+        }
+        if util.IsElemInSlice(key, UserAuthentication) && !strings.Contains(errMessage, util.AccountAuthMode) {
+            errMessage += util.AccountAuthMode + util.VerticalLine
+        }
+    }
+    if strings.Count(errMessage, util.VerticalLine) > 1 {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR, strings.TrimSuffix(errMessage, util.VerticalLine)))
+    }
+    return nil
 }
 
 // 按位置信息将参数放入ctx对象的指定位置
@@ -255,9 +285,11 @@ func (ctx *Context) setProfile(regionValue string) error {
     }
 
     if useAnonymousProfile(AkSkAuthentication, ctx.authParams) {
-        err = createAndSetAnonymousProfile(ctx, tempProfile)
+        err = createAndSetProfileWithAKSK(ctx, tempProfile)
     } else if useAnonymousProfile(UserAuthentication, ctx.authParams) {
-        err = createAndSetUserProfile(ctx, tempProfile)
+        err = createAndSetProfileWithUsername(ctx, tempProfile)
+    } else if useAnonymousProfile(TokenAuthentication, ctx.authParams) {
+        err = createAndSetProfileWithToken(ctx, tempProfile)
     } else {
         err = setProfileFromConfig(ctx, tempProfile)
     }
@@ -409,6 +441,8 @@ func (ctx *Context) transformParam(paramKey, paramValue string, isReservedParam,
         paramMach, containsParamObject := checkIsParamObject(requireParam, originParamKey)
         if !paramMach {
             continue
+        } else if requireParam == config.XAuthToken && ParamPosition(innerParam.Position) == header {
+            break
         }
         predictResult := isReservedParam && !isInterfaceParam
         // 当前参数与无cli前缀的CLI系统参数重名，且无法确定为接口参数时，需询问用户参数位置归属

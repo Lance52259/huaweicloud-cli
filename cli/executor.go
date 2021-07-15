@@ -398,11 +398,9 @@ func getRegionErrorMessage(regionList []string, region string, regionIndex int) 
 func getRegionForYaml(commandStr []string, service, operation string, isAutoComplete bool) (string, int) {
     regionAndProfileValue, regionIndexTemp := getRegionAndProfileValue(commandStr)
     // regionAndProfileValue索引位与对应的值: 0.cli-region的值;1.region的值;2.cli-profile的值;3.profile的值
-    if regionAndProfileValue[0] != util.NullString {
+    if regionAndProfileValue[0] != util.NullString || regionIndexTemp == config.CliRegionMark && !isAutoComplete {
         // 命令中有cli-region时,直接返回cli-region的值,并获得cli-region的标识值-2,方便校验region时的错误提示
         return regionAndProfileValue[0], regionIndexTemp
-    } else if regionIndexTemp == config.CliRegionMark && !isAutoComplete {
-        return util.NullString, regionIndexTemp
     }
     if regionAndProfileValue[1] != util.NullString {
         if isAutoComplete {

@@ -319,10 +319,11 @@ var (
     CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/AddToPersonalSpace", "Meeting/ShowMeetingFileList/v1", "Meeting/ShowMeetingFileList"}
     AkSkAuthentication   = []string{config.AccessKey, config.SecretKey}
     UserAuthentication   = []string{config.UserName, config.Password, config.Domain}
+    TokenAuthentication  = []string{config.XAuthToken}
     timeoutParamList     = []string{config.ConnectTimeout, config.ReadTimeout, config.ConnectTimeoutWithCli,
         config.ReadTimeoutWithCli, config.ProfileField, config.ProfileFieldWithCli}
     OptionsLib = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.Region, config.AccessKey,
-        config.SecretKey, config.UserName, config.Password, config.Domain, config.DomainId, config.SystemProjectId,
+        config.SecretKey, config.XAuthToken, config.UserName, config.Password, config.Domain, config.DomainId, config.SystemProjectId,
         config.ProfileField, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum,
         config.ConnectTimeout, config.ReadTimeout, config.RetryCount}
     commonOptions = []string{config.Help, config.Debug, config.Interactive}

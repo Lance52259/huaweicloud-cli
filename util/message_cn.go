@@ -41,6 +41,7 @@ func paramDictCN() {
     dictCN[MSG_OPERATION_INVALID_NOTIP_ERROR] = "不支持的operation:%s"
     dictCN[MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS] = "在jsonInput参数和命令中同时传入同一位置(如path、query、body、formData、header、cookie)的API参数时,以jsonInput参数中传入的API参数为准"
     dictCN[MSG_PARAM_VALUE_IS_EMPTY_ERROR] = "参数%s的值为空"
+    dictCN[MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR] = "无配置方式调用API时仅支持使用一种认证方式:命令中同时存在[%s]认证方式相关的参数"
 }
 
 func outPutParamDictCN() {
@@ -126,7 +127,7 @@ func configDictCN() {
     dictCN[MSG_CONFIG_HELP_TIP] = "配置管理,进行profile配置添加、删除和修改等操作"
     dictCN[MSG_CONFIG_PROFILE_INVALID_ERROR] = "profile配置不正确:%s.您可以运行`hcloud configure show --profile=%s`进行检查"
     dictCN[MSG_CONFIG_PARAM_EMPTY_ERROR] = "当前profile模式为:%s,其中%s参数不能为空"
-    dictCN[MSG_PROFILE_FORBID_ERROR] = "当命令中传入AK/SK的时候,选项%s不能使用"
+    dictCN[MSG_PROFILE_FORBID_ERROR] = "当命令中传入%s的时候,选项%s不能使用"
     dictCN[MSG_PROFILE_FORBID_WHEN_USERNAME_ERROR] = "当输入用户名密码的时候,选项%s不能使用"
     dictCN[MSG_CONFIGURE_PARAM_ERROR] = "参数%s的值长度限制不超过%s位字符"
     dictCN[MSG_CONFIGURE_INIT_TIP] = "开始初始化配置,其中\"Secret Access Key\"输入内容匿名化处理,获取参数可参考'%s'"

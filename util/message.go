@@ -327,6 +327,7 @@ const (
     MSG_GET_DOMAIN_ID_FAILED                                 = "GET_DOMAIN_ID_FAILED"
     MSG_PARAM_VALUE_IS_EMPTY_ERROR                           = "PARAM_VALUE_IS_EMPTY_ERROR"
     MSG_CONFIGURE_INIT_FIRST_TIP                             = "CONFIGURE_INIT_FIRST_TIP"
+    MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR                        = "MORE_THAN_ONE_AUTH_TYPE_ERROR"
 )
 
 func init() {

@@ -158,3 +158,9 @@ var (
         SwaggerThreeLabelStyle:  Separator,
     }
 )
+
+const (
+    AKSKAuthMode    string = "AKSK"
+    TokenAuthMode   string = "token"
+    AccountAuthMode string = "account"
+)

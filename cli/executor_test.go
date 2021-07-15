@@ -379,15 +379,6 @@ func TestDoLogCmd(t *testing.T) {
     _ = os.Remove(logConfigPath)
 }
 
-func TestCreateUserProfile(t *testing.T) {
-    cliContext := &Context{}
-    inputParam := []string{"hcloud", "HWCloudCliTest", "--offset=1", "--cli-domain=xxx", "--cli-username=x", "--cli-password=xx", "--cli-region=x", "--project_id=xxx"}
-    cliContext.inputParams = inputParam
-    profile := &config.Profile{Region: "x", ProjectId: "xxx"}
-    err := createAndSetUserProfile(cliContext, profile)
-    assert.NotNil(t, err)
-}
-
 func TestIsSuccess(t *testing.T) {
     statusCode := 401
     assert.False(t, isSuccess(statusCode))

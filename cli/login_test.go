@@ -281,14 +281,14 @@ func getCrypterAndNonce() (string, string, error) {
     return cryptStr, nonceStr, nil
 }
 
-func TestCreateAndSetAnonymousProfile(t *testing.T) {
+func TestCreateAndSetProfileWithAKSK(t *testing.T) {
     cliContext := &Context{command: &Command{hasProjectIdParam: true}}
     option := []string{"--cli-profile=test"}
     authParam := []string{"--cli-access-key=TESTACCESSKEYIDNUM01", "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     cliContext.options = option
     cliContext.authParams = authParam
 
-    err := createAndSetAnonymousProfile(cliContext, &config.Profile{})
+    err := createAndSetProfileWithAKSK(cliContext, &config.Profile{})
     assert.NotNil(t, err)
 
     expectProfile := &config.Profile{
@@ -298,7 +298,35 @@ func TestCreateAndSetAnonymousProfile(t *testing.T) {
     }
 
     cliContext.options = []string{}
-    err = createAndSetAnonymousProfile(cliContext, &config.Profile{})
+    err = createAndSetProfileWithAKSK(cliContext, &config.Profile{})
     assert.Nil(t, err)
     assert.Equal(t, expectProfile.AuthMode, cliContext.profile.AuthMode)
+}
+
+func TestCreateAndSetProfileWithUsername(t *testing.T) {
+    cliContext := &Context{}
+    inputParam := []string{"hcloud", "HWCloudCliTest", "--offset=1", "--cli-domain=xxx", "--cli-username=x", "--cli-password=xx", "--cli-region=x", "--project_id=xxx"}
+    cliContext.inputParams = inputParam
+    profile := &config.Profile{Region: "x", ProjectId: "xxx"}
+    err := createAndSetProfileWithUsername(cliContext, profile)
+    assert.NotNil(t, err)
+}
+
+func TestCreateAndSetProfileWithToken(t *testing.T) {
+    ctx := &Context{}
+    profile := &config.Profile{Region: "cn-north-7", ProjectId: "123456"}
+    ctx.authParams = []string{"--X-Auth-Token=token1"}
+    assert.Nil(t, createAndSetProfileWithToken(ctx, profile))
+    assert.True(t, len(ctx.profile.XAuthToken) > 0)
+    assert.Equal(t, "cn-north-7", ctx.profile.Region)
+    assert.Equal(t, "123456", ctx.profile.ProjectId)
+
+    profile = &config.Profile{}
+    ctx = &Context{authParams: []string{"--cli-x-auth-token=token2"}}
+    assert.Nil(t, createAndSetProfileWithToken(ctx, profile))
+    assert.True(t, len(ctx.profile.XAuthToken) > 0)
+    assert.Equal(t, meta.XAuthToken, ctx.profile.AuthMode)
+
+    ctx.options = []string{"--cli-profile=default", "--profile=aoding"}
+    assert.NotNil(t, createAndSetProfileWithToken(ctx, profile))
 }

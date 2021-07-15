@@ -29,6 +29,8 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
     AKSK模式时需要的参数Access Key Id,可使用` + "`hcloud configure set`" + `命令配置在文件中
   --secret-key <cli-secret-key>
     AKSK模式时需要的参数Secret Access Key,可使用` + "`hcloud configure set`" + `命令配置在文件中
+  --X-Auth-Token <cli-x-auth-token>
+    系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
   --username <cli-username>
     用户名
   --password <cli-password>

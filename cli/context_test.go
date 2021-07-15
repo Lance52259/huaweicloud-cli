@@ -399,3 +399,14 @@ func TestParseCliInputParam(t *testing.T) {
     paramMap = parseInputParamToMap(cmd[3:])
     assert.Equal(t, map[string]string{config.ModeWithCli: "token", config.XAuthTokenWithCli: "1"}, paramMap)
 }
+
+func TestCheckAuthTypes(t *testing.T) {
+    ctx := &Context{}
+    assert.Nil(t, ctx.checkAuthTypes())
+    ctx.authParams = []string{"--cli-x-auth-token=token"}
+    assert.Nil(t, ctx.checkAuthTypes())
+    ctx.authParams = []string{"--X-Auth-Token=token", "--username=name", "--password=word", "--domain=domain", "--access-key=ak"}
+    assert.NotNil(t, ctx.checkAuthTypes())
+    ctx.authParams = []string{"--X-Auth-Token=token", "--cli-x-auth-token=cliToken", "--username=name", "--password=word", "--domain=domain", "--access-key=ak", "cli-secret-key=sk"}
+    assert.NotNil(t, ctx.checkAuthTypes())
+}
