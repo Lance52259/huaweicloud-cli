@@ -1277,7 +1277,7 @@ func getOutPutParamsFromMap(paramMap map[string]string) (targetValue [3]string) 
         if len(targetValueWithCli[i]) > 0 {
             if len(targetValueWithoutCli[i]) > 0 {
                 s := ConfigureListParam[i]
-                util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, CLIParamSuffix+s, s, CLIParamSuffix+s))
+                util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, CLIParamPrefix+s, s, CLIParamPrefix+s))
             }
             targetValue[i] = targetValueWithCli[i]
             continue

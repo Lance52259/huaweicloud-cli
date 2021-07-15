@@ -403,10 +403,23 @@ func TestParseCliInputParam(t *testing.T) {
 func TestCheckAuthTypes(t *testing.T) {
     ctx := &Context{}
     assert.Nil(t, ctx.checkAuthTypes())
+
     ctx.authParams = []string{"--cli-x-auth-token=token"}
     assert.Nil(t, ctx.checkAuthTypes())
+
     ctx.authParams = []string{"--X-Auth-Token=token", "--username=name", "--password=word", "--domain=domain", "--access-key=ak"}
-    assert.NotNil(t, ctx.checkAuthTypes())
-    ctx.authParams = []string{"--X-Auth-Token=token", "--cli-x-auth-token=cliToken", "--username=name", "--password=word", "--domain=domain", "--access-key=ak", "cli-secret-key=sk"}
-    assert.NotNil(t, ctx.checkAuthTypes())
+    err := ctx.checkAuthTypes()
+    assert.NotNil(t, err)
+    if assert.Error(t, err) {
+        assert.Contains(t, err.Error(), "token")
+        assert.Contains(t, err.Error(), "account")
+        assert.Contains(t, err.Error(), "AKSK")
+    }
+    ctx.authParams = []string{"--X-Auth-Token=token", "--cli-x-auth-token=cliToken", "--access-key=ak", "cli-secret-key=sk"}
+    err = ctx.checkAuthTypes()
+    assert.NotNil(t, err)
+    if assert.Error(t, err) {
+        assert.Contains(t, err.Error(), "token")
+        assert.Contains(t, err.Error(), "AKSK")
+    }
 }

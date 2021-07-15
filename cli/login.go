@@ -324,7 +324,7 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
     return err
 }
 
-// 当传入AK/SK进行授权时，构建mode为AKSK的profile
+// 当传入AK/SK进行认证时，构建mode为AKSK的profile
 func createAndSetProfileWithAKSK(cliContext *Context, tempProfile *config.Profile) error {
     if err := buildTempAKSKProfile(cliContext, tempProfile); err != nil {
         return err
@@ -378,7 +378,7 @@ func buildTempTokenProfile(cliContext *Context, tempProfile *config.Profile) err
     return nil
 }
 
-// 当传入username,password,domain进行授权时,构建mode为token的profile
+// 当传入username,password,domain进行认证时,构建mode为token的profile
 func createAndSetProfileWithUsername(cliContext *Context, tempProfile *config.Profile) error {
     if err := buildTempTokenProfile(cliContext, tempProfile); err != nil {
         return err
@@ -396,7 +396,7 @@ func createAndSetProfileWithUsername(cliContext *Context, tempProfile *config.Pr
     return nil
 }
 
-// 当传入X-Auth-Token进行授权时，构建mode为token的profile
+// 当传入X-Auth-Token进行认证时，构建mode为token的profile
 func createAndSetProfileWithToken(cliContext *Context, tempProfile *config.Profile) error {
     var token, inputKey string
     for _, authParam := range cliContext.authParams {
@@ -406,7 +406,7 @@ func createAndSetProfileWithToken(cliContext *Context, tempProfile *config.Profi
             inputKey = paramKey
         }
     }
-    // 不能命令行中传入鉴权信息的同时指定profile
+    // 不能命令行中传入认证信息的同时指定profile
     inputProfile, profileKey := getReservedItemValueByName(cliContext.options, config.ProfileField)
     if len(inputProfile) > 0 {
         return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PROFILE_FORBID_ERROR, inputKey, profileKey))

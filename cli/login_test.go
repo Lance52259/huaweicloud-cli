@@ -127,12 +127,11 @@ func TestReplaceParam(t *testing.T) {
 
 func TestReplaceExchangeTokenParam(t *testing.T) {
     anonymousProfile := &config.Profile{}
-    key, nonceStr, err := getCrypterAndNonce()
+    err := setConfigKeyAndNonce(anonymousProfile)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
     config.IsGlobalService = true
     paramSlice, err := replaceExchangeTokenParam(false, anonymousProfile)
     assert.NotNil(t, err)
@@ -198,11 +197,10 @@ func TestGetUserAuthParam(t *testing.T) {
 }
 
 func prepareProfileForTest(anonymousProfile *config.Profile) error {
-    key, nonceStr, err := getCrypterAndNonce()
+    err := setConfigKeyAndNonce(anonymousProfile)
     if err != nil {
         return err
     }
-    anonymousProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
     return anonymousProfile.SetEncryptToken("abcd")
 }
 
@@ -267,18 +265,6 @@ func TestExchangeCurrentToken(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "abcd", encryptToken1)
     config.IsGlobalService = regionParam1
-}
-
-func getCrypterAndNonce() (string, string, error) {
-    cryptStr, err := util.GenerateRandomData(util.WorkCrypterLen)
-    if err != nil {
-        return cryptStr, util.NullString, err
-    }
-    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
-    if err != nil {
-        return cryptStr, nonceStr, err
-    }
-    return cryptStr, nonceStr, nil
 }
 
 func TestCreateAndSetProfileWithAKSK(t *testing.T) {

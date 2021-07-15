@@ -116,20 +116,20 @@ func (ctx *Context) checkAuthTypes() error {
     for _, v := range ctx.authParams {
         key, _ := getParamDetail(v)
         if key == config.XAuthToken || key == config.XAuthTokenWithCli {
-            if !strings.Contains(errMessage, util.TokenAuthMode) {
-                errMessage += util.TokenAuthMode + util.VerticalLine
+            if !strings.Contains(errMessage, TokenAuthMode) {
+                errMessage += TokenAuthMode + util.VerticalLine
             }
             continue
         }
-        key = strings.TrimPrefix(key, config.CLIParamSuffix)
+        key = strings.TrimPrefix(key, config.CLIParamPrefix)
         if util.IsElemInSlice(key, AkSkAuthentication) {
-            if !strings.Contains(errMessage, util.AKSKAuthMode) {
-                errMessage += util.AKSKAuthMode + util.VerticalLine
+            if !strings.Contains(errMessage, AKSKAuthMode) {
+                errMessage += AKSKAuthMode + util.VerticalLine
             }
             continue
         }
-        if util.IsElemInSlice(key, UserAuthentication) && !strings.Contains(errMessage, util.AccountAuthMode) {
-            errMessage += util.AccountAuthMode + util.VerticalLine
+        if util.IsElemInSlice(key, UserAuthentication) && !strings.Contains(errMessage, AccountAuthMode) {
+            errMessage += AccountAuthMode + util.VerticalLine
         }
     }
     if strings.Count(errMessage, util.VerticalLine) > 1 {
