@@ -235,7 +235,7 @@ func TestBuildBody(t *testing.T) {
 }
 
 var doConfigureCmdExpect = `
-HCloud (Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020-2021 www.huaweicloud.com
+HCloud CLI(Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020-2021 www.huaweicloud.com
 
 Description:
   打印特定profile信息

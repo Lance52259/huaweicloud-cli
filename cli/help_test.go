@@ -11,9 +11,9 @@ import (
     "testing"
 )
 
-func TestOptionHelp(t *testing.T) {
+func TestOptionHelpWithTrueParam(t *testing.T) {
     write.Reset()
-    optionHelp(write)
+    optionHelp(write, true)
     expect := `参数选项:
   --help
     打印帮助信息
@@ -42,7 +42,7 @@ func TestOptionHelp(t *testing.T) {
   --profile <cli-profile>
     指定profile
   --mode <cli-mode>
-    指定鉴权模式,AKSK或者token
+    指定认证模式,AKSK或者token
   --jsonInput <cli-jsonInput>
     指定JSON文件的方式设置参数
   --output-cols <cli-output-cols>
@@ -61,6 +61,17 @@ func TestOptionHelp(t *testing.T) {
     assert.Equal(t, expect, write.String())
 }
 
+func TestOptionHelpWithFalseParam(t *testing.T) {
+    write.Reset()
+    optionHelp(write, false)
+    expect := `常用参数选项:
+  --help	    打印帮助信息
+  --debug	    开启调试模式,打印调试信息
+  --interactive	    开启交互式模式
+`
+    assert.Equal(t, expect, write.String())
+}
+
 func TestServiceSupport(t *testing.T) {
     InnerRequestFlag = true
     write.Reset()
@@ -72,10 +83,12 @@ func TestServiceSupport(t *testing.T) {
 func TestSystemHelp(t *testing.T) {
     write.Reset()
     SystemHelp(false, write)
-    assert.Contains(t, write.String(), "hcloud [options] <service> <operation>  [--param1=paramValue1 --param2=paramValue2  ...]")
+    assert.Contains(t, write.String(), "hcloud [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]")
     assert.Contains(t, write.String(), "hcloud Anti-DDoS ListDDosStatus --region=xxx")
+    assert.Contains(t, write.String(), "IAM")
     if !util.IsWindows() {
-        assert.Contains(t, write.String(), `运行`+"`hcloud --help`"+`获取更多的关于hcloud的使用帮助`)
+        assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log")
+        assert.Contains(t, write.String(), `运行`+"`hcloud --help`"+`获取更多的关于HCloud CLI的使用帮助`)
         assert.Contains(t, write.String(), `访问'`+supportHomeUrl+`'获取更多信息`)
     }
 
@@ -375,4 +388,10 @@ func TestUserParamSliceLess(t *testing.T) {
     sort.Sort(userParamCmd)
 
     assert.Equal(t, expected, userParamCmd)
+}
+
+func TestPrintCLILogo(t *testing.T) {
+    write.Reset()
+    printCLILogo(write)
+    assert.Contains(t, write.String(), "Welcome to HCloud CLI!")
 }

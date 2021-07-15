@@ -24,6 +24,7 @@ const (
     MSG_USAGE_TIP                                            = "USAGE_TIP"
     MSG_SIMPLE_TIP                                           = "SIMPLE_TIP"
     MSG_OPTIONS_TIP                                          = "OPTIONS_TIP"
+    MSG_COMMON_OPTIONS_TIP                                   = "COMMON_OPTIONS_TIP"
     MSG_SYSTEM_COMMAND_TIP                                   = "SYSTEM_COMMAND_TIP"
     MSG_AVAILABLE_SERVICES_TIP                               = "AVAILABLE_SERVICES_TIP"
     MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR                   = "API_INFO_RESPONSE_BODY_EMPTY_ERROR"
@@ -325,6 +326,7 @@ const (
     MSG_GET_PROJECT_ID_FAILED                                = "GET_PROJECT_ID_FAILED"
     MSG_GET_DOMAIN_ID_FAILED                                 = "GET_DOMAIN_ID_FAILED"
     MSG_PARAM_VALUE_IS_EMPTY_ERROR                           = "PARAM_VALUE_IS_EMPTY_ERROR"
+    MSG_CONFIGURE_INIT_FIRST_TIP                             = "CONFIGURE_INIT_FIRST_TIP"
 )
 
 func init() {

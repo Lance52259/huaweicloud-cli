@@ -233,7 +233,7 @@ Params:
   --profile <cli-profile>
     optional    string    指定profile
   --mode <cli-mode>
-    optional    string    指定鉴权模式,AKSK或者token
+    optional    string    指定认证模式,AKSK或者token
   --region <cli-region>
     optional    string    指定区域
   --access-key <cli-access-key>
