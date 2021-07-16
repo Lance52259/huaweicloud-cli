@@ -299,16 +299,21 @@ func TestCreateAndSetProfileWithUsername(t *testing.T) {
 }
 
 func TestCreateAndSetProfileWithToken(t *testing.T) {
-    ctx := &Context{}
+    ctx := &Context{
+        authParams: []string{"--X-Auth-Token=token1"},
+        command: &Command{
+            hasProjectIdParam: true,
+        },
+    }
     profile := &config.Profile{Region: "cn-north-7", ProjectId: "123456"}
-    ctx.authParams = []string{"--X-Auth-Token=token1"}
     assert.Nil(t, createAndSetProfileWithToken(ctx, profile))
     assert.True(t, len(ctx.profile.XAuthToken) > 0)
     assert.Equal(t, "cn-north-7", ctx.profile.Region)
     assert.Equal(t, "123456", ctx.profile.ProjectId)
 
     profile = &config.Profile{}
-    ctx = &Context{authParams: []string{"--cli-x-auth-token=token2"}}
+    ctx.command.hasProjectIdParam = false
+    ctx.authParams = []string{"--cli-x-auth-token=token2"}
     assert.Nil(t, createAndSetProfileWithToken(ctx, profile))
     assert.True(t, len(ctx.profile.XAuthToken) > 0)
     assert.Equal(t, meta.XAuthToken, ctx.profile.AuthMode)
