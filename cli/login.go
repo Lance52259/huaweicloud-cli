@@ -419,6 +419,13 @@ func createAndSetProfileWithToken(cliContext *Context, tempProfile *config.Profi
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     tempProfile.AuthMode = meta.XAuthToken
+
+    if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, tempProfile); err != nil {
+        util.CliLogWarning("Failed to exchange the current token: " + err.Error())
+        util.CLIDebug("Failed to exchange the current token: " + err.Error())
+        util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
+    }
+
     cliContext.profile = tempProfile
     return nil
 }
