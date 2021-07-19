@@ -1,13 +1,13 @@
 # HCloud CLI
 
-HUAWEI CLOUD CLI (HCloud CLI) is a management tool built based on HUAWEI CLOUD OpenAPI. The owner of the software is the current user. You can use this tool to call HUAWEI CLOUD OpenAPI to manage your HUAWEI CLOUD resources. The commands provided by this tool correspond to HUAWEI CLOUD OpenAPI.
+HUAWEI CLOUD CLI (HCloud CLI) is a management tool built based on HUAWEI CLOUD API. The owner of the software is the current user. You can use this tool to call HUAWEI CLOUD API to manage your HUAWEI CLOUD resources. The commands provided by this tool correspond to HUAWEI CLOUD API.
 
 ## Features
 
-HCloud CLI is developed based on the Go language. It parses and executes commands using OpenAPI as the metadata driver, and interacts with HUAWEI CLOUD OpenAPI using HTTPS. HCloud CLI has the following features:
+HCloud CLI is developed based on the Go language. It parses and executes commands using API as the metadata driver, and interacts with HUAWEI CLOUD API using HTTPS. HCloud CLI has the following features:
  * A single executable file is provided, which is green and free of installation. You can use HCloud CLI after decompressing the executable file.
  * Multiple OSs, including Linux, Windows, and macOS, are supported.
- * It is easy to expand. You can use this tool to encapsulate HUAWEI CLOUD OpenAPI and expand functions as required.
+ * It is easy to expand. You can use this tool to encapsulate HUAWEI CLOUD API and expand functions as required.
 
 ## Use
 
@@ -31,7 +31,7 @@ For more information, see HCloud CLI [User Guide](https://support.huaweicloud.co
 
 ## Set parameters
 
-According to the HUAWEI CLOUD OpenAPI usage specifications, the following personal data must be configured to ensure the normal use of HCloud CLI:
+According to the HUAWEI CLOUD API usage specifications, the following personal data must be configured to ensure the normal use of HCloud CLI:
  * profile: name of a profile. HCloud CLI supports multiple configuration records, which are distinguished by the profile name.
  * mode: HUAWEI CLOUD supports token- and AK/SK-based authentication. AK/SK-based authentication is recommended.
  * [project-id](https://support.huaweicloud.com/intl/en-us/api-projectman/projectman_api_1005.html): project ID.
@@ -44,7 +44,7 @@ An access key ID (AK) is your long-term identity credential on HUAWEI CLOUD. You
  * [secret-key](https://support.huaweicloud.com/intl/en-us/usermanual-ca/zh-cn_topic_0046606340.html):
 A secret access key (SK) is your long-term identity credential on HUAWEI CLOUD. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
 
-The preceding information is required for API authentication and is transparently transmitted to HUAWEI CLOUD API Gateway when HCloud CLI calls Open APIs. You can run the configure command to encrypt the preceding information and save the encrypted information to the config.json file in the home directory of the current user. By default, the information is permanently stored unless you run the configure command to delete the information or directly delete the config.json file. You can also directly enter related configurations in the command to call an API without saving them locally.
+The preceding information is required for API authentication and is transparently transmitted to HUAWEI CLOUD API Gateway when HCloud CLI calls APIs. You can run the configure command to encrypt the preceding information and save the encrypted information to the config.json file in the home directory of the current user. By default, the information is permanently stored unless you run the configure command to delete the information or directly delete the config.json file. You can also directly enter related configurations in the command to call an API without saving them locally.
 
 The configuration information is stored in the following path:
  * Linux OS: /home/{Current username}/.hcloud/config.json

@@ -580,7 +580,7 @@ func setTimeout(key, value string, maxTimeout int) error {
     if err != nil || timeout <= 0 || timeout > maxTimeout {
         return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, key, config.MinTimeout, strconv.Itoa(maxTimeout)))
     }
-    key = strings.TrimPrefix(key, config.CLIParamSuffix)
+    key = strings.TrimPrefix(key, config.CLIParamPrefix)
     TimeoutMap[key] = time.Duration(timeout) * time.Second
     return nil
 }
