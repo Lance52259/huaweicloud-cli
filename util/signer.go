@@ -23,7 +23,7 @@ func GetCredentialAKSK(request *http.Request, accessKey string, secretKey, secur
     }
     if len(securityToken) > 0 {
         // 添加临时token：临时token必须和临时AKSK同时使用
-        request.Header.Add("X-Security-Token", securityToken)
+        request.Header.Add(SecurityTokenHeader, securityToken)
     }
     _, err := signer.Sign(request, accessKey, secretKey)
     if err != nil {

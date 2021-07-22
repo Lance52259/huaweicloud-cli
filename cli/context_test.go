@@ -151,19 +151,19 @@ func TestGetAnonymousAKSK(t *testing.T) {
         return
     }
     accessKey, secretKey, securityToken := getAnonymousAKSK(ctx.authParams)
-    assert.True(t, len(accessKey) > 0)
-    assert.True(t, len(secretKey) > 0)
-    assert.Len(t, securityToken, 0)
+    assert.Equal(t, "TESTACCESSKEYIDNUM01", accessKey)
+    assert.Equal(t, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", secretKey)
+    assert.Equal(t, util.NullString, securityToken)
 
-    ctx, err = prepareContextForTest(append(commonServiceCmd,"--security-token=securityToken"))
+    ctx, err = prepareContextForTest(append(commonServiceCmd, "--security-token=securityToken"))
     assert.Nil(t, err)
     if err != nil {
         return
     }
     accessKey, secretKey, securityToken = getAnonymousAKSK(ctx.authParams)
-    assert.True(t, len(accessKey) > 0)
-    assert.True(t, len(secretKey) > 0)
-    assert.True(t, len(securityToken) > 0)
+    assert.Equal(t, "TESTACCESSKEYIDNUM01", accessKey)
+    assert.Equal(t, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", secretKey)
+    assert.Equal(t, "securityToken", securityToken)
 }
 
 func TestGetInputProjectId(t *testing.T) {

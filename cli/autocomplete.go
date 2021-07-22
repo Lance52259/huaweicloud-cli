@@ -476,9 +476,7 @@ func buildPromptProjectIdProfile(currentProfile *config.Profile, params []string
         if err = buildTempInputTokenProfile(&ctx, currentProfile); err != nil {
             return err
         }
-        if err = exchangeCurrentToken(true, currentProfile); err != nil {
-            return err
-        }
+        _ = exchangeCurrentToken(true, currentProfile)
         return currentProfile.IsValid()
     }
     tempRegion := currentProfile.Region
@@ -491,9 +489,7 @@ func buildPromptProjectIdProfile(currentProfile *config.Profile, params []string
     if err = currentProfile.SetAuthMode(modeKey, modeValue); err != nil {
         return err
     }
-    if err = exchangeCurrentToken(true, currentProfile); err != nil {
-        return err
-    }
+    _ = exchangeCurrentToken(true, currentProfile)
     return currentProfile.IsValid()
 }
 

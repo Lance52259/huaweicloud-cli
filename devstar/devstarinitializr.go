@@ -98,6 +98,9 @@ func showDetail(list *Templates) {
         if err != nil {
             util.Errorln(err)
             return
+        } else if templateNum > len(list.Templates)-1 {
+            util.Errorln(fmt.Sprintf("The index is out of range. Length: %v; index: %v", len(list.Templates), templateNum))
+            return
         }
         template = list.Templates[templateNum]
     }

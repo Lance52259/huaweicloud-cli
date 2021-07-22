@@ -83,6 +83,7 @@ const (
     hCloudOld           = ".hcloud.exe.old"
     HCloud              = "hcloud"
     ParamWithEmptyValue = "$"
+    SecurityTokenHeader = "X-Security-Token"
 )
 
 const (

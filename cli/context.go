@@ -253,7 +253,7 @@ func (ctx *Context) getInputJsonFile() error {
     return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, inputFileKey, supportJsonInputUrl))
 }
 
-// 从ctx.authParams获取AK,SK
+// 从ctx.authParams获取AK,SK,security-token
 func getAnonymousAKSK(authParams []string) (accessKey, secretKey, securityToken string) {
     for index := 0; index < len(authParams); index++ {
         authParam := authParams[index]
