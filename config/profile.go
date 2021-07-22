@@ -169,7 +169,7 @@ func (p *Profile) SetDomainId(domainIdKey, domainIdValue string) error {
 }
 
 // 设置profile的security-token
-func (p *Profile) setEncryptSecurityToken(stsToken string) error {
+func (p *Profile) SetEncryptSecurityToken(stsToken string) error {
     if stsToken != util.NullString {
         cryptData, err := util.AesEncrypt([]byte(stsToken), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {

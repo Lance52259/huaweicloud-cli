@@ -314,11 +314,11 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
     case meta.AkSk:
         fallthrough
     default:
-        accessKeyId, secretAccessKey, akSkErr := currentProfile.GetProfileEncryptAKSK()
+        accessKeyId, secretAccessKey, securityToken, akSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
         if akSkErr != nil {
             return util.UseError.FormatError(akSkErr)
         }
-        err = util.GetCredentialAKSK(request, accessKeyId, secretAccessKey)
+        err = util.GetCredentialAKSK(request, accessKeyId, secretAccessKey, securityToken)
     }
 
     return err
@@ -343,7 +343,7 @@ func buildTempAKSKProfile(cliContext *Context, tempProfile *config.Profile) erro
     if len(inputProfile) > 0 {
         return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PROFILE_FORBID_ERROR, "AK/SK", profileKey))
     }
-    ak, sk := getAnonymousAKSK(cliContext.authParams)
+    ak, sk, securityToken := getAnonymousAKSK(cliContext.authParams)
     if ak == util.NullString {
         return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.AccessKey))
     }
@@ -355,6 +355,9 @@ func buildTempAKSKProfile(cliContext *Context, tempProfile *config.Profile) erro
         return util.CliError.FormatError(err)
     }
     if err := tempProfile.SetEncryptAkAndSk(ak, sk); err != nil {
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+    }
+    if err := tempProfile.SetEncryptSecurityToken(securityToken); err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     return nil
@@ -396,16 +399,9 @@ func createAndSetProfileWithUsername(cliContext *Context, tempProfile *config.Pr
     return nil
 }
 
-// 当传入X-Auth-Token进行认证时，构建mode为token的profile
-func createAndSetProfileWithToken(cliContext *Context, tempProfile *config.Profile) error {
-    var token, inputKey string
-    for _, authParam := range cliContext.authParams {
-        paramKey, paramValue := getParamDetail(authParam)
-        if paramKey == config.XAuthToken || paramKey == config.XAuthTokenWithCli {
-            token = paramValue
-            inputKey = paramKey
-        }
-    }
+// 根据命令中的入参token创建临时profile
+func buildTempInputTokenProfile(cliContext *Context, tempProfile *config.Profile) error {
+    token, inputKey := getReservedItemValueByName(cliContext.authParams, config.XAuthToken)
     // 不能命令行中传入认证信息的同时指定profile
     inputProfile, profileKey := getReservedItemValueByName(cliContext.options, config.ProfileField)
     if len(inputProfile) > 0 {
@@ -419,7 +415,14 @@ func createAndSetProfileWithToken(cliContext *Context, tempProfile *config.Profi
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     tempProfile.AuthMode = meta.XAuthToken
+    return nil
+}
 
+// 当传入X-Auth-Token进行认证时，构建mode为token的profile
+func createAndSetProfileWithToken(cliContext *Context, tempProfile *config.Profile) error {
+    if err := buildTempInputTokenProfile(cliContext, tempProfile); err != nil {
+        return err
+    }
     if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, tempProfile); err != nil {
         util.CliLogWarning("Failed to exchange the current token: " + err.Error())
         util.CLIDebug("Failed to exchange the current token: " + err.Error())

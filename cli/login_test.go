@@ -321,3 +321,61 @@ func TestCreateAndSetProfileWithToken(t *testing.T) {
     ctx.options = []string{"--cli-profile=default", "--profile=aoding"}
     assert.NotNil(t, createAndSetProfileWithToken(ctx, profile))
 }
+
+func TestBuildTempInputTokenProfile(t *testing.T) {
+    ctx := &Context{
+        authParams: []string{"--X-Auth-Token=token"},
+        command: &Command{
+            hasProjectIdParam: true,
+        },
+    }
+    profile := &config.Profile{}
+    err := buildTempInputTokenProfile(ctx, profile)
+    assert.Nil(t, err)
+    assert.True(t, len(profile.XAuthToken) > 0)
+    assert.Equal(t, meta.XAuthToken, profile.AuthMode)
+
+    ctx.authParams = []string{"--X-Auth-Token=", "--cli-x-auth-token=token"}
+    err = buildTempInputTokenProfile(ctx, profile)
+    assert.Nil(t, err)
+    assert.True(t, len(profile.XAuthToken) > 0)
+    assert.Equal(t, meta.XAuthToken, profile.AuthMode)
+
+    ctx.authParams = []string{"--X-Auth-Token=token"}
+    ctx.options = []string{"--profile=ss"}
+    err = buildTempInputTokenProfile(ctx, profile)
+    assert.NotNil(t, err)
+}
+
+func TestBuildTempAKSKProfile(t *testing.T) {
+    ctx := &Context{
+        authParams: []string{"--access-key=SPCGX", "--secret-key=Eugxxos"},
+        command: &Command{
+            hasProjectIdParam: true,
+        },
+    }
+    profile := &config.Profile{}
+    err := buildTempAKSKProfile(ctx, profile)
+    assert.Nil(t, err)
+    assert.Equal(t, meta.AkSk, profile.AuthMode)
+    assert.True(t, len(profile.AccessKeyId) > 0)
+    assert.True(t, len(profile.SecretAccessKey) > 0)
+    assert.Len(t, profile.SecurityToken, 0)
+
+    ctx.authParams = []string{"--access-key=SPCGX", "--secret-key=Eugxxos", "--security-token=ggpj"}
+    err = buildTempAKSKProfile(ctx, profile)
+    assert.Nil(t, err)
+    assert.Equal(t, meta.AkSk, profile.AuthMode)
+    assert.True(t, len(profile.AccessKeyId) > 0)
+    assert.True(t, len(profile.SecretAccessKey) > 0)
+    assert.True(t, len(profile.SecurityToken) > 0)
+
+    ctx.authParams = []string{"--access-key=SPCGX", "--security-token=ggpj"}
+    err = buildTempAKSKProfile(ctx, profile)
+    assert.NotNil(t, err)
+
+    ctx.authParams = []string{"--access-key=SPCGX", "--secret-key=Eugxxos", "--security-token=ggpj"}
+    ctx.options = []string{"--profile=ss"}
+    err = buildTempAKSKProfile(ctx, profile)
+    assert.NotNil(t, err)
+}

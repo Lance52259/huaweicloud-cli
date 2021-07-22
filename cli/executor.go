@@ -425,6 +425,7 @@ func getRegionForYaml(commandStr []string, service, operation string, isAutoComp
             // 特殊接口,经用户确认将region同时作为系统参数和接口参数,则返回当前region,索引位返回-1,表示不移除当前region
             return regionAndProfileValue[1], config.IndexInitValue
         }
+        regionIndexTemp = config.IndexInitValue
     } else if regionIndexTemp != config.IndexInitValue && !isAutoComplete {
         return regionAndProfileValue[1], regionIndexTemp
     }

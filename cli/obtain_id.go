@@ -44,7 +44,8 @@ func sendRequestForId(ctx *Context) (*http.Response, error) {
         return nil, fmt.Errorf("failed to generate the request body: " + err.Error())
     }
     util.CLIDebug("Request url is " + url)
-    if err := getCredential(request, ctx.profile, ctx.profile.AuthMode); err != nil {
+    err = getCredential(request, ctx.profile, ctx.profile.AuthMode)
+    if err != nil {
         return nil, err
     }
     response, err := sendRequest(request, -1)
@@ -59,7 +60,7 @@ func parseResponseToMap(response *http.Response) (map[string]interface{}, error)
         return nil, fmt.Errorf("response is nil")
     }
     if !isSuccess(response.StatusCode) {
-        return nil, fmt.Errorf("API response status code is %v", response.StatusCode)
+        return nil, fmt.Errorf("API response status code is %v", response.Status)
     }
     if response.Body == nil {
         return nil, fmt.Errorf("the response body is empty")

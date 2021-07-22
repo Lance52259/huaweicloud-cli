@@ -17,11 +17,15 @@ import (
 var obsNecessaryHeader = []string{headerContentMd5, headerContentType, headerDateLower}
 
 // 生成AKSK模式下凭证
-func GetCredentialAKSK(request *http.Request, AccessKey string, SecretKey string) error {
-    if len(AccessKey) == 0 || len(SecretKey) == 0 {
+func GetCredentialAKSK(request *http.Request, accessKey string, secretKey, securityToken string) error {
+    if len(accessKey) == 0 || len(secretKey) == 0 {
         return UseError.FormatError(GetMessageWithTwoParam(MSG_CONFIG_PARAM_EMPTY_ERROR, "AKSK", "access-key,secret-key"))
     }
-    _, err := signer.Sign(request, AccessKey, SecretKey)
+    if len(securityToken) > 0 {
+        // 添加临时token：临时token必须和临时AKSK同时使用
+        request.Header.Add("X-Security-Token", securityToken)
+    }
+    _, err := signer.Sign(request, accessKey, secretKey)
     if err != nil {
         return CliError.FormatError(fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR)))
     }

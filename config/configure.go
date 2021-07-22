@@ -201,7 +201,7 @@ func changeNonce(configuration *Configuration) error {
         if err := profile.SetEncryptToken(profile.XAuthToken); err != nil {
             return err
         }
-        if err := profile.setEncryptSecurityToken(profile.SecurityToken); err != nil {
+        if err := profile.SetEncryptSecurityToken(profile.SecurityToken); err != nil {
             return err
         }
         configuration.Profiles = append(configuration.Profiles, profile)
@@ -719,7 +719,7 @@ func setProfileValue(paramMap map[string]string, profile *Profile) error {
         }
     }
 
-    if err := profile.setEncryptSecurityToken(paramMap[SecurityToken]); err != nil {
+    if err := profile.SetEncryptSecurityToken(paramMap[SecurityToken]); err != nil {
         util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
         return util.CliError.FormatError(err)
     }
