@@ -11,13 +11,16 @@ func TestGetCredentialAKSK(t *testing.T) {
     url := "https://hwcloudclitest.br-iaas-odin1.xxxxxxxx.com:8443/HWCloudCliTest"
     request, err := http.NewRequest("GET", url, nil)
     if err == nil {
-        err = GetCredentialAKSK(request, "test", NullString)
+        err = GetCredentialAKSK(request, "test", NullString, NullString)
         assert.NotNil(t, err)
-        err = GetCredentialAKSK(request, NullString, "test")
+        err = GetCredentialAKSK(request, NullString, "test", NullString)
         assert.NotNil(t, err)
-        err = GetCredentialAKSK(request, "test", "test")
+        err = GetCredentialAKSK(request, "test", "test", NullString)
         assert.Nil(t, err)
         assert.Len(t, request.Header, 2)
+        err = GetCredentialAKSK(request, "test", "test", "test")
+        assert.Nil(t, err)
+        assert.Len(t, request.Header, 3)
     }
 }
 

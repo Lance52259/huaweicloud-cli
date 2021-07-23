@@ -1426,6 +1426,9 @@ func parseSliceArrayLike(upItem *[]interface{}, index int, paramKey, paramValue 
 
 // 校验string类型的参数的枚举值和长度
 func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
+    if paramValue == util.ParamWithEmptyValue {
+        paramValue = util.NullString
+    }
     if len(paramStruct.EnumValue) > 0 {
         enumList := make([]string, len(paramStruct.EnumValue))
         for key, value := range paramStruct.EnumValue {
@@ -1444,9 +1447,6 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
 
     if paramStruct.MinLength == 0 && paramStruct.MaxLength == 0 {
         return nil
-    }
-    if paramValue == util.ParamWithEmptyValue {
-        paramValue = util.NullString
     }
     valueLen := len(paramValue)
     if float64(valueLen) < paramStruct.MinLength || float64(valueLen) > paramStruct.MaxLength {

@@ -299,10 +299,10 @@ const (
 
 var (
     paramCommand = []string{paramHelp, util.ParamDebug, paramRegion, util.ParamInteractive, util.ParamDryRun, paramProjectId, paramProfile, paramMode,
-        paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramUserName,
+        paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramSecurityToken, paramUserName,
         paramPassword, paramDomain, paramDomainId, paramReadTimeOut, paramConnectTimeOut, paramRetryCount}
     authReservedCommand = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
-        config.Domain, config.XAuthToken, config.SystemProjectId, userProjectId}
+        config.Domain, config.XAuthToken, config.SecurityToken, config.SystemProjectId, userProjectId}
     systemCommand     = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate, logOperate}
     configureSetParam = []string{paramProfile, paramMode, paramRegion, paramAccessKey, paramSecretKey, paramXAuthToken,
         paramSecurityToken, paramLang, paramProjectId, paramDomainId, paramConnectTimeOut, paramReadTimeOut, paramRetryCount}
@@ -311,7 +311,7 @@ var (
     configureDeleteParam = []string{paramProfile}
     logParam             = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}
     requestMethodList    = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
-    authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth}
+    authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth, util.SecurityTokenHeader}
     cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun, util.ParamInteractive}
     apiNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, util.ParamDryRun, util.ParamInteractive}
     cliSysParamWhiteList = []string{util.ParamDebug, yes, paramHelp}
@@ -323,7 +323,7 @@ var (
     timeoutParamList     = []string{config.ConnectTimeout, config.ReadTimeout, config.ConnectTimeoutWithCli,
         config.ReadTimeoutWithCli, config.ProfileField, config.ProfileFieldWithCli}
     OptionsLib = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.Region, config.AccessKey,
-        config.SecretKey, config.XAuthToken, config.UserName, config.Password, config.Domain, config.DomainId, config.SystemProjectId,
+        config.SecretKey, config.XAuthToken, config.SecurityToken, config.UserName, config.Password, config.Domain, config.DomainId, config.SystemProjectId,
         config.ProfileField, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum,
         config.ConnectTimeout, config.ReadTimeout, config.RetryCount}
     commonOptions = []string{config.Help, config.Debug, config.Interactive}

@@ -466,40 +466,35 @@ func buildPromptProjectIdProfile(currentProfile *config.Profile, params []string
     ctx := Context{}
     buildCtxParam(params, &ctx)
     if useAnonymousProfile(AkSkAuthentication, ctx.authParams) {
-        if err = buildTempAKSKProfile(&ctx, currentProfile); err != nil {
-            return err
-        }
+        return buildTempAKSKProfile(&ctx, currentProfile)
     } else if useAnonymousProfile(UserAuthentication, ctx.authParams) {
         if err = buildTempTokenProfile(&ctx, currentProfile); err != nil {
             return err
         }
-        if err = getIamToken(ctx.authParams, true, currentProfile); err != nil {
+        return getIamToken(ctx.authParams, true, currentProfile)
+    } else if useAnonymousProfile(TokenAuthentication, ctx.authParams) {
+        if err = buildTempInputTokenProfile(&ctx, currentProfile); err != nil {
             return err
         }
-    } else {
-        tempRegion := currentProfile.Region
-        *currentProfile, err = getCurrentProfile(ctx.options)
-        if err != nil {
-            return err
-        }
-        currentProfile.Region = tempRegion
-        modeValue, modeKey := getReservedItemValueByName(ctx.options, config.Mode)
-        if err = currentProfile.SetAuthMode(modeKey, modeValue); err != nil {
-            return err
-        }
-        if err = exchangeCurrentToken(true, currentProfile); err != nil {
-            return err
-        }
-        if err = currentProfile.IsValid(); err != nil {
-            return err
-        }
+        _ = exchangeCurrentToken(true, currentProfile)
+        return currentProfile.IsValid()
     }
-    return nil
+    tempRegion := currentProfile.Region
+    *currentProfile, err = getCurrentProfile(ctx.options)
+    if err != nil {
+        return err
+    }
+    currentProfile.Region = tempRegion
+    modeValue, modeKey := getReservedItemValueByName(ctx.options, config.Mode)
+    if err = currentProfile.SetAuthMode(modeKey, modeValue); err != nil {
+        return err
+    }
+    _ = exchangeCurrentToken(true, currentProfile)
+    return currentProfile.IsValid()
 }
 
 func buildCtxParam(params []string, ctx *Context) {
     options := []string{config.ProfileField, config.Mode}
-    authParams := []string{config.UserName, config.Password, config.Domain, config.AccessKey, config.SecretKey}
     var paramKey string
     var paramValue string
     for _, option := range options {
@@ -508,7 +503,7 @@ func buildCtxParam(params []string, ctx *Context) {
             ctx.options = append(ctx.options, util.ParamPrefix+paramKey+util.EqualSign+paramValue)
         }
     }
-    for _, authParam := range authParams {
+    for _, authParam := range authReservedCommand {
         paramValue, paramKey = getReservedItemValueByName(params, authParam)
         if paramValue = unquoteValue(paramValue); len(paramValue) > 0 {
             ctx.authParams = append(ctx.authParams, util.ParamPrefix+paramKey+util.EqualSign+paramValue)

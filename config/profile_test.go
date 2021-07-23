@@ -195,7 +195,7 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
     securityToken, err := p.GetEncryptSecurityToken()
     assert.Nil(t, err)
     assert.Equal(t, "securityToken", securityToken)
-    _ = p.setEncryptSecurityToken("securityTokenNew")
+    _ = p.SetEncryptSecurityToken("securityTokenNew")
     securityToken, err = p.GetEncryptSecurityToken()
     assert.Nil(t, err)
     assert.Equal(t, "securityTokenNew", securityToken)

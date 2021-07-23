@@ -11,10 +11,7 @@ import (
     "testing"
 )
 
-func TestOptionHelpWithTrueParam(t *testing.T) {
-    write.Reset()
-    optionHelp(write, true)
-    expect := `参数选项:
+var cliHelp = `参数选项:
   --help
     打印帮助信息
   --debug
@@ -31,6 +28,8 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
     AKSK模式时需要的参数Secret Access Key,可使用` + "`hcloud configure set`" + `命令配置在文件中
   --X-Auth-Token <cli-x-auth-token>
     系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
+  --security-token <cli-security-token>
+    用户获取的临时token,必须和临时AK/SK同时使用
   --username <cli-username>
     用户名
   --password <cli-password>
@@ -60,7 +59,11 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
   --retry-count <cli-retry-count>
     指定请求连接重试次数
 `
-    assert.Equal(t, expect, write.String())
+
+func TestOptionHelpWithTrueParam(t *testing.T) {
+    write.Reset()
+    optionHelp(write, true)
+    assert.Equal(t, cliHelp, write.String())
 }
 
 func TestOptionHelpWithFalseParam(t *testing.T) {

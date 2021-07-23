@@ -102,20 +102,20 @@ func TestIsAuthParamWithCli(t *testing.T) {
     assert.False(t, authParamWithCli)
 }
 
-func prepareContextForTest() (*Context, error) {
+func prepareContextForTest(commandStr []string) (*Context, error) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
-    region, _, err := constructCommand(commonServiceCmd, command)
+    region, _, err := constructCommand(commandStr, command)
     if err != nil {
         return nil, err
     }
-    ctx, err := NewCLIContext(command, commonServiceCmd, region)
+    ctx, err := NewCLIContext(command, commandStr, region)
     return ctx, err
 }
 
 func TestUseAnonymousProfile(t *testing.T) {
-    ctx, err := prepareContextForTest()
+    ctx, err := prepareContextForTest(commonServiceCmd)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -126,7 +126,7 @@ func TestUseAnonymousProfile(t *testing.T) {
 }
 
 func TestUseAnonymousParamCheck(t *testing.T) {
-    ctx, err := prepareContextForTest()
+    ctx, err := prepareContextForTest(commonServiceCmd)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -145,14 +145,25 @@ func TestGetInputJsonFile(t *testing.T) {
 }
 
 func TestGetAnonymousAKSK(t *testing.T) {
-    ctx, err := prepareContextForTest()
+    ctx, err := prepareContextForTest(commonServiceCmd)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    accessKey, secretKey := getAnonymousAKSK(ctx.authParams)
-    assert.True(t, len(accessKey) > 0)
-    assert.True(t, len(secretKey) > 0)
+    accessKey, secretKey, securityToken := getAnonymousAKSK(ctx.authParams)
+    assert.Equal(t, "TESTACCESSKEYIDNUM01", accessKey)
+    assert.Equal(t, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", secretKey)
+    assert.Equal(t, util.NullString, securityToken)
+
+    ctx, err = prepareContextForTest(append(commonServiceCmd, "--security-token=securityToken"))
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    accessKey, secretKey, securityToken = getAnonymousAKSK(ctx.authParams)
+    assert.Equal(t, "TESTACCESSKEYIDNUM01", accessKey)
+    assert.Equal(t, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", secretKey)
+    assert.Equal(t, "securityToken", securityToken)
 }
 
 func TestGetInputProjectId(t *testing.T) {
@@ -237,7 +248,7 @@ func TestAddDomainIdHeader(t *testing.T) {
 }
 
 func TestAddProjectIdHeader(t *testing.T) {
-    ctx, err := prepareContextForTest()
+    ctx, err := prepareContextForTest(commonServiceCmd)
     assert.Nil(t, err)
     if err != nil {
         return

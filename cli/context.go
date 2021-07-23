@@ -253,8 +253,8 @@ func (ctx *Context) getInputJsonFile() error {
     return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, inputFileKey, supportJsonInputUrl))
 }
 
-// 从ctx.authParams获取AK,SK
-func getAnonymousAKSK(authParams []string) (accessKey, secretKey string) {
+// 从ctx.authParams获取AK,SK,security-token
+func getAnonymousAKSK(authParams []string) (accessKey, secretKey, securityToken string) {
     for index := 0; index < len(authParams); index++ {
         authParam := authParams[index]
         paramKey, paramValue := getParamDetail(authParam)
@@ -262,6 +262,8 @@ func getAnonymousAKSK(authParams []string) (accessKey, secretKey string) {
             accessKey = paramValue
         } else if (secretKey == util.NullString && paramKey == config.SecretKey) || paramKey == config.SecretKeyWithCli {
             secretKey = paramValue
+        } else if (securityToken == util.NullString && paramKey == config.SecurityToken) || paramKey == config.SecurityTokenWithCli {
+            securityToken = paramValue
         }
     }
     return
@@ -339,7 +341,7 @@ func (ctx *Context) getJsonInputProjectId() (string, string) {
 }
 
 func (ctx *Context) getAuthMode() meta.AuthMode {
-    // obs服务只支持特定aksk模式
+    // obs服务只支持特定AKSK模式
     if strings.EqualFold(obsServer, ctx.command.service) {
         return meta.ObsAkSk
     }
@@ -381,7 +383,7 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest) (err error) {
     cliRequest.Scheme = tagHttps
     authMode := ctx.getAuthMode()
     cliRequest.AuthMode = authMode
-    if ctx.profile.AuthMode != meta.AkSk {
+    if ctx.profile.AuthMode == meta.XAuthToken {
         return nil
     }
 
