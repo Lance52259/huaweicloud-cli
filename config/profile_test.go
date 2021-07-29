@@ -58,7 +58,7 @@ func TestProfile_GetEncryptToken(t *testing.T) {
     assert.Nil(t, err)
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(profileName, ProfileField)
+    p, err := GetProfile(profileName)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -85,7 +85,7 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
     assert.Nil(t, err)
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField], ProfileField)
+    p, err := GetProfile(paramMap[ProfileField])
     assert.Nil(t, err)
     securityToken, err := p.GetEncryptSecurityToken()
     assert.Nil(t, err)
@@ -111,7 +111,7 @@ func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
     assert.Nil(t, err)
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField], ProfileField)
+    p, err := GetProfile(paramMap[ProfileField])
     assert.Nil(t, err)
     secretAccessKey, err := p.GetEncryptSecretAccessKey()
     assert.Nil(t, err)
@@ -127,7 +127,7 @@ func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
     assert.Nil(t, err)
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField], ProfileField)
+    p, err := GetProfile(paramMap[ProfileField])
     assert.Nil(t, err)
     accessKeyId, err := p.GetEncryptAccessKeyId()
     assert.Nil(t, err)
@@ -143,7 +143,7 @@ func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
     assert.Nil(t, err)
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField], ProfileField)
+    p, err := GetProfile(paramMap[ProfileField])
     assert.Nil(t, err)
     if err != nil {
         return
@@ -164,7 +164,7 @@ func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
     assert.Nil(t, err)
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField], ProfileField)
+    p, err := GetProfile(paramMap[ProfileField])
     assert.Nil(t, err)
     err = p.SetEncryptAkAndSk("TESTACCESSKEYIDXXX02", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     assert.Nil(t, err)
@@ -190,7 +190,7 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
     assert.Nil(t, err)
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField], ProfileField)
+    p, err := GetProfile(paramMap[ProfileField])
     assert.Nil(t, err)
     securityToken, err := p.GetEncryptSecurityToken()
     assert.Nil(t, err)
@@ -213,7 +213,7 @@ func TestProfile_SetEncryptToken(t *testing.T) {
     assert.Nil(t, err)
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField], ProfileField)
+    p, err := GetProfile(paramMap[ProfileField])
     assert.Nil(t, err)
 
     _ = p.SetEncryptToken("tokenNew")

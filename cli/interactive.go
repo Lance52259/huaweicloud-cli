@@ -8,8 +8,11 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/util"
     "io"
+    "os"
+    "os/signal"
     "strconv"
     "strings"
+    "syscall"
 )
 
 var (
@@ -18,12 +21,13 @@ var (
     currentBeforeCursorLen = 0
     previousBeforeCursor   = util.NullString
     previousText           = util.NullString
-    promptProjectIDs       = []string{}
+    promptProjectIDs       []string
 )
 
 // 进入交互式模式
 func execPrompt(write io.Writer) {
-    printExitPromptMessage(write)
+    go watch()
+    util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_QUIT_TIPS))
     p := prompt.New(
         Executor,
         PromptComplete,
@@ -42,12 +46,20 @@ func execPrompt(write io.Writer) {
     p.Run()
 }
 
-// 打印退出交互模式的方法
-func printExitPromptMessage(write io.Writer) {
-    if util.IsWindows() {
-        util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_WINDOWS_QUIT_TIPS))
-    } else {
-        util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_LINUX_OR_MAC_QUIT_TIPS))
+func watch() {
+    sigCh := make(chan os.Signal, 1)
+    signal.Notify(
+        sigCh,
+        syscall.SIGINT,
+    )
+
+    for s := range sigCh {
+        switch s {
+        case syscall.SIGINT:
+            previousTextLen = 0
+            previousBeforeCursor = util.NullString
+            previousText = util.NullString
+        }
     }
 }
 
@@ -77,6 +89,7 @@ func PromptComplete(d prompt.Document) []prompt.Suggest {
     text := util.HCloud + util.OneSpaceStr + d.Text
     currentTextLen = len(d.Text)
     currentBeforeCursorLen = len(d.TextBeforeCursor())
+
     // 删除时不补全
     if currentTextLen < previousTextLen {
         if currentTextLen != 0 || (previousTextLen == 1 && currentTextLen == 0) {

@@ -707,15 +707,10 @@ func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemPar
 }
 
 func getCurrentProfile(options []string) (config.Profile, error) {
-    profileName, paramKey := getReservedItemValueByName(options, config.ProfileField)
+    profileName, _ := getReservedItemValueByName(options, config.ProfileField)
     if len(profileName) > 0 {
-        profile, err := config.GetProfile(profileName, paramKey)
-        if err != nil {
-            return profile, err
-        }
-        return profile, nil
+        return config.GetProfile(profileName)
     }
-
     return config.LoadCurrentProfile()
 }
 

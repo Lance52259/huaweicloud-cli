@@ -82,8 +82,7 @@ func autoCompleteDictEN() {
     dictEN[MSG_AUTO_COMPLETE_HELP_TIP] = "Autocomplete for command lines. You can enable or disable autocomplete."
     dictEN[MSG_INTERACTIVE_UNKNOWN_ERROR] = "Unknown error."
     dictEN[MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR] = "Command parsing failed. Reason: %s"
-    dictEN[MSG_INTERACTIVE_WINDOWS_QUIT_TIPS] = "Press `Ctrl+C` to exit the interactive mode."
-    dictEN[MSG_INTERACTIVE_LINUX_OR_MAC_QUIT_TIPS] = "Press `Ctrl+C` to switch to the new command line, and then press `Ctrl+D` to exit the interactive mode."
+    dictEN[MSG_INTERACTIVE_QUIT_TIPS] = "Press `Ctrl+C` to switch to the new command line, press `Ctrl+D` to exit the interactive mode."
 }
 
 func updateDictEN() {
@@ -110,10 +109,8 @@ func updateDictEN() {
 
 func configDictEN() {
     dictEN[MSG_CONFIG_SET_SUCCESS] = "Configuration succeeded."
-    dictEN[MSG_CONFIG_PROFILE_NOT_EXIST_ERROR] = "In the %s, %s does not exist."
+    dictEN[MSG_CONFIG_PROFILE_NOT_EXIST_ERROR] = "The profile %s does not exist."
     dictEN[MSG_CONFIG_CONFIGURATION_INIT_ERROR] = "Failed to initialize the configuration file. Reason: %s"
-    dictEN[MSG_CONFIG_CONFIGURATION_LOAD_ERROR] = "Failed to load the configuration file. Run `hcloud configure init` first."
-    dictEN[MSG_CONFIG_PROFILE_UNKNOWN_ERROR] = "Unknown %s: %s."
     dictEN[MSG_CONFIG_CURRENT_PROFILE_NO_SET_ERROR] = "The current profile %s does not exist."
     dictEN[MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR] = "No configuration file. Run `hcloud configure init` to make configurations first."
     dictEN[MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR] = "Failed to read the configuration file. The file content cannot be parsed. Run `hcloud configure init` to reconfigure the file first."
@@ -144,7 +141,6 @@ func metaDictEN() {
     dictEN[MSG_READ_METADATA_FILE_OVERSIZE_ERROR] = "Failed to read the %s file. The file size cannot exceed 600KB."
     dictEN[MSG_OPEN_METADATA_FILE_ERROR] = "Failed to open the metadata cache file %s. Reason: %s"
     dictEN[MSG_META_BODY_PARSE_FAILED_ERROR] = "Failed to parse the metadata file body."
-    dictEN[MSG_CACHE_LOAD_FAILED_ERROR] = "Failed to load the cache data of the %s file. Reason: %s"
     dictEN[MSG_CACHE_WRITE_TO_LOCAL_ERROR] = "Failed to write the metadata cache file %s. Reason: %s"
     dictEN[MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR] = "Failed to write the metadata cache file %s. Check your read and write permissions on the file."
     dictEN[MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR] = "Failed to write the metadata cache file %s. Check whether the directory where the file is located exists."

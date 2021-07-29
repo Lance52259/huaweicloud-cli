@@ -378,7 +378,7 @@ func TestCheckConfigureParam(t *testing.T) {
 }
 
 func TestGetProfile(t *testing.T) {
-    _, err := GetProfile("test", ProfileField)
+    _, err := GetProfile("test")
     assert.NotNil(t, err)
 }
 

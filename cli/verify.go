@@ -543,16 +543,14 @@ func checkTimeoutParams(commandStr []string) error {
     }
 
     var profileName string
-    var paramKey = config.ProfileField
     if val, ok := paramsMap[config.ProfileFieldWithCli]; ok {
         profileName = val
-        paramKey = config.ProfileFieldWithCli
     } else if val, ok := paramsMap[config.ProfileField]; ok {
         profileName = val
     }
 
     // 从配置文件中取值
-    currentProfile, err := config.GetProfile(profileName, paramKey)
+    currentProfile, err := config.GetProfile(profileName)
     if err == nil {
         if !isConnectTimeoutFromCommand && currentProfile.ConnectTimeout > 0 {
             TimeoutMap[config.ConnectTimeout] = time.Duration(currentProfile.ConnectTimeout) * time.Second

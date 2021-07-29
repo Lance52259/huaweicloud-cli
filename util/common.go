@@ -364,7 +364,7 @@ func ReadFileWithLock(filename string) ([]byte, error) {
     defer fd.Close()
 
     if err := GetFileLock(fd); err != nil {
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_LOAD_FAILED_ERROR, filename, err.Error()))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_READ_METADATA_FILE_ERROR, filename, err.Error()))
     }
 
     defer func() {

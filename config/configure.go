@@ -279,7 +279,7 @@ func deleteConfiguration() {
 }
 
 // 获取指定profile信息
-func GetProfile(name, paramKey string) (Profile, error) {
+func GetProfile(name string) (Profile, error) {
     var profile Profile
     configuration, err := GetConfiguration()
     if err != nil {
@@ -292,7 +292,7 @@ func GetProfile(name, paramKey string) (Profile, error) {
 
     profile, ok := configuration.GetProfile(name)
     if !ok {
-        return profile, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_UNKNOWN_ERROR, paramKey, name))
+        return profile, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, name))
     }
     return profile, nil
 }
@@ -434,7 +434,7 @@ func upgradeOldConf(configuration Configuration, configPath string) (Configurati
     err := util.CopyFile(configPath, configPathBak)
     if err != nil {
         util.CLIDebug("Failed to copy the file: " + err.Error())
-        return configuration, util.UseError.FormatError(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_LOAD_ERROR))
+        return configuration, util.UseError.FormatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR))
     }
     defer util.RemovePath(configPathBak)
 
@@ -924,7 +924,7 @@ func CheckRetryCount(paramKey, paramValue string) (int, error) {
 
 // 查看配置项
 func Show(paramMap map[string]string) {
-    profileName, paramKey := getReservedConfigureParam(paramMap, ProfileField)
+    profileName, _ := getReservedConfigureParam(paramMap, ProfileField)
     if profileName == util.NullString {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileField))
         return
@@ -938,7 +938,7 @@ func Show(paramMap map[string]string) {
 
     profile, ok := configuration.GetProfile(profileName)
     if !ok {
-        util.UseError.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, paramKey, profileName))
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName))
         return
     }
     err = processSensitiveValue(&profile)
@@ -1065,14 +1065,14 @@ func Delete(paramMap map[string]string) {
         util.Errorln(err)
         return
     }
-    profileName, paramKey := getReservedConfigureParam(paramMap, ProfileField)
+    profileName, _ := getReservedConfigureParam(paramMap, ProfileField)
     if profileName == util.NullString {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileField))
         return
     }
     // 若该profile不存在，直接返回，并且输出提示信息，该profile不存在
     if configuration.getProfileIndex(profileName) == IndexInitValue {
-        util.UseError.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, paramKey, profileName))
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName))
         return
     }
 
