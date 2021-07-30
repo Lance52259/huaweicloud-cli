@@ -54,8 +54,7 @@ func watch() {
     )
 
     for s := range sigCh {
-        switch s {
-        case syscall.SIGINT:
+        if s == syscall.SIGINT {
             previousTextLen = 0
             previousBeforeCursor = util.NullString
             previousText = util.NullString
