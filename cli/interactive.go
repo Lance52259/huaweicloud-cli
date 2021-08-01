@@ -8,11 +8,8 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/util"
     "io"
-    "os"
-    "os/signal"
     "strconv"
     "strings"
-    "syscall"
 )
 
 var (
@@ -26,7 +23,6 @@ var (
 
 // 进入交互式模式
 func execPrompt(write io.Writer) {
-    go watch()
     util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_QUIT_TIPS))
     p := prompt.New(
         Executor,
@@ -44,22 +40,6 @@ func execPrompt(write io.Writer) {
         }
     }()
     p.Run()
-}
-
-func watch() {
-    sigCh := make(chan os.Signal, 1)
-    signal.Notify(
-        sigCh,
-        syscall.SIGINT,
-    )
-
-    for s := range sigCh {
-        if s == syscall.SIGINT {
-            previousTextLen = 0
-            previousBeforeCursor = util.NullString
-            previousText = util.NullString
-        }
-    }
 }
 
 func Executor(s string) {
@@ -84,6 +64,13 @@ func Executor(s string) {
 }
 
 func PromptComplete(d prompt.Document) []prompt.Suggest {
+    if prompt.IsControlC {
+        prompt.IsControlC = false
+        previousTextLen = 0
+        previousBeforeCursor = util.NullString
+        previousText = util.NullString
+    }
+
     var result []prompt.Suggest
     text := util.HCloud + util.OneSpaceStr + d.Text
     currentTextLen = len(d.Text)

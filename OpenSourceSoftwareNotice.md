@@ -32,7 +32,7 @@ THE OPEN SOURCE SOFTWARE IN THIS PRODUCT IS DISTRIBUTED IN THE HOPE THAT IT WILL
 Please see above.
 
 
-**_Software :_** github.com/c-bata/go-prompt v0.0.6
+**_Software :_** github.com/c-bata/go-prompt v0.0.8
 
 **_Copyright notice :_** No copyright info provided
 
