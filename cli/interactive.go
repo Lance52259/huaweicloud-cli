@@ -64,6 +64,10 @@ func Executor(s string) {
 }
 
 func PromptComplete(d prompt.Document) []prompt.Suggest {
+    if prompt.IsNeedPrint {
+        util.Warnln(util.GetMessage(util.MSG_INTERACTIVE_QUIT_TIPS))
+        prompt.IsNeedPrint = false
+    }
     if prompt.IsControlC {
         prompt.IsControlC = false
         previousTextLen = 0
