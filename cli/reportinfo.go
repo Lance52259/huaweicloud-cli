@@ -118,12 +118,12 @@ func SendCmdReportInfo(operation string, profile *config.Profile, commandStr []s
 func SendHelpReportInfo(operation string, commandStr []string) {
     defer wg.Done()
     var profileName string
-    profileValue, paramKey := getReservedItemValueByName(commandStr, config.ProfileField)
+    profileValue, _ := getReservedItemValueByName(commandStr, config.ProfileField)
     if len(profileValue) > 0 {
         profileName = profileValue
     }
 
-    profile, err := config.GetProfile(profileName, paramKey)
+    profile, err := config.GetProfile(profileName)
     if err != nil || profile.IsValid() != nil {
         return
     }

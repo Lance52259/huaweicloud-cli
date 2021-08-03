@@ -82,8 +82,7 @@ func autoCompleteDictCN() {
     dictCN[MSG_AUTO_COMPLETE_HELP_TIP] = "命令行自动补全开关,包含自动补全的开启和关闭"
     dictCN[MSG_INTERACTIVE_UNKNOWN_ERROR] = "未知错误"
     dictCN[MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR] = "命令解析错误:%s"
-    dictCN[MSG_INTERACTIVE_WINDOWS_QUIT_TIPS] = "使用`Ctrl+C`可退出交互模式"
-    dictCN[MSG_INTERACTIVE_LINUX_OR_MAC_QUIT_TIPS] = "使用`Ctrl+C`可切换至新命令行,再使用`Ctrl+D`可退出交互模式"
+    dictCN[MSG_INTERACTIVE_QUIT_TIPS] = "使用`Ctrl+C`可切换至新命令行,使用`Ctrl+D`可退出交互模式"
 }
 
 func updateDictCN() {
@@ -110,10 +109,8 @@ func updateDictCN() {
 
 func configDictCN() {
     dictCN[MSG_CONFIG_SET_SUCCESS] = "设置配置成功"
-    dictCN[MSG_CONFIG_PROFILE_NOT_EXIST_ERROR] = "%s配置不存在:%s"
+    dictCN[MSG_CONFIG_PROFILE_NOT_EXIST_ERROR] = "不存在配置项%s"
     dictCN[MSG_CONFIG_CONFIGURATION_INIT_ERROR] = "配置文件初始化失败:%s"
-    dictCN[MSG_CONFIG_CONFIGURATION_LOAD_ERROR] = "加载配置文件失败,请您先使用`hcloud configure init`命令进行配置后再使用"
-    dictCN[MSG_CONFIG_PROFILE_UNKNOWN_ERROR] = "未知的%s:%s"
     dictCN[MSG_CONFIG_CURRENT_PROFILE_NO_SET_ERROR] = "当前配置不存在:%s"
     dictCN[MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR] = "配置文件不存在,请您先使用`hcloud configure init`命令进行配置后再使用"
     dictCN[MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR] = "读取配置文件失败,文件内容无法解析,请您使用`hcloud configure init`命令重新配置后再使用"
@@ -144,7 +141,6 @@ func metaDictCN() {
     dictCN[MSG_READ_METADATA_FILE_OVERSIZE_ERROR] = "读取%s文件失败:文件大小不能超过600KB"
     dictCN[MSG_OPEN_METADATA_FILE_ERROR] = "打开元数据缓存文件%s失败:%s"
     dictCN[MSG_META_BODY_PARSE_FAILED_ERROR] = "解析元数据文件body失败"
-    dictCN[MSG_CACHE_LOAD_FAILED_ERROR] = "加载%s文件的缓存数据失败:%s"
     dictCN[MSG_CACHE_WRITE_TO_LOCAL_ERROR] = "写入元数据缓存文件%s失败:%s"
     dictCN[MSG_CACHE_WRITE_TO_LOCAL_PERMISSION_ERROR] = "写入元数据缓存文件%s失败:请检查当前用户对文件的读写权限"
     dictCN[MSG_CACHE_WRITE_TO_LOCAL_DIR_NOT_EXIST_ERROR] = "写入元数据缓存文件%s失败:请检查文件所在目录是否存在"

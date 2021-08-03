@@ -26,7 +26,7 @@ type Context struct {
     formData     []string        // 在formdata中的参数字符串
     cookieParams []string        // 在cookie中的参数字符串
     authParams   []string        // use Anonymous profile
-    jsonInput    *JsonInputMap   // 添加json 输入
+    jsonInput    *JsonInputMap   // 添加json输入
     profile      *config.Profile // 当前配置
     Write        io.Writer
 }

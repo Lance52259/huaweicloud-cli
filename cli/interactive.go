@@ -18,12 +18,12 @@ var (
     currentBeforeCursorLen = 0
     previousBeforeCursor   = util.NullString
     previousText           = util.NullString
-    promptProjectIDs       = []string{}
+    promptProjectIDs       []string
 )
 
 // 进入交互式模式
 func execPrompt(write io.Writer) {
-    printExitPromptMessage(write)
+    util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_QUIT_TIPS))
     p := prompt.New(
         Executor,
         PromptComplete,
@@ -40,15 +40,6 @@ func execPrompt(write io.Writer) {
         }
     }()
     p.Run()
-}
-
-// 打印退出交互模式的方法
-func printExitPromptMessage(write io.Writer) {
-    if util.IsWindows() {
-        util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_WINDOWS_QUIT_TIPS))
-    } else {
-        util.WarnWrite(write, util.GetMessage(util.MSG_INTERACTIVE_LINUX_OR_MAC_QUIT_TIPS))
-    }
 }
 
 func Executor(s string) {
@@ -73,10 +64,22 @@ func Executor(s string) {
 }
 
 func PromptComplete(d prompt.Document) []prompt.Suggest {
+    if prompt.IsNeedPrint {
+        util.Warnln(util.GetMessage(util.MSG_INTERACTIVE_QUIT_TIPS))
+        prompt.IsNeedPrint = false
+    }
+    if prompt.IsControlC {
+        prompt.IsControlC = false
+        previousTextLen = 0
+        previousBeforeCursor = util.NullString
+        previousText = util.NullString
+    }
+
     var result []prompt.Suggest
     text := util.HCloud + util.OneSpaceStr + d.Text
     currentTextLen = len(d.Text)
     currentBeforeCursorLen = len(d.TextBeforeCursor())
+
     // 删除时不补全
     if currentTextLen < previousTextLen {
         if currentTextLen != 0 || (previousTextLen == 1 && currentTextLen == 0) {
