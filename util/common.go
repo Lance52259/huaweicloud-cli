@@ -8,6 +8,7 @@ import (
     x2j "github.com/basgys/goxml2json"
     "io"
     "io/ioutil"
+    "net/http"
     "os"
     "os/user"
     "path/filepath"
@@ -525,4 +526,31 @@ func InterfaceToString(key string, value interface{}) (string, error) {
 func CheckCloudShell() bool {
     cloudShell := os.Getenv(cloudShellKey)
     return cloudShell == cloudShellValue
+}
+
+func IsSuccess(statusCode int) bool {
+    return statusCode >= 200 && statusCode < 400
+}
+
+func CheckResponseBody(response *http.Response) error {
+    if response == nil {
+        return fmt.Errorf("response is nil")
+    }
+    if !IsSuccess(response.StatusCode) {
+        if bodyByte, err := ioutil.ReadAll(response.Body); err == nil {
+            CLIDebug("API response body: " + string(bodyByte))
+        }
+        return fmt.Errorf("API response status code is %v", response.Status)
+    }
+    if response.Body == nil {
+        return fmt.Errorf("the response body is empty")
+    }
+    return nil
+}
+
+func SetRequestHeaderLang() {
+    RequestHeaderLang = RequestHeaderCn
+    if Language == LangEn {
+        RequestHeaderLang = RequestHeaderEn
+    }
 }

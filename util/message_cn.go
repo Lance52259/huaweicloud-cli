@@ -343,3 +343,22 @@ func otherDictCN() {
     dictCN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "%s参数的文件解析失败,文件中参数有误"
     dictCN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "设置%s参数失败,请重试"
 }
+
+func templateDictCN() {
+    dictCN[MSG_TEMPLATE_HELP_TIP] = "模板管理,进行模板的查看和下载操作"
+    dictCN[MSG_TEMPLATE_LIST_USAGE_TIP] = "列出所有模板信息"
+    dictCN[MSG_TEMPLATE_DOWNLOAD_USAGE_TIP] = "下载指定模板到指定目录下"
+    dictCN[MSG_TEMPLATE_ID_USAGE_TIP] = "模板的标识"
+    dictCN[MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP] = "模板的下载目录"
+    dictCN[MSG_TEMPLATE_LIST_ERROR] = "查询模板列表失败:%s"
+    dictCN[MSG_TEMPLATE_LIST_OPENAPI_ERROR] = "查询模板列表失败"
+    dictCN[MSG_TEMPLATE_DOWNLOAD_ERROR] = "下载模板失败:%s"
+    dictCN[MSG_TEMPLATE_DOWNLOAD_PATH_ERROR] = "指定的下载目录不正确"
+    dictCN[MSG_TEMPLATE_DOWNLOAD_INTERACTIVE_TIP] = "当前/指定目录下存在同名文件%s,下载将会覆盖原同名文件,请确认是否继续(Y/N)"
+    dictCN[MSG_TEMPLATE_DOWNLOAD_CANCEL_TIP] = "取消下载模板"
+    dictCN[MSG_TEMPLATE_DOWNLOAD_SUCCESS_TIP] = "下载模板成功,文件存放位置:%s"
+    dictCN[MSG_NO_PUBLISHED_TEMPLATE_TIP] = "暂无已发布的模板"
+    dictCN[MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR] = "下载模板失败:请检查当前用户对文件夹的读写权限,文件目录:%s"
+    dictCN[MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR] = "下载模板失败:磁盘空间不足,文件目录:%s"
+    dictCN[MSG_TEMPLATE_NOT_EXIST_ERROR] = "该模板不存在"
+}

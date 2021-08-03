@@ -20,7 +20,7 @@ function assert_flag {
         return 0
     fi
 
-    echo -n "$1 [Y/N] "
+    echo -n "$1 [Y/n] "
     read flag
     if [[ ! "${flag}" == "y" && ! "${flag}" == "Y" && ! "${flag}" == "" ]]; then
         echo "'${flag}'"
@@ -34,7 +34,7 @@ function assert_download_path {
         return 0
     fi
 
-    echo -n "$1 [Y/N] "
+    echo -n "$1 [Y/n] "
     read flag
     if [[ "${flag}" == "n" ]] || [[ "${flag}" == "N" ]]; then
         echo "'${flag}'"

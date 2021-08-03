@@ -66,7 +66,7 @@ func isServiceValid(service string, isAutoComplete bool) (string, string, error)
     }
 
     fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListCnFile)
-    if requestHeaderLang == requestHeaderEn {
+    if util.RequestHeaderLang == util.RequestHeaderEn {
         fileName = filepath.Join(meta.GetMetadataPath(), meta.ServiceListEnFile)
     }
     writeLocalCache(fileName, serviceDefinitionList)
@@ -111,7 +111,7 @@ func isOperationValid(command *Command, operation string) (*meta.OperationList, 
         return nil, err
     }
     apiListName := meta.ApiListCnFile
-    if requestHeaderLang == requestHeaderEn {
+    if util.RequestHeaderLang == util.RequestHeaderEn {
         apiListName = meta.ApiListEnFile
     }
     fileName := meta.GetFullFileName(command.service, apiListName)
@@ -969,20 +969,12 @@ func restInvoke(preRequest *meta.CLIRequest, profile *config.Profile, write io.W
         return nil, nil
     }
     util.CliLogInfoAndDebug("Url is " + url)
-    response, err := sendRequest(request, profile.RetryCount)
+    response, err := config.SendRequest(request, profile.RetryCount)
     if err != nil {
         return nil, err
     }
     return response, nil
 
-}
-
-func isSuccess(statusCode int) bool {
-    return statusCode >= 200 && statusCode < 400
-}
-
-func isConnectError(statusCode int) bool {
-    return statusCode == 503
 }
 
 func isServerError(statusCode int) bool {
@@ -1049,7 +1041,7 @@ func processResponse(response *http.Response, cliContext *Context) {
         }
     }
 
-    if isSuccess(response.StatusCode) {
+    if util.IsSuccess(response.StatusCode) {
         doOutput(bodyStr, response, cliContext)
         return
     }
@@ -1238,4 +1230,34 @@ func SetCliLogger() {
     }
 
     util.NewCliLogger(logConfig)
+}
+
+func doTemplate(multiLevelCmd []string, write io.Writer) {
+    if !checkMultiCmdInput(multiLevelCmd, config.TemplateCmd) {
+        config.TemplateHelp(write)
+        return
+    }
+
+    operation := strings.ToLower(multiLevelCmd[2])
+    if util.IsHelp(multiLevelCmd) {
+        config.TemplateOperationHelp(operation, write)
+        return
+    }
+
+    if err := checkParamsFormat(multiLevelCmd[3:]); err != nil {
+        util.UseError.Errorln(err)
+        return
+    }
+    paramMap := parseInputParamToMap(multiLevelCmd[3:])
+    if err := CheckSystemParams(paramMap, config.TemplateParams[operation]); err != nil {
+        util.UseError.Errorln(err)
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, templateOperate, operation)))
+        return
+    }
+
+    if operationFunc, ok := config.TemplateOperations[operation]; ok {
+        util.SetCliLoggerFormat(templateOperate, operation)
+        operationFunc(paramMap)
+        return
+    }
 }

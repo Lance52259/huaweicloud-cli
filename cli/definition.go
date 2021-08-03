@@ -9,7 +9,6 @@ import (
     "hwcloudcli/util"
     "io"
     "sync"
-    "time"
 )
 
 const (
@@ -30,9 +29,6 @@ const (
     contentTypeKey        = "content-type"
     xDomainId             = "X-Domain-Id"
     xProjectId            = "X-Project-Id"
-    xLanguage             = "X-language"
-    userAgentKey          = "User-Agent"
-    userAgentValue        = "HCloud/%s ( %s, %s )"
     tagHttps              = "https"
     typeStr               = "type"
     inStr                 = "in"
@@ -61,8 +57,6 @@ const (
     paramPositionCookie   = "cookie"
     openApiV3             = "3"
     itemInitIndex         = "1"
-    requestHeaderCn       = "zh-cn"
-    requestHeaderEn       = "en-us"
     // 用户手册链接
     supportHomeUrl      = "https://support.huaweicloud.com/productdesc-hcli/hcli_01.html"
     supportJsonInputUrl = "https://support.huaweicloud.com/usermanual-hcli/hcli_05.html#hcli_05__li166771027173912"
@@ -121,8 +115,6 @@ var (
     hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}
     denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}
     denyAkSkService      = []string{meetingServer}
-    InnerRequestFlag     = false
-    requestHeaderLang    = requestHeaderCn
     numberTypeList       = []string{string(integerType), string(numberType), string(floatType)}
     arrayParamType       = []string{string(stringType), string(integerType), string(objectType), string(numberType), string(floatType), string(booleanType)}
 
@@ -135,16 +127,12 @@ var (
         string(booleanType):   parseBoolean,
     }
 
-    TimeoutMap = map[string]time.Duration{
-        config.ReadTimeout:    config.DefaultReadTimeout * time.Second,
-        config.ConnectTimeout: config.DefaultConnectTimeout * time.Second,
-    }
-
     systemOperates = []string{
         configureOperate,
         metaOperate,
         autoCompleteOperate,
         logOperate,
+        templateOperate,
     }
 
     responseBodyErrorPrefix = map[meta.CacheType]string{
@@ -165,10 +153,16 @@ var (
         config.SetOperation: logParam,
     }
 
+    templateParameters = map[string][]string{
+        config.ListOperation:     templateListParam,
+        config.DownloadOperation: templateDownloadParam,
+    }
+
     systemOperationSuggests = map[string]func() []prompt.Suggest{
         configureOperate:    buildConfigureOperateSuggests,
         autoCompleteOperate: buildAutoCompleteOperateSuggests,
         logOperate:          buildLogOperateMap,
+        templateOperate:     buildTemplateOperateSuggests,
     }
 
     CmdOperations = map[string]func(param []string, write io.Writer){
@@ -179,6 +173,7 @@ var (
         configureOperate:    doConfigureCmd,
         autoCompleteOperate: doAutoCompleteCmd,
         logOperate:          doLogCmd,
+        templateOperate:     doTemplate,
     }
 )
 
@@ -235,17 +230,6 @@ const (
 )
 
 const (
-    getMethod     = "GET"
-    postMethod    = "POST"
-    putMethod     = "PUT"
-    patchMethod   = "PATCH"
-    deleteMethod  = "DELETE"
-    headMethod    = "HEAD"
-    optionsMethod = "OPTIONS"
-    traceMethod   = "TRACE"
-)
-
-const (
     configureOperate    = "configure"
     logOperate          = "log"
     updateOperate       = "update"
@@ -253,6 +237,7 @@ const (
     versionOperate      = "version"
     autoCompleteOperate = "auto-complete"
     initializeOperate   = "initializr"
+    templateOperate     = "template"
 )
 
 const (
@@ -281,6 +266,8 @@ const (
     paramMaxFileSize     = "--max-file-size"
     paramMaxFileNum      = "--max-file-num"
     paramRetentionPeriod = "--retention-period"
+    paramTemplateId      = "--template-id"
+    paramDownloadPath    = "--download-path"
 )
 const (
     paramRegionEqual        = "--region="
@@ -299,28 +286,30 @@ const (
 
 var (
     paramCommand = []string{paramHelp, util.ParamDebug, paramRegion, util.ParamInteractive, util.ParamDryRun, paramProjectId, paramProfile, paramMode,
-        paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramSecurityToken, paramUserName,
+        paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramSecurityToken, paramXAuthToken, paramUserName,
         paramPassword, paramDomain, paramDomainId, paramReadTimeOut, paramConnectTimeOut, paramRetryCount}
     authReservedCommand = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
         config.Domain, config.XAuthToken, config.SecurityToken, config.SystemProjectId, userProjectId}
-    systemCommand     = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate, logOperate}
+    systemCommand     = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate, logOperate, templateOperate}
     configureSetParam = []string{paramProfile, paramMode, paramRegion, paramAccessKey, paramSecretKey, paramXAuthToken,
         paramSecurityToken, paramLang, paramProjectId, paramDomainId, paramConnectTimeOut, paramReadTimeOut, paramRetryCount}
-    configureShowParam   = []string{paramProfile, paramOutputRows, paramOutputCols, paramOutputNum}
-    configureListParam   = []string{paramOutputRows, paramOutputCols, paramOutputNum}
-    configureDeleteParam = []string{paramProfile}
-    logParam             = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}
-    requestMethodList    = []string{getMethod, postMethod, putMethod, patchMethod, deleteMethod, headMethod, optionsMethod, traceMethod}
-    authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth, util.SecurityTokenHeader}
-    cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun, util.ParamInteractive}
-    apiNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, util.ParamDryRun, util.ParamInteractive}
-    cliSysParamWhiteList = []string{util.ParamDebug, yes, paramHelp}
-    regionConflictApi    = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0", "RDS/CreateInstance"}
-    CustomizeBodyApi     = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/AddToPersonalSpace", "Meeting/ShowMeetingFileList/v1", "Meeting/ShowMeetingFileList"}
-    AkSkAuthentication   = []string{config.AccessKey, config.SecretKey}
-    UserAuthentication   = []string{config.UserName, config.Password, config.Domain}
-    TokenAuthentication  = []string{config.XAuthToken}
-    timeoutParamList     = []string{config.ConnectTimeout, config.ReadTimeout, config.ConnectTimeoutWithCli,
+    configureShowParam    = []string{paramProfile, paramOutputRows, paramOutputCols, paramOutputNum}
+    configureListParam    = []string{paramOutputRows, paramOutputCols, paramOutputNum}
+    configureDeleteParam  = []string{paramProfile}
+    logParam              = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}
+    templateListParam     = []string{paramOutputRows, paramOutputCols, paramOutputNum}
+    templateDownloadParam = []string{paramTemplateId, paramDownloadPath}
+    requestMethodList     = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod, util.HeadMethod, util.OptionsMethod, util.TraceMethod}
+    authRequestHeader     = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth, util.SecurityTokenHeader}
+    cliNoValueParamList   = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun, util.ParamInteractive}
+    apiNoValueParamList   = []string{paramHelp, util.ParamDebug, yes, util.ParamDryRun, util.ParamInteractive}
+    cliSysParamWhiteList  = []string{util.ParamDebug, yes, paramHelp}
+    regionConflictApi     = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0", "RDS/CreateInstance"}
+    CustomizeBodyApi      = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/AddToPersonalSpace", "Meeting/ShowMeetingFileList/v1", "Meeting/ShowMeetingFileList"}
+    AkSkAuthentication    = []string{config.AccessKey, config.SecretKey}
+    UserAuthentication    = []string{config.UserName, config.Password, config.Domain}
+    TokenAuthentication   = []string{config.XAuthToken}
+    timeoutParamList      = []string{config.ConnectTimeout, config.ReadTimeout, config.ConnectTimeoutWithCli,
         config.ReadTimeoutWithCli, config.ProfileField, config.ProfileFieldWithCli}
     OptionsLib = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.Region, config.AccessKey,
         config.SecretKey, config.XAuthToken, config.SecurityToken, config.UserName, config.Password, config.Domain, config.DomainId, config.SystemProjectId,

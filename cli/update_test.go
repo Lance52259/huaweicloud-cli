@@ -56,7 +56,7 @@ func TestUpdateCli(t *testing.T) {
 }
 
 func TestPromptUpdate(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     path := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
     util.RemovePath(path)

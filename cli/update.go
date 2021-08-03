@@ -196,15 +196,14 @@ func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte,
     if !ok {
         messageStr = util.MSG_UPDATE_FAILED_ERROR
     }
-    request, err := http.NewRequest(getMethod, url, nil)
+    request, err := http.NewRequest(util.GetMethod, url, nil)
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(messageStr, err.Error()))
     }
 
     request.URL.Scheme = tagHttps
     request.Header.Add(contentTypeKey, contentType)
-
-    response, err := sendRequest(request, -1)
+    response, err := config.SendRequest(request, -1)
     if err != nil {
         if err.Error() == fmt.Sprint(util.UseError, util.GetMessage(util.MSG_READ_TIMEOUT_TIP)) {
             return nil, util.CliError.FormatError(util.GetMessageWithOneParam(messageStr, "read timeout."))
@@ -223,7 +222,7 @@ func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte,
         }
     }()
 
-    if !isSuccess(response.StatusCode) {
+    if !util.IsSuccess(response.StatusCode) {
         return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(messageStr, "api response status code: "+strconv.Itoa(response.StatusCode)))
     }
 
@@ -390,8 +389,8 @@ func updateCli(singleCmd []string, write io.Writer) {
         return
     }
 
-    TimeoutMap[config.ReadTimeout] = updateReadTimeout * time.Second
-    TimeoutMap[config.ConnectTimeout] = config.MaxConnectTimeout * time.Second
+    config.TimeoutMap[config.ReadTimeout] = updateReadTimeout * time.Second
+    config.TimeoutMap[config.ConnectTimeout] = config.MaxConnectTimeout * time.Second
     // 校验版本，最新版本时返回“当前版本已是最新版本”，否则更新
     isLatest, err := isLatestVersion()
     if err != nil {

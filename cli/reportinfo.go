@@ -4,14 +4,12 @@ package cli
 import (
     "bytes"
     "encoding/json"
-    "fmt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io/ioutil"
     "net/http"
     "path/filepath"
-    "runtime"
     "strings"
     "time"
 )
@@ -46,7 +44,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string, profile *config.Pr
     }
 
     body := bytes.NewReader(jsons)
-    request, err := http.NewRequest(postMethod, url, body)
+    request, err := http.NewRequest(util.PostMethod, url, body)
     if err != nil {
         return
     }
@@ -57,23 +55,14 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string, profile *config.Pr
     if err != nil {
         return
     }
-    response, err := sendReportRequest(request)
-    if err != nil || !isSuccess(response.StatusCode) {
+    response, err := config.SendSimpleRequest(request, time.Second, 500*time.Millisecond)
+    if err != nil || !util.IsSuccess(response.StatusCode) {
         if url == config.ReportInfoUrl {
             SendReportInfoRequest(reportInfo, config.ReportInfoUrlBackup, profile)
         }
     } else {
         saveReport("time")
     }
-}
-
-func sendReportRequest(request *http.Request) (*http.Response, error) {
-    client, err := buildHttpClient(time.Second, 500*time.Millisecond)
-    if err != nil {
-        return nil, err
-    }
-    request.Header.Add(userAgentKey, fmt.Sprintf(userAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
-    return client.Do(request)
 }
 
 // 构建上报用户信息

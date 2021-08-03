@@ -484,7 +484,7 @@ func (ctx *Context) transformParam(paramKey, paramValue string, isReservedParam,
 
 // 证书处理：beta环境自动忽略证书
 func SetInnerRequestFlag() {
-    InnerRequestFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
+    util.InnerRequestFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
 }
 
 // 从切片中获取与表格化输出相关的CLI系统参数的值,入参的切片参数已做优先级筛选：cli-xx优先于xx

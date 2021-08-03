@@ -126,13 +126,13 @@ func buildExchangeTokenCtx(hasProjectIdParam bool, changeTokenCtx *Context) erro
 
 func checkAndGetAuthYaml(operation, region string, ctx *Context) error {
     authCommand := &Command{service: iamServer, isAutoComplete: util.InteractiveMode}
-    tempLang := requestHeaderLang
+    tempLang := util.RequestHeaderLang
     operationList, err := isOperationValid(authCommand, operation)
     if err != nil {
-        if requestHeaderLang == requestHeaderCn {
+        if util.RequestHeaderLang == util.RequestHeaderCn {
             return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, operation))
         }
-        requestHeaderLang = requestHeaderCn
+        util.RequestHeaderLang = util.RequestHeaderCn
         operationList, err = isOperationValid(authCommand, operation)
         if err != nil {
             return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, operation))
@@ -144,7 +144,7 @@ func checkAndGetAuthYaml(operation, region string, ctx *Context) error {
     if err != nil {
         return err
     }
-    requestHeaderLang = tempLang
+    util.RequestHeaderLang = tempLang
     if ctx.bodyParams != nil {
         getAuthTemplate(authCommand.definition, ctx.bodyParams)
     }
@@ -156,7 +156,7 @@ func getToken(response *http.Response) (string, error) {
     if response == nil {
         return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is nil."))
     }
-    if isSuccess(response.StatusCode) && len(response.Header[xSubjectToken]) > 0 {
+    if util.IsSuccess(response.StatusCode) && len(response.Header[xSubjectToken]) > 0 {
         if response.Header[xSubjectToken][0] != util.NullString {
             return response.Header[xSubjectToken][0], nil
         }
@@ -202,7 +202,7 @@ func processUserAuth(ctx *Context) (string, error) {
         return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     util.CLIDebug("Request url is " + url)
-    response, err := sendRequest(request, -1)
+    response, err := config.SendRequest(request, -1)
     if err != nil {
         return util.NullString, err
     }

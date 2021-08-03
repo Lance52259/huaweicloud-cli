@@ -343,3 +343,22 @@ func otherDictEN() {
     dictEN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "Failed to parse the file, which is the value of the %s parameter. The file contains incorrect parameters."
     dictEN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "Failed to set the %s parameter. Try again."
 }
+
+func templateDictEN() {
+    dictEN[MSG_TEMPLATE_HELP_TIP] = "Templates management, including viewing and downloading templates."
+    dictEN[MSG_TEMPLATE_LIST_USAGE_TIP] = "List information about all templates"
+    dictEN[MSG_TEMPLATE_DOWNLOAD_USAGE_TIP] = "Download the specified template to the specified directory"
+    dictEN[MSG_TEMPLATE_ID_USAGE_TIP] = "Template ID"
+    dictEN[MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP] = "Download directory of the template"
+    dictEN[MSG_TEMPLATE_LIST_ERROR] = "Failed to query the template list. Reason: %s"
+    dictEN[MSG_TEMPLATE_LIST_OPENAPI_ERROR] = "Failed to query the template list."
+    dictEN[MSG_TEMPLATE_DOWNLOAD_ERROR] = "Failed to download the template. Reason: %s"
+    dictEN[MSG_TEMPLATE_DOWNLOAD_PATH_ERROR] = "The specified download directory is incorrect."
+    dictEN[MSG_TEMPLATE_DOWNLOAD_INTERACTIVE_TIP] = "The file %s with the same name exists in the current/specified directory. Downloading the file will overwrite the original file. Are you sure you want to continue? (Y/N)"
+    dictEN[MSG_TEMPLATE_DOWNLOAD_CANCEL_TIP] = "Cancel Template Download."
+    dictEN[MSG_TEMPLATE_DOWNLOAD_SUCCESS_TIP] = "Template downloaded successfully. The file is stored in %s."
+    dictEN[MSG_NO_PUBLISHED_TEMPLATE_TIP] = "No published template."
+    dictEN[MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR] = "Failed to download the template. Check your read and write permissions on the folder of %s."
+    dictEN[MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR] = "Failed to download the template to %s. The disk space is insufficient."
+    dictEN[MSG_TEMPLATE_NOT_EXIST_ERROR] = "The template does not exist."
+}

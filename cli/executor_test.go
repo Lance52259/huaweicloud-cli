@@ -17,7 +17,7 @@ import (
 
 func TestCheckServiceCommand(t *testing.T) {
     write.Reset()
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     serviceCmd := []string{"hcloud", "--cli-profile"}
     command := &Command{}
     flag := checkServiceAndOperation(serviceCmd, command, write)
@@ -62,7 +62,7 @@ func TestCheckServiceCommand(t *testing.T) {
 }
 
 func TestConstructCommand(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     serviceCmd := append(tempServiceCmd, "--cli-access-key=TESTACCESSKEYIDNUM01",
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", )
@@ -379,22 +379,6 @@ func TestDoLogCmd(t *testing.T) {
     _ = os.Remove(logConfigPath)
 }
 
-func TestIsSuccess(t *testing.T) {
-    statusCode := 401
-    assert.False(t, isSuccess(statusCode))
-
-    statusCode = 201
-    assert.True(t, isSuccess(statusCode))
-}
-
-func TestIsConnectError(t *testing.T) {
-    statusCode := 401
-    assert.False(t, isConnectError(statusCode))
-
-    statusCode = 503
-    assert.True(t, isConnectError(statusCode))
-}
-
 func TestNotNeedPrintBody(t *testing.T) {
     result := notNeedPrintBody("obs", "GetObject")
     assert.True(t, result)
@@ -430,7 +414,7 @@ func TestConstructUrl(t *testing.T) {
 }
 
 func TestInitIamOperation(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     cmd := Command{operation: "KeystoneCreateUserTokenByPassword"}
     initIamOperation(&cmd)
     assert.NotNil(t, cmd.HandleAfterRequest)
@@ -441,7 +425,7 @@ func TestInitIamOperation(t *testing.T) {
 }
 
 func TestIsServiceValid(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     standardService, category, result := isServiceValid("hwcloudclitest", false)
     assert.Equal(t, "HWCloudCliTest", standardService)
@@ -496,7 +480,7 @@ func TestCheckServiceValid(t *testing.T) {
 }
 
 func TestIsOperationValid(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest"}
     operationList, err := isOperationValid(command, "CreateDCSInstance")
@@ -639,7 +623,7 @@ func TestObsReadFile(t *testing.T) {
 }
 
 func TestApiContainParamIgnoreCase(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     operations, _, err := getServiceOperations("HWCloudCliTest", false)
 
@@ -739,7 +723,7 @@ func TestTransArrayQueryParam(t *testing.T) {
 }
 
 func TestProcessServiceCommand(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     serviceCmd := []string{util.HCloud, "HWCloudCliTest", "CreateDbUser", paramHelp}
     write.Reset()

@@ -349,34 +349,6 @@ func TestCheckOldAksk(t *testing.T) {
     assert.Nil(t, err)
 }
 
-func TestCheckConfigureParam(t *testing.T) {
-    paramMap := make(map[string]string)
-    operation := "init"
-    err := CheckConfigureParam(paramMap, operation)
-    assert.Nil(t, err)
-
-    operation = "set"
-    paramMap[Region] = "xxx"
-    err = CheckConfigureParam(paramMap, operation)
-    assert.Nil(t, err)
-    delete(paramMap, Region)
-
-    operation = "show"
-    paramMap[ProfileField] = "test"
-    err = CheckConfigureParam(paramMap, operation)
-    assert.Nil(t, err)
-
-    operation = "delete"
-    err = CheckConfigureParam(paramMap, operation)
-    assert.Nil(t, err)
-
-    operation = "list"
-    paramMap[OutputRows] = "profiles"
-    delete(paramMap, ProfileField)
-    err = CheckConfigureParam(paramMap, operation)
-    assert.Nil(t, err)
-}
-
 func TestGetProfile(t *testing.T) {
     _, err := GetProfile("test")
     assert.NotNil(t, err)

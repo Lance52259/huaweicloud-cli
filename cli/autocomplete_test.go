@@ -26,7 +26,7 @@ func TestParseCompletion(t *testing.T) {
 }
 
 func TestAutoCompletion(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     SetCliLogger()
     complete := ParseCompletion("hcloud --help ", "14")
@@ -38,8 +38,8 @@ func TestAutoCompletion(t *testing.T) {
     complete = ParseCompletion("hcloud HWCloudCliTest Add ", "26")
     complete.AutoCompletion()
     assert.True(t, true)
-    TimeoutMap[config.ReadTimeout] = config.DefaultReadTimeout * time.Second
-    TimeoutMap[config.ConnectTimeout] = config.DefaultConnectTimeout * time.Second
+    config.TimeoutMap[config.ReadTimeout] = config.DefaultReadTimeout * time.Second
+    config.TimeoutMap[config.ConnectTimeout] = config.DefaultConnectTimeout * time.Second
 }
 
 func TestSortPromptSuggest(t *testing.T) {
@@ -71,7 +71,7 @@ func TestGetPromptSuggest(t *testing.T) {
 
     complete.Parameter = []string{"--deBug", "--region=xx"}
     result = complete.getPromptSuggest(paramCommand)
-    assert.Len(t, result, 20)
+    assert.Len(t, result, 21)
     assert.NotContains(t, result, prompt.Suggest{Text: util.ParamDebug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIP)})
     assert.NotContains(t, result, prompt.Suggest{Text: paramRegion, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)})
     assert.Contains(t, result, prompt.Suggest{Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
@@ -82,7 +82,7 @@ func TestGetPromptSuggest(t *testing.T) {
 
     complete.Parameter = []string{"--Debug", "--level=ss", "--profile=xx"}
     result = complete.getPromptSuggest(paramCommand)
-    assert.Len(t, result, 20)
+    assert.Len(t, result, 21)
 }
 
 func TestParseLineForAutoCompletion(t *testing.T) {
@@ -136,7 +136,7 @@ func TestParseLineForAutoCompletion(t *testing.T) {
 }
 
 func TestGetServiceParam(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     tempLang := util.Language
     util.Language = util.LangCn
@@ -169,13 +169,17 @@ func TestIsNeedChangeDescription(t *testing.T) {
 }
 
 var (
-    configSetResult  []prompt.Suggest
-    configListResult []prompt.Suggest
-    configShowResult []prompt.Suggest
-    logSetResult     []prompt.Suggest
+    configSetResult        []prompt.Suggest
+    configListResult       []prompt.Suggest
+    configShowResult       []prompt.Suggest
+    configDeleteResult     []prompt.Suggest
+    logSetResult           []prompt.Suggest
+    templateListResult     []prompt.Suggest
+    templateShowResult     []prompt.Suggest
+    templateDownloadResult []prompt.Suggest
 )
 
-func forGetConfigOrLogParamTest() {
+func forGetConfigOrLogParamTest() map[string][]prompt.Suggest {
     configSetResult = []prompt.Suggest{
         {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
         {Text: paramMode, Description: util.GetMessage(util.MSG_MODE_USAGE_TIP)},
@@ -202,50 +206,71 @@ func forGetConfigOrLogParamTest() {
         {Text: paramOutputCols, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
         {Text: paramOutputNum, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
     }
+    configDeleteResult = []prompt.Suggest{
+        {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+    }
     logSetResult = []prompt.Suggest{
         {Text: paramLevel, Description: util.GetMessage(util.MSG_LOG_LEVEL_USAGE_TIP)},
         {Text: paramMaxFileNum, Description: util.GetMessage(util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP)},
         {Text: paramMaxFileSize, Description: util.GetMessage(util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP)},
         {Text: paramRetentionPeriod, Description: util.GetMessage(util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP)},
     }
+
+    return map[string][]prompt.Suggest{
+        config.SetOperation:    configSetResult,
+        config.ListOperation:   configListResult,
+        config.ShowOperation:   configShowResult,
+        config.DeleteOperation: configDeleteResult,
+    }
+}
+func forGetTemplateParamTest() map[string][]prompt.Suggest {
+    templateListResult = []prompt.Suggest{
+        {Text: paramOutputRows, Description: util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP)},
+        {Text: paramOutputCols, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
+        {Text: paramOutputNum, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
+    }
+    templateShowResult = []prompt.Suggest{
+        {Text: paramTemplateId, Description: util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIP)},
+        {Text: paramOutputCols, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
+        {Text: paramOutputNum, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
+    }
+    templateDownloadResult = []prompt.Suggest{
+        {Text: paramTemplateId, Description: util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIP)},
+        {Text: paramDownloadPath, Description: util.GetMessage(util.MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP)},
+    }
+    return map[string][]prompt.Suggest{
+        config.ListOperation:     templateListResult,
+        config.ShowOperation:     templateShowResult,
+        config.DownloadOperation: templateDownloadResult,
+    }
 }
 
-func TestGetConfigureOrLogParam(t *testing.T) {
+func TestGetSystemCommandParam(t *testing.T) {
     tempLang := util.Language
     complete := &Complete{}
-    util.Language = util.LangCn
     var result []prompt.Suggest
-    var expectedResult []prompt.Suggest
     for _, v := range []string{util.LangCn, util.LangEn} {
         util.Language = v
-        forGetConfigOrLogParamTest()
-        result = complete.getConfigureOrLogParam(configureOperate, config.SetOperation)
-        assert.Equal(t, configSetResult, result)
-
-        result = complete.getConfigureOrLogParam(configureOperate, config.ListOperation)
-        assert.Equal(t, configListResult, result)
-
-        result = complete.getConfigureOrLogParam(configureOperate, config.ShowOperation)
-        assert.Equal(t, configShowResult, result)
-
-        expectedResult = []prompt.Suggest{{Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)}}
-        result = complete.getConfigureOrLogParam(configureOperate, config.DeleteOperation)
-        assert.Equal(t, expectedResult, result)
-
-        result = complete.getConfigureOrLogParam(configureOperate, config.InitOperation)
-        assert.Nil(t, result)
-
-        result = complete.getConfigureOrLogParam(configureOperate, config.TestOperation)
-        assert.Nil(t, result)
-
-        result = complete.getConfigureOrLogParam(configureOperate, config.DefaultProfile)
-        assert.Nil(t, result)
-
-        result = complete.getConfigureOrLogParam(logOperate, config.SetOperation)
-
+        configParamPrompt := forGetConfigOrLogParamTest()
+        templateParamPrompt := forGetTemplateParamTest()
+        for _, val := range []string{config.SetOperation, config.ListOperation, config.ShowOperation, config.DeleteOperation} {
+            result = complete.getSystemCommandParam(configureOperate, val)
+            assert.Equal(t, configParamPrompt[val], result)
+        }
+        for _, val := range []string{config.InitOperation, config.TestOperation, config.DefaultProfile} {
+            result = complete.getSystemCommandParam(configureOperate, val)
+            assert.Nil(t, result)
+        }
+        result = complete.getSystemCommandParam(logOperate, config.SetOperation)
         assert.Equal(t, logSetResult, result)
-        result = complete.getConfigureOrLogParam(logOperate, config.ShowOperation)
+
+        result = complete.getSystemCommandParam(logOperate, config.ShowOperation)
         assert.Nil(t, result)
+
+        for _, val := range []string{config.ListOperation, config.DownloadOperation} {
+            result = complete.getSystemCommandParam(templateOperate, val)
+            assert.Equal(t, templateParamPrompt[val], result)
+        }
     }
     util.Language = tempLang
 }
@@ -322,7 +347,7 @@ func TestCombApiAndVersion(t *testing.T) {
 }
 
 func TestCompleteParamValues(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     complete := Complete{CurrentArgs: "--flavor_id="}
     command := &Command{service: "HWCloudCliTest", operation: "CreateAppsV1NamespacedDeployment/v1", isMultiple: true, isAutoComplete: false}
@@ -456,7 +481,7 @@ func TestCompleteRegionValue(t *testing.T) {
 }
 
 func TestGetCommandRegion(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", serviceCategory: "测试", isAutoComplete: true}
     operationList, err := isOperationValid(command, "AddResource/v1")
@@ -618,9 +643,11 @@ func TestBuildAutoCompleteOperateSuggests(t *testing.T) {
 
 func TestBuildSystemCommandSuggest(t *testing.T) {
     suggest := buildSystemCommandSuggest()
-    assert.Len(t, suggest, 6)
+    assert.Len(t, suggest, 7)
     assert.Equal(t, configureOperate, suggest[0].Text)
     assert.Equal(t, util.GetMessage(util.MSG_CONFIG_HELP_TIP), suggest[0].Description)
+    assert.Equal(t, templateOperate, suggest[6].Text)
+    assert.Equal(t, util.GetMessage(util.MSG_TEMPLATE_HELP_TIP), suggest[6].Description)
 }
 
 func TestCompleteProjectID(t *testing.T) {

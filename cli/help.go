@@ -311,7 +311,7 @@ func writeLocalCache(fileName string, items []meta.ServiceDefinition) {
 
 func getServiceOperations(service string, isAutoComplete bool) (*meta.OperationList, bool, error) {
     apiListName := meta.ApiListCnFile
-    if requestHeaderLang == requestHeaderEn {
+    if util.RequestHeaderLang == util.RequestHeaderEn {
         apiListName = meta.ApiListEnFile
     }
     fileName := meta.GetFullFileName(service, apiListName)
@@ -355,7 +355,7 @@ func getServiceOperations(service string, isAutoComplete bool) (*meta.OperationL
 func getAllService(isAutoComplete bool) ([]meta.ServiceDefinition, bool, error) {
     isLocalCache := false
     fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListCnFile)
-    if requestHeaderLang == requestHeaderEn {
+    if util.RequestHeaderLang == util.RequestHeaderEn {
         fileName = filepath.Join(meta.GetMetadataPath(), meta.ServiceListEnFile)
     }
 
@@ -393,13 +393,13 @@ func getAllService(isAutoComplete bool) ([]meta.ServiceDefinition, bool, error) 
 
 func getServicesFromRemote(requestUrl string) ([]meta.ServiceDefinition, error) {
     util.CLIDebug("ServicesUrl is " + requestUrl)
-    request, err := http.NewRequest(getMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
+    request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
     }
 
-    request.Header.Add(xLanguage, requestHeaderLang)
-    response, err := sendRequest(request, -1)
+    request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+    response, err := config.SendRequest(request, -1)
     if err != nil {
         if requestUrl == config.ServicesUrl {
             requestUrl = config.ServicesUrlBackup
@@ -465,12 +465,12 @@ func getApiDetailFromRemote(command *Command, requestUrl string, operation []str
         url += "&info_version=" + operation[1]
     }
     util.CLIDebug("ApiUrl is " + url)
-    request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
+    request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
     }
-    request.Header.Add(xLanguage, requestHeaderLang)
-    response, err := sendRequest(request, -1)
+    request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+    response, err := config.SendRequest(request, -1)
     if err != nil {
         if requestUrl == config.ApiUrl {
             requestUrl = config.ApiUrlBackup
@@ -506,12 +506,12 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
     operationList = &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
     for {
         url := fmt.Sprintf("%v?productshort=%v&is_cli_used=true&offset=%v&limit=100", requestUrl, getServiceName(service), offset)
-        request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
+        request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
         if err != nil {
             return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
         }
-        request.Header.Add(xLanguage, requestHeaderLang)
-        response, err := sendRequest(request, -1)
+        request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+        response, err := config.SendRequest(request, -1)
         if err != nil {
             if requestUrl == config.ApiListUrl {
                 requestUrl = config.ApiListUrlBackup
@@ -583,13 +583,13 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string) 
         regionListUrl += "&info_version=" + operation[1]
     }
     util.CLIDebug("RegionListUrl is " + regionListUrl)
-    request, err := http.NewRequest(getMethod, regionListUrl, bytes.NewBuffer([]byte(util.NullString)))
+    request, err := http.NewRequest(util.GetMethod, regionListUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_API_REGION_LIST_ERROR, err.Error()))
     }
 
-    request.Header.Add(xLanguage, requestHeaderLang)
-    response, err := sendRequest(request, -1)
+    request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+    response, err := config.SendRequest(request, -1)
     if err != nil {
         if requestUrl == config.RegionListUrl {
             requestUrl = config.RegionListUrlBackup
@@ -670,7 +670,7 @@ func getTemplateNamePrefix(region string, operation []string) (suffix string) {
 }
 
 func getLangFormHeaderLang() string {
-    if requestHeaderLang == requestHeaderEn {
+    if util.RequestHeaderLang == util.RequestHeaderEn {
         return util.LangEn
     }
     return util.LangCn
@@ -683,9 +683,3 @@ func isOpenApiV3(resultMap map[string]interface{}) bool {
     return false
 }
 
-func SetRequestHeaderLang() {
-    requestHeaderLang = requestHeaderCn
-    if util.Language == util.LangEn {
-        requestHeaderLang = requestHeaderEn
-    }
-}

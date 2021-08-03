@@ -58,7 +58,7 @@ func Executor(s string) {
     util.SetCLIWorkMode(args)
     SetCliIsMutual(args)
     config.SetLanguage()
-    SetRequestHeaderLang()
+    util.SetRequestHeaderLang()
     SetCliLogger()
     ProcessCommand(args)
 }
@@ -106,7 +106,7 @@ func PromptComplete(d prompt.Document) []prompt.Suggest {
     complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+currentBeforeCursorLen))
     if complete != nil {
         config.SetLanguage()
-        SetRequestHeaderLang()
+        util.SetRequestHeaderLang()
         SetCliLogger()
         completionList := complete.AutoCompletion()
         if len(completionList) > 0 {

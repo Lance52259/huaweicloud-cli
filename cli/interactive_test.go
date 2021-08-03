@@ -14,7 +14,7 @@ import (
 func TestPromptComplete(t *testing.T) {
     _ = meta.SetDefaultPath()
     fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListCnFile)
-    if requestHeaderLang == requestHeaderEn {
+    if util.RequestHeaderLang == util.RequestHeaderEn {
         fileName = filepath.Join(meta.GetMetadataPath(), meta.ServiceListEnFile)
     }
     _ = os.Remove(fileName)

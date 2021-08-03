@@ -48,7 +48,7 @@ func sendRequestForId(ctx *Context) (*http.Response, error) {
     if err != nil {
         return nil, err
     }
-    response, err := sendRequest(request, -1)
+    response, err := config.SendRequest(request, -1)
     if err != nil {
         return nil, err
     }
@@ -56,14 +56,8 @@ func sendRequestForId(ctx *Context) (*http.Response, error) {
 }
 
 func parseResponseToMap(response *http.Response) (map[string]interface{}, error) {
-    if response == nil {
-        return nil, fmt.Errorf("response is nil")
-    }
-    if !isSuccess(response.StatusCode) {
-        return nil, fmt.Errorf("API response status code is %v", response.Status)
-    }
-    if response.Body == nil {
-        return nil, fmt.Errorf("the response body is empty")
+    if err := util.CheckResponseBody(response); err != nil {
+        return nil, err
     }
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
