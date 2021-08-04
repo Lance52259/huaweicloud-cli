@@ -553,6 +553,9 @@ func TestHasDuplicateParam(t *testing.T) {
     params = []string{"--cli-region=region2", "--cli-project-id=project", "--cli-region=region1"}
     err = hasDuplicateParam(params)
     assert.NotNil(t, err)
+    params = []string{"--download-path=\"C:\\Users\\wwx751319\\Downloads\\aa\\ --cli-region=\"br-iaas-odin1\"", "--X-Access-Token=abcdefghj"}
+    err = hasDuplicateParam(params)
+    assert.NotNil(t, err)
 }
 
 func TestPreProcessCommand(t *testing.T) {

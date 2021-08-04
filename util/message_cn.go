@@ -42,6 +42,7 @@ func paramDictCN() {
     dictCN[MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS] = "在jsonInput参数和命令中同时传入同一位置(如path、query、body、formData、header、cookie)的API参数时,以jsonInput参数中传入的API参数为准"
     dictCN[MSG_PARAM_VALUE_IS_EMPTY_ERROR] = "参数%s的值为空"
     dictCN[MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR] = "无配置方式调用API时仅支持使用一种认证方式:命令中同时存在[%s]认证方式相关的参数"
+    dictCN[MSG_SPEIC_QUOTE_ERROR] = "命令中参数的值以'\\\"'结尾时，为防止解析错误，请用'\\\\\"'替换"
 }
 
 func outPutParamDictCN() {
@@ -309,7 +310,7 @@ func otherDictCN() {
     dictCN[MSG_OPERATION_HELP_TIP] = "运行`hcloud %s <operation> --help`获取更多的关于operation的使用帮助"
     dictCN[MSG_GET_MORE_INFORMATION_TIP] = "访问'%s'获取更多信息"
     dictCN[MSG_CONFIGURE_INIT_FIRST_TIP] = "初次使用,可执行`hcloud configure init`完成初始化配置"
-    dictCN[MSG_HCLOUD_HELP_TIP] = "运行`hcloud --help`获取更多的关于HCloud CLI的使用帮助"
+    dictCN[MSG_HCLOUD_HELP_TIP] = "运行`hcloud --help`获取更多的关于HCloud CLI的使用帮助;运行`hcloud --interactive`交互式提示,更方便的构建命令"
     dictCN[MSG_SERVICE_HELP_TIP] = "运行`hcloud %s --help`获取有关此服务的详细信息"
     dictCN[MSG_API_HELP_TIP] = "运行`hcloud %s %s --help`获取有关此API的详细信息"
     dictCN[MSG_SYSTEM_HELP_TIP] = "运行`hcloud %s %s --help`获取帮助信息"

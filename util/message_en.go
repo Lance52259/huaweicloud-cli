@@ -42,6 +42,7 @@ func paramDictEN() {
     dictEN[MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS] = "If an API parameter in the same position (such as path, query, body, formData, header and cookie) is transferred in both the jsonInput parameter and the command, the API parameter transferred in the jsonInput parameter is used."
     dictEN[MSG_PARAM_VALUE_IS_EMPTY_ERROR] = "The value of parameter %s is empty."
     dictEN[MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR] = "Only one authentication mode can be used when API is called in non-configuration mode. The command contains parameters related to [%s] authentication modes."
+    dictEN[MSG_SPEIC_QUOTE_ERROR] = "If the value of a parameter in the command ends with '\\\"', replace it with '\\\\\"' to prevent parsing errors."
 }
 
 func outPutParamDictEN() {
@@ -309,7 +310,7 @@ func otherDictEN() {
     dictEN[MSG_OPERATION_HELP_TIP] = "Run `hcloud %s <operation> --help` to obtain the detailed operation guide."
     dictEN[MSG_GET_MORE_INFORMATION_TIP] = "Visit '%s' to obtain more information."
     dictEN[MSG_CONFIGURE_INIT_FIRST_TIP] = "If this is your first time using HCloud CLI, run `hcloud configure init` to complete initialization and add a default profile."
-    dictEN[MSG_HCLOUD_HELP_TIP] = "Run `hcloud --help` to obtain the HCloud CLI operation guide."
+    dictEN[MSG_HCLOUD_HELP_TIP] = "Run `hcloud --help` to obtain the HCloud CLI operation guide. Run the `hcloud --interactive` interactive prompt to make it easier to build commands."
     dictEN[MSG_SERVICE_HELP_TIP] = "Run `hcloud %s --help` to obtain detailed information about the service."
     dictEN[MSG_API_HELP_TIP] = "Run `hcloud %s %s --help` to obtain detailed information about this API."
     dictEN[MSG_SYSTEM_HELP_TIP] = "Run `hcloud %s %s--help` to obtain help information."

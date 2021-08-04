@@ -64,12 +64,12 @@ func templateList(paramMap map[string]string) {
         util.Errorln(err)
         return
     }
-    templates, err := assembleTemplateDetailUrl(samples)
+    templates, colField, err := assembleTemplateAttribute(samples)
     if err != nil {
         util.Errorln(err)
         return
     }
-    tableFormatOutput(paramMap, templates)
+    templatesTableOutput(paramMap, templates, colField)
 }
 
 func getTemplateListFromRemote() ([]interface{}, error) {
@@ -98,72 +98,79 @@ func getTemplateListFromRemote() ([]interface{}, error) {
     }
     products, ok := bodyElement[CLIShortName]
     if !ok {
-        util.CLIDebug("Response body does not contain `HCloud CLI` field.")
+        util.CLIDebug("Response body does not contain 'HCloud CLI' field.")
         return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
     }
     templates, ok := products.([]interface{})
     if !ok {
-        util.CLIDebug("The type of `HCloud CLI` is not an array.")
+        util.CLIDebug("The type of 'HCloud CLI' is not an array.")
         return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+    }
+    if len(templates) <= 0 {
+        return nil, util.UseError.FormatError(util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP))
     }
     return templates, nil
 }
 
-func assembleTemplateDetailUrl(templates []interface{}) (string, error) {
-    if len(templates) <= 0 {
-        return util.NullString, util.UseError.FormatError(util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP))
-    }
+func assembleTemplateAttribute(templates []interface{}) (string, string, error) {
+    var colField string
     templatesArray := make([]interface{}, 0)
     for _, templateElement := range templates {
-        if template, ok := templateElement.(map[string]interface{}); ok {
-            templateMap := make(map[string]interface{})
-            if id, ok := template["codesamples_id"]; ok {
-                templateMap["id"] = id
-                templateMap["detail_url"] = codelabsTemplateDetailUrl + fmt.Sprint(id)
+        template, ok := templateElement.(map[string]interface{})
+        if !ok {
+            continue
+        }
+        id, ok := template["codesamples_id"]
+        if !ok {
+            continue
+        }
+        templateMap := make(map[string]interface{})
+        templateMap["id"] = id
+        templateMap["detail_url"] = codelabsTemplateDetailUrl + fmt.Sprint(id)
+        for _, value := range []string{"codesamples_title", "codesamples_description"} {
+            templateAttributeValue, ok := template[value]
+            if !ok {
+                continue
             }
-            if title, ok := template["codesamples_title"]; ok {
-                templateMap["title"] = title
-            }
-            if description, ok := template["codesamples_description"]; ok {
-                templateMap["description"] = description
-            }
-            if len(templateMap) > 0 {
-                templatesArray = append(templatesArray, templateMap)
+            templateField := strings.TrimPrefix(value, "codesamples_")
+            templateMap[templateField] = templateAttributeValue
+            if !strings.Contains(colField, templateField) {
+                colField += templateField + util.Comma
             }
         }
+        templatesArray = append(templatesArray, templateMap)
+    }
+    if len(templatesArray) <= 0 {
+        util.CLIDebug("The templates form codelabs is incorrect.")
+        return util.NullString, util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
     }
     result := make(map[string]interface{})
     result["count"] = len(templatesArray)
     result["templates"] = templatesArray
-    byte, err := json.MarshalIndent(result, util.NullString, util.Tabs)
+    templateBytes, err := json.MarshalIndent(result, util.NullString, util.Tabs)
     if err != nil {
-        return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
+        return util.NullString, util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }
-    return string(byte), nil
+    return string(templateBytes), colField, nil
 }
 
-func tableFormatOutput(paramMap map[string]string, result string) {
+func templatesTableOutput(paramMap map[string]string, result string, colField string) {
     tableParam := getOutPutParamsFromMap(paramMap)
     if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
         fmt.Println(result)
         return
     }
-    if _, ok := paramMap[OutputColsWithCli]; ok {
-        util.ColsParamKey = OutputColsWithCli
-    }
-
-    if _, ok := paramMap[OutputRowsWithCli]; ok {
-        util.RowParamKey = OutputRowsWithCli
-    }
     if len(tableParam[1]) == 0 && tableParam[0] == "templates" {
-        tableParam[1] = "id,title,description,detail_url"
+        tableParam[1] = "id,"
+        fields := strings.Split(strings.TrimSuffix(colField, util.Comma), util.Comma)
+        if len(fields) == 2 {
+            tableParam[1] += "title,description,"
+        } else {
+            tableParam[1] += colField
+        }
+        tableParam[1] += "detail_url"
     }
-    cols, rows := GetColAndRowValues(tableParam)
-    output := &util.TablePrintInfo{
-        TablePath: rows,
-        Fields:    cols,
-    }
-    util.TableOutput(result, output)
+    systemCommandTableOutPut(tableParam, result, paramMap)
 }
 
 func sendRequestAndCheckResponse(request *http.Request) (*http.Response, error) {
@@ -172,10 +179,7 @@ func sendRequestAndCheckResponse(request *http.Request) (*http.Response, error) 
     if err != nil {
         return nil, err
     }
-    if err = util.CheckResponseBody(response); err != nil {
-        return nil, err
-    }
-    return response, nil
+    return response, util.CheckResponseBody(response)
 }
 
 func responseBodyToMap(response *http.Response) (map[string]interface{}, error) {
@@ -234,7 +238,7 @@ func parseSamples(samples []interface{}, templateId string) (string, error) {
     for _, sampleElement := range samples {
         sampleMap, ok := sampleElement.(map[string]interface{})
         if !ok {
-            util.CLIDebug("The type of `HCloud CLI` element is not a map.")
+            util.CLIDebug("The type of 'HCloud CLI' element is not a map.")
             return util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
         }
         if id, ok := sampleMap["codesamples_id"]; ok && id == templateId {

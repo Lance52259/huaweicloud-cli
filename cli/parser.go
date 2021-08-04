@@ -209,6 +209,7 @@ func parseServices(resultMap map[string]interface{}) []meta.ServiceDefinition {
     var isGlobal bool
     for index := 0; index < len(serviceArr); index++ {
         if serviceMap, ok := serviceArr[index].(map[string]interface{}); ok {
+            isGlobal = false
             serviceShortName, ok = serviceMap["productshort"].(string)
             if !ok || serviceShortName == util.NullString {
                 continue
@@ -229,7 +230,6 @@ func parseServices(resultMap map[string]interface{}) []meta.ServiceDefinition {
             serviceDefinitionList = append(serviceDefinitionList, serviceDefinition)
         }
     }
-
     return serviceDefinitionList
 }
 

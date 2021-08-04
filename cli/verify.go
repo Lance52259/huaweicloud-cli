@@ -393,13 +393,16 @@ func hasDuplicateParam(inputParams []string) error {
     copy(tempParams, inputParams)
     sort.Strings(tempParams)
     for index := 0; index < len(tempParams)-1; index++ {
+        paramKeyCur, paramValueCur := getParamDetail(tempParams[index])
+        if strings.Contains(paramValueCur, " -") {
+            return fmt.Errorf("命令中参数的值以'\\\"'结尾时，为防止解析错误，请用'\\\\\"'替换")
+        }
         if !isParam(tempParams[index]) || !isParam(tempParams[index+1]) {
             continue
         }
         if strings.EqualFold(tempParams[index], tempParams[index+1]) && isNoValueParam(tempParams[index]) {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, tempParams[index]))
         }
-        paramKeyCur, _ := getParamDetail(tempParams[index])
         paramKeyPost, _ := getParamDetail(tempParams[index+1])
         if paramKeyCur == paramKeyPost {
             cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKeyCur)
@@ -412,7 +415,11 @@ func hasDuplicateParam(inputParams []string) error {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, paramKeyCur))
         }
     }
-
+    _, paramValue := getParamDetail(tempParams[len(tempParams)-1])
+    fmt.Println(paramValue)
+    if strings.Contains(paramValue, " -") {
+        return fmt.Errorf("命令中参数的值以'\\\"'结尾时，为防止解析错误，请用'\\\\\"'替换")
+    }
     return nil
 }
 

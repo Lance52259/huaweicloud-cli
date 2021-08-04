@@ -223,6 +223,7 @@ func forGetConfigOrLogParamTest() map[string][]prompt.Suggest {
         config.DeleteOperation: configDeleteResult,
     }
 }
+
 func forGetTemplateParamTest() map[string][]prompt.Suggest {
     templateListResult = []prompt.Suggest{
         {Text: paramOutputRows, Description: util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP)},

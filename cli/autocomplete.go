@@ -620,7 +620,9 @@ func parseLineForAutoCompletion(line string, point int) []string {
             param = nil
         case '"':
             param = append(param, char)
-            if index > 0 && line[index-1] == '\\' {
+            if index == 1 && line[index-1] == '\\' {
+                continue
+            } else if index > 1 && line[index-1] == '\\' && line[index-2] != '\\' {
                 continue
             }
             inQuote = !inQuote
@@ -628,7 +630,6 @@ func parseLineForAutoCompletion(line string, point int) []string {
             param = append(param, char)
         }
     }
-
     return append(args, string(param))
 }
 

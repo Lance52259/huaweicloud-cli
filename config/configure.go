@@ -1010,10 +1010,10 @@ func printConfigureInfo(configStr bytes.Buffer, paramMap map[string]string) {
         return
     }
     // 表格化打印
-    configTableOutPut(outputValues, body, paramMap)
+    systemCommandTableOutPut(outputValues, body, paramMap)
 }
 
-func configTableOutPut(outputValues [3]string, body string, paramMap map[string]string) {
+func systemCommandTableOutPut(outputValues [3]string, body string, paramMap map[string]string) {
     if _, ok := paramMap[OutputColsWithCli]; ok {
         util.ColsParamKey = OutputColsWithCli
     }
