@@ -321,10 +321,7 @@ func checkInputPath(templatePath string) (string, error) {
 
 func joinDirAndFileName(dirPath string, templateName string) string {
     now := time.Now().Format("20060102150405")
-    if util.IsWindows() {
-        return filepath.Join(dirPath, templateName+"-"+now+".zip")
-    }
-    return filepath.Join(dirPath, templateName+"-"+now+".tar.gz")
+    return filepath.Join(dirPath, templateName+"-"+now+".zip")
 }
 
 func getTemplateZipFromRemote(templateId, dirPath string) error {
