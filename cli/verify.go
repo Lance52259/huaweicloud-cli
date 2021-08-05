@@ -416,7 +416,6 @@ func hasDuplicateParam(inputParams []string) error {
         }
     }
     _, paramValue := getParamDetail(tempParams[len(tempParams)-1])
-    fmt.Println(paramValue)
     if strings.Contains(paramValue, " -") {
         return fmt.Errorf(util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
     }
