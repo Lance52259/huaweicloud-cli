@@ -29,7 +29,7 @@ func parseResponseBody(response *http.Response, target meta.CacheType) ([]byte, 
         return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR)))
     }
 
-    if !isSuccess(response.StatusCode) {
+    if !util.IsSuccess(response.StatusCode) {
         util.CLIDebug("API response status code is " + strconv.Itoa(response.StatusCode))
         return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], strings.TrimSuffix(string(bodyByte), util.NewlineSeparator)))
     }
@@ -223,13 +223,12 @@ func parseServices(resultMap map[string]interface{}) []meta.ServiceDefinition {
             serviceSuggest.Text = serviceShortName
             serviceSuggest.Description = serviceDescription
             serviceDefinition.Service = serviceSuggest
-            if isGlobal, ok = serviceMap["is_global"].(bool); ok && isGlobal {
-                serviceDefinition.IsGlobal = true
+            if isGlobal, ok = serviceMap["is_global"].(bool); ok {
+                serviceDefinition.IsGlobal = isGlobal
             }
             serviceDefinitionList = append(serviceDefinitionList, serviceDefinition)
         }
     }
-
     return serviceDefinitionList
 }
 

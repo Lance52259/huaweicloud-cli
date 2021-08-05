@@ -52,13 +52,17 @@ func Executor(s string) {
     }
     args, err := shlex.Split(cmdStr)
     if err != nil {
+        if strings.Contains(err.Error(), "EOF found when expecting closing quote") {
+            util.UseError.Errorln(util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
+            return
+        }
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR, err.Error()))
         return
     }
     util.SetCLIWorkMode(args)
     SetCliIsMutual(args)
     config.SetLanguage()
-    SetRequestHeaderLang()
+    util.SetRequestHeaderLang()
     SetCliLogger()
     ProcessCommand(args)
 }
@@ -106,7 +110,7 @@ func PromptComplete(d prompt.Document) []prompt.Suggest {
     complete := ParseCompletion(text, strconv.Itoa(promptDefaultInitLen+currentBeforeCursorLen))
     if complete != nil {
         config.SetLanguage()
-        SetRequestHeaderLang()
+        util.SetRequestHeaderLang()
         SetCliLogger()
         completionList := complete.AutoCompletion()
         if len(completionList) > 0 {

@@ -553,6 +553,9 @@ func TestHasDuplicateParam(t *testing.T) {
     params = []string{"--cli-region=region2", "--cli-project-id=project", "--cli-region=region1"}
     err = hasDuplicateParam(params)
     assert.NotNil(t, err)
+    params = []string{"--download-path=\"C:\\Users\\wwx751319\\Downloads\\aa\\ --cli-region=\"br-iaas-odin1\"", "--X-Access-Token=abcdefghj"}
+    err = hasDuplicateParam(params)
+    assert.NotNil(t, err)
 }
 
 func TestPreProcessCommand(t *testing.T) {
@@ -631,18 +634,18 @@ func TestCheckTimeoutParams(t *testing.T) {
     cmd := []string{"--cli-profile=testTime", "--read-timeout=1", "--connect-timeout=2"}
     err := checkTimeoutParams(cmd)
     assert.Nil(t, err)
-    assert.Equal(t, 1*time.Second, TimeoutMap[config.ReadTimeout])
-    assert.Equal(t, 2*time.Second, TimeoutMap[config.ConnectTimeout])
+    assert.Equal(t, 1*time.Second, config.TimeoutMap[config.ReadTimeout])
+    assert.Equal(t, 2*time.Second, config.TimeoutMap[config.ConnectTimeout])
     cmd = []string{"--cli-read-timeout=3", "--cli-connect-timeout=4"}
     err = checkTimeoutParams(cmd)
     assert.Nil(t, err)
-    assert.Equal(t, 3*time.Second, TimeoutMap[config.ReadTimeout])
-    assert.Equal(t, 4*time.Second, TimeoutMap[config.ConnectTimeout])
+    assert.Equal(t, 3*time.Second, config.TimeoutMap[config.ReadTimeout])
+    assert.Equal(t, 4*time.Second, config.TimeoutMap[config.ConnectTimeout])
     cmd = []string{"--read-timeout=1", "--connect-timeout=2", "--cli-read-timeout=3", "--cli-connect-timeout=4"}
     err = checkTimeoutParams(cmd)
     assert.Nil(t, err)
-    assert.Equal(t, 3*time.Second, TimeoutMap[config.ReadTimeout])
-    assert.Equal(t, 4*time.Second, TimeoutMap[config.ConnectTimeout])
+    assert.Equal(t, 3*time.Second, config.TimeoutMap[config.ReadTimeout])
+    assert.Equal(t, 4*time.Second, config.TimeoutMap[config.ConnectTimeout])
     cmd = []string{"hcloud", "configure", "set", "--cli-profile=testTime01", "--access-key=TESTACCESSKEY",
         "--secret-key=TESTSECRETKEY", "--read-timeout=5", "--connect-timeout=6"}
     doConfigureCmd(cmd, write)
@@ -652,18 +655,18 @@ func TestCheckTimeoutParams(t *testing.T) {
     cmd = []string{"--profile=testTime01", "--cli-read-timeout=3", "--cli-connect-timeout=4"}
     err = checkTimeoutParams(cmd)
     assert.Nil(t, err)
-    assert.Equal(t, 3*time.Second, TimeoutMap[config.ReadTimeout])
-    assert.Equal(t, 4*time.Second, TimeoutMap[config.ConnectTimeout])
+    assert.Equal(t, 3*time.Second, config.TimeoutMap[config.ReadTimeout])
+    assert.Equal(t, 4*time.Second, config.TimeoutMap[config.ConnectTimeout])
     cmd = []string{"--profile=testTime01"}
     err = checkTimeoutParams(cmd)
     assert.Nil(t, err)
-    assert.Equal(t, 5*time.Second, TimeoutMap[config.ReadTimeout])
-    assert.Equal(t, 6*time.Second, TimeoutMap[config.ConnectTimeout])
+    assert.Equal(t, 5*time.Second, config.TimeoutMap[config.ReadTimeout])
+    assert.Equal(t, 6*time.Second, config.TimeoutMap[config.ConnectTimeout])
     cmd = []string{"--profile=testTime01", "--cli-profile=testTime02"}
     err = checkTimeoutParams(cmd)
     assert.Nil(t, err)
-    assert.Equal(t, 7*time.Second, TimeoutMap[config.ReadTimeout])
-    assert.Equal(t, 8*time.Second, TimeoutMap[config.ConnectTimeout])
+    assert.Equal(t, 7*time.Second, config.TimeoutMap[config.ReadTimeout])
+    assert.Equal(t, 8*time.Second, config.TimeoutMap[config.ConnectTimeout])
     cmd = []string{"hcloud", "configure", "delete", "--cli-profile=testTime01"}
     doConfigureCmd(cmd, write)
     cmd = []string{"hcloud", "configure", "delete", "--cli-profile=testTime02"}
@@ -755,4 +758,32 @@ func TestCheckLogSetParam(t *testing.T) {
     assert.Nil(t, err)
     logMap["level"] = 4
     assert.Equal(t, logMap, result)
+}
+
+func TestCheckSystemParams(t *testing.T) {
+    paramMap := make(map[string]string)
+    operation := "init"
+    err := CheckSystemParams(paramMap, config.ConfigureParams[operation])
+    assert.Nil(t, err)
+
+    operation = "set"
+    paramMap[config.Region] = "xxx"
+    err = CheckSystemParams(paramMap, config.ConfigureParams[operation])
+    assert.Nil(t, err)
+    delete(paramMap, config.Region)
+
+    operation = "show"
+    paramMap[config.ProfileField] = "test"
+    err = CheckSystemParams(paramMap, config.ConfigureParams[operation])
+    assert.Nil(t, err)
+
+    operation = "delete"
+    err = CheckSystemParams(paramMap, config.ConfigureParams[operation])
+    assert.Nil(t, err)
+
+    operation = "list"
+    paramMap[config.OutputRows] = "profiles"
+    delete(paramMap, config.ProfileField)
+    err = CheckSystemParams(paramMap, config.ConfigureParams[operation])
+    assert.Nil(t, err)
 }

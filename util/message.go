@@ -324,6 +324,23 @@ const (
     MSG_PARAM_VALUE_IS_EMPTY_ERROR                           = "PARAM_VALUE_IS_EMPTY_ERROR"
     MSG_CONFIGURE_INIT_FIRST_TIP                             = "CONFIGURE_INIT_FIRST_TIP"
     MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR                        = "MORE_THAN_ONE_AUTH_TYPE_ERROR"
+    MSG_TEMPLATE_HELP_TIP                                    = "TEMPLATE_HELP_TIP"
+    MSG_TEMPLATE_LIST_USAGE_TIP                              = "TEMPLATE_LIST_USAGE_TIP"
+    MSG_TEMPLATE_DOWNLOAD_USAGE_TIP                          = "TEMPLATE_DOWNLOAD_USAGE_TIP"
+    MSG_TEMPLATE_ID_USAGE_TIP                                = "TEMPLATE_TEMPLATEID_USAGE_TIP"
+    MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP                      = "TEMPLATE_TEMPLATEPATH_USAGE_TIP"
+    MSG_TEMPLATE_LIST_ERROR                                  = "TEMPLATE_LIST_ERROR"
+    MSG_TEMPLATE_LIST_OPENAPI_ERROR                          = "TEMPLATE_LIST_OPENAPI_ERROR"
+    MSG_TEMPLATE_DOWNLOAD_ERROR                              = "TEMPLATE_DOWNLOAD_ERROR"
+    MSG_TEMPLATE_DOWNLOAD_PATH_ERROR                         = "TEMPLATE_DOWNLOAD_PATH_ERROR"
+    MSG_TEMPLATE_DOWNLOAD_INTERACTIVE_TIP                    = "TEMPLATE_DOWNLOAD_INTERACTIVE_TIP"
+    MSG_TEMPLATE_DOWNLOAD_CANCEL_TIP                         = "TEMPLATE_DOWNLOAD_CANCEL_TIP"
+    MSG_TEMPLATE_DOWNLOAD_SUCCESS_TIP                        = "TEMPLATE_DOWNLOAD_SUCCESS_TIP"
+    MSG_NO_PUBLISHED_TEMPLATE_TIP                            = "NO_PUBLISHED_TEMPLATE_TIP"
+    MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR                   = "DOWNLOAD_TEMPLATE_PERMISSION_ERROR"
+    MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR                     = "DOWNLOAD_TEMPLATE_NO_SPACE_ERROR"
+    MSG_TEMPLATE_NOT_EXIST_ERROR                             = "DOWNLOAD_TEMPLATE_NOT_EXIST_ERROR"
+    MSG_SPEIC_QUOTE_ERROR                                    = "SPEIC_QUOTE_ERROR"
 )
 
 func init() {
@@ -339,6 +356,7 @@ func init() {
     apiExplorerDictCN()
     openApiDictCN()
     otherDictCN()
+    templateDictCN()
     paramDictEN()
     outPutParamDictEN()
     autoCompleteDictEN()
@@ -351,6 +369,7 @@ func init() {
     apiExplorerDictEN()
     openApiDictEN()
     otherDictEN()
+    templateDictEN()
 }
 
 func GetMessage(msgCode string) (message string) {

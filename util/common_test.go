@@ -597,5 +597,23 @@ func TestCheckCloudShell(t *testing.T) {
     } else {
         assert.False(t, isCloudShell)
     }
+}
 
+func TestSetFormatLang(t *testing.T) {
+    tempLang := Language
+    Language = LangEn
+    SetRequestHeaderLang()
+    assert.Equal(t, RequestHeaderEn, RequestHeaderLang)
+    Language = LangCn
+    SetRequestHeaderLang()
+    assert.Equal(t, RequestHeaderCn, RequestHeaderLang)
+    Language = tempLang
+}
+
+func TestIsSuccess(t *testing.T) {
+    statusCode := 401
+    assert.False(t, IsSuccess(statusCode))
+
+    statusCode = 201
+    assert.True(t, IsSuccess(statusCode))
 }

@@ -128,14 +128,14 @@ func TestParseAndReturnApiDefinition(t *testing.T) {
     assert.NotNil(t, err)
 
     methodMap := make(map[string]interface{})
-    pathValue[postMethod] = methodMap
+    pathValue[util.PostMethod] = methodMap
     apiDef, err := parseAndReturnApiDefinitionV2(resultMap)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     assert.Equal(t, "/v1.1/{{project_id}}/cloudservers", apiDef.Request.Path)
-    assert.Equal(t, postMethod, apiDef.Request.Method)
+    assert.Equal(t, util.PostMethod, apiDef.Request.Method)
 }
 
 func TestGetParamArrayValue(t *testing.T) {
@@ -154,7 +154,7 @@ func TestGetParamArrayValue(t *testing.T) {
     _, err = getParamObject(dataMap, &apiDef)
     assert.NotNil(t, err)
 
-    pathValue[postMethod] = nil
+    pathValue[util.PostMethod] = nil
     dataMap[tagBasePath] = "/test"
     apiDef.Request.Path = util.NullString
     _, err = getParamObject(dataMap, &apiDef)
@@ -163,10 +163,10 @@ func TestGetParamArrayValue(t *testing.T) {
 
     // no param array
     methodMap := make(map[string]interface{})
-    pathValue[postMethod] = methodMap
+    pathValue[util.PostMethod] = methodMap
     paramArrValue, err := getParamObject(dataMap, &apiDef)
     assert.Nil(t, err)
-    assert.Equal(t, postMethod, apiDef.Request.Method)
+    assert.Equal(t, util.PostMethod, apiDef.Request.Method)
     assert.Nil(t, paramArrValue)
 
     // param array
@@ -191,7 +191,7 @@ func TestReplaceParamArrayReference(t *testing.T) {
     pathMap["/v1.1/{project_id}/cloudservers"] = pathValue
 
     methodValue := make(map[string]interface{})
-    pathValue[postMethod] = methodValue
+    pathValue[util.PostMethod] = methodValue
 
     replaceParamArrayReference(nil)
 
@@ -216,7 +216,7 @@ func TestReplaceParamReference(t *testing.T) {
     pathValue := make(map[string]interface{})
     pathMap["/v1.1/{project_id}/cloudservers"] = pathValue
     methodValue := make(map[string]interface{})
-    pathValue[postMethod] = methodValue
+    pathValue[util.PostMethod] = methodValue
     paramArr := make([]interface{}, 2)
     methodValue[tagParameters] = paramArr
     paramMap := make(map[string]interface{})
@@ -362,19 +362,19 @@ func TestGetOperationObject(t *testing.T) {
 
     expect := make(map[string]interface{})
     expect["operationId"] = "CreateServers"
-    pathValue[postMethod] = expect
+    pathValue[util.PostMethod] = expect
 
     var apiDef meta.ApiDefinition
     methodValue, err := getOperationObject(resultMap, pathValue, &apiDef)
     assert.Nil(t, err)
     assert.Equal(t, expect, methodValue)
-    delete(pathValue, postMethod)
+    delete(pathValue, util.PostMethod)
 
     definitionsMap := make(map[string]interface{})
     resultMap["definitions"] = definitionsMap
     expect = make(map[string]interface{})
     expect["operationId"] = "CreateServers"
-    definitionsMap[postMethod] = expect
+    definitionsMap[util.PostMethod] = expect
     pathValue[tagRef] = "#/definitions/POST"
 
     methodValue, err = getOperationObject(resultMap, pathValue, &apiDef)
@@ -487,7 +487,7 @@ func TestGetParametersNoParaV2(t *testing.T) {
     pathValue[tagParameters] = tempParameter2[:2]
 
     methodValue := make(map[string]interface{})
-    pathValue[postMethod] = methodValue
+    pathValue[util.PostMethod] = methodValue
 
     jsonByte, err := json.Marshal(resultMap)
     assert.Nil(t, err)
@@ -518,7 +518,7 @@ func TestGetParametersDuplicateV2(t *testing.T) {
     pathMap["/v2.1/{project_id}/servers/{server_id}/action"] = pathValue
     pathValue[tagParameters] = tempParameter2
     methodValue := make(map[string]interface{})
-    pathValue[postMethod] = methodValue
+    pathValue[util.PostMethod] = methodValue
     methodValue[tagParameters] = tempParameter1
     resultMap["definitions"] = tempDefinitions
 
@@ -546,12 +546,12 @@ func prepareResponseForTest(url string) (*http.Response, error) {
     if err != nil {
         return nil, err
     }
-    return sendRequest(request, -1)
+    return config.SendRequest(request, -1)
 }
 
 func TestParseOperations(t *testing.T) {
     operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     response, err := prepareResponseForTest(config.ApiListUrl + "?productshort=" +
         getServiceName("HWCloudCliTest") + "&is_cli_used=true&offset=0&limit=100")
@@ -570,7 +570,7 @@ func TestParseOperations(t *testing.T) {
 
 func TestParseApiArr(t *testing.T) {
     operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     services, _, err := getAllService(false)
     assert.NotNil(t, services)
@@ -762,13 +762,13 @@ func TestDoOutput(t *testing.T) {
             ]
         }
     }`
-    InnerRequestFlag = true
-    request, err := http.NewRequest(getMethod, config.ServicesUrl, bytes.NewBuffer([]byte("")))
+    util.InnerRequestFlag = true
+    request, err := http.NewRequest(util.GetMethod, config.ServicesUrl, bytes.NewBuffer([]byte("")))
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    response, err := sendRequest(request, -1)
+    response, err := config.SendRequest(request, -1)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -785,7 +785,7 @@ func TestDoOutput(t *testing.T) {
 }
 
 func TestGetOutputFormat(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     cliContext := &Context{}
     cliContext.inputParams = []string{}
     command := Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx"}
@@ -1065,16 +1065,16 @@ func TestSetParamType(t *testing.T) {
 }
 
 func TestReplaceReference(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     url := fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", config.ApiUrl, "HWCloudCliTestTriple", "StartInstance", "br-iaas-odin1")
-    request, err := http.NewRequest(getMethod, url, bytes.NewBuffer([]byte(util.NullString)))
+    request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    request.Header.Add(xLanguage, requestHeaderLang)
-    response, err := sendRequest(request, -1)
+    request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+    response, err := config.SendRequest(request, -1)
     assert.Nil(t, err)
     if err != nil {
         return

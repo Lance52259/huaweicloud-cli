@@ -68,7 +68,7 @@ func (wCtx *WaitContext) doWait(write io.Writer) {
             break
         }
 
-        if !isSuccess(response.StatusCode) {
+        if !util.IsSuccess(response.StatusCode) {
             log.Println(response.Status)
             break
         }

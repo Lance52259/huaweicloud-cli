@@ -91,7 +91,7 @@ const (
     headerDate              = "Date"
     headerDateLower         = "date"
     headerDateObs           = "x-obs-date"
-    headerContentType       = "content-type"
+    HeaderContentType       = "content-type"
     HeaderHost              = "Host"
     headerContentMd5        = "content-md5"
     HeaderAuth              = "Authorization"
@@ -160,3 +160,24 @@ var (
     }
 )
 
+const (
+    GetMethod     = "GET"
+    PostMethod    = "POST"
+    PutMethod     = "PUT"
+    PatchMethod   = "PATCH"
+    DeleteMethod  = "DELETE"
+    HeadMethod    = "HEAD"
+    OptionsMethod = "OPTIONS"
+    TraceMethod   = "TRACE"
+)
+
+const (
+    XLanguage       = "X-language"
+    RequestHeaderCn = "zh-cn"
+    RequestHeaderEn = "en-us"
+)
+
+var (
+    RequestHeaderLang = RequestHeaderCn
+    InnerRequestFlag  = false
+)

@@ -271,7 +271,7 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
         "key2":            {"value2"},
         config.XAuthToken: {"value3"},
     }
-    request := &http.Request{Header: headerMap, Method: postMethod}
+    request := &http.Request{Header: headerMap, Method: util.PostMethod}
     preRequest := &meta.CLIRequest{Body: `{
         "az_codes": [
             "cn-north-7a"

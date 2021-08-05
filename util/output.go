@@ -261,28 +261,28 @@ func getArrayKind(outputDef *TablePrintInfo, specifiedValue interface{}, termina
 func checkFields(outputDef *TablePrintInfo, specifiedValue interface{}) error {
     // 补全待打印的列
     if len(outputDef.Fields) == 0 || len(outputDef.Fields) == 1 && strings.EqualFold(outputDef.Fields[0], TableNum) {
-        if err := completeColumns(outputDef, specifiedValue); err != nil {
-            return err
-        }
+        return completeColumns(outputDef, specifiedValue)
     } else {
         // 校验cols中字段
-        value := specifiedValue.([]interface{})[0]
-        if err := checkCols(value, outputDef); err != nil {
-            return err
-        }
+        return checkCols(specifiedValue, outputDef)
     }
-    return nil
 }
 
-func checkCols(value interface{}, outputDef *TablePrintInfo) error {
-    if valMap, ok := value.(map[string]interface{}); ok {
-        for _, v := range outputDef.Fields {
-            if v == TableNum {
-                continue
+func checkCols(specifiedValue interface{}, outputDef *TablePrintInfo) error {
+    var keyArray []string
+    for _, value := range specifiedValue.([]interface{}) {
+        if valMap, ok := value.(map[string]interface{}); ok {
+            for key := range valMap {
+                keyArray = append(keyArray, key)
             }
-            if _, ok := valMap[v]; !ok {
-                return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, ColsParamKey, v))
-            }
+        }
+    }
+    for _, v := range outputDef.Fields {
+        if v == TableNum {
+            continue
+        }
+        if !IsElemInSlice(v, keyArray) {
+            return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, ColsParamKey, v))
         }
     }
     return nil

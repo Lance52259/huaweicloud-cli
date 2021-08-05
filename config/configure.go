@@ -311,34 +311,6 @@ func LoadCurrentProfile() (Profile, error) {
     return profile, nil
 }
 
-// 校验configure级命令的参数
-func CheckConfigureParam(paramMap map[string]string, operation string) error {
-    var flag bool
-    for k := range paramMap {
-        flag = false
-        for _, param := range ConfigureParams[operation] {
-            // 若参数等于系统参数或带cli-前缀的系统参数
-            if k == param || k == ReservedParamLib[param] {
-                flag = true
-                break
-            }
-        }
-        if !flag {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, k))
-        }
-
-        if paramMap[k] == util.NullString {
-            cliKey, ok := paramMap[ReservedParamLib[k]]
-            if !ok {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, k))
-            } else if cliKey == util.NullString {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, ReservedParamLib[k]))
-            }
-        }
-    }
-    return nil
-}
-
 // 将初始化信息缓存至本地并给出操作提示
 func NormalInit(paramMap map[string]string) {
     configuration, err := CreateConfiguration()
@@ -1038,10 +1010,10 @@ func printConfigureInfo(configStr bytes.Buffer, paramMap map[string]string) {
         return
     }
     // 表格化打印
-    configTableOutPut(outputValues, body, paramMap)
+    systemCommandTableOutPut(outputValues, body, paramMap)
 }
 
-func configTableOutPut(outputValues [3]string, body string, paramMap map[string]string) {
+func systemCommandTableOutPut(outputValues [3]string, body string, paramMap map[string]string) {
     if _, ok := paramMap[OutputColsWithCli]; ok {
         util.ColsParamKey = OutputColsWithCli
     }

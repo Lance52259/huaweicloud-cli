@@ -14,7 +14,7 @@ import (
     "time"
 )
 
-var obsNecessaryHeader = []string{headerContentMd5, headerContentType, headerDateLower}
+var obsNecessaryHeader = []string{headerContentMd5, HeaderContentType, headerDateLower}
 
 // 生成AKSK模式下凭证
 func GetCredentialAKSK(request *http.Request, accessKey string, secretKey, securityToken string) error {
@@ -91,7 +91,7 @@ func getSignHeader(header map[string][]string) (map[string][]string, []string) {
     signMembers := make([]string, 0, length)
     for signMember, value := range header {
         _signMember := strings.ToLower(strings.TrimSpace(signMember))
-        if _signMember == headerContentMd5 || _signMember == headerContentType ||
+        if _signMember == headerContentMd5 || _signMember == HeaderContentType ||
             _signMember == headerDateLower || strings.HasPrefix(_signMember, headerPrefixObs) {
             signMembers = append(signMembers, _signMember)
             tempHeader[_signMember] = value

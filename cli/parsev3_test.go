@@ -94,7 +94,7 @@ func TestParseAndReturnApiDefinitionV3(t *testing.T) {
         componentsKey: tempParameter4InV3,
         tagPaths: map[string]interface{}{
             pathKey: map[string]interface{}{
-                postMethod: map[string]interface{}{
+                util.PostMethod: map[string]interface{}{
                     tagParameters:  append(tempParameter1InV3, tempParameter2InV3...),
                     tagRequestBody: tempParameter3InV3,
                 },
@@ -113,7 +113,7 @@ func TestGetParameters(t *testing.T) {
     resultMap := map[string]interface{}{
         tagPaths: map[string]interface{}{
             pathKey: map[string]interface{}{
-                postMethod: map[string]interface{}{
+                util.PostMethod: map[string]interface{}{
                     tagParameters:  tempParameter2InV3,
                     tagRequestBody: tempParameter3InV3,
                 },
@@ -137,7 +137,7 @@ func TestGetParametersNoParameters(t *testing.T) {
         tagPaths: map[string]interface{}{
             pathKey: map[string]interface{}{
                 tagParameters: tempParameter1InV3,
-                postMethod: map[string]interface{}{
+                util.PostMethod: map[string]interface{}{
                     tagRequestBody: tempParameter3InV3,
                 },
             },
@@ -157,8 +157,8 @@ func TestGetParametersNoParaAndBody(t *testing.T) {
         versionKey: versionVal,
         tagPaths: map[string]interface{}{
             pathKey: map[string]interface{}{
-                tagParameters: tempParameter1InV3,
-                postMethod:    make(map[string]interface{}),
+                tagParameters:   tempParameter1InV3,
+                util.PostMethod: make(map[string]interface{}),
             },
         },
     }
@@ -195,7 +195,7 @@ func TestGetParametersNoBody(t *testing.T) {
         tagPaths: map[string]interface{}{
             pathKey: map[string]interface{}{
                 tagParameters: tempParameter1InV3,
-                postMethod: map[string]interface{}{
+                util.PostMethod: map[string]interface{}{
                     tagParameters: tempParameter2InV3,
                 },
             },
@@ -228,7 +228,7 @@ func TestGetParametersDuplicate(t *testing.T) {
         tagPaths: map[string]interface{}{
             pathKey: map[string]interface{}{
                 tagParameters: tempParameter1InV3,
-                postMethod: map[string]interface{}{
+                util.PostMethod: map[string]interface{}{
                     tagParameters:  paramArr,
                     tagRequestBody: tempParameter3InV3,
                 },

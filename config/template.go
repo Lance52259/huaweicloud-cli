@@ -1,0 +1,353 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+package config
+
+import (
+    "bytes"
+    "encoding/json"
+    "fmt"
+    "hwcloudcli/util"
+    "io"
+    "io/ioutil"
+    "net/http"
+    "os"
+    "path/filepath"
+    "strings"
+    "time"
+)
+
+// 模板帮助信息
+func TemplateHelp(write io.Writer) {
+    ShowCliInfo(write)
+    templateTip := util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)
+    templateCommand := "hcloud template <operation> --param1=value1 ..."
+    fmt.Fprint(write, formatPrint(formatWithOperations, templateTip, templateCommand, AvailableOperation))
+    for _, cmd := range TemplateCmd {
+        util.NoteWrite(write, util.SpaceStr+cmd)
+    }
+}
+
+// 模板子命令的帮助信息
+func TemplateOperationHelp(operation string, write io.Writer) {
+    ShowCliInfo(write)
+    fmt.Fprintf(write, "%s%s\n", Description, Colon)
+    if operationFunc, ok := templateOperationHelpMap[operation]; ok {
+        operationFunc(write)
+    }
+}
+
+func templateListHelp(write io.Writer) {
+    templateListTip := util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIP)
+    templateListCommand := "hcloud template list [--output-rows=templates]"
+    fmt.Fprint(write, formatPrint(formatWithParams, templateListTip, templateListCommand, Params))
+    for _, param := range templateListParam {
+        fmt.Fprintf(write, "  --%v <%v>\n    optional    string    %v\n", param, ReservedParamLib[param], util.GetMessage(ReservedParamOptions[param]))
+    }
+}
+
+func templateDownloadHelp(write io.Writer) {
+    templateDownloadTip := util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIP)
+    templateDownloadCommand := "hcloud template download --template-id=templateId [--download-path=downloadPath]"
+    fmt.Fprint(write, formatPrint(formatWithParams, templateDownloadTip, templateDownloadCommand, Params))
+    for _, param := range templateDownloadParam {
+        if param == templateId {
+            fmt.Fprintf(write, "  --%v \n    %v    string    %v\n", param, requiredStr, util.GetMessage(ReservedParamOptions[param]))
+        } else {
+            fmt.Fprintf(write, "  --%v \n    %v    string    %v\n", param, optionalStr, util.GetMessage(ReservedParamOptions[param]))
+        }
+    }
+}
+
+// 列出所有模板的信息
+func templateList(paramMap map[string]string) {
+    samples, err := getTemplateListFromRemote()
+    if err != nil {
+        util.Errorln(err)
+        return
+    }
+    templates, colField, err := assembleTemplateAttribute(samples)
+    if err != nil {
+        util.Errorln(err)
+        return
+    }
+    templatesTableOutput(paramMap, templates, colField)
+}
+
+func getTemplateListFromRemote() ([]interface{}, error) {
+    util.CLIDebug("The url of list template is " + codelabsListCodeSamples)
+    request, err := http.NewRequest(util.GetMethod, codelabsListCodeSamples, bytes.NewBuffer([]byte(util.NullString)))
+    if err != nil {
+        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
+    }
+    response, err := sendRequestAndCheckResponse(request)
+    if err != nil {
+        return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
+    }
+    responseBody, err := responseBodyToMap(response)
+    if err != nil {
+        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
+    }
+    body, ok := responseBody["response_body"]
+    if !ok {
+        util.CLIDebug("Response body does not contain response_body field.")
+        return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+    }
+    bodyElement, ok := body.(map[string]interface{})
+    if !ok {
+        util.CLIDebug("The type of response_body is not a map.")
+        return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+    }
+    products, ok := bodyElement[CLIShortName]
+    if !ok {
+        util.CLIDebug("Response body does not contain 'HCloud CLI' field.")
+        return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+    }
+    templates, ok := products.([]interface{})
+    if !ok {
+        util.CLIDebug("The type of 'HCloud CLI' is not an array.")
+        return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+    }
+    if len(templates) <= 0 {
+        return nil, util.UseError.FormatError(util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP))
+    }
+    return templates, nil
+}
+
+func assembleTemplateAttribute(templates []interface{}) (string, string, error) {
+    var colField string
+    templatesArray := make([]interface{}, 0)
+    for _, templateElement := range templates {
+        template, ok := templateElement.(map[string]interface{})
+        if !ok {
+            continue
+        }
+        id, ok := template["codesamples_id"]
+        if !ok {
+            continue
+        }
+        templateMap := make(map[string]interface{})
+        templateMap["id"] = id
+        templateMap["detail_url"] = codelabsTemplateDetailUrl + fmt.Sprint(id)
+        for _, value := range []string{"codesamples_title", "codesamples_description"} {
+            templateAttributeValue, ok := template[value]
+            if !ok {
+                continue
+            }
+            templateField := strings.TrimPrefix(value, "codesamples_")
+            templateMap[templateField] = templateAttributeValue
+            if !strings.Contains(colField, templateField) {
+                colField += templateField + util.Comma
+            }
+        }
+        templatesArray = append(templatesArray, templateMap)
+    }
+    if len(templatesArray) <= 0 {
+        util.CLIDebug("The templates form codelabs is incorrect.")
+        return util.NullString, util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+    }
+    result := make(map[string]interface{})
+    result["count"] = len(templatesArray)
+    result["templates"] = templatesArray
+    templateBytes, err := json.MarshalIndent(result, util.NullString, util.Tabs)
+    if err != nil {
+        return util.NullString, util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
+    }
+    return string(templateBytes), colField, nil
+}
+
+func templatesTableOutput(paramMap map[string]string, result string, colField string) {
+    tableParam := getOutPutParamsFromMap(paramMap)
+    if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
+        fmt.Println(result)
+        return
+    }
+    if len(tableParam[1]) == 0 && tableParam[0] == "templates" {
+        tableParam[1] = "id,"
+        fields := strings.Split(strings.TrimSuffix(colField, util.Comma), util.Comma)
+        if len(fields) == 2 {
+            tableParam[1] += "title,description,"
+        } else {
+            tableParam[1] += colField
+        }
+        tableParam[1] += "detail_url"
+    }
+    systemCommandTableOutPut(tableParam, result, paramMap)
+}
+
+func sendRequestAndCheckResponse(request *http.Request) (*http.Response, error) {
+    request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+    response, err := SendSimpleRequest(request, MaxReadTimeout*time.Second, MaxConnectTimeout*time.Second)
+    if err != nil {
+        return nil, err
+    }
+    return response, util.CheckResponseBody(response)
+}
+
+func responseBodyToMap(response *http.Response) (map[string]interface{}, error) {
+    bodyByte, err := ioutil.ReadAll(response.Body)
+    if err != nil {
+        return nil, err
+    }
+    defer response.Body.Close()
+    var sample map[string]interface{}
+    if err = util.ConvertStrToMap(string(bodyByte), &sample); err != nil {
+        return nil, err
+    }
+    return sample, nil
+}
+
+// 下载指定模板到指定目录下
+func templateDownload(paramMap map[string]string) {
+    id, ok := paramMap[templateId]
+    if !ok {
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, templateId))
+        return
+    }
+    templateName, err := getTemplateName(id)
+    if err != nil {
+        util.Errorln(err)
+        return
+    }
+    dirPath, err := checkDownloadPath(paramMap, templateName)
+    if err != nil {
+        util.Errorln(err)
+        return
+    }
+    if dirPath == util.NullString {
+        util.Warnln(util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_CANCEL_TIP))
+        return
+    }
+    if err := getTemplateZipFromRemote(id, dirPath); err != nil {
+        util.Errorln(err)
+        return
+    }
+    util.Infoln(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_SUCCESS_TIP, dirPath))
+}
+
+func getTemplateName(templateId string) (string, error) {
+    samples, err := getTemplateListFromRemote()
+    if err != nil {
+        return util.NullString, err
+    }
+    return parseSamples(samples, templateId)
+}
+
+func parseSamples(samples []interface{}, templateId string) (string, error) {
+    if len(samples) <= 0 {
+        return util.NullString, util.UseError.FormatError(util.GetMessage(util.MSG_NO_PUBLISHED_TEMPLATE_TIP))
+    }
+    for _, sampleElement := range samples {
+        sampleMap, ok := sampleElement.(map[string]interface{})
+        if !ok {
+            util.CLIDebug("The type of 'HCloud CLI' element is not a map.")
+            return util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+        }
+        if id, ok := sampleMap["codesamples_id"]; ok && id == templateId {
+            title, ok := sampleMap["codesamples_title"]
+            if !ok {
+                util.CLIDebug("Response body does not contain codesamples_title field.")
+                return util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+            }
+            result, ok := title.(string)
+            if !ok {
+                util.CLIDebug("Failed to convert the title type.")
+                return util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+            }
+            return result, nil
+        }
+    }
+    return util.NullString, util.UseError.FormatError(util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR))
+}
+
+func checkDownloadPath(paramMap map[string]string, templateName string) (string, error) {
+    var dirPath string
+    templatePath, ok := paramMap[downloadPath]
+    if ok {
+        path, err := checkInputPath(templatePath)
+        if err != nil {
+            return util.NullString, err
+        }
+        dirPath = path
+    } else {
+        dir, err := os.Getwd()
+        if err != nil {
+            return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+        }
+        dirPath = dir
+    }
+    dirPath = joinDirAndFileName(dirPath, templateName)
+    if _, err := os.Stat(dirPath); !os.IsNotExist(err) {
+        util.Warnln(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_INTERACTIVE_TIP, filepath.Base(dirPath)))
+        var inputStr string
+        if _, err = fmt.Scanln(&inputStr); err != nil {
+            return util.NullString, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+        }
+        if !strings.EqualFold(inputStr, Yes) {
+            return util.NullString, nil
+        }
+    }
+    return dirPath, nil
+}
+
+func checkInputPath(templatePath string) (string, error) {
+    templatePath = strings.TrimSuffix(templatePath, "\"")
+    absPath, err := filepath.Abs(templatePath)
+    if err != nil {
+        util.CLIDebug(fmt.Sprintf("Failed to get the absolute path of " + templatePath))
+        return util.NullString, util.UseError.FormatError(util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_ERROR))
+    }
+    file, err := os.Stat(absPath)
+    if err == nil {
+        if file.IsDir() {
+            return absPath, nil
+        }
+        util.CLIDebug(fmt.Sprintf("The input download-path %s is not a directory.", templatePath))
+        return util.NullString, util.UseError.FormatError(util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_ERROR))
+    }
+    if os.IsNotExist(err) {
+        // 给当前用户读写执行权限，不给group和other任何权限
+        if err = os.MkdirAll(absPath, os.ModePerm); err != nil {
+            if os.IsPermission(err) {
+                return util.NullString, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, absPath))
+            }
+            if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
+                return util.NullString, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, absPath))
+            }
+            return util.NullString, util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, absPath, err.Error()))
+        }
+        return absPath, nil
+    }
+    return util.NullString, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+}
+
+func joinDirAndFileName(dirPath string, templateName string) string {
+    now := time.Now().Format("20060102150405")
+    return filepath.Join(dirPath, templateName+"-"+now+".zip")
+}
+
+func getTemplateZipFromRemote(templateId, dirPath string) error {
+    url := strings.ReplaceAll(codelabsDownloadTemplateUrl, "{template_id}", templateId)
+    util.CLIDebug("The url of download template is " + url)
+    request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
+    if err != nil {
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+    }
+    response, err := sendRequestAndCheckResponse(request)
+    if err != nil {
+        return util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+    }
+    defer response.Body.Close()
+    byte, err := ioutil.ReadAll(response.Body)
+    if err != nil {
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+    }
+    if err = ioutil.WriteFile(dirPath, byte, 0644); err != nil {
+        if os.IsPermission(err) {
+            return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR, filepath.Dir(dirPath)))
+        }
+        if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR, filepath.Dir(dirPath)))
+        }
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
+    }
+    return nil
+}

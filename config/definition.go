@@ -4,6 +4,7 @@ package config
 import (
     "hwcloudcli/util"
     "io"
+    "time"
 )
 
 const (
@@ -24,6 +25,8 @@ const (
     lang                          = "lang"
     SecurityToken                 = "security-token"
     Mode                          = "mode"
+    templateId                    = "template-id"
+    downloadPath                  = "download-path"
     ProfileField                  = "profile"
     SystemProjectId               = "project-id" // 配置项中的项目id 格式和ak sk等统一  cli中定义的userProjectId为参数中使用的项目ID  key
     UserName                      = "username"
@@ -47,31 +50,32 @@ const (
     OutputColsWithCli             = "cli-output-cols"
     OutputNumWithCli              = "cli-output-num"
     langWithCli                   = "cli-lang"
-    SecurityTokenWithCli   = "cli-security-token"
-    ModeWithCli            = "cli-mode"
-    ProfileFieldWithCli    = "cli-profile"
-    SystemProjectIdWithCli = "cli-project-id"
-    UserNameWithCli        = "cli-username"
-    PasswordWithCli        = "cli-password"
-    DomainWithCli          = "cli-domain"
-    XAuthTokenWithCli      = "cli-x-auth-token"
-    ReadTimeoutWithCli     = "cli-read-timeout"
-    ConnectTimeoutWithCli  = "cli-connect-timeout"
-    RetryCountWithCli      = "cli-retry-count"
-    CLIParamPrefix         = "cli-"
-    InitOperation          = "init"
-    ListOperation          = "list"
-    ShowOperation          = "show"
-    DeleteOperation        = "delete"
-    SetOperation           = "set"
-    TestOperation          = "test"
-    Operation              = "Operation"
-    Description            = "Description"
-    Params                 = "Params"
-    Usage                  = "Usage"
-    AvailableOperation     = "Available Operations"
-    Debug                  = "debug"
-    Help                   = "help"
+    SecurityTokenWithCli          = "cli-security-token"
+    ModeWithCli                   = "cli-mode"
+    ProfileFieldWithCli           = "cli-profile"
+    SystemProjectIdWithCli        = "cli-project-id"
+    UserNameWithCli               = "cli-username"
+    PasswordWithCli               = "cli-password"
+    DomainWithCli                 = "cli-domain"
+    XAuthTokenWithCli             = "cli-x-auth-token"
+    ReadTimeoutWithCli            = "cli-read-timeout"
+    ConnectTimeoutWithCli         = "cli-connect-timeout"
+    RetryCountWithCli             = "cli-retry-count"
+    CLIParamPrefix                = "cli-"
+    InitOperation                 = "init"
+    ListOperation                 = "list"
+    ShowOperation                 = "show"
+    DeleteOperation               = "delete"
+    SetOperation                  = "set"
+    TestOperation                 = "test"
+    DownloadOperation             = "download"
+    Operation                     = "Operation"
+    Description                   = "Description"
+    Params                        = "Params"
+    Usage                         = "Usage"
+    AvailableOperation            = "Available Operations"
+    Debug                         = "debug"
+    Help                          = "help"
     DryRun                        = "dryrun"
     RawFormat                     = "raw"
     TableFormat                   = "table"
@@ -108,46 +112,56 @@ const (
     MinTimeout             string = "1"
     langOptions                   = "[cn|en]"
     modeOptions                   = "[AKSK|token]"
+    UserAgentKey                  = "User-Agent"
+    CLIShortName                  = "HCloud CLI"
 )
 
 var (
-    ApiExplorerBackup        = "https://apiexplorer.cn-north-7.myhuaweicloud.cn"
-    ApiExplorerDomain        = "https://apiexplorer.cn-north-7.myhuaweicloud.com"
-    DepositoryUrl            = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
-    ServicesUrl              = ApiExplorerDomain + "/v4/products?online_cli=true"
-    ServicesUrlBackup        = ApiExplorerBackup + "/v4/products?online_cli=true"
-    ApiListUrl               = ApiExplorerDomain + "/v2/apis"
-    ApiListUrlBackup         = ApiExplorerBackup + "/v2/apis"
-    RegionListUrl            = ApiExplorerDomain + "/v4/regions"
-    RegionListUrlBackup      = ApiExplorerBackup + "/v4/regions"
-    ApiUrl                   = ApiExplorerDomain + "/v3/apis/detail"
-    ApiUrlBackup             = ApiExplorerBackup + "/v3/apis/detail"
-    ReportInfoFlag           = "false"
-    ReportInfoUrl            = ApiExplorerDomain + "/v2/apis/actions"
-    ReportInfoUrlBackup      = ApiExplorerBackup + "/v2/apis/actions"
-    DevStarTemplateDomain    = "https://devcloud-backend.cn-north-7.myhuaweicloud.com:7645"
-    DevStarDomain            = "https://devcloud-backend.cn-north-7.myhuaweicloud.com:7644"
-    DevStarUrl               = DevStarDomain + "/DevStarServer"
-    TemplateUrl              = DevStarTemplateDomain + "/template"
-    SupportAuthUrl           = "https://support.huaweicloud.com/usermanual-hcli/hcli_09.html"
-    IsGlobalService          = false
-    IsMutual                 = false // 是否是无交互模式
-    ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
+    ApiExplorerBackup           = "https://apiexplorer.cn-north-7.myhuaweicloud.cn"
+    ApiExplorerDomain           = "https://apiexplorer.cn-north-7.myhuaweicloud.com"
+    DepositoryUrl               = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
+    ServicesUrl                 = ApiExplorerDomain + "/v4/products?online_cli=true"
+    ServicesUrlBackup           = ApiExplorerBackup + "/v4/products?online_cli=true"
+    ApiListUrl                  = ApiExplorerDomain + "/v2/apis"
+    ApiListUrlBackup            = ApiExplorerBackup + "/v2/apis"
+    RegionListUrl               = ApiExplorerDomain + "/v4/regions"
+    RegionListUrlBackup         = ApiExplorerBackup + "/v4/regions"
+    ApiUrl                      = ApiExplorerDomain + "/v3/apis/detail"
+    ApiUrlBackup                = ApiExplorerBackup + "/v3/apis/detail"
+    ReportInfoFlag              = "false"
+    ReportInfoUrl               = ApiExplorerDomain + "/v2/apis/actions"
+    ReportInfoUrlBackup         = ApiExplorerBackup + "/v2/apis/actions"
+    DevStarTemplateDomain       = "https://devcloud-backend.cn-north-7.myhuaweicloud.com:7645"
+    DevStarDomain               = "https://devcloud-backend.cn-north-7.myhuaweicloud.com:7644"
+    DevStarUrl                  = DevStarDomain + "/DevStarServer"
+    TemplateUrl                 = DevStarTemplateDomain + "/template"
+    codelabsDomain              = "https://codelabs.cn-north-7.myhuaweicloud.com"
+    codelabsListCodeSamples     = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI"
+    codelabsTemplateDetailUrl   = "https://codelabs-hdn.developer.cn-north-7.ulanqab.huawei.com/codelabs/samples/"
+    codelabsDownloadTemplateUrl = DevStarDomain + "/DevStarServer/v2/templates/{template_id}/zip/download"
+    SupportAuthUrl              = "https://support.huaweicloud.com/usermanual-hcli/hcli_09.html"
+    IsGlobalService             = false
+    IsMutual                    = false // 是否是无交互模式
+    UserAgentValue              = "HCloud/%s ( %s, %s )"
+    ConflictReservedParamLib    = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
         SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount, XAuthToken, SecurityToken}
     ConfigureCmd       = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation}
     configureInitParam = []string{AccessKey, SecretKey, Region}
     configureSetParam  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
         lang, SystemProjectId, DomainId, ReadTimeout, ConnectTimeout, RetryCount}
-    configureShowParam   = []string{ProfileField, OutputRows, OutputCols, OutputNum}
-    ConfigureListParam   = []string{OutputRows, OutputCols, OutputNum}
-    configureDeleteParam = []string{ProfileField}
-    CompleteCmd          = []string{On, Off}
-    IntTypeParam         = []string{ReadTimeout, ConnectTimeout, RetryCount, maxFileSize, maxFileNum, retentionPeriod}
-    LogCmd               = []string{SetOperation, ShowOperation}
-    LogSetParam          = []string{level, maxFileSize, maxFileNum, retentionPeriod}
-    levelList            = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
-    langList             = []string{util.LangCn, util.LangEn}
-    modeList             = []string{"AKSK", "token"}
+    configureShowParam    = []string{ProfileField, OutputRows, OutputCols, OutputNum}
+    ConfigureListParam    = []string{OutputRows, OutputCols, OutputNum}
+    configureDeleteParam  = []string{ProfileField}
+    CompleteCmd           = []string{On, Off}
+    IntTypeParam          = []string{ReadTimeout, ConnectTimeout, RetryCount, maxFileSize, maxFileNum, retentionPeriod}
+    LogCmd                = []string{SetOperation, ShowOperation}
+    LogSetParam           = []string{level, maxFileSize, maxFileNum, retentionPeriod}
+    levelList             = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
+    langList              = []string{util.LangCn, util.LangEn}
+    modeList              = []string{"AKSK", "token"}
+    TemplateCmd           = []string{ListOperation, DownloadOperation}
+    templateListParam     = []string{OutputRows, OutputCols, OutputNum}
+    templateDownloadParam = []string{templateId, downloadPath}
 )
 
 var (
@@ -262,6 +276,8 @@ var (
         maxFileSize:     util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP,
         maxFileNum:      util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP,
         retentionPeriod: util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP,
+        templateId:      util.MSG_TEMPLATE_ID_USAGE_TIP,
+        downloadPath:    util.MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP,
     }
 
     configureParamsLen = map[string]int{
@@ -294,5 +310,25 @@ var (
         Mode:  modeList,
         lang:  langList,
         level: levelList,
+    }
+
+    TemplateOperations = map[string]func(paramMap map[string]string){
+        ListOperation:     templateList,
+        DownloadOperation: templateDownload,
+    }
+
+    templateOperationHelpMap = map[string]func(io.Writer){
+        ListOperation:     templateListHelp,
+        DownloadOperation: templateDownloadHelp,
+    }
+
+    TemplateParams = map[string][]string{
+        ListOperation:     templateListParam,
+        DownloadOperation: templateDownloadParam,
+    }
+
+    TimeoutMap = map[string]time.Duration{
+        ReadTimeout:    DefaultReadTimeout * time.Second,
+        ConnectTimeout: DefaultConnectTimeout * time.Second,
     }
 )

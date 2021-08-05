@@ -25,7 +25,7 @@ func TestCreateReportInfo(t *testing.T) {
 }
 
 func TestConstructReportInfo(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     configure, err := config.CreateConfiguration()
     assert.Nil(t, err)
@@ -70,7 +70,7 @@ func TestConstructReportInfo(t *testing.T) {
 }
 
 func TestSendHelpReportInfo(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     _ = os.Remove(filepath.Join(meta.GetRootPath(), meta.ReportMessageFile))
     paramMap := map[string]string{
@@ -124,7 +124,7 @@ func TestSendHelpReportInfo(t *testing.T) {
 }
 
 func TestSaveReport(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     saveReport(reportInfoTag)
     _, err := getReportMessage()
@@ -143,7 +143,7 @@ func TestSaveReport(t *testing.T) {
 }
 
 func TestIsAlreadyTimeOut(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     reportFilePath := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
     result := isAlreadyTimeOut(reportInfoTag)
@@ -174,7 +174,7 @@ func TestIsAlreadyTimeOut(t *testing.T) {
 }
 
 func TestGetReportMessage(t *testing.T) {
-    InnerRequestFlag = true
+    util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     saveReport(reportInfoTag)
     result, err := getReportMessage()

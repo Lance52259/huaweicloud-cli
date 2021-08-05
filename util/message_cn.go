@@ -42,6 +42,7 @@ func paramDictCN() {
     dictCN[MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS] = "在jsonInput参数和命令中同时传入同一位置(如path、query、body、formData、header、cookie)的API参数时,以jsonInput参数中传入的API参数为准"
     dictCN[MSG_PARAM_VALUE_IS_EMPTY_ERROR] = "参数%s的值为空"
     dictCN[MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR] = "无配置方式调用API时仅支持使用一种认证方式:命令中同时存在[%s]认证方式相关的参数"
+    dictCN[MSG_SPEIC_QUOTE_ERROR] = "命令中参数的值以'\\\"'结尾时，为防止解析错误，请用'\\\\\"'替换"
 }
 
 func outPutParamDictCN() {
@@ -309,7 +310,7 @@ func otherDictCN() {
     dictCN[MSG_OPERATION_HELP_TIP] = "运行`hcloud %s <operation> --help`获取更多的关于operation的使用帮助"
     dictCN[MSG_GET_MORE_INFORMATION_TIP] = "访问'%s'获取更多信息"
     dictCN[MSG_CONFIGURE_INIT_FIRST_TIP] = "初次使用,可执行`hcloud configure init`完成初始化配置"
-    dictCN[MSG_HCLOUD_HELP_TIP] = "运行`hcloud --help`获取更多的关于HCloud CLI的使用帮助"
+    dictCN[MSG_HCLOUD_HELP_TIP] = "运行`hcloud --help`获取更多的关于HCloud CLI的使用帮助;运行`hcloud --interactive`交互式提示,更方便的构建命令"
     dictCN[MSG_SERVICE_HELP_TIP] = "运行`hcloud %s --help`获取有关此服务的详细信息"
     dictCN[MSG_API_HELP_TIP] = "运行`hcloud %s %s --help`获取有关此API的详细信息"
     dictCN[MSG_SYSTEM_HELP_TIP] = "运行`hcloud %s %s --help`获取帮助信息"
@@ -342,4 +343,23 @@ func otherDictCN() {
     dictCN[MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR] = "在本工具上调用时,输入参数%s的大小不能超过20M,请重新输入.利用SDK、代码等方式调用此API时则无此输入限制"
     dictCN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "%s参数的文件解析失败,文件中参数有误"
     dictCN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "设置%s参数失败,请重试"
+}
+
+func templateDictCN() {
+    dictCN[MSG_TEMPLATE_HELP_TIP] = "模板管理,进行模板的查看和下载操作"
+    dictCN[MSG_TEMPLATE_LIST_USAGE_TIP] = "列出所有模板信息"
+    dictCN[MSG_TEMPLATE_DOWNLOAD_USAGE_TIP] = "下载指定模板到指定目录下"
+    dictCN[MSG_TEMPLATE_ID_USAGE_TIP] = "模板的标识"
+    dictCN[MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP] = "模板的下载目录"
+    dictCN[MSG_TEMPLATE_LIST_ERROR] = "查询模板列表失败:%s"
+    dictCN[MSG_TEMPLATE_LIST_OPENAPI_ERROR] = "查询模板列表失败"
+    dictCN[MSG_TEMPLATE_DOWNLOAD_ERROR] = "下载模板失败:%s"
+    dictCN[MSG_TEMPLATE_DOWNLOAD_PATH_ERROR] = "指定的下载目录不正确"
+    dictCN[MSG_TEMPLATE_DOWNLOAD_INTERACTIVE_TIP] = "当前/指定目录下存在同名文件%s,下载将会覆盖原同名文件,请确认是否继续(Y/N)"
+    dictCN[MSG_TEMPLATE_DOWNLOAD_CANCEL_TIP] = "取消下载模板"
+    dictCN[MSG_TEMPLATE_DOWNLOAD_SUCCESS_TIP] = "下载模板成功,文件存放位置:%s"
+    dictCN[MSG_NO_PUBLISHED_TEMPLATE_TIP] = "暂无已发布的模板"
+    dictCN[MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR] = "下载模板失败:请检查当前用户对文件夹的读写权限,文件目录:%s"
+    dictCN[MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR] = "下载模板失败:磁盘空间不足,文件目录:%s"
+    dictCN[MSG_TEMPLATE_NOT_EXIST_ERROR] = "该模板不存在"
 }

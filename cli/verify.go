@@ -144,7 +144,7 @@ func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, 
         return nil, err
     }
     paramMap := parseInputParamToMap(cmdStr[3:])
-    return paramMap, config.CheckConfigureParam(paramMap, operation)
+    return paramMap, CheckSystemParams(paramMap, config.ConfigureParams[operation])
 }
 
 func checkMultiCmdInput(multiLevelCmd, checkParamSlice []string) bool {
@@ -393,13 +393,16 @@ func hasDuplicateParam(inputParams []string) error {
     copy(tempParams, inputParams)
     sort.Strings(tempParams)
     for index := 0; index < len(tempParams)-1; index++ {
+        paramKeyCur, paramValueCur := getParamDetail(tempParams[index])
+        if strings.Contains(paramValueCur, " -") {
+            return fmt.Errorf(util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
+        }
         if !isParam(tempParams[index]) || !isParam(tempParams[index+1]) {
             continue
         }
         if strings.EqualFold(tempParams[index], tempParams[index+1]) && isNoValueParam(tempParams[index]) {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, tempParams[index]))
         }
-        paramKeyCur, _ := getParamDetail(tempParams[index])
         paramKeyPost, _ := getParamDetail(tempParams[index+1])
         if paramKeyCur == paramKeyPost {
             cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKeyCur)
@@ -412,7 +415,10 @@ func hasDuplicateParam(inputParams []string) error {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, paramKeyCur))
         }
     }
-
+    _, paramValue := getParamDetail(tempParams[len(tempParams)-1])
+    if strings.Contains(paramValue, " -") {
+        return fmt.Errorf(util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
+    }
     return nil
 }
 
@@ -538,7 +544,7 @@ func checkTimeoutParams(commandStr []string) error {
     }
 
     if isReadTimeoutFromCommand && isConnectTimeoutFromCommand {
-        util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %gs and %gs respectively.", TimeoutMap[config.ReadTimeout].Seconds(), TimeoutMap[config.ConnectTimeout].Seconds()))
+        util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %gs and %gs respectively.", config.TimeoutMap[config.ReadTimeout].Seconds(), config.TimeoutMap[config.ConnectTimeout].Seconds()))
         return nil
     }
 
@@ -553,13 +559,13 @@ func checkTimeoutParams(commandStr []string) error {
     currentProfile, err := config.GetProfile(profileName)
     if err == nil {
         if !isConnectTimeoutFromCommand && currentProfile.ConnectTimeout > 0 {
-            TimeoutMap[config.ConnectTimeout] = time.Duration(currentProfile.ConnectTimeout) * time.Second
+            config.TimeoutMap[config.ConnectTimeout] = time.Duration(currentProfile.ConnectTimeout) * time.Second
         }
         if !isReadTimeoutFromCommand && currentProfile.ReadTimeout > 0 {
-            TimeoutMap[config.ReadTimeout] = time.Duration(currentProfile.ReadTimeout) * time.Second
+            config.TimeoutMap[config.ReadTimeout] = time.Duration(currentProfile.ReadTimeout) * time.Second
         }
     }
-    util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %gs and %gs respectively.", TimeoutMap[config.ReadTimeout].Seconds(), TimeoutMap[config.ConnectTimeout].Seconds()))
+    util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %gs and %gs respectively.", config.TimeoutMap[config.ReadTimeout].Seconds(), config.TimeoutMap[config.ConnectTimeout].Seconds()))
     return nil
 }
 
@@ -579,7 +585,7 @@ func setTimeout(key, value string, maxTimeout int) error {
         return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, key, config.MinTimeout, strconv.Itoa(maxTimeout)))
     }
     key = strings.TrimPrefix(key, config.CLIParamPrefix)
-    TimeoutMap[key] = time.Duration(timeout) * time.Second
+    config.TimeoutMap[key] = time.Duration(timeout) * time.Second
     return nil
 }
 
@@ -610,4 +616,32 @@ func checkParams(serviceCmd []string) error {
         return err
     }
     return checkTimeoutParams(serviceCmd)
+}
+
+// 校验系统级命令的参数
+func CheckSystemParams(paramMap map[string]string, sysParam []string) error {
+    var flag bool
+    for k := range paramMap {
+        flag = false
+        for _, param := range sysParam {
+            // 若参数等于系统参数或带cli-前缀的系统参数
+            if k == param || k == config.ReservedParamLib[param] {
+                flag = true
+                break
+            }
+        }
+        if !flag {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, k))
+        }
+
+        if paramMap[k] == util.NullString {
+            cliKey, ok := paramMap[config.ReservedParamLib[k]]
+            if !ok {
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, k))
+            } else if cliKey == util.NullString {
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.ReservedParamLib[k]))
+            }
+        }
+    }
+    return nil
 }

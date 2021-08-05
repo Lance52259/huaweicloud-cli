@@ -21,13 +21,19 @@ type Complete struct {
     Parameter   []string
 }
 
+var completeParam = map[string]map[string][]string{
+    configureOperate: confParameters,
+    logOperate:       logParameters,
+    templateOperate:  templateParameters,
+}
+
 // 进行命令自动补全
 func (complete *Complete) AutoCompletion() []prompt.Suggest {
     util.DebugMode = false
     args := complete.Args
     currentArgs := complete.CurrentArgs
-    TimeoutMap[config.ReadTimeout] = 500 * time.Millisecond
-    TimeoutMap[config.ConnectTimeout] = 200 * time.Millisecond
+    config.TimeoutMap[config.ReadTimeout] = 500 * time.Millisecond
+    config.TimeoutMap[config.ConnectTimeout] = 200 * time.Millisecond
     var resultList []prompt.Suggest
     // 校验参数是否重复及各参数的格式是否合法
     if !checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs) {
@@ -182,7 +188,7 @@ func (complete *Complete) getSystemParam() []prompt.Suggest {
             return systemOperationSuggest()
         }
     } else if len(args) == 2 {
-        return complete.getConfigureOrLogParam(serviceName, strings.ToLower(args[1]))
+        return complete.getSystemCommandParam(serviceName, strings.ToLower(args[1]))
     }
     return suggestList
 }
@@ -201,34 +207,21 @@ func completeMetaParam(params []string) []prompt.Suggest {
     return []prompt.Suggest{{Text: clear, Description: util.GetMessage(util.MSG_META_USAGE_TIP)}}
 }
 
-// 获取configure或log的相关参数
-func (complete *Complete) getConfigureOrLogParam(serviceName, apiName string) []prompt.Suggest {
-    if serviceName == configureOperate {
-        confParameter, ok := confParameters[apiName]
+// 获取configure/log/template的相关参数
+func (complete *Complete) getSystemCommandParam(serviceName, apiName string) []prompt.Suggest {
+    if paramList, ok := completeParam[serviceName]; ok {
+        sysParameter, ok := paramList[apiName]
         if !ok {
             return nil
         }
-        // 校验当前已输入的configure命令参数的合法性
-        if !complete.checkSysParamLegal(confParameter) {
+        // 校验当前已输入的configure/log/template命令参数的合法性
+        if !complete.checkSysParamLegal(sysParameter) {
             return nil
         }
         if strings.Contains(complete.CurrentArgs, util.EqualSign) {
             return complete.completeSysParamValues()
         }
-        return complete.getPromptSuggest(confParameter)
-    } else if serviceName == logOperate {
-        logParameter, ok := logParameters[apiName]
-        if !ok {
-            return nil
-        }
-        // 校验当前已输入的log命令参数的合法性
-        if !complete.checkSysParamLegal(logParameter) {
-            return nil
-        }
-        if strings.Contains(complete.CurrentArgs, util.EqualSign) {
-            return complete.completeSysParamValues()
-        }
-        return complete.getPromptSuggest(logParameter)
+        return complete.getPromptSuggest(sysParameter)
     }
     return nil
 }
@@ -627,7 +620,9 @@ func parseLineForAutoCompletion(line string, point int) []string {
             param = nil
         case '"':
             param = append(param, char)
-            if index > 0 && line[index-1] == '\\' {
+            if index == 1 && line[index-1] == '\\' {
+                continue
+            } else if index > 1 && line[index-1] == '\\' && line[index-2] != '\\' {
                 continue
             }
             inQuote = !inQuote
@@ -635,7 +630,6 @@ func parseLineForAutoCompletion(line string, point int) []string {
             param = append(param, char)
         }
     }
-
     return append(args, string(param))
 }
 
@@ -672,5 +666,13 @@ func buildSystemCommandSuggest() []prompt.Suggest {
         {Text: versionOperate, Description: util.GetMessage(util.MSG_VERSION_USAGE_TIP)},
         {Text: autoCompleteOperate, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP)},
         {Text: logOperate, Description: util.GetMessage(util.MSG_LOG_HELP_TIP)},
+        {Text: templateOperate, Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)},
+    }
+}
+
+func buildTemplateOperateSuggests() []prompt.Suggest {
+    return []prompt.Suggest{
+        {Text: config.ListOperation, Description: util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIP)},
+        {Text: config.DownloadOperation, Description: util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIP)},
     }
 }

@@ -247,7 +247,7 @@ func (c *Command) execute(cliContext *Context) {
         return
     }
     waitOpera := c.definition.Wait
-    if waitOpera != nil && isSuccess(response.StatusCode) {
+    if waitOpera != nil && util.IsSuccess(response.StatusCode) {
         waitCtx, err := buildWaitContext(cliContext, response)
         if err != nil {
             fmt.Println(util.CliError.FormatError(err), " Please check the command status by job id.")
