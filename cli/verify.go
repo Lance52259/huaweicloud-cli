@@ -395,7 +395,7 @@ func hasDuplicateParam(inputParams []string) error {
     for index := 0; index < len(tempParams)-1; index++ {
         paramKeyCur, paramValueCur := getParamDetail(tempParams[index])
         if strings.Contains(paramValueCur, " -") {
-            return fmt.Errorf("命令中参数的值以'\\\"'结尾时，为防止解析错误，请用'\\\\\"'替换")
+            return fmt.Errorf(util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
         }
         if !isParam(tempParams[index]) || !isParam(tempParams[index+1]) {
             continue
@@ -418,7 +418,7 @@ func hasDuplicateParam(inputParams []string) error {
     _, paramValue := getParamDetail(tempParams[len(tempParams)-1])
     fmt.Println(paramValue)
     if strings.Contains(paramValue, " -") {
-        return fmt.Errorf("命令中参数的值以'\\\"'结尾时，为防止解析错误，请用'\\\\\"'替换")
+        return fmt.Errorf(util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
     }
     return nil
 }

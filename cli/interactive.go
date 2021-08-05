@@ -53,7 +53,7 @@ func Executor(s string) {
     args, err := shlex.Split(cmdStr)
     if err != nil {
         if strings.Contains(err.Error(), "EOF found when expecting closing quote") {
-            util.UseError.Errorln("命令中参数的值以'\\\"'结尾时，为防止解析错误，请用'\\\\\"'替换")
+            util.UseError.Errorln(util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR))
             return
         }
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_INTERACTIVE_UNKNOWN_COMMAND_ERROR, err.Error()))
