@@ -17,10 +17,13 @@ type Column struct {
     Max     int       `yaml:"max"`
 }
 
-type TablePrintInfo struct {
-    Fields    []string // 表格化输出指定的字段
-    TablePath string   // 表格化输出指定的层级
-    Columns   []Column // 展示在表格中的属性
+type OutputInfo struct {
+    OutputFormat  string
+    JsonFilterKey string
+    TableRowsKey  string
+    TableColsKey  string
+    Fields        []string // 表格化输出指定的字段
+    TablePath     string   // 表格化输出指定的层级
 }
 
 type RowDefinition struct {
@@ -51,7 +54,7 @@ const (
     TableNum            = "No."
     EqualSign           = "="
     ParamPrefix         = "--"
-    ArraySuffx          = ".[N]"
+    ArraySuffix         = ".[N]"
     AnonymousString     = "****"
     Asterisk            = "*"
     ParamArray          = "[N]"
@@ -121,7 +124,7 @@ var (
         2: logrus.ErrorLevel,
     }
     ErrorCodeSlice       = []string{"error_code", "error.code", "Error.Code", "errorCode", "errCode", "errorcode", "error.error_code", "details.code", "badRequest.code", "code"}
-    getLineColsAndValues = map[reflect.Kind]func(*TablePrintInfo, interface{}, int){
+    getLineColsAndValues = map[reflect.Kind]func(*OutputInfo, interface{}, int){
         reflect.Map:     getMapKind,
         reflect.Array:   getArrayKind,
         reflect.Slice:   getArrayKind,
@@ -136,8 +139,6 @@ var (
         reflect.Float64: getBasicKind,
         reflect.Uint8:   getBasicKind,
     }
-    RowParamKey  = "output-rows"
-    ColsParamKey = "output-cols"
 )
 
 const (

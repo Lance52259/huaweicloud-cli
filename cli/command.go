@@ -25,6 +25,7 @@ type Command struct {
     isHelp              bool                     // 是否是 帮助命令
     isAutoComplete      bool                     // 是否是 自动补全
     operationDefinition meta.OperationDefinition // 目标接口的region和版本信息
+    Output              *util.OutputInfo         // 输出格式相关的信息
 
     // context解析后接口调用前调用
     HandleBeforeRequest func(*Context, *meta.CLIRequest) error

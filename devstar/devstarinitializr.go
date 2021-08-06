@@ -98,6 +98,9 @@ func showDetail(list *Templates) {
         if err != nil {
             util.Errorln(err)
             return
+        } else if templateNum < 0 {
+            util.Errorln(fmt.Sprintf("Selected Serial Number should be greater than 0"))
+            return
         } else if templateNum > len(list.Templates)-1 {
             util.Errorln(fmt.Sprintf("The index is out of range. Length: %v; index: %v", len(list.Templates), templateNum))
             return

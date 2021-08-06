@@ -155,9 +155,12 @@ func assembleTemplateAttribute(templates []interface{}) (string, string, error) 
 }
 
 func templatesTableOutput(paramMap map[string]string, result string, colField string) {
-    tableParam := getOutPutParamsFromMap(paramMap)
+    outputInfo := BuildInitOutputInfo()
+    tableParam := getOutPutParamsFromMap(outputInfo, paramMap)
     if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
-        fmt.Println(result)
+        // 对json结果进行JMESPath查询过滤并输出
+        outputInfo.TablePath = tableParam[3]
+        jMESPathAndPrintln([]byte(result), outputInfo, nil)
         return
     }
     if len(tableParam[1]) == 0 && tableParam[0] == "templates" {
@@ -170,7 +173,7 @@ func templatesTableOutput(paramMap map[string]string, result string, colField st
         }
         tableParam[1] += "detail_url"
     }
-    systemCommandTableOutPut(tableParam, result, paramMap)
+    buildTableParamAndOutPut(outputInfo, tableParam, result)
 }
 
 func sendRequestAndCheckResponse(request *http.Request) (*http.Response, error) {

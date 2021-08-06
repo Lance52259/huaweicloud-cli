@@ -3,7 +3,6 @@ package meta
 
 import (
     "github.com/c-bata/go-prompt"
-    "hwcloudcli/util"
 )
 
 type CLIRequest struct {
@@ -54,7 +53,6 @@ type ApiDefinition struct {
     Description string               `yaml:"description"`
     Request     CLIRequest           `yaml:"request"`
     Wait        *WaitDefinition      `yaml:"wait"`
-    Output      *util.TablePrintInfo `yaml:"output"`
     GroupId     string               `yaml:"groupId"`
     UpdateTime  int64                `yaml:"updateTime"`
     Version     string               `yaml:"version"`

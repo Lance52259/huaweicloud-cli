@@ -206,11 +206,11 @@ func (ctx *Context) assembleSpecialsQueryArrayParams(v meta.InnerParam, isSpecia
                 isSpecialsFlag = true
                 continue
             }
-            queryStr += addSign + strings.TrimSuffix(v.ParamName, util.ArraySuffx) + util.EqualSign + paramValue
+            queryStr += addSign + strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign + paramValue
         }
     }
     if isSpecialsFlag && len(queryStr) > 0 {
-        queryStr = addSign + strings.TrimSuffix(v.ParamName, util.ArraySuffx) + util.EqualSign + strings.TrimSuffix(queryStr, util.Comma)
+        queryStr = addSign + strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign + strings.TrimSuffix(queryStr, util.Comma)
     }
     return queryStr
 }
@@ -339,7 +339,7 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
     }
     if bodyStr, ok := preRequest.Body.(string); ok && len(bodyStr) > 0 {
         fmt.Println()
-        util.PrintPrettyJson(bodyStr, write)
+        util.FormatPrintJsonResult(bodyStr, write)
     } else if bodyStr, ok := preRequest.Body.([]uint8); ok && len(bodyStr) > 0 && strings.Contains(preRequest.ContentType, xmlContentType) {
         fmt.Println()
         fmt.Println(string(bodyStr))
@@ -383,7 +383,7 @@ func (ctx *Context) assembleHeaderArrayParam(v meta.InnerParam, cliRequest *meta
 }
 
 func (ctx *Context) assembleHeader(v meta.InnerParam, cliRequest *meta.CLIRequest, symbol string) error {
-    headerArrayParam := util.ParamPrefix + strings.TrimSuffix(v.ParamName, util.ArraySuffx) + util.EqualSign
+    headerArrayParam := util.ParamPrefix + strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign
     flag := false
     for i := 0; i < len(ctx.headerParams); i++ {
         paramKey, paramValue := getParamDetail(ctx.headerParams[i])
@@ -428,7 +428,7 @@ func (ctx *Context) buildPathParams(cliRequest *meta.CLIRequest, templateCtx map
         } else {
             ctx.assemblePathBasicParam(v, templateCtx)
         }
-        if _, ok := templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)]; !ok && v.Required && !isInParamWhitelist(v, ctx.command.serviceCategory) {
+        if _, ok := templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffix)]; !ok && v.Required && !isInParamWhitelist(v, ctx.command.serviceCategory) {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, v.ParamName))
         }
     }
@@ -466,7 +466,7 @@ func (ctx *Context) assemblePathSwaggerTwo(v meta.InnerParam, templateCtx map[st
         }
     }
     if headerArrayParam != util.NullString {
-        templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)] = strings.TrimSuffix(headerArrayParam, util.CollectionFormat[v.CollectionFormat])
+        templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = strings.TrimSuffix(headerArrayParam, util.CollectionFormat[v.CollectionFormat])
     }
 }
 
@@ -484,7 +484,7 @@ func (ctx *Context) assemblePathSwaggerThree(v meta.InnerParam, templateCtx map[
             }
         }
         if v.Style == util.SwaggerThreeMatrixStyle && v.Explode {
-            headerArrayParam += strings.TrimSuffix(tempKey, util.ArraySuffx) + util.EqualSign + paramValue + util.Semicolon
+            headerArrayParam += strings.TrimSuffix(tempKey, util.ArraySuffix) + util.EqualSign + paramValue + util.Semicolon
         }
         if v.Style == util.SwaggerThreeMatrixStyle && !v.Explode {
             headerArrayParam += paramValue + util.Comma
@@ -495,15 +495,15 @@ func (ctx *Context) assemblePathSwaggerThree(v meta.InnerParam, templateCtx map[
     }
     for key, val := range util.StyleMap {
         if v.Style == key {
-            templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)] = strings.TrimSuffix(headerArrayParam, val)
+            templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = strings.TrimSuffix(headerArrayParam, val)
         }
     }
 
     if v.Style == util.SwaggerThreeMatrixStyle {
         if v.Explode {
-            templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)] = strings.TrimSuffix(headerArrayParam, util.Semicolon)
+            templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = strings.TrimSuffix(headerArrayParam, util.Semicolon)
         } else {
-            templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffx)] = strings.TrimSuffix(v.ParamName, util.ArraySuffx) + util.EqualSign + strings.TrimSuffix(headerArrayParam, util.Comma)
+            templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign + strings.TrimSuffix(headerArrayParam, util.Comma)
         }
     }
 }

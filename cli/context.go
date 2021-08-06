@@ -51,6 +51,9 @@ func NewCLIContext(command *Command, inputParams []string, regionValue string) (
     if err != nil {
         return nil, err
     }
+    if err := checkAndSetOutputParams(cliContext, command); err != nil {
+        return nil, util.UseError.FormatError(err.Error())
+    }
 
     err = cliContext.setProfile(regionValue)
     if err != nil {
@@ -489,13 +492,13 @@ func SetInnerRequestFlag() {
 
 // 从切片中获取与表格化输出相关的CLI系统参数的值,入参的切片参数已做优先级筛选：cli-xx优先于xx
 // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值;
-func getOutPutParamsFromSlice(paramSlice []string) (tableParam [3]string) {
+func getOutPutParamsFromSlice(paramSlice []string) (tableParam [4]string) {
     if len(paramSlice) == 0 {
         return
     }
     for _, inputParam := range paramSlice {
         paramKey, paramValue := getParamDetail(inputParam)
-        for k, v := range config.ConfigureListParam {
+        for k, v := range config.OutputFormatParams {
             if paramKey == v || paramKey == config.ReservedParamLib[v] {
                 tableParam[k] = paramValue
                 break
@@ -506,7 +509,7 @@ func getOutPutParamsFromSlice(paramSlice []string) (tableParam [3]string) {
 }
 
 // 检查当前入参是否是CLI系统参数
-func checkIsReservedParam(targetParam string) (cliReservedParam, nonCliReservedParam bool) {
+func checkIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
     for _, v := range config.ConflictReservedParamLib {
         if targetParam == v {
             return false, true

@@ -83,42 +83,41 @@ func getItemValueByName(inputs []string, target string) string {
     return util.NullString
 }
 
-func setTableParams(cliContext *Context, apiDef *meta.ApiDefinition) error {
+func checkAndSetOutputParams(cliContext *Context, command *Command) error {
+    command.Output = config.BuildInitOutputInfo()
     paramSlice := cliContext.options
     if len(paramSlice) == 0 {
         return nil
     }
-    var tableParam [3]string
-    // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值;
+    var tableParam [4]string
+    // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值; 3.json-filter的值
     for _, inputParam := range paramSlice {
         paramKey, paramValue := getParamDetail(inputParam)
-        for k, v := range config.ConfigureListParam {
-            if strings.Trim(paramValue, util.OneSpaceStr) == util.NullString {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
-            }
+        if strings.Trim(paramValue, util.OneSpaceStr) == util.NullString {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+        }
+        for k, v := range config.OutputFormatParams {
             if paramKey == v || paramKey == config.ReservedParamLib[v] {
                 tableParam[k] = paramValue
+                config.SetOutputParamKey(command.Output, paramKey)
                 break
             }
         }
-        if paramKey == config.OutputColsWithCli {
-            util.ColsParamKey = config.OutputColsWithCli
-        }
-
-        if paramKey == config.OutputRowsWithCli {
-            util.RowParamKey = config.OutputRowsWithCli
-        }
     }
-
+    if len(tableParam[3]) != 0 {
+        if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 && len(tableParam[2]) == 0 {
+            command.Output.TablePath = tableParam[3]
+            return nil
+        }
+        return fmt.Errorf(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
+    }
     if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
         return nil
     }
-
+    command.Output.OutputFormat = config.TableFormat
     cols, rows := config.GetColAndRowValues(tableParam)
-    apiDef.Output = &util.TablePrintInfo{
-        TablePath: rows,
-        Fields:    cols,
-    }
+    command.Output.TablePath = rows
+    command.Output.Fields = cols
     return nil
 }
 
@@ -248,7 +247,7 @@ func checkRequiredParam(command *Command, inputParams []string) error {
         }
     }
 
-    if len(missedRequiredParam) < 1 {
+    if len(missedRequiredParam) <= 0 {
         return nil
     }
     if len(missedRequiredParam) == 1 {
@@ -389,6 +388,9 @@ func getContentTypeParam(headers []string) bool {
 }
 
 func hasDuplicateParam(inputParams []string) error {
+    if len(inputParams) <= 1 {
+        return nil
+    }
     tempParams := make([]string, len(inputParams))
     copy(tempParams, inputParams)
     sort.Strings(tempParams)
@@ -410,7 +412,7 @@ func hasDuplicateParam(inputParams []string) error {
                 return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, paramKeyCur, supportJsonInputUrl))
             }
             if nonCliReservedParam {
-                return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, paramKeyCur, paramKeyCur, paramKeyCur))
+                return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, paramKeyCur, paramKeyCur, config.ReservedParamLib[paramKeyCur]))
             }
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, paramKeyCur))
         }
@@ -424,46 +426,22 @@ func hasDuplicateParam(inputParams []string) error {
 
 // 校验补全时的参数格式和是否重复
 func checkCompParamFormatAndDup(inputParams []string, currentParam string) bool {
-    var currentParamKey string
     if isParam(currentParam) && strings.Contains(currentParam, util.EqualSign) {
-        currentParamKey, _ = getParamDetail(currentParam)
+        inputParams = append(inputParams, currentParam)
     }
-    sort.Strings(inputParams)
-    var param string
-    var preParam string
-    isHelp := util.IsHelp(inputParams)
-    for index := 0; index < len(inputParams); index++ {
-        // 若当前输入行中有不规范参数，不再自动提示补全参数
-        param = inputParams[index]
-        if index > 0 {
-            preParam = inputParams[index-1]
-        }
-        if !isParam(param) {
-            if strings.EqualFold(param, yes) && !strings.EqualFold(preParam, param) {
-                continue
-            }
-            return false
-        }
-        paramKeyCur, paramValue := getParamDetail(param)
-        if paramValue == util.NullString && !isHelp && !isNoValueParam(param) {
-            return false
-        }
-        // 判断重复参数
-        if paramKeyCur == currentParamKey {
-            return false
-        }
-        if index == 0 {
-            continue
-        }
-        if strings.EqualFold(param, preParam) && isNoValueParam(param) {
-            return false
-        }
-        preParamKey, _ := getParamDetail(preParam)
-        if paramKeyCur == preParamKey {
+    // 校验参数是否重复
+    err := hasDuplicateParam(inputParams)
+    if err != nil {
+        return false
+    }
+    if util.IsHelp(inputParams) {
+        return true
+    }
+    for _, v := range inputParams {
+        if !checkParamFormat(v) {
             return false
         }
     }
-
     return true
 }
 
@@ -523,9 +501,12 @@ func SetCliIsMutual(commandStr []string) {
 }
 
 // 预处理readTimeout和connectTimeout的值:默认cli-xxx优先处理
-func checkTimeoutParams(commandStr []string) error {
+func checkParamsFormatAndTimeoutParams(commandParam []string) error {
     var paramsMap = make(map[string]string)
-    for _, v := range commandStr {
+    for _, v := range commandParam {
+        if !checkParamFormat(v) {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, v))
+        }
         paramKey, paramValue := getParamDetail(v)
         if util.IsElemInSlice(paramKey, timeoutParamList) {
             paramsMap[paramKey] = paramValue
@@ -612,15 +593,16 @@ func checkParams(serviceCmd []string) error {
     if util.IsHelp(serviceCmd) {
         return nil
     }
-    if err := checkParamsFormat(serviceCmd); err != nil {
-        return err
-    }
-    return checkTimeoutParams(serviceCmd)
+    return checkParamsFormatAndTimeoutParams(serviceCmd)
 }
 
-// 校验系统级命令的参数
+// 校验系统级命令的参数是否是该命令允许输入的参数；同时校验参数是否输入了多种指定output类型的参数
 func CheckSystemParams(paramMap map[string]string, sysParam []string) error {
     var flag bool
+    jMESPathParam := []string{config.JsonFilter, config.JsonFilterWithCli}
+    tableOutputParam := []string{config.OutputRows, config.OutputCols, config.OutputNum, config.OutputRowsWithCli, config.OutputColsWithCli, config.OutputNumWithCli}
+    jMESParam := false
+    tableParam := false
     for k := range paramMap {
         flag = false
         for _, param := range sysParam {
@@ -641,6 +623,14 @@ func CheckSystemParams(paramMap map[string]string, sysParam []string) error {
             } else if cliKey == util.NullString {
                 return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.ReservedParamLib[k]))
             }
+        }
+        if util.IsElemInSlice(k, jMESPathParam) {
+            jMESParam = true
+        } else if util.IsElemInSlice(k, tableOutputParam) {
+            tableParam = true
+        }
+        if jMESParam && tableParam {
+            return fmt.Errorf(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
         }
     }
     return nil
