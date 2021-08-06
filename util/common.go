@@ -199,17 +199,13 @@ func FormatPrintJsonResult(jsonStr string, write io.Writer) {
         CLIDebug("Failed to indent the bytes: " + err.Error())
         CliError.Errorln(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
         CliLogError(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
-        if write == nil {
-            fmt.Println(jsonStr)
-        } else {
-            fmt.Fprintf(write, "%s\n", jsonStr)
-        }
-        return
+    } else {
+        jsonStr = formatJsonStr.String()
     }
     if write == nil {
-        fmt.Println(formatJsonStr.String())
+        fmt.Println(jsonStr)
     } else {
-        fmt.Fprintf(write, "%s\n", formatJsonStr.String())
+        fmt.Fprintf(write, "%s\n", jsonStr)
     }
 }
 
@@ -236,7 +232,7 @@ func replaceUnicodeAndFilterResult(outputDef *OutputInfo, originStr, service str
         originValue = originStr
     }
 
-    if service == NullString && outputDef.TablePath == NullString {
+    if service == NullString && outputDef.FilterExpression == NullString {
         return originValue, NullString
     }
     var dateMap interface{}
@@ -253,10 +249,10 @@ func replaceUnicodeAndFilterResult(outputDef *OutputInfo, originStr, service str
 
 // 根据jsonFilter的值对json结果进行过滤
 func GetFilteredJsonResult(dateMap interface{}, originValue string, outputInfo *OutputInfo) string {
-    if outputInfo.TablePath == NullString {
+    if outputInfo.FilterExpression == NullString {
         return originValue
     }
-    result, err := getSpecifiedValueForJson(outputInfo.TablePath, dateMap, outputInfo.JsonFilterKey)
+    result, err := getSpecifiedValueForJson(outputInfo.FilterExpression, dateMap, outputInfo.JsonFilterKey)
     if err != nil {
         CLIDebug("Failed to filter the json result: " + err.Error())
         Warnln(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))

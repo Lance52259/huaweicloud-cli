@@ -1526,14 +1526,6 @@ func doOutput(result string, response *http.Response, cliContext *Context) {
     }
 }
 
-func getOutputFormat(cliContext *Context) string {
-    tableParam := getOutPutParamsFromSlice(cliContext.options)
-    if tableParam[0] != util.NullString || tableParam[1] != util.NullString {
-        return config.TableFormat
-    }
-    return config.RawFormat
-}
-
 // 格式化输出：表格打印或json打印
 func processOutput(body string, outputDef *util.OutputInfo) {
     if len(body) == 0 {

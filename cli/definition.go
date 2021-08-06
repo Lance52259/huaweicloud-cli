@@ -288,8 +288,8 @@ var (
     systemCommand     = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate, logOperate, templateOperate}
     configureSetParam = []string{paramProfile, paramMode, paramRegion, paramAccessKey, paramSecretKey, paramXAuthToken,
         paramSecurityToken, paramLang, paramProjectId, paramDomainId, paramConnectTimeOut, paramReadTimeOut, paramRetryCount}
-    configureShowParam   = []string{paramProfile, paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter}
-    configureListParam   = []string{paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter}
+    configureShowParam    = []string{paramProfile, paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter}
+    configureListParam    = []string{paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter}
     configureDeleteParam  = []string{paramProfile}
     logParam              = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}
     templateListParam     = []string{paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter}
@@ -301,7 +301,7 @@ var (
     cliSysParamWhiteList  = []string{util.ParamDebug, yes, paramHelp}
     regionConflictApi     = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0", "RDS/CreateInstance"}
     CustomizeBodyApi      = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/AddToPersonalSpace", "Meeting/ShowMeetingFileList/v1", "Meeting/ShowMeetingFileList"}
-    AkSkAuthentication   = []string{config.AccessKey, config.SecretKey, config.SecurityToken}
+    AkSkAuthentication    = []string{config.AccessKey, config.SecretKey, config.SecurityToken}
     UserAuthentication    = []string{config.UserName, config.Password, config.Domain}
     TokenAuthentication   = []string{config.XAuthToken}
     timeoutParamList      = []string{config.ConnectTimeout, config.ReadTimeout, config.ConnectTimeoutWithCli,

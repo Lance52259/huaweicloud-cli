@@ -269,7 +269,7 @@ func TestReplaceUnicode(t *testing.T) {
         "name": "大哈哈发fd打钱100"
     }
 }`
-    outputInfo := &OutputInfo{TablePath: NullString}
+    outputInfo := &OutputInfo{FilterExpression: NullString}
     unicodeStr, _ := replaceUnicodeAndFilterResult(outputInfo, input, NullString)
     assert.Equal(t, output, unicodeStr)
     _, errorCenterStr := replaceUnicodeAndFilterResult(outputInfo, input, "HWCloudCliTest")
@@ -304,7 +304,7 @@ func TestPrintPrettyJson(t *testing.T) {
     }
 }`
     write := new(bytes.Buffer)
-    outputInfo := &OutputInfo{TablePath: NullString}
+    outputInfo := &OutputInfo{FilterExpression: NullString}
     PrintPrettyJson(outputInfo, input, write)
     expect := `{
   "test": {
@@ -486,7 +486,7 @@ func TestIsElemInSlice(t *testing.T) {
 }
 
 func TestGetPrettyJson(t *testing.T) {
-    outputInfo := &OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", TablePath: NullString}
+    outputInfo := &OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: NullString}
     inputStr := "aa"
     stringOutput, errorCenterStr := GetPrettyJson(outputInfo, inputStr, "HWCloudCliTest")
     assert.Contains(t, stringOutput, "aa")
@@ -504,7 +504,7 @@ func TestGetPrettyJson(t *testing.T) {
     assert.Contains(t, errorCenterStr, "HWCloudCliTest.0005")
 
 
-    outputInfo.TablePath = "error.error_code"
+    outputInfo.FilterExpression = "error.error_code"
     stringOutput, errorCenterStr = GetPrettyJson(outputInfo, inputStr, "HWCloudCliTest")
     assert.Equal(t, stringOutput, "\"HWCloudCliTest.0005\"")
     assert.Contains(t, errorCenterStr, "HWCloudCliTest.0005")
@@ -668,19 +668,19 @@ func TestGetFilteredJsonResult(t *testing.T) {
     if err != nil {
         return
     }
-    outputInfo := &OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", TablePath: NullString}
+    outputInfo := &OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: NullString}
     jsonResult := GetFilteredJsonResult(dateMap, originStr, outputInfo)
     assert.Equal(t, originStr, jsonResult)
 
-    outputInfo.TablePath = "["
+    outputInfo.FilterExpression = "["
     jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
     assert.Equal(t, originStr, jsonResult)
 
-    outputInfo.TablePath = "test"
+    outputInfo.FilterExpression = "test"
     jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
     assert.Equal(t, originStr, jsonResult)
 
-    outputInfo.TablePath = "name"
+    outputInfo.FilterExpression = "name"
     jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
     assert.Equal(t, "\"test\"", jsonResult)
 }

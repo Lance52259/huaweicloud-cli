@@ -93,7 +93,7 @@ func checkAndSetOutputParams(cliContext *Context, command *Command) error {
     // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值; 3.json-filter的值
     for _, inputParam := range paramSlice {
         paramKey, paramValue := getParamDetail(inputParam)
-        if strings.Trim(paramValue, util.OneSpaceStr) == util.NullString {
+        if strings.TrimSpace(paramValue) == util.NullString {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
         }
         for k, v := range config.OutputFormatParams {
@@ -106,7 +106,7 @@ func checkAndSetOutputParams(cliContext *Context, command *Command) error {
     }
     if len(tableParam[3]) != 0 {
         if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 && len(tableParam[2]) == 0 {
-            command.Output.TablePath = tableParam[3]
+            command.Output.FilterExpression = tableParam[3]
             return nil
         }
         return fmt.Errorf(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
@@ -116,7 +116,7 @@ func checkAndSetOutputParams(cliContext *Context, command *Command) error {
     }
     command.Output.OutputFormat = config.TableFormat
     cols, rows := config.GetColAndRowValues(tableParam)
-    command.Output.TablePath = rows
+    command.Output.FilterExpression = rows
     command.Output.Fields = cols
     return nil
 }
@@ -500,7 +500,7 @@ func SetCliIsMutual(commandStr []string) {
     }
 }
 
-// 预处理readTimeout和connectTimeout的值:默认cli-xxx优先处理
+// 校验参数的格式是否合法；同时预处理readTimeout和connectTimeout的值:默认cli-xxx优先处理
 func checkParamsFormatAndTimeoutParams(commandParam []string) error {
     var paramsMap = make(map[string]string)
     for _, v := range commandParam {

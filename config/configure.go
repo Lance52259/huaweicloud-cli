@@ -934,7 +934,7 @@ func printResultByOutPutParams(paramMap map[string]string, jsonStr []byte, write
     outputValues := getOutPutParamsFromMap(outputInfo, paramMap)
     if len(outputValues[0]) == 0 && len(outputValues[1]) == 0 {
         // 对json结果进行JMESPath查询过滤并输出
-        outputInfo.TablePath = outputValues[3]
+        outputInfo.FilterExpression = outputValues[3]
         jMESPathAndPrintln(jsonStr, outputInfo, write)
         return
     }
@@ -949,7 +949,7 @@ func BuildInitOutputInfo() *util.OutputInfo {
 
 // 对结果进行JMESPath查询过滤
 func jMESPathAndPrintln(jsonStr []byte, outputInfo *util.OutputInfo, write io.Writer) {
-    if outputInfo.TablePath == util.NullString {
+    if outputInfo.FilterExpression == util.NullString {
         util.FormatPrintJsonResult(string(jsonStr), write)
         return
     }
@@ -1026,7 +1026,7 @@ func List(paramMap map[string]string) {
 func buildTableParamAndOutPut(outputInfo *util.OutputInfo, outputValues [4]string, body string) {
     outputInfo.OutputFormat = TableFormat
     cols, rows := GetColAndRowValues(outputValues)
-    outputInfo.TablePath = rows
+    outputInfo.FilterExpression = rows
     outputInfo.Fields = cols
     util.TableOutput(body, outputInfo)
 }
@@ -1236,7 +1236,6 @@ func getOutPutParamsFromMap(outputInfo *util.OutputInfo, paramMap map[string]str
                 SetOutputParamKey(outputInfo, ReservedParamLib[v])
                 targetValue[k] = valueWithCli
             } else {
-                SetOutputParamKey(outputInfo, v)
                 targetValue[k] = value
             }
         } else if valueWithCli, ok2 := paramMap[ReservedParamLib[v]]; ok2 {

@@ -245,3 +245,30 @@ func TestGetColsRowValue(t *testing.T) {
     rowValue := getColsRowValue(rowParam, "output-cols")
     assert.Equal(t, []string{"abv202006180909", "cn-north-7"}, rowValue)
 }
+
+func TestGetSpecifiedValueForJson(t *testing.T) {
+    inputStruct := map[string]interface{}{
+        "response_header": map[string]interface{}{
+            "Cache-Control": []interface{}{"no-cache", "no-store", "must-revalidate",},
+            "Connection":    []interface{}{"keep-alive",},
+        },
+        "response_body": map[string]interface{}{
+            "token": map[string]interface{}{
+                "expires_at": "2021-08-07T07:39:58.055000Z",
+                "methods": []interface{}{
+                    "password",},},},
+    }
+    valueForJson, err := getSpecifiedValueForJson("response_header.Cache-Control[0]", inputStruct, "json-filter")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, "no-cache", valueForJson)
+
+    valueForJson, err = getSpecifiedValueForJson("response_header.Cache-Control", inputStruct, "json-filter")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, []interface{}{"no-cache", "no-store", "must-revalidate"}, valueForJson)
+}

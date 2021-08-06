@@ -141,7 +141,7 @@ func TestCheckAndSetOutputParams(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Equal(t, "ListAllMyBucketsResult.Buckets.Bucket[0]", command.Output.TablePath)
+    assert.Equal(t, "ListAllMyBucketsResult.Buckets.Bucket[0]", command.Output.FilterExpression)
     assert.Len(t, command.Output.Fields, 3)
 
     cliContext.options = []string{"--cli-region=cn-north-7", "--cli-output-cols=Name,CreationDate", "--cli-output-rows="}
@@ -630,7 +630,7 @@ func TestSetCliIsMutual(t *testing.T) {
     assert.True(t, config.IsMutual)
 }
 
-func TestCheckTimeoutParams(t *testing.T) {
+func TestCheckParamsFormatAndTimeoutParams(t *testing.T) {
     cmd := []string{"--cli-profile=testTime", "--read-timeout=1", "--connect-timeout=2"}
     err := checkParamsFormatAndTimeoutParams(cmd)
     assert.Nil(t, err)

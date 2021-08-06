@@ -780,31 +780,9 @@ func TestDoOutput(t *testing.T) {
     outputInfo := config.BuildInitOutputInfo()
     command := Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx", Output: outputInfo}
     cliContext.command = &command
-    optionsParam := []string{"--output=raw"}
-    cliContext.options = optionsParam
     doOutput(result, response, cliContext)
     assert.True(t, true)
 
-}
-
-func TestGetOutputFormat(t *testing.T) {
-    util.InnerRequestFlag = true
-    cliContext := &Context{}
-    cliContext.inputParams = []string{}
-    command := Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx"}
-    cliContext.command = &command
-    optionsParam := []string{"--output=raw"}
-    cliContext.options = optionsParam
-    format := getOutputFormat(cliContext)
-    assert.Equal(t, config.RawFormat, format)
-    inputParam := []string{"--CLI-output-cols=xxx"}
-    cliContext.options = inputParam
-    format = getOutputFormat(cliContext)
-    assert.Equal(t, config.RawFormat, format)
-    inputParam = []string{"--cli-output-cols=xxx"}
-    cliContext.options = inputParam
-    format = getOutputFormat(cliContext)
-    assert.Equal(t, config.TableFormat, format)
 }
 
 func TestCheckMapAllKeyIsEmpty(t *testing.T) {

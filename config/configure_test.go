@@ -805,7 +805,7 @@ func TestPrintResultAccordingToFormat(t *testing.T) {
 func TestJMESPathAndPrintln(t *testing.T) {
     write.Reset()
     outputInfo := BuildInitOutputInfo()
-    outputInfo.TablePath = "cliJsonFilter"
+    outputInfo.FilterExpression = "cliJsonFilter"
     inputStr := `{"cli-json-filter":"mode","json-filter":"aa.cc","outputCols":"accessKeyId","output-num":"false"}`
     jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
     except := `{
@@ -818,18 +818,17 @@ func TestJMESPathAndPrintln(t *testing.T) {
     assert.Equal(t, except, write.String())
 
     write.Reset()
-    outputInfo.TablePath = "outputCols"
+    outputInfo.FilterExpression = "outputCols"
     jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
     assert.Equal(t, "\"accessKeyId\"\n", write.String())
 
     write.Reset()
-    outputInfo.TablePath = util.NullString
+    outputInfo.FilterExpression = util.NullString
     jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
-
     assert.Equal(t, except, write.String())
 
     write.Reset()
-    outputInfo.TablePath = JsonFilterWithCli
+    outputInfo.FilterExpression = JsonFilterWithCli
     jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
     assert.Equal(t, "\"mode\"\n", write.String())
 }

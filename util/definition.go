@@ -18,12 +18,12 @@ type Column struct {
 }
 
 type OutputInfo struct {
-    OutputFormat  string
-    JsonFilterKey string
-    TableRowsKey  string
-    TableColsKey  string
-    Fields        []string // 表格化输出指定的字段
-    TablePath     string   // 表格化输出指定的层级
+    OutputFormat     string
+    JsonFilterKey    string
+    TableRowsKey     string
+    TableColsKey     string
+    Fields           []string // 表格化输出指定的字段
+    FilterExpression string   // 表格化输出指定的层级
 }
 
 type RowDefinition struct {

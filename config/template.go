@@ -159,7 +159,7 @@ func templatesTableOutput(paramMap map[string]string, result string, colField st
     tableParam := getOutPutParamsFromMap(outputInfo, paramMap)
     if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
         // 对json结果进行JMESPath查询过滤并输出
-        outputInfo.TablePath = tableParam[3]
+        outputInfo.FilterExpression = tableParam[3]
         jMESPathAndPrintln([]byte(result), outputInfo, nil)
         return
     }

@@ -95,9 +95,6 @@ func (complete *Complete) checkSysParamLegal(paramCommand []string) bool {
     if isParam(complete.CurrentArgs) && strings.Contains(complete.CurrentArgs, util.EqualSign) {
         inputParam = append(inputParam, complete.CurrentArgs)
     }
-    if len(inputParam) == 0 {
-        return true
-    }
     for _, param := range paramCommand {
         for i := len(inputParam) - 1; i >= 0; i-- {
             inputParamKey, _ := getParamDetail(inputParam[i])
@@ -162,9 +159,8 @@ func isConflictsParam(currentParamKey string, suggestParam string) bool {
 func paramEqualsSysCommandParam(inputParam, param string) bool {
     if isNoValueParam(param) {
         return strings.EqualFold(inputParam, param)
-    } else {
-        return inputParam == param[2:]
     }
+    return inputParam == param[2:]
 }
 
 func PrintAutoComplete(services []prompt.Suggest, currentArgs string) {
@@ -224,7 +220,7 @@ func completeMetaParam(params []string) []prompt.Suggest {
         if strings.EqualFold(paramHelp, param) || strings.EqualFold(clear, param) {
             return nil
         }
-        if !util.IsContainParam(param, []string{util.ParamDebug, yes, paramHelp}) {
+        if !util.IsContainParam(param, cliSysParamWhiteList) {
             return nil
         }
     }
