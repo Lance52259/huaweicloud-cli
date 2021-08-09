@@ -20,11 +20,12 @@ func (complete *Complete) getHiddenParams(compCommand *Command, itemParamMap, us
         printHiddenParams = denyAkSkHiddenParams
     }
     sort.Sort(UserParamSlice(complete.Parameter))
-    // 命令行中已有参数不重复提示
-    for _, inputParam := range complete.Parameter {
-        paramKey, _ := getParamDetail(inputParam)
+    // 命令行中已有参数不重复提示.入参转换为map,方便后续处理
+    paramMap := parseInputParamToMap(complete.Parameter)
+    for _, param := range complete.Parameter {
+        paramKey, paramValue := getParamDetail(param)
         // 校验已输入参数是否是允许输入的系统参数/接口参数
-        originParamKey, isItemParam := checkInputParamAllow(paramKey, compCommand.definition.Params)
+        originParamKey, isItemParam := checkInputParamAllow(paramKey, unquoteValue(paramValue), paramMap, compCommand.definition.Params)
         if originParamKey == util.NullString {
             return nil, hasRegion, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
         }
@@ -127,13 +128,23 @@ func ItemParamKey(itemParamMap map[string]string, param meta.InnerParam, descrip
     return itemPrompt
 }
 
-// 校验自动补全时已输入参数是否是允许输入的系统参数/接口参数
-func checkInputParamAllow(paramKey string, apiParams []meta.InnerParam) (string, bool) {
+// 校验自动补全时已输入参数是否是允许输入的系统参数/接口参数;同时校验参数值是否为空
+func checkInputParamAllow(paramKey, paramValue string, paramMap map[string]string, apiParams []meta.InnerParam) (string, bool) {
     if util.IsContainParam(paramKey, apiNoValueParamList) {
         return paramKey, false
     }
     cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKey)
-    if cliReservedParam || nonCliReservedParam {
+    if cliReservedParam {
+        if paramValue == util.NullString {
+            return util.NullString, false
+        }
+        return paramKey, false
+    } else if nonCliReservedParam {
+        if paramValue == util.NullString {
+            if _, ok := paramMap[config.ReservedParamLib[paramKey]]; !ok {
+                return util.NullString, false
+            }
+        }
         return paramKey, false
     }
     originParamKey := replaceDigits(paramKey)
@@ -142,10 +153,17 @@ func checkInputParamAllow(paramKey string, apiParams []meta.InnerParam) (string,
     for index := 0; index < len(apiParams); index++ {
         innerParam = apiParams[index]
         if paramMach, _ = checkIsParamObject(innerParam.ParamName, originParamKey); paramMach {
-            return checkItemParamKeyValid(paramKey, innerParam)
+            originParamKey, isItemParam := checkItemParamKeyValid(paramKey, innerParam)
+            if innerParam.Position != paramPositionBody && paramValue == util.NullString {
+                return util.NullString, isItemParam
+            }
+            return originParamKey, isItemParam
         }
     }
     if paramKey == userProjectId {
+        if paramValue == util.NullString {
+            return util.NullString, false
+        }
         return paramKey, false
     }
     return util.NullString, false

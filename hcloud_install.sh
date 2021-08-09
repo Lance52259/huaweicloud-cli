@@ -38,9 +38,9 @@ function assert_download_path {
     read flag
     if [[ "${flag}" == "n" ]] || [[ "${flag}" == "N" ]]; then
         echo "'${flag}'"
-        read -ep "Specify an absolute path in the format of '/xx/xx/xx/': " flag
+        read -ep "Specify an absolute path in '/xx/xx/xx/' format: " flag
         if [[ ! ${flag} = /* ]] || [[ ! ${flag} = */ ]] ; then
-            read -ep "Invalid directory. Specify an absolute path in the format of '/xx/xx/xx/': " flag
+            read -ep "Invalid directory. Specify an absolute path in '/xx/xx/xx/' format: " flag
             if [[ ! ${flag} = /* ]] || [[ ! ${flag} = */ ]] ; then
                 echo -e "\033[31mInstallation failed. Cause: Invalid directory. \033[0m"
                 exit 1
@@ -100,7 +100,7 @@ function final_message {
 setup() {
     check_system
     hcloud_path="/usr/local/hcloud/"
-    assert_download_path "Download HCloud CLI to the default '/usr/local/hcloud/' directory? To change the directory, enter 'N'." ${global_flag}
+    assert_download_path "Download HCloud CLI to the default '/usr/local/hcloud/' directory? To change directory, enter 'N'." ${global_flag}
     if [ ! -d ${hcloud_path} ]; then
         mkdir -p ${hcloud_path}
     fi
@@ -111,10 +111,10 @@ setup() {
 
     hcloud_link_path="/usr/local/bin/hcloud"
     if [ -e ${hcloud_link_path} ] || [ -L ${hcloud_link_path} ]; then
-        assert_flag "Delete the existing '/usr/local/bin/hcloud' file and create a symbolic link for HCloud CLI in the '/usr/local/bin/' directory?" ${global_flag} "HCloud CLI installed. Run \`export PATH=\$PATH:${hcloud_path}\` to add HCloud CLI as a PATH environment variable."
+        assert_flag "Delete existing '/usr/local/bin/hcloud' and create a symbolic link for HCloud CLI in '/usr/local/bin/'?" ${global_flag} "HCloud CLI installed. Run \`export PATH=\$PATH:${hcloud_path}\` to add HCloud CLI as a PATH environment variable."
         rm -rf ${hcloud_link_path}
     else
-        assert_flag "Create a symbolic link for HCloud CLI in the '/usr/local/bin/' directory?" ${global_flag} "HCloud CLI installed. Run \`export PATH=\$PATH:${hcloud_path}\` to add HCloud CLI as a PATH environment variable."
+        assert_flag "Create symbolic link for HCloud CLI in '/usr/local/bin/'?" ${global_flag} "HCloud CLI installed. Run \`export PATH=\$PATH:${hcloud_path}\` to add HCloud CLI as a PATH environment variable."
         if [ ! -d /usr/local/bin/ ]; then
             mkdir -p /usr/local/bin/
         fi

@@ -71,7 +71,7 @@ func TestGetPromptSuggest(t *testing.T) {
 
     complete.Parameter = []string{"--deBug", "--region=xx"}
     result = complete.getPromptSuggest(paramCommand)
-    assert.Len(t, result, 21)
+    assert.Len(t, result, 22)
     assert.NotContains(t, result, prompt.Suggest{Text: util.ParamDebug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIP)})
     assert.NotContains(t, result, prompt.Suggest{Text: paramRegion, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)})
     assert.Contains(t, result, prompt.Suggest{Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
@@ -82,7 +82,8 @@ func TestGetPromptSuggest(t *testing.T) {
 
     complete.Parameter = []string{"--Debug", "--level=ss", "--profile=xx"}
     result = complete.getPromptSuggest(paramCommand)
-    assert.Len(t, result, 21)
+    assert.Len(t, result, 19)
+    assert.NotContains(t, result, prompt.Suggest{Text: paramUserName, Description: util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP)})
 }
 
 func TestParseLineForAutoCompletion(t *testing.T) {
@@ -175,7 +176,6 @@ var (
     configDeleteResult     []prompt.Suggest
     logSetResult           []prompt.Suggest
     templateListResult     []prompt.Suggest
-    templateShowResult     []prompt.Suggest
     templateDownloadResult []prompt.Suggest
 )
 
@@ -199,12 +199,14 @@ func forGetConfigOrLogParamTest() map[string][]prompt.Suggest {
         {Text: paramOutputRows, Description: util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP)},
         {Text: paramOutputCols, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
         {Text: paramOutputNum, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
+        {Text: paramJsonFilter, Description: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP)},
     }
     configShowResult = []prompt.Suggest{
         {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
         {Text: paramOutputRows, Description: util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP)},
         {Text: paramOutputCols, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
         {Text: paramOutputNum, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
+        {Text: paramJsonFilter, Description: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP)},
     }
     configDeleteResult = []prompt.Suggest{
         {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
@@ -229,11 +231,7 @@ func forGetTemplateParamTest() map[string][]prompt.Suggest {
         {Text: paramOutputRows, Description: util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP)},
         {Text: paramOutputCols, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
         {Text: paramOutputNum, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
-    }
-    templateShowResult = []prompt.Suggest{
-        {Text: paramTemplateId, Description: util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIP)},
-        {Text: paramOutputCols, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
-        {Text: paramOutputNum, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
+        {Text: paramJsonFilter, Description: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP)},
     }
     templateDownloadResult = []prompt.Suggest{
         {Text: paramTemplateId, Description: util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIP)},
@@ -241,7 +239,6 @@ func forGetTemplateParamTest() map[string][]prompt.Suggest {
     }
     return map[string][]prompt.Suggest{
         config.ListOperation:     templateListResult,
-        config.ShowOperation:     templateShowResult,
         config.DownloadOperation: templateDownloadResult,
     }
 }
@@ -575,19 +572,29 @@ func TestServiceAutoComplete(t *testing.T) {
 }
 
 func TestParamEqualsSysCommandParam(t *testing.T) {
-    equal := paramEqualsSysCommandParam("--hElp", "--help")
+    inputParam := "--hElp"
+    paramKey, _ := getParamDetail(inputParam)
+    equal := paramEqualsSysCommandParam(paramKey, "--help")
     assert.True(t, equal)
 
-    equal = paramEqualsSysCommandParam("--help=cc", "--help")
+    inputParam = "--help=cc"
+    paramKey, _ = getParamDetail(inputParam)
+    equal = paramEqualsSysCommandParam(paramKey, "--help")
     assert.False(t, equal)
 
-    equal = paramEqualsSysCommandParam("-Y", "-y")
+    inputParam = "-Y"
+    paramKey, _ = getParamDetail(inputParam)
+    equal = paramEqualsSysCommandParam(paramKey, "-y")
     assert.True(t, equal)
 
-    equal = paramEqualsSysCommandParam("--region=rr", "--region")
+    inputParam = "--region=rr"
+    paramKey, _ = getParamDetail(inputParam)
+    equal = paramEqualsSysCommandParam(paramKey, "--region")
     assert.True(t, equal)
 
-    equal = paramEqualsSysCommandParam("--Region=rr", "--region")
+    inputParam = "--Region=rr"
+    paramKey, _ = getParamDetail(inputParam)
+    equal = paramEqualsSysCommandParam(paramKey, "--region")
     assert.False(t, equal)
 }
 

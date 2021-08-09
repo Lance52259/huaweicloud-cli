@@ -47,11 +47,13 @@ var cliHelp = `参数选项:
   --jsonInput <cli-jsonInput>
     指定JSON文件的方式设置参数
   --output-cols <cli-output-cols>
-    表格化输出时,指定需要打印的字段
+    table输出时,指定需要打印的字段
   --output-rows <cli-output-rows>
-    表格化输出时,指定需要打印的层级
+    table输出时,指定需要打印的层级
   --output-num <cli-output-num>
-    表格化输出时,是否打印行号
+    table输出时,是否打印行号
+  --json-filter <cli-json-filter>
+    json输出时,对json结果执行JMESPath查询
   --connect-timeout <cli-connect-timeout>
     指定请求连接超时时间(秒)
   --read-timeout <cli-read-timeout>

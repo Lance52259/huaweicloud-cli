@@ -126,38 +126,38 @@ func TestGetItemValueByName(t *testing.T) {
     assert.Equal(t, "aabb", value)
 }
 
-func TestSetTableParams(t *testing.T) {
-    apiDef := meta.ApiDefinition{}
+func TestCheckAndSetOutputParams(t *testing.T) {
+    command := Command{}
     var cliContext Context
-    err := setTableParams(&cliContext, &apiDef)
+    err := checkAndSetOutputParams(&cliContext, &command)
     assert.Nil(t, err)
     if err != nil {
         return
     }
 
     cliContext.options = []string{"--cli-region=cn-north-7", "--cli-output-cols=Name,CreationDate", "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]"}
-    err = setTableParams(&cliContext, &apiDef)
+    err = checkAndSetOutputParams(&cliContext, &command)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    assert.Equal(t, "ListAllMyBucketsResult.Buckets.Bucket[0]", apiDef.Output.TablePath)
-    assert.Len(t, apiDef.Output.Fields, 3)
+    assert.Equal(t, "ListAllMyBucketsResult.Buckets.Bucket[0]", command.Output.FilterExpression)
+    assert.Len(t, command.Output.Fields, 3)
 
     cliContext.options = []string{"--cli-region=cn-north-7", "--cli-output-cols=Name,CreationDate", "--cli-output-rows="}
-    err = setTableParams(&cliContext, &apiDef)
+    err = checkAndSetOutputParams(&cliContext, &command)
     assert.NotNil(t, err)
 
     cliContext.options = []string{"--cli-region=cn-north-7", "--cli-output-cols= ", "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]"}
-    err = setTableParams(&cliContext, &apiDef)
+    err = checkAndSetOutputParams(&cliContext, &command)
     assert.NotNil(t, err)
 
     cliContext.options = []string{"--cli-output-cols=Name,CreationDate", "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]", "--output-num="}
-    err = setTableParams(&cliContext, &apiDef)
+    err = checkAndSetOutputParams(&cliContext, &command)
     assert.NotNil(t, err)
 
     cliContext.options = []string{"--output-num=false"}
-    err = setTableParams(&cliContext, &apiDef)
+    err = checkAndSetOutputParams(&cliContext, &command)
     assert.Nil(t, err)
 }
 
@@ -630,19 +630,19 @@ func TestSetCliIsMutual(t *testing.T) {
     assert.True(t, config.IsMutual)
 }
 
-func TestCheckTimeoutParams(t *testing.T) {
+func TestCheckParamsFormatAndTimeoutParams(t *testing.T) {
     cmd := []string{"--cli-profile=testTime", "--read-timeout=1", "--connect-timeout=2"}
-    err := checkTimeoutParams(cmd)
+    err := checkParamsFormatAndTimeoutParams(cmd)
     assert.Nil(t, err)
     assert.Equal(t, 1*time.Second, config.TimeoutMap[config.ReadTimeout])
     assert.Equal(t, 2*time.Second, config.TimeoutMap[config.ConnectTimeout])
     cmd = []string{"--cli-read-timeout=3", "--cli-connect-timeout=4"}
-    err = checkTimeoutParams(cmd)
+    err = checkParamsFormatAndTimeoutParams(cmd)
     assert.Nil(t, err)
     assert.Equal(t, 3*time.Second, config.TimeoutMap[config.ReadTimeout])
     assert.Equal(t, 4*time.Second, config.TimeoutMap[config.ConnectTimeout])
     cmd = []string{"--read-timeout=1", "--connect-timeout=2", "--cli-read-timeout=3", "--cli-connect-timeout=4"}
-    err = checkTimeoutParams(cmd)
+    err = checkParamsFormatAndTimeoutParams(cmd)
     assert.Nil(t, err)
     assert.Equal(t, 3*time.Second, config.TimeoutMap[config.ReadTimeout])
     assert.Equal(t, 4*time.Second, config.TimeoutMap[config.ConnectTimeout])
@@ -653,17 +653,17 @@ func TestCheckTimeoutParams(t *testing.T) {
         "--secret-key=TESTSECRETKEY", "--read-timeout=7", "--connect-timeout=8"}
     doConfigureCmd(cmd, write)
     cmd = []string{"--profile=testTime01", "--cli-read-timeout=3", "--cli-connect-timeout=4"}
-    err = checkTimeoutParams(cmd)
+    err = checkParamsFormatAndTimeoutParams(cmd)
     assert.Nil(t, err)
     assert.Equal(t, 3*time.Second, config.TimeoutMap[config.ReadTimeout])
     assert.Equal(t, 4*time.Second, config.TimeoutMap[config.ConnectTimeout])
     cmd = []string{"--profile=testTime01"}
-    err = checkTimeoutParams(cmd)
+    err = checkParamsFormatAndTimeoutParams(cmd)
     assert.Nil(t, err)
     assert.Equal(t, 5*time.Second, config.TimeoutMap[config.ReadTimeout])
     assert.Equal(t, 6*time.Second, config.TimeoutMap[config.ConnectTimeout])
     cmd = []string{"--profile=testTime01", "--cli-profile=testTime02"}
-    err = checkTimeoutParams(cmd)
+    err = checkParamsFormatAndTimeoutParams(cmd)
     assert.Nil(t, err)
     assert.Equal(t, 7*time.Second, config.TimeoutMap[config.ReadTimeout])
     assert.Equal(t, 8*time.Second, config.TimeoutMap[config.ConnectTimeout])

@@ -4,6 +4,7 @@ package cli
 import (
     "github.com/c-bata/go-prompt"
     "github.com/stretchr/testify/assert"
+    "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "testing"
@@ -167,43 +168,46 @@ func TestGetApiParamPrompts(t *testing.T) {
 
 func TestCheckInputParamAllow(t *testing.T) {
     var innerParams []meta.InnerParam
-    matchedParam, isItemParam := checkInputParamAllow("--hElp", innerParams)
-    assert.Equal(t, "--hElp", matchedParam)
-    assert.False(t, isItemParam)
-
-    matchedParam, isItemParam = checkInputParamAllow("-Y", innerParams)
-    assert.Equal(t, "-Y", matchedParam)
-    assert.False(t, isItemParam)
-
-    matchedParam, isItemParam = checkInputParamAllow("--dryRun", innerParams)
-    assert.Equal(t, "--dryRun", matchedParam)
-    assert.False(t, isItemParam)
-
-    matchedParam, isItemParam = checkInputParamAllow("dryRun", innerParams)
+    paramValue := util.NullString
+    paramMap := map[string]string{}
+    for _, value := range []string{"--hElp", "-Y", "--dryRun"} {
+        matchedParam, isItemParam := checkInputParamAllow(value, paramValue, paramMap, innerParams)
+        assert.Equal(t, value, matchedParam)
+        assert.False(t, isItemParam)
+    }
+    matchedParam, isItemParam := checkInputParamAllow("dryRun", paramValue, paramMap, innerParams)
     assert.Equal(t, util.NullString, matchedParam)
     assert.False(t, isItemParam)
-
-    matchedParam, isItemParam = checkInputParamAllow("region", innerParams)
-    assert.Equal(t, "region", matchedParam)
+    innerParams = []meta.InnerParam{
+        {ParamName: "b.c.c", Position: paramPositionBody},
+        {ParamName: "c.d", Position: paramPositionQuery},
+    }
+    matchedParam, isItemParam = checkInputParamAllow(config.Region, paramValue, paramMap, innerParams)
+    assert.Equal(t, util.NullString, matchedParam)
+    assert.False(t, isItemParam)
+    paramMap[config.RegionWithCli] = "cn-xxxx-3"
+    matchedParam, isItemParam = checkInputParamAllow(config.Region, paramValue, paramMap, innerParams)
+    assert.Equal(t, config.Region, matchedParam)
     assert.False(t, isItemParam)
 
+    paramValue = "test"
     innerParams = []meta.InnerParam{
         {ParamName: "a.[N].b", ParamType: string(arrayStringType)},
         {ParamName: "a.{*}.b"},
     }
-    matchedParam, isItemParam = checkInputParamAllow("a.1.b", innerParams)
+    matchedParam, isItemParam = checkInputParamAllow("a.1.b", paramValue, paramMap, innerParams)
     assert.Equal(t, "a.[N].b", matchedParam)
     assert.True(t, isItemParam)
 
-    matchedParam, isItemParam = checkInputParamAllow("a.[N].b", innerParams)
+    matchedParam, isItemParam = checkInputParamAllow("a.[N].b", paramValue, paramMap, innerParams)
     assert.Equal(t, util.NullString, matchedParam)
     assert.False(t, isItemParam)
 
-    matchedParam, isItemParam = checkInputParamAllow("a.cc.b", innerParams)
+    matchedParam, isItemParam = checkInputParamAllow("a.cc.b", paramValue, paramMap, innerParams)
     assert.Equal(t, "a.{*}.b", matchedParam)
     assert.False(t, isItemParam)
 
-    matchedParam, isItemParam = checkInputParamAllow("a.cc.b.3", innerParams)
+    matchedParam, isItemParam = checkInputParamAllow("a.cc.b.3", paramValue, paramMap, innerParams)
     assert.Equal(t, util.NullString, matchedParam)
     assert.False(t, isItemParam)
 }

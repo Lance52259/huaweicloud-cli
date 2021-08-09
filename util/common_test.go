@@ -103,8 +103,7 @@ func TestJsonOperator(t *testing.T) {
 
     mapStr, err := ConvertMapToJsonStr(jsonMap)
     assert.Nil(t, err)
-
-    PrintPrettyJson(mapStr, nil)
+    FormatPrintJsonResult(mapStr, nil)
 
     emptyMap := DeepCopyObjItems(jsonMap)
     assert.True(t, isEmpty(emptyMap))
@@ -270,9 +269,10 @@ func TestReplaceUnicode(t *testing.T) {
         "name": "大哈哈发fd打钱100"
     }
 }`
-    unicodeStr, _ := replaceUnicode(input, NullString)
+    outputInfo := &OutputInfo{FilterExpression: NullString}
+    unicodeStr, _ := replaceUnicodeAndFilterResult(outputInfo, input, NullString)
     assert.Equal(t, output, unicodeStr)
-    _, errorCenterStr := replaceUnicode(input, "HWCloudCliTest")
+    _, errorCenterStr := replaceUnicodeAndFilterResult(outputInfo, input, "HWCloudCliTest")
     assert.True(t, strings.Contains(errorCenterStr, "apierrorcenter"))
 
     input = `{
@@ -291,7 +291,7 @@ func TestReplaceUnicode(t *testing.T) {
     ],
     "status": "FINISH"
 }`
-    unicodeStr, _ = replaceUnicode(input, NullString)
+    unicodeStr, _ = replaceUnicodeAndFilterResult(outputInfo, input, NullString)
     assert.Equal(t, output, unicodeStr)
 }
 
@@ -304,7 +304,8 @@ func TestPrintPrettyJson(t *testing.T) {
     }
 }`
     write := new(bytes.Buffer)
-    PrintPrettyJson(input, write)
+    outputInfo := &OutputInfo{FilterExpression: NullString}
+    PrintPrettyJson(outputInfo, input, write)
     expect := `{
   "test": {
     "description": "laster大发fd打钱sd",
@@ -485,15 +486,28 @@ func TestIsElemInSlice(t *testing.T) {
 }
 
 func TestGetPrettyJson(t *testing.T) {
-    stringOutput, errorCenterStr := GetPrettyJson("aa", "HWCloudCliTest")
-    assert.Equal(t, "aa", stringOutput)
-    assert.True(t, strings.Contains(errorCenterStr, "apierrorcenter"))
-    stringOutput, errorCenterStr = GetPrettyJson(`{"error": {"error_code": "HWCloudCliTest.0005","error_msg": "Requested resources not found."}}`, "HWCloudCliTest")
-    assert.True(t, strings.Contains(stringOutput, "HWCloudCliTest.0005"))
-    assert.True(t, strings.Contains(errorCenterStr, "HWCloudCliTest.0005"))
-    stringOutput, errorCenterStr = GetPrettyJson(`{"aaa": {"aaaa": "HWCloudCliTest.0005","bbbb": "Requested resources not found."}}`, "HWCloudCliTest")
-    assert.True(t, strings.Contains(stringOutput, "HWCloudCliTest.0005"))
-    assert.True(t, strings.Contains(errorCenterStr, "errorcode"))
+    outputInfo := &OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: NullString}
+    inputStr := "aa"
+    stringOutput, errorCenterStr := GetPrettyJson(outputInfo, inputStr, "HWCloudCliTest")
+    assert.Contains(t, stringOutput, "aa")
+    assert.Contains(t, errorCenterStr, "HWCloudCliTest")
+
+    inputStr = `{"aaa": {"aaaa": "HWCloudCliTest.0005","bbbb": "Requested resources not found."}}`
+    stringOutput, errorCenterStr = GetPrettyJson(outputInfo, inputStr, "HWCloudCliTest")
+    assert.Contains(t, stringOutput, "HWCloudCliTest.0005")
+    assert.NotContains(t, errorCenterStr, "HWCloudCliTest.0005")
+
+    inputStr = `{"error": {"error_code": "HWCloudCliTest.0005","error_msg": "Requested resources not found."}}`
+    stringOutput, errorCenterStr = GetPrettyJson(outputInfo, inputStr, "HWCloudCliTest")
+    assert.Contains(t, stringOutput, "HWCloudCliTest.0005")
+    assert.Contains(t, stringOutput, "error_msg")
+    assert.Contains(t, errorCenterStr, "HWCloudCliTest.0005")
+
+
+    outputInfo.FilterExpression = "error.error_code"
+    stringOutput, errorCenterStr = GetPrettyJson(outputInfo, inputStr, "HWCloudCliTest")
+    assert.Equal(t, stringOutput, "\"HWCloudCliTest.0005\"")
+    assert.Contains(t, errorCenterStr, "HWCloudCliTest.0005")
 }
 
 func TestContestErrorCenterLink(t *testing.T) {
@@ -616,4 +630,57 @@ func TestIsSuccess(t *testing.T) {
 
     statusCode = 201
     assert.True(t, IsSuccess(statusCode))
+}
+
+func TestPrintJsonResult(t *testing.T) {
+    write := new(bytes.Buffer)
+    jsonStr := `{"name":"test","mode":"modeTest","accessKeyId":"akTest","secretAccessKey":"skTest","securityToken":"","xAuthToken":"","expiresAt":"","region":"","projectId":"","domainId":"","readTimeout":0,"connectTimeout":0,"retryCount":0}`
+    FormatPrintJsonResult(jsonStr, write)
+    except := `{
+  "name": "test",
+  "mode": "modeTest",
+  "accessKeyId": "akTest",
+  "secretAccessKey": "skTest",
+  "securityToken": "",
+  "xAuthToken": "",
+  "expiresAt": "",
+  "region": "",
+  "projectId": "",
+  "domainId": "",
+  "readTimeout": 0,
+  "connectTimeout": 0,
+  "retryCount": 0
+}
+`
+    assert.Equal(t, except, write.String())
+
+    write.Reset()
+    jsonStr = "test"
+    FormatPrintJsonResult(jsonStr, write)
+    assert.Equal(t, "test\n", write.String())
+}
+
+func TestGetFilteredJsonResult(t *testing.T) {
+    originStr := `{"name":"test","mode":"modeTest","accessKeyId":"akTest","secretAccessKey":"skTest","readTimeout":0,"connectTimeout":0,"retryCount":0}`
+    var dateMap interface{}
+    err := ConvertStrToMap(originStr, &dateMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    outputInfo := &OutputInfo{OutputFormat: "raw", JsonFilterKey: "json-filter", FilterExpression: NullString}
+    jsonResult := GetFilteredJsonResult(dateMap, originStr, outputInfo)
+    assert.Equal(t, originStr, jsonResult)
+
+    outputInfo.FilterExpression = "["
+    jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
+    assert.Equal(t, originStr, jsonResult)
+
+    outputInfo.FilterExpression = "test"
+    jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
+    assert.Equal(t, originStr, jsonResult)
+
+    outputInfo.FilterExpression = "name"
+    jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
+    assert.Equal(t, "\"test\"", jsonResult)
 }

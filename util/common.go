@@ -184,32 +184,38 @@ func IsDigits(input string) bool {
 }
 
 // 以json形式输出
-func PrintPrettyJson(input string, write io.Writer) {
+func PrintPrettyJson(outputDef *OutputInfo, input string, write io.Writer) {
     if len(input) == 0 {
         return
     }
-    replacedInput, _ := replaceUnicode(input, NullString)
-    var prettyJson bytes.Buffer
-    err := json.Indent(&prettyJson, []byte(replacedInput), NullString, SpaceStr)
-    if err != nil {
+    replacedInput, _ := replaceUnicodeAndFilterResult(outputDef, input, NullString)
+    FormatPrintJsonResult(replacedInput, write)
+}
+
+// 对json结果格式化并输出
+func FormatPrintJsonResult(jsonStr string, write io.Writer) {
+    var formatJsonStr bytes.Buffer
+    if err := json.Indent(&formatJsonStr, []byte(jsonStr), NullString, SpaceStr); err != nil {
+        CLIDebug("Failed to indent the bytes: " + err.Error())
         CliError.Errorln(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
-        fmt.Println(replacedInput)
-        return
+        CliLogError(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
+    } else {
+        jsonStr = formatJsonStr.String()
     }
     if write == nil {
-        fmt.Println(prettyJson.String())
+        fmt.Println(jsonStr)
     } else {
-        fmt.Fprintf(write, "%s\n", prettyJson.String())
+        fmt.Fprintf(write, "%s\n", jsonStr)
     }
 }
 
-// 预处理response信息
-func GetPrettyJson(input, service string) (string, string) {
-    replaceUnicode, errorCenterLink := replaceUnicode(input, service)
+// 处理response内容，对其内容过滤并从中拼接出错误中心链接
+func GetPrettyJson(outputDef *OutputInfo, input, service string) (string, string) {
+    replacedUnicode, errorCenterLink := replaceUnicodeAndFilterResult(outputDef, input, service)
     var prettyJson bytes.Buffer
-    err := json.Indent(&prettyJson, []byte(replaceUnicode), NullString, SpaceStr)
+    err := json.Indent(&prettyJson, []byte(replacedUnicode), NullString, SpaceStr)
     if err != nil {
-        return replaceUnicode, errorCenterLink
+        return replacedUnicode, errorCenterLink
     }
     return prettyJson.String(), errorCenterLink
 }
@@ -219,23 +225,46 @@ func unicodeToChinese(raw string) (string, error) {
     return strconv.Unquote(strings.Replace(strconv.Quote(raw), `\\u`, `\u`, -1))
 }
 
-// 把参数中的中文unicode编码转为中文显示，同时根据该返回值构造错误中心链接
-func replaceUnicode(input, service string) (string, string) {
-    value, err := unicodeToChinese(input)
+// 把参数中的中文unicode编码转为中文显示,对结果进行JMESPath过滤,同时根据该返回值构造错误中心链接
+func replaceUnicodeAndFilterResult(outputDef *OutputInfo, originStr, service string) (string, string) {
+    originValue, err := unicodeToChinese(originStr)
     if err != nil {
-        value = input
+        originValue = originStr
     }
-    var bodyMap interface{}
-    err = ConvertStrToMap(input, &bodyMap)
+
+    if service == NullString && outputDef.FilterExpression == NullString {
+        return originValue, NullString
+    }
+    var dateMap interface{}
+    err = ConvertStrToMap(originStr, &dateMap)
     if err != nil {
         CLIDebug("Failed to convert a string to a map: " + err.Error())
         if service != NullString {
-            return value, GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
+            return originValue, GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
         }
-        return value, NullString
+        return originValue, NullString
     }
-    errorCenterLink := contestErrorCenterLink(bodyMap, service)
-    return value, errorCenterLink
+    return GetFilteredJsonResult(dateMap, originValue, outputDef), contestErrorCenterLink(dateMap, service)
+}
+
+// 根据jsonFilter的值对json结果进行过滤
+func GetFilteredJsonResult(dateMap interface{}, originValue string, outputInfo *OutputInfo) string {
+    if outputInfo.FilterExpression == NullString {
+        return originValue
+    }
+    result, err := getSpecifiedValueForJson(outputInfo.FilterExpression, dateMap, outputInfo.JsonFilterKey)
+    if err != nil {
+        CLIDebug("Failed to filter the json result: " + err.Error())
+        Warnln(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
+        return originValue
+    }
+    marshal, err := ConvertMapToJsonStr(result)
+    if err != nil {
+        CLIDebug("Failed to convert the JMESPath query result to string: " + err.Error())
+        Warnln(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
+        return originValue
+    }
+    return marshal
 }
 
 // 根据返回体拼装错误中心访问链接
@@ -265,8 +294,7 @@ func contestErrorCenterLink(body interface{}, service string) string {
             if !isSet {
                 continue
             }
-            errorCodeSetString, isSetString := errorCodeSet[0].(string)
-            if isSetString {
+            if errorCodeSetString, isSetString := errorCodeSet[0].(string); isSetString {
                 return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCodeSetString, service)
             }
             // 都不是的情况下，返回链接为服务的错误中心主页

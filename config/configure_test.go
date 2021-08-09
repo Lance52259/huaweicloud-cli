@@ -267,11 +267,13 @@ func TestConfigureListHelp(t *testing.T) {
     expect := `
 Params:
   --output-rows <cli-output-rows>
-    optional    string    表格化输出时,指定需要打印的层级
+    optional    string    table输出时,指定需要打印的层级
   --output-cols <cli-output-cols>
-    optional    string    表格化输出时,指定需要打印的字段
+    optional    string    table输出时,指定需要打印的字段
   --output-num <cli-output-num>
-    optional    string    表格化输出时,是否打印行号
+    optional    string    table输出时,是否打印行号
+  --json-filter <cli-json-filter>
+    optional    string    json输出时,对json结果执行JMESPath查询
 `
     assert.Contains(t, write.String(), "hcloud configure list [--output-rows=profiles]")
     assert.Contains(t, write.String(), expect)
@@ -392,12 +394,12 @@ func TestConfigureOperationHelp(t *testing.T) {
     write.Reset()
     ConfigureOperationHelp(ShowOperation, write)
     assert.Contains(t, write.String(), "hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]")
-    assert.Contains(t, write.String(), "--output-rows <cli-output-rows>\n    optional    string    表格化输出时,指定需要打印的层级")
+    assert.Contains(t, write.String(), "--output-rows <cli-output-rows>\n    optional    string    table输出时,指定需要打印的层级")
 
     write.Reset()
     ConfigureOperationHelp(ListOperation, write)
     assert.Contains(t, write.String(), "hcloud configure list [--output-rows=profiles]")
-    assert.Contains(t, write.String(), "--output-cols <cli-output-cols>\n    optional    string    表格化输出时,指定需要打印的字段")
+    assert.Contains(t, write.String(), "--output-cols <cli-output-cols>\n    optional    string    table输出时,指定需要打印的字段")
 
     write.Reset()
     ConfigureOperationHelp(DeleteOperation, write)
@@ -639,16 +641,23 @@ func TestCheckSetParam(t *testing.T) {
 
 func TestGetOutPutParamsFromMap(t *testing.T) {
     paramMap := map[string]string{
-        "output-cols":     "aa",
-        "cli-output-rows": "bb",
-        "output-rows":     "bbb",
-        "output-num":      "false",
+        OutputCols:        "aa",
+        OutputRowsWithCli: "bb",
+        OutputRows:        "bbb",
+        OutputNum:         "false",
         "aa":              "false",
+        JsonFilter:        "what",
+        JsonFilterWithCli: "test",
     }
-    targetValue := getOutPutParamsFromMap(paramMap)
+    outputInfo := BuildInitOutputInfo()
+    targetValue := getOutPutParamsFromMap(outputInfo, paramMap)
     assert.Equal(t, "bb", targetValue[0])
     assert.Equal(t, "aa", targetValue[1])
     assert.Equal(t, "false", targetValue[2])
+    assert.Equal(t, "test", targetValue[3])
+    assert.Equal(t, OutputRowsWithCli, outputInfo.TableRowsKey)
+    assert.Equal(t, OutputCols, outputInfo.TableColsKey)
+    assert.Equal(t, JsonFilterWithCli, outputInfo.JsonFilterKey)
 }
 
 func TestReadConfigureFile(t *testing.T) {
@@ -742,22 +751,118 @@ func TestWriteConfigureFileToLocal(t *testing.T) {
 }
 
 func TestGetColAndRowValues(t *testing.T) {
-    var tableParam = [3]string{"vpcs[0:2"}
+    var tableParam = [4]string{"vpcs[0:2"}
     cols, rows := GetColAndRowValues(tableParam)
     assert.Len(t, cols, 1)
     assert.Equal(t, "vpcs[0:2", rows)
 
-    tableParam = [3]string{"vpcs[0].routes", "destination,nexthop"}
+    tableParam = [4]string{"vpcs[0].routes", "destination,nexthop"}
     cols, rows = GetColAndRowValues(tableParam)
     assert.Len(t, cols, 3)
     assert.Equal(t, "vpcs[0].routes", rows)
 
-    tableParam = [3]string{"", "name,mode,projectId", ""}
+    tableParam = [4]string{"", "name,mode,projectId", util.NullString}
     cols, rows = GetColAndRowValues(tableParam)
     assert.Len(t, cols, 4)
     assert.Equal(t, util.NullString, rows)
 
-    tableParam = [3]string{"", "name,mode,projectId", "false"}
+    tableParam = [4]string{"", "name,mode,projectId", "false"}
     cols, _ = GetColAndRowValues(tableParam)
     assert.Len(t, cols, 3)
+}
+
+func TestPrintResultAccordingToFormat(t *testing.T) {
+    write.Reset()
+    inputMap := map[string]string{
+        JsonFilterWithCli: "mode",
+        JsonFilter:        "aa.cc",
+        OutputCols:        "accessKeyId",
+        OutputNum:         "false",
+    }
+    testProfile := Profile{
+        ProfileName:     "test",
+        AuthMode:        "modeTest",
+        AccessKeyId:     "akTest",
+        SecretAccessKey: "skTest",
+    }
+    jsonStr, err := getJsonByte(testProfile)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    printResultByOutPutParams(inputMap, jsonStr, write)
+    assert.Equal(t, util.NullString, write.String())
+
+    write.Reset()
+    inputMap = map[string]string{
+        JsonFilterWithCli: "mode",
+        JsonFilter:        "aa.cc",
+    }
+    printResultByOutPutParams(inputMap, jsonStr, write)
+    assert.Equal(t, "\"modeTest\"\n", write.String())
+}
+
+func TestJMESPathAndPrintln(t *testing.T) {
+    write.Reset()
+    outputInfo := BuildInitOutputInfo()
+    outputInfo.FilterExpression = "cliJsonFilter"
+    inputStr := `{"cli-json-filter":"mode","json-filter":"aa.cc","outputCols":"accessKeyId","output-num":"false"}`
+    jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
+    except := `{
+  "cli-json-filter": "mode",
+  "json-filter": "aa.cc",
+  "outputCols": "accessKeyId",
+  "output-num": "false"
+}
+`
+    assert.Equal(t, except, write.String())
+
+    write.Reset()
+    outputInfo.FilterExpression = "outputCols"
+    jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
+    assert.Equal(t, "\"accessKeyId\"\n", write.String())
+
+    write.Reset()
+    outputInfo.FilterExpression = util.NullString
+    jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
+    assert.Equal(t, except, write.String())
+
+    write.Reset()
+    outputInfo.FilterExpression = JsonFilterWithCli
+    jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
+    assert.Equal(t, "\"mode\"\n", write.String())
+}
+
+func TestBuildTableParamAndOutPut(t *testing.T) {
+    outputInfo := &util.OutputInfo{OutputFormat:TableFormat,TableRowsKey:OutputRows,TableColsKey:OutputCols}
+    outputValues := [4]string{
+        "response_body.token.catalog[0].endpoints[0]","interface","true","",
+    }
+    bodyStr := `{
+    "response_body": {
+        "token": {
+            "expires_at": "2021-08-07T02:44:04.178000Z",
+            "methods": [
+                "password"
+            ],
+            "catalog": [
+                {
+                    "endpoints": [
+                        {
+                            "id": "5522ec63xxxxxxxxxxxx8ac297d",
+                            "interface": "public",
+                            "region": "br-iaas-odin1",
+                            "region_id": "br-iaas-odin1",
+                            "url": "https://dss.br-iaas-odin1.huaweicloud.com/v1/5522ec63xxxxxxxxxxxx8ac297d"
+                        }
+                    ],
+                    "name": "dss",
+                    "type": "dss"
+                }
+            ]
+        }
+    }
+}`
+    buildTableParamAndOutPut(outputInfo,outputValues, bodyStr)
+    assert.True(t, true)
 }

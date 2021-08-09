@@ -1522,27 +1522,18 @@ func doOutput(result string, response *http.Response, cliContext *Context) {
             return
         }
     } else {
-        format := getOutputFormat(cliContext)
-        processOutput(result, format, cliContext.command.definition)
+        processOutput(result, cliContext.command.Output)
     }
-}
-
-func getOutputFormat(cliContext *Context) string {
-    tableParam := getOutPutParamsFromSlice(cliContext.options)
-    if tableParam[0] != util.NullString || tableParam[1] != util.NullString {
-        return config.TableFormat
-    }
-    return config.RawFormat
 }
 
 // 格式化输出：表格打印或json打印
-func processOutput(body string, format string, apiDef *meta.ApiDefinition) {
+func processOutput(body string, outputDef *util.OutputInfo) {
     if len(body) == 0 {
         return
     }
-    if format == config.TableFormat {
-        util.TableOutput(body, apiDef.Output)
+    if outputDef.OutputFormat == config.TableFormat {
+        util.TableOutput(body, outputDef)
         return
     }
-    util.PrintPrettyJson(body, nil)
+    util.PrintPrettyJson(outputDef, body, nil)
 }

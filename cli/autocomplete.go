@@ -97,9 +97,13 @@ func (complete *Complete) checkSysParamLegal(paramCommand []string) bool {
     }
     for _, param := range paramCommand {
         for i := len(inputParam) - 1; i >= 0; i-- {
-            if paramEqualsSysCommandParam(inputParam[i], param) || util.IsContainParam(inputParam[i], cliSysParamWhiteList) {
+            inputParamKey, _ := getParamDetail(inputParam[i])
+            if util.IsContainParam(inputParamKey, cliSysParamWhiteList) || paramEqualsSysCommandParam(inputParamKey, param) {
                 inputParam = append(inputParam[:i], inputParam[i+1:]...)
             }
+        }
+        if len(inputParam) == 0 {
+            return true
         }
     }
     return len(inputParam) <= 0
@@ -114,7 +118,8 @@ func (complete *Complete) getPromptSuggest(paramCommand []string) []prompt.Sugge
     }
     for _, suggestParam := range paramCommand {
         for _, param := range complete.Parameter {
-            if paramEqualsSysCommandParam(param, suggestParam) {
+            inputParamKey, _ := getParamDetail(param)
+            if paramEqualsSysCommandParam(inputParamKey, suggestParam) || isConflictsParam(inputParamKey, suggestParam[2:]) {
                 flag = true
                 break
             }
@@ -130,17 +135,32 @@ func (complete *Complete) getPromptSuggest(paramCommand []string) []prompt.Sugge
     return suggestList
 }
 
-// 判断当前参数与待补全的参数是否相等
-func paramEqualsSysCommandParam(inputParam, param string) bool {
-    inputParamKey, _ := getParamDetail(inputParam)
-    if isNoValueParam(param) {
-        if strings.EqualFold(inputParamKey, param) {
-            return true
-        }
-    } else if inputParamKey == param[2:] {
-        return true
+// 避免提示互相冲突的参数
+func isConflictsParam(currentParamKey string, suggestParam string) bool {
+    userConflictsParams := []string{config.AccessKey, config.SecretKey, config.SecurityToken, config.ProfileField, config.XAuthToken}
+    tableOutputParams := []string{config.OutputRows, config.OutputCols, config.OutputNum}
+
+    if currentParamKey == config.JsonFilter {
+        return util.IsElemInSlice(suggestParam, tableOutputParams)
+    }
+    if util.IsElemInSlice(currentParamKey, tableOutputParams) {
+        return suggestParam == config.JsonFilter
+    }
+    if util.IsElemInSlice(currentParamKey, UserAuthentication) {
+        return util.IsElemInSlice(suggestParam, userConflictsParams)
+    }
+    if util.IsElemInSlice(currentParamKey, userConflictsParams) {
+        return util.IsElemInSlice(suggestParam, UserAuthentication)
     }
     return false
+}
+
+// 判断当前参数与待补全的参数是否相等
+func paramEqualsSysCommandParam(inputParam, param string) bool {
+    if isNoValueParam(param) {
+        return strings.EqualFold(inputParam, param)
+    }
+    return inputParam == param[2:]
 }
 
 func PrintAutoComplete(services []prompt.Suggest, currentArgs string) {
@@ -169,7 +189,7 @@ func (complete *Complete) serviceAutoComplete() []prompt.Suggest {
         return nil
     }
     // 获取系统命令及参数
-    if util.IsElemInSlice(strings.ToLower(complete.Args[0]), systemOperates) {
+    if util.IsElemInSlice(strings.ToLower(complete.Args[0]), systemCommand) {
         return complete.getSystemParam()
     }
     // 获取服务及接口参数
@@ -259,9 +279,9 @@ func (complete *Complete) buildSysParamValueSuggest(currentParamKey string, apiC
         return paramSlice, true
     }
     if apiCommand {
-        var paramValue string
-        for _, authParam := range []string{config.UserName, config.Password, config.Domain, config.AccessKey, config.SecretKey} {
-            if paramValue, _ = getReservedItemValueByName(complete.Parameter, authParam); paramValue != util.NullString {
+        var paramKey string
+        for _, authParam := range authReservedParam {
+            if _, paramKey = getReservedItemValueByName(complete.Parameter, authParam); paramKey != util.NullString {
                 return paramSlice, true
             }
         }

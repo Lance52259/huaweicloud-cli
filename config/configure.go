@@ -919,21 +919,49 @@ func Show(paramMap map[string]string) {
         util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
         return
     }
-    jsonStr, err := json.Marshal(profile)
+    jsonStr, err := getJsonByte(profile)
     if err != nil {
         util.CLIDebug("Failed to marshal the profile: " + err.Error())
-        util.CliError.Errorln(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR)))
+        util.CliError.Errorln(err.Error())
+        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
+    }
+    printResultByOutPutParams(paramMap, jsonStr, nil)
+}
+
+// 根据输出参数打印结果：表格化输出 或 对json结构体的内容进行JMESPath查询过滤
+func printResultByOutPutParams(paramMap map[string]string, jsonStr []byte, write io.Writer) {
+    outputInfo := BuildInitOutputInfo()
+    outputValues := getOutPutParamsFromMap(outputInfo, paramMap)
+    if len(outputValues[0]) == 0 && len(outputValues[1]) == 0 {
+        // 对json结果进行JMESPath查询过滤并输出
+        outputInfo.FilterExpression = outputValues[3]
+        jMESPathAndPrintln(jsonStr, outputInfo, write)
         return
     }
-    var str bytes.Buffer
-    if err = json.Indent(&str, jsonStr, util.NullString, "    "); err != nil {
-        util.CLIDebug("Failed to indent the bytes: " + err.Error())
-        util.CliError.Errorln(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR)))
+    // 表格化输出
+    buildTableParamAndOutPut(outputInfo, outputValues, string(jsonStr))
+}
+
+// 构造初始的outputInfo对象
+func BuildInitOutputInfo() *util.OutputInfo {
+    return &util.OutputInfo{OutputFormat: RawFormat, TableColsKey: OutputCols, TableRowsKey: OutputRows, JsonFilterKey: JsonFilter}
+}
+
+// 对结果进行JMESPath查询过滤
+func jMESPathAndPrintln(jsonStr []byte, outputInfo *util.OutputInfo, write io.Writer) {
+    if outputInfo.FilterExpression == util.NullString {
+        util.FormatPrintJsonResult(string(jsonStr), write)
         return
     }
-    printConfigureInfo(str, paramMap)
+    var dateMap interface{}
+    err := json.Unmarshal(jsonStr, &dateMap)
+    if err != nil {
+        util.Warnln(util.GetMessageWithOneParam(util.MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
+        util.FormatPrintJsonResult(string(jsonStr), write)
+        return
+    }
+    filteredJsonResult := util.GetFilteredJsonResult(dateMap, string(jsonStr), outputInfo)
+    util.FormatPrintJsonResult(filteredJsonResult, write)
 }
 
 func processSensitiveValue(profile *Profile) error {
@@ -988,46 +1016,19 @@ func List(paramMap map[string]string) {
     configuration.Nonce = util.NullString
     jsonStr, err := getJsonByte(configuration)
     if err != nil {
-        util.CliError.Errorln(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR)))
+        util.CLIDebug("Failed to marshal the configuration: " + err.Error())
+        util.CliError.Errorln(err.Error())
+        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
     }
-    var str bytes.Buffer
-    err = json.Indent(&str, jsonStr, util.SpaceStr, util.Tabs)
-    if err != nil {
-        util.CLIDebug("Failed to indent the bytes: " + err.Error())
-        util.CliError.Errorln(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR)))
-        return
-    }
-    printConfigureInfo(str, paramMap)
+    printResultByOutPutParams(paramMap, jsonStr, nil)
 }
 
-func printConfigureInfo(configStr bytes.Buffer, paramMap map[string]string) {
-    body := configStr.String()
-    outputValues := getOutPutParamsFromMap(paramMap)
-    if len(outputValues[0]) == 0 && len(outputValues[1]) == 0 {
-        fmt.Println(configStr.String())
-        return
-    }
-    // 表格化打印
-    systemCommandTableOutPut(outputValues, body, paramMap)
-}
-
-func systemCommandTableOutPut(outputValues [3]string, body string, paramMap map[string]string) {
-    if _, ok := paramMap[OutputColsWithCli]; ok {
-        util.ColsParamKey = OutputColsWithCli
-    }
-
-    if _, ok := paramMap[OutputRowsWithCli]; ok {
-        util.RowParamKey = OutputRowsWithCli
-    }
-
+func buildTableParamAndOutPut(outputInfo *util.OutputInfo, outputValues [4]string, body string) {
+    outputInfo.OutputFormat = TableFormat
     cols, rows := GetColAndRowValues(outputValues)
-    output := &util.TablePrintInfo{
-        TablePath: rows,
-        Fields:    cols,
-    }
-    util.TableOutput(body, output)
+    outputInfo.FilterExpression = rows
+    outputInfo.Fields = cols
+    util.TableOutput(body, outputInfo)
 }
 
 // 删除配置项
@@ -1223,46 +1224,36 @@ func SetLanguage() {
 }
 
 // 从map中获取目标预留的OutPut相关CLI系统参数的值，有cli-xx时取cli-xx的值，没有cli-xx时取原预留系统参数的值，两者都有时提示用户cli-xx优先识别
-func getOutPutParamsFromMap(paramMap map[string]string) (targetValue [3]string) {
+func getOutPutParamsFromMap(outputInfo *util.OutputInfo, paramMap map[string]string) (targetValue [4]string) {
     if len(paramMap) == 0 {
         return targetValue
     }
-    // 不带cli-的参数的值
-    targetValueWithoutCli := make([]string, 3)
-    // 带cli-的参数的值
-    targetValueWithCli := make([]string, 3)
 
-    for inputParamKey, inputParamValue := range paramMap {
-        for k, v := range ConfigureListParam {
-            if inputParamKey == v {
-                targetValueWithoutCli[k] = inputParamValue
-                break
+    for k, v := range OutputFormatParams {
+        if value, ok1 := paramMap[v]; ok1 {
+            if valueWithCli, ok2 := paramMap[ReservedParamLib[v]]; ok2 {
+                util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, CLIParamPrefix+v, v, CLIParamPrefix+v))
+                SetOutputParamKey(outputInfo, ReservedParamLib[v])
+                targetValue[k] = valueWithCli
+            } else {
+                targetValue[k] = value
             }
-            if inputParamKey == ReservedParamLib[v] {
-                targetValueWithCli[k] = inputParamValue
-                break
-            }
+        } else if valueWithCli, ok2 := paramMap[ReservedParamLib[v]]; ok2 {
+            SetOutputParamKey(outputInfo, ReservedParamLib[v])
+            targetValue[k] = valueWithCli
         }
-
     }
-    for i := 0; i < len(ConfigureListParam); i++ {
-        if len(targetValueWithCli[i]) > 0 {
-            if len(targetValueWithoutCli[i]) > 0 {
-                s := ConfigureListParam[i]
-                util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, CLIParamPrefix+s, s, CLIParamPrefix+s))
-            }
-            targetValue[i] = targetValueWithCli[i]
-            continue
-        }
-        if len(targetValueWithoutCli[i]) > 0 {
-            targetValue[i] = targetValueWithoutCli[i]
-            continue
-        }
-        targetValue[i] = util.NullString
-
-    }
-
     return targetValue
+}
+
+func SetOutputParamKey(outputInfo *util.OutputInfo, paramKey string) {
+    if paramKey == OutputColsWithCli {
+        outputInfo.TableColsKey = paramKey
+    } else if paramKey == OutputRowsWithCli {
+        outputInfo.TableRowsKey = paramKey
+    } else if paramKey == JsonFilterWithCli {
+        outputInfo.JsonFilterKey = paramKey
+    }
 }
 
 // 读取文件，根据文件类型封装
@@ -1293,7 +1284,7 @@ func readConfigureFile(filePath string, configuration *Configuration) error {
 }
 
 // 从入参中获取表格打印的字段和层级数据
-func GetColAndRowValues(tableParam [3]string) ([]string, string) {
+func GetColAndRowValues(tableParam [4]string) ([]string, string) {
     var cols []string
     if !strings.EqualFold(tableParam[2], FalseStr) {
         cols = append(cols, util.TableNum)

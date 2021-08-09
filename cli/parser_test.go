@@ -245,7 +245,8 @@ func TestReplaceParamReference(t *testing.T) {
     if err != nil {
         return
     }
-    util.PrintPrettyJson(string(jsonByte), nil)
+    outputInfo := config.BuildInitOutputInfo()
+    util.PrintPrettyJson(outputInfo, string(jsonByte), nil)
 
     replaceParamReference(bodyParamMap)
 
@@ -254,7 +255,7 @@ func TestReplaceParamReference(t *testing.T) {
     if err != nil {
         return
     }
-    util.PrintPrettyJson(string(jsonByte), nil)
+    util.PrintPrettyJson(outputInfo, string(jsonByte), nil)
 }
 
 func assembleDefinitions(resultMap map[string]interface{}) {
@@ -462,7 +463,8 @@ func TestGetParametersV2(t *testing.T) {
     if err != nil {
         return
     }
-    util.PrintPrettyJson(string(jsonByte), nil)
+    outputInfo := config.BuildInitOutputInfo()
+    util.PrintPrettyJson(outputInfo, string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV2(jsonMap)
     assert.Nil(t, err)
@@ -472,7 +474,7 @@ func TestGetParametersV2(t *testing.T) {
     jsonByte, err = json.Marshal(apiDefinition)
     assert.Nil(t, err)
     if err == nil {
-        util.PrintPrettyJson(string(jsonByte), nil)
+        util.PrintPrettyJson(outputInfo, string(jsonByte), nil)
     }
 }
 
@@ -494,7 +496,7 @@ func TestGetParametersNoParaV2(t *testing.T) {
     if err != nil {
         return
     }
-    util.PrintPrettyJson(string(jsonByte), nil)
+    util.FormatPrintJsonResult(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
     assert.Nil(t, err)
@@ -506,7 +508,7 @@ func TestGetParametersNoParaV2(t *testing.T) {
     if err != nil {
         return
     }
-    util.PrintPrettyJson(string(jsonByte), nil)
+    util.FormatPrintJsonResult(string(jsonByte), nil)
 }
 
 func TestGetParametersDuplicateV2(t *testing.T) {
@@ -527,7 +529,7 @@ func TestGetParametersDuplicateV2(t *testing.T) {
     if err != nil {
         return
     }
-    util.PrintPrettyJson(string(jsonByte), nil)
+    util.FormatPrintJsonResult(string(jsonByte), nil)
 
     apiDefinition, err := parseAndReturnApiDefinitionV2(resultMap)
     assert.Nil(t, err)
@@ -537,7 +539,7 @@ func TestGetParametersDuplicateV2(t *testing.T) {
     jsonByte, err = json.Marshal(apiDefinition)
     assert.Nil(t, err)
     if err == nil {
-        util.PrintPrettyJson(string(jsonByte), nil)
+        util.FormatPrintJsonResult(string(jsonByte), nil)
     }
 }
 
@@ -775,33 +777,12 @@ func TestDoOutput(t *testing.T) {
     }
     cliContext := &Context{}
     cliContext.inputParams = []string{}
-    command := Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx"}
+    outputInfo := config.BuildInitOutputInfo()
+    command := Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx", Output: outputInfo}
     cliContext.command = &command
-    optionsParam := []string{"--output=raw"}
-    cliContext.options = optionsParam
     doOutput(result, response, cliContext)
     assert.True(t, true)
 
-}
-
-func TestGetOutputFormat(t *testing.T) {
-    util.InnerRequestFlag = true
-    cliContext := &Context{}
-    cliContext.inputParams = []string{}
-    command := Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx"}
-    cliContext.command = &command
-    optionsParam := []string{"--output=raw"}
-    cliContext.options = optionsParam
-    format := getOutputFormat(cliContext)
-    assert.Equal(t, config.RawFormat, format)
-    inputParam := []string{"--CLI-output-cols=xxx"}
-    cliContext.options = inputParam
-    format = getOutputFormat(cliContext)
-    assert.Equal(t, config.RawFormat, format)
-    inputParam = []string{"--cli-output-cols=xxx"}
-    cliContext.options = inputParam
-    format = getOutputFormat(cliContext)
-    assert.Equal(t, config.TableFormat, format)
 }
 
 func TestCheckMapAllKeyIsEmpty(t *testing.T) {

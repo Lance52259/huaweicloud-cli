@@ -47,7 +47,7 @@ func TestGetObject(t *testing.T) {
     if err != nil {
         return
     }
-    PrintPrettyJson(string(jsonByte), nil)
+    FormatPrintJsonResult(string(jsonByte), nil)
 
     result = GetObject(resultMap, "components#schemas#HookCreate", ".")
     assert.Nil(t, result)

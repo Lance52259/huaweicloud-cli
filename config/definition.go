@@ -41,6 +41,7 @@ const (
     maxFileNum                    = "max-file-num"
     retentionPeriod               = "retention-period"
     Interactive                   = "interactive"
+    JsonFilter                    = "json-filter"
     AccessKeyWithCli              = "cli-access-key"
     JsonInputWithCli              = "cli-jsonInput"
     SecretKeyWithCli              = "cli-secret-key"
@@ -61,6 +62,7 @@ const (
     ReadTimeoutWithCli            = "cli-read-timeout"
     ConnectTimeoutWithCli         = "cli-connect-timeout"
     RetryCountWithCli             = "cli-retry-count"
+    JsonFilterWithCli             = "cli-json-filter"
     CLIParamPrefix                = "cli-"
     InitOperation                 = "init"
     ListOperation                 = "list"
@@ -144,13 +146,14 @@ var (
     IsMutual                    = false // 是否是无交互模式
     UserAgentValue              = "HCloud/%s ( %s, %s )"
     ConflictReservedParamLib    = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
-        SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount, XAuthToken, SecurityToken}
+        SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount, XAuthToken, SecurityToken, JsonFilter}
     ConfigureCmd       = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation}
     configureInitParam = []string{AccessKey, SecretKey, Region}
     configureSetParam  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
         lang, SystemProjectId, DomainId, ReadTimeout, ConnectTimeout, RetryCount}
-    configureShowParam    = []string{ProfileField, OutputRows, OutputCols, OutputNum}
-    ConfigureListParam    = []string{OutputRows, OutputCols, OutputNum}
+    configureShowParam    = []string{ProfileField, OutputRows, OutputCols, OutputNum, JsonFilter}
+    ConfigureListParam    = []string{OutputRows, OutputCols, OutputNum, JsonFilter}
+    OutputFormatParams    = []string{OutputRows, OutputCols, OutputNum, JsonFilter}
     configureDeleteParam  = []string{ProfileField}
     CompleteCmd           = []string{On, Off}
     IntTypeParam          = []string{ReadTimeout, ConnectTimeout, RetryCount, maxFileSize, maxFileNum, retentionPeriod}
@@ -160,7 +163,7 @@ var (
     langList              = []string{util.LangCn, util.LangEn}
     modeList              = []string{"AKSK", "token"}
     TemplateCmd           = []string{ListOperation, DownloadOperation}
-    templateListParam     = []string{OutputRows, OutputCols, OutputNum}
+    templateListParam     = []string{OutputRows, OutputCols, OutputNum, JsonFilter}
     templateDownloadParam = []string{templateId, downloadPath}
 )
 
@@ -245,6 +248,7 @@ var (
         ReadTimeout:     ReadTimeoutWithCli,
         ConnectTimeout:  ConnectTimeoutWithCli,
         RetryCount:      RetryCountWithCli,
+        JsonFilter:      JsonFilterWithCli,
     }
 
     ReservedParamOptions = map[string]string{
@@ -276,6 +280,7 @@ var (
         maxFileSize:     util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP,
         maxFileNum:      util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP,
         retentionPeriod: util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP,
+	JsonFilter:      util.MSG_JSON_FILTER_USAGE_TIP,
         templateId:      util.MSG_TEMPLATE_ID_USAGE_TIP,
         downloadPath:    util.MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP,
     }

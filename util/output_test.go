@@ -136,15 +136,9 @@ func TestPrintTableBody(t *testing.T) {
             Max:     0,
         },
     }
-    tablePrintInfo := TablePrintInfo{
-        TablePath: "profiles",
-        Columns:   columns,
-    }
     cols := list.New()
-    outputColumnDef := tablePrintInfo.Columns
-
-    for index := 0; index < len(outputColumnDef); index++ {
-        column := outputColumnDef[index]
+    for index := 0; index < len(columns); index++ {
+        column := columns[index]
         cols.PushBack(&column)
     }
     row := []string{"1", "38735671c\n2*******5\n1*******e\n81228", "10"}
@@ -156,23 +150,23 @@ func TestPrintTableBody(t *testing.T) {
     assert.True(t, true)
 }
 
-func TestGetSpecifiedValue(t *testing.T) {
+func TestGetSpecifiedValueForTable(t *testing.T) {
     var val []interface{}
     val = append(val, paramMap1, paramMap2, paramMap3)
     var param = map[string]interface{}{
         "vpcs": val,
     }
-    if _, err := getSpecifiedValue("vpcs[0,2]", param, "output-rows"); err != nil {
+    if _, err := getSpecifiedValueForTable("vpcs[0,2]", param, "output-rows"); err != nil {
         assert.Equal(t, GetMessageWithOneParam(MSG_OUTPUT_ROWS_SYNTAX_ERROR, "output-rows"), err.Error())
     }
-    _, err := getSpecifiedValue("vpcs[12]", param, "output-rows")
+    _, err := getSpecifiedValueForTable("vpcs[12]", param, "output-rows")
     assert.NotNil(t, err)
-    _, err = getSpecifiedValue("vpcs[1.2]", param, "output-rows")
+    _, err = getSpecifiedValueForTable("vpcs[1.2]", param, "output-rows")
     assert.NotNil(t, err)
-    if _, err = getSpecifiedValue("vpcC[1]", param, "output-rows"); err != nil {
+    if _, err = getSpecifiedValueForTable("vpcC[1]", param, "output-rows"); err != nil {
         assert.Equal(t, GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, "output-rows", "vpcC"), err.Error())
     }
-    result, _ := getSpecifiedValue("vpcs[0:2]", param, "output-rows")
+    result, _ := getSpecifiedValueForTable("vpcs[0:2]", param, "output-rows")
     assert.Equal(t, val[:2], result)
 }
 
@@ -248,6 +242,33 @@ func TestGetColsRowValue(t *testing.T) {
         num:    1,
         colLen: colLengthMap,
     }
-    rowValue := getColsRowValue(rowParam, ColsParamKey)
+    rowValue := getColsRowValue(rowParam, "output-cols")
     assert.Equal(t, []string{"abv202006180909", "cn-north-7"}, rowValue)
+}
+
+func TestGetSpecifiedValueForJson(t *testing.T) {
+    inputStruct := map[string]interface{}{
+        "response_header": map[string]interface{}{
+            "Cache-Control": []interface{}{"no-cache", "no-store", "must-revalidate",},
+            "Connection":    []interface{}{"keep-alive",},
+        },
+        "response_body": map[string]interface{}{
+            "token": map[string]interface{}{
+                "expires_at": "2021-08-07T07:39:58.055000Z",
+                "methods": []interface{}{
+                    "password",},},},
+    }
+    valueForJson, err := getSpecifiedValueForJson("response_header.Cache-Control[0]", inputStruct, "json-filter")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, "no-cache", valueForJson)
+
+    valueForJson, err = getSpecifiedValueForJson("response_header.Cache-Control", inputStruct, "json-filter")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, []interface{}{"no-cache", "no-store", "must-revalidate"}, valueForJson)
 }

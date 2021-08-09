@@ -222,8 +222,7 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
 }
 
 func obsSaveFile(result string, response *http.Response, cliContext *Context) error {
-    format := getOutputFormat(cliContext)
-    processOutput(result, format, cliContext.command.definition)
+    processOutput(result, cliContext.command.Output)
 
     _, paramValue := getParamDetail(cliContext.pathParams[0])
     dir, objectName, err := getFileDirAndName(paramValue)
@@ -1000,12 +999,11 @@ func iamPrintToken(result string, response *http.Response, cliContext *Context) 
         for k, v := range response.Header {
             fmt.Println(k + config.Colon + util.OneSpaceStr + strings.Join(v, util.Semicolon))
         }
-        util.PrintPrettyJson(result, nil)
+        util.PrintPrettyJson(cliContext.command.Output, result, nil)
     } else {
         headerStr := string(headerByte)
         result = "{\"response_body\":" + result + ",\"response_header\":" + headerStr + "}"
-        format := getOutputFormat(cliContext)
-        processOutput(result, format, cliContext.command.definition)
+        processOutput(result, cliContext.command.Output)
     }
 
     return nil
@@ -1055,7 +1053,7 @@ func processResponse(response *http.Response, cliContext *Context) {
     if contentType == util.NullString {
         util.CliLogErrorAndPrintln(bodyStr)
     } else {
-        result, errorCenterLink := util.GetPrettyJson(bodyStr, cliContext.command.service)
+        result, errorCenterLink := util.GetPrettyJson(cliContext.command.Output, bodyStr, cliContext.command.service)
         util.CliLogErrorAndPrintln(result)
         if errorCenterLink != util.NullString {
             fmt.Println(errorCenterLink)
@@ -1150,10 +1148,6 @@ func processServiceCommand(serviceCmd []string, write io.Writer) {
         return
     }
     cliContext.Write = write
-    if err := setTableParams(cliContext, command.definition); err != nil {
-        util.UseError.Errorln(err)
-        return
-    }
     // 构建上报用户信息
     if isAlreadyTimeOut(reportInfoTag) {
         wg.Add(1)

@@ -127,14 +127,6 @@ var (
         string(booleanType):   parseBoolean,
     }
 
-    systemOperates = []string{
-        configureOperate,
-        metaOperate,
-        autoCompleteOperate,
-        logOperate,
-        templateOperate,
-    }
-
     responseBodyErrorPrefix = map[meta.CacheType]string{
         meta.ServiceCacheType:   util.MSG_SERVICE_GET_FAILED_ERROR,
         meta.OperationCacheType: util.MSG_APIS_GET_FAILED_ERROR,
@@ -266,6 +258,7 @@ const (
     paramMaxFileSize     = "--max-file-size"
     paramMaxFileNum      = "--max-file-num"
     paramRetentionPeriod = "--retention-period"
+    paramJsonFilter      = "--json-filter"
     paramTemplateId      = "--template-id"
     paramDownloadPath    = "--download-path"
 )
@@ -287,17 +280,19 @@ const (
 var (
     paramCommand = []string{paramHelp, util.ParamDebug, paramRegion, util.ParamInteractive, util.ParamDryRun, paramProjectId, paramProfile, paramMode,
         paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramSecurityToken, paramXAuthToken, paramUserName,
-        paramPassword, paramDomain, paramDomainId, paramReadTimeOut, paramConnectTimeOut, paramRetryCount}
+        paramPassword, paramDomain, paramDomainId, paramReadTimeOut, paramConnectTimeOut, paramRetryCount, paramJsonFilter}
     authReservedCommand = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
         config.Domain, config.XAuthToken, config.SecurityToken, config.SystemProjectId, userProjectId}
+    authReservedParam = []string{config.AccessKey, config.SecretKey, config.UserName, config.Password,
+        config.Domain, config.XAuthToken, config.SecurityToken}
     systemCommand     = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate, logOperate, templateOperate}
     configureSetParam = []string{paramProfile, paramMode, paramRegion, paramAccessKey, paramSecretKey, paramXAuthToken,
         paramSecurityToken, paramLang, paramProjectId, paramDomainId, paramConnectTimeOut, paramReadTimeOut, paramRetryCount}
-    configureShowParam    = []string{paramProfile, paramOutputRows, paramOutputCols, paramOutputNum}
-    configureListParam    = []string{paramOutputRows, paramOutputCols, paramOutputNum}
+    configureShowParam    = []string{paramProfile, paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter}
+    configureListParam    = []string{paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter}
     configureDeleteParam  = []string{paramProfile}
     logParam              = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}
-    templateListParam     = []string{paramOutputRows, paramOutputCols, paramOutputNum}
+    templateListParam     = []string{paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter}
     templateDownloadParam = []string{paramTemplateId, paramDownloadPath}
     requestMethodList     = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod, util.HeadMethod, util.OptionsMethod, util.TraceMethod}
     authRequestHeader     = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth, util.SecurityTokenHeader}
@@ -306,14 +301,14 @@ var (
     cliSysParamWhiteList  = []string{util.ParamDebug, yes, paramHelp}
     regionConflictApi     = []string{"RDS/CreateInstance/v3", "RDS/CreateInstance/1.0.0", "RDS/CreateInstance"}
     CustomizeBodyApi      = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/AddToPersonalSpace", "Meeting/ShowMeetingFileList/v1", "Meeting/ShowMeetingFileList"}
-    AkSkAuthentication    = []string{config.AccessKey, config.SecretKey}
+    AkSkAuthentication    = []string{config.AccessKey, config.SecretKey, config.SecurityToken}
     UserAuthentication    = []string{config.UserName, config.Password, config.Domain}
     TokenAuthentication   = []string{config.XAuthToken}
     timeoutParamList      = []string{config.ConnectTimeout, config.ReadTimeout, config.ConnectTimeoutWithCli,
         config.ReadTimeoutWithCli, config.ProfileField, config.ProfileFieldWithCli}
     OptionsLib = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.Region, config.AccessKey,
         config.SecretKey, config.XAuthToken, config.SecurityToken, config.UserName, config.Password, config.Domain, config.DomainId, config.SystemProjectId,
-        config.ProfileField, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum,
+        config.ProfileField, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum, config.JsonFilter,
         config.ConnectTimeout, config.ReadTimeout, config.RetryCount}
     commonOptions = []string{config.Help, config.Debug, config.Interactive}
 )
