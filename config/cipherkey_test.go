@@ -53,7 +53,12 @@ func TestGetCipherKey(t *testing.T) {
     err := meta.SetDefaultPath()
     assert.Nil(t, err)
     var cipher CipherKey
-    cipherKey, _ := LoadCipherKey()
+    cipherKey, err := LoadCipherKey()
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.NotNil(t, cipherKey)
     cipherKey, err = getCipherKey()
     assert.Nil(t, err)
     cipher.CreateTime = cipherKey.CreateTime

@@ -541,7 +541,7 @@ func paramTypeIsItem(paramType string) bool {
 }
 
 func setParamDefault(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-    if defaultValue, ok := nextParam[config.DefaultProfile].(interface{}); ok {
+    if defaultValue, ok := nextParam[config.DefaultProfile]; ok {
         if isInvalidDefaultValue(defaultValue) {
             return
         }

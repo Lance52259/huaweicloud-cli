@@ -53,7 +53,7 @@ func outPutParamDictEN() {
     dictEN[MSG_MISS_TABLE_PARAM_ERROR] = "Table output error. The %s parameter is missing."
     dictEN[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR] = "The number of columns is too large to be displayed."
     dictEN[MSG_TABLE_OUTPUT_ERROR] = "An error occurred when outputting the data in a table. Reason: %s"
-    dictEN[MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR] = "In the %s parameter, the %s field is incorrect."
+    dictEN[MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR] = "In the %s parameter, the value of %s field is null."
     dictEN[MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR] = "In the %s parameter, the %s field is not an array."
     dictEN[MSG_UNSUPPORTED_PRINT_ERROR] = "Unsupported print type: %s"
     dictEN[MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR] = "In the %s parameter, the %s field is not an array. You must specify the column field to print."

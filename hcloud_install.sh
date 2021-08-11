@@ -100,7 +100,7 @@ function final_message {
 setup() {
     check_system
     hcloud_path="/usr/local/hcloud/"
-    assert_download_path "Download HCloud CLI to the default '/usr/local/hcloud/' directory? To change directory, enter 'N'." ${global_flag}
+    assert_download_path "Download HCloud CLI to the default '/usr/local/hcloud/' directory? To change directory, enter 'n'." ${global_flag}
     if [ ! -d ${hcloud_path} ]; then
         mkdir -p ${hcloud_path}
     fi

@@ -571,7 +571,7 @@ func isNeedChangeDescription(param *meta.InnerParam, category string) bool {
 
 // 格式化输出
 func PrintfWithFormat(w io.Writer, format string, args ...interface{}) (int, error) {
-    return fmt.Fprint(w, fmt.Sprintf(format, args...))
+    return fmt.Fprintf(w, format, args...)
 }
 
 // bash环境获取命令行输入信息

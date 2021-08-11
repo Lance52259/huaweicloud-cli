@@ -183,7 +183,7 @@ func changeNonce(configuration *Configuration) error {
         return fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
     }
 
-    if &configuration.Profiles == nil {
+    if configuration.Profiles == nil {
         configuration.Nonce = nonceStr
         return nil
     }

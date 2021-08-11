@@ -1,6 +1,6 @@
 module hwcloudcli
 
-go 1.13
+go 1.16
 
 require (
 	github.com/basgys/goxml2json v1.1.1-0.20181031222924-996d9fc8d313
