@@ -114,7 +114,7 @@ func checkAndSetOutputParams(cliContext *Context, command *Command) error {
     if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
         return nil
     }
-    command.Output.OutputFormat = config.TableFormat
+    command.Output.OutputFormat = util.TableFormat
     cols, rows := config.GetColAndRowValues(tableParam)
     command.Output.FilterExpression = rows
     command.Output.Fields = cols

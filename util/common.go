@@ -249,7 +249,7 @@ func replaceUnicodeAndFilterResult(outputDef *OutputInfo, originStr, service str
 
 // 根据jsonFilter的值对json结果进行过滤
 func GetFilteredJsonResult(dateMap interface{}, originValue string, outputInfo *OutputInfo) string {
-    if outputInfo.FilterExpression == NullString {
+    if outputInfo.OutputFormat != RawFormat || outputInfo.FilterExpression == NullString {
         return originValue
     }
     result, err := getSpecifiedValueForJson(outputInfo.FilterExpression, dateMap, outputInfo.JsonFilterKey)

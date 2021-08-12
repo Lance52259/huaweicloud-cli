@@ -79,8 +79,6 @@ const (
     Debug                         = "debug"
     Help                          = "help"
     DryRun                        = "dryrun"
-    RawFormat                     = "raw"
-    TableFormat                   = "table"
     On                            = "on"
     Off                           = "off"
     regionRegexp                  = "^[a-z]{2}\\-[a-z]{4,9}\\-[a-z]{0,4}\\d$"

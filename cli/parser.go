@@ -1531,7 +1531,7 @@ func processOutput(body string, outputDef *util.OutputInfo) {
     if len(body) == 0 {
         return
     }
-    if outputDef.OutputFormat == config.TableFormat {
+    if outputDef.OutputFormat == util.TableFormat {
         util.TableOutput(body, outputDef)
         return
     }

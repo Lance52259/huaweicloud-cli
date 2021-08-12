@@ -339,7 +339,7 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
     }
     if bodyStr, ok := preRequest.Body.(string); ok && len(bodyStr) > 0 {
         fmt.Println()
-        util.PrintPrettyJson(&util.OutputInfo{OutputFormat: config.RawFormat, FilterExpression: util.NullString}, bodyStr, write)
+        util.PrintPrettyJson(&util.OutputInfo{OutputFormat: util.RawFormat, FilterExpression: util.NullString}, bodyStr, write)
     } else if bodyStr, ok := preRequest.Body.([]uint8); ok && len(bodyStr) > 0 && strings.Contains(preRequest.ContentType, xmlContentType) {
         fmt.Println()
         fmt.Println(string(bodyStr))

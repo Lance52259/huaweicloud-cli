@@ -834,7 +834,7 @@ func TestJMESPathAndPrintln(t *testing.T) {
 }
 
 func TestBuildTableParamAndOutPut(t *testing.T) {
-    outputInfo := &util.OutputInfo{OutputFormat:TableFormat,TableRowsKey:OutputRows,TableColsKey:OutputCols}
+    outputInfo := &util.OutputInfo{OutputFormat:util.TableFormat,TableRowsKey:OutputRows,TableColsKey:OutputCols}
     outputValues := [4]string{
         "response_body.token.catalog[0].endpoints[0]","interface","true","",
     }
