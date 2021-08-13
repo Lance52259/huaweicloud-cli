@@ -401,20 +401,22 @@ func getSpecifiedValueForJson(tablePath string, value interface{}, paramKey stri
             }
             return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
         }
-
-        if valMap, ok := value.(map[string]interface{}); ok {
-            if strings.Contains(path, "]") || strings.Contains(path, "[") {
-                if value, err = getArrayIndexValue(path, valMap, paramKey); err != nil {
-                    return nil, err
-                }
-            } else if value, ok = valMap[path]; !ok {
-                return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
+        valMap, ok := value.(map[string]interface{})
+        if !ok {
+            if index == pathsLen-1 {
+                value = fmt.Sprint(value)
+                continue
             }
-        } else if index == pathsLen-1 {
-            value = fmt.Sprint(value)
-        } else {
             return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
         }
+        if strings.Contains(path, "]") || strings.Contains(path, "[") {
+            if value, err = getArrayIndexValue(path, valMap, paramKey); err != nil {
+                return nil, err
+            }
+        } else if value, ok = valMap[path]; !ok {
+            return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
+        }
+
     }
     return value, nil
 }
@@ -447,25 +449,32 @@ func getPathValue(tablePath string, value interface{}, paramKey string) (interfa
 
 func handleIncorrectFiled(path string, value interface{}, paramKey string) error {
     indexOfLeft := strings.Index(path, "[")
-    if indexOfLeft <= 0 {
+    if indexOfLeft < 0 {
         return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "["))
+    }
+    indexOfRight := strings.Index(path, "]")
+    if indexOfRight < 0 {
+        return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "]"))
     }
     // 检查数组字段是否正确
     tempPath := path[:indexOfLeft]
-    val, err := jmespath.Search(tempPath, value)
-    if err != nil {
-        return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, paramKey, err.Error()))
-    }
-    if val == nil {
-        return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, tempPath))
+    if tempPath != NullString {
+        val, err := jmespath.Search(tempPath, value)
+        if err != nil {
+            return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, paramKey, err.Error()))
+        }
+        if val == nil {
+            return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, tempPath))
+        }
+        value = val
     }
     // 检查数组字段索引是否正确
+    pathValue := path[indexOfLeft+1 : indexOfRight]
+    return handleArrayIndexError(value, pathValue, paramKey, tempPath)
+}
+
+func handleArrayIndexError(val interface{}, pathValue, paramKey, tempPath string) error {
     if valArray, ok := val.([]interface{}); ok {
-        indexOfRight := strings.Index(path, "]")
-        if indexOfRight <= 0 {
-            return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "]"))
-        }
-        pathValue := path[indexOfLeft+1 : indexOfRight]
         index, err := strconv.Atoi(pathValue)
         if err != nil {
             return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, paramKey, err.Error()))
@@ -480,7 +489,7 @@ func handleIncorrectFiled(path string, value interface{}, paramKey string) error
 
 func getArrayIndexValue(path string, valMap map[string]interface{}, paramKey string) (interface{}, error) {
     indexOfLeft := strings.Index(path, "[")
-    if indexOfLeft <= 0 {
+    if indexOfLeft < 0 {
         return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "["))
     }
     // 检查数组字段是否正确
@@ -490,22 +499,22 @@ func getArrayIndexValue(path string, valMap map[string]interface{}, paramKey str
         return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, tempPath))
     }
     // 检查数组字段索引是否正确
-    if valArray, ok := arrayValue.([]interface{}); ok {
-        indexOfRight := strings.Index(path, "]")
-        if indexOfRight <= 0 {
-            return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "]"))
-        }
-        pathValue := path[indexOfLeft+1 : indexOfRight]
-        index, err := strconv.Atoi(pathValue)
-        if err != nil {
-            return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, paramKey, err.Error()))
-        }
-        if index >= len(valArray) {
-            return nil, fmt.Errorf(GetMessageWithFourParam(MSG_ROWS_PARAM_OUT_RANGE_ERROR, paramKey, tempPath, strconv.Itoa(len(valArray)), pathValue))
-        }
-        return valArray[index], nil
+    indexOfRight := strings.Index(path, "]")
+    if indexOfRight < 0 || indexOfRight < indexOfLeft {
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "]"))
     }
-    return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR, paramKey, path))
+    pathValue := path[indexOfLeft : indexOfRight+1]
+    val, err := getPathValue(pathValue, arrayValue, paramKey)
+    if err != nil {
+        return nil, err
+    }
+    if val == nil {
+        if err := handleArrayIndexError(arrayValue, path[indexOfLeft+1:indexOfRight], paramKey, path); err != nil {
+            return nil, err
+        }
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR, paramKey, path))
+    }
+    return val, nil
 }
 
 // 获取终端宽度

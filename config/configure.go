@@ -183,7 +183,7 @@ func changeNonce(configuration *Configuration) error {
         return fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
     }
 
-    if &configuration.Profiles == nil {
+    if configuration.Profiles == nil {
         configuration.Nonce = nonceStr
         return nil
     }
@@ -944,7 +944,7 @@ func printResultByOutPutParams(paramMap map[string]string, jsonStr []byte, write
 
 // 构造初始的outputInfo对象
 func BuildInitOutputInfo() *util.OutputInfo {
-    return &util.OutputInfo{OutputFormat: RawFormat, TableColsKey: OutputCols, TableRowsKey: OutputRows, JsonFilterKey: JsonFilter}
+    return &util.OutputInfo{OutputFormat: util.RawFormat, TableColsKey: OutputCols, TableRowsKey: OutputRows, JsonFilterKey: JsonFilter}
 }
 
 // 对结果进行JMESPath查询过滤
@@ -1024,7 +1024,7 @@ func List(paramMap map[string]string) {
 }
 
 func buildTableParamAndOutPut(outputInfo *util.OutputInfo, outputValues [4]string, body string) {
-    outputInfo.OutputFormat = TableFormat
+    outputInfo.OutputFormat = util.TableFormat
     cols, rows := GetColAndRowValues(outputValues)
     outputInfo.FilterExpression = rows
     outputInfo.Fields = cols

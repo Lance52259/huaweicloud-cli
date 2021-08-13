@@ -87,6 +87,8 @@ const (
     HCloud              = "hcloud"
     ParamWithEmptyValue = "$"
     SecurityTokenHeader = "X-Security-Token"
+    RawFormat           = "raw"
+    TableFormat         = "table"
 )
 
 const (

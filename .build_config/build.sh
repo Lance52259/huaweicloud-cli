@@ -45,8 +45,9 @@ else
 fi
 rm -f ./hcloud.exe
 
-echo "building project mac ..."
+echo "building project mac amd ..."
 cd ./cmd/hcloud
+rm -rf hcloud.syso
 CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build  -ldflags "${flags}" -o ../../hcloud
 cd ../../
 if [ ${envType} == beta ]
@@ -59,7 +60,21 @@ else
 fi
 rm -f ./hcloud
 
-echo "building project linux ..."
+echo "building project mac arm ..."
+cd ./cmd/hcloud
+CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build  -ldflags "${flags}" -o ../../hcloud
+cd ../../
+if [ ${envType} == beta ]
+then
+	tar zcvf ${Package_NAME}-mac-arm64-beta.tar.gz hcloud README.md OpenSourceSoftwareNotice.md
+	sha256sum ${Package_NAME}-mac-arm64-beta.tar.gz > ${Package_NAME}-mac-arm64-beta.tar.gz.sha256
+else
+	tar zcvf ${Package_NAME}-mac-arm64.tar.gz hcloud README.md OpenSourceSoftwareNotice.md
+	sha256sum ${Package_NAME}-mac-arm64.tar.gz > ${Package_NAME}-mac-arm64.tar.gz.sha256
+fi
+rm -f ./hcloud
+
+echo "building project linux amd ..."
 cd ./cmd/hcloud
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build  -ldflags "${flags}" -o ../../hcloud
 cd ../../
@@ -73,9 +88,8 @@ else
 fi
 rm -f ./hcloud
 
-echo "building project arm ..."
+echo "building project linux arm ..."
 cd ./cmd/hcloud
-rm -rf hcloud.syso
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build  -ldflags "${flags}" -o ../../hcloud
 cd ../../
 if [ ${envType} == beta ]

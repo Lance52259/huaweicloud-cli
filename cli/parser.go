@@ -541,7 +541,7 @@ func paramTypeIsItem(paramType string) bool {
 }
 
 func setParamDefault(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-    if defaultValue, ok := nextParam[config.DefaultProfile].(interface{}); ok {
+    if defaultValue, ok := nextParam[config.DefaultProfile]; ok {
         if isInvalidDefaultValue(defaultValue) {
             return
         }
@@ -1531,7 +1531,7 @@ func processOutput(body string, outputDef *util.OutputInfo) {
     if len(body) == 0 {
         return
     }
-    if outputDef.OutputFormat == config.TableFormat {
+    if outputDef.OutputFormat == util.TableFormat {
         util.TableOutput(body, outputDef)
         return
     }

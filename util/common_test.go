@@ -683,4 +683,8 @@ func TestGetFilteredJsonResult(t *testing.T) {
     outputInfo.FilterExpression = "name"
     jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
     assert.Equal(t, "\"test\"", jsonResult)
-}
+
+    outputInfo.FilterExpression = "length(@)"
+    jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
+    assert.Equal(t, "7", jsonResult)
+ }

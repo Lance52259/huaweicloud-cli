@@ -53,7 +53,7 @@ func outPutParamDictCN() {
     dictCN[MSG_MISS_TABLE_PARAM_ERROR] = "table输出错误:缺少%s参数"
     dictCN[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR] = "列数太多无法展示"
     dictCN[MSG_TABLE_OUTPUT_ERROR] = "table输出错误:%s"
-    dictCN[MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR] = "参数%s中字段%s不正确"
+    dictCN[MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR] = "参数%s中字段%s对应的值为null"
     dictCN[MSG_OUTPUT_ROWS_PARAM_NOT_ARRAY_ERROR] = "参数%s中字段%s不是数组"
     dictCN[MSG_UNSUPPORTED_PRINT_ERROR] = "不支持的打印类型:%s"
     dictCN[MSG_NOT_SPECIFY_COLUMN_FIELD_ERROR] = "参数%s中的%s不是数组,需指定要打印的列字段"
