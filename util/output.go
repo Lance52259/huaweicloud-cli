@@ -6,7 +6,7 @@ import (
     "encoding/json"
     "fmt"
     "github.com/jmespath/go-jmespath"
-    "golang.org/x/crypto/ssh/terminal"
+    "golang.org/x/term"
     "os"
     "reflect"
     "strconv"
@@ -520,7 +520,7 @@ func getArrayIndexValue(path string, valMap map[string]interface{}, paramKey str
 // 获取终端宽度
 func GetTermBoxWide() (int, error) {
     termID := int(os.Stdout.Fd())
-    termWidth, _, termSizeErr := terminal.GetSize(termID)
+    termWidth, _, termSizeErr := term.GetSize(termID)
     if termSizeErr != nil {
         return 0, termSizeErr
     }
