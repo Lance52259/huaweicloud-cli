@@ -6,7 +6,7 @@ import (
     "bytes"
     "encoding/json"
     "fmt"
-    "golang.org/x/crypto/ssh/terminal"
+    "golang.org/x/term"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
@@ -452,7 +452,7 @@ func getInitParam(paramMap map[string]string, paramKey string) error {
         fmt.Print(value)
     }
     if paramKey == SecretKey {
-        input, err = terminal.ReadPassword(int(os.Stdin.Fd()))
+        input, err = term.ReadPassword(int(os.Stdin.Fd()))
     } else {
         reader := bufio.NewReader(os.Stdin)
         input, _, err = reader.ReadLine()

@@ -335,7 +335,13 @@ func (complete *Complete) getServiceParam(serviceName, operation string) []promp
     if err != nil || regionList == nil {
         return paramSlice
     }
-    allParam := append(complete.Parameter, complete.CurrentArgs)
+    allParam := complete.Parameter
+    if isParam(complete.CurrentArgs) {
+        _, paramValue := getParamDetail(complete.CurrentArgs)
+        if len(paramValue) > 0 {
+            allParam = append(complete.Parameter, complete.CurrentArgs)
+        }
+    }
     region, regionIndex := compCommand.getCommandRegion(allParam)
     if !util.IsElemInSlice(region, regionList.RegionList) {
         return complete.completeRegionValue(regionIndex, region, regionList)

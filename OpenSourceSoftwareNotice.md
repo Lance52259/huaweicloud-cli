@@ -239,21 +239,9 @@ Copyright (c) 2006 Kirill Simonov
 
 Please see above.
 
-**_Software :_** golang.org/x/crypto v0.0.0-20200604202706-70a84ac30bf9
+**_Software :_** golang.org/x/crypto v0.0.0-20210616213533-5ff15b29337e
 
-**_Copyright notice :_** Copyright (c) 2009 The Go Authors
-Copyright 2012 The Go Authors
-Copyright 2019 The Go Authors
-Copyright 2018 The Go Authors
-Copyright 2011 The Go Authors
-Copyright 2010 The Go Authors
-Copyright 2013 The Go Authors
-Copyright 2016 The Go Authors
-Copyright 2017 The Go Authors
-Copyright 2009 The Go Authors
-Copyright 2014 The Go Authors
-Copyright 2015 The Go Authors
-Copyright 2020 The Go Authors
+**_Copyright notice :_** No copyright info provided
 
 **_License :_** BSD 3-Clause "New" or "Revised" License
   
@@ -266,27 +254,6 @@ Copyright 2020 The Go Authors
    3.  Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.  
   
  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. 
-
-
-**_Software :_** golang.org/x/net v0.0.0-20200324143707-d3edc9973b7e
-
-**_Copyright notice :_** Copyright (c) 2009 The Go Authors 
-Copyright 2012 The Go Authors 
-Copyright 2014 The Go Authors 
-Copyright 2013 The Go Authors 
-Copyright 2016 The Go Authors 
-Copyright 2017 The Go Authors
-Copyright 2019 The Go Authors 
-Copyright 2010 The Go Authors 
-Copyright 2011 The Go Authors 
-Copyright (c) 2009 Apple Inc. 
-Copyright 2015 The Go Authors 
-Copyright 2009 The Go Authors 
-Copyright 2018 The Go Authors (c) cc.fr
-
-**_License :_** BSD 3-Clause "New" or "Revised" License
-
-Please see above.
 
 **_Software :_** golang.org/x/sync v0.0.0-20190911185100-cd5d95a43a6e
 
