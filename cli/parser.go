@@ -1400,7 +1400,6 @@ func parseArrayLike(upItem map[string]interface{}, index int, paramKey, paramVal
     if err := IsArrayValueValid(&innerParam, upItem[paramKey].([]interface{}), paramKey); err != nil {
         return err
     }
-
     if index == 1 {
         tmpInterface := make([]interface{}, 1)
         tmpInterface[0] = paramValue
@@ -1521,21 +1520,9 @@ func IsBoolValueValid(paramStruct *meta.InnerParam, paramValue string) error {
 
 // 数组元素个数校验
 func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}, paramKey string) error {
-    if paramStruct.MinItems == 0 && paramStruct.MaxItems == 0 {
-        return nil
-    }
-
     itemLen := len(paramValue)
-
-    if paramStruct.MinItems > 0 && paramStruct.MaxItems <= 0 {
-        if float64(itemLen) < paramStruct.MinItems {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, convertMinValue(paramStruct.MinItems)))
-        }
-        return nil
-    }
-
-    if float64(itemLen) > paramStruct.MaxItems {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, convertMinAndMaxValue(paramStruct.MinItems, paramStruct.MaxItems)))
+    if paramStruct.MaxItems > 0 && float64(itemLen) > paramStruct.MaxItems {
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(paramStruct.MinItems, 'f', -1, 64), strconv.FormatFloat(paramStruct.MaxItems, 'f', -1, 64)))
     }
     return nil
 }

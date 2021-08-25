@@ -23,7 +23,7 @@ func paramDictCN() {
     dictCN[MSG_PARAM_INVALID_LENGTH_ERROR] = "参数%s的长度不正确,%s"
     dictCN[MSG_PARAM_INVALID_ENUM_ERROR] = "参数%s不匹配枚举内容,enum:%s"
     dictCN[MSG_PARAM_INVALID_TYPE_VALUE_ERROR] = "%s类型参数%s的值不正确"
-    dictCN[MSG_PARAM_ITEMS_OUTOFRANGE_ERROR] = "数组类型参数%s元素个数超出限制,%s"
+    dictCN[MSG_PARAM_ITEMS_OUTOFRANGE_ERROR] = "数组类型参数%s元素个数超出限制,min=%s,max=%s"
     dictCN[MSG_PARAM_UNSUPPORT_TYPE_ERROR] = "不支持的参数类型:key=%s,type=%s"
     dictCN[MSG_PARAM_ARRAY_INDEX_INVALID_ERROR] = "数组参数%s下标为无效数字"
     dictCN[MSG_PARAM_ARRAY_INDEX_0_ERROR] = "数组参数%s下标不能为0"
