@@ -109,7 +109,7 @@ const (
     MaxConnectTimeout             = 30
     minRetryCount                 = 0
     maxRetryCount                 = 5
-    MinTimeout             string = "1"
+    MinTimeout                    = 1
     langOptions                   = "[cn|en]"
     modeOptions                   = "[AKSK|token]"
     UserAgentKey                  = "User-Agent"

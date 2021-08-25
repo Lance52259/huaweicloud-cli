@@ -879,7 +879,7 @@ func checkTimeoutParams(v, paramValue, paramKey string) error {
     if maxValue, ok := timeout[v]; ok {
         timeout, err := strconv.Atoi(paramValue)
         if err != nil || timeout <= 0 || timeout > maxValue {
-            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, MinTimeout, strconv.Itoa(maxValue)))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("min=%d,max=%d", MinTimeout, maxValue)))
         }
     }
     return nil
@@ -889,7 +889,7 @@ func checkTimeoutParams(v, paramValue, paramKey string) error {
 func CheckRetryCount(paramKey, paramValue string) (int, error) {
     retryCount, err := strconv.Atoi(paramValue)
     if err != nil || retryCount < minRetryCount || retryCount > maxRetryCount {
-        return retryCount, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount)))
+        return retryCount, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("min=%d,max=%d", minRetryCount, maxRetryCount)))
     }
     return retryCount, nil
 }

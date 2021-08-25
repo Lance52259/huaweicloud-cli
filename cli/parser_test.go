@@ -743,15 +743,15 @@ func TestIsArrayValueValid(t *testing.T) {
     upItem := make(map[string]interface{}, 2)
     upItem["testKey"] = []interface{}{"test1", "test2"}
     tmpParam := meta.InnerParam{ParamType: "array<string>",}
-    valid := IsArrayValueValid(&tmpParam, upItem["testKey"].([]interface{}))
-    assert.True(t, valid)
+    err := IsArrayValueValid(&tmpParam, upItem["testKey"].([]interface{}), "testKey")
+    assert.Nil(t, err)
     tmpParam.MinItems = 1
     tmpParam.MaxItems = 2
-    valid = IsArrayValueValid(&tmpParam, upItem["testKey"].([]interface{}))
-    assert.True(t, valid)
+    err = IsArrayValueValid(&tmpParam, upItem["testKey"].([]interface{}), "testKey")
+    assert.Nil(t, err)
     upItem["testKey"] = []interface{}{"test1", "test2", "test3"}
-    valid = IsArrayValueValid(&tmpParam, upItem["testKey"].([]interface{}))
-    assert.False(t, valid)
+    err = IsArrayValueValid(&tmpParam, upItem["testKey"].([]interface{}), "testKey")
+    assert.NotNil(t, err)
 }
 
 func TestDoOutput(t *testing.T) {

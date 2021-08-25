@@ -672,7 +672,7 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 
     // 数组元素个数校验
     if innerParam.MaxItems != 0 && float64(num) > (innerParam.MaxItems) {
-        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(innerParam.MinItems, 'f', -1, 64), strconv.FormatFloat(innerParam.MaxItems, 'f', -1, 64)))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, convertMinAndMaxValue(innerParam.MinItems, innerParam.MaxItems)))
     }
 
     return nil
