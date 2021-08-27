@@ -105,7 +105,7 @@ func (p *Profile) SetRetryCount(retryCount string) error {
     if retryCount != util.NullString {
         retryCountInt, err := strconv.Atoi(retryCount)
         if err != nil {
-            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount)))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, RetryCount, fmt.Sprintf("min=%d,max=%d", minRetryCount, maxRetryCount)))
         }
         p.RetryCount = retryCountInt
     }

@@ -563,7 +563,7 @@ func setTimeoutByCondition(timeoutMap map[string]string, timeout, timeoutWithCli
 func setTimeout(key, value string, maxTimeout int) error {
     timeout, err := strconv.Atoi(value)
     if err != nil || timeout <= 0 || timeout > maxTimeout {
-        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, key, config.MinTimeout, strconv.Itoa(maxTimeout)))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, key, fmt.Sprintf("min=%d,max=%d", config.MinTimeout, maxTimeout)))
     }
     key = strings.TrimPrefix(key, config.CLIParamPrefix)
     config.TimeoutMap[key] = time.Duration(timeout) * time.Second

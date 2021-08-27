@@ -2,6 +2,7 @@
 package cli
 
 import (
+    "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -688,7 +689,7 @@ func TestSetTimeoutByCondition(t *testing.T) {
     if err == nil {
         return
     }
-    assert.Equal(t, util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.ConnectTimeout, config.MinTimeout, strconv.Itoa(config.MaxConnectTimeout)), err.Error())
+    assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.ConnectTimeout, fmt.Sprintf("min=%d,max=%d", config.MinTimeout, config.MaxConnectTimeout)), err.Error())
     assert.True(t, isConnectTimeoutFromCommand)
 }
 

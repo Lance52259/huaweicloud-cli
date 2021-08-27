@@ -1397,10 +1397,9 @@ func parseBoolean(upItem map[string]interface{}, paramKey, paramValue string, in
 
 // 给map中的数组类型参数的对应索引位赋值
 func parseArrayLike(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    if !IsArrayValueValid(&innerParam, upItem[paramKey].([]interface{})) {
-        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(innerParam.MinItems, 'f', -1, 64), strconv.FormatFloat(innerParam.MaxItems, 'f', -1, 64)))
+    if err := IsArrayValueValid(&innerParam, upItem[paramKey].([]interface{}), paramKey); err != nil {
+        return err
     }
-
     if index == 1 {
         tmpInterface := make([]interface{}, 1)
         tmpInterface[0] = paramValue
@@ -1413,8 +1412,8 @@ func parseArrayLike(upItem map[string]interface{}, index int, paramKey, paramVal
 
 // 给预留索引位的数组中的对应索引位赋值
 func parseSliceArrayLike(upItem *[]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    if !IsArrayValueValid(&innerParam, *upItem) {
-        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(innerParam.MinItems, 'f', -1, 64), strconv.FormatFloat(innerParam.MaxItems, 'f', -1, 64)))
+    if err := IsArrayValueValid(&innerParam, *upItem, paramKey); err != nil {
+        return err
     }
     if index > len(*upItem) {
         return fmt.Errorf(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
@@ -1448,8 +1447,14 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
         return nil
     }
     valueLen := len(paramValue)
+    if paramStruct.MinLength > 0 && paramStruct.MaxLength <= 0 {
+        if float64(valueLen) < paramStruct.MinLength {
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramStruct.ParamName, convertMinValue(paramStruct.MinLength)))
+        }
+        return nil
+    }
     if float64(valueLen) < paramStruct.MinLength || float64(valueLen) > paramStruct.MaxLength {
-        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramStruct.ParamName, strconv.FormatFloat(paramStruct.MinLength, 'f', -1, 64), strconv.FormatFloat(paramStruct.MaxLength, 'f', -1, 64)))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_LENGTH_ERROR, paramStruct.ParamName, convertMinAndMaxValue(paramStruct.MinLength, paramStruct.MaxLength)))
     }
     return nil
 }
@@ -1465,8 +1470,15 @@ func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (int, 
         return value, nil
     }
 
+    if paramStruct.Minimum > 0 && paramStruct.Maximum <= 0 {
+        if float64(value) < paramStruct.Minimum {
+            return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinValue(paramStruct.Minimum)))
+        }
+        return value, nil
+    }
+
     if float64(value) < paramStruct.Minimum || float64(value) > paramStruct.Maximum {
-        return 0, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, strconv.FormatFloat(paramStruct.Minimum, 'f', -1, 64), strconv.FormatFloat(paramStruct.Maximum, 'f', -1, 64)))
+        return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinAndMaxValue(paramStruct.Minimum, paramStruct.Maximum)))
     }
 
     return value, nil
@@ -1483,8 +1495,15 @@ func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (float64
         return value, nil
     }
 
+    if paramStruct.Minimum > 0 && paramStruct.Maximum <= 0 {
+        if value < paramStruct.Minimum {
+            return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinValue(paramStruct.Minimum)))
+        }
+        return value, nil
+    }
+
     if value < paramStruct.Minimum || value > paramStruct.Maximum {
-        return 0, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, strconv.FormatFloat(paramStruct.Minimum, 'f', -1, 64), strconv.FormatFloat(paramStruct.Maximum, 'f', -1, 64)))
+        return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinAndMaxValue(paramStruct.Minimum, paramStruct.Maximum)))
     }
 
     return value, nil
@@ -1500,13 +1519,20 @@ func IsBoolValueValid(paramStruct *meta.InnerParam, paramValue string) error {
 }
 
 // 数组元素个数校验
-func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}) bool {
-    if paramStruct.MinItems == 0 && paramStruct.MaxItems == 0 {
-        return true
-    }
-
+func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}, paramKey string) error {
     itemLen := len(paramValue)
-    return float64(itemLen) <= paramStruct.MaxItems
+    if paramStruct.MaxItems > 0 && float64(itemLen) > paramStruct.MaxItems {
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_PARAM_ITEMS_OUTOFRANGE_ERROR, paramKey, strconv.FormatFloat(paramStruct.MinItems, 'f', -1, 64), strconv.FormatFloat(paramStruct.MaxItems, 'f', -1, 64)))
+    }
+    return nil
+}
+
+func convertMinValue(min float64) string {
+    return fmt.Sprintf("min=%s", strconv.FormatFloat(min, 'f', -1, 64))
+}
+
+func convertMinAndMaxValue(min, max float64) string {
+    return fmt.Sprintf("min=%s,max=%s", strconv.FormatFloat(min, 'f', -1, 64), strconv.FormatFloat(max, 'f', -1, 64))
 }
 
 func doOutput(result string, response *http.Response, cliContext *Context) {
