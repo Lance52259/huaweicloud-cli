@@ -41,49 +41,42 @@ func TestNewCLIContext(t *testing.T) {
 
     serviceCmd := append(tempServiceCmd, "--access-key=TESTACCESSKEYIDNUM01",
         "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
-    command := &Command{service: "HWCloudCliTest", operation: "CreateAmberServers", isMultiple: false}
-    region, _, err := constructCommand(serviceCmd, command)
+    context, _, err := getContextForTest(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    ctx, err := NewCLIContext(command, serviceCmd, region)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    bodyParam := []string{
-        "--identity.methods.1=password",
-        "--identity.amber_array_info.async_invoke_request.test01=test01value",
-        "--identity.amber_array_info.nics.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
-    }
+    assert.Len(t, context.bodyParams, 3)
+    assert.Equal(t, config.Password, context.bodyParams["identity.methods.1"].Value)
+    assert.Equal(t, "test01value", context.bodyParams["identity.amber_array_info.async_invoke_request.test01"].Value)
+    assert.Equal(t, "157ee789-03ea-45b1-a698-76c92660dd83", context.bodyParams["identity.amber_array_info.nics.1.subnet_id"].Value)
 
-    assert.ElementsMatch(t, bodyParam, ctx.bodyParams)
+    pathParam := meta.UserParams{userProjectId: &meta.UserParamValue{Value: "2b31ed520xxxxxxebedb6e57xxxxxxxx", HasParsed: true}}
+    assert.Equal(t, pathParam, context.pathParams)
 
-    pathParam := []string{"--project_id=2b31ed520xxxxxxebedb6e57xxxxxxxx"}
-    assert.Equal(t, pathParam, ctx.pathParams)
+    optionParam := meta.UserParams{config.RegionWithCli: &meta.UserParamValue{Value: "br-iaas-odin1", HasParsed: true}}
+    assert.Equal(t, optionParam, context.options)
 
-    optionParam := []string{"--cli-region=br-iaas-odin1"}
-    assert.Equal(t, optionParam, ctx.options)
-
-    authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", "--project_id=2b31ed520xxxxxxebedb6e57xxxxxxxx"}
-    assert.ElementsMatch(t, authParam, ctx.authParams)
-    assert.True(t, useAnonymousProfile([]string{"access-key", "secret-key"}, ctx.authParams))
-
+    assert.Len(t, context.authParams, 3)
+    assert.Equal(t, "TESTACCESSKEYIDNUM01", context.authParams[config.AccessKey].Value)
+    assert.Equal(t, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", context.authParams[config.SecretKey].Value)
+    assert.Equal(t, "2b31ed520xxxxxxebedb6e57xxxxxxxx", context.authParams[userProjectId].Value)
+    assert.True(t, useAnonymousProfile([]string{config.AccessKey, config.SecretKey}, context.authParams))
 }
 
 func TestPutParamToCtxByPosition(t *testing.T) {
-    ctx := &Context{}
-    err := ctx.putParamToCtxByPosition(false, option, config.UserName, "--username=bb")
+    ctx := initializeNewCLIContext()
+    err := ctx.putParamToCtxByPosition(option, config.UserName, &meta.UserParamValue{Value: "bb", HasParsed: true})
     assert.Nil(t, err)
-    assert.True(t, len(ctx.inputParams) == len(ctx.authParams))
-    err = ctx.putParamToCtxByPosition(false, option, userProjectId, "--project_id=cc")
+    assert.Len(t, ctx.authParams, 1)
+    err = ctx.putParamToCtxByPosition(option, userProjectId, &meta.UserParamValue{Value: "cc", HasParsed: true})
     assert.Nil(t, err)
     assert.Len(t, ctx.authParams, 2)
-    err = ctx.putParamToCtxByPosition(true, body, config.Mode, "--mode=AKSK")
+    err = ctx.putParamToCtxByPosition(body, config.Mode, &meta.UserParamValue{Value: "AKSK", HasParsed: true})
     assert.Nil(t, err)
-    assert.Len(t, ctx.options, 1)
-    err = ctx.putParamToCtxByPosition(true, "aaa", "test", "--test=AKSK")
+    assert.Len(t, ctx.bodyParams, 1)
+    assert.Len(t, ctx.options, 0)
+    err = ctx.putParamToCtxByPosition("aaa", "test", &meta.UserParamValue{Value: "AKSK", HasParsed: true})
     assert.NotNil(t, err)
 }
 
@@ -105,13 +98,17 @@ func TestIsAuthParamWithCli(t *testing.T) {
 func prepareContextForTest(commandStr []string) (*Context, error) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isMultiple: false}
-    region, _, err := constructCommand(commandStr, command)
+    command, userParams, err := buildInputParamMapAndCommand(commandStr)
     if err != nil {
         return nil, err
     }
-    ctx, err := NewCLIContext(command, commandStr, region)
-    return ctx, err
+    region, err := constructCommand(command, userParams)
+    if err != nil {
+        return nil, err
+    }
+    context := initializeCLIContext(command, nil, userParams)
+    err = NewCLIContext(context, region)
+    return context, err
 }
 
 func TestUseAnonymousProfile(t *testing.T) {
@@ -120,8 +117,10 @@ func TestUseAnonymousProfile(t *testing.T) {
     if err != nil {
         return
     }
-    authParam := []string{"--access-key=TESTACCESSKEYIDNUM01", "--project_id=06057688bxxxxxxxxxxfc01fb35c740d", "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
-    assert.ElementsMatch(t, authParam, ctx.authParams)
+    assert.Len(t, ctx.authParams, 3)
+    assert.Equal(t, "TESTACCESSKEYIDNUM01", ctx.authParams[config.AccessKey].Value)
+    assert.Equal(t, "06057688bxxxxxxxxxxfc01fb35c740d", ctx.authParams[userProjectId].Value)
+    assert.Equal(t, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", ctx.authParams[config.SecretKey].Value)
     assert.True(t, useAnonymousProfile([]string{"access-key", "secret-key"}, ctx.authParams))
 }
 
@@ -132,94 +131,88 @@ func TestUseAnonymousParamCheck(t *testing.T) {
         return
     }
     checked := useAnonymousParamCheck(ctx.authParams)
-    assert.Len(t, checked, 3)
+    assert.Equal(t, "username,password,domain", checked)
 }
 
 func TestGetInputJsonFile(t *testing.T) {
-    ctx := &Context{options: []string{}}
+    ctx := initializeNewCLIContext()
     err := ctx.getInputJsonFile()
     assert.Nil(t, err)
-    ctx.options = append(ctx.options, "--cli-jsonInput=aa.bb")
+    ctx.command.jsonInputInfo = &jsonInputInfo{key: config.JsonInputWithCli, value: "aa.bb.txt", content: &JsonInputMap{}}
     err = ctx.getInputJsonFile()
     assert.NotNil(t, err)
 }
 
-func TestGetAnonymousAKSK(t *testing.T) {
-    ctx, err := prepareContextForTest(commonServiceCmd)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    accessKey, secretKey, securityToken := getAnonymousAKSK(ctx.authParams)
-    assert.Equal(t, "TESTACCESSKEYIDNUM01", accessKey)
-    assert.Equal(t, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", secretKey)
-    assert.Equal(t, util.NullString, securityToken)
-
-    ctx, err = prepareContextForTest(append(commonServiceCmd, "--security-token=securityToken"))
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    accessKey, secretKey, securityToken = getAnonymousAKSK(ctx.authParams)
-    assert.Equal(t, "TESTACCESSKEYIDNUM01", accessKey)
-    assert.Equal(t, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", secretKey)
-    assert.Equal(t, "securityToken", securityToken)
-}
-
 func TestGetInputProjectId(t *testing.T) {
-    command := Command{hasProjectIdParam: true}
-    ctx := &Context{command: &command, authParams: []string{"--project-id=xxx"}}
-    key, value := ctx.getInputProjectId()
+    context := initializeNewCLIContext()
+    context.command = &Command{hasProjectIdParam: true}
+    context.authParams = meta.UserParams{config.SystemProjectId: &meta.UserParamValue{Value: "xxx", HasParsed: true}}
+
+    key, value, err := context.getInputProjectId()
+    assert.Nil(t, err)
     assert.Equal(t, "xxx", value)
     assert.Equal(t, "project-id", key)
 
-    ctx.authParams = []string{"--domain-id=xxx"}
-    key, value = ctx.getInputProjectId()
+    context.authParams = meta.UserParams{config.DomainId: &meta.UserParamValue{Value: "xxx", HasParsed: true}}
+    key, value, err = context.getInputProjectId()
+    assert.Nil(t, err)
     assert.Equal(t, util.NullString, value)
     assert.Equal(t, util.NullString, key)
 
-    ctx.authParams = []string{"--cli-project-id=test01", "--project-id=test02"}
-    key, value = ctx.getInputProjectId()
+    context.authParams = meta.UserParams{
+        config.SystemProjectIdWithCli: &meta.UserParamValue{Value: "test01", HasParsed: true},
+        config.SystemProjectId:        &meta.UserParamValue{Value: "test02", HasParsed: true}}
+    key, value, err = context.getInputProjectId()
+    assert.Nil(t, err)
     assert.Equal(t, "test01", value)
     assert.Equal(t, "cli-project-id", key)
 
-    ctx.authParams = []string{"--project_id=test01", "--cli-project-id=test02"}
-    key, value = ctx.getInputProjectId()
+    context.authParams = meta.UserParams{
+        userProjectId:                 &meta.UserParamValue{Value: "test01", HasParsed: true},
+        config.SystemProjectIdWithCli: &meta.UserParamValue{Value: "test02", HasParsed: true}}
+    key, value, err = context.getInputProjectId()
+    assert.Nil(t, err)
     assert.Equal(t, "test01", value)
     assert.Equal(t, "project_id", key)
 
-    ctx.authParams = []string{"--project_id=test01", "--cli-project-id=test02", "--project-id=test03"}
-    key, value = ctx.getInputProjectId()
+    context.authParams = meta.UserParams{
+        userProjectId:                 &meta.UserParamValue{Value: "test01", HasParsed: true},
+        config.SystemProjectIdWithCli: &meta.UserParamValue{Value: "test02", HasParsed: true},
+        config.SystemProjectId:        &meta.UserParamValue{Value: "test03", HasParsed: true}}
+    key, value, err = context.getInputProjectId()
+    assert.Nil(t, err)
     assert.Equal(t, "test01", value)
     assert.Equal(t, "project_id", key)
 
-    pathJsonInput := map[string]interface{}{"project-id": "test04"}
-    jsonInput := &JsonInputMap{Path: pathJsonInput}
-    ctx.jsonInput = jsonInput
-    key, value = ctx.getInputProjectId()
+    context.command.jsonInputInfo = &jsonInputInfo{key: config.JsonInput, value: "xx", content: &JsonInputMap{Path: map[string]interface{}{config.SystemProjectId: "test04"}}}
+    context.authParams = meta.UserParams{}
+    key, value, err = context.getInputProjectId()
+    assert.Nil(t, err)
     assert.Equal(t, "test04", value)
     assert.Equal(t, "project-id", key)
 
-    pathJsonInput["project_id"] = "test05"
-    ctx.jsonInput.Path = pathJsonInput
-    key, value = ctx.getInputProjectId()
+    context.command.jsonInputInfo.content.Path[userProjectId] = "test05"
+    key, value, err = context.getInputProjectId()
+    assert.Nil(t, err)
     assert.Equal(t, "test05", value)
     assert.Equal(t, "project_id", key)
 }
 
 func TestGetJsonInputProjectId(t *testing.T) {
-    pathJsonInput := map[string]interface{}{"project-id": "test01"}
-    ctx := &Context{}
-    key, value := ctx.getJsonInputProjectId()
+    context := initializeNewCLIContext()
+    key, value := context.getJsonInputProjectId()
     assert.Equal(t, util.NullString, key)
     assert.Equal(t, util.NullString, value)
-    ctx.jsonInput = &JsonInputMap{Path: pathJsonInput}
-    key, value = ctx.getJsonInputProjectId()
+
+    context.command = &Command{
+        jsonInputInfo: &jsonInputInfo{
+            key: config.JsonInput, value: "xx", content: &JsonInputMap{Path: map[string]interface{}{config.SystemProjectId: "test01"}}}}
+    key, value = context.getJsonInputProjectId()
     assert.Equal(t, "project-id", key)
     assert.Equal(t, "test01", value)
-    pathJsonInput["project_id"] = "test02"
-    ctx.jsonInput.Path = pathJsonInput
-    key, value = ctx.getJsonInputProjectId()
+
+    context.command.jsonInputInfo.content.Path[userProjectId] = "test02"
+    key, value = context.getJsonInputProjectId()
     assert.Equal(t, "project_id", key)
     assert.Equal(t, "test02", value)
 }
@@ -237,9 +230,26 @@ func TestGetAuthMode(t *testing.T) {
 }
 
 func TestAddDomainIdHeader(t *testing.T) {
-    contextTemp := Context{profile: &config.Profile{DomainId: "TESTxxxxxxxxxxxxxxxxxxxxxxDOMAINID"}}
-    cliRequest := meta.CLIRequest{}
-    err := contextTemp.addDomainIdHeader(&cliRequest)
+    contextTemp := initializeNewCLIContext()
+    contextTemp.profile = &config.Profile{DomainId: util.NullString}
+    contextTemp.domainIdParam = &meta.UserParamValue{Value: "TESTxxxxxxxxxxxxxxxxxxxxxxDOMAINID", HasParsed: true}
+    cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
+    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    err := contextTemp.addDomainIdHeader(cliRequest, regionValue)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Len(t, cliRequest.Headers, 1)
+
+    delete(cliRequest.Headers, xDomainId)
+    contextTemp.domainIdParam = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
+    err = contextTemp.addDomainIdHeader(cliRequest, regionValue)
+    assert.NotNil(t, err)
+    assert.Len(t, cliRequest.Headers, 0)
+
+    contextTemp.profile.DomainId = "TESTxxxxxxxxxxxxxxxxxxxxxxDOMAINID"
+    err = contextTemp.addDomainIdHeader(cliRequest, regionValue)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -254,7 +264,8 @@ func TestAddProjectIdHeader(t *testing.T) {
         return
     }
     config.IsGlobalService = true
-    cliRequest, _ := ctx.constructCLIRequest()
+    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    cliRequest, _ := ctx.constructCLIRequest(regionValue)
     config.IsGlobalService = false
     ctx.command.hasProjectIdParam = true
     err = ctx.profile.SetProjectId(config.SystemProjectId, "38xxxxxxxxxxxxxxxxxxxxxxxxxxxx28")
@@ -262,7 +273,7 @@ func TestAddProjectIdHeader(t *testing.T) {
     if err != nil {
         return
     }
-    ctx.addProjectIdHeader(&cliRequest)
+    ctx.addProjectIdHeader(&cliRequest, regionValue)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -271,17 +282,15 @@ func TestAddProjectIdHeader(t *testing.T) {
 }
 
 func TestTransformParam(t *testing.T) {
-    paramKey := "cli-username"
-    paramValue := "xxxx"
-    ctx := &Context{}
-    err := ctx.transformParam(paramKey, paramValue, true, false)
+    paramValue := &meta.UserParamValue{Value: "xxxx", HasParsed: true}
+    context := initializeNewCLIContext()
+    err := context.transformParam(config.UserNameWithCli, paramValue, true)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    expectParam := util.ParamPrefix + paramKey + util.EqualSign + paramValue
-    assert.Len(t, ctx.authParams, 1)
-    assert.Equal(t, expectParam, ctx.authParams[0])
+    assert.Len(t, context.authParams, 1)
+    assert.Equal(t, "xxxx", context.authParams[config.UserNameWithCli].Value)
 }
 
 func TestGetOutPutParamsFromSlice(t *testing.T) {
@@ -344,27 +353,6 @@ func TestCheckNeedAskUser(t *testing.T) {
     assert.False(t, askUser)
 }
 
-func TestGetRegionAndProfileValue(t *testing.T) {
-    paramSlice := []string{"--cli-region=aa", "--region=aa", "--bb=aa"}
-    regionAndProfileValue, regionIndex := getRegionAndProfileValue(paramSlice)
-    assert.True(t, regionIndex == config.CliRegionMark)
-    assert.True(t, len(regionAndProfileValue[0]) > 0)
-    paramSlice = []string{"--region=aa", "--cli-profile=aa", "--profile=aa", "--bb=aa"}
-    regionAndProfileValue, regionIndex = getRegionAndProfileValue(paramSlice)
-    assert.True(t, regionIndex == 0)
-    assert.True(t, len(regionAndProfileValue[1]) > 0)
-    assert.True(t, len(regionAndProfileValue[2]) > 0)
-    paramSlice = []string{"--cli-profile=aa", "--profile=aaa"}
-    regionAndProfileValue, regionIndex = getRegionAndProfileValue(paramSlice)
-    assert.True(t, regionIndex == config.IndexInitValue)
-    assert.Equal(t, "aa", regionAndProfileValue[2])
-    assert.Equal(t, "aaa", regionAndProfileValue[3])
-    paramSlice = []string{"--cli-region=aa"}
-    regionAndProfileValue, regionIndex = getRegionAndProfileValue(paramSlice)
-    assert.True(t, regionIndex == config.CliRegionMark)
-    assert.Equal(t, "aa", regionAndProfileValue[0])
-}
-
 func TestIsSpecialServiceApi(t *testing.T) {
     isSpecialServerApi, isCustomizeBodyApi := isSpecialServiceApi("RDS", "CreateInstance/v3")
     assert.True(t, isSpecialServerApi)
@@ -397,28 +385,41 @@ func TestIsContainReservedParam(t *testing.T) {
 }
 
 func TestParseCliInputParam(t *testing.T) {
-    cmd := []string{"hcloud", "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1"}
-    targetMap := make(map[string]string)
-    targetMap[config.XAuthToken] = "1"
-    targetMap[config.Mode] = "token"
-    targetMap[config.ProfileField] = "test"
+    cmd := []string{"--profile=test", "--mode=token", "--X-Auth-Token=1"}
+    command := &Command{service: "configure", operation: "set"}
+    paramMap, err := parseInputParamToUserParams(command, cmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, "1", paramMap[config.XAuthToken].Value)
+    assert.Equal(t, "token", paramMap[config.Mode].Value)
+    assert.Equal(t, "test", paramMap[config.ProfileField].Value)
 
-    paramMap := parseInputParamToMap(cmd[3:])
-    assert.Equal(t, targetMap, paramMap)
-
-    cmd = []string{"hcloud", "configure", "set", "--cli-mode=token", "--cli-x-auth-token=1"}
-    paramMap = parseInputParamToMap(cmd[3:])
-    assert.Equal(t, map[string]string{config.ModeWithCli: "token", config.XAuthTokenWithCli: "1"}, paramMap)
+    cmd = []string{"--cli-mode=token", "--cli-x-auth-token=1"}
+    paramMap, err = parseInputParamToUserParams(command, cmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, "1", paramMap[config.XAuthTokenWithCli].Value)
+    assert.Equal(t, "token", paramMap[config.ModeWithCli].Value)
 }
 
 func TestCheckAuthTypes(t *testing.T) {
     ctx := &Context{}
     assert.Nil(t, ctx.checkAuthTypes())
 
-    ctx.authParams = []string{"--cli-x-auth-token=token"}
+    ctx.authParams = meta.UserParams{config.XAuthTokenWithCli: &meta.UserParamValue{Value: "token", HasParsed: true}}
     assert.Nil(t, ctx.checkAuthTypes())
 
-    ctx.authParams = []string{"--X-Auth-Token=token", "--username=name", "--password=word", "--domain=domain", "--access-key=ak"}
+    ctx.authParams = meta.UserParams{
+        config.XAuthToken: &meta.UserParamValue{Value: "token", HasParsed: true},
+        config.UserName:   &meta.UserParamValue{Value: "name", HasParsed: true},
+        config.Password:   &meta.UserParamValue{Value: "word", HasParsed: true},
+        config.Domain:     &meta.UserParamValue{Value: "domain", HasParsed: true},
+        config.AccessKey:  &meta.UserParamValue{Value: "ak", HasParsed: true},
+    }
     err := ctx.checkAuthTypes()
     assert.NotNil(t, err)
     if assert.Error(t, err) {
@@ -426,11 +427,44 @@ func TestCheckAuthTypes(t *testing.T) {
         assert.Contains(t, err.Error(), "account")
         assert.Contains(t, err.Error(), "AKSK")
     }
-    ctx.authParams = []string{"--X-Auth-Token=token", "--cli-x-auth-token=cliToken", "--access-key=ak", "cli-secret-key=sk"}
+    ctx.authParams = meta.UserParams{
+        config.XAuthToken:        &meta.UserParamValue{Value: "token", HasParsed: true},
+        config.XAuthTokenWithCli: &meta.UserParamValue{Value: "cliToken", HasParsed: true},
+        config.AccessKey:         &meta.UserParamValue{Value: "ak", HasParsed: true},
+        config.SecretKeyWithCli:  &meta.UserParamValue{Value: "sk", HasParsed: true},
+    }
     err = ctx.checkAuthTypes()
     assert.NotNil(t, err)
     if assert.Error(t, err) {
         assert.Contains(t, err.Error(), "token")
         assert.Contains(t, err.Error(), "AKSK")
     }
+}
+
+func TestCheckAndAddSysPlusApiParamToCtx(t *testing.T) {
+    context := initializeNewCLIContext()
+    param := meta.InnerParam{ParamName: config.UserName, Required: true, ParamType: string(stringType), Position: paramPositionQuery}
+    paramValue := &meta.UserParamValue{Value: "xxx", HasParsed: true}
+    err := context.checkAndAddSysPlusApiParamToCtx(config.UserName, paramValue, param, false, true)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Len(t, context.authParams, 1)
+    assert.Len(t, context.queryParams, 1)
+    assert.True(t, paramValue.IsEncrypt)
+
+    param = meta.InnerParam{ParamName: "username.{*}.bb", Required: true, ParamType: string(stringType), Position: paramPositionHeader, EnumValue: []interface{}{"ww", "yy"}}
+    paramValue = &meta.UserParamValue{Value: "xxx", HasParsed: true}
+    err = context.checkAndAddSysPlusApiParamToCtx("username.aa.bb", paramValue, param, true, false)
+    assert.NotNil(t, err)
+
+    paramValue = &meta.UserParamValue{Value: "ww", HasParsed: true}
+    err = context.checkAndAddSysPlusApiParamToCtx("username.aa.bb", paramValue, param, false, false)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Len(t, context.headerParams, 1)
+    assert.Len(t, context.options, 1)
 }

@@ -20,7 +20,7 @@ func GetObject(json JsonData, path, pathSeparator string) interface{} {
         current = path[0:idx]
     }
     var result interface{}
-    if strings.HasSuffix(current, "]") {
+    if strings.HasSuffix(current, RightBracket) {
         start := strings.IndexByte(current, '[')
         if start == -1 {
             CLIDebug("Incorrect expression. The array does not contain '['. Entered expression: " + current)

@@ -46,6 +46,8 @@ const (
     MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR                        = "CACHE_MAKE_DIR_NO_SPACE_ERROR"
     MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR                       = "CACHE_MAKE_DIR_NOT_EXIST_ERROR"
     MSG_CONFIG_AKSK_MUST_ERROR                               = "CONFIG_AKSK_MUST_ERROR"
+    MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR          = "CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR"
+    MSG_CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR    = "CUSTOM_MUST_BE_TRUE_WHEN_CUSTOM_KEY_INPUTED_ERROR"
     MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR                      = "CONFIG_AKSK_OR_TOKEN_MUST_ERROR"
     MSG_CONFIG_CONFIGURATION_INIT_ERROR                      = "CONFIG_CONFIGURATION_INIT_ERROR"
     MSG_READ_CONFIG_CONFIGURATION_PERMISSION_ERROR           = "READ_CONFIG_CONFIGURATION_PERMISSION_ERROR"
@@ -81,8 +83,12 @@ const (
     MSG_CONFIG_PARAM_EMPTY_ERROR                             = "CONFIG_PARAM_EMPTY_ERROR"
     MSG_CONFIG_PROFILE_DELETE_ERROR                          = "CONFIG_PROFILE_DELETE_ERROR"
     MSG_CONFIG_PROFILE_DELETE_SUCCESS                        = "CONFIG_PROFILE_DELETE_SUCCESS"
+    MSG_CUSTOM_PARAM_IN_CONFIG_PROFILE_DELETE_SUCCESS        = "CUSTOM_PARAM_IN_CONFIG_PROFILE_DELETE_SUCCESS"
+    MSG_PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR          = "PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR"
+    MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR           = "CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR"
     MSG_CONFIG_PROFILE_INVALID_ERROR                         = "CONFIG_PROFILE_INVALID_ERROR"
     MSG_CONFIG_PROFILE_NOT_EXIST_ERROR                       = "CONFIG_PROFILE_NOT_EXIST_ERROR"
+    MSG_CUSTOM_PARAM_NOT_EXIST_IN_PROFILE_ERROR              = "CUSTOM_PARAM_NOT_EXIST_IN_PROFILE_ERROR"
     MSG_CONFIG_SET_FAILED                                    = "CONFIG_SET_FAILED"
     MSG_CONFIG_SET_SUCCESS                                   = "CONFIG_SET_SUCCESS"
     MSG_CONFIG_SET_USAGE_TIP                                 = "CONFIG_SET_USAGE_TIP"
@@ -173,9 +179,13 @@ const (
     MSG_VERSION_USAGE_TIP                                    = "VERSION_USAGE_TIP"
     MSG_META_USAGE_TIP                                       = "META_USAGE_TIP"
     MSG_WAIT_TIMEOUT_ERROR                                   = "WAIT_TIMEOUT_ERROR"
-    MSG_UNKNOW_COMMAND_ERROR                                 = "UNKNOW_COMMAND_ERROR"
     MSG_MISS_TABLE_PARAM_ERROR                               = "MISS_TABLE_PARAM_ERROR"
     MSG_CANCELED_INITIALIZE                                  = "CANCELED_INITIALIZE"
+    MSG_CUSTOM_PARAM_NAME_IS_NULL_STRING_ERROR               = "CUSTOM_PARAM_NAME_IS_NULL_STRING_ERROR"
+    MSG_CANCELED_CONFIG_CUSTOM_TIP                           = "CANCELED_CONFIG_CUSTOM_TIP"
+    MSG_CANCELED_COMMAND_EXECUTION_TIP                       = "CANCELED_COMMAND_EXECUTION_TIP"
+    MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIP                  = "CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIP"
+    MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP              = "ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP"
     MSG_CANCELED_SET                                         = "CANCELED_SET"
     MSG_INVALID_PARAMETER                                    = "INVALID_PARAMETER"
     MSG_ASK_SURE_INITIALIZE                                  = "ASK_SURE_INITIALIZE"
@@ -323,8 +333,10 @@ const (
     MSG_GET_REGION_METADATA_FROM_REMOTE_FAILED_TIP           = "GET_REGION_METADATA_FROM_REMOTE_FAILED_TIP"
     MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP       = "GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP"
     MSG_CAN_UPDATE_TIP                                       = "CAN_UPDATE_TIP"
+    MSG_GET_PROJECT_ID_FAILED_AND_USE_CURRENT_PROFILE        = "GET_PROJECT_ID_FAILED_AND_USE_CURRENT_PROFILE"
     MSG_GET_PROJECT_ID_FAILED                                = "GET_PROJECT_ID_FAILED"
     MSG_GET_DOMAIN_ID_FAILED                                 = "GET_DOMAIN_ID_FAILED"
+    MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE         = "GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE"
     MSG_PARAM_VALUE_IS_EMPTY_ERROR                           = "PARAM_VALUE_IS_EMPTY_ERROR"
     MSG_CONFIGURE_INIT_FIRST_TIP                             = "CONFIGURE_INIT_FIRST_TIP"
     MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR                        = "MORE_THAN_ONE_AUTH_TYPE_ERROR"
@@ -333,6 +345,10 @@ const (
     MSG_TEMPLATE_DOWNLOAD_USAGE_TIP                          = "TEMPLATE_DOWNLOAD_USAGE_TIP"
     MSG_TEMPLATE_ID_USAGE_TIP                                = "TEMPLATE_TEMPLATEID_USAGE_TIP"
     MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP                      = "TEMPLATE_TEMPLATEPATH_USAGE_TIP"
+    MSG_CUSTOM_PARAM_FLAG_USAGE_TIP                          = "CUSTOM_PARAM_FLAG_USAGE_TIP"
+    MSG_CUSTOM_PARAM_KEY_USAGE_TIP                           = "CUSTOM_PARAM_KEY_USAGE_TIP"
+    MSG_CUSTOM_PARAM_HAS_EXIST_IN_PROFILE_TIP                = "CUSTOM_PARAM_HAS_EXIST_IN_PROFILE_TIP"
+    MSG_LAST_CUSTOM_PARAM_HAS_SAVED_TIP                      = "LAST_CUSTOM_PARAM_HAS_SAVED_TIP"
     MSG_TEMPLATE_LIST_ERROR                                  = "TEMPLATE_LIST_ERROR"
     MSG_TEMPLATE_LIST_OPENAPI_ERROR                          = "TEMPLATE_LIST_OPENAPI_ERROR"
     MSG_TEMPLATE_DOWNLOAD_ERROR                              = "TEMPLATE_DOWNLOAD_ERROR"
@@ -345,35 +361,38 @@ const (
     MSG_DOWNLOAD_TEMPLATE_NO_SPACE_ERROR                     = "DOWNLOAD_TEMPLATE_NO_SPACE_ERROR"
     MSG_TEMPLATE_NOT_EXIST_ERROR                             = "DOWNLOAD_TEMPLATE_NOT_EXIST_ERROR"
     MSG_SPEIC_QUOTE_ERROR                                    = "SPEIC_QUOTE_ERROR"
+    MSG_OPERATION_NOT_INPUTED_ERROR                          = "OPERATION_NOT_INPUTED_ERROR"
 )
 
 func init() {
     paramDictCN()
-    outPutParamDictCN()
-    autoCompleteDictCN()
-    updateDictCN()
-    configDictCN()
-    metaDictCN()
-    fileReadAndWriteDictCN()
-    usageDictCN()
-    logDictCN()
-    apiExplorerDictCN()
-    openApiDictCN()
-    otherDictCN()
-    templateDictCN()
     paramDictEN()
+    outPutParamDictCN()
     outPutParamDictEN()
+    autoCompleteDictCN()
     autoCompleteDictEN()
+    updateDictCN()
     updateDictEN()
+    configDictCN()
     configDictEN()
+    metaDictCN()
     metaDictEN()
+    fileReadAndWriteDictCN()
     fileReadAndWriteDictEN()
+    usageDictCN()
     usageDictEN()
+    logDictCN()
     logDictEN()
+    apiExplorerDictCN()
     apiExplorerDictEN()
+    openApiDictCN()
     openApiDictEN()
+    otherDictCN()
     otherDictEN()
+    templateDictCN()
     templateDictEN()
+    customDictCN()
+    customDictEN()
 }
 
 func GetMessage(msgCode string) (message string) {
@@ -450,7 +469,7 @@ func WarnWrite(write io.Writer, a ...interface{}) {
     if IsWindows() {
         Warnln(a...)
     } else {
-        fmt.Fprintf(write, "%s\n", color.New(color.OpBold, color.FgYellow).Sprint(a...))
+        WritePrint(write, "%s\n", color.New(color.OpBold, color.FgYellow).Sprint(a...))
     }
 }
 
@@ -459,7 +478,7 @@ func NoteWrite(write io.Writer, a ...interface{}) {
     if IsWindows() {
         Noteln(a...)
     } else {
-        fmt.Fprintf(write, "%s\n", color.New(color.OpBold, color.FgLightCyan).Sprint(a...))
+        WritePrint(write, "%s\n", color.New(color.OpBold, color.FgLightCyan).Sprint(a...))
     }
 }
 
@@ -468,7 +487,7 @@ func InfoWrite(write io.Writer, a ...interface{}) {
     if IsWindows() {
         Infoln(a...)
     } else {
-        fmt.Fprintf(write, "%s\n", color.New(color.OpBold, color.FgGreen).Sprint(a...))
+        WritePrint(write, "%s\n", color.New(color.OpBold, color.FgGreen).Sprint(a...))
     }
 }
 

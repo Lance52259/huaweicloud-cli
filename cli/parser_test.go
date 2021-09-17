@@ -407,7 +407,7 @@ func TestParseQueryItem(t *testing.T) {
     err := parseQueryItem(paramMap, inParam, &outParamsArr)
     assert.Nil(t, err)
     expect := []meta.InnerParam{{ParamName: "job_type.[N]", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
-        ParamType: "array<string>", Usage: "this is job_type description"}}
+        ParamType: "array<string>", Format: "common", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 
     itemsMap = make(map[string]interface{})
@@ -419,7 +419,7 @@ func TestParseQueryItem(t *testing.T) {
     err = parseQueryItem(paramMap, inParam, &outParamsArr)
     assert.Nil(t, err)
     expect = []meta.InnerParam{{ParamName: "job_type.[N]", Position: paramPositionQuery, Default: "unavailable", Minimum: 0, Maximum: 63, Required: true,
-        ParamType: "array<float>", Usage: "this is job_type description"}}
+        ParamType: "array<float>", Format: "common", Usage: "this is job_type description"}}
     assert.Equal(t, expect, outParamsArr)
 }
 
@@ -441,7 +441,7 @@ func TestSetSingleLevelParamValue(t *testing.T) {
     err := setSingleLevelParamValue(paramMap, &outParamsArr, false)
     assert.Nil(t, err)
     expect := []meta.InnerParam{{ParamName: "job_type.[N]", Position: paramPositionQuery, Default: "unavailable", MinLength: 0, MaxLength: 63, Required: true,
-        ParamType: "array<string>", Usage: "this is job_type description", CollectionFormat: "csv", Explode: false}}
+        ParamType: "array<string>", Usage: "this is job_type description", CollectionFormat: "csv", Format: "common", Explode: false}}
     assert.Equal(t, expect, outParamsArr)
 }
 
@@ -627,10 +627,10 @@ func TestParseStringAndFile(t *testing.T) {
     tmpParam := meta.InnerParam{
         EnumValue: []interface{}{"testKey", "testValue", "test"},
     }
-    err := parseStringAndFile(upItem, "testKey", "testValue", tmpParam)
+    err := parseStringAndFile(upItem, "testKey", &meta.UserParamValue{Value: "testValue", HasParsed: true}, tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, "testValue", upItem["testKey"].(string))
-    err = parseStringAndFile(upItem, "testKey", "0.125", tmpParam)
+    err = parseStringAndFile(upItem, "testKey", &meta.UserParamValue{Value: "0.125", HasParsed: true}, tmpParam)
     assert.NotNil(t, err)
 }
 
@@ -638,20 +638,20 @@ func TestParseInteger(t *testing.T) {
     upItem := make(map[string]interface{}, 1)
     tmpParam := meta.InnerParam{
         ParamName: "IntegerParam",}
-    err := parseInteger(upItem, "testKey", "233", tmpParam)
+    err := parseInteger(upItem, "testKey", &meta.UserParamValue{Value: "233", HasParsed: true}, tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, 233, upItem["testKey"])
-    err = parseInteger(upItem, "testKey", "0.25", tmpParam)
+    err = parseInteger(upItem, "testKey", &meta.UserParamValue{Value: "0.25", HasParsed: true}, tmpParam)
     assert.NotNil(t, err)
 }
 
 func TestParseNumberAndFloat(t *testing.T) {
     upItem := make(map[string]interface{}, 1)
     var tmpParam meta.InnerParam
-    err := parseNumberAndFloat(upItem, "testKey", "0.125", tmpParam)
+    err := parseNumberAndFloat(upItem, "testKey", &meta.UserParamValue{Value: "0.125", HasParsed: true}, tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, 0.125, upItem["testKey"])
-    err = parseNumberAndFloat(upItem, "testKey", "1", tmpParam)
+    err = parseNumberAndFloat(upItem, "testKey", &meta.UserParamValue{Value: "1", HasParsed: true}, tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, float64(1), upItem["testKey"])
 }
@@ -659,25 +659,34 @@ func TestParseNumberAndFloat(t *testing.T) {
 func TestParseBoolean(t *testing.T) {
     upItem := make(map[string]interface{}, 1)
     var tmpParam meta.InnerParam
-    err := parseBoolean(upItem, "testKey", "false", tmpParam)
+    err := parseBoolean(upItem, "testKey", &meta.UserParamValue{Value: "false", HasParsed: true}, tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, false, upItem["testKey"])
-    err = parseBoolean(upItem, "testKey", "test", tmpParam)
+    err = parseBoolean(upItem, "testKey", &meta.UserParamValue{Value: "test", HasParsed: true}, tmpParam)
     assert.NotNil(t, err)
 }
 
 func TestParseArrayLike(t *testing.T) {
     upItem := make(map[string]interface{}, 2)
     upItem["testKey"] = []interface{}{"test1", "test2"}
-    tmpParam := meta.InnerParam{MinItems: 1, MaxItems: 2, ParamType: "array<string>",}
-    err := parseArrayLike(upItem, 2, "testKey", "test", tmpParam)
+    tmpParam := meta.InnerParam{MinItems: 1, MaxItems: 2, ParamType: "array<string>"}
+    err := parseArrayLike(upItem, 2, "testKey", &meta.UserParamValue{Value: "test", HasParsed: true}, tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, "test", upItem["testKey"].([]interface{})[1].(string))
-    err = parseArrayLike(upItem, 1, "testKey", "testValue", tmpParam)
+    err = parseArrayLike(upItem, 1, "testKey", &meta.UserParamValue{Value: "testValue", HasParsed: true}, tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, "testValue", upItem["testKey"].([]interface{})[0].(string))
-    upItem["testKey"] = []interface{}{"test1", "test2", ""}
-    err = parseArrayLike(upItem, 3, "testKey", "test3", tmpParam)
+    upItem["testKey"] = []interface{}{"test1", "test2", util.NullString}
+    err = parseArrayLike(upItem, 3, "testKey", &meta.UserParamValue{Value: "test3", HasParsed: true}, tmpParam)
+    assert.NotNil(t, err)
+
+    tmpParam = meta.InnerParam{MinItems: 1, MaxItems: 2, Minimum: 1, Maximum: 5, ParamType: "array<integer>"}
+    upItem["testKey"] = []interface{}{1, 2}
+    err = parseArrayLike(upItem, 2, "testKey", &meta.UserParamValue{Value: "3", HasParsed: true}, tmpParam)
+    assert.Nil(t, err)
+    assert.Equal(t, 3, upItem["testKey"].([]interface{})[1].(int))
+
+    err = parseArrayLike(upItem, 2, "testKey", &meta.UserParamValue{Value: "4.2", HasParsed: true}, tmpParam)
     assert.NotNil(t, err)
 }
 
@@ -765,7 +774,7 @@ func TestDoOutput(t *testing.T) {
         }
     }`
     util.InnerRequestFlag = true
-    request, err := http.NewRequest(util.GetMethod, config.ServicesUrl, bytes.NewBuffer([]byte("")))
+    request, err := http.NewRequest(util.GetMethod, config.ServicesUrl, bytes.NewBuffer([]byte(util.NullString)))
     assert.Nil(t, err)
     if err != nil {
         return
@@ -775,11 +784,10 @@ func TestDoOutput(t *testing.T) {
     if err != nil {
         return
     }
-    cliContext := &Context{}
-    cliContext.inputParams = []string{}
+    cliContext := initializeNewCLIContext()
     outputInfo := config.BuildInitOutputInfo()
-    command := Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx", Output: outputInfo}
-    cliContext.command = &command
+    command := &Command{HandleAfterRequest: iamPrintToken, service: iamServer, operation: "xxx", Output: outputInfo}
+    cliContext.command = command
     doOutput(result, response, cliContext)
     assert.True(t, true)
 
@@ -939,17 +947,17 @@ func TestCompOperationDefinition(t *testing.T) {
 func TestParseSliceArrayLike(t *testing.T) {
     item := &[]interface{}{util.NullString}
     innerParam := meta.InnerParam{ParamName: "haha.[N]", ParamType: "array<string>", MinItems: 1, MaxItems: 2}
-    err := parseSliceArrayLike(item, 1, "1", "test1", innerParam)
+    err := parseSliceArrayLike(item, 1, "1", &meta.UserParamValue{Value: "test1", HasParsed: true}, innerParam)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     assert.Len(t, *item, 1)
     assert.Equal(t, "test1", (*item)[0])
-    err = parseSliceArrayLike(item, 2, "1", "test1", innerParam)
+    err = parseSliceArrayLike(item, 2, "1", &meta.UserParamValue{Value: "test1", HasParsed: true}, innerParam)
     assert.NotNil(t, err)
     *item = append(*item, util.NullString)
-    err = parseSliceArrayLike(item, 2, "1", "test2", innerParam)
+    err = parseSliceArrayLike(item, 2, "1", &meta.UserParamValue{Value: "test2", HasParsed: true}, innerParam)
     assert.Nil(t, err)
     if err == nil {
         assert.Len(t, *item, 2)

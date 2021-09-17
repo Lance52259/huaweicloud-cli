@@ -262,7 +262,7 @@ func TestGetServiceOperations(t *testing.T) {
 func TestGetApiDetailFromRemote(t *testing.T) {
     url := "https://apiexplorer.cn-north-7.myhuaweicloud.com/v3/apis/detail"
     command := &Command{service: "HWCloudCliTest", operation: "ApiexplorerAuthFalse/v1", isMultiple: true}
-    result, err := getApiDetailFromRemote(command, url, []string{"ApiexplorerAuthFalse", "v1"}, util.NullString)
+    result, err := getApiDetailFromRemote(command, url, []string{"ApiexplorerAuthFalse", "v1"}, &meta.UserParamValue{Value: util.NullString, HasParsed: true})
     assert.Nil(t, err)
     if err != nil {
         return
@@ -300,7 +300,7 @@ func TestGetProductTemplate(t *testing.T) {
     assert.Nil(t, err)
     regionList, _, err := GetApiRegionList(command)
     assert.Nil(t, err)
-    region := regionList.RegionList[0]
+    region := &meta.UserParamValue{Value: regionList.RegionList[0], HasParsed: true}
     command.isMultiple = operations.IsMultiple
     command.definition, err = getProductTemplate(command, region)
     assert.Nil(t, err)

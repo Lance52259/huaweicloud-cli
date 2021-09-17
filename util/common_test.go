@@ -465,8 +465,8 @@ func TestCopyFile(t *testing.T) {
 
 func TestAnonymize(t *testing.T) {
     assert.Equal(t, "", Anonymize(""))
-    assert.Equal(t, "1", Anonymize("1"))
-    assert.Equal(t, "12", Anonymize("12"))
+    assert.Equal(t, "*", Anonymize("1"))
+    assert.Equal(t, "**", Anonymize("12"))
     assert.Equal(t, "1*3", Anonymize("123"))
     assert.Equal(t, "1**4", Anonymize("1234"))
     assert.Equal(t, "1***5", Anonymize("12345"))
@@ -502,7 +502,6 @@ func TestGetPrettyJson(t *testing.T) {
     assert.Contains(t, stringOutput, "HWCloudCliTest.0005")
     assert.Contains(t, stringOutput, "error_msg")
     assert.Contains(t, errorCenterStr, "HWCloudCliTest.0005")
-
 
     outputInfo.FilterExpression = "error.error_code"
     stringOutput, errorCenterStr = GetPrettyJson(outputInfo, inputStr, "HWCloudCliTest")
@@ -687,4 +686,4 @@ func TestGetFilteredJsonResult(t *testing.T) {
     outputInfo.FilterExpression = "length(@)"
     jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
     assert.Equal(t, "7", jsonResult)
- }
+}

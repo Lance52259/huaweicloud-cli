@@ -61,63 +61,50 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string, profile *config.Pr
             SendReportInfoRequest(reportInfo, config.ReportInfoUrlBackup, profile)
         }
     } else {
-        saveReport("time")
+        saveReport(reportInfoTag)
     }
-}
-
-// 构建上报用户信息
-func ConstructReportInfo(operation, regionValue string, commandStr []string) ReportInfo {
-    reportInfo := CreateReportInfo()
-    if len(commandStr) > 1 && !strings.HasPrefix(commandStr[1], util.ParamOnePrefix) {
-        reportInfo.ProductShort = commandStr[1]
-    }
-
-    if operation != util.NullString {
-        split := strings.Split(operation, util.RefSeparator)
-        if len(split) == 2 {
-            reportInfo.ApiName = split[0]
-            reportInfo.InfoVersion = split[1]
-        } else {
-            reportInfo.ApiName = commandStr[2]
-        }
-    }
-
-    if util.IsHelp(commandStr) {
-        reportInfo.ActionType = view
-    }
-
-    if reportInfo.ApiName == util.NullString || operation == util.NullString {
-        reportInfo.ActionType = overview
-    }
-    if regionValue == util.NullString {
-        regionValue, _ = getRegionForYaml(commandStr, reportInfo.ProductShort, operation, true)
-    }
-    reportInfo.RegionId = regionValue
-    return reportInfo
 }
 
 // 上报调用接口类信息
-func SendCmdReportInfo(operation string, profile *config.Profile, commandStr []string) {
+func SendCmdReportInfo(profile *config.Profile, command *Command) {
     defer wg.Done()
-    reportInfo := ConstructReportInfo(operation, profile.Region, commandStr)
+    var region string
+    if profile != nil {
+        region = profile.Region
+    }
+    operation, version := getOperationAndVersion(command.operation)
+    reportInfo := ReportInfo{
+        RegionId:     region,
+        ProductShort: command.service,
+        ApiName:      operation,
+        InfoVersion:  version,
+        ActionType:   debug,
+    }
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl, profile)
 }
 
-// 上报帮助类信息
-func SendHelpReportInfo(operation string, commandStr []string) {
-    defer wg.Done()
-    var profileName string
-    profileValue, _ := getReservedItemValueByName(commandStr, config.ProfileField)
-    if len(profileValue) > 0 {
-        profileName = profileValue
+// 切分api接口名和版本号
+func getOperationAndVersion(operation string) (string, string) {
+    split := strings.Split(operation, util.RefSeparator)
+    if len(split) == 2 {
+        return split[0], split[1]
     }
+    return operation, util.NullString
+}
 
-    profile, err := config.GetProfile(profileName)
+// 上报帮助类信息
+func SendHelpReportInfo(service, operation string, serviceCmd meta.UserParams) {
+    defer wg.Done()
+    profile, err := getCurrentProfile(serviceCmd)
     if err != nil || profile.IsValid() != nil {
         return
     }
-
-    reportInfo := ConstructReportInfo(operation, util.NullString, commandStr)
+    operation, version := getOperationAndVersion(operation)
+    actionType := view
+    if service == util.NullString || operation == util.NullString {
+        actionType = overview
+    }
+    reportInfo := ReportInfo{ProductShort: service, ApiName: operation, InfoVersion: version, ActionType: actionType}
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl, &profile)
 }
 

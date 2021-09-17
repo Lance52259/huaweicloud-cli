@@ -123,7 +123,7 @@ func compatibleInput(outputDef *OutputInfo, value interface{}) (interface{}, err
     }
     var tempValues []interface{}
     if specValues, ok := specifiedValue.([]interface{}); ok {
-        currentField := tempPath[:strings.Index(tempPath, "[")]
+        currentField := tempPath[:strings.Index(tempPath, LeftBracket)]
         for _, v := range indexArray {
             index, err := strconv.Atoi(v)
             if err != nil {
@@ -148,9 +148,9 @@ func getRealPath(path string, outputDef *OutputInfo) (string, []string, error) {
             dots = lastDots + 1
             path = path[dots:]
         }
-        tempPathBrackets := strings.Index(path, "[")
+        tempPathBrackets := strings.Index(path, LeftBracket)
         indexStr := path[tempPathBrackets:]
-        indexNumbers := strings.ReplaceAll(strings.ReplaceAll(indexStr, "[", NullString), "]", NullString)
+        indexNumbers := strings.ReplaceAll(strings.ReplaceAll(indexStr, LeftBracket, NullString), RightBracket, NullString)
         if (len(indexStr)-len(indexNumbers))%2 != 0 {
             return NullString, indexArray, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR, outputDef.TableRowsKey))
         }
@@ -353,11 +353,15 @@ func tableHeaderAssemble(lineCols *list.List, colArray []string, terminalWide in
         return fmt.Errorf(GetMessage(MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR))
     }
     // 组装表头信息
+    var width int
     for _, val := range colArray {
+        if width = len(val); width < minColWide {
+            width = minColWide
+        }
         column := Column{
             Name:  val,
             Label: strings.Title(val),
-            Width: len(val),
+            Width: width,
             Align: AlignCentre,
         }
         lineCols.PushBack(&column)
@@ -393,7 +397,7 @@ func getSpecifiedValueForJson(tablePath string, value interface{}, paramKey stri
                 value = val
                 continue
             }
-            if !strings.Contains(path, "]") && !strings.Contains(path, "[") {
+            if !strings.Contains(path, RightBracket) && !strings.Contains(path, LeftBracket) {
                 return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
             }
             if err := handleIncorrectFiled(path, value, paramKey); err != nil {
@@ -409,7 +413,7 @@ func getSpecifiedValueForJson(tablePath string, value interface{}, paramKey stri
             }
             return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, path))
         }
-        if strings.Contains(path, "]") || strings.Contains(path, "[") {
+        if strings.Contains(path, RightBracket) || strings.Contains(path, LeftBracket) {
             if value, err = getArrayIndexValue(path, valMap, paramKey); err != nil {
                 return nil, err
             }
@@ -442,19 +446,19 @@ func getPathValue(tablePath string, value interface{}, paramKey string) (interfa
         return nil, fmt.Errorf(GetMessageWithOneParam(MSG_OUTPUT_ROWS_BRACKET_ERROR, paramKey))
     }
     if strings.Contains(err.Error(), "Expected tRbracket, received: tEOF") {
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "]"))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, RightBracket))
     }
     return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_PARAM_INVAILD_ERROR, paramKey, err.Error()))
 }
 
 func handleIncorrectFiled(path string, value interface{}, paramKey string) error {
-    indexOfLeft := strings.Index(path, "[")
+    indexOfLeft := strings.Index(path, LeftBracket)
     if indexOfLeft < 0 {
-        return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "["))
+        return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, LeftBracket))
     }
-    indexOfRight := strings.Index(path, "]")
+    indexOfRight := strings.Index(path, RightBracket)
     if indexOfRight < 0 {
-        return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "]"))
+        return fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, RightBracket))
     }
     // 检查数组字段是否正确
     tempPath := path[:indexOfLeft]
@@ -488,9 +492,9 @@ func handleArrayIndexError(val interface{}, pathValue, paramKey, tempPath string
 }
 
 func getArrayIndexValue(path string, valMap map[string]interface{}, paramKey string) (interface{}, error) {
-    indexOfLeft := strings.Index(path, "[")
+    indexOfLeft := strings.Index(path, LeftBracket)
     if indexOfLeft < 0 {
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "["))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, LeftBracket))
     }
     // 检查数组字段是否正确
     tempPath := path[:indexOfLeft]
@@ -499,9 +503,9 @@ func getArrayIndexValue(path string, valMap map[string]interface{}, paramKey str
         return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_PARAM_INCORRECT_ERROR, paramKey, tempPath))
     }
     // 检查数组字段索引是否正确
-    indexOfRight := strings.Index(path, "]")
+    indexOfRight := strings.Index(path, RightBracket)
     if indexOfRight < 0 || indexOfRight < indexOfLeft {
-        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, "]"))
+        return nil, fmt.Errorf(GetMessageWithTwoParam(MSG_OUTPUT_ROWS_EXPRESSION_ERROR, paramKey, RightBracket))
     }
     pathValue := path[indexOfLeft : indexOfRight+1]
     val, err := getPathValue(pathValue, arrayValue, paramKey)
@@ -624,9 +628,9 @@ func getCurLen(cur *Column, filedValue interface{}) int {
             }
         }
     } else {
-        valstr := fmt.Sprint(filedValue)
-        if len(valstr) > length {
-            length = len(valstr)
+        valStr := fmt.Sprint(filedValue)
+        if len(valStr) > length {
+            length = len(valStr)
         }
     }
     return length

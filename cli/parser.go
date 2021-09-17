@@ -9,6 +9,7 @@ import (
     "hwcloudcli/util"
     "io/ioutil"
     "net/http"
+    "regexp"
     "sort"
     "strconv"
     "strings"
@@ -447,6 +448,16 @@ func setParamUsage(nextParam map[string]interface{}, paramTmp *meta.InnerParam) 
     }
 }
 
+func setParamFormat(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
+    if usage, ok := nextParam[tagFormat].(string); ok {
+        if usage == meta.PasswordFormat {
+            paramTmp.Format = meta.PasswordFormat
+            return
+        }
+    }
+    paramTmp.Format = meta.CommonFormat
+}
+
 func setParamItemRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
     if minItems, ok := nextParam[minItems].(float64); ok {
         paramTmp.MinItems = minItems
@@ -596,6 +607,7 @@ func setSingleParam(paramMap map[string]interface{}, properMap map[string]interf
 
     paramTmp.ParamName = namePrefix + changeParamName(nextParam, key)
     setParamUsage(nextParam, &paramTmp)
+    setParamFormat(nextParam, &paramTmp)
     if _, ok := nextParam[tagItems].(map[string]interface{}); !ok {
         // 解析properties时，不处理item的参数类型组装；解决array重复添加[N]
         setParamType(nextParam, &paramTmp, false)
@@ -683,7 +695,7 @@ func setOtherParamValueInBody(paramMap map[string]interface{}, isRequired bool, 
     } else if inParam.Position != util.NullString { // 为了支持query为数组的解析
         pos = inParam.Position
     }
-
+    setParamFormat(paramMap, &inParam)
     setParamEnum(paramMap, &inParam)
     setParamDefault(paramMap, &inParam)
     inParam.Position = pos
@@ -1060,7 +1072,7 @@ func setParamInfo(paramMap map[string]interface{}, inParam *meta.InnerParam, isS
     if name, ok := paramMap[tagName].(string); ok {
         inParam.ParamName = name
     }
-
+    setParamFormat(paramMap, inParam)
     setParamUsage(paramMap, inParam)
     if whetherSetParamType(paramMap) {
         setParamType(paramMap, inParam, true)
@@ -1356,69 +1368,111 @@ func parseAndReturnApiDefinitionV2(resultMap map[string]interface{}) (*meta.ApiD
     return &apiDef, nil
 }
 
-func parseStringAndFile(upItem map[string]interface{}, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    if err := IsStringValueValid(&innerParam, paramValue); err != nil {
+func parseStringAndFile(upItem map[string]interface{}, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
+    if err := IsStringValueValid(&innerParam, paramValue.Value); err != nil {
         return err
     }
 
-    upItem[paramKey] = paramValue
+    upItem[paramKey] = valueForDryRun(paramValue)
     return nil
 }
 
-func parseInteger(upItem map[string]interface{}, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    value, err := IsIntegerValueValid(&innerParam, paramValue)
+func parseInteger(upItem map[string]interface{}, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
+    value, err := IsIntegerValueValid(&innerParam, paramValue.Value)
     if err != nil {
         return err
     }
-
+    if util.IsDryRun() && paramValue.IsEncrypt {
+        upItem[paramKey] = util.AnonymousString
+        return nil
+    }
     upItem[paramKey] = value
     return nil
 }
 
-func parseNumberAndFloat(upItem map[string]interface{}, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    value, err := IsFloatValueValid(&innerParam, paramValue)
+func parseNumberAndFloat(upItem map[string]interface{}, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
+    value, err := IsFloatValueValid(&innerParam, paramValue.Value)
     if err != nil {
         return err
     }
-
-    upItem[paramKey] = value
+    if util.IsDryRun() && paramValue.IsEncrypt {
+        upItem[paramKey] = util.AnonymousString
+    } else {
+        upItem[paramKey] = value
+    }
     return nil
 }
 
-func parseBoolean(upItem map[string]interface{}, paramKey, paramValue string, innerParam meta.InnerParam) error {
-    boolValue, err := strconv.ParseBool(paramValue)
+func parseBoolean(upItem map[string]interface{}, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
+    boolValue, err := strconv.ParseBool(paramValue.Value)
     if err != nil {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, innerParam.ParamType, paramKey))
     }
-
-    upItem[paramKey] = boolValue
+    if util.IsDryRun() && paramValue.IsEncrypt {
+        upItem[paramKey] = util.AnonymousString
+    } else {
+        upItem[paramKey] = boolValue
+    }
     return nil
 }
 
 // 给map中的数组类型参数的对应索引位赋值
-func parseArrayLike(upItem map[string]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+func parseArrayLike(upItem map[string]interface{}, index int, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
     if err := IsArrayValueValid(&innerParam, upItem[paramKey].([]interface{}), paramKey); err != nil {
         return err
     }
+    paramType := getArrayParamType(innerParam.ParamType)
+    upItemMap := map[string]interface{}{paramKey: paramValue.Value}
+    if paramFunc, ok := parseParamKeyAndValue[paramType]; ok {
+        err := paramFunc(upItemMap, paramKey, paramValue, innerParam)
+        if err != nil {
+            return err
+        }
+    }
     if index == 1 {
         tmpInterface := make([]interface{}, 1)
-        tmpInterface[0] = paramValue
+        tmpInterface[0] = upItemMap[paramKey]
         upItem[paramKey] = tmpInterface
     } else {
-        (upItem[paramKey].([]interface{}))[index-1] = paramValue
+        (upItem[paramKey].([]interface{}))[index-1] = upItemMap[paramKey]
     }
     return nil
 }
 
+// 获取数组类型参数的最里层的参数类型
+func getArrayParamType(paramType string) string {
+    if !paramTypeIsItem(paramType) {
+        return paramType
+    }
+    compile := regexp.MustCompile("array<(.*)>")
+    for paramTypeIsItem(paramType) {
+        subMatch := compile.FindStringSubmatch(paramType)
+        if len(subMatch) == 2 {
+            paramType = subMatch[1]
+        } else {
+            return paramType
+        }
+    }
+    return paramType
+}
+
 // 给预留索引位的数组中的对应索引位赋值
-func parseSliceArrayLike(upItem *[]interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+func parseSliceArrayLike(upItem *[]interface{}, index int, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
     if err := IsArrayValueValid(&innerParam, *upItem, paramKey); err != nil {
         return err
     }
     if index > len(*upItem) {
         return fmt.Errorf(util.GetMessage(util.MSG_PARAM_FAILED_INDEX_OUT_RANGE_ERROR))
     }
-    (*upItem)[index-1] = paramValue
+    paramType := getArrayParamType(innerParam.ParamType)
+    upItemMap := map[string]interface{}{paramKey: paramValue.Value}
+    if paramFunc, ok := parseParamKeyAndValue[paramType]; ok {
+        err := paramFunc(upItemMap, paramKey, paramValue, innerParam)
+        if err != nil {
+            return err
+        }
+    }
+    (*upItem)[index-1] = upItemMap[paramKey]
     return nil
 }
 
@@ -1440,7 +1494,7 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
             }
 
         }
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramStruct.ParamName, "["+strings.Join(enumList, "; ")+"]"))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramStruct.ParamName, util.LeftBracket+strings.Join(enumList, "; ")+util.RightBracket))
     }
 
     if paramStruct.MinLength == 0 && paramStruct.MaxLength == 0 {

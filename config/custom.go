@@ -1,0 +1,278 @@
+package config
+
+import (
+    "bufio"
+    "bytes"
+    "fmt"
+    "golang.org/x/term"
+    "hwcloudcli/meta"
+    "hwcloudcli/util"
+    "os"
+    "path/filepath"
+    "strings"
+)
+
+type Customs map[string]*CustomValue
+
+type CustomValue struct {
+    Value       string `json:"value"`
+    IsEncrypted bool   `json:"isEncrypted"`
+}
+
+type CustomsConfig struct {
+    Language       string       `json:"language"`
+    CurrentProfile string       `json:"current"`
+    CustomList     []CustomList `json:"profiles"`
+}
+
+type CustomList struct {
+    ProfileName string  `json:"name"`
+    Customs     Customs `json:"custom"`
+}
+
+// 向指定profile中设置用户自定义参数列表
+func setCustomParam(userParams meta.UserParams) {
+    var configuration Configuration
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    if _, err := os.Stat(configPath); os.IsNotExist(err) {
+        util.UseError.Errorln(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR))
+        ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
+        return
+    } else {
+        configuration, err = GetConfiguration()
+        if err != nil {
+            util.CLIDebug("Failed to obtain the configuration file when modifying the configuration.")
+            util.Errorln(err.Error())
+            ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
+            return
+        }
+    }
+    _, profileName := GetReservedParamValue(userParams, ProfileField)
+    if profileName.Value == util.NullString {
+        profileName.Value = configuration.CurrentProfile
+        util.Warnln(util.GetMessageWithOneParam(util.MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP, profileName.Value))
+        flag, err := ReadUserConfirm()
+        if err != nil {
+            return
+        }
+        if !flag {
+            util.Warnln(util.GetMessage(util.MSG_CANCELED_CONFIG_CUSTOM_TIP))
+            util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_CONFIG_CUSTOM_TIP))
+            return
+        }
+    }
+    profile, ok := configuration.GetProfile(profileName.Value)
+    if !ok {
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_CURRENT_PROFILE_NO_SET_ERROR, profileName.Value))
+        ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
+        return
+    }
+    configuration.saveCustomParam(profile)
+}
+
+// 交互获取用户自定义参数并保存
+func (conf *Configuration) saveCustomParam(profile Profile) {
+    initProfileCustomParam(&profile)
+    var paramKey string
+    var override bool
+    var valueEncrypt bool
+    var originParamValue string
+    var paramValue string
+    var err error
+    for i := 0; i < maxCustomCountPerTime; i++ {
+        fmt.Print("1. Input the custom parameter name: ")
+        if paramKey, err = readCustomParamName(); err != nil {
+            HandleEOFErr(err)
+            return
+        }
+        if _, ok := profile.CustomParam[paramKey]; ok {
+            // 同名文件询问是否覆盖
+            util.Warnln(util.GetMessage(util.MSG_CUSTOM_PARAM_HAS_EXIST_IN_PROFILE_TIP))
+            if override, err = ReadUserConfirm(); err != nil {
+                HandleEOFErr(err)
+                return
+            }
+            if !override {
+                continue
+            }
+        }
+        fmt.Print("2. Whether encrypt the parameter value (y/N): ")
+        if valueEncrypt, err = ReadUserConfirm(); err != nil {
+            HandleEOFErr(err)
+            return
+        }
+        fmt.Print("3. Input the custom param value: ")
+        if valueEncrypt {
+            if originParamValue, err = readCustomParamEncryptValue(); err == nil {
+                paramValue, err = profile.SetEncryptCustomValue(paramKey, originParamValue)
+            }
+        } else {
+            paramValue, err = readPlainTextInput()
+        }
+        if err != nil {
+            HandleEOFErr(err)
+            return
+        }
+        profile.CustomParam[paramKey] = &CustomValue{Value: paramValue, IsEncrypted: valueEncrypt}
+        conf.modifyProfile(profile)
+        if err = saveConfiguration(*conf); err != nil {
+            util.Errorln(err.Error())
+            return
+        }
+        util.Infoln(util.GetMessage(util.MSG_LAST_CUSTOM_PARAM_HAS_SAVED_TIP))
+    }
+}
+
+// 初始化profile的custom
+func initProfileCustomParam(profile *Profile) {
+    if profile.CustomParam == nil {
+        profile.CustomParam = Customs{}
+    }
+}
+
+// 处理使用`Ctrl+C`造成的异常
+func HandleEOFErr(err error) {
+    if err != nil {
+        if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
+            fmt.Println()
+        } else {
+            util.UseError.Errorln(err.Error())
+        }
+    }
+}
+
+// 读取用户输入的custom参数的名称
+func readCustomParamName() (string, error) {
+    paramKey, err := readPlainTextInput()
+    if err != nil {
+        return util.NullString, err
+    }
+    if paramKey == util.NullString {
+        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_CUSTOM_PARAM_NAME_IS_NULL_STRING_ERROR))
+    }
+    return paramKey, nil
+}
+
+// 加密读取用户输入的custom参数的值
+func readCustomParamEncryptValue() (string, error) {
+    input, err := term.ReadPassword(int(os.Stdin.Fd()))
+    if err != nil {
+        return util.NullString, err
+    }
+    if len(string(input)) > maxCustomCommandOutputLen {
+        fmt.Println(strings.Repeat(util.Asterisk, maxCustomCommandOutputLen))
+    } else {
+        fmt.Println(strings.Repeat(util.Asterisk, len(string(input))))
+    }
+    return string(input), nil
+}
+
+// 读取用户输入的 y/n
+func ReadUserConfirm() (bool, error) {
+    paramValueEncrypt, err := readPlainTextInput()
+    if err != nil {
+        return false, err
+    }
+
+    return strings.EqualFold(paramValueEncrypt, Yes), nil
+}
+
+// 非匿名方式读取用户输入内容
+func readPlainTextInput() (inputStr string, err error) {
+    reader := bufio.NewReader(os.Stdin)
+    input, _, err := reader.ReadLine()
+    if err != nil {
+        return util.NullString, err
+    }
+    return string(input), nil
+}
+
+// 删除profile时，同时指定profile绑定的用户自定义参数
+func deleteProfileCustomParam(configuration Configuration, profileName, customParam string) {
+    profile, ok := configuration.GetProfile(profileName)
+    if !ok {
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName))
+        return
+    }
+    if customParam != util.NullString {
+        if _, ok = profile.CustomParam[customParam]; !ok {
+            util.UseError.Errorln(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_NOT_EXIST_IN_PROFILE_ERROR, profileName, customParam))
+            return
+        }
+        delete(profile.CustomParam, customParam)
+    } else {
+        profile.CustomParam = nil
+    }
+    configuration.modifyProfile(profile)
+    err := saveConfiguration(configuration)
+    if err != nil {
+        util.Errorln(err.Error())
+        return
+    }
+    util.Infoln(util.GetMessage(util.MSG_CUSTOM_PARAM_IN_CONFIG_PROFILE_DELETE_SUCCESS))
+    util.CliLogInfo(util.GetMessage(util.MSG_CUSTOM_PARAM_IN_CONFIG_PROFILE_DELETE_SUCCESS))
+}
+
+// 根据profile名称和用户自定义参数名获取参数值
+func GetCustomParamValue(profile Profile, paramKey string, customParam *meta.UserParamValue) error {
+    customs := profile.CustomParam
+    if customs == nil {
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, paramKey))
+    }
+    custom, ok := customs[strings.TrimPrefix(customParam.Value, CustomPrefix)]
+    if !ok {
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, paramKey))
+    }
+    if custom.IsEncrypted {
+        customParam.IsEncrypt = true
+        value, err := profile.GetEncryptCustomValue(custom.Value)
+        if err == nil {
+            customParam.Value = value
+        }
+        return err
+    } else {
+        customParam.Value = custom.Value
+        return nil
+    }
+}
+
+// configure show和list时，对加密的custom数据匿名化展示
+func processSensitiveCustomValue(profile *Profile) error {
+    for _, customValue := range profile.CustomParam {
+        if !customValue.IsEncrypted {
+            continue
+        }
+        _, err := profile.GetEncryptCustomValue(customValue.Value)
+        if err != nil {
+            return err
+        }
+        customValue.Value = util.AnonymousString
+    }
+    return nil
+}
+
+// 判断当前参数值是否使用custom参数的值
+func IsCustom(paramValue string) bool {
+    return strings.HasPrefix(paramValue, CustomPrefix)
+}
+
+// 执行系统命令时，获取用于解析用户参数的profile
+func getSystemCommandCustomProfile(userParams meta.UserParams) (Profile, error) {
+    profileKey, profileName := getReservedParamAndDeleteRedundant(userParams, ProfileField)
+    if profileKey != util.NullString {
+        return GetCustomProfileByProfileName(profileKey, profileName)
+    }
+    return LoadCurrentProfile()
+}
+
+// 当命令中的profile为系统参数时，根据profile的值获取当前的profile
+func GetCustomProfileByProfileName(profileKey string, profileName *meta.UserParamValue) (Profile, error) {
+    if profileName.Value == util.NullString {
+        return Profile{}, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, profileKey))
+    }
+    if profileName.IsCustom {
+        return Profile{}, util.UseError.FormatError(util.GetMessage(util.MSG_PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR))
+    }
+    profileName.HasParsed = true
+    return GetProfile(profileName.Value)
+}

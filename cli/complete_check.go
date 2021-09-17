@@ -2,7 +2,6 @@
 package cli
 
 import (
-    "fmt"
     "github.com/c-bata/go-prompt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -13,30 +12,32 @@ import (
 )
 
 // 获取当前已输入的参数，后续补全时不重复提示 & 对已输入的参数key做校验（校验已输入参数是否允许在当前接口中输入）
-func (complete *Complete) getHiddenParams(compCommand *Command, itemParamMap, userDefinedParamMap *map[string]string) ([]string, bool, error) {
+func (complete *Complete) getHiddenParams(compContext *Context, itemParamMap, userDefinedParamMap map[string]string) ([]string, bool, error) {
     var hasRegion bool
     printHiddenParams := hiddenParams
-    if util.IsContainParam(compCommand.service, denyAkSkService) {
+    if util.IsContainParam(compContext.command.service, denyAkSkService) {
         printHiddenParams = denyAkSkHiddenParams
     }
     sort.Sort(UserParamSlice(complete.Parameter))
-    // 命令行中已有参数不重复提示.入参转换为map,方便后续处理
-    paramMap := parseInputParamToMap(complete.Parameter)
     for _, param := range complete.Parameter {
-        paramKey, paramValue := getParamDetail(param)
+        paramKey, _ := getParamDetail(param)
+        paramValue, ok := compContext.inputParams[paramKey]
+        if !ok {
+            return nil, hasRegion, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+        }
         // 校验已输入参数是否是允许输入的系统参数/接口参数
-        originParamKey, isItemParam := checkInputParamAllow(paramKey, unquoteValue(paramValue), paramMap, compCommand.definition.Params)
-        if originParamKey == util.NullString {
-            return nil, hasRegion, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
+        originParamKey, isItemParam, err := checkInputParamAllow(compContext, paramKey, paramValue)
+        if err != nil {
+            return nil, hasRegion, err
         }
         if isItemParam {
             // 数组类型的参数可重复提示
-            (*itemParamMap)[originParamKey] = paramKey
+            itemParamMap[originParamKey] = paramKey
             continue
         }
         // 自定义map类型的参数可重复提示
         if strings.Contains(originParamKey, util.ParamObject) {
-            (*userDefinedParamMap)[originParamKey] = paramKey
+            userDefinedParamMap[originParamKey] = paramKey
             continue
         }
         printHiddenParams = append(printHiddenParams, originParamKey)
@@ -48,11 +49,11 @@ func (complete *Complete) getHiddenParams(compCommand *Command, itemParamMap, us
 }
 
 // 获取当前接口待补全的参数：同时完成：1.校验参数合法性；2.非必要参数不展示；3.纯数组类型参数直接提示数字
-func (complete *Complete) getApiParamPrompts(compCommand *Command, paramSlice []prompt.Suggest, category string) []prompt.Suggest {
+func (complete *Complete) getApiParamPrompts(compContext *Context, paramSlice []prompt.Suggest) []prompt.Suggest {
     itemParamMap := make(map[string]string, len(complete.Parameter))
     userDefinedParamMap := make(map[string]string, len(complete.Parameter))
     // 处理参数，非必要参数不展示
-    printHiddenParams, hasRegion, err := complete.getHiddenParams(compCommand, &itemParamMap, &userDefinedParamMap)
+    printHiddenParams, hasRegion, err := complete.getHiddenParams(compContext, itemParamMap, userDefinedParamMap)
     if err != nil {
         return paramSlice
     }
@@ -61,19 +62,19 @@ func (complete *Complete) getApiParamPrompts(compCommand *Command, paramSlice []
         paramSlice = append(paramSlice, prompt.Suggest{Text: paramRegionWithCli, Description: "(required) [string] " + getRegionOrProjectUsage(config.Region)})
     }
     var description string
-    for _, param := range compCommand.definition.Params {
+    for _, param := range compContext.command.definition.Params {
         if param.ParamName == util.NullString || util.IsElemInSlice(param.ParamName, printHiddenParams) {
             continue
         }
         description = replaceSpecialCharacters(param.Usage)
-        if isNeedChangeDescription(&param, category) {
+        if isNeedChangeDescription(&param, compContext.command.serviceCategory) {
             description = getRegionOrProjectUsage(config.SystemProjectId)
         }
         if param.ParamType != util.NullString {
             if strings.Contains(param.ParamType, util.ParamTypeNonFlag) {
                 param.ParamType = strings.ReplaceAll(param.ParamType, util.ParamTypeNonFlag, util.GetMessage(util.MSG_PARAM_TYPE_NOT_DECLARED_TIP))
             }
-            description = "[" + param.ParamType + "] " + description
+            description = util.LeftBracket + param.ParamType + "] " + description
         }
         _, itemInputted := itemParamMap[param.ParamName]
         _, userDefinedInputted := userDefinedParamMap[param.ParamName]
@@ -129,64 +130,74 @@ func ItemParamKey(itemParamMap map[string]string, param meta.InnerParam, descrip
 }
 
 // 校验自动补全时已输入参数是否是允许输入的系统参数/接口参数;同时校验参数值是否为空
-func checkInputParamAllow(paramKey, paramValue string, paramMap map[string]string, apiParams []meta.InnerParam) (string, bool) {
+func checkInputParamAllow(compContext *Context, paramKey string, paramValue *meta.UserParamValue) (string, bool, error) {
+    if err := parseCustomParamValue(paramValue, compContext.command, compContext.inputParams, paramKey); err != nil {
+        return paramKey, false, err
+    }
     if util.IsContainParam(paramKey, apiNoValueParamList) {
-        return paramKey, false
+        return paramKey, false, nil
     }
     cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKey)
     if cliReservedParam {
-        if paramValue == util.NullString {
-            return util.NullString, false
+        if paramValue.Value == util.NullString {
+            return paramKey, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
         }
-        return paramKey, false
+        return paramKey, false, nil
     } else if nonCliReservedParam {
-        if paramValue == util.NullString {
-            if _, ok := paramMap[config.ReservedParamLib[paramKey]]; !ok {
-                return util.NullString, false
+        if paramValue.Value == util.NullString {
+            cliParamKey, ok := config.ReservedParamLib[paramKey]
+            if !ok {
+                return paramKey, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+            }
+            if _, ok := compContext.inputParams[cliParamKey]; !ok {
+                return paramKey, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
             }
         }
-        return paramKey, false
+        return paramKey, false, nil
     }
     originParamKey := replaceDigits(paramKey)
     var innerParam meta.InnerParam
     var paramMach bool
-    for index := 0; index < len(apiParams); index++ {
-        innerParam = apiParams[index]
+    for index := 0; index < len(compContext.command.definition.Params); index++ {
+        innerParam = compContext.command.definition.Params[index]
         if paramMach, _ = checkIsParamObject(innerParam.ParamName, originParamKey); paramMach {
-            originParamKey, isItemParam := checkItemParamKeyValid(paramKey, innerParam)
-            if innerParam.Position != paramPositionBody && paramValue == util.NullString {
-                return util.NullString, isItemParam
+            originParamKey, isItemParam, err := checkItemParamKeyValid(paramKey, innerParam)
+            if err != nil {
+                return originParamKey, isItemParam, err
             }
-            return originParamKey, isItemParam
+            if innerParam.Position != paramPositionBody && paramValue.Value == util.NullString {
+                return originParamKey, isItemParam, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+            }
+            return originParamKey, isItemParam, nil
         }
     }
     if paramKey == userProjectId {
-        if paramValue == util.NullString {
-            return util.NullString, false
+        if paramValue.Value == util.NullString {
+            return paramKey, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
         }
-        return paramKey, false
+        return paramKey, false, nil
     }
-    return util.NullString, false
+    return util.NullString, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 }
 
 // 校验入参中数组类型的参数的key是否合法，即:保证参数名中的[N]被数字替代
-func checkItemParamKeyValid(key string, innerParam meta.InnerParam) (string, bool) {
+func checkItemParamKeyValid(key string, innerParam meta.InnerParam) (string, bool, error) {
     if strings.Contains(innerParam.ParamName, util.ParamArray) {
         if innerParam.ParamName == key {
-            return util.NullString, false
+            return innerParam.ParamName, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, key))
         }
         paramKeys := strings.Split(innerParam.ParamName, util.Separator)
         inputParamKeys := strings.Split(key, util.Separator)
         for k, v := range paramKeys {
             // 如果用户的入参中包含[N]没有被替换成数字，即认为参数输入错误，不再提示
             if v == util.ParamArray && inputParamKeys[k] == util.ParamArray {
-                return util.NullString, false
+                return innerParam.ParamName, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, key))
             }
         }
         if strings.Contains(innerParam.ParamName, util.ParamObject) {
-            return innerParam.ParamName, false
+            return innerParam.ParamName, false, nil
         }
-        return innerParam.ParamName, true
+        return innerParam.ParamName, true, nil
     }
-    return innerParam.ParamName, false
+    return innerParam.ParamName, false, nil
 }

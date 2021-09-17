@@ -3,6 +3,7 @@ package devstar
 
 import (
     "fmt"
+    "hwcloudcli/config"
     "hwcloudcli/util"
     "io"
     "regexp"
@@ -39,7 +40,7 @@ func ProcessInitializrCommand(initializrCmd []string, write io.Writer) {
     } else if isHelp(cmd) {
         Help()
     } else {
-        fmt.Fprintf(write, "%s\n", "Input error Please enter the command 'initializr help' for help ")
+        util.WritePrint(write, "%s\n", "Input error Please enter the command 'initializr help' for help ")
     }
 }
 
@@ -169,7 +170,7 @@ func getDetailTemplate(template Template) (map[string]string, error) {
         fmt.Println()
     }
     for i, s := range t.Properties {
-        fmt.Print(i+1, util.OneSpaceStr+s.Label+"["+s.DefaultValue+"]")
+        fmt.Print(i+1, util.OneSpaceStr+s.Label+util.LeftBracket+s.DefaultValue+util.RightBracket)
         if len(s.Options) != 0 {
             fmt.Print("(Only accept: ")
             for _, o := range s.Options {
@@ -177,7 +178,7 @@ func getDetailTemplate(template Template) (map[string]string, error) {
             }
             fmt.Print(")")
         }
-        fmt.Print(":")
+        fmt.Print(config.Colon)
         if value := getInputByScanner(); value != util.NullString {
             properties[s.Key] = value
         }
@@ -221,6 +222,6 @@ func showDetial(id string) {
     fmt.Println()
     for i, s := range t.Properties {
         fmt.Print(i + 1)
-        fmt.Println(util.OneSpaceStr + s.Label + "[" + s.DefaultValue + "]")
+        fmt.Println(util.OneSpaceStr + s.Label + util.LeftBracket + s.DefaultValue + util.RightBracket)
     }
 }

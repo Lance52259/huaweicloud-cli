@@ -160,8 +160,6 @@ func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, securityT
         return UseError.FormatError(GetMessage(MSG_OBS_SERVICE_CREDENTIAL_ERROR))
     }
     request.Header.Add(headerDate, FormatUtcToRfc1123(time.Now().UTC()))
-    // 如果之前之前buildHeader()中根据入参的Host值添加了Host的header,则在此处重新根据request.Host添加
-    request.Header.Set(HeaderHost, request.Host)
     if len(securityToken) > 0 {
         // 添加临时token：临时token必须和临时AKSK同时使用
         request.Header.Add(HeaderStsTokenObs, securityToken)

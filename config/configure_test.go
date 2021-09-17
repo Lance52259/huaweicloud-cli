@@ -3,7 +3,6 @@ package config
 
 import (
     "bytes"
-    "fmt"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
@@ -49,11 +48,12 @@ func TestConfiguration_getProfile(t *testing.T) {
     assert.Equal(t, Profile{ProfileName: "test", config: configuration}, p)
 }
 
-func getProfileAndParamMap(profileName string, accessKey string, secretKey string) (Profile, map[string]string) {
-    paramMap := make(map[string]string)
-    paramMap[ProfileField] = profileName
-    paramMap[AccessKey] = accessKey
-    paramMap[SecretKey] = secretKey
+func getProfileAndParamMapForTest(profileName string, accessKey string, secretKey string) (Profile, meta.UserParams) {
+    paramMap := meta.UserParams{
+        ProfileField: &meta.UserParamValue{Value: profileName, HasParsed: true},
+        AccessKey:    &meta.UserParamValue{Value: accessKey, HasParsed: true},
+        SecretKey:    &meta.UserParamValue{Value: secretKey, HasParsed: true},
+    }
 
     p := Profile{
         ProfileName:     profileName,
@@ -85,7 +85,7 @@ func TestNormalInit(t *testing.T) {
     util.SetCliLoggerFormat("configure", InitOperation)
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
-    p, paramMap := getProfileAndParamMap(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    p, paramMap := getProfileAndParamMapForTest(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     configuration := getConfigurationWithProfile(profileName, p)
     cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
     configPath := filepath.Join(meta.GetRootPath(), configFile)
@@ -126,7 +126,7 @@ func TestSet(t *testing.T) {
     if util.CheckCloudShell() {
         IsMutual = true
     }
-    defaultProfile, paramMap := getProfileAndParamMap("default", "TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    defaultProfile, paramMap := getProfileAndParamMapForTest("default", "TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     configuration := getConfigurationWithProfile("default", defaultProfile)
 
     // 创建一个含有default profile的configuration
@@ -146,7 +146,7 @@ func TestSet(t *testing.T) {
     assert.Equal(t, configuration, config)
 
     // 新增一个test profile
-    testProfile, paramMap := getProfileAndParamMap("test", "TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    testProfile, paramMap := getProfileAndParamMapForTest("test", "TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     configuration.Profiles = append(configuration.Profiles, testProfile)
     configuration.CurrentProfile = "test"
     isSetErr, err = Set(paramMap)
@@ -169,15 +169,14 @@ func TestDelete(t *testing.T) {
     _ = meta.SetDefaultPath()
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
-    defaultProfile, paramMap := getProfileAndParamMap(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    defaultProfile, paramMap := getProfileAndParamMapForTest(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     defaultProfile.Region = "cn-north-1"
 
     // 创建只有一个default profile的configuration，然后删除default profile,再判断configuration是否删除
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
-    deleteMap := make(map[string]string)
-    deleteMap[ProfileField] = profileName
+    deleteMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: profileName, HasParsed: true}}
     Delete(deleteMap)
     config, err := GetConfiguration()
     assert.NotNilf(t, err, "error message %s", err)
@@ -187,7 +186,7 @@ func TestDelete(t *testing.T) {
     isSetErr, err = Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
-    testProfile, paramMap := getProfileAndParamMap("test", accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    testProfile, paramMap := getProfileAndParamMapForTest("test", accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     isSetErr, err = Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
@@ -250,6 +249,8 @@ Params:
     optional    string    指定项目ID
   --domain-id <cli-domain-id>
     optional    string    账号ID
+  --custom <cli-custom>
+    optional    bool      是否操作custom参数
   --read-timeout <cli-read-timeout>
     optional    int       指定I/O超时时间(秒)
   --connect-timeout <cli-connect-timeout>
@@ -297,35 +298,35 @@ func TestConfigureDeleteHelp(t *testing.T) {
 }
 
 func TestCheckTimeoutParams(t *testing.T) {
-    result := checkTimeoutParams(ReadTimeout, "5", ReadTimeout)
+    result := checkTimeoutParams(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "5", HasParsed: true})
     assert.Nil(t, result)
-    result = checkTimeoutParams(ReadTimeout, "80", ReadTimeout)
+    result = checkTimeoutParams(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "80", HasParsed: true})
     assert.NotNil(t, result)
-    result = checkTimeoutParams(ReadTimeout, "0", ReadTimeout)
+    result = checkTimeoutParams(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "0", HasParsed: true})
     assert.NotNil(t, result)
-    result = checkTimeoutParams(ReadTimeout, "abc", ReadTimeout)
+    result = checkTimeoutParams(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "abc", HasParsed: true})
     assert.NotNil(t, result)
-    result = checkTimeoutParams(ConnectTimeout, "5", ConnectTimeout)
+    result = checkTimeoutParams(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "5", HasParsed: true})
     assert.Nil(t, result)
-    result = checkTimeoutParams(ConnectTimeout, "50", ConnectTimeout)
+    result = checkTimeoutParams(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "50", HasParsed: true})
     assert.NotNil(t, result)
-    result = checkTimeoutParams(ConnectTimeout, "0", ConnectTimeout)
+    result = checkTimeoutParams(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "0", HasParsed: true})
     assert.NotNil(t, result)
-    result = checkTimeoutParams(ConnectTimeout, "abc", ConnectTimeout)
+    result = checkTimeoutParams(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "abc", HasParsed: true})
     assert.NotNil(t, result)
 }
 
 func TestCheckRetryCount(t *testing.T) {
-    value, result := CheckRetryCount(RetryCountWithCli, "1")
+    value, result := CheckRetryCount(RetryCountWithCli, &meta.UserParamValue{Value: "1", HasParsed: true})
     assert.Equal(t, 1, value)
     assert.Nil(t, result)
-    value, result = CheckRetryCount(RetryCountWithCli, "6")
+    value, result = CheckRetryCount(RetryCountWithCli, &meta.UserParamValue{Value: "6", HasParsed: true})
     assert.Equal(t, 6, value)
     assert.NotNil(t, result)
-    value, result = CheckRetryCount(RetryCount, "-1")
+    value, result = CheckRetryCount(RetryCount, &meta.UserParamValue{Value: "-1", HasParsed: true})
     assert.Equal(t, -1, value)
     assert.NotNil(t, result)
-    value, result = CheckRetryCount(RetryCountWithCli, "aa")
+    value, result = CheckRetryCount(RetryCountWithCli, &meta.UserParamValue{Value: "aa", HasParsed: true})
     assert.Equal(t, 0, value)
     assert.NotNil(t, result)
 }
@@ -335,19 +336,13 @@ func TestCheckOldAksk(t *testing.T) {
     assert.Nil(t, err)
     profile := CreateProfile("default")
     profile.config = &conf
-    err = profile.SetEncryptAkAndSk("TESTACCESSKEYIDNUM01", "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
+    err = profile.SetEncryptAkAndSk(AccessKey, "TESTACCESSKEYIDNUM01", SecretKey, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
     assert.Nil(t, err)
-    paramMap := map[string]string{
-        AccessKey: "TESTACCESSKEYIDNUM01",
-        SecretKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-    }
-    err = checkOldAkSk(paramMap, &profile)
+
+    err = checkOldAkSk("TESTACCESSKEYIDNUM01", "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", &profile)
     assert.Nil(t, err)
-    paramMap = map[string]string{
-        AccessKey: "TESTACCESSKEYIDNUM02",
-        SecretKey: "TESTsecretKEYIDNUM02TESTsecretKEYIDNUM02",
-    }
-    err = checkOldAkSk(paramMap, &profile)
+
+    err = checkOldAkSk("TESTACCESSKEYIDNUM02", "TESTsecretKEYIDNUM02TESTsecretKEYIDNUM02", &profile)
     assert.Nil(t, err)
 }
 
@@ -411,13 +406,14 @@ func TestSetConfigure(t *testing.T) {
     _ = meta.SetDefaultPath()
     profileName := "testdnc6b2pQvjomf"
     configuration, err := GetConfiguration()
-    paramMap := make(map[string]string)
-    paramMap[ProfileField] = profileName
-    paramMap[Mode] = "AKSK"
-    paramMap[AccessKey] = "H9NNFDXXXXXX3SG65MXW"
-    paramMap[SecretKey] = "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"
-    paramMap[Region] = "cn-north-7"
-    paramMap[SystemProjectId] = "4ff018cxxxxxxf5fbaed94936df31948"
+    paramMap := meta.UserParams{
+        ProfileField:    &meta.UserParamValue{Value: profileName, HasParsed: true},
+        Mode:            &meta.UserParamValue{Value: "AKSK", HasParsed: true},
+        AccessKey:       &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true},
+        SecretKey:       &meta.UserParamValue{Value: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", HasParsed: true},
+        Region:          &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
+        SystemProjectId: &meta.UserParamValue{Value: "4ff018cxxxxxxf5fbaed94936df31948", HasParsed: true},
+    }
     var currentProfile string
     if err == nil {
         currentProfile = configuration.CurrentProfile
@@ -459,9 +455,9 @@ func TestGetInitParam(t *testing.T) {
     assert.Nil(t, err)
     configuration := Configuration{Crypter: key, Nonce: nonceStr}
     profile.SetConfiguration(&configuration)
-    err = profile.SetEncryptAkAndSk("TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    err = profile.SetEncryptAkAndSk(AccessKey, "TESTACCESSKEYIDXXX01", SecretKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     assert.Nil(t, err)
-    paramMap := make(map[string]string)
+    paramMap := meta.UserParams{}
     assert.Error(t, io.EOF, getInitParam(paramMap, AccessKey))
 }
 
@@ -491,46 +487,33 @@ func TestGetMode(t *testing.T) {
 }
 
 func TestCheckNewSet(t *testing.T) {
-    paramMap := make(map[string]string)
+    paramMap := meta.UserParams{}
     err := checkNewSet(paramMap)
     assert.NotNil(t, err)
-    paramMap[AccessKey] = "H9NNFDXXXXXX3SG65MXW"
+    paramMap[AccessKey] = &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true}
     err = checkNewSet(paramMap)
     assert.NotNil(t, err)
-    paramMap[SecretKey] = "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"
+    paramMap[SecretKey] = &meta.UserParamValue{Value: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", HasParsed: true}
     err = checkNewSet(paramMap)
     assert.Nil(t, err)
-    assert.Equal(t, "AKSK", paramMap[Mode])
+    assert.Equal(t, "AKSK", paramMap[Mode].Value)
     delete(paramMap, Mode)
     delete(paramMap, AccessKey)
     delete(paramMap, SecretKey)
-    paramMap[XAuthToken] = "H9NNFDXXXXXX3SG65MXW"
+    paramMap[XAuthToken] = &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true}
     err = checkNewSet(paramMap)
     assert.Nil(t, err)
-    assert.Equal(t, "token", paramMap[Mode])
-    paramMap[AccessKey] = "H9NNFDXXXXXX3SG65MXW"
-    paramMap[SecretKey] = "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"
+    assert.Equal(t, "token", paramMap[Mode].Value)
+    paramMap[AccessKey] = &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true}
+    paramMap[SecretKey] = &meta.UserParamValue{Value: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", HasParsed: true}
     delete(paramMap, Mode)
     err = checkNewSet(paramMap)
     assert.Nil(t, err)
-    assert.Equal(t, "AKSK", paramMap[Mode])
-    paramMap[Mode] = "token"
+    assert.Equal(t, "AKSK", paramMap[Mode].Value)
+    paramMap[Mode] = &meta.UserParamValue{Value: "token", HasParsed: true}
     err = checkNewSet(paramMap)
     assert.Nil(t, err)
-    assert.Equal(t, "token", paramMap[Mode])
-}
-
-func TestIsInputKeyEmpty(t *testing.T) {
-    paramMap := make(map[string]string)
-    paramMap[ProfileField] = "test"
-    paramMap[Region] = "cn-north-7"
-    paramMap[SystemProjectId] = "4ff018cxxxxxxf5fbaed94936df31948"
-    flag := isInputKeyEmpty(paramMap, []string{AccessKey, SecretKey})
-    assert.True(t, flag)
-    paramMap[AccessKey] = "H9NNFDXXXXXX3SG65MXW"
-    paramMap[SecretKey] = "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"
-    flag = isInputKeyEmpty(paramMap, []string{AccessKey, SecretKey})
-    assert.False(t, flag)
+    assert.Equal(t, "token", paramMap[Mode].Value)
 }
 
 func TestSetLanguage(t *testing.T) {
@@ -551,13 +534,17 @@ func TestList(t *testing.T) {
     _ = meta.SetDefaultPath()
     newConfigure, err := CreateConfiguration()
     assert.Nil(t, err)
-    paramMap := map[string]string{ProfileField: "test", Region: "cn-north-7",
-        AccessKey: "H9NNFDXXXXXX3SG65MXW", SecretKey: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"}
+    paramMap := meta.UserParams{
+        ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
+        Region:       &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
+        AccessKey:    &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true},
+        SecretKey:    &meta.UserParamValue{Value: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", HasParsed: true},
+    }
     profile := Profile{config: &newConfigure, AuthMode: meta.AkSk}
     err = setProfileValue(paramMap, &profile)
     assert.Nil(t, err)
     newConfigure.modifyProfile(profile)
-    listParam := make(map[string]string)
+    listParam := meta.UserParams{}
     err = saveConfiguration(newConfigure)
     assert.Nil(t, err)
     List(listParam)
@@ -566,8 +553,8 @@ func TestList(t *testing.T) {
 
 func TestShow(t *testing.T) {
     _ = meta.SetDefaultPath()
-    params := map[string]string{
-        "profile": "test",
+    params := meta.UserParams{
+        ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
     }
     Show(params)
     deleteConfiguration()
@@ -611,43 +598,49 @@ func TestAutoCompleteOperationHelp(t *testing.T) {
 }
 
 func TestCheckSetParam(t *testing.T) {
-    params := map[string]string{}
-    standardParamMap := make(map[string]string, 10)
-    err := checkSetParam(params, standardParamMap)
-    assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR)), err)
-    params[Mode] = "test"
-    err = checkSetParam(params, standardParamMap)
-    assert.Equal(t, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, params[Mode], modeOptions)), err)
-    params[Mode] = "AKSK"
-    params[AccessKey] = "TESTACCESSKEYIDXXX01"
-    err = checkSetParam(params, standardParamMap)
-    assert.Equal(t, fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_MUST_ERROR)), err)
-    params[SecretKey] = "Test"
-    err = checkSetParam(params, standardParamMap)
+    params := meta.UserParams{}
+    err := CheckSystemParamValue(params, configureSetParam, true)
+    assert.Equal(t, util.UseError.FormatError(util.GetMessage(util.MSG_PARAM_NO_ERROR)), err)
+
+    params[Mode] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    err = CheckSystemParamValue(params, configureSetParam, true)
+    assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, modeOptions)), err)
+
+    params[Mode] = &meta.UserParamValue{Value: "AKSK", HasParsed: true}
+    params[AccessKey] = &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true}
+    err = CheckSystemParamValue(params, configureSetParam, true)
+    assert.Equal(t, util.UseError.FormatError(util.GetMessage(util.MSG_CONFIG_AKSK_MUST_ERROR)), err)
+
+    params[SecretKey] = &meta.UserParamValue{Value: "Test", HasParsed: true}
+    err = CheckSystemParamValue(params, configureSetParam, true)
     assert.Nil(t, err)
-    params[SecretKey] = "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"
-    err = checkSetParam(params, standardParamMap)
+
+    params[SecretKey] = &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true}
+    err = CheckSystemParamValue(params, configureSetParam, true)
     assert.Nil(t, err)
-    params[Mode] = "token"
-    err = checkSetParam(params, standardParamMap)
+
+    params[Mode] = &meta.UserParamValue{Value: "token", HasParsed: true}
+    err = CheckSystemParamValue(params, configureSetParam, true)
     assert.Nil(t, err)
-    params[XAuthToken] = "tokenXXX"
-    err = checkSetParam(params, standardParamMap)
+
+    params[XAuthToken] = &meta.UserParamValue{Value: "tokenXXX", HasParsed: true}
+    err = CheckSystemParamValue(params, configureSetParam, true)
     assert.Nil(t, err)
-    params[lang] = "test"
-    err = checkSetParam(params, standardParamMap)
-    assert.Equal(t, fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, lang, params[lang], langOptions)), err)
+
+    params[Lang] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    err = CheckSystemParamValue(params, configureSetParam, true)
+    assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Lang, langOptions)), err)
 }
 
 func TestGetOutPutParamsFromMap(t *testing.T) {
-    paramMap := map[string]string{
-        OutputCols:        "aa",
-        OutputRowsWithCli: "bb",
-        OutputRows:        "bbb",
-        OutputNum:         "false",
-        "aa":              "false",
-        JsonFilter:        "what",
-        JsonFilterWithCli: "test",
+    paramMap := meta.UserParams{
+        OutputCols:        &meta.UserParamValue{Value: "aa", HasParsed: true},
+        OutputRowsWithCli: &meta.UserParamValue{Value: "bb", HasParsed: true},
+        OutputRows:        &meta.UserParamValue{Value: "bbb", HasParsed: true},
+        OutputNum:         &meta.UserParamValue{Value: "false", HasParsed: true},
+        "aa":              &meta.UserParamValue{Value: "false", HasParsed: true},
+        JsonFilter:        &meta.UserParamValue{Value: "what", HasParsed: true},
+        JsonFilterWithCli: &meta.UserParamValue{Value: "test", HasParsed: true},
     }
     outputInfo := BuildInitOutputInfo()
     targetValue := getOutPutParamsFromMap(outputInfo, paramMap)
@@ -680,7 +673,7 @@ func TestReadConfigureFile(t *testing.T) {
 
 func TestCheckConfigureFormat(t *testing.T) {
     _ = meta.SetDefaultPath()
-    var paramMap map[string]string
+    var paramMap meta.UserParams
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
     CheckConfigureFormat(paramMap)
@@ -700,8 +693,10 @@ func TestCheckConfigureFormat(t *testing.T) {
 func TestChangeNonce(t *testing.T) {
     newConfigure, err := CreateConfiguration()
     assert.Nil(t, err)
-    paramMap := map[string]string{ProfileField: "test", Region: "cn-north-7",
-        AccessKey: "H9NNFDXXXXXX3SG65MXW", SecretKey: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58"}
+    paramMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
+        Region:    &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
+        AccessKey: &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true},
+        SecretKey: &meta.UserParamValue{Value: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", HasParsed: true}}
     profile := Profile{config: &newConfigure, AuthMode: meta.AkSk}
     err = setProfileValue(paramMap, &profile)
     assert.Nil(t, err)
@@ -733,10 +728,10 @@ func TestDecryptProfileProjectId(t *testing.T) {
 }
 
 func TestProcessUserConfirmation(t *testing.T) {
-    standardParamMap := map[string]string{
-        ProfileField: "test1",
-        AccessKey:    "TESTACCESSKEYIDXXX01",
-        SecretKey:    "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
+    standardParamMap := meta.UserParams{
+        ProfileField: &meta.UserParamValue{Value: "test1", HasParsed: true},
+        AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true},
+        SecretKey:    &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true},
     }
     isSetErr, err := processUserConfirmation(standardParamMap)
     assert.NotNil(t, err)
@@ -773,11 +768,11 @@ func TestGetColAndRowValues(t *testing.T) {
 
 func TestPrintResultAccordingToFormat(t *testing.T) {
     write.Reset()
-    inputMap := map[string]string{
-        JsonFilterWithCli: "mode",
-        JsonFilter:        "aa.cc",
-        OutputCols:        "accessKeyId",
-        OutputNum:         "false",
+    inputMap := meta.UserParams{
+        JsonFilterWithCli: &meta.UserParamValue{Value: "mode", HasParsed: true},
+        JsonFilter:        &meta.UserParamValue{Value: "aa.cc", HasParsed: true},
+        OutputCols:        &meta.UserParamValue{Value: "accessKeyId", HasParsed: true},
+        OutputNum:         &meta.UserParamValue{Value: "false", HasParsed: true},
     }
     testProfile := Profile{
         ProfileName:     "test",
@@ -794,9 +789,9 @@ func TestPrintResultAccordingToFormat(t *testing.T) {
     assert.Equal(t, util.NullString, write.String())
 
     write.Reset()
-    inputMap = map[string]string{
-        JsonFilterWithCli: "mode",
-        JsonFilter:        "aa.cc",
+    inputMap = meta.UserParams{
+        JsonFilterWithCli: &meta.UserParamValue{Value: "mode", HasParsed: true},
+        JsonFilter:        &meta.UserParamValue{Value: "aa.cc", HasParsed: true},
     }
     printResultByOutPutParams(inputMap, jsonStr, write)
     assert.Equal(t, "\"modeTest\"\n", write.String())
@@ -834,9 +829,9 @@ func TestJMESPathAndPrintln(t *testing.T) {
 }
 
 func TestBuildTableParamAndOutPut(t *testing.T) {
-    outputInfo := &util.OutputInfo{OutputFormat:util.TableFormat,TableRowsKey:OutputRows,TableColsKey:OutputCols}
+    outputInfo := &util.OutputInfo{OutputFormat: util.TableFormat, TableRowsKey: OutputRows, TableColsKey: OutputCols}
     outputValues := [4]string{
-        "response_body.token.catalog[0].endpoints[0]","interface","true","",
+        "response_body.token.catalog[0].endpoints[0]", "interface", "true", "",
     }
     bodyStr := `{
     "response_body": {
@@ -863,6 +858,43 @@ func TestBuildTableParamAndOutPut(t *testing.T) {
         }
     }
 }`
-    buildTableParamAndOutPut(outputInfo,outputValues, bodyStr)
+    buildTableParamAndOutPut(outputInfo, outputValues, bodyStr)
     assert.True(t, true)
+}
+
+func TestCheckAKSKLen(t *testing.T) {
+    err := checkAKSKLen(AccessKey, "xx")
+    assert.Nil(t, err)
+    err = checkAKSKLen(SecretKey, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
+    assert.Nil(t, err)
+
+    err = checkAKSKLen(AccessKey, "TESTACCESSKEYIDNUM01xx")
+    assert.NotNil(t, err)
+    err = checkAKSKLen(SecretKey, "xTESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
+    assert.NotNil(t, err)
+}
+
+func TestGetReservedParamValueAndWarning(t *testing.T) {
+    userParams := meta.UserParams{
+        ProfileFieldWithCli: &meta.UserParamValue{Value: "custom.testCustom", HasParsed: true},
+        ProfileField:        &meta.UserParamValue{Value: "testCustom", HasParsed: true},
+    }
+    paramKey, paramValue := GetReservedParamValueAndWarning(userParams, ProfileField, false)
+    assert.Equal(t, ProfileFieldWithCli, paramKey)
+    assert.Equal(t, "custom.testCustom", paramValue.Value)
+
+    userParams = meta.UserParams{
+        ProfileFieldWithCli: &meta.UserParamValue{Value: "custom.testCustom", HasParsed: true},
+        Region:              &meta.UserParamValue{Value: "testCustom", HasParsed: true},
+    }
+    paramKey, paramValue = GetReservedParamValueAndWarning(userParams, Region, false)
+    assert.Equal(t, Region, paramKey)
+    assert.Equal(t, "testCustom", paramValue.Value)
+}
+
+func TestConfigureTestHelp(t *testing.T) {
+    write.Reset()
+    configureTestHelp(write)
+    expect := "  检查配置文件格式\n\nUsage:\n  hcloud configure test\n"
+    assert.Equal(t, expect, write.String())
 }

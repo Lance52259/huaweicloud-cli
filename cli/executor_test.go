@@ -2,6 +2,7 @@
 package cli
 
 import (
+    "bytes"
     "github.com/c-bata/go-prompt"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
@@ -18,47 +19,48 @@ import (
 func TestCheckServiceCommand(t *testing.T) {
     write.Reset()
     util.InnerRequestFlag = true
-    serviceCmd := []string{"hcloud", "--cli-profile"}
-    command := &Command{}
-    flag := checkServiceAndOperation(serviceCmd, command, write)
+    context := initializeNewCLIContext()
+    context.Write = write
+    flag := checkServiceAndOperation(context)
     assert.False(t, flag)
-    assert.False(t, command.isMultiple)
+    assert.False(t, context.command.isMultiple)
 
-    serviceCmd = []string{"hcloud", "asdf"}
-    command.isMultiple = false
-    flag = checkServiceAndOperation(serviceCmd, command, write)
+    context.command.service = "asdf"
+    context.command.isMultiple = false
+    flag = checkServiceAndOperation(context)
     assert.False(t, flag)
-    assert.False(t, command.isMultiple)
+    assert.False(t, context.command.isMultiple)
 
-    serviceCmd = []string{"hcloud", "HWCloudCliTest"}
-    command.isMultiple = false
-    flag = checkServiceAndOperation(serviceCmd, command, write)
+    context.command.service = "HWCloudCliTest"
+    context.command.isMultiple = false
+    flag = checkServiceAndOperation(context)
     assert.False(t, flag)
-    assert.False(t, command.isMultiple)
+    assert.False(t, context.command.isMultiple)
 
-    serviceCmd = []string{"hcloud", "HWCloudCliTest", "--help"}
-    command.isMultiple = false
-    flag = checkServiceAndOperation(serviceCmd, command, write)
+    context.command.isHelp = true
+    context.command.isMultiple = false
+    flag = checkServiceAndOperation(context)
     assert.False(t, flag)
-    assert.False(t, command.isMultiple)
+    assert.False(t, context.command.isMultiple)
 
-    serviceCmd = []string{"hcloud", "HWCloudCliTest", "BindServerVirtualIp"}
-    command.isMultiple = false
-    flag = checkServiceAndOperation(serviceCmd, command, write)
+    context.command.operation = "BindServerVirtualIp"
+    context.command.isMultiple = false
+    flag = checkServiceAndOperation(context)
     assert.False(t, flag)
-    assert.False(t, command.isMultiple)
+    assert.False(t, context.command.isMultiple)
 
-    serviceCmd = []string{"hcloud", "HWCloudCliTest", "AddResource/v1"}
-    command.isMultiple = false
-    flag = checkServiceAndOperation(serviceCmd, command, write)
+    context.command.operation = "AddResource/v1"
+    context.command.isMultiple = false
+    flag = checkServiceAndOperation(context)
     assert.True(t, flag)
-    assert.True(t, command.isMultiple)
+    assert.True(t, context.command.isMultiple)
 
-    serviceCmd = []string{"hcloud", "HWCloudCliTest", "--output=json"}
-    command.isMultiple = false
-    flag = checkServiceAndOperation(serviceCmd, command, write)
+    context.command.operation = util.NullString
+    context.inputParams = meta.UserParams{"output": &meta.UserParamValue{Value: "json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
+    context.command.isMultiple = false
+    flag = checkServiceAndOperation(context)
     assert.False(t, flag)
-    assert.False(t, command.isMultiple)
+    assert.False(t, context.command.isMultiple)
 }
 
 func TestConstructCommand(t *testing.T) {
@@ -66,8 +68,12 @@ func TestConstructCommand(t *testing.T) {
     _ = meta.SetDefaultPath()
     serviceCmd := append(tempServiceCmd, "--cli-access-key=TESTACCESSKEYIDNUM01",
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", )
-    command := &Command{service: "HWCloudCliTest", operation: "CreateAmberServers", isMultiple: false}
-    _, _, err := constructCommand(serviceCmd, command)
+    command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    _, err = constructCommand(command, userParams)
     assert.Nil(t, err)
     assert.Equal(t, "HWCloudCliTest", command.service)
     assert.Equal(t, "CreateAmberServers", command.operation)
@@ -185,9 +191,6 @@ var (
 func TestBuildBody(t *testing.T) {
     SetInnerRequestFlag()
     params := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "ImportApiIntoApiGroup",
         "--paths.aaaPaths1.bbbPaths2.parameters.1.ip_address=192.168.0.128",
         "--paths.aaaPaths1.bbbPaths2.parameters.1.ipv6_bandwidth=f4cef064-c176-xxxx-xxxx-f51c79506666",
         "--paths.aaaPaths1.bbbPaths2.parameters.1.ipv6_enable=true",
@@ -216,7 +219,9 @@ func TestBuildBody(t *testing.T) {
         "--paths.aaaPaths1.bbbPaths2.x_apigateway_access_control.2=x-apigateway-access-control2",
     }
     command := &Command{service: "HWCloudCliTest", operation: "ImportApiIntoApiGroup", isMultiple: false}
-    _, _, err := constructCommand(append(params, "--cli-region=br-iaas-odin1"), command)
+    userParams, err := parseInputParamToUserParams(command, append(params, "--cli-region=br-iaas-odin1"))
+    assert.Nil(t, err)
+    _, err = constructCommand(command, userParams)
     assert.Nil(t, err)
 
     bodyMap := make(map[string]interface{})
@@ -225,8 +230,8 @@ func TestBuildBody(t *testing.T) {
 
     templateMap := make(map[string]interface{})
     templateMap[paramPositionBody] = bodyMap
-
-    objMap, _ := buildBody(params[3:], templateMap)
+    delete(userParams, config.RegionWithCli)
+    objMap, _ := buildBody(userParams, templateMap)
     objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
     buildBodyTargetBody = strings.Replace(buildBodyTargetBody, util.NewlineSeparator, util.NullString, -1)
@@ -254,6 +259,8 @@ Params:
     optional    string    table输出时,是否打印行号
   --json-filter <cli-json-filter>
     optional    string    json输出时,对json结果执行JMESPath查询
+  --custom <cli-custom>
+    optional    bool      是否操作custom参数
 `
 
 func TestDoConfigureCmd(t *testing.T) {
@@ -264,7 +271,13 @@ func TestDoConfigureCmd(t *testing.T) {
 
     cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-access-key=TESTACCESSKEYIDNUM01", "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     write.Reset()
-    doConfigureCmd(cmd, write)
+    command, userParams, err := buildInputParamMapAndCommand(cmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    context := initializeCLIContext(command, write, userParams)
+    doConfigureCmd(context)
     profile, err := getCurrentProfile(nil)
     assert.Nil(t, err)
     if err != nil {
@@ -283,10 +296,9 @@ func TestDoConfigureCmd(t *testing.T) {
         AccessKeyId:     "TESTACCESSKEYIDNUM01",
         SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
         ConnectTimeout:  5,
-        ReadTimeout:     10,
-    }
+        ReadTimeout:     10}
     expectProfile.SetConfiguration(&conf)
-    err = expectProfile.SetEncryptAkAndSk(expectProfile.AccessKeyId, expectProfile.SecretAccessKey)
+    err = expectProfile.SetEncryptAkAndSk(config.AccessKeyWithCli, expectProfile.AccessKeyId, config.SecretKeyWithCli, expectProfile.SecretAccessKey)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -295,7 +307,7 @@ func TestDoConfigureCmd(t *testing.T) {
     profile.SetConfiguration(nil)
     assert.Equal(t, expectProfile, profile)
 
-    profile, err = getCurrentProfile([]string{"--cli-profile=test"})
+    profile, err = getCurrentProfile(meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: true}})
     assert.Nil(t, err)
     if err == nil {
         profile.SetConfiguration(nil)
@@ -307,24 +319,38 @@ func TestDoConfigureCmd(t *testing.T) {
 func TestDoConfigureCmdDelete(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
+    write.Reset()
     configPath := filepath.Join(meta.GetRootPath(), "config.json")
     cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-x-auth-token=1"}
-    doConfigureCmd(cmd, write)
+    command, userParams, err := buildInputParamMapAndCommand(cmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    context := initializeCLIContext(command, write, userParams)
+    doConfigureCmd(context)
     conf, err := config.GetConfiguration()
     assert.Nil(t, err)
-    profile, err := getCurrentProfile([]string{"--cli-profile=test"})
+    profile, err := getCurrentProfile(meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: true}})
     assert.Nil(t, err)
     expectProfile := config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10}
     expectProfile.SetConfiguration(&conf)
-    err = expectProfile.SetEncryptToken(expectProfile.XAuthToken)
+    err = expectProfile.SetEncryptToken(config.XAuthTokenWithCli, expectProfile.XAuthToken)
     assert.Nil(t, err)
     expectProfile.SetConfiguration(nil)
     profile.SetConfiguration(nil)
     assert.Equal(t, expectProfile, profile)
 
     cmd = []string{"hcloud", "configure", "delete", "--cli-profile=test"}
-    doConfigureCmd(cmd, write)
-    profile, err = getCurrentProfile([]string{"--cli-profile=test"})
+    write.Reset()
+    command, userParams, err = buildInputParamMapAndCommand(cmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    context = initializeCLIContext(command, write, userParams)
+    doConfigureCmd(context)
+    profile, err = getCurrentProfile(meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: true}})
     assert.NotNil(t, err)
     profile.SetConfiguration(nil)
     assert.Equal(t, config.Profile{}, profile)
@@ -336,21 +362,35 @@ func TestDoConfigureCmdHelp(t *testing.T) {
     _ = meta.SetDefaultPath()
     cmd := []string{"hcloud", "configure"}
     write.Reset()
-    doConfigureCmd(cmd, write)
+    command, userParams, err := buildInputParamMapAndCommand(cmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    context := initializeCLIContext(command, write, userParams)
+    doConfigureCmd(context)
     expect := "配置管理,进行profile配置添加、删除和修改等操作\n\nUsage:\n  hcloud configure <operation> --param1=value1 ..."
-    assert.Contains(t, write.String(), expect)
-    cmd = []string{"hcloud", "configure", "--help"}
+    assert.Contains(t, context.Write.(*bytes.Buffer).String(), expect)
+
     write.Reset()
-    doConfigureCmd(cmd, write)
-    assert.Contains(t, write.String(), expect)
-    cmd = []string{"hcloud", "configure", "selp"}
+    context.command.isHelp = true
+    context.Write = write
+    doConfigureCmd(context)
+    assert.Contains(t, context.Write.(*bytes.Buffer).String(), expect)
+
+    context.command.operation = "selp"
+    context.command.isHelp = false
     write.Reset()
-    doConfigureCmd(cmd, write)
-    assert.Contains(t, write.String(), expect)
-    cmd = []string{"hcloud", "configure", "show", "--help"}
+    context.Write = write
+    doConfigureCmd(context)
+    assert.Contains(t, context.Write.(*bytes.Buffer).String(), expect)
+
+    context.command.operation = "show"
+    context.command.isHelp = true
     write.Reset()
-    doConfigureCmd(cmd, write)
-    assert.Equal(t, doConfigureCmdExpect, write.String())
+    context.Write = write
+    doConfigureCmd(context)
+    assert.Equal(t, doConfigureCmdExpect, context.Write.(*bytes.Buffer).String())
 }
 
 func TestDoLogCmd(t *testing.T) {
@@ -360,16 +400,29 @@ func TestDoLogCmd(t *testing.T) {
     _ = os.Remove(logConfigPath)
     cmd := []string{"hcloud", "log", "set", "--level=info", "--max-file-size=5", "--max-file-num=3", "--retention-period=30"}
     write.Reset()
-    doLogCmd(cmd, write)
+    command, userParams, err := buildInputParamMapAndCommand(cmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    context := initializeCLIContext(command, write, userParams)
+    doLogCmd(context)
     cliLogger, err := config.GetLogConfig()
     assert.Nil(t, err)
     assert.Equal(t, logrus.InfoLevel, cliLogger.LogLevel)
     assert.Equal(t, int64(5), cliLogger.MaxFileSize)
     assert.Equal(t, 3, cliLogger.MaxFileNum)
     assert.Equal(t, 30, cliLogger.LogRetentionPeriod)
+
     cmd = []string{"hcloud", "log", "show"}
     write.Reset()
-    doLogCmd(cmd, write)
+    command, userParams, err = buildInputParamMapAndCommand(cmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    context = initializeCLIContext(command, write, userParams)
+    doLogCmd(context)
     expect := `{
   "maxFileSize": 5,
   "maxFileNum": 3,
@@ -377,7 +430,7 @@ func TestDoLogCmd(t *testing.T) {
   "logRetentionPeriod": 30
 }
 `
-    assert.Equal(t, expect, write.String())
+    assert.Equal(t, expect, context.Write.(*bytes.Buffer).String())
     _ = os.Remove(logConfigPath)
 }
 
@@ -484,26 +537,33 @@ func TestCheckServiceValid(t *testing.T) {
 func TestIsOperationValid(t *testing.T) {
     util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    command := &Command{service: "HWCloudCliTest"}
-    operationList, err := isOperationValid(command, "CreateDCSInstance")
+    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
+    operationList, err := isOperationValid(command)
     assert.Nil(t, err)
     assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
-    operationList, err = isOperationValid(command, "CreatedCSInstance/v1")
+
+    command.operation = "CreatedCSInstance/v1"
+    operationList, err = isOperationValid(command)
     assert.Nil(t, err)
     assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
-    operationList, err = isOperationValid(command, "crEAtedCSInstance/v1")
+
+    command.operation = "crEAtedCSInstance/v1"
+    operationList, err = isOperationValid(command)
     assert.Nil(t, err)
     assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
-    operationList, err = isOperationValid(command, "CREATEDCSINSTANCE/v1")
+
+    command.operation = "CREATEDCSINSTANCE/v1"
+    operationList, err = isOperationValid(command)
     assert.Nil(t, err)
     assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
-    operationList, err = isOperationValid(command, "CreateDCSInstanceTEST/v1")
+
+    command.operation = "CreateDCSInstanceTEST/v1"
+    operationList, err = isOperationValid(command)
     assert.NotNil(t, err)
-    assert.NotEqual(t, "CreateDCSInstanceTEST", strings.Split(command.operation, "/")[0])
     assert.True(t, operationList.IsMultiple)
 }
 
@@ -515,17 +575,33 @@ func TestGetRegionForYaml(t *testing.T) {
         "--project_id=123",
         "--cli-region=br-iaas-odin1",
     }
-    region, _ := getRegionForYaml(serviceCmd, "HWCloudCliTest", "CreateDCSInstance", false)
-    assert.Equal(t, "br-iaas-odin1", region)
+    command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    region, _, err := getRegionForYaml(command, userParams)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, "br-iaas-odin1", region.Value)
 
     serviceCmd = []string{
         "hcloud",
         "HWCloudCliTest",
         "CreateDCSInstance",
         "--project_id=123",
+        "--profile=123123123",
     }
-    region, _ = getRegionForYaml(serviceCmd, "HWCloudCliTest", "CreateDCSInstance", false)
-    assert.Equal(t, util.NullString, region)
+    command, userParams, err = buildInputParamMapAndCommand(serviceCmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    region, _, err = getRegionForYaml(command, userParams)
+    assert.NotNil(t, err)
+    assert.Equal(t, util.NullString, region.Value)
 }
 
 func TestCheckRegion(t *testing.T) {
@@ -546,19 +622,31 @@ func TestOperatorMeta(t *testing.T) {
     }
     for _, value := range paramMap {
         write.Reset()
-        operatorMeta(value, write)
-        assert.Contains(t, write.String(), "Description:\n  清除本地缓存")
-        assert.Contains(t, write.String(), "Usage:\n  hcloud meta --clear")
-        assert.Contains(t, write.String(), "Params:\n  --clear")
+        command, userParams, err := buildInputParamMapAndCommand(value)
+        assert.Nil(t, err)
+        if err != nil {
+            return
+        }
+        context := initializeCLIContext(command, write, userParams)
+        operatorMeta(context)
+        assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  清除本地缓存")
+        assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  hcloud meta --clear")
+        assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Params:\n  --clear")
         if !util.IsWindows() {
-            assert.Contains(t, write.String(), "Operation:\n  meta")
+            assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Operation:\n  meta")
         }
     }
 
     write.Reset()
     pathParams := []string{"hcloud", "meta", "--clear"}
-    operatorMeta(pathParams, write)
-    assert.Equal(t, util.NullString, write.String())
+    command, userParams, err := buildInputParamMapAndCommand(pathParams)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    context := initializeCLIContext(command, write, userParams)
+    operatorMeta(context)
+    assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
 }
 
 func TestDoAutoCompleteCmd(t *testing.T) {
@@ -569,36 +657,48 @@ func TestDoAutoCompleteCmd(t *testing.T) {
         "a":    {"hcloud", "auto-complete", "--clear"},
     }
     for _, value := range paramMap {
-        write.Reset()
-        doAutoCompleteCmd(value, write)
-        assert.Contains(t, write.String(), "Description:\n  命令行自动补全开关,包含自动补全的开启和关闭")
-        assert.Contains(t, write.String(), "Usage:\n  hcloud auto-complete <operation>")
+        command, userParams, err := buildInputParamMapAndCommand(value)
+        assert.Nil(t, err)
+        if err != nil {
+            return
+        }
+        context := initializeCLIContext(command, write, userParams)
+        doAutoCompleteCmd(context)
+        assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  命令行自动补全开关,包含自动补全的开启和关闭")
+        assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  hcloud auto-complete <operation>")
         if !util.IsWindows() {
-            assert.Contains(t, write.String(), "Available Operations:\n  on\n  off\n")
+            assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Available Operations:\n  on\n  off\n")
         }
     }
 
     write.Reset()
     pathParams := []string{"hcloud", "auto-complete", "on"}
-    doAutoCompleteCmd(pathParams, write)
+    command, userParams, err := buildInputParamMapAndCommand(pathParams)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    context := initializeCLIContext(command, write, userParams)
+    doAutoCompleteCmd(context)
     assert.Equal(t, util.NullString, write.String())
 
-    write.Reset()
-    pathParams = []string{"hcloud", "auto-complete", "off"}
-    doAutoCompleteCmd(pathParams, write)
-    assert.Equal(t, util.NullString, write.String())
+    context.Write.(*bytes.Buffer).Reset()
+    context.command.operation = config.Off
+    doAutoCompleteCmd(context)
+    assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
 
-    write.Reset()
-    pathParams = []string{"hcloud", "auto-complete", "on", "--help"}
-    doAutoCompleteCmd(pathParams, write)
-    assert.Contains(t, write.String(), "Description:\n  开启自动补全功能")
-    assert.Contains(t, write.String(), "Usage:\n  hcloud auto-complete on")
+    context.Write.(*bytes.Buffer).Reset()
+    context.command.operation = config.On
+    context.command.isHelp = true
+    doAutoCompleteCmd(context)
+    assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  开启自动补全功能")
+    assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  hcloud auto-complete on")
 
-    write.Reset()
-    pathParams = []string{"hcloud", "auto-complete", "off", "--help"}
-    doAutoCompleteCmd(pathParams, write)
-    assert.Contains(t, write.String(), "Description:\n  关闭自动补全功能")
-    assert.Contains(t, write.String(), "Usage:\n  hcloud auto-complete off")
+    context.Write.(*bytes.Buffer).Reset()
+    context.command.operation = config.Off
+    doAutoCompleteCmd(context)
+    assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  关闭自动补全功能")
+    assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  hcloud auto-complete off")
 }
 
 func TestObsReadFile(t *testing.T) {
@@ -614,14 +714,13 @@ func TestObsReadFile(t *testing.T) {
     if err != nil {
         return
     }
-    cliContext := &Context{}
-    pathParams := []string{"--objectName=Test.json"}
-    cliContext.pathParams = pathParams
-    cliRequest := &meta.CLIRequest{}
+    cliContext := initializeNewCLIContext()
+    cliContext.pathParams = meta.UserParams{objectName: &meta.UserParamValue{Value: "Test.json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
+    cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
     _ = obsReadFile(cliContext, cliRequest)
     _ = os.Remove(filepath.Join(filePath, fileName))
     assert.Equal(t, bodyByte, cliRequest.Body)
-    assert.Equal(t, "application/json", cliRequest.ContentType)
+    assert.Equal(t, tagApplicationJson, cliRequest.ContentType)
 }
 
 func TestApiContainParamIgnoreCase(t *testing.T) {
@@ -729,7 +828,13 @@ func TestProcessServiceCommand(t *testing.T) {
     _ = meta.SetDefaultPath()
     serviceCmd := []string{util.HCloud, "HWCloudCliTest", "CreateDbUser", paramHelp}
     write.Reset()
-    processServiceCommand(serviceCmd, write)
+    command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    context := initializeCLIContext(command, write, userParams)
+    processServiceCommand(context)
     assert.True(t, true)
 
     serviceCmd = []string{
@@ -743,13 +848,25 @@ func TestProcessServiceCommand(t *testing.T) {
         "--read-timeout=13",
         "--cli-read-timeout=13",
     }
-    processServiceCommand(serviceCmd, write)
+    command, userParams, err = buildInputParamMapAndCommand(serviceCmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    context = initializeCLIContext(command, write, userParams)
+    processServiceCommand(context)
     assert.True(t, true)
 
-    serviceCmd[8] = "--cli-connect-timeout=0"
+    context.Write.(*bytes.Buffer).Reset()
+    delete(context.inputParams, config.ReadTimeoutWithCli)
+    context.inputParams[config.ConnectTimeoutWithCli] = &meta.UserParamValue{Value: "0", IsCustom: false, IsEncrypt: false, HasParsed: true}
+    processServiceCommand(context)
+    assert.True(t, true)
 
-    processServiceCommand(serviceCmd, write)
-    processServiceCommand([]string{util.HCloud, "HWCloudCliTest"}, write)
+    context.command.operation = util.NullString
+    context.inputParams = meta.UserParams{}
+    context.Write.(*bytes.Buffer).Reset()
+    processServiceCommand(context)
     assert.True(t, true)
 }
 
@@ -799,4 +916,62 @@ func TestRestoringEmptyValue(t *testing.T) {
     result := restoringEmptyValue(param)
     assert.Equal(t, expect, result)
     assert.Equal(t, expect, restoringEmptyValue(expect))
+}
+
+func TestGetRegionErrorMessage(t *testing.T) {
+    regionList := []string{"aaa", "bbb"}
+    err := getRegionErrorMessage(regionList, config.RegionInCommandMark)
+    assert.NotNil(t, err)
+    regionStr := "\naaa\nbbb"
+    assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region, regionStr)), err)
+
+    err = getRegionErrorMessage(regionList, config.CliRegionInCommandMark)
+    assert.NotNil(t, err)
+    assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, regionStr)), err)
+}
+
+func TestTransformMap(t *testing.T) {
+    inputMap := map[interface{}]interface{}{}
+    outputMap := transformMap(inputMap)
+    assert.Len(t, outputMap, 0)
+
+    inputMap[1] = map[bool]interface{}{
+        true: "ff", false: 3.3,
+    }
+    inputMap[true] = map[float64]interface{}{
+        2.1: "ff",
+    }
+    outputMap = transformMap(inputMap)
+    except := map[string]interface{}{
+        "1":    map[bool]interface{}{true: "ff", false: 3.3,},
+        "true": map[float64]interface{}{2.1: "ff",},
+    }
+    assert.Equal(t, except, outputMap)
+}
+
+func TestSetProfileFromConfig(t *testing.T) {
+    SetInnerRequestFlag()
+    _ = meta.SetDefaultPath()
+    prepareAkSkProfileForTest()
+    context := initializeNewCLIContext()
+    context.options[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "testTime01", HasParsed: true}
+    tempProfile := &config.Profile{Region: defaultRegionValue, ProjectId: "xxx"}
+    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    err := setProfileFromConfig(context, tempProfile, regionValue)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, "xxx", context.profile.ProjectId)
+    assert.Equal(t, "testTime01", context.command.customProfile.ProfileName)
+
+    deletePrepareAkSkProfileForTest()
+}
+
+func TestDoTemplate(t *testing.T) {
+    context := initializeNewCLIContext()
+    context.command.service = templateOperate
+    context.command.operation = config.ListOperation
+    context.inputParams["aa"] = &meta.UserParamValue{Value: "xx", HasParsed: true}
+    doTemplate(context)
 }

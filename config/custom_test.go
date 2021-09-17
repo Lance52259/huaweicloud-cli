@@ -1,0 +1,193 @@
+package config
+
+import (
+    "github.com/stretchr/testify/assert"
+    "hwcloudcli/meta"
+    "hwcloudcli/util"
+    "testing"
+)
+
+func TestSetCustomParam(t *testing.T) {
+    _ = meta.SetDefaultPath()
+    userParams := meta.UserParams{ProfileFieldWithCli: &meta.UserParamValue{Value: "testCustom", HasParsed: true}}
+    Delete(userParams)
+    setCustomParam(userParams)
+    assert.True(t, true)
+}
+
+func setCustomProfileForTest() error {
+    deleteCustomProfileForTest()
+    paramMap := meta.UserParams{
+        ProfileField: &meta.UserParamValue{Value: "testCustom", HasParsed: true},
+        AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true},
+        SecretKey:    &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true},
+    }
+    _, err := Set(paramMap)
+    return err
+}
+
+func deleteCustomProfileForTest() {
+    userParams := meta.UserParams{ProfileFieldWithCli: &meta.UserParamValue{Value: "testCustom", HasParsed: true}}
+    Delete(userParams)
+}
+
+func addCustomParamForTest() (Configuration, error) {
+    configuration, err := GetConfiguration()
+    if err != nil {
+        return configuration, err
+    }
+    profile, err := GetProfile("testCustom")
+    if err != nil {
+        return configuration, err
+    }
+    if profile.CustomParam == nil {
+        profile.CustomParam = Customs{}
+    }
+    paramValue, err := profile.SetEncryptCustomValue("aa", "test")
+    if err != nil {
+        return configuration, err
+    }
+    profile.CustomParam["aa"] = &CustomValue{Value: paramValue, IsEncrypted: true}
+    profile.CustomParam["bb"] = &CustomValue{Value: "test", IsEncrypted: false}
+    configuration.modifyProfile(profile)
+    err = saveConfiguration(configuration)
+    if err != nil {
+        return configuration, err
+    }
+    return configuration, nil
+}
+
+func setCustomProfileAndAddCustomParamForTest() (Configuration, error) {
+    err := setCustomProfileForTest()
+    if err != nil {
+        return Configuration{}, err
+    }
+    return addCustomParamForTest()
+}
+
+func TestDeleteProfileCustomParam(t *testing.T) {
+    _ = meta.SetDefaultPath()
+    configuration, err := setCustomProfileAndAddCustomParamForTest()
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+
+    deleteProfileCustomParam(configuration, "testCustom", "aa")
+    profile, err := GetProfile("testCustom")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    _, ok := profile.CustomParam["aa"]
+    assert.False(t, ok)
+
+    deleteProfileCustomParam(configuration, "testCustom", util.NullString)
+    profile, err = GetProfile("testCustom")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Nil(t, profile.CustomParam)
+    deleteCustomProfileForTest()
+}
+
+func TestGetCustomParamValue(t *testing.T) {
+    _ = meta.SetDefaultPath()
+    _, err := setCustomProfileAndAddCustomParamForTest()
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    customValue := &meta.UserParamValue{Value: "custom.bb"}
+    profile, err := GetProfile("testCustom")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    err = GetCustomParamValue(profile, "rr", customValue)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, "test", customValue.Value)
+
+    customValue = &meta.UserParamValue{Value: "custom.aa"}
+
+    err = GetCustomParamValue(profile, "rr", customValue)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, "test", customValue.Value)
+    assert.True(t, customValue.IsEncrypt)
+    deleteCustomProfileForTest()
+}
+
+func TestProcessSensitiveCustomValue(t *testing.T) {
+    _ = meta.SetDefaultPath()
+    _, err := setCustomProfileAndAddCustomParamForTest()
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    profile, err := GetProfile("testCustom")
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    err = processSensitiveCustomValue(&profile)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, util.AnonymousString, profile.CustomParam["aa"].Value)
+    assert.Equal(t, "test", profile.CustomParam["bb"].Value)
+    deleteCustomProfileForTest()
+}
+
+func TestIsCustom(t *testing.T) {
+    isCustom := IsCustom("test")
+    assert.False(t, isCustom)
+
+    isCustom = IsCustom("custom.test")
+    assert.True(t, isCustom)
+
+    isCustom = IsCustom("a.custom.test")
+    assert.False(t, isCustom)
+}
+
+func TestGetSystemCommandCustomProfile(t *testing.T) {
+    _ = meta.SetDefaultPath()
+    userParams := meta.UserParams{
+        ProfileFieldWithCli: &meta.UserParamValue{Value: "custom.testCustom"},
+        ProfileField:        &meta.UserParamValue{Value: "custom.testCustom"},
+    }
+    _, err := getSystemCommandCustomProfile(userParams)
+    assert.NotNil(t, err)
+    assert.Len(t, userParams, 1)
+}
+
+func TestGetCustomProfileByProfileName(t *testing.T) {
+    _ = meta.SetDefaultPath()
+    _, err := setCustomProfileAndAddCustomParamForTest()
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    profileName := &meta.UserParamValue{Value: "custom.testCustom"}
+    _, err = GetCustomProfileByProfileName(ProfileFieldWithCli, profileName)
+    assert.NotNil(t, err)
+
+    profileName = &meta.UserParamValue{Value: util.NullString}
+    _, err = GetCustomProfileByProfileName(ProfileFieldWithCli, profileName)
+    assert.NotNil(t, err)
+
+    profileName = &meta.UserParamValue{Value: "testCustom"}
+    _, err = GetCustomProfileByProfileName(ProfileFieldWithCli, profileName)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    deleteCustomProfileForTest()
+}

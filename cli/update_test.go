@@ -50,8 +50,11 @@ func TestUpdateCli(t *testing.T) {
     tempIsMutual := config.IsMutual
     config.IsMutual = true
     write := new(bytes.Buffer)
-    updateCli([]string{"hcloud", "update"}, write)
-    assert.Equal(t, util.NullString, write.String())
+    context := initializeNewCLIContext()
+    context.Write = write
+    context.command.service = updateOperate
+    updateCli(context)
+    assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
     config.IsMutual = tempIsMutual
 }
 

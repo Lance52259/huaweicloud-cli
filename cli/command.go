@@ -14,35 +14,34 @@ import (
 )
 
 type Command struct {
-    commandType         CmdType                  // 命令类型 系统命令 业务命令
-    service             string                   // 服务名称
-    serviceCategory     string                   // 服务类别
-    isMultiple          bool                     // 服务是否是多版本
-    operation           string                   // 具体操作
-    hasProjectIdParam   bool                     // 接口的project_id参数含义是否与系统参数project-id相同
-    hasDomainIdParam    bool                     // 接口的domain_id参数含义是否与系统参数domain-id相同
-    definition          *meta.ApiDefinition      // 命令模板
-    isHelp              bool                     // 是否是 帮助命令
-    isAutoComplete      bool                     // 是否是 自动补全
-    operationDefinition meta.OperationDefinition // 目标接口的region和版本信息
-    Output              *util.OutputInfo         // 输出格式相关的信息
-
-    // context解析后接口调用前调用
-    HandleBeforeRequest func(*Context, *meta.CLIRequest) error
-    // 接口调用后调用
-    HandleAfterRequest func(string, *http.Response, *Context) error
+    commandType         CmdType                                      // 命令类型 系统命令 业务命令
+    service             string                                       // 服务名称
+    serviceCategory     string                                       // 服务类别
+    isMultiple          bool                                         // 服务是否是多版本
+    operation           string                                       // 具体操作
+    hasProjectIdParam   bool                                         // 接口的project_id参数含义是否与系统参数project-id相同
+    hasDomainIdParam    bool                                         // 接口的domain_id参数含义是否与系统参数domain-id相同
+    definition          *meta.ApiDefinition                          // 命令模板
+    isHelp              bool                                         // 是否是 帮助命令
+    isAutoComplete      bool                                         // 是否是 自动补全
+    operationDefinition meta.OperationDefinition                     // 目标接口的region和版本信息
+    Output              *util.OutputInfo                             // 输出格式相关的信息
+    customProfile       *config.Profile                              // 记录保存了custom参数的profile
+    jsonInputInfo       *jsonInputInfo                               // jsonInput结构体
+    HandleBeforeRequest func(*Context, *meta.CLIRequest) error       // context解析后接口调用前调用
+    HandleAfterRequest  func(string, *http.Response, *Context) error // 接口调用后调用
 }
 
 func printServiceUsage(service string, write io.Writer) {
-    fmt.Fprintf(write, "%s\n  %s %s%s\n\n", config.Usage, util.HCloud, service, " <operation> --param1=value1 --param2=value2 ...")
+    util.WritePrint(write, "%s:\n  %s %s%s\n\n", config.Usage, util.HCloud, service, " <operation> --param1=value1 --param2=value2 ...")
 }
 
 func printServiceInfo(service string, write io.Writer) {
-    fmt.Fprintf(write, "%s\n  %s\n\n", "Service:", service)
+    util.WritePrint(write, "%s\n  %s\n\n", "Service:", service)
 }
 
 func printServiceOperations(service string, isAutoComplete bool, write io.Writer) error {
-    fmt.Fprintf(write, "%s\n", "Available Operations:")
+    util.WritePrint(write, "%s\n", "Available Operations:")
     operations, _, err := getServiceOperations(service, isAutoComplete)
     if err != nil {
         return err
@@ -120,23 +119,23 @@ func getParamDescription(definition meta.OperationDefinition) string {
 }
 
 func printOperationDescription(description string, write io.Writer) {
-    fmt.Fprintf(write, "%s%s\n", config.Description, config.Colon)
+    util.WritePrint(write, "%s%s\n", config.Description, config.Colon)
     description = strings.Trim(description, util.OneSpaceStr)
     description = strings.Trim(description, util.NewlineSeparator)
     descriptionArr := strings.Split(description, util.NewlineSeparator)
     length := len(descriptionArr)
     for i := 0; i < length; i++ {
-        fmt.Fprintf(write, "%s%s\n", util.SpaceStr, descriptionArr[i])
+        util.WritePrint(write, "%s%s\n", util.SpaceStr, descriptionArr[i])
     }
 
     fmt.Println()
 }
 
 func printOperationMethod(method string, write io.Writer) {
-    fmt.Fprintf(write, "%s%s\n", config.Method, config.Colon)
+    util.WritePrint(write, "%s%s\n", config.Method, config.Colon)
     method = strings.Trim(method, util.OneSpaceStr)
     method = strings.Trim(method, util.NewlineSeparator)
-    fmt.Fprintf(write, "%s%s\n\n", util.SpaceStr, method)
+    util.WritePrint(write, "%s%s\n\n", util.SpaceStr, method)
 }
 
 func printOperationParams(service, serviceCategory string, paramsLib []meta.InnerParam, write io.Writer) {
@@ -167,20 +166,20 @@ func printOperationParams(service, serviceCategory string, paramsLib []meta.Inne
     }
 
     if len(params) != 0 {
-        fmt.Fprintf(write, "%s%s\n", config.Params, config.Colon)
+        util.WritePrint(write, "%s%s\n", config.Params, config.Colon)
     }
 
     for i := 0; i < len(params); i++ {
-        fmt.Fprintf(write, "%s%s\n", util.SpaceStr, params[i])
+        util.WritePrint(write, "%s%s\n", util.SpaceStr, params[i])
     }
 }
 
-func (c *Command) help(serviceCmd []string, write io.Writer) {
+func (c *Command) help(serviceCmd meta.UserParams, write io.Writer) {
     // 上报用户信息
     needReportInfo := isAlreadyTimeOut(reportInfoTag)
     if needReportInfo {
         wg.Add(1)
-        go SendHelpReportInfo(c.operation, serviceCmd)
+        go SendHelpReportInfo(c.service, c.operation, serviceCmd)
     }
     service := c.service
     operation := c.operation
@@ -224,8 +223,8 @@ func (c *Command) setServiceCustomOperation() {
     }
 }
 
-func (c *Command) execute(cliContext *Context) {
-    cliRequest, err := cliContext.constructCLIRequest()
+func (c *Command) execute(cliContext *Context, regionValue *meta.UserParamValue) {
+    cliRequest, err := cliContext.constructCLIRequest(regionValue)
     if err != nil {
         util.Errorln(err)
         return
@@ -239,7 +238,7 @@ func (c *Command) execute(cliContext *Context) {
         }
     }
 
-    response, err := restInvoke(&cliRequest, cliContext.profile, cliContext.Write)
+    response, err := restInvoke(&cliRequest, &(cliContext.debugRequest), cliContext.profile, cliContext.Write)
     if err != nil {
         util.CliLogErrorAndErrorln(err)
         return

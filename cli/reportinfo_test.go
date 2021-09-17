@@ -24,96 +24,43 @@ func TestCreateReportInfo(t *testing.T) {
     assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
 }
 
-func TestConstructReportInfo(t *testing.T) {
-    util.InnerRequestFlag = true
-    _ = meta.SetDefaultPath()
-    configure, err := config.CreateConfiguration()
-    assert.Nil(t, err)
-    profile := config.Profile{
-        ProfileName: "test",
-        AuthMode:    meta.AkSk,
-    }
-
-    profile.SetConfiguration(&configure)
-
-    serviceCmd := []string{util.HCloud, "HWCloudCliTest", "CreateDCSInstance/v1", paramHelp, "--cli-region=br-iaas-odin1"}
-    reportInfo := ConstructReportInfo("CreateDCSInstance/v1", util.NullString, serviceCmd)
-
-    expectReportInfo := ReportInfo{
-        ActionType:   view,
-        ProductShort: "HWCloudCliTest",
-        ApiName:      "CreateDCSInstance",
-        RegionId:     "br-iaas-odin1",
-        InfoVersion:  "v1",
-    }
-    assert.Equal(t, expectReportInfo.ProductShort, reportInfo.ProductShort)
-    assert.Equal(t, expectReportInfo.ApiName, reportInfo.ApiName)
-    assert.Equal(t, expectReportInfo.RegionId, reportInfo.RegionId)
-    assert.Equal(t, expectReportInfo.InfoVersion, reportInfo.InfoVersion)
-    assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
-
-    serviceCmd = []string{util.HCloud, "HWCloudCliTest", "NovaListVersions", "--cli-region=br-iaas-odin1"}
-    reportInfo = ConstructReportInfo("NovaListVersions", util.NullString, serviceCmd)
-
-    expectReportInfo = ReportInfo{
-        ActionType:   debug,
-        ProductShort: "HWCloudCliTest",
-        ApiName:      "NovaListVersions",
-        RegionId:     "br-iaas-odin1",
-        InfoVersion:  util.NullString,
-    }
-    assert.Equal(t, expectReportInfo.ProductShort, reportInfo.ProductShort)
-    assert.Equal(t, expectReportInfo.ApiName, reportInfo.ApiName)
-    assert.Equal(t, expectReportInfo.RegionId, reportInfo.RegionId)
-    assert.Equal(t, expectReportInfo.InfoVersion, reportInfo.InfoVersion)
-    assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
-}
-
 func TestSendHelpReportInfo(t *testing.T) {
     util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     _ = os.Remove(filepath.Join(meta.GetRootPath(), meta.ReportMessageFile))
-    paramMap := map[string]string{
-        config.AccessKey:    "TESTACCESSKEYIDXXX01",
-        config.SecretKey:    "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
-        config.ProfileField: "test01",
+    paramMap := meta.UserParams{
+        config.AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true},
+        config.SecretKey:    &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true},
+        config.ProfileField: &meta.UserParamValue{Value: "test01", HasParsed: true},
     }
 
     // 创建一个含有default profile的configuration
     err := config.ModifyConfiguration(paramMap)
     assert.Nil(t, err)
-    paramMap = map[string]string{
-        config.AccessKey:    "TESTACCESSKEYIDXXX01",
-        config.SecretKey:    "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01",
-        config.ProfileField: "test02",
+
+    paramMap = meta.UserParams{
+        config.AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true},
+        config.SecretKey:    &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true},
+        config.ProfileField: &meta.UserParamValue{Value: "test02", HasParsed: true},
     }
     err = config.ModifyConfiguration(paramMap)
     assert.Nil(t, err)
     if err == nil {
-        params := []string{
-            "hcloud",
-            "HWCloudCliTest",
-            "NovaListVersions",
-            "--page=2",
-            "--cli-profile=test01",
+        params := meta.UserParams{
+            "page":                     &meta.UserParamValue{Value: "2", HasParsed: true},
+            config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test01", HasParsed: true},
         }
 
         wg.Add(1)
-        SendHelpReportInfo("NovaListVersions", params)
+        SendHelpReportInfo("HWCloudCliTest", "NovaListVersions", params)
 
-        params = []string{
-            "hcloud",
-            "HWCloudCliTest",
-            "--help",
-        }
+        params = meta.UserParams{
+            config.Help: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
         wg.Add(1)
-        SendHelpReportInfo(util.NullString, params)
-        params = []string{
-            "hcloud",
-            "--help",
-        }
+        SendHelpReportInfo("HWCloudCliTest", util.NullString, params)
+
         wg.Add(1)
-        SendHelpReportInfo(util.NullString, params)
+        SendHelpReportInfo(util.NullString, util.NullString, params)
 
         cipherPath := filepath.Join(meta.GetRootPath(), "cipher.json")
         configPath := filepath.Join(meta.GetRootPath(), "config.json")
@@ -184,4 +131,13 @@ func TestGetReportMessage(t *testing.T) {
         path := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
         util.RemovePath(path)
     }
+}
+
+func TestSendCmdReportInfo(t *testing.T) {
+    wg.Add(1)
+    profile := &config.Profile{ProfileName: "ss", AuthMode: meta.AkSk, Region: defaultRegionValue}
+    command := &Command{service: "HWCloudCliTest", operation: "KeystoneAssociateGroupWithProjectPermission/v1"}
+    SendCmdReportInfo(profile, command)
+    assert.True(t, true)
+    wg.Wait()
 }

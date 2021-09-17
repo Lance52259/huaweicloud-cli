@@ -14,8 +14,8 @@ type CLIRequest struct {
     Body             interface{} `yaml:"body"`   // body 体
     XApiExplorerAuth bool        `yaml:"x-apiexplorer-auth"`
     AuthMode         AuthMode
-    Headers          []string
-    Cookie           []string
+    Headers          UserParams
+    Cookie           UserParams
     ContentType      string                 // 内容格式 默认application/json
     BodyMap          map[string]interface{} // body体的json map 格式
 }
@@ -45,17 +45,29 @@ type InnerParam struct {
     SpecType         string        `yaml:"specType"`         // string 类型 标识当前参数是oneOf，allOf，anyOf中的一种
     CollectionFormat string        `yaml:"collectionFormat"` // 2.0数组类型的格式
     Style            string        `yaml:"style"`            // 3.0数组类型的格式
+    Format           string        `yaml:"format"`           // 参数的特殊格式
     Explode          bool          `yaml:"explode"`          // 3.0数组的每个值是否生成单独的参数
 }
 
+type UserParams map[string]*UserParamValue
+
+type UserParamValue struct {
+    Value     string // 用户入参的参数值
+    IsCustom  bool   // 用户入参的参数值是否使用custom
+    IsEncrypt bool   // 用户入参的custom参数值是否加密
+    IntValue  int    // 用户入参的参数值转为数字
+    HasParsed bool   // 标识此用户入参的参数值是否已经解析了
+    ParamType string // 标识此参数是系统参数（sys），Api参数（api），或（both），避免前后重复询问
+}
+
 type ApiDefinition struct {
-    Params      []InnerParam         `yaml:"params"`
-    Description string               `yaml:"description"`
-    Request     CLIRequest           `yaml:"request"`
-    Wait        *WaitDefinition      `yaml:"wait"`
-    GroupId     string               `yaml:"groupId"`
-    UpdateTime  int64                `yaml:"updateTime"`
-    Version     string               `yaml:"version"`
+    Params      []InnerParam    `yaml:"params"`
+    Description string          `yaml:"description"`
+    Request     CLIRequest      `yaml:"request"`
+    Wait        *WaitDefinition `yaml:"wait"`
+    GroupId     string          `yaml:"groupId"`
+    UpdateTime  int64           `yaml:"updateTime"`
+    Version     string          `yaml:"version"`
 }
 
 type ServiceDefinition struct {
@@ -103,23 +115,28 @@ var (
 )
 
 const (
-    ServiceListFile   = "services.json"
-    ServiceListCnFile = "services_cn.json"
-    ServiceListEnFile = "services_en.json"
-    ReportMessageFile = "report.json"
-    ApiListFile       = "apis.json"
-    ApiListCnFile     = "apis_cn.json"
-    ApiListEnFile     = "apis_en.json"
-    EndpointFile      = "endpoint.json"
-    RegionListFile    = "regionlist"
-    RegionListDir     = "region_list"
-    logPathName       = "log"
-    MetadataName      = "metaRepo"
-    TemplateMeta      = "template"
-    BetaEnvironment   = "beta"
-    YamlSuffix        = ".yaml"
-    JsonSuffix        = ".json"
-    BckSuffix         = ".bck"
+    ServiceListFile    = "services.json"
+    ServiceListCnFile  = "services_cn.json"
+    ServiceListEnFile  = "services_en.json"
+    ReportMessageFile  = "report.json"
+    ApiListFile        = "apis.json"
+    ApiListCnFile      = "apis_cn.json"
+    ApiListEnFile      = "apis_en.json"
+    EndpointFile       = "endpoint.json"
+    RegionListFile     = "regionlist"
+    RegionListDir      = "region_list"
+    logPathName        = "log"
+    MetadataName       = "metaRepo"
+    TemplateMeta       = "template"
+    BetaEnvironment    = "beta"
+    YamlSuffix         = ".yaml"
+    JsonSuffix         = ".json"
+    BckSuffix          = ".bck"
+    ApiTypeParam       = "api"
+    SystemTypeParam    = "sys"
+    SysAndApiTypeParam = "both"
+    CommonFormat       = "common"
+    PasswordFormat     = "password"
 )
 
 type AuthMode string

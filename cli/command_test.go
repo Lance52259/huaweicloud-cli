@@ -51,26 +51,31 @@ func TestCommand(t *testing.T) {
     logConfig := util.NewDefaultLogger(meta.GetLogPath())
     util.NewCliLogger(logConfig)
     _ = meta.SetDefaultPath()
-    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ApiexplorerAuthFalse", "--region=br-iaas-odin1", "--help",}
-    command := &Command{isMultiple: false, service: "HWCloudCliTest", operation: "ApiexplorerAuthFalse"}
-    _, _, err := constructCommand(serviceCmd, command)
+
+    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ApiexplorerAuthFalse", "--region=br-iaas-odin1", "--help"}
+    command, userParams, err := getAndConstructCommandForTest(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     write.Reset()
-    command.help(serviceCmd, write)
+    command.help(userParams, write)
     assert.Equal(t, expect1, write.String())
 
-    serviceCmd = []string{"hcloud", "HWCloudCliTest", "KeystoneAssociateGroupWithProjectPermission/v1", "--region=br-iaas-odin1", "--help",}
-    command = &Command{isMultiple: true, service: "HWCloudCliTest", operation: "KeystoneAssociateGroupWithProjectPermission/v1"}
-    _, _, err = constructCommand(serviceCmd, command)
+    serviceCmd = []string{"hcloud", "HWCloudCliTest", "KeystoneAssociateGroupWithProjectPermission/v1", "--region=br-iaas-odin1", "--help"}
+    command, userParams, err = buildInputParamMapAndCommand(serviceCmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    command.isMultiple = true
+    _, err = constructCommand(command, userParams)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     write.Reset()
-    command.help(serviceCmd, write)
+    command.help(userParams, write)
     assert.Contains(t, write.String(), expect2)
 
     serviceCmd = []string{
@@ -82,24 +87,32 @@ func TestCommand(t *testing.T) {
         "--region=br-iaas-odin1",
         "--project_id=123456",
     }
-    command = &Command{isMultiple: false, service: "HWCloudCliTest", operation: "AddResource"}
-    region, _, err := constructCommand(serviceCmd, command)
+    context, region, err := getContextForTest(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    ctx, err := NewCLIContext(command, serviceCmd[3:], region)
-    assert.Nil(t, err)
+    command.execute(context, region)
+}
+
+func getContextForTest(serviceCmd []string) (*Context, *meta.UserParamValue, error) {
+    command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
     if err != nil {
-        return
+        return &Context{}, &meta.UserParamValue{}, err
     }
-    command.execute(ctx)
+    region, err := constructCommand(command, userParams)
+    if err != nil {
+        return &Context{}, region, err
+    }
+    context := initializeCLIContext(command, write, userParams)
+    err = NewCLIContext(context, region)
+    return context, region, err
 }
 
 func TestPrintServiceUsage(t *testing.T) {
     write.Reset()
     printServiceUsage("HWCloudCliTest", write)
-    assert.Equal(t, "Usage\n  hcloud HWCloudCliTest <operation> --param1=value1 --param2=value2 ...\n\n", write.String())
+    assert.Equal(t, "Usage:\n  hcloud HWCloudCliTest <operation> --param1=value1 --param2=value2 ...\n\n", write.String())
 }
 
 func TestPrintServiceInfo(t *testing.T) {

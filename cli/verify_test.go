@@ -2,6 +2,7 @@
 package cli
 
 import (
+    "bytes"
     "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
@@ -128,106 +129,138 @@ func TestGetItemValueByName(t *testing.T) {
 }
 
 func TestCheckAndSetOutputParams(t *testing.T) {
-    command := Command{}
-    var cliContext Context
-    err := checkAndSetOutputParams(&cliContext, &command)
+    cliContext := initializeNewCLIContext()
+    cliContext.options = meta.UserParams{}
+    err := checkAndSetOutputParams(cliContext.options, cliContext.command)
     assert.Nil(t, err)
     if err != nil {
         return
     }
 
-    cliContext.options = []string{"--cli-region=cn-north-7", "--cli-output-cols=Name,CreationDate", "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]"}
-    err = checkAndSetOutputParams(&cliContext, &command)
+    cliContext.options[config.RegionWithCli] = &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    cliContext.options[config.OutputColsWithCli] = &meta.UserParamValue{Value: "Name,CreationDate", HasParsed: true}
+    cliContext.options[config.OutputRowsWithCli] = &meta.UserParamValue{Value: "ListAllMyBucketsResult.Buckets.Bucket[0]", HasParsed: true}
+    err = checkAndSetOutputParams(cliContext.options, cliContext.command)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    assert.Equal(t, "ListAllMyBucketsResult.Buckets.Bucket[0]", command.Output.FilterExpression)
-    assert.Len(t, command.Output.Fields, 3)
+    assert.Equal(t, "ListAllMyBucketsResult.Buckets.Bucket[0]", cliContext.command.Output.FilterExpression)
+    assert.Len(t, cliContext.command.Output.Fields, 3)
 
-    cliContext.options = []string{"--cli-region=cn-north-7", "--cli-output-cols=Name,CreationDate", "--cli-output-rows="}
-    err = checkAndSetOutputParams(&cliContext, &command)
+    cliContext.options[config.OutputRowsWithCli] = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
+    err = checkAndSetOutputParams(cliContext.options, cliContext.command)
     assert.NotNil(t, err)
 
-    cliContext.options = []string{"--cli-region=cn-north-7", "--cli-output-cols= ", "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]"}
-    err = checkAndSetOutputParams(&cliContext, &command)
+    cliContext.options[config.OutputColsWithCli] = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
+    cliContext.options[config.OutputRowsWithCli] = &meta.UserParamValue{Value: "ListAllMyBucketsResult.Buckets.Bucket[0]", HasParsed: true}
+    err = checkAndSetOutputParams(cliContext.options, cliContext.command)
     assert.NotNil(t, err)
 
-    cliContext.options = []string{"--cli-output-cols=Name,CreationDate", "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket[0]", "--output-num="}
-    err = checkAndSetOutputParams(&cliContext, &command)
+    delete(cliContext.options, config.RegionWithCli)
+    cliContext.options[config.OutputColsWithCli] = &meta.UserParamValue{Value: "Name,CreationDate", HasParsed: true}
+    cliContext.options[config.OutputNum] = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
+    err = checkAndSetOutputParams(cliContext.options, cliContext.command)
     assert.NotNil(t, err)
 
-    cliContext.options = []string{"--output-num=false"}
-    err = checkAndSetOutputParams(&cliContext, &command)
+    cliContext.options = meta.UserParams{config.OutputNum: &meta.UserParamValue{Value: config.FalseStr, HasParsed: true}}
+    err = checkAndSetOutputParams(cliContext.options, cliContext.command)
     assert.Nil(t, err)
 }
 
 func TestIsMetaCmdValid(t *testing.T) {
-    pathParams := []string{"hcloud", "meta"}
+    pathParams := meta.UserParams{}
     result := isMetaCmdValid(pathParams)
     assert.True(t, result)
-    pathParams = []string{"hcloud", "meta", "--help", "--clear"}
+
+    pathParams = meta.UserParams{
+        paramHelp: &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+        clear:     &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+    }
     result = isMetaCmdValid(pathParams)
     assert.False(t, result)
-    pathParams = []string{"hcloud", "meta", "--a", "--clear"}
+
+    pathParams = meta.UserParams{
+        "a":   &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+        clear: &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+    }
     result = isMetaCmdValid(pathParams)
     assert.False(t, result)
 }
 
 func TestGetParamMapAndCheck(t *testing.T) {
     cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-mode=token", "--cli-x-auth-token=1"}
-    operation := "set"
-    targetMap := map[string]string{
-        config.XAuthTokenWithCli:   "1",
-        config.ModeWithCli:         "token",
-        config.ProfileFieldWithCli: "test",
-    }
-
-    paramMap, err := getParamMapAndCheck(operation, cmd)
+    command, userParams, err := buildInputParamMapAndCommand(cmd)
     assert.Nil(t, err)
-    assert.Equal(t, targetMap, paramMap)
+    if err != nil {
+        return
+    }
+    context := initializeNewCLIContext()
+    context.command = command
+    context.inputParams = userParams
+    err = getParamMapAndCheck(context)
+    assert.Nil(t, err)
+    assert.Len(t, context.inputParams, 3)
 
     cmd = []string{"hcloud", "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1"}
-    paramMap, err = getParamMapAndCheck(operation, cmd)
+    command, userParams, err = buildInputParamMapAndCommand(cmd)
     assert.Nil(t, err)
-    assert.Equal(t, map[string]string{config.Mode: "token", config.ProfileField: "test", config.XAuthToken: "1"}, paramMap)
+    if err != nil {
+        return
+    }
+    context = initializeNewCLIContext()
+    context.command = command
+    context.inputParams = userParams
+    err = getParamMapAndCheck(context)
+    assert.Nil(t, err)
+    assert.Len(t, context.inputParams, 3)
 
-    cmd = []string{"hcloud", "configure", "set"}
-    paramMap, _ = getParamMapAndCheck(operation, cmd)
-    assert.Equal(t, map[string]string{}, paramMap)
+    context.inputParams = meta.UserParams{}
+    _ = getParamMapAndCheck(context)
+    assert.Len(t, context.inputParams, 0)
 }
 
 func TestCheckMultiCmdInput(t *testing.T) {
-    pathParams := []string{"hcloud", "configure"}
-    result := checkMultiCmdInput(pathParams, config.ConfigureCmd)
+    command := &Command{service: configureOperate}
+    result := checkMultiCmdInput(command, config.ConfigureCmd)
     assert.False(t, result)
-    pathParams = []string{"hcloud", "configure", "--help"}
-    result = checkMultiCmdInput(pathParams, config.ConfigureCmd)
+
+    command.isHelp = true
+    result = checkMultiCmdInput(command, config.ConfigureCmd)
     assert.False(t, result)
-    pathParams = []string{"hcloud", "configure", "--help", "--clear"}
-    result = checkMultiCmdInput(pathParams, config.ConfigureCmd)
+
+    command.operation = "aa"
+    command.isHelp = false
+    result = checkMultiCmdInput(command, config.ConfigureCmd)
     assert.False(t, result)
-    pathParams = []string{"hcloud", "configure", "aa"}
-    result = checkMultiCmdInput(pathParams, config.ConfigureCmd)
-    assert.False(t, result)
-    pathParams = []string{"hcloud", "configure", "set"}
-    result = checkMultiCmdInput(pathParams, config.ConfigureCmd)
+
+    command.operation = "set"
+    result = checkMultiCmdInput(command, config.ConfigureCmd)
     assert.True(t, result)
-    pathParams = []string{"hcloud", "configure", "set", "--help"}
-    result = checkMultiCmdInput(pathParams, config.ConfigureCmd)
+
+    command.isHelp = true
+    result = checkMultiCmdInput(command, config.ConfigureCmd)
     assert.True(t, result)
+}
+func getAndConstructCommandForTest(serviceCmd []string) (*Command, meta.UserParams, error) {
+    command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
+    if err != nil {
+        return command, userParams, err
+    }
+    _, err = constructCommand(command, userParams)
+    return command, userParams, err
 }
 
 func TestGetRequiredParams(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
     serviceCmd := []string{"hcloud", "HWCloudCliTest", "ListVpcs", "--X-Access-Token=v2", "--cli-region=br-iaas-odin1"}
-    command := &Command{service: "HWCloudCliTest", operation: "ListVpcs", isMultiple: false}
-    _, _, err := constructCommand(serviceCmd, command)
+    command, _, err := getAndConstructCommandForTest(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
         return
     }
+
     assert.False(t, command.hasProjectIdParam)
     params := getRequiredParams(command)
     assert.Len(t, params, 2)
@@ -281,39 +314,64 @@ func TestIsInParamWhitelist(t *testing.T) {
 }
 
 func TestIsJsonInput(t *testing.T) {
-    pathParams := []string{"hcloud", "--jsonInput=test.json"}
-    result := isJsonInput(pathParams)
+    command := &Command{isAutoComplete: false}
+    userParams := meta.UserParams{config.JsonInput: &meta.UserParamValue{Value: "test.json", HasParsed: true}}
+    result, err := isJsonInput(command, userParams)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.True(t, result)
-    pathParams = []string{"hcloud", "--jsonInPut=test.json"}
-    result = isJsonInput(pathParams)
+
+    userParams = meta.UserParams{"jsonInPut": &meta.UserParamValue{Value: "test.json", HasParsed: true}}
+    result, err = isJsonInput(command, userParams)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.False(t, result)
-    pathParams = []string{"hcloud", "--cli-jsonInput=test.json"}
-    result = isJsonInput(pathParams)
+
+    userParams = meta.UserParams{config.JsonInputWithCli: &meta.UserParamValue{Value: "test.json", HasParsed: true}}
+    result, err = isJsonInput(command, userParams)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.True(t, result)
-    pathParams = []string{"hcloud", "--cli-jsonInput="}
-    result = isJsonInput(pathParams)
+
+    userParams = meta.UserParams{config.JsonInputWithCli: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+    result, err = isJsonInput(command, userParams)
+    assert.NotNil(t, err)
     assert.True(t, result)
-    pathParams = []string{"hcloud", "--key=value"}
-    result = isJsonInput(pathParams)
+
+    userParams = meta.UserParams{"key": &meta.UserParamValue{Value: "value", HasParsed: true}}
+    result, err = isJsonInput(command, userParams)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.False(t, result)
 }
 
 func TestCheckRequiredParam(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ListVpcs", "--X-Access-Token=v2", "--cli-region=br-iaas-odin1"}
     command := &Command{service: "HWCloudCliTest", operation: "ListVpcs", isMultiple: false}
-    _, _, err := constructCommand(serviceCmd, command)
+    userParams := meta.UserParams{
+        "X-Access-Token":     &meta.UserParamValue{Value: "v2", HasParsed: true},
+        config.RegionWithCli: &meta.UserParamValue{Value: "br-iaas-odin1", HasParsed: true},
+    }
+    _, err := constructCommand(command, userParams)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    err = checkRequiredParam(command, serviceCmd[3:])
+    err = checkRequiredParam(command, userParams)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    serviceCmd = []string{
+    serviceCmd := []string{
         "hcloud",
         "HWCloudCliTest",
         "CreateCloudServers",
@@ -327,14 +385,18 @@ func TestCheckRequiredParam(t *testing.T) {
         "--cli-access-key=TESTACCESSKEYIDNUM01",
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
-    command = &Command{service: "HWCloudCliTest", operation: "CreateCloudServers", isMultiple: false}
-    _, _, err = constructCommand(serviceCmd, command)
+    command, userParams, err = buildInputParamMapAndCommand(serviceCmd)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    _, err = constructCommand(command, userParams)
     assert.Nil(t, err)
     if err != nil {
         return
     }
 
-    err = checkRequiredParam(command, serviceCmd[3:])
+    err = checkRequiredParam(command, userParams)
     if err != nil {
         assert.Contains(t, err.Error(), "缺少必填参数:server.name")
     }
@@ -460,11 +522,12 @@ func TestCheckAndSetParamValue(t *testing.T) {
         Position: paramPositionBody, ParamType: "object", Usage: "根据用户自定义数据类型,填入相应的数值。"}
     for index := 0; index < len(params); index++ {
         inputKey, inputValue := getParamDetail(params[index])
+        paramValue := &meta.UserParamValue{Value: inputValue, HasParsed: true}
         if upItemMap != nil {
             upItem = upItemMap
         }
         upItemMap[inputKey] = util.NullString
-        err := checkAndSetParamValue(&upItem, 0, inputKey, inputValue, innerParam)
+        err := checkAndSetParamValue(&upItem, 0, inputKey, paramValue, innerParam)
         assert.Nil(t, err)
         if err != nil {
             return
@@ -491,6 +554,7 @@ func TestCheckAndSetParamValueArray(t *testing.T) {
     for index := 0; index < len(params); index++ {
         input := params[index]
         inputKey, inputValue := getParamDetail(input)
+        paramValue := &meta.UserParamValue{Value: inputValue, HasParsed: true}
         keys = strings.Split(inputKey, util.Separator)
         splitParamKey = strings.Split("body."+innerParam.ParamName, util.Separator)
         lastKey = getKeyFromKeys(keys, splitParamKey)
@@ -507,7 +571,7 @@ func TestCheckAndSetParamValueArray(t *testing.T) {
         if err != nil {
             return
         }
-        err = checkAndSetParamValue(&upItem, currentIndex, lastKey, inputValue, innerParam)
+        err = checkAndSetParamValue(&upItem, currentIndex, lastKey, paramValue, innerParam)
         assert.Nil(t, err)
         if err != nil {
             return
@@ -538,12 +602,15 @@ func TestGetAndCheckArrayIdx(t *testing.T) {
 }
 
 func TestGetContentTypeParam(t *testing.T) {
-    headersParams := []string{"--Content-Type=\"application/json\"", "--X-Domain-Id=1232456789990998"}
+    headersParams := meta.UserParams{
+        "Content-Type": &meta.UserParamValue{Value: "\"application/json\"", HasParsed: true},
+        "X-Domain-Id":  &meta.UserParamValue{Value: "1232456789990998", HasParsed: true},
+    }
 
     ok := getContentTypeParam(headersParams)
     assert.True(t, ok)
-    headersParams2 := []string{"--X-Domain-Id=1232456789990998"}
-    ok = getContentTypeParam(headersParams2)
+    delete(headersParams, "Content-Type")
+    ok = getContentTypeParam(headersParams)
     assert.False(t, ok)
 }
 
@@ -573,48 +640,26 @@ func TestPreProcessCommand(t *testing.T) {
     assert.Equal(t, []string{"hcloud", "--debug", "--cli-region=XXX", "--cli-project-id=XXX"}, inputCommandStr3)
 }
 
-func TestPreCheckHelp(t *testing.T) {
-    input := []string{util.HCloud}
-    result, err := preCheckHelp(input)
-    assert.True(t, result)
-    assert.Nil(t, err)
-
-    input = []string{"hcloud", "--help"}
-    result, err = preCheckHelp(input)
-    assert.True(t, result)
-    assert.Nil(t, err)
-
-    input = []string{"hcloud", "--xxx", "--region"}
-    result, err = preCheckHelp(input)
-    assert.False(t, result)
-    assert.NotNil(t, err)
-
-    input = []string{"hcloud", "ecs", "ListServersDetails", "--offset=1"}
-    result, err = preCheckHelp(input)
-    assert.False(t, result)
-    assert.Nil(t, err)
-}
-
 func TestRemoveSystemParam(t *testing.T) {
-    serviceCmd := []string{"hcloud", "HWCloudCliTest", "AddResource", "--debug"}
-    expectServiceCmd := []string{"hcloud", "HWCloudCliTest", "AddResource"}
-    serviceCmd = removeSystemParam(serviceCmd, util.ParamDebug)
-    assert.Equal(t, expectServiceCmd, serviceCmd)
+    inputParams := meta.UserParams{util.ParamDebug: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+    removeSystemParam(inputParams, util.ParamDebug)
+    assert.Len(t, inputParams, 0)
 
-    serviceCmd = []string{"hcloud", "configure", "set", "-y"}
-    expectServiceCmd = []string{"hcloud", "configure", "set"}
-    serviceCmd = removeSystemParam(serviceCmd, yes)
-    assert.Equal(t, expectServiceCmd, serviceCmd)
+    inputParams = meta.UserParams{yes: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+    removeSystemParam(inputParams, yes)
+    assert.Len(t, inputParams, 0)
 
-    serviceCmd = []string{"hcloud", "configure", "set", "--dryrun"}
-    expectServiceCmd = []string{"hcloud", "configure", "set"}
-    serviceCmd = removeSystemParam(serviceCmd, util.ParamDryRun)
-    assert.Equal(t, expectServiceCmd, serviceCmd)
+    inputParams = meta.UserParams{util.ParamDryRun: &meta.UserParamValue{Value: util.NullString, HasParsed: true}}
+    removeSystemParam(inputParams, util.ParamDryRun)
+    assert.Len(t, inputParams, 0)
 
-    serviceCmd = []string{"hcloud", "configure", "set", "--dryrun", "--debug", "-y"}
-    expectServiceCmd = []string{"hcloud", "configure", "set"}
-    serviceCmd = removeSystemParam(serviceCmd, yes, util.ParamDryRun, util.ParamDebug)
-    assert.Equal(t, expectServiceCmd, serviceCmd)
+    inputParams = meta.UserParams{
+        yes:              &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+        util.ParamDryRun: &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+        util.ParamDebug:  &meta.UserParamValue{Value: util.NullString, HasParsed: true},
+    }
+    removeSystemParam(inputParams, yes, util.ParamDryRun, util.ParamDebug)
+    assert.Len(t, inputParams, 0)
 }
 
 func TestSetCliIsMutual(t *testing.T) {
@@ -631,66 +676,92 @@ func TestSetCliIsMutual(t *testing.T) {
     assert.True(t, config.IsMutual)
 }
 
+func prepareAkSkProfileForTest() {
+    context := initializeNewCLIContext()
+    cmd := []string{"--cli-profile=testTime01", "--access-key=TESTACCESSKEY", "--secret-key=TESTSECRETKEY", "--read-timeout=5", "--connect-timeout=6"}
+    context.inputParams = parseInputUserParamToMap(cmd)
+    context.command.service = configureOperate
+    context.command.operation = config.SetOperation
+    context.Write = write
+    doConfigureCmd(context)
+    cmd = []string{"--cli-profile=testTime02", "--access-key=TESTACCESSKEY", "--secret-key=TESTSECRETKEY", "--read-timeout=7", "--connect-timeout=8"}
+    context.inputParams = parseInputUserParamToMap(cmd)
+    context.Write.(*bytes.Buffer).Reset()
+    doConfigureCmd(context)
+}
+
+func deletePrepareAkSkProfileForTest() {
+    context := initializeNewCLIContext()
+    context.inputParams = meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "testTime01", HasParsed: true}}
+    context.command.operation = config.DeleteOperation
+    doConfigureCmd(context)
+
+    context.inputParams[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "testTime02", HasParsed: true}
+    doConfigureCmd(context)
+}
+
 func TestCheckParamsFormatAndTimeoutParams(t *testing.T) {
-    cmd := []string{"--cli-profile=testTime", "--read-timeout=1", "--connect-timeout=2"}
-    err := checkParamsFormatAndTimeoutParams(cmd)
+    context := initializeNewCLIContext()
+    context.inputParams = parseInputUserParamToMap([]string{"--cli-profile=testTime", "--read-timeout=1", "--connect-timeout=2"})
+    err := checkTimeoutParams(context)
     assert.Nil(t, err)
     assert.Equal(t, 1*time.Second, config.TimeoutMap[config.ReadTimeout])
     assert.Equal(t, 2*time.Second, config.TimeoutMap[config.ConnectTimeout])
-    cmd = []string{"--cli-read-timeout=3", "--cli-connect-timeout=4"}
-    err = checkParamsFormatAndTimeoutParams(cmd)
+
+    context.inputParams = parseInputUserParamToMap([]string{"--cli-read-timeout=3", "--cli-connect-timeout=4"})
+    context.command.customProfile = nil
+    err = checkTimeoutParams(context)
     assert.Nil(t, err)
     assert.Equal(t, 3*time.Second, config.TimeoutMap[config.ReadTimeout])
     assert.Equal(t, 4*time.Second, config.TimeoutMap[config.ConnectTimeout])
-    cmd = []string{"--read-timeout=1", "--connect-timeout=2", "--cli-read-timeout=3", "--cli-connect-timeout=4"}
-    err = checkParamsFormatAndTimeoutParams(cmd)
+
+    cmd := []string{"--read-timeout=1", "--connect-timeout=2", "--cli-read-timeout=3", "--cli-connect-timeout=4"}
+    context.inputParams = parseInputUserParamToMap(cmd)
+    context.command.customProfile = nil
+    err = checkTimeoutParams(context)
     assert.Nil(t, err)
     assert.Equal(t, 3*time.Second, config.TimeoutMap[config.ReadTimeout])
     assert.Equal(t, 4*time.Second, config.TimeoutMap[config.ConnectTimeout])
-    cmd = []string{"hcloud", "configure", "set", "--cli-profile=testTime01", "--access-key=TESTACCESSKEY",
-        "--secret-key=TESTSECRETKEY", "--read-timeout=5", "--connect-timeout=6"}
-    doConfigureCmd(cmd, write)
-    cmd = []string{"hcloud", "configure", "set", "--cli-profile=testTime02", "--access-key=TESTACCESSKEY",
-        "--secret-key=TESTSECRETKEY", "--read-timeout=7", "--connect-timeout=8"}
-    doConfigureCmd(cmd, write)
-    cmd = []string{"--profile=testTime01", "--cli-read-timeout=3", "--cli-connect-timeout=4"}
-    err = checkParamsFormatAndTimeoutParams(cmd)
+
+    prepareAkSkProfileForTest()
+
+    context.inputParams = parseInputUserParamToMap([]string{"--profile=testTime01", "--cli-read-timeout=3", "--cli-connect-timeout=4"})
+    context.command.customProfile = nil
+    err = checkTimeoutParams(context)
     assert.Nil(t, err)
     assert.Equal(t, 3*time.Second, config.TimeoutMap[config.ReadTimeout])
     assert.Equal(t, 4*time.Second, config.TimeoutMap[config.ConnectTimeout])
-    cmd = []string{"--profile=testTime01"}
-    err = checkParamsFormatAndTimeoutParams(cmd)
+
+    context.inputParams = meta.UserParams{config.ProfileField: &meta.UserParamValue{Value: "testTime01", HasParsed: true}}
+    context.command.customProfile = nil
+    err = checkTimeoutParams(context)
     assert.Nil(t, err)
     assert.Equal(t, 5*time.Second, config.TimeoutMap[config.ReadTimeout])
     assert.Equal(t, 6*time.Second, config.TimeoutMap[config.ConnectTimeout])
-    cmd = []string{"--profile=testTime01", "--cli-profile=testTime02"}
-    err = checkParamsFormatAndTimeoutParams(cmd)
+
+    context.inputParams = parseInputUserParamToMap([]string{"--profile=testTime01", "--cli-profile=testTime02"})
+    context.command.customProfile = nil
+    err = checkTimeoutParams(context)
     assert.Nil(t, err)
     assert.Equal(t, 7*time.Second, config.TimeoutMap[config.ReadTimeout])
     assert.Equal(t, 8*time.Second, config.TimeoutMap[config.ConnectTimeout])
-    cmd = []string{"hcloud", "configure", "delete", "--cli-profile=testTime01"}
-    doConfigureCmd(cmd, write)
-    cmd = []string{"hcloud", "configure", "delete", "--cli-profile=testTime02"}
-    doConfigureCmd(cmd, write)
+
+    deletePrepareAkSkProfileForTest()
 }
 
 func TestSetTimeoutByCondition(t *testing.T) {
-    paramsMap := map[string]string{}
-    isConnectTimeoutFromCommand, err := setTimeoutByCondition(paramsMap, config.ConnectTimeout, config.ConnectTimeoutWithCli, config.MaxConnectTimeout)
+    context := initializeNewCLIContext()
+    isConnectTimeoutFromCommand, err := setTimeoutByCondition(context, config.ConnectTimeout, config.MaxConnectTimeout)
     assert.Nil(t, err)
-    assert.False(t, isConnectTimeoutFromCommand)
-    paramsMap[config.ConnectTimeout] = "1"
-    isConnectTimeoutFromCommand, err = setTimeoutByCondition(paramsMap, config.ConnectTimeout, config.ConnectTimeoutWithCli, config.MaxConnectTimeout)
+    assert.Len(t, isConnectTimeoutFromCommand.Value, 0)
+    context.inputParams[config.ConnectTimeout] = &meta.UserParamValue{Value: "1", HasParsed: true}
+    isConnectTimeoutFromCommand, err = setTimeoutByCondition(context, config.ConnectTimeout, config.MaxConnectTimeout)
     assert.Nil(t, err)
-    assert.True(t, isConnectTimeoutFromCommand)
-    paramsMap[config.ConnectTimeout] = "-1"
-    isConnectTimeoutFromCommand, err = setTimeoutByCondition(paramsMap, config.ConnectTimeout, config.ConnectTimeoutWithCli, config.MaxConnectTimeout)
+    assert.True(t, isConnectTimeoutFromCommand.Value != util.NullString)
+    context.inputParams[config.ConnectTimeout] = &meta.UserParamValue{Value: "-1", HasParsed: true}
+    _, err = setTimeoutByCondition(context, config.ConnectTimeout, config.MaxConnectTimeout)
     assert.NotNil(t, err)
-    if err == nil {
-        return
-    }
     assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.ConnectTimeout, fmt.Sprintf("min=%d,max=%d", config.MinTimeout, config.MaxConnectTimeout)), err.Error())
-    assert.True(t, isConnectTimeoutFromCommand)
 }
 
 func TestIsSpecialCategory(t *testing.T) {
@@ -721,70 +792,30 @@ func TestCheckCompParamFormatAndDup(t *testing.T) {
     assert.True(t, dup)
 }
 
-func TestCheckLogSetParam(t *testing.T) {
-    paramMap := make(map[string]string)
-    logMap := make(map[string]int, 4)
-    paramMap["retention-period"] = "test"
-    _, err := checkLogSetParam(paramMap)
-    assert.NotNil(t, err)
-    paramMap["retention-period"] = "30"
-    result, err := checkLogSetParam(paramMap)
-    assert.Nil(t, err)
-    logMap["retention-period"] = 30
-    assert.Equal(t, logMap, result)
-
-    paramMap["max-file-size"] = "test"
-    _, err = checkLogSetParam(paramMap)
-    assert.NotNil(t, err)
-    paramMap["max-file-size"] = "10"
-    result, err = checkLogSetParam(paramMap)
-    assert.Nil(t, err)
-    logMap["max-file-size"] = 10
-    assert.Equal(t, logMap, result)
-
-    paramMap["max-file-num"] = "test"
-    _, err = checkLogSetParam(paramMap)
-    assert.NotNil(t, err)
-    paramMap["max-file-num"] = "10"
-    result, err = checkLogSetParam(paramMap)
-    assert.Nil(t, err)
-    logMap["max-file-num"] = 10
-    assert.Equal(t, logMap, result)
-
-    paramMap["level"] = "test"
-    _, err = checkLogSetParam(paramMap)
-    assert.NotNil(t, err)
-    paramMap["level"] = "info"
-    result, err = checkLogSetParam(paramMap)
-    assert.Nil(t, err)
-    logMap["level"] = 4
-    assert.Equal(t, logMap, result)
-}
-
-func TestCheckSystemParams(t *testing.T) {
-    paramMap := make(map[string]string)
+func TestCheckSystemParamKey(t *testing.T) {
+    paramMap := make(meta.UserParams)
     operation := "init"
-    err := CheckSystemParams(paramMap, config.ConfigureParams[operation])
+    err := checkSystemParamKey(paramMap, config.ConfigureParams[operation])
     assert.Nil(t, err)
 
     operation = "set"
-    paramMap[config.Region] = "xxx"
-    err = CheckSystemParams(paramMap, config.ConfigureParams[operation])
+    paramMap[config.Region] = &meta.UserParamValue{Value: "xxx", HasParsed: true}
+    err = checkSystemParamKey(paramMap, config.ConfigureParams[operation])
     assert.Nil(t, err)
     delete(paramMap, config.Region)
 
     operation = "show"
-    paramMap[config.ProfileField] = "test"
-    err = CheckSystemParams(paramMap, config.ConfigureParams[operation])
+    paramMap[config.ProfileField] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    err = checkSystemParamKey(paramMap, config.ConfigureParams[operation])
     assert.Nil(t, err)
 
     operation = "delete"
-    err = CheckSystemParams(paramMap, config.ConfigureParams[operation])
+    err = checkSystemParamKey(paramMap, config.ConfigureParams[operation])
     assert.Nil(t, err)
 
     operation = "list"
-    paramMap[config.OutputRows] = "profiles"
+    paramMap[config.OutputRows] = &meta.UserParamValue{Value: "profiles", HasParsed: true}
     delete(paramMap, config.ProfileField)
-    err = CheckSystemParams(paramMap, config.ConfigureParams[operation])
+    err = checkSystemParamKey(paramMap, config.ConfigureParams[operation])
     assert.Nil(t, err)
 }
