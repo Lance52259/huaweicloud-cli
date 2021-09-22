@@ -242,6 +242,7 @@ func TestCheckMultiCmdInput(t *testing.T) {
     result = checkMultiCmdInput(command, config.ConfigureCmd)
     assert.True(t, result)
 }
+
 func getAndConstructCommandForTest(serviceCmd []string) (*Command, meta.UserParams, error) {
     command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
     if err != nil {

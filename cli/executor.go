@@ -225,9 +225,8 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
     }
 
     if config.IsPathExist(filepath.Join(dir, objectName)) && !config.IsMutual {
-        var inputStr string
-        util.Warnln(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT))
-        _, err = fmt.Scanln(&inputStr)
+        util.WarnWithOutLineWrap(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT))
+        inputStr, err := config.ReadPlainTextInput()
         if err != nil {
             return util.UseError.FormatError(err)
         }
@@ -661,9 +660,9 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemParam, both bool, err error) {
     var inputStr string
     if isCustomize {
-        util.Warnln(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP, paramKey, util.ParamPrefix+paramKey))
+        util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP, paramKey, util.ParamPrefix+paramKey))
     } else {
-        util.Warnln(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, paramKey, util.ParamPrefix+paramKey))
+        util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, paramKey, util.ParamPrefix+paramKey))
     }
     _, err = fmt.Scanln(&inputStr)
     if err == nil {

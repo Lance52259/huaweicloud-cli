@@ -206,11 +206,11 @@ func FormatPrintJsonResult(jsonStr string, write io.Writer) {
 }
 
 // 根据write对象是否为空，输出参数内容
-func WritePrint(write io.Writer, format string, a ...interface{}) {
+func WritePrint(write io.Writer, format string, outputStr ...interface{}) {
     if write == nil {
-        fmt.Println(a...)
+        fmt.Println(outputStr...)
     } else {
-        fmt.Fprintf(write, format, a...)
+        fmt.Fprintf(write, format, outputStr...)
     }
 }
 

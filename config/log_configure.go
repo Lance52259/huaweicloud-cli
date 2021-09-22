@@ -41,7 +41,6 @@ func ShowLogConfig(write io.Writer) {
 func checkLevel(paramKey string, paramValue *meta.UserParamValue) error {
     i, ok := levelParamMap[paramValue.Value]
     if !ok {
-        paramValue.IntValue = IndexInitValue
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, paramKey, strings.Join(levelList, util.Comma)))
     }
     paramValue.IntValue = i
@@ -51,7 +50,6 @@ func checkLevel(paramKey string, paramValue *meta.UserParamValue) error {
 func checkIntTypeParam(paramKey string, paramValue *meta.UserParamValue) error {
     value, err := strconv.Atoi(paramValue.Value)
     if err != nil || value < 0 {
-        paramValue.IntValue = IndexInitValue
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, paramKey))
     }
     paramValue.IntValue = value

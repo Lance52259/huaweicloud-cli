@@ -155,6 +155,9 @@ func TestIsCustom(t *testing.T) {
 
     isCustom = IsCustom("a.custom.test")
     assert.False(t, isCustom)
+
+    isCustom = IsCustom("Custom.test")
+    assert.False(t, isCustom)
 }
 
 func TestGetSystemCommandCustomProfile(t *testing.T) {

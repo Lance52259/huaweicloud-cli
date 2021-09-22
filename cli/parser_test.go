@@ -1142,3 +1142,17 @@ func TestSetParamInfo(t *testing.T) {
     assert.Equal(t, "form", param.Style)
     assert.True(t, param.Explode)
 }
+
+func TestGetArrayParamType(t *testing.T) {
+    paramType := getArrayParamType("string")
+    assert.Equal(t, "string", paramType)
+
+    paramType = getArrayParamType("array")
+    assert.Equal(t, "array", paramType)
+
+    paramType = getArrayParamType("array<string>")
+    assert.Equal(t, "string", paramType)
+
+    paramType = getArrayParamType("array<array<string>>")
+    assert.Equal(t, "string", paramType)
+}

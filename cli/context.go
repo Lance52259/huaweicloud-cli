@@ -347,7 +347,7 @@ func (ctx *Context) getInputProjectId() (string, string, error) {
         }
         err := executionWhenCustomInJsonInput(ctx, systemProjectIdValue, false)
         if err != nil {
-            return systemProjectIdKey, systemProjectIdValue, err
+            return systemProjectIdKey, systemProjectIdValue, util.UseError.FormatError(err)
         }
         ctx.pathParams[userProjectId] = &meta.UserParamValue{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
         ctx.projectIdParam = &meta.UserParamValue{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}

@@ -372,15 +372,17 @@ func (complete *Complete) getServiceParam(serviceName, apiName string) []prompt.
 // 当前region不正确时，提示正确的region值
 func (complete *Complete) completeRegionValue(regionIndex int, region string, regionList *meta.ApiRegionList) []prompt.Suggest {
     var paramSlice []prompt.Suggest
-    // region的值来自于cli-region的时候，且当前输入的参数非“--cli-region=x”时，不再提示region参数值
+    // 当错误的region值来自于cli-region时,且complete.CurrentArgs不是“--cli-region=”,说明region存在于complete.Parameter中，无法挽回，故不再提示任何内容；
+    // 若complete.CurrentArgs为“--cli-region=”,会因为参数重复而终止提示；
     if regionIndex == config.CliRegionInCommandMark && paramRegionWithCliEqual+region != complete.CurrentArgs {
-        // 若错误的region来自于当前输入行的cli-region，则不再提示补全任何参数
         return paramSlice
     }
 
     regionKey := paramRegionEqual
-    // 命令行中已输入“--cli-region=x”/已存在“--region=xx”/正在输入“--cli-region=”时，提示“--cli-region=xxx”
-    if (regionIndex == config.CliRegionInCommandMark || (regionIndex > 0 && len(complete.Parameter) > 1)) || strings.HasPrefix(paramRegionWithCliEqual, complete.CurrentArgs) {
+    // 1. 命令行中已输入“--cli-region=正确的region值的一半”,提示“--cli-region=正确的region值”
+    // 2. 已存在“--region=错误的region值”,提示“--cli-region=正确的region值” (此处用于保证：命令中已输入“--region=错误的region值”的情况下，继续输入“--r”的时候，不会再次提示“--region”参数)
+    // 3. 正在输入“--cli-regi...”时,提示“--cli-region=正确的region值”
+    if (regionIndex == config.CliRegionInCommandMark || (regionIndex == config.RegionInCommandMark && len(complete.Parameter) >= 1)) || strings.HasPrefix(paramRegionWithCliEqual, complete.CurrentArgs) {
         regionKey = paramRegionWithCliEqual
     }
     for _, value := range regionList.RegionList {

@@ -21,8 +21,8 @@ func (ctx *Context) buildHost(cliRequest *meta.CLIRequest) {
     if !strings.EqualFold(obsServer, ctx.command.service) {
         return
     }
-    bucket, bucketValue := config.GetReservedParamValue(ctx.headerParams, util.HeaderHost)
-    if len(bucket) > 0 {
+    bucketKey, bucketValue := config.GetReservedParamValue(ctx.headerParams, util.HeaderHost)
+    if len(bucketKey) > 0 {
         strArr := strings.Split(bucketValue.Value, util.Separator)
         if util.IsSelfDefHost(bucketValue.Value) {
             cliRequest.Host = strArr[0]
@@ -81,7 +81,7 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest, regionValue *meta.Use
     return isPathValid(cliRequest.Path)
 }
 
-// 从ctx的和中获取project_id参数
+// 从ctx的projectIdParam和profile中获取project_id参数
 func getProjectIdFromCtx(ctx *Context, templateCtx, debugTemplateCtx map[string]string, regionValue *meta.UserParamValue) error {
     if isSpecialCategory(ctx.command.serviceCategory) {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userProjectId))
@@ -103,7 +103,7 @@ func getProjectIdFromCtx(ctx *Context, templateCtx, debugTemplateCtx map[string]
     return nil
 }
 
-// 从ctx的和中获取domain_id参数
+// 从ctx的domainIdParam和profile中获取domain_id参数
 func getDomainIdFromCtx(ctx *Context, templateCtx, debugTemplateCtx map[string]string, regionValue *meta.UserParamValue) error {
     if ctx.domainIdParam != nil && ctx.domainIdParam.Value != util.NullString {
         templateCtx[userDomainId] = ctx.domainIdParam.Value
@@ -121,7 +121,7 @@ func getDomainIdFromCtx(ctx *Context, templateCtx, debugTemplateCtx map[string]s
     return nil
 }
 
-// 处理原jsonInput中的数据，若该数据为custom值，解析其值
+// 处理原jsonInput中的数据，若该数据为custom值，询问用户是否原样处理or退出
 func assembleJsonInputParams(ctx *Context, params map[string]interface{}) (meta.UserParams, error) {
     result := make(meta.UserParams, len(params))
     for key, value := range params {
@@ -274,7 +274,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
 
         err = executionWhenCustomInJsonInput(ctx, bodyStr, true)
         if err != nil {
-            return err
+            return util.UseError.FormatError(err)
         }
 
         cliRequest.Body = bodyStr
@@ -319,7 +319,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
         for formDataKey, formDataValue := range ctx.command.jsonInputInfo.content.FormData {
             err := executionWhenCustomInJsonInput(ctx, formDataValue, false)
             if err != nil {
-                return err
+                return util.UseError.FormatError(err)
             }
             ctx.formData[formDataKey] = &meta.UserParamValue{Value: formDataValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
         }
@@ -502,10 +502,9 @@ func (ctx *Context) assemblePathBasicParam(v meta.InnerParam, templateCtx, debug
     if ok {
         if strings.EqualFold(ctx.command.service, obsServer) {
             templateCtx[v.ParamName] = filepath.Base(paramValue.Value)
-            if util.IsDryRun() && paramValue.IsEncrypt {
+            debugTemplateCtx[v.ParamName] = filepath.Base(paramValue.Value)
+            if paramValue.IsEncrypt {
                 debugTemplateCtx[v.ParamName] = util.AnonymousString
-            } else {
-                debugTemplateCtx[v.ParamName] = filepath.Base(paramValue.Value)
             }
         } else {
             templateCtx[v.ParamName] = paramValue.Value
@@ -530,24 +529,24 @@ func (ctx *Context) assemblePathSwaggerTwo(v meta.InnerParam, templateCtx, debug
     }
 }
 
-func (ctx *Context) assemblePathSwaggerThree(v meta.InnerParam, templateCtx, debugTemplateCtx map[string]string) {
+func (ctx *Context) assemblePathSwaggerThree(innerParam meta.InnerParam, templateCtx, debugTemplateCtx map[string]string) {
     var headerArrayParam string
     var debugHeaderArrayParam string
     for paramKey, paramValue := range ctx.pathParams {
         tempKey := replaceLastDigits(paramKey)
-        if tempKey != v.ParamName {
+        if tempKey != innerParam.ParamName {
             continue
         }
         for key, val := range util.StyleMap {
-            if v.Style == key {
+            if innerParam.Style == key {
                 headerArrayParam += paramValue.Value + val
                 debugHeaderArrayParam += valueForDebug(paramValue) + val
             }
         }
-        if v.Style == util.SwaggerThreeMatrixStyle && v.Explode {
+        if innerParam.Style == util.SwaggerThreeMatrixStyle && innerParam.Explode {
             headerArrayParam += strings.TrimSuffix(tempKey, util.ArraySuffix) + util.EqualSign + paramValue.Value + util.Semicolon
             debugHeaderArrayParam += strings.TrimSuffix(tempKey, util.ArraySuffix) + util.EqualSign + valueForDebug(paramValue) + util.Semicolon
-        } else if v.Style == util.SwaggerThreeMatrixStyle && !v.Explode {
+        } else if innerParam.Style == util.SwaggerThreeMatrixStyle && !innerParam.Explode {
             headerArrayParam += paramValue.Value + util.Comma
             debugHeaderArrayParam += valueForDebug(paramValue) + util.Comma
         }
@@ -556,19 +555,19 @@ func (ctx *Context) assemblePathSwaggerThree(v meta.InnerParam, templateCtx, deb
         return
     }
     for key, val := range util.StyleMap {
-        if v.Style == key {
-            templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = strings.TrimSuffix(headerArrayParam, val)
-            debugTemplateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = strings.TrimSuffix(debugHeaderArrayParam, val)
+        if innerParam.Style == key {
+            templateCtx[strings.TrimSuffix(innerParam.ParamName, util.ArraySuffix)] = strings.TrimSuffix(headerArrayParam, val)
+            debugTemplateCtx[strings.TrimSuffix(innerParam.ParamName, util.ArraySuffix)] = strings.TrimSuffix(debugHeaderArrayParam, val)
         }
     }
 
-    if v.Style == util.SwaggerThreeMatrixStyle {
-        if v.Explode {
-            templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = strings.TrimSuffix(headerArrayParam, util.Semicolon)
-            debugTemplateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = strings.TrimSuffix(debugHeaderArrayParam, util.Semicolon)
+    if innerParam.Style == util.SwaggerThreeMatrixStyle {
+        if innerParam.Explode {
+            templateCtx[strings.TrimSuffix(innerParam.ParamName, util.ArraySuffix)] = strings.TrimSuffix(headerArrayParam, util.Semicolon)
+            debugTemplateCtx[strings.TrimSuffix(innerParam.ParamName, util.ArraySuffix)] = strings.TrimSuffix(debugHeaderArrayParam, util.Semicolon)
         } else {
-            templateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign + strings.TrimSuffix(headerArrayParam, util.Comma)
-            debugTemplateCtx[strings.TrimSuffix(v.ParamName, util.ArraySuffix)] = strings.TrimSuffix(v.ParamName, util.ArraySuffix) + util.EqualSign + strings.TrimSuffix(debugHeaderArrayParam, util.Comma)
+            templateCtx[strings.TrimSuffix(innerParam.ParamName, util.ArraySuffix)] = strings.TrimSuffix(innerParam.ParamName, util.ArraySuffix) + util.EqualSign + strings.TrimSuffix(headerArrayParam, util.Comma)
+            debugTemplateCtx[strings.TrimSuffix(innerParam.ParamName, util.ArraySuffix)] = strings.TrimSuffix(innerParam.ParamName, util.ArraySuffix) + util.EqualSign + strings.TrimSuffix(debugHeaderArrayParam, util.Comma)
         }
     }
 }
@@ -610,7 +609,7 @@ func (ctx *Context) getRequestCookie(cliRequest *meta.CLIRequest) error {
             continue
         }
         if paramTypeIsItem(v.ParamType) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, v.ParamName))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_UNKNOW_TYPE_ERROR, v.ParamName))
         }
         ctx.assembleCookieBasicParam(v, cliRequest)
     }

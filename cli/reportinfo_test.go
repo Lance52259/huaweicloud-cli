@@ -141,3 +141,17 @@ func TestSendCmdReportInfo(t *testing.T) {
     assert.True(t, true)
     wg.Wait()
 }
+
+func TestGetOperationAndVersion(t *testing.T) {
+    operation, version := getOperationAndVersion("listvpcs")
+    assert.Equal(t, "listvpcs", operation)
+    assert.Equal(t, util.NullString, version)
+
+    operation, version = getOperationAndVersion("listvpcs/v2")
+    assert.Equal(t, "listvpcs", operation)
+    assert.Equal(t, "v2", version)
+
+    operation, version = getOperationAndVersion("listvpcs/v2/test")
+    assert.Equal(t, "listvpcs/v2/test", operation)
+    assert.Equal(t, util.NullString, version)
+}

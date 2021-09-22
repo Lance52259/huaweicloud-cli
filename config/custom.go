@@ -50,9 +50,10 @@ func setCustomParam(userParams meta.UserParams) {
     _, profileName := GetReservedParamValue(userParams, ProfileField)
     if profileName.Value == util.NullString {
         profileName.Value = configuration.CurrentProfile
-        util.Warnln(util.GetMessageWithOneParam(util.MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP, profileName.Value))
+        util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP, profileName.Value))
         flag, err := ReadUserConfirm()
         if err != nil {
+            util.UseError.Errorln(err.Error())
             return
         }
         if !flag {
@@ -80,14 +81,14 @@ func (conf *Configuration) saveCustomParam(profile Profile) {
     var paramValue string
     var err error
     for i := 0; i < maxCustomCountPerTime; i++ {
-        fmt.Print("1. Input the custom parameter name: ")
+        fmt.Print(util.GetMessage(util.MSG_INPUT_CUSTOM_NAME_TIP))
         if paramKey, err = readCustomParamName(); err != nil {
             HandleEOFErr(err)
             return
         }
         if _, ok := profile.CustomParam[paramKey]; ok {
             // 同名文件询问是否覆盖
-            util.Warnln(util.GetMessage(util.MSG_CUSTOM_PARAM_HAS_EXIST_IN_PROFILE_TIP))
+            util.WarnWithOutLineWrap(util.GetMessage(util.MSG_CUSTOM_PARAM_HAS_EXIST_IN_PROFILE_TIP))
             if override, err = ReadUserConfirm(); err != nil {
                 HandleEOFErr(err)
                 return
@@ -96,18 +97,18 @@ func (conf *Configuration) saveCustomParam(profile Profile) {
                 continue
             }
         }
-        fmt.Print("2. Whether encrypt the parameter value (y/N): ")
+        fmt.Print(util.GetMessage(util.MSG_WHETHER_ENCRYPT_CUSTOM_VALUE_TIP))
         if valueEncrypt, err = ReadUserConfirm(); err != nil {
             HandleEOFErr(err)
             return
         }
-        fmt.Print("3. Input the custom param value: ")
+        fmt.Print(util.GetMessage(util.MSG_INPUT_CUSTOM_VALUE_TIP))
         if valueEncrypt {
             if originParamValue, err = readCustomParamEncryptValue(); err == nil {
                 paramValue, err = profile.SetEncryptCustomValue(paramKey, originParamValue)
             }
         } else {
-            paramValue, err = readPlainTextInput()
+            paramValue, err = ReadPlainTextInput()
         }
         if err != nil {
             HandleEOFErr(err)
@@ -143,7 +144,7 @@ func HandleEOFErr(err error) {
 
 // 读取用户输入的custom参数的名称
 func readCustomParamName() (string, error) {
-    paramKey, err := readPlainTextInput()
+    paramKey, err := ReadPlainTextInput()
     if err != nil {
         return util.NullString, err
     }
@@ -169,7 +170,7 @@ func readCustomParamEncryptValue() (string, error) {
 
 // 读取用户输入的 y/n
 func ReadUserConfirm() (bool, error) {
-    paramValueEncrypt, err := readPlainTextInput()
+    paramValueEncrypt, err := ReadPlainTextInput()
     if err != nil {
         return false, err
     }
@@ -178,7 +179,7 @@ func ReadUserConfirm() (bool, error) {
 }
 
 // 非匿名方式读取用户输入内容
-func readPlainTextInput() (inputStr string, err error) {
+func ReadPlainTextInput() (inputStr string, err error) {
     reader := bufio.NewReader(os.Stdin)
     input, _, err := reader.ReadLine()
     if err != nil {
@@ -187,7 +188,7 @@ func readPlainTextInput() (inputStr string, err error) {
     return string(input), nil
 }
 
-// 删除profile时，同时指定profile绑定的用户自定义参数
+// 删除profile中的custom参数
 func deleteProfileCustomParam(configuration Configuration, profileName, customParam string) {
     profile, ok := configuration.GetProfile(profileName)
     if !ok {
@@ -209,8 +210,13 @@ func deleteProfileCustomParam(configuration Configuration, profileName, customPa
         util.Errorln(err.Error())
         return
     }
-    util.Infoln(util.GetMessage(util.MSG_CUSTOM_PARAM_IN_CONFIG_PROFILE_DELETE_SUCCESS))
-    util.CliLogInfo(util.GetMessage(util.MSG_CUSTOM_PARAM_IN_CONFIG_PROFILE_DELETE_SUCCESS))
+    if customParam == util.NullString {
+        util.Infoln(util.GetMessageWithOneParam(util.MSG_DELETE_ALL_CUSTOM_PARAM_IN_PROFILE_SUCCESS, profileName))
+        util.CliLogInfo(util.GetMessageWithOneParam(util.MSG_DELETE_ALL_CUSTOM_PARAM_IN_PROFILE_SUCCESS, profileName))
+    } else {
+        util.Infoln(util.GetMessageWithTwoParam(util.MSG_DELETE_SPECIFY_CUSTOM_PARAM_IN_PROFILE_SUCCESS, profileName, customParam))
+        util.CliLogInfo(util.GetMessageWithTwoParam(util.MSG_DELETE_SPECIFY_CUSTOM_PARAM_IN_PROFILE_SUCCESS, profileName, customParam))
+    }
 }
 
 // 根据profile名称和用户自定义参数名获取参数值

@@ -265,7 +265,7 @@ func parseSamples(samples []interface{}, templateId string) (string, error) {
 func checkDownloadPath(paramMap meta.UserParams, templateName string) (string, error) {
     var dirPath string
     downloadPathKey, downloadPathValue := GetReservedParamValue(paramMap, downloadPath)
-    if len(downloadPathKey) > 0 {
+    if downloadPathKey != util.NullString {
         path, err := checkInputPath(downloadPathValue.Value)
         if err != nil {
             return util.NullString, err
@@ -280,9 +280,9 @@ func checkDownloadPath(paramMap meta.UserParams, templateName string) (string, e
     }
     dirPath = joinDirAndFileName(dirPath, templateName)
     if _, err := os.Stat(dirPath); !os.IsNotExist(err) {
-        util.Warnln(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_INTERACTIVE_TIP, filepath.Base(dirPath)))
-        var inputStr string
-        if _, err = fmt.Scanln(&inputStr); err != nil {
+        util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_INTERACTIVE_TIP, filepath.Base(dirPath)))
+        inputStr, err := ReadPlainTextInput()
+        if err != nil {
             return util.NullString, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
         }
         if !strings.EqualFold(inputStr, Yes) {

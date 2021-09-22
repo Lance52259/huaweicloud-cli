@@ -538,17 +538,15 @@ func InteractiveInitConfig(params meta.UserParams) {
 
 func isNeedInit(cipherPath, configPath, rootPath string) bool {
     if util.CheckCloudShell() {
-        util.Warnln(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE_CLOUDSHELL))
+        util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE_CLOUDSHELL))
     } else {
-        util.Warnln(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE))
+        util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE))
     }
-    reader := bufio.NewReader(os.Stdin)
-    input, _, err := reader.ReadLine()
+    flag, err := ReadPlainTextInput()
     if err != nil {
         util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
         return false
     }
-    flag := string(input)
     if strings.EqualFold(flag, No) {
         util.Warnln(util.GetMessage(util.MSG_CANCELED_INITIALIZE))
         return false
@@ -593,17 +591,17 @@ func checkNewSet(paramMap meta.UserParams) error {
     if (accessKeyName == util.NullString || secretKeyName == util.NullString) && xAuthTokenKey == util.NullString {
         return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR))
     }
-    ModeKey, ModeValue := GetReservedParamValue(paramMap, Mode)
-    if len(ModeKey) == 0 {
-        ModeValue.Value = getMode(accessKeyName == util.NullString && secretKeyName == util.NullString)
-        paramMap[Mode] = ModeValue
+    modeKey, modeValue := GetReservedParamValue(paramMap, Mode)
+    if modeKey == util.NullString {
+        modeValue.Value = getMode(accessKeyName == util.NullString && secretKeyName == util.NullString)
+        paramMap[Mode] = modeValue
         return nil
     }
-    if (len(accessKeyValue.Value) == 0 || len(secretKeyValue.Value) == 0) && ModeValue.Value == string(meta.AkSk) {
+    if (len(accessKeyValue.Value) == 0 || len(secretKeyValue.Value) == 0) && modeValue.Value == string(meta.AkSk) {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.AkSk), AccessKey+util.Comma+SecretKey))
     }
 
-    if len(xAuthTokenValue.Value) == 0 && ModeValue.Value == string(meta.XAuthToken) {
+    if len(xAuthTokenValue.Value) == 0 && modeValue.Value == string(meta.XAuthToken) {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthToken))
     }
     return nil
@@ -837,13 +835,11 @@ func Set(paramMap meta.UserParams) (bool, error) {
 }
 
 func processUserConfirmation(standardParamMap meta.UserParams) (bool, error) {
-    util.Warnln(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL))
-    reader := bufio.NewReader(os.Stdin)
-    input, _, err := reader.ReadLine()
+    util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL))
+    flag, err := ReadPlainTextInput()
     if err != nil {
         return false, util.UseError.FormatError(util.GetMessage(util.MSG_INVALID_PARAMETER))
     }
-    flag := string(input)
     if strings.EqualFold(flag, No) {
         util.Warnln(util.GetMessage(util.MSG_CANCELED_SET))
         util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_SET))
@@ -887,8 +883,8 @@ func CheckSystemParamValue(userParams meta.UserParams, sysParam []string, isSetO
     }
     // AK/SK必须同时传入
     accessParamKey, _ := GetReservedParamValue(userParams, AccessKey)
-    SecretParamKey, _ := GetReservedParamValue(userParams, SecretKey)
-    if (len(accessParamKey) == 0 && len(SecretParamKey) != 0) || (len(accessParamKey) != 0 && len(SecretParamKey) == 0) {
+    secretParamKey, _ := GetReservedParamValue(userParams, SecretKey)
+    if (len(accessParamKey) == 0 && len(secretParamKey) != 0) || (len(accessParamKey) != 0 && len(secretParamKey) == 0) {
         return util.UseError.FormatError(util.GetMessage(util.MSG_CONFIG_AKSK_MUST_ERROR))
     }
 
@@ -1109,7 +1105,7 @@ func List(paramMap meta.UserParams) {
     _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
     if customFlagValue.Value == TrueStr {
         customsConfig = CustomsConfig{Language: configuration.Language, CurrentProfile: configuration.CurrentProfile, CustomList: []CustomList{}}
-        for i := 0; i < len(profiles); i++ {
+        for i := range profiles {
             profiles[i].config = &configuration
             err = processSensitiveCustomValue(&profiles[i])
             if err != nil {
@@ -1121,7 +1117,7 @@ func List(paramMap meta.UserParams) {
                 Customs: profiles[i].CustomParam})
         }
     } else {
-        for i := 0; i < len(profiles); i++ {
+        for i := range profiles {
             profiles[i].config = &configuration
             profiles[i].CustomParam = nil
             err = processSensitiveValue(&profiles[i])
@@ -1173,9 +1169,10 @@ func Delete(paramMap meta.UserParams) {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value))
         return
     }
-    if _, customFlag := GetReservedParamValue(paramMap, CustomFlag); customFlag.Value == TrueStr {
-        _, customParam := GetReservedParamValue(paramMap, customKey)
-        deleteProfileCustomParam(configuration, profileName.Value, customParam.Value)
+    _, customFlag := GetReservedParamValue(paramMap, CustomFlag)
+    customParamKey, customParamValue := GetReservedParamValue(paramMap, customKey)
+    if customFlag.Value == TrueStr || customParamKey != util.NullString {
+        deleteProfileCustomParam(configuration, profileName.Value, customParamValue.Value)
         return
     }
 

@@ -432,7 +432,7 @@ func TestCompleteRegionValue(t *testing.T) {
     }
     assert.ElementsMatch(t, except, suggests)
 
-    complete.CurrentArgs = "--re"
+    complete.CurrentArgs = "--cl"
     complete.Parameter = []string{"--cc=vv", "--region=cn-xx-3", "--test.1=vv"}
     regionList.RegionList = []string{"cn-xx-4", "cn-xx-2"}
     suggests = complete.completeRegionValue(1, "cn-xx-3", regionList)

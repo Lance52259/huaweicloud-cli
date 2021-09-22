@@ -90,7 +90,7 @@ func executionWhenCustomInJsonInput(ctx *Context, val string, isBodyParam bool) 
             return nil
         }
     }
-    util.Warnln(util.GetMessageWithOneParam(util.MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIP, ctx.command.jsonInputInfo.key))
+    util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIP, ctx.command.jsonInputInfo.key))
     flag, err := config.ReadUserConfirm()
     if err != nil {
         return err
