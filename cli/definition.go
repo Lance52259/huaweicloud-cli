@@ -290,8 +290,6 @@ var (
         paramPassword, paramDomain, paramDomainId, paramReadTimeOut, paramConnectTimeOut, paramRetryCount, paramJsonFilter}
     authReservedCommand = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
         config.Domain, config.XAuthToken, config.SecurityToken, config.SystemProjectId, userProjectId}
-    authReservedParam = []string{config.AccessKey, config.SecretKey, config.UserName, config.Password,
-        config.Domain, config.XAuthToken, config.SecurityToken}
     systemCommand     = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate, logOperate, templateOperate}
     configureSetParam = []string{paramProfile, paramMode, paramRegion, paramAccessKey, paramSecretKey, paramXAuthToken,
         paramSecurityToken, paramLang, paramProjectId, paramDomainId, paramCustomFlag, paramConnectTimeOut, paramReadTimeOut, paramRetryCount}

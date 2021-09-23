@@ -390,4 +390,5 @@ func customDictEN() {
     dictEN[MSG_CANCELED_COMMAND_EXECUTION_TIP] = "Command execution canceled"
     dictEN[MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIP] = "Custom parameters cannot be used in the %s file. All parameters in the file will be used as they are. Continue? (y/N): "
     dictEN[MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP] = "No profile is specified in the command. By default, custom params will be set to the current profile %s. (y/N): "
+    dictEN[MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR] = "This command is not supported in this mode."
 }

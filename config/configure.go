@@ -494,6 +494,10 @@ func checkAKSKLen(key string, inputStr string) error {
 
 // 交互式初始化配置
 func InteractiveInitConfig(params meta.UserParams) {
+    if util.InteractiveMode {
+        util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
+        return
+    }
     cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     rootPath := filepath.Join(meta.GetRootPath(), cipherRoot)
@@ -804,6 +808,10 @@ func ModifyConfiguration(paramMap meta.UserParams) error {
 // 增加或修改配置信息
 func SetConfigure(paramMap meta.UserParams) {
     if _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag); customFlagValue.Value == TrueStr {
+        if util.InteractiveMode {
+            util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
+            return
+        }
         setCustomParam(paramMap)
         return
     }

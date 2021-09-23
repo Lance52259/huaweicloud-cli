@@ -455,7 +455,9 @@ func setParamFormat(nextParam map[string]interface{}, paramTmp *meta.InnerParam)
             return
         }
     }
-    paramTmp.Format = meta.CommonFormat
+    if paramTmp.Format == util.NullString {
+        paramTmp.Format = meta.CommonFormat
+    }
 }
 
 func setParamItemRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {

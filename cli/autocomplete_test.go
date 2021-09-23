@@ -62,7 +62,7 @@ func TestSortPromptSuggest(t *testing.T) {
 func TestGetPromptSuggest(t *testing.T) {
     paramList := []string{paramProfile, util.ParamInteractive}
     complete := &Complete{}
-    result := complete.getPromptSuggest(paramList)
+    result := complete.getPromptSuggest(paramList, false)
     expectedResult := []prompt.Suggest{
         {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
         {Text: util.ParamInteractive, Description: util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP)},
@@ -70,20 +70,25 @@ func TestGetPromptSuggest(t *testing.T) {
     assert.Equal(t, expectedResult, result)
 
     complete.Parameter = []string{"--deBug", "--region=xx"}
-    result = complete.getPromptSuggest(paramCommand)
+    result = complete.getPromptSuggest(paramCommand, false)
     assert.Len(t, result, 22)
     assert.NotContains(t, result, prompt.Suggest{Text: util.ParamDebug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIP)})
     assert.NotContains(t, result, prompt.Suggest{Text: paramRegion, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)})
     assert.Contains(t, result, prompt.Suggest{Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
 
     complete.Parameter = []string{"--help", "--region=xx"}
-    result = complete.getPromptSuggest(paramCommand)
+    result = complete.getPromptSuggest(paramCommand, false)
     assert.Len(t, result, 0)
 
     complete.Parameter = []string{"--Debug", "--level=ss", "--profile=xx"}
-    result = complete.getPromptSuggest(paramCommand)
-    assert.Len(t, result, 19)
-    assert.NotContains(t, result, prompt.Suggest{Text: paramUserName, Description: util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP)})
+    result = complete.getPromptSuggest(paramCommand, false)
+    assert.Len(t, result, 22)
+    assert.Contains(t, result, prompt.Suggest{Text: paramUserName, Description: util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP)})
+
+    complete.Parameter = []string{"--mode=AKSK", "--profile=xx"}
+    result = complete.getPromptSuggest(configureSetParam, true)
+    assert.Len(t, result, 11)
+    assert.NotContains(t, result, prompt.Suggest{Text: paramCustomFlag, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)})
 }
 
 func TestParseLineForAutoCompletion(t *testing.T) {
@@ -471,46 +476,62 @@ func TestCompleteRegionValue(t *testing.T) {
 
 func TestCompleteSysParamValues(t *testing.T) {
     complete := &Complete{Args: []string{"configure", "set"}, CurrentArgs: "--lang"}
-    suggests := complete.completeSysParamValues()
+    suggests := complete.completeSysParamValues(false)
     assert.Len(t, suggests, 0)
-    complete = &Complete{Args: []string{"configure", "set"}, CurrentArgs: "--="}
-    suggests = complete.completeSysParamValues()
+
+    complete.CurrentArgs = "--="
+    suggests = complete.completeSysParamValues(false)
     assert.Len(t, suggests, 0)
-    complete = &Complete{Args: []string{"configure", "set"}, CurrentArgs: "--lang="}
-    suggests = complete.completeSysParamValues()
+
+    complete.CurrentArgs = "--lang="
+    suggests = complete.completeSysParamValues(false)
     assert.Len(t, suggests, 2)
     assert.Equal(t, "--lang=\"cn\"", suggests[0].Text)
     assert.Equal(t, "--lang=\"en\"", suggests[1].Text)
+
+    complete.CurrentArgs = "--custom="
+    suggests = complete.completeSysParamValues(false)
+    assert.Len(t, suggests, 2)
+    assert.Equal(t, "--custom=\"false\"", suggests[0].Text)
+    assert.Equal(t, "--custom=\"true\"", suggests[1].Text)
+
+    suggests = complete.completeSysParamValues(true)
+    assert.Len(t, suggests, 1)
+    assert.Equal(t, "--custom=\"false\"", suggests[0].Text)
 }
 
 func TestCheckSysParamLegal(t *testing.T) {
     complete := &Complete{Parameter: []string{"--access-key=", "--Help"}, CurrentArgs: "--lang"}
-    legal := complete.checkSysParamLegal(paramCommand)
+    legal := complete.checkSysParamLegal(paramCommand, false)
     assert.True(t, legal)
 
     complete.CurrentArgs = "--lang="
-    legal = complete.checkSysParamLegal(paramCommand)
+    legal = complete.checkSysParamLegal(paramCommand, false)
     assert.False(t, legal)
 
     complete.Parameter = []string{"--access-key=ss", "--help", "--level=info"}
     complete.CurrentArgs = "--profile="
-    legal = complete.checkSysParamLegal(paramCommand)
+    legal = complete.checkSysParamLegal(paramCommand, false)
     assert.False(t, legal)
 
     complete.Parameter = []string{"-Y", "--debug"}
     complete.CurrentArgs = "--c"
-    legal = complete.checkSysParamLegal([]string{clear})
+    legal = complete.checkSysParamLegal([]string{clear}, false)
     assert.True(t, legal)
 
     complete.Parameter = []string{"--access-key=ss", "--help", "--region=xx"}
     complete.CurrentArgs = "--profile="
-    confParameter, ok := confParameters["set"]
+    confParameter, ok := confParameters[config.SetOperation]
     assert.True(t, ok)
     if !ok {
         return
     }
-    legal = complete.checkSysParamLegal(confParameter)
+    legal = complete.checkSysParamLegal(confParameter, false)
     assert.True(t, legal)
+
+    complete.Parameter = []string{"--custom=true", "--help", "--region=xx"}
+    legal = complete.checkSysParamLegal(confParameter, true)
+    assert.False(t, legal)
 }
 
 func TestServiceAutoComplete(t *testing.T) {
@@ -563,26 +584,29 @@ func TestParamEqualsSysCommandParam(t *testing.T) {
 }
 
 func TestBuildSysParamValueSuggest(t *testing.T) {
-    complete := Complete{Parameter: []string{"--access-key=www"}}
     userParam := meta.UserParams{}
-    suggests, matched := complete.buildSysParamValueSuggest("hElp", false, userParam)
+    suggests, matched := buildSysParamValueSuggest("hElp", false, userParam)
     assert.Len(t, suggests, 0)
     assert.False(t, matched)
 
-    suggests, matched = complete.buildSysParamValueSuggest("level", false, userParam)
+    suggests, matched = buildSysParamValueSuggest("level", false, userParam)
     assert.Len(t, suggests, 3)
     assert.True(t, matched)
 
-    suggests, matched = complete.buildSysParamValueSuggest("lang", false, userParam)
+    suggests, matched = buildSysParamValueSuggest("lang", false, userParam)
     assert.Len(t, suggests, 2)
     assert.True(t, matched)
 
-    suggests, matched = complete.buildSysParamValueSuggest("Lang", false, userParam)
+    suggests, matched = buildSysParamValueSuggest("Lang", false, userParam)
     assert.Len(t, suggests, 0)
     assert.False(t, matched)
 
-    suggests, matched = complete.buildSysParamValueSuggest(config.ProfileField, true, userParam)
+    suggests, matched = buildSysParamValueSuggest(config.ProfileField, true, userParam)
     assert.Len(t, suggests, 0)
+    assert.True(t, matched)
+
+    suggests, matched = buildSysParamValueSuggest(config.CustomFlag, true, userParam)
+    assert.Len(t, suggests, 1)
     assert.True(t, matched)
 }
 

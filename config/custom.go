@@ -160,12 +160,13 @@ func readCustomParamEncryptValue() (string, error) {
     if err != nil {
         return util.NullString, err
     }
-    if len(string(input)) > maxCustomCommandOutputLen {
+    inputStr := strings.TrimSpace(string(input))
+    if len(inputStr) > maxCustomCommandOutputLen {
         fmt.Println(strings.Repeat(util.Asterisk, maxCustomCommandOutputLen))
     } else {
-        fmt.Println(strings.Repeat(util.Asterisk, len(string(input))))
+        fmt.Println(strings.Repeat(util.Asterisk, len(inputStr)))
     }
-    return string(input), nil
+    return inputStr, nil
 }
 
 // 读取用户输入的 y/n
@@ -185,7 +186,8 @@ func ReadPlainTextInput() (inputStr string, err error) {
     if err != nil {
         return util.NullString, err
     }
-    return string(input), nil
+    inputStr = strings.TrimSpace(string(input))
+    return inputStr, nil
 }
 
 // 删除profile中的custom参数

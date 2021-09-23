@@ -634,8 +634,8 @@ func buildInvalidParamMess(userParams meta.UserParams) string {
             index++
             continue
         }
-        param += "..."
-        break
+        param = strings.TrimSuffix(param, util.Comma) + "..."
+        return param
     }
     return strings.TrimSuffix(param, util.Comma)
 }

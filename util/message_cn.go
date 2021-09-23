@@ -390,4 +390,5 @@ func customDictCN() {
     dictCN[MSG_CANCELED_COMMAND_EXECUTION_TIP] = "您取消了命令执行"
     dictCN[MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIP] = "不支持在%s文件中使用custom参数,文件中的所有参数将原样使用,是否继续(y/N): "
     dictCN[MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP] = "命令中未指定profile,默认向当前配置项%s中设置custom参数(y/N): "
+    dictCN[MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR] = "不支持在此模式下执行此命令"
 }
