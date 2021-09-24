@@ -1261,14 +1261,7 @@ func configureListHelp(write io.Writer) {
     configureListTip := util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)
     configureListCommand := "hcloud configure list [--output-rows=profiles]"
     util.WritePrint(write, formatPrint(formatWithParams, configureListTip, configureListCommand, Params))
-    param := ConfigureListParam
-    for index := 0; index < len(param); index++ {
-        if param[index] == CustomFlag {
-            util.WritePrint(write, "  --%v <%v>\n    optional    bool      %v\n", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]]))
-        } else {
-            util.WritePrint(write, "  --%v <%v>\n    optional    string    %v\n", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]]))
-        }
-    }
+    configureHelpParamPrint(ConfigureListParam, write)
 }
 
 func configureTestHelp(write io.Writer) {
@@ -1281,16 +1274,19 @@ func configureShowHelp(write io.Writer) {
     configureShowTip := util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)
     configureShowCommand := "hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]"
     fmt.Fprint(write, formatPrint(formatWithParams, configureShowTip, configureShowCommand, Params))
-    param := configureShowParam
-    for index := 0; index < len(param); index++ {
+    configureHelpParamPrint(configureShowParam, write)
+}
+
+func configureHelpParamPrint(params []string, write io.Writer) {
+    for _, param := range params {
         required := optionalStr
-        if param[index] == ProfileField {
+        if param == ProfileField {
             required = requiredStr
         }
-        if param[index] == CustomFlag {
-            util.WritePrint(write, "  --%v <%v>\n    %v    bool      %v\n", param[index], ReservedParamLib[param[index]], required, util.GetMessage(ReservedParamOptions[param[index]]))
+        if param == CustomFlag {
+            util.WritePrint(write, "  --%v <%v>\n    %v    bool      %v\n", param, ReservedParamLib[param], required, util.GetMessage(ReservedParamOptions[param]))
         } else {
-            util.WritePrint(write, "  --%v <%v>\n    %v    string    %v\n", param[index], ReservedParamLib[param[index]], required, util.GetMessage(ReservedParamOptions[param[index]]))
+            util.WritePrint(write, "  --%v <%v>\n    %v    string    %v\n", param, ReservedParamLib[param], required, util.GetMessage(ReservedParamOptions[param]))
         }
     }
 }
@@ -1299,14 +1295,7 @@ func configureDeleteHelp(write io.Writer) {
     configureDeleteTip := util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)
     configureDeleteCommand := "hcloud configure delete --profile=profileName"
     fmt.Fprint(write, formatPrint(formatWithParams, configureDeleteTip, configureDeleteCommand, Params))
-    param := configureDeleteParam
-    for index := 0; index < len(param); index++ {
-        required := optionalStr
-        if ProfileField == param[index] {
-            required = requiredStr
-        }
-        util.WritePrint(write, "  --%v <%v>\n    %v    string    %v\n", param[index], ReservedParamLib[param[index]], required, util.GetMessage(ReservedParamOptions[param[index]]))
-    }
+    configureHelpParamPrint(configureDeleteParam, write)
 }
 
 // configure级命令的帮助信息

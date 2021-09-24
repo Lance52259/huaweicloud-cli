@@ -666,6 +666,7 @@ func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemPar
     }
     _, err = fmt.Scanln(&inputStr)
     if err == nil {
+        inputStr = strings.TrimSpace(inputStr)
         if strings.EqualFold(inputStr, config.ATip) {
             util.Warnln(util.GetMessageWithTwoParam(util.MSG_AVOID_INTERACTION_CHANGE_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey], util.ParamPrefix+paramKey))
             return true, false, nil
