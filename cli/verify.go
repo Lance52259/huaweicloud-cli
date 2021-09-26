@@ -492,13 +492,17 @@ func preProcessCommand(commandStr []string) {
 
 func removeSystemParam(inputParams meta.UserParams, targetParams ...string) {
     // 移除--debug,-y,--dryrun,--help等选项.因入参中此参数可忽略大小写,故使用strings.EqualFold()
+    targetKeyInMap := make([]string, 0)
     for paramKey, paramValue := range inputParams {
         for _, v := range targetParams {
             if strings.EqualFold(paramKey, v) && paramValue.Value == util.NullString {
-                delete(inputParams, paramKey)
+                targetKeyInMap = append(targetKeyInMap, paramKey)
                 break
             }
         }
+    }
+    for _, paramKey := range targetKeyInMap {
+        delete(inputParams, paramKey)
     }
 }
 
