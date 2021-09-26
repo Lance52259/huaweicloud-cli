@@ -473,7 +473,7 @@ func (ctx *Context) addProjectIdHeader(cliRequest *meta.CLIRequest, regionValue 
         cliRequest.Headers[xProjectId] = ctx.projectIdParam
         return
     }
-    if ctx.profile.ProjectId == util.NullString {
+    if !ctx.command.hasProjectIdParam {
         setProjectIdByRemote(ctx, ctx.profile, regionValue)
     }
     if ctx.profile.ProjectId != util.NullString {

@@ -286,7 +286,7 @@ func exchangeCurrentToken(hasProjectId bool, profile *config.Profile, regionValu
     return nil
 }
 
-func getCredential(request *http.Request, currentProfile *config.Profile, authMode meta.AuthMode) (err error) {
+func getCredential(request *http.Request, currentProfile *config.Profile, authMode meta.AuthMode, debugRequestHost string) (err error) {
     switch authMode {
     case meta.XAuthToken:
         token, err := currentProfile.GetEncryptToken()
@@ -302,7 +302,7 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
         if obsAkSkErr != nil {
             return util.UseError.FormatError(obsAkSkErr)
         }
-        err = util.GetCredentialOBSAKSK(request, accessKeyId, secretAccessKey, securityToken)
+        err = util.GetCredentialOBSAKSK(request, accessKeyId, secretAccessKey, securityToken, debugRequestHost)
     case meta.AkSk:
         fallthrough
     default:

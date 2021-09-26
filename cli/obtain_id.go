@@ -57,7 +57,7 @@ func sendRequestForId(ctx *Context) (*http.Response, error) {
         return nil, fmt.Errorf("failed to generate the request body: " + err.Error())
     }
     util.CLIDebug("Request url is " + debugUrl)
-    err = getCredential(request, ctx.profile, ctx.profile.AuthMode)
+    err = getCredential(request, ctx.profile, ctx.profile.AuthMode, ctx.debugRequest.Host)
     if err != nil {
         return nil, err
     }

@@ -51,7 +51,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string, profile *config.Pr
 
     request.Header.Add(contentTypeKey, tagApplicationJson)
 
-    err = getCredential(request, profile, profile.AuthMode)
+    err = getCredential(request, profile, profile.AuthMode, util.NullString)
     if err != nil {
         return
     }

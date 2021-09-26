@@ -929,7 +929,7 @@ func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Pr
         request.Header.Add(itemKey, valueForDryRun(itemValue))
     }
     if preRequest.XApiExplorerAuth {
-        err = getCredential(request, profile, preRequest.AuthMode)
+        err = getCredential(request, profile, preRequest.AuthMode, debugPreRequest.Host)
         if err != nil {
             return nil, err
         }
