@@ -401,14 +401,14 @@ func getRegionForYaml(command *Command, params meta.UserParams) (*meta.UserParam
             err := parseCustomParamValue(regionValue, command, params, regionKey)
             return regionValue, config.RegionInCommandMark, err
         }
-        isSpecialServerApi, isCustomizeBodyApi := isSpecialServiceApi(command.service, command.operation)
-        if !isSpecialServerApi {
+        regionConflictApi, customizeBodyApi := isSpecialServiceApi(command.service, command.operation)
+        if !regionConflictApi {
             regionValue.ParamType = meta.SysAndApiTypeParam
             // 非特殊接口不需要询问用户参数位置归属,直接返回region的值,并标识region的标识值0,方便校验region时的错误提示
             err := parseCustomParamValue(regionValue, command, params, regionKey)
             return regionValue, config.RegionInCommandMark, err
         }
-        systemParam, both, err := isInCustomizeBody(config.Region, regionValue.Value, isCustomizeBodyApi)
+        systemParam, both, err := isInCustomizeBody(config.Region, regionValue.Value, customizeBodyApi)
         if err != nil {
             return regionValue, config.RegionInCommandMark, err
         }
@@ -672,7 +672,9 @@ func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemPar
             return true, false, nil
         }
         if strings.EqualFold(inputStr, config.BTip) {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, supportJsonInputUrl))
+            if paramKey != config.JsonInput {
+                util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, supportJsonInputUrl))
+            }
             return false, false, nil
         }
         if strings.EqualFold(inputStr, config.CTip) {
@@ -681,7 +683,7 @@ func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemPar
         }
         return false, false, util.UseError.FormatError(util.GetMessage(util.MSG_INVALID_PARAMETER))
     }
-    return false, false, util.CliError.FormatError(err)
+    return false, false, util.UseError.FormatError(err)
 }
 
 func getCurrentProfile(options meta.UserParams) (config.Profile, error) {
@@ -1103,7 +1105,7 @@ func processServiceCommand(context *Context) {
 
     // 校验必填参数
     if err := checkRequiredParam(context.command, context.inputParams); err != nil {
-        util.UseError.Errorln(err)
+        util.Errorln(err)
         // 根据用户命令行中传入的接口名中是否有版本号，判断提示中是否添加版本信息
         if len(context.command.operation) >= len(originOperation) {
             fmt.Println()
@@ -1155,7 +1157,7 @@ func ProcessCommand(inputCmd []string) {
         util.Errorln(err)
         return
     }
-    // 移除某些参数(--debug -y)
+    // 移除某些参数(--debug,-y,--help)
     removeSystemParam(userParams, util.ParamDebug, yes, paramHelp)
     if command.service == util.NullString && !command.isHelp && len(userParams) > 0 {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(userParams)))

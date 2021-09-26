@@ -1486,15 +1486,14 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
     if len(paramStruct.EnumValue) > 0 {
         enumList := make([]string, len(paramStruct.EnumValue))
         for key, value := range paramStruct.EnumValue {
-            enumStr, ok := value.(string)
-            if !ok {
+            enumStr, err := util.InterfaceToString(paramStruct.ParamName, value)
+            if err != nil {
                 continue
             }
             enumList[key] = enumStr
             if paramValue == enumStr {
                 return nil
             }
-
         }
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramStruct.ParamName, util.LeftBracket+strings.Join(enumList, "; ")+util.RightBracket))
     }

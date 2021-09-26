@@ -49,13 +49,13 @@ func getApiCommandCustomProfile(command Command, params meta.UserParams, paramKe
                 // 自动补全时,无cli-profile参数的情况下,直接返回当前接口中的profile值
                 return config.GetCustomProfileByProfileName(profileKey, profileName)
             }
-            isSpecialServerApi, isCustomizeBodyApi := isSpecialServiceApi(command.service, command.operation)
-            if !isSpecialServerApi {
+            _, customizeBodyApi := isSpecialServiceApi(command.service, command.operation)
+            if !customizeBodyApi {
                 profileName.ParamType = meta.SysAndApiTypeParam
                 // 非特殊接口不需要询问用户参数位置归属,直接根据profile的名称返回profile的值
                 return config.GetCustomProfileByProfileName(profileKey, profileName)
             }
-            systemParam, both, err := isInCustomizeBody(config.ProfileField, profileName.Value, isCustomizeBodyApi)
+            systemParam, both, err := isInCustomizeBody(config.ProfileField, profileName.Value, customizeBodyApi)
             if err != nil {
                 return config.Profile{}, err
             }

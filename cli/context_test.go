@@ -357,9 +357,19 @@ func TestIsSpecialServiceApi(t *testing.T) {
     isSpecialServerApi, isCustomizeBodyApi := isSpecialServiceApi("RDS", "CreateInstance/v3")
     assert.True(t, isSpecialServerApi)
     assert.False(t, isCustomizeBodyApi)
+
     isSpecialServerApi, isCustomizeBodyApi = isSpecialServiceApi("Meeting", "ShowMeetingFileList/v1")
     assert.True(t, isSpecialServerApi)
     assert.True(t, isCustomizeBodyApi)
+
+    isSpecialServerApi, isCustomizeBodyApi = isSpecialServiceApi("meeting", "showmeetingfilelist")
+    assert.True(t, isSpecialServerApi)
+    assert.True(t, isCustomizeBodyApi)
+
+    isSpecialServerApi, isCustomizeBodyApi = isSpecialServiceApi("Meeting", "ShowMeeting")
+    assert.False(t, isSpecialServerApi)
+    assert.False(t, isCustomizeBodyApi)
+
     isSpecialServerApi, isCustomizeBodyApi = isSpecialServiceApi("Meeting", "ShowMeetingFileList/v3")
     assert.False(t, isSpecialServerApi)
     assert.False(t, isCustomizeBodyApi)

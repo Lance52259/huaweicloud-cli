@@ -58,7 +58,7 @@ const (
     itemInitIndex         = "1"
     // 用户手册链接
     supportHomeUrl      = "https://support.huaweicloud.com/productdesc-hcli/hcli_01.html"
-    supportJsonInputUrl = "https://support.huaweicloud.com/usermanual-hcli/hcli_05.html#hcli_05__li166771027173912"
+    supportJsonInputUrl = "https://support.huaweicloud.com/usermanual-hcli/hcli_05_12.html"
 )
 
 var wg sync.WaitGroup
@@ -304,16 +304,16 @@ var (
     cliNoValueParamList   = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun, util.ParamInteractive}
     apiNoValueParamList   = []string{paramHelp, util.ParamDebug, yes, util.ParamDryRun, util.ParamInteractive}
     cliSysParamWhiteList  = []string{util.ParamDebug, yes, paramHelp}
-    regionConflictApi     = []string{"RDS/CreateInstance/v3", "BSS/ListSubCustomerResFeeRecords/v2",
+    regionConflictApis    = []string{"RDS/CreateInstance/v3", "BSS/ListSubCustomerResFeeRecords/v2",
         "BSS/ListCustomerselfResourceRecords/v2", "CDN/ShowDomainItemLocationDetails/v1", "DDS/CreateInstance/v3",
         "GaussDB/CreateOpenGaussInstance/v1", "GaussDB/CreateMysqlInstance/v1", "IMS/CopyImageCrossRegion/v2",
         "Live/CreateDomain/v1", "NoSQL/CreateInstance/v3", "RDS/CreateInstance/v3", "SMS/UpdateMigproject/v3"}
-    customizeBodyApi = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1",
+    customizeBodyApis = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1",
         "FunctionGraph/InvokeFunction/v2", "FunctionGraph/AsyncInvokeFunction/v2", "FunctionGraph/AsyncInvokeReservedFunction/v2"}
     AkSkAuthentication  = []string{config.AccessKey, config.SecretKey, config.SecurityToken}
     UserAuthentication  = []string{config.UserName, config.Password, config.Domain}
     TokenAuthentication = []string{config.XAuthToken}
-    OptionsLib = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.Region, config.AccessKey,
+    OptionsLib          = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.Region, config.AccessKey,
         config.SecretKey, config.XAuthToken, config.SecurityToken, config.UserName, config.Password, config.Domain, config.DomainId, config.SystemProjectId,
         config.ProfileField, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum, config.JsonFilter,
         config.ConnectTimeout, config.ReadTimeout, config.RetryCount}

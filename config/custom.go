@@ -234,14 +234,14 @@ func GetCustomParamValue(profile Profile, paramKey string, customParam *meta.Use
     if custom.IsEncrypted {
         customParam.IsEncrypt = true
         value, err := profile.GetEncryptCustomValue(custom.Value)
-        if err == nil {
-            customParam.Value = value
+        if err != nil {
+            return util.CliError.FormatError(err)
         }
-        return err
+        customParam.Value = value
     } else {
         customParam.Value = custom.Value
-        return nil
     }
+    return nil
 }
 
 // configure show和list时，对加密的custom数据匿名化展示

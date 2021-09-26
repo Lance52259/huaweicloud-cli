@@ -209,13 +209,13 @@ func isJsonInput(command *Command, inputParams meta.UserParams) (bool, error) {
     if jsonInputKey == config.JsonInputWithCli {
         return true, parseJsonInputParamValue(command, inputParams, jsonInputValue, jsonInputKey)
     } else {
-        isSpecialServerApi, isCustomizeBodyApi := isSpecialServiceApi(command.service, command.operation)
-        if !isSpecialServerApi {
+        _, customizeBodyApi := isSpecialServiceApi(command.service, command.operation)
+        if !customizeBodyApi {
             jsonInputValue.ParamType = meta.SysAndApiTypeParam
             // 非特殊接口不需要询问用户参数位置归属,直接返回jsonInput的值
             return true, parseJsonInputParamValue(command, inputParams, jsonInputValue, jsonInputKey)
         }
-        systemParam, both, err := isInCustomizeBody(jsonInputKey, jsonInputValue.Value, isCustomizeBodyApi)
+        systemParam, both, err := isInCustomizeBody(jsonInputKey, jsonInputValue.Value, customizeBodyApi)
         if err != nil {
             return true, err
         }
@@ -282,13 +282,13 @@ func checkRequiredParam(command *Command, inputParams meta.UserParams) error {
         return nil
     }
     if len(missedRequiredParam) == 1 {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, missedRequiredParam[0]))
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, missedRequiredParam[0]))
     }
-    if len(missedRequiredParam) > maxParamPrintCount {
+    if len(missedRequiredParam) >= maxParamPrintCount {
         missedRequiredParam = append(missedRequiredParam[:maxParamPrintCount], "...")
     }
     requiredParamStr := util.NewlineSeparator + strings.Join(missedRequiredParam, util.NewlineSeparator)
-    return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requiredParamStr))
+    return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requiredParamStr))
 }
 
 // 将参数中数组的索引转为模板中的N
@@ -491,9 +491,14 @@ func preProcessCommand(commandStr []string) {
 }
 
 func removeSystemParam(inputParams meta.UserParams, targetParams ...string) {
-    // 移除--debug, -y, --dryrun 等选项
-    for _, v := range targetParams {
-        delete(inputParams, v)
+    // 移除--debug,-y,--dryrun,--help等选项.因入参中此参数可忽略大小写,故使用strings.EqualFold()
+    for paramKey, paramValue := range inputParams {
+        for _, v := range targetParams {
+            if strings.EqualFold(paramKey, v) && paramValue.Value == util.NullString {
+                delete(inputParams, paramKey)
+                break
+            }
+        }
     }
 }
 

@@ -649,16 +649,21 @@ func checkNeedAskUser(requireParam string, predict, containsParamObject bool) bo
 }
 
 // 判断当前调用的接口是否是特殊接口
-func isSpecialServiceApi(service, operation string) (isSpecialServerApi, isCustomizeBodyApi bool) {
+func isSpecialServiceApi(service, operation string) (regionConflictApi, customizeBodyApi bool) {
     operate := service + util.RefSeparator + operation
-    for index := 0; index < len(regionConflictApi); index++ {
-        if strings.HasPrefix(regionConflictApi[index], operate) {
-            return true, false
+    for _, regionConflictApi := range regionConflictApis {
+        if len(regionConflictApi) >= len(operate) && strings.EqualFold(regionConflictApi[:len(operate)], operate) {
+            if len(regionConflictApi) == len(operate) || regionConflictApi[len(operate)] == '/' {
+                return true, false
+            }
         }
+
     }
-    for index := 0; index < len(customizeBodyApi); index++ {
-        if strings.HasPrefix(customizeBodyApi[index], operate) {
-            return true, true
+    for _, customizeBodyApi := range customizeBodyApis {
+        if len(customizeBodyApi) >= len(operate) && strings.EqualFold(customizeBodyApi[:len(operate)], operate) {
+            if len(customizeBodyApi) == len(operate) || customizeBodyApi[len(operate)] == '/' {
+                return true, true
+            }
         }
     }
     return false, false
