@@ -21,37 +21,53 @@ var (
 func TestSetDomainIdByRemote(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    setDomainIdByRemote(tmpProfile)
+    context := initializeNewCLIContext()
+    regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+    setDomainIdByRemote(context, tmpProfile, regionValue)
     assert.Equal(t, util.NullString, tmpProfile.DomainId)
+    context.command.customProfile = &config.Profile{DomainId: "domainIdxxxxxxxxxxxxxxxxxxxxx001"}
+    setDomainIdByRemote(context, tmpProfile, regionValue)
+    assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", tmpProfile.DomainId)
 }
 
 func TestSetProjectIdByRemote(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    setProjectIdByRemote(tmpProfile)
+    context := initializeNewCLIContext()
+    regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+    setProjectIdByRemote(context, tmpProfile, regionValue)
     assert.Equal(t, util.NullString, tmpProfile.ProjectId)
+    context.command.customProfile = &config.Profile{ProjectId: "domainIdxxxxxxxxxxxxxxxxxxxxx001"}
+    setProjectIdByRemote(context, tmpProfile, regionValue)
+    assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", tmpProfile.ProjectId)
 }
 
 func TestGetParentProjectIdFromRemote(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    projectIdFromRemote, context := getParentProjectIdFromRemote(tmpProfile)
+    context := initializeNewCLIContext()
+    regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+    projectIdFromRemote, projectIdContext, err := getParentProjectIdFromRemote(context, tmpProfile, regionValue)
+    assert.NotNil(t, err)
     assert.Equal(t, util.NullString, projectIdFromRemote)
-    assert.Nil(t, context)
+    assert.Nil(t, projectIdContext)
 }
 
 func TestGetProjectIdsFromRemote(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    projectIdsFromRemote, context := getParentProjectIdFromRemote(tmpProfile)
+    context := initializeNewCLIContext()
+    regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+    projectIdsFromRemote := getProjectIdsFromRemote(context, tmpProfile, regionValue)
     assert.Len(t, projectIdsFromRemote, 0)
-    assert.Nil(t, context)
 }
 
 func TestCreateProjectId(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    projectId, err := createProjectId(tmpProfile, "cn-north-7")
+    context := initializeNewCLIContext()
+    regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+    projectId, err := createProjectId(context, tmpProfile, regionValue)
     assert.NotNil(t, err)
     assert.Equal(t, util.NullString, projectId)
 }
@@ -59,7 +75,8 @@ func TestCreateProjectId(t *testing.T) {
 func TestGetPublicRegionList(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    publicRegionList, err := getPublicRegionList(tmpProfile, "cn-north-7")
+    regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+    publicRegionList, err := getPublicRegionList(tmpProfile, regionValue)
     assert.NotNil(t, err)
     assert.Nil(t, publicRegionList)
 }

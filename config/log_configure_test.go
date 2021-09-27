@@ -11,32 +11,34 @@ import (
 )
 
 func TestCheckLevel(t *testing.T) {
-    result, err := checkLevel("level", "test")
+    paramValue := &meta.UserParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
+    err := checkLevel(level, paramValue)
     assert.NotNil(t, err)
-    assert.Equal(t, -1, result)
-    result, err = checkLevel("level", "info")
+    paramValue = &meta.UserParamValue{Value: "info", IsEncrypt: false, IsCustom: false, HasParsed: false}
+    err = checkLevel(level, paramValue)
     assert.Nil(t, err)
-    assert.Equal(t, 4, result)
+    assert.Equal(t, 4, paramValue.IntValue)
 }
 
 func TestCheckIntTypeParam(t *testing.T) {
-    result, err := checkIntTypeParam(maxFileSize, "test")
+    paramValue := &meta.UserParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
+    err := checkIntTypeParam(maxFileSize, paramValue)
     assert.NotNil(t, err)
-    assert.Equal(t, -1, result)
-    result, err = checkIntTypeParam(maxFileSize, "-10")
+    paramValue = &meta.UserParamValue{Value: "-10", IsEncrypt: false, IsCustom: false, HasParsed: false}
+    err = checkIntTypeParam(maxFileSize, paramValue)
     assert.NotNil(t, err)
-    assert.Equal(t, -1, result)
-    result, err = checkIntTypeParam(maxFileSize, "10")
+    paramValue = &meta.UserParamValue{Value: "10", IsEncrypt: false, IsCustom: false, HasParsed: false}
+    err = checkIntTypeParam(maxFileSize, paramValue)
     assert.Nil(t, err)
-    assert.Equal(t, 10, result)
+    assert.Equal(t, 10, paramValue.IntValue)
 }
 
 func TestSetLogConfig(t *testing.T) {
-    paramMap := make(map[string]int)
-    paramMap[maxFileSize] = 10
-    paramMap[maxFileNum] = 3
-    paramMap[level] = 4
-    paramMap[retentionPeriod] = 30
+    paramMap := make(meta.UserParams)
+    paramMap[maxFileSize] = &meta.UserParamValue{Value: "10", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 10}
+    paramMap[maxFileNum] = &meta.UserParamValue{Value: "3", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 3}
+    paramMap[level] = &meta.UserParamValue{Value: "4", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 4}
+    paramMap[retentionPeriod] = &meta.UserParamValue{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 30}
     result := SetLogConfig(paramMap)
     assert.Nil(t, result)
 }

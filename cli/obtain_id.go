@@ -18,11 +18,23 @@ const (
     listRegionsApi     = "KeystoneListRegions/v3"
 )
 
+func getCliRequestFromCtx(ctx *Context) meta.CLIRequest {
+    cliRequest := ctx.command.definition.Request
+    if cliRequest.Headers == nil {
+        cliRequest.Headers = make(meta.UserParams)
+    }
+    if cliRequest.Cookie == nil {
+        cliRequest.Cookie = make(meta.UserParams)
+    }
+    ctx.debugRequest = cliRequest
+    return cliRequest
+}
+
 func sendRequestForId(ctx *Context) (*http.Response, error) {
     if ctx == nil || ctx.command == nil || ctx.command.definition == nil {
         return nil, fmt.Errorf("failed to obtain API details")
     }
-    cliRequest := ctx.command.definition.Request
+    cliRequest := getCliRequestFromCtx(ctx)
 
     err := ctx.buildQuery(&cliRequest)
     if err != nil {
@@ -39,12 +51,13 @@ func sendRequestForId(ctx *Context) (*http.Response, error) {
     }
 
     url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, cliRequest.Query)
+    debugUrl := constructUrl(cliRequest.Scheme, ctx.debugRequest.Host, ctx.debugRequest.Path, ctx.debugRequest.Query)
     request, err := http.NewRequest(cliRequest.Method, url, body)
     if err != nil {
         return nil, fmt.Errorf("failed to generate the request body: " + err.Error())
     }
-    util.CLIDebug("Request url is " + url)
-    err = getCredential(request, ctx.profile, ctx.profile.AuthMode)
+    util.CLIDebug("Request url is " + debugUrl)
+    err = getCredential(request, ctx.profile, ctx.profile.AuthMode, ctx.debugRequest.Host)
     if err != nil {
         return nil, err
     }
@@ -72,28 +85,36 @@ func parseResponseToMap(response *http.Response) (map[string]interface{}, error)
     return dataMap, nil
 }
 
-func setDomainIdByRemote(profile *config.Profile) {
-    var getDomainIdCtx = &Context{profile: profile}
-    region := profile.Region
-    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
-        region = defaultRegionValue
-    }
-    if err := checkAndGetAuthYaml(getDomainIdApi, region, getDomainIdCtx); err != nil {
-        util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
+func getDomainIdFromRemote(profile *config.Profile, regionValue *meta.UserParamValue) (string, error) {
+    getDomainIdCtx := initializeNewCLIContext()
+    getDomainIdCtx.profile = profile
+    if err := checkAndGetAuthYaml(getDomainIdApi, getDomainIdCtx, regionValue); err != nil {
         util.DebugAndLog("Failed to obtain the domain ID: " + err.Error())
-        return
+        return util.NullString, err
     }
     response, err := sendRequestForId(getDomainIdCtx)
     if err != nil {
-        util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
         util.DebugAndLog("Failed to send request when obtaining the domain ID: " + err.Error())
-        return
+        return util.NullString, err
     }
     domainId, err := parseDomainId(response)
     if err != nil {
-        util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
         util.DebugAndLog("Failed to parse the response when obtaining the domain ID: " + err.Error())
-        return
+        return util.NullString, err
+    }
+    return domainId, nil
+}
+
+func setDomainIdByRemote(cliContext *Context, profile *config.Profile, regionValue *meta.UserParamValue) {
+    domainId, err := getDomainIdFromRemote(profile, regionValue)
+    if err != nil || domainId == util.NullString {
+        if cliContext.command.customProfile != nil && cliContext.command.customProfile.DomainId != util.NullString {
+            util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE))
+            domainId = cliContext.command.customProfile.DomainId
+        } else {
+            util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
+            return
+        }
     }
     if err = profile.SetDomainId(config.DomainId, domainId); err != nil {
         util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
@@ -104,57 +125,61 @@ func setDomainIdByRemote(profile *config.Profile) {
 }
 
 // 根据profile中的认证信息获取父级project
-func getParentProjectIdFromRemote(profile *config.Profile) (string, *Context) {
-    region := profile.Region
-    if region == util.NullString {
+func getParentProjectIdFromRemote(cliContext *Context, profile *config.Profile, regionValue *meta.UserParamValue) (string, *Context, error) {
+    if regionValue.Value == util.NullString {
         util.DebugAndLog("Failed to obtain the project ID because the region parameter is empty.")
-        return util.NullString, nil
+        return util.NullString, nil, nil
     }
-    getProjectIdCtx := &Context{queryParams: []string{"--name=" + region}, profile: profile}
-    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
-        region = defaultRegionValue
-    }
-    if err := checkAndGetAuthYaml(getProjectIdApi, region, getProjectIdCtx); err != nil {
+    getProjectIdCtx := initializeNewCLIContext()
+    getProjectIdCtx.queryParams["name"] = regionValue
+    getProjectIdCtx.profile = profile
+    if err := checkAndGetAuthYaml(getProjectIdApi, getProjectIdCtx, regionValue); err != nil {
         util.DebugAndLog("Failed to obtain the project ID: " + err.Error())
-        return util.NullString, nil
+        return util.NullString, nil, err
     }
     response, err := sendRequestForId(getProjectIdCtx)
     if err != nil {
         util.DebugAndLog("Failed to send request when obtaining the project ID: " + err.Error())
-        return util.NullString, nil
+        return util.NullString, nil, err
     }
     projectId, isNeedCreateProject, err := parseParentProjectId(response)
     if err != nil {
         if isNeedCreateProject && profile.AuthMode == meta.XAuthToken && config.IsGlobalService {
             util.DebugAndLog("No project ID is available. Create a project ID.")
-            projectId, err = createProjectId(profile, region)
+            projectId, err = createProjectId(cliContext, profile, regionValue)
             if err != nil {
                 util.DebugAndLog("Failed to create project ID: " + err.Error())
-                return util.NullString, nil
+                return util.NullString, nil, err
             }
             util.CLIDebug("Project ID created.")
         } else {
             util.DebugAndLog("Failed to obtain the project ID: " + err.Error())
-            return util.NullString, nil
+            return util.NullString, nil, err
         }
     } else {
         util.CLIDebug("Project ID obtained.")
     }
-    return projectId, getProjectIdCtx
+    return projectId, getProjectIdCtx, nil
 }
 
 // 获取父级project_id,再根据父级project_id获取子project_id
-func getProjectIdsFromRemote(profile *config.Profile) map[string]string {
+func getProjectIdsFromRemote(cliContext *Context, profile *config.Profile, regionValue *meta.UserParamValue) map[string]string {
     projectIds := make(map[string]string)
-    parentProjectId, parentProjectIdCtx := getParentProjectIdFromRemote(profile)
+    parentProjectId, parentProjectIdCtx, err := getParentProjectIdFromRemote(cliContext, profile, regionValue)
+    if err != nil {
+        return projectIds
+    }
     if parentProjectId != util.NullString {
         projectIds[parentProjectId] = profile.Region
     }
     if parentProjectIdCtx == nil || parentProjectIdCtx.command == nil || parentProjectIdCtx.command.definition == nil {
         return projectIds
     }
-    parentProjectIdCtx.queryParams = []string{"--parent_id=" + parentProjectId, "--per_page=30", "--page=1"}
-    if parentProjectIdCtx.bodyParams != nil {
+    parentProjectIdCtx.queryParams = meta.UserParams{
+        "parent_id": &meta.UserParamValue{Value: parentProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true},
+        "per_page":  &meta.UserParamValue{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: true},
+        "page":      &meta.UserParamValue{Value: "1", IsCustom: false, IsEncrypt: false, HasParsed: true}}
+    if len(parentProjectIdCtx.bodyParams) > 0 {
         getAuthTemplate(parentProjectIdCtx.command.definition, parentProjectIdCtx.bodyParams)
     }
     response, err := sendRequestForId(parentProjectIdCtx)
@@ -166,11 +191,16 @@ func getProjectIdsFromRemote(profile *config.Profile) map[string]string {
     return projectIds
 }
 
-func setProjectIdByRemote(profile *config.Profile) {
-    projectId, _ := getParentProjectIdFromRemote(profile)
-    if projectId == util.NullString {
-        util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
-        return
+func setProjectIdByRemote(cliContext *Context, profile *config.Profile, regionValue *meta.UserParamValue) {
+    projectId, _, err := getParentProjectIdFromRemote(cliContext, profile, regionValue)
+    if err != nil || projectId == util.NullString {
+        if cliContext.command.customProfile != nil && cliContext.command.customProfile.ProjectId != util.NullString {
+            util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED_AND_USE_CURRENT_PROFILE))
+            projectId = cliContext.command.customProfile.ProjectId
+        } else {
+            util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
+            return
+        }
     }
     if err := profile.SetProjectId(userProjectId, projectId); err != nil {
         util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
@@ -179,24 +209,24 @@ func setProjectIdByRemote(profile *config.Profile) {
     }
 }
 
-func createProjectId(profile *config.Profile, region string) (string, error) {
-    publicRegionList, err := getPublicRegionList(profile, region)
+func createProjectId(cliContext *Context, profile *config.Profile, regionValue *meta.UserParamValue) (string, error) {
+    publicRegionList, err := getPublicRegionList(profile, regionValue)
     if err != nil {
         return util.NullString, err
     }
-    if !util.IsElemInSlice(region, publicRegionList) {
-        return util.NullString, fmt.Errorf("no permission to create project ID in %s", region)
+    if !util.IsElemInSlice(profile.Region, publicRegionList) {
+        return util.NullString, fmt.Errorf("no permission to create project ID in %s", profile.Region)
     }
 
     if profile.DomainId == util.NullString {
-        setDomainIdByRemote(profile)
+        setDomainIdByRemote(cliContext, profile, regionValue)
     }
 
-    createProjectIdCtx := &Context{
-        bodyParams: []string{"--project.name=" + region, "--project.parent_id=" + profile.DomainId},
-        profile:    profile,
-    }
-    if err := checkAndGetAuthYaml(createProjectIdApi, region, createProjectIdCtx); err != nil {
+    createProjectIdCtx := initializeNewCLIContext()
+    createProjectIdCtx.profile = profile
+    createProjectIdCtx.bodyParams["project.name"] = &meta.UserParamValue{Value: profile.Region}
+    createProjectIdCtx.bodyParams["project.parent_id"] = &meta.UserParamValue{Value: profile.DomainId}
+    if err := checkAndGetAuthYaml(createProjectIdApi, createProjectIdCtx, regionValue); err != nil {
         return util.NullString, fmt.Errorf("failed to create the project ID: " + err.Error())
     }
     response, err := sendRequestForId(createProjectIdCtx)
@@ -210,9 +240,9 @@ func createProjectId(profile *config.Profile, region string) (string, error) {
     return projectId, err
 }
 
-func getPublicRegionList(profile *config.Profile, region string) ([]string, error) {
+func getPublicRegionList(profile *config.Profile, regionValue *meta.UserParamValue) ([]string, error) {
     listRegionCtx := &Context{profile: profile}
-    if err := checkAndGetAuthYaml(listRegionsApi, region, listRegionCtx); err != nil {
+    if err := checkAndGetAuthYaml(listRegionsApi, listRegionCtx, regionValue); err != nil {
         return nil, fmt.Errorf("failed to obtain the public region: " + err.Error())
     }
     response, err := sendRequestForId(listRegionCtx)

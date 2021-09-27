@@ -355,9 +355,9 @@ func writeNewHcloudTool(body []byte, fileName string) (string, error) {
 
 // 交互式判断是否需要升级
 func isNeedUpdate() bool {
-    var inputStr string
-    util.Warnln(util.GetMessage(util.MSG_UPDATE_STATEMENT))
-    if _, err := fmt.Scanln(&inputStr); err != nil {
+    util.WarnWithOutLineWrap(util.GetMessage(util.MSG_UPDATE_STATEMENT))
+    inputStr, err := config.ReadPlainTextInput()
+    if err != nil {
         util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
         return false
     }
@@ -371,24 +371,17 @@ func isNeedUpdate() bool {
 }
 
 // cli工具版本更新
-func updateCli(singleCmd []string, write io.Writer) {
+func updateCli(ctx *Context) {
+    if ctx.command == nil {
+        return
+    }
     util.CLIDebug("DepositoryUrl is " + config.DepositoryUrl)
     util.CLIDebug("CliHome is " + util.CliHome)
     util.CLIDebug("CliFilePath is " + util.CliFileAbsPath)
-    operation := singleCmd[1]
     description := util.GetMessage(util.MSG_UPDATE_USAGE_TIP)
-
-    if util.IsHelp(singleCmd) {
-        config.SingleCmdHelpWithoutParam(operation, description, write)
+    if checkSingleCmdParam(ctx, description) {
         return
     }
-
-    if len(singleCmd) > 2 {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, singleCmd[2]))
-        config.SingleCmdHelpWithoutParam(operation, description, write)
-        return
-    }
-
     config.TimeoutMap[config.ReadTimeout] = updateReadTimeout * time.Second
     config.TimeoutMap[config.ConnectTimeout] = config.MaxConnectTimeout * time.Second
     // 校验版本，最新版本时返回“当前版本已是最新版本”，否则更新

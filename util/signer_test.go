@@ -187,10 +187,10 @@ func TestGetCredentialOBSAKSK(t *testing.T) {
     if err != nil {
         return
     }
-    err = GetCredentialOBSAKSK(request, "accessKey", "secretKey", NullString)
+    err = GetCredentialOBSAKSK(request, "accessKey", "secretKey", NullString, NullString)
     assert.Nil(t, err)
 
-    err = GetCredentialOBSAKSK(request, "accessKey", NullString, NullString)
+    err = GetCredentialOBSAKSK(request, "accessKey", NullString, NullString, NullString)
     assert.NotNil(t, err)
 }
 

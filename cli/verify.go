@@ -83,25 +83,21 @@ func getItemValueByName(inputs []string, target string) string {
     return util.NullString
 }
 
-func checkAndSetOutputParams(cliContext *Context, command *Command) error {
+func checkAndSetOutputParams(optionParams meta.UserParams, command *Command) error {
     command.Output = config.BuildInitOutputInfo()
-    paramSlice := cliContext.options
-    if len(paramSlice) == 0 {
+    if len(optionParams) == 0 {
         return nil
     }
     var tableParam [4]string
     // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值; 3.json-filter的值
-    for _, inputParam := range paramSlice {
-        paramKey, paramValue := getParamDetail(inputParam)
-        if strings.TrimSpace(paramValue) == util.NullString {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
-        }
-        for k, v := range config.OutputFormatParams {
-            if paramKey == v || paramKey == config.ReservedParamLib[v] {
-                tableParam[k] = paramValue
-                config.SetOutputParamKey(command.Output, paramKey)
-                break
+    for k, v := range config.OutputFormatParams {
+        paramKey, paramValue := config.GetReservedParamValue(optionParams, v)
+        if len(paramKey) > 0 {
+            if strings.TrimSpace(paramValue.Value) == util.NullString {
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
             }
+            tableParam[k] = paramValue.Value
+            config.SetOutputParamKey(command.Output, paramKey)
         }
     }
     if len(tableParam[3]) != 0 {
@@ -121,11 +117,10 @@ func checkAndSetOutputParams(cliContext *Context, command *Command) error {
     return nil
 }
 
-func isMetaCmdValid(metaCommand []string) bool {
-    metaParam := metaCommand[2:]
-    for _, param := range metaParam {
-        if !strings.EqualFold(param, clear) {
-            util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, param))
+func isMetaCmdValid(metaCommand meta.UserParams) bool {
+    for paramKey := range metaCommand {
+        if !strings.EqualFold(paramKey, clear) {
+            util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
             return false
         }
     }
@@ -133,30 +128,36 @@ func isMetaCmdValid(metaCommand []string) bool {
     return true
 }
 
-func getParamMapAndCheck(operation string, cmdStr []string) (map[string]string, error) {
-    if strings.EqualFold(operation, config.TestOperation) || strings.EqualFold(operation, config.InitOperation) {
-        if len(cmdStr) > 3 {
-            return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, cmdStr[3]))
-        }
-        return nil, nil
-    } else if err := checkParamsFormat(cmdStr[3:]); err != nil {
-        return nil, err
+func getParamMapAndCheck(ctx *Context) error {
+    validParamMap, ok := systemParamMap[ctx.command.service]
+    if !ok {
+        return nil
     }
-    paramMap := parseInputParamToMap(cmdStr[3:])
-    return paramMap, CheckSystemParams(paramMap, config.ConfigureParams[operation])
+    validParams, ok := validParamMap[ctx.command.operation]
+    if !ok {
+        return nil
+    }
+    if err := checkSystemParamKey(ctx.inputParams, validParams); err != nil {
+        return err
+    }
+
+    if err := config.CheckSystemParamValue(ctx.inputParams, validParams, ctx.command.operation == config.SetOperation); err != nil {
+        // 因为入参的混乱,即有可能包含cli-xx和xx的任何数据,在此时对入参进行清理和归整
+        return err
+    }
+    return nil
 }
 
-func checkMultiCmdInput(multiLevelCmd, checkParamSlice []string) bool {
-    if len(multiLevelCmd) < 3 {
-        util.UseError.Errorln(util.GetMessage(util.MSG_OPERATION_NO_ERROR))
+// 校验系统命令的operation是否合法
+func checkMultiCmdInput(command *Command, checkParamSlice []string) bool {
+    if command.operation == util.NullString {
+        if !command.isHelp {
+            util.UseError.Errorln(util.GetMessage(util.MSG_OPERATION_NO_ERROR))
+        }
         return false
     }
-    operation := multiLevelCmd[2]
-    if isHelpParam(operation) {
-        return false
-    }
-    if !util.IsContainParam(operation, checkParamSlice) {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, operation))
+    if !util.IsContainParam(command.operation, checkParamSlice) {
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, command.operation))
         return false
     }
 
@@ -200,26 +201,60 @@ func isInParamWhitelist(param meta.InnerParam, serviceCategory string) bool {
     return util.IsContainParam(param.ParamName, whiteList) && param.Position == string(header)
 }
 
-func isJsonInput(inputParams []string) bool {
-    for jj := 0; jj < len(inputParams); jj++ {
-        inputParam := inputParams[jj]
-        paramKey, _ := getParamDetail(inputParam)
-        if paramKey == config.JsonInput || paramKey == config.JsonInputWithCli {
-            util.Warnln(util.GetMessage(util.MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS))
-            return true
-        }
+func isJsonInput(command *Command, inputParams meta.UserParams) (bool, error) {
+    jsonInputKey, jsonInputValue := config.GetReservedParamValueAndWarning(inputParams, config.JsonInput, command.isAutoComplete)
+    if jsonInputKey == util.NullString {
+        return false, nil
     }
-
-    return false
+    if jsonInputKey == config.JsonInputWithCli {
+        return true, parseJsonInputParamValue(command, inputParams, jsonInputValue, jsonInputKey)
+    } else {
+        _, customizeBodyApi := isSpecialServiceApi(command.service, command.operation)
+        if !customizeBodyApi {
+            jsonInputValue.ParamType = meta.SysAndApiTypeParam
+            // 非特殊接口不需要询问用户参数位置归属,直接返回jsonInput的值
+            return true, parseJsonInputParamValue(command, inputParams, jsonInputValue, jsonInputKey)
+        }
+        systemParam, both, err := isInCustomizeBody(jsonInputKey, jsonInputValue.Value, customizeBodyApi)
+        if err != nil {
+            return true, err
+        }
+        if systemParam {
+            jsonInputValue.ParamType = meta.SystemTypeParam
+            // 特殊接口,经用户确认将jsonInput作为系统参数,则返回当前jsonInput数据,同时标识当前jsonInput参数是系统参数,避免transformParam()时再次询问用户
+            return true, parseJsonInputParamValue(command, inputParams, jsonInputValue, jsonInputKey)
+        }
+        if both {
+            jsonInputValue.ParamType = meta.SysAndApiTypeParam
+            return true, parseJsonInputParamValue(command, inputParams, jsonInputValue, jsonInputKey)
+        }
+        jsonInputValue.ParamType = meta.ApiTypeParam
+    }
+    return false, nil
 }
 
-func checkRequiredParam(command *Command, inputParams []string) error {
-    requiredParams := getRequiredParams(command)
+// 当用户已确认jsonInput的参数是系统参数时，解析jsonInput的参数值
+func parseJsonInputParamValue(command *Command, inputParams meta.UserParams, jsonInputValue *meta.UserParamValue, jsonInputKey string) error {
+    util.Warnln(util.GetMessage(util.MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS))
+    if jsonInputValue.Value == util.NullString {
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, jsonInputKey))
+    }
+    if err := parseCustomParamValue(jsonInputValue, command, inputParams, jsonInputKey); err != nil {
+        return err
+    }
+    command.jsonInputInfo = &jsonInputInfo{key: jsonInputKey, value: jsonInputValue.Value}
+    return nil
+}
 
-    if len(requiredParams) == 0 || isJsonInput(inputParams) {
+func checkRequiredParam(command *Command, inputParams meta.UserParams) error {
+    jsonInput, err := isJsonInput(command, inputParams)
+    if err != nil {
+        return err
+    }
+    requiredParams := getRequiredParams(command)
+    if len(requiredParams) == 0 || jsonInput {
         return nil
     }
-
     var isMissRequire bool
     var missedRequiredParam []string
     for ii := 0; ii < len(requiredParams); ii++ {
@@ -230,10 +265,7 @@ func checkRequiredParam(command *Command, inputParams []string) error {
         if isInParamWhitelist(requireParam, command.serviceCategory) {
             continue
         }
-
-        for jj := 0; jj < len(inputParams); jj++ {
-            inputParam := inputParams[jj]
-            paramKey, _ := getParamDetail(inputParam)
+        for paramKey := range inputParams {
             originParamKey := replaceDigits(paramKey)
             requireParam := requireParam.ParamName
             if paramMach, _ := checkIsParamObject(requireParam, originParamKey); paramMach {
@@ -241,7 +273,6 @@ func checkRequiredParam(command *Command, inputParams []string) error {
                 break
             }
         }
-
         if isMissRequire {
             missedRequiredParam = append(missedRequiredParam, requireParam.ParamName)
         }
@@ -251,13 +282,13 @@ func checkRequiredParam(command *Command, inputParams []string) error {
         return nil
     }
     if len(missedRequiredParam) == 1 {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, missedRequiredParam[0]))
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, missedRequiredParam[0]))
     }
-    if len(missedRequiredParam) > maxParamPrintCount {
+    if len(missedRequiredParam) >= maxParamPrintCount {
         missedRequiredParam = append(missedRequiredParam[:maxParamPrintCount], "...")
     }
     requiredParamStr := util.NewlineSeparator + strings.Join(missedRequiredParam, util.NewlineSeparator)
-    return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requiredParamStr))
+    return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requiredParamStr))
 }
 
 // 将参数中数组的索引转为模板中的N
@@ -340,11 +371,11 @@ func resumeDigits(srcString string, templateString string) (dstString string) {
     return dstString[1:]
 }
 
-func checkAndSetParamValue(upItem *interface{}, index int, paramKey, paramValue string, innerParam meta.InnerParam) error {
+func checkAndSetParamValue(upItem *interface{}, index int, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error {
     if upItemMap, ok := (*upItem).(map[string]interface{}); ok {
         if strings.HasPrefix(innerParam.ParamType, util.ParamTypeNonFlag) {
             // 此处为处理“not”下的参数类型赋值，包括“!array”和“!object”；参数类型有“not”标记，即不确定其类型时，直接赋值，不做类型转换
-            upItemMap[paramKey] = paramValue
+            upItemMap[paramKey] = valueForDryRun(paramValue)
             return nil
         }
         if paramFunc, ok := parseParamKeyAndValue[innerParam.ParamType]; ok {
@@ -375,15 +406,12 @@ func getAndCheckArrayIdx(paraName, key string) (int, error) {
     return arrayIdx, nil
 }
 
-func getContentTypeParam(headers []string) bool {
-    headerLen := len(headers)
-    for index := 0; index < headerLen; index++ {
-        itemKey, _ := getParamDetail(headers[index])
-        if strings.EqualFold(contentTypeKey, itemKey) {
+func getContentTypeParam(headers meta.UserParams) bool {
+    for key := range headers {
+        if strings.EqualFold(contentTypeKey, key) {
             return true
         }
     }
-
     return false
 }
 
@@ -462,32 +490,20 @@ func preProcessCommand(commandStr []string) {
     }
 }
 
-// 校验只有hcloud或只有hcloud和参数的命令
-func preCheckHelp(input []string) (bool, error) {
-    if len(input) < 2 {
-        return true, nil
-    }
-
-    if isParam(input[1]) {
-        if util.IsHelp(input) {
-            return true, nil
-        }
-        return false, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_UNKNOW_COMMAND_ERROR, input[1]))
-    }
-    return false, nil
-}
-
-func removeSystemParam(inputParams []string, targetParams ...string) []string {
-    // 移除--debug, -y, --dryrun 选项
-    for i := len(inputParams) - 1; i >= 0; i-- {
+func removeSystemParam(inputParams meta.UserParams, targetParams ...string) {
+    // 移除--debug,-y,--dryrun,--help等选项.因入参中此参数可忽略大小写,故使用strings.EqualFold()
+    targetKeyInMap := make([]string, 0)
+    for paramKey, paramValue := range inputParams {
         for _, v := range targetParams {
-            if strings.EqualFold(inputParams[i], v) {
-                inputParams = append(inputParams[:i], inputParams[i+1:]...)
+            if strings.EqualFold(paramKey, v) && paramValue.Value == util.NullString {
+                targetKeyInMap = append(targetKeyInMap, paramKey)
                 break
             }
         }
     }
-    return inputParams
+    for _, paramKey := range targetKeyInMap {
+        delete(inputParams, paramKey)
+    }
 }
 
 // 判断是否为交互模式（默认为非交互模式）
@@ -501,137 +517,134 @@ func SetCliIsMutual(commandStr []string) {
 }
 
 // 校验参数的格式是否合法；同时预处理readTimeout和connectTimeout的值:默认cli-xxx优先处理
-func checkParamsFormatAndTimeoutParams(commandParam []string) error {
-    var paramsMap = make(map[string]string)
-    for _, v := range commandParam {
-        if !checkParamFormat(v) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, v))
-        }
-        paramKey, paramValue := getParamDetail(v)
-        if util.IsElemInSlice(paramKey, timeoutParamList) {
-            paramsMap[paramKey] = paramValue
-        }
-    }
-
+func checkTimeoutParams(context *Context) error {
     // 设置readTimeout的值
-    isReadTimeoutFromCommand, err := setTimeoutByCondition(paramsMap, config.ReadTimeout, config.ReadTimeoutWithCli, config.MaxReadTimeout)
+    readTimeoutInCommand, err := setTimeoutByCondition(context, config.ReadTimeout, config.MaxReadTimeout)
     if err != nil {
         return err
     }
     // 设置connectTimeout的值
-    isConnectTimeoutFromCommand, err := setTimeoutByCondition(paramsMap, config.ConnectTimeout, config.ConnectTimeoutWithCli, config.MaxConnectTimeout)
+    connectTimeoutInCommand, err := setTimeoutByCondition(context, config.ConnectTimeout, config.MaxConnectTimeout)
     if err != nil {
         return err
     }
 
-    if isReadTimeoutFromCommand && isConnectTimeoutFromCommand {
-        util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %gs and %gs respectively.", config.TimeoutMap[config.ReadTimeout].Seconds(), config.TimeoutMap[config.ConnectTimeout].Seconds()))
+    if readTimeoutInCommand.Value != util.NullString && connectTimeoutInCommand.Value != util.NullString {
+        util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %ss and %ss respectively.", valueForDebug(readTimeoutInCommand), valueForDebug(connectTimeoutInCommand)))
         return nil
     }
-
-    var profileName string
-    if val, ok := paramsMap[config.ProfileFieldWithCli]; ok {
-        profileName = val
-    } else if val, ok := paramsMap[config.ProfileField]; ok {
-        profileName = val
+    if context.command.customProfile == nil {
+        currentProfile, err := getApiCommandCustomProfile(*(context.command), context.inputParams, config.ReadTimeout)
+        if err != nil {
+            util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %gs and %gs respectively.", config.TimeoutMap[config.ReadTimeout].Seconds(), config.TimeoutMap[config.ConnectTimeout].Seconds()))
+            return nil
+        }
+        context.command.customProfile = &currentProfile
     }
-
     // 从配置文件中取值
-    currentProfile, err := config.GetProfile(profileName)
-    if err == nil {
-        if !isConnectTimeoutFromCommand && currentProfile.ConnectTimeout > 0 {
-            config.TimeoutMap[config.ConnectTimeout] = time.Duration(currentProfile.ConnectTimeout) * time.Second
-        }
-        if !isReadTimeoutFromCommand && currentProfile.ReadTimeout > 0 {
-            config.TimeoutMap[config.ReadTimeout] = time.Duration(currentProfile.ReadTimeout) * time.Second
-        }
+    if readTimeoutInCommand.Value == util.NullString && context.command.customProfile.ReadTimeout > 0 {
+        config.TimeoutMap[config.ReadTimeout] = time.Duration(context.command.customProfile.ReadTimeout) * time.Second
+        readTimeoutInCommand.Value = strconv.Itoa(context.command.customProfile.ReadTimeout)
     }
-    util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %gs and %gs respectively.", config.TimeoutMap[config.ReadTimeout].Seconds(), config.TimeoutMap[config.ConnectTimeout].Seconds()))
+    if connectTimeoutInCommand.Value == util.NullString && context.command.customProfile.ConnectTimeout > 0 {
+        config.TimeoutMap[config.ConnectTimeout] = time.Duration(context.command.customProfile.ConnectTimeout) * time.Second
+        connectTimeoutInCommand.Value = strconv.Itoa(context.command.customProfile.ConnectTimeout)
+    }
+    util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %ss and %ss respectively.", valueForDebug(readTimeoutInCommand), valueForDebug(connectTimeoutInCommand)))
     return nil
 }
 
 // true代表timeout的值是从命令行输入的参数中获取
-func setTimeoutByCondition(timeoutMap map[string]string, timeout, timeoutWithCli string, maxTimeout int) (bool, error) {
-    if timeoutWithCliStr, ok := timeoutMap[timeoutWithCli]; ok {
-        return true, setTimeout(timeoutWithCli, timeoutWithCliStr, maxTimeout)
-    } else if timeoutStr, ok := timeoutMap[timeout]; ok {
-        return true, setTimeout(timeout, timeoutStr, maxTimeout)
+func setTimeoutByCondition(context *Context, standardTimeoutParam string, maxTimeout int) (*meta.UserParamValue, error) {
+    timeoutKey, timeoutValue := config.GetReservedParamValue(context.inputParams, standardTimeoutParam)
+    if timeoutKey == util.NullString {
+        return &meta.UserParamValue{}, nil
     }
-    return false, nil
+    err := parseCustomParamValue(timeoutValue, context.command, context.inputParams, timeoutKey)
+    if err != nil {
+        return &meta.UserParamValue{}, err
+    }
+    err = setTimeout(standardTimeoutParam, timeoutValue, maxTimeout)
+    return timeoutValue, err
 }
 
-func setTimeout(key, value string, maxTimeout int) error {
-    timeout, err := strconv.Atoi(value)
+func setTimeout(key string, value *meta.UserParamValue, maxTimeout int) error {
+    timeout, err := strconv.Atoi(value.Value)
     if err != nil || timeout <= 0 || timeout > maxTimeout {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, key, fmt.Sprintf("min=%d,max=%d", config.MinTimeout, maxTimeout)))
     }
-    key = strings.TrimPrefix(key, config.CLIParamPrefix)
     config.TimeoutMap[key] = time.Duration(timeout) * time.Second
+    value.IntValue = timeout
     return nil
 }
 
-func checkLogSetParam(paramMap map[string]string) (map[string]int, error) {
-    logMap := make(map[string]int, 4)
-    if len(paramMap) == 0 {
-        return logMap, fmt.Errorf(util.GetMessage(util.MSG_PARAM_NO_ERROR))
-    }
-    for k, v := range paramMap {
-        operationFunc, ok := config.LogCheckOperations[k]
-        if !ok {
-            return logMap, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, k))
+// 校验系统级命令的参数是否是该命令允许输入的参数；同时校验参数是否输入了多种指定output类型的参数
+func checkSystemParamKey(userParams meta.UserParams, sysParam []string) error {
+    if len(sysParam) == 0 {
+        if len(userParams) > 0 {
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(userParams)))
         }
-        value, err := operationFunc(k, v)
-        if err != nil {
-            return logMap, err
-        }
-        logMap[k] = value
-    }
-    return logMap, nil
-}
-
-func checkParams(serviceCmd []string) error {
-    if util.IsHelp(serviceCmd) {
         return nil
     }
-    return checkParamsFormatAndTimeoutParams(serviceCmd)
-}
-
-// 校验系统级命令的参数是否是该命令允许输入的参数；同时校验参数是否输入了多种指定output类型的参数
-func CheckSystemParams(paramMap map[string]string, sysParam []string) error {
     var flag bool
     jMESPathParam := []string{config.JsonFilter, config.JsonFilterWithCli}
     tableOutputParam := []string{config.OutputRows, config.OutputCols, config.OutputNum, config.OutputRowsWithCli, config.OutputColsWithCli, config.OutputNumWithCli}
     jMESParam := false
     tableParam := false
-    for k := range paramMap {
+    for paramKey, userParamValue := range userParams {
         flag = false
         for _, param := range sysParam {
             // 若参数等于系统参数或带cli-前缀的系统参数
-            if k == param || k == config.ReservedParamLib[param] {
+            if paramKey == param {
+                flag = true
+                break
+            }
+            cliParam, ok := config.ReservedParamLib[param]
+            if ok && paramKey == cliParam {
                 flag = true
                 break
             }
         }
         if !flag {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, k))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
         }
 
-        if paramMap[k] == util.NullString {
-            cliKey, ok := paramMap[config.ReservedParamLib[k]]
+        if userParamValue.Value == util.NullString {
+            cliUserKey, ok := config.ReservedParamLib[paramKey]
             if !ok {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, k))
-            } else if cliKey == util.NullString {
-                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.ReservedParamLib[k]))
+                return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+            }
+            cliUserValue, ok := userParams[cliUserKey]
+            if !ok {
+                return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, paramKey))
+            } else if cliUserValue.Value == util.NullString {
+                return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, cliUserKey))
             }
         }
-        if util.IsElemInSlice(k, jMESPathParam) {
+        if util.IsElemInSlice(paramKey, jMESPathParam) {
             jMESParam = true
-        } else if util.IsElemInSlice(k, tableOutputParam) {
+        } else if util.IsElemInSlice(paramKey, tableOutputParam) {
             tableParam = true
         }
         if jMESParam && tableParam {
-            return fmt.Errorf(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
+            return util.UseError.FormatError(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
         }
     }
     return nil
+}
+
+// 提示不正确的参数列表,默认提示前三个,超过的用...代替
+func buildInvalidParamMess(userParams meta.UserParams) string {
+    var param string
+    var index int
+    for paramKey := range userParams {
+        if index < config.DefaultWrongParamNumInMess {
+            param += paramKey + util.Comma
+            index++
+            continue
+        }
+        param = strings.TrimSuffix(param, util.Comma) + "..."
+        return param
+    }
+    return strings.TrimSuffix(param, util.Comma)
 }

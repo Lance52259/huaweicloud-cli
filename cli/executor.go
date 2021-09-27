@@ -6,6 +6,7 @@ import (
     "encoding/json"
     "fmt"
     "hwcloudcli/config"
+    "hwcloudcli/devstar"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
@@ -87,14 +88,14 @@ func checkServiceValid(service string, serviceDefinitionList []meta.ServiceDefin
     return util.NullString, util.NullString, false
 }
 
-func isOperationValid(command *Command, operation string) (*meta.OperationList, error) {
+func isOperationValid(command *Command) (*meta.OperationList, error) {
     operations, isLocalCache, err := getServiceOperations(command.service, command.isAutoComplete)
     if err != nil {
         util.CliLogError(err)
         return nil, err
     }
 
-    standardOperation, opeDef, opeErr := apiContainParamIgnoreCase(operation, operations)
+    standardOperation, opeDef, opeErr := apiContainParamIgnoreCase(command.operation, operations)
     if opeErr == nil {
         command.operation = standardOperation
         command.operationDefinition = opeDef
@@ -122,7 +123,7 @@ func isOperationValid(command *Command, operation string) (*meta.OperationList, 
         newCache.Write()
     }
 
-    standardOperation, opeDef, opeErr = apiContainParamIgnoreCase(operation, remoteOperations)
+    standardOperation, opeDef, opeErr = apiContainParamIgnoreCase(command.operation, remoteOperations)
     if opeErr == nil {
         command.operation = standardOperation
         command.operationDefinition = opeDef
@@ -131,53 +132,40 @@ func isOperationValid(command *Command, operation string) (*meta.OperationList, 
     return remoteOperations, opeErr
 }
 
-func checkServiceAndOperation(commandStr []string, command *Command, write io.Writer) bool {
-    service := commandStr[1]
-    if isParam(service) {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_UNKNOW_COMMAND_ERROR, service))
-        fmt.Println()
-        util.Warnln(util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
+func checkServiceAndOperation(context *Context) bool {
+    if context.command == nil {
         return false
     }
-
-    standardService, category, err := isServiceValid(service, command.isAutoComplete)
+    standardService, category, err := isServiceValid(context.command.service, context.command.isAutoComplete)
     if err != nil {
         util.Errorln(err)
         fmt.Println()
         util.Warnln(util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
         return false
     }
-    command.service = standardService
-    command.serviceCategory = category
+    context.command.service = standardService
+    context.command.serviceCategory = category
     util.SetCliLoggerFormat(standardService, util.NullString)
     // hcloud service
-    if len(commandStr) == 2 {
-        command.help(commandStr, write)
-        return false
-    }
-
-    operation := commandStr[2]
-
-    // hcloud service --help
-    if isParam(operation) {
-        if !isHelpParam(operation) {
-            util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
-            util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, standardService)))
+    if context.command.operation == util.NullString {
+        if len(context.inputParams) == 0 || context.command.isHelp {
+            context.command.help(context.inputParams, context.Write)
             return false
         }
-        command.help(commandStr, write)
+        util.UseError.Errorln(util.GetMessage(util.MSG_OPERATION_NOT_INPUTED_ERROR))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, standardService)))
         return false
     }
 
-    operationList, err := isOperationValid(command, operation)
+    operationList, err := isOperationValid(context.command)
     if err != nil {
         util.Errorln(err)
         fmt.Println()
-        AssociationService(write, operationList, standardService, operation)
+        AssociationService(context.Write, operationList, standardService, context.command.operation)
         return false
     }
-    util.SetCliLoggerFormat(command.service, command.operation)
-    command.isMultiple = operationList.IsMultiple
+    util.SetCliLoggerFormat(context.command.service, context.command.operation)
+    context.command.isMultiple = operationList.IsMultiple
     return true
 }
 
@@ -198,8 +186,11 @@ func getFileDirAndName(paramValue string) (string, string, error) {
 }
 
 func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
-    paramKey, paramValue := getParamDetail(cliContext.pathParams[0])
-    realPath, err := util.CheckUploadFileSize(paramValue, paramKey, util.MaxUploadFileSize)
+    paramValue, ok := cliContext.pathParams[objectName]
+    if !ok {
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, objectName))
+    }
+    realPath, err := util.CheckUploadFileSize(paramValue.Value, objectName, util.MaxUploadFileSize)
     if err != nil {
         return err
     }
@@ -213,9 +204,9 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
     jsonBytes, err := ioutil.ReadFile(realPath)
     if err != nil {
         if os.IsPermission(err) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_PARAM_FILE_PERMISSION_ERROR, paramKey))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_PARAM_FILE_PERMISSION_ERROR, objectName))
         }
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, paramKey, err.Error()))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR, objectName, err.Error()))
     }
     cliRequest.Body = jsonBytes
     return nil
@@ -224,16 +215,18 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
 func obsSaveFile(result string, response *http.Response, cliContext *Context) error {
     processOutput(result, cliContext.command.Output)
 
-    _, paramValue := getParamDetail(cliContext.pathParams[0])
-    dir, objectName, err := getFileDirAndName(paramValue)
+    paramValue, ok := cliContext.pathParams[objectName]
+    if !ok {
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, objectName))
+    }
+    dir, objectName, err := getFileDirAndName(paramValue.Value)
     if err != nil {
         return util.UseError.FormatError(err)
     }
 
     if config.IsPathExist(filepath.Join(dir, objectName)) && !config.IsMutual {
-        var inputStr string
-        util.Warnln(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT))
-        _, err = fmt.Scanln(&inputStr)
+        util.WarnWithOutLineWrap(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT))
+        inputStr, err := config.ReadPlainTextInput()
         if err != nil {
             return util.UseError.FormatError(err)
         }
@@ -278,26 +271,25 @@ func initObsOperation(command *Command) {
     }
 }
 
-func constructCommand(commandStr []string, command *Command) (region string, regionIndex int, err error) {
-    regionIndex = config.IndexInitValue
-    command.isHelp = util.IsHelp(commandStr)
+func constructCommand(command *Command, userParams meta.UserParams) (*meta.UserParamValue, error) {
     command.commandType = service
-
-    region, regionIndex = getRegionForYaml(commandStr, command.service, command.operation, command.isHelp)
-
-    if err = checkRegion(command, region, regionIndex); err != nil {
-        return
+    region, regionIndex, err := getRegionForYaml(command, userParams)
+    if err != nil {
+        return region, err
+    }
+    if err = checkRegion(command, region.Value, regionIndex); err != nil {
+        return region, err
     }
     // 根据region信息添加接口版本信息
-    addApiVersionInfo(command, region)
+    addApiVersionInfo(command, region.Value)
     util.SetCliLoggerFormat(command.service, command.operation)
     if command.definition, err = getProductTemplate(command, region); err != nil {
         util.CliLogError(err)
-        return
+        return region, err
     }
     command.setServiceCustomOperation()
     ParamsLib = getParamsLib(command.definition)
-    return
+    return region, nil
 }
 
 // 校验获取的region是否当前接口可用
@@ -306,7 +298,7 @@ func checkRegion(command *Command, region string, regionIndex int) error {
         if command.isHelp {
             return nil
         }
-        if regionIndex == config.CliRegionMark {
+        if regionIndex == config.CliRegionInCommandMark {
             return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.RegionWithCli))
         }
         if regionIndex != config.IndexInitValue {
@@ -325,7 +317,7 @@ func checkRegion(command *Command, region string, regionIndex int) error {
         return nil
     }
     if !isLocal {
-        return getRegionErrorMessage(regionList.RegionList, region, regionIndex)
+        return getRegionErrorMessage(regionList.RegionList, regionIndex)
     }
     remoteRegionList, err := getApiRegionListFromRemote(command.service, config.RegionListUrl, strings.Split(command.operation, util.RefSeparator))
     if err != nil {
@@ -343,7 +335,7 @@ func checkRegion(command *Command, region string, regionIndex int) error {
     if util.IsElemInSlice(region, remoteRegionList.RegionList) {
         return nil
     }
-    return getRegionErrorMessage(remoteRegionList.RegionList, region, regionIndex)
+    return getRegionErrorMessage(remoteRegionList.RegionList, regionIndex)
 }
 
 // 根据用户输入的接口名和region，拼接接口的版本信息
@@ -381,180 +373,166 @@ func addApiVersionInfo(command *Command, region string) {
 }
 
 // 获取region报错信息
-func getRegionErrorMessage(regionList []string, region string, regionIndex int) error {
+func getRegionErrorMessage(regionList []string, regionIndex int) error {
     var regionStr string
     for _, tempRegion := range regionList {
         regionStr = regionStr + util.NewlineSeparator + tempRegion
     }
-    if regionIndex == config.CliRegionMark {
+    if regionIndex == config.CliRegionInCommandMark {
         // 如果有cli-region标识，提示cli-region参数不正确
-        return util.UseError.FormatError(util.GetMessageWithThreeParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, region, regionStr))
+        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, regionStr))
     }
-    return util.UseError.FormatError(util.GetMessageWithThreeParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region, region, regionStr))
+    return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region, regionStr))
 }
 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
-func getRegionForYaml(commandStr []string, service, operation string, isAutoComplete bool) (string, int) {
-    regionAndProfileValue, regionIndexTemp := getRegionAndProfileValue(commandStr)
-    // regionAndProfileValue索引位与对应的值: 0.cli-region的值;1.region的值;2.cli-profile的值;3.profile的值
-    if regionAndProfileValue[0] != util.NullString || regionIndexTemp == config.CliRegionMark && !isAutoComplete {
+func getRegionForYaml(command *Command, params meta.UserParams) (*meta.UserParamValue, int, error) {
+    regionKey, regionValue := config.GetReservedParamValueAndWarning(params, config.Region, command.isAutoComplete)
+
+    if (regionKey == config.RegionWithCli && regionValue.Value != util.NullString) ||
+        (regionKey == config.RegionWithCli && regionValue.Value == util.NullString && !command.isAutoComplete) {
         // 命令中有cli-region时,直接返回cli-region的值,并获得cli-region的标识值-2,方便校验region时的错误提示
-        return regionAndProfileValue[0], regionIndexTemp
+        err := parseCustomParamValue(regionValue, command, params, regionKey)
+        return regionValue, config.CliRegionInCommandMark, err
     }
-    if regionAndProfileValue[1] != util.NullString {
-        if isAutoComplete {
-            // 自动补全或--help时,无cli-region参数的情况下,直接返回当前接口中的region值
-            return regionAndProfileValue[1], regionIndexTemp
+    if regionKey == config.Region {
+        if command.isAutoComplete || command.isHelp {
+            // 自动补全时,无cli-region参数的情况下,直接返回当前接口中的region值
+            err := parseCustomParamValue(regionValue, command, params, regionKey)
+            return regionValue, config.RegionInCommandMark, err
         }
-        isSpecialServerApi, isCustomizeBodyApi := isSpecialServiceApi(service, operation)
-        if !isSpecialServerApi {
-            // 非特殊接口不需要询问用户参数位置归属,直接返回region的值
-            return regionAndProfileValue[1], config.IndexInitValue
+        regionConflictApi, customizeBodyApi := isSpecialServiceApi(command.service, command.operation)
+        if !regionConflictApi {
+            regionValue.ParamType = meta.SysAndApiTypeParam
+            // 非特殊接口不需要询问用户参数位置归属,直接返回region的值,并标识region的标识值0,方便校验region时的错误提示
+            err := parseCustomParamValue(regionValue, command, params, regionKey)
+            return regionValue, config.RegionInCommandMark, err
         }
-        systemParam, _, both, err := isInCustomizeBody(config.Region, regionAndProfileValue[1], isCustomizeBodyApi)
+        systemParam, both, err := isInCustomizeBody(config.Region, regionValue.Value, customizeBodyApi)
         if err != nil {
-            util.Errorln(err)
-            return util.NullString, config.IndexInitValue
+            return regionValue, config.RegionInCommandMark, err
         }
         if systemParam {
-            // 特殊接口,经用户确认将region作为系统参数,则返回当前region索引位,在获取yaml成功后移除当前命令行中的region,避免transformParam()时再次询问用户
-            return regionAndProfileValue[1], regionIndexTemp
+            // 特殊接口,经用户确认将region作为系统参数,则返回当前region值及标识值0,同时标识当前region参数是系统参数,避免transformParam()时再次询问用户
+            regionValue.ParamType = meta.SystemTypeParam
+            err := parseCustomParamValue(regionValue, command, params, regionKey)
+            return regionValue, config.RegionInCommandMark, err
         }
         if both {
-            // 特殊接口,经用户确认将region同时作为系统参数和接口参数,则返回当前region,索引位返回-1,表示不移除当前region
-            return regionAndProfileValue[1], config.IndexInitValue
+            regionValue.ParamType = meta.SysAndApiTypeParam
+            // 特殊接口,经用户确认将region同时作为系统参数和接口参数,则返回当前region,并标识region的标识值0,方便校验region时的错误提示
+            err := parseCustomParamValue(regionValue, command, params, regionKey)
+            return regionValue, config.RegionInCommandMark, err
         }
-        regionIndexTemp = config.IndexInitValue
-    } else if regionIndexTemp != config.IndexInitValue && !isAutoComplete {
-        return regionAndProfileValue[1], regionIndexTemp
+        regionValue.ParamType = meta.ApiTypeParam
     }
-    // 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,本方法前文中也未能给region赋值,则需要从profile里获取region信息
-    var region string
-    if regionIndexTemp == config.IndexInitValue {
-        region = getRegionValueFromCmdProfile(regionAndProfileValue[2], regionAndProfileValue[3])
+    // 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,则需要从profile里获取region信息,并标识region的标识值-1,方便校验region时的错误提示
+    if command.customProfile == nil {
+        profile, err := getApiCommandCustomProfile(*command, params, config.Region)
+        if err != nil {
+            if command.isHelp {
+                return &meta.UserParamValue{}, config.IndexInitValue, nil
+            }
+            return &meta.UserParamValue{}, config.IndexInitValue, err
+        }
+        command.customProfile = &profile
     }
-    return region, regionIndexTemp
+    return &meta.UserParamValue{Value: command.customProfile.Region, IsEncrypt: false, IsCustom: false, HasParsed: true}, config.IndexInitValue, nil
 }
 
-// 从入参的profile和cli-profile参数中获取region信息
-func getRegionValueFromCmdProfile(cliProfileValue, nonCliProfileValue string) (region string) {
-    c, err := config.GetConfiguration()
-    if err != nil {
-        util.CLIDebug("Get region from profile err: " + err.Error())
+func operatorMeta(ctx *Context) {
+    if ctx.command == nil {
         return
     }
-    profileName := c.CurrentProfile
-    if cliProfileValue != util.NullString {
-        profileName = cliProfileValue
-    } else if nonCliProfileValue != util.NullString {
-        profileName = nonCliProfileValue
+    if len(ctx.inputParams) == 0 || ctx.command.isHelp || !isMetaCmdValid(ctx.inputParams) {
+        MetaCmdHelp(ctx.Write)
+        return
     }
-    profileName = unquoteValue(profileName)
-    for _, profile := range c.Profiles {
-        if profile.ProfileName == profileName {
-            return profile.Region
-        }
-    }
-    return
-}
-
-func operatorMeta(metaCommand []string, write io.Writer) {
-    if len(metaCommand) == 2 || util.IsHelp(metaCommand) || !isMetaCmdValid(metaCommand) {
-        MetaCmdHelp(write)
+    if ctx.command.operation != util.NullString {
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, ctx.command.operation))
+        MetaCmdHelp(ctx.Write)
         return
     }
 
     meta.ClearMeta()
 }
 
-func doLogCmd(multiLevelCmd []string, write io.Writer) {
-    if !checkMultiCmdInput(multiLevelCmd, config.LogCmd) {
-        config.LogOperationHelp(write)
+func doLogCmd(ctx *Context) {
+    if ctx.command == nil {
         return
     }
-
-    operation := strings.ToLower(multiLevelCmd[2])
-    if util.IsHelp(multiLevelCmd) {
-        config.LogDetailOperationHelp(operation, write)
+    if !checkMultiCmdInput(ctx.command, config.LogCmd) {
+        config.LogOperationHelp(ctx.Write)
         return
     }
-
-    if strings.EqualFold(operation, config.ShowOperation) {
-        if len(multiLevelCmd) > 3 {
-            util.UseError.Errorln(fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, multiLevelCmd[3])))
-            config.LogDetailOperationHelp(operation, write)
-            return
-        }
-        util.SetCliLoggerFormat(logOperate, config.ShowOperation)
-        config.ShowLogConfig(write)
+    ctx.command.operation = strings.ToLower(ctx.command.operation)
+    if ctx.command.isHelp {
+        config.LogDetailOperationHelp(ctx.command.operation, ctx.Write)
         return
     }
-    util.SetCliLoggerFormat(logOperate, config.SetOperation)
-    err := checkParamsFormat(multiLevelCmd[3:])
-    if err != nil {
-        util.UseError.Errorln(err)
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, logOperate, operation)))
+    util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
+    if err := getParamMapAndCheck(ctx); err != nil {
+        util.Errorln(err)
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, ctx.command.service, ctx.command.operation)))
         return
     }
-
-    paramMap, err := checkLogSetParam(parseInputParamToMap(multiLevelCmd[3:]))
-    if err != nil {
-        util.UseError.Errorln(err)
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, logOperate, operation)))
+    if ctx.command.operation == config.ShowOperation {
+        config.ShowLogConfig(ctx.Write)
         return
     }
-
-    err = config.SetLogConfig(paramMap)
-    if err != nil {
+    if err := config.SetLogConfig(ctx.inputParams); err != nil {
         util.Errorln(err)
     }
 }
 
-func doConfigureCmd(multiLevelCmd []string, write io.Writer) {
-    if !checkMultiCmdInput(multiLevelCmd, config.ConfigureCmd) {
-        config.ConfigureHelp(write)
+func doConfigureCmd(ctx *Context) {
+    if ctx.command == nil {
+        return
+    }
+    if !checkMultiCmdInput(ctx.command, config.ConfigureCmd) {
+        config.ConfigureHelp(ctx.Write)
+        return
+    }
+    ctx.command.operation = strings.ToLower(ctx.command.operation)
+    if ctx.command.isHelp {
+        config.ConfigureOperationHelp(strings.ToLower(ctx.command.operation), ctx.Write)
         return
     }
 
-    operation := strings.ToLower(multiLevelCmd[2])
-    if util.IsHelp(multiLevelCmd) {
-        config.ConfigureOperationHelp(operation, write)
+    util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
+    if err := getParamMapAndCheck(ctx); err != nil {
+        util.Errorln(err)
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, ctx.command.service, ctx.command.operation)))
         return
     }
-
-    paramMap, err := getParamMapAndCheck(operation, multiLevelCmd)
-    if err != nil {
-        util.UseError.Errorln(err)
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, configureOperate, operation)))
+    if operationFunc, ok := config.ConfigureOperations[ctx.command.operation]; ok {
+        operationFunc(ctx.inputParams)
         return
     }
-    if operationFunc, ok := config.ConfigureOperations[operation]; ok {
-        util.SetCliLoggerFormat(configureOperate, operation)
-        operationFunc(paramMap)
-        return
-    }
-    util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, operation))
-    config.ConfigureHelp(write)
+    util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, ctx.command.operation))
+    config.ConfigureHelp(ctx.Write)
 }
 
-func doAutoCompleteCmd(multiLevelCmd []string, write io.Writer) {
-    if !checkMultiCmdInput(multiLevelCmd, config.CompleteCmd) {
-        config.AutoCompleteHelp(write)
+func doAutoCompleteCmd(ctx *Context) {
+    if ctx.command == nil {
+        return
+    }
+    if !checkMultiCmdInput(ctx.command, config.CompleteCmd) {
+        config.AutoCompleteHelp(ctx.Write)
+        return
+    }
+    ctx.command.operation = strings.ToLower(ctx.command.operation)
+    if ctx.command.isHelp {
+        config.AutoCompleteOperationHelp(ctx.command.operation, ctx.Write)
         return
     }
 
-    operation := strings.ToLower(multiLevelCmd[2])
-    if util.IsHelp(multiLevelCmd) {
-        config.AutoCompleteOperationHelp(operation, write)
+    if len(ctx.inputParams) > 0 {
+        util.UseError.Errorln(fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(ctx.inputParams))))
         return
     }
 
-    if len(multiLevelCmd) > 3 {
-        util.UseError.Errorln(fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, multiLevelCmd[3])))
-        return
-    }
-
-    if strings.EqualFold(operation, config.On) {
+    if strings.EqualFold(ctx.command.operation, config.On) {
         util.SetCliLoggerFormat(autoCompleteOperate, config.On)
         openAutoComplete()
         return
@@ -679,46 +657,49 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 }
 
 // 交互，让用户判断当前参数是系统参数/接口参数/同时为系统参数&接口参数
-func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemParam, interfaceParam, both bool, err error) {
+func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemParam, both bool, err error) {
     var inputStr string
     if isCustomize {
-        util.Warnln(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP, paramKey, util.ParamPrefix+paramKey))
+        util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP, paramKey, util.ParamPrefix+paramKey))
     } else {
-        util.Warnln(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, paramKey, util.ParamPrefix+paramKey))
+        util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, paramKey, util.ParamPrefix+paramKey))
     }
     _, err = fmt.Scanln(&inputStr)
     if err == nil {
+        inputStr = strings.TrimSpace(inputStr)
         if strings.EqualFold(inputStr, config.ATip) {
             util.Warnln(util.GetMessageWithTwoParam(util.MSG_AVOID_INTERACTION_CHANGE_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey], util.ParamPrefix+paramKey))
-            return true, false, false, nil
+            return true, false, nil
         }
         if strings.EqualFold(inputStr, config.BTip) {
-            util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, supportJsonInputUrl))
-            return false, true, false, nil
+            if paramKey != config.JsonInput {
+                util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_INVOKE_TIP, supportJsonInputUrl))
+            }
+            return false, false, nil
         }
         if strings.EqualFold(inputStr, config.CTip) {
             util.Warnln(util.GetMessageWithOneParam(util.MSG_AVOID_INTERACTION_ADD_PARAM_TIP, util.ParamPrefix+config.ReservedParamLib[paramKey]+util.EqualSign+paramValue))
-            return false, false, true, nil
+            return false, true, nil
         }
-        return false, false, false, util.UseError.FormatError(util.GetMessage(util.MSG_INVALID_PARAMETER))
+        return false, false, util.UseError.FormatError(util.GetMessage(util.MSG_INVALID_PARAMETER))
     }
-    return false, false, false, util.CliError.FormatError(err)
+    return false, false, util.UseError.FormatError(err)
 }
 
-func getCurrentProfile(options []string) (config.Profile, error) {
-    profileName, _ := getReservedItemValueByName(options, config.ProfileField)
-    if len(profileName) > 0 {
-        return config.GetProfile(profileName)
+func getCurrentProfile(options meta.UserParams) (config.Profile, error) {
+    profileKey, profileName := config.GetReservedParamValue(options, config.ProfileField)
+    if len(profileKey) > 0 {
+        return config.GetCustomProfileByProfileName(profileKey, profileName)
     }
     return config.LoadCurrentProfile()
 }
 
-func setObjectParamValue(paramKey, paramValue string, upItem map[string]interface{}) {
+func setObjectParamValue(paramKey string, paramValue *meta.UserParamValue, upItem map[string]interface{}) {
     var paramMap = make(map[string]interface{})
-    var strData = []byte(paramValue)
+    var strData = []byte(valueForDryRun(paramValue))
     // 如果不是json字符串，转换失败，直接作为字符串赋给对应key
     if json.Unmarshal(strData, &paramMap) != nil {
-        upItem[paramKey] = paramValue
+        upItem[paramKey] = valueForDryRun(paramValue)
     } else {
         upItem[paramKey] = paramMap
     }
@@ -779,12 +760,11 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int, 
 }
 
 // 构建body值
-func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta.InnerParam) (err error) {
+func setParamValue(paramKey string, paramValue *meta.UserParamValue, bodyMap map[string]interface{}, innerParam meta.InnerParam) (err error) {
     objName := util.NullString
     var item, upItem interface{}
     var previousItem []interface{}
     var index int
-    paramKey, paramValue := getParamDetail(param)
     keys := strings.Split(paramKey, util.Separator)
     if bodyMap == nil {
         util.CLIDebug("BodyMap is nil.")
@@ -829,46 +809,41 @@ func setParamValue(param string, bodyMap map[string]interface{}, innerParam meta
     return nil
 }
 
-func getInnerParam(param string) (meta.InnerParam, error) {
-    // 获取参数的key值
-    paramKey, _ := getParamDetail(param)
-
+func getInnerParam(paramKey string) (meta.InnerParam, error) {
     // 将参数中数组的索引转为模板中的
     paramName := replaceDigits(paramKey)
-
     for index := 0; index < len(ParamsLib); index++ {
-
         innerParam := ParamsLib[index]
         paramNameTemp := paramName
-        if strings.EqualFold(innerParam.Position, string(formData)) {
-            paramNameTemp = addBodyPrefix(paramName)
-        }
         if strings.Contains(innerParam.ParamName, util.ParamObject) {
-            if util.IsParameterMatchName(paramNameTemp, addBodyPrefix(innerParam.ParamName)) {
+            if util.IsParameterMatchName(paramNameTemp, innerParam.ParamName) {
                 return innerParam, nil
             }
-        } else {
-            if paramNameTemp == addBodyPrefix(innerParam.ParamName) {
-                return innerParam, nil
-            }
+        } else if paramNameTemp == innerParam.ParamName {
+            return innerParam, nil
         }
     }
     return meta.InnerParam{}, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 }
 
 // 使用原始的body体， 通过cli层级关系 填充json，然后删除空白的参数
-func buildBodyInner(bodyParams []string, bodyMap map[string]interface{}) (interface{}, error) {
+func buildBodyInner(userBodyParams meta.UserParams, bodyParams []string, bodyMap map[string]interface{}) (interface{}, error) {
     var validBody interface{}
     var param string
-
+    var paramKey string
     for index := 0; index < len(bodyParams); index++ {
         param = bodyParams[index]
-        innerParam, err := getInnerParam(param)
+        // 获取参数的key值
+        paramKey, _ = getParamDetail(param)
+        innerParam, err := getInnerParam(paramKey)
         if err != nil {
             return nil, util.UseError.FormatError(err)
         }
-
-        err = setParamValue(param, bodyMap, innerParam)
+        value, ok := userBodyParams[paramKey]
+        if !ok {
+            continue
+        }
+        err = setParamValue(addBodyPrefix(paramKey), value, bodyMap, innerParam)
         if err != nil {
             return nil, err
         }
@@ -931,8 +906,9 @@ func formatRequestData(data interface{}) (body io.Reader, err error) {
     return body, nil
 }
 
-func restInvoke(preRequest *meta.CLIRequest, profile *config.Profile, write io.Writer) (*http.Response, error) {
+func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Profile, write io.Writer) (*http.Response, error) {
     url := constructUrl(preRequest.Scheme, preRequest.Host, preRequest.Path, preRequest.Query)
+    debugUrl := constructUrl(preRequest.Scheme, debugPreRequest.Host, debugPreRequest.Path, debugPreRequest.Query)
     body, err := formatRequestData(preRequest.Body)
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, err.Error()))
@@ -944,7 +920,6 @@ func restInvoke(preRequest *meta.CLIRequest, profile *config.Profile, write io.W
     }
 
     buildCookie(preRequest.Cookie, request)
-
     if !getContentTypeParam(preRequest.Headers) {
         if len(preRequest.ContentType) == 0 {
             request.Header.Add(contentTypeKey, tagApplicationJson)
@@ -952,22 +927,20 @@ func restInvoke(preRequest *meta.CLIRequest, profile *config.Profile, write io.W
             request.Header.Add(contentTypeKey, preRequest.ContentType)
         }
     }
-
-    buildHeader(preRequest.Headers, func(headerParam string) {
-        itemKey, itemValue := getParamDetail(headerParam)
-        request.Header.Add(itemKey, itemValue)
-    })
+    for itemKey, itemValue := range preRequest.Headers {
+        request.Header.Add(itemKey, valueForDryRun(itemValue))
+    }
     if preRequest.XApiExplorerAuth {
-        err = getCredential(request, profile, preRequest.AuthMode)
+        err = getCredential(request, profile, preRequest.AuthMode, debugPreRequest.Host)
         if err != nil {
             return nil, err
         }
     }
     if util.IsDryRun() {
-        buildRequestWhenDryRun(request, preRequest, url, write)
+        buildRequestWhenDryRun(request, preRequest, debugUrl, write)
         return nil, nil
     }
-    util.CliLogInfoAndDebug("Url is " + url)
+    util.CliLogInfoAndDebug("Url is " + debugUrl)
     response, err := config.SendRequest(request, profile.RetryCount)
     if err != nil {
         return nil, err
@@ -1061,15 +1034,18 @@ func processResponse(response *http.Response, cliContext *Context) {
     }
 }
 
-func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile) error {
+func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
     // 根据命令行输入的--profile字段的值加载profile信息
-    profile, err := getCurrentProfile(cliContext.options)
-    if err != nil {
-        return err
+    if cliContext.command.customProfile == nil {
+        tempProfile, err := getCurrentProfile(cliContext.options)
+        if err != nil {
+            return err
+        }
+        cliContext.command.customProfile = &tempProfile
     }
-
-    modeValue, modeKey := getReservedItemValueByName(cliContext.options, config.Mode)
-    if err = profile.SetAuthMode(modeKey, modeValue); err != nil {
+    profile := *(cliContext.command.customProfile)
+    modeKey, modeValue := config.GetReservedParamValue(cliContext.options, config.Mode)
+    if err := profile.SetAuthMode(modeKey, modeValue.Value); err != nil {
         return err
     }
     if tempProfile.Region != util.NullString {
@@ -1081,20 +1057,20 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile) erro
     }
 
     if profile.ProjectId == util.NullString && cliContext.command.hasProjectIdParam && profile.AuthMode == meta.AkSk {
-        setProjectIdByRemote(&profile)
+        setProjectIdByRemote(cliContext, &profile, regionValue)
     }
 
     if tempProfile.DomainId != util.NullString {
         profile.DomainId = tempProfile.DomainId
     }
 
-    if err = exchangeCurrentToken(cliContext.command.hasProjectIdParam, &profile); err != nil {
+    if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, &profile, regionValue); err != nil {
         util.CliLogWarning("Failed to exchange the current token: " + err.Error())
         util.CLIDebug("Failed to exchange the current token: " + err.Error())
         util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
     }
 
-    if err = profile.IsValid(); err != nil {
+    if err := profile.IsValid(); err != nil {
         return util.UseError.FormatError(err)
     }
 
@@ -1102,61 +1078,56 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile) erro
     return nil
 }
 
-func processServiceCommand(serviceCmd []string, write io.Writer) {
-    // 移除某些参数(--dryrun)
-    serviceCmd = removeSystemParam(serviceCmd, util.ParamDryRun)
-    command := &Command{}
-    if !checkServiceAndOperation(serviceCmd, command, write) {
+func processServiceCommand(context *Context) {
+    // 入参中移除某些参数(--dryrun)
+    removeSystemParam(context.inputParams, util.ParamDryRun)
+    if !checkServiceAndOperation(context) {
         return
     }
-    originOperation := command.operation
-    // 校验参数是否合法
-    if err := checkParams(serviceCmd[3:]); err != nil {
-        util.UseError.Errorln(err)
-        return
+    originOperation := context.command.operation
+    // 校验入参中的timeout参数是否合法
+    if !context.command.isHelp {
+        if err := checkTimeoutParams(context); err != nil {
+            util.UseError.Errorln(err)
+            return
+        }
     }
-    regionValue, regionIndex, err := constructCommand(serviceCmd[3:], command)
-
+    regionValue, err := constructCommand(context.command, context.inputParams)
     if err != nil {
         util.Errorln(err)
         return
     }
 
-    if command.isHelp {
-        command.help(serviceCmd, write)
+    if context.command.isHelp {
+        context.command.help(context.inputParams, context.Write)
         return
     }
 
-    // 如果是特殊服务且只存在region参数，且region被用户确认为系统参数，在此时删除region，避免后续处理时混淆
-    if regionIndex >= 0 {
-        serviceCmd = append(serviceCmd[:regionIndex], serviceCmd[regionIndex+1:]...)
-    }
     // 校验必填参数
-    if err := checkRequiredParam(command, serviceCmd[3:]); err != nil {
-        util.UseError.Errorln(err)
+    if err := checkRequiredParam(context.command, context.inputParams); err != nil {
+        util.Errorln(err)
         // 根据用户命令行中传入的接口名中是否有版本号，判断提示中是否添加版本信息
-        if len(command.operation) >= len(originOperation) {
+        if len(context.command.operation) >= len(originOperation) {
             fmt.Println()
-            util.Warnln(util.GetMessageWithTwoParam(util.MSG_API_HELP_TIP, command.service, command.operation[:len(originOperation)]))
+            util.Warnln(util.GetMessageWithTwoParam(util.MSG_API_HELP_TIP, context.command.service, context.command.operation[:len(originOperation)]))
         }
         return
     }
 
-    cliContext, err := NewCLIContext(command, serviceCmd[3:], regionValue)
+    err = NewCLIContext(context, regionValue)
     if err != nil {
         util.Errorln(err)
         return
     }
-    cliContext.Write = write
     // 构建上报用户信息
     if isAlreadyTimeOut(reportInfoTag) {
         wg.Add(1)
-        go SendCmdReportInfo(command.operation, cliContext.profile, serviceCmd)
-        command.execute(cliContext)
+        go SendCmdReportInfo(context.profile, context.command)
+        context.command.execute(context, regionValue)
         wg.Wait()
         return
     }
-    command.execute(cliContext)
+    context.command.execute(context, regionValue)
 }
 
 func ProcessCommand(inputCmd []string) {
@@ -1180,38 +1151,72 @@ func ProcessCommand(inputCmd []string) {
         execPrompt(write)
         return
     }
-
-    // 移除某些参数(--debug -y)
-    inputCmd = removeSystemParam(inputCmd, util.ParamDebug, yes)
-
-    // 处理 hcloud(command长度小于2的情况) 与 hcloud --help
-    isHelp, err := preCheckHelp(inputCmd)
+    // 根据入参构造command对象，并将入参转为map类型
+    command, userParams, err := buildInputParamMapAndCommand(inputCmd)
     if err != nil {
-        util.UseError.Errorln(err)
+        util.Errorln(err)
         return
     }
-    if isHelp {
+    // 移除某些参数(--debug,-y,--help)
+    removeSystemParam(userParams, util.ParamDebug, yes, paramHelp)
+    if command.service == util.NullString && !command.isHelp && len(userParams) > 0 {
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(userParams)))
+        return
+    }
+    if command.service == util.NullString {
         // 上报用户信息
         if isAlreadyTimeOut(reportInfoTag) {
             wg.Add(1)
-            go SendHelpReportInfo(util.NullString, inputCmd)
-            SystemHelp(len(inputCmd) >= 2, write)
+            go SendHelpReportInfo(util.NullString, util.NullString, userParams)
+            SystemHelp(command.isHelp, write)
             wg.Wait()
         } else {
-            SystemHelp(len(inputCmd) >= 2, write)
+            SystemHelp(command.isHelp, write)
         }
         return
     }
 
-    product := strings.ToLower(inputCmd[1])
-    // 处理系统命令
-    if operationFunc, ok := CmdOperations[product]; ok {
-        util.SetCliLoggerFormat(product, util.NullString)
-        operationFunc(inputCmd, write)
+    if strings.ToLower(command.service) == initializeOperate {
+        devstar.ProcessInitializrCommand(inputCmd, write)
         return
     }
+    context := initializeCLIContext(command, write, userParams)
+    if operationFunc, ok := CmdOperations[strings.ToLower(command.service)]; ok {
+        context.command.service = strings.ToLower(command.service)
+        util.SetCliLoggerFormat(context.command.service, util.NullString)
+        operationFunc(context)
+        return
+    }
+    processServiceCommand(context)
+}
 
-    processServiceCommand(inputCmd, write)
+// 根据入参构造command
+func buildCommand(command *Command, inputCmd []string) []string {
+    if len(inputCmd) <= 1 {
+        return []string{}
+    }
+    if isParam(inputCmd[1]) || isNoValueParam(inputCmd[1]) {
+        return inputCmd[1:]
+    }
+    command.service = inputCmd[1]
+    if len(inputCmd) > 2 {
+        if isParam(inputCmd[2]) || isNoValueParam(inputCmd[2]) {
+            return inputCmd[2:]
+        }
+        command.operation = inputCmd[2]
+        if len(inputCmd) > 3 {
+            return inputCmd[3:]
+        }
+    }
+    return []string{}
+}
+
+// 根据入参构建command对象，并将入参转为map类型
+func buildInputParamMapAndCommand(inputCmd []string) (*Command, meta.UserParams, error) {
+    command := &Command{}
+    params := buildCommand(command, inputCmd)
+    userParams, err := parseInputParamToUserParams(command, params)
+    return command, userParams, err
 }
 
 // 初始化CliLog对象
@@ -1226,32 +1231,30 @@ func SetCliLogger() {
     util.NewCliLogger(logConfig)
 }
 
-func doTemplate(multiLevelCmd []string, write io.Writer) {
-    if !checkMultiCmdInput(multiLevelCmd, config.TemplateCmd) {
-        config.TemplateHelp(write)
+func doTemplate(ctx *Context) {
+    if ctx.command == nil {
+        return
+    }
+    if !checkMultiCmdInput(ctx.command, config.TemplateCmd) {
+        config.TemplateHelp(ctx.Write)
         return
     }
 
-    operation := strings.ToLower(multiLevelCmd[2])
-    if util.IsHelp(multiLevelCmd) {
-        config.TemplateOperationHelp(operation, write)
+    ctx.command.operation = strings.ToLower(ctx.command.operation)
+    if ctx.command.isHelp {
+        config.TemplateOperationHelp(ctx.command.operation, ctx.Write)
         return
     }
 
-    if err := checkParamsFormat(multiLevelCmd[3:]); err != nil {
-        util.UseError.Errorln(err)
-        return
-    }
-    paramMap := parseInputParamToMap(multiLevelCmd[3:])
-    if err := CheckSystemParams(paramMap, config.TemplateParams[operation]); err != nil {
-        util.UseError.Errorln(err)
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, templateOperate, operation)))
+    util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
+    if err := getParamMapAndCheck(ctx); err != nil {
+        util.Errorln(err)
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, ctx.command.service, ctx.command.operation)))
         return
     }
 
-    if operationFunc, ok := config.TemplateOperations[operation]; ok {
-        util.SetCliLoggerFormat(templateOperate, operation)
-        operationFunc(paramMap)
+    if operationFunc, ok := config.TemplateOperations[ctx.command.operation]; ok {
+        operationFunc(ctx.inputParams)
         return
     }
 }

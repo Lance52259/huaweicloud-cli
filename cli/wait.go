@@ -15,18 +15,19 @@ import (
 )
 
 type WaitContext struct {
-    WaitRequest meta.CLIRequest
-    profile     *config.Profile
-    JobId       string
-    Response    *http.Response
-    WaitOpera   *meta.WaitDefinition
+    WaitRequest  meta.CLIRequest
+    debugRequest meta.CLIRequest
+    profile      *config.Profile
+    JobId        string
+    Response     *http.Response
+    WaitOpera    *meta.WaitDefinition
 }
 
 func buildWaitContext(cliContext *Context, response *http.Response) (*WaitContext, error) {
 
     waitCtx := new(WaitContext)
     waitCtx.profile = cliContext.profile
-
+    waitCtx.debugRequest = cliContext.debugRequest
     bodyBytes, err := ioutil.ReadAll(response.Body)
     if err != nil {
         return waitCtx, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_WAIT_TIMEOUT_ERROR, cliContext.command.operation, err.Error()))
@@ -62,7 +63,7 @@ func (wCtx *WaitContext) doWait(write io.Writer) {
         // wait 5s
         time.Sleep(5 * time.Second)
 
-        response, err := restInvoke(&wCtx.WaitRequest, wCtx.profile, write)
+        response, err := restInvoke(&(wCtx.WaitRequest), &(wCtx.debugRequest), wCtx.profile, write)
         if err != nil {
             util.Errorln(err)
             break

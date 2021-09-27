@@ -80,6 +80,8 @@ const (
     CompPoint           = "COMP_POINT"
     Tabs                = "\t"
     VerticalLine        = "|"
+    LeftBracket         = "["
+    RightBracket        = "]"
     NoSpaceToWritStr    = "no space left on device"
     LangCn              = "cn"
     LangEn              = "en"

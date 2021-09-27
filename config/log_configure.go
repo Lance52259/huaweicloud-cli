@@ -35,27 +35,29 @@ func ShowLogConfig(write io.Writer) {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error())))
         return
     }
-    fmt.Fprintf(write, "%s\n", logConfigStr.String())
+    util.WritePrint(write, "%s\n", logConfigStr.String())
 }
 
-func checkLevel(key, param string) (int, error) {
-    i, ok := levelParamMap[param]
+func checkLevel(paramKey string, paramValue *meta.UserParamValue) error {
+    i, ok := levelParamMap[paramValue.Value]
     if !ok {
-        return IndexInitValue, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, key, strings.Join(levelList, util.Comma)))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, paramKey, strings.Join(levelList, util.Comma)))
     }
-    return i, nil
+    paramValue.IntValue = i
+    return nil
 }
 
-func checkIntTypeParam(key, param string) (int, error) {
-    value, err := strconv.Atoi(param)
+func checkIntTypeParam(paramKey string, paramValue *meta.UserParamValue) error {
+    value, err := strconv.Atoi(paramValue.Value)
     if err != nil || value < 0 {
-        return IndexInitValue, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, key))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_SHOULD_BE_INT_ERROR, paramKey))
     }
-    return value, nil
+    paramValue.IntValue = value
+    return nil
 }
 
 // 设置日志相关参数
-func SetLogConfig(paramMap map[string]int) error {
+func SetLogConfig(paramMap meta.UserParams) error {
     logFile, err := GetLogConfig()
     if err != nil {
         if err.Error() != util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR) {
@@ -65,19 +67,19 @@ func SetLogConfig(paramMap map[string]int) error {
     }
 
     if levelValue, ok := paramMap[level]; ok {
-        logFile.SetLevel(levelValue)
+        logFile.SetLevel(levelValue.IntValue)
     }
 
     if numValue, ok := paramMap[maxFileNum]; ok {
-        logFile.MaxFileNum = numValue
+        logFile.MaxFileNum = numValue.IntValue
     }
 
     if sizeValue, ok := paramMap[maxFileSize]; ok {
-        logFile.MaxFileSize = int64(sizeValue)
+        logFile.MaxFileSize = int64(sizeValue.IntValue)
     }
 
     if timeValue, ok := paramMap[retentionPeriod]; ok {
-        logFile.LogRetentionPeriod = timeValue
+        logFile.LogRetentionPeriod = timeValue.IntValue
     }
 
     logConfigBytes, err := json.MarshalIndent(logFile, util.NullString, util.Tabs)
@@ -145,7 +147,7 @@ func LogOperationHelp(write io.Writer) {
 // 日志命令级帮助信息
 func LogDetailOperationHelp(operation string, write io.Writer) {
     ShowCliInfo(write)
-    fmt.Fprintf(write, "%s%s\n", Description, Colon)
+    util.WritePrint(write, "%s%s\n", Description, Colon)
     if operationFunc, ok := LogOperationHelpMap[operation]; ok {
         operationFunc(write)
         return
@@ -159,9 +161,9 @@ func logSetHelp(write io.Writer) {
     param := LogSetParam
     for index := 0; index < len(param); index++ {
         if util.IsElemInSlice(param[index], IntTypeParam) {
-            fmt.Fprintf(write, "  --%v\n    optional    int       %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))
+            util.WritePrint(write, "  --%v\n    optional    int       %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))
         } else {
-            fmt.Fprintf(write, "  --%v\n    optional    string    %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))
+            util.WritePrint(write, "  --%v\n    optional    string    %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))
         }
     }
 }

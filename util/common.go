@@ -202,10 +202,15 @@ func FormatPrintJsonResult(jsonStr string, write io.Writer) {
     } else {
         jsonStr = formatJsonStr.String()
     }
+    WritePrint(write, "%s\n", jsonStr)
+}
+
+// 根据write对象是否为空，输出参数内容
+func WritePrint(write io.Writer, format string, outputStr ...interface{}) {
     if write == nil {
-        fmt.Println(jsonStr)
+        fmt.Println(outputStr...)
     } else {
-        fmt.Fprintf(write, "%s\n", jsonStr)
+        fmt.Fprintf(write, format, outputStr...)
     }
 }
 
@@ -524,7 +529,7 @@ func Anonymize(str string) string {
     } else if len(str) > 2 {
         return str[0:1] + strings.Repeat(Asterisk, len(str)-2) + str[len(str)-1:]
     }
-    return str
+    return strings.Repeat(Asterisk, len(str))
 }
 
 // 判断元素是否在切片中
@@ -566,7 +571,7 @@ func CheckResponseBody(response *http.Response) error {
     }
     if !IsSuccess(response.StatusCode) {
         if bodyByte, err := ioutil.ReadAll(response.Body); err == nil {
-            CLIDebug("API response body: " + string(bodyByte))
+            CLIDebug("API response body: " + strings.TrimSuffix(string(bodyByte), NewlineSeparator))
         }
         return fmt.Errorf("API response status code is %v", response.Status)
     }

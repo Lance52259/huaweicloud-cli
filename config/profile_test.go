@@ -10,13 +10,13 @@ import (
     "time"
 )
 
-var paramMap = map[string]string{
-    ProfileField:    "test",
-    Mode:            string(meta.AkSk),
-    AccessKey:       "TESTACCESSKEYIDNUM01",
-    SecretKey:       "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-    Region:          "cn-north-1",
-    SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
+var paramMap = meta.UserParams{
+    ProfileField:    &meta.UserParamValue{Value: "test", HasParsed: true},
+    Mode:            &meta.UserParamValue{Value: string(meta.AkSk), HasParsed: true},
+    AccessKey:       &meta.UserParamValue{Value: "TESTACCESSKEYIDNUM01", HasParsed: true},
+    SecretKey:       &meta.UserParamValue{Value: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", HasParsed: true},
+    Region:          &meta.UserParamValue{Value: "cn-north-1", HasParsed: true},
+    SystemProjectId: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
 }
 
 func TestProfile_IsValid(t *testing.T) {
@@ -48,12 +48,11 @@ func TestProfile_IsValid(t *testing.T) {
 func TestProfile_GetEncryptToken(t *testing.T) {
     _ = meta.SetDefaultPath()
     profileName := "test"
-    paramMap := map[string]string{
-        ProfileField: profileName,
-        XAuthToken:   "1",
-        Mode:         string(meta.XAuthToken),
+    paramMap := meta.UserParams{
+        ProfileField: &meta.UserParamValue{Value: profileName, HasParsed: true},
+        XAuthToken:   &meta.UserParamValue{Value: "1", HasParsed: true},
+        Mode:         &meta.UserParamValue{Value: string(meta.XAuthToken), HasParsed: true},
     }
-
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
@@ -73,23 +72,23 @@ func TestProfile_GetEncryptToken(t *testing.T) {
 
 func TestProfile_GetEncryptSecurityToken(t *testing.T) {
     _ = meta.SetDefaultPath()
-    paramMap := map[string]string{
-        ProfileField:    "test",
-        Mode:            string(meta.XAuthToken),
-        SecurityToken:   "securityToken",
-        XAuthToken:      "XAuthToken",
-        Region:          "cn-north-1",
-        SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
+    paramMap := meta.UserParams{
+        ProfileField:    &meta.UserParamValue{Value: "test", HasParsed: true},
+        Mode:            &meta.UserParamValue{Value: string(meta.XAuthToken), HasParsed: true},
+        SecurityToken:   &meta.UserParamValue{Value: "securityToken", HasParsed: true},
+        XAuthToken:      &meta.UserParamValue{Value: "XAuthToken", HasParsed: true},
+        Region:          &meta.UserParamValue{Value: "cn-north-1", HasParsed: true},
+        SystemProjectId: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
     }
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField].Value)
     assert.Nil(t, err)
     securityToken, err := p.GetEncryptSecurityToken()
     assert.Nil(t, err)
-    assert.Equal(t, paramMap[SecurityToken], securityToken)
+    assert.Equal(t, paramMap[SecurityToken].Value, securityToken)
 
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
@@ -111,11 +110,11 @@ func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
     assert.Nil(t, err)
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField].Value)
     assert.Nil(t, err)
     secretAccessKey, err := p.GetEncryptSecretAccessKey()
     assert.Nil(t, err)
-    assert.Equal(t, paramMap[SecretKey], secretAccessKey)
+    assert.Equal(t, paramMap[SecretKey].Value, secretAccessKey)
 
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
@@ -127,11 +126,11 @@ func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
     assert.Nil(t, err)
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField].Value)
     assert.Nil(t, err)
     accessKeyId, err := p.GetEncryptAccessKeyId()
     assert.Nil(t, err)
-    assert.Equal(t, paramMap[AccessKey], accessKeyId)
+    assert.Equal(t, paramMap[AccessKey].Value, accessKeyId)
 
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
@@ -143,12 +142,12 @@ func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
     assert.Nil(t, err)
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField].Value)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    err = p.SetEncryptAkAndSk("TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX02")
+    err = p.SetEncryptAkAndSk(AccessKey, "TESTACCESSKEYIDXXX01", SecretKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX02")
     assert.Nil(t, err)
     secretAccessKey, err := p.GetEncryptSecretAccessKey()
     assert.Nil(t, err)
@@ -164,9 +163,9 @@ func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
     assert.Nil(t, err)
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField].Value)
     assert.Nil(t, err)
-    err = p.SetEncryptAkAndSk("TESTACCESSKEYIDXXX02", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    err = p.SetEncryptAkAndSk(AccessKey, "TESTACCESSKEYIDXXX02", SecretKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     assert.Nil(t, err)
     accessKeyId, err := p.GetEncryptAccessKeyId()
     assert.Nil(t, err)
@@ -178,24 +177,24 @@ func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
 
 func TestProfile_setEncryptSecurityToken(t *testing.T) {
     _ = meta.SetDefaultPath()
-    paramMap := map[string]string{
-        ProfileField:    "test",
-        Mode:            string(meta.XAuthToken),
-        SecurityToken:   "securityToken",
-        Region:          "cn-north-1",
-        XAuthToken:      "XAuthToken",
-        SystemProjectId: "projectIdxxxxxxxxxxxxxxxxxxxx001",
+    paramMap := meta.UserParams{
+        ProfileField:    &meta.UserParamValue{Value: "test", HasParsed: true},
+        Mode:            &meta.UserParamValue{Value: string(meta.XAuthToken), HasParsed: true},
+        SecurityToken:   &meta.UserParamValue{Value: "securityToken", HasParsed: true},
+        Region:          &meta.UserParamValue{Value: "cn-north-1", HasParsed: true},
+        XAuthToken:      &meta.UserParamValue{Value: "XAuthToken", HasParsed: true},
+        SystemProjectId: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
     }
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField].Value)
     assert.Nil(t, err)
     securityToken, err := p.GetEncryptSecurityToken()
     assert.Nil(t, err)
     assert.Equal(t, "securityToken", securityToken)
-    _ = p.SetEncryptSecurityToken("securityTokenNew")
+    _ = p.SetEncryptSecurityToken(SecurityToken, "securityTokenNew")
     securityToken, err = p.GetEncryptSecurityToken()
     assert.Nil(t, err)
     assert.Equal(t, "securityTokenNew", securityToken)
@@ -204,19 +203,19 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
 }
 
 func TestProfile_SetEncryptToken(t *testing.T) {
-    paramMap := map[string]string{
-        ProfileField: "test",
-        Mode:         string(meta.XAuthToken),
-        XAuthToken:   "token",
+    paramMap := meta.UserParams{
+        ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
+        Mode:         &meta.UserParamValue{Value: string(meta.XAuthToken), HasParsed: true},
+        XAuthToken:   &meta.UserParamValue{Value: "token", HasParsed: true},
     }
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField])
+    p, err := GetProfile(paramMap[ProfileField].Value)
     assert.Nil(t, err)
 
-    _ = p.SetEncryptToken("tokenNew")
+    _ = p.SetEncryptToken(XAuthToken, "tokenNew")
     token, err := p.GetEncryptToken()
     assert.Nil(t, err)
     assert.Equal(t, "tokenNew", token)

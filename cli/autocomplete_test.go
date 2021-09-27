@@ -62,7 +62,7 @@ func TestSortPromptSuggest(t *testing.T) {
 func TestGetPromptSuggest(t *testing.T) {
     paramList := []string{paramProfile, util.ParamInteractive}
     complete := &Complete{}
-    result := complete.getPromptSuggest(paramList)
+    result := complete.getPromptSuggest(paramList, false)
     expectedResult := []prompt.Suggest{
         {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
         {Text: util.ParamInteractive, Description: util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP)},
@@ -70,20 +70,25 @@ func TestGetPromptSuggest(t *testing.T) {
     assert.Equal(t, expectedResult, result)
 
     complete.Parameter = []string{"--deBug", "--region=xx"}
-    result = complete.getPromptSuggest(paramCommand)
+    result = complete.getPromptSuggest(paramCommand, false)
     assert.Len(t, result, 22)
     assert.NotContains(t, result, prompt.Suggest{Text: util.ParamDebug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIP)})
     assert.NotContains(t, result, prompt.Suggest{Text: paramRegion, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)})
     assert.Contains(t, result, prompt.Suggest{Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
 
     complete.Parameter = []string{"--help", "--region=xx"}
-    result = complete.getPromptSuggest(paramCommand)
+    result = complete.getPromptSuggest(paramCommand, false)
     assert.Len(t, result, 0)
 
     complete.Parameter = []string{"--Debug", "--level=ss", "--profile=xx"}
-    result = complete.getPromptSuggest(paramCommand)
-    assert.Len(t, result, 19)
-    assert.NotContains(t, result, prompt.Suggest{Text: paramUserName, Description: util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP)})
+    result = complete.getPromptSuggest(paramCommand, false)
+    assert.Len(t, result, 22)
+    assert.Contains(t, result, prompt.Suggest{Text: paramUserName, Description: util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP)})
+
+    complete.Parameter = []string{"--mode=AKSK", "--profile=xx"}
+    result = complete.getPromptSuggest(configureSetParam, true)
+    assert.Len(t, result, 11)
+    assert.NotContains(t, result, prompt.Suggest{Text: paramCustomFlag, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)})
 }
 
 func TestParseLineForAutoCompletion(t *testing.T) {
@@ -191,6 +196,7 @@ func forGetConfigOrLogParamTest() map[string][]prompt.Suggest {
         {Text: paramLang, Description: util.GetMessage(util.MSG_LANG_USAGE_TIP)},
         {Text: paramProjectId, Description: util.GetMessage(util.MSG_PROJECTID_USAGE_TIP)},
         {Text: paramDomainId, Description: util.GetMessage(util.MSG_OUTPUT_DOMAINID_USAGE_TIP)},
+        {Text: paramCustomFlag, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
         {Text: paramConnectTimeOut, Description: util.GetMessage(util.MSG_CONNECT_TIMEOUT_USAGE_TIP)},
         {Text: paramReadTimeOut, Description: util.GetMessage(util.MSG_READ_TIMEOUT_USAGE_TIP)},
         {Text: paramRetryCount, Description: util.GetMessage(util.MSG_RETRY_COUNT_USAGE_TIP)},
@@ -200,6 +206,7 @@ func forGetConfigOrLogParamTest() map[string][]prompt.Suggest {
         {Text: paramOutputCols, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
         {Text: paramOutputNum, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
         {Text: paramJsonFilter, Description: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP)},
+        {Text: paramCustomFlag, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
     }
     configShowResult = []prompt.Suggest{
         {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
@@ -207,9 +214,12 @@ func forGetConfigOrLogParamTest() map[string][]prompt.Suggest {
         {Text: paramOutputCols, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
         {Text: paramOutputNum, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
         {Text: paramJsonFilter, Description: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP)},
+        {Text: paramCustomFlag, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
     }
     configDeleteResult = []prompt.Suggest{
         {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+        {Text: paramCustomFlag, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
+        {Text: paramCustomKey, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIP)},
     }
     logSetResult = []prompt.Suggest{
         {Text: paramLevel, Description: util.GetMessage(util.MSG_LOG_LEVEL_USAGE_TIP)},
@@ -273,25 +283,6 @@ func TestGetSystemCommandParam(t *testing.T) {
     util.Language = tempLang
 }
 
-func TestPrintfWithFormat(t *testing.T) {
-    w := os.Stdout
-    expectResult := []string{
-        "hcloud",
-        "css",
-        "ShowPolicy",
-        "",
-    }
-
-    args := []string{
-        "hcloud",
-        "css",
-        "ShowPolicy",
-        "",
-    }
-    _, _ = PrintfWithFormat(w, "%s\n", args)
-    assert.Equal(t, expectResult, args)
-}
-
 func TestGetSystemParam(t *testing.T) {
     complete := Complete{Args: []string{configureOperate}, CurrentArgs: util.NullString}
     param := complete.getSystemParam()
@@ -349,11 +340,13 @@ func TestCompleteParamValues(t *testing.T) {
     _ = meta.SetDefaultPath()
     complete := Complete{CurrentArgs: "--flavor_id="}
     command := &Command{service: "HWCloudCliTest", operation: "CreateAppsV1NamespacedDeployment/v1", isMultiple: true, isAutoComplete: false}
-    tmpRegion := "br-iaas-odin1"
+    tmpRegion := &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false, IsEncrypt: false, HasParsed: true}
     var err error
     command.definition, err = getProductTemplate(command, tmpRegion)
     assert.Nil(t, err)
-    paramValues := complete.completeParamValues(command, tmpRegion)
+    context := initializeNewCLIContext()
+    context.command = command
+    paramValues := complete.completeParamValues(context, tmpRegion)
     except := []prompt.Suggest{
         {Text: "--flavor_id=\"CUSTOM-XG:X-X:X-X\""},
         {Text: "--flavor_id=\"LARGE-50G:4.0C:8G\""},
@@ -363,28 +356,31 @@ func TestCompleteParamValues(t *testing.T) {
         {Text: "--flavor_id=\"XLARGE-100G:4.0C:16G\""},
     }
     assert.Equal(t, except, paramValues)
+
     complete.CurrentArgs = "--region="
-    command = &Command{service: "vpc", operation: "listvpcs", isMultiple: false}
-    command.definition, err = getProductTemplate(command, tmpRegion)
+    context.command = &Command{service: "vpc", operation: "listvpcs", isMultiple: false}
+    context.command.definition, err = getProductTemplate(context.command, tmpRegion)
     assert.Nil(t, err)
-    paramValues = complete.completeParamValues(command, tmpRegion)
+    paramValues = complete.completeParamValues(context, tmpRegion)
     except = []prompt.Suggest{
         {Text: "--region=\"br-iaas-odin1\""},
         {Text: "--region=\"cn-north-7\""},
     }
     assert.Equal(t, except, paramValues)
+
     complete.CurrentArgs = "--sendNotify="
-    command = &Command{service: "HWCloudCliTest", operation: "AddCorpPattern/v1", isMultiple: true}
-    command.definition, err = getProductTemplate(command, tmpRegion)
+    context.command = &Command{service: "HWCloudCliTest", operation: "AddCorpPattern/v1", isMultiple: true}
+    context.command.definition, err = getProductTemplate(context.command, tmpRegion)
     assert.Nil(t, err)
-    paramValues = complete.completeParamValues(command, tmpRegion)
+    paramValues = complete.completeParamValues(context, tmpRegion)
     except = []prompt.Suggest{
-        {Text: "--sendNotify=true"},
         {Text: "--sendNotify=false"},
+        {Text: "--sendNotify=true"},
     }
     assert.Equal(t, except, paramValues)
+
     complete.CurrentArgs = "--country="
-    paramValues = complete.completeParamValues(command, tmpRegion)
+    paramValues = complete.completeParamValues(context, tmpRegion)
     except = []prompt.Suggest{
         {Text: "--country=\"chinaPR\""},
     }
@@ -398,8 +394,8 @@ func TestGetParamValueFromYaml(t *testing.T) {
     }
     paramValues := getParamValueFromYaml(param, "--test=")
     except := []prompt.Suggest{
-        {Text: "--test=true"},
         {Text: "--test=false"},
+        {Text: "--test=true"},
     }
     assert.Equal(t, except, paramValues)
     param = meta.InnerParam{
@@ -441,7 +437,7 @@ func TestCompleteRegionValue(t *testing.T) {
     }
     assert.ElementsMatch(t, except, suggests)
 
-    complete.CurrentArgs = "--re"
+    complete.CurrentArgs = "--cl"
     complete.Parameter = []string{"--cc=vv", "--region=cn-xx-3", "--test.1=vv"}
     regionList.RegionList = []string{"cn-xx-4", "cn-xx-2"}
     suggests = complete.completeRegionValue(1, "cn-xx-3", regionList)
@@ -478,75 +474,64 @@ func TestCompleteRegionValue(t *testing.T) {
     assert.Nil(t, suggests)
 }
 
-func TestGetCommandRegion(t *testing.T) {
-    util.InnerRequestFlag = true
-    _ = meta.SetDefaultPath()
-    command := &Command{service: "HWCloudCliTest", serviceCategory: "测试", isAutoComplete: true}
-    operationList, err := isOperationValid(command, "AddResource/v1")
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    command.isMultiple = operationList.IsMultiple
-    region, index := command.getCommandRegion([]string{"--region=rr", "--cli-region=cc"})
-    assert.Equal(t, "cc", region)
-    assert.Equal(t, config.CliRegionMark, index)
-
-    region, index = command.getCommandRegion([]string{"--region=cc"})
-    assert.Equal(t, "cc", region)
-    assert.Equal(t, 0, index)
-
-    region, index = command.getCommandRegion([]string{"--vv=xx", "--region=\"cc\""})
-    assert.Equal(t, "cc", region)
-    assert.Equal(t, 1, index)
-
-    region, index = command.getCommandRegion([]string{"--vv=xx", "--name=vivian", "--region=\"cc "})
-    assert.Equal(t, "\"cc ", region)
-    assert.Equal(t, 2, index)
-}
-
 func TestCompleteSysParamValues(t *testing.T) {
     complete := &Complete{Args: []string{"configure", "set"}, CurrentArgs: "--lang"}
-    suggests := complete.completeSysParamValues()
+    suggests := complete.completeSysParamValues(false)
     assert.Len(t, suggests, 0)
-    complete = &Complete{Args: []string{"configure", "set"}, CurrentArgs: "--="}
-    suggests = complete.completeSysParamValues()
+
+    complete.CurrentArgs = "--="
+    suggests = complete.completeSysParamValues(false)
     assert.Len(t, suggests, 0)
-    complete = &Complete{Args: []string{"configure", "set"}, CurrentArgs: "--lang="}
-    suggests = complete.completeSysParamValues()
+
+    complete.CurrentArgs = "--lang="
+    suggests = complete.completeSysParamValues(false)
     assert.Len(t, suggests, 2)
     assert.Equal(t, "--lang=\"cn\"", suggests[0].Text)
     assert.Equal(t, "--lang=\"en\"", suggests[1].Text)
+
+    complete.CurrentArgs = "--custom="
+    suggests = complete.completeSysParamValues(false)
+    assert.Len(t, suggests, 2)
+    assert.Equal(t, "--custom=\"false\"", suggests[0].Text)
+    assert.Equal(t, "--custom=\"true\"", suggests[1].Text)
+
+    suggests = complete.completeSysParamValues(true)
+    assert.Len(t, suggests, 1)
+    assert.Equal(t, "--custom=\"false\"", suggests[0].Text)
 }
 
 func TestCheckSysParamLegal(t *testing.T) {
     complete := &Complete{Parameter: []string{"--access-key=", "--Help"}, CurrentArgs: "--lang"}
-    legal := complete.checkSysParamLegal(paramCommand)
+    legal := complete.checkSysParamLegal(paramCommand, false)
     assert.True(t, legal)
 
     complete.CurrentArgs = "--lang="
-    legal = complete.checkSysParamLegal(paramCommand)
+    legal = complete.checkSysParamLegal(paramCommand, false)
     assert.False(t, legal)
 
     complete.Parameter = []string{"--access-key=ss", "--help", "--level=info"}
     complete.CurrentArgs = "--profile="
-    legal = complete.checkSysParamLegal(paramCommand)
+    legal = complete.checkSysParamLegal(paramCommand, false)
     assert.False(t, legal)
 
     complete.Parameter = []string{"-Y", "--debug"}
     complete.CurrentArgs = "--c"
-    legal = complete.checkSysParamLegal([]string{clear})
+    legal = complete.checkSysParamLegal([]string{clear}, false)
     assert.True(t, legal)
 
     complete.Parameter = []string{"--access-key=ss", "--help", "--region=xx"}
     complete.CurrentArgs = "--profile="
-    confParameter, ok := confParameters["set"]
+    confParameter, ok := confParameters[config.SetOperation]
     assert.True(t, ok)
     if !ok {
         return
     }
-    legal = complete.checkSysParamLegal(confParameter)
+    legal = complete.checkSysParamLegal(confParameter, false)
     assert.True(t, legal)
+
+    complete.Parameter = []string{"--custom=true", "--help", "--region=xx"}
+    legal = complete.checkSysParamLegal(confParameter, true)
+    assert.False(t, legal)
 }
 
 func TestServiceAutoComplete(t *testing.T) {
@@ -599,25 +584,29 @@ func TestParamEqualsSysCommandParam(t *testing.T) {
 }
 
 func TestBuildSysParamValueSuggest(t *testing.T) {
-    complete := Complete{Parameter: []string{"--access-key=www"}}
-    suggests, matched := complete.buildSysParamValueSuggest("hElp", false)
+    userParam := meta.UserParams{}
+    suggests, matched := buildSysParamValueSuggest("hElp", false, userParam)
     assert.Len(t, suggests, 0)
     assert.False(t, matched)
 
-    suggests, matched = complete.buildSysParamValueSuggest("level", false)
+    suggests, matched = buildSysParamValueSuggest("level", false, userParam)
     assert.Len(t, suggests, 3)
     assert.True(t, matched)
 
-    suggests, matched = complete.buildSysParamValueSuggest("lang", false)
+    suggests, matched = buildSysParamValueSuggest("lang", false, userParam)
     assert.Len(t, suggests, 2)
     assert.True(t, matched)
 
-    suggests, matched = complete.buildSysParamValueSuggest("Lang", false)
+    suggests, matched = buildSysParamValueSuggest("Lang", false, userParam)
     assert.Len(t, suggests, 0)
     assert.False(t, matched)
 
-    suggests, matched = complete.buildSysParamValueSuggest(config.ProfileField, true)
+    suggests, matched = buildSysParamValueSuggest(config.ProfileField, true, userParam)
     assert.Len(t, suggests, 0)
+    assert.True(t, matched)
+
+    suggests, matched = buildSysParamValueSuggest(config.CustomFlag, true, userParam)
+    assert.Len(t, suggests, 1)
     assert.True(t, matched)
 }
 
@@ -689,12 +678,17 @@ func TestCompleteProjectID(t *testing.T) {
 }
 
 func TestCompleteProjectIDValue(t *testing.T) {
-    complete := Complete{Parameter: []string{"--profile=test"}}
-    suggests := complete.completeProjectIDValue("br-iaas-odin1")
+    context := initializeNewCLIContext()
+    context.inputParams[config.ProfileField] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "br-iaas-odin1", HasParsed: true}
+    suggests := completeProjectIDValue(context, regionValue)
     assert.Len(t, suggests, 0)
 
-    complete.Parameter = []string{"--access-key=xxx", "--secret-key=xxx"}
-    suggests = complete.completeProjectIDValue("br-iaas-odin1")
+    context.inputParams = meta.UserParams{
+        config.AccessKey: &meta.UserParamValue{Value: "xxx", HasParsed: true},
+        config.SecretKey: &meta.UserParamValue{Value: "xxx", HasParsed: true},
+    }
+    suggests = completeProjectIDValue(context, regionValue)
     assert.Len(t, suggests, 0)
 }
 
@@ -708,71 +702,83 @@ func TestUnquoteValue(t *testing.T) {
 }
 
 func TestBuildCtxParam(t *testing.T) {
-    var ctx Context
-    params := []string{
-        "--access-key=sss",
-        "--cli-access-key=rrr",
-        "--cli-mode=xxx",
+    getProjectIdCtx := initializeNewCLIContext()
+    context := initializeNewCLIContext()
+    context.inputParams = meta.UserParams{
+        config.AccessKey:        &meta.UserParamValue{Value: "sss", HasParsed: true},
+        config.AccessKeyWithCli: &meta.UserParamValue{Value: "rrr", HasParsed: true},
+        config.ModeWithCli:      &meta.UserParamValue{Value: "xxx", HasParsed: true},
     }
-    buildCtxParam(params, &ctx)
-    assert.Len(t, ctx.options, 1)
-    assert.Len(t, ctx.authParams, 1)
+    err := buildCtxParam(context, getProjectIdCtx)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Len(t, getProjectIdCtx.options, 1)
+    assert.Len(t, getProjectIdCtx.authParams, 1)
 
-    ctx.authParams = []string{}
-    ctx.options = []string{}
-    params = []string{
-        "--secret-key=sss",
-        "--cli-access-key=rrr",
-        "--cli-mode=xxx",
-        "--profile=uuu",
-        "--cli-username=ttt",
-        "--username=eee",
+    getProjectIdCtx.authParams = meta.UserParams{}
+    getProjectIdCtx.options = meta.UserParams{}
+    context.inputParams = meta.UserParams{
+        config.SecretKey:        &meta.UserParamValue{Value: "sss", HasParsed: true},
+        config.AccessKeyWithCli: &meta.UserParamValue{Value: "rrr", HasParsed: true},
+        config.ModeWithCli:      &meta.UserParamValue{Value: "xxx", HasParsed: true},
+        config.ProfileField:     &meta.UserParamValue{Value: "uu", HasParsed: true},
+        config.UserNameWithCli:  &meta.UserParamValue{Value: "ttt", HasParsed: true},
+        config.UserName:         &meta.UserParamValue{Value: "eee", HasParsed: true},
     }
-    buildCtxParam(params, &ctx)
-    assert.Len(t, ctx.options, 2)
-    assert.Len(t, ctx.authParams, 3)
+    err = buildCtxParam(context, getProjectIdCtx)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Len(t, getProjectIdCtx.options, 2)
+    assert.Len(t, getProjectIdCtx.authParams, 3)
 }
 
 func TestBuildPromptProjectIdProfile(t *testing.T) {
-    params := []string{
-        "--secret-key=sss",
-        "--cli-access-key=rrr",
-        "--cli-mode=xxx",
-        "--cli-username=ttt",
-        "--username=eee",
-        "--password=aaa",
+    regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    context := initializeNewCLIContext()
+    context.inputParams = meta.UserParams{
+        config.SecretKey:        &meta.UserParamValue{Value: "sss", HasParsed: true},
+        config.AccessKeyWithCli: &meta.UserParamValue{Value: "rrr", HasParsed: true},
+        config.ModeWithCli:      &meta.UserParamValue{Value: "xxx", HasParsed: true},
+        config.UserNameWithCli:  &meta.UserParamValue{Value: "ttt", HasParsed: true},
+        config.UserName:         &meta.UserParamValue{Value: "eee", HasParsed: true},
+        config.Password:         &meta.UserParamValue{Value: "aaa", HasParsed: true},
     }
-    currentProfile := config.Profile{Region: "cn-north-7"}
-    err := buildPromptProjectIdProfile(&currentProfile, params)
+    currentProfile := &config.Profile{Region: defaultRegionValue}
+    err := buildPromptProjectIdProfile(context, currentProfile, regionValue)
     assert.Nil(t, err)
     assert.Equal(t, meta.AkSk, currentProfile.AuthMode)
 
-    params = append(params, "--profile=\"uuu\"")
-    currentProfile = config.Profile{Region: "cn-north-7"}
-    err = buildPromptProjectIdProfile(&currentProfile, params)
-    assert.NotNil(t, err)
+    context.inputParams[config.ProfileField] = &meta.UserParamValue{Value: "\"uuu\"", HasParsed: true}
+    currentProfile = &config.Profile{Region: defaultRegionValue}
+    err = buildPromptProjectIdProfile(context, currentProfile, regionValue)
+    assert.Nil(t, err)
+    assert.Equal(t, meta.AkSk, currentProfile.AuthMode)
 }
 
 func TestProjectIdIsPrompted(t *testing.T) {
     tmpProjectIDs := promptProjectIDs
     promptProjectIDs = []string{}
-    params := []string{
-        "--project_id=\"sss\"",
-    }
+    params := meta.UserParams{
+        userProjectId: &meta.UserParamValue{Value: "\"sss\"", HasParsed: true}}
     hasPrompted := projectIdIsPrompted(params)
     assert.False(t, hasPrompted)
 
-    hasPrompted = projectIdIsPrompted([]string{})
+    hasPrompted = projectIdIsPrompted(meta.UserParams{})
     assert.False(t, hasPrompted)
 
     promptProjectIDs = append(promptProjectIDs, "sss")
     hasPrompted = projectIdIsPrompted(params)
     assert.True(t, hasPrompted)
 
-    hasPrompted = projectIdIsPrompted([]string{"--project_id=sss"})
+    params[userProjectId] = &meta.UserParamValue{Value: "sss", HasParsed: true}
+    hasPrompted = projectIdIsPrompted(params)
     assert.True(t, hasPrompted)
 
-    hasPrompted = projectIdIsPrompted([]string{})
+    hasPrompted = projectIdIsPrompted(meta.UserParams{})
     assert.False(t, hasPrompted)
     assert.Len(t, promptProjectIDs, 0)
     promptProjectIDs = tmpProjectIDs

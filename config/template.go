@@ -5,6 +5,7 @@ import (
     "bytes"
     "encoding/json"
     "fmt"
+    "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
     "io/ioutil"
@@ -29,7 +30,7 @@ func TemplateHelp(write io.Writer) {
 // 模板子命令的帮助信息
 func TemplateOperationHelp(operation string, write io.Writer) {
     ShowCliInfo(write)
-    fmt.Fprintf(write, "%s%s\n", Description, Colon)
+    util.WritePrint(write, "%s%s\n", Description, Colon)
     if operationFunc, ok := templateOperationHelpMap[operation]; ok {
         operationFunc(write)
     }
@@ -40,7 +41,7 @@ func templateListHelp(write io.Writer) {
     templateListCommand := "hcloud template list [--output-rows=templates]"
     fmt.Fprint(write, formatPrint(formatWithParams, templateListTip, templateListCommand, Params))
     for _, param := range templateListParam {
-        fmt.Fprintf(write, "  --%v <%v>\n    optional    string    %v\n", param, ReservedParamLib[param], util.GetMessage(ReservedParamOptions[param]))
+        util.WritePrint(write, "  --%v <%v>\n    optional    string    %v\n", param, ReservedParamLib[param], util.GetMessage(ReservedParamOptions[param]))
     }
 }
 
@@ -50,15 +51,15 @@ func templateDownloadHelp(write io.Writer) {
     fmt.Fprint(write, formatPrint(formatWithParams, templateDownloadTip, templateDownloadCommand, Params))
     for _, param := range templateDownloadParam {
         if param == templateId {
-            fmt.Fprintf(write, "  --%v \n    %v    string    %v\n", param, requiredStr, util.GetMessage(ReservedParamOptions[param]))
+            util.WritePrint(write, "  --%v \n    %v    string    %v\n", param, requiredStr, util.GetMessage(ReservedParamOptions[param]))
         } else {
-            fmt.Fprintf(write, "  --%v \n    %v    string    %v\n", param, optionalStr, util.GetMessage(ReservedParamOptions[param]))
+            util.WritePrint(write, "  --%v \n    %v    string    %v\n", param, optionalStr, util.GetMessage(ReservedParamOptions[param]))
         }
     }
 }
 
 // 列出所有模板的信息
-func templateList(paramMap map[string]string) {
+func templateList(paramMap meta.UserParams) {
     samples, err := getTemplateListFromRemote()
     if err != nil {
         util.Errorln(err)
@@ -154,7 +155,7 @@ func assembleTemplateAttribute(templates []interface{}) (string, string, error) 
     return string(templateBytes), colField, nil
 }
 
-func templatesTableOutput(paramMap map[string]string, result string, colField string) {
+func templatesTableOutput(paramMap meta.UserParams, result string, colField string) {
     outputInfo := BuildInitOutputInfo()
     tableParam := getOutPutParamsFromMap(outputInfo, paramMap)
     if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
@@ -199,13 +200,13 @@ func responseBodyToMap(response *http.Response) (map[string]interface{}, error) 
 }
 
 // 下载指定模板到指定目录下
-func templateDownload(paramMap map[string]string) {
-    id, ok := paramMap[templateId]
-    if !ok {
+func templateDownload(paramMap meta.UserParams) {
+    templateIdKey, templateIdValue := GetReservedParamValue(paramMap, templateId)
+    if templateIdKey == util.NullString {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, templateId))
         return
     }
-    templateName, err := getTemplateName(id)
+    templateName, err := getTemplateName(templateIdValue.Value)
     if err != nil {
         util.Errorln(err)
         return
@@ -219,7 +220,7 @@ func templateDownload(paramMap map[string]string) {
         util.Warnln(util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_CANCEL_TIP))
         return
     }
-    if err := getTemplateZipFromRemote(id, dirPath); err != nil {
+    if err := getTemplateZipFromRemote(templateIdValue.Value, dirPath); err != nil {
         util.Errorln(err)
         return
     }
@@ -261,11 +262,11 @@ func parseSamples(samples []interface{}, templateId string) (string, error) {
     return util.NullString, util.UseError.FormatError(util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR))
 }
 
-func checkDownloadPath(paramMap map[string]string, templateName string) (string, error) {
+func checkDownloadPath(paramMap meta.UserParams, templateName string) (string, error) {
     var dirPath string
-    templatePath, ok := paramMap[downloadPath]
-    if ok {
-        path, err := checkInputPath(templatePath)
+    downloadPathKey, downloadPathValue := GetReservedParamValue(paramMap, downloadPath)
+    if downloadPathKey != util.NullString {
+        path, err := checkInputPath(downloadPathValue.Value)
         if err != nil {
             return util.NullString, err
         }
@@ -279,9 +280,9 @@ func checkDownloadPath(paramMap map[string]string, templateName string) (string,
     }
     dirPath = joinDirAndFileName(dirPath, templateName)
     if _, err := os.Stat(dirPath); !os.IsNotExist(err) {
-        util.Warnln(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_INTERACTIVE_TIP, filepath.Base(dirPath)))
-        var inputStr string
-        if _, err = fmt.Scanln(&inputStr); err != nil {
+        util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_INTERACTIVE_TIP, filepath.Base(dirPath)))
+        inputStr, err := ReadPlainTextInput()
+        if err != nil {
             return util.NullString, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
         }
         if !strings.EqualFold(inputStr, Yes) {

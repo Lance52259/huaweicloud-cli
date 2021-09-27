@@ -23,33 +23,33 @@ func optionHelp(write io.Writer, flag bool) {
     params := commonOptions
     splitTag := util.Tabs
     if flag {
-        fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
+        util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
         params = OptionsLib
         splitTag = util.NewlineSeparator
     } else {
-        fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_COMMON_OPTIONS_TIP))
+        util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_COMMON_OPTIONS_TIP))
     }
     for index := 0; index < len(params); index++ {
         param := params[index]
         if isNoValueParam(util.ParamPrefix + param) {
-            fmt.Fprintf(write, "%s%s%s"+splitTag, util.SpaceStr, util.ParamPrefix, param)
+            util.WritePrint(write, "%s%s%s"+splitTag, util.SpaceStr, util.ParamPrefix, param)
         } else {
-            fmt.Fprintf(write, "  --%v <%v>"+splitTag, param, config.ReservedParamLib[param])
+            util.WritePrint(write, "  --%v <%v>"+splitTag, param, config.ReservedParamLib[param])
         }
         if val, ok := config.ReservedParamOptions[param]; ok {
             printTip(nextSpaceStr, val, write)
         } else {
-            fmt.Fprintf(write, "%s%s\n", nextSpaceStr, param)
+            util.WritePrint(write, "%s%s\n", nextSpaceStr, param)
         }
     }
 }
 
 func printTip(str, messageTip string, write io.Writer) {
-    fmt.Fprintf(write, "%s%s\n", str, util.GetMessage(messageTip))
+    util.WritePrint(write, "%s%s\n", str, util.GetMessage(messageTip))
 }
 
 func serviceSupport(write io.Writer) {
-    fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP))
+    util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP))
     serviceDefinitionList, _, err := getAllService(false)
     if err != nil {
         util.Errorln(err)
@@ -59,7 +59,7 @@ func serviceSupport(write io.Writer) {
     sort.Strings(services)
     if err = sliceColumnPrint(services); err != nil {
         for index := 0; index < len(services); index++ {
-            fmt.Fprintf(write, "%s%s\n", util.SpaceStr, services[index])
+            util.WritePrint(write, "%s%s\n", util.SpaceStr, services[index])
         }
     }
 }
@@ -74,34 +74,34 @@ func SystemHelp(flag bool, write io.Writer) {
     command := util.SpaceStr + "hcloud [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]"
     simple := util.GetMessage(util.MSG_SIMPLE_TIP)
     simpleDetail := util.SpaceStr + "hcloud Anti-DDoS ListDDosStatus --region=xxx"
-    fmt.Fprintf(write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
+    util.WritePrint(write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
     if flag {
         optionHelp(write, flag)
-        fmt.Fprintf(write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
+        util.WritePrint(write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
         util.NoteWrite(write, util.SpaceStr+strings.Join(systemCommand, util.NewlineSeparator+util.SpaceStr)+util.NewlineSeparator)
     } else {
-        fmt.Fprintf(write, "%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
+        util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
         util.NoteWrite(write, util.SpaceStr+strings.Join(systemCommand, util.OneSpaceStr+util.VerticalLine+util.OneSpaceStr)+util.NewlineSeparator)
         optionHelp(write, flag)
-        fmt.Fprintf(write, "%s", util.NewlineSeparator)
+        util.WritePrint(write, "%s", util.NewlineSeparator)
     }
     serviceSupport(write)
     if !flag {
-        fmt.Fprintf(write, "%s", util.NewlineSeparator)
+        util.WritePrint(write, "%s", util.NewlineSeparator)
         util.WarnWrite(write, util.GetMessage(util.MSG_CONFIGURE_INIT_FIRST_TIP))
-        fmt.Fprintf(write, "%s", util.NewlineSeparator)
+        util.WritePrint(write, "%s", util.NewlineSeparator)
         util.WarnWrite(write, util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
     }
     util.WarnWrite(write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, supportHomeUrl)))
 }
 
 func printCLILogo(write io.Writer) {
-    fmt.Fprintf(write, "%s\n", " _   _  ___ _                   _     ___ _    _____")
-    fmt.Fprintf(write, "%s\n", "| |_| |/ __| \\   ___  _   _  __| |   / __| |  |_ _ _|")
-    fmt.Fprintf(write, "%s\n", "|  _  | /  | |  / _ \\| | | |/ _` |  | /  | |    | |")
-    fmt.Fprintf(write, "%s\n", "| | | | \\__| |_( (_) ) |_| | (_| |  | \\__| |__ _|_|_")
-    fmt.Fprintf(write, "%s\n\n", "|_| |_|\\___|___/\\___/\\___,_|\\___/|   \\___|____|_____|")
-    fmt.Fprintf(write, "%s\n\n", "Welcome to HCloud CLI!")
+    util.WritePrint(write, "%s\n", " _   _  ___ _                   _     ___ _    _____")
+    util.WritePrint(write, "%s\n", "| |_| |/ __| \\   ___  _   _  __| |   / __| |  |_ _ _|")
+    util.WritePrint(write, "%s\n", "|  _  | /  | |  / _ \\| | | |/ _` |  | /  | |    | |")
+    util.WritePrint(write, "%s\n", "| | | | \\__| |_( (_) ) |_| | (_| |  | \\__| |__ _|_|_")
+    util.WritePrint(write, "%s\n\n", "|_| |_|\\___|___/\\___/\\___,_|\\___/|   \\___|____|_____|")
+    util.WritePrint(write, "%s\n\n", "Welcome to HCloud CLI!")
 }
 
 func getUsage(param *meta.InnerParam, serviceCategory string) string {
@@ -290,7 +290,7 @@ func getMinValue(a, b int) int {
 // 输出meta命令的帮助信息
 func MetaCmdHelp(write io.Writer) {
     config.ShowCliInfo(write)
-    fmt.Fprintf(write, "%s%s\n", config.Operation, config.Colon)
+    util.WritePrint(write, "%s%s\n", config.Operation, config.Colon)
     util.NoteWrite(write, util.SpaceStr+metaOperate)
     desc := config.Description + config.Colon
     tip := util.SpaceStr + util.GetMessage(util.MSG_META_USAGE_TIP)
@@ -298,7 +298,7 @@ func MetaCmdHelp(write io.Writer) {
     command := util.SpaceStr + "hcloud meta --clear"
     param := config.Params + config.Colon
     clear := util.SpaceStr + clear
-    fmt.Fprintf(write, "\n%s\n%s\n\n%s\n%s\n\n%s\n%s\n", desc, tip, usage, command, param, clear)
+    util.WritePrint(write, "\n%s\n%s\n\n%s\n%s\n\n%s\n%s\n", desc, tip, usage, command, param, clear)
 }
 
 func writeLocalCache(fileName string, items []meta.ServiceDefinition) {
@@ -449,22 +449,26 @@ func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, er
     return parseAndReturnApiDefinitionV2(apiDefMap)
 }
 
-func getApiDetailFromRemote(command *Command, requestUrl string, operation []string, region string) (*meta.ApiDefinition, error) {
+func getApiDetailFromRemote(command *Command, requestUrl string, operation []string, region *meta.UserParamValue) (*meta.ApiDefinition, error) {
     if command.isMultiple && len(operation) == 1 {
         // 如果服务是多版本服务，则接口调用时必须传入版本信息
         return nil, util.UseError.FormatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
     }
     var url string
-    if region == util.NullString {
+    var debugUrl string
+    if region.Value == util.NullString {
         url = fmt.Sprintf("%v?productshort=%v&name=%v", requestUrl, command.service, operation[0])
+        debugUrl = url
     } else {
-        url = fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", requestUrl, command.service, operation[0], region)
+        url = fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", requestUrl, command.service, operation[0], region.Value)
+        debugUrl = fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", requestUrl, command.service, operation[0], valueForDebug(region))
     }
 
     if len(operation) == 2 {
         url += "&info_version=" + operation[1]
+        debugUrl += "&info_version=" + operation[1]
     }
-    util.CLIDebug("ApiUrl is " + url)
+    util.CLIDebug("ApiUrl is " + debugUrl)
     request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
@@ -621,13 +625,29 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string) 
     return &regionListInfo, nil
 }
 
-func getProductTemplate(command *Command, region string) (*meta.ApiDefinition, error) {
+// 校验反序列化的apiDefinition数据是否可用
+func apiDefinitionValid(fileCache *meta.FileCache) bool {
+    if fileCache.IsExpired() {
+        return false
+    }
+    if fileCache.Data.(*meta.ApiDefinition).Request.Host == util.NullString {
+        return false
+    }
+    for _, param := range fileCache.Data.(*meta.ApiDefinition).Params {
+        if param.Format != util.NullString {
+            return true
+        }
+    }
+    return false
+}
+
+func getProductTemplate(command *Command, region *meta.UserParamValue) (*meta.ApiDefinition, error) {
     split := strings.Split(command.operation, util.RefSeparator)
-    suffix := getTemplateNamePrefix(region, split)
+    suffix := getTemplateNamePrefix(region.Value, split)
     fileName := meta.GetFullFileName(command.service, suffix+meta.YamlSuffix)
     fileCache := meta.NewFileCache(meta.ParamCacheType, fileName, &meta.ApiDefinition{}, false)
     fileErr := fileCache.Load()
-    if fileErr == nil && !fileCache.IsExpired() && (fileCache.Data.(*meta.ApiDefinition).Request.Host != util.NullString) {
+    if fileErr == nil && apiDefinitionValid(fileCache) {
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
@@ -682,4 +702,3 @@ func isOpenApiV3(resultMap map[string]interface{}) bool {
     }
     return false
 }
-

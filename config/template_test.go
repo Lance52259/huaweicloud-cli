@@ -3,6 +3,7 @@ package config
 
 import (
     "github.com/stretchr/testify/assert"
+    "hwcloudcli/meta"
     "hwcloudcli/util"
     "os"
     "path/filepath"
@@ -37,21 +38,21 @@ func TestCheckDownloadPath(t *testing.T) {
         return
     }
 
-    paramMap := map[string]string{}
+    paramMap := meta.UserParams{}
     path, err := checkDownloadPath(paramMap, "template")
     assert.Nil(t, err)
     assert.Regexp(t, "template-[0-9]{14}[.zip,.tar.gz]", filepath.Base(path))
     assert.Equal(t, filepath.Dir(path), currentPath)
 
     tempPath := filepath.Join(currentPath, "abc", "template.zip")
-    paramMap[downloadPath] = tempPath
+    paramMap[downloadPath] = &meta.UserParamValue{Value: tempPath, HasParsed: true}
     path, err = checkDownloadPath(paramMap, "template")
     assert.Nil(t, err)
     assert.Regexp(t, "template-[0-9]{14}[.zip,.tar.gz]", filepath.Base(path))
     assert.Equal(t, filepath.Dir(path), tempPath)
 
     tempPath = filepath.Join(currentPath, "abc")
-    paramMap[downloadPath] = tempPath
+    paramMap[downloadPath] = &meta.UserParamValue{Value: tempPath, HasParsed: true}
     path, err = checkDownloadPath(paramMap, "template")
     assert.Nil(t, err)
     assert.Regexp(t, "template-[0-9]{14}[.zip,.tar.gz]", filepath.Base(path))
@@ -64,7 +65,7 @@ func TestCheckDownloadPath(t *testing.T) {
     if err != nil {
         return
     }
-    paramMap[downloadPath] = tempPath
+    paramMap[downloadPath] = &meta.UserParamValue{Value: tempPath, HasParsed: true}
     _, err = checkDownloadPath(paramMap, "template")
     assert.NotNil(t, err)
     util.RemovePath(tempPath)
@@ -90,4 +91,10 @@ func TestParseSamples(t *testing.T) {
 
     _, err = parseSamples(samples, "12345678901234567890123456789012")
     assert.NotNil(t, err)
+}
+
+func TestTemplateList(t *testing.T) {
+    userParams := meta.UserParams{}
+    templateList(userParams)
+    assert.True(t, true)
 }
