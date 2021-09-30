@@ -1,0 +1,27 @@
+version: 1.0
+name: hcloudcli-build-arm64
+#  开发语言
+language: go
+
+#  构建工具
+dependencies:
+  base:
+    go:  1.16.3
+
+#  编译机类型
+machine:
+  standard:
+    arm_euler2.8_for_task:
+      - default
+
+#  定义构建的命令行，通过定义的构建命令行可以构建出artifacts中定义的构建产物。
+scripts:
+  - sh .build_config/hcloudcli-build-arm64.sh  #  请修改成业务使用的构建脚本文件相对路径
+
+#  定义构建产物，在编译完成后根据此配置项上传构建产物。
+artifacts:
+  package:
+    - huaweicloud-cli-linux-arm64.*.tar.gz$
+    - huaweicloud-cli-linux-arm64.*.tar.gz.sha256
+    - huaweicloud-cli-mac-arm64.*.tar.gz$
+    - huaweicloud-cli-mac-arm64.*.tar.gz.sha256
