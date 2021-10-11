@@ -43,7 +43,11 @@ func main() {
     complete := cli.ParseAutoCompletionForBash()
     if complete != nil {
         completion := complete.AutoCompletion()
-        cli.PrintAutoComplete(completion, complete.CurrentArgs)
+        if util.CheckHcloudTookit() {
+            cli.PrintAutoCompleteForTookit(completion, complete.CurrentArgs)
+        } else {
+            cli.PrintAutoComplete(completion, complete.CurrentArgs)
+        }
         return
     }
 

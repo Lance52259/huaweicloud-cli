@@ -128,9 +128,17 @@ const (
 )
 
 var (
-    ApiExplorerBackup           = "https://apiexplorer.cn-north-7.myhuaweicloud.cn"
-    ApiExplorerDomain           = "https://apiexplorer.cn-north-7.myhuaweicloud.com"
-    DepositoryUrl               = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
+    ApiExplorerBackup         string
+    ApiExplorerDomain         string
+    DepositoryUrl             string
+    DevStarTemplateDomain     string
+    DevStarDomain             string
+    codelabsDomain            string
+    codelabsTemplateDetailUrl string
+    SupportBaseUrl            string
+)
+
+var (
     ServicesUrl                 = ApiExplorerDomain + "/v4/products?online_cli=true"
     ServicesUrlBackup           = ApiExplorerBackup + "/v4/products?online_cli=true"
     ApiListUrl                  = ApiExplorerDomain + "/v2/apis"
@@ -142,15 +150,11 @@ var (
     ReportInfoFlag              = "false"
     ReportInfoUrl               = ApiExplorerDomain + "/v2/apis/actions"
     ReportInfoUrlBackup         = ApiExplorerBackup + "/v2/apis/actions"
-    DevStarTemplateDomain       = "https://devcloud-backend.cn-north-7.myhuaweicloud.com:7645"
-    DevStarDomain               = "https://devcloud-backend.cn-north-7.myhuaweicloud.com:7644"
     DevStarUrl                  = DevStarDomain + "/DevStarServer"
     TemplateUrl                 = DevStarTemplateDomain + "/template"
-    codelabsDomain              = "https://codelabs.cn-north-7.myhuaweicloud.com"
     codelabsListCodeSamples     = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI"
-    codelabsTemplateDetailUrl   = "https://codelabs-hdn.developer.cn-north-7.ulanqab.huawei.com/codelabs/samples/"
     codelabsDownloadTemplateUrl = DevStarDomain + "/DevStarServer/v2/templates/{template_id}/zip/download"
-    SupportAuthUrl              = "https://support.huaweicloud.com/usermanual-hcli/hcli_09.html"
+    SupportAuthUrl              = SupportBaseUrl + "/usermanual-hcli/hcli_09.html"
     IsGlobalService             = false
     IsMutual                    = false // 是否是无交互模式
     UserAgentValue              = "HCloud/%s ( %s, %s )"

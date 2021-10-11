@@ -86,6 +86,7 @@ func SendRequest(request *http.Request, retryCount int) (*http.Response, error) 
     for i := 0; i < retryCount+1; i++ {
         response, err := client.Do(request)
         if err != nil {
+            util.CliLogError(err)
             if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
                 continue
             } else if strings.Contains(err.Error(), "Client.Timeout") {
