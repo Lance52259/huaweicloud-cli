@@ -1,23 +1,39 @@
-version: 1.0
-name: huaweicloud-cli
-#  开发语言
-language:
-  - go
+# 通用配置区：
+version: 3.0
+name: huaweicloud-cli        # ci-pipeline名称
 
-#  构建工具
-dependencies:
-  base:
-    go:  1.16.3
+variables:
+  code_branch: ${CID_GLOBAL_REPO_BRANCH}
+  code_url: ${CID_GLOBAL_REPO_URL}
 
-#  编译机类型
-machine:
-  standard:
-    arm_euler2.8_for_task:
-      - default
-#  定义构建的命令行，通过定义的构建命令行可以构建出artifacts中定义的构建产物。
-scripts:
-  - sh -x .build_config/build.sh  #  请修改成业务使用的构建脚本文件相对路径
-#  定义构建产物，在编译完成后根据此配置项上传构建产物。
-artifacts:
-  package:
-    - huaweicloud-cli-.*.tar.gz
+# 产物定义区：定义了最终产物取自hcloud-build-all
+depends_on:
+  - name: hcloudcli-build-all
+
+# 任务编排区：定义了三个单仓构建的子任务，hcloud-build-all依赖于hcloud-build-arm64和hcloud-build-amd64
+jobs:
+  - name: hcloudcli-build-arm64
+    type: single
+    build_config: .cid/hcloudcli-build-arm64.yml
+    repo_url: ${code_url}
+    branch: ${code_branch}
+    commit_id: HEAD
+
+  - name: hcloudcli-build-amd64
+    type: single
+    build_config: .cid/hcloudcli-build-amd64.yml
+    repo_url: ${code_url}
+    branch: ${code_branch}
+    commit_id: HEAD
+
+  - name: hcloudcli-build-all
+    type: single
+    build_config: .cid/hcloudcli-build-all.yml
+    repo_url: ${code_url}
+    branch: ${code_branch}
+    commit_id: HEAD
+    depends_on:
+      - name: hcloudcli-build-arm64
+        output_path: ./
+      - name: hcloudcli-build-amd64
+        output_path: ./
