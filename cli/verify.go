@@ -263,12 +263,7 @@ func checkRequiredParam(command *Command, inputParams meta.UserParams) error {
             continue
         }
         for paramKey := range inputParams {
-            requireParam := requireParam.ParamName
-            originParamKey := paramKey
-            if paramKey != requireParam {
-                originParamKey = replaceDigits(paramKey)
-            }
-            if paramMach, _ := checkIsParamObject(requireParam, originParamKey); paramMach {
+            if paramMach, _ := checkIsParamObject(requireParam.ParamName, paramKey); paramMach {
                 isMissRequire = false
                 break
             }
