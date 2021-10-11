@@ -353,7 +353,7 @@ func setSingleLevelParamValue(paramMapTmp map[string]interface{}, outParamArr *[
 
     setParamInfo(paramMapTmp, &paramTmpValue, isSwaggerThree)
 
-    if pos == paramPositionQuery || pos == paramPositionPath || pos == paramPositionHeader {
+    if pos == paramPositionQuery || pos == paramPositionPath || pos == paramPositionHeader || pos == paramPositionFormData {
         // swagger v2
         if _, ok := paramMapTmp[tagItems].(map[string]interface{}); ok {
             return parseQueryItem(paramMapTmp, paramTmpValue, outParamArr)

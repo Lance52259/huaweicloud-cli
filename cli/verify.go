@@ -257,17 +257,17 @@ func checkRequiredParam(command *Command, inputParams meta.UserParams) error {
     }
     var isMissRequire bool
     var missedRequiredParam []string
-    for ii := 0; ii < len(requiredParams); ii++ {
-
+    for _, requireParam := range requiredParams {
         isMissRequire = true
-        requireParam := requiredParams[ii]
-
         if isInParamWhitelist(requireParam, command.serviceCategory) {
             continue
         }
         for paramKey := range inputParams {
-            originParamKey := replaceDigits(paramKey)
             requireParam := requireParam.ParamName
+            originParamKey := paramKey
+            if paramKey != requireParam {
+                originParamKey = replaceDigits(paramKey)
+            }
             if paramMach, _ := checkIsParamObject(requireParam, originParamKey); paramMach {
                 isMissRequire = false
                 break

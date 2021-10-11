@@ -497,12 +497,14 @@ func (ctx *Context) constructCLIRequest(regionValue *meta.UserParamValue) (meta.
 func (ctx *Context) transformParam(paramKey string, paramValue *meta.UserParamValue, isReservedParam bool) error {
     var err error
     sysAndApi := false
-    // 将参数中数组的索引转为模板中的[N]
-    originParamKey := replaceDigits(paramKey)
     // 将参数放到ctx的对应位置
-    for index := 0; index < len(ParamsLib); index++ {
-        innerParam := ParamsLib[index]
+    for _, innerParam := range ParamsLib {
         requireParam := innerParam.ParamName
+        originParamKey := paramKey
+        if paramKey != requireParam {
+            // 将参数中数组的索引转为模板中的[N]
+            originParamKey = replaceDigits(paramKey)
+        }
         paramMach, containsParamObject := checkIsParamObject(requireParam, originParamKey)
         if !paramMach {
             continue
