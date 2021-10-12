@@ -604,7 +604,7 @@ func TestUnicodeToChinese(t *testing.T) {
 
 func TestCheckCloudShell(t *testing.T) {
     isCloudShell := CheckCloudShell()
-    cloudShell := os.Getenv(specialKey)
+    cloudShell := os.Getenv(specialEnvFlag)
     if cloudShell == cloudShellValue {
         assert.True(t, isCloudShell)
     } else {

@@ -8,7 +8,7 @@ DevStarDomain=${DevStarDomain}
 DevStarTemplateDomain=${DevStarTemplateDomain}
 Report_Info_Flag=${Report_Info_Flag}
 International_Flag=${International_Flag}
-goProxy= ${goProxy}
+goProxy=${goProxy}
 flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.DepositoryUrl=${Depository} -X hwcloudcli/config.ApiExplorerDomain=${Api_Url} -X hwcloudcli/config.ApiExplorerBackup=${Api_Url_BackUp} -X hwcloudcli/meta.EnvType=${envType} -X hwcloudcli/config.DevStarDomain=${DevStarDomain} -X hwcloudcli/config.DevStarTemplateDomain=${DevStarTemplateDomain} -X hwcloudcli/config.ReportInfoFlag=${Report_Info_Flag} -X hwcloudcli/config.codelabsDomain=${CodelabsDomain} -X hwcloudcli/config.codelabsTemplateDetailUrl=${CodelabsTemplateDetailUrl} -X hwcloudcli/config.SupportBaseUrl=${SupportBaseUrl} -X hwcloudcli/util.errorCenterBaseUrl=${errorCenterBaseUrl}"
 
 export GOPROXY=${goProxy}

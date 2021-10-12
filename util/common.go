@@ -557,13 +557,13 @@ func InterfaceToString(key string, value interface{}) (string, error) {
 
 // 检查是否为cloud shell环境
 func CheckCloudShell() bool {
-    cloudShell := os.Getenv(specialKey)
+    cloudShell := os.Getenv(specialEnvFlag)
     return cloudShell == cloudShellValue
 }
 
 // 检查是否为hcloud tookit环境
 func CheckHcloudTookit() bool {
-    cloudShell := os.Getenv(specialKey)
+    cloudShell := os.Getenv(specialEnvFlag)
     return cloudShell == hcloudToolkitValue
 }
 

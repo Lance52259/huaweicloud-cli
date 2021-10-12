@@ -116,7 +116,7 @@ const (
     SwaggerThreeLabelStyle  = "label"
     SwaggerThreeMatrixStyle = "matrix"
     SwaggerThreeFormStyle   = "form"
-    specialKey              = "STACK"
+    specialEnvFlag          = "STACK"
     cloudShellValue         = "cloudshell"
     hcloudToolkitValue      = "hcloud-toolkit"
 )
