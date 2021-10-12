@@ -497,13 +497,10 @@ func (ctx *Context) constructCLIRequest(regionValue *meta.UserParamValue) (meta.
 func (ctx *Context) transformParam(paramKey string, paramValue *meta.UserParamValue, isReservedParam bool) error {
     var err error
     sysAndApi := false
-    // 将参数中数组的索引转为模板中的[N]
-    originParamKey := replaceDigits(paramKey)
     // 将参数放到ctx的对应位置
-    for index := 0; index < len(ParamsLib); index++ {
-        innerParam := ParamsLib[index]
+    for _, innerParam := range ParamsLib {
         requireParam := innerParam.ParamName
-        paramMach, containsParamObject := checkIsParamObject(requireParam, originParamKey)
+        paramMach, containsParamObject := checkIsParamObject(requireParam, paramKey)
         if !paramMach {
             continue
         }
@@ -633,7 +630,12 @@ func checkIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
 }
 
 // 校验当前参数是否是带{*}的参数且参数名匹配正确
-func checkIsParamObject(requireParam, originParamKey string) (paramMach, containsParamObject bool) {
+func checkIsParamObject(requireParam, paramKey string) (paramMach, containsParamObject bool) {
+    originParamKey := paramKey
+    if paramKey != requireParam {
+        // 将参数中数组的索引转为模板中的[N]
+        originParamKey = replaceDigits(paramKey)
+    }
     if strings.Contains(requireParam, util.ParamObject) {
         return util.IsParameterMatchName(originParamKey, requireParam), true
     }

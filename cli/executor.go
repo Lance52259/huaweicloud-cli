@@ -810,16 +810,8 @@ func setParamValue(paramKey string, paramValue *meta.UserParamValue, bodyMap map
 }
 
 func getInnerParam(paramKey string) (meta.InnerParam, error) {
-    // 将参数中数组的索引转为模板中的
-    paramName := replaceDigits(paramKey)
-    for index := 0; index < len(ParamsLib); index++ {
-        innerParam := ParamsLib[index]
-        paramNameTemp := paramName
-        if strings.Contains(innerParam.ParamName, util.ParamObject) {
-            if util.IsParameterMatchName(paramNameTemp, innerParam.ParamName) {
-                return innerParam, nil
-            }
-        } else if paramNameTemp == innerParam.ParamName {
+    for _, innerParam := range ParamsLib {
+        if paramMach, _ := checkIsParamObject(innerParam.ParamName, paramKey); paramMach {
             return innerParam, nil
         }
     }

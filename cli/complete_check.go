@@ -155,12 +155,9 @@ func checkInputParamAllow(compContext *Context, paramKey string, paramValue *met
         }
         return paramKey, false, nil
     }
-    originParamKey := replaceDigits(paramKey)
-    var innerParam meta.InnerParam
     var paramMach bool
-    for index := 0; index < len(compContext.command.definition.Params); index++ {
-        innerParam = compContext.command.definition.Params[index]
-        if paramMach, _ = checkIsParamObject(innerParam.ParamName, originParamKey); paramMach {
+    for _, innerParam := range compContext.command.definition.Params {
+        if paramMach, _ = checkIsParamObject(innerParam.ParamName, paramKey); paramMach {
             originParamKey, isItemParam, err := checkItemParamKeyValid(paramKey, innerParam)
             if err != nil {
                 return originParamKey, isItemParam, err

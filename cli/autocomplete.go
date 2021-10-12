@@ -434,7 +434,7 @@ func (complete *Complete) completeParamValues(compContext *Context, regionValue 
         return paramSlice
     }
     for _, param := range compContext.command.definition.Params {
-        if paramMach, _ := checkIsParamObject(param.ParamName, replaceDigits(currentParamKey)); paramMach {
+        if paramMach, _ := checkIsParamObject(param.ParamName, currentParamKey); paramMach {
             if completeProjectID(compContext.command.serviceCategory, param) {
                 return completeProjectIDValue(compContext, regionValue)
             }
