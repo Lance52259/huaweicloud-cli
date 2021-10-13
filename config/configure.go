@@ -712,7 +712,11 @@ func GetReservedParamValueAndWarning(paramMap meta.UserParams, param string, isA
     if ok {
         cliUserParamValue, hasCliParam := paramMap[paramWithCli]
         if hasCliParam {
-            if !isAutoComplete && hasParam {
+            if !hasParam {
+                return paramWithCli, cliUserParamValue
+            }
+            userParamValue.ParamType = meta.ApiTypeParam
+            if !isAutoComplete {
                 util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, paramWithCli, param, paramWithCli))
             }
             return paramWithCli, cliUserParamValue

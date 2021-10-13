@@ -310,6 +310,8 @@ func openApiDictCN() {
     dictCN[MSG_GET_PROJECT_ID_FAILED_AND_USE_CURRENT_PROFILE] = "获取项目ID失败,将使用当前profile中的项目ID"
     dictCN[MSG_GET_DOMAIN_ID_FAILED] = "获取账号ID失败"
     dictCN[MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE] = "获取账号ID失败,将使用当前profile中的账号ID"
+    dictCN[MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR] = "获取ECS委托认证信息失败:%s"
+    dictCN[MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR] = "获取ECS委托认证信息失败"
 }
 
 func otherDictCN() {

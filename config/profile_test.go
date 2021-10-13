@@ -161,14 +161,26 @@ func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
     _ = meta.SetDefaultPath()
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.False(t, isSetErr)
 
     p, err := GetProfile(paramMap[ProfileField].Value)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     err = p.SetEncryptAkAndSk(AccessKey, "TESTACCESSKEYIDXXX02", SecretKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     accessKeyId, err := p.GetEncryptAccessKeyId()
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "TESTACCESSKEYIDXXX02", accessKeyId)
 
     configPath := filepath.Join(meta.GetRootPath(), configFile)
@@ -187,16 +199,28 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
     }
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField].Value)
+    tempProfile, err := GetProfile(paramMap[ProfileField].Value)
     assert.Nil(t, err)
-    securityToken, err := p.GetEncryptSecurityToken()
+    if err != nil {
+        return
+    }
+    securityToken, err := tempProfile.GetEncryptSecurityToken()
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "securityToken", securityToken)
-    _ = p.SetEncryptSecurityToken(SecurityToken, "securityTokenNew")
-    securityToken, err = p.GetEncryptSecurityToken()
+    _ = tempProfile.SetEncryptSecurityToken(SecurityToken, "securityTokenNew")
+    securityToken, err = tempProfile.GetEncryptSecurityToken()
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "securityTokenNew", securityToken)
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)

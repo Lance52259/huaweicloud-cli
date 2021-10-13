@@ -1156,3 +1156,26 @@ func TestGetArrayParamType(t *testing.T) {
     paramType = getArrayParamType("array<array<string>>")
     assert.Equal(t, "string", paramType)
 }
+
+func TestSetParamFormat(t *testing.T) {
+    nextParam := map[string]interface{}{
+        tagFormat: meta.PasswordFormat,
+    }
+    paramTmp := &meta.InnerParam{}
+    setParamFormat(nextParam, paramTmp)
+    assert.Equal(t, meta.PasswordFormat, paramTmp.Format)
+
+    paramTmp.Format = meta.CommonFormat
+    nextParam = map[string]interface{}{
+        tagXObfuscated: config.FalseStr,
+    }
+    setParamFormat(nextParam, paramTmp)
+    assert.Equal(t, meta.CommonFormat, paramTmp.Format)
+
+    paramTmp.Format = meta.CommonFormat
+    nextParam = map[string]interface{}{
+        tagXObfuscated: config.TrueStr,
+    }
+    setParamFormat(nextParam, paramTmp)
+    assert.Equal(t, meta.PasswordFormat, paramTmp.Format)
+}

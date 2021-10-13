@@ -145,6 +145,9 @@ func (ctx *Context) transformInputParams(paramMap meta.UserParams) (err error) {
 
 // 判断当前命令中是否同时存在cli-xx和xx参数，存在时，xx参数默认为接口参数
 func checkHasCliReservedParam(paramMap meta.UserParams, paramKey string, paramValue *meta.UserParamValue) {
+    if paramValue.ParamType != util.NullString {
+        return
+    }
     cliParamKey, ok := config.ReservedParamLib[paramKey]
     if !ok {
         return
@@ -155,9 +158,7 @@ func checkHasCliReservedParam(paramMap meta.UserParams, paramKey string, paramVa
     }
     // 同时存在cli-xx和xx参数时，xx参数默认为接口参数
     paramValue.ParamType = meta.ApiTypeParam
-    if paramKey != config.Region {
-        util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, cliParamKey, paramKey, cliParamKey))
-    }
+    util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, cliParamKey, paramKey, cliParamKey))
 }
 
 func (ctx *Context) checkAuthTypes() error {
@@ -511,7 +512,7 @@ func (ctx *Context) transformParam(paramKey string, paramValue *meta.UserParamVa
             return ctx.checkAndAddApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject, innerParam.Format == meta.PasswordFormat)
         }
         // 当前参数与无cli前缀的CLI系统参数重名，且无法确定为接口参数时，需询问用户参数位置归属
-        if checkNeedAskUser(requireParam, isReservedParam && paramValue.ParamType == util.NullString, containsParamObject) {
+        if checkNeedAskUser(requireParam, paramValue.ParamType == util.NullString, containsParamObject) {
             var systemParam bool
             systemParam, sysAndApi, err = isInCustomizeBody(paramKey, paramValue.Value, containsParamObject)
             if err != nil {

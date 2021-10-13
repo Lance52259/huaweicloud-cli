@@ -448,9 +448,18 @@ func setParamUsage(nextParam map[string]interface{}, paramTmp *meta.InnerParam) 
     }
 }
 
+// 设置参数是否需要匿名化处理的标识
 func setParamFormat(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-    if usage, ok := nextParam[tagFormat].(string); ok {
-        if usage == meta.PasswordFormat {
+    // 如果format字段的值是password，则设置为匿名处理
+    if format, ok := nextParam[tagFormat].(string); ok {
+        if format == meta.PasswordFormat {
+            paramTmp.Format = meta.PasswordFormat
+            return
+        }
+    }
+    // 如果x-obfuscated字段的值是true，则设置为匿名处理
+    if obfuscated, ok := nextParam[tagXObfuscated].(string); ok {
+        if obfuscated == config.TrueStr {
             paramTmp.Format = meta.PasswordFormat
             return
         }

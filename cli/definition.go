@@ -62,6 +62,7 @@ var (
     // 用户手册链接
     supportHomeUrl      = config.SupportBaseUrl + "/productdesc-hcli/hcli_01.html"
     supportJsonInputUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_05_12.html"
+    ecsAgencyAKSKUrl    string
 )
 
 var wg sync.WaitGroup
@@ -211,6 +212,7 @@ const (
     tagBody                 = "body"
     tagDescription          = "description"
     tagFormat               = "format"
+    tagXObfuscated          = "x-obfuscated"
     tagType                 = "type"
     tagObject               = "object"
     tagRequired             = "required"
