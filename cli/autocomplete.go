@@ -2,6 +2,7 @@
 package cli
 
 import (
+    "encoding/json"
     "fmt"
     "github.com/c-bata/go-prompt"
     "hwcloudcli/config"
@@ -188,6 +189,27 @@ func PrintAutoComplete(services []prompt.Suggest, currentArgs string) {
         } else {
             util.WritePrint(w, "%s\n", service.Text)
         }
+    }
+}
+
+func PrintAutoCompleteForTookit(services []prompt.Suggest, currentArgs string) {
+    w := os.Stdout
+    var newServices []prompt.Suggest
+    for _, service := range services {
+        if !strings.HasPrefix(strings.ToLower(service.Text), strings.ToLower(currentArgs)) {
+            continue
+        }
+        if strings.Contains(currentArgs, util.EqualSign) {
+            if split := strings.Split(service.Text, util.EqualSign); len(split) > 1 {
+                newServices = append(newServices, prompt.Suggest{Text: split[1], Description: service.Description})
+            }
+        } else {
+            newServices = append(newServices, service)
+        }
+    }
+    jsonStr, err := json.Marshal(newServices)
+    if err == nil {
+        util.WritePrint(w, "%s\n", string(jsonStr))
     }
 }
 

@@ -116,8 +116,9 @@ const (
     SwaggerThreeLabelStyle  = "label"
     SwaggerThreeMatrixStyle = "matrix"
     SwaggerThreeFormStyle   = "form"
-    cloudShellKey           = "STACK"
+    specialEnvFlag          = "STACK"
     cloudShellValue         = "cloudshell"
+    hcloudToolkitValue      = "hcloud-toolkit"
 )
 
 var (
@@ -186,3 +187,6 @@ var (
     RequestHeaderLang = RequestHeaderCn
     InnerRequestFlag  = false
 )
+
+// 错误中心链接
+var errorCenterBaseUrl string

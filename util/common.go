@@ -245,7 +245,7 @@ func replaceUnicodeAndFilterResult(outputDef *OutputInfo, originStr, service str
     if err != nil {
         CLIDebug("Failed to convert a string to a map: " + err.Error())
         if service != NullString {
-            return originValue, GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
+            return originValue, GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
         }
         return originValue, NullString
     }
@@ -279,7 +279,7 @@ func contestErrorCenterLink(body interface{}, service string) string {
     }
     bodyMap, ok := body.(map[string]interface{})
     if !ok {
-        return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
+        return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
     }
 
     for _, v := range ErrorCodeSlice {
@@ -292,7 +292,7 @@ func contestErrorCenterLink(body interface{}, service string) string {
             // 长度为1时，不取float类型的数据；如果是字符串类型，即服务名.错误码的格式：
             errorCodeString, isString := errorCodeValue.(string)
             if isString {
-                return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCodeString, service)
+                return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, errorCodeString, service)
             }
             // 如果是字符串数组类型，如[xxxx]，取数组第一个（一般也只有一个）
             errorCodeSet, isSet := errorCodeValue.([]interface{})
@@ -300,15 +300,15 @@ func contestErrorCenterLink(body interface{}, service string) string {
                 continue
             }
             if errorCodeSetString, isSetString := errorCodeSet[0].(string); isSetString {
-                return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCodeSetString, service)
+                return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, errorCodeSetString, service)
             }
             // 都不是的情况下，返回链接为服务的错误中心主页
-            return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
+            return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
         }
         // 长度为2时，从第一次结果中取第二层的参数
         errorCodeValueMap, isMap := errorCodeValue.(map[string]interface{})
         if !isMap {
-            return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
+            return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
         }
         errorCodeValue, containsTwo := errorCodeValueMap[split[1]]
         if !containsTwo {
@@ -319,15 +319,15 @@ func contestErrorCenterLink(body interface{}, service string) string {
             // 不是字符串（即标准错误码：服务名.错误编号）的情况下，再取一次float类型（即只有错误编号），float不取三位数
             errorCodeFloat, isFloat := errorCodeValue.(float64)
             if isFloat && errorCodeFloat > 999 {
-                return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, strconv.FormatFloat(errorCodeFloat, 'f', -1, 64), service)
+                return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, strconv.FormatFloat(errorCodeFloat, 'f', -1, 64), service)
             }
             continue
         }
 
-        return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCodeString, service)
+        return GetMessageWithThreeParam(MSG_ERROR_CENTER_LINK_WITH_CODE_TIPS, errorCenterBaseUrl, errorCodeString, service)
     }
     // 咩都冇，则返回链接为服务的错误中心主页
-    return GetMessageWithOneParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, service)
+    return GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
 }
 
 // 将xml形式的数据转为json形式（obs服务的接口返回为xml形式）
@@ -557,8 +557,14 @@ func InterfaceToString(key string, value interface{}) (string, error) {
 
 // 检查是否为cloud shell环境
 func CheckCloudShell() bool {
-    cloudShell := os.Getenv(cloudShellKey)
+    cloudShell := os.Getenv(specialEnvFlag)
     return cloudShell == cloudShellValue
+}
+
+// 检查是否为hcloud tookit环境
+func CheckHcloudTookit() bool {
+    cloudShell := os.Getenv(specialEnvFlag)
+    return cloudShell == hcloudToolkitValue
 }
 
 func IsSuccess(statusCode int) bool {

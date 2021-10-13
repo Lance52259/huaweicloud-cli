@@ -56,9 +56,12 @@ const (
     paramPositionCookie   = "cookie"
     openApiV3             = "3"
     itemInitIndex         = "1"
+)
+
+var (
     // 用户手册链接
-    supportHomeUrl      = "https://support.huaweicloud.com/productdesc-hcli/hcli_01.html"
-    supportJsonInputUrl = "https://support.huaweicloud.com/usermanual-hcli/hcli_05_12.html"
+    supportHomeUrl      = config.SupportBaseUrl + "/productdesc-hcli/hcli_01.html"
+    supportJsonInputUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_05_12.html"
 )
 
 var wg sync.WaitGroup

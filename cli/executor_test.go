@@ -16,6 +16,27 @@ import (
     "testing"
 )
 
+func TestMain(m *testing.M) {
+    apiExplorerDomainValue := os.Getenv("Api_Url")
+    apiExplorerBackupValue := os.Getenv("Api_Url_BackUp")
+    depositoryUrlValue := os.Getenv("Depository")
+    config.DepositoryUrl = depositoryUrlValue
+    config.ApiExplorerBackup = apiExplorerBackupValue
+    config.ApiExplorerDomain = apiExplorerDomainValue
+    config.ServicesUrl = config.ApiExplorerDomain + "/v4/products?online_cli=true"
+    config.ServicesUrlBackup = config.ApiExplorerBackup + "/v4/products?online_cli=true"
+    config.ApiListUrl = config.ApiExplorerDomain + "/v2/apis"
+    config.ApiListUrlBackup = config.ApiExplorerBackup + "/v2/apis"
+    config.RegionListUrl = config.ApiExplorerDomain + "/v4/regions"
+    config.RegionListUrlBackup = config.ApiExplorerBackup + "/v4/regions"
+    config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
+    config.ApiUrlBackup = config.ApiExplorerBackup + "/v3/apis/detail"
+    config.ReportInfoUrl = config.ApiExplorerDomain + "/v2/apis/actions"
+    config.ReportInfoUrlBackup = config.ApiExplorerBackup + "/v2/apis/actions"
+    exitCode := m.Run()
+    os.Exit(exitCode)
+}
+
 func TestCheckServiceCommand(t *testing.T) {
     write.Reset()
     util.InnerRequestFlag = true
