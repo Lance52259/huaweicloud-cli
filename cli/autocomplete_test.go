@@ -91,7 +91,7 @@ func TestSortPromptSuggest(t *testing.T) {
         {Text: util.ParamPrefix + config.RegionWithCli, Description: config.RegionWithCli},
     }
     sortPromptSuggest(suggestList)
-    assert.Equal(t, suggestList[0].Text, util.ParamPrefix+config.RegionWithCli)
+    assert.Equal(t, util.ParamPrefix+config.RegionWithCli, suggestList[0].Text)
 }
 
 func TestGetPromptSuggest(t *testing.T) {

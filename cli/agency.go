@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
 package cli
 
 import (
@@ -25,47 +26,48 @@ func getEcsAgencyTempAKSK() (config.Profile, error) {
         return agencyProfile, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
     }
     err = getAgencyCredentialFromResponse(responseBody, &agencyProfile)
-    if err != nil {
-        return agencyProfile, err
-    }
-    return agencyProfile, nil
+    return agencyProfile, err
 }
 
 // 从response中获取ECS委托的临时AK/SK和securityToken
 func getAgencyCredentialFromResponse(responseBody map[string]interface{}, agencyProfile *config.Profile) error {
     credential, ok := responseBody["credential"]
     if !ok {
-        util.CLIDebug("Response body does not contain credential field.")
+        util.CLIDebug("Response body does not contain 'credential' field.")
         return util.OpenApiError.FormatError(util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR))
     }
     credentialMap, ok := credential.(map[string]interface{})
     if !ok {
-        util.CLIDebug("Response body is not a map.")
+        util.CLIDebug("The value of 'credential' in response is not a map.")
         return util.OpenApiError.FormatError(util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR))
     }
     credentialParams := make([]string, 3)
     for index, param := range []string{"access", "secret", "securitytoken"} {
         accessKey, ok := credentialMap[param]
         if !ok {
-            util.CLIDebug("Response body does not contain " + param + " field.")
+            util.CLIDebug("Response body does not contain '" + param + "' field.")
             return util.OpenApiError.FormatError(util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR))
         }
         paramStr, ok := accessKey.(string)
         if !ok {
-            util.CLIDebug("The " + param + " field in the response body is not a string.")
+            util.CLIDebug("The value of '" + param + "' in the response is not a string.")
             return util.OpenApiError.FormatError(util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR))
         }
         credentialParams[index] = paramStr
     }
     agencyProfile.AuthMode = meta.AkSk
-    if err := setConfigKeyAndNonce(agencyProfile); err != nil {
+    err := setConfigKeyAndNonce(agencyProfile)
+    if err != nil {
         return util.CliError.FormatError(err)
     }
-    if err := agencyProfile.SetEncryptAkAndSk(config.AccessKey, credentialParams[0], config.SecretKey, credentialParams[1]); err != nil {
+    err = agencyProfile.SetEncryptAkAndSk(config.AccessKey, credentialParams[0], config.SecretKey, credentialParams[1])
+    if err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
-    if err := agencyProfile.SetEncryptSecurityToken(config.SecurityToken, credentialParams[2]); err != nil {
+    err = agencyProfile.SetEncryptSecurityToken(config.SecurityToken, credentialParams[2])
+    if  err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
+    util.CLIDebug("Get ECS agency credential successful.")
     return nil
 }

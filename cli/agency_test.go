@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
 package cli
 
 import (
@@ -28,14 +29,17 @@ func TestGetAgencyCredentialFromResponse(t *testing.T) {
         return
     }
     accessKeyID, err := profile.GetEncryptAccessKeyId()
+    assert.Nil(t, err)
     if err != nil {
         return
     }
     secretKeyID, err := profile.GetEncryptSecretAccessKey()
+    assert.Nil(t, err)
     if err != nil {
         return
     }
     securityToken, err := profile.GetEncryptSecurityToken()
+    assert.Nil(t, err)
     if err != nil {
         return
     }

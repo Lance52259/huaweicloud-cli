@@ -2,7 +2,6 @@
 package cli
 
 import (
-    "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -537,7 +536,6 @@ func TestSetProfile(t *testing.T) {
     region := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     err := context.setProfile(region)
     assert.NotNil(t, err)
-    fmt.Println(err.Error())
 
     context.authParams[config.SecretKey] = &meta.UserParamValue{Value: "test", HasParsed: true}
     err = context.setProfile(region)
@@ -551,7 +549,6 @@ func TestSetProfile(t *testing.T) {
         config.Domain:   &meta.UserParamValue{Value: "test", HasParsed: true},}
     err = context.setProfile(region)
     assert.NotNil(t, err)
-    fmt.Println(err.Error())
 
     context.authParams = meta.UserParams{config.XAuthToken: &meta.UserParamValue{Value: "test", HasParsed: true},
         config.DomainId: &meta.UserParamValue{Value: "domainIdxxxxxxxxxxxxxxxxxxxxx001", HasParsed: true}}
