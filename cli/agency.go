@@ -17,7 +17,11 @@ func getEcsAgencyTempAKSK() (config.Profile, error) {
     if err != nil {
         return agencyProfile, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
     }
-    response, err := config.SendRequestAndCheckResponse(request)
+    response, err := config.SendRequest(request, -1)
+    if err != nil {
+        return agencyProfile, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
+    }
+    err = util.CheckResponseBody(response)
     if err != nil {
         return agencyProfile, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
     }
@@ -65,7 +69,7 @@ func getAgencyCredentialFromResponse(responseBody map[string]interface{}, agency
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     err = agencyProfile.SetEncryptSecurityToken(config.SecurityToken, credentialParams[2])
-    if  err != nil {
+    if err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     util.CLIDebug("Get ECS agency credential successful.")
