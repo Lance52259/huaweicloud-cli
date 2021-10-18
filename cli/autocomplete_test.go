@@ -9,6 +9,8 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "os"
+    "path/filepath"
+    "strconv"
     "testing"
     "time"
 )
@@ -29,15 +31,41 @@ func TestAutoCompletion(t *testing.T) {
     util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     SetCliLogger()
-    complete := ParseCompletion("hcloud --help ", "14")
-    complete.AutoCompletion()
-    complete = ParseCompletion("hcloud -- ", "10")
-    complete.AutoCompletion()
-    complete = ParseCompletion("hcloud --help css ShowPolicy ", "29")
-    complete.AutoCompletion()
-    complete = ParseCompletion("hcloud HWCloudCliTest Add ", "26")
-    complete.AutoCompletion()
-    assert.True(t, true)
+    commandLind := "hcloud --help "
+    complete := ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
+    suggests := complete.AutoCompletion()
+    assert.True(t, len(suggests) >= 7)
+
+    commandLind = "hcloud --"
+    complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
+    suggests = complete.AutoCompletion()
+    assert.Contains(t, suggests, prompt.Suggest{Text: paramHelp, Description: util.GetMessage(util.MSG_HELP_USAGE_TIP)})
+
+    commandLind = "hcloud --help css ShowPolicy "
+    complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
+    suggests = complete.AutoCompletion()
+    assert.Len(t, suggests, 1)
+    assert.Contains(t, suggests[0].Text, paramRegionWithCliEqual)
+
+    commandLind = "hcloud HWCloudCliTest Add"
+    complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
+    suggests = complete.AutoCompletion()
+    assert.Contains(t, suggests, prompt.Suggest{Text: "AddCorpPattern", Description: "AddCorpPattern"})
+
+    commandLind = "hcloud --lang="
+    complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
+    suggests = complete.AutoCompletion()
+    assert.Len(t, suggests, 0)
+
+    commandLind = "hcloud -- "
+    complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
+    suggests = complete.AutoCompletion()
+    assert.Len(t, suggests, 0)
+
+    commandLind = "hcloud --mode="
+    complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
+    suggests = complete.AutoCompletion()
+    assert.Len(t, suggests, 2)
     config.TimeoutMap[config.ReadTimeout] = config.DefaultReadTimeout * time.Second
     config.TimeoutMap[config.ConnectTimeout] = config.DefaultConnectTimeout * time.Second
 }
@@ -57,6 +85,13 @@ func TestSortPromptSuggest(t *testing.T) {
         {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)},
     }
     assert.Equal(t, expectedResult, suggestList)
+
+    suggestList = []prompt.Suggest{
+        {Text: util.ParamPrefix + userProjectId, Description: userProjectId},
+        {Text: util.ParamPrefix + config.RegionWithCli, Description: config.RegionWithCli},
+    }
+    sortPromptSuggest(suggestList)
+    assert.Equal(t, util.ParamPrefix+config.RegionWithCli, suggestList[0].Text)
 }
 
 func TestGetPromptSuggest(t *testing.T) {
@@ -593,14 +628,16 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
     assert.Len(t, suggests, 3)
     assert.True(t, matched)
 
-    suggests, matched = buildSysParamValueSuggest("lang", false, userParam)
+    suggests, matched = buildSysParamValueSuggest(config.Lang, false, userParam)
     assert.Len(t, suggests, 2)
     assert.True(t, matched)
 
     suggests, matched = buildSysParamValueSuggest("Lang", false, userParam)
     assert.Len(t, suggests, 0)
     assert.False(t, matched)
-
+    _ = meta.SetDefaultPath()
+    configPath := filepath.Join(meta.GetRootPath(), "config.json")
+    util.RemovePath(configPath)
     suggests, matched = buildSysParamValueSuggest(config.ProfileField, true, userParam)
     assert.Len(t, suggests, 0)
     assert.True(t, matched)

@@ -314,7 +314,7 @@ var (
     configureParamsLen = map[string]int{
         AccessKey:     20,
         SecretKey:     40,
-        SecurityToken: 1704,
+        SecurityToken: 12744,
         XAuthToken:    12744,
         ProfileField:  64,
     }

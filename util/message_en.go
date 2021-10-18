@@ -310,6 +310,8 @@ func openApiDictEN() {
     dictEN[MSG_GET_PROJECT_ID_FAILED_AND_USE_CURRENT_PROFILE] = "Failed to obtain the project ID. The project ID in the current profile will be used."
     dictEN[MSG_GET_DOMAIN_ID_FAILED] = "Failed to obtain the domain ID."
     dictEN[MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE] = "Failed to obtain the domain ID. The domain ID in the current profile will be used."
+    dictEN[MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR] = "Failed to obtain the ECS credential information. Reason: %s"
+    dictEN[MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR] = "Failed to obtain the ECS credential information."
 }
 
 func otherDictEN() {

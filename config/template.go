@@ -79,11 +79,11 @@ func getTemplateListFromRemote() ([]interface{}, error) {
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }
-    response, err := sendRequestAndCheckResponse(request)
+    response, err := SendRequestAndCheckResponse(request)
     if err != nil {
         return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }
-    responseBody, err := responseBodyToMap(response)
+    responseBody, err := ResponseBodyToMap(response)
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }
@@ -177,7 +177,7 @@ func templatesTableOutput(paramMap meta.UserParams, result string, colField stri
     buildTableParamAndOutPut(outputInfo, tableParam, result)
 }
 
-func sendRequestAndCheckResponse(request *http.Request) (*http.Response, error) {
+func SendRequestAndCheckResponse(request *http.Request) (*http.Response, error) {
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
     response, err := SendSimpleRequest(request, MaxReadTimeout*time.Second, MaxConnectTimeout*time.Second)
     if err != nil {
@@ -186,7 +186,7 @@ func sendRequestAndCheckResponse(request *http.Request) (*http.Response, error) 
     return response, util.CheckResponseBody(response)
 }
 
-func responseBodyToMap(response *http.Response) (map[string]interface{}, error) {
+func ResponseBodyToMap(response *http.Response) (map[string]interface{}, error) {
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
         return nil, err
@@ -335,7 +335,7 @@ func getTemplateZipFromRemote(templateId, dirPath string) error {
     if err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
     }
-    response, err := sendRequestAndCheckResponse(request)
+    response, err := SendRequestAndCheckResponse(request)
     if err != nil {
         return util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
     }

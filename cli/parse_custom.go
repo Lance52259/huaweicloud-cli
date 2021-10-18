@@ -35,7 +35,7 @@ func getApiCommandCustomProfile(command Command, params meta.UserParams, paramKe
     var profileKey string
     var profileName *meta.UserParamValue
     if paramKey == config.ProfileFieldWithCli || paramKey == config.ProfileField {
-        // 如果当前入参是profile或者profileValue，不必再提示“优先使用xxx”，但此时可能是在解析作为api参数的profile，故还是要按优先级处理
+        // 如果当前入参是profile或者cli-profile，不必再提示“优先使用xxx”，但此时可能是在解析作为api参数的profile，故还是要按优先级处理
         profileKey, profileName = config.GetReservedParamValue(params, config.ProfileField)
     } else {
         profileKey, profileName = config.GetReservedParamValueAndWarning(params, config.ProfileField, command.isAutoComplete)

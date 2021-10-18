@@ -1031,7 +1031,11 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
     if cliContext.command.customProfile == nil {
         tempProfile, err := getCurrentProfile(cliContext.options)
         if err != nil {
-            return err
+            agencyProfile, agencyErr := getEcsAgencyTempAKSK()
+            if agencyErr != nil {
+                return err
+            }
+            tempProfile = agencyProfile
         }
         cliContext.command.customProfile = &tempProfile
     }

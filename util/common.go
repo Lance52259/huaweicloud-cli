@@ -577,7 +577,7 @@ func CheckResponseBody(response *http.Response) error {
     }
     if !IsSuccess(response.StatusCode) {
         if bodyByte, err := ioutil.ReadAll(response.Body); err == nil {
-            CLIDebug("API response body: " + strings.TrimSuffix(string(bodyByte), NewlineSeparator))
+            CLIDebug("API response body: " + strings.TrimSpace(strings.ReplaceAll(string(bodyByte), NewlineSeparator, OneSpaceStr)))
         }
         return fmt.Errorf("API response status code is %v", response.Status)
     }

@@ -40,7 +40,7 @@ func TestNewCLIContext(t *testing.T) {
     _ = meta.SetDefaultPath()
 
     serviceCmd := append(tempServiceCmd, "--access-key=TESTACCESSKEYIDNUM01",
-        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
+        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", "--retry-count=4")
     context, _, err := getContextForTest(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
@@ -54,8 +54,9 @@ func TestNewCLIContext(t *testing.T) {
     pathParam := meta.UserParams{userProjectId: &meta.UserParamValue{Value: "2b31ed520xxxxxxebedb6e57xxxxxxxx", HasParsed: true}}
     assert.Equal(t, pathParam, context.pathParams)
 
-    optionParam := meta.UserParams{config.RegionWithCli: &meta.UserParamValue{Value: "br-iaas-odin1", HasParsed: true}}
-    assert.Equal(t, optionParam, context.options)
+    assert.Len(t, context.options, 2)
+    assert.Equal(t, "br-iaas-odin1", context.options[config.RegionWithCli].Value)
+    assert.Equal(t, "4", context.options[config.RetryCount].Value)
 
     assert.Len(t, context.authParams, 3)
     assert.Equal(t, "TESTACCESSKEYIDNUM01", context.authParams[config.AccessKey].Value)
@@ -282,6 +283,7 @@ func TestAddProjectIdHeader(t *testing.T) {
 }
 
 func TestTransformParam(t *testing.T) {
+    tempParamLab := ParamsLib
     paramValue := &meta.UserParamValue{Value: "xxxx", HasParsed: true}
     context := initializeNewCLIContext()
     err := context.transformParam(config.UserNameWithCli, paramValue, true)
@@ -291,6 +293,32 @@ func TestTransformParam(t *testing.T) {
     }
     assert.Len(t, context.authParams, 1)
     assert.Equal(t, "xxxx", context.authParams[config.UserNameWithCli].Value)
+
+    ParamsLib = []meta.InnerParam{
+        {ParamName: "test", Required: true, Position: paramPositionBody, ParamType: string(stringType)},
+    }
+    err = context.transformParam("test", paramValue, false)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Len(t, context.bodyParams, 1)
+    assert.Equal(t, "xxxx", context.bodyParams["test"].Value)
+
+    paramValue.ParamType = meta.SysAndApiTypeParam
+    ParamsLib = []meta.InnerParam{
+        {ParamName: config.UserName, Required: true, Position: paramPositionHeader, ParamType: string(stringType)},
+    }
+    err = context.transformParam(config.UserName, paramValue, true)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Len(t, context.headerParams, 1)
+    assert.Len(t, context.authParams, 2)
+    assert.Equal(t, "xxxx", context.headerParams[config.UserName].Value)
+
+    ParamsLib = tempParamLab
 }
 
 func TestGetOutPutParamsFromSlice(t *testing.T) {
@@ -477,4 +505,57 @@ func TestCheckAndAddSysPlusApiParamToCtx(t *testing.T) {
     }
     assert.Len(t, context.headerParams, 1)
     assert.Len(t, context.options, 1)
+}
+
+func TestCheckHasCliReservedParam(t *testing.T) {
+    cliRegionValue := &meta.UserParamValue{Value: "testA", HasParsed: true}
+    regionValue := &meta.UserParamValue{Value: "testA", HasParsed: true}
+    userParamMap := meta.UserParams{
+        config.RegionWithCli: cliRegionValue,
+        config.Region:        regionValue,
+    }
+    checkHasCliReservedParam(userParamMap, config.Region, regionValue)
+    assert.Equal(t, meta.ApiTypeParam, regionValue.ParamType)
+
+    userProjectValue := &meta.UserParamValue{Value: "testA", HasParsed: true}
+    userParamMap = meta.UserParams{
+        userProjectId: userProjectValue,
+    }
+    checkHasCliReservedParam(userParamMap, userProjectId, userProjectValue)
+    assert.Equal(t, util.NullString, userProjectValue.ParamType)
+}
+
+func TestSetProfile(t *testing.T) {
+    SetInnerRequestFlag()
+    _ = meta.SetDefaultPath()
+    context := Context{
+        command: &Command{hasProjectIdParam: true},
+        authParams: meta.UserParams{
+            config.AccessKey: &meta.UserParamValue{Value: "test", HasParsed: true},
+        }}
+    region := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    err := context.setProfile(region)
+    assert.NotNil(t, err)
+
+    context.authParams[config.SecretKey] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    err = context.setProfile(region)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+
+    context.authParams = meta.UserParams{config.UserName: &meta.UserParamValue{Value: "test", HasParsed: true},
+        config.Password: &meta.UserParamValue{Value: "test", HasParsed: true},
+        config.Domain:   &meta.UserParamValue{Value: "test", HasParsed: true},}
+    err = context.setProfile(region)
+    assert.NotNil(t, err)
+
+    context.authParams = meta.UserParams{config.XAuthToken: &meta.UserParamValue{Value: "test", HasParsed: true},
+        config.DomainId: &meta.UserParamValue{Value: "domainIdxxxxxxxxxxxxxxxxxxxxx001", HasParsed: true}}
+    context.command.hasDomainIdParam = true
+    err = context.setProfile(region)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
 }

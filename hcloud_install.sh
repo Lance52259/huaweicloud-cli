@@ -61,15 +61,17 @@ function check_system {
         if [ $(echo $HOSTTYPE) == 'x86_64' ]; then
             download_url="DEPOSITORYlatest/huaweicloud-cli-mac-amd64.tar.gz"
         else
-            echo -e "\033[31mInstallation failed. Cause: HCloud CLI is not supported in this environment. \033[0m"
-            exit 1
+            download_url="DEPOSITORYlatest/huaweicloud-cli-mac-arm64.tar.gz"
         fi
-    elif  [ "$(uname)" == "Linux" ]; then
+    elif [ "$(uname)" == "Linux" ]; then
         if [ $(echo $HOSTTYPE) == 'aarch64' ]; then
             download_url="DEPOSITORYlatest/huaweicloud-cli-linux-arm64.tar.gz"
         elif [ $(echo $HOSTTYPE) == 'x86_64' ]; then
             download_url="DEPOSITORYlatest/huaweicloud-cli-linux-amd64.tar.gz"
         fi
+    elif [ "$(expr substr $(uname -s) 1 10)" == "MINGW64_NT" ]; then
+        echo -e "\033[31mInstallation failed. Cause: This script is not supported in this environment. \033[0m"
+        exit 1
     else
         echo -e "\033[31mInstallation failed. Cause: HCloud CLI is not supported in this environment. \033[0m"
         exit 1
