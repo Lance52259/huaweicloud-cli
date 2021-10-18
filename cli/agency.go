@@ -12,7 +12,7 @@ import (
 // 通过在ECS服务器中发送请求获取临时AK/SK和securityToken
 func getEcsAgencyTempAKSK() (config.Profile, error) {
     var agencyProfile config.Profile
-    util.CLIDebug("The url of get ECS agency credential is " + ecsAgencyAKSKUrl)
+    util.CLIDebug("Try to get ECS agency credential...")
     request, err := http.NewRequest(util.GetMethod, ecsAgencyAKSKUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return agencyProfile, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
