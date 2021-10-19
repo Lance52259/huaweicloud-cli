@@ -182,7 +182,8 @@ func TestGetServiceParam(t *testing.T) {
     tempLang := util.Language
     util.Language = util.LangCn
     complete := &Complete{Parameter: []string{"--region=br-iaas-odin1"}}
-    result := complete.getServiceParam("HWCloudCliTest", "AddResource/v1")
+    autoCommand := &Command{service: "HWCloudCliTest", operation: "AddResource/v1"}
+    result := complete.getServiceParam(autoCommand)
     expectedResult := []prompt.Suggest{
         {Text: "--X-Access-Token", Description: "(required) [string] token鉴权"},
         {Text: "--corp_id", Description: "(required) [string] 企业id"},
@@ -277,10 +278,14 @@ func forGetTemplateParamTest() map[string][]prompt.Suggest {
         {Text: paramOutputCols, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
         {Text: paramOutputNum, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
         {Text: paramJsonFilter, Description: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP)},
+        {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+        {Text: paramSkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)},
     }
     templateDownloadResult = []prompt.Suggest{
         {Text: paramTemplateId, Description: util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIP)},
         {Text: paramDownloadPath, Description: util.GetMessage(util.MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP)},
+        {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+        {Text: paramSkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)},
     }
     return map[string][]prompt.Suggest{
         config.ListOperation:     templateListResult,
@@ -570,24 +575,25 @@ func TestCheckSysParamLegal(t *testing.T) {
 }
 
 func TestServiceAutoComplete(t *testing.T) {
+    autoCompleteCommand := &Command{isAutoComplete: true}
     complete := &Complete{Args: []string{"log", "set"}}
-    suggest := complete.serviceAutoComplete()
+    suggest := complete.serviceAutoComplete(autoCompleteCommand)
     assert.Len(t, suggest, 4)
 
     complete = &Complete{Args: []string{"log", "set"}, Parameter: []string{"--level=info", "--Help"}, CurrentArgs: "--max-"}
-    suggest = complete.serviceAutoComplete()
+    suggest = complete.serviceAutoComplete(autoCompleteCommand)
     assert.Len(t, suggest, 0)
 
     complete = &Complete{Args: []string{"log", "set"}, Parameter: []string{"--level=info", "--deBug", "--max-file-num=ss"}, CurrentArgs: "--max-"}
-    suggest = complete.serviceAutoComplete()
+    suggest = complete.serviceAutoComplete(autoCompleteCommand)
     assert.Len(t, suggest, 2)
 
     complete = &Complete{Args: []string{"meta"}, Parameter: []string{"-Y", "--deBug"}, CurrentArgs: "--c"}
-    suggest = complete.serviceAutoComplete()
+    suggest = complete.serviceAutoComplete(autoCompleteCommand)
     assert.Len(t, suggest, 1)
 
     complete = &Complete{Args: []string{"meta"}, Parameter: []string{"-Y", "--deBug", "--clear"}, CurrentArgs: "--c"}
-    suggest = complete.serviceAutoComplete()
+    suggest = complete.serviceAutoComplete(autoCompleteCommand)
     assert.Len(t, suggest, 0)
 }
 

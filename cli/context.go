@@ -177,7 +177,7 @@ func (ctx *Context) checkAuthTypes() error {
             }
             continue
         }
-        if util.IsElemInSlice(key, UserAuthentication) && !strings.Contains(errMessage, AccountAuthMode) {
+        if util.IsElemInSlice(key, userAuthentication) && !strings.Contains(errMessage, AccountAuthMode) {
             errMessage += AccountAuthMode + util.VerticalLine
         }
     }
@@ -329,7 +329,7 @@ func (ctx *Context) setProfile(regionValue *meta.UserParamValue) error {
 
     if useAnonymousProfile(AkSkAuthentication, ctx.authParams) {
         err = createAndSetProfileWithAKSK(ctx, tempProfile, regionValue)
-    } else if useAnonymousProfile(UserAuthentication, ctx.authParams) {
+    } else if useAnonymousProfile(userAuthentication, ctx.authParams) {
         err = createAndSetProfileWithUsername(ctx, tempProfile, regionValue)
     } else if useAnonymousProfile(TokenAuthentication, ctx.authParams) {
         err = createAndSetProfileWithToken(ctx, tempProfile, regionValue)

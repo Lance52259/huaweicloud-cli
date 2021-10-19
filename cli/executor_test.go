@@ -312,12 +312,13 @@ func TestDoConfigureCmd(t *testing.T) {
     }
 
     expectProfile := config.Profile{
-        ProfileName:     "test",
-        AuthMode:        "AKSK",
-        AccessKeyId:     "TESTACCESSKEYIDNUM01",
-        SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-        ConnectTimeout:  5,
-        ReadTimeout:     10}
+        ProfileName:      "test",
+        AuthMode:         "AKSK",
+        AccessKeyId:      "TESTACCESSKEYIDNUM01",
+        SecretAccessKey:  "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        SkipSecureVerify: config.TrueStr,
+        ConnectTimeout:   5,
+        ReadTimeout:      10}
     expectProfile.SetConfiguration(&conf)
     err = expectProfile.SetEncryptAkAndSk(config.AccessKeyWithCli, expectProfile.AccessKeyId, config.SecretKeyWithCli, expectProfile.SecretAccessKey)
     assert.Nil(t, err)
@@ -354,7 +355,7 @@ func TestDoConfigureCmdDelete(t *testing.T) {
     assert.Nil(t, err)
     profile, err := getCurrentProfile(meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: true}})
     assert.Nil(t, err)
-    expectProfile := config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10}
+    expectProfile := config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, SkipSecureVerify: config.TrueStr}
     expectProfile.SetConfiguration(&conf)
     err = expectProfile.SetEncryptToken(config.XAuthTokenWithCli, expectProfile.XAuthToken)
     assert.Nil(t, err)

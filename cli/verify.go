@@ -25,15 +25,6 @@ func checkParamFormat(param string) bool {
     return false
 }
 
-func checkParamsFormat(params []string) error {
-    for index := 0; index < len(params); index++ {
-        if !checkParamFormat(params[index]) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, params[index]))
-        }
-    }
-    return nil
-}
-
 // 参数格式 --param
 func isParam(input string) bool {
     return strings.HasPrefix(input, util.ParamPrefix)

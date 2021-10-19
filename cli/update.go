@@ -203,7 +203,7 @@ func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte,
 
     request.URL.Scheme = tagHttps
     request.Header.Add(contentTypeKey, contentType)
-    response, err := config.SendRequest(request, -1)
+    response, err := sendRequest(request, -1)
     if err != nil {
         if err.Error() == fmt.Sprint(util.UseError, util.GetMessage(util.MSG_READ_TIMEOUT_TIP)) {
             return nil, util.CliError.FormatError(util.GetMessageWithOneParam(messageStr, "read timeout."))
@@ -378,8 +378,7 @@ func updateCli(ctx *Context) {
     util.CLIDebug("DepositoryUrl is " + config.DepositoryUrl)
     util.CLIDebug("CliHome is " + util.CliHome)
     util.CLIDebug("CliFilePath is " + util.CliFileAbsPath)
-    description := util.GetMessage(util.MSG_UPDATE_USAGE_TIP)
-    if checkSingleCmdParam(ctx, description) {
+    if checkUpdateCmdParam(ctx) {
         return
     }
     config.TimeoutMap[config.ReadTimeout] = updateReadTimeout * time.Second
@@ -445,11 +444,48 @@ func getLatestVersion() (string, error) {
 
 func promptUpdate() {
     if !util.InteractiveMode && isAlreadyTimeOut(promptUpdateTag) {
+        config.TimeoutMap[config.ReadTimeout] = time.Second
+        config.TimeoutMap[config.ConnectTimeout] = 500 * time.Millisecond
         if latestVersion, err := getLatestVersion(); err == nil {
             if !strings.EqualFold(config.GetVersion(), latestVersion) {
                 util.Warnln(util.GetMessageWithOneParam(util.MSG_CAN_UPDATE_TIP, latestVersion))
             }
             saveReport(promptUpdateTag)
         }
+        config.TimeoutMap[config.ReadTimeout] = config.DefaultReadTimeout * time.Second
+        config.TimeoutMap[config.ConnectTimeout] = config.DefaultConnectTimeout * time.Second
     }
+}
+
+func checkUpdateCmdParam(ctx *Context) bool {
+    if ctx.command.isHelp {
+        updateOperationHelp(ctx)
+        return true
+    }
+    if ctx.command.operation != util.NullString {
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, ctx.command.operation))
+        updateOperationHelp(ctx)
+        return true
+    }
+    if err := getParamMapAndCheck(ctx); err != nil {
+        util.Errorln(err)
+        updateOperationHelp(ctx)
+        return true
+    }
+    return false
+}
+
+// update命令的帮助信息
+func updateOperationHelp(ctx *Context) {
+    config.ShowCliInfo(ctx.Write)
+    fmt.Fprintf(ctx.Write, "%s%s\n", config.Operation, config.Colon)
+    util.NoteWrite(ctx.Write, util.SpaceStr+updateOperate)
+    desc := config.Description + config.Colon
+    tip := util.SpaceStr + util.GetMessage(util.MSG_UPDATE_USAGE_TIP)
+    usage := config.Usage + config.Colon
+    command := "hcloud update [--profile=profileName --skip-secure-verify=false]"
+    param := config.Params + config.Colon
+    fmt.Fprintf(ctx.Write, "\n%s\n%s\n\n%s\n%s\n\n%s\n", desc, tip, usage, command, param)
+    fmt.Fprintf(ctx.Write, "  --%v\n    %v    string    %v\n", config.SkipSecureVerify, config.OptionalStr, util.GetMessage(config.ReservedParamOptions[config.SkipSecureVerify]))
+    fmt.Fprintf(ctx.Write, "  --%v <%v>\n    %v    string    %v\n", config.ProfileField, config.ProfileFieldWithCli, config.OptionalStr, util.GetMessage(config.ReservedParamOptions[config.ProfileField]))
 }

@@ -17,7 +17,7 @@ func getEcsAgencyTempAKSK() (config.Profile, error) {
     if err != nil {
         return agencyProfile, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
     }
-    response, err := config.SendRequest(request, -1)
+    response, err := sendRequest(request, -1)
     if err != nil {
         return agencyProfile, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
     }
@@ -25,7 +25,7 @@ func getEcsAgencyTempAKSK() (config.Profile, error) {
     if err != nil {
         return agencyProfile, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
     }
-    responseBody, err := config.ResponseBodyToMap(response)
+    responseBody, err := ResponseBodyToMap(response)
     if err != nil {
         return agencyProfile, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
     }
