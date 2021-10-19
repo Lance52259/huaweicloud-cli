@@ -11,21 +11,22 @@ import (
 )
 
 type Profile struct {
-    ProfileName     string        `json:"name"`
-    AuthMode        meta.AuthMode `json:"mode"`
-    AccessKeyId     string        `json:"accessKeyId"`
-    SecretAccessKey string        `json:"secretAccessKey"`
-    SecurityToken   string        `json:"securityToken"`
-    XAuthToken      string        `json:"xAuthToken"`
-    ExpiresAt       string        `json:"expiresAt"`
-    Region          string        `json:"region"`
-    ProjectId       string        `json:"projectId"`
-    DomainId        string        `json:"domainId"`
-    ReadTimeout     int           `json:"readTimeout"`
-    ConnectTimeout  int           `json:"connectTimeout"`
-    RetryCount      int           `json:"retryCount"`
-    CustomParam     Customs       `json:"customParam,omitempty"`
-    config          *Configuration // all profile set
+    ProfileName      string        `json:"name"`
+    AuthMode         meta.AuthMode `json:"mode"`
+    AccessKeyId      string        `json:"accessKeyId"`
+    SecretAccessKey  string        `json:"secretAccessKey"`
+    SecurityToken    string        `json:"securityToken"`
+    XAuthToken       string        `json:"xAuthToken"`
+    ExpiresAt        string        `json:"expiresAt"`
+    Region           string        `json:"region"`
+    ProjectId        string        `json:"projectId"`
+    DomainId         string        `json:"domainId"`
+    ReadTimeout      int           `json:"readTimeout"`
+    ConnectTimeout   int           `json:"connectTimeout"`
+    RetryCount       int           `json:"retryCount"`
+    SkipSecureVerify bool          `json:"skipSecureVerify"`
+    CustomParam      Customs       `json:"customParam,omitempty"`
+    config           *Configuration // all profile set
 }
 
 // 创建profile对象
@@ -103,14 +104,44 @@ func (p *Profile) setConnectTimeout(connectTimeoutKey, connectTimeoutValue strin
 }
 
 // 设置profile的retryCount值
-func (p *Profile) SetRetryCount(retryCountParamKey, retryCountParamValue string) error {
-    if retryCountParamValue != util.NullString {
-        retryCountInt, err := strconv.Atoi(retryCountParamValue)
+func (p *Profile) SetRetryCount(retryCountParamKey string, retryCountParamValue *meta.UserParamValue) error {
+    if retryCountParamValue.Value != util.NullString {
+        retryCountInt, err := CheckRetryCount(retryCountParamKey, retryCountParamValue)
         if err != nil {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, retryCountParamKey, fmt.Sprintf("min=%d,max=%d", minRetryCount, maxRetryCount)))
+            return err
         }
         p.RetryCount = retryCountInt
     }
+    return nil
+}
+
+// 设置profile的skipSecureVerify值
+func (p *Profile) SetSkipSecureVerify(skipSecureVerifyKey string, skipSecureVerifyValue string) error {
+    if skipSecureVerifyValue != util.NullString {
+        if !util.IsElemInSlice(skipSecureVerifyValue, BoolValueList) {
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, skipSecureVerifyKey, SkipSecureVerifyOptions))
+        }
+        if skipSecureVerifyValue == TrueStr {
+            skipFlag, err := AskSkipSecureVerify(true)
+            if err != nil {
+                return err
+            }
+            if skipFlag {
+                util.CliLogError(util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
+                p.SkipSecureVerify = true
+            }
+            return nil
+        }
+        if p.SkipSecureVerify {
+            util.CliLogError(util.GetMessageWithOneParam(util.MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
+        }
+        p.SkipSecureVerify = false
+    } else if util.InnerRequestFlag {
+        p.SkipSecureVerify = true
+    } else {
+        p.SkipSecureVerify = meta.EnvType == "beta"
+    }
+
     return nil
 }
 

@@ -4,6 +4,7 @@ package cli
 import (
     "bufio"
     "fmt"
+    "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
@@ -115,6 +116,39 @@ func (b bashInstaller) UninstallCompletion(cmd, bin string) error {
 
 func (bashInstaller) cmd(command, bin string) string {
     return fmt.Sprintf("complete -C %s %s", bin, command)
+}
+
+// 自动补全帮助信息
+func autoCompleteHelp(write io.Writer) {
+    config.ShowCliInfo(write)
+    completeTip := util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP)
+    completeCommand := "hcloud auto-complete <operation>"
+    fmt.Fprint(write, config.FormatPrint(config.FormatWithOperations, completeTip, completeCommand, config.AvailableOperation))
+    for _, completeOperation := range config.CompleteCmd {
+        util.NoteWrite(write, util.SpaceStr+completeOperation)
+    }
+}
+
+// 自动补全级命令帮助信息
+func autoCompleteOperationHelp(operation string, write io.Writer) {
+    config.ShowCliInfo(write)
+    util.WritePrint(write, "%s%s\n", config.Description, config.Colon)
+    if operationFunc, ok := autoCompleteOperationHelpMap[operation]; ok {
+        operationFunc(write)
+        return
+    }
+}
+
+func autoCompleteOnHelp(write io.Writer) {
+    completeOnTip := util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)
+    completeOnCommand := "hcloud auto-complete on"
+    fmt.Fprint(write, config.FormatPrintWithOutParam(completeOnTip, completeOnCommand))
+}
+
+func autoCompleteOffHelp(write io.Writer) {
+    completeOffTip := util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP)
+    completeOffCommand := "hcloud auto-complete off"
+    fmt.Fprint(write, config.FormatPrintWithOutParam(completeOffTip, completeOffCommand))
 }
 
 // 获取util.HCloud文件路径

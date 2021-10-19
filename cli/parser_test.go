@@ -548,7 +548,7 @@ func prepareResponseForTest(url string) (*http.Response, error) {
     if err != nil {
         return nil, err
     }
-    return config.SendRequest(request, -1)
+    return sendRequest(request, -1)
 }
 
 func TestParseOperations(t *testing.T) {
@@ -779,7 +779,7 @@ func TestDoOutput(t *testing.T) {
     if err != nil {
         return
     }
-    response, err := config.SendRequest(request, -1)
+    response, err := sendRequest(request, -1)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -1063,7 +1063,7 @@ func TestReplaceReference(t *testing.T) {
         return
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    response, err := config.SendRequest(request, -1)
+    response, err := sendRequest(request, -1)
     assert.Nil(t, err)
     if err != nil {
         return

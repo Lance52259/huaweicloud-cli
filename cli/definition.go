@@ -6,6 +6,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io"
     "sync"
 )
 
@@ -62,9 +63,30 @@ var (
     // 用户手册链接
     supportHomeUrl      = config.SupportBaseUrl + "/productdesc-hcli/hcli_01.html"
     supportJsonInputUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_05_12.html"
+
+    codelabsListCodeSamples     = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI"
+    codelabsDownloadTemplateUrl = config.DevStarDomain + "/DevStarServer/v2/templates/{template_id}/zip/download"
 )
 
+type SkipSecureVerify struct {
+    isSkipSecureVerify    bool
+    isHandled             bool
+    skipSecureVerifyParam *meta.UserParamValue
+    profileParam          *meta.UserParamValue
+    cLiProfileParam       *meta.UserParamValue
+    command               *Command
+}
+
+var ClientSkipSecureVerify *SkipSecureVerify
+
 var wg sync.WaitGroup
+
+var (
+    //codelabsDomain            string
+    //codelabsTemplateDetailUrl string
+    codelabsDomain            = "https://codelabs.cn-north-7.myhuaweicloud.com"
+    codelabsTemplateDetailUrl = "https://codelabs-hdn.developer.cn-north-7.ulanqab.huawei.com/codelabs/samples/"
+)
 
 type CmdType string
 
@@ -173,6 +195,17 @@ var (
         configureOperate: config.ConfigureParams,
         logOperate:       config.LogParams,
         templateOperate:  config.TemplateParams,
+        updateOperate:    config.UpdateParams,
+    }
+
+    templateOperationHelpMap = map[string]func(io.Writer){
+        config.ListOperation:     templateListHelp,
+        config.DownloadOperation: templateDownloadHelp,
+    }
+
+    templateOperations = map[string]func(paramMap meta.UserParams){
+        config.ListOperation:     templateList,
+        config.DownloadOperation: templateDownload,
     }
 )
 
@@ -241,39 +274,39 @@ const (
 )
 
 const (
-    paramAccessKey       = "--access-key"
-    paramSecretKey       = "--secret-key"
-    paramRegion          = "--region"
-    paramProjectId       = "--project-id"
-    paramProfile         = "--profile"
-    paramLang            = "--lang"
-    paramXAuthToken      = "--X-Auth-Token"
-    paramMode            = "--mode"
-    paramSecurityToken   = "--security-token"
-    paramJsonInput       = "--jsonInput"
-    paramOutputCols      = "--output-cols"
-    paramOutputRows      = "--output-rows"
-    paramOutputNum       = "--output-num"
-    paramUserName        = "--username"
-    paramPassword        = "--password"
-    paramDomain          = "--domain"
-    paramDomainId        = "--domain-id"
-    paramConnectTimeOut  = "--connect-timeout"
-    paramReadTimeOut     = "--read-timeout"
-    paramHelp            = "--help"
-    paramRetryCount      = "--retry-count"
-    paramLevel           = "--level"
-    paramMaxFileSize     = "--max-file-size"
-    paramMaxFileNum      = "--max-file-num"
-    paramRetentionPeriod = "--retention-period"
-    paramJsonFilter      = "--json-filter"
-    paramTemplateId      = "--template-id"
-    paramDownloadPath    = "--download-path"
-    paramCustomFlag      = "--custom"
-    paramCustomKey       = "--custom-key"
+    paramAccessKey        = "--access-key"
+    paramSecretKey        = "--secret-key"
+    paramRegion           = "--region"
+    paramProjectId        = "--project-id"
+    paramProfile          = "--profile"
+    paramLang             = "--lang"
+    paramXAuthToken       = "--X-Auth-Token"
+    paramMode             = "--mode"
+    paramSecurityToken    = "--security-token"
+    paramJsonInput        = "--jsonInput"
+    paramOutputCols       = "--output-cols"
+    paramOutputRows       = "--output-rows"
+    paramOutputNum        = "--output-num"
+    paramUserName         = "--username"
+    paramPassword         = "--password"
+    paramDomain           = "--domain"
+    paramDomainId         = "--domain-id"
+    paramConnectTimeOut   = "--connect-timeout"
+    paramReadTimeOut      = "--read-timeout"
+    paramHelp             = "--help"
+    paramRetryCount       = "--retry-count"
+    paramSkipSecureVerify = "--cli-skip-secure-verify"
+    paramLevel            = "--level"
+    paramMaxFileSize      = "--max-file-size"
+    paramMaxFileNum       = "--max-file-num"
+    paramRetentionPeriod  = "--retention-period"
+    paramJsonFilter       = "--json-filter"
+    paramTemplateId       = "--template-id"
+    paramDownloadPath     = "--download-path"
+    paramCustomFlag       = "--custom"
+    paramCustomKey        = "--custom-key"
 )
 const (
-    paramRegionEqual        = "--region="
     paramRegionWithCli      = "--cli-region"
     paramRegionWithCliEqual = "--cli-region="
     promptDefaultInitLen    = 7
@@ -300,8 +333,9 @@ var (
     configureListParam    = []string{paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter, paramCustomFlag}
     configureDeleteParam  = []string{paramProfile, paramCustomFlag, paramCustomKey}
     logParam              = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}
-    templateListParam     = []string{paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter}
-    templateDownloadParam = []string{paramTemplateId, paramDownloadPath}
+    templateListParam     = []string{paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter, paramProfile, paramSkipSecureVerify}
+    templateDownloadParam = []string{paramTemplateId, paramDownloadPath, paramProfile, paramSkipSecureVerify}
+    updateParam           = []string{paramSkipSecureVerify, paramProfile}
     requestMethodList     = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod, util.HeadMethod, util.OptionsMethod, util.TraceMethod}
     authRequestHeader     = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth, util.SecurityTokenHeader}
     cliNoValueParamList   = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun, util.ParamInteractive}
@@ -314,13 +348,18 @@ var (
     customizeBodyApis = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1",
         "FunctionGraph/InvokeFunction/v2", "FunctionGraph/AsyncInvokeFunction/v2", "FunctionGraph/AsyncInvokeReservedFunction/v2"}
     AkSkAuthentication  = []string{config.AccessKey, config.SecretKey, config.SecurityToken}
-    UserAuthentication  = []string{config.UserName, config.Password, config.Domain}
+    userAuthentication  = []string{config.UserName, config.Password, config.Domain}
     TokenAuthentication = []string{config.XAuthToken}
     OptionsLib          = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.Region, config.AccessKey,
         config.SecretKey, config.XAuthToken, config.SecurityToken, config.UserName, config.Password, config.Domain, config.DomainId, config.SystemProjectId,
         config.ProfileField, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum, config.JsonFilter,
-        config.ConnectTimeout, config.ReadTimeout, config.RetryCount}
+        config.ConnectTimeout, config.ReadTimeout, config.RetryCount, config.SkipSecureVerify}
     commonOptions = []string{config.Help, config.Debug, config.Interactive}
+
+    autoCompleteOperationHelpMap = map[string]func(io.Writer){
+        config.On:  autoCompleteOnHelp,
+        config.Off: autoCompleteOffHelp,
+    }
 )
 
 const maxParamPrintCount = 10

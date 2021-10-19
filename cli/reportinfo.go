@@ -55,7 +55,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string, profile *config.Pr
     if err != nil {
         return
     }
-    response, err := config.SendSimpleRequest(request, time.Second, 500*time.Millisecond)
+    response, err := sendSimpleRequest(request, time.Second, 500*time.Millisecond)
     if err != nil || !util.IsSuccess(response.StatusCode) {
         if url == config.ReportInfoUrl {
             SendReportInfoRequest(reportInfo, config.ReportInfoUrlBackup, profile)

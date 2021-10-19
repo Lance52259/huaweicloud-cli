@@ -643,7 +643,7 @@ func TestGetOutPutParamsFromMap(t *testing.T) {
         JsonFilterWithCli: &meta.UserParamValue{Value: "test", HasParsed: true},
     }
     outputInfo := BuildInitOutputInfo()
-    targetValue := getOutPutParamsFromMap(outputInfo, paramMap)
+    targetValue := GetOutPutParamsFromMap(outputInfo, paramMap)
     assert.Equal(t, "bb", targetValue[0])
     assert.Equal(t, "aa", targetValue[1])
     assert.Equal(t, "false", targetValue[2])
@@ -802,7 +802,7 @@ func TestJMESPathAndPrintln(t *testing.T) {
     outputInfo := BuildInitOutputInfo()
     outputInfo.FilterExpression = "cliJsonFilter"
     inputStr := `{"cli-json-filter":"mode","json-filter":"aa.cc","outputCols":"accessKeyId","output-num":"false"}`
-    jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
+    JMESPathAndPrintln([]byte(inputStr), outputInfo, write)
     except := `{
   "cli-json-filter": "mode",
   "json-filter": "aa.cc",
@@ -814,17 +814,17 @@ func TestJMESPathAndPrintln(t *testing.T) {
 
     write.Reset()
     outputInfo.FilterExpression = "outputCols"
-    jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
+    JMESPathAndPrintln([]byte(inputStr), outputInfo, write)
     assert.Equal(t, "\"accessKeyId\"\n", write.String())
 
     write.Reset()
     outputInfo.FilterExpression = util.NullString
-    jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
+    JMESPathAndPrintln([]byte(inputStr), outputInfo, write)
     assert.Equal(t, except, write.String())
 
     write.Reset()
     outputInfo.FilterExpression = JsonFilterWithCli
-    jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
+    JMESPathAndPrintln([]byte(inputStr), outputInfo, write)
     assert.Equal(t, "\"mode\"\n", write.String())
 }
 
@@ -858,7 +858,7 @@ func TestBuildTableParamAndOutPut(t *testing.T) {
         }
     }
 }`
-    buildTableParamAndOutPut(outputInfo, outputValues, bodyStr)
+    BuildTableParamAndOutPut(outputInfo, outputValues, bodyStr)
     assert.True(t, true)
 }
 

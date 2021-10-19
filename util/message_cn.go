@@ -225,6 +225,7 @@ func usageDictCN() {
     dictCN[MSG_CONNECT_TIMEOUT_USAGE_TIP] = "指定请求连接超时时间(秒)"
     dictCN[MSG_DRYRUN_USAGE_TIP] = "执行校验后打印请求包体,跳过实际运行"
     dictCN[MSG_RETRY_COUNT_USAGE_TIP] = "指定请求连接重试次数"
+    dictCN[MSG_SKIP_SECURE_VERIFY_USAGE_TIP] = "跳过https请求证书验证(不建议)"
     dictCN[MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP] = "--------------------------------- dry-run模式跳过实际运行,当前请求为: ---------------------------------"
     dictCN[MSG_AKSK_OVERWRITE_TIP] = "原AK/SK(AK:%s)将会被覆盖"
     dictCN[MSG_REGION_ID_TIP] = "当前可调用的地域.若之前在配置里添加过%s,调用时可以不输入,也可以输入特定的%s;若未在配置中添加过,调用时必须输入"
@@ -349,6 +350,15 @@ func otherDictCN() {
     dictCN[MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR] = "在本工具上调用时,输入参数%s的大小不能超过20M,请重新输入.利用SDK、代码等方式调用此API时则无此输入限制"
     dictCN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "%s参数的文件解析失败,文件中参数有误"
     dictCN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "设置%s参数失败,请重试"
+    dictCN[MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY] = "跳过https请求证书验证会导致您的隐私数据暴露在公网,有被外部窃取的风险,此后使用此配置项调用API时均不进行证书验证,且不再提示此信息,请确认是否跳过(Y/N)"
+    dictCN[MSG_ASK_SURE_SKIP_SECURE_VERIFY] = "使用`--cli-skip-secure-verify=true`跳过https请求证书验证会导致您的隐私数据暴露在公网,有被外部窃取的风险,请确认是否跳过(Y/N)"
+    dictCN[MSG_CANCELED_SKIP_SECURE_VERIFY] = "取消跳过https请求证书验证"
+    dictCN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_COMMAND] = "已确认跳过https请求证书验证"
+    dictCN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE_AND_API] = "调用命令相关API时已跳过https请求证书验证，此命令中服务名为：%s,API：%s"
+    dictCN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE] = "调用命令相关API时已跳过https请求证书验证，此命令中服务名为：%s"
+    dictCN[MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "您已在配置项%s中配置不跳过https请求证书验证,此后使用此配置项调用API时均进行证书验证"
+    dictCN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "您已在配置项%s中配置跳过https请求证书验证,此后使用此配置项调用API时均不进行证书验证,且不再提示此信息"
+
 }
 
 func templateDictCN() {

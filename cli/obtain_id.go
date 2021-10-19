@@ -61,7 +61,7 @@ func sendRequestForId(ctx *Context) (*http.Response, error) {
     if err != nil {
         return nil, err
     }
-    response, err := config.SendRequest(request, -1)
+    response, err := sendRequest(request, -1)
     if err != nil {
         return nil, err
     }

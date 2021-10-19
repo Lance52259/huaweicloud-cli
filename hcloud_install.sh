@@ -59,17 +59,19 @@ function assert_download_path {
 function check_system {
     if [ "$(uname)" == "Darwin" ]; then
         if [ $(echo $HOSTTYPE) == 'x86_64' ]; then
-            download_url="DEPOSITORYlatest/huaweicloud-cli-mac-amd64.tar.gz"
+            download_url="https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/latest/huaweicloud-cli-mac-amd64-beta.tar.gz"
         else
-            echo -e "\033[31mInstallation failed. Cause: HCloud CLI is not supported in this environment. \033[0m"
-            exit 1
+            download_url="https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/latest/huaweicloud-cli-mac-arm64-beta.tar.gz"
         fi
-    elif  [ "$(uname)" == "Linux" ]; then
+    elif [ "$(uname)" == "Linux" ]; then
         if [ $(echo $HOSTTYPE) == 'aarch64' ]; then
-            download_url="DEPOSITORYlatest/huaweicloud-cli-linux-arm64.tar.gz"
+            download_url="https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/latest/huaweicloud-cli-linux-arm64-beta.tar.gz"
         elif [ $(echo $HOSTTYPE) == 'x86_64' ]; then
-            download_url="DEPOSITORYlatest/huaweicloud-cli-linux-amd64.tar.gz"
+            download_url="https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/latest/huaweicloud-cli-linux-amd64-beta.tar.gz"
         fi
+    elif [ "$(expr substr $(uname -s) 1 10)" == "MINGW64_NT" ]; then
+        echo -e "\033[31mInstallation failed. Cause: This script is not supported in this environment. \033[0m"
+        exit 1
     else
         echo -e "\033[31mInstallation failed. Cause: HCloud CLI is not supported in this environment. \033[0m"
         exit 1
@@ -104,7 +106,7 @@ setup() {
     if [ ! -d ${hcloud_path} ]; then
         mkdir -p ${hcloud_path}
     fi
-    curl -L ${download_url} -o ${hcloud_path}huaweicloud-cli.tar.gz
+    curl --insecure -L ${download_url} -o ${hcloud_path}huaweicloud-cli.tar.gz
     tar -zxvf ${hcloud_path}huaweicloud-cli.tar.gz -C ${hcloud_path}
     rm -rf ${hcloud_path}huaweicloud-cli.tar.gz
 

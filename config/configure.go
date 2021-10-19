@@ -30,8 +30,8 @@ type Configuration struct {
 
 var (
     formatWithOutParam   = "%s\n\n%s\n%s\n"
-    formatWithOperations = "%s\n%s\n\n%s\n%s\n\n%s\n"
-    formatWithParams     = "%s\n\n%s\n%s\n\n%s\n"
+    FormatWithOperations = "%s\n%s\n\n%s\n%s\n\n%s\n"
+    FormatWithParams     = "%s\n\n%s\n%s\n\n%s\n"
 )
 
 var timeout = map[string]int{
@@ -320,7 +320,7 @@ func NormalInit(paramMap meta.UserParams) {
         return
     }
 
-    profile := Profile{config: &configuration, AuthMode: meta.AkSk, ProfileName: DefaultProfile}
+    profile := Profile{config: &configuration, AuthMode: meta.AkSk, ProfileName: DefaultProfile, SkipSecureVerify: meta.EnvType == "beta"}
     if err := setProfileValue(paramMap, &profile); err != nil {
         util.Errorln(err.Error())
         return
@@ -652,9 +652,15 @@ func setProfileValue(paramMap meta.UserParams, profile *Profile) error {
         return util.CliError.FormatError(err)
     }
     retryCountParamKey, retryCountParamValue := GetReservedParamValue(paramMap, RetryCount)
-    if err := profile.SetRetryCount(retryCountParamKey, retryCountParamValue.Value); err != nil {
+    if err := profile.SetRetryCount(retryCountParamKey, retryCountParamValue); err != nil {
         return util.UseError.FormatError(err)
     }
+
+    skipSecureVerifyParamKey, skipSecureVerifyParamValue := GetReservedParamValue(paramMap, SkipSecureVerify)
+    if err := profile.SetSkipSecureVerify(skipSecureVerifyParamKey, skipSecureVerifyParamValue.Value); err != nil {
+        return util.UseError.FormatError(err)
+    }
+
     _, expiresAtParamValue := GetReservedParamValue(paramMap, expiresAt)
     profile.setExpiredTime(expiresAtParamValue.Value)
 
@@ -1038,15 +1044,15 @@ func Show(paramMap meta.UserParams) {
 // 根据输出参数打印结果：表格化输出 或 对json结构体的内容进行JMESPath查询过滤
 func printResultByOutPutParams(paramMap meta.UserParams, jsonStr []byte, write io.Writer) {
     outputInfo := BuildInitOutputInfo()
-    outputValues := getOutPutParamsFromMap(outputInfo, paramMap)
+    outputValues := GetOutPutParamsFromMap(outputInfo, paramMap)
     if len(outputValues[0]) == 0 && len(outputValues[1]) == 0 {
         // 对json结果进行JMESPath查询过滤并输出
         outputInfo.FilterExpression = outputValues[3]
-        jMESPathAndPrintln(jsonStr, outputInfo, write)
+        JMESPathAndPrintln(jsonStr, outputInfo, write)
         return
     }
     // 表格化输出
-    buildTableParamAndOutPut(outputInfo, outputValues, string(jsonStr))
+    BuildTableParamAndOutPut(outputInfo, outputValues, string(jsonStr))
 }
 
 // 构造初始的outputInfo对象
@@ -1055,7 +1061,7 @@ func BuildInitOutputInfo() *util.OutputInfo {
 }
 
 // 对结果进行JMESPath查询过滤
-func jMESPathAndPrintln(jsonStr []byte, outputInfo *util.OutputInfo, write io.Writer) {
+func JMESPathAndPrintln(jsonStr []byte, outputInfo *util.OutputInfo, write io.Writer) {
     if outputInfo.FilterExpression == util.NullString {
         util.FormatPrintJsonResult(string(jsonStr), write)
         return
@@ -1152,7 +1158,7 @@ func List(paramMap meta.UserParams) {
     printResultByOutPutParams(paramMap, jsonStr, nil)
 }
 
-func buildTableParamAndOutPut(outputInfo *util.OutputInfo, outputValues [4]string, body string) {
+func BuildTableParamAndOutPut(outputInfo *util.OutputInfo, outputValues [4]string, body string) {
     outputInfo.OutputFormat = util.TableFormat
     cols, rows := GetColAndRowValues(outputValues)
     outputInfo.FilterExpression = rows
@@ -1211,11 +1217,11 @@ func CheckConfigureFormat(paramMap meta.UserParams) {
     util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_TEST_SUCCESS))
 }
 
-func formatPrintWithOutParam(tip, command string) string {
+func FormatPrintWithOutParam(tip, command string) string {
     return fmt.Sprintf(formatWithOutParam, util.SpaceStr+tip, Usage+Colon, util.SpaceStr+command)
 }
 
-func formatPrint(format, tip, command, prompt string) string {
+func FormatPrint(format, tip, command, prompt string) string {
     if strings.EqualFold(prompt, Params) {
         return fmt.Sprintf(format, util.SpaceStr+tip, Usage+Colon, util.SpaceStr+command, prompt+Colon)
     }
@@ -1223,28 +1229,16 @@ func formatPrint(format, tip, command, prompt string) string {
 
 }
 
-func autoCompleteOnHelp(write io.Writer) {
-    completeOnTip := util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)
-    completeOnCommand := "hcloud auto-complete on"
-    fmt.Fprint(write, formatPrintWithOutParam(completeOnTip, completeOnCommand))
-}
-
-func autoCompleteOffHelp(write io.Writer) {
-    completeOffTip := util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP)
-    completeOffCommand := "hcloud auto-complete off"
-    fmt.Fprint(write, formatPrintWithOutParam(completeOffTip, completeOffCommand))
-}
-
 func configureInitHelp(write io.Writer) {
     configureInitTip := util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)
     configureInitCommand := "hcloud configure init"
-    fmt.Fprint(write, formatPrintWithOutParam(configureInitTip, configureInitCommand))
+    fmt.Fprint(write, FormatPrintWithOutParam(configureInitTip, configureInitCommand))
 }
 
 func configureSetHelp(write io.Writer) {
     configureSetTip := util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)
     configureSetCommand := "hcloud configure set --profile=profileName --param1=value1 ..."
-    util.WritePrint(write, formatPrint(formatWithParams, configureSetTip, configureSetCommand, Params))
+    util.WritePrint(write, FormatPrint(FormatWithParams, configureSetTip, configureSetCommand, Params))
     param := configureSetParam
     for index := 0; index < len(param); index++ {
         if util.IsElemInSlice(param[index], IntTypeParam) {
@@ -1260,28 +1254,28 @@ func configureSetHelp(write io.Writer) {
 func configureListHelp(write io.Writer) {
     configureListTip := util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)
     configureListCommand := "hcloud configure list [--output-rows=profiles]"
-    util.WritePrint(write, formatPrint(formatWithParams, configureListTip, configureListCommand, Params))
+    util.WritePrint(write, FormatPrint(FormatWithParams, configureListTip, configureListCommand, Params))
     configureHelpParamPrint(ConfigureListParam, write)
 }
 
 func configureTestHelp(write io.Writer) {
     configureTestTip := util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIP)
     configureTestCommand := "hcloud configure test"
-    fmt.Fprint(write, formatPrintWithOutParam(configureTestTip, configureTestCommand))
+    fmt.Fprint(write, FormatPrintWithOutParam(configureTestTip, configureTestCommand))
 }
 
 func configureShowHelp(write io.Writer) {
     configureShowTip := util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)
     configureShowCommand := "hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]"
-    fmt.Fprint(write, formatPrint(formatWithParams, configureShowTip, configureShowCommand, Params))
+    fmt.Fprint(write, FormatPrint(FormatWithParams, configureShowTip, configureShowCommand, Params))
     configureHelpParamPrint(configureShowParam, write)
 }
 
 func configureHelpParamPrint(params []string, write io.Writer) {
     for _, param := range params {
-        required := optionalStr
+        required := OptionalStr
         if param == ProfileField {
-            required = requiredStr
+            required = RequiredStr
         }
         if param == CustomFlag {
             util.WritePrint(write, "  --%v <%v>\n    %v    bool      %v\n", param, ReservedParamLib[param], required, util.GetMessage(ReservedParamOptions[param]))
@@ -1294,7 +1288,7 @@ func configureHelpParamPrint(params []string, write io.Writer) {
 func configureDeleteHelp(write io.Writer) {
     configureDeleteTip := util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)
     configureDeleteCommand := "hcloud configure delete --profile=profileName"
-    fmt.Fprint(write, formatPrint(formatWithParams, configureDeleteTip, configureDeleteCommand, Params))
+    fmt.Fprint(write, FormatPrint(FormatWithParams, configureDeleteTip, configureDeleteCommand, Params))
     configureHelpParamPrint(configureDeleteParam, write)
 }
 
@@ -1308,37 +1302,16 @@ func ConfigureOperationHelp(operation string, write io.Writer) {
     }
 }
 
-// 自动补全级命令帮助信息
-func AutoCompleteOperationHelp(operation string, write io.Writer) {
-    ShowCliInfo(write)
-    util.WritePrint(write, "%s%s\n", Description, Colon)
-    if operationFunc, ok := AutoCompleteOperationHelpMap[operation]; ok {
-        operationFunc(write)
-        return
-    }
-}
-
 // configure帮助信息
 func ConfigureHelp(write io.Writer) {
     ShowCliInfo(write)
     configureTip := util.GetMessage(util.MSG_CONFIG_HELP_TIP)
     configureCommand := "hcloud configure <operation> --param1=value1 ..."
-    fmt.Fprint(write, formatPrint(formatWithOperations, configureTip, configureCommand, AvailableOperation))
+    fmt.Fprint(write, FormatPrint(FormatWithOperations, configureTip, configureCommand, AvailableOperation))
     for _, cmd := range ConfigureCmd {
         util.NoteWrite(write, util.SpaceStr+cmd)
     }
 
-}
-
-// 自动补全帮助信息
-func AutoCompleteHelp(write io.Writer) {
-    ShowCliInfo(write)
-    completeTip := util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP)
-    completeCommand := "hcloud auto-complete <operation>"
-    fmt.Fprint(write, formatPrint(formatWithOperations, completeTip, completeCommand, AvailableOperation))
-    for i := 0; i < len(CompleteCmd); i++ {
-        util.NoteWrite(write, util.SpaceStr+CompleteCmd[i])
-    }
 }
 
 // 配置语言
@@ -1358,7 +1331,7 @@ func SetLanguage() {
 }
 
 // 从map中获取目标预留的OutPut相关CLI系统参数的值，有cli-xx时取cli-xx的值，没有cli-xx时取原预留系统参数的值，两者都有时提示用户cli-xx优先识别
-func getOutPutParamsFromMap(outputInfo *util.OutputInfo, paramMap meta.UserParams) (targetValue [4]string) {
+func GetOutPutParamsFromMap(outputInfo *util.OutputInfo, paramMap meta.UserParams) (targetValue [4]string) {
     if len(paramMap) == 0 {
         return targetValue
     }
@@ -1423,4 +1396,21 @@ func GetColAndRowValues(tableParam [4]string) ([]string, string) {
         rows = strings.ReplaceAll(tableParam[0], util.OneSpaceStr, util.NullString)
     }
     return cols, rows
+}
+
+// 跟用户确认是否跳过认证
+func AskSkipSecureVerify(isConfig bool) (bool, error) {
+    if isConfig {
+        util.Warnln(util.GetMessage(util.MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY))
+    } else {
+        util.Warnln(util.GetMessage(util.MSG_ASK_SURE_SKIP_SECURE_VERIFY))
+    }
+    skipValue, err := ReadUserConfirm()
+    if err != nil {
+        return skipValue, err
+    }
+    if !skipValue {
+        util.Warnln(util.GetMessage(util.MSG_CANCELED_SKIP_SECURE_VERIFY))
+    }
+    return skipValue, nil
 }
