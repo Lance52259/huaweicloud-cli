@@ -356,17 +356,8 @@ func GetConfiguration() (Configuration, error) {
     if err != nil {
         return configuration, util.UseError.FormatError(err)
     }
-    var saveFlag bool
-    for i, v := range configuration.Profiles {
-        if v.ConnectTimeout == 0 {
-            configuration.Profiles[i].ConnectTimeout = DefaultConnectTimeout
-            saveFlag = true
-        }
-        if v.ReadTimeout == 0 {
-            configuration.Profiles[i].ReadTimeout = DefaultReadTimeout
-            saveFlag = true
-        }
-    }
+    saveFlag := assignDefaultValue(&configuration)
+
     cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
 
     _, err = os.Stat(cipherPath)
@@ -402,6 +393,29 @@ func GetConfiguration() (Configuration, error) {
         }
     }
     return configuration, nil
+}
+
+func assignDefaultValue(configuration *Configuration) bool {
+    var saveFlag bool
+    for i, v := range configuration.Profiles {
+        if v.ConnectTimeout == 0 {
+            configuration.Profiles[i].ConnectTimeout = DefaultConnectTimeout
+            saveFlag = true
+        }
+        if v.ReadTimeout == 0 {
+            configuration.Profiles[i].ReadTimeout = DefaultReadTimeout
+            saveFlag = true
+        }
+        if v.SkipSecureVerify == util.NullString {
+            if util.InnerRequestFlag {
+                configuration.Profiles[i].SkipSecureVerify = TrueStr
+            } else {
+                configuration.Profiles[i].SkipSecureVerify = FalseStr
+            }
+            saveFlag = true
+        }
+    }
+    return saveFlag
 }
 
 func upgradeOldConf(configuration Configuration, configPath string) (Configuration, error) {
@@ -644,17 +658,13 @@ func setProfileValue(paramMap meta.UserParams, profile *Profile) error {
     if err := profile.SetAuthMode(modeKey, modeValue.Value); err != nil {
         return err
     }
-    if err := setAKAndSK(paramMap, profile); err != nil {
+    if err := setAuthParam(paramMap, profile); err != nil {
         return err
     }
     if _, regionValue := GetReservedParamValue(paramMap, Region); regionValue.Value != util.NullString {
         profile.Region = regionValue.Value
     }
-    xAuthTokenKey, xAuthTokenValue := GetReservedParamValue(paramMap, XAuthToken)
-    if err := profile.SetEncryptToken(xAuthTokenKey, xAuthTokenValue.Value); err != nil {
-        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-        return util.CliError.FormatError(err)
-    }
+
     retryCountParamKey, retryCountParamValue := GetReservedParamValue(paramMap, RetryCount)
     if err := profile.SetRetryCount(retryCountParamKey, retryCountParamValue); err != nil {
         return util.UseError.FormatError(err)
@@ -690,16 +700,11 @@ func setProfileValue(paramMap meta.UserParams, profile *Profile) error {
             return util.UseError.FormatError(err)
         }
     }
-    securityTokenKey, securityTokenValue := GetReservedParamValue(paramMap, SecurityToken)
-    if err := profile.SetEncryptSecurityToken(securityTokenKey, securityTokenValue.Value); err != nil {
-        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-        return util.CliError.FormatError(err)
-    }
 
     return nil
 }
 
-func setAKAndSK(paramMap meta.UserParams, profile *Profile) error {
+func setAuthParam(paramMap meta.UserParams, profile *Profile) error {
     accessParamKey, accessParamValue := GetReservedParamValue(paramMap, AccessKey)
     secretParamKey, secretParamValue := GetReservedParamValue(paramMap, SecretKey)
     if accessParamKey != util.NullString && secretParamKey != util.NullString {
@@ -711,6 +716,18 @@ func setAKAndSK(paramMap meta.UserParams, profile *Profile) error {
             util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
             return util.CliError.FormatError(err)
         }
+    }
+
+    xAuthTokenKey, xAuthTokenValue := GetReservedParamValue(paramMap, XAuthToken)
+    if err := profile.SetEncryptToken(xAuthTokenKey, xAuthTokenValue.Value); err != nil {
+        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
+        return util.CliError.FormatError(err)
+    }
+
+    securityTokenKey, securityTokenValue := GetReservedParamValue(paramMap, SecurityToken)
+    if err := profile.SetEncryptSecurityToken(securityTokenKey, securityTokenValue.Value); err != nil {
+        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
+        return util.CliError.FormatError(err)
     }
     return nil
 }
@@ -725,10 +742,11 @@ func GetReservedParamValueAndWarning(paramMap meta.UserParams, param string, isA
             if !hasParam {
                 return paramWithCli, cliUserParamValue
             }
-            userParamValue.ParamType = meta.ApiTypeParam
-            if !isAutoComplete {
+
+            if !isAutoComplete && userParamValue.ParamType != meta.ApiTypeParam {
                 util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, paramWithCli, param, paramWithCli))
             }
+            userParamValue.ParamType = meta.ApiTypeParam
             return paramWithCli, cliUserParamValue
         }
     }
@@ -760,7 +778,8 @@ func getReservedParamAndDeleteRedundant(paramMap meta.UserParams, param string) 
     if ok {
         cliUserParamValue, hasCliParam := paramMap[paramWithCli]
         if hasCliParam {
-            if hasParam {
+            if hasParam && userParamValue.ParamType != meta.ApiTypeParam {
+                userParamValue.ParamType = meta.ApiTypeParam
                 util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, paramWithCli, param, paramWithCli))
                 delete(paramMap, param)
             }
@@ -1253,6 +1272,8 @@ func configureSetHelp(write io.Writer) {
             util.WritePrint(write, "  --%v <%v>\n    optional    int       %v\n", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]]))
         } else if param[index] == CustomFlag {
             util.WritePrint(write, "  --%v <%v>\n    optional    bool      %v\n", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]]))
+        } else if param[index] == SkipSecureVerify {
+            util.WritePrint(write, "  --%v\n    optional    string      %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))
         } else {
             util.WritePrint(write, "  --%v <%v>\n    optional    string    %v\n", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]]))
         }
@@ -1409,9 +1430,9 @@ func GetColAndRowValues(tableParam [4]string) ([]string, string) {
 // 跟用户确认是否跳过认证
 func AskSkipSecureVerify(isConfig bool) (bool, error) {
     if isConfig {
-        util.Warnln(util.GetMessage(util.MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY))
+        util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY))
     } else {
-        util.Warnln(util.GetMessage(util.MSG_ASK_SURE_SKIP_SECURE_VERIFY))
+        util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SKIP_SECURE_VERIFY))
     }
     skipValue, err := ReadUserConfirm()
     if err != nil {

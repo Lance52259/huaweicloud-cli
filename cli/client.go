@@ -61,6 +61,9 @@ func IsSkipSecureVerify() (bool, error) {
                 return false, util.UseError.FormatError(err.Error())
             }
             ClientSkipSecureVerify.isSkipSecureVerify = skipValue
+            if skipValue {
+                recordSkipLog()
+            }
         } else {
             ClientSkipSecureVerify.isSkipSecureVerify = false
         }
@@ -74,8 +77,26 @@ func IsSkipSecureVerify() (bool, error) {
     return ClientSkipSecureVerify.isSkipSecureVerify, nil
 }
 
+// 跳过证书时，记录日志
+func recordSkipLog() {
+    tempCommand := ClientSkipSecureVerify.command
+    if tempCommand == nil {
+        return
+    }
+    if tempCommand.service == util.NullString || tempCommand.service == templateOperate || tempCommand.service == updateOperate {
+        util.CliLogError(util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_LOG_FOR_COMMAND))
+    } else if tempCommand.operation == util.NullString {
+        util.CliLogError(util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE, tempCommand.service))
+    } else {
+        util.CliLogError(util.GetMessageWithTwoParam(util.MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE_AND_API, tempCommand.service, tempCommand.operation))
+    }
+}
+
 // 通过profile以及cli-profile参数获取profile对象
 func getProfileByParam() (bool, error) {
+    if ClientSkipSecureVerify.command == nil {
+        return util.InnerRequestFlag, nil
+    }
     if ClientSkipSecureVerify.command.customProfile == nil {
         var profileKey string
         var profileValue *meta.UserParamValue
@@ -85,7 +106,7 @@ func getProfileByParam() (bool, error) {
         if ClientSkipSecureVerify.cLiProfileParam != nil {
             profileKey = config.ProfileFieldWithCli
             profileValue = ClientSkipSecureVerify.cLiProfileParam
-        } else if ClientSkipSecureVerify.cLiProfileParam != nil {
+        } else if ClientSkipSecureVerify.profileParam != nil {
             profileKey = config.ProfileField
             profileValue = ClientSkipSecureVerify.profileParam
         }

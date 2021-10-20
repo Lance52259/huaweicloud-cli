@@ -80,10 +80,8 @@ type SkipSecureVerify struct {
 var ClientSkipSecureVerify *SkipSecureVerify
 
 var (
-    //codelabsDomain            string
-    //codelabsTemplateDetailUrl string
-    codelabsDomain            = "https://codelabs.cn-north-7.myhuaweicloud.com"
-    codelabsTemplateDetailUrl = "https://codelabs-hdn.developer.cn-north-7.ulanqab.huawei.com/codelabs/samples/"
+    codelabsDomain            string
+    codelabsTemplateDetailUrl string
 )
 
 var wg sync.WaitGroup
@@ -323,12 +321,12 @@ const (
 var (
     paramCommand = []string{paramHelp, util.ParamDebug, paramRegion, util.ParamInteractive, util.ParamDryRun, paramProjectId, paramProfile, paramMode,
         paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramSecurityToken, paramXAuthToken, paramUserName,
-        paramPassword, paramDomain, paramDomainId, paramReadTimeOut, paramConnectTimeOut, paramRetryCount, paramJsonFilter}
+        paramPassword, paramDomain, paramDomainId, paramReadTimeOut, paramConnectTimeOut, paramRetryCount, paramJsonFilter, paramSkipSecureVerify}
     authReservedCommand = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
         config.Domain, config.XAuthToken, config.SecurityToken, config.SystemProjectId, userProjectId}
     systemCommand     = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate, logOperate, templateOperate}
     configureSetParam = []string{paramProfile, paramMode, paramRegion, paramAccessKey, paramSecretKey, paramXAuthToken,
-        paramSecurityToken, paramLang, paramProjectId, paramDomainId, paramCustomFlag, paramConnectTimeOut, paramReadTimeOut, paramRetryCount}
+        paramSecurityToken, paramLang, paramProjectId, paramDomainId, paramCustomFlag, paramConnectTimeOut, paramReadTimeOut, paramRetryCount, paramSkipSecureVerify}
     configureShowParam    = []string{paramProfile, paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter, paramCustomFlag}
     configureListParam    = []string{paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter, paramCustomFlag}
     configureDeleteParam  = []string{paramProfile, paramCustomFlag, paramCustomKey}

@@ -156,9 +156,11 @@ func checkHasCliReservedParam(paramMap meta.UserParams, paramKey string, paramVa
     if !ok {
         return
     }
+    if paramValue.ParamType != meta.ApiTypeParam {
+        util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, cliParamKey, paramKey, cliParamKey))
+    }
     // 同时存在cli-xx和xx参数时，xx参数默认为接口参数
     paramValue.ParamType = meta.ApiTypeParam
-    util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, cliParamKey, paramKey, cliParamKey))
 }
 
 func (ctx *Context) checkAuthTypes() error {

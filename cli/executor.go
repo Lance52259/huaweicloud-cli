@@ -1128,9 +1128,6 @@ func processServiceCommand(context *Context) {
 }
 
 func ProcessCommand(inputCmd []string) {
-    // 提示用户更新工具
-    promptUpdate()
-
     // 把非参数字段移动到参数前
     preProcessCommand(inputCmd)
 
@@ -1161,12 +1158,14 @@ func ProcessCommand(inputCmd []string) {
 
     // 构建ClientSkipSecureVerify便于后续处理
     if needSkipParam(command) {
-        err = buildSkipSecureVerify(userParams, command)
-        if err != nil {
+        if err = buildSkipSecureVerify(userParams, command); err != nil {
             util.Errorln(err)
             return
         }
     }
+
+    // 提示用户更新工具
+    promptUpdate()
 
     if command.service == util.NullString && !command.isHelp && len(userParams) > 0 {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(userParams)))
@@ -1174,15 +1173,7 @@ func ProcessCommand(inputCmd []string) {
     }
 
     if command.service == util.NullString {
-        // 上报用户信息
-        if isAlreadyTimeOut(reportInfoTag) {
-            wg.Add(1)
-            go SendHelpReportInfo(util.NullString, util.NullString, userParams)
-            SystemHelp(command.isHelp, write)
-            wg.Wait()
-        } else {
-            SystemHelp(command.isHelp, write)
-        }
+        executeHcloudHelp(userParams, command, write)
         return
     }
 
@@ -1243,9 +1234,21 @@ func setSkipSecureVerify(ClientSkipSecureVerify *SkipSecureVerify) error {
         skipParam.HasParsed = true
     }
     if !util.IsElemInSlice(skipParam.Value, config.BoolValueList) {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, config.SkipSecureVerifyOptions))
+        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, config.SkipSecureVerifyOptions))
     }
     return nil
+}
+
+func executeHcloudHelp(inputCmd meta.UserParams, command *Command, writer io.Writer) {
+    // 上报用户信息
+    if isAlreadyTimeOut(reportInfoTag) {
+        wg.Add(1)
+        go SendHelpReportInfo(util.NullString, util.NullString, inputCmd)
+        SystemHelp(command.isHelp, writer)
+        wg.Wait()
+    } else {
+        SystemHelp(command.isHelp, writer)
+    }
 }
 
 // 根据入参构造command

@@ -129,6 +129,11 @@ func (p *Profile) SetSkipSecureVerify(skipSecureVerifyKey string, skipSecureVeri
             if skipFlag {
                 util.CliLogError(util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
                 p.SkipSecureVerify = TrueStr
+            } else {
+                if p.SkipSecureVerify == TrueStr {
+                    util.CliLogError(util.GetMessageWithOneParam(util.MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
+                }
+                p.SkipSecureVerify = FalseStr
             }
             return nil
         }

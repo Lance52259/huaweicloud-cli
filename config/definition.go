@@ -130,17 +130,12 @@ const (
 )
 
 var (
-    //ApiExplorerBackup         string
-    //ApiExplorerDomain         string
-    //DepositoryUrl             string
-    //DevStarTemplateDomain     string
-    //DevStarDomain             string
+    ApiExplorerBackup     string
+    ApiExplorerDomain     string
+    DepositoryUrl         string
+    DevStarTemplateDomain string
+    DevStarDomain         string
     SupportBaseUrl        string
-    ApiExplorerBackup     = "https://apiexplorer.cn-north-7.myhuaweicloud.cn"
-    ApiExplorerDomain     = "https://apiexplorer.cn-north-7.myhuaweicloud.com"
-    DepositoryUrl         = "https://obs.cn-north-6.myhuaweicloud.com/cn-north-6-hdn-hwcloudcli/cli/"
-    DevStarTemplateDomain = "https://devcloud-backend.cn-north-7.myhuaweicloud.com:7645"
-    DevStarDomain         = "https://devcloud-backend.cn-north-7.myhuaweicloud.com:7644"
 )
 
 var (

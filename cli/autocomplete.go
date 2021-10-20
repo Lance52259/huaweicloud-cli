@@ -42,14 +42,16 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
     }
     // 构建ClientSkipSecureVerify便于后续处理
     userParams, err := parseInputParamToUserParams(autoCompleteCommand, complete.Parameter)
+    if err != nil {
+        return resultList
+    }
     if needSkipParam(autoCompleteCommand) {
-        err = buildSkipSecureVerify(userParams, autoCompleteCommand)
-        if err != nil {
+        if err = buildSkipSecureVerify(userParams, autoCompleteCommand); err != nil {
             return resultList
         }
     }
-    config.TimeoutMap[config.ReadTimeout] = 500 * time.Millisecond
-    config.TimeoutMap[config.ConnectTimeout] = 200 * time.Millisecond
+    config.TimeoutMap[config.ReadTimeout] = time.Second
+    config.TimeoutMap[config.ConnectTimeout] = 500 * time.Millisecond
 
     // 校验参数是否重复及各参数的格式是否合法
     if !checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs) {
