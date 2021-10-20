@@ -250,7 +250,7 @@ func (c *Command) execute(cliContext *Context, regionValue *meta.UserParamValue)
     if waitOpera != nil && util.IsSuccess(response.StatusCode) {
         waitCtx, err := buildWaitContext(cliContext, response)
         if err != nil {
-            fmt.Println(util.CliError.FormatError(err), " Please check the command status by job id.")
+            fmt.Println(util.CliError.FormatError(err), " Check command status by job ID.")
             processResponse(response, cliContext)
             return
         }
@@ -272,7 +272,7 @@ func sliceColumnPrint(services []string) error {
     maxElemLen := getSliceElemMaxLen(services) + 2
     row, cols := getPrintRowAndCol(len(services), maxElemLen)
     if row == -1 && cols == -1 {
-        return fmt.Errorf("failed to get row and cols")
+        return fmt.Errorf("failed to obtain terminal width, or the terminal width is too small")
     }
 
     result := make([][]string, row)

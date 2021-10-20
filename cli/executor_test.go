@@ -390,7 +390,7 @@ func TestDoConfigureCmdHelp(t *testing.T) {
     }
     context := initializeCLIContext(command, write, userParams)
     doConfigureCmd(context)
-    expect := "配置管理,进行profile配置添加、删除和修改等操作\n\nUsage:\n  hcloud configure <operation> --param1=value1 ..."
+    expect := "配置管理,进行配置项添加、删除和修改等操作\n\nUsage:\n  hcloud configure <operation> --param1=value1 ..."
     assert.Contains(t, context.Write.(*bytes.Buffer).String(), expect)
 
     write.Reset()
@@ -685,7 +685,7 @@ func TestDoAutoCompleteCmd(t *testing.T) {
         }
         context := initializeCLIContext(command, write, userParams)
         doAutoCompleteCmd(context)
-        assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  命令行自动补全开关,包含自动补全的开启和关闭")
+        assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  开启和关闭自动补全")
         assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  hcloud auto-complete <operation>")
         if !util.IsWindows() {
             assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Available Operations:\n  on\n  off\n")

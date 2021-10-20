@@ -220,7 +220,7 @@ func TestDelete(t *testing.T) {
 func TestConfigureInitHelp(t *testing.T) {
     write.Reset()
     configureInitHelp(write)
-    expect := "  初始化并且添加一个默认的profile\n\nUsage:\n  hcloud configure init\n"
+    expect := "  初始化并且添加默认配置项\n\nUsage:\n  hcloud configure init\n"
     assert.Equal(t, expect, write.String())
 }
 
@@ -234,7 +234,7 @@ Params:
   --mode <cli-mode>
     optional    string    指定认证模式,AKSK或者token
   --region <cli-region>
-    optional    string    指定区域
+    optional    string    区域
   --access-key <cli-access-key>
     optional    string    AKSK模式时需要的参数Access Key Id,可使用` + "`hcloud configure set`" + `命令配置在文件中
   --secret-key <cli-secret-key>
@@ -244,19 +244,19 @@ Params:
   --security-token <cli-security-token>
     optional    string    用户获取的临时token,必须和临时AK/SK同时使用
   --lang <cli-lang>
-    optional    string    指定语言[cn|en]
+    optional    string    语言[cn|en]
   --project-id <cli-project-id>
-    optional    string    指定项目ID
+    optional    string    项目ID
   --domain-id <cli-domain-id>
     optional    string    账号ID
   --custom <cli-custom>
     optional    bool      是否操作custom参数
   --read-timeout <cli-read-timeout>
-    optional    int       指定I/O超时时间(秒)
+    optional    int       I/O超时时间(秒)
   --connect-timeout <cli-connect-timeout>
-    optional    int       指定请求连接超时时间(秒)
+    optional    int       请求连接超时时间(秒)
   --retry-count <cli-retry-count>
-    optional    int       指定请求连接重试次数
+    optional    int       请求连接重试次数
 `
     assert.Contains(t, write.String(), "hcloud configure set --profile=profileName --param1=value1 ...")
     assert.Contains(t, write.String(), expect)
@@ -368,7 +368,7 @@ func TestLoadCurrentProfile(t *testing.T) {
 func TestConfigureHelp(t *testing.T) {
     write.Reset()
     ConfigureHelp(write)
-    assert.Contains(t, write.String(), "Description:\n  配置管理,进行profile配置添加、删除和修改等操作")
+    assert.Contains(t, write.String(), "Description:\n  配置管理,进行配置项添加、删除和修改等操作")
     assert.Contains(t, write.String(), "Usage:\n  hcloud configure <operation> --param1=value1 ...")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "Available Operations:\n  init\n  set\n  list\n  show\n  delete\n  test\n")
@@ -378,13 +378,13 @@ func TestConfigureHelp(t *testing.T) {
 func TestConfigureOperationHelp(t *testing.T) {
     write.Reset()
     ConfigureOperationHelp(InitOperation, write)
-    assert.Contains(t, write.String(), "初始化并且添加一个默认的profile")
+    assert.Contains(t, write.String(), "初始化并且添加默认配置项")
     assert.Contains(t, write.String(), "hcloud configure init")
 
     write.Reset()
     ConfigureOperationHelp(SetOperation, write)
-    assert.Contains(t, write.String(), "--retry-count <cli-retry-count>\n    optional    int       指定请求连接重试次数")
-    assert.Contains(t, write.String(), "--lang <cli-lang>\n    optional    string    指定语言[cn|en]")
+    assert.Contains(t, write.String(), "--retry-count <cli-retry-count>\n    optional    int       请求连接重试次数")
+    assert.Contains(t, write.String(), "--lang <cli-lang>\n    optional    string    语言[cn|en]")
 
     write.Reset()
     ConfigureOperationHelp(ShowOperation, write)
@@ -578,7 +578,7 @@ func TestGetJsonByte(t *testing.T) {
 func TestAutoCompleteHelp(t *testing.T) {
     write.Reset()
     AutoCompleteHelp(write)
-    assert.Contains(t, write.String(), "Description:\n  命令行自动补全开关,包含自动补全的开启和关闭")
+    assert.Contains(t, write.String(), "Description:\n  开启和关闭自动补全")
     assert.Contains(t, write.String(), "Usage:\n  hcloud auto-complete <operation>")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "Available Operations:\n  on\n  off\n")

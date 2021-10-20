@@ -154,7 +154,7 @@ func checkFilePath(homePath, name string) string {
 func lineInFile(name string, lookFor string) bool {
     file, err := os.Open(name)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("Failed to open %s for %s", name, err.Error()))
+        util.CLIDebug(fmt.Sprintf("Failed to open %s. Cause: %s", name, err.Error()))
         return false
     }
     defer file.Close()
@@ -163,7 +163,7 @@ func lineInFile(name string, lookFor string) bool {
     for {
         line, isPrefix, err := r.ReadLine()
         if err != nil {
-            util.CLIDebug(fmt.Sprintf("Failed to read %s for %s", name, err.Error()))
+            util.CLIDebug(fmt.Sprintf("Failed to read %s. Cause: %s", name, err.Error()))
             return false
         }
         if isPrefix {

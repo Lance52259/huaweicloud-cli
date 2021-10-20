@@ -145,16 +145,16 @@ func checkAndGetAuthYaml(apiName string, ctx *Context, regionValue *meta.UserPar
 
 func getToken(response *http.Response) (string, error) {
     if response == nil {
-        return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is nil."))
+        return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response is null."))
     }
     if util.IsSuccess(response.StatusCode) && len(response.Header[xSubjectToken]) > 0 {
         if response.Header[xSubjectToken][0] != util.NullString {
             return response.Header[xSubjectToken][0], nil
         }
-        return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "response token is empty."))
+        return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "there is no token in the response header."))
     }
     if response.Body == nil {
-        return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "api response status code: "+strconv.Itoa(response.StatusCode)))
+        return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "api response status code is "+strconv.Itoa(response.StatusCode)))
     }
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
@@ -169,7 +169,7 @@ func getToken(response *http.Response) (string, error) {
 func processUserAuth(ctx *Context, regionValue *meta.UserParamValue) (string, error) {
     // 构建api请求
     if ctx == nil || ctx.command == nil || ctx.command.definition == nil {
-        return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "get API details failed"))
+        return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))
     }
     cliRequest := getCliRequestFromCtx(ctx)
 
@@ -193,7 +193,7 @@ func processUserAuth(ctx *Context, regionValue *meta.UserParamValue) (string, er
     if err != nil {
         return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
-    util.CLIDebug("Request url is " + debugUrl)
+    util.CLIDebug("Request URL: " + debugUrl)
     response, err := config.SendRequest(request, -1)
     if err != nil {
         return util.NullString, err
@@ -282,7 +282,7 @@ func exchangeCurrentToken(hasProjectId bool, profile *config.Profile, regionValu
     if err := profile.SetEncryptToken(config.XAuthToken, token); err != nil {
         return util.CliError.FormatError(err)
     }
-    util.CLIDebug("Exchange successful.")
+    util.CLIDebug("Token exchanged.")
     return nil
 }
 
@@ -405,8 +405,8 @@ func createAndSetProfileWithToken(cliContext *Context, tempProfile *config.Profi
         return err
     }
     if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, tempProfile, regionValue); err != nil {
-        util.CliLogWarning("Failed to exchange the current token: " + err.Error())
-        util.CLIDebug("Failed to exchange the current token: " + err.Error())
+        util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
+        util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
         util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
     }
 
@@ -417,12 +417,12 @@ func createAndSetProfileWithToken(cliContext *Context, tempProfile *config.Profi
 func setConfigKeyAndNonce(tempProfile *config.Profile) error {
     key, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
-        util.CLIDebug("Failed to generate a key.")
+        util.CLIDebug("Failed to generate key.")
         return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
     }
     nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
-        util.CLIDebug("Failed to generate a nonce.")
+        util.CLIDebug("Failed to generate nonce.")
         return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
     }
     tempProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})

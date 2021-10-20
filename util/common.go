@@ -196,7 +196,7 @@ func PrintPrettyJson(outputDef *OutputInfo, input string, write io.Writer) {
 func FormatPrintJsonResult(jsonStr string, write io.Writer) {
     var formatJsonStr bytes.Buffer
     if err := json.Indent(&formatJsonStr, []byte(jsonStr), NullString, SpaceStr); err != nil {
-        CLIDebug("Failed to indent the bytes: " + err.Error())
+        CLIDebug("Failed to indent bytes. Cause: " + err.Error())
         CliError.Errorln(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
         CliLogError(GetMessageWithTwoParam(MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, "json", err.Error()))
     } else {
@@ -243,7 +243,7 @@ func replaceUnicodeAndFilterResult(outputDef *OutputInfo, originStr, service str
     var dateMap interface{}
     err = ConvertStrToMap(originStr, &dateMap)
     if err != nil {
-        CLIDebug("Failed to convert a string to a map: " + err.Error())
+        CLIDebug("Failed to convert string to map. Cause: " + err.Error())
         if service != NullString {
             return originValue, GetMessageWithTwoParam(MSG_ERROR_CENTER_LINK_WITH_NO_CODE_TIPS, errorCenterBaseUrl, service)
         }
@@ -259,13 +259,13 @@ func GetFilteredJsonResult(dateMap interface{}, originValue string, outputInfo *
     }
     result, err := getSpecifiedValueForJson(outputInfo.FilterExpression, dateMap, outputInfo.JsonFilterKey)
     if err != nil {
-        CLIDebug("Failed to filter the json result: " + err.Error())
+        CLIDebug("Failed to filter JSON result. Cause: " + err.Error())
         Warnln(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
         return originValue
     }
     marshal, err := ConvertMapToJsonStr(result)
     if err != nil {
-        CLIDebug("Failed to convert the JMESPath query result to string: " + err.Error())
+        CLIDebug("Failed to convert JMESPath query result to string. Cause: " + err.Error())
         Warnln(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))
         return originValue
     }
@@ -507,7 +507,7 @@ func RemovePath(paths ...string) {
         if _, err := os.Stat(path); !os.IsNotExist(err) {
             err := os.RemoveAll(path)
             if err != nil {
-                CLIDebug("Failed to delete the file named " + path)
+                CLIDebug("Failed to delete file. File path: " + path)
             }
         }
     }
@@ -517,7 +517,7 @@ func RemovePath(paths ...string) {
 func RenamePath(oldPath, newPath string) {
     if _, err := os.Stat(oldPath); err == nil {
         if err := os.Rename(oldPath, newPath); err != nil {
-            CLIDebug("Failed to rename the file named " + oldPath)
+            CLIDebug("Failed to rename file. Current name: " + oldPath)
         }
     }
 }
@@ -573,16 +573,16 @@ func IsSuccess(statusCode int) bool {
 
 func CheckResponseBody(response *http.Response) error {
     if response == nil {
-        return fmt.Errorf("response is nil")
+        return fmt.Errorf("response is null")
     }
     if !IsSuccess(response.StatusCode) {
         if bodyByte, err := ioutil.ReadAll(response.Body); err == nil {
-            CLIDebug("API response body: " + strings.TrimSpace(strings.ReplaceAll(string(bodyByte), NewlineSeparator, OneSpaceStr)))
+            CLIDebug("API response body is " + strings.TrimSpace(strings.ReplaceAll(string(bodyByte), NewlineSeparator, OneSpaceStr)))
         }
         return fmt.Errorf("API response status code is %v", response.Status)
     }
     if response.Body == nil {
-        return fmt.Errorf("the response body is empty")
+        return fmt.Errorf("response body is empty")
     }
     return nil
 }

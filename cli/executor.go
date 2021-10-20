@@ -597,7 +597,7 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
         if err == nil {
             templateBody[tagBody] = body
         }
-        util.CLIDebug("Failed to obtain the request template body.")
+        util.CLIDebug("Failed to obtain request template body.")
     } else if bodyMap, ok := apiDefinition.Request.Body.(map[string]interface{}); ok {
         templateBody[tagBody] = bodyMap
     } else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
@@ -752,7 +752,7 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int, 
             }
             *item = itemSlice[arrayIdx-1]
         } else {
-            util.CLIDebug("Failed to set the request body. The upItem is not a map or an array.")
+            util.CLIDebug("Failed to set request body because upItem is neither map nor array.")
             return 0, util.CliError.FormatError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
         }
     }
@@ -767,7 +767,7 @@ func setParamValue(paramKey string, paramValue *meta.UserParamValue, bodyMap map
     var index int
     keys := strings.Split(paramKey, util.Separator)
     if bodyMap == nil {
-        util.CLIDebug("BodyMap is nil.")
+        util.CLIDebug("BodyMap is null.")
         return util.CliError.FormatError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
     }
     splitParamKey := strings.Split("body."+innerParam.ParamName, util.Separator)
@@ -932,7 +932,7 @@ func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Pr
         buildRequestWhenDryRun(request, preRequest, debugUrl, write)
         return nil, nil
     }
-    util.CliLogInfoAndDebug("Url is " + debugUrl)
+    util.CliLogInfoAndDebug("URL: " + debugUrl)
     response, err := config.SendRequest(request, profile.RetryCount)
     if err != nil {
         return nil, err
@@ -976,7 +976,7 @@ func iamPrintToken(result string, response *http.Response, cliContext *Context) 
 
 func processResponse(response *http.Response, cliContext *Context) {
     if response == nil {
-        util.CliLogErrorAndErrorln(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is nil"))
+        util.CliLogErrorAndErrorln(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null"))
         return
     }
     bodyByte, err := ioutil.ReadAll(response.Body)
@@ -1061,8 +1061,8 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
     }
 
     if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, &profile, regionValue); err != nil {
-        util.CliLogWarning("Failed to exchange the current token: " + err.Error())
-        util.CLIDebug("Failed to exchange the current token: " + err.Error())
+        util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
+        util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
         util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
     }
 

@@ -19,9 +19,9 @@ var cliHelp = `参数选项:
   --dryrun
     执行校验后打印请求包体,跳过实际运行
   --interactive
-    开启交互式模式
+    进入交互式模式
   --region <cli-region>
-    指定区域
+    区域
   --access-key <cli-access-key>
     AKSK模式时需要的参数Access Key Id,可使用` + "`hcloud configure set`" + `命令配置在文件中
   --secret-key <cli-secret-key>
@@ -39,7 +39,7 @@ var cliHelp = `参数选项:
   --domain-id <cli-domain-id>
     账号ID
   --project-id <cli-project-id>
-    指定项目ID
+    项目ID
   --profile <cli-profile>
     指定profile
   --mode <cli-mode>
@@ -55,11 +55,11 @@ var cliHelp = `参数选项:
   --json-filter <cli-json-filter>
     json输出时,对json结果执行JMESPath查询
   --connect-timeout <cli-connect-timeout>
-    指定请求连接超时时间(秒)
+    请求连接超时时间(秒)
   --read-timeout <cli-read-timeout>
-    指定I/O超时时间(秒)
+    I/O超时时间(秒)
   --retry-count <cli-retry-count>
-    指定请求连接重试次数
+    请求连接重试次数
 `
 
 func TestOptionHelpWithTrueParam(t *testing.T) {
@@ -74,7 +74,7 @@ func TestOptionHelpWithFalseParam(t *testing.T) {
     expect := `常用参数选项:
   --help	    打印帮助信息
   --debug	    开启调试模式,打印调试信息
-  --interactive	    开启交互式模式
+  --interactive	    进入交互式模式
 `
     assert.Equal(t, expect, write.String())
 }

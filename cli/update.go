@@ -251,7 +251,7 @@ func calShaValue(body []byte) (string, error) {
 
 // 升级前校验
 func checkShaValue(body []byte, url string) error {
-    util.CLIDebug("Starting to check the integrity of the tool…")
+    util.CLIDebug("Checking HCloud CLI integrity…")
     shaValue, err := getShaValue(url, tagApplicationJson)
     if err != nil {
         return err
@@ -277,7 +277,7 @@ func upgrade() error {
         fileName = "huaweicloud-cli-" + systemType + util.ParamOnePrefix + runtime.GOARCH + util.ParamOnePrefix + meta.EnvType + util.Separator + fileType
     }
     url := config.DepositoryUrl + "latest/" + fileName
-    util.CLIDebug("Downloading the CLI tool of the new version…")
+    util.CLIDebug("Downloading new HCloud CLI version…")
     body, err := sendUpdateRequest(url, contentType, downloadTool)
     if err != nil {
         util.CliLogError(err)
@@ -319,11 +319,11 @@ func moveFileToUserPath() {
     if !util.IsWindows() && util.CheckCloudShell() && util.CliHome == filepath.Join(homePath, "bin") {
         renameErr := os.Rename(filepath.Join(util.CliHome, "README.md"), filepath.Join(homePath, "README.md"))
         if renameErr != nil {
-            util.CLIDebug("Failed to move the README file.")
+            util.CLIDebug("Failed to move README file to the user path.")
         }
         renameErr = os.Rename(filepath.Join(util.CliHome, "OpenSourceSoftwareNotice.md"), filepath.Join(homePath, "OpenSourceSoftwareNotice.md"))
         if renameErr != nil {
-            util.CLIDebug("Failed to move the OpenSourceSoftwareNotice file.")
+            util.CLIDebug("Failed to move OpenSourceSoftwareNotice file to the user path.")
         }
     }
 }
@@ -421,7 +421,7 @@ func isLatestVersion() (bool, error) {
     if err != nil {
         return false, err
     }
-    util.CLIDebug(fmt.Sprintf("The current version is %v, and the latest version is %v", config.GetVersion(), version))
+    util.CLIDebug(fmt.Sprintf("Current version: %v. Latest version: %v.", config.GetVersion(), version))
     return strings.EqualFold(config.GetVersion(), version), nil
 }
 
@@ -433,7 +433,7 @@ func getLatestVersion() (string, error) {
         contentType = "application/zip"
     }
 
-    util.CLIDebug("Starting to verify the current tool version…")
+    util.CLIDebug("Checking current HCloud CLI version…")
     body, err := sendUpdateRequest(url, contentType, checkVersion)
     if nil != err {
         return version, err
