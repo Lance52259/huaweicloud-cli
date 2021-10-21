@@ -47,21 +47,6 @@ func TestCheckParamFormat(t *testing.T) {
     assert.True(t, result)
 }
 
-func TestCheckParamsFormat(t *testing.T) {
-    param := []string{"--help", "--debug",}
-    result := checkParamsFormat(param)
-    assert.Nil(t, result)
-    param = []string{util.ParamDryRun, "--debug",}
-    result = checkParamsFormat(param)
-    assert.Nil(t, result)
-    param = []string{util.ParamDryRun, "--test",}
-    result = checkParamsFormat(param)
-    assert.NotNil(t, result)
-    param = []string{util.ParamDryRun, "--test=test",}
-    result = checkParamsFormat(param)
-    assert.Nil(t, result)
-}
-
 func TestIsParam(t *testing.T) {
     result := isParam("--debug")
     assert.True(t, result)

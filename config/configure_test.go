@@ -10,6 +10,7 @@ import (
     "io"
     "os"
     "path/filepath"
+    "strings"
     "testing"
 )
 
@@ -56,12 +57,13 @@ func getProfileAndParamMapForTest(profileName string, accessKey string, secretKe
     }
 
     p := Profile{
-        ProfileName:     profileName,
-        AuthMode:        meta.AkSk,
-        AccessKeyId:     accessKey,
-        SecretAccessKey: secretKey,
-        ConnectTimeout:  5,
-        ReadTimeout:     10,
+        ProfileName:      profileName,
+        AuthMode:         meta.AkSk,
+        AccessKeyId:      accessKey,
+        SecretAccessKey:  secretKey,
+        ConnectTimeout:   5,
+        ReadTimeout:      10,
+        SkipSecureVerify: TrueStr,
     }
 
     return p, paramMap
@@ -79,6 +81,7 @@ func getConfigurationWithProfile(profileName string, p Profile) Configuration {
 
 func TestNormalInit(t *testing.T) {
     _ = meta.SetDefaultPath()
+    util.InnerRequestFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
     if util.CliLog == nil {
         util.CliLog = logrus.New()
     }
@@ -110,6 +113,7 @@ func TestNormalInit(t *testing.T) {
     p.AccessKeyId = util.Base64Encode(cryptData)
     cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.Crypter, config.Nonce)
     p.SecretAccessKey = util.Base64Encode(cryptData)
+    p.SkipSecureVerify = TrueStr
     configuration.modifyProfile(p)
     assert.Equal(t, configuration, config)
 
@@ -142,6 +146,7 @@ func TestSet(t *testing.T) {
     defaultProfile.AccessKeyId = util.Base64Encode(cryptData)
     cryptData, _ = util.AesEncrypt([]byte(defaultProfile.SecretAccessKey), util.GCM, config.Crypter, config.Nonce)
     defaultProfile.SecretAccessKey = util.Base64Encode(cryptData)
+    defaultProfile.SkipSecureVerify = TrueStr
     configuration.modifyProfile(defaultProfile)
     assert.Equal(t, configuration, config)
 
@@ -209,6 +214,7 @@ func TestDelete(t *testing.T) {
     testProfile.SecretAccessKey = util.Base64Encode(cryptData)
     testProfile.ConnectTimeout = 5
     testProfile.ReadTimeout = 10
+    testProfile.SkipSecureVerify = TrueStr
     configuration.modifyProfile(testProfile)
 
     assert.Equal(t, config, configuration)
@@ -575,28 +581,6 @@ func TestGetJsonByte(t *testing.T) {
     assert.True(t, len(bytesValue) > 0)
 }
 
-func TestAutoCompleteHelp(t *testing.T) {
-    write.Reset()
-    AutoCompleteHelp(write)
-    assert.Contains(t, write.String(), "Description:\n  开启和关闭自动补全")
-    assert.Contains(t, write.String(), "Usage:\n  hcloud auto-complete <operation>")
-    if !util.IsWindows() {
-        assert.Contains(t, write.String(), "Available Operations:\n  on\n  off\n")
-    }
-}
-
-func TestAutoCompleteOperationHelp(t *testing.T) {
-    write.Reset()
-    AutoCompleteOperationHelp(On, write)
-    assert.Contains(t, write.String(), "开启自动补全功能")
-    assert.Contains(t, write.String(), "hcloud auto-complete on")
-
-    write.Reset()
-    AutoCompleteOperationHelp(Off, write)
-    assert.Contains(t, write.String(), "关闭自动补全功能")
-    assert.Contains(t, write.String(), "hcloud auto-complete off")
-}
-
 func TestCheckSetParam(t *testing.T) {
     params := meta.UserParams{}
     err := CheckSystemParamValue(params, configureSetParam, true)
@@ -643,7 +627,7 @@ func TestGetOutPutParamsFromMap(t *testing.T) {
         JsonFilterWithCli: &meta.UserParamValue{Value: "test", HasParsed: true},
     }
     outputInfo := BuildInitOutputInfo()
-    targetValue := getOutPutParamsFromMap(outputInfo, paramMap)
+    targetValue := GetOutPutParamsFromMap(outputInfo, paramMap)
     assert.Equal(t, "bb", targetValue[0])
     assert.Equal(t, "aa", targetValue[1])
     assert.Equal(t, "false", targetValue[2])
@@ -802,7 +786,7 @@ func TestJMESPathAndPrintln(t *testing.T) {
     outputInfo := BuildInitOutputInfo()
     outputInfo.FilterExpression = "cliJsonFilter"
     inputStr := `{"cli-json-filter":"mode","json-filter":"aa.cc","outputCols":"accessKeyId","output-num":"false"}`
-    jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
+    JMESPathAndPrintln([]byte(inputStr), outputInfo, write)
     except := `{
   "cli-json-filter": "mode",
   "json-filter": "aa.cc",
@@ -814,17 +798,17 @@ func TestJMESPathAndPrintln(t *testing.T) {
 
     write.Reset()
     outputInfo.FilterExpression = "outputCols"
-    jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
+    JMESPathAndPrintln([]byte(inputStr), outputInfo, write)
     assert.Equal(t, "\"accessKeyId\"\n", write.String())
 
     write.Reset()
     outputInfo.FilterExpression = util.NullString
-    jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
+    JMESPathAndPrintln([]byte(inputStr), outputInfo, write)
     assert.Equal(t, except, write.String())
 
     write.Reset()
     outputInfo.FilterExpression = JsonFilterWithCli
-    jMESPathAndPrintln([]byte(inputStr), outputInfo, write)
+    JMESPathAndPrintln([]byte(inputStr), outputInfo, write)
     assert.Equal(t, "\"mode\"\n", write.String())
 }
 
@@ -858,7 +842,7 @@ func TestBuildTableParamAndOutPut(t *testing.T) {
         }
     }
 }`
-    buildTableParamAndOutPut(outputInfo, outputValues, bodyStr)
+    BuildTableParamAndOutPut(outputInfo, outputValues, bodyStr)
     assert.True(t, true)
 }
 

@@ -11,21 +11,22 @@ import (
 )
 
 type Profile struct {
-    ProfileName     string         `json:"name"`
-    AuthMode        meta.AuthMode  `json:"mode"`
-    AccessKeyId     string         `json:"accessKeyId"`
-    SecretAccessKey string         `json:"secretAccessKey"`
-    SecurityToken   string         `json:"securityToken"`
-    XAuthToken      string         `json:"xAuthToken"`
-    ExpiresAt       string         `json:"expiresAt"`
-    Region          string         `json:"region"`
-    ProjectId       string         `json:"projectId"`
-    DomainId        string         `json:"domainId"`
-    ReadTimeout     int            `json:"readTimeout"`
-    ConnectTimeout  int            `json:"connectTimeout"`
-    RetryCount      int            `json:"retryCount"`
-    CustomParam     Customs        `json:"customParam,omitempty"`
-    config          *Configuration // all profile set
+    ProfileName      string        `json:"name"`
+    AuthMode         meta.AuthMode `json:"mode"`
+    AccessKeyId      string        `json:"accessKeyId"`
+    SecretAccessKey  string        `json:"secretAccessKey"`
+    SecurityToken    string        `json:"securityToken"`
+    XAuthToken       string        `json:"xAuthToken"`
+    ExpiresAt        string        `json:"expiresAt"`
+    Region           string        `json:"region"`
+    ProjectId        string        `json:"projectId"`
+    DomainId         string        `json:"domainId"`
+    SkipSecureVerify string        `json:"skipSecureVerify"`
+    ReadTimeout      int           `json:"readTimeout"`
+    ConnectTimeout   int           `json:"connectTimeout"`
+    RetryCount       int           `json:"retryCount"`
+    CustomParam      Customs       `json:"customParam,omitempty"`
+    config           *Configuration // all profile set
 }
 
 // 创建profile对象
@@ -56,7 +57,7 @@ func (p *Profile) SetEncryptToken(xAuthTokenKey, xAuthTokenValue string) error {
     if xAuthTokenValue != util.NullString {
         cryptData, err := util.AesEncrypt([]byte(xAuthTokenValue), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
-            util.CLIDebug("Failed to encrypt token.")
+            util.CLIDebug("Failed to encrypt the token.")
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, xAuthTokenKey))
         }
         p.XAuthToken = util.Base64Encode(cryptData)
@@ -103,13 +104,49 @@ func (p *Profile) setConnectTimeout(connectTimeoutKey, connectTimeoutValue strin
 }
 
 // 设置profile的retryCount值
-func (p *Profile) SetRetryCount(retryCountParamKey, retryCountParamValue string) error {
-    if retryCountParamValue != util.NullString {
-        retryCountInt, err := strconv.Atoi(retryCountParamValue)
+func (p *Profile) SetRetryCount(retryCountParamKey string, retryCountParamValue *meta.UserParamValue) error {
+    if retryCountParamValue.Value != util.NullString {
+        retryCountInt, err := CheckRetryCount(retryCountParamKey, retryCountParamValue)
         if err != nil {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, retryCountParamKey, fmt.Sprintf("min=%d,max=%d", minRetryCount, maxRetryCount)))
+            return err
         }
         p.RetryCount = retryCountInt
+    }
+    return nil
+}
+
+// 设置profile的skipSecureVerify值
+func (p *Profile) SetSkipSecureVerify(skipSecureVerifyKey string, skipSecureVerifyValue string) error {
+    if skipSecureVerifyValue != util.NullString {
+        if !util.IsElemInSlice(skipSecureVerifyValue, BoolValueList) {
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, skipSecureVerifyKey, SkipSecureVerifyOptions))
+        }
+        if skipSecureVerifyValue == TrueStr {
+            skipFlag, err := AskSkipSecureVerify(true)
+            if err != nil {
+                return err
+            }
+            if skipFlag {
+                util.CliLogError(util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
+                p.SkipSecureVerify = TrueStr
+            } else {
+                if p.SkipSecureVerify == TrueStr {
+                    util.CliLogError(util.GetMessageWithOneParam(util.MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
+                }
+                p.SkipSecureVerify = FalseStr
+            }
+            return nil
+        }
+        if p.SkipSecureVerify == TrueStr {
+            util.CliLogError(util.GetMessageWithOneParam(util.MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
+        }
+        p.SkipSecureVerify = FalseStr
+    } else {
+        if util.InnerRequestFlag {
+            p.SkipSecureVerify = TrueStr
+        } else {
+            p.SkipSecureVerify = FalseStr
+        }
     }
     return nil
 }
@@ -175,7 +212,7 @@ func (p *Profile) SetEncryptSecurityToken(securityTokenKey, securityTokenValue s
     if securityTokenValue != util.NullString {
         cryptData, err := util.AesEncrypt([]byte(securityTokenValue), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
-            util.CLIDebug("Failed to encrypt security token.")
+            util.CLIDebug("Failed to encrypt the security token.")
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, securityTokenKey))
         }
         p.SecurityToken = util.Base64Encode(cryptData)
@@ -249,7 +286,7 @@ func (p *Profile) SetEncryptAkAndSk(accessParamKey, accessParamValue, secretPara
     if accessParamValue != util.NullString {
         cryptAk, err := util.AesEncrypt([]byte(accessParamValue), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
-            util.CLIDebug("Failed to encrypt AK.")
+            util.CLIDebug("Failed to encrypt the AK.")
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, accessParamKey))
         }
         p.AccessKeyId = util.Base64Encode(cryptAk)
@@ -257,7 +294,7 @@ func (p *Profile) SetEncryptAkAndSk(accessParamKey, accessParamValue, secretPara
     if secretParamValue != util.NullString {
         cryptSk, err := util.AesEncrypt([]byte(secretParamValue), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
-            util.CLIDebug("Failed to encrypt SK.")
+            util.CLIDebug("Failed to encrypt the SK.")
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, secretParamKey))
         }
         p.SecretAccessKey = util.Base64Encode(cryptSk)

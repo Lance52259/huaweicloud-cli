@@ -518,12 +518,12 @@ func doAutoCompleteCmd(ctx *Context) {
         return
     }
     if !checkMultiCmdInput(ctx.command, config.CompleteCmd) {
-        config.AutoCompleteHelp(ctx.Write)
+        autoCompleteHelp(ctx.Write)
         return
     }
     ctx.command.operation = strings.ToLower(ctx.command.operation)
     if ctx.command.isHelp {
-        config.AutoCompleteOperationHelp(ctx.command.operation, ctx.Write)
+        autoCompleteOperationHelp(ctx.command.operation, ctx.Write)
         return
     }
 
@@ -597,7 +597,7 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
         if err == nil {
             templateBody[tagBody] = body
         }
-        util.CLIDebug("Failed to obtain request template body.")
+        util.CLIDebug("Failed to obtain the request template body.")
     } else if bodyMap, ok := apiDefinition.Request.Body.(map[string]interface{}); ok {
         templateBody[tagBody] = bodyMap
     } else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
@@ -752,7 +752,7 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int, 
             }
             *item = itemSlice[arrayIdx-1]
         } else {
-            util.CLIDebug("Failed to set request body because upItem is neither map nor array.")
+            util.CLIDebug("Failed to set the request body. The upItem is not a map or an array.")
             return 0, util.CliError.FormatError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
         }
     }
@@ -767,7 +767,7 @@ func setParamValue(paramKey string, paramValue *meta.UserParamValue, bodyMap map
     var index int
     keys := strings.Split(paramKey, util.Separator)
     if bodyMap == nil {
-        util.CLIDebug("BodyMap is null.")
+        util.CLIDebug("BodyMap is nil.")
         return util.CliError.FormatError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
     }
     splitParamKey := strings.Split("body."+innerParam.ParamName, util.Separator)
@@ -932,8 +932,8 @@ func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Pr
         buildRequestWhenDryRun(request, preRequest, debugUrl, write)
         return nil, nil
     }
-    util.CliLogInfoAndDebug("URL: " + debugUrl)
-    response, err := config.SendRequest(request, profile.RetryCount)
+    util.CliLogInfoAndDebug("Url is " + debugUrl)
+    response, err := sendRequest(request, profile.RetryCount)
     if err != nil {
         return nil, err
     }
@@ -976,7 +976,7 @@ func iamPrintToken(result string, response *http.Response, cliContext *Context) 
 
 func processResponse(response *http.Response, cliContext *Context) {
     if response == nil {
-        util.CliLogErrorAndErrorln(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null"))
+        util.CliLogErrorAndErrorln(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is nil"))
         return
     }
     bodyByte, err := ioutil.ReadAll(response.Body)
@@ -1061,8 +1061,8 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
     }
 
     if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, &profile, regionValue); err != nil {
-        util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
-        util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
+        util.CliLogWarning("Failed to exchange the current token: " + err.Error())
+        util.CLIDebug("Failed to exchange the current token: " + err.Error())
         util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
     }
 
@@ -1077,6 +1077,7 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
 func processServiceCommand(context *Context) {
     // 入参中移除某些参数(--dryrun)
     removeSystemParam(context.inputParams, util.ParamDryRun)
+
     if !checkServiceAndOperation(context) {
         return
     }
@@ -1127,9 +1128,6 @@ func processServiceCommand(context *Context) {
 }
 
 func ProcessCommand(inputCmd []string) {
-    // 提示用户更新工具
-    promptUpdate()
-
     // 把非参数字段移动到参数前
     preProcessCommand(inputCmd)
 
@@ -1147,28 +1145,35 @@ func ProcessCommand(inputCmd []string) {
         execPrompt(write)
         return
     }
+
     // 根据入参构造command对象，并将入参转为map类型
     command, userParams, err := buildInputParamMapAndCommand(inputCmd)
     if err != nil {
         util.Errorln(err)
         return
     }
+
     // 移除某些参数(--debug,-y,--help)
     removeSystemParam(userParams, util.ParamDebug, yes, paramHelp)
+
+    // 构建ClientSkipSecureVerify便于后续处理
+    if needSkipParam(command) {
+        if err = buildSkipSecureVerify(userParams, command); err != nil {
+            util.Errorln(err)
+            return
+        }
+    }
+
+    // 提示用户更新工具
+    promptUpdate()
+
     if command.service == util.NullString && !command.isHelp && len(userParams) > 0 {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(userParams)))
         return
     }
+
     if command.service == util.NullString {
-        // 上报用户信息
-        if isAlreadyTimeOut(reportInfoTag) {
-            wg.Add(1)
-            go SendHelpReportInfo(util.NullString, util.NullString, userParams)
-            SystemHelp(command.isHelp, write)
-            wg.Wait()
-        } else {
-            SystemHelp(command.isHelp, write)
-        }
+        executeHcloudHelp(userParams, command, write)
         return
     }
 
@@ -1176,6 +1181,7 @@ func ProcessCommand(inputCmd []string) {
         devstar.ProcessInitializrCommand(inputCmd, write)
         return
     }
+
     context := initializeCLIContext(command, write, userParams)
     if operationFunc, ok := CmdOperations[strings.ToLower(command.service)]; ok {
         context.command.service = strings.ToLower(command.service)
@@ -1184,6 +1190,65 @@ func ProcessCommand(inputCmd []string) {
         return
     }
     processServiceCommand(context)
+}
+
+func needSkipParam(command *Command) bool {
+    serviceName := command.service
+    notNeedSkipParamOperateList := []string{"configure", "meta", "version", "auto-complete", "log"}
+    return !util.IsElemInSlice(serviceName, notNeedSkipParamOperateList)
+}
+
+func buildSkipSecureVerify(inputCmd meta.UserParams, command *Command) error {
+    ClientSkipSecureVerify = &SkipSecureVerify{command: command}
+    if !command.isAutoComplete {
+        if skipSecureVerifyValue, ok := inputCmd[config.SkipSecureVerify]; ok {
+            ClientSkipSecureVerify.skipSecureVerifyParam = skipSecureVerifyValue
+            delete(inputCmd, config.SkipSecureVerify)
+        }
+    }
+
+    if profileValue, ok := inputCmd["profile"]; ok {
+        ClientSkipSecureVerify.profileParam = profileValue
+    }
+    if cliProfileValue, ok := inputCmd["cli-profile"]; ok {
+        ClientSkipSecureVerify.cLiProfileParam = cliProfileValue
+    }
+    if ClientSkipSecureVerify.skipSecureVerifyParam != nil {
+        return setSkipSecureVerify(ClientSkipSecureVerify)
+    }
+    return nil
+}
+
+func setSkipSecureVerify(ClientSkipSecureVerify *SkipSecureVerify) error {
+    skipParam := ClientSkipSecureVerify.skipSecureVerifyParam
+    if skipParam.IsCustom && !skipParam.HasParsed {
+        _, err := getProfileByParam()
+        if err != nil {
+            return err
+        }
+        command := ClientSkipSecureVerify.command
+        err = config.GetCustomParamValue(*(command.customProfile), config.SkipSecureVerify, skipParam)
+        if err != nil {
+            return err
+        }
+        skipParam.HasParsed = true
+    }
+    if !util.IsElemInSlice(skipParam.Value, config.BoolValueList) {
+        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, config.SkipSecureVerifyOptions))
+    }
+    return nil
+}
+
+func executeHcloudHelp(inputCmd meta.UserParams, command *Command, writer io.Writer) {
+    // 上报用户信息
+    if isAlreadyTimeOut(reportInfoTag) {
+        wg.Add(1)
+        go SendHelpReportInfo(util.NullString, util.NullString, inputCmd)
+        SystemHelp(command.isHelp, writer)
+        wg.Wait()
+    } else {
+        SystemHelp(command.isHelp, writer)
+    }
 }
 
 // 根据入参构造command
@@ -1232,13 +1297,13 @@ func doTemplate(ctx *Context) {
         return
     }
     if !checkMultiCmdInput(ctx.command, config.TemplateCmd) {
-        config.TemplateHelp(ctx.Write)
+        templateHelp(ctx.Write)
         return
     }
 
     ctx.command.operation = strings.ToLower(ctx.command.operation)
     if ctx.command.isHelp {
-        config.TemplateOperationHelp(ctx.command.operation, ctx.Write)
+        templateOperationHelp(ctx.command.operation, ctx.Write)
         return
     }
 
@@ -1249,7 +1314,7 @@ func doTemplate(ctx *Context) {
         return
     }
 
-    if operationFunc, ok := config.TemplateOperations[ctx.command.operation]; ok {
+    if operationFunc, ok := templateOperations[ctx.command.operation]; ok {
         operationFunc(ctx.inputParams)
         return
     }

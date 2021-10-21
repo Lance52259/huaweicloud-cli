@@ -33,6 +33,8 @@ func optionHelp(write io.Writer, flag bool) {
         param := params[index]
         if isNoValueParam(util.ParamPrefix + param) {
             util.WritePrint(write, "%s%s%s"+splitTag, util.SpaceStr, util.ParamPrefix, param)
+        } else if param == config.SkipSecureVerify {
+            util.WritePrint(write, "  --%v"+splitTag, param)
         } else {
             util.WritePrint(write, "  --%v <%v>"+splitTag, param, config.ReservedParamLib[param])
         }
@@ -399,7 +401,7 @@ func getServicesFromRemote(requestUrl string) ([]meta.ServiceDefinition, error) 
     }
 
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    response, err := config.SendRequest(request, -1)
+    response, err := sendRequest(request, -1)
     if err != nil {
         if requestUrl == config.ServicesUrl {
             requestUrl = config.ServicesUrlBackup
@@ -474,7 +476,7 @@ func getApiDetailFromRemote(command *Command, requestUrl string, operation []str
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    response, err := config.SendRequest(request, -1)
+    response, err := sendRequest(request, -1)
     if err != nil {
         if requestUrl == config.ApiUrl {
             requestUrl = config.ApiUrlBackup
@@ -515,7 +517,7 @@ func getOperationsFromRemote(service, requestUrl string) (operationList *meta.Op
             return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
         }
         request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-        response, err := config.SendRequest(request, -1)
+        response, err := sendRequest(request, -1)
         if err != nil {
             if requestUrl == config.ApiListUrl {
                 requestUrl = config.ApiListUrlBackup
@@ -593,7 +595,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string) 
     }
 
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    response, err := config.SendRequest(request, -1)
+    response, err := sendRequest(request, -1)
     if err != nil {
         if requestUrl == config.RegionListUrl {
             requestUrl = config.RegionListUrlBackup

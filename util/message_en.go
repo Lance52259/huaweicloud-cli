@@ -225,6 +225,7 @@ func usageDictEN() {
     dictEN[MSG_CONNECT_TIMEOUT_USAGE_TIP] = "Request connection timeout (s)."
     dictEN[MSG_DRYRUN_USAGE_TIP] = "Print the request message after verification, without execution."
     dictEN[MSG_RETRY_COUNT_USAGE_TIP] = "Number of connection retries."
+    dictEN[MSG_SKIP_SECURE_VERIFY_USAGE_TIP] = "Skip HTTPS request certificate verification (not recommended)"
     dictEN[MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP] = "-------- The execution is eliminated in dry-run mode. Current request: --------"
     dictEN[MSG_AKSK_OVERWRITE_TIP] = "The original AK/SK (AK:%s) will be overwritten."
     dictEN[MSG_REGION_ID_TIP] = "Regions where the API can be called. If %s was configured, ignore it or enter %s again. If it was not configured, enter it now."
@@ -312,6 +313,14 @@ func openApiDictEN() {
     dictEN[MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE] = "Failed to obtain the domain ID. The domain ID in the current profile will be used."
     dictEN[MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR] = "Failed to obtain the ECS credential information. Reason: %s"
     dictEN[MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR] = "Failed to obtain the ECS credential information."
+    dictEN[MSG_ASK_SURE_CONFIG_SKIP_SECURE_VERIFY] = "Skipping HTTPS request certificate verification will expose your private data to the public network and may be stolen. After this profile is used to call APIs, certificate verification will not be performed and this message will not be displayed. Are you sure you want to skip this? (y/N)"
+    dictEN[MSG_ASK_SURE_SKIP_SECURE_VERIFY] = "Using `--skip-secure-verify=true` to skip HTTPS request certificate verification will expose your private data to the public network and may be stolen. Are you sure you want to skip this? (y/N)"
+    dictEN[MSG_CANCELED_SKIP_SECURE_VERIFY] = "Cancel skipping HTTPS request certificate verification."
+    dictEN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_COMMAND] = "Confirmed to skip HTTPS request certificate validation."
+    dictEN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE_AND_API] = "HTTPS request certificate verification skipped when invoking the command-related API. Service name: %s, API: %s"
+    dictEN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE] = "HTTPS request certificate verification skipped when invoking the command-related API. Service name: %s"
+    dictEN[MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "You have configured the profile %s not to skip HTTPS request certificate verification. After this profile is used to invoke APIs, certificate verification will be performed."
+    dictEN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "You have configured the profile %s to skip HTTPS request certificate verification. After this profile is used to invoke APIs, certificate verification is not performed and this message is not displayed."
 }
 
 func otherDictEN() {

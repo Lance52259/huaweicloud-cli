@@ -4,6 +4,7 @@ package cli
 import (
     "fmt"
     "github.com/stretchr/testify/assert"
+    "hwcloudcli/config"
     "hwcloudcli/util"
     "io/ioutil"
     "os"
@@ -152,5 +153,26 @@ func TestRemoveContentFromFile(t *testing.T) {
     }
     assert.Equal(t, util.NullString, string(result))
     _ = os.Remove(path)
+}
 
+func TestAutoCompleteOperationHelp(t *testing.T) {
+    write.Reset()
+    autoCompleteOperationHelp(config.On, write)
+    assert.Contains(t, write.String(), "开启自动补全功能")
+    assert.Contains(t, write.String(), "hcloud auto-complete on")
+
+    write.Reset()
+    autoCompleteOperationHelp(config.Off, write)
+    assert.Contains(t, write.String(), "关闭自动补全功能")
+    assert.Contains(t, write.String(), "hcloud auto-complete off")
+}
+
+func TestAutoCompleteHelp(t *testing.T) {
+    write.Reset()
+    autoCompleteHelp(write)
+    assert.Contains(t, write.String(), "Description:\n  开启和关闭自动补全")
+    assert.Contains(t, write.String(), "Usage:\n  hcloud auto-complete <operation>")
+    if !util.IsWindows() {
+        assert.Contains(t, write.String(), "Available Operations:\n  on\n  off\n")
+    }
 }

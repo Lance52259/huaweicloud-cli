@@ -1,4 +1,4 @@
-package config
+package cli
 
 import (
     "github.com/stretchr/testify/assert"
