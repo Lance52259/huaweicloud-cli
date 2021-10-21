@@ -57,7 +57,7 @@ func (p *Profile) SetEncryptToken(xAuthTokenKey, xAuthTokenValue string) error {
     if xAuthTokenValue != util.NullString {
         cryptData, err := util.AesEncrypt([]byte(xAuthTokenValue), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
-            util.CLIDebug("Failed to encrypt the token.")
+            util.CLIDebug("Failed to encrypt token.")
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, xAuthTokenKey))
         }
         p.XAuthToken = util.Base64Encode(cryptData)
@@ -212,7 +212,7 @@ func (p *Profile) SetEncryptSecurityToken(securityTokenKey, securityTokenValue s
     if securityTokenValue != util.NullString {
         cryptData, err := util.AesEncrypt([]byte(securityTokenValue), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
-            util.CLIDebug("Failed to encrypt the security token.")
+            util.CLIDebug("Failed to encrypt security token.")
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, securityTokenKey))
         }
         p.SecurityToken = util.Base64Encode(cryptData)
@@ -286,7 +286,7 @@ func (p *Profile) SetEncryptAkAndSk(accessParamKey, accessParamValue, secretPara
     if accessParamValue != util.NullString {
         cryptAk, err := util.AesEncrypt([]byte(accessParamValue), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
-            util.CLIDebug("Failed to encrypt the AK.")
+            util.CLIDebug("Failed to encrypt AK.")
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, accessParamKey))
         }
         p.AccessKeyId = util.Base64Encode(cryptAk)
@@ -294,7 +294,7 @@ func (p *Profile) SetEncryptAkAndSk(accessParamKey, accessParamValue, secretPara
     if secretParamValue != util.NullString {
         cryptSk, err := util.AesEncrypt([]byte(secretParamValue), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
-            util.CLIDebug("Failed to encrypt the SK.")
+            util.CLIDebug("Failed to encrypt SK.")
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, secretParamKey))
         }
         p.SecretAccessKey = util.Base64Encode(cryptSk)

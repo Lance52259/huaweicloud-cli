@@ -164,7 +164,7 @@ func getRegionOrProjectUsage(key string) string {
 }
 
 func isHiddenParam(name string) bool {
-    return util.IsContainParam(name, hiddenParams)
+    return util.IsElemInSliceIgnoreCase(name, hiddenParams)
 }
 
 // 当operation无效时给出关联性的提示

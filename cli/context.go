@@ -145,9 +145,6 @@ func (ctx *Context) transformInputParams(paramMap meta.UserParams) (err error) {
 
 // 判断当前命令中是否同时存在cli-xx和xx参数，存在时，xx参数默认为接口参数
 func checkHasCliReservedParam(paramMap meta.UserParams, paramKey string, paramValue *meta.UserParamValue) {
-    if paramValue.ParamType != util.NullString {
-        return
-    }
     cliParamKey, ok := config.ReservedParamLib[paramKey]
     if !ok {
         return

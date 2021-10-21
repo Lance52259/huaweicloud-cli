@@ -454,10 +454,10 @@ func WriteFileWithLock(filename string, data []byte) error {
     return nil
 }
 
-// 判断数组/切片中是否包含某一元素
-func IsContainParam(key string, param []string) bool {
-    for index := 0; index < len(param); index++ {
-        if strings.EqualFold(param[index], key) {
+// 判断切片中是否包含某一元素(判断时忽略大小写)
+func IsElemInSliceIgnoreCase(elem string, sliceValue []string) bool {
+    for _, tempElem := range sliceValue {
+        if strings.EqualFold(elem, tempElem) {
             return true
         }
     }

@@ -386,7 +386,7 @@ func buildRequestWhenDryRun(request *http.Request, preRequest *meta.CLIRequest, 
     util.WarnWrite(write, util.GetMessage(util.MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP))
     util.WritePrint(write, "%s %s\n", request.Method, url)
     for k, v := range request.Header {
-        if util.IsContainParam(k, authRequestHeader) {
+        if util.IsElemInSliceIgnoreCase(k, authRequestHeader) {
             if len(v) == 1 {
                 util.WritePrint(write, "%s%s %s\n", k, config.Colon, util.AnonymousString)
             } else {

@@ -56,7 +56,7 @@ func getApiCommandCustomProfileByParam(profileKey string, command Command, profi
             return config.GetCustomProfileByProfileName(profileKey, profileName)
         }
         _, customizeBodyApi := isSpecialServiceApi(command.service, command.operation)
-        if !customizeBodyApi || command.isAutoComplete {
+        if !customizeBodyApi {
             profileName.ParamType = meta.SysAndApiTypeParam
             // 非特殊接口不需要询问用户参数位置归属,直接根据profile的名称返回profile的值
             return config.GetCustomProfileByProfileName(profileKey, profileName)

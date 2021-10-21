@@ -73,7 +73,7 @@ type SkipSecureVerify struct {
     isHandled             bool
     skipSecureVerifyParam *meta.UserParamValue
     profileParam          *meta.UserParamValue
-    cLiProfileParam       *meta.UserParamValue
+    cliProfileParam       *meta.UserParamValue
     command               *Command
 }
 

@@ -15,7 +15,7 @@ import (
 func (complete *Complete) getHiddenParams(compContext *Context, itemParamMap, userDefinedParamMap map[string]string) ([]string, bool, error) {
     var hasRegion bool
     printHiddenParams := hiddenParams
-    if util.IsContainParam(compContext.command.service, denyAkSkService) {
+    if util.IsElemInSliceIgnoreCase(compContext.command.service, denyAkSkService) {
         printHiddenParams = denyAkSkHiddenParams
     }
     sort.Sort(UserParamSlice(complete.Parameter))
@@ -134,7 +134,7 @@ func checkInputParamAllow(compContext *Context, paramKey string, paramValue *met
     if err := parseCustomParamValue(paramValue, compContext.command, compContext.inputParams, paramKey); err != nil {
         return paramKey, false, err
     }
-    if util.IsContainParam(paramKey, apiNoValueParamList) {
+    if util.IsElemInSliceIgnoreCase(paramKey, apiNoValueParamList) {
         return paramKey, false, nil
     }
     cliReservedParam, nonCliReservedParam := checkIsReservedParam(paramKey)

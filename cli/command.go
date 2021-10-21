@@ -145,7 +145,7 @@ func printOperationParams(service, serviceCategory string, paramsLib []meta.Inne
 
     sort.Sort(ParamSlice(paramsLib))
     printHiddenParams := hiddenParams
-    if util.IsContainParam(service, denyAkSkService) {
+    if util.IsElemInSliceIgnoreCase(service, denyAkSkService) {
         printHiddenParams = denyAkSkHiddenParams
     }
     var paramType string
@@ -153,7 +153,7 @@ func printOperationParams(service, serviceCategory string, paramsLib []meta.Inne
     for index := 0; index < len(paramsLib); index++ {
         param = paramsLib[index]
         // 若为不需要用户输入的参数，则help命令不显示该参数
-        if util.IsContainParam(param.ParamName, printHiddenParams) {
+        if util.IsElemInSliceIgnoreCase(param.ParamName, printHiddenParams) {
             continue
         }
         if strings.Contains(param.ParamType, util.ParamTypeNonFlag) {

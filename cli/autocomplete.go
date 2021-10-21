@@ -33,6 +33,12 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
     args := complete.Args
     currentArgs := complete.CurrentArgs
     var resultList []prompt.Suggest
+
+    // 校验参数是否重复及各参数的格式是否合法
+    if !checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs) {
+        return resultList
+    }
+
     autoCompleteCommand := &Command{isAutoComplete: true}
     if len(args) == 2 {
         autoCompleteCommand.service = args[0]
@@ -53,10 +59,6 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
     config.TimeoutMap[config.ReadTimeout] = time.Second
     config.TimeoutMap[config.ConnectTimeout] = 500 * time.Millisecond
 
-    // 校验参数是否重复及各参数的格式是否合法
-    if !checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs) {
-        return resultList
-    }
     if len(args) >= 1 {
         return complete.serviceAutoComplete(autoCompleteCommand)
     }
@@ -119,7 +121,7 @@ func (complete *Complete) checkSysParamLegal(paramCommand []string, isSkipCustom
             if isSkipCustomFlag && inputParamKey == config.CustomFlag && inputParamValue == config.TrueStr {
                 return false
             }
-            if util.IsContainParam(inputParamKey, cliSysParamWhiteList) || paramEqualsSysCommandParam(inputParamKey, param) {
+            if util.IsElemInSliceIgnoreCase(inputParamKey, cliSysParamWhiteList) || paramEqualsSysCommandParam(inputParamKey, param) {
                 inputParam = append(inputParam[:i], inputParam[i+1:]...)
             }
         }
@@ -282,7 +284,7 @@ func completeMetaParam(params []string) []prompt.Suggest {
         if strings.EqualFold(paramHelp, param) || strings.EqualFold(clear, param) {
             return nil
         }
-        if !util.IsContainParam(param, cliSysParamWhiteList) {
+        if !util.IsElemInSliceIgnoreCase(param, cliSysParamWhiteList) {
             return nil
         }
     }
@@ -383,7 +385,7 @@ func combApiAndVersion(apiName string, version string) string {
 // 获取服务参数列表
 func (complete *Complete) getServiceParam(autoCompleteCommand *Command) []prompt.Suggest {
     var paramSlice []prompt.Suggest
-    standardService, category, err := isServiceValid(autoCompleteCommand.service, autoCompleteCommand.isAutoComplete)
+    standardService, category, err := isServiceValid(autoCompleteCommand)
     if err != nil {
         return paramSlice
     }

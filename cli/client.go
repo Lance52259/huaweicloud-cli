@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
 package cli
 
 import (
@@ -18,7 +19,7 @@ import (
 
 func BuildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, error) {
     tlsClientConfig := &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13}
-    skipFlag, err := IsSkipSecureVerify()
+    skipFlag, err := verificationSkipSecureVerify()
     if err != nil {
         util.Errorln(err.Error())
         os.Exit(0)
@@ -46,8 +47,8 @@ func BuildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, e
     return setClient(tlsClientConfig, readTimeout, connectTimeout, jar), nil
 }
 
-func IsSkipSecureVerify() (bool, error) {
-    if ClientSkipSecureVerify == nil {
+func verificationSkipSecureVerify() (bool, error) {
+    if ClientSkipSecureVerify == nil || ClientSkipSecureVerify.command == nil {
         return util.InnerRequestFlag, nil
     }
     if ClientSkipSecureVerify.isHandled {
@@ -69,11 +70,17 @@ func IsSkipSecureVerify() (bool, error) {
         }
         return ClientSkipSecureVerify.isSkipSecureVerify, nil
     }
-    skipFlag, err := getProfileByParam()
-    if err != nil {
-        return false, err
+    if ClientSkipSecureVerify.command.customProfile == nil {
+        isNeedPrintError, err := setProfileForCommandByParam()
+        if err != nil {
+            if isNeedPrintError {
+                return false, err
+            } else {
+                return util.InnerRequestFlag, nil
+            }
+        }
     }
-    ClientSkipSecureVerify.isSkipSecureVerify = skipFlag
+    ClientSkipSecureVerify.isSkipSecureVerify = ClientSkipSecureVerify.command.customProfile.SkipSecureVerify == config.TrueStr
     return ClientSkipSecureVerify.isSkipSecureVerify, nil
 }
 
@@ -92,49 +99,43 @@ func recordSkipLog() {
     }
 }
 
-// 通过profile以及cli-profile参数获取profile对象
-func getProfileByParam() (bool, error) {
-    if ClientSkipSecureVerify.command == nil {
-        return util.InnerRequestFlag, nil
+// 通过profile以及cli-profile参数给command的customProfile属性赋值
+func setProfileForCommandByParam() (bool, error) {
+    var profileKey string
+    var profileValue *meta.UserParamValue
+    if !ClientSkipSecureVerify.command.isAutoComplete {
+        promptProfilePriority(ClientSkipSecureVerify)
     }
-    if ClientSkipSecureVerify.command.customProfile == nil {
-        var profileKey string
-        var profileValue *meta.UserParamValue
-        if !ClientSkipSecureVerify.command.isAutoComplete {
-            promptProfilePriority(ClientSkipSecureVerify)
-        }
-        if ClientSkipSecureVerify.cLiProfileParam != nil {
-            profileKey = config.ProfileFieldWithCli
-            profileValue = ClientSkipSecureVerify.cLiProfileParam
-        } else if ClientSkipSecureVerify.profileParam != nil {
-            profileKey = config.ProfileField
-            profileValue = ClientSkipSecureVerify.profileParam
-        }
-        var err error
-        var profile config.Profile
-        if profileKey == util.NullString || profileValue == nil {
-            profile, err = config.LoadCurrentProfile()
-            if err != nil {
-                return util.InnerRequestFlag, nil
-            }
-        } else {
-            profile, err = getApiCommandCustomProfileByParam(profileKey, *ClientSkipSecureVerify.command, profileValue)
-            if err != nil {
-                return false, err
-            }
-        }
-        ClientSkipSecureVerify.command.customProfile = &profile
+    if ClientSkipSecureVerify.cliProfileParam != nil {
+        profileKey = config.ProfileFieldWithCli
+        profileValue = ClientSkipSecureVerify.cliProfileParam
+    } else if ClientSkipSecureVerify.profileParam != nil {
+        profileKey = config.ProfileField
+        profileValue = ClientSkipSecureVerify.profileParam
     }
-    return ClientSkipSecureVerify.command.customProfile.SkipSecureVerify == config.TrueStr, nil
+    var err error
+    var profile config.Profile
+    if profileKey == util.NullString || profileValue == nil {
+        profile, err = config.LoadCurrentProfile()
+        if err != nil {
+            // 此处的false标识LoadCurrentProfile的错误
+            return false, err
+        }
+    } else {
+        profile, err = getApiCommandCustomProfileByParam(profileKey, *ClientSkipSecureVerify.command, profileValue)
+        if err != nil {
+            return true, err
+        }
+    }
+    ClientSkipSecureVerify.command.customProfile = &profile
+    return true, nil
 }
 
 // 判断是否需要提示cli-profile优先
 func promptProfilePriority(ClientSkipSecureVerify *SkipSecureVerify) {
-    if ClientSkipSecureVerify.cLiProfileParam != nil && ClientSkipSecureVerify.profileParam != nil {
-        if ClientSkipSecureVerify.profileParam.ParamType != meta.ApiTypeParam {
-            util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, config.ProfileFieldWithCli, config.ProfileField, config.ProfileFieldWithCli))
-            ClientSkipSecureVerify.profileParam.ParamType = meta.ApiTypeParam
-        }
+    if ClientSkipSecureVerify.cliProfileParam != nil && ClientSkipSecureVerify.profileParam != nil && ClientSkipSecureVerify.profileParam.ParamType != meta.ApiTypeParam {
+        util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, config.ProfileFieldWithCli, config.ProfileField, config.ProfileFieldWithCli))
+        ClientSkipSecureVerify.profileParam.ParamType = meta.ApiTypeParam
     }
 }
 

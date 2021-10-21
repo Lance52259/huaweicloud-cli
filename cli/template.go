@@ -56,7 +56,7 @@ func templateDownloadHelp(write io.Writer) {
     fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, templateDownloadTip, templateDownloadCommand, config.Params))
     for _, param := range config.TemplateDownloadParamForCheck {
         if param == config.TemplateId {
-            util.WritePrint(write, "  --%v \n    %v    string    %v\n", param, config.RequiredStr, util.GetMessage(config.ReservedParamOptions[param]))
+            util.WritePrint(write, "  --%v \n    required    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
         } else if param == config.ProfileField {
             util.WritePrint(write, "  --%v <%v>\n    optional    string    %v\n", param, config.ReservedParamLib[param], util.GetMessage(config.ReservedParamOptions[param]))
         } else {

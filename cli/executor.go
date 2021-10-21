@@ -46,7 +46,9 @@ func apiContainParamIgnoreCase(operation string, operations *meta.OperationList)
     return util.NullString, opeDef, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
 }
 
-func isServiceValid(service string, isAutoComplete bool) (string, string, error) {
+func isServiceValid(command *Command) (string, string, error) {
+    service := command.service
+    isAutoComplete := command.isAutoComplete
     serviceDefinitionList, isLocalCache, err := getAllService(isAutoComplete)
     if err != nil {
         util.CliLogError(err)
@@ -136,7 +138,7 @@ func checkServiceAndOperation(context *Context) bool {
     if context.command == nil {
         return false
     }
-    standardService, category, err := isServiceValid(context.command.service, context.command.isAutoComplete)
+    standardService, category, err := isServiceValid(context.command)
     if err != nil {
         util.Errorln(err)
         fmt.Println()
@@ -257,7 +259,7 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
 
 func initIamOperation(command *Command) {
     operations := []string{"KeystoneCreateUserTokenByPassword", "KeystoneCreateAgencyToken", "KeystoneCreateUserTokenByPasswordAndMFA"}
-    if util.IsContainParam(strings.Split(command.operation, util.RefSeparator)[0], operations) {
+    if util.IsElemInSliceIgnoreCase(strings.Split(command.operation, util.RefSeparator)[0], operations) {
         command.HandleAfterRequest = iamPrintToken
     }
 }
@@ -597,7 +599,7 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
         if err == nil {
             templateBody[tagBody] = body
         }
-        util.CLIDebug("Failed to obtain the request template body.")
+        util.CLIDebug("Failed to obtain request template body.")
     } else if bodyMap, ok := apiDefinition.Request.Body.(map[string]interface{}); ok {
         templateBody[tagBody] = bodyMap
     } else if bodyMap, ok := apiDefinition.Request.Body.(map[interface{}]interface{}); ok {
@@ -752,7 +754,7 @@ func handleArrayWhenSetParam(item, upItem *interface{}, keys []string, idx int, 
             }
             *item = itemSlice[arrayIdx-1]
         } else {
-            util.CLIDebug("Failed to set the request body. The upItem is not a map or an array.")
+            util.CLIDebug("Failed to set request body because upItem is neither map nor array.")
             return 0, util.CliError.FormatError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
         }
     }
@@ -767,7 +769,7 @@ func setParamValue(paramKey string, paramValue *meta.UserParamValue, bodyMap map
     var index int
     keys := strings.Split(paramKey, util.Separator)
     if bodyMap == nil {
-        util.CLIDebug("BodyMap is nil.")
+        util.CLIDebug("BodyMap is null.")
         return util.CliError.FormatError(util.GetMessage(util.MSG_META_BODY_PARSE_FAILED_ERROR))
     }
     splitParamKey := strings.Split("body."+innerParam.ParamName, util.Separator)
@@ -932,7 +934,7 @@ func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Pr
         buildRequestWhenDryRun(request, preRequest, debugUrl, write)
         return nil, nil
     }
-    util.CliLogInfoAndDebug("Url is " + debugUrl)
+    util.CliLogInfoAndDebug("URL: " + debugUrl)
     response, err := sendRequest(request, profile.RetryCount)
     if err != nil {
         return nil, err
@@ -976,7 +978,7 @@ func iamPrintToken(result string, response *http.Response, cliContext *Context) 
 
 func processResponse(response *http.Response, cliContext *Context) {
     if response == nil {
-        util.CliLogErrorAndErrorln(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is nil"))
+        util.CliLogErrorAndErrorln(util.GetMessageWithOneParam(util.MSG_READ_RESPONSE_FAILED, "response is null"))
         return
     }
     bodyByte, err := ioutil.ReadAll(response.Body)
@@ -1061,8 +1063,8 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
     }
 
     if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, &profile, regionValue); err != nil {
-        util.CliLogWarning("Failed to exchange the current token: " + err.Error())
-        util.CLIDebug("Failed to exchange the current token: " + err.Error())
+        util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
+        util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
         util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
     }
 
@@ -1140,7 +1142,7 @@ func ProcessCommand(inputCmd []string) {
 
     write := io.Writer(os.Stdout)
     // 判断是否进入交互式模式
-    if util.IsContainParam(util.ParamInteractive, inputCmd) {
+    if util.IsElemInSliceIgnoreCase(util.ParamInteractive, inputCmd) {
         util.InteractiveMode = true
         execPrompt(write)
         return
@@ -1194,8 +1196,8 @@ func ProcessCommand(inputCmd []string) {
 
 func needSkipParam(command *Command) bool {
     serviceName := command.service
-    notNeedSkipParamOperateList := []string{"configure", "meta", "version", "auto-complete", "log"}
-    return !util.IsElemInSlice(serviceName, notNeedSkipParamOperateList)
+    notNeedSkipParamOperateList := []string{configureOperate, metaOperate, versionOperate, autoCompleteOperate, logOperate}
+    return !util.IsElemInSliceIgnoreCase(serviceName, notNeedSkipParamOperateList)
 }
 
 func buildSkipSecureVerify(inputCmd meta.UserParams, command *Command) error {
@@ -1207,11 +1209,11 @@ func buildSkipSecureVerify(inputCmd meta.UserParams, command *Command) error {
         }
     }
 
-    if profileValue, ok := inputCmd["profile"]; ok {
+    if profileValue, ok := inputCmd[config.ProfileField]; ok {
         ClientSkipSecureVerify.profileParam = profileValue
     }
-    if cliProfileValue, ok := inputCmd["cli-profile"]; ok {
-        ClientSkipSecureVerify.cLiProfileParam = cliProfileValue
+    if cliProfileValue, ok := inputCmd[config.ProfileFieldWithCli]; ok {
+        ClientSkipSecureVerify.cliProfileParam = cliProfileValue
     }
     if ClientSkipSecureVerify.skipSecureVerifyParam != nil {
         return setSkipSecureVerify(ClientSkipSecureVerify)
@@ -1222,12 +1224,14 @@ func buildSkipSecureVerify(inputCmd meta.UserParams, command *Command) error {
 func setSkipSecureVerify(ClientSkipSecureVerify *SkipSecureVerify) error {
     skipParam := ClientSkipSecureVerify.skipSecureVerifyParam
     if skipParam.IsCustom && !skipParam.HasParsed {
-        _, err := getProfileByParam()
-        if err != nil {
-            return err
+        if ClientSkipSecureVerify.command.customProfile == nil {
+            _, err := setProfileForCommandByParam()
+            if err != nil {
+                return err
+            }
         }
         command := ClientSkipSecureVerify.command
-        err = config.GetCustomParamValue(*(command.customProfile), config.SkipSecureVerify, skipParam)
+        err := config.GetCustomParamValue(*(command.customProfile), config.SkipSecureVerify, skipParam)
         if err != nil {
             return err
         }
@@ -1243,7 +1247,7 @@ func executeHcloudHelp(inputCmd meta.UserParams, command *Command, writer io.Wri
     // 上报用户信息
     if isAlreadyTimeOut(reportInfoTag) {
         wg.Add(1)
-        go SendHelpReportInfo(util.NullString, util.NullString, inputCmd)
+        go SendHelpReportInfo(command.service, command.operation, inputCmd)
         SystemHelp(command.isHelp, writer)
         wg.Wait()
     } else {
