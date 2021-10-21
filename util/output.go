@@ -33,7 +33,7 @@ var minColWide = 3
 func TableOutput(body string, outputDef *OutputInfo) {
     var value interface{}
     if err := json.Unmarshal([]byte(body), &value); err != nil {
-        CLIDebug("An error occurred when outputting table data: " + err.Error())
+        CLIDebug("An error occurred when outputting table data. Cause: " + err.Error())
         Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR))
         outputDef.FilterExpression = NullString
         PrintPrettyJson(outputDef, body, nil)
@@ -165,7 +165,7 @@ func getRealPath(path string, outputDef *OutputInfo) (string, []string, error) {
 
 // 打印map类型数据
 func getMapKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide int) {
-    CLIDebug("Starting to print the data of the map type…")
+    CLIDebug("Printing map data…")
     // 校验cols中字段
     if err := checkCols(specifiedValue, outputDef); err != nil {
         UseError.Errorln(err)
@@ -209,7 +209,7 @@ func getMapKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide 
 
 // 打印数组或切片类型的数据
 func getArrayKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide int) {
-    CLIDebug("Starting to print the data of the array or slice type…")
+    CLIDebug("Printing array or slice data…")
     count := reflect.ValueOf(specifiedValue).Len()
     if count <= 0 {
         UseError.Errorln(GetMessage(MSG_EMPTY_SLICE_ERROR))
@@ -306,7 +306,7 @@ func checkCols(specifiedValue interface{}, outputDef *OutputInfo) error {
 
 // 打印普通类型数据
 func getBasicKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide int) {
-    CLIDebug("Starting to print the data of the basic type…")
+    CLIDebug("Printing basic data…")
     lineCols := list.New()
     paths := strings.Split(outputDef.FilterExpression, Separator)
     if len(outputDef.Fields) == 0 {
@@ -535,7 +535,7 @@ func getTerminalWide() (int, error) {
     terminalWide, err := GetTermBoxWide()
     if err != nil {
         if !IsWindows() {
-            return -1, fmt.Errorf(GetMessageWithOneParam(MSG_TABLE_OUTPUT_ERROR, "failed to get terminal width, "+err.Error()))
+            return -1, fmt.Errorf(GetMessageWithOneParam(MSG_GET_TERMINAL_WIDE_ERROR, err.Error()))
         }
         Warnln(GetMessage(MSG_OUTPUT_CHANGE_TERMINAL_ERROR))
         terminalWide = 120

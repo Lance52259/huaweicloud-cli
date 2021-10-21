@@ -20,7 +20,7 @@ func TestTemplateHelp(t *testing.T) {
 func TestTemplateOperationHelp(t *testing.T) {
     write.Reset()
     TemplateOperationHelp("list", write)
-    assert.Contains(t, write.String(), "列出所有模板信息")
+    assert.Contains(t, write.String(), "查询所有模板")
     assert.Contains(t, write.String(), "hcloud template list [--output-rows=templates]")
 
     write.Reset()

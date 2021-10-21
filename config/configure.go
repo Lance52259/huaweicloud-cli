@@ -43,13 +43,13 @@ var timeout = map[string]int{
 func CreateConfiguration() (Configuration, error) {
     key, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
-        util.CLIDebug("Failed to generate a key when creating the configuration.")
+        util.CLIDebug("Failed to generate key when creating configuration file.")
         return Configuration{}, err
     }
 
     nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
-        util.CLIDebug("Failed to generate a nonce when creating the configuration.")
+        util.CLIDebug("Failed to generate nonce when creating configuration file.")
         return Configuration{}, err
     }
 
@@ -131,7 +131,7 @@ func saveConfiguration(configuration Configuration) error {
     decryptCryptKey := configuration.Crypter
     cryptKey, err := getEncryptCryptKey(decryptCryptKey, rootCryptKey, nonceStr)
     if err != nil {
-        util.CLIDebug("Failed to obtain the message when saving the configuration.")
+        util.CLIDebug("Failed to obtain message when saving configuration file.")
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR)))
         return util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
     }
@@ -179,7 +179,7 @@ func writeConfigureFileToLocal(filename string, data []byte, perm os.FileMode) e
 func changeNonce(configuration *Configuration) error {
     nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
     if err != nil {
-        util.CLIDebug("Failed to generate a nonce when changing the nonce.")
+        util.CLIDebug("Failed to generate nonce when changing the nonce.")
         return fmt.Errorf(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
     }
 
@@ -225,22 +225,22 @@ func changeProfiles(configuration *Configuration) (newProfiles []Profile, err er
             RetryCount:     profile.RetryCount}
         newProfile.AccessKeyId, err = profile.GetEncryptAccessKeyId()
         if err != nil {
-            util.CLIDebug("Failed to decrypt the AK when changing the nonce.")
+            util.CLIDebug("Failed to decrypt AK when changing nonce.")
             return nil, err
         }
         newProfile.SecretAccessKey, err = profile.GetEncryptSecretAccessKey()
         if err != nil {
-            util.CLIDebug("Failed to decrypt the SK when changing the nonce.")
+            util.CLIDebug("Failed to decrypt SK when changing nonce.")
             return nil, err
         }
         newProfile.XAuthToken, err = profile.GetEncryptToken()
         if err != nil {
-            util.CLIDebug("Failed to decrypt the token when changing the nonce.")
+            util.CLIDebug("Failed to decrypt token when changing nonce.")
             return nil, err
         }
         newProfile.SecurityToken, err = profile.GetEncryptSecurityToken()
         if err != nil {
-            util.CLIDebug("Failed to decrypt the security token when changing the nonce.")
+            util.CLIDebug("Failed to decrypt security token when changing nonce.")
             return nil, err
         }
         newProfiles = append(newProfiles, newProfile)
@@ -405,7 +405,7 @@ func upgradeOldConf(configuration Configuration, configPath string) (Configurati
     configPathBak := filepath.Join(meta.GetRootPath(), configFileBak)
     err := util.CopyFile(configPath, configPathBak)
     if err != nil {
-        util.CLIDebug("Failed to copy the file: " + err.Error())
+        util.CLIDebug("Failed to copy file. Cause: " + err.Error())
         return configuration, util.UseError.FormatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR))
     }
     defer util.RemovePath(configPathBak)
@@ -415,7 +415,7 @@ func upgradeOldConf(configuration Configuration, configPath string) (Configurati
     // 将projectId转换为明文存储
     err = decryptProfileProjectId(&configuration)
     if err != nil {
-        util.CLIDebug("Failed to obtain the project ID: " + err.Error())
+        util.CLIDebug("Failed to obtain project ID. Cause: " + err.Error())
         util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
         return configuration, util.CliError.FormatError(err)
     }
@@ -567,7 +567,7 @@ func IsPathExist(paths ...string) bool {
     for _, path := range paths {
         if _, err := os.Stat(path); !os.IsNotExist(err) {
             if err != nil {
-                util.CLIDebug("Failed to check the file path.")
+                util.CLIDebug("Failed to check whether the file path exists.")
             }
             return true
         }
@@ -782,7 +782,7 @@ func ModifyConfiguration(paramMap meta.UserParams) error {
     } else {
         configuration, err = GetConfiguration()
         if err != nil {
-            util.CLIDebug("Failed to obtain the configuration file when modifying the configuration.")
+            util.CLIDebug("Failed to obtain configuration file to modify.")
             return err
         }
     }
@@ -1032,7 +1032,7 @@ func Show(paramMap meta.UserParams) {
         jsonStr, err = getJsonByte(profile)
     }
     if err != nil {
-        util.CLIDebug("Failed to marshal the profile: " + err.Error())
+        util.CLIDebug("Failed to marshal profile. Cause: " + err.Error())
         util.CliError.Errorln(err.Error())
         util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
     }
@@ -1098,7 +1098,7 @@ func processSensitiveValue(profile *Profile) error {
 func getJsonByte(config interface{}) ([]byte, error) {
     jsonByte, err := json.Marshal(config) // 转换成JSON返回的是byte[]
     if err != nil {
-        util.CLIDebug("Failed to marshal the profile: " + err.Error())
+        util.CLIDebug("Failed to marshal profile. Cause: " + err.Error())
         return nil, err
     }
     return jsonByte, nil

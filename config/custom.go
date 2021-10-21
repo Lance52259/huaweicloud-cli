@@ -42,7 +42,7 @@ func setCustomParam(userParams meta.UserParams) {
     } else {
         configuration, err = GetConfiguration()
         if err != nil {
-            util.CLIDebug("Failed to obtain the configuration file when modifying the configuration.")
+            util.CLIDebug("Failed to obtain configuration file to modify.")
             util.Errorln(err.Error())
             ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
             return

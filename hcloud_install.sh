@@ -82,8 +82,8 @@ function get_version {
     get_current_version=$(/usr/local/bin/hcloud version)
     if [[ ${get_current_version} =~ "当前版本:" ]]; then
         current_version=${get_current_version#*:}
-    elif [[ ${get_current_version} =~ "The current version is " ]]; then
-        current_version=${get_current_version#*is }
+    elif [[ ${get_current_version} =~ "Current version: " ]]; then
+        current_version=${get_current_version#*: }
     elif [[ ${get_current_version} =~ [0-9]{1,2}.([0-9]{1,2}.)?[0-9]{1,2}.[0-9]{1,2} ]]; then
         current_version=${get_current_version}
     else
@@ -127,11 +127,11 @@ setup() {
     assert_flag "Turn on autocomplete for HCloud CLI?" ${global_flag} "HCloud CLI installed. Run \`hcloud auto-complete on\` to turn on autocomplete."
     complete_flag=$(/usr/local/bin/hcloud auto-complete on)
     get_version
-    if [[ ${complete_flag} =~ "配置成功!自动补全仅支持bash,若配置未生效请执行\`bash\`命令" ]] || [[ ${complete_flag} =~ "Autocomplete enabled. Only bash is supported for autocomplete. If the configuration does not take effect, run the \`bash\` command." ]]; then
+    if [[ ${complete_flag} =~ "开启成功!自动补全仅支持bash,若未生效请执行\`bash\`命令" ]] || [[ ${complete_flag} =~ "Autocomplete (bash only) turned on. If it does not work, run the \`bash\` command." ]]; then
         final_message
         bash
         exit
-    elif [[ ${complete_flag} =~ "[USE_ERROR]已配置自动补全,不能重复配置" ]] || [[ ${complete_flag} =~ "[USE_ERROR]Autocomplete has been enabled and cannot be enabled again." ]]; then
+    elif [[ ${complete_flag} =~ "[USE_ERROR]已开启自动补全" ]] || [[ ${complete_flag} =~ "[USE_ERROR]Autocomplete is already on." ]]; then
         echo ${complete_flag}
         final_message
         exit

@@ -74,7 +74,7 @@ func templateList(paramMap meta.UserParams) {
 }
 
 func getTemplateListFromRemote() ([]interface{}, error) {
-    util.CLIDebug("The url of list template is " + codelabsListCodeSamples)
+    util.CLIDebug("List template URL is " + codelabsListCodeSamples)
     request, err := http.NewRequest(util.GetMethod, codelabsListCodeSamples, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
@@ -89,22 +89,22 @@ func getTemplateListFromRemote() ([]interface{}, error) {
     }
     body, ok := responseBody["response_body"]
     if !ok {
-        util.CLIDebug("Response body does not contain response_body field.")
+        util.CLIDebug("Response body does not contain 'response_body'.")
         return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
     }
     bodyElement, ok := body.(map[string]interface{})
     if !ok {
-        util.CLIDebug("The type of response_body is not a map.")
+        util.CLIDebug("The value of 'response_body' in the response is not a map.")
         return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
     }
     products, ok := bodyElement[CLIShortName]
     if !ok {
-        util.CLIDebug("Response body does not contain 'HCloud CLI' field.")
+        util.CLIDebug("Response body does not contain 'HCloud CLI'.")
         return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
     }
     templates, ok := products.([]interface{})
     if !ok {
-        util.CLIDebug("The type of 'HCloud CLI' is not an array.")
+        util.CLIDebug("The value of 'HCloud CLI' in the response is not an array.")
         return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
     }
     if len(templates) <= 0 {
@@ -119,11 +119,13 @@ func assembleTemplateAttribute(templates []interface{}) (string, string, error) 
     for _, templateElement := range templates {
         template, ok := templateElement.(map[string]interface{})
         if !ok {
-            continue
+            util.CLIDebug("The value of 'HCloud CLI' element in the response is not a map.")
+            return util.NullString, util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
         }
         id, ok := template["codesamples_id"]
         if !ok {
-            continue
+            util.CLIDebug("Response body does not contain 'codesamples_id'.")
+            return util.NullString, util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
         }
         templateMap := make(map[string]interface{})
         templateMap["id"] = id
@@ -131,7 +133,8 @@ func assembleTemplateAttribute(templates []interface{}) (string, string, error) 
         for _, value := range []string{"codesamples_title", "codesamples_description"} {
             templateAttributeValue, ok := template[value]
             if !ok {
-                continue
+                util.CLIDebug(fmt.Sprintf("Response body does not contain '%s'.", value))
+                return util.NullString, util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
             }
             templateField := strings.TrimPrefix(value, "codesamples_")
             templateMap[templateField] = templateAttributeValue
@@ -140,10 +143,6 @@ func assembleTemplateAttribute(templates []interface{}) (string, string, error) 
             }
         }
         templatesArray = append(templatesArray, templateMap)
-    }
-    if len(templatesArray) <= 0 {
-        util.CLIDebug("The templates form codelabs is incorrect.")
-        return util.NullString, util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
     }
     result := make(map[string]interface{})
     result["count"] = len(templatesArray)
@@ -242,18 +241,18 @@ func parseSamples(samples []interface{}, templateId string) (string, error) {
     for _, sampleElement := range samples {
         sampleMap, ok := sampleElement.(map[string]interface{})
         if !ok {
-            util.CLIDebug("The type of 'HCloud CLI' element is not a map.")
+            util.CLIDebug("The value of 'HCloud CLI' element in the response is not a map.")
             return util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
         }
         if id, ok := sampleMap["codesamples_id"]; ok && id == templateId {
             title, ok := sampleMap["codesamples_title"]
             if !ok {
-                util.CLIDebug("Response body does not contain codesamples_title field.")
+                util.CLIDebug("Response body does not contain 'codesamples_title'.")
                 return util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
             }
             result, ok := title.(string)
             if !ok {
-                util.CLIDebug("Failed to convert the title type.")
+                util.CLIDebug("The value of 'codesamples_title' in the response is not a string.")
                 return util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
             }
             return result, nil
@@ -296,7 +295,7 @@ func checkInputPath(templatePath string) (string, error) {
     templatePath = strings.TrimSuffix(templatePath, "\"")
     absPath, err := filepath.Abs(templatePath)
     if err != nil {
-        util.CLIDebug(fmt.Sprintf("Failed to get the absolute path of " + templatePath))
+        util.CLIDebug("Failed to get absolute path of " + templatePath)
         return util.NullString, util.UseError.FormatError(util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_ERROR))
     }
     file, err := os.Stat(absPath)
@@ -304,7 +303,7 @@ func checkInputPath(templatePath string) (string, error) {
         if file.IsDir() {
             return absPath, nil
         }
-        util.CLIDebug(fmt.Sprintf("The input download-path %s is not a directory.", templatePath))
+        util.CLIDebug(fmt.Sprintf("Input download path %s is not a directory.", templatePath))
         return util.NullString, util.UseError.FormatError(util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_ERROR))
     }
     if os.IsNotExist(err) {
@@ -330,7 +329,7 @@ func joinDirAndFileName(dirPath string, templateName string) string {
 
 func getTemplateZipFromRemote(templateId, dirPath string) error {
     url := strings.ReplaceAll(codelabsDownloadTemplateUrl, "{template_id}", templateId)
-    util.CLIDebug("The url of download template is " + url)
+    util.CLIDebug("Template download URL is " + url)
     request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))

@@ -235,7 +235,7 @@ func isJsonInput(command *Command, inputParams meta.UserParams) (bool, error) {
 
 // 当用户已确认jsonInput的参数是系统参数时，解析jsonInput的参数值
 func parseJsonInputParamValue(command *Command, inputParams meta.UserParams, jsonInputValue *meta.UserParamValue, jsonInputKey string) error {
-    util.Warnln(util.GetMessage(util.MAG_JSONINPUT_PARAMETERS_PRECEDING_TIPS))
+    util.Warnln(util.GetMessage(util.MSG_JSONINPUT_PARAMETERS_PRECEDING_TIPS))
     if jsonInputValue.Value == util.NullString {
         return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, jsonInputKey))
     }
@@ -525,13 +525,13 @@ func checkTimeoutParams(context *Context) error {
     }
 
     if readTimeoutInCommand.Value != util.NullString && connectTimeoutInCommand.Value != util.NullString {
-        util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %ss and %ss respectively.", valueForDebug(readTimeoutInCommand), valueForDebug(connectTimeoutInCommand)))
+        util.CLIDebug(fmt.Sprintf("Read and connection timeouts are %ss and %ss respectively.", valueForDebug(readTimeoutInCommand), valueForDebug(connectTimeoutInCommand)))
         return nil
     }
     if context.command.customProfile == nil {
         currentProfile, err := getApiCommandCustomProfile(*(context.command), context.inputParams, config.ReadTimeout)
         if err != nil {
-            util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %gs and %gs respectively.", config.TimeoutMap[config.ReadTimeout].Seconds(), config.TimeoutMap[config.ConnectTimeout].Seconds()))
+            util.CLIDebug(fmt.Sprintf("Read and connection timeouts are %gs and %gs respectively.", config.TimeoutMap[config.ReadTimeout].Seconds(), config.TimeoutMap[config.ConnectTimeout].Seconds()))
             return nil
         }
         context.command.customProfile = &currentProfile
@@ -545,7 +545,7 @@ func checkTimeoutParams(context *Context) error {
         config.TimeoutMap[config.ConnectTimeout] = time.Duration(context.command.customProfile.ConnectTimeout) * time.Second
         connectTimeoutInCommand.Value = strconv.Itoa(context.command.customProfile.ConnectTimeout)
     }
-    util.CLIDebug(fmt.Sprintf("The values of read timeout and connection timeout are %ss and %ss respectively.", valueForDebug(readTimeoutInCommand), valueForDebug(connectTimeoutInCommand)))
+    util.CLIDebug(fmt.Sprintf("Read and connection timeouts are %ss and %ss respectively.", valueForDebug(readTimeoutInCommand), valueForDebug(connectTimeoutInCommand)))
     return nil
 }
 

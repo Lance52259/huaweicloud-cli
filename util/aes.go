@@ -22,7 +22,7 @@ const (
 // AES加密
 func AesGcmEncrypt(plainText, key, nonce []byte) ([]byte, error) {
     if len(plainText) == 0 {
-        return nil, fmt.Errorf("empty plainText")
+        return nil, fmt.Errorf("plainText is empty")
     }
     block, err := aes.NewCipher(key)
     if err != nil {
@@ -40,7 +40,7 @@ func AesGcmEncrypt(plainText, key, nonce []byte) ([]byte, error) {
 func AesGcmDecrypt(cryptData, key, nonce []byte) ([]byte, error) {
 
     if len(cryptData) == 0 {
-        return nil, fmt.Errorf("empty cryptData")
+        return nil, fmt.Errorf("cryptData is empty")
     }
     block, err := aes.NewCipher(key)
     if err != nil {

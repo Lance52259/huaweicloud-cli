@@ -247,11 +247,10 @@ func SetCliAbsPath() error {
     // 执行命令时的绝对路径
     CliHome, err = filepath.Abs(filepath.Dir(cmd))
     if err != nil {
-        CLIDebug("Failed to obtain the CLI path.")
+        CLIDebug("Failed to obtain HCloud CLI path.")
         return err
     }
     cliName := filepath.Base(cmd)
-    CLIDebug("CliName is " + cliName)
     if !strings.HasSuffix(cliName, binarySuffix) && IsWindows() {
         cliName = cliName + binarySuffix
     }
@@ -262,7 +261,7 @@ func SetCliAbsPath() error {
         RemovePath(filepath.Join(CliHome, hCloudOld))
         return nil
     }
-    CLIDebug(CliFileAbsPath + " does not exist.")
+    CLIDebug(fmt.Sprintf("HCloud CLI path %s does not exist.", CliFileAbsPath))
     // 不存在则需从path中查找 windows不区分大小写，linux为大写PATH
     pathArray := strings.Split(os.Getenv(pathEnvironmentVar), string(os.PathListSeparator))
     for _, path := range pathArray {
@@ -275,7 +274,7 @@ func SetCliAbsPath() error {
             return nil
         }
     }
-    return fmt.Errorf("can't find the hcloud cli tool")
+    return fmt.Errorf("can't find HCloud CLI")
 }
 
 // 判断是否是debug模式

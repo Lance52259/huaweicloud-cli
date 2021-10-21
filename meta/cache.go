@@ -38,7 +38,7 @@ func (fc *FileCache) Load() error {
         return err
     }
     if fc.Data == nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_ERROR, "the file cache template is incorrect."))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_ERROR, "The metadata file is invalid."))
     }
     if fc.updateTime, err = fc.Data.Parse(dataByte); err != nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_METADATA_FILE_FORMAT_ERROR, fc.filename))
@@ -50,13 +50,13 @@ func (fc *FileCache) Load() error {
 // 写本地缓存数据
 func (fc *FileCache) Write() {
     if !fc.LoadFlag || fc.Data == nil {
-        util.CLIDebug("The cache cannot be loaded. The file name is " + fc.filename)
+        util.CLIDebug("Metadata file cache cannot be loaded. File name: " + fc.filename)
         return
     }
 
     dataByte, err := fc.Data.GetBytes()
     if err != nil {
-        util.CLIDebug("Failed to obtain the cached bytes: " + err.Error())
+        util.CLIDebug("Failed to obtain cached bytes. Cause: " + err.Error())
         return
     }
 
@@ -99,11 +99,11 @@ func (operationList *OperationList) GetBytes() ([]byte, error) {
 func (operationList *OperationList) Parse(dataByte []byte) (updateTime int64, err error) {
     if err = json.Unmarshal(dataByte, operationList); err == nil {
         if len(operationList.ApiList) == 0 {
-            return updateTime, fmt.Errorf("apis in cached metadata is empty")
+            return updateTime, fmt.Errorf("no APIs available in the metadata file")
         }
         for _, v := range operationList.ApiList {
             if v.Name == util.NullString || v.RegionVersionMap == nil {
-                return updateTime, fmt.Errorf("the API metadata format is incorrect")
+                return updateTime, fmt.Errorf("API metadata format is invalid")
             }
         }
         updateTime = operationList.UpdateTime

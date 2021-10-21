@@ -2,6 +2,7 @@
 package cli
 
 import (
+    "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/util"
     "io/ioutil"
@@ -31,14 +32,14 @@ func TestInstallCompletion(t *testing.T) {
         return
     }
     err = bashShell.InstallCompletion("testA", "testB")
-    assert.EqualError(t, err, "[USE_ERROR]已配置自动补全,不能重复配置")
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR)))
 
     langTemp := util.Language
     util.Language = util.LangEn
     err = bashShell.InstallCompletion("testA", "testB")
-    util.Language = langTemp
-    assert.EqualError(t, err, "[USE_ERROR]Autocomplete has been enabled and cannot be enabled again.")
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR)))
 
+    util.Language = langTemp
     _ = os.Remove("testBash.txt")
 
 }
@@ -54,13 +55,13 @@ func TestUninstallCompletion(t *testing.T) {
         assert.Nil(t, err)
 
         err = bashShell.UninstallCompletion("test2", "test1")
-        assert.EqualError(t, err, "[USE_ERROR]尚未配置自动补全,请先使用`hcloud auto-complete on`配置")
+        assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR)))
 
         langTemp := util.Language
         util.Language = util.LangEn
         err = bashShell.UninstallCompletion("test2", "test1")
+        assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR)))
         util.Language = langTemp
-        assert.EqualError(t, err, "[USE_ERROR]Autocomplete is not enabled. Run `hcloud auto-complete on` to enable it first.")
 
         err = bashShell.UninstallCompletion("test1", "test2")
         assert.Nil(t, err)

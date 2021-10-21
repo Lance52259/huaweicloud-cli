@@ -405,7 +405,7 @@ func getServicesFromRemote(requestUrl string) ([]meta.ServiceDefinition, error) 
             requestUrl = config.ServicesUrlBackup
             return getServicesFromRemote(requestUrl)
         }
-        util.CLIDebug(fmt.Sprintf("Failed to obtain the service from [%v].", config.ServicesUrl))
+        util.CLIDebug(fmt.Sprintf("Failed to obtain service from [%v].", config.ServicesUrl))
         return nil, err
     }
 
