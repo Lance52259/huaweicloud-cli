@@ -1273,7 +1273,7 @@ func configureSetHelp(write io.Writer) {
         } else if param[index] == CustomFlag {
             util.WritePrint(write, "  --%v <%v>\n    optional    bool      %v\n", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]]))
         } else if param[index] == SkipSecureVerify {
-            util.WritePrint(write, "  --%v\n    optional    string      %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))
+            util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))
         } else {
             util.WritePrint(write, "  --%v <%v>\n    optional    string    %v\n", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]]))
         }

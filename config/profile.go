@@ -119,7 +119,7 @@ func (p *Profile) SetRetryCount(retryCountParamKey string, retryCountParamValue 
 func (p *Profile) SetSkipSecureVerify(skipSecureVerifyKey string, skipSecureVerifyValue string) error {
     if skipSecureVerifyValue != util.NullString {
         if !util.IsElemInSlice(skipSecureVerifyValue, BoolValueList) {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, skipSecureVerifyKey, SkipSecureVerifyOptions))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, skipSecureVerifyKey, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
         }
         if skipSecureVerifyValue == TrueStr {
             skipFlag, err := AskSkipSecureVerify(true)

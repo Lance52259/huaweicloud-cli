@@ -43,7 +43,7 @@ func templateListHelp(write io.Writer) {
     fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, templateListTip, templateListCommand, config.Params))
     for _, param := range config.TemplateListParamForCheck {
         if param == config.SkipSecureVerify {
-            util.WritePrint(write, "  --%v \n    optional    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
+            util.WritePrint(write, "  --%v \n    optional    bool      %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
         } else {
             util.WritePrint(write, "  --%v <%v>\n    optional    string    %v\n", param, config.ReservedParamLib[param], util.GetMessage(config.ReservedParamOptions[param]))
         }
@@ -57,6 +57,8 @@ func templateDownloadHelp(write io.Writer) {
     for _, param := range config.TemplateDownloadParamForCheck {
         if param == config.TemplateId {
             util.WritePrint(write, "  --%v \n    required    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
+        } else if param == config.SkipSecureVerify {
+            util.WritePrint(write, "  --%v \n    optional    bool      %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
         } else if param == config.ProfileField {
             util.WritePrint(write, "  --%v <%v>\n    optional    string    %v\n", param, config.ReservedParamLib[param], util.GetMessage(config.ReservedParamOptions[param]))
         } else {

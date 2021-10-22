@@ -18,7 +18,7 @@ func TestIsConnectError(t *testing.T) {
 }
 
 func TestBuildHttpClient(t *testing.T) {
-    result, err := BuildHttpClient(3, 4)
+    result, err := BuildHttpClient(true, 3, 4)
     assert.Nil(t, err)
     assert.Equal(t, time.Duration(3), result.Timeout)
 }

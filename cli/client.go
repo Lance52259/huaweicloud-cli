@@ -17,12 +17,16 @@ import (
     "time"
 )
 
-func BuildHttpClient(readTimeout, connectTimeout time.Duration) (*http.Client, error) {
+func BuildHttpClient(isNeedSkipParam bool, readTimeout, connectTimeout time.Duration) (*http.Client, error) {
     tlsClientConfig := &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13}
-    skipFlag, err := verificationSkipSecureVerify()
-    if err != nil {
-        util.Errorln(err.Error())
-        os.Exit(0)
+    skipFlag := util.InnerRequestFlag
+    if isNeedSkipParam {
+        var err error
+        skipFlag, err = verificationSkipSecureVerify()
+        if err != nil {
+            util.Errorln(err.Error())
+            os.Exit(0)
+        }
     }
     if skipFlag {
         tlsClientConfig = &tls.Config{InsecureSkipVerify: true}
@@ -76,10 +80,12 @@ func verificationSkipSecureVerify() (bool, error) {
             if isNeedPrintError {
                 return false, err
             } else {
-                return util.InnerRequestFlag, nil
+                ClientSkipSecureVerify.isSkipSecureVerify = util.InnerRequestFlag
+                return ClientSkipSecureVerify.isSkipSecureVerify, nil
             }
         }
     }
+
     ClientSkipSecureVerify.isSkipSecureVerify = ClientSkipSecureVerify.command.customProfile.SkipSecureVerify == config.TrueStr
     return ClientSkipSecureVerify.isSkipSecureVerify, nil
 }
@@ -167,7 +173,7 @@ func setClient(tlsClientConfig *tls.Config, readTimeout, connectTimeout time.Dur
 }
 
 func sendSimpleRequest(request *http.Request, readTimeout, connectTimeout time.Duration) (*http.Response, error) {
-    client, err := BuildHttpClient(readTimeout, connectTimeout)
+    client, err := BuildHttpClient(readTimeout == config.MaxReadTimeout*time.Second, readTimeout, connectTimeout)
     if err != nil {
         return nil, err
     }
@@ -183,7 +189,7 @@ func sendRequest(request *http.Request, retryCount int) (*http.Response, error) 
         retryCount = 0
     }
     request.Header.Add(config.UserAgentKey, fmt.Sprintf(config.UserAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
-    client, err := BuildHttpClient(config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
+    client, err := BuildHttpClient(true, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
     if err != nil {
         return nil, err
     }

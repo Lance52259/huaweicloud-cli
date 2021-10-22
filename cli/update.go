@@ -488,6 +488,6 @@ func updateOperationHelp(ctx *Context) {
     command := "hcloud update [--profile=profileName --skip-secure-verify=false]"
     param := config.Params + config.Colon
     fmt.Fprintf(ctx.Write, "\n%s\n%s\n\n%s\n%s\n\n%s\n", desc, tip, usage, command, param)
-    fmt.Fprintf(ctx.Write, "  --%v\n    %v    string    %v\n", config.SkipSecureVerify, config.OptionalStr, util.GetMessage(config.ReservedParamOptions[config.SkipSecureVerify]))
+    fmt.Fprintf(ctx.Write, "  --%v\n    %v    bool      %v\n", config.SkipSecureVerify, config.OptionalStr, util.GetMessage(config.ReservedParamOptions[config.SkipSecureVerify]))
     fmt.Fprintf(ctx.Write, "  --%v <%v>\n    %v    string    %v\n", config.ProfileField, config.ProfileFieldWithCli, config.OptionalStr, util.GetMessage(config.ReservedParamOptions[config.ProfileField]))
 }

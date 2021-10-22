@@ -1238,7 +1238,7 @@ func setSkipSecureVerify(ClientSkipSecureVerify *SkipSecureVerify) error {
         skipParam.HasParsed = true
     }
     if !util.IsElemInSlice(skipParam.Value, config.BoolValueList) {
-        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, config.SkipSecureVerifyOptions))
+        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, util.LeftBracket+strings.Join(config.BoolValueList, util.VerticalLine)+util.RightBracket))
     }
     return nil
 }

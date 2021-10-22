@@ -123,7 +123,6 @@ const (
     MinTimeout                 = 1
     langOptions                = "[cn|en]"
     modeOptions                = "[AKSK|token]"
-    SkipSecureVerifyOptions    = "[true|false]"
     UserAgentKey               = "User-Agent"
     CLIShortName               = "HCloud CLI"
     CustomPrefix               = "custom."
