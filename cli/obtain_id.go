@@ -108,7 +108,15 @@ func getDomainIdFromRemote(profile *config.Profile, regionValue *meta.UserParamV
 func setDomainIdByRemote(cliContext *Context, profile *config.Profile, regionValue *meta.UserParamValue) {
     domainId, err := getDomainIdFromRemote(profile, regionValue)
     if err != nil || domainId == util.NullString {
-        if cliContext.command.customProfile != nil && cliContext.command.customProfile.DomainId != util.NullString {
+        if cliContext.command.customProfile == nil {
+            tempProfile, err := getCurrentProfile(cliContext.options)
+            if err != nil {
+                util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
+                return
+            }
+            cliContext.command.customProfile = &tempProfile
+        }
+        if cliContext.command.customProfile.DomainId != util.NullString {
             util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE))
             domainId = cliContext.command.customProfile.DomainId
         } else {
@@ -194,7 +202,15 @@ func getProjectIdsFromRemote(cliContext *Context, profile *config.Profile, regio
 func setProjectIdByRemote(cliContext *Context, profile *config.Profile, regionValue *meta.UserParamValue) {
     projectId, _, err := getParentProjectIdFromRemote(cliContext, profile, regionValue)
     if err != nil || projectId == util.NullString {
-        if cliContext.command.customProfile != nil && cliContext.command.customProfile.ProjectId != util.NullString {
+        if cliContext.command.customProfile == nil {
+            tempProfile, err := getCurrentProfile(cliContext.options)
+            if err != nil {
+                util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))
+                return
+            }
+            cliContext.command.customProfile = &tempProfile
+        }
+        if cliContext.command.customProfile.ProjectId != util.NullString {
             util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED_AND_USE_CURRENT_PROFILE))
             projectId = cliContext.command.customProfile.ProjectId
         } else {
