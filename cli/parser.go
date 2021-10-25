@@ -552,7 +552,7 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
 
     if paramType == string(stringType) {
         setParamLengthRange(paramMap, paramTmp)
-    } else if util.IsContainParam(paramType, numberTypeList) {
+    } else if util.IsElemInSliceIgnoreCase(paramType, numberTypeList) {
         setParamNumRange(paramMap, paramTmp)
     }
 }

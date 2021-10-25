@@ -138,7 +138,7 @@ func LogOperationHelp(write io.Writer) {
     ShowCliInfo(write)
     completeTip := util.GetMessage(util.MSG_LOG_HELP_TIP)
     completeCommand := "hcloud log <operation>"
-    fmt.Fprint(write, formatPrint(formatWithOperations, completeTip, completeCommand, AvailableOperation))
+    fmt.Fprint(write, FormatPrint(FormatWithOperations, completeTip, completeCommand, AvailableOperation))
     for i := 0; i < len(LogCmd); i++ {
         util.NoteWrite(write, util.SpaceStr+LogCmd[i])
     }
@@ -157,7 +157,7 @@ func LogDetailOperationHelp(operation string, write io.Writer) {
 func logSetHelp(write io.Writer) {
     logSetTip := util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)
     logSetCommand := "hcloud log set --level=info --param1=value1 ..."
-    fmt.Fprint(write, formatPrint(formatWithParams, logSetTip, logSetCommand, Params))
+    fmt.Fprint(write, FormatPrint(FormatWithParams, logSetTip, logSetCommand, Params))
     param := LogSetParam
     for index := 0; index < len(param); index++ {
         if util.IsElemInSlice(param[index], IntTypeParam) {
@@ -171,5 +171,5 @@ func logSetHelp(write io.Writer) {
 func logShowHelp(write io.Writer) {
     logShowTip := util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)
     logShowCommand := "hcloud log show"
-    fmt.Fprint(write, formatPrintWithOutParam(logShowTip, logShowCommand))
+    fmt.Fprint(write, FormatPrintWithOutParam(logShowTip, logShowCommand))
 }

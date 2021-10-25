@@ -41,39 +41,45 @@ func getApiCommandCustomProfile(command Command, params meta.UserParams, paramKe
         profileKey, profileName = config.GetReservedParamValueAndWarning(params, config.ProfileField, command.isAutoComplete)
     }
     if profileKey != util.NullString {
-        if profileKey == config.ProfileFieldWithCli {
-            return config.GetCustomProfileByProfileName(profileKey, profileName)
-        }
-        if profileName.ParamType == util.NullString {
-            if command.isAutoComplete || command.isHelp {
-                // 自动补全时,无cli-profile参数的情况下,直接返回当前接口中的profile值
-                return config.GetCustomProfileByProfileName(profileKey, profileName)
-            }
-            _, customizeBodyApi := isSpecialServiceApi(command.service, command.operation)
-            if !customizeBodyApi {
-                profileName.ParamType = meta.SysAndApiTypeParam
-                // 非特殊接口不需要询问用户参数位置归属,直接根据profile的名称返回profile的值
-                return config.GetCustomProfileByProfileName(profileKey, profileName)
-            }
-            systemParam, both, err := isInCustomizeBody(config.ProfileField, profileName.Value, customizeBodyApi)
-            if err != nil {
-                return config.Profile{}, err
-            }
-            if systemParam {
-                profileName.ParamType = meta.SystemTypeParam
-            } else if both {
-                profileName.ParamType = meta.SysAndApiTypeParam
-            } else {
-                profileName.ParamType = meta.ApiTypeParam
-            }
-        }
-        if profileName.ParamType == meta.SystemTypeParam || profileName.ParamType == meta.SysAndApiTypeParam {
-            return config.GetCustomProfileByProfileName(profileKey, profileName)
-        } else {
-            return config.LoadCurrentProfile()
-        }
+        return getApiCommandCustomProfileByParam(profileKey, command, profileName)
     }
     return config.LoadCurrentProfile()
+}
+
+func getApiCommandCustomProfileByParam(profileKey string, command Command, profileName *meta.UserParamValue) (config.Profile, error) {
+    if profileKey == config.ProfileFieldWithCli {
+        return config.GetCustomProfileByProfileName(profileKey, profileName)
+    }
+    if profileName.ParamType == util.NullString {
+        if command.isAutoComplete || command.isHelp {
+            // 自动补全时,无cli-profile参数的情况下,直接返回当前接口中的profile值
+            return config.GetCustomProfileByProfileName(profileKey, profileName)
+        }
+        _, customizeBodyApi := isSpecialServiceApi(command.service, command.operation)
+        if !customizeBodyApi {
+            profileName.ParamType = meta.SysAndApiTypeParam
+            // 非特殊接口不需要询问用户参数位置归属,直接根据profile的名称返回profile的值
+            return config.GetCustomProfileByProfileName(profileKey, profileName)
+        }
+
+        systemParam, both, err := isInCustomizeBody(config.ProfileField, profileName.Value, customizeBodyApi)
+        if err != nil {
+            return config.Profile{}, err
+        }
+
+        if systemParam {
+            profileName.ParamType = meta.SystemTypeParam
+        } else if both {
+            profileName.ParamType = meta.SysAndApiTypeParam
+        } else {
+            profileName.ParamType = meta.ApiTypeParam
+        }
+    }
+    if profileName.ParamType == meta.SystemTypeParam || profileName.ParamType == meta.SysAndApiTypeParam {
+        return config.GetCustomProfileByProfileName(profileKey, profileName)
+    } else {
+        return config.LoadCurrentProfile()
+    }
 }
 
 // 当检测到jsonInput文件中有custom参数时，由用户确认是否继续解析和执行当前命令

@@ -312,12 +312,13 @@ func TestDoConfigureCmd(t *testing.T) {
     }
 
     expectProfile := config.Profile{
-        ProfileName:     "test",
-        AuthMode:        "AKSK",
-        AccessKeyId:     "TESTACCESSKEYIDNUM01",
-        SecretAccessKey: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-        ConnectTimeout:  5,
-        ReadTimeout:     10}
+        ProfileName:      "test",
+        AuthMode:         "AKSK",
+        AccessKeyId:      "TESTACCESSKEYIDNUM01",
+        SecretAccessKey:  "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        SkipSecureVerify: config.TrueStr,
+        ConnectTimeout:   5,
+        ReadTimeout:      10}
     expectProfile.SetConfiguration(&conf)
     err = expectProfile.SetEncryptAkAndSk(config.AccessKeyWithCli, expectProfile.AccessKeyId, config.SecretKeyWithCli, expectProfile.SecretAccessKey)
     assert.Nil(t, err)
@@ -354,7 +355,7 @@ func TestDoConfigureCmdDelete(t *testing.T) {
     assert.Nil(t, err)
     profile, err := getCurrentProfile(meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: true}})
     assert.Nil(t, err)
-    expectProfile := config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10}
+    expectProfile := config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, SkipSecureVerify: config.TrueStr}
     expectProfile.SetConfiguration(&conf)
     err = expectProfile.SetEncryptToken(config.XAuthTokenWithCli, expectProfile.XAuthToken)
     assert.Nil(t, err)
@@ -503,27 +504,32 @@ func TestInitIamOperation(t *testing.T) {
 func TestIsServiceValid(t *testing.T) {
     util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    standardService, category, result := isServiceValid("hwcloudclitest", false)
+    command := &Command{service: "hwcloudclitest", isAutoComplete: false}
+    standardService, category, result := isServiceValid(command)
     assert.Equal(t, "HWCloudCliTest", standardService)
     assert.Equal(t, "测试", category)
     assert.Nil(t, result)
 
-    standardService, category, result = isServiceValid("HWCloUDCliTest", false)
+    command.service = "HWCloUDCliTest"
+    standardService, category, result = isServiceValid(command)
     assert.Equal(t, "HWCloudCliTest", standardService)
     assert.Equal(t, "测试", category)
     assert.Nil(t, result)
 
-    standardService, category, result = isServiceValid("hwCloudCliTest", false)
+    command.service = "hwCloudCliTest"
+    standardService, category, result = isServiceValid(command)
     assert.Equal(t, "HWCloudCliTest", standardService)
     assert.Equal(t, "测试", category)
     assert.Nil(t, result)
 
-    standardService, category, result = isServiceValid("HWCloudCliTest", false)
+    command.service = "HWCloudCliTest"
+    standardService, category, result = isServiceValid(command)
     assert.Equal(t, "HWCloudCliTest", standardService)
     assert.Equal(t, "测试", category)
     assert.Nil(t, result)
 
-    standardService, category, result = isServiceValid("test", false)
+    command.service = "test"
+    standardService, category, result = isServiceValid(command)
     assert.Equal(t, util.NullString, category)
     assert.Equal(t, "test", standardService)
     assert.NotNil(t, result)
@@ -995,4 +1001,42 @@ func TestDoTemplate(t *testing.T) {
     context.command.operation = config.ListOperation
     context.inputParams["aa"] = &meta.UserParamValue{Value: "xx", HasParsed: true}
     doTemplate(context)
+}
+
+func TestNeedSkipParam(t *testing.T) {
+    command := &Command{}
+    flag := needSkipParam(command)
+    assert.True(t, flag)
+    command.service = "update"
+    flag = needSkipParam(command)
+    assert.True(t, flag)
+    command.service = "configure"
+    flag = needSkipParam(command)
+    assert.False(t, flag)
+    command.service = "ConfiGure"
+    flag = needSkipParam(command)
+    assert.False(t, flag)
+}
+
+func TestBuildSkipSecureVerify(t *testing.T) {
+    command := &Command{isAutoComplete: true}
+    inputCmd := meta.UserParams{
+        config.ProfileField:     &meta.UserParamValue{Value: "profileName", HasParsed: true},
+        config.SkipSecureVerify: &meta.UserParamValue{Value: "aa", HasParsed: true},
+        config.SecretKey:        &meta.UserParamValue{Value: "secretKey", HasParsed: true},
+    }
+    err := buildSkipSecureVerify(inputCmd, command)
+    assert.Nil(t, err)
+    assert.Len(t, inputCmd, 3)
+    assert.Nil(t, ClientSkipSecureVerify.skipSecureVerifyParam)
+    assert.NotNil(t, ClientSkipSecureVerify.profileParam)
+    assert.Nil(t, ClientSkipSecureVerify.cliProfileParam)
+    command.isAutoComplete = false
+    ClientSkipSecureVerify.profileParam = nil
+    err = buildSkipSecureVerify(inputCmd, command)
+    assert.NotNil(t, err)
+    assert.Len(t, inputCmd, 2)
+    assert.NotNil(t, ClientSkipSecureVerify.profileParam)
+    assert.Nil(t, ClientSkipSecureVerify.cliProfileParam)
+    ClientSkipSecureVerify = &SkipSecureVerify{}
 }

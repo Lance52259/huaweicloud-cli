@@ -223,14 +223,18 @@ func TestWriteFileWithLock(t *testing.T) {
     _ = os.Remove(path)
 }
 
-func TestIsContainParam(t *testing.T) {
+func TestIsElemInSliceIgnoreCase(t *testing.T) {
     operation := "region"
     param := []string{"region", "project"}
-    result := IsContainParam(operation, param)
+    result := IsElemInSliceIgnoreCase(operation, param)
+    assert.True(t, result)
+
+    operation = "Region"
+    result = IsElemInSliceIgnoreCase(operation, param)
     assert.True(t, result)
 
     operation = "create"
-    result = IsContainParam(operation, param)
+    result = IsElemInSliceIgnoreCase(operation, param)
     assert.False(t, result)
 }
 

@@ -46,7 +46,9 @@ func apiContainParamIgnoreCase(operation string, operations *meta.OperationList)
     return util.NullString, opeDef, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
 }
 
-func isServiceValid(service string, isAutoComplete bool) (string, string, error) {
+func isServiceValid(command *Command) (string, string, error) {
+    service := command.service
+    isAutoComplete := command.isAutoComplete
     serviceDefinitionList, isLocalCache, err := getAllService(isAutoComplete)
     if err != nil {
         util.CliLogError(err)
@@ -136,7 +138,7 @@ func checkServiceAndOperation(context *Context) bool {
     if context.command == nil {
         return false
     }
-    standardService, category, err := isServiceValid(context.command.service, context.command.isAutoComplete)
+    standardService, category, err := isServiceValid(context.command)
     if err != nil {
         util.Errorln(err)
         fmt.Println()
@@ -257,7 +259,7 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
 
 func initIamOperation(command *Command) {
     operations := []string{"KeystoneCreateUserTokenByPassword", "KeystoneCreateAgencyToken", "KeystoneCreateUserTokenByPasswordAndMFA"}
-    if util.IsContainParam(strings.Split(command.operation, util.RefSeparator)[0], operations) {
+    if util.IsElemInSliceIgnoreCase(strings.Split(command.operation, util.RefSeparator)[0], operations) {
         command.HandleAfterRequest = iamPrintToken
     }
 }
@@ -518,12 +520,12 @@ func doAutoCompleteCmd(ctx *Context) {
         return
     }
     if !checkMultiCmdInput(ctx.command, config.CompleteCmd) {
-        config.AutoCompleteHelp(ctx.Write)
+        autoCompleteHelp(ctx.Write)
         return
     }
     ctx.command.operation = strings.ToLower(ctx.command.operation)
     if ctx.command.isHelp {
-        config.AutoCompleteOperationHelp(ctx.command.operation, ctx.Write)
+        autoCompleteOperationHelp(ctx.command.operation, ctx.Write)
         return
     }
 
@@ -933,7 +935,7 @@ func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Pr
         return nil, nil
     }
     util.CliLogInfoAndDebug("URL: " + debugUrl)
-    response, err := config.SendRequest(request, profile.RetryCount)
+    response, err := sendRequest(request, profile.RetryCount)
     if err != nil {
         return nil, err
     }
@@ -1077,6 +1079,7 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
 func processServiceCommand(context *Context) {
     // 入参中移除某些参数(--dryrun)
     removeSystemParam(context.inputParams, util.ParamDryRun)
+
     if !checkServiceAndOperation(context) {
         return
     }
@@ -1127,9 +1130,6 @@ func processServiceCommand(context *Context) {
 }
 
 func ProcessCommand(inputCmd []string) {
-    // 提示用户更新工具
-    promptUpdate()
-
     // 把非参数字段移动到参数前
     preProcessCommand(inputCmd)
 
@@ -1142,33 +1142,40 @@ func ProcessCommand(inputCmd []string) {
 
     write := io.Writer(os.Stdout)
     // 判断是否进入交互式模式
-    if util.IsContainParam(util.ParamInteractive, inputCmd) {
+    if util.IsElemInSliceIgnoreCase(util.ParamInteractive, inputCmd) {
         util.InteractiveMode = true
         execPrompt(write)
         return
     }
+
     // 根据入参构造command对象，并将入参转为map类型
     command, userParams, err := buildInputParamMapAndCommand(inputCmd)
     if err != nil {
         util.Errorln(err)
         return
     }
+
     // 移除某些参数(--debug,-y,--help)
     removeSystemParam(userParams, util.ParamDebug, yes, paramHelp)
+
+    // 构建ClientSkipSecureVerify便于后续处理
+    if needSkipParam(command) {
+        if err = buildSkipSecureVerify(userParams, command); err != nil {
+            util.Errorln(err)
+            return
+        }
+    }
+
+    // 提示用户更新工具
+    promptUpdate()
+
     if command.service == util.NullString && !command.isHelp && len(userParams) > 0 {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(userParams)))
         return
     }
+
     if command.service == util.NullString {
-        // 上报用户信息
-        if isAlreadyTimeOut(reportInfoTag) {
-            wg.Add(1)
-            go SendHelpReportInfo(util.NullString, util.NullString, userParams)
-            SystemHelp(command.isHelp, write)
-            wg.Wait()
-        } else {
-            SystemHelp(command.isHelp, write)
-        }
+        executeHcloudHelp(userParams, command, write)
         return
     }
 
@@ -1176,6 +1183,7 @@ func ProcessCommand(inputCmd []string) {
         devstar.ProcessInitializrCommand(inputCmd, write)
         return
     }
+
     context := initializeCLIContext(command, write, userParams)
     if operationFunc, ok := CmdOperations[strings.ToLower(command.service)]; ok {
         context.command.service = strings.ToLower(command.service)
@@ -1184,6 +1192,67 @@ func ProcessCommand(inputCmd []string) {
         return
     }
     processServiceCommand(context)
+}
+
+func needSkipParam(command *Command) bool {
+    serviceName := command.service
+    notNeedSkipParamOperateList := []string{configureOperate, metaOperate, versionOperate, autoCompleteOperate, logOperate}
+    return !util.IsElemInSliceIgnoreCase(serviceName, notNeedSkipParamOperateList)
+}
+
+func buildSkipSecureVerify(inputCmd meta.UserParams, command *Command) error {
+    ClientSkipSecureVerify = &SkipSecureVerify{command: command}
+    if !command.isAutoComplete {
+        if skipSecureVerifyValue, ok := inputCmd[config.SkipSecureVerify]; ok {
+            ClientSkipSecureVerify.skipSecureVerifyParam = skipSecureVerifyValue
+            delete(inputCmd, config.SkipSecureVerify)
+        }
+    }
+
+    if profileValue, ok := inputCmd[config.ProfileField]; ok {
+        ClientSkipSecureVerify.profileParam = profileValue
+    }
+    if cliProfileValue, ok := inputCmd[config.ProfileFieldWithCli]; ok {
+        ClientSkipSecureVerify.cliProfileParam = cliProfileValue
+    }
+    if ClientSkipSecureVerify.skipSecureVerifyParam != nil {
+        return setSkipSecureVerify(ClientSkipSecureVerify)
+    }
+    return nil
+}
+
+func setSkipSecureVerify(ClientSkipSecureVerify *SkipSecureVerify) error {
+    skipParam := ClientSkipSecureVerify.skipSecureVerifyParam
+    if skipParam.IsCustom && !skipParam.HasParsed {
+        if ClientSkipSecureVerify.command.customProfile == nil {
+            _, err := setProfileForCommandByParam()
+            if err != nil {
+                return err
+            }
+        }
+        command := ClientSkipSecureVerify.command
+        err := config.GetCustomParamValue(*(command.customProfile), config.SkipSecureVerify, skipParam)
+        if err != nil {
+            return err
+        }
+        skipParam.HasParsed = true
+    }
+    if !util.IsElemInSlice(skipParam.Value, config.BoolValueList) {
+        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, util.LeftBracket+strings.Join(config.BoolValueList, util.VerticalLine)+util.RightBracket))
+    }
+    return nil
+}
+
+func executeHcloudHelp(inputCmd meta.UserParams, command *Command, writer io.Writer) {
+    // 上报用户信息
+    if isAlreadyTimeOut(reportInfoTag) {
+        wg.Add(1)
+        go SendHelpReportInfo(command.service, command.operation, inputCmd)
+        SystemHelp(command.isHelp, writer)
+        wg.Wait()
+    } else {
+        SystemHelp(command.isHelp, writer)
+    }
 }
 
 // 根据入参构造command
@@ -1232,13 +1301,13 @@ func doTemplate(ctx *Context) {
         return
     }
     if !checkMultiCmdInput(ctx.command, config.TemplateCmd) {
-        config.TemplateHelp(ctx.Write)
+        templateHelp(ctx.Write)
         return
     }
 
     ctx.command.operation = strings.ToLower(ctx.command.operation)
     if ctx.command.isHelp {
-        config.TemplateOperationHelp(ctx.command.operation, ctx.Write)
+        templateOperationHelp(ctx.command.operation, ctx.Write)
         return
     }
 
@@ -1249,7 +1318,7 @@ func doTemplate(ctx *Context) {
         return
     }
 
-    if operationFunc, ok := config.TemplateOperations[ctx.command.operation]; ok {
+    if operationFunc, ok := templateOperations[ctx.command.operation]; ok {
         operationFunc(ctx.inputParams)
         return
     }

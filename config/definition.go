@@ -12,8 +12,8 @@ const (
     configFile                 = "config.json"
     DefaultProfile             = "default"
     Colon                      = ":"
-    requiredStr                = "required"
-    optionalStr                = "optional"
+    RequiredStr                = "required"
+    OptionalStr                = "optional"
     TrueStr                    = "true"
     FalseStr                   = "false"
     AccessKey                  = "access-key"
@@ -27,8 +27,8 @@ const (
     Lang                       = "lang"
     SecurityToken              = "security-token"
     Mode                       = "mode"
-    templateId                 = "template-id"
-    downloadPath               = "download-path"
+    TemplateId                 = "template-id"
+    DownloadPath               = "download-path"
     ProfileField               = "profile"
     SystemProjectId            = "project-id" // 配置项中的项目id 格式和ak sk等统一  cli中定义的userProjectId为参数中使用的项目ID  key
     UserName                   = "username"
@@ -38,6 +38,7 @@ const (
     ReadTimeout                = "read-timeout"
     ConnectTimeout             = "connect-timeout"
     RetryCount                 = "retry-count"
+    SkipSecureVerify           = "cli-skip-secure-verify"
     CustomFlag                 = "custom"
     customKey                  = "custom-key"
     level                      = "level"
@@ -128,58 +129,63 @@ const (
 )
 
 var (
-    ApiExplorerBackup         string
-    ApiExplorerDomain         string
-    DepositoryUrl             string
-    DevStarTemplateDomain     string
-    DevStarDomain             string
-    codelabsDomain            string
-    codelabsTemplateDetailUrl string
-    SupportBaseUrl            string
+    ApiExplorerBackup     string
+    ApiExplorerDomain     string
+    DepositoryUrl         string
+    DevStarTemplateDomain string
+    DevStarDomain         string
+    SupportBaseUrl        string
 )
 
 var (
-    ServicesUrl                 = ApiExplorerDomain + "/v4/products?online_cli=true"
-    ServicesUrlBackup           = ApiExplorerBackup + "/v4/products?online_cli=true"
-    ApiListUrl                  = ApiExplorerDomain + "/v2/apis"
-    ApiListUrlBackup            = ApiExplorerBackup + "/v2/apis"
-    RegionListUrl               = ApiExplorerDomain + "/v4/regions"
-    RegionListUrlBackup         = ApiExplorerBackup + "/v4/regions"
-    ApiUrl                      = ApiExplorerDomain + "/v3/apis/detail"
-    ApiUrlBackup                = ApiExplorerBackup + "/v3/apis/detail"
-    ReportInfoFlag              = "false"
-    ReportInfoUrl               = ApiExplorerDomain + "/v2/apis/actions"
-    ReportInfoUrlBackup         = ApiExplorerBackup + "/v2/apis/actions"
-    DevStarUrl                  = DevStarDomain + "/DevStarServer"
-    TemplateUrl                 = DevStarTemplateDomain + "/template"
-    codelabsListCodeSamples     = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI"
-    codelabsDownloadTemplateUrl = DevStarDomain + "/DevStarServer/v2/templates/{template_id}/zip/download"
-    SupportAuthUrl              = SupportBaseUrl + "/usermanual-hcli/hcli_09.html"
-    IsGlobalService             = false
-    IsMutual                    = false // 是否是无交互模式
-    UserAgentValue              = "HCloud/%s ( %s, %s )"
-    nonParam                    []string
-    ConflictReservedParamLib    = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
+    ServicesUrl              = ApiExplorerDomain + "/v4/products?online_cli=true"
+    ServicesUrlBackup        = ApiExplorerBackup + "/v4/products?online_cli=true"
+    ApiListUrl               = ApiExplorerDomain + "/v2/apis"
+    ApiListUrlBackup         = ApiExplorerBackup + "/v2/apis"
+    RegionListUrl            = ApiExplorerDomain + "/v4/regions"
+    RegionListUrlBackup      = ApiExplorerBackup + "/v4/regions"
+    ApiUrl                   = ApiExplorerDomain + "/v3/apis/detail"
+    ApiUrlBackup             = ApiExplorerBackup + "/v3/apis/detail"
+    ReportInfoFlag           = "false"
+    ReportInfoUrl            = ApiExplorerDomain + "/v2/apis/actions"
+    ReportInfoUrlBackup      = ApiExplorerBackup + "/v2/apis/actions"
+    DevStarUrl               = DevStarDomain + "/DevStarServer"
+    TemplateUrl              = DevStarTemplateDomain + "/template"
+    SupportAuthUrl           = SupportBaseUrl + "/usermanual-hcli/hcli_09.html"
+    IsGlobalService          = false
+    IsMutual                 = false // 是否是无交互模式
+    UserAgentValue           = "HCloud/%s ( %s, %s )"
+    nonParam                 []string
+    ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
         SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount, XAuthToken, SecurityToken, JsonFilter}
     ConfigureCmd       = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation}
     configureInitParam = []string{AccessKey, SecretKey, Region}
     configureSetParam  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
-        Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount}
-    configureShowParam    = []string{ProfileField, OutputRows, OutputCols, OutputNum, JsonFilter, CustomFlag}
-    ConfigureListParam    = []string{OutputRows, OutputCols, OutputNum, JsonFilter, CustomFlag}
-    OutputFormatParams    = []string{OutputRows, OutputCols, OutputNum, JsonFilter}
-    configureDeleteParam  = []string{ProfileField, CustomFlag, customKey}
-    CompleteCmd           = []string{On, Off}
-    IntTypeParam          = []string{ReadTimeout, ConnectTimeout, RetryCount, maxFileSize, maxFileNum, retentionPeriod}
-    LogCmd                = []string{SetOperation, ShowOperation}
-    LogSetParam           = []string{level, maxFileSize, maxFileNum, retentionPeriod}
-    levelList             = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
-    langList              = []string{util.LangCn, util.LangEn}
-    boolValueList         = []string{FalseStr, TrueStr}
-    modeList              = []string{"AKSK", "token"}
-    TemplateCmd           = []string{ListOperation, DownloadOperation}
-    templateListParam     = []string{OutputRows, OutputCols, OutputNum, JsonFilter}
-    templateDownloadParam = []string{templateId, downloadPath}
+        Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify}
+    configureShowParam            = []string{ProfileField, OutputRows, OutputCols, OutputNum, JsonFilter, CustomFlag}
+    ConfigureListParam            = []string{OutputRows, OutputCols, OutputNum, JsonFilter, CustomFlag}
+    OutputFormatParams            = []string{OutputRows, OutputCols, OutputNum, JsonFilter}
+    configureDeleteParam          = []string{ProfileField, CustomFlag, customKey}
+    CompleteCmd                   = []string{On, Off}
+    IntTypeParam                  = []string{ReadTimeout, ConnectTimeout, RetryCount, maxFileSize, maxFileNum, retentionPeriod}
+    LogCmd                        = []string{SetOperation, ShowOperation}
+    LogSetParam                   = []string{level, maxFileSize, maxFileNum, retentionPeriod}
+    levelList                     = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
+    langList                      = []string{util.LangCn, util.LangEn}
+    BoolValueList                 = []string{FalseStr, TrueStr}
+    modeList                      = []string{"AKSK", "token"}
+    TemplateCmd                   = []string{ListOperation, DownloadOperation}
+    TemplateListParamForCheck     = []string{OutputRows, OutputCols, OutputNum, JsonFilter, ProfileField, SkipSecureVerify}
+    TemplateDownloadParamForCheck = []string{TemplateId, DownloadPath, SkipSecureVerify, ProfileField}
+    updateParamForCheck           = []string{SkipSecureVerify, ProfileField}
+
+    TemplateParams = map[string][]string{
+        ListOperation:     TemplateListParamForCheck,
+        DownloadOperation: TemplateDownloadParamForCheck,
+    }
+    UpdateParams = map[string][]string{
+        util.NullString: updateParamForCheck,
+    }
 )
 
 var (
@@ -222,11 +228,6 @@ var (
         ListOperation:   configureListHelp,
         DeleteOperation: configureDeleteHelp,
         TestOperation:   configureTestHelp,
-    }
-
-    AutoCompleteOperationHelpMap = map[string]func(io.Writer){
-        On:  autoCompleteOnHelp,
-        Off: autoCompleteOffHelp,
     }
 
     ConfigureParams = map[string][]string{
@@ -276,39 +277,40 @@ var (
     }
 
     ReservedParamOptions = map[string]string{
-        ProfileField:    util.MSG_PROFILE_USAGE_TIP,
-        Mode:            util.MSG_MODE_USAGE_TIP,
-        Debug:           util.MSG_DEBUG_USAGE_TIP,
-        Interactive:     util.MSG_INTERACTIVE_USAGE_TIP,
-        Region:          util.MSG_REGION_USAGE_TIP,
-        SystemProjectId: util.MSG_PROJECTID_USAGE_TIP,
-        Help:            util.MSG_HELP_USAGE_TIP,
-        JsonInput:       util.MSG_JSONINPUT_USAGE_TIP,
-        OutputCols:      util.MSG_OUTPUT_COLS_USAGE_TIP,
-        OutputRows:      util.MSG_OUTPUT_ROWS_USAGE_TIP,
-        OutputNum:       util.MSG_OUTPUT_NUM_USAGE_TIP,
-        AccessKey:       util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP,
-        SecretKey:       util.MSG_OUTPUT_SECRETKEY_USAGE_TIP,
-        UserName:        util.MSG_OUTPUT_USERNAME_USAGE_TIP,
-        Password:        util.MSG_OUTPUT_PASSWORD_USAGE_TIP,
-        Domain:          util.MSG_OUTPUT_DOMAIN_USAGE_TIP,
-        DomainId:        util.MSG_OUTPUT_DOMAINID_USAGE_TIP,
-        Lang:            util.MSG_LANG_USAGE_TIP,
-        SecurityToken:   util.MSG_SECURITY_TOKEN_USAGE_TIP,
-        XAuthToken:      util.MSG_X_AUTH_TOKEN_USAGE_TIP,
-        ReadTimeout:     util.MSG_READ_TIMEOUT_USAGE_TIP,
-        ConnectTimeout:  util.MSG_CONNECT_TIMEOUT_USAGE_TIP,
-        DryRun:          util.MSG_DRYRUN_USAGE_TIP,
-        RetryCount:      util.MSG_RETRY_COUNT_USAGE_TIP,
-        level:           util.MSG_LOG_LEVEL_USAGE_TIP,
-        maxFileSize:     util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP,
-        maxFileNum:      util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP,
-        retentionPeriod: util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP,
-        JsonFilter:      util.MSG_JSON_FILTER_USAGE_TIP,
-        templateId:      util.MSG_TEMPLATE_ID_USAGE_TIP,
-        downloadPath:    util.MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP,
-        CustomFlag:      util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP,
-        customKey:       util.MSG_CUSTOM_PARAM_KEY_USAGE_TIP,
+        ProfileField:     util.MSG_PROFILE_USAGE_TIP,
+        Mode:             util.MSG_MODE_USAGE_TIP,
+        Debug:            util.MSG_DEBUG_USAGE_TIP,
+        Interactive:      util.MSG_INTERACTIVE_USAGE_TIP,
+        Region:           util.MSG_REGION_USAGE_TIP,
+        SystemProjectId:  util.MSG_PROJECTID_USAGE_TIP,
+        Help:             util.MSG_HELP_USAGE_TIP,
+        JsonInput:        util.MSG_JSONINPUT_USAGE_TIP,
+        OutputCols:       util.MSG_OUTPUT_COLS_USAGE_TIP,
+        OutputRows:       util.MSG_OUTPUT_ROWS_USAGE_TIP,
+        OutputNum:        util.MSG_OUTPUT_NUM_USAGE_TIP,
+        AccessKey:        util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP,
+        SecretKey:        util.MSG_OUTPUT_SECRETKEY_USAGE_TIP,
+        UserName:         util.MSG_OUTPUT_USERNAME_USAGE_TIP,
+        Password:         util.MSG_OUTPUT_PASSWORD_USAGE_TIP,
+        Domain:           util.MSG_OUTPUT_DOMAIN_USAGE_TIP,
+        DomainId:         util.MSG_OUTPUT_DOMAINID_USAGE_TIP,
+        Lang:             util.MSG_LANG_USAGE_TIP,
+        SecurityToken:    util.MSG_SECURITY_TOKEN_USAGE_TIP,
+        XAuthToken:       util.MSG_X_AUTH_TOKEN_USAGE_TIP,
+        ReadTimeout:      util.MSG_READ_TIMEOUT_USAGE_TIP,
+        ConnectTimeout:   util.MSG_CONNECT_TIMEOUT_USAGE_TIP,
+        DryRun:           util.MSG_DRYRUN_USAGE_TIP,
+        RetryCount:       util.MSG_RETRY_COUNT_USAGE_TIP,
+        level:            util.MSG_LOG_LEVEL_USAGE_TIP,
+        maxFileSize:      util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP,
+        maxFileNum:       util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP,
+        retentionPeriod:  util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP,
+        JsonFilter:       util.MSG_JSON_FILTER_USAGE_TIP,
+        TemplateId:       util.MSG_TEMPLATE_ID_USAGE_TIP,
+        DownloadPath:     util.MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP,
+        CustomFlag:       util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP,
+        customKey:        util.MSG_CUSTOM_PARAM_KEY_USAGE_TIP,
+        SkipSecureVerify: util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP,
     }
 
     configureParamsLen = map[string]int{
@@ -338,25 +340,11 @@ var (
     }
 
     SystemParamValue = map[string][]string{
-        Mode:       modeList,
-        Lang:       langList,
-        level:      levelList,
-        CustomFlag: boolValueList,
-    }
-
-    TemplateOperations = map[string]func(paramMap meta.UserParams){
-        ListOperation:     templateList,
-        DownloadOperation: templateDownload,
-    }
-
-    templateOperationHelpMap = map[string]func(io.Writer){
-        ListOperation:     templateListHelp,
-        DownloadOperation: templateDownloadHelp,
-    }
-
-    TemplateParams = map[string][]string{
-        ListOperation:     templateListParam,
-        DownloadOperation: templateDownloadParam,
+        Mode:             modeList,
+        Lang:             langList,
+        level:            levelList,
+        CustomFlag:       BoolValueList,
+        SkipSecureVerify: BoolValueList,
     }
 
     TimeoutMap = map[string]time.Duration{

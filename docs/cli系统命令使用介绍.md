@@ -297,7 +297,7 @@ table 格式需要指定 --output-rows 参数：
  
     示例4.1：
     $ hcloud update
-    CLI工具将升级到最新版本，请您确认是否继续(Y/N)
+    CLI工具将升级到最新版本，请您确认是否继续(y/N): 
     y
     升级成功
 

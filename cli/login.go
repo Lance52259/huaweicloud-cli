@@ -59,7 +59,7 @@ func replaceObtainTokenParam(authParam meta.UserParams, hasProjectIdParam bool, 
 
     buildUserAuthMap(paramMap)
     for key, authParamValue := range authParam {
-        if standardParamKey := isContainReservedParam(key, UserAuthentication); standardParamKey != util.NullString {
+        if standardParamKey := isContainReservedParam(key, userAuthentication); standardParamKey != util.NullString {
             // 有cli-xx时取cli-xx的值，没有的话取xx的值
             params[paramMap[standardParamKey]] = authParamValue
         }
@@ -194,7 +194,7 @@ func processUserAuth(ctx *Context, regionValue *meta.UserParamValue) (string, er
         return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     util.CLIDebug("Request URL: " + debugUrl)
-    response, err := config.SendRequest(request, -1)
+    response, err := sendRequest(request, -1)
     if err != nil {
         return util.NullString, err
     }

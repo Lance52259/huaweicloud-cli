@@ -60,6 +60,8 @@ var cliHelp = `参数选项:
     I/O超时时间(秒)
   --retry-count <cli-retry-count>
     请求连接重试次数
+  --cli-skip-secure-verify
+    跳过https请求证书验证(不建议)
 `
 
 func TestOptionHelpWithTrueParam(t *testing.T) {

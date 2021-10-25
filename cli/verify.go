@@ -25,15 +25,6 @@ func checkParamFormat(param string) bool {
     return false
 }
 
-func checkParamsFormat(params []string) error {
-    for index := 0; index < len(params); index++ {
-        if !checkParamFormat(params[index]) {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, params[index]))
-        }
-    }
-    return nil
-}
-
 // 参数格式 --param
 func isParam(input string) bool {
     return strings.HasPrefix(input, util.ParamPrefix)
@@ -44,7 +35,7 @@ func isHelpParam(input string) bool {
 }
 
 func isNoValueParam(input string) bool {
-    return util.IsContainParam(input, cliNoValueParamList)
+    return util.IsElemInSliceIgnoreCase(input, cliNoValueParamList)
 }
 
 func getParamDetail(param string) (paramKey, paramValue string) {
@@ -156,7 +147,7 @@ func checkMultiCmdInput(command *Command, checkParamSlice []string) bool {
         }
         return false
     }
-    if !util.IsContainParam(command.operation, checkParamSlice) {
+    if !util.IsElemInSliceIgnoreCase(command.operation, checkParamSlice) {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, command.operation))
         return false
     }
@@ -198,7 +189,7 @@ func isInParamWhitelist(param meta.InnerParam, serviceCategory string) bool {
     if param.ParamName == userDomainId && param.Position == string(path) {
         return true
     }
-    return util.IsContainParam(param.ParamName, whiteList) && param.Position == string(header)
+    return util.IsElemInSliceIgnoreCase(param.ParamName, whiteList) && param.Position == string(header)
 }
 
 func isJsonInput(command *Command, inputParams meta.UserParams) (bool, error) {
@@ -555,6 +546,7 @@ func setTimeoutByCondition(context *Context, standardTimeoutParam string, maxTim
     if timeoutKey == util.NullString {
         return &meta.UserParamValue{}, nil
     }
+    timeoutValue.ParamType = meta.SysAndApiTypeParam
     err := parseCustomParamValue(timeoutValue, context.command, context.inputParams, timeoutKey)
     if err != nil {
         return &meta.UserParamValue{}, err

@@ -10,6 +10,7 @@ import (
     "io"
     "strconv"
     "strings"
+    "time"
 )
 
 var (
@@ -64,7 +65,13 @@ func Executor(s string) {
     config.SetLanguage()
     util.SetRequestHeaderLang()
     SetCliLogger()
+    resetTimeoutMap()
     ProcessCommand(args)
+}
+
+func resetTimeoutMap() {
+    config.TimeoutMap[config.ReadTimeout] = config.DefaultReadTimeout * time.Second
+    config.TimeoutMap[config.ConnectTimeout] = config.DefaultConnectTimeout * time.Second
 }
 
 func PromptComplete(d prompt.Document) []prompt.Suggest {

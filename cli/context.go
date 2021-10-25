@@ -145,9 +145,6 @@ func (ctx *Context) transformInputParams(paramMap meta.UserParams) (err error) {
 
 // 判断当前命令中是否同时存在cli-xx和xx参数，存在时，xx参数默认为接口参数
 func checkHasCliReservedParam(paramMap meta.UserParams, paramKey string, paramValue *meta.UserParamValue) {
-    if paramValue.ParamType != util.NullString {
-        return
-    }
     cliParamKey, ok := config.ReservedParamLib[paramKey]
     if !ok {
         return
@@ -156,9 +153,11 @@ func checkHasCliReservedParam(paramMap meta.UserParams, paramKey string, paramVa
     if !ok {
         return
     }
+    if paramValue.ParamType != meta.ApiTypeParam {
+        util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, cliParamKey, paramKey, cliParamKey))
+    }
     // 同时存在cli-xx和xx参数时，xx参数默认为接口参数
     paramValue.ParamType = meta.ApiTypeParam
-    util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, cliParamKey, paramKey, cliParamKey))
 }
 
 func (ctx *Context) checkAuthTypes() error {
@@ -177,7 +176,7 @@ func (ctx *Context) checkAuthTypes() error {
             }
             continue
         }
-        if util.IsElemInSlice(key, UserAuthentication) && !strings.Contains(errMessage, AccountAuthMode) {
+        if util.IsElemInSlice(key, userAuthentication) && !strings.Contains(errMessage, AccountAuthMode) {
             errMessage += AccountAuthMode + util.VerticalLine
         }
     }
@@ -329,7 +328,7 @@ func (ctx *Context) setProfile(regionValue *meta.UserParamValue) error {
 
     if useAnonymousProfile(AkSkAuthentication, ctx.authParams) {
         err = createAndSetProfileWithAKSK(ctx, tempProfile, regionValue)
-    } else if useAnonymousProfile(UserAuthentication, ctx.authParams) {
+    } else if useAnonymousProfile(userAuthentication, ctx.authParams) {
         err = createAndSetProfileWithUsername(ctx, tempProfile, regionValue)
     } else if useAnonymousProfile(TokenAuthentication, ctx.authParams) {
         err = createAndSetProfileWithToken(ctx, tempProfile, regionValue)
