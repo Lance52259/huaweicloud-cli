@@ -420,7 +420,7 @@ func isLatestVersion() (bool, error) {
     if err != nil {
         return false, err
     }
-    util.CLIDebug(fmt.Sprintf("Current version: %v. Latest version: %v.", config.GetVersion(), version))
+    util.CLIDebug(fmt.Sprintf("Current version: %v, Latest version: %v", config.GetVersion(), version))
     return strings.EqualFold(config.GetVersion(), version), nil
 }
 
@@ -485,9 +485,9 @@ func updateOperationHelp(ctx *Context) {
     desc := config.Description + config.Colon
     tip := util.SpaceStr + util.GetMessage(util.MSG_UPDATE_USAGE_TIP)
     usage := config.Usage + config.Colon
-    command := "hcloud update [--profile=profileName --skip-secure-verify=false]"
+    command := "hcloud update [--cli-profile=profileName --cli-skip-secure-verify=false]"
     param := config.Params + config.Colon
     fmt.Fprintf(ctx.Write, "\n%s\n%s\n\n%s\n%s\n\n%s\n", desc, tip, usage, command, param)
     fmt.Fprintf(ctx.Write, "  --%v\n    %v    bool      %v\n", config.SkipSecureVerify, config.OptionalStr, util.GetMessage(config.ReservedParamOptions[config.SkipSecureVerify]))
-    fmt.Fprintf(ctx.Write, "  --%v <%v>\n    %v    string    %v\n", config.ProfileField, config.ProfileFieldWithCli, config.OptionalStr, util.GetMessage(config.ReservedParamOptions[config.ProfileField]))
+    fmt.Fprintf(ctx.Write, "  --%v\n    %v    string    %v\n", config.ProfileFieldWithCli, config.OptionalStr, util.GetMessage(config.ReservedParamOptions[config.ProfileFieldWithCli]))
 }

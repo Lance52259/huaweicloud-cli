@@ -117,7 +117,7 @@ func setDomainIdByRemote(cliContext *Context, profile *config.Profile, regionVal
             cliContext.command.customProfile = &tempProfile
         }
         if cliContext.command.customProfile.DomainId != util.NullString {
-            util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE))
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_DOMAIN_ID_FAILED_AND_USE_CURRENT_PROFILE, cliContext.command.customProfile.ProfileName))
             domainId = cliContext.command.customProfile.DomainId
         } else {
             util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
@@ -211,7 +211,7 @@ func setProjectIdByRemote(cliContext *Context, profile *config.Profile, regionVa
             cliContext.command.customProfile = &tempProfile
         }
         if cliContext.command.customProfile.ProjectId != util.NullString {
-            util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED_AND_USE_CURRENT_PROFILE))
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_PROJECT_ID_FAILED_AND_USE_CURRENT_PROFILE, cliContext.command.customProfile.ProfileName))
             projectId = cliContext.command.customProfile.ProjectId
         } else {
             util.Warnln(util.GetMessage(util.MSG_GET_PROJECT_ID_FAILED))

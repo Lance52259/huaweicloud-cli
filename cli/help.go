@@ -20,11 +20,11 @@ const groupsStr = "groups"
 
 func optionHelp(write io.Writer, flag bool) {
     nextSpaceStr := util.SpaceStr + util.SpaceStr
-    params := commonOptions
+    params := commonOptionsForHelp
     splitTag := util.Tabs
     if flag {
         util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_OPTIONS_TIP))
-        params = OptionsLib
+        params = OptionsLibForHelp
         splitTag = util.NewlineSeparator
     } else {
         util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_COMMON_OPTIONS_TIP))
@@ -36,7 +36,7 @@ func optionHelp(write io.Writer, flag bool) {
         } else if param == config.SkipSecureVerify {
             util.WritePrint(write, "  --%v"+splitTag, param)
         } else {
-            util.WritePrint(write, "  --%v <%v>"+splitTag, param, config.ReservedParamLib[param])
+            util.WritePrint(write, "  --%v"+splitTag, param)
         }
         if val, ok := config.ReservedParamOptions[param]; ok {
             printTip(nextSpaceStr, val, write)
@@ -75,7 +75,7 @@ func SystemHelp(flag bool, write io.Writer) {
     tip := util.GetMessage(util.MSG_USAGE_TIP)
     command := util.SpaceStr + "hcloud [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]"
     simple := util.GetMessage(util.MSG_SIMPLE_TIP)
-    simpleDetail := util.SpaceStr + "hcloud Anti-DDoS ListDDosStatus --region=xxx"
+    simpleDetail := util.SpaceStr + "hcloud Anti-DDoS ListDDosStatus --cli-region=xxx"
     util.WritePrint(write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
     if flag {
         optionHelp(write, flag)

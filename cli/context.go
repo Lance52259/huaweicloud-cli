@@ -260,9 +260,11 @@ func useAnonymousParamCheck(authParams meta.UserParams) string {
             continue
         }
         if cliParamKey, ok := config.ReservedParamLib[v]; ok {
-            if _, ok := authParams[cliParamKey]; ok {
-                continue
+            _, ok := authParams[cliParamKey]
+            if !ok {
+                targetParamTemp += cliParamKey + util.Comma
             }
+            continue
         }
         targetParamTemp += v + util.Comma
     }
@@ -606,8 +608,16 @@ func getOutPutParamsFromSlice(paramSlice []string) (tableParam [4]string) {
     }
     for _, inputParam := range paramSlice {
         paramKey, paramValue := getParamDetail(inputParam)
-        for k, v := range config.OutputFormatParams {
-            if paramKey == v || paramKey == config.ReservedParamLib[v] {
+        for k, outputParam := range config.OutputFormatParams {
+            if paramKey == outputParam {
+                tableParam[k] = paramValue
+                break
+            }
+            outputParamWithCli, ok := config.ReservedParamLib[outputParam]
+            if !ok {
+                continue
+            }
+            if paramKey == outputParamWithCli {
                 tableParam[k] = paramValue
                 break
             }
@@ -618,12 +628,14 @@ func getOutPutParamsFromSlice(paramSlice []string) (tableParam [4]string) {
 
 // 检查当前入参是否是CLI系统参数
 func checkIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
-    for _, v := range config.ConflictReservedParamLib {
-        if targetParam == v {
+    for _, reservedParam := range config.ConflictReservedParamLib {
+        if targetParam == reservedParam {
             return false, true
         }
-        if targetParam == config.ReservedParamLib[v] {
-            return true, false
+        if reservedParamWithCli, ok := config.ReservedParamLib[reservedParam]; ok {
+            if targetParam == reservedParamWithCli {
+                return true, false
+            }
         }
     }
     return false, false
@@ -669,20 +681,6 @@ func isSpecialServiceApi(service, operation string) (regionConflictApi, customiz
         }
     }
     return false, false
-}
-
-// 根据入参target名称从切片中获取相应参数，有cli-xxx的优先考虑cli-xxx
-func getReservedItemValueByName(inputs []string, target string) (targetValue, targetKey string) {
-    for index := 0; index < len(inputs); index++ {
-        inputKey, inputValue := getParamDetail(inputs[index])
-        if inputKey == config.ReservedParamLib[target] {
-            return inputValue, inputKey
-        } else if inputKey == target {
-            targetValue = inputValue
-            targetKey = inputKey
-        }
-    }
-    return
 }
 
 // 参看当前参数是否包含在切片中或是否与切片中的参数加cli-前缀后重名,返回标准参数名（即无前缀参数名）

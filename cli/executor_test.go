@@ -264,23 +264,23 @@ var doConfigureCmdExpect = `
 HCloud CLI(Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020-2021 www.huaweicloud.com
 
 Description:
-  打印特定profile信息
+  打印特定配置项信息
 
 Usage:
-  hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]
+  hcloud configure show --cli-profile=profileName [--cli-output-cols=name,mode,accessKeyId,secretAccessKey]
 
 Params:
-  --profile <cli-profile>
-    required    string    指定profile
-  --output-rows <cli-output-rows>
+  --cli-profile
+    required    string    指定配置项
+  --cli-output-rows
     optional    string    table输出时,指定需要打印的层级
-  --output-cols <cli-output-cols>
+  --cli-output-cols
     optional    string    table输出时,指定需要打印的字段
-  --output-num <cli-output-num>
+  --cli-output-num
     optional    string    table输出时,是否打印行号
-  --json-filter <cli-json-filter>
+  --cli-json-filter
     optional    string    json输出时,对json结果执行JMESPath查询
-  --custom <cli-custom>
+  --cli-custom
     optional    bool      是否操作custom参数
 `
 

@@ -158,9 +158,9 @@ func logSetHelp(write io.Writer) {
     logSetTip := util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)
     logSetCommand := "hcloud log set --level=info --param1=value1 ..."
     fmt.Fprint(write, FormatPrint(FormatWithParams, logSetTip, logSetCommand, Params))
-    param := LogSetParam
+    param := LogSetParamForCheck
     for index := 0; index < len(param); index++ {
-        if util.IsElemInSlice(param[index], IntTypeParam) {
+        if util.IsElemInSlice(param[index], IntTypeParamForHelp) {
             util.WritePrint(write, "  --%v\n    optional    int       %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))
         } else {
             util.WritePrint(write, "  --%v\n    optional    string    %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))

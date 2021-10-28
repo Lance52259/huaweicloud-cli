@@ -68,8 +68,11 @@ func (conf *Configuration) GetProfile(name string) (Profile, bool) {
             return pf, true
         }
     }
-
-    return Profile{ProfileName: name, config: conf}, false
+    skipValue := FalseStr
+    if util.InnerRequestFlag {
+        skipValue = TrueStr
+    }
+    return Profile{ProfileName: name, SkipSecureVerify: skipValue, config: conf}, false
 }
 
 func (conf *Configuration) getProfileIndex(name string) (idx int) {
@@ -306,7 +309,7 @@ func LoadCurrentProfile() (Profile, error) {
     }
     profile, ok := configuration.GetProfile(configuration.CurrentProfile)
     if !ok {
-        return profile, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_CURRENT_PROFILE_NO_SET_ERROR, configuration.CurrentProfile))
+        return profile, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_CURRENT_PROFILE_NO_SET_ERROR, configuration.CurrentProfile))
     }
     return profile, nil
 }
@@ -482,7 +485,7 @@ func getInitParam(paramMap meta.UserParams, paramKey string) error {
     if paramKey == Region && inputStr != util.NullString {
         isMatch, err := regexp.MatchString(ConfigureInitRegExp[paramKey], inputStr)
         if err != nil || !isMatch {
-            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, paramKey, SupportAuthUrl))
+            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, "Region Name", SupportAuthUrl))
         }
     }
     if util.IsElemInSlice(paramKey, []string{AccessKey, SecretKey}) {
@@ -533,7 +536,7 @@ func InteractiveInitConfig(params meta.UserParams) {
 
     util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, SupportAuthUrl))
     util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, SupportAuthUrl))
-    key := configureInitParam
+    key := configureInitParamForCheck
     length := len(key)
     paramMap := make(meta.UserParams, length)
     for index := 0; index < length; index++ {
@@ -620,11 +623,11 @@ func checkNewSet(paramMap meta.UserParams) error {
         return nil
     }
     if (len(accessKeyValue.Value) == 0 || len(secretKeyValue.Value) == 0) && modeValue.Value == string(meta.AkSk) {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.AkSk), AccessKey+util.Comma+SecretKey))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
     }
 
     if len(xAuthTokenValue.Value) == 0 && modeValue.Value == string(meta.XAuthToken) {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthToken))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthTokenWithCli))
     }
     return nil
 }
@@ -694,7 +697,7 @@ func setProfileValue(paramMap meta.UserParams, profile *Profile) error {
 
     if domainIdKey, domainIdValue := GetReservedParamValue(paramMap, DomainId); domainIdValue.Value != util.NullString {
         if profile.AuthMode != meta.AkSk {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, string(profile.AuthMode)))
+            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, domainIdKey, string(profile.AuthMode)))
         }
         if err := profile.SetDomainId(domainIdKey, domainIdValue.Value); err != nil {
             return util.UseError.FormatError(err)
@@ -925,10 +928,12 @@ func CheckSystemParamValue(userParams meta.UserParams, sysParam []string, isSetO
     // AK/SK必须同时传入
     accessParamKey, _ := GetReservedParamValue(userParams, AccessKey)
     secretParamKey, _ := GetReservedParamValue(userParams, SecretKey)
-    if (len(accessParamKey) == 0 && len(secretParamKey) != 0) || (len(accessParamKey) != 0 && len(secretParamKey) == 0) {
-        return util.UseError.FormatError(util.GetMessage(util.MSG_CONFIG_AKSK_MUST_ERROR))
+    if len(accessParamKey) == 0 && len(secretParamKey) != 0 {
+        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli, secretParamKey))
     }
-
+    if len(accessParamKey) != 0 && len(secretParamKey) == 0 {
+        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_AKSK_MUST_ERROR, accessParamKey, SecretKeyWithCli))
+    }
     return nil
 }
 
@@ -1027,7 +1032,7 @@ func CheckRetryCount(paramKey string, userParamValue *meta.UserParamValue) (int,
 func Show(paramMap meta.UserParams) {
     _, profileName := GetReservedParamValue(paramMap, ProfileField)
     if profileName.Value == util.NullString {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileField))
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileFieldWithCli))
         return
     }
 
@@ -1084,7 +1089,7 @@ func printResultByOutPutParams(paramMap meta.UserParams, jsonStr []byte, write i
 
 // 构造初始的outputInfo对象
 func BuildInitOutputInfo() *util.OutputInfo {
-    return &util.OutputInfo{OutputFormat: util.RawFormat, TableColsKey: OutputCols, TableRowsKey: OutputRows, JsonFilterKey: JsonFilter}
+    return &util.OutputInfo{OutputFormat: util.RawFormat, TableColsKey: OutputColsWithCli, TableRowsKey: OutputRowsWithCli, JsonFilterKey: JsonFilterWithCli}
 }
 
 // 对结果进行JMESPath查询过滤
@@ -1202,7 +1207,7 @@ func Delete(paramMap meta.UserParams) {
     }
     _, profileName := GetReservedParamValue(paramMap, ProfileField)
     if profileName.Value == util.NullString {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileField))
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileFieldWithCli))
         return
     }
     // 若该profile不存在，直接返回，并且输出提示信息，该profile不存在
@@ -1264,27 +1269,28 @@ func configureInitHelp(write io.Writer) {
 
 func configureSetHelp(write io.Writer) {
     configureSetTip := util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)
-    configureSetCommand := "hcloud configure set --profile=profileName --param1=value1 ..."
+    configureSetCommand := "hcloud configure set --cli-profile=profileName --param1=value1 ..."
     util.WritePrint(write, FormatPrint(FormatWithParams, configureSetTip, configureSetCommand, Params))
-    param := configureSetParam
-    for index := 0; index < len(param); index++ {
-        if util.IsElemInSlice(param[index], IntTypeParam) {
-            util.WritePrint(write, "  --%v <%v>\n    optional    int       %v\n", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]]))
-        } else if param[index] == CustomFlag {
-            util.WritePrint(write, "  --%v <%v>\n    optional    bool      %v\n", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]]))
-        } else if param[index] == SkipSecureVerify {
-            util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))
+    params := configureSetParamForCheck
+    for _, param := range params {
+        if standardParamWithCli, ok := ReservedParamLib[param]; ok {
+            param = standardParamWithCli
+        }
+        if util.IsElemInSlice(param, IntTypeParamForHelp) {
+            util.WritePrint(write, "  --%v\n    optional    int       %v\n", param, util.GetMessage(ReservedParamOptions[param]))
+        } else if util.IsElemInSlice(param, BooleanTypeParamForHelp) {
+            util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param, util.GetMessage(ReservedParamOptions[param]))
         } else {
-            util.WritePrint(write, "  --%v <%v>\n    optional    string    %v\n", param[index], ReservedParamLib[param[index]], util.GetMessage(ReservedParamOptions[param[index]]))
+            util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, util.GetMessage(ReservedParamOptions[param]))
         }
     }
 }
 
 func configureListHelp(write io.Writer) {
     configureListTip := util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)
-    configureListCommand := "hcloud configure list [--output-rows=profiles]"
+    configureListCommand := "hcloud configure list [--cli-output-rows=profiles]"
     util.WritePrint(write, FormatPrint(FormatWithParams, configureListTip, configureListCommand, Params))
-    configureHelpParamPrint(ConfigureListParam, write)
+    configureHelpParamPrint(ConfigureListParamForCheck, write)
 }
 
 func configureTestHelp(write io.Writer) {
@@ -1295,30 +1301,33 @@ func configureTestHelp(write io.Writer) {
 
 func configureShowHelp(write io.Writer) {
     configureShowTip := util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)
-    configureShowCommand := "hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]"
+    configureShowCommand := "hcloud configure show --cli-profile=profileName [--cli-output-cols=name,mode,accessKeyId,secretAccessKey]"
     fmt.Fprint(write, FormatPrint(FormatWithParams, configureShowTip, configureShowCommand, Params))
-    configureHelpParamPrint(configureShowParam, write)
+    configureHelpParamPrint(configureShowParamForCheck, write)
 }
 
 func configureHelpParamPrint(params []string, write io.Writer) {
     for _, param := range params {
         required := OptionalStr
-        if param == ProfileField {
+        if standardParamWithCli, ok := ReservedParamLib[param]; ok {
+            param = standardParamWithCli
+        }
+        if param == ProfileFieldWithCli {
             required = RequiredStr
         }
-        if param == CustomFlag {
-            util.WritePrint(write, "  --%v <%v>\n    %v    bool      %v\n", param, ReservedParamLib[param], required, util.GetMessage(ReservedParamOptions[param]))
+        if util.IsElemInSlice(param, BooleanTypeParamForHelp) {
+            util.WritePrint(write, "  --%v\n    %v    bool      %v\n", param, required, util.GetMessage(ReservedParamOptions[param]))
         } else {
-            util.WritePrint(write, "  --%v <%v>\n    %v    string    %v\n", param, ReservedParamLib[param], required, util.GetMessage(ReservedParamOptions[param]))
+            util.WritePrint(write, "  --%v\n    %v    string    %v\n", param, required, util.GetMessage(ReservedParamOptions[param]))
         }
     }
 }
 
 func configureDeleteHelp(write io.Writer) {
     configureDeleteTip := util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)
-    configureDeleteCommand := "hcloud configure delete --profile=profileName"
+    configureDeleteCommand := "hcloud configure delete --cli-profile=profileName"
     fmt.Fprint(write, FormatPrint(FormatWithParams, configureDeleteTip, configureDeleteCommand, Params))
-    configureHelpParamPrint(configureDeleteParam, write)
+    configureHelpParamPrint(configureDeleteParamForCheck, write)
 }
 
 // configure级命令的帮助信息
@@ -1365,8 +1374,8 @@ func GetOutPutParamsFromMap(outputInfo *util.OutputInfo, paramMap meta.UserParam
         return targetValue
     }
 
-    for k, v := range OutputFormatParams {
-        paramKey, paramValue := getReservedParamAndDeleteRedundant(paramMap, v)
+    for k, outputFormatParam := range OutputFormatParams {
+        paramKey, paramValue := getReservedParamAndDeleteRedundant(paramMap, outputFormatParam)
         SetOutputParamKey(outputInfo, paramKey)
         targetValue[k] = paramValue.Value
     }
@@ -1374,11 +1383,11 @@ func GetOutPutParamsFromMap(outputInfo *util.OutputInfo, paramMap meta.UserParam
 }
 
 func SetOutputParamKey(outputInfo *util.OutputInfo, paramKey string) {
-    if paramKey == OutputColsWithCli {
+    if paramKey == OutputColsWithCli || paramKey == OutputCols {
         outputInfo.TableColsKey = paramKey
-    } else if paramKey == OutputRowsWithCli {
+    } else if paramKey == OutputRowsWithCli || paramKey == OutputRows {
         outputInfo.TableRowsKey = paramKey
-    } else if paramKey == JsonFilterWithCli {
+    } else if paramKey == JsonFilterWithCli || paramKey == JsonFilter {
         outputInfo.JsonFilterKey = paramKey
     }
 }

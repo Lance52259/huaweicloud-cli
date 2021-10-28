@@ -12,6 +12,7 @@ const (
     configFile                 = "config.json"
     DefaultProfile             = "default"
     Colon                      = ":"
+    Ellipsis                   = "..."
     RequiredStr                = "required"
     OptionalStr                = "optional"
     TrueStr                    = "true"
@@ -55,7 +56,7 @@ const (
     OutputRowsWithCli          = "cli-output-rows"
     OutputColsWithCli          = "cli-output-cols"
     OutputNumWithCli           = "cli-output-num"
-    langWithCli                = "cli-lang"
+    LangWithCli                = "cli-lang"
     SecurityTokenWithCli       = "cli-security-token"
     ModeWithCli                = "cli-mode"
     ProfileFieldWithCli        = "cli-profile"
@@ -68,8 +69,8 @@ const (
     ConnectTimeoutWithCli      = "cli-connect-timeout"
     RetryCountWithCli          = "cli-retry-count"
     JsonFilterWithCli          = "cli-json-filter"
-    customFlagWithCli          = "cli-custom"
-    customKeyWithCli           = "cli-custom-key"
+    CustomFlagWithCli          = "cli-custom"
+    CustomKeyWithCli           = "cli-custom-key"
     CLIParamPrefix             = "cli-"
     InitOperation              = "init"
     ListOperation              = "list"
@@ -157,24 +158,26 @@ var (
     UserAgentValue           = "HCloud/%s ( %s, %s )"
     nonParam                 []string
     ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
-        SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount, XAuthToken, SecurityToken, JsonFilter}
-    ConfigureCmd       = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation}
-    configureInitParam = []string{AccessKey, SecretKey, Region}
-    configureSetParam  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
+        SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount,
+        XAuthToken, SecurityToken, JsonFilter}
+    ConfigureCmd               = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation}
+    configureInitParamForCheck = []string{AccessKey, SecretKey, Region}
+    configureSetParamForCheck  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
         Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify}
-    configureShowParam            = []string{ProfileField, OutputRows, OutputCols, OutputNum, JsonFilter, CustomFlag}
-    ConfigureListParam            = []string{OutputRows, OutputCols, OutputNum, JsonFilter, CustomFlag}
-    OutputFormatParams            = []string{OutputRows, OutputCols, OutputNum, JsonFilter}
-    configureDeleteParam          = []string{ProfileField, CustomFlag, customKey}
-    CompleteCmd                   = []string{On, Off}
-    IntTypeParam                  = []string{ReadTimeout, ConnectTimeout, RetryCount, maxFileSize, maxFileNum, retentionPeriod}
-    LogCmd                        = []string{SetOperation, ShowOperation}
-    LogSetParam                   = []string{level, maxFileSize, maxFileNum, retentionPeriod}
-    levelList                     = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
-    langList                      = []string{util.LangCn, util.LangEn}
-    BoolValueList                 = []string{FalseStr, TrueStr}
+    configureShowParamForCheck   = []string{ProfileField, OutputRows, OutputCols, OutputNum, JsonFilter, CustomFlag}
+    ConfigureListParamForCheck   = []string{OutputRows, OutputCols, OutputNum, JsonFilter, CustomFlag}
+    configureDeleteParamForCheck = []string{ProfileField, CustomFlag, customKey}
+    LogSetParamForCheck          = []string{level, maxFileSize, maxFileNum, retentionPeriod}
+    OutputFormatParams           = []string{OutputRows, OutputCols, OutputNum, JsonFilter}
+    CompleteCmd                  = []string{On, Off}
+    TemplateCmd                  = []string{ListOperation, DownloadOperation}
+    LogCmd                       = []string{SetOperation, ShowOperation}
+    IntTypeParamForHelp          = []string{ReadTimeoutWithCli, ConnectTimeoutWithCli, RetryCountWithCli, maxFileSize, maxFileNum, retentionPeriod}
+    BooleanTypeParamForHelp      = []string{CustomFlagWithCli, SkipSecureVerify}
+    levelList                    = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
+    langList                     = []string{util.LangCn, util.LangEn}
+    BoolValueList                = []string{FalseStr, TrueStr}
     modeList                      = []string{"AKSK", "token"}
-    TemplateCmd                   = []string{ListOperation, DownloadOperation}
     TemplateListParamForCheck     = []string{OutputRows, OutputCols, OutputNum, JsonFilter, ProfileField, SkipSecureVerify}
     TemplateDownloadParamForCheck = []string{TemplateId, DownloadPath, SkipSecureVerify, ProfileField}
     updateParamForCheck           = []string{SkipSecureVerify, ProfileField}
@@ -232,16 +235,16 @@ var (
 
     ConfigureParams = map[string][]string{
         InitOperation:   nonParam,
-        SetOperation:    configureSetParam,
-        ShowOperation:   configureShowParam,
-        DeleteOperation: configureDeleteParam,
-        ListOperation:   ConfigureListParam,
+        SetOperation:    configureSetParamForCheck,
+        ShowOperation:   configureShowParamForCheck,
+        DeleteOperation: configureDeleteParamForCheck,
+        ListOperation:   ConfigureListParamForCheck,
         TestOperation:   nonParam,
     }
 
     LogParams = map[string][]string{
         ShowOperation: nonParam,
-        SetOperation:  LogSetParam,
+        SetOperation:  LogSetParamForCheck,
     }
 
     AKSKConfigureParamMessage = map[string]string{
@@ -262,7 +265,7 @@ var (
         ProfileField:    ProfileFieldWithCli,
         Mode:            ModeWithCli,
         JsonInput:       JsonInputWithCli,
-        Lang:            langWithCli,
+        Lang:            LangWithCli,
         SecurityToken:   SecurityTokenWithCli,
         OutputCols:      OutputColsWithCli,
         OutputRows:      OutputRowsWithCli,
@@ -272,45 +275,45 @@ var (
         ConnectTimeout:  ConnectTimeoutWithCli,
         RetryCount:      RetryCountWithCli,
         JsonFilter:      JsonFilterWithCli,
-        CustomFlag:      customFlagWithCli,
-        customKey:       customKeyWithCli,
+        CustomFlag:      CustomFlagWithCli,
+        customKey:       CustomKeyWithCli,
     }
 
     ReservedParamOptions = map[string]string{
-        ProfileField:     util.MSG_PROFILE_USAGE_TIP,
-        Mode:             util.MSG_MODE_USAGE_TIP,
-        Debug:            util.MSG_DEBUG_USAGE_TIP,
-        Interactive:      util.MSG_INTERACTIVE_USAGE_TIP,
-        Region:           util.MSG_REGION_USAGE_TIP,
-        SystemProjectId:  util.MSG_PROJECTID_USAGE_TIP,
-        Help:             util.MSG_HELP_USAGE_TIP,
-        JsonInput:        util.MSG_JSONINPUT_USAGE_TIP,
-        OutputCols:       util.MSG_OUTPUT_COLS_USAGE_TIP,
-        OutputRows:       util.MSG_OUTPUT_ROWS_USAGE_TIP,
-        OutputNum:        util.MSG_OUTPUT_NUM_USAGE_TIP,
-        AccessKey:        util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP,
-        SecretKey:        util.MSG_OUTPUT_SECRETKEY_USAGE_TIP,
-        UserName:         util.MSG_OUTPUT_USERNAME_USAGE_TIP,
-        Password:         util.MSG_OUTPUT_PASSWORD_USAGE_TIP,
-        Domain:           util.MSG_OUTPUT_DOMAIN_USAGE_TIP,
-        DomainId:         util.MSG_OUTPUT_DOMAINID_USAGE_TIP,
-        Lang:             util.MSG_LANG_USAGE_TIP,
-        SecurityToken:    util.MSG_SECURITY_TOKEN_USAGE_TIP,
-        XAuthToken:       util.MSG_X_AUTH_TOKEN_USAGE_TIP,
-        ReadTimeout:      util.MSG_READ_TIMEOUT_USAGE_TIP,
-        ConnectTimeout:   util.MSG_CONNECT_TIMEOUT_USAGE_TIP,
-        DryRun:           util.MSG_DRYRUN_USAGE_TIP,
-        RetryCount:       util.MSG_RETRY_COUNT_USAGE_TIP,
-        level:            util.MSG_LOG_LEVEL_USAGE_TIP,
-        maxFileSize:      util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP,
-        maxFileNum:       util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP,
-        retentionPeriod:  util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP,
-        JsonFilter:       util.MSG_JSON_FILTER_USAGE_TIP,
-        TemplateId:       util.MSG_TEMPLATE_ID_USAGE_TIP,
-        DownloadPath:     util.MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP,
-        CustomFlag:       util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP,
-        customKey:        util.MSG_CUSTOM_PARAM_KEY_USAGE_TIP,
-        SkipSecureVerify: util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP,
+        ProfileFieldWithCli:    util.MSG_PROFILE_USAGE_TIP,
+        ModeWithCli:            util.MSG_MODE_USAGE_TIP,
+        Debug:                  util.MSG_DEBUG_USAGE_TIP,
+        Interactive:            util.MSG_INTERACTIVE_USAGE_TIP,
+        RegionWithCli:          util.MSG_REGION_USAGE_TIP,
+        SystemProjectIdWithCli: util.MSG_PROJECTID_USAGE_TIP,
+        Help:                   util.MSG_HELP_USAGE_TIP,
+        JsonInputWithCli:       util.MSG_JSONINPUT_USAGE_TIP,
+        OutputColsWithCli:      util.MSG_OUTPUT_COLS_USAGE_TIP,
+        OutputRowsWithCli:      util.MSG_OUTPUT_ROWS_USAGE_TIP,
+        OutputNumWithCli:       util.MSG_OUTPUT_NUM_USAGE_TIP,
+        AccessKeyWithCli:       util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP,
+        SecretKeyWithCli:       util.MSG_OUTPUT_SECRETKEY_USAGE_TIP,
+        UserNameWithCli:        util.MSG_OUTPUT_USERNAME_USAGE_TIP,
+        PasswordWithCli:        util.MSG_OUTPUT_PASSWORD_USAGE_TIP,
+        DomainWithCli:          util.MSG_OUTPUT_DOMAIN_USAGE_TIP,
+        DomainIdWithCli:        util.MSG_OUTPUT_DOMAINID_USAGE_TIP,
+        LangWithCli:            util.MSG_LANG_USAGE_TIP,
+        SecurityTokenWithCli:   util.MSG_SECURITY_TOKEN_USAGE_TIP,
+        XAuthTokenWithCli:      util.MSG_X_AUTH_TOKEN_USAGE_TIP,
+        ReadTimeoutWithCli:     util.MSG_READ_TIMEOUT_USAGE_TIP,
+        ConnectTimeoutWithCli:  util.MSG_CONNECT_TIMEOUT_USAGE_TIP,
+        DryRun:                 util.MSG_DRYRUN_USAGE_TIP,
+        RetryCountWithCli:      util.MSG_RETRY_COUNT_USAGE_TIP,
+        level:                  util.MSG_LOG_LEVEL_USAGE_TIP,
+        maxFileSize:            util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP,
+        maxFileNum:             util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP,
+        retentionPeriod:        util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP,
+        JsonFilterWithCli:      util.MSG_JSON_FILTER_USAGE_TIP,
+        TemplateId:             util.MSG_TEMPLATE_ID_USAGE_TIP,
+        DownloadPath:           util.MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP,
+        CustomFlagWithCli:      util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP,
+        CustomKeyWithCli:       util.MSG_CUSTOM_PARAM_KEY_USAGE_TIP,
+        SkipSecureVerify:       util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP,
     }
 
     configureParamsLen = map[string]int{

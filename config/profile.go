@@ -117,37 +117,33 @@ func (p *Profile) SetRetryCount(retryCountParamKey string, retryCountParamValue 
 
 // 设置profile的skipSecureVerify值
 func (p *Profile) SetSkipSecureVerify(skipSecureVerifyKey string, skipSecureVerifyValue string) error {
-    if skipSecureVerifyValue != util.NullString {
-        if !util.IsElemInSlice(skipSecureVerifyValue, BoolValueList) {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, skipSecureVerifyKey, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
+    if skipSecureVerifyValue == util.NullString {
+        return nil
+    }
+    if !util.IsElemInSlice(skipSecureVerifyValue, BoolValueList) {
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, skipSecureVerifyKey, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
+    }
+    if skipSecureVerifyValue == TrueStr {
+        skipFlag, err := AskSkipSecureVerify(true)
+        if err != nil {
+            return err
         }
-        if skipSecureVerifyValue == TrueStr {
-            skipFlag, err := AskSkipSecureVerify(true)
-            if err != nil {
-                return err
-            }
-            if skipFlag {
-                util.CliLogError(util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
-                p.SkipSecureVerify = TrueStr
-            } else {
-                if p.SkipSecureVerify == TrueStr {
-                    util.CliLogError(util.GetMessageWithOneParam(util.MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
-                }
-                p.SkipSecureVerify = FalseStr
-            }
-            return nil
-        }
-        if p.SkipSecureVerify == TrueStr {
-            util.CliLogError(util.GetMessageWithOneParam(util.MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
-        }
-        p.SkipSecureVerify = FalseStr
-    } else {
-        if util.InnerRequestFlag {
+        if skipFlag {
+            util.CliLogError(util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
             p.SkipSecureVerify = TrueStr
         } else {
+            if p.SkipSecureVerify == TrueStr {
+                util.CliLogError(util.GetMessageWithOneParam(util.MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
+            }
             p.SkipSecureVerify = FalseStr
         }
+        return nil
     }
+    if p.SkipSecureVerify == TrueStr {
+        util.CliLogError(util.GetMessageWithOneParam(util.MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
+    }
+    p.SkipSecureVerify = FalseStr
+
     return nil
 }
 
@@ -340,11 +336,11 @@ func (p Profile) IsValid() error {
     switch p.AuthMode {
     case meta.AkSk:
         if !p.IsAKSKValid() {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.AkSk), AccessKey+util.Comma+SecretKey))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
         }
     case meta.XAuthToken:
         if len(p.XAuthToken) == 0 {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthToken))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthTokenWithCli))
         }
     default:
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, modeOptions))

@@ -45,14 +45,14 @@ func TestAutoCompletion(t *testing.T) {
     complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
     suggests = complete.AutoCompletion()
     assert.Len(t, suggests, 1)
-    assert.Contains(t, suggests[0].Text, paramRegionWithCliEqual)
+    assert.Contains(t, suggests[0].Text, paramRegionWithCli+util.EqualSign)
 
     commandLind = "hcloud HWCloudCliTest Add"
     complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
     suggests = complete.AutoCompletion()
     assert.Contains(t, suggests, prompt.Suggest{Text: "AddCorpPattern", Description: "AddCorpPattern"})
 
-    commandLind = "hcloud --lang="
+    commandLind = "hcloud --cli-lang="
     complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
     suggests = complete.AutoCompletion()
     assert.Len(t, suggests, 0)
@@ -62,7 +62,7 @@ func TestAutoCompletion(t *testing.T) {
     suggests = complete.AutoCompletion()
     assert.Len(t, suggests, 0)
 
-    commandLind = "hcloud --mode="
+    commandLind = "hcloud --cli-mode="
     complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
     suggests = complete.AutoCompletion()
     assert.Len(t, suggests, 2)
@@ -95,35 +95,35 @@ func TestSortPromptSuggest(t *testing.T) {
 }
 
 func TestGetPromptSuggest(t *testing.T) {
-    paramList := []string{paramProfile, util.ParamInteractive}
+    paramList := []string{paramProfileWithCli, util.ParamInteractive}
     complete := &Complete{}
     result := complete.getPromptSuggest(paramList, false)
     expectedResult := []prompt.Suggest{
-        {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
         {Text: util.ParamInteractive, Description: util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP)},
     }
     assert.Equal(t, expectedResult, result)
 
-    complete.Parameter = []string{"--deBug", "--region=xx"}
-    result = complete.getPromptSuggest(paramCommand, false)
+    complete.Parameter = []string{"--deBug", "--cli-region=xx"}
+    result = complete.getPromptSuggest(paramCommandForComplete, false)
     assert.Len(t, result, 23)
     assert.NotContains(t, result, prompt.Suggest{Text: util.ParamDebug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIP)})
-    assert.NotContains(t, result, prompt.Suggest{Text: paramRegion, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)})
-    assert.Contains(t, result, prompt.Suggest{Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
+    assert.NotContains(t, result, prompt.Suggest{Text: paramRegionWithCli, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)})
+    assert.Contains(t, result, prompt.Suggest{Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
 
-    complete.Parameter = []string{"--help", "--region=xx"}
-    result = complete.getPromptSuggest(paramCommand, false)
+    complete.Parameter = []string{"--help", "--cli-region=xx"}
+    result = complete.getPromptSuggest(paramCommandForComplete, false)
     assert.Len(t, result, 0)
 
-    complete.Parameter = []string{"--Debug", "--level=ss", "--profile=xx"}
-    result = complete.getPromptSuggest(paramCommand, false)
+    complete.Parameter = []string{"--Debug", "--level=ss", "--cli-profile=xx"}
+    result = complete.getPromptSuggest(paramCommandForComplete, false)
     assert.Len(t, result, 23)
-    assert.Contains(t, result, prompt.Suggest{Text: paramUserName, Description: util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP)})
+    assert.Contains(t, result, prompt.Suggest{Text: paramUserNameWithCli, Description: util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP)})
 
-    complete.Parameter = []string{"--mode=AKSK", "--profile=xx"}
-    result = complete.getPromptSuggest(configureSetParam, true)
+    complete.Parameter = []string{"--cli-mode=AKSK", "--cli-profile=xx"}
+    result = complete.getPromptSuggest(configureSetParamForComplete, true)
     assert.Len(t, result, 12)
-    assert.NotContains(t, result, prompt.Suggest{Text: paramCustomFlag, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)})
+    assert.NotContains(t, result, prompt.Suggest{Text: paramCustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)})
 }
 
 func TestParseLineForAutoCompletion(t *testing.T) {
@@ -222,41 +222,41 @@ var (
 
 func forGetConfigOrLogParamTest() map[string][]prompt.Suggest {
     configSetResult = []prompt.Suggest{
-        {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
-        {Text: paramMode, Description: util.GetMessage(util.MSG_MODE_USAGE_TIP)},
-        {Text: paramRegion, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)},
-        {Text: paramAccessKey, Description: util.GetMessage(util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP)},
-        {Text: paramSecretKey, Description: util.GetMessage(util.MSG_OUTPUT_SECRETKEY_USAGE_TIP)},
-        {Text: paramXAuthToken, Description: util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIP)},
-        {Text: paramSecurityToken, Description: util.GetMessage(util.MSG_SECURITY_TOKEN_USAGE_TIP)},
-        {Text: paramLang, Description: util.GetMessage(util.MSG_LANG_USAGE_TIP)},
-        {Text: paramProjectId, Description: util.GetMessage(util.MSG_PROJECTID_USAGE_TIP)},
-        {Text: paramDomainId, Description: util.GetMessage(util.MSG_OUTPUT_DOMAINID_USAGE_TIP)},
-        {Text: paramCustomFlag, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
-        {Text: paramConnectTimeOut, Description: util.GetMessage(util.MSG_CONNECT_TIMEOUT_USAGE_TIP)},
-        {Text: paramReadTimeOut, Description: util.GetMessage(util.MSG_READ_TIMEOUT_USAGE_TIP)},
-        {Text: paramRetryCount, Description: util.GetMessage(util.MSG_RETRY_COUNT_USAGE_TIP)},
+        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+        {Text: paramModeWithCli, Description: util.GetMessage(util.MSG_MODE_USAGE_TIP)},
+        {Text: paramRegionWithCli, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)},
+        {Text: paramAccessKeyWithCli, Description: util.GetMessage(util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP)},
+        {Text: paramSecretKeyWithCli, Description: util.GetMessage(util.MSG_OUTPUT_SECRETKEY_USAGE_TIP)},
+        {Text: paramXAuthTokenWithCli, Description: util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIP)},
+        {Text: paramSecurityTokenWithCli, Description: util.GetMessage(util.MSG_SECURITY_TOKEN_USAGE_TIP)},
+        {Text: paramLangWithCli, Description: util.GetMessage(util.MSG_LANG_USAGE_TIP)},
+        {Text: paramProjectIdWithCli, Description: util.GetMessage(util.MSG_PROJECTID_USAGE_TIP)},
+        {Text: paramDomainIdWithCli, Description: util.GetMessage(util.MSG_OUTPUT_DOMAINID_USAGE_TIP)},
+        {Text: paramCustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
+        {Text: paramConnectTimeOutWithCli, Description: util.GetMessage(util.MSG_CONNECT_TIMEOUT_USAGE_TIP)},
+        {Text: paramReadTimeOutWithCli, Description: util.GetMessage(util.MSG_READ_TIMEOUT_USAGE_TIP)},
+        {Text: paramRetryCountWithCli, Description: util.GetMessage(util.MSG_RETRY_COUNT_USAGE_TIP)},
         {Text: paramSkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)},
     }
     configListResult = []prompt.Suggest{
-        {Text: paramOutputRows, Description: util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP)},
-        {Text: paramOutputCols, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
-        {Text: paramOutputNum, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
-        {Text: paramJsonFilter, Description: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP)},
-        {Text: paramCustomFlag, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
+        {Text: paramOutputRowsWithCli, Description: util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP)},
+        {Text: paramOutputColsWithCli, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
+        {Text: paramOutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
+        {Text: paramJsonFilterWithCli, Description: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP)},
+        {Text: paramCustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
     }
     configShowResult = []prompt.Suggest{
-        {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
-        {Text: paramOutputRows, Description: util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP)},
-        {Text: paramOutputCols, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
-        {Text: paramOutputNum, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
-        {Text: paramJsonFilter, Description: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP)},
-        {Text: paramCustomFlag, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
+        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+        {Text: paramOutputRowsWithCli, Description: util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP)},
+        {Text: paramOutputColsWithCli, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
+        {Text: paramOutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
+        {Text: paramJsonFilterWithCli, Description: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP)},
+        {Text: paramCustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
     }
     configDeleteResult = []prompt.Suggest{
-        {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
-        {Text: paramCustomFlag, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
-        {Text: paramCustomKey, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIP)},
+        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+        {Text: paramCustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
+        {Text: paramCustomKeyWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_KEY_USAGE_TIP)},
     }
     logSetResult = []prompt.Suggest{
         {Text: paramLevel, Description: util.GetMessage(util.MSG_LOG_LEVEL_USAGE_TIP)},
@@ -275,17 +275,17 @@ func forGetConfigOrLogParamTest() map[string][]prompt.Suggest {
 
 func forGetTemplateParamTest() map[string][]prompt.Suggest {
     templateListResult = []prompt.Suggest{
-        {Text: paramOutputRows, Description: util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP)},
-        {Text: paramOutputCols, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
-        {Text: paramOutputNum, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
-        {Text: paramJsonFilter, Description: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP)},
-        {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+        {Text: paramOutputRowsWithCli, Description: util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP)},
+        {Text: paramOutputColsWithCli, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
+        {Text: paramOutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
+        {Text: paramJsonFilterWithCli, Description: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP)},
+        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
         {Text: paramSkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)},
     }
     templateDownloadResult = []prompt.Suggest{
         {Text: paramTemplateId, Description: util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIP)},
         {Text: paramDownloadPath, Description: util.GetMessage(util.MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP)},
-        {Text: paramProfile, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
         {Text: paramSkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)},
     }
     return map[string][]prompt.Suggest{
@@ -524,55 +524,55 @@ func TestCompleteSysParamValues(t *testing.T) {
     suggests = complete.completeSysParamValues(false)
     assert.Len(t, suggests, 0)
 
-    complete.CurrentArgs = "--lang="
+    complete.CurrentArgs = "--cli-lang="
     suggests = complete.completeSysParamValues(false)
     assert.Len(t, suggests, 2)
-    assert.Equal(t, "--lang=\"cn\"", suggests[0].Text)
-    assert.Equal(t, "--lang=\"en\"", suggests[1].Text)
+    assert.Equal(t, "--cli-lang=\"cn\"", suggests[0].Text)
+    assert.Equal(t, "--cli-lang=\"en\"", suggests[1].Text)
 
-    complete.CurrentArgs = "--custom="
+    complete.CurrentArgs = "--cli-custom="
     suggests = complete.completeSysParamValues(false)
     assert.Len(t, suggests, 2)
-    assert.Equal(t, "--custom=\"false\"", suggests[0].Text)
-    assert.Equal(t, "--custom=\"true\"", suggests[1].Text)
+    assert.Equal(t, "--cli-custom=\"false\"", suggests[0].Text)
+    assert.Equal(t, "--cli-custom=\"true\"", suggests[1].Text)
 
     suggests = complete.completeSysParamValues(true)
     assert.Len(t, suggests, 1)
-    assert.Equal(t, "--custom=\"false\"", suggests[0].Text)
+    assert.Equal(t, "--cli-custom=\"false\"", suggests[0].Text)
 }
 
 func TestCheckSysParamLegal(t *testing.T) {
-    complete := &Complete{Parameter: []string{"--access-key=", "--Help"}, CurrentArgs: "--lang"}
-    legal := complete.checkSysParamLegal(paramCommand, false)
+    complete := &Complete{Parameter: []string{"--cli-access-key=", "--Help"}, CurrentArgs: "--cli-lang"}
+    legal := complete.checkSysParamLegal(paramCommandForComplete)
     assert.True(t, legal)
 
-    complete.CurrentArgs = "--lang="
-    legal = complete.checkSysParamLegal(paramCommand, false)
+    complete.CurrentArgs = "--cli-lang="
+    legal = complete.checkSysParamLegal(paramCommandForComplete)
     assert.False(t, legal)
 
-    complete.Parameter = []string{"--access-key=ss", "--help", "--level=info"}
+    complete.Parameter = []string{"--cli-access-key=ss", "--help", "--level=info"}
     complete.CurrentArgs = "--profile="
-    legal = complete.checkSysParamLegal(paramCommand, false)
+    legal = complete.checkSysParamLegal(paramCommandForComplete)
     assert.False(t, legal)
 
     complete.Parameter = []string{"-Y", "--debug"}
     complete.CurrentArgs = "--c"
-    legal = complete.checkSysParamLegal([]string{clear}, false)
+    legal = complete.checkSysParamLegal([]string{clear})
     assert.True(t, legal)
 
-    complete.Parameter = []string{"--access-key=ss", "--help", "--region=xx"}
-    complete.CurrentArgs = "--profile="
+    complete.Parameter = []string{"--cli-access-key=ss", "--help", "--cli-region=xx"}
+    complete.CurrentArgs = "--cli-profile="
     confParameter, ok := confParameters[config.SetOperation]
     assert.True(t, ok)
     if !ok {
         return
     }
-    legal = complete.checkSysParamLegal(confParameter, false)
+    legal = complete.checkSysParamLegal(confParameter)
     assert.True(t, legal)
 
-    complete.Parameter = []string{"--custom=true", "--help", "--region=xx"}
-    legal = complete.checkSysParamLegal(confParameter, true)
-    assert.False(t, legal)
+    complete.Parameter = []string{"--cli-custom=true", "--help", "--cli-region=xx"}
+    legal = complete.checkSysParamLegal(confParameter)
+    assert.True(t, legal)
 }
 
 func TestServiceAutoComplete(t *testing.T) {
@@ -635,7 +635,7 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
     assert.Len(t, suggests, 3)
     assert.True(t, matched)
 
-    suggests, matched = buildSysParamValueSuggest(config.Lang, false, userParam)
+    suggests, matched = buildSysParamValueSuggest(config.LangWithCli, false, userParam)
     assert.Len(t, suggests, 2)
     assert.True(t, matched)
 
@@ -645,11 +645,11 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
     _ = meta.SetDefaultPath()
     configPath := filepath.Join(meta.GetRootPath(), "config.json")
     util.RemovePath(configPath)
-    suggests, matched = buildSysParamValueSuggest(config.ProfileField, true, userParam)
+    suggests, matched = buildSysParamValueSuggest(config.ProfileFieldWithCli, true, userParam)
     assert.Len(t, suggests, 0)
     assert.True(t, matched)
 
-    suggests, matched = buildSysParamValueSuggest(config.CustomFlag, true, userParam)
+    suggests, matched = buildSysParamValueSuggest(config.CustomFlagWithCli, true, userParam)
     assert.Len(t, suggests, 1)
     assert.True(t, matched)
 }
@@ -701,7 +701,7 @@ func TestCompleteProjectID(t *testing.T) {
     completed = completeProjectID("Test", param)
     assert.False(t, completed)
 
-    param.ParamName = paramProjectId
+    param.ParamName = paramProjectIdWithCli
     completed = completeProjectID("Test", param)
     assert.False(t, completed)
 

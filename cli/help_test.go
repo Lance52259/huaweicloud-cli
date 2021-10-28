@@ -20,46 +20,46 @@ var cliHelp = `参数选项:
     执行校验后打印请求包体,跳过实际运行
   --interactive
     进入交互式模式
-  --region <cli-region>
+  --cli-region
     区域
-  --access-key <cli-access-key>
+  --cli-access-key
     AKSK模式时需要的参数Access Key Id,可使用` + "`hcloud configure set`" + `命令配置在文件中
-  --secret-key <cli-secret-key>
+  --cli-secret-key
     AKSK模式时需要的参数Secret Access Key,可使用` + "`hcloud configure set`" + `命令配置在文件中
-  --X-Auth-Token <cli-x-auth-token>
+  --cli-x-auth-token
     系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
-  --security-token <cli-security-token>
+  --cli-security-token
     用户获取的临时token,必须和临时AK/SK同时使用
-  --username <cli-username>
+  --cli-username
     用户名
-  --password <cli-password>
+  --cli-password
     用户密码
-  --domain <cli-domain>
+  --cli-domain
     账号名称
-  --domain-id <cli-domain-id>
+  --cli-domain-id
     账号ID
-  --project-id <cli-project-id>
+  --cli-project-id
     项目ID
-  --profile <cli-profile>
-    指定profile
-  --mode <cli-mode>
+  --cli-profile
+    指定配置项
+  --cli-mode
     指定认证模式,AKSK或者token
-  --jsonInput <cli-jsonInput>
+  --cli-jsonInput
     指定JSON文件的方式设置参数
-  --output-cols <cli-output-cols>
+  --cli-output-cols
     table输出时,指定需要打印的字段
-  --output-rows <cli-output-rows>
+  --cli-output-rows
     table输出时,指定需要打印的层级
-  --output-num <cli-output-num>
+  --cli-output-num
     table输出时,是否打印行号
-  --json-filter <cli-json-filter>
+  --cli-json-filter
     json输出时,对json结果执行JMESPath查询
-  --connect-timeout <cli-connect-timeout>
-    请求连接超时时间(秒)
-  --read-timeout <cli-read-timeout>
-    I/O超时时间(秒)
-  --retry-count <cli-retry-count>
-    请求连接重试次数
+  --cli-connect-timeout
+    请求连接超时时间(秒),min=1,max=30
+  --cli-read-timeout
+    I/O超时时间(秒),min=1,max=60
+  --cli-retry-count
+    请求连接重试次数,min=0,max=5
   --cli-skip-secure-verify
     跳过https请求证书验证(不建议)
 `
@@ -90,10 +90,11 @@ func TestServiceSupport(t *testing.T) {
 }
 
 func TestSystemHelp(t *testing.T) {
+    SetInnerRequestFlag()
     write.Reset()
     SystemHelp(false, write)
     assert.Contains(t, write.String(), "hcloud [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]")
-    assert.Contains(t, write.String(), "hcloud Anti-DDoS ListDDosStatus --region=xxx")
+    assert.Contains(t, write.String(), "hcloud Anti-DDoS ListDDosStatus --cli-region=xxx")
     assert.Contains(t, write.String(), "IAM")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log")

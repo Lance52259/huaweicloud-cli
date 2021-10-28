@@ -435,7 +435,7 @@ func getRegionForYaml(command *Command, params meta.UserParams) (*meta.UserParam
             if command.isHelp {
                 return &meta.UserParamValue{}, config.IndexInitValue, nil
             }
-            return &meta.UserParamValue{}, config.IndexInitValue, err
+            return &meta.UserParamValue{}, config.IndexInitValue, util.UseError.FormatError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
         }
         command.customProfile = &profile
     }
@@ -1087,7 +1087,7 @@ func processServiceCommand(context *Context) {
     // 校验入参中的timeout参数是否合法
     if !context.command.isHelp {
         if err := checkTimeoutParams(context); err != nil {
-            util.UseError.Errorln(err)
+            util.Errorln(err)
             return
         }
     }

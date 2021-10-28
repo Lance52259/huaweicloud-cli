@@ -63,7 +63,7 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
         return complete.serviceAutoComplete(autoCompleteCommand)
     }
     // 校验当前已输入系统参数的合法性
-    if !complete.checkSysParamLegal(paramCommand, false) {
+    if !complete.checkSysParamLegal(paramCommandForComplete) {
         return resultList
     }
     if strings.Contains(currentArgs, util.EqualSign) {
@@ -71,7 +71,7 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
         return complete.completeSysParamValues(false)
     } else if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
         // 补全系统参数
-        return complete.getPromptSuggest(paramCommand, false)
+        return complete.getPromptSuggest(paramCommandForComplete, false)
     }
     // 获取所有服务
     if serviceDefinitionList, _, err := getAllService(autoCompleteCommand.isAutoComplete); err == nil {
@@ -109,7 +109,7 @@ func sortPromptSuggest(result []prompt.Suggest) {
 }
 
 // 补全系统命令参数，对已输入参数key校验（即当前命令是否允许输入该参数）
-func (complete *Complete) checkSysParamLegal(paramCommand []string, isSkipCustomFlag bool) bool {
+func (complete *Complete) checkSysParamLegal(paramCommand []string) bool {
     inputParam := make([]string, len(complete.Parameter))
     copy(inputParam, complete.Parameter)
     if isParam(complete.CurrentArgs) && strings.Contains(complete.CurrentArgs, util.EqualSign) {
@@ -117,10 +117,7 @@ func (complete *Complete) checkSysParamLegal(paramCommand []string, isSkipCustom
     }
     for _, param := range paramCommand {
         for i := len(inputParam) - 1; i >= 0; i-- {
-            inputParamKey, inputParamValue := getParamDetail(inputParam[i])
-            if isSkipCustomFlag && inputParamKey == config.CustomFlag && inputParamValue == config.TrueStr {
-                return false
-            }
+            inputParamKey, _ := getParamDetail(inputParam[i])
             if util.IsElemInSliceIgnoreCase(inputParamKey, cliSysParamWhiteList) || paramEqualsSysCommandParam(inputParamKey, param) {
                 inputParam = append(inputParam[:i], inputParam[i+1:]...)
             }
@@ -140,12 +137,12 @@ func (complete *Complete) getPromptSuggest(paramCommand []string, isConfigureSet
         return suggestList
     }
     for _, suggestParam := range paramCommand {
-        if isConfigureSet && suggestParam == paramCustomFlag {
+        if isConfigureSet && suggestParam == paramCustomFlagWithCli {
             continue
         }
         for _, param := range complete.Parameter {
             inputParamKey, inputParamValue := getParamDetail(param)
-            if paramEqualsSysCommandParam(inputParamKey, suggestParam) || isConflictsParam(inputParamKey, inputParamValue, suggestParam[2:]) {
+            if paramEqualsSysCommandParam(inputParamKey, suggestParam) || isConflictParam(inputParamKey, inputParamValue, suggestParam[2:]) {
                 flag = true
                 break
             }
@@ -162,28 +159,31 @@ func (complete *Complete) getPromptSuggest(paramCommand []string, isConfigureSet
 }
 
 // 避免提示互相冲突的参数
-func isConflictsParam(currentParamKey, currentParamValue string, suggestParam string) bool {
-    userConflictsParams := []string{config.AccessKey, config.SecretKey, config.SecurityToken, config.XAuthToken}
-    tableOutputParams := []string{config.OutputRows, config.OutputCols, config.OutputNum}
-    customConflictsParams := []string{config.Mode, config.Region, config.AccessKey, config.SecretKey, config.XAuthToken,
-        config.SecurityToken, config.Lang, config.SystemProjectId, config.DomainId, config.ReadTimeout, config.ConnectTimeout, config.RetryCount}
-    if currentParamKey == config.JsonFilter {
+func isConflictParam(currentParamKey, currentParamValue string, suggestParam string) bool {
+    userConflictParams := []string{config.AccessKeyWithCli, config.SecretKeyWithCli, config.SecurityTokenWithCli,
+        config.XAuthTokenWithCli}
+    userAuthenticationParams := []string{config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli}
+    tableOutputParams := []string{config.OutputRowsWithCli, config.OutputColsWithCli, config.OutputNumWithCli}
+    customConflictParams := []string{config.ModeWithCli, config.RegionWithCli, config.AccessKeyWithCli, config.SecretKeyWithCli,
+        config.XAuthTokenWithCli, config.SecurityTokenWithCli, config.LangWithCli, config.SystemProjectIdWithCli, config.DomainIdWithCli,
+        config.ReadTimeoutWithCli, config.ConnectTimeoutWithCli, config.RetryCountWithCli, config.SkipSecureVerify}
+    if currentParamKey == config.JsonFilterWithCli {
         return util.IsElemInSlice(suggestParam, tableOutputParams)
     }
     if util.IsElemInSlice(currentParamKey, tableOutputParams) {
-        return suggestParam == config.JsonFilter
+        return suggestParam == config.JsonFilterWithCli
     }
-    if util.IsElemInSlice(currentParamKey, userAuthentication) {
-        return util.IsElemInSlice(suggestParam, userConflictsParams)
+    if util.IsElemInSlice(currentParamKey, userAuthenticationParams) {
+        return util.IsElemInSlice(suggestParam, userConflictParams)
     }
-    if util.IsElemInSlice(currentParamKey, userConflictsParams) {
-        return util.IsElemInSlice(suggestParam, userAuthentication)
+    if util.IsElemInSlice(currentParamKey, userConflictParams) {
+        return util.IsElemInSlice(suggestParam, userAuthenticationParams)
     }
-    if currentParamKey == config.CustomFlag && unquoteValue(currentParamValue) == config.TrueStr {
-        return util.IsElemInSlice(suggestParam, customConflictsParams)
+    if currentParamKey == config.CustomFlagWithCli && unquoteValue(currentParamValue) == config.TrueStr {
+        return util.IsElemInSlice(suggestParam, customConflictParams)
     }
-    if util.IsElemInSlice(currentParamKey, customConflictsParams) {
-        return currentParamKey == config.CustomFlag
+    if util.IsElemInSlice(currentParamKey, customConflictParams) {
+        return currentParamKey == config.CustomFlagWithCli
     }
     return false
 }
@@ -268,7 +268,7 @@ func (complete *Complete) getSystemParam() []prompt.Suggest {
 // 校验和补全update命令的参数
 func (complete *Complete) completeUpdateParam() []prompt.Suggest {
     // 校验当前已输入的update命令参数的合法性
-    if !complete.checkSysParamLegal(updateParam, false) {
+    if !complete.checkSysParamLegal(updateParam) {
         return nil
     }
     if strings.Contains(complete.CurrentArgs, util.EqualSign) {
@@ -298,12 +298,12 @@ func (complete *Complete) getSystemCommandParam(serviceName, apiName string) []p
         if !ok {
             return nil
         }
-        // configure set 命令在交互模式下不提示custom参数
-        isSkipCustomFlag := util.InteractiveMode && serviceName == configureOperate && apiName == config.SetOperation
         // 校验当前已输入的configure/log/template命令参数的合法性
-        if !complete.checkSysParamLegal(sysParameter, isSkipCustomFlag) {
+        if !complete.checkSysParamLegal(sysParameter) {
             return nil
         }
+        // configure set 命令在交互模式下不提示custom参数
+        isSkipCustomFlag := util.InteractiveMode && serviceName == configureOperate && apiName == config.SetOperation
         if strings.Contains(complete.CurrentArgs, util.EqualSign) {
             return complete.completeSysParamValues(isSkipCustomFlag)
         }
@@ -328,7 +328,7 @@ func (complete *Complete) completeSysParamValues(isSkipCustomFlag bool) []prompt
     return paramSlice
 }
 
-// 补全系统参数的value值，例如：--lang，--level，--mode，--custom，--profile
+// 补全系统参数的value值，例如：--cli-lang，--level，--cli-mode，--cli-custom，--cli-profile
 func buildSysParamValueSuggest(currentParamKey string, isSkipCustomFlag bool, userParams meta.UserParams) ([]prompt.Suggest, bool) {
     paramSlice := make([]prompt.Suggest, 0)
     if sysParamValue, ok := config.SystemParamValue[currentParamKey]; ok {
@@ -341,7 +341,21 @@ func buildSysParamValueSuggest(currentParamKey string, isSkipCustomFlag bool, us
         }
         return paramSlice, true
     }
-    if currentParamKey != config.ProfileField {
+    for sysParamKey, sysParamValueList := range config.SystemParamValue {
+        sysParamKeyWithCli, ok := config.ReservedParamLib[sysParamKey]
+        if !ok || sysParamKeyWithCli != currentParamKey {
+            continue
+        }
+        if isSkipCustomFlag && currentParamKey == config.CustomFlagWithCli {
+            paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(config.FalseStr)})
+            return paramSlice, true
+        }
+        for _, value := range sysParamValueList {
+            paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(value)})
+        }
+        return paramSlice, true
+    }
+    if currentParamKey != config.ProfileFieldWithCli {
         return paramSlice, false
     }
     configuration, err := config.GetConfiguration()
@@ -440,16 +454,16 @@ func (complete *Complete) completeRegionValue(regionIndex int, region string, re
     var paramSlice []prompt.Suggest
     // 当错误的region值来自于cli-region时,且complete.CurrentArgs不是“--cli-region=”,说明region存在于complete.Parameter中，无法挽回，故不再提示任何内容；
     // 若complete.CurrentArgs为“--cli-region=”,会因为参数重复而终止提示；
-    if regionIndex == config.CliRegionInCommandMark && paramRegionWithCliEqual+region != complete.CurrentArgs {
+    if regionIndex == config.CliRegionInCommandMark && paramRegionWithCli+util.EqualSign+region != complete.CurrentArgs {
         return paramSlice
     }
 
-    regionKey := paramRegion + util.EqualSign
+    regionKey := paramRegionEqual
     // 1. 命令行中已输入“--cli-region=正确的region值的一半”,提示“--cli-region=正确的region值”
     // 2. 已存在“--region=错误的region值”,提示“--cli-region=正确的region值” (此处用于保证：命令中已输入“--region=错误的region值”的情况下，继续输入“--r”的时候，不会再次提示“--region”参数)
     // 3. 正在输入“--cli-regi...”时,提示“--cli-region=正确的region值”
-    if (regionIndex == config.CliRegionInCommandMark || (regionIndex == config.RegionInCommandMark && len(complete.Parameter) >= 1)) || strings.HasPrefix(paramRegionWithCliEqual, complete.CurrentArgs) {
-        regionKey = paramRegionWithCliEqual
+    if (regionIndex == config.CliRegionInCommandMark || (regionIndex == config.RegionInCommandMark && len(complete.Parameter) >= 1)) || strings.HasPrefix(paramRegionWithCli+util.EqualSign, complete.CurrentArgs) {
+        regionKey = paramRegionWithCli + util.EqualSign
     }
     for _, value := range regionList.RegionList {
         paramSlice = append(paramSlice, prompt.Suggest{Text: regionKey + strconv.Quote(value)})
@@ -566,7 +580,11 @@ func buildPromptProjectIdProfile(compContext *Context, currentProfile *config.Pr
     tempRegion := currentProfile.Region
     *currentProfile, err = getCurrentProfile(getProjectIdContext.options)
     if err != nil {
-        return err
+        agencyProfile, agencyErr := getEcsAgencyTempAKSK()
+        if agencyErr != nil {
+            return err
+        }
+        *currentProfile = agencyProfile
     }
     currentProfile.Region = tempRegion
     modeKey, modeValue := config.GetReservedParamValue(getProjectIdContext.options, config.Mode)
