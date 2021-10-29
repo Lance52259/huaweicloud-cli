@@ -81,13 +81,13 @@ func checkAndSetOutputParams(optionParams meta.UserParams, command *Command) err
     }
     var tableParam [4]string
     // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值; 3.json-filter的值
-    for k, outputFormatParam := range config.OutputFormatParams {
+    for index, outputFormatParam := range config.OutputFormatParams {
         paramKey, paramValue := config.GetReservedParamValue(optionParams, outputFormatParam)
         if len(paramKey) > 0 {
             if strings.TrimSpace(paramValue.Value) == util.NullString {
                 return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
             }
-            tableParam[k] = paramValue.Value
+            tableParam[index] = paramValue.Value
             config.SetOutputParamKey(command.Output, paramKey)
         }
     }

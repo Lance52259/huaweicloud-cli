@@ -41,11 +41,18 @@ func templateListHelp(write io.Writer) {
     templateListTip := util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIP)
     templateListCommand := "hcloud template list [--cli-output-rows=templates]"
     fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, templateListTip, templateListCommand, config.Params))
-    for _, param := range config.TemplateListParamForCheck {
+    printTemplateParamHelp(write, config.TemplateListParamForCheck)
+}
+
+// 打印template命令帮助信息中的参数
+func printTemplateParamHelp(write io.Writer, templateParams []string) {
+    for _, param := range templateParams {
         if paramWithCli, ok := config.ReservedParamLib[param]; ok {
             param = paramWithCli
         }
-        if param == config.SkipSecureVerify {
+        if param == config.TemplateId {
+            util.WritePrint(write, "  --%v\n    required    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
+        } else if param == config.SkipSecureVerify {
             util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
         } else {
             util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
@@ -57,18 +64,7 @@ func templateDownloadHelp(write io.Writer) {
     templateDownloadTip := util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIP)
     templateDownloadCommand := "hcloud template download --template-id=templateId [--download-path=downloadPath]"
     fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, templateDownloadTip, templateDownloadCommand, config.Params))
-    for _, param := range config.TemplateDownloadParamForCheck {
-        if paramWithCli, ok := config.ReservedParamLib[param]; ok {
-            param = paramWithCli
-        }
-        if param == config.TemplateId {
-            util.WritePrint(write, "  --%v \n    required    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
-        } else if param == config.SkipSecureVerify {
-            util.WritePrint(write, "  --%v \n    optional    bool      %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
-        } else {
-            util.WritePrint(write, "  --%v \n    optional    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
-        }
-    }
+    printTemplateParamHelp(write, config.TemplateDownloadParamForCheck)
 }
 
 // 列出所有模板的信息

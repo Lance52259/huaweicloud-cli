@@ -608,9 +608,9 @@ func getOutPutParamsFromSlice(paramSlice []string) (tableParam [4]string) {
     }
     for _, inputParam := range paramSlice {
         paramKey, paramValue := getParamDetail(inputParam)
-        for k, outputParam := range config.OutputFormatParams {
+        for index, outputParam := range config.OutputFormatParams {
             if paramKey == outputParam {
-                tableParam[k] = paramValue
+                tableParam[index] = paramValue
                 break
             }
             outputParamWithCli, ok := config.ReservedParamLib[outputParam]
@@ -618,7 +618,7 @@ func getOutPutParamsFromSlice(paramSlice []string) (tableParam [4]string) {
                 continue
             }
             if paramKey == outputParamWithCli {
-                tableParam[k] = paramValue
+                tableParam[index] = paramValue
                 break
             }
         }

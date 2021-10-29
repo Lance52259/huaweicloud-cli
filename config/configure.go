@@ -1374,10 +1374,10 @@ func GetOutPutParamsFromMap(outputInfo *util.OutputInfo, paramMap meta.UserParam
         return targetValue
     }
 
-    for k, outputFormatParam := range OutputFormatParams {
+    for index, outputFormatParam := range OutputFormatParams {
         paramKey, paramValue := getReservedParamAndDeleteRedundant(paramMap, outputFormatParam)
         SetOutputParamKey(outputInfo, paramKey)
-        targetValue[k] = paramValue.Value
+        targetValue[index] = paramValue.Value
     }
     return targetValue
 }
