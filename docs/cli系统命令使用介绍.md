@@ -462,7 +462,7 @@ CLI提供模板管理命令，进行模板的查看和下载操作。
 
 
     示例9.2：
-    $ hcloud DCS ListNumberOfInstancesInDifferentStatus --profile=test --debug
+    $ hcloud DCS ListNumberOfInstancesInDifferentStatus --cli-profile=test --debug
     [debug info] 2021/06/11 11:49:08 CliName is hcloud 
     [debug info] 2021/06/11 11:49:08 The values of read timeout and connection timeout are 10s and 5s respectively. 
      ...
@@ -709,7 +709,7 @@ CLI提供模板管理命令，进行模板的查看和下载操作。
 
 
     示例9.9：
-    $ hcloud DCS ListAvailableZones --profile=test --cli-mode=AKSK
+    $ hcloud DCS ListAvailableZones --cli-profile=test --cli-mode=AKSK
 注意：若配置项的认证模式为“AKSK”，则配置时命令中“--cli-access-key”和“--cli-secret-key”的值不能为空；若配置项的认证模式为“token”，则配置时命令中“--cli-x-auth-token”的值不能为空。
 
 *   --cli-output-cols，--cli-output-rows，--cli-output-num 选项
@@ -928,13 +928,13 @@ dryrun选项用于检查所传入命令的正确性。在命令中添加“--dry
 
 
     示例9.15：
-    $ hcloud DDM ListEngines --cli-region="cn-north-4" --project_id="08e382873800f38b2f19c01d69d28228" --retry-count=3
+    $ hcloud DDM ListEngines --cli-region="cn-north-4" --project_id="08e382873800f38b2f19c01d69d28228" --cli-retry-count=3
     [OPENAPI_ERROR]连接超时4次(重试3次)请检查网络连通性
 若网络连接正常，则可成功返回：
 
 
     示例8.16：
-    $ hcloud DDM ListEngines --cli-region="cn-north-4" --project_id="08e382873800f38b2f19c01d69d28228" --retry-count=3
+    $ hcloud DDM ListEngines --cli-region="cn-north-4" --project_id="08e382873800f38b2f19c01d69d28228" --cli-retry-count=3
     {
         "engineGroups": [
             {
