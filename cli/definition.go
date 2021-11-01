@@ -157,10 +157,10 @@ var (
     }
 
     confParameters = map[string][]string{
-        config.SetOperation:    configureSetParam,
-        config.ListOperation:   configureListParam,
-        config.ShowOperation:   configureShowParam,
-        config.DeleteOperation: configureDeleteParam,
+        config.SetOperation:    configureSetParamForComplete,
+        config.ListOperation:   configureListParamForComplete,
+        config.ShowOperation:   configureShowParamForComplete,
+        config.DeleteOperation: configureDeleteParamForComplete,
     }
 
     logParameters = map[string][]string{
@@ -272,45 +272,45 @@ const (
 )
 
 const (
-    paramAccessKey        = "--access-key"
-    paramSecretKey        = "--secret-key"
-    paramRegion           = "--region"
-    paramProjectId        = "--project-id"
-    paramProfile          = "--profile"
-    paramLang             = "--lang"
-    paramXAuthToken       = "--X-Auth-Token"
-    paramMode             = "--mode"
-    paramSecurityToken    = "--security-token"
-    paramJsonInput        = "--jsonInput"
-    paramOutputCols       = "--output-cols"
-    paramOutputRows       = "--output-rows"
-    paramOutputNum        = "--output-num"
-    paramUserName         = "--username"
-    paramPassword         = "--password"
-    paramDomain           = "--domain"
-    paramDomainId         = "--domain-id"
-    paramConnectTimeOut   = "--connect-timeout"
-    paramReadTimeOut      = "--read-timeout"
-    paramHelp             = "--help"
-    paramRetryCount       = "--retry-count"
-    paramLevel            = "--level"
-    paramMaxFileSize      = "--max-file-size"
-    paramMaxFileNum       = "--max-file-num"
-    paramRetentionPeriod  = "--retention-period"
-    paramJsonFilter       = "--json-filter"
-    paramTemplateId       = "--template-id"
-    paramDownloadPath     = "--download-path"
-    paramCustomFlag       = "--custom"
-    paramCustomKey        = "--custom-key"
-    paramSkipSecureVerify = "--cli-skip-secure-verify"
+    paramAccessKeyWithCli      = "--cli-access-key"
+    paramSecretKeyWithCli      = "--cli-secret-key"
+    paramRegionWithCli         = "--cli-region"
+    paramProjectIdWithCli      = "--cli-project-id"
+    paramProfileWithCli        = "--cli-profile"
+    paramLangWithCli           = "--cli-lang"
+    paramXAuthTokenWithCli     = "--cli-x-auth-token"
+    paramModeWithCli           = "--cli-mode"
+    paramSecurityTokenWithCli  = "--cli-security-token"
+    paramJsonInputWithCli      = "--cli-jsonInput"
+    paramOutputColsWithCli     = "--cli-output-cols"
+    paramOutputRowsWithCli     = "--cli-output-rows"
+    paramOutputNumWithCli      = "--cli-output-num"
+    paramUserNameWithCli       = "--cli-username"
+    paramPasswordWithCli       = "--cli-password"
+    paramDomainWithCli         = "--cli-domain"
+    paramDomainIdWithCli       = "--cli-domain-id"
+    paramConnectTimeOutWithCli = "--cli-connect-timeout"
+    paramReadTimeOutWithCli    = "--cli-read-timeout"
+    paramHelp                  = "--help"
+    paramRetryCountWithCli     = "--cli-retry-count"
+    paramLevel                 = "--level"
+    paramMaxFileSize           = "--max-file-size"
+    paramMaxFileNum            = "--max-file-num"
+    paramRetentionPeriod       = "--retention-period"
+    paramJsonFilterWithCli     = "--cli-json-filter"
+    paramTemplateId            = "--template-id"
+    paramDownloadPath          = "--download-path"
+    paramCustomFlagWithCli     = "--cli-custom"
+    paramCustomKeyWithCli      = "--cli-custom-key"
+    paramSkipSecureVerify      = "--cli-skip-secure-verify"
 )
+
 const (
-    paramRegionWithCli      = "--cli-region"
-    paramRegionWithCliEqual = "--cli-region="
-    promptDefaultInitLen    = 7
-    promptDefaultMaxNum     = 10
-    promptUpdateTag         = "promptUpdate"
-    reportInfoTag           = "time"
+    paramRegionEqual     = "--region="
+    promptDefaultInitLen = 7
+    promptDefaultMaxNum  = 10
+    promptUpdateTag      = "promptUpdate"
+    reportInfoTag        = "time"
 )
 
 const (
@@ -319,27 +319,36 @@ const (
 )
 
 var (
-    paramCommand = []string{paramHelp, util.ParamDebug, paramRegion, util.ParamInteractive, util.ParamDryRun, paramProjectId, paramProfile, paramMode,
-        paramJsonInput, paramOutputCols, paramOutputRows, paramOutputNum, paramAccessKey, paramSecretKey, paramSecurityToken, paramXAuthToken, paramUserName,
-        paramPassword, paramDomain, paramDomainId, paramReadTimeOut, paramConnectTimeOut, paramRetryCount, paramJsonFilter, paramSkipSecureVerify}
+    paramCommandForComplete = []string{paramHelp, util.ParamDebug, util.ParamDryRun, util.ParamInteractive, paramRegionWithCli,
+        paramProjectIdWithCli, paramProfileWithCli, paramModeWithCli, paramJsonInputWithCli, paramOutputColsWithCli,
+        paramOutputRowsWithCli, paramOutputNumWithCli, paramAccessKeyWithCli, paramSecretKeyWithCli, paramSecurityTokenWithCli,
+        paramXAuthTokenWithCli, paramUserNameWithCli, paramPasswordWithCli, paramDomainWithCli, paramDomainIdWithCli,
+        paramReadTimeOutWithCli, paramConnectTimeOutWithCli, paramRetryCountWithCli, paramJsonFilterWithCli, paramSkipSecureVerify}
     authReservedCommand = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
         config.Domain, config.XAuthToken, config.SecurityToken, config.SystemProjectId, userProjectId}
-    systemCommand     = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate, logOperate, templateOperate}
-    configureSetParam = []string{paramProfile, paramMode, paramRegion, paramAccessKey, paramSecretKey, paramXAuthToken,
-        paramSecurityToken, paramLang, paramProjectId, paramDomainId, paramCustomFlag, paramConnectTimeOut, paramReadTimeOut, paramRetryCount, paramSkipSecureVerify}
-    configureShowParam    = []string{paramProfile, paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter, paramCustomFlag}
-    configureListParam    = []string{paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter, paramCustomFlag}
-    configureDeleteParam  = []string{paramProfile, paramCustomFlag, paramCustomKey}
-    logParam              = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}
-    templateListParam     = []string{paramOutputRows, paramOutputCols, paramOutputNum, paramJsonFilter, paramProfile, paramSkipSecureVerify}
-    templateDownloadParam = []string{paramTemplateId, paramDownloadPath, paramProfile, paramSkipSecureVerify}
-    updateParam           = []string{paramSkipSecureVerify, paramProfile}
-    requestMethodList     = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod, util.HeadMethod, util.OptionsMethod, util.TraceMethod}
-    authRequestHeader     = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth, util.SecurityTokenHeader}
-    cliNoValueParamList   = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun, util.ParamInteractive}
-    apiNoValueParamList   = []string{paramHelp, util.ParamDebug, yes, util.ParamDryRun, util.ParamInteractive}
-    cliSysParamWhiteList  = []string{util.ParamDebug, yes, paramHelp}
-    regionConflictApis    = []string{"RDS/CreateInstance/v3", "BSS/ListSubCustomerResFeeRecords/v2",
+    systemCommand = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate,
+        logOperate, templateOperate}
+    configureSetParamForComplete = []string{paramProfileWithCli, paramModeWithCli, paramRegionWithCli, paramAccessKeyWithCli,
+        paramSecretKeyWithCli, paramXAuthTokenWithCli, paramSecurityTokenWithCli, paramLangWithCli, paramProjectIdWithCli,
+        paramDomainIdWithCli, paramCustomFlagWithCli, paramConnectTimeOutWithCli, paramReadTimeOutWithCli,
+        paramRetryCountWithCli, paramSkipSecureVerify}
+    configureShowParamForComplete = []string{paramProfileWithCli, paramOutputRowsWithCli, paramOutputColsWithCli,
+        paramOutputNumWithCli, paramJsonFilterWithCli, paramCustomFlagWithCli}
+    configureListParamForComplete = []string{paramOutputRowsWithCli, paramOutputColsWithCli, paramOutputNumWithCli,
+        paramJsonFilterWithCli, paramCustomFlagWithCli}
+    configureDeleteParamForComplete = []string{paramProfileWithCli, paramCustomFlagWithCli, paramCustomKeyWithCli}
+    logParam                        = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}
+    templateListParam               = []string{paramOutputRowsWithCli, paramOutputColsWithCli, paramOutputNumWithCli,
+        paramJsonFilterWithCli, paramProfileWithCli, paramSkipSecureVerify}
+    templateDownloadParam = []string{paramTemplateId, paramDownloadPath, paramProfileWithCli, paramSkipSecureVerify}
+    updateParam           = []string{paramSkipSecureVerify, paramProfileWithCli}
+    requestMethodList     = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
+        util.HeadMethod, util.OptionsMethod, util.TraceMethod}
+    authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth, util.SecurityTokenHeader}
+    cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun, util.ParamInteractive}
+    apiNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, util.ParamDryRun, util.ParamInteractive}
+    cliSysParamWhiteList = []string{util.ParamDebug, yes, paramHelp}
+    regionConflictApis   = []string{"RDS/CreateInstance/v3", "BSS/ListSubCustomerResFeeRecords/v2",
         "BSS/ListCustomerselfResourceRecords/v2", "CDN/ShowDomainItemLocationDetails/v1", "DDS/CreateInstance/v3",
         "GaussDB/CreateOpenGaussInstance/v1", "GaussDB/CreateMysqlInstance/v1", "IMS/CopyImageCrossRegion/v2",
         "Live/CreateDomain/v1", "NoSQL/CreateInstance/v3", "RDS/CreateInstance/v3", "SMS/UpdateMigproject/v3"}
@@ -348,11 +357,13 @@ var (
     AkSkAuthentication  = []string{config.AccessKey, config.SecretKey, config.SecurityToken}
     userAuthentication  = []string{config.UserName, config.Password, config.Domain}
     TokenAuthentication = []string{config.XAuthToken}
-    OptionsLib          = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.Region, config.AccessKey,
-        config.SecretKey, config.XAuthToken, config.SecurityToken, config.UserName, config.Password, config.Domain, config.DomainId, config.SystemProjectId,
-        config.ProfileField, config.Mode, config.JsonInput, config.OutputCols, config.OutputRows, config.OutputNum, config.JsonFilter,
-        config.ConnectTimeout, config.ReadTimeout, config.RetryCount, config.SkipSecureVerify}
-    commonOptions                = []string{config.Help, config.Debug, config.Interactive}
+    OptionsLibForHelp   = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli,
+        config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli,
+        config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
+        config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.OutputColsWithCli,
+        config.OutputRowsWithCli, config.OutputNumWithCli, config.JsonFilterWithCli, config.ConnectTimeoutWithCli,
+        config.ReadTimeoutWithCli, config.RetryCountWithCli, config.SkipSecureVerify}
+    commonOptionsForHelp         = []string{config.Help, config.Debug, config.Interactive}
     autoCompleteOperationHelpMap = map[string]func(io.Writer){
         config.On:  autoCompleteOnHelp,
         config.Off: autoCompleteOffHelp,

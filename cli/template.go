@@ -39,13 +39,23 @@ func templateOperationHelp(operation string, write io.Writer) {
 
 func templateListHelp(write io.Writer) {
     templateListTip := util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIP)
-    templateListCommand := "hcloud template list [--output-rows=templates]"
+    templateListCommand := "hcloud template list [--cli-output-rows=templates]"
     fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, templateListTip, templateListCommand, config.Params))
-    for _, param := range config.TemplateListParamForCheck {
-        if param == config.SkipSecureVerify {
-            util.WritePrint(write, "  --%v \n    optional    bool      %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
+    printTemplateParamHelp(write, config.TemplateListParamForCheck)
+}
+
+// 打印template命令帮助信息中的参数
+func printTemplateParamHelp(write io.Writer, templateParams []string) {
+    for _, param := range templateParams {
+        if paramWithCli, ok := config.ReservedParamLib[param]; ok {
+            param = paramWithCli
+        }
+        if param == config.TemplateId {
+            util.WritePrint(write, "  --%v\n    required    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
+        } else if param == config.SkipSecureVerify {
+            util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
         } else {
-            util.WritePrint(write, "  --%v <%v>\n    optional    string    %v\n", param, config.ReservedParamLib[param], util.GetMessage(config.ReservedParamOptions[param]))
+            util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
         }
     }
 }
@@ -54,17 +64,7 @@ func templateDownloadHelp(write io.Writer) {
     templateDownloadTip := util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIP)
     templateDownloadCommand := "hcloud template download --template-id=templateId [--download-path=downloadPath]"
     fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, templateDownloadTip, templateDownloadCommand, config.Params))
-    for _, param := range config.TemplateDownloadParamForCheck {
-        if param == config.TemplateId {
-            util.WritePrint(write, "  --%v \n    required    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
-        } else if param == config.SkipSecureVerify {
-            util.WritePrint(write, "  --%v \n    optional    bool      %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
-        } else if param == config.ProfileField {
-            util.WritePrint(write, "  --%v <%v>\n    optional    string    %v\n", param, config.ReservedParamLib[param], util.GetMessage(config.ReservedParamOptions[param]))
-        } else {
-            util.WritePrint(write, "  --%v \n    optional    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
-        }
-    }
+    printTemplateParamHelp(write, config.TemplateDownloadParamForCheck)
 }
 
 // 列出所有模板的信息
@@ -348,11 +348,11 @@ func getTemplateZipFromRemote(templateId, dirPath string) error {
         return util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
     }
     defer response.Body.Close()
-    byte, err := ioutil.ReadAll(response.Body)
+    fileByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
     }
-    if err = ioutil.WriteFile(dirPath, byte, 0644); err != nil {
+    if err = ioutil.WriteFile(dirPath, fileByte, 0644); err != nil {
         if os.IsPermission(err) {
             return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_DOWNLOAD_TEMPLATE_PERMISSION_ERROR, filepath.Dir(dirPath)))
         }

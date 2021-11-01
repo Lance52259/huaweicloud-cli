@@ -23,9 +23,9 @@ HCloud CLI基于GO语言开发，以API为元数据驱动命令解析与执行�
  * 列出具体API参数信息                   
     hcloud Anti-DDoS ListDDosStatus --help    
  * 初始化配置项后调用API 
-    hcloud Anti-DDoS ListDDosStatus --profile=default 
+    hcloud Anti-DDoS ListDDosStatus --cli-profile=default 
  * 未初始化配置项时调用API    
-    hcloud Anti-DDoS ListDDosStatus --region=region --access-key=accessKey --secret-key=secretKey  
+    hcloud Anti-DDoS ListDDosStatus --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
     
 更多使用帮助请参考华为云CLI[用户指南](https://support.huaweicloud.com/productdesc-hcli/hcli_01.html)
 

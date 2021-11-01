@@ -81,13 +81,13 @@ func checkAndSetOutputParams(optionParams meta.UserParams, command *Command) err
     }
     var tableParam [4]string
     // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值; 3.json-filter的值
-    for k, v := range config.OutputFormatParams {
-        paramKey, paramValue := config.GetReservedParamValue(optionParams, v)
+    for index, outputFormatParam := range config.OutputFormatParams {
+        paramKey, paramValue := config.GetReservedParamValue(optionParams, outputFormatParam)
         if len(paramKey) > 0 {
             if strings.TrimSpace(paramValue.Value) == util.NullString {
                 return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
             }
-            tableParam[k] = paramValue.Value
+            tableParam[index] = paramValue.Value
             config.SetOutputParamKey(command.Output, paramKey)
         }
     }
@@ -226,7 +226,7 @@ func isJsonInput(command *Command, inputParams meta.UserParams) (bool, error) {
 
 // 当用户已确认jsonInput的参数是系统参数时，解析jsonInput的参数值
 func parseJsonInputParamValue(command *Command, inputParams meta.UserParams, jsonInputValue *meta.UserParamValue, jsonInputKey string) error {
-    util.Warnln(util.GetMessage(util.MSG_JSONINPUT_PARAMETERS_PRECEDING_TIPS))
+    util.Warnln(util.GetMessageWithOneParam(util.MSG_JSONINPUT_PARAMETERS_PRECEDING_TIPS, jsonInputKey))
     if jsonInputValue.Value == util.NullString {
         return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, jsonInputKey))
     }
@@ -271,7 +271,7 @@ func checkRequiredParam(command *Command, inputParams meta.UserParams) error {
         return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, missedRequiredParam[0]))
     }
     if len(missedRequiredParam) >= maxParamPrintCount {
-        missedRequiredParam = append(missedRequiredParam[:maxParamPrintCount], "...")
+        missedRequiredParam = append(missedRequiredParam[:maxParamPrintCount], config.Ellipsis)
     }
     requiredParamStr := util.NewlineSeparator + strings.Join(missedRequiredParam, util.NewlineSeparator)
     return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, requiredParamStr))
@@ -426,7 +426,7 @@ func hasDuplicateParam(inputParams []string) error {
                 return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR, paramKeyCur, supportJsonInputUrl))
             }
             if nonCliReservedParam {
-                return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, paramKeyCur, paramKeyCur, config.ReservedParamLib[paramKeyCur]))
+                return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR, paramKeyCur, config.ReservedParamLib[paramKeyCur]))
             }
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, paramKeyCur))
         }
@@ -558,7 +558,7 @@ func setTimeoutByCondition(context *Context, standardTimeoutParam string, maxTim
 func setTimeout(key string, value *meta.UserParamValue, maxTimeout int) error {
     timeout, err := strconv.Atoi(value.Value)
     if err != nil || timeout <= 0 || timeout > maxTimeout {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, key, fmt.Sprintf("min=%d,max=%d", config.MinTimeout, maxTimeout)))
+        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, key, fmt.Sprintf("min=%d,max=%d", config.MinTimeout, maxTimeout)))
     }
     config.TimeoutMap[key] = time.Duration(timeout) * time.Second
     value.IntValue = timeout
@@ -630,7 +630,7 @@ func buildInvalidParamMess(userParams meta.UserParams) string {
             index++
             continue
         }
-        param = strings.TrimSuffix(param, util.Comma) + "..."
+        param = strings.TrimSuffix(param, util.Comma) + config.Ellipsis
         return param
     }
     return strings.TrimSuffix(param, util.Comma)

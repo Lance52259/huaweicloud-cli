@@ -163,7 +163,7 @@ func readCustomParamEncryptValue() (string, error) {
     }
     inputStr := strings.TrimSpace(string(input))
     if len(inputStr) > maxCustomCommandOutputLen {
-        fmt.Println(strings.Repeat(util.Asterisk, maxCustomCommandOutputLen))
+        fmt.Println(strings.Repeat(util.Asterisk, maxCustomCommandOutputLen) + Ellipsis)
     } else {
         fmt.Println(strings.Repeat(util.Asterisk, len(inputStr)))
     }

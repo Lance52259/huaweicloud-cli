@@ -747,7 +747,7 @@ func TestSetTimeoutByCondition(t *testing.T) {
     context.inputParams[config.ConnectTimeout] = &meta.UserParamValue{Value: "-1", HasParsed: true}
     _, err = setTimeoutByCondition(context, config.ConnectTimeout, config.MaxConnectTimeout)
     assert.NotNil(t, err)
-    assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.ConnectTimeout, fmt.Sprintf("min=%d,max=%d", config.MinTimeout, config.MaxConnectTimeout)), err.Error())
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.ConnectTimeout, fmt.Sprintf("min=%d,max=%d", config.MinTimeout, config.MaxConnectTimeout))))
 }
 
 func TestIsSpecialCategory(t *testing.T) {

@@ -50,7 +50,7 @@ func buildAuthScopeParam(params meta.UserParams, hasProjectIdParam bool, paramMa
         params[paramMap[config.Region]] = &meta.UserParamValue{Value: profile.Region, IsCustom: false, IsEncrypt: false, HasParsed: true}
         return nil
     }
-    return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.Region))
+    return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionWithCli))
 }
 
 func replaceObtainTokenParam(authParam meta.UserParams, hasProjectIdParam bool, profile *config.Profile) (meta.UserParams, error) {
@@ -80,7 +80,7 @@ func replaceExchangeTokenParam(hasProjectIdParam bool, profile *config.Profile) 
     }
 
     if tempToken == util.NullString {
-        return params, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthToken))
+        return params, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))
     }
 
     paramMap := make(map[string]string)
@@ -294,7 +294,7 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
             return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, err.Error()))
         }
         if token == util.NullString {
-            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthToken))
+            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))
         }
         request.Header.Add(config.XAuthToken, token)
     case meta.ObsAkSk:
@@ -335,10 +335,10 @@ func buildTempAKSKProfile(cliContext *Context, tempProfile *config.Profile) erro
     secretParamKey, secretParamValue := config.GetReservedParamValue(cliContext.authParams, config.SecretKey)
     securityTokenKey, securityTokenValue := config.GetReservedParamValue(cliContext.authParams, config.SecurityToken)
     if accessParamValue.Value == util.NullString {
-        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.AccessKey))
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.AccessKeyWithCli))
     }
     if secretParamValue.Value == util.NullString {
-        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.SecretKey))
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.SecretKeyWithCli))
     }
     tempProfile.AuthMode = meta.AkSk
     if err := setConfigKeyAndNonce(tempProfile); err != nil {

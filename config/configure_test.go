@@ -36,6 +36,8 @@ func TestGetConfiguration(t *testing.T) {
 }
 
 func TestConfiguration_getProfile(t *testing.T) {
+    tempInnerRequestFlag := util.InnerRequestFlag
+    util.InnerRequestFlag = true
     profileName := "default"
     defaultProfile := Profile{ProfileName: profileName}
     configuration := &Configuration{CurrentProfile: profileName, Profiles: []Profile{defaultProfile}}
@@ -46,7 +48,8 @@ func TestConfiguration_getProfile(t *testing.T) {
 
     p, isExist = configuration.GetProfile("test")
     assert.False(t, isExist)
-    assert.Equal(t, Profile{ProfileName: "test", config: configuration}, p)
+    assert.Equal(t, Profile{ProfileName: "test", SkipSecureVerify: TrueStr, config: configuration}, p)
+    util.InnerRequestFlag = tempInnerRequestFlag
 }
 
 func getProfileAndParamMapForTest(profileName string, accessKey string, secretKey string) (Profile, meta.UserParams) {
@@ -235,36 +238,38 @@ func TestConfigureSetHelp(t *testing.T) {
     configureSetHelp(write)
     expect := `
 Params:
-  --profile <cli-profile>
-    optional    string    指定profile
-  --mode <cli-mode>
+  --cli-profile
+    optional    string    指定配置项
+  --cli-mode
     optional    string    指定认证模式,AKSK或者token
-  --region <cli-region>
+  --cli-region
     optional    string    区域
-  --access-key <cli-access-key>
+  --cli-access-key
     optional    string    AKSK模式时需要的参数Access Key Id,可使用` + "`hcloud configure set`" + `命令配置在文件中
-  --secret-key <cli-secret-key>
+  --cli-secret-key
     optional    string    AKSK模式时需要的参数Secret Access Key,可使用` + "`hcloud configure set`" + `命令配置在文件中
-  --X-Auth-Token <cli-x-auth-token>
+  --cli-x-auth-token
     optional    string    系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
-  --security-token <cli-security-token>
+  --cli-security-token
     optional    string    用户获取的临时token,必须和临时AK/SK同时使用
-  --lang <cli-lang>
+  --cli-lang
     optional    string    语言[cn|en]
-  --project-id <cli-project-id>
+  --cli-project-id
     optional    string    项目ID
-  --domain-id <cli-domain-id>
+  --cli-domain-id
     optional    string    账号ID
-  --custom <cli-custom>
+  --cli-custom
     optional    bool      是否操作custom参数
-  --read-timeout <cli-read-timeout>
-    optional    int       I/O超时时间(秒)
-  --connect-timeout <cli-connect-timeout>
-    optional    int       请求连接超时时间(秒)
-  --retry-count <cli-retry-count>
-    optional    int       请求连接重试次数
+  --cli-read-timeout
+    optional    int       I/O超时时间(秒),min=1,max=60
+  --cli-connect-timeout
+    optional    int       请求连接超时时间(秒),min=1,max=30
+  --cli-retry-count
+    optional    int       请求连接重试次数,min=0,max=5
+  --cli-skip-secure-verify
+    optional    bool      跳过https请求证书验证(不建议)
 `
-    assert.Contains(t, write.String(), "hcloud configure set --profile=profileName --param1=value1 ...")
+    assert.Contains(t, write.String(), "hcloud configure set --cli-profile=profileName --param1=value1 ...")
     assert.Contains(t, write.String(), expect)
 }
 
@@ -273,34 +278,34 @@ func TestConfigureListHelp(t *testing.T) {
     configureListHelp(write)
     expect := `
 Params:
-  --output-rows <cli-output-rows>
+  --cli-output-rows
     optional    string    table输出时,指定需要打印的层级
-  --output-cols <cli-output-cols>
+  --cli-output-cols
     optional    string    table输出时,指定需要打印的字段
-  --output-num <cli-output-num>
+  --cli-output-num
     optional    string    table输出时,是否打印行号
-  --json-filter <cli-json-filter>
+  --cli-json-filter
     optional    string    json输出时,对json结果执行JMESPath查询
 `
-    assert.Contains(t, write.String(), "hcloud configure list [--output-rows=profiles]")
+    assert.Contains(t, write.String(), "hcloud configure list [--cli-output-rows=profiles]")
     assert.Contains(t, write.String(), expect)
 }
 
 func TestConfigureShowHelp(t *testing.T) {
     write.Reset()
     configureShowHelp(write)
-    assert.Contains(t, write.String(), "hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]")
-    assert.Contains(t, write.String(), "--profile <cli-profile>")
-    assert.Contains(t, write.String(), "--output-rows <cli-output-rows>")
-    assert.Contains(t, write.String(), "--output-cols <cli-output-cols>")
-    assert.Contains(t, write.String(), "--output-num <cli-output-num>")
+    assert.Contains(t, write.String(), "hcloud configure show --cli-profile=profileName [--cli-output-cols=name,mode,accessKeyId,secretAccessKey]")
+    assert.Contains(t, write.String(), "--cli-profile")
+    assert.Contains(t, write.String(), "--cli-output-rows")
+    assert.Contains(t, write.String(), "--cli-output-cols")
+    assert.Contains(t, write.String(), "--cli-output-num")
 }
 
 func TestConfigureDeleteHelp(t *testing.T) {
     write.Reset()
     configureDeleteHelp(write)
-    assert.Contains(t, write.String(), "hcloud configure delete --profile=profileName")
-    assert.Contains(t, write.String(), "--profile <cli-profile>\n    required    string    指定profile")
+    assert.Contains(t, write.String(), "hcloud configure delete --cli-profile=profileName")
+    assert.Contains(t, write.String(), "--cli-profile\n    required    string    指定配置项")
 }
 
 func TestCheckTimeoutParams(t *testing.T) {
@@ -389,23 +394,23 @@ func TestConfigureOperationHelp(t *testing.T) {
 
     write.Reset()
     ConfigureOperationHelp(SetOperation, write)
-    assert.Contains(t, write.String(), "--retry-count <cli-retry-count>\n    optional    int       请求连接重试次数")
-    assert.Contains(t, write.String(), "--lang <cli-lang>\n    optional    string    语言[cn|en]")
+    assert.Contains(t, write.String(), "--cli-retry-count\n    optional    int       请求连接重试次数")
+    assert.Contains(t, write.String(), "--cli-lang\n    optional    string    语言[cn|en]")
 
     write.Reset()
     ConfigureOperationHelp(ShowOperation, write)
-    assert.Contains(t, write.String(), "hcloud configure show --profile=profileName [--output-cols=name,mode,accessKeyId,secretAccessKey]")
-    assert.Contains(t, write.String(), "--output-rows <cli-output-rows>\n    optional    string    table输出时,指定需要打印的层级")
+    assert.Contains(t, write.String(), "hcloud configure show --cli-profile=profileName [--cli-output-cols=name,mode,accessKeyId,secretAccessKey]")
+    assert.Contains(t, write.String(), "--cli-output-rows\n    optional    string    table输出时,指定需要打印的层级")
 
     write.Reset()
     ConfigureOperationHelp(ListOperation, write)
-    assert.Contains(t, write.String(), "hcloud configure list [--output-rows=profiles]")
-    assert.Contains(t, write.String(), "--output-cols <cli-output-cols>\n    optional    string    table输出时,指定需要打印的字段")
+    assert.Contains(t, write.String(), "hcloud configure list [--cli-output-rows=profiles]")
+    assert.Contains(t, write.String(), "--cli-output-cols\n    optional    string    table输出时,指定需要打印的字段")
 
     write.Reset()
     ConfigureOperationHelp(DeleteOperation, write)
-    assert.Contains(t, write.String(), "hcloud configure delete --profile=profileName")
-    assert.Contains(t, write.String(), "--profile <cli-profile>\n    required    string    指定profile")
+    assert.Contains(t, write.String(), "hcloud configure delete --cli-profile=profileName")
+    assert.Contains(t, write.String(), "--cli-profile\n    required    string    指定配置项")
 }
 
 func TestSetConfigure(t *testing.T) {
@@ -583,36 +588,36 @@ func TestGetJsonByte(t *testing.T) {
 
 func TestCheckSetParam(t *testing.T) {
     params := meta.UserParams{}
-    err := CheckSystemParamValue(params, configureSetParam, true)
+    err := CheckSystemParamValue(params, configureSetParamForCheck, true)
     assert.Equal(t, util.UseError.FormatError(util.GetMessage(util.MSG_PARAM_NO_ERROR)), err)
 
     params[Mode] = &meta.UserParamValue{Value: "test", HasParsed: true}
-    err = CheckSystemParamValue(params, configureSetParam, true)
+    err = CheckSystemParamValue(params, configureSetParamForCheck, true)
     assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, modeOptions)), err)
 
     params[Mode] = &meta.UserParamValue{Value: "AKSK", HasParsed: true}
     params[AccessKey] = &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true}
-    err = CheckSystemParamValue(params, configureSetParam, true)
-    assert.Equal(t, util.UseError.FormatError(util.GetMessage(util.MSG_CONFIG_AKSK_MUST_ERROR)), err)
+    err = CheckSystemParamValue(params, configureSetParamForCheck, true)
+    assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKey, SecretKeyWithCli)), err)
 
     params[SecretKey] = &meta.UserParamValue{Value: "Test", HasParsed: true}
-    err = CheckSystemParamValue(params, configureSetParam, true)
+    err = CheckSystemParamValue(params, configureSetParamForCheck, true)
     assert.Nil(t, err)
 
     params[SecretKey] = &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true}
-    err = CheckSystemParamValue(params, configureSetParam, true)
+    err = CheckSystemParamValue(params, configureSetParamForCheck, true)
     assert.Nil(t, err)
 
     params[Mode] = &meta.UserParamValue{Value: "token", HasParsed: true}
-    err = CheckSystemParamValue(params, configureSetParam, true)
+    err = CheckSystemParamValue(params, configureSetParamForCheck, true)
     assert.Nil(t, err)
 
     params[XAuthToken] = &meta.UserParamValue{Value: "tokenXXX", HasParsed: true}
-    err = CheckSystemParamValue(params, configureSetParam, true)
+    err = CheckSystemParamValue(params, configureSetParamForCheck, true)
     assert.Nil(t, err)
 
     params[Lang] = &meta.UserParamValue{Value: "test", HasParsed: true}
-    err = CheckSystemParamValue(params, configureSetParam, true)
+    err = CheckSystemParamValue(params, configureSetParamForCheck, true)
     assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Lang, langOptions)), err)
 }
 

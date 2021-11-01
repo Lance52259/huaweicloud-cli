@@ -23,9 +23,9 @@ Example for using HCloud CLI
  * Lists parameters of an API.
     hcloud Anti-DDoS ListDDosStatus --help    
  * Calls an API after initializing configurations.
-    hcloud Anti-DDoS ListDDosStatus --profile=default 
+    hcloud Anti-DDoS ListDDosStatus --cli-profile=default 
  * Calls an API when the configurations are not initialized.
-    hcloud Anti-DDoS ListDDosStatus --region=region --access-key=accessKey --secret-key=secretKey  
+    hcloud Anti-DDoS ListDDosStatus --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
     
 For more information, see HCloud CLI [User Guide](https://support.huaweicloud.com/intl/en-us/productdesc-hcli/hcli_01.html).
 

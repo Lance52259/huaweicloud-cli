@@ -132,7 +132,7 @@ func TestUseAnonymousParamCheck(t *testing.T) {
         return
     }
     checked := useAnonymousParamCheck(ctx.authParams)
-    assert.Equal(t, "username,password,domain", checked)
+    assert.Equal(t, "cli-username,cli-password,cli-domain", checked)
 }
 
 func TestGetInputJsonFile(t *testing.T) {
@@ -401,17 +401,6 @@ func TestIsSpecialServiceApi(t *testing.T) {
     isSpecialServerApi, isCustomizeBodyApi = isSpecialServiceApi("Meeting", "ShowMeetingFileList/v3")
     assert.False(t, isSpecialServerApi)
     assert.False(t, isCustomizeBodyApi)
-}
-
-func TestGetReservedItemValueByName(t *testing.T) {
-    paramSlice := []string{"--cli-region=aa", "--region=aaa", "--bb=bb"}
-    targetValue, targetKey := getReservedItemValueByName(paramSlice, config.Region)
-    assert.Equal(t, config.RegionWithCli, targetKey)
-    assert.Equal(t, "aa", targetValue)
-    paramSlice = []string{"--region=aaa", "--bb=bb"}
-    targetValue, targetKey = getReservedItemValueByName(paramSlice, config.Region)
-    assert.Equal(t, config.Region, targetKey)
-    assert.Equal(t, "aaa", targetValue)
 }
 
 func TestIsContainReservedParam(t *testing.T) {
