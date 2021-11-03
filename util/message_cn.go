@@ -49,7 +49,7 @@ func paramDictCN() {
 }
 
 func outPutParamDictCN() {
-    dictCN[MSG_OUTPUT_UNKNOW_ERROR] = "table输出错误,将以json形式展示"
+    dictCN[MSG_OUTPUT_UNKNOW_ERROR] = "%s输出错误,json结果将会被原样输出"
     dictCN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "如果打印信息出现错乱情况,请调整终端宽度"
     dictCN[MSG_MISS_TABLE_PARAM_ERROR] = "table输出错误:缺少%s参数"
     dictCN[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR] = "列数太多无法展示"
@@ -71,6 +71,9 @@ func outPutParamDictCN() {
     dictCN[MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR] = "参数%s输入错误,表达式缺少'['或者']'"
     dictCN[MSG_OLD_INPUT_ROWS_SYNTAX_ERROR] = "参数%s输入错误,表达式包含',.[]'之外的其他字符"
     dictCN[MSG_ROOT_ELEMENT_EXPLAIN_ERROR] = "table输出时未传入cli-output-rows参数,只能打印根元素"
+    dictCN[MSG_NUM_ONLY_IN_TABLE_ERROR] = "仅允许table输出时通过输入cli-num参数指定是否打印行号"
+    dictCN[MAG_CLI_OUTPUT_FIRST_TIP] = "参数cli-output指定的输出方式优先于%s输出"
+    dictCN[MSG_EMPTY_DATA_TO_PRINT_ERROR] = "待打印数据为空"
 }
 
 func autoCompleteDictCN() {
@@ -230,6 +233,8 @@ func usageDictCN() {
     dictCN[MSG_AKSK_OVERWRITE_TIP] = "原AK/SK(AK:%s)将会被覆盖"
     dictCN[MSG_REGION_ID_TIP] = "当前可调用的地域.若之前在配置里添加过%s,调用时可以不输入,也可以输入特定的%s;若未在配置中添加过,调用时必须输入"
     dictCN[MSG_PROJECT_ID_TIP] = "若之前在配置里添加过%s,调用时可以不输入,也可以输入特定的%s;若未在配置中添加过,调用时必须输入"
+    dictCN[MSG_OUTPUT_FORMAT_USAGE_TIP] = "响应数据的输出格式[json|table|tsv]"
+    dictCN[MSG_QUERY_USAGE_TIP] = "筛选响应数据的JMESPath路径"
 }
 
 func logDictCN() {

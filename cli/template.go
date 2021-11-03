@@ -39,9 +39,9 @@ func templateOperationHelp(operation string, write io.Writer) {
 
 func templateListHelp(write io.Writer) {
     templateListTip := util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIP)
-    templateListCommand := "hcloud template list [--cli-output-rows=templates]"
+    templateListCommand := "hcloud template list [--cli-output=table --cli-query=templates]"
     fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, templateListTip, templateListCommand, config.Params))
-    printTemplateParamHelp(write, config.TemplateListParamForCheck)
+    printTemplateParamHelp(write, config.TemplateListParamForHelp)
 }
 
 // 打印template命令帮助信息中的参数
@@ -74,12 +74,12 @@ func templateList(paramMap meta.UserParams) {
         util.Errorln(err)
         return
     }
-    templates, colField, err := assembleTemplateAttribute(samples)
+    templates, err := assembleTemplateAttribute(samples)
     if err != nil {
         util.Errorln(err)
         return
     }
-    templatesTableOutput(paramMap, templates, colField)
+    templatesTableOutput(paramMap, templates)
 }
 
 func getTemplateListFromRemote() ([]interface{}, error) {
@@ -122,19 +122,18 @@ func getTemplateListFromRemote() ([]interface{}, error) {
     return templates, nil
 }
 
-func assembleTemplateAttribute(templates []interface{}) (string, string, error) {
-    var colField string
+func assembleTemplateAttribute(templates []interface{}) (string, error) {
     templatesArray := make([]interface{}, 0)
     for _, templateElement := range templates {
         template, ok := templateElement.(map[string]interface{})
         if !ok {
             util.CLIDebug("The value of 'HCloud CLI' element in the response is not a map.")
-            return util.NullString, util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+            return util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
         }
         id, ok := template["codesamples_id"]
         if !ok {
             util.CLIDebug("Response body does not contain 'codesamples_id'.")
-            return util.NullString, util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+            return util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
         }
         templateMap := make(map[string]interface{})
         templateMap["id"] = id
@@ -143,13 +142,10 @@ func assembleTemplateAttribute(templates []interface{}) (string, string, error) 
             templateAttributeValue, ok := template[value]
             if !ok {
                 util.CLIDebug(fmt.Sprintf("Response body does not contain '%s'.", value))
-                return util.NullString, util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
+                return util.NullString, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
             }
             templateField := strings.TrimPrefix(value, "codesamples_")
             templateMap[templateField] = templateAttributeValue
-            if !strings.Contains(colField, templateField) {
-                colField += templateField + util.Comma
-            }
         }
         templatesArray = append(templatesArray, templateMap)
     }
@@ -158,31 +154,22 @@ func assembleTemplateAttribute(templates []interface{}) (string, string, error) 
     result["templates"] = templatesArray
     templateBytes, err := json.MarshalIndent(result, util.NullString, util.Tabs)
     if err != nil {
-        return util.NullString, util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
+        return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }
-    return string(templateBytes), colField, nil
+    return string(templateBytes), nil
 }
 
-func templatesTableOutput(paramMap meta.UserParams, result string, colField string) {
+func templatesTableOutput(paramMap meta.UserParams, result string) {
     outputInfo := config.BuildInitOutputInfo()
-    tableParam := config.GetOutPutParamsFromMap(outputInfo, paramMap)
-    if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
-        // 对json结果进行JMESPath查询过滤并输出
-        outputInfo.FilterExpression = tableParam[3]
-        config.JMESPathAndPrintln([]byte(result), outputInfo, nil)
-        return
+    outputValues := config.GetOutPutParamsFromMap(outputInfo, paramMap)
+    isTableOutputByRows := len(outputValues[1]) == 0 && (outputValues[0] == "templates" || outputValues[0] == "templates[]")
+    isTableOutputByQuery := outputValues[4] == util.TableFormat && (outputValues[5] == "templates" || outputValues[5] == "templates[]")
+    if isTableOutputByQuery {
+        outputValues[5] = "templates[].[id,title,description,detail_url]"
+    } else if len(outputValues[4]) == 0 && isTableOutputByRows {
+        outputValues[1] = "id,title,description,detail_url"
     }
-    if len(tableParam[1]) == 0 && tableParam[0] == "templates" {
-        tableParam[1] = "id,"
-        fields := strings.Split(strings.TrimSuffix(colField, util.Comma), util.Comma)
-        if len(fields) == 2 {
-            tableParam[1] += "title,description,"
-        } else {
-            tableParam[1] += colField
-        }
-        tableParam[1] += "detail_url"
-    }
-    config.BuildTableParamAndOutPut(outputInfo, tableParam, result)
+    config.OutputInFormat(outputValues, []byte(result), outputInfo, nil)
 }
 
 func SendRequestAndCheckResponse(request *http.Request) (*http.Response, error) {

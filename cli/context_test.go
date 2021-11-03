@@ -321,26 +321,6 @@ func TestTransformParam(t *testing.T) {
     ParamsLib = tempParamLab
 }
 
-func TestGetOutPutParamsFromSlice(t *testing.T) {
-    paramSlice := []string{
-        "--cli-output-rows=ListAllMyBucketsResult.Buckets.Bucket",
-        "--cli-output-cols=response_header.X-Subject-Token",
-        "--output-num=false",
-    }
-    tableParam := getOutPutParamsFromSlice(paramSlice)
-    assert.True(t, len(tableParam[0]) > 0)
-    assert.True(t, len(tableParam[1]) > 0)
-    assert.True(t, len(tableParam[2]) > 0)
-    paramSlice = []string{
-        "--output-rows=ListAllMyBucketsResult.Buckets.Bucket",
-        "--cli-output-num=false",
-    }
-    tableParam = getOutPutParamsFromSlice(paramSlice)
-    assert.True(t, len(tableParam[0]) > 0)
-    assert.True(t, len(tableParam[1]) == 0)
-    assert.True(t, len(tableParam[2]) > 0)
-}
-
 func TestCheckIsReservedParam(t *testing.T) {
     cliReservedParam, nonCliReservedParam := checkIsReservedParam("aa")
     assert.False(t, cliReservedParam)

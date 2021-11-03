@@ -79,32 +79,40 @@ func checkAndSetOutputParams(optionParams meta.UserParams, command *Command) err
     if len(optionParams) == 0 {
         return nil
     }
-    var tableParam [4]string
-    // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值; 3.json-filter的值
+    var outputValues [7]string
+    // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值; 3.json-filter的值; 4.cli-output的值; 5.cli-query的值; 6.cli-num的值
     for index, outputFormatParam := range config.OutputFormatParams {
         paramKey, paramValue := config.GetReservedParamValue(optionParams, outputFormatParam)
         if len(paramKey) > 0 {
             if strings.TrimSpace(paramValue.Value) == util.NullString {
                 return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
             }
-            tableParam[index] = paramValue.Value
+            outputValues[index] = paramValue.Value
             config.SetOutputParamKey(command.Output, paramKey)
         }
     }
-    if len(tableParam[3]) != 0 {
-        if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 && len(tableParam[2]) == 0 {
-            command.Output.FilterExpression = tableParam[3]
+    if len(outputValues[4]) != 0 {
+        if err := config.CheckOutputFormatParams(outputValues, command.Output); err != nil {
+            return err
+        }
+        outputInfo := &util.Output{Format: outputValues[4], Query: outputValues[5], RowNumber: outputValues[6]}
+        command.Output.QueryOutput = outputInfo
+    } else {
+        if len(outputValues[3]) != 0 {
+            if len(outputValues[0]) == 0 && len(outputValues[1]) == 0 && len(outputValues[2]) == 0 {
+                command.Output.FilterExpression = outputValues[3]
+                return nil
+            }
+            return fmt.Errorf(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
+        }
+        if len(outputValues[0]) == 0 && len(outputValues[1]) == 0 {
             return nil
         }
-        return fmt.Errorf(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
+        command.Output.OutputFormat = util.TableFormat
+        cols, rows := config.GetColAndRowValues(outputValues)
+        command.Output.FilterExpression = rows
+        command.Output.Fields = cols
     }
-    if len(tableParam[0]) == 0 && len(tableParam[1]) == 0 {
-        return nil
-    }
-    command.Output.OutputFormat = util.TableFormat
-    cols, rows := config.GetColAndRowValues(tableParam)
-    command.Output.FilterExpression = rows
-    command.Output.Fields = cols
     return nil
 }
 
@@ -574,10 +582,6 @@ func checkSystemParamKey(userParams meta.UserParams, sysParam []string) error {
         return nil
     }
     var flag bool
-    jMESPathParam := []string{config.JsonFilter, config.JsonFilterWithCli}
-    tableOutputParam := []string{config.OutputRows, config.OutputCols, config.OutputNum, config.OutputRowsWithCli, config.OutputColsWithCli, config.OutputNumWithCli}
-    jMESParam := false
-    tableParam := false
     for paramKey, userParamValue := range userParams {
         flag = false
         for _, param := range sysParam {
@@ -607,14 +611,6 @@ func checkSystemParamKey(userParams meta.UserParams, sysParam []string) error {
             } else if cliUserValue.Value == util.NullString {
                 return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, cliUserKey))
             }
-        }
-        if util.IsElemInSlice(paramKey, jMESPathParam) {
-            jMESParam = true
-        } else if util.IsElemInSlice(paramKey, tableOutputParam) {
-            tableParam = true
-        }
-        if jMESParam && tableParam {
-            return util.UseError.FormatError(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
         }
     }
     return nil

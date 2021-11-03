@@ -106,7 +106,7 @@ func TestGetPromptSuggest(t *testing.T) {
 
     complete.Parameter = []string{"--deBug", "--cli-region=xx"}
     result = complete.getPromptSuggest(paramCommandForComplete, false)
-    assert.Len(t, result, 23)
+    assert.Len(t, result, 22)
     assert.NotContains(t, result, prompt.Suggest{Text: util.ParamDebug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIP)})
     assert.NotContains(t, result, prompt.Suggest{Text: paramRegionWithCli, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)})
     assert.Contains(t, result, prompt.Suggest{Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
@@ -117,7 +117,7 @@ func TestGetPromptSuggest(t *testing.T) {
 
     complete.Parameter = []string{"--Debug", "--level=ss", "--cli-profile=xx"}
     result = complete.getPromptSuggest(paramCommandForComplete, false)
-    assert.Len(t, result, 23)
+    assert.Len(t, result, 22)
     assert.Contains(t, result, prompt.Suggest{Text: paramUserNameWithCli, Description: util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP)})
 
     complete.Parameter = []string{"--cli-mode=AKSK", "--cli-profile=xx"}
@@ -239,19 +239,17 @@ func forGetConfigOrLogParamTest() map[string][]prompt.Suggest {
         {Text: paramSkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)},
     }
     configListResult = []prompt.Suggest{
-        {Text: paramOutputRowsWithCli, Description: util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP)},
-        {Text: paramOutputColsWithCli, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
-        {Text: paramOutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
-        {Text: paramJsonFilterWithCli, Description: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP)},
         {Text: paramCustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
+        {Text: paramOutputWithCli, Description: util.GetMessage(util.MSG_OUTPUT_FORMAT_USAGE_TIP)},
+        {Text: paramQueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
+        {Text: paramNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
     }
     configShowResult = []prompt.Suggest{
         {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
-        {Text: paramOutputRowsWithCli, Description: util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP)},
-        {Text: paramOutputColsWithCli, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
-        {Text: paramOutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
-        {Text: paramJsonFilterWithCli, Description: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP)},
         {Text: paramCustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
+        {Text: paramOutputWithCli, Description: util.GetMessage(util.MSG_OUTPUT_FORMAT_USAGE_TIP)},
+        {Text: paramQueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
+        {Text: paramNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
     }
     configDeleteResult = []prompt.Suggest{
         {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
@@ -275,11 +273,10 @@ func forGetConfigOrLogParamTest() map[string][]prompt.Suggest {
 
 func forGetTemplateParamTest() map[string][]prompt.Suggest {
     templateListResult = []prompt.Suggest{
-        {Text: paramOutputRowsWithCli, Description: util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP)},
-        {Text: paramOutputColsWithCli, Description: util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP)},
-        {Text: paramOutputNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
-        {Text: paramJsonFilterWithCli, Description: util.GetMessage(util.MSG_JSON_FILTER_USAGE_TIP)},
         {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+        {Text: paramOutputWithCli, Description: util.GetMessage(util.MSG_OUTPUT_FORMAT_USAGE_TIP)},
+        {Text: paramQueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
+        {Text: paramNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
         {Text: paramSkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)},
     }
     templateDownloadResult = []prompt.Suggest{
@@ -304,7 +301,7 @@ func TestGetSystemCommandParam(t *testing.T) {
         templateParamPrompt := forGetTemplateParamTest()
         for _, val := range []string{config.SetOperation, config.ListOperation, config.ShowOperation, config.DeleteOperation} {
             result = complete.getSystemCommandParam(configureOperate, val)
-            assert.Equal(t, configParamPrompt[val], result)
+            assert.Equal(t, configParamPrompt[val], result[:])
         }
         for _, val := range []string{config.InitOperation, config.TestOperation, config.DefaultProfile} {
             result = complete.getSystemCommandParam(configureOperate, val)
@@ -318,7 +315,7 @@ func TestGetSystemCommandParam(t *testing.T) {
 
         for _, val := range []string{config.ListOperation, config.DownloadOperation} {
             result = complete.getSystemCommandParam(templateOperate, val)
-            assert.Equal(t, templateParamPrompt[val], result)
+            assert.Equal(t, templateParamPrompt[val], result[:])
         }
     }
     util.Language = tempLang

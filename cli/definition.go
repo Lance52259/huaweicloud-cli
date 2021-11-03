@@ -282,9 +282,6 @@ const (
     paramModeWithCli           = "--cli-mode"
     paramSecurityTokenWithCli  = "--cli-security-token"
     paramJsonInputWithCli      = "--cli-jsonInput"
-    paramOutputColsWithCli     = "--cli-output-cols"
-    paramOutputRowsWithCli     = "--cli-output-rows"
-    paramOutputNumWithCli      = "--cli-output-num"
     paramUserNameWithCli       = "--cli-username"
     paramPasswordWithCli       = "--cli-password"
     paramDomainWithCli         = "--cli-domain"
@@ -297,12 +294,14 @@ const (
     paramMaxFileSize           = "--max-file-size"
     paramMaxFileNum            = "--max-file-num"
     paramRetentionPeriod       = "--retention-period"
-    paramJsonFilterWithCli     = "--cli-json-filter"
     paramTemplateId            = "--template-id"
     paramDownloadPath          = "--download-path"
     paramCustomFlagWithCli     = "--cli-custom"
     paramCustomKeyWithCli      = "--cli-custom-key"
     paramSkipSecureVerify      = "--cli-skip-secure-verify"
+    paramOutputWithCli         = "--cli-output"
+    paramQueryWithCli          = "--cli-query"
+    paramNumWithCli            = "--cli-num"
 )
 
 const (
@@ -320,10 +319,10 @@ const (
 
 var (
     paramCommandForComplete = []string{paramHelp, util.ParamDebug, util.ParamDryRun, util.ParamInteractive, paramRegionWithCli,
-        paramProjectIdWithCli, paramProfileWithCli, paramModeWithCli, paramJsonInputWithCli, paramOutputColsWithCli,
-        paramOutputRowsWithCli, paramOutputNumWithCli, paramAccessKeyWithCli, paramSecretKeyWithCli, paramSecurityTokenWithCli,
-        paramXAuthTokenWithCli, paramUserNameWithCli, paramPasswordWithCli, paramDomainWithCli, paramDomainIdWithCli,
-        paramReadTimeOutWithCli, paramConnectTimeOutWithCli, paramRetryCountWithCli, paramJsonFilterWithCli, paramSkipSecureVerify}
+        paramProjectIdWithCli, paramProfileWithCli, paramModeWithCli, paramJsonInputWithCli, paramAccessKeyWithCli,
+        paramSecretKeyWithCli, paramSecurityTokenWithCli, paramXAuthTokenWithCli, paramUserNameWithCli, paramPasswordWithCli,
+        paramDomainWithCli, paramDomainIdWithCli, paramReadTimeOutWithCli, paramConnectTimeOutWithCli, paramRetryCountWithCli,
+        paramOutputWithCli, paramQueryWithCli, paramNumWithCli, paramSkipSecureVerify}
     authReservedCommand = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
         config.Domain, config.XAuthToken, config.SecurityToken, config.SystemProjectId, userProjectId}
     systemCommand = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate,
@@ -332,17 +331,14 @@ var (
         paramSecretKeyWithCli, paramXAuthTokenWithCli, paramSecurityTokenWithCli, paramLangWithCli, paramProjectIdWithCli,
         paramDomainIdWithCli, paramCustomFlagWithCli, paramConnectTimeOutWithCli, paramReadTimeOutWithCli,
         paramRetryCountWithCli, paramSkipSecureVerify}
-    configureShowParamForComplete = []string{paramProfileWithCli, paramOutputRowsWithCli, paramOutputColsWithCli,
-        paramOutputNumWithCli, paramJsonFilterWithCli, paramCustomFlagWithCli}
-    configureListParamForComplete = []string{paramOutputRowsWithCli, paramOutputColsWithCli, paramOutputNumWithCli,
-        paramJsonFilterWithCli, paramCustomFlagWithCli}
+    configureShowParamForComplete   = []string{paramProfileWithCli, paramCustomFlagWithCli, paramOutputWithCli, paramQueryWithCli, paramNumWithCli}
+    configureListParamForComplete   = []string{paramCustomFlagWithCli, paramOutputWithCli, paramQueryWithCli, paramNumWithCli}
     configureDeleteParamForComplete = []string{paramProfileWithCli, paramCustomFlagWithCli, paramCustomKeyWithCli}
     logParam                        = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}
-    templateListParam               = []string{paramOutputRowsWithCli, paramOutputColsWithCli, paramOutputNumWithCli,
-        paramJsonFilterWithCli, paramProfileWithCli, paramSkipSecureVerify}
-    templateDownloadParam = []string{paramTemplateId, paramDownloadPath, paramProfileWithCli, paramSkipSecureVerify}
-    updateParam           = []string{paramSkipSecureVerify, paramProfileWithCli}
-    requestMethodList     = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
+    templateListParam               = []string{paramProfileWithCli, paramOutputWithCli, paramQueryWithCli, paramNumWithCli, paramSkipSecureVerify}
+    templateDownloadParam           = []string{paramTemplateId, paramDownloadPath, paramProfileWithCli, paramSkipSecureVerify}
+    updateParam                     = []string{paramProfileWithCli, paramSkipSecureVerify}
+    requestMethodList               = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
         util.HeadMethod, util.OptionsMethod, util.TraceMethod}
     authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth, util.SecurityTokenHeader}
     cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun, util.ParamInteractive}
@@ -360,9 +356,8 @@ var (
     OptionsLibForHelp   = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli,
         config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli,
         config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
-        config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.OutputColsWithCli,
-        config.OutputRowsWithCli, config.OutputNumWithCli, config.JsonFilterWithCli, config.ConnectTimeoutWithCli,
-        config.ReadTimeoutWithCli, config.RetryCountWithCli, config.SkipSecureVerify}
+        config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
+        config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.NumWithCli, config.SkipSecureVerify}
     commonOptionsForHelp         = []string{config.Help, config.Debug, config.Interactive}
     autoCompleteOperationHelpMap = map[string]func(io.Writer){
         config.On:  autoCompleteOnHelp,

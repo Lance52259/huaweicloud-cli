@@ -34,7 +34,7 @@ func TableOutput(body string, outputDef *OutputInfo) {
     var value interface{}
     if err := json.Unmarshal([]byte(body), &value); err != nil {
         CLIDebug("An error occurred when outputting table data. Cause: " + err.Error())
-        Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR))
+        Warnln(GetMessageWithOneParam(MSG_OUTPUT_UNKNOW_ERROR, TableFormat))
         outputDef.FilterExpression = NullString
         PrintPrettyJson(outputDef, body, nil)
         return

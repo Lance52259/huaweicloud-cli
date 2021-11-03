@@ -49,7 +49,7 @@ func paramDictEN() {
 }
 
 func outPutParamDictEN() {
-    dictEN[MSG_OUTPUT_UNKNOW_ERROR] = "The data cannot be displayed in a table and will be in JSON format instead."
+    dictEN[MSG_OUTPUT_UNKNOW_ERROR] = "The data cannot be displayed in %s and will be output as is."
     dictEN[MSG_OUTPUT_CHANGE_TERMINAL_ERROR] = "If characters are unreadable, adjust the command window width."
     dictEN[MSG_MISS_TABLE_PARAM_ERROR] = "Table output error. The %s parameter is required."
     dictEN[MSG_TOO_MANY_COLUMNS_TO_DISPLAY_ERROR] = "Too many columns."
@@ -71,6 +71,9 @@ func outPutParamDictEN() {
     dictEN[MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR] = "The value of parameter %s is missing ([) or (])."
     dictEN[MSG_OLD_INPUT_ROWS_SYNTAX_ERROR] = "The value of parameter %s can only contain commas (,), periods (.), and square brackets ([])."
     dictEN[MSG_ROOT_ELEMENT_EXPLAIN_ERROR] = "Only the root element will be printed. Cause: Parameter cli-output-rows is missing."
+    dictEN[MSG_NUM_ONLY_IN_TABLE_ERROR] = "The cli-num parameter specifies whether to print line numbers only in table output."
+    dictEN[MAG_CLI_OUTPUT_FIRST_TIP] = "The output mode specified by the cli-output parameter takes precedence over the %s."
+    dictEN[MSG_EMPTY_DATA_TO_PRINT_ERROR] = "The data to be printed is empty."
 }
 
 func autoCompleteDictEN() {
@@ -230,6 +233,8 @@ func usageDictEN() {
     dictEN[MSG_AKSK_OVERWRITE_TIP] = "The original AK/SK (AK:%s) will be overwritten."
     dictEN[MSG_REGION_ID_TIP] = "Regions where the API can be called. If %s was configured, ignore it or enter %s again. If it was not configured, enter it now."
     dictEN[MSG_PROJECT_ID_TIP] = "If %s was configured, ignore it or enter %s again. If it was not configured, enter it now."
+    dictEN[MSG_OUTPUT_FORMAT_USAGE_TIP] = "Output format of response data (json or table or tsv)."
+    dictEN[MSG_QUERY_USAGE_TIP] = "A JMESPath query to use in filtering the response data."
 }
 
 func logDictEN() {

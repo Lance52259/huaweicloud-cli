@@ -215,7 +215,7 @@ func obsReadFile(cliContext *Context, cliRequest *meta.CLIRequest) error {
 }
 
 func obsSaveFile(result string, response *http.Response, cliContext *Context) error {
-    processOutput(result, cliContext.command.Output)
+    processOutput(result, cliContext)
 
     paramValue, ok := cliContext.pathParams[objectName]
     if !ok {
@@ -970,7 +970,7 @@ func iamPrintToken(result string, response *http.Response, cliContext *Context) 
     } else {
         headerStr := string(headerByte)
         result = "{\"response_body\":" + result + ",\"response_header\":" + headerStr + "}"
-        processOutput(result, cliContext.command.Output)
+        processOutput(result, cliContext)
     }
 
     return nil

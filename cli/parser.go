@@ -1612,18 +1612,20 @@ func doOutput(result string, response *http.Response, cliContext *Context) {
             return
         }
     } else {
-        processOutput(result, cliContext.command.Output)
+        processOutput(result, cliContext)
     }
 }
 
 // 格式化输出：表格打印或json打印
-func processOutput(body string, outputDef *util.OutputInfo) {
+func processOutput(body string, cliContext *Context) {
     if len(body) == 0 {
         return
     }
-    if outputDef.OutputFormat == util.TableFormat {
-        util.TableOutput(body, outputDef)
-        return
+    if cliContext.command.Output.QueryOutput != nil {
+        util.FormatOutput(cliContext.command.Output.QueryOutput, body, cliContext.Write)
+    } else if cliContext.command.Output.OutputFormat == util.TableFormat {
+        util.TableOutput(body, cliContext.command.Output)
+    } else {
+        util.PrintPrettyJson(cliContext.command.Output, body, cliContext.Write)
     }
-    util.PrintPrettyJson(outputDef, body, nil)
 }
