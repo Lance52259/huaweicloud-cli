@@ -507,25 +507,25 @@ func TestIsServiceValid(t *testing.T) {
     command := &Command{service: "hwcloudclitest", isAutoComplete: false}
     standardService, category, result := isServiceValid(command)
     assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Equal(t, "测试", category)
+    assert.Contains(t, category, "测试")
     assert.Nil(t, result)
 
     command.service = "HWCloUDCliTest"
     standardService, category, result = isServiceValid(command)
     assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Equal(t, "测试", category)
+    assert.Contains(t, category, "测试")
     assert.Nil(t, result)
 
     command.service = "hwCloudCliTest"
     standardService, category, result = isServiceValid(command)
     assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Equal(t, "测试", category)
+    assert.Contains(t, category, "测试")
     assert.Nil(t, result)
 
     command.service = "HWCloudCliTest"
     standardService, category, result = isServiceValid(command)
     assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Equal(t, "测试", category)
+    assert.Contains(t, category, "测试")
     assert.Nil(t, result)
 
     command.service = "test"
