@@ -51,19 +51,28 @@ func TestGetMaxLen(t *testing.T) {
 func TestGetBasicValueMaxLength(t *testing.T) {
     var data interface{}
     outputInfo := &Output{Format: TableFormat, Query: "profiles[0].name", RowNumber: "aa"}
-    lenMap, fields := getBasicValueMaxLength(outputInfo, data)
+    lenMap, fields, err := getBasicValueMaxLength(outputInfo, data)
+    assert.NotNil(t, err)
     assert.Len(t, lenMap, 0)
     assert.Len(t, fields, 0)
 
     data = "tee"
     outputInfo = &Output{Format: TableFormat, Query: "profiles[0].name", RowNumber: "false"}
-    lenMap, fields = getBasicValueMaxLength(outputInfo, data)
+    lenMap, fields, err = getBasicValueMaxLength(outputInfo, data)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, 4, lenMap["name"])
     assert.Equal(t, []string{"name"}, fields)
 
     data = "testKeyTest"
     outputInfo = &Output{Format: TableFormat, Query: "profiles[0].name", RowNumber: ""}
-    lenMap, fields = getBasicValueMaxLength(outputInfo, data)
+    lenMap, fields, err = getBasicValueMaxLength(outputInfo, data)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Len(t, lenMap, 3)
     assert.Equal(t, []string{TableNum, "name"}, fields)
 }
@@ -105,30 +114,28 @@ func TestGetColumnValueMaxLength(t *testing.T) {
             "使用CLI便捷查询ECS规格详情和规格扩展信息列表",
         },
     }
-    data := map[string]interface{}{
-        "count":     2,
-        "templates": testData,
-    }
     outputInfo := &Output{Format: TableFormat, Query: "templates[].id", RowNumber: "aa"}
-    maxLengthMap, fields := getColumnValueMaxLength(filterData, data, outputInfo)
+    maxLengthMap, fields, isPrintTitle := getColumnValueMaxLength(filterData, outputInfo)
+    assert.False(t, isPrintTitle)
     assert.Len(t, maxLengthMap, 0)
     assert.Len(t, fields, 0)
 
     outputInfo = &Output{Format: TableFormat, Query: "templates[].id", RowNumber: ""}
-    maxLengthMap, fields = getColumnValueMaxLength(filterData, data, outputInfo)
-    assert.Equal(t, 32, maxLengthMap["id"])
+    maxLengthMap, fields, isPrintTitle = getColumnValueMaxLength(filterData, outputInfo)
+    assert.False(t, isPrintTitle)
     assert.Len(t, maxLengthMap, 3)
-    assert.Equal(t, []string{TableNum, "id"}, fields)
+    assert.NotContains(t, fields, TableNum)
 
     outputInfo = &Output{Format: TableFormat, Query: "templates[].[id,title]", RowNumber: ""}
-    maxLengthMap, fields = getColumnValueMaxLength(filterData, data, outputInfo)
-    assert.Equal(t, 63, maxLengthMap["title"])
-    assert.Len(t, maxLengthMap, 4)
-    assert.Equal(t, []string{TableNum, "id", "title"}, fields)
+    maxLengthMap, fields, isPrintTitle = getColumnValueMaxLength(filterData, outputInfo)
+    assert.False(t, isPrintTitle)
+    assert.Len(t, maxLengthMap, 3)
+    assert.NotContains(t, fields, TableNum)
 
     filterData = testData
     outputInfo = &Output{Format: TableFormat, Query: "templates[:2]", RowNumber: ""}
-    maxLengthMap, fields = getColumnValueMaxLength(filterData, data, outputInfo)
+    maxLengthMap, fields, isPrintTitle = getColumnValueMaxLength(filterData, outputInfo)
+    assert.True(t, isPrintTitle)
     assert.Equal(t, 63, maxLengthMap["title"])
     assert.Len(t, maxLengthMap, 4)
     assert.Equal(t, []string{TableNum, "id", "title"}, fields)
@@ -143,18 +150,27 @@ func TestGetMapElementValueMaxLength(t *testing.T) {
         "enterprise_project_id": 0,
     }
     outputInfo := &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: "aa"}
-    maxLengthMap, fields := getMapElementValueMaxLength(mapData, outputInfo)
+    maxLengthMap, fields, err := getMapElementValueMaxLength(mapData, outputInfo)
+    assert.NotNil(t, err)
     assert.Len(t, maxLengthMap, 0)
     assert.Len(t, fields, 0)
 
     outputInfo = &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: "false"}
-    maxLengthMap, fields = getMapElementValueMaxLength(mapData, outputInfo)
+    maxLengthMap, fields, err = getMapElementValueMaxLength(mapData, outputInfo)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, 21, maxLengthMap["enterprise_project_id"])
     assert.Len(t, maxLengthMap, 6)
     assert.Equal(t, []string{"description", "enterprise_project_id", "id", "name", "status"}, fields)
 
     outputInfo = &Output{Format: TableFormat, Query: "vpcs[1]", RowNumber: ""}
-    maxLengthMap, fields = getMapElementValueMaxLength(mapData, outputInfo)
+    maxLengthMap, fields, err = getMapElementValueMaxLength(mapData, outputInfo)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, 21, maxLengthMap["enterprise_project_id"])
     assert.Len(t, maxLengthMap, 7)
     assert.Equal(t, []string{TableNum, "description", "enterprise_project_id", "id", "name", "status"}, fields)

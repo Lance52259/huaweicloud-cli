@@ -78,7 +78,7 @@ func TableFormatPrint(filterValue, data interface{}, outputInfo *Output) {
     }
     colValueKind := reflect.TypeOf(filterValue).Kind()
     if colValueKind == reflect.Array || colValueKind == reflect.Slice {
-        arrayOrSliceTableOutput(outputInfo, filterValue, data, terminalWide)
+        arrayOrSliceTableOutput(outputInfo, filterValue, terminalWide)
     } else {
         mapOrBasicTableOutput(outputInfo, filterValue, terminalWide)
     }
@@ -101,11 +101,10 @@ func getMaxLen(data interface{}) int {
     return maxLen
 }
 
-func getBasicValueMaxLength(outputInfo *Output, filterData interface{}) (map[string]int, []string) {
+func getBasicValueMaxLength(outputInfo *Output, filterData interface{}) (map[string]int, []string, error) {
     fields, err := handleRowNumber(outputInfo)
     if err != nil {
-        UseError.Errorln(err.Error())
-        return map[string]int{}, fields
+        return nil, nil, err
     }
     fields = append(fields, outputInfo.Query[strings.LastIndex(outputInfo.Query, Separator)+1:])
     var maxLengthMap = make(map[string]int)
@@ -122,7 +121,7 @@ func getBasicValueMaxLength(outputInfo *Output, filterData interface{}) (map[str
         }
     }
     maxLengthMap["lineLen"] = lineLen
-    return maxLengthMap, fields
+    return maxLengthMap, fields, nil
 }
 
 // table打印map或基本类型的数据
@@ -130,12 +129,14 @@ func mapOrBasicTableOutput(outputInfo *Output, filterData interface{}, terminalW
     // 获取列宽
     var maxLengthMap map[string]int
     var fields []string
+    var err error
     if reflect.TypeOf(filterData).Kind() == reflect.Map {
-        maxLengthMap, fields = getMapElementValueMaxLength(filterData.(map[string]interface{}), outputInfo)
+        maxLengthMap, fields, err = getMapElementValueMaxLength(filterData.(map[string]interface{}), outputInfo)
     } else {
-        maxLengthMap, fields = getBasicValueMaxLength(outputInfo, filterData)
+        maxLengthMap, fields, err = getBasicValueMaxLength(outputInfo, filterData)
     }
-    if len(maxLengthMap) == 0 {
+    if err != nil {
+        UseError.Errorln(err.Error())
         return
     }
     colLengthMap := getColWides(maxLengthMap, terminalWide)
@@ -143,7 +144,7 @@ func mapOrBasicTableOutput(outputInfo *Output, filterData interface{}, terminalW
     // 组装表头信息
     lineCols := list.New()
     if err := tableHeaderAssemble(lineCols, fields, terminalWide, QueryWithCli); err != nil {
-        UseError.Errorln(err)
+        UseError.Errorln(err.Error())
         return
     }
 
@@ -162,11 +163,11 @@ func mapOrBasicTableOutput(outputInfo *Output, filterData interface{}, terminalW
     lineValues.PushBack(rowValue)
 
     // 打印表格
-    doPrintStandardTable(lineCols, lineValues)
+    doPrintStandardTable(lineCols, lineValues, true)
 }
 
 // table打印数组或切片类型的数据
-func arrayOrSliceTableOutput(outputInfo *Output, filterData, data interface{}, terminalWide int) {
+func arrayOrSliceTableOutput(outputInfo *Output, filterData interface{}, terminalWide int) {
     arrayData, ok := filterData.([]interface{})
     if !ok {
         return
@@ -177,10 +178,11 @@ func arrayOrSliceTableOutput(outputInfo *Output, filterData, data interface{}, t
     }
 
     // 获取列宽
-    maxLengthMap, fields := getColumnValueMaxLength(arrayData, data, outputInfo)
-    if len(maxLengthMap) == 0 {
+    maxLengthMap, fields, isPrintTitle := getColumnValueMaxLength(arrayData, outputInfo)
+    if maxLengthMap == nil {
         return
     }
+
     colLengthMap := getColWides(maxLengthMap, terminalWide)
 
     // 组装表头信息
@@ -213,7 +215,7 @@ func arrayOrSliceTableOutput(outputInfo *Output, filterData, data interface{}, t
     }
 
     // 打印表格
-    doPrintStandardTable(lineCols, lineValues)
+    doPrintStandardTable(lineCols, lineValues, isPrintTitle)
 }
 
 func isMultiField(fields []string) bool {
@@ -228,11 +230,11 @@ func pushRowValue(rowParam RowDefinition, index int, lineValues *list.List, data
 }
 
 // 获取最大列宽
-func getColumnValueMaxLength(filterData []interface{}, data interface{}, outputInfo *Output) (map[string]int, []string) {
+func getColumnValueMaxLength(filterData []interface{}, outputInfo *Output) (map[string]int, []string, bool) {
     fields, err := handleRowNumber(outputInfo)
     if err != nil {
         UseError.Errorln(err.Error())
-        return map[string]int{}, fields
+        return nil, nil, false
     }
     if mapData, ok := filterData[0].(map[string]interface{}); ok {
         columns := make([]string, 0)
@@ -241,16 +243,43 @@ func getColumnValueMaxLength(filterData []interface{}, data interface{}, outputI
         }
         sort.Strings(columns)
         fields = append(fields, columns...)
-        return getColumnsWide(fields, filterData, "[]."), fields
-    } else {
-        tempField := outputInfo.Query[strings.LastIndex(outputInfo.Query, Separator)+1:]
-        if strings.HasSuffix(tempField, RightBracket) {
-            fields = append(fields, strings.Split(tempField[1:len(tempField)-1], Comma)...)
-        } else {
-            fields = append(fields, tempField)
-        }
-        return getColumnsWide(fields, data, outputInfo.Query[:strings.LastIndex(outputInfo.Query, Separator)+1]), fields
+        return getColumnsWide(fields, filterData, "[]."), fields, true
     }
+    resultMap, tempFields := getNonKeyDataWides(filterData)
+    return resultMap, tempFields, false
+}
+
+func getNonKeyDataWides(filterData []interface{}) (map[string]int, []string) {
+    var tempFields []string
+    var resultMap = make(map[string]int)
+    for index, value := range filterData {
+        arrayValue, ok := value.([]interface{})
+        if !ok {
+            resultMap[fmt.Sprint(index)] = getMaxLen(filterData)
+            if getMaxLen(filterData) < minColWide {
+                resultMap[fmt.Sprint(index)] = minColWide
+            }
+            tempFields = append(tempFields, fmt.Sprint(index))
+            break
+        }
+        for i := 0; i < len(arrayValue); i++ {
+            if resultMap[fmt.Sprint(i)] < getMaxLen(arrayValue[i]) {
+                resultMap[fmt.Sprint(i)] = getMaxLen(arrayValue[i])
+            }
+            if getMaxLen(arrayValue[i]) < minColWide {
+                resultMap[fmt.Sprint(i)] = minColWide
+            }
+            if !IsElemInSlice(fmt.Sprint(i), tempFields) {
+                tempFields = append(tempFields, fmt.Sprint(i))
+            }
+        }
+    }
+    var lineLen int
+    for _, value := range resultMap {
+        lineLen += value
+    }
+    resultMap ["lineLen"] += lineLen
+    return resultMap, tempFields
 }
 
 func getColumnsWide(fields []string, data interface{}, filter string) map[string]int {
@@ -281,11 +310,10 @@ func getColumnsWide(fields []string, data interface{}, filter string) map[string
     return resultMap
 }
 
-func getMapElementValueMaxLength(mapData map[string]interface{}, outputInfo *Output) (map[string]int, []string) {
+func getMapElementValueMaxLength(mapData map[string]interface{}, outputInfo *Output) (map[string]int, []string, error) {
     fields, err := handleRowNumber(outputInfo)
     if err != nil {
-        UseError.Errorln(err.Error())
-        return map[string]int{}, fields
+        return nil, nil, err
     }
     columns := make([]string, 0)
     for key := range mapData {
@@ -293,7 +321,7 @@ func getMapElementValueMaxLength(mapData map[string]interface{}, outputInfo *Out
     }
     sort.Strings(columns)
     fields = append(fields, columns...)
-    return getColumnsWide(fields, mapData, NullString), fields
+    return getColumnsWide(fields, mapData, NullString), fields, nil
 }
 
 func handleRowNumber(outputInfo *Output) ([]string, error) {

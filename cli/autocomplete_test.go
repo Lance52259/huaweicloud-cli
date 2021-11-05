@@ -274,10 +274,10 @@ func forGetConfigOrLogParamTest() map[string][]prompt.Suggest {
 func forGetTemplateParamTest() map[string][]prompt.Suggest {
     templateListResult = []prompt.Suggest{
         {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+        {Text: paramSkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)},
         {Text: paramOutputWithCli, Description: util.GetMessage(util.MSG_OUTPUT_FORMAT_USAGE_TIP)},
         {Text: paramQueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
         {Text: paramNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
-        {Text: paramSkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)},
     }
     templateDownloadResult = []prompt.Suggest{
         {Text: paramTemplateId, Description: util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIP)},

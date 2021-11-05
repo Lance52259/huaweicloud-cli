@@ -162,12 +162,11 @@ func assembleTemplateAttribute(templates []interface{}) (string, error) {
 func templatesTableOutput(paramMap meta.UserParams, result string) {
     outputInfo := config.BuildInitOutputInfo()
     outputValues := config.GetOutPutParamsFromMap(outputInfo, paramMap)
-    isTableOutputByRows := len(outputValues[1]) == 0 && (outputValues[0] == "templates" || outputValues[0] == "templates[]")
-    isTableOutputByQuery := outputValues[4] == util.TableFormat && (outputValues[5] == "templates" || outputValues[5] == "templates[]")
-    if isTableOutputByQuery {
-        outputValues[5] = "templates[].[id,title,description,detail_url]"
-    } else if len(outputValues[4]) == 0 && isTableOutputByRows {
-        outputValues[1] = "id,title,description,detail_url"
+    queryPath := []string{"templates", "templates[]"}
+    // 表格输出仅传入--output-rows=templates或--output-rows=templates[]或--cli-output-rows=templates或--cli-output-rows=templates[]
+    isTableOutputByRows := len(outputValues[config.OutputCols]) == 0 && util.IsElemInSlice(outputValues[config.OutputRows], queryPath)
+    if len(outputValues[util.OutputWithCli]) == 0 && isTableOutputByRows {
+        outputValues[config.OutputCols] = "id,title,description,detail_url"
     }
     config.OutputInFormat(outputValues, []byte(result), outputInfo, nil)
 }

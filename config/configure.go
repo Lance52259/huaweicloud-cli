@@ -1080,51 +1080,56 @@ func printResultByOutPutParams(paramMap meta.UserParams, jsonStr []byte, write i
     OutputInFormat(outputValues, jsonStr, outputInfo, write)
 }
 
-func OutputInFormat(outputValues [7]string, jsonStr []byte, outputInfo *util.OutputInfo, write io.Writer) {
-    if len(outputValues[4]) != 0 {
+func OutputInFormat(outputValues map[string]string, jsonStr []byte, outputInfo *util.OutputInfo, write io.Writer) {
+    if len(outputValues[util.OutputWithCli]) != 0 {
         if err := CheckOutputFormatParams(outputValues, outputInfo); err != nil {
             util.UseError.Errorln(err.Error())
             return
         }
-        Output := &util.Output{Format: outputValues[4], Query: outputValues[5], RowNumber: outputValues[6]}
+        Output := &util.Output{Format: outputValues[util.OutputWithCli], Query: outputValues[util.QueryWithCli], RowNumber: outputValues[OutputNum]}
         util.FormatOutput(Output, string(jsonStr), write)
     } else {
-        if len(outputValues[0]) == 0 && len(outputValues[1]) == 0 {
+        if len(outputValues[OutputRows]) == 0 && len(outputValues[OutputCols]) == 0 {
             // 对json结果进行JMESPath查询过滤并输出
-            outputInfo.FilterExpression = outputValues[3]
+            outputInfo.FilterExpression = outputValues[JsonFilter]
             JMESPathAndPrintln(jsonStr, outputInfo, write)
         } else {
-            if len(outputValues[3]) != 0 {
+            if len(outputValues[JsonFilter]) != 0 {
                 util.UseError.Errorln(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
                 return
             }
             // 表格化输出
-            buildTableParamAndOutPut(outputInfo, outputValues, string(jsonStr))
+            if len(outputValues[OutputNum]) > 0 && !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
+                util.UseError.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
+                return
+            }
+            buildTableParamAndOutput(outputInfo, outputValues, string(jsonStr))
         }
     }
 }
 
-func CheckOutputFormatParams(outputValues [7]string, outputInfo *util.OutputInfo) error {
-    if len(outputValues[0]) != 0 || len(outputValues[1]) != 0 {
-        if len(outputValues[3]) == 0 {
+func CheckOutputFormatParams(outputValues map[string]string, outputInfo *util.OutputInfo) error {
+    if len(outputValues[OutputRows]) != 0 || len(outputValues[OutputCols]) != 0 {
+        if len(outputValues[JsonFilter]) == 0 {
             util.Warnln(util.GetMessageWithOneParam(util.MAG_CLI_OUTPUT_FIRST_TIP, outputInfo.TableRowsKey+util.RefSeparator+outputInfo.TableColsKey))
         } else {
             util.Warnln(util.GetMessageWithOneParam(util.MAG_CLI_OUTPUT_FIRST_TIP, outputInfo.JsonFilterKey+util.RefSeparator+outputInfo.TableRowsKey+util.RefSeparator+outputInfo.TableColsKey))
         }
     } else {
-        if len(outputValues[3]) != 0 {
+        if len(outputValues[JsonFilter]) != 0 {
             util.Warnln(util.GetMessageWithOneParam(util.MAG_CLI_OUTPUT_FIRST_TIP, outputInfo.JsonFilterKey))
         }
     }
 
-    if !util.IsElemInSlice(outputValues[4], OutputFormatList) {
+    if !util.IsElemInSlice(outputValues[util.OutputWithCli], OutputFormatList) {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.LeftBracket+strings.Join(OutputFormatList, util.VerticalLine)+util.RightBracket))
     }
-    if len(outputValues[6]) != 0 {
-        if outputValues[4] != util.TableFormat {
+    if len(outputValues[OutputNum]) != 0 {
+        if outputValues[util.OutputWithCli] != util.TableFormat {
             return fmt.Errorf(util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
-        } else if !util.IsElemInSlice(outputValues[6], BoolValueList) {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, NumWithCli, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
+        }
+        if !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
         }
     }
     return nil
@@ -1233,7 +1238,7 @@ func List(paramMap meta.UserParams) {
     printResultByOutPutParams(paramMap, jsonStr, nil)
 }
 
-func buildTableParamAndOutPut(outputInfo *util.OutputInfo, outputValues [7]string, body string) {
+func buildTableParamAndOutput(outputInfo *util.OutputInfo, outputValues map[string]string, body string) {
     outputInfo.OutputFormat = util.TableFormat
     cols, rows := GetColAndRowValues(outputValues)
     outputInfo.FilterExpression = rows
@@ -1412,15 +1417,16 @@ func SetLanguage() {
 }
 
 // 从map中获取目标预留的OutPut相关CLI系统参数的值，有cli-xx时取cli-xx的值，没有cli-xx时取原预留系统参数的值，两者都有时提示用户cli-xx优先识别
-func GetOutPutParamsFromMap(outputInfo *util.OutputInfo, paramMap meta.UserParams) (targetValue [7]string) {
+func GetOutPutParamsFromMap(outputInfo *util.OutputInfo, paramMap meta.UserParams) map[string]string {
+    targetValue := make(map[string]string)
     if len(paramMap) == 0 {
         return targetValue
     }
 
-    for index, outputFormatParam := range OutputFormatParams {
+    for _, outputFormatParam := range OutputFormatParams {
         paramKey, paramValue := getReservedParamAndDeleteRedundant(paramMap, outputFormatParam)
         SetOutputParamKey(outputInfo, paramKey)
-        targetValue[index] = paramValue.Value
+        targetValue[outputFormatParam] = paramValue.Value
     }
     return targetValue
 }
@@ -1430,6 +1436,8 @@ func SetOutputParamKey(outputInfo *util.OutputInfo, paramKey string) {
         outputInfo.TableColsKey = paramKey
     } else if paramKey == OutputRowsWithCli || paramKey == OutputRows {
         outputInfo.TableRowsKey = paramKey
+    } else if paramKey == OutputNumWithCli || paramKey == OutputNum {
+        outputInfo.TableNumKey = paramKey
     } else if paramKey == JsonFilterWithCli || paramKey == JsonFilter {
         outputInfo.JsonFilterKey = paramKey
     }
@@ -1463,18 +1471,18 @@ func readConfigureFile(filePath string, configuration *Configuration) error {
 }
 
 // 从入参中获取表格打印的字段和层级数据
-func GetColAndRowValues(tableParam [7]string) ([]string, string) {
+func GetColAndRowValues(tableParam map[string]string) ([]string, string) {
     var cols []string
-    if !strings.EqualFold(tableParam[2], FalseStr) {
+    if !strings.EqualFold(tableParam[OutputNum], FalseStr) {
         cols = append(cols, util.TableNum)
     }
-    if len(tableParam[1]) > 0 {
-        colParamSlice := strings.Split(tableParam[1], util.Comma)
+    if len(tableParam[OutputCols]) > 0 {
+        colParamSlice := strings.Split(tableParam[OutputCols], util.Comma)
         cols = append(cols, colParamSlice...)
     }
     var rows string
-    if len(tableParam[0]) > 0 {
-        rows = strings.ReplaceAll(tableParam[0], util.OneSpaceStr, util.NullString)
+    if len(tableParam[OutputRows]) > 0 {
+        rows = strings.ReplaceAll(tableParam[OutputRows], util.OneSpaceStr, util.NullString)
     }
     return cols, rows
 }

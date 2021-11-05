@@ -301,7 +301,7 @@ const (
     paramSkipSecureVerify      = "--cli-skip-secure-verify"
     paramOutputWithCli         = "--cli-output"
     paramQueryWithCli          = "--cli-query"
-    paramNumWithCli            = "--cli-num"
+    paramNumWithCli            = "--cli-output-num"
 )
 
 const (
@@ -335,7 +335,7 @@ var (
     configureListParamForComplete   = []string{paramCustomFlagWithCli, paramOutputWithCli, paramQueryWithCli, paramNumWithCli}
     configureDeleteParamForComplete = []string{paramProfileWithCli, paramCustomFlagWithCli, paramCustomKeyWithCli}
     logParam                        = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}
-    templateListParam               = []string{paramProfileWithCli, paramOutputWithCli, paramQueryWithCli, paramNumWithCli, paramSkipSecureVerify}
+    templateListParam               = []string{paramProfileWithCli, paramSkipSecureVerify, paramOutputWithCli, paramQueryWithCli, paramNumWithCli}
     templateDownloadParam           = []string{paramTemplateId, paramDownloadPath, paramProfileWithCli, paramSkipSecureVerify}
     updateParam                     = []string{paramProfileWithCli, paramSkipSecureVerify}
     requestMethodList               = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
@@ -357,7 +357,7 @@ var (
         config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli,
         config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
         config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
-        config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.NumWithCli, config.SkipSecureVerify}
+        config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli, config.SkipSecureVerify}
     commonOptionsForHelp         = []string{config.Help, config.Debug, config.Interactive}
     autoCompleteOperationHelpMap = map[string]func(io.Writer){
         config.On:  autoCompleteOnHelp,

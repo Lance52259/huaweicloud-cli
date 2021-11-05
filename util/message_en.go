@@ -71,7 +71,7 @@ func outPutParamDictEN() {
     dictEN[MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR] = "The value of parameter %s is missing ([) or (])."
     dictEN[MSG_OLD_INPUT_ROWS_SYNTAX_ERROR] = "The value of parameter %s can only contain commas (,), periods (.), and square brackets ([])."
     dictEN[MSG_ROOT_ELEMENT_EXPLAIN_ERROR] = "Only the root element will be printed. Cause: Parameter cli-output-rows is missing."
-    dictEN[MSG_NUM_ONLY_IN_TABLE_ERROR] = "The cli-num parameter specifies whether to print line numbers only in table output."
+    dictEN[MSG_NUM_ONLY_IN_TABLE_ERROR] = "The cli-output-num parameter specifies whether to print line numbers only in table output."
     dictEN[MAG_CLI_OUTPUT_FIRST_TIP] = "The output mode specified by the cli-output parameter takes precedence over the %s."
     dictEN[MSG_EMPTY_DATA_TO_PRINT_ERROR] = "The data to be printed is empty."
 }

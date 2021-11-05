@@ -73,7 +73,6 @@ const (
     CustomKeyWithCli           = "cli-custom-key"
     OutputWithCli              = "cli-output"
     QueryWithCli               = "cli-query"
-    NumWithCli                 = "cli-num"
     CLIParamPrefix             = "cli-"
     InitOperation              = "init"
     ListOperation              = "list"
@@ -167,13 +166,13 @@ var (
     configureInitParamForCheck = []string{AccessKey, SecretKey, Region}
     configureSetParamForCheck  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
         Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify}
-    configureShowParamForCheck    = []string{ProfileField, CustomFlag, OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli, util.NumberWithCli}
-    configureShowParamForHelp     = []string{ProfileField, CustomFlag, util.OutputWithCli, util.QueryWithCli, util.NumberWithCli}
-    ConfigureListParamForCheck    = []string{CustomFlag, OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli, util.NumberWithCli}
-    ConfigureListParamForHelp     = []string{CustomFlag, util.OutputWithCli, util.QueryWithCli, util.NumberWithCli}
+    configureShowParamForCheck    = []string{ProfileField, CustomFlag, OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli}
+    configureShowParamForHelp     = []string{ProfileField, CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputNumWithCli}
+    ConfigureListParamForCheck    = []string{CustomFlag, OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli}
+    ConfigureListParamForHelp     = []string{CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputNumWithCli}
     configureDeleteParamForCheck  = []string{ProfileField, CustomFlag, customKey}
     LogSetParamForCheck           = []string{level, maxFileSize, maxFileNum, retentionPeriod}
-    OutputFormatParams            = []string{OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli, util.NumberWithCli}
+    OutputFormatParams            = []string{OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli}
     CompleteCmd                   = []string{On, Off}
     TemplateCmd                   = []string{ListOperation, DownloadOperation}
     LogCmd                        = []string{SetOperation, ShowOperation}
@@ -183,11 +182,11 @@ var (
     langList                      = []string{util.LangCn, util.LangEn}
     BoolValueList                 = []string{FalseStr, TrueStr}
     modeList                      = []string{"AKSK", "token"}
-    TemplateListParamForCheck     = []string{ProfileField, OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli, util.NumberWithCli, SkipSecureVerify}
-    TemplateListParamForHelp      = []string{ProfileField, util.OutputWithCli, util.QueryWithCli, util.NumberWithCli, SkipSecureVerify}
+    TemplateListParamForCheck     = []string{ProfileField, OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli, SkipSecureVerify}
+    TemplateListParamForHelp      = []string{ProfileField, SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, OutputNumWithCli}
     TemplateDownloadParamForCheck = []string{TemplateId, DownloadPath, ProfileField, SkipSecureVerify}
     updateParamForCheck           = []string{SkipSecureVerify, ProfileField}
-    OutputParams                  = []string{util.OutputWithCli, util.QueryWithCli, util.NumberWithCli}
+    OutputParams                  = []string{util.OutputWithCli, util.QueryWithCli}
     OutputFormatList              = []string{util.JsonFormat, util.TableFormat, util.TsvFormat}
 
     TemplateParams = map[string][]string{
@@ -324,7 +323,6 @@ var (
         SkipSecureVerify:       util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP,
         OutputWithCli:          util.MSG_OUTPUT_FORMAT_USAGE_TIP,
         QueryWithCli:           util.MSG_QUERY_USAGE_TIP,
-        NumWithCli:             util.MSG_OUTPUT_NUM_USAGE_TIP,
     }
 
     configureParamsLen = map[string]int{
@@ -360,7 +358,7 @@ var (
         CustomFlag:       BoolValueList,
         SkipSecureVerify: BoolValueList,
         OutputWithCli:    OutputFormatList,
-        NumWithCli:       BoolValueList,
+        OutputNumWithCli: BoolValueList,
     }
 
     TimeoutMap = map[string]time.Duration{

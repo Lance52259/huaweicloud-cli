@@ -22,9 +22,10 @@ type OutputInfo struct {
     JsonFilterKey    string
     TableRowsKey     string
     TableColsKey     string
+    TableNumKey      string
     Fields           []string // 表格化输出指定的字段
     FilterExpression string   // 表格化输出指定的层级
-    QueryOutput      *Output  // query输出格式相关的信息
+    QueryOutput      *Output  // 输出相关的信息
 }
 
 type Output struct {
@@ -102,7 +103,7 @@ const (
     JsonFormat          = "json"
     OutputWithCli       = "cli-output"
     QueryWithCli        = "cli-query"
-    NumberWithCli       = "cli-num"
+    NumberWithCli       = "cli-output-num"
 )
 
 const (

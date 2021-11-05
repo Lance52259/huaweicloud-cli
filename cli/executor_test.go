@@ -278,7 +278,7 @@ Params:
     optional    string    响应数据的输出格式[json|table|tsv]
   --cli-query
     optional    string    筛选响应数据的JMESPath路径
-  --cli-num
+  --cli-output-num
     optional    string    table输出时,是否打印行号
 `
 

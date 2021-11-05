@@ -79,34 +79,36 @@ func checkAndSetOutputParams(optionParams meta.UserParams, command *Command) err
     if len(optionParams) == 0 {
         return nil
     }
-    var outputValues [7]string
-    // tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值; 3.json-filter的值; 4.cli-output的值; 5.cli-query的值; 6.cli-num的值
-    for index, outputFormatParam := range config.OutputFormatParams {
+    outputValues := make(map[string]string)
+    for _, outputFormatParam := range config.OutputFormatParams {
         paramKey, paramValue := config.GetReservedParamValue(optionParams, outputFormatParam)
         if len(paramKey) > 0 {
             if strings.TrimSpace(paramValue.Value) == util.NullString {
                 return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
             }
-            outputValues[index] = paramValue.Value
+            outputValues[outputFormatParam] = paramValue.Value
             config.SetOutputParamKey(command.Output, paramKey)
         }
     }
-    if len(outputValues[4]) != 0 {
+    if len(outputValues[util.OutputWithCli]) != 0 {
         if err := config.CheckOutputFormatParams(outputValues, command.Output); err != nil {
             return err
         }
-        outputInfo := &util.Output{Format: outputValues[4], Query: outputValues[5], RowNumber: outputValues[6]}
+        outputInfo := &util.Output{Format: outputValues[util.OutputWithCli], Query: outputValues[util.QueryWithCli], RowNumber: outputValues[config.OutputNum]}
         command.Output.QueryOutput = outputInfo
     } else {
-        if len(outputValues[3]) != 0 {
-            if len(outputValues[0]) == 0 && len(outputValues[1]) == 0 && len(outputValues[2]) == 0 {
-                command.Output.FilterExpression = outputValues[3]
+        if len(outputValues[config.JsonFilter]) != 0 {
+            if len(outputValues[config.OutputRows]) == 0 && len(outputValues[config.OutputCols]) == 0 && len(outputValues[config.OutputNum]) == 0 {
+                command.Output.FilterExpression = outputValues[config.JsonFilter]
                 return nil
             }
             return fmt.Errorf(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
         }
-        if len(outputValues[0]) == 0 && len(outputValues[1]) == 0 {
+        if len(outputValues[config.OutputRows]) == 0 && len(outputValues[config.OutputCols]) == 0 {
             return nil
+        }
+        if len(outputValues[config.OutputNum]) > 0 && !util.IsElemInSlice(outputValues[config.OutputNum], config.BoolValueList) {
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, command.Output.TableNumKey, util.LeftBracket+strings.Join(config.BoolValueList, util.VerticalLine)+util.RightBracket))
         }
         command.Output.OutputFormat = util.TableFormat
         cols, rows := config.GetColAndRowValues(outputValues)

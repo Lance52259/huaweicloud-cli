@@ -56,7 +56,7 @@ var cliHelp = `参数选项:
     响应数据的输出格式[json|table|tsv]
   --cli-query
     筛选响应数据的JMESPath路径
-  --cli-num
+  --cli-output-num
     table输出时,是否打印行号
   --cli-skip-secure-verify
     跳过https请求证书验证(不建议)

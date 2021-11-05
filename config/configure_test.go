@@ -284,7 +284,7 @@ Params:
     optional    string    响应数据的输出格式[json|table|tsv]
   --cli-query
     optional    string    筛选响应数据的JMESPath路径
-  --cli-num
+  --cli-output-num
     optional    string    table输出时,是否打印行号
 `
     assert.Contains(t, write.String(), "hcloud configure list [--cli-output=table --cli-query=profiles]")
@@ -298,7 +298,7 @@ func TestConfigureShowHelp(t *testing.T) {
     assert.Contains(t, write.String(), "--cli-profile")
     assert.Contains(t, write.String(), "--cli-output")
     assert.Contains(t, write.String(), "--cli-query")
-    assert.Contains(t, write.String(), "--cli-num")
+    assert.Contains(t, write.String(), "--cli-output-num")
 }
 
 func TestConfigureDeleteHelp(t *testing.T) {
@@ -633,10 +633,10 @@ func TestGetOutPutParamsFromMap(t *testing.T) {
     }
     outputInfo := BuildInitOutputInfo()
     targetValue := GetOutPutParamsFromMap(outputInfo, paramMap)
-    assert.Equal(t, "bb", targetValue[0])
-    assert.Equal(t, "aa", targetValue[1])
-    assert.Equal(t, "false", targetValue[2])
-    assert.Equal(t, "test", targetValue[3])
+    assert.Equal(t, "bb", targetValue[OutputRows])
+    assert.Equal(t, "aa", targetValue[OutputCols])
+    assert.Equal(t, "false", targetValue[OutputNum])
+    assert.Equal(t, "test", targetValue[JsonFilter])
     assert.Equal(t, OutputRowsWithCli, outputInfo.TableRowsKey)
     assert.Equal(t, OutputCols, outputInfo.TableColsKey)
     assert.Equal(t, JsonFilterWithCli, outputInfo.JsonFilterKey)
@@ -735,22 +735,26 @@ func TestWriteConfigureFileToLocal(t *testing.T) {
 }
 
 func TestGetColAndRowValues(t *testing.T) {
-    var tableParam = [7]string{"vpcs[0:2"}
+    tableParam := map[string]string{
+        OutputRows: "vpcs[0:2",
+    }
     cols, rows := GetColAndRowValues(tableParam)
     assert.Len(t, cols, 1)
     assert.Equal(t, "vpcs[0:2", rows)
 
-    tableParam = [7]string{"vpcs[0].routes", "destination,nexthop"}
+    tableParam[OutputRows] = "vpcs[0].routes"
+    tableParam[OutputCols] = "destination,nexthop"
     cols, rows = GetColAndRowValues(tableParam)
     assert.Len(t, cols, 3)
     assert.Equal(t, "vpcs[0].routes", rows)
 
-    tableParam = [7]string{"", "name,mode,projectId", util.NullString}
+    tableParam[OutputRows] = ""
+    tableParam[OutputCols] = "name,mode,projectId"
     cols, rows = GetColAndRowValues(tableParam)
     assert.Len(t, cols, 4)
     assert.Equal(t, util.NullString, rows)
 
-    tableParam = [7]string{"", "name,mode,projectId", "false"}
+    tableParam[OutputNum] = "false"
     cols, _ = GetColAndRowValues(tableParam)
     assert.Len(t, cols, 3)
 }
@@ -817,10 +821,12 @@ func TestJMESPathAndPrintln(t *testing.T) {
     assert.Equal(t, "\"mode\"\n", write.String())
 }
 
-func TestBuildTableParamAndOutPut(t *testing.T) {
+func TestBuildTableParamAndOutput(t *testing.T) {
     outputInfo := &util.OutputInfo{OutputFormat: util.TableFormat, TableRowsKey: OutputRows, TableColsKey: OutputCols}
-    outputValues := [7]string{
-        "response_body.token.catalog[0].endpoints[0]", "interface", "true", "",
+    outputValues := map[string]string{
+        OutputNum:  "true",
+        OutputCols: "interface",
+        OutputRows: "response_body.token.catalog[0].endpoints[0]",
     }
     bodyStr := `{
     "response_body": {
@@ -847,7 +853,7 @@ func TestBuildTableParamAndOutPut(t *testing.T) {
         }
     }
 }`
-    buildTableParamAndOutPut(outputInfo, outputValues, bodyStr)
+    buildTableParamAndOutput(outputInfo, outputValues, bodyStr)
     assert.True(t, true)
 }
 
@@ -890,37 +896,38 @@ func TestConfigureTestHelp(t *testing.T) {
 
 func TestCheckOutputFormatParams(t *testing.T) {
     outputInfo := BuildInitOutputInfo()
-    outputValues := [7]string{}
-    outputValues[4] = "aa"
+    outputValues := map[string]string{
+        OutputWithCli: "aa",
+    }
     err := CheckOutputFormatParams(outputValues, outputInfo)
     assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.LeftBracket+strings.Join(OutputFormatList, util.VerticalLine)+util.RightBracket))
 
-    outputValues[4] = "json"
-    outputValues[0] = "vpcs"
+    outputValues[OutputWithCli] = "json"
+    outputValues[OutputRows] = "vpcs"
     err = CheckOutputFormatParams(outputValues, outputInfo)
     assert.Nil(t, err)
 
-    outputValues[0] = ""
-    outputValues[1] = "id"
-    outputValues[3] = "vpcs[1]"
-    outputValues[6] = "false"
+    outputValues[OutputRows] = ""
+    outputValues[OutputCols] = "id"
+    outputValues[JsonFilter] = "vpcs[1]"
+    outputValues[OutputNum] = "false"
     err = CheckOutputFormatParams(outputValues, outputInfo)
     assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
 
-    outputValues[1] = ""
-    outputValues[4] = "table"
+    outputValues[OutputCols] = ""
+    outputValues[OutputWithCli] = "table"
     err = CheckOutputFormatParams(outputValues, outputInfo)
     assert.Nil(t, err)
 
-    outputValues[6] = "aa"
+    outputValues[OutputNum] = "aa"
     err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, NumWithCli, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
 
-    outputValues[4] = "tsv"
+    outputValues[OutputWithCli] = "tsv"
     err = CheckOutputFormatParams(outputValues, outputInfo)
     assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
 
-    outputValues[6] = "true"
+    outputValues[OutputNum] = "true"
     err = CheckOutputFormatParams(outputValues, outputInfo)
     assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
 }

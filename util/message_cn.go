@@ -71,7 +71,7 @@ func outPutParamDictCN() {
     dictCN[MSG_OUTPUT_ROWS_BRACKET_MISSING_ERROR] = "参数%s输入错误,表达式缺少'['或者']'"
     dictCN[MSG_OLD_INPUT_ROWS_SYNTAX_ERROR] = "参数%s输入错误,表达式包含',.[]'之外的其他字符"
     dictCN[MSG_ROOT_ELEMENT_EXPLAIN_ERROR] = "table输出时未传入cli-output-rows参数,只能打印根元素"
-    dictCN[MSG_NUM_ONLY_IN_TABLE_ERROR] = "仅允许table输出时通过输入cli-num参数指定是否打印行号"
+    dictCN[MSG_NUM_ONLY_IN_TABLE_ERROR] = "仅允许table输出时通过输入cli-output-num参数指定是否打印行号"
     dictCN[MAG_CLI_OUTPUT_FIRST_TIP] = "参数cli-output指定的输出方式优先于%s输出"
     dictCN[MSG_EMPTY_DATA_TO_PRINT_ERROR] = "待打印数据为空"
 }
