@@ -266,7 +266,7 @@ func getNonKeyDataWides(filterData []interface{}) (map[string]int, []string) {
             if resultMap[fmt.Sprint(i)] < getMaxLen(arrayValue[i]) {
                 resultMap[fmt.Sprint(i)] = getMaxLen(arrayValue[i])
             }
-            if getMaxLen(arrayValue[i]) < minColWide {
+            if resultMap[fmt.Sprint(i)] < minColWide {
                 resultMap[fmt.Sprint(i)] = minColWide
             }
             if !IsElemInSlice(fmt.Sprint(i), tempFields) {
