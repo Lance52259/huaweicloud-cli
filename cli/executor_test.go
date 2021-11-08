@@ -267,21 +267,19 @@ Description:
   打印特定配置项信息
 
 Usage:
-  hcloud configure show --cli-profile=profileName [--cli-output-cols=name,mode,accessKeyId,secretAccessKey]
+  hcloud configure show --cli-profile=profileName [--cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]
 
 Params:
   --cli-profile
     required    string    指定配置项
-  --cli-output-rows
-    optional    string    table输出时,指定需要打印的层级
-  --cli-output-cols
-    optional    string    table输出时,指定需要打印的字段
-  --cli-output-num
-    optional    string    table输出时,是否打印行号
-  --cli-json-filter
-    optional    string    json输出时,对json结果执行JMESPath查询
   --cli-custom
     optional    bool      是否操作custom参数
+  --cli-output
+    optional    string    响应数据的输出格式[json|table|tsv]
+  --cli-query
+    optional    string    筛选响应数据的JMESPath路径
+  --cli-output-num
+    optional    string    table输出时,是否打印行号
 `
 
 func TestDoConfigureCmd(t *testing.T) {

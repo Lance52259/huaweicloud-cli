@@ -328,7 +328,7 @@ func (complete *Complete) completeSysParamValues(isSkipCustomFlag bool) []prompt
     return paramSlice
 }
 
-// 补全系统参数的value值，例如：--cli-lang，--level，--cli-mode，--cli-custom，--cli-profile
+// 补全系统参数的value值，例如：--cli-lang，--level，--cli-mode，--cli-custom，--cli-profile, cli-output-num
 func buildSysParamValueSuggest(currentParamKey string, isSkipCustomFlag bool, userParams meta.UserParams) ([]prompt.Suggest, bool) {
     paramSlice := make([]prompt.Suggest, 0)
     if sysParamValue, ok := config.SystemParamValue[currentParamKey]; ok {

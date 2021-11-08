@@ -136,7 +136,7 @@ func getUsage(param *meta.InnerParam, serviceCategory string) string {
     }
 
     if isNeedChangeDescription(param, serviceCategory) {
-        str += prefix + getRegionOrProjectUsage(config.SystemProjectId)
+        str += prefix + getRegionOrProjectUsage(config.SystemProjectIdWithCli)
     }
 
     if param.ParamType == string(objectType) {
@@ -157,10 +157,10 @@ func getRequired(param *meta.InnerParam) (paramValue string) {
 }
 
 func getRegionOrProjectUsage(key string) string {
-    if key == config.SystemProjectId {
-        return util.GetMessageWithTwoParam(util.MSG_PROJECT_ID_TIP, key, key)
+    if key == config.SystemProjectIdWithCli {
+        return util.GetMessageWithOneParam(util.MSG_PROJECT_ID_TIP, key)
     }
-    return util.GetMessageWithTwoParam(util.MSG_REGION_ID_TIP, key, key)
+    return util.GetMessageWithOneParam(util.MSG_REGION_ID_TIP, key)
 }
 
 func isHiddenParam(name string) bool {

@@ -22,8 +22,16 @@ type OutputInfo struct {
     JsonFilterKey    string
     TableRowsKey     string
     TableColsKey     string
+    TableNumKey      string
     Fields           []string // 表格化输出指定的字段
     FilterExpression string   // 表格化输出指定的层级
+    QueryOutput      *Output  // 输出相关的信息
+}
+
+type Output struct {
+    Format    string
+    Query     string
+    RowNumber string
 }
 
 type RowDefinition struct {
@@ -91,6 +99,11 @@ const (
     SecurityTokenHeader = "X-Security-Token"
     RawFormat           = "raw"
     TableFormat         = "table"
+    TsvFormat           = "tsv"
+    JsonFormat          = "json"
+    OutputWithCli       = "cli-output"
+    QueryWithCli        = "cli-query"
+    NumberWithCli       = "cli-output-num"
 )
 
 const (

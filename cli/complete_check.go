@@ -59,7 +59,7 @@ func (complete *Complete) getApiParamPrompts(compContext *Context, paramSlice []
     }
     if !hasRegion {
         // 添加默认参数cli-region
-        paramSlice = append(paramSlice, prompt.Suggest{Text: paramRegionWithCli, Description: "(required) [string] " + getRegionOrProjectUsage(config.Region)})
+        paramSlice = append(paramSlice, prompt.Suggest{Text: paramRegionWithCli, Description: "(required) [string] " + getRegionOrProjectUsage(config.RegionWithCli)})
     }
     var description string
     for _, param := range compContext.command.definition.Params {
@@ -68,7 +68,7 @@ func (complete *Complete) getApiParamPrompts(compContext *Context, paramSlice []
         }
         description = replaceSpecialCharacters(param.Usage)
         if isNeedChangeDescription(&param, compContext.command.serviceCategory) {
-            description = getRegionOrProjectUsage(config.SystemProjectId)
+            description = getRegionOrProjectUsage(config.SystemProjectIdWithCli)
         }
         if param.ParamType != util.NullString {
             if strings.Contains(param.ParamType, util.ParamTypeNonFlag) {

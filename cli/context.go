@@ -600,32 +600,6 @@ func SetInnerRequestFlag() {
     util.InnerRequestFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
 }
 
-// 从切片中获取与表格化输出相关的CLI系统参数的值,入参的切片参数已做优先级筛选：cli-xx优先于xx
-// tableParam:0.output-rows的值; 1.output-cols的值; 2.output-num的值;
-func getOutPutParamsFromSlice(paramSlice []string) (tableParam [4]string) {
-    if len(paramSlice) == 0 {
-        return
-    }
-    for _, inputParam := range paramSlice {
-        paramKey, paramValue := getParamDetail(inputParam)
-        for index, outputParam := range config.OutputFormatParams {
-            if paramKey == outputParam {
-                tableParam[index] = paramValue
-                break
-            }
-            outputParamWithCli, ok := config.ReservedParamLib[outputParam]
-            if !ok {
-                continue
-            }
-            if paramKey == outputParamWithCli {
-                tableParam[index] = paramValue
-                break
-            }
-        }
-    }
-    return
-}
-
 // 检查当前入参是否是CLI系统参数
 func checkIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
     for _, reservedParam := range config.ConflictReservedParamLib {
@@ -636,6 +610,11 @@ func checkIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
             if targetParam == reservedParamWithCli {
                 return true, false
             }
+        }
+    }
+    for _, v := range config.OutputParams {
+        if targetParam == v {
+            return true, false
         }
     }
     return false, false

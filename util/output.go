@@ -34,7 +34,7 @@ func TableOutput(body string, outputDef *OutputInfo) {
     var value interface{}
     if err := json.Unmarshal([]byte(body), &value); err != nil {
         CLIDebug("An error occurred when outputting table data. Cause: " + err.Error())
-        Warnln(GetMessage(MSG_OUTPUT_UNKNOW_ERROR))
+        Warnln(GetMessageWithOneParam(MSG_OUTPUT_UNKNOW_ERROR, TableFormat))
         outputDef.FilterExpression = NullString
         PrintPrettyJson(outputDef, body, nil)
         return
@@ -204,7 +204,7 @@ func getMapKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWide 
     }
     lineValues := list.New()
     lineValues.PushBack(rowValue)
-    doPrintStandardTable(lineCols, lineValues)
+    doPrintStandardTable(lineCols, lineValues, true)
 }
 
 // 打印数组或切片类型的数据
@@ -256,7 +256,7 @@ func getArrayKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
         }
         lineValues.PushBack(rowValue)
     }
-    doPrintStandardTable(lineCols, lineValues)
+    doPrintStandardTable(lineCols, lineValues, true)
 }
 
 func checkFields(outputDef *OutputInfo, specifiedValue interface{}) error {
@@ -341,7 +341,7 @@ func getBasicKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
     lineValues := list.New()
     lineValues.PushBack(row)
 
-    doPrintStandardTable(lineCols, lineValues)
+    doPrintStandardTable(lineCols, lineValues, true)
 }
 
 // 组装表头信息
@@ -897,13 +897,15 @@ func splitValue(value string, averageWide int) (valueSlice []string) {
 }
 
 // 表格化输出接口返回
-func doPrintStandardTable(cols *list.List, values *list.List) {
+func doPrintStandardTable(cols *list.List, values *list.List, isPrintTitle bool) {
     // 打印表头
     frameLines, frameLine := getStandardTableFrameLines(cols)
-    fmt.Println(frameLines[0].String())
-    for i := 0; i < len(frameLine); i++ {
-        value := frameLine[i]
-        fmt.Println(value.String())
+    if isPrintTitle {
+        fmt.Println(frameLines[0].String())
+        for i := 0; i < len(frameLine); i++ {
+            value := frameLine[i]
+            fmt.Println(value.String())
+        }
     }
     fmt.Println(frameLines[0].String())
     // 打印内容
