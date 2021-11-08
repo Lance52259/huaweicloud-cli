@@ -41,7 +41,7 @@ const (
     atSign                = "@"
     yes                   = "-y"
     clear                 = "--clear"
-    regionHelpStr         = "--region <cli-region>\n    required    string    "
+    regionHelpStr         = "--cli-region\n    required    string    "
     minLength             = "minLength"
     maxLength             = "maxLength"
     pattern               = "pattern"

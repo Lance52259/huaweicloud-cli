@@ -140,7 +140,7 @@ func printOperationMethod(method string, write io.Writer) {
 
 func printOperationParams(service, serviceCategory string, paramsLib []meta.InnerParam, write io.Writer) {
     var params []string
-    paramInfo := regionHelpStr + getRegionOrProjectUsage(config.Region)
+    paramInfo := regionHelpStr + getRegionOrProjectUsage(config.RegionWithCli)
     params = append(params, paramInfo)
 
     sort.Sort(ParamSlice(paramsLib))

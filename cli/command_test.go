@@ -25,8 +25,8 @@ Method:
   POST
 
 Params:
-  --region <cli-region>
-    required    string    当前可调用的地域.若之前在配置里添加过region,调用时可以不输入,也可以输入特定的region;若未在配置中添加过,调用时必须输入
+  --cli-region
+    required    string    当前可调用的区域.若命令中未输入,将使用当前配置项中的cli-region
   --account
     required    string    用户账号(华为云会议账号)
   --clientType
@@ -40,10 +40,10 @@ Method:
   PUT
 
 Params:
-  --region <cli-region>
-    required    string    当前可调用的地域.若之前在配置里添加过region,调用时可以不输入,也可以输入特定的region;若未在配置中添加过,调用时必须输入
+  --cli-region
+    required    string    当前可调用的区域.若命令中未输入,将使用当前配置项中的cli-region
   --project_id
-    required    string    项目ID,获取方式请参见:[获取项目名称、项目ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)。若之前在配置里添加过project-id,调用时可以不输入,也可以输入特定的project-id;若未在配置中添加过,调用时必须输入
+    required    string    项目ID,获取方式请参见:[获取项目名称、项目ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)。若命令中未输入,将根据认证信息获取指定区域的父级项目ID,或使用当前配置项中的cli-project-id
 `
 
 func TestCommand(t *testing.T) {
@@ -242,7 +242,7 @@ func TestPrintOperationParams(t *testing.T) {
     write.Reset()
     params := []meta.InnerParam{{ParamName: "region"}, {ParamName: "availability_zone"}}
     printOperationParams("HWCloudCliTest", "Test", params, write)
-    assert.Contains(t, write.String(), "--region <cli-region>\n    required    string    当前可调用的地域.若之前在配置里添加过region,调用时可以不输入,也可以输入特定的region;若未在配置中添加过,调用时必须输入")
+    assert.Contains(t, write.String(), "--cli-region\n    required    string    当前可调用的区域.若命令中未输入,将使用当前配置项中的cli-region")
     assert.Contains(t, write.String(), "--availability_zone\n    optional")
 }
 

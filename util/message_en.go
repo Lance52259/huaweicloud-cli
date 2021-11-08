@@ -231,8 +231,8 @@ func usageDictEN() {
     dictEN[MSG_SKIP_SECURE_VERIFY_USAGE_TIP] = "Skip HTTPS request certificate verification (not recommended)"
     dictEN[MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP] = "-------- The execution is eliminated in dry-run mode. Current request: --------"
     dictEN[MSG_AKSK_OVERWRITE_TIP] = "The original AK/SK (AK:%s) will be overwritten."
-    dictEN[MSG_REGION_ID_TIP] = "Regions where the API can be called. If %s was configured, ignore it or enter %s again. If it was not configured, enter it now."
-    dictEN[MSG_PROJECT_ID_TIP] = "If %s was configured, ignore it or enter %s again. If it was not configured, enter it now."
+    dictEN[MSG_REGION_ID_TIP] = "Regions where the API can be called. The %s in the current profile will be used if this parameter is not specified in the command. "
+    dictEN[MSG_PROJECT_ID_TIP] = "If this parameter is not specified in the command, will obtains the parent project ID of the specified region based on the credential or uses %s in the current profile."
     dictEN[MSG_OUTPUT_FORMAT_USAGE_TIP] = "Output format of response data (json or table or tsv)."
     dictEN[MSG_QUERY_USAGE_TIP] = "A JMESPath query to use in filtering the response data."
 }

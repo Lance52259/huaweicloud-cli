@@ -131,7 +131,7 @@ func TestGetUsage(t *testing.T) {
         Position:  string(path),
     }
     result = getUsage(&param, "Test")
-    assert.Equal(t, "项目ID。若之前在配置里添加过project-id,调用时可以不输入,也可以输入特定的project-id;若未在配置中添加过,调用时必须输入", result)
+    assert.Equal(t, "项目ID。若命令中未输入,将根据认证信息获取指定区域的父级项目ID,或使用当前配置项中的cli-project-id", result)
 
     param = meta.InnerParam{
         Usage:     "项目ID",

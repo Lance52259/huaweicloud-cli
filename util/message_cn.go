@@ -231,8 +231,8 @@ func usageDictCN() {
     dictCN[MSG_SKIP_SECURE_VERIFY_USAGE_TIP] = "跳过https请求证书验证(不建议)"
     dictCN[MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP] = "--------------------------------- dry-run模式跳过实际运行,当前请求为: ---------------------------------"
     dictCN[MSG_AKSK_OVERWRITE_TIP] = "原AK/SK(AK:%s)将会被覆盖"
-    dictCN[MSG_REGION_ID_TIP] = "当前可调用的地域.若之前在配置里添加过%s,调用时可以不输入,也可以输入特定的%s;若未在配置中添加过,调用时必须输入"
-    dictCN[MSG_PROJECT_ID_TIP] = "若之前在配置里添加过%s,调用时可以不输入,也可以输入特定的%s;若未在配置中添加过,调用时必须输入"
+    dictCN[MSG_REGION_ID_TIP] = "当前可调用的区域.若命令中未输入,将使用当前配置项中的%s"
+    dictCN[MSG_PROJECT_ID_TIP] = "若命令中未输入,将根据认证信息获取指定区域的父级项目ID,或使用当前配置项中的%s"
     dictCN[MSG_OUTPUT_FORMAT_USAGE_TIP] = "响应数据的输出格式[json|table|tsv]"
     dictCN[MSG_QUERY_USAGE_TIP] = "筛选响应数据的JMESPath路径"
 }
