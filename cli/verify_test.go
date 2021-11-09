@@ -59,7 +59,7 @@ func TestIsParam(t *testing.T) {
 func TestIsHelpParam(t *testing.T) {
     result := isHelpParam("--HELP")
     assert.True(t, result)
-    result = isHelpParam("--help")
+    result = isHelpParam(paramHelp)
     assert.True(t, result)
     result = isHelpParam("--Help")
     assert.True(t, result)
@@ -760,7 +760,7 @@ func TestIsSpecialCategory(t *testing.T) {
 }
 
 func TestCheckCompParamFormatAndDup(t *testing.T) {
-    complete := &Complete{Parameter: []string{"--lang=", "--help"}, CurrentArgs: "--lang"}
+    complete := &Complete{Parameter: []string{"--lang=", paramHelp}, CurrentArgs: "--lang"}
     dup := checkCompParamFormatAndDup(complete.Parameter, complete.CurrentArgs)
     assert.True(t, dup)
 

@@ -19,6 +19,7 @@ type Complete struct {
     CurrentArgs string
     Args        []string
     Parameter   []string
+    userParams  meta.UserParams
 }
 
 var completeParam = map[string]map[string][]string{
@@ -51,6 +52,7 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
     if err != nil {
         return resultList
     }
+    complete.userParams = userParams
     if needSkipParam(autoCompleteCommand) {
         if err = buildSkipSecureVerify(userParams, autoCompleteCommand); err != nil {
             return resultList
@@ -68,10 +70,10 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
     }
     if strings.Contains(currentArgs, util.EqualSign) {
         // 有等号时补全参数的value
-        return complete.completeSysParamValues(false)
+        return complete.completeSysParamValues(autoCompleteCommand)
     } else if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
         // 补全系统参数
-        return complete.getPromptSuggest(paramCommandForComplete, false)
+        return complete.getSysCommandPromptSuggest(paramCommandForComplete, autoCompleteCommand)
     }
     // 获取所有服务
     if serviceDefinitionList, _, err := getAllService(autoCompleteCommand.isAutoComplete); err == nil {
@@ -110,39 +112,40 @@ func sortPromptSuggest(result []prompt.Suggest) {
 
 // 补全系统命令参数，对已输入参数key校验（即当前命令是否允许输入该参数）
 func (complete *Complete) checkSysParamLegal(paramCommand []string) bool {
-    inputParam := make([]string, len(complete.Parameter))
-    copy(inputParam, complete.Parameter)
     if isParam(complete.CurrentArgs) && strings.Contains(complete.CurrentArgs, util.EqualSign) {
-        inputParam = append(inputParam, complete.CurrentArgs)
+        paramKey, paramValue := getParamDetail(complete.CurrentArgs)
+        complete.userParams[paramKey] = &meta.UserParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
     }
-    for _, param := range paramCommand {
-        for i := len(inputParam) - 1; i >= 0; i-- {
-            inputParamKey, _ := getParamDetail(inputParam[i])
+    var isAllowed bool
+    for inputParamKey := range complete.userParams {
+        isAllowed = false
+        for _, param := range paramCommand {
             if util.IsElemInSliceIgnoreCase(inputParamKey, cliSysParamWhiteList) || paramEqualsSysCommandParam(inputParamKey, param) {
-                inputParam = append(inputParam[:i], inputParam[i+1:]...)
+                isAllowed = true
+                break
             }
         }
-        if len(inputParam) == 0 {
-            return true
+        if !isAllowed {
+            return false
         }
     }
-    return len(inputParam) <= 0
+    return true
 }
 
 // 补全系统命令参数时不重复提示已输入参数
-func (complete *Complete) getPromptSuggest(paramCommand []string, isConfigureSet bool) []prompt.Suggest {
+func (complete *Complete) getSysCommandPromptSuggest(paramCommand []string, autoCompleteCommand *Command) []prompt.Suggest {
     var suggestList []prompt.Suggest
     var flag bool
-    if util.IsHelp(complete.Parameter) {
+    if autoCompleteCommand.isHelp {
         return suggestList
     }
+    needSkipCustomFlag := needSkipCustomFlagParam(autoCompleteCommand)
     for _, suggestParam := range paramCommand {
-        if isConfigureSet && suggestParam == paramCustomFlagWithCli {
+        if needSkipCustomFlag && suggestParam == paramCustomFlagWithCli {
             continue
         }
-        for _, param := range complete.Parameter {
-            inputParamKey, inputParamValue := getParamDetail(param)
-            if paramEqualsSysCommandParam(inputParamKey, suggestParam) || isConflictParam(inputParamKey, inputParamValue, suggestParam[2:]) {
+        for inputParamKey, inputParamValue := range complete.userParams {
+            if paramEqualsSysCommandParam(inputParamKey, suggestParam) || isConflictParam(inputParamKey, inputParamValue.Value, suggestParam[2:]) {
                 flag = true
                 break
             }
@@ -151,11 +154,25 @@ func (complete *Complete) getPromptSuggest(paramCommand []string, isConfigureSet
             flag = false
             continue
         }
+        if suggestParam[2:] == config.ProfileFieldWithCli && isProfileFieldRequired(autoCompleteCommand) {
+            suggestList = append(suggestList, prompt.Suggest{Text: suggestParam, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
+            continue
+        }
         if paramDescription, ok := config.ReservedParamOptions[suggestParam[2:]]; ok {
             suggestList = append(suggestList, prompt.Suggest{Text: suggestParam, Description: util.GetMessage(paramDescription)})
         }
     }
     return suggestList
+}
+
+// 若当前待提示的参数是cli-profile,且当前命令是configure delete,则cli-profile提示信息特殊处理
+func isProfileFieldRequired(autoCompleteCommand *Command) bool {
+    return autoCompleteCommand.service == configureOperate && autoCompleteCommand.operation == config.DeleteOperation
+}
+
+// 若当前是交互模式,且命令是configure set,则不提示cli-custom参数.因为改参数缺省为“--cli-custom=false”,若提示用户可能赋值为true,可能会出现交互式中无法退出的问题
+func needSkipCustomFlagParam(autoCompleteCommand *Command) bool {
+    return util.InteractiveMode && autoCompleteCommand.service == configureOperate && autoCompleteCommand.operation == config.SetOperation
 }
 
 // 避免提示互相冲突的参数
@@ -235,46 +252,45 @@ func PrintAutoCompleteForTookit(services []prompt.Suggest, currentArgs string) {
 
 // 自动补全系统命令或服务接口参数
 func (complete *Complete) serviceAutoComplete(autoCompleteCommand *Command) []prompt.Suggest {
-    if len(complete.Args) < 1 {
+    if autoCompleteCommand.service == util.NullString {
         return nil
     }
     // 获取系统命令及参数
-    if util.IsElemInSlice(strings.ToLower(complete.Args[0]), systemCommand) {
-        return complete.getSystemParam()
+    if util.IsElemInSlice(strings.ToLower(autoCompleteCommand.service), systemCommand) {
+        return complete.getSystemParam(autoCompleteCommand)
     }
     // 获取服务及接口参数
     return complete.getServiceParameter(autoCompleteCommand)
 }
 
 // 获取系统命令或参数
-func (complete *Complete) getSystemParam() []prompt.Suggest {
-    args := complete.Args
-    serviceName := strings.ToLower(args[0])
+func (complete *Complete) getSystemParam(autoCompleteCommand *Command) []prompt.Suggest {
+    autoCompleteCommand.service = strings.ToLower(autoCompleteCommand.service)
     var suggestList []prompt.Suggest
-    if len(args) == 1 {
-        if serviceName == metaOperate {
+    if autoCompleteCommand.operation == util.NullString {
+        if autoCompleteCommand.service == metaOperate {
             return completeMetaParam(complete.Parameter)
-        } else if serviceName == updateOperate {
-            return complete.completeUpdateParam()
-        } else if systemOperationSuggest, ok := systemOperationSuggests[serviceName]; ok {
+        } else if autoCompleteCommand.service == updateOperate {
+            return complete.completeUpdateParam(autoCompleteCommand)
+        } else if systemOperationSuggest, ok := systemOperationSuggests[autoCompleteCommand.service]; ok {
             return systemOperationSuggest()
         }
-    } else if len(args) == 2 {
-        return complete.getSystemCommandParam(serviceName, strings.ToLower(args[1]))
+    } else {
+        return complete.getSystemCommandParam(autoCompleteCommand)
     }
     return suggestList
 }
 
 // 校验和补全update命令的参数
-func (complete *Complete) completeUpdateParam() []prompt.Suggest {
+func (complete *Complete) completeUpdateParam(autoCompleteCommand *Command) []prompt.Suggest {
     // 校验当前已输入的update命令参数的合法性
     if !complete.checkSysParamLegal(updateParam) {
         return nil
     }
     if strings.Contains(complete.CurrentArgs, util.EqualSign) {
-        return complete.completeSysParamValues(false)
+        return complete.completeSysParamValues(autoCompleteCommand)
     }
-    return complete.getPromptSuggest(updateParam, false)
+    return complete.getSysCommandPromptSuggest(updateParam, autoCompleteCommand)
 }
 
 // 校验和补全meta命令的参数
@@ -292,9 +308,10 @@ func completeMetaParam(params []string) []prompt.Suggest {
 }
 
 // 获取configure/log/template的相关参数
-func (complete *Complete) getSystemCommandParam(serviceName, apiName string) []prompt.Suggest {
-    if paramList, ok := completeParam[serviceName]; ok {
-        sysParameter, ok := paramList[apiName]
+func (complete *Complete) getSystemCommandParam(autoCompleteCommand *Command) []prompt.Suggest {
+    autoCompleteCommand.operation = strings.ToLower(autoCompleteCommand.operation)
+    if paramList, ok := completeParam[autoCompleteCommand.service]; ok {
+        sysParameter, ok := paramList[autoCompleteCommand.operation]
         if !ok {
             return nil
         }
@@ -302,18 +319,16 @@ func (complete *Complete) getSystemCommandParam(serviceName, apiName string) []p
         if !complete.checkSysParamLegal(sysParameter) {
             return nil
         }
-        // configure set 命令在交互模式下不提示custom参数
-        isSkipCustomFlag := util.InteractiveMode && serviceName == configureOperate && apiName == config.SetOperation
         if strings.Contains(complete.CurrentArgs, util.EqualSign) {
-            return complete.completeSysParamValues(isSkipCustomFlag)
+            return complete.completeSysParamValues(autoCompleteCommand)
         }
-        return complete.getPromptSuggest(sysParameter, isSkipCustomFlag)
+        return complete.getSysCommandPromptSuggest(sysParameter, autoCompleteCommand)
     }
     return nil
 }
 
 // 根据当前系统参数判断是否要补全参数的value值
-func (complete *Complete) completeSysParamValues(isSkipCustomFlag bool) []prompt.Suggest {
+func (complete *Complete) completeSysParamValues(autoCompleteCommand *Command) []prompt.Suggest {
     var paramSlice []prompt.Suggest
     if !isParam(complete.CurrentArgs) {
         return paramSlice
@@ -322,8 +337,10 @@ func (complete *Complete) completeSysParamValues(isSkipCustomFlag bool) []prompt
     if idx <= 2 {
         return paramSlice
     }
+    // configure set 命令在交互模式下不提示custom参数
+    needSkipCustomFlag := needSkipCustomFlagParam(autoCompleteCommand)
     currentParamKey := complete.CurrentArgs[2:idx]
-    paramSlice, _ = buildSysParamValueSuggest(currentParamKey, isSkipCustomFlag, meta.UserParams{})
+    paramSlice, _ = buildSysParamValueSuggest(currentParamKey, needSkipCustomFlag, meta.UserParams{})
     sortPromptSuggest(paramSlice)
     return paramSlice
 }
@@ -415,17 +432,13 @@ func (complete *Complete) getServiceParam(autoCompleteCommand *Command) []prompt
         return paramSlice
     }
 
-    userParams, err := parseInputParamToUserParams(autoCompleteCommand, complete.Parameter)
-    if err != nil {
-        return paramSlice
-    }
     if isParam(complete.CurrentArgs) {
         paramKey, paramValue := getParamDetail(complete.CurrentArgs)
         if len(paramValue) > 0 {
-            userParams[paramKey] = &meta.UserParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
+            complete.userParams[paramKey] = &meta.UserParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
         }
     }
-    region, regionIndex, _ := getRegionForYaml(autoCompleteCommand, userParams)
+    region, regionIndex, _ := getRegionForYaml(autoCompleteCommand, complete.userParams)
     if !util.IsElemInSlice(region.Value, regionList.RegionList) {
         return complete.completeRegionValue(regionIndex, region.Value, regionList)
     }
@@ -437,7 +450,7 @@ func (complete *Complete) getServiceParam(autoCompleteCommand *Command) []prompt
     }
     compContext := initializeNewCLIContext()
     compContext.command = autoCompleteCommand
-    compContext.inputParams = userParams
+    compContext.inputParams = complete.userParams
     // 输入等号时提示参数值
     if strings.Contains(complete.CurrentArgs, util.EqualSign) {
         return complete.completeParamValues(compContext, region)
@@ -761,6 +774,7 @@ func buildConfigureOperateSuggests() []prompt.Suggest {
         {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)},
         {Text: config.DeleteOperation, Description: util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)},
         {Text: config.TestOperation, Description: util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIP)},
+        {Text: config.ClearOperation, Description: util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIP)},
     }
     if util.InteractiveMode {
         return configOperationSuggests[1:]

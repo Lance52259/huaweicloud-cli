@@ -161,6 +161,7 @@ var (
         config.ListOperation:   configureListParamForComplete,
         config.ShowOperation:   configureShowParamForComplete,
         config.DeleteOperation: configureDeleteParamForComplete,
+        config.ClearOperation:  config.NonParam,
     }
 
     logParameters = map[string][]string{

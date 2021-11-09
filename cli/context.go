@@ -683,7 +683,7 @@ func parseInputParamToUserParams(command *Command, inputParams []string) (meta.U
         if paramKey == util.NullString {
             return userParams, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, param))
         }
-        if paramKey == paramHelp && paramValue == util.NullString {
+        if strings.EqualFold(paramKey, paramHelp) && paramValue == util.NullString {
             command.isHelp = true
         }
         if command.isAutoComplete {

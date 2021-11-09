@@ -109,7 +109,7 @@ func SendHelpReportInfo(service, operation string, serviceCmd meta.UserParams) {
 }
 
 func isAlreadyTimeOut(flag string) bool {
-    if flag == reportInfoTag && config.ReportInfoFlag != "true" {
+    if flag == reportInfoTag && config.ReportInfoFlag != config.TrueStr {
         return false
     }
     today := time.Now()

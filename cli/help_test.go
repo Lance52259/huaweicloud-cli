@@ -41,7 +41,7 @@ var cliHelp = `参数选项:
   --cli-project-id
     项目ID
   --cli-profile
-    指定配置项
+    指定配置项,缺省时使用当前配置项
   --cli-mode
     指定认证模式,AKSK或者token
   --cli-jsonInput

@@ -42,7 +42,7 @@ const (
     SkipSecureVerify           = "cli-skip-secure-verify"
     CustomFlag                 = "custom"
     customKey                  = "custom-key"
-    level                      = "level"
+    Level                      = "level"
     maxFileSize                = "max-file-size"
     maxFileNum                 = "max-file-num"
     retentionPeriod            = "retention-period"
@@ -80,6 +80,7 @@ const (
     DeleteOperation            = "delete"
     SetOperation               = "set"
     TestOperation              = "test"
+    ClearOperation             = "clear"
     DownloadOperation          = "download"
     Operation                  = "Operation"
     Description                = "Description"
@@ -158,11 +159,11 @@ var (
     IsGlobalService          = false
     IsMutual                 = false // 是否是无交互模式
     UserAgentValue           = "HCloud/%s ( %s, %s )"
-    nonParam                 []string
+    NonParam                 []string
     ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
         SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount,
         XAuthToken, SecurityToken, JsonFilter}
-    ConfigureCmd               = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation}
+    ConfigureCmd               = []string{InitOperation, SetOperation, ListOperation, ShowOperation, DeleteOperation, TestOperation, ClearOperation}
     configureInitParamForCheck = []string{AccessKey, SecretKey, Region}
     configureSetParamForCheck  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
         Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify}
@@ -171,7 +172,7 @@ var (
     ConfigureListParamForCheck    = []string{CustomFlag, OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli}
     ConfigureListParamForHelp     = []string{CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputNumWithCli}
     configureDeleteParamForCheck  = []string{ProfileField, CustomFlag, customKey}
-    LogSetParamForCheck           = []string{level, maxFileSize, maxFileNum, retentionPeriod}
+    LogSetParamForCheck           = []string{Level, maxFileSize, maxFileNum, retentionPeriod}
     OutputFormatParams            = []string{OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli}
     CompleteCmd                   = []string{On, Off}
     TemplateCmd                   = []string{ListOperation, DownloadOperation}
@@ -229,6 +230,7 @@ var (
         ListOperation:   List,
         DeleteOperation: Delete,
         TestOperation:   CheckConfigureFormat,
+        ClearOperation:  clearAllConfigure,
     }
 
     ConfigureOperationHelpMap = map[string]func(io.Writer){
@@ -238,19 +240,21 @@ var (
         ListOperation:   configureListHelp,
         DeleteOperation: configureDeleteHelp,
         TestOperation:   configureTestHelp,
+        ClearOperation:  configureClearHelp,
     }
 
     ConfigureParams = map[string][]string{
-        InitOperation:   nonParam,
+        InitOperation:   NonParam,
         SetOperation:    configureSetParamForCheck,
         ShowOperation:   configureShowParamForCheck,
         DeleteOperation: configureDeleteParamForCheck,
         ListOperation:   ConfigureListParamForCheck,
-        TestOperation:   nonParam,
+        TestOperation:   NonParam,
+        ClearOperation:  NonParam,
     }
 
     LogParams = map[string][]string{
-        ShowOperation: nonParam,
+        ShowOperation: NonParam,
         SetOperation:  LogSetParamForCheck,
     }
 
@@ -287,7 +291,7 @@ var (
     }
 
     ReservedParamOptions = map[string]string{
-        ProfileFieldWithCli:    util.MSG_PROFILE_USAGE_TIP,
+        ProfileFieldWithCli:    util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP,
         ModeWithCli:            util.MSG_MODE_USAGE_TIP,
         Debug:                  util.MSG_DEBUG_USAGE_TIP,
         Interactive:            util.MSG_INTERACTIVE_USAGE_TIP,
@@ -311,7 +315,7 @@ var (
         ConnectTimeoutWithCli:  util.MSG_CONNECT_TIMEOUT_USAGE_TIP,
         DryRun:                 util.MSG_DRYRUN_USAGE_TIP,
         RetryCountWithCli:      util.MSG_RETRY_COUNT_USAGE_TIP,
-        level:                  util.MSG_LOG_LEVEL_USAGE_TIP,
+        Level:                  util.MSG_LOG_LEVEL_USAGE_TIP,
         maxFileSize:            util.MSG_LOG_MAX_FILE_SIZE_USAGE_TIP,
         maxFileNum:             util.MSG_LOG_MAX_FILE_NUM_USAGE_TIP,
         retentionPeriod:        util.MSG_LOG_RETENTION_PERIOD_USAGE_TIP,
@@ -339,7 +343,7 @@ var (
     }
 
     LogCheckOperations = map[string]func(paramKey string, paramValue *meta.UserParamValue) error{
-        level:           checkLevel,
+        Level:           checkLevel,
         maxFileNum:      checkIntTypeParam,
         maxFileSize:     checkIntTypeParam,
         retentionPeriod: checkIntTypeParam,
@@ -354,7 +358,7 @@ var (
     SystemParamValue = map[string][]string{
         Mode:             modeList,
         Lang:             langList,
-        level:            levelList,
+        Level:            levelList,
         CustomFlag:       BoolValueList,
         SkipSecureVerify: BoolValueList,
         OutputWithCli:    OutputFormatList,

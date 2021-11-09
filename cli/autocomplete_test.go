@@ -22,7 +22,7 @@ func TestParseCompletion(t *testing.T) {
             "ShowPolicy",
         },
         CurrentArgs: "",
-        Parameter:   []string{"--help"},
+        Parameter:   []string{paramHelp},
     }
     assert.Equal(t, completion, complete)
 }
@@ -95,35 +95,57 @@ func TestSortPromptSuggest(t *testing.T) {
 }
 
 func TestGetPromptSuggest(t *testing.T) {
+    tempInteractive := util.InteractiveMode
+    util.InteractiveMode = true
+    autoCompleteCommand := &Command{}
     paramList := []string{paramProfileWithCli, util.ParamInteractive}
     complete := &Complete{}
-    result := complete.getPromptSuggest(paramList, false)
+    result := complete.getSysCommandPromptSuggest(paramList, autoCompleteCommand)
     expectedResult := []prompt.Suggest{
-        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
-        {Text: util.ParamInteractive, Description: util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP)},
-    }
+        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
+        {Text: util.ParamInteractive, Description: util.GetMessage(util.MSG_INTERACTIVE_USAGE_TIP)}}
     assert.Equal(t, expectedResult, result)
 
-    complete.Parameter = []string{"--deBug", "--cli-region=xx"}
-    result = complete.getPromptSuggest(paramCommandForComplete, false)
+    complete.userParams = meta.UserParams{"--deBug": &meta.UserParamValue{Value: util.NullString, IsCustom: false},
+        config.RegionWithCli: &meta.UserParamValue{Value: "xx", IsCustom: false}}
+    result = complete.getSysCommandPromptSuggest(paramCommandForComplete, autoCompleteCommand)
     assert.Len(t, result, 22)
     assert.NotContains(t, result, prompt.Suggest{Text: util.ParamDebug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIP)})
     assert.NotContains(t, result, prompt.Suggest{Text: paramRegionWithCli, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)})
-    assert.Contains(t, result, prompt.Suggest{Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
+    assert.Contains(t, result, prompt.Suggest{Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)})
 
-    complete.Parameter = []string{"--help", "--cli-region=xx"}
-    result = complete.getPromptSuggest(paramCommandForComplete, false)
+    complete.userParams = meta.UserParams{config.RegionWithCli: &meta.UserParamValue{Value: "xx", IsCustom: false}}
+    autoCompleteCommand.isHelp = true
+    result = complete.getSysCommandPromptSuggest(paramCommandForComplete, autoCompleteCommand)
     assert.Len(t, result, 0)
+    autoCompleteCommand.isHelp = false
 
     complete.Parameter = []string{"--Debug", "--level=ss", "--cli-profile=xx"}
-    result = complete.getPromptSuggest(paramCommandForComplete, false)
+    userParams, err := parseInputParamToUserParams(autoCompleteCommand, complete.Parameter)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    complete.userParams = userParams
+    result = complete.getSysCommandPromptSuggest(paramCommandForComplete, autoCompleteCommand)
     assert.Len(t, result, 22)
     assert.Contains(t, result, prompt.Suggest{Text: paramUserNameWithCli, Description: util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP)})
 
-    complete.Parameter = []string{"--cli-mode=AKSK", "--cli-profile=xx"}
-    result = complete.getPromptSuggest(configureSetParamForComplete, true)
-    assert.Len(t, result, 12)
+    complete.userParams = meta.UserParams{config.ModeWithCli: &meta.UserParamValue{Value: "AKSK", IsCustom: false}}
+    autoCompleteCommand.service = configureOperate
+    autoCompleteCommand.operation = config.SetOperation
+    result = complete.getSysCommandPromptSuggest(configureSetParamForComplete, autoCompleteCommand)
+    assert.Len(t, result, 13)
     assert.NotContains(t, result, prompt.Suggest{Text: paramCustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)})
+    assert.Contains(t, result, prompt.Suggest{Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)})
+
+    complete.userParams = meta.UserParams{config.CustomFlagWithCli: &meta.UserParamValue{Value: config.TrueStr, IsCustom: false}}
+    autoCompleteCommand.operation = config.DeleteOperation
+    result = complete.getSysCommandPromptSuggest(configureDeleteParamForComplete, autoCompleteCommand)
+    assert.Len(t, result, 2)
+    assert.NotContains(t, result, prompt.Suggest{Text: paramCustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)})
+    assert.Contains(t, result, prompt.Suggest{Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
+    util.InteractiveMode = tempInteractive
 }
 
 func TestParseLineForAutoCompletion(t *testing.T) {
@@ -181,7 +203,8 @@ func TestGetServiceParam(t *testing.T) {
     _ = meta.SetDefaultPath()
     tempLang := util.Language
     util.Language = util.LangCn
-    complete := &Complete{Parameter: []string{"--region=br-iaas-odin1"}}
+    complete := &Complete{Parameter: []string{"--cli-region=br-iaas-odin1"},
+        userParams: meta.UserParams{config.RegionWithCli: &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false}}}
     autoCommand := &Command{service: "HWCloudCliTest", operation: "AddResource/v1"}
     result := complete.getServiceParam(autoCommand)
     expectedResult := []prompt.Suggest{
@@ -222,7 +245,7 @@ var (
 
 func forGetConfigOrLogParamTest() map[string][]prompt.Suggest {
     configSetResult = []prompt.Suggest{
-        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
         {Text: paramModeWithCli, Description: util.GetMessage(util.MSG_MODE_USAGE_TIP)},
         {Text: paramRegionWithCli, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)},
         {Text: paramAccessKeyWithCli, Description: util.GetMessage(util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP)},
@@ -245,7 +268,7 @@ func forGetConfigOrLogParamTest() map[string][]prompt.Suggest {
         {Text: paramNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
     }
     configShowResult = []prompt.Suggest{
-        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
         {Text: paramCustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
         {Text: paramOutputWithCli, Description: util.GetMessage(util.MSG_OUTPUT_FORMAT_USAGE_TIP)},
         {Text: paramQueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
@@ -273,7 +296,7 @@ func forGetConfigOrLogParamTest() map[string][]prompt.Suggest {
 
 func forGetTemplateParamTest() map[string][]prompt.Suggest {
     templateListResult = []prompt.Suggest{
-        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
         {Text: paramSkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)},
         {Text: paramOutputWithCli, Description: util.GetMessage(util.MSG_OUTPUT_FORMAT_USAGE_TIP)},
         {Text: paramQueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
@@ -282,7 +305,7 @@ func forGetTemplateParamTest() map[string][]prompt.Suggest {
     templateDownloadResult = []prompt.Suggest{
         {Text: paramTemplateId, Description: util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIP)},
         {Text: paramDownloadPath, Description: util.GetMessage(util.MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP)},
-        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)},
+        {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
         {Text: paramSkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)},
     }
     return map[string][]prompt.Suggest{
@@ -295,26 +318,35 @@ func TestGetSystemCommandParam(t *testing.T) {
     tempLang := util.Language
     complete := &Complete{}
     var result []prompt.Suggest
+    autoCompleteCommand := &Command{}
     for _, v := range []string{util.LangCn, util.LangEn} {
         util.Language = v
         configParamPrompt := forGetConfigOrLogParamTest()
         templateParamPrompt := forGetTemplateParamTest()
+        autoCompleteCommand.service = configureOperate
         for _, val := range []string{config.SetOperation, config.ListOperation, config.ShowOperation, config.DeleteOperation} {
-            result = complete.getSystemCommandParam(configureOperate, val)
+            autoCompleteCommand.operation = val
+            result = complete.getSystemCommandParam(autoCompleteCommand)
             assert.Equal(t, configParamPrompt[val], result[:])
         }
         for _, val := range []string{config.InitOperation, config.TestOperation, config.DefaultProfile} {
-            result = complete.getSystemCommandParam(configureOperate, val)
+            autoCompleteCommand.operation = val
+            result = complete.getSystemCommandParam(autoCompleteCommand)
             assert.Nil(t, result)
         }
-        result = complete.getSystemCommandParam(logOperate, config.SetOperation)
+        autoCompleteCommand.service = logOperate
+        autoCompleteCommand.operation = config.SetOperation
+        result = complete.getSystemCommandParam(autoCompleteCommand)
         assert.Equal(t, logSetResult, result)
 
-        result = complete.getSystemCommandParam(logOperate, config.ShowOperation)
+        autoCompleteCommand.operation = config.ShowOperation
+        result = complete.getSystemCommandParam(autoCompleteCommand)
         assert.Nil(t, result)
 
+        autoCompleteCommand.service = templateOperate
         for _, val := range []string{config.ListOperation, config.DownloadOperation} {
-            result = complete.getSystemCommandParam(templateOperate, val)
+            autoCompleteCommand.operation = val
+            result = complete.getSystemCommandParam(autoCompleteCommand)
             assert.Equal(t, templateParamPrompt[val], result[:])
         }
     }
@@ -323,7 +355,8 @@ func TestGetSystemCommandParam(t *testing.T) {
 
 func TestGetSystemParam(t *testing.T) {
     complete := Complete{Args: []string{configureOperate}, CurrentArgs: util.NullString}
-    param := complete.getSystemParam()
+    command := &Command{service: configureOperate}
+    param := complete.getSystemParam(command)
     expectResult := []prompt.Suggest{
         {Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)},
         {Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)},
@@ -331,12 +364,14 @@ func TestGetSystemParam(t *testing.T) {
         {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)},
         {Text: config.DeleteOperation, Description: util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)},
         {Text: config.TestOperation, Description: util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIP)},
+        {Text: config.ClearOperation, Description: util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIP)},
     }
     assert.Equal(t, expectResult, param)
 
     complete = Complete{Args: []string{metaOperate}, CurrentArgs: util.NullString}
     expectResult = []prompt.Suggest{{Text: clear, Description: util.GetMessage(util.MSG_META_USAGE_TIP)}}
-    param = complete.getSystemParam()
+    command.service = metaOperate
+    param = complete.getSystemParam(command)
     assert.Equal(t, expectResult, param)
 
     complete = Complete{Args: []string{autoCompleteOperate}, CurrentArgs: util.NullString}
@@ -344,7 +379,8 @@ func TestGetSystemParam(t *testing.T) {
         {Text: config.On, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)},
         {Text: config.Off, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP)},
     }
-    param = complete.getSystemParam()
+    command.service = autoCompleteOperate
+    param = complete.getSystemParam(command)
     assert.Equal(t, expectResult, param)
 
     complete = Complete{Args: []string{logOperate}, CurrentArgs: util.NullString}
@@ -352,7 +388,8 @@ func TestGetSystemParam(t *testing.T) {
         {Text: config.SetOperation, Description: util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)},
         {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)},
     }
-    param = complete.getSystemParam()
+    command.service = logOperate
+    param = complete.getSystemParam(command)
     assert.Equal(t, expectResult, param)
 }
 
@@ -513,33 +550,40 @@ func TestCompleteRegionValue(t *testing.T) {
 }
 
 func TestCompleteSysParamValues(t *testing.T) {
-    complete := &Complete{Args: []string{"configure", "set"}, CurrentArgs: "--lang"}
-    suggests := complete.completeSysParamValues(false)
+    command := &Command{service: configureOperate, operation: config.SetOperation}
+    complete := &Complete{Args: []string{configureOperate, config.SetOperation}, CurrentArgs: "--lang"}
+    suggests := complete.completeSysParamValues(command)
     assert.Len(t, suggests, 0)
 
     complete.CurrentArgs = "--="
-    suggests = complete.completeSysParamValues(false)
+    suggests = complete.completeSysParamValues(command)
     assert.Len(t, suggests, 0)
 
     complete.CurrentArgs = "--cli-lang="
-    suggests = complete.completeSysParamValues(false)
+    suggests = complete.completeSysParamValues(command)
     assert.Len(t, suggests, 2)
     assert.Equal(t, "--cli-lang=\"cn\"", suggests[0].Text)
     assert.Equal(t, "--cli-lang=\"en\"", suggests[1].Text)
 
     complete.CurrentArgs = "--cli-custom="
-    suggests = complete.completeSysParamValues(false)
+    suggests = complete.completeSysParamValues(command)
     assert.Len(t, suggests, 2)
     assert.Equal(t, "--cli-custom=\"false\"", suggests[0].Text)
     assert.Equal(t, "--cli-custom=\"true\"", suggests[1].Text)
 
-    suggests = complete.completeSysParamValues(true)
+    tempInteractive := util.InteractiveMode
+    util.InteractiveMode = true
+    command.service = configureOperate
+    command.operation = config.SetOperation
+    suggests = complete.completeSysParamValues(command)
     assert.Len(t, suggests, 1)
     assert.Equal(t, "--cli-custom=\"false\"", suggests[0].Text)
+    util.InteractiveMode = tempInteractive
 }
 
 func TestCheckSysParamLegal(t *testing.T) {
-    complete := &Complete{Parameter: []string{"--cli-access-key=", "--Help"}, CurrentArgs: "--cli-lang"}
+    complete := &Complete{Parameter: []string{"--cli-access-key=", "--Help"}, CurrentArgs: "--cli-lang",
+        userParams: meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: util.NullString, IsCustom: false}}}
     legal := complete.checkSysParamLegal(paramCommandForComplete)
     assert.True(t, legal)
 
@@ -547,17 +591,23 @@ func TestCheckSysParamLegal(t *testing.T) {
     legal = complete.checkSysParamLegal(paramCommandForComplete)
     assert.False(t, legal)
 
-    complete.Parameter = []string{"--cli-access-key=ss", "--help", "--level=info"}
+    complete.Parameter = []string{"--cli-access-key=ss", paramHelp, "--level=info"}
+    complete.userParams = meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: "ss", IsCustom: false},
+        config.Level: &meta.UserParamValue{Value: util.InfoLevel, IsCustom: false}}
     complete.CurrentArgs = "--profile="
     legal = complete.checkSysParamLegal(paramCommandForComplete)
     assert.False(t, legal)
 
-    complete.Parameter = []string{"-Y", "--debug"}
+    complete.Parameter = []string{"-Y", util.ParamDebug}
+    complete.userParams = meta.UserParams{yes: &meta.UserParamValue{Value: util.NullString, IsCustom: false},
+        util.ParamDebug: &meta.UserParamValue{Value: util.NullString, IsCustom: false}}
     complete.CurrentArgs = "--c"
     legal = complete.checkSysParamLegal([]string{clear})
     assert.True(t, legal)
 
-    complete.Parameter = []string{"--cli-access-key=ss", "--help", "--cli-region=xx"}
+    complete.Parameter = []string{"--cli-access-key=ss", paramHelp, "--cli-region=xx"}
+    complete.userParams = meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: "ss", IsCustom: false},
+        config.RegionWithCli: &meta.UserParamValue{Value: "xx", IsCustom: false}}
     complete.CurrentArgs = "--cli-profile="
     confParameter, ok := confParameters[config.SetOperation]
     assert.True(t, ok)
@@ -567,30 +617,59 @@ func TestCheckSysParamLegal(t *testing.T) {
     legal = complete.checkSysParamLegal(confParameter)
     assert.True(t, legal)
 
-    complete.Parameter = []string{"--cli-custom=true", "--help", "--cli-region=xx"}
+    complete.Parameter = []string{"--cli-custom=true", paramHelp, "--cli-region=xx"}
+    complete.userParams = meta.UserParams{config.CustomFlagWithCli: &meta.UserParamValue{Value: config.TrueStr, IsCustom: false},
+        config.RegionWithCli: &meta.UserParamValue{Value: "xx", IsCustom: false}}
     legal = complete.checkSysParamLegal(confParameter)
     assert.True(t, legal)
 }
 
 func TestServiceAutoComplete(t *testing.T) {
-    autoCompleteCommand := &Command{isAutoComplete: true}
-    complete := &Complete{Args: []string{"log", "set"}}
+    autoCompleteCommand := &Command{service: logOperate, operation: config.SetOperation, isAutoComplete: true}
+    complete := &Complete{Args: []string{logOperate, config.SetOperation}}
     suggest := complete.serviceAutoComplete(autoCompleteCommand)
     assert.Len(t, suggest, 4)
 
-    complete = &Complete{Args: []string{"log", "set"}, Parameter: []string{"--level=info", "--Help"}, CurrentArgs: "--max-"}
+    complete = &Complete{Args: []string{logOperate, config.SetOperation}, Parameter: []string{"--level=info", "--Help"}, CurrentArgs: "--max-"}
+    userParams, err := parseInputParamToUserParams(autoCompleteCommand, complete.Parameter)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    complete.userParams = userParams
     suggest = complete.serviceAutoComplete(autoCompleteCommand)
     assert.Len(t, suggest, 0)
+    autoCompleteCommand.isHelp = false
 
-    complete = &Complete{Args: []string{"log", "set"}, Parameter: []string{"--level=info", "--deBug", "--max-file-num=ss"}, CurrentArgs: "--max-"}
+    complete = &Complete{Args: []string{logOperate, config.SetOperation}, Parameter: []string{"--level=info", "--deBug", "--max-file-num=ss"}, CurrentArgs: "--max-"}
+    userParams, err = parseInputParamToUserParams(autoCompleteCommand, complete.Parameter)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    complete.userParams = userParams
     suggest = complete.serviceAutoComplete(autoCompleteCommand)
     assert.Len(t, suggest, 2)
 
-    complete = &Complete{Args: []string{"meta"}, Parameter: []string{"-Y", "--deBug"}, CurrentArgs: "--c"}
+    complete = &Complete{Args: []string{metaOperate}, Parameter: []string{"-Y", "--deBug"}, CurrentArgs: "--c"}
+    userParams, err = parseInputParamToUserParams(autoCompleteCommand, complete.Parameter)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    complete.userParams = userParams
+    autoCompleteCommand.service = metaOperate
+    autoCompleteCommand.operation = util.NullString
     suggest = complete.serviceAutoComplete(autoCompleteCommand)
     assert.Len(t, suggest, 1)
 
-    complete = &Complete{Args: []string{"meta"}, Parameter: []string{"-Y", "--deBug", "--clear"}, CurrentArgs: "--c"}
+    complete = &Complete{Args: []string{metaOperate}, Parameter: []string{"-Y", "--deBug", clear}, CurrentArgs: "--c"}
+    userParams, err = parseInputParamToUserParams(autoCompleteCommand, complete.Parameter)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    complete.userParams = userParams
     suggest = complete.serviceAutoComplete(autoCompleteCommand)
     assert.Len(t, suggest, 0)
 }
@@ -598,12 +677,12 @@ func TestServiceAutoComplete(t *testing.T) {
 func TestParamEqualsSysCommandParam(t *testing.T) {
     inputParam := "--hElp"
     paramKey, _ := getParamDetail(inputParam)
-    equal := paramEqualsSysCommandParam(paramKey, "--help")
+    equal := paramEqualsSysCommandParam(paramKey, paramHelp)
     assert.True(t, equal)
 
     inputParam = "--help=cc"
     paramKey, _ = getParamDetail(inputParam)
-    equal = paramEqualsSysCommandParam(paramKey, "--help")
+    equal = paramEqualsSysCommandParam(paramKey, paramHelp)
     assert.False(t, equal)
 
     inputParam = "-Y"
@@ -628,7 +707,7 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
     assert.Len(t, suggests, 0)
     assert.False(t, matched)
 
-    suggests, matched = buildSysParamValueSuggest("level", false, userParam)
+    suggests, matched = buildSysParamValueSuggest(config.Level, false, userParam)
     assert.Len(t, suggests, 3)
     assert.True(t, matched)
 
@@ -661,13 +740,13 @@ func TestCompleteMetaParam(t *testing.T) {
     suggest = completeMetaParam([]string{"--aa"})
     assert.Len(t, suggest, 0)
 
-    suggest = completeMetaParam([]string{"--clear"})
+    suggest = completeMetaParam([]string{clear})
     assert.Len(t, suggest, 0)
 }
 
 func TestBuildConfigureOperateSuggests(t *testing.T) {
     suggest := buildConfigureOperateSuggests()
-    assert.Len(t, suggest, 6)
+    assert.Len(t, suggest, 7)
     assert.Equal(t, config.InitOperation, suggest[0].Text)
     assert.Equal(t, util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP), suggest[0].Description)
 }
@@ -823,4 +902,69 @@ func TestProjectIdIsPrompted(t *testing.T) {
     assert.False(t, hasPrompted)
     assert.Len(t, promptProjectIDs, 0)
     promptProjectIDs = tmpProjectIDs
+}
+
+func TestPrintAutoComplete(t *testing.T) {
+    suggests := []prompt.Suggest{{Text: "suggest", Description: "testA"}, {Text: "text", Description: "testB"}}
+    PrintAutoComplete(suggests, "sup")
+    PrintAutoComplete(suggests, "sug")
+    PrintAutoComplete(suggests, "te")
+    assert.True(t, true)
+    suggests = []prompt.Suggest{{Text: "--cli-mode=\"AKSK\"", Description: "testA"}, {Text: "--cli-mode=\"token\"", Description: "testB"}}
+    PrintAutoComplete(suggests, "--cli-mode=")
+    assert.True(t, true)
+}
+
+func TestIsConflictParam(t *testing.T) {
+    isConflict := isConflictParam(config.CustomFlagWithCli, config.TrueStr, config.ModeWithCli)
+    assert.True(t, isConflict)
+    isConflict = isConflictParam(config.CustomFlagWithCli, util.NullString, config.UserNameWithCli)
+    assert.False(t, isConflict)
+    isConflict = isConflictParam(config.AccessKeyWithCli, util.NullString, config.UserNameWithCli)
+    assert.True(t, isConflict)
+    isConflict = isConflictParam(config.UserNameWithCli, util.NullString, config.AccessKeyWithCli)
+    assert.True(t, isConflict)
+    isConflict = isConflictParam(config.JsonFilterWithCli, util.NullString, config.OutputColsWithCli)
+    assert.True(t, isConflict)
+    isConflict = isConflictParam(config.OutputColsWithCli, util.NullString, config.JsonFilterWithCli)
+    assert.True(t, isConflict)
+    isConflict = isConflictParam(config.OutputColsWithCli, util.NullString, config.OutputRowsWithCli)
+    assert.False(t, isConflict)
+}
+
+func TestIsProfileFieldRequired(t *testing.T) {
+    command := &Command{service: configureOperate, operation: config.DeleteOperation}
+    result := isProfileFieldRequired(command)
+    assert.True(t, result)
+    command.operation = config.ShowOperation
+    result = isProfileFieldRequired(command)
+    assert.False(t, result)
+}
+
+func TestNeedSkipCustomFlagParam(t *testing.T) {
+    command := &Command{service: configureOperate, operation: config.DeleteOperation}
+    result := needSkipCustomFlagParam(command)
+    assert.False(t, result)
+    command.operation = config.SetOperation
+    tempInteractive := util.InteractiveMode
+    util.InteractiveMode = true
+    result = needSkipCustomFlagParam(command)
+    assert.True(t, result)
+    util.InteractiveMode = tempInteractive
+}
+
+func TestCompleteUpdateParam(t *testing.T) {
+    command := &Command{service: updateOperate}
+    complete := &Complete{Args: []string{updateOperate}}
+    suggest := complete.completeUpdateParam(command)
+    assert.Len(t, suggest, 2)
+    assert.Contains(t, suggest, prompt.Suggest{Text: util.ParamPrefix+config.SkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)})
+    complete.userParams = meta.UserParams{config.ModeWithCli: &meta.UserParamValue{Value: util.NullString, IsCustom: false}}
+    suggest = complete.completeUpdateParam(command)
+    assert.Len(t, suggest, 0)
+    complete.userParams = meta.UserParams{}
+    complete.CurrentArgs = "--cli-skip-secure-verify="
+    suggest = complete.completeUpdateParam(command)
+    assert.Len(t, suggest, 2)
+    assert.Contains(t, suggest, prompt.Suggest{Text: "--cli-skip-secure-verify=\"true\""})
 }

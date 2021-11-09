@@ -239,7 +239,7 @@ func TestConfigureSetHelp(t *testing.T) {
     expect := `
 Params:
   --cli-profile
-    optional    string    指定配置项
+    optional    string    指定配置项,缺省时使用当前配置项
   --cli-mode
     optional    string    指定认证模式,AKSK或者token
   --cli-region
@@ -930,4 +930,11 @@ func TestCheckOutputFormatParams(t *testing.T) {
     outputValues[OutputNum] = "true"
     err = CheckOutputFormatParams(outputValues, outputInfo)
     assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
+}
+
+func TestConfigureClearHelp(t *testing.T) {
+    write.Reset()
+    configureClearHelp(write)
+    expect := "  删除所有配置项\n\nUsage:\n  hcloud configure clear\n"
+    assert.Equal(t, expect, write.String())
 }

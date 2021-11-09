@@ -567,20 +567,17 @@ func isNeedInit(cipherPath, configPath, rootPath string) bool {
     } else {
         util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE))
     }
-    flag, err := ReadPlainTextInput()
+    flag, err := ReadUserConfirm()
     if err != nil {
         util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
         return false
     }
-    if strings.EqualFold(flag, No) {
+    if !flag {
         util.Warnln(util.GetMessage(util.MSG_CANCELED_INITIALIZE))
         return false
-    } else if strings.EqualFold(flag, Yes) {
-        util.RemovePath(cipherPath, configPath, rootPath)
-        return true
     }
-    util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
-    return false
+    util.RemovePath(cipherPath, configPath, rootPath)
+    return true
 }
 
 // 判断是否存在该路径
@@ -836,8 +833,7 @@ func ModifyConfiguration(paramMap meta.UserParams) error {
     if err := setProfileValue(paramMap, &profile); err != nil {
         return err
     }
-    configuration.modifyProfile(profile)
-    configuration.CurrentProfile = profile.ProfileName
+    configuration.modifyAndSetCurrentProfile(profile)
     return saveConfiguration(configuration)
 }
 
@@ -878,23 +874,22 @@ func Set(paramMap meta.UserParams) (bool, error) {
     return false, nil
 }
 
+// CloudShell环境下询问用户,确认后修改配置项default
 func processUserConfirmation(standardParamMap meta.UserParams) (bool, error) {
     util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL))
-    flag, err := ReadPlainTextInput()
+    flag, err := ReadUserConfirm()
     if err != nil {
         return false, util.UseError.FormatError(util.GetMessage(util.MSG_INVALID_PARAMETER))
     }
-    if strings.EqualFold(flag, No) {
-        util.Warnln(util.GetMessage(util.MSG_CANCELED_SET))
-        util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_SET))
-    } else if strings.EqualFold(flag, Yes) {
+    if !flag {
+        util.Warnln(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
+        util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
+    } else {
         if err := ModifyConfiguration(standardParamMap); err != nil {
             return true, err
         }
         util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
         util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-    } else {
-        return false, util.UseError.FormatError(util.GetMessage(util.MSG_INVALID_PARAMETER))
     }
     return false, nil
 }
@@ -1030,18 +1025,15 @@ func CheckRetryCount(paramKey string, userParamValue *meta.UserParamValue) (int,
 
 // 查看配置项
 func Show(paramMap meta.UserParams) {
-    _, profileName := GetReservedParamValue(paramMap, ProfileField)
-    if profileName.Value == util.NullString {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileFieldWithCli))
-        return
-    }
-
     configuration, err := GetConfiguration()
     if err != nil {
         util.Errorln(err)
         return
     }
-
+    profileKey, profileName := GetReservedParamValue(paramMap, ProfileField)
+    if profileKey == util.NullString {
+        profileName.Value = configuration.CurrentProfile
+    }
     profile, ok := configuration.GetProfile(profileName.Value)
     if !ok {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value))
@@ -1246,15 +1238,15 @@ func buildTableParamAndOutput(outputInfo *util.OutputInfo, outputValues map[stri
     util.TableOutput(body, outputInfo)
 }
 
-// 删除配置项
+// 删除指定配置项或其custom参数
 func Delete(paramMap meta.UserParams) {
     configuration, err := GetConfiguration()
     if err != nil {
         util.Errorln(err)
         return
     }
-    _, profileName := GetReservedParamValue(paramMap, ProfileField)
-    if profileName.Value == util.NullString {
+    profileKey, profileName := GetReservedParamValue(paramMap, ProfileField)
+    if profileKey == util.NullString {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileFieldWithCli))
         return
     }
@@ -1273,17 +1265,38 @@ func Delete(paramMap meta.UserParams) {
     configuration.deleteProfile(profileName.Value)
     if configuration.isEmpty() {
         deleteConfiguration()
+        util.Infoln(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
+        util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
     } else {
-        // 将第一个profile设为当前的
-        configuration.CurrentProfile = configuration.Profiles[0].ProfileName
+        if profileName.Value == configuration.CurrentProfile {
+            // 将第一个profile设为当前的
+            configuration.CurrentProfile = configuration.Profiles[0].ProfileName
+        }
         err = saveConfiguration(configuration)
         if err != nil {
             util.Errorln(err.Error())
             return
         }
+        util.Infoln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName.Value, configuration.CurrentProfile))
+        util.CliLogInfo(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName.Value, configuration.CurrentProfile))
     }
-    util.Infoln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, profileName.Value))
-    util.CliLogInfo(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS, profileName.Value))
+}
+
+// 删除所有配置项及其custom参数
+func clearAllConfigure(paramMap meta.UserParams) {
+    util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CLEAR_CONFIGURE))
+    deleteAll, err := ReadUserConfirm()
+    if err != nil {
+        util.Errorln(err)
+        return
+    }
+    if !deleteAll {
+        util.Warnln(util.GetMessage(util.MSG_CANCELED_DELETE_ALL_PROFILES))
+        return
+    }
+    deleteConfiguration()
+    util.Infoln(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
+    util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
 }
 
 // 检查配置文件格式是否正确
@@ -1319,19 +1332,7 @@ func configureSetHelp(write io.Writer) {
     configureSetTip := util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)
     configureSetCommand := "hcloud configure set --cli-profile=profileName --param1=value1 ..."
     util.WritePrint(write, FormatPrint(FormatWithParams, configureSetTip, configureSetCommand, Params))
-    params := configureSetParamForCheck
-    for _, param := range params {
-        if standardParamWithCli, ok := ReservedParamLib[param]; ok {
-            param = standardParamWithCli
-        }
-        if util.IsElemInSlice(param, IntTypeParamForHelp) {
-            util.WritePrint(write, "  --%v\n    optional    int       %v\n", param, util.GetMessage(ReservedParamOptions[param]))
-        } else if util.IsElemInSlice(param, BooleanTypeParamForHelp) {
-            util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param, util.GetMessage(ReservedParamOptions[param]))
-        } else {
-            util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, util.GetMessage(ReservedParamOptions[param]))
-        }
-    }
+    configureHelpParamPrint(configureSetParamForCheck, write)
 }
 
 func configureListHelp(write io.Writer) {
@@ -1347,6 +1348,12 @@ func configureTestHelp(write io.Writer) {
     fmt.Fprint(write, FormatPrintWithOutParam(configureTestTip, configureTestCommand))
 }
 
+func configureClearHelp(write io.Writer) {
+    configureDeleteAllTip := util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIP)
+    configureDeleteAllCommand := "hcloud configure clear"
+    fmt.Fprint(write, FormatPrintWithOutParam(configureDeleteAllTip, configureDeleteAllCommand))
+}
+
 func configureShowHelp(write io.Writer) {
     configureShowTip := util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)
     configureShowCommand := "hcloud configure show --cli-profile=profileName [--cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]"
@@ -1356,17 +1363,15 @@ func configureShowHelp(write io.Writer) {
 
 func configureHelpParamPrint(params []string, write io.Writer) {
     for _, param := range params {
-        required := OptionalStr
         if standardParamWithCli, ok := ReservedParamLib[param]; ok {
             param = standardParamWithCli
         }
-        if param == ProfileFieldWithCli {
-            required = RequiredStr
-        }
-        if util.IsElemInSlice(param, BooleanTypeParamForHelp) {
-            util.WritePrint(write, "  --%v\n    %v    bool      %v\n", param, required, util.GetMessage(ReservedParamOptions[param]))
+        if util.IsElemInSlice(param, IntTypeParamForHelp) {
+            util.WritePrint(write, "  --%v\n    optional    int       %v\n", param, util.GetMessage(ReservedParamOptions[param]))
+        } else if util.IsElemInSlice(param, BooleanTypeParamForHelp) {
+            util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param, util.GetMessage(ReservedParamOptions[param]))
         } else {
-            util.WritePrint(write, "  --%v\n    %v    string    %v\n", param, required, util.GetMessage(ReservedParamOptions[param]))
+            util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, util.GetMessage(ReservedParamOptions[param]))
         }
     }
 }
@@ -1375,7 +1380,18 @@ func configureDeleteHelp(write io.Writer) {
     configureDeleteTip := util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)
     configureDeleteCommand := "hcloud configure delete --cli-profile=profileName"
     fmt.Fprint(write, FormatPrint(FormatWithParams, configureDeleteTip, configureDeleteCommand, Params))
-    configureHelpParamPrint(configureDeleteParamForCheck, write)
+    for _, param := range configureDeleteParamForCheck {
+        if standardParamWithCli, ok := ReservedParamLib[param]; ok {
+            param = standardParamWithCli
+        }
+        if param == ProfileFieldWithCli {
+            util.WritePrint(write, "  --%v\n    required    string    %v\n", param, util.GetMessage(util.MSG_PROFILE_USAGE_TIP))
+        } else if util.IsElemInSlice(param, BooleanTypeParamForHelp) {
+            util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param, util.GetMessage(ReservedParamOptions[param]))
+        } else {
+            util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, util.GetMessage(ReservedParamOptions[param]))
+        }
+    }
 }
 
 // configure级命令的帮助信息

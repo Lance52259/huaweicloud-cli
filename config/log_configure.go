@@ -66,7 +66,7 @@ func SetLogConfig(paramMap meta.UserParams) error {
         logFile = util.NewDefaultLogger(meta.GetLogPath())
     }
 
-    if levelValue, ok := paramMap[level]; ok {
+    if levelValue, ok := paramMap[Level]; ok {
         logFile.SetLevel(levelValue.IntValue)
     }
 

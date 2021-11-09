@@ -271,7 +271,7 @@ Usage:
 
 Params:
   --cli-profile
-    required    string    指定配置项
+    optional    string    指定配置项,缺省时使用当前配置项
   --cli-custom
     optional    bool      是否操作custom参数
   --cli-output
@@ -642,8 +642,8 @@ func TestOperatorMeta(t *testing.T) {
     write.Reset()
     paramMap := map[string][]string{
         "meta": {"hcloud", "meta"},
-        "help": {"hcloud", "meta", "--help", "--clear"},
-        "a":    {"hcloud", "meta", "--a", "--clear"},
+        "help": {"hcloud", "meta", paramHelp, clear},
+        "a":    {"hcloud", "meta", "--a", clear},
     }
     for _, value := range paramMap {
         write.Reset()
@@ -663,7 +663,7 @@ func TestOperatorMeta(t *testing.T) {
     }
 
     write.Reset()
-    pathParams := []string{"hcloud", "meta", "--clear"}
+    pathParams := []string{"hcloud", "meta", clear}
     command, userParams, err := buildInputParamMapAndCommand(pathParams)
     assert.Nil(t, err)
     if err != nil {
@@ -677,9 +677,9 @@ func TestOperatorMeta(t *testing.T) {
 func TestDoAutoCompleteCmd(t *testing.T) {
     write.Reset()
     paramMap := map[string][]string{
-        "meta": {"hcloud", "auto-complete"},
-        "help": {"hcloud", "auto-complete", "--help"},
-        "a":    {"hcloud", "auto-complete", "--clear"},
+        "meta": {"hcloud", autoCompleteOperate},
+        "help": {"hcloud", autoCompleteOperate, paramHelp},
+        "a":    {"hcloud", autoCompleteOperate, clear},
     }
     for _, value := range paramMap {
         command, userParams, err := buildInputParamMapAndCommand(value)
@@ -697,7 +697,7 @@ func TestDoAutoCompleteCmd(t *testing.T) {
     }
 
     write.Reset()
-    pathParams := []string{"hcloud", "auto-complete", "on"}
+    pathParams := []string{"hcloud", autoCompleteOperate, "on"}
     command, userParams, err := buildInputParamMapAndCommand(pathParams)
     assert.Nil(t, err)
     if err != nil {

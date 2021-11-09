@@ -52,7 +52,7 @@ func TestCommand(t *testing.T) {
     util.NewCliLogger(logConfig)
     _ = meta.SetDefaultPath()
 
-    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ApiexplorerAuthFalse", "--region=br-iaas-odin1", "--help"}
+    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ApiexplorerAuthFalse", "--region=br-iaas-odin1", paramHelp}
     command, userParams, err := getAndConstructCommandForTest(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
@@ -62,7 +62,7 @@ func TestCommand(t *testing.T) {
     command.help(userParams, write)
     assert.Equal(t, expect1, write.String())
 
-    serviceCmd = []string{"hcloud", "HWCloudCliTest", "KeystoneAssociateGroupWithProjectPermission/v1", "--region=br-iaas-odin1", "--help"}
+    serviceCmd = []string{"hcloud", "HWCloudCliTest", "KeystoneAssociateGroupWithProjectPermission/v1", "--region=br-iaas-odin1", paramHelp}
     command, userParams, err = buildInputParamMapAndCommand(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
@@ -254,7 +254,7 @@ func TestAppendStrip(t *testing.T) {
 }
 
 func TestGetSliceElemMaxLen(t *testing.T) {
-    serviceCmd := []string{"hcloud", "HWCloudCliTest", "CreateDbUser", "--help"}
+    serviceCmd := []string{"hcloud", "HWCloudCliTest", "CreateDbUser", paramHelp}
     result := getSliceElemMaxLen(serviceCmd)
     assert.Equal(t, 14, result)
 }

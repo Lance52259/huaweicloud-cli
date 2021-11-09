@@ -48,8 +48,8 @@ func setCustomParam(userParams meta.UserParams) {
             return
         }
     }
-    _, profileName := GetReservedParamValue(userParams, ProfileField)
-    if profileName.Value == util.NullString {
+    profileKey, profileName := GetReservedParamValue(userParams, ProfileField)
+    if profileKey == util.NullString {
         profileName.Value = configuration.CurrentProfile
         util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP, profileName.Value))
         flag, err := ReadUserConfirm()
@@ -116,13 +116,19 @@ func (conf *Configuration) saveCustomParam(profile Profile) {
             return
         }
         profile.CustomParam[paramKey] = &CustomValue{Value: paramValue, IsEncrypted: valueEncrypt}
-        conf.modifyProfile(profile)
+        conf.modifyAndSetCurrentProfile(profile)
         if err = saveConfiguration(*conf); err != nil {
             util.Errorln(err.Error())
             return
         }
-        util.Infoln(util.GetMessage(util.MSG_LAST_CUSTOM_PARAM_HAS_SAVED_TIP))
+        util.Infoln(util.GetMessageWithOneParam(util.MSG_LAST_CUSTOM_PARAM_HAS_SAVED_TIP, profile.ProfileName))
     }
+}
+
+// 修改profile内容并将该profile设为CurrentProfile
+func (conf *Configuration) modifyAndSetCurrentProfile(profile Profile) {
+    conf.modifyProfile(profile)
+    conf.CurrentProfile = profile.ProfileName
 }
 
 // 初始化profile的custom
@@ -170,7 +176,7 @@ func readCustomParamEncryptValue() (string, error) {
     return inputStr, nil
 }
 
-// 读取用户输入的 y/n
+// 读取用户输入的 y/N
 func ReadUserConfirm() (bool, error) {
     paramValueEncrypt, err := ReadPlainTextInput()
     if err != nil {
