@@ -195,6 +195,10 @@ func fileReadAndWriteDictCN() {
     dictCN[MSG_RELEASE_FILE_LOCK_FAILED_ERROR] = "释放文件%s的锁失败:%s"
     dictCN[MSG_WRITE_CONTENT_TO_FILE_ERROR] = "写缓存文件失败"
     dictCN[MSG_FILE_DOWNLOAD_CANCEL_TIP] = "已取消下载文件"
+    dictCN[MSG_CONFIGURE_CLEAR_ROOT_DIR_FAILED_BY_PERMISSION_ERROR] = "删除配置项失败:请检查当前用户对%s文件夹的读写权限"
+    dictCN[MSG_CONFIGURE_CLEAR_CONFIG_FAILED_BY_PERMISSION_ERROR] = "删除配置项失败:请检查当前用户的读写权限,文件目录:%s"
+    dictCN[MSG_CONFIGURE_CLEAR_CIPHER_FAILED_BY_PERMISSION_ERROR] = "删除配置项失败:请检查当前用户对%s目录下文件及文件夹的读写权限"
+    dictCN[MSG_CONFIGURE_CLEAR_FAILED_ERROR] = "删除配置项失败:%s"
 }
 
 func usageDictCN() {
@@ -356,6 +360,7 @@ func otherDictCN() {
     dictCN[MSG_INVALID_PARAMETER] = "您输入的是无效字符"
     dictCN[MSG_ASK_SURE_INITIALIZE] = "初始化将会覆盖所有配置,请确认是否继续(y/N): "
     dictCN[MSG_ASK_SURE_CLEAR_CONFIGURE] = "请确认是否删除所有配置项(y/N): "
+    dictCN[MSG_NO_CONFIGURE_TO_CLEAR_TIP] = "尚不存在配置文件,无需删除"
     dictCN[MSG_ASK_SURE_INITIALIZE_CLOUDSHELL] = "初始化将会覆盖所有配置(包括默认添加配置项'default'),请确认是否继续(y/N): "
     dictCN[MSG_ASK_SURE_SET_CLOUDSHELL] = "将修改默认添加的配置项'default',请确认是否继续(y/N) (建议使用其他配置项): "
     dictCN[MSG_DOWNLOAD_FILE_STATEMENT] = "当前目录存在同名文件,下载文件将会覆盖该文件,请确认是否继续(y/N): "

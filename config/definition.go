@@ -124,6 +124,7 @@ const (
     maxCustomCountPerTime      = 20
     maxCustomCommandOutputLen  = 32
     DefaultWrongParamNumInMess = 3
+    configFileOrDirPathNub     = 3
     MinTimeout                 = 1
     langOptions                = "[cn|en]"
     modeOptions                = "[AKSK|token]"

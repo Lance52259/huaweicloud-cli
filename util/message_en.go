@@ -159,7 +159,7 @@ func metaDictEN() {
     dictEN[MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR] = "Failed to create folder %s. Cause: %s"
     dictEN[MSG_CACHE_CLEAR_SUCCESS] = "Cache cleared."
     dictEN[MSG_CACHE_CLEAR_HALF_SUCCESS] = "Cache cleared. Manually delete the files in the directories listed above."
-    dictEN[MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR] = "An exception occurred during cache clearing. Check your read and write permissions for the directory %s."
+    dictEN[MSG_CACHE_CLEAR_FAILED_BY_PERMISSION_ERROR] = "An exception occurred during cache clearing. Check your read and write permissions for the directory %s"
     dictEN[MSG_CACHE_CLEAR_FAILED_UNKNOWN_ERROR] = "An exception occurred during cache clearing. Cause: %s"
     dictEN[MSG_META_USAGE_TIP] = "Clear the local cache."
 }
@@ -168,7 +168,7 @@ func fileReadAndWriteDictEN() {
     dictEN[MSG_READ_CONFIG_CONFIGURATION_PERMISSION_ERROR] = "Failed to read configuration file. Check your file read and write permissions. Directory: %s"
     dictEN[MSG_READ_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR] = "Failed to read configuration file. Check your folder read and write permissions. Directory: %s"
     dictEN[MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR] = "Failed to read configuration file. Check your file/folder read and write permissions. Directory: %s"
-    dictEN[MSG_READ_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR] = "Failed to read configuration file. Check your folder read and write permissions. Folder: %s."
+    dictEN[MSG_READ_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR] = "Failed to read configuration file. Check your folder read and write permissions. Folder: %s"
     dictEN[MSG_READ_CONFIG_CONFIGURATION_OVERSIZE_ERROR] = "Failed to read configuration file. Cause: File size exceeds 600 KB. Directory: %s"
     dictEN[MSG_READ_CONFIG_CONFIGURATION_FORMAT_ERROR] = "Failed to read configuration file. Check the file format. Directory: %s"
     dictEN[MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR] = "Failed to read configuration file. Cause: Possible damage. Run `hcloud configure init` to generate a new file."
@@ -177,7 +177,7 @@ func fileReadAndWriteDictEN() {
     dictEN[MSG_READ_CONFIG_CONFIGURATION_ERROR] = "Failed to read configuration file. Cause: %s Directory: %s."
     dictEN[MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR] = "Failed to save configuration file. Cause: Creation failed. Try again."
     dictEN[MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR] = "Failed to save configuration file. Check your folder read and write permissions. Directory: %s"
-    dictEN[MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR] = "Failed to save configuration file. Check your file/folder read and write permissions. Directory: %s."
+    dictEN[MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR] = "Failed to save configuration file. Check your file/folder read and write permissions. Directory: %s"
     dictEN[MSG_SAVE_CONFIG_CONFIGURATION_DIR_DELETE_ERROR] = "Failed to save configuration file. Cause: Original configuration file could not be deleted. Cause: %s"
     dictEN[MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR] = "Failed to save configuration file. Check that the directory %s exists."
     dictEN[MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR] = "Failed to save configuration file. Cause: Insufficient disk space. Directory: %s"
@@ -195,6 +195,10 @@ func fileReadAndWriteDictEN() {
     dictEN[MSG_RELEASE_FILE_LOCK_FAILED_ERROR] = "Failed to unlock %s file. Cause: %s"
     dictEN[MSG_WRITE_CONTENT_TO_FILE_ERROR] = "Failed to write cache file."
     dictEN[MSG_FILE_DOWNLOAD_CANCEL_TIP] = "File download canceled."
+    dictEN[MSG_CONFIGURE_CLEAR_ROOT_DIR_FAILED_BY_PERMISSION_ERROR] = "Failed to delete profiles. Check your folder read and write permissions. Folder: %s"
+    dictEN[MSG_CONFIGURE_CLEAR_CONFIG_FAILED_BY_PERMISSION_ERROR] = "Failed to delete profiles.Check your file read and write permissions. Directory: %s"
+    dictEN[MSG_CONFIGURE_CLEAR_CIPHER_FAILED_BY_PERMISSION_ERROR] = "Failed to delete profiles. Check your file/folder read and write permissions. Directory: %s"
+    dictEN[MSG_CONFIGURE_CLEAR_FAILED_ERROR] = "Failed to delete profiles. Cause: %s"
 }
 
 func usageDictEN() {
@@ -364,6 +368,7 @@ func otherDictEN() {
     dictEN[MSG_INVALID_PARAMETER] = "Invalid character."
     dictEN[MSG_ASK_SURE_INITIALIZE] = "Initialization will overwrite the original configuration. Continue? (y/N): "
     dictEN[MSG_ASK_SURE_CLEAR_CONFIGURE] = "All profiles will be deleted. Continue? (y/n): "
+    dictEN[MSG_NO_CONFIGURE_TO_CLEAR_TIP] = "Configuration file does not exist yet, no profile can be deleted."
     dictEN[MSG_ASK_SURE_INITIALIZE_CLOUDSHELL] = "All profiles will be deleted (Including added profile 'default') during initialization. Continue? (y/N): "
     dictEN[MSG_ASK_SURE_SET_CLOUDSHELL] = "Change added profile 'default'? (y/N) (You are advised to use another profile for configuration.): "
     dictEN[MSG_DOWNLOAD_FILE_STATEMENT] = "A file with the same name exists in the current directory. Overwrite the existing file? (y/N): "

@@ -1284,6 +1284,23 @@ func Delete(paramMap meta.UserParams) {
 
 // 删除所有配置项及其custom参数
 func clearAllConfigure(paramMap meta.UserParams) {
+    cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    rootPath := filepath.Join(meta.GetRootPath(), cipherRoot)
+    var needRemovePath []string
+    var notExistPathNum int
+    for _, path := range []string{cipherPath, configPath, rootPath} {
+        _, err := os.Stat(path)
+        if err != nil && os.IsNotExist(err) {
+            notExistPathNum++
+            continue
+        }
+        needRemovePath = append(needRemovePath, path)
+    }
+    if notExistPathNum == configFileOrDirPathNub {
+        util.Warnln(util.GetMessage(util.MSG_NO_CONFIGURE_TO_CLEAR_TIP))
+        return
+    }
     util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CLEAR_CONFIGURE))
     deleteAll, err := ReadUserConfirm()
     if err != nil {
@@ -1294,7 +1311,24 @@ func clearAllConfigure(paramMap meta.UserParams) {
         util.Warnln(util.GetMessage(util.MSG_CANCELED_DELETE_ALL_PROFILES))
         return
     }
-    deleteConfiguration()
+    for _, path := range needRemovePath {
+        err := os.RemoveAll(path)
+        if err == nil {
+            continue
+        }
+        if os.IsPermission(err) {
+            if path == rootPath {
+                util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_ROOT_DIR_FAILED_BY_PERMISSION_ERROR, path))
+            } else if path == configPath {
+                util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_CONFIG_FAILED_BY_PERMISSION_ERROR, path))
+            } else {
+                util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_CIPHER_FAILED_BY_PERMISSION_ERROR, meta.GetRootPath()))
+            }
+        } else {
+            util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_FAILED_ERROR, err.Error()))
+        }
+        return
+    }
     util.Infoln(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
     util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
 }
