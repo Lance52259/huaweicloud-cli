@@ -200,7 +200,7 @@ func fileReadAndWriteDictEN() {
 func usageDictEN() {
     dictEN[MSG_PROFILE_USAGE_TIP] = "Profile name."
     dictEN[MSG_PROFILE_WITH_DEFAULT_USAGE_TIP] = "Profile name, The current profile is used by default."
-    dictEN[MSG_MODE_USAGE_TIP] = "Authentication mode (AKSK or token)"
+    dictEN[MSG_MODE_USAGE_TIP] = "Authentication mode (AKSK or token)."
     dictEN[MSG_DEBUG_USAGE_TIP] = "Print debugging information."
     dictEN[MSG_INTERACTIVE_USAGE_TIP] = "Enter interactive mode."
     dictEN[MSG_REGION_USAGE_TIP] = "Region"
@@ -232,7 +232,7 @@ func usageDictEN() {
     dictEN[MSG_CONNECT_TIMEOUT_USAGE_TIP] = "Request connection timeout (s), min=1, max=30."
     dictEN[MSG_DRYRUN_USAGE_TIP] = "Print the request message after verification, without execution."
     dictEN[MSG_RETRY_COUNT_USAGE_TIP] = "Number of connection retries, min=0, max=5."
-    dictEN[MSG_SKIP_SECURE_VERIFY_USAGE_TIP] = "Skip HTTPS request certificate verification (not recommended)"
+    dictEN[MSG_SKIP_SECURE_VERIFY_USAGE_TIP] = "Skip HTTPS request certificate verification (not recommended)."
     dictEN[MSG_SKIP_INVOKE_IN_DRYRUN_MODE_TIP] = "-------- The execution is eliminated in dry-run mode. Current request: --------"
     dictEN[MSG_AKSK_OVERWRITE_TIP] = "The original AK/SK (AK:%s) will be overwritten."
     dictEN[MSG_REGION_ID_TIP] = "Regions where the API can be called. The %s in the current profile will be used if this parameter is not specified in the command. "

@@ -1287,7 +1287,7 @@ func clearAllConfigure(paramMap meta.UserParams) {
     util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_CLEAR_CONFIGURE))
     deleteAll, err := ReadUserConfirm()
     if err != nil {
-        util.Errorln(err)
+        util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
         return
     }
     if !deleteAll {
@@ -1512,7 +1512,7 @@ func AskSkipSecureVerify(isConfig bool) (bool, error) {
     }
     skipValue, err := ReadUserConfirm()
     if err != nil {
-        return skipValue, err
+        return skipValue, fmt.Errorf(util.GetMessage(util.MSG_INVALID_PARAMETER))
     }
     if !skipValue {
         util.Warnln(util.GetMessage(util.MSG_CANCELED_SKIP_SECURE_VERIFY))

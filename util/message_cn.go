@@ -94,25 +94,25 @@ func autoCompleteDictCN() {
 }
 
 func updateDictCN() {
-    dictCN[MSG_UPDATE_USAGE_TIP] = "将HCloud CLI升级到最新版本"
-    dictCN[MSG_UPDATE_FAILED_ERROR] = "升级失败:%s"
+    dictCN[MSG_UPDATE_USAGE_TIP] = "将HCloud CLI更新到最新版本"
+    dictCN[MSG_UPDATE_FAILED_ERROR] = "更新失败:%s"
     dictCN[MSG_UPDATE_GET_NEW_VERSION_ERROR] = "获取HCloud CLI最新版本号失败:%s"
     dictCN[MSG_UPDATE_GET_SHA_VALUE_ERROR] = "校验HCloud CLI完整性失败:%s"
     dictCN[MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR] = "下载新版本HCloud CLI失败:%s"
     dictCN[MSG_UPDATE_FAILED_WRITE_ERROR] = "写入下载文件失败:%s"
     dictCN[MSG_UPDATE_FAILED_PERMISSION_ERROR] = "写入下载文件失败:请检查当前用户在临时目录%s下的读写权限"
     dictCN[MSG_UPDATE_FAILED_NO_SPACE_ERROR] = "写入下载文件失败:临时目录%s下磁盘空间不足"
-    dictCN[MSG_UPDATE_SUCCESS] = "升级成功"
-    dictCN[MSG_UPDATE_STATEMENT] = "HCloud CLI将升级到最新版本,请您确认是否继续(y/N): "
-    dictCN[MSG_UPDATE_USER_DISAGREE] = "已取消升级"
+    dictCN[MSG_UPDATE_SUCCESS] = "更新成功"
+    dictCN[MSG_UPDATE_STATEMENT] = "HCloud CLI将更新到最新版本,请您确认是否继续(y/N): "
+    dictCN[MSG_UPDATE_USER_DISAGREE] = "已取消更新"
     dictCN[MSG_VERSION_USAGE_TIP] = "打印HCloud CLI版本"
     dictCN[MSG_THE_LATEST_VERSION_TIP] = "当前版本 %s 已是最新版本"
     dictCN[MSG_THE_CURRENT_VERSION_TIP] = "当前版本:%s"
-    dictCN[MSG_CHECK_SHA256_VALUE_TIP] = "升级失败:检验更新包完整性失败"
+    dictCN[MSG_CHECK_SHA256_VALUE_TIP] = "更新失败:检验更新包完整性失败"
     dictCN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "获取的最新版本HCloud CLI异常"
     dictCN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "删除.hcloud.exe.old失败"
     dictCN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "请重新进入交互模式"
-    dictCN[MSG_CAN_UPDATE_TIP] = "可执行`hcloud update`升级本工具至最新版本%s"
+    dictCN[MSG_CAN_UPDATE_TIP] = "可执行`hcloud update`更新本工具至最新版本%s"
 }
 
 func configDictCN() {
@@ -125,7 +125,7 @@ func configDictCN() {
     dictCN[MSG_CONFIG_AKSK_MUST_ERROR] = "参数%s与%s必须同时输入"
     dictCN[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR] = "使用AKSK模式访问全局服务,缺少必填参数cli-domain-id.请添加该参数,或使用`hcloud configure set`配置cli-domain-id"
     dictCN[MSG_CONFIG_INIT_SUCCESS] = "*****                初始化配置成功                *****"
-    dictCN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "新增配置时,必须输入AK/SK或者cli-x-auth-token"
+    dictCN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "新增配置项时,必须输入AK/SK或者cli-x-auth-token"
     dictCN[MSG_CONFIG_ENUM_UNSUPPORT_ERROR] = "不支持参数%s的值,支持的值为:%s"
     dictCN[MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS] = "删除配置项%s成功,当前配置项为%s"
     dictCN[MSG_CONFIG_PROFILE_DELETE_SUCCESS] = "删除配置成功"

@@ -230,7 +230,7 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
         util.WarnWithOutLineWrap(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT))
         inputStr, err := config.ReadUserConfirm()
         if err != nil {
-            return util.UseError.FormatError(err)
+            return util.UseError.FormatError(util.GetMessage(util.MSG_INVALID_PARAMETER))
         }
         if !inputStr {
             util.Warnln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCEL_TIP))

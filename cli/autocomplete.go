@@ -170,7 +170,7 @@ func isProfileFieldRequired(autoCompleteCommand *Command) bool {
     return autoCompleteCommand.service == configureOperate && autoCompleteCommand.operation == config.DeleteOperation
 }
 
-// 若当前是交互模式,且命令是configure set,则不提示cli-custom参数.因为改参数缺省为“--cli-custom=false”,若提示用户可能赋值为true,可能会出现交互式中无法退出的问题
+// 若当前是交互模式,且命令是configure set,则不提示cli-custom参数.因为该参数缺省为“--cli-custom=false”,若提示用户可能赋值为true,可能会出现交互式中无法退出的问题
 func needSkipCustomFlagParam(autoCompleteCommand *Command) bool {
     return util.InteractiveMode && autoCompleteCommand.service == configureOperate && autoCompleteCommand.operation == config.SetOperation
 }

@@ -54,7 +54,7 @@ func setCustomParam(userParams meta.UserParams) {
         util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP, profileName.Value))
         flag, err := ReadUserConfirm()
         if err != nil {
-            util.UseError.Errorln(err.Error())
+            util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
             return
         }
         if !flag {
@@ -144,7 +144,7 @@ func HandleEOFErr(err error) {
         if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
             fmt.Println()
         } else {
-            util.UseError.Errorln(err.Error())
+            util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
         }
     }
 }
