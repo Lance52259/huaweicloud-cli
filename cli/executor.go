@@ -228,11 +228,12 @@ func obsSaveFile(result string, response *http.Response, cliContext *Context) er
 
     if config.IsPathExist(filepath.Join(dir, objectName)) && !config.IsMutual {
         util.WarnWithOutLineWrap(util.GetMessage(util.MSG_DOWNLOAD_FILE_STATEMENT))
-        inputStr, err := config.ReadPlainTextInput()
+        inputStr, err := config.ReadUserConfirm()
         if err != nil {
-            return util.UseError.FormatError(err)
+            return util.UseError.FormatError(util.GetMessage(util.MSG_INVALID_PARAMETER))
         }
-        if !strings.EqualFold(inputStr, config.Yes) {
+        if !inputStr {
+            util.Warnln(util.GetMessage(util.MSG_FILE_DOWNLOAD_CANCEL_TIP))
             return nil
         }
     }
@@ -380,7 +381,7 @@ func getRegionErrorMessage(regionList []string, regionIndex int) error {
     for _, tempRegion := range regionList {
         regionStr = regionStr + util.NewlineSeparator + tempRegion
     }
-    if regionIndex == config.CliRegionInCommandMark {
+    if regionIndex != config.RegionInCommandMark {
         // 如果有cli-region标识，提示cli-region参数不正确
         return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, regionStr))
     }
@@ -388,6 +389,7 @@ func getRegionErrorMessage(regionList []string, regionIndex int) error {
 }
 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
+// int返回值：-2标识其来自于命令行中的--cli-region；-1标识其来自于配置项；0标识其来自于命令行中的--region
 func getRegionForYaml(command *Command, params meta.UserParams) (*meta.UserParamValue, int, error) {
     regionKey, regionValue := config.GetReservedParamValueAndWarning(params, config.Region, command.isAutoComplete)
 

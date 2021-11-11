@@ -275,11 +275,11 @@ func checkDownloadPath(paramMap meta.UserParams, templateName string) (string, e
     dirPath = joinDirAndFileName(dirPath, templateName)
     if _, err := os.Stat(dirPath); !os.IsNotExist(err) {
         util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_INTERACTIVE_TIP, filepath.Base(dirPath)))
-        inputStr, err := config.ReadPlainTextInput()
+        inputStr, err := config.ReadUserConfirm()
         if err != nil {
             return util.NullString, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
         }
-        if !strings.EqualFold(inputStr, config.Yes) {
+        if !inputStr {
             return util.NullString, nil
         }
     }

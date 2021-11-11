@@ -13,7 +13,7 @@ func TestShowVersion(t *testing.T) {
     expect := "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2021 www.huaweicloud.com\n\nOperation:\n\nDescription:\n  打印HCloud CLI版本\n"
     result := "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2021 www.huaweicloud.com\n\nOperation:\n  version\n\nDescription:\n  打印HCloud CLI版本\n"
     params := map[string][]string{
-        "help": {"hcloud", "version", "--help"},
+        "help": {"hcloud", "version", paramHelp},
         "xxx":  {"hcloud", "version", "--XXX"},
     }
     write.Reset()

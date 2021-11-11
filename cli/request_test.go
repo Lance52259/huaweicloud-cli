@@ -185,7 +185,7 @@ func TestBuildPath(t *testing.T) {
 
     ctx.command.jsonInputInfo.content.Path = nil
     ctx.pathParams = meta.UserParams{
-        "level":      &meta.UserParamValue{Value: "create", HasParsed: true},
+        config.Level: &meta.UserParamValue{Value: "create", HasParsed: true},
         "service_id": &meta.UserParamValue{Value: "112233", HasParsed: true},
     }
     // 路径参数以普通形式输入
@@ -201,7 +201,7 @@ func TestBuildPath(t *testing.T) {
 
 func pathParamsNoInJsonInput(cliRequest *meta.CLIRequest, ctx *Context, regionValue *meta.UserParamValue, t *testing.T) error {
     cliRequest.Path = "v1/path/{{level}}/{{service_id}}"
-    ctx.command.definition.Params = []meta.InnerParam{buildNewParamForTest("level")}
+    ctx.command.definition.Params = []meta.InnerParam{buildNewParamForTest(config.Level)}
     ctx.command.definition.Params = append(ctx.command.definition.Params, buildNewParamForTest("service_id"))
     err := ctx.buildPath(cliRequest, regionValue)
     assert.Nil(t, err)

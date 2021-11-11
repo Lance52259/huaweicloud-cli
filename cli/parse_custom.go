@@ -1,6 +1,7 @@
 package cli
 
 import (
+    "fmt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -99,7 +100,7 @@ func executionWhenCustomInJsonInput(ctx *Context, val string, isBodyParam bool) 
     util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIP, ctx.command.jsonInputInfo.key))
     flag, err := config.ReadUserConfirm()
     if err != nil {
-        return err
+        return fmt.Errorf(util.GetMessage(util.MSG_INVALID_PARAMETER))
     }
     if !flag {
         util.Warnln(util.GetMessage(util.MSG_CANCELED_COMMAND_EXECUTION_TIP))

@@ -356,13 +356,13 @@ func writeNewHcloudTool(body []byte, fileName string) (string, error) {
 // 交互式判断是否需要升级
 func isNeedUpdate() bool {
     util.WarnWithOutLineWrap(util.GetMessage(util.MSG_UPDATE_STATEMENT))
-    inputStr, err := config.ReadPlainTextInput()
+    inputStr, err := config.ReadUserConfirm()
     if err != nil {
         util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
         return false
     }
 
-    if strings.EqualFold(inputStr, config.Yes) {
+    if inputStr {
         return true
     }
 

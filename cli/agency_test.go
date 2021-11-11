@@ -63,4 +63,8 @@ func TestGetAgencyCredentialFromResponse(t *testing.T) {
             "expires_at":    "2021-10-08T10:48:22.542000Z"}}
     err = getAgencyCredentialFromResponse(responseBodyMap, profile)
     assert.NotNil(t, err)
+
+    responseBodyMap["credential"].(map[string]interface{})["access"] = config.IndexInitValue
+    err = getAgencyCredentialFromResponse(responseBodyMap, profile)
+    assert.NotNil(t, err)
 }

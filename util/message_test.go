@@ -6,13 +6,13 @@ import (
     "testing"
 )
 
-func TestGetMessageWithOneParam(t *testing.T) {
+func TestGetMessageWithTwoParam(t *testing.T) {
     paramMap := make(map[string]string)
     paramMap["profile"] = "default"
-    mesg := GetMessageWithOneParam(MSG_CONFIG_PROFILE_DELETE_SUCCESS, paramMap["profile"])
-    assert.Equal(t, "删除配置成功:default", mesg)
+    mesg := GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, paramMap["profile"], "test")
+    assert.Equal(t, "删除配置项default成功,当前配置项为test", mesg)
     Language = LangEn
-    mesg = GetMessageWithOneParam(MSG_CONFIG_PROFILE_DELETE_SUCCESS, paramMap["profile"])
-    assert.Equal(t, "Profile of default deleted.", mesg)
+    mesg = GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, paramMap["profile"], "test")
+    assert.Equal(t, "Profile of default deleted, the current profile is test.", mesg)
     Language = LangCn
 }
