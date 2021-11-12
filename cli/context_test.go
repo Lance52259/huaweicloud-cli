@@ -430,8 +430,8 @@ func TestCheckAuthTypes(t *testing.T) {
     err := ctx.checkAuthTypes()
     assert.NotNil(t, err)
     if assert.Error(t, err) {
-        assert.Contains(t, err.Error(), "token")
-        assert.Contains(t, err.Error(), "account")
+        assert.Contains(t, err.Error(), "Token")
+        assert.Contains(t, err.Error(), "Account")
         assert.Contains(t, err.Error(), "AKSK")
     }
     ctx.authParams = meta.UserParams{
@@ -443,7 +443,7 @@ func TestCheckAuthTypes(t *testing.T) {
     err = ctx.checkAuthTypes()
     assert.NotNil(t, err)
     if assert.Error(t, err) {
-        assert.Contains(t, err.Error(), "token")
+        assert.Contains(t, err.Error(), "Token")
         assert.Contains(t, err.Error(), "AKSK")
     }
 }

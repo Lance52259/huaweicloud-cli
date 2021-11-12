@@ -161,7 +161,7 @@ AK/SK方式 用户可以直接输入 ak/sk 进行华为云服务API的远程调�
 
 |  系统命令   | 功能简介  |  使用示例
 |  ----  | ----  | ----  |  
-| hcloud configure init | 初始化并且添加默认配置项 | [示例2.1](#初始化并且添加默认配置项)
+| hcloud configure init | 初始化并添加配置项'default' | [示例2.1](#初始化并添加配置项'default')
 | hcloud configure set  | 修改配置项属性或者新增配置项 | [示例2.2.1 ~ 2.2.6](#修改配置项属性或者新增配置项)
 | hcloud configure list | 查询所有配置项 | [示例2.3.1 ~ 2.3.2](#查询所有配置项)
 | hcloud configure show | 打印特定配置项信息 | [示例2.4.1 ~ 2.4.2](#打印特定配置项信息)
@@ -169,7 +169,7 @@ AK/SK方式 用户可以直接输入 ak/sk 进行华为云服务API的远程调�
 | hcloud configure test  | 检查配置文件格式 | [示例2.6](#检查配置文件格式)
 
 
-### 初始化并且添加默认配置项
+### 初始化并添加配置项'default'
 
 初次使用CLI需要进行初始化，配置默认的信息，例如AK/SK 、常用region 、默认输出格式等。
 华为云命令行默认采用 AK/SK 的认证方式，region可以不输入，AK和SK必须输入。用户可登录华为云[获取AK/SK](https://support.huaweicloud.com/usermanual-hcli/hcli_09_001.html)。

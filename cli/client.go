@@ -26,9 +26,11 @@ func BuildHttpClient(isNeedSkipParam bool, readTimeout, connectTimeout time.Dura
         if err != nil {
             if ClientSkipSecureVerify.command.isAutoComplete {
                 return nil, err
+            } else if util.InteractiveMode {
+                panic(err)
+            } else {
+                os.Exit(0)
             }
-            util.Errorln(err.Error())
-            os.Exit(0)
         }
     }
     if skipFlag {

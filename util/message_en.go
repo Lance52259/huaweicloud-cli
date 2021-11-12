@@ -127,7 +127,7 @@ func configDictEN() {
     dictEN[MSG_CONFIG_INIT_SUCCESS] = "*****   Initialization successful   *****"
     dictEN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "Enter AK/SK or cli-x-auth-token when adding a profile."
     dictEN[MSG_CONFIG_ENUM_UNSUPPORT_ERROR] = "Does not support the value of %s. The value can be %s."
-    dictEN[MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS] = "Profile of %s deleted, the current profile is %s."
+    dictEN[MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS] = "Profile of %s deleted, the default profile is %s."
     dictEN[MSG_CONFIG_PROFILE_DELETE_SUCCESS] = "Profiles deleted."
     dictEN[MSG_CONFIG_PROFILE_DELETE_ERROR] = "Failed to delete the profile %s. Cause: %s"
     dictEN[MSG_CONFIG_HELP_TIP] = "Configuration management (adding, deleting, modifying profiles)."
@@ -203,7 +203,7 @@ func fileReadAndWriteDictEN() {
 
 func usageDictEN() {
     dictEN[MSG_PROFILE_USAGE_TIP] = "Profile name."
-    dictEN[MSG_PROFILE_WITH_DEFAULT_USAGE_TIP] = "Profile name, The current profile is used by default."
+    dictEN[MSG_PROFILE_WITH_DEFAULT_USAGE_TIP] = "Profile name, use the default profile by default."
     dictEN[MSG_MODE_USAGE_TIP] = "Authentication mode (AKSK or token)."
     dictEN[MSG_DEBUG_USAGE_TIP] = "Print debugging information."
     dictEN[MSG_INTERACTIVE_USAGE_TIP] = "Enter interactive mode."
@@ -212,7 +212,7 @@ func usageDictEN() {
     dictEN[MSG_PROJECTID_USAGE_TIP] = "Project ID"
     dictEN[MSG_JSONINPUT_USAGE_TIP] = "Enter parameters by specifying a JSON file."
     dictEN[MSG_HELP_USAGE_TIP] = "Display help information."
-    dictEN[MSG_CONFIG_INIT_USAGE_TIP] = "Complete initialization to add a default profile."
+    dictEN[MSG_CONFIG_INIT_USAGE_TIP] = "Complete initialization to add a profile named 'default'."
     dictEN[MSG_CONFIG_SET_USAGE_TIP] = "Modify profile attributes or add a new profile."
     dictEN[MSG_CONFIG_LIST_USAGE_TIP] = "List all profiles."
     dictEN[MSG_CONFIG_TEST_USAGE_TIP] = "Check configuration file format."

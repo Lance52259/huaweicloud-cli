@@ -121,7 +121,7 @@ func (conf *Configuration) saveCustomParam(profile Profile) {
             util.Errorln(err.Error())
             return
         }
-        util.Infoln(util.GetMessageWithOneParam(util.MSG_LAST_CUSTOM_PARAM_HAS_SAVED_TIP, profile.ProfileName))
+        util.Infoln(util.GetMessage(util.MSG_LAST_CUSTOM_PARAM_HAS_SAVED_TIP))
     }
 }
 

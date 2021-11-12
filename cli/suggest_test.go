@@ -1,0 +1,56 @@
+package cli
+
+import (
+    "github.com/c-bata/go-prompt"
+    "github.com/stretchr/testify/assert"
+    "hwcloudcli/config"
+    "hwcloudcli/util"
+    "testing"
+)
+
+func TestSortPromptSuggest(t *testing.T) {
+    suggestList := []prompt.Suggest{
+        {Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)},
+        {Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)},
+        {Text: config.ListOperation, Description: util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)},
+        {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)},
+    }
+    sortPromptSuggest(suggestList)
+    expectedResult := []prompt.Suggest{
+        {Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)},
+        {Text: config.ListOperation, Description: util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)},
+        {Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)},
+        {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)},
+    }
+    assert.Equal(t, expectedResult, suggestList)
+
+    suggestList = []prompt.Suggest{
+        {Text: util.ParamPrefix + userProjectId, Description: userProjectId},
+        {Text: util.ParamPrefix + config.RegionWithCli, Description: config.RegionWithCli},
+    }
+    sortPromptSuggest(suggestList)
+    assert.Equal(t, util.ParamPrefix+config.RegionWithCli, suggestList[0].Text)
+}
+
+func TestBuildConfigureOperateSuggests(t *testing.T) {
+    suggest := buildConfigureOperateSuggests()
+    assert.Len(t, suggest, 7)
+    assert.Equal(t, config.InitOperation, suggest[0].Text)
+    assert.Equal(t, util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP), suggest[0].Description)
+}
+
+func TestBuildAutoCompleteOperateSuggests(t *testing.T) {
+    suggest := buildAutoCompleteOperateSuggests()
+    assert.Len(t, suggest, 2)
+    assert.Equal(t, config.On, suggest[0].Text)
+    assert.Equal(t, util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP), suggest[0].Description)
+}
+
+func TestBuildSystemCommandSuggest(t *testing.T) {
+    suggest := buildSystemCommandSuggest()
+    assert.Len(t, suggest, 7)
+    assert.Equal(t, configureOperate, suggest[0].Text)
+    assert.Equal(t, util.GetMessage(util.MSG_CONFIG_HELP_TIP), suggest[0].Description)
+    assert.Equal(t, templateOperate, suggest[6].Text)
+    assert.Equal(t, util.GetMessage(util.MSG_TEMPLATE_HELP_TIP), suggest[6].Description)
+}

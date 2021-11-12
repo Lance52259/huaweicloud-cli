@@ -24,7 +24,6 @@ func FormatOutput(outputInfo *Output, result string, write io.Writer) {
         FormatPrintJsonResult(originValue, write)
         return
     }
-
     if outputInfo.Query == NullString {
         if outputInfo.Format == TableFormat || outputInfo.Format == TsvFormat {
             outputInfo.Query = HCloud
@@ -51,7 +50,7 @@ func FormatOutput(outputInfo *Output, result string, write io.Writer) {
 
     switch outputInfo.Format {
     case TableFormat:
-        TableFormatPrint(filterValue, data, outputInfo)
+        TableFormatPrint(filterValue, outputInfo)
     case TsvFormat:
         TsvFormatPrint(filterValue, NullString, write)
     default:
@@ -70,7 +69,7 @@ func JsonFormatPrint(filterResult interface{}, result string, write io.Writer) {
     FormatPrintJsonResult(string(jsonByte), write)
 }
 
-func TableFormatPrint(filterValue, data interface{}, outputInfo *Output) {
+func TableFormatPrint(filterValue interface{}, outputInfo *Output) {
     terminalWide, err := getTerminalWide()
     if err != nil {
         CliError.Errorln(err)
@@ -178,7 +177,7 @@ func arrayOrSliceTableOutput(outputInfo *Output, filterData interface{}, termina
     }
 
     // 获取列宽
-    maxLengthMap, fields, isPrintTitle := getColumnValueMaxLength(arrayData, outputInfo)
+    maxLengthMap, fields, specialPrint := getColumnValueMaxLength(arrayData, outputInfo)
     if maxLengthMap == nil {
         return
     }
@@ -201,21 +200,21 @@ func arrayOrSliceTableOutput(outputInfo *Output, filterData interface{}, termina
     for index, data := range arrayData {
         _, ok1 := data.([]interface{})
         _, ok2 := data.(map[string]interface{})
-        if ok1 || ok2 {
+        if (ok1 || ok2) && !specialPrint["isEleTypeMultiple"] {
             pushRowValue(rowParam, index, lineValues, data)
         } else {
             if isMultiField(fields) {
                 data = arrayData
             }
             pushRowValue(rowParam, index, lineValues, data)
-            if isMultiField(fields) {
+            if isMultiField(fields) || specialPrint["isEleTypeMultiple"] {
                 break
             }
         }
     }
 
     // 打印表格
-    doPrintStandardTable(lineCols, lineValues, isPrintTitle)
+    doPrintStandardTable(lineCols, lineValues, specialPrint["isPrintTitle"])
 }
 
 func isMultiField(fields []string) bool {
@@ -230,11 +229,15 @@ func pushRowValue(rowParam RowDefinition, index int, lineValues *list.List, data
 }
 
 // 获取最大列宽
-func getColumnValueMaxLength(filterData []interface{}, outputInfo *Output) (map[string]int, []string, bool) {
+func getColumnValueMaxLength(filterData []interface{}, outputInfo *Output) (map[string]int, []string, map[string]bool) {
+    specialPrint := map[string]bool{
+        "isPrintTitle":      true,
+        "isEleTypeMultiple": false,
+    }
     fields, err := handleRowNumber(outputInfo)
     if err != nil {
         UseError.Errorln(err.Error())
-        return nil, nil, false
+        return nil, nil, specialPrint
     }
     if mapData, ok := filterData[0].(map[string]interface{}); ok {
         columns := make([]string, 0)
@@ -243,10 +246,33 @@ func getColumnValueMaxLength(filterData []interface{}, outputInfo *Output) (map[
         }
         sort.Strings(columns)
         fields = append(fields, columns...)
-        return getColumnsWide(fields, filterData, "[]."), fields, true
+        return getColumnsWide(fields, filterData, "[]."), fields, specialPrint
     }
-    resultMap, tempFields := getNonKeyDataWides(filterData)
-    return resultMap, tempFields, false
+    specialPrint["isPrintTitle"] = false
+    isEleTypeMultiple := isDataWithDiffEleType(filterData)
+    var resultMap map[string]int
+    var tempFields []string
+    if isEleTypeMultiple {
+        specialPrint["isEleTypeMultiple"] = true
+        resultMap, tempFields = getSpecialTypeDataWides(filterData)
+    } else {
+        resultMap, tempFields = getNonKeyDataWides(filterData)
+    }
+    return resultMap, tempFields, specialPrint
+}
+
+func isDataWithDiffEleType(filterData []interface{}) bool {
+    var isEleTypeMultiple bool
+    for i := 0; i < len(filterData)-1; i++ {
+        if filterData[i] == nil {
+            continue
+        }
+        if reflect.TypeOf(filterData[i]) != reflect.TypeOf(filterData[i+1]) {
+            isEleTypeMultiple = true
+            break
+        }
+    }
+    return isEleTypeMultiple
 }
 
 func getNonKeyDataWides(filterData []interface{}) (map[string]int, []string) {
@@ -263,8 +289,8 @@ func getNonKeyDataWides(filterData []interface{}) (map[string]int, []string) {
             break
         }
         for i := 0; i < len(arrayValue); i++ {
-            if resultMap[fmt.Sprint(i)] < getMaxLen(arrayValue[i]) {
-                resultMap[fmt.Sprint(i)] = getMaxLen(arrayValue[i])
+            if resultMap[fmt.Sprint(i)] < getMaxLen(fmt.Sprint(arrayValue[i])) {
+                resultMap[fmt.Sprint(i)] = getMaxLen(fmt.Sprint(arrayValue[i]))
             }
             if resultMap[fmt.Sprint(i)] < minColWide {
                 resultMap[fmt.Sprint(i)] = minColWide
@@ -274,6 +300,25 @@ func getNonKeyDataWides(filterData []interface{}) (map[string]int, []string) {
             }
         }
     }
+    var lineLen int
+    for _, value := range resultMap {
+        lineLen += value
+    }
+    resultMap ["lineLen"] += lineLen
+    return resultMap, tempFields
+}
+
+func getSpecialTypeDataWides(filterData []interface{}) (map[string]int, []string) {
+    var tempFields []string
+    var resultMap = make(map[string]int)
+    for index, value := range filterData {
+        resultMap[fmt.Sprint(index)] = minColWide
+        if len(fmt.Sprint(value)) > minColWide {
+            resultMap[fmt.Sprint(index)] = len(fmt.Sprint(value))
+        }
+        tempFields = append(tempFields, fmt.Sprint(index))
+    }
+
     var lineLen int
     for _, value := range resultMap {
         lineLen += value
@@ -354,6 +399,7 @@ func getRowValue(rowParam RowDefinition) []string {
         if cur.Name == TableNum {
             rowValue = strconv.Itoa(rowParam.num)
         } else {
+
             rowValue, dataOffset = getColumnValue(rowParam.value, dataOffset, cur)
         }
         cur.Width = rowParam.colLen[cur.Name]
@@ -427,7 +473,7 @@ func TsvFormatPrint(data interface{}, prefix string, write io.Writer) {
             }
         }
         if tmpPrefix != prefix {
-            WritePrint(write, "%s\n", tmpPrefix)
+            WritePrint(write, "%s\n", strings.TrimSuffix(tmpPrefix, Tabs))
         }
         for _, item := range tmpSlice {
             TsvFormatPrint(item.value, fmt.Sprintf("%s\t", item.key), write)
@@ -444,7 +490,7 @@ func TsvFormatPrint(data interface{}, prefix string, write io.Writer) {
             }
         }
         if tmpPrefix != prefix {
-            WritePrint(write, "%s\n", tmpPrefix)
+            WritePrint(write, "%s\n", strings.TrimSuffix(tmpPrefix, Tabs))
         }
         for _, value := range tmpSlice {
             TsvFormatPrint(value, prefix, write)

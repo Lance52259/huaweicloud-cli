@@ -66,6 +66,11 @@ func Executor(s string) {
     util.SetRequestHeaderLang()
     SetCliLogger()
     resetTimeoutMap()
+    defer func() {
+        if r := recover(); r != nil {
+            util.Errorln(r)
+        }
+    }()
     ProcessCommand(args)
 }
 

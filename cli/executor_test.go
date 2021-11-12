@@ -267,11 +267,11 @@ Description:
   打印特定配置项信息
 
 Usage:
-  hcloud configure show --cli-profile=profileName [--cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]
+  hcloud configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]
 
 Params:
   --cli-profile
-    optional    string    指定配置项,缺省时使用当前配置项
+    optional    string    指定配置项,缺省时使用默认配置项
   --cli-custom
     optional    bool      是否操作custom参数
   --cli-output

@@ -370,6 +370,6 @@ const maxParamPrintCount = 10
 
 const (
     AKSKAuthMode    string = "AKSK"
-    TokenAuthMode   string = "token"
-    AccountAuthMode string = "account"
+    TokenAuthMode   string = "Token"
+    AccountAuthMode string = "Account"
 )
