@@ -150,7 +150,7 @@ func PrintAutoComplete(services []prompt.Suggest, currentArgs string) {
     }
 }
 
-func PrintAutoCompleteForTooKit(services []prompt.Suggest, currentArgs string) {
+func PrintAutoCompleteForToolKit(services []prompt.Suggest, currentArgs string) {
     w := os.Stdout
     var newServices []prompt.Suggest
     for _, service := range services {

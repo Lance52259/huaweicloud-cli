@@ -44,7 +44,7 @@ func main() {
     if complete != nil {
         completion := complete.AutoCompletion()
         if util.CheckHcloudTookit() {
-            cli.PrintAutoCompleteForTooKit(completion, complete.CurrentArgs)
+            cli.PrintAutoCompleteForToolKit(completion, complete.CurrentArgs)
         } else {
             cli.PrintAutoComplete(completion, complete.CurrentArgs)
         }

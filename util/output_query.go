@@ -399,7 +399,6 @@ func getRowValue(rowParam RowDefinition) []string {
         if cur.Name == TableNum {
             rowValue = strconv.Itoa(rowParam.num)
         } else {
-
             rowValue, dataOffset = getColumnValue(rowParam.value, dataOffset, cur)
         }
         cur.Width = rowParam.colLen[cur.Name]
