@@ -29,6 +29,7 @@ func BuildHttpClient(isNeedSkipParam bool, readTimeout, connectTimeout time.Dura
             } else if util.InteractiveMode {
                 panic(err)
             } else {
+                util.Errorln(err.Error())
                 os.Exit(0)
             }
         }
