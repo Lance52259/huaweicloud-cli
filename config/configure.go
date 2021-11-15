@@ -1390,7 +1390,7 @@ func configureClearHelp(write io.Writer) {
 
 func configureShowHelp(write io.Writer) {
     configureShowTip := util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)
-    configureShowCommand := "hcloud configure show --cli-profile=profileName [--cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]"
+    configureShowCommand := "hcloud configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]"
     fmt.Fprint(write, FormatPrint(FormatWithParams, configureShowTip, configureShowCommand, Params))
     configureHelpParamPrint(configureShowParamForHelp, write)
 }

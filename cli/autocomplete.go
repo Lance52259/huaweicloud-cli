@@ -9,7 +9,6 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "os"
-    "sort"
     "strconv"
     "strings"
     "time"
@@ -84,54 +83,6 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
     return resultList
 }
 
-func sortPromptSuggest(result []prompt.Suggest) {
-    sort.Slice(result, func(i, j int) bool {
-        if result[i].Text == util.ParamPrefix+config.RegionWithCli {
-            return true
-        }
-        if result[j].Text == util.ParamPrefix+config.RegionWithCli {
-            return false
-        }
-        iHasPrefix := strings.HasPrefix(result[i].Description, "(required) ")
-        jHasPrefix := strings.HasPrefix(result[j].Description, "(required) ")
-        if iHasPrefix && jHasPrefix {
-            return result[i].Text < result[j].Text
-        }
-
-        if iHasPrefix {
-            return true
-        }
-
-        if jHasPrefix {
-            return false
-        }
-
-        return result[i].Text < result[j].Text
-    })
-}
-
-// 补全系统命令参数，对已输入参数key校验（即当前命令是否允许输入该参数）
-func (complete *Complete) checkSysParamLegal(paramCommand []string) bool {
-    if isParam(complete.CurrentArgs) && strings.Contains(complete.CurrentArgs, util.EqualSign) {
-        paramKey, paramValue := getParamDetail(complete.CurrentArgs)
-        complete.userParams[paramKey] = &meta.UserParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
-    }
-    var isAllowed bool
-    for inputParamKey := range complete.userParams {
-        isAllowed = false
-        for _, param := range paramCommand {
-            if util.IsElemInSliceIgnoreCase(inputParamKey, cliSysParamWhiteList) || paramEqualsSysCommandParam(inputParamKey, param) {
-                isAllowed = true
-                break
-            }
-        }
-        if !isAllowed {
-            return false
-        }
-    }
-    return true
-}
-
 // 补全系统命令参数时不重复提示已输入参数
 func (complete *Complete) getSysCommandPromptSuggest(paramCommand []string, autoCompleteCommand *Command) []prompt.Suggest {
     var suggestList []prompt.Suggest
@@ -175,36 +126,6 @@ func needSkipCustomFlagParam(autoCompleteCommand *Command) bool {
     return util.InteractiveMode && autoCompleteCommand.service == configureOperate && autoCompleteCommand.operation == config.SetOperation
 }
 
-// 避免提示互相冲突的参数
-func isConflictParam(currentParamKey, currentParamValue string, suggestParam string) bool {
-    userConflictParams := []string{config.AccessKeyWithCli, config.SecretKeyWithCli, config.SecurityTokenWithCli,
-        config.XAuthTokenWithCli}
-    userAuthenticationParams := []string{config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli}
-    tableOutputParams := []string{config.OutputRowsWithCli, config.OutputColsWithCli, config.OutputNumWithCli}
-    customConflictParams := []string{config.ModeWithCli, config.RegionWithCli, config.AccessKeyWithCli, config.SecretKeyWithCli,
-        config.XAuthTokenWithCli, config.SecurityTokenWithCli, config.LangWithCli, config.SystemProjectIdWithCli, config.DomainIdWithCli,
-        config.ReadTimeoutWithCli, config.ConnectTimeoutWithCli, config.RetryCountWithCli, config.SkipSecureVerify}
-    if currentParamKey == config.JsonFilterWithCli {
-        return util.IsElemInSlice(suggestParam, tableOutputParams)
-    }
-    if util.IsElemInSlice(currentParamKey, tableOutputParams) {
-        return suggestParam == config.JsonFilterWithCli
-    }
-    if util.IsElemInSlice(currentParamKey, userAuthenticationParams) {
-        return util.IsElemInSlice(suggestParam, userConflictParams)
-    }
-    if util.IsElemInSlice(currentParamKey, userConflictParams) {
-        return util.IsElemInSlice(suggestParam, userAuthenticationParams)
-    }
-    if currentParamKey == config.CustomFlagWithCli && unquoteValue(currentParamValue) == config.TrueStr {
-        return util.IsElemInSlice(suggestParam, customConflictParams)
-    }
-    if util.IsElemInSlice(currentParamKey, customConflictParams) {
-        return currentParamKey == config.CustomFlagWithCli
-    }
-    return false
-}
-
 // 判断当前参数与待补全的参数是否相等
 func paramEqualsSysCommandParam(inputParam, param string) bool {
     if isNoValueParam(param) {
@@ -229,7 +150,7 @@ func PrintAutoComplete(services []prompt.Suggest, currentArgs string) {
     }
 }
 
-func PrintAutoCompleteForTookit(services []prompt.Suggest, currentArgs string) {
+func PrintAutoCompleteForToolKit(services []prompt.Suggest, currentArgs string) {
     w := os.Stdout
     var newServices []prompt.Suggest
     for _, service := range services {
@@ -764,53 +685,4 @@ func parseLineForAutoCompletion(line string, point int) []string {
         }
     }
     return append(args, string(param))
-}
-
-func buildConfigureOperateSuggests() []prompt.Suggest {
-    configOperationSuggests := []prompt.Suggest{
-        {Text: config.InitOperation, Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)},
-        {Text: config.SetOperation, Description: util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)},
-        {Text: config.ListOperation, Description: util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)},
-        {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)},
-        {Text: config.DeleteOperation, Description: util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)},
-        {Text: config.TestOperation, Description: util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIP)},
-        {Text: config.ClearOperation, Description: util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIP)},
-    }
-    if util.InteractiveMode {
-        return configOperationSuggests[1:]
-    }
-    return configOperationSuggests
-}
-
-func buildAutoCompleteOperateSuggests() []prompt.Suggest {
-    return []prompt.Suggest{
-        {Text: config.On, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)},
-        {Text: config.Off, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP)},
-    }
-}
-
-func buildLogOperateMap() []prompt.Suggest {
-    return []prompt.Suggest{
-        {Text: config.SetOperation, Description: util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)},
-        {Text: config.ShowOperation, Description: util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)},
-    }
-}
-
-func buildSystemCommandSuggest() []prompt.Suggest {
-    return []prompt.Suggest{
-        {Text: configureOperate, Description: util.GetMessage(util.MSG_CONFIG_HELP_TIP)},
-        {Text: updateOperate, Description: util.GetMessage(util.MSG_UPDATE_USAGE_TIP)},
-        {Text: metaOperate, Description: util.GetMessage(util.MSG_META_USAGE_TIP)},
-        {Text: versionOperate, Description: util.GetMessage(util.MSG_VERSION_USAGE_TIP)},
-        {Text: autoCompleteOperate, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP)},
-        {Text: logOperate, Description: util.GetMessage(util.MSG_LOG_HELP_TIP)},
-        {Text: templateOperate, Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)},
-    }
-}
-
-func buildTemplateOperateSuggests() []prompt.Suggest {
-    return []prompt.Suggest{
-        {Text: config.ListOperation, Description: util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIP)},
-        {Text: config.DownloadOperation, Description: util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIP)},
-    }
 }

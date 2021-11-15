@@ -115,27 +115,38 @@ func TestGetColumnValueMaxLength(t *testing.T) {
         },
     }
     outputInfo := &Output{Format: TableFormat, Query: "templates[].id", RowNumber: "aa"}
-    maxLengthMap, fields, isPrintTitle := getColumnValueMaxLength(filterData, outputInfo)
-    assert.False(t, isPrintTitle)
+    maxLengthMap, fields, specialPrint := getColumnValueMaxLength(filterData, outputInfo)
+    assert.True(t, specialPrint["isPrintTitle"])
+    assert.False(t, specialPrint["isEleTypeMultiple"])
     assert.Len(t, maxLengthMap, 0)
     assert.Len(t, fields, 0)
 
     outputInfo = &Output{Format: TableFormat, Query: "templates[].id", RowNumber: ""}
-    maxLengthMap, fields, isPrintTitle = getColumnValueMaxLength(filterData, outputInfo)
-    assert.False(t, isPrintTitle)
+    maxLengthMap, fields, specialPrint = getColumnValueMaxLength(filterData, outputInfo)
+    assert.False(t, specialPrint["isPrintTitle"])
+    assert.False(t, specialPrint["isEleTypeMultiple"])
     assert.Len(t, maxLengthMap, 3)
     assert.NotContains(t, fields, TableNum)
 
     outputInfo = &Output{Format: TableFormat, Query: "templates[].[id,title]", RowNumber: ""}
-    maxLengthMap, fields, isPrintTitle = getColumnValueMaxLength(filterData, outputInfo)
-    assert.False(t, isPrintTitle)
+    maxLengthMap, fields, specialPrint = getColumnValueMaxLength(filterData, outputInfo)
+    assert.False(t, specialPrint["isPrintTitle"])
+    assert.False(t, specialPrint["isEleTypeMultiple"])
     assert.Len(t, maxLengthMap, 3)
+    assert.NotContains(t, fields, TableNum)
+
+    filterData = append(filterData, "aa")
+    maxLengthMap, fields, specialPrint = getColumnValueMaxLength(filterData, outputInfo)
+    assert.False(t, specialPrint["isPrintTitle"])
+    assert.True(t, specialPrint["isEleTypeMultiple"])
+    assert.Len(t, maxLengthMap, 4)
     assert.NotContains(t, fields, TableNum)
 
     filterData = testData
     outputInfo = &Output{Format: TableFormat, Query: "templates[:2]", RowNumber: ""}
-    maxLengthMap, fields, isPrintTitle = getColumnValueMaxLength(filterData, outputInfo)
-    assert.True(t, isPrintTitle)
+    maxLengthMap, fields, specialPrint = getColumnValueMaxLength(filterData, outputInfo)
+    assert.True(t, specialPrint["isPrintTitle"])
+    assert.False(t, specialPrint["isEleTypeMultiple"])
     assert.Equal(t, 63, maxLengthMap["title"])
     assert.Len(t, maxLengthMap, 4)
     assert.Equal(t, []string{TableNum, "id", "title"}, fields)

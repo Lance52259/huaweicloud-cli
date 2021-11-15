@@ -198,3 +198,55 @@ func checkItemParamKeyValid(key string, innerParam meta.InnerParam) (string, boo
     }
     return innerParam.ParamName, false, nil
 }
+
+// 补全系统命令参数，对已输入参数key校验（即当前命令是否允许输入该参数）
+func (complete *Complete) checkSysParamLegal(paramCommand []string) bool {
+    if isParam(complete.CurrentArgs) && strings.Contains(complete.CurrentArgs, util.EqualSign) {
+        paramKey, paramValue := getParamDetail(complete.CurrentArgs)
+        complete.userParams[paramKey] = &meta.UserParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
+    }
+    var isAllowed bool
+    for inputParamKey := range complete.userParams {
+        isAllowed = false
+        for _, param := range paramCommand {
+            if util.IsElemInSliceIgnoreCase(inputParamKey, cliSysParamWhiteList) || paramEqualsSysCommandParam(inputParamKey, param) {
+                isAllowed = true
+                break
+            }
+        }
+        if !isAllowed {
+            return false
+        }
+    }
+    return true
+}
+
+// 避免提示互相冲突的参数
+func isConflictParam(currentParamKey, currentParamValue string, suggestParam string) bool {
+    userConflictParams := []string{config.AccessKeyWithCli, config.SecretKeyWithCli, config.SecurityTokenWithCli,
+        config.XAuthTokenWithCli}
+    userAuthenticationParams := []string{config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli}
+    tableOutputParams := []string{config.OutputRowsWithCli, config.OutputColsWithCli, config.OutputNumWithCli}
+    customConflictParams := []string{config.ModeWithCli, config.RegionWithCli, config.AccessKeyWithCli, config.SecretKeyWithCli,
+        config.XAuthTokenWithCli, config.SecurityTokenWithCli, config.LangWithCli, config.SystemProjectIdWithCli, config.DomainIdWithCli,
+        config.ReadTimeoutWithCli, config.ConnectTimeoutWithCli, config.RetryCountWithCli, config.SkipSecureVerify}
+    if currentParamKey == config.JsonFilterWithCli {
+        return util.IsElemInSlice(suggestParam, tableOutputParams)
+    }
+    if util.IsElemInSlice(currentParamKey, tableOutputParams) {
+        return suggestParam == config.JsonFilterWithCli
+    }
+    if util.IsElemInSlice(currentParamKey, userAuthenticationParams) {
+        return util.IsElemInSlice(suggestParam, userConflictParams)
+    }
+    if util.IsElemInSlice(currentParamKey, userConflictParams) {
+        return util.IsElemInSlice(suggestParam, userAuthenticationParams)
+    }
+    if currentParamKey == config.CustomFlagWithCli && unquoteValue(currentParamValue) == config.TrueStr {
+        return util.IsElemInSlice(suggestParam, customConflictParams)
+    }
+    if util.IsElemInSlice(currentParamKey, customConflictParams) {
+        return currentParamKey == config.CustomFlagWithCli
+    }
+    return false
+}

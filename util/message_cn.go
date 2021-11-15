@@ -127,7 +127,7 @@ func configDictCN() {
     dictCN[MSG_CONFIG_INIT_SUCCESS] = "*****                初始化配置成功                *****"
     dictCN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "新增配置项时,必须输入AK/SK或者cli-x-auth-token"
     dictCN[MSG_CONFIG_ENUM_UNSUPPORT_ERROR] = "不支持参数%s的值,支持的值为:%s"
-    dictCN[MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS] = "删除配置项%s成功,当前配置项为%s"
+    dictCN[MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS] = "删除配置项%s成功,默认配置项为%s"
     dictCN[MSG_CONFIG_PROFILE_DELETE_SUCCESS] = "删除配置成功"
     dictCN[MSG_CONFIG_PROFILE_DELETE_ERROR] = "删除配置项%s失败:%s"
     dictCN[MSG_CONFIG_HELP_TIP] = "配置管理,进行配置项添加、删除和修改等操作"
@@ -203,7 +203,7 @@ func fileReadAndWriteDictCN() {
 
 func usageDictCN() {
     dictCN[MSG_PROFILE_USAGE_TIP] = "指定配置项"
-    dictCN[MSG_PROFILE_WITH_DEFAULT_USAGE_TIP] = "指定配置项,缺省时使用当前配置项"
+    dictCN[MSG_PROFILE_WITH_DEFAULT_USAGE_TIP] = "指定配置项,缺省时使用默认配置项"
     dictCN[MSG_MODE_USAGE_TIP] = "指定认证模式,AKSK或者token"
     dictCN[MSG_DEBUG_USAGE_TIP] = "开启调试模式,打印调试信息"
     dictCN[MSG_INTERACTIVE_USAGE_TIP] = "进入交互式模式"
@@ -212,7 +212,7 @@ func usageDictCN() {
     dictCN[MSG_PROJECTID_USAGE_TIP] = "项目ID"
     dictCN[MSG_JSONINPUT_USAGE_TIP] = "指定JSON文件的方式设置参数"
     dictCN[MSG_HELP_USAGE_TIP] = "打印帮助信息"
-    dictCN[MSG_CONFIG_INIT_USAGE_TIP] = "初始化并且添加默认配置项"
+    dictCN[MSG_CONFIG_INIT_USAGE_TIP] = "初始化并添加配置项'default'"
     dictCN[MSG_CONFIG_SET_USAGE_TIP] = "修改配置项属性或者新增配置项"
     dictCN[MSG_CONFIG_LIST_USAGE_TIP] = "查询所有配置项"
     dictCN[MSG_CONFIG_TEST_USAGE_TIP] = "检查配置文件格式"

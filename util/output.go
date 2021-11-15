@@ -39,7 +39,6 @@ func TableOutput(body string, outputDef *OutputInfo) {
         PrintPrettyJson(outputDef, body, nil)
         return
     }
-
     // 根元素处理
     value, err := rootElementHandle(outputDef, value)
     if err != nil {
@@ -551,7 +550,7 @@ func getColWides(wideMap map[string]int, terminalWide int) (resultMap map[string
         return
     }
     resultMap = make(map[string]int)
-    getWides(wideMap, resultMap, terminalWide, )
+    getWides(wideMap, resultMap, terminalWide)
     return
 }
 
@@ -561,7 +560,7 @@ func getWides(wideMap, resultMap map[string]int, totalWide int) {
     }
     var lens int
     var colCount int
-    avg := (totalWide - len(wideMap) - 1) / len(wideMap)
+    avg := (totalWide - len(wideMap) - 2) / len(wideMap)
     flag := true
     for j, k := range wideMap {
         if k <= avg {
@@ -578,7 +577,7 @@ func getWides(wideMap, resultMap map[string]int, totalWide int) {
         }
         return
     }
-    totalWide = totalWide - lens - colCount - 1
+    totalWide = totalWide - lens - colCount - 2
     getWides(wideMap, resultMap, totalWide)
 }
 
@@ -753,8 +752,8 @@ func getBasicKindRowValue(lineCols *list.List, specifiedValue interface{}, colLe
 func getBasicKindMaxLen(outputDef *OutputInfo, specifiedValue interface{}) map[string]int {
     var maxLengthMap = make(map[string]int)
     var totalLen int
-    fileds := strings.Join(outputDef.Fields, Comma)
-    if strings.Contains(fileds, TableNum) {
+    fields := strings.Join(outputDef.Fields, Comma)
+    if strings.Contains(fields, TableNum) {
         maxLengthMap[TableNum] = len(TableNum)
         totalLen += len(TableNum)
     }

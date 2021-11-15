@@ -348,3 +348,62 @@ func TestReplaceSpecialCharacters(t *testing.T) {
     characters = replaceSpecialCharacters("•测试特殊符号替换1,•测试特殊符号替换2")
     assert.Equal(t, "测试特殊符号替换1,测试特殊符号替换2", characters)
 }
+func TestCheckSysParamLegal(t *testing.T) {
+    complete := &Complete{Parameter: []string{"--cli-access-key=", "--Help"}, CurrentArgs: "--cli-lang",
+        userParams: meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: util.NullString, IsCustom: false}}}
+    legal := complete.checkSysParamLegal(paramCommandForComplete)
+    assert.True(t, legal)
+
+    complete.CurrentArgs = "--cli-lang="
+    legal = complete.checkSysParamLegal(paramCommandForComplete)
+    assert.False(t, legal)
+
+    complete.Parameter = []string{"--cli-access-key=ss", paramHelp, "--level=info"}
+    complete.userParams = meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: "ss", IsCustom: false},
+        config.Level: &meta.UserParamValue{Value: util.InfoLevel, IsCustom: false}}
+    complete.CurrentArgs = "--profile="
+    legal = complete.checkSysParamLegal(paramCommandForComplete)
+    assert.False(t, legal)
+
+    complete.Parameter = []string{"-Y", util.ParamDebug}
+    complete.userParams = meta.UserParams{yes: &meta.UserParamValue{Value: util.NullString, IsCustom: false},
+        util.ParamDebug: &meta.UserParamValue{Value: util.NullString, IsCustom: false}}
+    complete.CurrentArgs = "--c"
+    legal = complete.checkSysParamLegal([]string{clear})
+    assert.True(t, legal)
+
+    complete.Parameter = []string{"--cli-access-key=ss", paramHelp, "--cli-region=xx"}
+    complete.userParams = meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: "ss", IsCustom: false},
+        config.RegionWithCli: &meta.UserParamValue{Value: "xx", IsCustom: false}}
+    complete.CurrentArgs = "--cli-profile="
+    confParameter, ok := confParameters[config.SetOperation]
+    assert.True(t, ok)
+    if !ok {
+        return
+    }
+    legal = complete.checkSysParamLegal(confParameter)
+    assert.True(t, legal)
+
+    complete.Parameter = []string{"--cli-custom=true", paramHelp, "--cli-region=xx"}
+    complete.userParams = meta.UserParams{config.CustomFlagWithCli: &meta.UserParamValue{Value: config.TrueStr, IsCustom: false},
+        config.RegionWithCli: &meta.UserParamValue{Value: "xx", IsCustom: false}}
+    legal = complete.checkSysParamLegal(confParameter)
+    assert.True(t, legal)
+}
+
+func TestIsConflictParam(t *testing.T) {
+    isConflict := isConflictParam(config.CustomFlagWithCli, config.TrueStr, config.ModeWithCli)
+    assert.True(t, isConflict)
+    isConflict = isConflictParam(config.CustomFlagWithCli, util.NullString, config.UserNameWithCli)
+    assert.False(t, isConflict)
+    isConflict = isConflictParam(config.AccessKeyWithCli, util.NullString, config.UserNameWithCli)
+    assert.True(t, isConflict)
+    isConflict = isConflictParam(config.UserNameWithCli, util.NullString, config.AccessKeyWithCli)
+    assert.True(t, isConflict)
+    isConflict = isConflictParam(config.JsonFilterWithCli, util.NullString, config.OutputColsWithCli)
+    assert.True(t, isConflict)
+    isConflict = isConflictParam(config.OutputColsWithCli, util.NullString, config.JsonFilterWithCli)
+    assert.True(t, isConflict)
+    isConflict = isConflictParam(config.OutputColsWithCli, util.NullString, config.OutputRowsWithCli)
+    assert.False(t, isConflict)
+}

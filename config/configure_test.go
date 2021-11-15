@@ -229,7 +229,7 @@ func TestDelete(t *testing.T) {
 func TestConfigureInitHelp(t *testing.T) {
     write.Reset()
     configureInitHelp(write)
-    expect := "  初始化并且添加默认配置项\n\nUsage:\n  hcloud configure init\n"
+    expect := "  初始化并添加配置项'default'\n\nUsage:\n  hcloud configure init\n"
     assert.Equal(t, expect, write.String())
 }
 
@@ -239,7 +239,7 @@ func TestConfigureSetHelp(t *testing.T) {
     expect := `
 Params:
   --cli-profile
-    optional    string    指定配置项,缺省时使用当前配置项
+    optional    string    指定配置项,缺省时使用默认配置项
   --cli-mode
     optional    string    指定认证模式,AKSK或者token
   --cli-region
@@ -294,7 +294,7 @@ Params:
 func TestConfigureShowHelp(t *testing.T) {
     write.Reset()
     configureShowHelp(write)
-    assert.Contains(t, write.String(), "hcloud configure show --cli-profile=profileName [--cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
+    assert.Contains(t, write.String(), "hcloud configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
     assert.Contains(t, write.String(), "--cli-profile")
     assert.Contains(t, write.String(), "--cli-output")
     assert.Contains(t, write.String(), "--cli-query")
@@ -389,7 +389,7 @@ func TestConfigureHelp(t *testing.T) {
 func TestConfigureOperationHelp(t *testing.T) {
     write.Reset()
     ConfigureOperationHelp(InitOperation, write)
-    assert.Contains(t, write.String(), "初始化并且添加默认配置项")
+    assert.Contains(t, write.String(), "初始化并添加配置项'default'")
     assert.Contains(t, write.String(), "hcloud configure init")
 
     write.Reset()
@@ -399,7 +399,7 @@ func TestConfigureOperationHelp(t *testing.T) {
 
     write.Reset()
     ConfigureOperationHelp(ShowOperation, write)
-    assert.Contains(t, write.String(), "hcloud configure show --cli-profile=profileName [--cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
+    assert.Contains(t, write.String(), "hcloud configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
     assert.Contains(t, write.String(), "--cli-output\n    optional    string    响应数据的输出格式[json|table|tsv]")
 
     write.Reset()
