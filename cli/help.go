@@ -50,51 +50,61 @@ func printTip(str, messageTip string, write io.Writer) {
     util.WritePrint(write, "%s%s\n", str, util.GetMessage(messageTip))
 }
 
-func serviceSupport(write io.Writer) {
-    util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP))
+func serviceSupport(context *Context) {
+    util.WritePrint(context.Write, "%s\n", util.GetMessage(util.MSG_AVAILABLE_SERVICES_TIP))
+    // 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
+    if err := checkTimeoutParams(context); err != nil {
+        util.Errorln(err.Error())
+        return
+    }
     serviceDefinitionList, _, err := getAllService(false)
     if err != nil {
-        util.Errorln(err)
+        util.Errorln(err.Error())
         return
     }
     services := removeDupService(serviceDefinitionList)
     sort.Strings(services)
     if err = sliceColumnPrint(services); err != nil {
         for index := 0; index < len(services); index++ {
-            util.WritePrint(write, "%s%s\n", util.SpaceStr, services[index])
+            util.WritePrint(context.Write, "%s%s\n", util.SpaceStr, services[index])
         }
     }
 }
 
 // 系统级帮助信息
-func SystemHelp(flag bool, write io.Writer) {
-    config.ShowCliInfo(write)
-    if !flag {
-        printCLILogo(write)
+func SystemHelp(context *Context) {
+    config.ShowCliInfo(context.Write)
+    if !context.command.isHelp {
+        printCLILogo(context.Write)
     }
     tip := util.GetMessage(util.MSG_USAGE_TIP)
     command := util.SpaceStr + "hcloud [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]"
     simple := util.GetMessage(util.MSG_SIMPLE_TIP)
     simpleDetail := util.SpaceStr + "hcloud Anti-DDoS ListDDosStatus --cli-region=xxx"
-    util.WritePrint(write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
-    if flag {
-        optionHelp(write, flag)
-        util.WritePrint(write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
-        util.NoteWrite(write, util.SpaceStr+strings.Join(systemCommand, util.NewlineSeparator+util.SpaceStr)+util.NewlineSeparator)
+    util.WritePrint(context.Write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
+    sysCommands := systemCommand
+    // 若是国际化环境,不提示template命令
+    if internationalFlag == config.TrueStr {
+        sysCommands = sysCommands[:len(sysCommands)-1]
+    }
+    if context.command.isHelp {
+        optionHelp(context.Write, context.command.isHelp)
+        util.WritePrint(context.Write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
+        util.NoteWrite(context.Write, util.SpaceStr+strings.Join(sysCommands, util.NewlineSeparator+util.SpaceStr)+util.NewlineSeparator)
     } else {
-        util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
-        util.NoteWrite(write, util.SpaceStr+strings.Join(systemCommand, util.OneSpaceStr+util.VerticalLine+util.OneSpaceStr)+util.NewlineSeparator)
-        optionHelp(write, flag)
-        util.WritePrint(write, "%s", util.NewlineSeparator)
+        util.WritePrint(context.Write, "%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
+        util.NoteWrite(context.Write, util.SpaceStr+strings.Join(sysCommands, util.OneSpaceStr+util.VerticalLine+util.OneSpaceStr)+util.NewlineSeparator)
+        optionHelp(context.Write, context.command.isHelp)
+        util.WritePrint(context.Write, "%s", util.NewlineSeparator)
     }
-    serviceSupport(write)
-    if !flag {
-        util.WritePrint(write, "%s", util.NewlineSeparator)
-        util.WarnWrite(write, util.GetMessage(util.MSG_CONFIGURE_INIT_FIRST_TIP))
-        util.WritePrint(write, "%s", util.NewlineSeparator)
-        util.WarnWrite(write, util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
+    serviceSupport(context)
+    if !context.command.isHelp {
+        util.WritePrint(context.Write, "%s", util.NewlineSeparator)
+        util.WarnWrite(context.Write, util.GetMessage(util.MSG_CONFIGURE_INIT_FIRST_TIP))
+        util.WritePrint(context.Write, "%s", util.NewlineSeparator)
+        util.WarnWrite(context.Write, util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
     }
-    util.WarnWrite(write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, supportHomeUrl)))
+    util.WarnWrite(context.Write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, supportHomeUrl)))
 }
 
 func printCLILogo(write io.Writer) {

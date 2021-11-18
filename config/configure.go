@@ -34,11 +34,6 @@ var (
     FormatWithParams     = "%s\n\n%s\n%s\n\n%s\n"
 )
 
-var timeout = map[string]int{
-    ReadTimeout:    MaxReadTimeout,
-    ConnectTimeout: MaxConnectTimeout,
-}
-
 // 创建Configuration对象
 func CreateConfiguration() (Configuration, error) {
     key, err := util.GenerateRandomData(util.WorkCrypterLen)
@@ -309,7 +304,7 @@ func LoadCurrentProfile() (Profile, error) {
     }
     profile, ok := configuration.GetProfile(configuration.CurrentProfile)
     if !ok {
-        return profile, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_CURRENT_PROFILE_NO_SET_ERROR, configuration.CurrentProfile))
+        return profile, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, configuration.CurrentProfile))
     }
     return profile, nil
 }
@@ -979,7 +974,7 @@ func checkSysParamValueValid(standardParam, paramKey string, userParamValue *met
             return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, paramKey, strconv.Itoa(keyLen)))
         }
     }
-    if err := checkTimeoutParams(standardParam, paramKey, userParamValue); err != nil {
+    if err := checkTimeout(standardParam, paramKey, userParamValue); err != nil {
         return err
     }
 
@@ -1002,11 +997,11 @@ func checkSysParamValueValid(standardParam, paramKey string, userParamValue *met
     return nil
 }
 
-func checkTimeoutParams(standardParam, paramKey string, userParamValue *meta.UserParamValue) error {
-    if maxValue, ok := timeout[standardParam]; ok {
+func checkTimeout(standardParam, paramKey string, userParamValue *meta.UserParamValue) error {
+    if standardParam == ReadTimeout || standardParam == ConnectTimeout {
         timeout, err := strconv.Atoi(userParamValue.Value)
-        if err != nil || timeout <= 0 || timeout > maxValue {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("min=%d,max=%d", MinTimeout, maxValue)))
+        if err != nil || timeout <= 0 {
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("min=%d", MinTimeout)))
         }
         userParamValue.IntValue = timeout
     }
@@ -1030,13 +1025,19 @@ func Show(paramMap meta.UserParams) {
         util.Errorln(err)
         return
     }
+    var getCurrentProfile bool
     profileKey, profileName := GetReservedParamValue(paramMap, ProfileField)
     if profileKey == util.NullString {
+        getCurrentProfile = true
         profileName.Value = configuration.CurrentProfile
     }
     profile, ok := configuration.GetProfile(profileName.Value)
     if !ok {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value))
+        if getCurrentProfile {
+            util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, profileName.Value))
+        } else {
+            util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value))
+        }
         return
     }
     _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)

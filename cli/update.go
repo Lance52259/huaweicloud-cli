@@ -381,9 +381,12 @@ func updateCli(ctx *Context) {
     if checkUpdateCmdParam(ctx) {
         return
     }
-    config.TimeoutMap[config.ReadTimeout] = updateReadTimeout * time.Second
-    config.TimeoutMap[config.ConnectTimeout] = config.MaxConnectTimeout * time.Second
-    // 校验版本，最新版本时返回“当前版本已是最新版本”，否则更新
+    // 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
+    if err := checkTimeoutParams(ctx); err != nil {
+        util.Errorln(err)
+        return
+    }
+    // 校验版本,最新版本时返回“当前版本已是最新版本”,否则更新
     isLatest, err := isLatestVersion()
     if err != nil {
         util.Errorln(err)
@@ -488,6 +491,16 @@ func updateOperationHelp(ctx *Context) {
     command := "hcloud update [--cli-profile=profileName --cli-skip-secure-verify=false]"
     param := config.Params + config.Colon
     fmt.Fprintf(ctx.Write, "\n%s\n%s\n\n%s\n%s\n\n%s\n", desc, tip, usage, command, param)
-    fmt.Fprintf(ctx.Write, "  --%v\n    %v    string    %v\n", config.ProfileFieldWithCli, config.OptionalStr, util.GetMessage(config.ReservedParamOptions[config.ProfileFieldWithCli]))
-    fmt.Fprintf(ctx.Write, "  --%v\n    %v    bool      %v\n", config.SkipSecureVerify, config.OptionalStr, util.GetMessage(config.ReservedParamOptions[config.SkipSecureVerify]))
+    for _, param := range config.UpdateParamForCheck {
+        if standardParamWithCli, ok := config.ReservedParamLib[param]; ok {
+            param = standardParamWithCli
+        }
+        if util.IsElemInSlice(param, config.IntTypeParamForHelp) {
+            util.WritePrint(ctx.Write, "  --%v\n    optional    int       %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
+        } else if util.IsElemInSlice(param, config.BooleanTypeParamForHelp) {
+            util.WritePrint(ctx.Write, "  --%v\n    optional    bool      %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
+        } else {
+            util.WritePrint(ctx.Write, "  --%v\n    optional    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
+        }
+    }
 }

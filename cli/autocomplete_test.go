@@ -277,12 +277,16 @@ func forGetTemplateParamTest() map[string][]prompt.Suggest {
         {Text: paramOutputWithCli, Description: util.GetMessage(util.MSG_OUTPUT_FORMAT_USAGE_TIP)},
         {Text: paramQueryWithCli, Description: util.GetMessage(util.MSG_QUERY_USAGE_TIP)},
         {Text: paramNumWithCli, Description: util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP)},
+        {Text: paramReadTimeOutWithCli, Description: util.GetMessage(util.MSG_READ_TIMEOUT_USAGE_TIP)},
+        {Text: paramConnectTimeOutWithCli, Description: util.GetMessage(util.MSG_CONNECT_TIMEOUT_USAGE_TIP)},
     }
     templateDownloadResult = []prompt.Suggest{
         {Text: paramTemplateId, Description: util.GetMessage(util.MSG_TEMPLATE_ID_USAGE_TIP)},
         {Text: paramDownloadPath, Description: util.GetMessage(util.MSG_TEMPLATE_DOWNLOADPATH_USAGE_TIP)},
         {Text: paramProfileWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
         {Text: paramSkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)},
+        {Text: paramReadTimeOutWithCli, Description: util.GetMessage(util.MSG_READ_TIMEOUT_USAGE_TIP)},
+        {Text: paramConnectTimeOutWithCli, Description: util.GetMessage(util.MSG_CONNECT_TIMEOUT_USAGE_TIP)},
     }
     return map[string][]prompt.Suggest{
         config.ListOperation:     templateListResult,
@@ -850,7 +854,7 @@ func TestCompleteUpdateParam(t *testing.T) {
     command := &Command{service: updateOperate}
     complete := &Complete{Args: []string{updateOperate}}
     suggest := complete.completeUpdateParam(command)
-    assert.Len(t, suggest, 2)
+    assert.Len(t, suggest, 4)
     assert.Contains(t, suggest, prompt.Suggest{Text: util.ParamPrefix + config.SkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)})
     complete.userParams = meta.UserParams{config.ModeWithCli: &meta.UserParamValue{Value: util.NullString, IsCustom: false}}
     suggest = complete.completeUpdateParam(command)

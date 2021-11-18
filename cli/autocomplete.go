@@ -177,7 +177,12 @@ func (complete *Complete) serviceAutoComplete(autoCompleteCommand *Command) []pr
         return nil
     }
     // 获取系统命令及参数
-    if util.IsElemInSlice(strings.ToLower(autoCompleteCommand.service), systemCommand) {
+    sysCommands := systemCommand
+    // 若是国际化环境,不提示template命令
+    if internationalFlag == config.TrueStr {
+        sysCommands = sysCommands[:len(sysCommands)-1]
+    }
+    if util.IsElemInSlice(strings.ToLower(autoCompleteCommand.service), sysCommands) {
         return complete.getSystemParam(autoCompleteCommand)
     }
     // 获取服务及接口参数
@@ -205,13 +210,13 @@ func (complete *Complete) getSystemParam(autoCompleteCommand *Command) []prompt.
 // 校验和补全update命令的参数
 func (complete *Complete) completeUpdateParam(autoCompleteCommand *Command) []prompt.Suggest {
     // 校验当前已输入的update命令参数的合法性
-    if !complete.checkSysParamLegal(updateParam) {
+    if !complete.checkSysParamLegal(updateParamForComplete) {
         return nil
     }
     if strings.Contains(complete.CurrentArgs, util.EqualSign) {
         return complete.completeSysParamValues(autoCompleteCommand)
     }
-    return complete.getSysCommandPromptSuggest(updateParam, autoCompleteCommand)
+    return complete.getSysCommandPromptSuggest(updateParamForComplete, autoCompleteCommand)
 }
 
 // 校验和补全meta命令的参数

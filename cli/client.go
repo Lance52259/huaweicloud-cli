@@ -17,10 +17,10 @@ import (
     "time"
 )
 
-func BuildHttpClient(isNeedSkipParam bool, readTimeout, connectTimeout time.Duration) (*http.Client, error) {
+func BuildHttpClient(needCheckSkip bool, readTimeout, connectTimeout time.Duration) (*http.Client, error) {
     tlsClientConfig := &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13}
     skipFlag := util.InnerRequestFlag
-    if isNeedSkipParam {
+    if needCheckSkip {
         var err error
         skipFlag, err = verificationSkipSecureVerify()
         if err != nil {
@@ -81,19 +81,21 @@ func verificationSkipSecureVerify() (bool, error) {
         return ClientSkipSecureVerify.isSkipSecureVerify, nil
     }
     if ClientSkipSecureVerify.command.customProfile == nil {
-        isNeedPrintError, err := setProfileForCommandByParam()
+        noConfig, err := setProfileForCommandByParam()
         if err != nil {
-            if isNeedPrintError {
-                return false, err
-            } else {
+            if noConfig {
                 ClientSkipSecureVerify.isSkipSecureVerify = util.InnerRequestFlag
                 return ClientSkipSecureVerify.isSkipSecureVerify, nil
             }
+            return false, err
         }
     }
-
     ClientSkipSecureVerify.isSkipSecureVerify = ClientSkipSecureVerify.command.customProfile.SkipSecureVerify == config.TrueStr
     return ClientSkipSecureVerify.isSkipSecureVerify, nil
+}
+
+func isConfigNotExistError(errMess string) bool {
+    return errMess == fmt.Sprint(util.UseError, util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR))
 }
 
 // 跳过证书时，记录日志
@@ -130,17 +132,17 @@ func setProfileForCommandByParam() (bool, error) {
     if profileKey == util.NullString || profileValue == nil {
         profile, err = config.LoadCurrentProfile()
         if err != nil {
-            // 此处的false标识LoadCurrentProfile的错误
-            return false, err
+            // 此处的true标识未设置配置项
+            return isConfigNotExistError(err.Error()), err
         }
     } else {
         profile, err = getApiCommandCustomProfileByParam(profileKey, *ClientSkipSecureVerify.command, profileValue)
         if err != nil {
-            return true, err
+            return false, err
         }
     }
     ClientSkipSecureVerify.command.customProfile = &profile
-    return true, nil
+    return false, nil
 }
 
 // 判断是否需要提示cli-profile优先
@@ -178,8 +180,8 @@ func setClient(tlsClientConfig *tls.Config, readTimeout, connectTimeout time.Dur
     }
 }
 
-func sendSimpleRequest(request *http.Request, readTimeout, connectTimeout time.Duration) (*http.Response, error) {
-    client, err := BuildHttpClient(readTimeout == config.MaxReadTimeout*time.Second, readTimeout, connectTimeout)
+func sendSimpleRequest(request *http.Request, readTimeout, connectTimeout time.Duration, needCheckSkip bool) (*http.Response, error) {
+    client, err := BuildHttpClient(needCheckSkip, readTimeout, connectTimeout)
     if err != nil {
         return nil, err
     }

@@ -36,7 +36,6 @@ const (
     maxWaitLoop           = 60 // 5 * 60,  300 seconds, almost 5 minutes
     floatCount            = 64
     maxParamNum           = 100
-    updateReadTimeout     = 0
     addSign               = "&"
     atSign                = "@"
     yes                   = "-y"
@@ -134,6 +133,7 @@ const (
 var (
     ParamsLib            = make([]meta.InnerParam, maxParamNum)
     ResultMap            = make(map[string]interface{})
+    internationalFlag    = "false"
     hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}
     denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}
     denyAkSkService      = []string{meetingServer}
@@ -169,8 +169,8 @@ var (
     }
 
     templateParameters = map[string][]string{
-        config.ListOperation:     templateListParam,
-        config.DownloadOperation: templateDownloadParam,
+        config.ListOperation:     templateListParamForComplete,
+        config.DownloadOperation: templateDownloadParamForComplete,
     }
 
     systemOperationSuggests = map[string]func() []prompt.Suggest{
@@ -336,10 +336,12 @@ var (
     configureListParamForComplete   = []string{paramCustomFlagWithCli, paramOutputWithCli, paramQueryWithCli, paramNumWithCli}
     configureDeleteParamForComplete = []string{paramProfileWithCli, paramCustomFlagWithCli, paramCustomKeyWithCli}
     logParam                        = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}
-    templateListParam               = []string{paramProfileWithCli, paramSkipSecureVerify, paramOutputWithCli, paramQueryWithCli, paramNumWithCli}
-    templateDownloadParam           = []string{paramTemplateId, paramDownloadPath, paramProfileWithCli, paramSkipSecureVerify}
-    updateParam                     = []string{paramProfileWithCli, paramSkipSecureVerify}
-    requestMethodList               = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
+    templateListParamForComplete    = []string{paramProfileWithCli, paramSkipSecureVerify, paramOutputWithCli, paramQueryWithCli,
+        paramNumWithCli, paramReadTimeOutWithCli, paramConnectTimeOutWithCli}
+    templateDownloadParamForComplete = []string{paramTemplateId, paramDownloadPath, paramProfileWithCli, paramSkipSecureVerify,
+        paramReadTimeOutWithCli, paramConnectTimeOutWithCli}
+    updateParamForComplete = []string{paramProfileWithCli, paramSkipSecureVerify, paramReadTimeOutWithCli, paramConnectTimeOutWithCli}
+    requestMethodList      = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
         util.HeadMethod, util.OptionsMethod, util.TraceMethod}
     authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth, util.SecurityTokenHeader}
     cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun, util.ParamInteractive}
