@@ -177,11 +177,8 @@ func (complete *Complete) serviceAutoComplete(autoCompleteCommand *Command) []pr
         return nil
     }
     // 获取系统命令及参数
-    sysCommands := systemCommand
     // 若是国际化环境,不提示template命令
-    if internationalFlag == config.TrueStr {
-        sysCommands = sysCommands[:len(sysCommands)-1]
-    }
+    sysCommands := getSysCommandByEnv()
     if util.IsElemInSlice(strings.ToLower(autoCompleteCommand.service), sysCommands) {
         return complete.getSystemParam(autoCompleteCommand)
     }

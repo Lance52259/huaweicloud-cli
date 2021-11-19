@@ -14,16 +14,6 @@ import (
     "time"
 )
 
-func TestCreateReportInfo(t *testing.T) {
-    reportInfo := CreateReportInfo()
-
-    expectReportInfo := ReportInfo{
-        ActionType: debug,
-    }
-
-    assert.Equal(t, expectReportInfo.ActionType, reportInfo.ActionType)
-}
-
 func TestSendHelpReportInfo(t *testing.T) {
     util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
@@ -136,8 +126,7 @@ func TestGetReportMessage(t *testing.T) {
 func TestSendCmdReportInfo(t *testing.T) {
     wg.Add(1)
     profile := &config.Profile{ProfileName: "ss", AuthMode: meta.AkSk, Region: defaultRegionValue}
-    command := &Command{service: "HWCloudCliTest", operation: "KeystoneAssociateGroupWithProjectPermission/v1"}
-    SendCmdReportInfo(profile, command)
+    SendCmdReportInfo(profile)
     assert.True(t, true)
     wg.Wait()
 }

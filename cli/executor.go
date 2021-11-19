@@ -1120,7 +1120,7 @@ func processServiceCommand(context *Context) {
     // 构建上报用户信息
     if isAlreadyTimeOut(reportInfoTag) {
         wg.Add(1)
-        go SendCmdReportInfo(context.profile, context.command)
+        go SendCmdReportInfo(context.profile)
         context.command.execute(context, regionValue)
         wg.Wait()
         return

@@ -82,29 +82,38 @@ func SystemHelp(context *Context) {
     simple := util.GetMessage(util.MSG_SIMPLE_TIP)
     simpleDetail := util.SpaceStr + "hcloud Anti-DDoS ListDDosStatus --cli-region=xxx"
     util.WritePrint(context.Write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
-    sysCommands := systemCommand
-    // 若是国际化环境,不提示template命令
-    if internationalFlag == config.TrueStr {
-        sysCommands = sysCommands[:len(sysCommands)-1]
-    }
+    sysCommands := getSysCommandByEnv()
     if context.command.isHelp {
         optionHelp(context.Write, context.command.isHelp)
         util.WritePrint(context.Write, "\n%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
         util.NoteWrite(context.Write, util.SpaceStr+strings.Join(sysCommands, util.NewlineSeparator+util.SpaceStr)+util.NewlineSeparator)
+        serviceSupport(context)
     } else {
         util.WritePrint(context.Write, "%s\n", util.GetMessage(util.MSG_SYSTEM_COMMAND_TIP))
         util.NoteWrite(context.Write, util.SpaceStr+strings.Join(sysCommands, util.OneSpaceStr+util.VerticalLine+util.OneSpaceStr)+util.NewlineSeparator)
         optionHelp(context.Write, context.command.isHelp)
         util.WritePrint(context.Write, "%s", util.NewlineSeparator)
-    }
-    serviceSupport(context)
-    if !context.command.isHelp {
+        serviceSupport(context)
         util.WritePrint(context.Write, "%s", util.NewlineSeparator)
         util.WarnWrite(context.Write, util.GetMessage(util.MSG_CONFIGURE_INIT_FIRST_TIP))
         util.WritePrint(context.Write, "%s", util.NewlineSeparator)
         util.WarnWrite(context.Write, util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
     }
     util.WarnWrite(context.Write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, supportHomeUrl)))
+}
+
+func getSysCommandByEnv() []string {
+    if internationalFlag != config.TrueStr {
+        return systemCommand
+    }
+    // 若是国际化环境,不提示template命令
+    var internalSysCommands []string
+    for _, sysCommand := range systemCommand {
+        if sysCommand != templateOperate {
+            internalSysCommands = append(internalSysCommands, sysCommand)
+        }
+    }
+    return internalSysCommands
 }
 
 func printCLILogo(write io.Writer) {
