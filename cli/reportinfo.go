@@ -16,10 +16,6 @@ import (
 
 // 上报用户信息对象
 type ReportInfo struct {
-    RegionId     string     `json:"region_id,omitempty"`
-    ProductShort string     `json:"product_short,omitempty"`
-    ApiName      string     `json:"api_name,omitempty"`
-    InfoVersion  string     `json:"info_version,omitempty"`
     ActionType   ActionType `json:"action_type,omitempty"`
 }
 
@@ -27,13 +23,6 @@ type ReportInfo struct {
 type ReportFile struct {
     Time         time.Time `json:"time,omitempty"`
     PromptUpdate time.Time `json:"prompt_update,omitempty"`
-}
-
-// 构建上报用户信息对象的默认类型
-func CreateReportInfo() ReportInfo {
-    return ReportInfo{
-        ActionType: debug,
-    }
 }
 
 // 上报用户使用信息
@@ -55,7 +44,7 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string, profile *config.Pr
     if err != nil {
         return
     }
-    response, err := sendSimpleRequest(request, time.Second, 500*time.Millisecond)
+    response, err := sendSimpleRequest(request, time.Second, 500*time.Millisecond, false)
     if err != nil || !util.IsSuccess(response.StatusCode) {
         if url == config.ReportInfoUrl {
             SendReportInfoRequest(reportInfo, config.ReportInfoUrlBackup, profile)
@@ -66,19 +55,10 @@ func SendReportInfoRequest(reportInfo ReportInfo, url string, profile *config.Pr
 }
 
 // 上报调用接口类信息
-func SendCmdReportInfo(profile *config.Profile, command *Command) {
+func SendCmdReportInfo(profile *config.Profile) {
     defer wg.Done()
-    var region string
-    if profile != nil {
-        region = profile.Region
-    }
-    operation, version := getOperationAndVersion(command.operation)
     reportInfo := ReportInfo{
-        RegionId:     region,
-        ProductShort: command.service,
-        ApiName:      operation,
-        InfoVersion:  version,
-        ActionType:   debug,
+        ActionType: debug,
     }
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl, profile)
 }
@@ -99,12 +79,11 @@ func SendHelpReportInfo(service, operation string, serviceCmd meta.UserParams) {
     if err != nil || profile.IsValid() != nil {
         return
     }
-    operation, version := getOperationAndVersion(operation)
     actionType := view
     if service == util.NullString || operation == util.NullString {
         actionType = overview
     }
-    reportInfo := ReportInfo{ProductShort: service, ApiName: operation, InfoVersion: version, ActionType: actionType}
+    reportInfo := ReportInfo{ActionType: actionType}
     SendReportInfoRequest(reportInfo, config.ReportInfoUrl, &profile)
 }
 

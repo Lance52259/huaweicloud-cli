@@ -27,11 +27,13 @@ func TestSetProfileForCommandByParam(t *testing.T) {
     ClientSkipSecureVerify = &SkipSecureVerify{command: &Command{}}
     flag, err := setProfileForCommandByParam()
     assert.NotNil(t, err)
-    assert.False(t, flag)
+    assert.True(t, flag)
+
     ClientSkipSecureVerify.cliProfileParam = &meta.UserParamValue{Value: "test", HasParsed: true}
     flag, err = setProfileForCommandByParam()
     assert.NotNil(t, err)
-    assert.True(t, flag)
+    assert.False(t, flag)
+
     paramMap := meta.UserParams{
         config.ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
         config.AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true},
@@ -43,11 +45,15 @@ func TestSetProfileForCommandByParam(t *testing.T) {
     assert.False(t, isSetErr)
     flag, err = setProfileForCommandByParam()
     assert.Nil(t, err)
-    assert.True(t, flag)
+    assert.False(t, flag)
+
     deleteMap := meta.UserParams{config.ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true}}
     config.Delete(deleteMap)
     tempConfig, err := config.GetConfiguration()
     assert.NotNilf(t, err, "error message %s", err)
     assert.Equal(t, config.Configuration{}, tempConfig)
-
+    ClientSkipSecureVerify.cliProfileParam = nil
+    flag, err = setProfileForCommandByParam()
+    assert.NotNil(t, err)
+    assert.True(t, flag)
 }

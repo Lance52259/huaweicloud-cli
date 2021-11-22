@@ -737,17 +737,17 @@ func TestCheckParamsFormatAndTimeoutParams(t *testing.T) {
 
 func TestSetTimeoutByCondition(t *testing.T) {
     context := initializeNewCLIContext()
-    isConnectTimeoutFromCommand, err := setTimeoutByCondition(context, config.ConnectTimeout, config.MaxConnectTimeout)
+    isConnectTimeoutFromCommand, err := setTimeoutByCondition(context, config.ConnectTimeout)
     assert.Nil(t, err)
     assert.Len(t, isConnectTimeoutFromCommand.Value, 0)
     context.inputParams[config.ConnectTimeout] = &meta.UserParamValue{Value: "1", HasParsed: true}
-    isConnectTimeoutFromCommand, err = setTimeoutByCondition(context, config.ConnectTimeout, config.MaxConnectTimeout)
+    isConnectTimeoutFromCommand, err = setTimeoutByCondition(context, config.ConnectTimeout)
     assert.Nil(t, err)
     assert.True(t, isConnectTimeoutFromCommand.Value != util.NullString)
     context.inputParams[config.ConnectTimeout] = &meta.UserParamValue{Value: "-1", HasParsed: true}
-    _, err = setTimeoutByCondition(context, config.ConnectTimeout, config.MaxConnectTimeout)
+    _, err = setTimeoutByCondition(context, config.ConnectTimeout)
     assert.NotNil(t, err)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.ConnectTimeout, fmt.Sprintf("min=%d,max=%d", config.MinTimeout, config.MaxConnectTimeout))))
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, config.ConnectTimeout, fmt.Sprintf("min=%d", config.MinTimeout))))
 }
 
 func TestIsSpecialCategory(t *testing.T) {

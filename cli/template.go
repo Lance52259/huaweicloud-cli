@@ -52,8 +52,10 @@ func printTemplateParamHelp(write io.Writer, templateParams []string) {
         }
         if param == config.TemplateId {
             util.WritePrint(write, "  --%v\n    required    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
-        } else if param == config.SkipSecureVerify {
+        } else if util.IsElemInSlice(param, config.BooleanTypeParamForHelp) {
             util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
+        } else if util.IsElemInSlice(param, config.IntTypeParamForHelp) {
+            util.WritePrint(write, "  --%v\n    optional    int       %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
         } else {
             util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
         }
@@ -88,7 +90,7 @@ func getTemplateListFromRemote() ([]interface{}, error) {
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }
-    response, err := SendRequestAndCheckResponse(request)
+    response, err := sendTemplateReqAndCheckResp(request)
     if err != nil {
         return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }
@@ -171,9 +173,9 @@ func templatesTableOutput(paramMap meta.UserParams, result string) {
     config.OutputInFormat(outputValues, []byte(result), outputInfo, nil)
 }
 
-func SendRequestAndCheckResponse(request *http.Request) (*http.Response, error) {
+func sendTemplateReqAndCheckResp(request *http.Request) (*http.Response, error) {
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    response, err := sendSimpleRequest(request, config.MaxReadTimeout*time.Second, config.MaxConnectTimeout*time.Second)
+    response, err := sendSimpleRequest(request, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout], true)
     if err != nil {
         return nil, err
     }
@@ -329,7 +331,7 @@ func getTemplateZipFromRemote(templateId, dirPath string) error {
     if err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
     }
-    response, err := SendRequestAndCheckResponse(request)
+    response, err := sendTemplateReqAndCheckResp(request)
     if err != nil {
         return util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))
     }

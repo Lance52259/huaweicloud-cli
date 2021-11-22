@@ -47,11 +47,11 @@ var cliHelp = `参数选项:
   --cli-jsonInput
     指定JSON文件的方式设置参数
   --cli-connect-timeout
-    请求连接超时时间(秒),min=1,max=30
+    请求连接超时时间(秒),min=1,默认值5
   --cli-read-timeout
-    I/O超时时间(秒),min=1,max=60
+    I/O超时时间(秒),min=1,默认值10
   --cli-retry-count
-    请求连接重试次数,min=0,max=5
+    请求连接重试次数,min=0,max=5,默认值0
   --cli-output
     响应数据的输出格式[json|table|tsv]
   --cli-query
@@ -80,9 +80,14 @@ func TestOptionHelpWithFalseParam(t *testing.T) {
 }
 
 func TestServiceSupport(t *testing.T) {
-    util.InnerRequestFlag = true
+    SetInnerRequestFlag()
     write.Reset()
-    serviceSupport(write)
+    params := meta.UserParams{
+        config.ReadTimeoutWithCli:    &meta.UserParamValue{Value: "5", HasParsed: true},
+        config.ConnectTimeoutWithCli: &meta.UserParamValue{Value: "2", HasParsed: true},
+    }
+    context := initializeCLIContext(&Command{}, write, params)
+    serviceSupport(context)
     assert.Contains(t, write.String(), "IoTDA")
     assert.Contains(t, write.String(), "ELB")
 }
@@ -90,7 +95,12 @@ func TestServiceSupport(t *testing.T) {
 func TestSystemHelp(t *testing.T) {
     SetInnerRequestFlag()
     write.Reset()
-    SystemHelp(false, write)
+    params := meta.UserParams{
+        config.ReadTimeoutWithCli:    &meta.UserParamValue{Value: "5", HasParsed: true},
+        config.ConnectTimeoutWithCli: &meta.UserParamValue{Value: "2", HasParsed: true},
+    }
+    context := initializeCLIContext(&Command{isHelp: false}, write, params)
+    SystemHelp(context)
     assert.Contains(t, write.String(), "hcloud [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]")
     assert.Contains(t, write.String(), "hcloud Anti-DDoS ListDDosStatus --cli-region=xxx")
     assert.Contains(t, write.String(), "IAM")
@@ -101,7 +111,8 @@ func TestSystemHelp(t *testing.T) {
     }
 
     write.Reset()
-    SystemHelp(true, write)
+    context.command.isHelp = true
+    SystemHelp(context)
     assert.Contains(t, write.String(), "APIExplorer")
     assert.Contains(t, write.String(), "APIG")
     assert.Contains(t, write.String(), "ProjectMan")
@@ -182,7 +193,7 @@ func TestIsHiddenParam(t *testing.T) {
 }
 
 func TestAssociationService(t *testing.T) {
-    util.InnerRequestFlag = true
+    SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
     write.Reset()
     operationList := &meta.OperationList{
@@ -243,7 +254,7 @@ func TestMetaCmdHelp(t *testing.T) {
 }
 
 func TestWriteLocalCache(t *testing.T) {
-    util.InnerRequestFlag = true
+    SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
     fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListFile)
     servicesFromRemote, err := getServicesFromRemote(config.ServicesUrl)
@@ -253,7 +264,7 @@ func TestWriteLocalCache(t *testing.T) {
 }
 
 func TestGetServiceOperations(t *testing.T) {
-    util.InnerRequestFlag = true
+    SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
     result, _, err := getServiceOperations("HWCloudCliTest", false)
     assert.NotNil(t, result)
@@ -261,6 +272,7 @@ func TestGetServiceOperations(t *testing.T) {
 }
 
 func TestGetApiDetailFromRemote(t *testing.T) {
+    SetInnerRequestFlag()
     url := "https://apiexplorer.cn-north-7.myhuaweicloud.com/v3/apis/detail"
     command := &Command{service: "HWCloudCliTest", operation: "ApiexplorerAuthFalse/v1", isMultiple: true}
     result, err := getApiDetailFromRemote(command, url, []string{"ApiexplorerAuthFalse", "v1"}, &meta.UserParamValue{Value: util.NullString, HasParsed: true})
@@ -275,7 +287,7 @@ func TestGetApiDetailFromRemote(t *testing.T) {
 }
 
 func TestGetOperationsFromRemote(t *testing.T) {
-    util.InnerRequestFlag = true
+    SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
     operations, err := getOperationsFromRemote("HWCloudCliTest", config.ApiListUrl)
     assert.Nil(t, err)
@@ -286,7 +298,7 @@ func TestGetOperationsFromRemote(t *testing.T) {
 }
 
 func TestGetAllService(t *testing.T) {
-    util.InnerRequestFlag = true
+    SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
     services, _, err := getAllService(false)
     assert.NotNil(t, services)
@@ -294,7 +306,7 @@ func TestGetAllService(t *testing.T) {
 }
 
 func TestGetProductTemplate(t *testing.T) {
-    util.InnerRequestFlag = true
+    SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isAutoComplete: false}
     operations, _, err := getServiceOperations(command.service, false)
@@ -309,7 +321,7 @@ func TestGetProductTemplate(t *testing.T) {
 }
 
 func TestGetApiRegionList(t *testing.T) {
-    util.InnerRequestFlag = true
+    SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "importapiintoapigroup/v1", isAutoComplete: false}
     operations, _, err := getServiceOperations(command.service, false)
@@ -336,7 +348,7 @@ func TestGetApiRegionList(t *testing.T) {
 }
 
 func TestGetApiRegionListFromRemote(t *testing.T) {
-    util.InnerRequestFlag = true
+    SetInnerRequestFlag()
     requestUrl := "https://apiexplorer.cn-north-7.myhuaweicloud.com/v4/regions"
     operation := []string{"ApiexplorerAuthFalse", "v1"}
     regionList, err := getApiRegionListFromRemote("HWCloudCliTest", requestUrl, operation)

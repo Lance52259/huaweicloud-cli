@@ -515,12 +515,12 @@ func SetCliIsMutual(commandStr []string) {
 // 校验参数的格式是否合法；同时预处理readTimeout和connectTimeout的值:默认cli-xxx优先处理
 func checkTimeoutParams(context *Context) error {
     // 设置readTimeout的值
-    readTimeoutInCommand, err := setTimeoutByCondition(context, config.ReadTimeout, config.MaxReadTimeout)
+    readTimeoutInCommand, err := setTimeoutByCondition(context, config.ReadTimeout)
     if err != nil {
         return err
     }
     // 设置connectTimeout的值
-    connectTimeoutInCommand, err := setTimeoutByCondition(context, config.ConnectTimeout, config.MaxConnectTimeout)
+    connectTimeoutInCommand, err := setTimeoutByCondition(context, config.ConnectTimeout)
     if err != nil {
         return err
     }
@@ -532,8 +532,12 @@ func checkTimeoutParams(context *Context) error {
     if context.command.customProfile == nil {
         currentProfile, err := getApiCommandCustomProfile(*(context.command), context.inputParams, config.ReadTimeout)
         if err != nil {
-            util.CLIDebug(fmt.Sprintf("Read and connection timeouts are %gs and %gs respectively.", config.TimeoutMap[config.ReadTimeout].Seconds(), config.TimeoutMap[config.ConnectTimeout].Seconds()))
-            return nil
+            profileKey, _ := config.GetReservedParamValue(context.inputParams, config.ProfileField)
+            if profileKey == util.NullString && isConfigNotExistError(err.Error()) {
+                util.CLIDebug(fmt.Sprintf("Read and connection timeouts are %gs and %gs respectively.", config.TimeoutMap[config.ReadTimeout].Seconds(), config.TimeoutMap[config.ConnectTimeout].Seconds()))
+                return nil
+            }
+            return err
         }
         context.command.customProfile = &currentProfile
     }
@@ -551,8 +555,8 @@ func checkTimeoutParams(context *Context) error {
 }
 
 // true代表timeout的值是从命令行输入的参数中获取
-func setTimeoutByCondition(context *Context, standardTimeoutParam string, maxTimeout int) (*meta.UserParamValue, error) {
-    timeoutKey, timeoutValue := config.GetReservedParamValue(context.inputParams, standardTimeoutParam)
+func setTimeoutByCondition(context *Context, standardTimeoutParam string) (*meta.UserParamValue, error) {
+    timeoutKey, timeoutValue := config.GetReservedParamValueAndWarning(context.inputParams, standardTimeoutParam, context.command.isAutoComplete)
     if timeoutKey == util.NullString {
         return &meta.UserParamValue{}, nil
     }
@@ -561,16 +565,16 @@ func setTimeoutByCondition(context *Context, standardTimeoutParam string, maxTim
     if err != nil {
         return &meta.UserParamValue{}, err
     }
-    err = setTimeout(standardTimeoutParam, timeoutValue, maxTimeout)
+    err = setTimeout(timeoutKey, standardTimeoutParam, timeoutValue)
     return timeoutValue, err
 }
 
-func setTimeout(key string, value *meta.UserParamValue, maxTimeout int) error {
+func setTimeout(key, standardTimeoutParam string, value *meta.UserParamValue) error {
     timeout, err := strconv.Atoi(value.Value)
-    if err != nil || timeout <= 0 || timeout > maxTimeout {
-        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, key, fmt.Sprintf("min=%d,max=%d", config.MinTimeout, maxTimeout)))
+    if err != nil || timeout <= 0 {
+        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, key, fmt.Sprintf("min=%d", config.MinTimeout)))
     }
-    config.TimeoutMap[key] = time.Duration(timeout) * time.Second
+    config.TimeoutMap[standardTimeoutParam] = time.Duration(timeout) * time.Second
     value.IntValue = timeout
     return nil
 }

@@ -1081,18 +1081,15 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
 func processServiceCommand(context *Context) {
     // 入参中移除某些参数(--dryrun)
     removeSystemParam(context.inputParams, util.ParamDryRun)
-
+    // 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
+    if err := checkTimeoutParams(context); err != nil {
+        util.Errorln(err)
+        return
+    }
     if !checkServiceAndOperation(context) {
         return
     }
     originOperation := context.command.operation
-    // 校验入参中的timeout参数是否合法
-    if !context.command.isHelp {
-        if err := checkTimeoutParams(context); err != nil {
-            util.Errorln(err)
-            return
-        }
-    }
     regionValue, err := constructCommand(context.command, context.inputParams)
     if err != nil {
         util.Errorln(err)
@@ -1123,7 +1120,7 @@ func processServiceCommand(context *Context) {
     // 构建上报用户信息
     if isAlreadyTimeOut(reportInfoTag) {
         wg.Add(1)
-        go SendCmdReportInfo(context.profile, context.command)
+        go SendCmdReportInfo(context.profile)
         context.command.execute(context, regionValue)
         wg.Wait()
         return
@@ -1171,21 +1168,18 @@ func ProcessCommand(inputCmd []string) {
     // 提示用户更新工具
     promptUpdate()
 
-    if command.service == util.NullString && !command.isHelp && len(userParams) > 0 {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(userParams)))
-        return
-    }
-
     if command.service == util.NullString {
-        executeHcloudHelp(userParams, command, write)
+        if !command.isHelp && len(userParams) > 0 {
+            util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(userParams)))
+        } else {
+            executeHCloudHelp(userParams, command, write)
+        }
         return
     }
-
     if strings.ToLower(command.service) == initializeOperate {
         devstar.ProcessInitializrCommand(inputCmd, write)
         return
     }
-
     context := initializeCLIContext(command, write, userParams)
     if operationFunc, ok := CmdOperations[strings.ToLower(command.service)]; ok {
         context.command.service = strings.ToLower(command.service)
@@ -1245,15 +1239,16 @@ func setSkipSecureVerify(ClientSkipSecureVerify *SkipSecureVerify) error {
     return nil
 }
 
-func executeHcloudHelp(inputCmd meta.UserParams, command *Command, writer io.Writer) {
+func executeHCloudHelp(inputCmd meta.UserParams, command *Command, writer io.Writer) {
+    context := initializeCLIContext(command, writer, inputCmd)
     // 上报用户信息
     if isAlreadyTimeOut(reportInfoTag) {
         wg.Add(1)
         go SendHelpReportInfo(command.service, command.operation, inputCmd)
-        SystemHelp(command.isHelp, writer)
+        SystemHelp(context)
         wg.Wait()
     } else {
-        SystemHelp(command.isHelp, writer)
+        SystemHelp(context)
     }
 }
 
@@ -1302,6 +1297,13 @@ func doTemplate(ctx *Context) {
     if ctx.command == nil {
         return
     }
+    // 若是国际化环境,不提示template命令
+    if internationalFlag == config.TrueStr {
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, ctx.command.service))
+        fmt.Println()
+        util.Warnln(util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
+        return
+    }
     if !checkMultiCmdInput(ctx.command, config.TemplateCmd) {
         templateHelp(ctx.Write)
         return
@@ -1319,7 +1321,11 @@ func doTemplate(ctx *Context) {
         util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, ctx.command.service, ctx.command.operation)))
         return
     }
-
+    // 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
+    if err := checkTimeoutParams(ctx); err != nil {
+        util.Errorln(err)
+        return
+    }
     if operationFunc, ok := templateOperations[ctx.command.operation]; ok {
         operationFunc(ctx.inputParams)
         return

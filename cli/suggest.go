@@ -66,7 +66,7 @@ func buildLogOperateMap() []prompt.Suggest {
 }
 
 func buildSystemCommandSuggest() []prompt.Suggest {
-    return []prompt.Suggest{
+    systemCommandSuggest := []prompt.Suggest{
         {Text: configureOperate, Description: util.GetMessage(util.MSG_CONFIG_HELP_TIP)},
         {Text: updateOperate, Description: util.GetMessage(util.MSG_UPDATE_USAGE_TIP)},
         {Text: metaOperate, Description: util.GetMessage(util.MSG_META_USAGE_TIP)},
@@ -75,6 +75,10 @@ func buildSystemCommandSuggest() []prompt.Suggest {
         {Text: logOperate, Description: util.GetMessage(util.MSG_LOG_HELP_TIP)},
         {Text: templateOperate, Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)},
     }
+    if internationalFlag == config.TrueStr {
+        return systemCommandSuggest[:len(systemCommandSuggest)-1]
+    }
+    return systemCommandSuggest
 }
 
 func buildTemplateOperateSuggests() []prompt.Suggest {

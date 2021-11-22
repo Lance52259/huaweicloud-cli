@@ -117,8 +117,6 @@ const (
     CTip                       = "c"
     DefaultReadTimeout         = 10
     DefaultConnectTimeout      = 5
-    MaxReadTimeout             = 60
-    MaxConnectTimeout          = 30
     minRetryCount              = 0
     maxRetryCount              = 5
     maxCustomCountPerTime      = 20
@@ -184,10 +182,10 @@ var (
     langList                      = []string{util.LangCn, util.LangEn}
     BoolValueList                 = []string{FalseStr, TrueStr}
     modeList                      = []string{"AKSK", "token"}
-    TemplateListParamForCheck     = []string{ProfileField, OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli, SkipSecureVerify}
-    TemplateListParamForHelp      = []string{ProfileField, SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, OutputNumWithCli}
-    TemplateDownloadParamForCheck = []string{TemplateId, DownloadPath, ProfileField, SkipSecureVerify}
-    updateParamForCheck           = []string{SkipSecureVerify, ProfileField}
+    TemplateListParamForCheck     = []string{ProfileField, OutputRows, OutputCols, OutputNum, JsonFilter, util.OutputWithCli, util.QueryWithCli, SkipSecureVerify, ReadTimeout, ConnectTimeout}
+    TemplateListParamForHelp      = []string{ProfileField, SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, OutputNumWithCli, ReadTimeout, ConnectTimeout}
+    TemplateDownloadParamForCheck = []string{TemplateId, DownloadPath, ProfileField, SkipSecureVerify, ReadTimeout, ConnectTimeout}
+    UpdateParamForCheck           = []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
     OutputParams                  = []string{util.OutputWithCli, util.QueryWithCli}
     OutputFormatList              = []string{util.JsonFormat, util.TableFormat, util.TsvFormat}
 
@@ -196,7 +194,7 @@ var (
         DownloadOperation: TemplateDownloadParamForCheck,
     }
     UpdateParams = map[string][]string{
-        util.NullString: updateParamForCheck,
+        util.NullString: UpdateParamForCheck,
     }
 )
 

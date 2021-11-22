@@ -261,11 +261,11 @@ Params:
   --cli-custom
     optional    bool      是否操作custom参数
   --cli-read-timeout
-    optional    int       I/O超时时间(秒),min=1,max=60
+    optional    int       I/O超时时间(秒),min=1,默认值10
   --cli-connect-timeout
-    optional    int       请求连接超时时间(秒),min=1,max=30
+    optional    int       请求连接超时时间(秒),min=1,默认值5
   --cli-retry-count
-    optional    int       请求连接重试次数,min=0,max=5
+    optional    int       请求连接重试次数,min=0,max=5,默认值0
   --cli-skip-secure-verify
     optional    bool      跳过https请求证书验证(不建议)
 `
@@ -308,22 +308,22 @@ func TestConfigureDeleteHelp(t *testing.T) {
     assert.Contains(t, write.String(), "--cli-profile\n    required    string    指定配置项")
 }
 
-func TestCheckTimeoutParams(t *testing.T) {
-    result := checkTimeoutParams(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "5", HasParsed: true})
+func TestCheckTimeout(t *testing.T) {
+    result := checkTimeout(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "5", HasParsed: true})
     assert.Nil(t, result)
-    result = checkTimeoutParams(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "80", HasParsed: true})
+    result = checkTimeout(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "-80", HasParsed: true})
     assert.NotNil(t, result)
-    result = checkTimeoutParams(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "0", HasParsed: true})
+    result = checkTimeout(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "0", HasParsed: true})
     assert.NotNil(t, result)
-    result = checkTimeoutParams(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "abc", HasParsed: true})
+    result = checkTimeout(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "abc", HasParsed: true})
     assert.NotNil(t, result)
-    result = checkTimeoutParams(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "5", HasParsed: true})
+    result = checkTimeout(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "5", HasParsed: true})
     assert.Nil(t, result)
-    result = checkTimeoutParams(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "50", HasParsed: true})
+    result = checkTimeout(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "-50", HasParsed: true})
     assert.NotNil(t, result)
-    result = checkTimeoutParams(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "0", HasParsed: true})
+    result = checkTimeout(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "0", HasParsed: true})
     assert.NotNil(t, result)
-    result = checkTimeoutParams(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "abc", HasParsed: true})
+    result = checkTimeout(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "abc", HasParsed: true})
     assert.NotNil(t, result)
 }
 
