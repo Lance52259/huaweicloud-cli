@@ -788,37 +788,16 @@ func getReservedParamAndDeleteRedundant(paramMap meta.UserParams, param string) 
 }
 
 // 修改配置文件
-func ModifyConfiguration(paramMap meta.UserParams) error {
-    var configuration Configuration
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    _, profileName := GetReservedParamValue(paramMap, ProfileField)
-    if _, err := os.Stat(configPath); os.IsNotExist(err) {
-        configuration, err = CreateConfiguration()
-        if err != nil {
-            util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-            return util.CliError.FormatError(err)
-        }
-        if profileName.Value != util.NullString {
-            configuration.CurrentProfile = profileName.Value
-        } else {
-            configuration.CurrentProfile = DefaultProfile
-        }
-    } else {
-        configuration, err = GetConfiguration()
-        if err != nil {
-            util.CLIDebug("Failed to obtain configuration file to modify.")
-            return err
-        }
-    }
-    if profileName.Value == util.NullString {
-        profileName.Value = configuration.CurrentProfile
+func ModifyConfiguration(configuration Configuration, profileName string, paramMap meta.UserParams) error {
+    if profileName == util.NullString {
+        profileName = configuration.CurrentProfile
     }
     _, langValue := GetReservedParamValue(paramMap, Lang)
     if len(langValue.Value) > 0 {
         configuration.setLanguage(langValue.Value)
     }
 
-    profile, isExist := configuration.GetProfile(profileName.Value)
+    profile, isExist := configuration.GetProfile(profileName)
     if !isExist {
         if err := checkNewSet(paramMap); err != nil {
             return util.UseError.FormatError(err)
@@ -853,15 +832,38 @@ func SetConfigure(paramMap meta.UserParams) {
 
 // set分为新建profile和修改profile
 func Set(paramMap meta.UserParams) (bool, error) {
-    // 检查是否为cloud shell 环境
-    _, profileFieldValue := GetReservedParamValue(paramMap, ProfileField)
-    if util.CheckCloudShell() && profileFieldValue.Value == DefaultProfile {
-        if !IsMutual {
-            return processUserConfirmation(paramMap)
+    _, profileName := GetReservedParamValue(paramMap, ProfileField)
+    var configuration Configuration
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    if _, err := os.Stat(configPath); os.IsNotExist(err) {
+        configuration, err = CreateConfiguration()
+        if err != nil {
+            util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
+            return true, util.CliError.FormatError(err)
         }
-        IsMutual = false
+        if profileName.Value != util.NullString {
+            configuration.CurrentProfile = profileName.Value
+        } else {
+            configuration.CurrentProfile = DefaultProfile
+        }
+    } else {
+        configuration, err = GetConfiguration()
+        if err != nil {
+            util.CLIDebug("Failed to obtain configuration file to modify.")
+            return true, err
+        }
+        // cloudshell场景下：①配置文件中有default配置项，命令中有profile或cli-profile且值为"default"；②配置文件中有default配置项，命令中无profile和cli-profile但是current profile是default
+        hasDefaultProfileInCloudShell := util.CheckCloudShell() && configuration.getProfileIndex(DefaultProfile) != IndexInitValue
+        isModifyDefaultProfile := profileName.Value == DefaultProfile || (configuration.CurrentProfile == DefaultProfile && profileName.Value == util.NullString)
+        if hasDefaultProfileInCloudShell && isModifyDefaultProfile {
+            if !IsMutual {
+                return processUserConfirmation(configuration, profileName.Value, paramMap)
+            }
+            IsMutual = false
+        }
+
     }
-    if err := ModifyConfiguration(paramMap); err != nil {
+    if err := ModifyConfiguration(configuration, profileName.Value, paramMap); err != nil {
         return true, err
     }
     util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
@@ -870,7 +872,7 @@ func Set(paramMap meta.UserParams) (bool, error) {
 }
 
 // CloudShell环境下询问用户,确认后修改配置项default
-func processUserConfirmation(standardParamMap meta.UserParams) (bool, error) {
+func processUserConfirmation(configuration Configuration, profileName string, paramMap meta.UserParams) (bool, error) {
     util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL))
     flag, err := ReadUserConfirm()
     if err != nil {
@@ -880,7 +882,7 @@ func processUserConfirmation(standardParamMap meta.UserParams) (bool, error) {
         util.Warnln(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
         util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
     } else {
-        if err := ModifyConfiguration(standardParamMap); err != nil {
+        if err := ModifyConfiguration(configuration, profileName, paramMap); err != nil {
             return true, err
         }
         util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
@@ -1262,24 +1264,42 @@ func Delete(paramMap meta.UserParams) {
         deleteProfileCustomParam(configuration, profileName.Value, customParamValue.Value)
         return
     }
+    // cloushell场景下删除'default'配置项时进行确认
+    if !IsMutual && profileName.Value == DefaultProfile && util.CheckCloudShell() {
+        util.WarnWithOutLineWrap(util.GetMessage(util.MSG_DELETE_DEFAULT_PROFILE_IN_CLOUDSHELL_TIP))
+        flag, err := ReadUserConfirm()
+        if err != nil {
+            util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
+            return
+        }
+        if !flag {
+            util.Warnln(util.GetMessage(util.MSG_CANCELED_DELETE_DEFAULT_PROFILE))
+            util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_DELETE_DEFAULT_PROFILE))
+            return
+        }
+    }
+    IsMutual = false
+    deleteProfile(configuration, profileName.Value)
+}
 
-    configuration.deleteProfile(profileName.Value)
+func deleteProfile(configuration Configuration, profileName string) {
+    configuration.deleteProfile(profileName)
     if configuration.isEmpty() {
         deleteConfiguration()
         util.Infoln(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
         util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
     } else {
-        if profileName.Value == configuration.CurrentProfile {
+        if profileName == configuration.CurrentProfile {
             // 将第一个profile设为当前的
             configuration.CurrentProfile = configuration.Profiles[0].ProfileName
         }
-        err = saveConfiguration(configuration)
+        err := saveConfiguration(configuration)
         if err != nil {
             util.Errorln(err.Error())
             return
         }
-        util.Infoln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName.Value, configuration.CurrentProfile))
-        util.CliLogInfo(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName.Value, configuration.CurrentProfile))
+        util.Infoln(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, configuration.CurrentProfile))
+        util.CliLogInfo(util.GetMessageWithTwoParam(util.MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, profileName, configuration.CurrentProfile))
     }
 }
 

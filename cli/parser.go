@@ -1504,7 +1504,7 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
                 return nil
             }
         }
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramStruct.ParamName, util.LeftBracket+strings.Join(enumList, "; ")+util.RightBracket))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramStruct.ParamName, util.LeftBracket+strings.Join(enumList, util.VerticalLine)+util.RightBracket))
     }
 
     if paramStruct.MinLength == 0 && paramStruct.MaxLength == 0 {

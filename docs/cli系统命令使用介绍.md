@@ -107,7 +107,7 @@ AK/SK方式 用户可以直接输入 ak/sk 进行华为云服务API的远程调�
  
     示例1.8：
      $ hcloud obs Get
-     你可能是需要如下操作:
+     你可能是需要使用如下operation:
      
        GetAllMyBucket  GetObject     
      
@@ -164,10 +164,10 @@ AK/SK方式 用户可以直接输入 ak/sk 进行华为云服务API的远程调�
 | hcloud configure init | 初始化并添加配置项'default' | [示例2.1](#初始化并添加配置项'default')
 | hcloud configure set  | 修改配置项属性或者新增配置项 | [示例2.2.1 ~ 2.2.6](#修改配置项属性或者新增配置项)
 | hcloud configure list | 查询所有配置项 | [示例2.3.1 ~ 2.3.2](#查询所有配置项)
-| hcloud configure show | 打印特定配置项信息 | [示例2.4.1 ~ 2.4.2](#打印特定配置项信息)
+| hcloud configure show | 查询指定配置项 | [示例2.4.1 ~ 2.4.2](#查询指定配置项)
 | hcloud configure delete  | 删除指定配置项 | [示例2.5](#删除指定配置项)
-| hcloud configure test  | 检查配置文件格式 | [示例2.6](#检查配置文件格式)
-
+| hcloud configure clear  | 删除所有配置项 | [示例2.6](#删除所有配置项)
+| hcloud configure test  | 检查配置文件格式 | [示例2.7](#检查配置文件格式)
 
 ### 初始化并添加配置项'default'
 
@@ -215,17 +215,17 @@ AK/SK方式 用户可以直接输入 ak/sk 进行华为云服务API的远程调�
     示例2.2.5：
     $ hcloud configure set --cli-profile=test01 --cli-access-key=****** --cli-secret-key=******
     
-注: 配置项可以一次修改多个，例如同时修改 cli-project-id 和 cli-region，命令如下： 
+注: 配置项可以一次修改多个参数，例如同时修改 cli-project-id 和 cli-region，命令如下： 
 
     示例2.2.6：
     $ hcloud configure set --cli-profile=test01 --cli-project-id=06057682********4588f135 --cli-region=cn-north-4
 
 ### 查询所有配置项
 
-华为云命令行支持多配置文件，通过 list 命令列出所有配置文件，支持 table 格式和 json 格式输出，默认为 json 格式： 
+华为云命令行支持多配置文件，通过 list 命令列出所有配置文件，支持 table 格式、json 格式和 tsv 格式输出，默认为 json 格式： 
     
     示例2.3.1：
-    $ hcloud configure list 
+    $ hcloud configure list [--cli-output=json]
      {
          "language": "cn",
          "current": "default",
@@ -264,34 +264,40 @@ AK/SK方式 用户可以直接输入 ak/sk 进行华为云服务API的远程调�
              }
          ]
      }
-table 格式需要指定 --cli-output-rows 参数：
+     
+table 格式和 tsv 格式需要指定 --cli-output 参数：
     
     示例2.3.2：
-    $ hcloud configure list --cli-output-rows=profiles
-    +---+-------+-------+-------+-------+-------+-------+----+-------+-------+-------+-------+-------+-------+-------+
-    |NO.|Securit|Expires|Region |DomainI|ReadTim| Name  |Mode|AccessK|SkipSec|RetryCo|Connect|SecretA|XAuthTo|Project|
-    |   |yToken |  At   |       |   d   | eout  |       |    | eyId  |ureVeri|  unt  |Timeout|ccessKe|  ken  |  Id   |
-    |   |       |       |       |       |       |       |    |       |  fy   |       |       |   y   |       |       |
-    +---+-------+-------+-------+-------+-------+-------+----+-------+-------+-------+-------+-------+-------+-------+
-    | 1 |       |       |cn-nort|       |  10   |default|AKSK|TES****| false |   0   |   5   | ****  |       |060****|
-    |   |       |       |  h-4  |       |       |       |    |  TAK  |       |       |       |       |       |*******|
-    |   |       |       |       |       |       |       |    |       |       |       |       |       |       |*******|
-    |   |       |       |       |       |       |       |    |       |       |       |       |       |       |*******|
-    |   |       |       |       |       |       |       |    |       |       |       |       |       |       | *135  |
-    +---+-------+-------+-------+-------+-------+-------+----+-------+-------+-------+-------+-------+-------+-------+
-    | 2 |       |       |cn-nort|       |  10   |   ul  |AKSK|TES****| false |   0   |   5   | ****  |       |060****|
-    |   |       |       |  h-4  |       |       |       |    |  TAK  |       |       |       |       |       |*******|
-    |   |       |       |       |       |       |       |    |       |       |       |       |       |       |*******|
-    |   |       |       |       |       |       |       |    |       |       |       |       |       |       |*******|
-    |   |       |       |       |       |       |       |    |       |       |       |       |       |       | *135  |
-    +---+-------+-------+-------+-------+-------+-------+----+-------+-------+-------+-------+-------+-------+-------+
+    $ hcloud configure list --cli-output=table --cli-query=profiles
+    +---+-------+-------+-------+-------+----+-------+-------+-------+-------+-------+-------+-------+-------+-------+
+    |No.|AccessK|Connect|DomainI|Expires|Mode| Name  |Project|ReadTim|Region |RetryCo|SecretA|Securit|SkipSec|XAuthTo|
+    |   | eyId  |Timeout|   d   |  At   |    |       |  Id   | eout  |       |  unt  |ccessKe|yToken |ureVeri|  ken  |
+    |   |       |       |       |       |    |       |       |       |       |       |   y   |       |  fy   |       |
+    +---+-------+-------+-------+-------+----+-------+-------+-------+-------+-------+-------+-------+-------+-------+
+    | 1 |8NV****|   5   |       |       |AKSK|default|060****|  10   |cn-nort|   0   | ****  |       | true  |       |
+    |   |  IOV  |       |       |       |    |       |*******|       |  h-4  |       |       |       |       |       |
+    |   |       |       |       |       |    |       |*******|       |       |       |       |       |       |       |
+    |   |       |       |       |       |    |       |*******|       |       |       |       |       |       |       |
+    |   |       |       |       |       |    |       | *40d  |       |       |       |       |       |       |       |
+    +---+-------+-------+-------+-------+----+-------+-------+-------+-------+-------+-------+-------+-------+-------+
+    | 2 |8NV****|   5   |       |       |AKSK|  ul   |060****|  10   |cn-nort|   0   | ****  |       | false |       |
+    |   |  IOV  |       |       |       |    |       |*******|       |  h-4  |       |       |       |       |       |
+    |   |       |       |       |       |    |       |*******|       |       |       |       |       |       |       |
+    |   |       |       |       |       |    |       |*******|       |       |       |       |       |       |       |
+    |   |       |       |       |       |    |       | *40d  |       |       |       |       |       |       |       |
+    +---+-------+-------+-------+-------+----+-------+-------+-------+-------+-------+-------+-------+-------+-------+
+    
+    示例2.3.3：
+    $ hcloud configure list --cli-output=tsv --cli-query=profiles[].[name,mode,accessKeyId,region,skipSecureVerify]
+      default AKSK    8NV****IOV      cn-north-4   true
+      ul      AKSK    8NV****IOV      cn-north-4   false
 
-### 打印特定配置项信息
+### 查询指定配置项
 
-查看单个配置文件，通过 --cli-profile 选项指定想查看的配置项名称，支持 table 格式和 json 格式输出，默认为 json 格式：
+查看单个配置文件，通过 --cli-profile 选项指定想查看的配置项名称，支持 table 格式、json 格式和 tsv 格式输出，默认为 json 格式：
  
     示例2.4.1：
-    $ hcloud configure show --cli-profile=test01
+    $ hcloud configure show --cli-profile=test01 [--cli-output=json]
         {
           "name": "test01",
           "mode": "AKSK",
@@ -309,25 +315,34 @@ table 格式需要指定 --cli-output-rows 参数：
           "retryCount": 0
         }
         
- table 格式 需要指定 --cli-output-rows和--cli-output-cols参数：  
+ table 格式和 tsv 格式需要指定 --cli-output 参数：  
   
       示例2.4.2：
-      $ hcloud configure show --cli-profile=test01 --cli-output-cols=name,mode,projectId
-        +---+------+----+--------------------------------+
-        |NO.| Name |Mode|           ProjectId            |
-        +---+------+----+--------------------------------+
-        | 1 |test01|AKSK|     06057682********4588f135   |
-        +---+------+----+--------------------------------+
-
+      $ hcloud configure show --cli-profile=test01 --cli-output=table --cli-query="{name:name,mode:mode,projectId:projectId}"
+        +---+----+------+--------------------------------+
+        |No.|Mode| Name |            Project             |
+        +---+----+------+--------------------------------+
+        | 1 |AKSK|test01|     06057682********4588f135   |
+        +---+----+------+--------------------------------+
+      示例2.4.2：
+      $ hcloud configure show --cli-profile=test01 --cli-output=tsv --cli-query="{name:name,mode:mode,projectId:projectId}"
+        AKSK    test01  06057688b780d5762f6fc01fb35c740d
 
 ### 删除指定配置项
 
     示例2.5：
     $ hcloud configure delete --cli-profile=test
+      删除配置项test成功,默认配置项为xxxx
+
+### 删除所有配置项
+ 
+    示例2.6：
+    $ hcloud configure clear
+      删除配置成功
 
 ### 检查配置文件格式
 
-    示例2.6：
+    示例2.7：
     $ hcloud configure test
       配置文件格式正确
 
@@ -712,49 +727,116 @@ CLI提供模板管理命令，进行模板的查看和下载操作。
     $ hcloud DCS ListAvailableZones --cli-profile=test --cli-mode=AKSK
 注意：若配置项的认证模式为“AKSK”，则配置时命令中“--cli-access-key”和“--cli-secret-key”的值不能为空；若配置项的认证模式为“token”，则配置时命令中“--cli-x-auth-token”的值不能为空。
 
-*   --cli-output-cols，--cli-output-rows，--cli-output-num 选项
-通过华为云CLI调用云服务API，默认会返回json格式的调用结果。华为云CLI支持table输出格式，方便提炼调用结果中的关键信息，如下：
+*   --cli-output，--cli-query，--cli-output-num 选项
+通过华为云CLI调用云服务API，默认会返回json格式的调用结果。华为云CLI还支持table、tsv输出格式，通过cli-output指定输出格式，通过cli-query对返回的json结果进行过滤。如下：
 以默认的json格式输出原调用结果：
 
 
-    示例9.10：
-    $ hcloud FunctionGraph ListFunctions --cli-region="cn-north-4" --project_id="4ff018c******************df31948" 
-    {
-        "count": 1,
-        "functions": [
-            {
-                "FuncCode": {},
-                "code_filename": "index.zip",
-                "code_size": 650,
-                "code_type": "inline",
-                "cpu": 300,
-                "digest": "0f1a053da3fc9********************02c7430",
-                "domain_id": "38735671******************e81228",
-                "enterprise_project_id": "0",
-                "func_code": {},
-                "func_name": "apigDemo_159********34",
-                "func_urn": "urn:fss:cn-north-4:4ff018c******************df31948:function:default:apigDemo_1593485621234",
-                "handler": "index.handler",
-                "image_name": "latest-200********1@htw86",
-                "last_modified": "2020-06-30T10:53:41+08:00",
-                "last_modified_utc": 1593485621,
-                "memory_size": 128,
-                "namespace": "4ff018c******************df31948",
-                "package": "default",
-                "project_name": "cn-north-4",
-                "runtime": "Python3.6",
-                "strategy_config": {
-                    "concurrency": 0
-                },
-                "timeout": 3,
-                "user_data": "{\"api_url\":\"http://cf345d************6e6d4c.apig.cn-north-4.huaweicloudapis.com/api/echo\"}",
-                "version": "latest"
-            }
-        ],
-        "next_marker": 1
-    }
-注意：以table输出调用结果时，“--cli-output-rows”指定json结构体的层级，即表格的数据来源；“--cli-output-cols”指定表格的列名，需要与json结构体中的字段相对应；“--cli-output-num”指定是否打印表格行号，默认值为true，如下图所示。table输出的其他注意事项参见[常见问题](https://support.huaweicloud.com/hcli_faq/hcli_19_006.html)。
+    示例9.10.1：
+    $ hcloud vpc listvpcs/v2 --cli-region=cn-north-4
+      {
+        "vpcs": [
+          {
+            "id": "0447****-****-****-****-****f5d62c",
+            "name": "vpc-55cb",
+            "description": "",
+            "cidr": "172.16.0.0/24",
+            "status": "OK",
+            "routes": [],
+            "enterprise_project_id": "0"
+          },
+          {
+            "id": "118d****-****-****-****-****735293",
+            "name": "huaweicloud_vpc_01",
+            "description": "",
+            "cidr": "192.168.0.0/17",
+            "status": "OK",
+            "routes": [],
+            "enterprise_project_id": "0"
+          },
+          {
+            "id": "442b****-****-****-****-****603f20",
+            "name": "",
+            "description": "基于Python2编&写的hello world小程序",
+            "cidr": "192.168.0.0/16",
+            "status": "OK",
+            "routes": [],
+            "enterprise_project_id": "0"
+          },
+          {
+            "id": "517a****-****-****-****-****359213",
+            "name": "test",
+            "description": "you&me",
+            "cidr": null,
+            "status": "OK",
+            "routes": [],
+            "enterprise_project_id": "0"
+          },
+          {
+            "id": "702d****-****-****-****-****1b04b1",
+            "name": "vpc-ef57",
+            "description": "",
+            "cidr": "192.168.0.0/16",
+            "status": "OK",
+            "routes": [],
+            "enterprise_project_id": "0"
+          },
+          {
+            "id": "7c9e****-****-****-****-****fd6b57",
+            "name": "tehehest",
+            "description": "you&44me",
+            "cidr": null,
+            "status": "OK",
+            "routes": [],
+            "enterprise_project_id": "0"
+          },
+          {
+            "id": "f610****-****-****-****-****f4e455",
+            "name": "vpc-default",
+            "description": "vpc-default",
+            "cidr": "192.168.0.0/16",
+            "status": "OK",
+            "routes": [],
+            "enterprise_project_id": "0"
+          }
+        ]
+      }
+注意：以table输出调用结果时，“--cli-output-num”指定是否打印表格行号，默认值为true，如下图所示。table输出的其他注意事项参见[常见问题](https://support.huaweicloud.com/hcli_faq/hcli_23.html)。
 
+
+    示例9.10.2：
+  $ hcloud vpc listvpcs/v2 --cli-region=cn-north-4 --cli-output=table --cli-query=vpcs
+    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
+    |No.|      Cidr       |            Description            |Enterprise_project_id|                 Id                 |        Name        |Routes|Status|
+    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
+    | 1 |  172.16.0.0/24  |                                   |          0          |0447****-****-****-****-****7f5d62c|      vpc-55cb      |  []  |  OK  |
+    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
+    | 2 | 192.168.0.0/17  |                                   |          0          |118d****-****-****-****-****735293| huaweicloud_vpc_01 |  []  |  OK  |
+    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
+    | 3 | 192.168.0.0/16  | 基于Python2编&写的hello world小程 |          0           |442b****-****-****-****-****1603f20|                    |  []  |  OK  |
+    |   |                 |                序                 |                     |                                    |                    |      |      |
+    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
+    | 4 |                 |              you&me               |          0          |517a****-****-****-****-****b359213|        test        |  []  |  OK  |
+    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
+    | 5 | 192.168.0.0/16  |                                   |          0          |702d****-****-****-****-****01b04b1|      vpc-ef57      |  []  |  OK  |
+    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
+    | 6 |                 |             you&44me              |          0          |7c9e****-****-****-****-****5fd6b57|      tehehest      |  []  |  OK  |
+    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
+    | 7 | 192.168.0.0/16  |            vpc-default            |          0          |f610****-****-****-****-****f4e455|    vpc-default     |  []  |  OK  |
+    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
+
+
+    示例9.10.3：
+    $ hcloud vpc listvpcs/v2 --cli-region=cn-north-4 --cli-output=tsv --cli-query=vpcs
+      172.16.0.0/24           0       0447fb2d-1a9a-461d-987a-e51567f5d62c    vpc-55cb        OK
+      192.168.0.0/17          0       118d7bf2-dc24-4335-a949-d261e8735293    huaweicloud_vpc_01      OK
+      192.168.0.0/16  基于Python2编&写的hello world小程序     0       442b391e-f153-42c4-976e-25e86d603f20            OK
+              you&me  0       517a9e47-5bb5-4e7a-8ccf-18de0b359213    test    OK
+      192.168.0.0/16          0       702d85bc-a160-4a17-8f48-a324401b04b1    vpc-ef57        OK
+              you&44me        0       7c9e3300-fbef-443a-bbc4-195265fd6b57    tehehest        OK
+      192.168.0.0/16  vpc-default     0       f610aac8-4ff3-4cc7-82fc-6445b3f4e455    vpc-default     OK
+      
+      
 *   --cli-json-filter 选项
 通过华为云CLI调用云服务API，默认会返回json格式的调用结果。CLI支持使用“--cli-json-filter”选项对json结果执行JMESPath查询，方便提炼其中的关键信息，如下：
 以默认的json格式输出原调用结果：

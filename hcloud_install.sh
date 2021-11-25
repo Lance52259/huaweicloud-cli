@@ -70,7 +70,7 @@ function check_system {
             download_url="DEPOSITORYlatest/huaweicloud-cli-linux-amd64.tar.gz"
         fi
     elif [ "$(expr substr $(uname -s) 1 10)" == "MINGW64_NT" ]; then
-        echo -e "\033[31mInstallation failed. Cause: This script is not supported in this environment. \033[0m"
+        echo -e "\033[31mInstallation failed. Cause: The script is not supported in the current environment. \033[0m"
         exit 1
     else
         echo -e "\033[31mInstallation failed. Cause: HCloud CLI is not supported in this environment. \033[0m"

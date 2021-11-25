@@ -264,7 +264,7 @@ var doConfigureCmdExpect = `
 HCloud CLI(Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020-2021 www.huaweicloud.com
 
 Description:
-  打印特定配置项信息
+  查询指定配置项
 
 Usage:
   hcloud configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]

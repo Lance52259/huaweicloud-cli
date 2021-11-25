@@ -140,8 +140,6 @@ const (
     MSG_PARAM_UNKNOW_TYPE_ERROR                              = "PARAM_UNKNOW_TYPE_ERROR"
     MSG_PARAM_UNSUPPORT_TYPE_ERROR                           = "PARAM_UNSUPPORT_TYPE_ERROR"
     MSG_PARSE_RESPONSE_FAILED                                = "PARSE_RESPONSE_FAILED"
-    MSG_PROFILE_FORBID_ERROR                                 = "PROFILE_FORBID_ERROR"
-    MSG_PROFILE_FORBID_WHEN_USERNAME_ERROR                   = "PROFILE_FORBID_WHEN_USERNAME_ERROR"
     MSG_PROFILE_USAGE_TIP                                    = "PROFILE_USAGE_TIP"
     MSG_PROFILE_WITH_DEFAULT_USAGE_TIP                       = "PROFILE_WITH_DEFAULT_USAGE_TIP"
     MSG_PROJECTID_USAGE_TIP                                  = "PROJECTID_USAGE_TIP"
@@ -395,6 +393,8 @@ const (
     MSG_OUTPUT_FORMAT_USAGE_TIP                              = "OUTPUT_FORMAT_USAGE_TIP"
     MSG_QUERY_USAGE_TIP                                      = "QUERY_USAGE_TIP"
     MSG_EMPTY_DATA_TO_PRINT_ERROR                            = "EMPTY_DATA_TO_PRINT_ERROR"
+    MSG_DELETE_DEFAULT_PROFILE_IN_CLOUDSHELL_TIP             = "DELETE_DEFAULT_PROFILE_IN_CLOUDSHELL_TIP"
+    MSG_CANCELED_DELETE_DEFAULT_PROFILE                      = "CANCELED_DELETE_DEFAULT_PROFILE"
 )
 
 func init() {

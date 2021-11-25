@@ -6,7 +6,7 @@ import (
     "crypto/sha1"
     "encoding/base64"
     "fmt"
-    "github.com/huaweicloud/huaweicloud-sdk-go-v3/core/auth/signer"
+    sign "gitlab.huawei.com/go/apigw/v2/core"
     "net/http"
     "net/url"
     "sort"
@@ -25,7 +25,8 @@ func GetCredentialAKSK(request *http.Request, accessKey string, secretKey, secur
         // 添加临时token：临时token必须和临时AKSK同时使用
         request.Header.Add(SecurityTokenHeader, securityToken)
     }
-    _, err := signer.Sign(request, accessKey, secretKey)
+    signer := sign.Signer{Key: accessKey, Secret: secretKey}
+    err := signer.Sign(request)
     if err != nil {
         return CliError.FormatError(fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR)))
     }
