@@ -8,11 +8,11 @@ require (
 	github.com/c-bata/go-prompt v0.1.2
 	github.com/google/shlex v0.0.0-20191202100458-e7afc7fbc510
 	github.com/gookit/color v1.2.8
-	github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.0.36-rc
 	github.com/jmespath/go-jmespath v0.4.0
-	github.com/sirupsen/logrus v1.7.0
-	github.com/stretchr/testify v1.5.1
+	github.com/sirupsen/logrus v1.8.1
+	github.com/stretchr/testify v1.7.0
+	gitlab.huawei.com/go/apigw/v2 v2.0.2
 	golang.org/x/crypto v0.0.0-20210616213533-5ff15b29337e
-	golang.org/x/term v0.0.0-20201126162022-7de9c90e9dd1
+	golang.org/x/term v0.0.0-20210422114643-f5beecf764ed
 	golang.org/x/text v0.3.4-0.20200826142016-a8b467125457 // indirect
 )

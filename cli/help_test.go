@@ -15,9 +15,9 @@ var cliHelp = `参数选项:
   --help
     打印帮助信息
   --debug
-    开启调试模式,打印调试信息
+    打印调试信息
   --dryrun
-    执行校验后打印请求包体,跳过实际运行
+    执行校验后打印请求报文,跳过实际运行
   --interactive
     进入交互式模式
   --cli-region
@@ -43,9 +43,9 @@ var cliHelp = `参数选项:
   --cli-profile
     指定配置项,缺省时使用默认配置项
   --cli-mode
-    指定认证模式,AKSK或者token
+    认证模式[AKSK|token]
   --cli-jsonInput
-    指定JSON文件的方式设置参数
+    通过JSON文件方式传入参数
   --cli-connect-timeout
     请求连接超时时间(秒),min=1,默认值5
   --cli-read-timeout
@@ -73,7 +73,7 @@ func TestOptionHelpWithFalseParam(t *testing.T) {
     optionHelp(write, false)
     expect := `常用参数选项:
   --help	    打印帮助信息
-  --debug	    开启调试模式,打印调试信息
+  --debug	    打印调试信息
   --interactive	    进入交互式模式
 `
     assert.Equal(t, expect, write.String())

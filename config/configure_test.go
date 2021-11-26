@@ -241,7 +241,7 @@ Params:
   --cli-profile
     optional    string    指定配置项,缺省时使用默认配置项
   --cli-mode
-    optional    string    指定认证模式,AKSK或者token
+    optional    string    认证模式[AKSK|token]
   --cli-region
     optional    string    区域
   --cli-access-key
@@ -305,7 +305,7 @@ func TestConfigureDeleteHelp(t *testing.T) {
     write.Reset()
     configureDeleteHelp(write)
     assert.Contains(t, write.String(), "hcloud configure delete --cli-profile=profileName")
-    assert.Contains(t, write.String(), "--cli-profile\n    required    string    指定配置项")
+    assert.Contains(t, write.String(), "--cli-profile\n    required    string    配置项名称")
 }
 
 func TestCheckTimeout(t *testing.T) {
@@ -410,7 +410,7 @@ func TestConfigureOperationHelp(t *testing.T) {
     write.Reset()
     ConfigureOperationHelp(DeleteOperation, write)
     assert.Contains(t, write.String(), "hcloud configure delete --cli-profile=profileName")
-    assert.Contains(t, write.String(), "--cli-profile\n    required    string    指定配置项")
+    assert.Contains(t, write.String(), "--cli-profile\n    required    string    配置项名称")
 }
 
 func TestSetConfigure(t *testing.T) {
@@ -722,7 +722,12 @@ func TestProcessUserConfirmation(t *testing.T) {
         AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true},
         SecretKey:    &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true},
     }
-    isSetErr, err := processUserConfirmation(standardParamMap)
+    configuration, err := CreateConfiguration()
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    isSetErr, err := processUserConfirmation(configuration, "aoding", standardParamMap)
     assert.NotNil(t, err)
     assert.False(t, isSetErr)
 }

@@ -12,7 +12,7 @@ import (
 // 通过在ECS服务器中发送请求获取临时AK/SK和securityToken
 func getEcsAgencyTempAKSK() (config.Profile, error) {
     var agencyProfile config.Profile
-    util.CLIDebug("Try to get ECS agency credential...")
+    util.CLIDebug("Obtaining ECS agency credential…")
     request, err := http.NewRequest(util.GetMethod, ecsAgencyAKSKUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return agencyProfile, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
@@ -42,7 +42,7 @@ func getAgencyCredentialFromResponse(responseBody map[string]interface{}, agency
     }
     credentialMap, ok := credential.(map[string]interface{})
     if !ok {
-        util.CLIDebug("The value of 'credential' in response is not a map.")
+        util.CLIDebug("The value of 'credential' in the response is not a map.")
         return util.OpenApiError.FormatError(util.GetMessage(util.MSG_GET_ECS_AGENCY_CREDENTIAL_FAILED_ERROR))
     }
     credentialParams := make([]string, 3)
@@ -72,6 +72,6 @@ func getAgencyCredentialFromResponse(responseBody map[string]interface{}, agency
     if err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
-    util.CLIDebug("Get ECS agency credential successful.")
+    util.CLIDebug("ECS agency credential obtained.")
     return nil
 }

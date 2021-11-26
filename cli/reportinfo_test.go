@@ -25,7 +25,13 @@ func TestSendHelpReportInfo(t *testing.T) {
     }
 
     // 创建一个含有default profile的configuration
-    err := config.ModifyConfiguration(paramMap)
+    configuration, err := config.CreateConfiguration()
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    configuration.CurrentProfile = config.DefaultProfile
+    err = config.ModifyConfiguration(configuration, util.NullString, paramMap)
     assert.Nil(t, err)
 
     paramMap = meta.UserParams{
@@ -33,7 +39,7 @@ func TestSendHelpReportInfo(t *testing.T) {
         config.SecretKey:    &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true},
         config.ProfileField: &meta.UserParamValue{Value: "test02", HasParsed: true},
     }
-    err = config.ModifyConfiguration(paramMap)
+    err = config.ModifyConfiguration(configuration, util.NullString, paramMap)
     assert.Nil(t, err)
     if err == nil {
         params := meta.UserParams{
