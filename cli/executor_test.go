@@ -31,8 +31,8 @@ func TestMain(m *testing.M) {
     config.RegionListUrlBackup = config.ApiExplorerBackup + "/v4/regions"
     config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
     config.ApiUrlBackup = config.ApiExplorerBackup + "/v3/apis/detail"
-    config.ReportInfoUrl = config.ApiExplorerDomain + "/v2/apis/actions"
-    config.ReportInfoUrlBackup = config.ApiExplorerBackup + "/v2/apis/actions"
+    ReportInfoUrl = config.ApiExplorerDomain + "/v2/apis/actions"
+    ReportInfoUrlBackup = config.ApiExplorerBackup + "/v2/apis/actions"
     exitCode := m.Run()
     os.Exit(exitCode)
 }

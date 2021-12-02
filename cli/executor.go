@@ -1117,15 +1117,8 @@ func processServiceCommand(context *Context) {
         util.Errorln(err)
         return
     }
-    // 构建上报用户信息
-    if isAlreadyTimeOut(reportInfoTag) {
-        wg.Add(1)
-        go SendCmdReportInfo(context.profile)
-        context.command.execute(context, regionValue)
-        wg.Wait()
-        return
-    }
-    context.command.execute(context, regionValue)
+
+    executeCommand(context, regionValue)
 }
 
 func ProcessCommand(inputCmd []string) {
@@ -1176,10 +1169,17 @@ func ProcessCommand(inputCmd []string) {
         }
         return
     }
+
     if strings.ToLower(command.service) == initializeOperate {
-        devstar.ProcessInitializrCommand(inputCmd, write)
+        // 若是国际化环境,不提示template命令
+        if internationalFlag == config.TrueStr {
+            util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, initializeOperate))
+        } else {
+            devstar.ProcessInitializrCommand(inputCmd, write)
+        }
         return
     }
+
     context := initializeCLIContext(command, write, userParams)
     if operationFunc, ok := CmdOperations[strings.ToLower(command.service)]; ok {
         context.command.service = strings.ToLower(command.service)
@@ -1237,19 +1237,6 @@ func setSkipSecureVerify(ClientSkipSecureVerify *SkipSecureVerify) error {
         return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, util.LeftBracket+strings.Join(config.BoolValueList, util.VerticalLine)+util.RightBracket))
     }
     return nil
-}
-
-func executeHCloudHelp(inputCmd meta.UserParams, command *Command, writer io.Writer) {
-    context := initializeCLIContext(command, writer, inputCmd)
-    // 上报用户信息
-    if isAlreadyTimeOut(reportInfoTag) {
-        wg.Add(1)
-        go SendHelpReportInfo(command.service, command.operation, inputCmd)
-        SystemHelp(context)
-        wg.Wait()
-    } else {
-        SystemHelp(context)
-    }
 }
 
 // 根据入参构造command

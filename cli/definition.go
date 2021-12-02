@@ -310,7 +310,6 @@ const (
     promptDefaultInitLen = 7
     promptDefaultMaxNum  = 10
     promptUpdateTag      = "promptUpdate"
-    reportInfoTag        = "time"
 )
 
 const (

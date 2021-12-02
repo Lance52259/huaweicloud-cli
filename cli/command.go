@@ -174,44 +174,6 @@ func printOperationParams(service, serviceCategory string, paramsLib []meta.Inne
     }
 }
 
-func (c *Command) help(serviceCmd meta.UserParams, write io.Writer) {
-    // 上报用户信息
-    needReportInfo := isAlreadyTimeOut(reportInfoTag)
-    if needReportInfo {
-        wg.Add(1)
-        go SendHelpReportInfo(c.service, c.operation, serviceCmd)
-    }
-    service := c.service
-    operation := c.operation
-
-    if len(service) == 0 {
-        config.ShowCliInfo(write)
-        return
-    }
-
-    if len(operation) == 0 {
-        // service帮助信息
-        config.ShowCliInfo(write)
-        printServiceUsage(service, write)
-        printServiceInfo(service, write)
-        err := printServiceOperations(service, c.isAutoComplete, write)
-        if err != nil {
-            fmt.Println()
-            util.Errorln(err)
-        }
-    } else {
-        // operation帮助信息
-        config.ShowCliInfo(write)
-        printServiceInfo(service, write)
-        printOperationDescription(c.definition.Description, write)
-        printOperationMethod(c.definition.Request.Method, write)
-        printOperationParams(service, c.serviceCategory, c.definition.Params, write)
-    }
-    if needReportInfo {
-        wg.Wait()
-    }
-}
-
 // 对obs服务和iam服务做特殊处理
 func (c *Command) setServiceCustomOperation() {
     serviceName := strings.ToLower(c.service)

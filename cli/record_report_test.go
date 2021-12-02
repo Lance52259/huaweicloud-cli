@@ -17,7 +17,7 @@ import (
 func TestSendHelpReportInfo(t *testing.T) {
     util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    _ = os.Remove(filepath.Join(meta.GetRootPath(), meta.ReportMessageFile))
+    _ = os.Remove(filepath.Join(meta.GetRootPath(), meta.TimeRecordFile))
     paramMap := meta.UserParams{
         config.AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true},
         config.SecretKey:    &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true},
@@ -66,21 +66,21 @@ func TestSendHelpReportInfo(t *testing.T) {
 
 }
 
-func TestSaveReport(t *testing.T) {
+func TestSaveTimeRecord(t *testing.T) {
     util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    saveReport(reportInfoTag)
-    _, err := getReportMessage()
+    saveTimeRecord(reportInfoTag)
+    _, err := getTimeRecordMessage()
     assert.Nil(t, err)
     if err == nil {
-        fileName := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+        fileName := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
         os.Remove(fileName)
     }
-    saveReport(promptUpdateTag)
-    _, err = getReportMessage()
+    saveTimeRecord(promptUpdateTag)
+    _, err = getTimeRecordMessage()
     assert.Nil(t, err)
     if err == nil {
-        fileName := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+        fileName := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
         os.Remove(fileName)
     }
 }
@@ -88,17 +88,17 @@ func TestSaveReport(t *testing.T) {
 func TestIsAlreadyTimeOut(t *testing.T) {
     util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    reportFilePath := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+    timeRecordFilePath := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
     result := isAlreadyTimeOut(reportInfoTag)
     assert.False(t, result)
-    _, err := getReportMessage()
+    _, err := getTimeRecordMessage()
     assert.NotNil(t, err)
     if err == nil {
-        os.Remove(reportFilePath)
+        os.Remove(timeRecordFilePath)
     }
     result = isAlreadyTimeOut(promptUpdateTag)
     assert.True(t, result)
-    reportFile := ReportFile{
+    reportFile := TimeRecordFile{
         PromptUpdate: time.Now(),
     }
     reportBytes, err := json.Marshal(reportFile)
@@ -106,25 +106,25 @@ func TestIsAlreadyTimeOut(t *testing.T) {
     if err != nil {
         return
     }
-    err = ioutil.WriteFile(reportFilePath, reportBytes, 0600)
+    err = ioutil.WriteFile(timeRecordFilePath, reportBytes, 0600)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     result = isAlreadyTimeOut(promptUpdateTag)
     assert.False(t, result)
-    os.Remove(reportFilePath)
+    os.Remove(timeRecordFilePath)
 }
 
 func TestGetReportMessage(t *testing.T) {
     util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    saveReport(reportInfoTag)
-    result, err := getReportMessage()
+    saveTimeRecord(reportInfoTag)
+    result, err := getTimeRecordMessage()
     assert.Nil(t, err)
     assert.NotNil(t, result)
     if err == nil {
-        path := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+        path := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
         util.RemovePath(path)
     }
 }
@@ -135,18 +135,4 @@ func TestSendCmdReportInfo(t *testing.T) {
     SendCmdReportInfo(profile)
     assert.True(t, true)
     wg.Wait()
-}
-
-func TestGetOperationAndVersion(t *testing.T) {
-    operation, version := getOperationAndVersion("listvpcs")
-    assert.Equal(t, "listvpcs", operation)
-    assert.Equal(t, util.NullString, version)
-
-    operation, version = getOperationAndVersion("listvpcs/v2")
-    assert.Equal(t, "listvpcs", operation)
-    assert.Equal(t, "v2", version)
-
-    operation, version = getOperationAndVersion("listvpcs/v2/test")
-    assert.Equal(t, "listvpcs/v2/test", operation)
-    assert.Equal(t, util.NullString, version)
 }
