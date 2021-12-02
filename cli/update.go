@@ -455,7 +455,7 @@ func promptUpdate() {
             if !strings.EqualFold(config.GetVersion(), latestVersion) {
                 util.Warnln(util.GetMessageWithOneParam(util.MSG_CAN_UPDATE_TIP, latestVersion))
             }
-            saveReport(promptUpdateTag)
+            saveTimeRecord(promptUpdateTag)
         }
         config.TimeoutMap[config.ReadTimeout] = tempReadTimeout
         config.TimeoutMap[config.ConnectTimeout] = tempConnectTimeout

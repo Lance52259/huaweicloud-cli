@@ -723,3 +723,29 @@ func isOpenApiV3(resultMap map[string]interface{}) bool {
     }
     return false
 }
+
+func (c *Command) printHelpInfo(write io.Writer) {
+    service := c.service
+    if len(service) == 0 {
+        config.ShowCliInfo(write)
+        return
+    }
+    if len(c.operation) == 0 {
+        // service帮助信息
+        config.ShowCliInfo(write)
+        printServiceUsage(service, write)
+        printServiceInfo(service, write)
+        err := printServiceOperations(service, c.isAutoComplete, write)
+        if err != nil {
+            fmt.Println()
+            util.Errorln(err)
+        }
+    } else {
+        // operation帮助信息
+        config.ShowCliInfo(write)
+        printServiceInfo(service, write)
+        printOperationDescription(c.definition.Description, write)
+        printOperationMethod(c.definition.Request.Method, write)
+        printOperationParams(service, c.serviceCategory, c.definition.Params, write)
+    }
+}

@@ -61,13 +61,13 @@ func TestUpdateCli(t *testing.T) {
 func TestPromptUpdate(t *testing.T) {
     util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
-    path := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+    path := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
     util.RemovePath(path)
     promptUpdate()
-    _, err := getReportMessage()
+    _, err := getTimeRecordMessage()
     assert.Nil(t, err)
     if err == nil {
-        fileName := filepath.Join(meta.GetRootPath(), meta.ReportMessageFile)
+        fileName := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
         os.Remove(fileName)
     }
 }

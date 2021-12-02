@@ -118,7 +118,7 @@ const (
     ServiceListFile    = "services.json"
     ServiceListCnFile  = "services_cn.json"
     ServiceListEnFile  = "services_en.json"
-    ReportMessageFile  = "report.json"
+    TimeRecordFile     = "timeRecord.json"
     ApiListFile        = "apis.json"
     ApiListCnFile      = "apis_cn.json"
     ApiListEnFile      = "apis_en.json"
