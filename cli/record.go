@@ -1,5 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
-// +build unReport
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// +build international
 
 package cli
 
@@ -52,16 +52,14 @@ func getTimeRecordMessage() (TimeRecordFile, error) {
 }
 
 func saveTimeRecord(flag string) {
-	timeRecordFile, err := getTimeRecordMessage()
+    if flag != promptUpdateTag {
+        return
+    }
+    timeRecordFile, err := getTimeRecordMessage()
 	if err != nil {
 		timeRecordFile = TimeRecordFile{}
 	}
-	if flag == promptUpdateTag {
-		timeRecordFile.PromptUpdate = time.Now()
-	} else {
-		return
-	}
-
+	timeRecordFile.PromptUpdate = time.Now()
 	timeBytes, err := json.Marshal(timeRecordFile)
 	if err != nil {
 		return

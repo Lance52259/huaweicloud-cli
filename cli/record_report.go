@@ -1,5 +1,5 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
-// +build !unReport
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// +build !international
 
 package cli
 
@@ -18,7 +18,6 @@ import (
 )
 
 var (
-	ReportInfoFlag      = "false"
 	reportInfoTag       = "time"
 	ReportInfoUrl       = config.ApiExplorerDomain + "/v2/apis/actions"
 	ReportInfoUrlBackup = config.ApiExplorerBackup + "/v2/apis/actions"
@@ -35,7 +34,7 @@ type ReportInfo struct {
 }
 
 func isAlreadyTimeOut(flag string) bool {
-	if flag == reportInfoTag && ReportInfoFlag != config.TrueStr {
+	if flag == reportInfoTag && internationalFlag == config.TrueStr {
 		return false
 	}
 	today := time.Now()

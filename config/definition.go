@@ -13,8 +13,6 @@ const (
     DefaultProfile             = "default"
     Colon                      = ":"
     Ellipsis                   = "..."
-    RequiredStr                = "required"
-    OptionalStr                = "optional"
     TrueStr                    = "true"
     FalseStr                   = "false"
     AccessKey                  = "access-key"

@@ -1171,7 +1171,7 @@ func ProcessCommand(inputCmd []string) {
     }
 
     if strings.ToLower(command.service) == initializeOperate {
-        // 若是国际化环境,不提示template命令
+        // 若是国际化环境,不提示initializr命令
         if internationalFlag == config.TrueStr {
             util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, initializeOperate))
         } else {
