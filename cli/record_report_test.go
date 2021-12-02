@@ -86,11 +86,13 @@ func TestSaveTimeRecord(t *testing.T) {
 }
 
 func TestIsAlreadyTimeOut(t *testing.T) {
+    tempInternational := internationalFlag
+    internationalFlag = "false"
     util.InnerRequestFlag = true
     _ = meta.SetDefaultPath()
     timeRecordFilePath := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
     result := isAlreadyTimeOut(reportInfoTag)
-    assert.False(t, result)
+    assert.True(t, result)
     _, err := getTimeRecordMessage()
     assert.NotNil(t, err)
     if err == nil {
@@ -104,16 +106,19 @@ func TestIsAlreadyTimeOut(t *testing.T) {
     reportBytes, err := json.Marshal(reportFile)
     assert.Nil(t, err)
     if err != nil {
+        internationalFlag = tempInternational
         return
     }
     err = ioutil.WriteFile(timeRecordFilePath, reportBytes, 0600)
     assert.Nil(t, err)
     if err != nil {
+        internationalFlag = tempInternational
         return
     }
     result = isAlreadyTimeOut(promptUpdateTag)
     assert.False(t, result)
     os.Remove(timeRecordFilePath)
+    internationalFlag = tempInternational
 }
 
 func TestGetReportMessage(t *testing.T) {
