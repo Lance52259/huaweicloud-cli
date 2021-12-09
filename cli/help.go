@@ -140,7 +140,7 @@ func getUsage(param *meta.InnerParam, serviceCategory, symbol string) string {
             if !strings.HasSuffix(desc, symbol) {
                 buffer.WriteString(symbol)
             }
-            buffer.WriteString(buildEnumStr(param))
+            buffer.WriteString(additionalInfoForUsage(param))
         } else {
             buffer.WriteString(util.FourSpaceStr)
             buffer.WriteString(desc)
@@ -160,8 +160,8 @@ func getUsage(param *meta.InnerParam, serviceCategory, symbol string) string {
     return paramUsage
 }
 
-// 以 [ax|bx|cx] 格式列举参数的枚举取值；当参数名称中有[N]或{*}时，提示参数的输入格式
-func buildEnumStr(param *meta.InnerParam) string {
+// 给参数的描述信息添加附加信息:以 [ax|bx|cx] 格式列举参数的枚举取值;当参数名称中有[N]或{*}时,提示参数的输入格式
+func additionalInfoForUsage(param *meta.InnerParam) string {
     message := util.NullString
     if len(param.EnumValue) > 0 {
         message += util.LeftBracket

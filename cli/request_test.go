@@ -547,13 +547,11 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 func TestBuildFormDataParams(t *testing.T) {
     SetInnerRequestFlag()
     _ = meta.SetDefaultPath()
-    tempParamLib := ParamsLib
     context := initializeNewCLIContext()
     context.command.definition = &meta.ApiDefinition{Params: []meta.InnerParam{
         {ParamName: "aaa", ParamType: string(stringType)},
         {ParamName: "bbb", ParamType: string(fileParamType)},
     }}
-    ParamsLib = context.command.definition.Params
     formDataBuff := &bytes.Buffer{}
     mpWriter := multipart.NewWriter(formDataBuff)
     context.formData = meta.UserParams{
@@ -579,5 +577,4 @@ func TestBuildFormDataParams(t *testing.T) {
     if err != nil {
         return
     }
-    ParamsLib = tempParamLib
 }

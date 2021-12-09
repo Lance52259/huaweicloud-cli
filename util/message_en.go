@@ -304,6 +304,7 @@ func openApiDictEN() {
     dictEN[MSG_ACCESS_TARGET_API_FAILED_ERROR] = "Failed to access target API. Cause: %s"
     dictEN[MSG_AUTH_FAILED_PARAM_SET_ERROR] = "Authentication failed. Cause: Parameter processing error. Try again."
     dictEN[MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR] = "Authentication failed. Cause: IAM API %s does not exist."
+    dictEN[MSG_AUTH_FAILED_SERVICE_API_PARAM_CHANGED_ERROR] = "Authentication failed: Cause: Parameters of IAM service %s API have been modified."
     dictEN[MSG_REQUEST_BODY_PARSE_ERROR] = "Failed to construct request body. Cause: %s"
     dictEN[MSG_XML_REQUEST_BODY_PARSE_UNKNOW_BODY_TYPE_ERROR] = "Failed to construct XML request body. Cause: Body is neither map nor array."
     dictEN[MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR] = "Failed to construct formData by %. Cause: %s"

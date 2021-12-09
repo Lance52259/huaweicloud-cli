@@ -887,3 +887,12 @@ func TestCompleteUpdateParam(t *testing.T) {
     assert.Len(t, suggest, 2)
     assert.Contains(t, suggest, prompt.Suggest{Text: "--cli-skip-secure-verify=\"true\""})
 }
+
+func TestWithCliFirst(t *testing.T) {
+    target := withCliFirst(config.Lang)
+    assert.Equal(t, config.LangWithCli, target)
+    target = withCliFirst(yes)
+    assert.Equal(t, yes, target)
+    target = withCliFirst(config.AgencyName)
+    assert.Equal(t, config.AgencyName, target)
+}

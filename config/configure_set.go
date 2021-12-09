@@ -100,6 +100,7 @@ func setAuthParam(paramMap meta.UserParams, profile *Profile) error {
     setAgencyAuthParam(paramMap, profile)
     err := SetAKSKAuthParam(paramMap, profile)
     if err != nil {
+        util.CliLogError(err)
         return err
     }
     xAuthTokenKey, xAuthTokenValue := GetReservedParamValue(paramMap, XAuthToken)
@@ -127,16 +128,13 @@ func SetAKSKAuthParam(paramMap meta.UserParams, profile *Profile) error {
     secretParamKey, secretParamValue := GetReservedParamValue(paramMap, SecretKey)
     if accessParamKey != util.NullString && secretParamKey != util.NullString {
         if err := checkOldAkSk(accessParamValue.Value, secretParamValue.Value, profile); err != nil {
-            util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
             return util.CliError.FormatError(err)
         }
         if err := profile.SetEncryptAkAndSk(accessParamKey, accessParamValue.Value, secretParamKey, secretParamValue.Value); err != nil {
-            util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
             return util.CliError.FormatError(err)
         }
         securityTokenKey, securityTokenValue := GetReservedParamValue(paramMap, SecurityToken)
         if err := profile.SetEncryptSecurityToken(securityTokenKey, securityTokenValue.Value); err != nil {
-            util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
             return util.CliError.FormatError(err)
         }
     }
@@ -316,7 +314,7 @@ func ModifyConfiguration(configuration Configuration, profileName string, paramM
         profileName = configuration.CurrentProfile
     }
     _, langValue := GetReservedParamValue(paramMap, Lang)
-    if len(langValue.Value) > 0 {
+    if langValue.Value != util.NullString {
         configuration.setLanguage(langValue.Value)
     }
 

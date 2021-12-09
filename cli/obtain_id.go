@@ -188,7 +188,9 @@ func getProjectIdsFromRemote(cliContext *Context, profile *config.Profile, regio
         "per_page":  &meta.UserParamValue{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: true},
         "page":      &meta.UserParamValue{Value: "1", IsCustom: false, IsEncrypt: false, HasParsed: true}}
     if len(parentProjectIdCtx.bodyParams) > 0 {
-        getAuthTemplate(parentProjectIdCtx.command.definition, parentProjectIdCtx.bodyParams)
+        if err = getAuthTemplate(parentProjectIdCtx.command.definition, parentProjectIdCtx.bodyParams); err != nil {
+            return projectIds
+        }
     }
     response, err := sendRequestForId(parentProjectIdCtx)
     if err != nil {

@@ -13,16 +13,16 @@ import (
 func TestBuildEcsAgencyProfile(t *testing.T) {
     profile, err := buildEcsAgencyProfile()
     assert.NotNil(t, err)
-    assert.Equal(t, util.NullString, profile.AccessKeyId)
-    assert.Equal(t, util.NullString, profile.SecretAccessKey)
+    assert.Empty(t, profile.AccessKeyId)
+    assert.Empty(t, profile.SecretAccessKey)
 }
 
 func TestGetEcsAgencyTempAKSK(t *testing.T) {
     profile := &config.Profile{}
     err := getEcsAgencyTempAKSK(profile)
     assert.NotNil(t, err)
-    assert.Equal(t, util.NullString, profile.AccessKeyId)
-    assert.Equal(t, util.NullString, profile.SecretAccessKey)
+    assert.Empty(t, profile.AccessKeyId)
+    assert.Empty(t, profile.SecretAccessKey)
 }
 
 func TestInjectMessageForExistError(t *testing.T) {

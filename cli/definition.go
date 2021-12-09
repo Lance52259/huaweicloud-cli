@@ -36,7 +36,6 @@ const (
     defaultRegionValue    = "cn-north-7"
     maxWaitLoop           = 60 // 5 * 60,  300 seconds, almost 5 minutes
     floatCount            = 64
-    maxParamNum           = 100
     addSign               = "&"
     atSign                = "@"
     yes                   = "-y"
@@ -132,7 +131,6 @@ const (
 )
 
 var (
-    ParamsLib            = make([]meta.InnerParam, maxParamNum)
     ResultMap            = make(map[string]interface{})
     internationalFlag    = "false"
     hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}

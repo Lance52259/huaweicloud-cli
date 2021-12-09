@@ -182,15 +182,15 @@ func buildCookie(cookies meta.UserParams, request *http.Request) {
     }
 }
 
-func buildBody(bodyParams meta.UserParams, bodyTemplate map[string]interface{}) (map[string]interface{}, error) {
+func buildBody(bodyParams meta.UserParams, bodyTemplate map[string]interface{}, paramLib []meta.InnerParam) (map[string]interface{}, error) {
     var tempParams []string
     for paramKey, paramValue := range bodyParams {
-        tempParams = append(tempParams, util.ParamPrefix+paramKey+util.EqualSign+paramValue.Value)
+        tempParams = append(tempParams, fmt.Sprintf("--%s=%s", paramKey, paramValue.Value))
     }
     // 排序
     sort.Sort(UserParamSlice(tempParams))
 
-    targetBody, err := buildBodyInner(bodyParams, tempParams, bodyTemplate)
+    targetBody, err := buildBodyInner(bodyParams, tempParams, bodyTemplate, paramLib)
     if err != nil {
         return nil, err
     }
@@ -290,7 +290,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
         return
     }
 
-    cliRequest.BodyMap, err = buildBody(ctx.bodyParams, requestBody)
+    cliRequest.BodyMap, err = buildBody(ctx.bodyParams, requestBody, ctx.command.definition.Params)
     if err != nil {
         return err
     }
@@ -346,7 +346,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
 
 func (ctx *Context) buildFormDataParams(mpWriter *multipart.Writer) error {
     for paramKey, paramValue := range ctx.formData {
-        innerParam, err := getInnerParam(paramKey)
+        innerParam, err := getInnerParam(paramKey, ctx.command.definition.Params)
         if err != nil {
             return util.UseError.FormatError(err)
         }

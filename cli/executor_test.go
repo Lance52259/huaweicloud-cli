@@ -252,7 +252,7 @@ func TestBuildBody(t *testing.T) {
     templateMap := make(map[string]interface{})
     templateMap[paramPositionBody] = bodyMap
     delete(userParams, config.RegionWithCli)
-    objMap, _ := buildBody(userParams, templateMap)
+    objMap, _ := buildBody(userParams, templateMap, command.definition.Params)
     objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
     buildBodyTargetBody = strings.Replace(buildBodyTargetBody, util.NewlineSeparator, util.NullString, -1)

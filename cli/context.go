@@ -165,7 +165,7 @@ func (ctx *Context) checkSingleAuthParamGroup() error {
     if config.AnyTargetParamExist(config.AkSkAuthentication, ctx.authParams) {
         errMessage += AKSKAuthMode + util.VerticalLine
     }
-    if config.AnyTargetParamExist(config.AccountAuthentication, ctx.authParams)  {
+    if config.AnyTargetParamExist(config.AccountAuthentication, ctx.authParams) {
         errMessage += AccountAuthMode + util.VerticalLine
     }
     if config.AnyTargetParamExist(config.TokenAuthentication, ctx.authParams) {
@@ -489,7 +489,10 @@ func (ctx *Context) transformParam(paramKey string, paramValue *meta.UserParamVa
     var err error
     sysAndApi := false
     // 将参数放到ctx的对应位置
-    for _, innerParam := range ParamsLib {
+    if ctx.command == nil || ctx.command.definition == nil || len(ctx.command.definition.Params) == 0 {
+        return ctx.buildCtxWhenIsNotApiParam(paramKey, paramValue, isReservedParam)
+    }
+    for _, innerParam := range ctx.command.definition.Params {
         requireParam := innerParam.ParamName
         paramMach, containsParamObject := checkIsParamObject(requireParam, paramKey)
         if !paramMach {
@@ -524,6 +527,11 @@ func (ctx *Context) transformParam(paramKey string, paramValue *meta.UserParamVa
             return ctx.checkAndAddSysPlusApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject, innerParam.Format == meta.PasswordFormat)
         }
     }
+    return ctx.buildCtxWhenIsNotApiParam(paramKey, paramValue, isReservedParam)
+}
+
+// 当参数已确认不属于目标API时，确定参数的归属位置
+func (ctx *Context) buildCtxWhenIsNotApiParam(paramKey string, paramValue *meta.UserParamValue, isReservedParam bool) error {
     if paramValue.ParamType == meta.ApiTypeParam {
         // 接口参数中不存在当前系统参数的同名参数，且入参中有cli-xx和xx时，忽略当前参数
         return nil

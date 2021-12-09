@@ -447,7 +447,7 @@ func (complete *Complete) completeParamValues(compContext *Context, regionValue 
     if paramSlice, matched := buildSysParamValueSuggest(currentParamKey, false, compContext.inputParams); matched {
         return paramSlice
     }
-    if compContext.command.definition == nil || compContext.command.definition.Params == nil {
+    if compContext.command.definition == nil || len(compContext.command.definition.Params) == 0 {
         return paramSlice
     }
     for _, param := range compContext.command.definition.Params {

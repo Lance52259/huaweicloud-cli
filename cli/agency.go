@@ -101,14 +101,10 @@ func createAndSetProfileByAgency(cliContext *Context, tempProfile *config.Profil
     if err := buildTempAgencyProfile(cliContext, tempProfile); err != nil {
         return err
     }
-    // ParamsLib为全局变量，在getAgencyToken时会被修改。然后执行getLamToken操作后，需要恢复ParamsLib。
-    // 所以在做getAgencyToken之前，使用临时变量apiParamsLib保存paramsLib的值
-    apiParamsLib := ParamsLib
-
     if err := getAgencyToken(cliContext, tempProfile, regionValue); err != nil {
         return err
     }
-    ParamsLib = apiParamsLib
+    util.CLIDebug("Agency token obtained.")
     cliContext.profile = tempProfile
     return nil
 }
@@ -135,29 +131,19 @@ func buildTempAgencyProfile(cliContext *Context, tempProfile *config.Profile) er
 // 根据具体入参，获取委托方的token
 func getAgencyToken(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
     sourceProfileKey, sourceProfileName := config.GetReservedParamValue(cliContext.authParams, config.SourceProfile)
+    var err error
     if sourceProfileKey != util.NullString {
-        if err := getAgencyTokenBySourceProfile(cliContext, tempProfile, sourceProfileName.Value, regionValue); err != nil {
-            return err
-        }
+        err = getAgencyTokenBySourceProfile(cliContext, tempProfile, sourceProfileName.Value, regionValue)
     } else if config.AnyTargetParamExist(config.AkSkAuthentication, cliContext.authParams) {
-        if err := getAgencyTokenByAkSk(cliContext, tempProfile, regionValue); err != nil {
-            return err
-        }
+        err = getAgencyTokenByAkSk(cliContext, tempProfile, regionValue)
     } else if config.AnyTargetParamExist(config.AccountAuthentication, cliContext.authParams) {
-        if err := getAgencyTokenByAccount(cliContext, tempProfile, regionValue); err != nil {
-            return err
-        }
+        err = getAgencyTokenByAccount(cliContext, tempProfile, regionValue)
     } else if config.AnyTargetParamExist(config.TokenAuthentication, cliContext.authParams) {
-        if err := getAgencyTokenByToken(cliContext, tempProfile, regionValue); err != nil {
-            return err
-        }
+        err = getAgencyTokenByToken(cliContext, tempProfile, regionValue)
     } else {
-        if err := getAgencyTokenByProfile(cliContext, tempProfile, regionValue); err != nil {
-            return err
-        }
+        err = getAgencyTokenByProfile(cliContext, tempProfile, regionValue)
     }
-    util.CLIDebug("Agency token obtained.")
-    return nil
+    return err
 }
 
 // 入参中有cli-source-profile时，根据其值构造获取agency委托方的token的profile
@@ -273,7 +259,7 @@ func getAgencyTokenByProfile(cliContext *Context, tempProfile *config.Profile, r
     return tempProfile.SetEncryptToken(config.XAuthTokenWithCli, token)
 }
 
-// 命令中只的cli-profile/默认profile为agency模式时,根据其委托参数获取agency委托方的token,并替换当前的配置项为token模式
+// 命令中认证参数只有cli-profile/默认profile,且当前配置项为agency模式时,根据其委托参数获取agency委托方的token,将该token设置到当前配置项中,并切换当前的配置项为token认证模式
 func changeAgencyProfileToTokenProfile(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
     if err := cliContext.command.customProfile.IsValid(); err != nil {
         return err
@@ -340,7 +326,7 @@ func replaceObtainAgencyTokenParam(authParam meta.UserParams, hasProjectId bool,
     return params, err
 }
 
-// 全局服务时，选择domain-id或者domain-name作为获取token时的scope参数
+// 全局服务时，选择domain-id和domain-name作为获取token时的scope参数
 func buildGlobalScopeForAgencyToken(authParam meta.UserParams, targetParams meta.UserParams) {
     agencyDomainIdKey, agencyDomainIdValue := config.GetReservedParamValue(authParam, config.AgencyDomainId)
     if agencyDomainIdKey != util.NullString {

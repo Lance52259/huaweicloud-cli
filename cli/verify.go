@@ -173,8 +173,10 @@ func checkMultiCmdInput(command *Command, checkParamSlice []string) bool {
 
 func getRequiredParams(command *Command) []meta.InnerParam {
     var requiredParams []meta.InnerParam
-    for index := 0; index < len(ParamsLib); index++ {
-        innerParam := ParamsLib[index]
+    if command.definition == nil || len(command.definition.Params) == 0 {
+        return requiredParams
+    }
+    for _, innerParam := range command.definition.Params {
         if innerParam.Position == string(path) {
             if strings.EqualFold(innerParam.ParamName, userProjectId) && !isSpecialCategory(command.serviceCategory) {
                 command.hasProjectIdParam = true
@@ -187,7 +189,6 @@ func getRequiredParams(command *Command) []meta.InnerParam {
             requiredParams = append(requiredParams, innerParam)
         }
     }
-
     return requiredParams
 }
 

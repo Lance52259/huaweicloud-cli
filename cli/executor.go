@@ -291,7 +291,6 @@ func constructCommand(command *Command, userParams meta.UserParams) (*meta.UserP
         return region, err
     }
     command.setServiceCustomOperation()
-    ParamsLib = getParamsLib(command.definition)
     return region, nil
 }
 
@@ -545,11 +544,6 @@ func doAutoCompleteCmd(ctx *Context) {
     closeAutoComplete()
 }
 
-// 获取API所有命令参数集合，部分API可能没有参数
-func getParamsLib(serverDefinition *meta.ApiDefinition) []meta.InnerParam {
-    return serverDefinition.Params
-}
-
 func transformMap(mapInterface map[interface{}]interface{}) map[string]interface{} {
     if mapInterface == nil {
         return nil
@@ -586,7 +580,7 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
     var templateBody = make(map[string]interface{})
     var err error
 
-    if apiDefinition.Request.Body == nil {
+    if apiDefinition == nil || apiDefinition.Request.Body == nil {
         return nil, nil
     }
 
@@ -813,8 +807,8 @@ func setParamValue(paramKey string, paramValue *meta.UserParamValue, bodyMap map
     return nil
 }
 
-func getInnerParam(paramKey string) (meta.InnerParam, error) {
-    for _, innerParam := range ParamsLib {
+func getInnerParam(paramKey string, paramLib []meta.InnerParam) (meta.InnerParam, error) {
+    for _, innerParam := range paramLib {
         if paramMach, _ := checkIsParamObject(innerParam.ParamName, paramKey); paramMach {
             return innerParam, nil
         }
@@ -823,7 +817,7 @@ func getInnerParam(paramKey string) (meta.InnerParam, error) {
 }
 
 // 使用原始的body体， 通过cli层级关系 填充json，然后删除空白的参数
-func buildBodyInner(userBodyParams meta.UserParams, bodyParams []string, bodyMap map[string]interface{}) (interface{}, error) {
+func buildBodyInner(userBodyParams meta.UserParams, bodyParams []string, bodyMap map[string]interface{}, paramLib []meta.InnerParam) (interface{}, error) {
     var validBody interface{}
     var param string
     var paramKey string
@@ -831,7 +825,7 @@ func buildBodyInner(userBodyParams meta.UserParams, bodyParams []string, bodyMap
         param = bodyParams[index]
         // 获取参数的key值
         paramKey, _ = getParamDetail(param)
-        innerParam, err := getInnerParam(paramKey)
+        innerParam, err := getInnerParam(paramKey, paramLib)
         if err != nil {
             return nil, util.UseError.FormatError(err)
         }

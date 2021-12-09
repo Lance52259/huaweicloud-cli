@@ -123,7 +123,7 @@ func buildExchangeTokenCtx(hasProjectIdParam bool, changeTokenCtx *Context, regi
     return checkAndGetAuthYaml(exchangeTokenApi, changeTokenCtx, regionValue)
 }
 
-func checkAndGetAuthYaml(apiName string, ctx *Context, regionValue *meta.UserParamValue) error {
+func checkAndGetAuthYaml(apiName string, getTokenCtx *Context, regionValue *meta.UserParamValue) error {
     authCommand := &Command{service: iamServer, operation: apiName, isAutoComplete: util.InteractiveMode}
     tempLang := util.RequestHeaderLang
     operationList, err := isOperationValid(authCommand)
@@ -148,10 +148,12 @@ func checkAndGetAuthYaml(apiName string, ctx *Context, regionValue *meta.UserPar
         return err
     }
     util.RequestHeaderLang = tempLang
-    if len(ctx.bodyParams) > 0 {
-        getAuthTemplate(authCommand.definition, ctx.bodyParams)
+    if len(getTokenCtx.bodyParams) > 0 {
+        if err = getAuthTemplate(authCommand.definition, getTokenCtx.bodyParams); err != nil {
+            return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_API_PARAM_CHANGED_ERROR, apiName))
+        }
     }
-    ctx.command = authCommand
+    getTokenCtx.command = authCommand
     return nil
 }
 
@@ -248,26 +250,26 @@ func getBodyMap(strArr []string, value string, outParamMap map[string]interface{
 }
 
 func getAuthBody(params meta.UserParams) map[string]interface{} {
-
     outParamMap := make(map[string]interface{})
     for paramKey, paramValue := range params {
         strArr := strings.Split(paramKey, util.Separator)
         getBodyMap(strArr, paramValue.Value, outParamMap)
     }
-
     return outParamMap
 }
 
-func getAuthTemplate(apiDef *meta.ApiDefinition, params meta.UserParams) {
-    var tmpParam meta.InnerParam
-    var tmpParams []meta.InnerParam
+func getAuthTemplate(apiDef *meta.ApiDefinition, params meta.UserParams) error {
     for paramKey := range params {
-        tmpParam.ParamName = paramKey
-        tmpParams = append(tmpParams, tmpParam)
+        if paramKey == authIdentityMethods {
+            paramKey = paramKey + ".1"
+        }
+        _, err := getInnerParam(paramKey, apiDef.Params)
+        if err != nil {
+            return err
+        }
     }
-
-    apiDef.Params = tmpParams
     apiDef.Request.Body = getAuthBody(params)
+    return nil
 }
 
 func getIamToken(authParam meta.UserParams, hasProjectIdParam bool, profile *config.Profile, regionValue *meta.UserParamValue) error {
@@ -281,9 +283,7 @@ func getIamToken(authParam meta.UserParams, hasProjectIdParam bool, profile *con
     if err != nil {
         return err
     }
-    err = profile.SetEncryptToken(config.XAuthTokenWithCli, token)
-    util.CLIDebug("Token obtained.")
-    return err
+    return profile.SetEncryptToken(config.XAuthTokenWithCli, token)
 }
 
 // 用原有token换取调用接口的token
@@ -364,9 +364,9 @@ func buildTempAKSKProfile(cliContext *Context, tempProfile *config.Profile) erro
     }
     err = config.SetAKSKAuthParam(cliContext.authParams, tempProfile)
     if err != nil {
-        return err
+        util.CliLogError(err)
     }
-    return nil
+    return err
 }
 
 // 根据命令中的用户名密码预构造临时profile
@@ -387,13 +387,10 @@ func createAndSetProfileByAccount(cliContext *Context, tempProfile *config.Profi
     if err := buildTempTokenProfile(cliContext, tempProfile); err != nil {
         return err
     }
-    // ParamsLib为全局变量，在getIamToken时会被修改。然后执行getLamToken操作后，需要恢复ParamsLib。
-    // 所以在做getIamToken之前，使用临时变量apiParamsLib保存paramsLib的值
-    apiParamsLib := ParamsLib
     if err := getIamToken(cliContext.authParams, cliContext.command.hasProjectIdParam, tempProfile, regionValue); err != nil {
         return err
     }
-    ParamsLib = apiParamsLib
+    util.CLIDebug("Token obtained.")
     cliContext.profile = tempProfile
     return nil
 }
@@ -430,4 +427,3 @@ func createAndSetProfileByToken(cliContext *Context, tempProfile *config.Profile
     cliContext.profile = tempProfile
     return nil
 }
-

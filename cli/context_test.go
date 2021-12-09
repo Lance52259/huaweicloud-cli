@@ -317,7 +317,6 @@ func TestAddProjectIdHeader(t *testing.T) {
 }
 
 func TestTransformParam(t *testing.T) {
-    tempParamLab := ParamsLib
     paramValue := &meta.UserParamValue{Value: "xxxx", HasParsed: true}
     context := initializeNewCLIContext()
     err := context.transformParam(config.UserNameWithCli, paramValue, true)
@@ -328,9 +327,9 @@ func TestTransformParam(t *testing.T) {
     assert.Len(t, context.authParams, 1)
     assert.Equal(t, "xxxx", context.authParams[config.UserNameWithCli].Value)
 
-    ParamsLib = []meta.InnerParam{
+    context.command.definition = &meta.ApiDefinition{Params: []meta.InnerParam{
         {ParamName: "test", Required: true, Position: paramPositionBody, ParamType: string(stringType)},
-    }
+    }}
     err = context.transformParam("test", paramValue, false)
     assert.Nil(t, err)
     if err != nil {
@@ -340,7 +339,7 @@ func TestTransformParam(t *testing.T) {
     assert.Equal(t, "xxxx", context.bodyParams["test"].Value)
 
     paramValue.ParamType = meta.SysAndApiTypeParam
-    ParamsLib = []meta.InnerParam{
+    context.command.definition.Params = []meta.InnerParam{
         {ParamName: config.UserName, Required: true, Position: paramPositionHeader, ParamType: string(stringType)},
     }
     err = context.transformParam(config.UserName, paramValue, true)
@@ -351,8 +350,6 @@ func TestTransformParam(t *testing.T) {
     assert.Len(t, context.headerParams, 1)
     assert.Len(t, context.authParams, 2)
     assert.Equal(t, "xxxx", context.headerParams[config.UserName].Value)
-
-    ParamsLib = tempParamLab
 }
 
 func TestCheckIsReservedParam(t *testing.T) {
