@@ -19,7 +19,7 @@ var obsNecessaryHeader = []string{headerContentMd5, HeaderContentType, headerDat
 // 生成AKSK模式下凭证
 func GetCredentialAKSK(request *http.Request, accessKey string, secretKey, securityToken string) error {
     if len(accessKey) == 0 || len(secretKey) == 0 {
-        return UseError.FormatError(GetMessageWithTwoParam(MSG_CONFIG_PARAM_EMPTY_ERROR, "AKSK", "cli-access-key,cli-secret-key"))
+        return UseError.FormatError(GetMessageWithTwoParam(MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, "AKSK", "cli-access-key,cli-secret-key"))
     }
     if len(securityToken) > 0 {
         // 添加临时token：临时token必须和临时AKSK同时使用

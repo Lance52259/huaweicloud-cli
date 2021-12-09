@@ -2,8 +2,10 @@
 package config
 
 import (
+    "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
+    "hwcloudcli/util"
     "os"
     "path/filepath"
     "testing"
@@ -73,22 +75,32 @@ func TestProfile_GetEncryptToken(t *testing.T) {
 func TestProfile_GetEncryptSecurityToken(t *testing.T) {
     _ = meta.SetDefaultPath()
     paramMap := meta.UserParams{
-        ProfileField:    &meta.UserParamValue{Value: "test", HasParsed: true},
-        Mode:            &meta.UserParamValue{Value: string(meta.XAuthToken), HasParsed: true},
-        SecurityToken:   &meta.UserParamValue{Value: "securityToken", HasParsed: true},
-        XAuthToken:      &meta.UserParamValue{Value: "XAuthToken", HasParsed: true},
-        Region:          &meta.UserParamValue{Value: "cn-north-1", HasParsed: true},
-        SystemProjectId: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
+        ProfileFieldWithCli:    &meta.UserParamValue{Value: "test", HasParsed: true},
+        ModeWithCli:            &meta.UserParamValue{Value: string(meta.XAuthToken), HasParsed: true},
+        SecurityTokenWithCli:   &meta.UserParamValue{Value: "securityToken", HasParsed: true},
+        XAuthTokenWithCli:      &meta.UserParamValue{Value: "XAuthToken", HasParsed: true},
+        RegionWithCli:          &meta.UserParamValue{Value: "cn-north-1", HasParsed: true},
+        SystemProjectIdWithCli: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
     }
     isSetErr, err := Set(paramMap)
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli+util.Comma+SecurityTokenWithCli)))
+    assert.True(t, isSetErr)
+
+    paramMap[AccessKeyWithCli] = &meta.UserParamValue{Value: "TESTACCESSKEYIDNUM01", HasParsed: true}
+    paramMap[SecretKeyWithCli] = &meta.UserParamValue{Value: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", HasParsed: true}
+    isSetErr, err = Set(paramMap)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.False(t, isSetErr)
 
-    p, err := GetProfile(paramMap[ProfileField].Value)
+    p, err := GetProfile(paramMap[ProfileFieldWithCli].Value)
     assert.Nil(t, err)
     securityToken, err := p.GetEncryptSecurityToken()
     assert.Nil(t, err)
-    assert.Equal(t, paramMap[SecurityToken].Value, securityToken)
+    assert.Equal(t, paramMap[SecurityTokenWithCli].Value, securityToken)
 
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
@@ -191,10 +203,11 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
     _ = meta.SetDefaultPath()
     paramMap := meta.UserParams{
         ProfileField:    &meta.UserParamValue{Value: "test", HasParsed: true},
-        Mode:            &meta.UserParamValue{Value: string(meta.XAuthToken), HasParsed: true},
+        Mode:            &meta.UserParamValue{Value: string(meta.AkSk), HasParsed: true},
         SecurityToken:   &meta.UserParamValue{Value: "securityToken", HasParsed: true},
         Region:          &meta.UserParamValue{Value: "cn-north-1", HasParsed: true},
-        XAuthToken:      &meta.UserParamValue{Value: "XAuthToken", HasParsed: true},
+        AccessKey:       &meta.UserParamValue{Value: "TESTACCESSKEYIDNUM01", HasParsed: true},
+        SecretKey:       &meta.UserParamValue{Value: "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", HasParsed: true},
         SystemProjectId: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
     }
     isSetErr, err := Set(paramMap)

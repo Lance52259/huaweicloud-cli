@@ -6,6 +6,8 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "os"
+    "path/filepath"
     "testing"
 )
 
@@ -62,7 +64,7 @@ func TestNewCLIContext(t *testing.T) {
     assert.Equal(t, "TESTACCESSKEYIDNUM01", context.authParams[config.AccessKey].Value)
     assert.Equal(t, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", context.authParams[config.SecretKey].Value)
     assert.Equal(t, "2b31ed520xxxxxxebedb6e57xxxxxxxx", context.authParams[userProjectId].Value)
-    assert.True(t, useAnonymousProfile([]string{config.AccessKey, config.SecretKey}, context.authParams))
+    assert.True(t, config.AnyTargetParamExist([]string{config.AccessKey, config.SecretKey}, context.authParams))
 }
 
 func TestPutParamToCtxByPosition(t *testing.T) {
@@ -112,7 +114,7 @@ func prepareContextForTest(commandStr []string) (*Context, error) {
     return context, err
 }
 
-func TestUseAnonymousProfile(t *testing.T) {
+func TestAccountAnonymousProfile(t *testing.T) {
     ctx, err := prepareContextForTest(commonServiceCmd)
     assert.Nil(t, err)
     if err != nil {
@@ -122,26 +124,58 @@ func TestUseAnonymousProfile(t *testing.T) {
     assert.Equal(t, "TESTACCESSKEYIDNUM01", ctx.authParams[config.AccessKey].Value)
     assert.Equal(t, "06057688bxxxxxxxxxxfc01fb35c740d", ctx.authParams[userProjectId].Value)
     assert.Equal(t, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", ctx.authParams[config.SecretKey].Value)
-    assert.True(t, useAnonymousProfile([]string{"access-key", "secret-key"}, ctx.authParams))
+    assert.True(t, config.AnyTargetParamExist([]string{"access-key", "secret-key"}, ctx.authParams))
 }
 
-func TestUseAnonymousParamCheck(t *testing.T) {
+func TestAllParamForAccountExist(t *testing.T) {
     ctx, err := prepareContextForTest(commonServiceCmd)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    checked := useAnonymousParamCheck(ctx.authParams)
-    assert.Equal(t, "cli-username,cli-password,cli-domain", checked)
+    err = allParamForAccountExist(ctx.authParams)
+    assert.NotNil(t, err)
 }
 
 func TestGetInputJsonFile(t *testing.T) {
     ctx := initializeNewCLIContext()
     err := ctx.getInputJsonFile()
     assert.Nil(t, err)
-    ctx.command.jsonInputInfo = &jsonInputInfo{key: config.JsonInputWithCli, value: "aa.bb.txt", content: &JsonInputMap{}}
+
+    ctx.command.jsonInputInfo = &jsonInputInfo{key: config.JsonInputWithCli, value: "test.txt", content: &JsonInputMap{}}
     err = ctx.getInputJsonFile()
     assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.command.jsonInputInfo.key, meta.JsonSuffix))
+
+    SetInnerRequestFlag()
+    _ = meta.SetDefaultPath()
+    content := "test"
+    filePath := filepath.Join(util.RootPath, "test.json")
+    err = os.WriteFile(filePath, []byte(content), 0600)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    ctx.command.jsonInputInfo.value = filePath
+    err = ctx.getInputJsonFile()
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, ctx.command.jsonInputInfo.key))
+
+    content = `{
+    "formData": {
+        "image_file": "images(1).jpg",
+            "attributes": "0,1,2,3"
+    }
+}`
+    err = os.WriteFile(filePath, []byte(content), 0600)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    ctx.command.jsonInputInfo.value = filePath
+    err = ctx.getInputJsonFile()
+    assert.Nil(t, err)
+    _ = os.Remove(filePath)
 }
 
 func TestGetInputProjectId(t *testing.T) {
@@ -384,9 +418,9 @@ func TestIsSpecialServiceApi(t *testing.T) {
 }
 
 func TestIsContainReservedParam(t *testing.T) {
-    standardParamKey := isContainReservedParam(config.PasswordWithCli, authReservedCommand)
+    standardParamKey := isContainReservedParam(config.PasswordWithCli, authReservedParams)
     assert.Equal(t, config.Password, standardParamKey)
-    standardParamKey = isContainReservedParam("aa", authReservedCommand)
+    standardParamKey = isContainReservedParam("aa", authReservedParams)
     assert.Equal(t, util.NullString, standardParamKey)
 
 }
@@ -413,12 +447,12 @@ func TestParseCliInputParam(t *testing.T) {
     assert.Equal(t, "token", paramMap[config.ModeWithCli].Value)
 }
 
-func TestCheckAuthTypes(t *testing.T) {
+func TestCheckSingleAuthParamGroup(t *testing.T) {
     ctx := &Context{}
-    assert.Nil(t, ctx.checkAuthTypes())
+    assert.Nil(t, ctx.checkSingleAuthParamGroup())
 
     ctx.authParams = meta.UserParams{config.XAuthTokenWithCli: &meta.UserParamValue{Value: "token", HasParsed: true}}
-    assert.Nil(t, ctx.checkAuthTypes())
+    assert.Nil(t, ctx.checkSingleAuthParamGroup())
 
     ctx.authParams = meta.UserParams{
         config.XAuthToken: &meta.UserParamValue{Value: "token", HasParsed: true},
@@ -427,7 +461,7 @@ func TestCheckAuthTypes(t *testing.T) {
         config.Domain:     &meta.UserParamValue{Value: "domain", HasParsed: true},
         config.AccessKey:  &meta.UserParamValue{Value: "ak", HasParsed: true},
     }
-    err := ctx.checkAuthTypes()
+    err := ctx.checkSingleAuthParamGroup()
     assert.NotNil(t, err)
     if assert.Error(t, err) {
         assert.Contains(t, err.Error(), "Token")
@@ -440,7 +474,7 @@ func TestCheckAuthTypes(t *testing.T) {
         config.AccessKey:         &meta.UserParamValue{Value: "ak", HasParsed: true},
         config.SecretKeyWithCli:  &meta.UserParamValue{Value: "sk", HasParsed: true},
     }
-    err = ctx.checkAuthTypes()
+    err = ctx.checkSingleAuthParamGroup()
     assert.NotNil(t, err)
     if assert.Error(t, err) {
         assert.Contains(t, err.Error(), "Token")

@@ -82,7 +82,7 @@ func checkAndSetOutputParams(optionParams meta.UserParams, command *Command) err
     outputValues := make(map[string]string)
     for _, outputFormatParam := range config.OutputFormatParams {
         paramKey, paramValue := config.GetReservedParamValue(optionParams, outputFormatParam)
-        if len(paramKey) > 0 {
+        if paramKey != util.NullString {
             if strings.TrimSpace(paramValue.Value) == util.NullString {
                 return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
             }
@@ -90,25 +90,31 @@ func checkAndSetOutputParams(optionParams meta.UserParams, command *Command) err
             config.SetOutputParamKey(command.Output, paramKey)
         }
     }
-    if len(outputValues[util.OutputWithCli]) != 0 {
+    if outputValues[util.OutputWithCli] != util.NullString {
         if err := config.CheckOutputFormatParams(outputValues, command.Output); err != nil {
             return err
         }
-        outputInfo := &util.Output{Format: outputValues[util.OutputWithCli], Query: outputValues[util.QueryWithCli], RowNumber: outputValues[config.OutputNum]}
+        outputInfo := &util.Output{
+            Format:    outputValues[util.OutputWithCli],
+            Query:     outputValues[util.QueryWithCli],
+            RowNumber: outputValues[config.OutputNum]}
         command.Output.QueryOutput = outputInfo
     } else {
-        if len(outputValues[config.JsonFilter]) != 0 {
-            if len(outputValues[config.OutputRows]) == 0 && len(outputValues[config.OutputCols]) == 0 && len(outputValues[config.OutputNum]) == 0 {
+        if outputValues[config.JsonFilter] != util.NullString {
+            if outputValues[config.OutputRows] == util.NullString &&
+                outputValues[config.OutputCols] == util.NullString &&
+                outputValues[config.OutputNum] == util.NullString {
                 command.Output.FilterExpression = outputValues[config.JsonFilter]
                 return nil
             }
             return fmt.Errorf(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
         }
-        if len(outputValues[config.OutputRows]) == 0 && len(outputValues[config.OutputCols]) == 0 {
+        if outputValues[config.OutputRows] == util.NullString && outputValues[config.OutputCols] == util.NullString {
             return nil
         }
-        if len(outputValues[config.OutputNum]) > 0 && !util.IsElemInSlice(outputValues[config.OutputNum], config.BoolValueList) {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, command.Output.TableNumKey, util.LeftBracket+strings.Join(config.BoolValueList, util.VerticalLine)+util.RightBracket))
+        if outputValues[config.OutputNum] != util.NullString && !util.IsElemInSlice(outputValues[config.OutputNum], config.BoolValueList) {
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, command.Output.TableNumKey,
+                util.LeftBracket+strings.Join(config.BoolValueList, util.VerticalLine)+util.RightBracket))
         }
         command.Output.OutputFormat = util.TableFormat
         cols, rows := config.GetColAndRowValues(outputValues)
@@ -473,12 +479,12 @@ func preProcessCommand(commandStr []string) {
     // 把非参数字段移动到参数前
     optionIdx := 0
     for index := 0; index < len(commandStr); index++ {
-        if !isParam(commandStr[index]) {
+        if !isParam(commandStr[index]) && !isNoValueParam(commandStr[index]) {
             continue
         }
         optionIdx = index
         for ii := optionIdx + 1; ii < len(commandStr); ii++ {
-            if !isParam(commandStr[ii]) {
+            if !isParam(commandStr[ii]) && !isNoValueParam(commandStr[ii]) {
                 commandStr[ii], commandStr[optionIdx] = commandStr[optionIdx], commandStr[ii]
                 break
             }
@@ -533,7 +539,7 @@ func checkTimeoutParams(context *Context) error {
         currentProfile, err := getApiCommandCustomProfile(*(context.command), context.inputParams, config.ReadTimeout)
         if err != nil {
             profileKey, _ := config.GetReservedParamValue(context.inputParams, config.ProfileField)
-            if profileKey == util.NullString && isConfigNotExistError(err.Error()) {
+            if profileKey == util.NullString && config.NoConfigExistError(err.Error()) {
                 util.CLIDebug(fmt.Sprintf("Read and connection timeouts are %gs and %gs respectively.", config.TimeoutMap[config.ReadTimeout].Seconds(), config.TimeoutMap[config.ConnectTimeout].Seconds()))
                 return nil
             }

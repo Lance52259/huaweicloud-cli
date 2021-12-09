@@ -124,7 +124,7 @@ func setDomainIdByRemote(cliContext *Context, profile *config.Profile, regionVal
             return
         }
     }
-    if err = profile.SetDomainId(config.DomainId, domainId); err != nil {
+    if err = profile.SetDomainId(config.DomainIdWithCli, domainId); err != nil {
         util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
         util.DebugAndLog("Incorrect domain ID.")
         return

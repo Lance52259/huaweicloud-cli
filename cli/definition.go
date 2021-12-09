@@ -17,8 +17,9 @@ const (
     meetingServer = "Meeting"
 
     // 接口名称
-    getTokenByPasswordApi = "KeystoneCreateUserTokenByPassword/v3"
-    exchangeTokenApi      = "KeystoneCreateScopedToken/v3"
+    getAccountTokenApi = "KeystoneCreateUserTokenByPassword/v3"
+    exchangeTokenApi   = "KeystoneCreateScopedToken/v3"
+    getAgencyTokenApi  = "KeystoneCreateAgencyToken/v3"
     // Obs path 参数
     objectName = "objectName"
     // 参数项目id  配置中的项目id systemProjectId 在config包中定义
@@ -156,23 +157,6 @@ var (
         meta.RegionCacheType:    util.MSG_GET_API_REGION_LIST_ERROR,
     }
 
-    confParameters = map[string][]string{
-        config.SetOperation:    configureSetParamForComplete,
-        config.ListOperation:   configureListParamForComplete,
-        config.ShowOperation:   configureShowParamForComplete,
-        config.DeleteOperation: configureDeleteParamForComplete,
-        config.ClearOperation:  config.NonParam,
-    }
-
-    logParameters = map[string][]string{
-        config.SetOperation: logParam,
-    }
-
-    templateParameters = map[string][]string{
-        config.ListOperation:     templateListParamForComplete,
-        config.DownloadOperation: templateDownloadParamForComplete,
-    }
-
     systemOperationSuggests = map[string]func() []prompt.Suggest{
         configureOperate:    buildConfigureOperateSuggests,
         autoCompleteOperate: buildAutoCompleteOperateSuggests,
@@ -191,10 +175,10 @@ var (
     }
 
     systemParamMap = map[string]map[string][]string{
-        configureOperate: config.ConfigureParams,
-        logOperate:       config.LogParams,
-        templateOperate:  config.TemplateParams,
-        updateOperate:    config.UpdateParams,
+        configureOperate: config.ConfigureCmdParams,
+        logOperate:       config.LogCmdParams,
+        templateOperate:  config.TemplateCmdParams,
+        updateOperate:    config.UpdateCmdParams,
     }
 
     templateOperationHelpMap = map[string]func(io.Writer){
@@ -273,39 +257,8 @@ const (
 )
 
 const (
-    paramAccessKeyWithCli      = "--cli-access-key"
-    paramSecretKeyWithCli      = "--cli-secret-key"
-    paramRegionWithCli         = "--cli-region"
-    paramProjectIdWithCli      = "--cli-project-id"
-    paramProfileWithCli        = "--cli-profile"
-    paramLangWithCli           = "--cli-lang"
-    paramXAuthTokenWithCli     = "--cli-x-auth-token"
-    paramModeWithCli           = "--cli-mode"
-    paramSecurityTokenWithCli  = "--cli-security-token"
-    paramJsonInputWithCli      = "--cli-jsonInput"
-    paramUserNameWithCli       = "--cli-username"
-    paramPasswordWithCli       = "--cli-password"
-    paramDomainWithCli         = "--cli-domain"
-    paramDomainIdWithCli       = "--cli-domain-id"
-    paramConnectTimeOutWithCli = "--cli-connect-timeout"
-    paramReadTimeOutWithCli    = "--cli-read-timeout"
-    paramHelp                  = "--help"
-    paramRetryCountWithCli     = "--cli-retry-count"
-    paramLevel                 = "--level"
-    paramMaxFileSize           = "--max-file-size"
-    paramMaxFileNum            = "--max-file-num"
-    paramRetentionPeriod       = "--retention-period"
-    paramTemplateId            = "--template-id"
-    paramDownloadPath          = "--download-path"
-    paramCustomFlagWithCli     = "--cli-custom"
-    paramCustomKeyWithCli      = "--cli-custom-key"
-    paramSkipSecureVerify      = "--cli-skip-secure-verify"
-    paramOutputWithCli         = "--cli-output"
-    paramQueryWithCli          = "--cli-query"
-    paramNumWithCli            = "--cli-output-num"
-)
-
-const (
+    paramRegionWithCli   = "--cli-region"
+    paramHelp            = "--help"
     paramRegionEqual     = "--region="
     promptDefaultInitLen = 7
     promptDefaultMaxNum  = 10
@@ -318,29 +271,12 @@ const (
 )
 
 var (
-    paramCommandForComplete = []string{paramHelp, util.ParamDebug, util.ParamDryRun, util.ParamInteractive, paramRegionWithCli,
-        paramProjectIdWithCli, paramProfileWithCli, paramModeWithCli, paramJsonInputWithCli, paramAccessKeyWithCli,
-        paramSecretKeyWithCli, paramSecurityTokenWithCli, paramXAuthTokenWithCli, paramUserNameWithCli, paramPasswordWithCli,
-        paramDomainWithCli, paramDomainIdWithCli, paramReadTimeOutWithCli, paramConnectTimeOutWithCli, paramRetryCountWithCli,
-        paramOutputWithCli, paramQueryWithCli, paramNumWithCli, paramSkipSecureVerify}
-    authReservedCommand = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
-        config.Domain, config.XAuthToken, config.SecurityToken, config.SystemProjectId, userProjectId}
+    authReservedParams = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
+        config.Domain, config.XAuthToken, config.SecurityToken, config.SystemProjectId, userProjectId, config.AgencyDomainId,
+        config.AgencyDomainName, config.AgencyName, config.SourceProfile}
     systemCommand = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate,
         logOperate, templateOperate}
-    configureSetParamForComplete = []string{paramProfileWithCli, paramModeWithCli, paramRegionWithCli, paramAccessKeyWithCli,
-        paramSecretKeyWithCli, paramXAuthTokenWithCli, paramSecurityTokenWithCli, paramLangWithCli, paramProjectIdWithCli,
-        paramDomainIdWithCli, paramCustomFlagWithCli, paramConnectTimeOutWithCli, paramReadTimeOutWithCli,
-        paramRetryCountWithCli, paramSkipSecureVerify}
-    configureShowParamForComplete   = []string{paramProfileWithCli, paramCustomFlagWithCli, paramOutputWithCli, paramQueryWithCli, paramNumWithCli}
-    configureListParamForComplete   = []string{paramCustomFlagWithCli, paramOutputWithCli, paramQueryWithCli, paramNumWithCli}
-    configureDeleteParamForComplete = []string{paramProfileWithCli, paramCustomFlagWithCli, paramCustomKeyWithCli}
-    logParam                        = []string{paramLevel, paramMaxFileNum, paramMaxFileSize, paramRetentionPeriod}
-    templateListParamForComplete    = []string{paramProfileWithCli, paramSkipSecureVerify, paramOutputWithCli, paramQueryWithCli,
-        paramNumWithCli, paramReadTimeOutWithCli, paramConnectTimeOutWithCli}
-    templateDownloadParamForComplete = []string{paramTemplateId, paramDownloadPath, paramProfileWithCli, paramSkipSecureVerify,
-        paramReadTimeOutWithCli, paramConnectTimeOutWithCli}
-    updateParamForComplete = []string{paramProfileWithCli, paramSkipSecureVerify, paramReadTimeOutWithCli, paramConnectTimeOutWithCli}
-    requestMethodList      = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
+    requestMethodList = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
         util.HeadMethod, util.OptionsMethod, util.TraceMethod}
     authRequestHeader    = []string{config.XAuthToken, util.HeaderStsTokenObs, util.HeaderAuth, util.SecurityTokenHeader}
     cliNoValueParamList  = []string{paramHelp, util.ParamDebug, yes, clear, util.ParamDryRun, util.ParamInteractive}
@@ -352,14 +288,12 @@ var (
         "Live/CreateDomain/v1", "NoSQL/CreateInstance/v3", "RDS/CreateInstance/v3", "SMS/UpdateMigproject/v3"}
     customizeBodyApis = []string{"Meeting/AddToPersonalSpace/v1", "Meeting/ShowMeetingFileList/v1",
         "FunctionGraph/InvokeFunction/v2", "FunctionGraph/AsyncInvokeFunction/v2", "FunctionGraph/AsyncInvokeReservedFunction/v2"}
-    AkSkAuthentication  = []string{config.AccessKey, config.SecretKey, config.SecurityToken}
-    userAuthentication  = []string{config.UserName, config.Password, config.Domain}
-    TokenAuthentication = []string{config.XAuthToken}
-    OptionsLibForHelp   = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli,
+    OptionsLibForHelp = []string{config.Help, config.Debug, config.DryRun, config.Interactive, config.RegionWithCli,
         config.AccessKeyWithCli, config.SecretKeyWithCli, config.XAuthTokenWithCli, config.SecurityTokenWithCli,
         config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
         config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
-        config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli, config.SkipSecureVerify}
+        config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli,
+        config.SkipSecureVerify, config.AgencyDomainId, config.AgencyDomainName, config.AgencyName, config.SourceProfile}
     commonOptionsForHelp         = []string{config.Help, config.Debug, config.Interactive}
     autoCompleteOperationHelpMap = map[string]func(io.Writer){
         config.On:  autoCompleteOnHelp,

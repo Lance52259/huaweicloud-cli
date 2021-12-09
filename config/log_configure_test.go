@@ -22,23 +22,23 @@ func TestCheckLevel(t *testing.T) {
 
 func TestCheckIntTypeParam(t *testing.T) {
     paramValue := &meta.UserParamValue{Value: "test", IsEncrypt: false, IsCustom: false, HasParsed: false}
-    err := checkIntTypeParam(maxFileSize, paramValue)
+    err := checkIntTypeParam(MaxFileSize, paramValue)
     assert.NotNil(t, err)
     paramValue = &meta.UserParamValue{Value: "-10", IsEncrypt: false, IsCustom: false, HasParsed: false}
-    err = checkIntTypeParam(maxFileSize, paramValue)
+    err = checkIntTypeParam(MaxFileSize, paramValue)
     assert.NotNil(t, err)
     paramValue = &meta.UserParamValue{Value: "10", IsEncrypt: false, IsCustom: false, HasParsed: false}
-    err = checkIntTypeParam(maxFileSize, paramValue)
+    err = checkIntTypeParam(MaxFileSize, paramValue)
     assert.Nil(t, err)
     assert.Equal(t, 10, paramValue.IntValue)
 }
 
 func TestSetLogConfig(t *testing.T) {
     paramMap := make(meta.UserParams)
-    paramMap[maxFileSize] = &meta.UserParamValue{Value: "10", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 10}
-    paramMap[maxFileNum] = &meta.UserParamValue{Value: "3", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 3}
+    paramMap[MaxFileSize] = &meta.UserParamValue{Value: "10", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 10}
+    paramMap[MaxFileNum] = &meta.UserParamValue{Value: "3", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 3}
     paramMap[Level] = &meta.UserParamValue{Value: "4", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 4}
-    paramMap[retentionPeriod] = &meta.UserParamValue{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 30}
+    paramMap[RetentionPeriod] = &meta.UserParamValue{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: false, IntValue: 30}
     result := SetLogConfig(paramMap)
     assert.Nil(t, result)
 }

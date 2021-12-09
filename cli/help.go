@@ -19,7 +19,6 @@ import (
 const groupsStr = "groups"
 
 func optionHelp(write io.Writer, flag bool) {
-    nextSpaceStr := util.SpaceStr + util.SpaceStr
     params := commonOptionsForHelp
     splitTag := util.Tabs
     if flag {
@@ -29,6 +28,7 @@ func optionHelp(write io.Writer, flag bool) {
     } else {
         util.WritePrint(write, "%s\n", util.GetMessage(util.MSG_COMMON_OPTIONS_TIP))
     }
+    reservedParamOptions := config.GetSysParamDescTip()
     for index := 0; index < len(params); index++ {
         param := params[index]
         if isNoValueParam(util.ParamPrefix + param) {
@@ -38,16 +38,16 @@ func optionHelp(write io.Writer, flag bool) {
         } else {
             util.WritePrint(write, "  --%v"+splitTag, param)
         }
-        if val, ok := config.ReservedParamOptions[param]; ok {
-            printTip(nextSpaceStr, val, write)
+        if val, ok := reservedParamOptions[param]; ok {
+            printTip(util.FourSpaceStr, val, write)
         } else {
-            util.WritePrint(write, "%s%s\n", nextSpaceStr, param)
+            util.WritePrint(write, "%s%s\n", util.FourSpaceStr, param)
         }
     }
 }
 
 func printTip(str, messageTip string, write io.Writer) {
-    util.WritePrint(write, "%s%s\n", str, util.GetMessage(messageTip))
+    util.WritePrint(write, "%s%s\n", str, messageTip)
 }
 
 func serviceSupport(context *Context) {
@@ -125,44 +125,81 @@ func printCLILogo(write io.Writer) {
     util.WritePrint(write, "%s\n\n", "Welcome to HCloud CLI!")
 }
 
-func getUsage(param *meta.InnerParam, serviceCategory string) string {
-    param.Usage = strings.Trim(param.Usage, util.OneSpaceStr)
-    param.Usage = strings.Trim(param.Usage, util.NewlineSeparator)
-    tmpArr := strings.Split(param.Usage, util.NewlineSeparator)
-    // 枚举值不为空的，则把所有的描述信息都打印出来；枚举值为空的，默认只打印第一句描述信息，防止描述信息太长，凌乱
-    if len(param.EnumValue) != 0 {
-        var str string
-        for index := 0; index < len(tmpArr); index++ {
-            if index != 0 {
-                str += util.SpaceStr + util.SpaceStr
+func getUsage(param *meta.InnerParam, serviceCategory, symbol string) string {
+    usageArr := strings.Split(strings.Trim(param.Usage, util.NewlineSeparator), util.NewlineSeparator)
+    var usage bytes.Buffer
+    var buffer bytes.Buffer
+    for index, desc := range usageArr {
+        buffer.Reset()
+        desc = strings.TrimSpace(desc)
+        if desc == util.NullString || desc == ">" {
+            continue
+        }
+        if index == 0 {
+            buffer.WriteString(desc)
+            if !strings.HasSuffix(desc, symbol) {
+                buffer.WriteString(symbol)
             }
-            str += tmpArr[index]
-            if index != len(tmpArr)-1 {
-                str += util.NewlineSeparator
+            buffer.WriteString(buildEnumStr(param))
+        } else {
+            buffer.WriteString(util.FourSpaceStr)
+            buffer.WriteString(desc)
+        }
+        usage.WriteString(buffer.String())
+        if index < len(usageArr)-1 {
+            usage.WriteString(util.NewlineSeparator)
+        }
+    }
+    paramUsage := usage.String()
+    if isNeedChangeDescription(param, serviceCategory) {
+        if paramUsage != util.NullString && !strings.HasSuffix(paramUsage, symbol) {
+            paramUsage += symbol
+        }
+        paramUsage += getRegionOrProjectUsage(config.SystemProjectIdWithCli)
+    }
+    return paramUsage
+}
+
+// 以 [ax|bx|cx] 格式列举参数的枚举取值；当参数名称中有[N]或{*}时，提示参数的输入格式
+func buildEnumStr(param *meta.InnerParam) string {
+    message := util.NullString
+    if len(param.EnumValue) > 0 {
+        message += util.LeftBracket
+        for index, enum := range param.EnumValue {
+            enum, err := util.InterfaceToString(param.ParamName, enum)
+            if err != nil {
+                continue
+            }
+            message += enum
+            if index < len(param.EnumValue)-1 {
+                message += util.VerticalLine
             }
         }
-        return str
+        message += util.RightBracket
     }
-    splitSymbol := "。"
-    if util.Language == util.LangEn {
-        splitSymbol = util.Separator
+    if strings.Contains(param.ParamName, util.ParamObject) || strings.Contains(param.ParamName, util.ParamArray) {
+        formatStr := util.NullString
+        splits := strings.Split(param.ParamName, util.Separator)
+        objectIndex := 1
+        for index, split := range splits {
+            if split == util.ParamObject {
+                formatStr += "key" + strconv.Itoa(objectIndex)
+                objectIndex++
+            } else if split == util.ParamArray {
+                formatStr += "1"
+            } else {
+                formatStr += split
+            }
+            if index < len(splits)-1 {
+                formatStr += util.Separator
+            }
+        }
+        if message != util.NullString {
+            return message + util.OneSpaceStr + util.GetMessageWithOneParam(util.MSG_PARAM_OBJECT_FORMAT_TIP, formatStr)
+        }
+        return util.GetMessageWithOneParam(util.MSG_PARAM_OBJECT_FORMAT_TIP, formatStr)
     }
-    usageArr := strings.Split(tmpArr[0], splitSymbol)
-    str := usageArr[0]
-    var prefix string
-    if str != util.NullString {
-        prefix = splitSymbol
-    }
-
-    if isNeedChangeDescription(param, serviceCategory) {
-        str += prefix + getRegionOrProjectUsage(config.SystemProjectIdWithCli)
-    }
-
-    if param.ParamType == string(objectType) {
-        str += prefix + "格式为--key1=value1 --key2=value2 ..."
-    }
-
-    return str
+    return message
 }
 
 func getRequired(param *meta.InnerParam) (paramValue string) {

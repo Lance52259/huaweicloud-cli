@@ -491,16 +491,17 @@ func updateOperationHelp(ctx *Context) {
     command := "hcloud update [--cli-profile=profileName --cli-skip-secure-verify=false]"
     param := config.Params + config.Colon
     fmt.Fprintf(ctx.Write, "\n%s\n%s\n\n%s\n%s\n\n%s\n", desc, tip, usage, command, param)
-    for _, param := range config.UpdateParamForCheck {
+    reservedParamOptions := config.GetSysParamDescTip()
+    for _, param := range config.UpdateParams {
         if standardParamWithCli, ok := config.ReservedParamLib[param]; ok {
             param = standardParamWithCli
         }
-        if util.IsElemInSlice(param, config.IntTypeParamForHelp) {
-            util.WritePrint(ctx.Write, "  --%v\n    optional    int       %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
-        } else if util.IsElemInSlice(param, config.BooleanTypeParamForHelp) {
-            util.WritePrint(ctx.Write, "  --%v\n    optional    bool      %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
+        if util.IsElemInSlice(param, config.IntTypeParams) {
+            util.WritePrint(ctx.Write, "  --%v\n    optional    int       %v\n", param, reservedParamOptions[param])
+        } else if util.IsElemInSlice(param, config.BoolTypeParams) {
+            util.WritePrint(ctx.Write, "  --%v\n    optional    bool      %v\n", param, reservedParamOptions[param])
         } else {
-            util.WritePrint(ctx.Write, "  --%v\n    optional    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
+            util.WritePrint(ctx.Write, "  --%v\n    optional    string    %v\n", param, reservedParamOptions[param])
         }
     }
 }

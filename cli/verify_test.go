@@ -781,27 +781,27 @@ func TestCheckCompParamFormatAndDup(t *testing.T) {
 func TestCheckSystemParamKey(t *testing.T) {
     paramMap := make(meta.UserParams)
     operation := "init"
-    err := checkSystemParamKey(paramMap, config.ConfigureParams[operation])
+    err := checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
     assert.Nil(t, err)
 
     operation = "set"
     paramMap[config.Region] = &meta.UserParamValue{Value: "xxx", HasParsed: true}
-    err = checkSystemParamKey(paramMap, config.ConfigureParams[operation])
+    err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
     assert.Nil(t, err)
     delete(paramMap, config.Region)
 
     operation = "show"
     paramMap[config.ProfileField] = &meta.UserParamValue{Value: "test", HasParsed: true}
-    err = checkSystemParamKey(paramMap, config.ConfigureParams[operation])
+    err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
     assert.Nil(t, err)
 
     operation = "delete"
-    err = checkSystemParamKey(paramMap, config.ConfigureParams[operation])
+    err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
     assert.Nil(t, err)
 
     operation = "list"
     paramMap[config.OutputRows] = &meta.UserParamValue{Value: "profiles", HasParsed: true}
     delete(paramMap, config.ProfileField)
-    err = checkSystemParamKey(paramMap, config.ConfigureParams[operation])
+    err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
     assert.Nil(t, err)
 }

@@ -77,6 +77,7 @@ const (
     NullString          = ""
     OneSpaceStr         = " "
     SpaceStr            = "  "
+    FourSpaceStr        = "    "
     binarySuffix        = ".exe"
     pathEnvironmentVar  = "PATH"
     ParamDebug          = "--debug"

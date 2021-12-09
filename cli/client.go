@@ -94,9 +94,6 @@ func verificationSkipSecureVerify() (bool, error) {
     return ClientSkipSecureVerify.isSkipSecureVerify, nil
 }
 
-func isConfigNotExistError(errMess string) bool {
-    return errMess == fmt.Sprint(util.UseError, util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR))
-}
 
 // 跳过证书时，记录日志
 func recordSkipLog() {
@@ -133,7 +130,7 @@ func setProfileForCommandByParam() (bool, error) {
         profile, err = config.LoadCurrentProfile()
         if err != nil {
             // 此处的true标识未设置配置项
-            return isConfigNotExistError(err.Error()), err
+            return config.NoConfigExistError(err.Error()), err
         }
     } else {
         profile, err = getApiCommandCustomProfileByParam(profileKey, *ClientSkipSecureVerify.command, profileValue)

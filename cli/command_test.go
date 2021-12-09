@@ -28,9 +28,9 @@ Params:
   --cli-region
     required    string    当前可调用的区域.若命令中未输入,将使用当前配置项中的cli-region
   --account
-    required    string    用户账号(华为云会议账号)
+    required    string    用户账号(华为云会议账号)。
   --clientType
-    required    integer    登录客户端类型
+    required    integer    登录客户端类型。
 `
 
 var expect2 = `

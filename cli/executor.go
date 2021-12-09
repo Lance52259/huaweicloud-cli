@@ -1035,15 +1035,16 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
     if cliContext.command.customProfile == nil {
         tempProfile, err := getCurrentProfile(cliContext.options)
         if err != nil {
-            agencyProfile, agencyErr := getEcsAgencyTempAKSK()
+            agencyProfile, agencyErr := buildEcsAgencyProfile()
             if agencyErr != nil {
                 return err
             }
-            tempProfile = agencyProfile
+            cliContext.command.customProfile = agencyProfile
+        } else {
+            cliContext.command.customProfile = &tempProfile
         }
-        cliContext.command.customProfile = &tempProfile
     }
-    profile := *(cliContext.command.customProfile)
+    profile := cliContext.command.customProfile
     modeKey, modeValue := config.GetReservedParamValue(cliContext.options, config.Mode)
     if err := profile.SetAuthMode(modeKey, modeValue.Value); err != nil {
         return err
@@ -1051,30 +1052,31 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
     if tempProfile.Region != util.NullString {
         profile.Region = tempProfile.Region
     }
-
     if tempProfile.ProjectId != util.NullString {
         profile.ProjectId = tempProfile.ProjectId
     }
-
-    if profile.ProjectId == util.NullString && cliContext.command.hasProjectIdParam && profile.AuthMode == meta.AkSk {
-        setProjectIdByRemote(cliContext, &profile, regionValue)
-    }
-
     if tempProfile.DomainId != util.NullString {
         profile.DomainId = tempProfile.DomainId
     }
-
-    if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, &profile, regionValue); err != nil {
+    if profile.AuthMode == meta.EcsAgency {
+        if err := getEcsAgencyTempAKSK(profile); err != nil {
+            return err
+        }
+    }
+    if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, profile, regionValue); err != nil {
         util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
         util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
         util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
     }
-
+    if profile.AuthMode == meta.Agency {
+        if err := changeAgencyProfileToTokenProfile(cliContext, tempProfile, regionValue); err != nil {
+            return err
+        }
+    }
     if err := profile.IsValid(); err != nil {
         return util.UseError.FormatError(err)
     }
-
-    cliContext.profile = &profile
+    cliContext.profile = profile
     return nil
 }
 

@@ -3,7 +3,6 @@ package config
 
 import (
     "bufio"
-    "bytes"
     "encoding/json"
     "fmt"
     "golang.org/x/term"
@@ -16,7 +15,6 @@ import (
     "regexp"
     "strconv"
     "strings"
-    "time"
 )
 
 type Configuration struct {
@@ -104,75 +102,6 @@ func (conf *Configuration) isEmpty() bool {
     return len(conf.Profiles) == 0
 }
 
-func (conf *Configuration) setLanguage(language string) {
-    conf.Language = language
-}
-
-func saveConfiguration(configuration Configuration) error {
-    // 修改明文字段为密文
-    cipherKey, err := LoadCipherKey()
-    if err != nil {
-        return err
-    }
-    nonceStr := configuration.Nonce
-    if nonceStr == util.NullString || nonceStr == util.Nonce {
-        // 使用新的盐值加密AK、SK、Token信息
-        if err := changeNonce(&configuration); err != nil {
-            util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-            return util.CliError.FormatError(err)
-        }
-    }
-
-    // 获取用于加密的根密钥
-    nonceStr = configuration.Nonce
-    rootCryptKey := util.CreateCryptKey(cipherKey.roots, nonceStr)
-    decryptCryptKey := configuration.Crypter
-    cryptKey, err := getEncryptCryptKey(decryptCryptKey, rootCryptKey, nonceStr)
-    if err != nil {
-        util.CLIDebug("Failed to obtain message when saving configuration file.")
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR)))
-        return util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
-    }
-    configuration.Crypter = cryptKey
-    configBytes, err := json.MarshalIndent(configuration, util.NullString, util.Tabs)
-    if err != nil {
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR)))
-        return util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
-    }
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    if err = ioutil.WriteFile(configPath, configBytes, 0600); err != nil {
-        if os.IsPermission(err) {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, configPath))
-        }
-        if os.IsNotExist(err) {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, configPath))
-        }
-        if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, configPath))
-        }
-        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
-    }
-    return nil
-}
-
-// 写入配置文件到本地，并根据异常返回相应信息
-func writeConfigureFileToLocal(filename string, data []byte, perm os.FileMode) error {
-    err := ioutil.WriteFile(filename, data, perm)
-    if err != nil {
-        if os.IsPermission(err) {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.GetRootPath()))
-        }
-        if os.IsNotExist(err) {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.GetRootPath()))
-        }
-        if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.GetRootPath()))
-        }
-        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
-    }
-    return nil
-}
-
 // 切换nonce
 func changeNonce(configuration *Configuration) error {
     nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
@@ -193,13 +122,13 @@ func changeNonce(configuration *Configuration) error {
     configuration.Profiles = []Profile{}
     for _, profile := range newProfiles {
         profile.config = configuration
-        if err := profile.SetEncryptAkAndSk(AccessKey, profile.AccessKeyId, SecretKey, profile.SecretAccessKey); err != nil {
+        if err := profile.SetEncryptAkAndSk(AccessKeyWithCli, profile.AccessKeyId, SecretKeyWithCli, profile.SecretAccessKey); err != nil {
             return err
         }
-        if err := profile.SetEncryptToken(XAuthToken, profile.XAuthToken); err != nil {
+        if err := profile.SetEncryptToken(XAuthTokenWithCli, profile.XAuthToken); err != nil {
             return err
         }
-        if err := profile.SetEncryptSecurityToken(SecurityToken, profile.SecurityToken); err != nil {
+        if err := profile.SetEncryptSecurityToken(SecurityTokenWithCli, profile.SecurityToken); err != nil {
             return err
         }
         configuration.Profiles = append(configuration.Profiles, profile)
@@ -274,6 +203,10 @@ func deleteConfiguration() {
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     rootPath := filepath.Join(meta.GetRootPath(), cipherRoot)
     util.RemovePath(cipherPath, configPath, rootPath)
+}
+
+func NoConfigExistError(errMess string) bool {
+    return errMess == fmt.Sprint(util.UseError, util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR))
 }
 
 // 获取指定profile信息
@@ -531,7 +464,7 @@ func InteractiveInitConfig(params meta.UserParams) {
 
     util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, SupportAuthUrl))
     util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_TIP, SupportAuthUrl))
-    key := configureInitParamForCheck
+    key := configureInitParams
     length := len(key)
     paramMap := make(meta.UserParams, length)
     for index := 0; index < length; index++ {
@@ -575,322 +508,6 @@ func isNeedInit(cipherPath, configPath, rootPath string) bool {
     return true
 }
 
-// 判断是否存在该路径
-func IsPathExist(paths ...string) bool {
-    for _, path := range paths {
-        if _, err := os.Stat(path); !os.IsNotExist(err) {
-            if err != nil {
-                util.CLIDebug("Failed to check whether the file path exists.")
-            }
-            return true
-        }
-    }
-    return false
-}
-
-// 判断map中某个key是否存在及它的值是否为空
-func IsKeyEmpty(paramMap map[string]string, key string) bool {
-    paramValue, ok := paramMap[key]
-    return !ok || paramValue == util.NullString
-}
-
-func getMode(isAkSkEmpty bool) string {
-    if isAkSkEmpty {
-        return string(meta.XAuthToken)
-    }
-    return string(meta.AkSk)
-}
-
-func checkNewSet(paramMap meta.UserParams) error {
-    accessKeyName, accessKeyValue := GetReservedParamValue(paramMap, AccessKey)
-    secretKeyName, secretKeyValue := GetReservedParamValue(paramMap, SecretKey)
-    xAuthTokenKey, xAuthTokenValue := GetReservedParamValue(paramMap, XAuthToken)
-    if (accessKeyName == util.NullString || secretKeyName == util.NullString) && xAuthTokenKey == util.NullString {
-        return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR))
-    }
-    modeKey, modeValue := GetReservedParamValue(paramMap, Mode)
-    if modeKey == util.NullString {
-        modeValue.Value = getMode(accessKeyName == util.NullString && secretKeyName == util.NullString)
-        paramMap[Mode] = modeValue
-        return nil
-    }
-    if (len(accessKeyValue.Value) == 0 || len(secretKeyValue.Value) == 0) && modeValue.Value == string(meta.AkSk) {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
-    }
-
-    if len(xAuthTokenValue.Value) == 0 && modeValue.Value == string(meta.XAuthToken) {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthTokenWithCli))
-    }
-    return nil
-}
-
-// 如果要修改AK/SK,需要校验之前的AK/SK参数
-func checkOldAkSk(accessParamValue, secretParamValue string, profile *Profile) error {
-    if len(profile.AccessKeyId) == 0 {
-        return nil
-    }
-    accessKeyId, err := profile.GetEncryptAccessKeyId()
-    if err != nil {
-        return err
-    }
-    secretAccessKey, err := profile.GetEncryptSecretAccessKey()
-    if err != nil {
-        return err
-    }
-    if accessKeyId == accessParamValue && secretAccessKey == secretParamValue {
-        return nil
-    }
-
-    accessKey := util.Anonymize(accessKeyId)
-    util.Warnln(util.GetMessageWithOneParam(util.MSG_AKSK_OVERWRITE_TIP, accessKey))
-    return nil
-}
-
-func setProfileValue(paramMap meta.UserParams, profile *Profile) error {
-    _, profileName := GetReservedParamValue(paramMap, ProfileField)
-    profile.setProfileName(profileName.Value)
-    modeKey, modeValue := GetReservedParamValue(paramMap, Mode)
-    if err := profile.SetAuthMode(modeKey, modeValue.Value); err != nil {
-        return err
-    }
-    if err := setAuthParam(paramMap, profile); err != nil {
-        return err
-    }
-    if _, regionValue := GetReservedParamValue(paramMap, Region); regionValue.Value != util.NullString {
-        profile.Region = regionValue.Value
-    }
-
-    retryCountParamKey, retryCountParamValue := GetReservedParamValue(paramMap, RetryCount)
-    if err := profile.SetRetryCount(retryCountParamKey, retryCountParamValue); err != nil {
-        return util.UseError.FormatError(err)
-    }
-
-    skipSecureVerifyParamKey, skipSecureVerifyParamValue := GetReservedParamValue(paramMap, SkipSecureVerify)
-    if err := profile.SetSkipSecureVerify(skipSecureVerifyParamKey, skipSecureVerifyParamValue.Value); err != nil {
-        return util.UseError.FormatError(err)
-    }
-
-    _, expiresAtParamValue := GetReservedParamValue(paramMap, expiresAt)
-    profile.setExpiredTime(expiresAtParamValue.Value)
-
-    readTimeoutKey, readTimeoutValue := GetReservedParamValue(paramMap, ReadTimeout)
-    if err := profile.setReadTimeout(readTimeoutKey, readTimeoutValue.Value); err != nil {
-        return util.UseError.FormatError(err)
-    }
-    connectTimeoutKey, connectTimeoutValue := GetReservedParamValue(paramMap, ConnectTimeout)
-    if err := profile.setConnectTimeout(connectTimeoutKey, connectTimeoutValue.Value); err != nil {
-        return util.UseError.FormatError(err)
-    }
-
-    systemProjectIdKey, systemProjectIdValue := GetReservedParamValue(paramMap, SystemProjectId)
-    if err := profile.SetProjectId(systemProjectIdKey, systemProjectIdValue.Value); err != nil {
-        return util.UseError.FormatError(err)
-    }
-
-    if domainIdKey, domainIdValue := GetReservedParamValue(paramMap, DomainId); domainIdValue.Value != util.NullString {
-        if profile.AuthMode != meta.AkSk {
-            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_NOT_AKSK_DOMAINID_ERROR, domainIdKey, string(profile.AuthMode)))
-        }
-        if err := profile.SetDomainId(domainIdKey, domainIdValue.Value); err != nil {
-            return util.UseError.FormatError(err)
-        }
-    }
-
-    return nil
-}
-
-func setAuthParam(paramMap meta.UserParams, profile *Profile) error {
-    accessParamKey, accessParamValue := GetReservedParamValue(paramMap, AccessKey)
-    secretParamKey, secretParamValue := GetReservedParamValue(paramMap, SecretKey)
-    if accessParamKey != util.NullString && secretParamKey != util.NullString {
-        if err := checkOldAkSk(accessParamValue.Value, secretParamValue.Value, profile); err != nil {
-            util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-            return util.CliError.FormatError(err)
-        }
-        if err := profile.SetEncryptAkAndSk(accessParamKey, accessParamValue.Value, secretParamKey, secretParamValue.Value); err != nil {
-            util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-            return util.CliError.FormatError(err)
-        }
-    }
-
-    xAuthTokenKey, xAuthTokenValue := GetReservedParamValue(paramMap, XAuthToken)
-    if err := profile.SetEncryptToken(xAuthTokenKey, xAuthTokenValue.Value); err != nil {
-        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-        return util.CliError.FormatError(err)
-    }
-
-    securityTokenKey, securityTokenValue := GetReservedParamValue(paramMap, SecurityToken)
-    if err := profile.SetEncryptSecurityToken(securityTokenKey, securityTokenValue.Value); err != nil {
-        util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-        return util.CliError.FormatError(err)
-    }
-    return nil
-}
-
-// 从map中获取cli系统参数的值,带cli-前缀的优先
-func GetReservedParamValueAndWarning(paramMap meta.UserParams, param string, isAutoComplete bool) (string, *meta.UserParamValue) {
-    userParamValue, hasParam := paramMap[param]
-    paramWithCli, ok := ReservedParamLib[param]
-    if ok {
-        cliUserParamValue, hasCliParam := paramMap[paramWithCli]
-        if hasCliParam {
-            if !hasParam {
-                return paramWithCli, cliUserParamValue
-            }
-
-            if !isAutoComplete && userParamValue.ParamType != meta.ApiTypeParam {
-                util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, paramWithCli, param, paramWithCli))
-            }
-            userParamValue.ParamType = meta.ApiTypeParam
-            return paramWithCli, cliUserParamValue
-        }
-    }
-    if hasParam {
-        return param, userParamValue
-    }
-    return util.NullString, &meta.UserParamValue{}
-}
-
-// 从map中获取cli系统参数的值,带cli-前缀的优先
-func GetReservedParamValue(paramMap meta.UserParams, param string) (string, *meta.UserParamValue) {
-    reservedParamKey, ok := ReservedParamLib[param]
-    if ok {
-        paramValue, ok := paramMap[reservedParamKey]
-        if ok {
-            return reservedParamKey, paramValue
-        }
-    }
-    if paramValue, ok := paramMap[param]; ok {
-        return param, paramValue
-    }
-    return util.NullString, &meta.UserParamValue{}
-}
-
-// 获取入参中的目标系统参数值和其对应的key,带cli-前缀的优先;cli-xx和xx同时存在时,提示cli-xx优先使用,同时从map中删除xx
-func getReservedParamAndDeleteRedundant(paramMap meta.UserParams, param string) (string, *meta.UserParamValue) {
-    userParamValue, hasParam := paramMap[param]
-    paramWithCli, ok := ReservedParamLib[param]
-    if ok {
-        cliUserParamValue, hasCliParam := paramMap[paramWithCli]
-        if hasCliParam {
-            if hasParam && userParamValue.ParamType != meta.ApiTypeParam {
-                userParamValue.ParamType = meta.ApiTypeParam
-                util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, paramWithCli, param, paramWithCli))
-                delete(paramMap, param)
-            }
-            return paramWithCli, cliUserParamValue
-        }
-    }
-    if hasParam {
-        return param, userParamValue
-    }
-    return util.NullString, &meta.UserParamValue{}
-}
-
-// 修改配置文件
-func ModifyConfiguration(configuration Configuration, profileName string, paramMap meta.UserParams) error {
-    if profileName == util.NullString {
-        profileName = configuration.CurrentProfile
-    }
-    _, langValue := GetReservedParamValue(paramMap, Lang)
-    if len(langValue.Value) > 0 {
-        configuration.setLanguage(langValue.Value)
-    }
-
-    profile, isExist := configuration.GetProfile(profileName)
-    if !isExist {
-        if err := checkNewSet(paramMap); err != nil {
-            return util.UseError.FormatError(err)
-        }
-    }
-
-    if err := setProfileValue(paramMap, &profile); err != nil {
-        return err
-    }
-    configuration.modifyAndSetCurrentProfile(profile)
-    return saveConfiguration(configuration)
-}
-
-// 增加或修改配置信息
-func SetConfigure(paramMap meta.UserParams) {
-    if _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag); customFlagValue.Value == TrueStr {
-        if util.InteractiveMode {
-            util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
-            return
-        }
-        setCustomParam(paramMap)
-        return
-    }
-    isSetErr, err := Set(paramMap)
-    if err != nil {
-        util.Errorln(err)
-        if isSetErr {
-            ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
-        }
-    }
-}
-
-// set分为新建profile和修改profile
-func Set(paramMap meta.UserParams) (bool, error) {
-    _, profileName := GetReservedParamValue(paramMap, ProfileField)
-    var configuration Configuration
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    if _, err := os.Stat(configPath); os.IsNotExist(err) {
-        configuration, err = CreateConfiguration()
-        if err != nil {
-            util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
-            return true, util.CliError.FormatError(err)
-        }
-        if profileName.Value != util.NullString {
-            configuration.CurrentProfile = profileName.Value
-        } else {
-            configuration.CurrentProfile = DefaultProfile
-        }
-    } else {
-        configuration, err = GetConfiguration()
-        if err != nil {
-            util.CLIDebug("Failed to obtain configuration file to modify.")
-            return true, err
-        }
-        // cloudshell场景下：①配置文件中有default配置项，命令中有profile或cli-profile且值为"default"；②配置文件中有default配置项，命令中无profile和cli-profile但是current profile是default
-        hasDefaultProfileInCloudShell := util.CheckCloudShell() && configuration.getProfileIndex(DefaultProfile) != IndexInitValue
-        isModifyDefaultProfile := profileName.Value == DefaultProfile || (configuration.CurrentProfile == DefaultProfile && profileName.Value == util.NullString)
-        if hasDefaultProfileInCloudShell && isModifyDefaultProfile {
-            if !IsMutual {
-                return processUserConfirmation(configuration, profileName.Value, paramMap)
-            }
-            IsMutual = false
-        }
-
-    }
-    if err := ModifyConfiguration(configuration, profileName.Value, paramMap); err != nil {
-        return true, err
-    }
-    util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-    util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-    return false, nil
-}
-
-// CloudShell环境下询问用户,确认后修改配置项default
-func processUserConfirmation(configuration Configuration, profileName string, paramMap meta.UserParams) (bool, error) {
-    util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_SET_CLOUDSHELL))
-    flag, err := ReadUserConfirm()
-    if err != nil {
-        return false, util.UseError.FormatError(util.GetMessage(util.MSG_INVALID_PARAMETER))
-    }
-    if !flag {
-        util.Warnln(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
-        util.CliLogWarning(util.GetMessage(util.MSG_CANCELED_SET_DEFAULT_PROFILE))
-    } else {
-        if err := ModifyConfiguration(configuration, profileName, paramMap); err != nil {
-            return true, err
-        }
-        util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-        util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
-    }
-    return false, nil
-}
-
 // 校验系统命令的入参的value值是否规范
 func CheckSystemParamValue(userParams meta.UserParams, sysParam []string, isSetOperate bool) error {
     if isSetOperate && len(sysParam) > 0 && len(userParams) == 0 {
@@ -903,7 +520,7 @@ func CheckSystemParamValue(userParams meta.UserParams, sysParam []string, isSetO
     if isSetOperate && flagValue.Value == TrueStr {
         // 当已输入--custom=true时，不能传入除profile之外的参数
         profileFieldKey, _ := GetReservedParamValue(userParams, ProfileField)
-        if len(profileFieldKey) != 0 {
+        if profileFieldKey != util.NullString {
             if len(userParams) > 2 {
                 return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, profileFieldKey))
             }
@@ -918,13 +535,85 @@ func CheckSystemParamValue(userParams meta.UserParams, sysParam []string, isSetO
         }
     }
     // AK/SK必须同时传入
-    accessParamKey, _ := GetReservedParamValue(userParams, AccessKey)
-    secretParamKey, _ := GetReservedParamValue(userParams, SecretKey)
-    if len(accessParamKey) == 0 && len(secretParamKey) != 0 {
-        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli, secretParamKey))
+    if AnyTargetParamExist(AkSkAuthentication, userParams) {
+        if err := AllParamForAkSkExist(userParams); err != nil {
+            return util.UseError.FormatError(err)
+        }
     }
-    if len(accessParamKey) != 0 && len(secretParamKey) == 0 {
-        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_AKSK_MUST_ERROR, accessParamKey, SecretKeyWithCli))
+    if AnyTargetParamExist(DelegatingAuthentication, userParams) {
+        if err := AllParamForAgencyExist(userParams); err != nil {
+            return util.UseError.FormatError(err)
+        }
+    }
+    sourceProfileKey, sourceProfileName := GetReservedParamValue(userParams, SourceProfile)
+    if sourceProfileKey != util.NullString {
+        _, err := SourceProfileValid(userParams, sourceProfileName.Value)
+        return err
+    }
+    return nil
+}
+
+// 校验cli-source-profile的配置项是否存在,是否与命令中或默认配置项同名
+func SourceProfileValid(paramMap meta.UserParams, sourceProfileName string) (Profile, error) {
+    var sourceProfile Profile
+    configuration, err := GetConfiguration()
+    if err != nil {
+        if NoConfigExistError(err.Error()) {
+            return sourceProfile, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, sourceProfileName))
+        }
+        return sourceProfile, err
+    }
+
+    profileFieldKey, profileFieldName := GetReservedParamValue(paramMap, ProfileField)
+    if profileFieldKey == util.NullString {
+        profileFieldName.Value = configuration.CurrentProfile
+    }
+    if profileFieldName.Value == sourceProfileName {
+        return sourceProfile, util.UseError.FormatError(util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR))
+    }
+    var ok bool
+    sourceProfile, ok = configuration.GetProfile(sourceProfileName)
+    if !ok {
+        return sourceProfile, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, sourceProfileName))
+    }
+    if sourceProfile.AuthMode == meta.Agency {
+        return sourceProfile, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, sourceProfileName))
+    }
+    if err := sourceProfile.IsValid(); err != nil {
+        return sourceProfile, util.UseError.FormatError(err)
+    }
+    return sourceProfile, nil
+}
+
+// 已知存在AKSK相关认证参数的情况下,检查与AKSK认证模式相关的参数是否输入完整
+func AllParamForAkSkExist(paramMap meta.UserParams) error {
+    accessKeyName, _ := GetReservedParamValue(paramMap, AccessKey)
+    secretKeyName, _ := GetReservedParamValue(paramMap, SecretKey)
+    if accessKeyName == util.NullString || secretKeyName == util.NullString {
+        if accessKeyName == util.NullString {
+            accessKeyName = AccessKeyWithCli
+        }
+        if secretKeyName == util.NullString {
+            secretKeyName = SecretKeyWithCli
+        }
+        if securityTokenKey, _ := GetReservedParamValue(paramMap, SecurityToken); securityTokenKey != util.NullString {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, accessKeyName+util.Comma+secretKeyName+util.Comma+securityTokenKey))
+        }
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, accessKeyName+util.Comma+secretKeyName))
+    }
+    return nil
+}
+
+// 已知存在agency相关认证参数的情况下,检查与agency认证模式相关的参数是否输入完整
+func AllParamForAgencyExist(paramMap meta.UserParams) error {
+    agencyDomainIdKey, _ := GetReservedParamValue(paramMap, AgencyDomainId)
+    agencyDomainNameKey, _ := GetReservedParamValue(paramMap, AgencyDomainName)
+    agencyNameKey, _ := GetReservedParamValue(paramMap, AgencyName)
+    if (agencyDomainIdKey == util.NullString && agencyDomainNameKey == util.NullString) || agencyNameKey == util.NullString {
+        if sourceProfileName, _ := GetReservedParamValue(paramMap, SourceProfile); sourceProfileName != util.NullString {
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
+        }
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName))
     }
     return nil
 }
@@ -968,7 +657,7 @@ func checkParams(userParams meta.UserParams, sysParam []string) error {
 func checkSysParamValueValid(standardParam, paramKey string, userParamValue *meta.UserParamValue) error {
     if valueSlice, ok := SystemParamValue[standardParam]; ok {
         if !util.IsElemInSlice(userParamValue.Value, valueSlice) {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.LeftBracket+strings.Join(valueSlice, util.VerticalLine)+util.RightBracket))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, BracketSliceToString(valueSlice)))
         }
     }
     if keyLen, ok := configureParamsLen[standardParam]; ok {
@@ -1013,8 +702,8 @@ func checkTimeout(standardParam, paramKey string, userParamValue *meta.UserParam
 // 校验retryCount参数是否合法
 func CheckRetryCount(paramKey string, userParamValue *meta.UserParamValue) (int, error) {
     retryCount, err := strconv.Atoi(userParamValue.Value)
-    if err != nil || retryCount < minRetryCount || retryCount > maxRetryCount {
-        return retryCount, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("min=%d,max=%d", minRetryCount, maxRetryCount)))
+    if err != nil || retryCount < MinRetryCount || retryCount > MaxRetryCount {
+        return retryCount, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("min=%d,max=%d", MinRetryCount, MaxRetryCount)))
     }
     userParamValue.IntValue = retryCount
     return retryCount, nil
@@ -1117,7 +806,7 @@ func CheckOutputFormatParams(outputValues map[string]string, outputInfo *util.Ou
     }
 
     if !util.IsElemInSlice(outputValues[util.OutputWithCli], OutputFormatList) {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.LeftBracket+strings.Join(OutputFormatList, util.VerticalLine)+util.RightBracket))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, BracketSliceToString(OutputFormatList)))
     }
     if len(outputValues[OutputNum]) != 0 {
         if outputValues[util.OutputWithCli] != util.TableFormat {
@@ -1363,128 +1052,6 @@ func CheckConfigureFormat(paramMap meta.UserParams) {
     }
     util.Infoln(util.GetMessage(util.MSG_CONFIG_TEST_SUCCESS))
     util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_TEST_SUCCESS))
-}
-
-func FormatPrintWithOutParam(tip, command string) string {
-    return fmt.Sprintf(formatWithOutParam, util.SpaceStr+tip, Usage+Colon, util.SpaceStr+command)
-}
-
-func FormatPrint(format, tip, command, prompt string) string {
-    if strings.EqualFold(prompt, Params) {
-        return fmt.Sprintf(format, util.SpaceStr+tip, Usage+Colon, util.SpaceStr+command, prompt+Colon)
-    }
-    return fmt.Sprintf(format, Description+Colon, util.SpaceStr+tip, Usage+Colon, util.SpaceStr+command, AvailableOperation+Colon)
-
-}
-
-func configureInitHelp(write io.Writer) {
-    configureInitTip := util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)
-    configureInitCommand := "hcloud configure init"
-    fmt.Fprint(write, FormatPrintWithOutParam(configureInitTip, configureInitCommand))
-}
-
-func configureSetHelp(write io.Writer) {
-    configureSetTip := util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)
-    configureSetCommand := "hcloud configure set --cli-profile=profileName --param1=value1 ..."
-    util.WritePrint(write, FormatPrint(FormatWithParams, configureSetTip, configureSetCommand, Params))
-    configureHelpParamPrint(configureSetParamForCheck, write)
-}
-
-func configureListHelp(write io.Writer) {
-    configureListTip := util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)
-    configureListCommand := "hcloud configure list [--cli-output=table --cli-query=profiles]"
-    util.WritePrint(write, FormatPrint(FormatWithParams, configureListTip, configureListCommand, Params))
-    configureHelpParamPrint(ConfigureListParamForHelp, write)
-}
-
-func configureTestHelp(write io.Writer) {
-    configureTestTip := util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIP)
-    configureTestCommand := "hcloud configure test"
-    fmt.Fprint(write, FormatPrintWithOutParam(configureTestTip, configureTestCommand))
-}
-
-func configureClearHelp(write io.Writer) {
-    configureDeleteAllTip := util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIP)
-    configureDeleteAllCommand := "hcloud configure clear"
-    fmt.Fprint(write, FormatPrintWithOutParam(configureDeleteAllTip, configureDeleteAllCommand))
-}
-
-func configureShowHelp(write io.Writer) {
-    configureShowTip := util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)
-    configureShowCommand := "hcloud configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]"
-    fmt.Fprint(write, FormatPrint(FormatWithParams, configureShowTip, configureShowCommand, Params))
-    configureHelpParamPrint(configureShowParamForHelp, write)
-}
-
-func configureHelpParamPrint(params []string, write io.Writer) {
-    for _, param := range params {
-        if standardParamWithCli, ok := ReservedParamLib[param]; ok {
-            param = standardParamWithCli
-        }
-        if util.IsElemInSlice(param, IntTypeParamForHelp) {
-            util.WritePrint(write, "  --%v\n    optional    int       %v\n", param, util.GetMessage(ReservedParamOptions[param]))
-        } else if util.IsElemInSlice(param, BooleanTypeParamForHelp) {
-            util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param, util.GetMessage(ReservedParamOptions[param]))
-        } else {
-            util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, util.GetMessage(ReservedParamOptions[param]))
-        }
-    }
-}
-
-func configureDeleteHelp(write io.Writer) {
-    configureDeleteTip := util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)
-    configureDeleteCommand := "hcloud configure delete --cli-profile=profileName"
-    fmt.Fprint(write, FormatPrint(FormatWithParams, configureDeleteTip, configureDeleteCommand, Params))
-    for _, param := range configureDeleteParamForCheck {
-        if standardParamWithCli, ok := ReservedParamLib[param]; ok {
-            param = standardParamWithCli
-        }
-        if param == ProfileFieldWithCli {
-            util.WritePrint(write, "  --%v\n    required    string    %v\n", param, util.GetMessage(util.MSG_PROFILE_USAGE_TIP))
-        } else if util.IsElemInSlice(param, BooleanTypeParamForHelp) {
-            util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param, util.GetMessage(ReservedParamOptions[param]))
-        } else {
-            util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, util.GetMessage(ReservedParamOptions[param]))
-        }
-    }
-}
-
-// configure级命令的帮助信息
-func ConfigureOperationHelp(operation string, write io.Writer) {
-    ShowCliInfo(write)
-    util.WritePrint(write, "%s%s\n", Description, Colon)
-    if operationFunc, ok := ConfigureOperationHelpMap[operation]; ok {
-        operationFunc(write)
-        return
-    }
-}
-
-// configure帮助信息
-func ConfigureHelp(write io.Writer) {
-    ShowCliInfo(write)
-    configureTip := util.GetMessage(util.MSG_CONFIG_HELP_TIP)
-    configureCommand := "hcloud configure <operation> --param1=value1 ..."
-    fmt.Fprint(write, FormatPrint(FormatWithOperations, configureTip, configureCommand, AvailableOperation))
-    for _, cmd := range ConfigureCmd {
-        util.NoteWrite(write, util.SpaceStr+cmd)
-    }
-
-}
-
-// 配置语言
-func SetLanguage() {
-    c, err := GetConfiguration()
-    if err == nil && len(c.Language) > 0 && util.IsElemInSlice(c.Language, langList) {
-        util.Language = c.Language
-    } else {
-        // 根据时区设置默认Lang
-        localTime := time.Now().Local().String()
-        if strings.HasSuffix(localTime, "+0800 CST") {
-            util.Language = util.LangCn
-        } else {
-            util.Language = util.LangEn
-        }
-    }
 }
 
 // 从map中获取目标预留的OutPut相关CLI系统参数的值，有cli-xx时取cli-xx的值，没有cli-xx时取原预留系统参数的值，两者都有时提示用户cli-xx优先识别

@@ -91,7 +91,7 @@ func getProjectIdFromCtx(ctx *Context, templateCtx, debugTemplateCtx map[string]
         debugTemplateCtx[userProjectId] = valueForDebug(ctx.projectIdParam)
     } else {
         // token模式、用户名密码模式调用时，在生成token或切换token的过程中生成projectId，所以在此处获取
-        if len(ctx.profile.ProjectId) == 0 && ctx.profile.AuthMode == meta.XAuthToken {
+        if ctx.profile.ProjectId == util.NullString && ctx.profile.AuthMode == meta.XAuthToken {
             setProjectIdByRemote(ctx, ctx.profile, regionValue)
         }
         if len(ctx.profile.ProjectId) == 0 {

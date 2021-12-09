@@ -41,7 +41,7 @@ func ShowLogConfig(write io.Writer) {
 func checkLevel(paramKey string, paramValue *meta.UserParamValue) error {
     i, ok := levelParamMap[paramValue.Value]
     if !ok {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, paramKey, strings.Join(levelList, util.Comma)))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, paramKey, strings.Join(LevelList, util.Comma)))
     }
     paramValue.IntValue = i
     return nil
@@ -70,15 +70,15 @@ func SetLogConfig(paramMap meta.UserParams) error {
         logFile.SetLevel(levelValue.IntValue)
     }
 
-    if numValue, ok := paramMap[maxFileNum]; ok {
+    if numValue, ok := paramMap[MaxFileNum]; ok {
         logFile.MaxFileNum = numValue.IntValue
     }
 
-    if sizeValue, ok := paramMap[maxFileSize]; ok {
+    if sizeValue, ok := paramMap[MaxFileSize]; ok {
         logFile.MaxFileSize = int64(sizeValue.IntValue)
     }
 
-    if timeValue, ok := paramMap[retentionPeriod]; ok {
+    if timeValue, ok := paramMap[RetentionPeriod]; ok {
         logFile.LogRetentionPeriod = timeValue.IntValue
     }
 
@@ -158,12 +158,13 @@ func logSetHelp(write io.Writer) {
     logSetTip := util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)
     logSetCommand := "hcloud log set --level=info --param1=value1 ..."
     fmt.Fprint(write, FormatPrint(FormatWithParams, logSetTip, logSetCommand, Params))
-    param := LogSetParamForCheck
-    for index := 0; index < len(param); index++ {
-        if util.IsElemInSlice(param[index], IntTypeParamForHelp) {
-            util.WritePrint(write, "  --%v\n    optional    int       %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))
+    params := LogSetParams
+    reservedParamOptions := GetSysParamDescTip()
+    for _, param := range params {
+        if util.IsElemInSlice(param, IntTypeParams) {
+            util.WritePrint(write, "  --%v\n    optional    int       %v\n", param, reservedParamOptions[param])
         } else {
-            util.WritePrint(write, "  --%v\n    optional    string    %v\n", param[index], util.GetMessage(ReservedParamOptions[param[index]]))
+            util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, reservedParamOptions[param])
         }
     }
 }

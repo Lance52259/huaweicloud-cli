@@ -41,23 +41,27 @@ func templateListHelp(write io.Writer) {
     templateListTip := util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIP)
     templateListCommand := "hcloud template list [--cli-output=table --cli-query=templates]"
     fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, templateListTip, templateListCommand, config.Params))
-    printTemplateParamHelp(write, config.TemplateListParamForHelp)
+    printTemplateParamHelp(write, config.TemplateListParams)
 }
 
 // 打印template命令帮助信息中的参数
 func printTemplateParamHelp(write io.Writer, templateParams []string) {
+    reservedParamOptions := config.GetSysParamDescTip()
     for _, param := range templateParams {
+        if util.IsElemInSlice(param, config.ExpiredParams) {
+            continue
+        }
         if paramWithCli, ok := config.ReservedParamLib[param]; ok {
             param = paramWithCli
         }
         if param == config.TemplateId {
-            util.WritePrint(write, "  --%v\n    required    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
-        } else if util.IsElemInSlice(param, config.BooleanTypeParamForHelp) {
-            util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
-        } else if util.IsElemInSlice(param, config.IntTypeParamForHelp) {
-            util.WritePrint(write, "  --%v\n    optional    int       %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
+            util.WritePrint(write, "  --%v\n    required    string    %v\n", param, reservedParamOptions[param])
+        } else if util.IsElemInSlice(param, config.BoolTypeParams) {
+            util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param, reservedParamOptions[param])
+        } else if util.IsElemInSlice(param, config.IntTypeParams) {
+            util.WritePrint(write, "  --%v\n    optional    int       %v\n", param, reservedParamOptions[param])
         } else {
-            util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, util.GetMessage(config.ReservedParamOptions[param]))
+            util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, reservedParamOptions[param])
         }
     }
 }
@@ -66,7 +70,7 @@ func templateDownloadHelp(write io.Writer) {
     templateDownloadTip := util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIP)
     templateDownloadCommand := "hcloud template download --template-id=templateId [--download-path=downloadPath]"
     fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, templateDownloadTip, templateDownloadCommand, config.Params))
-    printTemplateParamHelp(write, config.TemplateDownloadParamForCheck)
+    printTemplateParamHelp(write, config.TemplateDownloadParams)
 }
 
 // 列出所有模板的信息
