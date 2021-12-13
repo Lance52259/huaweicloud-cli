@@ -579,6 +579,10 @@ func SourceProfileValid(paramMap meta.UserParams, sourceProfileName string) (Pro
     if sourceProfile.AuthMode == meta.Agency {
         return sourceProfile, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, sourceProfileName))
     }
+    // 生产环境暂不支持使用AKSK或ecsAgency模式的配置项作为cli-source-profile来获取委托方的token
+    if !util.InnerRequestFlag && (sourceProfile.AuthMode == meta.AkSk || sourceProfile.AuthMode == meta.EcsAgency) {
+        return sourceProfile, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR, string(sourceProfile.AuthMode), sourceProfileName))
+    }
     if err := sourceProfile.IsValid(); err != nil {
         return sourceProfile, util.UseError.FormatError(err)
     }
@@ -636,7 +640,7 @@ func checkParams(userParams meta.UserParams, sysParam []string) error {
         if profile == nil {
             customProfile, err := getSystemCommandCustomProfile(userParams)
             if err != nil {
-                return err
+                return InjectTwoMessageForExistError(err.Error(), util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey)
             }
             profile = &customProfile
         }
@@ -651,6 +655,20 @@ func checkParams(userParams meta.UserParams, sysParam []string) error {
         }
     }
     return nil
+}
+
+// 对于已存在的err,向其错误分类标志和内容之间插入新的信息,新的信息格式为xxx%sxxx:%s,并返回新的error
+func InjectTwoMessageForExistError(errMessage, injectMess, injectWord string) error {
+    if strings.Contains(errMessage, string(util.OpenApiError)) {
+        return util.OpenApiError.FormatError(util.GetMessageWithTwoParam(injectMess, injectWord, strings.ReplaceAll(errMessage, string(util.OpenApiError), util.NullString)))
+    }
+    if strings.Contains(errMessage, string(util.UseError)) {
+        return util.UseError.FormatError(util.GetMessageWithTwoParam(injectMess, injectWord, strings.ReplaceAll(errMessage, string(util.UseError), util.NullString)))
+    }
+    if strings.Contains(errMessage, string(util.CliError)) {
+        return util.CliError.FormatError(util.GetMessageWithTwoParam(injectMess, injectWord, strings.ReplaceAll(errMessage, string(util.CliError), util.NullString)))
+    }
+    return util.UseError.FormatError(util.GetMessageWithTwoParam(injectMess, injectWord, errMessage))
 }
 
 // 校验系统参数的值是否合法

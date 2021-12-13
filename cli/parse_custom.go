@@ -18,7 +18,7 @@ func parseCustomParamValue(paramValue *meta.UserParamValue, command *Command, pa
         if command.customProfile == nil {
             profile, err := getApiCommandCustomProfile(*command, params, paramKey)
             if err != nil {
-                return err
+                return config.InjectTwoMessageForExistError(err.Error(), util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey)
             }
             command.customProfile = &profile
         }

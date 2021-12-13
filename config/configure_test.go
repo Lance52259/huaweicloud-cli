@@ -718,3 +718,13 @@ func TestAllParamForAgencyExist(t *testing.T) {
     err = AllParamForAgencyExist(inputParams)
     assert.Nil(t, err)
 }
+
+func TestInjectTwoMessageForExistError(t *testing.T) {
+    err := InjectTwoMessageForExistError(string(util.OpenApiError)+"sss", util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test", "sss")))
+
+    err = InjectTwoMessageForExistError("sss", util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test", "sss")))
+}

@@ -75,7 +75,6 @@ const (
     CustomKeyWithCli           = "cli-custom-key"
     OutputWithCli              = "cli-output"
     QueryWithCli               = "cli-query"
-    CLIParamPrefix             = "cli-"
     InitOperation              = "init"
     ListOperation              = "list"
     ShowOperation              = "show"
@@ -129,6 +128,7 @@ const (
     UserAgentKey               = "User-Agent"
     CLIShortName               = "HCloud CLI"
     CustomPrefix               = "custom."
+    maxInputCommandLen         = 16*1024
 )
 
 var (
@@ -295,7 +295,7 @@ var (
         AccessKey:     20,
         SecretKey:     40,
         SecurityToken: 12744,
-        XAuthToken:    12744,
+        XAuthToken:    16384,
         ProfileField:  64,
     }
 

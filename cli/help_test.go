@@ -61,11 +61,11 @@ var cliHelp = `参数选项:
   --cli-skip-secure-verify
     跳过https请求证书验证(不建议)
   --cli-agency-domain-id
-    委托方的账号ID
+    委托方的账号ID,必须和cli-agency-name同时使用
   --cli-agency-domain-name
-    委托方的账号名称
+    委托方的账号名称,必须和cli-agency-name同时使用
   --cli-agency-name
-    委托名称
+    委托名称,必须和cli-agency-domain-id或cli-agency-domain-name同时使用
   --cli-source-profile
     保存被委托方认证信息的配置项
 `

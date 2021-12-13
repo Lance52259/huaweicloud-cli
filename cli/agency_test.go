@@ -25,14 +25,14 @@ func TestGetEcsAgencyTempAKSK(t *testing.T) {
     assert.Empty(t, profile.SecretAccessKey)
 }
 
-func TestInjectMessageForExistError(t *testing.T) {
-    err := injectMessageForExistError(string(util.OpenApiError)+"sss", util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR)
+func TestInjectOneMessageForExistError(t *testing.T) {
+    err := injectOneMessageForExistError(string(util.OpenApiError)+"sss", util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR)
     assert.NotNil(t, err)
-    assert.Equal(t, string(util.OpenApiError)+util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, "sss"), err.Error())
+    assert.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, "sss")))
 
-    err = injectMessageForExistError("sss", util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR)
+    err = injectOneMessageForExistError("sss", util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR)
     assert.NotNil(t, err)
-    assert.Equal(t, string(util.UseError)+util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, "sss"), err.Error())
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, "sss")))
 }
 
 func TestGetAgencyCredentialFromResponse(t *testing.T) {

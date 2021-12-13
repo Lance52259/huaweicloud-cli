@@ -1219,7 +1219,7 @@ func setSkipSecureVerify(ClientSkipSecureVerify *SkipSecureVerify) error {
         if ClientSkipSecureVerify.command.customProfile == nil {
             _, err := setProfileForCommandByParam()
             if err != nil {
-                return err
+                return config.InjectTwoMessageForExistError(err.Error(), util.MSG_CUSTOM_PARAM_PARSE_ERROR, config.SkipSecureVerify)
             }
         }
         command := ClientSkipSecureVerify.command

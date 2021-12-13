@@ -103,6 +103,7 @@ func TestReplaceParam(t *testing.T) {
     expect := meta.UserParams{"auth.identity.methods": &meta.UserParamValue{Value: "password", HasParsed: true},
         "auth.identity.password.user.name":        &meta.UserParamValue{Value: "xxx", HasParsed: true},
         "auth.identity.password.user.password":    &meta.UserParamValue{Value: "xxx", HasParsed: true},
+        domainNameScope:                           &meta.UserParamValue{Value: "xxx", HasParsed: true},
         "auth.identity.password.user.domain.name": &meta.UserParamValue{Value: "xxx", HasParsed: true}}
     assert.Equal(t, expect, paramSlice)
 
@@ -113,6 +114,7 @@ func TestReplaceParam(t *testing.T) {
     config.IsGlobalService = false
     paramSlice, err = replaceObtainTokenParam(authParam, false, anonymousProfile)
     assert.NotNil(t, err)
+    delete(expect, domainNameScope)
     assert.Equal(t, expect, paramSlice)
 
     anonymousProfile.Region = "xxx"

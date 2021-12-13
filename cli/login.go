@@ -72,11 +72,8 @@ func replaceObtainTokenParam(authParam meta.UserParams, hasProjectIdParam bool, 
             params[paramMap[standardParamKey]] = authParamValue
         }
     }
-    if profile.AuthMode == meta.Agency {
-        buildAccountTokenScopeByAgency(authParam, params)
-        return params, nil
-    }
-    if config.IsGlobalService {
+    if profile.AuthMode == meta.Agency || config.IsGlobalService {
+        buildTokenScopeWhenAgencyOrGlobal(authParam, params)
         return params, nil
     }
     err := buildAuthScopeParam(params, hasProjectIdParam, paramMap, profile)

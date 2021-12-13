@@ -42,7 +42,7 @@ func paramDictCN() {
     dictCN[MSG_OPERATION_NOT_INPUTED_ERROR] = "请输入operation"
     dictCN[MSG_JSONINPUT_PARAMETERS_PRECEDING_TIPS] = "%s中各位置(如path、query、body、formData、header、cookie)传入的API参数优先于命令传入"
     dictCN[MSG_PARAM_VALUE_IS_EMPTY_ERROR] = "参数%s为空"
-    dictCN[MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR] = "无配置方式调用API时仅支持使用一种认证方式:命令中同时存在[%s]认证模式相关的参数"
+    dictCN[MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR] = "无配置方式调用API时不支持多方式混用:命令中同时存在[%s]相关的参数"
     dictCN[MSG_SPEIC_QUOTE_ERROR] = "命令中参数的值以'\\\"'结尾时,为防止解析错误,请用'\\\\\"'替换"
 }
 
@@ -413,22 +413,25 @@ func customDictCN() {
     dictCN[MSG_DELETE_ALL_CUSTOM_PARAM_IN_PROFILE_SUCCESS] = "删除配置项%s中的所有custom参数成功"
     dictCN[MSG_DELETE_SPECIFY_CUSTOM_PARAM_IN_PROFILE_SUCCESS] = "删除配置项%s中的custom参数%s成功"
     dictCN[MSG_PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR] = "不支持使用custom参数指定配置项"
-    dictCN[MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR] = "配置项中不存在参数%s的值使用的custom参数,添加custom参数可执行`hcloud configure set --cli-profile=profileName --cli-custom=true`"
+    dictCN[MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR] = "配置项%s中不存在%s的值使用的custom参数,添加custom参数可执行`hcloud configure set --cli-profile=%s --cli-custom=true`"
     dictCN[MSG_CANCELED_CONFIG_CUSTOM_TIP] = "已取消设置custom参数"
     dictCN[MSG_CANCELED_COMMAND_EXECUTION_TIP] = "已取消命令执行"
     dictCN[MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIP] = "不支持在%s文件中使用custom参数,文件中的所有参数将原样使用,是否继续(y/N): "
     dictCN[MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP] = "命令中未指定配置项,默认向当前配置项%s中设置custom参数(y/N): "
     dictCN[MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR] = "不支持在交互式模式下执行此命令"
+    dictCN[MSG_CUSTOM_PARAM_PARSE_ERROR] = "%s的值使用的custom参数解析失败:%s"
 }
 
 func agencyDictCN() {
-    dictCN[MSG_AGENCY_DOMAIN_ID_USAGE_TIP] = "委托方的账号ID"
-    dictCN[MSG_AGENCY_DOMAIN_NAME_USAGE_TIP] = "委托方的账号名称"
-    dictCN[MSG_AGENCY_NAME_USAGE_TIP] = "委托名称"
+    dictCN[MSG_AGENCY_DOMAIN_ID_USAGE_TIP] = "委托方的账号ID,必须和cli-agency-name同时使用"
+    dictCN[MSG_AGENCY_DOMAIN_NAME_USAGE_TIP] = "委托方的账号名称,必须和cli-agency-name同时使用"
+    dictCN[MSG_AGENCY_NAME_USAGE_TIP] = "委托名称,必须和cli-agency-domain-id或cli-agency-domain-name同时使用"
     dictCN[MSG_SOURCE_PROFILE_USAGE_TIP] = "保存被委托方认证信息的配置项"
     dictCN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR] = "不支持agency模式的配置项%s作为cli-source-profile"
+    dictCN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR] = "暂不支持%s模式的配置项%s作为cli-source-profile"
+    dictCN[MSG_DELEGATED_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR] = "暂不支持以AKSK作为被委托方的认证信息"
     dictCN[MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR] = "配置项的cli-source-profile不能为其本身"
-    dictCN[MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR] = "已指定cli-source-profile,不支持同时指定[AKSK|Account|Token]认证模式相关的参数"
+    dictCN[MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR] = "已指定cli-source-profile作为被委托方认证信息来源,不支持同时指定无配置方式[AKSK|Account|Token]相关的参数"
     dictCN[MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR] = "已指定%s认证模式相关参数,命令中%s取值应为%s"
-    dictCN[MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR] = "使用%s认证模式,当前配置项%s中无%s,请指定该参数"
+    dictCN[MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR] = "使用%s认证模式,当前配置项%s中无%s,请在命令中指定该参数"
 }
