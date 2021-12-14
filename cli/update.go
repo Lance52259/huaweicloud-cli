@@ -273,7 +273,7 @@ func checkShaValue(body []byte, url string) error {
 func upgrade() error {
     systemType, fileType, contentType := getUpdateParam()
     fileName := "huaweicloud-cli-" + systemType + util.ParamOnePrefix + runtime.GOARCH + util.Separator + fileType
-    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
+    if util.InnerFlag {
         fileName = "huaweicloud-cli-" + systemType + util.ParamOnePrefix + runtime.GOARCH + util.ParamOnePrefix + meta.EnvType + util.Separator + fileType
     }
     url := config.DepositoryUrl + "latest/" + fileName

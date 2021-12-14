@@ -47,7 +47,7 @@ Params:
 `
 
 func TestCommand(t *testing.T) {
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     logConfig := util.NewDefaultLogger(meta.GetLogPath())
     util.NewCliLogger(logConfig)
     _ = meta.SetDefaultPath()
@@ -122,7 +122,7 @@ func TestPrintServiceInfo(t *testing.T) {
 }
 
 func TestPrintServiceOperations(t *testing.T) {
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     _ = meta.SetDefaultPath()
     write.Reset()
     err := printServiceOperations("HWCloudCliTest", false, write)

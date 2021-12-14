@@ -28,7 +28,7 @@ func TestParseCompletion(t *testing.T) {
 }
 
 func TestAutoCompletion(t *testing.T) {
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     _ = meta.SetDefaultPath()
     SetCliLogger()
     commandLind := "hcloud --help "
@@ -180,7 +180,7 @@ func TestParseLineForAutoCompletion(t *testing.T) {
 }
 
 func TestGetServiceParam(t *testing.T) {
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     _ = meta.SetDefaultPath()
     tempLang := util.Language
     util.Language = util.LangCn
@@ -407,7 +407,7 @@ func TestCombApiAndVersion(t *testing.T) {
 }
 
 func TestCompleteParamValues(t *testing.T) {
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     _ = meta.SetDefaultPath()
     complete := Complete{CurrentArgs: "--flavor_id="}
     command := &Command{service: "HWCloudCliTest", operation: "CreateAppsV1NamespacedDeployment/v1", isMultiple: true, isAutoComplete: false}

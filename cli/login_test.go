@@ -189,7 +189,7 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
 }
 
 func TestGetAccountAuthParam(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     input := []string{"--offset=1", "--cli-username=xxx", "--cli-password=xxx", "--cli-domain=xxx", "--cli-region=xxx"}
     context := initializeNewCLIContext()
@@ -218,7 +218,7 @@ func prepareTokenProfileForTest(anonymousProfile *config.Profile) error {
 }
 
 func TestBuildExchangeTokenCtx(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     regionParam1 := config.IsGlobalService
     anonymousProfile := config.Profile{
@@ -250,7 +250,7 @@ func TestGetToken(t *testing.T) {
 }
 
 func TestProcessAccountAuth(t *testing.T) {
-    util.InnerRequestFlag = true
+    SetInnerFlag()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     inputCmd := []string{"hcloud", "HWCloudCliTest", "AddResource", "--offset=1", "--cli-username=xxx", "--cli-password=xxx", "--cli-domain=xxx", "--cli-region=xxx"}
     command, userParams, err := buildInputParamMapAndCommand(inputCmd)
@@ -269,7 +269,7 @@ func TestProcessAccountAuth(t *testing.T) {
 }
 
 func TestExchangeCurrentToken(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     regionParam1 := config.IsGlobalService

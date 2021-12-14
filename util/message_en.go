@@ -419,7 +419,7 @@ func customDictEN() {
     dictEN[MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIP] = "The %s file does not support custom parameters and all of its parameters will be used as is. Continue (y/N): "
     dictEN[MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP] = "No profile specified in the command. Set the custom parameter in the current profile %s (y/N): "
     dictEN[MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR] = "This command is not supported in the interactive mode."
-    dictEN[MSG_CUSTOM_PARAM_PARSE_ERROR] = "Failed to parse the custom parameter used by the value of %s: %s"
+    dictEN[MSG_CUSTOM_PARAM_PARSE_ERROR] = "Failed to parse the custom parameter used as the value of %s. Cause: %s"
 }
 
 func agencyDictEN() {
@@ -428,8 +428,8 @@ func agencyDictEN() {
     dictEN[MSG_AGENCY_NAME_USAGE_TIP] = "Name of the agency, which must be used with cli-agency-domain-id or cli-agency-domain-name."
     dictEN[MSG_SOURCE_PROFILE_USAGE_TIP] = "Profile that saving delegated party credential for an agency."
     dictEN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR] = "The profile %s in agency authentication mode cannot be used as the cli-source-profile."
-    dictEN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR] = "So far, the %s authentication mode profile %s cannot be used as the cli-source-profile."
-    dictEN[MSG_DELEGATED_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR] = "So far, AKSK is not supported as the authentication information of the delegated party."
+    dictEN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR] = "In %s authentication mode, profile %s cannot be used as cli-source-profile."
+    dictEN[MSG_DELEGATED_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR] = "AK/SK cannot be used for authentication of the delegated party."
     dictEN[MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR] = "The cli-source-profile of a profile cannot be itself."
     dictEN[MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR] = "The cli-source-profile has been specified as the authentication information source of the delegated party. Parameters related to the non-configuration mode [AKSK|Account|Token] cannot be specified."
     dictEN[MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR] = "The parameters related to the %s authentication mode have been specified. The value of %s in the command should be %s."

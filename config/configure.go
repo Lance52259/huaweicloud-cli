@@ -62,7 +62,7 @@ func (conf *Configuration) GetProfile(name string) (Profile, bool) {
         }
     }
     skipValue := FalseStr
-    if util.InnerRequestFlag {
+    if util.InnerFlag {
         skipValue = TrueStr
     }
     return Profile{ProfileName: name, SkipSecureVerify: skipValue, config: conf}, false
@@ -251,7 +251,7 @@ func NormalInit(paramMap meta.UserParams) {
         return
     }
     skipValue := FalseStr
-    if util.InnerRequestFlag {
+    if util.InnerFlag {
         skipValue = TrueStr
     }
 
@@ -338,7 +338,7 @@ func assignDefaultValue(configuration *Configuration) bool {
             saveFlag = true
         }
         if v.SkipSecureVerify == util.NullString {
-            if util.InnerRequestFlag {
+            if util.InnerFlag {
                 configuration.Profiles[i].SkipSecureVerify = TrueStr
             } else {
                 configuration.Profiles[i].SkipSecureVerify = FalseStr
@@ -580,7 +580,7 @@ func SourceProfileValid(paramMap meta.UserParams, sourceProfileName string) (Pro
         return sourceProfile, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, sourceProfileName))
     }
     // 生产环境暂不支持使用AKSK或ecsAgency模式的配置项作为cli-source-profile来获取委托方的token
-    if !util.InnerRequestFlag && (sourceProfile.AuthMode == meta.AkSk || sourceProfile.AuthMode == meta.EcsAgency) {
+    if !util.InnerFlag && (sourceProfile.AuthMode == meta.AkSk || sourceProfile.AuthMode == meta.EcsAgency) {
         return sourceProfile, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR, string(sourceProfile.AuthMode), sourceProfileName))
     }
     if err := sourceProfile.IsValid(); err != nil {

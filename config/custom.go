@@ -189,21 +189,11 @@ func ReadUserConfirm() (bool, error) {
 // 非匿名方式读取用户输入内容
 func ReadPlainTextInput() (string, error) {
     reader := bufio.NewReaderSize(os.Stdin, maxInputCommandLen)
-    var buffer bytes.Buffer
-    var input []byte
-    var err error
-    isPrefix := false
-    for input, isPrefix, err = reader.ReadLine(); isPrefix; {
-        if err != nil {
-            return util.NullString, err
-        }
-        buffer.Write(input)
-    }
+    input, _, err := reader.ReadLine()
     if err != nil {
         return util.NullString, err
     }
-    buffer.Write(input)
-    return strings.TrimSpace(buffer.String()), nil
+    return strings.TrimSpace(string(input)), nil
 }
 
 // 删除profile中的custom参数

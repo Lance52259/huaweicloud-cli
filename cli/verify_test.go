@@ -238,7 +238,7 @@ func getAndConstructCommandForTest(serviceCmd []string) (*Command, meta.UserPara
 }
 
 func TestGetRequiredParams(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     serviceCmd := []string{"hcloud", "HWCloudCliTest", "ListVpcs", "--X-Access-Token=v2", "--cli-region=br-iaas-odin1"}
     command, _, err := getAndConstructCommandForTest(serviceCmd)
@@ -340,7 +340,7 @@ func TestIsJsonInput(t *testing.T) {
 }
 
 func TestCheckRequiredParam(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "ListVpcs", isMultiple: false}
     userParams := meta.UserParams{

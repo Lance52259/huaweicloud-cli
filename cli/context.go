@@ -592,9 +592,9 @@ func (ctx *Context) checkAndAddSysPlusApiParamToCtx(paramKey string, paramValue 
     return ctx.checkApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject)
 }
 
-// 证书处理：beta环境自动忽略证书
-func SetInnerRequestFlag() {
-    util.InnerRequestFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
+// 赋值全局变量：是否为内网（beta）环境
+func SetInnerFlag() {
+    util.InnerFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
 }
 
 // 检查当前入参是否是CLI系统参数

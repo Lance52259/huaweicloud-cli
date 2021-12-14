@@ -37,8 +37,8 @@ func TestGetConfiguration(t *testing.T) {
 }
 
 func TestConfiguration_getProfile(t *testing.T) {
-    tempInnerRequestFlag := util.InnerRequestFlag
-    util.InnerRequestFlag = true
+    tempInnerRequestFlag := util.InnerFlag
+    util.InnerFlag = true
     profileName := "default"
     defaultProfile := Profile{ProfileName: profileName}
     configuration := &Configuration{CurrentProfile: profileName, Profiles: []Profile{defaultProfile}}
@@ -50,7 +50,7 @@ func TestConfiguration_getProfile(t *testing.T) {
     p, isExist = configuration.GetProfile("test")
     assert.False(t, isExist)
     assert.Equal(t, Profile{ProfileName: "test", SkipSecureVerify: TrueStr, config: configuration}, p)
-    util.InnerRequestFlag = tempInnerRequestFlag
+    util.InnerFlag = tempInnerRequestFlag
 }
 
 func getProfileAndParamMapForTest(profileName string, accessKey string, secretKey string) (Profile, meta.UserParams) {
@@ -85,7 +85,7 @@ func getConfigurationWithProfile(profileName string, p Profile) Configuration {
 
 func TestNormalInit(t *testing.T) {
     _ = meta.SetDefaultPath()
-    util.InnerRequestFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
+    util.InnerFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
     if util.CliLog == nil {
         util.CliLog = logrus.New()
     }

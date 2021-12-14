@@ -19,7 +19,7 @@ import (
 
 func BuildHttpClient(needCheckSkip bool, readTimeout, connectTimeout time.Duration) (*http.Client, error) {
     tlsClientConfig := &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13}
-    skipFlag := util.InnerRequestFlag
+    skipFlag := util.InnerFlag
     if needCheckSkip {
         var err error
         skipFlag, err = verificationSkipSecureVerify()
@@ -37,7 +37,7 @@ func BuildHttpClient(needCheckSkip bool, readTimeout, connectTimeout time.Durati
     if skipFlag {
         tlsClientConfig = &tls.Config{InsecureSkipVerify: true}
     }
-    if util.InnerRequestFlag {
+    if util.InnerFlag {
         client := &http.Client{
             Timeout: readTimeout,
             Transport: &http.Transport{
@@ -59,7 +59,7 @@ func BuildHttpClient(needCheckSkip bool, readTimeout, connectTimeout time.Durati
 
 func verificationSkipSecureVerify() (bool, error) {
     if ClientSkipSecureVerify == nil || ClientSkipSecureVerify.command == nil {
-        return util.InnerRequestFlag, nil
+        return util.InnerFlag, nil
     }
     if ClientSkipSecureVerify.isHandled {
         return ClientSkipSecureVerify.isSkipSecureVerify, nil
@@ -84,7 +84,7 @@ func verificationSkipSecureVerify() (bool, error) {
         noConfig, err := setProfileForCommandByParam()
         if err != nil {
             if noConfig {
-                ClientSkipSecureVerify.isSkipSecureVerify = util.InnerRequestFlag
+                ClientSkipSecureVerify.isSkipSecureVerify = util.InnerFlag
                 return ClientSkipSecureVerify.isSkipSecureVerify, nil
             }
             return false, err

@@ -136,7 +136,7 @@ func checkAndGetAuthYaml(apiName string, getTokenCtx *Context, regionValue *meta
     }
     authCommand.isMultiple = operationList.IsMultiple
     region := regionValue
-    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
+    if util.InnerFlag {
         region = &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
     }
     addApiVersionInfo(authCommand, region.Value)

@@ -88,7 +88,7 @@ func TestOptionHelpWithFalseParam(t *testing.T) {
 }
 
 func TestServiceSupport(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     write.Reset()
     params := meta.UserParams{
         config.ReadTimeoutWithCli:    &meta.UserParamValue{Value: "5", HasParsed: true},
@@ -101,7 +101,7 @@ func TestServiceSupport(t *testing.T) {
 }
 
 func TestSystemHelp(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     write.Reset()
     params := meta.UserParams{
         config.ReadTimeoutWithCli:    &meta.UserParamValue{Value: "5", HasParsed: true},
@@ -202,7 +202,7 @@ func TestIsHiddenParam(t *testing.T) {
 }
 
 func TestAssociationService(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     write.Reset()
     operationList := &meta.OperationList{
@@ -263,7 +263,7 @@ func TestMetaCmdHelp(t *testing.T) {
 }
 
 func TestWriteLocalCache(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListFile)
     servicesFromRemote, err := getServicesFromRemote(config.ServicesUrl)
@@ -273,7 +273,7 @@ func TestWriteLocalCache(t *testing.T) {
 }
 
 func TestGetServiceOperations(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     result, _, err := getServiceOperations("HWCloudCliTest", false)
     assert.NotNil(t, result)
@@ -281,7 +281,7 @@ func TestGetServiceOperations(t *testing.T) {
 }
 
 func TestGetApiDetailFromRemote(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     url := "https://apiexplorer.cn-north-7.myhuaweicloud.com/v3/apis/detail"
     command := &Command{service: "HWCloudCliTest", operation: "ApiexplorerAuthFalse/v1", isMultiple: true}
     result, err := getApiDetailFromRemote(command, url, []string{"ApiexplorerAuthFalse", "v1"}, &meta.UserParamValue{Value: util.NullString, HasParsed: true})
@@ -296,7 +296,7 @@ func TestGetApiDetailFromRemote(t *testing.T) {
 }
 
 func TestGetOperationsFromRemote(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     operations, err := getOperationsFromRemote("HWCloudCliTest", config.ApiListUrl)
     assert.Nil(t, err)
@@ -307,7 +307,7 @@ func TestGetOperationsFromRemote(t *testing.T) {
 }
 
 func TestGetAllService(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     services, _, err := getAllService(false)
     assert.NotNil(t, services)
@@ -315,7 +315,7 @@ func TestGetAllService(t *testing.T) {
 }
 
 func TestGetProductTemplate(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isAutoComplete: false}
     operations, _, err := getServiceOperations(command.service, false)
@@ -330,7 +330,7 @@ func TestGetProductTemplate(t *testing.T) {
 }
 
 func TestGetApiRegionList(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "importapiintoapigroup/v1", isAutoComplete: false}
     operations, _, err := getServiceOperations(command.service, false)
@@ -357,7 +357,7 @@ func TestGetApiRegionList(t *testing.T) {
 }
 
 func TestGetApiRegionListFromRemote(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     requestUrl := "https://apiexplorer.cn-north-7.myhuaweicloud.com/v4/regions"
     operation := []string{"ApiexplorerAuthFalse", "v1"}
     regionList, err := getApiRegionListFromRemote("HWCloudCliTest", requestUrl, operation)

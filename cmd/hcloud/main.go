@@ -20,7 +20,7 @@ func initCli() error {
     util.RemovePath(filepath.Join(meta.GetRootPath(), "history.log"))
     util.RemovePath(filepath.Join(meta.GetMetadataPath(), "custom") + string(os.PathSeparator))
     meta.SetMetaExpireTime()
-    cli.SetInnerRequestFlag()
+    cli.SetInnerFlag()
     cli.SetCliIsMutual(os.Args)
     config.SetLanguage()
     util.SetRequestHeaderLang()

@@ -429,7 +429,7 @@ func agencyDictCN() {
     dictCN[MSG_SOURCE_PROFILE_USAGE_TIP] = "保存被委托方认证信息的配置项"
     dictCN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR] = "不支持agency模式的配置项%s作为cli-source-profile"
     dictCN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR] = "暂不支持%s模式的配置项%s作为cli-source-profile"
-    dictCN[MSG_DELEGATED_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR] = "暂不支持以AKSK作为被委托方的认证信息"
+    dictCN[MSG_DELEGATED_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR] = "暂不支持以AK/SK作为被委托方的认证信息"
     dictCN[MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR] = "配置项的cli-source-profile不能为其本身"
     dictCN[MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR] = "已指定cli-source-profile作为被委托方认证信息来源,不支持同时指定无配置方式[AKSK|Account|Token]相关的参数"
     dictCN[MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR] = "已指定%s认证模式相关参数,命令中%s取值应为%s"

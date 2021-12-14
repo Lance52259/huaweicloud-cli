@@ -141,7 +141,7 @@ func TestSet(t *testing.T) {
     _ = meta.SetDefaultPath()
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     if util.CheckCloudShell() {
         IsMutual = true
     }

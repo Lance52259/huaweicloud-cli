@@ -121,7 +121,7 @@ func prepareContextForAgencyProfileTest() *Context {
 }
 
 func TestCreateAndSetProfileByAgency_UserProfile(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
@@ -140,7 +140,7 @@ func TestCreateAndSetProfileByAgency_UserProfile(t *testing.T) {
 }
 
 func TestCreateAndSetProfileByAgency_AKSK(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
@@ -164,7 +164,7 @@ func TestCreateAndSetProfileByAgency_AKSK(t *testing.T) {
 }
 
 func TestCreateAndSetProfileByAgency_Account(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
@@ -184,7 +184,7 @@ func TestCreateAndSetProfileByAgency_Account(t *testing.T) {
 }
 
 func TestCreateAndSetProfileByAgency_Token(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
@@ -198,7 +198,7 @@ func TestCreateAndSetProfileByAgency_Token(t *testing.T) {
 }
 
 func TestCreateAndSetProfileByAgency_Profile(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
@@ -210,7 +210,7 @@ func TestCreateAndSetProfileByAgency_Profile(t *testing.T) {
 }
 
 func TestChangeAgencyProfileToTokenProfile(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}

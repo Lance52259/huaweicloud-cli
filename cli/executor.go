@@ -1019,7 +1019,7 @@ func processResponse(response *http.Response, cliContext *Context) {
         result, errorCenterLink := util.GetPrettyJson(cliContext.command.Output, bodyStr, cliContext.command.service)
         util.CliLogErrorAndPrintln(result)
         if errorCenterLink != util.NullString {
-            fmt.Println(errorCenterLink)
+            util.Warnln(errorCenterLink)
         }
     }
 }
