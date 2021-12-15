@@ -2,6 +2,7 @@
 package cli
 
 import (
+    "fmt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -15,7 +16,7 @@ func TestGetParamByFormat(t *testing.T) {
     assert.Equal(t, "--cli-region=xxx", result)
 }
 
-func TestBuildUserAuthMap(t *testing.T) {
+func TestBuildAccountTokenMap(t *testing.T) {
     expectParamMap := map[string]string{
         config.UserName:        "auth.identity.password.user.name",
         config.Password:        "auth.identity.password.user.password",
@@ -24,7 +25,7 @@ func TestBuildUserAuthMap(t *testing.T) {
         config.Region:          "auth.scope.project.name",
     }
     targetParamMap := make(map[string]string)
-    buildUserAuthMap(targetParamMap)
+    buildAccountTokenMap(targetParamMap)
     assert.Equal(t, expectParamMap, targetParamMap)
 }
 
@@ -102,6 +103,7 @@ func TestReplaceParam(t *testing.T) {
     expect := meta.UserParams{"auth.identity.methods": &meta.UserParamValue{Value: "password", HasParsed: true},
         "auth.identity.password.user.name":        &meta.UserParamValue{Value: "xxx", HasParsed: true},
         "auth.identity.password.user.password":    &meta.UserParamValue{Value: "xxx", HasParsed: true},
+        domainNameScope:                           &meta.UserParamValue{Value: "xxx", HasParsed: true},
         "auth.identity.password.user.domain.name": &meta.UserParamValue{Value: "xxx", HasParsed: true}}
     assert.Equal(t, expect, paramSlice)
 
@@ -112,6 +114,7 @@ func TestReplaceParam(t *testing.T) {
     config.IsGlobalService = false
     paramSlice, err = replaceObtainTokenParam(authParam, false, anonymousProfile)
     assert.NotNil(t, err)
+    delete(expect, domainNameScope)
     assert.Equal(t, expect, paramSlice)
 
     anonymousProfile.Region = "xxx"
@@ -135,7 +138,7 @@ func TestReplaceParam(t *testing.T) {
 
 func TestReplaceExchangeTokenParam(t *testing.T) {
     anonymousProfile := &config.Profile{}
-    err := setConfigKeyAndNonce(anonymousProfile)
+    err := config.SetConfigKeyAndNonce(anonymousProfile)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -185,29 +188,29 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
     assert.Len(t, paramSlice, 3)
 }
 
-func TestGetUserAuthParam(t *testing.T) {
-    SetInnerRequestFlag()
+func TestGetAccountAuthParam(t *testing.T) {
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     input := []string{"--offset=1", "--cli-username=xxx", "--cli-password=xxx", "--cli-domain=xxx", "--cli-region=xxx"}
     context := initializeNewCLIContext()
     context.profile = &config.Profile{}
     authParams := parseInputUserParamToMap(input)
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
-    err := getUserAuthParam(authParams, true, context, regionValue)
+    err := getAccountAuthParam(authParams, true, context, regionValue)
     assert.NotNil(t, err)
     context.profile.ProjectId = "xxx"
-    err = getUserAuthParam(authParams, true, context, regionValue)
+    err = getAccountAuthParam(authParams, true, context, regionValue)
     assert.Nil(t, err)
     context.profile.ProjectId = util.NullString
-    err = getUserAuthParam(authParams, false, context, regionValue)
+    err = getAccountAuthParam(authParams, false, context, regionValue)
     assert.NotNil(t, err)
     context.profile.Region = "xxx"
-    err = getUserAuthParam(authParams, false, context, regionValue)
+    err = getAccountAuthParam(authParams, false, context, regionValue)
     assert.Nil(t, err)
 }
 
 func prepareTokenProfileForTest(anonymousProfile *config.Profile) error {
-    err := setConfigKeyAndNonce(anonymousProfile)
+    err := config.SetConfigKeyAndNonce(anonymousProfile)
     if err != nil {
         return err
     }
@@ -215,7 +218,7 @@ func prepareTokenProfileForTest(anonymousProfile *config.Profile) error {
 }
 
 func TestBuildExchangeTokenCtx(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     regionParam1 := config.IsGlobalService
     anonymousProfile := config.Profile{
@@ -246,8 +249,8 @@ func TestGetToken(t *testing.T) {
     assert.Equal(t, util.NullString, token)
 }
 
-func TestProcessUserAuth(t *testing.T) {
-    util.InnerRequestFlag = true
+func TestProcessAccountAuth(t *testing.T) {
+    SetInnerFlag()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     inputCmd := []string{"hcloud", "HWCloudCliTest", "AddResource", "--offset=1", "--cli-username=xxx", "--cli-password=xxx", "--cli-domain=xxx", "--cli-region=xxx"}
     command, userParams, err := buildInputParamMapAndCommand(inputCmd)
@@ -260,13 +263,13 @@ func TestProcessUserAuth(t *testing.T) {
     context.command = command
     context.inputParams = userParams
     context.command.definition = &meta.ApiDefinition{}
-    result, err := processUserAuth(context, regionValue)
+    result, err := processAccountAuth(context, regionValue)
     assert.NotNil(t, err)
     assert.Equal(t, util.NullString, result)
 }
 
 func TestExchangeCurrentToken(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     regionParam1 := config.IsGlobalService
@@ -285,7 +288,7 @@ func TestExchangeCurrentToken(t *testing.T) {
     config.IsGlobalService = regionParam1
 }
 
-func TestCreateAndSetProfileWithAKSK(t *testing.T) {
+func TestCreateAndSetProfileByAKSK(t *testing.T) {
     cliContext := initializeNewCLIContext()
     cliContext.command.hasProjectIdParam = true
     cliContext.options = meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true}}
@@ -295,7 +298,7 @@ func TestCreateAndSetProfileWithAKSK(t *testing.T) {
     }
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     profile := &config.Profile{}
-    err := createAndSetProfileWithAKSK(cliContext, profile, regionValue)
+    err := createAndSetProfileByAKSK(cliContext, profile, regionValue)
     assert.Nil(t, err)
     assert.Equal(t, meta.AuthMode(AKSKAuthMode), profile.AuthMode)
 
@@ -306,12 +309,12 @@ func TestCreateAndSetProfileWithAKSK(t *testing.T) {
     }
 
     cliContext.options = meta.UserParams{}
-    err = createAndSetProfileWithAKSK(cliContext, &config.Profile{}, regionValue)
+    err = createAndSetProfileByAKSK(cliContext, &config.Profile{}, regionValue)
     assert.Nil(t, err)
     assert.Equal(t, expectProfile.AuthMode, cliContext.profile.AuthMode)
 }
 
-func TestCreateAndSetProfileWithUsername(t *testing.T) {
+func TestCreateAndSetProfileByAccount(t *testing.T) {
     cliContext := initializeNewCLIContext()
     inputParam := []string{"hcloud", "HWCloudCliTest", "--offset=1", "--cli-domain=xxx", "--cli-username=x", "--cli-password=xx", "--cli-region=x", "--project_id=xxx"}
     command, userParams, err := buildInputParamMapAndCommand(inputParam)
@@ -323,17 +326,17 @@ func TestCreateAndSetProfileWithUsername(t *testing.T) {
     cliContext.command = command
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     profile := &config.Profile{Region: "x", ProjectId: "xxx"}
-    err = createAndSetProfileWithUsername(cliContext, profile, regionValue)
+    err = createAndSetProfileByAccount(cliContext, profile, regionValue)
     assert.NotNil(t, err)
 }
 
-func TestCreateAndSetProfileWithToken(t *testing.T) {
+func TestCreateAndSetProfileByToken(t *testing.T) {
     ctx := initializeNewCLIContext()
     ctx.authParams = meta.UserParams{config.XAuthToken: &meta.UserParamValue{Value: "token1", HasParsed: true}}
     ctx.command.hasProjectIdParam = true
     profile := &config.Profile{Region: "cn-north-7", ProjectId: "123456"}
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
-    assert.Nil(t, createAndSetProfileWithToken(ctx, profile, regionValue))
+    assert.Nil(t, createAndSetProfileByToken(ctx, profile, regionValue))
     assert.True(t, len(ctx.profile.XAuthToken) > 0)
     assert.Equal(t, "cn-north-7", ctx.profile.Region)
     assert.Equal(t, "123456", ctx.profile.ProjectId)
@@ -341,7 +344,7 @@ func TestCreateAndSetProfileWithToken(t *testing.T) {
     profile = &config.Profile{}
     ctx.command.hasProjectIdParam = false
     ctx.authParams = meta.UserParams{config.XAuthTokenWithCli: &meta.UserParamValue{Value: "token2", HasParsed: true}}
-    assert.Nil(t, createAndSetProfileWithToken(ctx, profile, regionValue))
+    assert.Nil(t, createAndSetProfileByToken(ctx, profile, regionValue))
     assert.True(t, len(ctx.profile.XAuthToken) > 0)
     assert.Equal(t, meta.XAuthToken, ctx.profile.AuthMode)
 
@@ -349,7 +352,7 @@ func TestCreateAndSetProfileWithToken(t *testing.T) {
         config.ProfileFieldWithCli: &meta.UserParamValue{Value: "default", HasParsed: true},
         config.ProfileField:        &meta.UserParamValue{Value: "aoding", HasParsed: true},
     }
-    assert.Nil(t, createAndSetProfileWithToken(ctx, profile, regionValue))
+    assert.Nil(t, createAndSetProfileByToken(ctx, profile, regionValue))
     assert.True(t, len(ctx.profile.XAuthToken) > 0)
     assert.Equal(t, meta.XAuthToken, ctx.profile.AuthMode)
 }
@@ -384,34 +387,22 @@ func TestBuildTempInputTokenProfile(t *testing.T) {
 func TestBuildTempAKSKProfile(t *testing.T) {
     ctx := initializeNewCLIContext()
     ctx.authParams = meta.UserParams{
-        config.AccessKey: &meta.UserParamValue{Value: "SPCGX", HasParsed: true},
-        config.SecretKey: &meta.UserParamValue{Value: "Eugxxos", HasParsed: true},
+        config.SecurityTokenWithCli: &meta.UserParamValue{Value: "Eugxxos", HasParsed: true},
     }
     ctx.command.hasProjectIdParam = true
     profile := &config.Profile{}
     err := buildTempAKSKProfile(ctx, profile)
-    assert.Nil(t, err)
-    assert.Equal(t, meta.AkSk, profile.AuthMode)
-    assert.True(t, len(profile.AccessKeyId) > 0)
-    assert.True(t, len(profile.SecretAccessKey) > 0)
-    assert.Len(t, profile.SecurityToken, 0)
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, config.AccessKeyWithCli+util.Comma+config.SecretKeyWithCli+util.Comma+config.SecurityTokenWithCli)))
 
-    ctx.authParams[config.SecurityToken] = &meta.UserParamValue{Value: "ggpj", HasParsed: true}
+    ctx.authParams[config.AccessKeyWithCli] = &meta.UserParamValue{Value: "ggpj", HasParsed: true}
+    ctx.authParams[config.SecretKeyWithCli] = &meta.UserParamValue{Value: "ggpj", HasParsed: true}
     err = buildTempAKSKProfile(ctx, profile)
     assert.Nil(t, err)
     assert.Equal(t, meta.AkSk, profile.AuthMode)
     assert.True(t, len(profile.AccessKeyId) > 0)
     assert.True(t, len(profile.SecretAccessKey) > 0)
     assert.True(t, len(profile.SecurityToken) > 0)
-
-    delete(ctx.authParams, config.SecretKey)
-    err = buildTempAKSKProfile(ctx, profile)
-    assert.NotNil(t, err)
-
-    ctx.authParams[config.SecurityToken] = &meta.UserParamValue{Value: "ggpj", HasParsed: true}
-    ctx.options[config.ProfileField] = &meta.UserParamValue{Value: "ss", HasParsed: true}
-    err = buildTempAKSKProfile(ctx, profile)
-    assert.NotNil(t, err)
 }
 
 func TestGetIamToken(t *testing.T) {

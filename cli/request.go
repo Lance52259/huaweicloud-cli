@@ -91,7 +91,7 @@ func getProjectIdFromCtx(ctx *Context, templateCtx, debugTemplateCtx map[string]
         debugTemplateCtx[userProjectId] = valueForDebug(ctx.projectIdParam)
     } else {
         // token模式、用户名密码模式调用时，在生成token或切换token的过程中生成projectId，所以在此处获取
-        if len(ctx.profile.ProjectId) == 0 && ctx.profile.AuthMode == meta.XAuthToken {
+        if ctx.profile.ProjectId == util.NullString && ctx.profile.AuthMode == meta.XAuthToken {
             setProjectIdByRemote(ctx, ctx.profile, regionValue)
         }
         if len(ctx.profile.ProjectId) == 0 {
@@ -182,15 +182,15 @@ func buildCookie(cookies meta.UserParams, request *http.Request) {
     }
 }
 
-func buildBody(bodyParams meta.UserParams, bodyTemplate map[string]interface{}) (map[string]interface{}, error) {
+func buildBody(bodyParams meta.UserParams, bodyTemplate map[string]interface{}, paramLib []meta.InnerParam) (map[string]interface{}, error) {
     var tempParams []string
     for paramKey, paramValue := range bodyParams {
-        tempParams = append(tempParams, util.ParamPrefix+paramKey+util.EqualSign+paramValue.Value)
+        tempParams = append(tempParams, fmt.Sprintf("--%s=%s", paramKey, paramValue.Value))
     }
     // 排序
     sort.Sort(UserParamSlice(tempParams))
 
-    targetBody, err := buildBodyInner(bodyParams, tempParams, bodyTemplate)
+    targetBody, err := buildBodyInner(bodyParams, tempParams, bodyTemplate, paramLib)
     if err != nil {
         return nil, err
     }
@@ -290,7 +290,7 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
         return
     }
 
-    cliRequest.BodyMap, err = buildBody(ctx.bodyParams, requestBody)
+    cliRequest.BodyMap, err = buildBody(ctx.bodyParams, requestBody, ctx.command.definition.Params)
     if err != nil {
         return err
     }
@@ -346,7 +346,7 @@ func (ctx *Context) buildFormData(cliRequest *meta.CLIRequest) error {
 
 func (ctx *Context) buildFormDataParams(mpWriter *multipart.Writer) error {
     for paramKey, paramValue := range ctx.formData {
-        innerParam, err := getInnerParam(paramKey)
+        innerParam, err := getInnerParam(paramKey, ctx.command.definition.Params)
         if err != nil {
             return util.UseError.FormatError(err)
         }

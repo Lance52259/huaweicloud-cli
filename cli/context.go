@@ -29,8 +29,8 @@ type Context struct {
     confirmCustomJsonInput bool            // 检测到jsonInput文件中有custom参数时，由用户确认是否继续解析的结果
     Write                  io.Writer
     debugRequest           meta.CLIRequest      // 保存用于debug信息的request数据
-    projectIdParam         *meta.UserParamValue // 保存解析后的project_id或cli-project-id或project-id参数
-    domainIdParam          *meta.UserParamValue // 保存解析后的cli-domain-id或domain-id参数
+    projectIdParam         *meta.UserParamValue // 保存解析后的project_id或cli-project-id或project-id参数,主要关系到其为custom参数时是否加密显示其值
+    domainIdParam          *meta.UserParamValue // 保存解析后的cli-domain-id或domain-id参数,主要关系到其为custom参数时是否加密显示其值
 }
 
 type JsonInputMap struct {
@@ -133,7 +133,7 @@ func (ctx *Context) transformInputParams(paramMap meta.UserParams) (err error) {
             }
         }
     }
-    if err = ctx.checkAuthTypes(); err != nil {
+    if err = ctx.checkSingleAuthParamGroup(); err != nil {
         return util.UseError.FormatError(err)
     }
 
@@ -160,25 +160,16 @@ func checkHasCliReservedParam(paramMap meta.UserParams, paramKey string, paramVa
     paramValue.ParamType = meta.ApiTypeParam
 }
 
-func (ctx *Context) checkAuthTypes() error {
+func (ctx *Context) checkSingleAuthParamGroup() error {
     var errMessage string
-    for key := range ctx.authParams {
-        if key == config.XAuthToken || key == config.XAuthTokenWithCli {
-            if !strings.Contains(errMessage, TokenAuthMode) {
-                errMessage += TokenAuthMode + util.VerticalLine
-            }
-            continue
-        }
-        key = strings.TrimPrefix(key, config.CLIParamPrefix)
-        if util.IsElemInSlice(key, AkSkAuthentication) {
-            if !strings.Contains(errMessage, AKSKAuthMode) {
-                errMessage += AKSKAuthMode + util.VerticalLine
-            }
-            continue
-        }
-        if util.IsElemInSlice(key, userAuthentication) && !strings.Contains(errMessage, AccountAuthMode) {
-            errMessage += AccountAuthMode + util.VerticalLine
-        }
+    if config.AnyTargetParamExist(config.AkSkAuthentication, ctx.authParams) {
+        errMessage += AKSKAuthMode + util.VerticalLine
+    }
+    if config.AnyTargetParamExist(config.AccountAuthentication, ctx.authParams) {
+        errMessage += AccountAuthMode + util.VerticalLine
+    }
+    if config.AnyTargetParamExist(config.TokenAuthentication, ctx.authParams) {
+        errMessage += TokenAuthMode + util.VerticalLine
     }
     if strings.Count(errMessage, util.VerticalLine) > 1 {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR, strings.TrimSuffix(errMessage, util.VerticalLine)))
@@ -225,7 +216,7 @@ func (ctx *Context) putParamToCtxByPosition(paramPosition ParamPosition, paramKe
 
 // 判断入参是否与CLI预留权限参数重名: authParam 权限相关参数
 func isAuthParamWithCli(input string) (authParam, authParamWithCli bool) {
-    for _, authParam := range authReservedCommand {
+    for _, authParam := range authReservedParams {
         if input == authParam {
             return true, false
         }
@@ -237,38 +228,24 @@ func isAuthParamWithCli(input string) (authParam, authParamWithCli bool) {
     return false, false
 }
 
-// 查看ctx.authParams的参数中是否有目标参数
-func useAnonymousProfile(targetParam []string, authParams meta.UserParams) bool {
-    for _, v := range targetParam {
-        if _, ok := authParams[v]; ok {
-            return true
-        }
-        if cliParamKey, ok := config.ReservedParamLib[v]; ok {
-            if _, ok := authParams[cliParamKey]; ok {
-                return true
-            }
-        }
-    }
-    return false
-}
-
 // 校验入参是否缺少获取权限信息相关的参数
-func useAnonymousParamCheck(authParams meta.UserParams) string {
-    var targetParamTemp string
-    for _, v := range []string{config.UserName, config.Password, config.Domain} {
-        if _, ok := authParams[v]; ok {
-            continue
+func allParamForAccountExist(authParams meta.UserParams) error {
+    userNameKey, _ := config.GetReservedParamValue(authParams, config.UserName)
+    passwordKey, _ := config.GetReservedParamValue(authParams, config.Password)
+    domainKey, _ := config.GetReservedParamValue(authParams, config.Domain)
+    if userNameKey == util.NullString || passwordKey == util.NullString || domainKey == util.NullString {
+        if userNameKey == util.NullString {
+            userNameKey = config.UserNameWithCli
         }
-        if cliParamKey, ok := config.ReservedParamLib[v]; ok {
-            _, ok := authParams[cliParamKey]
-            if !ok {
-                targetParamTemp += cliParamKey + util.Comma
-            }
-            continue
+        if passwordKey == util.NullString {
+            passwordKey = config.PasswordWithCli
         }
-        targetParamTemp += v + util.Comma
+        if domainKey == util.NullString {
+            domainKey = config.DomainWithCli
+        }
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, userNameKey+util.Comma+passwordKey+util.Comma+domainKey))
     }
-    return strings.TrimSuffix(targetParamTemp, util.Comma)
+    return nil
 }
 
 func (ctx *Context) getInputJsonFile() error {
@@ -327,13 +304,25 @@ func (ctx *Context) setProfile(regionValue *meta.UserParamValue) error {
             }
         }
     }
+    if err = buildTempProfileByParams(ctx, tempProfile, regionValue); err != nil {
+        return err
+    }
+    if ctx.profile.ProjectId == util.NullString && ctx.command.hasProjectIdParam && ctx.profile.AuthMode == meta.AkSk {
+        setProjectIdByRemote(ctx, ctx.profile, regionValue)
+    }
+    return nil
+}
 
-    if useAnonymousProfile(AkSkAuthentication, ctx.authParams) {
-        err = createAndSetProfileWithAKSK(ctx, tempProfile, regionValue)
-    } else if useAnonymousProfile(userAuthentication, ctx.authParams) {
-        err = createAndSetProfileWithUsername(ctx, tempProfile, regionValue)
-    } else if useAnonymousProfile(TokenAuthentication, ctx.authParams) {
-        err = createAndSetProfileWithToken(ctx, tempProfile, regionValue)
+func buildTempProfileByParams(ctx *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
+    var err error
+    if config.AnyTargetParamExist(config.AgencyAuthentication, ctx.authParams) {
+        err = createAndSetProfileByAgency(ctx, tempProfile, regionValue)
+    } else if config.AnyTargetParamExist(config.AkSkAuthentication, ctx.authParams) {
+        err = createAndSetProfileByAKSK(ctx, tempProfile, regionValue)
+    } else if config.AnyTargetParamExist(config.AccountAuthentication, ctx.authParams) {
+        err = createAndSetProfileByAccount(ctx, tempProfile, regionValue)
+    } else if config.AnyTargetParamExist(config.TokenAuthentication, ctx.authParams) {
+        err = createAndSetProfileByToken(ctx, tempProfile, regionValue)
     } else {
         err = setProfileFromConfig(ctx, tempProfile, regionValue)
     }
@@ -500,7 +489,10 @@ func (ctx *Context) transformParam(paramKey string, paramValue *meta.UserParamVa
     var err error
     sysAndApi := false
     // 将参数放到ctx的对应位置
-    for _, innerParam := range ParamsLib {
+    if ctx.command == nil || ctx.command.definition == nil || len(ctx.command.definition.Params) == 0 {
+        return ctx.buildCtxWhenIsNotApiParam(paramKey, paramValue, isReservedParam)
+    }
+    for _, innerParam := range ctx.command.definition.Params {
         requireParam := innerParam.ParamName
         paramMach, containsParamObject := checkIsParamObject(requireParam, paramKey)
         if !paramMach {
@@ -535,6 +527,11 @@ func (ctx *Context) transformParam(paramKey string, paramValue *meta.UserParamVa
             return ctx.checkAndAddSysPlusApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject, innerParam.Format == meta.PasswordFormat)
         }
     }
+    return ctx.buildCtxWhenIsNotApiParam(paramKey, paramValue, isReservedParam)
+}
+
+// 当参数已确认不属于目标API时，确定参数的归属位置
+func (ctx *Context) buildCtxWhenIsNotApiParam(paramKey string, paramValue *meta.UserParamValue, isReservedParam bool) error {
     if paramValue.ParamType == meta.ApiTypeParam {
         // 接口参数中不存在当前系统参数的同名参数，且入参中有cli-xx和xx时，忽略当前参数
         return nil
@@ -595,9 +592,9 @@ func (ctx *Context) checkAndAddSysPlusApiParamToCtx(paramKey string, paramValue 
     return ctx.checkApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject)
 }
 
-// 证书处理：beta环境自动忽略证书
-func SetInnerRequestFlag() {
-    util.InnerRequestFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
+// 赋值全局变量：是否为内网（beta）环境
+func SetInnerFlag() {
+    util.InnerFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
 }
 
 // 检查当前入参是否是CLI系统参数
@@ -612,7 +609,7 @@ func checkIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
             }
         }
     }
-    for _, v := range config.OutputParams {
+    for _, v := range config.NewCliSysParams {
         if targetParam == v {
             return true, false
         }

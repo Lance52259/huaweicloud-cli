@@ -43,7 +43,7 @@ var cliHelp = `参数选项:
   --cli-profile
     指定配置项,缺省时使用默认配置项
   --cli-mode
-    认证模式[AKSK|token]
+    认证模式[AKSK|token|agency|ecsAgency]
   --cli-jsonInput
     通过JSON文件方式传入参数
   --cli-connect-timeout
@@ -60,6 +60,14 @@ var cliHelp = `参数选项:
     table输出时,是否打印行号
   --cli-skip-secure-verify
     跳过https请求证书验证(不建议)
+  --cli-agency-domain-id
+    委托方的账号ID,必须和cli-agency-name同时使用
+  --cli-agency-domain-name
+    委托方的账号名称,必须和cli-agency-name同时使用
+  --cli-agency-name
+    委托名称,必须和cli-agency-domain-id或cli-agency-domain-name同时使用
+  --cli-source-profile
+    保存被委托方认证信息的配置项
 `
 
 func TestOptionHelpWithTrueParam(t *testing.T) {
@@ -80,7 +88,7 @@ func TestOptionHelpWithFalseParam(t *testing.T) {
 }
 
 func TestServiceSupport(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     write.Reset()
     params := meta.UserParams{
         config.ReadTimeoutWithCli:    &meta.UserParamValue{Value: "5", HasParsed: true},
@@ -93,7 +101,7 @@ func TestServiceSupport(t *testing.T) {
 }
 
 func TestSystemHelp(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     write.Reset()
     params := meta.UserParams{
         config.ReadTimeoutWithCli:    &meta.UserParamValue{Value: "5", HasParsed: true},
@@ -124,16 +132,17 @@ func TestGetUsage(t *testing.T) {
         ParamName: "mountain",
         ParamType: "string",
     }
-    result := getUsage(&param, "Test")
-    assert.Equal(t, "校验query中枚举适配的参数", result)
+    symble := "。"
+    result := getUsage(&param, "Test", symble)
+    assert.Equal(t, "校验query中枚举适配的参数。", result)
 
     param = meta.InnerParam{
         Usage:     "项目ID",
         ParamName: "project_id",
         ParamType: "string",
     }
-    result = getUsage(&param, "Test")
-    assert.Equal(t, "项目ID", result)
+    result = getUsage(&param, "Test", symble)
+    assert.Equal(t, "项目ID。", result)
 
     param = meta.InnerParam{
         Usage:     "项目ID",
@@ -141,7 +150,7 @@ func TestGetUsage(t *testing.T) {
         ParamType: "string",
         Position:  string(path),
     }
-    result = getUsage(&param, "Test")
+    result = getUsage(&param, "Test", symble)
     assert.Equal(t, "项目ID。若命令中未输入,将根据认证信息获取指定区域的父级项目ID,或使用当前配置项中的cli-project-id", result)
 
     param = meta.InnerParam{
@@ -149,16 +158,16 @@ func TestGetUsage(t *testing.T) {
         ParamName: "project_id",
         ParamType: "string",
     }
-    result = getUsage(&param, "DevCloud")
-    assert.Equal(t, "项目ID", result)
+    result = getUsage(&param, "DevCloud", symble)
+    assert.Equal(t, "项目ID。", result)
 
     param = meta.InnerParam{
         Usage:     "仅适用于SQL Server引擎,当有此参数时表示支持局部恢复和重命名恢复,恢复数据以局部恢复为主",
         ParamName: "restore_point.database_name.{*}",
         ParamType: "object",
     }
-    result = getUsage(&param, "Test")
-    assert.Equal(t, param.Usage+"。格式为--key1=value1 --key2=value2 ...", result)
+    result = getUsage(&param, "Test", symble)
+    assert.Equal(t, param.Usage+"。格式为:--restore_point.database_name.key1=value1 ...", result)
 
     param = meta.InnerParam{
         Usage:     "计费模式。\n\n取值范围:\n\n- prePaid:预付费,即包年/包月。\n- postPaid:后付费,即按需付费",
@@ -166,8 +175,8 @@ func TestGetUsage(t *testing.T) {
         ParamType: "string",
         EnumValue: []interface{}{"prePaid", "postPaid"},
     }
-    result = getUsage(&param, "Test")
-    expect := "计费模式。\n    \n    取值范围:\n    \n    - prePaid:预付费,即包年/包月。\n    - postPaid:后付费,即按需付费"
+    result = getUsage(&param, "Test", symble)
+    expect := "计费模式。[prePaid|postPaid]\n    取值范围:\n    - prePaid:预付费,即包年/包月。\n    - postPaid:后付费,即按需付费"
     assert.Equal(t, expect, result)
 }
 
@@ -193,7 +202,7 @@ func TestIsHiddenParam(t *testing.T) {
 }
 
 func TestAssociationService(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     write.Reset()
     operationList := &meta.OperationList{
@@ -254,7 +263,7 @@ func TestMetaCmdHelp(t *testing.T) {
 }
 
 func TestWriteLocalCache(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListFile)
     servicesFromRemote, err := getServicesFromRemote(config.ServicesUrl)
@@ -264,7 +273,7 @@ func TestWriteLocalCache(t *testing.T) {
 }
 
 func TestGetServiceOperations(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     result, _, err := getServiceOperations("HWCloudCliTest", false)
     assert.NotNil(t, result)
@@ -272,7 +281,7 @@ func TestGetServiceOperations(t *testing.T) {
 }
 
 func TestGetApiDetailFromRemote(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     url := "https://apiexplorer.cn-north-7.myhuaweicloud.com/v3/apis/detail"
     command := &Command{service: "HWCloudCliTest", operation: "ApiexplorerAuthFalse/v1", isMultiple: true}
     result, err := getApiDetailFromRemote(command, url, []string{"ApiexplorerAuthFalse", "v1"}, &meta.UserParamValue{Value: util.NullString, HasParsed: true})
@@ -287,7 +296,7 @@ func TestGetApiDetailFromRemote(t *testing.T) {
 }
 
 func TestGetOperationsFromRemote(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     operations, err := getOperationsFromRemote("HWCloudCliTest", config.ApiListUrl)
     assert.Nil(t, err)
@@ -298,7 +307,7 @@ func TestGetOperationsFromRemote(t *testing.T) {
 }
 
 func TestGetAllService(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     services, _, err := getAllService(false)
     assert.NotNil(t, services)
@@ -306,7 +315,7 @@ func TestGetAllService(t *testing.T) {
 }
 
 func TestGetProductTemplate(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isAutoComplete: false}
     operations, _, err := getServiceOperations(command.service, false)
@@ -321,7 +330,7 @@ func TestGetProductTemplate(t *testing.T) {
 }
 
 func TestGetApiRegionList(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "importapiintoapigroup/v1", isAutoComplete: false}
     operations, _, err := getServiceOperations(command.service, false)
@@ -348,7 +357,7 @@ func TestGetApiRegionList(t *testing.T) {
 }
 
 func TestGetApiRegionListFromRemote(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     requestUrl := "https://apiexplorer.cn-north-7.myhuaweicloud.com/v4/regions"
     operation := []string{"ApiexplorerAuthFalse", "v1"}
     regionList, err := getApiRegionListFromRemote("HWCloudCliTest", requestUrl, operation)

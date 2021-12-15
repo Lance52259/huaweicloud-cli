@@ -39,7 +39,7 @@ func TestMain(m *testing.M) {
 
 func TestCheckServiceCommand(t *testing.T) {
     write.Reset()
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     context := initializeNewCLIContext()
     context.Write = write
     flag := checkServiceAndOperation(context)
@@ -85,7 +85,7 @@ func TestCheckServiceCommand(t *testing.T) {
 }
 
 func TestConstructCommand(t *testing.T) {
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     _ = meta.SetDefaultPath()
     serviceCmd := append(tempServiceCmd, "--cli-access-key=TESTACCESSKEYIDNUM01",
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", )
@@ -210,7 +210,7 @@ var (
 )
 
 func TestBuildBody(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     params := []string{
         "--paths.aaaPaths1.bbbPaths2.parameters.1.ip_address=192.168.0.128",
         "--paths.aaaPaths1.bbbPaths2.parameters.1.ipv6_bandwidth=f4cef064-c176-xxxx-xxxx-f51c79506666",
@@ -252,7 +252,7 @@ func TestBuildBody(t *testing.T) {
     templateMap := make(map[string]interface{})
     templateMap[paramPositionBody] = bodyMap
     delete(userParams, config.RegionWithCli)
-    objMap, _ := buildBody(userParams, templateMap)
+    objMap, _ := buildBody(userParams, templateMap, command.definition.Params)
     objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
     buildBodyTargetBody = strings.Replace(buildBodyTargetBody, util.NewlineSeparator, util.NullString, -1)
@@ -283,7 +283,7 @@ Params:
 `
 
 func TestDoConfigureCmd(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     configPath := filepath.Join(meta.GetRootPath(), "config.json")
     _ = os.Remove(configPath)
@@ -337,7 +337,7 @@ func TestDoConfigureCmd(t *testing.T) {
 }
 
 func TestDoConfigureCmdDelete(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     write.Reset()
     configPath := filepath.Join(meta.GetRootPath(), "config.json")
@@ -378,7 +378,7 @@ func TestDoConfigureCmdDelete(t *testing.T) {
 }
 
 func TestDoConfigureCmdHelp(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     cmd := []string{"hcloud", "configure"}
     write.Reset()
@@ -414,7 +414,7 @@ func TestDoConfigureCmdHelp(t *testing.T) {
 }
 
 func TestDoLogCmd(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     logConfigPath := filepath.Join(meta.GetRootPath(), util.CliLogConfigName)
     _ = os.Remove(logConfigPath)
@@ -489,7 +489,7 @@ func TestConstructUrl(t *testing.T) {
 }
 
 func TestInitIamOperation(t *testing.T) {
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     cmd := Command{operation: "KeystoneCreateUserTokenByPassword"}
     initIamOperation(&cmd)
     assert.NotNil(t, cmd.HandleAfterRequest)
@@ -500,7 +500,7 @@ func TestInitIamOperation(t *testing.T) {
 }
 
 func TestIsServiceValid(t *testing.T) {
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     _ = meta.SetDefaultPath()
     command := &Command{service: "hwcloudclitest", isAutoComplete: false}
     standardService, category, result := isServiceValid(command)
@@ -560,7 +560,7 @@ func TestCheckServiceValid(t *testing.T) {
 }
 
 func TestIsOperationValid(t *testing.T) {
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
     operationList, err := isOperationValid(command)
@@ -749,7 +749,7 @@ func TestObsReadFile(t *testing.T) {
 }
 
 func TestApiContainParamIgnoreCase(t *testing.T) {
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     _ = meta.SetDefaultPath()
     operations, _, err := getServiceOperations("HWCloudCliTest", false)
 
@@ -849,7 +849,7 @@ func TestTransArrayQueryParam(t *testing.T) {
 }
 
 func TestProcessServiceCommand(t *testing.T) {
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     _ = meta.SetDefaultPath()
     serviceCmd := []string{util.HCloud, "HWCloudCliTest", "CreateDbUser", paramHelp}
     write.Reset()
@@ -975,7 +975,7 @@ func TestTransformMap(t *testing.T) {
 }
 
 func TestSetProfileFromConfig(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     prepareAkSkProfileForTest()
     context := initializeNewCLIContext()

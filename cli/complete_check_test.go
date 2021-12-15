@@ -351,18 +351,18 @@ func TestReplaceSpecialCharacters(t *testing.T) {
 func TestCheckSysParamLegal(t *testing.T) {
     complete := &Complete{Parameter: []string{"--cli-access-key=", "--Help"}, CurrentArgs: "--cli-lang",
         userParams: meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: util.NullString, IsCustom: false}}}
-    legal := complete.checkSysParamLegal(paramCommandForComplete)
+    legal := complete.checkSysParamLegal(OptionsLibForHelp)
     assert.True(t, legal)
 
     complete.CurrentArgs = "--cli-lang="
-    legal = complete.checkSysParamLegal(paramCommandForComplete)
+    legal = complete.checkSysParamLegal(OptionsLibForHelp)
     assert.False(t, legal)
 
     complete.Parameter = []string{"--cli-access-key=ss", paramHelp, "--level=info"}
     complete.userParams = meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: "ss", IsCustom: false},
         config.Level: &meta.UserParamValue{Value: util.InfoLevel, IsCustom: false}}
     complete.CurrentArgs = "--profile="
-    legal = complete.checkSysParamLegal(paramCommandForComplete)
+    legal = complete.checkSysParamLegal(OptionsLibForHelp)
     assert.False(t, legal)
 
     complete.Parameter = []string{"-Y", util.ParamDebug}
@@ -376,7 +376,7 @@ func TestCheckSysParamLegal(t *testing.T) {
     complete.userParams = meta.UserParams{config.AccessKeyWithCli: &meta.UserParamValue{Value: "ss", IsCustom: false},
         config.RegionWithCli: &meta.UserParamValue{Value: "xx", IsCustom: false}}
     complete.CurrentArgs = "--cli-profile="
-    confParameter, ok := confParameters[config.SetOperation]
+    confParameter, ok := config.ConfigureCmdParams[config.SetOperation]
     assert.True(t, ok)
     if !ok {
         return
@@ -406,4 +406,8 @@ func TestIsConflictParam(t *testing.T) {
     assert.True(t, isConflict)
     isConflict = isConflictParam(config.OutputColsWithCli, util.NullString, config.OutputRowsWithCli)
     assert.False(t, isConflict)
+    isConflict = isConflictParam(config.SourceProfile, util.NullString, config.DomainWithCli)
+    assert.True(t, isConflict)
+    isConflict = isConflictParam(config.SecurityTokenWithCli, util.NullString, config.XAuthTokenWithCli)
+    assert.True(t, isConflict)
 }

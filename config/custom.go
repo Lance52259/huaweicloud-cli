@@ -187,14 +187,13 @@ func ReadUserConfirm() (bool, error) {
 }
 
 // 非匿名方式读取用户输入内容
-func ReadPlainTextInput() (inputStr string, err error) {
-    reader := bufio.NewReader(os.Stdin)
+func ReadPlainTextInput() (string, error) {
+    reader := bufio.NewReaderSize(os.Stdin, maxInputCommandLen)
     input, _, err := reader.ReadLine()
     if err != nil {
         return util.NullString, err
     }
-    inputStr = strings.TrimSpace(string(input))
-    return inputStr, nil
+    return strings.TrimSpace(string(input)), nil
 }
 
 // 删除profile中的custom参数
@@ -232,17 +231,17 @@ func deleteProfileCustomParam(configuration Configuration, profileName, customPa
 func GetCustomParamValue(profile Profile, paramKey string, customParam *meta.UserParamValue) error {
     customs := profile.CustomParam
     if customs == nil {
-        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, paramKey))
+        return util.UseError.FormatError(util.GetMessageWithThreeParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, profile.ProfileName, paramKey, profile.ProfileName))
     }
     custom, ok := customs[strings.TrimPrefix(customParam.Value, CustomPrefix)]
     if !ok {
-        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, paramKey))
+        return util.UseError.FormatError(util.GetMessageWithThreeParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, profile.ProfileName, paramKey, profile.ProfileName))
     }
     if custom.IsEncrypted {
         customParam.IsEncrypt = true
         value, err := profile.GetEncryptCustomValue(custom.Value)
         if err != nil {
-            return util.CliError.FormatError(err)
+            return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey, err.Error()))
         }
         customParam.Value = value
     } else {

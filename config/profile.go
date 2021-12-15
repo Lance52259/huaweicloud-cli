@@ -25,6 +25,10 @@ type Profile struct {
     ReadTimeout      int           `json:"readTimeout"`
     ConnectTimeout   int           `json:"connectTimeout"`
     RetryCount       int           `json:"retryCount"`
+    AgencyDomainId   string        `json:"agencyDomainId"`
+    AgencyDomainName string        `json:"agencyDomainName"`
+    AgencyName       string        `json:"agencyName"`
+    SourceProfile    string        `json:"sourceProfile"`
     CustomParam      Customs       `json:"customParam,omitempty"`
     config           *Configuration // all profile set
 }
@@ -68,6 +72,32 @@ func (p *Profile) SetEncryptToken(xAuthTokenKey, xAuthTokenValue string) error {
 func (p *Profile) setExpiredTime(expiredTime string) {
     if expiredTime != util.NullString {
         p.ExpiresAt = expiredTime
+    }
+}
+
+func (p *Profile) setRegion(region string) {
+    if region != util.NullString {
+        p.Region = region
+    }
+}
+
+// 设置profile的agencyDomainId
+func (p *Profile) setAgencyDelegating(agencyDomainId, agencyDomainName, agencyName string) {
+    if agencyDomainId != util.NullString {
+        p.AgencyDomainId = agencyDomainId
+    }
+    if agencyDomainName != util.NullString {
+        p.AgencyDomainName = agencyDomainName
+    }
+    if agencyName != util.NullString {
+        p.AgencyName = agencyName
+    }
+}
+
+// 设置profile的sourceProfile
+func (p *Profile) setSourceProfile(sourceProfileName string) {
+    if sourceProfileName != util.NullString {
+        p.SourceProfile = sourceProfileName
     }
 }
 
@@ -121,7 +151,7 @@ func (p *Profile) SetSkipSecureVerify(skipSecureVerifyKey string, skipSecureVeri
         return nil
     }
     if !util.IsElemInSlice(skipSecureVerifyValue, BoolValueList) {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, skipSecureVerifyKey, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, skipSecureVerifyKey, BracketSliceToString(BoolValueList)))
     }
     if skipSecureVerifyValue == TrueStr {
         skipFlag, err := AskSkipSecureVerify(true)
@@ -184,8 +214,8 @@ func (p *Profile) setProfileName(profileName string) {
 // 设置profile的模式
 func (p *Profile) SetAuthMode(authModeKey, authModeValue string) error {
     if authModeValue != util.NullString {
-        if !util.IsElemInSlice(authModeValue, modeList) {
-            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authModeKey, util.LeftBracket+strings.Join(modeList, util.VerticalLine)+util.RightBracket))
+        if !util.IsElemInSlice(authModeValue, ModeList) {
+            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authModeKey, util.LeftBracket+strings.Join(ModeList, util.VerticalLine)+util.RightBracket))
         }
         p.AuthMode = meta.AuthMode(authModeValue)
     }
@@ -205,7 +235,9 @@ func (p *Profile) SetDomainId(domainIdKey, domainIdValue string) error {
 
 // 设置profile的security-token
 func (p *Profile) SetEncryptSecurityToken(securityTokenKey, securityTokenValue string) error {
-    if securityTokenValue != util.NullString {
+    if securityTokenValue == util.NullString {
+        p.SecurityToken = securityTokenValue
+    } else {
         cryptData, err := util.AesEncrypt([]byte(securityTokenValue), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
             util.CLIDebug("Failed to encrypt security token.")
@@ -319,13 +351,14 @@ func (p *Profile) SetConfiguration(conf *Configuration) {
     p.config = conf
 }
 
-// 校验AK和SK是否为空
+// 校验配置项的AK和SK是否为空
 func (p Profile) IsAKSKValid() bool {
-    if len(p.AccessKeyId) == 0 || len(p.SecretAccessKey) == 0 {
-        return false
-    }
+    return p.AccessKeyId != util.NullString && p.SecretAccessKey != util.NullString
+}
 
-    return true
+// 校验配置项的cli-agency-domain-id/cli-agency-domain-name, cli-agency-name, cli-source-profile是否为空
+func (p Profile) IsAgencyValid() bool {
+    return (p.AgencyDomainId != util.NullString || p.AgencyDomainName != util.NullString) && p.AgencyName != util.NullString && p.SourceProfile != util.NullString
 }
 
 // 校验各模式下的参数
@@ -334,16 +367,22 @@ func (p Profile) IsValid() error {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, p.ProfileName, p.ProfileName))
     }
     switch p.AuthMode {
+    case meta.Agency:
+        if !p.IsAgencyValid() {
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.Agency), AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
+        }
     case meta.AkSk:
         if !p.IsAKSKValid() {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.AkSk), AccessKeyWithCli+util.Comma+SecretKeyWithCli))
         }
     case meta.XAuthToken:
-        if len(p.XAuthToken) == 0 {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthTokenWithCli))
+        if p.XAuthToken == util.NullString {
+            return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(meta.XAuthToken), XAuthTokenWithCli))
         }
+    case meta.EcsAgency:
+        return nil
     default:
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, modeOptions))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, BracketSliceToString(ModeList)))
     }
 
     return nil

@@ -147,7 +147,7 @@ func generateTemplate(template Template, properties map[string]string) {
             fmt.Println("Timeout, task ID ：" + jobId)
             break
         }
-        fmt.Print(".")
+        fmt.Print(util.Separator)
         time.Sleep(time.Duration(1) * time.Second)
         i++
     }

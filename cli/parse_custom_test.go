@@ -9,7 +9,7 @@ import (
 )
 
 func TestParseCustomParamValue(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     context := initializeNewCLIContext()
     prepareAkSkProfileForTest()

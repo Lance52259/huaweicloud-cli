@@ -150,6 +150,10 @@ func printOperationParams(service, serviceCategory string, paramsLib []meta.Inne
     }
     var paramType string
     var param meta.InnerParam
+    symbol := "。"
+    if util.Language == util.LangEn {
+        symbol = util.Separator
+    }
     for index := 0; index < len(paramsLib); index++ {
         param = paramsLib[index]
         // 若为不需要用户输入的参数，则help命令不显示该参数
@@ -161,7 +165,7 @@ func printOperationParams(service, serviceCategory string, paramsLib []meta.Inne
         } else {
             paramType = param.ParamType
         }
-        paramInfo = fmt.Sprintf("--%s\n    %s    %s    %s", param.ParamName, getRequired(&param), paramType, getUsage(&param, serviceCategory))
+        paramInfo = fmt.Sprintf("--%s\n    %s    %s    %s", param.ParamName, getRequired(&param), paramType, getUsage(&param, serviceCategory, symbol))
         params = append(params, paramInfo)
     }
 

@@ -15,7 +15,7 @@ import (
 )
 
 func TestSendHelpReportInfo(t *testing.T) {
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     _ = meta.SetDefaultPath()
     _ = os.Remove(filepath.Join(meta.GetRootPath(), meta.TimeRecordFile))
     paramMap := meta.UserParams{
@@ -67,7 +67,7 @@ func TestSendHelpReportInfo(t *testing.T) {
 }
 
 func TestSaveTimeRecord(t *testing.T) {
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     _ = meta.SetDefaultPath()
     saveTimeRecord(reportInfoTag)
     _, err := getTimeRecordMessage()
@@ -88,7 +88,7 @@ func TestSaveTimeRecord(t *testing.T) {
 func TestIsAlreadyTimeOut(t *testing.T) {
     tempInternational := internationalFlag
     internationalFlag = "false"
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     _ = meta.SetDefaultPath()
     timeRecordFilePath := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
     result := isAlreadyTimeOut(reportInfoTag)
@@ -122,7 +122,7 @@ func TestIsAlreadyTimeOut(t *testing.T) {
 }
 
 func TestGetReportMessage(t *testing.T) {
-    util.InnerRequestFlag = true
+    util.InnerFlag = true
     _ = meta.SetDefaultPath()
     saveTimeRecord(reportInfoTag)
     result, err := getTimeRecordMessage()

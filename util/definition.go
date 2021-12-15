@@ -77,6 +77,7 @@ const (
     NullString          = ""
     OneSpaceStr         = " "
     SpaceStr            = "  "
+    FourSpaceStr        = "    "
     binarySuffix        = ".exe"
     pathEnvironmentVar  = "PATH"
     ParamDebug          = "--debug"
@@ -198,7 +199,7 @@ const (
 
 var (
     RequestHeaderLang = RequestHeaderCn
-    InnerRequestFlag  = false
+    InnerFlag         = false
 )
 
 // 错误中心链接

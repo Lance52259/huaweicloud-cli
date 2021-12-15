@@ -238,7 +238,7 @@ func getAndConstructCommandForTest(serviceCmd []string) (*Command, meta.UserPara
 }
 
 func TestGetRequiredParams(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     serviceCmd := []string{"hcloud", "HWCloudCliTest", "ListVpcs", "--X-Access-Token=v2", "--cli-region=br-iaas-odin1"}
     command, _, err := getAndConstructCommandForTest(serviceCmd)
@@ -340,7 +340,7 @@ func TestIsJsonInput(t *testing.T) {
 }
 
 func TestCheckRequiredParam(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "ListVpcs", isMultiple: false}
     userParams := meta.UserParams{
@@ -781,27 +781,27 @@ func TestCheckCompParamFormatAndDup(t *testing.T) {
 func TestCheckSystemParamKey(t *testing.T) {
     paramMap := make(meta.UserParams)
     operation := "init"
-    err := checkSystemParamKey(paramMap, config.ConfigureParams[operation])
+    err := checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
     assert.Nil(t, err)
 
     operation = "set"
     paramMap[config.Region] = &meta.UserParamValue{Value: "xxx", HasParsed: true}
-    err = checkSystemParamKey(paramMap, config.ConfigureParams[operation])
+    err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
     assert.Nil(t, err)
     delete(paramMap, config.Region)
 
     operation = "show"
     paramMap[config.ProfileField] = &meta.UserParamValue{Value: "test", HasParsed: true}
-    err = checkSystemParamKey(paramMap, config.ConfigureParams[operation])
+    err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
     assert.Nil(t, err)
 
     operation = "delete"
-    err = checkSystemParamKey(paramMap, config.ConfigureParams[operation])
+    err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
     assert.Nil(t, err)
 
     operation = "list"
     paramMap[config.OutputRows] = &meta.UserParamValue{Value: "profiles", HasParsed: true}
     delete(paramMap, config.ProfileField)
-    err = checkSystemParamKey(paramMap, config.ConfigureParams[operation])
+    err = checkSystemParamKey(paramMap, config.ConfigureCmdParams[operation])
     assert.Nil(t, err)
 }

@@ -14,6 +14,8 @@ import (
 
 const (
     authIdentityMethods = "auth.identity.methods"
+    domainIdScope       = "auth.scope.domain.id"
+    domainNameScope     = "auth.scope.domain.name"
     xSubjectToken       = "X-Subject-Token"
 )
 
@@ -21,7 +23,15 @@ func getParamByFormat(key string, value string) string {
     return util.ParamPrefix + key + util.EqualSign + value
 }
 
-func buildUserAuthMap(paramMap map[string]string) {
+func buildAgencyTokenMap(paramMap map[string]string) {
+    paramMap[config.AgencyDomainId] = "auth.identity.assume_role.domain_id"
+    paramMap[config.AgencyDomainName] = "auth.identity.assume_role.domain_name"
+    paramMap[config.AgencyName] = "auth.identity.assume_role.agency_name"
+    paramMap[config.SystemProjectId] = "auth.scope.project.id"
+    paramMap[config.Region] = "auth.scope.project.name"
+}
+
+func buildAccountTokenMap(paramMap map[string]string) {
     paramMap[config.UserName] = "auth.identity.password.user.name"
     paramMap[config.Password] = "auth.identity.password.user.password"
     paramMap[config.Domain] = "auth.identity.password.user.domain.name"
@@ -40,11 +50,9 @@ func isDomainToken(key string) bool {
 }
 
 func buildAuthScopeParam(params meta.UserParams, hasProjectIdParam bool, paramMap map[string]string, profile *config.Profile) error {
-    if hasProjectIdParam {
-        if profile.ProjectId != util.NullString {
-            params[paramMap[config.SystemProjectId]] = &meta.UserParamValue{Value: profile.ProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true}
-            return nil
-        }
+    if hasProjectIdParam && profile.ProjectId != util.NullString {
+        params[paramMap[config.SystemProjectId]] = &meta.UserParamValue{Value: profile.ProjectId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+        return nil
     }
     if profile.Region != util.NullString {
         params[paramMap[config.Region]] = &meta.UserParamValue{Value: profile.Region, IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -57,14 +65,15 @@ func replaceObtainTokenParam(authParam meta.UserParams, hasProjectIdParam bool, 
     paramMap := make(map[string]string)
     params := meta.UserParams{authIdentityMethods: &meta.UserParamValue{Value: "password", IsCustom: false, IsEncrypt: false, HasParsed: true}}
 
-    buildUserAuthMap(paramMap)
+    buildAccountTokenMap(paramMap)
     for key, authParamValue := range authParam {
-        if standardParamKey := isContainReservedParam(key, userAuthentication); standardParamKey != util.NullString {
+        if standardParamKey := isContainReservedParam(key, config.AccountAuthentication); standardParamKey != util.NullString {
             // 有cli-xx时取cli-xx的值，没有的话取xx的值
             params[paramMap[standardParamKey]] = authParamValue
         }
     }
-    if config.IsGlobalService {
+    if profile.AuthMode == meta.Agency || config.IsGlobalService {
+        buildTokenScopeWhenAgencyOrGlobal(authParam, params)
         return params, nil
     }
     err := buildAuthScopeParam(params, hasProjectIdParam, paramMap, profile)
@@ -80,7 +89,7 @@ func replaceExchangeTokenParam(hasProjectIdParam bool, profile *config.Profile) 
     }
 
     if tempToken == util.NullString {
-        return params, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))
+        return params, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))
     }
 
     paramMap := make(map[string]string)
@@ -93,13 +102,13 @@ func replaceExchangeTokenParam(hasProjectIdParam bool, profile *config.Profile) 
     return params, err
 }
 
-func getUserAuthParam(authParam meta.UserParams, hasProjectIdParam bool, getTokenCtx *Context, regionValue *meta.UserParamValue) error {
+func getAccountAuthParam(authParam meta.UserParams, hasProjectIdParam bool, getTokenCtx *Context, regionValue *meta.UserParamValue) error {
     bodyParams, err := replaceObtainTokenParam(authParam, hasProjectIdParam, getTokenCtx.profile)
     if err != nil {
         return util.UseError.FormatError(err)
     }
     getTokenCtx.bodyParams = bodyParams
-    return checkAndGetAuthYaml(getTokenByPasswordApi, getTokenCtx, regionValue)
+    return checkAndGetAuthYaml(getAccountTokenApi, getTokenCtx, regionValue)
 }
 
 func buildExchangeTokenCtx(hasProjectIdParam bool, changeTokenCtx *Context, regionValue *meta.UserParamValue) error {
@@ -111,7 +120,7 @@ func buildExchangeTokenCtx(hasProjectIdParam bool, changeTokenCtx *Context, regi
     return checkAndGetAuthYaml(exchangeTokenApi, changeTokenCtx, regionValue)
 }
 
-func checkAndGetAuthYaml(apiName string, ctx *Context, regionValue *meta.UserParamValue) error {
+func checkAndGetAuthYaml(apiName string, getTokenCtx *Context, regionValue *meta.UserParamValue) error {
     authCommand := &Command{service: iamServer, operation: apiName, isAutoComplete: util.InteractiveMode}
     tempLang := util.RequestHeaderLang
     operationList, err := isOperationValid(authCommand)
@@ -127,7 +136,7 @@ func checkAndGetAuthYaml(apiName string, ctx *Context, regionValue *meta.UserPar
     }
     authCommand.isMultiple = operationList.IsMultiple
     region := regionValue
-    if strings.EqualFold(meta.EnvType, meta.BetaEnvironment) {
+    if util.InnerFlag {
         region = &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
     }
     addApiVersionInfo(authCommand, region.Value)
@@ -136,10 +145,12 @@ func checkAndGetAuthYaml(apiName string, ctx *Context, regionValue *meta.UserPar
         return err
     }
     util.RequestHeaderLang = tempLang
-    if len(ctx.bodyParams) > 0 {
-        getAuthTemplate(authCommand.definition, ctx.bodyParams)
+    if len(getTokenCtx.bodyParams) > 0 {
+        if err = getAuthTemplate(authCommand.definition, getTokenCtx.bodyParams); err != nil {
+            return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_API_PARAM_CHANGED_ERROR, apiName))
+        }
     }
-    ctx.command = authCommand
+    getTokenCtx.command = authCommand
     return nil
 }
 
@@ -166,34 +177,44 @@ func getToken(response *http.Response) (string, error) {
     return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, string(bodyByte)))
 }
 
-func processUserAuth(ctx *Context, regionValue *meta.UserParamValue) (string, error) {
+// 构造获取token时的request
+func buildTokenRequest(ctx *Context, regionValue *meta.UserParamValue) (*http.Request, error) {
+    var request *http.Request
     // 构建api请求
     if ctx == nil || ctx.command == nil || ctx.command.definition == nil {
-        return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))
+        return request, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "failed to obtain API details"))
     }
     cliRequest := getCliRequestFromCtx(ctx)
 
     err := ctx.buildPath(&cliRequest, regionValue)
     if err != nil {
-        return util.NullString, util.UseError.FormatError(err)
+        return request, util.UseError.FormatError(err)
     }
 
     bodyStr, err := util.ConvertMapToJsonStr(cliRequest.Body)
     if err != nil {
-        return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+        return request, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     body, err := formatRequestData(bodyStr)
     if err != nil {
-        return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+        return request, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
 
     url := constructUrl(cliRequest.Scheme, cliRequest.Host, cliRequest.Path, cliRequest.Query)
     debugUrl := constructUrl(cliRequest.Scheme, ctx.debugRequest.Host, ctx.debugRequest.Path, ctx.debugRequest.Query)
-    request, err := http.NewRequest(cliRequest.Method, url, body)
+    request, err = http.NewRequest(cliRequest.Method, url, body)
     if err != nil {
-        return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+        return request, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     util.CLIDebug("Request URL: " + debugUrl)
+    return request, nil
+}
+
+func processAccountAuth(ctx *Context, regionValue *meta.UserParamValue) (string, error) {
+    request, err := buildTokenRequest(ctx, regionValue)
+    if err != nil {
+        return util.NullString, err
+    }
     response, err := sendRequest(request, -1)
     if err != nil {
         return util.NullString, err
@@ -226,43 +247,40 @@ func getBodyMap(strArr []string, value string, outParamMap map[string]interface{
 }
 
 func getAuthBody(params meta.UserParams) map[string]interface{} {
-
     outParamMap := make(map[string]interface{})
     for paramKey, paramValue := range params {
         strArr := strings.Split(paramKey, util.Separator)
         getBodyMap(strArr, paramValue.Value, outParamMap)
     }
-
     return outParamMap
 }
 
-func getAuthTemplate(apiDef *meta.ApiDefinition, params meta.UserParams) {
-    var tmpParam meta.InnerParam
-    var tmpParams []meta.InnerParam
+func getAuthTemplate(apiDef *meta.ApiDefinition, params meta.UserParams) error {
     for paramKey := range params {
-        tmpParam.ParamName = paramKey
-        tmpParams = append(tmpParams, tmpParam)
+        if paramKey == authIdentityMethods {
+            paramKey = paramKey + ".1"
+        }
+        _, err := getInnerParam(paramKey, apiDef.Params)
+        if err != nil {
+            return err
+        }
     }
-
-    apiDef.Params = tmpParams
     apiDef.Request.Body = getAuthBody(params)
+    return nil
 }
 
 func getIamToken(authParam meta.UserParams, hasProjectIdParam bool, profile *config.Profile, regionValue *meta.UserParamValue) error {
     getTokenCtx := initializeNewCLIContext()
     getTokenCtx.profile = profile
-    if err := getUserAuthParam(authParam, hasProjectIdParam, getTokenCtx, regionValue); err != nil {
+    if err := getAccountAuthParam(authParam, hasProjectIdParam, getTokenCtx, regionValue); err != nil {
         return err
     }
 
-    token, err := processUserAuth(getTokenCtx, regionValue)
+    token, err := processAccountAuth(getTokenCtx, regionValue)
     if err != nil {
         return err
     }
-    if err := getTokenCtx.profile.SetEncryptToken(config.XAuthToken, token); err != nil {
-        return err
-    }
-    return nil
+    return profile.SetEncryptToken(config.XAuthTokenWithCli, token)
 }
 
 // 用原有token换取调用接口的token
@@ -275,7 +293,7 @@ func exchangeCurrentToken(hasProjectId bool, profile *config.Profile, regionValu
     if err := buildExchangeTokenCtx(hasProjectId, exchangeTokenCtx, regionValue); err != nil {
         return err
     }
-    token, err := processUserAuth(exchangeTokenCtx, regionValue)
+    token, err := processAccountAuth(exchangeTokenCtx, regionValue)
     if err != nil {
         return err
     }
@@ -294,7 +312,7 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
             return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, err.Error()))
         }
         if token == util.NullString {
-            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))
+            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))
         }
         request.Header.Add(config.XAuthToken, token)
     case meta.ObsAkSk:
@@ -317,12 +335,13 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
 }
 
 // 当传入AK/SK进行认证时，构建mode为AKSK的profile
-func createAndSetProfileWithAKSK(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
+func createAndSetProfileByAKSK(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
+    modeKey, modeValue := config.GetReservedParamValue(cliContext.options, config.Mode)
+    if modeKey != util.NullString && modeValue.Value != string(meta.AkSk) {
+        return util.UseError.FormatError(util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.AkSk), modeKey, string(meta.AkSk)))
+    }
     if err := buildTempAKSKProfile(cliContext, tempProfile); err != nil {
         return err
-    }
-    if cliContext.command.hasProjectIdParam && tempProfile.ProjectId == util.NullString {
-        setProjectIdByRemote(cliContext, tempProfile, regionValue)
     }
     cliContext.profile = tempProfile
 
@@ -331,56 +350,44 @@ func createAndSetProfileWithAKSK(cliContext *Context, tempProfile *config.Profil
 
 // 根据命令中的AK/SK构造临时profile
 func buildTempAKSKProfile(cliContext *Context, tempProfile *config.Profile) error {
-    accessParamKey, accessParamValue := config.GetReservedParamValue(cliContext.authParams, config.AccessKey)
-    secretParamKey, secretParamValue := config.GetReservedParamValue(cliContext.authParams, config.SecretKey)
-    securityTokenKey, securityTokenValue := config.GetReservedParamValue(cliContext.authParams, config.SecurityToken)
-    if accessParamValue.Value == util.NullString {
-        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.AccessKeyWithCli))
-    }
-    if secretParamValue.Value == util.NullString {
-        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_AKSK_REQUIRED_MISSING_ERROR, config.SecretKeyWithCli))
+    err := config.AllParamForAkSkExist(cliContext.authParams)
+    if err != nil {
+        return util.UseError.FormatError(err)
     }
     tempProfile.AuthMode = meta.AkSk
-    if err := setConfigKeyAndNonce(tempProfile); err != nil {
+    err = config.SetConfigKeyAndNonce(tempProfile)
+    if err != nil {
         return util.CliError.FormatError(err)
     }
-    if err := tempProfile.SetEncryptAkAndSk(accessParamKey, accessParamValue.Value, secretParamKey, secretParamValue.Value); err != nil {
-        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
+    err = config.SetAKSKAuthParam(cliContext.authParams, tempProfile)
+    if err != nil {
+        util.CliLogError(err)
     }
-    if err := tempProfile.SetEncryptSecurityToken(securityTokenKey, securityTokenValue.Value); err != nil {
-        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
-    }
-    return nil
+    return err
 }
 
 // 根据命令中的用户名密码预构造临时profile
 func buildTempTokenProfile(cliContext *Context, tempProfile *config.Profile) error {
-    paramCheck := useAnonymousParamCheck(cliContext.authParams)
-    if len(paramCheck) > 0 {
-        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_USERNAME_REQUIRED_MISSING_ERROR, paramCheck))
+    err := allParamForAccountExist(cliContext.authParams)
+    if err != nil {
+        return util.UseError.FormatError(err)
     }
-
     tempProfile.AuthMode = meta.XAuthToken
-    if err := setConfigKeyAndNonce(tempProfile); err != nil {
+    if err := config.SetConfigKeyAndNonce(tempProfile); err != nil {
         return util.CliError.FormatError(err)
     }
     return nil
 }
 
 // 当传入username,password,domain进行认证时,构建mode为token的profile
-func createAndSetProfileWithUsername(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
+func createAndSetProfileByAccount(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
     if err := buildTempTokenProfile(cliContext, tempProfile); err != nil {
         return err
     }
-    // ParamsLib为全局变量，在getIamToken时会被修改。然后执行getLamToken操作后，需要恢复ParamsLib。
-    // 所以在做getIamToken之前，使用临时变量apiParamsLib保存paramsLib的值
-    apiParamsLib := ParamsLib
-
     if err := getIamToken(cliContext.authParams, cliContext.command.hasProjectIdParam, tempProfile, regionValue); err != nil {
         return err
     }
-
-    ParamsLib = apiParamsLib
+    util.CLIDebug("Token obtained.")
     cliContext.profile = tempProfile
     return nil
 }
@@ -388,7 +395,7 @@ func createAndSetProfileWithUsername(cliContext *Context, tempProfile *config.Pr
 // 根据命令中的入参token创建临时profile
 func buildTempInputTokenProfile(cliContext *Context, tempProfile *config.Profile) error {
     tokenKey, tokenValue := config.GetReservedParamValue(cliContext.authParams, config.XAuthToken)
-    if err := setConfigKeyAndNonce(tempProfile); err != nil {
+    if err := config.SetConfigKeyAndNonce(tempProfile); err != nil {
         return util.CliError.FormatError(err)
     }
 
@@ -400,7 +407,11 @@ func buildTempInputTokenProfile(cliContext *Context, tempProfile *config.Profile
 }
 
 // 当传入X-Auth-Token进行认证时，构建mode为token的profile
-func createAndSetProfileWithToken(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
+func createAndSetProfileByToken(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
+    modeKey, modeValue := config.GetReservedParamValue(cliContext.options, config.Mode)
+    if modeKey != util.NullString && modeValue.Value != string(meta.XAuthToken) {
+        return util.UseError.FormatError(util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.XAuthToken), modeKey, string(meta.XAuthToken)))
+    }
     if err := buildTempInputTokenProfile(cliContext, tempProfile); err != nil {
         return err
     }
@@ -411,20 +422,5 @@ func createAndSetProfileWithToken(cliContext *Context, tempProfile *config.Profi
     }
 
     cliContext.profile = tempProfile
-    return nil
-}
-
-func setConfigKeyAndNonce(tempProfile *config.Profile) error {
-    key, err := util.GenerateRandomData(util.WorkCrypterLen)
-    if err != nil {
-        util.CLIDebug("Failed to generate key.")
-        return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
-    }
-    nonceStr, err := util.GenerateRandomData(util.WorkCrypterLen)
-    if err != nil {
-        util.CLIDebug("Failed to generate nonce.")
-        return fmt.Errorf(util.GetMessage(util.MSG_AUTH_FAILED_PARAM_SET_ERROR))
-    }
-    tempProfile.SetConfiguration(&config.Configuration{Crypter: key, Nonce: nonceStr})
     return nil
 }

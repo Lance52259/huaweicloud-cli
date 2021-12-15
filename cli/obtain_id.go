@@ -124,7 +124,7 @@ func setDomainIdByRemote(cliContext *Context, profile *config.Profile, regionVal
             return
         }
     }
-    if err = profile.SetDomainId(config.DomainId, domainId); err != nil {
+    if err = profile.SetDomainId(config.DomainIdWithCli, domainId); err != nil {
         util.Warnln(util.GetMessage(util.MSG_GET_DOMAIN_ID_FAILED))
         util.DebugAndLog("Incorrect domain ID.")
         return
@@ -188,7 +188,9 @@ func getProjectIdsFromRemote(cliContext *Context, profile *config.Profile, regio
         "per_page":  &meta.UserParamValue{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: true},
         "page":      &meta.UserParamValue{Value: "1", IsCustom: false, IsEncrypt: false, HasParsed: true}}
     if len(parentProjectIdCtx.bodyParams) > 0 {
-        getAuthTemplate(parentProjectIdCtx.command.definition, parentProjectIdCtx.bodyParams)
+        if err = getAuthTemplate(parentProjectIdCtx.command.definition, parentProjectIdCtx.bodyParams); err != nil {
+            return projectIds
+        }
     }
     response, err := sendRequestForId(parentProjectIdCtx)
     if err != nil {

@@ -19,7 +19,7 @@ var (
 )
 
 func TestSetDomainIdByRemote(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     context := initializeNewCLIContext()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -31,7 +31,7 @@ func TestSetDomainIdByRemote(t *testing.T) {
 }
 
 func TestSetProjectIdByRemote(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     context := initializeNewCLIContext()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -43,7 +43,7 @@ func TestSetProjectIdByRemote(t *testing.T) {
 }
 
 func TestGetParentProjectIdFromRemote(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     context := initializeNewCLIContext()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -54,7 +54,7 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
 }
 
 func TestGetProjectIdsFromRemote(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     context := initializeNewCLIContext()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -63,7 +63,7 @@ func TestGetProjectIdsFromRemote(t *testing.T) {
 }
 
 func TestCreateProjectId(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     context := initializeNewCLIContext()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -73,7 +73,7 @@ func TestCreateProjectId(t *testing.T) {
 }
 
 func TestGetPublicRegionList(t *testing.T) {
-    SetInnerRequestFlag()
+    SetInnerFlag()
     _ = meta.SetDefaultPath()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
     publicRegionList, err := getPublicRegionList(tmpProfile, regionValue)

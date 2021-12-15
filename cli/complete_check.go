@@ -74,7 +74,7 @@ func (complete *Complete) getApiParamPrompts(compContext *Context, paramSlice []
             if strings.Contains(param.ParamType, util.ParamTypeNonFlag) {
                 param.ParamType = strings.ReplaceAll(param.ParamType, util.ParamTypeNonFlag, util.GetMessage(util.MSG_PARAM_TYPE_NOT_DECLARED_TIP))
             }
-            description = util.LeftBracket + param.ParamType + "] " + description
+            description = util.LeftBracket + param.ParamType + util.RightBracket + util.OneSpaceStr + description
         }
         _, itemInputted := itemParamMap[param.ParamName]
         _, userDefinedInputted := userDefinedParamMap[param.ParamName]
@@ -209,7 +209,11 @@ func (complete *Complete) checkSysParamLegal(paramCommand []string) bool {
     for inputParamKey := range complete.userParams {
         isAllowed = false
         for _, param := range paramCommand {
-            if util.IsElemInSliceIgnoreCase(inputParamKey, cliSysParamWhiteList) || paramEqualsSysCommandParam(inputParamKey, param) {
+            if util.IsElemInSlice(param, config.ExpiredParams) {
+                continue
+            }
+            param = withCliFirst(param)
+            if util.IsElemInSliceIgnoreCase(inputParamKey, cliSysParamWhiteList) || isTheSameParam(inputParamKey, param) {
                 isAllowed = true
                 break
             }
@@ -221,31 +225,37 @@ func (complete *Complete) checkSysParamLegal(paramCommand []string) bool {
     return true
 }
 
-// 避免提示互相冲突的参数
+// 避免提示互相冲突的参数,如:table输出与json输出; account与AK/SK,Token; cli-custom值为true时,与除cli-profile外的参数冲突
 func isConflictParam(currentParamKey, currentParamValue string, suggestParam string) bool {
-    userConflictParams := []string{config.AccessKeyWithCli, config.SecretKeyWithCli, config.SecurityTokenWithCli,
-        config.XAuthTokenWithCli}
-    userAuthenticationParams := []string{config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli}
-    tableOutputParams := []string{config.OutputRowsWithCli, config.OutputColsWithCli, config.OutputNumWithCli}
-    customConflictParams := []string{config.ModeWithCli, config.RegionWithCli, config.AccessKeyWithCli, config.SecretKeyWithCli,
-        config.XAuthTokenWithCli, config.SecurityTokenWithCli, config.LangWithCli, config.SystemProjectIdWithCli, config.DomainIdWithCli,
-        config.ReadTimeoutWithCli, config.ConnectTimeoutWithCli, config.RetryCountWithCli, config.SkipSecureVerify}
-    if currentParamKey == config.JsonFilterWithCli {
-        return util.IsElemInSlice(suggestParam, tableOutputParams)
+    if isTheSameParam(currentParamKey, suggestParam) {
+        return true
     }
-    if util.IsElemInSlice(currentParamKey, tableOutputParams) {
-        return suggestParam == config.JsonFilterWithCli
-    }
-    if util.IsElemInSlice(currentParamKey, userAuthenticationParams) {
-        return util.IsElemInSlice(suggestParam, userConflictParams)
-    }
-    if util.IsElemInSlice(currentParamKey, userConflictParams) {
-        return util.IsElemInSlice(suggestParam, userAuthenticationParams)
+    outputConflict := [][]string{{config.OutputRowsWithCli, config.OutputColsWithCli, config.OutputNumWithCli}, {config.JsonFilterWithCli}}
+    authConflict := [][]string{config.AkSkAuthentication, config.AccountAuthentication, config.TokenAuthentication, {config.SourceProfile}}
+    currentParamGroup := config.IndexInitValue
+    suggestParamGroup := config.IndexInitValue
+    for _, conflictParams := range [][][]string{outputConflict, authConflict} {
+        for index, group := range conflictParams {
+            if isContainReservedParam(currentParamKey, group) != util.NullString {
+                currentParamGroup = index
+            }
+            if isContainReservedParam(suggestParam, group) != util.NullString {
+                suggestParamGroup = index
+            }
+            if currentParamGroup != config.IndexInitValue && suggestParamGroup != config.IndexInitValue {
+                return currentParamGroup != suggestParamGroup
+            }
+        }
+        currentParamGroup = config.IndexInitValue
+        suggestParamGroup = config.IndexInitValue
     }
     if currentParamKey == config.CustomFlagWithCli && unquoteValue(currentParamValue) == config.TrueStr {
-        return util.IsElemInSlice(suggestParam, customConflictParams)
+        if suggestParam == config.ProfileFieldWithCli {
+            return false
+        }
+        return isContainReservedParam(suggestParam, config.ConfigureSetParams) != util.NullString
     }
-    if util.IsElemInSlice(currentParamKey, customConflictParams) {
+    if currentParamKey != config.ProfileFieldWithCli && isContainReservedParam(suggestParam, config.ConfigureSetParams) != util.NullString {
         return currentParamKey == config.CustomFlagWithCli
     }
     return false

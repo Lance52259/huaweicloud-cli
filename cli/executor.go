@@ -291,7 +291,6 @@ func constructCommand(command *Command, userParams meta.UserParams) (*meta.UserP
         return region, err
     }
     command.setServiceCustomOperation()
-    ParamsLib = getParamsLib(command.definition)
     return region, nil
 }
 
@@ -545,11 +544,6 @@ func doAutoCompleteCmd(ctx *Context) {
     closeAutoComplete()
 }
 
-// 获取API所有命令参数集合，部分API可能没有参数
-func getParamsLib(serverDefinition *meta.ApiDefinition) []meta.InnerParam {
-    return serverDefinition.Params
-}
-
 func transformMap(mapInterface map[interface{}]interface{}) map[string]interface{} {
     if mapInterface == nil {
         return nil
@@ -586,7 +580,7 @@ func getRequestTemplateBody(apiDefinition *meta.ApiDefinition) (map[string]inter
     var templateBody = make(map[string]interface{})
     var err error
 
-    if apiDefinition.Request.Body == nil {
+    if apiDefinition == nil || apiDefinition.Request.Body == nil {
         return nil, nil
     }
 
@@ -813,8 +807,8 @@ func setParamValue(paramKey string, paramValue *meta.UserParamValue, bodyMap map
     return nil
 }
 
-func getInnerParam(paramKey string) (meta.InnerParam, error) {
-    for _, innerParam := range ParamsLib {
+func getInnerParam(paramKey string, paramLib []meta.InnerParam) (meta.InnerParam, error) {
+    for _, innerParam := range paramLib {
         if paramMach, _ := checkIsParamObject(innerParam.ParamName, paramKey); paramMach {
             return innerParam, nil
         }
@@ -823,7 +817,7 @@ func getInnerParam(paramKey string) (meta.InnerParam, error) {
 }
 
 // 使用原始的body体， 通过cli层级关系 填充json，然后删除空白的参数
-func buildBodyInner(userBodyParams meta.UserParams, bodyParams []string, bodyMap map[string]interface{}) (interface{}, error) {
+func buildBodyInner(userBodyParams meta.UserParams, bodyParams []string, bodyMap map[string]interface{}, paramLib []meta.InnerParam) (interface{}, error) {
     var validBody interface{}
     var param string
     var paramKey string
@@ -831,7 +825,7 @@ func buildBodyInner(userBodyParams meta.UserParams, bodyParams []string, bodyMap
         param = bodyParams[index]
         // 获取参数的key值
         paramKey, _ = getParamDetail(param)
-        innerParam, err := getInnerParam(paramKey)
+        innerParam, err := getInnerParam(paramKey, paramLib)
         if err != nil {
             return nil, util.UseError.FormatError(err)
         }
@@ -1025,7 +1019,7 @@ func processResponse(response *http.Response, cliContext *Context) {
         result, errorCenterLink := util.GetPrettyJson(cliContext.command.Output, bodyStr, cliContext.command.service)
         util.CliLogErrorAndPrintln(result)
         if errorCenterLink != util.NullString {
-            fmt.Println(errorCenterLink)
+            util.Warnln(errorCenterLink)
         }
     }
 }
@@ -1035,15 +1029,16 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
     if cliContext.command.customProfile == nil {
         tempProfile, err := getCurrentProfile(cliContext.options)
         if err != nil {
-            agencyProfile, agencyErr := getEcsAgencyTempAKSK()
+            agencyProfile, agencyErr := buildEcsAgencyProfile()
             if agencyErr != nil {
                 return err
             }
-            tempProfile = agencyProfile
+            cliContext.command.customProfile = agencyProfile
+        } else {
+            cliContext.command.customProfile = &tempProfile
         }
-        cliContext.command.customProfile = &tempProfile
     }
-    profile := *(cliContext.command.customProfile)
+    profile := cliContext.command.customProfile
     modeKey, modeValue := config.GetReservedParamValue(cliContext.options, config.Mode)
     if err := profile.SetAuthMode(modeKey, modeValue.Value); err != nil {
         return err
@@ -1051,30 +1046,31 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
     if tempProfile.Region != util.NullString {
         profile.Region = tempProfile.Region
     }
-
     if tempProfile.ProjectId != util.NullString {
         profile.ProjectId = tempProfile.ProjectId
     }
-
-    if profile.ProjectId == util.NullString && cliContext.command.hasProjectIdParam && profile.AuthMode == meta.AkSk {
-        setProjectIdByRemote(cliContext, &profile, regionValue)
-    }
-
     if tempProfile.DomainId != util.NullString {
         profile.DomainId = tempProfile.DomainId
     }
-
-    if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, &profile, regionValue); err != nil {
+    if profile.AuthMode == meta.EcsAgency {
+        if err := getEcsAgencyTempAKSK(profile); err != nil {
+            return err
+        }
+    }
+    if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, profile, regionValue); err != nil {
         util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
         util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
         util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
     }
-
+    if profile.AuthMode == meta.Agency {
+        if err := changeAgencyProfileToTokenProfile(cliContext, tempProfile, regionValue); err != nil {
+            return err
+        }
+    }
     if err := profile.IsValid(); err != nil {
         return util.UseError.FormatError(err)
     }
-
-    cliContext.profile = &profile
+    cliContext.profile = profile
     return nil
 }
 
@@ -1223,7 +1219,7 @@ func setSkipSecureVerify(ClientSkipSecureVerify *SkipSecureVerify) error {
         if ClientSkipSecureVerify.command.customProfile == nil {
             _, err := setProfileForCommandByParam()
             if err != nil {
-                return err
+                return config.InjectTwoMessageForExistError(err.Error(), util.MSG_CUSTOM_PARAM_PARSE_ERROR, config.SkipSecureVerify)
             }
         }
         command := ClientSkipSecureVerify.command

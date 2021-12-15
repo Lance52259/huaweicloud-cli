@@ -3,6 +3,7 @@ package config
 
 import (
     "bytes"
+    "fmt"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
@@ -36,8 +37,8 @@ func TestGetConfiguration(t *testing.T) {
 }
 
 func TestConfiguration_getProfile(t *testing.T) {
-    tempInnerRequestFlag := util.InnerRequestFlag
-    util.InnerRequestFlag = true
+    tempInnerRequestFlag := util.InnerFlag
+    util.InnerFlag = true
     profileName := "default"
     defaultProfile := Profile{ProfileName: profileName}
     configuration := &Configuration{CurrentProfile: profileName, Profiles: []Profile{defaultProfile}}
@@ -49,7 +50,7 @@ func TestConfiguration_getProfile(t *testing.T) {
     p, isExist = configuration.GetProfile("test")
     assert.False(t, isExist)
     assert.Equal(t, Profile{ProfileName: "test", SkipSecureVerify: TrueStr, config: configuration}, p)
-    util.InnerRequestFlag = tempInnerRequestFlag
+    util.InnerFlag = tempInnerRequestFlag
 }
 
 func getProfileAndParamMapForTest(profileName string, accessKey string, secretKey string) (Profile, meta.UserParams) {
@@ -84,7 +85,7 @@ func getConfigurationWithProfile(profileName string, p Profile) Configuration {
 
 func TestNormalInit(t *testing.T) {
     _ = meta.SetDefaultPath()
-    util.InnerRequestFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
+    util.InnerFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
     if util.CliLog == nil {
         util.CliLog = logrus.New()
     }
@@ -124,52 +125,6 @@ func TestNormalInit(t *testing.T) {
     assert.True(t, isExist)
     pf.SetConfiguration(nil)
     assert.Equal(t, p, pf)
-
-    _ = os.Remove(configPath)
-}
-
-func TestSet(t *testing.T) {
-    _ = meta.SetDefaultPath()
-    if util.CheckCloudShell() {
-        IsMutual = true
-    }
-    defaultProfile, paramMap := getProfileAndParamMapForTest("default", "TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
-    configuration := getConfigurationWithProfile("default", defaultProfile)
-
-    // 创建一个含有default profile的configuration
-    isSetErr, err := Set(paramMap)
-    assert.Nil(t, err)
-    assert.False(t, isSetErr)
-    config, err := GetConfiguration()
-    assert.Nil(t, err)
-    configuration.CryptKey = config.CryptKey
-    configuration.Crypter = config.Crypter
-    configuration.Nonce = config.Nonce
-    cryptData, _ := util.AesEncrypt([]byte(defaultProfile.AccessKeyId), util.GCM, config.Crypter, config.Nonce)
-    defaultProfile.AccessKeyId = util.Base64Encode(cryptData)
-    cryptData, _ = util.AesEncrypt([]byte(defaultProfile.SecretAccessKey), util.GCM, config.Crypter, config.Nonce)
-    defaultProfile.SecretAccessKey = util.Base64Encode(cryptData)
-    defaultProfile.SkipSecureVerify = TrueStr
-    configuration.modifyProfile(defaultProfile)
-    assert.Equal(t, configuration, config)
-
-    // 新增一个test profile
-    testProfile, paramMap := getProfileAndParamMapForTest("test", "TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
-    configuration.Profiles = append(configuration.Profiles, testProfile)
-    configuration.CurrentProfile = "test"
-    isSetErr, err = Set(paramMap)
-    assert.Nil(t, err)
-    assert.False(t, isSetErr)
-    config, err = GetConfiguration()
-    assert.Nil(t, err)
-    cryptData, _ = util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.Crypter, config.Nonce)
-    testProfile.AccessKeyId = util.Base64Encode(cryptData)
-    cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Crypter, config.Nonce)
-    testProfile.SecretAccessKey = util.Base64Encode(cryptData)
-    configuration.modifyProfile(testProfile)
-    assert.Equal(t, configuration, config)
-
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
 }
 
@@ -224,88 +179,6 @@ func TestDelete(t *testing.T) {
 
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
-}
-
-func TestConfigureInitHelp(t *testing.T) {
-    write.Reset()
-    configureInitHelp(write)
-    expect := "  初始化并添加配置项'default'\n\nUsage:\n  hcloud configure init\n"
-    assert.Equal(t, expect, write.String())
-}
-
-func TestConfigureSetHelp(t *testing.T) {
-    write.Reset()
-    configureSetHelp(write)
-    expect := `
-Params:
-  --cli-profile
-    optional    string    指定配置项,缺省时使用默认配置项
-  --cli-mode
-    optional    string    认证模式[AKSK|token]
-  --cli-region
-    optional    string    区域
-  --cli-access-key
-    optional    string    AKSK模式时需要的参数Access Key Id,可使用` + "`hcloud configure set`" + `命令配置在文件中
-  --cli-secret-key
-    optional    string    AKSK模式时需要的参数Secret Access Key,可使用` + "`hcloud configure set`" + `命令配置在文件中
-  --cli-x-auth-token
-    optional    string    系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
-  --cli-security-token
-    optional    string    用户获取的临时token,必须和临时AK/SK同时使用
-  --cli-lang
-    optional    string    语言[cn|en]
-  --cli-project-id
-    optional    string    项目ID
-  --cli-domain-id
-    optional    string    账号ID
-  --cli-custom
-    optional    bool      是否操作custom参数
-  --cli-read-timeout
-    optional    int       I/O超时时间(秒),min=1,默认值10
-  --cli-connect-timeout
-    optional    int       请求连接超时时间(秒),min=1,默认值5
-  --cli-retry-count
-    optional    int       请求连接重试次数,min=0,max=5,默认值0
-  --cli-skip-secure-verify
-    optional    bool      跳过https请求证书验证(不建议)
-`
-    assert.Contains(t, write.String(), "hcloud configure set --cli-profile=profileName --param1=value1 ...")
-    assert.Contains(t, write.String(), expect)
-}
-
-func TestConfigureListHelp(t *testing.T) {
-    write.Reset()
-    configureListHelp(write)
-    expect := `
-Params:
-  --cli-custom
-    optional    bool      是否操作custom参数
-  --cli-output
-    optional    string    响应数据的输出格式[json|table|tsv]
-  --cli-query
-    optional    string    筛选响应数据的JMESPath路径
-  --cli-output-num
-    optional    string    table输出时,是否打印行号
-`
-    assert.Contains(t, write.String(), "hcloud configure list [--cli-output=table --cli-query=profiles]")
-    assert.Contains(t, write.String(), expect)
-}
-
-func TestConfigureShowHelp(t *testing.T) {
-    write.Reset()
-    configureShowHelp(write)
-    assert.Contains(t, write.String(), "hcloud configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
-    assert.Contains(t, write.String(), "--cli-profile")
-    assert.Contains(t, write.String(), "--cli-output")
-    assert.Contains(t, write.String(), "--cli-query")
-    assert.Contains(t, write.String(), "--cli-output-num")
-}
-
-func TestConfigureDeleteHelp(t *testing.T) {
-    write.Reset()
-    configureDeleteHelp(write)
-    assert.Contains(t, write.String(), "hcloud configure delete --cli-profile=profileName")
-    assert.Contains(t, write.String(), "--cli-profile\n    required    string    配置项名称")
 }
 
 func TestCheckTimeout(t *testing.T) {
@@ -376,75 +249,6 @@ func TestLoadCurrentProfile(t *testing.T) {
     _ = os.Remove(configPath)
 }
 
-func TestConfigureHelp(t *testing.T) {
-    write.Reset()
-    ConfigureHelp(write)
-    assert.Contains(t, write.String(), "Description:\n  配置管理,进行配置项添加、删除和修改等操作")
-    assert.Contains(t, write.String(), "Usage:\n  hcloud configure <operation> --param1=value1 ...")
-    if !util.IsWindows() {
-        assert.Contains(t, write.String(), "Available Operations:\n  init\n  set\n  list\n  show\n  delete\n  test\n")
-    }
-}
-
-func TestConfigureOperationHelp(t *testing.T) {
-    write.Reset()
-    ConfigureOperationHelp(InitOperation, write)
-    assert.Contains(t, write.String(), "初始化并添加配置项'default'")
-    assert.Contains(t, write.String(), "hcloud configure init")
-
-    write.Reset()
-    ConfigureOperationHelp(SetOperation, write)
-    assert.Contains(t, write.String(), "--cli-retry-count\n    optional    int       请求连接重试次数")
-    assert.Contains(t, write.String(), "--cli-lang\n    optional    string    语言[cn|en]")
-
-    write.Reset()
-    ConfigureOperationHelp(ShowOperation, write)
-    assert.Contains(t, write.String(), "hcloud configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
-    assert.Contains(t, write.String(), "--cli-output\n    optional    string    响应数据的输出格式[json|table|tsv]")
-
-    write.Reset()
-    ConfigureOperationHelp(ListOperation, write)
-    assert.Contains(t, write.String(), "hcloud configure list [--cli-output=table --cli-query=profiles]")
-    assert.Contains(t, write.String(), "--cli-query\n    optional    string    筛选响应数据的JMESPath路径")
-
-    write.Reset()
-    ConfigureOperationHelp(DeleteOperation, write)
-    assert.Contains(t, write.String(), "hcloud configure delete --cli-profile=profileName")
-    assert.Contains(t, write.String(), "--cli-profile\n    required    string    配置项名称")
-}
-
-func TestSetConfigure(t *testing.T) {
-    _ = meta.SetDefaultPath()
-    profileName := "testdnc6b2pQvjomf"
-    configuration, err := GetConfiguration()
-    paramMap := meta.UserParams{
-        ProfileField:    &meta.UserParamValue{Value: profileName, HasParsed: true},
-        Mode:            &meta.UserParamValue{Value: "AKSK", HasParsed: true},
-        AccessKey:       &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true},
-        SecretKey:       &meta.UserParamValue{Value: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", HasParsed: true},
-        Region:          &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
-        SystemProjectId: &meta.UserParamValue{Value: "4ff018cxxxxxxf5fbaed94936df31948", HasParsed: true},
-    }
-    var currentProfile string
-    if err == nil {
-        currentProfile = configuration.CurrentProfile
-        configuration.deleteProfile(profileName)
-        profile, isProfileExist := configuration.GetProfile(profileName)
-        assert.Equal(t, profileName, profile.ProfileName)
-        assert.False(t, isProfileExist)
-    }
-    SetConfigure(paramMap)
-    configuration, err = GetConfiguration()
-    assert.Nil(t, err)
-    profile, isProfileExist := configuration.GetProfile(profileName)
-    assert.Equal(t, profileName, profile.ProfileName)
-    assert.True(t, isProfileExist)
-    configuration.deleteProfile(profileName)
-    configuration.CurrentProfile = currentProfile
-    err = saveConfiguration(configuration)
-    assert.Nil(t, err)
-}
-
 func TestConfiguration_GetProfileIndex(t *testing.T) {
     profileName := "default"
     defaultProfile := Profile{ProfileName: profileName}
@@ -470,75 +274,6 @@ func TestGetInitParam(t *testing.T) {
     assert.Nil(t, err)
     paramMap := meta.UserParams{}
     assert.Error(t, io.EOF, getInitParam(paramMap, AccessKey))
-}
-
-func TestIsPathExist(t *testing.T) {
-    path := filepath.Join(meta.GetRootPath(), cipherRoot)
-    assert.True(t, IsPathExist(path))
-}
-
-func TestIsKeyEmpty(t *testing.T) {
-    paramMap := make(map[string]string)
-    paramMap[ProfileField] = "test"
-    paramMap[Mode] = "AKSK"
-    result := IsKeyEmpty(paramMap, Mode)
-    assert.False(t, result)
-    result = IsKeyEmpty(paramMap, OutputRows)
-    assert.True(t, result)
-
-}
-
-func TestGetMode(t *testing.T) {
-    var isAkSkEmpty bool
-    result := getMode(isAkSkEmpty)
-    assert.Equal(t, "AKSK", result)
-    isAkSkEmpty = true
-    result = getMode(isAkSkEmpty)
-    assert.Equal(t, "token", result)
-}
-
-func TestCheckNewSet(t *testing.T) {
-    paramMap := meta.UserParams{}
-    err := checkNewSet(paramMap)
-    assert.NotNil(t, err)
-    paramMap[AccessKey] = &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true}
-    err = checkNewSet(paramMap)
-    assert.NotNil(t, err)
-    paramMap[SecretKey] = &meta.UserParamValue{Value: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", HasParsed: true}
-    err = checkNewSet(paramMap)
-    assert.Nil(t, err)
-    assert.Equal(t, "AKSK", paramMap[Mode].Value)
-    delete(paramMap, Mode)
-    delete(paramMap, AccessKey)
-    delete(paramMap, SecretKey)
-    paramMap[XAuthToken] = &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true}
-    err = checkNewSet(paramMap)
-    assert.Nil(t, err)
-    assert.Equal(t, "token", paramMap[Mode].Value)
-    paramMap[AccessKey] = &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true}
-    paramMap[SecretKey] = &meta.UserParamValue{Value: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", HasParsed: true}
-    delete(paramMap, Mode)
-    err = checkNewSet(paramMap)
-    assert.Nil(t, err)
-    assert.Equal(t, "AKSK", paramMap[Mode].Value)
-    paramMap[Mode] = &meta.UserParamValue{Value: "token", HasParsed: true}
-    err = checkNewSet(paramMap)
-    assert.Nil(t, err)
-    assert.Equal(t, "token", paramMap[Mode].Value)
-}
-
-func TestSetLanguage(t *testing.T) {
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    _ = os.Remove(configPath)
-    conf, err := CreateConfiguration()
-    assert.Nil(t, err)
-    err = saveConfiguration(conf)
-    assert.Nil(t, err)
-    SetLanguage()
-    assert.Equal(t, util.LangCn, util.Language)
-    _ = os.Remove(configPath)
-    SetLanguage()
-    assert.Equal(t, util.LangCn, util.Language)
 }
 
 func TestList(t *testing.T) {
@@ -588,37 +323,40 @@ func TestGetJsonByte(t *testing.T) {
 
 func TestCheckSetParam(t *testing.T) {
     params := meta.UserParams{}
-    err := CheckSystemParamValue(params, configureSetParamForCheck, true)
+    err := CheckSystemParamValue(params, ConfigureSetParams, true)
     assert.Equal(t, util.UseError.FormatError(util.GetMessage(util.MSG_PARAM_NO_ERROR)), err)
 
-    params[Mode] = &meta.UserParamValue{Value: "test", HasParsed: true}
-    err = CheckSystemParamValue(params, configureSetParamForCheck, true)
-    assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Mode, modeOptions)), err)
+    params[ModeWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    err = CheckSystemParamValue(params, ConfigureSetParams, true)
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, BracketSliceToString(ModeList))))
 
-    params[Mode] = &meta.UserParamValue{Value: "AKSK", HasParsed: true}
-    params[AccessKey] = &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true}
-    err = CheckSystemParamValue(params, configureSetParamForCheck, true)
-    assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKey, SecretKeyWithCli)), err)
+    params[ModeWithCli] = &meta.UserParamValue{Value: "AKSK", HasParsed: true}
+    params[AccessKeyWithCli] = &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true}
+    err = CheckSystemParamValue(params, ConfigureSetParams, true)
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
 
-    params[SecretKey] = &meta.UserParamValue{Value: "Test", HasParsed: true}
-    err = CheckSystemParamValue(params, configureSetParamForCheck, true)
+    params[SecretKeyWithCli] = &meta.UserParamValue{Value: "Test", HasParsed: true}
+    err = CheckSystemParamValue(params, ConfigureSetParams, true)
     assert.Nil(t, err)
 
-    params[SecretKey] = &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true}
-    err = CheckSystemParamValue(params, configureSetParamForCheck, true)
+    params[SecretKeyWithCli] = &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true}
+    err = CheckSystemParamValue(params, ConfigureSetParams, true)
     assert.Nil(t, err)
 
-    params[Mode] = &meta.UserParamValue{Value: "token", HasParsed: true}
-    err = CheckSystemParamValue(params, configureSetParamForCheck, true)
+    params[ModeWithCli] = &meta.UserParamValue{Value: "token", HasParsed: true}
+    err = CheckSystemParamValue(params, ConfigureSetParams, true)
     assert.Nil(t, err)
 
-    params[XAuthToken] = &meta.UserParamValue{Value: "tokenXXX", HasParsed: true}
-    err = CheckSystemParamValue(params, configureSetParamForCheck, true)
+    params[XAuthTokenWithCli] = &meta.UserParamValue{Value: "tokenXXX", HasParsed: true}
+    err = CheckSystemParamValue(params, ConfigureSetParams, true)
     assert.Nil(t, err)
 
-    params[Lang] = &meta.UserParamValue{Value: "test", HasParsed: true}
-    err = CheckSystemParamValue(params, configureSetParamForCheck, true)
-    assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, Lang, langOptions)), err)
+    params[LangWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    err = CheckSystemParamValue(params, ConfigureSetParams, true)
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LangWithCli, BracketSliceToString(LangList))))
 }
 
 func TestGetOutPutParamsFromMap(t *testing.T) {
@@ -714,29 +452,6 @@ func TestDecryptProfileProjectId(t *testing.T) {
     err = decryptProfileProjectId(&configuration)
     assert.Nil(t, err)
     assert.Equal(t, "projectIdxxxxxxxxxxxxxxxxxxxx001", configuration.Profiles[0].ProjectId)
-}
-
-func TestProcessUserConfirmation(t *testing.T) {
-    standardParamMap := meta.UserParams{
-        ProfileField: &meta.UserParamValue{Value: "test1", HasParsed: true},
-        AccessKey:    &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true},
-        SecretKey:    &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true},
-    }
-    configuration, err := CreateConfiguration()
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    isSetErr, err := processUserConfirmation(configuration, "aoding", standardParamMap)
-    assert.NotNil(t, err)
-    assert.False(t, isSetErr)
-}
-
-func TestWriteConfigureFileToLocal(t *testing.T) {
-    _ = meta.SetDefaultPath()
-    err := writeConfigureFileToLocal(filepath.Join(meta.GetRootPath(), "test.txt"), []byte("testBytes"), 0600)
-    assert.Nil(t, err)
-    util.RemovePath(filepath.Join(meta.GetRootPath(), "test.txt"))
 }
 
 func TestGetColAndRowValues(t *testing.T) {
@@ -874,38 +589,13 @@ func TestCheckAKSKLen(t *testing.T) {
     assert.NotNil(t, err)
 }
 
-func TestGetReservedParamValueAndWarning(t *testing.T) {
-    userParams := meta.UserParams{
-        ProfileFieldWithCli: &meta.UserParamValue{Value: "custom.testCustom", HasParsed: true},
-        ProfileField:        &meta.UserParamValue{Value: "testCustom", HasParsed: true},
-    }
-    paramKey, paramValue := GetReservedParamValueAndWarning(userParams, ProfileField, false)
-    assert.Equal(t, ProfileFieldWithCli, paramKey)
-    assert.Equal(t, "custom.testCustom", paramValue.Value)
-
-    userParams = meta.UserParams{
-        ProfileFieldWithCli: &meta.UserParamValue{Value: "custom.testCustom", HasParsed: true},
-        Region:              &meta.UserParamValue{Value: "testCustom", HasParsed: true},
-    }
-    paramKey, paramValue = GetReservedParamValueAndWarning(userParams, Region, false)
-    assert.Equal(t, Region, paramKey)
-    assert.Equal(t, "testCustom", paramValue.Value)
-}
-
-func TestConfigureTestHelp(t *testing.T) {
-    write.Reset()
-    configureTestHelp(write)
-    expect := "  检查配置文件格式\n\nUsage:\n  hcloud configure test\n"
-    assert.Equal(t, expect, write.String())
-}
-
 func TestCheckOutputFormatParams(t *testing.T) {
     outputInfo := BuildInitOutputInfo()
     outputValues := map[string]string{
         OutputWithCli: "aa",
     }
     err := CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, util.LeftBracket+strings.Join(OutputFormatList, util.VerticalLine)+util.RightBracket))
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, BracketSliceToString(OutputFormatList)))
 
     outputValues[OutputWithCli] = "json"
     outputValues[OutputRows] = "vpcs"
@@ -926,7 +616,7 @@ func TestCheckOutputFormatParams(t *testing.T) {
 
     outputValues[OutputNum] = "aa"
     err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, BracketSliceToString(BoolValueList)))
 
     outputValues[OutputWithCli] = "tsv"
     err = CheckOutputFormatParams(outputValues, outputInfo)
@@ -937,9 +627,104 @@ func TestCheckOutputFormatParams(t *testing.T) {
     assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
 }
 
-func TestConfigureClearHelp(t *testing.T) {
-    write.Reset()
-    configureClearHelp(write)
-    expect := "  删除所有配置项\n\nUsage:\n  hcloud configure clear\n"
-    assert.Equal(t, expect, write.String())
+func TestSourceProfileValid(t *testing.T) {
+    _ = meta.SetDefaultPath()
+    isSetErr, err := Set(paramMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.False(t, isSetErr)
+    params := meta.UserParams{ProfileFieldWithCli: &meta.UserParamValue{Value: "test", HasParsed: true}}
+    _, err = SourceProfileValid(params, "test")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR)))
+
+    _, err = SourceProfileValid(params, "testA")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testA")))
+
+    sourceProfileMap := meta.UserParams{
+        ProfileFieldWithCli:    &meta.UserParamValue{Value: "testA", HasParsed: true},
+        ModeWithCli:            &meta.UserParamValue{Value: string(meta.Agency), HasParsed: true},
+        RegionWithCli:          &meta.UserParamValue{Value: "cn-north-1", HasParsed: true},
+        AgencyDomainId:         &meta.UserParamValue{Value: "domainIdxxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
+        AgencyName:             &meta.UserParamValue{Value: "testB", HasParsed: true},
+        SourceProfile:          &meta.UserParamValue{Value: "testC", HasParsed: true},
+        SystemProjectIdWithCli: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
+    }
+    isSetErr, err = Set(sourceProfileMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.False(t, isSetErr)
+    _, err = SourceProfileValid(params, "testA")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, "testA")))
+
+    delete(sourceProfileMap, AgencyDomainId)
+    delete(sourceProfileMap, AgencyName)
+    delete(sourceProfileMap, SourceProfile)
+    sourceProfileMap[ModeWithCli] = &meta.UserParamValue{Value: string(meta.EcsAgency), HasParsed: true}
+    isSetErr, err = Set(sourceProfileMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.False(t, isSetErr)
+    _, err = SourceProfileValid(params, "testA")
+    assert.Nil(t, err)
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    _ = os.Remove(configPath)
+}
+
+func TestClearAllConfigure(t *testing.T) {
+    _ = meta.SetDefaultPath()
+    cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
+    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    rootPath := filepath.Join(meta.GetRootPath(), cipherRoot)
+    for _, path := range []string{cipherPath, configPath, rootPath} {
+        err := os.RemoveAll(path)
+        assert.Nil(t, err)
+        if err != nil {
+            return
+        }
+    }
+    clearAllConfigure(meta.UserParams{})
+    for _, path := range []string{cipherPath, configPath, rootPath} {
+        _, err := os.Stat(path)
+        assert.NotNil(t, err)
+        if err != nil {
+            assert.True(t, os.IsNotExist(err))
+        }
+    }
+}
+
+func TestAllParamForAgencyExist(t *testing.T) {
+    inputParams := meta.UserParams{
+        AgencyDomainId: &meta.UserParamValue{Value: "test", HasParsed: true},
+    }
+    err := AllParamForAgencyExist(inputParams)
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName))
+
+    inputParams[SourceProfile] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    err = AllParamForAgencyExist(inputParams)
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AgencyDomainId+util.RefSeparator+AgencyDomainName+util.Comma+AgencyName+util.Comma+SourceProfile))
+
+    inputParams[AgencyName] = &meta.UserParamValue{Value: "test", HasParsed: true}
+    err = AllParamForAgencyExist(inputParams)
+    assert.Nil(t, err)
+}
+
+func TestInjectTwoMessageForExistError(t *testing.T) {
+    err := InjectTwoMessageForExistError(string(util.OpenApiError)+"sss", util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test", "sss")))
+
+    err = InjectTwoMessageForExistError("sss", util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, "test", "sss")))
 }

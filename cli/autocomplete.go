@@ -21,12 +21,6 @@ type Complete struct {
     userParams  meta.UserParams
 }
 
-var completeParam = map[string]map[string][]string{
-    configureOperate: confParameters,
-    logOperate:       logParameters,
-    templateOperate:  templateParameters,
-}
-
 // 进行命令自动补全
 func (complete *Complete) AutoCompletion() []prompt.Suggest {
     util.DebugMode = false
@@ -64,7 +58,7 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
         return complete.serviceAutoComplete(autoCompleteCommand)
     }
     // 校验当前已输入系统参数的合法性
-    if !complete.checkSysParamLegal(paramCommandForComplete) {
+    if !complete.checkSysParamLegal(OptionsLibForHelp) {
         return resultList
     }
     if strings.Contains(currentArgs, util.EqualSign) {
@@ -72,7 +66,7 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
         return complete.completeSysParamValues(autoCompleteCommand)
     } else if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
         // 补全系统参数
-        return complete.getSysCommandPromptSuggest(paramCommandForComplete, autoCompleteCommand)
+        return complete.getSysCommandPromptSuggest(OptionsLibForHelp, autoCompleteCommand)
     }
     // 获取所有服务
     if serviceDefinitionList, _, err := getAllService(autoCompleteCommand.isAutoComplete); err == nil {
@@ -83,6 +77,14 @@ func (complete *Complete) AutoCompletion() []prompt.Suggest {
     return resultList
 }
 
+// 待补全的参数，优先取其带cli-前缀的格式
+func withCliFirst(param string) string {
+    if paramWithCli, ok := config.ReservedParamLib[param]; ok {
+        return paramWithCli
+    }
+    return param
+}
+
 // 补全系统命令参数时不重复提示已输入参数
 func (complete *Complete) getSysCommandPromptSuggest(paramCommand []string, autoCompleteCommand *Command) []prompt.Suggest {
     var suggestList []prompt.Suggest
@@ -91,12 +93,17 @@ func (complete *Complete) getSysCommandPromptSuggest(paramCommand []string, auto
         return suggestList
     }
     needSkipCustomFlag := needSkipCustomFlagParam(autoCompleteCommand)
+    reservedParamOptions := config.GetSysParamDescTip()
     for _, suggestParam := range paramCommand {
-        if needSkipCustomFlag && suggestParam == paramCustomFlagWithCli {
+        if util.IsElemInSlice(suggestParam, config.ExpiredParams) {
+            continue
+        }
+        suggestParam = withCliFirst(suggestParam)
+        if needSkipCustomFlag && suggestParam == config.CustomFlagWithCli {
             continue
         }
         for inputParamKey, inputParamValue := range complete.userParams {
-            if paramEqualsSysCommandParam(inputParamKey, suggestParam) || isConflictParam(inputParamKey, inputParamValue.Value, suggestParam[2:]) {
+            if isConflictParam(inputParamKey, inputParamValue.Value, suggestParam) {
                 flag = true
                 break
             }
@@ -105,12 +112,12 @@ func (complete *Complete) getSysCommandPromptSuggest(paramCommand []string, auto
             flag = false
             continue
         }
-        if suggestParam[2:] == config.ProfileFieldWithCli && isProfileFieldRequired(autoCompleteCommand) {
-            suggestList = append(suggestList, prompt.Suggest{Text: suggestParam, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
+        if suggestParam == config.ProfileFieldWithCli && isProfileFieldRequired(autoCompleteCommand) {
+            suggestList = append(suggestList, prompt.Suggest{Text: util.ParamPrefix + suggestParam, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIP)})
             continue
         }
-        if paramDescription, ok := config.ReservedParamOptions[suggestParam[2:]]; ok {
-            suggestList = append(suggestList, prompt.Suggest{Text: suggestParam, Description: util.GetMessage(paramDescription)})
+        if paramDescription, ok := reservedParamOptions[suggestParam]; ok {
+            suggestList = append(suggestList, prompt.Suggest{Text: util.ParamPrefix + suggestParam, Description: paramDescription})
         }
     }
     return suggestList
@@ -127,11 +134,14 @@ func needSkipCustomFlagParam(autoCompleteCommand *Command) bool {
 }
 
 // 判断当前参数与待补全的参数是否相等
-func paramEqualsSysCommandParam(inputParam, param string) bool {
-    if isNoValueParam(param) {
+func isTheSameParam(inputParam, param string) bool {
+    if strings.EqualFold(param, yes) {
         return strings.EqualFold(inputParam, param)
     }
-    return inputParam == param[2:]
+    if isNoValueParam(util.ParamPrefix + param) {
+        return strings.EqualFold(inputParam, util.ParamPrefix+param)
+    }
+    return inputParam == param
 }
 
 func PrintAutoComplete(services []prompt.Suggest, currentArgs string) {
@@ -207,13 +217,13 @@ func (complete *Complete) getSystemParam(autoCompleteCommand *Command) []prompt.
 // 校验和补全update命令的参数
 func (complete *Complete) completeUpdateParam(autoCompleteCommand *Command) []prompt.Suggest {
     // 校验当前已输入的update命令参数的合法性
-    if !complete.checkSysParamLegal(updateParamForComplete) {
+    if !complete.checkSysParamLegal(config.UpdateParams) {
         return nil
     }
     if strings.Contains(complete.CurrentArgs, util.EqualSign) {
         return complete.completeSysParamValues(autoCompleteCommand)
     }
-    return complete.getSysCommandPromptSuggest(updateParamForComplete, autoCompleteCommand)
+    return complete.getSysCommandPromptSuggest(config.UpdateParams, autoCompleteCommand)
 }
 
 // 校验和补全meta命令的参数
@@ -233,7 +243,7 @@ func completeMetaParam(params []string) []prompt.Suggest {
 // 获取configure/log/template的相关参数
 func (complete *Complete) getSystemCommandParam(autoCompleteCommand *Command) []prompt.Suggest {
     autoCompleteCommand.operation = strings.ToLower(autoCompleteCommand.operation)
-    if paramList, ok := completeParam[autoCompleteCommand.service]; ok {
+    if paramList, ok := systemParamMap[autoCompleteCommand.service]; ok {
         sysParameter, ok := paramList[autoCompleteCommand.operation]
         if !ok {
             return nil
@@ -437,7 +447,7 @@ func (complete *Complete) completeParamValues(compContext *Context, regionValue 
     if paramSlice, matched := buildSysParamValueSuggest(currentParamKey, false, compContext.inputParams); matched {
         return paramSlice
     }
-    if compContext.command.definition == nil || compContext.command.definition.Params == nil {
+    if compContext.command.definition == nil || len(compContext.command.definition.Params) == 0 {
         return paramSlice
     }
     for _, param := range compContext.command.definition.Params {
@@ -479,11 +489,11 @@ func completeProjectID(serviceCategory string, innerParam meta.InnerParam) bool 
 func completeProjectIDValue(compContext *Context, regionValue *meta.UserParamValue) []prompt.Suggest {
     var paramSlice []prompt.Suggest
     promptProjectIDs = []string{}
-    currentProfile := config.Profile{Region: regionValue.Value}
-    if err := buildPromptProjectIdProfile(compContext, &currentProfile, regionValue); err != nil {
+    projectIdProfile, err := buildPromptProjectIdProfile(compContext, regionValue);
+    if err != nil || projectIdProfile == nil {
         return paramSlice
     }
-    projectIds := getProjectIdsFromRemote(compContext, &currentProfile, regionValue)
+    projectIds := getProjectIdsFromRemote(compContext, projectIdProfile, regionValue)
     for projectId, projectName := range projectIds {
         paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + userProjectId + util.EqualSign + strconv.Quote(projectId), Description: "ProjectName: " + projectName})
         promptProjectIDs = append(promptProjectIDs, projectId)
@@ -491,75 +501,44 @@ func completeProjectIDValue(compContext *Context, regionValue *meta.UserParamVal
     return paramSlice
 }
 
-func buildPromptProjectIdProfile(compContext *Context, currentProfile *config.Profile, regionValue *meta.UserParamValue) error {
+// 根据用户入参构建用于获取项目id的配置项
+func buildPromptProjectIdProfile(compContext *Context, regionValue *meta.UserParamValue) (*config.Profile, error) {
     var err error
+    currentProfile := &config.Profile{Region: regionValue.Value}
     getProjectIdContext := initializeNewCLIContext()
     getProjectIdContext.command.hasProjectIdParam = true
-    err = buildCtxParam(compContext, getProjectIdContext)
-    if err != nil {
-        return err
+    if err = buildCtxParam(compContext, getProjectIdContext); err != nil {
+        return getProjectIdContext.profile, err
     }
-    if useAnonymousProfile(AkSkAuthentication, getProjectIdContext.authParams) {
-        return buildTempAKSKProfile(getProjectIdContext, currentProfile)
-    } else if useAnonymousProfile(userAuthentication, getProjectIdContext.authParams) {
-        if err = buildTempTokenProfile(getProjectIdContext, currentProfile); err != nil {
-            return err
-        }
-        return getIamToken(getProjectIdContext.authParams, getProjectIdContext.command.hasProjectIdParam, currentProfile, regionValue)
-    } else if useAnonymousProfile(TokenAuthentication, getProjectIdContext.authParams) {
-        if err = buildTempInputTokenProfile(getProjectIdContext, currentProfile); err != nil {
-            return err
-        }
-        _ = exchangeCurrentToken(getProjectIdContext.command.hasProjectIdParam, currentProfile, regionValue)
-        return currentProfile.IsValid()
+    if err = buildTempProfileByParams(getProjectIdContext, currentProfile, regionValue); err != nil {
+        return getProjectIdContext.profile, err
     }
-    tempRegion := currentProfile.Region
-    *currentProfile, err = getCurrentProfile(getProjectIdContext.options)
-    if err != nil {
-        agencyProfile, agencyErr := getEcsAgencyTempAKSK()
-        if agencyErr != nil {
-            return err
-        }
-        *currentProfile = agencyProfile
-    }
-    currentProfile.Region = tempRegion
-    modeKey, modeValue := config.GetReservedParamValue(getProjectIdContext.options, config.Mode)
-    if err = currentProfile.SetAuthMode(modeKey, modeValue.Value); err != nil {
-        return err
-    }
-    _ = exchangeCurrentToken(getProjectIdContext.command.hasProjectIdParam, currentProfile, regionValue)
-    return currentProfile.IsValid()
+    return getProjectIdContext.profile, nil
 }
 
 // 将入参的profile，mode放到获取project的context的option参数中；将认证参数放到authParams参数中，方便后续分情况处理
 func buildCtxParam(compContext *Context, getProjectIdCtx *Context) error {
+    var err error
     options := []string{config.ProfileField, config.Mode}
-    for _, option := range options {
-        paramKey, paramValue := config.GetReservedParamValue(compContext.inputParams, option)
-        if paramKey == util.NullString {
-            continue
-        }
-        paramValue.Value = unquoteValue(paramValue.Value)
-        err := parseCustomParamValue(paramValue, compContext.command, compContext.inputParams, paramKey)
-        if err != nil {
-            return err
-        }
-        if len(paramValue.Value) > 0 {
-            getProjectIdCtx.options[paramKey] = paramValue
-        }
-    }
-    for _, authParam := range authReservedCommand {
-        paramKey, paramValue := config.GetReservedParamValue(compContext.inputParams, authParam)
-        if paramKey == util.NullString {
-            continue
-        }
-        paramValue.Value = unquoteValue(paramValue.Value)
-        err := parseCustomParamValue(paramValue, compContext.command, compContext.inputParams, paramKey)
-        if err != nil {
-            return err
-        }
-        if len(paramValue.Value) > 0 {
-            getProjectIdCtx.authParams[paramKey] = paramValue
+    for index, reservedParams := range [][]string{options, authReservedParams} {
+        for _, param := range reservedParams {
+            paramKey, paramValue := config.GetReservedParamValue(compContext.inputParams, param)
+            if paramKey == util.NullString {
+                continue
+            }
+            paramValue.Value = unquoteValue(paramValue.Value)
+            err = parseCustomParamValue(paramValue, compContext.command, compContext.inputParams, paramKey)
+            if err != nil {
+                return err
+            }
+            if paramValue.Value == util.NullString {
+                continue
+            }
+            if index == 0 {
+                getProjectIdCtx.options[paramKey] = paramValue
+            } else if index == 1 {
+                getProjectIdCtx.authParams[paramKey] = paramValue
+            }
         }
     }
     return nil

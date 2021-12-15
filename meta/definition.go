@@ -144,7 +144,9 @@ type AuthMode string
 const (
     AkSk       AuthMode = "AKSK"
     XAuthToken AuthMode = "token"
-    ObsAkSk    AuthMode = "OBS_AKSK"
+    ObsAkSk    AuthMode = "obsAKSK"
+    Agency     AuthMode = "agency"
+    EcsAgency  AuthMode = "ecsAgency"
 )
 
 type CacheType string
