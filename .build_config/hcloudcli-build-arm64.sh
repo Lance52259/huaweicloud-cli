@@ -20,7 +20,7 @@ else
   mv README-CN.md README.md
 fi
 
-echo "building project mac arm ..."
+echo "Building project for macOS Arm..."
 cd ./cmd/hcloud
 if [ ${International_Flag} == "true" ]
 then
@@ -40,7 +40,7 @@ else
 fi
 rm -f ./hcloud
 
-echo "building project linux arm ..."
+echo "Building project for Linux Arm..."
 cd ./cmd/hcloud
 if [ ${International_Flag} == "true" ]
 then

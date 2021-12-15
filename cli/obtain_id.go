@@ -56,7 +56,7 @@ func sendRequestForId(ctx *Context) (*http.Response, error) {
     if err != nil {
         return nil, fmt.Errorf("failed to build request body. Cause: " + err.Error())
     }
-    util.CLIDebug("Request URL: " + debugUrl)
+    util.CLIDebug("RequestUrl: " + debugUrl)
     err = getCredential(request, ctx.profile, ctx.profile.AuthMode, ctx.debugRequest.Host)
     if err != nil {
         return nil, err
@@ -156,7 +156,7 @@ func getParentProjectIdFromRemote(cliContext *Context, profile *config.Profile, 
             util.DebugAndLog("No project ID is available. Create one.")
             projectId, err = createProjectId(cliContext, profile, regionValue)
             if err != nil {
-                util.DebugAndLog("failed to create project ID. Cause: " + err.Error())
+                util.DebugAndLog("Failed to create project ID. Cause: " + err.Error())
                 return util.NullString, nil, err
             }
             util.CLIDebug("Project ID created.")

@@ -223,7 +223,7 @@ func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte,
     }()
 
     if !util.IsSuccess(response.StatusCode) {
-        return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(messageStr, "api response status code: "+strconv.Itoa(response.StatusCode)))
+        return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(messageStr, "API response status code: "+strconv.Itoa(response.StatusCode)))
     }
 
     return body, nil

@@ -90,7 +90,10 @@ func checkAndSetOutputParams(optionParams meta.UserParams, command *Command) err
             config.SetOutputParamKey(command.Output, paramKey)
         }
     }
-    if outputValues[util.OutputWithCli] != util.NullString {
+    if outputValues[util.OutputWithCli] != util.NullString || outputValues[util.QueryWithCli] != util.NullString {
+        if outputValues[util.OutputWithCli] == util.NullString {
+            outputValues[util.OutputWithCli] = util.JsonFormat
+        }
         if err := config.CheckOutputFormatParams(outputValues, command.Output); err != nil {
             return err
         }
@@ -579,7 +582,7 @@ func setTimeoutByCondition(context *Context, standardTimeoutParam string) (*meta
 func setTimeout(key, standardTimeoutParam string, value *meta.UserParamValue) error {
     timeout, err := strconv.Atoi(value.Value)
     if err != nil || timeout <= 0 {
-        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, key, fmt.Sprintf("min=%d", config.MinTimeout)))
+        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, key, fmt.Sprintf("Min.: %d", config.MinTimeout)))
     }
     config.TimeoutMap[standardTimeoutParam] = time.Duration(timeout) * time.Second
     value.IntValue = timeout

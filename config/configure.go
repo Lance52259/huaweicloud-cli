@@ -710,7 +710,7 @@ func checkTimeout(standardParam, paramKey string, userParamValue *meta.UserParam
     if standardParam == ReadTimeout || standardParam == ConnectTimeout {
         timeout, err := strconv.Atoi(userParamValue.Value)
         if err != nil || timeout <= 0 {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("min=%d", MinTimeout)))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d", MinTimeout)))
         }
         userParamValue.IntValue = timeout
     }
@@ -721,7 +721,7 @@ func checkTimeout(standardParam, paramKey string, userParamValue *meta.UserParam
 func CheckRetryCount(paramKey string, userParamValue *meta.UserParamValue) (int, error) {
     retryCount, err := strconv.Atoi(userParamValue.Value)
     if err != nil || retryCount < MinRetryCount || retryCount > MaxRetryCount {
-        return retryCount, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("min=%d,max=%d", MinRetryCount, MaxRetryCount)))
+        return retryCount, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount)))
     }
     userParamValue.IntValue = retryCount
     return retryCount, nil
@@ -783,7 +783,10 @@ func printResultByOutPutParams(paramMap meta.UserParams, jsonStr []byte, write i
 }
 
 func OutputInFormat(outputValues map[string]string, jsonStr []byte, outputInfo *util.OutputInfo, write io.Writer) {
-    if len(outputValues[util.OutputWithCli]) != 0 {
+    if len(outputValues[util.OutputWithCli]) != 0 || outputValues[util.QueryWithCli] != util.NullString {
+        if outputValues[util.OutputWithCli] == util.NullString {
+            outputValues[util.OutputWithCli] = util.JsonFormat
+        }
         if err := CheckOutputFormatParams(outputValues, outputInfo); err != nil {
             util.UseError.Errorln(err.Error())
             return
@@ -813,13 +816,13 @@ func OutputInFormat(outputValues map[string]string, jsonStr []byte, outputInfo *
 func CheckOutputFormatParams(outputValues map[string]string, outputInfo *util.OutputInfo) error {
     if len(outputValues[OutputRows]) != 0 || len(outputValues[OutputCols]) != 0 {
         if len(outputValues[JsonFilter]) == 0 {
-            util.Warnln(util.GetMessageWithOneParam(util.MAG_CLI_OUTPUT_FIRST_TIP, outputInfo.TableRowsKey+util.RefSeparator+outputInfo.TableColsKey))
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, outputInfo.TableRowsKey+util.RefSeparator+outputInfo.TableColsKey))
         } else {
-            util.Warnln(util.GetMessageWithOneParam(util.MAG_CLI_OUTPUT_FIRST_TIP, outputInfo.JsonFilterKey+util.RefSeparator+outputInfo.TableRowsKey+util.RefSeparator+outputInfo.TableColsKey))
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, outputInfo.JsonFilterKey+util.RefSeparator+outputInfo.TableRowsKey+util.RefSeparator+outputInfo.TableColsKey))
         }
     } else {
         if len(outputValues[JsonFilter]) != 0 {
-            util.Warnln(util.GetMessageWithOneParam(util.MAG_CLI_OUTPUT_FIRST_TIP, outputInfo.JsonFilterKey))
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, outputInfo.JsonFilterKey))
         }
     }
 

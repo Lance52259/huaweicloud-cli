@@ -165,7 +165,7 @@ func getToken(response *http.Response) (string, error) {
         return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "there is no token in the response header."))
     }
     if response.Body == nil {
-        return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "api response status code is "+strconv.Itoa(response.StatusCode)))
+        return util.NullString, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, "API response status code is "+strconv.Itoa(response.StatusCode)))
     }
     bodyByte, err := ioutil.ReadAll(response.Body)
     if err != nil {
@@ -206,7 +206,7 @@ func buildTokenRequest(ctx *Context, regionValue *meta.UserParamValue) (*http.Re
     if err != nil {
         return request, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
-    util.CLIDebug("Request URL: " + debugUrl)
+    util.CLIDebug("RequestUrl: " + debugUrl)
     return request, nil
 }
 

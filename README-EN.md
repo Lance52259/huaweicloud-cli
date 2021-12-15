@@ -19,13 +19,13 @@ Example for using HCloud CLI
  * Initializes configurations.
     hcloud configure init   
  * Lists available APIs of a service.
-    hcloud Anti-DDoS --help  
+    hcloud CDN --help  
  * Lists parameters of an API.
-    hcloud Anti-DDoS ListDDosStatus --help    
+    hcloud CDN ListDomains --help  
  * Calls an API after initializing configurations.
-    hcloud Anti-DDoS ListDDosStatus --cli-profile=default 
+    hcloud CDN ListDomains --cli-profile=default 
  * Calls an API when the configurations are not initialized.
-    hcloud Anti-DDoS ListDDosStatus --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
+    hcloud CDN ListDomains --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
     
 For more information, see HCloud CLI [User Guide](https://support.huaweicloud.com/intl/en-us/productdesc-hcli/hcli_01.html).
 
