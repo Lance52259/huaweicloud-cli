@@ -476,7 +476,7 @@ CLI提供模板管理命令，进行模板的查看和下载操作。
 
 
     示例9.1：
-    $ hcloud IAM  KeystoneCreateUser --help
+    $ hcloud IAM KeystoneCreateUser --help
 
 *   --debug 选项
 华为云CLI支持打印命令执行过程中的关键信息。在命令中添加“--debug”即可：
@@ -484,11 +484,10 @@ CLI提供模板管理命令，进行模板的查看和下载操作。
 
     示例9.2：
     $ hcloud IAM KeystoneListGroups --cli-profile=test --debug
-    [debug info] 2021/06/11 11:49:08 CliName is hcloud 
-    [debug info] 2021/06/11 11:49:08 The values of read timeout and connection timeout are 10s and 5s respectively. 
+    [debug info] 2021/06/11 11:49:08 Read and connection timeouts are 10s and 5s respectively. 
      ...
-    [debug info] 2021/06/11 11:49:10 Url is https://iam.cn-north-4.myhuaweicloud.com/v3/groups 
-    [debug info] 2021/06/11 11:49:10 API response status code is 200
+    [debug info] 2021/06/11 11:49:10 URL: https://iam.cn-north-4.myhuaweicloud.com/v3/groups 
+    [debug info] 2021/06/11 11:49:10 API response status code is 200.
     {
         "total_number": 2,
         "groups": [

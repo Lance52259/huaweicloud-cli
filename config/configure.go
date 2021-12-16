@@ -783,10 +783,10 @@ func printResultByOutPutParams(paramMap meta.UserParams, jsonStr []byte, write i
 }
 
 func OutputInFormat(outputValues map[string]string, jsonStr []byte, outputInfo *util.OutputInfo, write io.Writer) {
-    if len(outputValues[util.OutputWithCli]) != 0 || outputValues[util.QueryWithCli] != util.NullString {
-        if outputValues[util.OutputWithCli] == util.NullString {
-            outputValues[util.OutputWithCli] = util.JsonFormat
-        }
+    if outputValues[util.QueryWithCli] != util.NullString && outputValues[util.OutputWithCli] == util.NullString {
+        outputValues[util.OutputWithCli] = util.JsonFormat
+    }
+    if outputValues[util.OutputWithCli] != util.NullString {
         if err := CheckOutputFormatParams(outputValues, outputInfo); err != nil {
             util.UseError.Errorln(err.Error())
             return
@@ -794,17 +794,17 @@ func OutputInFormat(outputValues map[string]string, jsonStr []byte, outputInfo *
         Output := &util.Output{Format: outputValues[util.OutputWithCli], Query: outputValues[util.QueryWithCli], RowNumber: outputValues[OutputNum]}
         util.FormatOutput(Output, string(jsonStr), write)
     } else {
-        if len(outputValues[OutputRows]) == 0 && len(outputValues[OutputCols]) == 0 {
+        if outputValues[OutputRows] == util.NullString && outputValues[OutputCols] == util.NullString {
             // 对json结果进行JMESPath查询过滤并输出
             outputInfo.FilterExpression = outputValues[JsonFilter]
             JMESPathAndPrintln(jsonStr, outputInfo, write)
         } else {
-            if len(outputValues[JsonFilter]) != 0 {
+            if outputValues[JsonFilter] != util.NullString {
                 util.UseError.Errorln(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
                 return
             }
             // 表格化输出
-            if len(outputValues[OutputNum]) > 0 && !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
+            if outputValues[OutputNum] != util.NullString && !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
                 util.UseError.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
                 return
             }

@@ -195,9 +195,9 @@ func fileReadAndWriteDictEN() {
     dictEN[MSG_RELEASE_FILE_LOCK_FAILED_ERROR] = "Failed to unlock %s file. Cause: %s"
     dictEN[MSG_WRITE_CONTENT_TO_FILE_ERROR] = "Failed to write cache file."
     dictEN[MSG_FILE_DOWNLOAD_CANCEL_TIP] = "Download canceled."
-    dictEN[MSG_CONFIGURE_CLEAR_ROOT_DIR_FAILED_BY_PERMISSION_ERROR] = "Failed to delete profile. Check your read and write permissions on the %s folder."
-    dictEN[MSG_CONFIGURE_CLEAR_CONFIG_FAILED_BY_PERMISSION_ERROR] = "Failed to delete profile. Check your read and write permissions on the directory: %s"
-    dictEN[MSG_CONFIGURE_CLEAR_CIPHER_FAILED_BY_PERMISSION_ERROR] = "Failed to delete profile. Check your read and write permissions on the files and folders in the directory: %s"
+    dictEN[MSG_CONFIGURE_CLEAR_ROOT_DIR_FAILED_BY_PERMISSION_ERROR] = "Failed to delete profiles. Check your read and write permissions on the %s folder."
+    dictEN[MSG_CONFIGURE_CLEAR_CONFIG_FAILED_BY_PERMISSION_ERROR] = "Failed to delete profiles. Check your read and write permissions on the directory: %s"
+    dictEN[MSG_CONFIGURE_CLEAR_CIPHER_FAILED_BY_PERMISSION_ERROR] = "Failed to delete profiles. Check your read and write permissions on the files and folders in the directory: %s"
     dictEN[MSG_CONFIGURE_CLEAR_FAILED_ERROR] = "Failed to delete profiles. Cause: %s"
 }
 
@@ -417,7 +417,7 @@ func customDictEN() {
     dictEN[MSG_CANCELED_CONFIG_CUSTOM_TIP] = "Custom parameter setting canceled."
     dictEN[MSG_CANCELED_COMMAND_EXECUTION_TIP] = "Command canceled."
     dictEN[MSG_CAN_NOT_USE_CUSTOM_IN_JSONINPUT_TIP] = "The %s file does not support custom parameters and all of its parameters will be used as is. Continue? (y/N): "
-    dictEN[MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP] = "No profile specified in the command. Set the custom parameter in the current profile %s? (y/N): "
+    dictEN[MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP] = "No profile specified in the command. Set the custom parameter in the default profile %s? (y/N): "
     dictEN[MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR] = "This command is not supported in the interactive mode."
     dictEN[MSG_CUSTOM_PARAM_PARSE_ERROR] = "Failed to parse the custom parameter used as the value of %s. Cause: %s"
 }

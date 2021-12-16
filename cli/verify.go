@@ -90,18 +90,17 @@ func checkAndSetOutputParams(optionParams meta.UserParams, command *Command) err
             config.SetOutputParamKey(command.Output, paramKey)
         }
     }
-    if outputValues[util.OutputWithCli] != util.NullString || outputValues[util.QueryWithCli] != util.NullString {
-        if outputValues[util.OutputWithCli] == util.NullString {
-            outputValues[util.OutputWithCli] = util.JsonFormat
-        }
+    if outputValues[util.QueryWithCli] != util.NullString && outputValues[util.OutputWithCli] == util.NullString {
+        outputValues[util.OutputWithCli] = util.JsonFormat
+    }
+    if outputValues[util.OutputWithCli] != util.NullString {
         if err := config.CheckOutputFormatParams(outputValues, command.Output); err != nil {
             return err
         }
-        outputInfo := &util.Output{
+        command.Output.QueryOutput = &util.Output{
             Format:    outputValues[util.OutputWithCli],
             Query:     outputValues[util.QueryWithCli],
             RowNumber: outputValues[config.OutputNum]}
-        command.Output.QueryOutput = outputInfo
     } else {
         if outputValues[config.JsonFilter] != util.NullString {
             if outputValues[config.OutputRows] == util.NullString &&
