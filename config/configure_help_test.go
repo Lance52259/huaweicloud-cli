@@ -78,9 +78,9 @@ Params:
   --cli-region
     optional    string    区域
   --cli-access-key
-    optional    string    AKSK模式时需要的参数Access Key Id,可使用` + "`hcloud configure set`" + `命令配置在文件中
+    optional    string    AK/SK模式时需要的参数Access Key Id,可使用` + "`hcloud configure set`" + `命令配置在文件中
   --cli-secret-key
-    optional    string    AKSK模式时需要的参数Secret Access Key,可使用` + "`hcloud configure set`" + `命令配置在文件中
+    optional    string    AK/SK模式时需要的参数Secret Access Key,可使用` + "`hcloud configure set`" + `命令配置在文件中
   --cli-x-auth-token
     optional    string    系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
   --cli-security-token
