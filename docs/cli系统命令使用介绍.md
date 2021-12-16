@@ -12,8 +12,8 @@
     API调用命令格式如下：
     hcloud [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2 ...]
     命令说明：
-    service对应产品短名，如ECS、IAM等；
-    operation对应产品API，与API名称一致，如CreateServers；
+    service对应产品短名，如CDN、IAM等；
+    operation对应产品API，与API名称一致，如ListDomains；
     param对应请求Headers、Params、Body等中的参数，复杂结构采用“.”连接，数组采用server.n.id表示，如--server.1.id=1 --server.2.id=2，与API参数名一一对应；
     
     系统命令格式如下：
@@ -22,28 +22,33 @@
 例如：
 
     示例1.1：
-    $ hcloud vpc ListVpcs --cli-access-key=****** --cli-secret-key=****** --cli-region=cn-north-4
+    $ hcloud CDN ShowQuota --cli-access-key=****** --cli-secret-key=****** --cli-region=cn-north-4
     {
-        "vpcs": [
+        "quotas": [
             {
-                "id": "007eecda********bf99-24910aacaa89",
-                "name": "Vpc_test97****389",
-                "description": "this is test",
-                "cidr": null,
-                "status": "OK",
-                "routes": [],
-                "enterprise_project_id": "0"
+                "type": "domain",
+                "used": 0,
+                "user_domain_id": "38735671c27648d89e2ca6cbc7e81228",
+                "quota_limit": 100
             },
             {
-                "id": "007eecda********bf99-24910aacaa89",
-                "name": "Vpc_test97****389",
-                "description": "this is test",
-                "cidr": null,
-                "status": "OK",
-                "routes": [],
-                "enterprise_project_id": "0"
+                "type": "file_refresh",
+                "used": 0,
+                "user_domain_id": "3873567******************7e81228",
+                "quota_limit": 2000
             },
-            ......
+            {
+                "type": "dir_refresh",
+                "used": 0,
+                "user_domain_id": "3873567******************7e81228",
+                "quota_limit": 2000
+            },
+            {
+                "type": "preheat",
+                "used": 0,
+                "user_domain_id": "3873567******************7e81228",
+                "quota_limit": 1000
+            }
         ]
     }
 
@@ -66,12 +71,12 @@
 AK/SK方式 用户可以直接输入 ak/sk 进行华为云服务API的远程调用：
 
     示例1.2：
-    $ hcloud dcs ListAvailableZones --cli-region=cn-north-4 --cli-access-key=****** --cli-secret-key=******
+    $ hcloud CDN ListDomains --cli-region=cn-north-4 --cli-access-key=****** --cli-secret-key=******
 
 用户名密码方式 用户可以直接输入 IAM 用户名、密码、域账号、项目id：
 
     示例1.3：
-    $ hcloud dcs ListAvailableZones --cli-region=cn-north-4 --cli-username=****** --cli-password=****** --cli-domain=****** --cli-project-id=06057682********4588f135
+    $ hcloud CDN ListDomains --cli-region=cn-north-4 --cli-username=****** --cli-password=****** --cli-domain=******
 
 注： 其中项目id是非必选的，如果调用的华为云服务API可以不指定项目id，则用户可以省略 --project-id 参数。
 
@@ -100,18 +105,19 @@ AK/SK方式 用户可以直接输入 ak/sk 进行华为云服务API的远程调�
   命令自动补全华为云支持的服务级命令：
     
     示例1.7：
-     $ hcloud e
-       ecs  eip  elb  eps  evs
+     $ hcloud c
+       CBH            CBS            CCI            CDN            Classroom      CloudDeploy    CloudPipeline  configure      CSE            CTS            
+       CBR            CCE            CDM            CES            CloudBuild     CloudIDE       CloudTest      CS             CSS  
 
   命令自动补全华为云支持的接口级命令： 
  
     示例1.8：
-     $ hcloud obs Get
+     $ hcloud CDN List
      你可能是需要使用如下operation:
      
-       GetAllMyBucket  GetObject     
+       ListDomains           ShowBlackWhiteList    UpdateBlackWhiteList    
      
-     运行`hcloud OBS <operation> --help`获取更多的关于operation的使用帮助
+     运行`hcloud CDN <operation> --help`获取更多的关于operation的使用帮助
     
   命令自动补全华为云支持的参数级命令：
  
@@ -360,7 +366,7 @@ table 格式和 tsv 格式需要指定 --cli-output 参数：
  
     示例4.1：
     $ hcloud update
-    HCloud CLI将升级到最新版本,请您确认是否继续(y/N): y
+    HCloud CLI将更新到最新版本,是否继续?(y/N): y
     升级成功
 
 ## 缓存清理
@@ -450,55 +456,71 @@ CLI提供模板管理命令，进行模板的查看和下载操作。
  获取指定服务的信息，命令如下：
  
     $ hcloud <service> --help 
-    例如: 获取 ecs 服务的API信息：
+    例如: 获取 CDN 服务的API信息：
     示例8.2： 
-    $ hcloud ecs --help
+    $ hcloud CDN --help
     
  获取指定服务API的信息，命令如下：
  
     $ hcloud <service> <operator> --help
-    例如: 获取 ecs 服务 CreateServers 的信息：
+    例如: 获取 CDN 服务 ListDomains 的信息：
     示例8.3：
-    hcloud ecs CreateServers --help
+    hcloud CDN ListDomains --help
 
 ## 华为云命令行支持的选项
 
 华为云CLI支持的CLI选项及其功能如下表所示。其中“cli-region”，“cli-access-key”，“cli-secret-key”，“cli-security-token”，“cli-x-auth-token”， “cli-domain-id”，“cli-mode”，“cli-connect-timeout”，“cli-read-timeout”，“cli-retry-count”这些选项值在命令执行时会覆盖配置项中相应的参数值。
 
 *   --help 选项
-华为云CLI支持查看命令的帮助信息，例如查看“ServiceStage”服务operation为“CreateProject”的API的帮助信息：
+华为云CLI支持查看命令的帮助信息，例如查看“IAM”服务operation为“KeystoneCreateUser”的API的帮助信息：
 
 
     示例9.1：
-    $ hcloud ServiceStage CreateProject --help
+    $ hcloud IAM KeystoneCreateUser --help
 
 *   --debug 选项
 华为云CLI支持打印命令执行过程中的关键信息。在命令中添加“--debug”即可：
 
 
     示例9.2：
-    $ hcloud DCS ListNumberOfInstancesInDifferentStatus --cli-profile=test --debug
-    [debug info] 2021/06/11 11:49:08 CliName is hcloud 
-    [debug info] 2021/06/11 11:49:08 The values of read timeout and connection timeout are 10s and 5s respectively. 
+    $ hcloud IAM KeystoneListGroups --cli-profile=test --debug
+    [debug info] 2021/06/11 11:49:08 Read and connection timeouts are 10s and 5s respectively. 
      ...
-    [debug info] 2021/06/11 11:49:10 Url is https://dcs.cn-north-4.myhuaweicloud.com/v2/4ff018c******************df31948/instances/status 
-    [debug info] 2021/06/11 11:49:10 API response status code is 200
+    [debug info] 2021/06/11 11:49:10 URL: https://iam.cn-north-4.myhuaweicloud.com/v3/groups 
+    [debug info] 2021/06/11 11:49:10 API response status code is 200.
     {
-        "closed_count": 0,
-        "closing_count": 0,
-        "creating_count": 0,
-        "error_count": 0,
-        "extending_count": 0,
-        "flushing_count": 0,
-        "freezing_count": 0,
-        "frozen_count": 0,
-        "migrating_count": 0,
-        "paying_count": 0,
-        "restarting_count": 0,
-        "restoring_count": 0,
-        "running_count": 0,
-        "starting_count": 0,
-        "upgrading_count": 0
+        "total_number": 2,
+        "groups": [
+            {
+                "domain_id": "3873567******************7e81228",
+                "create_time": 1610423758481,
+                "name": "iamUserGroup",
+                "description": "iam user group",
+                "links": {
+                    "next": null,
+                    "previous": null,
+                    "self": "https://iam.cn-north-4.myhuaweicloud.com/v3/groups/0b23b7a******************1c816d7"
+                },
+                "id": "0b23b7a******************1c816d7"
+            },
+            {
+                "domain_id": "3873567******************7e81228",
+                "create_time": 1608103285706,
+                "name": "testsdk",
+                "description": "",
+                "links": {
+                    "next": null,
+                    "previous": null,
+                    "self": "https://iam.cn-north-4.myhuaweicloud.com/v3/groups/0ade8fd******************6ee358a"
+                },
+                "id": "0ade8fd******************6ee358a"
+            }
+        ],
+        "links": {
+            "next": null,
+            "previous": null,
+            "self": "https://iam.cn-north-4.myhuaweicloud.com/v3/groups"
+        }
     }
        
 *   --cli-region 选项
@@ -506,21 +528,36 @@ CLI提供模板管理命令，进行模板的查看和下载操作。
 
 
     示例9.3：
-    $ hcloud CTS ListQuotas --cli-region="cn-north-4" --project_id="08e38287******************d28228"
+    $ hcloud CDN ShowQuota --cli-region="cn-north-4"
     {
-     "resources": [
-      {
-         "quota": 100,
-         "used": 0,
-         "type": "data_tracker"
-      },
-      {
-         "quota": 1,
-         "used": 0,
-         "type": "system_tracker"
-      }
-     ]
+        "quotas": [
+            {
+                "type": "domain",
+                "used": 0,
+                "user_domain_id": "38735671c27648d89e2ca6cbc7e81228",
+                "quota_limit": 100
+            },
+            {
+                "type": "file_refresh",
+                "used": 0,
+                "user_domain_id": "3873567******************7e81228",
+                "quota_limit": 2000
+            },
+            {
+                "type": "dir_refresh",
+                "used": 0,
+                "user_domain_id": "3873567******************7e81228",
+                "quota_limit": 2000
+            },
+            {
+                "type": "preheat",
+                "used": 0,
+                "user_domain_id": "3873567******************7e81228",
+                "quota_limit": 1000
+            }
+        ]
     }
+    
 注意：不同区域，项目也不同，因此指定区域时，一般需要同时指定项目ID。
 
 *   --cli-username，--cli-password，--cli-domain 选项
@@ -528,10 +565,10 @@ CLI提供模板管理命令，进行模板的查看和下载操作。
 
 
     示例9.4：
-    $ hcloud DCS ListInstances --cli-region="cn-north-4" --cli-username=s******1 --cli-password=****** --cli-domain=s******1 --project-id="4ff018c******************df31948"
+    $ hcloud CDN ListDomains --cli-region="cn-north-4" --cli-username=s******1 --cli-password=****** --cli-domain=s******1
     {
-        "instances": [],
-        "instance_num": 0
+        "total": 0,
+        "domains": null
     }
 注意：为保证账号安全，防止密码外泄，当您使用此方式调用云服务API时，建议在命令中[使用custom参数传入用户名密码](https://support.huaweicloud.com/usermanual-hcli/hcli_03_003_02.html)。
 
@@ -632,84 +669,44 @@ CLI提供模板管理命令，进行模板的查看和下载操作。
 
 
     示例9.7：
-    $ hcloud SMS ListServers --cli-region="ap-southeast-1" --cli-domain-id="08e09a6e******************1bb800"
+    $ hcloud IAM KeystoneListProjects --cli-region="ap-southeast-1" --cli-domain-id="08e09a6e******************1bb800"
     {
-        "count" : 5,
-        "source_servers" : [{
-                "id" : "7583****-****-****-****-****c1576a75",
-                "ip" : "192.***.**.**",
-                "name" : "sms-****",
-                "hostname" : "sms-****",
-                "enterprise_project_id" : 0,
-                "add_date" : 1598417717000,
-                "os_type" : "WINDOWS",
-                "os_version" : "WINDOWS2008_R2_64BIT",
-                "oem_system" : false,
-                "state" : "finished",
-                "connected" : true,
-                "cpu_quantity" : 1,
-                "memory" : 2146557952,
-                "current_task" : {
-                    "id" : "57ea****-****-****-****-****1de60676",
-                    "name" : "*************",
-                    "type" : "MIGRATE_BLOCK",
-                    "state" : "MIGRATE_SUCCESS",
-                    "estimate_complete_time" : null,
-                    "start_date" : 1598417771000,
-                    "speed_limit" : 0,
-                    "migrate_speed" : 0,
-                    "start_target_server" : true,
-                    "vm_template_id" : "2688****-****-****-****-****d69ccc13",
-                    "region_id" : "region_id",
-                    "project_name" : "project_name",
-                    "project_id" : "b276e6fb******************745ce9",
-                    "target_server" : {
-                        "vm_id" : "23d74****-****-****-****-****f79b8260",
-                        "name" : "sms-****"
-                    },
-                    "log_collect_status" : "INIT",
-                    "exist_server" : false,
-                    "use_public_ip" : true,
-                    "clone_server" : null,
-                    "remain_seconds" : null
+        "projects": [
+            {
+                "domain_id": "08e09a6e******************1bb800",
+                "is_domain": false,
+                "parent_id": "08e09a6e******************1bb800",
+                "name": "af-******-1",
+                "description": "",
+                "links": {
+                "next": null,
+                "previous": null,
+                "self": "https://iam.cn-north-4.myhuaweicloud.com/v3/projects/0bc674da******************1882ef"
                 },
-                "checks" : [{
-                        "id" : 5*****,
-                        "params" : [""],
-                        "name" : "OS_VERSION",
-                        "result" : "OK",
-                        "error_code" : null,
-                        "error_or_warn" : null,
-                        "error_params" : ""
-                    },
-                      ...
-                      {
-                        "id" : 5*****,,
-                        "params" : [""],
-                        "name" : "ACCOUNT_RIGHTS",
-                        "result" : "OK",
-                        "error_code" : null,
-                        "error_or_warn" : null,
-                        "error_params" : ""
-                    }
-                ],
-                "init_target_server" : {
-                    "disks" : [{
-                            "name" : "Disk 0",
-                            "size" : 42949672960,
-                            "device_use" : "OS"
-                        }
-                    ]
-                },
-                "replicatesize" : 0,
-                "stage_action_time" : 1598419352959,
-                "totalsize" : 0,
-                "last_visit_time" : 1598434312002,
-                "migration_cycle" : "cutovered",
-                "state_action_time" : 1598419352959
+                "id": "0bc674da******************1882ef",
+                "enabled": true
             },
-             ...
-        ]
+            ...
+            {
+                "domain_id": "08e09a6e******************1bb800",
+                "is_domain": false,
+                "parent_id": "0b2b4664******************cfee34",
+                "name": "sa-******_001",
+                "description": "",
+                "links": {
+                "next": null,
+                "previous": null,
+                "self": "https://iam.cn-north-4.myhuaweicloud.com/v3/projects/0bc674da******************1882ef"
+                },
+                "id": "0bc674da******************1882ef",
+                "enabled": true
+            }
+        ],
+        "links": {
+        "next": null,
+        "previous": null,
+        "self": "https://iam.cn-north-4.myhuaweicloud.com/v3/projects"
+        }
     }
 
 *   --cli-profile 选项
@@ -717,14 +714,14 @@ CLI提供模板管理命令，进行模板的查看和下载操作。
 
 
     示例9.8：
-    $ hcloud DCS ListInstances --cli-profile=test
+    $ hcloud CDN CreateDomain --cli-profile=test
 
 *   --cli-mode 选项
 华为云CLI的配置项支持AKSK、token两种认证模式，推荐使用AKSK。当使用的配置项同时配置了AK/SK和cli-x-auth-token时，用户可使用“--cli-mode”选项来指定配置项的认证模式：
 
 
     示例9.9：
-    $ hcloud DCS ListAvailableZones --cli-profile=test --cli-mode=AKSK
+    $ hcloud CDN CreateDomain --cli-profile=test --cli-mode=AKSK
 注意：若配置项的认证模式为“AKSK”，则配置时命令中“--cli-access-key”和“--cli-secret-key”的值不能为空；若配置项的认证模式为“token”，则配置时命令中“--cli-x-auth-token”的值不能为空。
 
 *   --cli-output，--cli-query，--cli-output-num 选项
@@ -733,109 +730,58 @@ CLI提供模板管理命令，进行模板的查看和下载操作。
 
 
     示例9.10.1：
-    $ hcloud vpc listvpcs/v2 --cli-region=cn-north-4
-      {
-        "vpcs": [
-          {
-            "id": "0447****-****-****-****-****f5d62c",
-            "name": "vpc-55cb",
-            "description": "",
-            "cidr": "172.16.0.0/24",
-            "status": "OK",
-            "routes": [],
-            "enterprise_project_id": "0"
-          },
-          {
-            "id": "118d****-****-****-****-****735293",
-            "name": "huaweicloud_vpc_01",
-            "description": "",
-            "cidr": "192.168.0.0/17",
-            "status": "OK",
-            "routes": [],
-            "enterprise_project_id": "0"
-          },
-          {
-            "id": "442b****-****-****-****-****603f20",
-            "name": "",
-            "description": "基于Python2编&写的hello world小程序",
-            "cidr": "192.168.0.0/16",
-            "status": "OK",
-            "routes": [],
-            "enterprise_project_id": "0"
-          },
-          {
-            "id": "517a****-****-****-****-****359213",
-            "name": "test",
-            "description": "you&me",
-            "cidr": null,
-            "status": "OK",
-            "routes": [],
-            "enterprise_project_id": "0"
-          },
-          {
-            "id": "702d****-****-****-****-****1b04b1",
-            "name": "vpc-ef57",
-            "description": "",
-            "cidr": "192.168.0.0/16",
-            "status": "OK",
-            "routes": [],
-            "enterprise_project_id": "0"
-          },
-          {
-            "id": "7c9e****-****-****-****-****fd6b57",
-            "name": "tehehest",
-            "description": "you&44me",
-            "cidr": null,
-            "status": "OK",
-            "routes": [],
-            "enterprise_project_id": "0"
-          },
-          {
-            "id": "f610****-****-****-****-****f4e455",
-            "name": "vpc-default",
-            "description": "vpc-default",
-            "cidr": "192.168.0.0/16",
-            "status": "OK",
-            "routes": [],
-            "enterprise_project_id": "0"
-          }
+    $ hcloud CDN ShowQuota --cli-region=cn-north-4
+    {
+        "quotas": [
+            {
+                "type": "domain",
+                "used": 0,
+                "user_domain_id": "38735671c27648d89e2ca6cbc7e81228",
+                "quota_limit": 100
+            },
+            {
+                "type": "file_refresh",
+                "used": 0,
+                "user_domain_id": "3873567******************7e81228",
+                "quota_limit": 2000
+            },
+            {
+                "type": "dir_refresh",
+                "used": 0,
+                "user_domain_id": "3873567******************7e81228",
+                "quota_limit": 2000
+            },
+            {
+                "type": "preheat",
+                "used": 0,
+                "user_domain_id": "3873567******************7e81228",
+                "quota_limit": 1000
+            }
         ]
-      }
+    }
 注意：以table输出调用结果时，“--cli-output-num”指定是否打印表格行号，默认值为true，如下图所示。table输出的其他注意事项参见[常见问题](https://support.huaweicloud.com/hcli_faq/hcli_23.html)。
 
 
     示例9.10.2：
-  $ hcloud vpc listvpcs/v2 --cli-region=cn-north-4 --cli-output=table --cli-query=vpcs
-    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
-    |No.|      Cidr       |            Description            |Enterprise_project_id|                 Id                 |        Name        |Routes|Status|
-    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
-    | 1 |  172.16.0.0/24  |                                   |          0          |0447****-****-****-****-****7f5d62c|      vpc-55cb      |  []  |  OK  |
-    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
-    | 2 | 192.168.0.0/17  |                                   |          0          |118d****-****-****-****-****735293| huaweicloud_vpc_01 |  []  |  OK  |
-    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
-    | 3 | 192.168.0.0/16  | 基于Python2编&写的hello world小程 |          0           |442b****-****-****-****-****1603f20|                    |  []  |  OK  |
-    |   |                 |                序                 |                     |                                    |                    |      |      |
-    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
-    | 4 |                 |              you&me               |          0          |517a****-****-****-****-****b359213|        test        |  []  |  OK  |
-    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
-    | 5 | 192.168.0.0/16  |                                   |          0          |702d****-****-****-****-****01b04b1|      vpc-ef57      |  []  |  OK  |
-    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
-    | 6 |                 |             you&44me              |          0          |7c9e****-****-****-****-****5fd6b57|      tehehest      |  []  |  OK  |
-    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
-    | 7 | 192.168.0.0/16  |            vpc-default            |          0          |f610****-****-****-****-****f4e455|    vpc-default     |  []  |  OK  |
-    +---+-----------------+-----------------------------------+---------------------+------------------------------------+--------------------+------+------+
-
+  $ hcloud CDN ShowQuota --cli-region=cn-north-4 --cli-output=table --cli-query=quotas
+    +---+-----------+------------+----+--------------------------------+
+    |No.|Quota_limit|    Type    |Used|         User_domain_id         |
+    +---+-----------+------------+----+--------------------------------+
+    | 1 |    100    |   domain   | 0  |3873567******************7e81228|
+    +---+-----------+------------+----+--------------------------------+
+    | 2 |   2000    |file_refresh| 0  |3873567******************7e81228|
+    +---+-----------+------------+----+--------------------------------+
+    | 3 |   2000    |dir_refresh | 0  |3873567******************7e81228|
+    +---+-----------+------------+----+--------------------------------+
+    | 4 |   1000    |  preheat   | 0  |3873567******************7e81228|
+    +---+-----------+------------+----+--------------------------------+
 
     示例9.10.3：
-    $ hcloud vpc listvpcs/v2 --cli-region=cn-north-4 --cli-output=tsv --cli-query=vpcs
-      172.16.0.0/24           0       0447fb2d-1a9a-461d-987a-e51567f5d62c    vpc-55cb        OK
-      192.168.0.0/17          0       118d7bf2-dc24-4335-a949-d261e8735293    huaweicloud_vpc_01      OK
-      192.168.0.0/16  基于Python2编&写的hello world小程序     0       442b391e-f153-42c4-976e-25e86d603f20            OK
-              you&me  0       517a9e47-5bb5-4e7a-8ccf-18de0b359213    test    OK
-      192.168.0.0/16          0       702d85bc-a160-4a17-8f48-a324401b04b1    vpc-ef57        OK
-              you&44me        0       7c9e3300-fbef-443a-bbc4-195265fd6b57    tehehest        OK
-      192.168.0.0/16  vpc-default     0       f610aac8-4ff3-4cc7-82fc-6445b3f4e455    vpc-default     OK
-      
+    $ hcloud CDN ShowQuota --cli-region=cn-north-4 --cli-output=tsv --cli-query=quotas
+    100     domain  0       3873567******************7e81228
+    2000    file_refresh    0       3873567******************7e81228
+    2000    dir_refresh     0       3873567******************7e81228
+    1000    preheat 0       3873567******************7e81228     
       
 *   --cli-json-filter 选项
 通过华为云CLI调用云服务API，默认会返回json格式的调用结果。CLI支持使用“--cli-json-filter”选项对json结果执行JMESPath查询，方便提炼其中的关键信息，如下：
@@ -843,49 +789,55 @@ CLI提供模板管理命令，进行模板的查看和下载操作。
 
 
     示例9.11.1：
-    $ hcloud FunctionGraph ListDependencies --cli-region="cn-east-3" --project_id="08e09a6e***************d57af62b9"
+    $ hcloud IAM KeystoneListGroups --cli-region=cn-north-4
     {
-        "dependencies": [
+        "total_number": 2,
+        "groups": [
             {
-                "id": "2620****-****-****-****-****5ac335fa",
-                "owner": "public",
-                "link": "https://functionstorage-cn-east-3.obs.cn-east-3.myhuaweicloud.com/depends/public/2620****-****-****-****-****5ac335fa.zip",
-                "runtime": "Python3.6",
-                "etag": "e2ab7****************0b42a896f99",
-                "size": 2442764,
-                "name": "pillow-7.1.2",
-                "description": "{\"zh-cn\":\"Python图像处理库，支持多种文件格式，并提供了强大的图像处理和图形处理能力\",\"en-us\":\"The Python imaging library (PIL) is a free library for processing different image file formats.\"}"
+                "domain_id": "3873567******************7e81228",
+                "create_time": 1610423758481,
+                "name": "iamUserGroup",
+                "description": "iam user group",
+                "links": {
+                    "next": null,
+                    "previous": null,
+                    "self": "https://iam.cn-north-4.myhuaweicloud.com/v3/groups/0b23b7a******************1c816d7"
+                },
+                "id": "0b23b7a******************1c816d7"
             },
-            ...
             {
-                "id": "800e****-****-****-****-****3ea5f80f",
-                "owner": "public",
-                "link": "https://function-community.obs.cn-north-1.myhuaweicloud.com/dependencies/python/op*********-********2.7-1.0.27.zip",
-                "runtime": "Python2.7",
-                "etag": "cb32942e****************67e4cd17-2",
-                "size": 8551692,
-                "name": "huaweicloudsdk-python2.7-1.0.27",
-                "description": "{\"zh-cn\":\"华为云 Python SDK 让您无需关心请求细节即可快速使用云服务器、虚拟私有云等多个华为云服务。\",\"en-us\":\"The HuaweiCloud Java SDK allows you to easily work with Huawei Cloud services such as Elastic Compute Service (ECS) and Virtual Private Cloud (VPC) without the need to handle API related tasks.\"}"
+                "domain_id": "3873567******************7e81228",
+                "create_time": 1608103285706,
+                "name": "testsdk",
+                "description": "",
+                "links": {
+                    "next": null,
+                    "previous": null,
+                    "self": "https://iam.cn-north-4.myhuaweicloud.com/v3/groups/0ade8fd******************6ee358a"
+                },
+                "id": "0ade8fd******************6ee358a"
             }
         ],
-        "next_marker": 11,
-        "count": 11
+        "links": {
+            "next": null,
+            "previous": null,
+            "self": "https://iam.cn-north-4.myhuaweicloud.com/v3/groups"
+        }
     }
-使用“--cli-json-filter”对原json结果的内容执行JMESPath查询，获取每个dependencies元素的“id”和“name”，并将其重命名为“Dependence_Id”和“Dependence_Name”：
+使用“--cli-json-filter”对原json结果的内容执行JMESPath查询，获取每个groups元素的“id”和“name”，并将其重命名为“Group_Id”和“Group_Name”：
 
 
     示例9.11.2：
-    $ hcloud FunctionGraph ListDependencies --cli-region="cn-east-3" --project_id="08e09a6e***************d57af62b9" --cli-json-filter="dependencies[].{Dependence_Id:id,Dependence_Name:name}"
+    $ hcloud IAM KeystoneListGroups --cli-region=cn-north-4 --cli-json-filter="groups[].{Group_Id:id,Group_Name:name}"
     [
-        {
-            "Dependence_Id": "2620****-****-****-****-****5ac335fa",
-            "Dependence_Name": "pillow-7.1.2"
-        },
-        ...
-        {
-            "Dependence_Id": "800e****-****-****-****-****3ea5f80f",
-            "Dependence_Name": "huaweicloudsdk-python2.7-1.0.27"
-        }
+      {
+        "Group_Id": "0b23b7a******************1c816d7",
+        "Group_Name": "iamUserGroup"
+      },
+      {
+        "Group_Id": "0ade8fd******************6ee358a",
+        "Group_Name": "testsdk"
+      }
     ]
 注意：了解更多json-filter的用法请参考[常见问题](https://support.huaweicloud.com/hcli_faq/hcli_19_007.html)。
 
@@ -895,50 +847,46 @@ CLI提供模板管理命令，进行模板的查看和下载操作。
 
 
     示例9.12.1：
-    $ hcloud cci createService --cli-jsonInput=D:\\HCLI\\workspace\\work\\HWCLI\\createService.json --cli-profile=cci
+    $ hcloud DDS CreateInstance --cli-region="cn-north-4" --cli-jsonInput="C:\cli\DdsCreateInstance.json"
     {
-        "kind": "Service",
-        "apiVersion": "v1",
-        "metadata": {
-            "name": "deployment-cli-test",
-            "namespace": "namespace-cli-test",
-            "selfLink": "/api/v1/namespaces/namespace-cli-test/services/deployment-cli-test",
-            "uid": "7ac138f1-3770******f41d6bbc0d23",
-            "resourceVersion": "787863283",
-            "creationTimestamp": "2020-01-15T08:24:42Z",
-            "labels": {
-                "app": "deployment-cli-test",
-                "tenant.kubernetes.io/domain-id": "0680ecf13f******efc008f53af900",
-                "tenant.kubernetes.io/project-id": "0680f28b9******f51c008da81953b"
-            },
-            "annotations": {
-                "kubernetes.io/elb.id": "a9f844be-79f3******800e67cbd6fb",
-                "kubernetes.io/elb.ip": "*.*.*.*",
-                "tenant.kubernetes.io/domain-id": "0680ecf13f******efc008f53af900",
-                "tenant.kubernetes.io/project-id": "0680f28b9******f51c008da81953b"
+        "id": "39b6a1a2******************0000bin02",
+        "name": "test_amber",
+        "datastore": {
+            "type": "DDS-Community",
+            "version": "4.0",
+            "storage_engine": "wiredTiger"
+        },
+        "created": "2019-01-16 09:34:36",
+        "status": "creating",
+        "region": "cn-north-4",
+        "availability_zone": "cn-north-4a",
+        "vpc_id": "d87c****-****-****-****-****46d01904",
+        "subnet_id": "eda3****-****-****-****-****57a9ef6f",
+        "security_group_id": "f3ef****-****-****-****-****e3896eea",
+        "disk_encryption_id": "2gfd****-****-****-****-****5fb71fb4",
+        "mode": "Sharding",
+        "flavor": [
+            {
+                "type": "config",
+                "num": 1,
+                "spec_code": "dds.c3.large.2.config",
+                "size": 20
             }
+        ],
+        "backup_strategy": {
+            "start_time": "08:15-09:15",
+            "keep_days": "8"
         },
-        "spec": {
-            "ports": [
-                {
-                    "name": "service0",
-                    "protocol": "TCP",
-                    "port": "****",
-                    "targetPort": ****,
-                    "nodePort": "****"
-                }
-            ],
-            "selector": {
-                "app": "deployment-cli-test"
-            },
-            "clusterIP": "*.*.*.*",
-            "type": "LoadBalancer",
-            "sessionAffinity": "None",
-            "externalTrafficPolicy": "Cluster"
-        },
-        "status": {
-            "loadBalancer": {}
-        }
+        "enterprise_project_id": "",
+        "ssl_option": "1",
+        "dss_pool_id": "f5f8****-****-****-****-****ad6cc4dd",
+        "job_id": "c010****-****-****-****-****093eaa2f",
+        "tags": [
+            {
+                "key": "group",
+                "value": "amber"
+            }
+        ]
     }
 
 
@@ -948,35 +896,41 @@ json文本的参数输入格式如下，根据参数在请求中的位置形成j
     示例9.12.2：
     {
         "path": {
-            "namespace": "namespace-cli-test"
+            "project_id": "0dd8cb41******************a84546"
         },
         "body": {
-            "apiVersion": "v1",
-            "kind": "Service",
-            "metadata": {
-                "name": "deployment-cli-test",
-                "labels": {
-                    "app": "deployment-cli-test"
-                },
-                "annotations": {
-                    "kubernetes.io/elb.id": "a9f844be-79f3******800e67cbd6fb",
-                    "kubernetes.io/elb.ip": "*.*.*.*"
-                }
+            "availability_zone": "cn-north-4a",
+            "backup_strategy": {
+                "start_time": "08:15-09:15",
+                "keep_days": "8"
             },
-            "spec": {
-                "selector": {
-                    "app": "deployment-cli-test"
-                },
-                "ports": [
-                    {
-                        "name": "service0",
-                        "targetPort": ****,
-                        "port": "****",
-                        "protocol": "TCP"
-                    }
-                ],
-                "type": "LoadBalancer"
-            }
+            "datastore": {
+                "storage_engine": "wiredTiger",
+                "type": "DDS-Community",
+                "version": "4.0"
+            },
+            "flavor": [
+                {
+                    "type": "config",
+                    "num": 1,
+                    "spec_code": "dds.c3.large.2.config",
+                    "size": 20
+                }
+            ],
+            "mode": "Sharding",
+            "name": "test_amber",
+            "password": "wh************",
+            "port": "8635",
+            "region": "cn-north-4",
+            "security_group_id": "f3ef****-****-****-****-****e3896eea",
+            "subnet_id": "eda3****-****-****-****-****57a9ef6f",
+            "tags": [
+                {
+                    "key": "group",
+                    "value": "amber"
+                }
+            ],
+            "vpc_id": "d87c****-****-****-****-****46d01904"
         }
     }
  
@@ -984,7 +938,7 @@ json文本的参数输入格式如下，根据参数在请求中的位置形成j
  cli-connect-timeout，cli-read-timeout 选项用于设置请求超时时间。其中请求连接超时时间“--cli-connect-timeout”默认值为5秒，I/O超时时间“--cli-read-timeout”默认值为10秒：
  
     示例9.13：
-    $ hcloud RDS CreateConfiguration --cli-region="cn-north-4" --project_id="4ff018c******************df31948" --datastore.type="MySQL" --datastore.version="5.7" --values.max_connections="10" --name="test-001" --description="test create configuration" --cli-connect-timeout=10 --cli-read-timeout=2
+    $ hcloud IAM KeystoneShowProject --cli-region="cn-north-4" --project_id="08e09a6e******************1bb800" --cli-connect-timeout=10 --cli-read-timeout=2
 注意：命令中可同时使用“--cli-connect-timeout”和“--cli-read-timeout”选项，也可只使用其一。
 
  *   --dryrun 选项
@@ -992,16 +946,22 @@ dryrun选项用于检查所传入命令的正确性。在命令中添加“--dry
 
 
     示例9.14：
-    $ hcloud FunctionGraph CreateEvent --cli-region="cn-north-4" --function_urn="test_001" --project_id="4ff018c******************df31948" --name="event-*******" --content="ewogICAgImJv***************0Q29udGV4d" --dryrun
-    ---------------------------- dry-run模式跳过实际运行,当前请求为: ----------------------------
-    POST https://functiongraph.cn-north-7.ulanqab.huawei.com/v2/4ff018c******************df31948/fgs/functions/test_001/events
-    Content-Type: application/json
-    X-Sdk-Date: 20201109T114739Z
+    $ hcloud CDN UpdateHttpsInfo --cli-region="cn-north-4" --domain_id="08e09a6e******************1bb800" --https.cert_name="test case" --https.https_status=0 --https.force_redirect_config.switch=1 --dryrun
+    --------------------------------- dry-run模式跳过实际运行,当前请求为: ---------------------------------
+    PUT https://cdn.cn-north-4.myhuaweicloud.com/v1.0/cdn/domains/08e09a6e******************1bb800/https-info
+    X-Sdk-Date: 20211215T021717Z
     Authorization: ****
+    Content-Type: application/json
+    X-Domain-Id: 08e09a6e******************1bb800
     
     {
-        "content": "ewogICAgImJv***************0Q29udGV4d",
-        "name": "event-*******"
+        "https": {
+            "cert_name": "test case",
+            "force_redirect_config": {
+                "switch": 1
+            },
+            "https_status": 0
+        }
     }
  
  *   --cli-retry-count 选项
@@ -1010,55 +970,28 @@ dryrun选项用于检查所传入命令的正确性。在命令中添加“--dry
 
 
     示例9.15：
-    $ hcloud DDM ListEngines --cli-region="cn-north-4" --project_id="08e382873800f38b2f19c01d69d28228" --cli-retry-count=3
+    $ hcloud IAM KeystoneShowProject --cli-region="cn-north-4" --project_id="08e09a6e******************1bb800" --cli-retry-count=3
     [OPENAPI_ERROR]连接超时4次(重试3次)请检查网络连通性
 若网络连接正常，则可成功返回：
 
 
     示例8.16：
-    $ hcloud DDM ListEngines --cli-region="cn-north-4" --project_id="08e382873800f38b2f19c01d69d28228" --cli-retry-count=3
+    $ hcloud IAM KeystoneShowProject --cli-region="cn-north-4" --project_id="08e09a6e******************1bb800" --cli-retry-count=3
     {
-        "engineGroups": [
-            {
-                "id": "44b3****-****-****-****-****8c7edb81",
-                "name": "ddm",
-                "version": "3.0.4.3",
-                "supportAzs": [
-                    {
-                        "code": "cn-north-4a",
-                        "name": "cn-north-4a",
-                        "favored": false
-                    },
-                    ...
-                    {
-                        "code": "cn-north-4g",
-                        "name": "AZ7",
-                        "favored": false
-                    }
-                ]
-            },
-            {
-                "id": "c797****-****-****-****-****2f22a829",
-                "name": "ddm",
-                "version": "2.4.1.11",
-                "supportAzs": [
-                    {
-                        "code": "cn-north-4a",
-                        "name": "cn-north-4a",
-                        "favored": false
-                    },
-                    ...
-                    {
-                        "code": "cn-north-4g",
-                        "name": "AZ7",
-                        "favored": false
-                    }
-                ]
-            }
-        ],
-        "offset": 0,
-        "limit": 128,
-        "total": 2
+        "project": {
+        "domain_id": "08e09a6e******************1bb800",
+        "is_domain": false,
+        "parent_id": "08e09a6e******************1bb800",
+        "name": "cn-north-4",
+        "description": "",
+        "links": {
+            "next": null,
+            "previous": null,
+            "self": "https://iam.cn-north-4.myhuaweicloud.com/v3/projects/08e38287******************d28228"
+        },
+        "id": "08e38287******************d28228",
+        "enabled": true
+        }
     }
   
  *   --cli-skip-secure-verify 选项
@@ -1066,29 +999,41 @@ cli-skip-secure-verify选项用于指定是否跳过https请求证书验证(不�
 
 
     示例9.17：
-    $ hcloud ECS ListServerInterfaces --cli-region="cn-north-4" --project_id="0dd8cb41******************a84546" --server_id="d20c****-****-****-****-****dee32928" --cli-skip-secure-verify=true
-    使用`--cli-skip-secure-verify=true`跳过https请求证书验证会导致您的隐私数据暴露在公网,有被外部窃取的风险,请确认是否跳过(y/N): y
+    $ hcloud IAM KeystoneListGroups --cli-region=cn-north-4 --cli-skip-secure-verify=true
+    使用`--cli-skip-secure-verify=true`跳过https请求证书验证会导致您的隐私数据暴露在公网,有被外部窃取的风险,是否跳过?(y/N): y
     {
-        "attachableQuantity" : {
-            "free_nic" : 0
-        },
-        "interfaceAttachments" : [{
-                "port_state" : "ACTIVE",
-                "fixed_ips" : [{
-                        "subnet_id" : "b224****-****-****-****-****c7fef087",
-                        "ip_address" : "192.***.***.***"
-                    }
-                ],
-                "net_id" : "d5df****-****-****-****-****4955c724",
-                "port_id" : "828c****-****-****-****-****12cdf4e9",
-                "mac_addr" : "fa:**:**:**:**:**",
-                "delete_on_termination" : true,
-                "driver_mode" : null,
-                "min_rate" : null,
-                "multiqueue_num" : null,
-                "pci_address" : null
+        "total_number": 2,
+        "groups": [
+            {
+                "domain_id": "3873567******************7e81228",
+                "create_time": 1610423758481,
+                "name": "iamUserGroup",
+                "description": "iam user group",
+                "links": {
+                    "next": null,
+                    "previous": null,
+                    "self": "https://iam.cn-north-4.myhuaweicloud.com/v3/groups/0b23b7a******************1c816d7"
+                },
+                "id": "0b23b7a******************1c816d7"
+            },
+            {
+                "domain_id": "3873567******************7e81228",
+                "create_time": 1608103285706,
+                "name": "testsdk",
+                "description": "",
+                "links": {
+                    "next": null,
+                    "previous": null,
+                    "self": "https://iam.cn-north-4.myhuaweicloud.com/v3/groups/0ade8fd******************6ee358a"
+                },
+                "id": "0ade8fd******************6ee358a"
             }
-        ]
+        ],
+        "links": {
+            "next": null,
+            "previous": null,
+            "self": "https://iam.cn-north-4.myhuaweicloud.com/v3/groups"
+        }
     }
 
 ## <span id = "无配置使用">无配置使用方式</span>
@@ -1099,7 +1044,7 @@ cli-skip-secure-verify选项用于指定是否跳过https请求证书验证(不�
 
 
     示例10.1： 
-    $ hcloud dcs ListAvailableZones --cli-region=cn-north-4 --cli-access-key=******  --cli-secret-key=******
+    $ hcloud CDN ShowIpInfo --cli-region="cn-north-4" --ips="1.1.1.1,2.2.2.2" --cli-access-key=******  --cli-secret-key=******
 
 
 * 用户名密码方式
@@ -1107,7 +1052,7 @@ cli-skip-secure-verify选项用于指定是否跳过https请求证书验证(不�
 
 
     示例10.2： 
-    $ hcloud dcs ListAvailableZones --cli-region=cn-north-4 --cli-username=****** --cli-password=****** --cli-domain=****** --cli-project-id=06057682********4588f135
+    $ hcloud CDN ShowIpInfo --cli-region="cn-north-4" --ips="1.1.1.1,2.2.2.2" --cli-username=****** --cli-password=****** --cli-domain=******
     
  注： 其中项目id是非必选的，如果调用的华为云服务API可以不指定项目id，则用户可以省略 --cli-project-id 参数。为保证账号安全，防止密码外泄，当您使用此方式调用云服务API时，建议在命令中[使用custom参数传入用户名密码](https://support.huaweicloud.com/usermanual-hcli/hcli_03_003_02.html)。
  
@@ -1116,14 +1061,14 @@ cli-skip-secure-verify选项用于指定是否跳过https请求证书验证(不�
     
     
     示例10.3： 
-    $ hcloud DCS ListAvailableZones --cli-region=cn-north-4 --cli-access-key=5FSU************607T --cli-secret-key=VoyjgLh**************************qRc8pSq --cli-security-token=******
+    $ hcloud CDN ShowIpInfo --cli-region="cn-north-4" --ips="1.1.1.1,2.2.2.2" --cli-access-key=5FSU************607T --cli-secret-key=VoyjgLh**************************qRc8pSq --cli-security-token=******
 
 * 访问令牌（cli-x-auth-token）方式
     用户可以在命令中直接输入cli-x-auth-token调用云服务API：
     
     
     示例10.4： 
-    $ hcloud DCS ListInstances --cli-region=cn-north-4 --cli-x-auth-token=******
+    $ hcloud CDN ShowIpInfo --cli-region="cn-north-4" --ips="1.1.1.1,2.2.2.2" --cli-x-auth-token=******
     
 * 委托给弹性云（ECS）服务器方式
     如果您需要在弹性云（ECS）服务器中使用华为云CLI，您可以在IAM对该弹性云服务器进行云服务委托授权，并在相应的弹性云服务器的详情页面“管理信息 > 委托”栏目中添加委托。建立委托后，在ECS服务器中使用华为云CLI时，若用户未添加配置项，CLI会自动获取临时的AK/SK和SecurityToken用于认证。

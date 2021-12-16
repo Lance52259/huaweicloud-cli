@@ -710,7 +710,7 @@ func checkTimeout(standardParam, paramKey string, userParamValue *meta.UserParam
     if standardParam == ReadTimeout || standardParam == ConnectTimeout {
         timeout, err := strconv.Atoi(userParamValue.Value)
         if err != nil || timeout <= 0 {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("min=%d", MinTimeout)))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d", MinTimeout)))
         }
         userParamValue.IntValue = timeout
     }
@@ -721,7 +721,7 @@ func checkTimeout(standardParam, paramKey string, userParamValue *meta.UserParam
 func CheckRetryCount(paramKey string, userParamValue *meta.UserParamValue) (int, error) {
     retryCount, err := strconv.Atoi(userParamValue.Value)
     if err != nil || retryCount < MinRetryCount || retryCount > MaxRetryCount {
-        return retryCount, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("min=%d,max=%d", MinRetryCount, MaxRetryCount)))
+        return retryCount, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramKey, fmt.Sprintf("Min.: %d; max.: %d", MinRetryCount, MaxRetryCount)))
     }
     userParamValue.IntValue = retryCount
     return retryCount, nil
@@ -783,7 +783,10 @@ func printResultByOutPutParams(paramMap meta.UserParams, jsonStr []byte, write i
 }
 
 func OutputInFormat(outputValues map[string]string, jsonStr []byte, outputInfo *util.OutputInfo, write io.Writer) {
-    if len(outputValues[util.OutputWithCli]) != 0 {
+    if outputValues[util.QueryWithCli] != util.NullString && outputValues[util.OutputWithCli] == util.NullString {
+        outputValues[util.OutputWithCli] = util.JsonFormat
+    }
+    if outputValues[util.OutputWithCli] != util.NullString {
         if err := CheckOutputFormatParams(outputValues, outputInfo); err != nil {
             util.UseError.Errorln(err.Error())
             return
@@ -791,17 +794,17 @@ func OutputInFormat(outputValues map[string]string, jsonStr []byte, outputInfo *
         Output := &util.Output{Format: outputValues[util.OutputWithCli], Query: outputValues[util.QueryWithCli], RowNumber: outputValues[OutputNum]}
         util.FormatOutput(Output, string(jsonStr), write)
     } else {
-        if len(outputValues[OutputRows]) == 0 && len(outputValues[OutputCols]) == 0 {
+        if outputValues[OutputRows] == util.NullString && outputValues[OutputCols] == util.NullString {
             // 对json结果进行JMESPath查询过滤并输出
             outputInfo.FilterExpression = outputValues[JsonFilter]
             JMESPathAndPrintln(jsonStr, outputInfo, write)
         } else {
-            if len(outputValues[JsonFilter]) != 0 {
+            if outputValues[JsonFilter] != util.NullString {
                 util.UseError.Errorln(util.GetMessage(util.MSG_OUTPUT_FORMAT_DUPLICATE_ERROR))
                 return
             }
             // 表格化输出
-            if len(outputValues[OutputNum]) > 0 && !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
+            if outputValues[OutputNum] != util.NullString && !util.IsElemInSlice(outputValues[OutputNum], BoolValueList) {
                 util.UseError.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, util.LeftBracket+strings.Join(BoolValueList, util.VerticalLine)+util.RightBracket))
                 return
             }
@@ -813,13 +816,13 @@ func OutputInFormat(outputValues map[string]string, jsonStr []byte, outputInfo *
 func CheckOutputFormatParams(outputValues map[string]string, outputInfo *util.OutputInfo) error {
     if len(outputValues[OutputRows]) != 0 || len(outputValues[OutputCols]) != 0 {
         if len(outputValues[JsonFilter]) == 0 {
-            util.Warnln(util.GetMessageWithOneParam(util.MAG_CLI_OUTPUT_FIRST_TIP, outputInfo.TableRowsKey+util.RefSeparator+outputInfo.TableColsKey))
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, outputInfo.TableRowsKey+util.RefSeparator+outputInfo.TableColsKey))
         } else {
-            util.Warnln(util.GetMessageWithOneParam(util.MAG_CLI_OUTPUT_FIRST_TIP, outputInfo.JsonFilterKey+util.RefSeparator+outputInfo.TableRowsKey+util.RefSeparator+outputInfo.TableColsKey))
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, outputInfo.JsonFilterKey+util.RefSeparator+outputInfo.TableRowsKey+util.RefSeparator+outputInfo.TableColsKey))
         }
     } else {
         if len(outputValues[JsonFilter]) != 0 {
-            util.Warnln(util.GetMessageWithOneParam(util.MAG_CLI_OUTPUT_FIRST_TIP, outputInfo.JsonFilterKey))
+            util.Warnln(util.GetMessageWithOneParam(util.MSG_CLI_OUTPUT_FIRST_TIP, outputInfo.JsonFilterKey))
         }
     }
 

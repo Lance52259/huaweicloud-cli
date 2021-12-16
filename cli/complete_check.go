@@ -63,7 +63,7 @@ func (complete *Complete) getApiParamPrompts(compContext *Context, paramSlice []
     }
     var description string
     for _, param := range compContext.command.definition.Params {
-        if param.ParamName == util.NullString || util.IsElemInSlice(param.ParamName, printHiddenParams) {
+        if param.ParamName == util.NullString || util.IsElemInSliceIgnoreCase(param.ParamName, printHiddenParams) {
             continue
         }
         description = replaceSpecialCharacters(param.Usage)

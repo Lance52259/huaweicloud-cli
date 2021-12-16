@@ -330,7 +330,7 @@ func joinDirAndFileName(dirPath string, templateName string) string {
 
 func getTemplateZipFromRemote(templateId, dirPath string) error {
     url := strings.ReplaceAll(codelabsDownloadTemplateUrl, "{template_id}", templateId)
-    util.CLIDebug("Template download URL is " + url)
+    util.CLIDebug("Template download URL: " + url)
     request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR, err.Error()))

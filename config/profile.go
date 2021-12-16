@@ -269,7 +269,7 @@ func (p *Profile) SetEncryptCustomValue(paramKey, customKey string) (string, err
     if customKey != util.NullString {
         cryptData, err := util.AesEncrypt([]byte(customKey), util.GCM, p.config.Crypter, p.config.Nonce)
         if err != nil {
-            util.CLIDebug("Failed to encrypt the custom param.")
+            util.CLIDebug("Failed to encrypt the custom parameter.")
             return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, paramKey))
         }
         return util.Base64Encode(cryptData), nil

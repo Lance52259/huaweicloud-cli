@@ -99,7 +99,7 @@ func NewCLIContext(cliContext *Context, regionValue *meta.UserParamValue) error 
     if len(retryCountKey) > 0 {
         retryCountInt, err := config.CheckRetryCount(retryCountKey, retryCountValue)
         if err != nil {
-            return err
+            return util.UseError.FormatError(err.Error())
         }
         cliContext.profile.RetryCount = retryCountInt
     }

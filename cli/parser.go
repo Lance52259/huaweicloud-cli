@@ -31,7 +31,7 @@ func parseResponseBody(response *http.Response, target meta.CacheType) ([]byte, 
     }
 
     if !util.IsSuccess(response.StatusCode) {
-        util.CLIDebug("API response status code is " + strconv.Itoa(response.StatusCode))
+        util.CLIDebug(fmt.Sprintf("API response status code is %s.", strconv.Itoa(response.StatusCode)))
         return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], strings.TrimSuffix(string(bodyByte), util.NewlineSeparator)))
     }
 
@@ -1592,11 +1592,11 @@ func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}, p
 }
 
 func convertMinValue(min float64) string {
-    return fmt.Sprintf("min=%s", strconv.FormatFloat(min, 'f', -1, 64))
+    return fmt.Sprintf("Min.: %s", strconv.FormatFloat(min, 'f', -1, 64))
 }
 
 func convertMinAndMaxValue(min, max float64) string {
-    return fmt.Sprintf("min=%s,max=%s", strconv.FormatFloat(min, 'f', -1, 64), strconv.FormatFloat(max, 'f', -1, 64))
+    return fmt.Sprintf("Min.: %s; max.: %s", strconv.FormatFloat(min, 'f', -1, 64), strconv.FormatFloat(max, 'f', -1, 64))
 }
 
 func doOutput(result string, response *http.Response, cliContext *Context) {

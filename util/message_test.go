@@ -13,6 +13,6 @@ func TestGetMessageWithTwoParam(t *testing.T) {
     assert.Equal(t, "删除配置项default成功,默认配置项为test", mesg)
     Language = LangEn
     mesg = GetMessageWithTwoParam(MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS, paramMap["profile"], "test")
-    assert.Equal(t, "Profile of default deleted, the default profile is test.", mesg)
+    assert.Equal(t, "Profile default deleted. The default profile is test.", mesg)
     Language = LangCn
 }

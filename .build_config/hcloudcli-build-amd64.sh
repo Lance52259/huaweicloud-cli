@@ -14,7 +14,7 @@ flags="-X hwcloudcli/config.version=${Release_Version} -X hwcloudcli/config.Depo
 export GOPROXY=${goProxy}
 export GONOSUMDB=*
 
-echo "building hcloud.syso ..."
+echo "Building hcloud.syso..."
 go get github.com/akavel/rsrc@v0.8.0
 sed -i "s/PUBLIC_KEY_TOKEN/${publicKeyToken}/g" ${WORK_SPACE}/cmd/hcloud/ico.manifest
 /root/go/bin/rsrc -manifest ${WORK_SPACE}/cmd/hcloud/ico.manifest -o ${WORK_SPACE}/cmd/hcloud/hcloud.syso -ico ${WORK_SPACE}/cmd/hcloud/hcloud.ico
@@ -28,7 +28,7 @@ else
   mv README-CN.md README.md
 fi
 
-echo "building project windows ..."
+echo "Building project for Windows..."
 cd ./cmd/hcloud
 if [ ${International_Flag} == "true" ]
 then
@@ -47,7 +47,7 @@ else
 fi
 rm -f ./hcloud.exe
 
-echo "building project mac amd ..."
+echo "Building project for macOS AMD..."
 cd ./cmd/hcloud
 rm -rf hcloud.syso
 if [ ${International_Flag} == "true" ]
@@ -68,7 +68,7 @@ else
 fi
 rm -f ./hcloud
 
-echo "building project linux amd ..."
+echo "Building project for Linux AMD..."
 cd ./cmd/hcloud
 if [ ${International_Flag} == "true" ]
 then

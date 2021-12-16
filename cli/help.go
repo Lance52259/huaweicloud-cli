@@ -214,9 +214,9 @@ func getRequired(param *meta.InnerParam) (paramValue string) {
 
 func getRegionOrProjectUsage(key string) string {
     if key == config.SystemProjectIdWithCli {
-        return util.GetMessageWithOneParam(util.MSG_PROJECT_ID_TIP, key)
+        return util.GetMessage(util.MSG_PROJECT_ID_TIP)
     }
-    return util.GetMessageWithOneParam(util.MSG_REGION_ID_TIP, key)
+    return util.GetMessage(util.MSG_REGION_ID_TIP)
 }
 
 func isHiddenParam(name string) bool {
@@ -450,7 +450,7 @@ func getAllService(isAutoComplete bool) ([]meta.ServiceDefinition, bool, error) 
 }
 
 func getServicesFromRemote(requestUrl string) ([]meta.ServiceDefinition, error) {
-    util.CLIDebug("ServicesUrl is " + requestUrl)
+    util.CLIDebug("ServicesUrl: " + requestUrl)
     request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
@@ -526,7 +526,7 @@ func getApiDetailFromRemote(command *Command, requestUrl string, operation []str
         url += "&info_version=" + operation[1]
         debugUrl += "&info_version=" + operation[1]
     }
-    util.CLIDebug("ApiUrl is " + debugUrl)
+    util.CLIDebug("ApiUrl: " + debugUrl)
     request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
@@ -560,7 +560,7 @@ func getApiDetailFromRemote(command *Command, requestUrl string, operation []str
 }
 
 func getOperationsFromRemote(service, requestUrl string) (operationList *meta.OperationList, err error) {
-    util.CLIDebug("ApiListUrl is " + requestUrl)
+    util.CLIDebug("ApiListUrl: " + requestUrl)
 
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
@@ -644,7 +644,7 @@ func getApiRegionListFromRemote(service, requestUrl string, operation []string) 
     if len(operation) == 2 {
         regionListUrl += "&info_version=" + operation[1]
     }
-    util.CLIDebug("RegionListUrl is " + regionListUrl)
+    util.CLIDebug("RegionListUrl: " + regionListUrl)
     request, err := http.NewRequest(util.GetMethod, regionListUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_API_REGION_LIST_ERROR, err.Error()))
