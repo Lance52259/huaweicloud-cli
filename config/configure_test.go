@@ -181,55 +181,6 @@ func TestDelete(t *testing.T) {
     _ = os.Remove(configPath)
 }
 
-func TestCheckTimeout(t *testing.T) {
-    result := checkTimeout(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "5", HasParsed: true})
-    assert.Nil(t, result)
-    result = checkTimeout(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "-80", HasParsed: true})
-    assert.NotNil(t, result)
-    result = checkTimeout(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "0", HasParsed: true})
-    assert.NotNil(t, result)
-    result = checkTimeout(ReadTimeout, ReadTimeout, &meta.UserParamValue{Value: "abc", HasParsed: true})
-    assert.NotNil(t, result)
-    result = checkTimeout(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "5", HasParsed: true})
-    assert.Nil(t, result)
-    result = checkTimeout(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "-50", HasParsed: true})
-    assert.NotNil(t, result)
-    result = checkTimeout(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "0", HasParsed: true})
-    assert.NotNil(t, result)
-    result = checkTimeout(ConnectTimeout, ConnectTimeout, &meta.UserParamValue{Value: "abc", HasParsed: true})
-    assert.NotNil(t, result)
-}
-
-func TestCheckRetryCount(t *testing.T) {
-    value, result := CheckRetryCount(RetryCountWithCli, &meta.UserParamValue{Value: "1", HasParsed: true})
-    assert.Equal(t, 1, value)
-    assert.Nil(t, result)
-    value, result = CheckRetryCount(RetryCountWithCli, &meta.UserParamValue{Value: "6", HasParsed: true})
-    assert.Equal(t, 6, value)
-    assert.NotNil(t, result)
-    value, result = CheckRetryCount(RetryCount, &meta.UserParamValue{Value: "-1", HasParsed: true})
-    assert.Equal(t, -1, value)
-    assert.NotNil(t, result)
-    value, result = CheckRetryCount(RetryCountWithCli, &meta.UserParamValue{Value: "aa", HasParsed: true})
-    assert.Equal(t, 0, value)
-    assert.NotNil(t, result)
-}
-
-func TestCheckOldAksk(t *testing.T) {
-    conf, err := CreateConfiguration()
-    assert.Nil(t, err)
-    profile := CreateProfile("default")
-    profile.config = &conf
-    err = profile.SetEncryptAkAndSk(AccessKey, "TESTACCESSKEYIDNUM01", SecretKey, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
-    assert.Nil(t, err)
-
-    err = checkOldAkSk("TESTACCESSKEYIDNUM01", "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", &profile)
-    assert.Nil(t, err)
-
-    err = checkOldAkSk("TESTACCESSKEYIDNUM02", "TESTsecretKEYIDNUM02TESTsecretKEYIDNUM02", &profile)
-    assert.Nil(t, err)
-}
-
 func TestGetProfile(t *testing.T) {
     _, err := GetProfile("test")
     assert.NotNil(t, err)
@@ -321,44 +272,6 @@ func TestGetJsonByte(t *testing.T) {
     assert.True(t, len(bytesValue) > 0)
 }
 
-func TestCheckSetParam(t *testing.T) {
-    params := meta.UserParams{}
-    err := CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.Equal(t, util.UseError.FormatError(util.GetMessage(util.MSG_PARAM_NO_ERROR)), err)
-
-    params[ModeWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
-    err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.NotNil(t, err)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeWithCli, BracketSliceToString(ModeList))))
-
-    params[ModeWithCli] = &meta.UserParamValue{Value: "AKSK", HasParsed: true}
-    params[AccessKeyWithCli] = &meta.UserParamValue{Value: "TESTACCESSKEYIDXXX01", HasParsed: true}
-    err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.NotNil(t, err)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli)))
-
-    params[SecretKeyWithCli] = &meta.UserParamValue{Value: "Test", HasParsed: true}
-    err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.Nil(t, err)
-
-    params[SecretKeyWithCli] = &meta.UserParamValue{Value: "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01", HasParsed: true}
-    err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.Nil(t, err)
-
-    params[ModeWithCli] = &meta.UserParamValue{Value: "token", HasParsed: true}
-    err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.Nil(t, err)
-
-    params[XAuthTokenWithCli] = &meta.UserParamValue{Value: "tokenXXX", HasParsed: true}
-    err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.Nil(t, err)
-
-    params[LangWithCli] = &meta.UserParamValue{Value: "test", HasParsed: true}
-    err = CheckSystemParamValue(params, ConfigureSetParams, true)
-    assert.NotNil(t, err)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, LangWithCli, BracketSliceToString(LangList))))
-}
-
 func TestGetOutPutParamsFromMap(t *testing.T) {
     paramMap := meta.UserParams{
         OutputCols:        &meta.UserParamValue{Value: "aa", HasParsed: true},
@@ -396,62 +309,6 @@ func TestReadConfigureFile(t *testing.T) {
             _ = os.Remove(configPath)
         }
     }
-}
-
-func TestCheckConfigureFormat(t *testing.T) {
-    _ = meta.SetDefaultPath()
-    var paramMap meta.UserParams
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    _ = os.Remove(configPath)
-    CheckConfigureFormat(paramMap)
-    assert.True(t, true)
-    configuration, err := CreateConfiguration()
-    assert.Nil(t, err)
-    if err == nil {
-        err = saveConfiguration(configuration)
-        assert.Nil(t, err)
-        if err == nil {
-            CheckConfigureFormat(paramMap)
-            _ = os.Remove(configPath)
-        }
-    }
-}
-
-func TestChangeNonce(t *testing.T) {
-    newConfigure, err := CreateConfiguration()
-    assert.Nil(t, err)
-    paramMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
-        Region:    &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
-        AccessKey: &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true},
-        SecretKey: &meta.UserParamValue{Value: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", HasParsed: true}}
-    profile := Profile{config: &newConfigure, AuthMode: meta.AkSk}
-    err = setProfileValue(paramMap, &profile)
-    assert.Nil(t, err)
-    newConfigure.modifyProfile(profile)
-    err = changeNonce(&newConfigure)
-    assert.Nil(t, err)
-    resultProfile, flag := newConfigure.GetProfile("test")
-    assert.True(t, flag)
-    akTemp, err := resultProfile.GetEncryptAccessKeyId()
-    assert.Nil(t, err)
-    assert.Equal(t, "H9NNFDXXXXXX3SG65MXW", akTemp)
-    skTemp, err := resultProfile.GetEncryptSecretAccessKey()
-    assert.Nil(t, err)
-    assert.Equal(t, "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", skTemp)
-}
-
-func TestDecryptProfileProjectId(t *testing.T) {
-    configuration, err := CreateConfiguration()
-    assert.Nil(t, err)
-    err = decryptProfileProjectId(&configuration)
-    assert.Nil(t, err)
-    profile1 := Profile{ProfileName: "test1", config: &configuration}
-    cryptData, _ := util.AesEncrypt([]byte("projectIdxxxxxxxxxxxxxxxxxxxx001"), util.GCM, profile1.config.Crypter, profile1.config.Nonce)
-    profile1.ProjectId = util.Base64Encode(cryptData)
-    configuration.Profiles = append(configuration.Profiles, profile1)
-    err = decryptProfileProjectId(&configuration)
-    assert.Nil(t, err)
-    assert.Equal(t, "projectIdxxxxxxxxxxxxxxxxxxxx001", configuration.Profiles[0].ProjectId)
 }
 
 func TestGetColAndRowValues(t *testing.T) {
@@ -575,56 +432,6 @@ func TestBuildTableParamAndOutput(t *testing.T) {
 }`
     buildTableParamAndOutput(outputInfo, outputValues, bodyStr)
     assert.True(t, true)
-}
-
-func TestCheckAKSKLen(t *testing.T) {
-    err := checkAKSKLen(AccessKey, "xx")
-    assert.Nil(t, err)
-    err = checkAKSKLen(SecretKey, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
-    assert.Nil(t, err)
-
-    err = checkAKSKLen(AccessKey, "TESTACCESSKEYIDNUM01xx")
-    assert.NotNil(t, err)
-    err = checkAKSKLen(SecretKey, "xTESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
-    assert.NotNil(t, err)
-}
-
-func TestCheckOutputFormatParams(t *testing.T) {
-    outputInfo := BuildInitOutputInfo()
-    outputValues := map[string]string{
-        OutputWithCli: "aa",
-    }
-    err := CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, util.OutputWithCli, BracketSliceToString(OutputFormatList)))
-
-    outputValues[OutputWithCli] = "json"
-    outputValues[OutputRows] = "vpcs"
-    err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.Nil(t, err)
-
-    outputValues[OutputRows] = ""
-    outputValues[OutputCols] = "id"
-    outputValues[JsonFilter] = "vpcs[1]"
-    outputValues[OutputNum] = "false"
-    err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
-
-    outputValues[OutputCols] = ""
-    outputValues[OutputWithCli] = "table"
-    err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.Nil(t, err)
-
-    outputValues[OutputNum] = "aa"
-    err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, outputInfo.TableNumKey, BracketSliceToString(BoolValueList)))
-
-    outputValues[OutputWithCli] = "tsv"
-    err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
-
-    outputValues[OutputNum] = "true"
-    err = CheckOutputFormatParams(outputValues, outputInfo)
-    assert.EqualError(t, err, util.GetMessage(util.MSG_NUM_ONLY_IN_TABLE_ERROR))
 }
 
 func TestSourceProfileValid(t *testing.T) {
