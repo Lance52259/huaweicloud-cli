@@ -80,7 +80,7 @@ func SystemHelp(context *Context) {
     tip := util.GetMessage(util.MSG_USAGE_TIP)
     command := util.SpaceStr + "hcloud [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]"
     simple := util.GetMessage(util.MSG_SIMPLE_TIP)
-    simpleDetail := util.SpaceStr + "hcloud Anti-DDoS ListDDosStatus --cli-region=xxx"
+    simpleDetail := util.SpaceStr + "hcloud CDN ListDomains --cli-region=xxx"
     util.WritePrint(context.Write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
     sysCommands := getSysCommandByEnv()
     if context.command.isHelp {

@@ -265,3 +265,18 @@ func TestSetConfigKeyAndNonce(t *testing.T) {
         return
     }
 }
+
+func TestCheckOldAksk(t *testing.T) {
+    conf, err := CreateConfiguration()
+    assert.Nil(t, err)
+    profile := CreateProfile("default")
+    profile.config = &conf
+    err = profile.SetEncryptAkAndSk(AccessKey, "TESTACCESSKEYIDNUM01", SecretKey, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
+    assert.Nil(t, err)
+
+    err = checkOldAkSk("TESTACCESSKEYIDNUM01", "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", &profile)
+    assert.Nil(t, err)
+
+    err = checkOldAkSk("TESTACCESSKEYIDNUM02", "TESTsecretKEYIDNUM02TESTsecretKEYIDNUM02", &profile)
+    assert.Nil(t, err)
+}
