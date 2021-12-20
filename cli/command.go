@@ -40,9 +40,9 @@ func printServiceInfo(service string, write io.Writer) {
     util.WritePrint(write, "%s\n  %s\n\n", "Service:", service)
 }
 
-func printServiceOperations(service string, isAutoComplete bool, write io.Writer) error {
+func printServiceOperations(command *Command, write io.Writer) error {
     util.WritePrint(write, "%s\n", "Available Operations:")
-    operations, _, err := getServiceOperations(service, isAutoComplete)
+    operations, _, err := getServiceOperations(command)
     if err != nil {
         return err
     }
@@ -55,7 +55,7 @@ func printServiceOperations(service string, isAutoComplete bool, write io.Writer
     }
 
     fmt.Println()
-    util.WarnWrite(write, util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, service))
+    util.WarnWrite(write, util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, command.service))
     return nil
 }
 

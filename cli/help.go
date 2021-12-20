@@ -8,8 +8,6 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
-    "net/http"
-    "path/filepath"
     "sort"
     "strconv"
     "strings"
@@ -39,15 +37,11 @@ func optionHelp(write io.Writer, flag bool) {
             util.WritePrint(write, "  --%v"+splitTag, param)
         }
         if val, ok := reservedParamOptions[param]; ok {
-            printTip(util.FourSpaceStr, val, write)
+            util.WritePrint(write, "%s%s\n", util.FourSpaceStr, val)
         } else {
             util.WritePrint(write, "%s%s\n", util.FourSpaceStr, param)
         }
     }
-}
-
-func printTip(str, messageTip string, write io.Writer) {
-    util.WritePrint(write, "%s%s\n", str, messageTip)
 }
 
 func serviceSupport(context *Context) {
@@ -80,7 +74,7 @@ func SystemHelp(context *Context) {
     tip := util.GetMessage(util.MSG_USAGE_TIP)
     command := util.SpaceStr + "hcloud [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]"
     simple := util.GetMessage(util.MSG_SIMPLE_TIP)
-    simpleDetail := util.SpaceStr + "hcloud CDN ListDomains --cli-region=xxx"
+    simpleDetail := util.SpaceStr + "hcloud Anti-DDoS ListDDosStatus --cli-region=xxx"
     util.WritePrint(context.Write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
     sysCommands := getSysCommandByEnv()
     if context.command.isHelp {
@@ -367,136 +361,6 @@ func writeLocalCache(fileName string, items []meta.ServiceDefinition) {
     newCache.Write()
 }
 
-func getServiceOperations(service string, isAutoComplete bool) (*meta.OperationList, bool, error) {
-    apiListName := meta.ApiListCnFile
-    if util.RequestHeaderLang == util.RequestHeaderEn {
-        apiListName = meta.ApiListEnFile
-    }
-    fileName := meta.GetFullFileName(service, apiListName)
-    isLocalCache := false
-    fileCache := meta.NewFileCache(meta.OperationCacheType, fileName, &meta.OperationList{}, false)
-    fileErr := fileCache.Load()
-    if fileErr == nil && !fileCache.IsExpired() {
-        if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
-            isLocalCache = true
-            return item, isLocalCache, nil
-        }
-    }
-
-    remoteOperations, err := getOperationsFromRemote(service, config.ApiListUrl)
-
-    if err == nil {
-        servicePath := meta.GetServicePath(service)
-        err = util.MakeDirIfNotExist(servicePath)
-        if err == nil {
-            newCache := meta.NewFileCache(meta.OperationCacheType, fileName, remoteOperations, true)
-            newCache.Write()
-        }
-        return remoteOperations, isLocalCache, nil
-    }
-
-    if fileErr == nil && fileCache.IsExpired() {
-        fileCache.Write()
-        if item, ok := fileCache.Data.(*meta.OperationList); ok && item.ApiList != nil {
-            isLocalCache = true
-            util.CLIDebug(err.Error())
-            if !isAutoComplete {
-                util.Warnln(util.GetMessage(util.MSG_GET_OPERATION_METADATA_FROM_REMOTE_FAILED_TIP))
-            }
-            return item, isLocalCache, nil
-        }
-    }
-
-    return nil, isLocalCache, err
-}
-
-func getAllService(isAutoComplete bool) ([]meta.ServiceDefinition, bool, error) {
-    isLocalCache := false
-    fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListCnFile)
-    if util.RequestHeaderLang == util.RequestHeaderEn {
-        fileName = filepath.Join(meta.GetMetadataPath(), meta.ServiceListEnFile)
-    }
-
-    fileCache := meta.NewFileCache(meta.ServiceCacheType, fileName, &meta.ServiceList{}, false)
-    fileErr := fileCache.Load()
-    if fileErr == nil && !fileCache.IsExpired() {
-        item, ok := fileCache.Data.(*meta.ServiceList)
-        if ok && item.Items != nil {
-            isLocalCache = true
-            return item.Items, isLocalCache, nil
-        }
-    }
-
-    remoteServices, err := getServicesFromRemote(config.ServicesUrl)
-    if err == nil {
-        writeLocalCache(fileName, remoteServices)
-        return remoteServices, isLocalCache, nil
-    }
-
-    if fileErr == nil && fileCache.IsExpired() {
-        fileCache.Write()
-        item, ok := fileCache.Data.(*meta.ServiceList)
-        if ok && len(item.Items) > 0 {
-            isLocalCache = true
-            util.CLIDebug(err.Error())
-            if !isAutoComplete {
-                util.Warnln(util.GetMessage(util.MSG_GET_SERVER_METADATA_FROM_REMOTE_FAILED_TIP))
-            }
-            return item.Items, isLocalCache, nil
-        }
-    }
-
-    return nil, isLocalCache, err
-}
-
-func getServicesFromRemote(requestUrl string) ([]meta.ServiceDefinition, error) {
-    util.CLIDebug("ServicesUrl: " + requestUrl)
-    request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
-    if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
-    }
-
-    request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    response, err := sendRequest(request, -1)
-    if err != nil {
-        if requestUrl == config.ServicesUrl {
-            requestUrl = config.ServicesUrlBackup
-            return getServicesFromRemote(requestUrl)
-        }
-        util.CLIDebug(fmt.Sprintf("Failed to obtain service from [%v].", config.ServicesUrl))
-        return nil, err
-    }
-
-    var services []meta.ServiceDefinition
-    var dataMap map[string]interface{}
-    bodyByte, err := parseResponseBody(response, meta.ServiceCacheType)
-    if err != nil {
-        if requestUrl == config.ServicesUrl {
-            requestUrl = config.ServicesUrlBackup
-            return getServicesFromRemote(requestUrl)
-        }
-        return nil, err
-    }
-
-    if err = util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
-    }
-    servicesMap, ok := dataMap[groupsStr]
-    if !ok {
-        return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR))
-    }
-
-    if dataArr, ok := servicesMap.([]interface{}); ok {
-        for i := 0; i < len(dataArr); i++ {
-            if resultMap, ok := dataArr[i].(map[string]interface{}); ok {
-                services = append(services, parseServices(resultMap)...)
-            }
-        }
-    }
-
-    return services, nil
-}
-
 // 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
 // 最新的为 createInstance， 旧版本分别为createInstanceV2, createInstanceV1
 func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, error) {
@@ -505,182 +369,6 @@ func getApiDefinition(apiDefMap map[string]interface{}) (*meta.ApiDefinition, er
     }
 
     return parseAndReturnApiDefinitionV2(apiDefMap)
-}
-
-func getApiDetailFromRemote(command *Command, requestUrl string, operation []string, region *meta.UserParamValue) (*meta.ApiDefinition, error) {
-    if command.isMultiple && len(operation) == 1 {
-        // 如果服务是多版本服务，则接口调用时必须传入版本信息
-        return nil, util.UseError.FormatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
-    }
-    var url string
-    var debugUrl string
-    if region.Value == util.NullString {
-        url = fmt.Sprintf("%v?productshort=%v&name=%v", requestUrl, command.service, operation[0])
-        debugUrl = url
-    } else {
-        url = fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", requestUrl, command.service, operation[0], region.Value)
-        debugUrl = fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", requestUrl, command.service, operation[0], valueForDebug(region))
-    }
-
-    if len(operation) == 2 {
-        url += "&info_version=" + operation[1]
-        debugUrl += "&info_version=" + operation[1]
-    }
-    util.CLIDebug("ApiUrl: " + debugUrl)
-    request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
-    if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
-    }
-    request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    response, err := sendRequest(request, -1)
-    if err != nil {
-        if requestUrl == config.ApiUrl {
-            requestUrl = config.ApiUrlBackup
-            return getApiDetailFromRemote(command, requestUrl, operation, region)
-        }
-        return nil, err
-    }
-
-    bodyByte, err := parseResponseBody(response, meta.ParamCacheType)
-    if err != nil {
-        if requestUrl == config.ApiUrl {
-            requestUrl = config.ApiUrlBackup
-            return getApiDetailFromRemote(command, requestUrl, operation, region)
-        }
-        return nil, err
-    }
-
-    var dataMap = make(map[string]interface{})
-    err = util.ConvertStrToMap(string(bodyByte), &dataMap)
-    if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
-    }
-
-    return getApiDefinition(dataMap)
-}
-
-func getOperationsFromRemote(service, requestUrl string) (operationList *meta.OperationList, err error) {
-    util.CLIDebug("ApiListUrl: " + requestUrl)
-
-    offset := uint16(0)
-    // offset不是pageNum是偏移量从多少开始
-    // one page 100 api info, one request one page
-    operationList = &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
-    for {
-        url := fmt.Sprintf("%v?productshort=%v&is_cli_used=true&offset=%v&limit=100", requestUrl, getServiceName(service), offset)
-        request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
-        if err != nil {
-            return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
-        }
-        request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-        response, err := sendRequest(request, -1)
-        if err != nil {
-            if requestUrl == config.ApiListUrl {
-                requestUrl = config.ApiListUrlBackup
-                continue
-            }
-            return nil, err
-        }
-
-        apiCount, err := parseOperations(response, operationList)
-        if err != nil {
-            if requestUrl == config.ApiListUrl {
-                requestUrl = config.ApiListUrlBackup
-                continue
-            }
-            return nil, err
-        }
-
-        offset = offset + 100
-        if apiCount <= offset {
-            break
-        }
-    }
-    return operationList, nil
-}
-
-// 获取接口region列表
-func GetApiRegionList(command *Command) (*meta.ApiRegionList, bool, error) {
-    split := strings.Split(command.operation, util.RefSeparator)
-    isLocalCache := false
-    suffix := getTemplateNamePrefix(meta.RegionListFile, split)
-    fileName := filepath.Join(meta.GetServicePath(command.service), meta.RegionListDir, suffix+meta.JsonSuffix)
-    fileCache := meta.NewFileCache(meta.RegionCacheType, fileName, &meta.ApiRegionList{}, false)
-    fileErr := fileCache.Load()
-    if fileErr == nil && !fileCache.IsExpired() {
-        if item, ok := fileCache.Data.(*meta.ApiRegionList); ok && item.RegionList != nil {
-            isLocalCache = true
-            return item, isLocalCache, nil
-        }
-    }
-
-    remoteRegionList, err := getApiRegionListFromRemote(command.service, config.RegionListUrl, split)
-    if err == nil {
-        regionListPath := filepath.Join(meta.GetServicePath(command.service), meta.RegionListDir)
-        if err = util.MakeDirIfNotExist(regionListPath); err == nil {
-            newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
-            newCache.Write()
-        }
-        return remoteRegionList, isLocalCache, nil
-    }
-
-    if fileErr == nil && fileCache.IsExpired() {
-        fileCache.Write()
-        if item, ok := fileCache.Data.(*meta.ApiRegionList); ok && item.RegionList != nil {
-            isLocalCache = true
-            util.CLIDebug(err.Error())
-            if !command.isAutoComplete {
-                util.Warnln(util.GetMessage(util.MSG_GET_REGION_METADATA_FROM_REMOTE_FAILED_TIP))
-            }
-            return item, isLocalCache, nil
-        }
-    }
-
-    return nil, isLocalCache, err
-}
-
-func getApiRegionListFromRemote(service, requestUrl string, operation []string) (*meta.ApiRegionList, error) {
-    regionListUrl := fmt.Sprintf("%s?product_short=%s&api_name=%s", requestUrl, getServiceName(service), operation[0])
-    if len(operation) == 2 {
-        regionListUrl += "&info_version=" + operation[1]
-    }
-    util.CLIDebug("RegionListUrl: " + regionListUrl)
-    request, err := http.NewRequest(util.GetMethod, regionListUrl, bytes.NewBuffer([]byte(util.NullString)))
-    if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_API_REGION_LIST_ERROR, err.Error()))
-    }
-
-    request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    response, err := sendRequest(request, -1)
-    if err != nil {
-        if requestUrl == config.RegionListUrl {
-            requestUrl = config.RegionListUrlBackup
-            return getApiRegionListFromRemote(service, requestUrl, operation)
-        }
-        return nil, err
-    }
-
-    bodyByte, err := parseResponseBody(response, meta.RegionCacheType)
-    if err != nil {
-        if requestUrl == config.RegionListUrl {
-            requestUrl = config.RegionListUrlBackup
-            return getApiRegionListFromRemote(service, requestUrl, operation)
-        }
-        return nil, err
-    }
-
-    regionList, err := parseRegionList(bodyByte)
-    if err != nil {
-        return nil, err
-    }
-
-    regionListInfo := meta.ApiRegionList{}
-    regionListInfo.Service = service
-    regionListInfo.ApiName = operation[0]
-    regionListInfo.RegionList = regionList
-    regionListInfo.UpdateTime = time.Now().Unix()
-
-    return &regionListInfo, nil
 }
 
 // 校验反序列化的apiDefinition数据是否可用
@@ -697,39 +385,6 @@ func apiDefinitionValid(fileCache *meta.FileCache) bool {
         }
     }
     return false
-}
-
-func getProductTemplate(command *Command, region *meta.UserParamValue) (*meta.ApiDefinition, error) {
-    split := strings.Split(command.operation, util.RefSeparator)
-    suffix := getTemplateNamePrefix(region.Value, split)
-    fileName := meta.GetFullFileName(command.service, suffix+meta.YamlSuffix)
-    fileCache := meta.NewFileCache(meta.ParamCacheType, fileName, &meta.ApiDefinition{}, false)
-    fileErr := fileCache.Load()
-    if fileErr == nil && apiDefinitionValid(fileCache) {
-        return fileCache.Data.(*meta.ApiDefinition), nil
-    }
-
-    remoteApiDef, err := getApiDetailFromRemote(command, config.ApiUrl, split, region)
-    if err == nil {
-        servicePath := meta.GetServicePath(command.service)
-        err = util.MakeDirIfNotExist(servicePath)
-        if err == nil {
-            newCache := meta.NewFileCache(meta.ParamCacheType, fileName, remoteApiDef, true)
-            newCache.Write()
-        }
-        return remoteApiDef, nil
-    }
-
-    if fileErr == nil && fileCache.IsExpired() {
-        fileCache.Write()
-        util.CLIDebug(err.Error())
-        if !command.isAutoComplete {
-            util.Warnln(util.GetMessage(util.MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP))
-        }
-        return fileCache.Data.(*meta.ApiDefinition), nil
-    }
-
-    return nil, err
 }
 
 // 根据region，接口名，语言拼接本地文件的文件名
@@ -772,7 +427,7 @@ func (c *Command) printHelpInfo(write io.Writer) {
         config.ShowCliInfo(write)
         printServiceUsage(service, write)
         printServiceInfo(service, write)
-        err := printServiceOperations(service, c.isAutoComplete, write)
+        err := printServiceOperations(c, write)
         if err != nil {
             fmt.Println()
             util.Errorln(err)

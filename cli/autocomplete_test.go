@@ -45,6 +45,9 @@ func TestAutoCompletion(t *testing.T) {
     complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
     suggests = complete.AutoCompletion()
     assert.Len(t, suggests, 1)
+    if len(suggests) != 1 {
+        return
+    }
     assert.Contains(t, suggests[0].Text, paramRegionWithCli+util.EqualSign)
 
     commandLind = "hcloud HWCloudCliTest Add"

@@ -114,7 +114,7 @@ func executionWhenCustomInJsonInput(ctx *Context, val string, isBodyParam bool) 
 
 // dryRun模式下构造请求体时，对敏感/加密custom参数匿名处理
 func valueForDryRun(param *meta.UserParamValue) string {
-    if util.IsDryRun() && param.IsEncrypt {
+    if isDryRun() && param.IsEncrypt {
         return util.AnonymousString
     }
     return param.Value

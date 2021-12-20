@@ -69,7 +69,12 @@ func TestCommand(t *testing.T) {
         return
     }
     command.isMultiple = true
-    _, err = constructCommand(command, userParams)
+    region, regionIndex, err := getRegionForYaml(command, userParams)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    err = constructCommand(command, region, regionIndex)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -100,7 +105,11 @@ func getContextForTest(serviceCmd []string) (*Context, *meta.UserParamValue, err
     if err != nil {
         return &Context{}, &meta.UserParamValue{}, err
     }
-    region, err := constructCommand(command, userParams)
+    region, regionIndex, err := getRegionForYaml(command, userParams)
+    if err != nil {
+        return &Context{}, &meta.UserParamValue{}, err
+    }
+    err = constructCommand(command, region, regionIndex)
     if err != nil {
         return &Context{}, region, err
     }
@@ -125,7 +134,9 @@ func TestPrintServiceOperations(t *testing.T) {
     util.InnerFlag = true
     _ = meta.SetDefaultPath()
     write.Reset()
-    err := printServiceOperations("HWCloudCliTest", false, write)
+    testCommand := buildCommandForTest()
+    testCommand.service = "HWCloudCliTest"
+    err := printServiceOperations(testCommand, write)
     assert.Nil(t, err)
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "ApiexplorerAuthFalse")

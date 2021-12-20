@@ -68,6 +68,6 @@ func TestPromptUpdate(t *testing.T) {
     assert.Nil(t, err)
     if err == nil {
         fileName := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
-        os.Remove(fileName)
+        _ = os.Remove(fileName)
     }
 }

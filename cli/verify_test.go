@@ -233,7 +233,11 @@ func getAndConstructCommandForTest(serviceCmd []string) (*Command, meta.UserPara
     if err != nil {
         return command, userParams, err
     }
-    _, err = constructCommand(command, userParams)
+    region, regionIndex, err := getRegionForYaml(command, userParams)
+    if err != nil {
+        return command, userParams, err
+    }
+    err = constructCommand(command, region, regionIndex)
     return command, userParams, err
 }
 
@@ -347,7 +351,11 @@ func TestCheckRequiredParam(t *testing.T) {
         "X-Access-Token":     &meta.UserParamValue{Value: "v2", HasParsed: true},
         config.RegionWithCli: &meta.UserParamValue{Value: "br-iaas-odin1", HasParsed: true},
     }
-    _, err := constructCommand(command, userParams)
+    region, regionIndex, err := getRegionForYaml(command, userParams)
+    if err != nil {
+        return
+    }
+    err = constructCommand(command, region, regionIndex)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -357,18 +365,10 @@ func TestCheckRequiredParam(t *testing.T) {
     if err != nil {
         return
     }
-    serviceCmd := []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "CreateCloudServers",
-        "--cli-region=br-iaas-odin1",
-        "--server.availability_zone=test01",
-        "--server.vpcid=0dae26c9-9a70-4392-93f3-87d531156666",
-        "--server.nics.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
-        "--server.root_volume.volumetype=SAS",
-        "--server.flavorRef=test02",
-        "--server.imageRef=test03",
-        "--cli-access-key=TESTACCESSKEYIDNUM01",
+    serviceCmd := []string{"hcloud", "HWCloudCliTest", "CreateCloudServers", "--cli-region=br-iaas-odin1",
+        "--server.availability_zone=test01", "--server.vpcid=0dae26c9-9a70-4392-93f3-87d531156666",
+        "--server.nics.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83", "--server.root_volume.volumetype=SAS",
+        "--server.flavorRef=test02", "--server.imageRef=test03", "--cli-access-key=TESTACCESSKEYIDNUM01",
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
     }
     command, userParams, err = buildInputParamMapAndCommand(serviceCmd)
@@ -376,7 +376,12 @@ func TestCheckRequiredParam(t *testing.T) {
     if err != nil {
         return
     }
-    _, err = constructCommand(command, userParams)
+
+    region, regionIndex, err = getRegionForYaml(command, userParams)
+    if err != nil {
+        return
+    }
+    err = constructCommand(command, region, regionIndex)
     assert.Nil(t, err)
     if err != nil {
         return

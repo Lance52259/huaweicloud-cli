@@ -446,7 +446,7 @@ func getLatestVersion() (string, error) {
 }
 
 func promptUpdate() {
-    if !util.InteractiveMode && isAlreadyTimeOut(promptUpdateTag) {
+    if !util.InteractiveMode && isAlreadyTimeOut() {
         tempReadTimeout := config.TimeoutMap[config.ReadTimeout]
         tempConnectTimeout := config.TimeoutMap[config.ConnectTimeout]
         config.TimeoutMap[config.ReadTimeout] = time.Second
@@ -455,7 +455,7 @@ func promptUpdate() {
             if !strings.EqualFold(config.GetVersion(), latestVersion) {
                 util.Warnln(util.GetMessageWithOneParam(util.MSG_CAN_UPDATE_TIP, latestVersion))
             }
-            saveTimeRecord(promptUpdateTag)
+            saveTimeRecord()
         }
         config.TimeoutMap[config.ReadTimeout] = tempReadTimeout
         config.TimeoutMap[config.ConnectTimeout] = tempConnectTimeout

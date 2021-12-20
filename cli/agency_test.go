@@ -7,6 +7,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "path/filepath"
     "testing"
 )
 
@@ -123,6 +124,10 @@ func prepareContextForAgencyProfileTest() *Context {
 func TestCreateAndSetProfileByAgency_UserProfile(t *testing.T) {
     SetInnerFlag()
     _ = meta.SetDefaultPath()
+    cipherPath := filepath.Join(meta.GetRootPath(), "cipher.json")
+    configPath := filepath.Join(meta.GetRootPath(), "config.json")
+    rootPath := filepath.Join(meta.GetRootPath(), "root")
+    util.RemovePath(cipherPath, configPath, rootPath)
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     profile := &config.Profile{}

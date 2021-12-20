@@ -91,14 +91,6 @@ const (
     service CmdType = "SERVICE"
 )
 
-type ActionType string
-
-const (
-    view     ActionType = "view"
-    debug    ActionType = "debug"
-    overview ActionType = "overview"
-)
-
 type ParamPosition string
 
 const (
@@ -260,7 +252,6 @@ const (
     paramRegionEqual     = "--region="
     promptDefaultInitLen = 7
     promptDefaultMaxNum  = 10
-    promptUpdateTag      = "promptUpdate"
 )
 
 const (
@@ -272,6 +263,9 @@ var (
     authReservedParams = []string{config.AccessKey, config.SecretKey, config.DomainId, config.UserName, config.Password,
         config.Domain, config.XAuthToken, config.SecurityToken, config.SystemProjectId, userProjectId, config.AgencyDomainId,
         config.AgencyDomainName, config.AgencyName, config.SourceProfile}
+    allAuthentication = []string{config.AgencyDomainId, config.AgencyDomainName, config.AgencyName,
+        config.SourceProfile, config.AccessKey, config.SecretKey, config.SecurityToken, config.UserName, config.Password,
+        config.Domain, config.XAuthToken}
     systemCommand = []string{configureOperate, updateOperate, metaOperate, versionOperate, autoCompleteOperate,
         logOperate, templateOperate}
     requestMethodList = []string{util.GetMethod, util.PostMethod, util.PutMethod, util.PatchMethod, util.DeleteMethod,
