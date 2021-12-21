@@ -35,7 +35,7 @@ func TestGetApiDetailFromRemote(t *testing.T) {
     SetInnerFlag()
     url := "https://apiexplorer.cn-north-7.myhuaweicloud.com/v3/apis/detail"
     command := &Command{service: "HWCloudCliTest", operation: "ApiexplorerAuthFalse/v1", isMultiple: true}
-    result, err := getApiDetailFromRemote(command, url, []string{"ApiexplorerAuthFalse", "v1"}, &meta.UserParamValue{Value: util.NullString, HasParsed: true}, true)
+    result, err := getApiDetailFromRemote(command, url, []string{"ApiexplorerAuthFalse", "v1"}, &meta.UserParamValue{Value: util.NullString, HasParsed: true})
     assert.Nil(t, err)
     if err != nil {
         return

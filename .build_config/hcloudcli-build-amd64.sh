@@ -30,12 +30,8 @@ fi
 
 echo "Building project for Windows..."
 cd ./cmd/hcloud
-if [ ${International_Flag} == "true" ]
-then
-  CGO_ENABLED=0 GOOS=windows GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-extldflags \"-Wl,-z,now\" ${flags}" -tags "international" -o ../../hcloud.exe
-else
-  CGO_ENABLED=0 GOOS=windows GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-extldflags \"-Wl,-z,now\" ${flags}" -tags "!international" -o ../../hcloud.exe
-fi
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-extldflags \"-Wl,-z,now\" ${flags}" -o ../../hcloud.exe
+
 cd ../../
 if [ ${envType} == "beta" ]
 then
@@ -50,12 +46,7 @@ rm -f ./hcloud.exe
 echo "Building project for macOS AMD..."
 cd ./cmd/hcloud
 rm -rf hcloud.syso
-if [ ${International_Flag} == "true" ]
-then
-  CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-extldflags \"-Wl,-z,now\" ${flags}" -tags "international" -o ../../hcloud
-else
-  CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-extldflags \"-Wl,-z,now\" ${flags}" -tags "!international" -o ../../hcloud
-fi
+CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-extldflags \"-Wl,-z,now\" ${flags}" -o ../../hcloud
 strip ../../hcloud
 cd ../../
 if [ ${envType} == "beta" ]
@@ -70,12 +61,7 @@ rm -f ./hcloud
 
 echo "Building project for Linux AMD..."
 cd ./cmd/hcloud
-if [ ${International_Flag} == "true" ]
-then
- CGO_ENABLED=0 GOOS=linux GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-linkmode=external -extldflags \"-Wl,-z,now\" ${flags}" -tags "international" -o ../../hcloud
-else
- CGO_ENABLED=0 GOOS=linux GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-linkmode=external -extldflags \"-Wl,-z,now\" ${flags}" -tags "!international" -o ../../hcloud
-fi
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-linkmode=external -extldflags \"-Wl,-z,now\" ${flags}" -o ../../hcloud
 strip ../../hcloud
 cd ../../
 if [ ${envType} == "beta" ]

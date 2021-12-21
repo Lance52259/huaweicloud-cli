@@ -110,7 +110,7 @@ func TestSystemHelp(t *testing.T) {
     context := initializeCLIContext(&Command{isHelp: false}, write, params)
     SystemHelp(context)
     assert.Contains(t, write.String(), "hcloud [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]")
-    assert.Contains(t, write.String(), "hcloud Anti-DDoS ListDDosStatus --cli-region=xxx")
+    assert.Contains(t, write.String(), "hcloud CDN ListDomains --cli-region=xxx")
     assert.Contains(t, write.String(), "IAM")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log")

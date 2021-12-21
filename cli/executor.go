@@ -1140,14 +1140,14 @@ func buildTempProfile(context *Context, regionValue *meta.UserParamValue) {
         return
     }
     err := buildTempProfileByParams(tempContext, &config.Profile{Region: regionValue.Value}, regionValue)
-    if err == nil && tempContext.profile != nil && tempContext.profile.IsValid() != nil {
+    if err != nil || tempContext.profile == nil && tempContext.profile.IsValid() != nil {
         return
     }
     // 是否跳过认证需要用到command.customProfile，此处赋值skip参数
     if config.AnyTargetParamExist(allAuthentication, tempContext.authParams) {
+        skipSecureVerifyValue := config.FalseStr
         _, profileValue := config.GetReservedParamValue(tempContext.options, config.ProfileField)
         profile, err := config.GetProfile(profileValue.Value)
-        skipSecureVerifyValue := config.FalseStr
         if err == nil {
             skipSecureVerifyValue = profile.SkipSecureVerify
         } else {

@@ -37,8 +37,8 @@ func paramDictEN() {
     dictEN[MSG_PARAM_NO_ERROR] = "No parameters are specified."
     dictEN[MSG_PARAM_INVALID_ERROR] = "Invalid parameter: %s"
     dictEN[MSG_PARAMETER_CONVERSION_ERROR] = "Failed to convert the %s parameter."
-    dictEN[MSG_OPERATION_INVALID_ERROR] = "The operation %s is not supported. See the 'Available Operations' listed below."
-    dictEN[MSG_OPERATION_INVALID_NOTIP_ERROR] = "The operation %s is not supported."
+    dictEN[MSG_OPERATION_INVALID_ERROR] = "Unsupported operation: %s. See the 'Available Operations' listed below."
+    dictEN[MSG_OPERATION_INVALID_NOTIP_ERROR] = "Unsupported operation: %s"
     dictEN[MSG_OPERATION_NOT_INPUTED_ERROR] = "Enter an operation."
     dictEN[MSG_JSONINPUT_PARAMETERS_PRECEDING_TIPS] = "API parameters transferred for the path, query, body, formData, header, and cookies in %s take precedence over command transfers."
     dictEN[MSG_PARAM_VALUE_IS_EMPTY_ERROR] = "The parameter %s is empty."
@@ -435,4 +435,3 @@ func agencyDictEN() {
     dictEN[MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR] = "In %s authentication mode, the value of %s in the command must be %s."
     dictEN[MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR] = "In %s authentication mode, the current profile %s does not contain parameter %s. Specify this parameter in the command."
 }
-

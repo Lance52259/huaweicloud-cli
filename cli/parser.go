@@ -31,7 +31,6 @@ func parseResponseBody(response *http.Response, target meta.CacheType) ([]byte, 
     }
 
     if !util.IsSuccess(response.StatusCode) {
-        util.CLIDebug(fmt.Sprintf("API response status code is %s.", strconv.Itoa(response.StatusCode)))
         return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], strings.TrimSuffix(string(bodyByte), util.NewlineSeparator)))
     }
 

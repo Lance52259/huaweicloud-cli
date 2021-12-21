@@ -9,6 +9,7 @@ import (
     "hwcloudcli/util"
     "net/http"
     "path/filepath"
+    "strconv"
     "strings"
     "time"
 )
@@ -61,26 +62,17 @@ func getServicesFromRemote(requestUrl string) ([]meta.ServiceDefinition, error) 
     }
 
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-    response, err := sendRequest(request, -1)
+    bodyByte, err := sendRequestAndParse(request, meta.ServiceCacheType)
     if err != nil {
         if requestUrl == config.ServicesUrl {
+            util.CLIDebug(err.Error())
             requestUrl = config.ServicesUrlBackup
             return getServicesFromRemote(requestUrl)
         }
-        util.CLIDebug(fmt.Sprintf("Failed to obtain service from [%v].", config.ServicesUrl))
         return nil, err
     }
-
     var services []meta.ServiceDefinition
     var dataMap map[string]interface{}
-    bodyByte, err := parseResponseBody(response, meta.ServiceCacheType)
-    if err != nil {
-        if requestUrl == config.ServicesUrl {
-            requestUrl = config.ServicesUrlBackup
-            return getServicesFromRemote(requestUrl)
-        }
-        return nil, err
-    }
 
     if err = util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
@@ -147,7 +139,6 @@ func getServiceOperations(command *Command) (*meta.OperationList, bool, error) {
 // 远程获取api列表
 func getOperationsFromRemote(command *Command, requestUrl string) (operationList *meta.OperationList, err error) {
     util.CLIDebug("ApiListUrl: " + requestUrl)
-    addAuthMessage := true
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
     operationList = &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
@@ -158,13 +149,13 @@ func getOperationsFromRemote(command *Command, requestUrl string) (operationList
             return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
         }
         request.Header.Add(util.XLanguage, util.RequestHeaderLang)
-        if addAuthMessage && command != nil && command.customProfile != nil {
+        if command != nil && command.customProfile != nil {
             _ = getCredential(request, command.customProfile, command.customProfile.AuthMode, util.NullString)
         }
         bodyByte, err := sendRequestAndParse(request, meta.OperationCacheType)
         if err != nil {
-            if addAuthMessage {
-                addAuthMessage = false
+            if command != nil && command.customProfile != nil {
+                command.customProfile = nil
                 continue
             }
             if requestUrl == config.ApiListUrl {
@@ -198,7 +189,7 @@ func getProductTemplate(command *Command, region *meta.UserParamValue) (*meta.Ap
         return fileCache.Data.(*meta.ApiDefinition), nil
     }
 
-    remoteApiDef, err := getApiDetailFromRemote(command, config.ApiUrl, split, region, true)
+    remoteApiDef, err := getApiDetailFromRemote(command, config.ApiUrl, split, region)
     if err == nil {
         servicePath := meta.GetServicePath(command.service)
         err = util.MakeDirIfNotExist(servicePath)
@@ -222,7 +213,7 @@ func getProductTemplate(command *Command, region *meta.UserParamValue) (*meta.Ap
 }
 
 // 远程获取api参数列表
-func getApiDetailFromRemote(command *Command, requestUrl string, operation []string, region *meta.UserParamValue, addAuthMessage bool) (*meta.ApiDefinition, error) {
+func getApiDetailFromRemote(command *Command, requestUrl string, operation []string, region *meta.UserParamValue) (*meta.ApiDefinition, error) {
     if command.isMultiple && len(operation) == 1 {
         // 如果服务是多版本服务，则接口调用时必须传入版本信息
         return nil, util.UseError.FormatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
@@ -252,13 +243,14 @@ func getApiDetailFromRemote(command *Command, requestUrl string, operation []str
     }
     bodyByte, err := sendRequestAndParse(request, meta.ParamCacheType)
     if err != nil {
-        if addAuthMessage {
-            return getApiDetailFromRemote(command, requestUrl, operation, region, false)
+        if command != nil && command.customProfile != nil {
+            command.customProfile = nil
+            return getApiDetailFromRemote(command, requestUrl, operation, region)
         }
         if requestUrl == config.ApiUrl {
             requestUrl = config.ApiUrlBackup
             util.CLIDebug(err.Error())
-            return getApiDetailFromRemote(command, requestUrl, operation, region, addAuthMessage)
+            return getApiDetailFromRemote(command, requestUrl, operation, region)
         }
         return nil, err
     }
@@ -279,6 +271,9 @@ func sendRequestAndParse(request *http.Request, cacheType meta.CacheType) ([]byt
     }
     bodyByte, err := parseResponseBody(response, cacheType)
     if err != nil {
+        if len(request.Header[util.HeaderAuth]) == 0 {
+            util.CLIDebug(fmt.Sprintf("API response status code is %s.", strconv.Itoa(response.StatusCode)))
+        }
         return nil, err
     }
     return bodyByte, err
@@ -342,6 +337,10 @@ func getApiRegionListFromRemote(command *Command, requestUrl string, operation [
     }
     bodyByte, err := sendRequestAndParse(request, meta.RegionCacheType)
     if err != nil {
+        if command != nil && command.customProfile != nil {
+            command.customProfile = nil
+            return getApiRegionListFromRemote(command, requestUrl, operation)
+        }
         if requestUrl == config.RegionListUrl {
             requestUrl = config.RegionListUrlBackup
             return getApiRegionListFromRemote(command, requestUrl, operation)

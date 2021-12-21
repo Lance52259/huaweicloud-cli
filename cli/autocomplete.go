@@ -8,6 +8,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io"
     "os"
     "strconv"
     "strings"
@@ -332,7 +333,8 @@ func (complete *Complete) getServiceParameter(autoCompleteCommand *Command) []pr
     regionValue, _, err := getRegionForYaml(autoCompleteCommand, complete.userParams)
     if err == nil {
         // 通过入参构造临时profile赋值给command对象的customProfile属性用于获取元数据
-        context := &Context{command: autoCompleteCommand, inputParams: complete.userParams}
+        write := io.Writer(os.Stdout)
+        context := initializeCLIContext(autoCompleteCommand, write, complete.userParams)
         buildTempProfile(context, regionValue)
     }
     if argsLen == 1 {

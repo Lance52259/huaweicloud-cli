@@ -19,7 +19,7 @@ var (
     // Note color style
     Note = &color.Theme{Name: "note", Style: color.Style{color.OpBold, color.FgLightCyan}}
     // 是否打印warning信息
-    WarnMode = false
+    WarnMode = true
 )
 
 func init() {
