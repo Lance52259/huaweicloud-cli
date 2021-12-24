@@ -271,7 +271,7 @@ func sendRequestAndParse(request *http.Request, cacheType meta.CacheType) ([]byt
     }
     bodyByte, err := parseResponseBody(response, cacheType)
     if err != nil {
-        if len(request.Header[util.HeaderAuth]) == 0 {
+        if len(request.Header[util.HeaderAuth]) == 0 && len(request.Header[config.XAuthToken]) == 0 {
             util.CLIDebug(fmt.Sprintf("API response status code is %s.", strconv.Itoa(response.StatusCode)))
         }
         return nil, err
