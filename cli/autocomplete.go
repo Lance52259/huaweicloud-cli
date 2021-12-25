@@ -8,6 +8,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "io"
     "os"
     "strconv"
     "strings"
@@ -326,10 +327,18 @@ func buildSysParamValueSuggest(currentParamKey string, isSkipCustomFlag bool, us
 // 获取服务接口或参数
 func (complete *Complete) getServiceParameter(autoCompleteCommand *Command) []prompt.Suggest {
     argsLen := len(complete.Args)
-    serviceName := strings.ToLower(complete.Args[0])
+    autoCompleteCommand.service = strings.ToLower(complete.Args[0])
     serviceParamSlice := make([]prompt.Suggest, 0)
+    // 获取region的值
+    regionValue, _, err := getRegionForYaml(autoCompleteCommand, complete.userParams)
+    if err == nil {
+        // 通过入参构造临时profile赋值给command对象的customProfile属性用于获取元数据
+        write := io.Writer(os.Stdout)
+        context := initializeCLIContext(autoCompleteCommand, write, complete.userParams)
+        buildTempProfile(context, regionValue)
+    }
     if argsLen == 1 {
-        operationList, _, err := getServiceOperations(serviceName, autoCompleteCommand.isAutoComplete)
+        operationList, _, err := getServiceOperations(autoCompleteCommand)
         if err != nil {
             return serviceParamSlice
         }
@@ -360,7 +369,7 @@ func (complete *Complete) getServiceParam(autoCompleteCommand *Command) []prompt
         return paramSlice
     }
     autoCompleteCommand.isMultiple = operationList.IsMultiple
-    regionList, _, err := GetApiRegionList(autoCompleteCommand)
+    regionList, _, err := getApiRegionList(autoCompleteCommand)
     if err != nil || regionList == nil {
         return paramSlice
     }
@@ -432,7 +441,7 @@ func (complete *Complete) completeParamValues(compContext *Context, regionValue 
         if projectIdIsPrompted(compContext.inputParams) {
             return []prompt.Suggest{{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(regionValue.Value)}}
         }
-        regionList, _, err := GetApiRegionList(compContext.command)
+        regionList, _, err := getApiRegionList(compContext.command)
         if err == nil {
             for _, value := range regionList.RegionList {
                 paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(value)})

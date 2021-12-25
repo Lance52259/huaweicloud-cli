@@ -105,7 +105,12 @@ func prepareContextForTest(commandStr []string) (*Context, error) {
     if err != nil {
         return nil, err
     }
-    region, err := constructCommand(command, userParams)
+    region, regionIndex, err := getRegionForYaml(command, userParams)
+    if err != nil {
+        return nil, err
+    }
+
+    err = constructCommand(command, region, regionIndex)
     if err != nil {
         return nil, err
     }

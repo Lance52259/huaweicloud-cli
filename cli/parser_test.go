@@ -561,7 +561,12 @@ func TestParseOperations(t *testing.T) {
     if err != nil {
         return
     }
-    apiCount, err := parseOperations(response, operationList)
+    bodyByte, err := parseResponseBody(response, meta.ParamCacheType)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    apiCount, err := parseOperations(bodyByte, operationList)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -664,6 +669,15 @@ func TestParseBoolean(t *testing.T) {
     assert.Equal(t, false, upItem["testKey"])
     err = parseBoolean(upItem, "testKey", &meta.UserParamValue{Value: "test", HasParsed: true}, tmpParam)
     assert.NotNil(t, err)
+}
+
+func TestIsDryRun(t *testing.T) {
+    util.DryRunMode = true
+    result := isDryRun()
+    assert.True(t, result)
+    util.DryRunMode = false
+    result = isDryRun()
+    assert.False(t, result)
 }
 
 func TestParseArrayLike(t *testing.T) {

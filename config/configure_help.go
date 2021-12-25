@@ -97,7 +97,7 @@ func AnyTargetParamExist(targetParam []string, authParams meta.UserParams) bool 
     return false
 }
 
-// 从map中获取cli系统参数的值,带cli-前缀的优先
+// 从map中获取cli系统参数的值,带cli-前缀的优先,cli-xx和xx同时存在时,提示cli-xx优先使用
 func GetReservedParamValueAndWarning(paramMap meta.UserParams, param string, isAutoComplete bool) (string, *meta.UserParamValue) {
     userParamValue, hasParam := paramMap[param]
     paramWithCli, ok := ReservedParamLib[param]

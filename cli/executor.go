@@ -48,8 +48,7 @@ func apiContainParamIgnoreCase(operation string, operations *meta.OperationList)
 
 func isServiceValid(command *Command) (string, string, error) {
     service := command.service
-    isAutoComplete := command.isAutoComplete
-    serviceDefinitionList, isLocalCache, err := getAllService(isAutoComplete)
+    serviceDefinitionList, isLocalCache, err := getAllService(command.isAutoComplete)
     if err != nil {
         util.CliLogError(err)
         return service, util.NullString, err
@@ -91,7 +90,7 @@ func checkServiceValid(service string, serviceDefinitionList []meta.ServiceDefin
 }
 
 func isOperationValid(command *Command) (*meta.OperationList, error) {
-    operations, isLocalCache, err := getServiceOperations(command.service, command.isAutoComplete)
+    operations, isLocalCache, err := getServiceOperations(command)
     if err != nil {
         util.CliLogError(err)
         return nil, err
@@ -108,7 +107,7 @@ func isOperationValid(command *Command) (*meta.OperationList, error) {
         return operations, opeErr
     }
 
-    remoteOperations, err := getOperationsFromRemote(command.service, config.ApiListUrl)
+    remoteOperations, err := getOperationsFromRemote(command, config.ApiListUrl)
     if err != nil {
         util.CliLogError(err)
         return nil, err
@@ -274,24 +273,21 @@ func initObsOperation(command *Command) {
     }
 }
 
-func constructCommand(command *Command, userParams meta.UserParams) (*meta.UserParamValue, error) {
+func constructCommand(command *Command, region *meta.UserParamValue, regionIndex int) error {
     command.commandType = service
-    region, regionIndex, err := getRegionForYaml(command, userParams)
-    if err != nil {
-        return region, err
-    }
+    var err error
     if err = checkRegion(command, region.Value, regionIndex); err != nil {
-        return region, err
+        return err
     }
     // 根据region信息添加接口版本信息
     addApiVersionInfo(command, region.Value)
     util.SetCliLoggerFormat(command.service, command.operation)
     if command.definition, err = getProductTemplate(command, region); err != nil {
         util.CliLogError(err)
-        return region, err
+        return err
     }
     command.setServiceCustomOperation()
-    return region, nil
+    return nil
 }
 
 // 校验获取的region是否当前接口可用
@@ -309,7 +305,7 @@ func checkRegion(command *Command, region string, regionIndex int) error {
         return util.UseError.FormatError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
     }
 
-    regionList, isLocal, err := GetApiRegionList(command)
+    regionList, isLocal, err := getApiRegionList(command)
     if err != nil {
         util.CliLogError(err)
         return err
@@ -321,7 +317,7 @@ func checkRegion(command *Command, region string, regionIndex int) error {
     if !isLocal {
         return getRegionErrorMessage(regionList.RegionList, regionIndex)
     }
-    remoteRegionList, err := getApiRegionListFromRemote(command.service, config.RegionListUrl, strings.Split(command.operation, util.RefSeparator))
+    remoteRegionList, err := getApiRegionListFromRemote(command, config.RegionListUrl, strings.Split(command.operation, util.RefSeparator))
     if err != nil {
         util.CliLogError(err)
         return err
@@ -926,7 +922,7 @@ func restInvoke(preRequest, debugPreRequest *meta.CLIRequest, profile *config.Pr
             return nil, err
         }
     }
-    if util.IsDryRun() {
+    if isDryRun() {
         buildRequestWhenDryRun(request, preRequest, debugUrl, write)
         return nil, nil
     }
@@ -1082,12 +1078,27 @@ func processServiceCommand(context *Context) {
         util.Errorln(err)
         return
     }
+    // 获取region的值
+    regionValue, regionIndex, getRegionErr := getRegionForYaml(context.command, context.inputParams)
+    // 备份customProfile值
+    backProfile := context.command.customProfile
+
+    if getRegionErr == nil {
+        // 通过入参构造临时profile赋值给command对象的customProfile属性用于获取元数据
+        buildTempProfile(context, regionValue)
+    }
+
     if !checkServiceAndOperation(context) {
         return
     }
+
+    if getRegionErr != nil {
+        util.Errorln(getRegionErr)
+        return
+    }
     originOperation := context.command.operation
-    regionValue, err := constructCommand(context.command, context.inputParams)
-    if err != nil {
+
+    if err := constructCommand(context.command, regionValue, regionIndex); err != nil {
         util.Errorln(err)
         return
     }
@@ -1096,7 +1107,7 @@ func processServiceCommand(context *Context) {
         context.command.help(context.inputParams, context.Write)
         return
     }
-
+    context.command.customProfile = backProfile
     // 校验必填参数
     if err := checkRequiredParam(context.command, context.inputParams); err != nil {
         util.Errorln(err)
@@ -1108,13 +1119,45 @@ func processServiceCommand(context *Context) {
         return
     }
 
-    err = NewCLIContext(context, regionValue)
-    if err != nil {
+    if err := NewCLIContext(context, regionValue); err != nil {
         util.Errorln(err)
         return
     }
 
     executeCommand(context, regionValue)
+}
+
+func buildTempProfile(context *Context, regionValue *meta.UserParamValue) {
+    tempDebugMode := util.DebugMode
+    util.DebugMode = false
+    util.WarnMode = false
+    defer func() {
+        util.DebugMode = tempDebugMode
+        util.WarnMode = true
+    }()
+    tempContext := initializeNewCLIContext()
+    if err := buildCtxParam(context, tempContext); err != nil {
+        return
+    }
+    err := buildTempProfileByParams(tempContext, &config.Profile{Region: regionValue.Value}, regionValue)
+    if err != nil || tempContext.profile == nil && tempContext.profile.IsValid() != nil {
+        return
+    }
+    // 是否跳过认证需要用到command.customProfile，此处赋值skip参数
+    if config.AnyTargetParamExist(allAuthentication, tempContext.authParams) {
+        skipSecureVerifyValue := config.FalseStr
+        _, profileValue := config.GetReservedParamValue(tempContext.options, config.ProfileField)
+        profile, err := config.GetProfile(profileValue.Value)
+        if err == nil {
+            skipSecureVerifyValue = profile.SkipSecureVerify
+        } else {
+            if util.InnerFlag {
+                skipSecureVerifyValue = config.TrueStr
+            }
+        }
+        tempContext.profile.SkipSecureVerify = skipSecureVerifyValue
+    }
+    context.command.customProfile = tempContext.profile
 }
 
 func ProcessCommand(inputCmd []string) {
@@ -1207,6 +1250,7 @@ func buildSkipSecureVerify(inputCmd meta.UserParams, command *Command) error {
     if cliProfileValue, ok := inputCmd[config.ProfileFieldWithCli]; ok {
         ClientSkipSecureVerify.cliProfileParam = cliProfileValue
     }
+
     if ClientSkipSecureVerify.skipSecureVerifyParam != nil {
         return setSkipSecureVerify(ClientSkipSecureVerify)
     }

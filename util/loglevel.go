@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
 package util
 
 import (
@@ -13,7 +13,6 @@ import (
 )
 
 var (
-    DebugMode       = false
     DryRunMode      = false
     InteractiveMode = false
     debugLog        *log.Logger
@@ -275,30 +274,4 @@ func SetCliAbsPath() error {
         }
     }
     return fmt.Errorf("can't find HCloud CLI")
-}
-
-// 判断是否是debug模式
-func IsDebug() bool {
-    return DebugMode
-}
-
-// 判断是否是dry-run模式
-func IsDryRun() bool {
-    return DryRunMode
-}
-
-// debug模式下输出debug信息
-func CLIDebug(str string) {
-    if !IsDebug() {
-        return
-    }
-    for _, tag := range []string{string(OpenApiError), string(UseError), string(CliError)} {
-        if strings.Contains(str, tag) {
-            str = tag + strings.ReplaceAll(str, tag, NullString)
-            break
-        }
-    }
-    if os.Getenv(CompLine) == NullString && os.Getenv(CompPoint) == NullString {
-        debugLog.Println(str)
-    }
 }

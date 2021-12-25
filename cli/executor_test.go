@@ -31,8 +31,6 @@ func TestMain(m *testing.M) {
     config.RegionListUrlBackup = config.ApiExplorerBackup + "/v4/regions"
     config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
     config.ApiUrlBackup = config.ApiExplorerBackup + "/v3/apis/detail"
-    ReportInfoUrl = config.ApiExplorerDomain + "/v2/apis/actions"
-    ReportInfoUrlBackup = config.ApiExplorerBackup + "/v2/apis/actions"
     exitCode := m.Run()
     os.Exit(exitCode)
 }
@@ -94,7 +92,12 @@ func TestConstructCommand(t *testing.T) {
     if err != nil {
         return
     }
-    _, err = constructCommand(command, userParams)
+    region, regionIndex, err := getRegionForYaml(command, userParams)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    err = constructCommand(command, region, regionIndex)
     assert.Nil(t, err)
     assert.Equal(t, "HWCloudCliTest", command.service)
     assert.Equal(t, "CreateAmberServers", command.operation)
@@ -207,11 +210,8 @@ var (
         }
     }
     }`
-)
 
-func TestBuildBody(t *testing.T) {
-    SetInnerFlag()
-    params := []string{
+    paramsForTestBuildBody = []string{
         "--paths.aaaPaths1.bbbPaths2.parameters.1.ip_address=192.168.0.128",
         "--paths.aaaPaths1.bbbPaths2.parameters.1.ipv6_bandwidth=f4cef064-c176-xxxx-xxxx-f51c79506666",
         "--paths.aaaPaths1.bbbPaths2.parameters.1.ipv6_enable=true",
@@ -239,10 +239,19 @@ func TestBuildBody(t *testing.T) {
         "--paths.aaaPaths1.bbbPaths2.x_apigateway_access_control.1=x-apigateway-access-control1",
         "--paths.aaaPaths1.bbbPaths2.x_apigateway_access_control.2=x-apigateway-access-control2",
     }
+)
+
+func TestBuildBody(t *testing.T) {
+    SetInnerFlag()
     command := &Command{service: "HWCloudCliTest", operation: "ImportApiIntoApiGroup", isMultiple: false}
-    userParams, err := parseInputParamToUserParams(command, append(params, "--cli-region=br-iaas-odin1"))
+    userParams, err := parseInputParamToUserParams(command, append(paramsForTestBuildBody, "--cli-region=br-iaas-odin1"))
     assert.Nil(t, err)
-    _, err = constructCommand(command, userParams)
+    region, regionIndex, err := getRegionForYaml(command, userParams)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    err = constructCommand(command, region, regionIndex)
     assert.Nil(t, err)
 
     bodyMap := make(map[string]interface{})
@@ -751,7 +760,9 @@ func TestObsReadFile(t *testing.T) {
 func TestApiContainParamIgnoreCase(t *testing.T) {
     util.InnerFlag = true
     _ = meta.SetDefaultPath()
-    operations, _, err := getServiceOperations("HWCloudCliTest", false)
+    testCommand := buildCommandForTest()
+    testCommand.service = "HWCloudCliTest"
+    operations, _, err := getServiceOperations(testCommand)
 
     assert.Nil(t, err)
     assert.NotNil(t, operations)

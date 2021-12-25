@@ -18,6 +18,8 @@ var (
     Warn = &color.Theme{Name: "warning", Style: color.Style{color.OpBold, color.FgYellow}}
     // Note color style
     Note = &color.Theme{Name: "note", Style: color.Style{color.OpBold, color.FgLightCyan}}
+    // 是否打印warning信息
+    WarnMode = true
 )
 
 func init() {
@@ -90,6 +92,9 @@ func Infoln(a ...interface{}) {
 
 // Warnln 以 Warn style 打印信息
 func Warnln(a ...interface{}) {
+    if !IsWarn() {
+        return
+    }
     Warn.Println(a...)
 }
 
@@ -127,7 +132,7 @@ func (errTag ErrTag) FormatError(a interface{}) error {
     return errors.New(fmt.Sprint(errTag, a))
 }
 
-// 以流的形式打印Warn日志
+// 以流的形式打印Warn信息
 func WarnWrite(write io.Writer, a ...interface{}) {
     if IsWindows() {
         Warnln(a...)
@@ -136,7 +141,7 @@ func WarnWrite(write io.Writer, a ...interface{}) {
     }
 }
 
-// 以流的形式打印Note日志
+// 以流的形式打印Note信息
 func NoteWrite(write io.Writer, a ...interface{}) {
     if IsWindows() {
         Noteln(a...)
@@ -145,7 +150,7 @@ func NoteWrite(write io.Writer, a ...interface{}) {
     }
 }
 
-// 以流的形式打印Info日志
+// 以流的形式打印Info信息
 func InfoWrite(write io.Writer, a ...interface{}) {
     if IsWindows() {
         Infoln(a...)
@@ -154,7 +159,7 @@ func InfoWrite(write io.Writer, a ...interface{}) {
     }
 }
 
-func DebugAndLog(str string) {
-    CLIDebug(str)
-    CliLogError(str)
+// 判断是否需要打印提示信息
+func IsWarn() bool {
+    return WarnMode
 }

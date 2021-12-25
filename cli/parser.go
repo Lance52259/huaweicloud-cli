@@ -31,7 +31,6 @@ func parseResponseBody(response *http.Response, target meta.CacheType) ([]byte, 
     }
 
     if !util.IsSuccess(response.StatusCode) {
-        util.CLIDebug(fmt.Sprintf("API response status code is %s.", strconv.Itoa(response.StatusCode)))
         return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(responseBodyErrorPrefix[target], strings.TrimSuffix(string(bodyByte), util.NewlineSeparator)))
     }
 
@@ -68,13 +67,8 @@ func parseRegionList(RegionListByte []byte) ([]string, error) {
 }
 
 // 接口信息保存在serviceApis中
-func parseOperations(response *http.Response, operationList *meta.OperationList) (apiCount uint16, err error) {
+func parseOperations(bodyByte []byte, operationList *meta.OperationList) (apiCount uint16, err error) {
     var dataMap = make(map[string]interface{})
-    bodyByte, err := parseResponseBody(response, meta.OperationCacheType)
-    if err != nil {
-        return
-    }
-
     err = util.ConvertStrToMap(string(bodyByte), &dataMap)
     if err != nil {
         return apiCount, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
@@ -1393,7 +1387,7 @@ func parseInteger(upItem map[string]interface{}, paramKey string, paramValue *me
     if err != nil {
         return err
     }
-    if util.IsDryRun() && paramValue.IsEncrypt {
+    if isDryRun() && paramValue.IsEncrypt {
         upItem[paramKey] = util.AnonymousString
         return nil
     }
@@ -1406,7 +1400,7 @@ func parseNumberAndFloat(upItem map[string]interface{}, paramKey string, paramVa
     if err != nil {
         return err
     }
-    if util.IsDryRun() && paramValue.IsEncrypt {
+    if isDryRun() && paramValue.IsEncrypt {
         upItem[paramKey] = util.AnonymousString
     } else {
         upItem[paramKey] = value
@@ -1419,12 +1413,17 @@ func parseBoolean(upItem map[string]interface{}, paramKey string, paramValue *me
     if err != nil {
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, innerParam.ParamType, paramKey))
     }
-    if util.IsDryRun() && paramValue.IsEncrypt {
+    if isDryRun() && paramValue.IsEncrypt {
         upItem[paramKey] = util.AnonymousString
     } else {
         upItem[paramKey] = boolValue
     }
     return nil
+}
+
+// 判断是否是dry-run模式
+func isDryRun() bool {
+    return util.DryRunMode
 }
 
 // 给map中的数组类型参数的对应索引位赋值

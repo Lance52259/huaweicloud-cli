@@ -145,28 +145,3 @@ func TestSetCliAbsPath(t *testing.T) {
     result := SetCliAbsPath()
     assert.Nil(t, result)
 }
-
-func TestIsDryRun(t *testing.T) {
-    DryRunMode = true
-    result := IsDryRun()
-    assert.True(t, result)
-    DryRunMode = false
-    result = IsDryRun()
-    assert.False(t, result)
-}
-
-func TestIsDebug(t *testing.T) {
-    DebugMode = true
-    result := IsDebug()
-    assert.True(t, result)
-    DebugMode = false
-    result = IsDebug()
-    assert.False(t, result)
-}
-
-func TestCLIDebug(t *testing.T) {
-    DebugMode = true
-    CLIDebug("Print debug info.")
-    DebugMode = false
-    assert.True(t, true)
-}
