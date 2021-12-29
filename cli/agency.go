@@ -251,13 +251,16 @@ func setTempProfileToken(cliContext *Context, tempProfile *config.Profile, regio
     }
     err = tempProfile.SetEncryptToken(config.XAuthTokenWithCli, []byte(token))
     util.ClearStringMemory(token)
-    return err
+    if err != nil {
+        return util.CliError.FormatError(err)
+    }
+    return nil
 }
 
 // 命令中认证参数只有cli-profile/默认profile,且当前配置项为agency模式时,根据其委托参数获取agency委托方的token,将该token设置到当前配置项中,并切换当前的配置项为token认证模式
 func changeAgencyProfileToTokenProfile(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
     if err := cliContext.command.customProfile.IsValid(); err != nil {
-        return err
+        return util.UseError.FormatError(err)
     }
     sourceProfile, err := config.SourceProfileValid(cliContext.options, cliContext.command.customProfile.SourceProfile)
     if err != nil {
@@ -276,7 +279,7 @@ func changeAgencyProfileToTokenProfile(cliContext *Context, tempProfile *config.
     }
     cliContext.command.customProfile.AuthMode = meta.XAuthToken
     if err = cliContext.command.customProfile.SetEncryptToken(config.XAuthTokenWithCli, []byte(token)); err != nil {
-        return err
+        return util.CliError.FormatError(err)
     }
     util.ClearStringMemory(token)
     util.CLIDebug("Agency token obtained.")
