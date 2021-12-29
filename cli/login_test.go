@@ -11,11 +11,6 @@ import (
     "testing"
 )
 
-func TestGetParamByFormat(t *testing.T) {
-    result := getParamByFormat("cli-region", "xxx")
-    assert.Equal(t, "--cli-region=xxx", result)
-}
-
 func TestBuildAccountTokenMap(t *testing.T) {
     expectParamMap := map[string]string{
         config.UserName:        "auth.identity.password.user.name",
@@ -38,24 +33,6 @@ func TestBuildExchangeTokenMap(t *testing.T) {
     targetParamMap := make(map[string]string)
     buildExchangeTokenMap(targetParamMap)
     assert.Equal(t, expectParamMap, targetParamMap)
-}
-
-func TestIsDomainToken(t *testing.T) {
-    paramMap := make(map[string]string)
-    paramMap["scope_domain"] = "xxx"
-    config.IsGlobalService = true
-    result := isDomainToken("domain")
-    assert.True(t, result)
-
-    result = isDomainToken("test")
-    assert.False(t, result)
-
-    config.IsGlobalService = false
-    result = isDomainToken("domain")
-    assert.False(t, result)
-
-    result = isDomainToken("test")
-    assert.False(t, result)
 }
 
 func TestBuildAuthScopeParam(t *testing.T) {
@@ -147,7 +124,7 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
     paramSlice, err := replaceExchangeTokenParam(false, anonymousProfile)
     assert.NotNil(t, err)
     assert.Len(t, paramSlice, 1)
-    err = anonymousProfile.SetEncryptToken(config.XAuthToken, "abcd")
+    err = anonymousProfile.SetEncryptToken(config.XAuthToken, []byte("abcd"))
     assert.Nil(t, err)
     if err != nil {
         return
@@ -214,7 +191,7 @@ func prepareTokenProfileForTest(anonymousProfile *config.Profile) error {
     if err != nil {
         return err
     }
-    return anonymousProfile.SetEncryptToken(config.XAuthToken, "abcd")
+    return anonymousProfile.SetEncryptToken(config.XAuthToken, []byte("abcd"))
 }
 
 func TestBuildExchangeTokenCtx(t *testing.T) {

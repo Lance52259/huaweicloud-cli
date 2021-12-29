@@ -34,8 +34,8 @@ func initHttpClient() *http.Client {
     return client
 }
 
-func listTemplate(key string) (*Templates, error) {
-    keyword := url.QueryEscape(key)
+func listTemplate(keywords string) (*Templates, error) {
+    keyword := url.QueryEscape(keywords)
     urlStr := config.DevStarUrl + "/v1/templates?keyword=" + keyword + "&limit=20&offset=0"
     get, err := GetBytes(urlStr)
     if err != nil {

@@ -69,47 +69,47 @@ func GetString(json JsonData, path string) string {
     }
 }
 
-func getMapValue(jsonMap map[string]interface{}, key string) (interface{}, error) {
-    val, exists := jsonMap[key]
+func getMapValue(jsonMap map[string]interface{}, target string) (interface{}, error) {
+    val, exists := jsonMap[target]
 
     if !exists {
-        return nil, fmt.Errorf("invalid key. %s is not found in the object", key)
+        return nil, fmt.Errorf("invalid key. %s is not found in the object", target)
     }
     return val, nil
 }
 
-func getSliceValue(obj interface{}, key string) (interface{}, error) {
+func getSliceValue(obj interface{}, target string) (interface{}, error) {
     var res []interface{}
     for i := 0; i < reflect.ValueOf(obj).Len(); i++ {
         tmp, err := getByIdx(obj, i)
         if err != nil {
             return res, nil
         }
-        if v, err := getByKey(tmp, key); err == nil {
+        if v, err := getByKey(tmp, target); err == nil {
             res = append(res, v)
         }
     }
     return res, nil
 }
 
-func getByKey(object interface{}, key string) (interface{}, error) {
+func getByKey(object interface{}, target string) (interface{}, error) {
     if reflect.TypeOf(object) == nil {
         return nil, ErrGetFromNullObj
     }
     switch reflect.TypeOf(object).Kind() {
     case reflect.Map:
         if jsonMap, ok := object.(map[string]interface{}); ok {
-            return getMapValue(jsonMap, key)
+            return getMapValue(jsonMap, target)
         }
         for _, kv := range reflect.ValueOf(object).MapKeys() {
             kt := fmt.Sprint(kv)
-            if kt == key {
+            if kt == target {
                 return reflect.ValueOf(object).MapIndex(kv).Interface(), nil
             }
         }
-        return nil, fmt.Errorf("invalid key. %s is not found in the object", key)
+        return nil, fmt.Errorf("invalid key. %s is not found in the object", target)
     case reflect.Slice:
-        return getSliceValue(object, key)
+        return getSliceValue(object, target)
     default:
         return nil, fmt.Errorf("the object is not a map")
     }

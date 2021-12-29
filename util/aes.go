@@ -61,20 +61,20 @@ func AesGcmDecrypt(cryptData, key, nonce []byte) ([]byte, error) {
 }
 
 // AES加密不同模式处理
-func AesEncrypt(plainText []byte, mode AesMode, CryptKey, nonceStr string) ([]byte, error) {
+func AesEncrypt(plainText, CryptKey, nonceStr []byte, mode AesMode) ([]byte, error) {
     switch mode {
     case GCM:
-        return AesGcmEncrypt(plainText, []byte(CryptKey), []byte(nonceStr))
+        return AesGcmEncrypt(plainText, CryptKey, nonceStr)
     default:
         return plainText, nil
     }
 }
 
 // AES解密不同模式处理
-func AesDecrypt(cryptData []byte, mode AesMode, CryptKey, nonceStr string) ([]byte, error) {
+func AesDecrypt(cryptData, CryptKey, nonceStr []byte, mode AesMode) ([]byte, error) {
     switch mode {
     case GCM:
-        return AesGcmDecrypt(cryptData, []byte(CryptKey), []byte(nonceStr))
+        return AesGcmDecrypt(cryptData, CryptKey, nonceStr)
     default:
         return cryptData, nil
     }
@@ -88,12 +88,15 @@ func CreateCryptKey(roots [4]string, nonce string) string {
     return string(pbkdf2.Key([]byte(cryptKey), []byte(nonce), 10000, 32, sha256.New))
 }
 
-func xorEncodeStr(msg, key string) string {
+func xorEncodeStr(msg, target string) string {
+    kl := len(target)
+    if kl == 0 {
+        return NullString
+    }
     ml := len(msg)
-    kl := len(key)
     pwd := NullString
     for i := 0; i < ml; i++ {
-        pwd += string((key[i%kl]) ^ (msg[i]))
+        pwd += string((target[i%kl]) ^ (msg[i]))
     }
     return pwd
 }

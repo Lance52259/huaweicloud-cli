@@ -10,12 +10,12 @@ import (
     "strings"
 )
 
-func checkAKSKLen(key string, inputStr string) error {
-    if key == AccessKey && len(inputStr) > configureParamsLen[AccessKey] {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, key, strconv.Itoa(configureParamsLen[AccessKey])))
+func checkAKSKLen(name string, inputStr []byte) error {
+    if name == AccessKey && len(inputStr) > configureParamsLen[AccessKey] {
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, name, strconv.Itoa(configureParamsLen[AccessKey])))
     }
-    if key == SecretKey && len(inputStr) > configureParamsLen[SecretKey] {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, key, strconv.Itoa(configureParamsLen[SecretKey])))
+    if name == SecretKey && len(inputStr) > configureParamsLen[SecretKey] {
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIGURE_PARAM_ERROR, name, strconv.Itoa(configureParamsLen[SecretKey])))
     }
     return nil
 }

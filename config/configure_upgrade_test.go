@@ -37,7 +37,7 @@ func TestDecryptProfileProjectId(t *testing.T) {
     err = decryptProfileProjectId(&configuration)
     assert.Nil(t, err)
     profile1 := Profile{ProfileName: "test1", config: &configuration}
-    cryptData, _ := util.AesEncrypt([]byte("projectIdxxxxxxxxxxxxxxxxxxxx001"), util.GCM, profile1.config.Crypter, profile1.config.Nonce)
+    cryptData, _ := util.AesEncrypt([]byte("projectIdxxxxxxxxxxxxxxxxxxxx001"), []byte(profile1.config.Crypter), []byte(profile1.config.Nonce), util.GCM)
     profile1.ProjectId = util.Base64Encode(cryptData)
     configuration.Profiles = append(configuration.Profiles, profile1)
     err = decryptProfileProjectId(&configuration)

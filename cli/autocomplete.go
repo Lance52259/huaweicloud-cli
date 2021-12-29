@@ -658,7 +658,7 @@ func parseLineForAutoCompletion(line string, point int) []string {
                 param = append(param, char)
                 continue
             }
-            if param != nil {
+            if len(param) != 0 {
                 args = append(args, string(param))
             }
             param = nil

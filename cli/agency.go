@@ -84,11 +84,11 @@ func getAgencyCredentialFromResponse(responseBody map[string]interface{}, agency
         credentialParams[index] = paramStr
     }
     agencyProfile.AuthMode = meta.AkSk
-    err := agencyProfile.SetEncryptAkAndSk(config.AccessKeyWithCli, credentialParams[0], config.SecretKeyWithCli, credentialParams[1])
+    err := agencyProfile.SetEncryptAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli, []byte(credentialParams[0]), []byte(credentialParams[1]))
     if err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
-    err = agencyProfile.SetEncryptSecurityToken(config.SecurityTokenWithCli, credentialParams[2])
+    err = agencyProfile.SetEncryptSecurityToken(config.SecurityTokenWithCli, []byte(credentialParams[2]))
     if err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
@@ -179,11 +179,7 @@ func getAgencyTokenBySourceProfile(cliContext *Context, tempProfile *config.Prof
         }
         cliContext.authParams[config.AgencyName] = &meta.UserParamValue{Value: cliContext.command.customProfile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
     }
-    token, err := obtainAgencyToken(cliContext.authParams, tempProfile, cliContext.command.hasProjectIdParam, regionValue, sourceProfile)
-    if err != nil {
-        return err
-    }
-    return tempProfile.SetEncryptToken(config.XAuthTokenWithCli, token)
+    return setTempProfileToken(cliContext, tempProfile, regionValue, sourceProfile)
 }
 
 // 命令中有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name和AkSk时,根据AkSk构造sourceProfile,获取agency委托方的token
@@ -196,11 +192,7 @@ func getAgencyTokenByAkSk(cliContext *Context, tempProfile *config.Profile, regi
     if err := buildTempAKSKProfile(cliContext, &sourceProfile); err != nil {
         return err
     }
-    token, err := obtainAgencyToken(cliContext.authParams, tempProfile, cliContext.command.hasProjectIdParam, regionValue, sourceProfile)
-    if err != nil {
-        return err
-    }
-    return tempProfile.SetEncryptToken(config.XAuthTokenWithCli, token)
+    return setTempProfileToken(cliContext, tempProfile, regionValue, sourceProfile)
 }
 
 // 命令中有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name和Account时,根据Account构造sourceProfile,获取agency委托方的token
@@ -215,11 +207,7 @@ func getAgencyTokenByAccount(cliContext *Context, tempProfile *config.Profile, r
     }
     util.CLIDebug("Token obtained.")
     sourceProfile.AuthMode = meta.XAuthToken
-    token, err := obtainAgencyToken(cliContext.authParams, tempProfile, cliContext.command.hasProjectIdParam, regionValue, sourceProfile)
-    if err != nil {
-        return err
-    }
-    return tempProfile.SetEncryptToken(config.XAuthTokenWithCli, token)
+    return setTempProfileToken(cliContext, tempProfile, regionValue, sourceProfile)
 }
 
 // 当用户传入了Account时,若是以agency模式认证/目标服务是全局服务,将以被委托方domain值作为获取被委托方token时的scope/以用户的domain值作为获取token时的scope
@@ -234,11 +222,7 @@ func getAgencyTokenByToken(cliContext *Context, tempProfile *config.Profile, reg
     if err := buildTempInputTokenProfile(cliContext, &sourceProfile); err != nil {
         return err
     }
-    token, err := obtainAgencyToken(cliContext.authParams, tempProfile, cliContext.command.hasProjectIdParam, regionValue, sourceProfile)
-    if err != nil {
-        return err
-    }
-    return tempProfile.SetEncryptToken(config.XAuthTokenWithCli, token)
+    return setTempProfileToken(cliContext, tempProfile, regionValue, sourceProfile)
 }
 
 // 命令中只有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name,取入参中的cli-profile/默认profile的sourceProfile,获取agency委托方的token
@@ -257,17 +241,26 @@ func getAgencyTokenByProfile(cliContext *Context, tempProfile *config.Profile, r
     if err != nil {
         return err
     }
-    token, err := obtainAgencyToken(cliContext.authParams, tempProfile, cliContext.command.hasProjectIdParam, regionValue, sourceProfile)
+    return setTempProfileToken(cliContext, tempProfile, regionValue, sourceProfile)
+}
+
+func setTempProfileToken(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue, sourceProfile config.Profile) error {
+    token, err := obtainAgencyToken(cliContext, tempProfile, regionValue, sourceProfile)
     if err != nil {
         return err
     }
-    return tempProfile.SetEncryptToken(config.XAuthTokenWithCli, token)
+    err = tempProfile.SetEncryptToken(config.XAuthTokenWithCli, []byte(token))
+    util.ClearStringMemory(token)
+    if err != nil {
+        return util.CliError.FormatError(err)
+    }
+    return nil
 }
 
 // 命令中认证参数只有cli-profile/默认profile,且当前配置项为agency模式时,根据其委托参数获取agency委托方的token,将该token设置到当前配置项中,并切换当前的配置项为token认证模式
 func changeAgencyProfileToTokenProfile(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
     if err := cliContext.command.customProfile.IsValid(); err != nil {
-        return err
+        return util.UseError.FormatError(err)
     }
     sourceProfile, err := config.SourceProfileValid(cliContext.options, cliContext.command.customProfile.SourceProfile)
     if err != nil {
@@ -280,23 +273,24 @@ func changeAgencyProfileToTokenProfile(cliContext *Context, tempProfile *config.
         cliContext.authParams[config.AgencyDomainName] = &meta.UserParamValue{Value: cliContext.command.customProfile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
     }
     cliContext.authParams[config.AgencyName] = &meta.UserParamValue{Value: cliContext.command.customProfile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
-    token, err := obtainAgencyToken(cliContext.authParams, tempProfile, cliContext.command.hasProjectIdParam, regionValue, sourceProfile)
+    token, err := obtainAgencyToken(cliContext, tempProfile, regionValue, sourceProfile)
     if err != nil {
         return err
     }
     cliContext.command.customProfile.AuthMode = meta.XAuthToken
-    if err = cliContext.command.customProfile.SetEncryptToken(config.XAuthTokenWithCli, token); err != nil {
-        return err
+    if err = cliContext.command.customProfile.SetEncryptToken(config.XAuthTokenWithCli, []byte(token)); err != nil {
+        return util.CliError.FormatError(err)
     }
+    util.ClearStringMemory(token)
     util.CLIDebug("Agency token obtained.")
     return nil
 }
 
 // 根据入参和认证方式，获取agency委托方的token
-func obtainAgencyToken(authParam meta.UserParams, tempProfile *config.Profile, hasProjectId bool, regionValue *meta.UserParamValue, sourceProfile config.Profile) (string, error) {
+func obtainAgencyToken(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue, sourceProfile config.Profile) (string, error) {
     getAgencyTokenCtx := initializeNewCLIContext()
     getAgencyTokenCtx.profile = tempProfile
-    if err := getAgencyTokenParam(getAgencyTokenCtx, authParam, hasProjectId, regionValue); err != nil {
+    if err := getAgencyTokenParam(getAgencyTokenCtx, cliContext.authParams, cliContext.command.hasProjectIdParam, regionValue); err != nil {
         return util.NullString, err
     }
     return processAgencyToken(getAgencyTokenCtx, regionValue, sourceProfile)

@@ -16,6 +16,7 @@ import (
     "strconv"
     "strings"
     "unicode"
+    "unsafe"
 )
 
 // 获取当前用户的家路径
@@ -523,13 +524,18 @@ func RenamePath(oldPath, newPath string) {
 }
 
 // 对私密信息进行脱敏处理
-func Anonymize(str string) string {
-    if len(str) > 6 {
-        return str[0:3] + AnonymousString + str[len(str)-3:]
-    } else if len(str) > 2 {
-        return str[0:1] + strings.Repeat(Asterisk, len(str)-2) + str[len(str)-1:]
+func Anonymize(plainByte []byte) string {
+    var result string
+    plainStr := string(plainByte)
+    if len(plainStr) > 6 {
+        result = plainStr[0:3] + AnonymousString + plainStr[len(plainStr)-3:]
+    } else if len(plainStr) > 2 {
+        result = plainStr[0:1] + strings.Repeat(Asterisk, len(plainStr)-2) + plainStr[len(plainStr)-1:]
+    } else {
+        result = strings.Repeat(Asterisk, len(plainStr))
     }
-    return strings.Repeat(Asterisk, len(str))
+    ClearStringMemory(plainStr)
+    return result
 }
 
 // 判断元素是否在切片中
@@ -542,7 +548,7 @@ func IsElemInSlice(elem string, sliceValue []string) bool {
     return false
 }
 
-func InterfaceToString(key string, value interface{}) (string, error) {
+func InterfaceToString(name string, value interface{}) (string, error) {
     if result, ok := value.(string); ok {
         return result, nil
     } else if v, ok := value.(float64); ok {
@@ -552,7 +558,7 @@ func InterfaceToString(key string, value interface{}) (string, error) {
     } else if v, ok := value.(int); ok {
         return strconv.Itoa(v), nil
     }
-    return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, key))
+    return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_PARAM_UNKNOW_TYPE_ERROR, name))
 }
 
 // 检查是否为cloud shell环境
@@ -591,5 +597,14 @@ func SetRequestHeaderLang() {
     RequestHeaderLang = RequestHeaderCn
     if Language == LangEn {
         RequestHeaderLang = RequestHeaderEn
+    }
+}
+
+func ClearStringMemory(sensitiveData ...string) {
+    for _, data := range sensitiveData {
+        bs := *(*[]byte)(unsafe.Pointer(&data))
+        for i := 0; i < len(bs); i++ {
+            bs[i] = 0
+        }
     }
 }

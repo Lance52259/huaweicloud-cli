@@ -11,14 +11,14 @@ func TestGetCredentialAKSK(t *testing.T) {
     url := "https://hwcloudclitest.br-iaas-odin1.xxxxxxxx.com:8443/HWCloudCliTest"
     request, err := http.NewRequest("GET", url, nil)
     if err == nil {
-        err = GetCredentialAKSK(request, "test", NullString, NullString)
+        err = GetCredentialAKSK(request, []byte("test"), []byte(NullString), []byte(NullString))
         assert.NotNil(t, err)
-        err = GetCredentialAKSK(request, NullString, "test", NullString)
+        err = GetCredentialAKSK(request, []byte(NullString), []byte("test"), []byte( NullString))
         assert.NotNil(t, err)
-        err = GetCredentialAKSK(request, "test", "test", NullString)
+        err = GetCredentialAKSK(request, []byte("test"), []byte("test"), []byte(NullString))
         assert.Nil(t, err)
         assert.Len(t, request.Header, 2)
-        err = GetCredentialAKSK(request, "test", "test", "test")
+        err = GetCredentialAKSK(request, []byte("test"), []byte("test"), []byte("test"))
         assert.Nil(t, err)
         assert.Len(t, request.Header, 3)
     }
@@ -187,10 +187,10 @@ func TestGetCredentialOBSAKSK(t *testing.T) {
     if err != nil {
         return
     }
-    err = GetCredentialOBSAKSK(request, "accessKey", "secretKey", NullString, NullString)
+    err = GetCredentialOBSAKSK(request, []byte("accessKey"), []byte("secretKey"), []byte(NullString), NullString)
     assert.Nil(t, err)
 
-    err = GetCredentialOBSAKSK(request, "accessKey", NullString, NullString, NullString)
+    err = GetCredentialOBSAKSK(request, []byte("accessKey"), []byte(NullString), []byte(NullString), NullString)
     assert.NotNil(t, err)
 }
 

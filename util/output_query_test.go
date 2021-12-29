@@ -246,7 +246,6 @@ func TestGetRowValueOfSliceTypeData(t *testing.T) {
             []interface{}{
                 map[string]interface{}{
                     "destination": "0.0.0.0/0",
-                    "nexthop":     "1.2.3.4",
                 },
             },
         },
@@ -260,7 +259,7 @@ func TestGetRowValueOfSliceTypeData(t *testing.T) {
     result := getRowValue(rowParam)
     assert.Len(t, result, 3)
     assert.Equal(t, "2", result[0])
-    assert.Equal(t, "[map[destination:0.0.0.0/0 nexthop:1.2.3.4]]", result[2])
+    assert.Equal(t, "[map[destination:0.0.0.0/0]]", result[2])
 }
 
 func TestGetRowValueOfMapData(t *testing.T) {

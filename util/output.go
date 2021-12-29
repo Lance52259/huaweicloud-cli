@@ -345,7 +345,7 @@ func getBasicKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
 
 // 组装表头信息
 func tableHeaderAssemble(lineCols *list.List, colArray []string, terminalWide int, colsParamKey string) error {
-    if len(colArray) == 1 && colArray[0] == TableNum || colArray == nil {
+    if len(colArray) == 1 && colArray[0] == TableNum || len(colArray) == 0 {
         return fmt.Errorf(GetMessageWithOneParam(MSG_MISS_TABLE_PARAM_ERROR, colsParamKey))
     }
     if len(colArray)+1+len(colArray)*minColWide > terminalWide {

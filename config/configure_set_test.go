@@ -145,7 +145,7 @@ func TestSet(t *testing.T) {
     if util.CheckCloudShell() {
         IsMutual = true
     }
-    defaultProfile, paramMap := getProfileAndParamMapForTest("default", "TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    defaultProfile, paramMap := getProfileAndParamMapForTest("default", []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
     configuration := getConfigurationWithProfile("default", defaultProfile)
 
     // 创建一个含有default profile的configuration
@@ -157,16 +157,16 @@ func TestSet(t *testing.T) {
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
     configuration.Nonce = config.Nonce
-    cryptData, _ := util.AesEncrypt([]byte(defaultProfile.AccessKeyId), util.GCM, config.Crypter, config.Nonce)
+    cryptData, _ := util.AesEncrypt([]byte(defaultProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
     defaultProfile.AccessKeyId = util.Base64Encode(cryptData)
-    cryptData, _ = util.AesEncrypt([]byte(defaultProfile.SecretAccessKey), util.GCM, config.Crypter, config.Nonce)
+    cryptData, _ = util.AesEncrypt([]byte(defaultProfile.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
     defaultProfile.SecretAccessKey = util.Base64Encode(cryptData)
     defaultProfile.SkipSecureVerify = TrueStr
     configuration.modifyProfile(defaultProfile)
     assert.Equal(t, configuration, config)
 
     // 新增一个test profile
-    testProfile, paramMap := getProfileAndParamMapForTest("test", "TESTACCESSKEYIDXXX01", "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    testProfile, paramMap := getProfileAndParamMapForTest("test", []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
     configuration.Profiles = append(configuration.Profiles, testProfile)
     configuration.CurrentProfile = "test"
     isSetErr, err = Set(paramMap)
@@ -174,9 +174,9 @@ func TestSet(t *testing.T) {
     assert.False(t, isSetErr)
     config, err = GetConfiguration()
     assert.Nil(t, err)
-    cryptData, _ = util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.Crypter, config.Nonce)
+    cryptData, _ = util.AesEncrypt([]byte(testProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
     testProfile.AccessKeyId = util.Base64Encode(cryptData)
-    cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Crypter, config.Nonce)
+    cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
     testProfile.SecretAccessKey = util.Base64Encode(cryptData)
     configuration.modifyProfile(testProfile)
     assert.Equal(t, configuration, config)
@@ -259,7 +259,7 @@ func TestSetConfigKeyAndNonce(t *testing.T) {
     if err != nil {
         return
     }
-    err = akSkProfile.SetEncryptAkAndSk(AccessKeyWithCli, "test", SecretKeyWithCli, "test")
+    err = akSkProfile.SetEncryptAkAndSk(AccessKeyWithCli, SecretKeyWithCli, []byte("test"), []byte("test"))
     assert.Nil(t, err)
     if err != nil {
         return
@@ -271,12 +271,12 @@ func TestCheckOldAksk(t *testing.T) {
     assert.Nil(t, err)
     profile := CreateProfile("default")
     profile.config = &conf
-    err = profile.SetEncryptAkAndSk(AccessKey, "TESTACCESSKEYIDNUM01", SecretKey, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01")
+    err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDNUM01"), []byte("TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"))
     assert.Nil(t, err)
 
-    err = checkOldAkSk("TESTACCESSKEYIDNUM01", "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", &profile)
+    err = checkOldAkSk([]byte("TESTACCESSKEYIDNUM01"), []byte("TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"), &profile)
     assert.Nil(t, err)
 
-    err = checkOldAkSk("TESTACCESSKEYIDNUM02", "TESTsecretKEYIDNUM02TESTsecretKEYIDNUM02", &profile)
+    err = checkOldAkSk([]byte("TESTACCESSKEYIDNUM01"), []byte("TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"), &profile)
     assert.Nil(t, err)
 }

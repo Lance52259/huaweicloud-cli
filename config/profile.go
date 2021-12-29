@@ -11,25 +11,25 @@ import (
 )
 
 type Profile struct {
-    ProfileName      string        `json:"name"`
-    AuthMode         meta.AuthMode `json:"mode"`
-    AccessKeyId      string        `json:"accessKeyId"`
-    SecretAccessKey  string        `json:"secretAccessKey"`
-    SecurityToken    string        `json:"securityToken"`
-    XAuthToken       string        `json:"xAuthToken"`
-    ExpiresAt        string        `json:"expiresAt"`
-    Region           string        `json:"region"`
-    ProjectId        string        `json:"projectId"`
-    DomainId         string        `json:"domainId"`
-    SkipSecureVerify string        `json:"skipSecureVerify"`
-    ReadTimeout      int           `json:"readTimeout"`
-    ConnectTimeout   int           `json:"connectTimeout"`
-    RetryCount       int           `json:"retryCount"`
-    AgencyDomainId   string        `json:"agencyDomainId"`
-    AgencyDomainName string        `json:"agencyDomainName"`
-    AgencyName       string        `json:"agencyName"`
-    SourceProfile    string        `json:"sourceProfile"`
-    CustomParam      Customs       `json:"customParam,omitempty"`
+    ProfileName      string         `json:"name"`
+    AuthMode         meta.AuthMode  `json:"mode"`
+    AccessKeyId      string         `json:"accessKeyId"`
+    SecretAccessKey  string         `json:"secretAccessKey"`
+    SecurityToken    string         `json:"securityToken"`
+    XAuthToken       string         `json:"xAuthToken"`
+    ExpiresAt        string         `json:"expiresAt"`
+    Region           string         `json:"region"`
+    ProjectId        string         `json:"projectId"`
+    DomainId         string         `json:"domainId"`
+    SkipSecureVerify string         `json:"skipSecureVerify"`
+    ReadTimeout      int            `json:"readTimeout"`
+    ConnectTimeout   int            `json:"connectTimeout"`
+    RetryCount       int            `json:"retryCount"`
+    AgencyDomainId   string         `json:"agencyDomainId"`
+    AgencyDomainName string         `json:"agencyDomainName"`
+    AgencyName       string         `json:"agencyName"`
+    SourceProfile    string         `json:"sourceProfile"`
+    CustomParam      Customs        `json:"customParam,omitempty"`
     config           *Configuration // all profile set
 }
 
@@ -49,7 +49,7 @@ func (p Profile) GetEncryptToken() (string, error) {
     if err != nil {
         return util.NullString, err
     }
-    plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
+    plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
     if err != nil {
         return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
@@ -57,12 +57,12 @@ func (p Profile) GetEncryptToken() (string, error) {
 }
 
 // 设置profile的token
-func (p *Profile) SetEncryptToken(xAuthTokenKey, xAuthTokenValue string) error {
-    if xAuthTokenValue != util.NullString {
-        cryptData, err := util.AesEncrypt([]byte(xAuthTokenValue), util.GCM, p.config.Crypter, p.config.Nonce)
+func (p *Profile) SetEncryptToken(name string, xAuthTokenValue []byte) error {
+    if len(xAuthTokenValue) != 0 {
+        cryptData, err := util.AesEncrypt(xAuthTokenValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
         if err != nil {
             util.CLIDebug("Failed to encrypt token.")
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, xAuthTokenKey))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, name))
         }
         p.XAuthToken = util.Base64Encode(cryptData)
     }
@@ -102,7 +102,7 @@ func (p *Profile) setSourceProfile(sourceProfileName string) {
 }
 
 // 设置profile的readTimeout值
-func (p *Profile) setReadTimeout(readTimeoutKey, readTimeoutValue string) error {
+func (p *Profile) setReadTimeout(readTimeoutName, readTimeoutValue string) error {
     if readTimeoutValue == util.NullString {
         if p.ReadTimeout == 0 {
             p.ReadTimeout = DefaultReadTimeout
@@ -111,14 +111,14 @@ func (p *Profile) setReadTimeout(readTimeoutKey, readTimeoutValue string) error 
     }
     timeout, err := strconv.Atoi(readTimeoutValue)
     if err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, readTimeoutKey))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, readTimeoutName))
     }
     p.ReadTimeout = timeout
     return nil
 }
 
 // 设置profile的connectTimeout值
-func (p *Profile) setConnectTimeout(connectTimeoutKey, connectTimeoutValue string) error {
+func (p *Profile) setConnectTimeout(connectTimeoutName, connectTimeoutValue string) error {
     if connectTimeoutValue == util.NullString {
         if p.ConnectTimeout == 0 {
             p.ConnectTimeout = DefaultConnectTimeout
@@ -127,16 +127,16 @@ func (p *Profile) setConnectTimeout(connectTimeoutKey, connectTimeoutValue strin
     }
     timeout, err := strconv.Atoi(connectTimeoutValue)
     if err != nil {
-        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, connectTimeoutKey))
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAMETER_CONVERSION_ERROR, connectTimeoutName))
     }
     p.ConnectTimeout = timeout
     return nil
 }
 
 // 设置profile的retryCount值
-func (p *Profile) SetRetryCount(retryCountParamKey string, retryCountParamValue *meta.UserParamValue) error {
+func (p *Profile) SetRetryCount(retryCountParamName string, retryCountParamValue *meta.UserParamValue) error {
     if retryCountParamValue.Value != util.NullString {
-        retryCountInt, err := CheckRetryCount(retryCountParamKey, retryCountParamValue)
+        retryCountInt, err := CheckRetryCount(retryCountParamName, retryCountParamValue)
         if err != nil {
             return err
         }
@@ -146,12 +146,12 @@ func (p *Profile) SetRetryCount(retryCountParamKey string, retryCountParamValue 
 }
 
 // 设置profile的skipSecureVerify值
-func (p *Profile) SetSkipSecureVerify(skipSecureVerifyKey string, skipSecureVerifyValue string) error {
+func (p *Profile) SetSkipSecureVerify(skipSecureVerifyName string, skipSecureVerifyValue string) error {
     if skipSecureVerifyValue == util.NullString {
         return nil
     }
     if !util.IsElemInSlice(skipSecureVerifyValue, BoolValueList) {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, skipSecureVerifyKey, BracketSliceToString(BoolValueList)))
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, skipSecureVerifyName, BracketSliceToString(BoolValueList)))
     }
     if skipSecureVerifyValue == TrueStr {
         skipFlag, err := AskSkipSecureVerify(true)
@@ -178,10 +178,10 @@ func (p *Profile) SetSkipSecureVerify(skipSecureVerifyKey string, skipSecureVeri
 }
 
 // 设置profile的project-id
-func (p *Profile) SetProjectId(projectIdKey, projectIdValue string) error {
+func (p *Profile) SetProjectId(projectIdName, projectIdValue string) error {
     if projectIdValue != util.NullString {
         if regExp, err := regexp.MatchString(projectIdRegexp, projectIdValue); err != nil || !regExp {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, projectIdKey, SupportAuthUrl))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, projectIdName, SupportAuthUrl))
         }
         p.ProjectId = projectIdValue
     }
@@ -197,7 +197,7 @@ func (p Profile) GetProjectId() (string, error) {
     if err != nil {
         return util.NullString, err
     }
-    plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
+    plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
     if err != nil {
         return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
@@ -212,10 +212,10 @@ func (p *Profile) setProfileName(profileName string) {
 }
 
 // 设置profile的模式
-func (p *Profile) SetAuthMode(authModeKey, authModeValue string) error {
+func (p *Profile) SetAuthMode(authModeName, authModeValue string) error {
     if authModeValue != util.NullString {
         if !util.IsElemInSlice(authModeValue, ModeList) {
-            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authModeKey, util.LeftBracket+strings.Join(ModeList, util.VerticalLine)+util.RightBracket))
+            return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authModeName, util.LeftBracket+strings.Join(ModeList, util.VerticalLine)+util.RightBracket))
         }
         p.AuthMode = meta.AuthMode(authModeValue)
     }
@@ -223,10 +223,10 @@ func (p *Profile) SetAuthMode(authModeKey, authModeValue string) error {
 }
 
 // 设置profile的domain-id
-func (p *Profile) SetDomainId(domainIdKey, domainIdValue string) error {
+func (p *Profile) SetDomainId(domainIdName, domainIdValue string) error {
     if domainIdValue != util.NullString {
         if regExp, err := regexp.MatchString(domainIdRegexp, domainIdValue); err != nil || !regExp {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, domainIdKey, SupportAuthUrl))
+            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR, domainIdName, SupportAuthUrl))
         }
         p.DomainId = domainIdValue
     }
@@ -234,14 +234,14 @@ func (p *Profile) SetDomainId(domainIdKey, domainIdValue string) error {
 }
 
 // 设置profile的security-token
-func (p *Profile) SetEncryptSecurityToken(securityTokenKey, securityTokenValue string) error {
-    if securityTokenValue == util.NullString {
-        p.SecurityToken = securityTokenValue
+func (p *Profile) SetEncryptSecurityToken(name string, securityTokenValue []byte) error {
+    if len(securityTokenValue) == 0 {
+        p.SecurityToken = util.NullString
     } else {
-        cryptData, err := util.AesEncrypt([]byte(securityTokenValue), util.GCM, p.config.Crypter, p.config.Nonce)
+        cryptData, err := util.AesEncrypt(securityTokenValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
         if err != nil {
             util.CLIDebug("Failed to encrypt security token.")
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, securityTokenKey))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, name))
         }
         p.SecurityToken = util.Base64Encode(cryptData)
     }
@@ -257,7 +257,7 @@ func (p Profile) GetEncryptSecurityToken() (string, error) {
     if err != nil {
         return util.NullString, err
     }
-    plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
+    plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
     if err != nil {
         return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
@@ -265,12 +265,12 @@ func (p Profile) GetEncryptSecurityToken() (string, error) {
 }
 
 // 设置加密的custom参数值
-func (p *Profile) SetEncryptCustomValue(paramKey, customKey string) (string, error) {
-    if customKey != util.NullString {
-        cryptData, err := util.AesEncrypt([]byte(customKey), util.GCM, p.config.Crypter, p.config.Nonce)
+func (p *Profile) SetEncryptCustomValue(paramName, customValue string) (string, error) {
+    if customValue != util.NullString {
+        cryptData, err := util.AesEncrypt([]byte(customValue), []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
         if err != nil {
             util.CLIDebug("Failed to encrypt the custom parameter.")
-            return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, paramKey))
+            return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, paramName))
         }
         return util.Base64Encode(cryptData), nil
     }
@@ -278,15 +278,15 @@ func (p *Profile) SetEncryptCustomValue(paramKey, customKey string) (string, err
 }
 
 // 获取解密后的custom参数值
-func (p Profile) GetEncryptCustomValue(customKey string) (string, error) {
-    if customKey == util.NullString {
+func (p Profile) GetEncryptCustomValue(customValue string) (string, error) {
+    if customValue == util.NullString {
         return util.NullString, nil
     }
-    bytes, err := util.Base64Decode(customKey)
+    bytes, err := util.Base64Decode(customValue)
     if err != nil {
         return util.NullString, err
     }
-    plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
+    plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
     if err != nil {
         return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
@@ -302,7 +302,7 @@ func (p Profile) GetEncryptAccessKeyId() (string, error) {
     if err != nil {
         return util.NullString, err
     }
-    plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
+    plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
     if err != nil {
         return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
@@ -310,20 +310,20 @@ func (p Profile) GetEncryptAccessKeyId() (string, error) {
 }
 
 // 设置profile的AKSK,校验并加密AK和SK
-func (p *Profile) SetEncryptAkAndSk(accessParamKey, accessParamValue, secretParamKey, secretParamValue string) error {
-    if accessParamValue != util.NullString {
-        cryptAk, err := util.AesEncrypt([]byte(accessParamValue), util.GCM, p.config.Crypter, p.config.Nonce)
+func (p *Profile) SetEncryptAkAndSk(akName, skName string, accessParamValue, secretParamValue []byte) error {
+    if len(accessParamValue) != 0 {
+        cryptAk, err := util.AesEncrypt(accessParamValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
         if err != nil {
             util.CLIDebug("Failed to encrypt AK.")
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, accessParamKey))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, akName))
         }
         p.AccessKeyId = util.Base64Encode(cryptAk)
     }
-    if secretParamValue != util.NullString {
-        cryptSk, err := util.AesEncrypt([]byte(secretParamValue), util.GCM, p.config.Crypter, p.config.Nonce)
+    if len(secretParamValue) != 0 {
+        cryptSk, err := util.AesEncrypt(secretParamValue, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
         if err != nil {
             util.CLIDebug("Failed to encrypt SK.")
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, secretParamKey))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, skName))
         }
         p.SecretAccessKey = util.Base64Encode(cryptSk)
     }
@@ -339,7 +339,7 @@ func (p *Profile) GetEncryptSecretAccessKey() (string, error) {
     if err != nil {
         return util.NullString, err
     }
-    plainText, err := util.AesDecrypt(bytes, util.GCM, p.config.Crypter, p.config.Nonce)
+    plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
     if err != nil {
         return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
