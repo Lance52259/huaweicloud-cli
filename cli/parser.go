@@ -426,9 +426,9 @@ func setRefParam(paramMap map[string]interface{}, isRequired bool, inParam meta.
     return
 }
 
-func isParamRequired(paramRequiredArr []interface{}, key string) bool {
+func isParamRequired(paramRequiredArr []interface{}, paramName string) bool {
     for i := 0; i < len(paramRequiredArr); i++ {
-        if str, isExist := paramRequiredArr[i].(string); isExist && key == str {
+        if str, isExist := paramRequiredArr[i].(string); isExist && paramName == str {
             return true
         }
     }
@@ -587,17 +587,17 @@ func setParamArray(paramMap map[string]interface{}, paramTmp *meta.InnerParam) {
     }
 }
 
-func setParamRequired(paramMap map[string]interface{}, paramTmp *meta.InnerParam, key string, inParam meta.InnerParam) {
+func setParamRequired(paramMap map[string]interface{}, paramTmp *meta.InnerParam, paramName string, inParam meta.InnerParam) {
     paramTmp.Required = false
     if (!inParam.Required) && (inParam.ParamName != util.NullString) {
         paramTmp.Required = false
     } else if paramRequired, ok := paramMap[tagRequired].([]interface{}); ok {
-        paramTmp.Required = isParamRequired(paramRequired, key)
+        paramTmp.Required = isParamRequired(paramRequired, paramName)
     }
 }
 
-func setSingleParam(paramMap map[string]interface{}, properMap map[string]interface{}, key string, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
-    nextParam, ok := properMap[key].(map[string]interface{})
+func setSingleParam(paramMap, propertyMap map[string]interface{}, propertyName string, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
+    nextParam, ok := propertyMap[propertyName].(map[string]interface{})
     if !ok {
         return
     }
@@ -610,7 +610,7 @@ func setSingleParam(paramMap map[string]interface{}, properMap map[string]interf
     }
     paramTmp.SpecType = inParam.SpecType
 
-    paramTmp.ParamName = namePrefix + changeParamName(nextParam, key)
+    paramTmp.ParamName = namePrefix + changeParamName(nextParam, propertyName)
     setParamUsage(nextParam, &paramTmp)
     setParamFormat(nextParam, &paramTmp)
     if _, ok := nextParam[tagItems].(map[string]interface{}); !ok {
@@ -619,25 +619,25 @@ func setSingleParam(paramMap map[string]interface{}, properMap map[string]interf
     }
     setParamDefault(nextParam, &paramTmp)
     setParamEnum(nextParam, &paramTmp)
-    setParamRequired(paramMap, &paramTmp, key, inParam)
+    setParamRequired(paramMap, &paramTmp, propertyName, inParam)
 
     return setBodyParams(nextParam, paramTmp.Required, paramTmp, outParamArr)
 }
 
-func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, key string, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
-    properMap, ok := paramMap[key].(map[string]interface{})
+func parseProperties(paramMap map[string]interface{}, inParam meta.InnerParam, propertyName string, outParamArr *[]meta.InnerParam) (value interface{}, err error) {
+    propertyMap, ok := paramMap[propertyName].(map[string]interface{})
     if !ok {
         return
     }
-    valueArr := make(map[string]interface{}, len(properMap))
+    valueArr := make(map[string]interface{}, len(propertyMap))
     value = valueArr
-    for key := range properMap {
-        nextParam, ok := properMap[key].(map[string]interface{})
+    for propertyName := range propertyMap {
+        nextParam, ok := propertyMap[propertyName].(map[string]interface{})
         if !ok {
             return
         }
-        tmpKey := changeParamName(nextParam, key)
-        valueArr[tmpKey], err = setSingleParam(paramMap, properMap, key, inParam, outParamArr)
+        tmpKey := changeParamName(nextParam, propertyName)
+        valueArr[tmpKey], err = setSingleParam(paramMap, propertyMap, propertyName, inParam, outParamArr)
         if err != nil {
             return nil, err
         }
@@ -728,12 +728,12 @@ func setItemType(paramMap map[string]interface{}, inParam *meta.InnerParam) {
 }
 
 // 合并参数：把tmpValue的属性合并进value中
-func setArrayParamValue(tmpValue, value interface{}, key string) (interface{}, error) {
+func setArrayParamValue(tmpValue, value interface{}, paramName string) (interface{}, error) {
     if tmpValueArr, ok := tmpValue.([]interface{}); ok {
         // 合并array类型参数的allOf标签下的参数，构造数据时是长度为1的数组,参见parseProperties()，故只处理层级0；若allOf ref的参数为array，则allOf properties的必定为array
         valueArr, isExist := value.([]interface{})
         if !isExist {
-            util.CLIDebug(fmt.Sprintf("Failed to merge %s parameter. Cause: Parameter is not an array.", key))
+            util.CLIDebug(fmt.Sprintf("Failed to merge %s parameter. Cause: Parameter is not an array.", paramName))
             return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
         }
         if len(tmpValueArr) == 0 {
@@ -742,7 +742,7 @@ func setArrayParamValue(tmpValue, value interface{}, key string) (interface{}, e
         tmpValueMap, ok := tmpValueArr[0].(map[string]interface{})
 
         if !ok {
-            util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: This parameter is not a map.", key))
+            util.CLIDebug(fmt.Sprintf("Failed to merge the %s parameter. Cause: This parameter is not a map.", paramName))
             return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_DETAILS_GET_FAILED_PARAM_MERGE_ERROR))
         }
         for key := range tmpValueMap {
@@ -767,10 +767,10 @@ func setArrayParamValue(tmpValue, value interface{}, key string) (interface{}, e
     return value, nil
 }
 
-func setItemBody(paramMap map[string]interface{}, key string, value interface{}) interface{} {
+func setItemBody(paramMap map[string]interface{}, tagName string, value interface{}) interface{} {
     // 这里使用value为string类型来判断是否最后倒数第二层
     paramType, ok := paramMap[typeStr].(string)
-    if ok && key == tagItems && paramType == string(arrayType) {
+    if ok && tagName == tagItems && paramType == string(arrayType) {
         if str, ok := value.(string); ok {
             tmpValue := make([]interface{}, 1)
             value = tmpValue
@@ -801,25 +801,25 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
     isHasNextParam := false
     setItemType(paramMap, &inParam)
 
-    for key := range paramMap {
-        if tmp, ok := paramMap[key].(map[string]interface{}); ok {
-            if key == tagXml {
+    for tagName := range paramMap {
+        if tmp, ok := paramMap[tagName].(map[string]interface{}); ok {
+            if tagName == tagXml {
                 continue
             }
-            changeParamType(key, tmp)
+            changeParamType(tagName, tmp)
             value, err = setBodyParams(tmp, isRequired, inParam, outParamArr)
             if err != nil {
                 return nil, err
             }
-            value = setItemBody(paramMap, key, value)
+            value = setItemBody(paramMap, tagName, value)
             isHasNextParam = true
             continue
         }
-        tmp, ok := paramMap[key].([]interface{})
-        if !ok || (key != tagAllOf && key != tagOneOf && key != tagAnyOf) {
+        tmp, ok := paramMap[tagName].([]interface{})
+        if !ok || (tagName != tagAllOf && tagName != tagOneOf && tagName != tagAnyOf) {
             continue
         }
-        inParam.SpecType = key
+        inParam.SpecType = tagName
         for index := 0; index < len(tmp); index++ {
             tmpMap, isExist := tmp[index].(map[string]interface{})
             if !isExist {
@@ -853,8 +853,8 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 }
 
 // 如果参数上一层是“not”，这一层的type取反
-func changeParamType(key string, paramMap map[string]interface{}) {
-    if key == tagNot {
+func changeParamType(tagName string, paramMap map[string]interface{}) {
+    if tagName == tagNot {
         paramType, ok := paramMap[typeStr].(string)
         if ok {
             paramMap[typeStr] = util.ParamTypeNonFlag + paramType
@@ -863,14 +863,14 @@ func changeParamType(key string, paramMap map[string]interface{}) {
 }
 
 // 如果参数上一层是“xml”，这一层的参数名称做修改
-func changeParamName(paramMap map[string]interface{}, key string) string {
+func changeParamName(paramMap map[string]interface{}, paramName string) string {
     if nameMap, ok := paramMap[tagXml].(map[string]interface{}); ok {
         paramName, ok := nameMap[tagName].(string)
         if ok {
             return paramName
         }
     }
-    return key
+    return paramName
 }
 
 func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
@@ -1327,14 +1327,14 @@ func mergeCommonParameters(commonParamArr, paramArr []interface{}) ([]interface{
     return paramArr, nil
 }
 
-func checkParamExists(key string, value string, paramArr []interface{}) (bool, error) {
+func checkParamExists(propertyName string, value string, paramArr []interface{}) (bool, error) {
     for _, methodPara := range paramArr {
         paraMap, ok := methodPara.(map[string]interface{})
         if !ok {
             util.CLIDebug("Failed to convert method parameter to map type.")
             return false, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_WRONG_VALUE_ERROR, tagParameters))
         }
-        v1, ok := paraMap[key].(string)
+        v1, ok := paraMap[propertyName].(string)
         if !ok {
             continue
         }

@@ -660,13 +660,13 @@ func isSpecialServiceApi(service, operation string) (regionConflictApi, customiz
 }
 
 // 参看当前参数是否包含在切片中或是否与切片中的参数加cli-前缀后重名,返回标准参数名（即无前缀参数名）
-func isContainReservedParam(key string, param []string) string {
+func isContainReservedParam(name string, param []string) string {
     for _, v := range param {
-        if key == v {
+        if name == v {
             return v
         }
         cliParamKey, ok := config.ReservedParamLib[v]
-        if ok && key == cliParamKey {
+        if ok && name == cliParamKey {
             return v
         }
     }

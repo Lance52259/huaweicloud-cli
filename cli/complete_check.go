@@ -177,18 +177,18 @@ func checkInputParamAllow(compContext *Context, paramKey string, paramValue *met
     return util.NullString, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramKey))
 }
 
-// 校验入参中数组类型的参数的key是否合法，即:保证参数名中的[N]被数字替代
-func checkItemParamKeyValid(key string, innerParam meta.InnerParam) (string, bool, error) {
+// 校验入参中数组类型的参数的名字是否合法，即:保证参数名中的[N]被数字替代
+func checkItemParamKeyValid(paramName string, innerParam meta.InnerParam) (string, bool, error) {
     if strings.Contains(innerParam.ParamName, util.ParamArray) {
-        if innerParam.ParamName == key {
-            return innerParam.ParamName, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, key))
+        if innerParam.ParamName == paramName {
+            return innerParam.ParamName, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramName))
         }
         paramKeys := strings.Split(innerParam.ParamName, util.Separator)
-        inputParamKeys := strings.Split(key, util.Separator)
+        inputParamKeys := strings.Split(paramName, util.Separator)
         for k, v := range paramKeys {
             // 如果用户的入参中包含[N]没有被替换成数字，即认为参数输入错误，不再提示
             if v == util.ParamArray && inputParamKeys[k] == util.ParamArray {
-                return innerParam.ParamName, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, key))
+                return innerParam.ParamName, false, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, paramName))
             }
         }
         if strings.Contains(innerParam.ParamName, util.ParamObject) {

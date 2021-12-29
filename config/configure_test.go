@@ -53,18 +53,18 @@ func TestConfiguration_getProfile(t *testing.T) {
     util.InnerFlag = tempInnerRequestFlag
 }
 
-func getProfileAndParamMapForTest(profileName string, accessKey string, secretKey string) (Profile, meta.UserParams) {
+func getProfileAndParamMapForTest(profileName string, accessKey, secretKey []byte) (Profile, meta.UserParams) {
     paramMap := meta.UserParams{
         ProfileField: &meta.UserParamValue{Value: profileName, HasParsed: true},
-        AccessKey:    &meta.UserParamValue{Value: accessKey, HasParsed: true},
-        SecretKey:    &meta.UserParamValue{Value: secretKey, HasParsed: true},
+        AccessKey:    &meta.UserParamValue{Value: string(accessKey), HasParsed: true},
+        SecretKey:    &meta.UserParamValue{Value: string(secretKey), HasParsed: true},
     }
 
     p := Profile{
         ProfileName:      profileName,
         AuthMode:         meta.AkSk,
-        AccessKeyId:      accessKey,
-        SecretAccessKey:  secretKey,
+        AccessKeyId:      string(accessKey),
+        SecretAccessKey:  string(secretKey),
         ConnectTimeout:   5,
         ReadTimeout:      10,
         SkipSecureVerify: TrueStr,
@@ -92,7 +92,7 @@ func TestNormalInit(t *testing.T) {
     util.SetCliLoggerFormat("configure", InitOperation)
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
-    p, paramMap := getProfileAndParamMapForTest(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    p, paramMap := getProfileAndParamMapForTest(profileName, []byte(accessKey), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
     configuration := getConfigurationWithProfile(profileName, p)
     cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
     configPath := filepath.Join(meta.GetRootPath(), configFile)
@@ -113,9 +113,9 @@ func TestNormalInit(t *testing.T) {
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
     configuration.Nonce = config.Nonce
-    cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), util.GCM, config.Crypter, config.Nonce)
+    cryptData, _ := util.AesEncrypt([]byte(p.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
     p.AccessKeyId = util.Base64Encode(cryptData)
-    cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), util.GCM, config.Crypter, config.Nonce)
+    cryptData, _ = util.AesEncrypt([]byte(p.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
     p.SecretAccessKey = util.Base64Encode(cryptData)
     p.SkipSecureVerify = TrueStr
     configuration.modifyProfile(p)
@@ -132,7 +132,7 @@ func TestDelete(t *testing.T) {
     _ = meta.SetDefaultPath()
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
-    defaultProfile, paramMap := getProfileAndParamMapForTest(profileName, accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    defaultProfile, paramMap := getProfileAndParamMapForTest(profileName, []byte(accessKey), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
     defaultProfile.Region = "cn-north-1"
 
     // 创建只有一个default profile的configuration，然后删除default profile,再判断configuration是否删除
@@ -149,7 +149,7 @@ func TestDelete(t *testing.T) {
     isSetErr, err = Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
-    testProfile, paramMap := getProfileAndParamMapForTest("test", accessKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    testProfile, paramMap := getProfileAndParamMapForTest("test", []byte(accessKey), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
     isSetErr, err = Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
@@ -166,9 +166,9 @@ func TestDelete(t *testing.T) {
     configuration.CryptKey = config.CryptKey
     configuration.Crypter = config.Crypter
     configuration.Nonce = config.Nonce
-    cryptData, _ := util.AesEncrypt([]byte(testProfile.AccessKeyId), util.GCM, config.Crypter, config.Nonce)
+    cryptData, _ := util.AesEncrypt([]byte(testProfile.AccessKeyId), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
     testProfile.AccessKeyId = util.Base64Encode(cryptData)
-    cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), util.GCM, config.Crypter, config.Nonce)
+    cryptData, _ = util.AesEncrypt([]byte(testProfile.SecretAccessKey), []byte(config.Crypter), []byte(config.Nonce), util.GCM)
     testProfile.SecretAccessKey = util.Base64Encode(cryptData)
     testProfile.ConnectTimeout = 5
     testProfile.ReadTimeout = 10
@@ -221,7 +221,7 @@ func TestGetInitParam(t *testing.T) {
     assert.Nil(t, err)
     configuration := Configuration{Crypter: key, Nonce: nonceStr}
     profile.SetConfiguration(&configuration)
-    err = profile.SetEncryptAkAndSk(AccessKey, "TESTACCESSKEYIDXXX01", SecretKey, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01")
+    err = profile.SetEncryptAkAndSk(AccessKey, SecretKey, []byte("TESTACCESSKEYIDXXX01"), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
     assert.Nil(t, err)
     paramMap := meta.UserParams{}
     assert.Error(t, io.EOF, getInitParam(paramMap, AccessKey))

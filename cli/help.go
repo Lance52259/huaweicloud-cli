@@ -206,8 +206,8 @@ func getRequired(param *meta.InnerParam) (paramValue string) {
     return paramValue
 }
 
-func getRegionOrProjectUsage(key string) string {
-    if key == config.SystemProjectIdWithCli {
+func getRegionOrProjectUsage(name string) string {
+    if name == config.SystemProjectIdWithCli {
         return util.GetMessage(util.MSG_PROJECT_ID_TIP)
     }
     return util.GetMessage(util.MSG_REGION_ID_TIP)

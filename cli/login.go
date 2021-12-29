@@ -19,10 +19,6 @@ const (
     xSubjectToken       = "X-Subject-Token"
 )
 
-func getParamByFormat(key string, value string) string {
-    return util.ParamPrefix + key + util.EqualSign + value
-}
-
 func buildAgencyTokenMap(paramMap map[string]string) {
     paramMap[config.AgencyDomainId] = "auth.identity.assume_role.domain_id"
     paramMap[config.AgencyDomainName] = "auth.identity.assume_role.domain_name"
@@ -43,10 +39,6 @@ func buildExchangeTokenMap(paramMap map[string]string) {
     paramMap[config.XAuthToken] = "auth.identity.token.id"
     paramMap[config.Region] = "auth.scope.project.name"
     paramMap[config.SystemProjectId] = "auth.scope.project.id"
-}
-
-func isDomainToken(key string) bool {
-    return config.IsGlobalService && key == config.Domain
 }
 
 func buildAuthScopeParam(params meta.UserParams, hasProjectIdParam bool, paramMap map[string]string, profile *config.Profile) error {
@@ -280,7 +272,7 @@ func getIamToken(authParam meta.UserParams, hasProjectIdParam bool, profile *con
     if err != nil {
         return err
     }
-    return profile.SetEncryptToken(config.XAuthTokenWithCli, token)
+    return profile.SetEncryptToken(config.XAuthTokenWithCli, []byte(token))
 }
 
 // 用原有token换取调用接口的token
@@ -297,7 +289,7 @@ func exchangeCurrentToken(hasProjectId bool, profile *config.Profile, regionValu
     if err != nil {
         return err
     }
-    if err := profile.SetEncryptToken(config.XAuthToken, token); err != nil {
+    if err := profile.SetEncryptToken(config.XAuthToken, []byte(token)); err != nil {
         return util.CliError.FormatError(err)
     }
     util.CLIDebug("Token exchanged.")
@@ -320,7 +312,8 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
         if obsAkSkErr != nil {
             return util.UseError.FormatError(obsAkSkErr)
         }
-        err = util.GetCredentialOBSAKSK(request, accessKeyId, secretAccessKey, securityToken, debugRequestHost)
+        err = util.GetCredentialOBSAKSK(request, []byte(accessKeyId), []byte(secretAccessKey), []byte(securityToken), debugRequestHost)
+        util.ClearStringMemory(accessKeyId, secretAccessKey, securityToken)
     case meta.AkSk:
         fallthrough
     default:
@@ -328,7 +321,8 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
         if akSkErr != nil {
             return util.UseError.FormatError(akSkErr)
         }
-        err = util.GetCredentialAKSK(request, accessKeyId, secretAccessKey, securityToken)
+        err = util.GetCredentialAKSK(request, []byte(accessKeyId), []byte(secretAccessKey), []byte(securityToken))
+        util.ClearStringMemory(accessKeyId, secretAccessKey, securityToken)
     }
 
     return err
@@ -399,7 +393,7 @@ func buildTempInputTokenProfile(cliContext *Context, tempProfile *config.Profile
         return util.CliError.FormatError(err)
     }
 
-    if err := tempProfile.SetEncryptToken(tokenKey, tokenValue.Value); err != nil {
+    if err := tempProfile.SetEncryptToken(tokenKey, []byte(tokenValue.Value)); err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
     }
     tempProfile.AuthMode = meta.XAuthToken

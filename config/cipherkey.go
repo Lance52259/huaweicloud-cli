@@ -2,6 +2,7 @@
 package config
 
 import (
+    "bytes"
     "encoding/json"
     "fmt"
     "hwcloudcli/meta"
@@ -26,10 +27,9 @@ func createCipherKey() (CipherKey, error) {
         return cipherKey, err
     }
     cipherKey.CreateTime = time.Now().Unix()
-    cipherKey.CryptComponent = rootCipherPath
+    cipherKey.CryptComponent = strings.TrimSuffix(rootCipherPath.String(), util.Semicolon)
     cipherKey.roots = roots
     return cipherKey, nil
-
 }
 
 // 获取根密匙
@@ -57,8 +57,8 @@ func LoadCipherKey() (CipherKey, error) {
     return cipherKey, err
 }
 
-func setCipherKeyRoots(cipherPath string, cipherKey *CipherKey) error {
-    cipherBytes, err := ioutil.ReadFile(cipherPath)
+func setCipherKeyRoots(path string, cipherKey *CipherKey) error {
+    cipherBytes, err := ioutil.ReadFile(path)
     if err != nil {
         if os.IsPermission(err) {
             return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_PERMISSION_ERROR, meta.GetRootPath()))
@@ -128,51 +128,51 @@ func saveCipherKey(cipherKey CipherKey) error {
     return writeConfigureFileToLocal(path, cipherBytes, 0400)
 }
 
-func createRootCipher() (string, [4]string, error) {
+func createRootCipher() (bytes.Buffer, [4]string, error) {
     parentPath := filepath.Join(meta.GetRootPath(), cipherRoot)
     var roots [4]string
+    var rootCipherPath bytes.Buffer
     _, err := os.Stat(parentPath)
     if err == nil {
         err = os.RemoveAll(parentPath)
         if err != nil {
             if os.IsPermission(err) {
-                return util.NullString, roots, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, meta.GetRootPath()))
+                return rootCipherPath, roots, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, meta.GetRootPath()))
             }
-            return util.NullString, roots, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_DELETE_ERROR, err.Error()))
+            return rootCipherPath, roots, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_DELETE_ERROR, err.Error()))
         }
     }
     if err = util.MakeDirIfNotExist(parentPath); err != nil {
-        return util.NullString, roots, util.UseError.FormatError(err)
+        return rootCipherPath, roots, util.UseError.FormatError(err)
     }
 
     roots[0] = DefaultRootKey
-    var rootCipherPath string
     for i := 1; i < len(roots); i++ {
         path, err := util.GenerateRandomData(cipherPathLen)
         if err != nil {
             util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR)))
-            return util.NullString, roots, util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
+            return rootCipherPath, roots, util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
         }
-        rootCipherPath += path + util.RefSeparator
+        rootCipherPath.WriteString(path + util.RefSeparator)
         file, err := util.GenerateRandomData(cipherPathLen)
         if err != nil {
             util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR)))
-            return util.NullString, roots, util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
+            return rootCipherPath, roots, util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
         }
-        rootCipherPath += file + util.Semicolon
+        rootCipherPath.WriteString(file + util.Semicolon)
         data, err := util.GenerateRandomData(RootLen)
         if err != nil {
             util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR)))
-            return util.NullString, roots, util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
+            return rootCipherPath, roots, util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_COMPONENT_ERROR))
         }
         roots[i] = data
         err = createRootFile(parentPath, path, file, data)
         if err != nil {
-            return util.NullString, roots, err
+            return rootCipherPath, roots, err
         }
     }
 
-    return rootCipherPath[:len(rootCipherPath)-1], roots, nil
+    return rootCipherPath, roots, nil
 }
 
 func createRootFile(parentPath string, dir string, filename string, data string) error {

@@ -102,8 +102,8 @@ func (conf *Configuration) isEmpty() bool {
 }
 
 // 获取Crypter字段的密文信息
-func getEncryptCryptKey(workCryptKey, rootCryptKey, nonceStr string) (string, error) {
-    cryptData, err := util.AesEncrypt([]byte(workCryptKey), util.GCM, rootCryptKey, nonceStr)
+func getEncryptCryptKey(workCryptKey, rootCryptKey, nonceStr []byte) (string, error) {
+    cryptData, err := util.AesEncrypt(workCryptKey, rootCryptKey, nonceStr, util.GCM)
     if err != nil {
         return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
@@ -111,12 +111,12 @@ func getEncryptCryptKey(workCryptKey, rootCryptKey, nonceStr string) (string, er
 }
 
 // 获取Crypter字段的明文信息
-func getDecryptCryptKey(encryptCryptKey, rootCryptKey, nonceStr string) (string, error) {
-    decode, err := util.Base64Decode(encryptCryptKey)
+func getDecryptCryptKey(configuration Configuration, rootCryptKey []byte) (string, error) {
+    decode, err := util.Base64Decode(configuration.Crypter)
     if err != nil {
         return util.NullString, err
     }
-    plainText, err := util.AesDecrypt(decode, util.GCM, rootCryptKey, nonceStr)
+    plainText, err := util.AesDecrypt(decode, rootCryptKey, []byte(configuration.Nonce), util.GCM)
     if err != nil {
         return util.NullString, err
     }
@@ -237,7 +237,7 @@ func GetConfiguration() (Configuration, error) {
     }
 
     rootCryptKey := util.CreateCryptKey(cipherKey.roots, configuration.Nonce)
-    cryptKey, err := getDecryptCryptKey(configuration.Crypter, rootCryptKey, configuration.Nonce)
+    cryptKey, err := getDecryptCryptKey(configuration, []byte(rootCryptKey))
     if err != nil {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR)))
         return configuration, util.CliError.FormatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR))
@@ -303,7 +303,7 @@ func getInitParam(paramMap meta.UserParams, paramKey string) error {
         if inputStr == util.NullString {
             return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, paramKey))
         }
-        if err := checkAKSKLen(paramKey, inputStr); err != nil {
+        if err := checkAKSKLen(paramKey, []byte(inputStr)); err != nil {
             return util.UseError.FormatError(err)
         }
     }
@@ -362,7 +362,7 @@ func InteractiveInitConfig(params meta.UserParams) {
     NormalInit(paramMap)
 }
 
-func isNeedInit(cipherPath, configPath, rootPath string) bool {
+func isNeedInit(ciJsonPath, configPath, rootPath string) bool {
     if util.CheckCloudShell() {
         util.WarnWithOutLineWrap(util.GetMessage(util.MSG_ASK_SURE_INITIALIZE_CLOUDSHELL))
     } else {
@@ -377,7 +377,7 @@ func isNeedInit(cipherPath, configPath, rootPath string) bool {
         util.Warnln(util.GetMessage(util.MSG_CANCELED_INITIALIZE))
         return false
     }
-    util.RemovePath(cipherPath, configPath, rootPath)
+    util.RemovePath(ciJsonPath, configPath, rootPath)
     return true
 }
 
@@ -578,7 +578,8 @@ func processSensitiveValue(profile *Profile) error {
         if err != nil {
             return err
         }
-        profile.AccessKeyId = util.Anonymize(accessKey)
+        profile.AccessKeyId = util.Anonymize([]byte(accessKey))
+        util.ClearStringMemory(accessKey)
     }
     if profile.SecretAccessKey != util.NullString {
         profile.SecretAccessKey = util.AnonymousString

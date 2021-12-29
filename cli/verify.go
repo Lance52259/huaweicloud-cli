@@ -398,8 +398,8 @@ func checkAndSetParamValue(upItem *interface{}, index int, paramKey string, para
 
 }
 
-func getAndCheckArrayIdx(paraName, key string) (int, error) {
-    arrayIdx, err := strconv.Atoi(key)
+func getAndCheckArrayIdx(paraName, index string) (int, error) {
+    arrayIdx, err := strconv.Atoi(index)
     if err != nil || arrayIdx < 0 {
         return arrayIdx, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_ARRAY_INDEX_INVALID_ERROR, paraName))
     }
@@ -459,18 +459,19 @@ func hasDuplicateParam(inputParams []string) error {
 
 // 校验补全时的参数格式和是否重复
 func checkCompParamFormatAndDup(inputParams []string, currentParam string) bool {
+    tempInputParams := inputParams
     if isParam(currentParam) && strings.Contains(currentParam, util.EqualSign) {
-        inputParams = append(inputParams, currentParam)
+        tempInputParams = append(tempInputParams, currentParam)
     }
     // 校验参数是否重复
-    err := hasDuplicateParam(inputParams)
+    err := hasDuplicateParam(tempInputParams)
     if err != nil {
         return false
     }
-    if util.IsHelp(inputParams) {
+    if util.IsHelp(tempInputParams) {
         return true
     }
-    for _, v := range inputParams {
+    for _, v := range tempInputParams {
         if !checkParamFormat(v) {
             return false
         }
@@ -578,10 +579,10 @@ func setTimeoutByCondition(context *Context, standardTimeoutParam string) (*meta
     return timeoutValue, err
 }
 
-func setTimeout(key, standardTimeoutParam string, value *meta.UserParamValue) error {
+func setTimeout(paramName, standardTimeoutParam string, value *meta.UserParamValue) error {
     timeout, err := strconv.Atoi(value.Value)
     if err != nil || timeout <= 0 {
-        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, key, fmt.Sprintf("Min.: %d", config.MinTimeout)))
+        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramName, fmt.Sprintf("Min.: %d", config.MinTimeout)))
     }
     config.TimeoutMap[standardTimeoutParam] = time.Duration(timeout) * time.Second
     value.IntValue = timeout

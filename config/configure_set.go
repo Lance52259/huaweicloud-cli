@@ -104,7 +104,7 @@ func setAuthParam(paramMap meta.UserParams, profile *Profile) error {
         return err
     }
     xAuthTokenKey, xAuthTokenValue := GetReservedParamValue(paramMap, XAuthToken)
-    err = profile.SetEncryptToken(xAuthTokenKey, xAuthTokenValue.Value)
+    err = profile.SetEncryptToken(xAuthTokenKey, []byte(xAuthTokenValue.Value))
     if err != nil {
         util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
         return util.CliError.FormatError(err)
@@ -127,14 +127,14 @@ func SetAKSKAuthParam(paramMap meta.UserParams, profile *Profile) error {
     accessParamKey, accessParamValue := GetReservedParamValue(paramMap, AccessKey)
     secretParamKey, secretParamValue := GetReservedParamValue(paramMap, SecretKey)
     if accessParamKey != util.NullString && secretParamKey != util.NullString {
-        if err := checkOldAkSk(accessParamValue.Value, secretParamValue.Value, profile); err != nil {
+        if err := checkOldAkSk([]byte(accessParamValue.Value), []byte(secretParamValue.Value), profile); err != nil {
             return util.CliError.FormatError(err)
         }
-        if err := profile.SetEncryptAkAndSk(accessParamKey, accessParamValue.Value, secretParamKey, secretParamValue.Value); err != nil {
+        if err := profile.SetEncryptAkAndSk(accessParamKey, secretParamKey, []byte(accessParamValue.Value), []byte(secretParamValue.Value)); err != nil {
             return util.CliError.FormatError(err)
         }
         securityTokenKey, securityTokenValue := GetReservedParamValue(paramMap, SecurityToken)
-        if err := profile.SetEncryptSecurityToken(securityTokenKey, securityTokenValue.Value); err != nil {
+        if err := profile.SetEncryptSecurityToken(securityTokenKey, []byte(securityTokenValue.Value)); err != nil {
             return util.CliError.FormatError(err)
         }
     }
@@ -142,7 +142,7 @@ func SetAKSKAuthParam(paramMap meta.UserParams, profile *Profile) error {
 }
 
 // 如果要修改AK/SK,需要校验之前的AK/SK参数
-func checkOldAkSk(accessParamValue, secretParamValue string, profile *Profile) error {
+func checkOldAkSk(accessParamValue, secretParamValue []byte, profile *Profile) error {
     if len(profile.AccessKeyId) == 0 {
         return nil
     }
@@ -154,11 +154,12 @@ func checkOldAkSk(accessParamValue, secretParamValue string, profile *Profile) e
     if err != nil {
         return err
     }
-    if accessKeyId == accessParamValue && secretAccessKey == secretParamValue {
+    if accessKeyId == string(accessParamValue) && secretAccessKey == string(secretParamValue) {
         return nil
     }
 
-    accessKey := util.Anonymize(accessKeyId)
+    accessKey := util.Anonymize([]byte(accessKeyId))
+    util.ClearStringMemory(accessKeyId, secretAccessKey)
     util.Warnln(util.GetMessageWithOneParam(util.MSG_AKSK_OVERWRITE_TIP, accessKey))
     return nil
 }
@@ -200,7 +201,7 @@ func saveConfiguration(configuration Configuration) error {
     nonceStr = configuration.Nonce
     rootCryptKey := util.CreateCryptKey(cipherKey.roots, nonceStr)
     decryptCryptKey := configuration.Crypter
-    cryptKey, err := getEncryptCryptKey(decryptCryptKey, rootCryptKey, nonceStr)
+    cryptKey, err := getEncryptCryptKey([]byte(decryptCryptKey), []byte(rootCryptKey), []byte(nonceStr))
     if err != nil {
         util.CLIDebug("Failed to obtain message when saving configuration file.")
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR)))
@@ -225,6 +226,7 @@ func saveConfiguration(configuration Configuration) error {
         }
         return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
     }
+    util.ClearStringMemory(decryptCryptKey, rootCryptKey, cryptKey)
     return nil
 }
 

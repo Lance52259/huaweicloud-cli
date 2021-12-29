@@ -81,8 +81,8 @@ func IsPathExist(paths ...string) bool {
 }
 
 // 判断map中某个key是否存在及它的值是否为空
-func IsKeyEmpty(paramMap map[string]string, key string) bool {
-    paramValue, ok := paramMap[key]
+func IsKeyEmpty(paramMap map[string]string, targetParam string) bool {
+    paramValue, ok := paramMap[targetParam]
     return !ok || paramValue == util.NullString
 }
 

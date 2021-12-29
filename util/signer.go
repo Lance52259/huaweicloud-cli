@@ -17,15 +17,15 @@ import (
 var obsNecessaryHeader = []string{headerContentMd5, HeaderContentType, headerDateLower}
 
 // 生成AKSK模式下凭证
-func GetCredentialAKSK(request *http.Request, accessKey string, secretKey, securityToken string) error {
+func GetCredentialAKSK(request *http.Request, accessKey, secretKey, securityToken []byte) error {
     if len(accessKey) == 0 || len(secretKey) == 0 {
         return UseError.FormatError(GetMessageWithTwoParam(MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, "AKSK", "cli-access-key,cli-secret-key"))
     }
     if len(securityToken) > 0 {
         // 添加临时token：临时token必须和临时AKSK同时使用
-        request.Header.Add(SecurityTokenHeader, securityToken)
+        request.Header.Add(SecurityTokenHeader, string(securityToken))
     }
-    signer := sign.Signer{Key: accessKey, Secret: secretKey}
+    signer := sign.Signer{Key: string(accessKey), Secret: string(secretKey)}
     err := signer.Sign(request)
     if err != nil {
         return CliError.FormatError(fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR)))
@@ -150,13 +150,13 @@ func getStringToSign(method, canonicalizeHeader, canonicalizeUrl string) string 
     return strings.Join([]string{method, NewlineSeparator, canonicalizeHeader, NewlineSeparator, canonicalizeUrl}, NullString)
 }
 
-func doSignature(secretKey, method, canonicalizeHeader, canonicalizeUrl string) string {
+func doSignature(secretKey []byte, method, canonicalizeHeader, canonicalizeUrl string) string {
     stringToSign := getStringToSign(method, canonicalizeHeader, canonicalizeUrl)
-    return Base64Encode(hmacSha1([]byte(secretKey), []byte(stringToSign)))
+    return Base64Encode(hmacSha1(secretKey, []byte(stringToSign)))
 }
 
 // 生成OBS_AKSK模式下凭证
-func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, securityToken, debugRequestHost string) error {
+func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, securityToken []byte, debugRequestHost string) error {
     if len(accessKey) == 0 || len(secretKey) == 0 {
         return UseError.FormatError(GetMessage(MSG_OBS_SERVICE_CREDENTIAL_ERROR))
     }
@@ -170,12 +170,12 @@ func GetCredentialOBSAKSK(request *http.Request, accessKey, secretKey, securityT
     }
     if len(securityToken) > 0 {
         // 添加临时token：临时token必须和临时AKSK同时使用
-        request.Header.Add(HeaderStsTokenObs, securityToken)
+        request.Header.Add(HeaderStsTokenObs, string(securityToken))
     }
     canonicalizeHeader := getCanonicalizeHeader(request.Header)
     canonicalizeResource := getCanonicalizeResource(request.URL)
     signature := doSignature(secretKey, request.Method, canonicalizeHeader, canonicalizeResource)
-    authorization := fmt.Sprintf("%s %s:%s", obsAuthPrefix, accessKey, signature)
+    authorization := fmt.Sprintf("%s %s:%s", obsAuthPrefix, string(accessKey), signature)
     request.Header.Add(HeaderAuth, authorization)
     return nil
 }

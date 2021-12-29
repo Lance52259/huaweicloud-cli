@@ -327,7 +327,7 @@ func TestDoConfigureCmd(t *testing.T) {
         ConnectTimeout:   5,
         ReadTimeout:      10}
     expectProfile.SetConfiguration(&conf)
-    err = expectProfile.SetEncryptAkAndSk(config.AccessKeyWithCli, expectProfile.AccessKeyId, config.SecretKeyWithCli, expectProfile.SecretAccessKey)
+    err = expectProfile.SetEncryptAkAndSk(config.AccessKeyWithCli, config.SecretKeyWithCli, []byte(expectProfile.AccessKeyId), []byte(expectProfile.SecretAccessKey))
     assert.Nil(t, err)
     if err != nil {
         return
@@ -364,7 +364,7 @@ func TestDoConfigureCmdDelete(t *testing.T) {
     assert.Nil(t, err)
     expectProfile := config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, SkipSecureVerify: config.TrueStr}
     expectProfile.SetConfiguration(&conf)
-    err = expectProfile.SetEncryptToken(config.XAuthTokenWithCli, expectProfile.XAuthToken)
+    err = expectProfile.SetEncryptToken(config.XAuthTokenWithCli, []byte(expectProfile.XAuthToken))
     assert.Nil(t, err)
     expectProfile.SetConfiguration(nil)
     profile.SetConfiguration(nil)
