@@ -223,7 +223,7 @@ func TestChangeAgencyProfileToTokenProfile(t *testing.T) {
     cliContext.command.customProfile = &config.Profile{ProfileName: "agency", AgencyDomainId: "domainIdxxxxxxxxxxxxxxxxxxxxx001", AgencyName: "TEST", SourceProfile: "testBB"}
     err := changeAgencyProfileToTokenProfile(cliContext, profile, regionValue)
     assert.NotNil(t, err)
-    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, "agency", "agency"))
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, "agency", "agency")))
     cliContext.command.customProfile.AuthMode = meta.Agency
     err = changeAgencyProfileToTokenProfile(cliContext, profile, regionValue)
     assert.NotNil(t, err)
