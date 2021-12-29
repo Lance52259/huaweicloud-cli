@@ -94,7 +94,6 @@ func verificationSkipSecureVerify() (bool, error) {
     return ClientSkipSecureVerify.isSkipSecureVerify, nil
 }
 
-
 // 跳过证书时，记录日志
 func recordSkipLog() {
     tempCommand := ClientSkipSecureVerify.command
@@ -182,7 +181,11 @@ func sendSimpleRequest(request *http.Request, readTimeout, connectTimeout time.D
     if err != nil {
         return nil, err
     }
-    request.Header.Add(config.UserAgentKey, fmt.Sprintf(config.UserAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
+    if util.CheckCloudShell() {
+        request.Header.Add(config.UserAgentKey, fmt.Sprintf(config.UserAgentCloudShell, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
+    } else {
+        request.Header.Add(config.UserAgentKey, fmt.Sprintf(config.UserAgentHcloud, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
+    }
     return client.Do(request)
 }
 
@@ -193,7 +196,11 @@ func sendRequest(request *http.Request, retryCount int) (*http.Response, error) 
     } else {
         retryCount = 0
     }
-    request.Header.Add(config.UserAgentKey, fmt.Sprintf(config.UserAgentValue, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
+    if util.CheckCloudShell() {
+        request.Header.Add(config.UserAgentKey, fmt.Sprintf(config.UserAgentCloudShell, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
+    } else {
+        request.Header.Add(config.UserAgentKey, fmt.Sprintf(config.UserAgentHcloud, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
+    }
     client, err := BuildHttpClient(true, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
     if err != nil {
         return nil, err

@@ -124,7 +124,7 @@ func configDictEN() {
     dictEN[MSG_CONFIG_AKSK_MUST_ERROR] = "Parameters %s must be specified at the same time."
     dictEN[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR] = "cli-domain-id is required for access to global services using AK/SK. Add this parameter or run `hcloud configure set` to configure it."
     dictEN[MSG_CONFIG_INIT_SUCCESS] = "*****          Initialization successful           *****"
-    dictEN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "When adding a profile, enter authentication parameters for any of [agency|AKSK|token] or specify '--cli-mode=ecsAgency'."
+    dictEN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "When adding a profile, enter authentication parameters for any of [AKSK|token]."
     dictEN[MSG_CONFIG_ENUM_UNSUPPORT_ERROR] = "The value of %s is not supported. Supported: %s"
     dictEN[MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS] = "Profile %s deleted. The default profile is %s."
     dictEN[MSG_CONFIG_PROFILE_DELETE_SUCCESS] = "Profiles deleted."
@@ -423,10 +423,6 @@ func customDictEN() {
 }
 
 func agencyDictEN() {
-    dictEN[MSG_AGENCY_DOMAIN_ID_USAGE_TIP] = "Account ID of delegating party, which must be used with cli-agency-name."
-    dictEN[MSG_AGENCY_DOMAIN_NAME_USAGE_TIP] = "Account name of delegating party, which must be used with cli-agency-name."
-    dictEN[MSG_AGENCY_NAME_USAGE_TIP] = "Agency name, which must be used with cli-agency-domain-id or cli-agency-domain-name."
-    dictEN[MSG_SOURCE_PROFILE_USAGE_TIP] = "The profile that stores the authentication information of the delegated party."
     dictEN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR] = "Profile %s in agency mode cannot be used as cli-source-profile."
     dictEN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR] = "In %s authentication mode, profile %s cannot be used as cli-source-profile."
     dictEN[MSG_DELEGATED_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR] = "AK/SK cannot be used for authentication of the delegated party."

@@ -124,7 +124,7 @@ func configDictCN() {
     dictCN[MSG_CONFIG_AKSK_MUST_ERROR] = "参数%s必须同时输入"
     dictCN[MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR] = "使用AK/SK模式访问全局服务,缺少必填参数cli-domain-id.请添加该参数,或使用`hcloud configure set`配置cli-domain-id"
     dictCN[MSG_CONFIG_INIT_SUCCESS] = "*****                初始化配置成功                *****"
-    dictCN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "新增配置项时,请输入[agency|AKSK|token]认证模式相关的认证参数,或指定'--cli-mode=ecsAgency'"
+    dictCN[MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR] = "新增配置项时,请输入[AKSK|token]认证模式相关的认证参数"
     dictCN[MSG_CONFIG_ENUM_UNSUPPORT_ERROR] = "不支持%s的值,支持的值为:%s"
     dictCN[MSG_CONFIG_SPECIFIED_PROFILE_DELETE_SUCCESS] = "删除配置项%s成功,默认配置项为%s"
     dictCN[MSG_CONFIG_PROFILE_DELETE_SUCCESS] = "删除配置成功"
@@ -423,10 +423,6 @@ func customDictCN() {
 }
 
 func agencyDictCN() {
-    dictCN[MSG_AGENCY_DOMAIN_ID_USAGE_TIP] = "委托方的账号ID,必须和cli-agency-name同时使用"
-    dictCN[MSG_AGENCY_DOMAIN_NAME_USAGE_TIP] = "委托方的账号名称,必须和cli-agency-name同时使用"
-    dictCN[MSG_AGENCY_NAME_USAGE_TIP] = "委托名称,必须和cli-agency-domain-id或cli-agency-domain-name同时使用"
-    dictCN[MSG_SOURCE_PROFILE_USAGE_TIP] = "保存被委托方认证信息的配置项"
     dictCN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR] = "不支持agency模式的配置项%s作为cli-source-profile"
     dictCN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR] = "暂不支持%s模式的配置项%s作为cli-source-profile"
     dictCN[MSG_DELEGATED_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR] = "暂不支持以AK/SK作为被委托方的认证信息"

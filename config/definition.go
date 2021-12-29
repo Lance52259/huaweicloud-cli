@@ -128,7 +128,7 @@ const (
     UserAgentKey               = "User-Agent"
     CLIShortName               = "HCloud CLI"
     CustomPrefix               = "custom."
-    maxInputCommandLen         = 16*1024
+    maxInputCommandLen         = 16 * 1024
 )
 
 var (
@@ -137,6 +137,8 @@ var (
     DepositoryUrl         string
     DevStarTemplateDomain string
     DevStarDomain         string
+    SupportBaseUrlEn      string
+    SupportBaseUrlCn      string
     SupportBaseUrl        string
 )
 
@@ -151,10 +153,11 @@ var (
     ApiUrlBackup             = ApiExplorerBackup + "/v3/apis/detail"
     DevStarUrl               = DevStarDomain + "/DevStarServer"
     TemplateUrl              = DevStarTemplateDomain + "/template"
-    SupportAuthUrl           = SupportBaseUrl + "/usermanual-hcli/hcli_09.html"
+    SupportAuthUrl           string
     IsGlobalService          = false
     IsMutual                 = false // 是否是无交互模式
-    UserAgentValue           = "HCloud/%s ( %s, %s )"
+    UserAgentHcloud          = "HCloud-CLI/%s ( %s, %s )"
+    UserAgentCloudShell      = "CloudShell-CLI/%s ( %s, %s )"
     NonParam                 []string
     ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
         SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount,
@@ -165,8 +168,7 @@ var (
     LogCmd              = []string{SetOperation, ShowOperation}
     configureInitParams = []string{AccessKey, SecretKey, Region}
     ConfigureSetParams  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
-        Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify,
-        AgencyDomainName, AgencyDomainId, AgencyName, SourceProfile}
+        Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify}
     configureShowParams      = []string{ProfileField, CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
     ConfigureListParams      = []string{CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
     ConfigureDeleteParams    = []string{ProfileField, CustomFlag, customKey}
@@ -176,12 +178,12 @@ var (
     BoolTypeParams           = []string{CustomFlagWithCli, SkipSecureVerify}
     LevelList                = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
     LangList                 = []string{util.LangCn, util.LangEn}
-    ModeList                 = []string{"AKSK", "token", "agency", "ecsAgency"}
+    ModeList                 = []string{"AKSK", "token"}
     BoolValueList            = []string{FalseStr, TrueStr}
     TemplateListParams       = []string{ProfileField, SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter, ReadTimeout, ConnectTimeout}
     TemplateDownloadParams   = []string{TemplateId, DownloadPath, ProfileField, SkipSecureVerify, ReadTimeout, ConnectTimeout}
     UpdateParams             = []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
-    NewCliSysParams          = []string{SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, AgencyDomainId, AgencyDomainName, AgencyName, SourceProfile}
+    NewCliSysParams          = []string{SkipSecureVerify, util.OutputWithCli, util.QueryWithCli}
     OutputFormatList         = []string{util.JsonFormat, util.TableFormat, util.TsvFormat}
     DelegatingAuthentication = []string{AgencyDomainId, AgencyDomainName, AgencyName}
     AgencyAuthentication     = []string{AgencyDomainId, AgencyDomainName, AgencyName, SourceProfile}

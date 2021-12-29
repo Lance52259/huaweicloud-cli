@@ -117,7 +117,7 @@ func checkAndGetAuthYaml(apiName string, getTokenCtx *Context, regionValue *meta
     tempLang := util.RequestHeaderLang
     operationList, err := isOperationValid(authCommand)
     if err != nil {
-        if util.RequestHeaderLang == util.RequestHeaderCn {
+        if util.RequestHeaderLang == util.RequestHeaderCn || internationalFlag == config.TrueStr {
             return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, apiName))
         }
         util.RequestHeaderLang = util.RequestHeaderCn
@@ -272,7 +272,10 @@ func getIamToken(authParam meta.UserParams, hasProjectIdParam bool, profile *con
     if err != nil {
         return err
     }
-    return profile.SetEncryptToken(config.XAuthTokenWithCli, []byte(token))
+    if err = profile.SetEncryptToken(config.XAuthTokenWithCli, []byte(token)); err != nil {
+        return util.CliError.FormatError(err)
+    }
+    return nil
 }
 
 // 用原有token换取调用接口的token

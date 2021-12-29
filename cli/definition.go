@@ -59,12 +59,12 @@ const (
 )
 
 var (
-    // 用户手册链接
-    supportHomeUrl              = config.SupportBaseUrl + "/productdesc-hcli/hcli_01.html"
-    supportJsonInputUrl         = config.SupportBaseUrl + "/usermanual-hcli/hcli_05_12.html"
     codelabsListCodeSamples     = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI"
     codelabsDownloadTemplateUrl = config.DevStarDomain + "/DevStarServer/v2/templates/{template_id}/zip/download"
     ecsAgencyAKSKUrl            string
+    // 用户手册链接
+    supportHomeUrl      string
+    supportJsonInputUrl string
 )
 
 type SkipSecureVerify struct {
@@ -285,7 +285,7 @@ var (
         config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
         config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
         config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli,
-        config.SkipSecureVerify, config.AgencyDomainId, config.AgencyDomainName, config.AgencyName, config.SourceProfile}
+        config.SkipSecureVerify}
     commonOptionsForHelp         = []string{config.Help, config.Debug, config.Interactive}
     autoCompleteOperationHelpMap = map[string]func(io.Writer){
         config.On:  autoCompleteOnHelp,
