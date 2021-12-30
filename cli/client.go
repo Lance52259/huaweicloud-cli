@@ -181,12 +181,15 @@ func sendSimpleRequest(request *http.Request, readTimeout, connectTimeout time.D
     if err != nil {
         return nil, err
     }
-    if util.CheckCloudShell() {
-        request.Header.Add(config.UserAgentKey, fmt.Sprintf(config.UserAgentCloudShell, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
-    } else {
-        request.Header.Add(config.UserAgentKey, fmt.Sprintf(config.UserAgentHcloud, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
-    }
+    request.Header.Add(config.UserAgentKey, getUserAgentValue())
     return client.Do(request)
+}
+
+func getUserAgentValue() string {
+    if util.CheckCloudShell() {
+        return fmt.Sprintf(config.UserAgentCloudShell, config.GetVersion(), runtime.GOOS, runtime.GOARCH)
+    }
+    return fmt.Sprintf(config.UserAgentHcloud, config.GetVersion(), runtime.GOOS, runtime.GOARCH)
 }
 
 func sendRequest(request *http.Request, retryCount int) (*http.Response, error) {
@@ -196,11 +199,7 @@ func sendRequest(request *http.Request, retryCount int) (*http.Response, error) 
     } else {
         retryCount = 0
     }
-    if util.CheckCloudShell() {
-        request.Header.Add(config.UserAgentKey, fmt.Sprintf(config.UserAgentCloudShell, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
-    } else {
-        request.Header.Add(config.UserAgentKey, fmt.Sprintf(config.UserAgentHcloud, config.GetVersion(), runtime.GOOS, runtime.GOARCH))
-    }
+    request.Header.Add(config.UserAgentKey, getUserAgentValue())
     client, err := BuildHttpClient(true, config.TimeoutMap[config.ReadTimeout], config.TimeoutMap[config.ConnectTimeout])
     if err != nil {
         return nil, err

@@ -114,17 +114,9 @@ func buildExchangeTokenCtx(hasProjectIdParam bool, changeTokenCtx *Context, regi
 
 func checkAndGetAuthYaml(apiName string, getTokenCtx *Context, regionValue *meta.UserParamValue) error {
     authCommand := &Command{service: iamServer, operation: apiName, isAutoComplete: util.InteractiveMode}
-    tempLang := util.RequestHeaderLang
     operationList, err := isOperationValid(authCommand)
     if err != nil {
-        if util.RequestHeaderLang == util.RequestHeaderCn || internationalFlag == config.TrueStr {
-            return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, apiName))
-        }
-        util.RequestHeaderLang = util.RequestHeaderCn
-        operationList, err = isOperationValid(authCommand)
-        if err != nil {
-            return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, apiName))
-        }
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, apiName))
     }
     authCommand.isMultiple = operationList.IsMultiple
     region := regionValue
@@ -136,7 +128,6 @@ func checkAndGetAuthYaml(apiName string, getTokenCtx *Context, regionValue *meta
     if err != nil {
         return err
     }
-    util.RequestHeaderLang = tempLang
     if len(getTokenCtx.bodyParams) > 0 {
         if err = getAuthTemplate(authCommand.definition, getTokenCtx.bodyParams); err != nil {
             return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_API_PARAM_CHANGED_ERROR, apiName))
