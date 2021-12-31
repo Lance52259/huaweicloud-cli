@@ -63,6 +63,7 @@ func Executor(s string) {
     util.SetCLIWorkMode(args)
     SetCliIsMutual(args)
     config.SetLanguage()
+    SetSupport()
     util.SetRequestHeaderLang()
     SetCliLogger()
     resetTimeoutMap()

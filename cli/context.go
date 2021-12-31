@@ -597,6 +597,17 @@ func SetInnerFlag() {
     util.InnerFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
 }
 
+// 赋值support正确的文档地址
+func SetSupport() {
+    config.SupportBaseUrl = config.SupportBaseUrlCn
+    if util.Language == util.LangEn {
+        config.SupportBaseUrl = config.SupportBaseUrlEn
+    }
+    supportHomeUrl = config.SupportBaseUrl + "/productdesc-hcli/hcli_01.html"
+    supportJsonInputUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_05_12.html"
+    config.SupportAuthUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_09.html"
+}
+
 // 检查当前入参是否是CLI系统参数
 func checkIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
     for _, reservedParam := range config.ConflictReservedParamLib {

@@ -43,7 +43,7 @@ var cliHelp = `参数选项:
   --cli-profile
     指定配置项,缺省时使用默认配置项
   --cli-mode
-    认证模式[AKSK|token|agency|ecsAgency]
+    认证模式[AKSK|token]
   --cli-jsonInput
     通过JSON文件方式传入参数
   --cli-connect-timeout
@@ -60,14 +60,6 @@ var cliHelp = `参数选项:
     table输出时,是否打印行号
   --cli-skip-secure-verify
     跳过https请求证书验证(不建议)
-  --cli-agency-domain-id
-    委托方的账号ID,必须和cli-agency-name同时使用
-  --cli-agency-domain-name
-    委托方的账号名称,必须和cli-agency-name同时使用
-  --cli-agency-name
-    委托名称,必须和cli-agency-domain-id或cli-agency-domain-name同时使用
-  --cli-source-profile
-    保存被委托方认证信息的配置项
 `
 
 func TestOptionHelpWithTrueParam(t *testing.T) {
