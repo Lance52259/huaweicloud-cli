@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package config
 
 import (
@@ -56,27 +56,32 @@ func changeProfiles(configuration *Configuration) (newProfiles []Profile, err er
             ReadTimeout:    profile.ReadTimeout,
             ConnectTimeout: profile.ConnectTimeout,
             RetryCount:     profile.RetryCount}
-        newProfile.AccessKeyId, err = profile.GetEncryptAccessKeyId()
+        accessKeyId, err := profile.GetEncryptAccessKeyId()
         if err != nil {
             util.CLIDebug("Failed to decrypt AK when changing nonce.")
             return nil, err
         }
-        newProfile.SecretAccessKey, err = profile.GetEncryptSecretAccessKey()
+        newProfile.AccessKeyId = string(accessKeyId)
+        secretAccessKey, err := profile.GetEncryptSecretAccessKey()
         if err != nil {
             util.CLIDebug("Failed to decrypt SK when changing nonce.")
             return nil, err
         }
-        newProfile.XAuthToken, err = profile.GetEncryptToken()
+        newProfile.SecretAccessKey = string(secretAccessKey)
+        xAuthToken, err := profile.GetEncryptToken()
         if err != nil {
             util.CLIDebug("Failed to decrypt token when changing nonce.")
             return nil, err
         }
-        newProfile.SecurityToken, err = profile.GetEncryptSecurityToken()
+        newProfile.XAuthToken = string(xAuthToken)
+        securityToken, err := profile.GetEncryptSecurityToken()
         if err != nil {
             util.CLIDebug("Failed to decrypt security token when changing nonce.")
             return nil, err
         }
+        newProfile.SecurityToken = string(securityToken)
         newProfiles = append(newProfiles, newProfile)
+        util.ClearByteMemory(accessKeyId, secretAccessKey, xAuthToken, securityToken)
     }
     return newProfiles, nil
 }

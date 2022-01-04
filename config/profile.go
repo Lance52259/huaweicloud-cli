@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package config
 
 import (
@@ -41,19 +41,19 @@ func CreateProfile(profileName string) Profile {
 }
 
 // 获取解密后token
-func (p Profile) GetEncryptToken() (string, error) {
+func (p Profile) GetEncryptToken() ([]byte, error) {
     if p.XAuthToken == util.NullString {
-        return util.NullString, nil
+        return nil, nil
     }
     bytes, err := util.Base64Decode(p.XAuthToken)
     if err != nil {
-        return util.NullString, err
+        return nil, err
     }
     plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
+        return nil, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
-    return string(plainText), nil
+    return plainText, nil
 }
 
 // 设置profile的token
@@ -249,19 +249,19 @@ func (p *Profile) SetEncryptSecurityToken(name string, securityTokenValue []byte
 }
 
 // 获取解密后的临时token
-func (p Profile) GetEncryptSecurityToken() (string, error) {
+func (p Profile) GetEncryptSecurityToken() ([]byte, error) {
     if p.SecurityToken == util.NullString {
-        return util.NullString, nil
+        return nil, nil
     }
     bytes, err := util.Base64Decode(p.SecurityToken)
     if err != nil {
-        return util.NullString, err
+        return nil, err
     }
     plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
+        return nil, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
-    return string(plainText), nil
+    return plainText, nil
 }
 
 // 设置加密的custom参数值
@@ -278,35 +278,35 @@ func (p *Profile) SetEncryptCustomValue(paramName, customValue string) (string, 
 }
 
 // 获取解密后的custom参数值
-func (p Profile) GetEncryptCustomValue(customValue string) (string, error) {
+func (p Profile) GetEncryptCustomValue(customValue string) ([]byte, error) {
     if customValue == util.NullString {
-        return util.NullString, nil
+        return nil, nil
     }
     bytes, err := util.Base64Decode(customValue)
     if err != nil {
-        return util.NullString, err
+        return nil, err
     }
     plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
+        return nil, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
-    return string(plainText), nil
+    return plainText, nil
 }
 
 // 获取解密后的AK
-func (p Profile) GetEncryptAccessKeyId() (string, error) {
+func (p Profile) GetEncryptAccessKeyId() ([]byte, error) {
     if p.AccessKeyId == util.NullString {
-        return util.NullString, nil
+        return nil, nil
     }
     bytes, err := util.Base64Decode(p.AccessKeyId)
     if err != nil {
-        return util.NullString, err
+        return nil, err
     }
     plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
+        return nil, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
-    return string(plainText), nil
+    return plainText, nil
 }
 
 // 设置profile的AKSK,校验并加密AK和SK
@@ -331,19 +331,19 @@ func (p *Profile) SetEncryptAkAndSk(akName, skName string, accessParamValue, sec
 }
 
 // 获取解密后的SK
-func (p *Profile) GetEncryptSecretAccessKey() (string, error) {
+func (p *Profile) GetEncryptSecretAccessKey() ([]byte, error) {
     if p.SecretAccessKey == util.NullString {
-        return util.NullString, nil
+        return nil, nil
     }
     bytes, err := util.Base64Decode(p.SecretAccessKey)
     if err != nil {
-        return util.NullString, err
+        return nil, err
     }
     plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
+        return nil, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
     }
-    return string(plainText), nil
+    return plainText, nil
 }
 
 // 添加配置信息
@@ -388,7 +388,7 @@ func (p Profile) IsValid() error {
     return nil
 }
 
-func (p Profile) GetProfileEncryptAKSK() (accessKeyId, secretAccessKey string, err error) {
+func (p Profile) GetProfileEncryptAKSK() (accessKeyId, secretAccessKey []byte, err error) {
     accessKeyId, err = p.GetEncryptAccessKeyId()
     if err != nil {
         err = fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKey, err.Error()))
@@ -401,7 +401,7 @@ func (p Profile) GetProfileEncryptAKSK() (accessKeyId, secretAccessKey string, e
     return
 }
 
-func (p Profile) GetProfileEncryptAKSKSecToken() (accessKeyId, secretAccessKey, securityToken string, err error) {
+func (p Profile) GetProfileEncryptAKSKSecToken() (accessKeyId, secretAccessKey, securityToken []byte, err error) {
     accessKeyId, secretAccessKey, err = p.GetProfileEncryptAKSK()
     if err != nil {
         return

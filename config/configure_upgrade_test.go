@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package config
 
 import (
@@ -25,10 +25,10 @@ func TestChangeNonce(t *testing.T) {
     assert.True(t, flag)
     akTemp, err := resultProfile.GetEncryptAccessKeyId()
     assert.Nil(t, err)
-    assert.Equal(t, "H9NNFDXXXXXX3SG65MXW", akTemp)
+    assert.Equal(t, "H9NNFDXXXXXX3SG65MXW", string(akTemp))
     skTemp, err := resultProfile.GetEncryptSecretAccessKey()
     assert.Nil(t, err)
-    assert.Equal(t, "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", skTemp)
+    assert.Equal(t, "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", string(skTemp))
 }
 
 func TestDecryptProfileProjectId(t *testing.T) {

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
@@ -261,7 +261,7 @@ func TestExchangeCurrentToken(t *testing.T) {
     assert.NotNil(t, err)
     encryptToken1, err := anonymousProfile.GetEncryptToken()
     assert.Nil(t, err)
-    assert.Equal(t, "abcd", encryptToken1)
+    assert.Equal(t, "abcd", string(encryptToken1))
     config.IsGlobalService = regionParam1
 }
 

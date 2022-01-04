@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package config
 
 import (
@@ -111,17 +111,17 @@ func getEncryptCryptKey(workCryptKey, rootCryptKey, nonceStr []byte) (string, er
 }
 
 // 获取Crypter字段的明文信息
-func getDecryptCryptKey(configuration Configuration, rootCryptKey []byte) (string, error) {
+func getDecryptCryptKey(configuration Configuration, rootCryptKey []byte) ([]byte, error) {
     decode, err := util.Base64Decode(configuration.Crypter)
     if err != nil {
-        return util.NullString, err
+        return nil, err
     }
     plainText, err := util.AesDecrypt(decode, rootCryptKey, []byte(configuration.Nonce), util.GCM)
     if err != nil {
-        return util.NullString, err
+        return nil, err
     }
 
-    return string(plainText), nil
+    return plainText, nil
 }
 
 func deleteConfiguration() {
@@ -243,12 +243,13 @@ func GetConfiguration() (Configuration, error) {
         return configuration, util.CliError.FormatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR))
     }
     // 给configuration的CryptKey字段赋值明文
-    configuration.Crypter = cryptKey
+    configuration.Crypter = string(cryptKey)
     if saveFlag {
         if err = saveConfiguration(configuration); err != nil {
             return configuration, err
         }
     }
+    util.ClearByteMemory(cryptKey)
     return configuration, nil
 }
 
@@ -578,8 +579,8 @@ func processSensitiveValue(profile *Profile) error {
         if err != nil {
             return err
         }
-        profile.AccessKeyId = util.Anonymize([]byte(accessKey))
-        util.ClearStringMemory(accessKey)
+        profile.AccessKeyId = util.Anonymize(accessKey)
+        util.ClearByteMemory(accessKey)
     }
     if profile.SecretAccessKey != util.NullString {
         profile.SecretAccessKey = util.AnonymousString

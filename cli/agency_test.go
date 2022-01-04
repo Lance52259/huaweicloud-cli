@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -69,9 +69,9 @@ func TestGetAgencyCredentialFromResponse(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Equal(t, "63W6LMIxxxxxxxxZBGRT", accessKeyID)
-    assert.Equal(t, "GwebFmYCPUxxxxxxxxxxxxxxxxxxxxxxxxUBy03h", secretKeyID)
-    assert.Equal(t, "gQpxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxjbi", securityToken)
+    assert.Equal(t, "63W6LMIxxxxxxxxZBGRT", string(accessKeyID))
+    assert.Equal(t, "GwebFmYCPUxxxxxxxxxxxxxxxxxxxxxxxxUBy03h", string(secretKeyID))
+    assert.Equal(t, "gQpxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxjbi", string(securityToken))
 
     agencyProfile = &config.Profile{}
     responseBodyMap = map[string]interface{}{}
