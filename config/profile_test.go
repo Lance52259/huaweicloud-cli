@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package config
 
 import (
@@ -66,7 +66,7 @@ func TestProfile_GetEncryptToken(t *testing.T) {
     }
     token, err := p.GetEncryptToken()
     assert.Nil(t, err)
-    assert.Equal(t, "1", token)
+    assert.Equal(t, "1", string(token))
 
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
@@ -100,7 +100,7 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
     assert.Nil(t, err)
     securityToken, err := p.GetEncryptSecurityToken()
     assert.Nil(t, err)
-    assert.Equal(t, paramMap[SecurityTokenWithCli].Value, securityToken)
+    assert.Equal(t, paramMap[SecurityTokenWithCli].Value, string(securityToken))
 
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
@@ -126,7 +126,7 @@ func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
     assert.Nil(t, err)
     secretAccessKey, err := p.GetEncryptSecretAccessKey()
     assert.Nil(t, err)
-    assert.Equal(t, paramMap[SecretKey].Value, secretAccessKey)
+    assert.Equal(t, paramMap[SecretKey].Value, string(secretAccessKey))
 
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
@@ -142,7 +142,7 @@ func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
     assert.Nil(t, err)
     accessKeyId, err := p.GetEncryptAccessKeyId()
     assert.Nil(t, err)
-    assert.Equal(t, paramMap[AccessKey].Value, accessKeyId)
+    assert.Equal(t, paramMap[AccessKey].Value, string(accessKeyId))
 
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
@@ -163,7 +163,7 @@ func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
     assert.Nil(t, err)
     secretAccessKey, err := p.GetEncryptSecretAccessKey()
     assert.Nil(t, err)
-    assert.Equal(t, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX02", secretAccessKey)
+    assert.Equal(t, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX02", string(secretAccessKey))
 
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
@@ -193,7 +193,7 @@ func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Equal(t, "TESTACCESSKEYIDXXX02", accessKeyId)
+    assert.Equal(t, "TESTACCESSKEYIDXXX02", string(accessKeyId))
 
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
@@ -227,14 +227,14 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Equal(t, "securityToken", securityToken)
+    assert.Equal(t, "securityToken", string(securityToken))
     _ = tempProfile.SetEncryptSecurityToken(SecurityToken, []byte("securityTokenNew"))
     securityToken, err = tempProfile.GetEncryptSecurityToken()
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    assert.Equal(t, "securityTokenNew", securityToken)
+    assert.Equal(t, "securityTokenNew", string(securityToken))
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
 }
@@ -255,7 +255,7 @@ func TestProfile_SetEncryptToken(t *testing.T) {
     _ = p.SetEncryptToken(XAuthToken, []byte("tokenNew"))
     token, err := p.GetEncryptToken()
     assert.Nil(t, err)
-    assert.Equal(t, "tokenNew", token)
+    assert.Equal(t, "tokenNew", string(token))
 
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)

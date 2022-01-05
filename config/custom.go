@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package config
 
 import (
@@ -243,7 +243,8 @@ func GetCustomParamValue(profile Profile, paramKey string, customParam *meta.Use
         if err != nil {
             return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey, err.Error()))
         }
-        customParam.Value = value
+        customParam.Value = string(value)
+        util.ClearByteMemory(value)
     } else {
         customParam.Value = custom.Value
     }

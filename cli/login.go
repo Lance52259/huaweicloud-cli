@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
@@ -80,13 +80,13 @@ func replaceExchangeTokenParam(hasProjectIdParam bool, profile *config.Profile) 
         return params, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, err.Error()))
     }
 
-    if tempToken == util.NullString {
+    if tempToken == nil {
         return params, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))
     }
 
     paramMap := make(map[string]string)
     buildExchangeTokenMap(paramMap)
-    params[paramMap[config.XAuthToken]] = &meta.UserParamValue{Value: tempToken, IsCustom: false, IsEncrypt: true, HasParsed: true}
+    params[paramMap[config.XAuthToken]] = &meta.UserParamValue{Value: string(tempToken), IsCustom: false, IsEncrypt: true, HasParsed: true}
     if config.IsGlobalService {
         return params, nil
     }
@@ -266,6 +266,7 @@ func getIamToken(authParam meta.UserParams, hasProjectIdParam bool, profile *con
     if err = profile.SetEncryptToken(config.XAuthTokenWithCli, []byte(token)); err != nil {
         return util.CliError.FormatError(err)
     }
+    util.ClearStringMemory(token)
     return nil
 }
 
@@ -286,6 +287,7 @@ func exchangeCurrentToken(hasProjectId bool, profile *config.Profile, regionValu
     if err := profile.SetEncryptToken(config.XAuthToken, []byte(token)); err != nil {
         return util.CliError.FormatError(err)
     }
+    util.ClearStringMemory(token)
     util.CLIDebug("Token exchanged.")
     return nil
 }
@@ -297,17 +299,18 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
         if err != nil {
             return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthToken, err.Error()))
         }
-        if token == util.NullString {
+        if token == nil {
             return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), config.XAuthTokenWithCli))
         }
-        request.Header.Add(config.XAuthToken, token)
+        request.Header.Add(config.XAuthToken, string(token))
+        util.ClearByteMemory(token)
     case meta.ObsAkSk:
         accessKeyId, secretAccessKey, securityToken, obsAkSkErr := currentProfile.GetProfileEncryptAKSKSecToken()
         if obsAkSkErr != nil {
             return util.UseError.FormatError(obsAkSkErr)
         }
-        err = util.GetCredentialOBSAKSK(request, []byte(accessKeyId), []byte(secretAccessKey), []byte(securityToken), debugRequestHost)
-        util.ClearStringMemory(accessKeyId, secretAccessKey, securityToken)
+        err = util.GetCredentialOBSAKSK(request, accessKeyId, secretAccessKey, securityToken, debugRequestHost)
+        util.ClearByteMemory(accessKeyId, secretAccessKey, securityToken)
     case meta.AkSk:
         fallthrough
     default:
@@ -315,8 +318,8 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
         if akSkErr != nil {
             return util.UseError.FormatError(akSkErr)
         }
-        err = util.GetCredentialAKSK(request, []byte(accessKeyId), []byte(secretAccessKey), []byte(securityToken))
-        util.ClearStringMemory(accessKeyId, secretAccessKey, securityToken)
+        err = util.GetCredentialAKSK(request, accessKeyId, secretAccessKey, securityToken)
+        util.ClearByteMemory(accessKeyId, secretAccessKey, securityToken)
     }
 
     return err

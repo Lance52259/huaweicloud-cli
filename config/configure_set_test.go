@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package config
 
 import (
@@ -84,7 +84,7 @@ func TestSetAKSKAuthParam(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Equal(t, "test", accessKeyId)
+    assert.Equal(t, "test", string(accessKeyId))
     delete(userParam, AccessKeyWithCli)
     delete(userParam, SecretKeyWithCli)
     userParam[SecurityTokenWithCli] = &meta.UserParamValue{Value: "test1", HasParsed: true}
@@ -95,7 +95,7 @@ func TestSetAKSKAuthParam(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Equal(t, "test", security)
+    assert.Equal(t, "test", string(security))
 }
 
 func TestWriteConfigureFileToLocal(t *testing.T) {

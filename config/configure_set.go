@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package config
 
 import (
@@ -154,12 +154,12 @@ func checkOldAkSk(accessParamValue, secretParamValue []byte, profile *Profile) e
     if err != nil {
         return err
     }
-    if accessKeyId == string(accessParamValue) && secretAccessKey == string(secretParamValue) {
+    if string(accessKeyId) == string(accessParamValue) && string(secretAccessKey) == string(secretParamValue) {
         return nil
     }
 
-    accessKey := util.Anonymize([]byte(accessKeyId))
-    util.ClearStringMemory(accessKeyId, secretAccessKey)
+    accessKey := util.Anonymize(accessKeyId)
+    util.ClearByteMemory(accessKeyId, secretAccessKey)
     util.Warnln(util.GetMessageWithOneParam(util.MSG_AKSK_OVERWRITE_TIP, accessKey))
     return nil
 }
@@ -226,7 +226,6 @@ func saveConfiguration(configuration Configuration) error {
         }
         return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
     }
-    util.ClearStringMemory(decryptCryptKey, rootCryptKey, cryptKey)
     return nil
 }
 

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package util
 
 import (
@@ -525,17 +525,13 @@ func RenamePath(oldPath, newPath string) {
 
 // 对私密信息进行脱敏处理
 func Anonymize(plainByte []byte) string {
-    var result string
-    plainStr := string(plainByte)
-    if len(plainStr) > 6 {
-        result = plainStr[0:3] + AnonymousString + plainStr[len(plainStr)-3:]
-    } else if len(plainStr) > 2 {
-        result = plainStr[0:1] + strings.Repeat(Asterisk, len(plainStr)-2) + plainStr[len(plainStr)-1:]
+    if len(plainByte) > 6 {
+        return string(plainByte[0:3]) + AnonymousString + string(plainByte[len(plainByte)-3:])
+    } else if len(plainByte) > 2 {
+        return string(plainByte[0:1]) + strings.Repeat(Asterisk, len(plainByte)-2) + string(plainByte[len(plainByte)-1:])
     } else {
-        result = strings.Repeat(Asterisk, len(plainStr))
+        return strings.Repeat(Asterisk, len(plainByte))
     }
-    ClearStringMemory(plainStr)
-    return result
 }
 
 // 判断元素是否在切片中
@@ -605,6 +601,14 @@ func ClearStringMemory(sensitiveData ...string) {
         bs := *(*[]byte)(unsafe.Pointer(&data))
         for i := 0; i < len(bs); i++ {
             bs[i] = 0
+        }
+    }
+}
+
+func ClearByteMemory(sensitiveData ...[]byte) {
+    for _, data := range sensitiveData {
+        for i := 0; i < len(data); i++ {
+            data[i] = 0
         }
     }
 }
