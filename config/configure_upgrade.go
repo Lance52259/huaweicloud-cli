@@ -62,26 +62,29 @@ func changeProfiles(configuration *Configuration) (newProfiles []Profile, err er
             return nil, err
         }
         newProfile.AccessKeyId = string(accessKeyId)
+        util.ClearByteMemory(accessKeyId)
         secretAccessKey, err := profile.GetEncryptSecretAccessKey()
         if err != nil {
             util.CLIDebug("Failed to decrypt SK when changing nonce.")
             return nil, err
         }
         newProfile.SecretAccessKey = string(secretAccessKey)
+        util.ClearByteMemory(secretAccessKey)
         xAuthToken, err := profile.GetEncryptToken()
         if err != nil {
             util.CLIDebug("Failed to decrypt token when changing nonce.")
             return nil, err
         }
         newProfile.XAuthToken = string(xAuthToken)
+        util.ClearByteMemory(xAuthToken)
         securityToken, err := profile.GetEncryptSecurityToken()
         if err != nil {
             util.CLIDebug("Failed to decrypt security token when changing nonce.")
             return nil, err
         }
         newProfile.SecurityToken = string(securityToken)
+        util.ClearByteMemory(securityToken)
         newProfiles = append(newProfiles, newProfile)
-        util.ClearByteMemory(accessKeyId, secretAccessKey, xAuthToken, securityToken)
     }
     return newProfiles, nil
 }
