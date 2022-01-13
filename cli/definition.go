@@ -285,7 +285,7 @@ var (
         config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
         config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
         config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli,
-        config.SkipSecureVerify}
+        config.SkipSecureVerify, config.AgencyDomainId, config.AgencyDomainName, config.AgencyName, config.SourceProfile}
     commonOptionsForHelp         = []string{config.Help, config.Debug, config.Interactive}
     autoCompleteOperationHelpMap = map[string]func(io.Writer){
         config.On:  autoCompleteOnHelp,

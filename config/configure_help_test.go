@@ -74,7 +74,7 @@ Params:
   --cli-profile
     optional    string    指定配置项,缺省时使用默认配置项
   --cli-mode
-    optional    string    认证模式[AKSK|token]
+    optional    string    认证模式[AKSK|token|agency|ecsAgency]
   --cli-region
     optional    string    区域
   --cli-access-key

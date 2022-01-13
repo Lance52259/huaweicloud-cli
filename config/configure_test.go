@@ -450,7 +450,36 @@ func TestSourceProfileValid(t *testing.T) {
     _, err = SourceProfileValid(params, "testA")
     assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testA")))
-
+    sourceProfileMap := meta.UserParams{
+        ProfileFieldWithCli:    &meta.UserParamValue{Value: "testA", HasParsed: true},
+        ModeWithCli:            &meta.UserParamValue{Value: string(meta.Agency), HasParsed: true},
+        RegionWithCli:          &meta.UserParamValue{Value: "cn-north-1", HasParsed: true},
+        AgencyDomainId:         &meta.UserParamValue{Value: "domainIdxxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
+        AgencyName:             &meta.UserParamValue{Value: "testB", HasParsed: true},
+        SourceProfile:          &meta.UserParamValue{Value: "testC", HasParsed: true},
+        SystemProjectIdWithCli: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
+    }
+    isSetErr, err = Set(sourceProfileMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.False(t, isSetErr)
+    _, err = SourceProfileValid(params, "testA")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, "testA")))
+    delete(sourceProfileMap, AgencyDomainId)
+    delete(sourceProfileMap, AgencyName)
+    delete(sourceProfileMap, SourceProfile)
+    sourceProfileMap[ModeWithCli] = &meta.UserParamValue{Value: string(meta.EcsAgency), HasParsed: true}
+    isSetErr, err = Set(sourceProfileMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.False(t, isSetErr)
+    _, err = SourceProfileValid(params, "testA")
+    assert.Nil(t, err)
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     _ = os.Remove(configPath)
 }

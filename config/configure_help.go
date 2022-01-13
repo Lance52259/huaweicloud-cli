@@ -51,6 +51,10 @@ func GetSysParamDescTip() map[string]string {
         SkipSecureVerify:       util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP),
         OutputWithCli:          util.GetMessageWithOneParam(util.MSG_OUTPUT_FORMAT_USAGE_TIP, BracketSliceToString(OutputFormatList)),
         QueryWithCli:           util.GetMessage(util.MSG_QUERY_USAGE_TIP),
+        AgencyDomainId:         util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIP),
+        AgencyDomainName:       util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIP),
+        AgencyName:             util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIP),
+        SourceProfile:          util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIP),
     }
 }
 

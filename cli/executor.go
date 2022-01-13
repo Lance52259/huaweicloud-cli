@@ -1034,39 +1034,38 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
             cliContext.command.customProfile = &tempProfile
         }
     }
-    profile := cliContext.command.customProfile
     modeKey, modeValue := config.GetReservedParamValue(cliContext.options, config.Mode)
-    if err := profile.SetAuthMode(modeKey, modeValue.Value); err != nil {
+    if err := cliContext.command.customProfile.SetAuthMode(modeKey, modeValue.Value); err != nil {
         return err
     }
     if tempProfile.Region != util.NullString {
-        profile.Region = tempProfile.Region
+        cliContext.command.customProfile.Region = tempProfile.Region
     }
     if tempProfile.ProjectId != util.NullString {
-        profile.ProjectId = tempProfile.ProjectId
+        cliContext.command.customProfile.ProjectId = tempProfile.ProjectId
     }
     if tempProfile.DomainId != util.NullString {
-        profile.DomainId = tempProfile.DomainId
+        cliContext.command.customProfile.DomainId = tempProfile.DomainId
     }
-    if profile.AuthMode == meta.EcsAgency {
-        if err := getEcsAgencyTempAKSK(profile); err != nil {
+    if cliContext.command.customProfile.AuthMode == meta.EcsAgency {
+        if err := getEcsAgencyTempAKSK(cliContext.command.customProfile); err != nil {
             return err
         }
     }
-    if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, profile, regionValue); err != nil {
+    if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, false, cliContext.command.customProfile, regionValue); err != nil {
         util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
         util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
         util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
     }
-    if profile.AuthMode == meta.Agency {
-        if err := changeAgencyProfileToTokenProfile(cliContext, tempProfile, regionValue); err != nil {
+    if cliContext.command.customProfile.AuthMode == meta.Agency {
+        if err := changeAgencyProfileToTokenProfile(cliContext, regionValue); err != nil {
             return err
         }
     }
-    if err := profile.IsValid(); err != nil {
+    if err := cliContext.command.customProfile.IsValid(); err != nil {
         return util.UseError.FormatError(err)
     }
-    cliContext.profile = profile
+    cliContext.profile = cliContext.command.customProfile
     return nil
 }
 
