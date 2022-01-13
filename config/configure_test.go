@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package config
 
 import (
