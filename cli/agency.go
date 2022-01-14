@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -13,7 +13,7 @@ import (
 func buildEcsAgencyProfile() (*config.Profile, error) {
     agencyProfile := &config.Profile{AuthMode: meta.AkSk}
     if err := config.SetConfigKeyAndNonce(agencyProfile); err != nil {
-        return agencyProfile, err
+        return agencyProfile, util.CliError.FormatError(err)
     }
     if err := getEcsAgencyTempAKSK(agencyProfile); err != nil {
         return agencyProfile, err
@@ -104,7 +104,6 @@ func createAndSetProfileByAgency(cliContext *Context, tempProfile *config.Profil
     if err := getAgencyToken(cliContext, tempProfile, regionValue); err != nil {
         return err
     }
-    util.CLIDebug("Agency token obtained.")
     cliContext.profile = tempProfile
     return nil
 }
@@ -179,7 +178,7 @@ func getAgencyTokenBySourceProfile(cliContext *Context, tempProfile *config.Prof
         }
         cliContext.authParams[config.AgencyName] = &meta.UserParamValue{Value: cliContext.command.customProfile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
     }
-    return setTempProfileToken(cliContext, tempProfile, regionValue, sourceProfile)
+    return exchangeOriginThenGetAgencyToken(cliContext, tempProfile, regionValue, sourceProfile)
 }
 
 // 命令中有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name和AkSk时,根据AkSk构造sourceProfile,获取agency委托方的token
@@ -189,40 +188,46 @@ func getAgencyTokenByAkSk(cliContext *Context, tempProfile *config.Profile, regi
         return util.UseError.FormatError(util.GetMessage(util.MSG_DELEGATED_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR))
     }
     sourceProfile := config.Profile{}
-    if err := buildTempAKSKProfile(cliContext, &sourceProfile); err != nil {
+    err := buildTempAKSKProfile(cliContext, &sourceProfile)
+    if err != nil {
         return err
     }
-    return setTempProfileToken(cliContext, tempProfile, regionValue, sourceProfile)
+    if err = obtainAgencyToken(cliContext, tempProfile, regionValue, sourceProfile); err != nil {
+        util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())
+        return err
+    }
+    return nil
 }
 
 // 命令中有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name和Account时,根据Account构造sourceProfile,获取agency委托方的token
 func getAgencyTokenByAccount(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
     sourceProfile := config.Profile{}
-    if err := buildTempTokenProfile(cliContext, &sourceProfile); err != nil {
+    err := buildTempTokenProfile(cliContext, &sourceProfile)
+    if err != nil {
         return err
     }
     sourceProfile.AuthMode = meta.Agency
     if err := getIamToken(cliContext.authParams, cliContext.command.hasProjectIdParam, &sourceProfile, regionValue); err != nil {
+        util.CliLogError("Failed to get token. Cause: " + err.Error())
+        util.CLIDebug("Failed to get token. Cause: " + err.Error())
         return err
     }
-    util.CLIDebug("Token obtained.")
     sourceProfile.AuthMode = meta.XAuthToken
-    return setTempProfileToken(cliContext, tempProfile, regionValue, sourceProfile)
-}
-
-// 当用户传入了Account时,若是以agency模式认证/目标服务是全局服务,将以被委托方domain值作为获取被委托方token时的scope/以用户的domain值作为获取token时的scope
-func buildTokenScopeWhenAgencyOrGlobal(authParam meta.UserParams, targetParams meta.UserParams) {
-    _, domainValue := config.GetReservedParamValue(authParam, config.Domain)
-    targetParams[domainNameScope] = domainValue
+    if err = obtainAgencyToken(cliContext, tempProfile, regionValue, sourceProfile); err != nil {
+        util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())
+        return err
+    }
+    return nil
 }
 
 // 命令中有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name和Token时,根据Token构造sourceProfile,获取agency委托方的token
 func getAgencyTokenByToken(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
     sourceProfile := config.Profile{}
-    if err := buildTempInputTokenProfile(cliContext, &sourceProfile); err != nil {
+    err := buildTempInputTokenProfile(cliContext, &sourceProfile)
+    if err != nil {
         return err
     }
-    return setTempProfileToken(cliContext, tempProfile, regionValue, sourceProfile)
+    return exchangeOriginThenGetAgencyToken(cliContext, tempProfile, regionValue, sourceProfile)
 }
 
 // 命令中只有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name,取入参中的cli-profile/默认profile的sourceProfile,获取agency委托方的token
@@ -241,30 +246,22 @@ func getAgencyTokenByProfile(cliContext *Context, tempProfile *config.Profile, r
     if err != nil {
         return err
     }
-    return setTempProfileToken(cliContext, tempProfile, regionValue, sourceProfile)
-}
-
-func setTempProfileToken(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue, sourceProfile config.Profile) error {
-    token, err := obtainAgencyToken(cliContext, tempProfile, regionValue, sourceProfile)
-    if err != nil {
-        return err
-    }
-    err = tempProfile.SetEncryptToken(config.XAuthTokenWithCli, []byte(token))
-    util.ClearStringMemory(token)
-    if err != nil {
-        return util.CliError.FormatError(err)
-    }
-    return nil
+    return exchangeOriginThenGetAgencyToken(cliContext, tempProfile, regionValue, sourceProfile)
 }
 
 // 命令中认证参数只有cli-profile/默认profile,且当前配置项为agency模式时,根据其委托参数获取agency委托方的token,将该token设置到当前配置项中,并切换当前的配置项为token认证模式
-func changeAgencyProfileToTokenProfile(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
+func changeAgencyProfileToTokenProfile(cliContext *Context, regionValue *meta.UserParamValue) error {
     if err := cliContext.command.customProfile.IsValid(); err != nil {
         return util.UseError.FormatError(err)
     }
     sourceProfile, err := config.SourceProfileValid(cliContext.options, cliContext.command.customProfile.SourceProfile)
     if err != nil {
         return err
+    }
+    if err = exchangeCurrentToken(cliContext.command.hasProjectIdParam, true, &sourceProfile, regionValue); err != nil {
+        util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
+        util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
+        util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
     }
     if cliContext.command.customProfile.AgencyDomainId != util.NullString {
         cliContext.authParams[config.AgencyDomainId] = &meta.UserParamValue{Value: cliContext.command.customProfile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -273,27 +270,47 @@ func changeAgencyProfileToTokenProfile(cliContext *Context, tempProfile *config.
         cliContext.authParams[config.AgencyDomainName] = &meta.UserParamValue{Value: cliContext.command.customProfile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
     }
     cliContext.authParams[config.AgencyName] = &meta.UserParamValue{Value: cliContext.command.customProfile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
-    token, err := obtainAgencyToken(cliContext, tempProfile, regionValue, sourceProfile)
+    if err = obtainAgencyToken(cliContext, cliContext.command.customProfile, regionValue, sourceProfile); err != nil {
+        util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())
+        return err
+    }
+    return nil
+}
+
+// 切换agency被委托方token，并以此获取委托方的token
+func exchangeOriginThenGetAgencyToken(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue, sourceProfile config.Profile) error {
+    err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, true, &sourceProfile, regionValue)
+    if err != nil {
+        util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
+        util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
+        util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
+    }
+    if err = obtainAgencyToken(cliContext, tempProfile, regionValue, sourceProfile); err != nil {
+        util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())
+        return err
+    }
+    return nil
+}
+
+// 根据入参和认证方式，获取agency委托方的token
+func obtainAgencyToken(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue, sourceProfile config.Profile) error {
+    getAgencyTokenCtx := initializeNewCLIContext()
+    getAgencyTokenCtx.profile = tempProfile
+    err := getAgencyTokenParam(getAgencyTokenCtx, cliContext.authParams, cliContext.command.hasProjectIdParam, regionValue)
     if err != nil {
         return err
     }
-    cliContext.command.customProfile.AuthMode = meta.XAuthToken
-    if err = cliContext.command.customProfile.SetEncryptToken(config.XAuthTokenWithCli, []byte(token)); err != nil {
+    token, err := processAgencyToken(getAgencyTokenCtx, regionValue, sourceProfile)
+    if err != nil {
+        return err
+    }
+    tempProfile.AuthMode = meta.XAuthToken
+    if err = tempProfile.SetEncryptToken(config.XAuthTokenWithCli, []byte(token)); err != nil {
         return util.CliError.FormatError(err)
     }
     util.ClearStringMemory(token)
     util.CLIDebug("Agency token obtained.")
     return nil
-}
-
-// 根据入参和认证方式，获取agency委托方的token
-func obtainAgencyToken(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue, sourceProfile config.Profile) (string, error) {
-    getAgencyTokenCtx := initializeNewCLIContext()
-    getAgencyTokenCtx.profile = tempProfile
-    if err := getAgencyTokenParam(getAgencyTokenCtx, cliContext.authParams, cliContext.command.hasProjectIdParam, regionValue); err != nil {
-        return util.NullString, err
-    }
-    return processAgencyToken(getAgencyTokenCtx, regionValue, sourceProfile)
 }
 
 // 获取委托方token时，构造request请求的参数，确定api可用

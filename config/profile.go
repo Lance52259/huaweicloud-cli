@@ -25,11 +25,11 @@ type Profile struct {
     ReadTimeout      int           `json:"readTimeout"`
     ConnectTimeout   int           `json:"connectTimeout"`
     RetryCount       int           `json:"retryCount"`
-    AgencyDomainId   string        `json:"agencyDomainId,omitempty"`
-    AgencyDomainName string        `json:"agencyDomainName,omitempty"`
-    AgencyName       string        `json:"agencyName,omitempty"`
-    SourceProfile    string        `json:"sourceProfile,omitempty"`
-    CustomParam      Customs       `json:"customParam,omitempty"`
+    AgencyDomainId   string         `json:"agencyDomainId"`
+    AgencyDomainName string         `json:"agencyDomainName"`
+    AgencyName       string         `json:"agencyName"`
+    SourceProfile    string         `json:"sourceProfile"`
+    CustomParam      Customs        `json:"customParam,omitempty"`
     config           *Configuration // all profile set
 }
 

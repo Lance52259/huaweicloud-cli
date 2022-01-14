@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package config
 
 import (
@@ -168,7 +168,8 @@ var (
     LogCmd              = []string{SetOperation, ShowOperation}
     configureInitParams = []string{AccessKey, SecretKey, Region}
     ConfigureSetParams  = []string{ProfileField, Mode, Region, AccessKey, SecretKey, XAuthToken, SecurityToken,
-        Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify}
+        Lang, SystemProjectId, DomainId, CustomFlag, ReadTimeout, ConnectTimeout, RetryCount, SkipSecureVerify,
+        AgencyDomainName, AgencyDomainId, AgencyName, SourceProfile}
     configureShowParams      = []string{ProfileField, CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
     ConfigureListParams      = []string{CustomFlag, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter}
     ConfigureDeleteParams    = []string{ProfileField, CustomFlag, customKey}
@@ -178,12 +179,12 @@ var (
     BoolTypeParams           = []string{CustomFlagWithCli, SkipSecureVerify}
     LevelList                = []string{util.InfoLevel, util.WarningLevel, util.ErrorLevel}
     LangList                 = []string{util.LangCn, util.LangEn}
-    ModeList                 = []string{"AKSK", "token"}
+    ModeList                 = []string{"AKSK", "token", "agency", "ecsAgency"}
     BoolValueList            = []string{FalseStr, TrueStr}
     TemplateListParams       = []string{ProfileField, SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, OutputRows, OutputCols, OutputNum, JsonFilter, ReadTimeout, ConnectTimeout}
     TemplateDownloadParams   = []string{TemplateId, DownloadPath, ProfileField, SkipSecureVerify, ReadTimeout, ConnectTimeout}
     UpdateParams             = []string{SkipSecureVerify, ProfileField, ReadTimeout, ConnectTimeout}
-    NewCliSysParams          = []string{SkipSecureVerify, util.OutputWithCli, util.QueryWithCli}
+    NewCliSysParams          = []string{SkipSecureVerify, util.OutputWithCli, util.QueryWithCli, AgencyDomainId, AgencyDomainName, AgencyName, SourceProfile}
     OutputFormatList         = []string{util.JsonFormat, util.TableFormat, util.TsvFormat}
     DelegatingAuthentication = []string{AgencyDomainId, AgencyDomainName, AgencyName}
     AgencyAuthentication     = []string{AgencyDomainId, AgencyDomainName, AgencyName, SourceProfile}

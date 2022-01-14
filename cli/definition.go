@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
@@ -285,7 +285,7 @@ var (
         config.UserNameWithCli, config.PasswordWithCli, config.DomainWithCli, config.DomainIdWithCli, config.SystemProjectIdWithCli,
         config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
         config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli,
-        config.SkipSecureVerify}
+        config.SkipSecureVerify, config.AgencyDomainId, config.AgencyDomainName, config.AgencyName, config.SourceProfile}
     commonOptionsForHelp         = []string{config.Help, config.Debug, config.Interactive}
     autoCompleteOperationHelpMap = map[string]func(io.Writer){
         config.On:  autoCompleteOnHelp,

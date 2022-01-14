@@ -219,13 +219,12 @@ func TestChangeAgencyProfileToTokenProfile(t *testing.T) {
     _ = meta.SetDefaultPath()
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
-    profile := &config.Profile{Region: defaultRegionValue}
-    cliContext.command.customProfile = &config.Profile{ProfileName: "agency", AgencyDomainId: "domainIdxxxxxxxxxxxxxxxxxxxxx001", AgencyName: "TEST", SourceProfile: "testBB"}
-    err := changeAgencyProfileToTokenProfile(cliContext, profile, regionValue)
+    cliContext.command.customProfile = &config.Profile{ProfileName: "agency", Region: defaultRegionValue, AgencyDomainId: "domainIdxxxxxxxxxxxxxxxxxxxxx001", AgencyName: "TEST", SourceProfile: "testBB"}
+    err := changeAgencyProfileToTokenProfile(cliContext, regionValue)
     assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, "agency", "agency")))
     cliContext.command.customProfile.AuthMode = meta.Agency
-    err = changeAgencyProfileToTokenProfile(cliContext, profile, regionValue)
+    err = changeAgencyProfileToTokenProfile(cliContext, regionValue)
     assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testBB")))
 }

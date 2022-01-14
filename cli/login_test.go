@@ -80,7 +80,6 @@ func TestReplaceParam(t *testing.T) {
     expect := meta.UserParams{"auth.identity.methods": &meta.UserParamValue{Value: "password", HasParsed: true},
         "auth.identity.password.user.name":        &meta.UserParamValue{Value: "xxx", HasParsed: true},
         "auth.identity.password.user.password":    &meta.UserParamValue{Value: "xxx", HasParsed: true},
-        domainNameScope:                           &meta.UserParamValue{Value: "xxx", HasParsed: true},
         "auth.identity.password.user.domain.name": &meta.UserParamValue{Value: "xxx", HasParsed: true}}
     assert.Equal(t, expect, paramSlice)
 
@@ -121,7 +120,7 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
         return
     }
     config.IsGlobalService = true
-    paramSlice, err := replaceExchangeTokenParam(false, anonymousProfile)
+    paramSlice, err := replaceExchangeTokenParam(false, false, anonymousProfile)
     assert.NotNil(t, err)
     assert.Len(t, paramSlice, 1)
     err = anonymousProfile.SetEncryptToken(config.XAuthToken, []byte("abcd"))
@@ -129,20 +128,20 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
     if err != nil {
         return
     }
-    paramSlice, err = replaceExchangeTokenParam(false, anonymousProfile)
+    paramSlice, err = replaceExchangeTokenParam(false, false, anonymousProfile)
     assert.Nil(t, err)
     assert.Len(t, paramSlice, 2)
 
-    paramSlice, err = replaceExchangeTokenParam(true, anonymousProfile)
+    paramSlice, err = replaceExchangeTokenParam(true, false, anonymousProfile)
     assert.Nil(t, err)
     assert.Len(t, paramSlice, 2)
 
     config.IsGlobalService = false
-    paramSlice, err = replaceExchangeTokenParam(true, anonymousProfile)
+    paramSlice, err = replaceExchangeTokenParam(true, false, anonymousProfile)
     assert.NotNil(t, err)
     assert.Len(t, paramSlice, 2)
 
-    paramSlice, err = replaceExchangeTokenParam(false, anonymousProfile)
+    paramSlice, err = replaceExchangeTokenParam(false, false, anonymousProfile)
     assert.NotNil(t, err)
     assert.Len(t, paramSlice, 2)
 
@@ -151,16 +150,16 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
     if err != nil {
         return
     }
-    paramSlice, err = replaceExchangeTokenParam(true, anonymousProfile)
+    paramSlice, err = replaceExchangeTokenParam(true, false, anonymousProfile)
     assert.Nil(t, err)
     assert.Len(t, paramSlice, 3)
 
-    paramSlice, err = replaceExchangeTokenParam(false, anonymousProfile)
+    paramSlice, err = replaceExchangeTokenParam(false, false, anonymousProfile)
     assert.NotNil(t, err)
     assert.Len(t, paramSlice, 2)
 
     anonymousProfile.Region = "cn-north-7"
-    paramSlice, err = replaceExchangeTokenParam(true, anonymousProfile)
+    paramSlice, err = replaceExchangeTokenParam(true, false, anonymousProfile)
     assert.Nil(t, err)
     assert.Len(t, paramSlice, 3)
 }
@@ -212,7 +211,7 @@ func TestBuildExchangeTokenCtx(t *testing.T) {
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     ctx := initializeNewCLIContext()
     ctx.profile = &anonymousProfile
-    err = buildExchangeTokenCtx(true, ctx, regionValue)
+    err = buildExchangeTokenCtx(true, false, ctx, regionValue)
     assert.Nil(t, err)
     config.IsGlobalService = regionParam1
 }
@@ -257,7 +256,7 @@ func TestExchangeCurrentToken(t *testing.T) {
         return
     }
     config.IsGlobalService = false
-    err = exchangeCurrentToken(true, &anonymousProfile, regionValue)
+    err = exchangeCurrentToken(true, false, &anonymousProfile, regionValue)
     assert.NotNil(t, err)
     encryptToken1, err := anonymousProfile.GetEncryptToken()
     assert.Nil(t, err)

@@ -64,15 +64,15 @@ func replaceObtainTokenParam(authParam meta.UserParams, hasProjectIdParam bool, 
             params[paramMap[standardParamKey]] = authParamValue
         }
     }
+    // 如果是使用agency认证模式，或者是全局服务，可省略scope字段，IAM默认获取domain级别的token
     if profile.AuthMode == meta.Agency || config.IsGlobalService {
-        buildTokenScopeWhenAgencyOrGlobal(authParam, params)
         return params, nil
     }
     err := buildAuthScopeParam(params, hasProjectIdParam, paramMap, profile)
     return params, err
 }
 
-func replaceExchangeTokenParam(hasProjectIdParam bool, profile *config.Profile) (meta.UserParams, error) {
+func replaceExchangeTokenParam(hasProjectIdParam, forAgency bool, profile *config.Profile) (meta.UserParams, error) {
     params := meta.UserParams{authIdentityMethods: &meta.UserParamValue{Value: "token", IsCustom: false, IsEncrypt: false, HasParsed: true}}
     // 添加token信息
     tempToken, err := profile.GetEncryptToken()
@@ -87,7 +87,7 @@ func replaceExchangeTokenParam(hasProjectIdParam bool, profile *config.Profile) 
     paramMap := make(map[string]string)
     buildExchangeTokenMap(paramMap)
     params[paramMap[config.XAuthToken]] = &meta.UserParamValue{Value: string(tempToken), IsCustom: false, IsEncrypt: true, HasParsed: true}
-    if config.IsGlobalService {
+    if forAgency || config.IsGlobalService {
         return params, nil
     }
     err = buildAuthScopeParam(params, hasProjectIdParam, paramMap, profile)
@@ -103,8 +103,8 @@ func getAccountAuthParam(authParam meta.UserParams, hasProjectIdParam bool, getT
     return checkAndGetAuthYaml(getAccountTokenApi, getTokenCtx, regionValue)
 }
 
-func buildExchangeTokenCtx(hasProjectIdParam bool, changeTokenCtx *Context, regionValue *meta.UserParamValue) error {
-    bodyParam, err := replaceExchangeTokenParam(hasProjectIdParam, changeTokenCtx.profile)
+func buildExchangeTokenCtx(hasProjectIdParam, forAgency bool, changeTokenCtx *Context, regionValue *meta.UserParamValue) error {
+    bodyParam, err := replaceExchangeTokenParam(hasProjectIdParam, forAgency, changeTokenCtx.profile)
     if err != nil {
         return util.UseError.FormatError(err)
     }
@@ -267,24 +267,25 @@ func getIamToken(authParam meta.UserParams, hasProjectIdParam bool, profile *con
         return util.CliError.FormatError(err)
     }
     util.ClearStringMemory(token)
+    util.CLIDebug("Token obtained.")
     return nil
 }
 
 // 用原有token换取调用接口的token
-func exchangeCurrentToken(hasProjectId bool, profile *config.Profile, regionValue *meta.UserParamValue) error {
+func exchangeCurrentToken(hasProjectId, forAgency bool, profile *config.Profile, regionValue *meta.UserParamValue) error {
     if profile.AuthMode != meta.XAuthToken || len(profile.XAuthToken) == 0 {
         return nil
     }
     exchangeTokenCtx := initializeNewCLIContext()
     exchangeTokenCtx.profile = profile
-    if err := buildExchangeTokenCtx(hasProjectId, exchangeTokenCtx, regionValue); err != nil {
+    if err := buildExchangeTokenCtx(hasProjectId, forAgency, exchangeTokenCtx, regionValue); err != nil {
         return err
     }
     token, err := processAccountAuth(exchangeTokenCtx, regionValue)
     if err != nil {
         return err
     }
-    if err := profile.SetEncryptToken(config.XAuthToken, []byte(token)); err != nil {
+    if err = profile.SetEncryptToken(config.XAuthToken, []byte(token)); err != nil {
         return util.CliError.FormatError(err)
     }
     util.ClearStringMemory(token)
@@ -376,9 +377,10 @@ func createAndSetProfileByAccount(cliContext *Context, tempProfile *config.Profi
         return err
     }
     if err := getIamToken(cliContext.authParams, cliContext.command.hasProjectIdParam, tempProfile, regionValue); err != nil {
+        util.CliLogError("Failed to get token. Cause: " + err.Error())
+        util.CLIDebug("Failed to get token. Cause: " + err.Error())
         return err
     }
-    util.CLIDebug("Token obtained.")
     cliContext.profile = tempProfile
     return nil
 }
@@ -406,7 +408,7 @@ func createAndSetProfileByToken(cliContext *Context, tempProfile *config.Profile
     if err := buildTempInputTokenProfile(cliContext, tempProfile); err != nil {
         return err
     }
-    if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, tempProfile, regionValue); err != nil {
+    if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, false, tempProfile, regionValue); err != nil {
         util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
         util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
         util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))

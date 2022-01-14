@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
@@ -255,6 +255,10 @@ func buildConfigParamPromptsForTest() {
         {Text: util.ParamPrefix + config.ConnectTimeoutWithCli, Description: util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIP, strconv.Itoa(config.MinTimeout), strconv.Itoa(config.DefaultConnectTimeout))},
         {Text: util.ParamPrefix + config.RetryCountWithCli, Description: util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIP, strconv.Itoa(config.MinRetryCount), strconv.Itoa(config.MaxRetryCount), strconv.Itoa(config.MinRetryCount))},
         {Text: util.ParamPrefix + config.SkipSecureVerify, Description: util.GetMessage(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIP)},
+        {Text: util.ParamPrefix + config.AgencyDomainName, Description: util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIP)},
+        {Text: util.ParamPrefix + config.AgencyDomainId, Description: util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIP)},
+        {Text: util.ParamPrefix + config.AgencyName, Description: util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIP)},
+        {Text: util.ParamPrefix + config.SourceProfile, Description: util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIP)},
     }
     configListResult = []prompt.Suggest{
         {Text: util.ParamPrefix + config.CustomFlagWithCli, Description: util.GetMessage(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIP)},
