@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package util
 
 import (
@@ -96,7 +96,11 @@ func TestRemoveUnnecessaryFile(t *testing.T) {
         if err != nil {
             return
         }
-        logfile.Close()
+        err = logfile.Close()
+        assert.Nil(t, err)
+        if err != nil {
+            return
+        }
     }
     defaultLogger := NewDefaultLogger(logPath)
     defaultLogger.MaxFileNum = 2
@@ -137,7 +141,10 @@ func TestMakeDirIfNotExist(t *testing.T) {
     _, err = os.Stat(curDir)
     assert.False(t, os.IsNotExist(err))
     if err == nil || !os.IsNotExist(err) {
-        _ = os.Remove(curDir)
+        err = os.Remove(curDir)
+        if err != nil {
+            return
+        }
     }
 }
 

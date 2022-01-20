@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -10,8 +11,8 @@ import (
 )
 
 func TestShowVersion(t *testing.T) {
-    expect := "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2021 www.huaweicloud.com\n\nOperation:\n\nDescription:\n  打印当前版本号\n"
-    result := "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2021 www.huaweicloud.com\n\nOperation:\n  version\n\nDescription:\n  打印当前版本号\n"
+    expect := "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nOperation:\n\nDescription:\n  打印当前版本号\n"
+    result := "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nOperation:\n  version\n\nDescription:\n  打印当前版本号\n"
     params := [][]string{{"hcloud", "version", paramHelp}, {"hcloud", "version", "--XXX"}}
     write.Reset()
     context := initializeNewCLIContext()
@@ -50,9 +51,9 @@ func TestSingleCmdHelpWithoutParam(t *testing.T) {
     singleCmdHelpWithoutParam(context, description)
     var expect string
     if util.IsWindows() {
-        expect = "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2021 www.huaweicloud.com\n\nOperation:\n\nDescription:\n  打印CLI版本\n"
+        expect = "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nOperation:\n\nDescription:\n  打印CLI版本\n"
     } else {
-        expect = "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2021 www.huaweicloud.com\n\nOperation:\n  version\n\nDescription:\n  打印CLI版本\n"
+        expect = "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nOperation:\n  version\n\nDescription:\n  打印CLI版本\n"
     }
     assert.Equal(t, expect, context.Write.(*bytes.Buffer).String())
 }

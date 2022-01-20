@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -265,13 +265,8 @@ func (ctx *Context) buildRequestBody(cliRequest *meta.CLIRequest) (err error) {
     if ctx.haveParsedJsonInput() && ctx.command.jsonInputInfo.content.Body != nil {
         bodyStr, err := util.ConvertMapToJsonStr(ctx.command.jsonInputInfo.content.Body)
         if err != nil {
-            return err
-        }
-        cliRequest.Body, err = util.ConvertMapToJsonStr(ctx.command.jsonInputInfo.content.Body)
-        if err != nil {
             return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_JSON_PARSE_FAILED_ERROR, err.Error()))
         }
-
         err = executionWhenCustomInJsonInput(ctx, bodyStr, true)
         if err != nil {
             return util.UseError.FormatError(err)
@@ -357,26 +352,30 @@ func (ctx *Context) buildFormDataParams(mpWriter *multipart.Writer) error {
             }
             continue
         }
+        if err = buildFileFormDataParams(mpWriter, paramKey, paramValue); err != nil {
+            return err
+        }
+    }
+    return nil
+}
 
-        // 对文件名及文件大小进行校验
-        realPath, err := util.CheckUploadFileSize(paramValue.Value, paramKey, util.MaxUploadFileSize)
-        if err != nil {
-            return util.UseError.FormatError(err)
-        }
-        formFile, formFileErr := mpWriter.CreateFormFile(paramKey, filepath.Base(realPath))
-        if formFileErr != nil {
-            return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, formFileErr.Error()))
-        }
-        file, fileErr := os.Open(realPath)
-        if fileErr != nil {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramKey))
-        }
-
-        if _, fileCopyErr := io.Copy(formFile, file); fileCopyErr != nil {
-            _ = file.Close()
-            return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, fileCopyErr.Error()))
-        }
-        _ = file.Close()
+func buildFileFormDataParams(mpWriter *multipart.Writer, paramKey string, paramValue *meta.UserParamValue) error {
+    // 对文件名及文件大小进行校验
+    realPath, err := util.CheckUploadFileSize(paramValue.Value, paramKey, util.MaxUploadFileSize)
+    if err != nil {
+        return util.UseError.FormatError(err)
+    }
+    formFile, formFileErr := mpWriter.CreateFormFile(paramKey, filepath.Base(realPath))
+    if formFileErr != nil {
+        return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, formFileErr.Error()))
+    }
+    file, fileErr := os.Open(realPath)
+    if fileErr != nil {
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR, paramKey))
+    }
+    defer file.Close()
+    if _, fileCopyErr := io.Copy(formFile, file); fileCopyErr != nil {
+        return util.CliError.FormatError(util.GetMessageWithTwoParam(util.MSG_REQUEST_FORMDATA_PARSE_FAILED_ERROR, paramKey, fileCopyErr.Error()))
     }
     return nil
 }

@@ -1,8 +1,7 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package util
 
 import (
-    "encoding/json"
     "github.com/stretchr/testify/assert"
     "testing"
 )
@@ -42,7 +41,7 @@ func TestGetObject(t *testing.T) {
 
     result = GetObject(resultMap, "components#schemas#HookCreate", "#")
     assert.NotNil(t, result)
-    jsonByte, err := json.Marshal(result)
+    jsonByte, err := ToEscapeByte(result)
     assert.Nil(t, err)
     if err != nil {
         return

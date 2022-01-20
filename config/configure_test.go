@@ -84,7 +84,7 @@ func getConfigurationWithProfile(profileName string, p Profile) Configuration {
 }
 
 func TestNormalInit(t *testing.T) {
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     util.InnerFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
     if util.CliLog == nil {
         util.CliLog = logrus.New()
@@ -125,11 +125,11 @@ func TestNormalInit(t *testing.T) {
     assert.True(t, isExist)
     pf.SetConfiguration(nil)
     assert.Equal(t, p, pf)
-    _ = os.Remove(configPath)
+    util.RemovePath(configPath)
 }
 
 func TestDelete(t *testing.T) {
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
     defaultProfile, paramMap := getProfileAndParamMapForTest(profileName, []byte(accessKey), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
@@ -178,7 +178,7 @@ func TestDelete(t *testing.T) {
     assert.Equal(t, config, configuration)
 
     configPath := filepath.Join(meta.GetRootPath(), configFile)
-    _ = os.Remove(configPath)
+    util.RemovePath(configPath)
 }
 
 func TestGetProfile(t *testing.T) {
@@ -197,7 +197,7 @@ func TestLoadCurrentProfile(t *testing.T) {
     _, err = LoadCurrentProfile()
     assert.Nil(t, err)
     configPath := filepath.Join(meta.GetRootPath(), configFile)
-    _ = os.Remove(configPath)
+    util.RemovePath(configPath)
 }
 
 func TestConfiguration_GetProfileIndex(t *testing.T) {
@@ -228,7 +228,7 @@ func TestGetInitParam(t *testing.T) {
 }
 
 func TestList(t *testing.T) {
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     newConfigure, err := CreateConfiguration()
     assert.Nil(t, err)
     paramMap := meta.UserParams{
@@ -249,7 +249,7 @@ func TestList(t *testing.T) {
 }
 
 func TestShow(t *testing.T) {
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     params := meta.UserParams{
         ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
     }
@@ -295,9 +295,9 @@ func TestGetOutPutParamsFromMap(t *testing.T) {
 
 func TestReadConfigureFile(t *testing.T) {
     var configuration Configuration
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     configPath := filepath.Join(meta.GetRootPath(), configFile)
-    _ = os.Remove(configPath)
+    util.RemovePath(configPath)
     err := readConfigureFile(configPath, &configuration)
     assert.NotNil(t, err)
     configuration, err = CreateConfiguration()
@@ -306,7 +306,7 @@ func TestReadConfigureFile(t *testing.T) {
         if err == nil {
             err = readConfigureFile(configPath, &configuration)
             assert.Nil(t, err)
-            _ = os.Remove(configPath)
+            util.RemovePath(configPath)
         }
     }
 }
@@ -435,7 +435,7 @@ func TestBuildTableParamAndOutput(t *testing.T) {
 }
 
 func TestSourceProfileValid(t *testing.T) {
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     if err != nil {
@@ -481,11 +481,11 @@ func TestSourceProfileValid(t *testing.T) {
     _, err = SourceProfileValid(params, "testA")
     assert.Nil(t, err)
     configPath := filepath.Join(meta.GetRootPath(), configFile)
-    _ = os.Remove(configPath)
+    util.RemovePath(configPath)
 }
 
 func TestClearAllConfigure(t *testing.T) {
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     rootPath := filepath.Join(meta.GetRootPath(), cipherRoot)

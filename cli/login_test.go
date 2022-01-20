@@ -166,7 +166,7 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
 
 func TestGetAccountAuthParam(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     input := []string{"--offset=1", "--cli-username=xxx", "--cli-password=xxx", "--cli-domain=xxx", "--cli-region=xxx"}
     context := initializeNewCLIContext()
     context.profile = &config.Profile{}
@@ -195,7 +195,7 @@ func prepareTokenProfileForTest(anonymousProfile *config.Profile) error {
 
 func TestBuildExchangeTokenCtx(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     regionParam1 := config.IsGlobalService
     anonymousProfile := config.Profile{
         AuthMode:  meta.XAuthToken,
@@ -246,7 +246,7 @@ func TestProcessAccountAuth(t *testing.T) {
 
 func TestExchangeCurrentToken(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     regionParam1 := config.IsGlobalService
     anonymousProfile := config.Profile{AuthMode: meta.XAuthToken}

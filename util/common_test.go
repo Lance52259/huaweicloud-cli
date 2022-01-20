@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package util
 
 import (
@@ -196,8 +196,7 @@ func TestReadFileWithLock(t *testing.T) {
     textByte, err := ReadFileWithLock(path)
     assert.Nil(t, err)
     assert.Equal(t, "hello world", string(textByte))
-
-    _ = os.Remove(path)
+    RemovePath(path)
 }
 
 func TestWriteFileWithLock(t *testing.T) {
@@ -215,12 +214,11 @@ func TestWriteFileWithLock(t *testing.T) {
     textByte, err := ioutil.ReadFile(path)
     assert.Nil(t, err)
     if err != nil {
-        _ = os.Remove(path)
+        RemovePath(path)
         return
     }
     assert.Equal(t, "hello cli", string(textByte))
-
-    _ = os.Remove(path)
+    RemovePath(path)
 }
 
 func TestIsElemInSliceIgnoreCase(t *testing.T) {
@@ -319,6 +317,20 @@ func TestPrintPrettyJson(t *testing.T) {
 }
 `
     assert.Equal(t, expect, write.String())
+
+    write.Reset()
+    jsonStr, err := ToEscapeByte(nil)
+    if err != nil {
+        return
+    }
+    result := "{\"response_body\":" + string(jsonStr) + ",\"response_header\":" + string(jsonStr) + "}"
+    PrintPrettyJson(outputInfo, result, write)
+    expect = `{
+  "response_body": null,
+  "response_header": null
+}
+`
+    assert.Equal(t, expect, write.String())
 }
 
 func TestRemovePath(t *testing.T) {
@@ -396,7 +408,7 @@ func TestCheckUploadFileSize(t *testing.T) {
     if err != nil {
         return
     }
-    _ = os.Remove(filepath.Join(filePath, fileName))
+    RemovePath(filepath.Join(filePath, fileName))
 }
 
 func TestIsHelp(t *testing.T) {
@@ -446,25 +458,23 @@ func TestCopyFile(t *testing.T) {
     err = createFile(pathDst, "test4")
     assert.Nil(t, err)
     if err != nil {
-        _ = os.Remove(pathSrc)
+        RemovePath(pathSrc)
         return
     }
     err = CopyFile(pathSrc, pathDst)
     assert.Nil(t, err)
     if err != nil {
-        _ = os.Remove(pathSrc)
+        RemovePath(pathSrc)
         return
     }
     result, err := ioutil.ReadFile(pathDst)
     assert.Nil(t, err)
     if err != nil {
-        _ = os.Remove(pathDst)
-        _ = os.Remove(pathSrc)
+        RemovePath(pathDst, pathSrc)
         return
     }
     assert.Equal(t, "test3\n", string(result))
-    _ = os.Remove(pathDst)
-    _ = os.Remove(pathSrc)
+    RemovePath(pathDst, pathSrc)
 }
 
 func TestAnonymize(t *testing.T) {
@@ -690,4 +700,72 @@ func TestGetFilteredJsonResult(t *testing.T) {
     outputInfo.FilterExpression = "length(@)"
     jsonResult = GetFilteredJsonResult(dateMap, originStr, outputInfo)
     assert.Equal(t, "7", jsonResult)
+}
+
+var (
+    dateMap = map[string]interface{}{
+        "test1": map[string]interface{}{
+            "testA": "\\naa", "testB": "\\\\naa", "testC": "naa", "testD": "null", "testE": "{}"},
+        "test2": map[int]interface{}{
+            1: true, 2: 33.5, 3: nil},
+    }
+)
+
+func TestConvertMapToJsonStr(t *testing.T) {
+    result, err := ConvertMapToJsonStr(dateMap)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    except := `{"test1":{"testA":"\naa","testB":"\\naa","testC":"naa","testD":"null","testE":"{}"},"test2":{"1":true,"2":33.5,"3":null}}`
+    assert.Equal(t, except, result)
+
+    result, err = ConvertMapToJsonStr(nil)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, "{}", result)
+}
+
+func TestToEscapeByte(t *testing.T) {
+    result, err := ToEscapeByte(dateMap["test1"])
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    except := `{"testA":"\naa","testB":"\\naa","testC":"naa","testD":"null","testE":"{}"}`
+    assert.Equal(t, except, string(result))
+}
+
+func TestToEscapeByteWithIndent(t *testing.T) {
+    result, err := ToEscapeByteWithIndent(dateMap["test1"], NullString, Tabs)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    except := `{
+	"testA": "\naa",
+	"testB": "\\naa",
+	"testC": "naa",
+	"testD": "null",
+	"testE": "{}"
+}`
+    assert.Equal(t, except, string(result))
+}
+
+func TestToDefaultStyleByte(t *testing.T) {
+    result, err := ToDefaultStyleByte(dateMap["test1"])
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    except := `{
+	"testA": "\\naa",
+	"testB": "\\\\naa",
+	"testC": "naa",
+	"testD": "null",
+	"testE": "{}"
+}`
+    assert.Equal(t, except, string(result))
 }

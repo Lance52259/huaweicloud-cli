@@ -1,8 +1,7 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
-    "encoding/json"
     "fmt"
     "github.com/c-bata/go-prompt"
     "hwcloudcli/config"
@@ -176,7 +175,7 @@ func PrintAutoCompleteForToolKit(services []prompt.Suggest, currentArgs string) 
             newServices = append(newServices, service)
         }
     }
-    jsonStr, err := json.Marshal(newServices)
+    jsonStr, err := util.ToEscapeByte(newServices)
     if err == nil {
         util.WritePrint(w, "%s\n", string(jsonStr))
     }

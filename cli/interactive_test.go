@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -7,19 +7,18 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
-    "os"
     "path/filepath"
     "testing"
     "time"
 )
 
 func TestPromptComplete(t *testing.T) {
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListCnFile)
     if util.RequestHeaderLang == util.RequestHeaderEn {
         fileName = filepath.Join(meta.GetMetadataPath(), meta.ServiceListEnFile)
     }
-    _ = os.Remove(fileName)
+    util.RemovePath(fileName)
     document := prompt.Document{Text: util.NullString}
     complete := PromptComplete(document)
     assert.True(t, len(complete) >= 6)

@@ -76,13 +76,40 @@ func ConvertMapToJsonStr(srcMap interface{}) (string, error) {
     if srcMap == nil {
         return "{}", nil
     }
-
-    jsonStr, err := json.Marshal(srcMap)
+    jsonStr, err := ToEscapeByte(srcMap)
     if err != nil {
         return NullString, err
     }
 
     return string(jsonStr), nil
+}
+
+// 将interface{}转为[]byte,并对其中的转义符进行替换
+func ToEscapeByte(srcMap interface{}) ([]byte, error) {
+    jsonBytes, err := json.Marshal(srcMap)
+    if err != nil {
+        return []byte(NullString), err
+    }
+    return bytes.ReplaceAll(jsonBytes, []byte("\\\\"), []byte("\\")), nil
+}
+
+// 将interface{}转为[]byte,对其中的转义符进行替换,并按指定格式输出
+func ToEscapeByteWithIndent(srcMap interface{}, prefix, indent string) ([]byte, error) {
+    jsonBytes, err := ToEscapeByte(srcMap)
+    if err != nil {
+        return nil, err
+    }
+    var buf bytes.Buffer
+    err = json.Indent(&buf, jsonBytes, prefix, indent)
+    if err != nil {
+        return nil, err
+    }
+    return buf.Bytes(), nil
+}
+
+// 将interface{}转为[]byte.因结果用于保存到本地,与Unmarshal()方法成对使用,自动修复转义问题,故此时无需对原内容转义
+func ToDefaultStyleByte(srcDate interface{}) ([]byte, error) {
+    return json.MarshalIndent(srcDate, NullString, Tabs)
 }
 
 // 如果是自定义名字的对象 先通过空字符串获取到对象

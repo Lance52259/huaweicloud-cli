@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -27,7 +27,7 @@ func TestIsAlreadyTimeOut(t *testing.T) {
     tempInternational := internationalFlag
     internationalFlag = "false"
     util.InnerFlag = true
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     timeRecordFilePath := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
     result := isAlreadyTimeOut()
     assert.True(t, result)

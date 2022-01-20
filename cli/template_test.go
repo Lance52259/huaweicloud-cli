@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -66,7 +66,11 @@ func TestCheckDownloadPath(t *testing.T) {
     if err != nil {
         return
     }
-    _ = zipFile.Close()
+    err = zipFile.Close()
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     paramMap[config.DownloadPath] = &meta.UserParamValue{Value: tempPath, HasParsed: true}
     _, err = checkDownloadPath(paramMap, "template")
     assert.NotNil(t, err)

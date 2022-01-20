@@ -1,13 +1,11 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package meta
 
 import (
-    "encoding/json"
     "github.com/c-bata/go-prompt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/util"
     "io/ioutil"
-    "os"
     "testing"
 )
 
@@ -19,7 +17,6 @@ func TestNewFileCache(t *testing.T) {
     assert.Equal(t, filePath, fCache.filename)
     assert.Equal(t, fcData, fCache.Data)
     assert.False(t, fCache.LoadFlag)
-    _ = os.Remove(filePath)
 }
 
 func TestFileCacheLoad(t *testing.T) {
@@ -33,7 +30,7 @@ func TestFileCacheLoad(t *testing.T) {
         },
     }
 
-    serviceBytes, err := json.MarshalIndent(service, util.NullString, util.Tabs)
+    serviceBytes, err := util.ToDefaultStyleByte(service)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -53,7 +50,7 @@ func TestFileCacheLoad(t *testing.T) {
     serviceInfo, ok := fCache.Data.(*ServiceList)
     assert.True(t, ok)
     if !ok {
-        _ = os.Remove(filePath)
+        util.RemovePath(filePath)
         return
     }
     assert.Equal(t, "HWCloudCliTest", serviceInfo.Items[0].Service.Text)
@@ -75,7 +72,7 @@ func TestFileCacheLoad(t *testing.T) {
         assert.True(t, newServiceInfo.Items[2].IsGlobal)
         assert.False(t, fCache.IsExpired())
     }
-    _ = os.Remove(filePath)
+    util.RemovePath(filePath)
 }
 
 func TestFileCacheUpdateTime(t *testing.T) {
@@ -91,7 +88,7 @@ func TestFileCacheUpdateTime(t *testing.T) {
         },
     }
 
-    operationBytes, err := json.MarshalIndent(operation, util.NullString, util.Tabs)
+    operationBytes, err := util.ToDefaultStyleByte(operation)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -112,7 +109,7 @@ func TestFileCacheUpdateTime(t *testing.T) {
     operationInfo, ok := fCache.Data.(*OperationList)
     assert.True(t, ok)
     if !ok {
-        _ = os.Remove(filePath)
+        util.RemovePath(filePath)
         return
     }
     assert.Equal(t, []string{"v1", "v2"}, operationInfo.ApiList["createamberservers"].RegionVersionMap["cn-xx-2"])
@@ -128,7 +125,7 @@ func TestFileCacheUpdateTime(t *testing.T) {
         assert.Equal(t, []string{"v1", "v2"}, newOperationInfo.ApiList["createamberservers"].RegionVersionMap["cn-xx-2"])
         assert.False(t, fCache.IsExpired())
     }
-    _ = os.Remove(filePath)
+    util.RemovePath(filePath)
 }
 
 func TestFileCacheIsExpired(t *testing.T) {
@@ -139,7 +136,7 @@ func TestFileCacheIsExpired(t *testing.T) {
         RegionList: []string{"region01", "region02"},
     }
 
-    regionBytes, err := json.MarshalIndent(regionTemp, util.NullString, util.Tabs)
+    regionBytes, err := util.ToDefaultStyleByte(regionTemp)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -160,7 +157,7 @@ func TestFileCacheIsExpired(t *testing.T) {
     regionInfo, ok := fCache.Data.(*ApiRegionList)
     assert.True(t, ok)
     if !ok {
-        _ = os.Remove(filePath)
+        util.RemovePath(filePath)
         return
     }
     assert.Equal(t, []string{"region01", "region02"}, regionInfo.RegionList)
@@ -176,7 +173,7 @@ func TestFileCacheIsExpired(t *testing.T) {
         assert.Equal(t, []string{"region01", "region02"}, newRegionInfo.RegionList)
         assert.False(t, fCache.IsExpired())
     }
-    _ = os.Remove(filePath)
+    util.RemovePath(filePath)
 }
 
 func TestFileCacheSetCacheData(t *testing.T) {
@@ -185,7 +182,7 @@ func TestFileCacheSetCacheData(t *testing.T) {
         UpdateTime:  158,
     }
 
-    apiDefBytes, err := json.MarshalIndent(apiDef, util.NullString, util.Tabs)
+    apiDefBytes, err := util.ToDefaultStyleByte(apiDef)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -208,7 +205,7 @@ func TestFileCacheSetCacheData(t *testing.T) {
     apiDefInfo, ok := fCache.Data.(*ApiDefinition)
     assert.True(t, ok)
     if !ok {
-        _ = os.Remove(filePath)
+        util.RemovePath(filePath)
         return
     }
     assert.Equal(t, "param detail", apiDefInfo.Description)
@@ -224,5 +221,5 @@ func TestFileCacheSetCacheData(t *testing.T) {
         assert.Equal(t, "param detail", newApiDefInfo.Description)
         assert.False(t, fCache.IsExpired())
     }
-    _ = os.Remove(filePath)
+    util.RemovePath(filePath)
 }

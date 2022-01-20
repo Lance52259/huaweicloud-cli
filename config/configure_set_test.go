@@ -5,23 +5,24 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
-    "os"
     "path/filepath"
     "testing"
 )
 
 func TestSetLanguage(t *testing.T) {
+    assert.Nil(t, meta.SetDefaultPath())
     configPath := filepath.Join(meta.GetRootPath(), configFile)
-    _ = os.Remove(configPath)
+    util.RemovePath(configPath)
     conf, err := CreateConfiguration()
     assert.Nil(t, err)
     err = saveConfiguration(conf)
     assert.Nil(t, err)
     SetLanguage()
     assert.Equal(t, util.LangCn, util.Language)
-    _ = os.Remove(configPath)
+    util.RemovePath(configPath)
     SetLanguage()
     assert.Equal(t, util.LangCn, util.Language)
+    util.RemovePath(configPath, filepath.Join(meta.GetRootPath(), cipherRoot), filepath.Join(meta.GetRootPath(), cipherFile))
 }
 
 func TestAutoSetMode(t *testing.T) {
@@ -99,14 +100,14 @@ func TestSetAKSKAuthParam(t *testing.T) {
 }
 
 func TestWriteConfigureFileToLocal(t *testing.T) {
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     err := writeConfigureFileToLocal(filepath.Join(meta.GetRootPath(), "test.txt"), []byte("testBytes"), 0600)
     assert.Nil(t, err)
     util.RemovePath(filepath.Join(meta.GetRootPath(), "test.txt"))
 }
 
 func TestSetConfigure(t *testing.T) {
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     profileName := "testdnc6b2pQvjomf"
     configuration, err := GetConfiguration()
     paramMap := meta.UserParams{
@@ -138,9 +139,9 @@ func TestSetConfigure(t *testing.T) {
 }
 
 func TestSet(t *testing.T) {
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     configPath := filepath.Join(meta.GetRootPath(), configFile)
-    _ = os.Remove(configPath)
+    util.RemovePath(configPath)
     util.InnerFlag = true
     if util.CheckCloudShell() {
         IsMutual = true
@@ -180,7 +181,7 @@ func TestSet(t *testing.T) {
     testProfile.SecretAccessKey = util.Base64Encode(cryptData)
     configuration.modifyProfile(testProfile)
     assert.Equal(t, configuration, config)
-    _ = os.Remove(configPath)
+    util.RemovePath(configPath)
 }
 
 func TestProcessUserConfirmation(t *testing.T) {

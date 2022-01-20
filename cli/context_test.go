@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
@@ -39,7 +39,7 @@ var (
 
 func TestNewCLIContext(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
 
     serviceCmd := append(tempServiceCmd, "--access-key=TESTACCESSKEYIDNUM01",
         "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", "--retry-count=4")
@@ -100,7 +100,10 @@ func TestIsAuthParamWithCli(t *testing.T) {
 
 func prepareContextForTest(commandStr []string) (*Context, error) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
+    err := meta.SetDefaultPath()
+    if err != nil {
+        return nil, err
+    }
     command, userParams, err := buildInputParamMapAndCommand(commandStr)
     if err != nil {
         return nil, err
@@ -153,7 +156,7 @@ func TestGetInputJsonFile(t *testing.T) {
     assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.command.jsonInputInfo.key, meta.JsonSuffix))
 
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     content := "test"
     filePath := filepath.Join(util.RootPath, "test.json")
     err = os.WriteFile(filePath, []byte(content), 0600)
@@ -180,7 +183,7 @@ func TestGetInputJsonFile(t *testing.T) {
     ctx.command.jsonInputInfo.value = filePath
     err = ctx.getInputJsonFile()
     assert.Nil(t, err)
-    _ = os.Remove(filePath)
+    util.RemovePath(filePath)
 }
 
 func TestGetInputProjectId(t *testing.T) {
@@ -532,7 +535,7 @@ func TestCheckHasCliReservedParam(t *testing.T) {
 
 func TestSetProfile(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     context := Context{
         command: &Command{hasProjectIdParam: true},
         authParams: meta.UserParams{

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
@@ -203,7 +203,7 @@ func TestIsHiddenParam(t *testing.T) {
 
 func TestAssociationService(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     write.Reset()
     operationList := &meta.OperationList{
         ApiList: map[string]meta.OperationDefinition{
@@ -264,7 +264,7 @@ func TestMetaCmdHelp(t *testing.T) {
 
 func TestWriteLocalCache(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListFile)
     servicesFromRemote, err := getServicesFromRemote(config.ServicesUrl)
     assert.Nil(t, err)

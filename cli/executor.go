@@ -952,7 +952,7 @@ func getContentType(response *http.Response) string {
 }
 
 func iamPrintToken(result string, response *http.Response, cliContext *Context) error {
-    headerByte, err := json.Marshal(response.Header)
+    headerByte, err := util.ToEscapeByte(response.Header)
     if err != nil {
         util.CliError.Errorln(util.GetMessage(util.MSG_PARSE_RESPONSE_FAILED))
         for k, v := range response.Header {
@@ -960,8 +960,7 @@ func iamPrintToken(result string, response *http.Response, cliContext *Context) 
         }
         util.PrintPrettyJson(cliContext.command.Output, result, nil)
     } else {
-        headerStr := string(headerByte)
-        result = "{\"response_body\":" + result + ",\"response_header\":" + headerStr + "}"
+        result = "{\"response_body\":" + result + ",\"response_header\":" + string(headerByte) + "}"
         processOutput(result, cliContext)
     }
 

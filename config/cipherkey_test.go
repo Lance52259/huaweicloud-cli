@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package config
 
 import (
@@ -72,8 +72,7 @@ func TestGetCipherKey(t *testing.T) {
 }
 
 func TestReadRootKeys(t *testing.T) {
-    err := meta.SetDefaultPath()
-    assert.Nil(t, err)
+    assert.Nil(t, meta.SetDefaultPath())
     cipherKey, _ := LoadCipherKey()
 
     result, err := readRootKeys(cipherKey)

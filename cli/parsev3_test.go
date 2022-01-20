@@ -1,8 +1,7 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
-    "encoding/json"
     "encoding/xml"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
@@ -173,7 +172,7 @@ func TestGetParametersNoParaAndBody(t *testing.T) {
 }
 
 func printApiDefinitionJson(resultMap map[string]interface{}) (*meta.ApiDefinition, error) {
-    jsonByte, err := json.Marshal(resultMap)
+    jsonByte, err := util.ToEscapeByte(resultMap)
     if err != nil {
         return nil, err
     }
@@ -184,7 +183,7 @@ func printApiDefinitionJson(resultMap map[string]interface{}) (*meta.ApiDefiniti
         return apiDefinition, err
     }
 
-    jsonByte, err = json.Marshal(apiDefinition)
+    jsonByte, err = util.ToEscapeByte(apiDefinition)
     if err != nil {
         return apiDefinition, err
     }

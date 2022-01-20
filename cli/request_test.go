@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -546,7 +546,7 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 
 func TestBuildFormDataParams(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     context := initializeNewCLIContext()
     context.command.definition = &meta.ApiDefinition{Params: []meta.InnerParam{
         {ParamName: "aaa", ParamType: string(stringType)},

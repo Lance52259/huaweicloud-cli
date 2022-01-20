@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
@@ -14,7 +14,7 @@ import (
 var write = new(bytes.Buffer)
 
 var expect1 = `
-HCloud CLI(Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020-2021 www.huaweicloud.com
+HCloud CLI(Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020-2022 www.huaweicloud.com
 
 Service:
   HWCloudCliTest
@@ -50,7 +50,7 @@ func TestCommand(t *testing.T) {
     util.InnerFlag = true
     logConfig := util.NewDefaultLogger(meta.GetLogPath())
     util.NewCliLogger(logConfig)
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
 
     serviceCmd := []string{"hcloud", "HWCloudCliTest", "ApiexplorerAuthFalse", "--region=br-iaas-odin1", paramHelp}
     command, userParams, err := getAndConstructCommandForTest(serviceCmd)
@@ -132,7 +132,7 @@ func TestPrintServiceInfo(t *testing.T) {
 
 func TestPrintServiceOperations(t *testing.T) {
     util.InnerFlag = true
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     write.Reset()
     testCommand := buildCommandForTest()
     testCommand.service = "HWCloudCliTest"

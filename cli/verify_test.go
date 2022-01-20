@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
@@ -243,7 +243,7 @@ func getAndConstructCommandForTest(serviceCmd []string) (*Command, meta.UserPara
 
 func TestGetRequiredParams(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     serviceCmd := []string{"hcloud", "HWCloudCliTest", "ListVpcs", "--X-Access-Token=v2", "--cli-region=br-iaas-odin1"}
     command, _, err := getAndConstructCommandForTest(serviceCmd)
     assert.Nil(t, err)
@@ -345,7 +345,7 @@ func TestIsJsonInput(t *testing.T) {
 
 func TestCheckRequiredParam(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
+    assert.Nil(t, meta.SetDefaultPath())
     command := &Command{service: "HWCloudCliTest", operation: "ListVpcs", isMultiple: false}
     userParams := meta.UserParams{
         "X-Access-Token":     &meta.UserParamValue{Value: "v2", HasParsed: true},

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
@@ -85,14 +85,13 @@ func fileUpdate(fileContent io.Reader, targetFileMode os.FileMode, targetFilePat
     if err != nil {
         return err
     }
-    _, err = io.Copy(cliFile, fileContent)
-    cliFile.Close()
-    if err != nil {
+    defer cliFile.Close()
+    if _, err = io.Copy(cliFile, fileContent); err != nil {
         return err
     }
 
     oldCliPath := filepath.Join(cliDir, fmt.Sprintf(".%s.old", cliName))
-    _ = os.Remove(oldCliPath)
+    util.RemovePath(oldCliPath)
     // 备份文件
     if err = os.Rename(targetFilePath, oldCliPath); err != nil {
         return err
@@ -308,8 +307,7 @@ func upgrade() error {
     }
     moveFileToUserPath()
     // 删除压缩包
-    _ = os.Remove(tempPath)
-    _ = os.Remove(filepath.Dir(tempPath))
+    util.RemovePath(tempPath, filepath.Dir(tempPath))
     return err
 }
 
@@ -341,7 +339,7 @@ func writeNewHcloudTool(body []byte, fileName string) (string, error) {
     tempPath := filepath.Join(tempDir, fileName)
     err = ioutil.WriteFile(tempPath, body, 0644)
     if err != nil {
-        _ = os.Remove(tempDir)
+        util.RemovePath(tempDir)
         if os.IsPermission(err) {
             return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, tempDir))
         }

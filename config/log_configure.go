@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package config
 
 import (
@@ -82,7 +82,7 @@ func SetLogConfig(paramMap meta.UserParams) error {
         logFile.LogRetentionPeriod = timeValue.IntValue
     }
 
-    logConfigBytes, err := json.MarshalIndent(logFile, util.NullString, util.Tabs)
+    logConfigBytes, err := util.ToDefaultStyleByte(logFile)
     if err != nil {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error())))
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))

@@ -3,7 +3,6 @@ package config
 
 import (
     "bytes"
-    "encoding/json"
     "fmt"
     "hwcloudcli/meta"
     "hwcloudcli/util"
@@ -208,7 +207,7 @@ func saveConfiguration(configuration Configuration) error {
         return util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_CONTENT_UPDATE_ERROR))
     }
     configuration.Crypter = cryptKey
-    configBytes, err := json.MarshalIndent(configuration, util.NullString, util.Tabs)
+    configBytes, err := util.ToDefaultStyleByte(configuration)
     if err != nil {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR)))
         return util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
