@@ -47,7 +47,6 @@ func TestProfile_IsValid(t *testing.T) {
 }
 
 func TestProfile_GetEncryptToken(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     profileName := "test"
     paramMap := meta.UserParams{
         ProfileField: &meta.UserParamValue{Value: profileName, HasParsed: true},
@@ -72,7 +71,6 @@ func TestProfile_GetEncryptToken(t *testing.T) {
 }
 
 func TestProfile_GetEncryptSecurityToken(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     paramMap := meta.UserParams{
         ProfileFieldWithCli:    &meta.UserParamValue{Value: "test", HasParsed: true},
         ModeWithCli:            &meta.UserParamValue{Value: string(meta.XAuthToken), HasParsed: true},
@@ -116,7 +114,6 @@ func TestProfile_IsAKSKValid(t *testing.T) {
     assert.True(t, p.IsAKSKValid())
 }
 func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
@@ -132,7 +129,6 @@ func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
 }
 
 func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
@@ -148,7 +144,6 @@ func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
 }
 
 func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     assert.False(t, isSetErr)
@@ -169,7 +164,6 @@ func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
 }
 
 func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     if err != nil {
@@ -199,7 +193,6 @@ func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
 }
 
 func TestProfile_setEncryptSecurityToken(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     paramMap := meta.UserParams{
         ProfileField:    &meta.UserParamValue{Value: "test", HasParsed: true},
         Mode:            &meta.UserParamValue{Value: string(meta.AkSk), HasParsed: true},

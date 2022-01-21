@@ -27,7 +27,6 @@ func TestIsAlreadyTimeOut(t *testing.T) {
     tempInternational := internationalFlag
     internationalFlag = "false"
     util.InnerFlag = true
-    assert.Nil(t, meta.SetDefaultPath())
     timeRecordFilePath := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
     result := isAlreadyTimeOut()
     assert.True(t, result)

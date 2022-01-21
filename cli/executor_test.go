@@ -31,13 +31,14 @@ func TestMain(m *testing.M) {
     config.RegionListUrlBackup = config.ApiExplorerBackup + "/v4/regions"
     config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
     config.ApiUrlBackup = config.ApiExplorerBackup + "/v3/apis/detail"
+    _ = meta.SetDefaultPath()
     exitCode := m.Run()
     os.Exit(exitCode)
 }
 
 func TestCheckServiceCommand(t *testing.T) {
     write.Reset()
-    util.InnerFlag = true
+    SetInnerFlag()
     context := initializeNewCLIContext()
     context.Write = write
     flag := checkServiceAndOperation(context)
@@ -83,8 +84,7 @@ func TestCheckServiceCommand(t *testing.T) {
 }
 
 func TestConstructCommand(t *testing.T) {
-    util.InnerFlag = true
-    assert.Nil(t, meta.SetDefaultPath())
+    SetInnerFlag()
     serviceCmd := append(tempServiceCmd, "--cli-access-key=TESTACCESSKEYIDNUM01",
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", )
     command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
@@ -293,7 +293,6 @@ Params:
 
 func TestDoConfigureCmd(t *testing.T) {
     SetInnerFlag()
-    assert.Nil(t, meta.SetDefaultPath())
     configPath := filepath.Join(meta.GetRootPath(), "config.json")
     util.RemovePath(configPath)
 
@@ -347,7 +346,6 @@ func TestDoConfigureCmd(t *testing.T) {
 
 func TestDoConfigureCmdDelete(t *testing.T) {
     SetInnerFlag()
-    assert.Nil(t, meta.SetDefaultPath())
     write.Reset()
     configPath := filepath.Join(meta.GetRootPath(), "config.json")
     cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-x-auth-token=1"}
@@ -388,7 +386,6 @@ func TestDoConfigureCmdDelete(t *testing.T) {
 
 func TestDoConfigureCmdHelp(t *testing.T) {
     SetInnerFlag()
-    assert.Nil(t, meta.SetDefaultPath())
     cmd := []string{"hcloud", "configure"}
     write.Reset()
     command, userParams, err := buildInputParamMapAndCommand(cmd)
@@ -424,7 +421,6 @@ func TestDoConfigureCmdHelp(t *testing.T) {
 
 func TestDoLogCmd(t *testing.T) {
     SetInnerFlag()
-    assert.Nil(t, meta.SetDefaultPath())
     logConfigPath := filepath.Join(meta.GetRootPath(), util.CliLogConfigName)
     util.RemovePath(logConfigPath)
     cmd := []string{"hcloud", "log", "set", "--level=info", "--max-file-size=5", "--max-file-num=3", "--retention-period=30"}
@@ -498,7 +494,7 @@ func TestConstructUrl(t *testing.T) {
 }
 
 func TestInitIamOperation(t *testing.T) {
-    util.InnerFlag = true
+    SetInnerFlag()
     cmd := Command{operation: "KeystoneCreateUserTokenByPassword"}
     initIamOperation(&cmd)
     assert.NotNil(t, cmd.HandleAfterRequest)
@@ -509,8 +505,7 @@ func TestInitIamOperation(t *testing.T) {
 }
 
 func TestIsServiceValid(t *testing.T) {
-    util.InnerFlag = true
-    assert.Nil(t, meta.SetDefaultPath())
+    SetInnerFlag()
     command := &Command{service: "hwcloudclitest", isAutoComplete: false}
     standardService, category, result := isServiceValid(command)
     assert.Equal(t, "HWCloudCliTest", standardService)
@@ -569,8 +564,7 @@ func TestCheckServiceValid(t *testing.T) {
 }
 
 func TestIsOperationValid(t *testing.T) {
-    util.InnerFlag = true
-    assert.Nil(t, meta.SetDefaultPath())
+    SetInnerFlag()
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
     operationList, err := isOperationValid(command)
     assert.Nil(t, err)
@@ -758,8 +752,7 @@ func TestObsReadFile(t *testing.T) {
 }
 
 func TestApiContainParamIgnoreCase(t *testing.T) {
-    util.InnerFlag = true
-    assert.Nil(t, meta.SetDefaultPath())
+    SetInnerFlag()
     testCommand := buildCommandForTest()
     testCommand.service = "HWCloudCliTest"
     operations, _, err := getServiceOperations(testCommand)
@@ -860,8 +853,7 @@ func TestTransArrayQueryParam(t *testing.T) {
 }
 
 func TestProcessServiceCommand(t *testing.T) {
-    util.InnerFlag = true
-    assert.Nil(t, meta.SetDefaultPath())
+    SetInnerFlag()
     serviceCmd := []string{util.HCloud, "HWCloudCliTest", "CreateDbUser", paramHelp}
     write.Reset()
     command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
@@ -987,7 +979,6 @@ func TestTransformMap(t *testing.T) {
 
 func TestSetProfileFromConfig(t *testing.T) {
     SetInnerFlag()
-    assert.Nil(t, meta.SetDefaultPath())
     prepareAkSkProfileForTest()
     context := initializeNewCLIContext()
     context.options[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "testTime01", HasParsed: true}

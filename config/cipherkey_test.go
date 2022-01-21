@@ -72,7 +72,6 @@ func TestGetCipherKey(t *testing.T) {
 }
 
 func TestReadRootKeys(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     cipherKey, _ := LoadCipherKey()
 
     result, err := readRootKeys(cipherKey)

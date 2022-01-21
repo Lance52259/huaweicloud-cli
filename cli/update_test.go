@@ -60,7 +60,6 @@ func TestUpdateCli(t *testing.T) {
 
 func TestPromptUpdate(t *testing.T) {
     SetInnerFlag()
-    assert.Nil(t, meta.SetDefaultPath())
     path := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
     util.RemovePath(path)
     promptUpdate()

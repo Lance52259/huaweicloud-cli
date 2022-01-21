@@ -10,7 +10,6 @@ import (
 )
 
 func TestSetLanguage(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     util.RemovePath(configPath)
     conf, err := CreateConfiguration()
@@ -100,14 +99,12 @@ func TestSetAKSKAuthParam(t *testing.T) {
 }
 
 func TestWriteConfigureFileToLocal(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     err := writeConfigureFileToLocal(filepath.Join(meta.GetRootPath(), "test.txt"), []byte("testBytes"), 0600)
     assert.Nil(t, err)
     util.RemovePath(filepath.Join(meta.GetRootPath(), "test.txt"))
 }
 
 func TestSetConfigure(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     profileName := "testdnc6b2pQvjomf"
     configuration, err := GetConfiguration()
     paramMap := meta.UserParams{
@@ -139,7 +136,6 @@ func TestSetConfigure(t *testing.T) {
 }
 
 func TestSet(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     util.RemovePath(configPath)
     util.InnerFlag = true

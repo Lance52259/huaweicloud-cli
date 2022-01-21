@@ -553,7 +553,6 @@ func prepareResponseForTest(url string) (*http.Response, error) {
 func TestParseOperations(t *testing.T) {
     operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
     util.InnerFlag = true
-    assert.Nil(t, meta.SetDefaultPath())
     response, err := prepareResponseForTest(config.ApiListUrl + "?productshort=" +
         getServiceName("HWCloudCliTest") + "&is_cli_used=true&offset=0&limit=100")
     assert.Nil(t, err)
@@ -577,7 +576,6 @@ func TestParseOperations(t *testing.T) {
 func TestParseApiArr(t *testing.T) {
     operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
     util.InnerFlag = true
-    assert.Nil(t, meta.SetDefaultPath())
     services, _, err := getAllService(false)
     assert.NotNil(t, services)
     assert.Nil(t, err)
@@ -1068,7 +1066,6 @@ func TestSetParamType(t *testing.T) {
 
 func TestReplaceReference(t *testing.T) {
     util.InnerFlag = true
-    assert.Nil(t, meta.SetDefaultPath())
     url := fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", config.ApiUrl, "HWCloudCliTestTriple", "StartInstance", "br-iaas-odin1")
     request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     assert.Nil(t, err)

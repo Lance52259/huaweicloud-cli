@@ -84,7 +84,6 @@ func getConfigurationWithProfile(profileName string, p Profile) Configuration {
 }
 
 func TestNormalInit(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     util.InnerFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
     if util.CliLog == nil {
         util.CliLog = logrus.New()
@@ -129,7 +128,6 @@ func TestNormalInit(t *testing.T) {
 }
 
 func TestDelete(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
     defaultProfile, paramMap := getProfileAndParamMapForTest(profileName, []byte(accessKey), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
@@ -228,7 +226,6 @@ func TestGetInitParam(t *testing.T) {
 }
 
 func TestList(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     newConfigure, err := CreateConfiguration()
     assert.Nil(t, err)
     paramMap := meta.UserParams{
@@ -249,7 +246,6 @@ func TestList(t *testing.T) {
 }
 
 func TestShow(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     params := meta.UserParams{
         ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
     }
@@ -295,7 +291,6 @@ func TestGetOutPutParamsFromMap(t *testing.T) {
 
 func TestReadConfigureFile(t *testing.T) {
     var configuration Configuration
-    assert.Nil(t, meta.SetDefaultPath())
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     util.RemovePath(configPath)
     err := readConfigureFile(configPath, &configuration)
@@ -435,7 +430,6 @@ func TestBuildTableParamAndOutput(t *testing.T) {
 }
 
 func TestSourceProfileValid(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     isSetErr, err := Set(paramMap)
     assert.Nil(t, err)
     if err != nil {
@@ -485,7 +479,6 @@ func TestSourceProfileValid(t *testing.T) {
 }
 
 func TestClearAllConfigure(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     rootPath := filepath.Join(meta.GetRootPath(), cipherRoot)

@@ -50,7 +50,6 @@ func TestCommand(t *testing.T) {
     util.InnerFlag = true
     logConfig := util.NewDefaultLogger(meta.GetLogPath())
     util.NewCliLogger(logConfig)
-    assert.Nil(t, meta.SetDefaultPath())
 
     serviceCmd := []string{"hcloud", "HWCloudCliTest", "ApiexplorerAuthFalse", "--region=br-iaas-odin1", paramHelp}
     command, userParams, err := getAndConstructCommandForTest(serviceCmd)
@@ -132,7 +131,6 @@ func TestPrintServiceInfo(t *testing.T) {
 
 func TestPrintServiceOperations(t *testing.T) {
     util.InnerFlag = true
-    assert.Nil(t, meta.SetDefaultPath())
     write.Reset()
     testCommand := buildCommandForTest()
     testCommand.service = "HWCloudCliTest"

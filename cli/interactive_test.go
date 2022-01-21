@@ -13,7 +13,6 @@ import (
 )
 
 func TestPromptComplete(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListCnFile)
     if util.RequestHeaderLang == util.RequestHeaderEn {
         fileName = filepath.Join(meta.GetMetadataPath(), meta.ServiceListEnFile)

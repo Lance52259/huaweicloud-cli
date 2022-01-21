@@ -133,7 +133,6 @@ func TestCheckOutputFormatParams(t *testing.T) {
 }
 
 func TestCheckConfigureFormat(t *testing.T) {
-    assert.Nil(t, meta.SetDefaultPath())
     var paramMap meta.UserParams
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     util.RemovePath(configPath)

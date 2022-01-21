@@ -39,8 +39,6 @@ var (
 
 func TestNewCLIContext(t *testing.T) {
     SetInnerFlag()
-    assert.Nil(t, meta.SetDefaultPath())
-
     serviceCmd := append(tempServiceCmd, "--access-key=TESTACCESSKEYIDNUM01",
         "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", "--retry-count=4")
     context, _, err := getContextForTest(serviceCmd)
@@ -156,7 +154,6 @@ func TestGetInputJsonFile(t *testing.T) {
     assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.command.jsonInputInfo.key, meta.JsonSuffix))
 
     SetInnerFlag()
-    assert.Nil(t, meta.SetDefaultPath())
     content := "test"
     filePath := filepath.Join(util.RootPath, "test.json")
     err = os.WriteFile(filePath, []byte(content), 0600)
@@ -535,7 +532,6 @@ func TestCheckHasCliReservedParam(t *testing.T) {
 
 func TestSetProfile(t *testing.T) {
     SetInnerFlag()
-    assert.Nil(t, meta.SetDefaultPath())
     context := Context{
         command: &Command{hasProjectIdParam: true},
         authParams: meta.UserParams{

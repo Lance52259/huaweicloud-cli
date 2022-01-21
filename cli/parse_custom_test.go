@@ -11,7 +11,6 @@ import (
 
 func TestParseCustomParamValue(t *testing.T) {
     SetInnerFlag()
-    assert.Nil(t, meta.SetDefaultPath())
     context := initializeNewCLIContext()
     prepareAkSkProfileForTest()
     userParams := meta.UserParams{

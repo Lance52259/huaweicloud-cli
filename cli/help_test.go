@@ -203,7 +203,6 @@ func TestIsHiddenParam(t *testing.T) {
 
 func TestAssociationService(t *testing.T) {
     SetInnerFlag()
-    assert.Nil(t, meta.SetDefaultPath())
     write.Reset()
     operationList := &meta.OperationList{
         ApiList: map[string]meta.OperationDefinition{
@@ -264,7 +263,6 @@ func TestMetaCmdHelp(t *testing.T) {
 
 func TestWriteLocalCache(t *testing.T) {
     SetInnerFlag()
-    assert.Nil(t, meta.SetDefaultPath())
     fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListFile)
     servicesFromRemote, err := getServicesFromRemote(config.ServicesUrl)
     assert.Nil(t, err)

@@ -28,8 +28,7 @@ func TestParseCompletion(t *testing.T) {
 }
 
 func TestAutoCompletion(t *testing.T) {
-    util.InnerFlag = true
-    assert.Nil(t, meta.SetDefaultPath())
+    SetInnerFlag()
     SetCliLogger()
     commandLind := "hcloud --help "
     complete := ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
@@ -176,8 +175,7 @@ func TestParseLineForAutoCompletion(t *testing.T) {
 }
 
 func TestGetServiceParam(t *testing.T) {
-    util.InnerFlag = true
-    assert.Nil(t, meta.SetDefaultPath())
+    SetInnerFlag()
     tempLang := util.Language
     util.Language = util.LangCn
     complete := &Complete{Parameter: []string{"--cli-region=br-iaas-odin1"},
@@ -403,8 +401,7 @@ func TestCombApiAndVersion(t *testing.T) {
 }
 
 func TestCompleteParamValues(t *testing.T) {
-    util.InnerFlag = true
-    assert.Nil(t, meta.SetDefaultPath())
+    SetInnerFlag()
     complete := Complete{CurrentArgs: "--flavor_id="}
     command := &Command{service: "HWCloudCliTest", operation: "CreateAppsV1NamespacedDeployment/v1", isMultiple: true, isAutoComplete: false}
     tmpRegion := &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -667,7 +664,6 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
     suggests, matched = buildSysParamValueSuggest("Lang", false, userParam)
     assert.Len(t, suggests, 0)
     assert.False(t, matched)
-    assert.Nil(t, meta.SetDefaultPath())
     configPath := filepath.Join(meta.GetRootPath(), "config.json")
     util.RemovePath(configPath)
     suggests, matched = buildSysParamValueSuggest(config.ProfileFieldWithCli, true, userParam)
