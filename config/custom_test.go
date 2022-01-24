@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package config
 
 import (
@@ -9,7 +9,6 @@ import (
 )
 
 func TestSetCustomParam(t *testing.T) {
-    _ = meta.SetDefaultPath()
     userParams := meta.UserParams{ProfileFieldWithCli: &meta.UserParamValue{Value: "testCustom", HasParsed: true}}
     Delete(userParams)
     setCustomParam(userParams)
@@ -67,7 +66,6 @@ func setCustomProfileAndAddCustomParamForTest() (Configuration, error) {
 }
 
 func TestDeleteProfileCustomParam(t *testing.T) {
-    _ = meta.SetDefaultPath()
     configuration, err := setCustomProfileAndAddCustomParamForTest()
     assert.Nil(t, err)
     if err != nil {
@@ -94,7 +92,6 @@ func TestDeleteProfileCustomParam(t *testing.T) {
 }
 
 func TestGetCustomParamValue(t *testing.T) {
-    _ = meta.SetDefaultPath()
     _, err := setCustomProfileAndAddCustomParamForTest()
     assert.Nil(t, err)
     if err != nil {
@@ -126,7 +123,6 @@ func TestGetCustomParamValue(t *testing.T) {
 }
 
 func TestProcessSensitiveCustomValue(t *testing.T) {
-    _ = meta.SetDefaultPath()
     _, err := setCustomProfileAndAddCustomParamForTest()
     assert.Nil(t, err)
     if err != nil {
@@ -162,7 +158,6 @@ func TestIsCustom(t *testing.T) {
 }
 
 func TestGetSystemCommandCustomProfile(t *testing.T) {
-    _ = meta.SetDefaultPath()
     userParams := meta.UserParams{
         ProfileFieldWithCli: &meta.UserParamValue{Value: "custom.testCustom"},
         ProfileField:        &meta.UserParamValue{Value: "custom.testCustom"},
@@ -173,7 +168,6 @@ func TestGetSystemCommandCustomProfile(t *testing.T) {
 }
 
 func TestGetCustomProfileByProfileName(t *testing.T) {
-    _ = meta.SetDefaultPath()
     _, err := setCustomProfileAndAddCustomParamForTest()
     assert.Nil(t, err)
     if err != nil {

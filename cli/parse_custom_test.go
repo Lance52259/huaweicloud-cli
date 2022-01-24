@@ -1,3 +1,4 @@
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -10,7 +11,6 @@ import (
 
 func TestParseCustomParamValue(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
     context := initializeNewCLIContext()
     prepareAkSkProfileForTest()
     userParams := meta.UserParams{

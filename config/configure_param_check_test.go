@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package config
 
 import (
@@ -133,7 +133,6 @@ func TestCheckOutputFormatParams(t *testing.T) {
 }
 
 func TestCheckConfigureFormat(t *testing.T) {
-    _ = meta.SetDefaultPath()
     var paramMap meta.UserParams
     configPath := filepath.Join(meta.GetRootPath(), configFile)
     util.RemovePath(configPath)

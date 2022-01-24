@@ -1,9 +1,8 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
     "bytes"
-    "encoding/json"
     "fmt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -158,7 +157,7 @@ func assembleTemplateAttribute(templates []interface{}) (string, error) {
     result := make(map[string]interface{})
     result["count"] = len(templatesArray)
     result["templates"] = templatesArray
-    templateBytes, err := json.MarshalIndent(result, util.NullString, util.Tabs)
+    templateBytes, err := util.ToEscapeByteWithIndent(result, util.NullString, util.Tabs)
     if err != nil {
         return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_TEMPLATE_LIST_ERROR, err.Error()))
     }

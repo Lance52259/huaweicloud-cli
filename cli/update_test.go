@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
@@ -60,7 +60,6 @@ func TestUpdateCli(t *testing.T) {
 
 func TestPromptUpdate(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
     path := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
     util.RemovePath(path)
     promptUpdate()
@@ -68,6 +67,6 @@ func TestPromptUpdate(t *testing.T) {
     assert.Nil(t, err)
     if err == nil {
         fileName := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
-        _ = os.Remove(fileName)
+        util.RemovePath(fileName)
     }
 }

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package config
 
 import (
@@ -63,7 +63,7 @@ func TestShowLogConfig(t *testing.T) {
 func TestLogOperationHelp(t *testing.T) {
     write.Reset()
     LogOperationHelp(write)
-    expect := "\nHCloud CLI(Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020-2021 www.huaweicloud.com\n\nDescription:\n  配置或查看日志相关参数\n\nUsage:\n" +
+    expect := "\nHCloud CLI(Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  配置或查看日志相关参数\n\nUsage:\n" +
         "  hcloud log <operation>\n\nAvailable Operations:\n"
     if util.IsWindows() {
         assert.Equal(t, expect, write.String())

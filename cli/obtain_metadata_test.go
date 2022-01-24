@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -15,7 +15,6 @@ func buildCommandForTest() *Command {
 }
 func TestGetAllService(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
     services, _, err := getAllService(false)
     assert.NotNil(t, services)
     assert.Nil(t, err)
@@ -23,7 +22,6 @@ func TestGetAllService(t *testing.T) {
 
 func TestGetServiceOperations(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
     testCommand := buildCommandForTest()
     testCommand.service = "HWCloudCliTest"
     result, _, err := getServiceOperations(testCommand)
@@ -48,7 +46,6 @@ func TestGetApiDetailFromRemote(t *testing.T) {
 
 func TestGetProductTemplate(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance/v1", isAutoComplete: false}
     operations, _, err := getServiceOperations(command)
     assert.Nil(t, err)
@@ -63,7 +60,6 @@ func TestGetProductTemplate(t *testing.T) {
 
 func TestGetOperationsFromRemote(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
     testCommand := buildCommandForTest()
     testCommand.service = "HWCloudCliTest"
     operations, err := getOperationsFromRemote(testCommand, config.ApiListUrl)
@@ -76,7 +72,6 @@ func TestGetOperationsFromRemote(t *testing.T) {
 
 func TestGetApiRegionList(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
     command := &Command{service: "HWCloudCliTest", operation: "importapiintoapigroup/v1", isAutoComplete: false}
     operations, _, err := getServiceOperations(command)
     assert.Nil(t, err)

@@ -28,8 +28,7 @@ func TestParseCompletion(t *testing.T) {
 }
 
 func TestAutoCompletion(t *testing.T) {
-    util.InnerFlag = true
-    _ = meta.SetDefaultPath()
+    SetInnerFlag()
     SetCliLogger()
     commandLind := "hcloud --help "
     complete := ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
@@ -41,7 +40,7 @@ func TestAutoCompletion(t *testing.T) {
     suggests = complete.AutoCompletion()
     assert.Contains(t, suggests, prompt.Suggest{Text: paramHelp, Description: util.GetMessage(util.MSG_HELP_USAGE_TIP)})
 
-    commandLind = "hcloud -y --debug --help css ShowPolicy "
+    commandLind = "hcloud -y --debug --help IAM KeystoneListProjects "
     complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
     suggests = complete.AutoCompletion()
     assert.Len(t, suggests, 1)
@@ -134,32 +133,26 @@ func TestGetPromptSuggest(t *testing.T) {
 
 func TestParseLineForAutoCompletion(t *testing.T) {
     line := "hcloud css ShowPolicy "
-    point := 22
-    result := parseLineForAutoCompletion(line, point)
-    expectResult := []string{
-        "hcloud",
-        "css",
-        "ShowPolicy",
-        "",
-    }
+    result := parseLineForAutoCompletion(line, len(line))
+    expectResult := []string{"hcloud", "css", "ShowPolicy", ""}
+    assert.Equal(t, expectResult, result)
+
+    line = `hcloud ELB CreateCertificate/v3 --cli-region="br-iaas-odin1" --certificate.certificate="\naa" --dryrun --project_id=4ff018c314844f5fbaed94936df31948`
+    result = parseLineForAutoCompletion(line, len(line))
+    fmt.Println(result)
+    expectResult = []string{
+        util.HCloud, "ELB", "CreateCertificate/v3", "--cli-region=\"br-iaas-odin1\"", "--certificate.certificate=\"\\naa\"", "--dryrun", "--project_id=4ff018c314844f5fbaed94936df31948"}
     assert.Equal(t, expectResult, result)
 
     line = "hcloud    configure set "
-    point = 24
-    result = parseLineForAutoCompletion(line, point)
-    expectResult = []string{
-        "hcloud",
-        "configure",
-        "set",
-        "",
-    }
+    result = parseLineForAutoCompletion(line, len(line))
+    expectResult = []string{util.HCloud, configureOperate, config.SetOperation, util.NullString}
     assert.Equal(t, expectResult, result)
 
     line = `hcloud vpc "listvpcs" --project_name="\" ="\"" " --project_id="\" ="\"" `
-    point = 72
-    result = parseLineForAutoCompletion(line, point)
+    result = parseLineForAutoCompletion(line, len(line))
     expectResult = []string{
-        "hcloud",
+        util.HCloud,
         "vpc",
         "\"listvpcs\"",
         "--project_name=\"\\\" =\"\\\"\" \"",
@@ -168,10 +161,9 @@ func TestParseLineForAutoCompletion(t *testing.T) {
     assert.Equal(t, expectResult, result)
 
     line = `hcloud SMN PublishMessage --message_structure="{ \"hps\": { \"msg\": { \"type\": 1, \"body\": { \"key\": \"value\" } } } }" --mess_struct="{ "hps": { "msg": { "type": 1, "body": { "key": "value" } } } }" `
-    point = 204
-    result = parseLineForAutoCompletion(line, point)
+    result = parseLineForAutoCompletion(line, len(line))
     expectResult = []string{
-        "hcloud",
+        util.HCloud,
         "SMN",
         "PublishMessage",
         "--message_structure=\"{ \\\"hps\\\": { \\\"msg\\\": { \\\"type\\\": 1, \\\"body\\\": { \\\"key\\\": \\\"value\\\" } } } }\"",
@@ -183,8 +175,7 @@ func TestParseLineForAutoCompletion(t *testing.T) {
 }
 
 func TestGetServiceParam(t *testing.T) {
-    util.InnerFlag = true
-    _ = meta.SetDefaultPath()
+    SetInnerFlag()
     tempLang := util.Language
     util.Language = util.LangCn
     complete := &Complete{Parameter: []string{"--cli-region=br-iaas-odin1"},
@@ -410,8 +401,7 @@ func TestCombApiAndVersion(t *testing.T) {
 }
 
 func TestCompleteParamValues(t *testing.T) {
-    util.InnerFlag = true
-    _ = meta.SetDefaultPath()
+    SetInnerFlag()
     complete := Complete{CurrentArgs: "--flavor_id="}
     command := &Command{service: "HWCloudCliTest", operation: "CreateAppsV1NamespacedDeployment/v1", isMultiple: true, isAutoComplete: false}
     tmpRegion := &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -674,7 +664,6 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
     suggests, matched = buildSysParamValueSuggest("Lang", false, userParam)
     assert.Len(t, suggests, 0)
     assert.False(t, matched)
-    _ = meta.SetDefaultPath()
     configPath := filepath.Join(meta.GetRootPath(), "config.json")
     util.RemovePath(configPath)
     suggests, matched = buildSysParamValueSuggest(config.ProfileFieldWithCli, true, userParam)

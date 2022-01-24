@@ -97,7 +97,7 @@ const (
     projectIdRegexp            = "^[a-zA-Z0-9]{32}$"
     domainIdRegexp             = "^[a-zA-Z0-9]{16,32}$"
     Method                     = "Method"
-    trademark                  = "HCloud CLI(Huawei Cloud CLI) Version %s Copyright(C) 2020-2021 www.huaweicloud.com"
+    trademark                  = "HCloud CLI(Huawei Cloud CLI) Version %s Copyright(C) 2020-2022 www.huaweicloud.com"
     cipherRoot                 = "root" // add for cipher key
     cipherFile                 = "cipher.json"
     cipherRootBak              = "root_bak"
@@ -128,7 +128,7 @@ const (
     UserAgentKey               = "User-Agent"
     CLIShortName               = "HCloud CLI"
     CustomPrefix               = "custom."
-    maxInputCommandLen         = 16 * 1024
+    maxInputCommandLen         = int(32 * 1024)
 )
 
 var (
@@ -298,7 +298,7 @@ var (
         AccessKey:     20,
         SecretKey:     40,
         SecurityToken: 12744,
-        XAuthToken:    16384,
+        XAuthToken:    32000,
         ProfileField:  64,
     }
 

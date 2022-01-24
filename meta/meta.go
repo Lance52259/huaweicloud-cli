@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package meta
 
 import (
@@ -89,7 +89,7 @@ func removeRegionList(apiPath string) bool {
     }
     for _, regionFile := range regionListPath {
         if !regionFile.IsDir() && strings.Contains(regionFile.Name(), RegionListFile) {
-            _ = os.Remove(filepath.Join(regionFilePath, regionFile.Name()))
+            util.RemovePath(filepath.Join(regionFilePath, regionFile.Name()))
         }
     }
     return true
@@ -140,7 +140,7 @@ func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
     for _, apiFile := range servicePath {
         if !apiFile.IsDir() {
             if strings.HasSuffix(apiFile.Name(), YamlSuffix) || util.IsElemInSlice(apiFile.Name(), apiNeedClearFileList) {
-                _ = os.Remove(filepath.Join(apiPath, apiFile.Name()))
+                util.RemovePath(filepath.Join(apiPath, apiFile.Name()))
             }
         } else if apiFile.Name() == RegionListDir {
             if !removeRegionList(apiPath) && cleanResult {
@@ -167,7 +167,7 @@ func removeSystemCache() bool {
     }
     for _, subMeta := range metaPath {
         if !subMeta.IsDir() && util.IsElemInSlice(subMeta.Name(), serviceNeedClearFileList) {
-            _ = os.Remove(filepath.Join(GetMetadataPath(), subMeta.Name()))
+            util.RemovePath(filepath.Join(GetMetadataPath(), subMeta.Name()))
         }
     }
     return true

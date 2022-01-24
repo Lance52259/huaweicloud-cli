@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package util
 
 import (
@@ -59,7 +59,7 @@ func FormatOutput(outputInfo *Output, result string, write io.Writer) {
 }
 
 func JsonFormatPrint(filterResult interface{}, result string, write io.Writer) {
-    jsonByte, err := json.Marshal(filterResult)
+    jsonByte, err := ToEscapeByte(filterResult)
     if err != nil {
         CLIDebug("Failed to convert JMESPath query result to string. Cause: " + err.Error())
         Warnln(GetMessageWithOneParam(MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, err.Error()))

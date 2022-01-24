@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
@@ -31,13 +31,14 @@ func TestMain(m *testing.M) {
     config.RegionListUrlBackup = config.ApiExplorerBackup + "/v4/regions"
     config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
     config.ApiUrlBackup = config.ApiExplorerBackup + "/v3/apis/detail"
+    _ = meta.SetDefaultPath()
     exitCode := m.Run()
     os.Exit(exitCode)
 }
 
 func TestCheckServiceCommand(t *testing.T) {
     write.Reset()
-    util.InnerFlag = true
+    SetInnerFlag()
     context := initializeNewCLIContext()
     context.Write = write
     flag := checkServiceAndOperation(context)
@@ -83,8 +84,7 @@ func TestCheckServiceCommand(t *testing.T) {
 }
 
 func TestConstructCommand(t *testing.T) {
-    util.InnerFlag = true
-    _ = meta.SetDefaultPath()
+    SetInnerFlag()
     serviceCmd := append(tempServiceCmd, "--cli-access-key=TESTACCESSKEYIDNUM01",
         "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", )
     command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
@@ -270,7 +270,7 @@ func TestBuildBody(t *testing.T) {
 }
 
 var doConfigureCmdExpect = `
-HCloud CLI(Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020-2021 www.huaweicloud.com
+HCloud CLI(Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020-2022 www.huaweicloud.com
 
 Description:
   查询指定配置项
@@ -293,9 +293,8 @@ Params:
 
 func TestDoConfigureCmd(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
     configPath := filepath.Join(meta.GetRootPath(), "config.json")
-    _ = os.Remove(configPath)
+    util.RemovePath(configPath)
 
     cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-access-key=TESTACCESSKEYIDNUM01", "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
     write.Reset()
@@ -342,12 +341,11 @@ func TestDoConfigureCmd(t *testing.T) {
         profile.SetConfiguration(nil)
         assert.Equal(t, expectProfile, profile)
     }
-    _ = os.Remove(configPath)
+    util.RemovePath(configPath)
 }
 
 func TestDoConfigureCmdDelete(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
     write.Reset()
     configPath := filepath.Join(meta.GetRootPath(), "config.json")
     cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-x-auth-token=1"}
@@ -383,12 +381,11 @@ func TestDoConfigureCmdDelete(t *testing.T) {
     assert.NotNil(t, err)
     profile.SetConfiguration(nil)
     assert.Equal(t, config.Profile{}, profile)
-    _ = os.Remove(configPath)
+    util.RemovePath(configPath)
 }
 
 func TestDoConfigureCmdHelp(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
     cmd := []string{"hcloud", "configure"}
     write.Reset()
     command, userParams, err := buildInputParamMapAndCommand(cmd)
@@ -424,9 +421,8 @@ func TestDoConfigureCmdHelp(t *testing.T) {
 
 func TestDoLogCmd(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
     logConfigPath := filepath.Join(meta.GetRootPath(), util.CliLogConfigName)
-    _ = os.Remove(logConfigPath)
+    util.RemovePath(logConfigPath)
     cmd := []string{"hcloud", "log", "set", "--level=info", "--max-file-size=5", "--max-file-num=3", "--retention-period=30"}
     write.Reset()
     command, userParams, err := buildInputParamMapAndCommand(cmd)
@@ -460,7 +456,7 @@ func TestDoLogCmd(t *testing.T) {
 }
 `
     assert.Equal(t, expect, context.Write.(*bytes.Buffer).String())
-    _ = os.Remove(logConfigPath)
+    util.RemovePath(logConfigPath)
 }
 
 func TestNotNeedPrintBody(t *testing.T) {
@@ -498,7 +494,7 @@ func TestConstructUrl(t *testing.T) {
 }
 
 func TestInitIamOperation(t *testing.T) {
-    util.InnerFlag = true
+    SetInnerFlag()
     cmd := Command{operation: "KeystoneCreateUserTokenByPassword"}
     initIamOperation(&cmd)
     assert.NotNil(t, cmd.HandleAfterRequest)
@@ -509,8 +505,7 @@ func TestInitIamOperation(t *testing.T) {
 }
 
 func TestIsServiceValid(t *testing.T) {
-    util.InnerFlag = true
-    _ = meta.SetDefaultPath()
+    SetInnerFlag()
     command := &Command{service: "hwcloudclitest", isAutoComplete: false}
     standardService, category, result := isServiceValid(command)
     assert.Equal(t, "HWCloudCliTest", standardService)
@@ -569,8 +564,7 @@ func TestCheckServiceValid(t *testing.T) {
 }
 
 func TestIsOperationValid(t *testing.T) {
-    util.InnerFlag = true
-    _ = meta.SetDefaultPath()
+    SetInnerFlag()
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
     operationList, err := isOperationValid(command)
     assert.Nil(t, err)
@@ -752,14 +746,13 @@ func TestObsReadFile(t *testing.T) {
     cliContext.pathParams = meta.UserParams{objectName: &meta.UserParamValue{Value: "Test.json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
     cliRequest := &meta.CLIRequest{Headers: meta.UserParams{}, Cookie: meta.UserParams{}}
     _ = obsReadFile(cliContext, cliRequest)
-    _ = os.Remove(filepath.Join(filePath, fileName))
+    util.RemovePath(filepath.Join(filePath, fileName))
     assert.Equal(t, bodyByte, cliRequest.Body)
     assert.Equal(t, tagApplicationJson, cliRequest.ContentType)
 }
 
 func TestApiContainParamIgnoreCase(t *testing.T) {
-    util.InnerFlag = true
-    _ = meta.SetDefaultPath()
+    SetInnerFlag()
     testCommand := buildCommandForTest()
     testCommand.service = "HWCloudCliTest"
     operations, _, err := getServiceOperations(testCommand)
@@ -860,8 +853,7 @@ func TestTransArrayQueryParam(t *testing.T) {
 }
 
 func TestProcessServiceCommand(t *testing.T) {
-    util.InnerFlag = true
-    _ = meta.SetDefaultPath()
+    SetInnerFlag()
     serviceCmd := []string{util.HCloud, "HWCloudCliTest", "CreateDbUser", paramHelp}
     write.Reset()
     command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
@@ -987,7 +979,6 @@ func TestTransformMap(t *testing.T) {
 
 func TestSetProfileFromConfig(t *testing.T) {
     SetInnerFlag()
-    _ = meta.SetDefaultPath()
     prepareAkSkProfileForTest()
     context := initializeNewCLIContext()
     context.options[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "testTime01", HasParsed: true}

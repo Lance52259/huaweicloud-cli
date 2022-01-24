@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package devstar
 
 import (
@@ -77,7 +77,7 @@ func runJob(param JobParam) (string, error) {
     // 超时时间：5秒
     client := initHttpClient()
 
-    jsonStr, err := json.Marshal(param)
+    jsonStr, err := util.ToEscapeByte(param)
     if err != nil {
         util.Errorln(err)
         return util.NullString, err

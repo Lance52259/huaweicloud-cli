@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -7,7 +7,6 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/util"
     "io/ioutil"
-    "os"
     "path/filepath"
     "runtime"
     "testing"
@@ -41,7 +40,7 @@ func TestInstallCompletion(t *testing.T) {
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_SETTED_ERROR)))
 
     util.Language = langTemp
-    _ = os.Remove("testBash.txt")
+    util.RemovePath("testBash.txt")
 
 }
 
@@ -67,7 +66,7 @@ func TestUninstallCompletion(t *testing.T) {
         err = bashShell.UninstallCompletion("test1", "test2")
         assert.Nil(t, err)
 
-        _ = os.Remove("bashTest.txt")
+        util.RemovePath("bashTest.txt")
     }
 }
 
@@ -107,8 +106,7 @@ func TestGetCompleteBash(t *testing.T) {
                 return
             }
             assert.Len(t, bashShells, 1)
-            err = os.Remove(path)
-            assert.Nil(t, err)
+            util.RemovePath(path)
         }
     }
 }
@@ -127,11 +125,10 @@ func TestAppendContentToFile(t *testing.T) {
     result, err := ioutil.ReadFile(path)
     assert.Nil(t, err)
     if err != nil {
-        _ = os.Remove(path)
-        return
+        util.RemovePath(path)
     }
     assert.Equal(t, "test1\n\ntest1\n", string(result))
-    _ = os.Remove(path)
+    util.RemovePath(path)
 }
 
 func TestRemoveContentFromFile(t *testing.T) {
@@ -148,11 +145,10 @@ func TestRemoveContentFromFile(t *testing.T) {
     result, err := ioutil.ReadFile(path)
     assert.Nil(t, err)
     if err != nil {
-        _ = os.Remove(path)
-        return
+        util.RemovePath(path)
     }
     assert.Equal(t, util.NullString, string(result))
-    _ = os.Remove(path)
+    util.RemovePath(path)
 }
 
 func TestAutoCompleteOperationHelp(t *testing.T) {

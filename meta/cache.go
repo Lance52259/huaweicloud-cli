@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package meta
 
 import (
@@ -78,7 +78,7 @@ func (fc *FileCache) IsExpired() bool {
 // 将ServiceList解析成byte数组
 func (serviceList *ServiceList) GetBytes() ([]byte, error) {
     serviceList.UpdateTime = time.Now().Unix()
-    return json.MarshalIndent(serviceList, util.NullString, util.Tabs)
+    return util.ToDefaultStyleByte(serviceList)
 }
 
 // 将byte数组解析成ServiceList类型
@@ -92,7 +92,7 @@ func (serviceList *ServiceList) Parse(dataByte []byte) (updateTime int64, err er
 // 将OperationList解析成byte数组
 func (operationList *OperationList) GetBytes() ([]byte, error) {
     operationList.UpdateTime = time.Now().Unix()
-    return json.MarshalIndent(operationList, util.NullString, util.Tabs)
+    return util.ToDefaultStyleByte(operationList)
 }
 
 // 将byte数组解析成OperationList类型
@@ -114,7 +114,7 @@ func (operationList *OperationList) Parse(dataByte []byte) (updateTime int64, er
 // 将ApiDefinition解析成byte数组
 func (paramList *ApiDefinition) GetBytes() ([]byte, error) {
     paramList.UpdateTime = time.Now().Unix()
-    return json.MarshalIndent(paramList, util.NullString, util.Tabs)
+    return util.ToDefaultStyleByte(paramList)
 }
 
 // 将byte数组解析成ApiDefinition类型
@@ -128,7 +128,7 @@ func (paramList *ApiDefinition) Parse(dataByte []byte) (updateTime int64, err er
 // 将ApiRegionList解析成byte数组
 func (regionList *ApiRegionList) GetBytes() ([]byte, error) {
     regionList.UpdateTime = time.Now().Unix()
-    return json.MarshalIndent(regionList, util.NullString, util.Tabs)
+    return util.ToDefaultStyleByte(regionList)
 }
 
 // 将byte数组解析成ApiRegionList类型

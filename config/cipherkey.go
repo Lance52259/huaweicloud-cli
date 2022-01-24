@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package config
 
 import (
@@ -119,7 +119,7 @@ func readRootKeys(cipherKey CipherKey) ([4]string, error) {
 }
 
 func saveCipherKey(cipherKey CipherKey) error {
-    cipherBytes, err := json.MarshalIndent(cipherKey, util.NullString, util.Tabs)
+    cipherBytes, err := util.ToDefaultStyleByte(cipherKey)
     if err != nil {
         util.CliLogError(fmt.Sprint(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR)))
         return util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))

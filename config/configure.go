@@ -509,6 +509,7 @@ func Show(paramMap meta.UserParams) {
         util.CLIDebug("Failed to marshal profile. Cause: " + err.Error())
         util.CliError.Errorln(err.Error())
         util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
+        return
     }
     printResultByOutPutParams(paramMap, jsonStr, nil)
 }
@@ -595,7 +596,7 @@ func processSensitiveValue(profile *Profile) error {
 }
 
 func getJsonByte(config interface{}) ([]byte, error) {
-    jsonByte, err := json.Marshal(config) // 转换成JSON返回的是byte[]
+    jsonByte, err := util.ToEscapeByte(config) // 转换成JSON返回的是byte[]
     if err != nil {
         util.CLIDebug("Failed to marshal profile. Cause: " + err.Error())
         return nil, err

@@ -1,9 +1,8 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
     "bytes"
-    "encoding/json"
     "fmt"
     "github.com/c-bata/go-prompt"
     "github.com/stretchr/testify/assert"
@@ -240,7 +239,7 @@ func TestReplaceParamReference(t *testing.T) {
     paramArr[1] = bodyParamMap
     assembleDefinitions(resultMap)
 
-    jsonByte, err := json.Marshal(resultMap)
+    jsonByte, err := util.ToEscapeByte(resultMap)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -250,7 +249,7 @@ func TestReplaceParamReference(t *testing.T) {
 
     replaceParamReference(bodyParamMap)
 
-    jsonByte, err = json.Marshal(resultMap)
+    jsonByte, err = util.ToEscapeByte(resultMap)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -458,7 +457,7 @@ func TestGetParametersV2(t *testing.T) {
         },
         "version": "2.0.1",
     }
-    jsonByte, err := json.Marshal(jsonMap)
+    jsonByte, err := util.ToEscapeByte(jsonMap)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -471,7 +470,7 @@ func TestGetParametersV2(t *testing.T) {
     assert.NotNil(t, apiDefinition)
     assert.Len(t, apiDefinition.Params, 4)
 
-    jsonByte, err = json.Marshal(apiDefinition)
+    jsonByte, err = util.ToEscapeByte(apiDefinition)
     assert.Nil(t, err)
     if err == nil {
         util.PrintPrettyJson(outputInfo, string(jsonByte), nil)
@@ -491,7 +490,7 @@ func TestGetParametersNoParaV2(t *testing.T) {
     methodValue := make(map[string]interface{})
     pathValue[util.PostMethod] = methodValue
 
-    jsonByte, err := json.Marshal(resultMap)
+    jsonByte, err := util.ToEscapeByte(resultMap)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -503,7 +502,7 @@ func TestGetParametersNoParaV2(t *testing.T) {
     assert.NotNil(t, apiDefinition)
     assert.Len(t, apiDefinition.Params, 2)
 
-    jsonByte, err = json.Marshal(apiDefinition)
+    jsonByte, err = util.ToEscapeByte(apiDefinition)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -524,7 +523,7 @@ func TestGetParametersDuplicateV2(t *testing.T) {
     methodValue[tagParameters] = tempParameter1
     resultMap["definitions"] = tempDefinitions
 
-    jsonByte, err := json.Marshal(resultMap)
+    jsonByte, err := util.ToEscapeByte(resultMap)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -536,7 +535,7 @@ func TestGetParametersDuplicateV2(t *testing.T) {
     assert.NotNil(t, apiDefinition)
     assert.Len(t, apiDefinition.Params, 4)
 
-    jsonByte, err = json.Marshal(apiDefinition)
+    jsonByte, err = util.ToEscapeByte(apiDefinition)
     assert.Nil(t, err)
     if err == nil {
         util.FormatPrintJsonResult(string(jsonByte), nil)
@@ -554,7 +553,6 @@ func prepareResponseForTest(url string) (*http.Response, error) {
 func TestParseOperations(t *testing.T) {
     operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
     util.InnerFlag = true
-    _ = meta.SetDefaultPath()
     response, err := prepareResponseForTest(config.ApiListUrl + "?productshort=" +
         getServiceName("HWCloudCliTest") + "&is_cli_used=true&offset=0&limit=100")
     assert.Nil(t, err)
@@ -578,7 +576,6 @@ func TestParseOperations(t *testing.T) {
 func TestParseApiArr(t *testing.T) {
     operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
     util.InnerFlag = true
-    _ = meta.SetDefaultPath()
     services, _, err := getAllService(false)
     assert.NotNil(t, services)
     assert.Nil(t, err)
@@ -1069,7 +1066,6 @@ func TestSetParamType(t *testing.T) {
 
 func TestReplaceReference(t *testing.T) {
     util.InnerFlag = true
-    _ = meta.SetDefaultPath()
     url := fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", config.ApiUrl, "HWCloudCliTestTriple", "StartInstance", "br-iaas-odin1")
     request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     assert.Nil(t, err)
