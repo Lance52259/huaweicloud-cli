@@ -509,6 +509,7 @@ func Show(paramMap meta.UserParams) {
         util.CLIDebug("Failed to marshal profile. Cause: " + err.Error())
         util.CliError.Errorln(err.Error())
         util.CliLogError(fmt.Sprint(util.CliError, err.Error()))
+        return
     }
     printResultByOutPutParams(paramMap, jsonStr, nil)
 }
