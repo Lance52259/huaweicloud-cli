@@ -85,8 +85,12 @@ func fileUpdate(fileContent io.Reader, targetFileMode os.FileMode, targetFilePat
     if err != nil {
         return err
     }
-    defer cliFile.Close()
-    if _, err = io.Copy(cliFile, fileContent); err != nil {
+    _, err = io.Copy(cliFile, fileContent)
+    closeErr := cliFile.Close()
+    if closeErr != nil{
+        return closeErr
+    }
+    if err != nil{
         return err
     }
 
