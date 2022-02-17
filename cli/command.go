@@ -165,7 +165,7 @@ func printOperationParams(service, serviceCategory string, paramsLib []meta.Inne
         } else {
             paramType = param.ParamType
         }
-        paramInfo = fmt.Sprintf("--%s\n    %s    %s    %s", param.ParamName, getRequired(&param), paramType, getUsage(&param, serviceCategory, symbol))
+        paramInfo = fmt.Sprintf("--%s\n    %s\t%s\t%s\t%s", param.ParamName, getRequired(&param), paramType, param.Position, getUsage(&param, serviceCategory, symbol))
         params = append(params, paramInfo)
     }
 

@@ -39,24 +39,13 @@ func parseResponseBody(response *http.Response, target meta.CacheType) ([]byte, 
 
 func parseRegionList(RegionListByte []byte) ([]string, error) {
     var regionListMap = make(map[string]interface{})
-    var regionList []string
+
     err := util.ConvertStrToMap(string(RegionListByte), &regionListMap)
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_API_REGION_LIST_ERROR, err.Error()))
     }
-
     if regionListSlice, ok := regionListMap["regions"].([]interface{}); ok {
-        for _, item := range regionListSlice {
-            itemMap, ok := item.(map[string]interface{})
-            if !ok {
-                continue
-            }
-            tempRegion, ret := itemMap["region_id"].(string)
-            if !ret {
-                return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_HAS_NO_REGION_ERROR))
-            }
-            regionList = append(regionList, tempRegion)
-        }
+        regionList := getRegionList(regionListSlice)
         if len(regionList) == 0 {
             return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_HAS_NO_REGION_ERROR))
         }
@@ -64,6 +53,33 @@ func parseRegionList(RegionListByte []byte) ([]string, error) {
     }
 
     return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_HAS_NO_REGION_ERROR))
+}
+
+func getRegionList(regionListSlice []interface{}) []string {
+    var regionList []string
+    var itemMap map[string]interface{}
+    var originRegion interface{}
+    var originHasPermission interface{}
+    var region string
+    var hasPermission bool
+    var ok bool
+    for _, item := range regionListSlice {
+        if itemMap, ok = item.(map[string]interface{}); !ok {
+            continue
+        }
+        if originHasPermission, ok = itemMap["has_permission"]; ok {
+            if hasPermission, ok = originHasPermission.(bool); ok && !hasPermission {
+                continue
+            }
+        }
+        if originRegion, ok = itemMap["region_id"]; !ok {
+            continue
+        }
+        if region, ok = originRegion.(string); ok {
+            regionList = append(regionList, region)
+        }
+    }
+    return regionList
 }
 
 // 接口信息保存在serviceApis中
@@ -803,7 +819,7 @@ func setOtherParamInBody(paramMap map[string]interface{}, isRequired bool, inPar
 
     for tagName := range paramMap {
         if tmp, ok := paramMap[tagName].(map[string]interface{}); ok {
-            if tagName == tagXml {
+            if tagName == tagXml || tagName == "example" {
                 continue
             }
             changeParamType(tagName, tmp)
@@ -1525,7 +1541,7 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
 // 校验Integer类型参数的最大和最小值
 func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (int, error) {
     value, err := strconv.Atoi(paramValue)
-    if err != nil || value < 0 {
+    if err != nil {
         return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, paramStruct.ParamType, paramStruct.ParamName))
     }
 

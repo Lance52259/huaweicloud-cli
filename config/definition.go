@@ -129,6 +129,7 @@ const (
     CLIShortName               = "HCloud CLI"
     CustomPrefix               = "custom."
     maxInputCommandLen         = int(32 * 1024)
+    maxCustomParamKeyLen       = int(128)
 )
 
 var (

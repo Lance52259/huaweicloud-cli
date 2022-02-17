@@ -160,6 +160,12 @@ func TestItemParamKey(t *testing.T) {
     assert.Equal(t, "--a.1.b.3", suggests[0].Text)
     assert.Equal(t, "--a.2.b.1", suggests[1].Text)
 
+    param.MaxItems = 2
+    itemParamMap = map[string]string{"a.[N].b.[N]": "a.1.b.2"}
+    suggests = ItemParamKey(itemParamMap, param, "test description")
+    assert.Len(t, suggests, 1)
+    assert.Equal(t, "--a.2.b.1", suggests[0].Text)
+
     itemParamMap = map[string]string{"[N].a.[N].b.[N]": "1.a.1.b.3"}
     param.ParamName = "[N].a.[N].b.[N]"
     suggests = ItemParamKey(itemParamMap, param, "test description")

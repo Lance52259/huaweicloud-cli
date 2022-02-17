@@ -180,9 +180,9 @@ func getRequiredParams(command *Command) []meta.InnerParam {
     }
     for _, innerParam := range command.definition.Params {
         if innerParam.Position == string(path) {
-            if strings.EqualFold(innerParam.ParamName, userProjectId) && !isSpecialCategory(command.serviceCategory) {
+            if innerParam.ParamName == userProjectId && !isSpecialCategory(command.serviceCategory) {
                 command.hasProjectIdParam = true
-            } else if strings.EqualFold(innerParam.ParamName, userDomainId) {
+            } else if innerParam.ParamName == userDomainId && config.IsGlobalService {
                 command.hasDomainIdParam = true
             }
         }
@@ -202,11 +202,9 @@ func isSpecialCategory(category string) bool {
 // 判断当前参数是否是白名单参数
 func isInParamWhitelist(param meta.InnerParam, serviceCategory string) bool {
     whiteList := []string{config.XAuthToken, authorization, date, contentTypeKey}
-    if param.ParamName == userProjectId && param.Position == string(path) && !isSpecialCategory(serviceCategory) {
-        return true
-    }
-    if param.ParamName == userDomainId && param.Position == string(path) {
-        return true
+    if param.Position == string(path) {
+        return (param.ParamName == userProjectId && !isSpecialCategory(serviceCategory)) ||
+            (param.ParamName == userDomainId && config.IsGlobalService)
     }
     return util.IsElemInSliceIgnoreCase(param.ParamName, whiteList) && param.Position == string(header)
 }

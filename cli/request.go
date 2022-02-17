@@ -109,7 +109,7 @@ func getDomainIdFromCtx(ctx *Context, templateCtx, debugTemplateCtx map[string]s
         templateCtx[userDomainId] = ctx.domainIdParam.Value
         debugTemplateCtx[userDomainId] = valueForDebug(ctx.domainIdParam)
     } else {
-        if len(ctx.profile.DomainId) == 0 {
+        if len(ctx.profile.DomainId) == 0 && config.IsGlobalService {
             setDomainIdByRemote(ctx, ctx.profile, regionValue)
         }
         if len(ctx.profile.DomainId) == 0 {

@@ -10,6 +10,7 @@ import (
     "hwcloudcli/util"
     "os"
     "path/filepath"
+    "strconv"
     "strings"
 )
 
@@ -144,7 +145,7 @@ func HandleEOFErr(err error) {
         if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
             fmt.Println()
         } else {
-            util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
+            util.UseError.Errorln(err.Error())
         }
     }
 }
@@ -157,6 +158,9 @@ func readCustomParamName() (string, error) {
     }
     if paramKey == util.NullString {
         return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_CUSTOM_PARAM_NAME_IS_NULL_STRING_ERROR))
+    }
+    if len(paramKey) > maxCustomParamKeyLen {
+        return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_KEY_LEN_ERROR, strconv.Itoa(maxCustomParamKeyLen)))
     }
     return paramKey, nil
 }

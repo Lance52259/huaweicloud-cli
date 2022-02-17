@@ -105,7 +105,7 @@ func updateDictCN() {
     dictCN[MSG_UPDATE_USER_DISAGREE] = "已取消更新"
     dictCN[MSG_VERSION_USAGE_TIP] = "打印当前版本号"
     dictCN[MSG_THE_LATEST_VERSION_TIP] = "当前版本 %s 已是最新版本"
-    dictCN[MSG_THE_CURRENT_VERSION_TIP] = "当前版本:%s"
+    dictCN[MSG_THE_CURRENT_VERSION_TIP] = "当前HCloud CLI版本:%s"
     dictCN[MSG_CHECK_SHA256_VALUE_TIP] = "更新失败:更新包未通过完整性校验"
     dictCN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "更新失败:更新包异常"
     dictCN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "删除.hcloud.exe.old失败"
@@ -303,7 +303,6 @@ func openApiDictCN() {
     dictCN[MSG_AUTH_FAILED_ERROR] = "认证失败:%s"
     dictCN[MSG_ACCESS_TARGET_API_FAILED_ERROR] = "访问目标API失败:%s"
     dictCN[MSG_AUTH_FAILED_PARAM_SET_ERROR] = "认证失败:参数处理异常,请重试"
-    dictCN[MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR] = "认证失败:IAM服务%s此API不存在"
     dictCN[MSG_AUTH_FAILED_SERVICE_API_PARAM_CHANGED_ERROR] = "认证失败:IAM服务%s此API的参数已修改"
     dictCN[MSG_REQUEST_BODY_PARSE_ERROR] = "构造请求体失败:%s"
     dictCN[MSG_XML_REQUEST_BODY_PARSE_UNKNOW_BODY_TYPE_ERROR] = "构造XML类型请求体失败:body体既非Map类型也非数组类型"
@@ -420,6 +419,7 @@ func customDictCN() {
     dictCN[MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP] = "命令中未指定配置项,向默认配置项%s中设置custom参数?(y/N): "
     dictCN[MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR] = "不支持在交互式模式下执行此命令"
     dictCN[MSG_CUSTOM_PARAM_PARSE_ERROR] = "%s的值使用的custom参数解析失败:%s"
+    dictCN[MSG_CUSTOM_PARAM_KEY_LEN_ERROR] = "custom参数的名称长度限制不超过%s位字符"
 }
 
 func agencyDictCN() {
