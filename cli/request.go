@@ -68,7 +68,7 @@ func (ctx *Context) buildPath(cliRequest *meta.CLIRequest, regionValue *meta.Use
     }
 
     // 使用用户输入的domain-id或配置文件中的domain_id处理路径中的{{domain_id}}参数
-    if strings.Contains(cliRequest.Path, "{{domain_id}}") && config.IsKeyEmpty(templateCtx, userDomainId) {
+    if strings.Contains(cliRequest.Path, "{{domain_id}}") && config.IsKeyEmpty(templateCtx, userDomainId) && config.IsGlobalService {
         err := getDomainIdFromCtx(ctx, templateCtx, debugTemplateCtx, regionValue)
         if err != nil {
             return err
@@ -109,11 +109,11 @@ func getDomainIdFromCtx(ctx *Context, templateCtx, debugTemplateCtx map[string]s
         templateCtx[userDomainId] = ctx.domainIdParam.Value
         debugTemplateCtx[userDomainId] = valueForDebug(ctx.domainIdParam)
     } else {
-        if len(ctx.profile.DomainId) == 0 && config.IsGlobalService {
-            setDomainIdByRemote(ctx, ctx.profile, regionValue)
-        }
         if len(ctx.profile.DomainId) == 0 {
-            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userDomainId))
+            setDomainIdByRemote(ctx, ctx.profile, regionValue)
+            if len(ctx.profile.DomainId) == 0 {
+                return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, userDomainId))
+            }
         }
         templateCtx[userDomainId] = ctx.profile.DomainId
         debugTemplateCtx[userDomainId] = ctx.profile.DomainId

@@ -12,6 +12,7 @@ import (
     "path/filepath"
     "strconv"
     "strings"
+    "unicode/utf8"
 )
 
 type Customs map[string]*CustomValue
@@ -139,7 +140,7 @@ func initProfileCustomParam(profile *Profile) {
     }
 }
 
-// 处理使用`Ctrl+C`造成的异常
+// 处理用户输入字符的错误，屏蔽`Ctrl+C`的报错
 func HandleEOFErr(err error) {
     if err != nil {
         if strings.Contains(err.Error(), "Interrupt") || strings.Contains(err.Error(), "EOF") {
@@ -159,7 +160,7 @@ func readCustomParamName() (string, error) {
     if paramKey == util.NullString {
         return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_CUSTOM_PARAM_NAME_IS_NULL_STRING_ERROR))
     }
-    if len(paramKey) > maxCustomParamKeyLen {
+    if utf8.RuneCountInString(paramKey) > maxCustomParamKeyLen {
         return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_KEY_LEN_ERROR, strconv.Itoa(maxCustomParamKeyLen)))
     }
     return paramKey, nil

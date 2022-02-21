@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
@@ -8,6 +8,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io/ioutil"
+    "math"
     "net/http"
     "regexp"
     "sort"
@@ -72,11 +73,10 @@ func getRegionList(regionListSlice []interface{}) []string {
                 continue
             }
         }
-        if originRegion, ok = itemMap["region_id"]; !ok {
-            continue
-        }
-        if region, ok = originRegion.(string); ok {
-            regionList = append(regionList, region)
+        if originRegion, ok = itemMap["region_id"]; ok {
+            if region, ok = originRegion.(string); ok {
+                regionList = append(regionList, region)
+            }
         }
     }
     return regionList
@@ -501,11 +501,23 @@ func setParamLengthRange(nextParam map[string]interface{}, paramTmp *meta.InnerP
 }
 
 func setParamNumRange(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
-    if minNum, ok := nextParam[minimum].(float64); ok {
-        paramTmp.Minimum = minNum
+    if originMinNum, ok := nextParam[minimum]; ok {
+        if minNum, ok := originMinNum.(float64); ok {
+            paramTmp.Minimum = minNum
+        } else {
+            paramTmp.Minimum = math.MinInt64
+        }
+    } else {
+        paramTmp.Minimum = math.MinInt64
     }
-    if maxNum, ok := nextParam[maximum].(float64); ok {
-        paramTmp.Maximum = maxNum
+    if originMaxNum, ok := nextParam[maximum]; ok {
+        if maxNum, ok := originMaxNum.(float64); ok {
+            paramTmp.Maximum = maxNum
+        } else {
+            paramTmp.Maximum = math.MinInt64
+        }
+    } else {
+        paramTmp.Maximum = math.MaxInt64
     }
 }
 
@@ -1508,18 +1520,7 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
         paramValue = util.NullString
     }
     if len(paramStruct.EnumValue) > 0 {
-        enumList := make([]string, len(paramStruct.EnumValue))
-        for key, value := range paramStruct.EnumValue {
-            enumStr, err := util.InterfaceToString(paramStruct.ParamName, value)
-            if err != nil {
-                continue
-            }
-            enumList[key] = enumStr
-            if paramValue == enumStr {
-                return nil
-            }
-        }
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramStruct.ParamName, config.BracketSliceToString(enumList)))
+        return checkEnumValue(paramStruct, paramValue)
     }
 
     if paramStruct.MinLength == 0 && paramStruct.MaxLength == 0 {
@@ -1538,53 +1539,67 @@ func IsStringValueValid(paramStruct *meta.InnerParam, paramValue string) error {
     return nil
 }
 
+// 校验是否符合枚举值
+func checkEnumValue(paramStruct *meta.InnerParam, paramValue string) error {
+    enumList := make([]string, len(paramStruct.EnumValue))
+    for key, enumValue := range paramStruct.EnumValue {
+        enumStr, err := util.InterfaceToString(paramStruct.ParamName, enumValue)
+        if err != nil {
+            continue
+        }
+        enumList[key] = enumStr
+        if paramValue == enumStr {
+            return nil
+        }
+    }
+    return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, paramStruct.ParamName, config.BracketSliceToString(enumList)))
+}
+
 // 校验Integer类型参数的最大和最小值
 func IsIntegerValueValid(paramStruct *meta.InnerParam, paramValue string) (int, error) {
     value, err := strconv.Atoi(paramValue)
     if err != nil {
         return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, paramStruct.ParamType, paramStruct.ParamName))
     }
-
-    if paramStruct.Minimum == 0 && paramStruct.Maximum == 0 {
-        return value, nil
+    if len(paramStruct.EnumValue) > 0 {
+        return value, checkEnumValue(paramStruct, paramValue)
     }
-
-    if paramStruct.Minimum > 0 && paramStruct.Maximum <= 0 {
-        if float64(value) < paramStruct.Minimum {
+    if paramStruct.Minimum != math.MinInt64 && float64(value) < paramStruct.Minimum {
+        if paramStruct.Maximum == math.MaxInt64 {
             return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinValue(paramStruct.Minimum)))
         }
-        return value, nil
-    }
-
-    if float64(value) < paramStruct.Minimum || float64(value) > paramStruct.Maximum {
         return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinAndMaxValue(paramStruct.Minimum, paramStruct.Maximum)))
     }
-
+    if paramStruct.Maximum != math.MaxInt64 && float64(value) > paramStruct.Maximum {
+        if paramStruct.Minimum == math.MinInt64 {
+            return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMaxValue(paramStruct.Maximum)))
+        }
+        return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinAndMaxValue(paramStruct.Minimum, paramStruct.Maximum)))
+    }
     return value, nil
 }
 
 // 校验float类型参数的最大和最小值
 func IsFloatValueValid(paramStruct *meta.InnerParam, paramValue string) (float64, error) {
     value, err := strconv.ParseFloat(paramValue, floatCount)
-    if err != nil || value < 0 {
+    if err != nil {
         return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_TYPE_VALUE_ERROR, paramStruct.ParamType, paramStruct.ParamName))
     }
-
-    if paramStruct.Minimum == 0 && paramStruct.Maximum == 0 {
-        return value, nil
+    if len(paramStruct.EnumValue) > 0 {
+        return value, checkEnumValue(paramStruct, paramValue)
     }
-
-    if paramStruct.Minimum > 0 && paramStruct.Maximum <= 0 {
-        if value < paramStruct.Minimum {
+    if paramStruct.Minimum != math.MinInt64 && value < paramStruct.Minimum {
+        if paramStruct.Maximum == math.MaxInt64 {
             return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinValue(paramStruct.Minimum)))
         }
-        return value, nil
-    }
-
-    if value < paramStruct.Minimum || value > paramStruct.Maximum {
         return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinAndMaxValue(paramStruct.Minimum, paramStruct.Maximum)))
     }
-
+    if paramStruct.Maximum != math.MaxInt64 && value > paramStruct.Maximum {
+        if paramStruct.Minimum == math.MinInt64 {
+            return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMaxValue(paramStruct.Maximum)))
+        }
+        return 0, fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, paramStruct.ParamName, convertMinAndMaxValue(paramStruct.Minimum, paramStruct.Maximum)))
+    }
     return value, nil
 }
 
@@ -1608,6 +1623,10 @@ func IsArrayValueValid(paramStruct *meta.InnerParam, paramValue []interface{}, p
 
 func convertMinValue(min float64) string {
     return fmt.Sprintf("Min.: %s", strconv.FormatFloat(min, 'f', -1, 64))
+}
+
+func convertMaxValue(min float64) string {
+    return fmt.Sprintf("Max.: %s", strconv.FormatFloat(min, 'f', -1, 64))
 }
 
 func convertMinAndMaxValue(min, max float64) string {

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package meta
 
 import (
@@ -68,6 +68,7 @@ type ApiDefinition struct {
     GroupId     string          `yaml:"groupId"`
     UpdateTime  int64           `yaml:"updateTime"`
     Version     string          `yaml:"version"`
+    CLIVersion  string          `yaml:"cliVersion"`
 }
 
 type ServiceDefinition struct {

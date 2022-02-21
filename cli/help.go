@@ -376,15 +376,7 @@ func apiDefinitionValid(fileCache *meta.FileCache) bool {
     if fileCache.IsExpired() {
         return false
     }
-    if fileCache.Data.(*meta.ApiDefinition).Request.Host == util.NullString {
-        return false
-    }
-    for _, param := range fileCache.Data.(*meta.ApiDefinition).Params {
-        if param.Format != util.NullString {
-            return true
-        }
-    }
-    return false
+    return fileCache.Data.(*meta.ApiDefinition).CLIVersion >= util.NullString
 }
 
 // 根据region，接口名，语言拼接本地文件的文件名

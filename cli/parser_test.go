@@ -9,6 +9,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "math"
     "net/http"
     "testing"
 )
@@ -638,8 +639,7 @@ func TestParseStringAndFile(t *testing.T) {
 
 func TestParseInteger(t *testing.T) {
     upItem := make(map[string]interface{}, 1)
-    tmpParam := meta.InnerParam{
-        ParamName: "IntegerParam",}
+    tmpParam := meta.InnerParam{ParamName: "IntegerParam", Minimum: math.MinInt64, Maximum: math.MaxInt64}
     err := parseInteger(upItem, "testKey", &meta.UserParamValue{Value: "233", HasParsed: true}, tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, 233, upItem["testKey"])
@@ -649,7 +649,7 @@ func TestParseInteger(t *testing.T) {
 
 func TestParseNumberAndFloat(t *testing.T) {
     upItem := make(map[string]interface{}, 1)
-    var tmpParam meta.InnerParam
+    tmpParam := meta.InnerParam{Minimum: math.MinInt64, Maximum: math.MaxInt64}
     err := parseNumberAndFloat(upItem, "testKey", &meta.UserParamValue{Value: "0.125", HasParsed: true}, tmpParam)
     assert.Nil(t, err)
     assert.Equal(t, 0.125, upItem["testKey"])
@@ -724,39 +724,92 @@ func TestIsStringValueValid(t *testing.T) {
 }
 
 func TestIsIntegerValueValid(t *testing.T) {
-    tmpParam := meta.InnerParam{
-        ParamType: string(integerType),}
-    value, err := IsIntegerValueValid(&tmpParam, "22")
+    tmpParam := meta.InnerParam{ParamName: "test", ParamType: string(integerType)}
+    _, err := IsIntegerValueValid(&tmpParam, "22")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
+
+    tmpParam.EnumValue = []interface{}{1, 2, 3}
+    value, err := IsIntegerValueValid(&tmpParam, "2")
     assert.Nil(t, err)
-    assert.Equal(t, 22, value)
-    tmpParam = meta.InnerParam{
-        ParamType: string(integerType),
-        Minimum:   10,
-        Maximum:   30,}
+    assert.Equal(t, 2, value)
+    _, err = IsIntegerValueValid(&tmpParam, "21")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, tmpParam.ParamName, config.BracketSliceToString([]string{"1", "2", "3"})))
+
+    tmpParam.EnumValue = nil
+    tmpParam.Minimum = math.MinInt64
+    tmpParam.Maximum = math.MaxInt64
     value, err = IsIntegerValueValid(&tmpParam, "22")
     assert.Nil(t, err)
     assert.Equal(t, 22, value)
-    value, err = IsIntegerValueValid(&tmpParam, "2")
+
+    tmpParam.Minimum = 10
+    tmpParam.Maximum = math.MaxInt64
+    _, err = IsIntegerValueValid(&tmpParam, "-2")
     assert.NotNil(t, err)
-    assert.Equal(t, 0, value)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinValue(tmpParam.Minimum)))
+
+    tmpParam.Minimum = math.MinInt64
+    tmpParam.Maximum = 30
+    _, err = IsIntegerValueValid(&tmpParam, "32")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMaxValue(tmpParam.Maximum)))
+
+    tmpParam.Minimum = 10
+    value, err = IsIntegerValueValid(&tmpParam, "22")
+    assert.Nil(t, err)
+    assert.Equal(t, 22, value)
+    _, err = IsIntegerValueValid(&tmpParam, "33")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
+    _, err = IsIntegerValueValid(&tmpParam, "-2")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
 }
 
 func TestIsFloatValueValid(t *testing.T) {
-    tmpParam := meta.InnerParam{
-        ParamType: string(numberType),}
-    value, err := IsFloatValueValid(&tmpParam, "22.2")
+    tmpParam := meta.InnerParam{ParamName: "test", ParamType: string(floatType)}
+    _, err := IsFloatValueValid(&tmpParam, "22.2")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
+
+    tmpParam.EnumValue = []interface{}{1.1, 2.2, 3.3}
+    value, err := IsFloatValueValid(&tmpParam, "2.2")
     assert.Nil(t, err)
-    assert.Equal(t, 22.2, value)
-    tmpParam = meta.InnerParam{
-        ParamType: string(floatType),
-        Minimum:   10.0,
-        Maximum:   30.0,}
+    assert.Equal(t, 2.2, value)
+    _, err = IsFloatValueValid(&tmpParam, "21.2")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_INVALID_ENUM_ERROR, tmpParam.ParamName, config.BracketSliceToString([]string{"1.1", "2.2", "3.3"})))
+
+    tmpParam.EnumValue = nil
+    tmpParam.Minimum = math.MinInt64
+    tmpParam.Maximum = math.MaxInt64
     value, err = IsFloatValueValid(&tmpParam, "22.2")
     assert.Nil(t, err)
     assert.Equal(t, 22.2, value)
-    value, err = IsFloatValueValid(&tmpParam, "2.2")
+
+    tmpParam.Minimum = 10.0
+    _, err = IsFloatValueValid(&tmpParam, "2.2")
     assert.NotNil(t, err)
-    assert.Equal(t, float64(0), value)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinValue(tmpParam.Minimum)))
+
+    tmpParam.Minimum = math.MinInt64
+    tmpParam.Maximum = 30.0
+    _, err = IsFloatValueValid(&tmpParam, "32")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMaxValue(tmpParam.Maximum)))
+
+    tmpParam.Minimum = 10.0
+    value, err = IsFloatValueValid(&tmpParam, "22.2")
+    assert.Nil(t, err)
+    assert.Equal(t, 22.2, value)
+    _, err = IsFloatValueValid(&tmpParam, "33.3")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
+    _, err = IsFloatValueValid(&tmpParam, "-2.2")
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR, tmpParam.ParamName, convertMinAndMaxValue(tmpParam.Minimum, tmpParam.Maximum)))
 }
 
 func TestIsArrayValueValid(t *testing.T) {
@@ -1188,4 +1241,26 @@ func TestSetParamFormat(t *testing.T) {
     }
     setParamFormat(nextParam, paramTmp)
     assert.Equal(t, meta.PasswordFormat, paramTmp.Format)
+}
+
+func TestGetRegionList(t *testing.T) {
+    regionListSlice := []interface{}{
+        map[string]interface{}{
+            "name":           "br-iaas-odin1",
+            "name_cn":        "苏州-奥丁",
+            "region_id":      "br-iaas-odin1",
+            "has_permission": true,
+            "projects":       nil,
+        },
+        map[string]interface{}{
+            "name":           "CN-Hong Kong Test",
+            "name_cn":        "中国-香港测试",
+            "region_id":      "cn-north-7",
+            "has_permission": false,
+            "projects":       nil,
+        },
+    }
+    regionList := getRegionList(regionListSlice)
+    assert.Len(t, regionList, 1)
+    assert.Equal(t, "br-iaas-odin1", regionList[0])
 }
