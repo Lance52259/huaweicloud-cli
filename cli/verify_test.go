@@ -293,9 +293,12 @@ func TestIsInParamWhitelist(t *testing.T) {
     whitelist = isInParamWhitelist(innerParam, "Test")
     assert.False(t, whitelist)
 
+    itemGlobal := config.IsGlobalService
+    config.IsGlobalService = true
     innerParam = meta.InnerParam{ParamName: "domain_id", Position: "path"}
     whitelist = isInParamWhitelist(innerParam, "Test")
     assert.True(t, whitelist)
+    config.IsGlobalService = itemGlobal
 
     innerParam = meta.InnerParam{ParamName: "domain_id", Position: "header"}
     whitelist = isInParamWhitelist(innerParam, "Test")

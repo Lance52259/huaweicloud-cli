@@ -116,7 +116,7 @@ func checkAndGetAuthYaml(apiName string, getTokenCtx *Context, regionValue *meta
     authCommand := &Command{service: iamServer, operation: apiName, isAutoComplete: util.InteractiveMode}
     operationList, err := isOperationValid(authCommand)
     if err != nil {
-        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR, apiName))
+        return err
     }
     authCommand.isMultiple = operationList.IsMultiple
     region := regionValue

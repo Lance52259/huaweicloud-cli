@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -191,6 +191,7 @@ func getProductTemplate(command *Command, region *meta.UserParamValue) (*meta.Ap
 
     remoteApiDef, err := getApiDetailFromRemote(command, config.ApiUrl, split, region)
     if err == nil {
+        remoteApiDef.CLIVersion = config.GetVersion()
         servicePath := meta.GetServicePath(command.service)
         err = util.MakeDirIfNotExist(servicePath)
         if err == nil {

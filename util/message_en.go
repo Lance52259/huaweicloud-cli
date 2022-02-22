@@ -105,7 +105,7 @@ func updateDictEN() {
     dictEN[MSG_UPDATE_USER_DISAGREE] = "Upgrade canceled."
     dictEN[MSG_VERSION_USAGE_TIP] = "Print current version."
     dictEN[MSG_THE_LATEST_VERSION_TIP] = "The current version %s is the latest."
-    dictEN[MSG_THE_CURRENT_VERSION_TIP] = "Current version: %s"
+    dictEN[MSG_THE_CURRENT_VERSION_TIP] = "Current HCloud CLI version: %s"
     dictEN[MSG_CHECK_SHA256_VALUE_TIP] = "Upgrade failed. Cause: Package failed integrity check."
     dictEN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "Upgrade failed. Cause: Package is abnormal."
     dictEN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "Failed to delete .hcloud.exe.old."
@@ -303,7 +303,6 @@ func openApiDictEN() {
     dictEN[MSG_AUTH_FAILED_ERROR] = "Authentication failed. Cause: %s"
     dictEN[MSG_ACCESS_TARGET_API_FAILED_ERROR] = "Failed to access target API. Cause: %s"
     dictEN[MSG_AUTH_FAILED_PARAM_SET_ERROR] = "Authentication failed. Cause: Parameter processing error. Try again."
-    dictEN[MSG_AUTH_FAILED_SERVICE_UNAVAILABLE_ERROR] = "Authentication failed. Cause: IAM API %s does not exist."
     dictEN[MSG_AUTH_FAILED_SERVICE_API_PARAM_CHANGED_ERROR] = "Authentication failed. Cause: Parameters of the IAM API %s have been modified."
     dictEN[MSG_REQUEST_BODY_PARSE_ERROR] = "Failed to construct request body. Cause: %s"
     dictEN[MSG_XML_REQUEST_BODY_PARSE_UNKNOW_BODY_TYPE_ERROR] = "Failed to construct XML request body. Cause: Body is neither map nor array."
@@ -420,6 +419,7 @@ func customDictEN() {
     dictEN[MSG_ADD_CUSTOM_PARAM_TO_CURRENT_PROFILE_TIP] = "No profile specified in the command. Set the custom parameter in the default profile %s? (y/N): "
     dictEN[MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR] = "This command is not supported in the interactive mode."
     dictEN[MSG_CUSTOM_PARAM_PARSE_ERROR] = "Failed to parse the custom parameter used as the value of %s. Cause: %s"
+    dictEN[MSG_CUSTOM_PARAM_KEY_LEN_ERROR] = "Custom parameter name cannot exceed %s characters."
 }
 
 func agencyDictEN() {

@@ -26,11 +26,11 @@ Method:
 
 Params:
   --cli-region
-    required    string    当前可调用的区域.若命令中未输入,将使用当前配置项中的cli-region
+    required	string	当前可调用的区域.若命令中未输入,将使用当前配置项中的cli-region
   --account
-    required    string    用户账号(华为云会议账号)。
+    required	string	body	用户账号(华为云会议账号)。
   --clientType
-    required    integer    登录客户端类型。
+    required	integer	body	登录客户端类型。
 `
 
 var expect2 = `
@@ -41,9 +41,9 @@ Method:
 
 Params:
   --cli-region
-    required    string    当前可调用的区域.若命令中未输入,将使用当前配置项中的cli-region
+    required	string	当前可调用的区域.若命令中未输入,将使用当前配置项中的cli-region
   --project_id
-    required    string    项目ID,获取方式请参见:[获取项目名称、项目ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)。若命令中未输入,将根据认证信息获取指定区域的父级项目ID,或使用当前配置项中的cli-project-id
+    required	string	path	项目ID,获取方式请参见:[获取项目名称、项目ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)。若命令中未输入,将根据认证信息获取指定区域的父级项目ID,或使用当前配置项中的cli-project-id
 `
 
 func TestCommand(t *testing.T) {
@@ -249,10 +249,16 @@ func TestPrintOperationMethod(t *testing.T) {
 
 func TestPrintOperationParams(t *testing.T) {
     write.Reset()
-    params := []meta.InnerParam{{ParamName: "region"}, {ParamName: "availability_zone"}}
+    params := []meta.InnerParam{{ParamName: "limit", Position: paramPositionBody, ParamType: string(booleanType), Usage: "这是limit参数"},
+        {ParamName: "availability_zone", Position: paramPositionQuery, ParamType: string(stringType), Usage: "这是availability_zone参数"}}
     printOperationParams("HWCloudCliTest", "Test", params, write)
-    assert.Contains(t, write.String(), "--cli-region\n    required    string    当前可调用的区域.若命令中未输入,将使用当前配置项中的cli-region")
-    assert.Contains(t, write.String(), "--availability_zone\n    optional")
+    except := `  --cli-region
+    required	string	当前可调用的区域.若命令中未输入,将使用当前配置项中的cli-region
+  --availability_zone
+    optional	string	query	这是availability_zone参数。
+  --limit
+    optional	boolean	body	这是limit参数。`
+    assert.Contains(t, write.String(), except)
 }
 
 func TestAppendStrip(t *testing.T) {

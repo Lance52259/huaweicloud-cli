@@ -531,11 +531,14 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 
     context.profile.DomainId = util.NullString
     context.domainIdParam.Value = util.NullString
+    itemGlobal := config.IsGlobalService
+    config.IsGlobalService = true
     err = getDomainIdFromCtx(context, templateCtx, debugTemplateCtx, regionValue)
     assert.Nil(t, err)
     if err != nil {
         return
     }
+    config.IsGlobalService = itemGlobal
     assert.Equal(t, "domainIdxxxxxxxxxxxxxxxxxxxxx001", templateCtx[userDomainId])
 
     context.command.customProfile.DomainId = util.NullString

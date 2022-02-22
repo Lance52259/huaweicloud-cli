@@ -10,6 +10,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io/ioutil"
+    "math"
     "os"
     "path/filepath"
     "strings"
@@ -823,29 +824,23 @@ func TestTransArrayQueryParam(t *testing.T) {
         ParamType: "array<string>",
         MinItems:  0,
         MaxItems:  3,
+        Minimum:   math.MinInt64,
+        Maximum:   math.MaxInt64,
     }
     err := transArrayQueryParam("a.b.2", "Java", &innerParam)
     assert.Nil(t, err)
     err = transArrayQueryParam("a.b.4", "Java", &innerParam)
     assert.NotNil(t, err)
-    innerParam = meta.InnerParam{
-        ParamName: "a.b.[N]",
-        Position:  paramPositionQuery,
-        ParamType: "array<number>",
-        MinItems:  0,
-        MaxItems:  3,
-    }
+
+    innerParam.ParamName = "a.b.[N]"
+    innerParam.ParamType = string(arrayNumberType)
     err = transArrayQueryParam("a.b.2", "10.9", &innerParam)
     assert.Nil(t, err)
     err = transArrayQueryParam("a.b.4", "10.9", &innerParam)
     assert.NotNil(t, err)
-    innerParam = meta.InnerParam{
-        ParamName: "a.[N]",
-        Position:  paramPositionQuery,
-        ParamType: "array<integer>",
-        MinItems:  0,
-        MaxItems:  3,
-    }
+
+    innerParam.ParamName = "a.[N]"
+    innerParam.ParamType = string(arrayIntegerType)
     err = transArrayQueryParam("a.2", "100", &innerParam)
     assert.Nil(t, err)
     err = transArrayQueryParam("a.4", "100", &innerParam)
