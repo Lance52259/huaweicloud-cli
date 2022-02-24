@@ -13,8 +13,8 @@ func TestChangeNonce(t *testing.T) {
     assert.Nil(t, err)
     paramMap := meta.UserParams{ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
         Region:    &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
-        AccessKey: &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true},
-        SecretKey: &meta.UserParamValue{Value: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", HasParsed: true}}
+        AccessKey: &meta.UserParamValue{Value: "TestAK", HasParsed: true},
+        SecretKey: &meta.UserParamValue{Value: "TestSK", HasParsed: true}}
     profile := Profile{config: &newConfigure, AuthMode: meta.AkSk}
     err = setProfileValue(paramMap, &profile)
     assert.Nil(t, err)
@@ -25,10 +25,10 @@ func TestChangeNonce(t *testing.T) {
     assert.True(t, flag)
     akTemp, err := resultProfile.GetEncryptAccessKeyId()
     assert.Nil(t, err)
-    assert.Equal(t, "H9NNFDXXXXXX3SG65MXW", string(akTemp))
+    assert.Equal(t, "TestAK", string(akTemp))
     skTemp, err := resultProfile.GetEncryptSecretAccessKey()
     assert.Nil(t, err)
-    assert.Equal(t, "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", string(skTemp))
+    assert.Equal(t, "TestSK", string(skTemp))
 }
 
 func TestDecryptProfileProjectId(t *testing.T) {

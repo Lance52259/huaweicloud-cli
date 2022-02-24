@@ -988,10 +988,8 @@ func processResponse(response *http.Response, cliContext *Context) {
     contentType := getContentType(response)
     util.CLIDebug(fmt.Sprintf("API response status code is %s.", strconv.Itoa(response.StatusCode)))
     if strings.Contains(contentType, xmlContentType) {
-        bodyStr, err = util.ConvertXMLtoJson(bodyStr)
-        if err != nil {
-            util.CliError.Errorln(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, tagXml, err.Error()))
-            util.CliLogError(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, tagXml, err.Error()))
+        if bodyStr, err = util.ConvertXMLtoJson(bodyStr); err != nil {
+            util.CliLogErrorAndErrorln(util.GetMessageWithTwoParam(util.MSG_JSON_OR_XML_PARSE_FAIL_PRINT_ERROR, tagXml, err.Error()))
             fmt.Println(bodyStr)
             return
         }
@@ -1001,6 +999,14 @@ func processResponse(response *http.Response, cliContext *Context) {
         doOutput(bodyStr, response, cliContext)
         return
     }
+
+    if response.Header != nil {
+        if requestId, ok := response.Header["X-Request-Id"]; ok && len(requestId) > 0 {
+            util.CliLogError(fmt.Sprintf("API response X-Request-Id is %s.", requestId[0]))
+            util.CLIDebug(fmt.Sprintf("API response X-Request-Id is %s.", requestId[0]))
+        }
+    }
+
     if isServerError(response.StatusCode) || strings.Contains(contentType, htmlContentType) {
         util.CliLogErrorAndErrorln(util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_RESPONSE_FAILED_AND_STATUS_CODE_TIPS, strconv.Itoa(response.StatusCode))))
         return
@@ -1121,8 +1127,7 @@ func processServiceCommand(context *Context) {
         util.Errorln(err)
         return
     }
-
-    executeCommand(context, regionValue)
+    context.command.execute(context, regionValue)
 }
 
 func buildTempProfile(context *Context, regionValue *meta.UserParamValue) {

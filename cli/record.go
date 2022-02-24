@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -27,10 +27,6 @@ func isAlreadyTimeOut() bool {
 
 func (c *Command) help(serviceCmd meta.UserParams, write io.Writer) {
     c.printHelpInfo(write)
-}
-
-func executeCommand(context *Context, regionValue *meta.UserParamValue) {
-    context.command.execute(context, regionValue)
 }
 
 func executeHCloudHelp(inputCmd meta.UserParams, command *Command, writer io.Writer) {
