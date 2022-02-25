@@ -157,8 +157,8 @@ var (
     SupportAuthUrl           string
     IsGlobalService          = false
     IsMutual                 = false // 是否是无交互模式
-    UserAgentHcloud          = "HCloud-CLI/%s ( %s, %s )"
-    UserAgentCloudShell      = "CloudShell-CLI/%s ( %s, %s )"
+    UserAgentHcloud          = "HCloud-CLI/%s"
+    UserAgentCloudShell      = "CloudShell-CLI/%s"
     NonParam                 []string
     ConflictReservedParamLib = []string{Region, AccessKey, SecretKey, UserName, Password, Domain, DomainId, ProfileField,
         SystemProjectId, Mode, JsonInput, OutputCols, OutputRows, OutputNum, ReadTimeout, ConnectTimeout, RetryCount,

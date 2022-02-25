@@ -45,9 +45,9 @@ func TestGetAgencyCredentialFromResponse(t *testing.T) {
     }
     responseBodyMap := map[string]interface{}{
         "credential": map[string]interface{}{
-            "access":        "63W6LMIxxxxxxxxZBGRT",
-            "secret":        "GwebFmYCPUxxxxxxxxxxxxxxxxxxxxxxxxUBy03h",
-            "securitytoken": "gQpxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxjbi",
+            "access":        "TestAK",
+            "secret":        "TestSK",
+            "securitytoken": "TestSecurityToken",
             "expires_at":    "2021-10-08T10:48:22.542000Z"}}
     err = getAgencyCredentialFromResponse(responseBodyMap, agencyProfile)
     assert.Nil(t, err)
@@ -69,9 +69,9 @@ func TestGetAgencyCredentialFromResponse(t *testing.T) {
     if err != nil {
         return
     }
-    assert.Equal(t, "63W6LMIxxxxxxxxZBGRT", string(accessKeyID))
-    assert.Equal(t, "GwebFmYCPUxxxxxxxxxxxxxxxxxxxxxxxxUBy03h", string(secretKeyID))
-    assert.Equal(t, "gQpxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxjbi", string(securityToken))
+    assert.Equal(t, "TestAK", string(accessKeyID))
+    assert.Equal(t, "TestSK", string(secretKeyID))
+    assert.Equal(t, "TestSecurityToken", string(securityToken))
 
     agencyProfile = &config.Profile{}
     responseBodyMap = map[string]interface{}{}

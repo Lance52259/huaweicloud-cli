@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -11,7 +11,6 @@ import (
     "net/http"
     "net/http/cookiejar"
     "os"
-    "runtime"
     "strconv"
     "strings"
     "time"
@@ -187,9 +186,9 @@ func sendSimpleRequest(request *http.Request, readTimeout, connectTimeout time.D
 
 func getUserAgentValue() string {
     if util.CheckCloudShell() {
-        return fmt.Sprintf(config.UserAgentCloudShell, config.GetVersion(), runtime.GOOS, runtime.GOARCH)
+        return fmt.Sprintf(config.UserAgentCloudShell, config.GetVersion())
     }
-    return fmt.Sprintf(config.UserAgentHcloud, config.GetVersion(), runtime.GOOS, runtime.GOARCH)
+    return fmt.Sprintf(config.UserAgentHcloud, config.GetVersion())
 }
 
 func sendRequest(request *http.Request, retryCount int) (*http.Response, error) {

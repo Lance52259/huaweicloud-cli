@@ -110,10 +110,10 @@ func TestSetConfigure(t *testing.T) {
     paramMap := meta.UserParams{
         ProfileField:    &meta.UserParamValue{Value: profileName, HasParsed: true},
         Mode:            &meta.UserParamValue{Value: "AKSK", HasParsed: true},
-        AccessKey:       &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true},
-        SecretKey:       &meta.UserParamValue{Value: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", HasParsed: true},
+        AccessKey:       &meta.UserParamValue{Value: "TestAK", HasParsed: true},
+        SecretKey:       &meta.UserParamValue{Value: "TestSK", HasParsed: true},
         Region:          &meta.UserParamValue{Value: "cn-north-7", HasParsed: true},
-        SystemProjectId: &meta.UserParamValue{Value: "4ff018cxxxxxxf5fbaed94936df31948", HasParsed: true},
+        SystemProjectId: &meta.UserParamValue{Value: "projectIdxxxxxxxxxxxxxxxxxxxx001", HasParsed: true},
     }
     var currentProfile string
     if err == nil {
@@ -217,12 +217,12 @@ func TestCheckNewSet(t *testing.T) {
     delete(paramMap, AgencyDomainId)
     delete(paramMap, AgencyName)
     delete(paramMap, SourceProfile)
-    paramMap[AccessKeyWithCli] = &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true}
+    paramMap[AccessKeyWithCli] = &meta.UserParamValue{Value: "TestAK", HasParsed: true}
     err = checkNewSet(paramMap)
     assert.NotNil(t, err)
     assert.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_MUST_ERROR, AccessKeyWithCli+util.Comma+SecretKeyWithCli))
 
-    paramMap[SecretKeyWithCli] = &meta.UserParamValue{Value: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", HasParsed: true}
+    paramMap[SecretKeyWithCli] = &meta.UserParamValue{Value: "TestSK", HasParsed: true}
     err = checkNewSet(paramMap)
     assert.Nil(t, err)
     assert.Equal(t, string(meta.AkSk), paramMap[ModeWithCli].Value)
@@ -230,7 +230,7 @@ func TestCheckNewSet(t *testing.T) {
     delete(paramMap, ModeWithCli)
     delete(paramMap, AccessKeyWithCli)
     delete(paramMap, SecretKeyWithCli)
-    paramMap[XAuthTokenWithCli] = &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true}
+    paramMap[XAuthTokenWithCli] = &meta.UserParamValue{Value: "TestToken", HasParsed: true}
     err = checkNewSet(paramMap)
     assert.Nil(t, err)
     assert.Equal(t, string(meta.XAuthToken), paramMap[ModeWithCli].Value)
@@ -238,8 +238,8 @@ func TestCheckNewSet(t *testing.T) {
     delete(paramMap, ModeWithCli)
     delete(paramMap, XAuthTokenWithCli)
     paramMap[ModeWithCli] = &meta.UserParamValue{Value: string(meta.XAuthToken), HasParsed: true}
-    paramMap[AccessKeyWithCli] = &meta.UserParamValue{Value: "H9NNFDXXXXXX3SG65MXW", HasParsed: true}
-    paramMap[SecretKeyWithCli] = &meta.UserParamValue{Value: "Mls73EP8rXXXXXXHbe4KQbAVPowqFVCDFpTZOe58", HasParsed: true}
+    paramMap[AccessKeyWithCli] = &meta.UserParamValue{Value: "TestAK", HasParsed: true}
+    paramMap[SecretKeyWithCli] = &meta.UserParamValue{Value: "TestSK", HasParsed: true}
     err = checkNewSet(paramMap)
     assert.NotNil(t, err)
     assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(meta.XAuthToken), XAuthTokenWithCli))
