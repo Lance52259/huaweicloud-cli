@@ -2,7 +2,7 @@ version: 2.0
 env:
   resource:
     type: docker
-    image: szvecr03.his.huawei.com:80/ecr-build-green/fuxigatepublicx8620220126:PublicGo
+    image: ${image}
     mode: toolbox
 steps:
   pre_codecheck:
