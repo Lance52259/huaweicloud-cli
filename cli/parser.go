@@ -461,18 +461,14 @@ func setParamUsage(nextParam map[string]interface{}, paramTmp *meta.InnerParam) 
 // 设置参数是否需要匿名化处理的标识
 func setParamFormat(nextParam map[string]interface{}, paramTmp *meta.InnerParam) {
     // 如果format字段的值是password，则设置为匿名处理
-    if format, ok := nextParam[tagFormat].(string); ok {
-        if format == meta.PasswordFormat {
-            paramTmp.Format = meta.PasswordFormat
-            return
-        }
+    if format, ok := nextParam[tagFormat].(string); ok && format == meta.PasswordFormat {
+        paramTmp.Format = meta.PasswordFormat
+        return
     }
     // 如果x-obfuscated字段的值是true，则设置为匿名处理
-    if obfuscated, ok := nextParam[tagXObfuscated].(string); ok {
-        if obfuscated == config.TrueStr {
-            paramTmp.Format = meta.PasswordFormat
-            return
-        }
+    if obfuscated, ok := nextParam[tagXObfuscated].(bool); ok && obfuscated {
+        paramTmp.Format = meta.PasswordFormat
+        return
     }
     if paramTmp.Format == util.NullString {
         paramTmp.Format = meta.CommonFormat
@@ -566,6 +562,10 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
             }
             // 拼接array类型的参数名称及其取值范围
             setParamArray(paramMap, paramTmp)
+        }
+        if inParamType != paramType && isLastLevel && !paramTypeIsItem(inParamType) && paramType != string(arrayType) {
+            // 修改additionProperties的参数类型
+            paramTmp.ParamType = paramType
         }
     }
     if !isLastLevel {
@@ -931,15 +931,6 @@ func parseAdditionalProperties(paramMap map[string]interface{}, isRequired bool,
 }
 
 func parseAdditionalPropertiesTrue(paramMap map[string]interface{}, isRequired bool, inParam meta.InnerParam, outParamArr *[]meta.InnerParam) (interface{}, error) {
-    result, ok := paramMap[tagAdditionalProperties].(bool)
-    if !ok {
-        util.CLIDebug("Failed to obtain additional properties parameter. Cause: Value is false.")
-        return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_PARAM_VALUE_MISSING_ERROR, tagAdditionalProperties))
-    }
-    if !result {
-        util.CLIDebug("Failed to obtain additional properties parameter. Cause: Value is false.")
-        return nil, nil
-    }
     if paramType, ok := paramMap[tagType].(string); ok && paramType == tagObject {
         tmpMap := make(map[string]interface{})
         additionalMap := make(map[string]interface{})
@@ -975,7 +966,7 @@ func setBodyParams(paramMap map[string]interface{}, isRequired bool, inParam met
         return setOtherParamInBody(paramMap, isRequired, inParam, outParamArr)
     } else if _, ok := paramMap[tagAdditionalProperties].(map[string]interface{}); ok {
         return parseAdditionalProperties(paramMap, isRequired, inParam, outParamArr)
-    } else if _, ok := paramMap[tagAdditionalProperties].(bool); ok {
+    } else if additionFlag, ok := paramMap[tagAdditionalProperties].(bool); ok && additionFlag {
         return parseAdditionalPropertiesTrue(paramMap, isRequired, inParam, outParamArr)
     } else {
         return setOtherParamInBody(paramMap, isRequired, inParam, outParamArr)
@@ -1634,7 +1625,12 @@ func convertMinAndMaxValue(min, max float64) string {
 }
 
 func doOutput(result string, response *http.Response, cliContext *Context) {
-
+    if response.Header != nil {
+        if requestId, ok := response.Header["X-Request-Id"]; ok && len(requestId) > 0 {
+            util.CliLogInfo(fmt.Sprintf("API response X-Request-Id is %s.", requestId[0]))
+            util.CLIDebug(fmt.Sprintf("API response X-Request-Id is %s.", requestId[0]))
+        }
+    }
     if notNeedPrintBody(cliContext.command.service, cliContext.command.operation) {
         result = util.NullString
     }

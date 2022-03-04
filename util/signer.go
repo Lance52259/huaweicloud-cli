@@ -25,10 +25,21 @@ func GetCredentialAKSK(request *http.Request, accessKey, secretKey, securityToke
         // 添加临时token：临时token必须和临时AKSK同时使用
         request.Header.Add(SecurityTokenHeader, string(securityToken))
     }
-    signer := sign.Signer{Key: string(accessKey), Secret: string(secretKey)}
-    err := signer.Sign(request)
-    if err != nil {
-        return CliError.FormatError(fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR)))
+    xDateHeader := request.Header.Get(sign.HeaderXDate)
+    authorizationHeader := request.Header.Get(sign.HeaderAuthorization)
+    if xDateHeader == NullString && authorizationHeader == NullString {
+        signer := sign.Signer{Key: string(accessKey), Secret: string(secretKey)}
+        err := signer.Sign(request)
+        if err != nil {
+            return CliError.FormatError(fmt.Errorf(GetMessage(MSG_INVALID_AKSK_ERROR)))
+        }
+        return nil
+    }
+    if xDateHeader != NullString {
+        request.Header.Set(sign.HeaderXDate, xDateHeader)
+    }
+    if authorizationHeader != NullString {
+        request.Header.Set(sign.HeaderAuthorization, authorizationHeader)
     }
     return nil
 }

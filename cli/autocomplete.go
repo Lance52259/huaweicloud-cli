@@ -278,29 +278,15 @@ func (complete *Complete) completeSysParamValues(autoCompleteCommand *Command) [
     return paramSlice
 }
 
-// 补全系统参数的value值，例如：--cli-lang，--level，--cli-mode，--cli-custom，--cli-profile, cli-output-num
+// 补全系统参数的value值，例如：--level，--cli-lang，--cli-mode，--cli-custom，--cli-profile, cli-output-num
 func buildSysParamValueSuggest(currentParamKey string, isSkipCustomFlag bool, userParams meta.UserParams) ([]prompt.Suggest, bool) {
     paramSlice := make([]prompt.Suggest, 0)
-    if sysParamValue, ok := config.SystemParamValue[currentParamKey]; ok {
-        if isSkipCustomFlag && currentParamKey == config.CustomFlag {
-            paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(config.FalseStr)})
-            return paramSlice, true
-        }
-        for _, value := range sysParamValue {
-            paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(value)})
-        }
-        return paramSlice, true
-    }
-    for sysParamKey, sysParamValueList := range config.SystemParamValue {
-        sysParamKeyWithCli, ok := config.ReservedParamLib[sysParamKey]
-        if !ok || sysParamKeyWithCli != currentParamKey {
-            continue
-        }
+    if sysParamValue, ok := config.SystemParamSuggests[currentParamKey]; ok {
         if isSkipCustomFlag && currentParamKey == config.CustomFlagWithCli {
             paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(config.FalseStr)})
             return paramSlice, true
         }
-        for _, value := range sysParamValueList {
+        for _, value := range sysParamValue {
             paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(value)})
         }
         return paramSlice, true
@@ -569,10 +555,11 @@ func getParamValueFromYaml(param meta.InnerParam, paramKey string) []prompt.Sugg
     var paramSlice []prompt.Suggest
     if len(param.EnumValue) > 0 {
         for _, value := range param.EnumValue {
-            enumStr, ok := value.(string)
-            if ok {
-                paramSlice = append(paramSlice, prompt.Suggest{Text: paramKey + strconv.Quote(enumStr)})
+            enumStr, err := util.InterfaceToString(param.ParamName, value)
+            if err != nil {
+                continue
             }
+            paramSlice = append(paramSlice, prompt.Suggest{Text: paramKey + strconv.Quote(enumStr)})
         }
         sortPromptSuggest(paramSlice)
         return paramSlice

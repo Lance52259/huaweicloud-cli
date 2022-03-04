@@ -280,6 +280,14 @@ func TestAddDomainIdHeader(t *testing.T) {
     if err != nil {
         return
     }
+    assert.Len(t, cliRequest.Headers, 0)
+
+    cliRequest.XApiExplorerAuth = true
+    err = contextTemp.addDomainIdHeader(cliRequest, regionValue)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Len(t, cliRequest.Headers, 1)
 
     delete(cliRequest.Headers, xDomainId)
@@ -313,6 +321,15 @@ func TestAddProjectIdHeader(t *testing.T) {
     if err != nil {
         return
     }
+    cliRequest.XApiExplorerAuth = false
+    ctx.addProjectIdHeader(&cliRequest, regionValue)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Len(t, cliRequest.Headers, 0)
+
+    cliRequest.XApiExplorerAuth = true
     ctx.addProjectIdHeader(&cliRequest, regionValue)
     assert.Nil(t, err)
     if err != nil {
