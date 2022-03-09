@@ -80,9 +80,9 @@ function check_system {
 
 function get_version {
     get_current_version=$(/usr/local/bin/hcloud version)
-    if [[ ${get_current_version} =~ "当前版本:" ]]; then
+    if [[ ${get_current_version} =~ "当前HCloud CLI版本:" ]]; then
         current_version=${get_current_version#*:}
-    elif [[ ${get_current_version} =~ "Current version: " ]]; then
+    elif [[ ${get_current_version} =~ "Current HCloud CLI version: " ]]; then
         current_version=${get_current_version#*: }
     elif [[ ${get_current_version} =~ [0-9]{1,2}.([0-9]{1,2}.)?[0-9]{1,2}.[0-9]{1,2} ]]; then
         current_version=${get_current_version}

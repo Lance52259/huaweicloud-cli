@@ -321,6 +321,16 @@ var (
         util.ErrorLevel:   2,
     }
 
+    SystemParamSuggests = map[string][]string{
+        Level:             LevelList,
+        ModeWithCli:       ModeList,
+        LangWithCli:       LangList,
+        CustomFlagWithCli: BoolValueList,
+        SkipSecureVerify:  BoolValueList,
+        OutputWithCli:     OutputFormatList,
+        OutputNumWithCli:  BoolValueList,
+    }
+
     SystemParamValue = map[string][]string{
         Mode:             ModeList,
         Lang:             LangList,
@@ -328,7 +338,7 @@ var (
         CustomFlag:       BoolValueList,
         SkipSecureVerify: BoolValueList,
         OutputWithCli:    OutputFormatList,
-        OutputNumWithCli: BoolValueList,
+        OutputNum:        BoolValueList,
     }
 
     TimeoutMap = map[string]time.Duration{

@@ -657,6 +657,10 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
     assert.Len(t, suggests, 3)
     assert.True(t, matched)
 
+    suggests, matched = buildSysParamValueSuggest(config.Lang, false, userParam)
+    assert.Len(t, suggests, 0)
+    assert.False(t, matched)
+
     suggests, matched = buildSysParamValueSuggest(config.LangWithCli, false, userParam)
     assert.Len(t, suggests, 2)
     assert.True(t, matched)
@@ -672,6 +676,10 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
 
     suggests, matched = buildSysParamValueSuggest(config.CustomFlagWithCli, true, userParam)
     assert.Len(t, suggests, 1)
+    assert.True(t, matched)
+
+    suggests, matched = buildSysParamValueSuggest(config.OutputNumWithCli, true, userParam)
+    assert.Len(t, suggests, 2)
     assert.True(t, matched)
 }
 

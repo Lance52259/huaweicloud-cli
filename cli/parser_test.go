@@ -1230,14 +1230,14 @@ func TestSetParamFormat(t *testing.T) {
 
     paramTmp.Format = meta.CommonFormat
     nextParam = map[string]interface{}{
-        tagXObfuscated: config.FalseStr,
+        tagXObfuscated: false,
     }
     setParamFormat(nextParam, paramTmp)
     assert.Equal(t, meta.CommonFormat, paramTmp.Format)
 
     paramTmp.Format = meta.CommonFormat
     nextParam = map[string]interface{}{
-        tagXObfuscated: config.TrueStr,
+        tagXObfuscated: true,
     }
     setParamFormat(nextParam, paramTmp)
     assert.Equal(t, meta.PasswordFormat, paramTmp.Format)

@@ -36,7 +36,7 @@ type Context struct {
 type JsonInputMap struct {
     Path     map[string]interface{} `json:"path"`     // 请求的path位置上的参数
     Query    map[string]interface{} `json:"query"`    // 请求的query位置上的参数
-    Body     map[string]interface{} `json:"body"`     // 请求的body位置上的参数
+    Body     interface{}            `json:"body"`     // 请求的body位置上的参数
     FormData map[string]string      `json:"formData"` // 请求的formData位置上的参数
     Header   map[string]interface{} `json:"header"`   // 请求的header位置上的参数
     Cookie   map[string]interface{} `json:"cookie"`   // 请求的cookie位置上的参数
@@ -444,6 +444,14 @@ func (ctx *Context) buildRequest(cliRequest *meta.CLIRequest, regionValue *meta.
 
 // 全局服务的AK/SK模式时，请求头添加 "X-Domain-Id"
 func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest, regionValue *meta.UserParamValue) error {
+    // 当云服务API本身包含"X-Domain-Id"参数时，不再自动赋值，避免原参数值被覆盖
+    if domainHeader, ok := cliRequest.Headers[xDomainId]; ok && domainHeader != nil && domainHeader.Value != util.NullString {
+        return nil
+    }
+    // 当云服务API不需要使用IAM认证时，请求头无需添加 "X-Domain-Id"
+    if !cliRequest.XApiExplorerAuth {
+        return nil
+    }
     if ctx.domainIdParam != nil && ctx.domainIdParam.Value != util.NullString {
         cliRequest.Headers[xDomainId] = ctx.domainIdParam
         return nil
@@ -460,6 +468,14 @@ func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest, regionValue *
 
 // 非全局服务的AK/SK模式时，请求头添加 "X-Project-Id"
 func (ctx *Context) addProjectIdHeader(cliRequest *meta.CLIRequest, regionValue *meta.UserParamValue) {
+    // 当云服务API本身包含"X-Project-Id"参数时，不再自动赋值，避免原参数值被覆盖
+    if projectHeader, ok := cliRequest.Headers[xProjectId]; ok && projectHeader != nil && projectHeader.Value != util.NullString {
+        return
+    }
+    // 当云服务API不需要使用IAM认证时，请求头无需添加 "X-Project-Id"
+    if !cliRequest.XApiExplorerAuth {
+        return
+    }
     if ctx.projectIdParam != nil && ctx.projectIdParam.Value != util.NullString {
         cliRequest.Headers[xProjectId] = ctx.projectIdParam
         return
