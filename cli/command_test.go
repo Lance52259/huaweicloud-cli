@@ -20,30 +20,43 @@ Service:
   HWCloudCliTest
 
 Description:
-  x-apiexplorer-auth=false 无需鉴权
-Method:
-  POST
-
-Params:
-  --cli-region
-    required	string	当前可调用的区域.若命令中未输入,将使用当前配置项中的cli-region
-  --account
-    required	string	body	用户账号(华为云会议账号)。
-  --clientType
-    required	integer	body	登录客户端类型。
-`
-
-var expect2 = `
-Description:
-  测试全局token,以及需要projectId的全局服务接口
+  测试自定义复杂body体参数组合
 Method:
   PUT
 
 Params:
   --cli-region
     required	string	当前可调用的区域.若命令中未输入,将使用当前配置项中的cli-region
-  --project_id
-    required	string	path	项目ID,获取方式请参见:[获取项目名称、项目ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)。若命令中未输入,将根据认证信息获取指定区域的父级项目ID,或使用当前配置项中的cli-project-id
+  --paths.{*}.{*}.parameters.[N].ip_address
+    optional	string	body	待创建云服务器网卡的IP地址,IPv4格式。格式为:--paths.key1.key2.parameters.1.ip_address=value1 ...
+    约束:- 不填或空字符串,默认在子网(subnet)中自动分配一个未使用的IP作网卡的IP地址。
+    - 若指定IP地址,该IP地址必须在子网(subnet)对应的网段内,且未被使用。
+  --paths.{*}.{*}.parameters.[N].ipv6_bandwidth
+    optional	string	body	绑定的共享带宽ID。格式为:--paths.key1.key2.parameters.1.ipv6_bandwidth=value1 ...
+  --paths.{*}.{*}.parameters.[N].ipv6_enable
+    optional	boolean	body	是否支持ipv6。格式为:--paths.key1.key2.parameters.1.ipv6_enable=value1 ...
+    取值为true时,标识此网卡支持ipv6。
+  --paths.{*}.{*}.parameters.[N].subnet_id
+    optional	string	body	待创建云服务器的网卡信息。格式为:--paths.key1.key2.parameters.1.subnet_id=value1 ...
+    需要指定vpcid对应VPC下已创建的网络(network)的ID,UUID格式。
+  --paths.{*}.{*}.responses.{*}.ip_address
+    optional	string	body	待创建云服务器网卡的IP地址,IPv4格式。格式为:--paths.key1.key2.responses.key3.ip_address=value1 ...
+    约束:- 不填或空字符串,默认在子网(subnet)中自动分配一个未使用的IP作网卡的IP地址。
+    - 若指定IP地址,该IP地址必须在子网(subnet)对应的网段内,且未被使用。
+  --paths.{*}.{*}.responses.{*}.ipv6_bandwidth
+    optional	string	body	绑定的共享带宽ID。格式为:--paths.key1.key2.responses.key3.ipv6_bandwidth=value1 ...
+  --paths.{*}.{*}.responses.{*}.ipv6_enable
+    optional	boolean	body	是否支持ipv6。格式为:--paths.key1.key2.responses.key3.ipv6_enable=value1 ...
+    取值为true时,标识此网卡支持ipv6。
+  --paths.{*}.{*}.responses.{*}.subnet_id
+    optional	string	body	待创建云服务器的网卡信息。格式为:--paths.key1.key2.responses.key3.subnet_id=value1 ...
+    需要指定vpcid对应VPC下已创建的网络(network)的ID,UUID格式。
+  --paths.{*}.{*}.schemes.[N]
+    optional	array<string>	body	API的请求协议对象数组定义,支持http、https。格式为:--paths.key1.key2.schemes.1=value1 ...
+  --paths.{*}.{*}.security.[N].{*}.[N]
+    optional	array<string>	body	API的认证类型对象数组定义。格式为:--paths.key1.key2.security.1.key3.1=value1 ...
+  --paths.{*}.{*}.x_apigateway_access_control.[N]
+    optional	array<string>	body	API绑定的访问控制对象数组定义。格式为:--paths.key1.key2.x_apigateway_access_control.1=value1 ...
 `
 
 func TestCommand(t *testing.T) {
@@ -51,7 +64,7 @@ func TestCommand(t *testing.T) {
     logConfig := util.NewDefaultLogger(meta.GetLogPath())
     util.NewCliLogger(logConfig)
 
-    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ApiexplorerAuthFalse", "--region=br-iaas-odin1", paramHelp}
+    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ImportApiIntoApiGroup", "--region=br-iaas-odin1", paramHelp}
     command, userParams, err := getAndConstructCommandForTest(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
@@ -61,7 +74,7 @@ func TestCommand(t *testing.T) {
     command.help(userParams, write)
     assert.Equal(t, expect1, write.String())
 
-    serviceCmd = []string{"hcloud", "HWCloudCliTest", "KeystoneAssociateGroupWithProjectPermission/v1", "--region=br-iaas-odin1", paramHelp}
+    serviceCmd = []string{"hcloud", "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--region=br-iaas-odin1", paramHelp}
     command, userParams, err = buildInputParamMapAndCommand(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
@@ -80,12 +93,12 @@ func TestCommand(t *testing.T) {
     }
     write.Reset()
     command.help(userParams, write)
-    assert.Contains(t, write.String(), expect2)
+    assert.Contains(t, write.String(), expect1)
 
     serviceCmd = []string{
         "hcloud",
         "HWCloudCliTest",
-        "AddResource",
+        "ImportApiIntoApiGroup",
         "--access-key=TESTACCESSKEYIDNUM01",
         "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
         "--region=br-iaas-odin1",

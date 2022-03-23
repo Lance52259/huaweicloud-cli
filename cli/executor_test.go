@@ -3,7 +3,6 @@ package cli
 
 import (
     "bytes"
-    "github.com/c-bata/go-prompt"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
@@ -32,63 +31,16 @@ func TestMain(m *testing.M) {
     config.RegionListUrlBackup = config.ApiExplorerBackup + "/v4/regions"
     config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
     config.ApiUrlBackup = config.ApiExplorerBackup + "/v3/apis/detail"
+    config.EndPointsUrl = config.ApiExplorerDomain + "/v1/groups"
+    config.EndPointsUrlBackup = config.ApiExplorerBackup + "/v1/groups"
     _ = meta.SetDefaultPath()
     exitCode := m.Run()
     os.Exit(exitCode)
 }
 
-func TestCheckServiceCommand(t *testing.T) {
-    write.Reset()
-    SetInnerFlag()
-    context := initializeNewCLIContext()
-    context.Write = write
-    flag := checkServiceAndOperation(context)
-    assert.False(t, flag)
-    assert.False(t, context.command.isMultiple)
-
-    context.command.service = "asdf"
-    context.command.isMultiple = false
-    flag = checkServiceAndOperation(context)
-    assert.False(t, flag)
-    assert.False(t, context.command.isMultiple)
-
-    context.command.service = "HWCloudCliTest"
-    context.command.isMultiple = false
-    flag = checkServiceAndOperation(context)
-    assert.False(t, flag)
-    assert.False(t, context.command.isMultiple)
-
-    context.command.isHelp = true
-    context.command.isMultiple = false
-    flag = checkServiceAndOperation(context)
-    assert.False(t, flag)
-    assert.False(t, context.command.isMultiple)
-
-    context.command.operation = "BindServerVirtualIp"
-    context.command.isMultiple = false
-    flag = checkServiceAndOperation(context)
-    assert.False(t, flag)
-    assert.False(t, context.command.isMultiple)
-
-    context.command.operation = "AddResource/v1"
-    context.command.isMultiple = false
-    flag = checkServiceAndOperation(context)
-    assert.True(t, flag)
-    assert.True(t, context.command.isMultiple)
-
-    context.command.operation = util.NullString
-    context.inputParams = meta.UserParams{"output": &meta.UserParamValue{Value: "json", IsCustom: false, IsEncrypt: false, HasParsed: true}}
-    context.command.isMultiple = false
-    flag = checkServiceAndOperation(context)
-    assert.False(t, flag)
-    assert.False(t, context.command.isMultiple)
-}
-
 func TestConstructCommand(t *testing.T) {
     SetInnerFlag()
-    serviceCmd := append(tempServiceCmd, "--cli-access-key=TESTACCESSKEYIDNUM01",
-        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", )
-    command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
+    command, userParams, err := buildInputParamMapAndCommand(commonServiceCmd)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -100,8 +52,11 @@ func TestConstructCommand(t *testing.T) {
     }
     err = constructCommand(command, region, regionIndex)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
     assert.Equal(t, "HWCloudCliTest", command.service)
-    assert.Equal(t, "CreateAmberServers", command.operation)
+    assert.Equal(t, "ImportApiIntoApiGroup/v1", command.operation)
     assert.Equal(t, service, command.commandType)
     assert.False(t, command.isHelp)
 }
@@ -155,13 +110,13 @@ var (
                             "ip_address": "192.168.0.128",
                             "ipv6_bandwidth": "f4cef064-c176-xxxx-xxxx-f51c79506666",
                             "ipv6_enable": true,
-                            "subnet_id": "157ee789-03ea-45b1-a698-76c92660dd83"
+                            "subnet_id": "157ee789-03ea-xxxx-xxxx-76c92660dd83"
                         },
                         {
                             "ip_address": "192.168.0.111",
                             "ipv6_bandwidth": "f4cef064-c176-xxxx-xxxx-f51c79507777",
                             "ipv6_enable": false,
-                            "subnet_id": "157ee789-03ea-45b1-a698-76c92660dd83"
+                            "subnet_id": "157ee789-03ea-xxxx-xxxx-76c92660dd83"
                         }
                     ],
                     "responses": {
@@ -169,13 +124,13 @@ var (
                             "ip_address": "192.168.0.128",
                             "ipv6_bandwidth": "f4cef064-c176-xxxx-xxxx-f51c79506666",
                             "ipv6_enable": true,
-                            "subnet_id": "157ee789-03ea-45b1-a698-76c92660dd83"
+                            "subnet_id": "157ee789-03ea-xxxx-xxxx-76c92660dd83"
                         },
                         "qqqResponses2": {
                             "ip_address": "192.168.0.128",
                             "ipv6_bandwidth": "f4cef064-c176-xxxx-xxxx-f51c79506666",
                             "ipv6_enable": false,
-                            "subnet_id": "157ee789-03ea-45b1-a698-76c92660dd83"
+                            "subnet_id": "157ee789-xxxx-xxxx-a698-76c92660dd83"
                         }
                     },
                     "schemes": [
@@ -216,19 +171,19 @@ var (
         "--paths.aaaPaths1.bbbPaths2.parameters.1.ip_address=192.168.0.128",
         "--paths.aaaPaths1.bbbPaths2.parameters.1.ipv6_bandwidth=f4cef064-c176-xxxx-xxxx-f51c79506666",
         "--paths.aaaPaths1.bbbPaths2.parameters.1.ipv6_enable=true",
-        "--paths.aaaPaths1.bbbPaths2.parameters.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
+        "--paths.aaaPaths1.bbbPaths2.parameters.1.subnet_id=157ee789-03ea-xxxx-xxxx-76c92660dd83",
         "--paths.aaaPaths1.bbbPaths2.parameters.2.ip_address=192.168.0.111",
         "--paths.aaaPaths1.bbbPaths2.parameters.2.ipv6_bandwidth=f4cef064-c176-xxxx-xxxx-f51c79507777",
         "--paths.aaaPaths1.bbbPaths2.parameters.2.ipv6_enable=false",
-        "--paths.aaaPaths1.bbbPaths2.parameters.2.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
+        "--paths.aaaPaths1.bbbPaths2.parameters.2.subnet_id=157ee789-03ea-xxxx-xxxx-76c92660dd83",
         "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ip_address=192.168.0.128",
         "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ipv6_bandwidth=f4cef064-c176-xxxx-xxxx-f51c79506666",
         "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ipv6_enable=true",
-        "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
+        "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.subnet_id=157ee789-03ea-xxxx-xxxx-76c92660dd83",
         "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses2.ip_address=192.168.0.128",
         "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses2.ipv6_bandwidth=f4cef064-c176-xxxx-xxxx-f51c79506666",
         "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses2.ipv6_enable=false",
-        "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses2.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
+        "--paths.aaaPaths1.bbbPaths2.responses.qqqResponses2.subnet_id=157ee789-xxxx-xxxx-a698-76c92660dd83",
         "--paths.aaaPaths1.bbbPaths2.schemes.1=dddSchemes1",
         "--paths.aaaPaths1.bbbPaths2.schemes.2=dddSchemes2",
         "--paths.aaaPaths1.bbbPaths2.security.1.fffSecurity11.1=eee",
@@ -254,7 +209,9 @@ func TestBuildBody(t *testing.T) {
     }
     err = constructCommand(command, region, regionIndex)
     assert.Nil(t, err)
-
+    if err != nil {
+        return
+    }
     bodyMap := make(map[string]interface{})
     err = util.ConvertStrToMap(buildBodyTemplateStr, &bodyMap)
     assert.Nil(t, err)
@@ -505,97 +462,6 @@ func TestInitIamOperation(t *testing.T) {
     assert.Nil(t, cmd.HandleAfterRequest)
 }
 
-func TestIsServiceValid(t *testing.T) {
-    SetInnerFlag()
-    command := &Command{service: "hwcloudclitest", isAutoComplete: false}
-    standardService, category, result := isServiceValid(command)
-    assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Contains(t, category, "测试")
-    assert.Nil(t, result)
-
-    command.service = "HWCloUDCliTest"
-    standardService, category, result = isServiceValid(command)
-    assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Contains(t, category, "测试")
-    assert.Nil(t, result)
-
-    command.service = "hwCloudCliTest"
-    standardService, category, result = isServiceValid(command)
-    assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Contains(t, category, "测试")
-    assert.Nil(t, result)
-
-    command.service = "HWCloudCliTest"
-    standardService, category, result = isServiceValid(command)
-    assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Contains(t, category, "测试")
-    assert.Nil(t, result)
-
-    command.service = "test"
-    standardService, category, result = isServiceValid(command)
-    assert.Equal(t, util.NullString, category)
-    assert.Equal(t, "test", standardService)
-    assert.NotNil(t, result)
-}
-
-func TestCheckServiceValid(t *testing.T) {
-    serviceDefinition :=
-        []meta.ServiceDefinition{
-            {Service: prompt.Suggest{Text: "HWCloudCliTest"}, Category: "Test", IsGlobal: false},
-            {Service: prompt.Suggest{Text: "VPC"}, Category: "网络", IsGlobal: false},
-            {Service: prompt.Suggest{Text: "IAM"}, Category: "管理与部署", IsGlobal: true},
-        }
-    tempGlobal := config.IsGlobalService
-    standardService, category, valid := checkServiceValid("hwcloudclitest", serviceDefinition)
-    assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Equal(t, "Test", category)
-    assert.True(t, valid)
-    assert.False(t, config.IsGlobalService)
-    standardService, category, valid = checkServiceValid("hwcloud", serviceDefinition)
-    assert.Equal(t, util.NullString, standardService)
-    assert.Equal(t, util.NullString, category)
-    assert.False(t, valid)
-    assert.False(t, config.IsGlobalService)
-    standardService, category, valid = checkServiceValid("IAM", serviceDefinition)
-    assert.Equal(t, "IAM", standardService)
-    assert.Equal(t, "管理与部署", category)
-    assert.True(t, valid)
-    assert.True(t, config.IsGlobalService)
-    config.IsGlobalService = tempGlobal
-}
-
-func TestIsOperationValid(t *testing.T) {
-    SetInnerFlag()
-    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
-    operationList, err := isOperationValid(command)
-    assert.Nil(t, err)
-    assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
-    assert.True(t, operationList.IsMultiple)
-
-    command.operation = "CreatedCSInstance/v1"
-    operationList, err = isOperationValid(command)
-    assert.Nil(t, err)
-    assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
-    assert.True(t, operationList.IsMultiple)
-
-    command.operation = "crEAtedCSInstance/v1"
-    operationList, err = isOperationValid(command)
-    assert.Nil(t, err)
-    assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
-    assert.True(t, operationList.IsMultiple)
-
-    command.operation = "CREATEDCSINSTANCE/v1"
-    operationList, err = isOperationValid(command)
-    assert.Nil(t, err)
-    assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
-    assert.True(t, operationList.IsMultiple)
-
-    command.operation = "CreateDCSInstanceTEST/v1"
-    operationList, err = isOperationValid(command)
-    assert.NotNil(t, err)
-    assert.True(t, operationList.IsMultiple)
-}
-
 func TestGetRegionForYaml(t *testing.T) {
     serviceCmd := []string{
         "hcloud",
@@ -750,40 +616,6 @@ func TestObsReadFile(t *testing.T) {
     util.RemovePath(filepath.Join(filePath, fileName))
     assert.Equal(t, bodyByte, cliRequest.Body)
     assert.Equal(t, tagApplicationJson, cliRequest.ContentType)
-}
-
-func TestApiContainParamIgnoreCase(t *testing.T) {
-    SetInnerFlag()
-    testCommand := buildCommandForTest()
-    testCommand.service = "HWCloudCliTest"
-    operations, _, err := getServiceOperations(testCommand)
-
-    assert.Nil(t, err)
-    assert.NotNil(t, operations)
-    if err != nil || operations == nil {
-        return
-    }
-    var api string
-    for operation := range operations.ApiList {
-        api = operation
-        break
-    }
-    standApi, definition, opeErr := apiContainParamIgnoreCase(api, operations)
-    assert.Nil(t, opeErr)
-    assert.Equal(t, api, strings.ToLower(standApi))
-    assert.NotNil(t, definition)
-    assert.NotNil(t, definition.RegionVersionMap)
-    versionList, ok := definition.RegionVersionMap["br-iaas-odin1"]
-    assert.True(t, ok)
-    api += util.RefSeparator + versionList[len(versionList)-1]
-    standApi, definition, opeErr = apiContainParamIgnoreCase(api, operations)
-    assert.Nil(t, opeErr)
-    if opeErr != nil {
-        return
-    }
-    assert.Equal(t, api, strings.ToLower(standApi))
-    assert.NotNil(t, definition)
-    assert.NotNil(t, definition.RegionVersionMap)
 }
 
 func TestGetFileDirAndName(t *testing.T) {

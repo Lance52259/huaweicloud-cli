@@ -11,6 +11,7 @@ import (
     "net/http"
     "net/http/cookiejar"
     "os"
+    "regexp"
     "strconv"
     "strings"
     "time"
@@ -206,15 +207,16 @@ func sendRequest(request *http.Request, retryCount int) (*http.Response, error) 
     for i := 0; i < retryCount+1; i++ {
         response, err := client.Do(request)
         if err != nil {
-            util.CliLogError(err)
+            util.CliLogError(getMaskingIpData(err.Error()))
             if strings.Contains(err.Error(), "No connection") || strings.Contains(err.Error(), "i/o timeout") {
                 continue
             } else if strings.Contains(err.Error(), "Client.Timeout") {
                 return response, util.UseError.FormatError(util.GetMessage(util.MSG_READ_TIMEOUT_TIP))
             } else {
-                return response, util.OpenApiError.FormatError(err)
+                return response, util.OpenApiError.FormatError(getMaskingIpData(err.Error()))
             }
         } else if response != nil && isConnectError(response.StatusCode) {
+            util.CliLogError(fmt.Sprintf("%s %s: API response status code is %v", request.Method, request.URL.String(), response.Status))
             if i < retryCount {
                 continue
             }
@@ -234,4 +236,24 @@ func sendRequest(request *http.Request, retryCount int) (*http.Response, error) 
 
 func isConnectError(statusCode int) bool {
     return statusCode == 503
+}
+
+// 对调用API返回的错误信息中的IP地址脱敏
+func getMaskingIpData(message string) string {
+    ipv4Exp := "(2(5[0-5]|[0-4]\\d)|[0-1]?\\d{1,2})(\\.(2(5[0-5]|[0-4]\\d)|[0-1]?\\d{1,2})){3}"
+    ipv6Exp := "([\\da-fA-F]{1,4})(:([\\da-fA-F]{1,4})){7}"
+    ipv4Compile, err := regexp.Compile(ipv4Exp)
+    if err != nil {
+        ipv6Compile, err := regexp.Compile(ipv6Exp)
+        if err != nil {
+            return message
+        }
+        return string(ipv6Compile.ReplaceAll([]byte(message), []byte("*:*:*:*:*:*:*:*")))
+    }
+    replacedIpv4 := ipv4Compile.ReplaceAll([]byte(message), []byte("*.*.*.*"))
+    ipv6Compile, err := regexp.Compile(ipv6Exp)
+    if err != nil {
+        return string(replacedIpv4)
+    }
+    return string(ipv6Compile.ReplaceAll(replacedIpv4, []byte("*:*:*:*:*:*:*:*")))
 }

@@ -141,6 +141,7 @@ var (
     SupportBaseUrlEn      string
     SupportBaseUrlCn      string
     SupportBaseUrl        string
+    SupportAuthUrl        string
 )
 
 var (
@@ -148,13 +149,14 @@ var (
     ServicesUrlBackup        = ApiExplorerBackup + "/v4/products?online_cli=true"
     ApiListUrl               = ApiExplorerDomain + "/v2/apis"
     ApiListUrlBackup         = ApiExplorerBackup + "/v2/apis"
+    EndPointsUrl             = ApiExplorerDomain + "/v1/groups"
+    EndPointsUrlBackup       = ApiExplorerBackup + "/v1/groups"
     RegionListUrl            = ApiExplorerDomain + "/v4/regions"
     RegionListUrlBackup      = ApiExplorerBackup + "/v4/regions"
     ApiUrl                   = ApiExplorerDomain + "/v3/apis/detail"
     ApiUrlBackup             = ApiExplorerBackup + "/v3/apis/detail"
     DevStarUrl               = DevStarDomain + "/DevStarServer"
     TemplateUrl              = DevStarTemplateDomain + "/template"
-    SupportAuthUrl           string
     IsGlobalService          = false
     IsMutual                 = false // 是否是无交互模式
     UserAgentHcloud          = "HCloud-CLI/%s"

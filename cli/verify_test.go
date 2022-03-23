@@ -243,7 +243,7 @@ func getAndConstructCommandForTest(serviceCmd []string) (*Command, meta.UserPara
 
 func TestGetRequiredParams(t *testing.T) {
     SetInnerFlag()
-    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ListVpcs", "--X-Access-Token=v2", "--cli-region=br-iaas-odin1"}
+    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--X-Access-Token=v2", "--cli-region=br-iaas-odin1"}
     command, _, err := getAndConstructCommandForTest(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
@@ -252,8 +252,8 @@ func TestGetRequiredParams(t *testing.T) {
 
     assert.False(t, command.hasProjectIdParam)
     params := getRequiredParams(command)
-    assert.Len(t, params, 2)
-    assert.True(t, command.hasProjectIdParam)
+    assert.Len(t, params, 0)
+    assert.False(t, command.hasProjectIdParam)
 }
 
 func TestIsInParamWhitelist(t *testing.T) {
@@ -347,10 +347,10 @@ func TestIsJsonInput(t *testing.T) {
 
 func TestCheckRequiredParam(t *testing.T) {
     SetInnerFlag()
-    command := &Command{service: "HWCloudCliTest", operation: "ListVpcs", isMultiple: false}
+    command := &Command{service: "IAM", operation: getAccountTokenApi, isMultiple: false}
     userParams := meta.UserParams{
         "X-Access-Token":     &meta.UserParamValue{Value: "v2", HasParsed: true},
-        config.RegionWithCli: &meta.UserParamValue{Value: "br-iaas-odin1", HasParsed: true},
+        config.RegionWithCli: &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true},
     }
     region, regionIndex, err := getRegionForYaml(command, userParams)
     if err != nil {
@@ -362,17 +362,14 @@ func TestCheckRequiredParam(t *testing.T) {
         return
     }
     err = checkRequiredParam(command, userParams)
-    assert.Nil(t, err)
+    assert.NotNil(t, err)
     if err != nil {
-        return
+        assert.Contains(t, err.Error(), "缺少必填参数:\nauth.identity.methods.[N]\nauth.identity.password.user.domain.name\nauth.identity.password.user.name\nauth.identity.password.user.password")
     }
-    serviceCmd := []string{"hcloud", "HWCloudCliTest", "CreateCloudServers", "--cli-region=br-iaas-odin1",
-        "--server.availability_zone=test01", "--server.vpcid=0dae26c9-9a70-4392-93f3-87d531156666",
-        "--server.nics.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83", "--server.root_volume.volumetype=SAS",
-        "--server.flavorRef=test02", "--server.imageRef=test03", "--cli-access-key=TESTACCESSKEYIDNUM01",
-        "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-    }
-    command, userParams, err = buildInputParamMapAndCommand(serviceCmd)
+
+    command, userParams, err = buildInputParamMapAndCommand([]string{"hcloud", "IAM", getAccountTokenApi,
+        "--auth.identity.methods.1=password", "--auth.identity.password.user.domain.name=xxx",
+        "--auth.identity.password.user.name=xxx", "--auth.identity.password.user.password=xxx"})
     assert.Nil(t, err)
     if err != nil {
         return
@@ -389,9 +386,7 @@ func TestCheckRequiredParam(t *testing.T) {
     }
 
     err = checkRequiredParam(command, userParams)
-    if err != nil {
-        assert.Contains(t, err.Error(), "缺少必填参数:server.name")
-    }
+    assert.Nil(t, err)
 }
 
 func TestReplaceDigits(t *testing.T) {

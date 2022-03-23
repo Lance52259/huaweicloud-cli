@@ -57,3 +57,25 @@ func TestSetProfileForCommandByParam(t *testing.T) {
     assert.NotNil(t, err)
     assert.True(t, flag)
 }
+
+func TestGetMaskingIpData(t *testing.T) {
+    message := `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp 127.0.0.1:443: i/o timeout`
+    data := getMaskingIpData(message)
+    assert.Equal(t, `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp *.*.*.*:443: i/o timeout`, data)
+
+    message = `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp 127.0.1:443: i/o timeout`
+    data = getMaskingIpData(message)
+    assert.Equal(t, `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp 127.0.1:443: i/o timeout`, data)
+
+    message = `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp 127.0.0.1: i/o timeout`
+    data = getMaskingIpData(message)
+    assert.Equal(t, `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp *.*.*.*: i/o timeout`, data)
+
+    message = `Get "https://apiexplorer.ap-southeast-3.myhuaweicloud.com/v4/products?online_cli=true": Proxy Authentication Required`
+    data = getMaskingIpData(message)
+    assert.Equal(t, `Get "https://apiexplorer.ap-southeast-3.myhuaweicloud.com/v4/products?online_cli=true": Proxy Authentication Required`, data)
+
+    message = `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp 0:0:0:0:0:0:0:1:443: i/o timeout`
+    data = getMaskingIpData(message)
+    assert.Equal(t, `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp *:*:*:*:*:*:*:*:443: i/o timeout`, data)
+}

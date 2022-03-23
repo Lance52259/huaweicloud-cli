@@ -7,6 +7,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io/ioutil"
+    "math"
     "net/http"
     "strconv"
     "strings"
@@ -112,29 +113,68 @@ func buildExchangeTokenCtx(hasProjectIdParam, forAgency bool, changeTokenCtx *Co
     return checkAndGetAuthYaml(exchangeTokenApi, changeTokenCtx, regionValue)
 }
 
-func checkAndGetAuthYaml(apiName string, getTokenCtx *Context, regionValue *meta.UserParamValue) error {
-    authCommand := &Command{service: iamServer, operation: apiName, isAutoComplete: util.InteractiveMode}
-    operationList, err := isOperationValid(authCommand)
-    if err != nil {
-        return err
-    }
-    authCommand.isMultiple = operationList.IsMultiple
+// 构建访问iam服务时使用的command对象
+func checkAndGetAuthYaml(apiName string, iamContext *Context, regionValue *meta.UserParamValue) error {
+    iamCommand := &Command{service: iamServer, operation: apiName, isAutoComplete: util.InteractiveMode,
+        customProfile: iamContext.profile,
+        definition: &meta.ApiDefinition{Request: meta.CLIRequest{
+            Scheme: tagHttps, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
+        }}}
     region := regionValue
     if util.InnerFlag {
         region = &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
     }
-    addApiVersionInfo(authCommand, region.Value)
-    authCommand.definition, err = getProductTemplate(authCommand, region)
+    if iamApiHost == util.NullString {
+        host, err := buildCommandHost(iamCommand, region)
+        if err != nil {
+            return err
+        }
+        iamApiHost = host
+    }
+    iamCommand.definition.Request.Host = iamApiHost
+    err := buildIAMApiCommand(iamCommand, apiName)
     if err != nil {
         return err
     }
-    if len(getTokenCtx.bodyParams) > 0 {
-        if err = getAuthTemplate(authCommand.definition, getTokenCtx.bodyParams); err != nil {
-            return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_SERVICE_API_PARAM_CHANGED_ERROR, apiName))
-        }
+    if len(iamContext.bodyParams) > 0 {
+        iamCommand.definition.Request.Body = getAuthBody(iamContext.bodyParams)
     }
-    getTokenCtx.command = authCommand
+    iamContext.command = iamCommand
     return nil
+}
+
+// 构建调用IAM服务的API所需的请求模板
+func buildIAMApiCommand(iamCommand *Command, apiName string) error {
+    switch apiName {
+    case getAccountTokenApi, exchangeTokenApi, getAgencyTokenApi:
+        iamCommand.definition.Request.Path = "/v3/auth/tokens"
+        iamCommand.definition.Request.Method = util.PostMethod
+        return nil
+    case getDomainIdApi:
+        iamCommand.definition.Request.Path = "/v3/auth/domains"
+        iamCommand.definition.Request.Method = util.GetMethod
+        return nil
+    case createProjectIdApi:
+        iamCommand.definition.Request.Path = "/v3/projects"
+        iamCommand.definition.Request.Method = util.PostMethod
+        return nil
+    case listRegionsApi:
+        iamCommand.definition.Request.Path = "/v3/regions"
+        iamCommand.definition.Request.Method = util.GetMethod
+        return nil
+    case getProjectIdApi:
+        iamCommand.definition.Request.Path = "/v3/projects"
+        iamCommand.definition.Request.Method = util.GetMethod
+        iamCommand.definition.Params = []meta.InnerParam{
+            {ParamName: "name", ParamType: string(stringType), Position: string(query), Required: false, SpecType: meta.CommonFormat, Explode: false},
+            {ParamName: "parent_id", ParamType: string(stringType), Position: string(query), Required: false, SpecType: meta.CommonFormat, Explode: false},
+            {ParamName: "per_page", ParamType: string(integerType), Position: string(query), Required: false, Minimum: 1, Maximum: 5000, SpecType: meta.CommonFormat, Explode: false},
+            {ParamName: "page", ParamType: string(integerType), Position: string(query), Required: false, Minimum: 1, Maximum: math.MaxInt64, SpecType: meta.CommonFormat, Explode: false},
+        }
+        return nil
+    default:
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, apiName))
+    }
 }
 
 func getToken(response *http.Response) (string, error) {
@@ -198,7 +238,7 @@ func processAccountAuth(ctx *Context, regionValue *meta.UserParamValue) (string,
     if err != nil {
         return util.NullString, err
     }
-    response, err := sendRequest(request, -1)
+    response, err := sendRequest(request, 1)
     if err != nil {
         return util.NullString, err
     }
@@ -236,20 +276,6 @@ func getAuthBody(params meta.UserParams) map[string]interface{} {
         getBodyMap(strArr, paramValue.Value, outParamMap)
     }
     return outParamMap
-}
-
-func getAuthTemplate(apiDef *meta.ApiDefinition, params meta.UserParams) error {
-    for paramKey := range params {
-        if paramKey == authIdentityMethods {
-            paramKey = paramKey + ".1"
-        }
-        _, err := getInnerParam(paramKey, apiDef.Params)
-        if err != nil {
-            return err
-        }
-    }
-    apiDef.Request.Body = getAuthBody(params)
-    return nil
 }
 
 func getIamToken(authParam meta.UserParams, hasProjectIdParam bool, profile *config.Profile, regionValue *meta.UserParamValue) error {
@@ -327,7 +353,7 @@ func getCredential(request *http.Request, currentProfile *config.Profile, authMo
 }
 
 // 当传入AK/SK进行认证时，构建mode为AKSK的profile
-func createAndSetProfileByAKSK(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
+func createAndSetProfileByAKSK(cliContext *Context, tempProfile *config.Profile) error {
     modeKey, modeValue := config.GetReservedParamValue(cliContext.options, config.Mode)
     if modeKey != util.NullString && modeValue.Value != string(meta.AkSk) {
         return util.UseError.FormatError(util.GetMessageWithThreeParam(util.MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR, string(meta.AkSk), modeKey, string(meta.AkSk)))

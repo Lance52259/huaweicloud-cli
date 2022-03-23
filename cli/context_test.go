@@ -12,56 +12,38 @@ import (
 )
 
 var (
-    commonServiceCmd = []string{
+    commonServiceCmd = append([]string{
         "hcloud",
         "HWCloudCliTest",
-        "CreateDCSInstance/v1",
+        "ImportApiIntoApiGroup/v1",
         "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
-        "--mountain=HuaShan",
-        "--region=br-iaas-odin1",
-        "--marker=dea077a2-2454-xxxx-xxxx-4bcf29bbc04f",
-        "--capacity=1",
         "--access-key=TESTACCESSKEYIDNUM01",
         "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
-    }
-
-    tempServiceCmd = []string{
-        "hcloud",
-        "HWCloudCliTest",
-        "CreateAmberServers",
         "--cli-region=br-iaas-odin1",
-        "--project_id=2b31ed520xxxxxxebedb6e57xxxxxxxx",
-        "--identity.methods.1=password",
-        "--identity.amber_array_info.async_invoke_request.test01=test01value",
-        "--identity.amber_array_info.nics.1.subnet_id=157ee789-03ea-45b1-a698-76c92660dd83",
-    }
+    }, paramsForTestBuildBody...)
 )
 
 func TestNewCLIContext(t *testing.T) {
     SetInnerFlag()
-    serviceCmd := append(tempServiceCmd, "--access-key=TESTACCESSKEYIDNUM01",
-        "--secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", "--retry-count=4")
+    serviceCmd := append(commonServiceCmd, "--retry-count=4")
     context, _, err := getContextForTest(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    assert.Len(t, context.bodyParams, 3)
-    assert.Equal(t, config.Password, context.bodyParams["identity.methods.1"].Value)
-    assert.Equal(t, "test01value", context.bodyParams["identity.amber_array_info.async_invoke_request.test01"].Value)
-    assert.Equal(t, "157ee789-03ea-45b1-a698-76c92660dd83", context.bodyParams["identity.amber_array_info.nics.1.subnet_id"].Value)
-
-    pathParam := meta.UserParams{userProjectId: &meta.UserParamValue{Value: "2b31ed520xxxxxxebedb6e57xxxxxxxx", HasParsed: true}}
-    assert.Equal(t, pathParam, context.pathParams)
-
+    assert.Len(t, context.bodyParams, 26)
+    assert.Equal(t, "rrr", context.bodyParams["paths.aaaPaths1.bbbPaths2.security.1.fffSecurity11.2"].Value)
+    assert.Equal(t, "true", context.bodyParams["paths.aaaPaths1.bbbPaths2.responses.qqqResponses1.ipv6_enable"].Value)
+    assert.Equal(t, meta.UserParams{}, context.pathParams)
+    assert.Equal(t, meta.UserParams{}, context.queryParams)
+    assert.Equal(t, meta.UserParams{}, context.headerParams)
     assert.Len(t, context.options, 2)
     assert.Equal(t, "br-iaas-odin1", context.options[config.RegionWithCli].Value)
     assert.Equal(t, "4", context.options[config.RetryCount].Value)
-
     assert.Len(t, context.authParams, 3)
     assert.Equal(t, "TESTACCESSKEYIDNUM01", context.authParams[config.AccessKey].Value)
     assert.Equal(t, "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01", context.authParams[config.SecretKey].Value)
-    assert.Equal(t, "2b31ed520xxxxxxebedb6e57xxxxxxxx", context.authParams[userProjectId].Value)
+    assert.Equal(t, "06057688bxxxxxxxxxxfc01fb35c740d", context.authParams[userProjectId].Value)
     assert.True(t, config.AnyTargetParamExist([]string{config.AccessKey, config.SecretKey}, context.authParams))
 }
 

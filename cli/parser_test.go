@@ -1264,3 +1264,30 @@ func TestGetRegionList(t *testing.T) {
     assert.Len(t, regionList, 1)
     assert.Equal(t, "br-iaas-odin1", regionList[0])
 }
+
+func TestParseEndpoint(t *testing.T) {
+    groupInfoStr := `{
+    "groups": [
+        {
+            "region_id": "cn-xxxxx-1",
+            "group_id": "test",
+            "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx"
+        },
+        {
+            "region_id": "xx-xxxx-2",
+            "group_id": "test",
+            "domain_url": "cli.xx-xxxx-2.xxxxx.xxx"
+        }
+    ],
+    "count": 120
+}`
+    endpointList := &meta.EndpointList{}
+    groupLen, err := parseEndpoint([]byte(groupInfoStr), endpointList)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Equal(t, uint16(0x78), groupLen)
+    assert.Len(t, endpointList.GroupList, 2)
+    assert.Equal(t, "cli.cn-xxxxx-1.xxxxx.xxx", endpointList.GroupList[0].Endpoint)
+}

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -61,7 +61,7 @@ func sendRequestForId(ctx *Context) (*http.Response, error) {
     if err != nil {
         return nil, err
     }
-    response, err := sendRequest(request, -1)
+    response, err := sendRequest(request, 1)
     if err != nil {
         return nil, err
     }
@@ -188,9 +188,7 @@ func getProjectIdsFromRemote(cliContext *Context, profile *config.Profile, regio
         "per_page":  &meta.UserParamValue{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: true},
         "page":      &meta.UserParamValue{Value: "1", IsCustom: false, IsEncrypt: false, HasParsed: true}}
     if len(parentProjectIdCtx.bodyParams) > 0 {
-        if err = getAuthTemplate(parentProjectIdCtx.command.definition, parentProjectIdCtx.bodyParams); err != nil {
-            return projectIds
-        }
+        parentProjectIdCtx.command.definition.Request.Body = getAuthBody(parentProjectIdCtx.bodyParams)
     }
     response, err := sendRequestForId(parentProjectIdCtx)
     if err != nil {
