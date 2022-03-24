@@ -101,7 +101,7 @@ func getAccountAuthParam(authParam meta.UserParams, hasProjectIdParam bool, getT
         return util.UseError.FormatError(err)
     }
     getTokenCtx.bodyParams = bodyParams
-    return checkAndGetAuthYaml(getAccountTokenApi, getTokenCtx, regionValue)
+    return buildIAMCommand(getAccountTokenApi, getTokenCtx, regionValue)
 }
 
 func buildExchangeTokenCtx(hasProjectIdParam, forAgency bool, changeTokenCtx *Context, regionValue *meta.UserParamValue) error {
@@ -110,11 +110,11 @@ func buildExchangeTokenCtx(hasProjectIdParam, forAgency bool, changeTokenCtx *Co
         return util.UseError.FormatError(err)
     }
     changeTokenCtx.bodyParams = bodyParam
-    return checkAndGetAuthYaml(exchangeTokenApi, changeTokenCtx, regionValue)
+    return buildIAMCommand(exchangeTokenApi, changeTokenCtx, regionValue)
 }
 
 // 构建访问iam服务时使用的command对象
-func checkAndGetAuthYaml(apiName string, iamContext *Context, regionValue *meta.UserParamValue) error {
+func buildIAMCommand(apiName string, iamContext *Context, regionValue *meta.UserParamValue) error {
     iamCommand := &Command{service: iamServer, operation: apiName, isAutoComplete: util.InteractiveMode,
         customProfile: iamContext.profile,
         definition: &meta.ApiDefinition{Request: meta.CLIRequest{

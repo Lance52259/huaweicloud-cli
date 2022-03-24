@@ -88,7 +88,7 @@ func parseResponseToMap(response *http.Response) (map[string]interface{}, error)
 func getDomainIdFromRemote(profile *config.Profile, regionValue *meta.UserParamValue) (string, error) {
     getDomainIdCtx := initializeNewCLIContext()
     getDomainIdCtx.profile = profile
-    if err := checkAndGetAuthYaml(getDomainIdApi, getDomainIdCtx, regionValue); err != nil {
+    if err := buildIAMCommand(getDomainIdApi, getDomainIdCtx, regionValue); err != nil {
         util.DebugAndLog("Failed to obtain domain ID. Cause: " + err.Error())
         return util.NullString, err
     }
@@ -141,7 +141,7 @@ func getParentProjectIdFromRemote(cliContext *Context, profile *config.Profile, 
     getProjectIdCtx := initializeNewCLIContext()
     getProjectIdCtx.queryParams["name"] = regionValue
     getProjectIdCtx.profile = profile
-    if err := checkAndGetAuthYaml(getProjectIdApi, getProjectIdCtx, regionValue); err != nil {
+    if err := buildIAMCommand(getProjectIdApi, getProjectIdCtx, regionValue); err != nil {
         util.DebugAndLog("Failed to obtain project ID. Cause: " + err.Error())
         return util.NullString, nil, err
     }
@@ -242,7 +242,7 @@ func createProjectId(cliContext *Context, profile *config.Profile, regionValue *
     createProjectIdCtx.profile = profile
     createProjectIdCtx.bodyParams["project.name"] = &meta.UserParamValue{Value: profile.Region}
     createProjectIdCtx.bodyParams["project.parent_id"] = &meta.UserParamValue{Value: profile.DomainId}
-    if err := checkAndGetAuthYaml(createProjectIdApi, createProjectIdCtx, regionValue); err != nil {
+    if err := buildIAMCommand(createProjectIdApi, createProjectIdCtx, regionValue); err != nil {
         return util.NullString, fmt.Errorf("failed to create project ID. Cause: " + err.Error())
     }
     response, err := sendRequestForId(createProjectIdCtx)
@@ -258,7 +258,7 @@ func createProjectId(cliContext *Context, profile *config.Profile, regionValue *
 
 func getPublicRegionList(profile *config.Profile, regionValue *meta.UserParamValue) ([]string, error) {
     listRegionCtx := &Context{profile: profile}
-    if err := checkAndGetAuthYaml(listRegionsApi, listRegionCtx, regionValue); err != nil {
+    if err := buildIAMCommand(listRegionsApi, listRegionCtx, regionValue); err != nil {
         return nil, fmt.Errorf("failed to obtain public region. Cause: " + err.Error())
     }
     response, err := sendRequestForId(listRegionCtx)

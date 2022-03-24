@@ -8,6 +8,7 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "net/http"
+    "strings"
     "testing"
 )
 
@@ -420,6 +421,49 @@ func TestBuildIAMApiCommand(t *testing.T) {
     assert.Equal(t, util.GetMethod, iamCommand.definition.Request.Method)
     iamCommand.operation = defaultRegionValue
     err = buildIAMApiCommand(iamCommand, defaultRegionValue)
+    assert.NotNil(t, err)
+    assert.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, defaultRegionValue)))
+}
+
+func TestBuildIAMCommand(t *testing.T) {
+    SetInnerFlag()
+    iamContext := initializeNewCLIContext()
+    iamContext.command = &Command{service: iamServer, operation: getAccountTokenApi, isAutoComplete: util.InteractiveMode,
+        definition: &meta.ApiDefinition{Request: meta.CLIRequest{
+            Scheme: tagHttps, Host: "xxx.xxxxx.com", XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
+        }}}
+    currentRegion := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+    err := buildIAMCommand(getAccountTokenApi, iamContext, currentRegion)
+    assert.Nil(t, err)
+    assert.Equal(t, "/v3/auth/tokens", iamContext.command.definition.Request.Path)
+    assert.Equal(t, util.PostMethod, iamContext.command.definition.Request.Method)
+    split := strings.Split(iamContext.command.definition.Request.Host, util.Separator)
+    assert.Len(t, split, 4)
+    assert.Equal(t, iamServer, split[0])
+    assert.Equal(t, defaultRegionValue, split[1])
+    assert.Equal(t, "myhuaweicloud", split[2])
+    iamContext.command.operation = getDomainIdApi
+    err = buildIAMCommand(getDomainIdApi, iamContext, currentRegion)
+    assert.Nil(t, err)
+    assert.Equal(t, "/v3/auth/domains", iamContext.command.definition.Request.Path)
+    assert.Equal(t, util.GetMethod, iamContext.command.definition.Request.Method)
+    iamContext.command.operation = getProjectIdApi
+    err = buildIAMCommand(getProjectIdApi, iamContext, currentRegion)
+    assert.Nil(t, err)
+    assert.Equal(t, "/v3/projects", iamContext.command.definition.Request.Path)
+    assert.Equal(t, util.GetMethod, iamContext.command.definition.Request.Method)
+    iamContext.command.operation = createProjectIdApi
+    err = buildIAMCommand(createProjectIdApi, iamContext, currentRegion)
+    assert.Nil(t, err)
+    assert.Equal(t, "/v3/projects", iamContext.command.definition.Request.Path)
+    assert.Equal(t, util.PostMethod, iamContext.command.definition.Request.Method)
+    iamContext.command.operation = listRegionsApi
+    err = buildIAMCommand(listRegionsApi, iamContext, currentRegion)
+    assert.Nil(t, err)
+    assert.Equal(t, "/v3/regions", iamContext.command.definition.Request.Path)
+    assert.Equal(t, util.GetMethod, iamContext.command.definition.Request.Method)
+    iamContext.command.operation = defaultRegionValue
+    err = buildIAMCommand(defaultRegionValue, iamContext, currentRegion)
     assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, defaultRegionValue)))
 }

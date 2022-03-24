@@ -320,7 +320,7 @@ func getAgencyTokenParam(getAgencyTokenCtx *Context, authParam meta.UserParams, 
         return util.UseError.FormatError(err)
     }
     getAgencyTokenCtx.bodyParams = bodyParams
-    return checkAndGetAuthYaml(getAgencyTokenApi, getAgencyTokenCtx, regionValue)
+    return buildIAMCommand(getAgencyTokenApi, getAgencyTokenCtx, regionValue)
 }
 
 // 构造获取agency委托方token的request参数

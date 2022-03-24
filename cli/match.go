@@ -211,10 +211,5 @@ func buildCommandHost(command *Command, regionValue *meta.UserParamValue) (strin
         newCache := meta.NewFileCache(meta.EndpointCacheType, fileName, remoteEndpoints, true)
         newCache.Write()
     }
-
-    serviceHost, endErr = getHostByRegion(regionValue.Value, remoteEndpoints)
-    if endErr == nil {
-        return serviceHost, nil
-    }
-    return util.NullString, endErr
+    return getHostByRegion(regionValue.Value, remoteEndpoints)
 }
