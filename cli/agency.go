@@ -28,7 +28,7 @@ func getEcsAgencyTempAKSK(agencyProfile *config.Profile) error {
     if err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
     }
-    response, err := sendRequest(request, -1)
+    response, err := sendRequest(request, 1)
     if err != nil {
         return injectOneMessageForExistError(err.Error(), util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR)
     }
@@ -320,7 +320,7 @@ func getAgencyTokenParam(getAgencyTokenCtx *Context, authParam meta.UserParams, 
         return util.UseError.FormatError(err)
     }
     getAgencyTokenCtx.bodyParams = bodyParams
-    return checkAndGetAuthYaml(getAgencyTokenApi, getAgencyTokenCtx, regionValue)
+    return buildIAMCommand(getAgencyTokenApi, getAgencyTokenCtx, regionValue)
 }
 
 // 构造获取agency委托方token的request参数
@@ -368,7 +368,7 @@ func processAgencyToken(getAgencyTokenCtx *Context, regionValue *meta.UserParamV
     if err != nil {
         return util.NullString, err
     }
-    response, err := sendRequest(request, -1)
+    response, err := sendRequest(request, 1)
     if err != nil {
         return util.NullString, err
     }

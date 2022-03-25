@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -61,7 +61,7 @@ func sendRequestForId(ctx *Context) (*http.Response, error) {
     if err != nil {
         return nil, err
     }
-    response, err := sendRequest(request, -1)
+    response, err := sendRequest(request, 1)
     if err != nil {
         return nil, err
     }
@@ -88,7 +88,7 @@ func parseResponseToMap(response *http.Response) (map[string]interface{}, error)
 func getDomainIdFromRemote(profile *config.Profile, regionValue *meta.UserParamValue) (string, error) {
     getDomainIdCtx := initializeNewCLIContext()
     getDomainIdCtx.profile = profile
-    if err := checkAndGetAuthYaml(getDomainIdApi, getDomainIdCtx, regionValue); err != nil {
+    if err := buildIAMCommand(getDomainIdApi, getDomainIdCtx, regionValue); err != nil {
         util.DebugAndLog("Failed to obtain domain ID. Cause: " + err.Error())
         return util.NullString, err
     }
@@ -141,7 +141,7 @@ func getParentProjectIdFromRemote(cliContext *Context, profile *config.Profile, 
     getProjectIdCtx := initializeNewCLIContext()
     getProjectIdCtx.queryParams["name"] = regionValue
     getProjectIdCtx.profile = profile
-    if err := checkAndGetAuthYaml(getProjectIdApi, getProjectIdCtx, regionValue); err != nil {
+    if err := buildIAMCommand(getProjectIdApi, getProjectIdCtx, regionValue); err != nil {
         util.DebugAndLog("Failed to obtain project ID. Cause: " + err.Error())
         return util.NullString, nil, err
     }
@@ -188,9 +188,7 @@ func getProjectIdsFromRemote(cliContext *Context, profile *config.Profile, regio
         "per_page":  &meta.UserParamValue{Value: "30", IsCustom: false, IsEncrypt: false, HasParsed: true},
         "page":      &meta.UserParamValue{Value: "1", IsCustom: false, IsEncrypt: false, HasParsed: true}}
     if len(parentProjectIdCtx.bodyParams) > 0 {
-        if err = getAuthTemplate(parentProjectIdCtx.command.definition, parentProjectIdCtx.bodyParams); err != nil {
-            return projectIds
-        }
+        parentProjectIdCtx.command.definition.Request.Body = getAuthBody(parentProjectIdCtx.bodyParams)
     }
     response, err := sendRequestForId(parentProjectIdCtx)
     if err != nil {
@@ -244,7 +242,7 @@ func createProjectId(cliContext *Context, profile *config.Profile, regionValue *
     createProjectIdCtx.profile = profile
     createProjectIdCtx.bodyParams["project.name"] = &meta.UserParamValue{Value: profile.Region}
     createProjectIdCtx.bodyParams["project.parent_id"] = &meta.UserParamValue{Value: profile.DomainId}
-    if err := checkAndGetAuthYaml(createProjectIdApi, createProjectIdCtx, regionValue); err != nil {
+    if err := buildIAMCommand(createProjectIdApi, createProjectIdCtx, regionValue); err != nil {
         return util.NullString, fmt.Errorf("failed to create project ID. Cause: " + err.Error())
     }
     response, err := sendRequestForId(createProjectIdCtx)
@@ -260,7 +258,7 @@ func createProjectId(cliContext *Context, profile *config.Profile, regionValue *
 
 func getPublicRegionList(profile *config.Profile, regionValue *meta.UserParamValue) ([]string, error) {
     listRegionCtx := &Context{profile: profile}
-    if err := checkAndGetAuthYaml(listRegionsApi, listRegionCtx, regionValue); err != nil {
+    if err := buildIAMCommand(listRegionsApi, listRegionCtx, regionValue); err != nil {
         return nil, fmt.Errorf("failed to obtain public region. Cause: " + err.Error())
     }
     response, err := sendRequestForId(listRegionCtx)

@@ -32,15 +32,15 @@ func TestGetServiceOperations(t *testing.T) {
 func TestGetApiDetailFromRemote(t *testing.T) {
     SetInnerFlag()
     url := "https://apiexplorer.cn-north-7.myhuaweicloud.com/v3/apis/detail"
-    command := &Command{service: "HWCloudCliTest", operation: "ApiexplorerAuthFalse/v1", isMultiple: true}
-    result, err := getApiDetailFromRemote(command, url, []string{"ApiexplorerAuthFalse", "v1"}, &meta.UserParamValue{Value: util.NullString, HasParsed: true})
+    command := &Command{service: "HWCloudCliTest", operation: "ImportApiIntoApiGroup/v1", isMultiple: true}
+    result, err := getApiDetailFromRemote(command, url, []string{"ImportApiIntoApiGroup", "v1"}, &meta.UserParamValue{Value: util.NullString, HasParsed: true})
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    assert.Len(t, result.Params, 4)
-    assert.Equal(t, "x-apiexplorer-auth=false 无需鉴权", result.Description)
-    assert.Equal(t, ":8443/HWCloudCliTest/v1/usg/acs/auth/account", result.Request.Path)
+    assert.Len(t, result.Params, 11)
+    assert.Equal(t, "测试自定义复杂body体参数组合", result.Description)
+    assert.Equal(t, ":8443/HWCloudCliTest/v1/apigw/openapi", result.Request.Path)
     assert.Equal(t, "hwcloudclitest.br-iaas-odin1.huaweicloud.com", result.Request.Host)
 }
 
@@ -105,4 +105,36 @@ func TestGetApiRegionListFromRemote(t *testing.T) {
     regionList, err := getApiRegionListFromRemote(testCommand, requestUrl, operation)
     assert.Nil(t, err)
     assert.Contains(t, regionList.RegionList, "br-iaas-odin1")
+}
+
+func TestGetEndpointList(t *testing.T) {
+    SetInnerFlag()
+    iamCommand := &Command{service: iamServer}
+    endpointList, _, err := getEndpointList(iamCommand)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Len(t, endpointList.GroupList, 2)
+
+    iamCommand.service = "xx"
+    _, _, err = getEndpointList(iamCommand)
+    assert.NotNil(t, err)
+}
+
+func TestGetEndpointsFromRemote(t *testing.T) {
+    SetInnerFlag()
+    iamCommand := &Command{service: iamServer}
+    endpointList, err := getEndpointsFromRemote(iamCommand, config.EndPointsUrl)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Len(t, endpointList.GroupList, 2)
+    assert.Len(t, endpointList.GroupList, 2)
+    assert.Len(t, endpointList.GroupList, 2)
+
+    iamCommand.service = "xx"
+    _, err = getEndpointsFromRemote(iamCommand, config.EndPointsUrl)
+    assert.NotNil(t, err)
 }

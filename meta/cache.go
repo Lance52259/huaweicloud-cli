@@ -111,6 +111,23 @@ func (operationList *OperationList) Parse(dataByte []byte) (updateTime int64, er
     return updateTime, err
 }
 
+// 将EndPointList解析成byte数组
+func (endpointList *EndpointList) GetBytes() ([]byte, error) {
+    endpointList.UpdateTime = time.Now().Unix()
+    return util.ToDefaultStyleByte(endpointList)
+}
+
+// 将byte数组解析成EndPointList类型
+func (endpointList *EndpointList) Parse(dataByte []byte) (updateTime int64, err error) {
+    if err = json.Unmarshal(dataByte, endpointList); err == nil {
+        if len(endpointList.GroupList) == 0 {
+            return updateTime, fmt.Errorf("no endpoint available in the metadata file")
+        }
+        updateTime = endpointList.UpdateTime
+    }
+    return updateTime, err
+}
+
 // 将ApiDefinition解析成byte数组
 func (paramList *ApiDefinition) GetBytes() ([]byte, error) {
     paramList.UpdateTime = time.Now().Unix()

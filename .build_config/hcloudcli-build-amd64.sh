@@ -16,7 +16,7 @@ export GONOSUMDB=*
 
 echo "Building hcloud.syso..."
 go get github.com/akavel/rsrc@v0.8.0
-sed -i "s/PUBLIC_KEY_TOKEN/${publicKeyToken}/g" ${WORK_SPACE}/cmd/hcloud/ico.manifest
+sed -i "s/PUBLIC_KEY_TOKEN/${publicKey}/g" ${WORK_SPACE}/cmd/hcloud/ico.manifest
 /root/go/bin/rsrc -manifest ${WORK_SPACE}/cmd/hcloud/ico.manifest -o ${WORK_SPACE}/cmd/hcloud/hcloud.syso -ico ${WORK_SPACE}/cmd/hcloud/hcloud.ico
 rm -rf ${WORK_SPACE}/cmd/hcloud/hcloud.ico
 rm -rf ${WORK_SPACE}/cmd/hcloud/ico.manifest

@@ -38,6 +38,41 @@ func parseResponseBody(response *http.Response, target meta.CacheType) ([]byte, 
     return bodyByte, nil
 }
 
+func parseEndpoint(endpointByte []byte, endpointList *meta.EndpointList) (endpointCount uint16, err error) {
+    endpointMap := make(map[string]interface{})
+    if err = util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {
+        return endpointCount, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
+    }
+    count, isExist := endpointMap["count"].(float64)
+    if !isExist || count == 0 {
+        err = util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
+        return
+    }
+    if endpointGroupSlice, ok := endpointMap["groups"].([]interface{}); ok {
+        var endpointDefinition meta.EndpointDefinition
+        for _, item := range endpointGroupSlice {
+            if itemMap, ok := item.(map[string]interface{}); ok {
+                endpointDefinition.Region, ok = itemMap["region_id"].(string)
+                if !ok {
+                    continue
+                }
+                endpointDefinition.Endpoint, ok = itemMap["domain_url"].(string)
+                if !ok {
+                    continue
+                }
+                endpointDefinition.GroupId, ok = itemMap["group_id"].(string)
+                if !ok {
+                    endpointList.GroupList = append(endpointList.GroupList, endpointDefinition)
+                    continue
+                }
+                endpointList.GroupList = append(endpointList.GroupList, endpointDefinition)
+            }
+        }
+        return uint16(count), nil
+    }
+    return uint16(count), util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
+}
+
 func parseRegionList(RegionListByte []byte) ([]string, error) {
     var regionListMap = make(map[string]interface{})
 

@@ -318,7 +318,7 @@ func buildTempProfileByParams(ctx *Context, tempProfile *config.Profile, regionV
     if config.AnyTargetParamExist(config.AgencyAuthentication, ctx.authParams) {
         err = createAndSetProfileByAgency(ctx, tempProfile, regionValue)
     } else if config.AnyTargetParamExist(config.AkSkAuthentication, ctx.authParams) {
-        err = createAndSetProfileByAKSK(ctx, tempProfile, regionValue)
+        err = createAndSetProfileByAKSK(ctx, tempProfile)
     } else if config.AnyTargetParamExist(config.AccountAuthentication, ctx.authParams) {
         err = createAndSetProfileByAccount(ctx, tempProfile, regionValue)
     } else if config.AnyTargetParamExist(config.TokenAuthentication, ctx.authParams) {

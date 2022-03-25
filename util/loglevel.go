@@ -164,10 +164,7 @@ func CliLogInfo(msg ...interface{}) {
 // 记录INFO级别日志并且debug打印
 func CliLogInfoAndDebug(msg ...interface{}) {
     CLIDebug(fmt.Sprintf("%s", msg...))
-    if CliLog == nil {
-        return
-    }
-    CliLog.Info(msg...)
+    CliLogInfo(msg...)
 }
 
 // 记录WARNING级别日志
@@ -189,19 +186,13 @@ func CliLogError(msg ...interface{}) {
 // 记录ERROR级别日志、错误打印
 func CliLogErrorAndErrorln(msg ...interface{}) {
     Errorln(msg...)
-    if CliLog == nil {
-        return
-    }
-    CliLog.Error(msg...)
+    CliLogError(msg...)
 }
 
 // 记录ERROR级别日志、普通打印
 func CliLogErrorAndPrintln(msg ...interface{}) {
     fmt.Println(msg...)
-    if CliLog == nil {
-        return
-    }
-    CliLog.Error(msg...)
+    CliLogError(msg...)
 }
 
 // 设置debug, dry-run模式

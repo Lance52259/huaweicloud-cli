@@ -104,6 +104,18 @@ type ApiRegionList struct {
     UpdateTime int64    `json:"updateTime"`
 }
 
+type EndpointDefinition struct {
+    Region   string `json:"region"`
+    GroupId  string `json:"groupId"`
+    Endpoint string `json:"endpoint"`
+}
+
+type EndpointList struct {
+    Service    string               `json:"service"`
+    GroupList  []EndpointDefinition `json:"groupInfo"`
+    UpdateTime int64                `json:"updateTime"`
+}
+
 var (
     LogPath                       = ""
     MetadataPath                  = ""
@@ -113,6 +125,7 @@ var (
     TemplateExpireTime      int64 = 60
     RegionListExpireTime    int64 = 60
     OperationListExpireTime int64 = 60
+    EndpointExpireTime      int64 = 60
 )
 
 const (
@@ -124,6 +137,8 @@ const (
     ApiListCnFile      = "apis_cn.json"
     ApiListEnFile      = "apis_en.json"
     EndpointFile       = "endpoint.json"
+    EndpointCnFile     = "endpoint_cn.json"
+    EndpointEnFile     = "endpoint_en.json"
     RegionListFile     = "regionlist"
     RegionListDir      = "region_list"
     logPathName        = "log"
@@ -157,6 +172,7 @@ const (
     OperationCacheType CacheType = "FC_OPERATION"
     ParamCacheType     CacheType = "FC_PARAMS"
     RegionCacheType    CacheType = "FC_REGION"
+    EndpointCacheType  CacheType = "FC_ENDPOINT"
 )
 
 var (
@@ -165,8 +181,9 @@ var (
         OperationCacheType: OperationListExpireTime,
         ParamCacheType:     TemplateExpireTime,
         RegionCacheType:    RegionListExpireTime,
+        EndpointCacheType:  EndpointExpireTime,
     }
 
-    apiNeedClearFileList     = []string{ApiListFile, ApiListCnFile, ApiListEnFile, EndpointFile}
+    apiNeedClearFileList     = []string{ApiListFile, ApiListCnFile, ApiListEnFile, EndpointFile, EndpointCnFile, EndpointEnFile}
     serviceNeedClearFileList = []string{ServiceListFile, ServiceListCnFile, ServiceListEnFile}
 )

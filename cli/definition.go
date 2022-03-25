@@ -7,7 +7,6 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "io"
-    "sync"
 )
 
 const (
@@ -65,6 +64,7 @@ var (
     // 用户手册链接
     supportHomeUrl      string
     supportJsonInputUrl string
+    iamApiHost          string
 )
 
 type SkipSecureVerify struct {
@@ -82,8 +82,6 @@ var (
     codelabsDomain            string
     codelabsTemplateDetailUrl string
 )
-
-var wg sync.WaitGroup
 
 type CmdType string
 
@@ -145,6 +143,7 @@ var (
         meta.OperationCacheType: util.MSG_APIS_GET_FAILED_ERROR,
         meta.ParamCacheType:     util.MSG_API_DETAILS_GET_FAILED_ERROR,
         meta.RegionCacheType:    util.MSG_GET_API_REGION_LIST_ERROR,
+        meta.EndpointCacheType:  util.MSG_ENDPOINT_GET_FAILED_ERROR,
     }
 
     systemOperationSuggests = map[string]func() []prompt.Suggest{

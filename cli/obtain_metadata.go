@@ -280,6 +280,89 @@ func sendRequestAndParse(request *http.Request, cacheType meta.CacheType) ([]byt
     return bodyByte, err
 }
 
+// 获取服务的endpoint列表信息
+func getEndpointList(command *Command) (*meta.EndpointList, bool, error) {
+    isLocalCache := false
+    endpointsName := meta.EndpointCnFile
+    if util.RequestHeaderLang == util.RequestHeaderEn {
+        endpointsName = meta.EndpointEnFile
+    }
+    fileName := meta.GetFullFileName(command.service, endpointsName)
+    fileCache := meta.NewFileCache(meta.EndpointCacheType, fileName, &meta.EndpointList{}, false)
+    fileErr := fileCache.Load()
+    if fileErr == nil && !fileCache.IsExpired() {
+        if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
+            isLocalCache = true
+            return item, isLocalCache, nil
+        }
+    }
+    remoteEndpoint, err := getEndpointsFromRemote(command, config.EndPointsUrl)
+
+    if err == nil {
+        servicePath := meta.GetServicePath(command.service)
+        err = util.MakeDirIfNotExist(servicePath)
+        if err == nil {
+            newCache := meta.NewFileCache(meta.EndpointCacheType, fileName, remoteEndpoint, true)
+            newCache.Write()
+        }
+        return remoteEndpoint, isLocalCache, nil
+    }
+
+    if fileErr == nil && fileCache.IsExpired() {
+        fileCache.Write()
+        if item, ok := fileCache.Data.(*meta.EndpointList); ok && item.GroupList != nil {
+            isLocalCache = true
+            util.CLIDebug(err.Error())
+            if !command.isAutoComplete {
+                util.Warnln(util.GetMessage(util.MSG_GET_ENDPOINT_METADATA_FROM_REMOTE_FAILED_TIP))
+            }
+            return item, isLocalCache, nil
+        }
+    }
+    return nil, isLocalCache, err
+}
+
+// 远程获取服务的endpoint列表
+func getEndpointsFromRemote(command *Command, requestUrl string) (endpointList *meta.EndpointList, err error) {
+    util.CLIDebug("EndpointUrl: " + requestUrl)
+    offset := uint16(0)
+    // offset不是pageNum是偏移量从多少开始
+    endpointList = &meta.EndpointList{Service: command.service, GroupList: make([]meta.EndpointDefinition, 0)}
+    for {
+        url := fmt.Sprintf("%v?productshort=%v&limit=100&offset=%v", requestUrl, getServiceName(command.service), offset)
+        request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
+        if err != nil {
+            return endpointList, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
+        }
+        request.Header.Add(util.XLanguage, util.RequestHeaderLang)
+        if command != nil && command.customProfile != nil {
+            _ = getCredential(request, command.customProfile, command.customProfile.AuthMode, util.NullString)
+        }
+        bodyByte, err := sendRequestAndParse(request, meta.EndpointCacheType)
+        if err != nil {
+            if command != nil && command.customProfile != nil {
+                command.customProfile = nil
+                continue
+            }
+            if requestUrl == config.EndPointsUrl {
+                util.CLIDebug(err.Error())
+                requestUrl = config.EndPointsUrlBackup
+                continue
+            }
+            return endpointList, err
+        }
+        endpointCount, err := parseEndpoint(bodyByte, endpointList)
+        if err != nil {
+            return endpointList, err
+        }
+        offset = offset + 100
+        if endpointCount <= offset {
+            break
+        }
+    }
+    return endpointList, nil
+}
+
 func getApiRegionList(command *Command) (*meta.ApiRegionList, bool, error) {
     split := strings.Split(command.operation, util.RefSeparator)
     isLocalCache := false
@@ -359,6 +442,5 @@ func getApiRegionListFromRemote(command *Command, requestUrl string, operation [
     regionListInfo.ApiName = operation[0]
     regionListInfo.RegionList = regionList
     regionListInfo.UpdateTime = time.Now().Unix()
-
     return &regionListInfo, nil
 }
