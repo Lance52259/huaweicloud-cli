@@ -251,7 +251,7 @@ func SetCliAbsPath() error {
         RemovePath(filepath.Join(CliHome, hCloudOld))
         return nil
     }
-    CLIDebug(fmt.Sprintf("HCloud CLI path %s does not exist.", CliFileAbsPath))
+    CLIDebug("HCloud CLI does not exist in current path.")
     // 不存在则需从path中查找 windows不区分大小写，linux为大写PATH
     pathArray := strings.Split(os.Getenv(pathEnvironmentVar), string(os.PathListSeparator))
     for _, path := range pathArray {

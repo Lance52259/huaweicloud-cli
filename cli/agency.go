@@ -183,10 +183,6 @@ func getAgencyTokenBySourceProfile(cliContext *Context, tempProfile *config.Prof
 
 // 命令中有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name和AkSk时,根据AkSk构造sourceProfile,获取agency委托方的token
 func getAgencyTokenByAkSk(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
-    // 生产环境暂不支持使用AK/SK作为被委托方的认证信息来获取委托方的token
-    if !util.InnerFlag {
-        return util.UseError.FormatError(util.GetMessage(util.MSG_DELEGATED_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR))
-    }
     sourceProfile := config.Profile{}
     err := buildTempAKSKProfile(cliContext, &sourceProfile)
     if err != nil {

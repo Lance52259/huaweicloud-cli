@@ -430,8 +430,6 @@ func agencyDictEN() {
     dictEN[MSG_AGENCY_NAME_USAGE_TIP] = "Agency name, which must be used with cli-agency-domain-id or cli-agency-domain-name."
     dictEN[MSG_SOURCE_PROFILE_USAGE_TIP] = "The profile that stores the authentication information of the delegated party."
     dictEN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR] = "Profile %s in agency mode cannot be used as cli-source-profile."
-    dictEN[MSG_SOURCE_PROFILE_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR] = "In %s authentication mode, profile %s cannot be used as cli-source-profile."
-    dictEN[MSG_DELEGATED_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR] = "AK/SK cannot be used for authentication of the delegated party."
     dictEN[MSG_SOURCE_PROFILE_CAN_NOT_BE_ITSELF_ERROR] = "The cli-source-profile of a profile cannot be the profile itself."
     dictEN[MSG_SOURCE_PROFILE_CAN_NOT_SPECIFY_WITH_OTHERS_ERROR] = "You have specified cli-source-profile as the authentication information source of the delegated party. Do not specify parameters for any of [AKSK|Account|Token] in non-configuration mode."
     dictEN[MSG_MODE_CANNOT_DIFFERENT_WITH_OTHERS_ERROR] = "In %s authentication mode, the value of %s in the command must be %s."
