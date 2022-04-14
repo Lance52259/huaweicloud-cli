@@ -907,9 +907,7 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
         }
     }
     if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, false, cliContext.command.customProfile, regionValue); err != nil {
-        util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
-        util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
-        util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
+        logWhenExchangeFailed(cliContext.command.isAutoComplete, err)
     }
     if cliContext.command.customProfile.AuthMode == meta.Agency {
         if err := changeAgencyProfileToTokenProfile(cliContext, regionValue); err != nil {
@@ -921,6 +919,15 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
     }
     cliContext.profile = cliContext.command.customProfile
     return nil
+}
+
+// 切换token失败时,打印warning,debug信息,记录日志
+func logWhenExchangeFailed(isAutoComplete bool, err error){
+    util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
+    util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
+    if !isAutoComplete{
+        util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
+    }
 }
 
 func processServiceCommand(context *Context) {

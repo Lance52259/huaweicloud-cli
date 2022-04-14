@@ -192,7 +192,7 @@ func buildCommandHost(command *Command, regionValue *meta.UserParamValue) (strin
     }
 
     if !isLocalCache {
-        return serviceHost, err
+        return serviceHost, endErr
     }
 
     remoteEndpoints, err := getEndpointsFromRemote(command, config.EndPointsUrl)
@@ -200,9 +200,9 @@ func buildCommandHost(command *Command, regionValue *meta.UserParamValue) (strin
         util.CliLogError(err)
         return util.NullString, err
     }
-    endpointsName := meta.EndpointCnFile
+    endpointsName := meta.EndpointsCnFile
     if util.RequestHeaderLang == util.RequestHeaderEn {
-        endpointsName = meta.EndpointEnFile
+        endpointsName = meta.EndpointsEnFile
     }
     fileName := meta.GetFullFileName(command.service, endpointsName)
     servicePath := meta.GetServicePath(command.service)
