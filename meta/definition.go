@@ -137,8 +137,8 @@ const (
     ApiListCnFile      = "apis_cn.json"
     ApiListEnFile      = "apis_en.json"
     EndpointFile       = "endpoint.json"
-    EndpointCnFile     = "endpoint_cn.json"
-    EndpointEnFile     = "endpoint_en.json"
+    EndpointsCnFile    = "endpoints_cn.json"
+    EndpointsEnFile    = "endpoints_en.json"
     RegionListFile     = "regionlist"
     RegionListDir      = "region_list"
     logPathName        = "log"
@@ -184,6 +184,6 @@ var (
         EndpointCacheType:  EndpointExpireTime,
     }
 
-    apiNeedClearFileList     = []string{ApiListFile, ApiListCnFile, ApiListEnFile, EndpointFile, EndpointCnFile, EndpointEnFile}
+    apiNeedClearFileList     = []string{ApiListFile, ApiListCnFile, ApiListEnFile, EndpointFile, EndpointsCnFile, EndpointsEnFile}
     serviceNeedClearFileList = []string{ServiceListFile, ServiceListCnFile, ServiceListEnFile}
 )

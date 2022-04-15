@@ -408,10 +408,6 @@ func SourceProfileValid(paramMap meta.UserParams, sourceProfileName string) (Pro
     if sourceProfile.AuthMode == meta.Agency {
         return sourceProfile, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR, sourceProfileName))
     }
-    // 生产环境暂不支持使用AKSK或ecsAgency模式的配置项作为cli-source-profile来获取委托方的token
-    if !util.InnerFlag && (sourceProfile.AuthMode == meta.AkSk || sourceProfile.AuthMode == meta.EcsAgency) {
-        return sourceProfile, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR, string(sourceProfile.AuthMode), sourceProfileName))
-    }
     if err := sourceProfile.IsValid(); err != nil {
         return sourceProfile, util.UseError.FormatError(err)
     }

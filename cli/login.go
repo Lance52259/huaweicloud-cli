@@ -435,9 +435,7 @@ func createAndSetProfileByToken(cliContext *Context, tempProfile *config.Profile
         return err
     }
     if err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, false, tempProfile, regionValue); err != nil {
-        util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
-        util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
-        util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
+        logWhenExchangeFailed(cliContext.command.isAutoComplete, err)
     }
 
     cliContext.profile = tempProfile

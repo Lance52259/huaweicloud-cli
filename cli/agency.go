@@ -183,10 +183,6 @@ func getAgencyTokenBySourceProfile(cliContext *Context, tempProfile *config.Prof
 
 // 命令中有cli-agency-domain-id/cli-agency-domain-name,cli-agency-name和AkSk时,根据AkSk构造sourceProfile,获取agency委托方的token
 func getAgencyTokenByAkSk(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue) error {
-    // 生产环境暂不支持使用AK/SK作为被委托方的认证信息来获取委托方的token
-    if !util.InnerFlag {
-        return util.UseError.FormatError(util.GetMessage(util.MSG_DELEGATED_CAN_NOT_BE_AK_OR_ECSAG_MODE_ERROR))
-    }
     sourceProfile := config.Profile{}
     err := buildTempAKSKProfile(cliContext, &sourceProfile)
     if err != nil {
@@ -259,9 +255,7 @@ func changeAgencyProfileToTokenProfile(cliContext *Context, regionValue *meta.Us
         return err
     }
     if err = exchangeCurrentToken(cliContext.command.hasProjectIdParam, true, &sourceProfile, regionValue); err != nil {
-        util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
-        util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
-        util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
+        logWhenExchangeFailed(cliContext.command.isAutoComplete, err)
     }
     if cliContext.command.customProfile.AgencyDomainId != util.NullString {
         cliContext.authParams[config.AgencyDomainId] = &meta.UserParamValue{Value: cliContext.command.customProfile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
@@ -281,9 +275,7 @@ func changeAgencyProfileToTokenProfile(cliContext *Context, regionValue *meta.Us
 func exchangeOriginThenGetAgencyToken(cliContext *Context, tempProfile *config.Profile, regionValue *meta.UserParamValue, sourceProfile config.Profile) error {
     err := exchangeCurrentToken(cliContext.command.hasProjectIdParam, true, &sourceProfile, regionValue)
     if err != nil {
-        util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
-        util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
-        util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
+        logWhenExchangeFailed(cliContext.command.isAutoComplete, err)
     }
     if err = obtainAgencyToken(cliContext, tempProfile, regionValue, sourceProfile); err != nil {
         util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())

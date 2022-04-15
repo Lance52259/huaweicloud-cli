@@ -283,9 +283,9 @@ func sendRequestAndParse(request *http.Request, cacheType meta.CacheType) ([]byt
 // 获取服务的endpoint列表信息
 func getEndpointList(command *Command) (*meta.EndpointList, bool, error) {
     isLocalCache := false
-    endpointsName := meta.EndpointCnFile
+    endpointsName := meta.EndpointsCnFile
     if util.RequestHeaderLang == util.RequestHeaderEn {
-        endpointsName = meta.EndpointEnFile
+        endpointsName = meta.EndpointsEnFile
     }
     fileName := meta.GetFullFileName(command.service, endpointsName)
     fileCache := meta.NewFileCache(meta.EndpointCacheType, fileName, &meta.EndpointList{}, false)
@@ -324,7 +324,7 @@ func getEndpointList(command *Command) (*meta.EndpointList, bool, error) {
 
 // 远程获取服务的endpoint列表
 func getEndpointsFromRemote(command *Command, requestUrl string) (endpointList *meta.EndpointList, err error) {
-    util.CLIDebug("EndpointUrl: " + requestUrl)
+    util.CLIDebug("EndpointsUrl: " + requestUrl)
     offset := uint16(0)
     // offset不是pageNum是偏移量从多少开始
     endpointList = &meta.EndpointList{Service: command.service, GroupList: make([]meta.EndpointDefinition, 0)}

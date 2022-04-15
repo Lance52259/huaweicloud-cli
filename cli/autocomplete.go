@@ -501,6 +501,7 @@ func buildPromptProjectIdProfile(compContext *Context, regionValue *meta.UserPar
     currentProfile := &config.Profile{Region: regionValue.Value}
     getProjectIdContext := initializeNewCLIContext()
     getProjectIdContext.command.hasProjectIdParam = true
+    getProjectIdContext.command.isAutoComplete = true
     if err = buildCtxParam(compContext, getProjectIdContext); err != nil {
         return getProjectIdContext.profile, err
     }

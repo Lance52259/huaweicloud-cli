@@ -61,6 +61,7 @@ func Executor(s string) {
         return
     }
     util.SetCLIWorkMode(args)
+    iamApiHost = util.NullString
     SetCliIsMutual(args)
     config.SetLanguage()
     SetSupport()
