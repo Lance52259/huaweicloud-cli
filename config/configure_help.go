@@ -236,13 +236,18 @@ func configureHelpParamPrint(params []string, write io.Writer) {
         if standardParamWithCli, ok := ReservedParamLib[param]; ok {
             param = standardParamWithCli
         }
-        if util.IsElemInSlice(param, IntTypeParams) {
-            util.WritePrint(write, "  --%v\n    optional    int       %v\n", param, reservedParamOptions[param])
-        } else if util.IsElemInSlice(param, BoolTypeParams) {
-            util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param, reservedParamOptions[param])
-        } else {
-            util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, reservedParamOptions[param])
-        }
+        PrintCliParamTipWhenHelp(write, param, reservedParamOptions)
+    }
+}
+
+// 输出系统命令的参数列表的帮助信息
+func PrintCliParamTipWhenHelp(write io.Writer, param string, reservedParamOptions map[string]string) {
+    if util.IsElemInSlice(param, IntTypeParams) {
+        util.WritePrint(write, "  --%v\n    optional    int       %v\n", param, reservedParamOptions[param])
+    } else if util.IsElemInSlice(param, BoolTypeParams) {
+        util.WritePrint(write, "  --%v\n    optional    bool      %v\n", param, reservedParamOptions[param])
+    } else {
+        util.WritePrint(write, "  --%v\n    optional    string    %v\n", param, reservedParamOptions[param])
     }
 }
 

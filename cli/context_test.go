@@ -24,7 +24,6 @@ var (
 )
 
 func TestNewCLIContext(t *testing.T) {
-    SetInnerFlag()
     serviceCmd := append(commonServiceCmd, "--retry-count=4")
     context, _, err := getContextForTest(serviceCmd)
     assert.Nil(t, err)
@@ -79,7 +78,6 @@ func TestIsAuthParamWithCli(t *testing.T) {
 }
 
 func prepareContextForTest(commandStr []string) (*Context, error) {
-    SetInnerFlag()
     err := meta.SetDefaultPath()
     if err != nil {
         return nil, err
@@ -135,7 +133,6 @@ func TestGetInputJsonFile(t *testing.T) {
     assert.NotNil(t, err)
     assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.command.jsonInputInfo.key, meta.JsonSuffix))
 
-    SetInnerFlag()
     content := "test"
     filePath := filepath.Join(util.RootPath, "test.json")
     err = os.WriteFile(filePath, []byte(content), 0600)
@@ -530,7 +527,6 @@ func TestCheckHasCliReservedParam(t *testing.T) {
 }
 
 func TestSetProfile(t *testing.T) {
-    SetInnerFlag()
     context := Context{
         command: &Command{hasProjectIdParam: true},
         authParams: meta.UserParams{
@@ -561,4 +557,22 @@ func TestSetProfile(t *testing.T) {
     if err != nil {
         return
     }
+}
+
+func TestGetParamKeyAndValue(t *testing.T) {
+    paramKey, paramValue := getParamKeyAndValue("aa")
+    assert.Equal(t, util.NullString, paramKey)
+    assert.Equal(t, util.NullString, paramValue)
+    paramKey, paramValue = getParamKeyAndValue("--aa")
+    assert.Equal(t, util.NullString, paramKey)
+    assert.Equal(t, util.NullString, paramValue)
+    paramKey, paramValue = getParamKeyAndValue("--=")
+    assert.Equal(t, util.NullString, paramKey)
+    assert.Equal(t, util.NullString, paramValue)
+    paramKey, paramValue = getParamKeyAndValue("--aa=")
+    assert.Equal(t, "aa", paramKey)
+    assert.Equal(t, util.NullString, paramValue)
+    paramKey, paramValue = getParamKeyAndValue("--aa=aa")
+    assert.Equal(t, "aa", paramKey)
+    assert.Equal(t, "aa", paramValue)
 }

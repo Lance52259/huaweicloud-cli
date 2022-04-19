@@ -122,7 +122,6 @@ func prepareContextForAgencyProfileTest() *Context {
 }
 
 func TestCreateAndSetProfileByAgency_UserProfile(t *testing.T) {
-    SetInnerFlag()
     cipherPath := filepath.Join(meta.GetRootPath(), "cipher.json")
     configPath := filepath.Join(meta.GetRootPath(), "config.json")
     rootPath := filepath.Join(meta.GetRootPath(), "root")
@@ -144,7 +143,6 @@ func TestCreateAndSetProfileByAgency_UserProfile(t *testing.T) {
 }
 
 func TestCreateAndSetProfileByAgency_AKSK(t *testing.T) {
-    SetInnerFlag()
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     profile := &config.Profile{}
@@ -167,7 +165,6 @@ func TestCreateAndSetProfileByAgency_AKSK(t *testing.T) {
 }
 
 func TestCreateAndSetProfileByAgency_Account(t *testing.T) {
-    SetInnerFlag()
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     profile := &config.Profile{}
@@ -186,7 +183,6 @@ func TestCreateAndSetProfileByAgency_Account(t *testing.T) {
 }
 
 func TestCreateAndSetProfileByAgency_Token(t *testing.T) {
-    SetInnerFlag()
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     profile := &config.Profile{Region: defaultRegionValue}
@@ -199,7 +195,6 @@ func TestCreateAndSetProfileByAgency_Token(t *testing.T) {
 }
 
 func TestCreateAndSetProfileByAgency_Profile(t *testing.T) {
-    SetInnerFlag()
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     profile := &config.Profile{Region: defaultRegionValue}
@@ -210,7 +205,6 @@ func TestCreateAndSetProfileByAgency_Profile(t *testing.T) {
 }
 
 func TestChangeAgencyProfileToTokenProfile(t *testing.T) {
-    SetInnerFlag()
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     cliContext.command.customProfile = &config.Profile{ProfileName: "agency", Region: defaultRegionValue, AgencyDomainId: "domainIdxxxxxxxxxxxxxxxxxxxxx001", AgencyName: "TEST", SourceProfile: "testBB"}

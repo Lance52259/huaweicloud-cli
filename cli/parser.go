@@ -38,205 +38,6 @@ func parseResponseBody(response *http.Response, target meta.CacheType) ([]byte, 
     return bodyByte, nil
 }
 
-func parseEndpoint(endpointByte []byte, endpointList *meta.EndpointList) (endpointCount uint16, err error) {
-    endpointMap := make(map[string]interface{})
-    if err = util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {
-        return endpointCount, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
-    }
-    count, isExist := endpointMap["count"].(float64)
-    if !isExist || count == 0 {
-        err = util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
-        return
-    }
-    if endpointGroupSlice, ok := endpointMap["groups"].([]interface{}); ok {
-        var endpointDefinition meta.EndpointDefinition
-        for _, item := range endpointGroupSlice {
-            if itemMap, ok := item.(map[string]interface{}); ok {
-                endpointDefinition.Region, ok = itemMap["region_id"].(string)
-                if !ok {
-                    continue
-                }
-                endpointDefinition.Endpoint, ok = itemMap["domain_url"].(string)
-                if !ok {
-                    continue
-                }
-                endpointDefinition.GroupId, ok = itemMap["group_id"].(string)
-                if !ok {
-                    endpointList.GroupList = append(endpointList.GroupList, endpointDefinition)
-                    continue
-                }
-                endpointList.GroupList = append(endpointList.GroupList, endpointDefinition)
-            }
-        }
-        return uint16(count), nil
-    }
-    return uint16(count), util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
-}
-
-func parseRegionList(RegionListByte []byte) ([]string, error) {
-    var regionListMap = make(map[string]interface{})
-
-    err := util.ConvertStrToMap(string(RegionListByte), &regionListMap)
-    if err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_API_REGION_LIST_ERROR, err.Error()))
-    }
-    if regionListSlice, ok := regionListMap["regions"].([]interface{}); ok {
-        regionList := getRegionList(regionListSlice)
-        if len(regionList) == 0 {
-            return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_HAS_NO_REGION_ERROR))
-        }
-        return regionList, nil
-    }
-
-    return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_API_HAS_NO_REGION_ERROR))
-}
-
-func getRegionList(regionListSlice []interface{}) []string {
-    var regionList []string
-    var itemMap map[string]interface{}
-    var originRegion interface{}
-    var originHasPermission interface{}
-    var region string
-    var hasPermission bool
-    var ok bool
-    for _, item := range regionListSlice {
-        if itemMap, ok = item.(map[string]interface{}); !ok {
-            continue
-        }
-        if originHasPermission, ok = itemMap["has_permission"]; ok {
-            if hasPermission, ok = originHasPermission.(bool); ok && !hasPermission {
-                continue
-            }
-        }
-        if originRegion, ok = itemMap["region_id"]; ok {
-            if region, ok = originRegion.(string); ok {
-                regionList = append(regionList, region)
-            }
-        }
-    }
-    return regionList
-}
-
-// 接口信息保存在serviceApis中
-func parseOperations(bodyByte []byte, operationList *meta.OperationList) (apiCount uint16, err error) {
-    var dataMap = make(map[string]interface{})
-    err = util.ConvertStrToMap(string(bodyByte), &dataMap)
-    if err != nil {
-        return apiCount, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
-
-    }
-
-    count, isExist := dataMap["count"].(float64)
-    if !isExist || count == 0 {
-        err = util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
-        return
-    }
-
-    apiCount = uint16(count)
-
-    apiArr, ok := dataMap["apis"].([]interface{})
-    if !ok {
-        err = util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
-        return
-    }
-    parseApiArr(apiArr, operationList)
-    return
-}
-
-func parseApiArr(apiArr []interface{}, operationList *meta.OperationList) {
-    var opeDef meta.OperationDefinition
-    var opeToLow string
-    var region string
-    var version string
-    var desc string
-    var isMulti bool
-    for index := 0; index < len(apiArr); index++ {
-        // 接口版本切片
-        apiMap, ok := apiArr[index].(map[string]interface{})
-        if !ok {
-            continue
-        }
-        if operation, ok := apiMap["name"].(string); ok {
-            region, ok = apiMap["region_id"].(string)
-            if !ok {
-                continue
-            }
-            version, ok = apiMap["info_version"].(string)
-            if !ok {
-                continue
-            }
-            desc, ok = apiMap["summary"].(string)
-            if !ok {
-                desc = operation
-            }
-            isMulti, ok = apiMap["is_multiple_version"].(bool)
-            if !ok {
-                continue
-            }
-            // 尚无api信息，就构造一个并赋值当前值
-            opeToLow = strings.ToLower(operation)
-            opeDef, ok = operationList.ApiList[opeToLow]
-            if !ok {
-                opeDef.Name = operation
-                opeDef.Versions = []string{version}
-                opeDef.Suggests = map[string]string{version: desc}
-                opeDef.RegionVersionMap = map[string][]string{region: {version}}
-            } else {
-                // 在接口opeDef结构体的ApiRegionMap中添加{region:版本}；ApiVersions中添加接口所有版本；Suggests中添加{版本:描述}
-                compOperationDefinition(&opeDef, region, version, desc)
-            }
-            operationList.ApiList[opeToLow] = opeDef
-            // "is_multiple_version"的值为true，说明服务为多版本服务
-            if !operationList.IsMultiple && isMulti {
-                operationList.IsMultiple = isMulti
-            }
-        }
-
-    }
-}
-
-func compOperationDefinition(opeDef *meta.OperationDefinition, region, version, desc string) {
-    opeDef.Versions = addApiVersion(opeDef.Versions, version)
-
-    if _, ok := opeDef.Suggests[version]; !ok {
-        opeDef.Suggests[version] = desc
-    }
-    if versions, ok := opeDef.RegionVersionMap[region]; ok {
-        opeDef.RegionVersionMap[region] = addApiVersion(versions, version)
-    } else {
-        opeDef.RegionVersionMap[region] = []string{version}
-    }
-}
-
-// 将接口的版本号信息保存在接口下的切片中
-func addApiVersion(versionLists []string, version string) []string {
-    if !util.IsElemInSlice(version, versionLists) {
-        versionLists = append(versionLists, version)
-        // 按字母顺序倒序保存
-        sort.Sort(sort.Reverse(sort.StringSlice(versionLists)))
-    }
-    return versionLists
-}
-
-func getServiceName(service string) string {
-    var name string
-
-    if strings.Contains(service, util.OneSpaceStr) {
-        arr := strings.Split(service, util.OneSpaceStr)
-        for i := 0; i < len(arr); i++ {
-            name += arr[i]
-            if i != len(arr)-1 {
-                name += "%20"
-            }
-        }
-
-    } else {
-        name = service
-    }
-
-    return name
-}
-
 func parseServices(resultMap map[string]interface{}) []meta.ServiceDefinition {
     serviceArr, ok := resultMap["products"].([]interface{})
     if !ok {
@@ -276,6 +77,248 @@ func parseServices(resultMap map[string]interface{}) []meta.ServiceDefinition {
         }
     }
     return serviceDefinitionList
+}
+
+// 解析获取service列表的返回数据
+func parseServicesDate(responseBodyBytes []byte) ([]meta.ServiceDefinition, error) {
+    var services []meta.ServiceDefinition
+    var dataMap map[string]interface{}
+    if err := util.ConvertStrToMap(string(responseBodyBytes), &dataMap); err != nil {
+        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_GET_FAILED_ERROR, err.Error()))
+    }
+    servicesMap, ok := dataMap[groupsStr]
+    if !ok {
+        return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR))
+    }
+    if dataArr, ok := servicesMap.([]interface{}); ok {
+        for i := 0; i < len(dataArr); i++ {
+            if resultMap, ok := dataArr[i].(map[string]interface{}); ok {
+                services = append(services, parseServices(resultMap)...)
+            }
+        }
+    }
+    return services, nil
+}
+
+// 解析获取version列表的返回体
+func parseVersionsDate(responseBodyBytes []byte) (*meta.VersionList, error) {
+    versionList := &meta.VersionList{}
+    var dataMap map[string]interface{}
+    if err := util.ConvertStrToMap(string(responseBodyBytes), &dataMap); err != nil {
+        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
+    }
+    if isMultipleVersion, ok := dataMap["is_multiple_version"]; ok {
+        if multiple, ok := isMultipleVersion.(bool); ok {
+            versionList.IsMultiple = multiple
+        }
+    }
+    versionList.VersionList = []string{}
+    if versions, ok := dataMap["versions"]; ok {
+        versionSlice, ok := versions.([]interface{})
+        if ok {
+            versionList.VersionList = parseVersions(versionSlice)
+        }
+    }
+    return versionList, nil
+}
+
+// 从获取version列表的返回体中取出version列表
+func parseVersions(versions []interface{}) []string {
+    var versionList []string
+    for _, versionStruct := range versions {
+        versionMap, ok := versionStruct.(map[string]interface{})
+        if !ok {
+            continue
+        }
+        version, ok := versionMap["name"]
+        if !ok {
+            continue
+        }
+        if versionStr, ok := version.(string); ok {
+            versionList = append(versionList, versionStr)
+        }
+    }
+    // 按字母顺序倒序保存
+    sort.Sort(sort.Reverse(sort.StringSlice(versionList)))
+    return versionList
+}
+
+// 解析调用APIE接口获取的endpoints列表数据
+func parseAPIEEndpoints(endpointByte []byte, endpointList *meta.EndpointList) (endpointCount uint16, err error) {
+    endpointMap := make(map[string]interface{})
+    if err = util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {
+        return endpointCount, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
+    }
+    count, isExist := endpointMap["count"].(float64)
+    if !isExist || count == 0 {
+        err = util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
+        return
+    }
+    endpointGroupSlice, ok := endpointMap["groups"].([]interface{})
+    if !ok {
+        return uint16(count), util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
+    }
+    parseEndpoints(endpointGroupSlice, endpointList)
+    return uint16(count), nil
+}
+
+// 解析从OBS的Origin文件获取的endpoints列表数据
+func parseOriginEndpoints(endpointByte []byte, endpointList *meta.EndpointList) error {
+    endpointMap := make(map[string]interface{})
+    if err := util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
+    }
+    endpointGroupSlice, ok := endpointMap["groups"].([]interface{})
+    if !ok {
+        return util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
+    }
+    parseEndpoints(endpointGroupSlice, endpointList)
+    return nil
+}
+
+// 解析获取的endpoints列表数据
+func parseEndpoints(endpointGroupSlice []interface{}, endpointList *meta.EndpointList) {
+    var endpointDefinition meta.EndpointDefinition
+    for _, item := range endpointGroupSlice {
+        if itemMap, ok := item.(map[string]interface{}); ok {
+            endpointDefinition.Region, ok = itemMap["region_id"].(string)
+            if !ok {
+                continue
+            }
+            endpointDefinition.Endpoint, ok = itemMap["domain_url"].(string)
+            if !ok {
+                continue
+            }
+            endpointDefinition.GroupId, ok = itemMap["group_id"].(string)
+            if !ok {
+                endpointList.GroupList = append(endpointList.GroupList, endpointDefinition)
+                continue
+            }
+            endpointList.GroupList = append(endpointList.GroupList, endpointDefinition)
+        }
+    }
+}
+
+// 调用APIE接口返回的operation列表信息保存在入参的operationList中
+func parseAPIEOperations(bodyByte []byte, operationList *meta.OperationList) (uint16, error) {
+    var apiCount uint16
+    var dataMap = make(map[string]interface{})
+    err := util.ConvertStrToMap(string(bodyByte), &dataMap)
+    if err != nil {
+        return apiCount, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
+    }
+    count, isExist := dataMap["count"].(float64)
+    if !isExist {
+        return apiCount, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+    }
+    if count == 0 {
+        return apiCount, nil
+    }
+    apiCount = uint16(count)
+    apiArr, ok := dataMap["apis"].([]interface{})
+    if !ok {
+        return apiCount, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+    }
+    parseOperations(apiArr, operationList)
+    return apiCount, nil
+}
+
+// 把从OBS的Origin元数据中拿到的Operation列表保存在入参operationList中
+func parseOriginOperations(bodyByte []byte, operationList *meta.OperationList) error {
+    var dataMap = make(map[string]interface{})
+    err := util.ConvertStrToMap(string(bodyByte), &dataMap)
+    if err != nil {
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
+    }
+    apiArr, ok := dataMap["apis"].([]interface{})
+    if !ok {
+        return util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+    }
+    parseOperations(apiArr, operationList)
+    return nil
+}
+
+func parseOperations(OperationArr []interface{}, operationList *meta.OperationList) {
+    var opeDef meta.OperationDefinition
+    var opeToLow string
+    var desc string
+    var version string
+    for _, operation := range OperationArr {
+        // 接口版本切片
+        apiMap, ok := operation.(map[string]interface{})
+        if !ok {
+            continue
+        }
+        operation, ok := apiMap["name"].(string)
+        if !ok {
+            continue
+        }
+        desc, ok = apiMap["summary"].(string)
+        if !ok {
+            desc = operation
+        }
+        version, ok = apiMap["info_version"].(string)
+        if !ok {
+            version = util.NullString
+        }
+        // 尚无api信息，就构造一个并赋值当前值
+        opeToLow = strings.ToLower(operation)
+        opeDef, ok = operationList.ApiList[opeToLow]
+        if !ok {
+            opeDef.Name = operation
+            opeDef.Versions = []string{version}
+            opeDef.Suggests = map[string]string{version: desc}
+        } else {
+            // 在接口opeDef结构体的Versions中添加接口所有版本;Suggests中添加{版本:描述}
+            compOperationDefinition(&opeDef, version, desc)
+        }
+        operationList.ApiList[opeToLow] = opeDef
+    }
+}
+
+// 解析operation详情信息的返回体
+func parseApiDetailsDate(responseBodyByte []byte) (*meta.ApiDefinition, error) {
+    var dataMap = make(map[string]interface{})
+    err := util.ConvertStrToMap(string(responseBodyByte), &dataMap)
+    if err != nil {
+        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_ERROR, err.Error()))
+    }
+    return getApiDefinition(dataMap)
+}
+
+func compOperationDefinition(opeDef *meta.OperationDefinition, version, desc string) {
+    opeDef.Versions = addApiVersion(opeDef.Versions, version)
+    if _, ok := opeDef.Suggests[version]; !ok {
+        opeDef.Suggests[version] = desc
+    }
+}
+
+func getServiceName(service string) string {
+    var name string
+    if strings.Contains(service, util.OneSpaceStr) {
+        arr := strings.Split(service, util.OneSpaceStr)
+        for i := 0; i < len(arr); i++ {
+            name += arr[i]
+            if i != len(arr)-1 {
+                name += "%20"
+            }
+        }
+
+    } else {
+        name = service
+    }
+
+    return name
+}
+
+// 将接口的版本号信息保存在接口下的切片中
+func addApiVersion(versionLists []string, version string) []string {
+    if !util.IsElemInSlice(version, versionLists) {
+        versionLists = append(versionLists, version)
+        // 按字母顺序倒序保存
+        sort.Sort(sort.Reverse(sort.StringSlice(versionLists)))
+    }
+    return versionLists
 }
 
 func replaceReference(refValue interface{}) {
@@ -607,6 +650,11 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
         return
     }
 
+    setParamRange(paramType, paramMap, paramTmp)
+}
+
+// 根据参数类型，设置其取值范围
+func setParamRange(paramType string, paramMap map[string]interface{}, paramTmp *meta.InnerParam){
     if paramType == string(stringType) {
         setParamLengthRange(paramMap, paramTmp)
     } else if util.IsElemInSliceIgnoreCase(paramType, numberTypeList) {
@@ -1284,7 +1332,6 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
     if !ok {
         return nil, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR, tagPaths))
     }
-
     pathKey, err := getKeyFromMap(pathsMap)
     if err != nil {
         return nil, err
@@ -1294,11 +1341,6 @@ func getParamObject(resultMap map[string]interface{}, apiDef *meta.ApiDefinition
         apiDef.Request.Path = basePath
     }
     apiDef.Request.Path += pathKey
-
-    if hostValue, ok := resultMap[tagHost].(string); ok && len(hostValue) != 0 {
-        apiDef.Request.Host = hostValue
-    }
-
     pathItemMap, ok := pathsMap[pathKey].(map[string]interface{})
     if !ok {
         util.CLIDebug("Failed to parse path " + pathKey)

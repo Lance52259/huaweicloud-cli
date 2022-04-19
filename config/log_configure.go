@@ -139,8 +139,8 @@ func LogOperationHelp(write io.Writer) {
     completeTip := util.GetMessage(util.MSG_LOG_HELP_TIP)
     completeCommand := "hcloud log <operation>"
     fmt.Fprint(write, FormatPrint(FormatWithOperations, completeTip, completeCommand, AvailableOperation))
-    for i := 0; i < len(LogCmd); i++ {
-        util.NoteWrite(write, util.SpaceStr+LogCmd[i])
+    for _, command := range LogCmd {
+        util.NoteWrite(write, util.SpaceStr+command)
     }
 }
 

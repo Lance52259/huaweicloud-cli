@@ -3,6 +3,7 @@ package cli
 
 import (
     "bytes"
+    "fmt"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
@@ -17,9 +18,11 @@ import (
 )
 
 func TestMain(m *testing.M) {
+    SetInnerFlag()
     apiExplorerDomainValue := os.Getenv("Api_Url")
     apiExplorerBackupValue := os.Getenv("Api_Url_BackUp")
     depositoryUrlValue := os.Getenv("Depository")
+    originRepoUrl = os.Getenv("originRepoUrl")
     config.DepositoryUrl = depositoryUrlValue
     config.ApiExplorerBackup = apiExplorerBackupValue
     config.ApiExplorerDomain = apiExplorerDomainValue
@@ -27,30 +30,19 @@ func TestMain(m *testing.M) {
     config.ServicesUrlBackup = config.ApiExplorerBackup + "/v4/products?online_cli=true"
     config.ApiListUrl = config.ApiExplorerDomain + "/v2/apis"
     config.ApiListUrlBackup = config.ApiExplorerBackup + "/v2/apis"
-    config.RegionListUrl = config.ApiExplorerDomain + "/v4/regions"
-    config.RegionListUrlBackup = config.ApiExplorerBackup + "/v4/regions"
     config.ApiUrl = config.ApiExplorerDomain + "/v3/apis/detail"
     config.ApiUrlBackup = config.ApiExplorerBackup + "/v3/apis/detail"
     config.EndPointsUrl = config.ApiExplorerDomain + "/v1/groups"
     config.EndPointsUrlBackup = config.ApiExplorerBackup + "/v1/groups"
+    config.VersionListUrl = config.ApiExplorerDomain + "/v2/versions"
+    config.VersionListUrlBackup = config.ApiExplorerBackup + "/v2/versions"
     _ = meta.SetDefaultPath()
     exitCode := m.Run()
     os.Exit(exitCode)
 }
 
 func TestConstructCommand(t *testing.T) {
-    SetInnerFlag()
-    command, userParams, err := buildInputParamMapAndCommand(commonServiceCmd)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    region, regionIndex, err := getRegionForYaml(command, userParams)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    err = constructCommand(command, region, regionIndex)
+    command, _, err := getAndConstructCommandForTest(commonServiceCmd)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -198,7 +190,6 @@ var (
 )
 
 func TestBuildBody(t *testing.T) {
-    SetInnerFlag()
     command := &Command{service: "HWCloudCliTest", operation: "ImportApiIntoApiGroup", isMultiple: false}
     userParams, err := parseInputParamToUserParams(command, append(paramsForTestBuildBody, "--cli-region=br-iaas-odin1"))
     assert.Nil(t, err)
@@ -250,7 +241,6 @@ Params:
 `
 
 func TestDoConfigureCmd(t *testing.T) {
-    SetInnerFlag()
     configPath := filepath.Join(meta.GetRootPath(), "config.json")
     util.RemovePath(configPath)
 
@@ -303,7 +293,6 @@ func TestDoConfigureCmd(t *testing.T) {
 }
 
 func TestDoConfigureCmdDelete(t *testing.T) {
-    SetInnerFlag()
     write.Reset()
     configPath := filepath.Join(meta.GetRootPath(), "config.json")
     cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-x-auth-token=1"}
@@ -343,7 +332,6 @@ func TestDoConfigureCmdDelete(t *testing.T) {
 }
 
 func TestDoConfigureCmdHelp(t *testing.T) {
-    SetInnerFlag()
     cmd := []string{"hcloud", "configure"}
     write.Reset()
     command, userParams, err := buildInputParamMapAndCommand(cmd)
@@ -378,7 +366,6 @@ func TestDoConfigureCmdHelp(t *testing.T) {
 }
 
 func TestDoLogCmd(t *testing.T) {
-    SetInnerFlag()
     logConfigPath := filepath.Join(meta.GetRootPath(), util.CliLogConfigName)
     util.RemovePath(logConfigPath)
     cmd := []string{"hcloud", "log", "set", "--level=info", "--max-file-size=5", "--max-file-num=3", "--retention-period=30"}
@@ -452,7 +439,6 @@ func TestConstructUrl(t *testing.T) {
 }
 
 func TestInitIamOperation(t *testing.T) {
-    SetInnerFlag()
     cmd := Command{operation: "KeystoneCreateUserTokenByPassword"}
     initIamOperation(&cmd)
     assert.NotNil(t, cmd.HandleAfterRequest)
@@ -499,13 +485,32 @@ func TestGetRegionForYaml(t *testing.T) {
     assert.Equal(t, util.NullString, region.Value)
 }
 
-func TestCheckRegion(t *testing.T) {
+func TestIsRegionValid(t *testing.T) {
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
-    err := checkRegion(command, "br-iaas-odin1", config.IndexInitValue)
+    err := isRegionValid(command, "br-iaas-odin1", config.IndexInitValue)
     assert.Nil(t, err)
+    err = isRegionValid(command, "test", config.IndexInitValue)
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED,
+        config.RegionWithCli, util.NewlineSeparator+"br-iaas-odin1")))
     command.service = "HWCloudCliTest123"
-    err = checkRegion(command, "br-iaas-odin1", config.IndexInitValue)
+    err = isRegionValid(command, "br-iaas-odin1", config.IndexInitValue)
     assert.NotNil(t, err)
+}
+
+func TestCheckRegionValid(t *testing.T) {
+    command := &Command{}
+    endpoints := &meta.EndpointList{GroupList: []meta.EndpointDefinition{
+        {Region: defaultRegionValue, Endpoint: "test.aa.com", GroupId: "xx"}, {Region: "bb", Endpoint: "test.bb.com", GroupId: "xxx"}}}
+    valid := checkRegionValid(command, endpoints, defaultRegionValue)
+    assert.True(t, valid)
+    valid = checkRegionValid(command, endpoints, "ww")
+    assert.False(t, valid)
+    command.service = iamServer
+    valid = checkRegionValid(command, endpoints, "bb")
+    assert.True(t, valid)
+    assert.Equal(t, "test.aa.com", command.host)
+    valid = checkRegionValid(command, endpoints, "ww")
+    assert.False(t, valid)
 }
 
 func TestOperatorMeta(t *testing.T) {
@@ -513,7 +518,7 @@ func TestOperatorMeta(t *testing.T) {
     paramMap := map[string][]string{
         "meta": {"hcloud", "meta"},
         "help": {"hcloud", "meta", paramHelp, clear},
-        "a":    {"hcloud", "meta", "--a", clear},
+        "a":    {"hcloud", "meta", "--a=", clear},
     }
     for _, value := range paramMap {
         write.Reset()
@@ -680,7 +685,6 @@ func TestTransArrayQueryParam(t *testing.T) {
 }
 
 func TestProcessServiceCommand(t *testing.T) {
-    SetInnerFlag()
     serviceCmd := []string{util.HCloud, "HWCloudCliTest", "CreateDbUser", paramHelp}
     write.Reset()
     command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
@@ -725,28 +729,6 @@ func TestProcessServiceCommand(t *testing.T) {
     assert.True(t, true)
 }
 
-func TestAddApiVersionInfo(t *testing.T) {
-    command := &Command{
-        service:   "HWCloudCliTest",
-        operation: "apiTest",
-        operationDefinition: meta.OperationDefinition{
-            Name:             "apiTest",
-            Versions:         []string{"v1", "v0"},
-            RegionVersionMap: map[string][]string{"cn-xx-2": {"v1", "v0"}},
-        },
-        isMultiple: false,
-    }
-    addApiVersionInfo(command, "cn-xx-2")
-    assert.Equal(t, "apiTest/v1", command.operation)
-    command.operation = "apiTest"
-    addApiVersionInfo(command, "")
-    assert.Equal(t, "apiTest/v1", command.operation)
-    command.operationDefinition.RegionVersionMap = map[string][]string{"cn-xx-2": {""}}
-    command.operation = "apiTest"
-    addApiVersionInfo(command, "cn-xx-2")
-    assert.Equal(t, "apiTest/", command.operation)
-}
-
 func TestRestoringEmptyValue(t *testing.T) {
     param := map[string]interface{}{
         "body": map[string]interface{}{
@@ -774,13 +756,14 @@ func TestRestoringEmptyValue(t *testing.T) {
 }
 
 func TestGetRegionErrorMessage(t *testing.T) {
-    regionList := []string{"aaa", "bbb"}
-    err := getRegionErrorMessage(regionList, config.RegionInCommandMark)
+    endpoints := &meta.EndpointList{GroupList: []meta.EndpointDefinition{
+        {Region: "aaa", GroupId: "xx", Endpoint: "test.aaa.com"}, {Region: "bbb", GroupId: "xxx", Endpoint: "test.bbb.com"}}}
+    err := getRegionErrorMessage(endpoints, config.RegionInCommandMark)
     assert.NotNil(t, err)
     regionStr := "\naaa\nbbb"
     assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region, regionStr)), err)
 
-    err = getRegionErrorMessage(regionList, config.CliRegionInCommandMark)
+    err = getRegionErrorMessage(endpoints, config.CliRegionInCommandMark)
     assert.NotNil(t, err)
     assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, regionStr)), err)
 }
@@ -805,7 +788,6 @@ func TestTransformMap(t *testing.T) {
 }
 
 func TestSetProfileFromConfig(t *testing.T) {
-    SetInnerFlag()
     prepareAkSkProfileForTest()
     context := initializeNewCLIContext()
     context.options[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "testTime01", HasParsed: true}

@@ -269,8 +269,6 @@ func logDictCN() {
 
 func apiExplorerDictCN() {
     dictCN[MSG_NO_API_VERSION_ERROR] = "服务为多版本,请指定API版本号"
-    dictCN[MSG_GET_API_REGION_LIST_ERROR] = "获取API的region列表失败:%s"
-    dictCN[MSG_GET_API_REGION_LIST_NULL] = "API支持的region数为0"
     dictCN[MSG_SERVICE_GET_FAILED_ERROR] = "获取服务列表失败:%s"
     dictCN[MSG_API_DETAILS_GET_FAILED_ERROR] = "获取API详情信息失败:%s"
     dictCN[MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR] = "获取API详情信息失败:返回体中不存在%s参数"
@@ -298,6 +296,10 @@ func apiExplorerDictCN() {
     dictCN[MSG_GET_ENDPOINT_METADATA_FROM_REMOTE_FAILED_TIP] = "远程获取服务endpoint列表失败,将使用已过期的本地缓存数据"
     dictCN[MSG_GET_REGION_METADATA_FROM_REMOTE_FAILED_TIP] = "远程获取区域列表失败,将使用已过期的本地缓存数据"
     dictCN[MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP] = "远程获取API详情信息失败,将使用已过期的本地缓存数据"
+    dictCN[MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR] = "校验元数据完整性失败:%s"
+    dictCN[MSG_ORIGIN_META_FILE_CHECK_SHA256_VALUE_ERROR] = "元数据未通过完整性校验"
+    dictCN[MSG_VERSION_LIST_GET_FAILED_ERROR] = "获取服务version列表失败:%s"
+    dictCN[MSG_GET_VERSION_LIST_FROM_REMOTE_FAILED_TIP] = "远程获取服务version列表失败,将使用已过期的本地缓存数据"
 }
 
 func openApiDictCN() {

@@ -11,9 +11,8 @@ import (
 )
 
 func TestShowVersion(t *testing.T) {
-    expect := "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nOperation:\n\nDescription:\n  打印当前版本号\n"
-    result := "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nOperation:\n  version\n\nDescription:\n  打印当前版本号\n"
-    params := [][]string{{"hcloud", "version", paramHelp}, {"hcloud", "version", "--XXX"}}
+    expect := "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  hcloud version\n"
+    params := [][]string{{"hcloud", "version", paramHelp}, {"hcloud", "version", "XXX"}, {"hcloud", "version", "--XXX=XX"}}
     write.Reset()
     context := initializeNewCLIContext()
     context.Write = write
@@ -27,11 +26,7 @@ func TestShowVersion(t *testing.T) {
         context.command = command
         context.inputParams = userParams
         showVersion(context)
-        if util.IsWindows() {
-            assert.Equal(t, expect, context.Write.(*bytes.Buffer).String())
-        } else {
-            assert.Equal(t, result, context.Write.(*bytes.Buffer).String())
-        }
+        assert.Equal(t, expect, context.Write.(*bytes.Buffer).String())
     }
 
     context.Write.(*bytes.Buffer).Reset()
@@ -42,18 +37,29 @@ func TestShowVersion(t *testing.T) {
     }
 }
 
-func TestSingleCmdHelpWithoutParam(t *testing.T) {
-    description := "打印CLI版本"
+func TestValidCmdParamValid(t *testing.T) {
+    write.Reset()
+    command := &Command{service: "version", operation: "test"}
+    userParams := meta.UserParams{}
+    context := initializeCLIContext(command, write, userParams)
+    isRight := versionCmdParamValid(context)
+    assert.False(t, isRight)
+
+    command.operation = util.NullString
+    isRight = versionCmdParamValid(context)
+    assert.True(t, isRight)
+
+    context.inputParams = meta.UserParams{"a": &meta.UserParamValue{Value: "test", HasParsed: true}}
+    isRight = versionCmdParamValid(context)
+    assert.False(t, isRight)
+}
+
+func TestVersionOperationHelp(t *testing.T) {
     write.Reset()
     context := initializeNewCLIContext()
     context.command.service = versionOperate
     context.Write = write
-    singleCmdHelpWithoutParam(context, description)
-    var expect string
-    if util.IsWindows() {
-        expect = "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nOperation:\n\nDescription:\n  打印CLI版本\n"
-    } else {
-        expect = "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nOperation:\n  version\n\nDescription:\n  打印CLI版本\n"
-    }
+    versionOperationHelp(context)
+    expect := "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  hcloud version\n"
     assert.Equal(t, expect, context.Write.(*bytes.Buffer).String())
 }

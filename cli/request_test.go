@@ -548,7 +548,6 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 }
 
 func TestBuildFormDataParams(t *testing.T) {
-    SetInnerFlag()
     context := initializeNewCLIContext()
     context.command.definition = &meta.ApiDefinition{Params: []meta.InnerParam{
         {ParamName: "aaa", ParamType: string(stringType)},

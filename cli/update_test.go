@@ -44,7 +44,6 @@ func TestGetFileMode(t *testing.T) {
 }
 
 func TestUpdateCli(t *testing.T) {
-    SetInnerFlag()
     err := util.SetCliAbsPath()
     assert.Nil(t, err)
     tempIsMutual := config.IsMutual
@@ -59,7 +58,6 @@ func TestUpdateCli(t *testing.T) {
 }
 
 func TestPromptUpdate(t *testing.T) {
-    SetInnerFlag()
     path := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
     util.RemovePath(path)
     promptUpdate()
@@ -69,4 +67,10 @@ func TestPromptUpdate(t *testing.T) {
         fileName := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
         util.RemovePath(fileName)
     }
+}
+
+func TestMakeTempPath(t *testing.T) {
+    tempPath := makeTempPath()
+    assert.NotNil(t, tempPath)
+    removeTempPath(tempPath)
 }

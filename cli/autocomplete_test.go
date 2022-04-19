@@ -28,7 +28,6 @@ func TestParseCompletion(t *testing.T) {
 }
 
 func TestAutoCompletion(t *testing.T) {
-    SetInnerFlag()
     SetCliLogger()
     commandLind := "hcloud --help "
     complete := ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
@@ -43,8 +42,8 @@ func TestAutoCompletion(t *testing.T) {
     commandLind = "hcloud -y --debug --help IAM KeystoneListProjects "
     complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
     suggests = complete.AutoCompletion()
-    assert.Len(t, suggests, 1)
-    if len(suggests) != 1 {
+    assert.Len(t, suggests, 2)
+    if len(suggests) != 2 {
         return
     }
     assert.Contains(t, suggests[0].Text, paramRegionWithCli+util.EqualSign)
@@ -175,7 +174,6 @@ func TestParseLineForAutoCompletion(t *testing.T) {
 }
 
 func TestGetServiceParam(t *testing.T) {
-    SetInnerFlag()
     tempLang := util.Language
     util.Language = util.LangCn
     complete := &Complete{Parameter: []string{"--cli-region=br-iaas-odin1"},
@@ -401,53 +399,50 @@ func TestCombApiAndVersion(t *testing.T) {
 }
 
 func TestCompleteParamValues(t *testing.T) {
-    SetInnerFlag()
     complete := Complete{CurrentArgs: "--flavor_id="}
     command := &Command{service: "HWCloudCliTest", operation: "CreateAppsV1NamespacedDeployment/v1", isMultiple: true, isAutoComplete: false}
     tmpRegion := &meta.UserParamValue{Value: "br-iaas-odin1", IsCustom: false, IsEncrypt: false, HasParsed: true}
-    var err error
-    command.definition, err = getProductTemplate(command, tmpRegion)
+    endpoints, _, err := getServiceEndpoints(command)
     assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    command.host, err = getHostByRegion(tmpRegion.Value, endpoints)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    command.definition, err = getProductTemplate(command)
+    assert.Nil(t, err)
+    command.definition.Request.Host = command.host
     context := initializeNewCLIContext()
     context.command = command
     paramValues := complete.completeParamValues(context, tmpRegion)
     except := []prompt.Suggest{
-        {Text: "--flavor_id=\"CUSTOM-XG:X-X:X-X\""},
-        {Text: "--flavor_id=\"LARGE-50G:4.0C:8G\""},
-        {Text: "--flavor_id=\"MICRO-5G:0.5C:1G\""},
-        {Text: "--flavor_id=\"SMALL-10G:1.0C:2G\""},
-        {Text: "--flavor_id=\"STANDARD-30G:2.0C:4G\""},
-        {Text: "--flavor_id=\"XLARGE-100G:4.0C:16G\""},
-    }
+        {Text: "--flavor_id=\"CUSTOM-XG:X-X:X-X\""}, {Text: "--flavor_id=\"LARGE-50G:4.0C:8G\""},
+        {Text: "--flavor_id=\"MICRO-5G:0.5C:1G\""}, {Text: "--flavor_id=\"SMALL-10G:1.0C:2G\""},
+        {Text: "--flavor_id=\"STANDARD-30G:2.0C:4G\""}, {Text: "--flavor_id=\"XLARGE-100G:4.0C:16G\""}}
     assert.Equal(t, except, paramValues)
 
     complete.CurrentArgs = "--region="
     context.command = &Command{service: "vpc", operation: "listvpcs", isMultiple: false}
-    context.command.definition, err = getProductTemplate(context.command, tmpRegion)
+    context.command.definition, err = getProductTemplate(context.command)
     assert.Nil(t, err)
     paramValues = complete.completeParamValues(context, tmpRegion)
-    except = []prompt.Suggest{
-        {Text: "--region=\"br-iaas-odin1\""},
-        {Text: "--region=\"cn-north-7\""},
-    }
+    except = []prompt.Suggest{{Text: "--region=\"br-iaas-odin1\""}, {Text: "--region=\"cn-north-7\""}}
     assert.Equal(t, except, paramValues)
 
     complete.CurrentArgs = "--sendNotify="
     context.command = &Command{service: "HWCloudCliTest", operation: "AddCorpPattern/v1", isMultiple: true}
-    context.command.definition, err = getProductTemplate(context.command, tmpRegion)
+    context.command.definition, err = getProductTemplate(context.command)
     assert.Nil(t, err)
     paramValues = complete.completeParamValues(context, tmpRegion)
-    except = []prompt.Suggest{
-        {Text: "--sendNotify=false"},
-        {Text: "--sendNotify=true"},
-    }
+    except = []prompt.Suggest{{Text: "--sendNotify=false"}, {Text: "--sendNotify=true"}}
     assert.Equal(t, except, paramValues)
 
     complete.CurrentArgs = "--country="
     paramValues = complete.completeParamValues(context, tmpRegion)
-    except = []prompt.Suggest{
-        {Text: "--country=\"chinaPR\""},
-    }
+    except = []prompt.Suggest{{Text: "--country=\"chinaPR\""}}
     assert.Equal(t, except, paramValues)
 }
 
@@ -490,11 +485,8 @@ func TestCompleteRegionValue(t *testing.T) {
         CurrentArgs: util.NullString,
         Parameter:   []string{"--region=cn-xx-2"},
     }
-    regionList := &meta.ApiRegionList{
-        RegionList: []string{
-            "cn-north-7",
-        },
-    }
+
+    regionList := []string{"cn-north-7"}
     suggests := complete.completeRegionValue(0, "cn-xx-2", regionList)
     except := []prompt.Suggest{
         {Text: "--cli-region=\"cn-north-7\""},
@@ -503,7 +495,7 @@ func TestCompleteRegionValue(t *testing.T) {
 
     complete.CurrentArgs = "--cl"
     complete.Parameter = []string{"--cc=vv", "--region=cn-xx-3", "--test.1=vv"}
-    regionList.RegionList = []string{"cn-xx-4", "cn-xx-2"}
+    regionList = []string{"cn-xx-4", "cn-xx-2"}
     suggests = complete.completeRegionValue(1, "cn-xx-3", regionList)
     except = []prompt.Suggest{
         {Text: "--cli-region=\"cn-xx-2\""},
@@ -513,7 +505,7 @@ func TestCompleteRegionValue(t *testing.T) {
 
     complete.CurrentArgs = "--reg"
     complete.Parameter = []string{"--reg"}
-    regionList.RegionList = []string{"cn-xx-7", "cn-xx-1"}
+    regionList = []string{"cn-xx-7", "cn-xx-1"}
     suggests = complete.completeRegionValue(-1, "cn-xx-2", regionList)
     except = []prompt.Suggest{
         {Text: "--region=\"cn-xx-1\""},
@@ -523,7 +515,7 @@ func TestCompleteRegionValue(t *testing.T) {
 
     complete.CurrentArgs = "--cli-region=c"
     complete.Parameter = []string{"--region=cn-xx-2", "--cli-region=c"}
-    regionList.RegionList = []string{"cn-xx-7", "cn-xx-1"}
+    regionList = []string{"cn-xx-7", "cn-xx-1"}
     suggests = complete.completeRegionValue(-2, "c", regionList)
     except = []prompt.Suggest{
         {Text: "--cli-region=\"cn-xx-1\""},
@@ -533,7 +525,7 @@ func TestCompleteRegionValue(t *testing.T) {
 
     complete.CurrentArgs = "--r"
     complete.Parameter = []string{"--r", "--cli-region=cn-xx-2"}
-    regionList.RegionList = []string{"cn-xx-7", "cn-xx-1"}
+    regionList = []string{"cn-xx-7", "cn-xx-1"}
     suggests = complete.completeRegionValue(-2, "cn-xx-2", regionList)
     assert.Nil(t, suggests)
 }

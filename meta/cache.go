@@ -102,7 +102,7 @@ func (operationList *OperationList) Parse(dataByte []byte) (updateTime int64, er
             return updateTime, fmt.Errorf("no APIs available in the metadata file")
         }
         for _, v := range operationList.ApiList {
-            if v.Name == util.NullString || v.RegionVersionMap == nil {
+            if v.Name == util.NullString || v.Suggests == nil {
                 return updateTime, fmt.Errorf("API metadata format is invalid")
             }
         }
@@ -128,6 +128,20 @@ func (endpointList *EndpointList) Parse(dataByte []byte) (updateTime int64, err 
     return updateTime, err
 }
 
+// 将VersionList解析成byte数组
+func (versionList *VersionList) GetBytes() ([]byte, error) {
+    versionList.UpdateTime = time.Now().Unix()
+    return util.ToDefaultStyleByte(versionList)
+}
+
+// 将byte数组解析成VersionList类型
+func (versionList *VersionList) Parse(dataByte []byte) (updateTime int64, err error) {
+    if err = json.Unmarshal(dataByte, versionList); err == nil {
+        updateTime = versionList.UpdateTime
+    }
+    return updateTime, err
+}
+
 // 将ApiDefinition解析成byte数组
 func (paramList *ApiDefinition) GetBytes() ([]byte, error) {
     paramList.UpdateTime = time.Now().Unix()
@@ -138,20 +152,6 @@ func (paramList *ApiDefinition) GetBytes() ([]byte, error) {
 func (paramList *ApiDefinition) Parse(dataByte []byte) (updateTime int64, err error) {
     if err = json.Unmarshal(dataByte, paramList); err == nil {
         updateTime = paramList.UpdateTime
-    }
-    return updateTime, err
-}
-
-// 将ApiRegionList解析成byte数组
-func (regionList *ApiRegionList) GetBytes() ([]byte, error) {
-    regionList.UpdateTime = time.Now().Unix()
-    return util.ToDefaultStyleByte(regionList)
-}
-
-// 将byte数组解析成ApiRegionList类型
-func (regionList *ApiRegionList) Parse(dataByte []byte) (updateTime int64, err error) {
-    if err = json.Unmarshal(dataByte, regionList); err == nil {
-        updateTime = regionList.UpdateTime
     }
     return updateTime, err
 }

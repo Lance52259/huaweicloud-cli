@@ -11,25 +11,27 @@ import (
 )
 
 // 校验用户传入的服务名是否正确
-func isServiceValid(command *Command) (string, string, error) {
+func isServiceValid(command *Command) error {
     service := command.service
     serviceDefinitionList, isLocalCache, err := getAllService(command.isAutoComplete)
     if err != nil {
         util.CliLogError(err)
-        return service, util.NullString, err
+        return err
     }
     standardService, category, valid := checkServiceValid(service, serviceDefinitionList)
     if valid {
-        return standardService, category, nil
+        command.service = standardService
+        command.serviceCategory = category
+        return nil
     }
     if !isLocalCache {
-        return service, category, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, service))
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, service))
     }
 
-    serviceDefinitionList, err = getServicesFromRemote(config.ServicesUrl)
+    serviceDefinitionList, err = getServicesFromRemote()
     if err != nil {
         util.CliLogError(err)
-        return service, category, err
+        return err
     }
 
     fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListCnFile)
@@ -39,9 +41,11 @@ func isServiceValid(command *Command) (string, string, error) {
     writeLocalCache(fileName, serviceDefinitionList)
     standardService, category, valid = checkServiceValid(service, serviceDefinitionList)
     if valid {
-        return standardService, category, nil
+        command.service = standardService
+        command.serviceCategory = category
+        return nil
     }
-    return service, category, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, service))
+    return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, service))
 }
 
 // 根据用户输入，匹配对应的服务名
@@ -55,76 +59,181 @@ func checkServiceValid(service string, serviceDefinitionList []meta.ServiceDefin
     return util.NullString, util.NullString, false
 }
 
-// 校验用户传入的接口名是否正确
-func isOperationValid(command *Command) (*meta.OperationList, error) {
-    operations, isLocalCache, err := getServiceOperations(command)
-    if err != nil {
-        util.CliLogError(err)
-        return nil, err
-    }
-
-    standardOperation, opeDef, opeErr := apiContainParamIgnoreCase(command.operation, operations)
-    if opeErr == nil {
-        command.operation = standardOperation
-        command.operationDefinition = opeDef
-        return operations, nil
-    }
-
-    if !isLocalCache {
-        return operations, opeErr
-    }
-
-    remoteOperations, err := getOperationsFromRemote(command, config.ApiListUrl)
-    if err != nil {
-        util.CliLogError(err)
-        return nil, err
-    }
-    apiListName := meta.ApiListCnFile
+// 根据service获取其version列表
+func getServiceVersions(command *Command) (*meta.VersionList, bool, error) {
+    versionListName := meta.VersionsCnFile
     if util.RequestHeaderLang == util.RequestHeaderEn {
-        apiListName = meta.ApiListEnFile
+        versionListName = meta.VersionsEnFile
     }
-    fileName := meta.GetFullFileName(command.service, apiListName)
-    servicePath := meta.GetServicePath(command.service)
-    err = util.MakeDirIfNotExist(servicePath)
-    if err == nil {
-        newCache := meta.NewFileCache(meta.OperationCacheType, fileName, remoteOperations, true)
-        newCache.Write()
-    }
-
-    standardOperation, opeDef, opeErr = apiContainParamIgnoreCase(command.operation, remoteOperations)
-    if opeErr == nil {
-        command.operation = standardOperation
-        command.operationDefinition = opeDef
-        return operations, nil
-    }
-    return remoteOperations, opeErr
-}
-
-// 判断传入的api名称是否存在，存在时返回标准api名称(包含版本信息） 否则返回空字符串
-func apiContainParamIgnoreCase(operation string, operations *meta.OperationList) (string, meta.OperationDefinition, error) {
-    var opeDef meta.OperationDefinition
-    if operations == nil || len(operations.ApiList) == 0 {
-        return util.NullString, opeDef, util.CliError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
-    }
-    split := strings.Split(operation, util.RefSeparator)
-    if len(split) == 0 || len(split) > 2 {
-        return util.NullString, opeDef, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
-    }
-    var ok bool
-    opeDef, ok = operations.ApiList[strings.ToLower(split[0])]
-    if !ok {
-        return util.NullString, opeDef, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
-    }
-    if len(split) == 1 {
-        return opeDef.Name, opeDef, nil
-    }
-    // 输入接口名+版本号：接口名&版本号匹配，返回"接口名/版本号"
-    for _, version := range opeDef.Versions {
-        if strings.EqualFold(version, split[1]) {
-            return combApiAndVersion(opeDef.Name, version), opeDef, nil
+    fileName := meta.GetFullFileName(command.service, versionListName)
+    isLocalCache := false
+    fileCache := meta.NewFileCache(meta.VersionCacheType, fileName, &meta.VersionList{}, false)
+    fileErr := fileCache.Load()
+    if fileErr == nil && !fileCache.IsExpired() {
+        if item, ok := fileCache.Data.(*meta.VersionList); ok {
+            isLocalCache = true
+            return item, isLocalCache, nil
         }
     }
-    return util.NullString, opeDef, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, operation))
+
+    remoteVersions, err := getVersionsFromRemote(command)
+    if err == nil {
+        servicePath := meta.GetServicePath(command.service)
+        err = util.MakeDirIfNotExist(servicePath)
+        if err == nil {
+            newCache := meta.NewFileCache(meta.VersionCacheType, fileName, remoteVersions, true)
+            newCache.Write()
+        }
+        return remoteVersions, isLocalCache, nil
+    }
+
+    if fileErr == nil && fileCache.IsExpired() {
+        fileCache.Write()
+        if item, ok := fileCache.Data.(*meta.VersionList); ok {
+            isLocalCache = true
+            util.CLIDebug(err.Error())
+            if !command.isAutoComplete {
+                util.Warnln(util.GetMessage(util.MSG_GET_VERSION_LIST_FROM_REMOTE_FAILED_TIP))
+            }
+            return item, isLocalCache, nil
+        }
+    }
+    return nil, isLocalCache, err
+}
+
+// 校验用户传入的接口名是否正确
+func isOperationValid(command *Command) error {
+    versionList, isLocalVersions, err := getServiceVersions(command)
+    if err != nil {
+        util.CliLogError(err)
+        return err
+    }
+    command.serviceVersions = versionList
+    command.isMultiple = versionList.IsMultiple
+    operations, isLocalOperations, err := getServiceOperations(command)
+    if err != nil {
+        util.CliLogError(err)
+        return err
+    }
+    err = setStandardOperationIfMatched(command, operations)
+    if err == nil {
+        return nil
+    }
+    // 若首次匹配未成功,则分情况处理
+    if isLocalVersions {
+        if isLocalOperations {
+            // 若operation列表,version列表均为本地缓存
+            return refreshVersionsAndOperationsAndMatch(command)
+        }
+        // 若version列表为本地缓存,operation列表为最新
+        return refreshVersionsThenOperationsAndMatch(command, versionList, operations)
+    }
+    if isLocalOperations {
+        // 若version列表为最新,operation列表本地缓存
+        return refreshOperationsAndMatch(command)
+    }
+    // 若version列表与operation列表为最新，即直接返回匹配错误
+    return err
+}
+
+// 校验当前operation是否合法,若合法则赋予原operation标准名称("多版本服务"时同时赋值版本号)
+func setStandardOperationIfMatched(command *Command, operations *meta.OperationList) error {
+    command.operationList = operations
+    return matchOperation(command, operations)
+}
+
+// 当operation列表,version列表均为本地缓存：更新version列表,更新operation列表,重新确认当前operation是否合法
+func refreshVersionsAndOperationsAndMatch(command *Command) error {
+    versionList, err := getVersionsFromRemote(command)
+    if err != nil {
+        util.CliLogError(err)
+        return err
+    }
+    meta.RefreshLocalCache(command.service, meta.VersionCacheType, versionList)
+    command.serviceVersions = versionList
+    command.isMultiple = versionList.IsMultiple
+    return refreshOperationsAndMatch(command)
+}
+
+// 当version列表为本地缓存,operation列表为最新：更新version列表(若最新version列表内容与本地不同,则还需更新operation列表),重新确认当前operation是否合法
+func refreshVersionsThenOperationsAndMatch(command *Command, originVersions *meta.VersionList, operations *meta.OperationList) error {
+    versionList, err := getVersionsFromRemote(command)
+    if err != nil {
+        util.CliLogError(err)
+        return err
+    }
+    meta.RefreshLocalCache(command.service, meta.VersionCacheType, versionList)
+    if isSameVersionList(versionList, originVersions) {
+        return setStandardOperationIfMatched(command, operations)
+    }
+    command.serviceVersions = versionList
+    command.isMultiple = versionList.IsMultiple
+    return refreshOperationsAndMatch(command)
+}
+
+// 当version列表为最新,operation列表本地缓存：更新operation列表,重新确认当前operation是否合法
+func refreshOperationsAndMatch(command *Command) error {
+    remoteOperations, err := getOperationsFromRemote(command)
+    if err != nil {
+        util.CliLogError(err)
+        return err
+    }
+    meta.RefreshLocalCache(command.service, meta.OperationCacheType, remoteOperations)
+    return setStandardOperationIfMatched(command, remoteOperations)
+}
+
+// 对比之前获取的version列表与最新的是否内容一致
+func isSameVersionList(currentVersions, originVersions *meta.VersionList) bool {
+    if currentVersions == nil || originVersions == nil {
+        return false
+    }
+    if currentVersions.IsMultiple != originVersions.IsMultiple {
+        return false
+    }
+    if len(currentVersions.VersionList) != len(originVersions.VersionList) {
+        return false
+    }
+    for _, version := range currentVersions.VersionList {
+        if !util.IsElemInSlice(version, originVersions.VersionList) {
+            return false
+        }
+    }
+    return true
+}
+
+// 判断传入的api名称是否存在,存在时返回标准api名称(包含版本信息,版本号匹配不区分大小写);否则返回空字符串
+func matchOperation(command *Command, operations *meta.OperationList) error {
+    if operations == nil || len(operations.ApiList) == 0 {
+        return util.CliError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
+    }
+    split := strings.Split(command.operation, util.RefSeparator)
+    if len(split) == 0 || len(split) > 2 {
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))
+    }
+    opeDef, ok := operations.ApiList[strings.ToLower(split[0])]
+    if !ok {
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))
+    }
+    if len(split) == 1 {
+        if command.isMultiple {
+            // 多版本服务时,无论用户是否输入版本号,都要在operation上拼接版本号,以便后续为获取接口详情时提供版本信息;此处提示用户默认选最新版本
+            if !command.isAutoComplete && len(opeDef.Versions) > 1 {
+                util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, command.operation, opeDef.Versions[0], opeDef.Name))
+            }
+            command.operation = combApiAndVersion(opeDef.Name, opeDef.Versions[0])
+        } else {
+            command.operation = opeDef.Name
+        }
+        return nil
+    }
+    // 输入接口名+版本号：接口名&版本号匹配，返回"接口名/版本号"
+    for currentVersion := range opeDef.Suggests {
+        if strings.EqualFold(currentVersion, split[1]) {
+            command.operation = combApiAndVersion(opeDef.Name, currentVersion)
+            return nil
+        }
+    }
+    return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))
 }
 
 // 分别校验服务名和接口名是否正确
@@ -132,16 +241,13 @@ func checkServiceAndOperation(context *Context) bool {
     if context.command == nil {
         return false
     }
-    standardService, category, err := isServiceValid(context.command)
-    if err != nil {
+    if err := isServiceValid(context.command); err != nil {
         util.Errorln(err)
         fmt.Println()
         util.Warnln(util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
         return false
     }
-    context.command.service = standardService
-    context.command.serviceCategory = category
-    util.SetCliLoggerFormat(standardService, util.NullString)
+    util.SetCliLoggerFormat(context.command.service, util.NullString)
     // hcloud service
     if context.command.operation == util.NullString {
         if len(context.inputParams) == 0 || context.command.isHelp {
@@ -149,19 +255,16 @@ func checkServiceAndOperation(context *Context) bool {
             return false
         }
         util.UseError.Errorln(util.GetMessage(util.MSG_OPERATION_NOT_INPUTED_ERROR))
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, standardService)))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, context.command.service)))
         return false
     }
-
-    operationList, err := isOperationValid(context.command)
-    if err != nil {
+    if err := isOperationValid(context.command); err != nil {
         util.Errorln(err)
         fmt.Println()
-        AssociationService(context.Write, operationList, standardService, context.command.operation)
+        AssociationService(context.Write, context.command)
         return false
     }
     util.SetCliLoggerFormat(context.command.service, context.command.operation)
-    context.command.isMultiple = operationList.IsMultiple
     return true
 }
 
@@ -179,8 +282,8 @@ func getHostByRegion(region string, endpointList *meta.EndpointList) (string, er
 }
 
 // 通过region获取目标host,并设置在command.definition.Request.Host中
-func buildCommandHost(command *Command, regionValue *meta.UserParamValue) (string, error) {
-    endpointList, isLocalCache, err := getEndpointList(command)
+func buildIAMServiceHost(command *Command, regionValue *meta.UserParamValue) (string, error) {
+    endpointList, isLocalCache, err := getServiceEndpoints(command)
     if err != nil {
         util.CliLogError(err)
         return util.NullString, err
@@ -195,21 +298,11 @@ func buildCommandHost(command *Command, regionValue *meta.UserParamValue) (strin
         return serviceHost, endErr
     }
 
-    remoteEndpoints, err := getEndpointsFromRemote(command, config.EndPointsUrl)
+    remoteEndpoints, err := getEndpointsFromRemote(command)
     if err != nil {
         util.CliLogError(err)
         return util.NullString, err
     }
-    endpointsName := meta.EndpointsCnFile
-    if util.RequestHeaderLang == util.RequestHeaderEn {
-        endpointsName = meta.EndpointsEnFile
-    }
-    fileName := meta.GetFullFileName(command.service, endpointsName)
-    servicePath := meta.GetServicePath(command.service)
-    err = util.MakeDirIfNotExist(servicePath)
-    if err == nil {
-        newCache := meta.NewFileCache(meta.EndpointCacheType, fileName, remoteEndpoints, true)
-        newCache.Write()
-    }
+    meta.RefreshLocalCache(command.service, meta.EndpointCacheType, remoteEndpoints)
     return getHostByRegion(regionValue.Value, remoteEndpoints)
 }

@@ -269,8 +269,6 @@ func logDictEN() {
 
 func apiExplorerDictEN() {
     dictEN[MSG_NO_API_VERSION_ERROR] = "The API has multiple versions. Specify one."
-    dictEN[MSG_GET_API_REGION_LIST_ERROR] = "Failed to obtain region list. Cause: %s"
-    dictEN[MSG_GET_API_REGION_LIST_NULL] = "The API is not available in any regions."
     dictEN[MSG_SERVICE_GET_FAILED_ERROR] = "Failed to obtain service list. Cause: %s"
     dictEN[MSG_API_DETAILS_GET_FAILED_ERROR] = "Failed to obtain API details. Cause: %s"
     dictEN[MSG_API_DETAILS_GET_FAILED_EMPTY_KEY_ERROR] = "Failed to obtain API details. Cause: Response body does not contain %s."
@@ -298,6 +296,10 @@ func apiExplorerDictEN() {
     dictEN[MSG_GET_ENDPOINT_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain endpoint list from remote server. The expired local cached data will be used."
     dictEN[MSG_GET_REGION_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain region list from remote server. The expired local cached data will be used."
     dictEN[MSG_GET_API_DETAIL_METADATA_FROM_REMOTE_FAILED_TIP] = "Failed to obtain API details from remote server. The expired local cached data will be used."
+    dictEN[MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR] = "Origin metadata file failed integrity check. Cause: %s"
+    dictEN[MSG_ORIGIN_META_FILE_CHECK_SHA256_VALUE_ERROR] = "Origin metadata file failed integrity check."
+    dictEN[MSG_VERSION_LIST_GET_FAILED_ERROR] = "Failed to obtain version list. Cause: %s"
+    dictEN[MSG_GET_VERSION_LIST_FROM_REMOTE_FAILED_TIP] = "Failed to obtain version list from remote server. The expired local cached data will be used."
 }
 
 func openApiDictEN() {

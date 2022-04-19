@@ -10,7 +10,6 @@ import (
 )
 
 func TestParseCustomParamValue(t *testing.T) {
-    SetInnerFlag()
     context := initializeNewCLIContext()
     prepareAkSkProfileForTest()
     userParams := meta.UserParams{

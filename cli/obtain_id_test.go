@@ -19,7 +19,6 @@ var (
 )
 
 func TestSetDomainIdByRemote(t *testing.T) {
-    SetInnerFlag()
     context := initializeNewCLIContext()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
     setDomainIdByRemote(context, tmpProfile, regionValue)
@@ -30,7 +29,6 @@ func TestSetDomainIdByRemote(t *testing.T) {
 }
 
 func TestSetProjectIdByRemote(t *testing.T) {
-    SetInnerFlag()
     context := initializeNewCLIContext()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
     setProjectIdByRemote(context, tmpProfile, regionValue)
@@ -41,7 +39,6 @@ func TestSetProjectIdByRemote(t *testing.T) {
 }
 
 func TestGetParentProjectIdFromRemote(t *testing.T) {
-    SetInnerFlag()
     context := initializeNewCLIContext()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
     projectIdFromRemote, projectIdContext, err := getParentProjectIdFromRemote(context, tmpProfile, regionValue)
@@ -51,7 +48,6 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
 }
 
 func TestGetProjectIdsFromRemote(t *testing.T) {
-    SetInnerFlag()
     context := initializeNewCLIContext()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
     projectIdsFromRemote := getProjectIdsFromRemote(context, tmpProfile, regionValue)
@@ -59,7 +55,6 @@ func TestGetProjectIdsFromRemote(t *testing.T) {
 }
 
 func TestCreateProjectId(t *testing.T) {
-    SetInnerFlag()
     context := initializeNewCLIContext()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
     projectId, err := createProjectId(context, tmpProfile, regionValue)
@@ -68,7 +63,6 @@ func TestCreateProjectId(t *testing.T) {
 }
 
 func TestGetPublicRegionList(t *testing.T) {
-    SetInnerFlag()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
     publicRegionList, err := getPublicRegionList(tmpProfile, regionValue)
     assert.NotNil(t, err)

@@ -7,12 +7,12 @@ import (
 
 type CLIRequest struct {
     Scheme           string      `yaml:"scheme"` // 传输协议 HTTP HTTPS
-    Host             string      `yaml:"host"`   // api 的终端节点 主机
     Path             string      `yaml:"path"`   // api 资源路径
     Method           string      `yaml:"method"` // 请求方法
     Query            string      `yaml:"query"`  // 查询参数
     Body             interface{} `yaml:"body"`   // body 体
     XApiExplorerAuth bool        `yaml:"x-apiexplorer-auth"`
+    Host             string // api 的终端节点 主机
     AuthMode         AuthMode
     Headers          UserParams
     Cookie           UserParams
@@ -86,22 +86,19 @@ type ServiceList struct {
 
 type OperationList struct {
     UpdateTime int64                          `json:"updateTime"`
-    IsMultiple bool                           `json:"isMultiple"`
     ApiList    map[string]OperationDefinition `json:"apiList,omitempty"`
 }
 
-type OperationDefinition struct {
-    Name             string
-    Versions         []string
-    Suggests         map[string]string
-    RegionVersionMap map[string][]string
+type VersionList struct {
+    UpdateTime  int64    `json:"updateTime"`
+    IsMultiple  bool     `json:"isMultiple"`
+    VersionList []string `json:"versionList,omitempty"`
 }
 
-type ApiRegionList struct {
-    Service    string   `json:"service"`
-    ApiName    string   `json:"apiName"`
-    RegionList []string `json:"regionList"`
-    UpdateTime int64    `json:"updateTime"`
+type OperationDefinition struct {
+    Name     string
+    Versions []string
+    Suggests map[string]string
 }
 
 type EndpointDefinition struct {
@@ -123,36 +120,47 @@ var (
     EnvType                       = "beta"
     HelpInfoListExpireTime  int64 = 60
     TemplateExpireTime      int64 = 60
-    RegionListExpireTime    int64 = 60
     OperationListExpireTime int64 = 60
     EndpointExpireTime      int64 = 60
+    VersionExpireTime       int64 = 60
 )
 
 const (
-    ServiceListFile    = "services.json"
-    ServiceListCnFile  = "services_cn.json"
-    ServiceListEnFile  = "services_en.json"
-    TimeRecordFile     = "timeRecord.json"
-    ApiListFile        = "apis.json"
-    ApiListCnFile      = "apis_cn.json"
-    ApiListEnFile      = "apis_en.json"
-    EndpointFile       = "endpoint.json"
-    EndpointsCnFile    = "endpoints_cn.json"
-    EndpointsEnFile    = "endpoints_en.json"
-    RegionListFile     = "regionlist"
-    RegionListDir      = "region_list"
-    logPathName        = "log"
-    MetadataName       = "metaRepo"
-    TemplateMeta       = "template"
-    BetaEnvironment    = "beta"
-    YamlSuffix         = ".yaml"
-    JsonSuffix         = ".json"
-    BckSuffix          = ".bck"
-    ApiTypeParam       = "api"
-    SystemTypeParam    = "sys"
-    SysAndApiTypeParam = "both"
-    CommonFormat       = "common"
-    PasswordFormat     = "password"
+    ServiceListFile         = "services.json"
+    ServiceListCnFile       = "services_cn.json"
+    ServiceListEnFile       = "services_en.json"
+    ServiceListOriginCnFile = "services_origin_cn.json"
+    ServiceListOriginEnFile = "services_origin_en.json"
+    TimeRecordFile          = "timeRecord.json"
+    VersionsCnFile          = "versions_cn.json"
+    VersionsEnFile          = "versions_en.json"
+    VersionsOriginCnFile    = "versions_origin_cn.json"
+    VersionsOriginEnFile    = "versions_origin_en.json"
+    ApiListFile             = "apis.json"
+    ApiListCnFile           = "apis_cn.json"
+    ApiListEnFile           = "apis_en.json"
+    ApiListOriginCnFile     = "apis_origin_cn.json"
+    ApiListOriginEnFile     = "apis_origin_en.json"
+    EndpointFile            = "endpoint.json"
+    EndpointsCnFile         = "endpoints_cn.json"
+    EndpointsEnFile         = "endpoints_en.json"
+    EndpointsOriginCnFile   = "endpoints_origin_cn.json"
+    EndpointsOriginEnFile   = "endpoints_origin_en.json"
+    RegionListFile          = "regionlist"
+    RegionListDir           = "region_list"
+    logPathName             = "log"
+    OnlineMetaRepo          = "metaRepo"
+    OfflineMetaRepo         = "metaOrigin"
+    TemplateMeta            = "template"
+    BetaEnvironment         = "beta"
+    YamlSuffix              = ".yaml"
+    JsonSuffix              = ".json"
+    BckSuffix               = ".bck"
+    ApiTypeParam            = "api"
+    SystemTypeParam         = "sys"
+    SysAndApiTypeParam      = "both"
+    CommonFormat            = "common"
+    PasswordFormat          = "password"
 )
 
 type AuthMode string
@@ -171,8 +179,8 @@ const (
     ServiceCacheType   CacheType = "FC_SERVICES"
     OperationCacheType CacheType = "FC_OPERATION"
     ParamCacheType     CacheType = "FC_PARAMS"
-    RegionCacheType    CacheType = "FC_REGION"
     EndpointCacheType  CacheType = "FC_ENDPOINT"
+    VersionCacheType   CacheType = "FC_VERSION"
 )
 
 var (
@@ -180,10 +188,10 @@ var (
         ServiceCacheType:   HelpInfoListExpireTime,
         OperationCacheType: OperationListExpireTime,
         ParamCacheType:     TemplateExpireTime,
-        RegionCacheType:    RegionListExpireTime,
         EndpointCacheType:  EndpointExpireTime,
+        VersionCacheType:   VersionExpireTime,
     }
 
-    apiNeedClearFileList     = []string{ApiListFile, ApiListCnFile, ApiListEnFile, EndpointFile, EndpointsCnFile, EndpointsEnFile}
+    apiNeedClearFileList     = []string{ApiListFile, ApiListCnFile, ApiListEnFile, EndpointFile, EndpointsCnFile, EndpointsEnFile, VersionsCnFile, VersionsEnFile}
     serviceNeedClearFileList = []string{ServiceListFile, ServiceListCnFile, ServiceListEnFile}
 )

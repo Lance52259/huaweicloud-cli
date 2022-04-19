@@ -88,7 +88,6 @@ func TestOptionHelpWithFalseParam(t *testing.T) {
 }
 
 func TestServiceSupport(t *testing.T) {
-    SetInnerFlag()
     write.Reset()
     params := meta.UserParams{
         config.ReadTimeoutWithCli:    &meta.UserParamValue{Value: "5", HasParsed: true},
@@ -101,7 +100,6 @@ func TestServiceSupport(t *testing.T) {
 }
 
 func TestSystemHelp(t *testing.T) {
-    SetInnerFlag()
     write.Reset()
     params := meta.UserParams{
         config.ReadTimeoutWithCli:    &meta.UserParamValue{Value: "5", HasParsed: true},
@@ -202,38 +200,22 @@ func TestIsHiddenParam(t *testing.T) {
 }
 
 func TestAssociationService(t *testing.T) {
-    SetInnerFlag()
     write.Reset()
     operationList := &meta.OperationList{
         ApiList: map[string]meta.OperationDefinition{
-            "addcorppattern": {
-                Name:             "AddCorpPattern",
-                Versions:         []string{"v1"},
-                RegionVersionMap: map[string][]string{"cn-xx-2": {"v1"}},
-            },
-            "addfacesbybase64": {
-                Name:             "AddFacesByBase64",
-                Versions:         []string{"v2"},
-                RegionVersionMap: map[string][]string{"cn-xx-2": {"v2"}},
-            },
-        },
-        IsMultiple: true,
-    }
-
-    AssociationService(write, operationList, "HWCloudCliTest", "Add")
+            "addcorppattern":   {Name: "AddCorpPattern", Versions: []string{"v1"}},
+            "addfacesbybase64": {Name: "AddFacesByBase64", Versions: []string{"v2"}}}}
+    command := &Command{service: "HWCloudCliTest", operation: "Add", isMultiple: true, operationList: operationList}
+    AssociationService(write, command)
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "AddCorpPattern")
         assert.Contains(t, write.String(), "AddFacesByBase64")
     }
-    operationList.ApiList = map[string]meta.OperationDefinition{
-        "showkeystonemetadatafile": {
-            Name:             "ShowKeystoneMetadataFile",
-            Versions:         []string{"v2", "v1"},
-            RegionVersionMap: map[string][]string{"cn-xx-2": {"v1", "v2"}},
-        },
-    }
-    operationList.IsMultiple = true
-    AssociationService(write, operationList, "HWCloudCliTest", "ShowKeystone")
+
+    command.operationList = &meta.OperationList{ApiList: map[string]meta.OperationDefinition{
+        "showkeystonemetadatafile": {Name: "ShowKeystoneMetadataFile", Versions: []string{"v2", "v1"}}}}
+    command.operation = "ShowKeystone"
+    AssociationService(write, command)
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v1")
         assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v2")
@@ -262,11 +244,11 @@ func TestMetaCmdHelp(t *testing.T) {
 }
 
 func TestWriteLocalCache(t *testing.T) {
-    SetInnerFlag()
     fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListFile)
-    servicesFromRemote, err := getServicesFromRemote(config.ServicesUrl)
+    services, err := getServicesFromRemote()
     assert.Nil(t, err)
-    writeLocalCache(fileName, servicesFromRemote)
+    writeLocalCache(fileName, services)
+    assert.True(t, true)
 }
 
 func TestUserParamSliceLess(t *testing.T) {
@@ -316,4 +298,30 @@ func TestPrintCLILogo(t *testing.T) {
     write.Reset()
     printCLILogo(write)
     assert.Contains(t, write.String(), "Welcome to HCloud CLI!")
+}
+
+func TestGetYamlName(t *testing.T) {
+    operationSlice := []string{"test", "v1"}
+    name, err := getYamlName(operationSlice, true, false)
+    assert.Nil(t, err)
+    assert.Equal(t, "test_v1_cn.yaml", name)
+    name, err = getYamlName(operationSlice, true, true)
+    assert.Nil(t, err)
+    assert.Equal(t, "test_v1_origin_cn.yaml", name)
+    name, err = getYamlName(operationSlice, false, false)
+    assert.Nil(t, err)
+    assert.Equal(t, "test_cn.yaml", name)
+    name, err = getYamlName(operationSlice, false, true)
+    assert.Nil(t, err)
+    assert.Equal(t, "test_origin_cn.yaml", name)
+    name, err = getYamlName(operationSlice, false, false)
+    assert.Nil(t, err)
+    assert.Equal(t, "test_cn.yaml", name)
+    name, err = getYamlName(operationSlice, false, true)
+    assert.Nil(t, err)
+    assert.Equal(t, "test_origin_cn.yaml", name)
+    _, err = getYamlName([]string{"test"}, true, false)
+    assert.NotNil(t, err)
+    _, err = getYamlName([]string{"test"}, true, true)
+    assert.NotNil(t, err)
 }

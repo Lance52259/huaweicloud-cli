@@ -57,7 +57,7 @@ func SetDefaultPath() error {
         return err
     }
     setRootPath(filepath.Join(homePath, ".hcloud"))
-    setMetadataPath(filepath.Join(GetRootPath(), MetadataName))
+    setMetadataPath(filepath.Join(GetRootPath(), OnlineMetaRepo))
     setTemplateMetaPath(filepath.Join(GetMetadataPath(), TemplateMeta))
     setLogPath(filepath.Join(GetRootPath(), logPathName))
     return nil
@@ -92,14 +92,15 @@ func removeRegionList(apiPath string) bool {
             util.RemovePath(filepath.Join(regionFilePath, regionFile.Name()))
         }
     }
+    removeDirIfEmpty(regionFilePath)
     return true
 }
 
 // 删除模板元数据目录下的所有缓存数据
 func removeTemplate() bool {
     cleanResult := true
-
-    templatePath, err := ioutil.ReadDir(GetTemplateMetaPath())
+    templateMetaPath := GetTemplateMetaPath()
+    templatePath, err := ioutil.ReadDir(templateMetaPath)
     if err != nil {
         if os.IsNotExist(err) {
             return true
@@ -112,7 +113,7 @@ func removeTemplate() bool {
     }
     var tempFilePath string
     for _, serviceDir := range templatePath {
-        tempFilePath = filepath.Join(GetTemplateMetaPath(), serviceDir.Name())
+        tempFilePath = filepath.Join(templateMetaPath, serviceDir.Name())
         servicePath, err := ioutil.ReadDir(tempFilePath)
         if err != nil {
             if os.IsNotExist(err) {
@@ -125,16 +126,16 @@ func removeTemplate() bool {
             cleanResult = false
             continue
         }
-
         apiPath := GetServicePath(serviceDir.Name())
         if !removeServiceTemplate(servicePath, apiPath) && cleanResult {
             cleanResult = false
         }
     }
+    removeDirIfEmpty(templateMetaPath)
     return cleanResult
 }
 
-// 删除服务列表缓存数据\.hcloud\metaRepo\template\xxx\目录下的 xxx_xx_regionxx_xx.yaml; apis[_xx].json; region_list文件夹下的文件
+// 删除服务列表缓存数据\.hcloud\metaRepo\template\xxx\目录下的 xxx_xx_regionxx_xx.yaml; apis[_xx].json; versions_xx.json; endpoints_xx.json; region_list文件夹下的文件
 func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
     cleanResult := true
     for _, apiFile := range servicePath {
@@ -148,12 +149,22 @@ func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
             }
         }
     }
+    removeDirIfEmpty(apiPath)
     return cleanResult
+}
+
+// 若当前目录为空，则删除目录
+func removeDirIfEmpty(path string) {
+    apiListPath, err := ioutil.ReadDir(path)
+    if err == nil && len(apiListPath) == 0 {
+        util.RemovePath(path)
+    }
 }
 
 // 删除服务列表缓存数据\.hcloud\metaRepo\service[_xx].json
 func removeSystemCache() bool {
-    metaPath, err := ioutil.ReadDir(GetMetadataPath())
+    metadataPath := GetMetadataPath()
+    metaPath, err := ioutil.ReadDir(metadataPath)
     if err != nil {
         if os.IsNotExist(err) {
             return true
@@ -167,9 +178,10 @@ func removeSystemCache() bool {
     }
     for _, subMeta := range metaPath {
         if !subMeta.IsDir() && util.IsElemInSlice(subMeta.Name(), serviceNeedClearFileList) {
-            util.RemovePath(filepath.Join(GetMetadataPath(), subMeta.Name()))
+            util.RemovePath(filepath.Join(metadataPath, subMeta.Name()))
         }
     }
+    removeDirIfEmpty(metadataPath)
     return true
 }
 
@@ -194,5 +206,38 @@ func SetMetaExpireTime() {
                 cliDataExpireTime[key] = 60 * 60 * 24 // one day
             }
         }
+    }
+}
+
+// 更新本地endpoint列表文件内容
+func RefreshLocalCache(service string, cacheType CacheType, date CliData) {
+    var fileName string
+    switch cacheType {
+    case OperationCacheType:
+        apiListName := ApiListCnFile
+        if util.RequestHeaderLang == util.RequestHeaderEn {
+            apiListName = ApiListEnFile
+        }
+        fileName = GetFullFileName(service, apiListName)
+    case VersionCacheType:
+        versionListName := VersionsCnFile
+        if util.RequestHeaderLang == util.RequestHeaderEn {
+            versionListName = VersionsEnFile
+        }
+        fileName = GetFullFileName(service, versionListName)
+    case EndpointCacheType:
+        endpointsName := EndpointsCnFile
+        if util.RequestHeaderLang == util.RequestHeaderEn {
+            endpointsName = EndpointsEnFile
+        }
+        fileName = GetFullFileName(service, endpointsName)
+    default:
+        return
+    }
+    servicePath := GetServicePath(service)
+    err := util.MakeDirIfNotExist(servicePath)
+    if err == nil {
+        newCache := NewFileCache(cacheType, fileName, date, true)
+        newCache.Write()
     }
 }

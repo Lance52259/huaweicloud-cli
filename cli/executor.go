@@ -14,7 +14,6 @@ import (
     "net/http"
     "os"
     "path/filepath"
-    "sort"
     "strconv"
     "strings"
 )
@@ -125,22 +124,21 @@ func initObsOperation(command *Command) {
 func constructCommand(command *Command, region *meta.UserParamValue, regionIndex int) error {
     command.commandType = service
     var err error
-    if err = checkRegion(command, region.Value, regionIndex); err != nil {
+    if err = isRegionValid(command, region.Value, regionIndex); err != nil {
         return err
     }
-    // 根据region信息添加接口版本信息
-    addApiVersionInfo(command, region.Value)
-    util.SetCliLoggerFormat(command.service, command.operation)
-    if command.definition, err = getProductTemplate(command, region); err != nil {
+    if command.definition, err = getProductTemplate(command); err != nil {
         util.CliLogError(err)
         return err
     }
+    // yaml不以reigon区分,则无法从中获取host,需要手动赋值来自于endpoints的command.host
+    command.definition.Request.Host = command.host
     command.setServiceCustomOperation()
     return nil
 }
 
 // 校验获取的region是否当前接口可用
-func checkRegion(command *Command, region string, regionIndex int) error {
+func isRegionValid(command *Command, region string, regionIndex int) error {
     if region == util.NullString {
         if command.isHelp {
             return nil
@@ -153,90 +151,65 @@ func checkRegion(command *Command, region string, regionIndex int) error {
         }
         return util.UseError.FormatError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
     }
-
-    regionList, isLocal, err := getApiRegionList(command)
+    endpointList, isLocal, err := getServiceEndpoints(command)
     if err != nil {
         util.CliLogError(err)
         return err
     }
 
-    if util.IsElemInSlice(region, regionList.RegionList) {
+    if checkRegionValid(command, endpointList, region) {
         return nil
     }
     if !isLocal {
-        return getRegionErrorMessage(regionList.RegionList, regionIndex)
+        return getRegionErrorMessage(endpointList, regionIndex)
     }
-    remoteRegionList, err := getApiRegionListFromRemote(command, config.RegionListUrl, strings.Split(command.operation, util.RefSeparator))
+    remoteEndpointList, err := getEndpointsFromRemote(command)
     if err != nil {
         util.CliLogError(err)
         return err
     }
-
-    regionListPath := filepath.Join(meta.GetServicePath(command.service), meta.RegionListDir)
-    if err = util.MakeDirIfNotExist(regionListPath); err == nil {
-        suffix := getTemplateNamePrefix(meta.RegionListFile, strings.Split(command.operation, util.RefSeparator))
-        fileName := filepath.Join(meta.GetServicePath(command.service), meta.RegionListDir, suffix+meta.JsonSuffix)
-        newCache := meta.NewFileCache(meta.RegionCacheType, fileName, remoteRegionList, true)
-        newCache.Write()
-    }
-    if util.IsElemInSlice(region, remoteRegionList.RegionList) {
+    meta.RefreshLocalCache(command.service, meta.EndpointCacheType, remoteEndpointList)
+    if checkRegionValid(command, remoteEndpointList, region) {
         return nil
     }
-    return getRegionErrorMessage(remoteRegionList.RegionList, regionIndex)
+    return getRegionErrorMessage(remoteEndpointList, regionIndex)
 }
 
-// 根据用户输入的接口名和region，拼接接口的版本信息
-func addApiVersionInfo(command *Command, region string) {
-    split := strings.Split(command.operation, util.RefSeparator)
-    if len(split) != 1 {
-        return
+// 判断当前region值是否包含在endpoint列表中
+func checkRegionValid(command *Command, endpoints *meta.EndpointList, currentRegion string) bool {
+    hostRegion := currentRegion
+    if util.InnerFlag && strings.EqualFold(command.service, iamServer) {
+        // hostRegion标识实际用来获取host的region;若调用beta环境的是iam服务,则region正常检验,但只能使用此region对应的host
+        hostRegion = defaultRegionValue
     }
-    var targetVersion string
-    if region == util.NullString {
-        if len(command.operationDefinition.Versions) == 0 {
-            return
+    var regionValid bool
+    for _, definition := range endpoints.GroupList {
+        if definition.Region == currentRegion {
+            regionValid =  true
         }
-        sort.Sort(sort.Reverse(sort.StringSlice(command.operationDefinition.Versions)))
-        targetVersion = command.operationDefinition.Versions[0]
-        // 用户未传入region时，拼接该接口的Versions中第一个版本号，即最新的版本号
-        if !command.isAutoComplete && command.isMultiple {
-            util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, split[0], targetVersion, split[0]))
-        }
-        command.operation += util.RefSeparator + targetVersion
-    } else {
-        if len(command.operationDefinition.RegionVersionMap) == 0 {
-            return
-        }
-        if regions, ok := command.operationDefinition.RegionVersionMap[region]; ok && len(regions) > 0 {
-            sort.Sort(sort.Reverse(sort.StringSlice(regions)))
-            targetVersion = regions[0]
-            // 用户未传入版本号时，拼接其第一个版本号，即最新的版本号
-            if !command.isAutoComplete && command.isMultiple && len(regions) > 1 {
-                util.Warnln(util.GetMessageWithThreeParam(util.MSG_MULTIPLE_VERSION_OPERATION_TIP, split[0], targetVersion, split[0]))
-            }
-            command.operation += util.RefSeparator + targetVersion
+        if  definition.Region == hostRegion  {
+            command.host = definition.Endpoint
         }
     }
+    return regionValid
 }
 
 // 获取region报错信息
-func getRegionErrorMessage(regionList []string, regionIndex int) error {
-    var regionStr string
-    for _, tempRegion := range regionList {
-        regionStr = regionStr + util.NewlineSeparator + tempRegion
-    }
+func getRegionErrorMessage(endpoints *meta.EndpointList, regionIndex int) error {
+    regions := getRegionsFromEndpoints(endpoints)
     if regionIndex != config.RegionInCommandMark {
         // 如果有cli-region标识，提示cli-region参数不正确
-        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, regionStr))
+        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED,
+            config.RegionWithCli, util.NewlineSeparator+strings.Join(regions, util.NewlineSeparator)))
     }
-    return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region, regionStr))
+    return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region,
+        util.NewlineSeparator+strings.Join(regions, util.NewlineSeparator)))
 }
 
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
 // int返回值：-2标识其来自于命令行中的--cli-region；-1标识其来自于配置项；0标识其来自于命令行中的--region
 func getRegionForYaml(command *Command, params meta.UserParams) (*meta.UserParamValue, int, error) {
     regionKey, regionValue := config.GetReservedParamValueAndWarning(params, config.Region, command.isAutoComplete)
-
     if (regionKey == config.RegionWithCli && regionValue.Value != util.NullString) ||
         (regionKey == config.RegionWithCli && regionValue.Value == util.NullString && !command.isAutoComplete) {
         // 命令中有cli-region时,直接返回cli-region的值,并获得cli-region的标识值-2,方便校验region时的错误提示
@@ -948,6 +921,7 @@ func processServiceCommand(context *Context) {
         buildTempProfile(context, regionValue)
     }
 
+    originOperation := context.command.operation
     if !checkServiceAndOperation(context) {
         return
     }
@@ -956,8 +930,6 @@ func processServiceCommand(context *Context) {
         util.Errorln(getRegionErr)
         return
     }
-    originOperation := context.command.operation
-
     if err := constructCommand(context.command, regionValue, regionIndex); err != nil {
         util.Errorln(err)
         return
