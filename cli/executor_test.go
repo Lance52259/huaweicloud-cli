@@ -501,15 +501,15 @@ func TestCheckRegionValid(t *testing.T) {
     command := &Command{}
     endpoints := &meta.EndpointList{GroupList: []meta.EndpointDefinition{
         {Region: defaultRegionValue, Endpoint: "test.aa.com", GroupId: "xx"}, {Region: "bb", Endpoint: "test.bb.com", GroupId: "xxx"}}}
-    valid := checkRegionValid(command, endpoints, defaultRegionValue)
+    valid := assignHostIfRegionValid(command, endpoints, defaultRegionValue)
     assert.True(t, valid)
-    valid = checkRegionValid(command, endpoints, "ww")
+    valid = assignHostIfRegionValid(command, endpoints, "ww")
     assert.False(t, valid)
     command.service = iamServer
-    valid = checkRegionValid(command, endpoints, "bb")
+    valid = assignHostIfRegionValid(command, endpoints, "bb")
     assert.True(t, valid)
     assert.Equal(t, "test.aa.com", command.host)
-    valid = checkRegionValid(command, endpoints, "ww")
+    valid = assignHostIfRegionValid(command, endpoints, "ww")
     assert.False(t, valid)
 }
 

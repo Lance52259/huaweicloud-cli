@@ -102,7 +102,7 @@ func (operationList *OperationList) Parse(dataByte []byte) (updateTime int64, er
             return updateTime, fmt.Errorf("no APIs available in the metadata file")
         }
         for _, v := range operationList.ApiList {
-            if v.Name == util.NullString || v.Suggests == nil {
+            if v.Name == util.NullString || v.Versions == nil || v.Suggests == nil {
                 return updateTime, fmt.Errorf("API metadata format is invalid")
             }
         }
@@ -124,20 +124,6 @@ func (endpointList *EndpointList) Parse(dataByte []byte) (updateTime int64, err 
             return updateTime, fmt.Errorf("no endpoint available in the metadata file")
         }
         updateTime = endpointList.UpdateTime
-    }
-    return updateTime, err
-}
-
-// 将VersionList解析成byte数组
-func (versionList *VersionList) GetBytes() ([]byte, error) {
-    versionList.UpdateTime = time.Now().Unix()
-    return util.ToDefaultStyleByte(versionList)
-}
-
-// 将byte数组解析成VersionList类型
-func (versionList *VersionList) Parse(dataByte []byte) (updateTime int64, err error) {
-    if err = json.Unmarshal(dataByte, versionList); err == nil {
-        updateTime = versionList.UpdateTime
     }
     return updateTime, err
 }

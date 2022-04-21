@@ -304,7 +304,7 @@ func upgrade() error {
         err = decompressTargzFile(tempPath)
     } else {
         err = fmt.Errorf(util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR)))
+        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR))))
     }
 
     if err != nil {

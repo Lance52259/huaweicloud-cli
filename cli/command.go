@@ -17,7 +17,6 @@ type Command struct {
     commandType         CmdType                                      // 命令类型 系统命令 业务命令
     service             string                                       // 服务名称
     serviceCategory     string                                       // 服务类别
-    serviceVersions     *meta.VersionList                            // 服务版本
     isMultiple          bool                                         // 服务是否是多版本
     operation           string                                       // 具体操作
     hasProjectIdParam   bool                                         // 接口的project_id参数含义是否与系统参数project-id相同
@@ -26,7 +25,6 @@ type Command struct {
     isHelp              bool                                         // 是否是 帮助命令
     isAutoComplete      bool                                         // 是否是 自动补全
     host                string                                       // 从endpoint列表中根据region获取的host值
-    operationList       *meta.OperationList                          // 当前服务支持的operation列表
     Output              *util.OutputInfo                             // 输出格式相关的信息
     customProfile       *config.Profile                              // 记录保存了custom参数的profile
     jsonInputInfo       *jsonInputInfo                               // jsonInput结构体
@@ -43,17 +41,11 @@ func printServiceInfo(service string, write io.Writer) {
 }
 
 func printServiceOperations(command *Command, write io.Writer) error {
-    versionList, _, err := getServiceVersions(command)
-    if err != nil {
-        return err
-    }
-    command.serviceVersions = versionList
-    command.isMultiple = versionList.IsMultiple
     operations, _, err := getServiceOperations(command)
     if err != nil {
         return err
     }
-    operationList := getParamMessage(operations, command.isMultiple)
+    operationList := getParamMessage(operations)
     util.WritePrint(write, "%s\n", "Available Operations:")
     if err = sliceColumnPrint(operationList); err != nil {
         for _, operation := range operationList {
@@ -65,10 +57,10 @@ func printServiceOperations(command *Command, write io.Writer) error {
     return nil
 }
 
-func getParamMessage(operations *meta.OperationList, isMultiple bool) []string {
+func getParamMessage(operations *meta.OperationList) []string {
     var version string
     var operationList []string
-    if !isMultiple {
+    if !operations.IsMultiple {
         for _, opeDef := range operations.ApiList {
             operationList = append(operationList, opeDef.Name)
         }
@@ -87,10 +79,10 @@ func getParamMessage(operations *meta.OperationList, isMultiple bool) []string {
     return operationList
 }
 
-func getParamSuggests(operations *meta.OperationList, isMultiple bool) []prompt.Suggest {
+func getParamSuggests(operations *meta.OperationList) []prompt.Suggest {
     var version string
     var operationList []prompt.Suggest
-    if !isMultiple {
+    if !operations.IsMultiple {
         for _, opeDef := range operations.ApiList {
             operationList = append(operationList, prompt.Suggest{Text: opeDef.Name, Description: getParamDescription(opeDef)})
         }

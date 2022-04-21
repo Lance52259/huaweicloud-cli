@@ -55,6 +55,7 @@ const (
     latestVersion         = "latest/"
     MultiOperStandardLen  = 2
     ShaSuffix             = ".sha256"
+    groupsStr             = "groups"
 )
 
 var (

@@ -6,6 +6,7 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "os"
     "path/filepath"
     "sort"
     "testing"
@@ -205,17 +206,17 @@ func TestAssociationService(t *testing.T) {
         ApiList: map[string]meta.OperationDefinition{
             "addcorppattern":   {Name: "AddCorpPattern", Versions: []string{"v1"}},
             "addfacesbybase64": {Name: "AddFacesByBase64", Versions: []string{"v2"}}}}
-    command := &Command{service: "HWCloudCliTest", operation: "Add", isMultiple: true, operationList: operationList}
-    AssociationService(write, command)
+    command := &Command{service: "HWCloudCliTest", operation: "Add", isMultiple: true}
+    AssociationService(write, command, operationList)
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "AddCorpPattern")
         assert.Contains(t, write.String(), "AddFacesByBase64")
     }
 
-    command.operationList = &meta.OperationList{ApiList: map[string]meta.OperationDefinition{
-        "showkeystonemetadatafile": {Name: "ShowKeystoneMetadataFile", Versions: []string{"v2", "v1"}}}}
+    operationList.ApiList = map[string]meta.OperationDefinition{
+        "showkeystonemetadatafile": {Name: "ShowKeystoneMetadataFile", Versions: []string{"v2", "v1"}}}
     command.operation = "ShowKeystone"
-    AssociationService(write, command)
+    AssociationService(write, command, operationList)
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v1")
         assert.Contains(t, write.String(), "ShowKeystoneMetadataFile/v2")
@@ -248,7 +249,9 @@ func TestWriteLocalCache(t *testing.T) {
     services, err := getServicesFromRemote()
     assert.Nil(t, err)
     writeLocalCache(fileName, services)
-    assert.True(t, true)
+    _, err = os.Stat(fileName)
+    assert.Nil(t, err)
+    util.RemovePath(fileName)
 }
 
 func TestUserParamSliceLess(t *testing.T) {

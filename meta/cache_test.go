@@ -126,46 +126,46 @@ func TestFileCacheUpdateTime(t *testing.T) {
 }
 
 func TestFileCacheIsExpired(t *testing.T) {
-    versionsTemp := VersionList{
-        IsMultiple:  false,
-        UpdateTime:  158,
-        VersionList: []string{"v3", "v2"},
+    endpointsTemp := EndpointList{
+        Service:    "test",
+        UpdateTime: 158,
+        GroupList:  []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoint: "aa.xx.com"}, {Region: "bb", GroupId: "xxx", Endpoint: "bb.xxx.com"}},
     }
 
-    regionBytes, err := util.ToDefaultStyleByte(versionsTemp)
+    endpointsBytes, err := util.ToDefaultStyleByte(endpointsTemp)
     assert.Nil(t, err)
     if err != nil {
         return
     }
 
-    filePath := "versions_cn.json"
-    err = ioutil.WriteFile(filePath, regionBytes, 0600)
+    filePath := "endpoints_cn.json"
+    err = ioutil.WriteFile(filePath, endpointsBytes, 0600)
     assert.Nil(t, err)
     if err != nil {
         return
     }
 
-    fCache := NewFileCache(VersionCacheType, filePath, &VersionList{}, false)
+    fCache := NewFileCache(EndpointCacheType, filePath, &EndpointList{}, false)
     err = fCache.Load()
     assert.Nil(t, err)
 
-    versionInfo, ok := fCache.Data.(*VersionList)
+    endpointInfo, ok := fCache.Data.(*EndpointList)
     assert.True(t, ok)
     if !ok {
         util.RemovePath(filePath)
         return
     }
-    assert.Equal(t, []string{"v3", "v2"}, versionInfo.VersionList)
+    assert.Equal(t, endpointsTemp.GroupList, endpointInfo.GroupList)
     assert.True(t, fCache.IsExpired())
     fCache.Write()
 
     err = fCache.Load()
     assert.Nil(t, err)
 
-    versionInfo, ok = fCache.Data.(*VersionList)
+    endpointInfo, ok = fCache.Data.(*EndpointList)
     assert.True(t, ok)
     if ok {
-        assert.Equal(t, []string{"v3", "v2"}, versionInfo.VersionList)
+        assert.Equal(t, endpointsTemp.GroupList, endpointInfo.GroupList)
         assert.False(t, fCache.IsExpired())
     }
     util.RemovePath(filePath)

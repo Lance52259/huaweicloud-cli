@@ -407,6 +407,8 @@ func TestCompleteParamValues(t *testing.T) {
     if err != nil {
         return
     }
+    assert.Len(t, endpoints.GroupList, 1)
+    assert.Equal(t, tmpRegion.Value, endpoints.GroupList[0].Region)
     command.host, err = getHostByRegion(tmpRegion.Value, endpoints)
     assert.Nil(t, err)
     if err != nil {

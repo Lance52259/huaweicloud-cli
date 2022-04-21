@@ -146,12 +146,13 @@ func TestPrintServiceOperations(t *testing.T) {
 
 func TestGetParamMessage(t *testing.T) {
     operationList := &meta.OperationList{
+        IsMultiple: true,
         ApiList: map[string]meta.OperationDefinition{
             "get":    {Name: "get", Versions: []string{"v1", "v2"}},
             "delete": {Name: "delete", Versions: []string{"v2", "v1"}},
             "post":   {Name: "post", Versions: []string{"v1"}}}}
 
-    result := getParamMessage(operationList, true)
+    result := getParamMessage(operationList)
     expected := []string{
         "delete/v1",
         "delete/v2",
@@ -161,13 +162,15 @@ func TestGetParamMessage(t *testing.T) {
     }
     assert.Equal(t, expected, result)
 
-    result = getParamMessage(operationList, false)
+    operationList.IsMultiple = false
+    result = getParamMessage(operationList)
     expected = []string{"delete", "get", "post"}
     assert.Equal(t, expected, result)
 }
 
 func TestGetParamSuggests(t *testing.T) {
     operationList := &meta.OperationList{
+        IsMultiple: true,
         ApiList: map[string]meta.OperationDefinition{
             "get": {
                 Name:     "get",
@@ -186,7 +189,7 @@ func TestGetParamSuggests(t *testing.T) {
         },
     }
 
-    result := getParamSuggests(operationList, true)
+    result := getParamSuggests(operationList)
     expected := []prompt.Suggest{
         {Text: "delete/v2", Description: "delete v2 function"},
         {Text: "delete/v1", Description: "delete v1 function"},
@@ -196,7 +199,8 @@ func TestGetParamSuggests(t *testing.T) {
     }
     assert.ElementsMatch(t, expected, result)
 
-    result = getParamSuggests(operationList, false)
+    operationList.IsMultiple = false
+    result = getParamSuggests(operationList)
     expected = []prompt.Suggest{
         {Text: "get", Description: "get"},
         {Text: "delete", Description: "delete v2 function"},

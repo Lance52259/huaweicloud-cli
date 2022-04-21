@@ -135,7 +135,7 @@ func removeTemplate() bool {
     return cleanResult
 }
 
-// 删除服务列表缓存数据\.hcloud\metaRepo\template\xxx\目录下的 xxx_xx_regionxx_xx.yaml; apis[_xx].json; versions_xx.json; endpoints_xx.json; region_list文件夹下的文件
+// 删除服务列表缓存数据\.hcloud\metaRepo\template\xxx\目录下的 xxx_xx_regionxx_xx.yaml; apis[_xx].json; endpoints_xx.json; region_list文件夹下的文件
 func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
     cleanResult := true
     for _, apiFile := range servicePath {
@@ -209,35 +209,28 @@ func SetMetaExpireTime() {
     }
 }
 
-// 更新本地endpoint列表文件内容
+// 更新本地operation/endpoint列表文件内容
 func RefreshLocalCache(service string, cacheType CacheType, date CliData) {
     var fileName string
     switch cacheType {
     case OperationCacheType:
-        apiListName := ApiListCnFile
+        fileName = ApiListCnFile
         if util.RequestHeaderLang == util.RequestHeaderEn {
-            apiListName = ApiListEnFile
+            fileName = ApiListEnFile
         }
-        fileName = GetFullFileName(service, apiListName)
-    case VersionCacheType:
-        versionListName := VersionsCnFile
-        if util.RequestHeaderLang == util.RequestHeaderEn {
-            versionListName = VersionsEnFile
-        }
-        fileName = GetFullFileName(service, versionListName)
     case EndpointCacheType:
-        endpointsName := EndpointsCnFile
+        fileName = EndpointsCnFile
         if util.RequestHeaderLang == util.RequestHeaderEn {
-            endpointsName = EndpointsEnFile
+            fileName = EndpointsEnFile
         }
-        fileName = GetFullFileName(service, endpointsName)
     default:
         return
     }
+    targetFileName := GetFullFileName(service, fileName)
     servicePath := GetServicePath(service)
     err := util.MakeDirIfNotExist(servicePath)
     if err == nil {
-        newCache := NewFileCache(cacheType, fileName, date, true)
+        newCache := NewFileCache(cacheType, targetFileName, date, true)
         newCache.Write()
     }
 }

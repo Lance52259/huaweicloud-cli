@@ -108,7 +108,7 @@ func updateDictCN() {
     dictCN[MSG_THE_LATEST_VERSION_TIP] = "当前版本 %s 已是最新版本"
     dictCN[MSG_THE_CURRENT_VERSION_TIP] = "当前HCloud CLI版本:%s"
     dictCN[MSG_CHECK_SHA256_VALUE_TIP] = "更新失败:更新包未通过完整性校验"
-    dictCN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "更新失败:更新包异常"
+    dictCN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "更新包异常"
     dictCN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "删除.hcloud.exe.old失败"
     dictCN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "请重新进入交互模式"
     dictCN[MSG_CAN_UPDATE_TIP] = "可执行`hcloud update`更新本工具至最新版本%s"

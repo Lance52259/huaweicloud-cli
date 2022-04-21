@@ -729,9 +729,7 @@ func getParamKeyAndValue(param string) (paramKey, paramValue string) {
             paramKey = param[2:idx]
             paramValue = param[idx+1:]
         } else if idx == len(param)-1 {
-            if param != "--=" {
-                paramKey = param[2:idx]
-            }
+            paramKey = param[2:idx]
         }
     }
     return

@@ -157,7 +157,7 @@ func isRegionValid(command *Command, region string, regionIndex int) error {
         return err
     }
 
-    if checkRegionValid(command, endpointList, region) {
+    if assignHostIfRegionValid(command, endpointList, region) {
         return nil
     }
     if !isLocal {
@@ -169,26 +169,35 @@ func isRegionValid(command *Command, region string, regionIndex int) error {
         return err
     }
     meta.RefreshLocalCache(command.service, meta.EndpointCacheType, remoteEndpointList)
-    if checkRegionValid(command, remoteEndpointList, region) {
+    if assignHostIfRegionValid(command, remoteEndpointList, region) {
         return nil
     }
     return getRegionErrorMessage(remoteEndpointList, regionIndex)
 }
 
-// 判断当前region值是否包含在endpoint列表中
-func checkRegionValid(command *Command, endpoints *meta.EndpointList, currentRegion string) bool {
-    hostRegion := currentRegion
-    if util.InnerFlag && strings.EqualFold(command.service, iamServer) {
-        // hostRegion标识实际用来获取host的region;若调用beta环境的是iam服务,则region正常检验,但只能使用此region对应的host
-        hostRegion = defaultRegionValue
+// 判断当前region值是否包含在endpoint列表中;并给command.host赋值region对应的endpoint
+func assignHostIfRegionValid(command *Command, endpoints *meta.EndpointList, currentRegion string) bool {
+    // 若调用beta环境的是IAM服务,则region正常检验,但只能使用特定region对应的host;若非此情况,可正常校验并赋值
+    if !util.InnerFlag || !strings.EqualFold(command.service, iamServer) {
+        for _, definition := range endpoints.GroupList {
+            if definition.Region == currentRegion {
+                command.host = definition.Endpoint
+                return true
+            }
+        }
+        return false
     }
+    // 若调用beta环境的是IAM服务,则region正常检验,但只能使用特定region对应的host
     var regionValid bool
     for _, definition := range endpoints.GroupList {
         if definition.Region == currentRegion {
-            regionValid =  true
+            regionValid = true
         }
-        if  definition.Region == hostRegion  {
+        if definition.Region == defaultRegionValue {
             command.host = definition.Endpoint
+            if regionValid {
+                break
+            }
         }
     }
     return regionValid
@@ -895,10 +904,10 @@ func setProfileFromConfig(cliContext *Context, tempProfile *config.Profile, regi
 }
 
 // 切换token失败时,打印warning,debug信息,记录日志
-func logWhenExchangeFailed(isAutoComplete bool, err error){
+func logWhenExchangeFailed(isAutoComplete bool, err error) {
     util.CliLogWarning("Failed to exchange token. Cause: " + err.Error())
     util.CLIDebug("Failed to exchange token. Cause: " + err.Error())
-    if !isAutoComplete{
+    if !isAutoComplete {
         util.Warnln(util.GetMessage(util.MSG_EXCHANGE_CURRENT_TOKEN_FAILED_TIP))
     }
 }

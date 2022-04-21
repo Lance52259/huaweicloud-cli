@@ -59,111 +59,38 @@ func TestCheckServiceValid(t *testing.T) {
 
 func TestIsOperationValid(t *testing.T) {
     apisName := filepath.Join(meta.GetRootPath(), meta.OnlineMetaRepo, templateOperate, "hwcloudclitest", meta.ApiListCnFile)
-    versionsName := filepath.Join(meta.GetRootPath(), meta.OnlineMetaRepo, templateOperate, "hwcloudclitest", meta.VersionsCnFile)
-    util.RemovePath(apisName, versionsName)
+    util.RemovePath(apisName)
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
-    err := isOperationValid(command)
+    _, err := isOperationValid(command)
     assert.Nil(t, err)
     assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
     assert.True(t, command.isMultiple)
     command.operation = "CreatedCSInstance/v1"
-    err = isOperationValid(command)
+    _, err = isOperationValid(command)
     assert.Nil(t, err)
     assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
     assert.True(t, command.isMultiple)
-    // 当versions和apis都使用缓存时
+
     command.operation = "CreatedCS"
-    err = isOperationValid(command)
+    _, err = isOperationValid(command)
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation)))
     assert.True(t, command.isMultiple)
-    // 当versions和apis都使用在线数据时
-    util.RemovePath(apisName, versionsName)
-    command.operation = "CreatedCS"
-    err = isOperationValid(command)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation)))
-    assert.True(t, command.isMultiple)
-    // 当apis使用缓存时
-    util.RemovePath(versionsName)
-    command.operation = "CREATEDCS/v1"
-    err = isOperationValid(command)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation)))
-    assert.True(t, command.isMultiple)
-    // 当versions使用缓存时
+
     util.RemovePath(apisName)
-    command.operation = "crEAtedCS"
-    err = isOperationValid(command)
+    command.operation = "CreatedCS"
+    _, err = isOperationValid(command)
     assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation)))
     assert.True(t, command.isMultiple)
-}
-
-func TestSetStandardOperationIfMatched(t *testing.T) {
-    operations := &meta.OperationList{
-        ApiList: map[string]meta.OperationDefinition{
-            "addcorppattern":   {Name: "AddCorpPattern", Versions: []string{"v1"}},
-            "addfacesbybase64": {Name: "AddFacesByBase64", Versions: []string{"v2"}}}}
-    command := &Command{service: "test", operation: "addcorpPattern", isMultiple: false}
-    err := setStandardOperationIfMatched(command, operations)
-    assert.Nil(t, err)
-    assert.Equal(t, "AddCorpPattern", command.operation)
-    command.isMultiple = true
-    err = setStandardOperationIfMatched(command, operations)
-    assert.Nil(t, err)
-    assert.Equal(t, "AddCorpPattern/v1", command.operation)
-    command.operation = "test"
-    err = setStandardOperationIfMatched(command, operations)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, (util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation))))
-    operations.ApiList = nil
-    err = setStandardOperationIfMatched(command, operations)
-    assert.EqualError(t, err, fmt.Sprint(util.CliError, (util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))))
-}
-
-func TestRefreshVersionsAndOperationsAndMatch(t *testing.T) {
-    command := &Command{service: "HWCloudCliTest", operation: "addcorpPattern", isMultiple: false}
-    err := refreshVersionsAndOperationsAndMatch(command)
-    assert.Nil(t, err)
-    assert.True(t, command.isMultiple)
-    command.service = "test"
-    err = refreshVersionsAndOperationsAndMatch(command)
-    assert.EqualError(t, err, fmt.Sprint(util.OpenApiError, (util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))))
-}
-
-func TestIsSameVersionList(t *testing.T) {
-    currentVersions := &meta.VersionList{}
-    originVersions := &meta.VersionList{}
-    isSame := isSameVersionList(currentVersions, originVersions)
-    assert.True(t, isSame)
-    isSame = isSameVersionList(currentVersions, nil)
-    assert.False(t, isSame)
-    currentVersions = &meta.VersionList{IsMultiple: true}
-    originVersions = &meta.VersionList{IsMultiple: false}
-    isSame = isSameVersionList(currentVersions, originVersions)
-    assert.False(t, isSame)
-    currentVersions = &meta.VersionList{VersionList: []string{"v3", "v1"}}
-    originVersions = &meta.VersionList{VersionList: []string{"v1"}}
-    isSame = isSameVersionList(currentVersions, originVersions)
-    assert.False(t, isSame)
-    currentVersions = &meta.VersionList{IsMultiple: true, VersionList: []string{"v3", "v1"}}
-    originVersions = &meta.VersionList{IsMultiple: true, VersionList: []string{"v3", "v1"}}
-    isSame = isSameVersionList(currentVersions, originVersions)
-    assert.True(t, isSame)
 }
 
 func TestMatchOperation(t *testing.T) {
     testCommand := buildCommandForTest()
     for _, service := range []string{"HWCloudCliTest", "HWCloudCliTestTriple"} {
         testCommand.service = service
-        versionList, _, err := getServiceVersions(testCommand)
-        assert.Nil(t, err)
-        if err != nil {
-            return
-        }
-        assert.NotNil(t, versionList)
-        testCommand.serviceVersions = versionList
-        testCommand.isMultiple = versionList.IsMultiple
         operations, _, err := getServiceOperations(testCommand)
         assert.Nil(t, err)
         assert.NotNil(t, operations)
-        if err != nil || operations == nil {
+        if err != nil || len(operations.ApiList) == 0 {
             return
         }
         var api string
@@ -276,6 +203,5 @@ func TestBuildIAMServiceHost(t *testing.T) {
     assert.Equal(t, "myhuaweicloud", split[2])
     iamCommand.service = "test"
     _, err = buildIAMServiceHost(iamCommand, region)
-    assert.NotNil(t, err)
     assert.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 }

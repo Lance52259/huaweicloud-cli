@@ -323,17 +323,11 @@ func (complete *Complete) getServiceParameter(autoCompleteCommand *Command) []pr
         buildTempProfile(context, regionValue)
     }
     if argsLen == 1 {
-        versionList, _, err := getServiceVersions(autoCompleteCommand)
+        operations, _, err := getServiceOperations(autoCompleteCommand)
         if err != nil {
             return serviceParamSlice
         }
-        autoCompleteCommand.serviceVersions = versionList
-        autoCompleteCommand.isMultiple = versionList.IsMultiple
-        operationList, _, err := getServiceOperations(autoCompleteCommand)
-        if err != nil {
-            return serviceParamSlice
-        }
-        serviceParamSlice = getParamSuggests(operationList, autoCompleteCommand.isMultiple)
+        serviceParamSlice = getParamSuggests(operations)
     } else if argsLen == 2 {
         serviceParamSlice = complete.getServiceParam(autoCompleteCommand)
     }
@@ -352,11 +346,11 @@ func (complete *Complete) getServiceParam(autoCompleteCommand *Command) []prompt
     if err := isServiceValid(autoCompleteCommand); err != nil {
         return paramSlice
     }
-    if err := isOperationValid(autoCompleteCommand); err != nil {
+    if _, err := isOperationValid(autoCompleteCommand); err != nil {
         return paramSlice
     }
-    regionList, err := getServiceRegions(autoCompleteCommand)
-    if err != nil || regionList == nil {
+    endpointList, _, err := getServiceEndpoints(autoCompleteCommand)
+    if err != nil {
         return paramSlice
     }
     if isParam(complete.CurrentArgs) {
@@ -366,8 +360,8 @@ func (complete *Complete) getServiceParam(autoCompleteCommand *Command) []prompt
         }
     }
     region, regionIndex, _ := getRegionForYaml(autoCompleteCommand, complete.userParams)
-    if !util.IsElemInSlice(region.Value, regionList) {
-        return complete.completeRegionValue(regionIndex, region.Value, regionList)
+    if !assignHostIfRegionValid(autoCompleteCommand, endpointList, region.Value) {
+        return complete.completeRegionValue(regionIndex, region.Value, getRegionsFromEndpoints(endpointList))
     }
     autoCompleteCommand.definition, err = getProductTemplate(autoCompleteCommand)
     if err != nil {

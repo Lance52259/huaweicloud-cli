@@ -14,8 +14,6 @@ import (
     "time"
 )
 
-const groupsStr = "groups"
-
 func optionHelp(write io.Writer, flag bool) {
     params := commonOptionsForHelp
     splitTag := util.Tabs
@@ -218,13 +216,13 @@ func isHiddenParam(name string) bool {
 }
 
 // 当operation无效时给出关联性的提示
-func AssociationService(write io.Writer, command *Command) {
-    if command == nil || command.operationList == nil {
+func AssociationService(write io.Writer, command *Command, operations *meta.OperationList) {
+    if operations == nil || operations.ApiList == nil || len(operations.ApiList) == 0 {
         return
     }
     split := strings.Split(command.operation, util.RefSeparator)
     var serviceParamSlice []string
-    for apiName, opeDef := range command.operationList.ApiList {
+    for apiName, opeDef := range operations.ApiList {
         if !strings.Contains(apiName, strings.ToLower(split[0])) {
             continue
         }
@@ -241,8 +239,6 @@ func AssociationService(write io.Writer, command *Command) {
         }
 
     }
-    // command.operations仅用于此处做用户提示,并无他用;此处使用完之后即可置空
-    command.operationList = nil
     if len(serviceParamSlice) > 0 {
         fmt.Printf("%s\n\n", util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIP))
         sort.Strings(serviceParamSlice)

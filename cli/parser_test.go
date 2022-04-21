@@ -11,6 +11,7 @@ import (
     "hwcloudcli/util"
     "math"
     "net/http"
+    "strings"
     "testing"
 )
 
@@ -521,7 +522,7 @@ func prepareResponseForTest(url string) (*http.Response, error) {
 }
 
 func TestParseAPIEOperations(t *testing.T) {
-    operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
+    operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
     response, err := prepareResponseForTest(config.ApiListUrl + "?productshort=" +
         getServiceName("HWCloudCliTest") + "&is_cli_used=true&offset=0&limit=100")
     assert.Nil(t, err)
@@ -543,8 +544,9 @@ func TestParseAPIEOperations(t *testing.T) {
 }
 
 func TestParseOriginOperations(t *testing.T) {
-    operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
-    responseBodyBytes, err := getOperationsFromOrigin("HWCloudCliTest", "apis_v2_origin_cn.json")
+    operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
+    operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", originRepoUrl, meta.OfflineMetaRepo, getServiceName(strings.ToLower("HWCloudCliTest")), "apis_v2_origin_cn.json")
+    responseBodyBytes, err := getOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -558,7 +560,7 @@ func TestParseOriginOperations(t *testing.T) {
 }
 
 func TestParseOperations(t *testing.T) {
-    operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
+    operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
     util.InnerFlag = true
     services, _, err := getAllService(false)
     assert.NotNil(t, services)
@@ -1250,11 +1252,12 @@ func TestParseServicesDate(t *testing.T) {
 }
 
 func TestParseVersionsDate(t *testing.T) {
+    command := &Command{}
     versions := `{"count": 2,"versions": [{"name": "v2","description": null},{"name": "v3","description": null}],"is_multiple_version": true}`
-    versionList, err := parseVersionsDate([]byte(versions))
+    versionList, err := parseVersionsDate(command, []byte(versions))
     assert.Nil(t, err)
-    assert.True(t, versionList.IsMultiple)
-    assert.Len(t, versionList.VersionList, 2)
+    assert.True(t, command.isMultiple)
+    assert.Len(t, versionList, 2)
 }
 
 func TestParseOriginEndpoints(t *testing.T) {

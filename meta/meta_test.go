@@ -105,19 +105,15 @@ func TestRefreshLocalCache(t *testing.T) {
     if err != nil {
         return
     }
-    versions := &VersionList{IsMultiple: true, VersionList: []string{}}
     endpoints := &EndpointList{Service: "test", GroupList: []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoint: "aa.xx.com"}}}
     operations := &OperationList{ApiList: map[string]OperationDefinition{"aa": {Name: "AA", Versions: []string{"v2"}}}}
-    dates := []CliData{versions, operations, endpoints}
+    dates := []CliData{operations, endpoints}
     var fileName string
     tempLang := util.RequestHeaderLang
     util.RequestHeaderLang = util.RequestHeaderCn
-    for index, cacheType := range []CacheType{VersionCacheType, OperationCacheType, EndpointCacheType} {
+    for index, cacheType := range []CacheType{OperationCacheType, EndpointCacheType} {
         RefreshLocalCache("test", cacheType, dates[index])
         if index == 0 {
-            versionListName := VersionsCnFile
-            fileName = GetFullFileName("test", versionListName)
-        } else if index == 1 {
             apiListName := ApiListCnFile
             fileName = GetFullFileName("test", apiListName)
         } else {
@@ -132,7 +128,7 @@ func TestRefreshLocalCache(t *testing.T) {
         util.RemovePath(fileName)
     }
     util.RemovePath(filepath.Dir(fileName))
-    RefreshLocalCache("test", ParamCacheType, versions)
+    RefreshLocalCache("test", ParamCacheType, endpoints)
     yamlNameSuffix := util.LangCn
     if util.RequestHeaderLang == util.RequestHeaderEn {
         yamlNameSuffix = util.LangEn

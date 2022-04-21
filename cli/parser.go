@@ -88,7 +88,7 @@ func parseServicesDate(responseBodyBytes []byte) ([]meta.ServiceDefinition, erro
     }
     servicesMap, ok := dataMap[groupsStr]
     if !ok {
-        return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR))
+        return services, util.OpenApiError.FormatError(util.GetMessage(util.MSG_APIEXPLORE_HAS_NO_SERVICE_ERROR))
     }
     if dataArr, ok := servicesMap.([]interface{}); ok {
         for i := 0; i < len(dataArr); i++ {
@@ -101,22 +101,20 @@ func parseServicesDate(responseBodyBytes []byte) ([]meta.ServiceDefinition, erro
 }
 
 // 解析获取version列表的返回体
-func parseVersionsDate(responseBodyBytes []byte) (*meta.VersionList, error) {
-    versionList := &meta.VersionList{}
+func parseVersionsDate(command *Command, responseBodyBytes []byte) ([]string, error) {
+    var versionList []string
     var dataMap map[string]interface{}
     if err := util.ConvertStrToMap(string(responseBodyBytes), &dataMap); err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
+        return versionList, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
     }
     if isMultipleVersion, ok := dataMap["is_multiple_version"]; ok {
         if multiple, ok := isMultipleVersion.(bool); ok {
-            versionList.IsMultiple = multiple
+            command.isMultiple = multiple
         }
     }
-    versionList.VersionList = []string{}
     if versions, ok := dataMap["versions"]; ok {
-        versionSlice, ok := versions.([]interface{})
-        if ok {
-            versionList.VersionList = parseVersions(versionSlice)
+        if versionSlice, ok := versions.([]interface{}); ok {
+            versionList = parseVersions(versionSlice)
         }
     }
     return versionList, nil
@@ -144,22 +142,23 @@ func parseVersions(versions []interface{}) []string {
 }
 
 // 解析调用APIE接口获取的endpoints列表数据
-func parseAPIEEndpoints(endpointByte []byte, endpointList *meta.EndpointList) (endpointCount uint16, err error) {
+func parseAPIEEndpoints(endpointByte []byte, endpointList *meta.EndpointList) (uint16, error) {
+    var endpointCount uint16
     endpointMap := make(map[string]interface{})
-    if err = util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {
+    if err := util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {
         return endpointCount, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
     }
     count, isExist := endpointMap["count"].(float64)
     if !isExist || count == 0 {
-        err = util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
-        return
+        return endpointCount, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
     }
-    endpointGroupSlice, ok := endpointMap["groups"].([]interface{})
+    endpointCount = uint16(count)
+    endpointGroupSlice, ok := endpointMap[groupsStr].([]interface{})
     if !ok {
-        return uint16(count), util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
+        return endpointCount, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
     }
     parseEndpoints(endpointGroupSlice, endpointList)
-    return uint16(count), nil
+    return endpointCount, nil
 }
 
 // 解析从OBS的Origin文件获取的endpoints列表数据
@@ -168,7 +167,7 @@ func parseOriginEndpoints(endpointByte []byte, endpointList *meta.EndpointList) 
     if err := util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_ENDPOINT_GET_FAILED_ERROR, err.Error()))
     }
-    endpointGroupSlice, ok := endpointMap["groups"].([]interface{})
+    endpointGroupSlice, ok := endpointMap[groupsStr].([]interface{})
     if !ok {
         return util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR))
     }
@@ -303,11 +302,9 @@ func getServiceName(service string) string {
                 name += "%20"
             }
         }
-
     } else {
         name = service
     }
-
     return name
 }
 
@@ -654,7 +651,7 @@ func setParamType(paramMap map[string]interface{}, paramTmp *meta.InnerParam, is
 }
 
 // 根据参数类型，设置其取值范围
-func setParamRange(paramType string, paramMap map[string]interface{}, paramTmp *meta.InnerParam){
+func setParamRange(paramType string, paramMap map[string]interface{}, paramTmp *meta.InnerParam) {
     if paramType == string(stringType) {
         setParamLengthRange(paramMap, paramTmp)
     } else if util.IsElemInSliceIgnoreCase(paramType, numberTypeList) {

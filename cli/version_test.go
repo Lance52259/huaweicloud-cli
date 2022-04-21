@@ -37,7 +37,7 @@ func TestShowVersion(t *testing.T) {
     }
 }
 
-func TestValidCmdParamValid(t *testing.T) {
+func TestVersionCmdParamValid(t *testing.T) {
     write.Reset()
     command := &Command{service: "version", operation: "test"}
     userParams := meta.UserParams{}

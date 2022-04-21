@@ -108,7 +108,7 @@ func updateDictEN() {
     dictEN[MSG_THE_LATEST_VERSION_TIP] = "The current version %s is the latest."
     dictEN[MSG_THE_CURRENT_VERSION_TIP] = "Current HCloud CLI version: %s"
     dictEN[MSG_CHECK_SHA256_VALUE_TIP] = "Upgrade failed. Cause: Package failed integrity check."
-    dictEN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "Upgrade failed. Cause: Package is abnormal."
+    dictEN[MSG_UPDATE_RESPONSE_FAILED_ERROR] = "Package is abnormal."
     dictEN[MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED] = "Failed to delete .hcloud.exe.old."
     dictEN[MSG_UPGRADE_SUCCESS_IN_INTERACTIVE_MODE_TIPS] = "Re-enter interactive mode."
     dictEN[MSG_CAN_UPDATE_TIP] = "Run `hcloud update` to upgrade HCloud CLI to the latest version (%s)."
