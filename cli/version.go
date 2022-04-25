@@ -12,35 +12,36 @@ func showVersion(ctx *Context) {
     if ctx.command == nil {
         return
     }
-    description := util.GetMessage(util.MSG_VERSION_USAGE_TIP)
-
-    if checkSingleCmdParam(ctx, description) {
+    if !versionCmdParamValid(ctx) {
         return
     }
     util.InfoWrite(ctx.Write, util.GetMessageWithOneParam(util.MSG_THE_CURRENT_VERSION_TIP, config.GetVersion()))
 }
 
-func checkSingleCmdParam(ctx *Context, description string) bool {
+// 校验version命令的参数是否合法
+func versionCmdParamValid(ctx *Context) bool {
     if ctx.command.isHelp {
-        singleCmdHelpWithoutParam(ctx, description)
-        return true
+        versionOperationHelp(ctx)
+        return false
     }
     if ctx.command.operation != util.NullString {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, ctx.command.operation))
-        singleCmdHelpWithoutParam(ctx, description)
-        return true
+        versionOperationHelp(ctx)
+        return false
     }
     if len(ctx.inputParams) > 0 {
         util.UseError.Errorln(fmt.Errorf(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, buildInvalidParamMess(ctx.inputParams))))
-        singleCmdHelpWithoutParam(ctx, description)
-        return true
+        versionOperationHelp(ctx)
+        return false
     }
-    return false
+    return true
 }
 
-func singleCmdHelpWithoutParam(ctx *Context, description string) {
+// 打印version命令的帮助信息
+func versionOperationHelp(ctx *Context) {
     config.ShowCliInfo(ctx.Write)
-    util.WritePrint(ctx.Write, "%s%s\n", config.Operation, config.Colon)
-    util.NoteWrite(ctx.Write, util.SpaceStr+ctx.command.service)
-    util.WritePrint(ctx.Write, "\n%s%s\n%s%s\n", config.Description, config.Colon, util.SpaceStr, description)
+    util.WritePrint(ctx.Write, "%s%s\n", config.Description, config.Colon)
+    versionTip := util.GetMessage(util.MSG_VERSION_USAGE_TIP)
+    versionCommand := "hcloud version"
+    fmt.Fprint(ctx.Write, config.FormatPrintWithOutParam(versionTip, versionCommand))
 }

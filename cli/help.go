@@ -14,8 +14,6 @@ import (
     "time"
 )
 
-const groupsStr = "groups"
-
 func optionHelp(write io.Writer, flag bool) {
     params := commonOptionsForHelp
     splitTag := util.Tabs
@@ -218,17 +216,17 @@ func isHiddenParam(name string) bool {
 }
 
 // 当operation无效时给出关联性的提示
-func AssociationService(write io.Writer, operations *meta.OperationList, service, input string) {
-    if operations == nil || operations.ApiList == nil {
+func AssociationService(write io.Writer, command *Command, operations *meta.OperationList) {
+    if operations == nil || operations.ApiList == nil || len(operations.ApiList) == 0 {
         return
     }
-    split := strings.Split(input, util.RefSeparator)
+    split := strings.Split(command.operation, util.RefSeparator)
     var serviceParamSlice []string
     for apiName, opeDef := range operations.ApiList {
         if !strings.Contains(apiName, strings.ToLower(split[0])) {
             continue
         }
-        if !operations.IsMultiple {
+        if !command.isMultiple {
             serviceParamSlice = append(serviceParamSlice, opeDef.Name)
             continue
         }
@@ -250,10 +248,10 @@ func AssociationService(write io.Writer, operations *meta.OperationList, service
                 util.NoteWrite(write, util.SpaceStr+serviceParam)
             }
         }
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, service)))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, command.service)))
         return
     }
-    util.Warnln(util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, service))
+    util.Warnln(util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, command.service))
 }
 
 type ParamSlice []meta.InnerParam
@@ -379,19 +377,24 @@ func apiDefinitionValid(fileCache *meta.FileCache) bool {
     return fileCache.Data.(*meta.ApiDefinition).CLIVersion >= util.NullString
 }
 
-// 根据region，接口名，语言拼接本地文件的文件名
-func getTemplateNamePrefix(region string, operation []string) (suffix string) {
-    suffix = operation[0]
-    if len(operation) == 2 && operation[1] != util.NullString {
-        // 入参版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
-        apiVersion := strings.ReplaceAll(operation[1], config.Colon, atSign)
-        suffix += underLine + apiVersion
+// 根据接口名，语言拼接本地yaml文件的文件名
+func getYamlName(operation []string, isMultiple, isOrigin bool) (string, error) {
+    if isMultiple {
+        if len(operation) < MultiOperStandardLen {
+            // 如果服务是多版本服务，则接口调用时必须传入版本信息
+            return util.NullString, util.UseError.FormatError(util.GetMessage(util.MSG_NO_API_VERSION_ERROR))
+        }
+        // 只有"多版本服务"的文件名才需要拼接版本号；若给"非多版本服务"拼接了版本号,反而无法拿到对应文件
+        // 入参的版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
+        if isOrigin {
+            return fmt.Sprintf("%s_%s_origin_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang()), nil
+        }
+        return fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang()), nil
     }
-    if region != util.NullString {
-        suffix += underLine + region
+    if isOrigin {
+        return fmt.Sprintf("%s_origin_%s.yaml", operation[0], getLangFormHeaderLang()), nil
     }
-    suffix += underLine + getLangFormHeaderLang()
-    return
+    return fmt.Sprintf("%s_%s.yaml", operation[0], getLangFormHeaderLang()), nil
 }
 
 func getLangFormHeaderLang() string {

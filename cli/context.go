@@ -703,7 +703,7 @@ func isContainReservedParam(name string, param []string) string {
 func parseInputParamToUserParams(command *Command, inputParams []string) (meta.UserParams, error) {
     userParams := make(meta.UserParams, len(inputParams))
     for _, param := range inputParams {
-        paramKey, paramValue := getParamDetail(param)
+        paramKey, paramValue := getParamKeyAndValue(param)
         if paramKey == util.NullString {
             return userParams, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_FORMAT_ERROR, param))
         }
@@ -716,4 +716,21 @@ func parseInputParamToUserParams(command *Command, inputParams []string) (meta.U
         userParams[paramKey] = &meta.UserParamValue{Value: paramValue, IsCustom: config.IsCustom(paramValue)}
     }
     return userParams, nil
+}
+
+// 仅对于已确定的以“--”开头的入参,使用“=”切分,取key与value值
+func getParamKeyAndValue(param string) (paramKey, paramValue string) {
+    if isNoValueParam(param) {
+        return param, util.NullString
+    }
+    if isParam(param) {
+        idx := strings.Index(param, util.EqualSign)
+        if (idx > 2) && (idx < len(param)-1) {
+            paramKey = param[2:idx]
+            paramValue = param[idx+1:]
+        } else if idx == len(param)-1 {
+            paramKey = param[2:idx]
+        }
+    }
+    return
 }

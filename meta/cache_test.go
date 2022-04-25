@@ -78,15 +78,12 @@ func TestFileCacheLoad(t *testing.T) {
 func TestFileCacheUpdateTime(t *testing.T) {
     operation := OperationList{
         UpdateTime: 158,
-        IsMultiple: false,
         ApiList: map[string]OperationDefinition{
             "createamberservers": {
-                Name:             "CreateAmberServers",
-                Versions:         []string{"v1", "v2", "v3"},
-                RegionVersionMap: map[string][]string{"cn-xx-2": {"v1", "v2"}},
-            },
-        },
-    }
+                Name:     "CreateAmberServers",
+                Versions: []string{"v3", "v2", "v1"},
+                Suggests: map[string]string{"v1": "v1 desc", "v2": "v2 desc", "v3": "v3 desc"},
+            }}}
 
     operationBytes, err := util.ToDefaultStyleByte(operation)
     assert.Nil(t, err)
@@ -112,7 +109,7 @@ func TestFileCacheUpdateTime(t *testing.T) {
         util.RemovePath(filePath)
         return
     }
-    assert.Equal(t, []string{"v1", "v2"}, operationInfo.ApiList["createamberservers"].RegionVersionMap["cn-xx-2"])
+    assert.Equal(t, []string{"v3", "v2", "v1"}, operationInfo.ApiList["createamberservers"].Versions)
     assert.True(t, fCache.IsExpired())
     fCache.Write()
 
@@ -122,55 +119,53 @@ func TestFileCacheUpdateTime(t *testing.T) {
     newOperationInfo, ok := fCache.Data.(*OperationList)
     assert.True(t, ok)
     if ok {
-        assert.Equal(t, []string{"v1", "v2"}, newOperationInfo.ApiList["createamberservers"].RegionVersionMap["cn-xx-2"])
+        assert.Equal(t, []string{"v3", "v2", "v1"}, newOperationInfo.ApiList["createamberservers"].Versions)
         assert.False(t, fCache.IsExpired())
     }
     util.RemovePath(filePath)
 }
 
 func TestFileCacheIsExpired(t *testing.T) {
-    regionTemp := ApiRegionList{
-        Service:    "HWCloudCliTest",
+    endpointsTemp := EndpointList{
+        Service:    "test",
         UpdateTime: 158,
-        ApiName:    "CustomizedBody",
-        RegionList: []string{"region01", "region02"},
+        GroupList:  []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoint: "aa.xx.com"}, {Region: "bb", GroupId: "xxx", Endpoint: "bb.xxx.com"}},
     }
 
-    regionBytes, err := util.ToDefaultStyleByte(regionTemp)
+    endpointsBytes, err := util.ToDefaultStyleByte(endpointsTemp)
     assert.Nil(t, err)
     if err != nil {
         return
     }
 
-    filePath := "regionList.json"
-    err = ioutil.WriteFile(filePath, regionBytes, 0600)
+    filePath := "endpoints_cn.json"
+    err = ioutil.WriteFile(filePath, endpointsBytes, 0600)
     assert.Nil(t, err)
     if err != nil {
         return
     }
 
-    fCache := NewFileCache(RegionCacheType, filePath, &ApiRegionList{}, false)
-
+    fCache := NewFileCache(EndpointCacheType, filePath, &EndpointList{}, false)
     err = fCache.Load()
     assert.Nil(t, err)
 
-    regionInfo, ok := fCache.Data.(*ApiRegionList)
+    endpointInfo, ok := fCache.Data.(*EndpointList)
     assert.True(t, ok)
     if !ok {
         util.RemovePath(filePath)
         return
     }
-    assert.Equal(t, []string{"region01", "region02"}, regionInfo.RegionList)
+    assert.Equal(t, endpointsTemp.GroupList, endpointInfo.GroupList)
     assert.True(t, fCache.IsExpired())
     fCache.Write()
 
     err = fCache.Load()
     assert.Nil(t, err)
 
-    newRegionInfo, ok := fCache.Data.(*ApiRegionList)
+    endpointInfo, ok = fCache.Data.(*EndpointList)
     assert.True(t, ok)
     if ok {
-        assert.Equal(t, []string{"region01", "region02"}, newRegionInfo.RegionList)
+        assert.Equal(t, endpointsTemp.GroupList, endpointInfo.GroupList)
         assert.False(t, fCache.IsExpired())
     }
     util.RemovePath(filePath)

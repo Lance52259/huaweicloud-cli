@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
@@ -24,7 +24,7 @@ type Command struct {
     definition          *meta.ApiDefinition                          // 命令模板
     isHelp              bool                                         // 是否是 帮助命令
     isAutoComplete      bool                                         // 是否是 自动补全
-    operationDefinition meta.OperationDefinition                     // 目标接口的region和版本信息
+    host                string                                       // 从endpoint列表中根据region获取的host值
     Output              *util.OutputInfo                             // 输出格式相关的信息
     customProfile       *config.Profile                              // 记录保存了custom参数的profile
     jsonInputInfo       *jsonInputInfo                               // jsonInput结构体
@@ -41,19 +41,17 @@ func printServiceInfo(service string, write io.Writer) {
 }
 
 func printServiceOperations(command *Command, write io.Writer) error {
-    util.WritePrint(write, "%s\n", "Available Operations:")
     operations, _, err := getServiceOperations(command)
     if err != nil {
         return err
     }
-
     operationList := getParamMessage(operations)
+    util.WritePrint(write, "%s\n", "Available Operations:")
     if err = sliceColumnPrint(operationList); err != nil {
         for _, operation := range operationList {
             util.NoteWrite(write, util.SpaceStr+operation)
         }
     }
-
     fmt.Println()
     util.WarnWrite(write, util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, command.service))
     return nil

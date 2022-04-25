@@ -28,7 +28,7 @@ func getEcsAgencyTempAKSK(agencyProfile *config.Profile) error {
     if err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, err.Error()))
     }
-    response, err := sendRequest(request, 1)
+    response, err := sendRequest(request, -1)
     if err != nil {
         return injectOneMessageForExistError(err.Error(), util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR)
     }

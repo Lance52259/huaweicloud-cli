@@ -75,18 +75,7 @@ func TestCommand(t *testing.T) {
     assert.Equal(t, expect1, write.String())
 
     serviceCmd = []string{"hcloud", "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--region=br-iaas-odin1", paramHelp}
-    command, userParams, err = buildInputParamMapAndCommand(serviceCmd)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    command.isMultiple = true
-    region, regionIndex, err := getRegionForYaml(command, userParams)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    err = constructCommand(command, region, regionIndex)
+    command, userParams, err = getAndConstructCommandForTest(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -159,14 +148,11 @@ func TestGetParamMessage(t *testing.T) {
     operationList := &meta.OperationList{
         IsMultiple: true,
         ApiList: map[string]meta.OperationDefinition{
-            "get":    {Name: "get", Versions: []string{"v1", "v2"}, RegionVersionMap: map[string][]string{"cn-xx-2": {"v1", "v2"}}},
-            "delete": {Name: "delete", Versions: []string{"v2", "v1"}, RegionVersionMap: map[string][]string{"cn-xx-2": {"v2", "v1"}}},
-            "post":   {Name: "post", Versions: []string{"v1"}, RegionVersionMap: map[string][]string{"cn-xx-2": {"v1"}}},
-        },
-    }
+            "get":    {Name: "get", Versions: []string{"v1", "v2"}},
+            "delete": {Name: "delete", Versions: []string{"v2", "v1"}},
+            "post":   {Name: "post", Versions: []string{"v1"}}}}
 
     result := getParamMessage(operationList)
-
     expected := []string{
         "delete/v1",
         "delete/v2",
@@ -178,13 +164,8 @@ func TestGetParamMessage(t *testing.T) {
 
     operationList.IsMultiple = false
     result = getParamMessage(operationList)
-    expected = []string{
-        "delete",
-        "get",
-        "post",
-    }
+    expected = []string{"delete", "get", "post"}
     assert.Equal(t, expected, result)
-
 }
 
 func TestGetParamSuggests(t *testing.T) {
@@ -192,21 +173,18 @@ func TestGetParamSuggests(t *testing.T) {
         IsMultiple: true,
         ApiList: map[string]meta.OperationDefinition{
             "get": {
-                Name:             "get",
-                Versions:         []string{"v1", "v2"},
-                RegionVersionMap: map[string][]string{"cn-xx-2": {"v1", "v2"}},
+                Name:     "get",
+                Versions: []string{"v1", "v2"},
             },
             "delete": {
-                Name:             "delete",
-                Versions:         []string{"v2", "v1"},
-                Suggests:         map[string]string{"v2": "delete v2 function", "v1": "delete v1 function"},
-                RegionVersionMap: map[string][]string{"cn-xx-2": {"v2", "v1"}},
+                Name:     "delete",
+                Versions: []string{"v2", "v1"},
+                Suggests: map[string]string{"v2": "delete v2 function", "v1": "delete v1 function"},
             },
             "post": {
-                Name:             "post",
-                Versions:         []string{"v1"},
-                Suggests:         map[string]string{"v1": "post v1 function"},
-                RegionVersionMap: map[string][]string{"cn-xx-2": {"v1"}},
+                Name:     "post",
+                Versions: []string{"v1"},
+                Suggests: map[string]string{"v1": "post v1 function"},
             },
         },
     }

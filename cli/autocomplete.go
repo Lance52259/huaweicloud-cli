@@ -323,11 +323,11 @@ func (complete *Complete) getServiceParameter(autoCompleteCommand *Command) []pr
         buildTempProfile(context, regionValue)
     }
     if argsLen == 1 {
-        operationList, _, err := getServiceOperations(autoCompleteCommand)
+        operations, _, err := getServiceOperations(autoCompleteCommand)
         if err != nil {
             return serviceParamSlice
         }
-        serviceParamSlice = getParamSuggests(operationList)
+        serviceParamSlice = getParamSuggests(operations)
     } else if argsLen == 2 {
         serviceParamSlice = complete.getServiceParam(autoCompleteCommand)
     }
@@ -343,22 +343,16 @@ func combApiAndVersion(apiName string, version string) string {
 // 获取服务参数列表
 func (complete *Complete) getServiceParam(autoCompleteCommand *Command) []prompt.Suggest {
     var paramSlice []prompt.Suggest
-    standardService, category, err := isServiceValid(autoCompleteCommand)
+    if err := isServiceValid(autoCompleteCommand); err != nil {
+        return paramSlice
+    }
+    if _, err := isOperationValid(autoCompleteCommand); err != nil {
+        return paramSlice
+    }
+    endpointList, _, err := getServiceEndpoints(autoCompleteCommand)
     if err != nil {
         return paramSlice
     }
-    autoCompleteCommand.service = standardService
-    autoCompleteCommand.serviceCategory = category
-    operationList, err := isOperationValid(autoCompleteCommand)
-    if err != nil {
-        return paramSlice
-    }
-    autoCompleteCommand.isMultiple = operationList.IsMultiple
-    regionList, _, err := getApiRegionList(autoCompleteCommand)
-    if err != nil || regionList == nil {
-        return paramSlice
-    }
-
     if isParam(complete.CurrentArgs) {
         paramKey, paramValue := getParamDetail(complete.CurrentArgs)
         if len(paramValue) > 0 {
@@ -366,15 +360,15 @@ func (complete *Complete) getServiceParam(autoCompleteCommand *Command) []prompt
         }
     }
     region, regionIndex, _ := getRegionForYaml(autoCompleteCommand, complete.userParams)
-    if !util.IsElemInSlice(region.Value, regionList.RegionList) {
-        return complete.completeRegionValue(regionIndex, region.Value, regionList)
+    if !assignHostIfRegionValid(autoCompleteCommand, endpointList, region.Value) {
+        return complete.completeRegionValue(regionIndex, region.Value, getRegionsFromEndpoints(endpointList))
     }
-    // 根据region信息添加接口版本信息
-    addApiVersionInfo(autoCompleteCommand, region.Value)
-    autoCompleteCommand.definition, err = getProductTemplate(autoCompleteCommand, region)
+    autoCompleteCommand.definition, err = getProductTemplate(autoCompleteCommand)
     if err != nil {
         return paramSlice
     }
+    // yaml不以reigon区分,则无法从中获取host,需要手动赋值来自于endpoints的autoCompleteCommand.host
+    autoCompleteCommand.definition.Request.Host = autoCompleteCommand.host
     compContext := initializeNewCLIContext()
     compContext.command = autoCompleteCommand
     compContext.inputParams = complete.userParams
@@ -390,7 +384,7 @@ func (complete *Complete) getServiceParam(autoCompleteCommand *Command) []prompt
 }
 
 // 当前region不正确时，提示正确的region值
-func (complete *Complete) completeRegionValue(regionIndex int, region string, regionList *meta.ApiRegionList) []prompt.Suggest {
+func (complete *Complete) completeRegionValue(regionIndex int, region string, allowRegions []string) []prompt.Suggest {
     var paramSlice []prompt.Suggest
     // 当错误的region值来自于cli-region时,且complete.CurrentArgs不是“--cli-region=”,说明region存在于complete.Parameter中，无法挽回，故不再提示任何内容；
     // 若complete.CurrentArgs为“--cli-region=”,会因为参数重复而终止提示；
@@ -405,7 +399,7 @@ func (complete *Complete) completeRegionValue(regionIndex int, region string, re
     if (regionIndex == config.CliRegionInCommandMark || (regionIndex == config.RegionInCommandMark && len(complete.Parameter) >= 1)) || strings.HasPrefix(paramRegionWithCli+util.EqualSign, complete.CurrentArgs) {
         regionKey = paramRegionWithCli + util.EqualSign
     }
-    for _, value := range regionList.RegionList {
+    for _, value := range allowRegions {
         paramSlice = append(paramSlice, prompt.Suggest{Text: regionKey + strconv.Quote(value)})
     }
     return paramSlice
@@ -426,9 +420,9 @@ func (complete *Complete) completeParamValues(compContext *Context, regionValue 
         if projectIdIsPrompted(compContext.inputParams) {
             return []prompt.Suggest{{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(regionValue.Value)}}
         }
-        regionList, _, err := getApiRegionList(compContext.command)
+        regionList, err := getServiceRegions(compContext.command)
         if err == nil {
-            for _, value := range regionList.RegionList {
+            for _, value := range regionList {
                 paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(value)})
             }
         }

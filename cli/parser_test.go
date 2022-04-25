@@ -11,6 +11,7 @@ import (
     "hwcloudcli/util"
     "math"
     "net/http"
+    "strings"
     "testing"
 )
 
@@ -77,37 +78,6 @@ func TestGetServiceName(t *testing.T) {
     serviceName = "X X"
     result = getServiceName(serviceName)
     assert.Equal(t, "X%20X", result)
-}
-
-func TestParseRegionList(t *testing.T) {
-    var regionListStr = `{
-        "regions": [
-            {
-                "name": "cn-south-1",
-                "name_cn": "华南-广州",
-                "region_id": "cn-south-1",
-                "projects": null
-            },
-            {
-                "name": "cn-north-4",
-                "name_cn": "华北-北京四",
-                "region_id": "cn-north-4",
-                "projects": {
-                    "project_id": "08d5d156b900f38a2f5cc0027f65952b",
-                    "name": "cn-north-4",
-                    "sub_projects": []
-                }
-            }
-        ],
-        "count": 2
-    }`
-    regionList, err := parseRegionList([]byte(regionListStr))
-    assert.Nil(t, err)
-    assert.True(t, len(regionList) > 0)
-    if err != nil || len(regionList) == 0 {
-        return
-    }
-    assert.Equal(t, "cn-south-1", regionList[0])
 }
 
 func TestParseAndReturnApiDefinition(t *testing.T) {
@@ -551,9 +521,8 @@ func prepareResponseForTest(url string) (*http.Response, error) {
     return sendRequest(request, -1)
 }
 
-func TestParseOperations(t *testing.T) {
-    operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
-    util.InnerFlag = true
+func TestParseAPIEOperations(t *testing.T) {
+    operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
     response, err := prepareResponseForTest(config.ApiListUrl + "?productshort=" +
         getServiceName("HWCloudCliTest") + "&is_cli_used=true&offset=0&limit=100")
     assert.Nil(t, err)
@@ -565,7 +534,7 @@ func TestParseOperations(t *testing.T) {
     if err != nil {
         return
     }
-    apiCount, err := parseOperations(bodyByte, operationList)
+    apiCount, err := parseAPIEOperations(bodyByte, operationList)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -574,8 +543,24 @@ func TestParseOperations(t *testing.T) {
     assert.True(t, len(operationList.ApiList) > 0)
 }
 
-func TestParseApiArr(t *testing.T) {
-    operationList := &meta.OperationList{ApiList: make(map[string]meta.OperationDefinition)}
+func TestParseOriginOperations(t *testing.T) {
+    operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
+    operationsUrl := fmt.Sprintf("%slatest/%s/template/%s/%s", originRepoUrl, meta.OfflineMetaRepo, getServiceName(strings.ToLower("HWCloudCliTest")), "apis_v2_origin_cn.json")
+    responseBodyBytes, err := getOriginFileAndCheckSha(operationsUrl, meta.OperationCacheType)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    err = parseOriginOperations(responseBodyBytes, operationList)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.True(t, len(operationList.ApiList) > 0)
+}
+
+func TestParseOperations(t *testing.T) {
+    operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
     util.InnerFlag = true
     services, _, err := getAllService(false)
     assert.NotNil(t, services)
@@ -602,19 +587,17 @@ func TestParseApiArr(t *testing.T) {
     }
     apiArr, ok := dataMap["apis"].([]interface{})
     assert.True(t, ok)
-    parseApiArr(apiArr, operationList)
+    parseOperations(apiArr, operationList)
 }
 
 func TestAddApiVersion(t *testing.T) {
     operationList := &meta.OperationList{
         ApiList: map[string]meta.OperationDefinition{
             "testapi": {
-                Name:             "testApi",
-                RegionVersionMap: map[string][]string{"cn-xx-2": make([]string, 0)},
-            },
-        },
-    }
-    versionList := operationList.ApiList["testapi"].RegionVersionMap["cn-xx-2"]
+                Name:     "testApi",
+                Versions: []string{},
+            }}}
+    versionList := operationList.ApiList["testapi"].Versions
     versionList = addApiVersion(versionList, "v1")
     assert.Len(t, versionList, 1)
     assert.Equal(t, "v1", versionList[0])
@@ -994,18 +977,16 @@ func TestSetOtherParamInBodyAnyOf(t *testing.T) {
 func TestCompOperationDefinition(t *testing.T) {
     opeDef := &meta.OperationDefinition{
         Name: "Test", Versions: []string{"v1"},
-        Suggests:         map[string]string{"v1": "v1-version"},
-        RegionVersionMap: map[string][]string{"cn-xx-1": {"v1"}},
+        Suggests: map[string]string{"v1": "v1-version"},
     }
-    compOperationDefinition(opeDef, "cn-xx-2", "v2", "v2-version")
+    compOperationDefinition(opeDef, "v2", "v2-version")
     assert.Len(t, opeDef.Versions, 2)
     assert.Equal(t, "v2", opeDef.Versions[0])
     assert.Equal(t, "v2-version", opeDef.Suggests["v2"])
-    assert.Equal(t, "v2", opeDef.RegionVersionMap["cn-xx-2"][0])
-    compOperationDefinition(opeDef, "cn-xx-2", "v3", "v3-version")
+
+    compOperationDefinition(opeDef, "v3", "v3-version")
     assert.Equal(t, "v3", opeDef.Versions[0])
     assert.Equal(t, "v3-version", opeDef.Suggests["v3"])
-    assert.Equal(t, "v3", opeDef.RegionVersionMap["cn-xx-2"][0])
 }
 
 func TestParseSliceArrayLike(t *testing.T) {
@@ -1243,51 +1224,72 @@ func TestSetParamFormat(t *testing.T) {
     assert.Equal(t, meta.PasswordFormat, paramTmp.Format)
 }
 
-func TestGetRegionList(t *testing.T) {
-    regionListSlice := []interface{}{
-        map[string]interface{}{
-            "name":           "br-iaas-odin1",
-            "name_cn":        "苏州-奥丁",
-            "region_id":      "br-iaas-odin1",
-            "has_permission": true,
-            "projects":       nil,
-        },
-        map[string]interface{}{
-            "name":           "CN-Hong Kong Test",
-            "name_cn":        "中国-香港测试",
-            "region_id":      "cn-north-7",
-            "has_permission": false,
-            "projects":       nil,
-        },
-    }
-    regionList := getRegionList(regionListSlice)
-    assert.Len(t, regionList, 1)
-    assert.Equal(t, "br-iaas-odin1", regionList[0])
-}
-
-func TestParseEndpoint(t *testing.T) {
-    groupInfoStr := `{
-    "groups": [
-        {
-            "region_id": "cn-xxxxx-1",
-            "group_id": "test",
-            "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx"
-        },
-        {
-            "region_id": "xx-xxxx-2",
-            "group_id": "test",
-            "domain_url": "cli.xx-xxxx-2.xxxxx.xxx"
-        }
-    ],
-    "count": 120
-}`
+func TestParseAPIEEndpoints(t *testing.T) {
+    groupInfoStr := `{"groups": [{"region_id": "cn-xxxxx-1", "group_id": "test", "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx"},
+        {"region_id": "xx-xxxx-2", "group_id": "test", "domain_url": "cli.xx-xxxx-2.xxxxx.xxx"}],"count": 120}`
     endpointList := &meta.EndpointList{}
-    groupLen, err := parseEndpoint([]byte(groupInfoStr), endpointList)
+    groupLen, err := parseAPIEEndpoints([]byte(groupInfoStr), endpointList)
     assert.Nil(t, err)
     if err != nil {
         return
     }
     assert.Equal(t, uint16(0x78), groupLen)
+    assert.Len(t, endpointList.GroupList, 2)
+    assert.Equal(t, "cli.cn-xxxxx-1.xxxxx.xxx", endpointList.GroupList[0].Endpoint)
+}
+
+func TestParseServicesDate(t *testing.T) {
+    responseBody := `{"groups":[{"id":"123","name":"Compute","products":[
+{"name":"Elastic Cloud Server","productshort":"ECS","has_data":true,"api_count":0,"is_global":false},
+{"name":"test product","productshort":"TP","has_data":false,"api_count":0,"is_global":true},
+{"name":"GPU-accelerated Cloud Server ","productshort":"GACS","has_data":true,"api_count":0,"is_global":false}]},
+{"id":"abc","name":"Storage","products":[
+{"name":"Object Storage Service","productshort":"IAM","has_data":true,"api_count":0,"is_global":true},
+{"name":"Elastic Volume Service","productshort":"ECS","has_data":true,"api_count":0,"is_global":false}]}]}`
+    serviceDefinitions, err := parseServicesDate([]byte(responseBody))
+    assert.Nil(t, err)
+    assert.Len(t, serviceDefinitions, 4)
+}
+
+func TestParseVersionsDate(t *testing.T) {
+    command := &Command{}
+    versions := `{"count": 2,"versions": [{"name": "v2","description": null},{"name": "v3","description": null}],"is_multiple_version": true}`
+    versionList, err := parseVersionsDate(command, []byte(versions))
+    assert.Nil(t, err)
+    assert.True(t, command.isMultiple)
+    assert.Len(t, versionList, 2)
+}
+
+func TestParseOriginEndpoints(t *testing.T) {
+    groupInfoStr := `{"groups": [{"region_id": "cn-xxxxx-1", "group_id": "test", "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx"},
+        {"region_id": "xx-xxxx-2", "group_id": "test", "domain_url": "cli.xx-xxxx-2.xxxxx.xxx"}],"count": 120}`
+    endpointList := &meta.EndpointList{}
+    err := parseOriginEndpoints([]byte(groupInfoStr), endpointList)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    assert.Len(t, endpointList.GroupList, 2)
+    assert.Equal(t, "cli.cn-xxxxx-1.xxxxx.xxx", endpointList.GroupList[0].Endpoint)
+}
+
+func TestParseEndpoints(t *testing.T) {
+    endpointByte := `{"groups": [{"region_id": "cn-xxxxx-1", "group_id": "test", "domain_url": "cli.cn-xxxxx-1.xxxxx.xxx"},
+        {"region_id": "xx-xxxx-2", "group_id": "test", "domain_url": "cli.xx-xxxx-2.xxxxx.xxx"}],"count": 120}`
+    endpointMap := make(map[string]interface{})
+    if err := util.ConvertStrToMap(string(endpointByte), &endpointMap); err != nil {
+        return
+    }
+    count, isExist := endpointMap["count"].(float64)
+    if !isExist || count == 0 {
+        return
+    }
+    endpointGroupSlice, ok := endpointMap["groups"].([]interface{})
+    if !ok {
+        return
+    }
+    endpointList := &meta.EndpointList{Service: iamServer, GroupList: make([]meta.EndpointDefinition, 0)}
+    parseEndpoints(endpointGroupSlice, endpointList)
     assert.Len(t, endpointList.GroupList, 2)
     assert.Equal(t, "cli.cn-xxxxx-1.xxxxx.xxx", endpointList.GroupList[0].Endpoint)
 }

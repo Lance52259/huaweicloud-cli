@@ -14,15 +14,12 @@ const (
     obsServer     = "obs"
     iamServer     = "iam"
     meetingServer = "Meeting"
-
     // 接口名称
-    getAccountTokenApi = "KeystoneCreateUserTokenByPassword/v3"
-    exchangeTokenApi   = "KeystoneCreateScopedToken/v3"
-    getAgencyTokenApi  = "KeystoneCreateAgencyToken/v3"
-    // Obs path 参数
-    objectName = "objectName"
-    // 参数项目id  配置中的项目id systemProjectId 在config包中定义
-    userProjectId         = "project_id"
+    getAccountTokenApi    = "KeystoneCreateUserTokenByPassword/v3"
+    exchangeTokenApi      = "KeystoneCreateScopedToken/v3"
+    getAgencyTokenApi     = "KeystoneCreateAgencyToken/v3"
+    objectName            = "objectName" // Obs path 参数
+    userProjectId         = "project_id" // 参数项目id  配置中的项目id systemProjectId 在config包中定义
     userDomainId          = "domain_id"
     authorization         = "authorization"
     date                  = "date"
@@ -55,16 +52,20 @@ const (
     paramPositionCookie   = "cookie"
     openApiV3             = "3"
     itemInitIndex         = "1"
+    latestVersion         = "latest/"
+    MultiOperStandardLen  = 2
+    ShaSuffix             = ".sha256"
+    groupsStr             = "groups"
 )
 
 var (
     codelabsListCodeSamples     = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI"
     codelabsDownloadTemplateUrl = config.DevStarDomain + "/DevStarServer/v2/templates/{template_id}/zip/download"
     ecsAgencyAKSKUrl            string
-    // 用户手册链接
-    supportHomeUrl      string
-    supportJsonInputUrl string
-    iamApiHost          string
+    supportHomeUrl              string // 用户手册链接
+    supportJsonInputUrl         string
+    iamApiHost                  string
+    originRepoUrl               string
 )
 
 type SkipSecureVerify struct {
@@ -142,8 +143,8 @@ var (
         meta.ServiceCacheType:   util.MSG_SERVICE_GET_FAILED_ERROR,
         meta.OperationCacheType: util.MSG_APIS_GET_FAILED_ERROR,
         meta.ParamCacheType:     util.MSG_API_DETAILS_GET_FAILED_ERROR,
-        meta.RegionCacheType:    util.MSG_GET_API_REGION_LIST_ERROR,
         meta.EndpointCacheType:  util.MSG_ENDPOINT_GET_FAILED_ERROR,
+        meta.VersionCacheType:   util.MSG_VERSION_LIST_GET_FAILED_ERROR,
     }
 
     systemOperationSuggests = map[string]func() []prompt.Suggest{
@@ -180,18 +181,20 @@ var (
     }
 )
 
-type updateStep int
+type remoteRepoAction int
 
 const (
-    checkVersion updateStep = iota
+    checkVersion remoteRepoAction = iota
     downloadTool
-    checkSha
+    checkUpdateSha
+    checkOriginFileSha
 )
 
-var updateErrorPrefix = map[updateStep]string{
-    checkVersion: util.MSG_UPDATE_GET_NEW_VERSION_ERROR,
-    downloadTool: util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR,
-    checkSha:     util.MSG_UPDATE_GET_SHA_VALUE_ERROR,
+var updateErrorPrefix = map[remoteRepoAction]string{
+    checkVersion:       util.MSG_UPDATE_GET_NEW_VERSION_ERROR,
+    downloadTool:       util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR,
+    checkUpdateSha:     util.MSG_UPDATE_GET_SHA_VALUE_ERROR,
+    checkOriginFileSha: util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR,
 }
 
 const (
@@ -200,7 +203,6 @@ const (
     tagGroupId              = "group_id"
     tagEnum                 = "enum"
     tagBasePath             = "base_path"
-    tagHost                 = "host"
     tagXApiExplorerAuth     = "x-apiexplorer-auth"
     tagParameters           = "parameters"
     tagRequestBody          = "requestBody"
@@ -231,7 +233,6 @@ const (
     tagExplode              = "explode"
     refPrefix               = "#/"
     quoteSeparator          = "\""
-    underLine               = "_"
 )
 
 const (

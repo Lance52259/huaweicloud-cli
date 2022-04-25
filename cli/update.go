@@ -87,10 +87,10 @@ func fileUpdate(fileContent io.Reader, targetFileMode os.FileMode, targetFilePat
     }
     _, err = io.Copy(cliFile, fileContent)
     closeErr := cliFile.Close()
-    if closeErr != nil{
+    if closeErr != nil {
         return closeErr
     }
-    if err != nil{
+    if err != nil {
         return err
     }
 
@@ -194,8 +194,8 @@ func decompressTargzFile(fileName string) error {
     return getNewCliFileFromGzip(gr, fileMode)
 }
 
-func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte, error) {
-    messageStr, ok := updateErrorPrefix[step]
+func sendUpdateRequest(url string, contentType string, action remoteRepoAction) ([]byte, error) {
+    messageStr, ok := updateErrorPrefix[action]
     if !ok {
         messageStr = util.MSG_UPDATE_FAILED_ERROR
     }
@@ -232,8 +232,9 @@ func sendUpdateRequest(url string, contentType string, step updateStep) ([]byte,
     return body, nil
 }
 
-func getShaValue(url, contentType string) (string, error) {
-    body, err := sendUpdateRequest(url, contentType, checkSha)
+// 获取对应的sha256文件用于校验包完整性
+func getShaValue(url, contentType string, action remoteRepoAction) (string, error) {
+    body, err := sendUpdateRequest(url, contentType, action)
     if err != nil {
         return util.NullString, err
     }
@@ -253,9 +254,9 @@ func calShaValue(body []byte) (string, error) {
 }
 
 // 升级前校验
-func checkShaValue(body []byte, url string) error {
+func checkUpdateShaValue(body []byte, url string) error {
     util.CLIDebug("Checking HCloud CLI integrity…")
-    shaValue, err := getShaValue(url, tagApplicationJson)
+    shaValue, err := getShaValue(url, tagApplicationJson, checkUpdateSha)
     if err != nil {
         return err
     }
@@ -275,11 +276,11 @@ func checkShaValue(body []byte, url string) error {
 // cli工具升级：校验sha256文件，替换为最新cli工具
 func upgrade() error {
     systemType, fileType, contentType := getUpdateParam()
-    fileName := "huaweicloud-cli-" + systemType + util.ParamOnePrefix + runtime.GOARCH + util.Separator + fileType
+    fileName := fmt.Sprintf("huaweicloud-cli-%s-%s.%s", systemType, runtime.GOARCH, fileType)
     if util.InnerFlag {
-        fileName = "huaweicloud-cli-" + systemType + util.ParamOnePrefix + runtime.GOARCH + util.ParamOnePrefix + meta.EnvType + util.Separator + fileType
+        fileName = fmt.Sprintf("huaweicloud-cli-%s-%s-%s.%s", systemType, runtime.GOARCH, meta.EnvType, fileType)
     }
-    url := config.DepositoryUrl + "latest/" + fileName
+    url := config.DepositoryUrl + latestVersion + fileName
     util.CLIDebug("Downloading new HCloud CLI version…")
     body, err := sendUpdateRequest(url, contentType, downloadTool)
     if err != nil {
@@ -287,12 +288,12 @@ func upgrade() error {
         return err
     }
 
-    if err = checkShaValue(body, url+".sha256"); err != nil {
+    if err = checkUpdateShaValue(body, url+ShaSuffix); err != nil {
         util.CliLogError(err)
         return err
     }
 
-    tempPath, err := writeNewHcloudTool(body, fileName)
+    tempPath, err := writeNewCLITool(body, fileName)
     if err != nil {
         return err
     }
@@ -303,7 +304,7 @@ func upgrade() error {
         err = decompressTargzFile(tempPath)
     } else {
         err = fmt.Errorf(util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR)))
+        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, util.GetMessage(util.MSG_UPDATE_RESPONSE_FAILED_ERROR))))
     }
 
     if err != nil {
@@ -311,7 +312,7 @@ func upgrade() error {
     }
     moveFileToUserPath()
     // 删除压缩包
-    util.RemovePath(tempPath, filepath.Dir(tempPath))
+    removeTempCompressedPackage(tempPath)
     return err
 }
 
@@ -331,19 +332,12 @@ func moveFileToUserPath() {
 }
 
 // 下载压缩包至临时目录
-func writeNewHcloudTool(body []byte, fileName string) (string, error) {
-    randomString, err := util.GenerateRandomData(12)
-    if err != nil {
-        randomString = util.HCloud
-    }
-    tempDir := filepath.Join(os.TempDir(), randomString)
-    if err = os.MkdirAll(tempDir, 0755); err != nil {
-        tempDir = os.TempDir()
-    }
+func writeNewCLITool(body []byte, fileName string) (string, error) {
+    tempDir := makeTempPath()
     tempPath := filepath.Join(tempDir, fileName)
-    err = ioutil.WriteFile(tempPath, body, 0644)
+    err := ioutil.WriteFile(tempPath, body, 0644)
     if err != nil {
-        util.RemovePath(tempDir)
+        removeTempPath(tempDir)
         if os.IsPermission(err) {
             return util.NullString, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_PERMISSION_ERROR, tempDir))
         }
@@ -485,25 +479,41 @@ func checkUpdateCmdParam(ctx *Context) bool {
 // update命令的帮助信息
 func updateOperationHelp(ctx *Context) {
     config.ShowCliInfo(ctx.Write)
-    fmt.Fprintf(ctx.Write, "%s%s\n", config.Operation, config.Colon)
-    util.NoteWrite(ctx.Write, util.SpaceStr+updateOperate)
-    desc := config.Description + config.Colon
-    tip := util.SpaceStr + util.GetMessage(util.MSG_UPDATE_USAGE_TIP)
-    usage := config.Usage + config.Colon
-    command := "hcloud update [--cli-profile=profileName --cli-skip-secure-verify=false]"
-    param := config.Params + config.Colon
-    fmt.Fprintf(ctx.Write, "\n%s\n%s\n\n%s\n%s\n\n%s\n", desc, tip, usage, command, param)
+    util.WritePrint(ctx.Write, "%s%s\n", config.Description, config.Colon)
+    updateTip := util.GetMessage(util.MSG_UPDATE_USAGE_TIP)
+    updateCommand := "hcloud update [--cli-profile=profileName --cli-skip-secure-verify=false]"
+    fmt.Fprint(ctx.Write, config.FormatPrint(config.FormatWithParams, updateTip, updateCommand, config.Params))
     reservedParamOptions := config.GetSysParamDescTip()
     for _, param := range config.UpdateParams {
         if standardParamWithCli, ok := config.ReservedParamLib[param]; ok {
             param = standardParamWithCli
         }
-        if util.IsElemInSlice(param, config.IntTypeParams) {
-            util.WritePrint(ctx.Write, "  --%v\n    optional    int       %v\n", param, reservedParamOptions[param])
-        } else if util.IsElemInSlice(param, config.BoolTypeParams) {
-            util.WritePrint(ctx.Write, "  --%v\n    optional    bool      %v\n", param, reservedParamOptions[param])
-        } else {
-            util.WritePrint(ctx.Write, "  --%v\n    optional    string    %v\n", param, reservedParamOptions[param])
-        }
+        config.PrintCliParamTipWhenHelp(ctx.Write, param, reservedParamOptions)
+    }
+}
+
+// 升级/下载元数据包时，创建临时目录保存response的body
+func makeTempPath() string {
+    randomString, err := util.GenerateRandomData(12)
+    if err != nil {
+        randomString = util.HCloud
+    }
+    tempDir := filepath.Join(os.TempDir(), randomString)
+    if err = os.MkdirAll(tempDir, 0755); err != nil {
+        tempDir = os.TempDir()
+    }
+    return tempDir
+}
+
+// 删除压缩包及其临时目录
+func removeTempCompressedPackage(zipTempPath string) {
+    util.RemovePath(zipTempPath)
+    removeTempPath(filepath.Dir(zipTempPath))
+}
+
+// 根据实际情况判断是否删除该临时目录
+func removeTempPath(tempPath string) {
+    if tempPath != os.TempDir() {
+        util.RemovePath(tempPath)
     }
 }

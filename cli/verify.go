@@ -158,14 +158,14 @@ func getParamMapAndCheck(ctx *Context) error {
 }
 
 // 校验系统命令的operation是否合法
-func checkMultiCmdInput(command *Command, checkParamSlice []string) bool {
+func checkMultiCmdInput(command *Command, allowOperations []string) bool {
     if command.operation == util.NullString {
         if !command.isHelp {
             util.UseError.Errorln(util.GetMessage(util.MSG_OPERATION_NO_ERROR))
         }
         return false
     }
-    if !util.IsElemInSliceIgnoreCase(command.operation, checkParamSlice) {
+    if !util.IsElemInSliceIgnoreCase(command.operation, allowOperations) {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, command.operation))
         return false
     }

@@ -8,41 +8,27 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
+    "path/filepath"
     "strings"
     "testing"
 )
 
 func TestIsServiceValid(t *testing.T) {
-    SetInnerFlag()
-    command := &Command{service: "hwcloudclitest", isAutoComplete: false}
-    standardService, category, result := isServiceValid(command)
-    assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Contains(t, category, "测试")
-    assert.Nil(t, result)
-
-    command.service = "HWCloUDCliTest"
-    standardService, category, result = isServiceValid(command)
-    assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Contains(t, category, "测试")
-    assert.Nil(t, result)
-
-    command.service = "hwCloudCliTest"
-    standardService, category, result = isServiceValid(command)
-    assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Contains(t, category, "测试")
-    assert.Nil(t, result)
-
-    command.service = "HWCloudCliTest"
-    standardService, category, result = isServiceValid(command)
-    assert.Equal(t, "HWCloudCliTest", standardService)
-    assert.Contains(t, category, "测试")
-    assert.Nil(t, result)
-
+    command := &Command{isAutoComplete: false}
+    var err error
+    for _, service := range []string{"hwcloudclitest", "HWCloudCliTest"} {
+        command.service = service
+        err = isServiceValid(command)
+        assert.Nil(t, err)
+        if err != nil {
+            return
+        }
+        assert.Equal(t, "HWCloudCliTest", command.service)
+        assert.Contains(t, command.serviceCategory, "测试")
+    }
     command.service = "test"
-    standardService, category, result = isServiceValid(command)
-    assert.Equal(t, util.NullString, category)
-    assert.Equal(t, "test", standardService)
-    assert.NotNil(t, result)
+    err = isServiceValid(command)
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, command.service)))
 }
 
 func TestCheckServiceValid(t *testing.T) {
@@ -72,74 +58,68 @@ func TestCheckServiceValid(t *testing.T) {
 }
 
 func TestIsOperationValid(t *testing.T) {
-    SetInnerFlag()
+    apisName := filepath.Join(meta.GetRootPath(), meta.OnlineMetaRepo, templateOperate, "hwcloudclitest", meta.ApiListCnFile)
+    util.RemovePath(apisName)
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
-    operationList, err := isOperationValid(command)
+    _, err := isOperationValid(command)
     assert.Nil(t, err)
     assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
-    assert.True(t, operationList.IsMultiple)
-
+    assert.True(t, command.isMultiple)
     command.operation = "CreatedCSInstance/v1"
-    operationList, err = isOperationValid(command)
+    _, err = isOperationValid(command)
     assert.Nil(t, err)
     assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
-    assert.True(t, operationList.IsMultiple)
+    assert.True(t, command.isMultiple)
 
-    command.operation = "crEAtedCSInstance/v1"
-    operationList, err = isOperationValid(command)
-    assert.Nil(t, err)
-    assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
-    assert.True(t, operationList.IsMultiple)
+    command.operation = "CreatedCS"
+    _, err = isOperationValid(command)
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation)))
+    assert.True(t, command.isMultiple)
 
-    command.operation = "CREATEDCSINSTANCE/v1"
-    operationList, err = isOperationValid(command)
-    assert.Nil(t, err)
-    assert.Equal(t, "CreateDCSInstance", strings.Split(command.operation, "/")[0])
-    assert.True(t, operationList.IsMultiple)
-
-    command.operation = "CreateDCSInstanceTEST/v1"
-    operationList, err = isOperationValid(command)
-    assert.NotNil(t, err)
-    assert.True(t, operationList.IsMultiple)
+    util.RemovePath(apisName)
+    command.operation = "CreatedCS"
+    _, err = isOperationValid(command)
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_NOTIP_ERROR, command.operation)))
+    assert.True(t, command.isMultiple)
 }
 
-func TestApiContainParamIgnoreCase(t *testing.T) {
-    SetInnerFlag()
+func TestMatchOperation(t *testing.T) {
     testCommand := buildCommandForTest()
-    testCommand.service = "HWCloudCliTest"
-    operations, _, err := getServiceOperations(testCommand)
-
-    assert.Nil(t, err)
-    assert.NotNil(t, operations)
-    if err != nil || operations == nil {
-        return
+    for _, service := range []string{"HWCloudCliTest", "HWCloudCliTestTriple"} {
+        testCommand.service = service
+        operations, _, err := getServiceOperations(testCommand)
+        assert.Nil(t, err)
+        assert.NotNil(t, operations)
+        if err != nil || len(operations.ApiList) == 0 {
+            return
+        }
+        var api string
+        var version string
+        for operation, definition := range operations.ApiList {
+            api = operation
+            version = definition.Versions[0]
+            break
+        }
+        testCommand.operation = api
+        err = matchOperation(testCommand, operations)
+        assert.Nil(t, err)
+        if testCommand.isMultiple {
+            assert.Equal(t, api+util.RefSeparator+version, strings.ToLower(testCommand.operation))
+        } else {
+            assert.Equal(t, api, strings.ToLower(testCommand.operation))
+        }
+        testCommand.operation = api + util.RefSeparator + version
+        err = matchOperation(testCommand, operations)
+        assert.Nil(t, err)
+        if err != nil {
+            return
+        }
+        assert.Equal(t, api+util.RefSeparator+version, strings.ToLower(testCommand.operation))
     }
-    var api string
-    for operation := range operations.ApiList {
-        api = operation
-        break
-    }
-    standApi, definition, opeErr := apiContainParamIgnoreCase(api, operations)
-    assert.Nil(t, opeErr)
-    assert.Equal(t, api, strings.ToLower(standApi))
-    assert.NotNil(t, definition)
-    assert.NotNil(t, definition.RegionVersionMap)
-    versionList, ok := definition.RegionVersionMap["br-iaas-odin1"]
-    assert.True(t, ok)
-    api += util.RefSeparator + versionList[len(versionList)-1]
-    standApi, definition, opeErr = apiContainParamIgnoreCase(api, operations)
-    assert.Nil(t, opeErr)
-    if opeErr != nil {
-        return
-    }
-    assert.Equal(t, api, strings.ToLower(standApi))
-    assert.NotNil(t, definition)
-    assert.NotNil(t, definition.RegionVersionMap)
 }
 
 func TestCheckServiceAndOperation(t *testing.T) {
     write.Reset()
-    SetInnerFlag()
     context := initializeNewCLIContext()
     context.Write = write
     flag := checkServiceAndOperation(context)
@@ -156,19 +136,19 @@ func TestCheckServiceAndOperation(t *testing.T) {
     context.command.isMultiple = false
     flag = checkServiceAndOperation(context)
     assert.False(t, flag)
-    assert.False(t, context.command.isMultiple)
+    assert.True(t, context.command.isMultiple)
 
     context.command.isHelp = true
     context.command.isMultiple = false
     flag = checkServiceAndOperation(context)
     assert.False(t, flag)
-    assert.False(t, context.command.isMultiple)
+    assert.True(t, context.command.isMultiple)
 
     context.command.operation = "BindServerVirtualIp"
     context.command.isMultiple = false
     flag = checkServiceAndOperation(context)
     assert.False(t, flag)
-    assert.False(t, context.command.isMultiple)
+    assert.True(t, context.command.isMultiple)
 
     context.command.operation = "AddResource/v1"
     context.command.isMultiple = false
@@ -181,7 +161,7 @@ func TestCheckServiceAndOperation(t *testing.T) {
     context.command.isMultiple = false
     flag = checkServiceAndOperation(context)
     assert.False(t, flag)
-    assert.False(t, context.command.isMultiple)
+    assert.True(t, context.command.isMultiple)
 }
 
 func TestGetHostByRegion(t *testing.T) {
@@ -205,14 +185,13 @@ func TestGetHostByRegion(t *testing.T) {
     assert.Equal(t, "xx.xxxxx.com", host)
 }
 
-func TestBuildCommandHost(t *testing.T) {
-    SetInnerFlag()
+func TestBuildIAMServiceHost(t *testing.T) {
     iamCommand := &Command{service: iamServer, operation: getAccountTokenApi, isAutoComplete: util.InteractiveMode,
         definition: &meta.ApiDefinition{Request: meta.CLIRequest{
             Scheme: tagHttps, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
         }}}
     region := &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
-    host, err := buildCommandHost(iamCommand, region)
+    host, err := buildIAMServiceHost(iamCommand, region)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -223,7 +202,6 @@ func TestBuildCommandHost(t *testing.T) {
     assert.Equal(t, defaultRegionValue, split[1])
     assert.Equal(t, "myhuaweicloud", split[2])
     iamCommand.service = "test"
-    _, err = buildCommandHost(iamCommand, region)
-    assert.NotNil(t, err)
+    _, err = buildIAMServiceHost(iamCommand, region)
     assert.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_SERVICE_HAS_NO_ENDPOINT_ERROR)))
 }

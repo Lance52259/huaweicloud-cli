@@ -166,7 +166,6 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
 }
 
 func TestGetAccountAuthParam(t *testing.T) {
-    SetInnerFlag()
     input := []string{"--offset=1", "--cli-username=xxx", "--cli-password=xxx", "--cli-domain=xxx", "--cli-region=xxx"}
     context := initializeNewCLIContext()
     context.profile = &config.Profile{}
@@ -194,7 +193,6 @@ func prepareTokenProfileForTest(anonymousProfile *config.Profile) error {
 }
 
 func TestBuildExchangeTokenCtx(t *testing.T) {
-    SetInnerFlag()
     regionParam1 := config.IsGlobalService
     anonymousProfile := config.Profile{
         AuthMode:  meta.XAuthToken,
@@ -225,7 +223,6 @@ func TestGetToken(t *testing.T) {
 }
 
 func TestProcessAccountAuth(t *testing.T) {
-    SetInnerFlag()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     inputCmd := []string{"hcloud", "HWCloudCliTest", "AddResource", "--offset=1", "--cli-username=xxx", "--cli-password=xxx", "--cli-domain=xxx", "--cli-region=xxx"}
     command, userParams, err := buildInputParamMapAndCommand(inputCmd)
@@ -244,7 +241,6 @@ func TestProcessAccountAuth(t *testing.T) {
 }
 
 func TestExchangeCurrentToken(t *testing.T) {
-    SetInnerFlag()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     regionParam1 := config.IsGlobalService
     anonymousProfile := config.Profile{AuthMode: meta.XAuthToken}
@@ -426,7 +422,6 @@ func TestBuildIAMApiCommand(t *testing.T) {
 }
 
 func TestBuildIAMCommand(t *testing.T) {
-    SetInnerFlag()
     iamContext := initializeNewCLIContext()
     iamContext.command = &Command{service: iamServer, operation: getAccountTokenApi, isAutoComplete: util.InteractiveMode,
         definition: &meta.ApiDefinition{Request: meta.CLIRequest{
