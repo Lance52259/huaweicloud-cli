@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package cli
 
 import (
@@ -10,7 +10,6 @@ import (
     "io"
     "io/ioutil"
     "os"
-    "reflect"
     "strings"
 )
 
@@ -47,8 +46,6 @@ type jsonInputInfo struct {
     value   string        // jsonInput参数的值，即文件名称
     content *JsonInputMap // jsonInput参数解析后的结构体
 }
-
-var jsonInputParamPosition = []string{"Path", "Header", "FormData", "Query", "Body", "Cookie"}
 
 // 初始化空context和其各参数集合
 func initializeNewCLIContext() *Context {
@@ -272,14 +269,17 @@ func (ctx *Context) getInputJsonFile() error {
     if err != nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_JSONINPUT_FILE_PARSE_ERROR, ctx.command.jsonInputInfo.key))
     }
-
     // 校验jsonInput文件的格式是否正确
-    for _, v := range jsonInputParamPosition {
-        if reflect.Indirect(reflect.ValueOf(ctx.command.jsonInputInfo.content)).FieldByName(v).Len() > 0 {
-            return nil
-        }
+    if isAllPropertiesEmpty(ctx.command.jsonInputInfo.content) {
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, ctx.command.jsonInputInfo.key, supportJsonInputUrl))
     }
-    return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_PARAM_JSONINPUT_FORMAT_ERROR, ctx.command.jsonInputInfo.key, supportJsonInputUrl))
+    return nil
+}
+
+// 判断当前jsonInput结构体是否所有属性都为空
+func isAllPropertiesEmpty(jsonContent *JsonInputMap) bool {
+    return jsonContent.Header == nil && jsonContent.Path == nil && jsonContent.Query == nil &&
+        jsonContent.FormData == nil && jsonContent.Cookie == nil && jsonContent.Body == nil
 }
 
 // 设置profile信息
