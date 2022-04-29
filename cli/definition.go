@@ -66,6 +66,9 @@ var (
     supportJsonInputUrl         string
     iamApiHost                  string
     originRepoUrl               string
+    baseDomainCn                string
+    baseDomainEn                string
+    baseDomain                  string
 )
 
 type SkipSecureVerify struct {

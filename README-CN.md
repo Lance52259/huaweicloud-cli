@@ -1,10 +1,10 @@
-# 华为云CLI
+# 华为云命令行工具服务
 
-华为云CLI（Huawei Cloud CLI，简称HCloud CLI）是基于华为云API建立的管理工具，软件安装完成之后软件的属主为当前用户。您可以通过此工具调用华为云API来管理您的华为云资源。该工具提供的命令与华为云API一一对应，灵活性高且易于扩展。
+华为云命令行工具服务（Koo Command Line Interface，简称KooCLI）是基于华为云API建立的管理工具，软件安装完成之后软件的属主为当前用户。您可以通过此工具调用华为云API来管理您的华为云资源。该工具提供的命令与华为云API一一对应，灵活性高且易于扩展。
 
 ## 特性
 
-HCloud CLI基于GO语言开发，以API为元数据驱动命令解析与执行，最终以HTTPS协议与华为云API交互，具备如下特性：
+KooCLI基于GO语言开发，以API为元数据驱动命令解析与执行，最终以HTTPS协议与华为云API交互，具备如下特性：
  * 采用单一可执行文件发布，绿色免安装，解压后即可使用
  * 支持多种操作系统，包括Linux、Windows、Mac
  * 易于扩展，您可基于该工具对华为云API进行封装，扩展出您想要的功能
@@ -27,7 +27,7 @@ HCloud CLI基于GO语言开发，以API为元数据驱动命令解析与执行�
  * 未初始化配置项时调用API    
     hcloud CDN ListDomains --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
     
-更多使用帮助请参考华为云CLI[用户指南](https://support.huaweicloud.com/productdesc-hcli/hcli_01.html)
+更多使用帮助请参考华为云命令行工具服务[用户指南](https://support.huaweicloud.com/productdesc-hcli/hcli_01.html)
 
 ## 配置参数
 

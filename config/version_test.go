@@ -18,6 +18,6 @@ func TestGetCopyright(t *testing.T) {
 func TestShowCliInfo(t *testing.T) {
     write.Reset()
     ShowCliInfo(write)
-    expect := "\nHCloud CLI(Huawei Cloud CLI) Version " + GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\n"
+    expect := "\nKooCLI(Koo Command Line Interface) Version " + GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\n"
     assert.Equal(t, expect, write.String())
 }

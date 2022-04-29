@@ -14,7 +14,7 @@ import (
 
 func TestSaveTimeRecord(t *testing.T) {
     util.InnerFlag = true
-    saveTimeRecord()
+    saveTimeRecord(updatePromptType)
     _, err := getTimeRecordMessage()
     assert.Nil(t, err)
     if err == nil {
@@ -49,4 +49,18 @@ func TestIsAlreadyTimeOut(t *testing.T) {
     assert.False(t, result)
     util.RemovePath(timeRecordFilePath)
     internationalFlag = tempInternational
+}
+
+func TestIsFirstConnectNetwork(t *testing.T) {
+    util.RemovePath(filepath.Join(meta.GetRootPath(), meta.TimeRecordFile))
+    result := isFirstConnectNetwork()
+    assert.True(t, result)
+
+    saveTimeRecord(updatePromptType)
+    result = isFirstConnectNetwork()
+    assert.True(t, result)
+
+    saveTimeRecord(networkPromptType)
+    result = isFirstConnectNetwork()
+    assert.False(t, result)
 }

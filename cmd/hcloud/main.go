@@ -23,7 +23,7 @@ func initCli() error {
     cli.SetInnerFlag()
     cli.SetCliIsMutual(os.Args)
     config.SetLanguage()
-    cli.SetSupport()
+    cli.SetSupportAndBaseDomain()
     util.SetRequestHeaderLang()
     debug.SetTraceback("crash")
     cli.SetCliLogger()

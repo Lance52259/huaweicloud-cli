@@ -213,6 +213,7 @@ func TestGetServicesFromOriginRemote(t *testing.T) {
 }
 
 func TestGetVersionsFromOriginRemote(t *testing.T) {
+    saveTimeRecord(networkPromptType)
     command := &Command{service: "HWCloudCliTest"}
     versions, err := getVersionsFromOriginRemote(command)
     assert.Nil(t, err)

@@ -560,6 +560,7 @@ func TestParseOriginOperations(t *testing.T) {
 }
 
 func TestParseOperations(t *testing.T) {
+    saveTimeRecord(networkPromptType)
     operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
     util.InnerFlag = true
     services, _, err := getAllService(false)

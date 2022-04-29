@@ -219,7 +219,7 @@ func TestBuildBody(t *testing.T) {
 }
 
 var doConfigureCmdExpect = `
-HCloud CLI(Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020-2022 www.huaweicloud.com
+KooCLI(Koo Command Line Interface) Version ` + config.GetVersion() + ` Copyright(C) 2020-2022 www.huaweicloud.com
 
 Description:
   查询指定配置项

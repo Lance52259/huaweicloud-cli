@@ -1016,6 +1016,7 @@ func ProcessCommand(inputCmd []string) {
     write := io.Writer(os.Stdout)
     // 判断是否进入交互式模式
     if util.IsElemInSliceIgnoreCase(util.ParamInteractive, inputCmd) {
+        confirmAccessToNetwork()
         util.InteractiveMode = true
         execPrompt(write)
         return

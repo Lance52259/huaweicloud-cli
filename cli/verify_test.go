@@ -242,6 +242,7 @@ func getAndConstructCommandForTest(serviceCmd []string) (*Command, meta.UserPara
 }
 
 func TestGetRequiredParams(t *testing.T) {
+    saveTimeRecord(networkPromptType)
     serviceCmd := []string{"hcloud", "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--X-Access-Token=v2", "--cli-region=br-iaas-odin1"}
     command, _, err := getAndConstructCommandForTest(serviceCmd)
     assert.Nil(t, err)

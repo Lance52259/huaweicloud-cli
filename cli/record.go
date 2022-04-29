@@ -3,7 +3,9 @@ package cli
 
 import (
     "encoding/json"
+    "hwcloudcli/config"
     "hwcloudcli/meta"
+    "hwcloudcli/util"
     "io"
     "io/ioutil"
     "path/filepath"
@@ -11,8 +13,16 @@ import (
 )
 
 type TimeRecordFile struct {
-    PromptUpdate time.Time `json:"prompt_update,omitempty"`
+    PromptUpdate  time.Time `json:"prompt_update,omitempty"`
+    PromptNetwork time.Time `json:"prompt_network,omitempty"`
 }
+
+type promptType string
+
+const (
+    updatePromptType  promptType = "MT_UPDATE"
+    networkPromptType promptType = "MT_NETWORK"
+)
 
 func isAlreadyTimeOut() bool {
     today := time.Now()
@@ -45,12 +55,16 @@ func getTimeRecordMessage() (TimeRecordFile, error) {
     return timeRecordFile, err
 }
 
-func saveTimeRecord() {
+func saveTimeRecord(messageType promptType) {
     timeRecordFile, err := getTimeRecordMessage()
     if err != nil {
         timeRecordFile = TimeRecordFile{}
     }
-    timeRecordFile.PromptUpdate = time.Now()
+    if messageType == updatePromptType {
+        timeRecordFile.PromptUpdate = time.Now()
+    } else if messageType == networkPromptType {
+        timeRecordFile.PromptNetwork = time.Now()
+    }
     timeBytes, err := json.Marshal(timeRecordFile)
     if err != nil {
         return
@@ -60,4 +74,27 @@ func saveTimeRecord() {
     if err != nil {
         return
     }
+}
+
+func isFirstConnectNetwork() bool {
+    recordMessage, err := getTimeRecordMessage()
+    if err != nil {
+        return true
+    }
+    return recordMessage.PromptNetwork.IsZero()
+}
+
+// 跟用户确认是否联网
+func isConnectNetwork() bool {
+    input, err := config.ReadUserConfirm()
+    if err != nil {
+        util.UseError.Errorln(util.GetMessage(util.MSG_INVALID_PARAMETER))
+        return false
+    }
+    if !input {
+        return false
+    }
+    util.CliLogWarning(util.GetMessage(util.MSG_CONNECT_NETWORK_TIP))
+    saveTimeRecord(networkPromptType)
+    return true
 }

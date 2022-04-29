@@ -114,7 +114,7 @@ func printCLILogo(write io.Writer) {
     util.WritePrint(write, "%s\n", "|  _  | /  | |  / _ \\| | | |/ _` |  | /  | |    | |")
     util.WritePrint(write, "%s\n", "| | | | \\__| |_( (_) ) |_| | (_| |  | \\__| |__ _|_|_")
     util.WritePrint(write, "%s\n\n", "|_| |_|\\___|___/\\___/\\___,_|\\___/|   \\___|____|_____|")
-    util.WritePrint(write, "%s\n\n", "Welcome to HCloud CLI!")
+    util.WritePrint(write, "%s\n\n", "Welcome to KooCLI!")
 }
 
 func getUsage(param *meta.InnerParam, serviceCategory, symbol string) string {

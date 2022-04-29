@@ -14,7 +14,7 @@ import (
 var write = new(bytes.Buffer)
 
 var expect1 = `
-HCloud CLI(Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020-2022 www.huaweicloud.com
+KooCLI(Koo Command Line Interface) Version ` + config.GetVersion() + ` Copyright(C) 2020-2022 www.huaweicloud.com
 
 Service:
   HWCloudCliTest

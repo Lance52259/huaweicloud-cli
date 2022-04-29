@@ -18,6 +18,7 @@ import (
 )
 
 func BuildHttpClient(needCheckSkip bool, readTimeout, connectTimeout time.Duration) (*http.Client, error) {
+    confirmAccessToNetwork()
     tlsClientConfig := &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13}
     skipFlag := util.InnerFlag
     if needCheckSkip {
@@ -256,4 +257,19 @@ func getMaskingIpData(message string) string {
         return string(replacedIpv4)
     }
     return string(ipv6Compile.ReplaceAll(replacedIpv4, []byte("*:*:*:*:*:*:*:*")))
+}
+
+// 首次联网前确认
+func confirmAccessToNetwork() {
+    if !util.CheckCloudShell() && isFirstConnectNetwork() {
+        // 若是国际化环境,不上报用户信息，不提示将会记录访问时间
+        if internationalFlag == config.TrueStr {
+            util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP, baseDomain))
+        } else {
+            util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP, baseDomain))
+        }
+        if !isConnectNetwork() {
+            os.Exit(0)
+        }
+    }
 }

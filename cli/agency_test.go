@@ -12,6 +12,7 @@ import (
 )
 
 func TestBuildEcsAgencyProfile(t *testing.T) {
+    saveTimeRecord(networkPromptType)
     profile, err := buildEcsAgencyProfile()
     assert.NotNil(t, err)
     assert.Empty(t, profile.AccessKeyId)
