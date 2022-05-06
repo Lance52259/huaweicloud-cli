@@ -520,7 +520,7 @@ func getCurrentProfile(options meta.UserParams) (config.Profile, error) {
 }
 
 func setObjectParamValue(paramKey string, paramValue *meta.UserParamValue, upItem map[string]interface{}) {
-    var paramMap = make(map[string]interface{})
+    var paramMap interface{}
     var strData = []byte(valueForDryRun(paramValue))
     // 如果不是json字符串，转换失败，直接作为字符串赋给对应key
     if json.Unmarshal(strData, &paramMap) != nil {
