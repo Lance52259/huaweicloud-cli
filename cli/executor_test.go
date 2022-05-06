@@ -849,3 +849,50 @@ func TestBuildSkipSecureVerify(t *testing.T) {
     assert.Nil(t, ClientSkipSecureVerify.cliProfileParam)
     ClientSkipSecureVerify = &SkipSecureVerify{}
 }
+
+func TestSetObjectParamValue(t *testing.T) {
+    var aa interface{}
+    value := &meta.UserParamValue{
+        Value:     "[\"aa\"]",
+        IsEncrypt: false,
+    }
+    upItem := map[string]interface{}{
+        "start": aa,
+    }
+    setObjectParamValue("start", value, upItem)
+    assert.EqualValues(t, []interface{}{"aa"}, upItem["start"])
+
+    value = &meta.UserParamValue{
+        Value:     "{\"aa\":\"ff\"}",
+        IsEncrypt: false,
+    }
+    setObjectParamValue("start", value, upItem)
+    actual := map[string]interface{}{
+        "aa": "ff",
+    }
+    assert.EqualValues(t, actual, upItem["start"])
+
+    value = &meta.UserParamValue{
+        Value:     "123",
+        IsEncrypt: false,
+    }
+    setObjectParamValue("start", value, upItem)
+    assert.EqualValues(t, 123, upItem["start"])
+
+    value = &meta.UserParamValue{
+        Value:     "aa",
+        IsEncrypt: false,
+    }
+    setObjectParamValue("start", value, upItem)
+    assert.EqualValues(t, "aa", upItem["start"])
+
+    mode := util.DryRunMode
+    util.DryRunMode = true
+    value = &meta.UserParamValue{
+        Value:     "12345678",
+        IsEncrypt: true,
+    }
+    setObjectParamValue("start", value, upItem)
+    assert.EqualValues(t, util.AnonymousString, upItem["start"])
+    util.DryRunMode = mode
+}
