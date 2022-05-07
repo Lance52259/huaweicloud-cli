@@ -2,6 +2,7 @@
 package cli
 
 import (
+    "errors"
     "fmt"
     "hwcloudcli/config"
     "hwcloudcli/meta"
@@ -405,7 +406,7 @@ func createAndSetProfileByAccount(cliContext *Context, tempProfile *config.Profi
     if err := getIamToken(cliContext.authParams, cliContext.command.hasProjectIdParam, tempProfile, regionValue); err != nil {
         util.CliLogError("Failed to get token. Cause: " + err.Error())
         util.CLIDebug("Failed to get token. Cause: " + err.Error())
-        return err
+        return errors.New(util.GetMessageWithTwoParam(util.MSG_USER_PASSWORD_ACCESS_FAILED_ERROR, err.Error(), config.SupportAuthUrl))
     }
     cliContext.profile = tempProfile
     return nil

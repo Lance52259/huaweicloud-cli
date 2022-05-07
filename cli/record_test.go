@@ -13,25 +13,29 @@ import (
 )
 
 func TestSaveTimeRecord(t *testing.T) {
-    util.InnerFlag = true
+    util.RemovePath(filepath.Join(meta.GetRootPath(), meta.TimeRecordFile))
     saveTimeRecord(updatePromptType)
-    _, err := getTimeRecordMessage()
+    timeMessage, err := getTimeRecordMessage()
     assert.Nil(t, err)
-    if err == nil {
-        fileName := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
-        util.RemovePath(fileName)
-    }
+    assert.NotEqual(t, "0001-01-01 00:00:00 +0000 UTC", timeMessage.PromptUpdate.String())
+    assert.Equal(t, "0001-01-01 00:00:00 +0000 UTC", timeMessage.PromptNetwork.String())
+    saveTimeRecord(networkPromptType)
+    timeMessage, err = getTimeRecordMessage()
+    assert.Nil(t, err)
+    assert.NotEqual(t, "0001-01-01 00:00:00 +0000 UTC", timeMessage.PromptUpdate.String())
+    assert.NotEqual(t, "0001-01-01 00:00:00 +0000 UTC", timeMessage.PromptNetwork.String())
 }
 
 func TestIsAlreadyTimeOut(t *testing.T) {
     tempInternational := internationalFlag
     internationalFlag = "false"
-    util.InnerFlag = true
     timeRecordFilePath := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
+    util.RemovePath(timeRecordFilePath)
     result := isAlreadyTimeOut()
     assert.True(t, result)
     reportFile := TimeRecordFile{
-        PromptUpdate: time.Now(),
+        PromptUpdate:  time.Now(),
+        PromptNetwork: time.Now(),
     }
     reportBytes, err := json.Marshal(reportFile)
     assert.Nil(t, err)
@@ -47,7 +51,6 @@ func TestIsAlreadyTimeOut(t *testing.T) {
     }
     result = isAlreadyTimeOut()
     assert.False(t, result)
-    util.RemovePath(timeRecordFilePath)
     internationalFlag = tempInternational
 }
 

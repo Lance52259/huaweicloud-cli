@@ -338,6 +338,7 @@ func openApiDictCN() {
     dictCN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE] = "调用命令相关API时已跳过https请求证书验证,此命令中服务名为:%s"
     dictCN[MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "您已在配置项%s中配置不跳过https请求证书验证,此后使用此配置项调用API时均进行证书验证"
     dictCN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "您已在配置项%s中配置跳过https请求证书验证,此后使用此配置项调用API时均不进行证书验证,且不再提示此信息"
+    dictCN[MSG_USER_PASSWORD_ACCESS_FAILED_ERROR] = "%s\n建议使用AKSK方式认证 (%s)"
 }
 
 func otherDictCN() {
@@ -380,8 +381,8 @@ func otherDictCN() {
     dictCN[MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR] = "使用KooCLI调用时,输入参数%s的大小不能超过20M.利用SDK、代码等方式调用此API时则无此输入限制"
     dictCN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "%s参数的文件解析失败,文件中参数有误"
     dictCN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "设置%s参数失败,请重试"
-    dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP] = "KooCLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.该数据的收集、存储及销毁等操作遵循《华为云隐私政策声明》(地址：%s/declaration/sa_prp.html).\n同意并继续使用(y)/不同意并退出(n): "
-    dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP] = "KooCLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.同时在您通过本工具调用接口时API Explorer服务会记录您的访问时间,仅用于统计用户访问量.该数据的收集、存储及销毁等操作遵循《华为云隐私政策声明》(地址：%s/declaration/sa_prp.html).\n同意并继续使用(y)/不同意并退出(n): "
+    dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP] = "KooCLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.华为云网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《华为云隐私政策声明》(地址：%s/declaration/sa_prp.html).\n同意并继续使用(y)/不同意并退出(n): "
+    dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP] = "KooCLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.华为云网关及服务会记录用户访问日志等信息.同时在您通过本工具调用接口时API Explorer服务会记录您的访问时间,仅用于统计用户访问量.以上数据的收集、存储及销毁等操作遵循《华为云隐私政策声明》(地址：%s/declaration/sa_prp.html).\n同意并继续使用(y)/不同意并退出(n): "
     dictCN[MSG_CONNECT_NETWORK_TIP] = "您已同意并继续使用KooCLI"
 }
 

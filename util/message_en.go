@@ -338,6 +338,7 @@ func openApiDictEN() {
     dictEN[MSG_SKIP_SECURE_VERIFY_LOG_WITH_SERVICE] = "HTTPS certificate verification skipped during API calling with this command. Service: %s"
     dictEN[MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "HTTPS certificate verification configured in profile %s. Calling APIs with this profile requires certificate verification."
     dictEN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "Skipping HTTPS certificate verification configured in profile %s. Certificate verification will not be performed during API calling with this profile. Do not show this message again."
+    dictEN[MSG_USER_PASSWORD_ACCESS_FAILED_ERROR] = "%s\nYou are advised to use AKSK authentication (%s)."
 }
 
 func otherDictEN() {
@@ -380,8 +381,8 @@ func otherDictEN() {
     dictEN[MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR] = "When the API is called using KooCLI, ensure that the input parameter %s does not exceed 20 MB."
     dictEN[MSG_JSONINPUT_FILE_PARSE_ERROR] = "Failed to parse file for the %s parameter. Cause: File contains invalid parameters."
     dictEN[MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR] = "Failed to set the %s parameter. Try again."
-    dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP] = "KooCLI is about to connect to the Internet through the https protocol, so as to call related cloud services and realize cloud resource management functions. Collection, storage, and destruction operations follow the 'HUAWEI CLOUD Privacy Policy Statement' (address: %s/declaration/sa_prp.html).\nAgree and continue (y) / Disagree and exit (n): "
-    dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP] = "KooCLI is about to connect to the Internet through the https protocol, so as to call related cloud services and realize cloud resource management functions. At the same time, when you call the interface through this tool, the API Explorer service will record your access time, which is only used to count user visits. Collection, storage, and destruction operations follow the 'HUAWEI CLOUD Privacy Policy Statement' (address: %s/declaration/sa_prp.html).\nAgree and continue to use (y)/Disagree and exit (n): "
+    dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP] = "KooCLI will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. HUAWEI CLOUD gateways and services record user access logs. Collect, store, and destroy the data in compliance with HUAWEI CLOUD Privacy Policy Statement (address: %s/declaration/sa_prp.html). \nAgree and continue using (y)/Disagree and exit (n): "
+    dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP] = "KooCLI will connect to the Internet through HTTPS to invoke cloud services and implement cloud resource management. HUAWEI CLOUD gateways and services record user access logs. In addition, API Explorer records your access time when you use this tool to call APIs, which is only used to collect statistics on user access traffic. The preceding data collection, storage, and destruction must comply with HUAWEI CLOUD Privacy Policy Statement (address: %s/declaration/sa_prp.html). \nAgree and continue to use (y)/Disagree and exit (n): "
     dictEN[MSG_CONNECT_NETWORK_TIP] = "You have agreed and continue to use KooCLI."
 }
 

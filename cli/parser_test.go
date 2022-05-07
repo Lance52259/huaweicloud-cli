@@ -560,9 +560,7 @@ func TestParseOriginOperations(t *testing.T) {
 }
 
 func TestParseOperations(t *testing.T) {
-    saveTimeRecord(networkPromptType)
     operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
-    util.InnerFlag = true
     services, _, err := getAllService(false)
     assert.NotNil(t, services)
     assert.Nil(t, err)
@@ -821,7 +819,6 @@ func TestDoOutput(t *testing.T) {
             ]
         }
     }`
-    util.InnerFlag = true
     request, err := http.NewRequest(util.GetMethod, config.ServicesUrl, bytes.NewBuffer([]byte(util.NullString)))
     assert.Nil(t, err)
     if err != nil {
@@ -1100,7 +1097,6 @@ func TestSetParamType(t *testing.T) {
 }
 
 func TestReplaceReference(t *testing.T) {
-    util.InnerFlag = true
     url := fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", config.ApiUrl, "HWCloudCliTestTriple", "StartInstance", "br-iaas-odin1")
     request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     assert.Nil(t, err)

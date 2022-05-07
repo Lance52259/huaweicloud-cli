@@ -109,11 +109,11 @@ func getSysCommandByEnv() []string {
 }
 
 func printCLILogo(write io.Writer) {
-    util.WritePrint(write, "%s\n", " _   _  ___ _                   _     ___ _    _____")
-    util.WritePrint(write, "%s\n", "| |_| |/ __| \\   ___  _   _  __| |   / __| |  |_ _ _|")
-    util.WritePrint(write, "%s\n", "|  _  | /  | |  / _ \\| | | |/ _` |  | /  | |    | |")
-    util.WritePrint(write, "%s\n", "| | | | \\__| |_( (_) ) |_| | (_| |  | \\__| |__ _|_|_")
-    util.WritePrint(write, "%s\n\n", "|_| |_|\\___|___/\\___/\\___,_|\\___/|   \\___|____|_____|")
+    util.WritePrint(write, "%s\n", " _   __             ___ _    _____")
+    util.WritePrint(write, "%s\n", "| | / / ___   ___  / __| |  |_ _ _|")
+    util.WritePrint(write, "%s\n", "| |/ / / _ \\ / _ \\| /  | |    | |")
+    util.WritePrint(write, "%s\n", "| |\\ \\( (_) | (_) ) \\__| |__ _|_|_")
+    util.WritePrint(write, "%s\n", "|_| \\_\\\\___/ \\___/ \\___|____|_____|")
     util.WritePrint(write, "%s\n\n", "Welcome to KooCLI!")
 }
 

@@ -52,6 +52,11 @@ func main() {
         return
     }
 
+    // 首次联网前确认
+    if !cli.ConfirmAccessToNetwork() {
+        return
+    }
+
     // 如果文件cipher.json存在，检查是否需要更新
     config.UpdateCipher()
 

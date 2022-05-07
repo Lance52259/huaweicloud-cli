@@ -64,6 +64,8 @@ func saveTimeRecord(messageType promptType) {
         timeRecordFile.PromptUpdate = time.Now()
     } else if messageType == networkPromptType {
         timeRecordFile.PromptNetwork = time.Now()
+    } else {
+        return
     }
     timeBytes, err := json.Marshal(timeRecordFile)
     if err != nil {
@@ -97,4 +99,18 @@ func isConnectNetwork() bool {
     util.CliLogWarning(util.GetMessage(util.MSG_CONNECT_NETWORK_TIP))
     saveTimeRecord(networkPromptType)
     return true
+}
+
+// 首次联网前确认
+func ConfirmAccessToNetwork() bool {
+    if util.CheckCloudShell() || !isFirstConnectNetwork() {
+        return true
+    }
+    // 若是国际化环境,不上报用户信息，不提示将会记录访问时间
+    if internationalFlag == config.TrueStr {
+        util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP, baseDomain))
+    } else {
+        util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP, baseDomain))
+    }
+    return isConnectNetwork()
 }

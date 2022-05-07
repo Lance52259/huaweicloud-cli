@@ -925,7 +925,7 @@ func processServiceCommand(context *Context) {
     // 备份customProfile值
     backProfile := context.command.customProfile
 
-    if getRegionErr == nil {
+    if getRegionErr == nil && internationalFlag != "true" {
         // 通过入参构造临时profile赋值给command对象的customProfile属性用于获取元数据
         buildTempProfile(context, regionValue)
     }
@@ -1016,7 +1016,6 @@ func ProcessCommand(inputCmd []string) {
     write := io.Writer(os.Stdout)
     // 判断是否进入交互式模式
     if util.IsElemInSliceIgnoreCase(util.ParamInteractive, inputCmd) {
-        confirmAccessToNetwork()
         util.InteractiveMode = true
         execPrompt(write)
         return
