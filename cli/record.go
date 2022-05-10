@@ -103,7 +103,7 @@ func isConnectNetwork() bool {
 
 // 首次联网前确认
 func ConfirmAccessToNetwork() bool {
-    if util.CheckCloudShell() || !isFirstConnectNetwork() {
+    if util.CheckCloudShell() || util.CheckHcloudTookit() || !isFirstConnectNetwork() {
         return true
     }
     // 若是国际化环境,不上报用户信息，不提示将会记录访问时间
