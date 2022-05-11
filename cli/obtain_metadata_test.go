@@ -180,10 +180,10 @@ func TestGetMultipleOperationsFromAPIERemote(t *testing.T) {
 
 func TestGetOperationsFromAPIE(t *testing.T) {
     command := &Command{service: "HWCloudCliTest", isMultiple: false}
-    operations, err := getOperationsFromAPIE(command, config.ApiListUrl, "productshort=hwcloudclitest&offset=0&limit=100&info_version=v3")
+    operations, err := getOperationsFromAPIE(command, config.ApiListUrl, "product_short=hwcloudclitest&offset=0&limit=100&info_version=v3")
     assert.Nil(t, err)
     assert.True(t, len(operations) > 0)
-    operations, err = getOperationsFromAPIE(command, config.ApiListUrl, "productshort=hwcloudclitest&offset=0&limit=100")
+    operations, err = getOperationsFromAPIE(command, config.ApiListUrl, "product_short=hwcloudclitest&offset=0&limit=100")
     assert.Nil(t, err)
     assert.True(t, len(operations) > 0)
 }
@@ -289,4 +289,37 @@ func TestCheckOriginFileShaValue(t *testing.T) {
     }
     err = checkOriginFileShaValue(responseBodyBytes, endpointsUrl+ShaSuffix, meta.EndpointCacheType)
     assert.Nil(t, err)
+}
+
+func TestParseAPIEApis(t *testing.T) {
+    versions := &meta.VersionDefinition{}
+    dataMap := map[string]interface{}{
+        "count":               float64(0),
+        "is_multiple_version": false,
+        "versions":            []interface{}{},
+    }
+    count, err := parseAPIEApis(dataMap, versions)
+    assert.Nil(t, err)
+    assert.Equal(t, uint16(0), count)
+    assert.False(t, versions.IsMultipleVersion)
+
+    dataMap = map[string]interface{}{
+        "count":               float64(2),
+        "is_multiple_version": true,
+        "versions": []interface{}{
+            map[string]interface{}{
+                "name":        "v2",
+                "description": "共享型",
+            },
+            map[string]interface{}{
+                "name":        "v3",
+                "description": "独享型",
+            },
+        },
+    }
+    count, err = parseAPIEApis(dataMap, versions)
+    assert.Nil(t, err)
+    assert.Equal(t, uint16(2), versions.Count)
+    assert.True(t, versions.IsMultipleVersion)
+    assert.Len(t, versions.Versions, 2)
 }

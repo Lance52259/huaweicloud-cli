@@ -312,22 +312,83 @@ func getServicesFromAPIERemote(requestUrl string) ([]meta.ServiceDefinition, err
 
 // 调用APIE接口，远程获取服务版本号
 func getVersionsFromAPIERemote(command *Command, versionsUrl string) ([]string, error) {
+    var dataMap map[string]interface{}
+    var err error
+    var offset uint16
     util.CLIDebug("VersionListUrl: " + versionsUrl)
-    requestUrl := fmt.Sprintf("%s?productshort=%s", versionsUrl, getServiceName(command.service))
+    definition := &meta.VersionDefinition{}
+    for {
+        dataMap, err = getVersionsFromAPIE(fmt.Sprintf("%s?productshort=%s&offset=%v&limit=100", versionsUrl, getServiceName(command.service), offset))
+        if err != nil {
+            return nil, err
+        }
+        count, err := parseAPIEApis(dataMap, definition)
+        if err != nil {
+            return nil, err
+        }
+        offset = offset + 100
+        if count <= offset {
+            break
+        }
+    }
+    command.isMultiple = definition.IsMultipleVersion
+    return parseVersions(definition.Versions), nil
+}
+
+func parseAPIEApis(dataMap map[string]interface{}, versionList *meta.VersionDefinition) (uint16, error) {
+    if versionList.Count == 0 {
+        count, isExist := dataMap["count"]
+        if !isExist {
+            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'count' field."))
+        }
+        num, ok := count.(float64)
+        if !ok {
+            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'count' in the response body is not float64 type."))
+        }
+        versionList.Count = uint16(num)
+
+        isMultipleVersion, isExist := dataMap["is_multiple_version"]
+        if !isExist {
+            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'is_multiple_version' field."))
+        }
+        isMultiple, ok := isMultipleVersion.(bool)
+        if !ok {
+            return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'is_multiple_version' in the response body is not bool type."))
+        }
+        versionList.IsMultipleVersion = isMultiple
+    }
+
+    versions, ok := dataMap["versions"]
+    if !ok {
+        return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'versions' field."))
+    }
+    versionsArr, ok := versions.([]interface{})
+    if !ok {
+        return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "The value of 'versions' in the response body is not an array."))
+    }
+    versionList.Versions = append(versionList.Versions, versionsArr...)
+    return versionList.Count, nil
+}
+
+func getVersionsFromAPIE(requestUrl string) (map[string]interface{}, error) {
     request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
-        return []string{}, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
+        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
     }
     request.Header.Add(util.XLanguage, util.RequestHeaderLang)
     responseBodyBytes, err := sendRequestAndParse(request, meta.VersionCacheType)
     if err != nil {
-        if versionsUrl == config.VersionListUrl {
+        if requestUrl == config.VersionListUrl {
             util.CLIDebug(err.Error())
-            return getVersionsFromAPIERemote(command, config.VersionListUrlBackup)
+            return getVersionsFromAPIE(config.VersionListUrlBackup)
         }
-        return []string{}, err
+        return nil, err
     }
-    return parseVersionsDate(command, responseBodyBytes)
+    var dataMap map[string]interface{}
+    if err := util.ConvertStrToMap(string(responseBodyBytes), &dataMap); err != nil {
+        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
+    }
+    return dataMap, nil
 }
 
 // 调用APIE接口，获取"非多版本服务"的Operation列表
@@ -341,7 +402,7 @@ func getNonMultipleOperationsFromAPIERemote(command *Command) (*meta.OperationLi
     util.CLIDebug("ApiListUrl: " + config.ApiListUrl)
     operationList := &meta.OperationList{IsMultiple: command.isMultiple, ApiList: map[string]meta.OperationDefinition{}}
     for {
-        queryUrl = fmt.Sprintf("productshort=%s&offset=%v&limit=100", getServiceName(command.service), offset)
+        queryUrl = fmt.Sprintf("product_short=%s&offset=%v&limit=100", getServiceName(command.service), offset)
         responseBodyBytes, err = getOperationsFromAPIE(command, config.ApiListUrl, queryUrl)
         if err != nil {
             return operationList, err
@@ -377,7 +438,7 @@ func getMultipleOperationsFromAPIERemote(command *Command, versions []string) (*
         offset = 0
         apiCount = 0
         for {
-            queryUrl = fmt.Sprintf("productshort=%s&info_version=%s&offset=%v&limit=100", getServiceName(command.service), currentVersion, offset)
+            queryUrl = fmt.Sprintf("product_short=%s&info_version=%s&offset=%v&limit=100", getServiceName(command.service), currentVersion, offset)
             responseBodyBytes, err = getOperationsFromAPIE(command, config.ApiListUrl, queryUrl)
             if err != nil {
                 return operationList, err
@@ -485,7 +546,7 @@ func getEndpointsFromAPIE(command *Command, hostUrl, queryUrl string) ([]byte, e
 
 // 调用APIE接口,远程获取api参数列表
 func getApiDetailFromAPIERemote(command *Command, operationSplits []string) (*meta.ApiDefinition, error) {
-    queryUrl := fmt.Sprintf("productshort=%s&name=%s", command.service, operationSplits[0])
+    queryUrl := fmt.Sprintf("product_short=%s&name=%s", command.service, operationSplits[0])
     if len(operationSplits) == 2 {
         queryUrl += "&info_version=" + operationSplits[1]
     }
@@ -548,7 +609,7 @@ func getVersionsFromOriginRemote(command *Command) ([]string, error) {
     if err != nil {
         return nil, err
     }
-    return parseVersionsDate(command, responseBodyBytes)
+    return parseVersionsData(command, responseBodyBytes)
 }
 
 // 从OBS的Origin元数据文件中获取"非多版本服务"的Operation列表
