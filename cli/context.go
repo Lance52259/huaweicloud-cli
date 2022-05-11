@@ -614,10 +614,12 @@ func SetInnerFlag() {
 }
 
 // 赋值support正确的文档地址
-func SetSupport() {
+func SetSupportAndBaseDomain() {
     config.SupportBaseUrl = config.SupportBaseUrlCn
+    baseDomain = baseDomainCn
     if util.Language == util.LangEn {
         config.SupportBaseUrl = config.SupportBaseUrlEn
+        baseDomain = baseDomainEn
     }
     supportHomeUrl = config.SupportBaseUrl + "/productdesc-hcli/hcli_01.html"
     supportJsonInputUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_05_12.html"

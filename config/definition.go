@@ -97,7 +97,7 @@ const (
     projectIdRegexp            = "^[a-zA-Z0-9]{32}$"
     domainIdRegexp             = "^[a-zA-Z0-9]{16,32}$"
     Method                     = "Method"
-    trademark                  = "HCloud CLI(Huawei Cloud CLI) Version %s Copyright(C) 2020-2022 www.huaweicloud.com"
+    trademark                  = "KooCLI(Koo Command Line Interface) Version %s Copyright(C) 2020-2022 www.huaweicloud.com"
     cipherRoot                 = "root" // add for cipher key
     cipherFile                 = "cipher.json"
     cipherRootBak              = "root_bak"
@@ -126,7 +126,6 @@ const (
     configFileOrDirPathNub     = 3
     MinTimeout                 = 1
     UserAgentKey               = "User-Agent"
-    CLIShortName               = "HCloud CLI"
     CustomPrefix               = "custom."
     maxInputCommandLen         = int(32 * 1024)
     maxCustomParamKeyLen       = int(128)

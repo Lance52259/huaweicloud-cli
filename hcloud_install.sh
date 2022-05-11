@@ -73,16 +73,16 @@ function check_system {
         echo -e "\033[31mInstallation failed. Cause: The script is not supported in the current environment. \033[0m"
         exit 1
     else
-        echo -e "\033[31mInstallation failed. Cause: HCloud CLI is not supported in this environment. \033[0m"
+        echo -e "\033[31mInstallation failed. Cause: KooCLI is not supported in this environment. \033[0m"
         exit 1
     fi
 }
 
 function get_version {
     get_current_version=$(/usr/local/bin/hcloud version)
-    if [[ ${get_current_version} =~ "当前HCloud CLI版本:" ]]; then
+    if [[ ${get_current_version} =~ "当前KooCLI版本:" ]]; then
         current_version=${get_current_version#*:}
-    elif [[ ${get_current_version} =~ "Current HCloud CLI version: " ]]; then
+    elif [[ ${get_current_version} =~ "Current KooCLI version: " ]]; then
         current_version=${get_current_version#*: }
     elif [[ ${get_current_version} =~ [0-9]{1,2}.([0-9]{1,2}.)?[0-9]{1,2}.[0-9]{1,2} ]]; then
         current_version=${get_current_version}
@@ -93,16 +93,16 @@ function get_version {
 
 function final_message {
     if [ -n "${current_version}" ]; then
-        echo -e "\033[32mHCloud CLI installed. Current version: ${current_version} \033[0m"
+        echo -e "\033[32mKooCLI installed. Current version: ${current_version} \033[0m"
     else
-        echo -e "\033[32mHCloud CLI installed. \033[0m"
+        echo -e "\033[32mKooCLI installed. \033[0m"
     fi
 }
 
 setup() {
     check_system
     hcloud_path="/usr/local/hcloud/"
-    assert_download_path "Download HCloud CLI to the default '/usr/local/hcloud/' directory? To change directory, enter 'n'." ${global_flag}
+    assert_download_path "Download KooCLI to the default '/usr/local/hcloud/' directory? To change directory, enter 'n'." ${global_flag}
     if [ ! -d ${hcloud_path} ]; then
         mkdir -p ${hcloud_path}
     fi
@@ -113,10 +113,10 @@ setup() {
 
     hcloud_link_path="/usr/local/bin/hcloud"
     if [ -e ${hcloud_link_path} ] || [ -L ${hcloud_link_path} ]; then
-        assert_flag "Delete existing '/usr/local/bin/hcloud' and create a symbolic link for HCloud CLI in '/usr/local/bin/'?" ${global_flag} "HCloud CLI installed. Run \`export PATH=\$PATH:${hcloud_path}\` to add HCloud CLI as a PATH environment variable."
+        assert_flag "Delete existing '/usr/local/bin/hcloud' and create a symbolic link for KooCLI in '/usr/local/bin/'?" ${global_flag} "KooCLI installed. Run \`export PATH=\$PATH:${hcloud_path}\` to add KooCLI as a PATH environment variable."
         rm -rf ${hcloud_link_path}
     else
-        assert_flag "Create symbolic link for HCloud CLI in '/usr/local/bin/'?" ${global_flag} "HCloud CLI installed. Run \`export PATH=\$PATH:${hcloud_path}\` to add HCloud CLI as a PATH environment variable."
+        assert_flag "Create symbolic link for KooCLI in '/usr/local/bin/'?" ${global_flag} "KooCLI installed. Run \`export PATH=\$PATH:${hcloud_path}\` to add KooCLI as a PATH environment variable."
         if [ ! -d /usr/local/bin/ ]; then
             mkdir -p /usr/local/bin/
         fi
@@ -124,7 +124,7 @@ setup() {
     ln -s ${hcloud_path}hcloud /usr/local/bin/
 
 
-    assert_flag "Turn on autocomplete for HCloud CLI?" ${global_flag} "HCloud CLI installed. Run \`hcloud auto-complete on\` to turn on autocomplete."
+    assert_flag "Turn on autocomplete for KooCLI?" ${global_flag} "KooCLI installed. Run \`hcloud auto-complete on\` to turn on autocomplete."
     complete_flag=$(/usr/local/bin/hcloud auto-complete on)
     get_version
     if [[ ${complete_flag} =~ "开启成功!自动补全仅支持bash,若未生效请执行\`bash\`命令" ]] || [[ ${complete_flag} =~ "Autocomplete (bash only) turned on. If it does not work, run the \`bash\` command." ]]; then

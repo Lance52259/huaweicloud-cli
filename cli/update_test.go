@@ -58,14 +58,16 @@ func TestUpdateCli(t *testing.T) {
 }
 
 func TestPromptUpdate(t *testing.T) {
-    path := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
-    util.RemovePath(path)
+    util.RemovePath(filepath.Join(meta.GetRootPath(), meta.TimeRecordFile))
+    saveTimeRecord(networkPromptType)
+    timeMessage, err := getTimeRecordMessage()
+    assert.Nil(t, err)
+    assert.Equal(t, "0001-01-01 00:00:00 +0000 UTC", timeMessage.PromptUpdate.String())
     promptUpdate()
-    _, err := getTimeRecordMessage()
+    timeMessage, err = getTimeRecordMessage()
     assert.Nil(t, err)
     if err == nil {
-        fileName := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
-        util.RemovePath(fileName)
+        assert.NotEqual(t, "0001-01-01 00:00:00 +0000 UTC", timeMessage.PromptUpdate.String())
     }
 }
 

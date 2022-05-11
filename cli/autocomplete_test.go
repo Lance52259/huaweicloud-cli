@@ -138,7 +138,6 @@ func TestParseLineForAutoCompletion(t *testing.T) {
 
     line = `hcloud ELB CreateCertificate/v3 --cli-region="br-iaas-odin1" --certificate.certificate="\naa" --dryrun --project_id=4ff018c314844f5fbaed94936df31948`
     result = parseLineForAutoCompletion(line, len(line))
-    fmt.Println(result)
     expectResult = []string{
         util.HCloud, "ELB", "CreateCertificate/v3", "--cli-region=\"br-iaas-odin1\"", "--certificate.certificate=\"\\naa\"", "--dryrun", "--project_id=4ff018c314844f5fbaed94936df31948"}
     assert.Equal(t, expectResult, result)

@@ -255,7 +255,7 @@ func calShaValue(body []byte) (string, error) {
 
 // 升级前校验
 func checkUpdateShaValue(body []byte, url string) error {
-    util.CLIDebug("Checking HCloud CLI integrity…")
+    util.CLIDebug("Checking KooCLI integrity…")
     shaValue, err := getShaValue(url, tagApplicationJson, checkUpdateSha)
     if err != nil {
         return err
@@ -281,7 +281,7 @@ func upgrade() error {
         fileName = fmt.Sprintf("huaweicloud-cli-%s-%s-%s.%s", systemType, runtime.GOARCH, meta.EnvType, fileType)
     }
     url := config.DepositoryUrl + latestVersion + fileName
-    util.CLIDebug("Downloading new HCloud CLI version…")
+    util.CLIDebug("Downloading new KooCLI version…")
     body, err := sendUpdateRequest(url, contentType, downloadTool)
     if err != nil {
         util.CliLogError(err)
@@ -431,7 +431,7 @@ func getLatestVersion() (string, error) {
         contentType = "application/zip"
     }
 
-    util.CLIDebug("Checking current HCloud CLI version…")
+    util.CLIDebug("Checking current KooCLI version…")
     body, err := sendUpdateRequest(url, contentType, checkVersion)
     if nil != err {
         return version, err
@@ -451,7 +451,7 @@ func promptUpdate() {
             if !strings.EqualFold(config.GetVersion(), latestVersion) {
                 util.Warnln(util.GetMessageWithOneParam(util.MSG_CAN_UPDATE_TIP, latestVersion))
             }
-            saveTimeRecord()
+            saveTimeRecord(updatePromptType)
         }
         config.TimeoutMap[config.ReadTimeout] = tempReadTimeout
         config.TimeoutMap[config.ConnectTimeout] = tempConnectTimeout

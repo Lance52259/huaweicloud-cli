@@ -11,7 +11,7 @@ import (
 )
 
 func TestShowVersion(t *testing.T) {
-    expect := "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  hcloud version\n"
+    expect := "\nKooCLI(Koo Command Line Interface) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  hcloud version\n"
     params := [][]string{{"hcloud", "version", paramHelp}, {"hcloud", "version", "XXX"}, {"hcloud", "version", "--XXX=XX"}}
     write.Reset()
     context := initializeNewCLIContext()
@@ -60,6 +60,6 @@ func TestVersionOperationHelp(t *testing.T) {
     context.command.service = versionOperate
     context.Write = write
     versionOperationHelp(context)
-    expect := "\nHCloud CLI(Huawei Cloud CLI) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  hcloud version\n"
+    expect := "\nKooCLI(Koo Command Line Interface) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  hcloud version\n"
     assert.Equal(t, expect, context.Write.(*bytes.Buffer).String())
 }

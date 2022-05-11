@@ -1,17 +1,17 @@
-# HCloud CLI
+# KooCLI
 
-HUAWEI CLOUD CLI (HCloud CLI) is a management tool built based on HUAWEI CLOUD API. The owner of the software is the current user. You can use this tool to call HUAWEI CLOUD API to manage your HUAWEI CLOUD resources. The commands provided by this tool correspond to HUAWEI CLOUD API.
+Koo Command Line Interface (KooCLI) is a management tool built based on HUAWEI CLOUD API. The owner of the software is the current user. You can use this tool to call HUAWEI CLOUD API to manage your HUAWEI CLOUD resources. The commands provided by this tool correspond to HUAWEI CLOUD API.
 
 ## Features
 
-HCloud CLI is developed based on the Go language. It parses and executes commands using API as the metadata driver, and interacts with HUAWEI CLOUD API using HTTPS. HCloud CLI has the following features:
- * A single executable file is provided, which is green and free of installation. You can use HCloud CLI after decompressing the executable file.
+KooCLI is developed based on the Go language. It parses and executes commands using API as the metadata driver, and interacts with HUAWEI CLOUD API using HTTPS. KooCLI has the following features:
+ * A single executable file is provided, which is green and free of installation. You can use KooCLI after decompressing the executable file.
  * Multiple OSs, including Linux, Windows, and macOS, are supported.
  * It is easy to expand. You can use this tool to encapsulate HUAWEI CLOUD API and expand functions as required.
 
 ## Use
 
-Example for using HCloud CLI
+Example for using KooCLI
  * Lists system-level help information.
     hcloud --help   
  * Lists help information about the configuration function.
@@ -27,12 +27,12 @@ Example for using HCloud CLI
  * Calls an API when the configurations are not initialized.
     hcloud CDN ListDomains --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
     
-For more information, see HCloud CLI [User Guide](https://support.huaweicloud.com/intl/en-us/productdesc-hcli/hcli_01.html).
+For more information, see KooCLI [User Guide](https://support.huaweicloud.com/intl/en-us/productdesc-hcli/hcli_01.html).
 
 ## Set parameters
 
-According to the HUAWEI CLOUD API usage specifications, the following personal data must be configured to ensure the normal use of HCloud CLI:
- * profile: name of a profile. HCloud CLI supports multiple configuration records, which are distinguished by the profile name.
+According to the HUAWEI CLOUD API usage specifications, the following personal data must be configured to ensure the normal use of KooCLI:
+ * profile: name of a profile. KooCLI supports multiple configuration records, which are distinguished by the profile name.
  * mode: HUAWEI CLOUD supports token- and AK/SK-based authentication. AK/SK-based authentication is recommended.
  * [project-id](https://support.huaweicloud.com/intl/en-us/api-projectman/projectman_api_1005.html): project ID.
  * [region](https://support.huaweicloud.com/intl/en-us/iam_faq/iam_01_0011.html): region.
@@ -44,7 +44,7 @@ An access key ID (AK) is your long-term identity credential on HUAWEI CLOUD. You
  * [secret-key](https://support.huaweicloud.com/intl/en-us/usermanual-ca/zh-cn_topic_0046606340.html):
 A secret access key (SK) is your long-term identity credential on HUAWEI CLOUD. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
 
-The preceding information is required for API authentication and is transparently transmitted to HUAWEI CLOUD API Gateway when HCloud CLI calls APIs. You can run the configure command to encrypt the preceding information and save the encrypted information to the config.json file in the home directory of the current user. By default, the information is permanently stored unless you run the configure command to delete the information or directly delete the config.json file. You can also directly enter related configurations in the command to call an API without saving them locally.
+The preceding information is required for API authentication and is transparently transmitted to HUAWEI CLOUD API Gateway when KooCLI calls APIs. You can run the configure command to encrypt the preceding information and save the encrypted information to the config.json file in the home directory of the current user. By default, the information is permanently stored unless you run the configure command to delete the information or directly delete the config.json file. You can also directly enter related configurations in the command to call an API without saving them locally.
 
 The configuration information is stored in the following path:
  * Linux OS: /home/{Current username}/.hcloud/config.json
@@ -53,7 +53,7 @@ The configuration information is stored in the following path:
 
 ## Logs
 
-Error information generated when HCloud CLI is used is logged. The default log level is error, the maximum log file size is 20 MB, and the log retention period is 90 days.
+Error information generated when KooCLI is used is logged. The default log level is error, the maximum log file size is 20 MB, and the log retention period is 90 days.
 
 You can modify log configurations by setting the following parameters:
  * level: log level. The value can be info, warning, or error.

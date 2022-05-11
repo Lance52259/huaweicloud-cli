@@ -113,7 +113,7 @@ func TestSystemHelp(t *testing.T) {
     assert.Contains(t, write.String(), "IAM")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log")
-        assert.Contains(t, write.String(), `运行`+"`hcloud --help`"+`获取更多的关于HCloud CLI的使用帮助`)
+        assert.Contains(t, write.String(), `运行`+"`hcloud --help`"+`获取更多的关于KooCLI的使用帮助`)
         assert.Contains(t, write.String(), `访问'`+supportHomeUrl+`'获取更多信息`)
     }
 
@@ -300,7 +300,7 @@ func TestUserParamSliceLess(t *testing.T) {
 func TestPrintCLILogo(t *testing.T) {
     write.Reset()
     printCLILogo(write)
-    assert.Contains(t, write.String(), "Welcome to HCloud CLI!")
+    assert.Contains(t, write.String(), "Welcome to KooCLI!")
 }
 
 func TestGetYamlName(t *testing.T) {

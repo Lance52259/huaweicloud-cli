@@ -111,7 +111,7 @@ func getTemplateListFromRemote() ([]interface{}, error) {
         util.CLIDebug("The value of 'response_body' in the response is not a map.")
         return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))
     }
-    products, ok := bodyElement[config.CLIShortName]
+    products, ok := bodyElement["HCloud CLI"]
     if !ok {
         util.CLIDebug("Response body does not contain 'HCloud CLI'.")
         return nil, util.OpenApiError.FormatError(util.GetMessage(util.MSG_TEMPLATE_LIST_OPENAPI_ERROR))

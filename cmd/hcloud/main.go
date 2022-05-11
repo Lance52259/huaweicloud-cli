@@ -23,7 +23,7 @@ func initCli() error {
     cli.SetInnerFlag()
     cli.SetCliIsMutual(os.Args)
     config.SetLanguage()
-    cli.SetSupport()
+    cli.SetSupportAndBaseDomain()
     util.SetRequestHeaderLang()
     debug.SetTraceback("crash")
     cli.SetCliLogger()
@@ -49,6 +49,11 @@ func main() {
         } else {
             cli.PrintAutoComplete(completion, complete.CurrentArgs)
         }
+        return
+    }
+
+    // 首次联网前确认
+    if !cli.ConfirmAccessToNetwork() {
         return
     }
 

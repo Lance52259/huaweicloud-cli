@@ -14,7 +14,7 @@ import (
 var write = new(bytes.Buffer)
 
 var expect1 = `
-HCloud CLI(Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020-2022 www.huaweicloud.com
+KooCLI(Koo Command Line Interface) Version ` + config.GetVersion() + ` Copyright(C) 2020-2022 www.huaweicloud.com
 
 Service:
   HWCloudCliTest
@@ -60,7 +60,6 @@ Params:
 `
 
 func TestCommand(t *testing.T) {
-    util.InnerFlag = true
     logConfig := util.NewDefaultLogger(meta.GetLogPath())
     util.NewCliLogger(logConfig)
 
@@ -132,7 +131,6 @@ func TestPrintServiceInfo(t *testing.T) {
 }
 
 func TestPrintServiceOperations(t *testing.T) {
-    util.InnerFlag = true
     write.Reset()
     testCommand := buildCommandForTest()
     testCommand.service = "HWCloudCliTest"

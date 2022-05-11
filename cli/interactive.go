@@ -64,7 +64,7 @@ func Executor(s string) {
     iamApiHost = util.NullString
     SetCliIsMutual(args)
     config.SetLanguage()
-    SetSupport()
+    SetSupportAndBaseDomain()
     util.SetRequestHeaderLang()
     SetCliLogger()
     resetTimeoutMap()

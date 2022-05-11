@@ -37,6 +37,7 @@ func TestMain(m *testing.M) {
     config.VersionListUrl = config.ApiExplorerDomain + "/v2/versions"
     config.VersionListUrlBackup = config.ApiExplorerBackup + "/v2/versions"
     _ = meta.SetDefaultPath()
+    saveTimeRecord(networkPromptType)
     exitCode := m.Run()
     os.Exit(exitCode)
 }
@@ -219,7 +220,7 @@ func TestBuildBody(t *testing.T) {
 }
 
 var doConfigureCmdExpect = `
-HCloud CLI(Huawei Cloud CLI) Version ` + config.GetVersion() + ` Copyright(C) 2020-2022 www.huaweicloud.com
+KooCLI(Koo Command Line Interface) Version ` + config.GetVersion() + ` Copyright(C) 2020-2022 www.huaweicloud.com
 
 Description:
   查询指定配置项

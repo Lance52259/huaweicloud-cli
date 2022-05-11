@@ -237,7 +237,7 @@ func SetCliAbsPath() error {
     // 执行命令时的绝对路径
     CliHome, err = filepath.Abs(filepath.Dir(cmd))
     if err != nil {
-        CLIDebug("Failed to obtain HCloud CLI path.")
+        CLIDebug("Failed to obtain KooCLI path.")
         return err
     }
     cliName := filepath.Base(cmd)
@@ -251,7 +251,7 @@ func SetCliAbsPath() error {
         RemovePath(filepath.Join(CliHome, hCloudOld))
         return nil
     }
-    CLIDebug("HCloud CLI does not exist in current path.")
+    CLIDebug("KooCLI does not exist in current path.")
     // 不存在则需从path中查找 windows不区分大小写，linux为大写PATH
     pathArray := strings.Split(os.Getenv(pathEnvironmentVar), string(os.PathListSeparator))
     for _, path := range pathArray {
@@ -264,5 +264,5 @@ func SetCliAbsPath() error {
             return nil
         }
     }
-    return fmt.Errorf("can't find HCloud CLI")
+    return fmt.Errorf("can't find KooCLI")
 }
