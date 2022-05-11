@@ -291,33 +291,33 @@ func TestCheckOriginFileShaValue(t *testing.T) {
     assert.Nil(t, err)
 }
 
-func TestParseAPIEApis(t *testing.T) {
+func TestParseAPIEVersions(t *testing.T) {
     versions := &meta.VersionDefinition{}
-    dataMap := map[string]interface{}{
-        "count":               float64(0),
-        "is_multiple_version": false,
-        "versions":            []interface{}{},
-    }
-    count, err := parseAPIEApis(dataMap, versions)
+    data := `{
+    "count": 0,
+    "versions": [],
+    "is_multiple_version": false
+}`
+    count, err := parseAPIEVersions([]byte(data), versions)
     assert.Nil(t, err)
     assert.Equal(t, uint16(0), count)
     assert.False(t, versions.IsMultipleVersion)
 
-    dataMap = map[string]interface{}{
-        "count":               float64(2),
-        "is_multiple_version": true,
-        "versions": []interface{}{
-            map[string]interface{}{
-                "name":        "v2",
-                "description": "共享型",
-            },
-            map[string]interface{}{
-                "name":        "v3",
-                "description": "独享型",
-            },
+    data = `{
+    "count": 2,
+    "versions": [
+        {
+            "name": "v2",
+            "description": "共享型"
         },
-    }
-    count, err = parseAPIEApis(dataMap, versions)
+        {
+            "name": "v3",
+            "description": "独享型"
+        }
+    ],
+    "is_multiple_version": true
+}`
+    count, err = parseAPIEVersions([]byte(data), versions)
     assert.Nil(t, err)
     assert.Equal(t, uint16(2), versions.Count)
     assert.True(t, versions.IsMultipleVersion)

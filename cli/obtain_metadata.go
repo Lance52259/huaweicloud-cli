@@ -312,17 +312,17 @@ func getServicesFromAPIERemote(requestUrl string) ([]meta.ServiceDefinition, err
 
 // 调用APIE接口，远程获取服务版本号
 func getVersionsFromAPIERemote(command *Command, versionsUrl string) ([]string, error) {
-    var dataMap map[string]interface{}
+    var responseBodyBytes []byte
     var err error
     var offset uint16
     util.CLIDebug("VersionListUrl: " + versionsUrl)
     definition := &meta.VersionDefinition{}
     for {
-        dataMap, err = getVersionsFromAPIE(fmt.Sprintf("%s?productshort=%s&offset=%v&limit=100", versionsUrl, getServiceName(command.service), offset))
+        responseBodyBytes, err = getVersionsFromAPIE(fmt.Sprintf("%s?productshort=%s&offset=%v&limit=100", versionsUrl, getServiceName(command.service), offset))
         if err != nil {
             return nil, err
         }
-        count, err := parseAPIEApis(dataMap, definition)
+        count, err := parseAPIEVersions(responseBodyBytes, definition)
         if err != nil {
             return nil, err
         }
@@ -335,7 +335,11 @@ func getVersionsFromAPIERemote(command *Command, versionsUrl string) ([]string, 
     return parseVersions(definition.Versions), nil
 }
 
-func parseAPIEApis(dataMap map[string]interface{}, versionList *meta.VersionDefinition) (uint16, error) {
+func parseAPIEVersions(bodyByte []byte, versionList *meta.VersionDefinition) (uint16, error) {
+    var dataMap map[string]interface{}
+    if err := util.ConvertStrToMap(string(bodyByte), &dataMap); err != nil {
+        return 0, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
+    }
     if versionList.Count == 0 {
         count, isExist := dataMap["count"]
         if !isExist {
@@ -357,7 +361,6 @@ func parseAPIEApis(dataMap map[string]interface{}, versionList *meta.VersionDefi
         }
         versionList.IsMultipleVersion = isMultiple
     }
-
     versions, ok := dataMap["versions"]
     if !ok {
         return 0, util.OpenApiError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, "the response body does not contain 'versions' field."))
@@ -370,7 +373,7 @@ func parseAPIEApis(dataMap map[string]interface{}, versionList *meta.VersionDefi
     return versionList.Count, nil
 }
 
-func getVersionsFromAPIE(requestUrl string) (map[string]interface{}, error) {
+func getVersionsFromAPIE(requestUrl string) ([]byte, error) {
     request, err := http.NewRequest(util.GetMethod, requestUrl, bytes.NewBuffer([]byte(util.NullString)))
     if err != nil {
         return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
@@ -384,11 +387,7 @@ func getVersionsFromAPIE(requestUrl string) (map[string]interface{}, error) {
         }
         return nil, err
     }
-    var dataMap map[string]interface{}
-    if err := util.ConvertStrToMap(string(responseBodyBytes), &dataMap); err != nil {
-        return nil, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_VERSION_LIST_GET_FAILED_ERROR, err.Error()))
-    }
-    return dataMap, nil
+    return responseBodyBytes, nil
 }
 
 // 调用APIE接口，获取"非多版本服务"的Operation列表
