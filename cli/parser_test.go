@@ -523,8 +523,8 @@ func prepareResponseForTest(url string) (*http.Response, error) {
 
 func TestParseAPIEOperations(t *testing.T) {
     operationList := &meta.OperationList{ApiList: map[string]meta.OperationDefinition{}}
-    response, err := prepareResponseForTest(config.ApiListUrl + "?productshort=" +
-        getServiceName("HWCloudCliTest") + "&is_cli_used=true&offset=0&limit=100")
+    response, err := prepareResponseForTest(config.ApiListUrl + "?product_short=" +
+        getServiceName("HWCloudCliTest") + "&offset=0&limit=100")
     assert.Nil(t, err)
     if err != nil {
         return
@@ -567,8 +567,8 @@ func TestParseOperations(t *testing.T) {
     if err != nil {
         return
     }
-    response, err := prepareResponseForTest(config.ApiListUrl + "?productshort=" +
-        getServiceName(services[0].Service.Text) + "&is_cli_used=true&offset=0&limit=100")
+    response, err := prepareResponseForTest(config.ApiListUrl + "?product_short=" +
+        getServiceName(services[0].Service.Text) + "&offset=0&limit=100")
     assert.Nil(t, err)
     if err != nil {
         return
@@ -584,7 +584,7 @@ func TestParseOperations(t *testing.T) {
     if err != nil {
         return
     }
-    apiArr, ok := dataMap["apis"].([]interface{})
+    apiArr, ok := dataMap["api_basic_infos"].([]interface{})
     assert.True(t, ok)
     parseOperations(apiArr, operationList)
 }
@@ -1097,7 +1097,7 @@ func TestSetParamType(t *testing.T) {
 }
 
 func TestReplaceReference(t *testing.T) {
-    url := fmt.Sprintf("%v?productshort=%v&name=%v&region_id=%v", config.ApiUrl, "HWCloudCliTestTriple", "StartInstance", "br-iaas-odin1")
+    url := fmt.Sprintf("%v?product_short=%v&name=%v&region_id=%v", config.ApiUrl, "HWCloudCliTestTriple", "StartInstance", "br-iaas-odin1")
     request, err := http.NewRequest(util.GetMethod, url, bytes.NewBuffer([]byte(util.NullString)))
     assert.Nil(t, err)
     if err != nil {
@@ -1248,10 +1248,16 @@ func TestParseServicesDate(t *testing.T) {
     assert.Len(t, serviceDefinitions, 4)
 }
 
-func TestParseVersionsDate(t *testing.T) {
+func TestParseVersionsData(t *testing.T) {
     command := &Command{}
-    versions := `{"count": 2,"versions": [{"name": "v2","description": null},{"name": "v3","description": null}],"is_multiple_version": true}`
-    versionList, err := parseVersionsDate(command, []byte(versions))
+    versions := `{"count":0,"versions":[],"is_multiple_version":false}`
+    versionList, err := parseVersionsData(command, []byte(versions))
+    assert.Nil(t, err)
+    assert.False(t, command.isMultiple)
+    assert.Len(t, versionList, 0)
+
+    versions = `{"count": 2,"versions": [{"name": "v2","description": null},{"name": "v3","description": null}],"is_multiple_version": true}`
+    versionList, err = parseVersionsData(command, []byte(versions))
     assert.Nil(t, err)
     assert.True(t, command.isMultiple)
     assert.Len(t, versionList, 2)

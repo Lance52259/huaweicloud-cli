@@ -101,7 +101,7 @@ func parseServicesDate(responseBodyBytes []byte) ([]meta.ServiceDefinition, erro
 }
 
 // 解析获取version列表的返回体
-func parseVersionsDate(command *Command, responseBodyBytes []byte) ([]string, error) {
+func parseVersionsData(command *Command, responseBodyBytes []byte) ([]string, error) {
     var versionList []string
     var dataMap map[string]interface{}
     if err := util.ConvertStrToMap(string(responseBodyBytes), &dataMap); err != nil {
@@ -214,7 +214,7 @@ func parseAPIEOperations(bodyByte []byte, operationList *meta.OperationList) (ui
         return apiCount, nil
     }
     apiCount = uint16(count)
-    apiArr, ok := dataMap["apis"].([]interface{})
+    apiArr, ok := dataMap["api_basic_infos"].([]interface{})
     if !ok {
         return apiCount, util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
     }

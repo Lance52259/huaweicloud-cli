@@ -96,6 +96,12 @@ type OperationDefinition struct {
     Suggests map[string]string
 }
 
+type VersionDefinition struct {
+    Count             uint16
+    IsMultipleVersion bool
+    Versions          []interface{}
+}
+
 type EndpointDefinition struct {
     Region   string `json:"region"`
     GroupId  string `json:"groupId"`

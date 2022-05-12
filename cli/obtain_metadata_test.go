@@ -180,10 +180,10 @@ func TestGetMultipleOperationsFromAPIERemote(t *testing.T) {
 
 func TestGetOperationsFromAPIE(t *testing.T) {
     command := &Command{service: "HWCloudCliTest", isMultiple: false}
-    operations, err := getOperationsFromAPIE(command, config.ApiListUrl, "productshort=hwcloudclitest&offset=0&limit=100&info_version=v3")
+    operations, err := getOperationsFromAPIE(command, config.ApiListUrl, "product_short=hwcloudclitest&offset=0&limit=100&info_version=v3")
     assert.Nil(t, err)
     assert.True(t, len(operations) > 0)
-    operations, err = getOperationsFromAPIE(command, config.ApiListUrl, "productshort=hwcloudclitest&offset=0&limit=100")
+    operations, err = getOperationsFromAPIE(command, config.ApiListUrl, "product_short=hwcloudclitest&offset=0&limit=100")
     assert.Nil(t, err)
     assert.True(t, len(operations) > 0)
 }
@@ -289,4 +289,37 @@ func TestCheckOriginFileShaValue(t *testing.T) {
     }
     err = checkOriginFileShaValue(responseBodyBytes, endpointsUrl+ShaSuffix, meta.EndpointCacheType)
     assert.Nil(t, err)
+}
+
+func TestParseAPIEVersions(t *testing.T) {
+    versions := &meta.VersionDefinition{}
+    data := `{
+    "count": 0,
+    "versions": [],
+    "is_multiple_version": false
+}`
+    count, err := parseAPIEVersions([]byte(data), versions)
+    assert.Nil(t, err)
+    assert.Equal(t, uint16(0), count)
+    assert.False(t, versions.IsMultipleVersion)
+
+    data = `{
+    "count": 2,
+    "versions": [
+        {
+            "name": "v2",
+            "description": "共享型"
+        },
+        {
+            "name": "v3",
+            "description": "独享型"
+        }
+    ],
+    "is_multiple_version": true
+}`
+    count, err = parseAPIEVersions([]byte(data), versions)
+    assert.Nil(t, err)
+    assert.Equal(t, uint16(2), versions.Count)
+    assert.True(t, versions.IsMultipleVersion)
+    assert.Len(t, versions.Versions, 2)
 }
