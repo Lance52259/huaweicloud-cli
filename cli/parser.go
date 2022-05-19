@@ -229,7 +229,7 @@ func parseOriginOperations(bodyByte []byte, operationList *meta.OperationList) e
     if err != nil {
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_APIS_GET_FAILED_ERROR, err.Error()))
     }
-    apiArr, ok := dataMap["apis"].([]interface{})
+    apiArr, ok := dataMap["api_basic_infos"].([]interface{})
     if !ok {
         return util.OpenApiError.FormatError(util.GetMessage(util.MSG_SERVICE_HAS_NO_API_ERROR))
     }

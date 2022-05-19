@@ -180,10 +180,9 @@ func TestGetMultipleOperationsFromAPIERemote(t *testing.T) {
 
 func TestGetOperationsFromAPIE(t *testing.T) {
     command := &Command{service: "HWCloudCliTest", isMultiple: false}
-    operations, err := getOperationsFromAPIE(command, config.ApiListUrl, "product_short=hwcloudclitest&offset=0&limit=100&info_version=v3")
-    assert.Nil(t, err)
-    assert.True(t, len(operations) > 0)
-    operations, err = getOperationsFromAPIE(command, config.ApiListUrl, "product_short=hwcloudclitest&offset=0&limit=100")
+    _, err := getOperationsFromAPIE(command, config.ApiListUrl, "product_short=hwcloudclitest&offset=0&limit=100&info_version=v3")
+    assert.NotNil(t, err)
+    operations, err := getOperationsFromAPIE(command, config.ApiListUrl, "product_short=hwcloudclitest&offset=0&limit=100")
     assert.Nil(t, err)
     assert.True(t, len(operations) > 0)
 }
