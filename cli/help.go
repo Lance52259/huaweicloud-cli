@@ -67,12 +67,16 @@ func serviceSupport(context *Context) {
 func SystemHelp(context *Context) {
     config.ShowCliInfo(context.Write)
     if !context.command.isHelp {
-        printCLILogo(context.Write)
+        if config.IsG42Environment() {
+            printG42Logo(context.Write)
+        } else {
+            printCLILogo(context.Write)
+        }
     }
     tip := util.GetMessage(util.MSG_USAGE_TIP)
-    command := util.SpaceStr + "hcloud [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]"
+    command := util.SpaceStr + util.CliShortName + " [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]"
     simple := util.GetMessage(util.MSG_SIMPLE_TIP)
-    simpleDetail := util.SpaceStr + "hcloud CDN ListDomains --cli-region=xxx"
+    simpleDetail := util.SpaceStr + util.CliShortName + " ECS NovaListServers --cli-region=xxx"
     util.WritePrint(context.Write, "%s\n%s\n\n%s\n%s\n\n", tip, command, simple, simpleDetail)
     sysCommands := getSysCommandByEnv()
     if context.command.isHelp {
@@ -87,15 +91,15 @@ func SystemHelp(context *Context) {
         util.WritePrint(context.Write, "%s", util.NewlineSeparator)
         serviceSupport(context)
         util.WritePrint(context.Write, "%s", util.NewlineSeparator)
-        util.WarnWrite(context.Write, util.GetMessage(util.MSG_CONFIGURE_INIT_FIRST_TIP))
+        util.WarnWrite(context.Write, util.GetMessageWithOneParam(util.MSG_CONFIGURE_INIT_FIRST_TIP, util.CliShortName))
         util.WritePrint(context.Write, "%s", util.NewlineSeparator)
-        util.WarnWrite(context.Write, util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
+        util.WarnWrite(context.Write, util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
     }
     util.WarnWrite(context.Write, fmt.Sprintf("\n%s\n", util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIP, supportHomeUrl)))
 }
 
 func getSysCommandByEnv() []string {
-    if internationalFlag != config.TrueStr {
+    if !isInternational() {
         return systemCommand
     }
     // 若是国际化环境,不提示template命令
@@ -113,8 +117,19 @@ func printCLILogo(write io.Writer) {
     util.WritePrint(write, "%s\n", "| | / / ___   ___  / __| |  |_ _ _|")
     util.WritePrint(write, "%s\n", "| |/ / / _ \\ / _ \\| /  | |    | |")
     util.WritePrint(write, "%s\n", "| |\\ \\( (_) | (_) ) \\__| |__ _|_|_")
-    util.WritePrint(write, "%s\n", "|_| \\_\\\\___/ \\___/ \\___|____|_____|")
+    util.WritePrint(write, "%s\n\n", "|_| \\_\\\\___/ \\___/ \\___|____|_____|")
     util.WritePrint(write, "%s\n\n", "Welcome to KooCLI!")
+}
+
+func printG42Logo(write io.Writer) {
+    util.WritePrint(write, "%s\n", "   _ ___   ___ _  ____   ___  _                    _        __ _ _     _____")
+    util.WritePrint(write, "%s\n", " / __ __| / _  |__ _  |/ __ _| \\                  | |     / __ _| \\   |_ _ _|")
+    util.WritePrint(write, "%s\n", "| |  ___ / / | |____| | /    | |    ___  _   _   _| |    | /    | |     | |")
+    util.WritePrint(write, "%s\n", "| | |__ | /__| |  __ _| |    | |   / _ \\| | | |/ _` |    | |    | |     | |")
+    util.WritePrint(write, "%s\n", "| |___| |_ __  | |____| \\__ _| |__( (_) ) |_| | (_| |    | \\__ _| |___ _|_|_")
+    util.WritePrint(write, "%s\n\n", " \\_ __|_|    |_|_ ____|\\__ __|__ _/\\___/\\___,_|\\___/|     \\___ _|___ _|_____|")
+    util.WritePrint(write, "%s\n\n", "Welcome to G42Cloud CLI!")
+
 }
 
 func getUsage(param *meta.InnerParam, serviceCategory, symbol string) string {
@@ -248,10 +263,10 @@ func AssociationService(write io.Writer, command *Command, operations *meta.Oper
                 util.NoteWrite(write, util.SpaceStr+serviceParam)
             }
         }
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, command.service)))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, command.service)))
         return
     }
-    util.Warnln(util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, command.service))
+    util.Warnln(util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIP, util.CliShortName, command.service))
 }
 
 type ParamSlice []meta.InnerParam
@@ -345,7 +360,7 @@ func MetaCmdHelp(write io.Writer) {
     desc := config.Description + config.Colon
     tip := util.SpaceStr + util.GetMessage(util.MSG_META_USAGE_TIP)
     usage := config.Usage + config.Colon
-    command := util.SpaceStr + "hcloud meta --clear"
+    command := util.SpaceStr + util.CliShortName + " meta --clear"
     param := config.Params + config.Colon
     clear := util.SpaceStr + clear
     util.WritePrint(write, "\n%s\n%s\n\n%s\n%s\n\n%s\n%s\n", desc, tip, usage, command, param, clear)

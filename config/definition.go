@@ -97,7 +97,7 @@ const (
     projectIdRegexp            = "^[a-zA-Z0-9]{32}$"
     domainIdRegexp             = "^[a-zA-Z0-9]{16,32}$"
     Method                     = "Method"
-    trademark                  = "KooCLI(Koo Command Line Interface) Version %s Copyright(C) 2020-2022 www.huaweicloud.com"
+    trademark                  = "%s Version %s Copyright(C) 2020-2022 www.%s.com"
     cipherRoot                 = "root" // add for cipher key
     cipherFile                 = "cipher.json"
     cipherRootBak              = "root_bak"
@@ -137,8 +137,6 @@ var (
     DepositoryUrl         string
     DevStarTemplateDomain string
     DevStarDomain         string
-    SupportBaseUrlEn      string
-    SupportBaseUrlCn      string
     SupportBaseUrl        string
     SupportAuthUrl        string
 )

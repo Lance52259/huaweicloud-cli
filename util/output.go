@@ -101,9 +101,9 @@ func rootElementHandle(outputDef *OutputInfo, value interface{}) (interface{}, e
         }
     }
     valueTemp := map[string]interface{}{
-        HCloud: value,
+        CliShortName: value,
     }
-    outputDef.FilterExpression = HCloud
+    outputDef.FilterExpression = CliShortName
     return valueTemp, nil
 }
 
@@ -226,13 +226,13 @@ func getArrayKind(outputDef *OutputInfo, specifiedValue interface{}, terminalWid
     }
     // 获取列宽
     var values = make(map[string]interface{})
-    values[HCloud] = specifiedValue
+    values[CliShortName] = specifiedValue
 
     colParam := ColDefinition{
         cols:  lineCols,
         value: values,
         count: count,
-        path:  "hcloud[*].",
+        path:  CliShortName + "[*].",
     }
     maxLengthMap := getMaxLength(colParam, outputDef.TableColsKey)
     if maxLengthMap == nil {

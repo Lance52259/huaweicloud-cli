@@ -46,7 +46,7 @@ func executeHCloudHelp(inputCmd meta.UserParams, command *Command, writer io.Wri
 
 func getTimeRecordMessage() (TimeRecordFile, error) {
     var timeRecordFile TimeRecordFile
-    filePath := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
+    filePath := filepath.Join(meta.RootPath, meta.TimeRecordFile)
     b, err := ioutil.ReadFile(filePath)
     if err != nil {
         return timeRecordFile, err
@@ -71,7 +71,7 @@ func saveTimeRecord(messageType promptType) {
     if err != nil {
         return
     }
-    path := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
+    path := filepath.Join(meta.RootPath, meta.TimeRecordFile)
     err = ioutil.WriteFile(path, timeBytes, 0600)
     if err != nil {
         return
@@ -96,7 +96,7 @@ func isConnectNetwork() bool {
     if !input {
         return false
     }
-    util.CliLogWarning(util.GetMessage(util.MSG_CONNECT_NETWORK_TIP))
+    util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_CONNECT_NETWORK_TIP, util.CliName))
     saveTimeRecord(networkPromptType)
     return true
 }
@@ -107,8 +107,8 @@ func ConfirmAccessToNetwork() bool {
         return true
     }
     // 若是国际化环境,不上报用户信息，不提示将会记录访问时间
-    if internationalFlag == config.TrueStr {
-        util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP, baseDomain))
+    if isInternational() {
+        util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP, util.CliName, baseDomain))
     } else {
         util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP, baseDomain))
     }

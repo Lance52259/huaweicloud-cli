@@ -13,7 +13,7 @@ import (
 )
 
 func TestSaveTimeRecord(t *testing.T) {
-    util.RemovePath(filepath.Join(meta.GetRootPath(), meta.TimeRecordFile))
+    util.RemovePath(filepath.Join(meta.RootPath, meta.TimeRecordFile))
     saveTimeRecord(updatePromptType)
     timeMessage, err := getTimeRecordMessage()
     assert.Nil(t, err)
@@ -27,9 +27,7 @@ func TestSaveTimeRecord(t *testing.T) {
 }
 
 func TestIsAlreadyTimeOut(t *testing.T) {
-    tempInternational := internationalFlag
-    internationalFlag = "false"
-    timeRecordFilePath := filepath.Join(meta.GetRootPath(), meta.TimeRecordFile)
+    timeRecordFilePath := filepath.Join(meta.RootPath, meta.TimeRecordFile)
     util.RemovePath(timeRecordFilePath)
     result := isAlreadyTimeOut()
     assert.True(t, result)
@@ -40,22 +38,19 @@ func TestIsAlreadyTimeOut(t *testing.T) {
     reportBytes, err := json.Marshal(reportFile)
     assert.Nil(t, err)
     if err != nil {
-        internationalFlag = tempInternational
         return
     }
     err = ioutil.WriteFile(timeRecordFilePath, reportBytes, 0600)
     assert.Nil(t, err)
     if err != nil {
-        internationalFlag = tempInternational
         return
     }
     result = isAlreadyTimeOut()
     assert.False(t, result)
-    internationalFlag = tempInternational
 }
 
 func TestIsFirstConnectNetwork(t *testing.T) {
-    util.RemovePath(filepath.Join(meta.GetRootPath(), meta.TimeRecordFile))
+    util.RemovePath(filepath.Join(meta.RootPath, meta.TimeRecordFile))
     result := isFirstConnectNetwork()
     assert.True(t, result)
 

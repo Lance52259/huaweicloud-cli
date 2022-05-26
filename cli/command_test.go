@@ -5,7 +5,6 @@ import (
     "bytes"
     "github.com/c-bata/go-prompt"
     "github.com/stretchr/testify/assert"
-    "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "testing"
@@ -14,7 +13,7 @@ import (
 var write = new(bytes.Buffer)
 
 var expect1 = `
-KooCLI(Koo Command Line Interface) Version ` + config.GetVersion() + ` Copyright(C) 2020-2022 www.huaweicloud.com
+KooCLI(Koo Command Line Interface) Version ` + util.CliVersion + ` Copyright(C) 2020-2022 www.huaweicloud.com
 
 Service:
   HWCloudCliTest
@@ -63,7 +62,7 @@ func TestCommand(t *testing.T) {
     logConfig := util.NewDefaultLogger(meta.GetLogPath())
     util.NewCliLogger(logConfig)
 
-    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ImportApiIntoApiGroup", "--region=br-iaas-odin1", paramHelp}
+    serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup", "--region=br-iaas-odin1", paramHelp}
     command, userParams, err := getAndConstructCommandForTest(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
@@ -73,7 +72,7 @@ func TestCommand(t *testing.T) {
     command.help(userParams, write)
     assert.Equal(t, expect1, write.String())
 
-    serviceCmd = []string{"hcloud", "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--region=br-iaas-odin1", paramHelp}
+    serviceCmd = []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--region=br-iaas-odin1", paramHelp}
     command, userParams, err = getAndConstructCommandForTest(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
@@ -84,7 +83,7 @@ func TestCommand(t *testing.T) {
     assert.Contains(t, write.String(), expect1)
 
     serviceCmd = []string{
-        "hcloud",
+        util.CliShortName,
         "HWCloudCliTest",
         "ImportApiIntoApiGroup",
         "--access-key=TESTACCESSKEYIDNUM01",
@@ -258,7 +257,7 @@ func TestAppendStrip(t *testing.T) {
 }
 
 func TestGetSliceElemMaxLen(t *testing.T) {
-    serviceCmd := []string{"hcloud", "HWCloudCliTest", "CreateDbUser", paramHelp}
+    serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser", paramHelp}
     result := getSliceElemMaxLen(serviceCmd)
     assert.Equal(t, 14, result)
 }

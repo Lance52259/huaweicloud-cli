@@ -20,7 +20,7 @@ func TestOpenAutoComplete(t *testing.T) {
 
 func TestInstallCompletion(t *testing.T) {
     var bashShell bashInstaller
-    err := createFile("testBash.txt", "hcloud")
+    err := createFile("testBash.txt", util.CliShortName)
     assert.Nil(t, err)
     if err != nil {
         return
@@ -47,7 +47,7 @@ func TestInstallCompletion(t *testing.T) {
 func TestUninstallCompletion(t *testing.T) {
     var bashShell bashInstaller
 
-    err := createFile("bashTest.txt", "hcloud")
+    err := createFile("bashTest.txt", util.CliShortName)
     assert.Nil(t, err)
     if err == nil {
         bashShell.shellPath = "bashTest.txt"
@@ -55,12 +55,12 @@ func TestUninstallCompletion(t *testing.T) {
         assert.Nil(t, err)
 
         err = bashShell.UninstallCompletion("test2", "test1")
-        assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR)))
+        assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName)))
 
         langTemp := util.Language
         util.Language = util.LangEn
         err = bashShell.UninstallCompletion("test2", "test1")
-        assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR)))
+        assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName)))
         util.Language = langTemp
 
         err = bashShell.UninstallCompletion("test1", "test2")
@@ -155,12 +155,12 @@ func TestAutoCompleteOperationHelp(t *testing.T) {
     write.Reset()
     autoCompleteOperationHelp(config.On, write)
     assert.Contains(t, write.String(), "开启自动补全功能")
-    assert.Contains(t, write.String(), "hcloud auto-complete on")
+    assert.Contains(t, write.String(), util.CliShortName+" auto-complete on")
 
     write.Reset()
     autoCompleteOperationHelp(config.Off, write)
     assert.Contains(t, write.String(), "关闭自动补全功能")
-    assert.Contains(t, write.String(), "hcloud auto-complete off")
+    assert.Contains(t, write.String(), util.CliShortName+" auto-complete off")
 }
 
 func TestAutoCompleteHelp(t *testing.T) {

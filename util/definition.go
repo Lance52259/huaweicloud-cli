@@ -48,7 +48,15 @@ type ColDefinition struct {
     path  string      // 待打印的层级
 }
 
-var Language = LangCn
+var (
+    Language           = LangCn
+    RequestHeaderLang  = RequestHeaderCn
+    CliShortName       = "hcloud"
+    CliName            = "KooCLI"
+    CliVersion         = "0.1"
+    CliLogFileName     = "%s.log"
+    errorCenterBaseUrl = ""
+)
 
 type AlignMode int
 
@@ -94,8 +102,7 @@ const (
     NoSpaceToWritStr    = "no space left on device"
     LangCn              = "cn"
     LangEn              = "en"
-    hCloudOld           = ".hcloud.exe.old"
-    HCloud              = "hcloud"
+    cliOld              = ".%s.exe.old"
     ParamWithEmptyValue = "$"
     SecurityTokenHeader = "X-Security-Token"
     RawFormat           = "raw"
@@ -123,7 +130,6 @@ const (
     InfoLevel               = "info"
     WarningLevel            = "warning"
     ErrorLevel              = "error"
-    CliLogFileName          = "hcloud.log"
     CliLogConfigName        = "logConfig.json"
     saveAllFiles            = 0
     SwaggerThreeSimpleStyle = "simple"
@@ -136,7 +142,6 @@ const (
 )
 
 var (
-    RootPath = ""
     levelMap = map[int]logrus.Level{
         4: logrus.InfoLevel,
         3: logrus.WarnLevel,
@@ -196,11 +201,3 @@ const (
     RequestHeaderCn = "zh-cn"
     RequestHeaderEn = "en-us"
 )
-
-var (
-    RequestHeaderLang = RequestHeaderCn
-    InnerFlag         = false
-)
-
-// 错误中心链接
-var errorCenterBaseUrl string

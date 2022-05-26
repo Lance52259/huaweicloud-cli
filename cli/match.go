@@ -125,18 +125,17 @@ func checkServiceAndOperation(context *Context) bool {
     if err := isServiceValid(context.command); err != nil {
         util.Errorln(err)
         fmt.Println()
-        util.Warnln(util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
+        util.Warnln(util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
         return false
     }
     util.SetCliLoggerFormat(context.command.service, util.NullString)
-    // hcloud service
     if context.command.operation == util.NullString {
         if len(context.inputParams) == 0 || context.command.isHelp {
             context.command.help(context.inputParams, context.Write)
             return false
         }
         util.UseError.Errorln(util.GetMessage(util.MSG_OPERATION_NOT_INPUTED_ERROR))
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithOneParam(util.MSG_SERVICE_HELP_TIP, context.command.service)))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SERVICE_HELP_TIP, util.CliShortName, context.command.service)))
         return false
     }
     if operations, err := isOperationValid(context.command); err != nil {

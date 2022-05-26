@@ -58,7 +58,7 @@ func TestUpdateCli(t *testing.T) {
 }
 
 func TestPromptUpdate(t *testing.T) {
-    util.RemovePath(filepath.Join(meta.GetRootPath(), meta.TimeRecordFile))
+    util.RemovePath(filepath.Join(meta.RootPath, meta.TimeRecordFile))
     saveTimeRecord(networkPromptType)
     timeMessage, err := getTimeRecordMessage()
     assert.Nil(t, err)

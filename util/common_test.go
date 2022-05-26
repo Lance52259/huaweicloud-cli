@@ -413,7 +413,7 @@ func TestCheckUploadFileSize(t *testing.T) {
 
 func TestIsHelp(t *testing.T) {
     serviceCmd := []string{
-        "hcloud",
+        CliShortName,
         "HWCloudCliTest",
         "AddResource",
     }
@@ -421,14 +421,14 @@ func TestIsHelp(t *testing.T) {
     assert.False(t, isHelp)
 
     serviceCmd = []string{
-        "hcloud",
+        CliShortName,
         "--help",
     }
     isHelp = IsHelp(serviceCmd)
     assert.True(t, isHelp)
 
     serviceCmd = []string{
-        "hcloud",
+        CliShortName,
     }
     isHelp = IsHelp(serviceCmd)
     assert.False(t, isHelp)

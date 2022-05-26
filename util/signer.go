@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package util
 
 import (
@@ -200,7 +200,7 @@ func Base64Encode(input []byte) string {
 func Base64Decode(input string) ([]byte, error) {
     output, err := base64.StdEncoding.DecodeString(input)
     if err != nil {
-        return []byte(NullString), fmt.Errorf(GetMessage(MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR))
+        return []byte(NullString), fmt.Errorf(GetMessageWithOneParam(MSG_READ_CONFIG_CONFIGURATION_TAMPER_ERROR, CliShortName))
     }
     return output, nil
 }

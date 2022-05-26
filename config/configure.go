@@ -61,7 +61,7 @@ func (conf *Configuration) GetProfile(name string) (Profile, bool) {
         }
     }
     skipValue := FalseStr
-    if util.InnerFlag {
+    if meta.IsBetaEnv() {
         skipValue = TrueStr
     }
     return Profile{ProfileName: name, SkipSecureVerify: skipValue, config: conf}, false
@@ -105,7 +105,7 @@ func (conf *Configuration) isEmpty() bool {
 func getEncryptCryptKey(workCryptKey, rootCryptKey, nonceStr []byte) (string, error) {
     cryptData, err := util.AesEncrypt(workCryptKey, rootCryptKey, nonceStr, util.GCM)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
+        return util.NullString, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
     }
     return util.Base64Encode(cryptData), nil
 }
@@ -125,14 +125,14 @@ func getDecryptCryptKey(configuration Configuration, rootCryptKey []byte) ([]byt
 }
 
 func deleteConfiguration() {
-    cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    rootPath := filepath.Join(meta.GetRootPath(), cipherRoot)
+    cipherPath := filepath.Join(meta.RootPath, cipherFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
+    rootPath := filepath.Join(meta.RootPath, cipherRoot)
     util.RemovePath(cipherPath, configPath, rootPath)
 }
 
 func NoConfigExistError(errMess string) bool {
-    return errMess == fmt.Sprint(util.UseError, util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR))
+    return errMess == fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
 }
 
 // 获取指定profile信息
@@ -163,7 +163,7 @@ func LoadCurrentProfile() (Profile, error) {
     }
     profile, ok := configuration.GetProfile(configuration.CurrentProfile)
     if !ok {
-        return profile, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, configuration.CurrentProfile))
+        return profile, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, configuration.CurrentProfile, util.CliShortName))
     }
     return profile, nil
 }
@@ -177,7 +177,7 @@ func NormalInit(paramMap meta.UserParams) {
         return
     }
     skipValue := FalseStr
-    if util.InnerFlag {
+    if meta.IsBetaEnv() {
         skipValue = TrueStr
     }
 
@@ -190,11 +190,8 @@ func NormalInit(paramMap meta.UserParams) {
     configuration.modifyProfile(profile)
     configuration.CurrentProfile = DefaultProfile
     if err = saveConfiguration(configuration); err != nil {
-        configPath := filepath.Join(meta.GetRootPath(), configFile)
-        cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
-        cipherRootPath := filepath.Join(meta.GetRootPath(), cipherRoot)
+        deleteConfiguration()
         util.Errorln(err.Error())
-        util.RemovePath(configPath, cipherPath, cipherRootPath)
         return
     }
 
@@ -208,14 +205,14 @@ func NormalInit(paramMap meta.UserParams) {
 // 从根路径获取config文件内容
 func GetConfiguration() (Configuration, error) {
     var configuration Configuration
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     err := readConfigureFile(configPath, &configuration)
     if err != nil {
         return configuration, util.UseError.FormatError(err)
     }
     saveFlag := assignDefaultValue(&configuration)
 
-    cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
+    cipherPath := filepath.Join(meta.RootPath, cipherFile)
 
     _, err = os.Stat(cipherPath)
 
@@ -239,8 +236,8 @@ func GetConfiguration() (Configuration, error) {
     rootCryptKey := util.CreateCryptKey(cipherKey.roots, configuration.Nonce)
     cryptKey, err := getDecryptCryptKey(configuration, []byte(rootCryptKey))
     if err != nil {
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR)))
-        return configuration, util.CliError.FormatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR))
+        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName)))
+        return configuration, util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName))
     }
     // 给configuration的CryptKey字段赋值明文
     configuration.Crypter = string(cryptKey)
@@ -265,7 +262,7 @@ func assignDefaultValue(configuration *Configuration) bool {
             saveFlag = true
         }
         if v.SkipSecureVerify == util.NullString {
-            if util.InnerFlag {
+            if meta.IsBetaEnv() {
                 configuration.Profiles[i].SkipSecureVerify = TrueStr
             } else {
                 configuration.Profiles[i].SkipSecureVerify = FalseStr
@@ -321,9 +318,9 @@ func InteractiveInitConfig(params meta.UserParams) {
         util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
         return
     }
-    cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    rootPath := filepath.Join(meta.GetRootPath(), cipherRoot)
+    cipherPath := filepath.Join(meta.RootPath, cipherFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
+    rootPath := filepath.Join(meta.RootPath, cipherRoot)
 
     if IsPathExist(cipherPath, configPath, rootPath) {
         if !IsMutual {
@@ -477,7 +474,7 @@ func Show(paramMap meta.UserParams) {
     profile, ok := configuration.GetProfile(profileName.Value)
     if !ok {
         if getCurrentProfile {
-            util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, profileName.Value))
+            util.UseError.Errorln(util.GetMessageWithTwoParam(util.MSG_CONFIG_DEFAULT_PROFILE_NO_EXIST_ERROR, profileName.Value, util.CliShortName))
         } else {
             util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value))
         }
@@ -724,9 +721,9 @@ func deleteProfile(configuration Configuration, profileName string) {
 
 // 删除所有配置项及其custom参数
 func clearAllConfigure(paramMap meta.UserParams) {
-    cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    rootPath := filepath.Join(meta.GetRootPath(), cipherRoot)
+    cipherPath := filepath.Join(meta.RootPath, cipherFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
+    rootPath := filepath.Join(meta.RootPath, cipherRoot)
     var needRemovePath []string
     var notExistPathNum int
     for _, path := range []string{cipherPath, configPath, rootPath} {
@@ -762,7 +759,7 @@ func clearAllConfigure(paramMap meta.UserParams) {
             } else if path == configPath {
                 util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_CONFIG_FAILED_BY_PERMISSION_ERROR, path))
             } else {
-                util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_CIPHER_FAILED_BY_PERMISSION_ERROR, meta.GetRootPath()))
+                util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_CIPHER_FAILED_BY_PERMISSION_ERROR, meta.RootPath))
             }
         } else {
             util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIGURE_CLEAR_FAILED_ERROR, err.Error()))
@@ -807,7 +804,7 @@ func readConfigureFile(filePath string, configuration *Configuration) error {
         if os.IsPermission(err) {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, filePath))
         } else if os.IsNotExist(err) {
-            return fmt.Errorf(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
         }
         return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_READ_CONFIG_CONFIGURATION_ERROR, err.Error(), filePath))
     }

@@ -10,39 +10,14 @@ import (
     "strings"
 )
 
-func setRootPath(rootPath string) {
-    _ = util.MakeDirIfNotExist(rootPath)
-    util.RootPath = rootPath
-}
-
-// 获取根路径
-func GetRootPath() string {
-    return util.RootPath
-}
-
-func setMetadataPath(metadataPath string) {
-    _ = util.MakeDirIfNotExist(metadataPath)
-    MetadataPath = metadataPath
-}
-
 // 获取元数据存放路径
 func GetMetadataPath() string {
     return MetadataPath
 }
 
-func setLogPath(logPath string) {
-    _ = util.MakeDirIfNotExist(logPath)
-    LogPath = logPath
-}
-
 // 获取根路径
 func GetLogPath() string {
     return LogPath
-}
-
-func setTemplateMetaPath(templatePath string) {
-    _ = util.MakeDirIfNotExist(templatePath)
-    TemplatePath = templatePath
 }
 
 // 获取模板元数据存放路径
@@ -56,10 +31,11 @@ func SetDefaultPath() error {
     if err != nil {
         return err
     }
-    setRootPath(filepath.Join(homePath, ".hcloud"))
-    setMetadataPath(filepath.Join(GetRootPath(), OnlineMetaRepo))
-    setTemplateMetaPath(filepath.Join(GetMetadataPath(), TemplateMeta))
-    setLogPath(filepath.Join(GetRootPath(), logPathName))
+    RootPath = filepath.Join(homePath, "."+util.CliShortName)
+    MetadataPath = filepath.Join(RootPath, OnlineMetaRepo)
+    TemplatePath = filepath.Join(GetMetadataPath(), TemplateMeta)
+    LogPath = filepath.Join(RootPath, logPathName)
+    _ = util.MakeDirIfNotExist(RootPath, MetadataPath, TemplatePath, LogPath)
     return nil
 }
 
@@ -73,7 +49,7 @@ func GetFullFileName(service string, file string) string {
     return filepath.Join(GetServicePath(service), file)
 }
 
-// 移除服务目录下的\.hcloud\metaRepo\template\xxx\region_list\目录下的xxx_xx_regionlist[_xx].json
+// 移除服务目录下的\.${CliShortName}\metaRepo\template\xxx\region_list\目录下的xxx_xx_regionlist[_xx].json
 func removeRegionList(apiPath string) bool {
     regionFilePath := filepath.Join(apiPath, RegionListDir)
     regionListPath, err := ioutil.ReadDir(regionFilePath)
@@ -135,7 +111,7 @@ func removeTemplate() bool {
     return cleanResult
 }
 
-// 删除服务列表缓存数据\.hcloud\metaRepo\template\xxx\目录下的 xxx_xx_regionxx_xx.yaml; apis[_xx].json; endpoints_xx.json; region_list文件夹下的文件
+// 删除服务列表缓存数据\.${CliShortName}\metaRepo\template\xxx\目录下的 xxx_xx_regionxx_xx.yaml; apis[_xx].json; endpoints_xx.json; region_list文件夹下的文件
 func removeServiceTemplate(servicePath []os.FileInfo, apiPath string) bool {
     cleanResult := true
     for _, apiFile := range servicePath {
@@ -161,7 +137,7 @@ func removeDirIfEmpty(path string) {
     }
 }
 
-// 删除服务列表缓存数据\.hcloud\metaRepo\service[_xx].json
+// 删除服务列表缓存数据\.${CliShortName}\metaRepo\service[_xx].json
 func removeSystemCache() bool {
     metadataPath := GetMetadataPath()
     metaPath, err := ioutil.ReadDir(metadataPath)
@@ -196,19 +172,6 @@ func ClearMeta() {
     }
 }
 
-// 设置元数据过期时间
-func SetMetaExpireTime() {
-    if EnvType != BetaEnvironment {
-        for key := range cliDataExpireTime {
-            if key == ParamCacheType {
-                cliDataExpireTime[key] = math.MaxInt64 // never
-            } else {
-                cliDataExpireTime[key] = 60 * 60 * 24 // one day
-            }
-        }
-    }
-}
-
 // 更新本地operation/endpoint列表文件内容
 func RefreshLocalCache(service string, cacheType CacheType, date CliData) {
     var fileName string
@@ -233,4 +196,33 @@ func RefreshLocalCache(service string, cacheType CacheType, date CliData) {
         newCache := NewFileCache(cacheType, targetFileName, date, true)
         newCache.Write()
     }
+}
+
+// 设置元数据过期时间
+func SetMetaExpireTime() {
+    if !IsBetaEnv() {
+        for key := range cliDataExpireTime {
+            if key == ParamCacheType {
+                cliDataExpireTime[key] = math.MaxInt64 // never
+            } else {
+                cliDataExpireTime[key] = 60 * 60 * 24 // one day
+            }
+        }
+    }
+}
+
+// 设置cli名称及短名
+func SetCliName() {
+    if Environment == G42GammaEnvironment {
+        util.CliName = "G42Cloud CLI"
+        util.CliShortName = "g42"
+    } else {
+        util.CliName = "KooCLI"
+        util.CliShortName = "hcloud"
+    }
+}
+
+// 判断是否为内网（beta）环境
+func IsBetaEnv() bool {
+    return Environment == BetaEnvironment
 }

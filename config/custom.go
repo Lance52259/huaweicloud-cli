@@ -36,9 +36,9 @@ type CustomList struct {
 // 向指定profile中设置用户自定义参数列表
 func setCustomParam(userParams meta.UserParams) {
     var configuration Configuration
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     if _, err := os.Stat(configPath); os.IsNotExist(err) {
-        util.UseError.Errorln(util.GetMessage(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR))
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
         ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
         return
     } else {
@@ -236,11 +236,11 @@ func deleteProfileCustomParam(configuration Configuration, profileName, customPa
 func GetCustomParamValue(profile Profile, paramKey string, customParam *meta.UserParamValue) error {
     customs := profile.CustomParam
     if customs == nil {
-        return util.UseError.FormatError(util.GetMessageWithThreeParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, profile.ProfileName, paramKey, profile.ProfileName))
+        return util.UseError.FormatError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, profile.ProfileName, paramKey, util.CliShortName, profile.ProfileName))
     }
     custom, ok := customs[strings.TrimPrefix(customParam.Value, CustomPrefix)]
     if !ok {
-        return util.UseError.FormatError(util.GetMessageWithThreeParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, profile.ProfileName, paramKey, profile.ProfileName))
+        return util.UseError.FormatError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, profile.ProfileName, paramKey, util.CliShortName, profile.ProfileName))
     }
     if custom.IsEncrypted {
         customParam.IsEncrypt = true

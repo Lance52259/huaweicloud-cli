@@ -115,10 +115,11 @@ type EndpointList struct {
 }
 
 var (
+    RootPath                      = ""
     LogPath                       = ""
     MetadataPath                  = ""
     TemplatePath                  = ""
-    EnvType                       = "beta"
+    Environment                   = BetaEnvironment
     HelpInfoListExpireTime  int64 = 60
     TemplateExpireTime      int64 = 60
     OperationListExpireTime int64 = 60
@@ -150,7 +151,6 @@ const (
     OnlineMetaRepo          = "metaRepo"
     OfflineMetaRepo         = "metaOrigin"
     TemplateMeta            = "template"
-    BetaEnvironment         = "beta"
     YamlSuffix              = ".yaml"
     JsonSuffix              = ".json"
     BckSuffix               = ".bck"
@@ -159,6 +159,13 @@ const (
     SysAndApiTypeParam      = "both"
     CommonFormat            = "common"
     PasswordFormat          = "password"
+)
+
+const (
+    BetaEnvironment          = "cn-north-6_ch-beta"
+    ChinaEnvironment         = "cn-north-1_ch-prod"
+    InternationalEnvironment = "ap-southeast-3_intl-prod"
+    G42GammaEnvironment      = "cn-cmcc1_g42-gamma"
 )
 
 type AuthMode string

@@ -19,13 +19,13 @@ Example for using KooCLI
  * Initializes configurations.
     hcloud configure init   
  * Lists available APIs of a service.
-    hcloud CDN --help  
+    hcloud ECS --help  
  * Lists parameters of an API.
-    hcloud CDN ListDomains --help  
+    hcloud ECS NovaListServers --help  
  * Calls an API after initializing configurations.
-    hcloud CDN ListDomains --cli-profile=default 
+    hcloud ECS NovaListServers --cli-profile=default 
  * Calls an API when the configurations are not initialized.
-    hcloud CDN ListDomains --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
+    hcloud ECS NovaListServers --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
     
 For more information, see KooCLI [User Guide](https://support.huaweicloud.com/intl/en-us/productdesc-hcli/hcli_01.html).
 
@@ -34,14 +34,14 @@ For more information, see KooCLI [User Guide](https://support.huaweicloud.com/in
 According to the HUAWEI CLOUD API usage specifications, the following personal data must be configured to ensure the normal use of KooCLI:
  * profile: name of a profile. KooCLI supports multiple configuration records, which are distinguished by the profile name.
  * mode: HUAWEI CLOUD supports token- and AK/SK-based authentication. AK/SK-based authentication is recommended.
- * [project-id](https://support.huaweicloud.com/intl/en-us/api-projectman/projectman_api_1005.html): project ID.
- * [region](https://support.huaweicloud.com/intl/en-us/iam_faq/iam_01_0011.html): region.
- * [security-token](https://support.huaweicloud.com/intl/en-us/api-iam/iam_04_0002.html): temporary token obtained by a user, which must be used together with the temporary AK/SK.
- * [X-Auth-Token](https://support.huaweicloud.com/intl/en-us/api-iam/iam_30_0000.html): access token issued by the system to an IAM user. It carries information such as the user identity and permissions.
- * [domain-id](https://support.huaweicloud.com/intl/en-us/api-iam/iam_17_0002.html): ID of the account to which the IAM user belongs.
- * [access-key](https://support.huaweicloud.com/intl/en-us/usermanual-ca/zh-cn_topic_0046606340.html):
+ * [project-id](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_002.html): project ID.
+ * [region](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_003.html): region.
+ * [security-token](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_005.html): temporary token obtained by a user, which must be used together with the temporary AK/SK.
+ * [X-Auth-Token](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_004.html): access token issued by the system to an IAM user. It carries information such as the user identity and permissions.
+ * [domain-id](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_002.html): ID of the account to which the IAM user belongs.
+ * [access-key](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_001.html):
 An access key ID (AK) is your long-term identity credential on HUAWEI CLOUD. You can use an AK to sign requests for calling HUAWEI CLOUD APIs. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
- * [secret-key](https://support.huaweicloud.com/intl/en-us/usermanual-ca/zh-cn_topic_0046606340.html):
+ * [secret-key](https://support.huaweicloud.com/intl/en-us/usermanual-hcli/hcli_09_001.html):
 A secret access key (SK) is your long-term identity credential on HUAWEI CLOUD. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
 
 The preceding information is required for API authentication and is transparently transmitted to HUAWEI CLOUD API Gateway when KooCLI calls APIs. You can run the configure command to encrypt the preceding information and save the encrypted information to the config.json file in the home directory of the current user. By default, the information is permanently stored unless you run the configure command to delete the information or directly delete the config.json file. You can also directly enter related configurations in the command to call an API without saving them locally.

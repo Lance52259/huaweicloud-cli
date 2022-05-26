@@ -33,7 +33,7 @@ type Command struct {
 }
 
 func printServiceUsage(service string, write io.Writer) {
-    util.WritePrint(write, "%s:\n  %s %s%s\n\n", config.Usage, util.HCloud, service, " <operation> --param1=value1 --param2=value2 ...")
+    util.WritePrint(write, "%s:\n  %s %s%s\n\n", config.Usage, util.CliShortName, service, " <operation> --param1=value1 --param2=value2 ...")
 }
 
 func printServiceInfo(service string, write io.Writer) {
@@ -53,7 +53,7 @@ func printServiceOperations(command *Command, write io.Writer) error {
         }
     }
     fmt.Println()
-    util.WarnWrite(write, util.GetMessageWithOneParam(util.MSG_OPERATION_HELP_TIP, command.service))
+    util.WarnWrite(write, util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIP, util.CliShortName, command.service))
     return nil
 }
 

@@ -11,7 +11,6 @@ import (
     "io"
     "os"
     "path/filepath"
-    "strings"
     "testing"
 )
 
@@ -37,8 +36,6 @@ func TestGetConfiguration(t *testing.T) {
 }
 
 func TestConfiguration_getProfile(t *testing.T) {
-    tempInnerRequestFlag := util.InnerFlag
-    util.InnerFlag = true
     profileName := "default"
     defaultProfile := Profile{ProfileName: profileName}
     configuration := &Configuration{CurrentProfile: profileName, Profiles: []Profile{defaultProfile}}
@@ -46,11 +43,9 @@ func TestConfiguration_getProfile(t *testing.T) {
     p, isExist := configuration.GetProfile(profileName)
     assert.True(t, isExist)
     assert.Equal(t, defaultProfile, p)
-
     p, isExist = configuration.GetProfile("test")
     assert.False(t, isExist)
     assert.Equal(t, Profile{ProfileName: "test", SkipSecureVerify: TrueStr, config: configuration}, p)
-    util.InnerFlag = tempInnerRequestFlag
 }
 
 func getProfileAndParamMapForTest(profileName string, accessKey, secretKey []byte) (Profile, meta.UserParams) {
@@ -84,7 +79,6 @@ func getConfigurationWithProfile(profileName string, p Profile) Configuration {
 }
 
 func TestNormalInit(t *testing.T) {
-    util.InnerFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
     if util.CliLog == nil {
         util.CliLog = logrus.New()
     }
@@ -93,9 +87,9 @@ func TestNormalInit(t *testing.T) {
     accessKey := "TESTACCESSKEYIDXXX01"
     p, paramMap := getProfileAndParamMapForTest(profileName, []byte(accessKey), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
     configuration := getConfigurationWithProfile(profileName, p)
-    cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    rootPath := filepath.Join(meta.GetRootPath(), cipherRoot)
+    cipherPath := filepath.Join(meta.RootPath, cipherFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
+    rootPath := filepath.Join(meta.RootPath, cipherRoot)
 
     isPathExist := IsPathExist(cipherPath, configPath, rootPath)
     if isPathExist {
@@ -175,13 +169,22 @@ func TestDelete(t *testing.T) {
 
     assert.Equal(t, config, configuration)
 
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     util.RemovePath(configPath)
 }
 
 func TestGetProfile(t *testing.T) {
     _, err := GetProfile("test")
     assert.NotNil(t, err)
+}
+
+func TestNoConfigExistError(t *testing.T) {
+    message := fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
+    flag := NoConfigExistError(message)
+    assert.True(t, flag)
+    message = "test"
+    flag = NoConfigExistError(message)
+    assert.False(t, flag)
 }
 
 func TestLoadCurrentProfile(t *testing.T) {
@@ -194,7 +197,7 @@ func TestLoadCurrentProfile(t *testing.T) {
     assert.Nil(t, err)
     _, err = LoadCurrentProfile()
     assert.Nil(t, err)
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     util.RemovePath(configPath)
 }
 
@@ -291,7 +294,7 @@ func TestGetOutPutParamsFromMap(t *testing.T) {
 
 func TestReadConfigureFile(t *testing.T) {
     var configuration Configuration
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     util.RemovePath(configPath)
     err := readConfigureFile(configPath, &configuration)
     assert.NotNil(t, err)
@@ -474,14 +477,14 @@ func TestSourceProfileValid(t *testing.T) {
     assert.False(t, isSetErr)
     _, err = SourceProfileValid(params, "testA")
     assert.Nil(t, err)
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     util.RemovePath(configPath)
 }
 
 func TestClearAllConfigure(t *testing.T) {
-    cipherPath := filepath.Join(meta.GetRootPath(), cipherFile)
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    rootPath := filepath.Join(meta.GetRootPath(), cipherRoot)
+    cipherPath := filepath.Join(meta.RootPath, cipherFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
+    rootPath := filepath.Join(meta.RootPath, cipherRoot)
     for _, path := range []string{cipherPath, configPath, rootPath} {
         err := os.RemoveAll(path)
         assert.Nil(t, err)

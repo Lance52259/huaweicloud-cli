@@ -55,7 +55,7 @@ func CheckUploadFileSize(paramValue, paramName string, maxFileSize int64) (strin
         if maxFileSize == MaxMetadataFileSize {
             return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_READ_METADATA_FILE_OVERSIZE_ERROR, paramName))
         }
-        return NullString, fmt.Errorf(GetMessageWithOneParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, paramName))
+        return NullString, fmt.Errorf(GetMessageWithTwoParam(MSG_CURRENT_UPLOAD_FILE_OVERSIZED_ERROR, CliName, paramName))
     }
     return realPath, nil
 }

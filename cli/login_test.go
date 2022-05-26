@@ -224,7 +224,7 @@ func TestGetToken(t *testing.T) {
 
 func TestProcessAccountAuth(t *testing.T) {
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
-    inputCmd := []string{"hcloud", "HWCloudCliTest", "AddResource", "--offset=1", "--cli-username=xxx", "--cli-password=xxx", "--cli-domain=xxx", "--cli-region=xxx"}
+    inputCmd := []string{util.CliShortName, "HWCloudCliTest", "AddResource", "--offset=1", "--cli-username=xxx", "--cli-password=xxx", "--cli-domain=xxx", "--cli-region=xxx"}
     command, userParams, err := buildInputParamMapAndCommand(inputCmd)
     assert.Nil(t, err)
     if err != nil {
@@ -285,7 +285,7 @@ func TestCreateAndSetProfileByAKSK(t *testing.T) {
 
 func TestCreateAndSetProfileByAccount(t *testing.T) {
     cliContext := initializeNewCLIContext()
-    inputParam := []string{"hcloud", "HWCloudCliTest", "--offset=1", "--cli-domain=xxx", "--cli-username=x", "--cli-password=xx", "--cli-region=x", "--project_id=xxx"}
+    inputParam := []string{util.CliShortName, "HWCloudCliTest", "--offset=1", "--cli-domain=xxx", "--cli-username=x", "--cli-password=xx", "--cli-region=x", "--project_id=xxx"}
     command, userParams, err := buildInputParamMapAndCommand(inputParam)
     assert.Nil(t, err)
     if err != nil {

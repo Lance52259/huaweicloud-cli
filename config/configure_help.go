@@ -26,8 +26,8 @@ func GetSysParamDescTip() map[string]string {
         OutputColsWithCli:      util.GetMessage(util.MSG_OUTPUT_COLS_USAGE_TIP),
         OutputRowsWithCli:      util.GetMessage(util.MSG_OUTPUT_ROWS_USAGE_TIP),
         OutputNumWithCli:       util.GetMessage(util.MSG_OUTPUT_NUM_USAGE_TIP),
-        AccessKeyWithCli:       util.GetMessage(util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP),
-        SecretKeyWithCli:       util.GetMessage(util.MSG_OUTPUT_SECRETKEY_USAGE_TIP),
+        AccessKeyWithCli:       util.GetMessageWithOneParam(util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP, util.CliShortName),
+        SecretKeyWithCli:       util.GetMessageWithOneParam(util.MSG_OUTPUT_SECRETKEY_USAGE_TIP, util.CliShortName),
         UserNameWithCli:        util.GetMessage(util.MSG_OUTPUT_USERNAME_USAGE_TIP),
         PasswordWithCli:        util.GetMessage(util.MSG_OUTPUT_PASSWORD_USAGE_TIP),
         DomainWithCli:          util.GetMessage(util.MSG_OUTPUT_DOMAIN_USAGE_TIP),
@@ -109,7 +109,7 @@ func GetReservedParamValueAndWarning(paramMap meta.UserParams, param string, isA
             }
 
             if !isAutoComplete && userParamValue.ParamType != meta.ApiTypeParam {
-                util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, paramWithCli, param, paramWithCli))
+                util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, paramWithCli, param, paramWithCli, util.CliName))
             }
             userParamValue.ParamType = meta.ApiTypeParam
             return paramWithCli, cliUserParamValue
@@ -145,7 +145,7 @@ func getReservedParamAndDeleteRedundant(paramMap meta.UserParams, param string) 
         if hasCliParam {
             if hasParam && userParamValue.ParamType != meta.ApiTypeParam {
                 userParamValue.ParamType = meta.ApiTypeParam
-                util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, paramWithCli, param, paramWithCli))
+                util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, paramWithCli, param, paramWithCli, util.CliName))
                 delete(paramMap, param)
             }
             return paramWithCli, cliUserParamValue
@@ -171,34 +171,34 @@ func FormatPrint(format, tip, command, prompt string) string {
 
 func configureInitHelp(write io.Writer) {
     configureInitTip := util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIP)
-    configureInitCommand := "hcloud configure init"
+    configureInitCommand := util.CliShortName + " configure init"
     fmt.Fprint(write, FormatPrintWithOutParam(configureInitTip, configureInitCommand))
 }
 
 func configureSetHelp(write io.Writer) {
     configureSetTip := util.GetMessage(util.MSG_CONFIG_SET_USAGE_TIP)
-    configureSetCommand := "hcloud configure set --cli-profile=profileName --param1=value1 ..."
+    configureSetCommand := util.CliShortName + " configure set --cli-profile=profileName --param1=value1 ..."
     util.WritePrint(write, FormatPrint(FormatWithParams, configureSetTip, configureSetCommand, Params))
     configureHelpParamPrint(ConfigureSetParams, write)
 }
 
 func configureListHelp(write io.Writer) {
     configureListTip := util.GetMessage(util.MSG_CONFIG_LIST_USAGE_TIP)
-    configureListCommand := "hcloud configure list [--cli-output=table --cli-query=profiles]"
+    configureListCommand := util.CliShortName + " configure list [--cli-output=table --cli-query=profiles]"
     util.WritePrint(write, FormatPrint(FormatWithParams, configureListTip, configureListCommand, Params))
     configureHelpParamPrint(ConfigureListParams, write)
 }
 
 func configureShowHelp(write io.Writer) {
     configureShowTip := util.GetMessage(util.MSG_CONFIG_SHOW_USAGE_TIP)
-    configureShowCommand := "hcloud configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]"
+    configureShowCommand := util.CliShortName + " configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]"
     fmt.Fprint(write, FormatPrint(FormatWithParams, configureShowTip, configureShowCommand, Params))
     configureHelpParamPrint(configureShowParams, write)
 }
 
 func configureDeleteHelp(write io.Writer) {
     configureDeleteTip := util.GetMessage(util.MSG_CONFIG_DELETE_USAGE_TIP)
-    configureDeleteCommand := "hcloud configure delete --cli-profile=profileName"
+    configureDeleteCommand := util.CliShortName + " configure delete --cli-profile=profileName"
     fmt.Fprint(write, FormatPrint(FormatWithParams, configureDeleteTip, configureDeleteCommand, Params))
     reservedParamOptions := GetSysParamDescTip()
     for _, param := range ConfigureDeleteParams {
@@ -217,13 +217,13 @@ func configureDeleteHelp(write io.Writer) {
 
 func configureTestHelp(write io.Writer) {
     configureTestTip := util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIP)
-    configureTestCommand := "hcloud configure test"
+    configureTestCommand := util.CliShortName + " configure test"
     fmt.Fprint(write, FormatPrintWithOutParam(configureTestTip, configureTestCommand))
 }
 
 func configureClearHelp(write io.Writer) {
     configureDeleteAllTip := util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIP)
-    configureDeleteAllCommand := "hcloud configure clear"
+    configureDeleteAllCommand := util.CliShortName + " configure clear"
     fmt.Fprint(write, FormatPrintWithOutParam(configureDeleteAllTip, configureDeleteAllCommand))
 }
 
@@ -265,10 +265,23 @@ func ConfigureOperationHelp(operation string, write io.Writer) {
 func ConfigureHelp(write io.Writer) {
     ShowCliInfo(write)
     configureTip := util.GetMessage(util.MSG_CONFIG_HELP_TIP)
-    configureCommand := "hcloud configure <operation> --param1=value1 ..."
+    configureCommand := util.CliShortName + " configure <operation> --param1=value1 ..."
     fmt.Fprint(write, FormatPrint(FormatWithOperations, configureTip, configureCommand, AvailableOperation))
     for _, cmd := range ConfigureCmd {
         util.NoteWrite(write, util.SpaceStr+cmd)
     }
+}
 
+// 打印版权信息
+func ShowCliInfo(write io.Writer) {
+    if IsG42Environment() {
+        util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, util.CliName, util.CliVersion, "g42cloud"))
+    } else {
+        util.WritePrint(write, "\n%s\n\n", fmt.Sprintf(trademark, "KooCLI(Koo Command Line Interface)", util.CliVersion, "huaweicloud"))
+    }
+}
+
+// 返回是否为伙伴云环境
+func IsG42Environment() bool {
+    return meta.Environment == meta.G42GammaEnvironment
 }

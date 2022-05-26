@@ -1,0 +1,70 @@
+# G42Cloud CLI
+
+G42Cloud CLI is a management tool built based on G42CLOUD API. The owner of the software is the current user. You can use this tool to call G42CLOUD API to manage your G42CLOUD resources. The commands provided by this tool correspond to G42CLOUD API.
+
+## Features
+
+G42Cloud CLI is developed based on the Go language. It parses and executes commands using API as the metadata driver, and interacts with G42CLOUD API using HTTPS. G42Cloud CLI has the following features:
+ * A single executable file is provided, which is green and free of installation. You can use G42Cloud CLI after decompressing the executable file.
+ * Multiple OSs, including Linux, Windows, and macOS, are supported.
+ * It is easy to expand. You can use this tool to encapsulate G42CLOUD API and expand functions as required.
+
+## Use
+
+Example for using G42Cloud CLI
+ * Lists system-level help information.
+    g42 --help   
+ * Lists help information about the configuration function.
+    g42 configure --help   
+ * Initializes configurations.
+    g42 configure init   
+ * Lists available APIs of a service.
+    g42 ECS --help  
+ * Lists parameters of an API.
+    g42 ECS NovaListServers --help  
+ * Calls an API after initializing configurations.
+    g42 ECS NovaListServers --cli-profile=default 
+ * Calls an API when the configurations are not initialized.
+    g42 ECS NovaListServers --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
+For more information, see G42Cloud CLI [User Guide](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_01.html).
+
+## Set parameters
+
+According to the G42CLOUD API usage specifications, the following personal data must be configured to ensure the normal use of G42Cloud CLI:
+ * profile: name of a profile. G42Cloud CLI supports multiple configuration records, which are distinguished by the profile name.
+ * mode: G42CLOUD supports token- and AK/SK-based authentication. AK/SK-based authentication is recommended.
+ * [project-id](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_002.html): project ID.
+ * [region](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_003.html): region.
+ * [security-token](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_005.html): temporary token obtained by a user, which must be used together with the temporary AK/SK.
+ * [X-Auth-Token](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_004.html): access token issued by the system to an IAM user. It carries information such as the user identity and permissions.
+ * [domain-id](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_002.html): ID of the account to which the IAM user belongs.
+ * [access-key](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_001.html):
+An access key ID (AK) is your long-term identity credential on G42CLOUD. You can use an AK to sign requests for calling G42CLOUD APIs. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
+ * [secret-key](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_09_001.html):
+A secret access key (SK) is your long-term identity credential on G42CLOUD. An AK is used together with an SK to sign requests cryptographically, ensuring that the requests are secret, complete, and correct.
+
+The preceding information is required for API authentication and is transparently transmitted to G42CLOUD API Gateway when G42Cloud CLI calls APIs. You can run the configure command to encrypt the preceding information and save the encrypted information to the config.json file in the home directory of the current user. By default, the information is permanently stored unless you run the configure command to delete the information or directly delete the config.json file. You can also directly enter related configurations in the command to call an API without saving them locally.
+
+The configuration information is stored in the following path:
+ * Linux OS: /home/{Current username}/.g42/config.json
+ * Windows OS: C:\Users\{Current username}\.g42\config.json
+ * macOS: /Users/{Current username}/.g42/config.json
+
+## Logs
+
+Error information generated when G42Cloud CLI is used is logged. The default log level is error, the maximum log file size is 20 MB, and the log retention period is 90 days.
+
+You can modify log configurations by setting the following parameters:
+ * level: log level. The value can be info, warning, or error.
+ * max-file-num: maximum number of log files that can be retained.
+ * max-file-size: maximum size of a log file, in MB.
+ * retention-period: retention period of log files, in days.
+
+Logs are stored in the following directory:
+ * Linux OS: /home/{Current username}/.g42/log
+ * Windows OS: C:\Users\{Current username}\.g42\log
+ * macOS: /Users/{Current username}/.g42/log
+
+## User Guide
+
+ * [User Guide](https://docs.g42cloud.com/en-us/usermanual/g42cli/hcli_01.html)

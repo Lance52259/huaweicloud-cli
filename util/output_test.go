@@ -186,7 +186,7 @@ func TestGetMaxLength(t *testing.T) {
     var val []interface{}
     val = append(append(val, paramMap1), paramMap2)
     var param = map[string]interface{}{
-        "hcloud": val,
+        CliShortName: val,
     }
     lineCols := list.New()
     for _, val := range []string{"id", "name", "enterprise_project_id", "status"} {

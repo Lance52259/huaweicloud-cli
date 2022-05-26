@@ -58,7 +58,7 @@ func TestCheckServiceValid(t *testing.T) {
 }
 
 func TestIsOperationValid(t *testing.T) {
-    apisName := filepath.Join(meta.GetRootPath(), meta.OnlineMetaRepo, templateOperate, "hwcloudclitest", meta.ApiListCnFile)
+    apisName := filepath.Join(meta.RootPath, meta.OnlineMetaRepo, templateOperate, "hwcloudclitest", meta.ApiListCnFile)
     util.RemovePath(apisName)
     command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
     _, err := isOperationValid(command)
@@ -137,6 +137,10 @@ func TestCheckServiceAndOperation(t *testing.T) {
     flag = checkServiceAndOperation(context)
     assert.False(t, flag)
     assert.True(t, context.command.isMultiple)
+
+    context.inputParams = meta.UserParams{"limit": &meta.UserParamValue{Value: "10"}}
+    flag = checkServiceAndOperation(context)
+    assert.False(t, flag)
 
     context.command.isHelp = true
     context.command.isMultiple = false

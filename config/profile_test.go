@@ -44,6 +44,10 @@ func TestProfile_IsValid(t *testing.T) {
     p = &Profile{AuthMode: meta.ObsAkSk}
     err = p.IsValid()
     assert.NotNil(t, err)
+
+    p = &Profile{AccessKeyId: "AccessKeyId", SecretAccessKey: "SecretAccessKey"}
+    err = p.IsValid()
+    assert.NotNil(t, err)
 }
 
 func TestProfile_GetEncryptToken(t *testing.T) {
@@ -66,7 +70,7 @@ func TestProfile_GetEncryptToken(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "1", string(token))
 
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     util.RemovePath(configPath)
 }
 
@@ -99,7 +103,7 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, paramMap[SecurityTokenWithCli].Value, string(securityToken))
 
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     util.RemovePath(configPath)
 }
 
@@ -124,7 +128,7 @@ func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, paramMap[SecretKey].Value, string(secretAccessKey))
 
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     util.RemovePath(configPath)
 }
 
@@ -139,7 +143,7 @@ func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, paramMap[AccessKey].Value, string(accessKeyId))
 
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     util.RemovePath(configPath)
 }
 
@@ -159,7 +163,7 @@ func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX02", string(secretAccessKey))
 
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     util.RemovePath(configPath)
 }
 
@@ -188,7 +192,7 @@ func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
     }
     assert.Equal(t, "TESTACCESSKEYIDXXX02", string(accessKeyId))
 
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     util.RemovePath(configPath)
 }
 
@@ -231,7 +235,7 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
         return
     }
     assert.Equal(t, "securityTokenNew", string(securityToken))
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     util.RemovePath(configPath)
 }
 
@@ -257,7 +261,7 @@ func TestProfile_SetEncryptToken(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "tokenNew", string(token))
 
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     util.RemovePath(configPath)
 }
 

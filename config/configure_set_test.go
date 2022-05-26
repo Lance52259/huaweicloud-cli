@@ -10,7 +10,7 @@ import (
 )
 
 func TestSetLanguage(t *testing.T) {
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     util.RemovePath(configPath)
     conf, err := CreateConfiguration()
     assert.Nil(t, err)
@@ -21,7 +21,7 @@ func TestSetLanguage(t *testing.T) {
     util.RemovePath(configPath)
     SetLanguage()
     assert.Equal(t, util.LangCn, util.Language)
-    util.RemovePath(configPath, filepath.Join(meta.GetRootPath(), cipherRoot), filepath.Join(meta.GetRootPath(), cipherFile))
+    util.RemovePath(configPath, filepath.Join(meta.RootPath, cipherRoot), filepath.Join(meta.RootPath, cipherFile))
 }
 
 func TestAutoSetMode(t *testing.T) {
@@ -99,9 +99,8 @@ func TestSetAKSKAuthParam(t *testing.T) {
 }
 
 func TestWriteConfigureFileToLocal(t *testing.T) {
-    err := writeConfigureFileToLocal(filepath.Join(meta.GetRootPath(), "test.txt"), []byte("testBytes"), 0600)
+    err := writeConfigureFileToLocal(filepath.Join(meta.RootPath, "test.txt"), []byte("testBytes"), 0600)
     assert.Nil(t, err)
-    util.RemovePath(filepath.Join(meta.GetRootPath(), "test.txt"))
 }
 
 func TestSetConfigure(t *testing.T) {
@@ -136,9 +135,8 @@ func TestSetConfigure(t *testing.T) {
 }
 
 func TestSet(t *testing.T) {
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
+    configPath := filepath.Join(meta.RootPath, configFile)
     util.RemovePath(configPath)
-    util.InnerFlag = true
     if util.CheckCloudShell() {
         IsMutual = true
     }

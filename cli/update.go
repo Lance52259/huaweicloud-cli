@@ -112,10 +112,10 @@ func fileUpdate(fileContent io.Reader, targetFileMode os.FileMode, targetFilePat
         if util.IsWindows() {
             command := exec.Command(util.CliFileAbsPath)
             if command.Start() != nil {
-                util.CliLogWarning(util.GetMessage(util.MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED))
+                util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED, util.CliShortName))
             }
         } else {
-            util.CliLogWarning(util.GetMessage(util.MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED))
+            util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_UPDATE_DELETE_OLD_HCLOUD_FAILED, util.CliShortName))
         }
     }
 
@@ -255,7 +255,7 @@ func calShaValue(body []byte) (string, error) {
 
 // 升级前校验
 func checkUpdateShaValue(body []byte, url string) error {
-    util.CLIDebug("Checking KooCLI integrity…")
+    util.CLIDebug(fmt.Sprintf("Checking %s integrity…", util.CliName))
     shaValue, err := getShaValue(url, tagApplicationJson, checkUpdateSha)
     if err != nil {
         return err
@@ -277,11 +277,11 @@ func checkUpdateShaValue(body []byte, url string) error {
 func upgrade() error {
     systemType, fileType, contentType := getUpdateParam()
     fileName := fmt.Sprintf("huaweicloud-cli-%s-%s.%s", systemType, runtime.GOARCH, fileType)
-    if util.InnerFlag {
-        fileName = fmt.Sprintf("huaweicloud-cli-%s-%s-%s.%s", systemType, runtime.GOARCH, meta.EnvType, fileType)
+    if meta.IsBetaEnv() {
+        fileName = fmt.Sprintf("huaweicloud-cli-%s-%s-beta.%s", systemType, runtime.GOARCH, fileType)
     }
     url := config.DepositoryUrl + latestVersion + fileName
-    util.CLIDebug("Downloading new KooCLI version…")
+    util.CLIDebug(fmt.Sprintf("Downloading new %s version…", util.CliName))
     body, err := sendUpdateRequest(url, contentType, downloadTool)
     if err != nil {
         util.CliLogError(err)
@@ -316,7 +316,7 @@ func upgrade() error {
     return err
 }
 
-// CLOUD IDE场景下移动除hcloud之外的文件到用户目录下
+// CLOUD IDE场景下移动除cli二进制工具之外的文件到用户目录下
 func moveFileToUserPath() {
     homePath, _ := util.GetHomePath()
     if !util.IsWindows() && util.CheckCloudShell() && util.CliHome == filepath.Join(homePath, "bin") {
@@ -351,7 +351,7 @@ func writeNewCLITool(body []byte, fileName string) (string, error) {
 
 // 交互式判断是否需要升级
 func isNeedUpdate() bool {
-    util.WarnWithOutLineWrap(util.GetMessage(util.MSG_UPDATE_STATEMENT))
+    util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_UPDATE_STATEMENT, util.CliName))
     inputStr, err := config.ReadUserConfirm()
     if err != nil {
         util.CliError.Errorln(util.GetMessageWithOneParam(util.MSG_UPDATE_FAILED_ERROR, err.Error()))
@@ -390,8 +390,8 @@ func updateCli(ctx *Context) {
         return
     }
     if isLatest {
-        util.Warnln(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, config.GetVersion()))
-        util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, config.GetVersion()))
+        util.Warnln(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, util.CliVersion))
+        util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_THE_LATEST_VERSION_TIP, util.CliVersion))
         return
     }
 
@@ -419,8 +419,8 @@ func isLatestVersion() (bool, error) {
     if err != nil {
         return false, err
     }
-    util.CLIDebug(fmt.Sprintf("Current version: %v, Latest version: %v", config.GetVersion(), version))
-    return strings.EqualFold(config.GetVersion(), version), nil
+    util.CLIDebug(fmt.Sprintf("Current version: %v, Latest version: %v", util.CliVersion, version))
+    return strings.EqualFold(util.CliVersion, version), nil
 }
 
 func getLatestVersion() (string, error) {
@@ -431,7 +431,7 @@ func getLatestVersion() (string, error) {
         contentType = "application/zip"
     }
 
-    util.CLIDebug("Checking current KooCLI version…")
+    util.CLIDebug(fmt.Sprintf("Checking current %s version…", util.CliName))
     body, err := sendUpdateRequest(url, contentType, checkVersion)
     if nil != err {
         return version, err
@@ -448,8 +448,8 @@ func promptUpdate() {
         config.TimeoutMap[config.ReadTimeout] = time.Second
         config.TimeoutMap[config.ConnectTimeout] = 500 * time.Millisecond
         if latestVersion, err := getLatestVersion(); err == nil {
-            if !strings.EqualFold(config.GetVersion(), latestVersion) {
-                util.Warnln(util.GetMessageWithOneParam(util.MSG_CAN_UPDATE_TIP, latestVersion))
+            if !strings.EqualFold(util.CliVersion, latestVersion) {
+                util.Warnln(util.GetMessageWithThreeParam(util.MSG_CAN_UPDATE_TIP, util.CliShortName, util.CliName, latestVersion))
             }
             saveTimeRecord(updatePromptType)
         }
@@ -480,8 +480,8 @@ func checkUpdateCmdParam(ctx *Context) bool {
 func updateOperationHelp(ctx *Context) {
     config.ShowCliInfo(ctx.Write)
     util.WritePrint(ctx.Write, "%s%s\n", config.Description, config.Colon)
-    updateTip := util.GetMessage(util.MSG_UPDATE_USAGE_TIP)
-    updateCommand := "hcloud update [--cli-profile=profileName --cli-skip-secure-verify=false]"
+    updateTip := util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIP, util.CliName)
+    updateCommand := util.CliShortName + " update [--cli-profile=profileName --cli-skip-secure-verify=false]"
     fmt.Fprint(ctx.Write, config.FormatPrint(config.FormatWithParams, updateTip, updateCommand, config.Params))
     reservedParamOptions := config.GetSysParamDescTip()
     for _, param := range config.UpdateParams {
@@ -496,7 +496,7 @@ func updateOperationHelp(ctx *Context) {
 func makeTempPath() string {
     randomString, err := util.GenerateRandomData(12)
     if err != nil {
-        randomString = util.HCloud
+        randomString = util.CliShortName
     }
     tempDir := filepath.Join(os.TempDir(), randomString)
     if err = os.MkdirAll(tempDir, 0755); err != nil {

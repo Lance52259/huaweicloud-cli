@@ -15,7 +15,7 @@ func TestBracketSliceToString(t *testing.T) {
 }
 
 func TestIsPathExist(t *testing.T) {
-    path := filepath.Join(meta.GetRootPath(), cipherRoot)
+    path := filepath.Join(meta.RootPath, cipherRoot)
     assert.True(t, IsPathExist(path))
 }
 
@@ -190,4 +190,11 @@ func TestConfigureHelp(t *testing.T) {
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "Available Operations:\n  init\n  set\n  list\n  show\n  delete\n  test\n")
     }
+}
+
+func TestShowCliInfo(t *testing.T) {
+    write.Reset()
+    ShowCliInfo(write)
+    expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\n"
+    assert.Equal(t, expect, write.String())
 }

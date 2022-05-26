@@ -79,3 +79,39 @@ func TestGetMaskingIpData(t *testing.T) {
     data = getMaskingIpData(message)
     assert.Equal(t, `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp *:*:*:*:*:*:*:*:443: i/o timeout`, data)
 }
+
+func TestVerificationSkipSecureVerify(t *testing.T) {
+    ClientSkipSecureVerify = &SkipSecureVerify{}
+    flag, err := verificationSkipSecureVerify()
+    assert.Nil(t, err)
+    assert.True(t, flag)
+
+    ClientSkipSecureVerify.isHandled = true
+    flag, err = verificationSkipSecureVerify()
+    assert.Nil(t, err)
+    assert.True(t, flag)
+
+    ClientSkipSecureVerify.command = &Command{}
+    ClientSkipSecureVerify.isHandled = false
+    ClientSkipSecureVerify.cliProfileParam = &meta.UserParamValue{Value: "noProfile", HasParsed: true}
+    flag, err = verificationSkipSecureVerify()
+    assert.True(t, ClientSkipSecureVerify.isHandled)
+    assert.NotNil(t, err)
+    assert.False(t, flag)
+
+    ClientSkipSecureVerify.isHandled = false
+    ClientSkipSecureVerify.skipSecureVerifyParam = &meta.UserParamValue{Value: "false", HasParsed: true}
+    flag, err = verificationSkipSecureVerify()
+    assert.True(t, ClientSkipSecureVerify.isHandled)
+    assert.Nil(t, err)
+    assert.False(t, flag)
+}
+
+func TestPromptProfilePriority(t *testing.T) {
+    ClientSkipSecureVerify = &SkipSecureVerify{
+        cliProfileParam: &meta.UserParamValue{Value: "test"},
+        profileParam:    &meta.UserParamValue{ParamType: meta.SysAndApiTypeParam},
+    }
+    promptProfilePriority()
+    assert.Equal(t, meta.ApiTypeParam, ClientSkipSecureVerify.profileParam.ParamType)
+}

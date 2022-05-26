@@ -91,11 +91,11 @@ func changeProfiles(configuration *Configuration) (newProfiles []Profile, err er
 
 func upgradeOldConf(configuration Configuration, configPath string) (Configuration, error) {
     // 将旧的config.json备份
-    configPathBak := filepath.Join(meta.GetRootPath(), configFileBak)
+    configPathBak := filepath.Join(meta.RootPath, configFileBak)
     err := util.CopyFile(configPath, configPathBak)
     if err != nil {
         util.CLIDebug("Failed to copy file. Cause: " + err.Error())
-        return configuration, util.UseError.FormatError(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR))
+        return configuration, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_CONTENT_PARSE_FAILED_ERROR, util.CliShortName))
     }
     defer util.RemovePath(configPathBak)
 
@@ -109,7 +109,7 @@ func upgradeOldConf(configuration Configuration, configPath string) (Configurati
         return configuration, util.CliError.FormatError(err)
     }
     if err = saveConfiguration(configuration); err != nil {
-        util.RemovePath(filepath.Join(meta.GetRootPath(), cipherFile), filepath.Join(meta.GetRootPath(), cipherRoot))
+        util.RemovePath(filepath.Join(meta.RootPath, cipherFile), filepath.Join(meta.RootPath, cipherRoot))
         util.RenamePath(configPathBak, configPath)
     }
     return configuration, err

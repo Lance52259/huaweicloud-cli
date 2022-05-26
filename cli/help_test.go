@@ -109,7 +109,7 @@ func TestSystemHelp(t *testing.T) {
     context := initializeCLIContext(&Command{isHelp: false}, write, params)
     SystemHelp(context)
     assert.Contains(t, write.String(), "hcloud [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]")
-    assert.Contains(t, write.String(), "hcloud CDN ListDomains --cli-region=xxx")
+    assert.Contains(t, write.String(), "hcloud ECS NovaListServers --cli-region=xxx")
     assert.Contains(t, write.String(), "IAM")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log")
@@ -118,6 +118,20 @@ func TestSystemHelp(t *testing.T) {
     }
 
     write.Reset()
+    meta.Environment = meta.G42GammaEnvironment
+    meta.SetCliName()
+    SystemHelp(context)
+    assert.Contains(t, write.String(), "g42 [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]")
+    assert.Contains(t, write.String(), "g42 ECS NovaListServers --cli-region=xxx")
+    assert.Contains(t, write.String(), "IAM")
+    if !util.IsWindows() {
+        assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log")
+        assert.Contains(t, write.String(), `运行`+"`g42 --help`"+`获取更多的关于G42Cloud CLI的使用帮助`)
+    }
+
+    write.Reset()
+    meta.Environment = meta.BetaEnvironment
+    meta.SetCliName()
     context.command.isHelp = true
     SystemHelp(context)
     assert.Contains(t, write.String(), "APIExplorer")
@@ -131,8 +145,8 @@ func TestGetUsage(t *testing.T) {
         ParamName: "mountain",
         ParamType: "string",
     }
-    symble := "。"
-    result := getUsage(&param, "Test", symble)
+    symbol := "。"
+    result := getUsage(&param, "Test", symbol)
     assert.Equal(t, "校验query中枚举适配的参数。", result)
 
     param = meta.InnerParam{
@@ -140,7 +154,7 @@ func TestGetUsage(t *testing.T) {
         ParamName: "project_id",
         ParamType: "string",
     }
-    result = getUsage(&param, "Test", symble)
+    result = getUsage(&param, "Test", symbol)
     assert.Equal(t, "项目ID。", result)
 
     param = meta.InnerParam{
@@ -149,7 +163,7 @@ func TestGetUsage(t *testing.T) {
         ParamType: "string",
         Position:  string(path),
     }
-    result = getUsage(&param, "Test", symble)
+    result = getUsage(&param, "Test", symbol)
     assert.Equal(t, "项目ID。若命令中未输入,将根据认证信息获取指定区域的父级项目ID,或使用当前配置项中的cli-project-id", result)
 
     param = meta.InnerParam{
@@ -157,7 +171,7 @@ func TestGetUsage(t *testing.T) {
         ParamName: "project_id",
         ParamType: "string",
     }
-    result = getUsage(&param, "DevCloud", symble)
+    result = getUsage(&param, "DevCloud", symbol)
     assert.Equal(t, "项目ID。", result)
 
     param = meta.InnerParam{
@@ -165,7 +179,7 @@ func TestGetUsage(t *testing.T) {
         ParamName: "restore_point.database_name.{*}",
         ParamType: "object",
     }
-    result = getUsage(&param, "Test", symble)
+    result = getUsage(&param, "Test", symbol)
     assert.Equal(t, param.Usage+"。格式为:--restore_point.database_name.key1=value1 ...", result)
 
     param = meta.InnerParam{
@@ -174,7 +188,7 @@ func TestGetUsage(t *testing.T) {
         ParamType: "string",
         EnumValue: []interface{}{"prePaid", "postPaid"},
     }
-    result = getUsage(&param, "Test", symble)
+    result = getUsage(&param, "Test", symbol)
     expect := "计费模式。[prePaid|postPaid]\n    取值范围:\n    - prePaid:预付费,即包年/包月。\n    - postPaid:后付费,即按需付费"
     assert.Equal(t, expect, result)
 }

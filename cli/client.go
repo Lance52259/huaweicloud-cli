@@ -19,7 +19,7 @@ import (
 
 func BuildHttpClient(needCheckSkip bool, readTimeout, connectTimeout time.Duration) (*http.Client, error) {
     tlsClientConfig := &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS13}
-    skipFlag := util.InnerFlag
+    skipFlag := meta.IsBetaEnv()
     if needCheckSkip {
         var err error
         skipFlag, err = verificationSkipSecureVerify()
@@ -37,7 +37,7 @@ func BuildHttpClient(needCheckSkip bool, readTimeout, connectTimeout time.Durati
     if skipFlag {
         tlsClientConfig = &tls.Config{InsecureSkipVerify: true}
     }
-    if util.InnerFlag {
+    if meta.IsBetaEnv() {
         client := &http.Client{
             Timeout: readTimeout,
             Transport: &http.Transport{
@@ -59,7 +59,7 @@ func BuildHttpClient(needCheckSkip bool, readTimeout, connectTimeout time.Durati
 
 func verificationSkipSecureVerify() (bool, error) {
     if ClientSkipSecureVerify == nil || ClientSkipSecureVerify.command == nil {
-        return util.InnerFlag, nil
+        return meta.IsBetaEnv(), nil
     }
     if ClientSkipSecureVerify.isHandled {
         return ClientSkipSecureVerify.isSkipSecureVerify, nil
@@ -84,7 +84,7 @@ func verificationSkipSecureVerify() (bool, error) {
         noConfig, err := setProfileForCommandByParam()
         if err != nil {
             if noConfig {
-                ClientSkipSecureVerify.isSkipSecureVerify = util.InnerFlag
+                ClientSkipSecureVerify.isSkipSecureVerify = meta.IsBetaEnv()
                 return ClientSkipSecureVerify.isSkipSecureVerify, nil
             }
             return false, err
@@ -114,7 +114,7 @@ func setProfileForCommandByParam() (bool, error) {
     var profileKey string
     var profileValue *meta.UserParamValue
     if !ClientSkipSecureVerify.command.isAutoComplete {
-        promptProfilePriority(ClientSkipSecureVerify)
+        promptProfilePriority()
     }
     if ClientSkipSecureVerify.cliProfileParam != nil {
         profileKey = config.ProfileFieldWithCli
@@ -142,9 +142,9 @@ func setProfileForCommandByParam() (bool, error) {
 }
 
 // 判断是否需要提示cli-profile优先
-func promptProfilePriority(ClientSkipSecureVerify *SkipSecureVerify) {
+func promptProfilePriority() {
     if ClientSkipSecureVerify.cliProfileParam != nil && ClientSkipSecureVerify.profileParam != nil && ClientSkipSecureVerify.profileParam.ParamType != meta.ApiTypeParam {
-        util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, config.ProfileFieldWithCli, config.ProfileField, config.ProfileFieldWithCli))
+        util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, config.ProfileFieldWithCli, config.ProfileField, config.ProfileFieldWithCli, util.CliName))
         ClientSkipSecureVerify.profileParam.ParamType = meta.ApiTypeParam
     }
 }
@@ -187,9 +187,12 @@ func sendSimpleRequest(request *http.Request, readTimeout, connectTimeout time.D
 
 func getUserAgentValue() string {
     if util.CheckCloudShell() {
-        return fmt.Sprintf(config.UserAgentCloudShell, config.GetVersion())
+        return fmt.Sprintf(config.UserAgentCloudShell, util.CliVersion)
     }
-    return fmt.Sprintf(config.UserAgentHcloud, config.GetVersion())
+    if config.IsG42Environment() {
+        config.UserAgentHcloud = "G42CLOUD-CLI/%s"
+    }
+    return fmt.Sprintf(config.UserAgentHcloud, util.CliVersion)
 }
 
 func sendRequest(request *http.Request, retryCount int) (*http.Response, error) {

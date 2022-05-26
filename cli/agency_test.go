@@ -122,9 +122,9 @@ func prepareContextForAgencyProfileTest() *Context {
 }
 
 func TestCreateAndSetProfileByAgency_UserProfile(t *testing.T) {
-    cipherPath := filepath.Join(meta.GetRootPath(), "cipher.json")
-    configPath := filepath.Join(meta.GetRootPath(), "config.json")
-    rootPath := filepath.Join(meta.GetRootPath(), "root")
+    cipherPath := filepath.Join(meta.RootPath, "cipher.json")
+    configPath := filepath.Join(meta.RootPath, "config.json")
+    rootPath := filepath.Join(meta.RootPath, "root")
     util.RemovePath(cipherPath, configPath, rootPath)
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
@@ -210,7 +210,7 @@ func TestChangeAgencyProfileToTokenProfile(t *testing.T) {
     cliContext.command.customProfile = &config.Profile{ProfileName: "agency", Region: defaultRegionValue, AgencyDomainId: "domainIdxxxxxxxxxxxxxxxxxxxxx001", AgencyName: "TEST", SourceProfile: "testBB"}
     err := changeAgencyProfileToTokenProfile(cliContext, regionValue)
     assert.NotNil(t, err)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, "agency", "agency")))
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, "agency", util.CliShortName, "agency")))
     cliContext.command.customProfile.AuthMode = meta.Agency
     err = changeAgencyProfileToTokenProfile(cliContext, regionValue)
     assert.NotNil(t, err)

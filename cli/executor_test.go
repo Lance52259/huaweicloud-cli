@@ -18,7 +18,6 @@ import (
 )
 
 func TestMain(m *testing.M) {
-    SetInnerFlag()
     apiExplorerDomainValue := os.Getenv("Api_Url")
     apiExplorerBackupValue := os.Getenv("Api_Url_BackUp")
     depositoryUrlValue := os.Getenv("Depository")
@@ -220,7 +219,7 @@ func TestBuildBody(t *testing.T) {
 }
 
 var doConfigureCmdExpect = `
-KooCLI(Koo Command Line Interface) Version ` + config.GetVersion() + ` Copyright(C) 2020-2022 www.huaweicloud.com
+KooCLI(Koo Command Line Interface) Version ` + util.CliVersion + ` Copyright(C) 2020-2022 www.huaweicloud.com
 
 Description:
   查询指定配置项
@@ -242,10 +241,10 @@ Params:
 `
 
 func TestDoConfigureCmd(t *testing.T) {
-    configPath := filepath.Join(meta.GetRootPath(), "config.json")
+    configPath := filepath.Join(meta.RootPath, "config.json")
     util.RemovePath(configPath)
 
-    cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-access-key=TESTACCESSKEYIDNUM01", "--cli-secret-key=TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01"}
+    cmd := []string{util.CliShortName, "configure", "set", "--cli-profile=test", "--cli-access-key=testAK", "--cli-secret-key=testSK"}
     write.Reset()
     command, userParams, err := buildInputParamMapAndCommand(cmd)
     assert.Nil(t, err)
@@ -269,8 +268,8 @@ func TestDoConfigureCmd(t *testing.T) {
     expectProfile := config.Profile{
         ProfileName:      "test",
         AuthMode:         "AKSK",
-        AccessKeyId:      "TESTACCESSKEYIDNUM01",
-        SecretAccessKey:  "TESTsecretKEYIDNUM01TESTsecretKEYIDNUM01",
+        AccessKeyId:      "testAK",
+        SecretAccessKey:  "testSK",
         SkipSecureVerify: config.TrueStr,
         ConnectTimeout:   5,
         ReadTimeout:      10}
@@ -295,8 +294,8 @@ func TestDoConfigureCmd(t *testing.T) {
 
 func TestDoConfigureCmdDelete(t *testing.T) {
     write.Reset()
-    configPath := filepath.Join(meta.GetRootPath(), "config.json")
-    cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-x-auth-token=1"}
+    configPath := filepath.Join(meta.RootPath, "config.json")
+    cmd := []string{util.CliShortName, "configure", "set", "--cli-profile=test", "--cli-x-auth-token=1"}
     command, userParams, err := buildInputParamMapAndCommand(cmd)
     assert.Nil(t, err)
     if err != nil {
@@ -316,7 +315,7 @@ func TestDoConfigureCmdDelete(t *testing.T) {
     profile.SetConfiguration(nil)
     assert.Equal(t, expectProfile, profile)
 
-    cmd = []string{"hcloud", "configure", "delete", "--cli-profile=test"}
+    cmd = []string{util.CliShortName, "configure", "delete", "--cli-profile=test"}
     write.Reset()
     command, userParams, err = buildInputParamMapAndCommand(cmd)
     assert.Nil(t, err)
@@ -333,7 +332,7 @@ func TestDoConfigureCmdDelete(t *testing.T) {
 }
 
 func TestDoConfigureCmdHelp(t *testing.T) {
-    cmd := []string{"hcloud", "configure"}
+    cmd := []string{util.CliShortName, "configure"}
     write.Reset()
     command, userParams, err := buildInputParamMapAndCommand(cmd)
     assert.Nil(t, err)
@@ -367,9 +366,9 @@ func TestDoConfigureCmdHelp(t *testing.T) {
 }
 
 func TestDoLogCmd(t *testing.T) {
-    logConfigPath := filepath.Join(meta.GetRootPath(), util.CliLogConfigName)
+    logConfigPath := filepath.Join(meta.RootPath, util.CliLogConfigName)
     util.RemovePath(logConfigPath)
-    cmd := []string{"hcloud", "log", "set", "--level=info", "--max-file-size=5", "--max-file-num=3", "--retention-period=30"}
+    cmd := []string{util.CliShortName, "log", "set", "--level=info", "--max-file-size=5", "--max-file-num=3", "--retention-period=30"}
     write.Reset()
     command, userParams, err := buildInputParamMapAndCommand(cmd)
     assert.Nil(t, err)
@@ -385,7 +384,7 @@ func TestDoLogCmd(t *testing.T) {
     assert.Equal(t, 3, cliLogger.MaxFileNum)
     assert.Equal(t, 30, cliLogger.LogRetentionPeriod)
 
-    cmd = []string{"hcloud", "log", "show"}
+    cmd = []string{util.CliShortName, "log", "show"}
     write.Reset()
     command, userParams, err = buildInputParamMapAndCommand(cmd)
     assert.Nil(t, err)
@@ -451,7 +450,7 @@ func TestInitIamOperation(t *testing.T) {
 
 func TestGetRegionForYaml(t *testing.T) {
     serviceCmd := []string{
-        "hcloud",
+        util.CliShortName,
         "HWCloudCliTest",
         "CreateDCSInstance",
         "--project_id=123",
@@ -470,7 +469,7 @@ func TestGetRegionForYaml(t *testing.T) {
     assert.Equal(t, "br-iaas-odin1", region.Value)
 
     serviceCmd = []string{
-        "hcloud",
+        util.CliShortName,
         "HWCloudCliTest",
         "CreateDCSInstance",
         "--project_id=123",
@@ -517,9 +516,9 @@ func TestCheckRegionValid(t *testing.T) {
 func TestOperatorMeta(t *testing.T) {
     write.Reset()
     paramMap := map[string][]string{
-        "meta": {"hcloud", "meta"},
-        "help": {"hcloud", "meta", paramHelp, clear},
-        "a":    {"hcloud", "meta", "--a=", clear},
+        "meta": {util.CliShortName, "meta"},
+        "help": {util.CliShortName, "meta", paramHelp, clear},
+        "a":    {util.CliShortName, "meta", "--a=", clear},
     }
     for _, value := range paramMap {
         write.Reset()
@@ -539,7 +538,7 @@ func TestOperatorMeta(t *testing.T) {
     }
 
     write.Reset()
-    pathParams := []string{"hcloud", "meta", clear}
+    pathParams := []string{util.CliShortName, "meta", clear}
     command, userParams, err := buildInputParamMapAndCommand(pathParams)
     assert.Nil(t, err)
     if err != nil {
@@ -553,9 +552,9 @@ func TestOperatorMeta(t *testing.T) {
 func TestDoAutoCompleteCmd(t *testing.T) {
     write.Reset()
     paramMap := map[string][]string{
-        "meta": {"hcloud", autoCompleteOperate},
-        "help": {"hcloud", autoCompleteOperate, paramHelp},
-        "a":    {"hcloud", autoCompleteOperate, clear},
+        "meta": {util.CliShortName, autoCompleteOperate},
+        "help": {util.CliShortName, autoCompleteOperate, paramHelp},
+        "a":    {util.CliShortName, autoCompleteOperate, clear},
     }
     for _, value := range paramMap {
         command, userParams, err := buildInputParamMapAndCommand(value)
@@ -573,7 +572,7 @@ func TestDoAutoCompleteCmd(t *testing.T) {
     }
 
     write.Reset()
-    pathParams := []string{"hcloud", autoCompleteOperate, "on"}
+    pathParams := []string{util.CliShortName, autoCompleteOperate, "on"}
     command, userParams, err := buildInputParamMapAndCommand(pathParams)
     assert.Nil(t, err)
     if err != nil {
@@ -686,7 +685,7 @@ func TestTransArrayQueryParam(t *testing.T) {
 }
 
 func TestProcessServiceCommand(t *testing.T) {
-    serviceCmd := []string{util.HCloud, "HWCloudCliTest", "CreateDbUser", paramHelp}
+    serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser", paramHelp}
     write.Reset()
     command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
     assert.Nil(t, err)
@@ -698,7 +697,7 @@ func TestProcessServiceCommand(t *testing.T) {
     assert.True(t, true)
 
     serviceCmd = []string{
-        util.HCloud,
+        util.CliShortName,
         "HWCloudCliTest",
         "ApiexplorerAuthFalse",
         "--Authorization=Basic xxxxxxxxxxxxxxxxxnMjM0",
@@ -896,4 +895,19 @@ func TestSetObjectParamValue(t *testing.T) {
     setObjectParamValue("start", value, upItem)
     assert.EqualValues(t, util.AnonymousString, upItem["start"])
     util.DryRunMode = mode
+}
+
+func TestIsInternational(t *testing.T) {
+    flag := isInternational()
+    assert.False(t, flag)
+
+    meta.Environment = meta.InternationalEnvironment
+    flag = isInternational()
+    assert.True(t, flag)
+
+    meta.Environment = meta.G42GammaEnvironment
+    flag = isInternational()
+    assert.True(t, flag)
+
+    meta.Environment = meta.BetaEnvironment
 }

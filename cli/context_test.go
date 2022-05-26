@@ -13,7 +13,7 @@ import (
 
 var (
     commonServiceCmd = append([]string{
-        "hcloud",
+        util.CliShortName,
         "HWCloudCliTest",
         "ImportApiIntoApiGroup/v1",
         "--project_id=06057688bxxxxxxxxxxfc01fb35c740d",
@@ -134,7 +134,7 @@ func TestGetInputJsonFile(t *testing.T) {
     assert.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR, ctx.command.jsonInputInfo.key, meta.JsonSuffix))
 
     content := "test"
-    filePath := filepath.Join(util.RootPath, "test.json")
+    filePath := filepath.Join(meta.RootPath, "test.json")
     err = os.WriteFile(filePath, []byte(content), 0600)
     assert.Nil(t, err)
     if err != nil {
@@ -575,4 +575,32 @@ func TestGetParamKeyAndValue(t *testing.T) {
     paramKey, paramValue = getParamKeyAndValue("--aa=aa")
     assert.Equal(t, "aa", paramKey)
     assert.Equal(t, "aa", paramValue)
+}
+
+func TestSetSupportAndBaseDomain(t *testing.T) {
+    SetSupportAndBaseDomain()
+    assert.Equal(t, "/productdesc-hcli/hcli_01.html", supportHomeUrl)
+    assert.Equal(t, "/usermanual-hcli/hcli_05_12.html", supportJsonInputUrl)
+    assert.Equal(t, "/usermanual-hcli/hcli_09.html", config.SupportAuthUrl)
+
+    meta.Environment = meta.InternationalEnvironment
+    config.SupportBaseUrl = "%s"
+    baseDomain = "%s"
+    tempLanguage := util.Language
+    util.Language = util.LangCn
+    SetSupportAndBaseDomain()
+    assert.Equal(t, "zh-cn/productdesc-hcli/hcli_01.html", supportHomeUrl)
+    assert.Equal(t, "zh-cn/usermanual-hcli/hcli_05_12.html", supportJsonInputUrl)
+    assert.Equal(t, "zh-cn/usermanual-hcli/hcli_09.html", config.SupportAuthUrl)
+
+    config.SupportBaseUrl = "%s"
+    baseDomain = "%s"
+    util.Language = util.LangEn
+    SetSupportAndBaseDomain()
+    assert.Equal(t, "en-us/productdesc-hcli/hcli_01.html", supportHomeUrl)
+    assert.Equal(t, "en-us/usermanual-hcli/hcli_05_12.html", supportJsonInputUrl)
+    assert.Equal(t, "en-us/usermanual-hcli/hcli_09.html", config.SupportAuthUrl)
+
+    util.Language = tempLanguage
+    meta.Environment = meta.BetaEnvironment
 }

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -68,14 +68,14 @@ func buildLogOperateMap() []prompt.Suggest {
 func buildSystemCommandSuggest() []prompt.Suggest {
     systemCommandSuggest := []prompt.Suggest{
         {Text: configureOperate, Description: util.GetMessage(util.MSG_CONFIG_HELP_TIP)},
-        {Text: updateOperate, Description: util.GetMessage(util.MSG_UPDATE_USAGE_TIP)},
+        {Text: updateOperate, Description: util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIP, util.CliName)},
         {Text: metaOperate, Description: util.GetMessage(util.MSG_META_USAGE_TIP)},
         {Text: versionOperate, Description: util.GetMessage(util.MSG_VERSION_USAGE_TIP)},
         {Text: autoCompleteOperate, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP)},
         {Text: logOperate, Description: util.GetMessage(util.MSG_LOG_HELP_TIP)},
         {Text: templateOperate, Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)},
     }
-    if internationalFlag == config.TrueStr {
+    if isInternational() {
         return systemCommandSuggest[:len(systemCommandSuggest)-1]
     }
     return systemCommandSuggest

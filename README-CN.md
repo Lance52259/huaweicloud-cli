@@ -19,13 +19,13 @@ KooCLI基于GO语言开发，以API为元数据驱动命令解析与执行，最
  * 初始化配置项                  
     hcloud configure init   
  * 列出某服务可用API                   
-    hcloud CDN --help  
+    hcloud ECS --help  
  * 列出具体API参数信息                   
-    hcloud CDN ListDomains --help    
+    hcloud ECS NovaListServers --help    
  * 初始化配置项后调用API 
-    hcloud CDN ListDomains --cli-profile=default 
+    hcloud ECS NovaListServers --cli-profile=default 
  * 未初始化配置项时调用API    
-    hcloud CDN ListDomains --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
+    hcloud ECS NovaListServers --cli-region=region --cli-access-key=accessKey --cli-secret-key=secretKey  
     
 更多使用帮助请参考华为云命令行工具服务[用户指南](https://support.huaweicloud.com/productdesc-hcli/hcli_01.html)
 
@@ -34,14 +34,14 @@ KooCLI基于GO语言开发，以API为元数据驱动命令解析与执行，最
 按照华为云API使用规范，为保证本工具的正常使用需要配置以下个人数据：
  * profile：配置列表的名称，工具支持多份配置数据，按配置列表的名称进行区分
  * mode：华为云支持token和AKSK两种认证模式，推荐使用AKSK
- * [project-id](https://support.huaweicloud.com/api-projectman/projectman_api_1005.html)：项目ID
- * [region](https://support.huaweicloud.com/iam_faq/iam_01_0011.html)：所属区域
- * [security-token](https://support.huaweicloud.com/api-iam/iam_04_0002.html)：用户获取的临时token，必须和临时AK/SK同时使用
- * [X-Auth-Token](https://support.huaweicloud.com/api-iam/iam_30_0000.html)：系统颁发给IAM用户的访问令牌，承载用户的身份、权限等信息
- * [domain-id](https://support.huaweicloud.com/api-iam/iam_17_0002.html)：IAM用户所属账号ID
- * [access-key](https://support.huaweicloud.com/usermanual-ca/zh-cn_topic_0046606340.html)
+ * [cli-project-id](https://support.huaweicloud.com/usermanual-hcli/hcli_09_002.html)：项目ID
+ * [cli-region](https://support.huaweicloud.com/usermanual-hcli/hcli_09_003.html)：所属区域
+ * [cli-security-token](https://support.huaweicloud.com/usermanual-hcli/hcli_09_005.html)：用户获取的临时token，必须和临时AK/SK同时使用
+ * [cli-X-Auth-Token](https://support.huaweicloud.com/usermanual-hcli/hcli_09_004.html)：系统颁发给IAM用户的访问令牌，承载用户的身份、权限等信息
+ * [cli-domain-id](https://support.huaweicloud.com/usermanual-hcli/hcli_09_002.html)：IAM用户所属账号ID
+ * [cli-access-key](https://support.huaweicloud.com/usermanual-hcli/hcli_09_001.html)
    访问密钥ID（AK），是您在华为云的长期身份凭证，您可以通过访问密钥对华为云API的请求进行签名。华为云通过AK识别访问用户的身份，通过SK对请求数据进行签名验证，用于确保请求的机密性、完整性和请求者身份的正确性
- * [secret-key](https://support.huaweicloud.com/usermanual-ca/zh-cn_topic_0046606340.html)
+ * [cli-secret-key](https://support.huaweicloud.com/usermanual-hcli/hcli_09_001.html)
    秘密访问密钥（SK），是您在华为云的长期身份凭证。华为云通过AK识别访问用户的身份，通过SK对请求数据进行签名验证，用于确保请求的机密性、完整性和请求者身份的正确性
 
 上述信息仅用于工具在调用API时透传给华为云API网关，是调用云服务API时进行认证的必要数据。您可通过configure命令将上述信息配置后加密保存在您计算机当前用户的家目录下的config.json文件中，默认永久保存除非用户使用configure命令删除或者直接对config.json文件清理。您也可以在调用API的命令中直接输入相关配置而不进行本地保存。

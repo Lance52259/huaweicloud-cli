@@ -133,24 +133,24 @@ func TestGetPromptSuggest(t *testing.T) {
 func TestParseLineForAutoCompletion(t *testing.T) {
     line := "hcloud css ShowPolicy "
     result := parseLineForAutoCompletion(line, len(line))
-    expectResult := []string{"hcloud", "css", "ShowPolicy", ""}
+    expectResult := []string{util.CliShortName, "css", "ShowPolicy", ""}
     assert.Equal(t, expectResult, result)
 
     line = `hcloud ELB CreateCertificate/v3 --cli-region="br-iaas-odin1" --certificate.certificate="\naa" --dryrun --project_id=4ff018c314844f5fbaed94936df31948`
     result = parseLineForAutoCompletion(line, len(line))
     expectResult = []string{
-        util.HCloud, "ELB", "CreateCertificate/v3", "--cli-region=\"br-iaas-odin1\"", "--certificate.certificate=\"\\naa\"", "--dryrun", "--project_id=4ff018c314844f5fbaed94936df31948"}
+        util.CliShortName, "ELB", "CreateCertificate/v3", "--cli-region=\"br-iaas-odin1\"", "--certificate.certificate=\"\\naa\"", "--dryrun", "--project_id=4ff018c314844f5fbaed94936df31948"}
     assert.Equal(t, expectResult, result)
 
     line = "hcloud    configure set "
     result = parseLineForAutoCompletion(line, len(line))
-    expectResult = []string{util.HCloud, configureOperate, config.SetOperation, util.NullString}
+    expectResult = []string{util.CliShortName, configureOperate, config.SetOperation, util.NullString}
     assert.Equal(t, expectResult, result)
 
     line = `hcloud vpc "listvpcs" --project_name="\" ="\"" " --project_id="\" ="\"" `
     result = parseLineForAutoCompletion(line, len(line))
     expectResult = []string{
-        util.HCloud,
+        util.CliShortName,
         "vpc",
         "\"listvpcs\"",
         "--project_name=\"\\\" =\"\\\"\" \"",
@@ -161,7 +161,7 @@ func TestParseLineForAutoCompletion(t *testing.T) {
     line = `hcloud SMN PublishMessage --message_structure="{ \"hps\": { \"msg\": { \"type\": 1, \"body\": { \"key\": \"value\" } } } }" --mess_struct="{ "hps": { "msg": { "type": 1, "body": { "key": "value" } } } }" `
     result = parseLineForAutoCompletion(line, len(line))
     expectResult = []string{
-        util.HCloud,
+        util.CliShortName,
         "SMN",
         "PublishMessage",
         "--message_structure=\"{ \\\"hps\\\": { \\\"msg\\\": { \\\"type\\\": 1, \\\"body\\\": { \\\"key\\\": \\\"value\\\" } } } }\"",
@@ -231,8 +231,8 @@ func buildConfigParamPromptsForTest() {
         {Text: util.ParamPrefix + config.ProfileFieldWithCli, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIP)},
         {Text: util.ParamPrefix + config.ModeWithCli, Description: util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIP, config.BracketSliceToString(config.ModeList))},
         {Text: util.ParamPrefix + config.RegionWithCli, Description: util.GetMessage(util.MSG_REGION_USAGE_TIP)},
-        {Text: util.ParamPrefix + config.AccessKeyWithCli, Description: util.GetMessage(util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP)},
-        {Text: util.ParamPrefix + config.SecretKeyWithCli, Description: util.GetMessage(util.MSG_OUTPUT_SECRETKEY_USAGE_TIP)},
+        {Text: util.ParamPrefix + config.AccessKeyWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_ACCESSKEY_USAGE_TIP, util.CliShortName)},
+        {Text: util.ParamPrefix + config.SecretKeyWithCli, Description: util.GetMessageWithOneParam(util.MSG_OUTPUT_SECRETKEY_USAGE_TIP, util.CliShortName)},
         {Text: util.ParamPrefix + config.XAuthTokenWithCli, Description: util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIP)},
         {Text: util.ParamPrefix + config.SecurityTokenWithCli, Description: util.GetMessage(util.MSG_SECURITY_TOKEN_USAGE_TIP)},
         {Text: util.ParamPrefix + config.LangWithCli, Description: util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIP, config.BracketSliceToString(config.LangList))},
@@ -661,7 +661,7 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
     suggests, matched = buildSysParamValueSuggest("Lang", false, userParam)
     assert.Len(t, suggests, 0)
     assert.False(t, matched)
-    configPath := filepath.Join(meta.GetRootPath(), "config.json")
+    configPath := filepath.Join(meta.RootPath, "config.json")
     util.RemovePath(configPath)
     suggests, matched = buildSysParamValueSuggest(config.ProfileFieldWithCli, true, userParam)
     assert.Len(t, suggests, 0)

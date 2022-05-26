@@ -66,8 +66,6 @@ var (
     supportJsonInputUrl         string
     iamApiHost                  string
     originRepoUrl               string
-    baseDomainCn                string
-    baseDomainEn                string
     baseDomain                  string
 )
 
@@ -126,7 +124,7 @@ const (
 
 var (
     ResultMap            = make(map[string]interface{})
-    internationalFlag    = "false"
+
     hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}
     denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}
     denyAkSkService      = []string{meetingServer}

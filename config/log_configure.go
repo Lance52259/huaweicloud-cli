@@ -60,7 +60,7 @@ func checkIntTypeParam(paramKey string, paramValue *meta.UserParamValue) error {
 func SetLogConfig(paramMap meta.UserParams) error {
     logFile, err := GetLogConfig()
     if err != nil {
-        if err.Error() != util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR) {
+        if err.Error() != util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName) {
             return util.UseError.FormatError(err)
         }
         logFile = util.NewDefaultLogger(meta.GetLogPath())
@@ -87,7 +87,7 @@ func SetLogConfig(paramMap meta.UserParams) error {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error())))
         return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_WRITE_LOG_FILE_ERROR, err.Error()))
     }
-    path := filepath.Join(meta.GetRootPath(), util.CliLogConfigName)
+    path := filepath.Join(meta.RootPath, util.CliLogConfigName)
     err = ioutil.WriteFile(path, logConfigBytes, 0600)
     if err == nil {
         util.Infoln(util.GetMessage(util.MSG_CONFIG_SET_SUCCESS))
@@ -100,7 +100,7 @@ func SetLogConfig(paramMap meta.UserParams) error {
 // 从根路径获取logConfig文件内容
 func GetLogConfig() (*util.CliLogger, error) {
     var cliLogger util.CliLogger
-    logPath := filepath.Join(meta.GetRootPath(), util.CliLogConfigName)
+    logPath := filepath.Join(meta.RootPath, util.CliLogConfigName)
     err := readLogConfigFile(logPath, &cliLogger)
     return &cliLogger, err
 }
@@ -111,7 +111,7 @@ func readLogConfigFile(filePath string, cliLogger *util.CliLogger) error {
         if os.IsPermission(err) {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_DIR_PERMISSION_ERROR, filePath))
         } else if os.IsNotExist(err) {
-            return fmt.Errorf(util.GetMessage(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR))
+            return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_LOG_CONFIGURATION_NOTEXIST_ERROR, util.CliShortName))
         } else {
             return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_LOG_CONFIGURATION_OTHER_ERROR, err.Error()))
         }
@@ -137,7 +137,7 @@ func readLogConfigFile(filePath string, cliLogger *util.CliLogger) error {
 func LogOperationHelp(write io.Writer) {
     ShowCliInfo(write)
     completeTip := util.GetMessage(util.MSG_LOG_HELP_TIP)
-    completeCommand := "hcloud log <operation>"
+    completeCommand := util.CliShortName + " log <operation>"
     fmt.Fprint(write, FormatPrint(FormatWithOperations, completeTip, completeCommand, AvailableOperation))
     for _, command := range LogCmd {
         util.NoteWrite(write, util.SpaceStr+command)
@@ -156,7 +156,7 @@ func LogDetailOperationHelp(operation string, write io.Writer) {
 
 func logSetHelp(write io.Writer) {
     logSetTip := util.GetMessage(util.MSG_LOG_SET_USAGE_TIP)
-    logSetCommand := "hcloud log set --level=info --param1=value1 ..."
+    logSetCommand := util.CliShortName + " log set --level=info --param1=value1 ..."
     fmt.Fprint(write, FormatPrint(FormatWithParams, logSetTip, logSetCommand, Params))
     params := LogSetParams
     reservedParamOptions := GetSysParamDescTip()
@@ -171,6 +171,6 @@ func logSetHelp(write io.Writer) {
 
 func logShowHelp(write io.Writer) {
     logShowTip := util.GetMessage(util.MSG_LOG_SHOW_USAGE_TIP)
-    logShowCommand := "hcloud log show"
+    logShowCommand := util.CliShortName + " log show"
     fmt.Fprint(write, FormatPrintWithOutParam(logShowTip, logShowCommand))
 }

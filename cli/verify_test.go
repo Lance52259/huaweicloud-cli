@@ -174,7 +174,7 @@ func TestIsMetaCmdValid(t *testing.T) {
 }
 
 func TestGetParamMapAndCheck(t *testing.T) {
-    cmd := []string{"hcloud", "configure", "set", "--cli-profile=test", "--cli-mode=token", "--cli-x-auth-token=1"}
+    cmd := []string{util.CliShortName, "configure", "set", "--cli-profile=test", "--cli-mode=token", "--cli-x-auth-token=1"}
     command, userParams, err := buildInputParamMapAndCommand(cmd)
     assert.Nil(t, err)
     if err != nil {
@@ -187,7 +187,7 @@ func TestGetParamMapAndCheck(t *testing.T) {
     assert.Nil(t, err)
     assert.Len(t, context.inputParams, 3)
 
-    cmd = []string{"hcloud", "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1"}
+    cmd = []string{util.CliShortName, "configure", "set", "--profile=test", "--mode=token", "--X-Auth-Token=1"}
     command, userParams, err = buildInputParamMapAndCommand(cmd)
     assert.Nil(t, err)
     if err != nil {
@@ -242,7 +242,7 @@ func getAndConstructCommandForTest(serviceCmd []string) (*Command, meta.UserPara
 }
 
 func TestGetRequiredParams(t *testing.T) {
-    serviceCmd := []string{"hcloud", "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--X-Access-Token=v2", "--cli-region=br-iaas-odin1"}
+    serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "ImportApiIntoApiGroup/v1", "--X-Access-Token=v2", "--cli-region=br-iaas-odin1"}
     command, _, err := getAndConstructCommandForTest(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
@@ -365,7 +365,7 @@ func TestCheckRequiredParam(t *testing.T) {
         assert.Contains(t, err.Error(), "缺少必填参数:\nauth.identity.methods.[N]\nauth.identity.password.user.domain.name\nauth.identity.password.user.name\nauth.identity.password.user.password")
     }
 
-    command, userParams, err = buildInputParamMapAndCommand([]string{"hcloud", "IAM", getAccountTokenApi,
+    command, userParams, err = buildInputParamMapAndCommand([]string{util.CliShortName, "IAM", getAccountTokenApi,
         "--auth.identity.methods.1=password", "--auth.identity.password.user.domain.name=xxx",
         "--auth.identity.password.user.name=xxx", "--auth.identity.password.user.password=xxx"})
     assert.Nil(t, err)
@@ -612,17 +612,17 @@ func TestHasDuplicateParam(t *testing.T) {
 }
 
 func TestPreProcessCommand(t *testing.T) {
-    inputCommandStr1 := []string{"hcloud", "--debug", "--cli-region=XXX", "HWCloudCliTest", "ShowServer", "--server_id=XXXX"}
+    inputCommandStr1 := []string{util.CliShortName, "--debug", "--cli-region=XXX", "HWCloudCliTest", "ShowServer", "--server_id=XXXX"}
     preProcessCommand(inputCommandStr1)
-    assert.Equal(t, []string{"hcloud", "HWCloudCliTest", "ShowServer", "--debug", "--cli-region=XXX", "--server_id=XXXX"}, inputCommandStr1)
+    assert.Equal(t, []string{util.CliShortName, "HWCloudCliTest", "ShowServer", "--debug", "--cli-region=XXX", "--server_id=XXXX"}, inputCommandStr1)
 
-    inputCommandStr2 := []string{"hcloud", "--debug", "--cli-region=XXX", "--output=XXX", "HWCloudCliTest", "ShowServer", "--server_id=XXXX"}
+    inputCommandStr2 := []string{util.CliShortName, "--debug", "--cli-region=XXX", "--output=XXX", "HWCloudCliTest", "ShowServer", "--server_id=XXXX"}
     preProcessCommand(inputCommandStr2)
-    assert.Equal(t, []string{"hcloud", "HWCloudCliTest", "ShowServer", "--output=XXX", "--debug", "--cli-region=XXX", "--server_id=XXXX"}, inputCommandStr2)
+    assert.Equal(t, []string{util.CliShortName, "HWCloudCliTest", "ShowServer", "--output=XXX", "--debug", "--cli-region=XXX", "--server_id=XXXX"}, inputCommandStr2)
 
-    inputCommandStr3 := []string{"hcloud", "--debug", "--cli-region=XXX", "--cli-project-id=XXX"}
+    inputCommandStr3 := []string{util.CliShortName, "--debug", "--cli-region=XXX", "--cli-project-id=XXX"}
     preProcessCommand(inputCommandStr3)
-    assert.Equal(t, []string{"hcloud", "--debug", "--cli-region=XXX", "--cli-project-id=XXX"}, inputCommandStr3)
+    assert.Equal(t, []string{util.CliShortName, "--debug", "--cli-region=XXX", "--cli-project-id=XXX"}, inputCommandStr3)
 }
 
 func TestRemoveSystemParam(t *testing.T) {
@@ -648,15 +648,15 @@ func TestRemoveSystemParam(t *testing.T) {
 }
 
 func TestSetCliIsMutual(t *testing.T) {
-    cmd := []string{util.HCloud, "HWCloudCliTest", "CreateDbUser"}
+    cmd := []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser"}
     SetCliIsMutual(cmd)
     assert.False(t, config.IsMutual)
 
-    cmd = []string{util.HCloud, "HWCloudCliTest", "CreateDbUser", "-y"}
+    cmd = []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser", "-y"}
     SetCliIsMutual(cmd)
     assert.True(t, config.IsMutual)
 
-    cmd = []string{util.HCloud, "HWCloudCliTest", "CreateDbUser", "-Y"}
+    cmd = []string{util.CliShortName, "HWCloudCliTest", "CreateDbUser", "-Y"}
     SetCliIsMutual(cmd)
     assert.True(t, config.IsMutual)
 }

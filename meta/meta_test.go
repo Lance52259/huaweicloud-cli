@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package meta
 
 import (
@@ -27,7 +27,7 @@ func TestClearMeta(t *testing.T) {
 }
 
 func TestSetMetaExpireTime(t *testing.T) {
-    EnvType = "prod"
+    Environment = ChinaEnvironment
     SetMetaExpireTime()
     for key := range cliDataExpireTime {
         if key == ParamCacheType {
@@ -37,10 +37,21 @@ func TestSetMetaExpireTime(t *testing.T) {
         }
     }
 
-    EnvType = BetaEnvironment
+    Environment = BetaEnvironment
     for key := range cliDataExpireTime {
         cliDataExpireTime[key] = 60
     }
+}
+
+func TestSetCliName(t *testing.T) {
+    Environment = G42GammaEnvironment
+    SetCliName()
+    assert.Equal(t, "g42", util.CliShortName)
+    assert.Equal(t, "G42Cloud CLI", util.CliName)
+    Environment = BetaEnvironment
+    SetCliName()
+    assert.Equal(t, "hcloud", util.CliShortName)
+    assert.Equal(t, "KooCLI", util.CliName)
 }
 
 func TestRemoveTemplate(t *testing.T) {
@@ -71,7 +82,7 @@ func TestRemoveDirIfEmpty(t *testing.T) {
     if err != nil {
         return
     }
-    testPath := filepath.Join(GetRootPath(), "test")
+    testPath := filepath.Join(RootPath, "test")
     util.RemovePath(testPath)
     err = util.MakeDirIfNotExist(testPath)
     assert.Nil(t, err)
