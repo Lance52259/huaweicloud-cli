@@ -925,7 +925,7 @@ func processServiceCommand(context *Context) {
     // 备份customProfile值
     backProfile := context.command.customProfile
 
-    if getRegionErr == nil && isInternational() {
+    if getRegionErr == nil && !isInternational() {
         // 通过入参构造临时profile赋值给command对象的customProfile属性用于获取元数据
         buildTempProfile(context, regionValue)
     }

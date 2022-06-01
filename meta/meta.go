@@ -31,11 +31,14 @@ func SetDefaultPath() error {
     if err != nil {
         return err
     }
-    RootPath = filepath.Join(homePath, "."+util.CliShortName)
+    RootPath = filepath.Join(homePath, util.Separator+util.CliShortName)
     MetadataPath = filepath.Join(RootPath, OnlineMetaRepo)
     TemplatePath = filepath.Join(GetMetadataPath(), TemplateMeta)
     LogPath = filepath.Join(RootPath, logPathName)
     _ = util.MakeDirIfNotExist(RootPath, MetadataPath, TemplatePath, LogPath)
+    CipherPath = filepath.Join(RootPath, cipherFile)
+    ConfigPath = filepath.Join(RootPath, configFile)
+    RootKeyPath = filepath.Join(RootPath, cipherRoot)
     return nil
 }
 

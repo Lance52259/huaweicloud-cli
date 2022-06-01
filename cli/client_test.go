@@ -1,10 +1,12 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
     "hwcloudcli/meta"
+    "hwcloudcli/util"
+    "os"
     "testing"
     "time"
 )
@@ -59,25 +61,25 @@ func TestSetProfileForCommandByParam(t *testing.T) {
 }
 
 func TestGetMaskingIpData(t *testing.T) {
-    message := `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp 127.0.0.1:443: i/o timeout`
+    message := `Get "https://test.endpoint/cli/latest/version.txt": dial tcp 127.0.0.1:443: i/o timeout`
     data := getMaskingIpData(message)
-    assert.Equal(t, `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp *.*.*.*:443: i/o timeout`, data)
+    assert.Equal(t, `Get "https://test.endpoint/cli/latest/version.txt": dial tcp *.*.*.*:443: i/o timeout`, data)
 
-    message = `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp 127.0.1:443: i/o timeout`
+    message = `Get "https://test.endpoint/cli/latest/version.txt": dial tcp 127.0.1:443: i/o timeout`
     data = getMaskingIpData(message)
-    assert.Equal(t, `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp 127.0.1:443: i/o timeout`, data)
+    assert.Equal(t, `Get "https://test.endpoint/cli/latest/version.txt": dial tcp 127.0.1:443: i/o timeout`, data)
 
-    message = `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp 127.0.0.1: i/o timeout`
+    message = `Get "https://test.endpoint/cli/latest/version.txt": dial tcp 127.0.0.1: i/o timeout`
     data = getMaskingIpData(message)
-    assert.Equal(t, `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp *.*.*.*: i/o timeout`, data)
+    assert.Equal(t, `Get "https://test.endpoint/cli/latest/version.txt": dial tcp *.*.*.*: i/o timeout`, data)
 
-    message = `Get "https://apiexplorer.ap-southeast-3.myhuaweicloud.com/v4/products?online_cli=true": Proxy Authentication Required`
+    message = `Get "https://test.endpoint/v4/products?online_cli=true": Proxy Authentication Required`
     data = getMaskingIpData(message)
-    assert.Equal(t, `Get "https://apiexplorer.ap-southeast-3.myhuaweicloud.com/v4/products?online_cli=true": Proxy Authentication Required`, data)
+    assert.Equal(t, `Get "https://test.endpoint/v4/products?online_cli=true": Proxy Authentication Required`, data)
 
-    message = `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp 0:0:0:0:0:0:0:1:443: i/o timeout`
+    message = `Get "https://test.endpoint/cli/latest/version.txt": dial tcp 0:0:0:0:0:0:0:1:443: i/o timeout`
     data = getMaskingIpData(message)
-    assert.Equal(t, `Get "https://cn-north-7-hwcloudcli.obs.cn-north-7.myhuaweicloud.com/cli/latest/version.txt": dial tcp *:*:*:*:*:*:*:*:443: i/o timeout`, data)
+    assert.Equal(t, `Get "https://test.endpoint/cli/latest/version.txt": dial tcp *:*:*:*:*:*:*:*:443: i/o timeout`, data)
 }
 
 func TestVerificationSkipSecureVerify(t *testing.T) {
@@ -96,7 +98,7 @@ func TestVerificationSkipSecureVerify(t *testing.T) {
     ClientSkipSecureVerify.cliProfileParam = &meta.UserParamValue{Value: "noProfile", HasParsed: true}
     flag, err = verificationSkipSecureVerify()
     assert.True(t, ClientSkipSecureVerify.isHandled)
-    assert.NotNil(t, err)
+    assert.EqualError(t, err, "[USE_ERROR]配置文件不存在,请您执行`"+util.CliShortName+" configure init`初始化配置")
     assert.False(t, flag)
 
     ClientSkipSecureVerify.isHandled = false
@@ -114,4 +116,21 @@ func TestPromptProfilePriority(t *testing.T) {
     }
     promptProfilePriority()
     assert.Equal(t, meta.ApiTypeParam, ClientSkipSecureVerify.profileParam.ParamType)
+}
+
+func TestGetUserAgentValue(t *testing.T) {
+    meta.Environment = meta.G42GammaEnvironment
+    userAgent := getUserAgentValue()
+    assert.Equal(t, "G42Cloud-CLI/0.1", userAgent)
+    meta.Environment = meta.BetaEnvironment
+    err := os.Setenv("STACK", "cloudshell")
+    assert.Nil(t, err)
+    if err == nil {
+        userAgent = getUserAgentValue()
+        assert.Equal(t, "CloudShell-CLI/0.1", userAgent)
+        err = os.Unsetenv("STACK")
+        assert.Nil(t, err)
+    }
+    userAgent = getUserAgentValue()
+    assert.Equal(t, "HCloud-CLI/0.1", userAgent)
 }

@@ -49,25 +49,25 @@ func TestUninstallCompletion(t *testing.T) {
 
     err := createFile("bashTest.txt", util.CliShortName)
     assert.Nil(t, err)
-    if err == nil {
-        bashShell.shellPath = "bashTest.txt"
-        err = bashShell.InstallCompletion("test1", "test2")
-        assert.Nil(t, err)
-
-        err = bashShell.UninstallCompletion("test2", "test1")
-        assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName)))
-
-        langTemp := util.Language
-        util.Language = util.LangEn
-        err = bashShell.UninstallCompletion("test2", "test1")
-        assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName)))
-        util.Language = langTemp
-
-        err = bashShell.UninstallCompletion("test1", "test2")
-        assert.Nil(t, err)
-
-        util.RemovePath("bashTest.txt")
+    if err != nil {
+        return
     }
+    bashShell.shellPath = "bashTest.txt"
+    err = bashShell.InstallCompletion("test1", "test2")
+    assert.Nil(t, err)
+
+    err = bashShell.UninstallCompletion("test2", "test1")
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName)))
+
+    langTemp := util.Language
+    util.Language = util.LangEn
+    err = bashShell.UninstallCompletion("test2", "test1")
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName)))
+    util.Language = langTemp
+
+    err = bashShell.UninstallCompletion("test1", "test2")
+    assert.Nil(t, err)
+    util.RemovePath("bashTest.txt")
 }
 
 func TestCmd(t *testing.T) {
@@ -95,19 +95,20 @@ func TestGetCompleteBash(t *testing.T) {
         path := filepath.Join(homePath, ".bashrc")
         err = createFile(path, "test")
         assert.Nil(t, err)
-        if err == nil {
-            path = checkFilePath(homePath, ".bashrc")
-            assert.Equal(t, filepath.Join(homePath, ".bashrc"), path)
-            inFile := lineInFile(path, "test")
-            assert.True(t, inFile)
-            bashShells, err = getCompleteBash()
-            assert.Nil(t, err)
-            if err != nil {
-                return
-            }
-            assert.Len(t, bashShells, 1)
-            util.RemovePath(path)
+        if err != nil {
+            return
         }
+        path = checkFilePath(homePath, ".bashrc")
+        assert.Equal(t, filepath.Join(homePath, ".bashrc"), path)
+        inFile := lineInFile(path, "test")
+        assert.True(t, inFile)
+        bashShells, err = getCompleteBash()
+        assert.Nil(t, err)
+        if err != nil {
+            return
+        }
+        assert.Len(t, bashShells, 1)
+        util.RemovePath(path)
     }
 }
 
@@ -167,7 +168,7 @@ func TestAutoCompleteHelp(t *testing.T) {
     write.Reset()
     autoCompleteHelp(write)
     assert.Contains(t, write.String(), "Description:\n  开启和关闭自动补全")
-    assert.Contains(t, write.String(), "Usage:\n  hcloud auto-complete <operation>")
+    assert.Contains(t, write.String(), "Usage:\n  "+util.CliShortName+" auto-complete <operation>")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "Available Operations:\n  on\n  off\n")
     }

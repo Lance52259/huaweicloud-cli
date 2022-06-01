@@ -181,7 +181,7 @@ func TestGetMultipleOperationsFromAPIERemote(t *testing.T) {
 func TestGetOperationsFromAPIE(t *testing.T) {
     command := &Command{service: "HWCloudCliTest", isMultiple: false}
     _, err := getOperationsFromAPIE(command, config.ApiListUrl, "product_short=hwcloudclitest&offset=0&limit=100&info_version=v3")
-    assert.NotNil(t, err)
+    assert.EqualError(t, err, "[OPENAPI_ERROR]获取API列表失败:{\"error_code\":\"APIEXPLORER.1041\",\"error_msg\":\"资源不存在\"}")
     operations, err := getOperationsFromAPIE(command, config.ApiListUrl, "product_short=hwcloudclitest&offset=0&limit=100")
     assert.Nil(t, err)
     assert.True(t, len(operations) > 0)

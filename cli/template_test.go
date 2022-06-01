@@ -15,19 +15,19 @@ func TestTemplateHelp(t *testing.T) {
     write.Reset()
     templateHelp(write)
     assert.Contains(t, write.String(), "模板管理,进行模板的查看和下载操作")
-    assert.Contains(t, write.String(), "hcloud template <operation> --param1=value1 ...")
+    assert.Contains(t, write.String(), util.CliShortName+" template <operation> --param1=value1 ...")
 }
 
 func TestTemplateOperationHelp(t *testing.T) {
     write.Reset()
     templateOperationHelp("list", write)
     assert.Contains(t, write.String(), "查询所有模板")
-    assert.Contains(t, write.String(), "hcloud template list [--cli-output=table --cli-query=templates]")
+    assert.Contains(t, write.String(), util.CliShortName+" template list [--cli-output=table --cli-query=templates]")
 
     write.Reset()
     templateOperationHelp("download", write)
     assert.Contains(t, write.String(), "下载指定模板到指定目录下")
-    assert.Contains(t, write.String(), "hcloud template download --template-id=templateId [--download-path=downloadPath]")
+    assert.Contains(t, write.String(), util.CliShortName+" template download --template-id=templateId [--download-path=downloadPath]")
     assert.Contains(t, write.String(), "--template-id")
     assert.Contains(t, write.String(), "--download-path")
 }

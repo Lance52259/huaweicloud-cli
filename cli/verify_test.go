@@ -15,7 +15,6 @@ import (
 )
 
 func TestCheckParamFormat(t *testing.T) {
-
     var param string
     var result bool
     param = "--cli-region=cn-north-1"

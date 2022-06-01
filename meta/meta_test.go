@@ -15,8 +15,8 @@ import (
 func TestSetDefaultPath(t *testing.T) {
     err := SetDefaultPath()
     assert.Nil(t, err)
-    assert.Contains(t, GetLogPath(), filepath.Join(".hcloud", "log"))
-    assert.Contains(t, GetTemplateMetaPath(), filepath.Join(".hcloud", "metaRepo", "template"))
+    assert.Contains(t, GetLogPath(), filepath.Join(util.Separator+util.CliShortName, "log"))
+    assert.Contains(t, GetTemplateMetaPath(), filepath.Join(util.Separator+util.CliShortName, "metaRepo", "template"))
 }
 
 func TestClearMeta(t *testing.T) {
@@ -27,7 +27,7 @@ func TestClearMeta(t *testing.T) {
 }
 
 func TestSetMetaExpireTime(t *testing.T) {
-    Environment = ChinaEnvironment
+    Environment = InternationalEnvironment
     SetMetaExpireTime()
     for key := range cliDataExpireTime {
         if key == ParamCacheType {
@@ -116,7 +116,7 @@ func TestRefreshLocalCache(t *testing.T) {
     if err != nil {
         return
     }
-    endpoints := &EndpointList{Service: "test", GroupList: []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoint: "aa.xx.com"}}}
+    endpoints := &EndpointList{Service: "test", GroupList: []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoint: "test"}}}
     operations := &OperationList{ApiList: map[string]OperationDefinition{"aa": {Name: "AA", Versions: []string{"v2"}}}}
     dates := []CliData{operations, endpoints}
     var fileName string
@@ -151,4 +151,13 @@ func TestRefreshLocalCache(t *testing.T) {
         assert.True(t, os.IsNotExist(err))
     }
     util.RequestHeaderLang = tempLang
+}
+
+func TestIsBetaEnv(t *testing.T) {
+    flag := IsBetaEnv()
+    assert.True(t, flag)
+    Environment = InternationalEnvironment
+    flag = IsBetaEnv()
+    assert.False(t, flag)
+    Environment = BetaEnvironment
 }

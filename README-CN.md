@@ -37,7 +37,7 @@ KooCLI基于GO语言开发，以API为元数据驱动命令解析与执行，最
  * [cli-project-id](https://support.huaweicloud.com/usermanual-hcli/hcli_09_002.html)：项目ID
  * [cli-region](https://support.huaweicloud.com/usermanual-hcli/hcli_09_003.html)：所属区域
  * [cli-security-token](https://support.huaweicloud.com/usermanual-hcli/hcli_09_005.html)：用户获取的临时token，必须和临时AK/SK同时使用
- * [cli-X-Auth-Token](https://support.huaweicloud.com/usermanual-hcli/hcli_09_004.html)：系统颁发给IAM用户的访问令牌，承载用户的身份、权限等信息
+ * [cli-x-auth-token](https://support.huaweicloud.com/usermanual-hcli/hcli_09_004.html)：系统颁发给IAM用户的访问令牌，承载用户的身份、权限等信息
  * [cli-domain-id](https://support.huaweicloud.com/usermanual-hcli/hcli_09_002.html)：IAM用户所属账号ID
  * [cli-access-key](https://support.huaweicloud.com/usermanual-hcli/hcli_09_001.html)
    访问密钥ID（AK），是您在华为云的长期身份凭证，您可以通过访问密钥对华为云API的请求进行签名。华为云通过AK识别访问用户的身份，通过SK对请求数据进行签名验证，用于确保请求的机密性、完整性和请求者身份的正确性

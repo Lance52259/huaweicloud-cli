@@ -9,7 +9,6 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "os"
-    "path/filepath"
     "strconv"
     "strings"
     "unicode/utf8"
@@ -36,8 +35,7 @@ type CustomList struct {
 // 向指定profile中设置用户自定义参数列表
 func setCustomParam(userParams meta.UserParams) {
     var configuration Configuration
-    configPath := filepath.Join(meta.RootPath, configFile)
-    if _, err := os.Stat(configPath); os.IsNotExist(err) {
+    if _, err := os.Stat(meta.ConfigPath); os.IsNotExist(err) {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
         ConfigureOperationHelp(SetOperation, new(bytes.Buffer))
         return

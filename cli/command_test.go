@@ -120,7 +120,7 @@ func getContextForTest(serviceCmd []string) (*Context, *meta.UserParamValue, err
 func TestPrintServiceUsage(t *testing.T) {
     write.Reset()
     printServiceUsage("HWCloudCliTest", write)
-    assert.Equal(t, "Usage:\n  hcloud HWCloudCliTest <operation> --param1=value1 --param2=value2 ...\n\n", write.String())
+    assert.Equal(t, "Usage:\n  "+util.CliShortName+" HWCloudCliTest <operation> --param1=value1 --param2=value2 ...\n\n", write.String())
 }
 
 func TestPrintServiceInfo(t *testing.T) {

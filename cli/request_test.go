@@ -259,7 +259,7 @@ func pathParamsInJsonInput(cliRequest *meta.CLIRequest, ctx *Context, regionValu
     assert.Len(t, cliRequest.Path, 16)
     assert.Contains(t, cliRequest.Path, "v1/path/")
     assert.Contains(t, cliRequest.Path, "blue")
-    assert.Contains(t, cliRequest.Path, ".")
+    assert.Contains(t, cliRequest.Path, util.Separator)
     assert.Contains(t, cliRequest.Path, "red")
     cliRequest.Path = "v1/path/{{project_id}}/{{csvMod}}"
     ctx.command.definition.Params = append(ctx.command.definition.Params, meta.InnerParam{
@@ -301,8 +301,8 @@ func TestBuildRequestWhenDryRun(t *testing.T) {
     }`}
     write := new(bytes.Buffer)
     buildRequestWhenDryRun(request, preRequest, config.ApiExplorerDomain, write)
-
-    assert.Contains(t, write.String(), "POST https://apiexplorer.cn-north-7.myhuaweicloud.com")
+    assert.Contains(t, write.String(), "POST")
+    assert.Contains(t, write.String(), "apiexplorer."+defaultRegionValue+".myhuaweicloud")
     assert.Contains(t, write.String(), "key1: value1a;value1b")
     assert.Contains(t, write.String(), "X-Auth-Token: ****")
     assert.Contains(t, write.String(), "\"security_group_id\": \"security_group_id\"")

@@ -9,14 +9,14 @@ import (
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "os"
-    "path/filepath"
     "strconv"
     "testing"
     "time"
 )
 
 func TestParseCompletion(t *testing.T) {
-    complete := ParseCompletion("hcloud --help css ShowPolicy ", "29")
+    line := util.CliShortName + " --help css ShowPolicy "
+    complete := ParseCompletion(line, strconv.Itoa(len(line)))
     completion := &Complete{
         Args: []string{"css",
             "ShowPolicy",
@@ -29,17 +29,17 @@ func TestParseCompletion(t *testing.T) {
 
 func TestAutoCompletion(t *testing.T) {
     SetCliLogger()
-    commandLind := "hcloud --help "
+    commandLind := util.CliShortName + " --help "
     complete := ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
     suggests := complete.AutoCompletion()
     assert.True(t, len(suggests) >= 7)
 
-    commandLind = "hcloud --"
+    commandLind = util.CliShortName + " --"
     complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
     suggests = complete.AutoCompletion()
     assert.Contains(t, suggests, prompt.Suggest{Text: paramHelp, Description: util.GetMessage(util.MSG_HELP_USAGE_TIP)})
 
-    commandLind = "hcloud -y --debug --help IAM KeystoneListProjects "
+    commandLind = util.CliShortName + " -y --debug --help IAM KeystoneListProjects "
     complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
     suggests = complete.AutoCompletion()
     assert.Len(t, suggests, 2)
@@ -48,27 +48,27 @@ func TestAutoCompletion(t *testing.T) {
     }
     assert.Contains(t, suggests[0].Text, paramRegionWithCli+util.EqualSign)
 
-    commandLind = "hcloud HWCloudCliTest Add"
+    commandLind = util.CliShortName + " HWCloudCliTest Add"
     complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
     suggests = complete.AutoCompletion()
     assert.Contains(t, suggests, prompt.Suggest{Text: "AddCorpPattern", Description: "AddCorpPattern"})
 
-    commandLind = "hcloud --cli-lang="
+    commandLind = util.CliShortName + " --cli-lang="
     complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
     suggests = complete.AutoCompletion()
     assert.Len(t, suggests, 0)
 
-    commandLind = "hcloud -- "
+    commandLind = util.CliShortName + " -- "
     complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
     suggests = complete.AutoCompletion()
     assert.Len(t, suggests, 0)
 
-    commandLind = "hcloud update "
+    commandLind = util.CliShortName + " update "
     complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
     suggests = complete.AutoCompletion()
     assert.Len(t, suggests, len(config.UpdateParams))
 
-    commandLind = "hcloud --cli-mode="
+    commandLind = util.CliShortName + " --cli-mode="
     complete = ParseCompletion(commandLind, strconv.Itoa(len(commandLind)))
     suggests = complete.AutoCompletion()
     assert.Len(t, suggests, len(config.ModeList))
@@ -131,23 +131,23 @@ func TestGetPromptSuggest(t *testing.T) {
 }
 
 func TestParseLineForAutoCompletion(t *testing.T) {
-    line := "hcloud css ShowPolicy "
+    line := util.CliShortName + " css ShowPolicy "
     result := parseLineForAutoCompletion(line, len(line))
     expectResult := []string{util.CliShortName, "css", "ShowPolicy", ""}
     assert.Equal(t, expectResult, result)
 
-    line = `hcloud ELB CreateCertificate/v3 --cli-region="br-iaas-odin1" --certificate.certificate="\naa" --dryrun --project_id=4ff018c314844f5fbaed94936df31948`
+    line = util.CliShortName + ` ELB CreateCertificate/v3 --cli-region="br-iaas-odin1" --certificate.certificate="\naa" --dryrun --project_id=4ff018c314844f5fbaed94936df31948`
     result = parseLineForAutoCompletion(line, len(line))
     expectResult = []string{
         util.CliShortName, "ELB", "CreateCertificate/v3", "--cli-region=\"br-iaas-odin1\"", "--certificate.certificate=\"\\naa\"", "--dryrun", "--project_id=4ff018c314844f5fbaed94936df31948"}
     assert.Equal(t, expectResult, result)
 
-    line = "hcloud    configure set "
+    line = util.CliShortName + "    configure set "
     result = parseLineForAutoCompletion(line, len(line))
     expectResult = []string{util.CliShortName, configureOperate, config.SetOperation, util.NullString}
     assert.Equal(t, expectResult, result)
 
-    line = `hcloud vpc "listvpcs" --project_name="\" ="\"" " --project_id="\" ="\"" `
+    line = util.CliShortName + ` vpc "listvpcs" --project_name="\" ="\"" " --project_id="\" ="\"" `
     result = parseLineForAutoCompletion(line, len(line))
     expectResult = []string{
         util.CliShortName,
@@ -158,7 +158,7 @@ func TestParseLineForAutoCompletion(t *testing.T) {
     }
     assert.Equal(t, expectResult, result)
 
-    line = `hcloud SMN PublishMessage --message_structure="{ \"hps\": { \"msg\": { \"type\": 1, \"body\": { \"key\": \"value\" } } } }" --mess_struct="{ "hps": { "msg": { "type": 1, "body": { "key": "value" } } } }" `
+    line = util.CliShortName + ` SMN PublishMessage --message_structure="{ \"hps\": { \"msg\": { \"type\": 1, \"body\": { \"key\": \"value\" } } } }" --mess_struct="{ "hps": { "msg": { "type": 1, "body": { "key": "value" } } } }" `
     result = parseLineForAutoCompletion(line, len(line))
     expectResult = []string{
         util.CliShortName,
@@ -661,8 +661,7 @@ func TestBuildSysParamValueSuggest(t *testing.T) {
     suggests, matched = buildSysParamValueSuggest("Lang", false, userParam)
     assert.Len(t, suggests, 0)
     assert.False(t, matched)
-    configPath := filepath.Join(meta.RootPath, "config.json")
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
     suggests, matched = buildSysParamValueSuggest(config.ProfileFieldWithCli, true, userParam)
     assert.Len(t, suggests, 0)
     assert.True(t, matched)

@@ -225,7 +225,7 @@ Description:
   查询指定配置项
 
 Usage:
-  hcloud configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]
+  ` + util.CliShortName + ` configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]
 
 Params:
   --cli-profile
@@ -241,8 +241,7 @@ Params:
 `
 
 func TestDoConfigureCmd(t *testing.T) {
-    configPath := filepath.Join(meta.RootPath, "config.json")
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 
     cmd := []string{util.CliShortName, "configure", "set", "--cli-profile=test", "--cli-access-key=testAK", "--cli-secret-key=testSK"}
     write.Reset()
@@ -289,12 +288,11 @@ func TestDoConfigureCmd(t *testing.T) {
         profile.SetConfiguration(nil)
         assert.Equal(t, expectProfile, profile)
     }
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestDoConfigureCmdDelete(t *testing.T) {
     write.Reset()
-    configPath := filepath.Join(meta.RootPath, "config.json")
     cmd := []string{util.CliShortName, "configure", "set", "--cli-profile=test", "--cli-x-auth-token=1"}
     command, userParams, err := buildInputParamMapAndCommand(cmd)
     assert.Nil(t, err)
@@ -328,7 +326,7 @@ func TestDoConfigureCmdDelete(t *testing.T) {
     assert.NotNil(t, err)
     profile.SetConfiguration(nil)
     assert.Equal(t, config.Profile{}, profile)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestDoConfigureCmdHelp(t *testing.T) {
@@ -341,7 +339,7 @@ func TestDoConfigureCmdHelp(t *testing.T) {
     }
     context := initializeCLIContext(command, write, userParams)
     doConfigureCmd(context)
-    expect := "配置管理,进行配置项添加、删除和修改等操作\n\nUsage:\n  hcloud configure <operation> --param1=value1 ..."
+    expect := "配置管理,进行配置项添加、删除和修改等操作\n\nUsage:\n  " + util.CliShortName + " configure <operation> --param1=value1 ..."
     assert.Contains(t, context.Write.(*bytes.Buffer).String(), expect)
 
     write.Reset()
@@ -434,8 +432,8 @@ func TestInitObsOperation(t *testing.T) {
 }
 
 func TestConstructUrl(t *testing.T) {
-    result := constructUrl("https", "iam.cn-north-1.myhuaweicloud.com", "/v3/auth/tokens", "")
-    assert.Equal(t, "https://iam.cn-north-1.myhuaweicloud.com/v3/auth/tokens", result)
+    result := constructUrl("https", "test.endpoint", "/v3/auth/tokens", "")
+    assert.Equal(t, "https://test.endpoint/v3/auth/tokens", result)
 }
 
 func TestInitIamOperation(t *testing.T) {
@@ -530,7 +528,7 @@ func TestOperatorMeta(t *testing.T) {
         context := initializeCLIContext(command, write, userParams)
         operatorMeta(context)
         assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  清除本地缓存")
-        assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  hcloud meta --clear")
+        assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta --clear")
         assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Params:\n  --clear")
         if !util.IsWindows() {
             assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Operation:\n  meta")
@@ -565,7 +563,7 @@ func TestDoAutoCompleteCmd(t *testing.T) {
         context := initializeCLIContext(command, write, userParams)
         doAutoCompleteCmd(context)
         assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  开启和关闭自动补全")
-        assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  hcloud auto-complete <operation>")
+        assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete <operation>")
         if !util.IsWindows() {
             assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Available Operations:\n  on\n  off\n")
         }
@@ -592,13 +590,13 @@ func TestDoAutoCompleteCmd(t *testing.T) {
     context.command.isHelp = true
     doAutoCompleteCmd(context)
     assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  开启自动补全功能")
-    assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  hcloud auto-complete on")
+    assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete on")
 
     context.Write.(*bytes.Buffer).Reset()
     context.command.operation = config.Off
     doAutoCompleteCmd(context)
     assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  关闭自动补全功能")
-    assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  hcloud auto-complete off")
+    assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" auto-complete off")
 }
 
 func TestObsReadFile(t *testing.T) {

@@ -30,13 +30,13 @@ func TestGetObject(t *testing.T) {
     schemasMap["HookCreate"] = hookCreateMap
     hookCreateMap["properties"] = propertiesMap
 
-    result := GetObject(resultMap, "components.schemas.HookCreate", ".")
+    result := GetObject(resultMap, "components.schemas.HookCreate", Separator)
     assert.NotNil(t, result)
 
     result = GetObject(resultMap, "components/schemas/HookCreate", "/")
     assert.NotNil(t, result)
 
-    result = GetObject(resultMap, "components.schemas.HookCreate", ".")
+    result = GetObject(resultMap, "components.schemas.HookCreate", Separator)
     assert.NotNil(t, result)
 
     result = GetObject(resultMap, "components#schemas#HookCreate", "#")
@@ -48,13 +48,13 @@ func TestGetObject(t *testing.T) {
     }
     FormatPrintJsonResult(string(jsonByte), nil)
 
-    result = GetObject(resultMap, "components#schemas#HookCreate", ".")
+    result = GetObject(resultMap, "components#schemas#HookCreate", Separator)
     assert.Nil(t, result)
 
-    result = GetObject(resultMap, "abc#schemas#HookCreate", ".")
+    result = GetObject(resultMap, "abc#schemas#HookCreate", Separator)
     assert.Nil(t, result)
 
-    result = GetObject(resultMap, "components.xxx.HookCreate", ".")
+    result = GetObject(resultMap, "components.xxx.HookCreate", Separator)
     assert.Nil(t, result)
 }
 

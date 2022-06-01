@@ -10,18 +10,17 @@ import (
 )
 
 func TestSetLanguage(t *testing.T) {
-    configPath := filepath.Join(meta.RootPath, configFile)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
     conf, err := CreateConfiguration()
     assert.Nil(t, err)
     err = saveConfiguration(conf)
     assert.Nil(t, err)
     SetLanguage()
     assert.Equal(t, util.LangCn, util.Language)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
     SetLanguage()
     assert.Equal(t, util.LangCn, util.Language)
-    util.RemovePath(configPath, filepath.Join(meta.RootPath, cipherRoot), filepath.Join(meta.RootPath, cipherFile))
+    util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.CipherPath)
 }
 
 func TestAutoSetMode(t *testing.T) {
@@ -101,6 +100,7 @@ func TestSetAKSKAuthParam(t *testing.T) {
 func TestWriteConfigureFileToLocal(t *testing.T) {
     err := writeConfigureFileToLocal(filepath.Join(meta.RootPath, "test.txt"), []byte("testBytes"), 0600)
     assert.Nil(t, err)
+    util.RemovePath(filepath.Join(meta.RootPath, "test.txt"))
 }
 
 func TestSetConfigure(t *testing.T) {
@@ -135,8 +135,7 @@ func TestSetConfigure(t *testing.T) {
 }
 
 func TestSet(t *testing.T) {
-    configPath := filepath.Join(meta.RootPath, configFile)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
     if util.CheckCloudShell() {
         IsMutual = true
     }
@@ -175,7 +174,7 @@ func TestSet(t *testing.T) {
     testProfile.SecretAccessKey = util.Base64Encode(cryptData)
     configuration.modifyProfile(testProfile)
     assert.Equal(t, configuration, config)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestProcessUserConfirmation(t *testing.T) {

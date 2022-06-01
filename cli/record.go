@@ -106,11 +106,13 @@ func ConfirmAccessToNetwork() bool {
     if util.CheckCloudShell() || util.CheckHcloudTookit() || !isFirstConnectNetwork() {
         return true
     }
-    // 若是国际化环境,不上报用户信息，不提示将会记录访问时间
-    if isInternational() {
-        util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP, util.CliName, baseDomain))
+    // 不同环境提示不同信息
+    if config.IsG42Environment() {
+        util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_G42_TIP, util.CliName, privacyStatementUrl))
+    } else if meta.Environment == meta.InternationalEnvironment {
+        util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_INTL_TIP, util.CliName, privacyStatementUrl))
     } else {
-        util.WarnWithOutLineWrap(util.GetMessageWithOneParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP, baseDomain))
+        util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_FIRST_TIME_NETWORK_PROMPT_CH_TIP, util.CliName, privacyStatementUrl))
     }
     return isConnectNetwork()
 }

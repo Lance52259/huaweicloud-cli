@@ -276,9 +276,13 @@ func checkUpdateShaValue(body []byte, url string) error {
 // cli工具升级：校验sha256文件，替换为最新cli工具
 func upgrade() error {
     systemType, fileType, contentType := getUpdateParam()
-    fileName := fmt.Sprintf("huaweicloud-cli-%s-%s.%s", systemType, runtime.GOARCH, fileType)
+    packageName := "huawei"
+    if config.IsG42Environment() {
+        packageName = "g42"
+    }
+    fileName := fmt.Sprintf("%scloud-cli-%s-%s.%s", packageName, systemType, runtime.GOARCH, fileType)
     if meta.IsBetaEnv() {
-        fileName = fmt.Sprintf("huaweicloud-cli-%s-%s-beta.%s", systemType, runtime.GOARCH, fileType)
+        fileName = fmt.Sprintf("%scloud-cli-%s-%s-beta.%s", packageName, systemType, runtime.GOARCH, fileType)
     }
     url := config.DepositoryUrl + latestVersion + fileName
     util.CLIDebug(fmt.Sprintf("Downloading new %s version…", util.CliName))

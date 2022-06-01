@@ -78,10 +78,6 @@ func TestIsAuthParamWithCli(t *testing.T) {
 }
 
 func prepareContextForTest(commandStr []string) (*Context, error) {
-    err := meta.SetDefaultPath()
-    if err != nil {
-        return nil, err
-    }
     command, userParams, err := buildInputParamMapAndCommand(commandStr)
     if err != nil {
         return nil, err
@@ -577,29 +573,31 @@ func TestGetParamKeyAndValue(t *testing.T) {
     assert.Equal(t, "aa", paramValue)
 }
 
-func TestSetSupportAndBaseDomain(t *testing.T) {
-    SetSupportAndBaseDomain()
+func TestSetSupportAndPrivacyStatement(t *testing.T) {
+    SetSupportAndPrivacyStatement()
     assert.Equal(t, "/productdesc-hcli/hcli_01.html", supportHomeUrl)
     assert.Equal(t, "/usermanual-hcli/hcli_05_12.html", supportJsonInputUrl)
     assert.Equal(t, "/usermanual-hcli/hcli_09.html", config.SupportAuthUrl)
 
     meta.Environment = meta.InternationalEnvironment
-    config.SupportBaseUrl = "%s"
-    baseDomain = "%s"
+    config.SupportBaseUrl = "intl/%s"
+    privacyStatementUrl = "intl/%s"
     tempLanguage := util.Language
     util.Language = util.LangCn
-    SetSupportAndBaseDomain()
-    assert.Equal(t, "zh-cn/productdesc-hcli/hcli_01.html", supportHomeUrl)
-    assert.Equal(t, "zh-cn/usermanual-hcli/hcli_05_12.html", supportJsonInputUrl)
-    assert.Equal(t, "zh-cn/usermanual-hcli/hcli_09.html", config.SupportAuthUrl)
+    SetSupportAndPrivacyStatement()
+    assert.Equal(t, "intl/zh-cn/productdesc-hcli/hcli_01.html", supportHomeUrl)
+    assert.Equal(t, "intl/zh-cn/usermanual-hcli/hcli_05_12.html", supportJsonInputUrl)
+    assert.Equal(t, "intl/zh-cn/usermanual-hcli/hcli_09.html", config.SupportAuthUrl)
+    assert.Equal(t, "intl/zh-cn", privacyStatementUrl)
 
-    config.SupportBaseUrl = "%s"
-    baseDomain = "%s"
+    config.SupportBaseUrl = "intl/%s"
+    privacyStatementUrl = "intl/%s"
     util.Language = util.LangEn
-    SetSupportAndBaseDomain()
-    assert.Equal(t, "en-us/productdesc-hcli/hcli_01.html", supportHomeUrl)
-    assert.Equal(t, "en-us/usermanual-hcli/hcli_05_12.html", supportJsonInputUrl)
-    assert.Equal(t, "en-us/usermanual-hcli/hcli_09.html", config.SupportAuthUrl)
+    SetSupportAndPrivacyStatement()
+    assert.Equal(t, "intl/en-us/productdesc-hcli/hcli_01.html", supportHomeUrl)
+    assert.Equal(t, "intl/en-us/usermanual-hcli/hcli_05_12.html", supportJsonInputUrl)
+    assert.Equal(t, "intl/en-us/usermanual-hcli/hcli_09.html", config.SupportAuthUrl)
+    assert.Equal(t, "intl/en-us", privacyStatementUrl)
 
     util.Language = tempLanguage
     meta.Environment = meta.BetaEnvironment

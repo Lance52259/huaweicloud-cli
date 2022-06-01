@@ -115,10 +115,13 @@ type EndpointList struct {
 }
 
 var (
-    RootPath                      = ""
-    LogPath                       = ""
-    MetadataPath                  = ""
-    TemplatePath                  = ""
+    RootPath                string
+    LogPath                 string
+    MetadataPath            string
+    TemplatePath            string
+    CipherPath              string
+    ConfigPath              string
+    RootKeyPath             string
     Environment                   = BetaEnvironment
     HelpInfoListExpireTime  int64 = 60
     TemplateExpireTime      int64 = 60
@@ -148,6 +151,9 @@ const (
     RegionListFile          = "regionlist"
     RegionListDir           = "region_list"
     logPathName             = "log"
+    cipherRoot              = "root"
+    cipherFile              = "cipher.json"
+    configFile              = "config.json"
     OnlineMetaRepo          = "metaRepo"
     OfflineMetaRepo         = "metaOrigin"
     TemplateMeta            = "template"
@@ -162,10 +168,9 @@ const (
 )
 
 const (
-    BetaEnvironment          = "cn-north-6_ch-beta"
-    ChinaEnvironment         = "cn-north-1_ch-prod"
-    InternationalEnvironment = "ap-southeast-3_intl-prod"
-    G42GammaEnvironment      = "cn-cmcc1_g42-gamma"
+    BetaEnvironment          = "beta"
+    InternationalEnvironment = "intl"
+    G42GammaEnvironment      = "g42"
 )
 
 type AuthMode string

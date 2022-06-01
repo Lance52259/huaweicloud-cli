@@ -10,11 +10,17 @@ import (
     "hwcloudcli/util"
     "io"
     "os"
-    "path/filepath"
     "testing"
 )
 
 var write = new(bytes.Buffer)
+
+func TestMain(m *testing.M) {
+    _ = meta.SetDefaultPath()
+    util.CliLog = logrus.New()
+    exitCode := m.Run()
+    os.Exit(exitCode)
+}
 
 func TestCreateConfiguration(t *testing.T) {
     configuration := Configuration{
@@ -29,7 +35,7 @@ func TestCreateConfiguration(t *testing.T) {
 }
 
 func TestGetConfiguration(t *testing.T) {
-    deleteConfiguration()
+    util.RemovePath(meta.CipherPath, meta.ConfigPath, meta.RootKeyPath)
     config, err := GetConfiguration()
     assert.NotNil(t, err)
     assert.Equal(t, Configuration{}, config)
@@ -79,21 +85,15 @@ func getConfigurationWithProfile(profileName string, p Profile) Configuration {
 }
 
 func TestNormalInit(t *testing.T) {
-    if util.CliLog == nil {
-        util.CliLog = logrus.New()
-    }
     util.SetCliLoggerFormat("configure", InitOperation)
     profileName := "default"
     accessKey := "TESTACCESSKEYIDXXX01"
     p, paramMap := getProfileAndParamMapForTest(profileName, []byte(accessKey), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
     configuration := getConfigurationWithProfile(profileName, p)
-    cipherPath := filepath.Join(meta.RootPath, cipherFile)
-    configPath := filepath.Join(meta.RootPath, configFile)
-    rootPath := filepath.Join(meta.RootPath, cipherRoot)
 
-    isPathExist := IsPathExist(cipherPath, configPath, rootPath)
+    isPathExist := IsPathExist(meta.CipherPath, meta.ConfigPath, meta.RootKeyPath)
     if isPathExist {
-        util.RemovePath(cipherPath, configPath, rootPath)
+        util.RemovePath(meta.CipherPath, meta.ConfigPath, meta.RootKeyPath)
     }
     // 初始化一个含有default profile的configuration
     NormalInit(paramMap)
@@ -118,7 +118,7 @@ func TestNormalInit(t *testing.T) {
     assert.True(t, isExist)
     pf.SetConfiguration(nil)
     assert.Equal(t, p, pf)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestDelete(t *testing.T) {
@@ -168,9 +168,7 @@ func TestDelete(t *testing.T) {
     configuration.modifyProfile(testProfile)
 
     assert.Equal(t, config, configuration)
-
-    configPath := filepath.Join(meta.RootPath, configFile)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestGetProfile(t *testing.T) {
@@ -197,8 +195,7 @@ func TestLoadCurrentProfile(t *testing.T) {
     assert.Nil(t, err)
     _, err = LoadCurrentProfile()
     assert.Nil(t, err)
-    configPath := filepath.Join(meta.RootPath, configFile)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestConfiguration_GetProfileIndex(t *testing.T) {
@@ -253,7 +250,7 @@ func TestShow(t *testing.T) {
         ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
     }
     Show(params)
-    deleteConfiguration()
+    util.RemovePath(meta.CipherPath, meta.ConfigPath, meta.RootKeyPath)
     assert.True(t, true)
 }
 
@@ -294,17 +291,16 @@ func TestGetOutPutParamsFromMap(t *testing.T) {
 
 func TestReadConfigureFile(t *testing.T) {
     var configuration Configuration
-    configPath := filepath.Join(meta.RootPath, configFile)
-    util.RemovePath(configPath)
-    err := readConfigureFile(configPath, &configuration)
+    util.RemovePath(meta.ConfigPath)
+    err := readConfigureFile(meta.ConfigPath, &configuration)
     assert.NotNil(t, err)
     configuration, err = CreateConfiguration()
     if err == nil {
         err = saveConfiguration(configuration)
         if err == nil {
-            err = readConfigureFile(configPath, &configuration)
+            err = readConfigureFile(meta.ConfigPath, &configuration)
             assert.Nil(t, err)
-            util.RemovePath(configPath)
+            util.RemovePath(meta.ConfigPath)
         }
     }
 }
@@ -418,7 +414,7 @@ func TestBuildTableParamAndOutput(t *testing.T) {
                             "interface": "public",
                             "region": "br-iaas-odin1",
                             "region_id": "br-iaas-odin1",
-                            "url": "https://dss.br-iaas-odin1.huaweicloud.com/v1/5522ec63xxxxxxxxxxxx8ac297d"
+                            "url": "https://test.endpoint/v1/5522ec63xxxxxxxxxxxx8ac297d"
                         }
                     ],
                     "name": "dss",
@@ -477,15 +473,11 @@ func TestSourceProfileValid(t *testing.T) {
     assert.False(t, isSetErr)
     _, err = SourceProfileValid(params, "testA")
     assert.Nil(t, err)
-    configPath := filepath.Join(meta.RootPath, configFile)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestClearAllConfigure(t *testing.T) {
-    cipherPath := filepath.Join(meta.RootPath, cipherFile)
-    configPath := filepath.Join(meta.RootPath, configFile)
-    rootPath := filepath.Join(meta.RootPath, cipherRoot)
-    for _, path := range []string{cipherPath, configPath, rootPath} {
+    for _, path := range []string{meta.CipherPath, meta.ConfigPath, meta.RootKeyPath} {
         err := os.RemoveAll(path)
         assert.Nil(t, err)
         if err != nil {
@@ -493,13 +485,19 @@ func TestClearAllConfigure(t *testing.T) {
         }
     }
     clearAllConfigure(meta.UserParams{})
-    for _, path := range []string{cipherPath, configPath, rootPath} {
+    for _, path := range []string{meta.CipherPath, meta.ConfigPath, meta.RootKeyPath} {
         _, err := os.Stat(path)
         assert.NotNil(t, err)
         if err != nil {
             assert.True(t, os.IsNotExist(err))
         }
     }
+}
+
+func TestClearConfigureError(t *testing.T) {
+    clearConfigureError(meta.RootKeyPath)
+    clearConfigureError(meta.CipherPath)
+    clearConfigureError(meta.ConfigPath)
 }
 
 func TestAllParamForAgencyExist(t *testing.T) {

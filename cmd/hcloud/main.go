@@ -26,7 +26,7 @@ func initCli() error {
     meta.SetMetaExpireTime()
     cli.SetCliIsMutual(os.Args)
     config.SetLanguage()
-    cli.SetSupportAndBaseDomain()
+    cli.SetSupportAndPrivacyStatement()
     util.SetRequestHeaderLang()
     debug.SetTraceback("crash")
     cli.SetCliLogger()

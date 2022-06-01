@@ -20,7 +20,7 @@ func TestMain(m *testing.M) {
     if err != nil {
         return
     }
-    logPath = filepath.Join(homePath, "."+CliShortName, "log")
+    logPath = filepath.Join(homePath, Separator+CliShortName, "log")
     LogFileName = fmt.Sprintf(CliLogFileName, CliShortName)
     exitCode := m.Run()
     os.Exit(exitCode)

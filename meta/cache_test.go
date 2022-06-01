@@ -129,7 +129,7 @@ func TestFileCacheIsExpired(t *testing.T) {
     endpointsTemp := EndpointList{
         Service:    "test",
         UpdateTime: 158,
-        GroupList:  []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoint: "aa.xx.com"}, {Region: "bb", GroupId: "xxx", Endpoint: "bb.xxx.com"}},
+        GroupList:  []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoint: "aa.xx"}, {Region: "bb", GroupId: "xxx", Endpoint: "bb.xxx"}},
     }
 
     endpointsBytes, err := util.ToDefaultStyleByte(endpointsTemp)

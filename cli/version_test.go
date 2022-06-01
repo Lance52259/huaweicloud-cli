@@ -10,7 +10,7 @@ import (
 )
 
 func TestShowVersion(t *testing.T) {
-    expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  hcloud version\n"
+    expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " + util.CliShortName + " version\n"
     params := [][]string{{util.CliShortName, "version", paramHelp}, {util.CliShortName, "version", "XXX"}, {util.CliShortName, "version", "--XXX=XX"}}
     write.Reset()
     context := initializeNewCLIContext()
@@ -59,6 +59,6 @@ func TestVersionOperationHelp(t *testing.T) {
     context.command.service = versionOperate
     context.Write = write
     versionOperationHelp(context)
-    expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  hcloud version\n"
+    expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " + util.CliShortName + " version\n"
     assert.Equal(t, expect, context.Write.(*bytes.Buffer).String())
 }

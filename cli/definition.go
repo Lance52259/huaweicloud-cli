@@ -66,7 +66,7 @@ var (
     supportJsonInputUrl         string
     iamApiHost                  string
     originRepoUrl               string
-    baseDomain                  string
+    privacyStatementUrl         string
 )
 
 type SkipSecureVerify struct {
@@ -123,7 +123,7 @@ const (
 )
 
 var (
-    ResultMap            = make(map[string]interface{})
+    ResultMap = make(map[string]interface{})
 
     hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}
     denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}

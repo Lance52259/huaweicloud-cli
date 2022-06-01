@@ -608,15 +608,15 @@ func (ctx *Context) checkAndAddSysPlusApiParamToCtx(paramKey string, paramValue 
     return ctx.checkApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject)
 }
 
-// 赋值support正确的文档地址
-func SetSupportAndBaseDomain() {
+// 赋值support正确的文档地址以及隐私声明的文档地址
+func SetSupportAndPrivacyStatement() {
     if isInternational() {
         if util.Language == util.LangCn {
             config.SupportBaseUrl = fmt.Sprintf(config.SupportBaseUrl, "zh-cn")
-            baseDomain = fmt.Sprintf(baseDomain, "zh-cn")
+            privacyStatementUrl = fmt.Sprintf(privacyStatementUrl, "zh-cn")
         } else {
             config.SupportBaseUrl = fmt.Sprintf(config.SupportBaseUrl, "en-us")
-            baseDomain = fmt.Sprintf(baseDomain, "en-us")
+            privacyStatementUrl = fmt.Sprintf(privacyStatementUrl, "en-us")
         }
     }
     supportHomeUrl = config.SupportBaseUrl + "/productdesc-hcli/hcli_01.html"

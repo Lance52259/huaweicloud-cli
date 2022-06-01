@@ -5,7 +5,6 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
-    "path/filepath"
     "testing"
 )
 
@@ -15,8 +14,7 @@ func TestBracketSliceToString(t *testing.T) {
 }
 
 func TestIsPathExist(t *testing.T) {
-    path := filepath.Join(meta.RootPath, cipherRoot)
-    assert.True(t, IsPathExist(path))
+    assert.True(t, IsPathExist(meta.RootKeyPath))
 }
 
 func TestIsKeyEmpty(t *testing.T) {
@@ -62,7 +60,7 @@ func TestGetReservedParamAndDeleteRedundant(t *testing.T) {
 func TestConfigureInitHelp(t *testing.T) {
     write.Reset()
     configureInitHelp(write)
-    expect := "  初始化并添加配置项'default'\n\nUsage:\n  hcloud configure init\n"
+    expect := "  初始化并添加配置项'default'\n\nUsage:\n  " + util.CliShortName + " configure init\n"
     assert.Equal(t, expect, write.String())
 }
 
@@ -78,9 +76,9 @@ Params:
   --cli-region
     optional    string    区域
   --cli-access-key
-    optional    string    AK/SK模式时需要的参数Access Key Id,可使用` + "`hcloud configure set`" + `命令配置在文件中
+    optional    string    AK/SK模式时需要的参数Access Key Id,可使用` + "`" + util.CliShortName + " configure set`" + `命令配置在文件中
   --cli-secret-key
-    optional    string    AK/SK模式时需要的参数Secret Access Key,可使用` + "`hcloud configure set`" + `命令配置在文件中
+    optional    string    AK/SK模式时需要的参数Secret Access Key,可使用` + "`" + util.CliShortName + " configure set`" + `命令配置在文件中
   --cli-x-auth-token
     optional    string    系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
   --cli-security-token
@@ -102,7 +100,7 @@ Params:
   --cli-skip-secure-verify
     optional    bool      跳过https请求证书验证(不建议)
 `
-    assert.Contains(t, write.String(), "hcloud configure set --cli-profile=profileName --param1=value1 ...")
+    assert.Contains(t, write.String(), util.CliShortName+" configure set --cli-profile=profileName --param1=value1 ...")
     assert.Contains(t, write.String(), expect)
 }
 
@@ -120,14 +118,14 @@ Params:
   --cli-output-num
     optional    string    table输出时,是否打印行号
 `
-    assert.Contains(t, write.String(), "hcloud configure list [--cli-output=table --cli-query=profiles]")
+    assert.Contains(t, write.String(), util.CliShortName+" configure list [--cli-output=table --cli-query=profiles]")
     assert.Contains(t, write.String(), expect)
 }
 
 func TestConfigureShowHelp(t *testing.T) {
     write.Reset()
     configureShowHelp(write)
-    assert.Contains(t, write.String(), "hcloud configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
+    assert.Contains(t, write.String(), util.CliShortName+" configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
     assert.Contains(t, write.String(), "--cli-profile")
     assert.Contains(t, write.String(), "--cli-output")
     assert.Contains(t, write.String(), "--cli-query")
@@ -137,21 +135,21 @@ func TestConfigureShowHelp(t *testing.T) {
 func TestConfigureDeleteHelp(t *testing.T) {
     write.Reset()
     configureDeleteHelp(write)
-    assert.Contains(t, write.String(), "hcloud configure delete --cli-profile=profileName")
+    assert.Contains(t, write.String(), util.CliShortName+" configure delete --cli-profile=profileName")
     assert.Contains(t, write.String(), "--cli-profile\n    required    string    配置项名称")
 }
 
 func TestConfigureTestHelp(t *testing.T) {
     write.Reset()
     configureTestHelp(write)
-    expect := "  检查配置文件格式\n\nUsage:\n  hcloud configure test\n"
+    expect := "  检查配置文件格式\n\nUsage:\n  " + util.CliShortName + " configure test\n"
     assert.Equal(t, expect, write.String())
 }
 
 func TestConfigureClearHelp(t *testing.T) {
     write.Reset()
     configureClearHelp(write)
-    expect := "  删除所有配置项\n\nUsage:\n  hcloud configure clear\n"
+    expect := "  删除所有配置项\n\nUsage:\n  " + util.CliShortName + " configure clear\n"
     assert.Equal(t, expect, write.String())
 }
 
@@ -159,7 +157,7 @@ func TestConfigureOperationHelp(t *testing.T) {
     write.Reset()
     ConfigureOperationHelp(InitOperation, write)
     assert.Contains(t, write.String(), "初始化并添加配置项'default'")
-    assert.Contains(t, write.String(), "hcloud configure init")
+    assert.Contains(t, write.String(), util.CliShortName+" configure init")
 
     write.Reset()
     ConfigureOperationHelp(SetOperation, write)
@@ -168,17 +166,17 @@ func TestConfigureOperationHelp(t *testing.T) {
 
     write.Reset()
     ConfigureOperationHelp(ShowOperation, write)
-    assert.Contains(t, write.String(), "hcloud configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
+    assert.Contains(t, write.String(), util.CliShortName+" configure show [--cli-profile=profileName --cli-output=table --cli-query=[name,mode,accessKeyId,secretAccessKey]]")
     assert.Contains(t, write.String(), "--cli-output\n    optional    string    响应数据的输出格式[json|table|tsv]")
 
     write.Reset()
     ConfigureOperationHelp(ListOperation, write)
-    assert.Contains(t, write.String(), "hcloud configure list [--cli-output=table --cli-query=profiles]")
+    assert.Contains(t, write.String(), util.CliShortName+" configure list [--cli-output=table --cli-query=profiles]")
     assert.Contains(t, write.String(), "--cli-query\n    optional    string    筛选响应数据的JMESPath路径")
 
     write.Reset()
     ConfigureOperationHelp(DeleteOperation, write)
-    assert.Contains(t, write.String(), "hcloud configure delete --cli-profile=profileName")
+    assert.Contains(t, write.String(), util.CliShortName+" configure delete --cli-profile=profileName")
     assert.Contains(t, write.String(), "--cli-profile\n    required    string    配置项名称")
 }
 
@@ -186,7 +184,7 @@ func TestConfigureHelp(t *testing.T) {
     write.Reset()
     ConfigureHelp(write)
     assert.Contains(t, write.String(), "Description:\n  配置管理,进行配置项添加、删除和修改等操作")
-    assert.Contains(t, write.String(), "Usage:\n  hcloud configure <operation> --param1=value1 ...")
+    assert.Contains(t, write.String(), "Usage:\n  "+util.CliShortName+" configure <operation> --param1=value1 ...")
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "Available Operations:\n  init\n  set\n  list\n  show\n  delete\n  test\n")
     }
@@ -197,4 +195,12 @@ func TestShowCliInfo(t *testing.T) {
     ShowCliInfo(write)
     expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\n"
     assert.Equal(t, expect, write.String())
+    write.Reset()
+    meta.Environment = meta.G42GammaEnvironment
+    meta.SetCliName()
+    ShowCliInfo(write)
+    expect = "\nG42Cloud CLI Version " + util.CliVersion + " Copyright(C) 2020-2022 www.g42cloud.com\n\n"
+    assert.Equal(t, expect, write.String())
+    meta.Environment = meta.BetaEnvironment
+    meta.SetCliName()
 }

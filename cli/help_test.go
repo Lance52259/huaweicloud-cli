@@ -24,9 +24,9 @@ var cliHelp = `参数选项:
   --cli-region
     区域
   --cli-access-key
-    AK/SK模式时需要的参数Access Key Id,可使用` + "`hcloud configure set`" + `命令配置在文件中
+    AK/SK模式时需要的参数Access Key Id,可使用` + "`" + util.CliShortName + " configure set`" + `命令配置在文件中
   --cli-secret-key
-    AK/SK模式时需要的参数Secret Access Key,可使用` + "`hcloud configure set`" + `命令配置在文件中
+    AK/SK模式时需要的参数Secret Access Key,可使用` + "`" + util.CliShortName + " configure set`" + `命令配置在文件中
   --cli-x-auth-token
     系统颁发给IAM用户的访问令牌,承载用户的身份、权限等信息
   --cli-security-token
@@ -107,31 +107,27 @@ func TestSystemHelp(t *testing.T) {
         config.ConnectTimeoutWithCli: &meta.UserParamValue{Value: "2", HasParsed: true},
     }
     context := initializeCLIContext(&Command{isHelp: false}, write, params)
-    SystemHelp(context)
-    assert.Contains(t, write.String(), "hcloud [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]")
-    assert.Contains(t, write.String(), "hcloud ECS NovaListServers --cli-region=xxx")
-    assert.Contains(t, write.String(), "IAM")
-    if !util.IsWindows() {
-        assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log")
-        assert.Contains(t, write.String(), `运行`+"`hcloud --help`"+`获取更多的关于KooCLI的使用帮助`)
-        assert.Contains(t, write.String(), `访问'`+supportHomeUrl+`'获取更多信息`)
+    for _, env := range []string{meta.G42GammaEnvironment, meta.BetaEnvironment} {
+        write.Reset()
+        meta.Environment = env
+        meta.SetCliName()
+        SystemHelp(context)
+        assert.Contains(t, write.String(), util.CliShortName+" [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]")
+        assert.Contains(t, write.String(), util.CliShortName+" ECS NovaListServers --cli-region=xxx")
+        assert.Contains(t, write.String(), "IAM")
+        if !util.IsWindows() {
+            if meta.Environment == meta.BetaEnvironment {
+                assert.Contains(t, write.String(), "template")
+            } else {
+                assert.NotContains(t, write.String(), "template")
+            }
+            assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log")
+            assert.Contains(t, write.String(), `运行`+"`"+util.CliShortName+" --help`获取更多的关于"+util.CliName+"的使用帮助")
+            assert.Contains(t, write.String(), `访问'`+supportHomeUrl+`'获取更多信息`)
+        }
     }
 
     write.Reset()
-    meta.Environment = meta.G42GammaEnvironment
-    meta.SetCliName()
-    SystemHelp(context)
-    assert.Contains(t, write.String(), "g42 [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]")
-    assert.Contains(t, write.String(), "g42 ECS NovaListServers --cli-region=xxx")
-    assert.Contains(t, write.String(), "IAM")
-    if !util.IsWindows() {
-        assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log")
-        assert.Contains(t, write.String(), `运行`+"`g42 --help`"+`获取更多的关于G42Cloud CLI的使用帮助`)
-    }
-
-    write.Reset()
-    meta.Environment = meta.BetaEnvironment
-    meta.SetCliName()
     context.command.isHelp = true
     SystemHelp(context)
     assert.Contains(t, write.String(), "APIExplorer")
@@ -251,7 +247,7 @@ func TestGetMinValue(t *testing.T) {
 func TestMetaCmdHelp(t *testing.T) {
     write.Reset()
     MetaCmdHelp(write)
-    expect := "Description:\n  清除本地缓存\n\nUsage:\n  hcloud meta --clear\n\nParams:\n  --clear\n"
+    expect := "Description:\n  清除本地缓存\n\nUsage:\n  " + util.CliShortName + " meta --clear\n\nParams:\n  --clear\n"
     assert.Contains(t, write.String(), expect)
     if !util.IsWindows() {
         assert.Contains(t, write.String(), "Operation:\n  meta")
@@ -315,6 +311,12 @@ func TestPrintCLILogo(t *testing.T) {
     write.Reset()
     printCLILogo(write)
     assert.Contains(t, write.String(), "Welcome to KooCLI!")
+}
+
+func TestPrintG42Logo(t *testing.T) {
+    write.Reset()
+    printG42Logo(write)
+    assert.Contains(t, write.String(), "Welcome to G42Cloud CLI!")
 }
 
 func TestGetYamlName(t *testing.T) {

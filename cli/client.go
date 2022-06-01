@@ -190,9 +190,9 @@ func getUserAgentValue() string {
         return fmt.Sprintf(config.UserAgentCloudShell, util.CliVersion)
     }
     if config.IsG42Environment() {
-        config.UserAgentHcloud = "G42CLOUD-CLI/%s"
+        return fmt.Sprintf(config.UserAgentG42Cloud, util.CliVersion)
     }
-    return fmt.Sprintf(config.UserAgentHcloud, util.CliVersion)
+    return fmt.Sprintf(config.UserAgentHCloud, util.CliVersion)
 }
 
 func sendRequest(request *http.Request, retryCount int) (*http.Response, error) {
