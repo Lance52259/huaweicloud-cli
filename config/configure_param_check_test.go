@@ -6,7 +6,6 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
-    "path/filepath"
     "testing"
 )
 
@@ -134,8 +133,7 @@ func TestCheckOutputFormatParams(t *testing.T) {
 
 func TestCheckConfigureFormat(t *testing.T) {
     var paramMap meta.UserParams
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
     CheckConfigureFormat(paramMap)
     assert.True(t, true)
     configuration, err := CreateConfiguration()
@@ -145,7 +143,7 @@ func TestCheckConfigureFormat(t *testing.T) {
         assert.Nil(t, err)
         if err == nil {
             CheckConfigureFormat(paramMap)
-            util.RemovePath(configPath)
+            util.RemovePath(meta.ConfigPath)
         }
     }
 }

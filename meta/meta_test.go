@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package meta
 
 import (
@@ -15,8 +15,8 @@ import (
 func TestSetDefaultPath(t *testing.T) {
     err := SetDefaultPath()
     assert.Nil(t, err)
-    assert.Contains(t, GetLogPath(), filepath.Join(".hcloud", "log"))
-    assert.Contains(t, GetTemplateMetaPath(), filepath.Join(".hcloud", "metaRepo", "template"))
+    assert.Contains(t, GetLogPath(), filepath.Join(util.Separator+util.CliShortName, "log"))
+    assert.Contains(t, GetTemplateMetaPath(), filepath.Join(util.Separator+util.CliShortName, "metaRepo", "template"))
 }
 
 func TestClearMeta(t *testing.T) {
@@ -27,7 +27,7 @@ func TestClearMeta(t *testing.T) {
 }
 
 func TestSetMetaExpireTime(t *testing.T) {
-    EnvType = "prod"
+    Environment = InternationalEnvironment
     SetMetaExpireTime()
     for key := range cliDataExpireTime {
         if key == ParamCacheType {
@@ -37,10 +37,21 @@ func TestSetMetaExpireTime(t *testing.T) {
         }
     }
 
-    EnvType = BetaEnvironment
+    Environment = BetaEnvironment
     for key := range cliDataExpireTime {
         cliDataExpireTime[key] = 60
     }
+}
+
+func TestSetCliName(t *testing.T) {
+    Environment = G42GammaEnvironment
+    SetCliName()
+    assert.Equal(t, "g42", util.CliShortName)
+    assert.Equal(t, "G42Cloud CLI", util.CliName)
+    Environment = BetaEnvironment
+    SetCliName()
+    assert.Equal(t, "hcloud", util.CliShortName)
+    assert.Equal(t, "KooCLI", util.CliName)
 }
 
 func TestRemoveTemplate(t *testing.T) {
@@ -71,7 +82,7 @@ func TestRemoveDirIfEmpty(t *testing.T) {
     if err != nil {
         return
     }
-    testPath := filepath.Join(GetRootPath(), "test")
+    testPath := filepath.Join(RootPath, "test")
     util.RemovePath(testPath)
     err = util.MakeDirIfNotExist(testPath)
     assert.Nil(t, err)
@@ -105,7 +116,7 @@ func TestRefreshLocalCache(t *testing.T) {
     if err != nil {
         return
     }
-    endpoints := &EndpointList{Service: "test", GroupList: []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoint: "aa.xx.com"}}}
+    endpoints := &EndpointList{Service: "test", GroupList: []EndpointDefinition{{Region: "aa", GroupId: "xx", Endpoint: "test"}}}
     operations := &OperationList{ApiList: map[string]OperationDefinition{"aa": {Name: "AA", Versions: []string{"v2"}}}}
     dates := []CliData{operations, endpoints}
     var fileName string
@@ -140,4 +151,13 @@ func TestRefreshLocalCache(t *testing.T) {
         assert.True(t, os.IsNotExist(err))
     }
     util.RequestHeaderLang = tempLang
+}
+
+func TestIsBetaEnv(t *testing.T) {
+    flag := IsBetaEnv()
+    assert.True(t, flag)
+    Environment = InternationalEnvironment
+    flag = IsBetaEnv()
+    assert.False(t, flag)
+    Environment = BetaEnvironment
 }

@@ -151,7 +151,7 @@ func checkHasCliReservedParam(paramMap meta.UserParams, paramKey string, paramVa
         return
     }
     if paramValue.ParamType != meta.ApiTypeParam {
-        util.Warnln(util.GetMessageWithThreeParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, cliParamKey, paramKey, cliParamKey))
+        util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIP, cliParamKey, paramKey, cliParamKey, util.CliName))
     }
     // 同时存在cli-xx和xx参数时，xx参数默认为接口参数
     paramValue.ParamType = meta.ApiTypeParam
@@ -463,7 +463,7 @@ func (ctx *Context) addDomainIdHeader(cliRequest *meta.CLIRequest, regionValue *
         cliRequest.Headers[xDomainId] = &meta.UserParamValue{Value: ctx.profile.DomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
         return nil
     }
-    return util.UseError.FormatError(util.GetMessage(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR))
+    return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_GLOBAL_MUST_ERROR, util.CliShortName))
 }
 
 // 非全局服务的AK/SK模式时，请求头添加 "X-Project-Id"
@@ -608,22 +608,26 @@ func (ctx *Context) checkAndAddSysPlusApiParamToCtx(paramKey string, paramValue 
     return ctx.checkApiParamToCtx(paramKey, paramValue, innerParam, containsParamObject)
 }
 
-// 赋值全局变量：是否为内网（beta）环境
-func SetInnerFlag() {
-    util.InnerFlag = strings.EqualFold(meta.EnvType, meta.BetaEnvironment)
-}
-
-// 赋值support正确的文档地址
-func SetSupportAndBaseDomain() {
-    config.SupportBaseUrl = config.SupportBaseUrlCn
-    baseDomain = baseDomainCn
-    if util.Language == util.LangEn {
-        config.SupportBaseUrl = config.SupportBaseUrlEn
-        baseDomain = baseDomainEn
+// 赋值support正确的文档地址以及隐私声明的文档地址
+func SetSupportAndPrivacyStatement() {
+    if isInternational() {
+        if util.Language == util.LangCn {
+            config.SupportBaseUrl = fmt.Sprintf(config.SupportBaseUrl, "zh-cn")
+            privacyStatementUrl = fmt.Sprintf(privacyStatementUrl, "zh-cn")
+        } else {
+            config.SupportBaseUrl = fmt.Sprintf(config.SupportBaseUrl, "en-us")
+            privacyStatementUrl = fmt.Sprintf(privacyStatementUrl, "en-us")
+        }
     }
-    supportHomeUrl = config.SupportBaseUrl + "/productdesc-hcli/hcli_01.html"
-    supportJsonInputUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_05_12.html"
-    config.SupportAuthUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_09.html"
+    if config.IsG42Environment() {
+        supportHomeUrl = config.SupportBaseUrl + "/hcli_01.html"
+        supportJsonInputUrl = config.SupportBaseUrl + "/hcli_05_12.html"
+        config.SupportAuthUrl = config.SupportBaseUrl + "/hcli_09.html"
+    } else {
+        supportHomeUrl = config.SupportBaseUrl + "/productdesc-hcli/hcli_01.html"
+        supportJsonInputUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_05_12.html"
+        config.SupportAuthUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_09.html"
+    }
 }
 
 // 检查当前入参是否是CLI系统参数

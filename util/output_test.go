@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package util
 
 import (
@@ -186,7 +186,7 @@ func TestGetMaxLength(t *testing.T) {
     var val []interface{}
     val = append(append(val, paramMap1), paramMap2)
     var param = map[string]interface{}{
-        "hcloud": val,
+        CliShortName: val,
     }
     lineCols := list.New()
     for _, val := range []string{"id", "name", "enterprise_project_id", "status"} {
@@ -202,7 +202,7 @@ func TestGetMaxLength(t *testing.T) {
         cols:  lineCols,
         value: param,
         count: 2,
-        path:  "hcloud[*].",
+        path:  CliShortName + "[*].",
     }
     resultMap := getMaxLength(colParam, "output-cols")
     expectMap := map[string]int{

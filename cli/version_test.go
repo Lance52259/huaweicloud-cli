@@ -4,15 +4,14 @@ package cli
 import (
     "bytes"
     "github.com/stretchr/testify/assert"
-    "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
     "testing"
 )
 
 func TestShowVersion(t *testing.T) {
-    expect := "\nKooCLI(Koo Command Line Interface) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  hcloud version\n"
-    params := [][]string{{"hcloud", "version", paramHelp}, {"hcloud", "version", "XXX"}, {"hcloud", "version", "--XXX=XX"}}
+    expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " + util.CliShortName + " version\n"
+    params := [][]string{{util.CliShortName, "version", paramHelp}, {util.CliShortName, "version", "XXX"}, {util.CliShortName, "version", "--XXX=XX"}}
     write.Reset()
     context := initializeNewCLIContext()
     context.Write = write
@@ -33,7 +32,7 @@ func TestShowVersion(t *testing.T) {
     context.inputParams = meta.UserParams{}
     showVersion(context)
     if !util.IsWindows() {
-        assert.Equal(t, util.GetMessageWithOneParam(util.MSG_THE_CURRENT_VERSION_TIP, config.GetVersion())+"\n", context.Write.(*bytes.Buffer).String())
+        assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_THE_CURRENT_VERSION_TIP, util.CliName, util.CliVersion)+"\n", context.Write.(*bytes.Buffer).String())
     }
 }
 
@@ -60,6 +59,6 @@ func TestVersionOperationHelp(t *testing.T) {
     context.command.service = versionOperate
     context.Write = write
     versionOperationHelp(context)
-    expect := "\nKooCLI(Koo Command Line Interface) Version " + config.GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  hcloud version\n"
+    expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  打印当前版本号\n\nUsage:\n  " + util.CliShortName + " version\n"
     assert.Equal(t, expect, context.Write.(*bytes.Buffer).String())
 }

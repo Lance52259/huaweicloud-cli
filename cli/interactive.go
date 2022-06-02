@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -28,9 +28,9 @@ func execPrompt(write io.Writer) {
     p := prompt.New(
         Executor,
         PromptComplete,
-        prompt.OptionPrefix("> hcloud "),
+        prompt.OptionPrefix(fmt.Sprintf("> %s ", util.CliShortName)),
         prompt.OptionShowCompletionAtStart(),
-        prompt.OptionTitle(util.HCloud),
+        prompt.OptionTitle(util.CliShortName),
         prompt.OptionCompletionOnDown(),
         prompt.OptionMaxSuggestion(promptDefaultMaxNum),
     )
@@ -47,9 +47,9 @@ func Executor(s string) {
     previousTextLen = 0
     previousBeforeCursor = util.NullString
     previousText = util.NullString
-    cmdStr := util.HCloud
+    cmdStr := util.CliShortName
     if s != util.NullString {
-        cmdStr = util.HCloud + util.OneSpaceStr + strings.Trim(s, util.OneSpaceStr)
+        cmdStr = util.CliShortName + util.OneSpaceStr + strings.Trim(s, util.OneSpaceStr)
     }
     args, err := shlex.Split(cmdStr)
     if err != nil {
@@ -64,7 +64,7 @@ func Executor(s string) {
     iamApiHost = util.NullString
     SetCliIsMutual(args)
     config.SetLanguage()
-    SetSupportAndBaseDomain()
+    SetSupportAndPrivacyStatement()
     util.SetRequestHeaderLang()
     SetCliLogger()
     resetTimeoutMap()
@@ -94,7 +94,7 @@ func PromptComplete(d prompt.Document) []prompt.Suggest {
     }
 
     var result []prompt.Suggest
-    text := util.HCloud + util.OneSpaceStr + d.Text
+    text := util.CliShortName + util.OneSpaceStr + d.Text
     currentTextLen = len(d.Text)
     currentBeforeCursorLen = len(d.TextBeforeCursor())
 

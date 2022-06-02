@@ -39,7 +39,7 @@ func TestCalShaValue(t *testing.T) {
 }
 
 func TestGetFileMode(t *testing.T) {
-    result := getFileMode("hcloud.exe")
+    result := getFileMode(util.CliShortName + ".exe")
     assert.Equal(t, os.FileMode(0x1ed), result)
 }
 
@@ -58,7 +58,7 @@ func TestUpdateCli(t *testing.T) {
 }
 
 func TestPromptUpdate(t *testing.T) {
-    util.RemovePath(filepath.Join(meta.GetRootPath(), meta.TimeRecordFile))
+    util.RemovePath(filepath.Join(meta.RootPath, meta.TimeRecordFile))
     saveTimeRecord(networkPromptType)
     timeMessage, err := getTimeRecordMessage()
     assert.Nil(t, err)
@@ -75,4 +75,20 @@ func TestMakeTempPath(t *testing.T) {
     tempPath := makeTempPath()
     assert.NotNil(t, tempPath)
     removeTempPath(tempPath)
+}
+
+func TestUpdateOperationHelp(t *testing.T) {
+    write.Reset()
+    context := initializeNewCLIContext()
+    context.command.service = versionOperate
+    context.Write = write
+    updateOperationHelp(context)
+    result := context.Write.(*bytes.Buffer).String()
+    assert.Contains(t, result, "Copyright(C) 2020-2022")
+    assert.Contains(t, result, "将"+util.CliName+"更新到最新版本")
+    assert.Contains(t, result, util.CliShortName+" update [--cli-profile=profileName --cli-skip-secure-verify=false]")
+    assert.Contains(t, result, "--cli-skip-secure-verify")
+    assert.Contains(t, result, "--cli-profile")
+    assert.Contains(t, result, "--cli-read-timeout")
+    assert.Contains(t, result, "--cli-connect-timeout")
 }

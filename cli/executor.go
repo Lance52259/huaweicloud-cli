@@ -178,7 +178,7 @@ func isRegionValid(command *Command, region string, regionIndex int) error {
 // 判断当前region值是否包含在endpoint列表中;并给command.host赋值region对应的endpoint
 func assignHostIfRegionValid(command *Command, endpoints *meta.EndpointList, currentRegion string) bool {
     // 若调用beta环境的是IAM服务,则region正常检验,但只能使用特定region对应的host;若非此情况,可正常校验并赋值
-    if !util.InnerFlag || !strings.EqualFold(command.service, iamServer) {
+    if !meta.IsBetaEnv() || !strings.EqualFold(command.service, iamServer) {
         for _, definition := range endpoints.GroupList {
             if definition.Region == currentRegion {
                 command.host = definition.Endpoint
@@ -303,7 +303,7 @@ func doLogCmd(ctx *Context) {
     util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
     if err := getParamMapAndCheck(ctx); err != nil {
         util.Errorln(err)
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, ctx.command.service, ctx.command.operation)))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.command.service, ctx.command.operation)))
         return
     }
     if ctx.command.operation == config.ShowOperation {
@@ -332,7 +332,7 @@ func doConfigureCmd(ctx *Context) {
     util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
     if err := getParamMapAndCheck(ctx); err != nil {
         util.Errorln(err)
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, ctx.command.service, ctx.command.operation)))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.command.service, ctx.command.operation)))
         return
     }
     if operationFunc, ok := config.ConfigureOperations[ctx.command.operation]; ok {
@@ -485,9 +485,9 @@ func transArrayQueryParam(paramKey string, paramValue string, innerParam *meta.I
 func isInCustomizeBody(paramKey, paramValue string, isCustomize bool) (systemParam, both bool, err error) {
     var inputStr string
     if isCustomize {
-        util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP, paramKey, util.ParamPrefix+paramKey))
+        util.WarnWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIP, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
     } else {
-        util.WarnWithOutLineWrap(util.GetMessageWithTwoParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, paramKey, util.ParamPrefix+paramKey))
+        util.WarnWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIP, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
     }
     _, err = fmt.Scanln(&inputStr)
     if err == nil {
@@ -925,7 +925,7 @@ func processServiceCommand(context *Context) {
     // 备份customProfile值
     backProfile := context.command.customProfile
 
-    if getRegionErr == nil && internationalFlag != "true" {
+    if getRegionErr == nil && !isInternational() {
         // 通过入参构造临时profile赋值给command对象的customProfile属性用于获取元数据
         buildTempProfile(context, regionValue)
     }
@@ -955,7 +955,7 @@ func processServiceCommand(context *Context) {
         // 根据用户命令行中传入的接口名中是否有版本号，判断提示中是否添加版本信息
         if len(context.command.operation) >= len(originOperation) {
             fmt.Println()
-            util.Warnln(util.GetMessageWithTwoParam(util.MSG_API_HELP_TIP, context.command.service, context.command.operation[:len(originOperation)]))
+            util.Warnln(util.GetMessageWithThreeParam(util.MSG_API_HELP_TIP, util.CliShortName, context.command.service, context.command.operation[:len(originOperation)]))
         }
         return
     }
@@ -993,7 +993,7 @@ func buildTempProfile(context *Context, regionValue *meta.UserParamValue) {
         if err == nil {
             skipSecureVerifyValue = profile.SkipSecureVerify
         } else {
-            if util.InnerFlag {
+            if meta.IsBetaEnv() {
                 skipSecureVerifyValue = config.TrueStr
             }
         }
@@ -1053,7 +1053,7 @@ func ProcessCommand(inputCmd []string) {
 
     if strings.ToLower(command.service) == initializeOperate {
         // 若是国际化环境,不提示initializr命令
-        if internationalFlag == config.TrueStr {
+        if isInternational() {
             util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, initializeOperate))
         } else {
             devstar.ProcessInitializrCommand(inputCmd, write)
@@ -1167,10 +1167,10 @@ func doTemplate(ctx *Context) {
         return
     }
     // 若是国际化环境,不提示template命令
-    if internationalFlag == config.TrueStr {
+    if isInternational() {
         util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, ctx.command.service))
         fmt.Println()
-        util.Warnln(util.GetMessage(util.MSG_HCLOUD_HELP_TIP))
+        util.Warnln(util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
         return
     }
     if !checkMultiCmdInput(ctx.command, config.TemplateCmd) {
@@ -1187,7 +1187,7 @@ func doTemplate(ctx *Context) {
     util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
     if err := getParamMapAndCheck(ctx); err != nil {
         util.Errorln(err)
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, ctx.command.service, ctx.command.operation)))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.command.service, ctx.command.operation)))
         return
     }
     // 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
@@ -1199,4 +1199,9 @@ func doTemplate(ctx *Context) {
         operationFunc(ctx.inputParams)
         return
     }
+}
+
+// 返回是否为国际站环境（需要屏蔽template、initializr命令，避免上报用户信息）
+func isInternational() bool {
+    return meta.Environment == meta.InternationalEnvironment || config.IsG42Environment()
 }

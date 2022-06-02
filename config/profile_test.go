@@ -6,7 +6,6 @@ import (
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
     "hwcloudcli/util"
-    "path/filepath"
     "testing"
     "time"
 )
@@ -44,6 +43,10 @@ func TestProfile_IsValid(t *testing.T) {
     p = &Profile{AuthMode: meta.ObsAkSk}
     err = p.IsValid()
     assert.NotNil(t, err)
+
+    p = &Profile{AccessKeyId: "AccessKeyId", SecretAccessKey: "SecretAccessKey"}
+    err = p.IsValid()
+    assert.NotNil(t, err)
 }
 
 func TestProfile_GetEncryptToken(t *testing.T) {
@@ -66,8 +69,7 @@ func TestProfile_GetEncryptToken(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "1", string(token))
 
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestProfile_GetEncryptSecurityToken(t *testing.T) {
@@ -99,8 +101,7 @@ func TestProfile_GetEncryptSecurityToken(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, paramMap[SecurityTokenWithCli].Value, string(securityToken))
 
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestProfile_IsAKSKValid(t *testing.T) {
@@ -124,8 +125,7 @@ func TestProfile_GetEncryptSecretAccessKey(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, paramMap[SecretKey].Value, string(secretAccessKey))
 
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
@@ -139,8 +139,7 @@ func TestProfile_GetEncryptAccessKeyId(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, paramMap[AccessKey].Value, string(accessKeyId))
 
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
@@ -159,8 +158,7 @@ func TestProfile_SetEncryptSecretAccessKey(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX02", string(secretAccessKey))
 
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
@@ -188,8 +186,7 @@ func TestProfile_SetEncryptAccessKeyId(t *testing.T) {
     }
     assert.Equal(t, "TESTACCESSKEYIDXXX02", string(accessKeyId))
 
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestProfile_setEncryptSecurityToken(t *testing.T) {
@@ -231,8 +228,7 @@ func TestProfile_setEncryptSecurityToken(t *testing.T) {
         return
     }
     assert.Equal(t, "securityTokenNew", string(securityToken))
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestProfile_SetEncryptToken(t *testing.T) {
@@ -257,8 +253,7 @@ func TestProfile_SetEncryptToken(t *testing.T) {
     assert.Nil(t, err)
     assert.Equal(t, "tokenNew", string(token))
 
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    util.RemovePath(configPath)
+    util.RemovePath(meta.ConfigPath)
 }
 
 func TestCreateProfile(t *testing.T) {

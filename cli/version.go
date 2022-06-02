@@ -15,7 +15,7 @@ func showVersion(ctx *Context) {
     if !versionCmdParamValid(ctx) {
         return
     }
-    util.InfoWrite(ctx.Write, util.GetMessageWithOneParam(util.MSG_THE_CURRENT_VERSION_TIP, config.GetVersion()))
+    util.InfoWrite(ctx.Write, util.GetMessageWithTwoParam(util.MSG_THE_CURRENT_VERSION_TIP, util.CliName, util.CliVersion))
 }
 
 // 校验version命令的参数是否合法
@@ -42,6 +42,5 @@ func versionOperationHelp(ctx *Context) {
     config.ShowCliInfo(ctx.Write)
     util.WritePrint(ctx.Write, "%s%s\n", config.Description, config.Colon)
     versionTip := util.GetMessage(util.MSG_VERSION_USAGE_TIP)
-    versionCommand := "hcloud version"
-    fmt.Fprint(ctx.Write, config.FormatPrintWithOutParam(versionTip, versionCommand))
+    fmt.Fprint(ctx.Write, config.FormatPrintWithOutParam(versionTip, fmt.Sprintf("%s version", util.CliShortName)))
 }

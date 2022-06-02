@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package main
 
 import (
@@ -14,23 +14,22 @@ import (
 
 func initCli() error {
     util.SetCLIWorkMode(os.Args)
+    meta.SetCliName()
+    // 设置可执行文件全路径  记录日志用全路径
+    if err := util.SetCliAbsPath(); err != nil {
+        return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_FIND_HCLOUD_ERROR, util.CliShortName))
+    }
     if err := meta.SetDefaultPath(); err != nil {
         return fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_CURRENT_USER_HOME_ERROR, err.Error()))
     }
-    util.RemovePath(filepath.Join(meta.GetRootPath(), "history.log"))
-    util.RemovePath(filepath.Join(meta.GetMetadataPath(), "custom") + string(os.PathSeparator))
+    util.RemovePath(filepath.Join(meta.RootPath, "history.log"), filepath.Join(meta.GetMetadataPath(), "custom")+string(os.PathSeparator))
     meta.SetMetaExpireTime()
-    cli.SetInnerFlag()
     cli.SetCliIsMutual(os.Args)
     config.SetLanguage()
-    cli.SetSupportAndBaseDomain()
+    cli.SetSupportAndPrivacyStatement()
     util.SetRequestHeaderLang()
     debug.SetTraceback("crash")
     cli.SetCliLogger()
-    // 设置可执行文件全路径  记录日志用全路径
-    if err := util.SetCliAbsPath(); err != nil {
-        return fmt.Errorf(util.GetMessage(util.MSG_FIND_HCLOUD_ERROR))
-    }
     return nil
 }
 

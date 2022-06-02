@@ -2,6 +2,7 @@
 package config
 
 import (
+    "fmt"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/meta"
@@ -57,20 +58,19 @@ func TestShowLogConfig(t *testing.T) {
     ShowLogConfig(write)
     expect := "{\n  \"maxFileSize\": 10,\n  \"maxFileNum\": 3,\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30\n}\n"
     assert.Equal(t, expect, write.String())
-    util.RemovePath(filepath.Join(meta.GetRootPath(), util.CliLogConfigName))
+    util.RemovePath(filepath.Join(meta.RootPath, util.CliLogConfigName))
 }
 
 func TestLogOperationHelp(t *testing.T) {
     write.Reset()
     LogOperationHelp(write)
-    expect := "\nKooCLI(Koo Command Line Interface) Version " + GetVersion() + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  配置或查看日志相关参数\n\nUsage:\n" +
-        "  hcloud log <operation>\n\nAvailable Operations:\n"
+    expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  " +
+        "配置或查看日志相关参数\n\nUsage:\n  " + util.CliShortName + " log <operation>\n\nAvailable Operations:\n"
     if util.IsWindows() {
         assert.Equal(t, expect, write.String())
     } else {
         assert.Equal(t, expect+"  set\n  show\n", write.String())
     }
-
 }
 
 func TestLogDetailOperationHelp(t *testing.T) {
@@ -88,11 +88,11 @@ Params:
     optional    int       日志文件保留时间(天)(0表示永久保留)
 `
     assert.Contains(t, write.String(), "Description:\n  配置日志相关参数")
-    assert.Contains(t, write.String(), "Usage:\n  hcloud log set --level=info --param1=value1 ...")
+    assert.Contains(t, write.String(), fmt.Sprintf("Usage:\n  %s log set --level=info --param1=value1 ...", util.CliShortName))
     assert.Contains(t, write.String(), expect)
 
     write.Reset()
     LogDetailOperationHelp(ShowOperation, write)
     assert.Contains(t, write.String(), "Description:\n  列出所有日志相关参数")
-    assert.Contains(t, write.String(), "Usage:\n  hcloud log show")
+    assert.Contains(t, write.String(), fmt.Sprintf("Usage:\n  %s log show", util.CliShortName))
 }

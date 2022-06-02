@@ -84,7 +84,7 @@ func (cl *CliLogger) Write(bytes []byte) (int, error) {
         Warnln(GetMessageWithOneParam(MSG_WRITE_LOG_TO_FILE_ERROR, err.Error()))
         return len(bytes), nil
     }
-    filename := filepath.Join(cl.Path, CliLogFileName)
+    filename := filepath.Join(cl.Path, fmt.Sprintf(CliLogFileName, CliShortName))
 
     // 检查 log.file的大小是否超过限制
     if info, err := os.Stat(filename); err == nil {
@@ -129,7 +129,7 @@ func (cl *CliLogger) removeUnnecessaryFile() {
 
     var fileList []string
     for _, fi := range logFile {
-        if fi.IsDir() || !strings.HasPrefix(fi.Name(), CliLogFileName) {
+        if fi.IsDir() || !strings.HasPrefix(fi.Name(), fmt.Sprintf(CliLogFileName, CliShortName)) {
             continue
         }
         nameList := strings.Split(fi.Name(), Separator)
@@ -213,21 +213,28 @@ func SetCLIWorkMode(commandStr []string) {
 }
 
 // 当不存在dir时创建一个名为dir的目录
-func MakeDirIfNotExist(dir string) error {
-    if _, err := os.Stat(dir); os.IsNotExist(err) {
-        // 给当前用户读写执行权限，不给group和other任何权限
-        err = os.MkdirAll(dir, 0700)
-        if err != nil {
-            if os.IsPermission(err) {
-                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, dir))
+func MakeDirIfNotExist(dirs ...string) error {
+    for _, dir := range dirs {
+        if _, err := os.Stat(dir); os.IsNotExist(err) {
+            // 给当前用户读写执行权限，不给group和other任何权限
+            err = os.MkdirAll(dir, 0700)
+            if err != nil {
+                return handleError(err, dir)
             }
-            if strings.Contains(err.Error(), NoSpaceToWritStr) {
-                return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, dir))
-            }
-            return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, dir, err.Error()))
         }
     }
     return nil
+}
+
+// 根据error的不同提示不同的错误
+func handleError(err error, dir string) error {
+    if os.IsPermission(err) {
+        return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, dir))
+    }
+    if strings.Contains(err.Error(), NoSpaceToWritStr) {
+        return fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, dir))
+    }
+    return fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, dir, err.Error()))
 }
 
 // 获取cli命令文件的绝对路径
@@ -237,7 +244,7 @@ func SetCliAbsPath() error {
     // 执行命令时的绝对路径
     CliHome, err = filepath.Abs(filepath.Dir(cmd))
     if err != nil {
-        CLIDebug("Failed to obtain KooCLI path.")
+        CLIDebug(fmt.Sprintf("Failed to obtain %s path.", CliShortName))
         return err
     }
     cliName := filepath.Base(cmd)
@@ -248,10 +255,10 @@ func SetCliAbsPath() error {
     // 在cliHome下 查找文件是否存在
     _, err = os.Stat(CliFileAbsPath)
     if err == nil || !os.IsNotExist(err) {
-        RemovePath(filepath.Join(CliHome, hCloudOld))
+        RemovePath(filepath.Join(CliHome, fmt.Sprintf(cliOld, CliShortName)))
         return nil
     }
-    CLIDebug("KooCLI does not exist in current path.")
+    CLIDebug(fmt.Sprintf("%s does not exist in current path.", CliShortName))
     // 不存在则需从path中查找 windows不区分大小写，linux为大写PATH
     pathArray := strings.Split(os.Getenv(pathEnvironmentVar), string(os.PathListSeparator))
     for _, path := range pathArray {
@@ -260,9 +267,9 @@ func SetCliAbsPath() error {
         _, err := os.Stat(CliFileAbsPath)
 
         if err == nil || !os.IsNotExist(err) {
-            RemovePath(filepath.Join(CliHome, hCloudOld))
+            RemovePath(filepath.Join(CliHome, fmt.Sprintf(cliOld, CliShortName)))
             return nil
         }
     }
-    return fmt.Errorf("can't find KooCLI")
+    return fmt.Errorf("can't find %s", CliShortName)
 }

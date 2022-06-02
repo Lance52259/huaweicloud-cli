@@ -26,9 +26,9 @@ func FormatOutput(outputInfo *Output, result string, write io.Writer) {
     }
     if outputInfo.Query == NullString {
         if outputInfo.Format == TableFormat || outputInfo.Format == TsvFormat {
-            outputInfo.Query = HCloud
+            outputInfo.Query = CliShortName
             data = map[string]interface{}{
-                HCloud: data,
+                CliShortName: data,
             }
         } else {
             FormatPrintJsonResult(originValue, write)

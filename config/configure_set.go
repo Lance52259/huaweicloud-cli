@@ -8,7 +8,6 @@ import (
     "hwcloudcli/util"
     "io/ioutil"
     "os"
-    "path/filepath"
     "strings"
     "time"
 )
@@ -168,13 +167,13 @@ func writeConfigureFileToLocal(filename string, data []byte, perm os.FileMode) e
     err := ioutil.WriteFile(filename, data, perm)
     if err != nil {
         if os.IsPermission(err) {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.GetRootPath()))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.RootPath))
         }
         if os.IsNotExist(err) {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.GetRootPath()))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.RootPath))
         }
         if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.GetRootPath()))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.RootPath))
         }
         return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
     }
@@ -212,16 +211,15 @@ func saveConfiguration(configuration Configuration) error {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR)))
         return util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
     }
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    if err = ioutil.WriteFile(configPath, configBytes, 0600); err != nil {
+    if err = ioutil.WriteFile(meta.ConfigPath, configBytes, 0600); err != nil {
         if os.IsPermission(err) {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, configPath))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_PERMISSION_ERROR, meta.ConfigPath))
         }
         if os.IsNotExist(err) {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, configPath))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_DIR_NOT_EXIST_ERROR, meta.ConfigPath))
         }
         if strings.Contains(err.Error(), util.NoSpaceToWritStr) {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, configPath))
+            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_NO_SPACE_ERROR, meta.ConfigPath))
         }
         return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_SAVE_CONFIG_CONFIGURATION_WRITE_FILE_ERROR, err.Error()))
     }
@@ -251,8 +249,7 @@ func SetConfigure(paramMap meta.UserParams) {
 func Set(paramMap meta.UserParams) (bool, error) {
     _, profileName := GetReservedParamValue(paramMap, ProfileField)
     var configuration Configuration
-    configPath := filepath.Join(meta.GetRootPath(), configFile)
-    if _, err := os.Stat(configPath); os.IsNotExist(err) {
+    if _, err := os.Stat(meta.ConfigPath); os.IsNotExist(err) {
         configuration, err = CreateConfiguration()
         if err != nil {
             util.CliLogError(fmt.Sprint(util.CliError, err.Error()))

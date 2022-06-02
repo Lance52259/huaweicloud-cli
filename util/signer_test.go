@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package util
 
 import (
@@ -8,20 +8,22 @@ import (
 )
 
 func TestGetCredentialAKSK(t *testing.T) {
-    url := "https://hwcloudclitest.br-iaas-odin1.xxxxxxxx.com:8443/HWCloudCliTest"
+    url := "https://test.endpoint:8443/HWCloudCliTest"
     request, err := http.NewRequest("GET", url, nil)
-    if err == nil {
-        err = GetCredentialAKSK(request, []byte("test"), []byte(NullString), []byte(NullString))
-        assert.NotNil(t, err)
-        err = GetCredentialAKSK(request, []byte(NullString), []byte("test"), []byte( NullString))
-        assert.NotNil(t, err)
-        err = GetCredentialAKSK(request, []byte("test"), []byte("test"), []byte(NullString))
-        assert.Nil(t, err)
-        assert.Len(t, request.Header, 2)
-        err = GetCredentialAKSK(request, []byte("test"), []byte("test"), []byte("test"))
-        assert.Nil(t, err)
-        assert.Len(t, request.Header, 3)
+    assert.Nil(t, err)
+    if err != nil {
+        return
     }
+    err = GetCredentialAKSK(request, []byte("test"), []byte(NullString), []byte(NullString))
+    assert.NotNil(t, err)
+    err = GetCredentialAKSK(request, []byte(NullString), []byte("test"), []byte( NullString))
+    assert.NotNil(t, err)
+    err = GetCredentialAKSK(request, []byte("test"), []byte("test"), []byte(NullString))
+    assert.Nil(t, err)
+    assert.Len(t, request.Header, 2)
+    err = GetCredentialAKSK(request, []byte("test"), []byte("test"), []byte("test"))
+    assert.Nil(t, err)
+    assert.Len(t, request.Header, 3)
 }
 
 func TestHmacSha1(t *testing.T) {
@@ -33,11 +35,11 @@ func TestHmacSha1(t *testing.T) {
 }
 
 func TestGetBucketName(t *testing.T) {
-    host := "https://bucket.obs.cn-north-1.xxxxxx.com/object.txt"
+    host := "https://bucket.obs.xxxxxx/object.txt"
     result := getBucketName(host)
     assert.Equal(t, "bucket", result)
 
-    host = "https://obs.cn-north-1.xxxxxx.com/object.txt"
+    host = "https://obs.xxxxxx/object.txt"
     result = getBucketName(host)
     assert.Equal(t, NullString, result)
 
@@ -47,9 +49,8 @@ func TestGetBucketName(t *testing.T) {
 }
 
 func TestGetCanonicalizeResource(t *testing.T) {
-
     var url string
-    url = "https://bucket.obs.cn-north-1.myhuaweicloud.com/object.txt"
+    url = "https://bucket.obs.test.myhuaweicloud.com/object.txt"
     request, err := http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
     if err != nil {
@@ -58,7 +59,7 @@ func TestGetCanonicalizeResource(t *testing.T) {
     dstUrl := getCanonicalizeResource(request.URL)
     assert.Equal(t, "/bucket/object.txt", dstUrl)
 
-    url = "https://bucket.obs.cn-north-1.myhuaweicloud.com"
+    url = "https://bucket.obs.test.myhuaweicloud.com"
     request, err = http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
     if err != nil {
@@ -67,7 +68,7 @@ func TestGetCanonicalizeResource(t *testing.T) {
     dstUrl = getCanonicalizeResource(request.URL)
     assert.Equal(t, "/bucket/", dstUrl)
 
-    url = "https://obs.cn-north-1.myhuaweicloud.com"
+    url = "https://obs.test.myhuaweicloud.com"
     request, err = http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
     if err != nil {
@@ -76,7 +77,7 @@ func TestGetCanonicalizeResource(t *testing.T) {
     dstUrl = getCanonicalizeResource(request.URL)
     assert.Equal(t, "/", dstUrl)
 
-    url = "https://bucket.obs.cn-north-1.myhuaweicloud.com/object.txt?acl"
+    url = "https://bucket.obs.test.myhuaweicloud.com/object.txt?acl"
     request, err = http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
     if err != nil {
@@ -85,7 +86,7 @@ func TestGetCanonicalizeResource(t *testing.T) {
     dstUrl = getCanonicalizeResource(request.URL)
     assert.Equal(t, "/bucket/object.txt?acl", dstUrl)
 
-    url = "https://bucket.obs.cn-north-1.myhuaweicloud.com/object.txt?key1=value1&key2=value2"
+    url = "https://bucket.obs.test.myhuaweicloud.com/object.txt?key1=value1&key2=value2"
     request, err = http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
     if err != nil {
@@ -162,7 +163,7 @@ func TestGetCanonicalizeHeader(t *testing.T) {
 
     inputHeaders[headerDateObs] = []string{"Tue, 15 Oct 2015 07:20:09 GMT"}
     inputHeaders[HeaderStsTokenObs] = []string{"YwkaRTbdY8g7q"}
-    inputHeaders[HeaderHost] = []string{"bucket.obs.cn-north-4.myhuaweicloud.com"}
+    inputHeaders[HeaderHost] = []string{"bucket.obs.test.myhuaweicloud.com"}
     inputHeaders["x-obs-meta-name"] = []string{"name1", "name2"}
 
     dstHeader = getCanonicalizeHeader(inputHeaders)
@@ -173,15 +174,14 @@ func TestGetCanonicalizeHeader(t *testing.T) {
 func TestGetStringToSign(t *testing.T) {
     method := "GET"
     canonicalizeHeader := "Header"
-    canonicalizeUrl := "https://cli-test2.obs.cn-north-1.myhuaweicloud.com/"
+    canonicalizeUrl := "https://test.endpoint/"
     result := getStringToSign(method, canonicalizeHeader, canonicalizeUrl)
-    expected := "GET\nHeader\nhttps://cli-test2.obs.cn-north-1.myhuaweicloud.com/"
+    expected := "GET\nHeader\nhttps://test.endpoint/"
     assert.Equal(t, expected, result)
 }
 
 func TestGetCredentialOBSAKSK(t *testing.T) {
-
-    url := "https://cli-test2.obs.cn-north-1.myhuaweicloud.com/"
+    url := "https://test.endpoint/"
     request, err := http.NewRequest("GET", url, nil)
     assert.Nil(t, err)
     if err != nil {

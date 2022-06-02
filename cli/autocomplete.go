@@ -618,7 +618,7 @@ func ParseCompletion(line, point string) *Complete {
             args = append(args[:i], args[i+1:]...)
         }
     }
-    // 去除命令行中的“hcloud”
+    // 去除命令行中的cli name
     args = args[1:]
     return &Complete{
         CurrentArgs: current,

@@ -20,7 +20,7 @@ import (
 func templateHelp(write io.Writer) {
     config.ShowCliInfo(write)
     templateTip := util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)
-    templateCommand := "hcloud template <operation> --param1=value1 ..."
+    templateCommand := util.CliShortName + " template <operation> --param1=value1 ..."
     fmt.Fprint(write, config.FormatPrint(config.FormatWithOperations, templateTip, templateCommand, config.AvailableOperation))
     for _, cmd := range config.TemplateCmd {
         util.NoteWrite(write, util.SpaceStr+cmd)
@@ -38,7 +38,7 @@ func templateOperationHelp(operation string, write io.Writer) {
 
 func templateListHelp(write io.Writer) {
     templateListTip := util.GetMessage(util.MSG_TEMPLATE_LIST_USAGE_TIP)
-    templateListCommand := "hcloud template list [--cli-output=table --cli-query=templates]"
+    templateListCommand := util.CliShortName + " template list [--cli-output=table --cli-query=templates]"
     fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, templateListTip, templateListCommand, config.Params))
     printTemplateParamHelp(write, config.TemplateListParams)
 }
@@ -67,7 +67,7 @@ func printTemplateParamHelp(write io.Writer, templateParams []string) {
 
 func templateDownloadHelp(write io.Writer) {
     templateDownloadTip := util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_USAGE_TIP)
-    templateDownloadCommand := "hcloud template download --template-id=templateId [--download-path=downloadPath]"
+    templateDownloadCommand := util.CliShortName + " template download --template-id=templateId [--download-path=downloadPath]"
     fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, templateDownloadTip, templateDownloadCommand, config.Params))
     printTemplateParamHelp(write, config.TemplateDownloadParams)
 }

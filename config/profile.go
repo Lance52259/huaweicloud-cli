@@ -25,11 +25,11 @@ type Profile struct {
     ReadTimeout      int           `json:"readTimeout"`
     ConnectTimeout   int           `json:"connectTimeout"`
     RetryCount       int           `json:"retryCount"`
-    AgencyDomainId   string         `json:"agencyDomainId"`
-    AgencyDomainName string         `json:"agencyDomainName"`
-    AgencyName       string         `json:"agencyName"`
-    SourceProfile    string         `json:"sourceProfile"`
-    CustomParam      Customs        `json:"customParam,omitempty"`
+    AgencyDomainId   string        `json:"agencyDomainId"`
+    AgencyDomainName string        `json:"agencyDomainName"`
+    AgencyName       string        `json:"agencyName"`
+    SourceProfile    string        `json:"sourceProfile"`
+    CustomParam      Customs       `json:"customParam,omitempty"`
     config           *Configuration // all profile set
 }
 
@@ -49,11 +49,7 @@ func (p Profile) GetEncryptToken() ([]byte, error) {
     if err != nil {
         return nil, err
     }
-    plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
-    if err != nil {
-        return nil, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
-    }
-    return plainText, nil
+    return util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 }
 
 // 设置profile的token
@@ -199,7 +195,7 @@ func (p Profile) GetProjectId() (string, error) {
     }
     plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
     if err != nil {
-        return util.NullString, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
+        return util.NullString, err
     }
     return string(plainText), nil
 }
@@ -257,11 +253,7 @@ func (p Profile) GetEncryptSecurityToken() ([]byte, error) {
     if err != nil {
         return nil, err
     }
-    plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
-    if err != nil {
-        return nil, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
-    }
-    return plainText, nil
+    return util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 }
 
 // 设置加密的custom参数值
@@ -286,11 +278,7 @@ func (p Profile) GetEncryptCustomValue(customValue string) ([]byte, error) {
     if err != nil {
         return nil, err
     }
-    plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
-    if err != nil {
-        return nil, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
-    }
-    return plainText, nil
+    return util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 }
 
 // 获取解密后的AK
@@ -302,11 +290,7 @@ func (p Profile) GetEncryptAccessKeyId() ([]byte, error) {
     if err != nil {
         return nil, err
     }
-    plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
-    if err != nil {
-        return nil, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
-    }
-    return plainText, nil
+    return util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
 }
 
 // 设置profile的AKSK,校验并加密AK和SK
@@ -341,7 +325,7 @@ func (p *Profile) GetEncryptSecretAccessKey() ([]byte, error) {
     }
     plainText, err := util.AesDecrypt(bytes, []byte(p.config.Crypter), []byte(p.config.Nonce), util.GCM)
     if err != nil {
-        return nil, fmt.Errorf(util.GetMessage(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR))
+        return nil, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, util.CliShortName))
     }
     return plainText, nil
 }
@@ -364,7 +348,7 @@ func (p Profile) IsAgencyValid() bool {
 // 校验各模式下的参数
 func (p Profile) IsValid() error {
     if len(p.AuthMode) == 0 {
-        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, p.ProfileName, p.ProfileName))
+        return fmt.Errorf(util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, p.ProfileName, util.CliShortName, p.ProfileName))
     }
     switch p.AuthMode {
     case meta.Agency:

@@ -2,6 +2,8 @@
 package util
 
 import (
+    "errors"
+    "fmt"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "io/ioutil"
@@ -10,9 +12,23 @@ import (
     "testing"
 )
 
+var logPath string
+var LogFileName string
+
+func TestMain(m *testing.M) {
+    homePath, err := GetHomePath()
+    if err != nil {
+        return
+    }
+    logPath = filepath.Join(homePath, Separator+CliShortName, "log")
+    LogFileName = fmt.Sprintf(CliLogFileName, CliShortName)
+    exitCode := m.Run()
+    os.Exit(exitCode)
+}
+
 func TestNewDefaultLogger(t *testing.T) {
-    result := NewDefaultLogger(CliLogFileName)
-    assert.Equal(t, CliLogFileName, result.Path)
+    result := NewDefaultLogger(logPath)
+    assert.Equal(t, logPath, result.Path)
     assert.Equal(t, int64(20), result.MaxFileSize)
     assert.Equal(t, saveAllFiles, result.MaxFileNum)
     assert.Equal(t, logrus.ErrorLevel, result.LogLevel)
@@ -20,19 +36,13 @@ func TestNewDefaultLogger(t *testing.T) {
 }
 
 func TestNewCliLogger(t *testing.T) {
-    defaultLogger := NewDefaultLogger(CliLogFileName)
+    defaultLogger := NewDefaultLogger(logPath)
     NewCliLogger(defaultLogger)
     assert.Equal(t, defaultLogger, CliLog.Out)
     assert.Equal(t, logrus.ErrorLevel, CliLog.Level)
 }
 
 func TestWrite(t *testing.T) {
-    homePath, err := GetHomePath()
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    logPath := filepath.Join(homePath, ".hcloud", "log")
     defaultLogger := NewDefaultLogger(logPath)
     defaultLogger.MaxFileNum = 3
     defaultLogger.MaxFileSize = 20
@@ -43,16 +53,10 @@ func TestWrite(t *testing.T) {
         return
     }
     assert.Equal(t, 4, lenByte)
-    RemovePath(filepath.Join(logPath, CliLogFileName))
+    RemovePath(filepath.Join(logPath, LogFileName))
 }
 
 func TestCliLogInfo(t *testing.T) {
-    homePath, err := GetHomePath()
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    logPath := filepath.Join(homePath, ".hcloud", "log")
     defaultLogger := NewDefaultLogger(logPath)
     NewCliLogger(defaultLogger)
     CliLogInfo("----i am an info----")
@@ -80,16 +84,13 @@ func TestCliLogErrorAndPrintln(t *testing.T) {
 }
 
 func TestRemoveUnnecessaryFile(t *testing.T) {
-    homePath, err := GetHomePath()
-    assert.Nil(t, err)
-    logPath := filepath.Join(homePath, ".hcloud", "log")
     RemovePath(logPath)
-    err = MakeDirIfNotExist(logPath)
+    err := MakeDirIfNotExist(logPath)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    fileNames := []string{filepath.Join(logPath, CliLogFileName), filepath.Join(logPath, CliLogFileName+".1"), filepath.Join(logPath, CliLogFileName+".2"), filepath.Join(logPath, CliLogFileName+".3")}
+    fileNames := []string{filepath.Join(logPath, LogFileName), filepath.Join(logPath, LogFileName+".1"), filepath.Join(logPath, LogFileName+".2"), filepath.Join(logPath, LogFileName+".3")}
     for _, file := range fileNames {
         logfile, err := os.OpenFile(file, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
         assert.Nil(t, err)
@@ -123,7 +124,7 @@ func TestRemoveUnnecessaryFile(t *testing.T) {
 
 func TestSetCLIWorkMode(t *testing.T) {
     DebugMode = false
-    SetCLIWorkMode([]string{"hcloud", "HWCloudCliTest", "AddResource", "--debug"})
+    SetCLIWorkMode([]string{CliShortName, "HWCloudCliTest", "AddResource", "--debug"})
     assert.True(t, DebugMode)
     DebugMode = false
 }
@@ -143,6 +144,20 @@ func TestMakeDirIfNotExist(t *testing.T) {
     if err == nil || !os.IsNotExist(err) {
         RemovePath(curDir)
     }
+}
+
+func TestHandleError(t *testing.T) {
+    errMessage := os.ErrPermission
+    err := handleError(errMessage, "test")
+    assert.Error(t, fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_PERMISSION_ERROR, "dir")), err)
+
+    errMessage = errors.New("no space left on device")
+    err = handleError(errMessage, "test")
+    assert.Error(t, fmt.Errorf(GetMessageWithOneParam(MSG_CACHE_MAKE_DIR_NO_SPACE_ERROR, "test")), err)
+
+    errMessage = errors.New("new error")
+    err = handleError(errMessage, "test")
+    assert.Error(t, fmt.Errorf(GetMessageWithTwoParam(MSG_CACHE_MAKE_DIR_NOT_EXIST_ERROR, "test", err.Error())), err)
 }
 
 func TestSetCliAbsPath(t *testing.T) {

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2020. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2020-2022. All rights reserved.
 package util
 
 import (
@@ -38,7 +38,6 @@ func AesGcmEncrypt(plainText, key, nonce []byte) ([]byte, error) {
 
 // AES解密
 func AesGcmDecrypt(cryptData, key, nonce []byte) ([]byte, error) {
-
     if len(cryptData) == 0 {
         return nil, fmt.Errorf("cryptData is empty")
     }
@@ -74,7 +73,11 @@ func AesEncrypt(plainText, CryptKey, nonceStr []byte, mode AesMode) ([]byte, err
 func AesDecrypt(cryptData, CryptKey, nonceStr []byte, mode AesMode) ([]byte, error) {
     switch mode {
     case GCM:
-        return AesGcmDecrypt(cryptData, CryptKey, nonceStr)
+        bytes, err := AesGcmDecrypt(cryptData, CryptKey, nonceStr)
+        if err != nil {
+            return nil, fmt.Errorf(GetMessageWithOneParam(MSG_READ_CONFIG_CONFIGURATION_DESTROYED_ERROR, CliShortName))
+        }
+        return bytes, nil
     default:
         return cryptData, nil
     }

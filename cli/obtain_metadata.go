@@ -218,7 +218,7 @@ func getProductTemplate(command *Command) (*meta.ApiDefinition, error) {
 
     remoteApiDef, err := getApiDetailsFromRemote(command, operationSplits)
     if err == nil {
-        remoteApiDef.CLIVersion = config.GetVersion()
+        remoteApiDef.CLIVersion = util.CliVersion
         servicePath := meta.GetServicePath(command.service)
         err = util.MakeDirIfNotExist(servicePath)
         if err == nil {

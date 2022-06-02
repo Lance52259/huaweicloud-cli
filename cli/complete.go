@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -30,7 +30,7 @@ func openAutoComplete() {
         return
     }
     for _, i := range installers {
-        err = i.InstallCompletion(util.HCloud, bin)
+        err = i.InstallCompletion(util.CliShortName, bin)
         if err != nil {
             util.Errorln(err)
             return
@@ -40,14 +40,14 @@ func openAutoComplete() {
     util.CliLogInfo(util.GetMessage(util.MSG_SET_COMMAND_AUTO_COMPLETE_SUCCESS))
 }
 
-// 获取hcloud的绝对路径和用户的环境文件
+// 获取cli工具的绝对路径和用户的环境文件
 func getInstallers() ([]completionInstaller, string, error) {
     var err error
     var installers []completionInstaller
     var bin string
     bin, err = getCliPath()
     if err != nil {
-        return installers, bin, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, util.HCloud))
+        return installers, bin, fmt.Errorf(util.GetMessageWithOneParam(util.MSG_GET_BINARY_PATH_ERROR, util.CliShortName))
     }
     installers, err = getCompleteBash()
     if err != nil {
@@ -65,11 +65,11 @@ func closeAutoComplete() {
         return
     }
     if len(installers) <= 0 {
-        util.UseError.Errorln(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR))
+        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName))
         return
     }
     for _, i := range installers {
-        err = i.UninstallCompletion(util.HCloud, bin)
+        err = i.UninstallCompletion(util.CliShortName, bin)
         if err != nil {
             util.Errorln(err)
             return
@@ -103,7 +103,7 @@ func (b bashInstaller) InstallCompletion(cmd, bin string) error {
 func (b bashInstaller) UninstallCompletion(cmd, bin string) error {
     completeCmd := b.cmd(cmd, bin)
     if !lineInFile(b.shellPath, completeCmd) {
-        return util.UseError.FormatError(util.GetMessage(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR))
+        return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_COMMAND_AUTO_COMPLETE_UNSET_ERROR, util.CliShortName))
     }
 
     err := removeContentFromFile(b.shellPath, completeCmd)
@@ -122,7 +122,7 @@ func (bashInstaller) cmd(command, bin string) string {
 func autoCompleteHelp(write io.Writer) {
     config.ShowCliInfo(write)
     completeTip := util.GetMessage(util.MSG_AUTO_COMPLETE_HELP_TIP)
-    completeCommand := "hcloud auto-complete <operation>"
+    completeCommand := util.CliShortName + " auto-complete <operation>"
     fmt.Fprint(write, config.FormatPrint(config.FormatWithOperations, completeTip, completeCommand, config.AvailableOperation))
     for _, completeOperation := range config.CompleteCmd {
         util.NoteWrite(write, util.SpaceStr+completeOperation)
@@ -141,17 +141,17 @@ func autoCompleteOperationHelp(operation string, write io.Writer) {
 
 func autoCompleteOnHelp(write io.Writer) {
     completeOnTip := util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)
-    completeOnCommand := "hcloud auto-complete on"
+    completeOnCommand := util.CliShortName + " auto-complete on"
     fmt.Fprint(write, config.FormatPrintWithOutParam(completeOnTip, completeOnCommand))
 }
 
 func autoCompleteOffHelp(write io.Writer) {
     completeOffTip := util.GetMessage(util.MSG_AUTO_COMPLETE_OFF_USAGE_TIP)
-    completeOffCommand := "hcloud auto-complete off"
+    completeOffCommand := util.CliShortName + " auto-complete off"
     fmt.Fprint(write, config.FormatPrintWithOutParam(completeOffTip, completeOffCommand))
 }
 
-// 获取util.HCloud文件路径
+// 获取cli二进制文件路径
 func getCliPath() (string, error) {
     bin, err := os.Executable()
     if err != nil {

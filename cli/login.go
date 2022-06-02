@@ -122,7 +122,7 @@ func buildIAMCommand(apiName string, iamContext *Context, regionValue *meta.User
             Scheme: tagHttps, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8",
         }}}
     region := regionValue
-    if util.InnerFlag {
+    if meta.IsBetaEnv() {
         region = &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
     }
     if iamApiHost == util.NullString {

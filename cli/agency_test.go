@@ -7,7 +7,6 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
-    "path/filepath"
     "testing"
 )
 
@@ -122,10 +121,7 @@ func prepareContextForAgencyProfileTest() *Context {
 }
 
 func TestCreateAndSetProfileByAgency_UserProfile(t *testing.T) {
-    cipherPath := filepath.Join(meta.GetRootPath(), "cipher.json")
-    configPath := filepath.Join(meta.GetRootPath(), "config.json")
-    rootPath := filepath.Join(meta.GetRootPath(), "root")
-    util.RemovePath(cipherPath, configPath, rootPath)
+    util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     profile := &config.Profile{}
@@ -210,7 +206,7 @@ func TestChangeAgencyProfileToTokenProfile(t *testing.T) {
     cliContext.command.customProfile = &config.Profile{ProfileName: "agency", Region: defaultRegionValue, AgencyDomainId: "domainIdxxxxxxxxxxxxxxxxxxxxx001", AgencyName: "TEST", SourceProfile: "testBB"}
     err := changeAgencyProfileToTokenProfile(cliContext, regionValue)
     assert.NotNil(t, err)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, "agency", "agency")))
+    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_CONFIG_PROFILE_INVALID_ERROR, "agency", util.CliShortName, "agency")))
     cliContext.command.customProfile.AuthMode = meta.Agency
     err = changeAgencyProfileToTokenProfile(cliContext, regionValue)
     assert.NotNil(t, err)
