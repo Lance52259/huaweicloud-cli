@@ -619,9 +619,15 @@ func SetSupportAndPrivacyStatement() {
             privacyStatementUrl = fmt.Sprintf(privacyStatementUrl, "en-us")
         }
     }
-    supportHomeUrl = config.SupportBaseUrl + "/productdesc-hcli/hcli_01.html"
-    supportJsonInputUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_05_12.html"
-    config.SupportAuthUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_09.html"
+    if config.IsG42Environment() {
+        supportHomeUrl = config.SupportBaseUrl + "/hcli_01.html"
+        supportJsonInputUrl = config.SupportBaseUrl + "/hcli_05_12.html"
+        config.SupportAuthUrl = config.SupportBaseUrl + "/hcli_09.html"
+    } else {
+        supportHomeUrl = config.SupportBaseUrl + "/productdesc-hcli/hcli_01.html"
+        supportJsonInputUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_05_12.html"
+        config.SupportAuthUrl = config.SupportBaseUrl + "/usermanual-hcli/hcli_09.html"
+    }
 }
 
 // 检查当前入参是否是CLI系统参数

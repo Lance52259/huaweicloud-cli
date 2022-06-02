@@ -119,7 +119,7 @@ var (
     LogPath                 string
     MetadataPath            string
     TemplatePath            string
-    CipherPath              string
+    RootsFilePath           string
     ConfigPath              string
     RootKeyPath             string
     Environment                   = BetaEnvironment

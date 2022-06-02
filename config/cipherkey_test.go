@@ -27,7 +27,7 @@ func TestCreateCipherKey(t *testing.T) {
 func TestLoadCipherKey(t *testing.T) {
     var cipher CipherKey
 
-    util.RemovePath(meta.CipherPath, meta.RootKeyPath)
+    util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
     cipherKey, err := LoadCipherKey()
     assert.Nil(t, err)
     cipher.CreateTime = cipherKey.CreateTime
@@ -35,7 +35,7 @@ func TestLoadCipherKey(t *testing.T) {
     cipher.CryptComponent = cipherKey.CryptComponent
 
     assert.Equal(t, cipher, cipherKey)
-    util.RemovePath(meta.CipherPath, meta.RootKeyPath)
+    util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
 }
 
 func TestGetCipherKey(t *testing.T) {
@@ -53,7 +53,7 @@ func TestGetCipherKey(t *testing.T) {
     cipher.CryptComponent = cipherKey.CryptComponent
 
     assert.Equal(t, cipher, cipherKey)
-    util.RemovePath(meta.CipherPath, meta.RootKeyPath)
+    util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
 }
 
 func TestReadRootKeys(t *testing.T) {
@@ -61,13 +61,13 @@ func TestReadRootKeys(t *testing.T) {
     result, err := readRootKeys(cipherKey)
     assert.Nil(t, err)
     assert.NotNil(t, result)
-    util.RemovePath(meta.CipherPath, meta.RootKeyPath)
+    util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
 }
 
 func TestSaveCipherKey(t *testing.T) {
     cipherKey, _ := createCipherKey()
 
-    _, err := os.Stat(meta.CipherPath)
+    _, err := os.Stat(meta.RootsFilePath)
     if err != nil {
         assert.True(t, os.IsNotExist(err))
     }
@@ -75,7 +75,7 @@ func TestSaveCipherKey(t *testing.T) {
     err = saveCipherKey(cipherKey)
     assert.Nil(t, err)
 
-    _, err = os.Stat(meta.CipherPath)
+    _, err = os.Stat(meta.RootsFilePath)
 
     if err == nil {
         assert.False(t, os.IsNotExist(err))
@@ -119,7 +119,7 @@ func TestCreateRootFile(t *testing.T) {
 func TestUpdateCipher(t *testing.T) {
     util.SetCliLoggerFormat("configure", SetOperation)
     var cipher CipherKey
-    util.RemovePath(meta.CipherPath, meta.RootKeyPath)
+    util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
 
     cipher, err := LoadCipherKey()
     if err == nil {
@@ -129,7 +129,7 @@ func TestUpdateCipher(t *testing.T) {
         UpdateCipher()
     }
 
-    util.RemovePath(meta.CipherPath, meta.RootKeyPath)
+    util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
 }
 
 func TestResetRootKey(t *testing.T) {

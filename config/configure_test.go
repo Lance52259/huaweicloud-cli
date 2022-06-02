@@ -35,7 +35,7 @@ func TestCreateConfiguration(t *testing.T) {
 }
 
 func TestGetConfiguration(t *testing.T) {
-    util.RemovePath(meta.CipherPath, meta.ConfigPath, meta.RootKeyPath)
+    util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
     config, err := GetConfiguration()
     assert.NotNil(t, err)
     assert.Equal(t, Configuration{}, config)
@@ -91,9 +91,9 @@ func TestNormalInit(t *testing.T) {
     p, paramMap := getProfileAndParamMapForTest(profileName, []byte(accessKey), []byte("TestSecretKeyIDxxxxxxxxxxxXXXXXXXXXXXX01"))
     configuration := getConfigurationWithProfile(profileName, p)
 
-    isPathExist := IsPathExist(meta.CipherPath, meta.ConfigPath, meta.RootKeyPath)
+    isPathExist := IsPathExist(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
     if isPathExist {
-        util.RemovePath(meta.CipherPath, meta.ConfigPath, meta.RootKeyPath)
+        util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
     }
     // 初始化一个含有default profile的configuration
     NormalInit(paramMap)
@@ -250,7 +250,7 @@ func TestShow(t *testing.T) {
         ProfileField: &meta.UserParamValue{Value: "test", HasParsed: true},
     }
     Show(params)
-    util.RemovePath(meta.CipherPath, meta.ConfigPath, meta.RootKeyPath)
+    util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
     assert.True(t, true)
 }
 
@@ -477,7 +477,7 @@ func TestSourceProfileValid(t *testing.T) {
 }
 
 func TestClearAllConfigure(t *testing.T) {
-    for _, path := range []string{meta.CipherPath, meta.ConfigPath, meta.RootKeyPath} {
+    for _, path := range []string{meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath} {
         err := os.RemoveAll(path)
         assert.Nil(t, err)
         if err != nil {
@@ -485,7 +485,7 @@ func TestClearAllConfigure(t *testing.T) {
         }
     }
     clearAllConfigure(meta.UserParams{})
-    for _, path := range []string{meta.CipherPath, meta.ConfigPath, meta.RootKeyPath} {
+    for _, path := range []string{meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath} {
         _, err := os.Stat(path)
         assert.NotNil(t, err)
         if err != nil {
@@ -496,7 +496,7 @@ func TestClearAllConfigure(t *testing.T) {
 
 func TestClearConfigureError(t *testing.T) {
     clearConfigureError(meta.RootKeyPath)
-    clearConfigureError(meta.CipherPath)
+    clearConfigureError(meta.RootsFilePath)
     clearConfigureError(meta.ConfigPath)
 }
 

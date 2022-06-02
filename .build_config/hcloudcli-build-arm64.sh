@@ -8,7 +8,7 @@ flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/config.Dep
 export GOPROXY=${goProxy}
 export GONOSUMDB=*
 
-if [ ${Environment} == "intl" ];then
+if [ ${Environment} == "intl" ]; then
   mv README-EN.md README.md
 elif [ ${Environment} == "g42" ]; then
   mv README-G42.md README.md
@@ -17,7 +17,7 @@ else
 fi
 
 cliName="hcloud"
-if [ ${Environment} == "g42" ];then
+if [ ${Environment} == "g42" ]; then
   cliName="g42"
 fi
 
@@ -26,7 +26,7 @@ cd ./cmd/hcloud
 CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-extldflags \"-Wl,-z,now\" ${flags}" -o  ../../${cliName}
 strip ../../${cliName}
 cd ../../
-if [ ${Environment} == "beta" ];then
+if [ ${Environment} == "beta" ]; then
 	tar zcvf ${Package_NAME}-mac-arm64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
 	sha256sum ${Package_NAME}-mac-arm64-beta.tar.gz > ${Package_NAME}-mac-arm64-beta.tar.gz.sha256
 else
@@ -40,7 +40,7 @@ cd ./cmd/hcloud
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-linkmode=external -extldflags \"-Wl,-z,now\" ${flags}" -o  ../../${cliName}
 strip ../../${cliName}
 cd ../../
-if [ ${Environment} == "beta" ];then
+if [ ${Environment} == "beta" ]; then
 	tar zcvf ${Package_NAME}-linux-arm64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
 	sha256sum ${Package_NAME}-linux-arm64-beta.tar.gz > ${Package_NAME}-linux-arm64-beta.tar.gz.sha256
 else

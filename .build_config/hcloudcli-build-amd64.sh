@@ -16,7 +16,7 @@ sed -i "s/PUBLIC_KEY_TOKEN/${publicKey}/g" ${WORK_SPACE}/cmd/hcloud/ico.manifest
 rm -rf ${WORK_SPACE}/cmd/hcloud/hcloud.ico
 rm -rf ${WORK_SPACE}/cmd/hcloud/ico.manifest
 
-if [ ${Environment} == "intl" ];then
+if [ ${Environment} == "intl" ]; then
   mv README-EN.md README.md
 elif [ ${Environment} == "g42" ]; then
   mv README-G42.md README.md
@@ -25,7 +25,7 @@ else
 fi
 
 cliName="hcloud"
-if [ ${Environment} == "g42" ];then
+if [ ${Environment} == "g42" ]; then
   cliName="g42"
 fi
 
@@ -34,22 +34,21 @@ cd ./cmd/hcloud
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-extldflags \"-Wl,-z,now\" ${flags}" -o ../../${cliName}.exe
 
 cd ../../
-if [ ${Environment} == "beta" ];then
+if [ ${Environment} == "beta" ]; then
 	zip ${Package_NAME}-windows-amd64-beta.zip ${cliName}.exe README.md OpenSourceSoftwareNotice.md
 	sha256sum ${Package_NAME}-windows-amd64-beta.zip > ${Package_NAME}-windows-amd64-beta.zip.sha256
 else
 	zip ${Package_NAME}-windows-amd64.zip ${cliName}.exe README.md OpenSourceSoftwareNotice.md
 	sha256sum ${Package_NAME}-windows-amd64.zip > ${Package_NAME}-windows-amd64.zip.sha256
 fi
-rm -f ./${cliName}.exe
+rm -rf ./${cliName}.exe ./cmd/hcloud/hcloud.syso
 
 echo "Building project for macOS AMD..."
 cd ./cmd/hcloud
-rm -rf hcloud.syso
 CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-extldflags \"-Wl,-z,now\" ${flags}" -o ../../${cliName}
 strip ../../${cliName}
 cd ../../
-if [ ${Environment} == "beta" ];then
+if [ ${Environment} == "beta" ]; then
 	tar zcvf ${Package_NAME}-mac-amd64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
 	sha256sum ${Package_NAME}-mac-amd64-beta.tar.gz > ${Package_NAME}-mac-amd64-beta.tar.gz.sha256
 else
@@ -60,10 +59,10 @@ rm -f ./${cliName}
 
 echo "Building project for Linux AMD..."
 cd ./cmd/hcloud
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-linkmode=external -extldflags \"-Wl,-z,now\" ${flags}" -o ../../hcloud
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 CGO_CFLAGS="-D_FORTIFY_SOURCE=2 -O2 -ftrapv" go build -buildmode=pie -ldflags "-linkmode=external -extldflags \"-Wl,-z,now\" ${flags}" -o ../../${cliName}
 strip ../../${cliName}
 cd ../../
-if [ ${Environment} == "beta" ];then
+if [ ${Environment} == "beta" ]; then
 	tar zcvf ${Package_NAME}-linux-amd64-beta.tar.gz ${cliName} README.md OpenSourceSoftwareNotice.md
 	sha256sum ${Package_NAME}-linux-amd64-beta.tar.gz > ${Package_NAME}-linux-amd64-beta.tar.gz.sha256
 else

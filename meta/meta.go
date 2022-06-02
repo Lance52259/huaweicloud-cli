@@ -36,7 +36,7 @@ func SetDefaultPath() error {
     TemplatePath = filepath.Join(GetMetadataPath(), TemplateMeta)
     LogPath = filepath.Join(RootPath, logPathName)
     _ = util.MakeDirIfNotExist(RootPath, MetadataPath, TemplatePath, LogPath)
-    CipherPath = filepath.Join(RootPath, cipherFile)
+    RootsFilePath = filepath.Join(RootPath, cipherFile)
     ConfigPath = filepath.Join(RootPath, configFile)
     RootKeyPath = filepath.Join(RootPath, cipherRoot)
     return nil

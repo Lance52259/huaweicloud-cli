@@ -579,26 +579,25 @@ func TestSetSupportAndPrivacyStatement(t *testing.T) {
     assert.Equal(t, "/usermanual-hcli/hcli_05_12.html", supportJsonInputUrl)
     assert.Equal(t, "/usermanual-hcli/hcli_09.html", config.SupportAuthUrl)
 
-    meta.Environment = meta.InternationalEnvironment
+    meta.Environment = meta.G42GammaEnvironment
     config.SupportBaseUrl = "intl/%s"
     privacyStatementUrl = "intl/%s"
     tempLanguage := util.Language
     util.Language = util.LangCn
     SetSupportAndPrivacyStatement()
-    assert.Equal(t, "intl/zh-cn/productdesc-hcli/hcli_01.html", supportHomeUrl)
-    assert.Equal(t, "intl/zh-cn/usermanual-hcli/hcli_05_12.html", supportJsonInputUrl)
-    assert.Equal(t, "intl/zh-cn/usermanual-hcli/hcli_09.html", config.SupportAuthUrl)
+    assert.Equal(t, "intl/zh-cn/hcli_01.html", supportHomeUrl)
+    assert.Equal(t, "intl/zh-cn/hcli_05_12.html", supportJsonInputUrl)
+    assert.Equal(t, "intl/zh-cn/hcli_09.html", config.SupportAuthUrl)
     assert.Equal(t, "intl/zh-cn", privacyStatementUrl)
 
     config.SupportBaseUrl = "intl/%s"
     privacyStatementUrl = "intl/%s"
     util.Language = util.LangEn
     SetSupportAndPrivacyStatement()
-    assert.Equal(t, "intl/en-us/productdesc-hcli/hcli_01.html", supportHomeUrl)
-    assert.Equal(t, "intl/en-us/usermanual-hcli/hcli_05_12.html", supportJsonInputUrl)
-    assert.Equal(t, "intl/en-us/usermanual-hcli/hcli_09.html", config.SupportAuthUrl)
+    assert.Equal(t, "intl/en-us/hcli_01.html", supportHomeUrl)
+    assert.Equal(t, "intl/en-us/hcli_05_12.html", supportJsonInputUrl)
+    assert.Equal(t, "intl/en-us/hcli_09.html", config.SupportAuthUrl)
     assert.Equal(t, "intl/en-us", privacyStatementUrl)
-
     util.Language = tempLanguage
     meta.Environment = meta.BetaEnvironment
 }

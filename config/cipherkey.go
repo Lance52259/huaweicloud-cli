@@ -35,7 +35,7 @@ func createCipherKey() (CipherKey, error) {
 // 获取根密匙
 func LoadCipherKey() (CipherKey, error) {
     var cipherKey CipherKey
-    if _, err := os.Stat(meta.CipherPath); os.IsNotExist(err) {
+    if _, err := os.Stat(meta.RootsFilePath); os.IsNotExist(err) {
         cipherKey, err = createCipherKey()
         if err != nil {
             util.CLIDebug("Failed to create configuration file.")
@@ -50,7 +50,7 @@ func LoadCipherKey() (CipherKey, error) {
         return cipherKey, nil
     }
 
-    err := setCipherKeyRoots(meta.CipherPath, &cipherKey)
+    err := setCipherKeyRoots(meta.RootsFilePath, &cipherKey)
     return cipherKey, err
 }
 
@@ -78,14 +78,14 @@ func setCipherKeyRoots(path string, cipherKey *CipherKey) error {
 
 func getCipherKey() (CipherKey, error) {
     var cipherKey CipherKey
-    if _, err := os.Stat(meta.CipherPath); err != nil {
+    if _, err := os.Stat(meta.RootsFilePath); err != nil {
         if os.IsPermission(err) {
             return cipherKey, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_READ_CONFIG_OTHER_FILE_DIR_PERMISSION_ERROR, meta.RootPath))
         }
         return cipherKey, util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_NOT_EXIST_ERROR, util.CliShortName))
     }
 
-    err := setCipherKeyRoots(meta.CipherPath, &cipherKey)
+    err := setCipherKeyRoots(meta.RootsFilePath, &cipherKey)
     return cipherKey, err
 }
 
@@ -119,7 +119,7 @@ func saveCipherKey(cipherKey CipherKey) error {
         util.CliLogError(fmt.Sprint(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR)))
         return util.CliError.FormatError(util.GetMessage(util.MSG_SAVE_CONFIG_CONFIGURATION_FORMAT_ERROR))
     }
-    return writeConfigureFileToLocal(meta.CipherPath, cipherBytes, 0400)
+    return writeConfigureFileToLocal(meta.RootsFilePath, cipherBytes, 0400)
 }
 
 func createRootCipher() (bytes.Buffer, [4]string, error) {
@@ -179,7 +179,7 @@ func createRootFile(parentPath string, dir string, filename string, data string)
 
 // 密匙组件超时时更新密匙
 func UpdateCipher() {
-    if _, err := os.Stat(meta.CipherPath); os.IsNotExist(err) {
+    if _, err := os.Stat(meta.RootsFilePath); os.IsNotExist(err) {
         return
     }
 
@@ -240,10 +240,10 @@ func rollback() {
     rootKeyPathBak := filepath.Join(meta.RootPath, cipherRootBak)
     cipherFilePathBak := filepath.Join(meta.RootPath, cipherFileBak)
 
-    util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.CipherPath)
+    util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
     util.RenamePath(configPathBak, meta.ConfigPath)
     util.RenamePath(rootKeyPathBak, meta.RootKeyPath)
-    util.RenamePath(cipherFilePathBak, meta.CipherPath)
+    util.RenamePath(cipherFilePathBak, meta.RootsFilePath)
 }
 
 func resetRootKey() (CipherKey, error) {
@@ -256,7 +256,7 @@ func resetRootKey() (CipherKey, error) {
     }
 
     cipherFilePathBak := filepath.Join(meta.RootPath, cipherFileBak)
-    err = os.Rename(meta.CipherPath, cipherFilePathBak)
+    err = os.Rename(meta.RootsFilePath, cipherFilePathBak)
     if err != nil {
         util.CLIDebug("Failed to rename file. Current name: cipher.json")
         util.RemovePath(meta.RootKeyPath)
@@ -266,9 +266,9 @@ func resetRootKey() (CipherKey, error) {
 
     cipherKey, err = LoadCipherKey()
     if err != nil {
-        util.RemovePath(meta.RootKeyPath, meta.CipherPath)
+        util.RemovePath(meta.RootKeyPath, meta.RootsFilePath)
         util.RenamePath(rootPathBak, meta.RootKeyPath)
-        util.RenamePath(cipherFilePathBak, meta.CipherPath)
+        util.RenamePath(cipherFilePathBak, meta.RootsFilePath)
     }
     return cipherKey, err
 }

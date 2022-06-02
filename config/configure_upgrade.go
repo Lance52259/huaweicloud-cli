@@ -109,7 +109,7 @@ func upgradeOldConf(configuration Configuration) (Configuration, error) {
         return configuration, util.CliError.FormatError(err)
     }
     if err = saveConfiguration(configuration); err != nil {
-        util.RemovePath(meta.CipherPath, meta.RootKeyPath)
+        util.RemovePath(meta.RootsFilePath, meta.RootKeyPath)
         util.RenamePath(configPathBak, meta.ConfigPath)
     }
     return configuration, err

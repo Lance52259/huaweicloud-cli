@@ -255,7 +255,7 @@ func SetCliAbsPath() error {
     // 在cliHome下 查找文件是否存在
     _, err = os.Stat(CliFileAbsPath)
     if err == nil || !os.IsNotExist(err) {
-        RemovePath(filepath.Join(CliHome, fmt.Sprint(cliOld, CliShortName)))
+        RemovePath(filepath.Join(CliHome, fmt.Sprintf(cliOld, CliShortName)))
         return nil
     }
     CLIDebug(fmt.Sprintf("%s does not exist in current path.", CliShortName))
@@ -267,7 +267,7 @@ func SetCliAbsPath() error {
         _, err := os.Stat(CliFileAbsPath)
 
         if err == nil || !os.IsNotExist(err) {
-            RemovePath(filepath.Join(CliHome, fmt.Sprint(cliOld, CliShortName)))
+            RemovePath(filepath.Join(CliHome, fmt.Sprintf(cliOld, CliShortName)))
             return nil
         }
     }

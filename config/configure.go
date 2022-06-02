@@ -182,7 +182,7 @@ func NormalInit(paramMap meta.UserParams) {
     configuration.modifyProfile(profile)
     configuration.CurrentProfile = DefaultProfile
     if err = saveConfiguration(configuration); err != nil {
-        util.RemovePath(meta.CipherPath, meta.ConfigPath, meta.RootKeyPath)
+        util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
         util.Errorln(err.Error())
         return
     }
@@ -202,7 +202,7 @@ func GetConfiguration() (Configuration, error) {
         return configuration, util.UseError.FormatError(err)
     }
     saveFlag := assignDefaultValue(&configuration)
-    _, err = os.Stat(meta.CipherPath)
+    _, err = os.Stat(meta.RootsFilePath)
 
     // 给盐值赋值安全随机数
     nonceStr := configuration.Nonce
@@ -306,13 +306,13 @@ func InteractiveInitConfig(params meta.UserParams) {
         util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
         return
     }
-    if IsPathExist(meta.CipherPath, meta.ConfigPath, meta.RootKeyPath) {
+    if IsPathExist(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath) {
         if !IsMutual {
             if !isNeedInit() {
                 return
             }
         } else {
-            util.RemovePath(meta.CipherPath, meta.ConfigPath, meta.RootKeyPath)
+            util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
             IsMutual = false
         }
     }
@@ -359,7 +359,7 @@ func isNeedInit() bool {
         util.Warnln(util.GetMessage(util.MSG_CANCELED_INITIALIZE))
         return false
     }
-    util.RemovePath(meta.CipherPath, meta.ConfigPath, meta.RootKeyPath)
+    util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
     return true
 }
 
@@ -685,7 +685,7 @@ func Delete(paramMap meta.UserParams) {
 func deleteProfile(configuration Configuration, profileName string) {
     configuration.deleteProfile(profileName)
     if configuration.isEmpty() {
-        util.RemovePath(meta.CipherPath, meta.ConfigPath, meta.RootKeyPath)
+        util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
         util.Infoln(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
         util.CliLogInfo(util.GetMessage(util.MSG_CONFIG_PROFILE_DELETE_SUCCESS))
     } else {
@@ -707,7 +707,7 @@ func deleteProfile(configuration Configuration, profileName string) {
 func clearAllConfigure(paramMap meta.UserParams) {
     var needRemovePath []string
     var notExistPathNum int
-    for _, path := range []string{meta.CipherPath, meta.ConfigPath, meta.RootKeyPath} {
+    for _, path := range []string{meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath} {
         _, err := os.Stat(path)
         if err != nil && os.IsNotExist(err) {
             notExistPathNum++

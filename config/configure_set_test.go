@@ -20,7 +20,7 @@ func TestSetLanguage(t *testing.T) {
     util.RemovePath(meta.ConfigPath)
     SetLanguage()
     assert.Equal(t, util.LangCn, util.Language)
-    util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.CipherPath)
+    util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
 }
 
 func TestAutoSetMode(t *testing.T) {

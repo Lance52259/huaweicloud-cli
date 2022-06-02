@@ -8,12 +8,12 @@ echo "Building version.txt..."
 echo "${Release_Version}" >> version.txt
 
 installFileName="hcloud_install.sh"
-if [ ${Environment} == "g42" ];then
+if [ ${Environment} == "g42" ]; then
   installFileName="g42_install.sh"
 fi
 
 sed -i "s/DEPOSITORY/$(echo ${Depository//\//\\\/})/g" ./${installFileName}
-if [ ${Environment} == "beta" ];then
+if [ ${Environment} == "beta" ]; then
 	sed -i "s/64.tar/64-beta.tar/g" ./${installFileName}
 	sed -i "s/curl/curl --insecure/g" ./${installFileName}
 fi

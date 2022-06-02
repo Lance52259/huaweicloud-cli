@@ -121,7 +121,7 @@ func prepareContextForAgencyProfileTest() *Context {
 }
 
 func TestCreateAndSetProfileByAgency_UserProfile(t *testing.T) {
-    util.RemovePath(meta.CipherPath, meta.ConfigPath, meta.RootKeyPath)
+    util.RemovePath(meta.RootsFilePath, meta.ConfigPath, meta.RootKeyPath)
     cliContext := prepareContextForAgencyProfileTest()
     regionValue := &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
     profile := &config.Profile{}
