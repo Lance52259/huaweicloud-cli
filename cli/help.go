@@ -11,7 +11,6 @@ import (
     "sort"
     "strconv"
     "strings"
-    "time"
 )
 
 func optionHelp(write io.Writer, flag bool) {
@@ -49,7 +48,7 @@ func serviceSupport(context *Context) {
         util.Errorln(err.Error())
         return
     }
-    serviceDefinitionList, _, err := getAllService(false)
+    serviceDefinitionList, err := getAllServices(context.command.isAutoComplete)
     if err != nil {
         util.Errorln(err.Error())
         return
@@ -99,7 +98,7 @@ func SystemHelp(context *Context) {
 }
 
 func getSysCommandByEnv() []string {
-    if !isInternational() {
+    if !config.IsInternational() {
         return systemCommand
     }
     // 若是国际化环境,不提示template命令
@@ -122,12 +121,11 @@ func printCLILogo(write io.Writer) {
 }
 
 func printG42Logo(write io.Writer) {
-    util.WritePrint(write, "%s\n", "   _ ___   ___ _  ____   ___  _                    _        __ _ _     _____")
-    util.WritePrint(write, "%s\n", " / __ __| / _  |__ _  |/ __ _| \\                  | |     / __ _| \\   |_ _ _|")
-    util.WritePrint(write, "%s\n", "| |  ___ / / | |____| | /    | |    ___  _   _   _| |    | /    | |     | |")
-    util.WritePrint(write, "%s\n", "| | |__ | /__| |  __ _| |    | |   / _ \\| | | |/ _` |    | |    | |     | |")
-    util.WritePrint(write, "%s\n", "| |___| |_ __  | |____| \\__ _| |__( (_) ) |_| | (_| |    | \\__ _| |___ _|_|_")
-    util.WritePrint(write, "%s\n\n", " \\_ __|_|    |_|_ ____|\\__ __|__ _/\\___/\\___,_|\\___/|     \\___ _|___ _|_____|")
+    util.WritePrint(write, "%s\n", "  ____ _  _  ____   ____ _                 _    ____ _     ___ ")
+    util.WritePrint(write, "%s\n", " / ___| || ||___ \\ / ___| | ___  _   _  __| |  / ___| |   |_ _|")
+    util.WritePrint(write, "%s\n", "| |  _| || |_ __) | |   | |/ _ \\| | | |/ _` | | |   | |    | |")
+    util.WritePrint(write, "%s\n", "| |_| |__   _/ __/| |___| | (_) | |_| | (_| | | |___| |___ | |")
+    util.WritePrint(write, "%s\n\n", " \\____|  |_||_____|\\____|_|\\___/ \\__,_|\\__,_|  \\____|_____|___|")
     util.WritePrint(write, "%s\n\n", "Welcome to G42Cloud CLI!")
 
 }
@@ -353,25 +351,45 @@ func getMinValue(a, b int) int {
 }
 
 // 输出meta命令的帮助信息
-func MetaCmdHelp(write io.Writer) {
+func metaCmdHelp(write io.Writer) {
     config.ShowCliInfo(write)
-    util.WritePrint(write, "%s%s\n", config.Operation, config.Colon)
-    util.NoteWrite(write, util.SpaceStr+metaOperate)
-    desc := config.Description + config.Colon
-    tip := util.SpaceStr + util.GetMessage(util.MSG_META_USAGE_TIP)
-    usage := config.Usage + config.Colon
-    command := util.SpaceStr + util.CliShortName + " meta --clear"
-    param := config.Params + config.Colon
-    clear := util.SpaceStr + clear
-    util.WritePrint(write, "\n%s\n%s\n\n%s\n%s\n\n%s\n%s\n", desc, tip, usage, command, param, clear)
+    completeTip := util.GetMessage(util.MSG_META_USAGE_TIP)
+    completeCommand := "hcloud meta <operation>"
+    fmt.Fprint(write, config.FormatPrint(config.FormatWithOperations, completeTip, completeCommand, config.AvailableOperation))
+    for _, command := range config.MetaCmd {
+        util.NoteWrite(write, util.SpaceStr+command)
+    }
 }
 
-func writeLocalCache(fileName string, items []meta.ServiceDefinition) {
-    serviceList := &meta.ServiceList{}
-    serviceList.UpdateTime = time.Now().Unix()
-    serviceList.Items = items
-    newCache := meta.NewFileCache(meta.ServiceCacheType, fileName, serviceList, true)
-    newCache.Write()
+// meta命令级帮助信息
+func metaOperationHelp(operation string, write io.Writer) {
+    config.ShowCliInfo(write)
+    util.WritePrint(write, "%s%s\n", config.Description, config.Colon)
+    if operationFunc, ok := metaOperationHelpMap[operation]; ok {
+        operationFunc(write)
+        return
+    }
+}
+
+// 打印meta clear命令的帮助信息
+func metaClearHelp(write io.Writer) {
+    metaClearTip := util.GetMessage(util.MSG_META_CLEAR_USAGE_TIP)
+    metaClearCommand := "hcloud meta clear"
+    fmt.Fprint(write, config.FormatPrintWithOutParam(metaClearTip, metaClearCommand))
+}
+
+// 打印meta download命令的帮助信息
+func metaDownloadHelp(write io.Writer) {
+    metaDownloadTip := util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIP)
+    metaDownloadCommand := "hcloud meta download [--cli-profile=profileName --cli-skip-secure-verify=false]"
+    fmt.Fprint(write, config.FormatPrint(config.FormatWithParams, metaDownloadTip, metaDownloadCommand, config.Params))
+    reservedParamOptions := config.GetSysParamDescTip()
+    for _, param := range config.MetaDownloadParams {
+        if standardParamWithCli, ok := config.ReservedParamLib[param]; ok {
+            param = standardParamWithCli
+        }
+        config.PrintCliParamTipWhenHelp(write, param, reservedParamOptions)
+    }
 }
 
 // 最新版本的API不带 version 标志,旧的API带上version标志 例如 createInstance 有三个版本
@@ -393,7 +411,7 @@ func apiDefinitionValid(fileCache *meta.FileCache) bool {
 }
 
 // 根据接口名，语言拼接本地yaml文件的文件名
-func getYamlName(operation []string, isMultiple, isOrigin bool) (string, error) {
+func getYamlName(operation []string, isMultiple, offlineFlag bool) (string, error) {
     if isMultiple {
         if len(operation) < MultiOperStandardLen {
             // 如果服务是多版本服务，则接口调用时必须传入版本信息
@@ -401,12 +419,12 @@ func getYamlName(operation []string, isMultiple, isOrigin bool) (string, error) 
         }
         // 只有"多版本服务"的文件名才需要拼接版本号；若给"非多版本服务"拼接了版本号,反而无法拿到对应文件
         // 入参的版本中可能存在“：”, 不能把“：”作为文件名的一部分，所以将版本信息的“：”全部替换为“@”
-        if isOrigin {
+        if offlineFlag {
             return fmt.Sprintf("%s_%s_origin_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang()), nil
         }
         return fmt.Sprintf("%s_%s_%s.yaml", operation[0], strings.ReplaceAll(operation[1], config.Colon, atSign), getLangFormHeaderLang()), nil
     }
-    if isOrigin {
+    if offlineFlag {
         return fmt.Sprintf("%s_origin_%s.yaml", operation[0], getLangFormHeaderLang()), nil
     }
     return fmt.Sprintf("%s_%s.yaml", operation[0], getLangFormHeaderLang()), nil

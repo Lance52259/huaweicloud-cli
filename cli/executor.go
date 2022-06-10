@@ -16,6 +16,8 @@ import (
     "path/filepath"
     "strconv"
     "strings"
+    "sync"
+    "time"
 )
 
 // 获取文件目录和文件名
@@ -121,170 +123,75 @@ func initObsOperation(command *Command) {
     }
 }
 
-func constructCommand(command *Command, region *meta.UserParamValue, regionIndex int) error {
+func constructCommand(command *Command, currentRegionValue *meta.UserParamValue, currentRegionKey string) error {
     command.commandType = service
     var err error
-    if err = isRegionValid(command, region.Value, regionIndex); err != nil {
+    if err = isRegionValid(command, currentRegionValue.Value, currentRegionKey); err != nil {
         return err
     }
-    if command.definition, err = getProductTemplate(command); err != nil {
+    if command.definition, err = getApiDetails(command); err != nil {
         util.CliLogError(err)
         return err
     }
-    // yaml不以reigon区分,则无法从中获取host,需要手动赋值来自于endpoints的command.host
+    // yaml不以region区分,则无法从中获取host,需要手动赋值来自于endpoints的command.host
     command.definition.Request.Host = command.host
     command.setServiceCustomOperation()
     return nil
 }
 
-// 校验获取的region是否当前接口可用
-func isRegionValid(command *Command, region string, regionIndex int) error {
-    if region == util.NullString {
-        if command.isHelp {
-            return nil
-        }
-        if regionIndex == config.CliRegionInCommandMark {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.RegionWithCli))
-        }
-        if regionIndex != config.IndexInitValue {
-            return util.UseError.FormatError(util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.Region))
-        }
-        return util.UseError.FormatError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
-    }
-    endpointList, isLocal, err := getServiceEndpoints(command)
-    if err != nil {
-        util.CliLogError(err)
-        return err
-    }
-
-    if assignHostIfRegionValid(command, endpointList, region) {
-        return nil
-    }
-    if !isLocal {
-        return getRegionErrorMessage(endpointList, regionIndex)
-    }
-    remoteEndpointList, err := getEndpointsFromRemote(command)
-    if err != nil {
-        util.CliLogError(err)
-        return err
-    }
-    meta.RefreshLocalCache(command.service, meta.EndpointCacheType, remoteEndpointList)
-    if assignHostIfRegionValid(command, remoteEndpointList, region) {
-        return nil
-    }
-    return getRegionErrorMessage(remoteEndpointList, regionIndex)
-}
-
-// 判断当前region值是否包含在endpoint列表中;并给command.host赋值region对应的endpoint
-func assignHostIfRegionValid(command *Command, endpoints *meta.EndpointList, currentRegion string) bool {
-    // 若调用beta环境的是IAM服务,则region正常检验,但只能使用特定region对应的host;若非此情况,可正常校验并赋值
-    if !meta.IsBetaEnv() || !strings.EqualFold(command.service, iamServer) {
-        for _, definition := range endpoints.GroupList {
-            if definition.Region == currentRegion {
-                command.host = definition.Endpoint
-                return true
-            }
-        }
-        return false
-    }
-    // 若调用beta环境的是IAM服务,则region正常检验,但只能使用特定region对应的host
-    var regionValid bool
-    for _, definition := range endpoints.GroupList {
-        if definition.Region == currentRegion {
-            regionValid = true
-        }
-        if definition.Region == defaultRegionValue {
-            command.host = definition.Endpoint
-            if regionValid {
-                break
-            }
-        }
-    }
-    return regionValid
-}
-
-// 获取region报错信息
-func getRegionErrorMessage(endpoints *meta.EndpointList, regionIndex int) error {
-    regions := getRegionsFromEndpoints(endpoints)
-    if regionIndex != config.RegionInCommandMark {
-        // 如果有cli-region标识，提示cli-region参数不正确
-        return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED,
-            config.RegionWithCli, util.NewlineSeparator+strings.Join(regions, util.NewlineSeparator)))
-    }
-    return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region,
-        util.NewlineSeparator+strings.Join(regions, util.NewlineSeparator)))
-}
-
 // 获取region参数；cli-region优先；region次之；没有region相关参数时获取cli-profile参数值，profile次之；都没有的时候读取当前profile的region值
-// int返回值：-2标识其来自于命令行中的--cli-region；-1标识其来自于配置项；0标识其来自于命令行中的--region
-func getRegionForYaml(command *Command, params meta.UserParams) (*meta.UserParamValue, int, error) {
+// string返回值：cli-region标识其来自于命令行中的--cli-region；空字符串标识其来自于配置项；region标识其来自于命令行中的--region
+func getRegionForYaml(command *Command, params meta.UserParams) (*meta.UserParamValue, string, error) {
     regionKey, regionValue := config.GetReservedParamValueAndWarning(params, config.Region, command.isAutoComplete)
     if (regionKey == config.RegionWithCli && regionValue.Value != util.NullString) ||
         (regionKey == config.RegionWithCli && regionValue.Value == util.NullString && !command.isAutoComplete) {
-        // 命令中有cli-region时,直接返回cli-region的值,并获得cli-region的标识值-2,方便校验region时的错误提示
+        // 命令中有cli-region时,直接返回cli-region的值,,并返回region参数的key(cli-region),方便校验region时的错误提示
         err := parseCustomParamValue(regionValue, command, params, regionKey)
-        return regionValue, config.CliRegionInCommandMark, err
+        return regionValue, regionKey, err
     }
     if regionKey == config.Region {
         if command.isAutoComplete || command.isHelp {
             // 自动补全时,无cli-region参数的情况下,直接返回当前接口中的region值
             err := parseCustomParamValue(regionValue, command, params, regionKey)
-            return regionValue, config.RegionInCommandMark, err
+            return regionValue, regionKey, err
         }
         regionConflictApi, customizeBodyApi := isSpecialServiceApi(command.service, command.operation)
         if !regionConflictApi {
             regionValue.ParamType = meta.SysAndApiTypeParam
-            // 非特殊接口不需要询问用户参数位置归属,直接返回region的值,并标识region的标识值0,方便校验region时的错误提示
+            // 非特殊接口不需要询问用户参数位置归属,直接返回region的值,并返回region参数的key(region),方便校验region时的错误提示
             err := parseCustomParamValue(regionValue, command, params, regionKey)
-            return regionValue, config.RegionInCommandMark, err
+            return regionValue, regionKey, err
         }
         systemParam, both, err := isInCustomizeBody(config.Region, regionValue.Value, customizeBodyApi)
         if err != nil {
-            return regionValue, config.RegionInCommandMark, err
+            return regionValue, regionKey, err
         }
         if systemParam {
             // 特殊接口,经用户确认将region作为系统参数,则返回当前region值及标识值0,同时标识当前region参数是系统参数,避免transformParam()时再次询问用户
             regionValue.ParamType = meta.SystemTypeParam
             err := parseCustomParamValue(regionValue, command, params, regionKey)
-            return regionValue, config.RegionInCommandMark, err
+            return regionValue, regionKey, err
         }
         if both {
             regionValue.ParamType = meta.SysAndApiTypeParam
-            // 特殊接口,经用户确认将region同时作为系统参数和接口参数,则返回当前region,并标识region的标识值0,方便校验region时的错误提示
+            // 特殊接口,经用户确认将region同时作为系统参数和接口参数,则返回当前region,并返回region参数的key(region),方便校验region时的错误提示
             err := parseCustomParamValue(regionValue, command, params, regionKey)
-            return regionValue, config.RegionInCommandMark, err
+            return regionValue, regionKey, err
         }
         regionValue.ParamType = meta.ApiTypeParam
     }
-    // 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,则需要从profile里获取region信息,并标识region的标识值-1,方便校验region时的错误提示
+    // 参数中没有cli-region & region,或特殊接口时region经用户确认为接口参数,则需要从profile里获取region信息,并返回region参数的key(空字符串）,方便校验region时的错误提示
     if command.customProfile == nil {
         profile, err := getApiCommandCustomProfile(*command, params, config.Region)
         if err != nil {
             if command.isHelp {
-                return &meta.UserParamValue{}, config.IndexInitValue, nil
+                return &meta.UserParamValue{}, regionKey, nil
             }
-            return &meta.UserParamValue{}, config.IndexInitValue, util.UseError.FormatError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
+            return &meta.UserParamValue{}, regionKey, util.UseError.FormatError(util.GetMessage(util.MSG_INPUT_VALID_REGION_TIP))
         }
         command.customProfile = &profile
     }
-    return &meta.UserParamValue{Value: command.customProfile.Region, IsEncrypt: false, IsCustom: false, HasParsed: true}, config.IndexInitValue, nil
-}
-
-func operatorMeta(ctx *Context) {
-    if ctx.command == nil {
-        return
-    }
-    if len(ctx.inputParams) == 0 || ctx.command.isHelp || !isMetaCmdValid(ctx.inputParams) {
-        MetaCmdHelp(ctx.Write)
-        return
-    }
-    if ctx.command.operation != util.NullString {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, ctx.command.operation))
-        MetaCmdHelp(ctx.Write)
-        return
-    }
-
-    meta.ClearMeta()
+    return &meta.UserParamValue{Value: command.customProfile.Region, IsEncrypt: false, IsCustom: false, HasParsed: true}, regionKey, nil
 }
 
 func doLogCmd(ctx *Context) {
@@ -921,11 +828,11 @@ func processServiceCommand(context *Context) {
         return
     }
     // 获取region的值
-    regionValue, regionIndex, getRegionErr := getRegionForYaml(context.command, context.inputParams)
+    regionValue, regionKey, getRegionErr := getRegionForYaml(context.command, context.inputParams)
     // 备份customProfile值
     backProfile := context.command.customProfile
 
-    if getRegionErr == nil && !isInternational() {
+    if getRegionErr == nil && !config.IsInternational() {
         // 通过入参构造临时profile赋值给command对象的customProfile属性用于获取元数据
         buildTempProfile(context, regionValue)
     }
@@ -939,7 +846,7 @@ func processServiceCommand(context *Context) {
         util.Errorln(getRegionErr)
         return
     }
-    if err := constructCommand(context.command, regionValue, regionIndex); err != nil {
+    if err := constructCommand(context.command, regionValue, regionKey); err != nil {
         util.Errorln(err)
         return
     }
@@ -987,14 +894,14 @@ func buildTempProfile(context *Context, regionValue *meta.UserParamValue) {
     }
     // 是否跳过认证需要用到command.customProfile，此处赋值skip参数
     if config.AnyTargetParamExist(allAuthentication, tempContext.authParams) {
-        skipSecureVerifyValue := config.FalseStr
+        skipSecureVerifyValue := util.FalseStr
         _, profileValue := config.GetReservedParamValue(tempContext.options, config.ProfileField)
         profile, err := config.GetProfile(profileValue.Value)
         if err == nil {
             skipSecureVerifyValue = profile.SkipSecureVerify
         } else {
             if meta.IsBetaEnv() {
-                skipSecureVerifyValue = config.TrueStr
+                skipSecureVerifyValue = util.TrueStr
             }
         }
         tempContext.profile.SkipSecureVerify = skipSecureVerifyValue
@@ -1053,7 +960,7 @@ func ProcessCommand(inputCmd []string) {
 
     if strings.ToLower(command.service) == initializeOperate {
         // 若是国际化环境,不提示initializr命令
-        if isInternational() {
+        if config.IsInternational() {
             util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, initializeOperate))
         } else {
             devstar.ProcessInitializrCommand(inputCmd, write)
@@ -1062,7 +969,7 @@ func ProcessCommand(inputCmd []string) {
     }
 
     context := initializeCLIContext(command, write, userParams)
-    if operationFunc, ok := CmdOperations[strings.ToLower(command.service)]; ok {
+    if operationFunc, ok := cmdOperations[strings.ToLower(command.service)]; ok {
         context.command.service = strings.ToLower(command.service)
         util.SetCliLoggerFormat(context.command.service, util.NullString)
         operationFunc(context)
@@ -1072,9 +979,15 @@ func ProcessCommand(inputCmd []string) {
 }
 
 func needSkipParam(command *Command) bool {
-    serviceName := command.service
-    notNeedSkipParamOperateList := []string{configureOperate, metaOperate, versionOperate, autoCompleteOperate, logOperate}
-    return !util.IsElemInSliceIgnoreCase(serviceName, notNeedSkipParamOperateList)
+    notNeedSkipParamOperateList := []string{configureOperate, versionOperate, autoCompleteOperate, logOperate}
+    if util.IsElemInSliceIgnoreCase(command.service, notNeedSkipParamOperateList) {
+        return false
+    }
+    // meta download且非help命令的时候，需要处理跳过证书验证逻辑
+    if strings.EqualFold(command.service, metaOperate) && (command.isHelp || !strings.EqualFold(command.operation, config.DownloadOperation)) {
+        return false
+    }
+    return true
 }
 
 func buildSkipSecureVerify(inputCmd meta.UserParams, command *Command) error {
@@ -1158,36 +1071,40 @@ func SetCliLogger() {
     } else {
         logConfig.Path = meta.GetLogPath()
     }
-
     util.NewCliLogger(logConfig)
 }
 
-func doTemplate(ctx *Context) {
+// 系统meta命令
+func operatorMeta(ctx *Context) {
     if ctx.command == nil {
         return
     }
-    // 若是国际化环境,不提示template命令
-    if isInternational() {
-        util.UseError.Errorln(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, ctx.command.service))
-        fmt.Println()
-        util.Warnln(util.GetMessageWithThreeParam(util.MSG_HCLOUD_HELP_TIP, util.CliShortName, util.CliName, util.CliShortName))
+    // 保留原有的meta --clear命令
+    if ctx.command.operation == util.NullString {
+        if len(ctx.inputParams) == 0 || ctx.command.isHelp || !isMetaCmdValid(ctx.inputParams) {
+            metaCmdHelp(ctx.Write)
+            return
+        }
+        meta.ClearMeta()
         return
     }
-    if !checkMultiCmdInput(ctx.command, config.TemplateCmd) {
-        templateHelp(ctx.Write)
+    if !checkMultiCmdInput(ctx.command, config.MetaCmd) {
+        metaCmdHelp(ctx.Write)
         return
     }
-
     ctx.command.operation = strings.ToLower(ctx.command.operation)
     if ctx.command.isHelp {
-        templateOperationHelp(ctx.command.operation, ctx.Write)
+        metaOperationHelp(ctx.command.operation, ctx.Write)
         return
     }
-
     util.SetCliLoggerFormat(ctx.command.service, ctx.command.operation)
     if err := getParamMapAndCheck(ctx); err != nil {
         util.Errorln(err)
-        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithThreeParam(util.MSG_SYSTEM_HELP_TIP, util.CliShortName, ctx.command.service, ctx.command.operation)))
+        util.Warnln(fmt.Sprintf("\n%s", util.GetMessageWithTwoParam(util.MSG_SYSTEM_HELP_TIP, ctx.command.service, ctx.command.operation)))
+        return
+    }
+    if ctx.command.operation == config.ClearOperation {
+        meta.ClearMeta()
         return
     }
     // 校验入参中的timeout参数是否合法,并根据入参给timeout赋值
@@ -1195,13 +1112,104 @@ func doTemplate(ctx *Context) {
         util.Errorln(err)
         return
     }
-    if operationFunc, ok := templateOperations[ctx.command.operation]; ok {
-        operationFunc(ctx.inputParams)
+    // 从obs下载离线元数据包
+
+    if !isNeedDownload() {
         return
     }
+    if err := doDownload(); err != nil {
+        util.Errorln(err)
+        return
+    }
+    util.Infoln(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_SUCCESS))
+    return
 }
 
-// 返回是否为国际站环境（需要屏蔽template、initializr命令，避免上报用户信息）
-func isInternational() bool {
-    return meta.Environment == meta.InternationalEnvironment || config.IsG42Environment()
+// 若离线元数据包已存在,交互式判断是否需要重新下载
+func isNeedDownload() bool {
+    if meta.IsAnyFileExistInDir(meta.RootPath, meta.OfflineMetaRepo) {
+        return askIfDownloadOfflinePackage()
+    }
+    return true
+}
+
+// 下载离线元数据包:校验sha256文件,解压到“.hcloud/metaOrigin/”目录下
+func doDownload() error {
+    metaOriginPath := filepath.Join(meta.RootPath, meta.OfflineMetaRepo)
+    util.CLIDebug("DepositoryUrl is " + originRepoUrl)
+    _, fileType, contentType := getDownloadParam()
+    fileName := meta.OfflineMetaRepo + util.Separator + fileType
+    url := originRepoUrl + latestVersion + fileName
+    util.CLIDebug("Downloading offline metadata package…")
+    body, err := sendUpdateRequest(url, contentType, downloadOfflinePackage)
+    if err != nil {
+        util.CliLogError(err)
+        return err
+    }
+    if err = checkOfflinePackageShaValue(body, url+".sha256"); err != nil {
+        util.CliLogError(err)
+        return err
+    }
+    tempPath, err := writePackageToTempPath(body, fileName, false)
+    if err != nil {
+        return err
+    }
+    // 解压前,备份原文件
+    metaOriginPathBak := filepath.Join(meta.RootPath, "metaOrigin_bak")
+    util.RenamePath(metaOriginPath, metaOriginPathBak)
+    util.CLIDebug("Decompressing offline metadata package…")
+    wg := &sync.WaitGroup{}
+    wg.Add(1)
+    // 用来通知协程结束
+    sig := make(chan bool)
+    defer close(sig)
+    go spinnerDuringBusy(1*time.Second, sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
+    if fileType == "zip" {
+        err = decompressZipFile(tempPath, false)
+    } else if fileType == "tar.gz" {
+        err = decompressTarGzFile(tempPath, false)
+    } else {
+        err = fmt.Errorf(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR))
+        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR)))
+    }
+    // 向通道发送数据，通知spinner停止，并删除等待打印痕迹
+    sig <- true
+    wg.Wait()
+    if err != nil {
+        // 解压失败,恢复原备份
+        util.RemovePath(metaOriginPath)
+        util.RenamePath(metaOriginPathBak, metaOriginPath)
+        removeTempCompressedPackage(tempPath)
+        return util.CliError.FormatError(util.GetMessageWithOneParam(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR, err.Error()))
+    }
+    // 移除原备份
+    if meta.IsAnyFileExistInDir(meta.RootPath, "metaOrigin_bak") {
+        util.CLIDebug("Removing original metadata package...")
+    }
+    util.RemovePath(metaOriginPathBak)
+    removeTempCompressedPackage(tempPath)
+    util.CLIDebug("Succeeded to download offline metadata package.")
+    util.CliLogInfo(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_SUCCESS))
+    return nil
+}
+
+// 解压时输出动画,提醒用户持续响应中
+func spinnerDuringBusy(delay time.Duration, done chan bool, wg *sync.WaitGroup, massage string) {
+    util.WarnWithOutLineWrap(massage)
+    defer wg.Done()
+    for {
+        for index, theOne := range "... " {
+            select {
+            case <-done:
+                util.WarnPrintf("\r%s   \n", massage)
+                return
+            case <-time.After(delay):
+                if index == 3 {
+                    util.WarnPrintf("\b\b\b%3c\b\b\b", theOne)
+                } else {
+                    util.WarnPrintf("%c", theOne)
+                }
+            }
+        }
+    }
 }

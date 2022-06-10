@@ -75,7 +75,7 @@ func TestGetCanonicalizeResource(t *testing.T) {
         return
     }
     dstUrl = getCanonicalizeResource(request.URL)
-    assert.Equal(t, "/", dstUrl)
+    assert.Equal(t, RefSeparator, dstUrl)
 
     url = "https://bucket.obs.test.myhuaweicloud.com/object.txt?acl"
     request, err = http.NewRequest("GET", url, nil)

@@ -3,6 +3,7 @@ package meta
 
 import (
     "fmt"
+    "github.com/c-bata/go-prompt"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/util"
     "io/ioutil"
@@ -16,14 +17,37 @@ func TestSetDefaultPath(t *testing.T) {
     err := SetDefaultPath()
     assert.Nil(t, err)
     assert.Contains(t, GetLogPath(), filepath.Join(util.Separator+util.CliShortName, "log"))
-    assert.Contains(t, GetTemplateMetaPath(), filepath.Join(util.Separator+util.CliShortName, "metaRepo", "template"))
+}
+
+func TestSetDefaultNonRootPath(t *testing.T) {
+    err := SetDefaultPath()
+    assert.Nil(t, err)
+    tempOffline := util.Offline
+    for _, value := range []string{util.FalseStr, util.TrueStr} {
+        util.Offline = value
+        SetMetadataPath()
+        assert.Contains(t, GetLogPath(), filepath.Join(".hcloud", logPathName))
+        if value == util.FalseStr {
+            assert.Contains(t, GetTemplateMetaPath(), filepath.Join(".hcloud", OnlineMetaRepo, TemplateMeta))
+        } else {
+            assert.Contains(t, GetTemplateMetaPath(), filepath.Join(".hcloud", OfflineMetaRepo, TemplateMeta))
+        }
+    }
+    util.Offline = tempOffline
 }
 
 func TestClearMeta(t *testing.T) {
     err := SetDefaultPath()
     assert.Nil(t, err)
-    ClearMeta()
-    assert.True(t, true)
+    tempOffline := util.Offline
+    for _, value := range []string{util.FalseStr, util.TrueStr} {
+        util.Offline = value
+        SetMetadataPath()
+        ClearMeta()
+        assert.True(t, true)
+    }
+    util.Offline = tempOffline
+
 }
 
 func TestSetMetaExpireTime(t *testing.T) {
@@ -57,23 +81,35 @@ func TestSetCliName(t *testing.T) {
 func TestRemoveTemplate(t *testing.T) {
     err := SetDefaultPath()
     assert.Nil(t, err)
-    result := removeTemplate()
-    assert.True(t, result)
+    tempOffline := util.Offline
+    for _, value := range []string{util.FalseStr, util.TrueStr} {
+        util.Offline = value
+        SetMetadataPath()
+        result := removeTemplate()
+        assert.True(t, result)
+    }
+    util.Offline = tempOffline
 }
 
 func TestRemoveServiceTemplate(t *testing.T) {
     err := SetDefaultPath()
     assert.Nil(t, err)
-    templatePath, err := ioutil.ReadDir(GetTemplateMetaPath())
-    if err == nil && len(templatePath) > 0 {
-        serviceDir := templatePath[0]
-        servicePath, err := ioutil.ReadDir(filepath.Join(GetTemplateMetaPath(), serviceDir.Name()))
-        if err == nil {
-            apiPath := GetServicePath(serviceDir.Name())
-            template := removeServiceTemplate(servicePath, apiPath)
-            assert.True(t, template)
+    tempOffline := util.Offline
+    for _, value := range []string{util.FalseStr, util.TrueStr} {
+        util.Offline = value
+        SetMetadataPath()
+        templatePath, err := ioutil.ReadDir(GetTemplateMetaPath())
+        if err == nil && len(templatePath) > 0 {
+            serviceDir := templatePath[0]
+            servicePath, err := ioutil.ReadDir(filepath.Join(GetTemplateMetaPath(), serviceDir.Name()))
+            if err == nil {
+                apiPath := GetServicePath(serviceDir.Name())
+                template := removeServiceTemplate(servicePath, apiPath)
+                assert.True(t, template)
+            }
         }
     }
+    util.Offline = tempOffline
 }
 
 func TestRemoveDirIfEmpty(t *testing.T) {
@@ -160,4 +196,91 @@ func TestIsBetaEnv(t *testing.T) {
     flag = IsBetaEnv()
     assert.False(t, flag)
     Environment = BetaEnvironment
+}
+
+func TestRefreshServiceLocalCache(t *testing.T) {
+    fileName := GetServicesMetaPath(false)
+    services := []ServiceDefinition{{Service: prompt.Suggest{Text: "test", Description: "test"}, Category: "test", IsGlobal: false}}
+    RefreshServiceLocalCache(fileName, services)
+    _, err := os.Stat(fileName)
+    assert.Nil(t, err)
+    util.RemovePath(fileName)
+}
+
+func TestIsAnyFileExistInDir(t *testing.T) {
+    currentPath := filepath.Join(RootPath, "test")
+    util.RemovePath(currentPath)
+    exist := IsAnyFileExistInDir(RootPath, "test")
+    assert.False(t, exist)
+    err := util.MakeDirIfNotExist(currentPath)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    exist = IsAnyFileExistInDir(RootPath, "test")
+    assert.False(t, exist)
+    testPath := filepath.Join(currentPath, "testPath")
+    err = util.MakeDirIfNotExist(testPath)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    exist = IsAnyFileExistInDir(RootPath, "test")
+    assert.False(t, exist)
+    filePath := filepath.Join(testPath, "test.txt")
+    err = ioutil.WriteFile(filePath, []byte("test.txt"), 0600)
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+    exist = IsAnyFileExistInDir(RootPath, "test")
+    assert.True(t, exist)
+    util.RemovePath(currentPath)
+}
+
+func TestGetCacheErrMessagePrefix(t *testing.T) {
+    prefix := GetCacheErrMessagePrefix(ServiceCacheType)
+    assert.NotEmpty(t, prefix)
+    var aa CacheType
+    prefix = GetCacheErrMessagePrefix(aa)
+    assert.Equal(t, util.NullString, prefix)
+}
+
+func TestGetServicesMetaPath(t *testing.T) {
+    servicesPath := GetServicesMetaPath(false)
+    assert.Contains(t, servicesPath, ServiceListCnFile)
+    servicesPath = GetServicesMetaPath(true)
+    assert.Contains(t, servicesPath, ServiceListOriginCnFile)
+    util.RequestHeaderLang = util.RequestHeaderEn
+    servicesPath = GetServicesMetaPath(false)
+    assert.Contains(t, servicesPath, ServiceListEnFile)
+    servicesPath = GetServicesMetaPath(true)
+    assert.Contains(t, servicesPath, ServiceListOriginEnFile)
+    util.RequestHeaderLang = util.RequestHeaderCn
+}
+
+func TestGetEndpointsMetaPath(t *testing.T) {
+    endpointsPath := GetEndpointsMetaPath("HWCloudCLITest", false)
+    assert.Contains(t, endpointsPath, EndpointsCnFile)
+    endpointsPath = GetEndpointsMetaPath("HWCloudCLITest", true)
+    assert.Contains(t, endpointsPath, EndpointsOriginCnFile)
+    util.RequestHeaderLang = util.RequestHeaderEn
+    endpointsPath = GetEndpointsMetaPath("HWCloudCLITest", false)
+    assert.Contains(t, endpointsPath, EndpointsEnFile)
+    endpointsPath = GetEndpointsMetaPath("HWCloudCLITest", true)
+    assert.Contains(t, endpointsPath, EndpointsOriginEnFile)
+    util.RequestHeaderLang = util.RequestHeaderCn
+}
+
+func TestGetOperationsMetaPath(t *testing.T) {
+    operationsPath := GetOperationsMetaPath("HWCloudCLITest", false)
+    assert.Contains(t, operationsPath, ApiListCnFile)
+    operationsPath = GetOperationsMetaPath("HWCloudCLITest", true)
+    assert.Contains(t, operationsPath, ApiListOriginCnFile)
+    util.RequestHeaderLang = util.RequestHeaderEn
+    operationsPath = GetOperationsMetaPath("HWCloudCLITest", false)
+    assert.Contains(t, operationsPath, ApiListEnFile)
+    operationsPath = GetOperationsMetaPath("HWCloudCLITest", true)
+    assert.Contains(t, operationsPath, ApiListOriginEnFile)
+    util.RequestHeaderLang = util.RequestHeaderCn
 }

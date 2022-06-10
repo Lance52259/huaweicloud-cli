@@ -55,3 +55,11 @@ func TestBuildSystemCommandSuggest(t *testing.T) {
     assert.Equal(t, templateOperate, suggest[6].Text)
     assert.Equal(t, util.GetMessage(util.MSG_TEMPLATE_HELP_TIP), suggest[6].Description)
 }
+
+func TestBuildMetaOperateSuggests(t *testing.T) {
+    suggest := buildMetaOperateSuggests()
+    assert.Len(t, suggest, len(config.MetaCmd))
+    assert.Equal(t, config.DownloadOperation, suggest[0].Text)
+    assert.Equal(t, config.ClearOperation, suggest[1].Text)
+    assert.Equal(t, util.GetMessage(util.MSG_META_CLEAR_USAGE_TIP), suggest[1].Description)
+}

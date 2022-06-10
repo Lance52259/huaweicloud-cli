@@ -67,6 +67,8 @@ var (
     iamApiHost                  string
     originRepoUrl               string
     privacyStatementUrl         string
+    codelabsDomain              string
+    codelabsTemplateDetailUrl   string
 )
 
 type SkipSecureVerify struct {
@@ -79,11 +81,6 @@ type SkipSecureVerify struct {
 }
 
 var ClientSkipSecureVerify *SkipSecureVerify
-
-var (
-    codelabsDomain            string
-    codelabsTemplateDetailUrl string
-)
 
 type CmdType string
 
@@ -123,14 +120,15 @@ const (
 )
 
 var (
-    ResultMap = make(map[string]interface{})
-
+    ResultMap            = make(map[string]interface{})
     hiddenParams         = []string{config.XAuthToken, authorization, date, contentTypeKey}
     denyAkSkHiddenParams = []string{config.XAuthToken, date, contentTypeKey}
     denyAkSkService      = []string{meetingServer}
     numberTypeList       = []string{string(integerType), string(numberType), string(floatType)}
     arrayParamType       = []string{string(stringType), string(integerType), string(objectType), string(numberType), string(floatType), string(booleanType)}
+)
 
+var (
     parseParamKeyAndValue = map[string]func(upItem map[string]interface{}, paramKey string, paramValue *meta.UserParamValue, innerParam meta.InnerParam) error{
         string(stringType):    parseStringAndFile,
         string(fileParamType): parseStringAndFile,
@@ -140,22 +138,7 @@ var (
         string(booleanType):   parseBoolean,
     }
 
-    responseBodyErrorPrefix = map[meta.CacheType]string{
-        meta.ServiceCacheType:   util.MSG_SERVICE_GET_FAILED_ERROR,
-        meta.OperationCacheType: util.MSG_APIS_GET_FAILED_ERROR,
-        meta.ParamCacheType:     util.MSG_API_DETAILS_GET_FAILED_ERROR,
-        meta.EndpointCacheType:  util.MSG_ENDPOINT_GET_FAILED_ERROR,
-        meta.VersionCacheType:   util.MSG_VERSION_LIST_GET_FAILED_ERROR,
-    }
-
-    systemOperationSuggests = map[string]func() []prompt.Suggest{
-        configureOperate:    buildConfigureOperateSuggests,
-        autoCompleteOperate: buildAutoCompleteOperateSuggests,
-        logOperate:          buildLogOperateMap,
-        templateOperate:     buildTemplateOperateSuggests,
-    }
-
-    CmdOperations = map[string]func(ctx *Context){
+    cmdOperations = map[string]func(ctx *Context){
         versionOperate:      showVersion,
         updateOperate:       updateCli,
         metaOperate:         operatorMeta,
@@ -170,15 +153,37 @@ var (
         logOperate:       config.LogCmdParams,
         templateOperate:  config.TemplateCmdParams,
         updateOperate:    config.UpdateCmdParams,
+        metaOperate:      config.MetaCmdParams,
+    }
+)
+
+var (
+    systemOperationSuggests = map[string]func() []prompt.Suggest{
+        configureOperate:    buildConfigureOperateSuggests,
+        autoCompleteOperate: buildAutoCompleteOperateSuggests,
+        logOperate:          buildLogOperateMap,
+        templateOperate:     buildTemplateOperateSuggests,
+        metaOperate:         buildMetaOperateSuggests,
     }
 
     templateOperationHelpMap = map[string]func(io.Writer){
         config.ListOperation:     templateListHelp,
         config.DownloadOperation: templateDownloadHelp,
     }
+
     templateOperations = map[string]func(paramMap meta.UserParams){
         config.ListOperation:     templateList,
         config.DownloadOperation: templateDownload,
+    }
+
+    autoCompleteOperationHelpMap = map[string]func(io.Writer){
+        config.On:  autoCompleteOnHelp,
+        config.Off: autoCompleteOffHelp,
+    }
+
+    metaOperationHelpMap = map[string]func(io.Writer){
+        config.ClearOperation:    metaClearHelp,
+        config.DownloadOperation: metaDownloadHelp,
     }
 )
 
@@ -188,15 +193,29 @@ const (
     checkVersion remoteRepoAction = iota
     downloadTool
     checkUpdateSha
+    downloadOfflinePackage
+    checkOfflinePackageSha
     checkOriginFileSha
 )
 
-var updateErrorPrefix = map[remoteRepoAction]string{
-    checkVersion:       util.MSG_UPDATE_GET_NEW_VERSION_ERROR,
-    downloadTool:       util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR,
-    checkUpdateSha:     util.MSG_UPDATE_GET_SHA_VALUE_ERROR,
-    checkOriginFileSha: util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR,
-}
+var (
+    updateErrorPrefix = map[remoteRepoAction]string{
+        checkVersion:           util.MSG_UPDATE_GET_NEW_VERSION_ERROR,
+        downloadTool:           util.MSG_UPDATE_DOWNLOAD_HCLOUD_ERROR,
+        checkUpdateSha:         util.MSG_UPDATE_GET_SHA_VALUE_ERROR,
+        downloadOfflinePackage: util.MSG_OFFLINE_META_PACKAGE_DOWNLOAD_ERROR,
+        checkOfflinePackageSha: util.MSG_OFFLINE_META_PACKAGE_GET_SHA_VALUE_ERROR,
+        checkOriginFileSha:     util.MSG_ORIGIN_META_FILE_GET_SHA_VALUE_ERROR,
+    }
+
+    responseBodyErrorPrefix = map[meta.CacheType]string{
+        meta.ServiceCacheType:   util.MSG_SERVICE_GET_FAILED_ERROR,
+        meta.OperationCacheType: util.MSG_APIS_GET_FAILED_ERROR,
+        meta.ParamCacheType:     util.MSG_API_DETAILS_GET_FAILED_ERROR,
+        meta.EndpointCacheType:  util.MSG_ENDPOINT_GET_FAILED_ERROR,
+        meta.VersionCacheType:   util.MSG_VERSION_LIST_GET_FAILED_ERROR,
+    }
+)
 
 const (
     tagPaths                = "paths"
@@ -253,6 +272,7 @@ const (
     paramRegionEqual     = "--region="
     promptDefaultInitLen = 7
     promptDefaultMaxNum  = 10
+    maxParamPrintCount   = 10
 )
 
 const (
@@ -287,14 +307,8 @@ var (
         config.ProfileFieldWithCli, config.ModeWithCli, config.JsonInputWithCli, config.ConnectTimeoutWithCli,
         config.ReadTimeoutWithCli, config.RetryCountWithCli, config.OutputWithCli, config.QueryWithCli, config.OutputNumWithCli,
         config.SkipSecureVerify, config.AgencyDomainId, config.AgencyDomainName, config.AgencyName, config.SourceProfile}
-    commonOptionsForHelp         = []string{config.Help, config.Debug, config.Interactive}
-    autoCompleteOperationHelpMap = map[string]func(io.Writer){
-        config.On:  autoCompleteOnHelp,
-        config.Off: autoCompleteOffHelp,
-    }
+    commonOptionsForHelp = []string{config.Help, config.Debug, config.Interactive}
 )
-
-const maxParamPrintCount = 10
 
 const (
     AKSKAuthMode    string = "AKSK"

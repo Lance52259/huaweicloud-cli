@@ -6,8 +6,6 @@ import (
     "hwcloudcli/config"
     "hwcloudcli/meta"
     "hwcloudcli/util"
-    "os"
-    "path/filepath"
     "sort"
     "testing"
 )
@@ -246,22 +244,39 @@ func TestGetMinValue(t *testing.T) {
 
 func TestMetaCmdHelp(t *testing.T) {
     write.Reset()
-    MetaCmdHelp(write)
-    expect := "Description:\n  清除本地缓存\n\nUsage:\n  " + util.CliShortName + " meta --clear\n\nParams:\n  --clear\n"
-    assert.Contains(t, write.String(), expect)
-    if !util.IsWindows() {
-        assert.Contains(t, write.String(), "Operation:\n  meta")
+    metaCmdHelp(write)
+    expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  缓存文件管理,下载、清除元数据缓存文件\n\nUsage:\n  hcloud meta <operation>\n\nAvailable Operations:\n"
+    if util.IsWindows() {
+        assert.Equal(t, expect, write.String())
+    } else {
+        expect = "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  缓存文件管理,下载、清除元数据缓存文件\n\nUsage:\n  hcloud meta <operation>\n\nAvailable Operations:\n  clear\n  download\n"
+        assert.Equal(t, expect, write.String())
     }
 }
 
-func TestWriteLocalCache(t *testing.T) {
-    fileName := filepath.Join(meta.GetMetadataPath(), meta.ServiceListFile)
-    services, err := getServicesFromRemote()
-    assert.Nil(t, err)
-    writeLocalCache(fileName, services)
-    _, err = os.Stat(fileName)
-    assert.Nil(t, err)
-    util.RemovePath(fileName)
+func TestMetaOperationHelp(t *testing.T) {
+    write.Reset()
+    metaOperationHelp(config.ClearOperation, write)
+    expect := "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  清除本地元数据缓存\n\nUsage:\n  hcloud meta clear\n"
+    assert.Equal(t, expect, write.String())
+    write.Reset()
+    metaOperationHelp(config.DownloadOperation, write)
+    expect = "\nKooCLI(Koo Command Line Interface) Version " + util.CliVersion + " Copyright(C) 2020-2022 www.huaweicloud.com\n\nDescription:\n  下载离线元数据包\n\nUsage:\n  hcloud meta download [--cli-profile=profileName --cli-skip-secure-verify=false]\n"
+    assert.Contains(t, write.String(), expect)
+}
+
+func TestMetaClearHelp(t *testing.T) {
+    write.Reset()
+    metaClearHelp(write)
+    expect := "  清除本地元数据缓存\n\nUsage:\n  hcloud meta clear\n"
+    assert.Equal(t, expect, write.String())
+}
+
+func TestMetaDownloadHelp(t *testing.T) {
+    write.Reset()
+    metaDownloadHelp(write)
+    expect := "  下载离线元数据包\n\nUsage:\n  hcloud meta download [--cli-profile=profileName --cli-skip-secure-verify=false]\n\nParams:\n  --cli-skip-secure-verify\n    optional    bool      跳过https请求证书验证(不建议)\n  --cli-profile\n    optional    string    指定配置项,缺省时使用默认配置项\n  --cli-read-timeout\n    optional    int       I/O超时时间(秒),min=1,默认值10\n  --cli-connect-timeout\n    optional    int       请求连接超时时间(秒),min=1,默认值5\n"
+    assert.Contains(t, write.String(), expect)
 }
 
 func TestUserParamSliceLess(t *testing.T) {

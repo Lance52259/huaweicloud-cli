@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -391,14 +391,14 @@ func TestCheckSysParamLegal(t *testing.T) {
     assert.True(t, legal)
 
     complete.Parameter = []string{"--cli-custom=true", paramHelp, "--cli-region=xx"}
-    complete.userParams = meta.UserParams{config.CustomFlagWithCli: &meta.UserParamValue{Value: config.TrueStr, IsCustom: false},
+    complete.userParams = meta.UserParams{config.CustomFlagWithCli: &meta.UserParamValue{Value: util.TrueStr, IsCustom: false},
         config.RegionWithCli: &meta.UserParamValue{Value: "xx", IsCustom: false}}
     legal = complete.checkSysParamLegal(confParameter)
     assert.True(t, legal)
 }
 
 func TestIsConflictParam(t *testing.T) {
-    isConflict := isConflictParam(config.CustomFlagWithCli, config.TrueStr, config.ModeWithCli)
+    isConflict := isConflictParam(config.CustomFlagWithCli, util.TrueStr, config.ModeWithCli)
     assert.True(t, isConflict)
     isConflict = isConflictParam(config.CustomFlagWithCli, util.NullString, config.UserNameWithCli)
     assert.False(t, isConflict)
@@ -416,4 +416,20 @@ func TestIsConflictParam(t *testing.T) {
     assert.True(t, isConflict)
     isConflict = isConflictParam(config.SecurityTokenWithCli, util.NullString, config.XAuthTokenWithCli)
     assert.True(t, isConflict)
+}
+
+func TestCheckSysParamLegalWhenOnlyService(t *testing.T) {
+    complete := &Complete{Args: []string{updateOperate}, userParams: map[string]*meta.UserParamValue{
+        util.ParamDebug: {Value: util.NullString, HasParsed: true}, paramHelp: {Value: util.NullString, HasParsed: true}}}
+    result := complete.checkSysParamLegalWhenOnlyService(updateOperate)
+    assert.True(t, result)
+    complete.Args = []string{autoCompleteOperate}
+    result = complete.checkSysParamLegalWhenOnlyService(updateOperate)
+    assert.True(t, result)
+    complete.userParams[config.Region] = &meta.UserParamValue{Value: util.NullString, HasParsed: true}
+    result = complete.checkSysParamLegalWhenOnlyService(updateOperate)
+    assert.False(t, result)
+    complete.Args = []string{autoCompleteOperate}
+    result = complete.checkSysParamLegalWhenOnlyService(updateOperate)
+    assert.False(t, result)
 }

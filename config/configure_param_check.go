@@ -29,7 +29,7 @@ func CheckSystemParamValue(userParams meta.UserParams, sysParam []string, isSetO
         return err
     }
     customFlagKey, flagValue := GetReservedParamValue(userParams, CustomFlag)
-    if isSetOperate && flagValue.Value == TrueStr {
+    if isSetOperate && flagValue.Value == util.TrueStr {
         // 当已输入--custom=true时，不能传入除profile之外的参数
         profileFieldKey, _ := GetReservedParamValue(userParams, ProfileField)
         if profileFieldKey != util.NullString {
@@ -39,7 +39,7 @@ func CheckSystemParamValue(userParams meta.UserParams, sysParam []string, isSetO
         } else if len(userParams) > 1 {
             return util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, ProfileField))
         }
-    } else if flagValue.Value == FalseStr {
+    } else if flagValue.Value == util.FalseStr {
         // 当命令中有--custom-key=xx时，--custom的取值必须为true
         customParamKey, _ := GetReservedParamValue(userParams, customKey)
         if customParamKey != util.NullString {
@@ -102,10 +102,15 @@ func checkParams(userParams meta.UserParams, sysParam []string) error {
 
 // 校验系统参数的值是否合法
 func checkSysParamValueValid(standardParam, paramKey string, userParamValue *meta.UserParamValue) error {
-    if valueSlice, ok := SystemParamValue[standardParam]; ok {
-        if !util.IsElemInSlice(userParamValue.Value, valueSlice) {
-            return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, BracketSliceToString(valueSlice)))
-        }
+    var allowValues []string
+    var hasAllowValue bool
+    if standardParamWithCli, ok := ReservedParamLib[standardParam]; ok {
+        allowValues, hasAllowValue = SystemParamValue[standardParamWithCli]
+    } else {
+        allowValues, hasAllowValue = SystemParamValue[standardParam]
+    }
+    if hasAllowValue && !util.IsElemInSlice(userParamValue.Value, allowValues) {
+        return fmt.Errorf(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, BracketSliceToString(allowValues)))
     }
     if keyLen, ok := configureParamsLen[standardParam]; ok {
         if len(userParamValue.Value) > keyLen {

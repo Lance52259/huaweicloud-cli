@@ -103,6 +103,11 @@ func WarnWithOutLineWrap(a ...interface{}) {
     Warn.Print(a...)
 }
 
+// Warn 以特定格式输出
+func WarnPrintf(format string, a ...interface{}) {
+    Warn.Printf(format, a...)
+}
+
 // Noteln 以 Note style 打印信息
 func Noteln(a ...interface{}) {
     Note.Println(a...)

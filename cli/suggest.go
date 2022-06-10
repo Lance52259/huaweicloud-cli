@@ -51,6 +51,14 @@ func buildConfigureOperateSuggests() []prompt.Suggest {
     return configOperationSuggests
 }
 
+// 返回meta命令的operation提示
+func buildMetaOperateSuggests() []prompt.Suggest {
+    return []prompt.Suggest{
+        {Text: config.DownloadOperation, Description: util.GetMessage(util.MSG_META_DOWNLOAD_USAGE_TIP)},
+        {Text: config.ClearOperation, Description: util.GetMessage(util.MSG_META_CLEAR_USAGE_TIP)},
+    }
+}
+
 func buildAutoCompleteOperateSuggests() []prompt.Suggest {
     return []prompt.Suggest{
         {Text: config.On, Description: util.GetMessage(util.MSG_AUTO_COMPLETE_ON_USAGE_TIP)},
@@ -75,7 +83,7 @@ func buildSystemCommandSuggest() []prompt.Suggest {
         {Text: logOperate, Description: util.GetMessage(util.MSG_LOG_HELP_TIP)},
         {Text: templateOperate, Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIP)},
     }
-    if isInternational() {
+    if config.IsInternational() {
         return systemCommandSuggest[:len(systemCommandSuggest)-1]
     }
     return systemCommandSuggest

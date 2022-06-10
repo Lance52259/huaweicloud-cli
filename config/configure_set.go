@@ -12,12 +12,10 @@ import (
     "time"
 )
 
-// 配置语言
-func SetLanguage() {
+// 设置语言,元数据使用模式
+func SetLanguageAndMetaMode() {
     c, err := GetConfiguration()
-    if err == nil && len(c.Language) > 0 && util.IsElemInSlice(c.Language, LangList) {
-        util.Language = c.Language
-    } else {
+    if err != nil {
         // 根据时区设置默认Lang
         localTime := time.Now().Local().String()
         if strings.HasSuffix(localTime, "+0800 CST") {
@@ -25,11 +23,43 @@ func SetLanguage() {
         } else {
             util.Language = util.LangEn
         }
+        // 根据当前站点设置默认MetaMode:国际站默认离线模式
+        if IsInternational() {
+            util.Offline = util.TrueStr
+        } else {
+            util.Offline = util.FalseStr
+        }
+        return
     }
+    if len(c.Language) > 0 && util.IsElemInSlice(c.Language, LangList) {
+        util.Language = c.Language
+    }
+    if len(c.Offline) > 0 && util.IsElemInSlice(c.Offline, OfflineList) {
+        util.Offline = c.Offline
+    }
+}
+
+// 返回是否为国际站环境（需要屏蔽template、initializr命令，避免上报用户信息）
+func IsInternational() bool {
+    return meta.Environment == meta.InternationalEnvironment || IsG42Environment()
+}
+
+// 设置用户数据目录,语言,元数据使用模式
+func SetDefaultPathLanguageMataMode() error {
+    if err := meta.SetDefaultPath(); err != nil {
+        return err
+    }
+    SetLanguageAndMetaMode()
+    meta.SetMetadataPath()
+    return nil
 }
 
 func (conf *Configuration) setLanguage(language string) {
     conf.Language = language
+}
+
+func (conf *Configuration) setOffline(offline string) {
+    conf.Offline = offline
 }
 
 // 新增配置项时，若原参数中未指定cli-mode，则根据入参判断mode值
@@ -228,7 +258,7 @@ func saveConfiguration(configuration Configuration) error {
 
 // 增加或修改配置信息
 func SetConfigure(paramMap meta.UserParams) {
-    if _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag); customFlagValue.Value == TrueStr {
+    if _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag); customFlagValue.Value == util.TrueStr {
         if util.InteractiveMode {
             util.Warnln(util.GetMessage(util.MSG_INTER_COMMAND_CAN_NOT_EXECUTE_IN_INTER_MODE_ERROR))
             return
@@ -313,6 +343,10 @@ func ModifyConfiguration(configuration Configuration, profileName string, paramM
     _, langValue := GetReservedParamValue(paramMap, Lang)
     if langValue.Value != util.NullString {
         configuration.setLanguage(langValue.Value)
+    }
+    _, offlineValue := GetReservedParamValue(paramMap, Offline)
+    if offlineValue.Value != util.NullString {
+        configuration.setOffline(offlineValue.Value)
     }
 
     profile, isExist := configuration.GetProfile(profileName)

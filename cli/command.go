@@ -41,7 +41,7 @@ func printServiceInfo(service string, write io.Writer) {
 }
 
 func printServiceOperations(command *Command, write io.Writer) error {
-    operations, _, err := getServiceOperations(command)
+    operations, err := getServiceOperations(command)
     if err != nil {
         return err
     }

@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2021-2021. All rights reserved.
+// Copyright (c) Huawei Technologies Co., Ltd. 2021-2022. All rights reserved.
 package cli
 
 import (
@@ -249,7 +249,7 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
         currentParamGroup = config.IndexInitValue
         suggestParamGroup = config.IndexInitValue
     }
-    if currentParamKey == config.CustomFlagWithCli && unquoteValue(currentParamValue) == config.TrueStr {
+    if currentParamKey == config.CustomFlagWithCli && unquoteValue(currentParamValue) == util.TrueStr {
         if suggestParam == config.ProfileFieldWithCli {
             return false
         }
@@ -259,4 +259,25 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
         return currentParamKey == config.CustomFlagWithCli
     }
     return false
+}
+
+// 仅输入系统命令service的情况下，判断已输入的参数是否合法
+func (complete *Complete) checkSysParamLegalWhenOnlyService(service string) bool {
+    paramList, ok := systemParamMap[service]
+    if !ok {
+        return complete.checkSysParamLegal(cliSysParamWhiteList)
+    }
+    var allowParams []string
+    allParams := map[string]bool{}
+    for _, params := range paramList {
+        for _, param := range params {
+            exist, ok := allParams[param]
+            if ok && exist {
+                continue
+            }
+            allParams[param] = true
+            allowParams = append(allowParams, param)
+        }
+    }
+    return complete.checkSysParamLegal(allowParams)
 }

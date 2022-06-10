@@ -3,7 +3,6 @@ package cli
 
 import (
     "bytes"
-    "fmt"
     "github.com/sirupsen/logrus"
     "github.com/stretchr/testify/assert"
     "hwcloudcli/config"
@@ -14,7 +13,9 @@ import (
     "os"
     "path/filepath"
     "strings"
+    "sync"
     "testing"
+    "time"
 )
 
 func TestMain(m *testing.M) {
@@ -35,7 +36,7 @@ func TestMain(m *testing.M) {
     config.EndPointsUrlBackup = config.ApiExplorerBackup + "/v1/groups"
     config.VersionListUrl = config.ApiExplorerDomain + "/v2/versions"
     config.VersionListUrlBackup = config.ApiExplorerBackup + "/v2/versions"
-    _ = meta.SetDefaultPath()
+    _ = config.SetDefaultPathLanguageMataMode()
     saveTimeRecord(networkPromptType)
     exitCode := m.Run()
     os.Exit(exitCode)
@@ -190,7 +191,7 @@ var (
 )
 
 func TestBuildBody(t *testing.T) {
-    command := &Command{service: "HWCloudCliTest", operation: "ImportApiIntoApiGroup", isMultiple: false}
+    command := &Command{service: "HWCloudCliTest", operation: "ImportApiIntoApiGroup/v1", isMultiple: true}
     userParams, err := parseInputParamToUserParams(command, append(paramsForTestBuildBody, "--cli-region=br-iaas-odin1"))
     assert.Nil(t, err)
     region, regionIndex, err := getRegionForYaml(command, userParams)
@@ -213,8 +214,8 @@ func TestBuildBody(t *testing.T) {
     objMap, _ := buildBody(userParams, templateMap, command.definition.Params)
     objBodyStr, _ := util.ConvertMapToJsonStr(objMap)
 
-    buildBodyTargetBody = strings.Replace(buildBodyTargetBody, util.NewlineSeparator, util.NullString, -1)
-    buildBodyTargetBody = strings.Replace(buildBodyTargetBody, util.OneSpaceStr, util.NullString, -1)
+    buildBodyTargetBody = strings.ReplaceAll(buildBodyTargetBody, util.NewlineSeparator, util.NullString)
+    buildBodyTargetBody = strings.ReplaceAll(buildBodyTargetBody, util.OneSpaceStr, util.NullString)
     assert.Equal(t, buildBodyTargetBody, objBodyStr)
 }
 
@@ -269,7 +270,7 @@ func TestDoConfigureCmd(t *testing.T) {
         AuthMode:         "AKSK",
         AccessKeyId:      "testAK",
         SecretAccessKey:  "testSK",
-        SkipSecureVerify: config.TrueStr,
+        SkipSecureVerify: util.TrueStr,
         ConnectTimeout:   5,
         ReadTimeout:      10}
     expectProfile.SetConfiguration(&conf)
@@ -305,7 +306,7 @@ func TestDoConfigureCmdDelete(t *testing.T) {
     assert.Nil(t, err)
     profile, err := getCurrentProfile(meta.UserParams{config.ProfileFieldWithCli: &meta.UserParamValue{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: true}})
     assert.Nil(t, err)
-    expectProfile := config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, SkipSecureVerify: config.TrueStr}
+    expectProfile := config.Profile{ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, SkipSecureVerify: util.TrueStr}
     expectProfile.SetConfiguration(&conf)
     err = expectProfile.SetEncryptToken(config.XAuthTokenWithCli, []byte(expectProfile.XAuthToken))
     assert.Nil(t, err)
@@ -447,104 +448,36 @@ func TestInitIamOperation(t *testing.T) {
 }
 
 func TestGetRegionForYaml(t *testing.T) {
-    serviceCmd := []string{
-        util.CliShortName,
-        "HWCloudCliTest",
-        "CreateDCSInstance",
-        "--project_id=123",
-        "--cli-region=br-iaas-odin1",
-    }
+    serviceCmd := []string{util.CliShortName, "HWCloudCliTest", "CreateDCSInstance", "--project_id=123", "--region=br-iaas-odin1"}
     command, userParams, err := buildInputParamMapAndCommand(serviceCmd)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    region, _, err := getRegionForYaml(command, userParams)
+    currentRegionValue, currentRegionKey, err := getRegionForYaml(command, userParams)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    assert.Equal(t, "br-iaas-odin1", region.Value)
+    assert.Equal(t, "br-iaas-odin1", currentRegionValue.Value)
+    assert.Equal(t, config.Region, currentRegionKey)
 
-    serviceCmd = []string{
-        util.CliShortName,
-        "HWCloudCliTest",
-        "CreateDCSInstance",
-        "--project_id=123",
-        "--profile=123123123",
-    }
-    command, userParams, err = buildInputParamMapAndCommand(serviceCmd)
+    userParams[config.RegionWithCli] = &meta.UserParamValue{Value: defaultRegionValue, HasParsed: true}
+    currentRegionValue, currentRegionKey, err = getRegionForYaml(command, userParams)
     assert.Nil(t, err)
     if err != nil {
         return
     }
-    region, _, err = getRegionForYaml(command, userParams)
+    assert.Equal(t, defaultRegionValue, currentRegionValue.Value)
+    assert.Equal(t, config.RegionWithCli, currentRegionKey)
+
+    delete(userParams, config.RegionWithCli)
+    delete(userParams, config.Region)
+    userParams[config.ProfileFieldWithCli] = &meta.UserParamValue{Value: "notExistForRegionTest", HasParsed: true}
+    currentRegionValue, currentRegionKey, err = getRegionForYaml(command, userParams)
     assert.NotNil(t, err)
-    assert.Equal(t, util.NullString, region.Value)
-}
-
-func TestIsRegionValid(t *testing.T) {
-    command := &Command{service: "HWCloudCliTest", operation: "CreateDCSInstance"}
-    err := isRegionValid(command, "br-iaas-odin1", config.IndexInitValue)
-    assert.Nil(t, err)
-    err = isRegionValid(command, "test", config.IndexInitValue)
-    assert.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED,
-        config.RegionWithCli, util.NewlineSeparator+"br-iaas-odin1")))
-    command.service = "HWCloudCliTest123"
-    err = isRegionValid(command, "br-iaas-odin1", config.IndexInitValue)
-    assert.NotNil(t, err)
-}
-
-func TestCheckRegionValid(t *testing.T) {
-    command := &Command{}
-    endpoints := &meta.EndpointList{GroupList: []meta.EndpointDefinition{
-        {Region: defaultRegionValue, Endpoint: "test.aa.com", GroupId: "xx"}, {Region: "bb", Endpoint: "test.bb.com", GroupId: "xxx"}}}
-    valid := assignHostIfRegionValid(command, endpoints, defaultRegionValue)
-    assert.True(t, valid)
-    valid = assignHostIfRegionValid(command, endpoints, "ww")
-    assert.False(t, valid)
-    command.service = iamServer
-    valid = assignHostIfRegionValid(command, endpoints, "bb")
-    assert.True(t, valid)
-    assert.Equal(t, "test.aa.com", command.host)
-    valid = assignHostIfRegionValid(command, endpoints, "ww")
-    assert.False(t, valid)
-}
-
-func TestOperatorMeta(t *testing.T) {
-    write.Reset()
-    paramMap := map[string][]string{
-        "meta": {util.CliShortName, "meta"},
-        "help": {util.CliShortName, "meta", paramHelp, clear},
-        "a":    {util.CliShortName, "meta", "--a=", clear},
-    }
-    for _, value := range paramMap {
-        write.Reset()
-        command, userParams, err := buildInputParamMapAndCommand(value)
-        assert.Nil(t, err)
-        if err != nil {
-            return
-        }
-        context := initializeCLIContext(command, write, userParams)
-        operatorMeta(context)
-        assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  清除本地缓存")
-        assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  "+util.CliShortName+" meta --clear")
-        assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Params:\n  --clear")
-        if !util.IsWindows() {
-            assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Operation:\n  meta")
-        }
-    }
-
-    write.Reset()
-    pathParams := []string{util.CliShortName, "meta", clear}
-    command, userParams, err := buildInputParamMapAndCommand(pathParams)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    context := initializeCLIContext(command, write, userParams)
-    operatorMeta(context)
-    assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
+    assert.Equal(t, util.NullString, currentRegionValue.Value)
+    assert.Equal(t, util.NullString, currentRegionKey)
 }
 
 func TestDoAutoCompleteCmd(t *testing.T) {
@@ -753,19 +686,6 @@ func TestRestoringEmptyValue(t *testing.T) {
     assert.Equal(t, expect, restoringEmptyValue(expect))
 }
 
-func TestGetRegionErrorMessage(t *testing.T) {
-    endpoints := &meta.EndpointList{GroupList: []meta.EndpointDefinition{
-        {Region: "aaa", GroupId: "xx", Endpoint: "test.aaa.com"}, {Region: "bbb", GroupId: "xxx", Endpoint: "test.bbb.com"}}}
-    err := getRegionErrorMessage(endpoints, config.RegionInCommandMark)
-    assert.NotNil(t, err)
-    regionStr := "\naaa\nbbb"
-    assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.Region, regionStr)), err)
-
-    err = getRegionErrorMessage(endpoints, config.CliRegionInCommandMark)
-    assert.NotNil(t, err)
-    assert.Equal(t, util.UseError.FormatError(util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_REGION_FAILED, config.RegionWithCli, regionStr)), err)
-}
-
 func TestTransformMap(t *testing.T) {
     inputMap := map[interface{}]interface{}{}
     outputMap := transformMap(inputMap)
@@ -802,27 +722,23 @@ func TestSetProfileFromConfig(t *testing.T) {
     deletePrepareAkSkProfileForTest()
 }
 
-func TestDoTemplate(t *testing.T) {
-    context := initializeNewCLIContext()
-    context.command.service = templateOperate
-    context.command.operation = config.ListOperation
-    context.inputParams["aa"] = &meta.UserParamValue{Value: "xx", HasParsed: true}
-    doTemplate(context)
-}
-
 func TestNeedSkipParam(t *testing.T) {
     command := &Command{}
-    flag := needSkipParam(command)
-    assert.True(t, flag)
-    command.service = "update"
-    flag = needSkipParam(command)
-    assert.True(t, flag)
-    command.service = "configure"
-    flag = needSkipParam(command)
-    assert.False(t, flag)
+    assert.True(t, needSkipParam(command))
+    command.service = updateOperate
+    assert.True(t, needSkipParam(command))
+    command.service = configureOperate
+    assert.False(t, needSkipParam(command))
     command.service = "ConfiGure"
-    flag = needSkipParam(command)
-    assert.False(t, flag)
+    assert.False(t, needSkipParam(command))
+    command.service = metaOperate
+    assert.False(t, needSkipParam(command))
+    command.operation = config.ClearOperation
+    assert.False(t, needSkipParam(command))
+    command.operation = config.DownloadOperation
+    assert.True(t, needSkipParam(command))
+    command.isHelp = true
+    assert.False(t, needSkipParam(command))
 }
 
 func TestBuildSkipSecureVerify(t *testing.T) {
@@ -895,17 +811,62 @@ func TestSetObjectParamValue(t *testing.T) {
     util.DryRunMode = mode
 }
 
-func TestIsInternational(t *testing.T) {
-    flag := isInternational()
-    assert.False(t, flag)
+func TestOperatorMeta(t *testing.T) {
+    write.Reset()
+    paramMap := [][]string{{util.CliShortName, metaOperate}, {util.CliShortName, metaOperate, "--a=", clear},
+        {util.CliShortName, metaOperate, paramHelp, clear}, {util.CliShortName, metaOperate, "test"},
+        {util.CliShortName, metaOperate, clear}, {util.CliShortName, metaOperate, config.ClearOperation},
+        {util.CliShortName, metaOperate, config.ClearOperation, paramHelp}, {util.CliShortName, metaOperate, config.DownloadOperation, paramHelp}}
+    for index, value := range paramMap {
+        write.Reset()
+        command, userParams, err := buildInputParamMapAndCommand(value)
+        assert.Nil(t, err)
+        if err != nil {
+            return
+        }
+        context := initializeCLIContext(command, write, userParams)
+        operatorMeta(context)
+        if index < 4 {
+            assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  缓存文件管理,下载、清除元数据缓存文件")
+            assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  hcloud meta <operation>")
+            if util.IsWindows() {
+                assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Available Operations:\n")
+            } else {
+                assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Available Operations:\n  clear\n  download\n")
+            }
+        } else if index == 4 || index == 5 {
+            assert.Equal(t, util.NullString, context.Write.(*bytes.Buffer).String())
+        } else if index == 6 {
+            assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  清除本地元数据缓存")
+            assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  hcloud meta clear")
+        } else {
+            assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Description:\n  下载离线元数据包")
+            assert.Contains(t, context.Write.(*bytes.Buffer).String(), "Usage:\n  hcloud meta download [--cli-profile=profileName --cli-skip-secure-verify=false]")
+        }
+    }
+}
 
-    meta.Environment = meta.InternationalEnvironment
-    flag = isInternational()
-    assert.True(t, flag)
+func TestDoDownload(t *testing.T) {
+    err := doDownload()
+    assert.Nil(t, err)
+    if err != nil {
+        return
+    }
+}
 
-    meta.Environment = meta.G42GammaEnvironment
-    flag = isInternational()
-    assert.True(t, flag)
+func TestIsNeedDownload(t *testing.T) {
+    config.IsMutual = true
+    assert.True(t, isNeedDownload())
+}
 
-    meta.Environment = meta.BetaEnvironment
+func TestSpinnerDuringBusy(t *testing.T) {
+    wg := &sync.WaitGroup{}
+    wg.Add(1)
+    sig := make(chan bool)
+    defer close(sig)
+    go spinnerDuringBusy(500*time.Millisecond, sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
+    time.Sleep(3 * time.Second)
+    sig <- true
+    wg.Wait()
+    assert.True(t, true)
 }

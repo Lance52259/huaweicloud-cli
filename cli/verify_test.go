@@ -21,7 +21,7 @@ func TestCheckParamFormat(t *testing.T) {
     result = checkParamFormat(param)
     assert.True(t, result)
 
-    param = "--help"
+    param = paramHelp
     result = checkParamFormat(param)
     assert.True(t, result)
 
@@ -147,7 +147,7 @@ func TestCheckAndSetOutputParams(t *testing.T) {
     err = checkAndSetOutputParams(cliContext.options, cliContext.command)
     assert.NotNil(t, err)
 
-    cliContext.options = meta.UserParams{config.OutputNum: &meta.UserParamValue{Value: config.FalseStr, HasParsed: true}}
+    cliContext.options = meta.UserParams{config.OutputNum: &meta.UserParamValue{Value: util.FalseStr, HasParsed: true}}
     err = checkAndSetOutputParams(cliContext.options, cliContext.command)
     assert.Nil(t, err)
 }

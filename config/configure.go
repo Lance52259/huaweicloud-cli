@@ -20,6 +20,7 @@ type Configuration struct {
     Crypter        string    `json:"crypter,omitempty"`
     Nonce          string    `json:"nonce,omitempty"`
     Language       string    `json:"language"`
+    Offline        string    `json:"offline"`
     CurrentProfile string    `json:"current"`
     Profiles       []Profile `json:"profiles"`
 }
@@ -48,6 +49,7 @@ func CreateConfiguration() (Configuration, error) {
         Crypter:  key,
         Nonce:    nonceStr,
         Language: util.Language,
+        Offline:  util.Offline,
     }, nil
 }
 
@@ -59,9 +61,9 @@ func (conf *Configuration) GetProfile(name string) (Profile, bool) {
             return pf, true
         }
     }
-    skipValue := FalseStr
+    skipValue := util.FalseStr
     if meta.IsBetaEnv() {
-        skipValue = TrueStr
+        skipValue = util.TrueStr
     }
     return Profile{ProfileName: name, SkipSecureVerify: skipValue, config: conf}, false
 }
@@ -168,9 +170,9 @@ func NormalInit(paramMap meta.UserParams) {
         util.CliLogError(fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, err.Error())))
         return
     }
-    skipValue := FalseStr
+    skipValue := util.FalseStr
     if meta.IsBetaEnv() {
-        skipValue = TrueStr
+        skipValue = util.TrueStr
     }
 
     profile := Profile{config: &configuration, AuthMode: meta.AkSk, ProfileName: DefaultProfile, SkipSecureVerify: skipValue}
@@ -240,6 +242,10 @@ func GetConfiguration() (Configuration, error) {
 
 func assignDefaultValue(configuration *Configuration) bool {
     var saveFlag bool
+    if configuration.Offline == util.NullString {
+        configuration.Offline = util.Offline
+        saveFlag = true
+    }
     for i, v := range configuration.Profiles {
         if v.ConnectTimeout == 0 {
             configuration.Profiles[i].ConnectTimeout = DefaultConnectTimeout
@@ -251,9 +257,9 @@ func assignDefaultValue(configuration *Configuration) bool {
         }
         if v.SkipSecureVerify == util.NullString {
             if meta.IsBetaEnv() {
-                configuration.Profiles[i].SkipSecureVerify = TrueStr
+                configuration.Profiles[i].SkipSecureVerify = util.TrueStr
             } else {
-                configuration.Profiles[i].SkipSecureVerify = FalseStr
+                configuration.Profiles[i].SkipSecureVerify = util.FalseStr
             }
             saveFlag = true
         }
@@ -465,7 +471,7 @@ func Show(paramMap meta.UserParams) {
         return
     }
     _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
-    if customFlagValue.Value == TrueStr {
+    if customFlagValue.Value == util.TrueStr {
         err = processSensitiveCustomValue(&profile)
     } else {
         profile.CustomParam = nil
@@ -477,7 +483,7 @@ func Show(paramMap meta.UserParams) {
         return
     }
     var jsonStr []byte
-    if customFlagValue.Value == TrueStr {
+    if customFlagValue.Value == util.TrueStr {
         jsonStr, err = getJsonByte(profile.CustomParam)
     } else {
         jsonStr, err = getJsonByte(profile)
@@ -592,7 +598,7 @@ func List(paramMap meta.UserParams) {
     profiles := configuration.Profiles
     var customsConfig CustomsConfig
     _, customFlagValue := GetReservedParamValue(paramMap, CustomFlag)
-    if customFlagValue.Value == TrueStr {
+    if customFlagValue.Value == util.TrueStr {
         customsConfig = CustomsConfig{Language: configuration.Language, CurrentProfile: configuration.CurrentProfile, CustomList: []CustomList{}}
         for i := range profiles {
             profiles[i].config = &configuration
@@ -618,7 +624,7 @@ func List(paramMap meta.UserParams) {
         }
     }
     var jsonStr []byte
-    if customFlagValue.Value == TrueStr {
+    if customFlagValue.Value == util.TrueStr {
         jsonStr, err = getJsonByte(customsConfig)
     } else {
         configuration.Crypter = util.NullString
@@ -660,7 +666,7 @@ func Delete(paramMap meta.UserParams) {
     }
     _, customFlag := GetReservedParamValue(paramMap, CustomFlag)
     customParamKey, customParamValue := GetReservedParamValue(paramMap, customKey)
-    if customFlag.Value == TrueStr || customParamKey != util.NullString {
+    if customFlag.Value == util.TrueStr || customParamKey != util.NullString {
         deleteProfileCustomParam(configuration, profileName.Value, customParamValue.Value)
         return
     }
@@ -812,7 +818,7 @@ func readConfigureFile(filePath string, configuration *Configuration) error {
 // 从入参中获取表格打印的字段和层级数据
 func GetColAndRowValues(tableParam map[string]string) ([]string, string) {
     var cols []string
-    if !strings.EqualFold(tableParam[OutputNum], FalseStr) {
+    if !strings.EqualFold(tableParam[OutputNum], util.FalseStr) {
         cols = append(cols, util.TableNum)
     }
     if len(tableParam[OutputCols]) > 0 {

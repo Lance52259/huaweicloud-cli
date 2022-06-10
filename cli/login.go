@@ -126,7 +126,7 @@ func buildIAMCommand(apiName string, iamContext *Context, regionValue *meta.User
         region = &meta.UserParamValue{Value: defaultRegionValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
     }
     if iamApiHost == util.NullString {
-        host, err := buildIAMServiceHost(iamCommand, region)
+        host, err := buildIAMServiceHost(iamCommand, region.Value)
         if err != nil {
             return err
         }

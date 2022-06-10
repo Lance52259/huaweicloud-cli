@@ -49,6 +49,7 @@ type ColDefinition struct {
 }
 
 var (
+    Offline            = TrueStr
     Language           = LangCn
     RequestHeaderLang  = RequestHeaderCn
     CliShortName       = "hcloud"
@@ -67,6 +68,8 @@ const (
 )
 
 const (
+    TrueStr             = "true"
+    FalseStr            = "false"
     TableNum            = "No."
     EqualSign           = "="
     ParamPrefix         = "--"
