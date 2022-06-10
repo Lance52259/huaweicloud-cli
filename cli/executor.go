@@ -1164,14 +1164,7 @@ func doDownload() error {
     sig := make(chan bool)
     defer close(sig)
     go spinnerDuringBusy(1*time.Second, sig, wg, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_DECOMPRESS_TIP))
-    if fileType == "zip" {
-        err = decompressZipFile(tempPath, false)
-    } else if fileType == "tar.gz" {
-        err = decompressTarGzFile(tempPath, false)
-    } else {
-        err = fmt.Errorf(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR))
-        util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR)))
-    }
+    err = decompressPackage(fileType, tempPath)
     // 向通道发送数据，通知spinner停止，并删除等待打印痕迹
     sig <- true
     wg.Wait()
@@ -1193,23 +1186,33 @@ func doDownload() error {
     return nil
 }
 
+func decompressPackage(fileType, tempPath string) error {
+    if fileType == "zip" {
+        return decompressZipFile(tempPath, false)
+    } else if fileType == "tar.gz" {
+        return decompressTarGzFile(tempPath, false)
+    }
+    util.CliLogError(fmt.Sprint(util.CliError, util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR)))
+    return fmt.Errorf(util.GetMessage(util.MSG_OFFLINE_META_PACKAGE_EXTENSION_ERROR))
+}
+
 // 解压时输出动画,提醒用户持续响应中
 func spinnerDuringBusy(delay time.Duration, done chan bool, wg *sync.WaitGroup, massage string) {
     util.WarnWithOutLineWrap(massage)
     defer wg.Done()
-    for {
-        for index, theOne := range "... " {
-            select {
-            case <-done:
-                util.WarnPrintf("\r%s   \n", massage)
-                return
-            case <-time.After(delay):
-                if index == 3 {
-                    util.WarnPrintf("\b\b\b%3c\b\b\b", theOne)
-                } else {
-                    util.WarnPrintf("%c", theOne)
-                }
+    ticker := time.NewTicker(delay)
+    for i := 1; ; i++ {
+        select {
+        case <-done:
+            util.WarnPrintf("\r%s   \n", massage)
+            return
+        case <-ticker.C:
+            if i%4 == 0 {
+                util.WarnPrintf("\b\b\b%3c\b\b\b", ' ')
+            } else {
+                util.WarnPrintf("%c", '.')
             }
         }
+
     }
 }

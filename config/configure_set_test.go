@@ -193,7 +193,8 @@ func TestSet(t *testing.T) {
     testProfile.SecretAccessKey = util.Base64Encode(cryptData)
     configuration.modifyProfile(testProfile)
     assert.Equal(t, configuration, config)
-    util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)}
+    util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
+}
 
 func TestProcessUserConfirmation(t *testing.T) {
     standardParamMap := meta.UserParams{

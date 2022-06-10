@@ -469,12 +469,7 @@ func TestGetNonMultipleOperationsFromAPIERemote(t *testing.T) {
 func TestGetMultipleOperationsFromAPIERemote(t *testing.T) {
     command := buildCommandForTest()
     command.service = "HWCloudCliTest"
-    versions, err := getVersionsFromRemote(command)
-    assert.Nil(t, err)
-    if err != nil {
-        return
-    }
-    operations, err := getMultipleOperationsFromAPIERemote(command, versions)
+    operations, err := getMultipleOperationsFromAPIERemote(command, []string{"v1", "v2"})
     assert.Nil(t, err)
     if err != nil {
         return

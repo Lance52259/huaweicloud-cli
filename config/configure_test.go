@@ -120,7 +120,8 @@ func TestNormalInit(t *testing.T) {
     assert.True(t, isExist)
     pf.SetConfiguration(nil)
     assert.Equal(t, p, pf)
-    util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)}
+    util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
+}
 
 func TestDelete(t *testing.T) {
     profileName := "default"
@@ -162,7 +163,8 @@ func TestDelete(t *testing.T) {
     testProfile.SkipSecureVerify = util.TrueStr
     configuration.modifyProfile(testProfile)
     assert.Equal(t, config, configuration)
-    util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)}
+    util.RemovePath(meta.ConfigPath, meta.RootKeyPath, meta.RootsFilePath)
+}
 
 func TestGetProfile(t *testing.T) {
     _, err := GetProfile("test")
